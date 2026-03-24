@@ -46,3 +46,11 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 - Use `FormattedDateField` as the only date-input primitive across the product.
 - Range-based screens should compose two `FormattedDateField` controls rather than maintaining a second hidden-input date-picker implementation.
 - Keep the native `input[type="date"]` mounted as the real tap target on mobile web; do not move back to a button-triggered hidden-input pattern because it is unreliable on actual mobile browsers.
+
+
+## Date input hardening
+
+- `src/components/ui/FormattedDateField.jsx` is the shared date-input primitive for profile, simulator, templates, history, and insights.
+- Keep the native `input[type="date"]` mounted as a real interactive surface. Do not revert to an appearance-stripped hidden input as the only trigger for mobile browsers.
+- Any custom range UI should stay composed from `FormattedDateField` so all screens inherit the same mobile browser behavior.
+- Recovery and error buttons should set `WebkitTextFillColor` alongside the text token so light theme stays readable on mobile browsers.

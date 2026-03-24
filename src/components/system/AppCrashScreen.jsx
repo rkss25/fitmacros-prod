@@ -109,7 +109,8 @@ const baseButtonStyle = {
 const primaryButtonStyle = {
   ...baseButtonStyle,
   background: 'var(--accent)',
-  color: 'var(--text-on-accent)',
+  color: 'var(--button-text)',
+  WebkitTextFillColor: 'var(--button-text)',
   boxShadow: '0 10px 24px color-mix(in srgb, var(--accent) 28%, transparent)',
 };
 
@@ -117,5 +118,6 @@ const secondaryButtonStyle = {
   ...baseButtonStyle,
   background: 'var(--surface-strong)',
   color: 'var(--text)',
+  WebkitTextFillColor: 'var(--text)',
   border: '1px solid var(--divider)',
 };

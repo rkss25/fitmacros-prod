@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { CalendarDays } from 'lucide-react';
 
 import FormField from './FormField';
@@ -16,41 +16,75 @@ export default function FormattedDateField({
   disabled = false,
   placeholder = 'dd-Mmm-yyyy',
 }) {
+  const inputRef = useRef(null);
   const formattedValue = useMemo(() => formatDateRangeDisplay(value), [value]);
+  const accessibleLabel = ariaLabel || label || 'Select date';
+
+  function openPicker() {
+    if (disabled) {
+      return;
+    }
+
+    const input = inputRef.current;
+    if (!input) {
+      return;
+    }
+
+    try {
+      if (typeof input.showPicker === 'function') {
+        input.showPicker();
+        return;
+      }
+    } catch {
+      // Some browsers expose showPicker but throw when unavailable.
+    }
+
+    input.focus({ preventScroll: true });
+    input.click();
+  }
 
   const field = (
-    <div
-      style={{
-        ...fieldShellStyle,
-        ...(disabled ? disabledWrapStyle : null),
-      }}
-      aria-label={ariaLabel || label || 'Select date'}
-      title={ariaLabel || label || 'Select date'}
-    >
-      <div
-        aria-hidden="true"
-        style={{
-          ...formattedValueStyle,
-          ...(disabled ? disabledTextStyle : null),
-        }}
-      >
-        {formattedValue || placeholder}
-      </div>
-
-      <span style={dateInputIconWrapStyle} aria-hidden="true">
-        <CalendarDays size={14} strokeWidth={2.1} />
-      </span>
-
+    <div style={fieldShellStyle}>
       <input
+        ref={inputRef}
         type="date"
         value={value}
         min={min}
         max={max}
         onChange={(event) => onChange(event.target.value)}
-        aria-label={ariaLabel || label || 'Select date'}
+        aria-label={accessibleLabel}
         disabled={disabled}
-        style={nativeDateInputOverlayStyle}
+        style={{
+          ...nativeDateInputStyle,
+          ...(disabled ? disabledNativeInputStyle : null),
+        }}
       />
+
+      <button
+        type="button"
+        onClick={openPicker}
+        disabled={disabled}
+        aria-label={accessibleLabel}
+        title={accessibleLabel}
+        style={{
+          ...triggerSurfaceStyle,
+          ...(disabled ? disabledTriggerSurfaceStyle : null),
+        }}
+      >
+        <span
+          aria-hidden="true"
+          style={{
+            ...formattedValueStyle,
+            ...(disabled ? disabledTextStyle : null),
+          }}
+        >
+          {formattedValue || placeholder}
+        </span>
+
+        <span style={dateInputIconWrapStyle} aria-hidden="true">
+          <CalendarDays size={14} strokeWidth={2.1} />
+        </span>
+      </button>
     </div>
   );
 
@@ -66,8 +100,35 @@ export default function FormattedDateField({
 }
 
 const fieldShellStyle = {
+  position: 'relative',
+  width: '100%',
+};
+
+const nativeDateInputStyle = {
+  ...standardFormControlStyle,
+  position: 'absolute',
+  inset: 0,
+  width: '100%',
+  height: '100%',
+  margin: 0,
+  zIndex: 3,
+  opacity: 0.025,
+  cursor: 'pointer',
+  background: 'transparent',
+  color: 'transparent',
+  WebkitTextFillColor: 'transparent',
+  fontSize: 16,
+  paddingRight: 36,
+};
+
+const disabledNativeInputStyle = {
+  cursor: 'default',
+};
+
+const triggerSurfaceStyle = {
   ...standardFormControlStyle,
   position: 'relative',
+  zIndex: 1,
   width: '100%',
   display: 'flex',
   alignItems: 'center',
@@ -78,17 +139,9 @@ const fieldShellStyle = {
   overflow: 'hidden',
 };
 
-const nativeDateInputOverlayStyle = {
-  position: 'absolute',
-  inset: 0,
-  width: '100%',
-  height: '100%',
-  opacity: 0.01,
-  cursor: 'pointer',
-  border: 'none',
-  appearance: 'none',
-  WebkitAppearance: 'none',
-  background: 'transparent',
+const disabledTriggerSurfaceStyle = {
+  cursor: 'default',
+  background: 'var(--surface-alt)',
 };
 
 const formattedValueStyle = {
@@ -111,12 +164,6 @@ const dateInputIconWrapStyle = {
   color: 'var(--text-muted-ui)',
   flexShrink: 0,
   pointerEvents: 'none',
-};
-
-const disabledWrapStyle = {
-  cursor: 'default',
-  background: 'var(--surface-alt)',
-  color: 'var(--text-muted)',
 };
 
 const disabledTextStyle = {

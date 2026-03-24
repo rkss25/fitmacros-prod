@@ -90,6 +90,7 @@ const baseButtonStyle = {
 const primaryButtonStyle = {
   background: 'var(--button-bg)',
   color: 'var(--button-text)',
+  WebkitTextFillColor: 'var(--button-text)',
   border: '1px solid transparent',
 };
 
@@ -97,6 +98,7 @@ const premiumButtonStyle = {
   background:
     'linear-gradient(180deg, var(--premium) 0%, color-mix(in srgb, var(--premium) 72%, #111827) 100%)',
   color: 'var(--button-text)',
+  WebkitTextFillColor: 'var(--button-text)',
   border: '1px solid transparent',
 };
 
@@ -119,6 +121,7 @@ const secondaryButtonPressedStyle = {
 const ghostButtonStyle = {
   background: 'transparent',
   color: 'var(--type-color-button)',
+  WebkitTextFillColor: 'var(--type-color-button)',
   border: '1px solid transparent',
   boxShadow: 'none',
 };
@@ -127,6 +130,7 @@ const disabledButtonStyle = {
   cursor: 'not-allowed',
   background: 'var(--surface-alt)',
   color: 'var(--text-disabled)',
+  WebkitTextFillColor: 'var(--text-disabled)',
   border: '1px solid var(--divider)',
   opacity: 0.72,
   boxShadow: 'none',
