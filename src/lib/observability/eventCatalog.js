@@ -1,0 +1,50 @@
+export const analyticsEvents = {
+  appOpened: 'app_opened',
+  appBootstrapped: 'app_bootstrapped',
+  pageViewed: 'page_viewed',
+  authInitialized: 'auth_initialized',
+  loginStarted: 'login_started',
+  loginSucceeded: 'login_succeeded',
+  loginFailed: 'login_failed',
+  logoutStarted: 'logout_started',
+  logoutSucceeded: 'logout_succeeded',
+  logoutFailed: 'logout_failed',
+  profileLoaded: 'profile_loaded',
+  profileSaved: 'profile_saved',
+  profileSaveFailed: 'profile_save_failed',
+  onboardingCompleted: 'onboarding_completed',
+  onboardingCompletionFailed: 'onboarding_completion_failed',
+  targetLoaded: 'target_loaded',
+  targetSaved: 'target_saved',
+  targetSaveFailed: 'target_save_failed',
+  templatesLoaded: 'templates_loaded',
+  templateCreated: 'template_created',
+  templateCreateFailed: 'template_create_failed',
+  templateUpdated: 'template_updated',
+  templateUpdateFailed: 'template_update_failed',
+  templateDeleted: 'template_deleted',
+  templateDeleteFailed: 'template_delete_failed',
+  foodLogCreated: 'food_log_created',
+  foodLogCreateFailed: 'food_log_create_failed',
+  foodLogDeleted: 'food_log_deleted',
+  foodLogDeleteFailed: 'food_log_delete_failed',
+  historyLoaded: 'history_loaded',
+  historyLoadFailed: 'history_load_failed',
+  premiumStateChanged: 'premium_state_changed',
+  premiumGateViewed: 'premium_gate_viewed',
+  premiumUpgradeClicked: 'premium_upgrade_clicked',
+  releaseHealthSnapshotCaptured: 'release_health_snapshot_captured',
+  startupSmokeChecklistCaptured: 'startup_smoke_checklist_captured',
+  startupDiagnosticsCaptured: 'startup_diagnostics_captured',
+  operationalReadinessCaptured: 'operational_readiness_captured',
+  appError: 'app_error',
+};
+
+export function buildBaseEventPayload(payload = {}) {
+  return {
+    ...payload,
+    occurredAt: new Date().toISOString(),
+  };
+}
+
+// FILE: /src/lib/observability/eventCatalog.js

@@ -1,0 +1,133 @@
+import { useState } from 'react';
+import { typography } from '../../styles/typography';
+
+import {
+  compactSecondaryButtonStyle,
+  sharedSurfaceButtonStyle,
+} from './sharedButtonStyles';
+
+export default function Button({
+  children,
+  onClick,
+  type = 'button',
+  disabled = false,
+  fullWidth = false,
+  variant = 'primary',
+  noPressEffect = false,
+  compact = false,
+  style = {},
+  title,
+}) {
+  const [hovered, setHovered] = useState(false);
+  const [pressed, setPressed] = useState(false);
+
+  const variantStyle =
+    variant === 'secondary'
+      ? secondaryButtonStyle
+      : variant === 'ghost'
+        ? ghostButtonStyle
+        : variant === 'premium'
+          ? premiumButtonStyle
+          : primaryButtonStyle;
+
+  const interactiveStyle =
+    !disabled && variant === 'secondary'
+      ? pressed
+        ? secondaryButtonPressedStyle
+        : hovered
+          ? secondaryButtonHoverStyle
+          : null
+      : null;
+
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      data-no-press={noPressEffect ? 'true' : 'false'}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => {
+        setHovered(false);
+        setPressed(false);
+      }}
+      onMouseDown={() => setPressed(true)}
+      onMouseUp={() => setPressed(false)}
+      onBlur={() => setPressed(false)}
+      title={title}
+      style={{
+        ...baseButtonStyle,
+        width: fullWidth ? '100%' : 'auto',
+        ...(compact ? compactSecondaryButtonStyle : null),
+        ...variantStyle,
+        ...interactiveStyle,
+        ...(disabled ? disabledButtonStyle : null),
+        ...style,
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+const baseButtonStyle = {
+  minHeight: 36,
+  padding: '0 12px',
+  borderRadius: 'var(--radius-md)',
+  border: '1px solid transparent',
+  cursor: 'pointer',
+  ...typography.button,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 7,
+  boxShadow: 'none',
+  whiteSpace: 'nowrap',
+  textDecoration: 'none',
+  transition:
+    'background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease',
+};
+
+const primaryButtonStyle = {
+  background: 'var(--button-bg)',
+  color: 'var(--text-on-accent)',
+  border: '1px solid transparent',
+};
+
+const premiumButtonStyle = {
+  background:
+    'linear-gradient(180deg, var(--premium) 0%, color-mix(in srgb, var(--premium) 72%, #111827) 100%)',
+  color: '#ffffff',
+  border: '1px solid transparent',
+};
+
+const secondaryButtonStyle = {
+  ...sharedSurfaceButtonStyle,
+};
+
+const secondaryButtonHoverStyle = {
+  background: 'color-mix(in srgb, var(--accent) 8%, var(--surface-elevated))',
+  borderColor: 'color-mix(in srgb, var(--accent) 26%, var(--border))',
+  boxShadow: '0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent) inset, var(--shadow-sm)',
+};
+
+const secondaryButtonPressedStyle = {
+  background: 'color-mix(in srgb, var(--accent) 12%, var(--surface-elevated))',
+  borderColor: 'color-mix(in srgb, var(--accent) 34%, var(--border))',
+  boxShadow: '0 0 0 1px color-mix(in srgb, var(--accent) 12%, transparent) inset, var(--shadow-sm)',
+};
+
+const ghostButtonStyle = {
+  background: 'transparent',
+  color: 'var(--type-color-button)',
+  border: '1px solid transparent',
+  boxShadow: 'none',
+};
+
+const disabledButtonStyle = {
+  cursor: 'not-allowed',
+  background: 'var(--surface-alt)',
+  color: 'var(--text-disabled)',
+  border: '1px solid var(--divider)',
+  opacity: 0.72,
+  boxShadow: 'none',
+};

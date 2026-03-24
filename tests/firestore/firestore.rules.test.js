@@ -1,0 +1,472 @@
+import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+} from '@firebase/rules-unit-testing';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import fs from 'node:fs';
+import { USER_PRIVATE_DOC_IDS } from '../../src/lib/firebase/privateContract';
+
+let testEnv;
+
+const PROJECT_ID = 'fitmacros-test';
+
+async function seedPremiumEntitlement(uid, overrides = {}) {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const adminDb = context.firestore();
+
+    await setDoc(doc(adminDb, `users/${uid}/entitlements/premium`), {
+      active: true,
+      plan: 'premium',
+      status: 'active',
+      source: 'stripe',
+      entitlements: {
+        advancedInsights: true,
+        unlimitedHistory: true,
+        unlimitedTemplates: true,
+        exports: true,
+        aiCoaching: true,
+        adFree: true,
+      },
+      updatedAt: new Date(),
+      ...overrides,
+    });
+  });
+}
+
+async function seedPrivateDocument(uid, docId, payload = {}) {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const adminDb = context.firestore();
+
+    await setDoc(doc(adminDb, `users/${uid}/private/${docId}`), {
+      schemaVersion: 1,
+      ownerUid: uid,
+      ...payload,
+    });
+  });
+}
+
+beforeAll(async () => {
+  testEnv = await initializeTestEnvironment({
+    projectId: PROJECT_ID,
+    firestore: {
+      rules: fs.readFileSync('firestore.rules', 'utf8'),
+    },
+  });
+});
+
+afterAll(async () => {
+  if (testEnv) {
+    await testEnv.cleanup();
+  }
+});
+
+beforeEach(async () => {
+  if (testEnv) {
+    await testEnv.clearFirestore();
+  }
+});
+
+function authedDb(uid) {
+  return testEnv.authenticatedContext(uid).firestore();
+}
+
+function buildAutoLogState(overrides = {}) {
+  return {
+    lastAutoLogCheckDayKey: '',
+    lastEntitlementSyncDayKey: '',
+    lastPremiumState: 'free',
+    lastTemplateStateSignature: '',
+    ...overrides,
+  };
+}
+
+describe('firestore rules - user document security', () => {
+  it('allows the owner to create their own user profile', async () => {
+    const db = authedDb('user1');
+    const ref = doc(db, 'users/user1');
+
+    await assertSucceeds(
+      setDoc(ref, {
+        uid: 'user1',
+        email: 'test@test.com',
+        displayName: 'Test User',
+        photoURL: '',
+        onboardingCompleted: false,
+        preferences: { unitSystem: 'metric' },
+        autoLog: buildAutoLogState(),
+        schemaVersion: 1,
+        writeScope: 'user_profile',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+  });
+
+  it('denies reading another user profile', async () => {
+    const ownerDb = authedDb('user1');
+    const intruderDb = authedDb('user2');
+
+    await assertSucceeds(
+      setDoc(doc(ownerDb, 'users/user1'), {
+        uid: 'user1',
+        email: 'user1@test.com',
+        displayName: 'User One',
+        photoURL: '',
+        onboardingCompleted: false,
+        preferences: { unitSystem: 'metric' },
+        autoLog: buildAutoLogState(),
+        schemaVersion: 1,
+        writeScope: 'user_profile',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+
+    await assertFails(getDoc(doc(intruderDb, 'users/user1')));
+  });
+});
+
+describe('firestore rules - template security', () => {
+  it('allows a user to create a template in their own account', async () => {
+    const db = authedDb('user1');
+    const userRef = doc(db, 'users/user1');
+
+    await assertSucceeds(
+      setDoc(userRef, {
+        uid: 'user1',
+        email: 'user1@test.com',
+        displayName: 'User One',
+        photoURL: '',
+        onboardingCompleted: false,
+        preferences: { unitSystem: 'metric' },
+        autoLog: buildAutoLogState(),
+        schemaVersion: 1,
+        writeScope: 'user_profile',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+
+    await assertSucceeds(
+      setDoc(doc(db, 'users/user1/templates/template1'), {
+        name: 'Chicken Rice',
+        category: 'meal',
+        favorite: false,
+        defaultServings: 1,
+        proteinG: 40,
+        carbsG: 50,
+        fatG: 10,
+        kcal: 450,
+        recurringLog: {
+          enabled: false,
+          isInfinite: true,
+          startDate: '',
+          endDate: '',
+          daysOfWeek: [0, 1, 2, 3, 4, 5, 6],
+        },
+        schemaVersion: 1,
+        writeScope: 'template_library',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+  });
+
+  it('denies creating a template in another user account', async () => {
+    const db = authedDb('user2');
+
+    await assertFails(
+      setDoc(doc(db, 'users/user1/templates/template1'), {
+        name: 'Hack Template',
+        category: 'meal',
+        favorite: false,
+        defaultServings: 1,
+        proteinG: 10,
+        carbsG: 10,
+        fatG: 10,
+        kcal: 100,
+        schemaVersion: 1,
+        writeScope: 'template_library',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+  });
+});
+
+describe('firestore rules - daily log security', () => {
+  it('allows a user to create their own day summary', async () => {
+    const db = authedDb('user1');
+
+    await assertSucceeds(
+      setDoc(doc(db, 'users/user1/daily_logs/2026-03-11'), {
+        dayId: '2026-03-11',
+        totals: {
+          proteinG: 20,
+          carbsG: 30,
+          fatG: 10,
+          kcal: 250,
+        },
+        entryCount: 1,
+        schemaVersion: 1,
+        writeScope: 'daily_log_summary',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+  });
+
+  it('allows a user to create their own daily log entry', async () => {
+    const db = authedDb('user1');
+    const summaryRef = doc(db, 'users/user1/daily_logs/2026-03-11');
+
+    await assertSucceeds(
+      setDoc(summaryRef, {
+        dayId: '2026-03-11',
+        totals: {
+          proteinG: 20,
+          carbsG: 30,
+          fatG: 10,
+          kcal: 250,
+        },
+        entryCount: 1,
+        schemaVersion: 1,
+        writeScope: 'daily_log_summary',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+
+    await assertSucceeds(
+      setDoc(doc(db, 'users/user1/daily_logs/2026-03-11/entries/entry1'), {
+        templateId: null,
+        templateName: 'Test Food',
+        category: 'meal',
+        servings: 1,
+        proteinG: 20,
+        carbsG: 30,
+        fatG: 10,
+        kcal: 250,
+        source: 'manual',
+        autoLogSlotKey: '',
+        autoLoggedForDayKey: '',
+        templateSnapshot: null,
+        schemaVersion: 1,
+        writeScope: 'daily_log_entry',
+        loggedAt: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+  });
+
+  it('denies creating a log entry in another user account', async () => {
+    const intruderDb = authedDb('user2');
+
+    await assertFails(
+      setDoc(
+        doc(intruderDb, 'users/user1/daily_logs/2026-03-11/entries/entry1'),
+        {
+          templateId: null,
+          templateName: 'Intruder Food',
+          category: 'meal',
+          servings: 1,
+          proteinG: 20,
+          carbsG: 30,
+          fatG: 10,
+          kcal: 250,
+          source: 'manual',
+          autoLogSlotKey: '',
+          autoLoggedForDayKey: '',
+          templateSnapshot: null,
+          schemaVersion: 1,
+          writeScope: 'daily_log_entry',
+          loggedAt: new Date(),
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        }
+      )
+    );
+  });
+});
+
+describe('firestore rules - premium entitlement security', () => {
+  it('allows the owner to read their premium entitlement', async () => {
+    await seedPremiumEntitlement('user1');
+    const ownerDb = authedDb('user1');
+
+    await assertSucceeds(
+      getDoc(doc(ownerDb, 'users/user1/entitlements/premium'))
+    );
+  });
+
+  it('denies another user from reading the entitlement', async () => {
+    await seedPremiumEntitlement('user1');
+    const intruderDb = authedDb('user2');
+
+    await assertFails(
+      getDoc(doc(intruderDb, 'users/user1/entitlements/premium'))
+    );
+  });
+
+  it('denies the owner from writing the entitlement document directly', async () => {
+    const ownerDb = authedDb('user1');
+
+    await assertFails(
+      setDoc(doc(ownerDb, 'users/user1/entitlements/premium'), {
+        active: true,
+        plan: 'premium',
+        status: 'active',
+        source: 'client',
+        updatedAt: new Date(),
+      })
+    );
+  });
+});
+
+describe('firestore rules - private subtree security', () => {
+  it('denies the owner from reading backend-owned private documents', async () => {
+    await seedPrivateDocument('user1', 'billing', {
+      plan: 'premium',
+      status: 'active',
+    });
+    const ownerDb = authedDb('user1');
+
+    await assertFails(getDoc(doc(ownerDb, 'users/user1/private/billing')));
+  });
+
+  it('denies the owner from writing backend-owned private documents', async () => {
+    const ownerDb = authedDb('user1');
+
+    await assertFails(
+      setDoc(doc(ownerDb, 'users/user1/private/billing'), {
+        plan: 'premium',
+        status: 'active',
+        schemaVersion: 1,
+      })
+    );
+  });
+
+  it('denies owner reads for all reserved private document ids', async () => {
+    const ownerDb = authedDb('user1');
+
+    for (const documentId of Object.values(USER_PRIVATE_DOC_IDS)) {
+      await seedPrivateDocument('user1', documentId, {
+        marker: documentId,
+      });
+
+      await assertFails(
+        getDoc(doc(ownerDb, `users/user1/private/${documentId}`))
+      );
+    }
+  });
+
+  it('denies owner writes for all reserved private document ids', async () => {
+    const ownerDb = authedDb('user1');
+
+    for (const documentId of Object.values(USER_PRIVATE_DOC_IDS)) {
+      await assertFails(
+        setDoc(doc(ownerDb, `users/user1/private/${documentId}`), {
+          schemaVersion: 1,
+          marker: documentId,
+        })
+      );
+    }
+  });
+});
+
+describe('firestore rules - auto-log security', () => {
+  it('allows the owner to update auto-log checkpoint state on the user document', async () => {
+    const db = authedDb('user1');
+    const userRef = doc(db, 'users/user1');
+
+    await assertSucceeds(
+      setDoc(userRef, {
+        uid: 'user1',
+        email: 'user1@test.com',
+        displayName: 'User One',
+        photoURL: '',
+        onboardingCompleted: false,
+        preferences: { unitSystem: 'metric' },
+        autoLog: buildAutoLogState(),
+        schemaVersion: 1,
+        writeScope: 'user_profile',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+
+    await assertSucceeds(
+      setDoc(
+        userRef,
+        {
+          autoLog: buildAutoLogState({
+            lastAutoLogCheckDayKey: '2026-03-20',
+            lastEntitlementSyncDayKey: '2026-03-20',
+          }),
+          schemaVersion: 1,
+          writeScope: 'user_auto_log',
+          updatedAt: new Date(),
+        },
+        { merge: true }
+      )
+    );
+  });
+
+  it('denies auto-log checkpoint updates when the premium state is outside the approved schema', async () => {
+    const db = authedDb('user1');
+    const userRef = doc(db, 'users/user1');
+
+    await assertSucceeds(
+      setDoc(userRef, {
+        uid: 'user1',
+        email: 'user1@test.com',
+        displayName: 'User One',
+        photoURL: '',
+        onboardingCompleted: false,
+        preferences: { unitSystem: 'metric' },
+        autoLog: buildAutoLogState(),
+        schemaVersion: 1,
+        writeScope: 'user_profile',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+
+    await assertFails(
+      setDoc(
+        userRef,
+        {
+          autoLog: buildAutoLogState({
+            lastAutoLogCheckDayKey: '2026-03-20',
+            lastEntitlementSyncDayKey: '2026-03-20',
+            lastPremiumState: 'trial',
+          }),
+          schemaVersion: 1,
+          writeScope: 'user_auto_log',
+          updatedAt: new Date(),
+        },
+        { merge: true }
+      )
+    );
+  });
+
+  it('allows the owner to create an auto-log slot record', async () => {
+    const db = authedDb('user1');
+
+    await assertSucceeds(
+      setDoc(doc(db, 'users/user1/auto_log_slots/template1__2026-03-20'), {
+        templateId: 'template1',
+        dayId: '2026-03-20',
+        status: 'logged',
+        entryId: 'template1__2026-03-20',
+        schemaVersion: 1,
+        writeScope: 'auto_log_slot',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+  });
+});

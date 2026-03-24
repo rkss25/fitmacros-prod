@@ -1,0 +1,211 @@
+const REQUIRED_FIREBASE_ENV_KEYS = [
+  'VITE_FIREBASE_API_KEY',
+  'VITE_FIREBASE_AUTH_DOMAIN',
+  'VITE_FIREBASE_PROJECT_ID',
+  'VITE_FIREBASE_STORAGE_BUCKET',
+  'VITE_FIREBASE_MESSAGING_SENDER_ID',
+  'VITE_FIREBASE_APP_ID',
+];
+
+export const TRACKED_RUNTIME_ENV_KEYS = [
+  'VITE_APP_ENV',
+  'VITE_APP_VERSION',
+  ...REQUIRED_FIREBASE_ENV_KEYS,
+  'VITE_FIREBASE_USE_EMULATORS',
+  'VITE_FIREBASE_EMULATOR_HOST',
+  'VITE_FIREBASE_AUTH_EMULATOR_PORT',
+  'VITE_FIRESTORE_EMULATOR_PORT',
+  'VITE_FIREBASE_LOG_LEVEL',
+  'VITE_FIREBASE_FUNCTIONS_REGION',
+  'VITE_FIREBASE_FUNCTIONS_EMULATOR_PORT',
+  'VITE_ENABLE_CLIENT_PREVIEW_BILLING',
+  'VITE_ANALYTICS_DEBUG',
+  'VITE_SENTRY_DSN',
+  'VITE_OBSERVABILITY_INGEST_URL',
+];
+
+const APP_ENV_VALUES = ['development', 'staging', 'production'];
+const LOG_LEVEL_VALUES = ['debug', 'silent'];
+const PLACEHOLDER_ENV_VALUES = new Set([
+  'your-public-api-key',
+  'your-project.firebaseapp.com',
+  'your-project-id',
+  'your-project.firebasestorage.app',
+  '1234567890',
+  '1:1234567890:web:example',
+]);
+
+function normalizeText(value, fallback = '') {
+  return String(value ?? fallback).trim();
+}
+
+function normalizeBoolean(value, fallback = false) {
+  if (typeof value === 'boolean') {
+    return value;
+  }
+
+  const normalizedValue = normalizeText(value).toLowerCase();
+
+  if (['1', 'true', 'yes', 'on'].includes(normalizedValue)) {
+    return true;
+  }
+
+  if (['0', 'false', 'no', 'off'].includes(normalizedValue)) {
+    return false;
+  }
+
+  return fallback;
+}
+
+function normalizeInteger(value, fallback) {
+  const parsed = Number.parseInt(String(value ?? ''), 10);
+
+  if (!Number.isFinite(parsed) || parsed <= 0 || parsed > 65535) {
+    return fallback;
+  }
+
+  return parsed;
+}
+
+function normalizeAppEnv(value) {
+  const normalizedValue = normalizeText(value, 'development').toLowerCase();
+  return APP_ENV_VALUES.includes(normalizedValue)
+    ? normalizedValue
+    : 'development';
+}
+
+function normalizeLogLevel(value) {
+  const normalizedValue = normalizeText(value, 'silent').toLowerCase();
+  return LOG_LEVEL_VALUES.includes(normalizedValue)
+    ? normalizedValue
+    : 'silent';
+}
+
+function getMissingFirebaseConfigKeys(env) {
+  return REQUIRED_FIREBASE_ENV_KEYS.filter((key) => !normalizeText(env[key]));
+}
+
+function getPlaceholderFirebaseConfigKeys(env) {
+  return REQUIRED_FIREBASE_ENV_KEYS.filter((key) =>
+    PLACEHOLDER_ENV_VALUES.has(normalizeText(env[key]))
+  );
+}
+
+function buildFirebasePublicConfig(env) {
+  return {
+    apiKey: normalizeText(env.VITE_FIREBASE_API_KEY),
+    authDomain: normalizeText(env.VITE_FIREBASE_AUTH_DOMAIN),
+    projectId: normalizeText(env.VITE_FIREBASE_PROJECT_ID),
+    storageBucket: normalizeText(env.VITE_FIREBASE_STORAGE_BUCKET),
+    messagingSenderId: normalizeText(env.VITE_FIREBASE_MESSAGING_SENDER_ID),
+    appId: normalizeText(env.VITE_FIREBASE_APP_ID),
+  };
+}
+
+export function buildRuntimeConfig(env = import.meta.env) {
+  const appEnv = normalizeAppEnv(env.VITE_APP_ENV);
+  const missingFirebaseConfigKeys = getMissingFirebaseConfigKeys(env);
+  const placeholderFirebaseConfigKeys = getPlaceholderFirebaseConfigKeys(env);
+  const useEmulators = normalizeBoolean(env.VITE_FIREBASE_USE_EMULATORS);
+  const allowClientPreviewBilling = normalizeBoolean(
+    env.VITE_ENABLE_CLIENT_PREVIEW_BILLING,
+    appEnv !== 'production'
+  );
+
+  return {
+    app: {
+      env: appEnv,
+      isDevelopment: appEnv === 'development',
+      isStaging: appEnv === 'staging',
+      isProduction: appEnv === 'production',
+      version: normalizeText(env.VITE_APP_VERSION, 'dev'),
+    },
+    firebase: {
+      config: buildFirebasePublicConfig(env),
+      useEmulators,
+      emulatorHost: normalizeText(env.VITE_FIREBASE_EMULATOR_HOST, '127.0.0.1'),
+      authEmulatorPort: normalizeInteger(
+        env.VITE_FIREBASE_AUTH_EMULATOR_PORT,
+        9099
+      ),
+      firestoreEmulatorPort: normalizeInteger(
+        env.VITE_FIRESTORE_EMULATOR_PORT,
+        8080
+      ),
+      functionsRegion: normalizeText(env.VITE_FIREBASE_FUNCTIONS_REGION, 'us-central1'),
+      functionsEmulatorPort: normalizeInteger(
+        env.VITE_FIREBASE_FUNCTIONS_EMULATOR_PORT,
+        5001
+      ),
+      logLevel: normalizeLogLevel(env.VITE_FIREBASE_LOG_LEVEL),
+      missingConfigKeys: missingFirebaseConfigKeys,
+      placeholderConfigKeys: placeholderFirebaseConfigKeys,
+    },
+    billing: {
+      allowClientPreviewBilling,
+    },
+    observability: {
+      analyticsDebug: normalizeBoolean(env.VITE_ANALYTICS_DEBUG),
+      sentryDsn: normalizeText(env.VITE_SENTRY_DSN),
+      ingestUrl: normalizeText(env.VITE_OBSERVABILITY_INGEST_URL),
+    },
+  };
+}
+
+export const runtimeConfig = buildRuntimeConfig(import.meta.env);
+
+export function getRuntimeConfigIssues(config = runtimeConfig) {
+  const issues = [];
+
+  if (config.firebase.missingConfigKeys.length) {
+    issues.push(
+      `Missing Firebase environment variables: ${config.firebase.missingConfigKeys.join(
+        ', '
+      )}`
+    );
+  }
+
+  if (
+    (config.app.isStaging || config.app.isProduction) &&
+    config.firebase.placeholderConfigKeys.length
+  ) {
+    issues.push(
+      `Placeholder Firebase environment variables are not allowed in ${
+        config.app.env
+      }: ${config.firebase.placeholderConfigKeys.join(', ')}`
+    );
+  }
+
+  if (config.app.isProduction && config.firebase.useEmulators) {
+    issues.push('Firebase emulators must not be enabled in production.');
+  }
+
+  if (config.app.isProduction && config.billing.allowClientPreviewBilling) {
+    issues.push(
+      'Client preview billing must be disabled in production until backend entitlements are live.'
+    );
+  }
+
+  if (
+    config.app.isProduction &&
+    normalizeText(config.app.version, 'dev').toLowerCase() === 'dev'
+  ) {
+    issues.push(
+      'Production builds must not use the default app version value of "dev".'
+    );
+  }
+
+  return issues;
+}
+
+export function assertRuntimeConfig(config = runtimeConfig) {
+  const issues = getRuntimeConfigIssues(config);
+
+  if (issues.length) {
+    throw new Error(`Runtime configuration error. ${issues.join(' ')}`);
+  }
+
+  return config;
+}
+
+// FILE: /src/lib/config/runtimeConfig.js

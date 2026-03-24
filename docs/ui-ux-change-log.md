@@ -1,0 +1,61 @@
+# UI / UX change log
+
+## 2026-03-22
+
+### Typography remediation foundation
+- established canonical typography tokens and semantic roles
+- added shared `Text` primitive for role-based text rendering
+- migrated shared layout and form surfaces to semantic roles
+- added typography guardrails to limit new drift in shared UI layers
+
+### Nav typography freeze
+- locked `TopNav` and `BottomNav` out of the typography rollout
+- restored `TopNav` to the approved as-is implementation
+- guardrails explicitly exclude both nav components
+
+### Typography phase 2
+- normalized system messaging surfaces, public chrome, premium screen, and history microcopy
+- reduced raw dense typography usage in high-visibility user-facing surfaces
+
+### Typography phase 3
+- normalized shared premium upgrade surfaces
+- aligned information/legal reading pages to the canonical content typography stack
+- reduced insights analytics label/legend drift
+
+### Contrast-governed text hierarchy
+- introduced dedicated semantic text colors for page label, page title, page description, card title, and card body
+- aligned light and dark themes to the same contrast-ladder logic for reading hierarchy
+
+### Bottom nav contrast-only hotfix
+- preserved nav layout lock while correcting icon/label contrast pairing in bottom nav
+- kept top nav untouched
+
+### Screen-purpose typography system
+- introduced a first-class screen-purpose typography registry in `src/styles/screenTypography.js`
+- established category-level role composition for data, analytical, input, content, hybrid, and system screens
+- added guardrail awareness for screen-purpose typography governance
+
+### Bottom nav perceptual label fix
+- increased bottom nav label usage from helper text to the 12px tab role
+- aligned bottom nav label weight to 600 for better icon/text balance in light theme
+- kept bottom nav spacing, icon sizing, layout, and interaction model unchanged
+
+
+## 2026-03-23 shared layout refinement follow-up
+- aligned main dropdown titles to the same uppercase eyebrow semantics used by Overview labels
+- moved mini-card label/body to dedicated semantic roles instead of local font literals
+- aligned History day rows to shared row title/meta semantics used by detailed food rows
+- updated Today macro labels/values to semantic compact roles; removed the extra Adherence trailing label
+
+
+## 2026-03-23 — shared input label unification
+- Unified form labels, history custom range labels, history adjustment labels, and quick-add labels onto the shared `miniCardLabel` token.
+- Restored quick-add input density to the standard shared field rhythm so it matches the history adjustment overlay.
+- Kept previously approved product/list/card typography unchanged outside these input surfaces.
+
+
+## 2026-03-24
+
+- Projection simulator now exposes a **Gender** field in the Body and goal section.
+- The simulator field defaults from the saved profile sex value and remains reset-safe when using **Reset to profile**.
+- BMR and TDEE readouts now stay visibly traceable to the same profile-driven gender input already used elsewhere in the product.
