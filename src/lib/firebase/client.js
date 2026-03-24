@@ -1,12 +1,13 @@
+import { initializeApp } from 'firebase/app';
 import {
   browserLocalPersistence,
   browserPopupRedirectResolver,
   browserSessionPersistence,
   connectAuthEmulator,
+  getAuth,
   indexedDBLocalPersistence,
   initializeAuth,
 } from 'firebase/auth';
-import { initializeApp } from 'firebase/app';
 import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
 import {
   connectFirestoreEmulator,
@@ -23,15 +24,26 @@ if (config.firebase.logLevel === 'debug') {
   setLogLevel('debug');
 }
 
-export const auth = initializeAuth(app, {
-  persistence: [
-    indexedDBLocalPersistence,
-    browserLocalPersistence,
-    browserSessionPersistence,
-  ],
-  popupRedirectResolver: browserPopupRedirectResolver,
-});
+function createAuthClient(firebaseApp) {
+  if (typeof window === 'undefined') {
+    return getAuth(firebaseApp);
+  }
 
+  try {
+    return initializeAuth(firebaseApp, {
+      persistence: [
+        indexedDBLocalPersistence,
+        browserLocalPersistence,
+        browserSessionPersistence,
+      ],
+      popupRedirectResolver: browserPopupRedirectResolver,
+    });
+  } catch {
+    return getAuth(firebaseApp);
+  }
+}
+
+export const auth = createAuthClient(app);
 export const functions = getFunctions(app, config.firebase.functionsRegion);
 export const db = initializeFirestore(app, {
   ignoreUndefinedProperties: true,

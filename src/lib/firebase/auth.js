@@ -16,45 +16,27 @@ import {
 } from './googleAuthFlow';
 
 const provider = new GoogleAuthProvider();
-const AUTH_STATE_RESTORE_TIMEOUT_MS = 5000;
+const AUTH_STATE_READY_TIMEOUT_MS = 4000;
 
-function sleep(milliseconds) {
+function waitForMilliseconds(durationMs) {
   return new Promise((resolve) => {
-    globalThis.setTimeout(resolve, milliseconds);
+    globalThis.setTimeout(resolve, durationMs);
   });
 }
 
-async function waitForAuthStateReady(timeoutMs = AUTH_STATE_RESTORE_TIMEOUT_MS) {
-  if (typeof auth?.authStateReady === 'function') {
-    await Promise.race([
-      auth.authStateReady(),
-      sleep(timeoutMs),
-    ]);
+async function waitForAuthStateRestoration() {
+  if (typeof auth?.authStateReady !== 'function') {
     return;
   }
 
-  await new Promise((resolve) => {
-    let resolved = false;
-
-    const finish = () => {
-      if (resolved) {
-        return;
-      }
-
-      resolved = true;
-      resolve();
-    };
-
-    const unsubscribe = onAuthStateChanged(auth, () => {
-      unsubscribe();
-      finish();
-    });
-
-    globalThis.setTimeout(() => {
-      unsubscribe();
-      finish();
-    }, timeoutMs);
-  });
+  try {
+    await Promise.race([
+      auth.authStateReady(),
+      waitForMilliseconds(AUTH_STATE_READY_TIMEOUT_MS),
+    ]);
+  } catch {
+    // Ignore auth-state-ready failures and continue with the best available state.
+  }
 }
 
 export function getPreferredGoogleSignInMethod() {
@@ -104,36 +86,39 @@ export async function signInWithGoogle() {
 export async function resolveGoogleRedirectSignInResult() {
   const hadPendingRedirect = hasPendingGoogleRedirect();
 
+  await waitForAuthStateRestoration();
+
   try {
-    await waitForAuthStateReady();
     const credential = await getRedirectResult(auth);
-    await waitForAuthStateReady();
 
-    const restoredUser = credential?.user || auth.currentUser || null;
+    await waitForAuthStateRestoration();
 
-    if (!credential && !hadPendingRedirect && !restoredUser) {
+    const resolvedUser = credential?.user || auth.currentUser || null;
+
+    if (!resolvedUser && hadPendingRedirect) {
+      clearPendingGoogleRedirect();
+
+      return {
+        mode: 'redirect',
+        credential: credential || null,
+        user: null,
+        hadPendingRedirect: true,
+        completedWithoutUser: true,
+      };
+    }
+
+    if (!resolvedUser && !hadPendingRedirect) {
       return null;
     }
 
     clearPendingGoogleRedirect();
 
-    if (!restoredUser) {
-      return {
-        mode: 'redirect',
-        credential: null,
-        user: null,
-        hadPendingRedirect,
-        completedWithoutUser: hadPendingRedirect,
-      };
-    }
-
     return {
-      mode: credential ? 'redirect' : 'redirect-restored',
+      mode: 'redirect',
       credential: credential || null,
-      user: restoredUser,
+      user: resolvedUser,
       hadPendingRedirect,
       completedWithoutUser: false,
-      restoredFromPersistedSession: !credential && Boolean(auth.currentUser),
     };
   } catch (error) {
     clearPendingGoogleRedirect();
