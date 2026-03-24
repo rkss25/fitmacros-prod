@@ -198,3 +198,8 @@ Validate the highest-risk user journeys before release and after every significa
 3. Change Gender in the simulator and verify **BMR** and **TDEE** update immediately.
 4. Use **Reset to profile** and verify Gender returns to the saved profile value.
 5. Confirm other simulator inputs and calculations still behave normally after changing Gender.
+
+## Mobile web auth regression coverage
+- Verify Google sign-in on desktop still uses popup flow and completes successfully.
+- Verify Google sign-in on deployed mobile Chrome and Safari uses redirect flow and returns to the app signed in.
+- Verify local preview hosts still use popup-first behavior so development and local smoke testing remain unchanged.

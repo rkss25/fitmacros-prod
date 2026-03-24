@@ -59,3 +59,8 @@
 - Projection simulator now exposes a **Gender** field in the Body and goal section.
 - The simulator field defaults from the saved profile sex value and remains reset-safe when using **Reset to profile**.
 - BMR and TDEE readouts now stay visibly traceable to the same profile-driven gender input already used elsewhere in the product.
+
+## 2026-03-25 — Mobile Google sign-in hardening
+- Switched Google auth interaction selection to prefer Firebase redirect flow on deployed mobile browsers, including Chrome on Android.
+- Kept popup-first behavior for desktop browsers and local preview hosts so local development stays fast and existing desktop sign-in remains unchanged.
+- This fixes the staging mobile-web issue where the Google chooser opened and immediately closed on real mobile devices.

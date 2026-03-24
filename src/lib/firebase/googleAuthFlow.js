@@ -144,8 +144,8 @@ export function shouldPreferRedirectForGoogleAuth(environment = globalThis) {
     return false;
   }
 
-  if (isLikelyAndroidChromeMobile(environment)) {
-    return false;
+  if (isLikelyMobileDevice(environment)) {
+    return true;
   }
 
   return isLikelyPopupFragileGoogleAuthBrowser(environment);

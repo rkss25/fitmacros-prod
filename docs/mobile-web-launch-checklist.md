@@ -26,3 +26,9 @@ This checklist is the Phase 7 guardrail for FitMacros web-first launch. It is in
 
 ## Release rule
 Only fix proven issues. Prefer shared layout, shared spacing, and shared viewport safeguards before touching individual screens. Limit screen-specific changes to Dashboard and Insights only when testing proves they are necessary.
+
+## Google auth launch guardrail
+- Deployed mobile browsers must use Firebase redirect-based Google sign-in.
+- Desktop browsers can remain popup-first.
+- Local preview hosts should remain popup-first to avoid breaking rapid development loops.
+- Confirm every deployed domain is added to Firebase Authentication > Settings > Authorized domains before launch.

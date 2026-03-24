@@ -70,7 +70,7 @@ describe('googleAuthFlow', () => {
     expect(getGoogleSignInInteractionMode(environment)).toBe('popup');
   });
 
-  it('keeps popup first for Android Chrome mobile', () => {
+  it('prefers redirect for Android Chrome mobile on deployed hosts', () => {
     const environment = createEnvironment({
       userAgent:
         'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.6367.82 Mobile Safari/537.36',
@@ -79,6 +79,20 @@ describe('googleAuthFlow', () => {
     expect(isLikelyMobileDevice(environment)).toBe(true);
     expect(isLikelyAndroidChromeMobile(environment)).toBe(true);
     expect(isLikelyPopupFragileGoogleAuthBrowser(environment)).toBe(false);
+    expect(shouldPreferRedirectForGoogleAuth(environment)).toBe(true);
+    expect(getGoogleSignInInteractionMode(environment)).toBe('redirect');
+  });
+
+  it('keeps popup for Android Chrome mobile on local development preview hosts', () => {
+    const environment = createEnvironment({
+      hostname: 'fitmacrosv1-xigs--5173--4c73681d.local-credentialless.webcontainer.io',
+      userAgent:
+        'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.6367.82 Mobile Safari/537.36',
+    });
+
+    expect(isLikelyMobileDevice(environment)).toBe(true);
+    expect(isLikelyAndroidChromeMobile(environment)).toBe(true);
+    expect(isLocalDevelopmentPreviewHost(environment)).toBe(true);
     expect(shouldPreferRedirectForGoogleAuth(environment)).toBe(false);
     expect(getGoogleSignInInteractionMode(environment)).toBe('popup');
   });
