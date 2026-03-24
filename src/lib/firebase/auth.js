@@ -16,6 +16,28 @@ import {
 } from './googleAuthFlow';
 
 const provider = new GoogleAuthProvider();
+const AUTH_STATE_READY_TIMEOUT_MS = 4000;
+
+function waitForMilliseconds(durationMs) {
+  return new Promise((resolve) => {
+    globalThis.setTimeout(resolve, durationMs);
+  });
+}
+
+async function waitForAuthStateRestoration() {
+  if (typeof auth?.authStateReady !== 'function') {
+    return;
+  }
+
+  try {
+    await Promise.race([
+      auth.authStateReady(),
+      waitForMilliseconds(AUTH_STATE_READY_TIMEOUT_MS),
+    ]);
+  } catch {
+    // Ignore auth-state-ready failures and continue with the best available state.
+  }
+}
 
 export function getPreferredGoogleSignInMethod() {
   return getGoogleSignInInteractionMode();
@@ -64,22 +86,28 @@ export async function signInWithGoogle() {
 export async function resolveGoogleRedirectSignInResult() {
   const hadPendingRedirect = hasPendingGoogleRedirect();
 
+  await waitForAuthStateRestoration();
+
   try {
     const credential = await getRedirectResult(auth);
 
-    if (!credential && hadPendingRedirect) {
+    await waitForAuthStateRestoration();
+
+    const resolvedUser = credential?.user || auth.currentUser || null;
+
+    if (!resolvedUser && hadPendingRedirect) {
       clearPendingGoogleRedirect();
 
       return {
         mode: 'redirect',
-        credential: null,
+        credential: credential || null,
         user: null,
         hadPendingRedirect: true,
         completedWithoutUser: true,
       };
     }
 
-    if (!credential && !hadPendingRedirect) {
+    if (!resolvedUser && !hadPendingRedirect) {
       return null;
     }
 
@@ -88,7 +116,7 @@ export async function resolveGoogleRedirectSignInResult() {
     return {
       mode: 'redirect',
       credential: credential || null,
-      user: credential?.user || null,
+      user: resolvedUser,
       hadPendingRedirect,
       completedWithoutUser: false,
     };

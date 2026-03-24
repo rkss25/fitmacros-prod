@@ -32,3 +32,6 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 - Desktop browsers can remain popup-first.
 - Local preview hosts should remain popup-first to avoid breaking rapid development loops.
 - Confirm every deployed domain is added to Firebase Authentication > Settings > Authorized domains before launch.
+- Keep `VITE_FIREBASE_AUTH_DOMAIN` pointed at the Firebase auth handler domain (`<project>.firebaseapp.com`), not the app domain.
+- Any Vercel change to Firebase environment variables requires a fresh redeploy before mobile auth can be trusted again.
+- If Google sign-in returns to the login screen without an OAuth error, verify redirect completion plus auth-state restoration before changing route guards.
