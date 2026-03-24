@@ -40,7 +40,9 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 - The client auth bootstrap must use explicit browser persistence plus the popup/redirect resolver so redirect-based sign-in can restore the session on mobile browsers.
 - Redirect completion must wait for Firebase auth-state hydration before route guards decide whether the user is logged in.
 
-## Onboarding date picker hardening
-- The shared `FormattedDateField` now keeps the native `input[type="date"]` mounted as the real tap target, with the polished formatted shell layered visually above it.
-- Do not revert this field back to a button-triggered hidden input pattern for onboarding or projection flows. Actual mobile browsers can ignore synthetic clicks on hidden date inputs even when desktop emulation appears fine.
-- Regression test on real mobile browsers: onboarding birth date, projection birth date, open picker, select date, save, refresh.
+
+
+## Shared date-input rule
+- Use `FormattedDateField` as the only date-input primitive across the product.
+- Range-based screens should compose two `FormattedDateField` controls rather than maintaining a second hidden-input date-picker implementation.
+- Keep the native `input[type="date"]` mounted as the real tap target on mobile web; do not move back to a button-triggered hidden-input pattern because it is unreliable on actual mobile browsers.

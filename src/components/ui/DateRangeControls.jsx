@@ -1,19 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDays, Check, Crown, X } from 'lucide-react';
+import { Check, Crown, X } from 'lucide-react';
 
+import FormattedDateField from './FormattedDateField';
 import { TabButton, Tabs } from './Tabs';
 import InlineActionGroup from './InlineActionGroup';
 import { compactActionIconConfig } from './sharedButtonStyles';
-import {
-  formFieldBlockStyle,
-  formFieldLabelStyle,
-  formFieldSupportTextStyle,
-  standardFormControlStyle,
-} from './sharedFieldStyles';
-import {
-  formatDateRangeDisplay,
-  getDateRangeSummary,
-} from '../../lib/utils/dateRange';
+import { getDateRangeSummary } from '../../lib/utils/dateRange';
 
 function buildVisibleOptions(primaryOptions, moreOptions) {
   const visibleOptions = [];
@@ -47,7 +39,7 @@ function buildVisibleOptions(primaryOptions, moreOptions) {
   return visibleOptions;
 }
 
-export default function DateRangeFilter({
+export default function DateRangeControls({
   primaryOptions = [],
   moreOptions = [],
   selectedValue,
@@ -64,9 +56,6 @@ export default function DateRangeFilter({
     startDate: startDate || '',
     endDate: endDate || '',
   });
-
-  const fromInputRef = useRef(null);
-  const toInputRef = useRef(null);
   const lastCommittedNonCustomValueRef = useRef(
     selectedValue && selectedValue !== 'custom'
       ? selectedValue
@@ -108,15 +97,7 @@ export default function DateRangeFilter({
     return getDateRangeSummary(startDate, endDate);
   }, [endDate, showSummary, startDate]);
 
-  const formattedDraftStartDate = useMemo(() => {
-    return draftRange.startDate
-      ? formatDateRangeDisplay(draftRange.startDate)
-      : '';
-  }, [draftRange.startDate]);
-
-  const formattedDraftEndDate = useMemo(() => {
-    return draftRange.endDate ? formatDateRangeDisplay(draftRange.endDate) : '';
-  }, [draftRange.endDate]);
+  const applyDisabled = !draftRange.startDate || !draftRange.endDate;
 
   function handleOptionSelect(option) {
     if (option.locked) {
@@ -140,7 +121,7 @@ export default function DateRangeFilter({
   }
 
   function handleApplyCustomRange() {
-    if (!draftRange.startDate || !draftRange.endDate) {
+    if (applyDisabled) {
       return;
     }
 
@@ -162,25 +143,6 @@ export default function DateRangeFilter({
     if (fallbackValue) {
       onSelect?.(fallbackValue);
     }
-  }
-
-  function openPicker(inputRef) {
-    const input = inputRef.current;
-    if (!input) {
-      return;
-    }
-
-    if (typeof input.showPicker === 'function') {
-      input.showPicker();
-      return;
-    }
-
-    input.focus();
-    input.click();
-  }
-
-  function handleDateFieldActivate(inputRef) {
-    openPicker(inputRef);
   }
 
   return (
@@ -227,83 +189,35 @@ export default function DateRangeFilter({
       {customOpen ? (
         <div style={customPanelStyle}>
           <div style={customFieldsRowStyle}>
-            <label style={dateFieldStyle}>
-              <span style={dateFieldLabelStyle}>From</span>
+            <FormattedDateField
+              label="From"
+              value={draftRange.startDate}
+              max={draftRange.endDate || undefined}
+              onChange={(value) =>
+                setDraftRange((current) => ({
+                  ...current,
+                  startDate: value,
+                  endDate:
+                    current.endDate && value && current.endDate < value
+                      ? value
+                      : current.endDate,
+                }))
+              }
+              ariaLabel="Select start date"
+            />
 
-              <button
-                type="button"
-                onClick={() => handleDateFieldActivate(fromInputRef)}
-                style={dateInputWrapButtonStyle}
-                aria-label="Select start date"
-                title="Select start date"
-              >
-                <input
-                  ref={fromInputRef}
-                  type="date"
-                  value={draftRange.startDate}
-                  onChange={(event) =>
-                    setDraftRange((current) => ({
-                      ...current,
-                      startDate: event.target.value,
-                    }))
-                  }
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  style={hiddenNativeDateInputStyle}
-                />
-                <input
-                  type="text"
-                  readOnly
-                  value={formattedDraftStartDate}
-                  placeholder="dd-Mmm-yyyy"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  style={formattedDateInputStyle}
-                />
-                <span style={dateInputIconWrapStyle} aria-hidden="true">
-                  <CalendarDays size={16} strokeWidth={2.1} />
-                </span>
-              </button>
-            </label>
-
-            <label style={dateFieldStyle}>
-              <span style={dateFieldLabelStyle}>To</span>
-
-              <button
-                type="button"
-                onClick={() => handleDateFieldActivate(toInputRef)}
-                style={dateInputWrapButtonStyle}
-                aria-label="Select end date"
-                title="Select end date"
-              >
-                <input
-                  ref={toInputRef}
-                  type="date"
-                  value={draftRange.endDate}
-                  onChange={(event) =>
-                    setDraftRange((current) => ({
-                      ...current,
-                      endDate: event.target.value,
-                    }))
-                  }
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  style={hiddenNativeDateInputStyle}
-                />
-                <input
-                  type="text"
-                  readOnly
-                  value={formattedDraftEndDate}
-                  placeholder="dd-Mmm-yyyy"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  style={formattedDateInputStyle}
-                />
-                <span style={dateInputIconWrapStyle} aria-hidden="true">
-                  <CalendarDays size={16} strokeWidth={2.1} />
-                </span>
-              </button>
-            </label>
+            <FormattedDateField
+              label="To"
+              value={draftRange.endDate}
+              min={draftRange.startDate || undefined}
+              onChange={(value) =>
+                setDraftRange((current) => ({
+                  ...current,
+                  endDate: value,
+                }))
+              }
+              ariaLabel="Select end date"
+            />
           </div>
 
           <div style={customFooterRowStyle}>
@@ -323,7 +237,7 @@ export default function DateRangeFilter({
                   icon: Check,
                   onClick: handleApplyCustomRange,
                   title: 'Apply custom date range',
-                  disabled: !draftRange.startDate || !draftRange.endDate,
+                  disabled: applyDisabled,
                 },
               ]}
             />
@@ -372,54 +286,6 @@ const customFieldsRowStyle = {
   alignItems: 'start',
 };
 
-const dateFieldStyle = formFieldBlockStyle;
-
-const dateFieldLabelStyle = formFieldLabelStyle;
-
-const dateInputWrapButtonStyle = {
-  position: 'relative',
-  display: 'block',
-  width: '100%',
-  padding: 0,
-  margin: 0,
-  border: 'none',
-  background: 'transparent',
-  textAlign: 'left',
-  cursor: 'pointer',
-};
-
-const hiddenNativeDateInputStyle = {
-  position: 'absolute',
-  inset: 0,
-  opacity: 0,
-  pointerEvents: 'none',
-  width: '100%',
-  height: '100%',
-};
-
-const formattedDateInputStyle = {
-  ...standardFormControlStyle,
-  padding: '6px 42px 6px 10px',
-  color: 'var(--text)',
-  cursor: 'pointer',
-};
-
-const dateInputIconWrapStyle = {
-  position: 'absolute',
-  right: 10,
-  top: '50%',
-  transform: 'translateY(-50%)',
-  width: 22,
-  height: 22,
-  border: 'none',
-  background: 'transparent',
-  color: 'var(--text-muted-ui)',
-  display: 'grid',
-  placeItems: 'center',
-  padding: 0,
-  pointerEvents: 'none',
-};
-
 const customFooterRowStyle = {
   display: 'flex',
   alignItems: 'center',
@@ -463,4 +329,4 @@ const rangeSummaryValueStyle = {
   lineHeight: 1.1,
 };
 
-// FILE: /src/components/ui/DateRangeFilter.jsx
+// FILE: /src/components/ui/DateRangeControls.jsx

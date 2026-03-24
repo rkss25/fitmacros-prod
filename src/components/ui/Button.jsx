@@ -89,14 +89,14 @@ const baseButtonStyle = {
 
 const primaryButtonStyle = {
   background: 'var(--button-bg)',
-  color: 'var(--text-on-accent)',
+  color: 'var(--button-text)',
   border: '1px solid transparent',
 };
 
 const premiumButtonStyle = {
   background:
     'linear-gradient(180deg, var(--premium) 0%, color-mix(in srgb, var(--premium) 72%, #111827) 100%)',
-  color: '#ffffff',
+  color: 'var(--button-text)',
   border: '1px solid transparent',
 };
 

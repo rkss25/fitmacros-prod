@@ -25,7 +25,7 @@ import {
 } from '../../components/layout/screenLayout';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
-import DateRangeFilter from '../../components/ui/DateRangeFilter';
+import DateRangeControls from '../../components/ui/DateRangeControls';
 import DropdownSectionHeader from '../../components/ui/DropdownSectionHeader';
 import EmptyState from '../../components/ui/EmptyState';
 import AutoLogIndicator from '../../components/ui/AutoLogIndicator';
@@ -658,7 +658,7 @@ export default function HistoryScreen() {
       <div style={stickyRegionLayoutStyle}>
         <div style={stickyPanelLayoutStyle}>
           <div style={sectionBlockLayoutStyle}>
-            <DateRangeFilter
+            <DateRangeControls
               primaryOptions={primaryRangeOptions}
               moreOptions={moreRangeOptions}
               selectedValue={selectedRange}

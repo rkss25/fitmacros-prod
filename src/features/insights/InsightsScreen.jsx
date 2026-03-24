@@ -14,7 +14,7 @@ import {
   stickyPanelLayoutStyle,
   stickyRegionLayoutStyle,
 } from '../../components/layout/screenLayout';
-import DateRangeFilter from '../../components/ui/DateRangeFilter';
+import DateRangeControls from '../../components/ui/DateRangeControls';
 import Card from '../../components/ui/Card';
 import EmptyState from '../../components/ui/EmptyState';
 import InlineNotice from '../../components/ui/InlineNotice';
@@ -123,7 +123,7 @@ export default function InsightsScreen() {
 
       <div style={stickyRegionLayoutStyle}>
         <div style={stickyPanelLayoutStyle}>
-          <DateRangeFilter
+          <DateRangeControls
             primaryOptions={PRIMARY_RANGE_OPTIONS.map((option) => ({ ...option, locked: Boolean(option.locked) && !hasUnlimitedHistory }))}
             moreOptions={MORE_RANGE_OPTIONS.map((option) => ({ ...option, locked: Boolean(option.locked) && !hasUnlimitedHistory }))}
             selectedValue={selectedRange}
