@@ -14,6 +14,7 @@ export default function FormattedDateField({
   max,
   ariaLabel,
   disabled = false,
+  placeholder = 'dd-Mmm-yyyy',
 }) {
   const formattedValue = useMemo(() => formatDateRangeDisplay(value), [value]);
 
@@ -21,31 +22,24 @@ export default function FormattedDateField({
     <div
       style={{
         ...fieldShellStyle,
-        ...(disabled ? disabledShellStyle : null),
+        ...(disabled ? disabledWrapStyle : null),
       }}
-      aria-disabled={disabled}
+      aria-label={ariaLabel || label || 'Select date'}
+      title={ariaLabel || label || 'Select date'}
     >
       <div
         aria-hidden="true"
         style={{
-          ...formattedValueWrapStyle,
-          ...(disabled ? disabledValueWrapStyle : null),
+          ...formattedValueStyle,
+          ...(disabled ? disabledTextStyle : null),
         }}
       >
-        <span
-          style={{
-            ...formattedValueTextStyle,
-            ...(formattedValue ? null : placeholderTextStyle),
-            ...(disabled ? disabledTextStyle : null),
-          }}
-        >
-          {formattedValue || 'dd-Mmm-yyyy'}
-        </span>
-
-        <span style={dateInputIconWrapStyle} aria-hidden="true">
-          <CalendarDays size={14} strokeWidth={2.1} />
-        </span>
+        {formattedValue || placeholder}
       </div>
+
+      <span style={dateInputIconWrapStyle} aria-hidden="true">
+        <CalendarDays size={14} strokeWidth={2.1} />
+      </span>
 
       <input
         type="date"
@@ -54,12 +48,8 @@ export default function FormattedDateField({
         max={max}
         onChange={(event) => onChange(event.target.value)}
         aria-label={ariaLabel || label || 'Select date'}
-        title={ariaLabel || label || 'Select date'}
         disabled={disabled}
-        style={{
-          ...nativeDateInputOverlayStyle,
-          ...(disabled ? disabledNativeInputOverlayStyle : null),
-        }}
+        style={nativeDateInputOverlayStyle}
       />
     </div>
   );
@@ -79,34 +69,39 @@ const fieldShellStyle = {
   ...standardFormControlStyle,
   position: 'relative',
   width: '100%',
-  padding: 0,
-  overflow: 'hidden',
-};
-
-const formattedValueWrapStyle = {
-  width: '100%',
-  height: '100%',
-  minHeight: 36,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: 8,
-  padding: '6px 10px',
+  cursor: 'pointer',
+  textAlign: 'left',
+  overflow: 'hidden',
 };
 
-const formattedValueTextStyle = {
+const nativeDateInputOverlayStyle = {
+  position: 'absolute',
+  inset: 0,
+  width: '100%',
+  height: '100%',
+  opacity: 0.01,
+  cursor: 'pointer',
+  border: 'none',
+  appearance: 'none',
+  WebkitAppearance: 'none',
+  background: 'transparent',
+};
+
+const formattedValueStyle = {
+  width: '100%',
   minWidth: 0,
   color: 'var(--text)',
   fontSize: 'var(--font-caption)',
   fontWeight: 500,
   lineHeight: 1.2,
+  pointerEvents: 'none',
+  whiteSpace: 'nowrap',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-};
-
-const placeholderTextStyle = {
-  color: 'var(--text-muted)',
 };
 
 const dateInputIconWrapStyle = {
@@ -115,36 +110,17 @@ const dateInputIconWrapStyle = {
   justifyContent: 'center',
   color: 'var(--text-muted-ui)',
   flexShrink: 0,
+  pointerEvents: 'none',
 };
 
-const nativeDateInputOverlayStyle = {
-  position: 'absolute',
-  inset: 0,
-  width: '100%',
-  height: '100%',
-  margin: 0,
-  border: 'none',
-  opacity: 0.01,
-  cursor: 'pointer',
-  WebkitAppearance: 'none',
-  appearance: 'none',
-};
-
-const disabledShellStyle = {
+const disabledWrapStyle = {
+  cursor: 'default',
   background: 'var(--surface-alt)',
   color: 'var(--text-muted)',
 };
 
-const disabledValueWrapStyle = {
-  cursor: 'default',
-};
-
 const disabledTextStyle = {
   color: 'var(--text-muted)',
-};
-
-const disabledNativeInputOverlayStyle = {
-  cursor: 'default',
 };
 
 // FILE: /src/components/ui/FormattedDateField.jsx

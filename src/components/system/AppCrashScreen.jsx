@@ -109,7 +109,7 @@ const baseButtonStyle = {
 const primaryButtonStyle = {
   ...baseButtonStyle,
   background: 'var(--accent)',
-  color: 'var(--button-text)',
+  color: 'var(--text-on-accent)',
   boxShadow: '0 10px 24px color-mix(in srgb, var(--accent) 28%, transparent)',
 };
 

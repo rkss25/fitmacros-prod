@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Crown, X } from 'lucide-react';
 
-import FormattedDateField from './FormattedDateField';
 import { TabButton, Tabs } from './Tabs';
 import InlineActionGroup from './InlineActionGroup';
+import FormattedDateField from './FormattedDateField';
 import { compactActionIconConfig } from './sharedButtonStyles';
+import { formFieldSupportTextStyle } from './sharedFieldStyles';
 import { getDateRangeSummary } from '../../lib/utils/dateRange';
 
 function buildVisibleOptions(primaryOptions, moreOptions) {
@@ -13,12 +14,6 @@ function buildVisibleOptions(primaryOptions, moreOptions) {
 
   primaryOptions.forEach((option) => {
     if (!option?.value || seenValues.has(option.value)) {
-      return;
-    }
-
-    if (option.value === 'custom') {
-      seenValues.add(option.value);
-      visibleOptions.push(option);
       return;
     }
 
@@ -97,8 +92,6 @@ export default function DateRangeControls({
     return getDateRangeSummary(startDate, endDate);
   }, [endDate, showSummary, startDate]);
 
-  const applyDisabled = !draftRange.startDate || !draftRange.endDate;
-
   function handleOptionSelect(option) {
     if (option.locked) {
       onLockedOptionClick?.(option);
@@ -121,7 +114,7 @@ export default function DateRangeControls({
   }
 
   function handleApplyCustomRange() {
-    if (applyDisabled) {
+    if (!draftRange.startDate || !draftRange.endDate) {
       return;
     }
 
@@ -193,13 +186,13 @@ export default function DateRangeControls({
               label="From"
               value={draftRange.startDate}
               max={draftRange.endDate || undefined}
-              onChange={(value) =>
+              onChange={(nextValue) =>
                 setDraftRange((current) => ({
                   ...current,
-                  startDate: value,
+                  startDate: nextValue,
                   endDate:
-                    current.endDate && value && current.endDate < value
-                      ? value
+                    current.endDate && nextValue && current.endDate < nextValue
+                      ? nextValue
                       : current.endDate,
                 }))
               }
@@ -210,10 +203,14 @@ export default function DateRangeControls({
               label="To"
               value={draftRange.endDate}
               min={draftRange.startDate || undefined}
-              onChange={(value) =>
+              onChange={(nextValue) =>
                 setDraftRange((current) => ({
                   ...current,
-                  endDate: value,
+                  endDate: nextValue,
+                  startDate:
+                    current.startDate && nextValue && current.startDate > nextValue
+                      ? nextValue
+                      : current.startDate,
                 }))
               }
               ariaLabel="Select end date"
@@ -237,7 +234,7 @@ export default function DateRangeControls({
                   icon: Check,
                   onClick: handleApplyCustomRange,
                   title: 'Apply custom date range',
-                  disabled: applyDisabled,
+                  disabled: !draftRange.startDate || !draftRange.endDate,
                 },
               ]}
             />
@@ -295,8 +292,7 @@ const customFooterRowStyle = {
 };
 
 const customFooterTextStyle = {
-  fontSize: '11px',
-  lineHeight: 1.2,
+  ...formFieldSupportTextStyle,
   color: 'var(--text-muted)',
 };
 
