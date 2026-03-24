@@ -91,10 +91,42 @@ function getPlaceholderFirebaseConfigKeys(env) {
   );
 }
 
-function buildFirebasePublicConfig(env) {
+function readBrowserHostname(environment = globalThis) {
+  return normalizeText(
+    environment?.window?.location?.hostname || environment?.location?.hostname
+  ).toLowerCase();
+}
+
+export function resolveFirebaseAuthDomain(env, environment = globalThis) {
+  const configuredAuthDomain = normalizeText(
+    env.VITE_FIREBASE_AUTH_DOMAIN
+  ).toLowerCase();
+  const browserHostname = readBrowserHostname(environment);
+  const appEnv = normalizeAppEnv(env.VITE_APP_ENV);
+
+  if (!browserHostname) {
+    return configuredAuthDomain;
+  }
+
+  const isDeployedFitmacrosDomain =
+    (appEnv === 'staging' || appEnv === 'production') &&
+    /^([a-z0-9-]+\.)*fitmacros\.app$/.test(browserHostname);
+
+  const usesFirebaseHostedHelper = configuredAuthDomain.endsWith(
+    '.firebaseapp.com'
+  );
+
+  if (isDeployedFitmacrosDomain && usesFirebaseHostedHelper) {
+    return browserHostname;
+  }
+
+  return configuredAuthDomain;
+}
+
+function buildFirebasePublicConfig(env, environment = globalThis) {
   return {
     apiKey: normalizeText(env.VITE_FIREBASE_API_KEY),
-    authDomain: normalizeText(env.VITE_FIREBASE_AUTH_DOMAIN),
+    authDomain: resolveFirebaseAuthDomain(env, environment),
     projectId: normalizeText(env.VITE_FIREBASE_PROJECT_ID),
     storageBucket: normalizeText(env.VITE_FIREBASE_STORAGE_BUCKET),
     messagingSenderId: normalizeText(env.VITE_FIREBASE_MESSAGING_SENDER_ID),
@@ -102,7 +134,7 @@ function buildFirebasePublicConfig(env) {
   };
 }
 
-export function buildRuntimeConfig(env = import.meta.env) {
+export function buildRuntimeConfig(env = import.meta.env, environment = globalThis) {
   const appEnv = normalizeAppEnv(env.VITE_APP_ENV);
   const missingFirebaseConfigKeys = getMissingFirebaseConfigKeys(env);
   const placeholderFirebaseConfigKeys = getPlaceholderFirebaseConfigKeys(env);
@@ -121,7 +153,7 @@ export function buildRuntimeConfig(env = import.meta.env) {
       version: normalizeText(env.VITE_APP_VERSION, 'dev'),
     },
     firebase: {
-      config: buildFirebasePublicConfig(env),
+      config: buildFirebasePublicConfig(env, environment),
       useEmulators,
       emulatorHost: normalizeText(env.VITE_FIREBASE_EMULATOR_HOST, '127.0.0.1'),
       authEmulatorPort: normalizeInteger(
@@ -132,7 +164,10 @@ export function buildRuntimeConfig(env = import.meta.env) {
         env.VITE_FIRESTORE_EMULATOR_PORT,
         8080
       ),
-      functionsRegion: normalizeText(env.VITE_FIREBASE_FUNCTIONS_REGION, 'us-central1'),
+      functionsRegion: normalizeText(
+        env.VITE_FIREBASE_FUNCTIONS_REGION,
+        'us-central1'
+      ),
       functionsEmulatorPort: normalizeInteger(
         env.VITE_FIREBASE_FUNCTIONS_EMULATOR_PORT,
         5001
