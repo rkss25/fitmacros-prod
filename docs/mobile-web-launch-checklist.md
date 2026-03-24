@@ -28,17 +28,19 @@ This checklist is the Phase 7 guardrail for FitMacros web-first launch. It is in
 Only fix proven issues. Prefer shared layout, shared spacing, and shared viewport safeguards before touching individual screens. Limit screen-specific changes to Dashboard and Insights only when testing proves they are necessary.
 
 ## Google auth launch guardrail
-- Standard deployed browsers should stay popup-first and only fall back to redirect when the browser environment is popup-fragile.
-- Embedded webviews, standalone/PWA launches, and iOS Safari can remain redirect-first.
+- Deployed mobile browsers must use Firebase redirect-based Google sign-in.
+- Desktop browsers can remain popup-first.
 - Local preview hosts should remain popup-first to avoid breaking rapid development loops.
 - Confirm every deployed domain is added to Firebase Authentication > Settings > Authorized domains before launch.
 
 ## Google auth redirect hardening
 
-- FitMacros is hosted outside Firebase Hosting, so redirect flows must follow Firebase Option 3: keep `/__/auth/*` reverse-proxied to `https://fitmacros-219b1.firebaseapp.com/__/auth/*` at the edge and use the real app domain as the deployed `authDomain`.
-- On `staging.fitmacros.app` and `fitmacros.app`, the runtime config now upgrades a Firebase helper-domain env value to the same-site host automatically so Chrome mobile does not lose helper state on the intermediate `firebaseapp.com` domain.
-- Keep Google OAuth redirect URIs aligned with the real app domain handler, such as `https://staging.fitmacros.app/__/auth/handler` and later `https://fitmacros.app/__/auth/handler`.
-- After any Vercel environment-variable or redirect-domain change, force a fresh redeploy before retesting mobile sign-in.
+- Keep `VITE_FIREBASE_AUTH_DOMAIN` on the Firebase handler domain (`fitmacros-219b1.firebaseapp.com`), not the staging or production vanity domain.
+- After any Vercel environment-variable change, force a fresh redeploy before retesting mobile sign-in.
 - The client auth bootstrap must use explicit browser persistence plus the popup/redirect resolver so redirect-based sign-in can restore the session on mobile browsers.
 - Redirect completion must wait for Firebase auth-state hydration before route guards decide whether the user is logged in.
 
+## Onboarding date picker hardening
+- The shared `FormattedDateField` now keeps the native `input[type="date"]` mounted as the real tap target, with the polished formatted shell layered visually above it.
+- Do not revert this field back to a button-triggered hidden input pattern for onboarding or projection flows. Actual mobile browsers can ignore synthetic clicks on hidden date inputs even when desktop emulation appears fine.
+- Regression test on real mobile browsers: onboarding birth date, projection birth date, open picker, select date, save, refresh.

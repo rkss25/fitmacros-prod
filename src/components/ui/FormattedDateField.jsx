@@ -29,25 +29,25 @@ export default function FormattedDateField({
     }
 
     if (typeof input.showPicker === 'function') {
-      input.showPicker();
-      return;
+      try {
+        input.showPicker();
+        return;
+      } catch {
+        // Some mobile browsers expose the API but still require the native
+        // input interaction path. Fall through to focus/click.
+      }
     }
 
-    input.focus();
+    input.focus({ preventScroll: true });
     input.click();
   }
 
   const field = (
-    <button
-      type="button"
-      onClick={handleActivate}
-      disabled={disabled}
+    <div
       style={{
-        ...dateInputWrapButtonStyle,
+        ...dateInputWrapStyle,
         ...(disabled ? disabledWrapStyle : null),
       }}
-      aria-label={ariaLabel || label || 'Select date'}
-      title={ariaLabel || label || 'Select date'}
     >
       <input
         ref={inputRef}
@@ -56,29 +56,29 @@ export default function FormattedDateField({
         min={min}
         max={max}
         onChange={(event) => onChange(event.target.value)}
-        tabIndex={-1}
-        aria-hidden="true"
+        aria-label={ariaLabel || label || 'Select date'}
+        title={ariaLabel || label || 'Select date'}
         disabled={disabled}
-        style={hiddenNativeDateInputStyle}
+        onClick={handleActivate}
+        onFocus={handleActivate}
+        style={nativeDateInputOverlayStyle}
       />
 
-      <input
-        type="text"
-        readOnly
-        value={formattedValue}
-        placeholder="dd-Mmm-yyyy"
-        tabIndex={-1}
+      <div
         aria-hidden="true"
         style={{
-          ...formattedDateInputStyle,
+          ...formattedDateDisplayStyle,
           ...(disabled ? disabledTextStyle : null),
         }}
-      />
-
-      <span style={dateInputIconWrapStyle} aria-hidden="true">
-        <CalendarDays size={14} strokeWidth={2.1} />
-      </span>
-    </button>
+      >
+        <span style={formattedDateTextStyle}>
+          {formattedValue || 'dd-Mmm-yyyy'}
+        </span>
+        <span style={dateInputIconWrapStyle}>
+          <CalendarDays size={14} strokeWidth={2.1} />
+        </span>
+      </div>
+    </div>
   );
 
   if (!label) {
@@ -92,39 +92,46 @@ export default function FormattedDateField({
   );
 }
 
-const dateInputWrapButtonStyle = {
+const dateInputWrapStyle = {
   ...standardFormControlStyle,
   position: 'relative',
   width: '100%',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 8,
-  cursor: 'pointer',
-  textAlign: 'left',
+  minHeight: 36,
+  overflow: 'hidden',
 };
 
-const hiddenNativeDateInputStyle = {
+const nativeDateInputOverlayStyle = {
   position: 'absolute',
   inset: 0,
   width: '100%',
   height: '100%',
   opacity: 0,
+  appearance: 'none',
+  WebkitAppearance: 'none',
+  cursor: 'pointer',
+  zIndex: 1,
+};
+
+const formattedDateDisplayStyle = {
+  width: '100%',
+  minWidth: 0,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 8,
   pointerEvents: 'none',
 };
 
-const formattedDateInputStyle = {
-  border: 'none',
-  background: 'transparent',
-  padding: 0,
-  width: '100%',
+const formattedDateTextStyle = {
   minWidth: 0,
+  flex: 1,
   color: 'var(--text)',
   fontSize: 'var(--font-caption)',
   fontWeight: 500,
   lineHeight: 1.2,
-  outline: 'none',
-  pointerEvents: 'none',
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
 };
 
 const dateInputIconWrapStyle = {
