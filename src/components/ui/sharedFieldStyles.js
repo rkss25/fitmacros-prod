@@ -1,5 +1,9 @@
 import { typography } from '../../styles/typography';
 import { controlStyle, readOnlyControlStyle } from './FormField';
+export {
+  sharedSelectControlClassName,
+  sharedTextEntryControlClassName,
+} from './sharedInputClasses';
 
 export const formFieldBlockStyle = {
   display: 'grid',
@@ -35,7 +39,10 @@ export const standardFormControlStyle = {
   minHeight: 36,
   height: 36,
   padding: '6px 10px',
-  ...typography.control,
+  fontSize: 'var(--type-size-control-input)',
+  fontWeight: 'var(--type-weight-control)',
+  lineHeight: 'var(--line-height-tight)',
+  color: 'var(--type-color-control)',
 };
 
 export const lockedFieldControlStyle = {
@@ -43,7 +50,10 @@ export const lockedFieldControlStyle = {
   minHeight: 36,
   height: 36,
   padding: '6px 10px',
-  ...typography.controlMuted,
+  fontSize: 'var(--type-size-control-input)',
+  fontWeight: 'var(--type-weight-control)',
+  lineHeight: 'var(--line-height-tight)',
+  color: 'var(--type-color-control-muted)',
   background: 'var(--surface-alt)',
   borderColor: 'var(--divider)',
   boxShadow: 'none',

@@ -7,6 +7,8 @@ import { typography } from '../../styles/typography';
 import {
   formFieldBlockStyle,
   formFieldLabelStyle,
+  sharedSelectControlClassName,
+  sharedTextEntryControlClassName,
   standardFormControlStyle,
 } from './sharedFieldStyles';
 
@@ -47,6 +49,7 @@ export default function MealComposerForm({
 
         <FieldBlock label="Name">
           <input
+            className={sharedTextEntryControlClassName}
             value={form.name}
             onChange={(event) => onFieldChange('name', event.target.value)}
             style={controlStyle}
@@ -58,6 +61,7 @@ export default function MealComposerForm({
         <div style={twoColumnStyle}>
           <FieldBlock label="Category">
             <select
+              className={sharedSelectControlClassName}
               value={form.category}
               onChange={(event) =>
                 onFieldChange('category', event.target.value)
@@ -75,6 +79,7 @@ export default function MealComposerForm({
 
           <FieldBlock label="Servings">
             <input
+              className={sharedTextEntryControlClassName}
               type="number"
               value={form[servingsFieldKey] ?? ''}
               onChange={(event) =>
@@ -89,6 +94,7 @@ export default function MealComposerForm({
         <div style={twoColumnStyle}>
           <FieldBlock label="Protein">
             <input
+              className={sharedTextEntryControlClassName}
               type="number"
               value={form.proteinG}
               onChange={(event) =>
@@ -101,6 +107,7 @@ export default function MealComposerForm({
 
           <FieldBlock label="Carbs">
             <input
+              className={sharedTextEntryControlClassName}
               type="number"
               value={form.carbsG}
               onChange={(event) => onFieldChange('carbsG', event.target.value)}
@@ -113,6 +120,7 @@ export default function MealComposerForm({
         <div style={twoColumnStyle}>
           <FieldBlock label="Fat">
             <input
+              className={sharedTextEntryControlClassName}
               type="number"
               value={form.fatG}
               onChange={(event) => onFieldChange('fatG', event.target.value)}
@@ -123,6 +131,7 @@ export default function MealComposerForm({
 
           <FieldBlock label="Calories">
             <input
+              className={sharedTextEntryControlClassName}
               type="number"
               value={form.kcal}
               onChange={(event) => onFieldChange('kcal', event.target.value)}
@@ -215,7 +224,6 @@ function ToggleWithTooltip({
           checked={checked}
           disabled={disabled}
           onChange={(event) => onChange?.(event.target.checked)}
-          style={toggleCheckboxStyle}
         />
         <span>{label}</span>
       </label>
@@ -296,15 +304,6 @@ const toggleLabelStyle = {
 const toggleInfoWrapStyle = {
   display: 'inline-flex',
   alignItems: 'center',
-};
-
-
-const toggleCheckboxStyle = {
-  width: 14,
-  height: 14,
-  margin: 0,
-  accentColor: 'var(--accent)',
-  flex: '0 0 auto',
 };
 
 const recommendedTextStyle = {

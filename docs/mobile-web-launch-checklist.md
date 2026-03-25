@@ -58,4 +58,4 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 - [ ] Confirm embedded/in-app browsers show a browser-guidance message instead of attempting unsupported Google sign-in.
 - [ ] Confirm onboarding remains vertically scrollable on Android Chrome, including with the software keyboard open.
 
-- Bottom nav must hide while the virtual keyboard is open on touch devices so form fields and keyboard accessory UI do not compete for the same viewport space.
+- Shared text-entry controls now use a single mobile-safe input sizing path. Audit covered all JSX screens/components containing input/select/textarea elements, and interactive text/search/number/date/select fields were migrated to shared control classes so iOS Safari can enforce a 16px minimum without affecting checkboxes, radios, buttons, or desktop typography.

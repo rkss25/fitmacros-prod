@@ -125,6 +125,7 @@
 
   --type-size-caption: 11px;
   --type-size-label: 12px;
+  --type-size-control-input: var(--type-size-label);
   --type-size-body: 14px;
   --type-size-body-strong: 15px;
   --type-size-title-sm: 14px;

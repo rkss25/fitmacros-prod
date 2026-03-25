@@ -12,6 +12,8 @@ import {
 import { TabButton, Tabs } from '../../../components/ui/Tabs';
 import {
   lockedFieldControlStyle,
+  sharedSelectControlClassName,
+  sharedTextEntryControlClassName,
   standardFormControlStyle,
 } from '../../../components/ui/sharedFieldStyles';
 import { activityOptions, sexOptions } from '../../profile/lib/profileOptions';
@@ -68,6 +70,7 @@ export default function ProjectionInputsPanel({
 
           <FormField label="Gender">
             <select
+              className={sharedSelectControlClassName}
               value={scenario.sex}
               onChange={(event) => onUpdateField('sex', event.target.value)}
               style={standardFormControlStyle}
@@ -82,6 +85,7 @@ export default function ProjectionInputsPanel({
 
           <FormField label="Height (cm)">
             <input
+              className={sharedTextEntryControlClassName}
               type="number"
               min="100"
               max="260"
@@ -95,6 +99,7 @@ export default function ProjectionInputsPanel({
 
           <FormField label="Current weight (kg)">
             <input
+              className={sharedTextEntryControlClassName}
               type="number"
               min="25"
               max="400"
@@ -109,6 +114,7 @@ export default function ProjectionInputsPanel({
 
           <FormField label="Target weight (kg)">
             <input
+              className={sharedTextEntryControlClassName}
               type="number"
               min="25"
               max="400"
@@ -123,6 +129,7 @@ export default function ProjectionInputsPanel({
 
           <FormField label="Activity level">
             <select
+              className={sharedSelectControlClassName}
               value={scenario.activityLevel}
               onChange={(event) =>
                 onUpdateField('activityLevel', event.target.value)
@@ -139,6 +146,7 @@ export default function ProjectionInputsPanel({
 
           <FormField label="Goal">
             <select
+              className={sharedSelectControlClassName}
               value={scenario.goal}
               onChange={(event) => onUpdateField('goal', event.target.value)}
               style={standardFormControlStyle}
@@ -162,6 +170,7 @@ export default function ProjectionInputsPanel({
             }
           >
             <input
+              className={sharedTextEntryControlClassName}
               readOnly
               value={
                 referenceMetrics.age ? `${referenceMetrics.age} years` : '—'
@@ -181,6 +190,7 @@ export default function ProjectionInputsPanel({
             }
           >
             <input
+              className={sharedTextEntryControlClassName}
               readOnly
               value={`${referenceMetrics.bmr} kcal`}
               style={compactLockedControlStyle}
@@ -198,6 +208,7 @@ export default function ProjectionInputsPanel({
             }
           >
             <input
+              className={sharedTextEntryControlClassName}
               readOnly
               value={`${referenceMetrics.tdee} kcal`}
               style={compactLockedControlStyle}
@@ -241,6 +252,7 @@ export default function ProjectionInputsPanel({
             helper={`Recommended: ${adaptiveRecommendation.recommendedCalories} kcal`}
           >
             <input
+              className={sharedTextEntryControlClassName}
               type="number"
               min="800"
               max="8000"
@@ -277,6 +289,7 @@ export default function ProjectionInputsPanel({
             }`}
           >
             <input
+              className={sharedTextEntryControlClassName}
               type="number"
               min="0"
               max={scenario.macroMode === 'percent' ? '100' : '1000'}
@@ -311,6 +324,7 @@ export default function ProjectionInputsPanel({
             }`}
           >
             <input
+              className={sharedTextEntryControlClassName}
               type="number"
               min="0"
               max={scenario.macroMode === 'percent' ? '100' : '1000'}
@@ -343,6 +357,7 @@ export default function ProjectionInputsPanel({
             }`}
           >
             <input
+              className={sharedTextEntryControlClassName}
               type="number"
               min="0"
               max={scenario.macroMode === 'percent' ? '100' : '1000'}
@@ -456,6 +471,7 @@ export default function ProjectionInputsPanel({
                 <div style={compactFieldWrapStyle}>
                   <FormField label="Custom weeks">
                     <input
+                      className={sharedTextEntryControlClassName}
                       type="number"
                       min="2"
                       max="52"

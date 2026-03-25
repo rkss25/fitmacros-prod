@@ -1,5 +1,6 @@
 import Text from './Text';
 import { typography } from '../../styles/typography';
+import { sharedTextEntryControlClassName } from './sharedInputClasses';
 
 export default function FormField({
   label,
@@ -38,7 +39,10 @@ export const controlStyle = {
   color: 'var(--text)',
   outline: 'none',
   boxSizing: 'border-box',
-  ...typography.control,
+  fontSize: 'var(--type-size-control-input)',
+  fontWeight: 'var(--type-weight-control)',
+  lineHeight: 'var(--line-height-tight)',
+  color: 'var(--type-color-control)',
   boxShadow: 'none',
 };
 
@@ -70,6 +74,8 @@ const labelStyle = {
 };
 
 const helperStyle = {};
+
+export const sharedTextEntryControlProps = { className: sharedTextEntryControlClassName };
 
 const controlWrapStyle = { display: 'grid' };
 const inlineControlWrapStyle = { display: 'flex', alignItems: 'center' };

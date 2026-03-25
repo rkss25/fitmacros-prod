@@ -2,7 +2,10 @@ import { Search } from 'lucide-react';
 
 import Button from './Button';
 import Card from './Card';
-import { standardFormControlStyle } from './sharedFieldStyles';
+import {
+  sharedTextEntryControlClassName,
+  standardFormControlStyle,
+} from './sharedFieldStyles';
 import {
   compactSecondaryButtonStyle,
   inlineFilterButtonActiveStyle,
@@ -30,6 +33,7 @@ export default function SearchFilterQuickAddHeader({
         <div style={searchFieldWrapStyle}>
           <Search size={15} strokeWidth={2.1} style={searchIconStyle} />
           <input
+            className={sharedTextEntryControlClassName}
             value={searchValue}
             onChange={(event) => onSearchChange?.(event.target.value)}
             placeholder={searchPlaceholder}

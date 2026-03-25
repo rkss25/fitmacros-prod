@@ -3,6 +3,8 @@ import FormattedDateField from '../../../components/ui/FormattedDateField';
 import {
   lockedFieldControlStyle,
   lockedSelectFieldControlStyle,
+  sharedSelectControlClassName,
+  sharedTextEntryControlClassName,
   standardFormControlStyle,
 } from '../../../components/ui/sharedFieldStyles';
 import CompactFeatureSection from '../../../components/layout/CompactFeatureSection';
@@ -77,7 +79,18 @@ export function ProfileControl({
         ...style,
       };
 
-  return <Component {...props} disabled={disabled} style={resolvedStyle} />;
+  const sharedClassName = isSelect
+    ? sharedSelectControlClassName
+    : sharedTextEntryControlClassName;
+
+  return (
+    <Component
+      {...props}
+      className={[sharedClassName, props.className].filter(Boolean).join(' ')}
+      disabled={disabled}
+      style={resolvedStyle}
+    />
+  );
 }
 
 export function ProfileDateControl({ value, onChange, disabled = false }) {
@@ -93,7 +106,16 @@ export function ProfileDateControl({ value, onChange, disabled = false }) {
 }
 
 export function ProfileReadOnlyControl(props) {
-  return <input {...props} readOnly style={compactLockedControlStyle} />;
+  return (
+    <input
+      {...props}
+      className={[sharedTextEntryControlClassName, props.className]
+        .filter(Boolean)
+        .join(' ')}
+      readOnly
+      style={compactLockedControlStyle}
+    />
+  );
 }
 
 export function ProfileMacroInput({

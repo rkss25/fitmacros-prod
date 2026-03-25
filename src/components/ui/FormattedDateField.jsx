@@ -3,7 +3,10 @@ import { CalendarDays } from 'lucide-react';
 
 import FormField from './FormField';
 import { formatDateRangeDisplay } from '../../lib/utils/dateRange';
-import { standardFormControlStyle } from './sharedFieldStyles';
+import {
+  sharedTextEntryControlClassName,
+  standardFormControlStyle,
+} from './sharedFieldStyles';
 
 export default function FormattedDateField({
   label = null,
@@ -20,14 +23,48 @@ export default function FormattedDateField({
   const inputId = useId();
   const inputRef = useRef(null);
 
+  function openDatePicker() {
+    if (disabled || !inputRef.current) {
+      return;
+    }
+
+    const input = inputRef.current;
+
+    if (typeof input.showPicker === 'function') {
+      try {
+        input.showPicker();
+        return;
+      } catch {}
+    }
+
+    input.focus({ preventScroll: true });
+
+    try {
+      input.click();
+    } catch {}
+  }
+
+  function handleFieldKeyDown(event) {
+    if (event.key !== 'Enter' && event.key !== ' ') {
+      return;
+    }
+
+    event.preventDefault();
+    openDatePicker();
+  }
 
   const field = (
     <div
-      className="formatted-date-field"
+      role="button"
+      tabIndex={disabled ? -1 : 0}
+      onClick={openDatePicker}
+      onKeyDown={handleFieldKeyDown}
       style={{
         ...fieldShellStyle,
         ...(disabled ? disabledWrapStyle : null),
       }}
+      aria-label={ariaLabel || label || 'Select date'}
+      title={ariaLabel || label || 'Select date'}
     >
       <div
         aria-hidden="true"
@@ -46,27 +83,15 @@ export default function FormattedDateField({
       <input
         id={inputId}
         ref={inputRef}
-        className="formatted-date-field__native"
         type="date"
         value={value}
         min={min}
         max={max}
         onChange={(event) => onChange(event.target.value)}
-        onClick={(event) => event.stopPropagation()}
-        onFocus={() => {
-          if (disabled || !inputRef.current) {
-            return;
-          }
-
-          if (typeof inputRef.current.showPicker === 'function') {
-            try {
-              inputRef.current.showPicker();
-            } catch {}
-          }
-        }}
         aria-label={ariaLabel || label || 'Select date'}
         disabled={disabled}
-        title={ariaLabel || label || 'Select date'}
+        onClick={(event) => event.stopPropagation()}
+        className={sharedTextEntryControlClassName}
         style={nativeDateInputOverlayStyle}
       />
     </div>
@@ -94,7 +119,6 @@ const fieldShellStyle = {
   cursor: 'pointer',
   textAlign: 'left',
   overflow: 'hidden',
-  isolation: 'isolate',
 };
 
 const nativeDateInputOverlayStyle = {
@@ -102,16 +126,15 @@ const nativeDateInputOverlayStyle = {
   inset: 0,
   width: '100%',
   height: '100%',
-  zIndex: 2,
   opacity: 0,
   cursor: 'pointer',
   border: 'none',
   background: 'transparent',
   color: 'transparent',
   caretColor: 'transparent',
-  appearance: 'none',
-  WebkitAppearance: 'none',
-  pointerEvents: 'auto',
+  fontSize: 'var(--type-size-control-input)',
+  lineHeight: 'var(--line-height-tight)',
+  pointerEvents: 'none',
 };
 
 const formattedValueStyle = {

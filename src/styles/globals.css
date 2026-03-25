@@ -1,5 +1,29 @@
 @import './tokens.css';
 
+:root {
+  --effective-bottom-nav-total-height: var(--bottom-nav-total-height);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --type-size-control-input: 16px;
+  }
+}
+
+@supports (-webkit-touch-callout: none) {
+  @media (pointer: coarse) {
+    :root {
+      --type-size-control-input: 16px;
+    }
+
+    .fm-text-entry-control,
+    .fm-select-control {
+      font-size: var(--type-size-control-input) !important;
+      line-height: var(--line-height-tight) !important;
+    }
+  }
+}
+
 * {
   box-sizing: border-box;
   scrollbar-width: none;
@@ -56,28 +80,6 @@ body {
   min-height: var(--app-height);
 }
 
-:root {
-  --bottom-nav-effective-height: var(--bottom-nav-total-height);
-}
-
-html[data-virtual-keyboard-open='true'] {
-  --bottom-nav-effective-height: 0px;
-}
-
-html[data-virtual-keyboard-open='true'] .fitmacros-bottom-nav {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(calc(100% + var(--safe-area-bottom)));
-}
-
-html:not([data-virtual-keyboard-open='true']) .fitmacros-bottom-nav {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateY(0);
-}
-
 button,
 input,
 select,
@@ -115,7 +117,7 @@ textarea,
 [contenteditable='true'] {
   scroll-margin-top: calc(var(--header-offset-height) + 18px);
   scroll-margin-bottom: calc(
-    max(var(--bottom-nav-effective-height, var(--bottom-nav-total-height)), var(--keyboard-inset-height)) + 18px
+    max(var(--bottom-nav-total-height), var(--keyboard-inset-height)) + 18px
   );
 }
 
