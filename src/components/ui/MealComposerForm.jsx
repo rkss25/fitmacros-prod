@@ -215,6 +215,7 @@ function ToggleWithTooltip({
           checked={checked}
           disabled={disabled}
           onChange={(event) => onChange?.(event.target.checked)}
+          style={toggleCheckboxStyle}
         />
         <span>{label}</span>
       </label>
@@ -295,6 +296,15 @@ const toggleLabelStyle = {
 const toggleInfoWrapStyle = {
   display: 'inline-flex',
   alignItems: 'center',
+};
+
+
+const toggleCheckboxStyle = {
+  width: 14,
+  height: 14,
+  margin: 0,
+  accentColor: 'var(--accent)',
+  flex: '0 0 auto',
 };
 
 const recommendedTextStyle = {

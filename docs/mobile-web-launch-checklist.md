@@ -74,3 +74,8 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 
 - 2026-03-25 overlay hardening follow-up: modal sheets now use a single scroll surface to avoid iOS Safari dead-zone / "wall" behavior in Quick Add and template composer flows.
 - 2026-03-25 form-control hardening: touch devices now force 16px input/select/textarea text to prevent Safari auto-zoom during onboarding and composer entry.
+
+## 2026-03-25 regression guardrail update
+
+- do not apply global `appearance: none` or 16px iOS zoom-prevention rules to checkbox/radio inputs; keep those rules scoped to text-entry controls so composer toggles remain visible across Quick Log, Templates, and other shared forms
+

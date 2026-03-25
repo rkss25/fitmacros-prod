@@ -91,3 +91,10 @@
 - Reworked shared centered modal overlay to use a single outer scroll surface instead of nested scroll containers.
 - Moved modal card alignment to top-safe positioning to avoid iOS Safari touch dead zones in Quick Add and template flows.
 - Added coarse-pointer form-control hardening so native inputs, selects, and textareas render at 16px on touch devices and no longer trigger Safari focus zoom.
+
+## 2026-03-25 — composer control regression rollback
+
+- restored native checkbox/radio rendering by narrowing the global appearance reset to text-like controls only
+- added explicit shared checkbox sizing/accent styling in `MealComposerForm` so Quick Add and Templates keep a visible toggle on mobile and desktop
+- kept iOS input zoom prevention scoped to text-entry controls instead of every input type
+

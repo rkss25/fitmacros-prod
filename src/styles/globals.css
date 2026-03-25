@@ -228,7 +228,7 @@ textarea {
   max-width: 100%;
 }
 
-input,
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']),
 select,
 textarea {
   -webkit-appearance: none;
@@ -237,7 +237,16 @@ textarea {
 }
 
 @media (hover: none) and (pointer: coarse) {
-  input,
+  input[type='text'],
+  input[type='email'],
+  input[type='password'],
+  input[type='search'],
+  input[type='tel'],
+  input[type='url'],
+  input[type='number'],
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'],
   select,
   textarea {
     font-size: 16px !important;
@@ -245,7 +254,16 @@ textarea {
 }
 
 @supports (-webkit-touch-callout: none) {
-  input,
+  input[type='text'],
+  input[type='email'],
+  input[type='password'],
+  input[type='search'],
+  input[type='tel'],
+  input[type='url'],
+  input[type='number'],
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'],
   select,
   textarea {
     font-size: 16px !important;
