@@ -22,7 +22,7 @@ export const useAuthStore = create((set, get) => ({
   user: null,
   authLoading: true,
   authReady: false,
-  authRedirectPending: false,
+  authRedirectPending: hasPendingGoogleRedirect(),
   authError: '',
 
   clearAuthError: () =>
@@ -37,20 +37,17 @@ export const useAuthStore = create((set, get) => ({
       }
     ),
 
-
   initAuth: () => {
     let disposed = false;
-    const pendingRedirect = hasPendingGoogleRedirect();
 
     safeSetStoreState(
       set,
       {
-        authLoading: true,
-        authRedirectPending: pendingRedirect,
+        authRedirectPending: hasPendingGoogleRedirect(),
       },
       {
         storeName: 'authStore',
-        actionName: 'init_auth_start',
+        actionName: 'init_auth_redirect_pending_state',
       }
     );
     let redirectResolutionComplete = false;
@@ -95,7 +92,6 @@ export const useAuthStore = create((set, get) => ({
             user: user || null,
             authLoading: false,
             authReady: true,
-            authRedirectPending: false,
             authError: nextAuthError,
           },
           {
@@ -192,7 +188,6 @@ export const useAuthStore = create((set, get) => ({
         safeSetStoreState(
           set,
           {
-            authLoading: false,
             authRedirectPending: false,
             authError: 'Unable to finish Google sign-in right now.',
           },
@@ -246,8 +241,6 @@ export const useAuthStore = create((set, get) => ({
     safeSetStoreState(
       set,
       {
-        authLoading: true,
-        authRedirectPending: preferredMethod === 'redirect',
         authError: '',
       },
       {
@@ -260,6 +253,15 @@ export const useAuthStore = create((set, get) => ({
       const result = await signInWithGoogle();
 
       if (result?.mode === 'popup') {
+        safeSetStoreState(
+          set,
+          { authRedirectPending: false },
+          {
+            storeName: 'authStore',
+            actionName: 'login_popup_success_state',
+          }
+        );
+
         trackEvent(analyticsEvents.loginSucceeded, {
           provider: 'google',
           method: 'popup',
@@ -276,7 +278,6 @@ export const useAuthStore = create((set, get) => ({
       safeSetStoreState(
         set,
         {
-          authLoading: false,
           authRedirectPending: false,
           authError: 'Unable to sign in with Google right now.',
         },

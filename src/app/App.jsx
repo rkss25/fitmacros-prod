@@ -510,18 +510,15 @@ export default function App() {
 
 
 const onboardingShellStyle = {
-  height: 'var(--app-height)',
-  minHeight: 'var(--app-height)',
-  maxHeight: 'var(--app-height)',
+  minHeight: 'max(100vh, var(--app-height))',
   background: 'var(--bg)',
   color: 'var(--text)',
   display: 'flex',
   justifyContent: 'center',
   overflowY: 'auto',
-  overflowX: 'hidden',
   WebkitOverflowScrolling: 'touch',
   overscrollBehaviorY: 'contain',
-  touchAction: 'pan-y pinch-zoom',
+  touchAction: 'pan-y',
   padding:
     'max(24px, var(--safe-area-top)) max(16px, var(--safe-area-right)) max(calc(var(--keyboard-inset-height) + 20px), 32px, var(--safe-area-bottom)) max(16px, var(--safe-area-left))',
   boxSizing: 'border-box',

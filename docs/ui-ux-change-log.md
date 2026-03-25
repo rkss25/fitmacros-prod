@@ -1,9 +1,3 @@
-## 2026-03-25 — Centered modal + iOS input zoom correction
-- Restored centered modal presentation as the default overlay layout.
-- Updated shared modal viewport handling to follow the live visual viewport, preventing iOS dead-zone / blocked-tap behavior while the keyboard is open.
-- Modal overlays now shift to keyboard-safe alignment only during active keyboard states instead of always pinning to the top.
-- Strengthened iOS form-control font-size protection with a WebKit-specific 16px rule to stop Safari auto-zoom on focus.
-
 # UI / UX change log
 
 ## 2026-03-22
@@ -74,27 +68,6 @@
 - Mobile web auth hardening: blocked Google sign-in inside detected in-app browsers and added device-browser guidance so iPhone/Android users are directed to Safari/Chrome instead of hitting Google's secure-browser policy block.
 - Onboarding shell hardening: enabled native vertical scrolling on the onboarding container for touch devices so Android users can complete the full setup flow without getting trapped above the fold.
 
-## 2026-03-25 — Mobile scroll + date picker hardening
-- Reworked the shared app/public/onboarding scroll shells so primary vertical scrolling now runs through absolute-positioned in-shell containers with explicit touch scrolling support instead of relying on viewport-fixed overflow panes.
-- Restored `FormattedDateField` to a true native date-input tap target, which fixes mobile browsers that ignored the previous button-triggered hidden-input date picker pattern during onboarding, profile, simulator, and other shared date-field surfaces.
-- Added shared focus-visible support for the formatted date field and relaxed the global body overscroll lock so mobile browsers can keep native scrolling and picker presentation stable across screens.
 
-
-## 2026-03-25 — auth transition + modal feedback hardening
-
-- Added redirect-aware auth transition handling so Google sign-in does not flash users back to the login surface while redirect restoration is still resolving.
-- Standardized centered modal overlays into a shared component with safe-area padding, internal scroll support, and iOS-friendly touch behavior.
-- Raised global loader overlay above composers and surfaced loader copy so Quick Add and template save flows show a clear in-progress state instead of appearing stuck.
-
-## 2026-03-25 — iOS modal wall + auto-zoom hardening
-
-- Reworked shared centered modal overlay to use a single outer scroll surface instead of nested scroll containers.
-- Moved modal card alignment to top-safe positioning to avoid iOS Safari touch dead zones in Quick Add and template flows.
-- Added coarse-pointer form-control hardening so native inputs, selects, and textareas render at 16px on touch devices and no longer trigger Safari focus zoom.
-
-## 2026-03-25 — composer control regression rollback
-
-- restored native checkbox/radio rendering by narrowing the global appearance reset to text-like controls only
-- added explicit shared checkbox sizing/accent styling in `MealComposerForm` so Quick Add and Templates keep a visible toggle on mobile and desktop
-- kept iOS input zoom prevention scoped to text-entry controls instead of every input type
-
+- Hardened shared text-entry control sizing for iOS Safari so focus does not trigger browser zoom across onboarding and other shared form flows.
+- Corrected Google auth transition handling so the global loading state only appears during real redirect restoration instead of immediately after tapping Continue with Google.
