@@ -140,7 +140,7 @@ const shellStyle = {
 };
 
 const fixedHeaderStyle = {
-  position: 'fixed',
+  position: 'absolute',
   top: 0,
   left: 0,
   right: 0,
@@ -174,7 +174,7 @@ const brandLinkStyle = {
 
 
 const scrollAreaStyle = {
-  position: 'fixed',
+  position: 'absolute',
   top: 'var(--header-offset-height)',
   left: 0,
   right: 0,
@@ -183,6 +183,8 @@ const scrollAreaStyle = {
   overscrollBehavior: 'contain',
   WebkitOverflowScrolling: 'touch',
   overflowX: 'hidden',
+  minHeight: 0,
+  touchAction: 'pan-y pinch-zoom',
 };
 
 const contentInnerStyle = {

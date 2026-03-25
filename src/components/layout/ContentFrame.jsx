@@ -7,7 +7,7 @@ export default function ContentFrame({ children }) {
 }
 
 const scrollAreaStyle = {
-  position: 'fixed',
+  position: 'absolute',
   top: 'var(--header-offset-height)',
   left: 0,
   right: 0,
@@ -16,6 +16,8 @@ const scrollAreaStyle = {
   overscrollBehavior: 'contain',
   WebkitOverflowScrolling: 'touch',
   overflowX: 'hidden',
+  minHeight: 0,
+  touchAction: 'pan-y pinch-zoom',
 };
 
 const contentInnerStyle = {

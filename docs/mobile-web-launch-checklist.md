@@ -57,3 +57,8 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 
 - [ ] Confirm embedded/in-app browsers show a browser-guidance message instead of attempting unsupported Google sign-in.
 - [ ] Confirm onboarding remains vertically scrollable on Android Chrome, including with the software keyboard open.
+
+## Scroll-shell hardening
+
+- Keep the main app, onboarding, and public-page vertical scroll regions inside absolute-positioned shell containers instead of viewport-fixed overflow layers, because several mobile browsers intermittently drop scroll gestures and native pickers inside fixed scrolling panes.
+- Preserve `-webkit-overflow-scrolling: touch`, explicit top/bottom insets, and `touch-action: pan-y pinch-zoom` on shared scroll regions so touch scrolling remains stable on iPhone Safari, Android Chrome, and desktop device emulation.

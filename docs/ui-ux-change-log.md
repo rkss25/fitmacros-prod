@@ -67,3 +67,8 @@
 
 - Mobile web auth hardening: blocked Google sign-in inside detected in-app browsers and added device-browser guidance so iPhone/Android users are directed to Safari/Chrome instead of hitting Google's secure-browser policy block.
 - Onboarding shell hardening: enabled native vertical scrolling on the onboarding container for touch devices so Android users can complete the full setup flow without getting trapped above the fold.
+
+## 2026-03-25 — Mobile scroll + date picker hardening
+- Reworked the shared app/public/onboarding scroll shells so primary vertical scrolling now runs through absolute-positioned in-shell containers with explicit touch scrolling support instead of relying on viewport-fixed overflow panes.
+- Restored `FormattedDateField` to a true native date-input tap target, which fixes mobile browsers that ignored the previous button-triggered hidden-input date picker pattern during onboarding, profile, simulator, and other shared date-field surfaces.
+- Added shared focus-visible support for the formatted date field and relaxed the global body overscroll lock so mobile browsers can keep native scrolling and picker presentation stable across screens.
