@@ -48,12 +48,34 @@ body {
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overscroll-behavior-y: contain;
+  overscroll-behavior-y: none;
 }
 
 #root {
   min-height: 100vh;
   min-height: var(--app-height);
+}
+
+:root {
+  --bottom-nav-effective-height: var(--bottom-nav-total-height);
+}
+
+html[data-virtual-keyboard-open='true'] {
+  --bottom-nav-effective-height: 0px;
+}
+
+html[data-virtual-keyboard-open='true'] .fitmacros-bottom-nav {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(calc(100% + var(--safe-area-bottom)));
+}
+
+html:not([data-virtual-keyboard-open='true']) .fitmacros-bottom-nav {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
 }
 
 button,
@@ -93,7 +115,7 @@ textarea,
 [contenteditable='true'] {
   scroll-margin-top: calc(var(--header-offset-height) + 18px);
   scroll-margin-bottom: calc(
-    max(var(--bottom-nav-total-height), var(--keyboard-inset-height)) + 18px
+    max(var(--bottom-nav-effective-height, var(--bottom-nav-total-height)), var(--keyboard-inset-height)) + 18px
   );
 }
 
@@ -215,15 +237,4 @@ input,
 select,
 textarea {
   max-width: 100%;
-}
-
-
-@supports (-webkit-touch-callout: none) {
-  @media (pointer: coarse) {
-    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='button']):not([type='submit']):not([type='reset']),
-    select,
-    textarea {
-      font-size: 16px !important;
-    }
-  }
 }

@@ -1,3 +1,4 @@
+- 2026-03-25: Hid the shared bottom navigation while the virtual keyboard is open on touch devices and routed content spacing through an effective bottom-nav height token to prevent iOS keyboard/nav overlap regressions.
 # UI / UX change log
 
 ## 2026-03-22
@@ -67,5 +68,3 @@
 
 - Mobile web auth hardening: blocked Google sign-in inside detected in-app browsers and added device-browser guidance so iPhone/Android users are directed to Safari/Chrome instead of hitting Google's secure-browser policy block.
 - Onboarding shell hardening: enabled native vertical scrolling on the onboarding container for touch devices so Android users can complete the full setup flow without getting trapped above the fold.
-
-- 2026-03-25: hardened app shell, public shell, and viewport handling for iPhone Safari by removing fixed content-frame scrolling, reducing visual-viewport desync, and applying shared 16px iOS text-entry sizing to prevent Safari zoom-triggered black wall artifacts.

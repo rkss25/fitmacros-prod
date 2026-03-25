@@ -7,23 +7,24 @@ export default function ContentFrame({ children }) {
 }
 
 const scrollAreaStyle = {
-  position: 'relative',
-  minHeight: 0,
-  height: '100%',
+  position: 'fixed',
+  top: 'var(--header-offset-height)',
+  left: 0,
+  right: 0,
+  bottom: 'max(var(--bottom-nav-effective-height, var(--bottom-nav-total-height)), var(--keyboard-inset-height))',
   overflowY: 'auto',
   overscrollBehavior: 'contain',
   WebkitOverflowScrolling: 'touch',
-  touchAction: 'pan-y pinch-zoom',
   overflowX: 'hidden',
 };
 
 const contentInnerStyle = {
   maxWidth: 'var(--content-max-width)',
-  minHeight: '100%',
   margin: '0 auto',
   paddingTop: 'var(--content-top-gap)',
   paddingRight: 'max(14px, var(--safe-area-right))',
-  paddingBottom: 'max(14px, var(--safe-area-bottom))',
+  paddingBottom:
+    'max(14px, var(--safe-area-bottom), calc(var(--keyboard-inset-height) + 14px))',
   paddingLeft: 'max(14px, var(--safe-area-left))',
   boxSizing: 'border-box',
 };

@@ -58,4 +58,4 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 - [ ] Confirm embedded/in-app browsers show a browser-guidance message instead of attempting unsupported Google sign-in.
 - [ ] Confirm onboarding remains vertically scrollable on Android Chrome, including with the software keyboard open.
 
-- 2026-03-25: moved product/public shells away from fixed viewport scroll containers to grid-based shell rows, kept header/footer/nav visually persistent, and changed mobile viewport hardening so `--app-height` tracks layout viewport instead of visual viewport during pinch/toolbar motion. Added iOS text-entry 16px override for Safari zoom prevention.
+- Bottom nav must hide while the virtual keyboard is open on touch devices so form fields and keyboard accessory UI do not compete for the same viewport space.

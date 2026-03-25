@@ -11,7 +11,7 @@ export default function BottomNav({ onTabChange }) {
   }
 
   return (
-    <nav style={shellStyle} aria-label="Bottom navigation">
+    <nav className="fitmacros-bottom-nav" style={shellStyle} aria-label="Bottom navigation">
       <div style={innerStyle}>
         {appTabs.map((tab) => {
           const active = activeTab === tab.key;
@@ -42,7 +42,10 @@ export default function BottomNav({ onTabChange }) {
 }
 
 const shellStyle = {
-  position: 'relative',
+  position: 'fixed',
+  left: 0,
+  right: 0,
+  bottom: 0,
   height: 'var(--bottom-nav-total-height)',
   paddingBottom: 'var(--safe-area-bottom)',
   background: 'color-mix(in srgb, var(--chrome-surface) 92%, transparent)',
