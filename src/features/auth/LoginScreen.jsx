@@ -1,9 +1,13 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, CheckCircle2, Shield, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { AlertTriangle, ArrowRight, CheckCircle2, Shield, Sparkles } from 'lucide-react';
 
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import { typography } from '../../styles/typography';
+import {
+  getBlockedGoogleAuthBrowserGuidance,
+  shouldBlockGoogleAuthInCurrentBrowser,
+} from '../../lib/firebase/googleAuthFlow';
 
 const valuePoints = [
   {
@@ -23,8 +27,29 @@ const valuePoints = [
   },
 ];
 
-export default function LoginScreen({ loading, onLogin, onNavigate, embedded = false }) {
+export default function LoginScreen({
+  loading,
+  onLogin,
+  onNavigate,
+  embedded = false,
+  authError = '',
+}) {
   const compact = useCompactLayout();
+  const blockedBrowserGuidance = useMemo(() => {
+    if (typeof window === 'undefined') {
+      return '';
+    }
+
+    return getBlockedGoogleAuthBrowserGuidance(window);
+  }, []);
+  const shouldBlockGoogleSignIn = useMemo(() => {
+    if (typeof window === 'undefined') {
+      return false;
+    }
+
+    return shouldBlockGoogleAuthInCurrentBrowser(window);
+  }, []);
+  const visibleAuthMessage = blockedBrowserGuidance || authError;
   const showEmbeddedCompactLayout = embedded && compact;
   const visibleValuePoints = valuePoints;
 
@@ -110,10 +135,32 @@ export default function LoginScreen({ loading, onLogin, onNavigate, embedded = f
         </div>
       </div>
 
-      <Button onClick={onLogin} disabled={loading} fullWidth>
+      {visibleAuthMessage ? (
+        <div
+          style={{
+            ...authNoticeStyle,
+            ...(blockedBrowserGuidance ? authNoticeWarningStyle : null),
+          }}
+          role="status"
+          aria-live="polite"
+        >
+          <span style={authNoticeIconStyle}>
+            <AlertTriangle size={14} strokeWidth={2.2} />
+          </span>
+          <span style={authNoticeTextStyle}>{visibleAuthMessage}</span>
+        </div>
+      ) : null}
+
+      <Button onClick={onLogin} disabled={loading || shouldBlockGoogleSignIn} fullWidth>
         <span style={buttonContentStyle}>
           <GoogleIcon />
-          <span>{loading ? 'Connecting...' : 'Continue with Google'}</span>
+          <span>
+            {shouldBlockGoogleSignIn
+              ? 'Open in browser to continue'
+              : loading
+                ? 'Connecting...'
+                : 'Continue with Google'}
+          </span>
         </span>
       </Button>
 
@@ -460,6 +507,39 @@ const buttonContentStyle = {
 const legalWrapStyle = {
   marginTop: 'var(--space-4)',
 };
+
+const authNoticeStyle = {
+  display: 'grid',
+  gridTemplateColumns: 'auto 1fr',
+  gap: 10,
+  alignItems: 'start',
+  marginBottom: 'var(--space-4)',
+  padding: '12px 13px',
+  borderRadius: 'var(--radius-md)',
+  border: '1px solid color-mix(in srgb, var(--divider) 84%, transparent)',
+  background: 'color-mix(in srgb, var(--surface-soft) 92%, transparent)',
+  color: 'var(--text-muted)',
+};
+
+const authNoticeWarningStyle = {
+  borderColor: 'color-mix(in srgb, var(--warning, #f59e0b) 32%, var(--divider))',
+  background: 'color-mix(in srgb, var(--warning, #f59e0b) 8%, var(--surface-soft))',
+  color: 'var(--text)',
+};
+
+const authNoticeIconStyle = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  color: 'var(--warning, #f59e0b)',
+  transform: 'translateY(1px)',
+};
+
+const authNoticeTextStyle = {
+  fontSize: '12px',
+  lineHeight: 1.6,
+};
+
 
 const legalTextStyle = {
   margin: 0,

@@ -64,3 +64,6 @@
 - Switched Google auth interaction selection to prefer Firebase redirect flow on deployed mobile browsers, including Chrome on Android.
 - Kept popup-first behavior for desktop browsers and local preview hosts so local development stays fast and existing desktop sign-in remains unchanged.
 - This fixes the staging mobile-web issue where the Google chooser opened and immediately closed on real mobile devices.
+
+- Mobile web auth hardening: blocked Google sign-in inside detected in-app browsers and added device-browser guidance so iPhone/Android users are directed to Safari/Chrome instead of hitting Google's secure-browser policy block.
+- Onboarding shell hardening: enabled native vertical scrolling on the onboarding container for touch devices so Android users can complete the full setup flow without getting trapped above the fold.

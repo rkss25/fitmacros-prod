@@ -139,6 +139,33 @@ export function isLikelyPopupFragileGoogleAuthBrowser(
   );
 }
 
+
+export function shouldBlockGoogleAuthInCurrentBrowser(environment = globalThis) {
+  if (isLocalDevelopmentPreviewHost(environment)) {
+    return false;
+  }
+
+  return isLikelyEmbeddedWebView(environment);
+}
+
+export function getBlockedGoogleAuthBrowserGuidance(environment = globalThis) {
+  if (!shouldBlockGoogleAuthInCurrentBrowser(environment)) {
+    return '';
+  }
+
+  const userAgent = readUserAgent(environment);
+
+  if (/iphone|ipad|ipod/.test(userAgent)) {
+    return 'Google sign-in is blocked inside this in-app browser. Open fitmacros in Safari to continue securely.';
+  }
+
+  if (/android/.test(userAgent)) {
+    return 'Google sign-in is blocked inside this in-app browser. Open fitmacros in Chrome to continue securely.';
+  }
+
+  return 'Google sign-in is blocked inside this in-app browser. Open fitmacros in your device browser to continue securely.';
+}
+
 export function shouldPreferRedirectForGoogleAuth(environment = globalThis) {
   if (isLocalDevelopmentPreviewHost(environment)) {
     return false;

@@ -203,3 +203,9 @@ Validate the highest-risk user journeys before release and after every significa
 - Verify Google sign-in on desktop still uses popup flow and completes successfully.
 - Verify Google sign-in on deployed mobile Chrome and Safari uses redirect flow and returns to the app signed in.
 - Verify local preview hosts still use popup-first behavior so development and local smoke testing remain unchanged.
+
+## Mobile auth + onboarding regression coverage
+- Verify iPhone Safari can complete Google sign-in from the login screen and return to the app authenticated.
+- Verify iPhone in-app browsers (for example Instagram or Messenger) do not launch Google sign-in; instead the login card shows a clear instruction to open the site in Safari.
+- Verify Android Chrome can complete Google sign-in and proceed into onboarding.
+- Verify Android onboarding can scroll from top to bottom before and after focusing fields, including after the keyboard opens and closes.

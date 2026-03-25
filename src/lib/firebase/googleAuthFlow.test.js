@@ -6,8 +6,10 @@ import {
   isLikelyEmbeddedWebView,
   isLikelyMobileDevice,
   isLocalDevelopmentPreviewHost,
+  getBlockedGoogleAuthBrowserGuidance,
   isLikelyPopupFragileGoogleAuthBrowser,
   markPendingGoogleRedirect,
+  shouldBlockGoogleAuthInCurrentBrowser,
   shouldPreferRedirectForGoogleAuth,
   shouldRetryGoogleSignInWithRedirect,
 } from './googleAuthFlow';
@@ -119,6 +121,29 @@ describe('googleAuthFlow', () => {
     expect(isLikelyEmbeddedWebView(environment)).toBe(true);
     expect(isLikelyPopupFragileGoogleAuthBrowser(environment)).toBe(true);
     expect(getGoogleSignInInteractionMode(environment)).toBe('redirect');
+  });
+
+
+  it('blocks Google sign-in inside iPhone in-app browsers and shows Safari guidance', () => {
+    const environment = createEnvironment({
+      userAgent:
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 321.1.0.0.0',
+    });
+
+    expect(isLikelyEmbeddedWebView(environment)).toBe(true);
+    expect(shouldBlockGoogleAuthInCurrentBrowser(environment)).toBe(true);
+    expect(getBlockedGoogleAuthBrowserGuidance(environment)).toContain('Safari');
+  });
+
+  it('blocks Google sign-in inside Android in-app browsers and shows Chrome guidance', () => {
+    const environment = createEnvironment({
+      userAgent:
+        'Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.0.0 Mobile Safari/537.36',
+    });
+
+    expect(isLikelyEmbeddedWebView(environment)).toBe(true);
+    expect(shouldBlockGoogleAuthInCurrentBrowser(environment)).toBe(true);
+    expect(getBlockedGoogleAuthBrowserGuidance(environment)).toContain('Chrome');
   });
 
   it('keeps popup for standard desktop Chrome', () => {

@@ -61,6 +61,7 @@ export default function App() {
   const authReady = useAuthStore((state) => state.authReady);
   const initAuth = useAuthStore((state) => state.initAuth);
   const loginWithGoogle = useAuthStore((state) => state.loginWithGoogle);
+  const authError = useAuthStore((state) => state.authError);
 
   const profile = useProfileStore((state) => state.profile);
   const loadProfile = useProfileStore((state) => state.loadProfile);
@@ -385,6 +386,7 @@ export default function App() {
       <LoginScreen
         embedded
         loading={loginBusy}
+        authError={authError}
         onNavigate={navigatePublicScreen}
         onLogin={async () => {
           try {
@@ -512,6 +514,10 @@ const onboardingShellStyle = {
   color: 'var(--text)',
   display: 'flex',
   justifyContent: 'center',
+  overflowY: 'auto',
+  WebkitOverflowScrolling: 'touch',
+  overscrollBehaviorY: 'contain',
+  touchAction: 'pan-y',
   padding:
     'max(24px, var(--safe-area-top)) max(16px, var(--safe-area-right)) max(calc(var(--keyboard-inset-height) + 20px), 32px, var(--safe-area-bottom)) max(16px, var(--safe-area-left))',
   boxSizing: 'border-box',
@@ -523,6 +529,7 @@ const onboardingInnerStyle = {
   display: 'grid',
   gap: 'var(--space-4)',
   alignContent: 'start',
+  minHeight: 'fit-content',
 };
 
 const brandWrapStyle = {

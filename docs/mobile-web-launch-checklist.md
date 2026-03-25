@@ -54,3 +54,6 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 - The visible field shell must open the picker through the native input with `showPicker()` when available and `focus()` / `click()` fallback for desktop browsers.
 - Do not regress to a mobile-only hidden-input approach that works only on physical phones but breaks desktop web or desktop device emulation.
 - Error and recovery buttons must keep explicit text-fill colors so light theme actions remain readable on WebKit browsers.
+
+- [ ] Confirm embedded/in-app browsers show a browser-guidance message instead of attempting unsupported Google sign-in.
+- [ ] Confirm onboarding remains vertically scrollable on Android Chrome, including with the software keyboard open.
