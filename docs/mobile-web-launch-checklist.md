@@ -46,6 +46,7 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 - Use `FormattedDateField` as the only date-input primitive across the product.
 - Range-based screens should compose two `FormattedDateField` controls rather than maintaining a second hidden-input date-picker implementation.
 - Keep the native `input[type="date"]` mounted as the real tap target on mobile web; do not move back to a button-triggered hidden-input pattern because it is unreliable on actual mobile browsers.
+- Do not disable pointer events on the native date input overlay. The invisible native input must stay interactive so iPhone Safari and Android Chrome can open the picker reliably.
 
 
 ## Shared date field hardening

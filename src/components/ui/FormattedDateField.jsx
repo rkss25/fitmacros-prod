@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef } from 'react';
+import { useId, useMemo } from 'react';
 import { CalendarDays } from 'lucide-react';
 
 import FormField from './FormField';
@@ -21,50 +21,14 @@ export default function FormattedDateField({
 }) {
   const formattedValue = useMemo(() => formatDateRangeDisplay(value), [value]);
   const inputId = useId();
-  const inputRef = useRef(null);
-
-  function openDatePicker() {
-    if (disabled || !inputRef.current) {
-      return;
-    }
-
-    const input = inputRef.current;
-
-    if (typeof input.showPicker === 'function') {
-      try {
-        input.showPicker();
-        return;
-      } catch {}
-    }
-
-    input.focus({ preventScroll: true });
-
-    try {
-      input.click();
-    } catch {}
-  }
-
-  function handleFieldKeyDown(event) {
-    if (event.key !== 'Enter' && event.key !== ' ') {
-      return;
-    }
-
-    event.preventDefault();
-    openDatePicker();
-  }
 
   const field = (
     <div
-      role="button"
-      tabIndex={disabled ? -1 : 0}
-      onClick={openDatePicker}
-      onKeyDown={handleFieldKeyDown}
       style={{
         ...fieldShellStyle,
         ...(disabled ? disabledWrapStyle : null),
       }}
-      aria-label={ariaLabel || label || 'Select date'}
-      title={ariaLabel || label || 'Select date'}
+      data-date-field-disabled={disabled ? 'true' : 'false'}
     >
       <div
         aria-hidden="true"
@@ -82,7 +46,6 @@ export default function FormattedDateField({
 
       <input
         id={inputId}
-        ref={inputRef}
         type="date"
         value={value}
         min={min}
@@ -91,6 +54,13 @@ export default function FormattedDateField({
         aria-label={ariaLabel || label || 'Select date'}
         disabled={disabled}
         onClick={(event) => event.stopPropagation()}
+        onFocus={(event) => {
+          if (typeof event.target.showPicker === 'function') {
+            try {
+              event.target.showPicker();
+            } catch {}
+          }
+        }}
         className={sharedTextEntryControlClassName}
         style={nativeDateInputOverlayStyle}
       />
@@ -134,7 +104,7 @@ const nativeDateInputOverlayStyle = {
   caretColor: 'transparent',
   fontSize: 'var(--type-size-control-input)',
   lineHeight: 'var(--line-height-tight)',
-  pointerEvents: 'none',
+  pointerEvents: 'auto',
 };
 
 const formattedValueStyle = {

@@ -69,3 +69,9 @@
 - Onboarding shell hardening: enabled native vertical scrolling on the onboarding container for touch devices so Android users can complete the full setup flow without getting trapped above the fold.
 
 - Refactored shared text-entry control sizing for iOS Safari stability. Added shared text/select control classes, moved interactive field sizing onto `--type-size-control-input`, and migrated all live JSX input/select surfaces using shared control styles so text/search/number/date/select fields share one mobile-safe non-zoom path.
+
+
+## 2026-03-25 — Date picker regression recovery
+- Restored the native `input[type="date"]` overlay as the real interactive tap target inside `FormattedDateField`.
+- Removed the pointer-event block that was preventing the shared date picker from opening reliably after the shared input hardening pass.
+- Kept the shared date-field primitive and the iOS non-zoom text-entry work intact while recovering date-picker usability across onboarding, profile, templates, history, and projection.
