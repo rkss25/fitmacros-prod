@@ -59,6 +59,7 @@ export default function App() {
   const user = useAuthStore((state) => state.user);
   const authLoading = useAuthStore((state) => state.authLoading);
   const authReady = useAuthStore((state) => state.authReady);
+  const authRedirectPending = useAuthStore((state) => state.authRedirectPending);
   const initAuth = useAuthStore((state) => state.initAuth);
   const loginWithGoogle = useAuthStore((state) => state.loginWithGoogle);
   const authError = useAuthStore((state) => state.authError);
@@ -405,7 +406,7 @@ export default function App() {
     );
   }
 
-  if (!authReady || authLoading || appBootstrapping) {
+  if (!authReady || authLoading || authRedirectPending || appBootstrapping) {
     return (
       <>
         <CenteredLoader fullScreen />

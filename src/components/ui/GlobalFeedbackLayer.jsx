@@ -1,18 +1,21 @@
 import CenteredLoader from './CenteredLoader';
 import ToastNotice from './ToastNotice';
 import { useUiStore } from '../../stores/uiStore';
-import useNetworkStatus from '../../lib/hooks/useNetworkStatus';
 
 export default function GlobalFeedbackLayer() {
   const feedback = useUiStore((state) => state.feedback);
   const clearFeedbackToast = useUiStore((state) => state.clearFeedbackToast);
-  const { offline } = useNetworkStatus();
 
   return (
     <>
       {feedback.loading.open ? (
         <div style={loaderViewportStyle} aria-live="polite" aria-atomic="true">
-          <CenteredLoader minHeight={40} />
+          <div style={loaderCardStyle}>
+            <CenteredLoader minHeight={40} />
+            {feedback.loading.message ? (
+              <div style={loaderMessageStyle}>{feedback.loading.message}</div>
+            ) : null}
+          </div>
         </div>
       ) : null}
 
@@ -35,5 +38,24 @@ const loaderViewportStyle = {
   placeItems: 'center',
   padding: 20,
   background: 'color-mix(in srgb, var(--bg) 76%, rgba(15, 23, 42, 0.10))',
-  zIndex: 250,
+  zIndex: 1600,
+};
+
+const loaderCardStyle = {
+  display: 'grid',
+  justifyItems: 'center',
+  gap: 10,
+  minWidth: 160,
+  padding: '14px 16px',
+  borderRadius: 'var(--radius-lg)',
+  background: 'color-mix(in srgb, var(--surface-elevated) 92%, transparent)',
+  border: '1px solid var(--border)',
+  boxShadow: 'var(--shadow-md)',
+};
+
+const loaderMessageStyle = {
+  fontSize: 'var(--type-size-helper)',
+  lineHeight: 'var(--line-height-body)',
+  color: 'var(--text-soft)',
+  textAlign: 'center',
 };

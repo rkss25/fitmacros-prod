@@ -18,6 +18,7 @@ import MealComposerForm from '../../components/ui/MealComposerForm';
 import AdSlot from '../../components/ads/AdSlot';
 import { SectionLoadingState } from '../../components/ui/SectionState';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
+import CenteredModalOverlay from '../../components/ui/CenteredModalOverlay';
 import {
   pageLayoutStyle,
   sectionBlockLayoutStyle,
@@ -751,7 +752,7 @@ export default function QuickLogScreen() {
       {premiumPromptModal}
 
       {quickAddOpen ? (
-        <ComposerOverlay onClose={closeQuickAdd}>
+        <CenteredModalOverlay onClose={closeQuickAdd} cardWidth="420px">
           <MealComposerForm
             form={quickAddForm}
             onFieldChange={updateQuickAddField}
@@ -769,22 +770,9 @@ export default function QuickLogScreen() {
             saveAsTemplateInfoText={getTemplateLibraryUsageHelperText(templates.length, templateLimit)}
             description="Quick add logs a one-off meal now. Turn on Save as template to reuse it later."
           />
-        </ComposerOverlay>
+        </CenteredModalOverlay>
       ) : null}
     </section>
-  );
-}
-
-function ComposerOverlay({ children, onClose }) {
-  return (
-    <div style={composerOverlayWrapStyle}>
-      <div style={composerOverlayBackdropStyle} onClick={onClose} />
-      <div style={composerOverlayPanelWrapStyle}>
-        <Card style={composerOverlayCardStyle} padding="12px">
-          {children}
-        </Card>
-      </div>
-    </div>
   );
 }
 
@@ -977,33 +965,5 @@ const disabledRowStyle = {
   opacity: 0.55,
 };
 
-const composerOverlayWrapStyle = {
-  position: 'fixed',
-  inset: 0,
-  zIndex: 1200,
-};
-
-const composerOverlayBackdropStyle = {
-  position: 'absolute',
-  inset: 0,
-  background: 'rgba(15, 23, 42, 0.42)',
-  backdropFilter: 'blur(10px)',
-  WebkitBackdropFilter: 'blur(10px)',
-};
-
-const composerOverlayPanelWrapStyle = {
-  position: 'relative',
-  zIndex: 1,
-  minHeight: '100%',
-  display: 'grid',
-  placeItems: 'center',
-  padding: '18px 14px',
-};
-
-const composerOverlayCardStyle = {
-  width: 'min(100%, 420px)',
-  display: 'grid',
-  gap: 12,
-};
 
 // FILE: /src/features/quick-log/QuickLogScreen.jsx

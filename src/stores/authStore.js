@@ -6,6 +6,7 @@ import {
   signInWithGoogle,
   signOutUser,
 } from '../lib/firebase/auth';
+import { hasPendingGoogleRedirect } from '../lib/firebase/googleAuthFlow';
 import { ensureUserProfile } from '../lib/firebase/profileRepo';
 import {
   clearAnalyticsUserContext,
@@ -21,6 +22,7 @@ export const useAuthStore = create((set, get) => ({
   user: null,
   authLoading: true,
   authReady: false,
+  authRedirectPending: false,
   authError: '',
 
   clearAuthError: () =>
@@ -35,8 +37,22 @@ export const useAuthStore = create((set, get) => ({
       }
     ),
 
+
   initAuth: () => {
     let disposed = false;
+    const pendingRedirect = hasPendingGoogleRedirect();
+
+    safeSetStoreState(
+      set,
+      {
+        authLoading: true,
+        authRedirectPending: pendingRedirect,
+      },
+      {
+        storeName: 'authStore',
+        actionName: 'init_auth_start',
+      }
+    );
     let redirectResolutionComplete = false;
     let latestObservedUser = null;
     let hasObservedAuthState = false;
@@ -79,6 +95,7 @@ export const useAuthStore = create((set, get) => ({
             user: user || null,
             authLoading: false,
             authReady: true,
+            authRedirectPending: false,
             authError: nextAuthError,
           },
           {
@@ -106,6 +123,7 @@ export const useAuthStore = create((set, get) => ({
             user: user || null,
             authLoading: false,
             authReady: true,
+            authRedirectPending: false,
             authError: 'Unable to finish authentication setup right now.',
           },
           {
@@ -130,6 +148,7 @@ export const useAuthStore = create((set, get) => ({
           safeSetStoreState(
             set,
             {
+              authRedirectPending: false,
               authError:
                 'Google sign-in did not complete in this browser. Please try again. If it still fails, test another browser or verify the Firebase auth-domain redirect setup.',
             },
@@ -173,6 +192,8 @@ export const useAuthStore = create((set, get) => ({
         safeSetStoreState(
           set,
           {
+            authLoading: false,
+            authRedirectPending: false,
             authError: 'Unable to finish Google sign-in right now.',
           },
           {
@@ -225,6 +246,8 @@ export const useAuthStore = create((set, get) => ({
     safeSetStoreState(
       set,
       {
+        authLoading: true,
+        authRedirectPending: preferredMethod === 'redirect',
         authError: '',
       },
       {
@@ -253,6 +276,8 @@ export const useAuthStore = create((set, get) => ({
       safeSetStoreState(
         set,
         {
+          authLoading: false,
+          authRedirectPending: false,
           authError: 'Unable to sign in with Google right now.',
         },
         {

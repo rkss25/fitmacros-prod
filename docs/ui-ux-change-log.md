@@ -72,3 +72,10 @@
 - Reworked the shared app/public/onboarding scroll shells so primary vertical scrolling now runs through absolute-positioned in-shell containers with explicit touch scrolling support instead of relying on viewport-fixed overflow panes.
 - Restored `FormattedDateField` to a true native date-input tap target, which fixes mobile browsers that ignored the previous button-triggered hidden-input date picker pattern during onboarding, profile, simulator, and other shared date-field surfaces.
 - Added shared focus-visible support for the formatted date field and relaxed the global body overscroll lock so mobile browsers can keep native scrolling and picker presentation stable across screens.
+
+
+## 2026-03-25 — auth transition + modal feedback hardening
+
+- Added redirect-aware auth transition handling so Google sign-in does not flash users back to the login surface while redirect restoration is still resolving.
+- Standardized centered modal overlays into a shared component with safe-area padding, internal scroll support, and iOS-friendly touch behavior.
+- Raised global loader overlay above composers and surfaced loader copy so Quick Add and template save flows show a clear in-progress state instead of appearing stuck.

@@ -62,3 +62,10 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 
 - Keep the main app, onboarding, and public-page vertical scroll regions inside absolute-positioned shell containers instead of viewport-fixed overflow layers, because several mobile browsers intermittently drop scroll gestures and native pickers inside fixed scrolling panes.
 - Preserve `-webkit-overflow-scrolling: touch`, explicit top/bottom insets, and `touch-action: pan-y pinch-zoom` on shared scroll regions so touch scrolling remains stable on iPhone Safari, Android Chrome, and desktop device emulation.
+
+
+## March 25, 2026 hardening follow-up
+
+- Google auth return flow now keeps the app in a loader state while redirect sign-in is still resolving, preventing a brief jump back to the login screen on mobile browsers.
+- Centered modal overlays now use a shared scroll-safe overlay surface with internal vertical scrolling and safe-area padding, covering Quick Add, template builder, and history adjustment flows more reliably on iPhone Safari.
+- Global feedback loader now renders above modal overlays and shows the active save message so save actions do not look frozen when a composer is still open.

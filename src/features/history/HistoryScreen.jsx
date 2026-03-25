@@ -33,6 +33,7 @@ import ActionMenu from '../../components/ui/ActionMenu';
 import FoodEntryRow from '../../components/ui/FoodEntryRow';
 import InlineNotice from '../../components/ui/InlineNotice';
 import InlineActionGroup from '../../components/ui/InlineActionGroup';
+import CenteredModalOverlay from '../../components/ui/CenteredModalOverlay';
 import MiniStatCard from '../../components/ui/MiniStatCard';
 import OverviewCard from '../../components/ui/OverviewCard';
 import AdSlot from '../../components/ads/AdSlot';
@@ -1083,11 +1084,12 @@ function AdjustmentEditorOverlay({
   onSave,
 }) {
   return (
-    <div style={adjustmentOverlayWrapStyle}>
-      <div style={adjustmentOverlayBackdropStyle} onClick={onCancel} />
-      <div style={adjustmentOverlayPanelWrapStyle}>
-        <Card style={adjustmentOverlayCardStyle} padding="12px">
-          <div style={adjustmentOverlayHeaderStyle}>
+    <CenteredModalOverlay
+      onClose={onCancel}
+      cardWidth="380px"
+    >
+      <div style={adjustmentOverlayCardStyle}>
+        <div style={adjustmentOverlayHeaderStyle}>
             <div style={adjustmentOverlayDescriptionStyle}>
               Enter what you actually had for this day. We’ll add one adjustment
               for the difference.
@@ -1132,8 +1134,8 @@ function AdjustmentEditorOverlay({
             </div>
           </div>
 
-          <div style={adjustmentOverlayFooterStyle}>
-            <InlineActionGroup
+        <div style={adjustmentOverlayFooterStyle}>
+          <InlineActionGroup
               dividerHeight={14}
               actions={[
                 {
@@ -1151,11 +1153,10 @@ function AdjustmentEditorOverlay({
                   disabled,
                 },
               ]}
-            />
-          </div>
-        </Card>
+          />
+        </div>
       </div>
-    </div>
+    </CenteredModalOverlay>
   );
 }
 
@@ -1298,34 +1299,6 @@ const adjustmentInlineStatStyle = {
   whiteSpace: 'nowrap',
 };
 
-const adjustmentOverlayWrapStyle = {
-  position: 'fixed',
-  inset: 0,
-  zIndex: 1200,
-};
-
-const adjustmentOverlayBackdropStyle = {
-  position: 'absolute',
-  inset: 0,
-  background: 'rgba(15, 23, 42, 0.42)',
-  backdropFilter: 'blur(10px)',
-  WebkitBackdropFilter: 'blur(10px)',
-};
-
-const adjustmentOverlayPanelWrapStyle = {
-  position: 'relative',
-  zIndex: 1,
-  minHeight: '100%',
-  display: 'grid',
-  placeItems: 'center',
-  padding: '18px 14px',
-};
-
-const adjustmentOverlayCardStyle = {
-  width: 'min(100%, 380px)',
-  display: 'grid',
-  gap: 12,
-};
 
 const adjustmentOverlayHeaderStyle = {
   display: 'flex',
