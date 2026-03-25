@@ -132,18 +132,19 @@ export default function PublicChrome({
 }
 
 const shellStyle = {
+  minHeight: 'var(--app-height)',
   height: 'var(--app-height)',
   background: 'var(--bg)',
   color: 'var(--text)',
   position: 'relative',
-  overflow: 'hidden',
+  display: 'grid',
+  gridTemplateRows:
+    'var(--header-offset-height) minmax(0, 1fr) var(--public-footer-total-height)',
+  overflow: 'clip',
 };
 
 const fixedHeaderStyle = {
-  position: 'absolute',
-  top: 0,
-  left: 0,
-  right: 0,
+  position: 'relative',
   height: 'var(--header-offset-height)',
   paddingTop: 'var(--safe-area-top)',
   background: 'color-mix(in srgb, var(--chrome-surface) 92%, transparent)',
@@ -174,17 +175,14 @@ const brandLinkStyle = {
 
 
 const scrollAreaStyle = {
-  position: 'absolute',
-  top: 'var(--header-offset-height)',
-  left: 0,
-  right: 0,
-  bottom: 'max(var(--public-footer-total-height), var(--keyboard-inset-height))',
+  position: 'relative',
+  minHeight: 0,
+  height: '100%',
   overflowY: 'auto',
   overscrollBehavior: 'contain',
   WebkitOverflowScrolling: 'touch',
-  overflowX: 'hidden',
-  minHeight: 0,
   touchAction: 'pan-y pinch-zoom',
+  overflowX: 'hidden',
 };
 
 const contentInnerStyle = {
@@ -192,17 +190,13 @@ const contentInnerStyle = {
   margin: '0 auto',
   paddingTop: 'var(--content-top-gap)',
   paddingRight: 'max(14px, var(--safe-area-right))',
-  paddingBottom:
-    'max(16px, var(--safe-area-bottom), calc(var(--keyboard-inset-height) + 16px))',
+  paddingBottom: 'max(16px, var(--safe-area-bottom))',
   paddingLeft: 'max(14px, var(--safe-area-left))',
   boxSizing: 'border-box',
 };
 
 const footerShellStyle = {
-  position: 'fixed',
-  left: 0,
-  right: 0,
-  bottom: 0,
+  position: 'relative',
   minHeight: 'var(--public-footer-total-height)',
   paddingBottom: 'var(--safe-area-bottom)',
   background: 'color-mix(in srgb, var(--chrome-surface) 94%, transparent)',

@@ -47,10 +47,7 @@ export default function TopNav() {
 }
 
 const fixedHeaderStyle = {
-  position: 'fixed',
-  top: 0,
-  left: 0,
-  right: 0,
+  position: 'relative',
   height: 'var(--header-offset-height)',
   paddingTop: 'var(--safe-area-top)',
   background: 'color-mix(in srgb, var(--chrome-surface) 92%, transparent)',

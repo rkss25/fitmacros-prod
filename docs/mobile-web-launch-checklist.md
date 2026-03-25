@@ -58,4 +58,4 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 - [ ] Confirm embedded/in-app browsers show a browser-guidance message instead of attempting unsupported Google sign-in.
 - [ ] Confirm onboarding remains vertically scrollable on Android Chrome, including with the software keyboard open.
 
-- iOS Safari: shared text-entry controls now force a 16px computed font-size on touch WebKit to prevent focus zoom and the resulting keyboard/viewport drift in centered modals.
+- 2026-03-25: moved product/public shells away from fixed viewport scroll containers to grid-based shell rows, kept header/footer/nav visually persistent, and changed mobile viewport hardening so `--app-height` tracks layout viewport instead of visual viewport during pinch/toolbar motion. Added iOS text-entry 16px override for Safari zoom prevention.

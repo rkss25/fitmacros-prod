@@ -48,7 +48,7 @@ body {
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overscroll-behavior-y: none;
+  overscroll-behavior-y: contain;
 }
 
 #root {
@@ -143,17 +143,6 @@ input[type='number']::-webkit-inner-spin-button {
   margin: 0;
 }
 
-
-@supports (-webkit-touch-callout: none) {
-  @media (hover: none) and (pointer: coarse) {
-    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='button']):not([type='submit']):not([type='reset']),
-    select,
-    textarea {
-      font-size: 16px !important;
-    }
-  }
-}
-
 .food-entry-row {
   min-width: 0;
 }
@@ -226,4 +215,15 @@ input,
 select,
 textarea {
   max-width: 100%;
+}
+
+
+@supports (-webkit-touch-callout: none) {
+  @media (pointer: coarse) {
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='button']):not([type='submit']):not([type='reset']),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
 }

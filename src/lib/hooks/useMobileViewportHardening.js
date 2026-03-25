@@ -50,6 +50,8 @@ export default function useMobileViewportHardening() {
     const root = document.documentElement;
     const viewport = supportsVisualViewport() ? window.visualViewport : null;
     let scrollTimeoutId = 0;
+    let frameId = 0;
+    let lastKeyboardOpen = false;
 
     const updateViewportVariables = () => {
       const nextState = calculateMobileViewportState({
@@ -59,7 +61,15 @@ export default function useMobileViewportHardening() {
       });
 
       setRootViewportVariables(root, nextState);
+      lastKeyboardOpen = nextState.keyboardOpen;
       return nextState;
+    };
+
+    const scheduleViewportUpdate = () => {
+      window.cancelAnimationFrame(frameId);
+      frameId = window.requestAnimationFrame(() => {
+        updateViewportVariables();
+      });
     };
 
     const recenterFocusedField = () => {
@@ -87,8 +97,15 @@ export default function useMobileViewportHardening() {
 
     updateViewportVariables();
 
-    const handleViewportChange = () => {
-      updateViewportVariables();
+    const handleViewportResize = () => {
+      scheduleViewportUpdate();
+    };
+
+    const handleViewportScroll = () => {
+      if (!lastKeyboardOpen) {
+        return;
+      }
+      scheduleViewportUpdate();
     };
 
     const handleFocusIn = () => {
@@ -101,19 +118,20 @@ export default function useMobileViewportHardening() {
       }, 60);
     };
 
-    viewport?.addEventListener('resize', handleViewportChange);
-    viewport?.addEventListener('scroll', handleViewportChange);
-    window.addEventListener('resize', handleViewportChange);
-    window.addEventListener('orientationchange', handleViewportChange);
+    viewport?.addEventListener('resize', handleViewportResize);
+    viewport?.addEventListener('scroll', handleViewportScroll);
+    window.addEventListener('resize', handleViewportResize);
+    window.addEventListener('orientationchange', handleViewportResize);
     document.addEventListener('focusin', handleFocusIn);
     document.addEventListener('focusout', handleFocusOut);
 
     return () => {
       window.clearTimeout(scrollTimeoutId);
-      viewport?.removeEventListener('resize', handleViewportChange);
-      viewport?.removeEventListener('scroll', handleViewportChange);
-      window.removeEventListener('resize', handleViewportChange);
-      window.removeEventListener('orientationchange', handleViewportChange);
+      window.cancelAnimationFrame(frameId);
+      viewport?.removeEventListener('resize', handleViewportResize);
+      viewport?.removeEventListener('scroll', handleViewportScroll);
+      window.removeEventListener('resize', handleViewportResize);
+      window.removeEventListener('orientationchange', handleViewportResize);
       document.removeEventListener('focusin', handleFocusIn);
       document.removeEventListener('focusout', handleFocusOut);
       resetRootViewportVariables(root);

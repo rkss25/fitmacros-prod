@@ -135,22 +135,19 @@ export default function AppShell({ forcedTab = null }) {
         </Suspense>
       </ContentFrame>
 
-      <div style={bottomNavWrapStyle}>
-        <BottomNav />
-      </div>
+      <BottomNav />
     </div>
   );
 }
 
 const shellStyle = {
+  minHeight: 'var(--app-height)',
   height: 'var(--app-height)',
   background: 'var(--bg)',
   color: 'var(--text)',
   position: 'relative',
-  overflow: 'hidden',
-};
-
-const bottomNavWrapStyle = {
-  position: 'relative',
-  zIndex: 50,
+  display: 'grid',
+  gridTemplateRows:
+    'var(--header-offset-height) minmax(0, 1fr) var(--bottom-nav-total-height)',
+  overflow: 'clip',
 };

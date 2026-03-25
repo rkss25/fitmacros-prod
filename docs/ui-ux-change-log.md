@@ -68,4 +68,4 @@
 - Mobile web auth hardening: blocked Google sign-in inside detected in-app browsers and added device-browser guidance so iPhone/Android users are directed to Safari/Chrome instead of hitting Google's secure-browser policy block.
 - Onboarding shell hardening: enabled native vertical scrolling on the onboarding container for touch devices so Android users can complete the full setup flow without getting trapped above the fold.
 
-- Added a shared iOS Safari control hardening rule that forces 16px computed font-size for text-entry inputs, selects, and textareas on touch WebKit only. This prevents Safari focus zoom without changing desktop typography or non-text controls.
+- 2026-03-25: hardened app shell, public shell, and viewport handling for iPhone Safari by removing fixed content-frame scrolling, reducing visual-viewport desync, and applying shared 16px iOS text-entry sizing to prevent Safari zoom-triggered black wall artifacts.

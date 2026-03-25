@@ -62,7 +62,7 @@ export function calculateMobileViewportState({
   );
 
   return {
-    appHeight: normalizedViewportHeight || normalizedInnerHeight,
+    appHeight: normalizedInnerHeight || normalizedViewportHeight,
     viewportHeight: normalizedViewportHeight,
     viewportOffsetTop: normalizedViewportOffsetTop,
     keyboardInsetHeight,
