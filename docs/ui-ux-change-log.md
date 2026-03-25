@@ -1,3 +1,9 @@
+## 2026-03-25 — Centered modal + iOS input zoom correction
+- Restored centered modal presentation as the default overlay layout.
+- Updated shared modal viewport handling to follow the live visual viewport, preventing iOS dead-zone / blocked-tap behavior while the keyboard is open.
+- Modal overlays now shift to keyboard-safe alignment only during active keyboard states instead of always pinning to the top.
+- Strengthened iOS form-control font-size protection with a WebKit-specific 16px rule to stop Safari auto-zoom on focus.
+
 # UI / UX change log
 
 ## 2026-03-22

@@ -1,3 +1,5 @@
+- Centered modal overlays now stay visually centered by default and switch to keyboard-safe alignment only while the virtual keyboard is open on touch devices.
+- iOS form controls now force a 16px text floor through both coarse-pointer and WebKit-touch targeting to prevent Safari auto-zoom in Quick Add, onboarding, and shared forms.
 # Mobile Web Launch Checklist
 
 This checklist is the Phase 7 guardrail for FitMacros web-first launch. It is intentionally focused on real-phone browser safety and non-regression execution.
