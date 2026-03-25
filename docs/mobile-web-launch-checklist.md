@@ -58,4 +58,4 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 - [ ] Confirm embedded/in-app browsers show a browser-guidance message instead of attempting unsupported Google sign-in.
 - [ ] Confirm onboarding remains vertically scrollable on Android Chrome, including with the software keyboard open.
 
-- iOS Safari text-entry controls now enforce a 16px minimum font size on coarse-pointer WebKit devices to prevent focus zoom without changing desktop typography.
+- iOS Safari: shared text-entry controls now force a 16px computed font-size on touch WebKit to prevent focus zoom and the resulting keyboard/viewport drift in centered modals.
