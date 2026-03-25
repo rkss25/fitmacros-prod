@@ -7,6 +7,7 @@ export default function CenteredModalOverlay({
   cardPadding = '12px',
   zIndex = 1200,
   cardStyle = {},
+  cardMaxHeight = "none",
 }) {
   return (
     <div style={{ ...overlayWrapStyle, zIndex }}>
@@ -16,6 +17,7 @@ export default function CenteredModalOverlay({
           style={{
             ...overlayCardStyle,
             width: `min(100%, ${cardWidth})`,
+            maxHeight: cardMaxHeight,
             ...cardStyle,
           }}
           padding={cardPadding}
@@ -44,12 +46,13 @@ const overlayPanelWrapStyle = {
   position: 'absolute',
   inset: 0,
   display: 'grid',
-  alignItems: 'center',
+  alignItems: 'start',
   justifyItems: 'center',
   overflowY: 'auto',
   overflowX: 'hidden',
   WebkitOverflowScrolling: 'touch',
-  overscrollBehavior: 'contain',
+  overscrollBehaviorY: 'contain',
+  overscrollBehaviorX: 'none',
   touchAction: 'pan-y pinch-zoom',
   paddingTop: 'max(18px, calc(env(safe-area-inset-top, 0px) + 10px))',
   paddingRight: '14px',
@@ -60,13 +63,10 @@ const overlayPanelWrapStyle = {
 const overlayCardStyle = {
   display: 'grid',
   gap: 12,
-  maxHeight:
-    'calc(var(--app-height) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 36px)',
-  overflowY: 'auto',
-  overflowX: 'hidden',
-  WebkitOverflowScrolling: 'touch',
-  overscrollBehavior: 'contain',
-  touchAction: 'pan-y pinch-zoom',
+  alignSelf: 'start',
+  overflow: 'visible',
+  minHeight: 'fit-content',
+  touchAction: 'manipulation',
 };
 
 // FILE: /src/components/ui/CenteredModalOverlay.jsx

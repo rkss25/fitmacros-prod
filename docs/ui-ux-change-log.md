@@ -79,3 +79,9 @@
 - Added redirect-aware auth transition handling so Google sign-in does not flash users back to the login surface while redirect restoration is still resolving.
 - Standardized centered modal overlays into a shared component with safe-area padding, internal scroll support, and iOS-friendly touch behavior.
 - Raised global loader overlay above composers and surfaced loader copy so Quick Add and template save flows show a clear in-progress state instead of appearing stuck.
+
+## 2026-03-25 — iOS modal wall + auto-zoom hardening
+
+- Reworked shared centered modal overlay to use a single outer scroll surface instead of nested scroll containers.
+- Moved modal card alignment to top-safe positioning to avoid iOS Safari touch dead zones in Quick Add and template flows.
+- Added coarse-pointer form-control hardening so native inputs, selects, and textareas render at 16px on touch devices and no longer trigger Safari focus zoom.

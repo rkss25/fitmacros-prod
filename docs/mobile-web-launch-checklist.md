@@ -69,3 +69,6 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 - Google auth return flow now keeps the app in a loader state while redirect sign-in is still resolving, preventing a brief jump back to the login screen on mobile browsers.
 - Centered modal overlays now use a shared scroll-safe overlay surface with internal vertical scrolling and safe-area padding, covering Quick Add, template builder, and history adjustment flows more reliably on iPhone Safari.
 - Global feedback loader now renders above modal overlays and shows the active save message so save actions do not look frozen when a composer is still open.
+
+- 2026-03-25 overlay hardening follow-up: modal sheets now use a single scroll surface to avoid iOS Safari dead-zone / "wall" behavior in Quick Add and template composer flows.
+- 2026-03-25 form-control hardening: touch devices now force 16px input/select/textarea text to prevent Safari auto-zoom during onboarding and composer entry.
