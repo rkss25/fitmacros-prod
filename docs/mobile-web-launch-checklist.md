@@ -58,6 +58,4 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 - [ ] Confirm embedded/in-app browsers show a browser-guidance message instead of attempting unsupported Google sign-in.
 - [ ] Confirm onboarding remains vertically scrollable on Android Chrome, including with the software keyboard open.
 
-
-- iOS Safari shared text-entry controls must compute to at least 16px to prevent browser zoom when focusing inputs inside onboarding, quick add, profile, and other form-heavy flows.
-- Google sign-in loading should only appear during real auth restoration or redirect resolution, never immediately on button tap before auth is confirmed.
+- iOS Safari text-entry controls now enforce a 16px minimum font size on coarse-pointer WebKit devices to prevent focus zoom without changing desktop typography.

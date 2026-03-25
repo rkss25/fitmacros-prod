@@ -68,6 +68,4 @@
 - Mobile web auth hardening: blocked Google sign-in inside detected in-app browsers and added device-browser guidance so iPhone/Android users are directed to Safari/Chrome instead of hitting Google's secure-browser policy block.
 - Onboarding shell hardening: enabled native vertical scrolling on the onboarding container for touch devices so Android users can complete the full setup flow without getting trapped above the fold.
 
-
-- Hardened shared text-entry control sizing for iOS Safari so focus does not trigger browser zoom across onboarding and other shared form flows.
-- Corrected Google auth transition handling so the global loading state only appears during real redirect restoration instead of immediately after tapping Continue with Google.
+- Reverted the unstable auth-transition experiment and restored the original Google sign-in flow while keeping an iOS-only 16px text-entry safeguard to prevent Safari input zoom.
