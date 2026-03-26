@@ -70,5 +70,4 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 - Deferred delete rule: delete interactions in Today, History, and Templates must keep the row visible through spinner and success states before removal; do not remove items immediately after the loading state.
 - History adjustment row rule: adjustment entries should stay on the shared food-entry row treatment with no highlight card variant and no timestamp/action overlap.
 
-- Shared date-range rule: History and Insights range controls must keep using the shared mini-card label typography treatment for preset labels and custom range field labels.
-- Shared toast rule: compact status toasts should size to their message content while respecting mobile viewport max width.
+- Composer audit: Quick Add and template builder must use the shared `BottomComposer.footer` action rail, not an in-body action bar, so keyboard spacing stays consistent on iPhone Safari.

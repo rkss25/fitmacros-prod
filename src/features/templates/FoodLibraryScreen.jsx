@@ -862,6 +862,18 @@ export default function FoodLibraryScreen() {
           title={editingTemplateId ? 'Edit template' : 'Quick add'}
           subtitle={editingTemplateId ? 'Update this reusable template.' : 'Quick add creates a reusable template. Turn on Log this now to add it today too.'}
           width="460px"
+          footer={
+            <ComposerActionBar
+              onCancel={closeBuilder}
+              onConfirm={handleCreateOrUpdate}
+              cancelTitle="Cancel"
+              confirmTitle={editingTemplateId ? 'Save changes' : 'Save template'}
+              loadingTitle="Saving…"
+              successTitle="Saved"
+              disabled={isBuilderBusy}
+              confirmState={builderSubmitState}
+            />
+          }
         >
           {templateError ? (
             <div style={inlineErrorStyle}>{templateError}</div>
@@ -884,6 +896,7 @@ export default function FoodLibraryScreen() {
             onToggleLogNow={setLogNowChecked}
             logNowInfoText="Enable this to log this meal now."
             description=""
+            showActionBar={false}
           />
         </BottomComposer>
       ) : null}

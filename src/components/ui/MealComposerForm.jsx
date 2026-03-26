@@ -36,6 +36,7 @@ export default function MealComposerForm({
   successTitle = 'Saved',
   submitState = 'idle',
   description = '',
+  showActionBar = true,
 }) {
   const servingsFieldKey = Object.prototype.hasOwnProperty.call(form, 'servings')
     ? 'servings'
@@ -181,16 +182,18 @@ export default function MealComposerForm({
         </div>
       </div>
 
-      <ComposerActionBar
-        onCancel={onCancel}
-        onConfirm={onSave}
-        cancelTitle={cancelTitle}
-        confirmTitle={saveTitle}
-        loadingTitle={savingTitle}
-        successTitle={successTitle}
-        disabled={disabled}
-        confirmState={submitState}
-      />
+      {showActionBar ? (
+        <ComposerActionBar
+          onCancel={onCancel}
+          onConfirm={onSave}
+          cancelTitle={cancelTitle}
+          confirmTitle={saveTitle}
+          loadingTitle={savingTitle}
+          successTitle={successTitle}
+          disabled={disabled}
+          confirmState={submitState}
+        />
+      ) : null}
     </div>
   );
 }

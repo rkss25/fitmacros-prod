@@ -11,6 +11,7 @@ import EmptyState from '../../components/ui/EmptyState';
 import AutoLogIndicator from '../../components/ui/AutoLogIndicator';
 import FoodEntryRow from '../../components/ui/FoodEntryRow';
 import MealComposerForm from '../../components/ui/MealComposerForm';
+import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import AdSlot from '../../components/ads/AdSlot';
 import { SectionLoadingState } from '../../components/ui/SectionState';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
@@ -774,6 +775,18 @@ export default function QuickLogScreen() {
           title="Quick add"
           subtitle="Quick add a one-off meal now. Turn on Save as template to reuse it later."
           width="460px"
+          footer={
+            <ComposerActionBar
+              onCancel={closeQuickAdd}
+              onConfirm={handleQuickAddSave}
+              cancelTitle="Cancel"
+              confirmTitle="Log food"
+              loadingTitle="Logging…"
+              successTitle="Logged"
+              disabled={isBusy}
+              confirmState={quickAddSubmitState}
+            />
+          }
         >
           <MealComposerForm
             form={quickAddForm}
@@ -795,6 +808,7 @@ export default function QuickLogScreen() {
             saveAsTemplateDisabled={isBusy}
             saveAsTemplateInfoText={getTemplateLibraryUsageHelperText(templates.length, templateLimit)}
             description=""
+            showActionBar={false}
           />
         </BottomComposer>
       ) : null}

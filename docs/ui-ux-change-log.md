@@ -87,6 +87,4 @@
 
 - Standardized shared icon-button rendering so every icon now sits inside the same centered wrapper; this aligns idle, success, and spinner states across all surfaces that use `IconButton`.
 
-- Aligned shared date-range controls to the mini-card label typography system so range options use uppercase 10px label styling and the range summary label follows the same shared token.
-- Tightened shared toast sizing so top toasts now size to their content instead of expanding to a fixed wide container.
-- Aligned custom range field labels so FROM and TO now use the same shared mini-card label treatment as 7D, 14D, 30D, 90D, and CUSTOM.
+- Composer keyboard alignment correction: moved Quick Add and template builder confirm/cancel actions onto the shared `BottomComposer` footer slot so all composers anchor actions through the same keyboard-aware path on mobile.
