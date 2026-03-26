@@ -20,6 +20,10 @@ function setRootViewportVariables(root, state) {
     '--keyboard-inset-height',
     `${state.keyboardInsetHeight}px`
   );
+  root.style.setProperty(
+    '--bottom-nav-effective-height',
+    state.keyboardOpen ? '0px' : 'var(--bottom-nav-total-height)'
+  );
 
   if (state.keyboardOpen) {
     root.setAttribute(ROOT_KEYBOARD_OPEN_ATTRIBUTE, 'true');
@@ -34,6 +38,10 @@ function resetRootViewportVariables(root) {
   root.style.setProperty('--visual-viewport-height', FALLBACK_APP_HEIGHT);
   root.style.setProperty('--visual-viewport-offset-top', '0px');
   root.style.setProperty('--keyboard-inset-height', '0px');
+  root.style.setProperty(
+    '--bottom-nav-effective-height',
+    'var(--bottom-nav-total-height)'
+  );
   root.removeAttribute(ROOT_KEYBOARD_OPEN_ATTRIBUTE);
 }
 

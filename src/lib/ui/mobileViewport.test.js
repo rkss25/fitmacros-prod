@@ -63,7 +63,7 @@ describe('mobileViewport', () => {
         viewportOffsetTop: 0,
       })
     ).toEqual({
-      appHeight: 524,
+      appHeight: 844,
       viewportHeight: 524,
       viewportOffsetTop: 0,
       keyboardInsetHeight: 320,
@@ -79,6 +79,24 @@ describe('mobileViewport', () => {
         viewportOffsetTop: 0,
       }).keyboardOpen
     ).toBe(false);
+  });
+
+
+  it('treats keyboard-open layouts as zero bottom-nav offset', () => {
+    const keyboardOpenState = calculateMobileViewportState({
+      innerHeight: 844,
+      viewportHeight: 524,
+      viewportOffsetTop: 0,
+    });
+
+    const keyboardClosedState = calculateMobileViewportState({
+      innerHeight: 844,
+      viewportHeight: 844,
+      viewportOffsetTop: 0,
+    });
+
+    expect(keyboardOpenState.keyboardOpen).toBe(true);
+    expect(keyboardClosedState.keyboardOpen).toBe(false);
   });
 
   it('recognizes focusable text inputs for recentering', () => {

@@ -103,7 +103,8 @@ const railStyle = {
   display: 'flex',
   alignItems: 'flex-end',
   justifyContent: 'center',
-  padding: '10px 10px calc(max(var(--safe-area-bottom), 10px) + var(--bottom-nav-effective-height, var(--bottom-nav-total-height)) + 8px)',
+  padding:
+    '10px 10px calc(max(var(--safe-area-bottom), 6px) + var(--bottom-nav-effective-height, var(--bottom-nav-total-height)) + 6px)',
   pointerEvents: 'none',
 };
 

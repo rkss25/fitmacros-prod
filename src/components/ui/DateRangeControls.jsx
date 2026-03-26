@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Crown, X } from 'lucide-react';
 
+import { typography } from '../../styles/typography';
+
 import { TabButton, Tabs } from './Tabs';
 import InlineActionGroup from './InlineActionGroup';
 import FormattedDateField from './FormattedDateField';
@@ -183,7 +185,7 @@ export default function DateRangeControls({
         <div style={customPanelStyle}>
           <div style={customFieldsRowStyle}>
             <FormattedDateField
-              label="From"
+              label={<span style={customFieldLabelTextStyle}>FROM</span>}
               value={draftRange.startDate}
               max={draftRange.endDate || undefined}
               onChange={(nextValue) =>
@@ -200,7 +202,7 @@ export default function DateRangeControls({
             />
 
             <FormattedDateField
-              label="To"
+              label={<span style={customFieldLabelTextStyle}>TO</span>}
               value={draftRange.endDate}
               min={draftRange.startDate || undefined}
               onChange={(nextValue) =>
@@ -265,6 +267,13 @@ const primaryTabsStyle = {
 const optionButtonStyle = {
   width: '100%',
   justifyContent: 'center',
+  ...typography.miniCardLabel,
+  color: 'var(--type-color-mini-card-label)',
+};
+
+const customFieldLabelTextStyle = {
+  ...typography.miniCardLabel,
+  color: 'var(--type-color-mini-card-label)',
 };
 
 const customPanelStyle = {
@@ -311,9 +320,9 @@ const rangeSummaryWrapStyle = {
 };
 
 const rangeSummaryLabelStyle = {
-  fontSize: '11px',
-  color: 'var(--text-muted)',
-  lineHeight: 1.1,
+  ...typography.miniCardLabel,
+  color: 'var(--type-color-mini-card-label)',
+  lineHeight: 'var(--line-height-tight)',
   flexShrink: 0,
 };
 

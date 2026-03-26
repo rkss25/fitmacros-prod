@@ -53,12 +53,15 @@ export default function AsyncIconActionButton({
 }
 
 function SpinnerIcon(props) {
+  const { style, ...rest } = props;
+
   return (
     <LoaderCircle
-      {...props}
+      {...rest}
       style={{
-        ...(props.style || {}),
+        display: 'block',
         animation: 'fitmacros-spinner-rotate 0.9s linear infinite',
+        ...(style || {}),
       }}
     />
   );

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import useInteractiveSurfaceState from '../../lib/hooks/useInteractiveSurfaceState';
 
 import {
   compactSegmentedOptionActiveStyles,
@@ -30,9 +30,7 @@ export default function CategoryFilterBar({
 }
 
 function FilterChip({ option, selected, onClick }) {
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const [pressed, setPressed] = useState(false);
+  const { hovered, focused, pressed, interactionHandlers } = useInteractiveSurfaceState();
   const showInteraction = hovered || focused || pressed;
 
   return (
@@ -42,14 +40,7 @@ function FilterChip({ option, selected, onClick }) {
       role="tab"
       aria-selected={selected}
       onClick={onClick}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => { setHovered(false); setPressed(false); }}
-      onFocus={() => setFocused(true)}
-      onBlur={() => { setFocused(false); setPressed(false); }}
-      onMouseDown={() => setPressed(true)}
-      onMouseUp={() => setPressed(false)}
-      onPointerDown={() => setPressed(true)}
-      onPointerUp={() => setPressed(false)}
+      {...interactionHandlers}
       style={{
         ...chipStyle,
         ...(selected ? selectedChipStyle : null),

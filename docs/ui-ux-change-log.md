@@ -84,3 +84,9 @@
 - Replaced calendar-style sort affordances in Today/History/Templates with the simpler up-down sort icon.
 
 - Quick Log section sort actions now use the same shared up/down sort icon treatment as Today, History, and Templates to avoid local icon drift.
+
+- Standardized shared icon-button rendering so every icon now sits inside the same centered wrapper; this aligns idle, success, and spinner states across all surfaces that use `IconButton`.
+
+- Aligned shared date-range controls to the mini-card label typography system so range options use uppercase 10px label styling and the range summary label follows the same shared token.
+- Tightened shared toast sizing so top toasts now size to their content instead of expanding to a fixed wide container.
+- Aligned custom range field labels so FROM and TO now use the same shared mini-card label treatment as 7D, 14D, 30D, 90D, and CUSTOM.

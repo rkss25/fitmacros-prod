@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   compactActionIconConfig,
   interactiveIconButtonStateStyles,
@@ -37,6 +37,13 @@ export default function IconButton({
   const showHoverState = !disabled && (hovered || focused || active);
   const showPressedState = !disabled && pressed;
   const resolvedSize = allowCustomSize ? size : compactActionIconConfig.iconSize;
+  const iconWrapStyle = useMemo(() => ({
+    ...defaultIconWrapStyle,
+    width: resolvedSize,
+    height: resolvedSize,
+    minWidth: resolvedSize,
+    minHeight: resolvedSize,
+  }), [resolvedSize]);
 
   function handlePointerDown(event) {
     if (preventPointerFocus) {
@@ -90,15 +97,28 @@ export default function IconButton({
         ...style,
       }}
     >
-      <Icon
-        size={resolvedSize}
-        width={resolvedSize}
-        height={resolvedSize}
-        strokeWidth={strokeWidth}
-      />
+      <span style={iconWrapStyle}>
+        <Icon
+          size={resolvedSize}
+          width={resolvedSize}
+          height={resolvedSize}
+          strokeWidth={strokeWidth}
+        />
+      </span>
     </button>
   );
 }
+
+
+const defaultIconWrapStyle = {
+  display: 'grid',
+  placeItems: 'center',
+  alignSelf: 'center',
+  justifySelf: 'center',
+  lineHeight: 0,
+  flexShrink: 0,
+  pointerEvents: 'none',
+};
 
 const baseButtonStyle = {
   padding: 0,

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import useInteractiveSurfaceState from '../../lib/hooks/useInteractiveSurfaceState';
 import { typography } from '../../styles/typography';
 
 import {
@@ -18,8 +18,7 @@ export default function Button({
   style = {},
   title,
 }) {
-  const [hovered, setHovered] = useState(false);
-  const [pressed, setPressed] = useState(false);
+  const { hovered, pressed, interactionHandlers } = useInteractiveSurfaceState({ disabled });
 
   const variantStyle =
     variant === 'secondary'
@@ -45,14 +44,7 @@ export default function Button({
       onClick={onClick}
       disabled={disabled}
       data-no-press={noPressEffect ? 'true' : 'false'}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => {
-        setHovered(false);
-        setPressed(false);
-      }}
-      onMouseDown={() => setPressed(true)}
-      onMouseUp={() => setPressed(false)}
-      onBlur={() => setPressed(false)}
+      {...interactionHandlers}
       title={title}
       style={{
         ...baseButtonStyle,

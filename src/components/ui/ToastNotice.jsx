@@ -74,16 +74,18 @@ const topViewportStyle = {
   top: 'calc(var(--header-offset-height) + 8px)',
   left: '50%',
   transform: 'translateX(-50%)',
-  width: 'min(calc(100vw - 24px), 360px)',
+  maxWidth: 'calc(100vw - 24px)',
+  paddingInline: 12,
   zIndex: 260,
   pointerEvents: 'none',
 };
 
 const toastStyle = {
-  display: 'flex',
+  display: 'inline-flex',
   alignItems: 'center',
   gap: 8,
-  width: '100%',
+  width: 'fit-content',
+  maxWidth: 'min(calc(100vw - 24px), 360px)',
   minHeight: 40,
   padding: '10px 12px',
   borderRadius: 14,
@@ -132,4 +134,5 @@ const messageStyle = {
   color: 'inherit',
   fontWeight: 'var(--font-weight-medium)',
   fontSize: '12px',
+  whiteSpace: 'nowrap',
 };
