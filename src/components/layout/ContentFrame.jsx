@@ -8,7 +8,7 @@ export default function ContentFrame({ children }) {
 
 const scrollAreaStyle = {
   position: 'fixed',
-  top: 'var(--header-offset-height)',
+  top: 'var(--header-effective-height, var(--header-offset-height))',
   left: 0,
   right: 0,
   bottom: 'max(var(--bottom-nav-effective-height, var(--bottom-nav-total-height)), var(--keyboard-inset-height))',

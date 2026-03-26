@@ -42,6 +42,7 @@ export default function BottomNav({ onTabChange }) {
 }
 
 const shellStyle = {
+  transition: 'transform 180ms ease, opacity 180ms ease',
   position: 'fixed',
   left: 0,
   right: 0,

@@ -88,3 +88,5 @@
 - Standardized shared icon-button rendering so every icon now sits inside the same centered wrapper; this aligns idle, success, and spinner states across all surfaces that use `IconButton`.
 
 - Composer keyboard alignment correction: moved Quick Add and template builder confirm/cancel actions onto the shared `BottomComposer` footer slot so all composers anchor actions through the same keyboard-aware path on mobile.
+
+- Shared keyboard-open chrome behavior now hides the top nav and bottom nav while the mobile keyboard is active. Shared icon buttons also route all glyph states through the same centered wrapper and suppress sticky hover highlighting on touch devices.

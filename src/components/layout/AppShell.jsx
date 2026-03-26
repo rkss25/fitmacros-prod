@@ -148,6 +148,6 @@ const shellStyle = {
   position: 'relative',
   display: 'grid',
   gridTemplateRows:
-    'var(--header-offset-height) minmax(0, 1fr) var(--bottom-nav-total-height)',
+    'var(--header-effective-height, var(--header-offset-height)) minmax(0, 1fr) var(--bottom-nav-effective-height, var(--bottom-nav-total-height))',
   overflow: 'clip',
 };

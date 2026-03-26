@@ -8,7 +8,7 @@ export default function TopNav() {
   const setActiveTab = useUiStore((state) => state.setActiveTab);
 
   return (
-    <header style={fixedHeaderStyle}>
+    <header className="fitmacros-top-nav" style={fixedHeaderStyle}>
       <div style={headerInnerStyle}>
         <div style={brandWrapStyle}>
           <div style={brandTitleStyle}>fitmacros</div>
@@ -47,6 +47,7 @@ export default function TopNav() {
 }
 
 const fixedHeaderStyle = {
+  transition: 'transform 180ms ease, opacity 180ms ease',
   position: 'relative',
   height: 'var(--header-offset-height)',
   paddingTop: 'var(--safe-area-top)',

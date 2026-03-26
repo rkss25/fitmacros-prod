@@ -21,8 +21,22 @@ function setRootViewportVariables(root, state) {
     `${state.keyboardInsetHeight}px`
   );
   root.style.setProperty(
+    '--header-effective-height',
+    state.keyboardOpen ? '0px' : 'var(--header-offset-height)'
+  );
+  root.style.setProperty(
     '--bottom-nav-effective-height',
     state.keyboardOpen ? '0px' : 'var(--bottom-nav-total-height)'
+  );
+  root.style.setProperty(
+    '--composer-rail-bottom-padding',
+    state.keyboardOpen
+      ? '4px'
+      : 'calc(max(var(--safe-area-bottom), 6px) + var(--bottom-nav-total-height) + 6px)'
+  );
+  root.style.setProperty(
+    '--composer-footer-bottom-padding',
+    state.keyboardOpen ? '6px' : 'calc(max(var(--safe-area-bottom), 8px) + 6px)'
   );
 
   if (state.keyboardOpen) {
@@ -39,8 +53,20 @@ function resetRootViewportVariables(root) {
   root.style.setProperty('--visual-viewport-offset-top', '0px');
   root.style.setProperty('--keyboard-inset-height', '0px');
   root.style.setProperty(
+    '--header-effective-height',
+    'var(--header-offset-height)'
+  );
+  root.style.setProperty(
     '--bottom-nav-effective-height',
     'var(--bottom-nav-total-height)'
+  );
+  root.style.setProperty(
+    '--composer-rail-bottom-padding',
+    'calc(max(var(--safe-area-bottom), 6px) + var(--bottom-nav-total-height) + 6px)'
+  );
+  root.style.setProperty(
+    '--composer-footer-bottom-padding',
+    'calc(max(var(--safe-area-bottom), 8px) + 6px)'
   );
   root.removeAttribute(ROOT_KEYBOARD_OPEN_ATTRIBUTE);
 }

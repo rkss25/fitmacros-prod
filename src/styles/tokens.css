@@ -46,9 +46,13 @@
   --visual-viewport-offset-top: 0px;
   --keyboard-inset-height: 0px;
   --header-offset-height: calc(var(--header-height) + var(--safe-area-top));
+  --header-effective-height: var(--header-offset-height);
   --bottom-nav-total-height: calc(
     var(--bottom-nav-height) + var(--safe-area-bottom)
   );
+  --bottom-nav-effective-height: var(--bottom-nav-total-height);
+  --composer-rail-bottom-padding: calc(max(var(--safe-area-bottom), 6px) + var(--bottom-nav-effective-height) + 6px);
+  --composer-footer-bottom-padding: calc(max(var(--safe-area-bottom), 8px) + 6px);
   --public-footer-total-height: calc(
     var(--public-footer-height) + var(--safe-area-bottom)
   );

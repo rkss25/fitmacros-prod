@@ -60,6 +60,8 @@ function SpinnerIcon(props) {
       {...rest}
       style={{
         display: 'block',
+        margin: '0 auto',
+        transformOrigin: 'center',
         animation: 'fitmacros-spinner-rotate 0.9s linear infinite',
         ...(style || {}),
       }}

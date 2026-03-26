@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import useInteractiveSurfaceState from '../../lib/hooks/useInteractiveSurfaceState';
 import {
   compactActionIconConfig,
   interactiveIconButtonStateStyles,
@@ -6,13 +6,24 @@ import {
 
 const BUTTON_VARIANTS = {
   subtle: {
-    width: 28,
-    height: 28,
-    minWidth: 28,
-    minHeight: 28,
-    borderRadius: 999,
+    width: compactActionIconConfig.buttonSize,
+    height: compactActionIconConfig.buttonSize,
+    minWidth: compactActionIconConfig.buttonSize,
+    minHeight: compactActionIconConfig.buttonSize,
+    borderRadius: compactActionIconConfig.borderRadius,
     borderColor: 'color-mix(in srgb, var(--divider) 94%, transparent)',
     background: 'color-mix(in srgb, var(--surface-elevated) 92%, transparent)',
+    boxShadow: 'var(--shadow-sm)',
+  },
+  plain: {
+    width: compactActionIconConfig.buttonSize,
+    height: compactActionIconConfig.buttonSize,
+    minWidth: compactActionIconConfig.buttonSize,
+    minHeight: compactActionIconConfig.buttonSize,
+    borderRadius: compactActionIconConfig.borderRadius,
+    borderColor: 'transparent',
+    background: 'transparent',
+    boxShadow: 'none',
   },
 };
 
@@ -30,34 +41,13 @@ export default function IconButton({
   allowCustomSize = false,
   style = {},
 }) {
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const [pressed, setPressed] = useState(false);
+  const { hovered, focused, pressed, interactionHandlers } =
+    useInteractiveSurfaceState({ disabled, preventPointerFocus });
+
   const variantStyle = BUTTON_VARIANTS[variant] || BUTTON_VARIANTS.subtle;
-  const showHoverState = !disabled && (hovered || focused || active);
-  const showPressedState = !disabled && pressed;
   const resolvedSize = allowCustomSize ? size : compactActionIconConfig.iconSize;
-  const iconWrapStyle = useMemo(() => ({
-    ...defaultIconWrapStyle,
-    width: resolvedSize,
-    height: resolvedSize,
-    minWidth: resolvedSize,
-    minHeight: resolvedSize,
-  }), [resolvedSize]);
-
-  function handlePointerDown(event) {
-    if (preventPointerFocus) {
-      event.preventDefault();
-    }
-
-    if (!disabled) {
-      setPressed(true);
-    }
-  }
-
-  function clearPressed() {
-    setPressed(false);
-  }
+  const showInteractiveState = !disabled && (hovered || focused || active);
+  const showPressedState = !disabled && pressed;
 
   function handleClick(event) {
     onClick?.(event);
@@ -68,49 +58,54 @@ export default function IconButton({
     <button
       type="button"
       onClick={handleClick}
-      onMouseDown={handlePointerDown}
-      onPointerDown={handlePointerDown}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => {
-        setHovered(false);
-        clearPressed();
-      }}
-      onFocus={() => setFocused(true)}
-      onBlur={() => {
-        setFocused(false);
-        clearPressed();
-      }}
-      onMouseUp={clearPressed}
-      onPointerUp={clearPressed}
-      onPointerCancel={clearPressed}
       disabled={disabled}
       title={title}
       aria-label={title}
       aria-pressed={active ? 'true' : undefined}
       data-no-press={noPressEffect ? 'true' : 'false'}
+      {...interactionHandlers}
       style={{
         ...baseButtonStyle,
         ...variantStyle,
-        ...(showHoverState ? interactiveStateStyle : null),
+        ...(showInteractiveState ? interactiveStateStyle : null),
         ...(showPressedState ? pressedStateStyle : null),
         ...(disabled ? disabledButtonStyle : null),
         ...style,
       }}
     >
-      <span style={iconWrapStyle}>
-        <Icon
-          size={resolvedSize}
-          width={resolvedSize}
-          height={resolvedSize}
-          strokeWidth={strokeWidth}
-        />
+      <span style={centeringShellStyle}>
+        <span
+          style={{
+            ...iconWrapStyle,
+            width: resolvedSize,
+            height: resolvedSize,
+            minWidth: resolvedSize,
+            minHeight: resolvedSize,
+          }}
+        >
+          <Icon
+            size={resolvedSize}
+            width={resolvedSize}
+            height={resolvedSize}
+            strokeWidth={strokeWidth}
+          />
+        </span>
       </span>
     </button>
   );
 }
 
+const centeringShellStyle = {
+  width: '100%',
+  height: '100%',
+  display: 'grid',
+  placeItems: 'center',
+  alignItems: 'center',
+  justifyItems: 'center',
+  pointerEvents: 'none',
+};
 
-const defaultIconWrapStyle = {
+const iconWrapStyle = {
   display: 'grid',
   placeItems: 'center',
   alignSelf: 'center',
@@ -129,7 +124,6 @@ const baseButtonStyle = {
   placeItems: 'center',
   cursor: 'pointer',
   flexShrink: 0,
-  boxShadow: 'var(--shadow-sm)',
   outline: 'none',
   WebkitAppearance: 'none',
   appearance: 'none',
@@ -156,5 +150,4 @@ const pressedStateStyle = {
 const disabledButtonStyle = {
   opacity: 0.48,
   cursor: 'not-allowed',
-  boxShadow: 'var(--shadow-sm)',
 };

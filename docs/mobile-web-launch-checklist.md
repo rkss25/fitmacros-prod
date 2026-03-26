@@ -71,3 +71,5 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 - History adjustment row rule: adjustment entries should stay on the shared food-entry row treatment with no highlight card variant and no timestamp/action overlap.
 
 - Composer audit: Quick Add and template builder must use the shared `BottomComposer.footer` action rail, not an in-body action bar, so keyboard spacing stays consistent on iPhone Safari.
+
+- Shared keyboard-open chrome behavior now hides the top nav and bottom nav while the mobile keyboard is active. Shared icon buttons also route all glyph states through the same centered wrapper and suppress sticky hover highlighting on touch devices.
