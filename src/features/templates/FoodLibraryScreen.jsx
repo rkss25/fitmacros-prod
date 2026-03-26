@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  CalendarArrowDown,
-  CalendarArrowUp,
+  ArrowUpDown,
   Flame,
   Infinity as InfinityIcon,
   NotebookPen,
@@ -11,8 +10,6 @@ import {
 } from 'lucide-react';
 
 import Card from '../../components/ui/Card';
-import Button from '../../components/ui/Button';
-import AsyncSubmitButton from '../../components/ui/AsyncSubmitButton';
 import FoodEntryRow from '../../components/ui/FoodEntryRow';
 import EmptyState from '../../components/ui/EmptyState';
 import DropdownSectionHeader from '../../components/ui/DropdownSectionHeader';
@@ -26,6 +23,7 @@ import AdSlot from '../../components/ads/AdSlot';
 import { SectionLoadingState } from '../../components/ui/SectionState';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
 import BottomComposer from '../../components/ui/BottomComposer';
+import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import {
   pageLayoutStyle,
   sectionBlockLayoutStyle,
@@ -33,6 +31,7 @@ import {
   stickyStackLayoutStyle,
 } from '../../components/layout/screenLayout';
 import { formatDisplayDate, formatEntryTime } from '../../lib/utils/date';
+import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
 import { ENTRY_SOURCE_TYPES } from '../../domain/dailyLogs';
 import { featureKeys } from '../../domain/features';
 import { useAuthUser } from '../../stores/authStore.selectors';
@@ -62,7 +61,6 @@ import {
 import {
   useClearFeedbackAction,
   useResolveFeedbackAction,
-  useShowFeedbackLoaderAction,
   useShowFeedbackToastAction,
 } from '../../stores/uiStore.selectors';
 import {
@@ -125,7 +123,6 @@ export default function FoodLibraryScreen() {
   const templateError = useTemplateError();
   const clearTemplateError = useClearTemplateErrorAction();
 
-  const showFeedbackLoader = useShowFeedbackLoaderAction();
   const resolveFeedback = useResolveFeedbackAction();
   const showFeedbackToast = useShowFeedbackToastAction();
   const clearFeedback = useClearFeedbackAction();
@@ -133,6 +130,9 @@ export default function FoodLibraryScreen() {
   const [builderOpen, setBuilderOpen] = useState(false);
   const [builderSubmitState, setBuilderSubmitState] = useState('idle');
   const [recurringSubmitState, setRecurringSubmitState] = useState('idle');
+  const [menuActionTemplateId, setMenuActionTemplateId] = useState('');
+  const [menuActionState, setMenuActionState] = useState('idle');
+  const [menuActionKind, setMenuActionKind] = useState('idle');
   const [editingTemplateId, setEditingTemplateId] = useState('');
   const [templatesExpanded, setTemplatesExpanded] = useState(true);
   const [sortOrder, setSortOrder] = useState('desc');
@@ -262,7 +262,7 @@ export default function FoodLibraryScreen() {
   }, [allSortedTemplates]);
 
   const isBuilderBusy = templateSaving || templateDeleting || entryLogging;
-  const SortIcon = sortOrder === 'desc' ? CalendarArrowDown : CalendarArrowUp;
+  const SortIcon = ArrowUpDown;
   const backgroundDisabled = builderOpen;
 
   function showError(text) {
@@ -460,12 +460,14 @@ export default function FoodLibraryScreen() {
   }
 
   async function handleTemplateLog(template) {
-    if (!template) {
+    if (!template?.id) {
       return;
     }
 
     setActiveMenuTemplateId('');
-    showFeedbackLoader(`Logging ${template.name}...`);
+    setMenuActionTemplateId(template.id);
+    setMenuActionKind('log');
+    setMenuActionState('loading');
 
     const created = await logFromTemplate(
       user?.uid,
@@ -478,20 +480,34 @@ export default function FoodLibraryScreen() {
     );
 
     if (created) {
-      resolveFeedback({
-        variant: 'success',
-        message: `${template.name} logged to today's entries.`,
-      });
+      setMenuActionState('success');
+      window.setTimeout(() => {
+        setMenuActionTemplateId('');
+        setMenuActionKind('idle');
+        setMenuActionState('idle');
+        resolveFeedback({
+          variant: 'success',
+          message: 'Food logged',
+        });
+      }, 320);
       return;
     }
 
+    setMenuActionTemplateId('');
+    setMenuActionKind('idle');
+    setMenuActionState('idle');
     resolveFeedback({
       variant: 'error',
-      message: 'Unable to log this template right now. Please try again.',
+      message: 'Log failed',
     });
   }
 
-  async function handleDelete(templateId) {
+  const deleteAction = useDeferredRemovalAction({
+    items: filteredTemplates,
+    getKey: (item) => item?.id,
+  });
+
+  async function handleDelete(templateId, index) {
     clearFeedback();
     setActiveMenuTemplateId('');
 
@@ -503,8 +519,6 @@ export default function FoodLibraryScreen() {
       closeBuilder();
     }
 
-    showFeedbackLoader('Removing this template...');
-
     if (!hasTemplateManagementCapacity) {
       openPremiumPrompt(
         featureKeys.unlimitedTemplates,
@@ -515,9 +529,23 @@ export default function FoodLibraryScreen() {
       return;
     }
 
+    const template = filteredTemplates[index];
+    const started = deleteAction.begin(template, index);
+    if (!started) {
+      return;
+    }
+
+    setMenuActionTemplateId(templateId);
+    setMenuActionKind('delete');
+    setMenuActionState('loading');
+
     const removed = await removeTemplate(user?.uid, templateId);
 
     if (!removed) {
+      deleteAction.fail();
+      setMenuActionTemplateId('');
+      setMenuActionKind('idle');
+      setMenuActionState('idle');
       resolveFeedback({
         variant: 'error',
         message:
@@ -531,9 +559,15 @@ export default function FoodLibraryScreen() {
       setTemplateManagementUsage(consumeTemplateManagementUsage());
     }
 
-    resolveFeedback({
-      variant: 'success',
-      message: 'Template removed from your templates.',
+    setMenuActionState('success');
+    deleteAction.succeed(() => {
+      setMenuActionTemplateId('');
+      setMenuActionKind('idle');
+      setMenuActionState('idle');
+      resolveFeedback({
+        variant: 'success',
+        message: 'Template deleted',
+      });
     });
   }
 
@@ -716,7 +750,7 @@ export default function FoodLibraryScreen() {
                 />
               ) : (
                 <div style={templateListStyle}>
-                  {filteredTemplates.map((template) => {
+                  {deleteAction.visibleItems.map((template, index) => {
                     const recurringOpen = recurringTemplateId === template.id;
                     const menuOpen = activeMenuTemplateId === template.id;
                     const disableOtherRows =
@@ -766,10 +800,14 @@ export default function FoodLibraryScreen() {
                                 )
                               }
                               hasAutoLogAccess={hasAutoLogAccess}
+                              triggerState={menuActionTemplateId === template.id ? menuActionState : 'idle'}
+                              triggerLoadingTitle={menuActionKind === 'delete' ? 'Deleting…' : 'Logging…'}
+                              triggerSuccessTitle={menuActionKind === 'delete' ? 'Deleted' : 'Logged'}
+                              disabled={Boolean(menuActionTemplateId && menuActionTemplateId !== template.id)}
                               onLog={() => handleTemplateLog(template)}
                               onEdit={() => openBuilderForEdit(template)}
                               onSettings={() => openRecurringSettings(template)}
-                              onDelete={() => handleDelete(template.id)}
+                              onDelete={() => handleDelete(template.id, index)}
                             />
                           }
                         />
@@ -796,19 +834,16 @@ export default function FoodLibraryScreen() {
           width="480px"
           variant="config"
           footer={
-            <>
-              <Button variant="secondary" onClick={closeRecurringSettings} disabled={templateSaving || recurringSubmitState === 'loading'}>
-                Cancel
-              </Button>
-              <AsyncSubmitButton
-                state={recurringSubmitState}
-                idleLabel="Save setup"
-                loadingLabel="Saving…"
-                successLabel="Saved"
-                onClick={() => handleRecurringSave(templates.find((template) => template.id === recurringTemplateId))}
-                disabled={templateSaving}
-              />
-            </>
+            <ComposerActionBar
+              onCancel={closeRecurringSettings}
+              onConfirm={() => handleRecurringSave(templates.find((template) => template.id === recurringTemplateId))}
+              cancelTitle="Cancel"
+              confirmTitle="Save setup"
+              loadingTitle="Saving…"
+              successTitle="Saved"
+              disabled={templateSaving}
+              confirmState={recurringSubmitState}
+            />
           }
         >
           <RecurringTemplateSettingsCard
@@ -825,7 +860,7 @@ export default function FoodLibraryScreen() {
           open={builderOpen}
           onClose={closeBuilder}
           title={editingTemplateId ? 'Edit template' : 'Quick add'}
-          subtitle={editingTemplateId ? 'Update this reusable template.' : 'Create a reusable meal template.'}
+          subtitle={editingTemplateId ? 'Update this reusable template.' : 'Quick add creates a reusable template. Turn on Log this now to add it today too.'}
           width="460px"
         >
           {templateError ? (
@@ -848,7 +883,7 @@ export default function FoodLibraryScreen() {
             logNowChecked={logNowChecked}
             onToggleLogNow={setLogNowChecked}
             logNowInfoText="Enable this to log this meal now."
-            description="Quick add creates a reusable template. Turn on Log this now to add it today too."
+            description=""
           />
         </BottomComposer>
       ) : null}

@@ -1,6 +1,8 @@
-import { Crown, Menu, NotebookPen, Settings, SquarePen, Trash2 } from 'lucide-react';
+import { Check, Crown, Menu, NotebookPen, Settings, SquarePen, Trash2 } from 'lucide-react';
 
 import ActionMenu from '../../../components/ui/ActionMenu';
+import AsyncIconActionButton from '../../../components/ui/AsyncIconActionButton';
+import IconButton from '../../../components/ui/IconButton';
 
 export default function TemplateActionMenu({
   template,
@@ -11,6 +13,10 @@ export default function TemplateActionMenu({
   onEdit,
   onSettings,
   onDelete,
+  triggerState = 'idle',
+  triggerLoadingTitle = 'Working…',
+  triggerSuccessTitle = 'Done',
+  disabled = false,
 }) {
   const templateName = template?.name || 'template';
 
@@ -18,8 +24,37 @@ export default function TemplateActionMenu({
     <ActionMenu
       open={open}
       onOpenChange={onOpenChange}
-      triggerIcon={Menu}
       triggerTitle={`Open ${templateName} actions`}
+      disabled={disabled}
+      renderTrigger={({ open, toggle, title }) =>
+        triggerState === 'idle' ? (
+          <IconButton
+            icon={Menu}
+            onClick={toggle}
+            disabled={disabled}
+            active={open}
+            title={title}
+            size={16}
+            strokeWidth={2.15}
+            variant="round"
+            noPressEffect
+          />
+        ) : (
+          <AsyncIconActionButton
+            state={triggerState}
+            idleIcon={Menu}
+            successIcon={Check}
+            onClick={toggle}
+            disabled
+            idleTitle={title}
+            loadingTitle={triggerLoadingTitle}
+            successTitle={triggerSuccessTitle}
+            size={16}
+            strokeWidth={2.15}
+            variant="round"
+          />
+        )
+      }
       items={[
         {
           key: 'log',

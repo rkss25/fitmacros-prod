@@ -1,8 +1,7 @@
-import Button from './Button';
-import AsyncSubmitButton from './AsyncSubmitButton';
 import HelperTooltip, {
   PRODUCT_INLINE_HELPER_TOOLTIP_PROPS,
 } from './HelperTooltip';
+import ComposerActionBar from './ComposerActionBar';
 import { typography } from '../../styles/typography';
 import {
   formFieldBlockStyle,
@@ -182,19 +181,16 @@ export default function MealComposerForm({
         </div>
       </div>
 
-      <div style={footerStyle}>
-        <Button variant="secondary" onClick={onCancel} disabled={disabled || submitState === 'loading'}>
-          {cancelTitle}
-        </Button>
-        <AsyncSubmitButton
-          state={submitState}
-          idleLabel={saveTitle}
-          loadingLabel={savingTitle}
-          successLabel={successTitle}
-          onClick={onSave}
-          disabled={disabled}
-        />
-      </div>
+      <ComposerActionBar
+        onCancel={onCancel}
+        onConfirm={onSave}
+        cancelTitle={cancelTitle}
+        confirmTitle={saveTitle}
+        loadingTitle={savingTitle}
+        successTitle={successTitle}
+        disabled={disabled}
+        confirmState={submitState}
+      />
     </div>
   );
 }
@@ -309,10 +305,4 @@ const descriptionTextStyle = {
   margin: 0,
   ...typography.helperSoft,
   lineHeight: 'var(--line-height-body)',
-};
-
-const footerStyle = {
-  display: 'flex',
-  justifyContent: 'flex-end',
-  gap: 10,
 };

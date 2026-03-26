@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarArrowDown, CalendarArrowUp, LoaderCircle, Trash2 } from 'lucide-react';
+import { ArrowUpDown, Minus } from 'lucide-react';
 
 import Card from '../../components/ui/Card';
 import DropdownSectionHeader from '../../components/ui/DropdownSectionHeader';
@@ -9,7 +9,7 @@ import FoodEntryRow from '../../components/ui/FoodEntryRow';
 import HelperTooltip, {
   PRODUCT_INLINE_HELPER_TOOLTIP_PROPS,
 } from '../../components/ui/HelperTooltip';
-import IconActionGroup from '../../components/ui/IconActionGroup';
+import AsyncIconActionButton from '../../components/ui/AsyncIconActionButton';
 import InlineNotice from '../../components/ui/InlineNotice';
 import { typography } from '../../styles/typography';
 import AdSlot from '../../components/ads/AdSlot';
@@ -24,12 +24,11 @@ import {
 } from '../../components/layout/screenLayout';
 import { SectionLoadingState } from '../../components/ui/SectionState';
 import { formatValueWithUnit } from '../../lib/utils/format';
+import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import { useActiveTarget } from '../../stores/targetStore.selectors';
 import {
-  useActiveDeleteEntryId,
   useClearTodayErrorAction,
-  useEntryDeleting,
   useRemoveDayEntryAction,
   useTodayEntries,
   useTodayEntriesLoading,
@@ -58,8 +57,6 @@ export default function DashboardScreen() {
   const todaySummaryLoading = useTodaySummaryLoading();
   const todayEntriesLoading = useTodayEntriesLoading();
   const todayError = useTodayError();
-  const entryDeleting = useEntryDeleting();
-  const activeDeleteEntryId = useActiveDeleteEntryId();
 
   const clearTodayError = useClearTodayErrorAction();
   const removeDayEntry = useRemoveDayEntryAction();
@@ -138,34 +135,41 @@ export default function DashboardScreen() {
     });
   }, [logSortOrder, todayEntries]);
 
-  async function handleDeleteEntry(entry) {
-    if (
-      entryDeleting &&
-      activeDeleteEntryId &&
-      activeDeleteEntryId !== String(entry?.id || '')
-    ) {
+  const deleteAction = useDeferredRemovalAction({
+    items: sortedTodayEntries,
+  });
+
+  async function handleDeleteEntry(entry, index) {
+    if (!entry?.id) {
+      return;
+    }
+
+    const started = deleteAction.begin(entry, index);
+    if (!started) {
       return;
     }
 
     const removedEntryId = await removeDayEntry(user?.uid, entry);
 
     if (removedEntryId) {
-      resolveFeedback({
-        variant: 'success',
-        message: 'Food entry removed.',
+      deleteAction.succeed(() => {
+        resolveFeedback({
+          variant: 'success',
+          message: 'Entry deleted',
+        });
       });
       return;
     }
 
+    deleteAction.fail();
     clearTodayError();
     resolveFeedback({
       variant: 'error',
-      message: 'Unable to remove this entry right now. Please try again.',
+      message: 'Delete failed',
     });
   }
 
-  const LogSortIcon =
-    logSortOrder === 'desc' ? CalendarArrowDown : CalendarArrowUp;
+  const LogSortIcon = ArrowUpDown;
 
   return (
     <section style={pageLayoutStyle}>
@@ -279,7 +283,7 @@ export default function DashboardScreen() {
                 <EmptyState title="No logs yet" description="Use Quick Log." />
               ) : (
                 <div style={entriesListStyle}>
-                  {sortedTodayEntries.map((entry) => (
+                  {deleteAction.visibleItems.map((entry, index) => (
                     <FoodEntryRow
                       key={entry.id}
                       compact
@@ -295,28 +299,23 @@ export default function DashboardScreen() {
                         isAutoLoggedEntry(entry) ? <AutoLogIndicator /> : null
                       }
                       action={
-                        <IconActionGroup
-                          actions={[
-                            {
-                              key: `delete-${entry.id}`,
-                              icon:
-                                activeDeleteEntryId === String(entry.id)
-                                  ? LoaderCircle
-                                  : Trash2,
-                              title:
-                                activeDeleteEntryId === String(entry.id)
-                                  ? 'Removing entry...'
-                                  : 'Delete entry',
-                              onClick: () => handleDeleteEntry(entry),
-                              disabled:
-                                activeDeleteEntryId === String(entry.id),
-                              size: 14,
-                              style:
-                                activeDeleteEntryId === String(entry.id)
-                                  ? deletingEntryActionStyle
-                                  : undefined,
-                            },
-                          ]}
+                        <AsyncIconActionButton
+                          state={
+                            deleteAction.activeKey === entry.id
+                              ? deleteAction.state
+                              : 'idle'
+                          }
+                          idleIcon={Minus}
+                          onClick={() => handleDeleteEntry(entry, index)}
+                          idleTitle="Delete entry"
+                          loadingTitle="Deleting…"
+                          successTitle="Deleted"
+                          size={14}
+                          strokeWidth={2.2}
+                          disabled={
+                            deleteAction.activeKey !== '' &&
+                            deleteAction.activeKey !== entry.id
+                          }
                         />
                       }
                     />
@@ -330,11 +329,6 @@ export default function DashboardScreen() {
     </section>
   );
 }
-
-
-const deletingEntryActionStyle = {
-  opacity: 0.7,
-};
 
 function SectionHeader({ eyebrow, title, description, trailing = null }) {
   return (

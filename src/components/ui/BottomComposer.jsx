@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { X } from 'lucide-react';
 import Card from './Card';
 import IconButton from './IconButton';
@@ -14,10 +15,39 @@ export default function BottomComposer({
   variant = 'compact',
   zIndex = 1200,
 }) {
+  useEffect(() => {
+    if (!open || typeof document === "undefined") {
+      return undefined;
+    }
+
+    const { body, documentElement } = document;
+    const previousBodyOverflow = body.style.overflow;
+    const previousBodyTouchAction = body.style.touchAction;
+    const previousBodyOverscrollBehavior = body.style.overscrollBehavior;
+    const previousRootOverscrollBehavior = documentElement.style.overscrollBehavior;
+
+    body.style.overflow = 'hidden';
+    body.style.touchAction = 'none';
+    body.style.overscrollBehavior = 'none';
+    documentElement.style.overscrollBehavior = 'none';
+
+    return () => {
+      body.style.overflow = previousBodyOverflow;
+      body.style.touchAction = previousBodyTouchAction;
+      body.style.overscrollBehavior = previousBodyOverscrollBehavior;
+      documentElement.style.overscrollBehavior = previousRootOverscrollBehavior;
+    };
+  }, [open]);
+
   if (!open) return null;
 
   return (
-    <div style={{ ...viewportStyle, zIndex }} aria-modal="true" role="dialog">
+    <div
+      data-bottom-composer-root="true"
+      style={{ ...viewportStyle, zIndex }}
+      aria-modal="true"
+      role="dialog"
+    >
       <div style={backdropStyle} onClick={onClose} />
       <div style={railStyle}>
         <Card
@@ -39,7 +69,7 @@ export default function BottomComposer({
               {title ? <div style={titleStyle}>{title}</div> : null}
               {subtitle ? <div style={subtitleStyle}>{subtitle}</div> : null}
             </div>
-            <IconButton icon={X} onClick={onClose} title="Close" size={16} />
+            <IconButton icon={X} onClick={onClose} title="Close" size={16} strokeWidth={2.2} />
           </div>
           <div style={bodyStyle}>{children}</div>
           {footer ? <div style={footerStyle}>{footer}</div> : null}
@@ -55,6 +85,7 @@ const viewportStyle = {
   right: 0,
   left: 0,
   height: 'var(--visual-viewport-height)',
+  overscrollBehavior: 'contain',
 };
 
 const backdropStyle = {
@@ -63,6 +94,7 @@ const backdropStyle = {
   background: 'rgba(15, 23, 42, 0.28)',
   backdropFilter: 'blur(8px)',
   WebkitBackdropFilter: 'blur(8px)',
+  touchAction: 'none',
 };
 
 const railStyle = {
@@ -71,7 +103,7 @@ const railStyle = {
   display: 'flex',
   alignItems: 'flex-end',
   justifyContent: 'center',
-  padding: '10px 10px calc(max(var(--safe-area-bottom), 10px) + max(var(--keyboard-inset-height), var(--bottom-nav-total-height)) + 8px)',
+  padding: '10px 10px calc(max(var(--safe-area-bottom), 10px) + var(--bottom-nav-effective-height, var(--bottom-nav-total-height)) + 8px)',
   pointerEvents: 'none',
 };
 
@@ -117,7 +149,7 @@ const titleStyle = {
 };
 
 const subtitleStyle = {
-  ...typography.helperSoft,
+  ...typography.helper,
   lineHeight: 'var(--line-height-body)',
 };
 
@@ -126,6 +158,7 @@ const bodyStyle = {
   overflowY: 'auto',
   WebkitOverflowScrolling: 'touch',
   padding: '12px 14px',
+  overscrollBehavior: 'contain',
 };
 
 const footerStyle = {
@@ -133,6 +166,6 @@ const footerStyle = {
   justifyContent: 'flex-end',
   gap: 10,
   padding: '12px 14px calc(max(var(--safe-area-bottom), 8px) + 6px)',
-  borderTop: '1px solid var(--divider)',
   background: 'color-mix(in srgb, var(--surface-elevated) 96%, transparent)',
+  borderTop: '1px solid var(--divider)',
 };

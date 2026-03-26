@@ -78,11 +78,23 @@ export function isFocusableTextInput(element) {
   return element.matches(FOCUSABLE_FIELD_SELECTOR);
 }
 
+function isWithinBottomComposer(element) {
+  return Boolean(element?.closest?.('[data-bottom-composer-root="true"]'));
+}
+
 export function shouldRecenterFocusedField({
   keyboardOpen = false,
   activeElement,
 } = {}) {
-  return keyboardOpen && isFocusableTextInput(activeElement);
+  if (!keyboardOpen || !isFocusableTextInput(activeElement)) {
+    return false;
+  }
+
+  if (isWithinBottomComposer(activeElement)) {
+    return false;
+  }
+
+  return true;
 }
 
 // FILE: /src/lib/ui/mobileViewport.js

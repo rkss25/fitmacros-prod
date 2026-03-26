@@ -1,16 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  CalendarArrowDown,
-  CalendarArrowUp,
-  Check,
-} from 'lucide-react';
+import { ArrowUpDown, Check, Plus } from 'lucide-react';
 
 import Card from '../../components/ui/Card';
 import DropdownSectionHeader from '../../components/ui/DropdownSectionHeader';
 import HelperTooltip, {
   PRODUCT_INLINE_HELPER_TOOLTIP_PROPS,
 } from '../../components/ui/HelperTooltip';
-import IconActionGroup from '../../components/ui/IconActionGroup';
+import AsyncIconActionButton from '../../components/ui/AsyncIconActionButton';
 import EmptyState from '../../components/ui/EmptyState';
 import AutoLogIndicator from '../../components/ui/AutoLogIndicator';
 import FoodEntryRow from '../../components/ui/FoodEntryRow';
@@ -54,7 +50,6 @@ import {
 } from '../../stores/templateStore.selectors';
 import {
   useResolveFeedbackAction,
-  useShowFeedbackLoaderAction,
 } from '../../stores/uiStore.selectors';
 import {
   formatDisplayDate,
@@ -115,7 +110,6 @@ export default function QuickLogScreen() {
   const loadHistoryDays = useLoadHistoryDaysAction();
   const loadHistoryEntries = useLoadHistoryEntriesAction();
 
-  const showFeedbackLoader = useShowFeedbackLoaderAction();
   const resolveFeedback = useResolveFeedbackAction();
 
   const templateUsage = useUsageState(
@@ -153,6 +147,8 @@ export default function QuickLogScreen() {
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [quickAddSubmitState, setQuickAddSubmitState] = useState('idle');
   const [quickAddForm, setQuickAddForm] = useState(initialQuickAddForm);
+  const [inlineLogActionKey, setInlineLogActionKey] = useState('');
+  const [inlineLogActionState, setInlineLogActionState] = useState('idle');
 
   useEffect(() => {
     if (!user?.uid) {
@@ -475,14 +471,15 @@ export default function QuickLogScreen() {
     }, 340);
   }
 
-  async function handleTemplateQuickLog(template, servingsOverride = null) {
+  async function handleTemplateQuickLog(actionKey, template, servingsOverride = null) {
     if (!template?.id || !user?.uid) {
       return;
     }
 
     const servings = Number(servingsOverride ?? template.defaultServings ?? 1);
 
-    showFeedbackLoader(`Logging ${template.name}...`);
+    setInlineLogActionKey(actionKey);
+    setInlineLogActionState('loading');
 
     const entryId = await logFromTemplate(
       user.uid,
@@ -495,25 +492,31 @@ export default function QuickLogScreen() {
     );
 
     if (!entryId) {
+      setInlineLogActionKey('');
+      setInlineLogActionState('idle');
       resolveFeedback({
         variant: 'error',
-        message: 'Unable to log this meal right now.',
+        message: 'Log failed',
       });
       return;
     }
 
-    resolveFeedback({
-      variant: 'success',
-      message: `${template.name} logged to today.`,
-    });
+    setInlineLogActionState('success');
+    window.setTimeout(() => {
+      setInlineLogActionKey('');
+      setInlineLogActionState('idle');
+      resolveFeedback({
+        variant: 'success',
+        message: 'Food logged',
+      });
+    }, 320);
   }
 
   const isBusy = entryLogging || templateSaving;
+  const disableOtherInlineActions = Boolean(inlineLogActionKey);
 
-  const recentSortIcon =
-    recentSortOrder === 'desc' ? CalendarArrowDown : CalendarArrowUp;
-  const templateSortIcon =
-    templateSortOrder === 'desc' ? CalendarArrowDown : CalendarArrowUp;
+  const recentSortIcon = ArrowUpDown;
+  const templateSortIcon = ArrowUpDown;
 
   return (
     <section style={pageLayoutStyle}>
@@ -613,32 +616,37 @@ export default function QuickLogScreen() {
                         kcal={entry.kcal}
                         servings={entry.servings}
                         action={
-                          <IconActionGroup
-                            actions={[
-                              {
-                                key: `log-recent-${entry.id}`,
-                                icon: Check,
-                                onClick: () =>
-                                  template
-                                    ? handleTemplateQuickLog(
-                                        template,
-                                        Number(entry.servings || 1)
-                                      )
-                                    : undefined,
-                                title: `Log ${entry.templateName}`,
-                                size: 14,
-                                strokeWidth: 2.2,
-                                disabled:
-                                  entryLogging || !template || quickAddOpen,
-                              },
-                            ]}
+                          <AsyncIconActionButton
+                            state={
+                              inlineLogActionKey === `recent-${entry.id}`
+                                ? inlineLogActionState
+                                : 'idle'
+                            }
+                            idleIcon={Plus}
+                            successIcon={Check}
+                            onClick={() =>
+                              template
+                                ? handleTemplateQuickLog(
+                                    `recent-${entry.id}`,
+                                    template,
+                                    Number(entry.servings || 1)
+                                  )
+                                : undefined
+                            }
+                            idleTitle={`Log ${entry.templateName}`}
+                            loadingTitle="Logging…"
+                            successTitle="Logged"
+                            size={14}
+                            strokeWidth={2.2}
+                            disabled={
+                              !template ||
+                              quickAddOpen ||
+                              (disableOtherInlineActions &&
+                                inlineLogActionKey !== `recent-${entry.id}`)
+                            }
                           />
                         }
-                        style={
-                          entryLogging || quickAddOpen
-                            ? disabledRowStyle
-                            : undefined
-                        }
+                        style={quickAddOpen ? disabledRowStyle : undefined}
                       />
                     );
                   })}
@@ -723,25 +731,30 @@ export default function QuickLogScreen() {
                         kcal={template.kcal}
                         servings={template.defaultServings}
                         action={
-                          <IconActionGroup
-                            actions={[
-                              {
-                                key: `log-template-${template.id}`,
-                                icon: Check,
-                                onClick: () => handleTemplateQuickLog(template),
-                                title: `Log ${template.name}`,
-                                size: 14,
-                                strokeWidth: 2.2,
-                                disabled: entryLogging || quickAddOpen,
-                              },
-                            ]}
+                          <AsyncIconActionButton
+                            state={
+                              inlineLogActionKey === `template-${template.id}`
+                                ? inlineLogActionState
+                                : 'idle'
+                            }
+                            idleIcon={Plus}
+                            successIcon={Check}
+                            onClick={() =>
+                              handleTemplateQuickLog(`template-${template.id}`, template)
+                            }
+                            idleTitle={`Log ${template.name}`}
+                            loadingTitle="Logging…"
+                            successTitle="Logged"
+                            size={14}
+                            strokeWidth={2.2}
+                            disabled={
+                              quickAddOpen ||
+                              (disableOtherInlineActions &&
+                                inlineLogActionKey !== `template-${template.id}`)
+                            }
                           />
                         }
-                        style={
-                          entryLogging || quickAddOpen
-                            ? disabledRowStyle
-                            : undefined
-                        }
+                        style={quickAddOpen ? disabledRowStyle : undefined}
                       />
                     );
                   })}
@@ -759,7 +772,7 @@ export default function QuickLogScreen() {
           open={quickAddOpen}
           onClose={closeQuickAdd}
           title="Quick add"
-          subtitle="Log a one-off meal without leaving this screen."
+          subtitle="Quick add a one-off meal now. Turn on Save as template to reuse it later."
           width="460px"
         >
           <MealComposerForm
@@ -781,7 +794,7 @@ export default function QuickLogScreen() {
             onToggleSaveAsTemplate={handleSaveAsTemplateToggle}
             saveAsTemplateDisabled={isBusy}
             saveAsTemplateInfoText={getTemplateLibraryUsageHelperText(templates.length, templateLimit)}
-            description="Quick add logs a one-off meal now. Turn on Save as template to reuse it later."
+            description=""
           />
         </BottomComposer>
       ) : null}

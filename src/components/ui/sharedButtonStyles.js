@@ -66,12 +66,12 @@ export const inlineFilterButtonActiveStyle = {
 };
 
 export const compactActionIconConfig = {
-  buttonSize: 20,
+  buttonSize: 28,
   iconSize: 15,
   strokeWidth: 2.15,
-  dividerHeight: 14,
+  dividerHeight: 18,
   dividerMargin: 6,
-  borderRadius: 'var(--radius-sm)',
+  borderRadius: 999,
 };
 
 export const compactActionButtonWrapStyle = {
@@ -128,10 +128,15 @@ export const sharedSurfaceButtonStyle = {
 
 export const interactiveIconButtonStateStyles = {
   hoverBackground:
-    'color-mix(in srgb, var(--accent) 12%, var(--surface-strong))',
-  hoverBorderColor: 'color-mix(in srgb, var(--accent) 34%, var(--divider))',
+    'color-mix(in srgb, var(--accent) 12%, var(--surface-elevated))',
+  hoverBorderColor: 'color-mix(in srgb, var(--accent) 30%, var(--divider))',
   hoverBoxShadow:
-    '0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent) inset',
+    '0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent) inset, var(--shadow-sm)',
+  pressedBackground:
+    'color-mix(in srgb, var(--accent) 16%, var(--surface-elevated))',
+  pressedBorderColor: 'color-mix(in srgb, var(--accent) 38%, var(--divider))',
+  pressedBoxShadow:
+    '0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent) inset, var(--shadow-sm)',
 };
 
 

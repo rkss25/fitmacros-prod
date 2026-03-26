@@ -5,8 +5,8 @@ import { toTitleCase } from '../../lib/utils/text';
 
 const ACTION_LANE_RIGHT = 8;
 const ACTION_LANE_WIDTH = 28;
-const TIMESTAMP_GAP_TO_ACTION_LANE = 14;
-const TIMESTAMP_MAX_WIDTH_WITH_ACTION = 72;
+const TIMESTAMP_GAP_TO_ACTION_LANE = 12;
+const TIMESTAMP_MAX_WIDTH_WITH_ACTION = 76;
 const TIMESTAMP_MAX_WIDTH_NO_ACTION = 82;
 
 export default function FoodEntryRow({
@@ -34,14 +34,8 @@ export default function FoodEntryRow({
   const hasAction = Boolean(action);
 
   const normalizedLoggedAt = normalizeDate(loggedAt);
-
-  const fallbackDate = normalizedLoggedAt
-    ? formatDisplayDate(normalizedLoggedAt)
-    : '';
-
-  const fallbackTime = normalizedLoggedAt
-    ? formatEntryTime(normalizedLoggedAt)
-    : '';
+  const fallbackDate = normalizedLoggedAt ? formatDisplayDate(normalizedLoggedAt) : '';
+  const fallbackTime = normalizedLoggedAt ? formatEntryTime(normalizedLoggedAt) : '';
 
   const resolvedTrailingDate = trailingDate || trailingMeta || fallbackDate;
   const resolvedTrailingTime = trailingTime || fallbackTime;
@@ -70,7 +64,6 @@ export default function FoodEntryRow({
       ? `${categoryLabel} (${normalizedServings}x)`
       : categoryLabel || (hasServings ? `(${normalizedServings}x)` : '');
 
-  const actionLaneRightOffset = ACTION_LANE_RIGHT;
   const actionLaneWidth = hasAction ? ACTION_LANE_WIDTH : 0;
   const timestampRightOffset = hasAction
     ? ACTION_LANE_RIGHT + ACTION_LANE_WIDTH + TIMESTAMP_GAP_TO_ACTION_LANE
@@ -82,7 +75,7 @@ export default function FoodEntryRow({
   const contentRightPadding = hasTrailingMeta
     ? timestampRightOffset + trailingMetaMaxWidth + 4
     : hasAction
-      ? ACTION_LANE_RIGHT + ACTION_LANE_WIDTH + 6
+      ? ACTION_LANE_RIGHT + ACTION_LANE_WIDTH + 8
       : 0;
 
   return (
@@ -93,7 +86,6 @@ export default function FoodEntryRow({
         ...rowStyle,
         ...(compact ? compactRowStyle : null),
         ...(hasAction ? rowWithActionStyle : null),
-        ...(compact && hasAction ? compactRowWithActionStyle : null),
         ...style,
       }}
     >
@@ -170,7 +162,7 @@ export default function FoodEntryRow({
         <div
           style={{
             ...actionWrapStyle,
-            right: actionLaneRightOffset,
+            right: ACTION_LANE_RIGHT,
             width: actionLaneWidth,
           }}
         >
@@ -181,22 +173,16 @@ export default function FoodEntryRow({
   );
 }
 
-/* ---------- helpers ---------- */
-
 function normalizeDate(value) {
   if (!value) return null;
-
   if (value instanceof Date) return value;
-
   if (typeof value?.toDate === 'function') {
     return value.toDate();
   }
-
   if (typeof value === 'string' || typeof value === 'number') {
     const d = new Date(value);
     return Number.isNaN(d.getTime()) ? null : d;
   }
-
   return null;
 }
 
@@ -211,8 +197,6 @@ function InlineStat({ value, label }) {
     </span>
   );
 }
-
-/* ---------- styles ---------- */
 
 const rowStyle = {
   position: 'relative',
@@ -231,11 +215,7 @@ const compactRowStyle = {
 };
 
 const rowWithActionStyle = {
-  paddingRight: 46,
-};
-
-const compactRowWithActionStyle = {
-  paddingRight: 46,
+  paddingRight: 48,
 };
 
 const contentWrapStyle = {
@@ -306,7 +286,6 @@ const trailingDateStyle = {
 const trailingTimeStyle = {
   ...typography.rowMeta,
   display: 'block',
-  fontSize: '10px',
   whiteSpace: 'nowrap',
 };
 
@@ -329,7 +308,7 @@ const actionWrapStyle = {
   position: 'absolute',
   top: '50%',
   transform: 'translateY(-50%)',
-  height: 16,
+  minHeight: 28,
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -342,5 +321,3 @@ const truncatedNameStyle = {
   display: 'block',
   minWidth: 0,
 };
-
-// FILE: /src/components/ui/FoodEntryRow.jsx

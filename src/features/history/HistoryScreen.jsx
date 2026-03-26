@@ -1,18 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  CalendarArrowDown,
-  CalendarArrowUp,
-  Check,
+  ArrowUpDown,
   ChevronDown,
   ChevronUp,
-  Flame,
   Crown,
+  Flame,
+  Menu,
+  Minus,
   PieChart,
   SquarePen,
   Target,
   Trash2,
   TrendingUp,
-  X,
 } from 'lucide-react';
 
 import {
@@ -23,9 +22,11 @@ import {
   stickyPanelLayoutStyle,
   stickyRegionLayoutStyle,
 } from '../../components/layout/screenLayout';
+import AsyncIconActionButton from '../../components/ui/AsyncIconActionButton';
 import Button from '../../components/ui/Button';
-import AsyncSubmitButton from '../../components/ui/AsyncSubmitButton';
 import BottomComposer from '../../components/ui/BottomComposer';
+import IconButton from '../../components/ui/IconButton';
+import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import Card from '../../components/ui/Card';
 import DateRangeControls from '../../components/ui/DateRangeControls';
 import DropdownSectionHeader from '../../components/ui/DropdownSectionHeader';
@@ -34,7 +35,6 @@ import AutoLogIndicator from '../../components/ui/AutoLogIndicator';
 import ActionMenu from '../../components/ui/ActionMenu';
 import FoodEntryRow from '../../components/ui/FoodEntryRow';
 import InlineNotice from '../../components/ui/InlineNotice';
-import InlineActionGroup from '../../components/ui/InlineActionGroup';
 import MiniStatCard from '../../components/ui/MiniStatCard';
 import OverviewCard from '../../components/ui/OverviewCard';
 import AdSlot from '../../components/ads/AdSlot';
@@ -76,6 +76,7 @@ import {
   normalizeDateRange,
 } from '../../lib/utils/dateRange';
 import { formatValueWithUnit } from '../../lib/utils/format';
+import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import {
   useFeatureAccess,
@@ -83,7 +84,6 @@ import {
 } from '../../stores/billingStore.selectors';
 import {
   useResolveFeedbackAction,
-  useShowFeedbackLoaderAction,
 } from '../../stores/uiStore.selectors';
 import {
   useClearHistoryErrorAction,
@@ -164,7 +164,6 @@ export default function HistoryScreen() {
   const loadHistoryEntries = useLoadHistoryEntriesAction();
   const removeDayEntry = useRemoveDayEntryAction();
   const saveDayAdjustment = useSaveDayAdjustmentAction();
-  const showFeedbackLoader = useShowFeedbackLoaderAction();
   const resolveFeedback = useResolveFeedbackAction();
 
   const [selectedRange, setSelectedRange] = useState('14');
@@ -399,6 +398,13 @@ export default function HistoryScreen() {
     return expandedEntries.filter((entry) => !isAdjustmentEntry(entry));
   }, [expandedEntries]);
 
+  const adjustmentDeleteAction = useDeferredRemovalAction({
+    items: expandedAdjustmentEntry ? [expandedAdjustmentEntry] : [],
+  });
+  const mealDeleteAction = useDeferredRemovalAction({
+    items: expandedMealEntries,
+  });
+
   const expandedBaseTotals = useMemo(() => {
     return expandedMealEntries.reduce(
       (accumulator, entry) => ({
@@ -601,8 +607,12 @@ export default function HistoryScreen() {
       return;
     }
 
+    const started = adjustmentDeleteAction.begin(expandedAdjustmentEntry, 0);
+    if (!started) {
+      return;
+    }
+
     setActiveAdjustmentMenuDayId('');
-    showFeedbackLoader('Removing adjustment...');
 
     const removedEntryId = await removeDayEntry(
       user.uid,
@@ -611,16 +621,48 @@ export default function HistoryScreen() {
     );
 
     if (removedEntryId) {
-      resolveFeedback({
-        variant: 'success',
-        message: 'Adjustment removed.',
+      adjustmentDeleteAction.succeed(() => {
+        resolveFeedback({
+          variant: 'success',
+          message: 'Adjustment removed.',
+        });
       });
       return;
     }
 
+    adjustmentDeleteAction.fail();
     resolveFeedback({
       variant: 'error',
       message: 'Unable to remove this adjustment right now. Please try again.',
+    });
+  }
+
+  async function handleMealDelete(entry, index) {
+    if (!user?.uid || !entry?.id || !expandedDayId) {
+      return;
+    }
+
+    const started = mealDeleteAction.begin(entry, index);
+    if (!started) {
+      return;
+    }
+
+    const removedEntryId = await removeDayEntry(user.uid, entry, expandedDayId);
+
+    if (removedEntryId) {
+      mealDeleteAction.succeed(() => {
+        resolveFeedback({
+          variant: 'success',
+          message: 'Entry deleted',
+        });
+      });
+      return;
+    }
+
+    mealDeleteAction.fail();
+    resolveFeedback({
+      variant: 'error',
+      message: 'Unable to remove this entry right now. Please try again.',
     });
   }
 
@@ -636,7 +678,7 @@ export default function HistoryScreen() {
     );
   }, [adjustmentDraft, expandedBaseTotals]);
 
-  const SortIcon = sortOrder === 'desc' ? CalendarArrowDown : CalendarArrowUp;
+  const SortIcon = ArrowUpDown;
 
   return (
     <section style={pageLayoutStyle}>
@@ -800,68 +842,21 @@ export default function HistoryScreen() {
                                     : 'History Adjustment is available on Premium for past days.'}
                                 </div>
 
-                                {expandedAdjustmentEntry && hasAdjustmentAccess ? (
-                                  <ActionMenu
-                                    open={activeAdjustmentMenuDayId === dayId}
-                                    onOpenChange={(open) =>
-                                      setActiveAdjustmentMenuDayId(
-                                        open ? dayId : ''
-                                      )
-                                    }
-                                    triggerTitle="Open adjustment actions"
-                                    align="right"
-                                    renderTrigger={({ open, toggle, title }) => (
-                                      <Button
-                                        variant="secondary"
-                                        compact
-                                        data-no-press="true"
-                                        onClick={toggle}
-                                        style={{
-                                          ...adjustmentButtonStyle,
-                                          ...(open
-                                            ? adjustmentButtonMenuActiveStyle
-                                            : null),
-                                        }}
-                                        title={title}
-                                      >
-                                        <span>Adjustment</span>
-                                      </Button>
-                                    )}
-                                    items={[
-                                      {
-                                        key: 'edit-adjustment',
-                                        icon: SquarePen,
-                                        label: 'Edit',
-                                        description: 'Update this day adjustment.',
-                                        onSelect: () => openAdjustmentEditor(dayId),
-                                      },
-                                      {
-                                        key: 'delete-adjustment',
-                                        icon: Trash2,
-                                        label: 'Delete',
-                                        description: 'Remove this day adjustment.',
-                                        tone: 'danger',
-                                        onSelect: () => handleAdjustmentDelete(dayId),
-                                      },
-                                    ]}
-                                  />
-                                ) : (
-                                  <Button
-                                    variant={hasAdjustmentAccess ? 'secondary' : 'premium'}
-                                    compact
-                                    data-no-press="true"
-                                    onClick={() =>
-                                      hasAdjustmentAccess
-                                        ? openAdjustmentEditor(dayId)
-                                        : openPremiumPrompt(featureKeys.historyAdjustment)
-                                    }
-                                    disabled={expandedDayIsToday}
-                                    style={adjustmentButtonStyle}
-                                  >
-                                    {!hasAdjustmentAccess ? <Crown size={12} strokeWidth={2.2} /> : null}
-                                    <span>Adjustment</span>
-                                  </Button>
-                                )}
+                                <Button
+                                  variant={hasAdjustmentAccess ? 'secondary' : 'premium'}
+                                  compact
+                                  data-no-press="true"
+                                  onClick={() =>
+                                    hasAdjustmentAccess
+                                      ? openAdjustmentEditor(dayId)
+                                      : openPremiumPrompt(featureKeys.historyAdjustment)
+                                  }
+                                  disabled={expandedDayIsToday || Boolean(expandedAdjustmentEntry)}
+                                  style={adjustmentButtonStyle}
+                                >
+                                  {!hasAdjustmentAccess ? <Crown size={12} strokeWidth={2.2} /> : null}
+                                  <span>Adjustment</span>
+                                </Button>
                               </div>
 
                               {expandedEntriesLoading ? (
@@ -887,13 +882,20 @@ export default function HistoryScreen() {
                                   }}
                                 >
                                   <div style={expandedEntriesListStyle}>
-                                    {expandedAdjustmentEntry ? (
+                                    {adjustmentDeleteAction.visibleItems[0] ? (
                                       <AdjustmentEntryRow
-                                        entry={expandedAdjustmentEntry}
+                                        entry={adjustmentDeleteAction.visibleItems[0]}
+                                        menuOpen={activeAdjustmentMenuDayId === dayId}
+                                        onMenuOpenChange={(open) =>
+                                          setActiveAdjustmentMenuDayId(open ? dayId : '')
+                                        }
+                                        onEdit={() => openAdjustmentEditor(dayId)}
+                                        onDelete={() => handleAdjustmentDelete(dayId)}
+                                        deleteState={adjustmentDeleteAction.state}
                                       />
                                     ) : null}
 
-                                    {expandedMealEntries.map((entry) => (
+                                    {mealDeleteAction.visibleItems.map((entry, index) => (
                                       <FoodEntryRow
                                         key={entry.id}
                                         compact
@@ -912,6 +914,26 @@ export default function HistoryScreen() {
                                         fatG={entry.fatG}
                                         kcal={entry.kcal}
                                         servings={entry.servings}
+                                        action={
+                                          <AsyncIconActionButton
+                                            state={
+                                              mealDeleteAction.activeKey === entry.id
+                                                ? mealDeleteAction.state
+                                                : 'idle'
+                                            }
+                                            idleIcon={Minus}
+                                            onClick={() => handleMealDelete(entry, index)}
+                                            idleTitle="Delete entry"
+                                            loadingTitle="Deleting…"
+                                            successTitle="Deleted"
+                                            size={14}
+                                            strokeWidth={2.2}
+                                            disabled={
+                                              mealDeleteAction.activeKey !== '' &&
+                                              mealDeleteAction.activeKey !== entry.id
+                                            }
+                                          />
+                                        }
                                       />
                                     ))}
                                   </div>
@@ -1002,23 +1024,6 @@ function normalizeAdjustmentDraft(form = {}) {
   };
 }
 
-function normalizeEntryDate(value) {
-  if (!value) {
-    return null;
-  }
-
-  if (value instanceof Date) {
-    return value;
-  }
-
-  if (typeof value?.toDate === 'function') {
-    return value.toDate();
-  }
-
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
-}
-
 function formatSignedMacroDelta(value, unitSuffix = 'g') {
   const numericValue = Number(value || 0);
   const sign = numericValue > 0 ? '+' : numericValue < 0 ? '-' : '±';
@@ -1037,43 +1042,74 @@ function formatAdjustmentSummary(totals = {}) {
 
 function AdjustmentEntryRow({
   entry,
+  menuOpen = false,
+  onMenuOpenChange,
+  onEdit,
+  onDelete,
+  deleteState = 'idle',
 }) {
-  const loggedAtDate = normalizeEntryDate(entry?.loggedAt);
-  const trailingDate = loggedAtDate ? formatDisplayDate(loggedAtDate) : '';
-  const trailingTime = loggedAtDate ? formatEntryTime(loggedAtDate) : '';
-
   return (
-    <div style={adjustmentRowStyle}>
-      <div style={adjustmentTrailingMetaStyle}>
-        {trailingDate ? (
-          <sup style={adjustmentTrailingDateStyle}>{trailingDate}</sup>
-        ) : null}
-        {trailingTime ? (
-          <sup style={adjustmentTrailingTimeStyle}>{trailingTime}</sup>
-        ) : null}
-      </div>
-
-      <div style={adjustmentRowContentStyle}>
-
-        <div style={adjustmentRowMainStyle}>
-          <div style={adjustmentRowTitleLineStyle}>Adjustment</div>
-          <div style={adjustmentRowStatsLineStyle}>
-            <span style={adjustmentInlineStatStyle}>
-              {formatValueWithUnit(entry?.kcal, 'kcal')}
-            </span>
-            <span style={adjustmentInlineStatStyle}>
-              {formatValueWithUnit(entry?.proteinG, 'g')} P
-            </span>
-            <span style={adjustmentInlineStatStyle}>
-              {formatValueWithUnit(entry?.carbsG, 'g')} C
-            </span>
-            <span style={adjustmentInlineStatStyle}>
-              {formatValueWithUnit(entry?.fatG, 'g')} F
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
+    <FoodEntryRow
+      compact
+      truncate
+      titleText="Adjustment"
+      name="Adjustment"
+      loggedAt={entry?.loggedAt}
+      proteinG={entry?.proteinG}
+      carbsG={entry?.carbsG}
+      fatG={entry?.fatG}
+      kcal={entry?.kcal}
+      servings={1}
+      action={
+        deleteState === 'idle' ? (
+          <ActionMenu
+            open={menuOpen}
+            onOpenChange={onMenuOpenChange}
+            triggerTitle="Open adjustment actions"
+            renderTrigger={({ open, toggle, title }) => (
+              <IconButton
+                icon={Menu}
+                onClick={toggle}
+                active={open}
+                title={title}
+                size={14}
+                strokeWidth={2.15}
+                style={adjustmentRowMenuTriggerStyle}
+              />
+            )}
+            items={[
+              {
+                key: 'edit-adjustment',
+                icon: SquarePen,
+                label: 'Edit',
+                description: 'Update this day adjustment.',
+                onSelect: onEdit,
+              },
+              {
+                key: 'delete-adjustment',
+                icon: Trash2,
+                label: 'Delete',
+                description: 'Remove this day adjustment.',
+                tone: 'danger',
+                onSelect: onDelete,
+              },
+            ]}
+          />
+        ) : (
+          <AsyncIconActionButton
+            state={deleteState}
+            idleIcon={Minus}
+            onClick={onDelete}
+            idleTitle="Delete adjustment"
+            loadingTitle="Deleting…"
+            successTitle="Deleted"
+            size={14}
+            strokeWidth={2.2}
+            disabled
+          />
+        )
+      }
+    />
   );
 }
 
@@ -1096,19 +1132,16 @@ function AdjustmentEditorOverlay({
       subtitle="Enter what you actually had for this day. We'll add one adjustment for the difference."
       width="460px"
       footer={
-        <>
-          <Button variant="secondary" onClick={onCancel} disabled={disabled || submitState === 'loading'}>
-            Cancel
-          </Button>
-          <AsyncSubmitButton
-            state={submitState}
-            idleLabel="Apply adjustment"
-            loadingLabel="Saving…"
-            successLabel="Saved"
-            onClick={onSave}
-            disabled={disabled}
-          />
-        </>
+        <ComposerActionBar
+          onCancel={onCancel}
+          onConfirm={onSave}
+          cancelTitle="Cancel"
+          confirmTitle="Apply adjustment"
+          loadingTitle="Saving…"
+          successTitle="Saved"
+          disabled={disabled}
+          confirmState={submitState}
+        />
       }
     >
       <div style={adjustmentOverlayHeaderStyle}>
@@ -1406,6 +1439,14 @@ const resultsBodyStyle = {
 };
 
 const historySortButtonStyle = {};
+
+const adjustmentRowMenuTriggerStyle = {
+  minWidth: 28,
+  width: 28,
+  height: 28,
+  padding: 0,
+  borderRadius: 999,
+};
 
 const resultsListWrapStyle = {
   minHeight: 0,

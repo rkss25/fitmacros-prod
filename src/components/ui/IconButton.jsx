@@ -1,65 +1,18 @@
 import { useState } from 'react';
 import {
-  compactActionButtonWrapStyle,
   compactActionIconConfig,
   interactiveIconButtonStateStyles,
 } from './sharedButtonStyles';
 
 const BUTTON_VARIANTS = {
-  plain: {
-    width: compactActionButtonWrapStyle.width,
-    height: compactActionButtonWrapStyle.height,
-    minWidth: compactActionButtonWrapStyle.minWidth,
-    minHeight: compactActionButtonWrapStyle.minHeight,
-    borderRadius: compactActionIconConfig.borderRadius,
-    borderColor: 'transparent',
-    background: 'transparent',
-  },
-  ghost: {
-    width: 24,
-    height: 24,
-    minWidth: 24,
-    minHeight: 24,
-    borderRadius: 'var(--radius-sm)',
-    borderColor: 'transparent',
-    background: 'transparent',
-  },
-  secondary: {
-    width: 28,
-    height: 28,
-    minWidth: 28,
-    minHeight: 28,
-    borderRadius: 'var(--radius-md)',
-    borderColor: 'var(--divider)',
-    background: 'var(--surface-strong)',
-  },
-  tonal: {
-    width: 28,
-    height: 28,
-    minWidth: 28,
-    minHeight: 28,
-    borderRadius: 'var(--radius-md)',
-    borderColor: 'var(--divider)',
-    background: 'var(--surface-alt)',
-  },
-  danger: {
-    width: 28,
-    height: 28,
-    minWidth: 28,
-    minHeight: 28,
-    borderRadius: 'var(--radius-md)',
-    borderColor: 'var(--danger-border)',
-    background: 'var(--danger-soft)',
-    color: 'var(--danger)',
-  },
-  round: {
+  subtle: {
     width: 28,
     height: 28,
     minWidth: 28,
     minHeight: 28,
     borderRadius: 999,
-    borderColor: 'var(--divider)',
-    background: 'var(--surface-strong)',
+    borderColor: 'color-mix(in srgb, var(--divider) 94%, transparent)',
+    background: 'color-mix(in srgb, var(--surface-elevated) 92%, transparent)',
   },
 };
 
@@ -72,7 +25,7 @@ export default function IconButton({
   size = compactActionIconConfig.iconSize,
   strokeWidth = compactActionIconConfig.strokeWidth,
   noPressEffect = false,
-  variant = 'plain',
+  variant = 'subtle',
   preventPointerFocus = false,
   allowCustomSize = false,
   style = {},
@@ -80,8 +33,8 @@ export default function IconButton({
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [pressed, setPressed] = useState(false);
-  const variantStyle = BUTTON_VARIANTS[variant] || BUTTON_VARIANTS.plain;
-  const showHoverState = !disabled && (hovered || focused);
+  const variantStyle = BUTTON_VARIANTS[variant] || BUTTON_VARIANTS.subtle;
+  const showHoverState = !disabled && (hovered || focused || active);
   const showPressedState = !disabled && pressed;
   const resolvedSize = allowCustomSize ? size : compactActionIconConfig.iconSize;
 
@@ -151,40 +104,37 @@ const baseButtonStyle = {
   padding: 0,
   borderWidth: 1,
   borderStyle: 'solid',
-  borderColor: 'transparent',
-  background: 'transparent',
   color: 'var(--text)',
   display: 'grid',
   placeItems: 'center',
   cursor: 'pointer',
   flexShrink: 0,
-  boxShadow: 'none',
+  boxShadow: 'var(--shadow-sm)',
   outline: 'none',
   WebkitAppearance: 'none',
   appearance: 'none',
   WebkitTapHighlightColor: 'transparent',
   transition:
-    'background-color 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease',
+    'background-color 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms ease',
 };
 
 const interactiveStateStyle = {
   background: interactiveIconButtonStateStyles.hoverBackground,
   borderColor: interactiveIconButtonStateStyles.hoverBorderColor,
   color: 'var(--text)',
-  boxShadow: interactiveIconButtonStateStyles.hoverBoxShadow || 'none',
+  boxShadow: interactiveIconButtonStateStyles.hoverBoxShadow || 'var(--shadow-sm)',
 };
 
 const pressedStateStyle = {
   background: interactiveIconButtonStateStyles.pressedBackground,
   borderColor: interactiveIconButtonStateStyles.pressedBorderColor,
   color: 'var(--text)',
-  boxShadow: interactiveIconButtonStateStyles.pressedBoxShadow || 'none',
+  boxShadow: interactiveIconButtonStateStyles.pressedBoxShadow || 'var(--shadow-sm)',
+  transform: 'translateY(0.5px)',
 };
 
 const disabledButtonStyle = {
   opacity: 0.48,
   cursor: 'not-allowed',
-  boxShadow: 'none',
+  boxShadow: 'var(--shadow-sm)',
 };
-
-// FILE: /src/components/ui/IconButton.jsx

@@ -46,7 +46,6 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 - Use `FormattedDateField` as the only date-input primitive across the product.
 - Range-based screens should compose two `FormattedDateField` controls rather than maintaining a second hidden-input date-picker implementation.
 - Keep the native `input[type="date"]` mounted as the real tap target on mobile web; do not move back to a button-triggered hidden-input pattern because it is unreliable on actual mobile browsers.
-- Do not disable pointer events on the native date input overlay. The invisible native input must stay interactive so iPhone Safari and Android Chrome can open the picker reliably.
 
 
 ## Shared date field hardening
@@ -61,5 +60,12 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 
 - Shared text-entry controls now use a single mobile-safe input sizing path. Audit covered all JSX screens/components containing input/select/textarea elements, and interactive text/search/number/date/select fields were migrated to shared control classes so iOS Safari can enforce a 16px minimum without affecting checkboxes, radios, buttons, or desktop typography.
 
-- Bottom composer rollout: Quick Add, Adjustment, and Auto-log config now use a shared keyboard-aware docked composer instead of centered modal treatment.
-- Toast notices now render beneath the top nav with compact fixed typography and concise system copy.
+- Bottom composer mobile rule: when open, lock background scrolling, prevent viewport recentering for fields inside the composer, and avoid applying keyboard inset twice when the visual viewport is already reduced by the on-screen keyboard.
+- Inline async action rule: use circular icon controls for compact log/delete actions and keep feedback localized to the triggering control.
+
+- Regression guardrail: when extending inline async action states, verify all touched screens retain their existing shared component imports and that menu-trigger transitions cover both log and delete paths where the trigger remains visible after selection.
+
+- Shared composer rule: Quick Add, History Adjustment, and Template Auto-log must continue using the same composer shell and the same footer action bar; do not reintroduce screen-specific close/cancel/confirm styling.
+- Shared icon-action rule: icon-only actions should use the shared subtle circular button behavior, including row menus, delete triggers, and composer action buttons.
+- Deferred delete rule: delete interactions in Today, History, and Templates must keep the row visible through spinner and success states before removal; do not remove items immediately after the loading state.
+- History adjustment row rule: adjustment entries should stay on the shared food-entry row treatment with no highlight card variant and no timestamp/action overlap.
