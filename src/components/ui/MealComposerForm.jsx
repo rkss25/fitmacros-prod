@@ -1,8 +1,8 @@
-import { Check, X } from 'lucide-react';
+import Button from './Button';
+import AsyncSubmitButton from './AsyncSubmitButton';
 import HelperTooltip, {
   PRODUCT_INLINE_HELPER_TOOLTIP_PROPS,
 } from './HelperTooltip';
-import InlineActionGroup from './InlineActionGroup';
 import { typography } from '../../styles/typography';
 import {
   formFieldBlockStyle,
@@ -33,12 +33,12 @@ export default function MealComposerForm({
   namePlaceholder = 'e.g. Chicken rice bowl',
   saveTitle = 'Save',
   cancelTitle = 'Cancel',
+  savingTitle = 'Saving…',
+  successTitle = 'Saved',
+  submitState = 'idle',
   description = '',
 }) {
-  const servingsFieldKey = Object.prototype.hasOwnProperty.call(
-    form,
-    'servings'
-  )
+  const servingsFieldKey = Object.prototype.hasOwnProperty.call(form, 'servings')
     ? 'servings'
     : 'defaultServings';
 
@@ -55,6 +55,8 @@ export default function MealComposerForm({
             style={controlStyle}
             placeholder={namePlaceholder}
             disabled={disabled}
+            name="meal-name"
+            id="meal-name"
           />
         </FieldBlock>
 
@@ -63,11 +65,11 @@ export default function MealComposerForm({
             <select
               className={sharedSelectControlClassName}
               value={form.category}
-              onChange={(event) =>
-                onFieldChange('category', event.target.value)
-              }
+              onChange={(event) => onFieldChange('category', event.target.value)}
               style={controlStyle}
               disabled={disabled}
+              name="meal-category"
+              id="meal-category"
             >
               {categoryOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -82,11 +84,11 @@ export default function MealComposerForm({
               className={sharedTextEntryControlClassName}
               type="number"
               value={form[servingsFieldKey] ?? ''}
-              onChange={(event) =>
-                onFieldChange(servingsFieldKey, event.target.value)
-              }
+              onChange={(event) => onFieldChange(servingsFieldKey, event.target.value)}
               style={controlStyle}
               disabled={disabled}
+              name="meal-servings"
+              id="meal-servings"
             />
           </FieldBlock>
         </div>
@@ -97,11 +99,11 @@ export default function MealComposerForm({
               className={sharedTextEntryControlClassName}
               type="number"
               value={form.proteinG}
-              onChange={(event) =>
-                onFieldChange('proteinG', event.target.value)
-              }
+              onChange={(event) => onFieldChange('proteinG', event.target.value)}
               style={controlStyle}
               disabled={disabled}
+              name="meal-protein"
+              id="meal-protein"
             />
           </FieldBlock>
 
@@ -113,6 +115,8 @@ export default function MealComposerForm({
               onChange={(event) => onFieldChange('carbsG', event.target.value)}
               style={controlStyle}
               disabled={disabled}
+              name="meal-carbs"
+              id="meal-carbs"
             />
           </FieldBlock>
         </div>
@@ -126,6 +130,8 @@ export default function MealComposerForm({
               onChange={(event) => onFieldChange('fatG', event.target.value)}
               style={controlStyle}
               disabled={disabled}
+              name="meal-fat"
+              id="meal-fat"
             />
           </FieldBlock>
 
@@ -137,6 +143,8 @@ export default function MealComposerForm({
               onChange={(event) => onFieldChange('kcal', event.target.value)}
               style={controlStyle}
               disabled={disabled}
+              name="meal-calories"
+              id="meal-calories"
             />
           </FieldBlock>
         </div>
@@ -146,6 +154,7 @@ export default function MealComposerForm({
             {showSaveAsTemplate ? (
               <ToggleWithTooltip
                 label="Save as template"
+                inputId="meal-save-as-template"
                 checked={saveAsTemplateChecked}
                 disabled={disabled || saveAsTemplateDisabled}
                 onChange={(checked) => onToggleSaveAsTemplate?.(checked)}
@@ -157,6 +166,7 @@ export default function MealComposerForm({
             {!showSaveAsTemplate && showLogNow ? (
               <ToggleWithTooltip
                 label="Log this now"
+                inputId="meal-log-now"
                 checked={logNowChecked}
                 disabled={disabled || logNowDisabled}
                 onChange={(checked) => onToggleLogNow?.(checked)}
@@ -167,32 +177,22 @@ export default function MealComposerForm({
           </div>
 
           <div style={metaRightCellStyle}>
-            <span style={recommendedTextStyle}>
-              Recommended: {recommendedCalories}kcal
-            </span>
+            <span style={recommendedTextStyle}>Recommended: {recommendedCalories}kcal</span>
           </div>
         </div>
       </div>
 
       <div style={footerStyle}>
-        <InlineActionGroup
-          dividerHeight={14}
-          actions={[
-            {
-              key: 'cancel-meal-composer',
-              icon: X,
-              onClick: onCancel,
-              title: cancelTitle,
-              disabled,
-            },
-            {
-              key: 'save-meal-composer',
-              icon: Check,
-              onClick: onSave,
-              title: saveTitle,
-              disabled,
-            },
-          ]}
+        <Button variant="secondary" onClick={onCancel} disabled={disabled || submitState === 'loading'}>
+          {cancelTitle}
+        </Button>
+        <AsyncSubmitButton
+          state={submitState}
+          idleLabel={saveTitle}
+          loadingLabel={savingTitle}
+          successLabel={successTitle}
+          onClick={onSave}
+          disabled={disabled}
         />
       </div>
     </div>
@@ -208,18 +208,13 @@ function FieldBlock({ label, children }) {
   );
 }
 
-function ToggleWithTooltip({
-  label,
-  checked,
-  disabled,
-  onChange,
-  infoText,
-  infoAriaLabel,
-}) {
+function ToggleWithTooltip({ label, inputId, checked, disabled, onChange, infoText, infoAriaLabel }) {
   return (
     <div style={toggleRowStyle}>
-      <label style={toggleLabelStyle}>
+      <label htmlFor={inputId} style={toggleLabelStyle}>
         <input
+          id={inputId}
+          name={inputId}
           type="checkbox"
           checked={checked}
           disabled={disabled}
@@ -227,7 +222,6 @@ function ToggleWithTooltip({
         />
         <span>{label}</span>
       </label>
-
       {infoText ? (
         <span style={toggleInfoWrapStyle}>
           <HelperTooltip
@@ -320,6 +314,5 @@ const descriptionTextStyle = {
 const footerStyle = {
   display: 'flex',
   justifyContent: 'flex-end',
+  gap: 10,
 };
-
-// FILE: /src/components/ui/MealComposerForm.jsx

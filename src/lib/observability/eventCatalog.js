@@ -37,6 +37,7 @@ export const analyticsEvents = {
   startupSmokeChecklistCaptured: 'startup_smoke_checklist_captured',
   startupDiagnosticsCaptured: 'startup_diagnostics_captured',
   operationalReadinessCaptured: 'operational_readiness_captured',
+  performanceMetricCaptured: 'performance_metric_captured',
   appError: 'app_error',
 };
 

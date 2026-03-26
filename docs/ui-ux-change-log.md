@@ -75,3 +75,7 @@
 - Restored the native `input[type="date"]` overlay as the real interactive tap target inside `FormattedDateField`.
 - Removed the pointer-event block that was preventing the shared date picker from opening reliably after the shared input hardening pass.
 - Kept the shared date-field primitive and the iOS non-zoom text-entry work intact while recovering date-picker usability across onboarding, profile, templates, history, and projection.
+
+- Added shared BottomComposer foundation and migrated Quick Add, Adjustment, and Auto-log config to keyboard-aware bottom composer flows.
+- Refined toast placement/typography and normalized common action confirmations to concise messages.
+- Added inline async submit button state pattern (idle/loading/success) for composer submit actions.

@@ -71,7 +71,12 @@ export async function createTemplate(uid, templateInput) {
   });
 }
 
-export async function updateTemplate(uid, templateId, templateInput) {
+export async function updateTemplate(
+  uid,
+  templateId,
+  templateInput,
+  existingTemplate = null
+) {
   assertNoProtectedUserFields(templateInput, 'Template update');
 
   if (!uid || !templateId) {
@@ -79,33 +84,42 @@ export async function updateTemplate(uid, templateId, templateInput) {
   }
 
   const ref = doc(db, 'users', uid, 'templates', templateId);
-  const existingSnapshot = await runResilientRead({
-    operationName: 'get_template_before_update',
-    dedupeKeyParts: [uid, templateId],
-    fallbackMessage: 'Unable to load the saved meal for editing right now.',
-    ...criticalReadPolicies.listTemplates,
-    action: async () => getDoc(ref),
-  });
-
-  if (!existingSnapshot.exists()) {
-    throw new Error('This saved meal no longer exists.');
-  }
-
-  const existingTemplate = normalizeTemplateDocumentForRead({
-    id: existingSnapshot.id,
-    ...existingSnapshot.data(),
-  });
-
-  if (!existingTemplate) {
-    throw new Error('Unable to read the existing saved meal.');
-  }
-
   const safeTemplate = sanitizeTemplateForWrite(templateInput);
   const now = new Date();
   const patch = {
     ...buildTemplateDocumentPayload(safeTemplate),
     updatedAt: serverTimestamp(),
   };
+
+  const resolvedExistingTemplate =
+    existingTemplate && existingTemplate.id === templateId
+      ? normalizeTemplateDocumentForRead(existingTemplate)
+      : null;
+
+  let fallbackExistingTemplate = resolvedExistingTemplate;
+
+  if (!fallbackExistingTemplate) {
+    const existingSnapshot = await runResilientRead({
+      operationName: 'get_template_before_update',
+      dedupeKeyParts: [uid, templateId],
+      fallbackMessage: 'Unable to load the saved meal for editing right now.',
+      ...criticalReadPolicies.listTemplates,
+      action: async () => getDoc(ref),
+    });
+
+    if (!existingSnapshot.exists()) {
+      throw new Error('This saved meal no longer exists.');
+    }
+
+    fallbackExistingTemplate = normalizeTemplateDocumentForRead({
+      id: existingSnapshot.id,
+      ...existingSnapshot.data(),
+    });
+  }
+
+  if (!fallbackExistingTemplate) {
+    throw new Error('Unable to read the existing saved meal.');
+  }
 
   await runResilientWrite({
     operationName: 'update_template',
@@ -114,10 +128,10 @@ export async function updateTemplate(uid, templateId, templateInput) {
   });
 
   return normalizeTemplateDocumentForRead({
-    ...existingTemplate,
+    ...fallbackExistingTemplate,
     ...buildTemplateDocumentPayload(safeTemplate),
     id: templateId,
-    createdAt: existingTemplate.createdAt || null,
+    createdAt: fallbackExistingTemplate.createdAt || null,
     updatedAt: now,
   });
 }

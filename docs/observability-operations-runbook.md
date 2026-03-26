@@ -87,3 +87,5 @@ The ingest function sanitizes incoming records and redacts sensitive fields such
 - webhook secret style keys
 
 This runbook is intended for launch hardening and early operations, not as a full observability platform redesign.
+
+- Delete UX now uses localized action feedback instead of the global blocking loader. Backend delete timing remains the source of truth for performance investigation.

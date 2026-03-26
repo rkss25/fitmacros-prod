@@ -3,6 +3,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  increment,
   limit,
   orderBy,
   query,
@@ -10,6 +11,7 @@ import {
   serverTimestamp,
   startAfter,
   where,
+  writeBatch,
 } from 'firebase/firestore';
 import {
   AUTO_LOG_SLOT_STATUS,
@@ -33,13 +35,19 @@ import {
   sortDaySummaries,
 } from '../../domain/dailyLogs';
 import { runResilientWrite } from '../network/resilientFirestore';
+import {
+  createPerformanceTimer,
+  trackPerformanceEvent,
+} from '../observability/performanceMetrics';
 import { runResilientRead } from '../network/resilientReads';
 import { criticalReadPolicies } from '../network/readPolicy';
 import { getTodayKey } from '../utils/date';
 import {
+  CLIENT_MUTATION_SCOPES,
   buildAutoLogSlotPayload,
   buildDailyLogEntryPayload,
   buildDailyLogSummaryPayload,
+  buildSchemaMetadata,
 } from './securityContract';
 import {
   normalizeDailyLogEntryForRead,
@@ -241,6 +249,23 @@ function buildNextSummaryPayload(
   return { nextTotals, nextEntryCount, nextSummaryPayload };
 }
 
+function buildSummaryIncrementPatch(safeDayId, createdEntry) {
+  const entryTotals = getEntryTotals(createdEntry);
+
+  return {
+    dayId: safeDayId,
+    totals: {
+      proteinG: increment(Number(entryTotals.proteinG || 0)),
+      carbsG: increment(Number(entryTotals.carbsG || 0)),
+      fatG: increment(Number(entryTotals.fatG || 0)),
+      kcal: increment(Number(entryTotals.kcal || 0)),
+    },
+    entryCount: increment(1),
+    updatedAt: serverTimestamp(),
+    ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.DAILY_LOG_SUMMARY),
+  };
+}
+
 export async function logEntryFromTemplate(
   uid,
   template,
@@ -261,6 +286,9 @@ export async function logEntryFromTemplate(
       updatedAt: optimisticLoggedAt,
     })
   );
+  const cachedSummary = normalizeDailyLogSummaryForRead(
+    options?.currentSummary || null
+  );
 
   let nextSummary = null;
 
@@ -272,8 +300,46 @@ export async function logEntryFromTemplate(
       template?.id || template?.name || 'meal',
       servings,
     ],
-    action: () =>
-      runTransaction(db, async (transaction) => {
+    observabilityContext: {
+      area: 'daily_log_repo',
+      action: 'log_entry_from_template',
+      metricName: 'daily_log_transaction_duration',
+      dayId: safeDayId,
+      source: options?.source || 'manual',
+      templateId: template?.id || null,
+    },
+    action: async () => {
+      if (cachedSummary?.dayId === safeDayId) {
+        const nextTotals = mergeDayTotals(
+          cachedSummary.totals,
+          getEntryTotals(createdEntry),
+          'add'
+        );
+        const nextEntryCount = Number(cachedSummary.entryCount || 0) + 1;
+        const batch = writeBatch(db);
+
+        batch.set(entryRef, {
+          ...buildDailyLogEntryPayload(createdEntry),
+          loggedAt: serverTimestamp(),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        batch.set(dayRef, buildSummaryIncrementPatch(safeDayId, createdEntry), {
+          merge: true,
+        });
+
+        await batch.commit();
+
+        nextSummary = buildDaySummary(safeDayId, nextTotals, nextEntryCount, {
+          id: safeDayId,
+          updatedAt: optimisticLoggedAt,
+          createdAt: cachedSummary.createdAt || null,
+        });
+
+        return;
+      }
+
+      await runTransaction(db, async (transaction) => {
         const daySnap = await transaction.get(dayRef);
         const currentSummary = daySnap.exists()
           ? normalizeDailyLogSummaryForRead({
@@ -302,7 +368,8 @@ export async function logEntryFromTemplate(
         nextSummary = buildDaySummary(safeDayId, nextTotals, nextEntryCount, {
           id: safeDayId,
         });
-      }),
+      });
+    },
   });
 
   return {
@@ -343,6 +410,14 @@ export async function logCustomDayEntry(
       createdEntry.templateName || 'meal',
       createdEntry.loggedAt?.valueOf?.() || optimisticLoggedAt.valueOf(),
     ],
+    observabilityContext: {
+      area: 'daily_log_repo',
+      action: 'log_custom_day_entry',
+      metricName: 'daily_log_transaction_duration',
+      dayId: safeDayId,
+      entryName: createdEntry.templateName || 'Meal',
+      source: createdEntry.source || 'manual',
+    },
     action: () =>
       runTransaction(db, async (transaction) => {
         const daySnap = await transaction.get(dayRef);
@@ -419,6 +494,13 @@ export async function upsertDayAdjustment(
       normalizedTargetTotals.carbsG,
       normalizedTargetTotals.fatG,
     ],
+    observabilityContext: {
+      area: 'daily_log_repo',
+      action: 'upsert_day_adjustment',
+      metricName: 'daily_log_transaction_duration',
+      dayId: safeDayId,
+      source: 'adjustment',
+    },
     action: () =>
       runTransaction(db, async (transaction) => {
         const [daySnap, adjustmentSnap] = await Promise.all([
@@ -653,6 +735,14 @@ async function createAutoLogEntryForSlot(uid, slotPlan, existingSlot = null) {
   await runResilientWrite({
     operationName: 'create_auto_log_entry_for_slot',
     dedupeKeyParts: [uid, slotKey],
+    observabilityContext: {
+      area: 'daily_log_repo',
+      action: 'create_auto_log_entry_for_slot',
+      metricName: 'auto_log_slot_transaction_duration',
+      dayId,
+      slotKey,
+      templateId: template?.id || null,
+    },
     action: () =>
       runTransaction(db, async (transaction) => {
         const slotSnap = await transaction.get(slotRef);
@@ -801,9 +891,24 @@ async function createAutoLogEntryForSlot(uid, slotPlan, existingSlot = null) {
 }
 
 export async function reconcileAutoLogEntries(uid, templates, options = {}) {
+  const timer = createPerformanceTimer({
+    area: 'daily_log_repo',
+    action: 'reconcile_auto_log_entries',
+    metricName: 'auto_log_reconciliation_duration',
+  });
   const safeUid = String(uid || '').trim();
 
   if (!safeUid) {
+    trackPerformanceEvent(
+      timer.buildPayload({
+        outcome: 'skipped',
+        processedDayCount: 0,
+        plannedSlotCount: 0,
+        createdEntryCount: 0,
+        existingSlotCount: 0,
+      })
+    );
+
     return {
       createdEntries: [],
       checkpointDayKey: '',
@@ -819,6 +924,17 @@ export async function reconcileAutoLogEntries(uid, templates, options = {}) {
     : [];
 
   if (!processedDayKeys.length) {
+    trackPerformanceEvent(
+      timer.buildPayload({
+        outcome: 'skipped',
+        checkpointDayKey: todayKey,
+        processedDayCount: 0,
+        plannedSlotCount: 0,
+        createdEntryCount: 0,
+        existingSlotCount: 0,
+      })
+    );
+
     return {
       createdEntries: [],
       checkpointDayKey: todayKey,
@@ -829,6 +945,21 @@ export async function reconcileAutoLogEntries(uid, templates, options = {}) {
   const plannedSlots = buildAutoLogPlan(templates, processedDayKeys);
 
   if (!plannedSlots.length) {
+    trackPerformanceEvent(
+      timer.buildPayload({
+        outcome: 'skipped',
+        checkpointDayKey: todayKey,
+        processedDayCount: processedDayKeys.length,
+        plannedSlotCount: 0,
+        createdEntryCount: 0,
+        existingSlotCount: 0,
+        templateCount: Array.isArray(templates) ? templates.length : 0,
+        firstProcessedDayKey: processedDayKeys[0] || '',
+        lastProcessedDayKey:
+          processedDayKeys[processedDayKeys.length - 1] || '',
+      })
+    );
+
     return {
       createdEntries: [],
       checkpointDayKey: todayKey,
@@ -860,6 +991,20 @@ export async function reconcileAutoLogEntries(uid, templates, options = {}) {
       createdResults.push(createdResult);
     }
   }
+
+  trackPerformanceEvent(
+    timer.buildPayload({
+      outcome: 'success',
+      checkpointDayKey: todayKey,
+      processedDayCount: processedDayKeys.length,
+      plannedSlotCount: plannedSlots.length,
+      existingSlotCount: existingSlots.length,
+      createdEntryCount: createdResults.length,
+      templateCount: Array.isArray(templates) ? templates.length : 0,
+      firstProcessedDayKey: processedDayKeys[0] || '',
+      lastProcessedDayKey: processedDayKeys[processedDayKeys.length - 1] || '',
+    })
+  );
 
   return {
     createdEntries: createdResults,
@@ -895,6 +1040,14 @@ export async function deleteDayEntry(uid, entry, dayId = getTodayKey()) {
   await runResilientWrite({
     operationName: 'delete_day_entry',
     dedupeKeyParts: [uid, safeDayId, normalizedEntry.id],
+    observabilityContext: {
+      area: 'daily_log_repo',
+      action: 'delete_day_entry',
+      metricName: 'daily_log_transaction_duration',
+      dayId: safeDayId,
+      entryId: normalizedEntry.id,
+      source: normalizedEntry.source || 'manual',
+    },
     action: () =>
       runTransaction(db, async (transaction) => {
         const entrySnap = await transaction.get(entryRef);

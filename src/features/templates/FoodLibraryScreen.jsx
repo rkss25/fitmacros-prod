@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 
 import Card from '../../components/ui/Card';
+import Button from '../../components/ui/Button';
+import AsyncSubmitButton from '../../components/ui/AsyncSubmitButton';
 import FoodEntryRow from '../../components/ui/FoodEntryRow';
 import EmptyState from '../../components/ui/EmptyState';
 import DropdownSectionHeader from '../../components/ui/DropdownSectionHeader';
@@ -23,7 +25,7 @@ import OverviewCard from '../../components/ui/OverviewCard';
 import AdSlot from '../../components/ads/AdSlot';
 import { SectionLoadingState } from '../../components/ui/SectionState';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
-import CenteredModalOverlay from '../../components/ui/CenteredModalOverlay';
+import BottomComposer from '../../components/ui/BottomComposer';
 import {
   pageLayoutStyle,
   sectionBlockLayoutStyle,
@@ -129,6 +131,8 @@ export default function FoodLibraryScreen() {
   const clearFeedback = useClearFeedbackAction();
 
   const [builderOpen, setBuilderOpen] = useState(false);
+  const [builderSubmitState, setBuilderSubmitState] = useState('idle');
+  const [recurringSubmitState, setRecurringSubmitState] = useState('idle');
   const [editingTemplateId, setEditingTemplateId] = useState('');
   const [templatesExpanded, setTemplatesExpanded] = useState(true);
   const [sortOrder, setSortOrder] = useState('desc');
@@ -284,6 +288,7 @@ export default function FoodLibraryScreen() {
   function closeRecurringSettings() {
     setRecurringTemplateId('');
     setRecurringForm(createInitialRecurringForm());
+    setRecurringSubmitState('idle');
   }
 
   function normalizeTemplateCategory(value) {
@@ -351,6 +356,7 @@ export default function FoodLibraryScreen() {
   function closeBuilder() {
     resetBuilder();
     clearFeedback();
+    setBuilderSubmitState('idle');
     setBuilderOpen(false);
   }
 
@@ -390,15 +396,14 @@ export default function FoodLibraryScreen() {
 
     const isEditing = Boolean(editingTemplateId);
 
-    showFeedbackLoader(
-      isEditing ? 'Saving your template changes...' : 'Saving your template...'
-    );
+    setBuilderSubmitState('loading');
 
     const saved = isEditing
       ? await updateTemplate(user?.uid, editingTemplateId, payload)
       : await addTemplate(user?.uid, payload);
 
     if (!saved) {
+      setBuilderSubmitState('idle');
       resolveFeedback({
         variant: 'error',
         message:
@@ -420,6 +425,7 @@ export default function FoodLibraryScreen() {
       );
 
       if (!createdEntry) {
+        setBuilderSubmitState('idle');
         resolveFeedback({
           variant: 'error',
           message: isEditing
@@ -434,10 +440,13 @@ export default function FoodLibraryScreen() {
       setTemplateManagementUsage(consumeTemplateManagementUsage());
     }
 
-    resetBuilder();
-    setBuilderOpen(false);
-    setSortOrder('desc');
-    resolveFeedback({
+    setBuilderSubmitState('success');
+    window.setTimeout(() => {
+      resetBuilder();
+      setBuilderOpen(false);
+      setBuilderSubmitState('idle');
+      setSortOrder('desc');
+      resolveFeedback({
       variant: 'success',
       message: logNowChecked
         ? isEditing
@@ -446,7 +455,8 @@ export default function FoodLibraryScreen() {
         : isEditing
         ? 'Template updated successfully.'
         : 'Template saved successfully.',
-    });
+      });
+    }, 340);
   }
 
   async function handleTemplateLog(template) {
@@ -559,7 +569,7 @@ export default function FoodLibraryScreen() {
 
     const recurringLog = buildRecurringPayloadFromForm(recurringForm);
 
-    showFeedbackLoader('Saving recurring setup...');
+    setRecurringSubmitState('loading');
 
     const updated = await updateTemplate(user?.uid, template.id, {
       name: template.name,
@@ -573,6 +583,7 @@ export default function FoodLibraryScreen() {
     });
 
     if (!updated) {
+      setRecurringSubmitState('idle');
       resolveFeedback({
         variant: 'error',
         message:
@@ -582,13 +593,16 @@ export default function FoodLibraryScreen() {
       return;
     }
 
-    closeRecurringSettings();
-    resolveFeedback({
+    setRecurringSubmitState('success');
+    window.setTimeout(() => {
+      closeRecurringSettings();
+      resolveFeedback({
       variant: 'success',
       message: recurringLog.enabled
         ? 'Recurring setup saved. The schedule is now stored, but the auto-log engine itself is still pending implementation.'
         : 'Recurring setup disabled for this template.',
-    });
+      });
+    }, 340);
   }
 
   function getLibrarySizeNode() {
@@ -760,16 +774,7 @@ export default function FoodLibraryScreen() {
                           }
                         />
 
-                        {recurringOpen ? (
-                          <RecurringTemplateSettingsCard
-                            template={template}
-                            form={recurringForm}
-                            onFieldChange={updateRecurringField}
-                            onSave={() => handleRecurringSave(template)}
-                            onCancel={closeRecurringSettings}
-                            disabled={templateSaving}
-                          />
-                        ) : null}
+                        {recurringOpen ? null : null}
                       </div>
                     );
                   })}
@@ -782,8 +787,47 @@ export default function FoodLibraryScreen() {
 
       {premiumPromptModal}
 
+      {recurringTemplateId ? (
+        <BottomComposer
+          open={Boolean(recurringTemplateId)}
+          onClose={closeRecurringSettings}
+          title="Auto-log"
+          subtitle="Store a recurring schedule for this template."
+          width="480px"
+          variant="config"
+          footer={
+            <>
+              <Button variant="secondary" onClick={closeRecurringSettings} disabled={templateSaving || recurringSubmitState === 'loading'}>
+                Cancel
+              </Button>
+              <AsyncSubmitButton
+                state={recurringSubmitState}
+                idleLabel="Save setup"
+                loadingLabel="Saving…"
+                successLabel="Saved"
+                onClick={() => handleRecurringSave(templates.find((template) => template.id === recurringTemplateId))}
+                disabled={templateSaving}
+              />
+            </>
+          }
+        >
+          <RecurringTemplateSettingsCard
+            template={templates.find((template) => template.id === recurringTemplateId) || { name: 'template' }}
+            form={recurringForm}
+            onFieldChange={updateRecurringField}
+            disabled={templateSaving}
+          />
+        </BottomComposer>
+      ) : null}
+
       {builderOpen ? (
-        <CenteredModalOverlay onClose={closeBuilder} cardWidth="420px">
+        <BottomComposer
+          open={builderOpen}
+          onClose={closeBuilder}
+          title={editingTemplateId ? 'Edit template' : 'Quick add'}
+          subtitle={editingTemplateId ? 'Update this reusable template.' : 'Create a reusable meal template.'}
+          width="460px"
+        >
           {templateError ? (
             <div style={inlineErrorStyle}>{templateError}</div>
           ) : null}
@@ -795,6 +839,10 @@ export default function FoodLibraryScreen() {
             onCancel={closeBuilder}
             onSave={handleCreateOrUpdate}
             disabled={isBuilderBusy}
+            submitState={builderSubmitState}
+            saveTitle={editingTemplateId ? 'Save changes' : 'Save template'}
+            savingTitle={editingTemplateId ? 'Saving…' : 'Saving…'}
+            successTitle="Saved"
             recommendedCalories={computedBuilderCalories}
             showLogNow
             logNowChecked={logNowChecked}
@@ -802,7 +850,7 @@ export default function FoodLibraryScreen() {
             logNowInfoText="Enable this to log this meal now."
             description="Quick add creates a reusable template. Turn on Log this now to add it today too."
           />
-        </CenteredModalOverlay>
+        </BottomComposer>
       ) : null}
     </section>
   );

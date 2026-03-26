@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarArrowDown, CalendarArrowUp, Trash2 } from 'lucide-react';
+import { CalendarArrowDown, CalendarArrowUp, LoaderCircle, Trash2 } from 'lucide-react';
 
 import Card from '../../components/ui/Card';
 import DropdownSectionHeader from '../../components/ui/DropdownSectionHeader';
@@ -27,6 +27,7 @@ import { formatValueWithUnit } from '../../lib/utils/format';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import { useActiveTarget } from '../../stores/targetStore.selectors';
 import {
+  useActiveDeleteEntryId,
   useClearTodayErrorAction,
   useEntryDeleting,
   useRemoveDayEntryAction,
@@ -40,7 +41,6 @@ import {
   useDashboardLogExpanded,
   useResolveFeedbackAction,
   useSetDashboardLogExpandedAction,
-  useShowFeedbackLoaderAction,
 } from '../../stores/uiStore.selectors';
 import { isAutoLoggedEntry } from '../../domain/dailyLogs';
 import { getDashboardScreenModel } from './lib/dashboardViewModel';
@@ -51,7 +51,6 @@ export default function DashboardScreen() {
 
   const user = useAuthUser();
   const activeTarget = useActiveTarget();
-  const showFeedbackLoader = useShowFeedbackLoaderAction();
   const resolveFeedback = useResolveFeedbackAction();
 
   const todayTotals = useTodayTotals();
@@ -60,6 +59,7 @@ export default function DashboardScreen() {
   const todayEntriesLoading = useTodayEntriesLoading();
   const todayError = useTodayError();
   const entryDeleting = useEntryDeleting();
+  const activeDeleteEntryId = useActiveDeleteEntryId();
 
   const clearTodayError = useClearTodayErrorAction();
   const removeDayEntry = useRemoveDayEntryAction();
@@ -139,7 +139,13 @@ export default function DashboardScreen() {
   }, [logSortOrder, todayEntries]);
 
   async function handleDeleteEntry(entry) {
-    showFeedbackLoader('Removing entry...');
+    if (
+      entryDeleting &&
+      activeDeleteEntryId &&
+      activeDeleteEntryId !== String(entry?.id || '')
+    ) {
+      return;
+    }
 
     const removedEntryId = await removeDayEntry(user?.uid, entry);
 
@@ -293,11 +299,22 @@ export default function DashboardScreen() {
                           actions={[
                             {
                               key: `delete-${entry.id}`,
-                              icon: Trash2,
-                              title: 'Delete entry',
+                              icon:
+                                activeDeleteEntryId === String(entry.id)
+                                  ? LoaderCircle
+                                  : Trash2,
+                              title:
+                                activeDeleteEntryId === String(entry.id)
+                                  ? 'Removing entry...'
+                                  : 'Delete entry',
                               onClick: () => handleDeleteEntry(entry),
-                              disabled: entryDeleting,
+                              disabled:
+                                activeDeleteEntryId === String(entry.id),
                               size: 14,
+                              style:
+                                activeDeleteEntryId === String(entry.id)
+                                  ? deletingEntryActionStyle
+                                  : undefined,
                             },
                           ]}
                         />
@@ -313,6 +330,11 @@ export default function DashboardScreen() {
     </section>
   );
 }
+
+
+const deletingEntryActionStyle = {
+  opacity: 0.7,
+};
 
 function SectionHeader({ eyebrow, title, description, trailing = null }) {
   return (

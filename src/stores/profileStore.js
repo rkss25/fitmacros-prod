@@ -10,7 +10,7 @@ import { trackEvent } from '../lib/observability/analytics';
 import { analyticsEvents } from '../lib/observability/eventCatalog';
 import { safeSetStoreState } from '../lib/stores/storeSafety';
 
-export const useProfileStore = create((set) => ({
+export const useProfileStore = create((set, get) => ({
   profile: null,
   profileLoading: false,
   profileSaving: false,
@@ -98,7 +98,7 @@ export const useProfileStore = create((set) => ({
     );
 
     try {
-      const savedProfile = await saveUserProfile(uid, profileInput);
+      const savedProfile = await saveUserProfile(uid, profileInput, get().profile);
 
       safeSetStoreState(
         set,
@@ -164,7 +164,11 @@ export const useProfileStore = create((set) => ({
     );
 
     try {
-      const savedProfile = await setUserOnboardingCompleted(uid, completed);
+      const savedProfile = await setUserOnboardingCompleted(
+        uid,
+        completed,
+        get().profile
+      );
 
       safeSetStoreState(
         set,

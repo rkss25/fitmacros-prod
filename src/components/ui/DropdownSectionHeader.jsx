@@ -26,6 +26,7 @@ export default function DropdownSectionHeader({
 }) {
   const ChevronIcon = expanded ? ChevronUp : ChevronDown;
   const normalizedActions = [...actions];
+  const isInteractive = typeof onToggle === 'function';
 
   if (leadingAction) {
     normalizedActions.unshift({
@@ -35,7 +36,7 @@ export default function DropdownSectionHeader({
     });
   }
 
-  if (onToggle) {
+  if (isInteractive) {
     normalizedActions.push({
       key: 'toggle',
       icon: ChevronIcon,
@@ -54,17 +55,28 @@ export default function DropdownSectionHeader({
   const hasStructuredCopy = Boolean(title || resolvedMeta);
   const hasCustomChildren = children !== null && children !== undefined;
 
+  function handleTriggerKeyDown(event) {
+    if (!isInteractive) {
+      return;
+    }
+
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onToggle();
+    }
+  }
+
   return (
     <div style={{ ...headerStyle, padding }}>
-      <button
-        type="button"
-        data-no-press="true"
-        onClick={onToggle || undefined}
-        disabled={!onToggle}
-        aria-expanded={expanded}
+      <div
+        role={isInteractive ? 'button' : undefined}
+        tabIndex={isInteractive ? 0 : undefined}
+        aria-expanded={isInteractive ? expanded : undefined}
+        onClick={isInteractive ? onToggle : undefined}
+        onKeyDown={handleTriggerKeyDown}
         style={{
-          ...titleButtonStyle,
-          ...(onToggle ? null : staticTitleButtonStyle),
+          ...titleTriggerStyle,
+          ...(isInteractive ? null : staticTitleTriggerStyle),
         }}
       >
         {hasCustomChildren ? (
@@ -79,7 +91,7 @@ export default function DropdownSectionHeader({
         ) : (
           <div style={emptyTitleFallbackStyle} />
         )}
-      </button>
+      </div>
 
       {normalizedActions.length ? (
         <div
@@ -100,7 +112,7 @@ const headerStyle = {
   minHeight: compactActionIconConfig.buttonSize,
 };
 
-const titleButtonStyle = {
+const titleTriggerStyle = {
   flex: 1,
   minWidth: 0,
   border: 'none',
@@ -115,7 +127,7 @@ const titleButtonStyle = {
   ...typography.body,
 };
 
-const staticTitleButtonStyle = {
+const staticTitleTriggerStyle = {
   cursor: 'default',
 };
 

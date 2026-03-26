@@ -60,3 +60,6 @@ Only fix proven issues. Prefer shared layout, shared spacing, and shared viewpor
 - [ ] Confirm onboarding remains vertically scrollable on Android Chrome, including with the software keyboard open.
 
 - Shared text-entry controls now use a single mobile-safe input sizing path. Audit covered all JSX screens/components containing input/select/textarea elements, and interactive text/search/number/date/select fields were migrated to shared control classes so iOS Safari can enforce a 16px minimum without affecting checkboxes, radios, buttons, or desktop typography.
+
+- Bottom composer rollout: Quick Add, Adjustment, and Auto-log config now use a shared keyboard-aware docked composer instead of centered modal treatment.
+- Toast notices now render beneath the top nav with compact fixed typography and concise system copy.

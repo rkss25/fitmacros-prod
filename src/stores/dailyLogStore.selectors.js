@@ -146,6 +146,11 @@ export function selectEntryDeleting() {
   return Boolean(state.entryDeleting);
 }
 
+export function selectActiveDeleteEntryId() {
+  const state = useDailyLogStore.getState();
+  return state.activeDeleteEntryId || '';
+}
+
 export function selectEntryLogging() {
   const state = useDailyLogStore.getState();
   return Boolean(state.entryLogging);
@@ -351,6 +356,10 @@ export function useTodayError() {
 
 export function useEntryDeleting() {
   return useDailyLogStore((state) => Boolean(state.entryDeleting));
+}
+
+export function useActiveDeleteEntryId() {
+  return useDailyLogStore((state) => state.activeDeleteEntryId || '');
 }
 
 export function useEntryLogging() {

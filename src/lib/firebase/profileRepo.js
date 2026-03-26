@@ -13,6 +13,16 @@ import {
 import { normalizeUserDocumentForRead } from './schemaCompatibility';
 import { db } from './client';
 
+function buildLocallyMergedUserDocument(uid, existingProfile, patch) {
+  const mergedDocument = {
+    ...(existingProfile || {}),
+    ...patch,
+    updatedAt: new Date(),
+  };
+
+  return normalizeUserDocumentForRead(uid, mergedDocument);
+}
+
 export async function getUserProfile(uid) {
   return runResilientRead({
     operationName: 'get_user_profile',
@@ -64,7 +74,7 @@ export async function ensureUserProfile(user) {
   return createUserProfile(user);
 }
 
-export async function saveUserProfile(uid, profileInput) {
+export async function saveUserProfile(uid, profileInput, existingProfile = null) {
   assertNoProtectedUserFields(profileInput, 'Profile save');
 
   const ref = doc(db, 'users', uid);
@@ -80,9 +90,14 @@ export async function saveUserProfile(uid, profileInput) {
     action: () => setDoc(ref, payload, { merge: true }),
   });
 
+  if (existingProfile) {
+    return buildLocallyMergedUserDocument(uid, existingProfile, {
+      ...buildUserProfilePatch(safeProfile),
+    });
+  }
+
   return getUserProfile(uid);
 }
-
 
 export async function saveUserAutoLogState(uid, autoLogInput) {
   assertNoProtectedUserFields(autoLogInput, 'Auto-log save');
@@ -102,8 +117,13 @@ export async function saveUserAutoLogState(uid, autoLogInput) {
   return payload.autoLog;
 }
 
-export async function setUserOnboardingCompleted(uid, completed = true) {
+export async function setUserOnboardingCompleted(
+  uid,
+  completed = true,
+  existingProfile = null
+) {
   const ref = doc(db, 'users', uid);
+  const onboardingPatch = buildUserOnboardingPatch(completed);
 
   await runResilientWrite({
     operationName: 'set_user_onboarding_completed',
@@ -112,12 +132,16 @@ export async function setUserOnboardingCompleted(uid, completed = true) {
       setDoc(
         ref,
         {
-          ...buildUserOnboardingPatch(completed),
+          ...onboardingPatch,
           updatedAt: serverTimestamp(),
         },
         { merge: true }
       ),
   });
+
+  if (existingProfile) {
+    return buildLocallyMergedUserDocument(uid, existingProfile, onboardingPatch);
+  }
 
   return getUserProfile(uid);
 }

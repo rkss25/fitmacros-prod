@@ -18,7 +18,7 @@ import MealComposerForm from '../../components/ui/MealComposerForm';
 import AdSlot from '../../components/ads/AdSlot';
 import { SectionLoadingState } from '../../components/ui/SectionState';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
-import CenteredModalOverlay from '../../components/ui/CenteredModalOverlay';
+import BottomComposer from '../../components/ui/BottomComposer';
 import {
   pageLayoutStyle,
   sectionBlockLayoutStyle,
@@ -151,6 +151,7 @@ export default function QuickLogScreen() {
   });
   const [templateSortOrder, setTemplateSortOrder] = useState('desc');
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [quickAddSubmitState, setQuickAddSubmitState] = useState('idle');
   const [quickAddForm, setQuickAddForm] = useState(initialQuickAddForm);
 
   useEffect(() => {
@@ -338,6 +339,7 @@ export default function QuickLogScreen() {
 
   function closeQuickAdd() {
     resetQuickAddForm();
+    setQuickAddSubmitState('idle');
     setQuickAddOpen(false);
   }
 
@@ -390,14 +392,14 @@ export default function QuickLogScreen() {
 
     const todayKey = getTodayKey();
     const servings = Number(quickAddForm.servings || '1');
-
-    showFeedbackLoader('Saving meal...');
+    setQuickAddSubmitState('loading');
 
     if (quickAddForm.saveAsTemplate && atTemplateLimit) {
       openPremiumPrompt(
         featureKeys.unlimitedTemplates,
         getTemplateLibraryLimitPromptCopy(templateLimit)
       );
+      setQuickAddSubmitState('idle');
       resolveFeedback({
         variant: 'info',
         message: 'Template saving is capped on the free plan.',
@@ -409,6 +411,7 @@ export default function QuickLogScreen() {
       const createdTemplate = await maybeSaveTemplateFromQuickAdd();
 
       if (!createdTemplate?.id) {
+        setQuickAddSubmitState('idle');
         resolveFeedback({
           variant: 'error',
           message: 'Unable to save this meal as a template right now.',
@@ -427,6 +430,7 @@ export default function QuickLogScreen() {
       );
 
       if (!createdEntry) {
+        setQuickAddSubmitState('idle');
         resolveFeedback({
           variant: 'error',
           message: 'Unable to save this meal right now.',
@@ -434,12 +438,11 @@ export default function QuickLogScreen() {
         return;
       }
 
-      resolveFeedback({
-        variant: 'success',
-        message: 'Meal saved and added to templates.',
-      });
-
-      closeQuickAdd();
+      setQuickAddSubmitState('success');
+      window.setTimeout(() => {
+        resolveFeedback({ variant: 'success', message: 'Meal saved and added to templates.' });
+        closeQuickAdd();
+      }, 340);
       return;
     }
 
@@ -457,6 +460,7 @@ export default function QuickLogScreen() {
     const createdEntry = await logCustomEntry(user?.uid, payload, todayKey);
 
     if (!createdEntry) {
+      setQuickAddSubmitState('idle');
       resolveFeedback({
         variant: 'error',
         message: 'Unable to save this meal right now.',
@@ -464,12 +468,11 @@ export default function QuickLogScreen() {
       return;
     }
 
-    resolveFeedback({
-      variant: 'success',
-      message: 'Meal saved.',
-    });
-
-    closeQuickAdd();
+    setQuickAddSubmitState('success');
+    window.setTimeout(() => {
+      resolveFeedback({ variant: 'success', message: 'Meal saved.' });
+      closeQuickAdd();
+    }, 340);
   }
 
   async function handleTemplateQuickLog(template, servingsOverride = null) {
@@ -752,7 +755,13 @@ export default function QuickLogScreen() {
       {premiumPromptModal}
 
       {quickAddOpen ? (
-        <CenteredModalOverlay onClose={closeQuickAdd} cardWidth="420px">
+        <BottomComposer
+          open={quickAddOpen}
+          onClose={closeQuickAdd}
+          title="Quick add"
+          subtitle="Log a one-off meal without leaving this screen."
+          width="460px"
+        >
           <MealComposerForm
             form={quickAddForm}
             onFieldChange={updateQuickAddField}
@@ -760,6 +769,10 @@ export default function QuickLogScreen() {
             onCancel={closeQuickAdd}
             onSave={handleQuickAddSave}
             disabled={isBusy}
+            submitState={quickAddSubmitState}
+            saveTitle="Log food"
+            savingTitle="Logging…"
+            successTitle="Logged"
             recommendedCalories={quickAddSuggestedCalories}
             showSaveAsTemplate
             saveAsTemplateChecked={
@@ -770,7 +783,7 @@ export default function QuickLogScreen() {
             saveAsTemplateInfoText={getTemplateLibraryUsageHelperText(templates.length, templateLimit)}
             description="Quick add logs a one-off meal now. Turn on Save as template to reuse it later."
           />
-        </CenteredModalOverlay>
+        </BottomComposer>
       ) : null}
     </section>
   );

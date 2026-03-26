@@ -73,7 +73,9 @@ const baseButtonStyle = {
   minHeight: 36,
   padding: '0 12px',
   borderRadius: 'var(--radius-md)',
-  border: '1px solid transparent',
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: 'transparent',
   cursor: 'pointer',
   ...typography.button,
   display: 'inline-flex',
@@ -91,7 +93,9 @@ const primaryButtonStyle = {
   background: 'var(--button-bg)',
   color: 'var(--button-text)',
   WebkitTextFillColor: 'var(--button-text)',
-  border: '1px solid transparent',
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: 'transparent',
 };
 
 const premiumButtonStyle = {
@@ -99,7 +103,9 @@ const premiumButtonStyle = {
     'linear-gradient(180deg, var(--premium) 0%, color-mix(in srgb, var(--premium) 72%, #111827) 100%)',
   color: 'var(--button-text)',
   WebkitTextFillColor: 'var(--button-text)',
-  border: '1px solid transparent',
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: 'transparent',
 };
 
 const secondaryButtonStyle = {
@@ -122,7 +128,9 @@ const ghostButtonStyle = {
   background: 'transparent',
   color: 'var(--type-color-button)',
   WebkitTextFillColor: 'var(--type-color-button)',
-  border: '1px solid transparent',
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: 'transparent',
   boxShadow: 'none',
 };
 
@@ -131,7 +139,9 @@ const disabledButtonStyle = {
   background: 'var(--surface-alt)',
   color: 'var(--text-disabled)',
   WebkitTextFillColor: 'var(--text-disabled)',
-  border: '1px solid var(--divider)',
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: 'var(--divider)',
   opacity: 0.72,
   boxShadow: 'none',
 };

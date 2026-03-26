@@ -164,7 +164,13 @@ export const useTemplateStore = create((set, get) => ({
     );
 
     try {
-      const updated = await updateTemplate(uid, templateId, templateInput);
+      const existingTemplate = get().templates.find((item) => item.id === templateId) || null;
+      const updated = await updateTemplate(
+        uid,
+        templateId,
+        templateInput,
+        existingTemplate
+      );
       const current = get().templates;
 
       safeSetStoreState(

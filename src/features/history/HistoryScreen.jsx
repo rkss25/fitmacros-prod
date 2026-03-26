@@ -24,6 +24,8 @@ import {
   stickyRegionLayoutStyle,
 } from '../../components/layout/screenLayout';
 import Button from '../../components/ui/Button';
+import AsyncSubmitButton from '../../components/ui/AsyncSubmitButton';
+import BottomComposer from '../../components/ui/BottomComposer';
 import Card from '../../components/ui/Card';
 import DateRangeControls from '../../components/ui/DateRangeControls';
 import DropdownSectionHeader from '../../components/ui/DropdownSectionHeader';
@@ -171,6 +173,7 @@ export default function HistoryScreen() {
     buildAdjustmentDraft()
   );
   const [adjustmentSubmitting, setAdjustmentSubmitting] = useState(false);
+  const [adjustmentSubmitState, setAdjustmentSubmitState] = useState('idle');
   const [
     adjustmentCaloriesManuallyEdited,
     setAdjustmentCaloriesManuallyEdited,
@@ -555,12 +558,9 @@ export default function HistoryScreen() {
     const isEditingAdjustment = Boolean(
       expandedAdjustmentEntry?.id && adjustmentEditorDayId === expandedDayId
     );
-    const loadingMessage = isEditingAdjustment
-      ? 'Updating adjustment...'
-      : 'Saving adjustment...';
 
     setAdjustmentSubmitting(true);
-    showFeedbackLoader(loadingMessage);
+    setAdjustmentSubmitState('loading');
 
     try {
       const savedEntry = await saveDayAdjustment(
@@ -570,18 +570,21 @@ export default function HistoryScreen() {
       );
 
       if (savedEntry) {
-        setAdjustmentEditorDayId('');
-        setAdjustmentDraft(buildAdjustmentDraft());
-        setAdjustmentCaloriesManuallyEdited(false);
-        resolveFeedback({
-          variant: 'success',
-          message: isEditingAdjustment
-            ? 'Adjustment updated.'
-            : 'Adjustment added.',
-        });
+        setAdjustmentSubmitState('success');
+        window.setTimeout(() => {
+          setAdjustmentEditorDayId('');
+          setAdjustmentDraft(buildAdjustmentDraft());
+          setAdjustmentCaloriesManuallyEdited(false);
+          setAdjustmentSubmitState('idle');
+          resolveFeedback({
+            variant: 'success',
+            message: isEditingAdjustment ? 'Adjustment updated.' : 'Adjustment added.',
+          });
+        }, 340);
         return;
       }
 
+      setAdjustmentSubmitState('idle');
       resolveFeedback({
         variant: 'error',
         message: isEditingAdjustment
@@ -939,6 +942,7 @@ export default function HistoryScreen() {
           onFieldChange={handleAdjustmentFieldChange}
           onCancel={closeAdjustmentEditor}
           onSave={handleAdjustmentSave}
+          submitState={adjustmentSubmitState}
         />
       ) : null}
     </section>
@@ -1082,81 +1086,68 @@ function AdjustmentEditorOverlay({
   onFieldChange,
   onCancel,
   onSave,
+  submitState = 'idle',
 }) {
   return (
-    <div style={adjustmentOverlayWrapStyle}>
-      <div style={adjustmentOverlayBackdropStyle} onClick={onCancel} />
-      <div style={adjustmentOverlayPanelWrapStyle}>
-        <Card style={adjustmentOverlayCardStyle} padding="12px">
-          <div style={adjustmentOverlayHeaderStyle}>
-            <div style={adjustmentOverlayDescriptionStyle}>
-              Enter what you actually had for this day. We’ll add one adjustment
-              for the difference.
-            </div>
-            <div style={adjustmentOverlayDateStyle}>
-              {formatHistoryDayHeaderDate(dayId)}
-            </div>
-          </div>
-
-          <div style={adjustmentFormGridStyle}>
-            <AdjustmentField
-              label="Protein"
-              value={form.proteinG}
-              onChange={(value) => onFieldChange('proteinG', value)}
-              disabled={disabled}
-            />
-            <AdjustmentField
-              label="Carbs"
-              value={form.carbsG}
-              onChange={(value) => onFieldChange('carbsG', value)}
-              disabled={disabled}
-            />
-            <AdjustmentField
-              label="Fat"
-              value={form.fatG}
-              onChange={(value) => onFieldChange('fatG', value)}
-              disabled={disabled}
-            />
-            <AdjustmentField
-              label="Calories"
-              value={form.kcal}
-              onChange={(value) => onFieldChange('kcal', value)}
-              disabled={disabled}
-              helperText={`Recommended: ${recommendedCalories}kcal`}
-            />
-          </div>
-
-          <div style={adjustmentPreviewCardStyle}>
-            <div style={adjustmentPreviewLabelStyle}>Entry to add</div>
-            <div style={adjustmentPreviewValueStyle}>
-              {formatAdjustmentSummary(previewTotals)}
-            </div>
-          </div>
-
-          <div style={adjustmentOverlayFooterStyle}>
-            <InlineActionGroup
-              dividerHeight={14}
-              actions={[
-                {
-                  key: 'cancel-adjustment',
-                  icon: X,
-                  onClick: onCancel,
-                  title: 'Close adjustment',
-                  disabled,
-                },
-                {
-                  key: 'save-adjustment',
-                  icon: Check,
-                  onClick: onSave,
-                  title: 'Apply adjustment',
-                  disabled,
-                },
-              ]}
-            />
-          </div>
-        </Card>
+    <BottomComposer
+      open={Boolean(dayId)}
+      onClose={onCancel}
+      title="Adjustment"
+      subtitle="Enter what you actually had for this day. We'll add one adjustment for the difference."
+      width="460px"
+      footer={
+        <>
+          <Button variant="secondary" onClick={onCancel} disabled={disabled || submitState === 'loading'}>
+            Cancel
+          </Button>
+          <AsyncSubmitButton
+            state={submitState}
+            idleLabel="Apply adjustment"
+            loadingLabel="Saving…"
+            successLabel="Saved"
+            onClick={onSave}
+            disabled={disabled}
+          />
+        </>
+      }
+    >
+      <div style={adjustmentOverlayHeaderStyle}>
+        <div style={adjustmentOverlayDateStyle}>{formatHistoryDayHeaderDate(dayId)}</div>
       </div>
-    </div>
+
+      <div style={adjustmentFormGridStyle}>
+        <AdjustmentField
+          label="Protein"
+          value={form.proteinG}
+          onChange={(value) => onFieldChange('proteinG', value)}
+          disabled={disabled}
+        />
+        <AdjustmentField
+          label="Carbs"
+          value={form.carbsG}
+          onChange={(value) => onFieldChange('carbsG', value)}
+          disabled={disabled}
+        />
+        <AdjustmentField
+          label="Fat"
+          value={form.fatG}
+          onChange={(value) => onFieldChange('fatG', value)}
+          disabled={disabled}
+        />
+        <AdjustmentField
+          label="Calories"
+          value={form.kcal}
+          onChange={(value) => onFieldChange('kcal', value)}
+          disabled={disabled}
+          helperText={`Recommended: ${recommendedCalories}kcal`}
+        />
+      </div>
+
+      <div style={adjustmentPreviewCardStyle}>
+        <div style={adjustmentPreviewLabelStyle}>Entry to add</div>
+        <div style={adjustmentPreviewValueStyle}>{formatAdjustmentSummary(previewTotals)}</div>
+      </div>
+    </BottomComposer>
   );
 }
 

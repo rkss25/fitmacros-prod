@@ -1,5 +1,4 @@
 import {
-  addDoc,
   collection,
   doc,
   getDoc,
@@ -8,7 +7,7 @@ import {
   orderBy,
   query,
   serverTimestamp,
-  setDoc,
+  writeBatch,
 } from 'firebase/firestore';
 import { sanitizeTargetForWrite } from '../../domain/targets';
 import { runResilientWrite } from '../network/resilientFirestore';
@@ -94,20 +93,22 @@ export async function saveMacroTarget(uid, targetInput) {
     updatedAt: serverTimestamp(),
   };
   const userRef = doc(db, 'users', uid);
+  const newTargetRef = doc(targetsRef);
 
-  const newTargetRef = await runResilientWrite({
+  await runResilientWrite({
     operationName: 'save_macro_target',
     dedupeKeyParts: [uid, safeTarget],
     action: async () => {
-      const createdTargetRef = await addDoc(targetsRef, targetDoc);
+      const batch = writeBatch(db);
       const activeTargetPatch = {
-        ...buildActiveTargetPatch(createdTargetRef.id, safeTarget),
+        ...buildActiveTargetPatch(newTargetRef.id, safeTarget),
         updatedAt: serverTimestamp(),
       };
 
-      await setDoc(userRef, activeTargetPatch, { merge: true });
+      batch.set(newTargetRef, targetDoc);
+      batch.set(userRef, activeTargetPatch, { merge: true });
 
-      return createdTargetRef;
+      await batch.commit();
     },
   });
 

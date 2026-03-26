@@ -25,7 +25,7 @@ export default function GlobalFeedbackLayer() {
         message={feedback.toast.message}
         duration={feedback.toast.duration}
         onClose={clearFeedbackToast}
-        placement="center"
+        placement="top"
       />
     </>
   );

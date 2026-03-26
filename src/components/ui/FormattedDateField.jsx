@@ -18,9 +18,13 @@ export default function FormattedDateField({
   ariaLabel,
   disabled = false,
   placeholder = 'dd-Mmm-yyyy',
+  id,
+  name,
 }) {
   const formattedValue = useMemo(() => formatDateRangeDisplay(value), [value]);
-  const inputId = useId();
+  const generatedId = useId();
+  const inputId = id || `formatted-date-${generatedId.replace(/:/g, '')}`;
+  const inputName = name || inputId;
 
   const field = (
     <div
@@ -46,6 +50,7 @@ export default function FormattedDateField({
 
       <input
         id={inputId}
+        name={inputName}
         type="date"
         value={value}
         min={min}
@@ -72,7 +77,7 @@ export default function FormattedDateField({
   }
 
   return (
-    <FormField label={label} helper={helper}>
+    <FormField label={label} helper={helper} fieldId={inputId} fieldName={inputName}>
       {field}
     </FormField>
   );
@@ -110,10 +115,10 @@ const nativeDateInputOverlayStyle = {
 const formattedValueStyle = {
   width: '100%',
   minWidth: 0,
-  color: 'var(--text)',
-  fontSize: 'var(--font-caption)',
-  fontWeight: 500,
-  lineHeight: 1.2,
+  color: 'var(--type-color-control)',
+  fontSize: 'var(--type-size-control-input)',
+  fontWeight: 'var(--type-weight-control)',
+  lineHeight: 'var(--line-height-tight)',
   pointerEvents: 'none',
   whiteSpace: 'nowrap',
   overflow: 'hidden',
@@ -138,5 +143,3 @@ const disabledWrapStyle = {
 const disabledTextStyle = {
   color: 'var(--text-muted)',
 };
-
-// FILE: /src/components/ui/FormattedDateField.jsx

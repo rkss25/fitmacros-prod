@@ -7,8 +7,8 @@ export default function ToastNotice({
   variant = 'info',
   message = '',
   onClose,
-  duration = 2200,
-  placement = 'center',
+  duration = 2000,
+  placement = 'top',
 }) {
   useEffect(() => {
     if (!open || !message) return undefined;
@@ -24,13 +24,13 @@ export default function ToastNotice({
 
   const icon =
     variant === 'success' ? (
-      <CheckCircle2 size={18} strokeWidth={2.2} />
+      <CheckCircle2 size={15} strokeWidth={2.2} />
     ) : variant === 'error' ? (
-      <XCircle size={18} strokeWidth={2.2} />
+      <XCircle size={15} strokeWidth={2.2} />
     ) : variant === 'warning' ? (
-      <AlertCircle size={18} strokeWidth={2.2} />
+      <AlertCircle size={15} strokeWidth={2.2} />
     ) : (
-      <Info size={18} strokeWidth={2.2} />
+      <Info size={15} strokeWidth={2.2} />
     );
 
   return (
@@ -71,10 +71,10 @@ const centeredViewportStyle = {
 
 const topViewportStyle = {
   position: 'fixed',
-  top: 16,
+  top: 'calc(var(--header-offset-height) + 8px)',
   left: '50%',
   transform: 'translateX(-50%)',
-  width: 'min(calc(100vw - 24px), 420px)',
+  width: 'min(calc(100vw - 24px), 360px)',
   zIndex: 260,
   pointerEvents: 'none',
 };
@@ -82,39 +82,39 @@ const topViewportStyle = {
 const toastStyle = {
   display: 'flex',
   alignItems: 'center',
-  gap: 10,
-  width: 'min(calc(100vw - 32px), 360px)',
-  minHeight: 52,
-  padding: '12px 14px',
-  borderRadius: 18,
+  gap: 8,
+  width: '100%',
+  minHeight: 40,
+  padding: '10px 12px',
+  borderRadius: 14,
   border: '1px solid var(--border-strong)',
-  backdropFilter: 'blur(8px)',
-  WebkitBackdropFilter: 'blur(8px)',
-  boxShadow: '0 14px 36px rgba(15, 23, 42, 0.16)',
+  backdropFilter: 'blur(10px)',
+  WebkitBackdropFilter: 'blur(10px)',
+  boxShadow: '0 10px 24px rgba(15, 23, 42, 0.14)',
 };
 
 const infoToastStyle = {
-  background: 'color-mix(in srgb, var(--surface-elevated) 94%, white 6%)',
+  background: 'color-mix(in srgb, var(--surface-elevated) 95%, white 5%)',
   color: 'var(--text)',
 };
 
 const successToastStyle = {
   background:
-    'color-mix(in srgb, var(--success-soft) 56%, var(--surface-elevated) 44%)',
+    'color-mix(in srgb, var(--success-soft) 42%, var(--surface-elevated) 58%)',
   color: 'var(--text)',
   borderColor: 'var(--success-border)',
 };
 
 const errorToastStyle = {
   background:
-    'color-mix(in srgb, var(--danger-soft) 58%, var(--surface-elevated) 42%)',
+    'color-mix(in srgb, var(--danger-soft) 44%, var(--surface-elevated) 56%)',
   color: 'var(--text)',
   borderColor: 'var(--danger-border)',
 };
 
 const warningToastStyle = {
   background:
-    'color-mix(in srgb, var(--premium-soft) 54%, var(--surface-elevated) 46%)',
+    'color-mix(in srgb, var(--premium-soft) 42%, var(--surface-elevated) 58%)',
   color: 'var(--text)',
   borderColor: 'color-mix(in srgb, var(--premium) 28%, var(--border-strong))',
 };
@@ -127,7 +127,9 @@ const iconWrapStyle = {
 };
 
 const messageStyle = {
-  ...typography.bodyStrong,
+  ...typography.helper,
   minWidth: 0,
   color: 'inherit',
+  fontWeight: 'var(--font-weight-medium)',
+  fontSize: '12px',
 };

@@ -1,4 +1,5 @@
 import { logInfo, logWarn } from '../observability/logger';
+import { trackPerformanceEvent } from '../observability/performanceMetrics';
 import { buildNetworkFailure } from './networkErrors';
 import { isOnline, waitForOnline } from './networkStatus';
 
@@ -43,7 +44,11 @@ async function executeResilientAction({
     }
 
     try {
-      return await action();
+      const result = await action();
+      return {
+        result,
+        attemptCount: attempt,
+      };
     } catch (error) {
       const normalizedError = buildNetworkFailure(error);
       const shouldRetry =
@@ -79,6 +84,7 @@ export async function runResilientWrite({
   action,
   maxRetries = DEFAULT_MAX_RETRIES,
   retryDelayMs = DEFAULT_RETRY_DELAY_MS,
+  observabilityContext = {},
 }) {
   if (typeof action !== 'function') {
     throw new Error('runResilientWrite requires an action function.');
@@ -97,6 +103,10 @@ export async function runResilientWrite({
     return inFlightWrites.get(requestKey);
   }
 
+  const startedAt =
+    typeof performance !== 'undefined' && typeof performance.now === 'function'
+      ? performance.now()
+      : Date.now();
   const pendingRequest = executeResilientAction({
     operationName,
     action,
@@ -107,7 +117,48 @@ export async function runResilientWrite({
   inFlightWrites.set(requestKey, pendingRequest);
 
   try {
-    return await pendingRequest;
+    const { result, attemptCount } = await pendingRequest;
+    const endedAt =
+      typeof performance !== 'undefined' && typeof performance.now === 'function'
+        ? performance.now()
+        : Date.now();
+
+    trackPerformanceEvent({
+      area: observabilityContext.area || 'firestore',
+      action: observabilityContext.action || operationName || 'write',
+      metricName: observabilityContext.metricName || 'firestore_write_duration',
+      operationName: operationName || 'write',
+      durationMs: endedAt - startedAt,
+      attemptCount,
+      retryCount: Math.max(Number(attemptCount || 1) - 1, 0),
+      deduped: false,
+      outcome: 'success',
+      ...observabilityContext,
+    });
+
+    return result;
+  } catch (error) {
+    const endedAt =
+      typeof performance !== 'undefined' && typeof performance.now === 'function'
+        ? performance.now()
+        : Date.now();
+
+    trackPerformanceEvent({
+      area: observabilityContext.area || 'firestore',
+      action: observabilityContext.action || operationName || 'write',
+      metricName: observabilityContext.metricName || 'firestore_write_duration',
+      operationName: operationName || 'write',
+      durationMs: endedAt - startedAt,
+      attemptCount: maxRetries,
+      retryCount: Math.max(Number(maxRetries || 1) - 1, 0),
+      deduped: false,
+      outcome: 'failure',
+      errorCode: error?.code || '',
+      level: 'warn',
+      ...observabilityContext,
+    });
+
+    throw error;
   } finally {
     inFlightWrites.delete(requestKey);
   }

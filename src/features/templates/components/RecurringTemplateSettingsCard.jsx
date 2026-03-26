@@ -1,12 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { Check, X } from 'lucide-react';
 
 import CompactDayOfWeekSelector from '../../../components/ui/CompactDayOfWeekSelector';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
 import HelperTooltip, {
   PRODUCT_INLINE_HELPER_TOOLTIP_PROPS,
 } from '../../../components/ui/HelperTooltip';
-import InlineActionGroup from '../../../components/ui/InlineActionGroup';
 import {
   formFieldBlockStyle,
   formFieldLabelStyle,
@@ -23,8 +21,6 @@ export default function RecurringTemplateSettingsCard({
   template,
   form,
   onFieldChange,
-  onSave,
-  onCancel,
   disabled = false,
 }) {
   const cardRef = useRef(null);
@@ -63,8 +59,10 @@ export default function RecurringTemplateSettingsCard({
   return (
     <div ref={cardRef} style={recurringCardStyle}>
       <div style={recurringControlsRowStyle}>
-        <label style={recurringToggleLabelStyle}>
+        <label style={recurringToggleLabelStyle} htmlFor="recurring-enabled">
           <input
+            id="recurring-enabled"
+            name="recurring-enabled"
             type="checkbox"
             checked={form.enabled}
             onChange={(event) => onFieldChange('enabled', event.target.checked)}
@@ -129,6 +127,8 @@ export default function RecurringTemplateSettingsCard({
             onChange={(value) => onFieldChange('startDate', value)}
             min={startDateMin}
             ariaLabel="Select recurring start date"
+            inputId="recurring-start-date"
+            inputName="recurring-start-date"
             disabled={disabled || !form.enabled}
           />
         </FieldBlock>
@@ -139,30 +139,11 @@ export default function RecurringTemplateSettingsCard({
             onChange={(value) => onFieldChange('endDate', value)}
             min={endDateMin}
             ariaLabel="Select recurring end date"
+            inputId="recurring-end-date"
+            inputName="recurring-end-date"
             disabled={disabled || !form.enabled || form.isInfinite}
           />
         </FieldBlock>
-      </div>
-
-      <div style={recurringFooterStyle}>
-        <InlineActionGroup
-          actions={[
-            {
-              key: 'cancel-recurring',
-              icon: X,
-              label: 'Cancel recurring setup',
-              onClick: onCancel,
-              disabled,
-            },
-            {
-              key: 'save-recurring',
-              icon: Check,
-              label: 'Save recurring setup',
-              onClick: onSave,
-              disabled,
-            },
-          ]}
-        />
       </div>
     </div>
   );
@@ -182,12 +163,6 @@ function maxIsoDate(left, right) {
 }
 
 const recurringCardStyle = {
-  marginTop: 4,
-  padding: '10px 12px',
-  borderRadius: 'var(--radius-md)',
-  border: '1px solid var(--divider)',
-  background:
-    'linear-gradient(180deg, color-mix(in srgb, var(--surface-strong) 92%, transparent) 0%, color-mix(in srgb, var(--surface) 98%, transparent) 100%)',
   display: 'grid',
   gap: 10,
 };
@@ -224,10 +199,3 @@ const recurringFieldsRowStyle = {
   gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
   gap: 10,
 };
-
-const recurringFooterStyle = {
-  display: 'flex',
-  justifyContent: 'flex-end',
-};
-
-// FILE: /src/features/templates/components/RecurringTemplateSettingsCard.jsx
