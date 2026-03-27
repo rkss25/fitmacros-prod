@@ -39,7 +39,7 @@ import {
 import { formatValueWithUnit } from '../../lib/utils/format';
 import { saveInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
 
-const STORAGE_VERSION = 2;
+const STORAGE_VERSION = 3;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const INTRO_STEPS = [
@@ -58,7 +58,7 @@ const INTRO_STEPS = [
   {
     key: 'intro-4',
     line: 'fitmacros brings structure, repeatability, and precision to your daily nutrition.',
-    support: 'This guided setup builds your baseline before you enter the app.',
+    support: 'A short setup before you enter the app.',
   },
   {
     key: 'intro-5',
@@ -137,12 +137,6 @@ function parseNumber(value, fallback = 0) {
 
 function clampNumber(value, min, max) {
   return Math.min(Math.max(value, min), max);
-}
-
-function parseLooseNumber(value) {
-  const cleaned = String(value ?? '').replace(/[^0-9.-]/g, '');
-  const numericValue = Number(cleaned);
-  return Number.isFinite(numericValue) ? numericValue : null;
 }
 
 function buildPlanEvaluation(goal, tdee, kcal) {
@@ -307,14 +301,14 @@ function getSliderConfig(stepKey, infoForm, derived, estimatedKcal) {
 }
 
 function getMacroSliderConfig(kind, recommendation) {
-  const center = clampNumber(parseNumber(recommendation, 0), 20, 700);
+  const center = clampNumber(parseNumber(recommendation, 0), 20, 500);
   switch (kind) {
     case 'protein':
-      return { min: Math.max(20, center - 140), max: center + 140, step: 1, center, suffix: 'g' };
+      return { min: Math.max(40, center - 90), max: center + 90, step: 1, center, suffix: 'g' };
     case 'carbs':
-      return { min: Math.max(20, center - 220), max: center + 220, step: 1, center, suffix: 'g' };
+      return { min: Math.max(40, center - 140), max: center + 140, step: 1, center, suffix: 'g' };
     default:
-      return { min: Math.max(10, center - 90), max: center + 90, step: 1, center, suffix: 'g' };
+      return { min: Math.max(20, center - 60), max: center + 60, step: 1, center, suffix: 'g' };
   }
 }
 
@@ -607,21 +601,19 @@ export default function OnboardingFlowScreen() {
         <div style={headerStripStyle}>
           <div style={brandCopyStyle}>
             <div style={brandEyebrowStyle}>fitmacros</div>
-            <div style={brandHelperStyle}>Build your starting baseline.</div>
-          </div>
-          {activeStep?.kind !== 'intro' ? (
-            <div style={progressWrapStyle}>
-              <div style={progressLabelStyle}>Step {functionalStepIndex} of {functionalStepsTotal}</div>
-              <div style={progressTrackStyle}>
-                <div
-                  style={{
-                    ...progressFillStyle,
-                    width: `${(functionalStepIndex / functionalStepsTotal) * 100}%`,
-                  }}
-                />
+            {activeStep?.kind !== 'intro' ? (
+              <div style={progressWrapStyle}>
+                <div style={progressTrackStyle}>
+                  <div
+                    style={{
+                      ...progressFillStyle,
+                      width: `${(functionalStepIndex / functionalStepsTotal) * 100}%`,
+                    }}
+                  />
+                </div>
               </div>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </div>
 
         <div style={stageStyle}>
@@ -717,7 +709,7 @@ function renderStepContent(props) {
     case 'calorie-synthesis':
       return <CalorieSynthesisStep {...props} />;
     case 'calorie-target':
-      return <SliderQuestionStep {...props} title="How much would you like to target daily?" helper={`The center position matches your estimated intake of ${formatValueWithUnit(props.estimatedKcal, 'kcal')}. Keep it or adjust it before we evaluate the plan.`} fieldKey="calorie-target" />;
+      return <SliderQuestionStep {...props} title="How much would you like to target daily?" helper={`The value starts near your estimated intake of ${formatValueWithUnit(props.estimatedKcal, 'kcal')}. Adjust only if needed.`} fieldKey="calorie-target" />;
     case 'plan-evaluation':
       return <PlanEvaluationStep {...props} />;
     case 'starting-profile':
@@ -758,14 +750,12 @@ function IntroStep({ activeStep }) {
 
 function NameStep({ name, setName }) {
   return (
-    <QuestionFrame title="What should we call you?">
+    <QuestionFrame title="What should we call you?" helper="This is how fitmacros will address you.">
       <input
         value={name}
         onChange={(event) => setName(event.target.value)}
         placeholder="Enter your first name"
         autoFocus
-        autoComplete="given-name"
-        spellCheck={false}
         style={floatingTextInputStyle}
       />
     </QuestionFrame>
@@ -774,13 +764,13 @@ function NameStep({ name, setName }) {
 
 function WhyDataStep() {
   const lines = [
-    'To build your nutrition system, we need to understand your body.',
-    'Your metabolism determines how much energy you burn.',
-    'Your profile allows us to calculate that more accurately.',
+    'Personalize your targets.',
+    'Estimate your daily burn more accurately.',
+    'Make your plan easier to follow.',
   ];
 
   return (
-    <QuestionFrame title="Why these questions matter">
+    <QuestionFrame title="Why these questions matter" helper="We use this to set a baseline that actually fits you.">
       <div style={storyStackStyle}>
         {lines.map((line, index) => (
           <div key={line} style={{ ...storyLineStyle, animationDelay: `${index * 200}ms` }}>
@@ -794,7 +784,7 @@ function WhyDataStep() {
 
 function ReelChoiceStep({ title, helper, fieldKey, options, infoForm, updateInfoField }) {
   return (
-    <QuestionFrame title={title}>
+    <QuestionFrame title={title} helper={helper}>
       <CenteredReel
         options={options}
         value={infoForm[fieldKey]}
@@ -816,35 +806,26 @@ function DateReelStep({ infoForm, updateInfoField }) {
   }
 
   return (
-    <QuestionFrame title="When is your date of birth?">
+    <QuestionFrame title="When is your date of birth?" helper="We use your age to improve your baseline estimate.">
       <div style={dateReelsStyle}>
-        <div style={dateColumnStyle}>
-          <div style={dateColumnLabelStyle}>Day</div>
-          <CenteredReel
-            options={days.map((value) => ({ value, label: String(value).padStart(2, '0') }))}
-            value={parts.day}
-            onChange={(value) => updateDate({ ...parts, day: parseNumber(value, parts.day) })}
-            width={88}
-          />
-        </div>
-        <div style={dateColumnStyle}>
-          <div style={dateColumnLabelStyle}>Month</div>
-          <CenteredReel
-            options={MONTHS.map((label, index) => ({ value: index, label }))}
-            value={parts.monthIndex}
-            onChange={(value) => updateDate({ ...parts, monthIndex: parseNumber(value, parts.monthIndex) })}
-            width={94}
-          />
-        </div>
-        <div style={dateColumnStyle}>
-          <div style={dateColumnLabelStyle}>Year</div>
-          <CenteredReel
-            options={years.map((year) => ({ value: year, label: String(year) }))}
-            value={parts.year}
-            onChange={(value) => updateDate({ ...parts, year: parseNumber(value, parts.year) })}
-            width={102}
-          />
-        </div>
+        <CenteredReel
+          options={days.map((value) => ({ value, label: String(value).padStart(2, '0') }))}
+          value={parts.day}
+          onChange={(value) => updateDate({ ...parts, day: parseNumber(value, parts.day) })}
+          width={90}
+        />
+        <CenteredReel
+          options={MONTHS.map((label, index) => ({ value: index, label }))}
+          value={parts.monthIndex}
+          onChange={(value) => updateDate({ ...parts, monthIndex: parseNumber(value, parts.monthIndex) })}
+          width={110}
+        />
+        <CenteredReel
+          options={years.map((year) => ({ value: year, label: String(year) }))}
+          value={parts.year}
+          onChange={(value) => updateDate({ ...parts, year: parseNumber(value, parts.year) })}
+          width={116}
+        />
       </div>
     </QuestionFrame>
   );
@@ -858,7 +839,7 @@ function SliderQuestionStep({ title, helper, fieldKey, infoForm, updateInfoField
       : parseNumber(infoForm[fieldKey] || sliderConfig.center, sliderConfig.center);
 
   return (
-    <QuestionFrame title={title}>
+    <QuestionFrame title={title} helper={helper}>
       <PrecisionSlider
         min={sliderConfig.min}
         max={sliderConfig.max}
@@ -880,7 +861,7 @@ function SliderQuestionStep({ title, helper, fieldKey, infoForm, updateInfoField
 
 function MetabolismStep({ derived }) {
   return (
-    <QuestionFrame title="Here is your baseline">
+    <QuestionFrame title="Here is your baseline" helper="This is your estimated starting baseline.">
       <div style={metricRailStyle}>
         <MetricOrb icon={Gauge} label="BMR" value={derived.bmr ? formatValueWithUnit(derived.bmr, 'kcal') : '—'} helper="Your body burns this amount at rest." />
         <MetricOrb icon={Sparkles} label="TDEE" value={derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : '—'} helper="With your activity, this is your approximate daily burn." />
@@ -894,7 +875,7 @@ function MetabolismStep({ derived }) {
 
 function MacroIntroStep({ derived }) {
   return (
-    <QuestionFrame title="Starting nutrition targets">
+    <QuestionFrame title="Based on your profile, here is a structured starting point" helper="These values are your recommended starting targets.">
       <div style={macroIntroRailStyle}>
         <MacroMiniStat label="Protein" value={formatValueWithUnit(derived.recommendations.proteinG, 'g')} />
         <MacroMiniStat label="Carbs" value={formatValueWithUnit(derived.recommendations.carbsG, 'g')} />
@@ -916,7 +897,7 @@ function MacroSliderStep({ macroKey, derived, macroForm, updateMacroField }) {
   const value = parseNumber(macroForm[config.field] || sliderConfig.center, sliderConfig.center);
 
   return (
-    <QuestionFrame title={copy.title}>
+    <QuestionFrame eyebrow="Targets" title={copy.title} description={copy.description}>
       <PrecisionSlider
         min={sliderConfig.min}
         max={sliderConfig.max}
@@ -926,7 +907,6 @@ function MacroSliderStep({ macroKey, derived, macroForm, updateMacroField }) {
         suffix={sliderConfig.suffix}
         onChange={(nextValue) => updateMacroField(config.field, String(nextValue))}
       />
-      
     </QuestionFrame>
   );
 }
@@ -937,7 +917,7 @@ function CalorieSynthesisStep({ macroForm, estimatedKcal }) {
   const fatKcal = parseNumber(macroForm.fatG) * 9;
 
   return (
-    <QuestionFrame title={`Based on the values you selected, your estimated intake is ${formatValueWithUnit(estimatedKcal, 'kcal')} per day.`}>
+    <QuestionFrame title={`Based on the values you selected, your estimated intake is ${formatValueWithUnit(estimatedKcal, 'kcal')} per day.`} helper="This is the calorie total from the macros you selected.">
       <div style={synthesisListStyle}>
         <SynthesisRow label="Protein" value={formatValueWithUnit(proteinKcal, 'kcal')} />
         <SynthesisRow label="Carbs" value={formatValueWithUnit(carbsKcal, 'kcal')} />
@@ -950,7 +930,7 @@ function CalorieSynthesisStep({ macroForm, estimatedKcal }) {
 
 function PlanEvaluationStep({ evaluation, derived, calorieTarget }) {
   return (
-    <QuestionFrame title={evaluation.summary}>
+    <QuestionFrame title={evaluation.summary} helper={evaluation.detail}>
       <div style={evaluationShellStyle}>
         <div style={evaluationStatsStyle}>
           <EvalStat label="Daily burn" value={formatValueWithUnit(derived.tdee, 'kcal')} />
@@ -978,7 +958,7 @@ function StartingProfileStep({ name, infoForm, derived, macroForm, calorieTarget
   ];
 
   return (
-    <QuestionFrame title="This is your starting profile with fitmacros">
+    <QuestionFrame title="This is your starting profile with fitmacros" helper="It will remain available in your profile later as your onboarding record.">
       <div style={reportShellStyle}>
         <div style={reportTitleStyle}>{name ? `${name}'s starting profile` : 'Starting profile'}</div>
         <div style={reportSubtitleStyle}>Saved as your immutable onboarding baseline</div>
@@ -998,7 +978,7 @@ function StartingProfileStep({ name, infoForm, derived, macroForm, calorieTarget
 function TabTourStep({ activeStep }) {
   const Icon = activeStep.icon;
   return (
-    <QuestionFrame title="Before you begin, here is how the core screens work">
+    <QuestionFrame title="Before you begin, here is how the core screens work" helper="A quick orientation before you enter the app.">
       <div style={tourStageStyle}>
         <div style={tourIconHaloStyle}>
           <Icon size={24} strokeWidth={2.1} />
@@ -1013,7 +993,7 @@ function TabTourStep({ activeStep }) {
 
 function EntryStep() {
   return (
-    <QuestionFrame title="Your system is ready">
+    <QuestionFrame title="Your system is ready" helper="You can now begin using fitmacros with your starting profile in place.">
       <div style={entryListStyle}>
         <div style={entryItemStyle}>Your baseline is saved.</div>
         <div style={entryItemStyle}>Your targets are aligned.</div>
@@ -1023,11 +1003,12 @@ function EntryStep() {
   );
 }
 
-function QuestionFrame({ title, children }) {
+function QuestionFrame({ title, helper, children }) {
   return (
     <div style={questionFrameStyle}>
       <div style={questionCopyStyle}>
         <div style={questionTitleStyle}>{title}</div>
+        {helper ? <div style={questionDescriptionStyle}>{helper}</div> : null}
       </div>
       <div style={questionContentStyle}>{children}</div>
     </div>
@@ -1039,14 +1020,17 @@ function CenteredReel({ options, value, onChange, width = 220 }) {
     options.findIndex((option) => String(option.value) === String(value)),
     0
   );
-  const visibleItems = [-2, -1, 0, 1, 2].map((offset) => {
-    const index = clampNumber(selectedIndex + offset, 0, options.length - 1);
-    return {
-      option: options[index],
-      offset,
-      index,
-    };
-  });
+  const visibleItems = [-2, -1, 0, 1, 2]
+    .map((offset) => {
+      const index = selectedIndex + offset;
+      if (index < 0 || index >= options.length) return null;
+      return {
+        option: options[index],
+        offset,
+        index,
+      };
+    })
+    .filter(Boolean);
 
   return (
     <div
@@ -1085,32 +1069,27 @@ function CenteredReel({ options, value, onChange, width = 220 }) {
 
 function PrecisionSlider({ min, max, step, center, value, suffix, onChange }) {
   const safeValue = clampNumber(parseNumber(value, center), min, max);
-  const tickCount = 3;
-  const ticks = Array.from({ length: tickCount }, (_, index) => {
-    const ratio = index / (tickCount - 1);
-    const tickValue = Math.round((min + (max - min) * ratio) / step) * step;
-    return clampNumber(tickValue, min, max);
-  });
-
-  function commitInput(rawValue) {
-    const parsed = parseLooseNumber(rawValue);
-    if (parsed == null) return;
-    const clamped = clampNumber(parsed, min, max);
-    onChange(clamped);
-  }
+  const ticks = [min, center, max];
 
   return (
     <div style={sliderShellStyle}>
-      <div style={sliderValueWrapStyle}>
+      <div style={sliderValueInputWrapStyle}>
         <input
           type="text"
           inputMode="numeric"
           value={String(safeValue)}
-          onChange={(event) => commitInput(event.target.value)}
+          onChange={(event) => {
+            const digits = String(event.target.value).replace(/[^0-9.]/g, '');
+            if (!digits) {
+              onChange(min);
+              return;
+            }
+            onChange(clampNumber(parseNumber(digits, center), min, max));
+          }}
           style={sliderValueInputStyle}
-          aria-label={`Selected value in ${suffix || 'units'}`}
+          aria-label={`Selected value in ${suffix}`}
         />
-        <div style={sliderValueSuffixStyle}>{suffix}</div>
+        <span style={sliderValueSuffixStyle}>{suffix}</span>
       </div>
       <div style={sliderTrackShellStyle}>
         <input
@@ -1122,12 +1101,13 @@ function PrecisionSlider({ min, max, step, center, value, suffix, onChange }) {
           onChange={(event) => onChange(parseNumber(event.target.value, center))}
           style={sliderInputStyle}
         />
+        <div style={sliderCenterMarkerStyle} />
       </div>
       <div style={sliderTicksStyle}>
         {ticks.map((tick) => (
           <div key={tick} style={sliderTickItemStyle}>
             <div style={sliderTickMarkStyle} />
-            <div style={sliderTickLabelStyle}>{formatValueWithUnit(tick, suffix)}</div>
+            <div style={sliderTickLabelStyle}>{parseNumber(tick)}</div>
           </div>
         ))}
       </div>
@@ -1174,9 +1154,9 @@ function EvalStat({ label, value }) {
 }
 
 const shellStyle = {
-  minHeight: 'max(100vh, var(--app-height))',
+  height: 'max(100dvh, var(--app-height))',
   padding:
-    'max(18px, var(--safe-area-top)) max(16px, var(--safe-area-right)) max(calc(var(--keyboard-inset-height) + 18px), 24px, var(--safe-area-bottom)) max(16px, var(--safe-area-left))',
+    'max(12px, var(--safe-area-top)) max(14px, var(--safe-area-right)) max(calc(var(--keyboard-inset-height) + 12px), 16px, var(--safe-area-bottom)) max(14px, var(--safe-area-left))',
   background: 'radial-gradient(circle at top, color-mix(in srgb, var(--accent) 10%, transparent) 0%, transparent 35%), var(--bg)',
   color: 'var(--text)',
   boxSizing: 'border-box',
@@ -1187,8 +1167,8 @@ const shellStyle = {
 const ambientGlowStyle = {
   position: 'absolute',
   inset: '8% auto auto 50%',
-  width: 520,
-  height: 520,
+  width: 360,
+  height: 360,
   transform: 'translateX(-50%)',
   borderRadius: '50%',
   background: 'radial-gradient(circle, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 72%)',
@@ -1197,101 +1177,105 @@ const ambientGlowStyle = {
 
 const frameWrapStyle = {
   width: '100%',
-  maxWidth: 860,
+  maxWidth: 760,
   margin: '0 auto',
   display: 'grid',
-  gap: 'var(--space-3)',
+  gap: 8,
   position: 'relative',
   zIndex: 1,
 };
 
 const headerStripStyle = {
   display: 'flex',
-  alignItems: 'flex-start',
-  justifyContent: 'space-between',
+  alignItems: 'center',
+  justifyContent: 'center',
   gap: 'var(--space-2)',
-  flexWrap: 'wrap',
+  flexWrap: 'nowrap',
 };
 
-const brandCopyStyle = { display: 'grid', gap: 2 };
-const brandHelperStyle = { ...typography.helperSoft, color: 'var(--text-soft)' };
-const brandEyebrowStyle = { ...typography.eyebrow, textTransform: 'none', letterSpacing: '-0.02em', fontSize: '0.95rem' };
-const brandTitleStyle = { ...typography.sectionTitle };
+const brandCopyStyle = { display: 'grid', gap: 8, width: '100%', justifyItems: 'center' };
+const brandEyebrowStyle = { ...typography.helperSoft, textTransform: 'none', letterSpacing: '0.02em', fontSize: 14, color: 'var(--text-soft)' };
+const brandTitleStyle = { display: 'none' };
 
-const progressWrapStyle = { display: 'grid', gap: 6, minWidth: 180 };
-const progressLabelStyle = { ...typography.helperSoft, textAlign: 'right' };
+const progressWrapStyle = { display: 'grid', gap: 6, minWidth: 180, width: 'min(240px, 48vw)' };
+const progressLabelStyle = { display: 'none' };
 const progressTrackStyle = { width: '100%', height: 6, borderRadius: 999, background: 'var(--surface-alt)', overflow: 'hidden' };
 const progressFillStyle = { height: '100%', borderRadius: 999, background: 'var(--accent)', transition: 'width 220ms ease' };
 
 const stageStyle = {
-  minHeight: 'calc(var(--app-height) - 88px)',
+  minHeight: 'calc(var(--app-height) - 32px)',
   display: 'grid',
   gridTemplateRows: '1fr auto',
+  borderRadius: 0,
+  border: 'none',
+  background: 'color-mix(in srgb, var(--surface) 94%, transparent)',
+  boxShadow: 'none',
+  backdropFilter: 'none',
+  WebkitBackdropFilter: 'none',
   overflow: 'hidden',
 };
 
 const frameBodyStyle = {
   display: 'grid',
   alignItems: 'center',
-  padding: 'clamp(10px, 2vw, 18px) 0',
-  minHeight: 0,
+  padding: '12px 6px 8px',
 };
 
 const actionRailStyle = {
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'space-between',
+  justifyContent: 'center',
   gap: 'var(--space-2)',
   padding: '10px 0 0',
+  borderTop: 'none',
+  background: 'color-mix(in srgb, var(--surface) 94%, transparent)',
 };
 const actionRailLeftStyle = { display: 'flex', alignItems: 'center', gap: 12 };
 const actionRailRightStyle = { display: 'flex', alignItems: 'center', gap: 12 };
 const ghostBackButtonStyle = { paddingLeft: 0 };
 
-const questionFrameStyle = { display: 'grid', gap: 14, minHeight: 0 };
-const questionCopyStyle = { display: 'grid', gap: 6, maxWidth: 680, justifyItems: 'center', textAlign: 'center' };
-const questionEyebrowStyle = { ...typography.eyebrow };
-const questionTitleStyle = { ...typography.sectionTitle, fontSize: 'clamp(22px, 4vw, 32px)', lineHeight: 1.08, letterSpacing: '-0.035em', maxWidth: 700 };
-const questionDescriptionStyle = { ...typography.body, maxWidth: 760, color: 'var(--text-soft)' };
+const questionFrameStyle = { display: 'grid', gap: 14, minHeight: 0, alignContent: 'center' };
+const questionCopyStyle = { display: 'grid', gap: 6, maxWidth: 640, justifyItems: 'center', textAlign: 'center', margin: '0 auto' };
+const questionEyebrowStyle = { display: 'none' };
+const questionTitleStyle = { ...typography.sectionTitle, maxWidth: 620, fontSize: 18, lineHeight: 1.15, letterSpacing: '-0.02em' };
+const questionDescriptionStyle = { ...typography.helperSoft, maxWidth: 520, color: 'var(--text-soft)', fontSize: 12, lineHeight: 1.4 };
 const questionContentStyle = { display: 'grid', gap: 12, justifyItems: 'center' };
 
-const introWrapStyle = { minHeight: 260, display: 'grid', placeItems: 'center' };
-const introSingleWrapStyle = { display: 'grid', gap: 10, textAlign: 'center', maxWidth: 620 };
-const introHeadlineStyle = { ...typography.sectionTitle, fontSize: 'clamp(26px, 4.2vw, 40px)', lineHeight: 1.06, letterSpacing: '-0.04em' };
-const introSupportStyle = { ...typography.helperSoft, color: 'var(--text-soft)', maxWidth: 560, margin: '0 auto' };
+const introWrapStyle = { minHeight: 0, display: 'grid', placeItems: 'center', paddingBlock: 8 };
+const introSingleWrapStyle = { display: 'grid', gap: 10, textAlign: 'center', maxWidth: 560 };
+const introHeadlineStyle = { ...typography.sectionTitle, fontSize: 'clamp(16px, 4vw, 20px)', lineHeight: 1.16, letterSpacing: '-0.02em' };
+const introSupportStyle = { ...typography.helperSoft, color: 'var(--text-soft)', maxWidth: 420, margin: '0 auto', fontSize: 12 };
 const introLinesStyle = { display: 'grid', gap: 8, justifyItems: 'center' };
-const introLineStyle = { ...typography.sectionTitle, fontSize: 'clamp(22px, 3.6vw, 32px)', lineHeight: 1.08, letterSpacing: '-0.035em' };
+const introLineStyle = { ...typography.sectionTitle, fontSize: 'clamp(15px, 3.8vw, 18px)', lineHeight: 1.16, letterSpacing: '-0.02em' };
 
-const storyStackStyle = { display: 'grid', gap: 8, width: 'min(100%, 640px)' };
+const storyStackStyle = { display: 'grid', gap: 6, width: '100%', maxWidth: 520 };
 const storyLineStyle = {
   ...typography.body,
   color: 'var(--text)',
-  padding: '10px 14px',
-  borderRadius: 16,
-  background: 'color-mix(in srgb, var(--surface-highlight-subtle) 70%, transparent)',
-  border: '1px solid color-mix(in srgb, var(--border-strong) 38%, transparent)',
+  padding: '8px 12px',
+  border: '1px solid color-mix(in srgb, var(--divider) 76%, transparent)',
 };
 
 const floatingTextInputStyle = {
-  width: 'min(100%, 360px)',
-  border: '1px solid transparent',
+  width: 'min(320px, 100%)',
+  border: 'none',
   outline: 'none',
-  boxShadow: 'none',
-  background: 'color-mix(in srgb, var(--surface) 88%, transparent)',
+  background: 'color-mix(in srgb, var(--surface) 94%, transparent)',
   color: 'var(--text)',
-  fontSize: 'clamp(18px, 3vw, 22px)',
-  fontWeight: 650,
-  letterSpacing: '-0.02em',
-  padding: '14px 16px',
-  borderRadius: 18,
+  fontSize: 16,
+  fontWeight: 600,
+  letterSpacing: '-0.04em',
+  padding: '0 14px',
+  borderRadius: 14,
+  height: 42,
   textAlign: 'center',
-  appearance: 'none',
-  WebkitAppearance: 'none',
+  border: '1px solid transparent',
+  boxShadow: 'none',
 };
 
 const reelShellStyle = {
   position: 'relative',
-  height: 180,
+  height: 170,
   margin: '0 auto',
   overflow: 'hidden',
   display: 'grid',
@@ -1307,7 +1291,11 @@ const reelBandStyle = {
   height: 42,
   transform: 'translateY(-50%)',
   borderTop: '1px solid color-mix(in srgb, var(--border-strong) 86%, transparent)',
-  borderBottom: '1px solid color-mix(in srgb, var(--border-strong) 86%, transparent)',
+  borderRadius: 14,
+  height: 42,
+  textAlign: 'center',
+  border: '1px solid transparent',
+  boxShadow: 'none',
   background: 'linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface-highlight-subtle) 88%, transparent), transparent)',
 };
 const reelItemStyle = {
@@ -1317,91 +1305,128 @@ const reelItemStyle = {
   margin: '0 auto',
   width: '100%',
   border: 'none',
-  background: 'transparent',
+  background: 'color-mix(in srgb, var(--surface) 94%, transparent)',
   color: 'var(--text)',
-  fontSize: 'clamp(16px, 3vw, 22px)',
+  fontSize: 'clamp(15px, 3.8vw, 18px)',
   lineHeight: 1,
   textAlign: 'center',
   cursor: 'pointer',
   transition: 'transform 160ms ease, opacity 160ms ease',
 };
-const dateReelsStyle = { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10, width: 'min(100%, 420px)' };
-const dateColumnStyle = { display: 'grid', gap: 6, justifyItems: 'center' };
-const dateColumnLabelStyle = { ...typography.helperSoft, color: 'var(--text-soft)', textTransform: 'none' };
+const dateReelsStyle = { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, width: 'min(360px, 100%)', alignItems: 'start' };
 
-const sliderShellStyle = { display: 'grid', gap: 10, width: 'min(100%, 560px)' };
-const sliderValueStyle = { ...typography.hero, fontSize: 'clamp(34px, 6vw, 62px)', lineHeight: 1, letterSpacing: '-0.05em' };
-const sliderValueWrapStyle = { display: 'inline-flex', alignItems: 'center', justifySelf: 'center', gap: 8, padding: '10px 14px', borderRadius: 18, background: 'color-mix(in srgb, var(--surface) 88%, transparent)', border: '1px solid transparent' };
-const sliderValueInputStyle = { width: 96, border: 'none', outline: 'none', boxShadow: 'none', background: 'transparent', color: 'var(--text)', fontSize: 'clamp(22px, 4vw, 30px)', fontWeight: 700, letterSpacing: '-0.03em', textAlign: 'center', appearance: 'none', WebkitAppearance: 'none' };
-const sliderValueSuffixStyle = { ...typography.helperSoft, color: 'var(--text-soft)', minWidth: 32 };
-const sliderTrackShellStyle = { position: 'relative', padding: '8px 0 2px' };
-const sliderInputStyle = { width: '100%', margin: 0, appearance: 'none', WebkitAppearance: 'none', background: 'transparent', height: 26 };
-const sliderTicksStyle = { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 };
+const sliderShellStyle = { display: 'grid', gap: 12, width: 'min(420px, 100%)' };
+const sliderValueStyle = { display: 'none' };
+const sliderValueInputWrapStyle = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 6,
+  padding: '0 12px',
+  minHeight: 42,
+  borderRadius: 14,
+  background: 'color-mix(in srgb, var(--surface) 94%, transparent)',
+  border: '1px solid transparent',
+  marginInline: 'auto',
+};
+const sliderValueInputStyle = {
+  width: 84,
+  border: 'none',
+  outline: 'none',
+  background: 'transparent',
+  color: 'var(--text)',
+  fontSize: 22,
+  fontWeight: 600,
+  letterSpacing: '-0.02em',
+  textAlign: 'center',
+  padding: 0,
+  boxShadow: 'none',
+};
+const sliderValueSuffixStyle = {
+  ...typography.helperSoft,
+  color: 'var(--text-soft)',
+  fontSize: 12,
+};
+const sliderTrackShellStyle = { position: 'relative', padding: '6px 0 0' };
+const sliderInputStyle = { width: '100%' };
+const sliderCenterMarkerStyle = {
+  position: 'absolute',
+  left: '50%',
+  top: 6,
+  bottom: 6,
+  width: 2,
+  transform: 'translateX(-50%)',
+  background: 'color-mix(in srgb, var(--accent) 82%, white)',
+  borderRadius: 999,
+  pointerEvents: 'none',
+  boxShadow: '0 0 18px color-mix(in srgb, var(--accent) 30%, transparent)',
+};
+const sliderTicksStyle = { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, alignItems: 'start' };
 const sliderTickItemStyle = { display: 'grid', gap: 4 };
 const sliderTickMarkStyle = { height: 8, width: 1, background: 'var(--divider)' };
-const sliderTickLabelStyle = { ...typography.helperSoft, color: 'var(--text-soft)' };
-const sliderHelperStyle = { ...typography.helperSoft, color: 'var(--text-soft)' };
+const sliderTickLabelStyle = { ...typography.helperSoft, color: 'var(--text-soft)', fontSize: 11 };
+const sliderHelperStyle = { display: 'none' };
 
-const metricRailStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, width: 'min(100%, 560px)' };
+const metricRailStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 };
 const metricOrbStyle = {
   display: 'grid',
   gap: 10,
-  padding: '14px 14px',
+  padding: '20px 18px',
   borderRadius: 24,
   border: '1px solid color-mix(in srgb, var(--border-strong) 72%, transparent)',
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface) 90%, transparent), transparent)',
 };
 const metricIconWrapStyle = { width: 36, height: 36, borderRadius: 999, display: 'grid', placeItems: 'center', background: 'color-mix(in srgb, var(--surface-highlight-subtle) 90%, transparent)' };
 const metricLabelStyle = { ...typography.helperSoft };
-const metricValueStyle = { ...typography.sectionTitle, fontSize: 'clamp(22px, 3.6vw, 28px)', lineHeight: 1.05 };
+const metricValueStyle = { ...typography.pageTitle, fontSize: 'clamp(26px, 4vw, 36px)', lineHeight: 1.05 };
 const metricHelperStyle = { ...typography.body, color: 'var(--text-soft)' };
-const bodyCopyStyle = { ...typography.helperSoft, color: 'var(--text-soft)', maxWidth: 560, textAlign: 'center', justifySelf: 'center' };
+const bodyCopyStyle = { ...typography.body, color: 'var(--text-soft)', maxWidth: 760 };
 
-const macroIntroRailStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10, width: 'min(100%, 560px)' };
+const macroIntroRailStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 14 };
 const macroMiniStatStyle = {
   display: 'grid',
   gap: 8,
-  padding: '12px 12px',
+  padding: '18px 16px',
   borderRadius: 22,
   border: '1px solid color-mix(in srgb, var(--border-strong) 72%, transparent)',
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, transparent), transparent)',
 };
 
-const synthesisListStyle = { display: 'grid', gap: 8, width: 'min(100%, 520px)' };
+const synthesisListStyle = { display: 'grid', gap: 12, maxWidth: 620 };
 const synthesisRowStyle = {
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'space-between',
+  justifyContent: 'center',
   gap: 18,
-  padding: '8px 0',
-  borderBottom: '1px solid color-mix(in srgb, var(--divider) 86%, transparent)',
+  padding: '12px 0',
+  border: '1px solid color-mix(in srgb, var(--divider) 76%, transparent)',
 };
 const synthesisStrongValueStyle = { ...typography.body, fontWeight: 700, fontSize: '1.05rem' };
 
 const evaluationShellStyle = {
   display: 'grid',
   gap: 16,
-  padding: '14px',
+  padding: '18px',
   borderRadius: 24,
   border: '1px solid color-mix(in srgb, var(--border-strong) 72%, transparent)',
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, transparent), transparent)',
 };
-const evaluationStatsStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 };
+const evaluationStatsStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 };
 const evalStatStyle = { display: 'grid', gap: 8 };
 const cautionCopyStyle = { ...typography.body, color: 'var(--warning-text, #f0b56a)' };
 
 const reportShellStyle = {
   display: 'grid',
   gap: 10,
-  padding: '14px',
+  padding: '20px',
   borderRadius: 24,
   border: '1px solid color-mix(in srgb, var(--border-strong) 72%, transparent)',
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, transparent), transparent)',
 };
 const reportTitleStyle = { ...typography.sectionTitle };
 const reportSubtitleStyle = { ...typography.helperSoft, color: 'var(--text-soft)' };
-const reportGridStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8, marginTop: 4 };
-const reportCellStyle = { display: 'grid', gap: 8, padding: '8px 0' };
+const reportGridStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, marginTop: 6 };
+const reportCellStyle = { display: 'grid', gap: 8, padding: '12px 0' };
 const reportLabelStyle = { ...typography.helperSoft, color: 'var(--text-soft)' };
 const reportValueStyle = { ...typography.body, fontWeight: 650 };
 
@@ -1409,11 +1434,11 @@ const tourStageStyle = {
   display: 'grid',
   gap: 14,
   justifyItems: 'start',
-  padding: '8px 0',
+  padding: '18px 0',
 };
 const tourIconHaloStyle = {
-  width: 46,
-  height: 46,
+  width: 56,
+  height: 56,
   borderRadius: 999,
   display: 'grid',
   placeItems: 'center',
@@ -1421,12 +1446,12 @@ const tourIconHaloStyle = {
   border: '1px solid color-mix(in srgb, var(--border-strong) 72%, transparent)',
 };
 const tourLabelStyle = { ...typography.eyebrow };
-const tourTitleStyle = { ...typography.sectionTitle, maxWidth: 620, fontSize: 'clamp(20px, 3.6vw, 28px)' };
-const tourDescriptionStyle = { ...typography.helperSoft, color: 'var(--text-soft)', maxWidth: 620 };
+const tourTitleStyle = { ...typography.sectionTitle, maxWidth: 680 };
+const tourDescriptionStyle = { ...typography.body, color: 'var(--text-soft)', maxWidth: 720 };
 
 const entryListStyle = { display: 'grid', gap: 10 };
 const entryItemStyle = {
   ...typography.body,
-  padding: '10px 0',
-  borderBottom: '1px solid color-mix(in srgb, var(--divider) 86%, transparent)',
+  padding: '14px 0',
+  border: '1px solid color-mix(in srgb, var(--divider) 76%, transparent)',
 };
