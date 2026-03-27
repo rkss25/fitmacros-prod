@@ -66,8 +66,9 @@ import {
   hasInformationChanges,
   hasMacroChanges,
 } from './lib/profileForm';
-import { formatGoalLabel } from '../../lib/utils/text';
+import { formatActivityLevelLabel, formatGoalLabel } from '../../lib/utils/text';
 import { formatValueWithUnit } from '../../lib/utils/format';
+import { getInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
 
 export default function ProfileScreen({ mode = 'update' }) {
   const isOnboarding = mode === 'onboarding';
@@ -89,6 +90,9 @@ export default function ProfileScreen({ mode = 'update' }) {
   const [editing, setEditing] = useState(isOnboarding);
   const [infoForm, setInfoForm] = useState(() => buildInfoForm(savedProfile));
   const [macroForm, setMacroForm] = useState(() => buildMacroForm(activeTarget));
+  const [onboardingRecord, setOnboardingRecord] = useState(null);
+  const [onboardingRecordLoading, setOnboardingRecordLoading] = useState(false);
+
   const [useCompactSummaryLayout, setUseCompactSummaryLayout] = useState(() => {
     if (typeof window === 'undefined') {
       return false;
@@ -148,6 +152,36 @@ export default function ProfileScreen({ mode = 'update' }) {
       clearFeedback();
     }
   }, [appActiveTab, isOnboarding, savedProfile, activeTarget, clearFeedback]);
+
+  useEffect(() => {
+    if (isOnboarding || !user?.uid) {
+      return;
+    }
+
+    let cancelled = false;
+    setOnboardingRecordLoading(true);
+
+    getInitialOnboardingRecord(user.uid)
+      .then((record) => {
+        if (!cancelled) {
+          setOnboardingRecord(record);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setOnboardingRecord(null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setOnboardingRecordLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOnboarding, user?.uid]);
 
   const derived = useMemo(() => getProfileDerivedData(infoForm), [infoForm]);
   const isBusy = profileSaving || targetSaving;
@@ -513,6 +547,37 @@ export default function ProfileScreen({ mode = 'update' }) {
           </div>
         )}
 
+        {!isOnboarding && (onboardingRecordLoading || onboardingRecord) ? (
+          <Card variant="subtle" style={workspaceCardStyle} padding="12px">
+            <div style={workspaceHeaderStyle}>
+              <div style={workspaceCopyStyle}>
+                <div style={workspaceEyebrowStyle}>Starting profile</div>
+                <div style={workspaceTitleStyle}>Your onboarding baseline</div>
+                <div style={workspaceDescriptionStyle}>
+                  This is the immutable snapshot saved when you first completed setup. It remains separate from your editable current profile.
+                </div>
+              </div>
+            </div>
+
+            {onboardingRecord ? (
+              <div style={startingProfileGridStyle}>
+                <ProfileHistoryStat label="Starting weight" value={formatValueWithUnit(onboardingRecord.currentWeightKg, 'kg')} />
+                <ProfileHistoryStat label="Target weight" value={formatValueWithUnit(onboardingRecord.targetWeightKg, 'kg')} />
+                <ProfileHistoryStat label="Goal" value={formatGoalLabel(onboardingRecord.goal)} />
+                <ProfileHistoryStat label="Activity" value={formatActivityLevelLabel(onboardingRecord.activityLevel)} />
+                <ProfileHistoryStat label="BMR" value={formatValueWithUnit(onboardingRecord.bmr, 'kcal')} />
+                <ProfileHistoryStat label="TDEE" value={formatValueWithUnit(onboardingRecord.tdee, 'kcal')} />
+                <ProfileHistoryStat label="Protein" value={formatValueWithUnit(onboardingRecord.proteinG, 'g')} />
+                <ProfileHistoryStat label="Carbs" value={formatValueWithUnit(onboardingRecord.carbsG, 'g')} />
+                <ProfileHistoryStat label="Fat" value={formatValueWithUnit(onboardingRecord.fatG, 'g')} />
+                <ProfileHistoryStat label="Calories" value={formatValueWithUnit(onboardingRecord.kcal, 'kcal')} />
+              </div>
+            ) : (
+              <div style={workspaceDescriptionStyle}>Loading your onboarding baseline…</div>
+            )}
+          </Card>
+        ) : null}
+
         {isOnboarding ? (
           <Card variant="subtle" style={workspaceCardStyle} padding="12px">
             <div style={workspaceHeaderStyle}>
@@ -742,6 +807,16 @@ const supportChipLabelStyle = {
   lineHeight: 1.2,
 };
 
+
+function ProfileHistoryStat({ label, value }) {
+  return (
+    <div style={historyStatStyle}>
+      <div style={historyStatLabelStyle}>{label}</div>
+      <div style={historyStatValueStyle}>{value}</div>
+    </div>
+  );
+}
+
 const compactSummaryCardStyle = {
   display: 'grid',
   gap: 8,
@@ -776,6 +851,37 @@ const onboardingBodyStyle = sectionBlockLayoutStyle;
 const onboardingFooterStyle = {
   paddingTop: 10,
   borderTop: '1px solid var(--divider)',
+};
+
+const startingProfileGridStyle = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
+  gap: 10,
+};
+
+const historyStatStyle = {
+  display: 'grid',
+  gap: 4,
+  padding: '12px',
+  borderRadius: 'var(--radius-md)',
+  border: '1px solid var(--divider)',
+  background: 'color-mix(in srgb, var(--surface) 96%, transparent)',
+};
+
+const historyStatLabelStyle = {
+  fontSize: 'var(--type-size-caption)',
+  fontWeight: 'var(--font-weight-bold)',
+  lineHeight: 'var(--line-height-tight)',
+  letterSpacing: 'var(--tracking-wide)',
+  textTransform: 'uppercase',
+  color: 'var(--type-color-eyebrow)',
+};
+
+const historyStatValueStyle = {
+  fontSize: 'var(--type-size-body-strong)',
+  fontWeight: 'var(--type-weight-body-strong)',
+  lineHeight: 'var(--line-height-snug)',
+  color: 'var(--type-color-title)',
 };
 
 // FILE: /src/features/profile/ProfileScreen.jsx

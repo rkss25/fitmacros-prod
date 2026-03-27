@@ -120,10 +120,11 @@ export async function saveUserAutoLogState(uid, autoLogInput) {
 export async function setUserOnboardingCompleted(
   uid,
   completed = true,
-  existingProfile = null
+  existingProfile = null,
+  metadata = {}
 ) {
   const ref = doc(db, 'users', uid);
-  const onboardingPatch = buildUserOnboardingPatch(completed);
+  const onboardingPatch = buildUserOnboardingPatch(completed, metadata);
 
   await runResilientWrite({
     operationName: 'set_user_onboarding_completed',

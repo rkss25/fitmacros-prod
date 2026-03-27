@@ -3,6 +3,7 @@ import { normalizeProfileInput } from '../../domain/profile';
 import { normalizeAutoLogState } from '../../domain/autoLog';
 import { normalizeTarget } from '../../domain/targets';
 import { normalizeTemplateInput } from '../../domain/templates';
+import { normalizeOnboardingRecord } from '../../domain/onboardingRecord';
 import { FIRESTORE_SCHEMA_VERSION } from './securityContract';
 
 const DEFAULT_UNIT_SYSTEM = 'metric';
@@ -102,6 +103,28 @@ export function normalizeTemplateDocumentForRead(template = null) {
     writeScope: normalizeWriteScope(template.writeScope),
     createdAt: template.createdAt || null,
     updatedAt: template.updatedAt || null,
+  };
+}
+
+
+export function normalizeOnboardingRecordForRead(record = null) {
+  if (!record || typeof record !== 'object') {
+    return null;
+  }
+
+  const normalizedRecord = normalizeOnboardingRecord(record);
+
+  if (!normalizedRecord) {
+    return null;
+  }
+
+  return {
+    ...normalizedRecord,
+    id: normalizeText(record.id, 'initial_profile'),
+    schemaVersion: normalizeSchemaVersion(record.schemaVersion),
+    writeScope: normalizeWriteScope(record.writeScope),
+    createdAt: record.createdAt || null,
+    updatedAt: record.updatedAt || null,
   };
 }
 

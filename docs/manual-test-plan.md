@@ -209,3 +209,14 @@ Validate the highest-risk user journeys before release and after every significa
 - Verify iPhone in-app browsers (for example Instagram or Messenger) do not launch Google sign-in; instead the login card shows a clear instruction to open the site in Safari.
 - Verify Android Chrome can complete Google sign-in and proceed into onboarding.
 - Verify Android onboarding can scroll from top to bottom before and after focusing fields, including after the keyboard opens and closes.
+
+
+## Onboarding flow regression coverage
+- Verify first-run users now enter the dedicated step-based onboarding flow instead of the old one-screen profile workspace.
+- Verify intro frames advance cleanly, the progress indicator appears after the intro, and the bottom action rail stays visible on desktop, Android Chrome, and iPhone Safari.
+- Verify keyboard opening on height, weight, macro, and calorie steps does not hide the focused field or primary action area on mobile web.
+- Verify Back navigation preserves every value already entered, including manual macro overrides and the calorie target.
+- Verify using recommended protein, carbs, or fats fills the correct value and still allows later manual override on that same step.
+- Verify calorie synthesis reflects the selected macro values before the final calorie target is confirmed.
+- Verify completing onboarding saves profile, target, onboardingCompleted, and a single immutable onboarding baseline record.
+- Verify Profile later shows the saved onboarding baseline card and that editing the current profile does not overwrite that baseline card.

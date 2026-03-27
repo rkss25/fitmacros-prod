@@ -185,6 +185,52 @@ service cloud.firestore {
         && isTimestamp(data.updatedAt);
     }
 
+
+    function validOnboardingRecordDocument(data) {
+      return hasOnlyKeys(
+          data,
+          [
+            'startDate',
+            'sex',
+            'dateOfBirth',
+            'heightCm',
+            'currentWeightKg',
+            'targetWeightKg',
+            'activityLevel',
+            'goal',
+            'age',
+            'bmr',
+            'tdee',
+            'kcal',
+            'proteinG',
+            'carbsG',
+            'fatG',
+            'schemaVersion',
+            'writeScope',
+            'createdAt',
+            'updatedAt'
+          ]
+        )
+        && data.startDate is string
+        && data.sex is string
+        && data.dateOfBirth is string
+        && isFiniteNumber(data.heightCm, 50, 300)
+        && isFiniteNumber(data.currentWeightKg, 10, 700)
+        && isFiniteNumber(data.targetWeightKg, 10, 700)
+        && data.activityLevel is string
+        && data.goal is string
+        && isFiniteNumber(data.age, 0, 120)
+        && isFiniteNumber(data.bmr, 0, 10000)
+        && isFiniteNumber(data.tdee, 0, 15000)
+        && isFiniteNumber(data.kcal, 0, 15000)
+        && isFiniteNumber(data.proteinG, 0, 1000)
+        && isFiniteNumber(data.carbsG, 0, 2000)
+        && isFiniteNumber(data.fatG, 0, 1000)
+        && validSchemaMetadata(data, 'onboarding_record')
+        && isTimestamp(data.createdAt)
+        && isTimestamp(data.updatedAt);
+    }
+
     function validTemplateRecurringLog(data) {
       return data is map
         && hasOnlyKeys(
@@ -381,6 +427,13 @@ service cloud.firestore {
       match /private/{documentId} {
         allow read: if false;
         allow create: if false;
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      match /onboarding_records/{recordId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validOnboardingRecordDocument(request.resource.data);
         allow update: if false;
         allow delete: if false;
       }

@@ -26,6 +26,7 @@ export const CLIENT_MUTATION_SCOPES = {
   DAILY_LOG_SUMMARY: 'daily_log_summary',
   DAILY_LOG_ENTRY: 'daily_log_entry',
   AUTO_LOG_SLOT: 'auto_log_slot',
+  ONBOARDING_RECORD: 'onboarding_record',
 };
 
 function normalizeText(value, fallback = '') {
@@ -226,6 +227,27 @@ export function buildAutoLogSlotPayload(slot) {
     status: String(slot?.status || 'logged').trim(),
     entryId: String(slot?.entryId || '').trim(),
     ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.AUTO_LOG_SLOT),
+  };
+}
+
+export function buildOnboardingRecordPayload(record) {
+  return {
+    startDate: String(record.startDate || '').trim(),
+    sex: record.sex,
+    dateOfBirth: record.dateOfBirth,
+    heightCm: record.heightCm,
+    currentWeightKg: record.currentWeightKg,
+    targetWeightKg: record.targetWeightKg,
+    activityLevel: record.activityLevel,
+    goal: record.goal,
+    age: record.age,
+    bmr: record.bmr,
+    tdee: record.tdee,
+    kcal: record.kcal,
+    proteinG: record.proteinG,
+    carbsG: record.carbsG,
+    fatG: record.fatG,
+    ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.ONBOARDING_RECORD),
   };
 }
 

@@ -85,8 +85,14 @@
 
 - Quick Log section sort actions now use the same shared up/down sort icon treatment as Today, History, and Templates to avoid local icon drift.
 
-- Standardized shared icon-button rendering so every icon now sits inside the same centered wrapper; this aligns idle, success, and spinner states across all surfaces that use `IconButton`.
 
-- Composer keyboard alignment correction: moved Quick Add and template builder confirm/cancel actions onto the shared `BottomComposer` footer slot so all composers anchor actions through the same keyboard-aware path on mobile.
+## 2026-03-27 — onboarding flow restructuring
+- Replaced the first-run single-card setup workspace with a dedicated step-based onboarding flow that stages profile, metabolism, target, calorie, and tab-orientation decisions across separate screens.
+- Preserved the existing profile and macro calculation logic while moving the experience into a narrative flow with a stable action rail, progress indicator, and keyboard-safe mobile spacing.
+- Added an immutable onboarding baseline record so the user's original starting profile remains visible later in Profile without being overwritten by normal profile edits.
+- Added Firestore-backed onboarding record support and matching rules so the new starting-profile snapshot remains readable and create-only for the account owner.
 
-- Shared keyboard-open chrome behavior now hides the top nav and bottom nav while the mobile keyboard is active. Shared icon buttons also route all glyph states through the same centered wrapper and suppress sticky hover highlighting on touch devices.
+- Onboarding validation now checks only the active step, fixing the regression where Continue on Gender incorrectly failed because later fields like date of birth were still empty.
+- Replaced flat option buttons in onboarding with vertical wheel-style pickers for gender, activity level, and goal so the step flow feels more guided and premium.
+- Replaced the native date picker with a custom day / month / year wheel layout inside onboarding to keep the interaction consistent across web and mobile browsers.
+- Replaced current-weight and target-weight free-text entry in onboarding with controlled range sliders plus prominent live value readouts for a more tactile setup flow.

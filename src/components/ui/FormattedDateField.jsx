@@ -63,7 +63,9 @@ export default function FormattedDateField({
           if (typeof event.target.showPicker === 'function') {
             try {
               event.target.showPicker();
-            } catch {}
+            } catch {
+              // Some browsers expose showPicker but still block programmatic opening.
+            }
           }
         }}
         className={sharedTextEntryControlClassName}

@@ -151,7 +151,7 @@ export const useProfileStore = create((set, get) => ({
     }
   },
 
-  completeOnboarding: async (uid, completed = true) => {
+  completeOnboarding: async (uid, completed = true, metadata = {}) => {
     if (!uid) return null;
 
     safeSetStoreState(
@@ -167,7 +167,8 @@ export const useProfileStore = create((set, get) => ({
       const savedProfile = await setUserOnboardingCompleted(
         uid,
         completed,
-        get().profile
+        get().profile,
+        metadata
       );
 
       safeSetStoreState(

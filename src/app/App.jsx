@@ -33,6 +33,7 @@ import { captureOperationalReadiness } from '../lib/observability/operationalRea
 import useMobileViewportHardening from '../lib/hooks/useMobileViewportHardening';
 
 const ProfileScreen = lazy(() => import('../features/profile/ProfileScreen'));
+const OnboardingFlowScreen = lazy(() => import('../features/profile/OnboardingFlowScreen'));
 
 const publicRouteMap = {
   '/terms': 'terms',
@@ -462,11 +463,10 @@ export default function App() {
             <div style={brandWrapStyle}>
               <div style={brandEyebrowStyle}>fitmacros</div>
               <div style={brandTitleStyle}>
-                Set up your plan once, see the impact live.
+                FitMacros onboarding
               </div>
               <div style={brandSubtitleStyle}>
-                Complete your profile and daily targets in one compact flow.
-                Your calculated references stay visible while you edit.
+                Guided setup is now handled step by step so your baseline, targets, and first-use context are clearer before you enter the app.
               </div>
             </div>
 
@@ -479,7 +479,7 @@ export default function App() {
               <Suspense
                 fallback={<CenteredLoader fullScreen={false} minHeight={220} />}
               >
-                <ProfileScreen mode="onboarding" />
+                <OnboardingFlowScreen />
               </Suspense>
             </ScreenCrashBoundary>
           </div>

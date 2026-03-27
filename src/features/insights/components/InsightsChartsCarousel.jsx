@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import InsightMasterChartCard from './InsightMasterChartCard';
 
@@ -7,7 +7,7 @@ export default function InsightsChartsCarousel({ charts = [], onOpenReport }) {
   const safeIndex = Math.min(activeIndex, Math.max(charts.length - 1, 0));
   const activeChart = charts[safeIndex] || null;
 
-  useMemo(() => {
+  useEffect(() => {
     if (safeIndex !== activeIndex) {
       setActiveIndex(safeIndex);
     }

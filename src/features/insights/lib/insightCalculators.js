@@ -361,10 +361,11 @@ export const LoggingQualityCalculator = {
       x: day.entryCount,
       y: Math.round(Number(day?.totals?.kcal || 0) - Number(activeTarget?.kcal || 0)),
     }));
-    const loggingGap = Math.max(selectedPeriodDays - selectedHistory.length, 0);
+    const missingDayCount = Math.max(selectedPeriodDays - selectedHistory.length, 0);
     const lowLoggingDayCount = selectedHistory.filter((day) => day.entryCount < targetEntries).length;
+    const loggingGap = missingDayCount + lowLoggingDayCount;
     const averageEntries = Math.round(averageBy(selectedHistory, (day) => day.entryCount) * 10) / 10;
-    return { data, loggingGap, lowLoggingDayCount, averageEntries };
+    return { data, loggingGap, lowLoggingDayCount, averageEntries, missingDayCount };
   },
 };
 

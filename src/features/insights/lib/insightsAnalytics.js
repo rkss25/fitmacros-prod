@@ -3,6 +3,9 @@ import {
   normalizeDayTotals,
   sortDaySummaries,
 } from '../../../domain/dailyLogs';
+import { buildInsightFacts } from './insightFactsBuilder';
+import { diagnoseInsights } from './insightDiagnosisEngine';
+import { composeInsightMessages } from './insightMessageComposer';
 
 function formatShortDate(dayId) {
   const [year, month, day] = String(dayId || '').split('-').map(Number);
@@ -231,7 +234,7 @@ function buildCharts({ selectedDays, averages, activeTarget, loggedDays }) {
 
   return [
     {
-      id: 'calories',
+      id: 'calories-vs-target',
       type: 'calories',
       title: 'Calories vs target',
       status: calculateMetricStatus(averages.kcal, kcalTarget, { tolerance: 0.08 }),
@@ -242,8 +245,8 @@ function buildCharts({ selectedDays, averages, activeTarget, loggedDays }) {
         averages.kcal > calorieBand.max
           ? 'Most recent days are living above the target lane.'
           : averages.kcal < calorieBand.min
-          ? 'Most recent days are landing below the target lane.'
-          : 'Your recent intake is staying close to the target lane.',
+            ? 'Most recent days are landing below the target lane.'
+            : 'Your recent intake is staying close to the target lane.',
       stats: [
         { label: 'Avg', value: `${averages.kcal} kcal` },
         { label: 'Target', value: `${kcalTarget} kcal` },
@@ -265,7 +268,7 @@ function buildCharts({ selectedDays, averages, activeTarget, loggedDays }) {
       },
     },
     {
-      id: 'protein',
+      id: 'protein-hit-rate-tracker',
       type: 'protein',
       title: 'Protein consistency',
       status: calculateMetricStatus(averages.proteinG, proteinTarget, { lowerBoundOnly: true, higherIsFine: true }),
@@ -297,7 +300,7 @@ function buildCharts({ selectedDays, averages, activeTarget, loggedDays }) {
       },
     },
     {
-      id: 'drift',
+      id: 'weekly-drift-summary',
       type: 'drift',
       title: 'Drift trajectory',
       status: { tone: driftPoints[driftPoints.length - 1] > 0 ? 'warn' : 'good', label: driftPoints[driftPoints.length - 1] > 0 ? 'Drifting up' : 'Pulling back' },
@@ -326,7 +329,7 @@ function buildCharts({ selectedDays, averages, activeTarget, loggedDays }) {
       },
     },
     {
-      id: 'pattern',
+      id: 'macro-trends',
       type: 'pattern',
       title: 'Pattern map',
       status: { tone: 'neutral', label: 'Pattern view' },
@@ -351,6 +354,23 @@ function buildCharts({ selectedDays, averages, activeTarget, loggedDays }) {
   ];
 }
 
+function buildReportPayload({ facts, heroInsight, coreStatusCards, charts, diagnoses }) {
+  return {
+    dateRange: facts.dateRange,
+    goal: facts.goal,
+    confidenceLabel: heroInsight?.confidenceLabel || 'Low confidence',
+    hero: heroInsight,
+    statusCards: coreStatusCards,
+    keyFindings: diagnoses.slice(0, 3).map((finding) => ({
+      title: finding.primaryFinding,
+      evidence: finding.evidence || [],
+      impact: finding.goalImpact || '',
+    })),
+    nextAction: heroInsight?.nextAction || '',
+    charts: charts.slice(0, 3),
+  };
+}
+
 export function calculateInsightsAnalytics({ historyDays = [], activeTarget = null, selectedPeriodDays = 14 }) {
   const descendingDays = sortDaySummaries(historyDays, 'desc');
   const ascendingDays = [...descendingDays].reverse();
@@ -364,9 +384,24 @@ export function calculateInsightsAnalytics({ historyDays = [], activeTarget = nu
       periodDays: selectedPeriodDays,
       loggedDays: 0,
       totalEntries: 0,
+      selectedDays: [],
+      averages: { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 },
       hero: null,
+      heroInsight: null,
       coreStatus: [],
+      coreStatusCards: [],
       charts: [],
+      diagnoses: [],
+      reportPayload: {
+        dateRange: { start: '', end: '' },
+        goal: String(activeTarget?.goal || 'maintain'),
+        confidenceLabel: 'Low confidence',
+        hero: null,
+        statusCards: [],
+        keyFindings: [],
+        nextAction: '',
+        charts: [],
+      },
     };
   }
 
@@ -386,15 +421,36 @@ export function calculateInsightsAnalytics({ historyDays = [], activeTarget = nu
     proteinFloor: proteinValues.filter((value) => value >= Number(activeTarget?.proteinG || 0)).length,
   };
 
+  const facts = buildInsightFacts({ historyDays, activeTarget, selectedPeriodDays });
+  const diagnoses = diagnoseInsights(facts);
+  const composed = composeInsightMessages({ facts, diagnoses });
+  const charts = buildCharts({ selectedDays, averages, activeTarget, loggedDays: selectedDays.length });
+  const hero = buildHero({ averages, activeTarget, adherenceDays, loggedDays: selectedDays.length });
+  const coreStatus = buildCoreStatus({ averages, activeTarget, adherenceDays, loggedDays: selectedDays.length });
+  const reportPayload = buildReportPayload({
+    facts,
+    heroInsight: composed.hero,
+    coreStatusCards: composed.coreStatusCards,
+    charts,
+    diagnoses,
+  });
+
   return {
     periodDays: selectedPeriodDays,
     loggedDays: selectedDays.length,
     totalEntries: sum(selectedDays.map((day) => getDayEntryCount(day))),
     selectedDays,
     averages,
-    hero: buildHero({ averages, activeTarget, adherenceDays, loggedDays: selectedDays.length }),
-    coreStatus: buildCoreStatus({ averages, activeTarget, adherenceDays, loggedDays: selectedDays.length }),
-    charts: buildCharts({ selectedDays, averages, activeTarget, loggedDays: selectedDays.length }),
+    hero,
+    heroInsight: composed.hero,
+    coreStatus,
+    coreStatusCards: composed.coreStatusCards,
+    charts,
+    diagnoses,
+    evidenceChips: composed.evidenceChips,
+    reportHeader: composed.reportHeader,
+    reportPayload,
+    facts,
   };
 }
 
