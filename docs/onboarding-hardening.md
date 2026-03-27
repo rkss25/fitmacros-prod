@@ -1,25 +1,39 @@
 # Onboarding hardening
 
-## Scope
-- Replaced the previous one-screen `ProfileScreen` onboarding mode with a dedicated `OnboardingFlowScreen`.
-- Reused the existing profile and target domain logic for validation, BMR, TDEE, recommended macros, and persistence.
-- Added immutable onboarding report persistence under `users/{uid}/onboarding_records` with a stable initial snapshot record.
+## March 27, 2026 refresh
 
-## Cross-platform safeguards
-- Full-screen onboarding shell avoids inheriting the main app shell navigation offsets.
-- Bottom action area remains stable with safe-area and keyboard inset padding.
-- Numeric inputs, wheel pickers, range sliders, and step cards use shared form controls and typography tokens.
-- Back navigation preserves onboarding drafts through a persisted Zustand store.
+### Active source of truth
 
-## Regression boundaries
-- Existing profile editing continues to use the same underlying profile and target save actions.
-- Main app shell, daily logging, templates, insights, and history flows were not changed.
-- Profile now exposes the immutable onboarding snapshot without mixing it into mutable profile controls.
+The live onboarding flow is `src/features/profile/OnboardingFlowScreen.jsx`.
 
-## Firestore changes
-- Added `onboardingCompletedAt` and `onboardingReportRecordId` to the user document contract.
-- Added a guarded `onboarding_records` subcollection for immutable onboarding snapshots.
+The deprecated duplicate onboarding implementation under `src/features/onboarding/` was removed to stop drift and prevent future edits from landing in the wrong flow.
 
-- Step validation is scoped to the current question so users are not blocked by future unanswered fields.
-- Option-based onboarding questions now use wheel-style pickers, and birth date uses a custom day / month / year wheel to avoid browser-native calendar inconsistencies.
-- Current weight and target weight now use bounded sliders for a more tactile and guided first-run experience.
+### What was hardened
+
+- Removed the duplicate onboarding implementation so the repo now has a single onboarding source of truth.
+- Rebuilt the active onboarding layout into a full-screen centered stage instead of a framed card or modal-like container.
+- Reduced typography density across onboarding to match the smaller, cleaner direction requested by product.
+- Removed the large “Guided setup” heading and other unnecessary top explanatory chrome.
+- Standardized brand casing to `fitmacros` within onboarding copy and CTAs.
+- Reworked the name step input into a compact rounded input surface.
+- Reworked reel controls so they display five visible rows, avoid duplicate values, and support cleaner wheel/touch stepping.
+- Rebalanced the DOB step into three equal columns with day, month, and year labels.
+- Rebuilt numeric slider controls so the displayed value is editable and remains synchronized with the slider.
+- Tightened slider ranges to more realistic human and nutrition bounds.
+- Replaced the explanatory recommendation text under sliders with a visual center marker and aligned labels.
+- Preserved profile save, target save, immutable onboarding record save attempt, completion handoff, and local draft persistence.
+- Preserved the real app tab icons for the onboarding orientation steps by continuing to derive them from `src/app/navigation.js`.
+
+### Risks handled
+
+- Onboarding completion still tolerates immutable baseline save failure without blocking user entry.
+- Local draft persistence version was bumped to invalidate stale oversized-layout drafts.
+- Tab handoff still routes the user to dashboard after successful completion.
+
+### Manual verification checklist
+
+- Verify no onboarding step requires vertical scrolling on iPhone Safari standard viewport.
+- Verify wheel and touch interaction for reel controls on desktop and mobile browsers.
+- Verify centered numeric entry updates the slider and blur/enter commits correctly.
+- Verify the completion flow still saves profile, target, and onboarding completion state.
+- Verify onboarding entry lands on the Today tab after finish.
