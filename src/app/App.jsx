@@ -458,32 +458,18 @@ export default function App() {
   if (!isOnboardingComplete) {
     return (
       <>
-        <div style={onboardingShellStyle}>
-          <div style={onboardingInnerStyle}>
-            <div style={brandWrapStyle}>
-              <div style={brandEyebrowStyle}>fitmacros</div>
-              <div style={brandTitleStyle}>
-                FitMacros onboarding
-              </div>
-              <div style={brandSubtitleStyle}>
-                Guided setup is now handled step by step so your baseline, targets, and first-use context are clearer before you enter the app.
-              </div>
-            </div>
-
-            <ScreenCrashBoundary
-              boundaryName="profile_onboarding"
-              resetKeys={[pathname, user?.uid]}
-              title="Profile setup screen failed to load"
-              description="Try again to continue setting up your account."
-            >
-              <Suspense
-                fallback={<CenteredLoader fullScreen={false} minHeight={220} />}
-              >
-                <OnboardingFlowScreen />
-              </Suspense>
-            </ScreenCrashBoundary>
-          </div>
-        </div>
+        <ScreenCrashBoundary
+          boundaryName="profile_onboarding"
+          resetKeys={[pathname, user?.uid]}
+          title="Profile setup screen failed to load"
+          description="Try again to continue setting up your account."
+        >
+          <Suspense
+            fallback={<CenteredLoader fullScreen={false} minHeight={220} />}
+          >
+            <OnboardingFlowScreen />
+          </Suspense>
+        </ScreenCrashBoundary>
         <NetworkStatusBanner />
         <GlobalFeedbackLayer />
       </>
