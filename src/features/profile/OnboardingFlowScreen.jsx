@@ -46,7 +46,7 @@ import { saveInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
 
 const STORAGE_VERSION = 4;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const REEL_ITEM_HEIGHT = 36;
+const REEL_ITEM_HEIGHT = 32;
 
 const INTRO_STEPS = [
   {
@@ -590,11 +590,6 @@ export default function OnboardingFlowScreen() {
         <div style={headerStripStyle}>
           <div style={brandCopyStyle}>
             <div style={brandEyebrowStyle}>fitmacros</div>
-            {activeStep?.kind !== 'intro' ? (
-              <div style={progressLabelStyle}>Step {functionalStepIndex} of {functionalStepsTotal}</div>
-            ) : (
-              <div style={progressLabelStyle}>Set up your starting system</div>
-            )}
           </div>
 
           {activeStep?.kind !== 'intro' ? (
@@ -787,15 +782,13 @@ function IntroStep({ activeStep }) {
 function NameStep({ name, setName }) {
   return (
     <QuestionFrame
-      eyebrow="Profile"
       title="What should we call you?"
-      description="A simple name cue keeps the setup personal without turning this into a form."
     >
       <div style={nameInputShellStyle}>
         <input
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Enter your first name"
+          placeholder="Your name"
           autoFocus
           style={nameInputStyle}
         />
@@ -807,14 +800,12 @@ function NameStep({ name, setName }) {
 function WhyDataStep() {
   return (
     <QuestionFrame
-      eyebrow="Profile"
       title="Why these questions matter"
-      description="Your body data helps fitmacros estimate a baseline before targets are set."
     >
       <div style={storyGridStyle}>
-        <InfoChip title="Metabolism" body="Your profile helps estimate daily energy use." />
-        <InfoChip title="Targets" body="Your baseline guides calories and macros." />
-        <InfoChip title="Consistency" body="A better starting point reduces guesswork later." />
+        <InfoChip title="Metabolism" body="Estimate daily energy use." />
+        <InfoChip title="Targets" body="Guide calories and macros." />
+        <InfoChip title="Consistency" body="Reduce guesswork later." />
       </div>
     </QuestionFrame>
   );
@@ -845,9 +836,8 @@ function DateReelStep({ infoForm, updateInfoField }) {
 
   return (
     <QuestionFrame
-      eyebrow="Profile"
       title="When is your date of birth?"
-      description="Age shapes the baseline. The math stays in the background."
+      description="Used to tighten your starting baseline."
     >
       <div style={dateReelsStyle}>
         <div style={dateColumnStyle}>
@@ -923,9 +913,8 @@ function SliderQuestionStep({
 function MetabolismStep({ derived }) {
   return (
     <QuestionFrame
-      eyebrow="Baseline"
       title="Here is your baseline"
-      description="fitmacros turns your profile into a working estimate before targets are set."
+      description="A starting estimate before targets are set."
     >
       <div style={metricRailStyle}>
         <MetricOrb
@@ -948,9 +937,8 @@ function MetabolismStep({ derived }) {
 function MacroIntroStep({ derived }) {
   return (
     <QuestionFrame
-      eyebrow="Targets"
       title="Here is a structured starting point"
-      description="These recommendations are centered defaults. Adjust only if you want tighter control."
+      description="Adjust only if you want tighter control."
     >
       <div style={macroIntroRailStyle}>
         <MacroMiniStat label="Protein" value={formatValueWithUnit(derived.recommendations.proteinG, 'g')} />
@@ -1080,9 +1068,8 @@ function TabTourStep({ activeStep }) {
 function EntryStep() {
   return (
     <QuestionFrame
-      eyebrow="Ready"
       title="Your system is ready"
-      description="You can now begin using fitmacros with your starting profile in place."
+      description="Your starting profile is now in place."
     >
       <div style={entryListStyle}>
         <div style={entryItemStyle}>Your baseline is saved.</div>
@@ -1097,8 +1084,7 @@ function QuestionFrame({ eyebrow, title, description, children }) {
   return (
     <div style={questionFrameStyle}>
       <div style={questionCopyStyle}>
-        {eyebrow ? <div style={questionEyebrowStyle}>{eyebrow}</div> : null}
-        <div style={questionTitleStyle}>{title}</div>
+                <div style={questionTitleStyle}>{title}</div>
         {description ? <div style={questionDescriptionStyle}>{description}</div> : null}
       </div>
       <div style={questionContentStyle}>{children}</div>
@@ -1337,21 +1323,21 @@ const frameWrapStyle = {
   margin: '0 auto',
   display: 'grid',
   gridTemplateRows: 'auto 1fr',
-  gap: '10px',
+  gap: '6px',
   position: 'relative',
   zIndex: 1,
 };
 
 const headerStripStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '12px',
+  display: 'grid',
+  justifyItems: 'center',
+  gap: '6px',
+  paddingTop: '2px',
 };
 
-const brandCopyStyle = { display: 'grid', gap: 2 };
-const brandEyebrowStyle = { ...typography.eyebrow, fontSize: '0.64rem' };
-const progressWrapStyle = { width: 'min(170px, 34vw)' };
+const brandCopyStyle = { display: 'grid', gap: 0, justifyItems: 'center' };
+const brandEyebrowStyle = { ...typography.eyebrow, fontSize: '0.72rem', textTransform: 'none', letterSpacing: '0.04em' };
+const progressWrapStyle = { width: 'min(140px, 30vw)' };
 const progressLabelStyle = { ...typography.helperSoft, fontSize: '0.72rem' };
 const progressTrackStyle = {
   width: '100%',
@@ -1378,7 +1364,7 @@ const frameBodyStyle = {
   display: 'grid',
   alignItems: 'center',
   justifyItems: 'center',
-  padding: 'clamp(4px, 1vh, 10px) 0',
+  padding: 'clamp(2px, 0.7vh, 6px) 0',
 };
 
 const actionRailStyle = {
@@ -1386,68 +1372,69 @@ const actionRailStyle = {
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: '12px',
-  paddingTop: '8px',
+  paddingTop: '6px',
 };
-const actionRailLeftStyle = { display: 'flex', alignItems: 'center', gap: 12, minWidth: 84 };
-const actionRailRightStyle = { display: 'flex', alignItems: 'center', gap: 12 };
-const ghostBackButtonStyle = { paddingLeft: 0, minHeight: 34 };
-const actionSpacerStyle = { display: 'block', width: 1, height: 34 };
+const actionRailLeftStyle = { display: 'flex', alignItems: 'center', gap: 12, minWidth: 72 };
+const actionRailRightStyle = { display: 'flex', alignItems: 'center', gap: 10 };
+const ghostBackButtonStyle = { paddingLeft: 0, minHeight: 32 };
+const actionSpacerStyle = { display: 'block', width: 1, height: 32 };
 
 const questionFrameStyle = {
   width: '100%',
   maxWidth: 700,
   display: 'grid',
-  gap: 14,
+  gap: 10,
   alignItems: 'center',
   justifyItems: 'center',
   textAlign: 'center',
 };
-const questionCopyStyle = { display: 'grid', gap: 6, maxWidth: 560, justifyItems: 'center' };
-const questionEyebrowStyle = { ...typography.eyebrow, fontSize: '0.7rem' };
+const questionCopyStyle = { display: 'grid', gap: 4, maxWidth: 520, justifyItems: 'center' };
+const questionEyebrowStyle = { ...typography.eyebrow, fontSize: '0.64rem' };
 const questionTitleStyle = {
   ...typography.pageTitle,
   maxWidth: 620,
-  fontSize: 'clamp(1.15rem, 1.9vw, 1.45rem)',
-  lineHeight: 1.08,
+  fontSize: 'clamp(1.02rem, 1.55vw, 1.22rem)',
+  lineHeight: 1.06,
   letterSpacing: '-0.03em',
 };
 const questionDescriptionStyle = {
   ...typography.body,
   maxWidth: 560,
-  fontSize: '0.68rem',
+  fontSize: '0.66rem',
   lineHeight: 1.45,
   color: 'var(--text-soft)',
 };
-const questionContentStyle = { display: 'grid', gap: 10, width: '100%', justifyItems: 'center' };
+const questionContentStyle = { display: 'grid', gap: 8, width: '100%', justifyItems: 'center' };
 
-const introWrapStyle = { minHeight: 'min(44vh, 280px)', display: 'grid', placeItems: 'center' };
-const introSingleWrapStyle = { display: 'grid', gap: 10, textAlign: 'center', maxWidth: 520 };
+const introWrapStyle = { minHeight: 'min(30vh, 180px)', display: 'grid', placeItems: 'center' };
+const introSingleWrapStyle = { display: 'grid', gap: 8, textAlign: 'center', maxWidth: 460 };
 const introEyebrowStyle = { ...typography.eyebrow, fontSize: '0.64rem', justifySelf: 'center' };
 const introHeadlineStyle = {
   ...typography.pageTitle,
-  fontSize: 'clamp(1.35rem, 2.5vw, 1.8rem)',
-  lineHeight: 1.05,
-  letterSpacing: '-0.04em',
+  fontSize: 'clamp(1.05rem, 1.9vw, 1.35rem)',
+  lineHeight: 1.08,
+  letterSpacing: '-0.03em',
 };
 
 const nameInputShellStyle = {
   width: 'min(100%, 360px)',
-  padding: '3px',
-  borderRadius: 14,
+  padding: '2px',
+  borderRadius: 12,
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 96%, transparent), color-mix(in srgb, var(--surface) 92%, transparent))',
   border: '1px solid transparent',
-  boxShadow: '0 6px 20px rgba(0, 0, 0, 0.12)',
+  boxShadow: '0 4px 14px rgba(0, 0, 0, 0.1)',
 };
 const nameInputStyle = {
   width: '100%',
   border: 'none',
   outline: 'none',
+  boxShadow: 'none',
   background: 'transparent',
   color: 'var(--text)',
-  fontSize: '0.92rem',
+  fontSize: '0.9rem',
   fontWeight: 600,
   letterSpacing: '-0.02em',
-  padding: '11px 14px',
+  padding: '10px 12px',
   textAlign: 'center',
 };
 
@@ -1455,18 +1442,18 @@ const storyGridStyle = {
   width: '100%',
   display: 'grid',
   gridTemplateColumns: '1fr',
-  gap: 10,
+  gap: 8,
 };
 const infoChipStyle = {
   display: 'grid',
-  gap: 8,
-  padding: '10px 12px',
+  gap: 4,
+  padding: '9px 10px',
   textAlign: 'left',
-  borderRadius: 18,
+  borderRadius: 14,
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 88%, transparent), transparent)',
   border: '1px solid transparent',
 };
-const infoChipBodyStyle = { ...typography.body, fontSize: '0.8rem', color: 'var(--text-soft)' };
+const infoChipBodyStyle = { ...typography.body, fontSize: '0.76rem', color: 'var(--text-soft)' };
 
 const reelShellStyle = {
   position: 'relative',
@@ -1485,7 +1472,7 @@ const reelBandStyle = {
   top: '50%',
   height: 38,
   transform: 'translateY(-50%)',
-  borderRadius: 14,
+  borderRadius: 12,
   border: '1px solid color-mix(in srgb, var(--border-strong) 56%, transparent)',
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 92%, transparent), color-mix(in srgb, var(--surface) 88%, transparent))',
   boxShadow: '0 8px 28px rgba(0, 0, 0, 0.16)',
@@ -1499,7 +1486,7 @@ const reelItemStyle = {
   border: 'none',
   background: 'transparent',
   color: 'var(--text)',
-  fontSize: '0.92rem',
+  fontSize: '0.9rem',
   lineHeight: 1,
   textAlign: 'center',
   cursor: 'pointer',
@@ -1510,18 +1497,18 @@ const dateReelsStyle = { width: '100%', display: 'grid', gridTemplateColumns: 'r
 const dateColumnStyle = { display: 'grid', gap: 8, minWidth: 0 };
 const dateColumnLabelStyle = { ...typography.helperSoft, fontSize: '0.72rem', textAlign: 'center' };
 
-const sliderShellStyle = { display: 'grid', gap: 10, width: 'min(100%, 520px)' };
+const sliderShellStyle = { display: 'grid', gap: 8, width: 'min(100%, 520px)' };
 const sliderValueWrapStyle = {
   justifySelf: 'center',
   display: 'inline-flex',
   alignItems: 'center',
-  gap: 8,
-  padding: '8px 12px',
-  minWidth: 110,
-  borderRadius: 18,
+  gap: 6,
+  padding: '7px 10px',
+  minWidth: 96,
+  borderRadius: 14,
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 96%, transparent), color-mix(in srgb, var(--surface) 92%, transparent))',
-  border: '1px solid color-mix(in srgb, var(--border-strong) 58%, transparent)',
-  boxShadow: '0 10px 28px rgba(0, 0, 0, 0.16)',
+  border: '1px solid transparent',
+  boxShadow: '0 6px 18px rgba(0, 0, 0, 0.14)',
 };
 const sliderValueInputStyle = {
   width: 64,
@@ -1529,25 +1516,25 @@ const sliderValueInputStyle = {
   border: 'none',
   outline: 'none',
   color: 'var(--text)',
-  fontSize: '1.05rem',
+  fontSize: '0.96rem',
   fontWeight: 700,
   letterSpacing: '-0.04em',
   textAlign: 'center',
 };
-const sliderValueSuffixStyle = { ...typography.helperSoft, fontSize: '0.68rem', color: 'var(--text)' };
-const sliderTrackShellStyle = { position: 'relative', height: 24, display: 'grid', alignItems: 'center' };
+const sliderValueSuffixStyle = { ...typography.helperSoft, fontSize: '0.64rem', color: 'var(--text)' };
+const sliderTrackShellStyle = { position: 'relative', height: 22, display: 'grid', alignItems: 'center' };
 const sliderTrackBackgroundStyle = {
   position: 'absolute',
   left: 0,
   right: 0,
-  height: 6,
+  height: 5,
   borderRadius: 999,
   background: 'color-mix(in srgb, var(--surface-alt) 90%, transparent)',
 };
 const sliderTrackFillStyle = {
   position: 'absolute',
   left: 0,
-  height: 6,
+  height: 5,
   borderRadius: 999,
   background: 'linear-gradient(90deg, color-mix(in srgb, var(--accent) 64%, white), var(--accent))',
   pointerEvents: 'none',
@@ -1558,7 +1545,7 @@ const sliderInputStyle = {
   margin: 0,
   opacity: 0,
   cursor: 'pointer',
-  height: 24,
+  height: 22,
 };
 const sliderCenterMarkerStyle = {
   position: 'absolute',
@@ -1573,7 +1560,7 @@ const sliderCenterMarkerStyle = {
 const sliderTicksStyle = { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 };
 const sliderTickItemStyle = { display: 'grid', gap: 2 };
 const sliderTickTopStyle = { ...typography.helperSoft, fontSize: '0.64rem', color: 'var(--text-soft)' };
-const sliderTickLabelStyle = { ...typography.helperSoft, fontSize: '0.68rem', color: 'var(--text)' };
+const sliderTickLabelStyle = { ...typography.helperSoft, fontSize: '0.64rem', color: 'var(--text)' };
 
 const metricRailStyle = { width: '100%', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 };
 const metricOrbStyle = {
@@ -1581,7 +1568,7 @@ const metricOrbStyle = {
   gap: 8,
   padding: '16px 14px',
   borderRadius: 20,
-  border: '1px solid color-mix(in srgb, var(--border-strong) 58%, transparent)',
+  border: '1px solid transparent',
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 88%, transparent), transparent)',
 };
 const metricIconWrapStyle = {
@@ -1601,8 +1588,8 @@ const macroMiniStatStyle = {
   display: 'grid',
   gap: 6,
   padding: '14px 12px',
-  borderRadius: 18,
-  border: '1px solid color-mix(in srgb, var(--border-strong) 58%, transparent)',
+  borderRadius: 14,
+  border: '1px solid transparent',
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 88%, transparent), transparent)',
 };
 
@@ -1620,10 +1607,10 @@ const synthesisStrongValueStyle = { ...typography.body, fontWeight: 700 };
 const evaluationShellStyle = {
   width: 'min(100%, 560px)',
   display: 'grid',
-  gap: 14,
+  gap: 10,
   padding: '16px',
-  borderRadius: 14,
-  border: '1px solid color-mix(in srgb, var(--border-strong) 58%, transparent)',
+  borderRadius: 12,
+  border: '1px solid transparent',
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 88%, transparent), transparent)',
 };
 const evaluationStatsStyle = { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 };
@@ -1635,8 +1622,8 @@ const reportShellStyle = {
   display: 'grid',
   gap: 8,
   padding: '18px',
-  borderRadius: 14,
-  border: '1px solid color-mix(in srgb, var(--border-strong) 58%, transparent)',
+  borderRadius: 12,
+  border: '1px solid transparent',
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 88%, transparent), transparent)',
 };
 const reportTitleStyle = { ...typography.sectionTitle, fontSize: '1.1rem' };
@@ -1659,14 +1646,14 @@ const tourIconHaloStyle = {
   display: 'grid',
   placeItems: 'center',
   background: 'radial-gradient(circle, color-mix(in srgb, var(--accent) 20%, transparent), color-mix(in srgb, var(--surface-highlight-subtle) 86%, transparent))',
-  border: '1px solid color-mix(in srgb, var(--border-strong) 58%, transparent)',
+  border: '1px solid transparent',
 };
 const tourLabelStyle = { ...typography.sectionTitle, fontSize: '1rem' };
 
 const entryListStyle = { width: 'min(100%, 520px)', display: 'grid', gap: 8 };
 const entryItemStyle = {
   ...typography.body,
-  fontSize: '0.68rem',
+  fontSize: '0.66rem',
   padding: '12px 0',
   borderBottom: '1px solid color-mix(in srgb, var(--divider) 86%, transparent)',
 };
