@@ -195,12 +195,12 @@ function getMacroCopy(kind, recommendation) {
     case 'carbs':
       return {
         title: 'Carbohydrate target',
-        description: `Carbs support energy and training performance. Start here or adjust.`,
+        description: `Recommended starting point: ${formatValueWithUnit(recommendation, 'g')}. Carbs support energy and training performance.`,
       };
     default:
       return {
         title: 'Fat target',
-        description: `Fats support hormonal and dietary balance. Start here or adjust.`,
+        description: `Recommended starting point: ${formatValueWithUnit(recommendation, 'g')}. Fats support hormonal and dietary balance.`,
       };
   }
 }
@@ -628,7 +628,7 @@ export default function OnboardingFlowScreen() {
           <div style={actionRailStyle}>
             <div style={actionRailLeftStyle}>
               {currentStepIndex > 0 ? (
-                <Button variant="secondary" onClick={handleBack} disabled={isBusy} style={ghostBackButtonStyle}>
+                <Button variant="ghost" onClick={handleBack} disabled={isBusy} style={ghostBackButtonStyle}>
                   <ArrowLeft size={14} strokeWidth={2.1} />
                   Back
                 </Button>
@@ -645,7 +645,7 @@ export default function OnboardingFlowScreen() {
                 </Button>
               ) : (
                 <Button
-                  variant="secondary"
+                  variant={activeStep?.kind === 'intro' ? 'premium' : 'secondary'}
                   onClick={handleNext}
                   disabled={isBusy || !introReady}
                 >
@@ -772,8 +772,7 @@ function IntroStep({ activeStep }) {
   return (
     <div style={introWrapStyle}>
       <div style={introSingleWrapStyle}>
-        <div style={introEyebrowStyle}>fitmacros</div>
-        <div style={introHeadlineStyle}>{activeStep.line}</div>
+                <div style={introHeadlineStyle}>{activeStep.line}</div>
       </div>
     </div>
   );
@@ -789,7 +788,8 @@ function NameStep({ name, setName }) {
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder="Your name"
-          style={nameInputStyle}
+          autoFocus
+          style={{ ...nameInputStyle, WebkitAppearance: 'none', appearance: 'none' }}
         />
       </div>
     </QuestionFrame>
@@ -1083,7 +1083,7 @@ function QuestionFrame({ eyebrow, title, description, children }) {
   return (
     <div style={questionFrameStyle}>
       <div style={questionCopyStyle}>
-        <div style={questionTitleStyle}>{title}</div>
+                <div style={questionTitleStyle}>{title}</div>
         {description ? <div style={questionDescriptionStyle}>{description}</div> : null}
       </div>
       <div style={questionContentStyle}>{children}</div>
@@ -1209,7 +1209,7 @@ function PrecisionSlider({ min, max, step, center, value, suffix, onChange }) {
               event.currentTarget.blur();
             }
           }}
-          style={sliderValueInputStyle}
+          style={{ ...sliderValueInputStyle, WebkitAppearance: 'none', appearance: 'none' }}
           aria-label={`Adjust ${suffix || 'value'}`}
         />
         <span style={sliderValueSuffixStyle}>{suffix}</span>
@@ -1231,14 +1231,14 @@ function PrecisionSlider({ min, max, step, center, value, suffix, onChange }) {
       </div>
 
       <div style={sliderTicksStyle}>
-        <div style={{ ...sliderTickItemStyle, justifyItems: 'start' }}>
-          <div style={{ ...sliderTickLabelStyle, textAlign: 'left' }}>{formatValueWithUnit(min, suffix)}</div>
+        <div style={sliderTickItemStyle}>
+          <div style={sliderTickLabelStyle}>{formatValueWithUnit(min, suffix)}</div>
         </div>
-        <div style={{ ...sliderTickItemStyle, justifyItems: 'center' }}>
-          <div style={{ ...sliderTickLabelStyle, textAlign: 'center' }}>{formatValueWithUnit(center, suffix)}</div>
+        <div style={{ ...sliderTickItemStyle, alignItems: 'center' }}>
+          <div style={sliderTickLabelStyle}>{formatValueWithUnit(center, suffix)}</div>
         </div>
-        <div style={{ ...sliderTickItemStyle, justifyItems: 'end' }}>
-          <div style={{ ...sliderTickLabelStyle, textAlign: 'right' }}>{formatValueWithUnit(max, suffix)}</div>
+        <div style={{ ...sliderTickItemStyle, alignItems: 'flex-end' }}>
+          <div style={sliderTickLabelStyle}>{formatValueWithUnit(max, suffix)}</div>
         </div>
       </div>
     </div>
@@ -1283,16 +1283,17 @@ function EvalStat({ label, value }) {
   );
 }
 
-function InfoChip({ body }) {
+function InfoChip({ title, body }) {
   return (
     <div style={infoChipStyle}>
+      {title ? <div style={questionEyebrowStyle}>{title}</div> : null}
       <div style={infoChipBodyStyle}>{body}</div>
     </div>
   );
 }
 
 const shellStyle = {
-  minHeight: 'max(100vh, var(--app-height))',
+  minHeight: '100dvh',
   padding:
     'max(12px, var(--safe-area-top)) max(12px, var(--safe-area-right)) max(calc(var(--keyboard-inset-height) + 10px), 12px, var(--safe-area-bottom)) max(12px, var(--safe-area-left))',
   background:
@@ -1317,7 +1318,7 @@ const ambientGlowStyle = {
 const frameWrapStyle = {
   width: '100%',
   maxWidth: 760,
-  minHeight: 'calc(max(100vh, var(--app-height)) - 24px - var(--keyboard-inset-height))',
+  minHeight: 'calc(100dvh - 24px - var(--keyboard-inset-height))',
   margin: '0 auto',
   display: 'grid',
   gridTemplateRows: 'auto 1fr',
@@ -1329,13 +1330,13 @@ const frameWrapStyle = {
 const headerStripStyle = {
   display: 'grid',
   justifyItems: 'center',
-  gap: '6px',
-  paddingTop: '2px',
+  gap: '4px',
+  paddingTop: 0,
 };
 
 const brandCopyStyle = { display: 'grid', gap: 0, justifyItems: 'center' };
-const brandEyebrowStyle = { ...typography.eyebrow, fontSize: '0.72rem', textTransform: 'none', letterSpacing: '0.04em' };
-const progressWrapStyle = { width: 'min(140px, 30vw)' };
+const brandEyebrowStyle = { ...typography.eyebrow, fontSize: '0.62rem', textTransform: 'none', letterSpacing: '0.03em' };
+const progressWrapStyle = { width: 'min(120px, 28vw)' };
 const progressLabelStyle = { ...typography.helperSoft, fontSize: '0.72rem' };
 const progressTrackStyle = {
   width: '100%',
@@ -1362,7 +1363,7 @@ const frameBodyStyle = {
   display: 'grid',
   alignItems: 'center',
   justifyItems: 'center',
-  padding: 'clamp(2px, 0.7vh, 6px) 0',
+  padding: 'clamp(0px, 0.35vh, 4px) 0',
 };
 
 const actionRailStyle = {
@@ -1373,55 +1374,55 @@ const actionRailStyle = {
   paddingTop: '6px',
 };
 const actionRailLeftStyle = { display: 'flex', alignItems: 'center', gap: 12, minWidth: 72 };
-const actionRailRightStyle = { display: 'flex', alignItems: 'center', gap: 10 };
-const ghostBackButtonStyle = { minHeight: 36, minWidth: 96, justifyContent: 'center' };
+const actionRailRightStyle = { display: 'flex', alignItems: 'center', gap: 8 };
+const ghostBackButtonStyle = { paddingLeft: 0, minHeight: 32 };
 const actionSpacerStyle = { display: 'block', width: 1, height: 32 };
 
 const questionFrameStyle = {
   width: '100%',
   maxWidth: 700,
   display: 'grid',
-  gap: 10,
+  gap: 8,
   alignItems: 'center',
   justifyItems: 'center',
   textAlign: 'center',
 };
-const questionCopyStyle = { display: 'grid', gap: 4, maxWidth: 520, justifyItems: 'center' };
+const questionCopyStyle = { display: 'grid', gap: 3, maxWidth: 500, justifyItems: 'center' };
 const questionEyebrowStyle = { ...typography.eyebrow, fontSize: '0.64rem' };
 const questionTitleStyle = {
   ...typography.pageTitle,
-  width: '100%',
-  maxWidth: 540,
-  fontSize: 'clamp(0.98rem, 1.25vw, 1.12rem)',
-  lineHeight: 1.12,
+  maxWidth: 620,
+  fontSize: 'clamp(0.94rem, 1.25vw, 1.08rem)',
+  lineHeight: 1.06,
   letterSpacing: '-0.03em',
 };
 const questionDescriptionStyle = {
   ...typography.body,
   maxWidth: 560,
-  fontSize: '0.66rem',
+  fontSize: '0.62rem',
   lineHeight: 1.45,
   color: 'var(--text-soft)',
 };
-const questionContentStyle = { display: 'grid', gap: 8, width: '100%', maxWidth: 560, justifyItems: 'center' };
+const questionContentStyle = { display: 'grid', gap: 6, width: '100%', justifyItems: 'center' };
 
-const introWrapStyle = { minHeight: 'min(30vh, 180px)', display: 'grid', placeItems: 'center' };
-const introSingleWrapStyle = { display: 'grid', gap: 8, textAlign: 'center', maxWidth: 460 };
+const introWrapStyle = { minHeight: 'min(22vh, 132px)', display: 'grid', placeItems: 'center' };
+const introSingleWrapStyle = { display: 'grid', gap: 6, textAlign: 'center', maxWidth: 420 };
 const introEyebrowStyle = { ...typography.eyebrow, fontSize: '0.64rem', justifySelf: 'center' };
 const introHeadlineStyle = {
   ...typography.pageTitle,
-  fontSize: 'clamp(1.05rem, 1.9vw, 1.35rem)',
+  fontSize: 'clamp(0.98rem, 1.5vw, 1.14rem)',
   lineHeight: 1.08,
   letterSpacing: '-0.03em',
 };
 
 const nameInputShellStyle = {
-  width: 'min(100%, 360px)',
-  padding: '2px',
+  width: 'min(100%, 320px)',
+  padding: '1px',
   borderRadius: 14,
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 96%, transparent), color-mix(in srgb, var(--surface) 92%, transparent))',
   border: '1px solid transparent',
-  boxShadow: '0 4px 14px rgba(0, 0, 0, 0.1)',
+  outline: 'none',
+  boxShadow: '0 2px 10px rgba(0, 0, 0, 0.08)',
 };
 const nameInputStyle = {
   width: '100%',
@@ -1430,36 +1431,34 @@ const nameInputStyle = {
   boxShadow: 'none',
   background: 'transparent',
   color: 'var(--text)',
-  fontSize: '16px',
+  fontSize: '0.68rem',
   fontWeight: 600,
   letterSpacing: '-0.02em',
-  padding: '11px 12px',
+  padding: '9px 12px',
   textAlign: 'center',
 };
 
 const storyGridStyle = {
-  width: 'min(100%, 560px)',
-  display: 'grid',
-  gridTemplateColumns: '1fr',
-  gap: 8,
-  justifyItems: 'center',
-};
-const infoChipStyle = {
   width: '100%',
   display: 'grid',
-  gap: 0,
-  padding: '10px 12px',
-  textAlign: 'center',
-  justifyItems: 'center',
+  gridTemplateColumns: '1fr',
+  gap: 6,
+};
+const infoChipStyle = {
+  display: 'grid',
+  gap: 2,
+  padding: '7px 10px',
+  textAlign: 'left',
   borderRadius: 14,
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 88%, transparent), transparent)',
   border: '1px solid transparent',
+  outline: 'none',
 };
-const infoChipBodyStyle = { ...typography.body, fontSize: '0.78rem', color: 'var(--text-soft)', textAlign: 'center' };
+const infoChipBodyStyle = { ...typography.body, fontSize: '0.68rem', color: 'var(--text-soft)' };
 
 const reelShellStyle = {
   position: 'relative',
-  height: 170,
+  height: 148,
   margin: '0 auto',
   overflow: 'hidden',
   display: 'grid',
@@ -1472,9 +1471,9 @@ const reelBandStyle = {
   left: 0,
   right: 0,
   top: '50%',
-  height: 38,
+  height: 34,
   transform: 'translateY(-50%)',
-  borderRadius: 12,
+  borderRadius: 14,
   border: '1px solid color-mix(in srgb, var(--border-strong) 56%, transparent)',
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 92%, transparent), color-mix(in srgb, var(--surface) 88%, transparent))',
   boxShadow: '0 8px 28px rgba(0, 0, 0, 0.16)',
@@ -1488,55 +1487,56 @@ const reelItemStyle = {
   border: 'none',
   background: 'transparent',
   color: 'var(--text)',
-  fontSize: '0.9rem',
+  fontSize: '0.68rem',
   lineHeight: 1,
   textAlign: 'center',
   cursor: 'pointer',
   transition: 'transform 140ms ease, opacity 140ms ease',
 };
 const reelGhostItemStyle = { position: 'absolute', left: 0, right: 0, height: 20 };
-const dateReelsStyle = { width: '100%', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 };
-const dateColumnStyle = { display: 'grid', gap: 8, minWidth: 0 };
-const dateColumnLabelStyle = { ...typography.helperSoft, fontSize: '0.72rem', textAlign: 'center' };
+const dateReelsStyle = { width: '100%', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 };
+const dateColumnStyle = { display: 'grid', gap: 4, minWidth: 0 };
+const dateColumnLabelStyle = { ...typography.helperSoft, fontSize: '0.64rem', textAlign: 'center' };
 
-const sliderShellStyle = { display: 'grid', gap: 8, width: 'min(100%, 520px)' };
+const sliderShellStyle = { display: 'grid', gap: 6, width: 'min(100%, 500px)' };
 const sliderValueWrapStyle = {
   justifySelf: 'center',
   display: 'inline-flex',
   alignItems: 'center',
-  gap: 6,
-  padding: '7px 10px',
-  minWidth: 96,
+  gap: 5,
+  padding: '6px 10px',
+  minWidth: 88,
   borderRadius: 14,
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 96%, transparent), color-mix(in srgb, var(--surface) 92%, transparent))',
   border: '1px solid transparent',
+  outline: 'none',
   boxShadow: '0 6px 18px rgba(0, 0, 0, 0.14)',
 };
 const sliderValueInputStyle = {
-  width: 64,
+  width: 58,
   background: 'transparent',
   border: 'none',
   outline: 'none',
   color: 'var(--text)',
-  fontSize: '16px',
+  fontSize: '0.86rem',
   fontWeight: 700,
   letterSpacing: '-0.04em',
   textAlign: 'center',
 };
 const sliderValueSuffixStyle = { ...typography.helperSoft, fontSize: '0.64rem', color: 'var(--text)' };
-const sliderTrackShellStyle = { position: 'relative', height: 22, display: 'grid', alignItems: 'center' };
+const sliderTrackShellStyle = { position: 'relative', height: 18, display: 'grid', alignItems: 'center' };
 const sliderTrackBackgroundStyle = {
   position: 'absolute',
   left: 0,
   right: 0,
-  height: 5,
+  height: 4,
   borderRadius: 999,
   background: 'color-mix(in srgb, var(--surface-alt) 90%, transparent)',
 };
 const sliderTrackFillStyle = {
   position: 'absolute',
   left: 0,
-  height: 5,
+  height: 4,
   borderRadius: 999,
   background: 'linear-gradient(90deg, color-mix(in srgb, var(--accent) 64%, white), var(--accent))',
   pointerEvents: 'none',
@@ -1547,7 +1547,7 @@ const sliderInputStyle = {
   margin: 0,
   opacity: 0,
   cursor: 'pointer',
-  height: 22,
+  height: 18,
 };
 const sliderCenterMarkerStyle = {
   position: 'absolute',
@@ -1559,10 +1559,10 @@ const sliderCenterMarkerStyle = {
   borderRadius: 999,
   pointerEvents: 'none',
 };
-const sliderTicksStyle = { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, width: '100%', alignItems: 'start' };
-const sliderTickItemStyle = { display: 'grid', gap: 2, width: '100%' };
+const sliderTicksStyle = { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 };
+const sliderTickItemStyle = { display: 'grid', gap: 2 };
 const sliderTickTopStyle = { ...typography.helperSoft, fontSize: '0.64rem', color: 'var(--text-soft)' };
-const sliderTickLabelStyle = { ...typography.helperSoft, fontSize: '0.66rem', color: 'var(--text)' };
+const sliderTickLabelStyle = { ...typography.helperSoft, fontSize: '0.64rem', color: 'var(--text)' };
 
 const metricRailStyle = { width: '100%', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 };
 const metricOrbStyle = {
@@ -1571,6 +1571,7 @@ const metricOrbStyle = {
   padding: '16px 14px',
   borderRadius: 20,
   border: '1px solid transparent',
+  outline: 'none',
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 88%, transparent), transparent)',
 };
 const metricIconWrapStyle = {
@@ -1582,20 +1583,21 @@ const metricIconWrapStyle = {
   background: 'color-mix(in srgb, var(--surface-highlight-subtle) 90%, transparent)',
 };
 const metricLabelStyle = { ...typography.helperSoft, fontSize: '0.72rem' };
-const metricValueStyle = { ...typography.sectionTitle, fontSize: '1.3rem', lineHeight: 1.05 };
-const metricHelperStyle = { ...typography.body, fontSize: '0.8rem', color: 'var(--text-soft)' };
+const metricValueStyle = { ...typography.sectionTitle, fontSize: '1.06rem', lineHeight: 1.05 };
+const metricHelperStyle = { ...typography.body, fontSize: '0.68rem', color: 'var(--text-soft)' };
 
-const macroIntroRailStyle = { width: '100%', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 };
+const macroIntroRailStyle = { width: '100%', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 };
 const macroMiniStatStyle = {
   display: 'grid',
   gap: 6,
-  padding: '14px 12px',
+  padding: '11px 10px',
   borderRadius: 14,
   border: '1px solid transparent',
+  outline: 'none',
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 88%, transparent), transparent)',
 };
 
-const synthesisListStyle = { width: 'min(100%, 520px)', display: 'grid', gap: 10 };
+const synthesisListStyle = { width: 'min(100%, 520px)', display: 'grid', gap: 6 };
 const synthesisRowStyle = {
   display: 'flex',
   alignItems: 'center',
@@ -1609,54 +1611,57 @@ const synthesisStrongValueStyle = { ...typography.body, fontWeight: 700 };
 const evaluationShellStyle = {
   width: 'min(100%, 560px)',
   display: 'grid',
-  gap: 10,
-  padding: '16px',
-  borderRadius: 12,
+  gap: 8,
+  padding: '12px',
+  borderRadius: 14,
   border: '1px solid transparent',
+  outline: 'none',
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 88%, transparent), transparent)',
 };
-const evaluationStatsStyle = { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 };
+const evaluationStatsStyle = { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 };
 const evalStatStyle = { display: 'grid', gap: 6 };
-const cautionCopyStyle = { ...typography.body, fontSize: '0.92rem', color: 'var(--warning-text, #f0b56a)' };
+const cautionCopyStyle = { ...typography.body, fontSize: '0.74rem', color: 'var(--warning-text, #f0b56a)' };
 
 const reportShellStyle = {
   width: 'min(100%, 620px)',
   display: 'grid',
   gap: 8,
-  padding: '18px',
-  borderRadius: 12,
+  padding: '14px',
+  borderRadius: 14,
   border: '1px solid transparent',
+  outline: 'none',
   background: 'linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 88%, transparent), transparent)',
 };
-const reportTitleStyle = { ...typography.sectionTitle, fontSize: '1.1rem' };
+const reportTitleStyle = { ...typography.sectionTitle, fontSize: '0.94rem' };
 const reportSubtitleStyle = { ...typography.helperSoft, color: 'var(--text-soft)' };
-const reportGridStyle = { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10, marginTop: 4 };
+const reportGridStyle = { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, marginTop: 4 };
 const reportCellStyle = { display: 'grid', gap: 6, padding: '8px 0' };
 const reportLabelStyle = { ...typography.helperSoft, fontSize: '0.72rem', color: 'var(--text-soft)' };
 const reportValueStyle = { ...typography.body, fontSize: '0.68rem', fontWeight: 650 };
 
 const tourStageStyle = {
   display: 'grid',
-  gap: 12,
+  gap: 8,
   justifyItems: 'center',
-  padding: '8px 0',
+  padding: '4px 0',
 };
 const tourIconHaloStyle = {
-  width: 52,
-  height: 52,
+  width: 44,
+  height: 44,
   borderRadius: 999,
   display: 'grid',
   placeItems: 'center',
   background: 'radial-gradient(circle, color-mix(in srgb, var(--accent) 20%, transparent), color-mix(in srgb, var(--surface-highlight-subtle) 86%, transparent))',
   border: '1px solid transparent',
+  outline: 'none',
 };
-const tourLabelStyle = { ...typography.sectionTitle, fontSize: '1rem' };
+const tourLabelStyle = { ...typography.sectionTitle, fontSize: '0.88rem' };
 
-const entryListStyle = { width: 'min(100%, 520px)', display: 'grid', gap: 8 };
+const entryListStyle = { width: 'min(100%, 520px)', display: 'grid', gap: 6 };
 const entryItemStyle = {
   ...typography.body,
-  fontSize: '0.66rem',
-  padding: '12px 0',
+  fontSize: '0.62rem',
+  padding: '9px 0',
   borderBottom: '1px solid color-mix(in srgb, var(--divider) 86%, transparent)',
 };
 
