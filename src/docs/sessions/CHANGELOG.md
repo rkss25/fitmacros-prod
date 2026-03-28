@@ -1,3 +1,23 @@
+2026-03-29 — Composer background scroll lock
+
+Phase: On-demand UI / UX refinement
+
+Completed
+- Locked background page scrolling while the shared BottomComposer is open.
+- Kept the composer body itself scrollable so long forms still move normally inside the sheet or modal.
+- Preserved the existing shared mobile composer lifecycle so this applies consistently across Quick Log add, Meals add, Meals auto-log, and History adjustment.
+
+Files changed
+- src/components/ui/BottomComposer.jsx
+- src/docs/sessions/CHANGELOG.md
+
+Decisions
+- Kept the scroll lock in the shared BottomComposer lifecycle instead of AppShell or individual screens so overlay behavior stays centralized and architecture-safe.
+- Applied the lock for any open composer instance while preserving internal composer scrolling with overscroll containment.
+
+Next session
+- Validate on staging mobile that background content no longer scrolls while any composer is open, composer body scrolling remains smooth, and page position is unchanged after close.
+
 2026-03-29 — Mobile composer chrome suppression
 
 Phase: On-demand UI / UX refinement
