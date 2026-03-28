@@ -17,3 +17,9 @@
 - Updated src/components/ui/BottomComposer.jsx only.
 - Scroll lock now freezes body position, preserves scroll offset on close, and keeps composer content as the only vertical scroll surface.
 - Next: validate on iOS Safari and Android Chrome that long composer forms scroll internally without page drift.
+
+2026-03-29 — Firebase auth iframe header fix
+- Fixed staging and mobile Google sign-in regression caused by applying X-Frame-Options: DENY to Firebase auth helper routes.
+- Updated vercel.json to exclude /__/auth/* from the DENY frame header while keeping the security headers on the rest of the app.
+- Root cause confirmed from console: Firebase popup flow could not load the same-origin auth helper iframe and fell through to auth/popup-closed-by-user.
+- Next: verify Google sign-in on staging desktop, iPhone Safari, and Android Chrome after redeploy.
