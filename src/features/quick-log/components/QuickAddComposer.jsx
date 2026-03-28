@@ -309,6 +309,7 @@ export default function QuickAddComposer({
         )}
         description=""
         showActionBar={false}
+        showRecommendedCaloriesHintBelowCalories
       />
     </BottomComposer>
   );

@@ -38,6 +38,7 @@ export default function MealComposerForm({
   submitState = 'idle',
   description = '',
   showActionBar = true,
+  showRecommendedCaloriesHintBelowCalories = false,
 }) {
   const servingsFieldKey = Object.prototype.hasOwnProperty.call(form, 'servings')
     ? 'servings'
@@ -136,7 +137,14 @@ export default function MealComposerForm({
             />
           </FieldBlock>
 
-          <FieldBlock label="Calories">
+          <FieldBlock
+            label="Calories"
+            helperText={
+              showRecommendedCaloriesHintBelowCalories
+                ? `Recommended: ${recommendedCalories}kcal`
+                : ''
+            }
+          >
             <input
               className={sharedTextEntryControlClassName}
               type="number"
@@ -183,9 +191,11 @@ export default function MealComposerForm({
             ) : null}
           </div>
 
-          <div style={metaRightCellStyle}>
-            <span style={recommendedTextStyle}>Recommended: {recommendedCalories}kcal</span>
-          </div>
+          {!showRecommendedCaloriesHintBelowCalories ? (
+            <div style={metaRightCellStyle}>
+              <span style={recommendedTextStyle}>Recommended: {recommendedCalories}kcal</span>
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -205,11 +215,12 @@ export default function MealComposerForm({
   );
 }
 
-function FieldBlock({ label, children }) {
+function FieldBlock({ label, children, helperText = '' }) {
   return (
     <div style={fieldBlockStyle}>
       <label style={fieldLabelStyle}>{label}</label>
       {children}
+      {helperText ? <div style={fieldHelperTextStyle}>{helperText}</div> : null}
     </div>
   );
 }
@@ -285,6 +296,12 @@ const fieldLabelStyle = formFieldLabelStyle;
 
 const controlStyle = {
   ...standardFormControlStyle,
+};
+
+const fieldHelperTextStyle = {
+  ...typography.helperSoft,
+  marginTop: 4,
+  lineHeight: 'var(--line-height-snug)',
 };
 
 const toggleRowStyle = {

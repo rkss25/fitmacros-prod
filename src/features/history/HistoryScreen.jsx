@@ -551,7 +551,7 @@ export default function HistoryScreen() {
         : normalizedValue;
 
     if (field === 'kcal') {
-      setAdjustmentCaloriesManuallyEdited(true);
+      setAdjustmentCaloriesManuallyEdited(safeValue.trim() !== '');
       setAdjustmentDraft((current) => ({
         ...current,
         kcal: safeValue,
@@ -1200,6 +1200,7 @@ function AdjustmentEditorOverlay({
             value={form.kcal}
             onChange={(value) => onFieldChange('kcal', value)}
             disabled={disabled}
+            helperText={`Recommended: ${recommendedCalories}kcal`}
           />
         </div>
 
@@ -1214,9 +1215,6 @@ function AdjustmentEditorOverlay({
           <div style={adjustmentPreviewValueStyle}>{formatAdjustmentSummary(previewTotals)}</div>
         </div>
 
-        <div style={adjustmentMetaRowStyle}>
-          <span style={adjustmentRecommendedTextStyle}>Recommended: {recommendedCalories}kcal</span>
-        </div>
       </div>
     </BottomComposer>
   );
@@ -1419,17 +1417,6 @@ const adjustmentComposerFieldsStyle = {
   gap: 'var(--space-2)',
 };
 
-const adjustmentMetaRowStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'flex-start',
-  minHeight: 18,
-};
-
-const adjustmentRecommendedTextStyle = {
-  ...typography.helperSoft,
-  lineHeight: 'var(--line-height-body)',
-};
 
 const adjustmentPreviewCardStyle = {
   padding: '9px 10px',

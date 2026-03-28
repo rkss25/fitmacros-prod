@@ -60,6 +60,29 @@ export default function BottomComposer({
     const previousBodyWidth = body.style.width;
     const previousRootOverflow = documentElement.style.overflow;
     const previousRootOverscrollBehavior = documentElement.style.overscrollBehavior;
+    const previousRootTouchAction = documentElement.style.touchAction;
+
+    const lockedScrollContainers = Array.from(
+      new Set(
+        [
+          document.scrollingElement,
+          ...document.querySelectorAll('main'),
+          ...document.querySelectorAll('[data-bottom-composer-root="true"] ~ *'),
+        ].filter(
+          (node) =>
+            node instanceof HTMLElement &&
+            !dialogRef.current?.contains(node) &&
+            node !== body &&
+            node !== documentElement
+        )
+      )
+    ).map((element) => ({
+      element,
+      overflow: element.style.overflow,
+      overflowY: element.style.overflowY,
+      overscrollBehavior: element.style.overscrollBehavior,
+      touchAction: element.style.touchAction,
+    }));
 
     body.style.overflow = 'hidden';
     body.style.touchAction = 'none';
@@ -71,6 +94,14 @@ export default function BottomComposer({
     body.style.width = '100%';
     documentElement.style.overflow = 'hidden';
     documentElement.style.overscrollBehavior = 'none';
+    documentElement.style.touchAction = 'none';
+
+    lockedScrollContainers.forEach(({ element }) => {
+      element.style.overflow = 'hidden';
+      element.style.overflowY = 'hidden';
+      element.style.overscrollBehavior = 'none';
+      element.style.touchAction = 'none';
+    });
 
     const getScrollableBody = (eventTarget) => {
       if (!(eventTarget instanceof Element)) {
@@ -156,6 +187,13 @@ export default function BottomComposer({
       body.style.width = previousBodyWidth;
       documentElement.style.overflow = previousRootOverflow;
       documentElement.style.overscrollBehavior = previousRootOverscrollBehavior;
+      documentElement.style.touchAction = previousRootTouchAction;
+      lockedScrollContainers.forEach(({ element, overflow, overflowY, overscrollBehavior, touchAction }) => {
+        element.style.overflow = overflow;
+        element.style.overflowY = overflowY;
+        element.style.overscrollBehavior = overscrollBehavior;
+        element.style.touchAction = touchAction;
+      });
       window.scrollTo(0, scrollTop);
     };
   }, [open]);
@@ -316,6 +354,7 @@ const bodyStyle = {
   WebkitOverflowScrolling: 'touch',
   padding: '12px 14px',
   overscrollBehavior: 'contain',
+  touchAction: 'pan-y',
 };
 
 const footerStyle = {
