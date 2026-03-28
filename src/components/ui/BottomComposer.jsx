@@ -22,6 +22,8 @@ export default function BottomComposer({
 }) {
   const titleId = useId();
   const dialogRef = useRef(null);
+  const bodyRef = useRef(null);
+  const touchStartYRef = useRef(0);
   const presentation = useAdaptiveComposerPresentation();
   const isBottomSheet = presentation === 'bottom-sheet';
   const beginMobileComposerSession = useBeginMobileComposerSessionAction();
@@ -42,26 +44,119 @@ export default function BottomComposer({
   }, [beginMobileComposerSession, endMobileComposerSession, isBottomSheet, open]);
 
   useEffect(() => {
-    if (!open || typeof document === 'undefined') {
+    if (!open || typeof document === 'undefined' || typeof window === 'undefined') {
       return undefined;
     }
 
     const { body, documentElement } = document;
+    const scrollTop = window.scrollY || window.pageYOffset || 0;
     const previousBodyOverflow = body.style.overflow;
     const previousBodyTouchAction = body.style.touchAction;
     const previousBodyOverscrollBehavior = body.style.overscrollBehavior;
+    const previousBodyPosition = body.style.position;
+    const previousBodyTop = body.style.top;
+    const previousBodyLeft = body.style.left;
+    const previousBodyRight = body.style.right;
+    const previousBodyWidth = body.style.width;
+    const previousRootOverflow = documentElement.style.overflow;
     const previousRootOverscrollBehavior = documentElement.style.overscrollBehavior;
 
     body.style.overflow = 'hidden';
     body.style.touchAction = 'none';
     body.style.overscrollBehavior = 'none';
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollTop}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+    documentElement.style.overflow = 'hidden';
     documentElement.style.overscrollBehavior = 'none';
 
+    const getScrollableBody = (eventTarget) => {
+      if (!(eventTarget instanceof Element)) {
+        return null;
+      }
+
+      const composerBody = bodyRef.current;
+      if (!composerBody || !composerBody.contains(eventTarget)) {
+        return null;
+      }
+
+      const scrollableCandidate = eventTarget.closest('[data-bottom-composer-scroll="true"]');
+      return scrollableCandidate instanceof HTMLElement ? scrollableCandidate : composerBody;
+    };
+
+    const canScrollInDirection = (element, deltaY) => {
+      if (!(element instanceof HTMLElement)) {
+        return false;
+      }
+
+      const maxScrollTop = element.scrollHeight - element.clientHeight;
+      if (maxScrollTop <= 0) {
+        return false;
+      }
+
+      if (deltaY < 0) {
+        return element.scrollTop > 0;
+      }
+
+      if (deltaY > 0) {
+        return element.scrollTop < maxScrollTop;
+      }
+
+      return true;
+    };
+
+    const preventBackgroundWheel = (event) => {
+      const scrollableBody = getScrollableBody(event.target);
+      if (!scrollableBody) {
+        event.preventDefault();
+        return;
+      }
+
+      if (!canScrollInDirection(scrollableBody, event.deltaY)) {
+        event.preventDefault();
+      }
+    };
+
+    const handleTouchStart = (event) => {
+      touchStartYRef.current = event.touches[0]?.clientY ?? 0;
+    };
+
+    const preventBackgroundTouchMove = (event) => {
+      const scrollableBody = getScrollableBody(event.target);
+      if (!scrollableBody) {
+        event.preventDefault();
+        return;
+      }
+
+      const currentTouchY = event.touches[0]?.clientY ?? touchStartYRef.current;
+      const deltaY = touchStartYRef.current - currentTouchY;
+
+      if (!canScrollInDirection(scrollableBody, deltaY)) {
+        event.preventDefault();
+      }
+    };
+
+    document.addEventListener('wheel', preventBackgroundWheel, { passive: false });
+    document.addEventListener('touchstart', handleTouchStart, { passive: true });
+    document.addEventListener('touchmove', preventBackgroundTouchMove, { passive: false });
+
     return () => {
+      document.removeEventListener('wheel', preventBackgroundWheel);
+      document.removeEventListener('touchstart', handleTouchStart);
+      document.removeEventListener('touchmove', preventBackgroundTouchMove);
       body.style.overflow = previousBodyOverflow;
       body.style.touchAction = previousBodyTouchAction;
       body.style.overscrollBehavior = previousBodyOverscrollBehavior;
+      body.style.position = previousBodyPosition;
+      body.style.top = previousBodyTop;
+      body.style.left = previousBodyLeft;
+      body.style.right = previousBodyRight;
+      body.style.width = previousBodyWidth;
+      documentElement.style.overflow = previousRootOverflow;
       documentElement.style.overscrollBehavior = previousRootOverscrollBehavior;
+      window.scrollTo(0, scrollTop);
     };
   }, [open]);
 
@@ -103,7 +198,7 @@ export default function BottomComposer({
             </div>
             <Button variant="compactUtility" onClick={onClose} title="Close">Close</Button>
           </div>
-          <div style={bodyStyle}>{children}</div>
+          <div ref={bodyRef} data-bottom-composer-scroll="true" style={bodyStyle}>{children}</div>
           {footer ? <div style={footerStyle}>{footer}</div> : null}
         </Card>
       </div>
