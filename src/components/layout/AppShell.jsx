@@ -6,6 +6,7 @@ import ContentFrame from './ContentFrame';
 import CenteredLoader from '../ui/CenteredLoader';
 import {
   useActiveTab,
+  useIsMobileComposerActive,
 } from '../../stores/uiStore.selectors';
 
 function lazyWithPreload(factory) {
@@ -73,6 +74,7 @@ const contextualPreloadTabsByTab = {
 
 export default function AppShell({ forcedTab = null }) {
   const activeTab = useActiveTab();
+  const isMobileComposerActive = useIsMobileComposerActive();
   const resolvedTab = forcedTab ?? activeTab;
 
   const ActiveScreen = useMemo(() => {
@@ -115,16 +117,19 @@ export default function AppShell({ forcedTab = null }) {
   }, [resolvedTab]);
 
   return (
-    <div style={shellStyle}>
-      <TopNav />
+    <div
+      style={isMobileComposerActive ? composerActiveShellStyle : shellStyle}
+      data-mobile-composer-active={isMobileComposerActive ? 'true' : 'false'}
+    >
+      <TopNav hidden={isMobileComposerActive} />
 
-      <ContentFrame>
+      <ContentFrame navHidden={isMobileComposerActive}>
         <Suspense fallback={<CenteredLoader fullScreen />}>
           <ActiveScreen key={resolvedTab} />
         </Suspense>
       </ContentFrame>
 
-      <BottomNav />
+      <BottomNav hidden={isMobileComposerActive} />
     </div>
   );
 }
@@ -139,4 +144,9 @@ const shellStyle = {
   gridTemplateRows:
     'var(--header-effective-height, var(--header-offset-height)) minmax(0, 1fr) var(--bottom-nav-effective-height, var(--bottom-nav-total-height))',
   overflow: 'clip',
+};
+
+const composerActiveShellStyle = {
+  ...shellStyle,
+  gridTemplateRows: '0px minmax(0, 1fr) 0px',
 };

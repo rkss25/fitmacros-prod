@@ -4,6 +4,10 @@ import Button from './Button';
 import { typography } from '../../styles/typography';
 import useFocusTrap from '../../lib/hooks/useFocusTrap';
 import { isLikelyTouchDevice } from '../../lib/ui/mobileViewport';
+import {
+  useBeginMobileComposerSessionAction,
+  useEndMobileComposerSessionAction,
+} from '../../stores/uiStore.selectors';
 
 export default function BottomComposer({
   open = false,
@@ -20,8 +24,22 @@ export default function BottomComposer({
   const dialogRef = useRef(null);
   const presentation = useAdaptiveComposerPresentation();
   const isBottomSheet = presentation === 'bottom-sheet';
+  const beginMobileComposerSession = useBeginMobileComposerSessionAction();
+  const endMobileComposerSession = useEndMobileComposerSessionAction();
 
   useFocusTrap({ enabled: open, containerRef: dialogRef, onClose });
+
+  useEffect(() => {
+    if (!open || !isBottomSheet) {
+      return undefined;
+    }
+
+    beginMobileComposerSession();
+
+    return () => {
+      endMobileComposerSession();
+    };
+  }, [beginMobileComposerSession, endMobileComposerSession, isBottomSheet, open]);
 
   useEffect(() => {
     if (!open || typeof document === 'undefined') {
@@ -58,7 +76,7 @@ export default function BottomComposer({
       role="dialog"
     >
       <div style={backdropStyle} onClick={onClose} />
-      <div style={isBottomSheet ? railStyle : centeredRailStyle}>
+      <div style={isBottomSheet ? mobileRailStyle : centeredRailStyle}>
         <Card
           ref={dialogRef}
           padding="0"
@@ -68,8 +86,9 @@ export default function BottomComposer({
             width: isBottomSheet
               ? `min(calc(100vw - 20px), ${width})`
               : `min(calc(100vw - 28px), ${width})`,
-            maxHeight:
-              variant === 'config'
+            maxHeight: isBottomSheet
+              ? 'calc(var(--visual-viewport-height) - 12px)'
+              : variant === 'config'
                 ? 'min(84vh, calc(var(--visual-viewport-height) - var(--header-offset-height) - 16px))'
                 : 'min(78vh, calc(var(--visual-viewport-height) - var(--header-offset-height) - 16px))',
           }}
@@ -121,14 +140,14 @@ const backdropStyle = {
   touchAction: 'none',
 };
 
-const railStyle = {
+const mobileRailStyle = {
   position: 'relative',
   height: '100%',
   display: 'flex',
   alignItems: 'flex-end',
   justifyContent: 'center',
   padding:
-    '10px 10px calc(max(var(--safe-area-bottom), 6px) + var(--bottom-nav-effective-height, var(--bottom-nav-total-height)) + 6px)',
+    '8px 10px calc(max(var(--safe-area-bottom), 6px) + 6px)',
   pointerEvents: 'none',
 };
 

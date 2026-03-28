@@ -5,7 +5,7 @@ import {
 } from '../../stores/uiStore.selectors';
 import { appTabs } from '../../app/navigation';
 
-export default function BottomNav() {
+export default function BottomNav({ hidden = false }) {
   const activeTab = useActiveTab();
   const setActiveTab = useSetActiveTabAction();
 
@@ -15,6 +15,10 @@ export default function BottomNav() {
     }
 
     setActiveTab(tabKey);
+  }
+
+  if (hidden) {
+    return null;
   }
 
   return (

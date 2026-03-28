@@ -108,6 +108,7 @@ export const useUiStore = create((set) => ({
   theme: getInitialTheme(),
   dashboardLogExpanded: getInitialDashboardLogExpanded(),
   feedback: initialFeedbackState,
+  mobileComposerDepth: 0,
 
   setActiveTab: (tab) =>
     set((state) => {
@@ -174,6 +175,16 @@ export const useUiStore = create((set) => ({
 
       return { publicScreen: null };
     }),
+
+  beginMobileComposerSession: () =>
+    set((state) => ({
+      mobileComposerDepth: state.mobileComposerDepth + 1,
+    })),
+
+  endMobileComposerSession: () =>
+    set((state) => ({
+      mobileComposerDepth: Math.max(0, state.mobileComposerDepth - 1),
+    })),
 
   setDashboardLogExpanded: (value) => {
     const nextValue = Boolean(value);
@@ -268,7 +279,8 @@ export const useUiStore = create((set) => ({
         state.feedback.loading.open === false &&
         state.feedback.loading.message === '' &&
         state.feedback.toast.open === false &&
-        state.feedback.toast.message === ''
+        state.feedback.toast.message === '' &&
+        state.mobileComposerDepth === 0
       ) {
         return state;
       }
@@ -279,6 +291,7 @@ export const useUiStore = create((set) => ({
         publicScreen: null,
         dashboardLogExpanded: nextDashboardLogExpanded,
         feedback: initialFeedbackState,
+        mobileComposerDepth: 0,
       };
     }),
 }));
