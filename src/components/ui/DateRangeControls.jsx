@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Crown, X } from 'lucide-react';
+import { Check, Crown, Scale, X } from 'lucide-react';
 
 import { typography } from '../../styles/typography';
 
@@ -60,20 +60,33 @@ export default function DateRangeControls({
   );
 
   useEffect(() => {
-    setDraftRange({
-      startDate: startDate || '',
-      endDate: endDate || '',
+    const nextStartDate = startDate || '';
+    const nextEndDate = endDate || '';
+
+    setDraftRange((current) => {
+      if (
+        current.startDate === nextStartDate &&
+        current.endDate === nextEndDate
+      ) {
+        return current;
+      }
+
+      return {
+        startDate: nextStartDate,
+        endDate: nextEndDate,
+      };
     });
   }, [endDate, startDate]);
 
   useEffect(() => {
     if (selectedValue && selectedValue !== 'custom') {
       lastCommittedNonCustomValueRef.current = selectedValue;
-      setCustomOpen(false);
+      setCustomOpen((current) => (current ? false : current));
+      return;
     }
 
     if (selectedValue === 'custom') {
-      setCustomOpen(true);
+      setCustomOpen((current) => (current ? current : true));
     }
   }, [selectedValue]);
 
@@ -220,22 +233,30 @@ export default function DateRangeControls({
           </div>
 
           <div style={customFooterRowStyle}>
-            <span style={customFooterTextStyle}>Choose a start and end date</span>
+            <span style={customFooterTextStyle}>
+              Choose a custom date range to update the analysis.
+            </span>
 
             <InlineActionGroup
-              dividerHeight={compactActionIconConfig.dividerHeight}
+              style={customFooterActionsStyle}
               actions={[
                 {
-                  key: 'cancel-custom-range',
+                  key: 'cancel',
                   icon: X,
+                  label: 'Cancel custom date range',
+                  title: 'Cancel',
+                  size: compactActionIconConfig.iconSize,
+                  strokeWidth: compactActionIconConfig.strokeWidth,
                   onClick: handleCancelCustomRange,
-                  title: 'Cancel custom date range',
                 },
                 {
-                  key: 'apply-custom-range',
+                  key: 'apply',
                   icon: Check,
+                  label: 'Apply custom date range',
+                  title: 'Apply',
+                  size: compactActionIconConfig.iconSize,
+                  strokeWidth: compactActionIconConfig.strokeWidth,
                   onClick: handleApplyCustomRange,
-                  title: 'Apply custom date range',
                   disabled: !draftRange.startDate || !draftRange.endDate,
                 },
               ]}
@@ -268,7 +289,7 @@ const optionButtonStyle = {
   width: '100%',
   justifyContent: 'center',
   ...typography.miniCardLabel,
-  color: 'var(--type-color-mini-card-label)',
+  color: 'var(--type-color-button)',
 };
 
 const customFieldLabelTextStyle = {
@@ -298,6 +319,11 @@ const customFooterRowStyle = {
   justifyContent: 'space-between',
   gap: 8,
   flexWrap: 'wrap',
+};
+
+const customFooterActionsStyle = {
+  marginLeft: 'auto',
+  justifySelf: 'flex-end',
 };
 
 const customFooterTextStyle = {
@@ -333,5 +359,3 @@ const rangeSummaryValueStyle = {
   fontWeight: 500,
   lineHeight: 1.1,
 };
-
-// FILE: /src/components/ui/DateRangeControls.jsx

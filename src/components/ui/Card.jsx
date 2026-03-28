@@ -1,20 +1,26 @@
-export default function Card({
-  children,
-  style = {},
-  variant = 'default',
-  padding = 'var(--card-padding-lg)',
-}) {
+import { forwardRef } from 'react';
+
+const Card = forwardRef(function Card(
+  {
+    children,
+    style = {},
+    variant = 'default',
+    padding = 'var(--card-padding-lg)',
+  },
+  ref
+) {
   const variantStyle =
     variant === 'hero'
       ? heroCardStyle
       : variant === 'subtle'
-      ? subtleCardStyle
-      : variant === 'flat'
-      ? flatCardStyle
-      : defaultCardStyle;
+        ? subtleCardStyle
+        : variant === 'flat'
+          ? flatCardStyle
+          : defaultCardStyle;
 
   return (
     <div
+      ref={ref}
       style={{
         ...baseCardStyle,
         ...variantStyle,
@@ -25,7 +31,9 @@ export default function Card({
       {children}
     </div>
   );
-}
+});
+
+export default Card;
 
 const baseCardStyle = {
   width: '100%',

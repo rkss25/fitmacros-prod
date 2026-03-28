@@ -28,7 +28,7 @@ function getManualChunkName(id) {
 export default defineConfig({
   plugins: [react()],
   build: {
-    chunkSizeWarningLimit: 750,
+    chunkSizeWarningLimit: 500,
     rollupOptions: {
       output: {
         manualChunks(id) {

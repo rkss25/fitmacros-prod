@@ -383,6 +383,7 @@ export const useDailyLogStore = create((set, get) => ({
         undefined,
         {
           isPremium,
+          effectiveHistoryDays: options.effectiveHistoryDays,
           templateStateSignature,
         }
       );

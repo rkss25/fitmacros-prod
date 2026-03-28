@@ -122,11 +122,9 @@ export default function ProfileScreen({ mode = 'update' }) {
 
     updateViewportMode();
 
-    window.addEventListener('resize', updateViewportMode);
     window.addEventListener('orientationchange', updateViewportMode);
 
     return () => {
-      window.removeEventListener('resize', updateViewportMode);
       window.removeEventListener('orientationchange', updateViewportMode);
     };
   }, []);
@@ -703,8 +701,8 @@ function ProfileStickySummary({
 
       {!compact ? (
         <div style={supportRowStyle}>
-          {supportItems.map((item) => (
-            <SupportChip key={item.key} {...item} />
+          {supportItems.map(({ key, ...item }) => (
+            <SupportChip key={key} {...item} />
           ))}
         </div>
       ) : null}

@@ -1,8 +1,10 @@
+import { useEffect, useId, useRef } from 'react';
 import { Crown, X } from 'lucide-react';
 
 import Card from '../ui/Card';
 import Button from '../ui/Button';
 import { createTextStyle } from '../../styles/typography';
+import useFocusTrap from '../../lib/hooks/useFocusTrap';
 
 export default function GoPremiumModal({
   open = false,
@@ -11,12 +13,30 @@ export default function GoPremiumModal({
   onClose,
   onConfirm,
 }) {
+  const titleId = useId();
+  const dialogRef = useRef(null);
+
+  useFocusTrap({ enabled: open, containerRef: dialogRef, onClose });
+
+  useEffect(() => {
+    if (!open || typeof document === 'undefined') {
+      return undefined;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
+
   if (!open) {
     return null;
   }
 
   return (
-    <div style={overlayWrapStyle}>
+    <div style={overlayWrapStyle} role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <button
         type="button"
         aria-label="Close premium prompt"
@@ -25,7 +45,7 @@ export default function GoPremiumModal({
         style={backdropStyle}
       />
       <div style={panelWrapStyle}>
-        <Card style={cardStyle} padding="18px">
+        <Card ref={dialogRef} style={cardStyle} padding="18px">
           <button
             type="button"
             data-no-press="true"
@@ -34,7 +54,7 @@ export default function GoPremiumModal({
             aria-label="Close premium prompt"
             title="Close"
           >
-            <X size={16} strokeWidth={2.2} />
+            <X size={18} strokeWidth={2.2} />
           </button>
 
           <div style={badgeStyle}>
@@ -43,7 +63,7 @@ export default function GoPremiumModal({
           </div>
 
           <div style={contentStyle}>
-            <div style={titleStyle}>{title}</div>
+            <div id={titleId} style={titleStyle}>{title}</div>
             <div style={descriptionStyle}>{description}</div>
           </div>
 
@@ -91,17 +111,17 @@ const cardStyle = {
   display: 'grid',
   gap: 14,
   position: 'relative',
-  borderColor: 'color-mix(in srgb, #D4AF37 28%, var(--border))',
+  borderColor: 'color-mix(in srgb, var(--warning) 28%, var(--border))',
   background:
-    'linear-gradient(180deg, color-mix(in srgb, #D4AF37 10%, var(--surface-elevated)) 0%, var(--surface) 100%)',
+    'linear-gradient(180deg, color-mix(in srgb, var(--warning) 10%, var(--surface-elevated)) 0%, var(--surface) 100%)',
 };
 
 const closeButtonStyle = {
   position: 'absolute',
   top: 10,
   right: 10,
-  width: 28,
-  height: 28,
+  width: 44,
+  height: 44,
   borderRadius: 999,
   border: '1px solid var(--divider)',
   background: 'var(--surface)',
@@ -120,9 +140,9 @@ const badgeStyle = {
   minHeight: 28,
   padding: '0 10px',
   borderRadius: 999,
-  background: 'rgba(212, 175, 55, 0.16)',
-  color: '#D4AF37',
-  border: '1px solid rgba(212, 175, 55, 0.24)',
+  background: 'color-mix(in srgb, var(--warning) 16%, transparent)',
+  color: 'var(--orange)',
+  border: '1px solid color-mix(in srgb, var(--warning) 24%, transparent)',
   ...createTextStyle('badge'),
 };
 
@@ -146,3 +166,5 @@ const actionsStyle = {
   flexWrap: 'wrap',
   gap: 8,
 };
+
+// FILE: /src/components/premium/GoPremiumModal.jsx

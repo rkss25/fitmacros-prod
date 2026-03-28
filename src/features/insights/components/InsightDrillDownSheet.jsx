@@ -1,7 +1,9 @@
+import { useId, useRef } from 'react';
 import { X } from 'lucide-react';
 import Button from '../../../components/ui/Button';
 import { createTextStyle } from '../../../styles/typography';
 import InsightChartCard from './InsightChartCard';
+import useFocusTrap from '../../../lib/hooks/useFocusTrap';
 
 function buildSectionText(relatedDiagnosis, chart) {
   if (!relatedDiagnosis) {
@@ -24,6 +26,11 @@ function buildSectionText(relatedDiagnosis, chart) {
 }
 
 export default function InsightDrillDownSheet({ chart, relatedDiagnosis, onClose }) {
+  const titleId = useId();
+  const dialogRef = useRef(null);
+
+  useFocusTrap({ enabled: Boolean(chart), containerRef: dialogRef, onClose });
+
   if (!chart) {
     return null;
   }
@@ -32,11 +39,11 @@ export default function InsightDrillDownSheet({ chart, relatedDiagnosis, onClose
 
   return (
     <div style={backdropStyle} onClick={onClose}>
-      <div style={panelStyle} onClick={(event) => event.stopPropagation()}>
+      <div ref={dialogRef} style={panelStyle} onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div style={headerStyle}>
           <div style={headerCopyStyle}>
             <div style={eyebrowStyle}>Chart report</div>
-            <div style={titleStyle}>{chart.title}</div>
+            <div id={titleId} style={titleStyle}>{chart.title}</div>
             <div style={subtitleStyle}>{chart.question}</div>
           </div>
           <Button variant="ghost" compact onClick={onClose} title="Close detail view">

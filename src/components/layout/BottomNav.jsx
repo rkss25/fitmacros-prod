@@ -1,13 +1,20 @@
 import { typography } from '../../styles/typography';
-import { useUiStore } from '../../stores/uiStore';
+import {
+  useActiveTab,
+  useSetActiveTabAction,
+} from '../../stores/uiStore.selectors';
 import { appTabs } from '../../app/navigation';
 
-export default function BottomNav({ onTabChange }) {
-  const { activeTab, setActiveTab } = useUiStore();
+export default function BottomNav() {
+  const activeTab = useActiveTab();
+  const setActiveTab = useSetActiveTabAction();
 
   function handleTab(tabKey) {
+    if (tabKey === activeTab) {
+      return;
+    }
+
     setActiveTab(tabKey);
-    onTabChange?.(tabKey);
   }
 
   return (

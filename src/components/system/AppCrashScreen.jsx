@@ -5,7 +5,12 @@ export default function AppCrashScreen({
   description = 'fitmacros hit an unexpected problem. You can try again without losing the whole session, or reload the page if the issue keeps happening.',
   scope = 'app',
   onRetry,
-  showReload = true,
+  primaryActionLabel = 'Try again',
+  onSecondaryAction,
+  secondaryActionLabel = '',
+  onTertiaryAction,
+  tertiaryActionLabel = '',
+  supportingText = '',
 }) {
   return (
     <div style={shellStyle} role="alert" aria-live="assertive">
@@ -23,18 +28,32 @@ export default function AppCrashScreen({
 
         <div style={descriptionStyle}>{description}</div>
 
-        <div style={actionsStyle}>
-          <button type="button" onClick={onRetry} style={primaryButtonStyle}>
-            Try again
-          </button>
+        {supportingText ? <div style={supportingTextStyle}>{supportingText}</div> : null}
 
-          {showReload ? (
+        <div style={actionsStyle}>
+          {typeof onRetry === 'function' ? (
+            <button type="button" onClick={onRetry} style={primaryButtonStyle}>
+              {primaryActionLabel}
+            </button>
+          ) : null}
+
+          {typeof onSecondaryAction === 'function' && secondaryActionLabel ? (
             <button
               type="button"
-              onClick={() => window.location.reload()}
+              onClick={onSecondaryAction}
               style={secondaryButtonStyle}
             >
-              Reload app
+              {secondaryActionLabel}
+            </button>
+          ) : null}
+
+          {typeof onTertiaryAction === 'function' && tertiaryActionLabel ? (
+            <button
+              type="button"
+              onClick={onTertiaryAction}
+              style={secondaryButtonStyle}
+            >
+              {tertiaryActionLabel}
             </button>
           ) : null}
         </div>
@@ -87,6 +106,11 @@ const titleStyle = {
 const descriptionStyle = {
   ...typography.bodyLongForm,
   color: 'var(--text-muted)',
+};
+
+const supportingTextStyle = {
+  ...typography.bodySmall,
+  color: 'var(--text-soft)',
 };
 
 const actionsStyle = {

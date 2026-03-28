@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
-import { X } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef } from 'react';
 import Card from './Card';
-import IconButton from './IconButton';
+import Button from './Button';
 import { typography } from '../../styles/typography';
+import useFocusTrap from '../../lib/hooks/useFocusTrap';
+import { isLikelyTouchDevice } from '../../lib/ui/mobileViewport';
 
 export default function BottomComposer({
   open = false,
@@ -15,8 +16,15 @@ export default function BottomComposer({
   variant = 'compact',
   zIndex = 1200,
 }) {
+  const titleId = useId();
+  const dialogRef = useRef(null);
+  const presentation = useAdaptiveComposerPresentation();
+  const isBottomSheet = presentation === 'bottom-sheet';
+
+  useFocusTrap({ enabled: open, containerRef: dialogRef, onClose });
+
   useEffect(() => {
-    if (!open || typeof document === "undefined") {
+    if (!open || typeof document === 'undefined') {
       return undefined;
     }
 
@@ -46,30 +54,35 @@ export default function BottomComposer({
       data-bottom-composer-root="true"
       style={{ ...viewportStyle, zIndex }}
       aria-modal="true"
+      aria-labelledby={titleId}
       role="dialog"
     >
       <div style={backdropStyle} onClick={onClose} />
-      <div style={railStyle}>
+      <div style={isBottomSheet ? railStyle : centeredRailStyle}>
         <Card
+          ref={dialogRef}
           padding="0"
           style={{
             ...sheetStyle,
-            width: `min(calc(100vw - 20px), ${width})`,
+            ...(isBottomSheet ? bottomSheetStyle : centeredSheetStyle),
+            width: isBottomSheet
+              ? `min(calc(100vw - 20px), ${width})`
+              : `min(calc(100vw - 28px), ${width})`,
             maxHeight:
               variant === 'config'
                 ? 'min(84vh, calc(var(--visual-viewport-height) - var(--header-offset-height) - 16px))'
                 : 'min(78vh, calc(var(--visual-viewport-height) - var(--header-offset-height) - 16px))',
           }}
         >
-          <div style={handleWrapStyle}>
+          {isBottomSheet ? <div style={handleWrapStyle}>
             <div style={handleStyle} />
-          </div>
+          </div> : null}
           <div style={headerStyle}>
             <div style={headerCopyStyle}>
-              {title ? <div style={titleStyle}>{title}</div> : null}
+              {title ? <div id={titleId} style={titleStyle}>{title}</div> : <div id={titleId} style={visuallyHiddenStyle}>Dialog</div>}
               {subtitle ? <div style={subtitleStyle}>{subtitle}</div> : null}
             </div>
-            <IconButton icon={X} onClick={onClose} title="Close" size={16} strokeWidth={2.2} />
+            <Button variant="compactUtility" onClick={onClose} title="Close">Close</Button>
           </div>
           <div style={bodyStyle}>{children}</div>
           {footer ? <div style={footerStyle}>{footer}</div> : null}
@@ -77,6 +90,17 @@ export default function BottomComposer({
       </div>
     </div>
   );
+}
+
+
+function useAdaptiveComposerPresentation() {
+  return useMemo(() => {
+    if (typeof window === 'undefined') {
+      return 'bottom-sheet';
+    }
+
+    return isLikelyTouchDevice() ? 'bottom-sheet' : 'centered';
+  }, []);
 }
 
 const viewportStyle = {
@@ -108,6 +132,16 @@ const railStyle = {
   pointerEvents: 'none',
 };
 
+const centeredRailStyle = {
+  position: 'relative',
+  height: '100%',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  padding: '18px 14px',
+  pointerEvents: 'none',
+};
+
 const sheetStyle = {
   pointerEvents: 'auto',
   display: 'grid',
@@ -115,6 +149,14 @@ const sheetStyle = {
   overflow: 'hidden',
   borderRadius: '22px',
   boxShadow: '0 24px 60px rgba(15, 23, 42, 0.24)',
+};
+
+const bottomSheetStyle = {
+  alignSelf: 'end',
+};
+
+const centeredSheetStyle = {
+  alignSelf: 'center',
 };
 
 const handleWrapStyle = {
@@ -169,4 +211,16 @@ const footerStyle = {
   padding: '12px 14px calc(max(var(--safe-area-bottom), 8px) + 6px)',
   background: 'color-mix(in srgb, var(--surface-elevated) 96%, transparent)',
   borderTop: '1px solid var(--divider)',
+};
+
+const visuallyHiddenStyle = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  padding: 0,
+  margin: -1,
+  overflow: 'hidden',
+  clip: 'rect(0, 0, 0, 0)',
+  whiteSpace: 'nowrap',
+  border: 0,
 };

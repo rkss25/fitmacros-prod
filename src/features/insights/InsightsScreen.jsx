@@ -99,7 +99,13 @@ export default function InsightsScreen() {
     return getInclusiveDayCount(startDate, endDate);
   }, [filteredHistoryDays.length, normalizedDateRange]);
 
-  const analytics = getInsightsAnalytics({ historyDays: filteredHistoryDays, activeTarget, selectedPeriodDays });
+  const analytics = useMemo(() => {
+    return getInsightsAnalytics({
+      historyDays: filteredHistoryDays,
+      activeTarget,
+      selectedPeriodDays,
+    });
+  }, [activeTarget, filteredHistoryDays, selectedPeriodDays]);
 
   const rangeSummary = useMemo(() => getDateRangeSummary(normalizedDateRange.startDate, normalizedDateRange.endDate), [normalizedDateRange]);
 

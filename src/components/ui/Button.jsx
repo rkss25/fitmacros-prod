@@ -3,6 +3,8 @@ import { typography } from '../../styles/typography';
 
 import {
   compactSecondaryButtonStyle,
+  compactUtilityButtonStyle,
+  sharedCompactUtilitySurfaceButtonStyle,
   sharedSurfaceButtonStyle,
 } from './sharedButtonStyles';
 
@@ -17,6 +19,7 @@ export default function Button({
   compact = false,
   style = {},
   title,
+  ...restProps
 }) {
   const { hovered, pressed, interactionHandlers } = useInteractiveSurfaceState({ disabled });
 
@@ -27,7 +30,9 @@ export default function Button({
         ? ghostButtonStyle
         : variant === 'premium'
           ? premiumButtonStyle
-          : primaryButtonStyle;
+          : variant === 'compactUtility'
+            ? compactUtilitySurfaceButtonStyle
+            : primaryButtonStyle;
 
   const interactiveStyle =
     !disabled && variant === 'secondary'
@@ -36,7 +41,13 @@ export default function Button({
         : hovered
           ? secondaryButtonHoverStyle
           : null
-      : null;
+      : !disabled && variant === 'compactUtility'
+        ? pressed
+          ? compactUtilityButtonPressedStyle
+          : hovered
+            ? compactUtilityButtonHoverStyle
+            : null
+        : null;
 
   return (
     <button
@@ -45,11 +56,13 @@ export default function Button({
       disabled={disabled}
       data-no-press={noPressEffect ? 'true' : 'false'}
       {...interactionHandlers}
+      {...restProps}
       title={title}
       style={{
         ...baseButtonStyle,
         width: fullWidth ? '100%' : 'auto',
         ...(compact ? compactSecondaryButtonStyle : null),
+        ...(variant === 'compactUtility' ? compactUtilityButtonStyle : null),
         ...variantStyle,
         ...interactiveStyle,
         ...(disabled ? disabledButtonStyle : null),
@@ -136,4 +149,20 @@ const disabledButtonStyle = {
   borderColor: 'var(--divider)',
   opacity: 0.72,
   boxShadow: 'none',
+};
+
+const compactUtilitySurfaceButtonStyle = {
+  ...sharedCompactUtilitySurfaceButtonStyle,
+};
+
+const compactUtilityButtonHoverStyle = {
+  background: 'color-mix(in srgb, var(--accent) 8%, var(--surface-strong))',
+  borderColor: 'color-mix(in srgb, var(--accent) 30%, var(--divider))',
+  boxShadow: '0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent) inset, var(--shadow-sm)',
+};
+
+const compactUtilityButtonPressedStyle = {
+  background: 'color-mix(in srgb, var(--accent) 12%, var(--surface-strong))',
+  borderColor: 'color-mix(in srgb, var(--accent) 38%, var(--divider))',
+  boxShadow: '0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent) inset, var(--shadow-sm)',
 };

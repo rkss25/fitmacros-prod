@@ -2,6 +2,7 @@ import HelperTooltip, {
   PRODUCT_INLINE_HELPER_TOOLTIP_PROPS,
 } from './HelperTooltip';
 import ComposerActionBar from './ComposerActionBar';
+import MacroSplitPreview from './MacroSplitPreview';
 import { typography } from '../../styles/typography';
 import {
   formFieldBlockStyle,
@@ -148,6 +149,12 @@ export default function MealComposerForm({
             />
           </FieldBlock>
         </div>
+
+        <MacroSplitPreview
+          form={form}
+          title="Macro split"
+          subtitle={`${recommendedCalories} kcal from entered macros`}
+        />
 
         <div style={metaRowGridStyle}>
           <div style={metaLeftCellStyle}>

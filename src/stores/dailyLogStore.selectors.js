@@ -419,3 +419,11 @@ export function useSaveDayAdjustmentAction() {
 }
 
 // FILE: /src/stores/dailyLogStore.selectors.js
+
+export function useClearDailyLogAction() {
+  return useDailyLogStore((state) => state.clearDailyLog);
+}
+
+export function useReconcileAutoLogsAction() {
+  return useDailyLogStore((state) => state.reconcileAutoLogs);
+}

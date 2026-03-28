@@ -91,6 +91,15 @@ function getPlaceholderFirebaseConfigKeys(env) {
   );
 }
 
+function resolveClientPreviewBilling(value, appEnv) {
+  const requested = normalizeBoolean(value, appEnv !== 'production');
+
+  return {
+    requested,
+    enabled: appEnv === 'production' ? false : requested,
+  };
+}
+
 function readBrowserHostname(environment = globalThis) {
   return normalizeText(
     environment?.window?.location?.hostname || environment?.location?.hostname
@@ -139,9 +148,9 @@ export function buildRuntimeConfig(env = import.meta.env, environment = globalTh
   const missingFirebaseConfigKeys = getMissingFirebaseConfigKeys(env);
   const placeholderFirebaseConfigKeys = getPlaceholderFirebaseConfigKeys(env);
   const useEmulators = normalizeBoolean(env.VITE_FIREBASE_USE_EMULATORS);
-  const allowClientPreviewBilling = normalizeBoolean(
+  const clientPreviewBilling = resolveClientPreviewBilling(
     env.VITE_ENABLE_CLIENT_PREVIEW_BILLING,
-    appEnv !== 'production'
+    appEnv
   );
 
   return {
@@ -177,7 +186,8 @@ export function buildRuntimeConfig(env = import.meta.env, environment = globalTh
       placeholderConfigKeys: placeholderFirebaseConfigKeys,
     },
     billing: {
-      allowClientPreviewBilling,
+      allowClientPreviewBilling: clientPreviewBilling.enabled,
+      requestedClientPreviewBilling: clientPreviewBilling.requested,
     },
     observability: {
       analyticsDebug: normalizeBoolean(env.VITE_ANALYTICS_DEBUG),
@@ -215,7 +225,7 @@ export function getRuntimeConfigIssues(config = runtimeConfig) {
     issues.push('Firebase emulators must not be enabled in production.');
   }
 
-  if (config.app.isProduction && config.billing.allowClientPreviewBilling) {
+  if (config.app.isProduction && config.billing.requestedClientPreviewBilling) {
     issues.push(
       'Client preview billing must be disabled in production until backend entitlements are live.'
     );

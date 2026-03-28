@@ -100,12 +100,14 @@ export async function runResilientRead({
   const requestKey = buildRequestKey(operationName, dedupeKeyParts);
 
   if (inFlightReads.has(requestKey)) {
-    logInfo('Reusing in-flight resilient read request.', {
-      area: 'network',
-      action: 'dedupe_read_request',
-      operationName,
-      requestKey,
-    });
+    if (import.meta.env.DEV) {
+      logInfo('Reusing in-flight resilient read request.', {
+        area: 'network',
+        action: 'dedupe_read_request',
+        operationName,
+        requestKey,
+      });
+    }
 
     return inFlightReads.get(requestKey);
   }

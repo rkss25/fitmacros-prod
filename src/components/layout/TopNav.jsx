@@ -2,10 +2,10 @@ import { Bell, Crown } from 'lucide-react';
 
 import RoundIconButton from '../ui/RoundIconButton';
 import { typography } from '../../styles/typography';
-import { useUiStore } from '../../stores/uiStore';
+import { useSetActiveTabAction } from '../../stores/uiStore.selectors';
 
 export default function TopNav() {
-  const setActiveTab = useUiStore((state) => state.setActiveTab);
+  const setActiveTab = useSetActiveTabAction();
 
   return (
     <header className="fitmacros-top-nav" style={fixedHeaderStyle}>

@@ -245,7 +245,7 @@ export const typographyRoles = freezeStyleMap({
     color: 'var(--type-color-list-secondary)',
   },
   miniCardLabel: {
-    fontSize: '10px',
+    fontSize: 'var(--type-size-caption)',
     fontWeight: 'var(--type-weight-eyebrow)',
     lineHeight: 'var(--line-height-tight)',
     letterSpacing: 'var(--tracking-wide)',
@@ -280,7 +280,7 @@ export const typographyRoles = freezeStyleMap({
     color: 'var(--type-color-eyebrow)',
   },
   badgeCompact: {
-    fontSize: '10px',
+    fontSize: 'var(--type-size-caption)',
     fontWeight: 'var(--font-weight-bold)',
     lineHeight: 'var(--line-height-tight)',
     letterSpacing: 'var(--tracking-xwide)',

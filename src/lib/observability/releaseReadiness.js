@@ -9,7 +9,9 @@ export function buildReleaseReadinessSnapshot(extra = {}) {
     appEnv: runtimeConfig.app.env,
     appVersion: runtimeConfig.app.version,
     online: isOnline(),
-    remoteObservabilityEnabled: Boolean(runtimeConfig.observability.ingestUrl),
+    remoteObservabilityEnabled:
+      Boolean(runtimeConfig.observability.ingestUrl) ||
+      Boolean(runtimeConfig.observability.sentryDsn),
     analyticsDebug: Boolean(runtimeConfig.observability.analyticsDebug),
     runtimeConfigIssues: getRuntimeConfigIssues(runtimeConfig),
     capturedAt: new Date().toISOString(),

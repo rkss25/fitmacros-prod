@@ -1,10 +1,27 @@
+import { runtimeConfig } from '../config/runtimeConfig';
 import {
   getObservabilityRecords,
   publishObservabilityRecord,
 } from './transport';
 
+function shouldWriteToConsole(level, context = {}) {
+  if (runtimeConfig.app.isProduction || typeof console === 'undefined') {
+    return false;
+  }
+
+  if (context.forceConsole === true) {
+    return true;
+  }
+
+  if (level === 'error') {
+    return true;
+  }
+
+  return Boolean(runtimeConfig.observability.analyticsDebug);
+}
+
 function writeToConsole(level, entry) {
-  if (typeof console === 'undefined') {
+  if (!shouldWriteToConsole(level, entry.context)) {
     return;
   }
 

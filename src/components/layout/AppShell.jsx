@@ -1,137 +1,126 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useEffect, useMemo } from 'react';
 
-import DashboardScreen from '../../features/dashboard/DashboardScreen';
-import CenteredLoader from '../ui/CenteredLoader';
 import TopNav from './TopNav';
 import BottomNav from './BottomNav';
 import ContentFrame from './ContentFrame';
-import { useActiveTab } from '../../stores/uiStore.selectors';
+import CenteredLoader from '../ui/CenteredLoader';
+import {
+  useActiveTab,
+} from '../../stores/uiStore.selectors';
 
-const HistoryScreen = lazy(() =>
+function lazyWithPreload(factory) {
+  const Component = lazy(factory);
+  Component.preload = factory;
+  return Component;
+}
+
+const DashboardScreen = lazyWithPreload(() =>
+  import('../../features/dashboard/DashboardScreen')
+);
+const HistoryScreen = lazyWithPreload(() =>
   import('../../features/history/HistoryScreen')
 );
-const QuickLogScreen = lazy(() =>
+const QuickLogScreen = lazyWithPreload(() =>
   import('../../features/quick-log/QuickLogScreen')
 );
-const InsightsScreen = lazy(() =>
+const InsightsScreen = lazyWithPreload(() =>
   import('../../features/insights/InsightsScreen')
 );
-const FoodLibraryScreen = lazy(() =>
+const FoodLibraryScreen = lazyWithPreload(() =>
   import('../../features/templates/FoodLibraryScreen')
 );
-const ProfileScreen = lazy(() =>
+const ProfileScreen = lazyWithPreload(() =>
   import('../../features/profile/ProfileScreen')
 );
-const ProjectionSimulatorScreen = lazy(() =>
+const ProjectionSimulatorScreen = lazyWithPreload(() =>
   import('../../features/projection/ProjectionSimulatorScreen')
 );
-const MoreScreen = lazy(() => import('../../features/more/MoreScreen'));
-const NotificationsScreen = lazy(() =>
+const MoreScreen = lazyWithPreload(() =>
+  import('../../features/more/MoreScreen')
+);
+const NotificationsScreen = lazyWithPreload(() =>
   import('../../features/notifications/NotificationsScreen')
 );
-const PremiumPlansScreen = lazy(() =>
+const PremiumPlansScreen = lazyWithPreload(() =>
   import('../../features/premium/PremiumPlansScreen')
 );
-const AboutScreen = lazy(() => import('../../features/public/AboutScreen'));
-const CareersScreen = lazy(() => import('../../features/public/CareersScreen'));
-const ContactScreen = lazy(() => import('../../features/public/ContactScreen'));
-const FaqScreen = lazy(() => import('../../features/public/FaqScreen'));
-const SupportCenterScreen = lazy(() =>
-  import('../../features/public/SupportCenterScreen')
-);
-const TroubleshootingScreen = lazy(() =>
-  import('../../features/public/TroubleshootingScreen')
-);
-const DeleteAccountScreen = lazy(() =>
-  import('../../features/public/DeleteAccountScreen')
-);
-const StatusScreen = lazy(() => import('../../features/public/StatusScreen'));
-const TermsScreen = lazy(() => import('../../features/legal/TermsScreen'));
-const PrivacyScreen = lazy(() => import('../../features/legal/PrivacyScreen'));
 
-const screenMap = {
+const screenByTab = {
   dashboard: DashboardScreen,
   history: HistoryScreen,
   quickLog: QuickLogScreen,
   insights: InsightsScreen,
+  more: MoreScreen,
   templates: FoodLibraryScreen,
   profile: ProfileScreen,
-  projectionSimulator: ProjectionSimulatorScreen,
-  more: MoreScreen,
-  notifications: NotificationsScreen,
   premium: PremiumPlansScreen,
-  about: AboutScreen,
-  careers: CareersScreen,
-  contact: ContactScreen,
-  faq: FaqScreen,
-  support: SupportCenterScreen,
-  troubleshooting: TroubleshootingScreen,
-  deleteAccount: DeleteAccountScreen,
-  status: StatusScreen,
-  terms: TermsScreen,
-  privacy: PrivacyScreen,
+  notifications: NotificationsScreen,
+  projectionSimulator: ProjectionSimulatorScreen,
 };
 
-const preloaders = {
-  history: () => import('../../features/history/HistoryScreen'),
-  quickLog: () => import('../../features/quick-log/QuickLogScreen'),
-  insights: () => import('../../features/insights/InsightsScreen'),
-  templates: () => import('../../features/templates/FoodLibraryScreen'),
-  profile: () => import('../../features/profile/ProfileScreen'),
-  projectionSimulator: () =>
-    import('../../features/projection/ProjectionSimulatorScreen'),
-  more: () => import('../../features/more/MoreScreen'),
-  notifications: () =>
-    import('../../features/notifications/NotificationsScreen'),
-  premium: () => import('../../features/premium/PremiumPlansScreen'),
-  about: () => import('../../features/public/AboutScreen'),
-  careers: () => import('../../features/public/CareersScreen'),
-  contact: () => import('../../features/public/ContactScreen'),
-  faq: () => import('../../features/public/FaqScreen'),
-  support: () => import('../../features/public/SupportCenterScreen'),
-  troubleshooting: () => import('../../features/public/TroubleshootingScreen'),
-  deleteAccount: () => import('../../features/public/DeleteAccountScreen'),
-  status: () => import('../../features/public/StatusScreen'),
-  terms: () => import('../../features/legal/TermsScreen'),
-  privacy: () => import('../../features/legal/PrivacyScreen'),
+const contextualPreloadTabsByTab = {
+  dashboard: ['quickLog', 'history'],
+  history: ['dashboard', 'quickLog'],
+  quickLog: ['dashboard', 'history', 'templates'],
+  insights: ['dashboard', 'history', 'projectionSimulator'],
+  more: ['profile', 'premium'],
+  templates: ['quickLog', 'dashboard'],
+  profile: ['more', 'premium'],
+  premium: ['more', 'dashboard'],
+  notifications: ['more', 'dashboard'],
+  projectionSimulator: ['insights', 'dashboard'],
 };
 
 export default function AppShell({ forcedTab = null }) {
   const activeTab = useActiveTab();
   const resolvedTab = forcedTab ?? activeTab;
-  const ActiveScreen = screenMap[resolvedTab] || DashboardScreen;
+
+  const ActiveScreen = useMemo(() => {
+    return screenByTab[resolvedTab] || DashboardScreen;
+  }, [resolvedTab]);
 
   useEffect(() => {
-    if (typeof window === 'undefined') {
+    const preloadTargets = contextualPreloadTabsByTab[resolvedTab] || [];
+
+    if (!preloadTargets.length) {
       return undefined;
     }
 
     const preloadScreens = () => {
-      Object.values(preloaders).forEach((preload) => {
-        preload().catch(() => {});
+      preloadTargets.forEach((tabKey) => {
+        screenByTab[tabKey]?.preload?.();
       });
     };
 
-    if (typeof window.requestIdleCallback === 'function') {
-      const callbackId = window.requestIdleCallback(preloadScreens, {
-        timeout: 1200,
-      });
-      return () => window.cancelIdleCallback?.(callbackId);
+    if (typeof window === 'undefined') {
+      preloadScreens();
+      return undefined;
     }
 
-    const timeoutId = window.setTimeout(preloadScreens, 600);
-    return () => window.clearTimeout(timeoutId);
-  }, []);
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleHandle = window.requestIdleCallback(preloadScreens, {
+        timeout: 900,
+      });
+
+      return () => {
+        window.cancelIdleCallback?.(idleHandle);
+      };
+    }
+
+    const timeoutHandle = window.setTimeout(preloadScreens, 200);
+
+    return () => {
+      window.clearTimeout(timeoutHandle);
+    };
+  }, [resolvedTab]);
 
   return (
     <div style={shellStyle}>
       <TopNav />
 
       <ContentFrame>
-        <Suspense
-          fallback={<CenteredLoader fullScreen={false} minHeight={220} />}
-        >
-          <ActiveScreen />
+        <Suspense fallback={<CenteredLoader fullScreen />}>
+          <ActiveScreen key={resolvedTab} />
         </Suspense>
       </ContentFrame>
 

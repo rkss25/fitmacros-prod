@@ -73,3 +73,34 @@ export async function saveInitialOnboardingRecord(uid, recordInput) {
     },
   });
 }
+
+
+export async function getOnboardingReport(uid, reportId = INITIAL_ONBOARDING_RECORD_ID) {
+  if (!uid) {
+    return null;
+  }
+
+  return runResilientRead({
+    operationName: 'get_onboarding_report',
+    dedupeKeyParts: [uid, reportId],
+    fallbackMessage: 'Unable to load your onboarding report right now.',
+    allowFallbackOnNetworkError: true,
+    fallbackValue: null,
+    action: async () => {
+      const snap = await getDoc(buildOnboardingRecordRef(uid, reportId));
+
+      if (!snap.exists()) {
+        return null;
+      }
+
+      return normalizeOnboardingRecordForRead({
+        id: snap.id,
+        ...snap.data(),
+      });
+    },
+  });
+}
+
+export async function getLatestOnboardingReport(uid) {
+  return getOnboardingReport(uid, INITIAL_ONBOARDING_RECORD_ID);
+}

@@ -57,3 +57,6 @@ export function useCompleteOnboardingAction() {
 export function useClearProfileErrorAction() {
   return useProfileStore((state) => state.clearProfileError);
 }
+export function useClearProfileAction() {
+  return useProfileStore((state) => state.clearProfile);
+}

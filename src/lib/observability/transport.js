@@ -1,5 +1,6 @@
 import { runtimeConfig } from '../config/runtimeConfig';
 import { buildObservabilityContext } from './context';
+import { captureObservabilityRecord } from './sentry';
 
 const OBSERVABILITY_RECORDS_KEY = '__fitmacrosObservabilityRecords';
 const MAX_OBSERVABILITY_RECORDS = 1000;
@@ -95,6 +96,7 @@ export function publishObservabilityRecord(type, payload = {}, context = {}) {
 
   persistRecord(record);
   sendToRemoteSink(record);
+  captureObservabilityRecord(record);
 
   return record;
 }

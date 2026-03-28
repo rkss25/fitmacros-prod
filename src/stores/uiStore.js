@@ -1,20 +1,32 @@
 import { create } from 'zustand';
+import { safeReadStoredValue, safeWriteStoredValue } from '../lib/runtime/storageGuards';
+import { isValidTheme } from '../lib/runtime/stateValidation';
 
-function readStoredValue(key) {
-  if (typeof window === 'undefined') return '';
-
-  return window.localStorage.getItem(key) || '';
+function readStoredValue(key, options = {}) {
+  return safeReadStoredValue(key, {
+    fallback: '',
+    context: {
+      storeName: 'uiStore',
+    },
+    ...options,
+  });
 }
 
 function writeStoredValue(key, value) {
-  if (typeof window === 'undefined') return;
-
-  window.localStorage.setItem(key, value);
+  return safeWriteStoredValue(key, value, {
+    context: {
+      storeName: 'uiStore',
+    },
+  });
 }
 
 function getInitialTheme() {
-  const stored = readStoredValue('theme');
-  return stored === 'light' ? 'light' : 'dark';
+  return readStoredValue('theme', {
+    fallback: 'dark',
+    validate: isValidTheme,
+  }) === 'light'
+    ? 'light'
+    : 'dark';
 }
 
 function getInitialDashboardLogExpanded() {
@@ -23,8 +35,33 @@ function getInitialDashboardLogExpanded() {
   return true;
 }
 
+function normalizeFeedbackMessage(message) {
+  if (message == null) return '';
+  if (typeof message === 'string') return message.trim();
+  if (typeof message === 'number' || typeof message === 'boolean') return String(message).trim();
+  if (typeof message === 'object') {
+    const candidate =
+      typeof message.message === 'string'
+        ? message.message
+        : typeof message.label === 'string'
+        ? message.label
+        : typeof message.title === 'string'
+        ? message.title
+        : '';
+    if (candidate) return candidate.trim();
+
+    try {
+      return JSON.stringify(message).trim();
+    } catch (_error) {
+      return '';
+    }
+  }
+
+  return String(message).trim();
+}
+
 function normalizeResolvedMessage(variant, message) {
-  const raw = String(message || '').trim();
+  const raw = normalizeFeedbackMessage(message);
   const lower = raw.toLowerCase();
   if (!raw) return raw;
 
@@ -55,6 +92,10 @@ function normalizeResolvedMessage(variant, message) {
   return raw;
 }
 
+function resolveMoreContextForTab(tab, currentMoreContextScreen) {
+  return tab === 'more' ? currentMoreContextScreen : null;
+}
+
 const initialFeedbackState = {
   loading: { open: false, message: '' },
   toast: { open: false, variant: 'info', message: '', duration: 2200, id: 0 },
@@ -68,16 +109,82 @@ export const useUiStore = create((set) => ({
   dashboardLogExpanded: getInitialDashboardLogExpanded(),
   feedback: initialFeedbackState,
 
-  setActiveTab: (tab) => set({ activeTab: tab, moreContextScreen: tab === 'more' ? null : null }),
-  openMoreContextScreen: (screenKey) => set({ activeTab: 'more', moreContextScreen: screenKey || null }),
-  setPublicScreen: (screenKey) => set({ publicScreen: screenKey || null }),
-  resetMoreContextScreen: () => set({ moreContextScreen: null }),
-  resetPublicScreen: () => set({ publicScreen: null }),
+  setActiveTab: (tab) =>
+    set((state) => {
+      const nextTab = tab || 'dashboard';
+      const nextMoreContextScreen = resolveMoreContextForTab(
+        nextTab,
+        state.moreContextScreen
+      );
+
+      if (
+        state.activeTab === nextTab &&
+        state.moreContextScreen === nextMoreContextScreen
+      ) {
+        return state;
+      }
+
+      return {
+        activeTab: nextTab,
+        moreContextScreen: nextMoreContextScreen,
+      };
+    }),
+
+  openMoreContextScreen: (screenKey) =>
+    set((state) => {
+      const nextScreen = screenKey || null;
+
+      if (
+        state.activeTab === 'more' &&
+        state.moreContextScreen === nextScreen
+      ) {
+        return state;
+      }
+
+      return {
+        activeTab: 'more',
+        moreContextScreen: nextScreen,
+      };
+    }),
+
+  setPublicScreen: (screenKey) =>
+    set((state) => {
+      const nextScreen = screenKey || null;
+      if (state.publicScreen === nextScreen) {
+        return state;
+      }
+
+      return { publicScreen: nextScreen };
+    }),
+
+  resetMoreContextScreen: () =>
+    set((state) => {
+      if (state.moreContextScreen == null) {
+        return state;
+      }
+
+      return { moreContextScreen: null };
+    }),
+
+  resetPublicScreen: () =>
+    set((state) => {
+      if (state.publicScreen == null) {
+        return state;
+      }
+
+      return { publicScreen: null };
+    }),
 
   setDashboardLogExpanded: (value) => {
     const nextValue = Boolean(value);
     writeStoredValue('dashboard-log-expanded', String(nextValue));
-    set({ dashboardLogExpanded: nextValue });
+    set((state) => {
+      if (state.dashboardLogExpanded === nextValue) {
+        return state;
+      }
+
+      return { dashboardLogExpanded: nextValue };
+    });
   },
 
   toggleTheme: () =>
@@ -91,7 +198,7 @@ export const useUiStore = create((set) => ({
     set((state) => ({
       feedback: {
         ...state.feedback,
-        loading: { open: true, message },
+        loading: { open: true, message: normalizeFeedbackMessage(message) },
         toast: { ...state.feedback.toast, open: false, message: '' },
       },
     })),
@@ -102,13 +209,23 @@ export const useUiStore = create((set) => ({
     })),
 
   showFeedbackToast: ({ variant = 'info', message = '', duration = 2200 }) =>
-    set((state) => ({
-      feedback: {
-        ...state.feedback,
-        loading: { open: false, message: '' },
-        toast: { open: Boolean(message), variant, message, duration, id: state.feedback.toast.id + 1 },
-      },
-    })),
+    set((state) => {
+      const normalizedMessage = normalizeFeedbackMessage(message);
+
+      return {
+        feedback: {
+          ...state.feedback,
+          loading: { open: false, message: '' },
+          toast: {
+            open: Boolean(normalizedMessage),
+            variant,
+            message: normalizedMessage,
+            duration,
+            id: state.feedback.toast.id + 1,
+          },
+        },
+      };
+    }),
 
   resolveFeedback: ({ variant = 'success', message = '', duration = 2200 }) =>
     set((state) => ({
@@ -140,11 +257,33 @@ export const useUiStore = create((set) => ({
     })),
 
   resetUi: () =>
-    set({
-      activeTab: 'dashboard',
-      moreContextScreen: null,
-      publicScreen: null,
-      dashboardLogExpanded: getInitialDashboardLogExpanded(),
-      feedback: initialFeedbackState,
+    set((state) => {
+      const nextDashboardLogExpanded = getInitialDashboardLogExpanded();
+
+      if (
+        state.activeTab === 'dashboard' &&
+        state.moreContextScreen == null &&
+        state.publicScreen == null &&
+        state.dashboardLogExpanded === nextDashboardLogExpanded &&
+        state.feedback.loading.open === false &&
+        state.feedback.loading.message === '' &&
+        state.feedback.toast.open === false &&
+        state.feedback.toast.message === ''
+      ) {
+        return state;
+      }
+
+      return {
+        activeTab: 'dashboard',
+        moreContextScreen: null,
+        publicScreen: null,
+        dashboardLogExpanded: nextDashboardLogExpanded,
+        feedback: initialFeedbackState,
+      };
     }),
 }));
+
+
+export function resetUiStoreToSafeState() {
+  useUiStore.getState().resetUi();
+}

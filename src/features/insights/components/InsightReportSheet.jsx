@@ -1,22 +1,28 @@
+import { useId, useRef } from 'react';
 import { X } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import Button from '../../../components/ui/Button';
 import Card from '../../../components/ui/Card';
 import { createTextStyle } from '../../../styles/typography';
 import InsightMasterChartCard from './InsightMasterChartCard';
+import useFocusTrap from '../../../lib/hooks/useFocusTrap';
 
 export default function InsightReportSheet({ chart, onClose }) {
+  const titleId = useId();
+  const dialogRef = useRef(null);
+
+  useFocusTrap({ enabled: Boolean(chart), containerRef: dialogRef, onClose });
+
   if (!chart || typeof document === 'undefined') {
     return null;
   }
 
   return createPortal(
     <div style={backdropStyle} onClick={onClose}>
-      <div style={sheetStyle} onClick={(event) => event.stopPropagation()}>
+      <div ref={dialogRef} style={sheetStyle} onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div style={headerStyle}>
           <div style={headerCopyStyle}>
             <div style={createTextStyle('eyebrow', { color: 'var(--text-soft-ui)' })}>Insight report</div>
-            <div style={createTextStyle('pageTitle', { fontSize: '1.1rem', lineHeight: 1.1 })}>{chart.report?.title || chart.title}</div>
+            <div id={titleId} style={createTextStyle('pageTitle', { fontSize: '1.1rem', lineHeight: 1.1 })}>{chart.report?.title || chart.title}</div>
           </div>
           <button type="button" onClick={onClose} style={closeButtonStyle} aria-label="Close report">
             <X size={18} />
@@ -89,7 +95,7 @@ const headerStyle = {
 };
 
 const headerCopyStyle = { display: 'grid', gap: 2 };
-const closeButtonStyle = { width: 36, height: 36, borderRadius: 999, border: '1px solid var(--border)', background: 'var(--surface-elevated)', color: 'var(--text-primary)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' };
+const closeButtonStyle = { width: 44, height: 44, borderRadius: 999, border: '1px solid var(--border)', background: 'var(--surface-elevated)', color: 'var(--text-primary)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' };
 const bodyStyle = { overflowY: 'auto', display: 'grid', gap: 12, padding: 18 };
 const sectionCardStyle = { display: 'grid', gap: 14, padding: 16 };
 const sectionStyle = { display: 'grid', gap: 4 };

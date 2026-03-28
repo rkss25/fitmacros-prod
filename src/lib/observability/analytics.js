@@ -1,3 +1,4 @@
+import { runtimeConfig } from '../config/runtimeConfig';
 import { buildBaseEventPayload } from './eventCatalog';
 import { logInfo, logWarn } from './logger';
 import {
@@ -36,7 +37,13 @@ export function trackEvent(name, payload = {}) {
   publishObservabilityRecord('analytics', event, {
     eventName: name,
   });
-  logInfo(`Analytics event: ${name}`, event);
+
+  if (runtimeConfig.observability.analyticsDebug) {
+    logInfo(`Analytics event: ${name}`, {
+      ...event,
+      forceConsole: true,
+    });
+  }
   return event;
 }
 

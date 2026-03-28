@@ -70,29 +70,8 @@
 
 - Refactored shared text-entry control sizing for iOS Safari stability. Added shared text/select control classes, moved interactive field sizing onto `--type-size-control-input`, and migrated all live JSX input/select surfaces using shared control styles so text/search/number/date/select fields share one mobile-safe non-zoom path.
 
-- Refined bottom composer behavior for mobile keyboard usage: stopped double keyboard offsetting, locked background scroll while open, and standardized circular async icon actions for composer footers and inline log/delete controls.
-- Migrated Quick Log recent/templates inline logging, Today delete, and template menu log feedback to the shared icon-state pattern (idle, spinner, success) without changing backend logic.
 
-- Fixed History regression after composer/action-state refinement by restoring the shared Button import in HistoryScreen.
-- Extended template action-menu trigger transitions to cover template delete as well as template log.
-
-## 2026-03-26 — shared composer and icon-action normalization
-- Unified composer action controls onto one shared action bar so Quick Add, History Adjustment, and Template Auto-log now use the same close/cancel/confirm button treatment.
-- Normalized shared icon buttons to one subtle circular border system with shared hover/press feedback, removing mixed plain/boxed/circular drift across composer and row action surfaces.
-- Reworked History adjustment row to reuse the shared food-entry row layout, removed the highlighted special card styling, and moved edit/delete into the row menu trigger.
-- Added shared deferred-removal behavior for Today, History, and Template delete flows so delete now shows spinner → check before removal.
-- Replaced calendar-style sort affordances in Today/History/Templates with the simpler up-down sort icon.
-
-- Quick Log section sort actions now use the same shared up/down sort icon treatment as Today, History, and Templates to avoid local icon drift.
-
-
-## 2026-03-27 — onboarding flow restructuring
-- Replaced the first-run single-card setup workspace with a dedicated step-based onboarding flow that stages profile, metabolism, target, calorie, and tab-orientation decisions across separate screens.
-- Preserved the existing profile and macro calculation logic while moving the experience into a narrative flow with a stable action rail, progress indicator, and keyboard-safe mobile spacing.
-- Added an immutable onboarding baseline record so the user's original starting profile remains visible later in Profile without being overwritten by normal profile edits.
-- Added Firestore-backed onboarding record support and matching rules so the new starting-profile snapshot remains readable and create-only for the account owner.
-
-- Onboarding validation now checks only the active step, fixing the regression where Continue on Gender incorrectly failed because later fields like date of birth were still empty.
-- Replaced flat option buttons in onboarding with vertical wheel-style pickers for gender, activity level, and goal so the step flow feels more guided and premium.
-- Replaced the native date picker with a custom day / month / year wheel layout inside onboarding to keep the interaction consistent across web and mobile browsers.
-- Replaced current-weight and target-weight free-text entry in onboarding with controlled range sliders plus prominent live value readouts for a more tactile setup flow.
+## 2026-03-25 — Date picker regression recovery
+- Restored the native `input[type="date"]` overlay as the real interactive tap target inside `FormattedDateField`.
+- Removed the pointer-event block that was preventing the shared date picker from opening reliably after the shared input hardening pass.
+- Kept the shared date-field primitive and the iOS non-zoom text-entry work intact while recovering date-picker usability across onboarding, profile, templates, history, and projection.

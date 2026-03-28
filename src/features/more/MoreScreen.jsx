@@ -12,6 +12,7 @@ import { featureKeys } from '../../domain/features';
 import { useFeatureAllowed } from '../../stores/billingStore.selectors';
 import { useAuthStore } from '../../stores/authStore';
 import { useUiStore } from '../../stores/uiStore';
+import { reportError } from '../../lib/observability/errorReporter';
 
 const moreScreens = {
   about: { render: (props) => <InfoPageScreen page={infoPages.about} {...props} /> },
@@ -43,7 +44,7 @@ export default function MoreScreen() {
     try {
       await logout();
     } catch (error) {
-      console.error('More screen sign out error:', error);
+      reportError(error, { area: 'auth', action: 'more_sign_out' });
     }
   }
 

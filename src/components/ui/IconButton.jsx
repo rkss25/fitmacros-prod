@@ -21,9 +21,9 @@ const BUTTON_VARIANTS = {
     minWidth: compactActionIconConfig.buttonSize,
     minHeight: compactActionIconConfig.buttonSize,
     borderRadius: compactActionIconConfig.borderRadius,
-    borderColor: 'transparent',
-    background: 'transparent',
-    boxShadow: 'none',
+    borderColor: 'color-mix(in srgb, var(--divider) 94%, transparent)',
+    background: 'color-mix(in srgb, var(--surface-elevated) 92%, transparent)',
+    boxShadow: 'var(--shadow-sm)',
   },
 };
 

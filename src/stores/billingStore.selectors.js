@@ -24,6 +24,14 @@ export function selectBillingError() {
   return useBillingStore.getState().billingError || '';
 }
 
+export function selectBillingStatusNotice() {
+  return useBillingStore.getState().billingStatusNotice || '';
+}
+
+export function selectBillingConnectionState() {
+  return useBillingStore.getState().billingConnectionState || 'idle';
+}
+
 export function selectPlanSummary() {
   return getPlanPresentation(useBillingStore.getState().subscription);
 }
@@ -65,6 +73,14 @@ export function useBillingReady() {
 
 export function useBillingError() {
   return useBillingStore((state) => state.billingError || '');
+}
+
+export function useBillingStatusNotice() {
+  return useBillingStore((state) => state.billingStatusNotice || '');
+}
+
+export function useBillingConnectionState() {
+  return useBillingStore((state) => state.billingConnectionState || 'idle');
 }
 
 export function usePlanSummary() {
@@ -134,3 +150,19 @@ export function useTrackPremiumUpgradeClickAction() {
 }
 
 // FILE: /src/stores/billingStore.selectors.j
+
+export function usePlanKey() {
+  return useBillingStore((state) => state.plan);
+}
+
+export function useRefreshBillingSnapshotAction() {
+  return useBillingStore((state) => state.refreshBillingSnapshot);
+}
+
+export function useResetBillingAction() {
+  return useBillingStore((state) => state.resetBilling);
+}
+
+export function useDismissBillingStatusNoticeAction() {
+  return useBillingStore((state) => state.dismissBillingStatusNotice);
+}

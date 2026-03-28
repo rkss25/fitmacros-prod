@@ -65,3 +65,7 @@ export function useRemoveTemplateAction() {
 export function useClearTemplateErrorAction() {
   return useTemplateStore((state) => state.clearTemplateError);
 }
+
+export function useClearTemplatesAction() {
+  return useTemplateStore((state) => state.clearTemplates);
+}

@@ -7,10 +7,11 @@ import {
   Flame,
   Menu,
   Minus,
+  Trash2,
   PieChart,
+  Scale,
   SquarePen,
   Target,
-  Trash2,
   TrendingUp,
 } from 'lucide-react';
 
@@ -36,6 +37,7 @@ import ActionMenu from '../../components/ui/ActionMenu';
 import FoodEntryRow from '../../components/ui/FoodEntryRow';
 import InlineNotice from '../../components/ui/InlineNotice';
 import MiniStatCard from '../../components/ui/MiniStatCard';
+import MacroSplitPreview from '../../components/ui/MacroSplitPreview';
 import OverviewCard from '../../components/ui/OverviewCard';
 import AdSlot from '../../components/ads/AdSlot';
 import {
@@ -201,6 +203,7 @@ export default function HistoryScreen() {
       'false'
     );
   });
+  const [historyLoadAttempted, setHistoryLoadAttempted] = useState(false);
 
   const freeHistoryLimit = Number.isFinite(historyAccess.limit)
     ? historyAccess.limit
@@ -228,13 +231,27 @@ export default function HistoryScreen() {
 
   useEffect(() => {
     if (!user?.uid) {
+      setHistoryLoadAttempted(false);
       return;
     }
 
-    loadHistoryDays(
-      user.uid,
-      hasUnlimitedHistory ? undefined : freeHistoryLimit
-    );
+    let cancelled = false;
+    setHistoryLoadAttempted(false);
+
+    Promise.resolve(
+      loadHistoryDays(
+        user.uid,
+        hasUnlimitedHistory ? undefined : freeHistoryLimit
+      )
+    ).finally(() => {
+      if (!cancelled) {
+        setHistoryLoadAttempted(true);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [freeHistoryLimit, hasUnlimitedHistory, loadHistoryDays, user?.uid]);
 
   useEffect(() => {
@@ -771,7 +788,7 @@ export default function HistoryScreen() {
 
           {resultsExpanded ? (
             <div style={resultsBodyStyle}>
-              {historyLoading ? (
+              {historyLoading || !historyLoadAttempted ? (
                 <SectionLoadingState label="Loading history..." />
               ) : visibleHistoryDays.length === 0 ? (
                 <EmptyState
@@ -835,7 +852,7 @@ export default function HistoryScreen() {
                                     ? 'Adjustment is only available for past days. For today, continue logging or editing entries normally.'
                                     : expandedAdjustmentEntry
                                     ? hasAdjustmentAccess
-                                      ? 'Use the Adjustment button to edit or remove this entry.'
+                                      ? 'This day already has an adjustment entry. Edit or remove the adjustment entry to make changes. Individual food entries are locked while the day is adjusted.'
                                       : 'History Adjustment is a Premium feature. Upgrade to manage adjustment entries.'
                                     : hasAdjustmentAccess
                                     ? 'Enter what you actually had for this day. We will add one adjustment for the difference.'
@@ -843,7 +860,7 @@ export default function HistoryScreen() {
                                 </div>
 
                                 <Button
-                                  variant={hasAdjustmentAccess ? 'secondary' : 'premium'}
+                                  variant="secondary"
                                   compact
                                   data-no-press="true"
                                   onClick={() =>
@@ -854,8 +871,12 @@ export default function HistoryScreen() {
                                   disabled={expandedDayIsToday || Boolean(expandedAdjustmentEntry)}
                                   style={adjustmentButtonStyle}
                                 >
-                                  {!hasAdjustmentAccess ? <Crown size={12} strokeWidth={2.2} /> : null}
-                                  <span>Adjustment</span>
+                                  {hasAdjustmentAccess ? (
+                                    <Scale size={14} strokeWidth={2.15} />
+                                  ) : (
+                                    <Crown size={12} strokeWidth={2.2} />
+                                  )}
+                                  <span>Adjust</span>
                                 </Button>
                               </div>
 
@@ -914,6 +935,9 @@ export default function HistoryScreen() {
                                         fatG={entry.fatG}
                                         kcal={entry.kcal}
                                         servings={entry.servings}
+                                        swipeAction={() => handleMealDelete(entry, index)}
+                                        swipeActionLabel="Delete"
+                                        swipeActionAriaLabel="Delete entry"
                                         action={
                                           <AsyncIconActionButton
                                             state={
@@ -923,14 +947,19 @@ export default function HistoryScreen() {
                                             }
                                             idleIcon={Minus}
                                             onClick={() => handleMealDelete(entry, index)}
-                                            idleTitle="Delete entry"
+                                            idleTitle={
+                                              expandedAdjustmentEntry
+                                                ? 'Delete is unavailable while this day has an adjustment entry'
+                                                : 'Delete entry'
+                                            }
                                             loadingTitle="Deleting…"
                                             successTitle="Deleted"
                                             size={14}
                                             strokeWidth={2.2}
                                             disabled={
-                                              mealDeleteAction.activeKey !== '' &&
-                                              mealDeleteAction.activeKey !== entry.id
+                                              Boolean(expandedAdjustmentEntry) ||
+                                              (mealDeleteAction.activeKey !== '' &&
+                                                mealDeleteAction.activeKey !== entry.id)
                                             }
                                           />
                                         }
@@ -1124,11 +1153,13 @@ function AdjustmentEditorOverlay({
   onSave,
   submitState = 'idle',
 }) {
+  const formattedDate = dayId ? formatHistoryDayHeaderDate(dayId) : '';
+
   return (
     <BottomComposer
       open={Boolean(dayId)}
       onClose={onCancel}
-      title="Adjustment"
+      title={formattedDate ? `Adjustment (${formattedDate})` : 'Adjustment'}
       subtitle="Enter what you actually had for this day. We'll add one adjustment for the difference."
       width="460px"
       footer={
@@ -1144,41 +1175,48 @@ function AdjustmentEditorOverlay({
         />
       }
     >
-      <div style={adjustmentOverlayHeaderStyle}>
-        <div style={adjustmentOverlayDateStyle}>{formatHistoryDayHeaderDate(dayId)}</div>
-      </div>
+      <div style={adjustmentComposerFieldsStyle}>
+        <div style={adjustmentFormGridStyle}>
+          <AdjustmentField
+            label="Protein"
+            value={form.proteinG}
+            onChange={(value) => onFieldChange('proteinG', value)}
+            disabled={disabled}
+          />
+          <AdjustmentField
+            label="Carbs"
+            value={form.carbsG}
+            onChange={(value) => onFieldChange('carbsG', value)}
+            disabled={disabled}
+          />
+          <AdjustmentField
+            label="Fat"
+            value={form.fatG}
+            onChange={(value) => onFieldChange('fatG', value)}
+            disabled={disabled}
+          />
+          <AdjustmentField
+            label="Calories"
+            value={form.kcal}
+            onChange={(value) => onFieldChange('kcal', value)}
+            disabled={disabled}
+          />
+        </div>
 
-      <div style={adjustmentFormGridStyle}>
-        <AdjustmentField
-          label="Protein"
-          value={form.proteinG}
-          onChange={(value) => onFieldChange('proteinG', value)}
-          disabled={disabled}
+        <MacroSplitPreview
+          form={form}
+          title="Macro split"
+          subtitle="Based on entered macros"
         />
-        <AdjustmentField
-          label="Carbs"
-          value={form.carbsG}
-          onChange={(value) => onFieldChange('carbsG', value)}
-          disabled={disabled}
-        />
-        <AdjustmentField
-          label="Fat"
-          value={form.fatG}
-          onChange={(value) => onFieldChange('fatG', value)}
-          disabled={disabled}
-        />
-        <AdjustmentField
-          label="Calories"
-          value={form.kcal}
-          onChange={(value) => onFieldChange('kcal', value)}
-          disabled={disabled}
-          helperText={`Recommended: ${recommendedCalories}kcal`}
-        />
-      </div>
 
-      <div style={adjustmentPreviewCardStyle}>
-        <div style={adjustmentPreviewLabelStyle}>Entry to add</div>
-        <div style={adjustmentPreviewValueStyle}>{formatAdjustmentSummary(previewTotals)}</div>
+        <div style={adjustmentPreviewCardStyle}>
+          <div style={adjustmentPreviewLabelStyle}>Entry to add</div>
+          <div style={adjustmentPreviewValueStyle}>{formatAdjustmentSummary(previewTotals)}</div>
+        </div>
+
+        <div style={adjustmentMetaRowStyle}>
+          <span style={adjustmentRecommendedTextStyle}>Recommended: {recommendedCalories}kcal</span>
+        </div>
       </div>
     </BottomComposer>
   );
@@ -1353,24 +1391,11 @@ const adjustmentOverlayCardStyle = {
   gap: 12,
 };
 
-const adjustmentOverlayHeaderStyle = {
-  display: 'flex',
-  alignItems: 'flex-start',
-  justifyContent: 'space-between',
-  gap: 12,
-};
-
 const adjustmentOverlayDescriptionStyle = {
   ...typography.helperSoft,
   lineHeight: 'var(--line-height-body)',
   minWidth: 0,
   flex: 1,
-};
-
-const adjustmentOverlayDateStyle = {
-  ...typography.helperSoft,
-  lineHeight: 'var(--line-height-tight)',
-  whiteSpace: 'nowrap',
 };
 
 const adjustmentFormGridStyle = {
@@ -1387,6 +1412,23 @@ const adjustmentFieldHelperTextStyle = {
   ...typography.helperSoft,
   marginTop: 4,
   lineHeight: 'var(--line-height-snug)',
+};
+
+const adjustmentComposerFieldsStyle = {
+  display: 'grid',
+  gap: 'var(--space-2)',
+};
+
+const adjustmentMetaRowStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'flex-start',
+  minHeight: 18,
+};
+
+const adjustmentRecommendedTextStyle = {
+  ...typography.helperSoft,
+  lineHeight: 'var(--line-height-body)',
 };
 
 const adjustmentPreviewCardStyle = {
@@ -1441,9 +1483,9 @@ const resultsBodyStyle = {
 const historySortButtonStyle = {};
 
 const adjustmentRowMenuTriggerStyle = {
-  minWidth: 28,
-  width: 28,
-  height: 28,
+  minWidth: 32,
+  width: 32,
+  height: 32,
   padding: 0,
   borderRadius: 999,
 };

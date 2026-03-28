@@ -42,3 +42,23 @@ export function useClearFeedbackAction() {
 
 export const useMoreContextScreen = () =>
   useUiStore((state) => state.moreContextScreen);
+
+export function useTheme() {
+  return useUiStore((state) => state.theme);
+}
+
+export function useOpenMoreContextScreenAction() {
+  return useUiStore((state) => state.openMoreContextScreen);
+}
+
+export function useSetPublicScreenAction() {
+  return useUiStore((state) => state.setPublicScreen);
+}
+
+export function useResetPublicScreenAction() {
+  return useUiStore((state) => state.resetPublicScreen);
+}
+
+export function useResetUiAction() {
+  return useUiStore((state) => state.resetUi);
+}

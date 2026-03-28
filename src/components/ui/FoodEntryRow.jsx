@@ -1,7 +1,10 @@
 import { typography } from '../../styles/typography';
+import { useState } from 'react';
 import { formatDisplayDate, formatEntryTime } from '../../lib/utils/date';
 import { formatNumber, formatValueWithUnit } from '../../lib/utils/format';
 import { toTitleCase } from '../../lib/utils/text';
+import LogInfoPopup from './LogInfoPopup';
+import { buildMacroSummaryLineParts, getMacroSplitMetrics, truncateFoodDetailName } from '../../lib/ui/macroSplit';
 
 const ACTION_LANE_RIGHT = 8;
 const ACTION_LANE_WIDTH = 28;
@@ -31,6 +34,7 @@ export default function FoodEntryRow({
   titleText = '',
   style = {},
 }) {
+  const [infoOpen, setInfoOpen] = useState(false);
   const hasAction = Boolean(action);
 
   const normalizedLoggedAt = normalizeDate(loggedAt);
@@ -63,6 +67,10 @@ export default function FoodEntryRow({
     categoryLabel && hasServings
       ? `${categoryLabel} (${normalizedServings}x)`
       : categoryLabel || (hasServings ? `(${normalizedServings}x)` : '');
+
+  const foodDetailTitle = truncateFoodDetailName(name || 'Untitled Entry');
+  const macroSplitMetrics = getMacroSplitMetrics({ proteinG, carbsG, fatG });
+  const foodDetailSummary = buildMacroSummaryLineParts({ kcal, proteinG, carbsG, fatG });
 
   const actionLaneWidth = hasAction ? ACTION_LANE_WIDTH : 0;
   const timestampRightOffset = hasAction
@@ -131,18 +139,32 @@ export default function FoodEntryRow({
             ) : null}
 
             <div style={nameMetaWrapStyle}>
-              <span
-                style={{
-                  ...nameStyle,
-                  ...(compact ? compactNameStyle : null),
-                  ...(truncate || compact ? truncatedNameStyle : null),
-                }}
+              <LogInfoPopup
+                open={infoOpen}
+                onOpenChange={setInfoOpen}
+                title={foodDetailTitle}
+                categoryMeta={categoryMeta}
+                stackedBar={<FoodDetailMacroBar metrics={macroSplitMetrics} />}
+                nutritionLine={<FoodDetailNutritionLine summary={foodDetailSummary} />}
               >
-                {name || 'Untitled Entry'}
-              </span>
+                <button
+                  type="button"
+                  style={nameButtonStyle}
+                >
+                  <span
+                    style={{
+                      ...nameStyle,
+                      ...(compact ? compactNameStyle : null),
+                      ...(truncate || compact ? truncatedNameStyle : null),
+                    }}
+                  >
+                    {name || 'Untitled Entry'}
+                  </span>
+                </button>
+              </LogInfoPopup>
 
               {categoryMeta ? (
-                <sup style={categoryStyle}>{categoryMeta}</sup>
+                <span style={categoryStyle}>{categoryMeta}</span>
               ) : null}
             </div>
           </div>
@@ -150,10 +172,7 @@ export default function FoodEntryRow({
 
         <div style={metaRowStyle}>
           <div style={statsLineStyle}>
-            <InlineStat value={kcal} label="kcal" />
-            <InlineStat value={proteinG} label="P" />
-            <InlineStat value={carbsG} label="C" />
-            <InlineStat value={fatG} label="F" />
+            <span style={inlineStatStyle}>{buildNutritionLine({ kcal, proteinG, carbsG, fatG })}</span>
           </div>
         </div>
       </div>
@@ -186,17 +205,83 @@ function normalizeDate(value) {
   return null;
 }
 
-function InlineStat({ value, label }) {
-  const isKcal = label === 'kcal';
+function buildNutritionLine({ kcal, proteinG, carbsG, fatG }) {
+  return [
+    formatValueWithUnit(kcal, 'kcal'),
+    `${formatValueWithUnit(proteinG, 'g')} P`,
+    `${formatValueWithUnit(carbsG, 'g')} C`,
+    `${formatValueWithUnit(fatG, 'g')} F`,
+  ].join(' • ');
+}
 
+function FoodDetailMacroBar({ metrics = [] }) {
   return (
-    <span style={inlineStatStyle}>
-      {isKcal
-        ? formatValueWithUnit(value, 'kcal')
-        : `${formatValueWithUnit(value, 'g')} ${label}`}
+    <span style={foodDetailBarTrackStyle} aria-hidden="true">
+      {metrics.map((metric) => (
+        <span
+          key={metric.key}
+          style={{
+            ...foodDetailBarSegmentStyle,
+            width: `${metric.widthPercent}%`,
+            background: metric.color,
+          }}
+        />
+      ))}
     </span>
   );
 }
+
+function FoodDetailNutritionLine({ summary }) {
+  return (
+    <span style={foodDetailNutritionLineStyle}>
+      <span style={foodDetailKcalStyle}>{summary.kcalText}</span>
+      {summary.metrics.map((metric, index) => (
+        <span key={metric.key} style={{ ...foodDetailMacroPartStyle, color: metric.color }}>
+          <span style={foodDetailSeparatorStyle}> • </span>
+          {metric.text}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+const foodDetailBarTrackStyle = {
+  width: '100%',
+  height: 6,
+  display: 'flex',
+  overflow: 'hidden',
+  borderRadius: 999,
+  background: 'color-mix(in srgb, var(--surface-elevated) 80%, var(--divider))',
+};
+
+const foodDetailBarSegmentStyle = {
+  height: '100%',
+  display: 'block',
+  minWidth: 0,
+};
+
+const foodDetailNutritionLineStyle = {
+  ...typography.rowMeta,
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 0,
+  whiteSpace: 'nowrap',
+  minWidth: 0,
+};
+
+const foodDetailKcalStyle = {
+  color: 'var(--type-color-body)',
+  fontWeight: 500,
+  marginRight: 0,
+};
+
+const foodDetailMacroPartStyle = {
+  fontWeight: 500,
+};
+
+const foodDetailSeparatorStyle = {
+  color: 'var(--text-soft)',
+};
 
 const rowStyle = {
   position: 'relative',
@@ -312,6 +397,19 @@ const actionWrapStyle = {
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
+};
+
+
+const nameButtonStyle = {
+  padding: 0,
+  margin: 0,
+  border: 'none',
+  background: 'transparent',
+  color: 'inherit',
+  display: 'inline-flex',
+  minWidth: 0,
+  cursor: 'pointer',
+  textAlign: 'left',
 };
 
 const truncatedNameStyle = {

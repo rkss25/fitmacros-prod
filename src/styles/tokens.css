@@ -9,7 +9,7 @@
   --chrome-surface: rgba(255, 255, 255, 0.96);
   --text: #111827;
   --text-muted: #5f6773;
-  --text-soft: #9ca3af;
+  --text-soft: #5f6773;
   --border: rgba(17, 24, 39, 0.14);
   --border-strong: rgba(17, 24, 39, 0.20);
   --divider: rgba(17, 24, 39, 0.12);
@@ -214,7 +214,7 @@
   --chrome-surface: rgba(10, 10, 10, 0.92);
   --text: #fafafa;
   --text-muted: #b8b8c1;
-  --text-soft: #71717a;
+  --text-soft: #a1a1aa;
   --border: rgba(255, 255, 255, 0.10);
   --border-strong: rgba(255, 255, 255, 0.14);
   --divider: rgba(255, 255, 255, 0.08);

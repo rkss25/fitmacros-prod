@@ -198,10 +198,7 @@ export default function DashboardScreen() {
             <div style={summaryCopyStyle}>
               <div style={summaryLabelStyle}>CALORIES</div>
               <div
-                style={{
-                  ...summaryValueStyle,
-                  color: adherenceStatus.color,
-                }}
+                style={summaryValueStyle}
               >
                 {formatValueWithUnit(remainingCalories, 'kcal')}
               </div>
@@ -298,6 +295,9 @@ export default function DashboardScreen() {
                       leadingIndicator={
                         isAutoLoggedEntry(entry) ? <AutoLogIndicator /> : null
                       }
+                      swipeAction={() => handleDeleteEntry(entry, index)}
+                      swipeActionLabel="Delete"
+                      swipeActionAriaLabel="Delete entry"
                       action={
                         <AsyncIconActionButton
                           state={

@@ -51,6 +51,8 @@ export const useBillingStore = create((set, get) => ({
     billingLoading: false,
     billingReady: true,
     billingError: '',
+    billingStatusNotice: '',
+    billingConnectionState: 'idle',
     billingUnsubscribe: null,
   }),
 
@@ -63,6 +65,8 @@ export const useBillingStore = create((set, get) => ({
         billingReady: true,
         billingLoading: false,
         billingError: '',
+        billingStatusNotice: '',
+        billingConnectionState: get().billingConnectionState === 'degraded' ? 'connected' : get().billingConnectionState,
         billingUnsubscribe: get().billingUnsubscribe,
       }),
       {
@@ -84,6 +88,8 @@ export const useBillingStore = create((set, get) => ({
         billingReady: true,
         billingLoading: false,
         billingError: '',
+        billingStatusNotice: '',
+        billingConnectionState: get().billingConnectionState === 'degraded' ? 'connected' : get().billingConnectionState,
         billingUnsubscribe: get().billingUnsubscribe,
       }),
       {
@@ -128,6 +134,8 @@ export const useBillingStore = create((set, get) => ({
         billingLoading: true,
         billingReady: false,
         billingError: '',
+        billingStatusNotice: '',
+        billingConnectionState: 'connecting',
         billingUnsubscribe: null,
       },
       {
@@ -149,6 +157,8 @@ export const useBillingStore = create((set, get) => ({
             billingLoading: false,
             billingReady: true,
             billingError: '',
+            billingStatusNotice: '',
+            billingConnectionState: 'connected',
             billingUnsubscribe: get().billingUnsubscribe,
           }),
           {
@@ -165,15 +175,20 @@ export const useBillingStore = create((set, get) => ({
           action: 'observe_premium_entitlement',
         });
 
+        const previousSubscription = get().subscription;
+        const statusNotice = getUserFacingNetworkMessage(
+          error,
+          'Your subscription status could not be verified right now. Please check your connection.'
+        );
+
         safeSetStoreState(
           set,
-          buildBillingState(initialSubscription, {
+          buildBillingState(previousSubscription, {
             billingLoading: false,
             billingReady: true,
-            billingError: getUserFacingNetworkMessage(
-              error,
-              'Unable to verify premium access right now.'
-            ),
+            billingError: statusNotice,
+            billingStatusNotice: statusNotice,
+            billingConnectionState: 'degraded',
             billingUnsubscribe: get().billingUnsubscribe,
           }),
           {
@@ -215,6 +230,8 @@ export const useBillingStore = create((set, get) => ({
           billingLoading: false,
           billingReady: true,
           billingError: '',
+          billingStatusNotice: '',
+          billingConnectionState: 'connected',
           billingUnsubscribe: get().billingUnsubscribe,
         }),
         {
@@ -264,6 +281,8 @@ export const useBillingStore = create((set, get) => ({
         billingLoading: false,
         billingReady: true,
         billingError: '',
+        billingStatusNotice: '',
+        billingConnectionState: 'idle',
         billingUnsubscribe: null,
       }),
       {
@@ -317,6 +336,19 @@ export const useBillingStore = create((set, get) => ({
       source,
       plan: get().plan,
     });
+  },
+
+  dismissBillingStatusNotice: () => {
+    safeSetStoreState(
+      set,
+      {
+        billingStatusNotice: '',
+      },
+      {
+        storeName: 'billingStore',
+        actionName: 'dismiss_billing_status_notice',
+      }
+    );
   },
 
   resetBilling: () => {

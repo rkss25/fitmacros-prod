@@ -168,6 +168,23 @@ export function isTemplateAutoLogDueOnDay(template, dayId) {
   return daysOfWeek.includes(weekday);
 }
 
+
+export function resolveEffectiveAutoLogReconciliationDays(
+  maxDays = AUTO_LOG_MAX_RECONCILIATION_DAYS,
+  effectiveHistoryDays = Infinity
+) {
+  const safeMaxDays = Number.isFinite(Number(maxDays))
+    ? Math.max(Number(maxDays), 1)
+    : AUTO_LOG_MAX_RECONCILIATION_DAYS;
+  const safeHistoryDays = Number.isFinite(Number(effectiveHistoryDays))
+    ? Math.max(Number(effectiveHistoryDays), 1)
+    : Infinity;
+
+  return Number.isFinite(safeHistoryDays)
+    ? Math.min(safeMaxDays, safeHistoryDays)
+    : safeMaxDays;
+}
+
 export function resolveAutoLogBackfillDayKeys(
   autoLogInput,
   todayKey = getTodayKey(),
@@ -181,6 +198,10 @@ export function resolveAutoLogBackfillDayKeys(
       : autoLogInput
   );
   const isPremium = Boolean(options?.isPremium);
+  const effectiveHistoryDays = resolveEffectiveAutoLogReconciliationDays(
+    maxDays,
+    options?.effectiveHistoryDays
+  );
   const templateStateSignature = normalizeText(options?.templateStateSignature);
   const didTemplateStateChange =
     templateStateSignature !== autoLogState.lastTemplateStateSignature;
@@ -207,7 +228,7 @@ export function resolveAutoLogBackfillDayKeys(
   const startDayKey = addDaysToDayKey(autoLogState.lastAutoLogCheckDayKey, 1);
 
   return enumerateDayKeys(startDayKey, safeTodayKey, {
-    maxDays,
+    maxDays: effectiveHistoryDays,
   });
 }
 

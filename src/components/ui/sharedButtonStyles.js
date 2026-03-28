@@ -13,11 +13,22 @@ export const compactSecondaryButtonStyle = {
   boxShadow: 'var(--shadow-sm)',
 };
 
+export const compactUtilityButtonStyle = {
+  minHeight: 30,
+  padding: '0 10px',
+  borderRadius: 'var(--radius-md)',
+  ...typography.controlMuted,
+  fontWeight: 'var(--font-weight-regular)',
+  gap: 6,
+  boxShadow: 'none',
+};
+
 export const quickAddInlineButtonStyle = {
   minWidth: 'fit-content',
-  padding: '0 14px 0 11px',
-  gap: 7,
+  padding: '0 10px',
+  gap: 6,
   borderRadius: 'var(--radius-md)',
+  minHeight: 30,
 };
 
 export const quickAddInlineIconStyle = {
@@ -66,7 +77,7 @@ export const inlineFilterButtonActiveStyle = {
 };
 
 export const compactActionIconConfig = {
-  buttonSize: 28,
+  buttonSize: 32,
   iconSize: 15,
   strokeWidth: 2.15,
   dividerHeight: 18,
@@ -126,6 +137,20 @@ export const sharedSurfaceButtonStyle = {
   boxShadow: 'var(--shadow-sm)',
 };
 
+export const sharedCompactUtilitySurfaceButtonStyle = {
+  minHeight: 30,
+  padding: '0 10px',
+  borderRadius: 'var(--radius-md)',
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: 'color-mix(in srgb, var(--divider) 92%, transparent)',
+  background: 'var(--surface-strong)',
+  color: 'var(--type-color-button)',
+  ...typography.controlMuted,
+  fontWeight: 'var(--font-weight-regular)',
+  boxShadow: 'none',
+};
+
 export const interactiveIconButtonStateStyles = {
   hoverBackground:
     'color-mix(in srgb, var(--accent) 12%, var(--surface-elevated))',
@@ -141,15 +166,20 @@ export const interactiveIconButtonStateStyles = {
 
 
 export const subtleHighlightSurfaceStyle = {
-  background: 'var(--surface-highlight-subtle)',
-  borderColor: 'var(--border-highlight-subtle)',
-  boxShadow: 'var(--shadow-highlight-subtle)',
+  background: interactiveIconButtonStateStyles.hoverBackground,
+  borderColor: interactiveIconButtonStateStyles.hoverBorderColor,
+  boxShadow: interactiveIconButtonStateStyles.hoverBoxShadow || 'var(--shadow-sm)',
 };
 
 export const subtleHighlightSurfaceHoverStyle = {
-  background: 'var(--surface-highlight-subtle-hover)',
-  borderColor: 'var(--border-highlight-subtle-hover)',
-  boxShadow: 'var(--shadow-highlight-subtle)',
+  background: interactiveIconButtonStateStyles.pressedBackground,
+  borderColor: interactiveIconButtonStateStyles.pressedBorderColor,
+  boxShadow: interactiveIconButtonStateStyles.pressedBoxShadow || 'var(--shadow-sm)',
+};
+
+export const subtleHighlightBorderOnlyStyle = {
+  borderColor: interactiveIconButtonStateStyles.hoverBorderColor,
+  boxShadow: interactiveIconButtonStateStyles.hoverBoxShadow || 'var(--shadow-sm)',
 };
 
 export const compactSegmentedOptionStyles = {

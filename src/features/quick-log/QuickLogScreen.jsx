@@ -10,12 +10,9 @@ import AsyncIconActionButton from '../../components/ui/AsyncIconActionButton';
 import EmptyState from '../../components/ui/EmptyState';
 import AutoLogIndicator from '../../components/ui/AutoLogIndicator';
 import FoodEntryRow from '../../components/ui/FoodEntryRow';
-import MealComposerForm from '../../components/ui/MealComposerForm';
-import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import AdSlot from '../../components/ads/AdSlot';
 import { SectionLoadingState } from '../../components/ui/SectionState';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
-import BottomComposer from '../../components/ui/BottomComposer';
 import {
   pageLayoutStyle,
   sectionBlockLayoutStyle,
@@ -30,16 +27,19 @@ import {
   isAutoLoggedEntry,
 } from '../../domain/dailyLogs';
 import { featureKeys } from '../../domain/features';
+import QuickAddComposer from './components/QuickAddComposer';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import { useUsageState } from '../../stores/billingStore.selectors';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import {
-  useEntryLogging,
   useHistoryDays,
   useHistoryEntriesByDay,
   useHistoryLoading,
   useLoadHistoryDaysAction,
   useLoadHistoryEntriesAction,
+} from '../../stores/dailyLogStore.selectors';
+import {
+  useEntryLogging,
   useLogCustomEntryAction,
   useLogFromTemplateAction,
 } from '../../stores/dailyLogStore.selectors';
@@ -49,18 +49,12 @@ import {
   useTemplates,
   useTemplatesLoading,
 } from '../../stores/templateStore.selectors';
-import {
-  useResolveFeedbackAction,
-} from '../../stores/uiStore.selectors';
+import { useResolveFeedbackAction } from '../../stores/uiStore.selectors';
 import {
   formatDisplayDate,
   formatEntryTime,
   getTodayKey,
 } from '../../lib/utils/date';
-import {
-  getTemplateLibraryLimitPromptCopy,
-  getTemplateLibraryUsageHelperText,
-} from '../../domain/templateUsageLimits';
 
 const QUICK_LOG_HISTORY_LIMIT = 14;
 const RECENT_ITEMS_LIMIT = 5;
@@ -76,24 +70,6 @@ const categoryOptions = [
   { key: 'snack', label: 'Snack' },
   { key: 'all', label: 'All' },
 ];
-
-const quickAddCategoryOptions = [
-  { value: 'breakfast', label: 'Breakfast' },
-  { value: 'lunch', label: 'Lunch' },
-  { value: 'dinner', label: 'Dinner' },
-  { value: 'snack', label: 'Snack' },
-];
-
-const initialQuickAddForm = {
-  category: 'breakfast',
-  name: '',
-  servings: '1',
-  proteinG: '',
-  carbsG: '',
-  fatG: '',
-  kcal: '',
-  saveAsTemplate: false,
-};
 
 export default function QuickLogScreen() {
   const user = useAuthUser();
@@ -146,17 +122,29 @@ export default function QuickLogScreen() {
   });
   const [templateSortOrder, setTemplateSortOrder] = useState('desc');
   const [quickAddOpen, setQuickAddOpen] = useState(false);
-  const [quickAddSubmitState, setQuickAddSubmitState] = useState('idle');
-  const [quickAddForm, setQuickAddForm] = useState(initialQuickAddForm);
   const [inlineLogActionKey, setInlineLogActionKey] = useState('');
   const [inlineLogActionState, setInlineLogActionState] = useState('idle');
+  const [historyLoadAttempted, setHistoryLoadAttempted] = useState(false);
+  const [templatesLoadSettled, setTemplatesLoadSettled] = useState(false);
 
   useEffect(() => {
     if (!user?.uid) {
+      setHistoryLoadAttempted(false);
       return;
     }
 
-    loadHistoryDays(user.uid, QUICK_LOG_HISTORY_LIMIT);
+    let cancelled = false;
+    setHistoryLoadAttempted(false);
+
+    Promise.resolve(loadHistoryDays(user.uid, QUICK_LOG_HISTORY_LIMIT)).finally(() => {
+      if (!cancelled) {
+        setHistoryLoadAttempted(true);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [loadHistoryDays, user?.uid]);
 
   useEffect(() => {
@@ -191,6 +179,19 @@ export default function QuickLogScreen() {
       String(templatesExpanded)
     );
   }, [templatesExpanded]);
+
+  useEffect(() => {
+    if (!user?.uid) {
+      setTemplatesLoadSettled(false);
+      return;
+    }
+
+    if (templatesLoading) {
+      return;
+    }
+
+    setTemplatesLoadSettled(true);
+  }, [templatesLoading, user?.uid]);
 
   const normalizedSearch = searchText.trim().toLowerCase();
 
@@ -281,195 +282,12 @@ export default function QuickLogScreen() {
     recentSortOrder,
   ]);
 
-  const quickAddSuggestedCalories = useMemo(() => {
-    const protein = Number(quickAddForm.proteinG || 0);
-    const carbs = Number(quickAddForm.carbsG || 0);
-    const fat = Number(quickAddForm.fatG || 0);
-    return protein * 4 + carbs * 4 + fat * 9;
-  }, [quickAddForm.carbsG, quickAddForm.fatG, quickAddForm.proteinG]);
-
-  useEffect(() => {
-    if (!quickAddOpen) {
-      return;
-    }
-
-    const nextCalories = String(quickAddSuggestedCalories);
-
-    setQuickAddForm((previous) => {
-      if (previous.kcal === nextCalories) {
-        return previous;
-      }
-
-      return {
-        ...previous,
-        kcal: nextCalories,
-      };
-    });
-  }, [quickAddOpen, quickAddSuggestedCalories]);
-
-  function updateQuickAddField(key, value) {
-    setQuickAddForm((previous) => ({
-      ...previous,
-      [key]: value,
-    }));
-  }
-
-  function resetQuickAddForm() {
-    setQuickAddForm(initialQuickAddForm);
-  }
-
   function openQuickAdd() {
     setQuickAddOpen(true);
   }
 
-  function handleSaveAsTemplateToggle(checked) {
-    if (checked && atTemplateLimit) {
-      openPremiumPrompt(
-        featureKeys.unlimitedTemplates,
-        getTemplateLibraryLimitPromptCopy(templateLimit)
-      );
-      return;
-    }
-
-    updateQuickAddField('saveAsTemplate', checked);
-  }
-
   function closeQuickAdd() {
-    resetQuickAddForm();
-    setQuickAddSubmitState('idle');
     setQuickAddOpen(false);
-  }
-
-  function validateQuickAddForm() {
-    if (!quickAddForm.name.trim()) {
-      return 'Add a meal name.';
-    }
-
-    if (!quickAddForm.category) {
-      return 'Choose a category.';
-    }
-
-    return '';
-  }
-
-  async function maybeSaveTemplateFromQuickAdd() {
-    if (!quickAddForm.saveAsTemplate || atTemplateLimit || !user?.uid) {
-      return null;
-    }
-
-    const templatePayload = {
-      name: quickAddForm.name.trim(),
-      category: quickAddForm.category,
-      defaultServings: quickAddForm.servings || '1',
-      proteinG: quickAddForm.proteinG || '0',
-      carbsG: quickAddForm.carbsG || '0',
-      fatG: quickAddForm.fatG || '0',
-      kcal: String(quickAddSuggestedCalories),
-    };
-
-    const createdTemplate = await addTemplate(user.uid, templatePayload);
-
-    if (!createdTemplate?.id) {
-      return null;
-    }
-
-    return createdTemplate;
-  }
-
-  async function handleQuickAddSave() {
-    const validationMessage = validateQuickAddForm();
-
-    if (validationMessage) {
-      resolveFeedback({
-        variant: 'error',
-        message: validationMessage,
-      });
-      return;
-    }
-
-    const todayKey = getTodayKey();
-    const servings = Number(quickAddForm.servings || '1');
-    setQuickAddSubmitState('loading');
-
-    if (quickAddForm.saveAsTemplate && atTemplateLimit) {
-      openPremiumPrompt(
-        featureKeys.unlimitedTemplates,
-        getTemplateLibraryLimitPromptCopy(templateLimit)
-      );
-      setQuickAddSubmitState('idle');
-      resolveFeedback({
-        variant: 'info',
-        message: 'Template saving is capped on the free plan.',
-      });
-      return;
-    }
-
-    if (quickAddForm.saveAsTemplate && !atTemplateLimit) {
-      const createdTemplate = await maybeSaveTemplateFromQuickAdd();
-
-      if (!createdTemplate?.id) {
-        setQuickAddSubmitState('idle');
-        resolveFeedback({
-          variant: 'error',
-          message: 'Unable to save this meal as a template right now.',
-        });
-        return;
-      }
-
-      const createdEntry = await logFromTemplate(
-        user?.uid,
-        createdTemplate,
-        servings,
-        todayKey,
-        {
-          source: ENTRY_SOURCE_TYPES.QUICK_ADD,
-        }
-      );
-
-      if (!createdEntry) {
-        setQuickAddSubmitState('idle');
-        resolveFeedback({
-          variant: 'error',
-          message: 'Unable to save this meal right now.',
-        });
-        return;
-      }
-
-      setQuickAddSubmitState('success');
-      window.setTimeout(() => {
-        resolveFeedback({ variant: 'success', message: 'Meal saved and added to templates.' });
-        closeQuickAdd();
-      }, 340);
-      return;
-    }
-
-    const payload = {
-      category: quickAddForm.category,
-      templateName: quickAddForm.name.trim(),
-      servings,
-      proteinG: quickAddForm.proteinG || '0',
-      carbsG: quickAddForm.carbsG || '0',
-      fatG: quickAddForm.fatG || '0',
-      kcal: String(quickAddSuggestedCalories),
-      source: ENTRY_SOURCE_TYPES.QUICK_ADD,
-    };
-
-    const createdEntry = await logCustomEntry(user?.uid, payload, todayKey);
-
-    if (!createdEntry) {
-      setQuickAddSubmitState('idle');
-      resolveFeedback({
-        variant: 'error',
-        message: 'Unable to save this meal right now.',
-      });
-      return;
-    }
-
-    setQuickAddSubmitState('success');
-    window.setTimeout(() => {
-      resolveFeedback({ variant: 'success', message: 'Meal saved.' });
-      closeQuickAdd();
-    }, 340);
   }
 
   async function handleTemplateQuickLog(actionKey, template, servingsOverride = null) {
@@ -573,7 +391,7 @@ export default function QuickLogScreen() {
 
           {recentExpanded ? (
             <div style={sectionBodyStyle}>
-              {historyLoading && !recentEntries.length ? (
+              {((historyLoading || !historyLoadAttempted) && !recentEntries.length) ? (
                 <SectionLoadingState label="Loading recent meals..." />
               ) : recentEntries.length === 0 ? (
                 <EmptyState
@@ -692,7 +510,7 @@ export default function QuickLogScreen() {
 
           {templatesExpanded ? (
             <div style={sectionBodyStyle}>
-              {templatesLoading && !filteredTemplates.length ? (
+              {((templatesLoading || !templatesLoadSettled) && !filteredTemplates.length) ? (
                 <SectionLoadingState label="Loading templates..." />
               ) : filteredTemplates.length === 0 ? (
                 <EmptyState
@@ -768,50 +586,20 @@ export default function QuickLogScreen() {
 
       {premiumPromptModal}
 
-      {quickAddOpen ? (
-        <BottomComposer
-          open={quickAddOpen}
-          onClose={closeQuickAdd}
-          title="Quick add"
-          subtitle="Quick add a one-off meal now. Turn on Save as template to reuse it later."
-          width="460px"
-          footer={
-            <ComposerActionBar
-              onCancel={closeQuickAdd}
-              onConfirm={handleQuickAddSave}
-              cancelTitle="Cancel"
-              confirmTitle="Log food"
-              loadingTitle="Logging…"
-              successTitle="Logged"
-              disabled={isBusy}
-              confirmState={quickAddSubmitState}
-            />
-          }
-        >
-          <MealComposerForm
-            form={quickAddForm}
-            onFieldChange={updateQuickAddField}
-            categoryOptions={quickAddCategoryOptions}
-            onCancel={closeQuickAdd}
-            onSave={handleQuickAddSave}
-            disabled={isBusy}
-            submitState={quickAddSubmitState}
-            saveTitle="Log food"
-            savingTitle="Logging…"
-            successTitle="Logged"
-            recommendedCalories={quickAddSuggestedCalories}
-            showSaveAsTemplate
-            saveAsTemplateChecked={
-              quickAddForm.saveAsTemplate && !atTemplateLimit
-            }
-            onToggleSaveAsTemplate={handleSaveAsTemplateToggle}
-            saveAsTemplateDisabled={isBusy}
-            saveAsTemplateInfoText={getTemplateLibraryUsageHelperText(templates.length, templateLimit)}
-            description=""
-            showActionBar={false}
-          />
-        </BottomComposer>
-      ) : null}
+      <QuickAddComposer
+        open={quickAddOpen}
+        onClose={closeQuickAdd}
+        userId={user?.uid}
+        isBusy={isBusy}
+        templatesCount={templates.length}
+        templateLimit={templateLimit}
+        atTemplateLimit={atTemplateLimit}
+        addTemplate={addTemplate}
+        logFromTemplate={logFromTemplate}
+        logCustomEntry={logCustomEntry}
+        resolveFeedback={resolveFeedback}
+        openPremiumPrompt={openPremiumPrompt}
+      />
     </section>
   );
 }

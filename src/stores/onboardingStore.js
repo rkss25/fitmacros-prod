@@ -1,4 +1,13 @@
 import { create } from 'zustand';
+import {
+  safeReadStoredJson,
+  safeRemoveStoredValue,
+  safeWriteStoredJson,
+} from '../lib/runtime/storageGuards';
+import {
+  isValidOnboardingDraftPayload,
+  sanitizeOnboardingDraftPayload,
+} from '../lib/runtime/stateValidation';
 import { safeSetStoreState } from '../lib/stores/storeSafety';
 import {
   getLatestOnboardingReport,
@@ -31,36 +40,30 @@ const EMPTY_TARGET_DRAFT = Object.freeze({
 });
 
 function readStoredDraft() {
-  if (typeof window === 'undefined') {
-    return null;
-  }
-
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return null;
-    }
-
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
+  return safeReadStoredJson(STORAGE_KEY, {
+    fallback: null,
+    sanitize: sanitizeOnboardingDraftPayload,
+    validate: isValidOnboardingDraftPayload,
+    context: {
+      storeName: 'onboardingStore',
+    },
+  });
 }
 
 function writeStoredDraft(nextValue) {
-  if (typeof window === 'undefined') {
-    return;
-  }
-
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextValue));
+  safeWriteStoredJson(STORAGE_KEY, nextValue, {
+    context: {
+      storeName: 'onboardingStore',
+    },
+  });
 }
 
 function clearStoredDraft() {
-  if (typeof window === 'undefined') {
-    return;
-  }
-
-  window.localStorage.removeItem(STORAGE_KEY);
+  safeRemoveStoredValue(STORAGE_KEY, {
+    context: {
+      storeName: 'onboardingStore',
+    },
+  });
 }
 
 function buildPersistedSlice(state) {
@@ -304,3 +307,8 @@ export const useOnboardingStore = create((set, get) => ({
     );
   },
 }));
+
+
+export function resetOnboardingStoreToSafeState() {
+  useOnboardingStore.getState().resetOnboardingDraft();
+}

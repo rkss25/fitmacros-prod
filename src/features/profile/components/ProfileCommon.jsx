@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 import { typography } from '../../../styles/typography';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
 import {
@@ -64,6 +66,7 @@ export function ProfileControl({
   style = {},
   ...props
 }) {
+  const generatedFieldId = `profile-control-${useId().replace(/:/g, '')}`;
   const Component = as;
   const isSelect = as === 'select';
 
@@ -86,6 +89,8 @@ export function ProfileControl({
   return (
     <Component
       {...props}
+      id={props.id || generatedFieldId}
+      name={props.name || props.id || generatedFieldId}
       className={[sharedClassName, props.className].filter(Boolean).join(' ')}
       disabled={disabled}
       style={resolvedStyle}
@@ -106,9 +111,13 @@ export function ProfileDateControl({ value, onChange, disabled = false }) {
 }
 
 export function ProfileReadOnlyControl(props) {
+  const generatedFieldId = `profile-readonly-${useId().replace(/:/g, '')}`;
+
   return (
     <input
       {...props}
+      id={props.id || generatedFieldId}
+      name={props.name || props.id || generatedFieldId}
       className={[sharedTextEntryControlClassName, props.className]
         .filter(Boolean)
         .join(' ')}

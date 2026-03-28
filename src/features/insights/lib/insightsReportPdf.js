@@ -121,7 +121,7 @@ function renderMiniChart(chart) {
 
 export function exportInsightsReportToPdf(reportPayload) {
   if (!reportPayload || typeof window === 'undefined' || typeof document === 'undefined') {
-    return;
+    return false;
   }
 
   const generatedAt = new Date().toLocaleString();
@@ -264,14 +264,59 @@ export function exportInsightsReportToPdf(reportPayload) {
     </html>
   `;
 
-  const reportWindow = window.open('', '_blank', 'noopener,noreferrer,width=980,height=1200');
-  if (!reportWindow) {
-    return;
+  const frame = document.createElement('iframe');
+  frame.setAttribute('title', 'FitMacros insights print frame');
+  frame.style.position = 'fixed';
+  frame.style.right = '0';
+  frame.style.bottom = '0';
+  frame.style.width = '0';
+  frame.style.height = '0';
+  frame.style.border = '0';
+  frame.style.visibility = 'hidden';
+
+  const cleanup = () => {
+    window.setTimeout(() => {
+      frame.remove();
+    }, 1200);
+  };
+
+  const showPrintBlockedMessage = () => {
+    window.alert('Unable to open the print dialog. Please allow pop-ups or try printing from a desktop browser.');
+  };
+
+  frame.onload = () => {
+    const printWindow = frame.contentWindow;
+
+    if (!printWindow) {
+      showPrintBlockedMessage();
+      cleanup();
+      return;
+    }
+
+    window.setTimeout(() => {
+      try {
+        printWindow.focus();
+        printWindow.print();
+      } catch (_error) {
+        showPrintBlockedMessage();
+      } finally {
+        cleanup();
+      }
+    }, 80);
+  };
+
+  document.body.appendChild(frame);
+
+  const frameDocument = frame.contentWindow?.document;
+
+  if (!frameDocument) {
+    showPrintBlockedMessage();
+    cleanup();
+    return false;
   }
 
-  reportWindow.document.open();
-  reportWindow.document.write(html);
-  reportWindow.document.close();
-  reportWindow.focus();
-  reportWindow.print();
+  frameDocument.open();
+  frameDocument.write(html);
+  frameDocument.close();
+  return true;
 }
