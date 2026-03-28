@@ -4,10 +4,6 @@ import Button from './Button';
 import { typography } from '../../styles/typography';
 import useFocusTrap from '../../lib/hooks/useFocusTrap';
 import { isLikelyTouchDevice } from '../../lib/ui/mobileViewport';
-import {
-  useBeginMobileComposerSessionAction,
-  useEndMobileComposerSessionAction,
-} from '../../stores/uiStore.selectors';
 
 export default function BottomComposer({
   open = false,
@@ -24,44 +20,50 @@ export default function BottomComposer({
   const dialogRef = useRef(null);
   const presentation = useAdaptiveComposerPresentation();
   const isBottomSheet = presentation === 'bottom-sheet';
-  const beginMobileComposerSession = useBeginMobileComposerSessionAction();
-  const endMobileComposerSession = useEndMobileComposerSessionAction();
 
   useFocusTrap({ enabled: open, containerRef: dialogRef, onClose });
 
   useEffect(() => {
-    if (!open || !isBottomSheet) {
-      return undefined;
-    }
-
-    beginMobileComposerSession();
-
-    return () => {
-      endMobileComposerSession();
-    };
-  }, [beginMobileComposerSession, endMobileComposerSession, isBottomSheet, open]);
-
-  useEffect(() => {
-    if (!open || typeof document === 'undefined') {
+    if (!open || typeof document === 'undefined' || typeof window === 'undefined') {
       return undefined;
     }
 
     const { body, documentElement } = document;
+    const scrollTop = window.scrollY || window.pageYOffset || 0;
     const previousBodyOverflow = body.style.overflow;
     const previousBodyTouchAction = body.style.touchAction;
     const previousBodyOverscrollBehavior = body.style.overscrollBehavior;
+    const previousBodyPosition = body.style.position;
+    const previousBodyTop = body.style.top;
+    const previousBodyLeft = body.style.left;
+    const previousBodyRight = body.style.right;
+    const previousBodyWidth = body.style.width;
+    const previousRootOverflow = documentElement.style.overflow;
     const previousRootOverscrollBehavior = documentElement.style.overscrollBehavior;
 
     body.style.overflow = 'hidden';
     body.style.touchAction = 'none';
     body.style.overscrollBehavior = 'none';
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollTop}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+    documentElement.style.overflow = 'hidden';
     documentElement.style.overscrollBehavior = 'none';
 
     return () => {
       body.style.overflow = previousBodyOverflow;
       body.style.touchAction = previousBodyTouchAction;
       body.style.overscrollBehavior = previousBodyOverscrollBehavior;
+      body.style.position = previousBodyPosition;
+      body.style.top = previousBodyTop;
+      body.style.left = previousBodyLeft;
+      body.style.right = previousBodyRight;
+      body.style.width = previousBodyWidth;
+      documentElement.style.overflow = previousRootOverflow;
       documentElement.style.overscrollBehavior = previousRootOverscrollBehavior;
+      window.scrollTo(0, scrollTop);
     };
   }, [open]);
 
@@ -76,7 +78,7 @@ export default function BottomComposer({
       role="dialog"
     >
       <div style={backdropStyle} onClick={onClose} />
-      <div style={isBottomSheet ? mobileRailStyle : centeredRailStyle}>
+      <div style={isBottomSheet ? railStyle : centeredRailStyle}>
         <Card
           ref={dialogRef}
           padding="0"
@@ -86,9 +88,8 @@ export default function BottomComposer({
             width: isBottomSheet
               ? `min(calc(100vw - 20px), ${width})`
               : `min(calc(100vw - 28px), ${width})`,
-            maxHeight: isBottomSheet
-              ? 'calc(var(--visual-viewport-height) - 12px)'
-              : variant === 'config'
+            maxHeight:
+              variant === 'config'
                 ? 'min(84vh, calc(var(--visual-viewport-height) - var(--header-offset-height) - 16px))'
                 : 'min(78vh, calc(var(--visual-viewport-height) - var(--header-offset-height) - 16px))',
           }}
@@ -140,14 +141,14 @@ const backdropStyle = {
   touchAction: 'none',
 };
 
-const mobileRailStyle = {
+const railStyle = {
   position: 'relative',
   height: '100%',
   display: 'flex',
   alignItems: 'flex-end',
   justifyContent: 'center',
   padding:
-    '8px 10px calc(max(var(--safe-area-bottom), 6px) + 6px)',
+    '10px 10px calc(max(var(--safe-area-bottom), 6px) + var(--bottom-nav-effective-height, var(--bottom-nav-total-height)) + 6px)',
   pointerEvents: 'none',
 };
 
@@ -221,6 +222,7 @@ const bodyStyle = {
   WebkitOverflowScrolling: 'touch',
   padding: '12px 14px',
   overscrollBehavior: 'contain',
+  touchAction: 'pan-y',
 };
 
 const footerStyle = {
