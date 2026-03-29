@@ -85,9 +85,9 @@ export default function PremiumPlansScreen() {
       return;
     }
 
-    trackEvent(analyticsEvents.checkoutStarted, {
+    trackEvent(analyticsEvents.billingPortalOpened, {
       source: 'premium_plans',
-      destination: 'stripe_checkout',
+      destination: 'stripe_billing_portal',
     });
 
     window.location.assign(result.url);

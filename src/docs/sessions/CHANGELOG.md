@@ -1,3 +1,36 @@
+## 2026-03-30 - G2 Analytics Delivery Hygiene and Monetization Event Alignment
+
+### Phase and scope completed
+- Growth stream - Phase G2 - analytics delivery cleanup and business-event alignment on top of the existing centralized tracking layer
+- Completed: GA4 destination filtering, DebugView-safe staging/local config, monetization event correction for Stripe billing portal usage, and G2 documentation alignment with the actual deployed setup
+
+### Files changed
+- `index.html`
+- `src/features/premium/PremiumPlansScreen.jsx`
+- `src/lib/observability/analytics.js`
+- `src/lib/observability/eventCatalog.js`
+- `src/docs/architecture/analytics-system-g2.md`
+- `src/docs/sessions/CHANGELOG.md`
+
+### Files deleted
+- None
+
+### Decisions made
+- Kept `src/lib/observability/analytics.js` as the centralized source of truth instead of creating a parallel GA layer.
+- Classified analytics events by destination so internal operational telemetry remains in observability while business funnel events continue to flow into GA4.
+- Stopped mirroring internal-only fields such as raw `userId`, internal `name`, and `occurredAt` into GA4 payloads.
+- Enabled `debug_mode` automatically for localhost and staging sessions so DebugView validation is reliable without manual console workarounds.
+- Corrected the Premium manage-subscription action so it emits `billing_portal_opened` instead of incorrectly inflating `checkout_started`.
+- Updated the G2 documentation to reflect the real live GA4 measurement ID and the current destination model.
+
+### Validation
+- Manual verification from GA4 DebugView confirmed that route and landing events are reaching GA4.
+- Build was not executed in this container because the local Vite binary is unavailable in the current environment (`vite: not found`).
+
+### What to do next session
+- Validate the full G2 funnel in GA4 DebugView: `signup_completed`, `onboarding_completed`, `first_macro_logged`, `premium_viewed`, `paywall_opened`, `checkout_started`, `purchase_completed`, and `billing_portal_opened`.
+- If leadership dashboards are the next step, create GA4 explorations or Looker Studio views from the now-clean business event set.
+
 
 ## 2026-03-29 - Staging Google Sign-In Popup Header Compatibility Hotfix
 

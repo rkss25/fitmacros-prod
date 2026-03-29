@@ -1,5 +1,9 @@
 import { runtimeConfig } from '../config/runtimeConfig';
-import { buildBaseEventPayload } from './eventCatalog';
+import {
+  buildBaseEventPayload,
+  getAnalyticsEventDefinition,
+  shouldPublishEventToGa,
+} from './eventCatalog';
 import { logInfo, logWarn } from './logger';
 import {
   getObservabilityRecords,
@@ -49,6 +53,39 @@ function cleanAnalyticsValue(value) {
   return value;
 }
 
+function isGaDebugModeEnabled() {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+
+  const hostname = window.location?.hostname || '';
+  const search = window.location?.search || '';
+
+  return (
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1' ||
+    hostname.startsWith('staging.') ||
+    search.includes('ga_debug=1')
+  );
+}
+
+function buildGaEventPayload(cleanedPayload = {}) {
+  const gaPayload = {
+    ...cleanedPayload,
+    plan: analyticsUserContext.plan || 'free',
+  };
+
+  delete gaPayload.userId;
+  delete gaPayload.name;
+  delete gaPayload.occurredAt;
+
+  if (isGaDebugModeEnabled()) {
+    gaPayload.debug_mode = true;
+  }
+
+  return cleanAnalyticsValue(gaPayload) || {};
+}
+
 function publishGtagEvent(name, payload) {
   if (typeof window === 'undefined' || typeof window.gtag !== 'function') {
     return;
@@ -81,18 +118,23 @@ export function trackEvent(name, payload = {}) {
   }
 
   const cleanedPayload = cleanAnalyticsValue(payload) || {};
+  const eventDefinition = getAnalyticsEventDefinition(name);
   const event = cleanAnalyticsValue({
     name,
     ...buildBaseEventPayload(cleanedPayload),
     userId: analyticsUserContext.userId,
     plan: analyticsUserContext.plan,
+    category: eventDefinition?.category || 'uncategorized',
+    owner: eventDefinition?.owner || 'unknown',
   });
 
   publishObservabilityRecord('analytics', event, {
     eventName: name,
   });
 
-  publishGtagEvent(name, event);
+  if (shouldPublishEventToGa(name)) {
+    publishGtagEvent(name, buildGaEventPayload(cleanedPayload));
+  }
 
   if (runtimeConfig.observability.analyticsDebug) {
     logInfo(`Analytics event: ${name}`, {

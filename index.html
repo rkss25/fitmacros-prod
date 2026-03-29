@@ -43,29 +43,33 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Cpath d='M18 18h28v8H26v10h16v8H26v12h-8V18z' fill='%235b84ff'/%3E%3C/svg%3E"
     />
     <title>Macro and calorie tracking built for consistency - fitmacros</title>
-  
+
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-54LSJNHQSG"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
+      function gtag() {
+        dataLayer.push(arguments);
+      }
 
-      const fitmacrosHostname = String(window.location.hostname || '').toLowerCase();
-      const fitmacrosSearchParams = new URLSearchParams(window.location.search);
-      const fitmacrosGaDebugEnabled =
-        fitmacrosHostname === 'localhost' ||
-        fitmacrosHostname === '127.0.0.1' ||
-        fitmacrosHostname.startsWith('staging.') ||
-        fitmacrosSearchParams.has('ga_debug');
+      function isGaDebugModeEnabled() {
+        const hostname = window.location?.hostname || '';
+        const search = window.location?.search || '';
+
+        return (
+          hostname === 'localhost' ||
+          hostname === '127.0.0.1' ||
+          hostname.startsWith('staging.') ||
+          search.includes('ga_debug=1')
+        );
+      }
 
       window.gtag = window.gtag || gtag;
-      window.__FITMACROS_GA_DEBUG__ = fitmacrosGaDebugEnabled;
       window.gtag('js', new Date());
       window.gtag('config', 'G-54LSJNHQSG', {
         send_page_view: false,
-        debug_mode: fitmacrosGaDebugEnabled,
+        debug_mode: isGaDebugModeEnabled(),
       });
     </script>
-
   </head>
   <body>
     <div id="root"></div>

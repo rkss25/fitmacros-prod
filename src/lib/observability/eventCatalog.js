@@ -45,6 +45,7 @@ export const analyticsEvents = {
   premiumUpgradeClicked: 'premium_upgrade_clicked',
   checkoutStarted: 'checkout_started',
   purchaseCompleted: 'purchase_completed',
+  billingPortalOpened: 'billing_portal_opened',
   releaseHealthSnapshotCaptured: 'release_health_snapshot_captured',
   startupSmokeChecklistCaptured: 'startup_smoke_checklist_captured',
   startupDiagnosticsCaptured: 'startup_diagnostics_captured',
@@ -53,11 +54,425 @@ export const analyticsEvents = {
   appError: 'app_error',
 };
 
+const analyticsDestinations = Object.freeze({
+  observability: 'observability',
+  ga4: 'ga4',
+});
+
+function createEventDefinition(name, { owner, category, destinations }) {
+  return Object.freeze({
+    name,
+    owner,
+    category,
+    destinations: Object.freeze([...destinations]),
+  });
+}
+
+const observabilityAndGa4 = [
+  analyticsDestinations.observability,
+  analyticsDestinations.ga4,
+];
+const observabilityOnly = [analyticsDestinations.observability];
+
+export const analyticsEventDefinitions = Object.freeze({
+  [analyticsEvents.appOpened]: createEventDefinition(analyticsEvents.appOpened, {
+    owner: 'app shell',
+    category: 'lifecycle',
+    destinations: observabilityAndGa4,
+  }),
+  [analyticsEvents.appBootstrapped]: createEventDefinition(
+    analyticsEvents.appBootstrapped,
+    {
+      owner: 'app bootstrap',
+      category: 'lifecycle',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.pageViewed]: createEventDefinition(analyticsEvents.pageViewed, {
+    owner: 'app shell',
+    category: 'acquisition',
+    destinations: observabilityAndGa4,
+  }),
+  [analyticsEvents.landingViewed]: createEventDefinition(
+    analyticsEvents.landingViewed,
+    {
+      owner: 'public web',
+      category: 'acquisition',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.authInitialized]: createEventDefinition(
+    analyticsEvents.authInitialized,
+    {
+      owner: 'auth',
+      category: 'lifecycle',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.loginStarted]: createEventDefinition(analyticsEvents.loginStarted, {
+    owner: 'auth',
+    category: 'acquisition',
+    destinations: observabilityAndGa4,
+  }),
+  [analyticsEvents.loginSucceeded]: createEventDefinition(
+    analyticsEvents.loginSucceeded,
+    {
+      owner: 'auth',
+      category: 'acquisition',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.loginFailed]: createEventDefinition(analyticsEvents.loginFailed, {
+    owner: 'auth',
+    category: 'acquisition',
+    destinations: observabilityAndGa4,
+  }),
+  [analyticsEvents.signupCompleted]: createEventDefinition(
+    analyticsEvents.signupCompleted,
+    {
+      owner: 'auth/profile',
+      category: 'activation',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.logoutStarted]: createEventDefinition(
+    analyticsEvents.logoutStarted,
+    {
+      owner: 'auth',
+      category: 'lifecycle',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.logoutSucceeded]: createEventDefinition(
+    analyticsEvents.logoutSucceeded,
+    {
+      owner: 'auth',
+      category: 'lifecycle',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.logoutFailed]: createEventDefinition(analyticsEvents.logoutFailed, {
+    owner: 'auth',
+    category: 'lifecycle',
+    destinations: observabilityOnly,
+  }),
+  [analyticsEvents.profileLoaded]: createEventDefinition(analyticsEvents.profileLoaded, {
+    owner: 'profile',
+    category: 'product_state',
+    destinations: observabilityOnly,
+  }),
+  [analyticsEvents.profileSaved]: createEventDefinition(analyticsEvents.profileSaved, {
+    owner: 'profile',
+    category: 'product_state',
+    destinations: observabilityOnly,
+  }),
+  [analyticsEvents.profileSaveFailed]: createEventDefinition(
+    analyticsEvents.profileSaveFailed,
+    {
+      owner: 'profile',
+      category: 'product_state',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.onboardingCompleted]: createEventDefinition(
+    analyticsEvents.onboardingCompleted,
+    {
+      owner: 'profile/onboarding',
+      category: 'activation',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.onboardingCompletionFailed]: createEventDefinition(
+    analyticsEvents.onboardingCompletionFailed,
+    {
+      owner: 'profile/onboarding',
+      category: 'activation',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.targetLoaded]: createEventDefinition(analyticsEvents.targetLoaded, {
+    owner: 'targets',
+    category: 'product_state',
+    destinations: observabilityOnly,
+  }),
+  [analyticsEvents.targetSaved]: createEventDefinition(analyticsEvents.targetSaved, {
+    owner: 'targets',
+    category: 'product_state',
+    destinations: observabilityOnly,
+  }),
+  [analyticsEvents.targetSaveFailed]: createEventDefinition(
+    analyticsEvents.targetSaveFailed,
+    {
+      owner: 'targets',
+      category: 'product_state',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.templatesLoaded]: createEventDefinition(
+    analyticsEvents.templatesLoaded,
+    {
+      owner: 'templates',
+      category: 'product_state',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.templateCreated]: createEventDefinition(
+    analyticsEvents.templateCreated,
+    {
+      owner: 'templates',
+      category: 'engagement',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.templateCreateFailed]: createEventDefinition(
+    analyticsEvents.templateCreateFailed,
+    {
+      owner: 'templates',
+      category: 'engagement',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.templateUpdated]: createEventDefinition(
+    analyticsEvents.templateUpdated,
+    {
+      owner: 'templates',
+      category: 'engagement',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.templateUpdateFailed]: createEventDefinition(
+    analyticsEvents.templateUpdateFailed,
+    {
+      owner: 'templates',
+      category: 'engagement',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.templateDeleted]: createEventDefinition(
+    analyticsEvents.templateDeleted,
+    {
+      owner: 'templates',
+      category: 'engagement',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.templateDeleteFailed]: createEventDefinition(
+    analyticsEvents.templateDeleteFailed,
+    {
+      owner: 'templates',
+      category: 'engagement',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.templateUsed]: createEventDefinition(analyticsEvents.templateUsed, {
+    owner: 'templates/daily log',
+    category: 'engagement',
+    destinations: observabilityAndGa4,
+  }),
+  [analyticsEvents.firstMacroLogged]: createEventDefinition(
+    analyticsEvents.firstMacroLogged,
+    {
+      owner: 'daily log',
+      category: 'activation',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.quickAddUsed]: createEventDefinition(analyticsEvents.quickAddUsed, {
+    owner: 'daily log',
+    category: 'engagement',
+    destinations: observabilityAndGa4,
+  }),
+  [analyticsEvents.dailyLogCompleted]: createEventDefinition(
+    analyticsEvents.dailyLogCompleted,
+    {
+      owner: 'daily log',
+      category: 'retention',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.streakProgressed]: createEventDefinition(
+    analyticsEvents.streakProgressed,
+    {
+      owner: 'daily log',
+      category: 'retention',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.foodLogCreated]: createEventDefinition(
+    analyticsEvents.foodLogCreated,
+    {
+      owner: 'daily log',
+      category: 'engagement',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.foodLogCreateFailed]: createEventDefinition(
+    analyticsEvents.foodLogCreateFailed,
+    {
+      owner: 'daily log',
+      category: 'engagement',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.foodLogDeleted]: createEventDefinition(
+    analyticsEvents.foodLogDeleted,
+    {
+      owner: 'daily log',
+      category: 'engagement',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.foodLogDeleteFailed]: createEventDefinition(
+    analyticsEvents.foodLogDeleteFailed,
+    {
+      owner: 'daily log',
+      category: 'engagement',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.historyViewed]: createEventDefinition(analyticsEvents.historyViewed, {
+    owner: 'history',
+    category: 'engagement',
+    destinations: observabilityAndGa4,
+  }),
+  [analyticsEvents.historyLoaded]: createEventDefinition(analyticsEvents.historyLoaded, {
+    owner: 'history',
+    category: 'engagement',
+    destinations: observabilityOnly,
+  }),
+  [analyticsEvents.historyLoadFailed]: createEventDefinition(
+    analyticsEvents.historyLoadFailed,
+    {
+      owner: 'history',
+      category: 'engagement',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.insightsOpened]: createEventDefinition(
+    analyticsEvents.insightsOpened,
+    {
+      owner: 'insights',
+      category: 'engagement',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.premiumViewed]: createEventDefinition(analyticsEvents.premiumViewed, {
+    owner: 'premium',
+    category: 'monetization',
+    destinations: observabilityAndGa4,
+  }),
+  [analyticsEvents.premiumStateChanged]: createEventDefinition(
+    analyticsEvents.premiumStateChanged,
+    {
+      owner: 'billing',
+      category: 'monetization',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.premiumGateViewed]: createEventDefinition(
+    analyticsEvents.premiumGateViewed,
+    {
+      owner: 'billing/gating',
+      category: 'monetization',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.premiumUpgradeClicked]: createEventDefinition(
+    analyticsEvents.premiumUpgradeClicked,
+    {
+      owner: 'billing/gating',
+      category: 'monetization',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.checkoutStarted]: createEventDefinition(
+    analyticsEvents.checkoutStarted,
+    {
+      owner: 'billing',
+      category: 'monetization',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.purchaseCompleted]: createEventDefinition(
+    analyticsEvents.purchaseCompleted,
+    {
+      owner: 'billing',
+      category: 'monetization',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.billingPortalOpened]: createEventDefinition(
+    analyticsEvents.billingPortalOpened,
+    {
+      owner: 'billing',
+      category: 'monetization',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.releaseHealthSnapshotCaptured]: createEventDefinition(
+    analyticsEvents.releaseHealthSnapshotCaptured,
+    {
+      owner: 'observability',
+      category: 'operational_readiness',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.startupSmokeChecklistCaptured]: createEventDefinition(
+    analyticsEvents.startupSmokeChecklistCaptured,
+    {
+      owner: 'observability',
+      category: 'operational_readiness',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.startupDiagnosticsCaptured]: createEventDefinition(
+    analyticsEvents.startupDiagnosticsCaptured,
+    {
+      owner: 'observability',
+      category: 'operational_readiness',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.operationalReadinessCaptured]: createEventDefinition(
+    analyticsEvents.operationalReadinessCaptured,
+    {
+      owner: 'observability',
+      category: 'operational_readiness',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.performanceMetricCaptured]: createEventDefinition(
+    analyticsEvents.performanceMetricCaptured,
+    {
+      owner: 'observability',
+      category: 'performance',
+      destinations: observabilityOnly,
+    }
+  ),
+  [analyticsEvents.appError]: createEventDefinition(analyticsEvents.appError, {
+    owner: 'observability',
+    category: 'runtime_error',
+    destinations: observabilityOnly,
+  }),
+});
+
 export function buildBaseEventPayload(payload = {}) {
   return {
     ...payload,
     occurredAt: new Date().toISOString(),
   };
+}
+
+export function getAnalyticsEventDefinition(name) {
+  return analyticsEventDefinitions[name] || null;
+}
+
+export function shouldPublishEventToGa(name) {
+  return Boolean(
+    getAnalyticsEventDefinition(name)?.destinations.includes(
+      analyticsDestinations.ga4
+    )
+  );
 }
 
 // FILE: /src/lib/observability/eventCatalog.js
