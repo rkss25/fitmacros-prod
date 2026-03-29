@@ -3,7 +3,6 @@ import { Crown, FileDown } from 'lucide-react';
 import { createTextStyle } from '../../styles/typography';
 import { trackEvent } from '../../lib/observability/analytics';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
-import useScreenViewEvent from '../../lib/hooks/useScreenViewEvent';
 import {
   inlineNoticeInsetStyle,
   pageLayoutStyle,
@@ -60,9 +59,11 @@ const MORE_RANGE_OPTIONS = [
 ];
 
 export default function InsightsScreen() {
-  useScreenViewEvent(analyticsEvents.insightsOpened, { pathname: '/insights' }, {
-    key: 'insights_opened:/insights',
-  });
+  useEffect(() => {
+    trackEvent(analyticsEvents.insightsOpened, {
+      pathname: '/insights',
+    });
+  }, []);
 
   const user = useAuthUser();
   const activeTarget = useActiveTarget();

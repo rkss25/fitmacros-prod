@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
+import { trackEvent } from '../../lib/observability/analytics';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
-import useScreenViewEvent from '../../lib/hooks/useScreenViewEvent';
 import {
   ArrowUpDown,
   ChevronDown,
@@ -150,9 +150,11 @@ const HISTORY_MORE_RANGE_OPTIONS = [
 ];
 
 export default function HistoryScreen() {
-  useScreenViewEvent(analyticsEvents.historyViewed, { pathname: '/history' }, {
-    key: 'history_viewed:/history',
-  });
+  useEffect(() => {
+    trackEvent(analyticsEvents.historyViewed, {
+      pathname: '/history',
+    });
+  }, []);
 
   const user = useAuthUser();
   const activeTarget = useActiveTarget();

@@ -1,5 +1,5 @@
 import { Check, Crown, ExternalLink, Settings } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
@@ -18,7 +18,6 @@ import {
 import { typography } from '../../styles/typography';
 import { trackEvent } from '../../lib/observability/analytics';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
-import useScreenViewEvent from '../../lib/hooks/useScreenViewEvent';
 
 const PREMIUM_BENEFITS = [
   'Ad-free tracking',
@@ -38,9 +37,11 @@ const FREE_BENEFITS = [
 export default function PremiumPlansScreen() {
   const [actionBusy, setActionBusy] = useState(false);
 
-  useScreenViewEvent(analyticsEvents.premiumViewed, { pathname: '/premium' }, {
-    key: 'premium_viewed:/premium',
-  });
+  useEffect(() => {
+    trackEvent(analyticsEvents.premiumViewed, {
+      pathname: '/premium',
+    });
+  }, []);
   const planSummary = usePlanSummary();
   const showFeedbackLoader = useShowFeedbackLoaderAction();
   const resolveFeedback = useResolveFeedbackAction();

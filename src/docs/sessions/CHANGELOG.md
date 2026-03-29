@@ -1,3 +1,33 @@
+## 2026-03-30 - G2 Screen Tracking Regression Rollback Hotfix
+
+### Phase and scope completed
+- Hotfix only - restore screen stability after the attempted G2 mount-event hardening introduced regressions in app screens
+- Completed: removed the unstable shared screen-view hook integration and restored the previous direct screen event tracking pattern for landing, history, insights, and premium
+
+### Files changed
+- `src/features/public/LandingScreen.jsx`
+- `src/features/history/HistoryScreen.jsx`
+- `src/features/insights/InsightsScreen.jsx`
+- `src/features/premium/PremiumPlansScreen.jsx`
+- `src/docs/sessions/CHANGELOG.md`
+
+### Files deleted
+- None
+
+### Decisions made
+- Rolled back the new screen-view hook path because it caused compile/runtime regressions and broke normal navigation.
+- Restored the existing direct `useEffect` screen-event tracking pattern because it is the last verified working implementation in the repository.
+- Kept `analytics.js`, `eventCatalog.js`, stores, routing, and billing flows unchanged because the regressions were introduced in screen integration code, not in the analytics core.
+
+### Validation
+- Code-level rollback hotfix only in this session
+- Re-test required on `/`, `/history`, `/insights`, and `/premium` after replacing the affected files
+
+### What to do next session
+- Re-run GA4 DebugView validation on the working baseline before attempting any new dedupe hardening.
+- If duplicate suppression is still needed later, implement it only after a clean local build/lint pass and verify the touched screens one by one.
+
+
 ## 2026-03-30 - G2 Analytics Delivery Hygiene and Monetization Event Alignment
 
 ### Phase and scope completed
@@ -166,10 +196,3 @@
 - Added visual calorie bar chart
 - Added macro distribution pie chart
 - Uses stable container sizing to avoid console warnings
-
-## 2026-03-30 — G2 screen analytics regression cleanup
-
-- added `src/lib/hooks/useScreenViewEvent.js` as the shared screen-view analytics helper
-- updated landing, history, insights, and premium screens to use the shared helper consistently
-- removed regression risk from broken per-screen edits by keeping imports aligned with actual hook usage
-- limited this pass to screen analytics cleanup only; no store, billing, auth, or route logic changed
