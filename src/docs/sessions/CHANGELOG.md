@@ -1,3 +1,36 @@
+## 2026-03-30 - G2 Hardening Validation Pass - StrictMode Screen Event Dedupe
+
+### Phase and scope completed
+- Growth stream - Phase G2 - hardening and validation pass on top of the existing centralized analytics layer
+- Completed: protected screen-level business events against React StrictMode duplicate mount firing during local and staging validation without changing event taxonomy, store ownership, or GA4 wiring
+
+### Files changed
+- `src/features/public/LandingScreen.jsx`
+- `src/features/history/HistoryScreen.jsx`
+- `src/features/insights/InsightsScreen.jsx`
+- `src/features/premium/PremiumPlansScreen.jsx`
+- `src/lib/hooks/useScreenViewEvent.js` (new)
+- `src/docs/architecture/analytics-system-g2.md`
+- `src/docs/sessions/CHANGELOG.md`
+
+### Files deleted
+- None
+
+### Decisions made
+- Kept store-driven funnel instrumentation unchanged because the verified gap was duplicate-risk on mount-based screen events, not missing business logic.
+- Added a small shared screen-view hook instead of scattering one-off duplicate guards across individual screens.
+- Limited the hardening scope to `landing_view`, `history_viewed`, `insights_opened`, and `premium_viewed` because those were the business events still firing from plain mount effects.
+- Left `page_view` dedupe in the app-shell analytics hook unchanged because it was already correctly guarded by pathname.
+
+### Validation
+- The shared screen-view hook suppresses immediate duplicate remount events inside React StrictMode while still allowing real later revisits to emit again.
+- Build was not executed in this container because the local Vite binary is unavailable in the current environment (`vite: not found`).
+
+### What to do next session
+- Re-verify GA4 DebugView on local or staging for `landing_view`, `history_viewed`, `insights_opened`, and `premium_viewed` to confirm single-fire behavior per real visit.
+- Keep future mount-driven business screen events on the shared hook instead of using plain `useEffect(() => trackEvent(...), [])` patterns.
+
+
 ## 2026-03-30 - G2 Analytics Delivery Hygiene and Monetization Event Alignment
 
 ### Phase and scope completed

@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import {
   ArrowRight,
   Brain,
@@ -30,8 +29,11 @@ import {
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import { createTextStyle } from '../../styles/typography';
-import { trackEvent } from '../../lib/observability/analytics';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
+import useScreenViewEvent from '../../lib/hooks/useScreenViewEvent';
+
+const LANDING_VIEW_PAYLOAD = Object.freeze({ pathname: '/' });
+
 
 const heroStats = [
   {
@@ -196,11 +198,11 @@ const trackingProfileData = [
 ];
 
 export default function LandingScreen({ onNavigateToLogin }) {
-  useEffect(() => {
-    trackEvent(analyticsEvents.landingViewed, {
-      pathname: '/',
-    });
-  }, []);
+  useScreenViewEvent({
+    eventName: analyticsEvents.landingViewed,
+    payload: LANDING_VIEW_PAYLOAD,
+    dedupeKey: '/',
+  });
 
   return (
     <div style={pageStyle}>

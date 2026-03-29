@@ -66,6 +66,7 @@ The centralized analytics module now splits event delivery by destination:
 
 ## Notes and guardrails
 - Page views are deduped per pathname in the app shell hook so auth hydration does not emit duplicate route events.
+- Mount-driven screen events (`landing_view`, `history_viewed`, `insights_opened`, and `premium_viewed`) are now routed through a shared screen-view hook that suppresses immediate React StrictMode duplicate mounts during local and staging validation.
 - Logging milestone events are emitted from the store after state reconciliation, not from button clicks.
 - `purchase_completed` is only emitted when the Stripe return flow confirms the premium entitlement, not when checkout opens.
 - `checkout_started` is reserved for real checkout entry only; opening the billing portal is tracked separately.
