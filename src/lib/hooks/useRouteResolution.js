@@ -51,6 +51,7 @@ function applyAuthenticatedPathToStore({
   moreContextScreen,
   setActiveTab,
   openMoreContextScreen,
+  resetMoreContextScreen,
 }) {
   const browserPublicScreen = publicRouteMap[pathname] || null;
 
@@ -76,6 +77,19 @@ function applyAuthenticatedPathToStore({
     return false;
   }
 
+  if (browserTab === 'more') {
+    if (activeTab !== 'more') {
+      setActiveTab('more');
+      return true;
+    }
+
+    if (moreContextScreen !== null) {
+      resetMoreContextScreen();
+    }
+
+    return true;
+  }
+
   if (browserTab !== activeTab) {
     setActiveTab(browserTab);
   }
@@ -90,6 +104,7 @@ export default function useRouteResolution({
   moreContextScreen,
   setActiveTab,
   openMoreContextScreen,
+  resetMoreContextScreen,
   setPublicScreen,
   resetPublicScreen,
 }) {
@@ -189,6 +204,7 @@ export default function useRouteResolution({
         moreContextScreen,
         setActiveTab,
         openMoreContextScreen,
+        resetMoreContextScreen,
       });
       nextSyncModeRef.current =
         matchedPath && (browserLocation.pathname || '/') === '/' ? 'replace' : matchedPath ? null : 'replace';
@@ -199,6 +215,7 @@ export default function useRouteResolution({
     browserLocation.pathname,
     moreContextScreen,
     openMoreContextScreen,
+    resetMoreContextScreen,
     resetPublicScreen,
     setActiveTab,
     setPublicScreen,
@@ -218,6 +235,7 @@ export default function useRouteResolution({
       moreContextScreen,
       setActiveTab,
       openMoreContextScreen,
+      resetMoreContextScreen,
     });
   }, [
     activeTab,
@@ -225,6 +243,7 @@ export default function useRouteResolution({
     browserLocation.pathname,
     moreContextScreen,
     openMoreContextScreen,
+    resetMoreContextScreen,
     setActiveTab,
     userId,
   ]);

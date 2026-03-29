@@ -64,14 +64,27 @@ export async function createUserProfile(user) {
   return normalizeUserDocumentForRead(user.uid, profile);
 }
 
-export async function ensureUserProfile(user) {
+export async function ensureUserProfileBootstrap(user) {
   const existing = await getUserProfile(user.uid);
 
   if (existing) {
-    return existing;
+    return {
+      profile: existing,
+      wasCreated: false,
+    };
   }
 
-  return createUserProfile(user);
+  const profile = await createUserProfile(user);
+
+  return {
+    profile,
+    wasCreated: true,
+  };
+}
+
+export async function ensureUserProfile(user) {
+  const result = await ensureUserProfileBootstrap(user);
+  return result.profile;
 }
 
 export async function saveUserProfile(uid, profileInput, existingProfile = null) {

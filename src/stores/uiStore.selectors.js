@@ -51,6 +51,10 @@ export function useOpenMoreContextScreenAction() {
   return useUiStore((state) => state.openMoreContextScreen);
 }
 
+export function useResetMoreContextScreenAction() {
+  return useUiStore((state) => state.resetMoreContextScreen);
+}
+
 export function useSetPublicScreenAction() {
   return useUiStore((state) => state.setPublicScreen);
 }

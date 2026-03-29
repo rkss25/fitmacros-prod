@@ -31,6 +31,7 @@ import {
   useActiveTab,
   useMoreContextScreen,
   useOpenMoreContextScreenAction,
+  useResetMoreContextScreenAction,
   useResetPublicScreenAction,
   useResetUiAction,
   useSetActiveTabAction,
@@ -117,6 +118,7 @@ export default function App() {
   const setActiveTab = useSetActiveTabAction();
   const theme = useTheme();
   const openMoreContextScreen = useOpenMoreContextScreenAction();
+  const resetMoreContextScreen = useResetMoreContextScreenAction();
   const setPublicScreen = useSetPublicScreenAction();
   const resetPublicScreen = useResetPublicScreenAction();
   const resetUi = useResetUiAction();
@@ -149,6 +151,7 @@ export default function App() {
     moreContextScreen,
     setActiveTab,
     openMoreContextScreen,
+    resetMoreContextScreen,
     setPublicScreen,
     resetPublicScreen,
   });
@@ -306,10 +309,8 @@ export default function App() {
           title={publicBoundaryTitle}
           description={publicBoundaryDescription}
         >
-          <PublicChrome currentPath={pathname} onNavigate={navigatePublicScreen}>
-            <div key={pathname}>
-              {renderPublicContent(activePublicScreen)}
-            </div>
+          <PublicChrome onNavigate={navigatePublicScreen}>
+            {renderPublicContent(activePublicScreen)}
           </PublicChrome>
         </ScreenCrashBoundary>
         <NetworkStatusBanner />

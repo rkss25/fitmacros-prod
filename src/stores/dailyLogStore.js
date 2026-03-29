@@ -1061,13 +1061,10 @@ export const useDailyLogStore = create((set, get) => ({
           actionName: 'log_from_template_success',
         }
       );
-
-      trackEvent(analyticsEvents.foodLogCreated, {
-        dayId: targetDayId,
+      trackLoggingSuccessEvents(get(), targetDayId, nextSummary, createdEntry, {
+        servings,
         templateId: template.id || null,
         templateName: template.name || 'Meal',
-        servings,
-        kcal: createdEntry.kcal,
       });
 
       return createdEntry;
@@ -1211,13 +1208,10 @@ export const useDailyLogStore = create((set, get) => ({
           actionName: 'log_custom_entry_success',
         }
       );
-
-      trackEvent(analyticsEvents.foodLogCreated, {
-        dayId: targetDayId,
+      trackLoggingSuccessEvents(get(), targetDayId, nextSummary, createdEntry, {
+        servings: createdEntry.servings,
         templateId: null,
         templateName: createdEntry.templateName || normalizedName,
-        servings: createdEntry.servings,
-        kcal: createdEntry.kcal,
       });
 
       return createdEntry;
@@ -1373,13 +1367,10 @@ export const useDailyLogStore = create((set, get) => ({
           actionName: 'save_day_adjustment_success',
         }
       );
-
-      trackEvent(analyticsEvents.foodLogCreated, {
-        dayId: targetDayId,
+      trackLoggingSuccessEvents(get(), targetDayId, nextSummary, savedEntry, {
+        servings: 1,
         templateId: null,
         templateName: savedEntry?.templateName || 'Adjustment',
-        servings: 1,
-        kcal: savedEntry?.kcal || 0,
         source: ENTRY_SOURCE_TYPES.ADJUSTMENT,
       });
 
@@ -1564,3 +1555,119 @@ export const useDailyLogStore = create((set, get) => ({
 }));
 
 // FILE: /src/stores/dailyLogStore.js
+function getSummaryEntryCount(summary) {
+  return Number(summary?.entryCount || 0);
+}
+
+function shouldTrackDailyLogCompleted(previousSummary, nextSummary) {
+  return getSummaryEntryCount(previousSummary) <= 0 && getSummaryEntryCount(nextSummary) > 0;
+}
+
+function buildHistoryDaysWithSummary(historyDays = [], nextSummary = null) {
+  if (!nextSummary?.dayId) {
+    return historyDays;
+  }
+
+  const filteredDays = historyDays.filter((day) => String(day?.dayId || '') !== String(nextSummary.dayId));
+  return [nextSummary, ...filteredDays].sort((left, right) => String(right?.dayId || '').localeCompare(String(left?.dayId || '')));
+}
+
+function getTrackedDayIds(historyDays = []) {
+  return historyDays
+    .filter((day) => Number(day?.entryCount || 0) > 0 && String(day?.dayId || '').trim())
+    .map((day) => String(day.dayId).trim());
+}
+
+function computeCurrentLoggingStreak(historyDays = [], targetDayId = getTodayKey()) {
+  const loggedDayIds = new Set(getTrackedDayIds(historyDays));
+  const resolvedTargetDayId = String(targetDayId || getTodayKey()).trim() || getTodayKey();
+
+  if (!loggedDayIds.has(resolvedTargetDayId)) {
+    return 0;
+  }
+
+  let streak = 0;
+  let cursor = new Date(`${resolvedTargetDayId}T12:00:00`);
+
+  while (!Number.isNaN(cursor.getTime())) {
+    const dayId = cursor.toISOString().slice(0, 10);
+
+    if (!loggedDayIds.has(dayId)) {
+      break;
+    }
+
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  return streak;
+}
+
+function buildLoggingAnalyticsPayload(state, targetDayId, nextSummary, createdEntry, basePayload = {}) {
+  const previousSummary =
+    (state.selectedDayId === targetDayId ? state.daySummary : null) ||
+    (targetDayId === getTodayKey() ? state.todaySummary : null) ||
+    state.historyDays.find((day) => String(day?.dayId || '') === String(targetDayId)) ||
+    null;
+  const nextHistoryDays = buildHistoryDaysWithSummary(state.historyDays, nextSummary);
+  const previousStreak = computeCurrentLoggingStreak(state.historyDays, targetDayId);
+  const nextStreak = computeCurrentLoggingStreak(nextHistoryDays, targetDayId);
+
+  return {
+    payload: {
+      ...basePayload,
+      dayId: targetDayId,
+      entryId: createdEntry?.id || null,
+      entryCount: getSummaryEntryCount(nextSummary),
+      kcal: Number(createdEntry?.kcal || 0),
+      source: createdEntry?.source || basePayload.source || null,
+      templateId: createdEntry?.templateId || basePayload.templateId || null,
+      templateName: createdEntry?.templateName || basePayload.templateName || null,
+    },
+    shouldTrackFirstMacroLogged:
+      getSummaryEntryCount(previousSummary) <= 0 &&
+      getTrackedDayIds(state.historyDays).length === 0,
+    shouldTrackDailyLogCompleted: shouldTrackDailyLogCompleted(previousSummary, nextSummary),
+    previousStreak,
+    nextStreak,
+  };
+}
+
+function trackLoggingSuccessEvents(state, targetDayId, nextSummary, createdEntry, basePayload = {}) {
+  const analyticsState = buildLoggingAnalyticsPayload(
+    state,
+    targetDayId,
+    nextSummary,
+    createdEntry,
+    basePayload
+  );
+  const eventPayload = analyticsState.payload;
+
+  trackEvent(analyticsEvents.foodLogCreated, eventPayload);
+
+  if (analyticsState.shouldTrackFirstMacroLogged) {
+    trackEvent(analyticsEvents.firstMacroLogged, eventPayload);
+  }
+
+  if (eventPayload.source === ENTRY_SOURCE_TYPES.QUICK_ADD) {
+    trackEvent(analyticsEvents.quickAddUsed, eventPayload);
+  }
+
+  if (eventPayload.templateId) {
+    trackEvent(analyticsEvents.templateUsed, eventPayload);
+  }
+
+  if (analyticsState.shouldTrackDailyLogCompleted) {
+    trackEvent(analyticsEvents.dailyLogCompleted, eventPayload);
+  }
+
+  if (analyticsState.nextStreak > analyticsState.previousStreak) {
+    trackEvent(analyticsEvents.streakProgressed, {
+      ...eventPayload,
+      streakLength: analyticsState.nextStreak,
+      previousStreakLength: analyticsState.previousStreak,
+    });
+  }
+}
+
+

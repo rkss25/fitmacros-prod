@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Crown, FileDown } from 'lucide-react';
 import { createTextStyle } from '../../styles/typography';
+import { trackEvent } from '../../lib/observability/analytics';
+import { analyticsEvents } from '../../lib/observability/eventCatalog';
 import {
   inlineNoticeInsetStyle,
   pageLayoutStyle,
@@ -57,6 +59,12 @@ const MORE_RANGE_OPTIONS = [
 ];
 
 export default function InsightsScreen() {
+  useEffect(() => {
+    trackEvent(analyticsEvents.insightsOpened, {
+      pathname: '/insights',
+    });
+  }, []);
+
   const user = useAuthUser();
   const activeTarget = useActiveTarget();
   const historyAccess = useFeatureAccess(featureKeys.unlimitedHistory);

@@ -18,6 +18,7 @@ export default function useAnalyticsContext({
 }) {
   const hasTrackedAppOpenedRef = useRef(false);
   const startupSignatureRef = useRef('');
+  const lastTrackedPagePathRef = useRef('');
 
   useEffect(() => {
     if (hasTrackedAppOpenedRef.current) {
@@ -35,18 +36,27 @@ export default function useAnalyticsContext({
   }, [theme]);
 
   useEffect(() => {
-    trackEvent(analyticsEvents.pageViewed, {
-      pathname,
-      authenticated: Boolean(userId),
-    });
-  }, [pathname, userId]);
-
-  useEffect(() => {
     setAnalyticsUserContext({
       userId: userId || null,
       plan,
     });
   }, [userId, plan]);
+
+  useEffect(() => {
+    if (!pathname || lastTrackedPagePathRef.current === pathname) {
+      return;
+    }
+
+    lastTrackedPagePathRef.current = pathname;
+
+    trackEvent(analyticsEvents.pageViewed, {
+      pathname,
+      authenticated: Boolean(userId),
+      routeGroup: pathname.startsWith('/today') || pathname.startsWith('/history') || pathname.startsWith('/quick-log') || pathname.startsWith('/insights') || pathname.startsWith('/more') || pathname.startsWith('/templates') || pathname.startsWith('/profile') || pathname.startsWith('/premium') || pathname.startsWith('/notifications') || pathname.startsWith('/projection-simulator')
+        ? 'app'
+        : 'public',
+    });
+  }, [pathname, userId]);
 
   useEffect(() => {
     if (!authReady) {

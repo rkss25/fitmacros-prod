@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import {
   ArrowRight,
   Brain,
@@ -29,6 +30,8 @@ import {
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import { createTextStyle } from '../../styles/typography';
+import { trackEvent } from '../../lib/observability/analytics';
+import { analyticsEvents } from '../../lib/observability/eventCatalog';
 
 const heroStats = [
   {
@@ -193,6 +196,12 @@ const trackingProfileData = [
 ];
 
 export default function LandingScreen({ onNavigateToLogin }) {
+  useEffect(() => {
+    trackEvent(analyticsEvents.landingViewed, {
+      pathname: '/',
+    });
+  }, []);
+
   return (
     <div style={pageStyle}>
       <section style={heroSectionStyle}>

@@ -1,5 +1,5 @@
 import { Check, Crown, ExternalLink, Settings } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
@@ -16,6 +16,8 @@ import {
   useShowFeedbackLoaderAction,
 } from '../../stores/uiStore.selectors';
 import { typography } from '../../styles/typography';
+import { trackEvent } from '../../lib/observability/analytics';
+import { analyticsEvents } from '../../lib/observability/eventCatalog';
 
 const PREMIUM_BENEFITS = [
   'Ad-free tracking',
@@ -34,6 +36,12 @@ const FREE_BENEFITS = [
 
 export default function PremiumPlansScreen() {
   const [actionBusy, setActionBusy] = useState(false);
+
+  useEffect(() => {
+    trackEvent(analyticsEvents.premiumViewed, {
+      pathname: '/premium',
+    });
+  }, []);
   const planSummary = usePlanSummary();
   const showFeedbackLoader = useShowFeedbackLoaderAction();
   const resolveFeedback = useResolveFeedbackAction();
@@ -53,6 +61,11 @@ export default function PremiumPlansScreen() {
       return;
     }
 
+    trackEvent(analyticsEvents.checkoutStarted, {
+      source: 'premium_plans',
+      destination: 'stripe_checkout',
+    });
+
     window.location.assign(result.url);
   }
 
@@ -71,6 +84,11 @@ export default function PremiumPlansScreen() {
       });
       return;
     }
+
+    trackEvent(analyticsEvents.checkoutStarted, {
+      source: 'premium_plans',
+      destination: 'stripe_checkout',
+    });
 
     window.location.assign(result.url);
   }

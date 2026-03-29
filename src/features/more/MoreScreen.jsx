@@ -55,7 +55,11 @@ export default function MoreScreen() {
       <>
         {activeMoreScreen.render({
           action: (
-            <PublicBackButton onBack={resetMoreContextScreen} fallbackHref="/more" />
+            <PublicBackButton
+              onNavigate={() => resetMoreContextScreen()}
+              fallbackHref="/more"
+              currentPath={typeof window !== 'undefined' ? window.location.pathname : '/more'}
+            />
           ),
         })}
         {premiumPromptModal}

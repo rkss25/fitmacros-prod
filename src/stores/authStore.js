@@ -6,7 +6,7 @@ import {
   signInWithGoogle,
   signOutUser,
 } from '../lib/firebase/auth';
-import { ensureUserProfile } from '../lib/firebase/profileRepo';
+import { ensureUserProfileBootstrap } from '../lib/firebase/profileRepo';
 import {
   clearAnalyticsUserContext,
   setAnalyticsUserContext,
@@ -59,10 +59,16 @@ export const useAuthStore = create((set, get) => ({
         }
 
         if (user) {
-          await ensureUserProfile(user);
+          const { wasCreated } = await ensureUserProfileBootstrap(user);
           setAnalyticsUserContext({
             userId: user.uid,
           });
+
+          if (wasCreated) {
+            trackEvent(analyticsEvents.signupCompleted, {
+              provider: 'google',
+            });
+          }
         } else {
           clearAnalyticsUserContext();
         }

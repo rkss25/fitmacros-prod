@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { trackEvent } from '../observability/analytics';
+import { analyticsEvents } from '../observability/eventCatalog';
+
 const POLL_DELAY_MS = 2500;
 const MAX_ATTEMPTS = 12;
 
@@ -45,6 +48,11 @@ export default function useStripeSuccessPoller({
 
         if (nextSubscription?.plan === 'premium') {
           setPremiumUpgradeStatus('success');
+
+          trackEvent(analyticsEvents.purchaseCompleted, {
+            source: 'stripe_checkout',
+            plan: 'premium',
+          });
 
           const nextUrl = new URL(window.location.href);
           nextUrl.searchParams.delete('stripe');
