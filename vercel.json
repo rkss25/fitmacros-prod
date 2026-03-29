@@ -145,7 +145,7 @@
       ]
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!__/auth/).*)",
       "headers": [
         {
           "key": "X-Frame-Options",

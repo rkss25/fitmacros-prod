@@ -1,29 +1,28 @@
-## 2026-03-29 - Logged-in More public-page back-navigation fix
+## 2026-03-30 - Staging Google Sign-In Header Hotfix
 
 ### Phase and scope completed
-- Routing stability hotfix for authenticated More → public informational pages
-- Completed: popstate/store synchronization fix for `/more` and in-screen back-button wiring fix inside `MoreScreen`
+- Hotfix only - restore staging Google popup sign-in without touching auth store logic or route logic
+- Completed: exempted Firebase same-site auth helper paths from the global `X-Frame-Options: DENY` header so popup auth can complete on the staging custom domain
 
 ### Files changed
-- `src/app/App.jsx`
-- `src/lib/hooks/useRouteResolution.js`
-- `src/stores/uiStore.selectors.js`
-- `src/features/more/MoreScreen.jsx`
+- `vercel.json`
 - `src/docs/sessions/CHANGELOG.md`
 
 ### Files deleted
 - None
 
 ### Decisions made
-- Fixed authenticated browser-back behavior from More contextual public pages by explicitly clearing `moreContextScreen` when the resolved browser path is `/more`.
-- Kept the routing architecture intact and avoided changing push/replace rules because the bug was stale More contextual state, not URL history mutation itself.
-- Corrected `MoreScreen` to use `PublicBackButton` through its supported `onNavigate` contract instead of the unsupported `onBack` prop so the in-screen Back button also returns reliably to the More hub.
+- Kept the existing `\/__/auth\/(.*)` rewrite intact because the helper path itself was already correct.
+- Narrowed the global security-header rule from `\/(.*)` to `/((?!__/auth/).*)` so the Firebase auth helper path is not served with `X-Frame-Options: DENY`.
+- Left auth store, popup/redirect selection logic, and routing behavior unchanged because the failure was introduced by deployment headers, not app logic.
 
 ### Validation
-- Pending in this handoff; recommend manual verification for `/about`, `/support`, `/terms`, and `/privacy` reached from logged-in More, then browser Back to `/more`.
+- Manual root-cause verification from staging browser console confirmed `X-Frame-Options: DENY` was blocking the Firebase auth helper iframe/opener flow on `\/__/auth\/*`.
+- After redeploy, retest Google sign-in on staging using the same custom-domain flow.
 
 ### What to do next session
-- If any remaining navigation issue appears outside logged-in More contextual pages, verify whether it is a separate route-resolution case before touching shared routing again.
+- After the redeploy, confirm Google sign-in succeeds on `https://staging.fitmacros.app`.
+- If sign-in still fails after the header fix, verify `staging.fitmacros.app` is present in Firebase Authentication authorized domains and re-check live response headers on `\/__/auth\/iframe`.
 
 
 
