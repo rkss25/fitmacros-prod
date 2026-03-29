@@ -306,8 +306,10 @@ export default function App() {
           title={publicBoundaryTitle}
           description={publicBoundaryDescription}
         >
-          <PublicChrome onNavigate={navigatePublicScreen}>
-            {renderPublicContent(activePublicScreen)}
+          <PublicChrome currentPath={pathname} onNavigate={navigatePublicScreen}>
+            <div key={pathname}>
+              {renderPublicContent(activePublicScreen)}
+            </div>
           </PublicChrome>
         </ScreenCrashBoundary>
         <NetworkStatusBanner />

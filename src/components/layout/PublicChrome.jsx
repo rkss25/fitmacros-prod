@@ -23,10 +23,9 @@ const internalPaths = new Set([
 const PUBLIC_HISTORY_KEY = 'fitmacros.publicHistory';
 const MAX_PUBLIC_HISTORY_ITEMS = 24;
 
-export default function PublicChrome({ children, onNavigate }) {
+export default function PublicChrome({ children, onNavigate, currentPath: resolvedPath = '/' }) {
   const currentYear = useMemo(() => new Date().getFullYear(), []);
-  const currentPath =
-    typeof window !== 'undefined' ? window.location.pathname : '/';
+  const currentPath = resolvedPath || '/';
   const isLanding = currentPath === '/';
   const isLoginPage = currentPath === '/login';
   const showBackButton = !isLanding;

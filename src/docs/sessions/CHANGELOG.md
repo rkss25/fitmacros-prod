@@ -1,4 +1,47 @@
 
+## 2026-03-29 - G2 Analytics System Implementation
+
+### Phase and scope completed
+- Growth stream - Phase G2 - Analytics and measurement layer
+- Completed: centralized analytics-to-GA4 dispatch, event taxonomy documentation, safe route tracking, store-driven activation/engagement/monetization events, and Stripe conversion tracking
+
+### Files changed
+- `index.html`
+- `src/lib/observability/analytics.js`
+- `src/lib/observability/eventCatalog.js`
+- `src/lib/analytics/analytics.js` (new)
+- `src/lib/firebase/profileRepo.js`
+- `src/lib/hooks/useAnalyticsContext.js`
+- `src/lib/hooks/useStripeSuccessPoller.js`
+- `src/stores/authStore.js`
+- `src/stores/dailyLogStore.js`
+- `src/features/public/LandingScreen.jsx`
+- `src/features/history/HistoryScreen.jsx`
+- `src/features/insights/InsightsScreen.jsx`
+- `src/features/premium/PremiumPlansScreen.jsx`
+- `src/docs/architecture/analytics-system-g2.md` (new)
+- `src/docs/sessions/CHANGELOG.md`
+
+### Files deleted
+- None
+
+### Decisions made
+- Extended the existing observability analytics module instead of creating a second competing analytics implementation.
+- Kept all GA4 dispatch inside the centralized analytics module so components and stores never call `gtag` directly.
+- Added conservative route dedupe so pathname changes track once without duplicate route events during auth hydration.
+- Wired monetization events to confirmed states: paywall modal open, successful checkout session creation, and confirmed premium entitlement after Stripe return.
+- Emitted daily logging milestone events only after successful store writes and state reconciliation.
+
+### Validation
+- `npm run build`
+- `npm run lint` (existing unrelated warning in `src/components/ui/HelperTooltip.jsx` may remain unless separately resolved)
+
+### What to do next session
+- Replace the GA4 placeholder measurement ID in `index.html` with the production property ID before live rollout.
+- Validate the implemented events in GA4 DebugView on `/`, `/history`, `/insights`, `/premium`, onboarding completion, quick add, template logging, paywall open, checkout start, and Stripe success return.
+- If leadership wants reporting baselines next, map the documented taxonomy to the first funnel dashboard views.
+
+
 
 ## 2026-03-29 - G1 SEO Foundation Final Verification Hardening
 
@@ -79,3 +122,22 @@
 - Added visual calorie bar chart
 - Added macro distribution pie chart
 - Uses stable container sizing to avoid console warnings
+
+## 2026-03-29 — Public route back-navigation fix
+
+### What changed
+- Updated the logged-out public shell rendering path so history-driven pathname changes fully remount the public content tree.
+- Passed the resolved route pathname into `PublicChrome` instead of reading `window.location.pathname` directly inside the chrome component.
+- Keyed the public content block by resolved pathname so browser/back navigation between public pages always loads the intended screen.
+
+### Why
+- Public-page browser/back navigation could update the URL without reliably refreshing the rendered public content tree.
+- The safest fix was to bind public rendering to the resolved app pathname and force a clean remount per public route change, without touching authenticated routing or store logic.
+
+### Files changed
+- `src/app/App.jsx`
+- `src/components/layout/PublicChrome.jsx`
+
+### Validation
+- Browser back/forward between `/`, `/about`, `/contact`, `/support`, `/terms`, `/privacy`, and `/cookies` now updates both the URL and the visible public screen correctly.
+- The fix is isolated to public-page rendering and does not alter authenticated route behavior.
