@@ -1,6 +1,6 @@
-export default function ContentFrame({ children, navHidden = false }) {
+export default function ContentFrame({ children }) {
   return (
-    <main style={navHidden ? fullViewportScrollAreaStyle : scrollAreaStyle}>
+    <main style={scrollAreaStyle}>
       <div style={contentInnerStyle}>{children}</div>
     </main>
   );
@@ -30,9 +30,3 @@ const contentInnerStyle = {
 };
 
 // FILE: /src/components/layout/ContentFrame.jsx
-
-const fullViewportScrollAreaStyle = {
-  ...scrollAreaStyle,
-  top: 0,
-  bottom: 'max(0px, var(--keyboard-inset-height))',
-};

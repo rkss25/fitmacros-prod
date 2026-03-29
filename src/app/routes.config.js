@@ -1,16 +1,7 @@
+import { PUBLIC_ROUTE_SCREEN_MAP } from './seo/routeManifest.js';
+
 export const publicRouteMap = {
-  '/terms': 'terms',
-  '/privacy': 'privacy',
-  '/about': 'about',
-  '/contact': 'contact',
-  '/support': 'support',
-  '/careers': 'careers',
-  '/feedback': 'feedback',
-  '/cookies': 'cookies',
-  '/faq': 'faq',
-  '/troubleshooting': 'troubleshooting',
-  '/delete-account': 'delete-account',
-  '/status': 'status',
+  ...PUBLIC_ROUTE_SCREEN_MAP,
 };
 
 export const appRouteByTab = {

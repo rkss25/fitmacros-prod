@@ -2,7 +2,7 @@ import { Activity, ChevronRight, CircleHelp, Crown, FileText, Info, LifeBuoy, Lo
 import { createTextStyle } from '../../styles/typography';
 
 import Card from '../../components/ui/Card';
-import Button from '../../components/ui/Button';
+import PublicBackButton from '../../components/layout/PublicBackButton';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import TermsScreen from '../legal/TermsScreen';
 import PrivacyScreen from '../legal/PrivacyScreen';
@@ -55,9 +55,7 @@ export default function MoreScreen() {
       <>
         {activeMoreScreen.render({
           action: (
-            <Button variant="secondary" onClick={resetMoreContextScreen} noPressEffect style={backButtonStyle}>
-              Back
-            </Button>
+            <PublicBackButton onBack={resetMoreContextScreen} fallbackHref="/more" />
           ),
         })}
         {premiumPromptModal}

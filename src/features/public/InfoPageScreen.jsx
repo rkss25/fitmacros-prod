@@ -1,9 +1,4 @@
 import Card from '../../components/ui/Card';
-import {
-  pageLayoutStyle,
-  sectionBlockLayoutStyle,
-  sectionsLayoutStyle,
-} from '../../components/layout/screenLayout';
 import { createTextStyle } from '../../styles/typography';
 
 export default function InfoPageScreen({ page, action = null }) {
@@ -12,48 +7,49 @@ export default function InfoPageScreen({ page, action = null }) {
   }
 
   return (
-    <section style={pageLayoutStyle}>
-      <div style={sectionsLayoutStyle}>
-        <div style={sectionBlockLayoutStyle}>
-          <div style={pageHeaderStyle}>
-            <div style={pageHeaderCopyStyle}>
-              <div style={eyebrowStyle}>{page.eyebrow}</div>
-              <h1 style={pageTitleStyle}>{page.title}</h1>
-              <p style={pageDescriptionStyle}>{page.description}</p>
-            </div>
-            {action ? <div style={pageActionStyle}>{action}</div> : null}
-          </div>
+    <section style={pageStyle}>
+      {action ? <div style={pageUtilityRowStyle}>{action}</div> : null}
 
-          <div style={contentGridStyle}>
-            {page.sections.map((section) => (
-              <Card key={section.title} padding="18px" style={sectionCardStyle}>
-                <h2 style={sectionTitleStyle}>{section.title}</h2>
-                <p style={paragraphStyle}>{section.body}</p>
-              </Card>
-            ))}
-          </div>
+      <div style={pageHeaderStyle}>
+        <div style={pageHeaderCopyStyle}>
+          <div style={eyebrowStyle}>{page.eyebrow}</div>
+          <h1 style={pageTitleStyle}>{page.title}</h1>
+          <p style={pageDescriptionStyle}>{page.description}</p>
         </div>
+      </div>
+
+      <div style={contentGridStyle}>
+        {page.sections.map((section) => (
+          <Card key={section.title} padding="var(--space-3)" style={sectionCardStyle}>
+            <h2 style={sectionTitleStyle}>{section.title}</h2>
+            <p style={paragraphStyle}>{section.body}</p>
+          </Card>
+        ))}
       </div>
     </section>
   );
 }
 
+const pageStyle = {
+  display: 'grid',
+  gap: 'var(--space-3)',
+  paddingBottom: 'max(var(--space-2), env(safe-area-inset-bottom, 0px))',
+};
+
+const pageUtilityRowStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'flex-start',
+};
+
 const pageHeaderStyle = {
   display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr) auto',
-  alignItems: 'start',
-  gap: 10,
+  gap: 'var(--space-2)',
 };
 
 const pageHeaderCopyStyle = {
   display: 'grid',
-  gap: 4,
-};
-
-const pageActionStyle = {
-  display: 'flex',
-  alignItems: 'flex-start',
-  justifyContent: 'flex-end',
+  gap: 'var(--space-1)',
 };
 
 const eyebrowStyle = createTextStyle('pageEyebrow');
@@ -64,16 +60,17 @@ const pageTitleStyle = createTextStyle('pageTitle', {
 
 const pageDescriptionStyle = createTextStyle('pageDescription', {
   margin: 0,
+  maxWidth: '62ch',
 });
 
 const contentGridStyle = {
   display: 'grid',
-  gap: 'var(--section-gap)',
+  gap: 'var(--space-2)',
 };
 
 const sectionCardStyle = {
   display: 'grid',
-  gap: 10,
+  gap: 'var(--space-1)',
 };
 
 const sectionTitleStyle = createTextStyle('cardTitle', {

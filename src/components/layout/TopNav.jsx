@@ -4,12 +4,8 @@ import RoundIconButton from '../ui/RoundIconButton';
 import { typography } from '../../styles/typography';
 import { useSetActiveTabAction } from '../../stores/uiStore.selectors';
 
-export default function TopNav({ hidden = false }) {
+export default function TopNav() {
   const setActiveTab = useSetActiveTabAction();
-
-  if (hidden) {
-    return null;
-  }
 
   return (
     <header className="fitmacros-top-nav" style={fixedHeaderStyle}>

@@ -5,6 +5,7 @@ import {
   getAppTabForPath,
   publicRouteMap,
 } from '../../app/routes.config';
+import { getNormalizedPath } from '../../app/seo/routeManifest';
 
 const morePathByScreen = {
   about: '/about',
@@ -27,7 +28,7 @@ function readBrowserLocation() {
   }
 
   return {
-    pathname: window.location.pathname || '/',
+    pathname: getNormalizedPath(window.location.pathname || '/'),
     search: window.location.search || '',
   };
 }
@@ -52,6 +53,13 @@ function applyAuthenticatedPathToStore({
   openMoreContextScreen,
 }) {
   const browserPublicScreen = publicRouteMap[pathname] || null;
+
+  if (browserPublicScreen === 'login') {
+    if (activeTab !== 'dashboard' || moreContextScreen !== null) {
+      setActiveTab('dashboard');
+    }
+    return false;
+  }
 
   if (browserPublicScreen) {
     if (activeTab !== 'more' || moreContextScreen !== browserPublicScreen) {
@@ -112,9 +120,9 @@ export default function useRouteResolution({
 
     const resolvedPath =
       nextPath ||
-      `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      `${getNormalizedPath(window.location.pathname || '/')}${window.location.search}${window.location.hash}`;
 
-    const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    const currentPath = `${getNormalizedPath(window.location.pathname || '/')}${window.location.search}${window.location.hash}`;
 
     if (resolvedPath === currentPath) {
       return;
@@ -146,7 +154,8 @@ export default function useRouteResolution({
       lastHydratedUserIdRef.current = '';
       nextSyncModeRef.current = null;
 
-      const browserPathname = browserLocation.pathname || '/';
+      const browserPathname = getNormalizedPath(browserLocation.pathname || '/');
+      const rawBrowserPathname = window.location.pathname || '/';
       const browserPublicScreen = publicRouteMap[browserPathname] || null;
       const isPublicPath = browserPathname === '/' || Boolean(browserPublicScreen);
 
@@ -154,6 +163,14 @@ export default function useRouteResolution({
 
       if (!isPublicPath) {
         syncBrowserLocation('/', { replace: true });
+        return;
+      }
+
+      if (rawBrowserPathname !== browserPathname) {
+        syncBrowserLocation(
+          `${browserPathname}${window.location.search}${window.location.hash}`,
+          { replace: true }
+        );
       }
       return;
     }
@@ -173,7 +190,8 @@ export default function useRouteResolution({
         setActiveTab,
         openMoreContextScreen,
       });
-      nextSyncModeRef.current = matchedPath ? null : 'replace';
+      nextSyncModeRef.current =
+        matchedPath && (browserLocation.pathname || '/') === '/' ? 'replace' : matchedPath ? null : 'replace';
     }
   }, [
     activeTab,
@@ -226,7 +244,7 @@ export default function useRouteResolution({
       activeTab,
       moreContextScreen,
     });
-    const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    const currentPath = `${getNormalizedPath(window.location.pathname || '/')}${window.location.search}${window.location.hash}`;
 
     if (currentPath !== nextPath) {
       const replace = nextSyncModeRef.current === 'replace';

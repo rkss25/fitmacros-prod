@@ -12,18 +12,6 @@ export function useSetActiveTabAction() {
   return useUiStore((state) => state.setActiveTab);
 }
 
-export function useIsMobileComposerActive() {
-  return useUiStore((state) => state.mobileComposerDepth > 0);
-}
-
-export function useBeginMobileComposerSessionAction() {
-  return useUiStore((state) => state.beginMobileComposerSession);
-}
-
-export function useEndMobileComposerSessionAction() {
-  return useUiStore((state) => state.endMobileComposerSession);
-}
-
 export function useDashboardLogExpanded() {
   return useUiStore((state) => state.dashboardLogExpanded);
 }

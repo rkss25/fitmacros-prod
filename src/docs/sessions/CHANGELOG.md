@@ -1,32 +1,81 @@
-2026-03-28 — Adjustment composer follow-up
-- Fixed Adjustment title/date placement to use title format Adjustment (<date>)
-- Removed body date row
-- Moved Recommended kcal below Entry to add and left-aligned it
-- Narrow change only: src/features/history/components/HistoryAdjustmentForm.jsx
-
-- 2026-03-28 — Food details popup compact-width refinement
-  - Updated `src/components/ui/FoodEntryRow.jsx`, `src/components/ui/LogInfoPopup.jsx`, `src/components/ui/MacroSplitPreview.jsx`, and added `src/lib/ui/macroSplit.js`.
-  - Food details popup now renders exactly four content rows under the label: food name, category + servings, stacked macro bar, and one-line kcal/macro summary.
-  - Popup width now auto-sizes to content with a compact max width, long food names truncate at 100 characters, and the stacked bar follows popup width.
-  - Extracted shared macro split calculation helpers so popup summary and composer macro split can reuse the same logic.
-  - Next: validate Food details popup behavior against very long names and narrow viewport edge cases in staging.
 
 
-2026-03-29 — Composer scroll-lock bleed fix
-- Tightened shared BottomComposer scroll locking for mobile so background content no longer moves while scrolling inside the composer body.
-- Updated src/components/ui/BottomComposer.jsx only.
-- Scroll lock now freezes body position, preserves scroll offset on close, and keeps composer content as the only vertical scroll surface.
-- Next: validate on iOS Safari and Android Chrome that long composer forms scroll internally without page drift.
+## 2026-03-29 - G1 SEO Foundation Final Verification Hardening
 
-2026-03-29 — BottomComposer scroll containment hardening
-- Source of truth reset to the user-provided BottomComposer.jsx from the current conversation.
-- Preserved the approved mobile composer session/nav-hiding logic and existing layout/presentation behavior.
-- Updated src/components/ui/BottomComposer.jsx only to harden scroll containment: body lock now preserves scroll position and touch/wheel gestures are prevented from chaining into the page behind the composer.
-- Next: validate on mobile that composer body scrolls normally while the background remains fully fixed.
+### Phase and scope completed
+- Growth stream - Phase G1 - Final verification hardening on top of the existing SEO foundation
+- Completed: static homepage metadata alignment with runtime route metadata, manifest-to-router parity validation, and stronger build-time SEO regression checks
 
-2026-03-29 — Composer scroll lock + calorie field refinement
-- Reused the existing BottomComposer and tightened its mobile lock so app scroll containers outside the composer are also frozen while the sheet is open.
-- Updated `src/components/ui/BottomComposer.jsx`, `src/components/ui/MealComposerForm.jsx`, `src/features/quick-log/components/QuickAddComposer.jsx`, `src/features/history/HistoryScreen.jsx`, and `src/docs/sessions/CHANGELOG.md`.
-- Quick Add calories now keep the existing macro-driven auto-fill unless the user manually overrides, and the recommended kcal hint now sits directly below the Calories field.
-- History Adjustment calories now also preserve manual overrides until cleared, and the recommended kcal hint now sits directly below the Calories field instead of below the summary card.
-- Next: validate mobile composer scroll containment on iOS Safari/Android Chrome and retest both Quick Add and Adjustment composer layouts for compactness.
+### Files changed
+- `index.html`
+- `scripts/validate-seo.mjs`
+- `src/docs/sessions/CHANGELOG.md`
+
+### Files deleted
+- None
+
+### Decisions made
+- Aligned the static homepage `<head>` tags in `index.html` with the route manifest homepage metadata so first paint and runtime metadata stay consistent.
+- Added validation that `routes.config.js` remains aligned with the SEO manifest for both public mapped screens and protected app-tab routes.
+- Added validation that the static homepage title, description, canonical tag, Open Graph URL/title, and Twitter title do not drift away from the manifest.
+- Kept routing logic unchanged because the latest repo already preserves the intended canonical resolver behavior and no routing regression was found.
+
+### Validation
+- `npm run build` - passed
+- `npm run seo:validate` - passed as part of build
+- `npm run lint` - still reports one pre-existing unrelated warning in `src/components/ui/HelperTooltip.jsx`
+
+### What to do next session
+- If the production domain changes, update `SITE_ORIGIN` in `src/app/seo/routeManifest.js` and re-run the build so static and runtime metadata stay aligned.
+- Keep future public-route additions in both the app router and SEO manifest, relying on build validation to catch drift early.
+
+## 2026-03-29 - G1 SEO Foundation Final Hardening
+
+### Phase and scope completed
+- Growth stream - Phase G1 - Technical SEO Foundation final hardening
+- Completed: metadata system hardening, single-source route classification, canonical routing normalization, robots.txt generation, sitemap.xml generation, SEO validation layer, and canonical routing/indexing documentation
+
+### Files changed
+- `package.json`
+- `vercel.json`
+- `src/app/routes.config.js`
+- `src/app/seo/routeManifest.js` (new)
+- `src/app/seo/routeMetadata.js`
+- `src/lib/hooks/useRouteResolution.js`
+- `src/lib/seo/documentMetadata.js`
+- `public/robots.txt`
+- `public/sitemap.xml`
+- `src/docs/architecture/seo-routing-foundation-g1.md` (new)
+- `src/docs/sessions/CHANGELOG.md`
+- `scripts/generate-seo-assets.mjs` (new)
+- `scripts/validate-seo.mjs` (new)
+
+### Files deleted
+- None
+
+### Decisions made
+- Established `src/app/seo/routeManifest.js` as the single source of truth for route SEO classification.
+- Split routes into three explicit classes: canonical public, public utility/resolver, and protected.
+- Kept `/` as the public canonical homepage for logged-out users and as a resolver for authenticated users.
+- Kept `/login` public but explicitly non-indexable.
+- Excluded utility and protected routes from sitemap generation.
+- Added build-time SEO asset generation and validation so future public route additions stay consistent.
+- Normalized trailing-slash public URLs with `replaceState` to avoid duplicate canonical representations.
+- Added missing server-side `X-Robots-Tag` protection for `/meals` and aligned all noindex routes with manifest expectations.
+
+### Validation
+- `npm run build` - passed
+- `npm run seo:validate` - passed as part of build
+- `npm run lint` - still reports one pre-existing unrelated warning in `src/components/ui/HelperTooltip.jsx`
+
+### What to do next session
+- Phase G2 preparation: define the event taxonomy before wiring analytics.
+- Confirm production domain remains `https://fitmacros.app`; if the final domain changes, update `SITE_ORIGIN` in `src/app/seo/routeManifest.js` and rebuild so canonical URLs, robots, and sitemap stay correct.
+- After deployment, verify live `/robots.txt`, `/sitemap.xml`, and page `<head>` output on `/`, `/about`, `/support`, `/login`, and `/today`.
+
+---
+
+## Previous entry
+- Added visual calorie bar chart
+- Added macro distribution pie chart
+- Uses stable container sizing to avoid console warnings

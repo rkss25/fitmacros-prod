@@ -1,13 +1,13 @@
 import { Suspense, lazy, useState } from 'react';
 
 import LoginScreen from '../features/auth/LoginScreen';
+import LandingScreen from '../features/public/LandingScreen';
 import TermsScreen from '../features/legal/TermsScreen';
 import PrivacyScreen from '../features/legal/PrivacyScreen';
 import PublicChrome from '../components/layout/PublicChrome';
 import InfoPageScreen from '../features/public/InfoPageScreen';
 import { infoPages } from '../features/public/infoPages';
 import CenteredLoader from '../components/ui/CenteredLoader';
-import Button from '../components/ui/Button';
 import AppShell from '../components/layout/AppShell';
 import GlobalFeedbackLayer from '../components/ui/GlobalFeedbackLayer';
 import NetworkStatusBanner from '../components/system/NetworkStatusBanner';
@@ -77,6 +77,7 @@ import useMobileViewportHardening from '../lib/hooks/useMobileViewportHardening'
 import useRouteResolution from '../lib/hooks/useRouteResolution';
 import useStripeSuccessPoller from '../lib/hooks/useStripeSuccessPoller';
 import useAnalyticsContext from '../lib/hooks/useAnalyticsContext';
+import useDocumentMetadata from '../lib/hooks/useDocumentMetadata';
 import useAppBootstrap from '../lib/hooks/useAppBootstrap';
 
 const OnboardingFlowScreen = lazy(() =>
@@ -168,6 +169,8 @@ export default function App() {
     authReady,
   });
 
+  useDocumentMetadata(pathname);
+
   const appBootstrapping = useAppBootstrap({
     authReady,
     userId,
@@ -192,50 +195,48 @@ export default function App() {
     bootstrapRetryToken,
   });
 
+  async function handleLogin() {
+    try {
+      setLoginBusy(true);
+      await loginWithGoogle();
+    } catch (error) {
+      reportError(error, { area: 'auth', action: 'login_with_google' });
+    } finally {
+      setLoginBusy(false);
+    }
+  }
+
   function renderPublicContent(screenKey) {
-    const loginAction = screenKey ? (
-      <Button
-        variant="secondary"
-        onClick={() => navigatePublicScreen('/', { replace: true })}
-        noPressEffect
-      >
-        Login
-      </Button>
-    ) : null;
-
-    if (screenKey === 'terms') {
-      return <TermsScreen action={loginAction} />;
-    }
-
-    if (screenKey === 'privacy') {
-      return <PrivacyScreen action={loginAction} />;
-    }
-
-    if (screenKey && infoPages[screenKey]) {
+    // /login → focused sign-in view
+    if (screenKey === 'login') {
       return (
-        <InfoPageScreen page={infoPages[screenKey]} action={loginAction} />
+        <LoginScreen
+          loading={loginBusy}
+          authError={authError}
+          onNavigate={navigatePublicScreen}
+          onLogin={handleLogin}
+        />
       );
     }
 
+    // Legal pages — no action button; Sign in is always in the chrome header
+    if (screenKey === 'terms') {
+      return <TermsScreen />;
+    }
+
+    if (screenKey === 'privacy') {
+      return <PrivacyScreen />;
+    }
+
+    // Info pages — no action button
+    if (screenKey && infoPages[screenKey]) {
+      return <InfoPageScreen page={infoPages[screenKey]} />;
+    }
+
+    // Root / → full landing page
     return (
-      <LoginScreen
-        embedded
-        loading={loginBusy}
-        authError={authError}
-        onNavigate={navigatePublicScreen}
-        onLogin={async () => {
-          try {
-            setLoginBusy(true);
-            await loginWithGoogle();
-          } catch (error) {
-            reportError(error, {
-              area: 'auth',
-              action: 'login_with_google',
-            });
-          } finally {
-            setLoginBusy(false);
-          }
-        }}
+      <LandingScreen
+        onNavigateToLogin={() => navigatePublicScreen('/login')}
       />
     );
   }
@@ -278,23 +279,24 @@ export default function App() {
   if (!user) {
     const activePublicScreen = pathnamePublicScreen;
 
-    const publicBoundaryName = activePublicScreen
-      ? activePublicScreen === 'terms' || activePublicScreen === 'privacy'
-        ? `${activePublicScreen}_screen`
-        : `public_info_${activePublicScreen}`
-      : 'login_screen';
+    const publicBoundaryName =
+      activePublicScreen === 'terms'    ? 'terms_screen'    :
+      activePublicScreen === 'privacy'  ? 'privacy_screen'  :
+      activePublicScreen === 'login'    ? 'login_screen'    :
+      activePublicScreen                ? `public_info_${activePublicScreen}` :
+      'landing_screen';
 
-    const publicBoundaryTitle = activePublicScreen
-      ? activePublicScreen === 'terms'
-        ? 'Terms could not be displayed'
-        : activePublicScreen === 'privacy'
-          ? 'Privacy policy could not be displayed'
-          : 'Page could not be displayed'
-      : 'Login screen failed to load';
+    const publicBoundaryTitle =
+      activePublicScreen === 'terms'   ? 'Terms could not be displayed'          :
+      activePublicScreen === 'privacy' ? 'Privacy policy could not be displayed' :
+      activePublicScreen === 'login'   ? 'Sign-in screen failed to load'         :
+      activePublicScreen               ? 'Page could not be displayed'           :
+      'Page failed to load';
 
-    const publicBoundaryDescription = activePublicScreen
-      ? 'The page failed unexpectedly. Try again.'
-      : 'Try again to continue into fitmacros.';
+    const publicBoundaryDescription =
+      !activePublicScreen || activePublicScreen === 'login'
+        ? 'Try again to continue into fitmacros.'
+        : 'The page failed unexpectedly. Try again.';
 
     return (
       <>
@@ -323,9 +325,7 @@ export default function App() {
           title="Profile setup screen failed to load"
           description="Try again to continue setting up your account."
         >
-          <Suspense
-            fallback={<CenteredLoader fullScreen={false} minHeight={220} />}
-          >
+          <Suspense fallback={<CenteredLoader fullScreen={false} minHeight={220} />}>
             <OnboardingFlowScreen />
           </Suspense>
         </ScreenCrashBoundary>
@@ -354,20 +354,14 @@ export default function App() {
       ) : null}
 
       {premiumUpgradeStatus === 'timeout' ? (
-        <div
-          style={upgradeBannerWarningStyle}
-          role="status"
-          aria-live="polite"
-        >
-          We are still waiting for premium access to finish syncing. Your
-          purchase may take a moment to appear.
+        <div style={upgradeBannerWarningStyle} role="status" aria-live="polite">
+          We are still waiting for premium access to finish syncing. Your purchase may take a moment to appear.
         </div>
       ) : null}
 
       {premiumUpgradeStatus === 'error' ? (
         <div style={upgradeBannerErrorStyle} role="alert">
-          We could not verify your premium upgrade right now. Please refresh in
-          a moment.
+          We could not verify your premium upgrade right now. Please refresh in a moment.
         </div>
       ) : null}
 
@@ -381,8 +375,7 @@ const upgradeBannerStyle = {
   padding: '12px 14px',
   borderRadius: 'var(--radius-lg)',
   border: '1px solid color-mix(in srgb, var(--accent) 18%, var(--divider))',
-  background:
-    'color-mix(in srgb, var(--accent-soft) 58%, var(--surface-strong) 42%)',
+  background: 'color-mix(in srgb, var(--accent-soft) 58%, var(--surface-strong) 42%)',
   color: 'var(--text-primary)',
   fontSize: 'var(--text-sm)',
   fontWeight: 700,
@@ -391,13 +384,11 @@ const upgradeBannerStyle = {
 const upgradeBannerWarningStyle = {
   ...upgradeBannerStyle,
   border: '1px solid color-mix(in srgb, var(--warning) 22%, var(--divider))',
-  background:
-    'color-mix(in srgb, var(--warning) 10%, var(--surface-strong) 90%)',
+  background: 'color-mix(in srgb, var(--warning) 10%, var(--surface-strong) 90%)',
 };
 
 const upgradeBannerErrorStyle = {
   ...upgradeBannerStyle,
   border: '1px solid color-mix(in srgb, var(--danger) 22%, var(--divider))',
-  background:
-    'color-mix(in srgb, var(--danger) 10%, var(--surface-strong) 90%)',
+  background: 'color-mix(in srgb, var(--danger) 10%, var(--surface-strong) 90%)',
 };
