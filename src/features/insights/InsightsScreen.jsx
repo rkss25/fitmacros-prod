@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Crown, FileDown } from 'lucide-react';
 import { createTextStyle } from '../../styles/typography';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
-import useScreenViewEvent from '../../lib/hooks/useScreenViewEvent';
 import {
   inlineNoticeInsetStyle,
   pageLayoutStyle,
@@ -44,8 +43,7 @@ import InsightsCoreStatus from './components/InsightsCoreStatus';
 import InsightsChartsCarousel from './components/InsightsChartsCarousel';
 import InsightReportSheet from './components/InsightReportSheet';
 import { getInsightsAnalytics } from './lib/insightsAnalytics';
-
-const INSIGHTS_VIEW_PAYLOAD = Object.freeze({ pathname: '/insights' });
+import useScreenViewEvent from '../../lib/hooks/useScreenViewEvent';
 
 const PRIMARY_RANGE_OPTIONS = [
   { value: '7', label: '7D' },
@@ -63,9 +61,10 @@ const MORE_RANGE_OPTIONS = [
 export default function InsightsScreen() {
   useScreenViewEvent({
     eventName: analyticsEvents.insightsOpened,
-    payload: INSIGHTS_VIEW_PAYLOAD,
+    payload: { pathname: '/insights' },
     dedupeKey: '/insights',
   });
+
 
   const user = useAuthUser();
   const activeTarget = useActiveTarget();

@@ -16,10 +16,9 @@ import {
   useShowFeedbackLoaderAction,
 } from '../../stores/uiStore.selectors';
 import { typography } from '../../styles/typography';
+import { trackEvent } from '../../lib/observability/analytics';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
 import useScreenViewEvent from '../../lib/hooks/useScreenViewEvent';
-
-const PREMIUM_VIEW_PAYLOAD = Object.freeze({ pathname: '/premium' });
 
 const PREMIUM_BENEFITS = [
   'Ad-free tracking',
@@ -41,7 +40,7 @@ export default function PremiumPlansScreen() {
 
   useScreenViewEvent({
     eventName: analyticsEvents.premiumViewed,
-    payload: PREMIUM_VIEW_PAYLOAD,
+    payload: { pathname: '/premium' },
     dedupeKey: '/premium',
   });
   const planSummary = usePlanSummary();

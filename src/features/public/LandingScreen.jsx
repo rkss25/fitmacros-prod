@@ -34,7 +34,6 @@ import useScreenViewEvent from '../../lib/hooks/useScreenViewEvent';
 
 const LANDING_VIEW_PAYLOAD = Object.freeze({ pathname: '/' });
 
-
 const heroStats = [
   {
     label: 'Daily rhythm',
