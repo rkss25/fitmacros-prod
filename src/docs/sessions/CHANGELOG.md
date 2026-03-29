@@ -1,3 +1,31 @@
+
+## 2026-03-29 - Staging Google Sign-In Popup Header Compatibility Hotfix
+
+### Phase and scope completed
+- Hotfix - staging Google sign-in popup compatibility
+- Completed: adjusted deployment response headers so Firebase popup auth can keep same-origin frame and opener communication on the FitMacros staging domain
+
+### Files changed
+- `vercel.json`
+- `src/docs/sessions/CHANGELOG.md`
+
+### Files deleted
+- None
+
+### Decisions made
+- Replaced the global `X-Frame-Options: DENY` policy with `X-Frame-Options: SAMEORIGIN` so Firebase popup auth can complete the same-origin helper flow without the app root being blocked inside the auth frame handshake.
+- Added `Cross-Origin-Opener-Policy: same-origin-allow-popups` globally so popup lifecycle communication required by Firebase auth is not broken by an overly strict opener policy.
+- Removed the earlier narrow auth-path exclusion because the live failure showed the main app origin itself was still returning popup-hostile headers.
+- Left Firebase rewrites, auth store logic, and routing behavior unchanged because the failure was verified at the deployment-header layer.
+
+### Validation
+- Code-level hotfix only in this session
+- Requires staging redeploy and browser retest on `https://staging.fitmacros.app/login`
+
+### What to do next session
+- After redeploy, verify Google sign-in on staging in a fresh incognito window.
+- If sign-in still fails, inspect live response headers for `/` and `/__/auth/handler` and verify `staging.fitmacros.app` remains in Firebase Auth authorized domains.
+
 ## 2026-03-30 - Staging Google Sign-In Header Hotfix
 
 ### Phase and scope completed
