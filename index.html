@@ -48,10 +48,21 @@
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+
+      const fitmacrosHostname = String(window.location.hostname || '').toLowerCase();
+      const fitmacrosSearchParams = new URLSearchParams(window.location.search);
+      const fitmacrosGaDebugEnabled =
+        fitmacrosHostname === 'localhost' ||
+        fitmacrosHostname === '127.0.0.1' ||
+        fitmacrosHostname.startsWith('staging.') ||
+        fitmacrosSearchParams.has('ga_debug');
+
       window.gtag = window.gtag || gtag;
+      window.__FITMACROS_GA_DEBUG__ = fitmacrosGaDebugEnabled;
       window.gtag('js', new Date());
       window.gtag('config', 'G-54LSJNHQSG', {
         send_page_view: false,
+        debug_mode: fitmacrosGaDebugEnabled,
       });
     </script>
 
