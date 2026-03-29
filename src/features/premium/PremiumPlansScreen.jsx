@@ -38,10 +38,8 @@ const FREE_BENEFITS = [
 export default function PremiumPlansScreen() {
   const [actionBusy, setActionBusy] = useState(false);
 
-  useScreenViewEvent({
-    eventName: analyticsEvents.premiumViewed,
-    payload: { pathname: '/premium' },
-    dedupeKey: '/premium',
+  useScreenViewEvent(analyticsEvents.premiumViewed, { pathname: '/premium' }, {
+    key: 'premium_viewed:/premium',
   });
   const planSummary = usePlanSummary();
   const showFeedbackLoader = useShowFeedbackLoaderAction();

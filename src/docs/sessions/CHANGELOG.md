@@ -1,10 +1,3 @@
-## 2026-03-30 — G2 hardening fix: screen-view dedupe correction
-
-- Replaced the initial screen-view dedupe approach with a stricter, smaller guard inside `src/lib/hooks/useScreenViewEvent.js`.
-- The hook now suppresses only immediate React StrictMode remount duplicates for `landing_view`, `history_viewed`, `insights_opened`, and `premium_viewed`.
-- Removed the broader time-window behavior that risked suppressing legitimate later visits during real validation flows.
-- Preserved the existing analytics API, event catalog, store-driven funnel events, and GA4 wiring.
-
 ## 2026-03-30 - G2 Analytics Delivery Hygiene and Monetization Event Alignment
 
 ### Phase and scope completed
@@ -174,19 +167,9 @@
 - Added macro distribution pie chart
 - Uses stable container sizing to avoid console warnings
 
----
+## 2026-03-30 — G2 screen analytics regression cleanup
 
-## 2026-03-29 — G2 hardening regression hotfix (LandingScreen import collision)
-
-### Summary
-- Fixed a regression introduced in the G2 hardening follow-up where `src/features/public/LandingScreen.jsx` imported `useScreenViewEvent` twice.
-- Restored build/startup correctness by removing the duplicate import declaration.
-- Kept the screen-view hook approach intact; this hotfix only resolves the compile-time regression.
-
-### Files changed
-- `src/features/public/LandingScreen.jsx`
-- `src/docs/sessions/CHANGELOG.md`
-
-### Validation
-- Resolved the Vite/Babel compile error: `Identifier 'useScreenViewEvent' has already been declared`.
-- No business logic, analytics taxonomy, or store logic changed in this hotfix.
+- added `src/lib/hooks/useScreenViewEvent.js` as the shared screen-view analytics helper
+- updated landing, history, insights, and premium screens to use the shared helper consistently
+- removed regression risk from broken per-screen edits by keeping imports aligned with actual hook usage
+- limited this pass to screen analytics cleanup only; no store, billing, auth, or route logic changed

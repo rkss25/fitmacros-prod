@@ -32,8 +32,6 @@ import { createTextStyle } from '../../styles/typography';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
 import useScreenViewEvent from '../../lib/hooks/useScreenViewEvent';
 
-const LANDING_VIEW_PAYLOAD = Object.freeze({ pathname: '/' });
-
 const heroStats = [
   {
     label: 'Daily rhythm',
@@ -197,10 +195,8 @@ const trackingProfileData = [
 ];
 
 export default function LandingScreen({ onNavigateToLogin }) {
-  useScreenViewEvent({
-    eventName: analyticsEvents.landingViewed,
-    payload: LANDING_VIEW_PAYLOAD,
-    dedupeKey: '/',
+  useScreenViewEvent(analyticsEvents.landingViewed, { pathname: '/' }, {
+    key: 'landing_view:/',
   });
 
   return (

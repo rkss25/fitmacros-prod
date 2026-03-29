@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
+import useScreenViewEvent from '../../lib/hooks/useScreenViewEvent';
 import {
   ArrowUpDown,
   ChevronDown,
@@ -65,7 +66,6 @@ import {
   sortDaySummaries,
 } from '../../domain/dailyLogs';
 import useScrollReveal from '../../lib/hooks/useScrollReveal';
-import useScreenViewEvent from '../../lib/hooks/useScreenViewEvent';
 import {
   getScrollableListMaxHeight,
   LIST_SCROLL_CONFIG,
@@ -150,12 +150,9 @@ const HISTORY_MORE_RANGE_OPTIONS = [
 ];
 
 export default function HistoryScreen() {
-  useScreenViewEvent({
-    eventName: analyticsEvents.historyViewed,
-    payload: { pathname: '/history' },
-    dedupeKey: '/history',
+  useScreenViewEvent(analyticsEvents.historyViewed, { pathname: '/history' }, {
+    key: 'history_viewed:/history',
   });
-
 
   const user = useAuthUser();
   const activeTarget = useActiveTarget();
