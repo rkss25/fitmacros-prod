@@ -1,31 +1,34 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import Card from '../../../components/ui/Card';
 import BottomComposer from '../../../components/ui/BottomComposer';
+import Card from '../../../components/ui/Card';
 
 const MOBILE_BREAKPOINT_PX = 768;
+const HERO_CARD_MIN_HEIGHT = 174;
 
 export default function HeroSection({ widgets = [] }) {
   const isMobile = useIsMobileViewport();
   const carouselRef = useRef(null);
   const slideRefs = useRef([]);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [manageOpen, setManageOpen] = useState(false);
+  const [composerOpen, setComposerOpen] = useState(false);
 
-  const normalizedWidgets = useMemo(() => {
-    return widgets.filter(Boolean);
-  }, [widgets]);
+  const normalizedWidgets = useMemo(() => widgets.filter(Boolean), [widgets]);
 
   const shouldRenderPlaceholder = normalizedWidgets.length === 1;
-  const displayWidgets = shouldRenderPlaceholder
-    ? [
-        ...normalizedWidgets,
-        {
-          key: 'hero-placeholder',
-          node: <HeroPlaceholderCard onClick={() => setManageOpen(true)} />,
-        },
-      ]
-    : normalizedWidgets;
+  const displayWidgets = useMemo(() => {
+    if (!shouldRenderPlaceholder) {
+      return normalizedWidgets;
+    }
+
+    return [
+      ...normalizedWidgets,
+      {
+        key: 'hero-placeholder',
+        node: <HeroPlaceholderCard onOpenComposer={() => setComposerOpen(true)} />,
+      },
+    ];
+  }, [normalizedWidgets, shouldRenderPlaceholder]);
 
   useEffect(() => {
     slideRefs.current = slideRefs.current.slice(0, displayWidgets.length);
@@ -118,23 +121,10 @@ export default function HeroSection({ widgets = [] }) {
                 type="button"
                 aria-label={`Go to hero widget ${index + 1}`}
                 aria-pressed={index === activeIndex}
-                onClick={() => {
-                  const node = carouselRef.current;
-                  const slideNode = slideRefs.current[index];
-                  if (!node || !slideNode) {
-                    return;
-                  }
-
-                  node.scrollTo({
-                    left: slideNode.offsetLeft,
-                    behavior: 'smooth',
-                  });
-                  setActiveIndex(index);
-                }}
+                onClick={() => scrollToSlide(index, carouselRef, slideRefs, setActiveIndex)}
                 style={{
                   ...bulletButtonStyle,
-                  ...bulletStyle,
-                  ...(index === activeIndex ? bulletActiveStyle : null),
+                  ...(index === activeIndex ? bulletActiveStyle : bulletStyle),
                 }}
               />
             ))}
@@ -151,32 +141,32 @@ export default function HeroSection({ widgets = [] }) {
 
             {shouldRenderPlaceholder ? (
               <div style={heroGridCellStyle}>
-                <HeroPlaceholderCard onClick={() => setManageOpen(true)} />
+                <HeroPlaceholderCard onOpenComposer={() => setComposerOpen(true)} />
               </div>
             ) : null}
           </div>
         </div>
       )}
 
-      <HeroManageComposer
-        open={manageOpen}
-        onClose={() => setManageOpen(false)}
+      <HeroTemplateComposer
+        open={composerOpen}
+        onClose={() => setComposerOpen(false)}
       />
     </>
   );
 }
 
-function HeroPlaceholderCard({ onClick }) {
+function HeroPlaceholderCard({ onOpenComposer }) {
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={onOpenComposer}
       style={placeholderButtonStyle}
-      aria-label="Add hero card"
+      aria-label="Choose a hero card template"
     >
       <Card variant="flat" style={placeholderCardStyle}>
         <div style={placeholderBodyStyle}>
-          <div style={placeholderContentStyle}>
+          <div style={placeholderCopyBlockStyle}>
             <div style={placeholderCopyStyle}>
               Personalize this section with another hero card
             </div>
@@ -188,32 +178,31 @@ function HeroPlaceholderCard({ onClick }) {
   );
 }
 
-function HeroManageComposer({ open, onClose }) {
+function HeroTemplateComposer({ open, onClose }) {
   return (
     <BottomComposer
       open={open}
       onClose={onClose}
       title="Hero cards"
-      subtitle="Calories stays fixed in the first slot. Additional hero templates will appear here as they are added in later phases."
+      subtitle="Calories stays pinned as the first hero card. Additional hero templates will plug into this picker in the next phase."
       variant="config"
       width="460px"
     >
-      <div style={composerListStyle}>
-        <div style={composerOptionStyle(true)}>
-          <div style={composerOptionCopyStyle}>
-            <div style={composerOptionTitleStyle}>Calories</div>
-            <div style={composerOptionDescriptionStyle}>
-              Always visible and locked as the first hero card.
-            </div>
+      <div style={templateListStyle}>
+        <div style={templateRowStyle}>
+          <div style={templateCopyStyle}>
+            <div style={templateTitleStyle}>Calories</div>
+            <div style={templateSubtitleStyle}>Pinned first hero card</div>
           </div>
-          <div style={composerOptionMetaStyle(true)}>Fixed</div>
+          <div style={templateMetaActiveStyle}>Active</div>
         </div>
 
-        <div style={comingSoonCardStyle}>
-          <div style={comingSoonTitleStyle}>More hero templates coming soon</div>
-          <div style={comingSoonCopyStyle}>
-            This slot is now interactive, but no additional hero card is enabled in this phase yet.
+        <div style={templateRowStyle}>
+          <div style={templateCopyStyle}>
+            <div style={templateTitleStyle}>More hero cards</div>
+            <div style={templateSubtitleStyle}>Template selection will expand in Hero Phase 2</div>
           </div>
+          <div style={templateMetaMutedStyle}>Coming soon</div>
         </div>
       </div>
     </BottomComposer>
@@ -244,6 +233,20 @@ function useIsMobileViewport() {
   }, []);
 
   return isMobile;
+}
+
+function scrollToSlide(index, carouselRef, slideRefs, setActiveIndex) {
+  const node = carouselRef.current;
+  const slideNode = slideRefs.current[index];
+  if (!node || !slideNode) {
+    return;
+  }
+
+  node.scrollTo({
+    left: slideNode.offsetLeft,
+    behavior: 'smooth',
+  });
+  setActiveIndex(index);
 }
 
 const heroSectionStyle = {
@@ -287,13 +290,16 @@ const bulletStyle = {
   height: 6,
   borderRadius: 999,
   background: 'color-mix(in srgb, var(--text-muted) 48%, transparent)',
-  boxShadow: '0 0 0 1px color-mix(in srgb, var(--text-muted) 10%, transparent)',
-  transition: 'background 160ms ease, box-shadow 160ms ease, opacity 160ms ease',
+  boxShadow: 'none',
+  transform: 'scale(1)',
+  transition: 'transform 160ms ease, background 160ms ease, box-shadow 160ms ease',
 };
 
 const bulletActiveStyle = {
+  ...bulletStyle,
   background: 'var(--text)',
-  boxShadow: '0 0 0 3px color-mix(in srgb, var(--text) 14%, transparent)',
+  boxShadow: '0 0 0 2px color-mix(in srgb, var(--text) 14%, transparent)',
+  transform: 'scale(1.08)',
 };
 
 const heroGridStyle = {
@@ -308,9 +314,12 @@ const heroGridCellStyle = {
 };
 
 const placeholderButtonStyle = {
+  display: 'block',
+  width: '100%',
   padding: 0,
-  border: 'none',
+  margin: 0,
   appearance: 'none',
+  border: 'none',
   background: 'transparent',
   color: 'inherit',
   textAlign: 'inherit',
@@ -318,7 +327,8 @@ const placeholderButtonStyle = {
 };
 
 const placeholderCardStyle = {
-  minHeight: 0,
+  display: 'grid',
+  minHeight: HERO_CARD_MIN_HEIGHT,
   height: '100%',
   borderStyle: 'dashed',
   borderColor: 'color-mix(in srgb, var(--divider) 76%, transparent)',
@@ -326,7 +336,7 @@ const placeholderCardStyle = {
 };
 
 const placeholderBodyStyle = {
-  minHeight: 174,
+  minHeight: HERO_CARD_MIN_HEIGHT,
   height: '100%',
   display: 'flex',
   alignItems: 'center',
@@ -334,9 +344,10 @@ const placeholderBodyStyle = {
   textAlign: 'center',
 };
 
-const placeholderContentStyle = {
+const placeholderCopyBlockStyle = {
   display: 'grid',
-  gap: 10,
+  gap: 8,
+  alignItems: 'center',
   justifyItems: 'center',
 };
 
@@ -355,75 +366,60 @@ const placeholderActionStyle = {
   color: 'var(--text)',
 };
 
-const composerListStyle = {
+const templateListStyle = {
   display: 'grid',
-  gap: 10,
+  gap: 8,
 };
 
-const composerOptionStyle = (isActive) => ({
+const templateRowStyle = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: 12,
+  padding: '12px 14px',
   border: '1px solid var(--divider)',
   borderRadius: 'var(--radius-md)',
   background: 'var(--surface)',
-  padding: '12px 14px',
-  opacity: isActive ? 1 : 0.72,
-});
-
-const composerOptionCopyStyle = {
-  display: 'grid',
-  gap: 3,
 };
 
-const composerOptionTitleStyle = {
-  fontSize: '13px',
-  lineHeight: 1.25,
-  fontWeight: 'var(--font-weight-medium)',
-  color: 'var(--text-primary)',
-};
-
-const composerOptionDescriptionStyle = {
-  fontSize: '12px',
-  lineHeight: 1.4,
-  color: 'var(--text-secondary)',
-};
-
-const composerOptionMetaStyle = (isActive) => ({
-  fontSize: '11px',
-  lineHeight: 1.2,
-  fontWeight: 'var(--font-weight-medium)',
-  color: isActive ? 'var(--text)' : 'var(--text-muted)',
-  padding: '0 8px',
-  minHeight: 22,
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  borderRadius: 999,
-  border: '1px solid color-mix(in srgb, var(--divider) 88%, transparent)',
-  background: 'color-mix(in srgb, var(--surface-elevated) 94%, transparent)',
-  whiteSpace: 'nowrap',
-});
-
-const comingSoonCardStyle = {
+const templateCopyStyle = {
   display: 'grid',
   gap: 4,
-  padding: '12px 14px',
-  borderRadius: 'var(--radius-md)',
-  border: '1px dashed color-mix(in srgb, var(--divider) 76%, transparent)',
-  background: 'color-mix(in srgb, var(--surface) 88%, transparent)',
 };
 
-const comingSoonTitleStyle = {
-  fontSize: '12px',
+const templateTitleStyle = {
+  fontSize: '13px',
   lineHeight: 1.3,
   fontWeight: 'var(--font-weight-medium)',
   color: 'var(--text-primary)',
 };
 
-const comingSoonCopyStyle = {
-  fontSize: '12px',
-  lineHeight: 1.45,
+const templateSubtitleStyle = {
+  fontSize: '11px',
+  lineHeight: 1.35,
   color: 'var(--text-secondary)',
+};
+
+const templateMetaBaseStyle = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  minHeight: 24,
+  padding: '0 8px',
+  borderRadius: 999,
+  border: '1px solid var(--divider)',
+  fontSize: '10px',
+  lineHeight: 1,
+  whiteSpace: 'nowrap',
+};
+
+const templateMetaActiveStyle = {
+  ...templateMetaBaseStyle,
+  color: 'var(--text-primary)',
+  background: 'color-mix(in srgb, var(--surface-elevated) 92%, transparent)',
+};
+
+const templateMetaMutedStyle = {
+  ...templateMetaBaseStyle,
+  color: 'var(--text-muted)',
 };
