@@ -226,3 +226,13 @@ Validate the highest-risk user journeys before release and after every significa
 - Verify calorie synthesis reflects the selected macro values before the final calorie target is confirmed.
 - Verify completing onboarding saves profile, target, onboardingCompleted, and a single immutable onboarding baseline record.
 - Verify Profile later shows the saved onboarding baseline card and that editing the current profile does not overwrite that baseline card.
+
+## Highlights management + reorder regression coverage
+- Verify the **Manage** action now uses the shared compact utility button treatment instead of blue text.
+- Verify tapping **Manage** opens the shared bottom composer presentation and the composer close action matches the shared compact utility button styling.
+- Verify widget rows inside the composer no longer highlight the full row when active.
+- Verify active widget rows show **Active** and inactive widget rows show **Add**; once eight widgets are active, remaining inactive rows show **Full**.
+- Verify the widget limit is now eight and duplicate widgets still cannot be added.
+- Verify active widgets can be dragged directly on the Highlights grid to reorder them and that the new order persists after refresh.
+- Verify the empty add-placeholder still appears only when the active widget count does not fill the current row.
+- shared `Card` forwards native drag attributes/events so dragging a Highlights card actually reorders instead of only showing the grab cursor

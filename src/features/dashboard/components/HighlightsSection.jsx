@@ -1,42 +1,40 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { GripVertical, Plus } from 'lucide-react';
+import { Cell, Pie, PieChart, Tooltip } from 'recharts';
 
 import Card from '../../../components/ui/Card';
-import CenteredModalOverlay from '../../../components/ui/CenteredModalOverlay';
+import BottomComposer from '../../../components/ui/BottomComposer';
+import Button from '../../../components/ui/Button';
 import { sectionEyebrowTextStyle } from '../../../components/layout/screenLayout';
+import {
+  useDashboardHighlightWidgets,
+  useSetDashboardHighlightWidgetsAction,
+} from '../../../stores/uiStore.selectors';
 import { typography } from '../../../styles/typography';
 import {
   buildDashboardHighlightWidgets,
-  DASHBOARD_HIGHLIGHT_STORAGE_KEY,
   DASHBOARD_HIGHLIGHT_WIDGET_LIMIT,
-  DEFAULT_ACTIVE_HIGHLIGHT_WIDGET_IDS,
   getHighlightWidgetCatalog,
   sanitizeActiveHighlightWidgetIds,
 } from '../lib/highlightsWidgets';
 
-const highlightsWidgetCatalog = getHighlightWidgetCatalog();
+const WIDGET_CATALOG = getHighlightWidgetCatalog();
 
 export default function HighlightsSection({ todayTotals, activeTarget }) {
-  const [activeWidgetIds, setActiveWidgetIds] = useState(() => [...DEFAULT_ACTIVE_HIGHLIGHT_WIDGET_IDS]);
+  const activeWidgetIds = useDashboardHighlightWidgets();
+  const setDashboardHighlightWidgets = useSetDashboardHighlightWidgetsAction();
   const [manageOpen, setManageOpen] = useState(false);
   const [columns, setColumns] = useState(() => getGridColumnCount());
+  const [draggingWidgetId, setDraggingWidgetId] = useState(null);
+  const touchDragStateRef = useRef({
+    active: false,
+    pointerId: null,
+    widgetId: null,
+  });
 
   useEffect(() => {
     if (typeof window === 'undefined') {
       return undefined;
-    }
-
-    try {
-      const rawValue = window.localStorage.getItem(DASHBOARD_HIGHLIGHT_STORAGE_KEY);
-      if (rawValue) {
-        const parsed = JSON.parse(rawValue);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setActiveWidgetIds(sanitizeActiveHighlightWidgetIds(parsed));
-        }
-      }
-    } catch {
-      // ignore storage parse failure
     }
 
     const handleResize = () => setColumns(getGridColumnCount());
@@ -45,49 +43,168 @@ export default function HighlightsSection({ todayTotals, activeTarget }) {
   }, []);
 
   useEffect(() => {
-    if (typeof window === 'undefined') {
-      return;
+    const touchDrag = touchDragStateRef.current;
+    if (!touchDrag.active || !touchDrag.widgetId || typeof window === 'undefined') {
+      return undefined;
     }
 
-    try {
-      window.localStorage.setItem(
-        DASHBOARD_HIGHLIGHT_STORAGE_KEY,
-        JSON.stringify(activeWidgetIds)
-      );
-    } catch {
-      // ignore storage write failure
-    }
-  }, [activeWidgetIds]);
+    const { body } = document;
+    const previousUserSelect = body.style.userSelect;
+    const previousTouchAction = body.style.touchAction;
 
-  const activeWidgets = useMemo(
-    () =>
-      buildDashboardHighlightWidgets({
-        totals: todayTotals,
-        target: activeTarget,
-        activeWidgetIds,
-      }),
-    [activeTarget, activeWidgetIds, todayTotals]
-  );
+    body.style.userSelect = 'none';
+    body.style.touchAction = 'none';
+
+    function handlePointerMove(event) {
+      if (event.pointerId !== touchDrag.pointerId) {
+        return;
+      }
+
+      const targetId = getWidgetIdFromPoint(event.clientX, event.clientY);
+      if (!targetId) {
+        return;
+      }
+
+      const nextIds = reorderWidgetIds({
+        currentIds: activeWidgetIds,
+        draggingWidgetId: touchDrag.widgetId,
+        targetWidgetId: targetId,
+      });
+
+      if (!areWidgetOrdersEqual(activeWidgetIds, nextIds)) {
+        setDashboardHighlightWidgets(nextIds);
+      }
+
+      if (event.cancelable) {
+        event.preventDefault();
+      }
+    }
+
+    function handlePointerEnd(event) {
+      if (event.pointerId !== touchDrag.pointerId) {
+        return;
+      }
+
+      touchDragStateRef.current = {
+        active: false,
+        pointerId: null,
+        widgetId: null,
+      };
+      setDraggingWidgetId(null);
+    }
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: false });
+    window.addEventListener('pointerup', handlePointerEnd);
+    window.addEventListener('pointercancel', handlePointerEnd);
+
+    return () => {
+      body.style.userSelect = previousUserSelect;
+      body.style.touchAction = previousTouchAction;
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerEnd);
+      window.removeEventListener('pointercancel', handlePointerEnd);
+    };
+  }, [activeWidgetIds, setDashboardHighlightWidgets]);
+
+  const activeWidgets = useMemo(() => {
+    return buildDashboardHighlightWidgets({
+      totals: todayTotals,
+      target: activeTarget,
+      activeWidgetIds,
+    });
+  }, [activeTarget, activeWidgetIds, todayTotals]);
 
   const shouldShowPlaceholder =
     activeWidgets.length > 0 && activeWidgets.length % columns !== 0;
+
+  function toggleWidget(widgetId) {
+    if (activeWidgetIds.includes(widgetId)) {
+      setDashboardHighlightWidgets(
+        sanitizeActiveHighlightWidgetIds(
+          activeWidgetIds.filter((currentId) => currentId !== widgetId)
+        )
+      );
+      return;
+    }
+
+    if (activeWidgetIds.length >= DASHBOARD_HIGHLIGHT_WIDGET_LIMIT) {
+      return;
+    }
+
+    setDashboardHighlightWidgets(
+      sanitizeActiveHighlightWidgetIds([...activeWidgetIds, widgetId])
+    );
+  }
+
+  function handleWidgetDragStart(widgetId) {
+    setDraggingWidgetId(widgetId);
+  }
+
+  function handleWidgetDragOver(targetWidgetId) {
+    const nextIds = reorderWidgetIds({
+      currentIds: activeWidgetIds,
+      draggingWidgetId,
+      targetWidgetId,
+    });
+
+    if (!areWidgetOrdersEqual(activeWidgetIds, nextIds)) {
+      setDashboardHighlightWidgets(nextIds);
+    }
+  }
+
+  function handleWidgetDragEnd() {
+    touchDragStateRef.current = {
+      active: false,
+      pointerId: null,
+      widgetId: null,
+    };
+    setDraggingWidgetId(null);
+  }
+
+  function handleTouchDragStart(widgetId, event) {
+    if (event.pointerType === 'mouse') {
+      return;
+    }
+
+    touchDragStateRef.current = {
+      active: true,
+      pointerId: event.pointerId,
+      widgetId,
+    };
+
+    setDraggingWidgetId(widgetId);
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+
+    if (event.cancelable) {
+      event.preventDefault();
+    }
+  }
 
   return (
     <section style={sectionWrapStyle}>
       <div style={headerRowStyle}>
         <div style={sectionEyebrowTextStyle}>HIGHLIGHTS</div>
-        <button
-          type="button"
-          style={manageActionStyle}
+        <Button
+          variant="compactUtility"
           onClick={() => setManageOpen(true)}
+          title="Manage highlight widgets"
         >
           Manage
-        </button>
+        </Button>
       </div>
 
       <div style={gridStyle}>
         {activeWidgets.map((widget) => (
-          <HighlightWidgetCard key={widget.id} widget={widget} columns={columns} />
+          <HighlightWidgetCard
+            key={widget.id}
+            widget={widget}
+            columns={columns}
+            isDragging={draggingWidgetId === widget.id}
+            onDragStart={() => handleWidgetDragStart(widget.id)}
+            onDragOver={() => handleWidgetDragOver(widget.id)}
+            onDragEnd={handleWidgetDragEnd}
+            onTouchDragStart={(event) => handleTouchDragStart(widget.id, event)}
+          />
         ))}
 
         {shouldShowPlaceholder ? (
@@ -102,34 +219,51 @@ export default function HighlightsSection({ todayTotals, activeTarget }) {
         ) : null}
       </div>
 
-      {manageOpen ? (
-        <HighlightsManageModal
-          activeWidgetIds={activeWidgetIds}
-          onClose={() => setManageOpen(false)}
-          onToggle={(widgetId) => {
-            setActiveWidgetIds((currentIds) => {
-              if (currentIds.includes(widgetId)) {
-                return currentIds.filter((id) => id !== widgetId);
-              }
-
-              if (currentIds.length >= DASHBOARD_HIGHLIGHT_WIDGET_LIMIT) {
-                return currentIds;
-              }
-
-              return sanitizeActiveHighlightWidgetIds([...currentIds, widgetId]);
-            });
-          }}
-        />
-      ) : null}
+      <HighlightsManageComposer
+        activeWidgetIds={activeWidgetIds}
+        open={manageOpen}
+        onClose={() => setManageOpen(false)}
+        onToggle={toggleWidget}
+      />
     </section>
   );
 }
 
-function HighlightWidgetCard({ widget, columns }) {
+function HighlightWidgetCard({
+  widget,
+  columns,
+  isDragging,
+  onDragStart,
+  onDragOver,
+  onDragEnd,
+  onTouchDragStart,
+}) {
   const Icon = widget.icon;
 
   return (
-    <Card variant="subtle" padding="12px" style={widgetCardStyle(columns)}>
+    <Card
+      variant="subtle"
+      padding="12px"
+      style={widgetCardStyle(columns, isDragging)}
+      draggable
+      data-highlight-widget-id={widget.id}
+      onDragStart={(event) => {
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', widget.id);
+        onDragStart();
+      }}
+      onDragOver={(event) => {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'move';
+        onDragOver();
+      }}
+      onDrop={(event) => {
+        event.preventDefault();
+        onDragEnd();
+      }}
+      onDragEnd={onDragEnd}
+      title="Drag to rearrange"
+    >
       <div style={widgetTopRowStyle}>
         <div style={widgetLabelWrapStyle}>
           <span style={{ ...widgetIconWrapStyle, color: widget.color }}>
@@ -138,43 +272,56 @@ function HighlightWidgetCard({ widget, columns }) {
           <span style={widgetLabelStyle}>{widget.label}</span>
         </div>
 
-        <span
-          style={{
-            ...badgeStyle,
-            color: widget.badge.color,
-            borderColor: widget.badge.borderColor,
-            background: widget.badge.background,
-          }}
-        >
-          {widget.badge.label}
-        </span>
+        <div style={widgetTopMetaStyle}>
+          <span
+            style={{
+              ...badgeStyle,
+              color: widget.badge.color,
+              borderColor: widget.badge.borderColor,
+              background: widget.badge.background,
+            }}
+          >
+            {widget.badge.label}
+          </span>
+          <button
+            type="button"
+            style={dragHandleButtonStyle}
+            onPointerDown={onTouchDragStart}
+            onPointerUp={onDragEnd}
+            onPointerCancel={onDragEnd}
+            aria-label={`Reorder ${widget.label}`}
+            title="Drag to rearrange"
+          >
+            <span style={dragHintStyle} aria-hidden="true">
+              <GripVertical size={13} strokeWidth={1.8} />
+            </span>
+          </button>
+        </div>
       </div>
 
       <div style={chartWrapStyle}>
         <div style={chartInnerStyle}>
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={widget.chartSegments}
-                dataKey="value"
-                nameKey="label"
-                innerRadius={22}
-                outerRadius={31}
-                paddingAngle={widget.type === 'composition' ? 1.4 : 0}
-                stroke="none"
-                isAnimationActive={false}
-              >
-                {widget.chartSegments.map((segment) => (
-                  <Cell
-                    key={`${widget.id}-${segment.key}`}
-                    fill={segment.fill}
-                    fillOpacity={segment.opacity ?? 1}
-                  />
-                ))}
-              </Pie>
-              <Tooltip content={<MiniTooltip />} />
-            </PieChart>
-          </ResponsiveContainer>
+          <PieChart width={72} height={72}>
+            <Pie
+              data={widget.chartSegments}
+              dataKey="value"
+              nameKey="label"
+              innerRadius={22}
+              outerRadius={31}
+              paddingAngle={widget.type === 'composition' ? 1.4 : 0}
+              stroke="none"
+              isAnimationActive
+            >
+              {widget.chartSegments.map((segment) => (
+                <Cell
+                  key={`${widget.id}-${segment.key}`}
+                  fill={segment.fill}
+                  fillOpacity={segment.opacity ?? 1}
+                />
+              ))}
+            </Pie>
+            <Tooltip content={<MiniTooltip />} />
+          </PieChart>
         </div>
       </div>
 
@@ -186,70 +333,55 @@ function HighlightWidgetCard({ widget, columns }) {
   );
 }
 
-function HighlightsManageModal({ activeWidgetIds, onClose, onToggle }) {
+function HighlightsManageComposer({
+  activeWidgetIds,
+  open,
+  onClose,
+  onToggle,
+}) {
   return (
-    <CenteredModalOverlay
+    <BottomComposer
+      open={open}
       onClose={onClose}
-      cardWidth="420px"
-      cardPadding="0"
-      cardStyle={manageModalCardStyle}
+      title="Manage widgets"
+      subtitle={`Choose up to ${DASHBOARD_HIGHLIGHT_WIDGET_LIMIT} widgets. Rearranging happens directly on the Highlights grid.`}
+      variant="config"
+      width="460px"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="highlights-manage-title"
-        style={manageModalWrapStyle}
-      >
-        <div style={manageHeaderStyle}>
-          <div style={manageHeaderCopyStyle}>
-            <div style={sectionEyebrowTextStyle}>HIGHLIGHTS</div>
-            <div id="highlights-manage-title" style={manageTitleStyle}>
-              Manage widgets
-            </div>
-            <div style={manageDescriptionStyle}>
-              Choose up to 6 widgets. Duplicate widgets are not allowed.
-            </div>
-          </div>
-          <button type="button" style={manageCloseButtonStyle} onClick={onClose}>
-            Done
-          </button>
-        </div>
+      <div style={manageListStyle}>
+        {WIDGET_CATALOG.map((widget) => {
+          const isActive = activeWidgetIds.includes(widget.id);
+          const isDisabled =
+            !isActive && activeWidgetIds.length >= DASHBOARD_HIGHLIGHT_WIDGET_LIMIT;
+          const Icon = widget.icon;
 
-        <div style={manageListStyle}>
-          {highlightsWidgetCatalog.map((widget) => {
-            const selected = activeWidgetIds.includes(widget.id);
-            const disabled =
-              !selected && activeWidgetIds.length >= DASHBOARD_HIGHLIGHT_WIDGET_LIMIT;
-            const Icon = widget.icon;
-
-            return (
-              <button
-                key={widget.id}
-                type="button"
-                onClick={() => onToggle(widget.id)}
-                disabled={disabled}
-                style={manageOptionStyle(selected, disabled)}
-              >
-                <span style={manageOptionLabelWrapStyle}>
-                  <span
-                    style={{
-                      ...widgetIconWrapStyle,
-                      color: widget.color || 'var(--text-secondary, #6b7280)',
-                    }}
-                  >
-                    <Icon size={14} strokeWidth={1.9} />
-                  </span>
-                  <span style={manageOptionLabelStyle}>{widget.label}</span>
+          return (
+            <button
+              key={widget.id}
+              type="button"
+              onClick={() => onToggle(widget.id)}
+              disabled={isDisabled}
+              style={manageOptionStyle(isDisabled)}
+            >
+              <span style={manageOptionLabelWrapStyle}>
+                <span
+                  style={{
+                    ...widgetIconWrapStyle,
+                    color: getCatalogIconColor(widget.id),
+                  }}
+                >
+                  <Icon size={14} strokeWidth={1.9} />
                 </span>
-                <span style={manageOptionMetaStyle}>
-                  {selected ? 'Active' : disabled ? 'Full' : 'Add'}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                <span style={manageOptionLabelStyle}>{widget.label}</span>
+              </span>
+              <span style={manageOptionMetaStyle(isActive, isDisabled)}>
+                {isActive ? 'Active' : isDisabled ? 'Full' : 'Add'}
+              </span>
+            </button>
+          );
+        })}
       </div>
-    </CenteredModalOverlay>
+    </BottomComposer>
   );
 }
 
@@ -271,6 +403,46 @@ function MiniTooltip({ active, payload }) {
   );
 }
 
+function reorderWidgetIds({ currentIds, draggingWidgetId, targetWidgetId }) {
+  if (!draggingWidgetId || draggingWidgetId === targetWidgetId) {
+    return currentIds;
+  }
+
+  const draggingIndex = currentIds.indexOf(draggingWidgetId);
+  const targetIndex = currentIds.indexOf(targetWidgetId);
+
+  if (draggingIndex === -1 || targetIndex === -1) {
+    return currentIds;
+  }
+
+  const nextIds = [...currentIds];
+  nextIds.splice(draggingIndex, 1);
+  nextIds.splice(targetIndex, 0, draggingWidgetId);
+  return nextIds;
+}
+
+function areWidgetOrdersEqual(leftIds, rightIds) {
+  if (leftIds === rightIds) {
+    return true;
+  }
+
+  if (leftIds.length !== rightIds.length) {
+    return false;
+  }
+
+  return leftIds.every((id, index) => id === rightIds[index]);
+}
+
+function getWidgetIdFromPoint(clientX, clientY) {
+  if (typeof document === 'undefined') {
+    return '';
+  }
+
+  const target = document.elementFromPoint(clientX, clientY);
+  const widgetNode = target?.closest?.('[data-highlight-widget-id]');
+  return widgetNode?.dataset?.highlightWidgetId || '';
+}
+
 function getGridColumnCount() {
   if (typeof window === 'undefined') {
     return 2;
@@ -287,6 +459,14 @@ function getGridColumnCount() {
   return 2;
 }
 
+function getCatalogIconColor(widgetId) {
+  if (widgetId === 'calories-progress') return '#FB923C';
+  if (widgetId === 'protein-progress') return '#60A5FA';
+  if (widgetId === 'carbs-progress') return '#58B368';
+  if (widgetId === 'fat-progress') return '#F5C542';
+  return 'var(--text-secondary, #6b7280)';
+}
+
 const sectionWrapStyle = {
   display: 'grid',
   gap: 10,
@@ -299,34 +479,26 @@ const headerRowStyle = {
   gap: 12,
 };
 
-const manageActionStyle = {
-  appearance: 'none',
-  background: 'transparent',
-  border: 0,
-  padding: 0,
-  margin: 0,
-  cursor: 'pointer',
-  fontSize: '12px',
-  lineHeight: 1.2,
-  fontWeight: 'var(--font-weight-regular)',
-  color: 'var(--brand, #2563eb)',
-};
-
 const gridStyle = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: 12,
 };
 
-const widgetCardStyle = (columns) => ({
+const widgetCardStyle = (columns, isDragging) => ({
   display: 'grid',
   gap: 8,
   minHeight: 146,
   flex: `0 0 calc((100% - ${(columns - 1) * 12}px) / ${columns})`,
+  cursor: 'grab',
+  opacity: isDragging ? 0.58 : 1,
 });
 
 const placeholderCardStyle = (columns) => ({
-  ...widgetCardStyle(columns),
+  display: 'grid',
+  gap: 8,
+  minHeight: 146,
+  flex: `0 0 calc((100% - ${(columns - 1) * 12}px) / ${columns})`,
   appearance: 'none',
   borderRadius: 'var(--radius-lg)',
   border: '1px dashed color-mix(in srgb, var(--divider) 72%, transparent)',
@@ -342,6 +514,12 @@ const widgetTopRowStyle = {
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: 8,
+};
+
+const widgetTopMetaStyle = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 6,
 };
 
 const widgetLabelWrapStyle = {
@@ -380,6 +558,25 @@ const badgeStyle = {
   whiteSpace: 'nowrap',
 };
 
+const dragHandleButtonStyle = {
+  padding: 0,
+  border: 'none',
+  appearance: 'none',
+  background: 'transparent',
+  color: 'inherit',
+  cursor: 'grab',
+};
+
+const dragHintStyle = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: 20,
+  height: 20,
+  color: 'var(--text-soft-ui)',
+  touchAction: 'none',
+};
+
 const chartWrapStyle = {
   display: 'flex',
   alignItems: 'center',
@@ -411,71 +608,19 @@ const widgetSecondaryTextStyle = {
   color: 'var(--text-secondary)',
 };
 
-const manageModalCardStyle = {
-  overflow: 'hidden',
-};
-
-const manageModalWrapStyle = {
-  display: 'grid',
-  gap: 0,
-};
-
-const manageHeaderStyle = {
-  display: 'flex',
-  alignItems: 'flex-start',
-  justifyContent: 'space-between',
-  gap: 12,
-  padding: '16px 16px 12px',
-  borderBottom: '1px solid var(--divider)',
-};
-
-const manageHeaderCopyStyle = {
+const manageListStyle = {
   display: 'grid',
   gap: 4,
 };
 
-const manageTitleStyle = {
-  fontSize: '16px',
-  lineHeight: 1.2,
-  fontWeight: 'var(--font-weight-semibold)',
-  color: 'var(--text-primary)',
-};
-
-const manageDescriptionStyle = {
-  fontSize: '12px',
-  lineHeight: 1.45,
-  fontWeight: 'var(--font-weight-regular)',
-  color: 'var(--text-secondary)',
-};
-
-const manageCloseButtonStyle = {
+const manageOptionStyle = (disabled) => ({
   appearance: 'none',
-  background: 'transparent',
-  border: 0,
-  padding: 0,
-  margin: 0,
-  cursor: 'pointer',
-  fontSize: '12px',
-  lineHeight: 1.2,
-  fontWeight: 'var(--font-weight-regular)',
-  color: 'var(--brand, #2563eb)',
-};
-
-const manageListStyle = {
-  display: 'grid',
-  gap: 0,
-  padding: '6px 0',
-};
-
-const manageOptionStyle = (selected, disabled) => ({
-  appearance: 'none',
-  border: 0,
-  background: selected
-    ? 'color-mix(in srgb, var(--surface-strong) 85%, white)'
-    : 'transparent',
+  border: '1px solid var(--divider)',
+  borderRadius: 'var(--radius-md)',
+  background: 'var(--surface)',
   color: 'inherit',
   width: '100%',
-  padding: '12px 16px',
+  padding: '12px 14px',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
@@ -497,31 +642,32 @@ const manageOptionLabelStyle = {
   color: 'var(--text-primary)',
 };
 
-const manageOptionMetaStyle = {
+const manageOptionMetaStyle = (isActive, isDisabled) => ({
   fontSize: '11px',
   lineHeight: 1.2,
   fontWeight: 'var(--font-weight-regular)',
-  color: 'var(--text-secondary)',
-};
+  color: isActive ? 'var(--text)' : isDisabled ? 'var(--text-muted)' : 'var(--text-secondary)',
+  whiteSpace: 'nowrap',
+});
 
 const tooltipStyle = {
-  background: 'var(--surface-elevated, #111827)',
-  border: '1px solid var(--divider, #374151)',
-  borderRadius: 10,
+  minWidth: 72,
   padding: '8px 10px',
+  borderRadius: 'var(--radius-md)',
+  background: 'color-mix(in srgb, var(--surface-elevated) 96%, transparent)',
+  border: '1px solid var(--divider)',
   boxShadow: 'var(--shadow-md)',
 };
 
 const tooltipLabelStyle = {
-  fontSize: '10px',
-  lineHeight: 1.2,
-  fontWeight: 'var(--font-weight-regular)',
-  color: 'var(--text-secondary, #d1d5db)',
+  fontSize: '11px',
+  lineHeight: 1.3,
+  color: 'var(--text-secondary)',
 };
 
 const tooltipValueStyle = {
   fontSize: '12px',
-  lineHeight: 1.3,
-  fontWeight: 'var(--font-weight-regular)',
-  color: 'var(--text-primary, #f9fafb)',
+  lineHeight: 1.35,
+  fontWeight: 'var(--font-weight-medium)',
+  color: 'var(--text-primary)',
 };

@@ -53,7 +53,7 @@ function AvocadoIcon({ size = 14, strokeWidth = 2, ...restProps }) {
   });
 }
 
-export const DASHBOARD_HIGHLIGHT_WIDGET_LIMIT = 6;
+export const DASHBOARD_HIGHLIGHT_WIDGET_LIMIT = 8;
 export const DASHBOARD_HIGHLIGHT_STORAGE_KEY = 'dashboard-highlight-widgets';
 
 export const HIGHLIGHT_IDENTITY_COLORS = Object.freeze({

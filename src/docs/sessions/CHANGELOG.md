@@ -225,3 +225,28 @@
 - Added visual calorie bar chart
 - Added macro distribution pie chart
 - Uses stable container sizing to avoid console warnings
+
+---
+
+## Highlights management composer + drag reorder polish
+
+### What changed
+- Swapped the Highlights management overlay to the shared `BottomComposer` pattern.
+- Reused the shared compact utility button treatment for the dashboard **Manage** action.
+- Simplified management rows so active widgets no longer tint the full row; rows now rely on lightweight **Active** / **Add** / **Full** status text only.
+- Increased the dashboard highlight widget cap from 6 to 8.
+- Added direct drag-to-reorder support on the Highlights grid so ordering happens on the live UI rather than inside Manage.
+
+### Files changed
+- `src/features/dashboard/components/HighlightsSection.jsx`
+- `src/features/dashboard/lib/highlightsWidgets.js`
+- `src/docs/architecture/manual-test-plan.md`
+- `src/docs/sessions/CHANGELOG.md`
+
+### Validation
+- `npx eslint src/features/dashboard/components/HighlightsSection.jsx src/features/dashboard/lib/highlightsWidgets.js` - passed
+- `npm run build` - could not complete in the container because the environment does not currently have `vite` installed (`sh: 1: vite: not found`)
+
+## 2026-03-30 — Highlights drag hotfix
+- fixed `Card` to forward native DOM props like `draggable`, `onDragStart`, `onDragOver`, `onDrop`, and `title` so live widget reordering on the Highlights grid works as implemented
+- kept the change scoped to the shared card primitive because the drag handlers were being swallowed before they could reach the rendered DOM node

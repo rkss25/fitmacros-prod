@@ -6,6 +6,7 @@ const Card = forwardRef(function Card(
     style = {},
     variant = 'default',
     padding = 'var(--card-padding-lg)',
+    ...restProps
   },
   ref
 ) {
@@ -21,6 +22,7 @@ const Card = forwardRef(function Card(
   return (
     <div
       ref={ref}
+      {...restProps}
       style={{
         ...baseCardStyle,
         ...variantStyle,
