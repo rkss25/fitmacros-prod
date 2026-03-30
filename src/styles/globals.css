@@ -217,6 +217,22 @@ html[data-virtual-keyboard-open='true'] .fitmacros-bottom-nav {
   transform: translateY(calc(var(--bottom-nav-total-height) + 12px));
 }
 
+
+html[data-bottom-composer-open='true'] .fitmacros-top-nav,
+html[data-bottom-composer-open='true'] .fitmacros-bottom-nav {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-bottom-composer-open='true'] .fitmacros-top-nav {
+  transform: translateY(calc(-1 * var(--header-offset-height)));
+}
+
+html[data-bottom-composer-open='true'] .fitmacros-bottom-nav {
+  transform: translateY(calc(var(--bottom-nav-total-height) + 12px));
+}
+
+
 /* FILE: /src/styles/globals.css */
 @keyframes fitmacros-loader-bounce {
   0%,

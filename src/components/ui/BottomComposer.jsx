@@ -33,19 +33,37 @@ export default function BottomComposer({
     const previousBodyTouchAction = body.style.touchAction;
     const previousBodyOverscrollBehavior = body.style.overscrollBehavior;
     const previousRootOverscrollBehavior = documentElement.style.overscrollBehavior;
+    const previousComposerOpenAttribute = documentElement.getAttribute(
+      'data-bottom-composer-open'
+    );
 
     body.style.overflow = 'hidden';
     body.style.touchAction = 'none';
     body.style.overscrollBehavior = 'none';
     documentElement.style.overscrollBehavior = 'none';
 
+    if (isBottomSheet) {
+      documentElement.setAttribute('data-bottom-composer-open', 'true');
+    } else if (previousComposerOpenAttribute == null) {
+      documentElement.removeAttribute('data-bottom-composer-open');
+    }
+
     return () => {
       body.style.overflow = previousBodyOverflow;
       body.style.touchAction = previousBodyTouchAction;
       body.style.overscrollBehavior = previousBodyOverscrollBehavior;
       documentElement.style.overscrollBehavior = previousRootOverscrollBehavior;
+
+      if (previousComposerOpenAttribute == null) {
+        documentElement.removeAttribute('data-bottom-composer-open');
+      } else {
+        documentElement.setAttribute(
+          'data-bottom-composer-open',
+          previousComposerOpenAttribute
+        );
+      }
     };
-  }, [open]);
+  }, [isBottomSheet, open]);
 
   if (!open) return null;
 
