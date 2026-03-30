@@ -1,6 +1,10 @@
 import { create } from 'zustand';
 import { safeReadStoredValue, safeWriteStoredValue } from '../lib/runtime/storageGuards';
 import { isValidTheme } from '../lib/runtime/stateValidation';
+import {
+  DEFAULT_ACTIVE_HIGHLIGHT_WIDGET_IDS,
+  sanitizeActiveHighlightWidgetIds,
+} from '../features/dashboard/lib/highlightsWidgets';
 
 function readStoredValue(key, options = {}) {
   return safeReadStoredValue(key, {
@@ -33,6 +37,19 @@ function getInitialDashboardLogExpanded() {
   const stored = readStoredValue('dashboard-log-expanded');
   if (stored === 'false') return false;
   return true;
+}
+
+function getInitialDashboardHighlightWidgets() {
+  const stored = readStoredValue('dashboard-highlight-widgets', {
+    fallback: '[]',
+  });
+
+  try {
+    const parsed = JSON.parse(stored || '[]');
+    return sanitizeActiveHighlightWidgetIds(parsed);
+  } catch (_error) {
+    return [...DEFAULT_ACTIVE_HIGHLIGHT_WIDGET_IDS];
+  }
 }
 
 function normalizeFeedbackMessage(message) {
@@ -107,6 +124,7 @@ export const useUiStore = create((set) => ({
   publicScreen: null,
   theme: getInitialTheme(),
   dashboardLogExpanded: getInitialDashboardLogExpanded(),
+  dashboardHighlightWidgets: getInitialDashboardHighlightWidgets(),
   feedback: initialFeedbackState,
 
   setActiveTab: (tab) =>
@@ -187,6 +205,40 @@ export const useUiStore = create((set) => ({
     });
   },
 
+  setDashboardHighlightWidgets: (widgetIds) => {
+    const nextWidgetIds = sanitizeActiveHighlightWidgetIds(widgetIds);
+    writeStoredValue('dashboard-highlight-widgets', JSON.stringify(nextWidgetIds));
+
+    set((state) => {
+      const currentSerialized = JSON.stringify(state.dashboardHighlightWidgets);
+      const nextSerialized = JSON.stringify(nextWidgetIds);
+
+      if (currentSerialized === nextSerialized) {
+        return state;
+      }
+
+      return { dashboardHighlightWidgets: nextWidgetIds };
+    });
+  },
+
+  toggleDashboardHighlightWidget: (widgetId) =>
+    set((state) => {
+      const currentIds = sanitizeActiveHighlightWidgetIds(
+        state.dashboardHighlightWidgets
+      );
+      const nextIds = currentIds.includes(widgetId)
+        ? currentIds.filter((id) => id !== widgetId)
+        : sanitizeActiveHighlightWidgetIds([...currentIds, widgetId]);
+
+      writeStoredValue('dashboard-highlight-widgets', JSON.stringify(nextIds));
+
+      if (JSON.stringify(currentIds) === JSON.stringify(nextIds)) {
+        return state;
+      }
+
+      return { dashboardHighlightWidgets: nextIds };
+    }),
+
   toggleTheme: () =>
     set((state) => {
       const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
@@ -259,12 +311,14 @@ export const useUiStore = create((set) => ({
   resetUi: () =>
     set((state) => {
       const nextDashboardLogExpanded = getInitialDashboardLogExpanded();
+      const nextDashboardHighlightWidgets = getInitialDashboardHighlightWidgets();
 
       if (
         state.activeTab === 'dashboard' &&
         state.moreContextScreen == null &&
         state.publicScreen == null &&
         state.dashboardLogExpanded === nextDashboardLogExpanded &&
+        JSON.stringify(state.dashboardHighlightWidgets) === JSON.stringify(nextDashboardHighlightWidgets) &&
         state.feedback.loading.open === false &&
         state.feedback.loading.message === '' &&
         state.feedback.toast.open === false &&
@@ -278,6 +332,7 @@ export const useUiStore = create((set) => ({
         moreContextScreen: null,
         publicScreen: null,
         dashboardLogExpanded: nextDashboardLogExpanded,
+        dashboardHighlightWidgets: nextDashboardHighlightWidgets,
         feedback: initialFeedbackState,
       };
     }),

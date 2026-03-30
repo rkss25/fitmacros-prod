@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
+import PublicBackButton from '../../components/layout/PublicBackButton';
 import { companyLinks, legalLinks, socialLinks } from './publicContent';
 
 const socialIconMap = {
@@ -30,14 +31,22 @@ export default function PublicPageLayout({
   children,
   showLogin = true,
 }) {
+  const currentPath = typeof window === 'undefined' ? '/' : window.location.pathname || '/';
+  const showBackButton = currentPath !== '/';
+
   return (
     <div style={pageStyle}>
       <div style={contentStyle}>
         <header style={headerStyle}>
-          <button type="button" style={brandButtonStyle} onClick={() => navigateTo('/')}>
-            <span style={logoDotStyle} />
-            <span style={brandTextStyle}>fitmacros</span>
-          </button>
+          <div style={headerLeadingStyle}>
+            {showBackButton ? (
+              <PublicBackButton currentPath={currentPath} fallbackHref="/" />
+            ) : null}
+            <button type="button" style={brandButtonStyle} onClick={() => navigateTo('/')}>
+              <span style={logoDotStyle} />
+              <span style={brandTextStyle}>fitmacros</span>
+            </button>
+          </div>
           {showLogin ? (
             <Button variant="secondary" onClick={() => navigateTo('/')} noPressEffect>
               Login
@@ -112,7 +121,8 @@ const pageStyle = {
     'max(20px, var(--safe-area-top)) max(16px, var(--safe-area-right)) max(24px, var(--safe-area-bottom)) max(16px, var(--safe-area-left))',
 };
 const contentStyle = { maxWidth: 1040, margin: '0 auto', display: 'grid', gap: 18 };
-const headerStyle = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 };
+const headerStyle = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' };
+const headerLeadingStyle = { display: 'inline-flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' };
 const brandButtonStyle = { display: 'inline-flex', alignItems: 'center', gap: 10, background: 'transparent', border: 'none', color: 'var(--text)', padding: 0, cursor: 'pointer', font: 'inherit' };
 const brandTextStyle = { ...typography.displayCompact, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em' };
 const logoDotStyle = { width: 12, height: 12, borderRadius: 999, background: 'linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--premium) 55%, var(--accent)))', boxShadow: '0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent)' };

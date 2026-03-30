@@ -20,6 +20,18 @@ export function useSetDashboardLogExpandedAction() {
   return useUiStore((state) => state.setDashboardLogExpanded);
 }
 
+export function useDashboardHighlightWidgets() {
+  return useUiStore((state) => state.dashboardHighlightWidgets);
+}
+
+export function useSetDashboardHighlightWidgetsAction() {
+  return useUiStore((state) => state.setDashboardHighlightWidgets);
+}
+
+export function useToggleDashboardHighlightWidgetAction() {
+  return useUiStore((state) => state.toggleDashboardHighlightWidget);
+}
+
 export function useToggleThemeAction() {
   return useUiStore((state) => state.toggleTheme);
 }

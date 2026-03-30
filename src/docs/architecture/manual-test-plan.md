@@ -53,9 +53,15 @@ Validate the highest-risk user journeys before release and after every significa
 - Today shows Calories as the primary metric
 - Remaining calories match previous dashboard totals
 - Logged, Target, and Progress values remain accurate
-- Macros card excludes Calories
-- Macros card shows Protein, Carbs, and Fat in compact row format
-- Each macro row shows current, target, and percent correctly
+- Highlights renders directly below the Calories hero and above Logs
+- Highlights header uses the same eyebrow treatment as CALORIES
+- Manage appears as small blue non-bold text
+- Default widgets render for Calories, Protein, Carbs, Fat, and Macro split
+- Protein icon shows chicken-leg treatment and Fat shows avocado treatment
+- Widget primary value text renders at 12px and is not bold
+- Macro split shows P, C, and F on the same primary line
+- Odd widget counts do not stretch the last widget and show a subtle add placeholder instead
+- Manage modal enforces max 6 active widgets and prevents duplicates
 - Log count matches actual entry count
 - Hide/Show log control works correctly
 - Logged entries remain readable in both themes

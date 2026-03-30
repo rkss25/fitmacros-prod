@@ -94,24 +94,12 @@ export default function LoginScreen({
               </span>
             </Button>
 
-            <div style={supportLinksStyle}>
-              <PublicLink href="/terms" label="Terms" onNavigate={onNavigate} />
-              <span aria-hidden="true">•</span>
-              <PublicLink href="/privacy" label="Privacy" onNavigate={onNavigate} />
-              <span aria-hidden="true">•</span>
-              <PublicLink href="/support" label="Support" onNavigate={onNavigate} />
-            </div>
-          </div>
-
-          <div style={compactFactsStyle}>
-            <div style={factItemStyle}>
-              <div style={factLabelStyle}>Public flow</div>
-              <div style={factValueStyle}>Compact, calmer entry</div>
-            </div>
-            <div style={factItemStyle}>
-              <div style={factLabelStyle}>Auth</div>
-              <div style={factValueStyle}>Current Google flow preserved</div>
-            </div>
+            <p style={legalNoticeStyle}>
+              By signing in you accept the fitmacros{' '}
+              <PublicLink href="/terms" label="Terms of Service " onNavigate={onNavigate} />
+              {' '}and{' acknowledge our '}
+              <PublicLink href="/privacy" label="Privacy Policy." onNavigate={onNavigate} />.
+            </p>
           </div>
         </Card>
 
@@ -297,6 +285,12 @@ const supportLinksStyle = {
   alignItems: 'center',
 };
 
+const legalNoticeStyle = createTextStyle('helperSoft', {
+  margin: 0,
+  color: 'var(--text-muted)',
+  lineHeight: 1.6,
+});
+
 const linkStyle = {
   color: 'var(--text)',
   fontWeight: 'var(--font-weight-semibold)',
@@ -304,29 +298,6 @@ const linkStyle = {
   textDecorationColor: 'var(--border)',
   textUnderlineOffset: 2,
 };
-
-const compactFactsStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-  gap: 'var(--space-2)',
-};
-
-const factItemStyle = {
-  display: 'grid',
-  gap: 'var(--space-1)',
-  padding: 'var(--space-3)',
-  borderRadius: 'var(--radius-md)',
-  border: '1px solid var(--border)',
-  background: 'color-mix(in srgb, var(--surface) 88%, transparent)',
-};
-
-const factLabelStyle = createTextStyle('miniCardLabel', {
-  margin: 0,
-});
-
-const factValueStyle = createTextStyle('bodyStrong', {
-  margin: 0,
-});
 
 const valueCardStyle = {
   display: 'grid',

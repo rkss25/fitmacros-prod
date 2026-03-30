@@ -13,6 +13,7 @@ import AsyncIconActionButton from '../../components/ui/AsyncIconActionButton';
 import InlineNotice from '../../components/ui/InlineNotice';
 import { typography } from '../../styles/typography';
 import AdSlot from '../../components/ads/AdSlot';
+import HighlightsSection from './components/HighlightsSection';
 import {
   inlineNoticeInsetStyle,
   pageLayoutStyle,
@@ -70,8 +71,7 @@ export default function DashboardScreen() {
     todayEntriesCount: todayEntries.length,
   });
 
-  const { todayCount, remainingCalories, heroMetrics, macroCards } =
-    dashboardModel;
+  const { todayCount, remainingCalories, heroMetrics } = dashboardModel;
 
   const targetKcal = Number(activeTarget?.kcal || 0);
   const actualKcal = Number(todayTotals?.kcal || 0);
@@ -119,8 +119,6 @@ export default function DashboardScreen() {
       isAdherence: false,
     };
   });
-
-  const macroRows = macroCards.filter((card) => card.key !== 'kcal');
 
   const sortedTodayEntries = useMemo(() => {
     return [...todayEntries].sort((left, right) => {
@@ -223,28 +221,10 @@ export default function DashboardScreen() {
           ) : null}
         </Card>
 
-        <Card variant="subtle" padding="12px">
-          <div style={macroSectionStyle}>
-            <SectionHeader
-              eyebrow="MACROS"
-              title={null}
-              description="Current vs target with simple adherence guidance."
-            />
-
-            <div style={macroRowsWrapStyle}>
-              {macroRows.map((card) => (
-                <MacroRow
-                  key={card.key}
-                  label={card.label}
-                  current={card.current}
-                  target={card.target}
-                  unit={card.unit}
-                  barColor={card.color}
-                />
-              ))}
-            </div>
-          </div>
-        </Card>
+        <HighlightsSection
+          todayTotals={todayTotals}
+          activeTarget={activeTarget}
+        />
 
         <AdSlot placementKey="dashboardMain" />
 
@@ -410,72 +390,6 @@ function AdherenceTooltipRow({ color, text }) {
     </div>
   );
 }
-
-const MacroRow = memo(function MacroRow({
-  label,
-  current,
-  target,
-  unit,
-  barColor,
-}) {
-  const safeCurrent = Number(current || 0);
-  const safeTarget = Number(target || 0);
-  const adherencePercent =
-    safeTarget > 0
-      ? Math.max(
-          0,
-          Math.round(
-            100 - (Math.abs(safeCurrent - safeTarget) / safeTarget) * 100
-          )
-        )
-      : 0;
-
-  const adherenceStatus = getAdherenceStatus({
-    current: safeCurrent,
-    target: safeTarget,
-  });
-
-  const progressWidth =
-    safeTarget > 0
-      ? `${Math.min((safeCurrent / safeTarget) * 100, 100)}%`
-      : '0%';
-
-  return (
-    <div style={macroRowBlockStyle}>
-      <div style={macroRowStyle}>
-        <div style={macroLabelStyle}>{label.toUpperCase()}</div>
-
-        <div style={macroValueWrapStyle}>
-          <span style={macroCurrentStyle}>
-            {formatValueWithUnit(safeCurrent, unit)}
-          </span>
-          <span style={macroDividerStyle}>/</span>
-          <span style={macroTargetStyle}>
-            {formatValueWithUnit(safeTarget, unit)}
-          </span>
-          <span
-            style={{
-              ...macroPercentStyle,
-              color: adherenceStatus.color,
-            }}
-          >
-            {adherencePercent}%
-          </span>
-        </div>
-      </div>
-
-      <div style={macroTrackStyle}>
-        <div
-          style={{
-            ...macroTrackFillStyle,
-            width: progressWidth,
-            background: barColor,
-          }}
-        />
-      </div>
-    </div>
-  );
-});
 
 function getAdherenceStatus({ current, target }) {
   const safeCurrent = Number(current || 0);
@@ -652,76 +566,18 @@ const adherenceTooltipTextStyle = {
   color: 'var(--text-muted)',
 };
 
-const macroSectionStyle = {
-  display: 'grid',
-  gap: 'var(--space-3)',
-};
 
-const macroSectionHelperStyle = {
-  ...typography.compactCardDescription,
-  whiteSpace: 'nowrap',
-};
 
-const macroRowsWrapStyle = {
-  display: 'grid',
-  gap: 'var(--space-2)',
-};
 
-const macroRowBlockStyle = {
-  display: 'grid',
-  gap: 6,
-};
 
-const macroRowStyle = {
-  display: 'flex',
-  alignItems: 'baseline',
-  justifyContent: 'space-between',
-  gap: 10,
-};
 
-const macroLabelStyle = {
-  ...typography.miniCardLabel,
-};
 
-const macroValueWrapStyle = {
-  display: 'flex',
-  alignItems: 'baseline',
-  gap: 4,
-  flexWrap: 'wrap',
-  justifyContent: 'flex-end',
-};
 
-const macroCurrentStyle = {
-  ...typography.miniCardBody,
-};
 
-const macroDividerStyle = {
-  ...typography.rowMeta,
-  fontSize: 'var(--type-size-label)',
-};
 
-const macroTargetStyle = {
-  ...typography.miniCardBody,
-};
 
-const macroPercentStyle = {
-  ...typography.miniCardBody,
-  marginLeft: 4,
-};
 
-const macroTrackStyle = {
-  width: '100%',
-  height: 8,
-  borderRadius: 999,
-  background: 'var(--surface-strong)',
-  overflow: 'hidden',
-};
 
-const macroTrackFillStyle = {
-  height: '100%',
-  borderRadius: 999,
-  transition: 'width 160ms ease',
-};
 
 const logCardStyle = {
   overflow: 'hidden',

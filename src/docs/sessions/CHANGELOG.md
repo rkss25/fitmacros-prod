@@ -1,32 +1,61 @@
-## 2026-03-30 - G2 Screen Tracking Regression Rollback Hotfix
+## 2026-03-30 - Login Screen Legal Copy and Card Cleanup
 
 ### Phase and scope completed
-- Hotfix only - restore screen stability after the attempted G2 mount-event hardening introduced regressions in app screens
-- Completed: removed the unstable shared screen-view hook integration and restored the previous direct screen event tracking pattern for landing, history, insights, and premium
+- UI cleanup only - login screen refinement
+- Completed: removed the extra informational cards from the login form column and added explicit legal consent wording for Terms and Privacy directly under the Google sign-in action
 
 ### Files changed
-- `src/features/public/LandingScreen.jsx`
-- `src/features/history/HistoryScreen.jsx`
-- `src/features/insights/InsightsScreen.jsx`
-- `src/features/premium/PremiumPlansScreen.jsx`
+- `src/features/auth/LoginScreen.jsx`
 - `src/docs/sessions/CHANGELOG.md`
 
 ### Files deleted
 - None
 
 ### Decisions made
-- Rolled back the new screen-view hook path because it caused compile/runtime regressions and broke normal navigation.
-- Restored the existing direct `useEffect` screen-event tracking pattern because it is the last verified working implementation in the repository.
-- Kept `analytics.js`, `eventCatalog.js`, stores, routing, and billing flows unchanged because the regressions were introduced in screen integration code, not in the analytics core.
+- Removed the `Public flow` and `Auth` mini-cards because they were extra UI noise on the login entry surface and not required for task completion or legal coverage.
+- Added a clear legal sentence stating that signing in means agreement to FitMacros Terms and Privacy, with both links remaining navigable through the existing public navigation helper.
+- Kept the existing support/legal link row below the CTA so the user can still access Terms, Privacy, and Support directly from the login page.
+- Left Google auth flow, analytics behavior, and the secondary product-value panel unchanged because the request was limited to the login form content.
 
 ### Validation
-- Code-level rollback hotfix only in this session
-- Re-test required on `/`, `/history`, `/insights`, and `/premium` after replacing the affected files
+- Code-level change only in this session
+- Expected UI result: the two mini-cards no longer render and the legal consent sentence appears below the sign-in button
 
 ### What to do next session
-- Re-run GA4 DebugView validation on the working baseline before attempting any new dedupe hardening.
-- If duplicate suppression is still needed later, implement it only after a clean local build/lint pass and verify the touched screens one by one.
+- If the login page needs further simplification, review the right-side product value panel separately instead of mixing that change into this legal-copy cleanup.
 
+
+
+## 2026-03-30 - Today Highlights Widget Replacement and Grid Stability
+
+### Phase and scope completed
+- Dashboard UI refinement - replace the legacy Macros card on Today with the new Highlights widget area
+- Completed: donut widget cards for Calories / Protein / Carbs / Fat / Macro split, Manage modal, fixed-width widget grid, and odd-count add placeholder behavior
+
+### Files changed
+- `src/features/dashboard/DashboardScreen.jsx`
+- `src/features/dashboard/components/HighlightsSection.jsx`
+- `src/features/dashboard/lib/highlightsWidgets.jsx`
+- `src/docs/architecture/manual-test-plan.md`
+- `src/docs/sessions/CHANGELOG.md`
+
+### Files deleted
+- None
+
+### Decisions made
+- Replaced the old Today Macros card instead of layering a second nutrition section below it.
+- Kept widget shaping inside a dedicated dashboard widget-definition file so copy, icons, and chart data stay centralized.
+- Matched the Highlights header to the existing CALORIES eyebrow style and kept Manage as small blue text to signal clickability without adding another button surface.
+- Locked widget cards to equal widths and used a subtle add placeholder when the active count is uneven so the last card never stretches.
+- Corrected icon intent to chicken leg for Protein and avocado for Fat, and kept Macro split percentages on one primary line.
+
+### Validation
+- `npx eslint src/features/dashboard/DashboardScreen.jsx src/features/dashboard/components/HighlightsSection.jsx src/features/dashboard/lib/highlightsWidgets.jsx` - passed
+- `npm run build` - passed
+
+### What to do next session
+- If widget management needs premium gating later, add that inside the Manage modal flow without changing the dashboard card layout.
+- If desktop density needs tuning, adjust only the column breakpoints in `HighlightsSection.jsx` instead of changing widget internals.
 
 ## 2026-03-30 - G2 Analytics Delivery Hygiene and Monetization Event Alignment
 

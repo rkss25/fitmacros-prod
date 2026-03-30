@@ -309,7 +309,7 @@ export default function App() {
           title={publicBoundaryTitle}
           description={publicBoundaryDescription}
         >
-          <PublicChrome onNavigate={navigatePublicScreen}>
+          <PublicChrome onNavigate={navigatePublicScreen} currentPath={pathname}>
             {renderPublicContent(activePublicScreen)}
           </PublicChrome>
         </ScreenCrashBoundary>
