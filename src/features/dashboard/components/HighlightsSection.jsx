@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { isLikelyTouchDevice } from '../../../lib/ui/mobileViewport';
 import { GripVertical, Plus } from 'lucide-react';
-import { Cell, Pie, PieChart, Tooltip } from 'recharts';
+import { Cell, Pie, PieChart } from 'recharts';
 
 import Card from '../../../components/ui/Card';
 import BottomComposer from '../../../components/ui/BottomComposer';
@@ -28,6 +29,7 @@ export default function HighlightsSection({ todayTotals, activeTarget }) {
   const [draggingWidgetId, setDraggingWidgetId] = useState(null);
   const [pointerDragEnabled, setPointerDragEnabled] = useState(false);
   const dragPointerIdRef = useRef(null);
+  const isTouchLayout = useMemo(() => isLikelyTouchDevice(), []);
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -45,7 +47,27 @@ export default function HighlightsSection({ todayTotals, activeTarget }) {
       return undefined;
     }
 
+    const previousBodyTouchAction = document.body.style.touchAction;
+    const previousBodyUserSelect = document.body.style.userSelect;
+    const previousBodyOverscrollBehavior = document.body.style.overscrollBehavior;
+
+    document.body.style.touchAction = 'none';
+    document.body.style.userSelect = 'none';
+    document.body.style.overscrollBehavior = 'none';
+
     function handlePointerMove(event) {
+      if (
+        dragPointerIdRef.current != null &&
+        event.pointerId != null &&
+        event.pointerId !== dragPointerIdRef.current
+      ) {
+        return;
+      }
+
+      if (event.cancelable) {
+        event.preventDefault();
+      }
+
       const targetElement = document
         .elementFromPoint(event.clientX, event.clientY)
         ?.closest?.('[data-highlight-widget-id]');
@@ -78,11 +100,14 @@ export default function HighlightsSection({ todayTotals, activeTarget }) {
       setDraggingWidgetId(null);
     }
 
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointermove', handlePointerMove, { passive: false });
     window.addEventListener('pointerup', handlePointerEnd);
     window.addEventListener('pointercancel', handlePointerEnd);
 
     return () => {
+      document.body.style.touchAction = previousBodyTouchAction;
+      document.body.style.userSelect = previousBodyUserSelect;
+      document.body.style.overscrollBehavior = previousBodyOverscrollBehavior;
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerEnd);
       window.removeEventListener('pointercancel', handlePointerEnd);
@@ -104,6 +129,10 @@ export default function HighlightsSection({ todayTotals, activeTarget }) {
     const currentIds = sanitizeActiveHighlightWidgetIds(activeWidgetIds);
 
     if (currentIds.includes(widgetId)) {
+      if (currentIds.length <= 1) {
+        return;
+      }
+
       setDashboardHighlightWidgets(
         sanitizeActiveHighlightWidgetIds(
           currentIds.filter((currentId) => currentId !== widgetId)
@@ -147,6 +176,7 @@ export default function HighlightsSection({ todayTotals, activeTarget }) {
     }
 
     dragPointerIdRef.current = event.pointerId ?? null;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
     setDraggingWidgetId(widgetId);
     setPointerDragEnabled(true);
     event.preventDefault();
@@ -177,6 +207,7 @@ export default function HighlightsSection({ todayTotals, activeTarget }) {
             onDragOver={() => handleWidgetDragOver(widget.id)}
             onDragEnd={handleWidgetDragEnd}
             onHandlePointerDown={(event) => handleHandlePointerDown(event, widget.id)}
+            enableDesktopDrag={!isTouchLayout}
           />
         ))}
 
@@ -210,6 +241,7 @@ function HighlightWidgetCard({
   onDragOver,
   onDragEnd,
   onHandlePointerDown,
+  enableDesktopDrag,
 }) {
   const Icon = widget.icon;
 
@@ -219,22 +251,22 @@ function HighlightWidgetCard({
       padding="12px"
       style={widgetCardStyle(columns, isDragging)}
       data-highlight-widget-id={widget.id}
-      draggable
-      onDragStart={(event) => {
+      draggable={enableDesktopDrag}
+      onDragStart={enableDesktopDrag ? (event) => {
         event.dataTransfer.effectAllowed = 'move';
         event.dataTransfer.setData('text/plain', widget.id);
         onDragStart();
-      }}
-      onDragOver={(event) => {
+      } : undefined}
+      onDragOver={enableDesktopDrag ? (event) => {
         event.preventDefault();
         event.dataTransfer.dropEffect = 'move';
         onDragOver();
-      }}
-      onDrop={(event) => {
+      } : undefined}
+      onDrop={enableDesktopDrag ? (event) => {
         event.preventDefault();
         onDragEnd();
-      }}
-      onDragEnd={onDragEnd}
+      } : undefined}
+      onDragEnd={enableDesktopDrag ? onDragEnd : undefined}
       title="Drag to rearrange"
     >
       <div style={widgetTopRowStyle}>
@@ -292,7 +324,6 @@ function HighlightWidgetCard({
               />
             ))}
           </Pie>
-          <Tooltip content={<MiniTooltip />} />
         </PieChart>
       </div>
 
@@ -322,8 +353,9 @@ function HighlightsManageComposer({
       <div style={manageListStyle}>
         {WIDGET_CATALOG.map((widget) => {
           const isActive = activeWidgetIds.includes(widget.id);
+          const isAtMinimum = isActive && activeWidgetIds.length <= 1;
           const isDisabled =
-            !isActive && activeWidgetIds.length >= DASHBOARD_HIGHLIGHT_WIDGET_LIMIT;
+            isAtMinimum || (!isActive && activeWidgetIds.length >= DASHBOARD_HIGHLIGHT_WIDGET_LIMIT);
           const Icon = widget.icon;
 
           return (
@@ -346,31 +378,13 @@ function HighlightsManageComposer({
                 <span style={manageOptionLabelStyle}>{widget.label}</span>
               </span>
               <span style={manageOptionMetaStyle(isActive, isDisabled)}>
-                {isActive ? 'Active' : isDisabled ? 'Full' : 'Add'}
+                {isAtMinimum ? 'Minimum' : isActive ? 'Active' : isDisabled ? 'Full' : 'Add'}
               </span>
             </button>
           );
         })}
       </div>
     </BottomComposer>
-  );
-}
-
-function MiniTooltip({ active, payload }) {
-  if (!active || !payload?.length) {
-    return null;
-  }
-
-  const item = payload[0]?.payload;
-  if (!item) {
-    return null;
-  }
-
-  return (
-    <div style={tooltipStyle}>
-      <div style={tooltipLabelStyle}>{item.label}</div>
-      <div style={tooltipValueStyle}>{Math.round(Number(item.value || 0))}</div>
-    </div>
   );
 }
 
@@ -599,24 +613,3 @@ const manageOptionMetaStyle = (isActive, isDisabled) => ({
       : 'var(--text-secondary)',
 });
 
-const tooltipStyle = {
-  background: 'var(--surface-elevated, #111827)',
-  border: '1px solid var(--divider, #374151)',
-  borderRadius: 10,
-  padding: '8px 10px',
-  boxShadow: 'var(--shadow-md)',
-};
-
-const tooltipLabelStyle = {
-  fontSize: '10px',
-  lineHeight: 1.2,
-  fontWeight: 'var(--font-weight-regular)',
-  color: 'var(--text-secondary, #d1d5db)',
-};
-
-const tooltipValueStyle = {
-  fontSize: '12px',
-  lineHeight: 1.3,
-  fontWeight: 'var(--font-weight-regular)',
-  color: 'var(--text-primary, #f9fafb)',
-};

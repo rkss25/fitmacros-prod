@@ -232,6 +232,12 @@ html[data-bottom-composer-open='true'] .fitmacros-bottom-nav {
   transform: translateY(calc(var(--bottom-nav-total-height) + 12px));
 }
 
+html[data-bottom-composer-open='true'] .fitmacros-content-frame {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+
 
 /* FILE: /src/styles/globals.css */
 @keyframes fitmacros-loader-bounce {

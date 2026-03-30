@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef } from 'react';
 import Card from './Card';
 import Button from './Button';
 import { typography } from '../../styles/typography';
@@ -23,6 +23,26 @@ export default function BottomComposer({
 
   useFocusTrap({ enabled: open, containerRef: dialogRef, onClose });
 
+  useLayoutEffect(() => {
+    if (!open || !isBottomSheet || typeof document === 'undefined') {
+      return undefined;
+    }
+
+    const { documentElement } = document;
+    const previousComposerOpen = documentElement.getAttribute('data-bottom-composer-open');
+
+    documentElement.setAttribute('data-bottom-composer-open', 'true');
+
+    return () => {
+      if (previousComposerOpen == null) {
+        documentElement.removeAttribute('data-bottom-composer-open');
+        return;
+      }
+
+      documentElement.setAttribute('data-bottom-composer-open', previousComposerOpen);
+    };
+  }, [isBottomSheet, open]);
+
   useEffect(() => {
     if (!open || typeof document === 'undefined') {
       return undefined;
@@ -33,37 +53,19 @@ export default function BottomComposer({
     const previousBodyTouchAction = body.style.touchAction;
     const previousBodyOverscrollBehavior = body.style.overscrollBehavior;
     const previousRootOverscrollBehavior = documentElement.style.overscrollBehavior;
-    const previousComposerOpenAttribute = documentElement.getAttribute(
-      'data-bottom-composer-open'
-    );
 
     body.style.overflow = 'hidden';
     body.style.touchAction = 'none';
     body.style.overscrollBehavior = 'none';
     documentElement.style.overscrollBehavior = 'none';
 
-    if (isBottomSheet) {
-      documentElement.setAttribute('data-bottom-composer-open', 'true');
-    } else if (previousComposerOpenAttribute == null) {
-      documentElement.removeAttribute('data-bottom-composer-open');
-    }
-
     return () => {
       body.style.overflow = previousBodyOverflow;
       body.style.touchAction = previousBodyTouchAction;
       body.style.overscrollBehavior = previousBodyOverscrollBehavior;
       documentElement.style.overscrollBehavior = previousRootOverscrollBehavior;
-
-      if (previousComposerOpenAttribute == null) {
-        documentElement.removeAttribute('data-bottom-composer-open');
-      } else {
-        documentElement.setAttribute(
-          'data-bottom-composer-open',
-          previousComposerOpenAttribute
-        );
-      }
     };
-  }, [isBottomSheet, open]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -86,8 +88,11 @@ export default function BottomComposer({
             width: isBottomSheet
               ? `min(calc(100vw - 20px), ${width})`
               : `min(calc(100vw - 28px), ${width})`,
-            maxHeight:
-              variant === 'config'
+            maxHeight: isBottomSheet
+              ? variant === 'config'
+                ? 'min(84vh, calc(var(--visual-viewport-height) - 20px))'
+                : 'min(78vh, calc(var(--visual-viewport-height) - 20px))'
+              : variant === 'config'
                 ? 'min(84vh, calc(var(--visual-viewport-height) - var(--header-offset-height) - 16px))'
                 : 'min(78vh, calc(var(--visual-viewport-height) - var(--header-offset-height) - 16px))',
           }}
@@ -145,8 +150,7 @@ const railStyle = {
   display: 'flex',
   alignItems: 'flex-end',
   justifyContent: 'center',
-  padding:
-    '10px 10px calc(max(var(--safe-area-bottom), 6px) + var(--bottom-nav-effective-height, var(--bottom-nav-total-height)) + 6px)',
+  padding: '10px 10px calc(max(var(--safe-area-bottom), 10px))',
   pointerEvents: 'none',
 };
 
@@ -165,8 +169,8 @@ const sheetStyle = {
   display: 'grid',
   gridTemplateRows: 'auto auto minmax(0, 1fr) auto',
   overflow: 'hidden',
-  borderRadius: '22px',
-  boxShadow: '0 24px 60px rgba(15, 23, 42, 0.24)',
+  borderRadius: 'var(--radius-lg)',
+  boxShadow: 'var(--shadow-md)',
 };
 
 const bottomSheetStyle = {

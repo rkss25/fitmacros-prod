@@ -81,7 +81,7 @@ const barTrackStyle = {
   display: 'flex',
   overflow: 'hidden',
   borderRadius: 999,
-  background: 'color-mix(in srgb, var(--surface-elevated) 80%, var(--divider))',
+  background: 'color-mix(in srgb, var(--text-soft) 18%, var(--surface-elevated))',
 };
 
 const barSegmentStyle = {

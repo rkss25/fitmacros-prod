@@ -256,6 +256,7 @@ const heroSectionStyle = {
 
 const carouselTrackStyle = {
   display: 'flex',
+  alignItems: 'stretch',
   gap: 'var(--space-3)',
   overflowX: 'auto',
   scrollSnapType: 'x mandatory',
@@ -265,6 +266,7 @@ const carouselTrackStyle = {
 };
 
 const carouselSlideStyle = {
+  display: 'flex',
   flex: '0 0 100%',
   width: '100%',
   minWidth: 0,
@@ -310,12 +312,15 @@ const heroGridStyle = {
 };
 
 const heroGridCellStyle = {
+  display: 'flex',
   minWidth: 0,
 };
 
 const placeholderButtonStyle = {
   display: 'block',
   width: '100%',
+  minHeight: HERO_CARD_MIN_HEIGHT,
+  height: '100%',
   padding: 0,
   margin: 0,
   appearance: 'none',

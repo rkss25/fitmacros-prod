@@ -227,7 +227,9 @@ export const useUiStore = create((set) => ({
         state.dashboardHighlightWidgets
       );
       const nextIds = currentIds.includes(widgetId)
-        ? currentIds.filter((id) => id !== widgetId)
+        ? currentIds.length <= 1
+          ? currentIds
+          : currentIds.filter((id) => id !== widgetId)
         : sanitizeActiveHighlightWidgetIds([...currentIds, widgetId]);
 
       writeStoredValue('dashboard-highlight-widgets', JSON.stringify(nextIds));
