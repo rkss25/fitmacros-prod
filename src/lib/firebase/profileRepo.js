@@ -1,4 +1,4 @@
-import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { sanitizeProfileForWrite } from '../../domain/profile';
 import { runResilientWrite } from '../network/resilientFirestore';
 import { runResilientRead } from '../network/resilientReads';
@@ -170,10 +170,13 @@ export async function saveUserPreferences(uid, preferences = {}) {
     updatedAt: serverTimestamp(),
   };
 
+  // updateDoc (not setDoc) is required here — dot-notation keys in the payload
+  // are only resolved into nested field paths by updateDoc. setDoc treats them
+  // as literal top-level field names, which would silently write the wrong data.
   await runResilientWrite({
     operationName: 'save_user_preferences',
     dedupeKeyParts: [uid, JSON.stringify(preferences)],
-    action: () => setDoc(ref, payload, { merge: true }),
+    action: () => updateDoc(ref, payload),
   });
 }
 

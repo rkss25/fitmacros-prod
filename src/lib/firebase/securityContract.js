@@ -107,21 +107,19 @@ export function buildUserPreferencesPatch(preferences = {}) {
   const sanitizeWidgetIds = (value) =>
     Array.isArray(value) ? value.filter((id) => typeof id === 'string') : null;
 
-  const patch = {};
-
   const unitSystem =
     preferences.unitSystem === 'imperial' ? 'imperial' : 'metric';
-  patch['preferences.unitSystem'] = unitSystem;
 
   const heroWidgets = sanitizeWidgetIds(preferences.heroWidgets);
-  if (heroWidgets !== null) {
-    patch['preferences.heroWidgets'] = heroWidgets;
-  }
-
   const highlightWidgets = sanitizeWidgetIds(preferences.highlightWidgets);
-  if (highlightWidgets !== null) {
-    patch['preferences.highlightWidgets'] = highlightWidgets;
-  }
+
+  // Dot-notation keys are required by updateDoc for partial nested field updates.
+  // Do NOT use these with setDoc — setDoc interprets them as literal field names.
+  const patch = {
+    'preferences.unitSystem': unitSystem,
+  };
+  if (heroWidgets !== null) patch['preferences.heroWidgets'] = heroWidgets;
+  if (highlightWidgets !== null) patch['preferences.highlightWidgets'] = highlightWidgets;
 
   return {
     ...patch,
