@@ -20,6 +20,7 @@ export const CLIENT_MUTATION_SCOPES = {
   USER_PROFILE: 'user_profile',
   USER_ONBOARDING: 'user_onboarding',
   USER_AUTO_LOG: 'user_auto_log',
+  USER_PREFERENCES: 'user_preferences',
   ACTIVE_TARGET: 'active_target',
   TARGET_HISTORY: 'target_history',
   TEMPLATE_LIBRARY: 'template_library',
@@ -100,6 +101,34 @@ export function buildUserAutoLogPatch(autoLog = {}) {
   };
 }
 
+// Builds a Firestore patch for user UI preferences (widget selections).
+// Only whitelisted string array fields are accepted — no arbitrary data.
+export function buildUserPreferencesPatch(preferences = {}) {
+  const sanitizeWidgetIds = (value) =>
+    Array.isArray(value) ? value.filter((id) => typeof id === 'string') : null;
+
+  const patch = {};
+
+  const unitSystem =
+    preferences.unitSystem === 'imperial' ? 'imperial' : 'metric';
+  patch['preferences.unitSystem'] = unitSystem;
+
+  const heroWidgets = sanitizeWidgetIds(preferences.heroWidgets);
+  if (heroWidgets !== null) {
+    patch['preferences.heroWidgets'] = heroWidgets;
+  }
+
+  const highlightWidgets = sanitizeWidgetIds(preferences.highlightWidgets);
+  if (highlightWidgets !== null) {
+    patch['preferences.highlightWidgets'] = highlightWidgets;
+  }
+
+  return {
+    ...patch,
+    ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.USER_PREFERENCES),
+  };
+}
+
 export function buildUserBootstrapDocument(user) {
   return {
     uid: normalizeText(user?.uid),
@@ -109,6 +138,8 @@ export function buildUserBootstrapDocument(user) {
     onboardingCompleted: false,
     preferences: {
       unitSystem: 'metric',
+      heroWidgets: [],
+      highlightWidgets: [],
     },
     autoLog: {
       lastAutoLogCheckDayKey: '',

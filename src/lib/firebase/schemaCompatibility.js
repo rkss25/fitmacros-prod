@@ -30,8 +30,17 @@ export function normalizeUserPreferencesForRead(preferences = null) {
   const unitSystem =
     preferences?.unitSystem === 'imperial' ? 'imperial' : DEFAULT_UNIT_SYSTEM;
 
+  // Normalize widget ID arrays — only keep string values, fall back to null
+  // so callers can distinguish "user has saved preferences" from "no preference stored yet"
+  const normalizeWidgetIds = (value) =>
+    Array.isArray(value) && value.length > 0
+      ? value.filter((id) => typeof id === 'string' && id.length > 0)
+      : null;
+
   return {
     unitSystem,
+    heroWidgets: normalizeWidgetIds(preferences?.heroWidgets),
+    highlightWidgets: normalizeWidgetIds(preferences?.highlightWidgets),
   };
 }
 

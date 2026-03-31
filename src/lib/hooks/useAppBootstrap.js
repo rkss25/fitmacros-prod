@@ -11,6 +11,7 @@ import {
 } from '../runtime/recovery';
 import { recoveryReasonCodes } from '../runtime/recoveryReasonCodes';
 import { validateBootstrapPayload } from '../runtime/stateValidation';
+import { useUiStore } from '../../stores/uiStore';
 
 export default function useAppBootstrap({
   authReady,
@@ -121,6 +122,13 @@ export default function useAppBootstrap({
 
         if (!guard.isActive()) {
           return;
+        }
+
+        // Hydrate widget preferences from Firestore — enables cross-device sync.
+        // Only overwrites localStorage if Firestore has non-empty arrays saved.
+        // Runs after validation so we only hydrate from a verified profile.
+        if (profileResult?.preferences) {
+          useUiStore.getState().hydrateFromPreferences(profileResult.preferences);
         }
 
         markRecoveryResolved({

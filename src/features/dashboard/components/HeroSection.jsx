@@ -19,6 +19,144 @@ const MOBILE_BREAKPOINT_PX = 768;
 const HERO_CARD_MIN_HEIGHT = 186;
 const HERO_CATALOG = getHeroWidgetCatalog();
 
+// ─── Carousel nav overlay CSS (injected once) ─────────────────────────────────
+//
+// Using a <style> tag is the only layout-safe way to apply hover-state and
+// media-query-gated visibility without touching any existing layout styles.
+// The overlay container itself is pointer-events:none; only the buttons are
+// pointer-events:auto so they never intercept touch/scroll on mobile.
+
+const CAROUSEL_NAV_STYLE_ID = 'hero-carousel-nav-styles';
+
+function injectCarouselNavStyles() {
+  if (typeof document === 'undefined') return;
+  if (document.getElementById(CAROUSEL_NAV_STYLE_ID)) return;
+
+  const style = document.createElement('style');
+  style.id = CAROUSEL_NAV_STYLE_ID;
+  style.textContent = `
+    /* Overlay — spans full hero section, never participates in layout flow */
+    .hero-carousel-nav-overlay {
+      display: none; /* hidden on touch/mobile devices — enabled below */
+    }
+
+    /* Only activate on hover-capable, fine-pointer (mouse) devices */
+    @media (hover: hover) and (pointer: fine) {
+      .hero-carousel-nav-overlay {
+        display: block;
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 2;
+        /* Does not contribute to layout — position:absolute takes it out of flow */
+      }
+
+      .hero-carousel-nav-btn {
+        position: absolute;
+        top: calc(50% - 16px);
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        /* Base state — matches sharedSurfaceButtonStyle */
+        border: 1px solid var(--border);
+        background: var(--surface-elevated);
+        color: var(--type-color-button);
+        cursor: pointer;
+        /* Hidden by default — reveal on parent hover */
+        opacity: 0;
+        transition: opacity 180ms ease, background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+        overflow: visible;
+      }
+
+      /* Reveal buttons when hovering the hero section wrapper */
+      .hero-carousel-hover-zone:hover .hero-carousel-nav-btn {
+        opacity: 1;
+      }
+
+      /* Hover highlight — matches interactiveIconButtonStateStyles.hover* from sharedButtonStyles.js */
+      .hero-carousel-nav-btn:hover {
+        background: color-mix(in srgb, var(--accent) 12%, var(--surface-elevated));
+        border-color: color-mix(in srgb, var(--accent) 30%, var(--divider));
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent) inset, var(--shadow-sm);
+      }
+
+      .hero-carousel-nav-btn--prev {
+        left: 8px;
+      }
+
+      .hero-carousel-nav-btn--next {
+        right: 8px;
+      }
+
+      /* Hide individual button when at boundary */
+      .hero-carousel-nav-btn[disabled] {
+        display: none;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+// ─── Carousel nav overlay component ──────────────────────────────────────────
+//
+// Pure overlay — position:absolute, pointer-events:none container.
+// Buttons scroll the carousel by exactly one slide width using scrollBy.
+// No drag logic, no touch handling, no layout participation.
+
+function CarouselNavOverlay({ carouselRef, slideRefs, activeIndex, totalSlides, onNav }) {
+  const atStart = activeIndex === 0;
+  const atEnd = activeIndex === totalSlides - 1;
+
+  const handlePrev = useCallback((e) => {
+    e.preventDefault();
+    const node = carouselRef.current;
+    if (!node) return;
+    // Scroll by one full slide width (the track's visible width)
+    const slideWidth = node.offsetWidth;
+    node.scrollBy({ left: -slideWidth, behavior: 'smooth' });
+  }, [carouselRef]);
+
+  const handleNext = useCallback((e) => {
+    e.preventDefault();
+    const node = carouselRef.current;
+    if (!node) return;
+    const slideWidth = node.offsetWidth;
+    node.scrollBy({ left: slideWidth, behavior: 'smooth' });
+  }, [carouselRef]);
+
+  return (
+    <div className="hero-carousel-nav-overlay" aria-hidden="true">
+      <button
+        type="button"
+        className="hero-carousel-nav-btn hero-carousel-nav-btn--prev"
+        onClick={handlePrev}
+        disabled={atStart}
+        tabIndex={-1}
+      >
+        {/* Inline SVG chevron — no external dependency, no layout cost */}
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M7.5 2L4 6l3.5 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        className="hero-carousel-nav-btn hero-carousel-nav-btn--next"
+        onClick={handleNext}
+        disabled={atEnd}
+        tabIndex={-1}
+      >
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M4.5 2L8 6l-3.5 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 export default function HeroSection({ widgets = [] }) {
@@ -28,6 +166,9 @@ export default function HeroSection({ widgets = [] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [animationKey, setAnimationKey] = useState(0);
   const [customizeOpen, setCustomizeOpen] = useState(false);
+
+  // Inject the carousel nav CSS once on mount
+  useEffect(() => { injectCarouselNavStyles(); }, []);
 
   const normalizedWidgets = useMemo(() => widgets.filter(Boolean), [widgets]);
 
@@ -125,7 +266,27 @@ export default function HeroSection({ widgets = [] }) {
       </div>
 
       {isCarouselMode ? (
-        <div style={heroSectionStyle}>
+        /*
+         * CAROUSEL MODE
+         *
+         * `hero-carousel-hover-zone` is added to the existing heroSectionStyle
+         * container so that :hover on it reveals the nav buttons.
+         *
+         * `position: relative` is added here only — scoped to carousel mode.
+         * It does NOT affect the grid mode container or any existing layout.
+         *
+         * The overlay is `position: absolute; inset: 0; pointer-events: none`
+         * so it can never affect layout dimensions, scrolling, or touch behaviour.
+         */
+        <div style={carouselSectionStyle} className="hero-carousel-hover-zone">
+          {/* Pure overlay — only visible on hover-capable devices via CSS media query */}
+          <CarouselNavOverlay
+            carouselRef={carouselRef}
+            slideRefs={slideRefs}
+            activeIndex={activeIndex}
+            totalSlides={animatedWidgets.length}
+          />
+
           <div
             ref={carouselRef}
             style={carouselTrackStyle}
@@ -315,6 +476,13 @@ const sectionHeaderRowStyle = {
 const heroSectionStyle = {
   display: 'grid',
   gap: 'var(--space-3)',
+};
+
+// Carousel-specific variant — adds position:relative so the absolute overlay
+// has a containing block. Only used in carousel mode; never touches the grid path.
+const carouselSectionStyle = {
+  ...heroSectionStyle,
+  position: 'relative',
 };
 
 const carouselTrackStyle = {

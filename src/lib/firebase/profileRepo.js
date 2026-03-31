@@ -9,6 +9,7 @@ import {
   buildUserOnboardingPatch,
   buildUserProfilePatch,
   buildUserAutoLogPatch,
+  buildUserPreferencesPatch,
 } from './securityContract';
 import { normalizeUserDocumentForRead } from './schemaCompatibility';
 import { db } from './client';
@@ -158,6 +159,22 @@ export async function setUserOnboardingCompleted(
   }
 
   return getUserProfile(uid);
+}
+
+export async function saveUserPreferences(uid, preferences = {}) {
+  if (!uid) return;
+
+  const ref = doc(db, 'users', uid);
+  const payload = {
+    ...buildUserPreferencesPatch(preferences),
+    updatedAt: serverTimestamp(),
+  };
+
+  await runResilientWrite({
+    operationName: 'save_user_preferences',
+    dedupeKeyParts: [uid, JSON.stringify(preferences)],
+    action: () => setDoc(ref, payload, { merge: true }),
+  });
 }
 
 // FILE: /src/lib/firebase/profileRepo.js

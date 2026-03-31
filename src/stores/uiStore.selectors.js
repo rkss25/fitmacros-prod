@@ -46,6 +46,10 @@ export function useToggleDashboardHeroWidgetAction() {
   return useUiStore((state) => state.toggleDashboardHeroWidget);
 }
 
+export function useHydrateFromPreferencesAction() {
+  return useUiStore((state) => state.hydrateFromPreferences);
+}
+
 // ─── Shared ───────────────────────────────────────────────────────────────────
 
 export function useToggleThemeAction() {

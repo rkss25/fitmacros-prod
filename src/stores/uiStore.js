@@ -10,6 +10,8 @@ import {
   HERO_STORAGE_KEY,
   sanitizeActiveHeroWidgetIds,
 } from '../features/dashboard/lib/heroWidgets';
+import { saveUserPreferences } from '../lib/firebase/profileRepo';
+import { useAuthStore } from './authStore';
 
 function readStoredValue(key, options = {}) {
   return safeReadStoredValue(key, {
@@ -263,8 +265,58 @@ export const useUiStore = create((set) => ({
         return state;
       }
 
+      // Fire-and-forget Firestore sync — keeps widgets in sync across devices
+      const uid = useAuthStore.getState().userId;
+      if (uid) {
+        const highlightIds = state.dashboardHighlightWidgets;
+        saveUserPreferences(uid, {
+          heroWidgets: nextIds,
+          highlightWidgets: highlightIds,
+        }).catch(() => {
+          // Silently tolerate — localStorage is the source of truth on this device;
+          // Firestore is the cross-device sync layer. A failed write here is non-fatal.
+        });
+      }
+
       return { dashboardHeroWidgets: nextIds };
     }),
+
+  // ─── Hydrate from Firestore preferences (called once after bootstrap) ─────
+  //
+  // Only applied when Firestore has non-empty arrays saved — this means the user
+  // has previously customised their widgets on another device. If Firestore returns
+  // null (new user, or preferences never saved), localStorage values are kept as-is.
+
+  hydrateFromPreferences: (preferences) => {
+    if (!preferences) return;
+
+    set((state) => {
+      let next = {};
+
+      const firestoreHeroWidgets = preferences.heroWidgets;
+      if (Array.isArray(firestoreHeroWidgets) && firestoreHeroWidgets.length > 0) {
+        const sanitized = sanitizeActiveHeroWidgetIds(firestoreHeroWidgets);
+        const currentSerialized = JSON.stringify(state.dashboardHeroWidgets);
+        if (JSON.stringify(sanitized) !== currentSerialized) {
+          writeStoredValue(HERO_STORAGE_KEY, JSON.stringify(sanitized));
+          next.dashboardHeroWidgets = sanitized;
+        }
+      }
+
+      const firestoreHighlightWidgets = preferences.highlightWidgets;
+      if (Array.isArray(firestoreHighlightWidgets) && firestoreHighlightWidgets.length > 0) {
+        const sanitized = sanitizeActiveHighlightWidgetIds(firestoreHighlightWidgets);
+        const currentSerialized = JSON.stringify(state.dashboardHighlightWidgets);
+        if (JSON.stringify(sanitized) !== currentSerialized) {
+          writeStoredValue('dashboard-highlight-widgets', JSON.stringify(sanitized));
+          next.dashboardHighlightWidgets = sanitized;
+        }
+      }
+
+      if (Object.keys(next).length === 0) return state;
+      return next;
+    });
+  },
 
   // ─── Theme ───────────────────────────────────────────────────────────────
 
