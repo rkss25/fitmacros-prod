@@ -10,31 +10,28 @@ import {
 } from 'recharts';
 
 import Card from '../../../../components/ui/Card';
+import { toIsoDayKey } from '../../../../lib/utils/date';
 import {
+  buildLocalLastSevenDayKeys,
   getHeroTitleIcon,
   HERO_CHART_FRAME_HEIGHT,
   heroCardStyles,
 } from './heroCardPrimitives';
+import { DASHBOARD_CHART_COLORS } from '../../lib/chartTheme';
 
-const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const KCAL_PER_GRAM = { protein: 4, carbs: 4, fat: 9 };
 const MacroTrendTitleIcon = getHeroTitleIcon('Macro Trend');
 
 function buildTrendData(historyDays = []) {
-  const today = new Date();
-  const historyMap = new Map(historyDays.map((item) => [String(item?.dayId || ''), item]));
+  const historyMap = new Map(historyDays.map((item) => [toIsoDayKey(item?.dayId || item), item]).filter(([dayId]) => dayId));
 
-  return Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(today);
-    date.setDate(today.getDate() - (6 - index));
-
-    const dayId = date.toISOString().slice(0, 10);
+  return buildLocalLastSevenDayKeys().map(({ dayId, label }) => {
     const summary = historyMap.get(dayId);
     const totals = summary?.totals || {};
 
     return {
       dayId,
-      label: DAY_LABELS[date.getDay()],
+      label,
       protein: Math.round(Number(totals.proteinG || 0) * KCAL_PER_GRAM.protein),
       carbs: Math.round(Number(totals.carbsG || 0) * KCAL_PER_GRAM.carbs),
       fat: Math.round(Number(totals.fatG || 0) * KCAL_PER_GRAM.fat),
@@ -55,9 +52,9 @@ function TrendTooltip({ active, payload, label }) {
       <div style={tooltipLabelStyle}>{label}</div>
       {total > 0 ? (
         <>
-          <TooltipRow color="var(--macro-protein)" label="P" value={`${protein} kcal`} />
-          <TooltipRow color="var(--macro-carbs)" label="C" value={`${carbs} kcal`} />
-          <TooltipRow color="var(--macro-fat)" label="F" value={`${fat} kcal`} />
+          <TooltipRow color={DASHBOARD_CHART_COLORS.protein} label="PROTEIN" value={`${protein} kcal`} />
+          <TooltipRow color={DASHBOARD_CHART_COLORS.carbs} label="CARBS" value={`${carbs} kcal`} />
+          <TooltipRow color={DASHBOARD_CHART_COLORS.fat} label="FAT" value={`${fat} kcal`} />
           <div style={tooltipTotalStyle}>{total} kcal total</div>
         </>
       ) : (
@@ -105,11 +102,6 @@ export default function MacroTrendHeroCard({
           </span>
           <div style={heroCardStyles.title}>Macro Trend</div>
         </div>
-        <div style={legendRowStyle}>
-          <LegendDot color="var(--macro-protein)" label="P" />
-          <LegendDot color="var(--macro-carbs)" label="C" />
-          <LegendDot color="var(--macro-fat)" label="F" />
-        </div>
       </div>
 
       <div style={chartWrapStyle}>
@@ -121,16 +113,16 @@ export default function MacroTrendHeroCard({
           >
             <defs>
               <linearGradient id={`${chartIdBase}-protein`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--macro-protein)" stopOpacity={0.55} />
-                <stop offset="95%" stopColor="var(--macro-protein)" stopOpacity={0.1} />
+                <stop offset="5%" stopColor={DASHBOARD_CHART_COLORS.protein} stopOpacity={0.55} />
+                <stop offset="95%" stopColor={DASHBOARD_CHART_COLORS.protein} stopOpacity={0.1} />
               </linearGradient>
               <linearGradient id={`${chartIdBase}-carbs`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--macro-carbs)" stopOpacity={0.55} />
-                <stop offset="95%" stopColor="var(--macro-carbs)" stopOpacity={0.1} />
+                <stop offset="5%" stopColor={DASHBOARD_CHART_COLORS.carbs} stopOpacity={0.55} />
+                <stop offset="95%" stopColor={DASHBOARD_CHART_COLORS.carbs} stopOpacity={0.1} />
               </linearGradient>
               <linearGradient id={`${chartIdBase}-fat`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--macro-fat)" stopOpacity={0.55} />
-                <stop offset="95%" stopColor="var(--macro-fat)" stopOpacity={0.1} />
+                <stop offset="5%" stopColor={DASHBOARD_CHART_COLORS.fat} stopOpacity={0.55} />
+                <stop offset="95%" stopColor={DASHBOARD_CHART_COLORS.fat} stopOpacity={0.1} />
               </linearGradient>
             </defs>
 
@@ -160,7 +152,7 @@ export default function MacroTrendHeroCard({
               type="monotone"
               dataKey="fat"
               stackId="1"
-              stroke="var(--macro-fat)"
+              stroke={DASHBOARD_CHART_COLORS.fat}
               strokeWidth={1.5}
               fill={`url(#${chartIdBase}-fat)`}
               isAnimationActive
@@ -171,7 +163,7 @@ export default function MacroTrendHeroCard({
               type="monotone"
               dataKey="carbs"
               stackId="1"
-              stroke="var(--macro-carbs)"
+              stroke={DASHBOARD_CHART_COLORS.carbs}
               strokeWidth={1.5}
               fill={`url(#${chartIdBase}-carbs)`}
               isAnimationActive
@@ -182,7 +174,7 @@ export default function MacroTrendHeroCard({
               type="monotone"
               dataKey="protein"
               stackId="1"
-              stroke="var(--macro-protein)"
+              stroke={DASHBOARD_CHART_COLORS.protein}
               strokeWidth={1.5}
               fill={`url(#${chartIdBase}-protein)`}
               isAnimationActive
@@ -193,58 +185,42 @@ export default function MacroTrendHeroCard({
         </ResponsiveContainer>
       </div>
 
-      <div style={footerStackStyle}>
-        <div style={summaryStyle}>
-          {splitSummary
-            ? `Today split ${splitSummary.protein}P · ${splitSummary.carbs}C · ${splitSummary.fat}F`
-            : 'Log meals to see how your macro balance shifts through the week.'}
-        </div>
+      <div style={footerGridStyle}>
         {splitSummary ? (
-          <div style={heroCardStyles.compactFooter}>
-            <FooterChip label="Protein" value={splitSummary.protein} color="var(--macro-protein)" />
-            <FooterChip label="Carbs" value={splitSummary.carbs} color="var(--macro-carbs)" />
-            <FooterChip label="Fat" value={splitSummary.fat} color="var(--macro-fat)" />
-          </div>
-        ) : null}
+          <>
+            <FooterChip label="PROTEIN" value={splitSummary.protein} dotColor={DASHBOARD_CHART_COLORS.protein} />
+            <FooterChip label="CARBS" value={splitSummary.carbs} dotColor={DASHBOARD_CHART_COLORS.carbs} />
+            <FooterChip label="FAT" value={splitSummary.fat} dotColor={DASHBOARD_CHART_COLORS.fat} />
+          </>
+        ) : (
+          <>
+            <FooterChip label="PROTEIN" value="—" dotColor={DASHBOARD_CHART_COLORS.protein} />
+            <FooterChip label="CARBS" value="—" dotColor={DASHBOARD_CHART_COLORS.carbs} />
+            <FooterChip label="FAT" value="—" dotColor={DASHBOARD_CHART_COLORS.fat} />
+          </>
+        )}
       </div>
     </Card>
   );
 }
 
-function LegendDot({ color, label }) {
+function FooterChip({ label, value, dotColor }) {
   return (
-    <div style={legendItemStyle}>
-      <span style={{ ...legendDotStyle, background: color }} />
-      <span style={legendLabelStyle}>{label}</span>
-    </div>
-  );
-}
-
-function FooterChip({ label, value, color }) {
-  return (
-    <div style={heroCardStyles.compactFooterChip}>
-      <span style={heroCardStyles.compactFooterLabel}>{label}</span>
-      <span style={{ ...heroCardStyles.compactFooterValue, color }}>{value}</span>
-      <span style={heroCardStyles.compactFooterUnit}>%</span>
+    <div style={footerChipStyle}>
+      <div style={chipLabelRowStyle}>
+        <span style={{ ...legendDotStyle, background: dotColor }} />
+        <span style={heroCardStyles.compactFooterLabel}>{label}</span>
+      </div>
+      <div style={chipValueRowStyle}>
+        <span style={heroCardStyles.compactFooterValue}>{value}</span>
+        {value !== '—' ? <span style={heroCardStyles.compactFooterUnit}>%</span> : null}
+      </div>
     </div>
   );
 }
 
 const cardStyle = {
   ...heroCardStyles.card,
-};
-
-const legendRowStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 8,
-  flexWrap: 'wrap',
-};
-
-const legendItemStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 4,
 };
 
 const legendDotStyle = {
@@ -254,28 +230,38 @@ const legendDotStyle = {
   flexShrink: 0,
 };
 
-const legendLabelStyle = {
-  fontSize: '9px',
-  fontWeight: 'var(--font-weight-semibold)',
-  color: 'var(--text-muted)',
-  letterSpacing: '0.02em',
-};
-
 const chartWrapStyle = {
   height: HERO_CHART_FRAME_HEIGHT,
 };
 
-const footerStackStyle = {
-  display: 'flex',
-  flexDirection: 'column',
+const footerGridStyle = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
   gap: 'var(--space-2)',
 };
 
-const summaryStyle = {
-  fontSize: 'var(--type-size-caption)',
-  fontWeight: 'var(--font-weight-regular)',
-  color: 'var(--text-muted)',
-  lineHeight: 1.35,
+const footerChipStyle = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
+  padding: '8px 9px',
+  borderRadius: 'var(--radius-md)',
+  background: 'color-mix(in srgb, var(--text) 5%, transparent)',
+  minWidth: 0,
+};
+
+const chipLabelRowStyle = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 4,
+  minWidth: 0,
+};
+
+const chipValueRowStyle = {
+  display: 'flex',
+  alignItems: 'baseline',
+  gap: 4,
+  minWidth: 0,
 };
 
 const tooltipStyle = {
@@ -284,35 +270,19 @@ const tooltipStyle = {
   borderRadius: 'var(--radius-md)',
   padding: '7px 10px',
   boxShadow: '0 2px 8px color-mix(in srgb, var(--text) 10%, transparent)',
-  minWidth: 110,
 };
 
 const tooltipLabelStyle = {
   fontSize: '10px',
-  fontWeight: 'var(--font-weight-semibold)',
-  color: 'var(--text)',
-  marginBottom: 4,
-};
-
-const tooltipTotalStyle = {
-  fontSize: '10px',
-  fontWeight: 'var(--font-weight-semibold)',
-  color: 'var(--text-muted)',
-  marginTop: 4,
-  borderTop: '1px solid color-mix(in srgb, var(--divider) 60%, transparent)',
-  paddingTop: 4,
-};
-
-const tooltipNoDataStyle = {
-  fontSize: '10px',
+  fontWeight: 'var(--font-weight-medium)',
   color: 'var(--text-muted)',
 };
 
 const tooltipRowStyle = {
   display: 'flex',
   alignItems: 'center',
-  gap: 5,
-  marginBottom: 2,
+  gap: 6,
+  marginTop: 4,
 };
 
 const tooltipDotStyle = {
@@ -324,12 +294,25 @@ const tooltipDotStyle = {
 
 const tooltipSmallLabelStyle = {
   fontSize: '10px',
+  color: 'var(--text-muted)',
+  minWidth: 46,
+};
+
+const tooltipValueRowStyle = {
+  fontSize: '11px',
+  fontWeight: 'var(--font-weight-semibold)',
+  color: 'var(--text)',
+};
+
+const tooltipTotalStyle = {
+  marginTop: 6,
+  fontSize: '10px',
   fontWeight: 'var(--font-weight-semibold)',
   color: 'var(--text-muted)',
 };
 
-const tooltipValueRowStyle = {
+const tooltipNoDataStyle = {
+  marginTop: 4,
   fontSize: '10px',
-  color: 'var(--text)',
-  fontWeight: 'var(--font-weight-medium)',
+  color: 'var(--text-muted)',
 };

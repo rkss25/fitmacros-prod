@@ -481,7 +481,7 @@ const widgetTopRowStyle = {
 
 const widgetTopMetaStyle = {
   display: 'inline-flex',
-  alignItems: 'center',
+  alignItems: 'baseline',
   gap: 6,
 };
 
@@ -498,6 +498,8 @@ const widgetIconWrapStyle = {
   justifyContent: 'center',
   width: 14,
   height: 14,
+  lineHeight: 0,
+  transform: 'translateY(-2.5px)',
   flexShrink: 0,
 };
 

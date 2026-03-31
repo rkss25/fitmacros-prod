@@ -108,3 +108,98 @@ Added useHistoryDays and useDashboardHeroWidgets imports. heroWidgets array now 
 - History hydration belongs in `DashboardScreen` because it is screen-level data loading, not hero rendering logic.
 - Chart size alignment belongs in shared hero primitives and hero card internals because it is presentation standardization.
 - No widget system behavior, ordering, or composer behavior was changed in this pass.
+
+## 2026-03-31 — Hero card polish correction pass
+
+### Verified issue set
+- Calories and Macro Adherence donut charts were not centered cleanly within the shared frame.
+- Calories active highlight could visually crowd the value block.
+- Macro Adherence was still using intake-over-target instead of strict adherence.
+- Macro Trend footer values were incorrectly using adherence-tone coloring.
+- The 7-day trend builders were using `toISOString()`-based date keys, which could miss local-day history entries.
+- Hero and highlight title icons needed vertical alignment cleanup.
+
+### Files changed
+**`src/features/dashboard/components/hero/heroCardPrimitives.js`**
+- Added shared strict adherence calculation.
+- Added shared local 7-day day-key builder and logging streak helper.
+- Standardized hero card height and donut sizing.
+- Tightened hero title icon vertical alignment.
+
+**`src/features/dashboard/components/hero/CaloriesHeroCard.jsx`**
+- Centered and slightly reduced the donut.
+- Tightened the outer active ring so it no longer crowds the value cluster.
+- Added a colored flame icon to the streak line.
+- Wired streak from loaded history days.
+
+**`src/features/dashboard/components/hero/MacroAdherenceHeroCard.jsx`**
+- Centered and slightly reduced the concentric donut composition.
+- Switched macro adherence to strict target-following percentages capped at 100.
+- Matched the footer label treatment to Macro Trend with dot + uppercase full label.
+- Kept adherence-tone coloring only on this hero.
+
+**`src/features/dashboard/components/hero/CalorieHistoryHeroCard.jsx`**
+- Renamed the visible title to `Calorie Trend`.
+- Switched the 7-day builder to local day keys.
+- Kept the compact LOGGED / TARGET / STREAK footer row.
+
+**`src/features/dashboard/components/hero/MacroTrendHeroCard.jsx`**
+- Switched the 7-day builder to local day keys.
+- Kept the header legend in uppercase full labels with dots.
+- Returned footer values to neutral text because this card shows composition, not adherence.
+
+**`src/features/dashboard/DashboardScreen.jsx`**
+- Passed `historyDays` into Calories for streak rendering.
+
+**`src/features/dashboard/components/HeroSection.jsx`**
+- Bumped the shared hero minimum height and enforced equal-height grid rows.
+
+**`src/features/dashboard/components/HighlightsSection.jsx`**
+- Tightened highlight title icon vertical alignment.
+
+**`src/features/dashboard/lib/highlightsWidgets.js`**
+**`src/features/dashboard/lib/highlightsWidgets.jsx`**
+**`src/components/ui/MealComposerForm.jsx`**
+**`src/components/ui/MacroSplitPreview.jsx`**
+- Normalized `Macro Split` casing.
+
+
+## 2026-03-31 — Hero alignment follow-up pass
+
+### Verified issue set
+- Hero and highlight title icons were still sitting slightly low relative to the title text.
+- Calories logged value needed to stay neutral, with adherence color reserved for adherence-only metrics.
+- Macro Trend still carried a redundant header legend even though footer labels already identify the series.
+- Calorie Trend needed DAILY AVG. instead of LOGGED, plus a flame-marked streak chip.
+- Dashboard trend hydration still needed a safer fetch window to avoid edge-day omissions in the 7-day hero charts.
+
+### Files changed
+**`src/features/dashboard/components/hero/heroCardPrimitives.js`**
+- Reduced shared donut size slightly.
+- Nudged hero title icons up for better optical alignment with labels.
+
+**`src/features/dashboard/components/hero/CaloriesHeroCard.jsx`**
+- Kept logged kcal neutral in the footer.
+- Reduced donut radii and softened the active outer highlight so the chart sits more cleanly within the frame.
+
+**`src/features/dashboard/components/hero/MacroAdherenceHeroCard.jsx`**
+- Reduced concentric ring radii so the chart sits more centrally and leaves cleaner breathing room around the label block.
+
+**`src/features/dashboard/components/hero/MacroTrendHeroCard.jsx`**
+- Removed the top-right legend because the footer chips already identify the macro series.
+
+**`src/features/dashboard/components/hero/CalorieHistoryHeroCard.jsx`**
+- Replaced LOGGED with DAILY AVG.
+- Added a flame icon to the streak chip.
+
+**`src/features/dashboard/components/HighlightsSection.jsx`**
+- Nudged highlight widget icons up to align better with widget titles.
+
+**`src/features/dashboard/DashboardScreen.jsx`**
+- Expanded and forced the dashboard history fetch window so the hero trends have a safer buffer for the latest 7-day display.
+
+## 2026-03-31 — Hero timezone + shared chart tokens + carousel drag
+- replaced the dashboard 10-day Today fetch workaround with the correct 7-day local-day flow
+- shared chart semantic colors and empty-track token between hero cards and highlight widgets
+- enabled pointer drag scrolling whenever the hero section renders in carousel mode
+- tightened hero/highlight title icon alignment in the touched dashboard scope

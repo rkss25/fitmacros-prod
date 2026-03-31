@@ -1,4 +1,5 @@
 import { createElement } from 'react';
+import { DASHBOARD_CHART_COLORS } from './chartTheme';
 import {
   Flame,
   Wheat,
@@ -57,10 +58,10 @@ export const DASHBOARD_HIGHLIGHT_WIDGET_LIMIT = 8;
 export const DASHBOARD_HIGHLIGHT_STORAGE_KEY = 'dashboard-highlight-widgets';
 
 export const HIGHLIGHT_IDENTITY_COLORS = Object.freeze({
-  calories: '#FB923C',
-  protein: '#60A5FA',
-  carbs: '#58B368',
-  fat: '#F5C542',
+  calories: DASHBOARD_CHART_COLORS.calories,
+  protein: DASHBOARD_CHART_COLORS.protein,
+  carbs: DASHBOARD_CHART_COLORS.carbs,
+  fat: DASHBOARD_CHART_COLORS.fat,
 });
 
 export const HIGHLIGHT_WIDGET_CATALOG = Object.freeze([
@@ -102,7 +103,7 @@ export const HIGHLIGHT_WIDGET_CATALOG = Object.freeze([
   },
   {
     id: 'macro-split',
-    label: 'Macro split',
+    label: 'Macro Split',
     type: 'composition',
     color: 'var(--text-secondary)',
     icon: PieChartIcon,
@@ -236,7 +237,7 @@ export function createProgressHighlightWidget(widget, totals = {}, target = {}) 
             {
               key: 'remaining',
               value: Math.max(goal - actual, 0.0001),
-              fill: 'color-mix(in srgb, var(--surface-strong) 72%, var(--divider))',
+              fill: DASHBOARD_CHART_COLORS.emptyTrack,
               opacity: 1,
             },
           ]

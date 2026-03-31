@@ -80,7 +80,7 @@ export default function DashboardScreen() {
 
   useEffect(() => {
     if (!user?.uid) return;
-    loadHistoryDays(user.uid, 7);
+    loadHistoryDays(user.uid, 7, { force: true });
   }, [loadHistoryDays, user?.uid]);
 
   useEffect(() => {
@@ -131,6 +131,7 @@ export default function DashboardScreen() {
                 heroMetrics={heroMetrics}
                 actualKcal={todayTotals?.kcal}
                 targetKcal={activeTarget?.kcal}
+                historyDays={historyDays}
                 loading={todaySummaryLoading}
               />
             ),

@@ -3,35 +3,31 @@ import { Cell, Pie, PieChart } from 'recharts';
 
 import Card from '../../../../components/ui/Card';
 import {
-  clampPercent,
+  computeStrictAdherencePercent,
   getAdherenceTone,
   getHeroTitleIcon,
+  HERO_DONUT_CENTER,
   HERO_DONUT_SIZE,
+  HERO_EMPTY_TRACK_COLOR,
   heroCardStyles,
 } from './heroCardPrimitives';
+import { DASHBOARD_CHART_COLORS } from '../../lib/chartTheme';
 
 const RINGS = Object.freeze([
-  { key: 'protein', label: 'Protein', color: 'var(--macro-protein)', innerRadius: 38, outerRadius: 46 },
-  { key: 'carbs', label: 'Carbs', color: 'var(--macro-carbs)', innerRadius: 28, outerRadius: 35 },
-  { key: 'fat', label: 'Fat', color: 'var(--macro-fat)', innerRadius: 18, outerRadius: 25 },
+  { key: 'protein', label: 'PROTEIN', color: DASHBOARD_CHART_COLORS.protein, innerRadius: 30, outerRadius: 35 },
+  { key: 'carbs', label: 'CARBS', color: DASHBOARD_CHART_COLORS.carbs, innerRadius: 21, outerRadius: 26 },
+  { key: 'fat', label: 'FAT', color: DASHBOARD_CHART_COLORS.fat, innerRadius: 12, outerRadius: 17 },
 ]);
 const MacroAdherenceTitleIcon = getHeroTitleIcon('Macro Adherence');
 
-function getPercent(actual, target) {
-  const safeActual = Number(actual || 0);
-  const safeTarget = Number(target || 0);
-  if (!safeTarget) return 0;
-  return clampPercent((safeActual / safeTarget) * 100);
-}
-
 function buildRingData(percent, color) {
-  const clamped = clampPercent(percent);
+  const clamped = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
   return [
     { name: 'progress', value: Math.max(clamped, 0.001), fill: color },
     {
       name: 'track',
-      value: Math.max(100 - Math.min(clamped, 100), 0.001),
-      fill: 'color-mix(in srgb, var(--text) 9%, transparent)',
+      value: Math.max(100 - clamped, 0.001),
+      fill: HERO_EMPTY_TRACK_COLOR,
     },
   ];
 }
@@ -50,17 +46,17 @@ export default function MacroAdherenceHeroCard({
       protein: {
         actual: Math.round(Number(actualProtein || 0)),
         target: Math.round(Number(targetProtein || 0)),
-        percent: getPercent(actualProtein, targetProtein),
+        percent: computeStrictAdherencePercent(actualProtein, targetProtein),
       },
       carbs: {
         actual: Math.round(Number(actualCarbs || 0)),
         target: Math.round(Number(targetCarbs || 0)),
-        percent: getPercent(actualCarbs, targetCarbs),
+        percent: computeStrictAdherencePercent(actualCarbs, targetCarbs),
       },
       fat: {
         actual: Math.round(Number(actualFat || 0)),
         target: Math.round(Number(targetFat || 0)),
-        percent: getPercent(actualFat, targetFat),
+        percent: computeStrictAdherencePercent(actualFat, targetFat),
       },
     };
 
@@ -109,8 +105,8 @@ export default function MacroAdherenceHeroCard({
                   key={ring.key}
                   data={ringData}
                   dataKey="value"
-                  cx={56}
-                  cy={56}
+                  cx={HERO_DONUT_CENTER}
+                  cy={HERO_DONUT_CENTER}
                   innerRadius={ring.innerRadius}
                   outerRadius={ring.outerRadius}
                   startAngle={90}
@@ -143,12 +139,14 @@ export default function MacroAdherenceHeroCard({
       <div style={footerGridStyle}>
         {RINGS.map((ring) => {
           const macro = macroData[ring.key];
+          const macroTone = getAdherenceTone(macro.percent);
           return (
             <MacroChip
               key={ring.key}
               label={ring.label}
               value={macro.percent}
-              color={ring.color}
+              dotColor={ring.color}
+              valueColor={macroTone.color}
             />
           );
         })}
@@ -157,12 +155,15 @@ export default function MacroAdherenceHeroCard({
   );
 }
 
-const MacroChip = memo(function MacroChip({ label, value, color }) {
+const MacroChip = memo(function MacroChip({ label, value, dotColor, valueColor }) {
   return (
     <div style={chipStyle}>
-      <span style={heroCardStyles.compactFooterLabel}>{label}</span>
+      <div style={chipLabelRowStyle}>
+        <span style={{ ...chipDotStyle, background: dotColor }} />
+        <span style={heroCardStyles.compactFooterLabel}>{label}</span>
+      </div>
       <div style={chipValueRowStyle}>
-        <span style={{ ...heroCardStyles.compactFooterValue, color }}>{value}</span>
+        <span style={{ ...heroCardStyles.compactFooterValue, color: valueColor }}>{value}</span>
         <span style={heroCardStyles.compactFooterUnit}>%</span>
       </div>
     </div>
@@ -206,10 +207,10 @@ const primaryRowStyle = {
 };
 
 const statusLineStyle = {
-  fontSize: 'var(--type-size-label)',
+  fontSize: 'var(--type-size-heading-sm)',
   fontWeight: 'var(--font-weight-medium)',
   color: 'var(--text)',
-  lineHeight: 1.15,
+  lineHeight: 1.1,
 };
 
 const footerGridStyle = {
@@ -226,6 +227,20 @@ const chipStyle = {
   borderRadius: 'var(--radius-md)',
   background: 'color-mix(in srgb, var(--text) 5%, transparent)',
   minWidth: 0,
+};
+
+const chipLabelRowStyle = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 4,
+  minWidth: 0,
+};
+
+const chipDotStyle = {
+  width: 6,
+  height: 6,
+  borderRadius: 999,
+  flexShrink: 0,
 };
 
 const chipValueRowStyle = {

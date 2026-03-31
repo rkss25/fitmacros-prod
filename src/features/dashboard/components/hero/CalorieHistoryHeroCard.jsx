@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Flame } from 'lucide-react';
 import {
   Area,
   AreaChart,
@@ -11,36 +12,32 @@ import {
 } from 'recharts';
 
 import Card from '../../../../components/ui/Card';
+import { toIsoDayKey } from '../../../../lib/utils/date';
 import {
+  buildLocalLastSevenDayKeys,
   getAdherenceTone,
   getHeroTitleIcon,
+  getLoggingStreak,
   HERO_CHART_FRAME_HEIGHT,
   heroCardStyles,
 } from './heroCardPrimitives';
+import { DASHBOARD_CHART_COLORS } from '../../lib/chartTheme';
 
-const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const ADHERENCE_THRESHOLD = 0.15;
-const CALORIES_TREND_COLOR = 'var(--calories-widget-accent, #f59e0b)';
-const CalorieHistoryTitleIcon = getHeroTitleIcon('Calorie History');
+const CALORIES_TREND_COLOR = DASHBOARD_CHART_COLORS.calories;
+const CalorieTrendTitleIcon = getHeroTitleIcon('Calorie Trend');
 
 function buildLastSevenDays(historyDays = [], targetKcal = 0) {
-  const today = new Date();
-  const historyMap = new Map(historyDays.map((item) => [String(item?.dayId || ''), item]));
+  const historyMap = new Map(historyDays.map((item) => [toIsoDayKey(item?.dayId || item), item]).filter(([dayId]) => dayId));
 
-  return Array.from({ length: 7 }, (_, offset) => {
-    const index = 6 - offset;
-    const date = new Date(today);
-    date.setDate(today.getDate() - index);
-
-    const dayId = date.toISOString().slice(0, 10);
-    const label = DAY_LABELS[date.getDay()];
+  return buildLocalLastSevenDayKeys().map(({ dayId, label, isToday }) => {
     const summary = historyMap.get(dayId);
     const kcal = Math.round(Number(summary?.totals?.kcal || 0));
     const onTarget = targetKcal > 0
       && kcal > 0
       && Math.abs(kcal - targetKcal) / targetKcal <= ADHERENCE_THRESHOLD;
 
-    return { dayId, label, kcal, onTarget, isToday: index === 0 };
+    return { dayId, label, kcal, onTarget, isToday };
   });
 }
 
@@ -74,13 +71,11 @@ export default function CalorieHistoryHeroCard({
   );
 
   const loggedDays = days.filter((day) => day.kcal > 0).length;
+  const dailyAverage = loggedDays ? Math.round(days.reduce((sum, day) => sum + day.kcal, 0) / loggedDays) : 0;
   const onTargetDays = days.filter((day) => day.onTarget).length;
   const onTargetRate = loggedDays ? Math.round((onTargetDays / loggedDays) * 100) : 0;
   const tone = getAdherenceTone(onTargetRate);
-
-  const summaryText = loggedDays
-    ? `${onTargetDays} of ${loggedDays} logged days landed near target.`
-    : 'Log meals through the week to see your consistency.';
+  const streak = useMemo(() => getLoggingStreak(historyDays), [historyDays]);
 
   const yMax = useMemo(() => {
     const maxKcal = Math.max(...days.map((day) => day.kcal), targetKcal || 0);
@@ -92,9 +87,9 @@ export default function CalorieHistoryHeroCard({
       <div style={heroCardStyles.headerRow}>
         <div style={heroCardStyles.titleRow}>
           <span style={heroCardStyles.titleIcon}>
-            <CalorieHistoryTitleIcon size={11} strokeWidth={2} />
+            <CalorieTrendTitleIcon size={11} strokeWidth={2} />
           </span>
-          <div style={heroCardStyles.title}>Calorie History</div>
+          <div style={heroCardStyles.title}>Calorie Trend</div>
         </div>
         <div
           style={{
@@ -115,7 +110,7 @@ export default function CalorieHistoryHeroCard({
             margin={{ top: 8, right: 4, left: -30, bottom: 0 }}
           >
             <defs>
-              <linearGradient id={`calorie-history-${animationKey}`} x1="0" y1="0" x2="0" y2="1">
+              <linearGradient id={`calorie-trend-${animationKey}`} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor={CALORIES_TREND_COLOR} stopOpacity={0.5} />
                 <stop offset="95%" stopColor={CALORIES_TREND_COLOR} stopOpacity={0.08} />
               </linearGradient>
@@ -155,7 +150,7 @@ export default function CalorieHistoryHeroCard({
               dataKey="kcal"
               stroke={CALORIES_TREND_COLOR}
               strokeWidth={2}
-              fill={`url(#calorie-history-${animationKey})`}
+              fill={`url(#calorie-trend-${animationKey})`}
               dot={{ r: 0 }}
               activeDot={{ r: 3, strokeWidth: 0, fill: CALORIES_TREND_COLOR }}
               isAnimationActive
@@ -166,25 +161,34 @@ export default function CalorieHistoryHeroCard({
         </ResponsiveContainer>
       </div>
 
-      <div style={footerStackStyle}>
-        <div style={summaryStyle}>{summaryText}</div>
-        <div style={heroCardStyles.compactFooter}>
-          <FooterChip label="Logged" value={loggedDays} unit="/7" />
-          {targetKcal > 0 ? (
-            <FooterChip label="Target" value={Math.round(targetKcal)} unit="kcal" />
-          ) : null}
-        </div>
+      <div style={footerGridStyle}>
+        <FooterChip label="DAILY AVG." value={dailyAverage || '—'} unit={dailyAverage ? 'kcal' : ''} />
+        {targetKcal > 0 ? (
+          <FooterChip label="TARGET" value={Math.round(targetKcal)} unit="kcal" />
+        ) : (
+          <FooterChip label="TARGET" value="—" unit="" />
+        )}
+        <FooterChip label="STREAK" value={streak} unit="day" icon={Flame} iconColor={CALORIES_TREND_COLOR} />
       </div>
     </Card>
   );
 }
 
-function FooterChip({ label, value, unit }) {
+function FooterChip({ label, value, unit, icon: Icon, iconColor }) {
   return (
-    <div style={heroCardStyles.compactFooterChip}>
-      <span style={heroCardStyles.compactFooterLabel}>{label}</span>
-      <span style={heroCardStyles.compactFooterValue}>{value}</span>
-      <span style={heroCardStyles.compactFooterUnit}>{unit}</span>
+    <div style={footerChipStyle}>
+      <div style={chipLabelRowStyle}>
+        {Icon ? (
+          <span style={{ ...chipIconWrapStyle, color: iconColor || CALORIES_TREND_COLOR }}>
+            <Icon size={11} strokeWidth={2} />
+          </span>
+        ) : null}
+        <span style={heroCardStyles.compactFooterLabel}>{label}</span>
+      </div>
+      <div style={footerValueRowStyle}>
+        <span style={heroCardStyles.compactFooterValue}>{value}</span>
+        {unit ? <span style={heroCardStyles.compactFooterUnit}>{unit}</span> : null}
+      </div>
     </div>
   );
 }
@@ -197,17 +201,44 @@ const chartWrapStyle = {
   height: HERO_CHART_FRAME_HEIGHT,
 };
 
-const footerStackStyle = {
-  display: 'flex',
-  flexDirection: 'column',
+const footerGridStyle = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
   gap: 'var(--space-2)',
 };
 
-const summaryStyle = {
-  fontSize: 'var(--type-size-caption)',
-  fontWeight: 'var(--font-weight-regular)',
-  color: 'var(--text-muted)',
-  lineHeight: 1.35,
+const footerChipStyle = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
+  padding: '8px 9px',
+  borderRadius: 'var(--radius-md)',
+  background: 'color-mix(in srgb, var(--text) 5%, transparent)',
+  minWidth: 0,
+};
+
+const footerValueRowStyle = {
+  display: 'flex',
+  alignItems: 'baseline',
+  gap: 4,
+  minWidth: 0,
+};
+
+
+const chipLabelRowStyle = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 4,
+  minWidth: 0,
+};
+
+const chipIconWrapStyle = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  lineHeight: 0,
+  transform: 'translateY(-0.5px)',
+  flexShrink: 0,
 };
 
 const tooltipStyle = {

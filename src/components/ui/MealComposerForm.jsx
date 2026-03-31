@@ -152,7 +152,7 @@ export default function MealComposerForm({
 
         <MacroSplitPreview
           form={form}
-          title="Macro split"
+          title="Macro Split"
           subtitle={`${recommendedCalories} kcal from entered macros`}
         />
 

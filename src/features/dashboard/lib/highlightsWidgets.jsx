@@ -20,7 +20,7 @@ export const highlightsWidgetCatalog = Object.freeze([
   { key: 'protein', label: 'Protein', metricKey: 'proteinG', unit: 'g', icon: ProteinIcon },
   { key: 'carbs', label: 'Carbs', metricKey: 'carbsG', unit: 'g', icon: Wheat },
   { key: 'fat', label: 'Fat', metricKey: 'fatG', unit: 'g', icon: AvocadoIcon },
-  { key: 'macro-split', label: 'Macro split', metricKey: null, unit: '', icon: PieChartIcon },
+  { key: 'macro-split', label: 'Macro Split', metricKey: null, unit: '', icon: PieChartIcon },
 ]);
 
 export function getDefaultHighlightsWidgetKeys() {

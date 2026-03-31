@@ -10,7 +10,7 @@ import {
   reconcileAutoLogEntries,
   upsertDayAdjustment,
 } from '../lib/firebase/dailyLogRepo';
-import { getTodayKey } from '../lib/utils/date';
+import { addDaysToDayKey, getTodayKey } from '../lib/utils/date';
 import {
   buildAutoLogCheckpointPatch,
   buildAutoLogTemplateStateSignature,
@@ -1587,17 +1587,11 @@ function computeCurrentLoggingStreak(historyDays = [], targetDayId = getTodayKey
   }
 
   let streak = 0;
-  let cursor = new Date(`${resolvedTargetDayId}T12:00:00`);
+  let cursor = resolvedTargetDayId;
 
-  while (!Number.isNaN(cursor.getTime())) {
-    const dayId = cursor.toISOString().slice(0, 10);
-
-    if (!loggedDayIds.has(dayId)) {
-      break;
-    }
-
+  while (cursor && loggedDayIds.has(cursor)) {
     streak += 1;
-    cursor.setDate(cursor.getDate() - 1);
+    cursor = addDaysToDayKey(cursor, -1);
   }
 
   return streak;

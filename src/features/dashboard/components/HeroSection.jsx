@@ -16,18 +16,19 @@ import {
 } from '../lib/heroWidgets';
 
 const MOBILE_BREAKPOINT_PX = 768;
-const HERO_CARD_MIN_HEIGHT = 174;
+const HERO_CARD_MIN_HEIGHT = 186;
 const HERO_CATALOG = getHeroWidgetCatalog();
 
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 export default function HeroSection({ widgets = [] }) {
-  const isMobile = useIsMobileViewport();
+  const isCarouselMode = useIsMobileViewport();
   const carouselRef = useRef(null);
   const slideRefs = useRef([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [animationKey, setAnimationKey] = useState(0);
   const [customizeOpen, setCustomizeOpen] = useState(false);
+  const dragStateRef = useRef({ active: false, startX: 0, scrollLeft: 0 });
 
   const normalizedWidgets = useMemo(() => widgets.filter(Boolean), [widgets]);
 
@@ -85,8 +86,35 @@ export default function HeroSection({ widgets = [] }) {
     });
   }, [displayWidgets.length]);
 
+
+  const handleCarouselPointerDown = useCallback((event) => {
+    const node = carouselRef.current;
+    if (!node || event.pointerType === 'touch') return;
+    dragStateRef.current = {
+      active: true,
+      startX: event.clientX,
+      scrollLeft: node.scrollLeft,
+    };
+    node.setPointerCapture?.(event.pointerId);
+  }, []);
+
+  const handleCarouselPointerMove = useCallback((event) => {
+    const node = carouselRef.current;
+    const state = dragStateRef.current;
+    if (!node || !state.active) return;
+    const deltaX = event.clientX - state.startX;
+    node.scrollLeft = state.scrollLeft - deltaX;
+  }, []);
+
+  const handleCarouselPointerRelease = useCallback((event) => {
+    const node = carouselRef.current;
+    if (!node || !dragStateRef.current.active) return;
+    dragStateRef.current = { active: false, startX: 0, scrollLeft: 0 };
+    node.releasePointerCapture?.(event.pointerId);
+  }, []);
+
   useEffect(() => {
-    if (!isMobile || !carouselRef.current) return undefined;
+    if (!isCarouselMode || !carouselRef.current) return undefined;
 
     const node = carouselRef.current;
     updateActiveIndex();
@@ -97,7 +125,7 @@ export default function HeroSection({ widgets = [] }) {
       node.removeEventListener('scroll', updateActiveIndex);
       window.removeEventListener('resize', updateActiveIndex);
     };
-  }, [isMobile, updateActiveIndex]);
+  }, [isCarouselMode, updateActiveIndex]);
 
   if (normalizedWidgets.length === 0) return null;
 
@@ -124,9 +152,17 @@ export default function HeroSection({ widgets = [] }) {
         </Button>
       </div>
 
-      {isMobile ? (
+      {isCarouselMode ? (
         <div style={heroSectionStyle}>
-          <div ref={carouselRef} style={carouselTrackStyle}>
+          <div
+            ref={carouselRef}
+            style={carouselTrackStyle}
+            onPointerDown={handleCarouselPointerDown}
+            onPointerMove={handleCarouselPointerMove}
+            onPointerUp={handleCarouselPointerRelease}
+            onPointerCancel={handleCarouselPointerRelease}
+            onPointerLeave={handleCarouselPointerRelease}
+          >
             {animatedWidgets.map((widget, index) => (
               <div
                 key={widget.key || index}
@@ -294,6 +330,7 @@ function scrollToSlide(index, carouselRef, slideRefs, setActiveIndex) {
   setActiveIndex(index);
 }
 
+
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const heroSectionWrapStyle = {
@@ -322,6 +359,8 @@ const carouselTrackStyle = {
   scrollbarWidth: 'none',
   msOverflowStyle: 'none',
   WebkitOverflowScrolling: 'touch',
+  cursor: 'grab',
+  touchAction: 'pan-y',
 };
 
 const carouselSlideStyle = {
@@ -363,6 +402,7 @@ const heroGridStyle = {
   gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
   gap: 'var(--space-3)',
   alignItems: 'stretch',
+  gridAutoRows: '1fr',
 };
 
 const heroGridCellStyle = {

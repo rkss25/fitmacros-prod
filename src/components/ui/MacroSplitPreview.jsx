@@ -2,7 +2,7 @@ import MiniStatCard from './MiniStatCard';
 import { typography } from '../../styles/typography';
 import { formatMacroSplitValue, getMacroSplitMetrics } from '../../lib/ui/macroSplit';
 
-export default function MacroSplitPreview({ form = {}, title = 'Macro split', subtitle = '' }) {
+export default function MacroSplitPreview({ form = {}, title = 'Macro Split', subtitle = '' }) {
   const metricsWithPercentages = getMacroSplitMetrics(form).map((item) => ({
     ...item,
     width: `${item.widthPercent}%`,

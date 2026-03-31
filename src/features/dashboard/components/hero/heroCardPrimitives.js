@@ -1,12 +1,29 @@
 import { Activity, Flame, Gauge, TrendingUp } from 'lucide-react';
 
 import { typography } from '../../../../styles/typography';
+import { DASHBOARD_CHART_COLORS } from '../../lib/chartTheme';
+import { addDaysToDayKey, getTodayKey, getWeekdayFromDayKey } from '../../../../lib/utils/date';
 
 export const HERO_CHART_FRAME_HEIGHT = 112;
-export const HERO_DONUT_SIZE = 112;
+export const HERO_DONUT_SIZE = 96;
+export const HERO_CARD_HEIGHT = 186;
+export const HERO_EMPTY_TRACK_COLOR = DASHBOARD_CHART_COLORS.emptyTrack;
+export const HERO_DONUT_CENTER = HERO_DONUT_SIZE / 2;
+
+const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export function clampPercent(value, max = 150) {
   return Math.max(0, Math.min(Math.round(Number(value) || 0), max));
+}
+
+export function computeStrictAdherencePercent(actual, target) {
+  const safeActual = Number(actual || 0);
+  const safeTarget = Number(target || 0);
+
+  if (!safeTarget) return 0;
+
+  const deviation = Math.abs(safeActual - safeTarget) / safeTarget;
+  return Math.max(0, Math.min(100, Math.round(100 - deviation * 100)));
 }
 
 export function formatSignedCalories(value) {
@@ -16,7 +33,7 @@ export function formatSignedCalories(value) {
 }
 
 export function getAdherenceTone(percent) {
-  const safePercent = clampPercent(percent, 200);
+  const safePercent = clampPercent(percent, 100);
 
   if (safePercent === 0) {
     return {
@@ -26,7 +43,7 @@ export function getAdherenceTone(percent) {
     };
   }
 
-  if (safePercent >= 90 && safePercent <= 110) {
+  if (safePercent >= 90) {
     return {
       label: 'Good',
       color: 'var(--success, #16a34a)',
@@ -34,7 +51,7 @@ export function getAdherenceTone(percent) {
     };
   }
 
-  if ((safePercent >= 75 && safePercent < 90) || (safePercent > 110 && safePercent <= 125)) {
+  if (safePercent >= 75) {
     return {
       label: 'Caution',
       color: 'var(--warning, #ca8a04)',
@@ -97,8 +114,41 @@ export function getCalorieTone(actual, target) {
 export function getHeroTitleIcon(title) {
   if (title === 'Calories') return Flame;
   if (title === 'Macro Adherence') return Gauge;
-  if (title === 'Calorie History') return Activity;
+  if (title === 'Calorie Trend' || title === 'Calorie History') return Activity;
   return TrendingUp;
+}
+
+export function buildLocalLastSevenDayKeys() {
+  const todayKey = getTodayKey();
+  return Array.from({ length: 7 }, (_, index) => {
+    const dayKey = addDaysToDayKey(todayKey, index - 6);
+    return {
+      dayId: dayKey,
+      label: WEEKDAY_LABELS[getWeekdayFromDayKey(dayKey)] || '',
+      isToday: dayKey === todayKey,
+    };
+  });
+}
+
+export function getLoggingStreak(historyDays = []) {
+  const loggedDayIds = new Set(
+    (historyDays || [])
+      .filter((day) => Number(day?.entryCount || 0) > 0 && String(day?.dayId || '').trim())
+      .map((day) => String(day.dayId).trim()),
+  );
+
+  const todayKey = getTodayKey();
+  if (!loggedDayIds.has(todayKey)) return 0;
+
+  let streak = 0;
+  let cursor = todayKey;
+
+  while (cursor && loggedDayIds.has(cursor)) {
+    streak += 1;
+    cursor = addDaysToDayKey(cursor, -1);
+  }
+
+  return streak;
 }
 
 export const heroCardStyles = Object.freeze({
@@ -106,18 +156,18 @@ export const heroCardStyles = Object.freeze({
     display: 'flex',
     flexDirection: 'column',
     gap: 'var(--space-3)',
-    minHeight: 174,
+    minHeight: HERO_CARD_HEIGHT,
     height: '100%',
   },
   headerRow: {
     display: 'flex',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: 'var(--space-2)',
   },
   titleRow: {
     display: 'inline-flex',
-    alignItems: 'center',
+    alignItems: 'baseline',
     gap: 6,
     minWidth: 0,
   },
@@ -128,9 +178,11 @@ export const heroCardStyles = Object.freeze({
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
+    lineHeight: 0,
     color: 'var(--text-muted)',
     background: 'color-mix(in srgb, var(--text) 6%, transparent)',
     flexShrink: 0,
+    transform: 'translateY(-2.5px)',
   },
   title: {
     fontSize: 'var(--type-size-label)',
