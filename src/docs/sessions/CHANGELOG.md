@@ -203,3 +203,8 @@ Added useHistoryDays and useDashboardHeroWidgets imports. heroWidgets array now 
 - shared chart semantic colors and empty-track token between hero cards and highlight widgets
 - enabled pointer drag scrolling whenever the hero section renders in carousel mode
 - tightened hero/highlight title icon alignment in the touched dashboard scope
+
+## 2026-03-31 — Hero carousel scroll restore
+- fixed carousel scrolling regression by restoring native horizontal swipe/scroll behavior in carousel mode
+- narrowed desktop pointer dragging to primary-button drag only and restored grab/grabbing cursor feedback
+- kept the fix contained to HeroSection plus changelog so no other dashboard behavior changed

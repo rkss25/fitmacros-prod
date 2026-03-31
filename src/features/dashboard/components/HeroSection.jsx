@@ -89,12 +89,13 @@ export default function HeroSection({ widgets = [] }) {
 
   const handleCarouselPointerDown = useCallback((event) => {
     const node = carouselRef.current;
-    if (!node || event.pointerType === 'touch') return;
+    if (!node || event.pointerType === 'touch' || event.button !== 0) return;
     dragStateRef.current = {
       active: true,
       startX: event.clientX,
       scrollLeft: node.scrollLeft,
     };
+    node.style.cursor = 'grabbing';
     node.setPointerCapture?.(event.pointerId);
   }, []);
 
@@ -110,6 +111,7 @@ export default function HeroSection({ widgets = [] }) {
     const node = carouselRef.current;
     if (!node || !dragStateRef.current.active) return;
     dragStateRef.current = { active: false, startX: 0, scrollLeft: 0 };
+    node.style.cursor = 'grab';
     node.releasePointerCapture?.(event.pointerId);
   }, []);
 
@@ -360,7 +362,9 @@ const carouselTrackStyle = {
   msOverflowStyle: 'none',
   WebkitOverflowScrolling: 'touch',
   cursor: 'grab',
-  touchAction: 'pan-y',
+  touchAction: 'auto',
+  userSelect: 'none',
+  overscrollBehaviorX: 'contain',
 };
 
 const carouselSlideStyle = {
