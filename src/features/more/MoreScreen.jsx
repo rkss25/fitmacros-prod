@@ -8,6 +8,8 @@ import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import TermsScreen from '../legal/TermsScreen';
 import PrivacyScreen from '../legal/PrivacyScreen';
 import InfoPageScreen from '../public/InfoPageScreen';
+import FeaturesScreen from '../public/FeaturesScreen';
+import PricingScreen from '../public/PricingScreen';
 import { getPublicInfoPage } from '../public/publicContentRuntime';
 import { featureKeys } from '../../domain/features';
 import { useFeatureAllowed } from '../../stores/billingStore.selectors';
@@ -24,6 +26,8 @@ const renderMoreInfoPage = (pageKey, props) => {
 
 const moreScreens = {
   about: { render: (props) => renderMoreInfoPage('about', props) },
+  features: { render: (props) => <FeaturesScreen {...props} primaryLabel="Open app" onNavigateToLogin={() => window.location.assign('/today')} onNavigateToPricing={() => window.location.assign('/pricing')} /> },
+  pricing: { render: (props) => <PricingScreen {...props} primaryLabel="Open app" onNavigateToLogin={() => window.location.assign('/today')} onNavigateToFeatures={() => window.location.assign('/features')} /> },
   contact: { render: (props) => renderMoreInfoPage('contact', props) },
   support: { render: (props) => renderMoreInfoPage('support', props) },
   careers: { render: (props) => renderMoreInfoPage('careers', props) },
@@ -137,8 +141,10 @@ export default function MoreScreen() {
           <Card variant="subtle" padding="10px">
             <div style={groupHeaderStyle}>Company & legal</div>
             <div style={listStyle}>
-              <MenuRow icon={<Info size={15} strokeWidth={2.1} />} label="About Us" onClick={() => openMoreContextScreen('about')} />
-              <MenuRow icon={<Mail size={15} strokeWidth={2.1} />} label="Contact Us" onClick={() => openMoreContextScreen('contact')} />
+              <MenuRow icon={<Sparkles size={15} strokeWidth={2.1} />} label="Features" onClick={() => openMoreContextScreen('features')} />
+              <MenuRow icon={<Crown size={15} strokeWidth={2.1} />} label="Pricing" onClick={() => openMoreContextScreen('pricing')} />
+              <MenuRow icon={<Info size={15} strokeWidth={2.1} />} label="About" onClick={() => openMoreContextScreen('about')} />
+              <MenuRow icon={<Mail size={15} strokeWidth={2.1} />} label="Contact" onClick={() => openMoreContextScreen('contact')} />
               <MenuRow icon={<MessageSquare size={15} strokeWidth={2.1} />} label="Feedback" onClick={() => openMoreContextScreen('feedback')} />
               <MenuRow icon={<FileText size={15} strokeWidth={2.1} />} label="Terms of Service" onClick={() => openMoreContextScreen('terms')} />
               <MenuRow icon={<Shield size={15} strokeWidth={2.1} />} label="Privacy Policy" onClick={() => openMoreContextScreen('privacy')} />

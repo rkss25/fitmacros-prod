@@ -2,6 +2,8 @@ import { Suspense, lazy, useState } from 'react';
 
 import LoginScreen from '../features/auth/LoginScreen';
 import LandingScreen from '../features/public/LandingScreen';
+import FeaturesScreen from '../features/public/FeaturesScreen';
+import PricingScreen from '../features/public/PricingScreen';
 import TermsScreen from '../features/legal/TermsScreen';
 import PrivacyScreen from '../features/legal/PrivacyScreen';
 import PublicChrome from '../components/layout/PublicChrome';
@@ -239,10 +241,30 @@ export default function App() {
       return <InfoPageScreen page={infoPage} />;
     }
 
+    if (screenKey === 'features') {
+      return (
+        <FeaturesScreen
+          onNavigateToLogin={() => navigatePublicScreen('/login')}
+          onNavigateToPricing={() => navigatePublicScreen('/pricing')}
+        />
+      );
+    }
+
+    if (screenKey === 'pricing') {
+      return (
+        <PricingScreen
+          onNavigateToLogin={() => navigatePublicScreen('/login')}
+          onNavigateToFeatures={() => navigatePublicScreen('/features')}
+        />
+      );
+    }
+
     // Root / → full landing page
     return (
       <LandingScreen
         onNavigateToLogin={() => navigatePublicScreen('/login')}
+        onNavigateToFeatures={() => navigatePublicScreen('/features')}
+        onNavigateToPricing={() => navigatePublicScreen('/pricing')}
       />
     );
   }

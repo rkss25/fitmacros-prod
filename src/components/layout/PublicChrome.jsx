@@ -2,10 +2,13 @@ import { useEffect, useMemo } from 'react';
 
 import PublicBackButton from './PublicBackButton';
 import { typography } from '../../styles/typography';
+import { useAuthStore } from '../../stores/authStore';
 
 const internalPaths = new Set([
   '/',
   '/login',
+  '/features',
+  '/pricing',
   '/about',
   '/contact',
   '/support',
@@ -28,7 +31,10 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
   const currentPath = resolvedPath || '/';
   const isLanding = currentPath === '/';
   const isLoginPage = currentPath === '/login';
-  const showBackButton = !isLanding;
+  const isGrowthPage = currentPath === '/features' || currentPath === '/pricing';
+  const isAuthenticated = Boolean(useAuthStore((state) => state.user));
+  const showHeaderBackButton = isAuthenticated && isGrowthPage;
+  const showBackButton = !isLanding && !showHeaderBackButton;
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -74,7 +80,13 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
             fitmacros
           </a>
 
-          {!isLoginPage ? (
+          {showHeaderBackButton ? (
+            <PublicBackButton
+              currentPath={currentPath}
+              fallbackHref="/today"
+              onNavigate={onNavigate}
+            />
+          ) : !isLoginPage ? (
             <a
               href="/login"
               style={signInLinkStyle}
@@ -105,10 +117,10 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
         <div style={footerInnerStyle}>
           <div style={footerLineStyle}>
             © {currentYear} fitmacros{' '}
+            <a href="/features" style={footerLinkStyle} onClick={(e) => handleInternalNavigation(e, '/features')}>Features</a>{' '}
+            <a href="/pricing" style={footerLinkStyle} onClick={(e) => handleInternalNavigation(e, '/pricing')}>Pricing</a>{' '}
             <a href="/about" style={footerLinkStyle} onClick={(e) => handleInternalNavigation(e, '/about')}>About</a>{' '}
-            <a href="/contact" style={footerLinkStyle} onClick={(e) => handleInternalNavigation(e, '/contact')}>Contact</a>{' '}
-            <a href="/support" style={footerLinkStyle} onClick={(e) => handleInternalNavigation(e, '/support')}>Support</a>{' '}
-            <a href="/careers" style={footerLinkStyle} onClick={(e) => handleInternalNavigation(e, '/careers')}>Careers</a>
+            <a href="/contact" style={footerLinkStyle} onClick={(e) => handleInternalNavigation(e, '/contact')}>Contact</a>
           </div>
           <div style={footerLineStyle}>
             <a href="/feedback" style={footerLinkStyle} onClick={(e) => handleInternalNavigation(e, '/feedback')}>Feedback</a>{' '}

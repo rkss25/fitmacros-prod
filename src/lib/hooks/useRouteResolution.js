@@ -9,6 +9,8 @@ import { getNormalizedPath } from '../../app/seo/routeManifest';
 
 const morePathByScreen = {
   about: '/about',
+  features: '/features',
+  pricing: '/pricing',
   contact: '/contact',
   support: '/support',
   careers: '/careers',
@@ -55,7 +57,7 @@ function applyAuthenticatedPathToStore({
 }) {
   const browserPublicScreen = publicRouteMap[pathname] || null;
 
-  if (browserPublicScreen === 'login') {
+  if (browserPublicScreen === 'login' || browserPublicScreen === 'features' || browserPublicScreen === 'pricing') {
     if (activeTab !== 'dashboard' || moreContextScreen !== null) {
       setActiveTab('dashboard');
     }

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
   clearPublicContentCache,
+  getGrowthPageContent,
   getPublicFooterContent,
   getPublicInfoPage,
   getPublicInfoPageForPath,
@@ -37,8 +38,15 @@ describe('publicContentRuntime', () => {
   it('returns footer content through the metadata-safe cache scope', () => {
     const footerContent = getPublicFooterContent();
 
-    expect(footerContent.companyLinks).toHaveLength(4);
+    expect(footerContent.companyLinks).toHaveLength(5);
     expect(footerContent.legalLinks).toHaveLength(4);
     expect(footerContent.socialLinks).toHaveLength(6);
+  });
+
+  it('returns growth page content safely', () => {
+    const growthPage = getGrowthPageContent('pricing');
+
+    expect(growthPage?.title).toContain('pricing');
+    expect(growthPage?.premiumPlan?.bullets?.length).toBeGreaterThan(0);
   });
 });

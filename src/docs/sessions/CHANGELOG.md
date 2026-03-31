@@ -2,48 +2,23 @@
 
 ---
 
-## Session: Safe chunk optimization pass
+## Session: G5 public growth back-button hotfix
 **Date:** 2026-04-01
-**Phase:** Post-G3 cleanup
+**Phase:** G5 follow-up hotfix
 
 ### What changed
-- Refined `vite.config.js` manual chunking to split the largest vendor bundle into smaller, stable chunks:
-  - `firebase-vendor`
-  - `charts-vendor`
-  - `react-vendor`
-  - `icons-vendor`
-  - `state-vendor`
-  - remaining `vendor`
+- Restored `src/components/layout/PublicChrome.jsx` to the current repo-safe implementation style
+- Added the existing `PublicBackButton` to the header for authenticated users on `/features` and `/pricing`
+- Kept the standard utility-row back button for the rest of the public pages
+- Avoided introducing new router/auth imports or alternate button implementations
 
 ### Why
-The build was succeeding, but Vite still reported an oversized vendor chunk. This pass reduces that risk without changing runtime behavior or screen logic.
-
-### Safety
-- No UI changes
-- No routing changes
-- No store changes
-- No analytics changes
-- Build-only bundling refinement
-
-### Validation
-- Production build completed successfully after the chunk split
-- SEO validation still passed
-
-
----
-
-## Session: G4 Step 2A public-content cache integration
-**Date:** 2026-04-01
-**Phase:** G4 Step 2A
-**Items completed:**
-- Added `src/features/public/publicContentRuntime.js` as the first safe adoption of the shared cache runtime
-- Added `src/features/public/publicContentRuntime.test.js`
-- Routed public info-page resolution, public footer link resolution, and bundled public content screens through the shared public-content runtime
-- Kept auth, onboarding, premium, billing, and protected-route logic fully uncached
+The prior patch replaced `PublicChrome.jsx` with an incompatible implementation and broke module resolution.
+The intended UX was only to give logged-in users the same familiar Back button on growth pages.
 
 ### Scope
-- no UI changes
-- no routing changes
-- no store changes
-- no service worker
-- safe public-content cache adoption only
+- `src/components/layout/PublicChrome.jsx`
+- no UI redesign
+- no routing change
+- no analytics change
+- no store logic change

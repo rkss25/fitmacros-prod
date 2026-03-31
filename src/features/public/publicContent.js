@@ -1,12 +1,13 @@
 export const companyLinks = [
-  { label: 'About Us', href: '/about' },
-  { label: 'Careers', href: '/careers' },
-  { label: 'Contact Us', href: '/contact' },
-  { label: 'Support Center', href: '/support' },
+  { label: 'Features', href: '/features' },
+  { label: 'Pricing', href: '/pricing' },
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
+  { label: 'Support', href: '/support' },
 ];
 
 export const legalLinks = [
-  { label: 'Feedback', href: '/contact' },
+  { label: 'Feedback', href: '/feedback' },
   { label: 'Terms of Service', href: '/terms' },
   { label: 'Privacy Policy', href: '/privacy' },
   { label: 'Cookie Preferences', href: '/privacy#cookies' },

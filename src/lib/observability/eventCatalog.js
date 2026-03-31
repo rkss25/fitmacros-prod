@@ -3,6 +3,11 @@ export const analyticsEvents = {
   appBootstrapped: 'app_bootstrapped',
   pageViewed: 'page_view',
   landingViewed: 'landing_view',
+  featuresViewed: 'features_viewed',
+  pricingViewed: 'pricing_viewed',
+  publicCtaClicked: 'public_cta_clicked',
+  pricingCtaClicked: 'pricing_cta_clicked',
+  signupEntryClicked: 'signup_entry_clicked',
   loginViewed: 'login_viewed',
   dashboardViewed: 'dashboard_viewed',
   quickLogOpened: 'quick_log_opened',
@@ -109,6 +114,31 @@ export const analyticsEventDefinitions = Object.freeze({
       destinations: observabilityAndGa4,
     }
   ),
+  [analyticsEvents.featuresViewed]: createEventDefinition(analyticsEvents.featuresViewed, {
+    owner: 'public web',
+    category: 'acquisition',
+    destinations: observabilityAndGa4,
+  }),
+  [analyticsEvents.pricingViewed]: createEventDefinition(analyticsEvents.pricingViewed, {
+    owner: 'public web',
+    category: 'conversion',
+    destinations: observabilityAndGa4,
+  }),
+  [analyticsEvents.publicCtaClicked]: createEventDefinition(analyticsEvents.publicCtaClicked, {
+    owner: 'public web',
+    category: 'conversion',
+    destinations: observabilityAndGa4,
+  }),
+  [analyticsEvents.pricingCtaClicked]: createEventDefinition(analyticsEvents.pricingCtaClicked, {
+    owner: 'public web',
+    category: 'conversion',
+    destinations: observabilityAndGa4,
+  }),
+  [analyticsEvents.signupEntryClicked]: createEventDefinition(analyticsEvents.signupEntryClicked, {
+    owner: 'public web',
+    category: 'conversion',
+    destinations: observabilityAndGa4,
+  }),
   [analyticsEvents.loginViewed]: createEventDefinition(analyticsEvents.loginViewed, {
     owner: 'auth',
     category: 'acquisition',

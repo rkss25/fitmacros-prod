@@ -2,6 +2,7 @@ import { cacheScopes, createCacheRuntime, createPersistentCacheAdapter } from '.
 import { infoPages, publicPathToInfoPageKey } from './infoPages';
 import { pageContent } from './pageContent';
 import { companyLinks, legalLinks, socialLinks, faqItems } from './publicContent';
+import { growthPageContent } from './growthPageContent';
 
 const PUBLIC_CONTENT_TTL_MS = 5 * 60 * 1000;
 
@@ -53,6 +54,15 @@ export function getPublicInfoPage(pageKey) {
 export function getPublicInfoPageForPath(pathname = '/') {
   const pageKey = publicPathToInfoPageKey[pathname];
   return pageKey ? getPublicInfoPage(pageKey) : null;
+}
+
+
+export function getGrowthPageContent(pageKey) {
+  if (!pageKey || !Object.prototype.hasOwnProperty.call(growthPageContent, pageKey)) {
+    return null;
+  }
+
+  return readOrPopulatePublicContent(`growth_page:${pageKey}`, growthPageContent[pageKey]);
 }
 
 export function getPublicPageContent(pageKey) {

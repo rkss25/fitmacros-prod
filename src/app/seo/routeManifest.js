@@ -98,7 +98,10 @@ function createUtilityRoute({
     robots,
     xRobotsTag,
     publicScreen,
-    social: null,
+    social: {
+      card: 'summary',
+      ogType: 'website',
+    },
   };
 }
 
@@ -131,6 +134,24 @@ export const seoRouteManifest = [
       'Track calories and macros with a cleaner daily workflow, practical targets, reusable meals, and insights that keep consistency easier to maintain.',
     changefreq: 'weekly',
     priority: '1.0',
+  }),
+  createPublicRoute({
+    path: '/features',
+    title: 'Macro tracking features for faster daily use',
+    description:
+      'Explore the fitmacros feature set for cleaner macro tracking, quicker logging, repeatable meals, readable insights, and premium planning tools.',
+    changefreq: 'weekly',
+    priority: '0.9',
+    publicScreen: 'features',
+  }),
+  createPublicRoute({
+    path: '/pricing',
+    title: 'Simple pricing for a macro tracker',
+    description:
+      'Compare the free and premium fitmacros experience, including macro tracking, history, templates, insights, and premium planning tools.',
+    changefreq: 'weekly',
+    priority: '0.8',
+    publicScreen: 'pricing',
   }),
   createPublicRoute({
     path: '/about',
@@ -304,9 +325,12 @@ export function getFallbackMetadata() {
     routeRole: 'unknown',
     title: SITE_NAME,
     description: DEFAULT_DESCRIPTION,
-    canonicalUrl: '',
-    robots: 'noindex, nofollow',
+    canonicalUrl: getCanonicalUrl('/'),
+    robots: 'noindex, follow',
     indexable: false,
-    social: null,
+    social: {
+      card: 'summary',
+      ogType: 'website',
+    },
   };
 }
