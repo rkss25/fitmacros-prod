@@ -1,0 +1,201 @@
+import { normalizeDayEntry, normalizeDaySummary } from '../../domain/dailyLogs';
+import { normalizeProfileInput } from '../../domain/profile';
+import { normalizeAutoLogState } from '../../domain/autoLog';
+import { normalizeTarget } from '../../domain/targets';
+import { normalizeTemplateInput } from '../../domain/templates';
+import { normalizeOnboardingRecord } from '../../domain/onboardingRecord';
+import { FIRESTORE_SCHEMA_VERSION } from './securityContract';
+
+const DEFAULT_UNIT_SYSTEM = 'metric';
+
+function normalizeText(value, fallback = '') {
+  return String(value ?? fallback).trim();
+}
+
+function normalizeSchemaVersion(value) {
+  const numericValue = Number(value);
+
+  if (!Number.isFinite(numericValue) || numericValue <= 0) {
+    return FIRESTORE_SCHEMA_VERSION;
+  }
+
+  return Math.round(numericValue);
+}
+
+function normalizeWriteScope(value) {
+  return normalizeText(value);
+}
+
+export function normalizeUserPreferencesForRead(preferences = null) {
+  const unitSystem =
+    preferences?.unitSystem === 'imperial' ? 'imperial' : DEFAULT_UNIT_SYSTEM;
+
+  return {
+    unitSystem,
+  };
+}
+
+export function normalizeProfileBlockForRead(profile = null) {
+  if (!profile || typeof profile !== 'object') {
+    return null;
+  }
+
+  return normalizeProfileInput(profile);
+}
+
+export function normalizeActiveTargetProjectionForRead(activeTarget = null) {
+  if (!activeTarget || typeof activeTarget !== 'object') {
+    return null;
+  }
+
+  const normalizedTarget = normalizeTarget(activeTarget);
+  const targetId = normalizeText(activeTarget.targetId);
+
+  if (!targetId) {
+    return null;
+  }
+
+  return {
+    ...normalizedTarget,
+    targetId,
+    schemaVersion: normalizeSchemaVersion(activeTarget.schemaVersion),
+    writeScope: normalizeWriteScope(activeTarget.writeScope),
+  };
+}
+
+export function normalizeHistoricalTargetForRead(target = null) {
+  if (!target || typeof target !== 'object') {
+    return null;
+  }
+
+  const normalizedTarget = normalizeTarget(target);
+  const targetId = normalizeText(target.targetId);
+
+  if (!targetId) {
+    return null;
+  }
+
+  return {
+    ...normalizedTarget,
+    targetId,
+    schemaVersion: normalizeSchemaVersion(target.schemaVersion),
+    writeScope: normalizeWriteScope(target.writeScope),
+  };
+}
+
+export function normalizeTemplateDocumentForRead(template = null) {
+  if (!template || typeof template !== 'object') {
+    return null;
+  }
+
+  const templateId = normalizeText(template.id);
+
+  if (!templateId) {
+    return null;
+  }
+
+  const normalizedTemplate = normalizeTemplateInput(template);
+
+  return {
+    ...normalizedTemplate,
+    id: templateId,
+    schemaVersion: normalizeSchemaVersion(template.schemaVersion),
+    writeScope: normalizeWriteScope(template.writeScope),
+    createdAt: template.createdAt || null,
+    updatedAt: template.updatedAt || null,
+  };
+}
+
+
+export function normalizeOnboardingRecordForRead(record = null) {
+  if (!record || typeof record !== 'object') {
+    return null;
+  }
+
+  const normalizedRecord = normalizeOnboardingRecord(record);
+
+  if (!normalizedRecord) {
+    return null;
+  }
+
+  return {
+    ...normalizedRecord,
+    id: normalizeText(record.id, 'initial_profile'),
+    schemaVersion: normalizeSchemaVersion(record.schemaVersion),
+    writeScope: normalizeWriteScope(record.writeScope),
+    createdAt: record.createdAt || null,
+    updatedAt: record.updatedAt || null,
+  };
+}
+
+export function normalizeDailyLogSummaryForRead(summary = null) {
+  if (!summary || typeof summary !== 'object') {
+    return null;
+  }
+
+  const normalizedSummary = normalizeDaySummary(summary);
+  const dayId = normalizeText(
+    normalizedSummary?.dayId || normalizedSummary?.id
+  );
+
+  if (!dayId) {
+    return null;
+  }
+
+  return {
+    ...normalizedSummary,
+    id: normalizeText(normalizedSummary.id, dayId),
+    dayId,
+    schemaVersion: normalizeSchemaVersion(summary.schemaVersion),
+    writeScope: normalizeWriteScope(summary.writeScope),
+    createdAt: summary.createdAt || null,
+    updatedAt: summary.updatedAt || null,
+  };
+}
+
+export function normalizeDailyLogEntryForRead(entry = null) {
+  if (!entry || typeof entry !== 'object') {
+    return null;
+  }
+
+  const normalizedEntry = normalizeDayEntry(entry);
+  const entryId = normalizeText(normalizedEntry?.id);
+
+  if (!entryId) {
+    return null;
+  }
+
+  return {
+    ...normalizedEntry,
+    id: entryId,
+    schemaVersion: normalizeSchemaVersion(entry.schemaVersion),
+    writeScope: normalizeWriteScope(entry.writeScope),
+    createdAt: entry.createdAt || null,
+    updatedAt: entry.updatedAt || null,
+  };
+}
+
+export function normalizeUserDocumentForRead(uid, userData = null) {
+  if (!userData || typeof userData !== 'object') {
+    return null;
+  }
+
+  return {
+    ...userData,
+    uid: normalizeText(userData.uid, uid),
+    email: normalizeText(userData.email),
+    displayName: normalizeText(userData.displayName),
+    photoURL: normalizeText(userData.photoURL),
+    onboardingCompleted: Boolean(userData.onboardingCompleted),
+    preferences: normalizeUserPreferencesForRead(userData.preferences),
+    autoLog: normalizeAutoLogState(userData.autoLog),
+    profile: normalizeProfileBlockForRead(userData.profile),
+    activeTarget: normalizeActiveTargetProjectionForRead(userData.activeTarget),
+    schemaVersion: normalizeSchemaVersion(userData.schemaVersion),
+    writeScope: normalizeWriteScope(userData.writeScope),
+    createdAt: userData.createdAt || null,
+    updatedAt: userData.updatedAt || null,
+  };
+}
+
+// FILE: /src/lib/firebase/schemaCompatibility.js

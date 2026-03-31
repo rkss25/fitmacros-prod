@@ -28,7 +28,6 @@ export default function HeroSection({ widgets = [] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [animationKey, setAnimationKey] = useState(0);
   const [customizeOpen, setCustomizeOpen] = useState(false);
-  const dragStateRef = useRef({ active: false, startX: 0, scrollLeft: 0 });
 
   const normalizedWidgets = useMemo(() => widgets.filter(Boolean), [widgets]);
 
@@ -86,35 +85,6 @@ export default function HeroSection({ widgets = [] }) {
     });
   }, [displayWidgets.length]);
 
-
-  const handleCarouselPointerDown = useCallback((event) => {
-    const node = carouselRef.current;
-    if (!node || event.pointerType === 'touch' || event.button !== 0) return;
-    dragStateRef.current = {
-      active: true,
-      startX: event.clientX,
-      scrollLeft: node.scrollLeft,
-    };
-    node.style.cursor = 'grabbing';
-    node.setPointerCapture?.(event.pointerId);
-  }, []);
-
-  const handleCarouselPointerMove = useCallback((event) => {
-    const node = carouselRef.current;
-    const state = dragStateRef.current;
-    if (!node || !state.active) return;
-    const deltaX = event.clientX - state.startX;
-    node.scrollLeft = state.scrollLeft - deltaX;
-  }, []);
-
-  const handleCarouselPointerRelease = useCallback((event) => {
-    const node = carouselRef.current;
-    if (!node || !dragStateRef.current.active) return;
-    dragStateRef.current = { active: false, startX: 0, scrollLeft: 0 };
-    node.style.cursor = 'grab';
-    node.releasePointerCapture?.(event.pointerId);
-  }, []);
-
   useEffect(() => {
     if (!isCarouselMode || !carouselRef.current) return undefined;
 
@@ -159,11 +129,6 @@ export default function HeroSection({ widgets = [] }) {
           <div
             ref={carouselRef}
             style={carouselTrackStyle}
-            onPointerDown={handleCarouselPointerDown}
-            onPointerMove={handleCarouselPointerMove}
-            onPointerUp={handleCarouselPointerRelease}
-            onPointerCancel={handleCarouselPointerRelease}
-            onPointerLeave={handleCarouselPointerRelease}
           >
             {animatedWidgets.map((widget, index) => (
               <div
@@ -361,9 +326,7 @@ const carouselTrackStyle = {
   scrollbarWidth: 'none',
   msOverflowStyle: 'none',
   WebkitOverflowScrolling: 'touch',
-  cursor: 'grab',
   touchAction: 'auto',
-  userSelect: 'none',
   overscrollBehaviorX: 'contain',
 };
 

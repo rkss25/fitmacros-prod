@@ -1,0 +1,114 @@
+import {
+  buildMacroRecommendations,
+  getGoalAdjustedCalories,
+  getRecommendedMacroTarget,
+  sanitizeTargetForWrite,
+  validateTargetInput,
+} from './targets';
+
+describe('targets domain', () => {
+  it('builds macro recommendations', () => {
+    const result = buildMacroRecommendations({
+      goal: 'cut',
+      currentWeightKg: 80,
+      targetWeightKg: 75,
+      suggestedCalories: 2200,
+    });
+
+    expect(result.goal).toBe('cut');
+    expect(result.kcal).toBe(2200);
+    expect(result.proteinG).toBeGreaterThan(0);
+    expect(result.carbsG).toBeGreaterThanOrEqual(0);
+    expect(result.fatG).toBeGreaterThan(0);
+  });
+
+  it('derives adjusted calories from profile goal', () => {
+    const result = getGoalAdjustedCalories({
+      dateOfBirth: '1990-05-15',
+      sex: 'male',
+      heightCm: 180,
+      currentWeightKg: 80,
+      activityLevel: 'moderate',
+      goal: 'cut',
+    });
+
+    expect(result).toBeGreaterThan(0);
+  });
+
+  it('validates a correct target input', () => {
+    const result = validateTargetInput({
+      goal: 'maintain',
+      kcal: 2400,
+      proteinG: 180,
+      carbsG: 240,
+      fatG: 70,
+      currentWeightKg: 80,
+      targetWeightKg: 80,
+    });
+
+    expect(result.isValid).toBe(true);
+  });
+
+  it('flags invalid target input', () => {
+    const result = validateTargetInput({
+      goal: 'maintain',
+      kcal: 200,
+      proteinG: 5000,
+      carbsG: -1,
+      fatG: 9999,
+      currentWeightKg: 5,
+      targetWeightKg: 900,
+    });
+
+    expect(result.isValid).toBe(false);
+    expect(result.errors.kcal).toBeTruthy();
+    expect(result.errors.proteinG).toBeTruthy();
+    expect(result.errors.fatG).toBeTruthy();
+  });
+
+  it('sanitizes a valid target for write', () => {
+    const result = sanitizeTargetForWrite({
+      goal: 'gain',
+      kcal: '2800',
+      proteinG: '180',
+      carbsG: '320',
+      fatG: '70',
+      currentWeightKg: '75',
+      targetWeightKg: '80',
+    });
+
+    expect(result.goal).toBe('gain');
+    expect(result.kcal).toBe(2800);
+    expect(result.proteinG).toBe(180);
+    expect(result.carbsG).toBe(320);
+    expect(result.fatG).toBe(70);
+  });
+
+  it('throws when sanitizing invalid target input', () => {
+    expect(() =>
+      sanitizeTargetForWrite({
+        goal: 'gain',
+        kcal: 100,
+        proteinG: 0,
+        carbsG: 0,
+        fatG: 0,
+      })
+    ).toThrow();
+  });
+
+  it('builds a recommended macro target from profile', () => {
+    const result = getRecommendedMacroTarget({
+      dateOfBirth: '1990-05-15',
+      sex: 'male',
+      heightCm: 180,
+      currentWeightKg: 80,
+      targetWeightKg: 75,
+      activityLevel: 'moderate',
+      goal: 'cut',
+    });
+
+    expect(result).toBeTruthy();
+    expect(result.kcal).toBeGreaterThan(0);
+    expect(result.proteinG).toBeGreaterThan(0);
+  });
+});

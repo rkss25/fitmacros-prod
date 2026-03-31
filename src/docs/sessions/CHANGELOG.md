@@ -204,7 +204,18 @@ Added useHistoryDays and useDashboardHeroWidgets imports. heroWidgets array now 
 - enabled pointer drag scrolling whenever the hero section renders in carousel mode
 - tightened hero/highlight title icon alignment in the touched dashboard scope
 
-## 2026-03-31 — Hero carousel scroll restore
-- fixed carousel scrolling regression by restoring native horizontal swipe/scroll behavior in carousel mode
-- narrowed desktop pointer dragging to primary-button drag only and restored grab/grabbing cursor feedback
-- kept the fix contained to HeroSection plus changelog so no other dashboard behavior changed
+## 2026-03-31 — Hero carousel native scroll recovery
+
+### Verified status before change
+- `HeroSection.jsx` had custom pointer drag handlers layered onto the hero carousel.
+- The carousel track also set a restrictive touch interaction style, which degraded the previously smooth native swipe behavior on mobile.
+- Desktop resized-carousel interaction also felt sticky because the content area behaved like a dragged surface instead of a plain horizontal scroller.
+
+### Files changed
+- `src/features/dashboard/components/HeroSection.jsx`
+
+### What changed
+- Removed the custom pointer drag interaction layer from the hero carousel.
+- Restored the carousel to plain native horizontal scrolling/swiping behavior.
+- Kept bullet navigation and existing carousel/grid mode switching unchanged.
+- Kept the fix fully contained to `HeroSection.jsx` so no hero card internals or composer behavior were affected in this recovery pass.
