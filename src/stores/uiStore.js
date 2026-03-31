@@ -206,6 +206,15 @@ export const useUiStore = create((set) => ({
         return state;
       }
 
+      // Fire-and-forget Firestore sync for reorder changes
+      const uid = useAuthStore.getState().userId;
+      if (uid) {
+        saveUserPreferences(uid, {
+          heroWidgets: state.dashboardHeroWidgets,
+          highlightWidgets: nextWidgetIds,
+        }).catch(() => {});
+      }
+
       return { dashboardHighlightWidgets: nextWidgetIds };
     });
   },
@@ -225,6 +234,15 @@ export const useUiStore = create((set) => ({
 
       if (JSON.stringify(currentIds) === JSON.stringify(nextIds)) {
         return state;
+      }
+
+      // Fire-and-forget Firestore sync
+      const uid = useAuthStore.getState().userId;
+      if (uid) {
+        saveUserPreferences(uid, {
+          heroWidgets: state.dashboardHeroWidgets,
+          highlightWidgets: nextIds,
+        }).catch(() => {});
       }
 
       return { dashboardHighlightWidgets: nextIds };

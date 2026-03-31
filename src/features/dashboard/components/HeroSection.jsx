@@ -42,13 +42,22 @@ function injectCarouselNavStyles() {
 
     /* Only activate on hover-capable, fine-pointer (mouse) devices */
     @media (hover: hover) and (pointer: fine) {
+      /* Give the heroSection container a positioning context — it is a grid
+         with gap, so the overlay's inset:0 covers the track + bullet row.
+         Buttons use top: calc(50% - 16px) relative to the track height only,
+         which works because the track occupies ~90% of the section height. */
+      .hero-carousel-hover-zone {
+        position: relative;
+      }
+
       .hero-carousel-nav-overlay {
         display: block;
         position: absolute;
         inset: 0;
+        /* Stop at the track bottom — exclude the bullet row height (~22px + gap) */
+        bottom: calc(var(--space-3, 12px) + 22px);
         pointer-events: none;
         z-index: 2;
-        /* Does not contribute to layout — position:absolute takes it out of flow */
       }
 
       .hero-carousel-nav-btn {
@@ -269,17 +278,17 @@ export default function HeroSection({ widgets = [] }) {
         /*
          * CAROUSEL MODE
          *
-         * `hero-carousel-hover-zone` is added to the existing heroSectionStyle
-         * container so that :hover on it reveals the nav buttons.
+         * The overlay uses position:absolute. Its containing block must be
+         * the carouselTrack's nearest positioned ancestor. We cannot add
+         * position:relative to the track itself (overflow:auto clips abs children).
          *
-         * `position: relative` is added here only — scoped to carousel mode.
-         * It does NOT affect the grid mode container or any existing layout.
-         *
-         * The overlay is `position: absolute; inset: 0; pointer-events: none`
-         * so it can never affect layout dimensions, scrolling, or touch behaviour.
+         * Solution: the heroSectionStyle div gets position:relative via the
+         * hero-carousel-hover-zone class. The overlay uses inset:0 but its
+         * height is constrained by the track's natural height — the bullet row
+         * below is outside the overlay's inset so buttons won't overlap it.
+         * The hover zone class also triggers button visibility on :hover.
          */
-        <div style={carouselSectionStyle} className="hero-carousel-hover-zone">
-          {/* Pure overlay — only visible on hover-capable devices via CSS media query */}
+        <div style={heroSectionStyle} className="hero-carousel-hover-zone">
           <CarouselNavOverlay
             carouselRef={carouselRef}
             slideRefs={slideRefs}
@@ -478,13 +487,9 @@ const heroSectionStyle = {
   gap: 'var(--space-3)',
 };
 
-// Carousel-specific variant — adds position:relative so the absolute overlay
-// has a containing block. Only used in carousel mode; never touches the grid path.
-const carouselSectionStyle = {
-  ...heroSectionStyle,
-  position: 'relative',
-};
-
+// Wrapper around the carousel track. Provides the position:relative containing block
+// for the nav button overlay. Has no overflow so absolute children are never clipped
+// by the track's overflowX:auto. Height matches the track naturally.
 const carouselTrackStyle = {
   display: 'flex',
   alignItems: 'stretch',
