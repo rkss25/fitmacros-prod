@@ -29,6 +29,7 @@ import {
   useClearTodayErrorAction,
   useHistoryDays,
   useRemoveDayEntryAction,
+  useLoadHistoryDaysAction,
   useTodayEntries,
   useTodayEntriesLoading,
   useTodayError,
@@ -59,6 +60,7 @@ export default function DashboardScreen() {
   const todayEntriesLoading = useTodayEntriesLoading();
   const todayError = useTodayError();
   const historyDays = useHistoryDays();
+  const loadHistoryDays = useLoadHistoryDaysAction();
 
   const clearTodayError = useClearTodayErrorAction();
   const removeDayEntry = useRemoveDayEntryAction();
@@ -75,6 +77,11 @@ export default function DashboardScreen() {
   });
 
   const { todayCount, remainingCalories, heroMetrics } = dashboardModel;
+
+  useEffect(() => {
+    if (!user?.uid) return;
+    loadHistoryDays(user.uid, 7);
+  }, [loadHistoryDays, user?.uid]);
 
   useEffect(() => {
     const previousCount = previousEntryCountRef.current;

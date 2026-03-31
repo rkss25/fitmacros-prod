@@ -2,53 +2,6 @@
 
 ---
 
-## Session: 2026-03-31 (Part 3)
-
-### Phase / Items
-Hero cards revamp follow-up — containment fixes and composer verification
-
-### Goal
-Verify whether the shared composer changed between the provided baseline and latest repos, restore the intended web-vs-mobile composer presentation rule, fix hero regressions introduced during the Recharts revamp, and keep the blast radius limited to the touched scope.
-
-### Verification Summary
-- Compared the provided baseline and latest repos directly.
-- The only repo differences between those two archives were hero files under `src/features/dashboard/components/hero/` plus `HeroSection.jsx`.
-- `BottomComposer.jsx` and `mobileViewport.js` were unchanged between the two repos, which means the web composer issue was not introduced by the hero revamp diff itself.
-- The composer behavior still needed a guarded fix because the current presentation logic was using touch detection, which can incorrectly classify desktop touchscreen devices as bottom-sheet layouts.
-
-### Files Changed
-
-**`src/components/ui/BottomComposer.jsx`**
-Adjusted adaptive presentation logic so composer placement follows the user-approved rule: centered on web-width layouts, bottom-sheet on mobile-width layouts. This removes the desktop touchscreen false-positive path that could force web composers to open at the bottom.
-
-**`src/features/dashboard/components/hero/heroCardPrimitives.js`**
-Expanded shared hero primitives with title-icon helpers and shared calculation helpers used by the hero cards. This keeps the follow-up polish in the shared hero layer rather than scattering repeated styling logic across cards.
-
-**`src/features/dashboard/components/hero/CaloriesHeroCard.jsx`**
-Fixed active-shape clipping by increasing chart bounds and tightening radii. Restored calories accent alignment to the same orange family used by the Calories highlight widget. Kept the right-side value layout and removed the React key-spread warning from footer chip rendering.
-
-**`src/features/dashboard/components/hero/MacroAdherenceHeroCard.jsx`**
-Kept the verified repo formula for the main macro adherence score while moving the primary `%` cluster to the right so it matches the Calories card rhythm. Preserved Recharts-only rendering, cleaned the layout, and kept the macro chips compact.
-
-**`src/features/dashboard/components/hero/CalorieHistoryHeroCard.jsx`**
-Added a subtle hero-appropriate icon to align the card with the shared hero title treatment.
-
-**`src/features/dashboard/components/hero/MacroTrendHeroCard.jsx`**
-Added a subtle hero-appropriate icon to align the card with the shared hero title treatment.
-
-### Decisions
-- Composer presentation now follows viewport width rather than touch capability because the product rule is web = centered, mobile = bottom-sheet.
-- Macro Adherence main number keeps the repo’s current average-of-active-macro-percent logic for this pass because the user asked for verification first, and the same logic existed in both the provided baseline and latest repos.
-- Calories hero uses the same orange accent family as the Calories highlight widget for stronger cross-widget consistency.
-- Only the smallest containment-oriented files were touched; no widget-system or dashboard business logic was broadened.
-
-### What to do next session
-- Re-validate hero visuals in both light and dark themes.
-- If the product direction changes, revisit whether Macro Adherence should move from “average completion %” to a stricter alignment score.
-
-
----
-
 ## Session: 2026-03-31 (Part 2)
 
 ### Phase / Items
@@ -107,3 +60,51 @@ Added useHistoryDays and useDashboardHeroWidgets imports. heroWidgets array now 
 ### What to do next session
 - Continue Phase 1 critical fixes (1.1–1.10)
 - Optionally: delete MealTimingHeroCard.jsx and MacroSplitHeroCard.jsx from the repo if still present from prior session
+
+## 2026-03-31 — Hero history hydration + chart frame alignment
+
+### Verified status before change
+- Dashboard hero trend cards were reading `historyDays` from `dailyLogStore`, but `DashboardScreen` was not loading the last 7 history summaries on mount.
+- Because of that, the hero trend cards only reflected whatever sparse history happened to already be present in store, which in the reported case was effectively the current day only.
+- Calorie History and Macro Trend were both using Recharts, but their chart frames were not explicitly standardized to the same fixed chart height used across the hero set.
+- Calorie History was still using a bar/composed presentation while Macro Trend used an area chart, so the two lower hero cards did not feel like the same family.
+
+### Files changed
+- `src/features/dashboard/DashboardScreen.jsx`
+- `src/features/dashboard/components/hero/heroCardPrimitives.js`
+- `src/features/dashboard/components/hero/CaloriesHeroCard.jsx`
+- `src/features/dashboard/components/hero/MacroAdherenceHeroCard.jsx`
+- `src/features/dashboard/components/hero/CalorieHistoryHeroCard.jsx`
+- `src/features/dashboard/components/hero/MacroTrendHeroCard.jsx`
+
+### What changed
+**`src/features/dashboard/DashboardScreen.jsx`**
+- Added `useLoadHistoryDaysAction` and a mount effect to load the latest 7 history summaries for the Today dashboard hero cards.
+- This keeps the change local to dashboard hydration instead of moving chart data logic into the hero components.
+
+**`src/features/dashboard/components/hero/heroCardPrimitives.js`**
+- Added shared hero constants for donut size and lower-chart frame height.
+- Added a shared hero title icon helper so all four hero cards use the same title treatment.
+
+**`src/features/dashboard/components/hero/CaloriesHeroCard.jsx`**
+- Kept the approved donut pattern.
+- Standardized the title treatment to use the shared icon/title row.
+- Kept the current aligned Calories/Macro Adherence structure.
+
+**`src/features/dashboard/components/hero/MacroAdherenceHeroCard.jsx`**
+- Standardized the title treatment to use the shared icon/title row.
+- Kept the current aligned Calories/Macro Adherence structure and existing overall adherence calculation.
+
+**`src/features/dashboard/components/hero/CalorieHistoryHeroCard.jsx`**
+- Rebuilt as a simple Recharts area chart.
+- Uses the same fixed chart frame height and chart margin rhythm as Macro Trend.
+- Still computes on-target consistency from the same last-7-day window, but now presents it in the same lower-hero visual language.
+
+**`src/features/dashboard/components/hero/MacroTrendHeroCard.jsx`**
+- Standardized title treatment with shared icon/title row.
+- Standardized chart frame height and top margin to match Calorie History exactly.
+
+### Why this change belongs here
+- History hydration belongs in `DashboardScreen` because it is screen-level data loading, not hero rendering logic.
+- Chart size alignment belongs in shared hero primitives and hero card internals because it is presentation standardization.
+- No widget system behavior, ordering, or composer behavior was changed in this pass.

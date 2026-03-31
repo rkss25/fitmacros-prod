@@ -1,7 +1,9 @@
+import { Activity, Flame, Gauge, TrendingUp } from 'lucide-react';
+
 import { typography } from '../../../../styles/typography';
 
-export const HERO_CARD_ICON_SIZE = 12;
-export const HERO_CARD_ICON_STROKE = 2;
+export const HERO_CHART_FRAME_HEIGHT = 112;
+export const HERO_DONUT_SIZE = 112;
 
 export function clampPercent(value, max = 150) {
   return Math.max(0, Math.min(Math.round(Number(value) || 0), max));
@@ -11,21 +13,6 @@ export function formatSignedCalories(value) {
   const safeValue = Math.round(Number(value) || 0);
   if (safeValue === 0) return 'On target';
   return `${Math.abs(safeValue)} kcal ${safeValue > 0 ? 'remaining' : 'over'}`;
-}
-
-export function calculateDeviationScore(actual, target) {
-  const safeTarget = Number(target || 0);
-  if (safeTarget <= 0) return null;
-
-  const safeActual = Number(actual || 0);
-  const varianceRatio = Math.abs(safeActual - safeTarget) / safeTarget;
-  return Math.max(0, Math.round(100 - varianceRatio * 100));
-}
-
-export function calculateProgressPercent(actual, target) {
-  const safeTarget = Number(target || 0);
-  if (safeTarget <= 0) return 0;
-  return clampPercent((Number(actual || 0) / safeTarget) * 100);
 }
 
 export function getAdherenceTone(percent) {
@@ -107,6 +94,13 @@ export function getCalorieTone(actual, target) {
   };
 }
 
+export function getHeroTitleIcon(title) {
+  if (title === 'Calories') return Flame;
+  if (title === 'Macro Adherence') return Gauge;
+  if (title === 'Calorie History') return Activity;
+  return TrendingUp;
+}
+
 export const heroCardStyles = Object.freeze({
   card: {
     display: 'flex',
@@ -121,17 +115,21 @@ export const heroCardStyles = Object.freeze({
     justifyContent: 'space-between',
     gap: 'var(--space-2)',
   },
-  titleGroup: {
+  titleRow: {
     display: 'inline-flex',
     alignItems: 'center',
-    gap: 7,
+    gap: 6,
     minWidth: 0,
   },
-  titleIconWrap: {
+  titleIcon: {
+    width: 16,
+    height: 16,
+    borderRadius: 999,
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
     color: 'var(--text-muted)',
+    background: 'color-mix(in srgb, var(--text) 6%, transparent)',
     flexShrink: 0,
   },
   title: {

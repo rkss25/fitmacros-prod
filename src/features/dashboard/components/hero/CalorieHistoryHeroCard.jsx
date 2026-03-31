@@ -1,10 +1,8 @@
 import { useMemo } from 'react';
-import { History } from 'lucide-react';
 import {
-  Bar,
+  Area,
+  AreaChart,
   CartesianGrid,
-  Cell,
-  ComposedChart,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -15,39 +13,35 @@ import {
 import Card from '../../../../components/ui/Card';
 import {
   getAdherenceTone,
-  HERO_CARD_ICON_SIZE,
-  HERO_CARD_ICON_STROKE,
+  getHeroTitleIcon,
+  HERO_CHART_FRAME_HEIGHT,
   heroCardStyles,
 } from './heroCardPrimitives';
 
 const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const ADHERENCE_THRESHOLD = 0.15;
+const CALORIES_TREND_COLOR = 'var(--calories-widget-accent, #f59e0b)';
+const CalorieHistoryTitleIcon = getHeroTitleIcon('Calorie History');
 
 function buildLastSevenDays(historyDays = [], targetKcal = 0) {
   const today = new Date();
-  const days = [];
+  const historyMap = new Map(historyDays.map((item) => [String(item?.dayId || ''), item]));
 
-  for (let index = 6; index >= 0; index -= 1) {
+  return Array.from({ length: 7 }, (_, offset) => {
+    const index = 6 - offset;
     const date = new Date(today);
     date.setDate(today.getDate() - index);
+
     const dayId = date.toISOString().slice(0, 10);
     const label = DAY_LABELS[date.getDay()];
-    const summary = historyDays.find((item) => item.dayId === dayId);
-    const kcal = summary ? Math.round(Number(summary.totals?.kcal || 0)) : 0;
+    const summary = historyMap.get(dayId);
+    const kcal = Math.round(Number(summary?.totals?.kcal || 0));
     const onTarget = targetKcal > 0
       && kcal > 0
       && Math.abs(kcal - targetKcal) / targetKcal <= ADHERENCE_THRESHOLD;
 
-    days.push({ dayId, label, kcal, onTarget, isToday: index === 0 });
-  }
-
-  return days;
-}
-
-function barFill(entry) {
-  if (!entry.kcal) return 'color-mix(in srgb, var(--text) 8%, transparent)';
-  if (entry.onTarget) return 'var(--success, #16a34a)';
-  return 'var(--macro-kcal)';
+    return { dayId, label, kcal, onTarget, isToday: index === 0 };
+  });
 }
 
 function HistoryTooltip({ active, payload }) {
@@ -96,9 +90,9 @@ export default function CalorieHistoryHeroCard({
   return (
     <Card variant="hero" style={cardStyle}>
       <div style={heroCardStyles.headerRow}>
-        <div style={heroCardStyles.titleGroup}>
-          <span style={{ ...heroCardStyles.titleIconWrap, color: '#FB923C' }}>
-            <History size={HERO_CARD_ICON_SIZE} strokeWidth={HERO_CARD_ICON_STROKE} />
+        <div style={heroCardStyles.titleRow}>
+          <span style={heroCardStyles.titleIcon}>
+            <CalorieHistoryTitleIcon size={11} strokeWidth={2} />
           </span>
           <div style={heroCardStyles.title}>Calorie History</div>
         </div>
@@ -114,17 +108,21 @@ export default function CalorieHistoryHeroCard({
       </div>
 
       <div style={chartWrapStyle}>
-        <ResponsiveContainer width="100%" height={98}>
-          <ComposedChart
+        <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
+          <AreaChart
             key={animationKey}
             data={days}
-            margin={{ top: 6, right: 4, left: -30, bottom: 0 }}
-            barCategoryGap="18%"
+            margin={{ top: 8, right: 4, left: -30, bottom: 0 }}
           >
+            <defs>
+              <linearGradient id={`calorie-history-${animationKey}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor={CALORIES_TREND_COLOR} stopOpacity={0.5} />
+                <stop offset="95%" stopColor={CALORIES_TREND_COLOR} stopOpacity={0.08} />
+              </linearGradient>
+            </defs>
             <CartesianGrid
               vertical={false}
               stroke="color-mix(in srgb, var(--text) 7%, transparent)"
-              strokeDasharray="0"
             />
             <XAxis
               dataKey="label"
@@ -140,7 +138,6 @@ export default function CalorieHistoryHeroCard({
               tickCount={3}
               tick={{ fontSize: 9, fill: 'var(--text-muted)', fontFamily: 'inherit' }}
             />
-
             {targetKcal > 0 ? (
               <ReferenceLine
                 y={targetKcal}
@@ -149,24 +146,23 @@ export default function CalorieHistoryHeroCard({
                 strokeWidth={1}
               />
             ) : null}
-
             <Tooltip
               content={<HistoryTooltip />}
-              cursor={{ fill: 'color-mix(in srgb, var(--text) 5%, transparent)' }}
+              cursor={{ stroke: 'color-mix(in srgb, var(--text) 15%, transparent)', strokeWidth: 1 }}
             />
-
-            <Bar
+            <Area
+              type="monotone"
               dataKey="kcal"
-              radius={[4, 4, 0, 0]}
+              stroke={CALORIES_TREND_COLOR}
+              strokeWidth={2}
+              fill={`url(#calorie-history-${animationKey})`}
+              dot={{ r: 0 }}
+              activeDot={{ r: 3, strokeWidth: 0, fill: CALORIES_TREND_COLOR }}
               isAnimationActive
               animationDuration={680}
               animationEasing="ease-out"
-            >
-              {days.map((entry, index) => (
-                <Cell key={`bar-${entry.dayId}-${index}`} fill={barFill(entry)} />
-              ))}
-            </Bar>
-          </ComposedChart>
+            />
+          </AreaChart>
         </ResponsiveContainer>
       </div>
 
@@ -198,7 +194,7 @@ const cardStyle = {
 };
 
 const chartWrapStyle = {
-  flex: 1,
+  height: HERO_CHART_FRAME_HEIGHT,
 };
 
 const footerStackStyle = {
@@ -226,17 +222,17 @@ const tooltipLabelStyle = {
   fontSize: '10px',
   fontWeight: 'var(--font-weight-medium)',
   color: 'var(--text-muted)',
-  marginBottom: 2,
 };
 
 const tooltipValueStyle = {
-  fontSize: '12px',
+  fontSize: '11px',
   fontWeight: 'var(--font-weight-semibold)',
   color: 'var(--text)',
+  marginTop: 2,
 };
 
 const tooltipTagStyle = {
   fontSize: '10px',
   fontWeight: 'var(--font-weight-medium)',
-  marginTop: 2,
+  marginTop: 4,
 };

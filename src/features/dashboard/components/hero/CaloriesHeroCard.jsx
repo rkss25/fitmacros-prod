@@ -1,22 +1,17 @@
 import { memo, useCallback, useMemo, useState } from 'react';
-import { Flame } from 'lucide-react';
 import { Cell, Pie, PieChart, Sector } from 'recharts';
 
 import Card from '../../../../components/ui/Card';
 import { SectionLoadingState } from '../../../../components/ui/SectionState';
 import {
-  formatSignedCalories,
   getCalorieTone,
-  HERO_CARD_ICON_SIZE,
-  HERO_CARD_ICON_STROKE,
+  getHeroTitleIcon,
+  HERO_DONUT_SIZE,
   heroCardStyles,
 } from './heroCardPrimitives';
 
-const CHART_SIZE = 120;
-const CHART_CENTER = CHART_SIZE / 2;
-const INNER_RADIUS = 35;
-const OUTER_RADIUS = 45;
-const CALORIES_ACCENT = '#FB923C';
+const CALORIES_COLOR = 'var(--calories-widget-accent, #f59e0b)';
+const CaloriesTitleIcon = getHeroTitleIcon('Calories');
 
 const renderActiveShape = (props) => {
   const { cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill } = props;
@@ -39,7 +34,7 @@ const renderActiveShape = (props) => {
         startAngle={startAngle}
         endAngle={endAngle}
         fill={fill}
-        opacity={0.24}
+        opacity={0.28}
       />
     </g>
   );
@@ -85,18 +80,18 @@ export default function CaloriesHeroCard({
     const safeTarget = Number(targetKcal || 0);
 
     if (!safeTarget) {
-      return [{ name: 'Logged', value: Math.max(safeActual, 1), fill: CALORIES_ACCENT }];
+      return [{ name: 'Logged', value: Math.max(safeActual, 1), fill: CALORIES_COLOR }];
     }
 
     if (safeActual > safeTarget) {
       return [
-        { name: 'Target', value: safeTarget, fill: CALORIES_ACCENT },
+        { name: 'Target', value: safeTarget, fill: CALORIES_COLOR },
         { name: 'Over', value: safeActual - safeTarget, fill: 'var(--danger, #dc2626)' },
       ];
     }
 
     return [
-      { name: 'Logged', value: Math.max(safeActual, 0.001), fill: CALORIES_ACCENT },
+      { name: 'Logged', value: Math.max(safeActual, 0.001), fill: CALORIES_COLOR },
       {
         name: 'Remaining',
         value: Math.max(safeTarget - safeActual, 0.001),
@@ -110,21 +105,21 @@ export default function CaloriesHeroCard({
 
     return [
       {
-        itemKey: 'logged',
+        key: 'logged',
         label: 'Logged',
         value: loggedCalories,
         unit: 'kcal',
-        color: CALORIES_ACCENT,
+        color: CALORIES_COLOR,
       },
       {
-        itemKey: 'target',
+        key: 'target',
         label: 'Target',
         value: roundedTarget,
         unit: 'kcal',
         color: 'var(--text)',
       },
       {
-        itemKey: 'adherence',
+        key: 'adherence',
         label: 'Adherence',
         value: heroMetricMap.get('Adherence')?.value ?? adherencePercent,
         unit: '%',
@@ -136,9 +131,9 @@ export default function CaloriesHeroCard({
   return (
     <Card variant="hero" style={cardStyle}>
       <div style={heroCardStyles.headerRow}>
-        <div style={heroCardStyles.titleGroup}>
-          <span style={{ ...heroCardStyles.titleIconWrap, color: CALORIES_ACCENT }}>
-            <Flame size={HERO_CARD_ICON_SIZE} strokeWidth={HERO_CARD_ICON_STROKE} />
+        <div style={heroCardStyles.titleRow}>
+          <span style={heroCardStyles.titleIcon}>
+            <CaloriesTitleIcon size={11} strokeWidth={2} />
           </span>
           <div style={heroCardStyles.title}>Calories</div>
         </div>
@@ -155,15 +150,15 @@ export default function CaloriesHeroCard({
 
       <div style={bodyStyle}>
         <div style={chartWrapStyle}>
-          <PieChart key={animationKey} width={CHART_SIZE} height={CHART_SIZE}>
+          <PieChart key={animationKey} width={HERO_DONUT_SIZE} height={HERO_DONUT_SIZE}>
             <Pie
               activeIndex={activeIndex}
               activeShape={renderActiveShape}
               data={chartData}
-              cx={CHART_CENTER}
-              cy={CHART_CENTER}
-              innerRadius={INNER_RADIUS}
-              outerRadius={OUTER_RADIUS}
+              cx={56}
+              cy={56}
+              innerRadius={35}
+              outerRadius={47}
               dataKey="value"
               onMouseEnter={onPieEnter}
               stroke="none"
@@ -187,30 +182,14 @@ export default function CaloriesHeroCard({
           </div>
 
           <div style={statusLineStyle}>
-            {roundedRemaining < 0 ? 'Over target' : 'Remaining today'}
-          </div>
-
-          <div style={supportLineStyle}>
-            {roundedTarget > 0
-              ? `${loggedCalories} of ${roundedTarget} kcal logged`
-              : `${loggedCalories} kcal logged`}
-          </div>
-
-          <div style={{ ...heroCardStyles.helperText, color: tone.color }}>
-            {formatSignedCalories(roundedRemaining)}
+            {roundedRemaining < 0 ? 'Over target' : 'Remaining'}
           </div>
         </div>
       </div>
 
-      <div style={heroCardStyles.compactFooter}>
+      <div style={footerGridStyle}>
         {footerItems.map((item) => (
-          <FooterChip
-            key={item.itemKey}
-            label={item.label}
-            value={item.value}
-            unit={item.unit}
-            color={item.color}
-          />
+          <FooterChip key={item.key} {...item} />
         ))}
       </div>
 
@@ -221,10 +200,12 @@ export default function CaloriesHeroCard({
 
 const FooterChip = memo(function FooterChip({ label, value, unit, color }) {
   return (
-    <div style={heroCardStyles.compactFooterChip}>
+    <div style={footerChipStyle}>
       <span style={heroCardStyles.compactFooterLabel}>{label}</span>
-      <span style={{ ...heroCardStyles.compactFooterValue, color }}>{value}</span>
-      <span style={heroCardStyles.compactFooterUnit}>{unit}</span>
+      <div style={footerValueRowStyle}>
+        <span style={{ ...heroCardStyles.compactFooterValue, color }}>{value}</span>
+        <span style={heroCardStyles.compactFooterUnit}>{unit}</span>
+      </div>
     </div>
   );
 });
@@ -242,8 +223,8 @@ const bodyStyle = {
 
 const chartWrapStyle = {
   flexShrink: 0,
-  width: CHART_SIZE,
-  height: CHART_SIZE,
+  width: HERO_DONUT_SIZE,
+  height: HERO_DONUT_SIZE,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -254,7 +235,8 @@ const contentStyle = {
   minWidth: 0,
   display: 'flex',
   flexDirection: 'column',
-  gap: 3,
+  justifyContent: 'center',
+  gap: 4,
 };
 
 const primaryRowStyle = {
@@ -271,9 +253,25 @@ const statusLineStyle = {
   lineHeight: 1.15,
 };
 
-const supportLineStyle = {
-  fontSize: 'var(--type-size-caption)',
-  fontWeight: 'var(--font-weight-regular)',
-  color: 'var(--text-muted)',
-  lineHeight: 1.35,
+const footerGridStyle = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+  gap: 'var(--space-2)',
+};
+
+const footerChipStyle = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
+  padding: '8px 9px',
+  borderRadius: 'var(--radius-md)',
+  background: 'color-mix(in srgb, var(--text) 5%, transparent)',
+  minWidth: 0,
+};
+
+const footerValueRowStyle = {
+  display: 'flex',
+  alignItems: 'baseline',
+  gap: 4,
+  minWidth: 0,
 };

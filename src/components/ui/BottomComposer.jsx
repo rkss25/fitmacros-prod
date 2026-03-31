@@ -1,10 +1,10 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useState, useRef } from 'react';
 import Card from './Card';
 import Button from './Button';
 import { typography } from '../../styles/typography';
 import useFocusTrap from '../../lib/hooks/useFocusTrap';
 
-const MOBILE_COMPOSER_BREAKPOINT_PX = 768;
+const MOBILE_BREAKPOINT_PX = 768;
 
 export default function BottomComposer({
   open = false,
@@ -98,9 +98,11 @@ export default function BottomComposer({
                 : 'min(78vh, calc(var(--visual-viewport-height) - var(--header-offset-height) - 16px))',
           }}
         >
-          {isBottomSheet ? <div style={handleWrapStyle}>
-            <div style={handleStyle} />
-          </div> : null}
+          {isBottomSheet ? (
+            <div style={handleWrapStyle}>
+              <div style={handleStyle} />
+            </div>
+          ) : null}
           <div style={headerStyle}>
             <div style={headerCopyStyle}>
               {title ? <div id={titleId} style={titleStyle}>{title}</div> : <div id={titleId} style={visuallyHiddenStyle}>Dialog</div>}
@@ -117,13 +119,29 @@ export default function BottomComposer({
 }
 
 function useAdaptiveComposerPresentation() {
-  return useMemo(() => {
+  const [presentation, setPresentation] = useState(() => {
     if (typeof window === 'undefined') {
       return 'bottom-sheet';
     }
 
-    return window.innerWidth < MOBILE_COMPOSER_BREAKPOINT_PX ? 'bottom-sheet' : 'centered';
+    return window.innerWidth < MOBILE_BREAKPOINT_PX ? 'bottom-sheet' : 'centered';
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return undefined;
+    }
+
+    const updatePresentation = () => {
+      setPresentation(window.innerWidth < MOBILE_BREAKPOINT_PX ? 'bottom-sheet' : 'centered');
+    };
+
+    updatePresentation();
+    window.addEventListener('resize', updatePresentation);
+    return () => window.removeEventListener('resize', updatePresentation);
   }, []);
+
+  return presentation;
 }
 
 const viewportStyle = {

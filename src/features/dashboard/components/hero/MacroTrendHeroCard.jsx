@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { TrendingUp } from 'lucide-react';
 import {
   Area,
   AreaChart,
@@ -11,20 +10,26 @@ import {
 } from 'recharts';
 
 import Card from '../../../../components/ui/Card';
-import { HERO_CARD_ICON_SIZE, HERO_CARD_ICON_STROKE, heroCardStyles } from './heroCardPrimitives';
+import {
+  getHeroTitleIcon,
+  HERO_CHART_FRAME_HEIGHT,
+  heroCardStyles,
+} from './heroCardPrimitives';
 
 const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const KCAL_PER_GRAM = { protein: 4, carbs: 4, fat: 9 };
+const MacroTrendTitleIcon = getHeroTitleIcon('Macro Trend');
 
 function buildTrendData(historyDays = []) {
   const today = new Date();
+  const historyMap = new Map(historyDays.map((item) => [String(item?.dayId || ''), item]));
 
   return Array.from({ length: 7 }, (_, index) => {
     const date = new Date(today);
     date.setDate(today.getDate() - (6 - index));
 
     const dayId = date.toISOString().slice(0, 10);
-    const summary = historyDays.find((item) => item.dayId === dayId);
+    const summary = historyMap.get(dayId);
     const totals = summary?.totals || {};
 
     return {
@@ -94,9 +99,9 @@ export default function MacroTrendHeroCard({
   return (
     <Card variant="hero" style={cardStyle}>
       <div style={heroCardStyles.headerRow}>
-        <div style={heroCardStyles.titleGroup}>
-          <span style={heroCardStyles.titleIconWrap}>
-            <TrendingUp size={HERO_CARD_ICON_SIZE} strokeWidth={HERO_CARD_ICON_STROKE} />
+        <div style={heroCardStyles.titleRow}>
+          <span style={heroCardStyles.titleIcon}>
+            <MacroTrendTitleIcon size={11} strokeWidth={2} />
           </span>
           <div style={heroCardStyles.title}>Macro Trend</div>
         </div>
@@ -108,11 +113,11 @@ export default function MacroTrendHeroCard({
       </div>
 
       <div style={chartWrapStyle}>
-        <ResponsiveContainer width="100%" height={98}>
+        <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
           <AreaChart
             key={animationKey}
             data={data}
-            margin={{ top: 6, right: 4, left: -30, bottom: 0 }}
+            margin={{ top: 8, right: 4, left: -30, bottom: 0 }}
           >
             <defs>
               <linearGradient id={`${chartIdBase}-protein`} x1="0" y1="0" x2="0" y2="1">
@@ -257,7 +262,7 @@ const legendLabelStyle = {
 };
 
 const chartWrapStyle = {
-  flex: 1,
+  height: HERO_CHART_FRAME_HEIGHT,
 };
 
 const footerStackStyle = {
