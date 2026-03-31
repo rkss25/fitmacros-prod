@@ -32,6 +32,22 @@ export function useToggleDashboardHighlightWidgetAction() {
   return useUiStore((state) => state.toggleDashboardHighlightWidget);
 }
 
+// ─── Hero widget selectors ────────────────────────────────────────────────────
+
+export function useDashboardHeroWidgets() {
+  return useUiStore((state) => state.dashboardHeroWidgets);
+}
+
+export function useSetDashboardHeroWidgetsAction() {
+  return useUiStore((state) => state.setDashboardHeroWidgets);
+}
+
+export function useToggleDashboardHeroWidgetAction() {
+  return useUiStore((state) => state.toggleDashboardHeroWidget);
+}
+
+// ─── Shared ───────────────────────────────────────────────────────────────────
+
 export function useToggleThemeAction() {
   return useUiStore((state) => state.toggleTheme);
 }

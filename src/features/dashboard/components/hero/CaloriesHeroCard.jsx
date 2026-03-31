@@ -1,12 +1,57 @@
-import { memo, useMemo } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
+import { Flame } from 'lucide-react';
+import { Cell, Pie, PieChart, Sector } from 'recharts';
 
 import Card from '../../../../components/ui/Card';
-import HelperTooltip, {
-  PRODUCT_INLINE_HELPER_TOOLTIP_PROPS,
-} from '../../../../components/ui/HelperTooltip';
 import { SectionLoadingState } from '../../../../components/ui/SectionState';
-import { formatValueWithUnit } from '../../../../lib/utils/format';
-import { typography } from '../../../../styles/typography';
+import {
+  formatSignedCalories,
+  getCalorieTone,
+  HERO_CARD_ICON_SIZE,
+  HERO_CARD_ICON_STROKE,
+  heroCardStyles,
+} from './heroCardPrimitives';
+
+const CHART_SIZE = 120;
+const CHART_CENTER = CHART_SIZE / 2;
+const INNER_RADIUS = 35;
+const OUTER_RADIUS = 45;
+const CALORIES_ACCENT = '#FB923C';
+
+const renderActiveShape = (props) => {
+  const { cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill } = props;
+  return (
+    <g>
+      <Sector
+        cx={cx}
+        cy={cy}
+        innerRadius={innerRadius}
+        outerRadius={outerRadius}
+        startAngle={startAngle}
+        endAngle={endAngle}
+        fill={fill}
+      />
+      <Sector
+        cx={cx}
+        cy={cy}
+        innerRadius={outerRadius + 4}
+        outerRadius={outerRadius + 6}
+        startAngle={startAngle}
+        endAngle={endAngle}
+        fill={fill}
+        opacity={0.24}
+      />
+    </g>
+  );
+};
+
+function getAdherencePercent(actual, target) {
+  const safeActual = Number(actual || 0);
+  const safeTarget = Number(target || 0);
+  if (!safeTarget) return 0;
+  const deviation = Math.abs(safeActual - safeTarget) / safeTarget;
+  return Math.max(0, Math.round(100 - deviation * 100));
+}
 
 export default function CaloriesHeroCard({
   remainingCalories = 0,
@@ -14,67 +59,159 @@ export default function CaloriesHeroCard({
   actualKcal = 0,
   targetKcal = 0,
   loading = false,
+  animationKey = 0,
 }) {
-  const adherencePercent = useMemo(() => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const onPieEnter = useCallback((_, index) => setActiveIndex(index), []);
+
+  const loggedCalories = Math.round(Number(actualKcal || 0));
+  const roundedTarget = Math.round(Number(targetKcal || 0));
+  const roundedRemaining = Math.round(Number(remainingCalories || 0));
+  const overBy = roundedRemaining < 0 ? Math.abs(roundedRemaining) : 0;
+  const remainingValue = roundedRemaining >= 0 ? roundedRemaining : overBy;
+
+  const adherencePercent = useMemo(
+    () => getAdherencePercent(actualKcal, targetKcal),
+    [actualKcal, targetKcal],
+  );
+
+  const tone = useMemo(
+    () => getCalorieTone(actualKcal, targetKcal),
+    [actualKcal, targetKcal],
+  );
+
+  const chartData = useMemo(() => {
+    const safeActual = Number(actualKcal || 0);
     const safeTarget = Number(targetKcal || 0);
 
-    if (safeTarget <= 0) {
-      return 0;
+    if (!safeTarget) {
+      return [{ name: 'Logged', value: Math.max(safeActual, 1), fill: CALORIES_ACCENT }];
     }
 
-    const deviationRatio = Math.abs(Number(actualKcal || 0) - safeTarget) / safeTarget;
-    return Math.max(0, Math.round(100 - deviationRatio * 100));
+    if (safeActual > safeTarget) {
+      return [
+        { name: 'Target', value: safeTarget, fill: CALORIES_ACCENT },
+        { name: 'Over', value: safeActual - safeTarget, fill: 'var(--danger, #dc2626)' },
+      ];
+    }
+
+    return [
+      { name: 'Logged', value: Math.max(safeActual, 0.001), fill: CALORIES_ACCENT },
+      {
+        name: 'Remaining',
+        value: Math.max(safeTarget - safeActual, 0.001),
+        fill: 'color-mix(in srgb, var(--text) 10%, transparent)',
+      },
+    ];
   }, [actualKcal, targetKcal]);
 
-  const adherenceStatus = useMemo(() => {
-    return getAdherenceStatus({
-      current: actualKcal,
-      target: targetKcal,
-    });
-  }, [actualKcal, targetKcal]);
+  const footerItems = useMemo(() => {
+    const heroMetricMap = new Map((heroMetrics || []).map((item) => [item.label, item]));
 
-  const metricStripItems = useMemo(() => {
-    return heroMetrics.map((metric) => {
-      if (metric.label === 'Progress') {
-        return {
-          label: 'Adherence',
-          value: `${adherencePercent}%`,
-          accent: adherenceStatus.color,
-          isAdherence: true,
-        };
-      }
-
-      return {
-        label: metric.label,
-        value: metric.value,
-        accent: 'var(--text)',
-        isAdherence: false,
-      };
-    });
-  }, [adherencePercent, adherenceStatus.color, heroMetrics]);
+    return [
+      {
+        itemKey: 'logged',
+        label: 'Logged',
+        value: loggedCalories,
+        unit: 'kcal',
+        color: CALORIES_ACCENT,
+      },
+      {
+        itemKey: 'target',
+        label: 'Target',
+        value: roundedTarget,
+        unit: 'kcal',
+        color: 'var(--text)',
+      },
+      {
+        itemKey: 'adherence',
+        label: 'Adherence',
+        value: heroMetricMap.get('Adherence')?.value ?? adherencePercent,
+        unit: '%',
+        color: tone.color,
+      },
+    ];
+  }, [adherencePercent, heroMetrics, loggedCalories, roundedTarget, tone.color]);
 
   return (
-    <Card variant="hero" style={summaryCardStyle}>
-      <div style={summaryTopStyle}>
-        <div style={summaryCopyStyle}>
-          <div style={summaryLabelStyle}>CALORIES</div>
-          <div style={summaryValueStyle}>
-            {formatValueWithUnit(remainingCalories, 'kcal')}
-          </div>
-          <div style={summaryMetaStyle}>remaining</div>
+    <Card variant="hero" style={cardStyle}>
+      <div style={heroCardStyles.headerRow}>
+        <div style={heroCardStyles.titleGroup}>
+          <span style={{ ...heroCardStyles.titleIconWrap, color: CALORIES_ACCENT }}>
+            <Flame size={HERO_CARD_ICON_SIZE} strokeWidth={HERO_CARD_ICON_STROKE} />
+          </span>
+          <div style={heroCardStyles.title}>Calories</div>
+        </div>
+        <div
+          style={{
+            ...heroCardStyles.tonePill,
+            color: tone.color,
+            background: tone.background,
+          }}
+        >
+          {tone.label}
+        </div>
+      </div>
+
+      <div style={bodyStyle}>
+        <div style={chartWrapStyle}>
+          <PieChart key={animationKey} width={CHART_SIZE} height={CHART_SIZE}>
+            <Pie
+              activeIndex={activeIndex}
+              activeShape={renderActiveShape}
+              data={chartData}
+              cx={CHART_CENTER}
+              cy={CHART_CENTER}
+              innerRadius={INNER_RADIUS}
+              outerRadius={OUTER_RADIUS}
+              dataKey="value"
+              onMouseEnter={onPieEnter}
+              stroke="none"
+              startAngle={90}
+              endAngle={-270}
+              isAnimationActive
+              animationDuration={680}
+              animationEasing="ease-out"
+            >
+              {chartData.map((entry, index) => (
+                <Cell key={`${entry.name}-${index}`} fill={entry.fill} />
+              ))}
+            </Pie>
+          </PieChart>
         </div>
 
-        <div style={metricStripStyle}>
-          {metricStripItems.map((metric) => (
-            <SummaryMetric
-              key={metric.label}
-              label={metric.label}
-              value={metric.value}
-              accent={metric.accent}
-              isAdherence={metric.isAdherence}
-            />
-          ))}
+        <div style={contentStyle}>
+          <div style={primaryRowStyle}>
+            <div style={heroCardStyles.primaryValue}>{remainingValue}</div>
+            <div style={heroCardStyles.primaryUnit}>kcal</div>
+          </div>
+
+          <div style={statusLineStyle}>
+            {roundedRemaining < 0 ? 'Over target' : 'Remaining today'}
+          </div>
+
+          <div style={supportLineStyle}>
+            {roundedTarget > 0
+              ? `${loggedCalories} of ${roundedTarget} kcal logged`
+              : `${loggedCalories} kcal logged`}
+          </div>
+
+          <div style={{ ...heroCardStyles.helperText, color: tone.color }}>
+            {formatSignedCalories(roundedRemaining)}
+          </div>
         </div>
+      </div>
+
+      <div style={heroCardStyles.compactFooter}>
+        {footerItems.map((item) => (
+          <FooterChip
+            key={item.itemKey}
+            label={item.label}
+            value={item.value}
+            unit={item.unit}
+            color={item.color}
+          />
+        ))}
       </div>
 
       {loading ? <SectionLoadingState label="Refreshing today..." /> : null}
@@ -82,202 +219,61 @@ export default function CaloriesHeroCard({
   );
 }
 
-const SummaryMetric = memo(function SummaryMetric({
-  label,
-  value,
-  accent = 'var(--text)',
-  isAdherence = false,
-}) {
+const FooterChip = memo(function FooterChip({ label, value, unit, color }) {
   return (
-    <div style={summaryMetricStyle}>
-      <div style={summaryMetricHeaderStyle}>
-        <div style={summaryMetricLabelStyle}>{label}</div>
-
-        {isAdherence ? (
-          <div style={metricInfoWrapStyle}>
-            <HelperTooltip
-              ariaLabel="Adherence color guide"
-              content={<AdherenceTooltipContent />}
-              {...PRODUCT_INLINE_HELPER_TOOLTIP_PROPS}
-              maxWidth={210}
-            />
-          </div>
-        ) : null}
-      </div>
-
-      <div style={{ ...summaryMetricValueStyle, color: accent }}>{value}</div>
+    <div style={heroCardStyles.compactFooterChip}>
+      <span style={heroCardStyles.compactFooterLabel}>{label}</span>
+      <span style={{ ...heroCardStyles.compactFooterValue, color }}>{value}</span>
+      <span style={heroCardStyles.compactFooterUnit}>{unit}</span>
     </div>
   );
 });
 
-function AdherenceTooltipContent() {
-  return (
-    <div style={adherenceTooltipWrapStyle}>
-      <AdherenceTooltipRow color="var(--text)" text="No target set" />
-      <AdherenceTooltipRow
-        color="var(--success, #22c55e)"
-        text="Green: within 5% of target"
-      />
-      <AdherenceTooltipRow
-        color="var(--warning, #eab308)"
-        text="Yellow: within 10% of target"
-      />
-      <AdherenceTooltipRow
-        color="var(--orange, #f97316)"
-        text="Orange: within 20% of target"
-      />
-      <AdherenceTooltipRow
-        color="var(--danger-strong, #dc2626)"
-        text="Red: more than 20% off target"
-      />
-    </div>
-  );
-}
-
-function AdherenceTooltipRow({ color, text }) {
-  return (
-    <div style={adherenceTooltipRowStyle}>
-      <span
-        style={{
-          ...adherenceTooltipDotStyle,
-          background: color,
-        }}
-      />
-      <span style={adherenceTooltipTextStyle}>{text}</span>
-    </div>
-  );
-}
-
-function getAdherenceStatus({ current, target }) {
-  const safeCurrent = Number(current || 0);
-  const safeTarget = Number(target || 0);
-
-  if (!safeTarget || safeTarget <= 0) {
-    return {
-      tone: 'neutral',
-      color: 'var(--text)',
-    };
-  }
-
-  const deviationRatio = Math.abs(safeCurrent - safeTarget) / safeTarget;
-
-  if (deviationRatio <= 0.05) {
-    return {
-      tone: 'green',
-      color: 'var(--success, #22c55e)',
-    };
-  }
-
-  if (deviationRatio <= 0.1) {
-    return {
-      tone: 'yellow',
-      color: 'var(--warning, #eab308)',
-    };
-  }
-
-  if (deviationRatio <= 0.2) {
-    return {
-      tone: 'orange',
-      color: 'var(--orange, #f97316)',
-    };
-  }
-
-  return {
-    tone: 'red',
-    color: 'var(--danger-strong, #dc2626)',
-  };
-}
-
-const summaryCardStyle = {
-  display: 'grid',
-  gap: 'var(--space-3)',
-  minHeight: 174,
-  height: '100%',
+const cardStyle = {
+  ...heroCardStyles.card,
 };
 
-const summaryTopStyle = {
-  display: 'grid',
-  gap: 'var(--space-3)',
-};
-
-const summaryCopyStyle = {
-  display: 'grid',
-  gap: 2,
-};
-
-const summaryLabelStyle = {
-  ...typography.miniCardLabel,
-};
-
-const summaryValueStyle = {
-  fontSize: 'clamp(30px, 8vw, 42px)',
-  lineHeight: 0.95,
-  letterSpacing: '-0.04em',
-  fontWeight: 700,
-};
-
-const summaryMetaStyle = {
-  fontSize: 'var(--font-label)',
-  color: 'var(--text-muted)',
-};
-
-const metricStripStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+const bodyStyle = {
+  display: 'flex',
+  alignItems: 'center',
   gap: 'var(--space-2)',
+  flex: 1,
 };
 
-const summaryMetricStyle = {
-  position: 'relative',
-  display: 'grid',
-  gap: 4,
-  padding: '10px 10px',
-  borderRadius: 'var(--radius-md)',
-  background: 'color-mix(in srgb, var(--surface) 72%, transparent)',
-};
-
-const summaryMetricHeaderStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 4,
-};
-
-const summaryMetricLabelStyle = {
-  ...typography.miniCardLabel,
-};
-
-const summaryMetricValueStyle = {
-  ...typography.miniCardBody,
-  fontWeight: 'var(--font-weight-medium)',
-};
-
-const metricInfoWrapStyle = {
-  position: 'relative',
-  display: 'inline-flex',
-  alignItems: 'center',
-};
-
-const adherenceTooltipWrapStyle = {
-  display: 'grid',
-  gap: 6,
-};
-
-const adherenceTooltipRowStyle = {
-  display: 'flex',
-  alignItems: 'flex-start',
-  gap: 7,
-};
-
-const adherenceTooltipDotStyle = {
-  width: 8,
-  height: 8,
-  borderRadius: 999,
+const chartWrapStyle = {
   flexShrink: 0,
-  marginTop: 3,
+  width: CHART_SIZE,
+  height: CHART_SIZE,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
 };
 
-const adherenceTooltipTextStyle = {
-  fontSize: '11px',
-  lineHeight: 1.3,
+const contentStyle = {
+  flex: 1,
+  minWidth: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 3,
+};
+
+const primaryRowStyle = {
+  display: 'flex',
+  alignItems: 'baseline',
+  gap: 5,
+  flexWrap: 'wrap',
+};
+
+const statusLineStyle = {
+  fontSize: 'var(--type-size-label)',
+  fontWeight: 'var(--font-weight-medium)',
+  color: 'var(--text)',
+  lineHeight: 1.15,
+};
+
+const supportLineStyle = {
+  fontSize: 'var(--type-size-caption)',
+  fontWeight: 'var(--font-weight-regular)',
   color: 'var(--text-muted)',
+  lineHeight: 1.35,
 };

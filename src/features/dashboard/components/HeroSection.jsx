@@ -1,31 +1,44 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { cloneElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import BottomComposer from '../../../components/ui/BottomComposer';
+import Button from '../../../components/ui/Button';
 import Card from '../../../components/ui/Card';
+import { sectionEyebrowTextStyle } from '../../../components/layout/screenLayout';
+import { typography } from '../../../styles/typography';
+import {
+  useDashboardHeroWidgets,
+  useToggleDashboardHeroWidgetAction,
+} from '../../../stores/uiStore.selectors';
+import {
+  getHeroWidgetCatalog,
+  HERO_WIDGET_IDS,
+  MAX_HERO_WIDGETS,
+} from '../lib/heroWidgets';
 
 const MOBILE_BREAKPOINT_PX = 768;
 const HERO_CARD_MIN_HEIGHT = 174;
+const HERO_CATALOG = getHeroWidgetCatalog();
+
+// ─── Main export ──────────────────────────────────────────────────────────────
 
 export default function HeroSection({ widgets = [] }) {
   const isMobile = useIsMobileViewport();
   const carouselRef = useRef(null);
   const slideRefs = useRef([]);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [composerOpen, setComposerOpen] = useState(false);
+  const [animationKey, setAnimationKey] = useState(0);
+  const [customizeOpen, setCustomizeOpen] = useState(false);
 
   const normalizedWidgets = useMemo(() => widgets.filter(Boolean), [widgets]);
 
   const shouldRenderPlaceholder = normalizedWidgets.length === 1;
   const displayWidgets = useMemo(() => {
-    if (!shouldRenderPlaceholder) {
-      return normalizedWidgets;
-    }
-
+    if (!shouldRenderPlaceholder) return normalizedWidgets;
     return [
       ...normalizedWidgets,
       {
         key: 'hero-placeholder',
-        node: <HeroPlaceholderCard onOpenComposer={() => setComposerOpen(true)} />,
+        node: <HeroPlaceholderCard onOpenComposer={() => setCustomizeOpen(true)} />,
       },
     ];
   }, [normalizedWidgets, shouldRenderPlaceholder]);
@@ -35,25 +48,23 @@ export default function HeroSection({ widgets = [] }) {
   }, [displayWidgets.length]);
 
   useEffect(() => {
-    if (activeIndex > displayWidgets.length - 1) {
-      setActiveIndex(0);
-    }
+    if (activeIndex > displayWidgets.length - 1) setActiveIndex(0);
   }, [activeIndex, displayWidgets.length]);
+
+  useEffect(() => {
+    setAnimationKey((current) => current + 1);
+  }, []);
 
   const updateActiveIndex = useCallback(() => {
     const node = carouselRef.current;
-    if (!node) {
-      return;
-    }
+    if (!node) return;
 
     const currentScrollLeft = node.scrollLeft;
     const offsets = slideRefs.current
       .slice(0, displayWidgets.length)
       .map((slideNode) => slideNode?.offsetLeft ?? 0);
 
-    if (offsets.length === 0) {
-      return;
-    }
+    if (!offsets.length) return;
 
     let nearestIndex = 0;
     let nearestDistance = Number.POSITIVE_INFINITY;
@@ -66,47 +77,60 @@ export default function HeroSection({ widgets = [] }) {
       }
     });
 
-    setActiveIndex((current) =>
-      current === nearestIndex ? current : nearestIndex
-    );
+    setActiveIndex((current) => {
+      if (current === nearestIndex) return current;
+      // Bump animation key so recharts re-runs mount animation on new slide
+      setAnimationKey((k) => k + 1);
+      return nearestIndex;
+    });
   }, [displayWidgets.length]);
 
   useEffect(() => {
-    if (!isMobile || !carouselRef.current) {
-      return undefined;
-    }
+    if (!isMobile || !carouselRef.current) return undefined;
 
     const node = carouselRef.current;
-
-    function handleScroll() {
-      updateActiveIndex();
-    }
-
     updateActiveIndex();
-    node.addEventListener('scroll', handleScroll, { passive: true });
+    node.addEventListener('scroll', updateActiveIndex, { passive: true });
     window.addEventListener('resize', updateActiveIndex);
 
     return () => {
-      node.removeEventListener('scroll', handleScroll);
+      node.removeEventListener('scroll', updateActiveIndex);
       window.removeEventListener('resize', updateActiveIndex);
     };
   }, [isMobile, updateActiveIndex]);
 
-  if (normalizedWidgets.length === 0) {
-    return null;
-  }
+  if (normalizedWidgets.length === 0) return null;
+
+  // Inject animationKey into every widget node so recharts re-runs animation on slide change
+  const animatedWidgets = displayWidgets.map((widget) => {
+    if (widget.key === 'hero-placeholder') return widget;
+    return {
+      ...widget,
+      node: cloneWithAnimationKey(widget.node, animationKey),
+    };
+  });
 
   return (
-    <>
+    <div style={heroSectionWrapStyle}>
+      {/* Section header: OVERVIEW + Customize */}
+      <div style={sectionHeaderRowStyle}>
+        <div style={sectionEyebrowTextStyle}>OVERVIEW</div>
+        <Button
+          variant="compactUtility"
+          onClick={() => setCustomizeOpen(true)}
+          title="Customize overview cards"
+        >
+          Customize
+        </Button>
+      </div>
+
       {isMobile ? (
         <div style={heroSectionStyle}>
           <div ref={carouselRef} style={carouselTrackStyle}>
-            {displayWidgets.map((widget, index) => (
+            {animatedWidgets.map((widget, index) => (
               <div
                 key={widget.key || index}
-                ref={(node) => {
-                  slideRefs.current[index] = node;
-                }}
+                ref={(node) => { slideRefs.current[index] = node; }}
                 style={carouselSlideStyle}
               >
                 {widget.node}
@@ -114,18 +138,18 @@ export default function HeroSection({ widgets = [] }) {
             ))}
           </div>
 
-          <div style={bulletRowStyle} aria-label="Hero widget pagination">
-            {displayWidgets.map((widget, index) => (
+          <div style={bulletRowStyle} aria-label="Overview widget pagination">
+            {animatedWidgets.map((widget, index) => (
               <button
                 key={widget.key || index}
                 type="button"
-                aria-label={`Go to hero widget ${index + 1}`}
+                aria-label={`Go to overview card ${index + 1}`}
                 aria-pressed={index === activeIndex}
-                onClick={() => scrollToSlide(index, carouselRef, slideRefs, setActiveIndex)}
-                style={{
-                  ...bulletButtonStyle,
-                  ...(index === activeIndex ? bulletActiveStyle : bulletStyle),
+                onClick={() => {
+                  scrollToSlide(index, carouselRef, slideRefs, setActiveIndex);
+                  setAnimationKey((k) => k + 1);
                 }}
+                style={index === activeIndex ? bulletActiveStyle : bulletButtonStyle}
               />
             ))}
           </div>
@@ -135,26 +159,34 @@ export default function HeroSection({ widgets = [] }) {
           <div style={heroGridStyle}>
             {normalizedWidgets.map((widget, index) => (
               <div key={widget.key || index} style={heroGridCellStyle}>
-                {widget.node}
+                {cloneWithAnimationKey(widget.node, animationKey)}
               </div>
             ))}
-
             {shouldRenderPlaceholder ? (
               <div style={heroGridCellStyle}>
-                <HeroPlaceholderCard onOpenComposer={() => setComposerOpen(true)} />
+                <HeroPlaceholderCard onOpenComposer={() => setCustomizeOpen(true)} />
               </div>
             ) : null}
           </div>
         </div>
       )}
 
-      <HeroTemplateComposer
-        open={composerOpen}
-        onClose={() => setComposerOpen(false)}
+      <HeroCustomizeComposer
+        open={customizeOpen}
+        onClose={() => setCustomizeOpen(false)}
       />
-    </>
+    </div>
   );
 }
+
+// ─── Inject animationKey into card props ──────────────────────────────────────
+
+function cloneWithAnimationKey(node, animationKey) {
+  if (!node || typeof node !== 'object' || !node.type) return node;
+  return cloneElement(node, { animationKey });
+}
+
+// ─── Placeholder card ─────────────────────────────────────────────────────────
 
 function HeroPlaceholderCard({ onOpenComposer }) {
   return (
@@ -162,15 +194,15 @@ function HeroPlaceholderCard({ onOpenComposer }) {
       type="button"
       onClick={onOpenComposer}
       style={placeholderButtonStyle}
-      aria-label="Choose a hero card template"
+      aria-label="Add an overview card"
     >
       <Card variant="flat" style={placeholderCardStyle}>
         <div style={placeholderBodyStyle}>
           <div style={placeholderCopyBlockStyle}>
             <div style={placeholderCopyStyle}>
-              Personalize this section with another hero card
+              Add an overview card to this slot
             </div>
-            <div style={placeholderActionStyle}>Choose template</div>
+            <div style={placeholderActionStyle}>Customize</div>
           </div>
         </div>
       </Card>
@@ -178,58 +210,77 @@ function HeroPlaceholderCard({ onOpenComposer }) {
   );
 }
 
-function HeroTemplateComposer({ open, onClose }) {
+// ─── Customize composer ───────────────────────────────────────────────────────
+
+function HeroCustomizeComposer({ open, onClose }) {
+  const activeWidgetIds = useDashboardHeroWidgets();
+  const toggleWidget = useToggleDashboardHeroWidgetAction();
+
   return (
     <BottomComposer
       open={open}
       onClose={onClose}
-      title="Hero cards"
-      subtitle="Calories stays pinned as the first hero card. Additional hero templates will plug into this picker in the next phase."
+      title="Overview cards"
+      subtitle={`Calories is always pinned. Add up to ${MAX_HERO_WIDGETS - 1} more cards.`}
       variant="config"
       width="460px"
     >
-      <div style={templateListStyle}>
-        <div style={templateRowStyle}>
-          <div style={templateCopyStyle}>
-            <div style={templateTitleStyle}>Calories</div>
-            <div style={templateSubtitleStyle}>Pinned first hero card</div>
-          </div>
-          <div style={templateMetaActiveStyle}>Active</div>
-        </div>
+      <div style={catalogListStyle}>
+        {HERO_CATALOG.map((widget) => {
+          const isActive = activeWidgetIds.includes(widget.id);
+          const isPinned = widget.pinned;
+          const isFull = !isActive && activeWidgetIds.length >= MAX_HERO_WIDGETS;
+          const isDisabled = isPinned || isFull;
+          const Icon = widget.icon;
 
-        <div style={templateRowStyle}>
-          <div style={templateCopyStyle}>
-            <div style={templateTitleStyle}>More hero cards</div>
-            <div style={templateSubtitleStyle}>Template selection will expand in Hero Phase 2</div>
-          </div>
-          <div style={templateMetaMutedStyle}>Coming soon</div>
-        </div>
+          let metaLabel;
+          if (isPinned)   metaLabel = 'Pinned';
+          else if (isActive) metaLabel = 'Active';
+          else if (isFull)   metaLabel = 'Full';
+          else               metaLabel = 'Add';
+
+          return (
+            <button
+              key={widget.id}
+              type="button"
+              onClick={() => !isDisabled && toggleWidget(widget.id)}
+              disabled={isDisabled}
+              style={catalogOptionStyle(isDisabled)}
+              aria-pressed={isActive}
+            >
+              <span style={catalogOptionLabelWrapStyle}>
+                <span style={catalogIconWrapStyle}>
+                  <Icon size={14} strokeWidth={1.9} />
+                </span>
+                <span style={catalogTextBlockStyle}>
+                  <span style={catalogOptionNameStyle}>{widget.label}</span>
+                  <span style={catalogOptionDescStyle}>{widget.description}</span>
+                </span>
+              </span>
+              <span style={catalogMetaStyle(isActive, isDisabled, isPinned)}>
+                {metaLabel}
+              </span>
+            </button>
+          );
+        })}
       </div>
     </BottomComposer>
   );
 }
 
-function useIsMobileViewport() {
-  const [isMobile, setIsMobile] = useState(() => {
-    if (typeof window === 'undefined') {
-      return true;
-    }
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 
-    return window.innerWidth < MOBILE_BREAKPOINT_PX;
-  });
+function useIsMobileViewport() {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < MOBILE_BREAKPOINT_PX : true
+  );
 
   useEffect(() => {
-    if (typeof window === 'undefined') {
-      return undefined;
-    }
-
-    function handleResize() {
-      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT_PX);
-    }
-
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    if (typeof window === 'undefined') return undefined;
+    const handle = () => setIsMobile(window.innerWidth < MOBILE_BREAKPOINT_PX);
+    handle();
+    window.addEventListener('resize', handle);
+    return () => window.removeEventListener('resize', handle);
   }, []);
 
   return isMobile;
@@ -238,16 +289,24 @@ function useIsMobileViewport() {
 function scrollToSlide(index, carouselRef, slideRefs, setActiveIndex) {
   const node = carouselRef.current;
   const slideNode = slideRefs.current[index];
-  if (!node || !slideNode) {
-    return;
-  }
-
-  node.scrollTo({
-    left: slideNode.offsetLeft,
-    behavior: 'smooth',
-  });
+  if (!node || !slideNode) return;
+  node.scrollTo({ left: slideNode.offsetLeft, behavior: 'smooth' });
   setActiveIndex(index);
 }
+
+// ─── Styles ───────────────────────────────────────────────────────────────────
+
+const heroSectionWrapStyle = {
+  display: 'grid',
+  gap: 'var(--space-2)',
+};
+
+const sectionHeaderRowStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 12,
+};
 
 const heroSectionStyle = {
   display: 'grid',
@@ -285,20 +344,15 @@ const bulletButtonStyle = {
   border: 'none',
   appearance: 'none',
   cursor: 'pointer',
-};
-
-const bulletStyle = {
   width: 6,
   height: 6,
   borderRadius: 999,
   background: 'color-mix(in srgb, var(--text-muted) 48%, transparent)',
-  boxShadow: 'none',
-  transform: 'scale(1)',
-  transition: 'transform 160ms ease, background 160ms ease, box-shadow 160ms ease',
+  transition: 'transform 160ms ease, background 160ms ease',
 };
 
 const bulletActiveStyle = {
-  ...bulletStyle,
+  ...bulletButtonStyle,
   background: 'var(--text)',
   boxShadow: '0 0 0 2px color-mix(in srgb, var(--text) 14%, transparent)',
   transform: 'scale(1.08)',
@@ -371,12 +425,14 @@ const placeholderActionStyle = {
   color: 'var(--text)',
 };
 
-const templateListStyle = {
+// ─── Composer styles ──────────────────────────────────────────────────────────
+
+const catalogListStyle = {
   display: 'grid',
   gap: 8,
 };
 
-const templateRowStyle = {
+const catalogOptionStyle = (isDisabled) => ({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
@@ -385,27 +441,46 @@ const templateRowStyle = {
   border: '1px solid var(--divider)',
   borderRadius: 'var(--radius-md)',
   background: 'var(--surface)',
+  cursor: isDisabled ? 'default' : 'pointer',
+  opacity: isDisabled ? 0.55 : 1,
+  textAlign: 'left',
+  width: '100%',
+  appearance: 'none',
+  color: 'inherit',
+});
+
+const catalogOptionLabelWrapStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 10,
+  minWidth: 0,
 };
 
-const templateCopyStyle = {
+const catalogIconWrapStyle = {
+  flexShrink: 0,
+  color: 'var(--text-secondary)',
+};
+
+const catalogTextBlockStyle = {
   display: 'grid',
-  gap: 4,
+  gap: 2,
+  minWidth: 0,
 };
 
-const templateTitleStyle = {
+const catalogOptionNameStyle = {
   fontSize: '13px',
   lineHeight: 1.3,
   fontWeight: 'var(--font-weight-medium)',
   color: 'var(--text-primary)',
 };
 
-const templateSubtitleStyle = {
+const catalogOptionDescStyle = {
   fontSize: '11px',
   lineHeight: 1.35,
-  color: 'var(--text-secondary)',
+  color: 'var(--text-muted)',
 };
 
-const templateMetaBaseStyle = {
+const catalogMetaStyle = (isActive, isDisabled, isPinned) => ({
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -416,15 +491,13 @@ const templateMetaBaseStyle = {
   fontSize: '10px',
   lineHeight: 1,
   whiteSpace: 'nowrap',
-};
-
-const templateMetaActiveStyle = {
-  ...templateMetaBaseStyle,
-  color: 'var(--text-primary)',
-  background: 'color-mix(in srgb, var(--surface-elevated) 92%, transparent)',
-};
-
-const templateMetaMutedStyle = {
-  ...templateMetaBaseStyle,
-  color: 'var(--text-muted)',
-};
+  flexShrink: 0,
+  color: isPinned
+    ? 'var(--text-muted)'
+    : isActive
+      ? 'var(--text-primary)'
+      : 'var(--text-muted)',
+  background: isActive && !isPinned
+    ? 'color-mix(in srgb, var(--surface-elevated) 92%, transparent)'
+    : 'transparent',
+});

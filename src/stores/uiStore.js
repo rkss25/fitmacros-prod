@@ -5,6 +5,11 @@ import {
   DEFAULT_ACTIVE_HIGHLIGHT_WIDGET_IDS,
   sanitizeActiveHighlightWidgetIds,
 } from '../features/dashboard/lib/highlightsWidgets';
+import {
+  DEFAULT_ACTIVE_HERO_WIDGET_IDS,
+  HERO_STORAGE_KEY,
+  sanitizeActiveHeroWidgetIds,
+} from '../features/dashboard/lib/heroWidgets';
 
 function readStoredValue(key, options = {}) {
   return safeReadStoredValue(key, {
@@ -52,71 +57,52 @@ function getInitialDashboardHighlightWidgets() {
   }
 }
 
+function getInitialDashboardHeroWidgets() {
+  const stored = readStoredValue(HERO_STORAGE_KEY, {
+    fallback: '[]',
+  });
+
+  try {
+    const parsed = JSON.parse(stored || '[]');
+    return sanitizeActiveHeroWidgetIds(parsed);
+  } catch (_error) {
+    return [...DEFAULT_ACTIVE_HERO_WIDGET_IDS];
+  }
+}
+
 function normalizeFeedbackMessage(message) {
   if (message == null) return '';
   if (typeof message === 'string') return message.trim();
   if (typeof message === 'number' || typeof message === 'boolean') return String(message).trim();
   if (typeof message === 'object') {
     const candidate =
-      typeof message.message === 'string'
-        ? message.message
-        : typeof message.label === 'string'
-        ? message.label
-        : typeof message.title === 'string'
-        ? message.title
-        : '';
-    if (candidate) return candidate.trim();
-
-    try {
-      return JSON.stringify(message).trim();
-    } catch (_error) {
-      return '';
-    }
+      message.message ??
+      message.text ??
+      message.label ??
+      message.toString?.() ??
+      '';
+    return typeof candidate === 'string' ? candidate.trim() : '';
   }
-
-  return String(message).trim();
+  return '';
 }
 
 function normalizeResolvedMessage(variant, message) {
-  const raw = normalizeFeedbackMessage(message);
-  const lower = raw.toLowerCase();
-  if (!raw) return raw;
-
-  if (variant === 'success') {
-    if (lower.includes('meal saved') || lower.includes('logged to today') || (!lower.includes('unable to log') && lower.includes('logged'))) return 'Food logged';
-    if (lower.includes('adjustment updated') || lower.includes('adjustment added')) return 'Adjustment saved';
-    if (lower.includes('adjustment removed')) return 'Adjustment deleted';
-    if (lower.includes('food entry removed') || lower.includes('entry removed')) return 'Entry deleted';
-    if (lower.includes('template removed')) return 'Template deleted';
-    if (lower.includes('template updated and logged') || lower.includes('template saved and logged')) return 'Template saved and logged';
-    if (lower.includes('template updated') || lower.includes('template saved')) return 'Template saved';
-    if (lower.includes('recurring setup saved') || lower.includes('recurring setup disabled')) return 'Auto-log updated';
-    if (lower.includes('profile') || lower.includes('targets updated') || lower.includes('setup right')) return 'Changes saved';
-  }
-
-  if (variant === 'error') {
-    if (lower.includes('remove') || lower.includes('delete')) return 'Delete failed';
-    if (lower.includes('log')) return 'Log failed';
-    if (lower.includes('recurring')) return 'Auto-log update failed';
-    if (lower.includes('save') || lower.includes('update') || lower.includes('profile') || lower.includes('target')) return 'Save failed';
-    return 'Action failed';
-  }
-
-  if (variant === 'info') {
-    if (lower.includes('template saving is capped')) return 'Upgrade to save templates';
-  }
-
-  return raw;
-}
-
-function resolveMoreContextForTab(tab, currentMoreContextScreen) {
-  return tab === 'more' ? currentMoreContextScreen : null;
+  const normalized = normalizeFeedbackMessage(message);
+  if (normalized) return normalized;
+  if (variant === 'success') return 'Done';
+  if (variant === 'error') return 'Something went wrong';
+  return '';
 }
 
 const initialFeedbackState = {
   loading: { open: false, message: '' },
   toast: { open: false, variant: 'info', message: '', duration: 2200, id: 0 },
 };
+
+function resolveMoreContextForTab(tab, currentMoreContextScreen) {
+  if (tab !== 'more') return null;
+  return currentMoreContextScreen;
+}
 
 export const useUiStore = create((set) => ({
   activeTab: 'dashboard',
@@ -125,6 +111,7 @@ export const useUiStore = create((set) => ({
   theme: getInitialTheme(),
   dashboardLogExpanded: getInitialDashboardLogExpanded(),
   dashboardHighlightWidgets: getInitialDashboardHighlightWidgets(),
+  dashboardHeroWidgets: getInitialDashboardHeroWidgets(),
   feedback: initialFeedbackState,
 
   setActiveTab: (tab) =>
@@ -241,12 +228,54 @@ export const useUiStore = create((set) => ({
       return { dashboardHighlightWidgets: nextIds };
     }),
 
+  // ─── Hero widgets ────────────────────────────────────────────────────────
+
+  setDashboardHeroWidgets: (widgetIds) => {
+    const nextWidgetIds = sanitizeActiveHeroWidgetIds(widgetIds);
+    writeStoredValue(HERO_STORAGE_KEY, JSON.stringify(nextWidgetIds));
+
+    set((state) => {
+      const currentSerialized = JSON.stringify(state.dashboardHeroWidgets);
+      const nextSerialized = JSON.stringify(nextWidgetIds);
+
+      if (currentSerialized === nextSerialized) {
+        return state;
+      }
+
+      return { dashboardHeroWidgets: nextWidgetIds };
+    });
+  },
+
+  toggleDashboardHeroWidget: (widgetId) =>
+    set((state) => {
+      const currentIds = sanitizeActiveHeroWidgetIds(state.dashboardHeroWidgets);
+
+      // Calories is pinned — cannot be toggled off
+      if (widgetId === 'calories') return state;
+
+      const nextIds = currentIds.includes(widgetId)
+        ? currentIds.filter((id) => id !== widgetId)
+        : sanitizeActiveHeroWidgetIds([...currentIds, widgetId]);
+
+      writeStoredValue(HERO_STORAGE_KEY, JSON.stringify(nextIds));
+
+      if (JSON.stringify(currentIds) === JSON.stringify(nextIds)) {
+        return state;
+      }
+
+      return { dashboardHeroWidgets: nextIds };
+    }),
+
+  // ─── Theme ───────────────────────────────────────────────────────────────
+
   toggleTheme: () =>
     set((state) => {
       const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
       writeStoredValue('theme', nextTheme);
       return { theme: nextTheme };
     }),
+
+  // ─── Feedback ────────────────────────────────────────────────────────────
 
   showFeedbackLoader: (message = 'Saving changes...') =>
     set((state) => ({
@@ -314,6 +343,7 @@ export const useUiStore = create((set) => ({
     set((state) => {
       const nextDashboardLogExpanded = getInitialDashboardLogExpanded();
       const nextDashboardHighlightWidgets = getInitialDashboardHighlightWidgets();
+      const nextDashboardHeroWidgets = getInitialDashboardHeroWidgets();
 
       if (
         state.activeTab === 'dashboard' &&
@@ -321,6 +351,7 @@ export const useUiStore = create((set) => ({
         state.publicScreen == null &&
         state.dashboardLogExpanded === nextDashboardLogExpanded &&
         JSON.stringify(state.dashboardHighlightWidgets) === JSON.stringify(nextDashboardHighlightWidgets) &&
+        JSON.stringify(state.dashboardHeroWidgets) === JSON.stringify(nextDashboardHeroWidgets) &&
         state.feedback.loading.open === false &&
         state.feedback.loading.message === '' &&
         state.feedback.toast.open === false &&
@@ -335,11 +366,11 @@ export const useUiStore = create((set) => ({
         publicScreen: null,
         dashboardLogExpanded: nextDashboardLogExpanded,
         dashboardHighlightWidgets: nextDashboardHighlightWidgets,
+        dashboardHeroWidgets: nextDashboardHeroWidgets,
         feedback: initialFeedbackState,
       };
     }),
 }));
-
 
 export function resetUiStoreToSafeState() {
   useUiStore.getState().resetUi();

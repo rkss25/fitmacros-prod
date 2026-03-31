@@ -3,7 +3,8 @@ import Card from './Card';
 import Button from './Button';
 import { typography } from '../../styles/typography';
 import useFocusTrap from '../../lib/hooks/useFocusTrap';
-import { isLikelyTouchDevice } from '../../lib/ui/mobileViewport';
+
+const MOBILE_COMPOSER_BREAKPOINT_PX = 768;
 
 export default function BottomComposer({
   open = false,
@@ -115,14 +116,13 @@ export default function BottomComposer({
   );
 }
 
-
 function useAdaptiveComposerPresentation() {
   return useMemo(() => {
     if (typeof window === 'undefined') {
       return 'bottom-sheet';
     }
 
-    return isLikelyTouchDevice() ? 'bottom-sheet' : 'centered';
+    return window.innerWidth < MOBILE_COMPOSER_BREAKPOINT_PX ? 'bottom-sheet' : 'centered';
   }, []);
 }
 
