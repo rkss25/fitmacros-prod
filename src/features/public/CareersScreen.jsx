@@ -1,6 +1,6 @@
 import ContentPageScreen from '../../components/layout/ContentPageScreen';
-import { pageContent } from './pageContent';
+import { getPublicPageContent } from './publicContentRuntime';
 
 export default function CareersScreen() {
-  return <ContentPageScreen {...pageContent.careers} />;
+  return <ContentPageScreen {...getPublicPageContent('careers')} />;
 }

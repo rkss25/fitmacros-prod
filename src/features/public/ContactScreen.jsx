@@ -1,6 +1,6 @@
 import ContentPageScreen from '../../components/layout/ContentPageScreen';
-import { pageContent } from './pageContent';
+import { getPublicPageContent } from './publicContentRuntime';
 
 export default function ContactScreen() {
-  return <ContentPageScreen {...pageContent.contact} />;
+  return <ContentPageScreen {...getPublicPageContent('contact')} />;
 }

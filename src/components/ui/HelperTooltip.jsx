@@ -5,11 +5,6 @@ import { typography } from '../../styles/typography';
 const VIEWPORT_GUTTER = 8;
 const TOOLTIP_OFFSET = 8;
 
-export const PRODUCT_INLINE_HELPER_TOOLTIP_PROPS = Object.freeze({
-  size: 12,
-  align: 'right',
-  maxWidth: 220,
-});
 
 export function HelperTooltipLabel({
   text,

@@ -13,9 +13,8 @@ import Card from '../../components/ui/Card';
 import FoodEntryRow from '../../components/ui/FoodEntryRow';
 import EmptyState from '../../components/ui/EmptyState';
 import DropdownSectionHeader from '../../components/ui/DropdownSectionHeader';
-import HelperTooltip, {
-  PRODUCT_INLINE_HELPER_TOOLTIP_PROPS,
-} from '../../components/ui/HelperTooltip';
+import HelperTooltip from '../../components/ui/HelperTooltip';
+import { PRODUCT_INLINE_HELPER_TOOLTIP_PROPS } from '../../components/ui/helperTooltipConfig';
 import MealComposerForm from '../../components/ui/MealComposerForm';
 import MiniStatCard from '../../components/ui/MiniStatCard';
 import OverviewCard from '../../components/ui/OverviewCard';

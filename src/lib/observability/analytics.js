@@ -1,4 +1,5 @@
 import { runtimeConfig } from '../config/runtimeConfig';
+import { canTrackAnalytics, subscribeConsent } from '../consent/consentRuntime';
 import {
   buildBaseEventPayload,
   getAnalyticsEventDefinition,
@@ -14,6 +15,71 @@ const analyticsUserContext = {
   userId: null,
   plan: 'free',
 };
+
+const strictModeDedupWindowByKey = new Map();
+const STRICT_MODE_DUPLICATE_WINDOW_MS = 150;
+
+const GA_MEASUREMENT_ID = 'G-54LSJNHQSG';
+const GA_SCRIPT_ID = 'fitmacros-ga4-script';
+const GA_RUNTIME_CONFIGURED_KEY = '__fitmacrosGaRuntimeConfigured';
+
+function ensureGtagRuntime() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return;
+  }
+
+  window.dataLayer = window.dataLayer || [];
+
+  if (typeof window.gtag !== 'function') {
+    window.gtag = function gtag() {
+      window.dataLayer.push(arguments);
+    };
+  }
+
+  if (!window[GA_RUNTIME_CONFIGURED_KEY]) {
+    window.gtag('js', new Date());
+    window.gtag('config', GA_MEASUREMENT_ID, {
+      send_page_view: false,
+      debug_mode: isGaDebugModeEnabled(),
+    });
+    window[GA_RUNTIME_CONFIGURED_KEY] = true;
+  }
+
+  if (!document.getElementById(GA_SCRIPT_ID)) {
+    const script = document.createElement('script');
+    script.id = GA_SCRIPT_ID;
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+    document.head.appendChild(script);
+  }
+}
+
+function syncGaRuntimeWithConsent() {
+  if (typeof window === 'undefined') {
+    return;
+  }
+
+  const analyticsAllowed = canTrackAnalytics();
+  window[`ga-disable-${GA_MEASUREMENT_ID}`] = !analyticsAllowed;
+
+  if (analyticsAllowed) {
+    ensureGtagRuntime();
+  }
+}
+
+if (typeof window !== 'undefined') {
+  syncGaRuntimeWithConsent();
+  subscribeConsent(() => {
+    syncGaRuntimeWithConsent();
+  });
+}
+const strictModeDedupableEventNames = new Set([
+  'page_view',
+  'landing_view',
+  'history_viewed',
+  'insights_opened',
+  'premium_viewed',
+]);
 
 function isPlainObject(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -86,8 +152,43 @@ function buildGaEventPayload(cleanedPayload = {}) {
   return cleanAnalyticsValue(gaPayload) || {};
 }
 
+function buildStrictModeDedupKey(name, payload = {}) {
+  if (!strictModeDedupableEventNames.has(name)) {
+    return '';
+  }
+
+  const pathname = payload?.pathname || '';
+  const routeGroup = payload?.routeGroup || '';
+
+  return `${name}:${pathname}:${routeGroup}`;
+}
+
+function shouldSuppressImmediateDuplicateEvent(name, payload = {}) {
+  const dedupKey = buildStrictModeDedupKey(name, payload);
+
+  if (!dedupKey) {
+    return false;
+  }
+
+  const now = Date.now();
+  const lastTrackedAt = strictModeDedupWindowByKey.get(dedupKey);
+
+  strictModeDedupWindowByKey.set(dedupKey, now);
+
+  return (
+    typeof lastTrackedAt === 'number' &&
+    now - lastTrackedAt < STRICT_MODE_DUPLICATE_WINDOW_MS
+  );
+}
+
 function publishGtagEvent(name, payload) {
-  if (typeof window === 'undefined' || typeof window.gtag !== 'function') {
+  if (typeof window === 'undefined') {
+    return;
+  }
+
+  ensureGtagRuntime();
+
+  if (typeof window.gtag !== 'function') {
     return;
   }
 
@@ -117,7 +218,16 @@ export function trackEvent(name, payload = {}) {
     return null;
   }
 
+  if (!canTrackAnalytics()) {
+    return null;
+  }
+
   const cleanedPayload = cleanAnalyticsValue(payload) || {};
+
+  if (shouldSuppressImmediateDuplicateEvent(name, cleanedPayload)) {
+    return null;
+  }
+
   const eventDefinition = getAnalyticsEventDefinition(name);
   const event = cleanAnalyticsValue({
     name,

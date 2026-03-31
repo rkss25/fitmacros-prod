@@ -98,6 +98,7 @@ Public utility routes must provide:
 - unique description
 - canonical URL
 - noindex robots directive
+- no Open Graph or Twitter metadata
 
 Protected routes must provide:
 - route-specific title for browser context
@@ -105,6 +106,12 @@ Protected routes must provide:
 - noindex, nofollow, noarchive robots directive
 - no canonical tag
 - no social tags
+
+Unknown or fallback routes must provide:
+- noindex, nofollow robots directive
+- no canonical tag
+- no Open Graph or Twitter metadata
+- immediate resolver cleanup back to canonical public entry for logged-out users
 
 ## Source-of-truth design
 

@@ -5,10 +5,8 @@ import FieldGrid from '../../../components/ui/FieldGrid';
 import FormField from '../../../components/ui/FormField';
 import Button from '../../../components/ui/Button';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
-import {
-  HelperTooltipLabel,
-  PRODUCT_INLINE_HELPER_TOOLTIP_PROPS,
-} from '../../../components/ui/HelperTooltip';
+import { HelperTooltipLabel } from '../../../components/ui/HelperTooltip';
+import { PRODUCT_INLINE_HELPER_TOOLTIP_PROPS } from '../../../components/ui/helperTooltipConfig';
 import { TabButton, Tabs } from '../../../components/ui/Tabs';
 import {
   lockedFieldControlStyle,

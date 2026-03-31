@@ -14,12 +14,32 @@ function getManualChunkName(id) {
     return 'react-vendor';
   }
 
-  if (id.includes('/node_modules/firebase/')) {
+  if (
+    id.includes('/node_modules/firebase/') ||
+    id.includes('/node_modules/@firebase/') ||
+    id.includes('/node_modules/@grpc/') ||
+    id.includes('/node_modules/idb/')
+  ) {
     return 'firebase-vendor';
   }
 
   if (id.includes('/node_modules/lucide-react/')) {
     return 'icons-vendor';
+  }
+
+  if (
+    id.includes('/node_modules/recharts/') ||
+    id.includes('/node_modules/victory-vendor/') ||
+    id.includes('/node_modules/d3-') ||
+    id.includes('/node_modules/internmap/') ||
+    id.includes('/node_modules/react-smooth/') ||
+    id.includes('/node_modules/reduce-css-calc/')
+  ) {
+    return 'charts-vendor';
+  }
+
+  if (id.includes('/node_modules/zustand/')) {
+    return 'state-vendor';
   }
 
   return 'vendor';
@@ -49,5 +69,3 @@ export default defineConfig({
     },
   },
 });
-
-// FILE: /vite.config.js

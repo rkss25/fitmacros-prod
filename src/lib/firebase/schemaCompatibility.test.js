@@ -11,9 +11,15 @@ import {
 
 describe('schemaCompatibility', () => {
   it('normalizes user preferences safely', () => {
-    expect(normalizeUserPreferencesForRead()).toEqual({ unitSystem: 'metric' });
+    expect(normalizeUserPreferencesForRead()).toEqual({
+      unitSystem: 'metric',
+      heroWidgets: null,
+      highlightWidgets: null,
+    });
     expect(normalizeUserPreferencesForRead({ unitSystem: 'imperial' })).toEqual({
       unitSystem: 'imperial',
+      heroWidgets: null,
+      highlightWidgets: null,
     });
   });
 
@@ -127,7 +133,11 @@ describe('schemaCompatibility', () => {
     expect(result.displayName).toBe('FitMacros User');
     expect(result.photoURL).toBe('https://example.com/avatar.png');
     expect(result.onboardingCompleted).toBe(true);
-    expect(result.preferences).toEqual({ unitSystem: 'imperial' });
+    expect(result.preferences).toEqual({
+      unitSystem: 'imperial',
+      heroWidgets: null,
+      highlightWidgets: null,
+    });
     expect(result.profile?.sex).toBe('male');
     expect(result.activeTarget?.targetId).toBe('target_1');
     expect(result.schemaVersion).toBe(1);

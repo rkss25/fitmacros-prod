@@ -44,32 +44,8 @@
     />
     <title>Macro and calorie tracking built for consistency - fitmacros</title>
 
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-54LSJNHQSG"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-
-      function isGaDebugModeEnabled() {
-        const hostname = window.location?.hostname || '';
-        const search = window.location?.search || '';
-
-        return (
-          hostname === 'localhost' ||
-          hostname === '127.0.0.1' ||
-          hostname.startsWith('staging.') ||
-          search.includes('ga_debug=1')
-        );
-      }
-
-      window.gtag = window.gtag || gtag;
-      window.gtag('js', new Date());
-      window.gtag('config', 'G-54LSJNHQSG', {
-        send_page_view: false,
-        debug_mode: isGaDebugModeEnabled(),
-      });
-    </script>
+    
+    
   </head>
   <body>
     <div id="root"></div>

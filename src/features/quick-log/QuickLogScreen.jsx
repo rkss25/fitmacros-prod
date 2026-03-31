@@ -3,9 +3,8 @@ import { ArrowUpDown, Check, Plus } from 'lucide-react';
 
 import Card from '../../components/ui/Card';
 import DropdownSectionHeader from '../../components/ui/DropdownSectionHeader';
-import HelperTooltip, {
-  PRODUCT_INLINE_HELPER_TOOLTIP_PROPS,
-} from '../../components/ui/HelperTooltip';
+import HelperTooltip from '../../components/ui/HelperTooltip';
+import { PRODUCT_INLINE_HELPER_TOOLTIP_PROPS } from '../../components/ui/helperTooltipConfig';
 import AsyncIconActionButton from '../../components/ui/AsyncIconActionButton';
 import EmptyState from '../../components/ui/EmptyState';
 import AutoLogIndicator from '../../components/ui/AutoLogIndicator';

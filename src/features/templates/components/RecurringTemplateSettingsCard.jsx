@@ -2,9 +2,8 @@ import { useEffect, useRef } from 'react';
 
 import CompactDayOfWeekSelector from '../../../components/ui/CompactDayOfWeekSelector';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
-import HelperTooltip, {
-  PRODUCT_INLINE_HELPER_TOOLTIP_PROPS,
-} from '../../../components/ui/HelperTooltip';
+import HelperTooltip from '../../../components/ui/HelperTooltip';
+import { PRODUCT_INLINE_HELPER_TOOLTIP_PROPS } from '../../../components/ui/helperTooltipConfig';
 import {
   formFieldBlockStyle,
   formFieldLabelStyle,

@@ -114,10 +114,6 @@ export const DEFAULT_ACTIVE_HIGHLIGHT_WIDGET_IDS = Object.freeze(
   HIGHLIGHT_WIDGET_CATALOG.map((widget) => widget.id)
 );
 
-const MINIMUM_ACTIVE_HIGHLIGHT_WIDGET_IDS = Object.freeze([
-  DEFAULT_ACTIVE_HIGHLIGHT_WIDGET_IDS[0],
-]);
-
 const WIDGET_LOOKUP = new Map(
   HIGHLIGHT_WIDGET_CATALOG.map((widget) => [widget.id, widget])
 );
@@ -147,7 +143,7 @@ export function sanitizeActiveHighlightWidgetIds(ids) {
     }
   }
 
-  return uniqueIds.length ? uniqueIds : [...MINIMUM_ACTIVE_HIGHLIGHT_WIDGET_IDS];
+  return uniqueIds.length ? uniqueIds : [...DEFAULT_ACTIVE_HIGHLIGHT_WIDGET_IDS];
 }
 
 export function getHighlightWidgetCatalog() {
@@ -328,8 +324,8 @@ export function createMacroSplitHighlightWidget(widget, totals = {}) {
       borderColor: 'color-mix(in srgb, var(--text-muted-ui) 14%, var(--divider))',
     },
     chartSegments,
-    detailLine: `${percentages.protein}% P • ${percentages.carbs}% C • ${percentages.fat}% F`,
-    summaryLine: `${formatCompactNumber(totalCalories)} kcal`,
+    detailLine: `${percentages.protein}% P • ${percentages.carbs}% C`,
+    summaryLine: `${percentages.fat}% F • ${formatCompactNumber(totalCalories)} kcal`,
   };
 }
 

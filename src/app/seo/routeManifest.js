@@ -98,10 +98,7 @@ function createUtilityRoute({
     robots,
     xRobotsTag,
     publicScreen,
-    social: {
-      card: 'summary',
-      ogType: 'website',
-    },
+    social: null,
   };
 }
 
@@ -307,12 +304,9 @@ export function getFallbackMetadata() {
     routeRole: 'unknown',
     title: SITE_NAME,
     description: DEFAULT_DESCRIPTION,
-    canonicalUrl: getCanonicalUrl('/'),
-    robots: 'noindex, follow',
+    canonicalUrl: '',
+    robots: 'noindex, nofollow',
     indexable: false,
-    social: {
-      card: 'summary',
-      ogType: 'website',
-    },
+    social: null,
   };
 }

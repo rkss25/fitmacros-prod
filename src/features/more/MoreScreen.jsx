@@ -1,4 +1,5 @@
 import { Activity, ChevronRight, CircleHelp, Crown, FileText, Info, LifeBuoy, LogOut, Mail, MessageSquare, Moon, Shield, Sparkles, Sun, Trash2, UserRound, UtensilsCrossed } from 'lucide-react';
+import { useState } from 'react';
 import { createTextStyle } from '../../styles/typography';
 
 import Card from '../../components/ui/Card';
@@ -7,29 +8,37 @@ import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import TermsScreen from '../legal/TermsScreen';
 import PrivacyScreen from '../legal/PrivacyScreen';
 import InfoPageScreen from '../public/InfoPageScreen';
-import { infoPages } from '../public/infoPages';
+import { getPublicInfoPage } from '../public/publicContentRuntime';
 import { featureKeys } from '../../domain/features';
 import { useFeatureAllowed } from '../../stores/billingStore.selectors';
 import { useAuthStore } from '../../stores/authStore';
 import { useUiStore } from '../../stores/uiStore';
 import { reportError } from '../../lib/observability/errorReporter';
+import ConsentPreferencesSheet from '../../components/consent/ConsentPreferencesSheet';
+
+const renderMoreInfoPage = (pageKey, props) => {
+  const page = getPublicInfoPage(pageKey);
+
+  return page ? <InfoPageScreen page={page} {...props} /> : null;
+};
 
 const moreScreens = {
-  about: { render: (props) => <InfoPageScreen page={infoPages.about} {...props} /> },
-  contact: { render: (props) => <InfoPageScreen page={infoPages.contact} {...props} /> },
-  support: { render: (props) => <InfoPageScreen page={infoPages.support} {...props} /> },
-  careers: { render: (props) => <InfoPageScreen page={infoPages.careers} {...props} /> },
-  faq: { render: (props) => <InfoPageScreen page={infoPages.faq} {...props} /> },
-  troubleshooting: { render: (props) => <InfoPageScreen page={infoPages.troubleshooting} {...props} /> },
-  'delete-account': { render: (props) => <InfoPageScreen page={infoPages['delete-account']} {...props} /> },
-  status: { render: (props) => <InfoPageScreen page={infoPages.status} {...props} /> },
-  feedback: { render: (props) => <InfoPageScreen page={infoPages.feedback} {...props} /> },
-  cookies: { render: (props) => <InfoPageScreen page={infoPages.cookies} {...props} /> },
+  about: { render: (props) => renderMoreInfoPage('about', props) },
+  contact: { render: (props) => renderMoreInfoPage('contact', props) },
+  support: { render: (props) => renderMoreInfoPage('support', props) },
+  careers: { render: (props) => renderMoreInfoPage('careers', props) },
+  faq: { render: (props) => renderMoreInfoPage('faq', props) },
+  troubleshooting: { render: (props) => renderMoreInfoPage('troubleshooting', props) },
+  'delete-account': { render: (props) => renderMoreInfoPage('delete-account', props) },
+  status: { render: (props) => renderMoreInfoPage('status', props) },
+  feedback: { render: (props) => renderMoreInfoPage('feedback', props) },
+  cookies: { render: (props) => renderMoreInfoPage('cookies', props) },
   terms: { render: (props) => <TermsScreen {...props} /> },
   privacy: { render: (props) => <PrivacyScreen {...props} /> },
 };
 
 export default function MoreScreen() {
+  const [consentPreferencesOpen, setConsentPreferencesOpen] = useState(false);
   const logout = useAuthStore((state) => state.logout);
   const theme = useUiStore((state) => state.theme);
   const toggleTheme = useUiStore((state) => state.toggleTheme);
@@ -133,7 +142,7 @@ export default function MoreScreen() {
               <MenuRow icon={<MessageSquare size={15} strokeWidth={2.1} />} label="Feedback" onClick={() => openMoreContextScreen('feedback')} />
               <MenuRow icon={<FileText size={15} strokeWidth={2.1} />} label="Terms of Service" onClick={() => openMoreContextScreen('terms')} />
               <MenuRow icon={<Shield size={15} strokeWidth={2.1} />} label="Privacy Policy" onClick={() => openMoreContextScreen('privacy')} />
-              <MenuRow icon={<Shield size={15} strokeWidth={2.1} />} label="Cookie Preferences" onClick={() => openMoreContextScreen('cookies')} hideDivider />
+              <MenuRow icon={<Shield size={15} strokeWidth={2.1} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} hideDivider />
             </div>
           </Card>
 
@@ -152,6 +161,10 @@ export default function MoreScreen() {
       </div>
 
       {premiumPromptModal}
+      <ConsentPreferencesSheet
+        open={consentPreferencesOpen}
+        onClose={() => setConsentPreferencesOpen(false)}
+      />
     </section>
   );
 }

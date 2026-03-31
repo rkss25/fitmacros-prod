@@ -89,11 +89,12 @@ export function applyDocumentMetadata(metadata) {
   upsertMeta({ name: 'robots', content: metadata.robots || '' });
   upsertMeta({ name: 'googlebot', content: metadata.robots || '' });
 
+  upsertLink({ rel: 'canonical', href: metadata.canonicalUrl || '' });
+
   const shouldRenderSocial = Boolean(metadata.social && metadata.canonicalUrl);
 
   if (!shouldRenderSocial) {
     clearSocialMetadata();
-    upsertLink({ rel: 'canonical', href: '' });
     return;
   }
 
@@ -108,6 +109,4 @@ export function applyDocumentMetadata(metadata) {
   upsertMeta({ property: 'og:description', content: metadata.description || '' });
   upsertMeta({ property: 'og:url', content: metadata.canonicalUrl || '' });
   upsertMeta({ property: 'og:image', content: metadata.social.ogImageUrl || '' });
-
-  upsertLink({ rel: 'canonical', href: metadata.canonicalUrl || '' });
 }

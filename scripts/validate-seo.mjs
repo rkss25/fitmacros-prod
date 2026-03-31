@@ -8,6 +8,7 @@ import {
   NOINDEX_PUBLIC_ROUTES,
   PROTECTED_ROUTES,
   PUBLIC_ROUTE_SCREEN_MAP,
+  getFallbackMetadata,
   seoRouteManifest,
 } from '../src/app/seo/routeManifest.js';
 import { appRouteByTab } from '../src/app/routes.config.js';
@@ -78,6 +79,24 @@ for (const route of INDEXABLE_PUBLIC_ROUTES) {
 for (const route of [...NOINDEX_PUBLIC_ROUTES, ...PROTECTED_ROUTES]) {
   assert(!route.includeInSitemap, `Noindex route ${route.path} must not be included in sitemap.`);
 }
+
+for (const route of NOINDEX_PUBLIC_ROUTES) {
+  assert(route.social === null, `Noindex public route ${route.path} must not emit social metadata.`);
+  assert(route.canonicalUrl, `Noindex public route ${route.path} must keep a canonical URL.`);
+}
+
+for (const route of PROTECTED_ROUTES) {
+  assert(route.social === null, `Protected route ${route.path} must not emit social metadata.`);
+  assert(!route.canonicalUrl, `Protected route ${route.path} must not emit a canonical URL.`);
+}
+
+const fallbackMetadata = getFallbackMetadata();
+assert(!fallbackMetadata.canonicalUrl, 'Fallback metadata must not emit a canonical URL.');
+assert(fallbackMetadata.social === null, 'Fallback metadata must not emit social metadata.');
+assert(
+  fallbackMetadata.robots === 'noindex, nofollow',
+  'Fallback metadata must remain noindex, nofollow.'
+);
 
 const indexHtml = await fs.readFile(path.join(repoRoot, 'index.html'), 'utf8');
 const homeRoute = INDEXABLE_PUBLIC_ROUTES.find((route) => route.path === '/');

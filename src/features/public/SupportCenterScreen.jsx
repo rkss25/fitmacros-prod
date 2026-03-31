@@ -1,6 +1,6 @@
 import ContentPageScreen from '../../components/layout/ContentPageScreen';
-import { pageContent } from './pageContent';
+import { getPublicPageContent } from './publicContentRuntime';
 
 export default function SupportCenterScreen() {
-  return <ContentPageScreen {...pageContent.support} />;
+  return <ContentPageScreen {...getPublicPageContent('support')} />;
 }

@@ -16,7 +16,7 @@ const sections = [
   },
   {
     title: '4. Analytics and diagnostics',
-    body: 'The application may collect lightweight analytics, diagnostics, and operational telemetry to improve performance, detect failures, and maintain release quality. We aim to keep this proportionate to operating the product responsibly.',
+    body: 'fitmacros keeps non-essential analytics off until you explicitly allow them through Cookie Preferences. Necessary operational storage remains enabled so the product can authenticate, preserve core state, and run safely.',
   },
   {
     title: '5. Security controls',

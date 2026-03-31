@@ -9,7 +9,7 @@ import {
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import PublicBackButton from '../../components/layout/PublicBackButton';
-import { companyLinks, legalLinks, socialLinks } from './publicContent';
+import { getPublicFooterContent } from './publicContentRuntime';
 
 const socialIconMap = {
   Instagram,
@@ -33,6 +33,7 @@ export default function PublicPageLayout({
 }) {
   const currentPath = typeof window === 'undefined' ? '/' : window.location.pathname || '/';
   const showBackButton = currentPath !== '/';
+  const { companyLinks, legalLinks, socialLinks } = getPublicFooterContent();
 
   return (
     <div style={pageStyle}>

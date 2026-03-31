@@ -3,6 +3,14 @@ export const analyticsEvents = {
   appBootstrapped: 'app_bootstrapped',
   pageViewed: 'page_view',
   landingViewed: 'landing_view',
+  loginViewed: 'login_viewed',
+  dashboardViewed: 'dashboard_viewed',
+  quickLogOpened: 'quick_log_opened',
+  moreOpened: 'more_opened',
+  templatesViewed: 'templates_viewed',
+  profileViewed: 'profile_viewed',
+  notificationsViewed: 'notifications_viewed',
+  projectionSimulatorOpened: 'projection_simulator_opened',
   authInitialized: 'auth_initialized',
   loginStarted: 'login_started',
   loginSucceeded: 'login_succeeded',
@@ -98,6 +106,64 @@ export const analyticsEventDefinitions = Object.freeze({
     {
       owner: 'public web',
       category: 'acquisition',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.loginViewed]: createEventDefinition(analyticsEvents.loginViewed, {
+    owner: 'auth',
+    category: 'acquisition',
+    destinations: observabilityAndGa4,
+  }),
+  [analyticsEvents.dashboardViewed]: createEventDefinition(
+    analyticsEvents.dashboardViewed,
+    {
+      owner: 'dashboard',
+      category: 'engagement',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.quickLogOpened]: createEventDefinition(
+    analyticsEvents.quickLogOpened,
+    {
+      owner: 'quick log',
+      category: 'engagement',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.moreOpened]: createEventDefinition(analyticsEvents.moreOpened, {
+    owner: 'more',
+    category: 'engagement',
+    destinations: observabilityAndGa4,
+  }),
+  [analyticsEvents.templatesViewed]: createEventDefinition(
+    analyticsEvents.templatesViewed,
+    {
+      owner: 'templates',
+      category: 'engagement',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.profileViewed]: createEventDefinition(
+    analyticsEvents.profileViewed,
+    {
+      owner: 'profile',
+      category: 'engagement',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.notificationsViewed]: createEventDefinition(
+    analyticsEvents.notificationsViewed,
+    {
+      owner: 'notifications',
+      category: 'engagement',
+      destinations: observabilityAndGa4,
+    }
+  ),
+  [analyticsEvents.projectionSimulatorOpened]: createEventDefinition(
+    analyticsEvents.projectionSimulatorOpened,
+    {
+      owner: 'projection simulator',
+      category: 'engagement',
       destinations: observabilityAndGa4,
     }
   ),

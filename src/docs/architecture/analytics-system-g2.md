@@ -5,7 +5,7 @@ Implement a centralized growth analytics layer on top of the existing observabil
 
 ## Current verified outcome
 - Source of truth for tracking remains the centralized analytics module.
-- GA4 is already wired in `index.html` using the live staging measurement ID `G-54LSJNHQSG`.
+- GA4 remains the primary analytics destination, but runtime bootstrap is now consent-aware and is initialized only after analytics consent is granted.
 - DebugView is enabled automatically for local and staging sessions so verification does not depend on console hacks.
 - Internal startup and operational-readiness telemetry remains captured in observability, but no longer pollutes GA4 business reporting.
 
@@ -21,8 +21,8 @@ The centralized analytics module now splits event delivery by destination:
 - **Observability + GA4** for acquisition, activation, engagement, retention, and monetization events that answer business questions.
 
 ## GA4 bootstrap
-- Measurement ID wired in `index.html`: `G-54LSJNHQSG`
-- Script is async and initialized once.
+- Measurement ID remains `G-54LSJNHQSG`.
+- Script injection is now handled centrally inside `src/lib/observability/analytics.js` after analytics consent is granted.
 - Route and product events are dispatched through `trackEvent(eventName, payload)` only.
 - `debug_mode` is automatically enabled for:
   - `localhost`
@@ -36,6 +36,14 @@ The centralized analytics module now splits event delivery by destination:
 |---|---|---|---|---|---|
 | `page_view` | Browser route changes to a new pathname | `pathname`, `authenticated`, `routeGroup` | app shell | GA4 + observability | Understand page traffic and route mix |
 | `landing_view` | Landing screen mounts | `pathname` | public web | GA4 + observability | Measure homepage traffic quality |
+| `login_viewed` | Login route becomes active | `pathname` | auth | GA4 + observability | Measure sign-in entry traffic |
+| `dashboard_viewed` | Today route becomes active | `pathname` | dashboard | GA4 + observability | Measure core daily usage entry |
+| `quick_log_opened` | Quick Log route becomes active | `pathname` | quick log | GA4 + observability | Measure fast-log feature reach |
+| `more_opened` | More route becomes active | `pathname` | more | GA4 + observability | Measure utility/settings navigation |
+| `templates_viewed` | Templates route becomes active | `pathname` | templates | GA4 + observability | Measure reusable-meal browsing |
+| `profile_viewed` | Profile route becomes active | `pathname` | profile | GA4 + observability | Measure profile/settings reach |
+| `notifications_viewed` | Notifications route becomes active | `pathname` | notifications | GA4 + observability | Measure notification center usage |
+| `projection_simulator_opened` | Projection Simulator route becomes active | `pathname` | projection simulator | GA4 + observability | Measure planning-tool usage |
 | `signup_completed` | Google auth bootstrap creates the first user profile document | `provider` | auth/profile | GA4 + observability | Measure first-time acquisition conversion |
 | `onboarding_completed` | Onboarding completion write succeeds | `completed` | profile/onboarding | GA4 + observability | Measure onboarding completion rate |
 | `first_macro_logged` | First successful food log when no prior logged day exists in hydrated history state | `dayId`, `entryId`, `entryCount`, `source` | daily log | GA4 + observability | Measure first-value activation |
@@ -66,8 +74,14 @@ The centralized analytics module now splits event delivery by destination:
 
 ## Notes and guardrails
 - Page views are deduped per pathname in the app shell hook so auth hydration does not emit duplicate route events.
-- Mount-driven screen business events (`landing_view`, `history_viewed`, `insights_opened`, `premium_viewed`) use `src/lib/hooks/useScreenViewEvent.js`, which suppresses only the immediate React StrictMode remount duplicate for the same screen key.
+- Existing mount-driven screen business events (`landing_view`, `history_viewed`, `insights_opened`, `premium_viewed`) remain in their dedicated surfaces.
+- Additional route-driven coverage for `/login`, `/today`, `/quick-log`, `/more`, `/templates`, `/profile`, `/notifications`, and `/projection-simulator` is emitted centrally from `src/lib/hooks/useAnalyticsContext.js` so screen coverage improves without touching UI components.
 - Logging milestone events are emitted from the store after state reconciliation, not from button clicks.
 - `purchase_completed` is only emitted when the Stripe return flow confirms the premium entitlement, not when checkout opens.
 - `checkout_started` is reserved for real checkout entry only; opening the billing portal is tracked separately.
 - The centralized analytics module strips `userId`, `occurredAt`, and internal bookkeeping fields from GA4 payloads.
+
+
+## G3 update
+- Starting in G3, `trackEvent(...)` is consent-gated. No non-essential analytics event is emitted before explicit analytics consent is granted.
+- The consent model lives in `src/lib/consent/*`, while the analytics API surface remains stable for stores and shared hooks.

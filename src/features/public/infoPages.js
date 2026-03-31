@@ -177,12 +177,16 @@ export const infoPages = {
       'fitmacros may use storage and technical preferences needed to support the web experience.',
     sections: [
       {
-        title: 'Essential preferences',
-        body: 'Certain local preferences may be used to support themes, interface state, or operational continuity where appropriate for the product experience.',
+        title: 'Necessary storage',
+        body: 'fitmacros always keeps necessary storage enabled so authentication continuity, premium state, interface preferences, and core product flows can operate reliably.',
       },
       {
-        title: 'Product operations',
-        body: 'Technical storage may also support diagnostics, authentication continuity, or other operational needs necessary to run the web application responsibly.',
+        title: 'Analytics controls',
+        body: 'Non-essential analytics stays off until you explicitly allow it. Once enabled, analytics may measure route activity and feature usage so fitmacros can improve product quality responsibly.',
+      },
+      {
+        title: 'How to change your choice',
+        body: 'You can reopen Cookie Preferences later from the More screen inside the app. Changes apply to future analytics decisions from that point onward.',
       },
     ],
   },

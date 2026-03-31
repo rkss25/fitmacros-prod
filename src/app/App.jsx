@@ -6,13 +6,14 @@ import TermsScreen from '../features/legal/TermsScreen';
 import PrivacyScreen from '../features/legal/PrivacyScreen';
 import PublicChrome from '../components/layout/PublicChrome';
 import InfoPageScreen from '../features/public/InfoPageScreen';
-import { infoPages } from '../features/public/infoPages';
+import { getPublicInfoPage } from '../features/public/publicContentRuntime';
 import CenteredLoader from '../components/ui/CenteredLoader';
 import AppShell from '../components/layout/AppShell';
 import GlobalFeedbackLayer from '../components/ui/GlobalFeedbackLayer';
 import NetworkStatusBanner from '../components/system/NetworkStatusBanner';
 import ScreenCrashBoundary from '../components/system/ScreenCrashBoundary';
 import RuntimeFallbackScreen from '../components/system/RuntimeFallbackScreen';
+import ConsentBanner from '../components/consent/ConsentBanner';
 
 import {
   useAuthError,
@@ -232,8 +233,10 @@ export default function App() {
     }
 
     // Info pages — no action button
-    if (screenKey && infoPages[screenKey]) {
-      return <InfoPageScreen page={infoPages[screenKey]} />;
+    const infoPage = screenKey ? getPublicInfoPage(screenKey) : null;
+
+    if (infoPage) {
+      return <InfoPageScreen page={infoPage} />;
     }
 
     // Root / → full landing page
@@ -265,6 +268,7 @@ export default function App() {
         />
         <NetworkStatusBanner />
         <GlobalFeedbackLayer />
+        <ConsentBanner />
       </>
     );
   }
@@ -275,6 +279,7 @@ export default function App() {
         <CenteredLoader fullScreen />
         <NetworkStatusBanner />
         <GlobalFeedbackLayer />
+        <ConsentBanner />
       </>
     );
   }
@@ -315,6 +320,7 @@ export default function App() {
         </ScreenCrashBoundary>
         <NetworkStatusBanner />
         <GlobalFeedbackLayer />
+        <ConsentBanner />
       </>
     );
   }
@@ -334,6 +340,7 @@ export default function App() {
         </ScreenCrashBoundary>
         <NetworkStatusBanner />
         <GlobalFeedbackLayer />
+        <ConsentBanner />
       </>
     );
   }
@@ -369,6 +376,7 @@ export default function App() {
       ) : null}
 
       <GlobalFeedbackLayer />
+      <ConsentBanner />
     </>
   );
 }

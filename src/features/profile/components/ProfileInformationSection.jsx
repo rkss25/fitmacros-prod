@@ -1,8 +1,6 @@
 import { typography } from '../../../styles/typography';
-import {
-  HelperTooltipLabel,
-  PRODUCT_INLINE_HELPER_TOOLTIP_PROPS,
-} from '../../../components/ui/HelperTooltip';
+import { HelperTooltipLabel } from '../../../components/ui/HelperTooltip';
+import { PRODUCT_INLINE_HELPER_TOOLTIP_PROPS } from '../../../components/ui/helperTooltipConfig';
 import { ProfileActionBar, ProfileActionButton } from './ProfileActionBar';
 import {
   ProfileControl,

@@ -1,6 +1,5 @@
-import HelperTooltip, {
-  PRODUCT_INLINE_HELPER_TOOLTIP_PROPS,
-} from './HelperTooltip';
+import HelperTooltip from './HelperTooltip';
+import { PRODUCT_INLINE_HELPER_TOOLTIP_PROPS } from './helperTooltipConfig';
 import ComposerActionBar from './ComposerActionBar';
 import MacroSplitPreview from './MacroSplitPreview';
 import { typography } from '../../styles/typography';
