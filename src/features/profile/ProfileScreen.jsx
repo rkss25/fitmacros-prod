@@ -835,9 +835,6 @@ const workspaceTitleStyle = sectionTitleTextStyle;
 
 const workspaceDescriptionStyle = sectionDescriptionTextStyle;
 
-const workspaceActionsWrapStyle = {
-  flexShrink: 0,
-};
 
 const workspaceBodyStyle = {
   ...sectionBlockLayoutStyle,

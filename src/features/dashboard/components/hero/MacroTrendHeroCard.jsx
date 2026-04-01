@@ -13,6 +13,7 @@ import Card from '../../../../components/ui/Card';
 import { toIsoDayKey } from '../../../../lib/utils/date';
 import {
   buildLocalLastSevenDayKeys,
+  buildSmartRangeDays,
   getHeroTitleIcon,
   HERO_CHART_FRAME_HEIGHT,
   heroCardStyles,
@@ -39,23 +40,24 @@ function buildTrendData(historyDays = []) {
   });
 }
 
-function TrendTooltip({ active, payload, label }) {
+function TrendTooltip({ active, payload }) {
   if (!active || !payload?.length) return null;
 
+  const pt      = payload[0]?.payload;
   const protein = payload.find((item) => item.dataKey === 'protein')?.value ?? 0;
-  const carbs = payload.find((item) => item.dataKey === 'carbs')?.value ?? 0;
-  const fat = payload.find((item) => item.dataKey === 'fat')?.value ?? 0;
-  const total = protein + carbs + fat;
+  const carbs   = payload.find((item) => item.dataKey === 'carbs')?.value ?? 0;
+  const fat     = payload.find((item) => item.dataKey === 'fat')?.value ?? 0;
+  const total   = protein + carbs + fat;
 
   return (
     <div style={tooltipStyle}>
-      <div style={tooltipLabelStyle}>{label}</div>
+      <div style={tooltipLabelStyle}>{pt?.tooltipLabel || pt?.dayId || ''}</div>
       {total > 0 ? (
         <>
           <TooltipRow color={DASHBOARD_CHART_COLORS.protein} label="PROTEIN" value={`${protein} kcal`} />
           <TooltipRow color={DASHBOARD_CHART_COLORS.carbs} label="CARBS" value={`${carbs} kcal`} />
           <TooltipRow color={DASHBOARD_CHART_COLORS.fat} label="FAT" value={`${fat} kcal`} />
-          <div style={tooltipTotalStyle}>{total} kcal total</div>
+          <div style={tooltipTotalStyle}>{total} kcal</div>
         </>
       ) : (
         <div style={tooltipNoDataStyle}>No data</div>
@@ -74,11 +76,29 @@ function TooltipRow({ color, label, value }) {
   );
 }
 
+function buildSmartTrendData(historyDays = []) {
+  // buildSmartRangeDays returns all raw days — each with label (sparse) and tooltipLabel (always full date)
+  return buildSmartRangeDays(historyDays, 0).map((day) => ({
+    dayId:        day.dayId,
+    label:        day.label,
+    tooltipLabel: day.tooltipLabel,
+    protein:      Math.round(day.proteinG * KCAL_PER_GRAM.protein),
+    carbs:        Math.round(day.carbsG   * KCAL_PER_GRAM.carbs),
+    fat:          Math.round(day.fatG     * KCAL_PER_GRAM.fat),
+  }));
+}
+
 export default function MacroTrendHeroCard({
   historyDays = [],
   animationKey = 0,
+  mode = 'week', // 'week' = fixed 7-day window (Today); 'range' = full historyDays with smart labels (Insights)
 }) {
-  const data = useMemo(() => buildTrendData(historyDays), [historyDays]);
+  const data = useMemo(
+    () => mode === 'range'
+      ? buildSmartTrendData(historyDays)
+      : buildTrendData(historyDays),
+    [historyDays, mode],
+  );
 
   const today = data[data.length - 1] || { protein: 0, carbs: 0, fat: 0 };
   const todayTotal = today.protein + today.carbs + today.fat;
@@ -109,7 +129,7 @@ export default function MacroTrendHeroCard({
           <AreaChart
             key={animationKey}
             data={data}
-            margin={{ top: 8, right: 4, left: -30, bottom: 0 }}
+            margin={{ top: 8, right: 16, left: -30, bottom: 0 }}
           >
             <defs>
               <linearGradient id={`${chartIdBase}-protein`} x1="0" y1="0" x2="0" y2="1">
@@ -135,6 +155,7 @@ export default function MacroTrendHeroCard({
               axisLine={false}
               tickLine={false}
               interval={0}
+              padding={{ right: 12 }}
               tick={{ fontSize: 9, fontWeight: 500, fill: 'var(--text-muted)', fontFamily: 'inherit' }}
             />
             <YAxis
@@ -316,3 +337,4 @@ const tooltipNoDataStyle = {
   fontSize: '10px',
   color: 'var(--text-muted)',
 };
+

@@ -5,7 +5,6 @@ import {
   logEntryFromTemplate,
   logCustomDayEntry,
   deleteDayEntry,
-  listDailySummaries,
   listDailySummariesPage,
   reconcileAutoLogEntries,
   upsertDayAdjustment,
@@ -625,9 +624,14 @@ export const useDailyLogStore = create((set, get) => ({
       let nextCursor = null;
       let pageSize = HISTORY_PAGE_SIZE_DEFAULT;
 
+      const startDayKey = String(options?.startDayKey || '').trim() || null;
+      const endDayKey = String(options?.endDayKey || '').trim() || null;
+
       if (normalizedLimit == null) {
         const firstPage = await listDailySummariesPage(uid, {
           pageSize: HISTORY_PAGE_SIZE_DEFAULT,
+          startDayKey,
+          endDayKey,
         });
 
         normalizedDays = sortDaySummaries(firstPage.days);
@@ -637,6 +641,8 @@ export const useDailyLogStore = create((set, get) => ({
       } else {
         const page = await listDailySummariesPage(uid, {
           pageSize: normalizedLimit,
+          startDayKey,
+          endDayKey,
         });
 
         normalizedDays = sortDaySummaries(page.days);

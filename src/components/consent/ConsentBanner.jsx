@@ -1,60 +1,60 @@
 import { useState } from 'react';
 
 import Button from '../ui/Button';
-import Card from '../ui/Card';
+import BottomComposer from '../ui/BottomComposer';
 import { createTextStyle } from '../../styles/typography';
 import useConsentPreferences from '../../lib/hooks/useConsentPreferences';
+import { useAuthUser } from '../../stores/authStore.selectors';
 import ConsentPreferencesSheet from './ConsentPreferencesSheet';
 
 export default function ConsentBanner() {
   const { hasDecision, acceptAll, rejectNonEssential } = useConsentPreferences();
+  const user = useAuthUser();
   const [preferencesOpen, setPreferencesOpen] = useState(false);
 
-  if (hasDecision) {
+  if (!user || hasDecision) {
     return null;
   }
 
   return (
     <>
-      <div style={bannerWrapStyle} role="region" aria-label="Cookie consent banner">
-        <Card padding="12px" style={bannerCardStyle}>
-          <div style={bannerContentStyle}>
-            <div style={copyBlockStyle}>
-              <div style={titleStyle}>Your analytics choice is off by default</div>
-              <p style={bodyStyle}>
-                fitmacros only enables non-essential analytics after you choose. Necessary storage stays on so the web app can work reliably.
-              </p>
-            </div>
-            <div style={actionsStyle}>
-              <Button variant="ghost" onClick={() => setPreferencesOpen(true)}>Manage preferences</Button>
-              <Button variant="secondary" onClick={rejectNonEssential}>Reject non-essential</Button>
-              <Button onClick={acceptAll}>Accept all</Button>
-            </div>
+      <BottomComposer
+        open
+        onClose={() => {}}
+        title="Cookie preferences"
+        subtitle="Choose which non-essential technologies fitmacros may use on this device."
+        variant="compact"
+        width="760px"
+        zIndex={1180}
+        showCloseButton={false}
+        footer={
+          <div style={actionsStyle}>
+            <Button variant="compactUtility" onClick={() => setPreferencesOpen(true)}>
+              Manage
+            </Button>
+            <Button variant="compactUtility" onClick={rejectNonEssential}>
+              Reject
+            </Button>
+            <Button variant="compactUtility" onClick={acceptAll}>
+              Accept
+            </Button>
           </div>
-        </Card>
-      </div>
+        }
+      >
+        <div style={bannerContentStyle} role="region" aria-label="Cookie consent banner">
+          <div style={copyBlockStyle}>
+            <div style={titleStyle}>Your analytics choice is off by default</div>
+            <p style={bodyStyle}>
+              fitmacros only enables non-essential analytics after you choose. Necessary storage stays on so the web app can work reliably.
+            </p>
+          </div>
+        </div>
+      </BottomComposer>
 
       <ConsentPreferencesSheet open={preferencesOpen} onClose={() => setPreferencesOpen(false)} />
     </>
   );
 }
-
-const bannerWrapStyle = {
-  position: 'fixed',
-  right: 0,
-  bottom: 'max(12px, calc(env(safe-area-inset-bottom, 0px) + 12px))',
-  left: 0,
-  zIndex: 1180,
-  padding: '0 12px',
-  pointerEvents: 'none',
-};
-
-const bannerCardStyle = {
-  width: 'min(100%, 760px)',
-  margin: '0 auto',
-  pointerEvents: 'auto',
-  boxShadow: 'var(--shadow-md)',
-};
 
 const bannerContentStyle = {
   display: 'grid',
@@ -80,4 +80,5 @@ const actionsStyle = {
   flexWrap: 'wrap',
   gap: 8,
   justifyContent: 'flex-end',
+  alignItems: 'center',
 };

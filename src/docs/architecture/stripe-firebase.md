@@ -83,8 +83,8 @@ Receives Stripe events and updates Firestore billing state.
 
 ### Documentation
 
-- `docs/stripe-firebase-setup.md`
-- `docs/stripe-operations-runbook.md`
+- `src/docs/architecture/stripe-firebase.md`
+- `src/docs/operations/stripe-runbook.md`
 
 ## 5. Required environment variables
 

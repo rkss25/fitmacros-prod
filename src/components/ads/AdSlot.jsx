@@ -35,6 +35,7 @@ export default function AdSlot({ placementKey = '' }) {
     <AdShell
       compact={placementConfig.compact}
       minHeight={placementConfig.minHeight}
+      maxHeight={placementConfig.maxHeight}
     >
       {canRenderAdSense ? (
         <AdSenseDisplayAd
@@ -48,7 +49,11 @@ export default function AdSlot({ placementKey = '' }) {
   );
 }
 
-function AdShell({ compact = false, minHeight = 132, children }) {
+function AdShell({ compact = false, minHeight = 132, maxHeight = null, children }) {
+  const resolvedCompactHeight = compact
+    ? maxHeight || minHeight
+    : null;
+
   return (
     <section
       aria-label="Sponsored"
@@ -56,6 +61,15 @@ function AdShell({ compact = false, minHeight = 132, children }) {
         ...wrapStyle,
         ...(compact ? compactWrapStyle : null),
         minHeight,
+        ...(compact
+          ? {
+              height: resolvedCompactHeight,
+              maxHeight: resolvedCompactHeight,
+              overflow: 'hidden',
+            }
+          : maxHeight
+            ? { maxHeight }
+            : null),
       }}
     >
       {children}
@@ -102,9 +116,11 @@ function AdSenseDisplayAd({ placementKey, placementConfig }) {
       display: 'block',
       width: '100%',
       minHeight: placementConfig.minHeight || 132,
+      height: placementConfig.compact ? (placementConfig.minHeight || 132) : 'auto',
+      maxHeight: placementConfig.maxHeight || 'none',
       overflow: 'hidden',
     }),
-    [placementConfig.minHeight]
+    [placementConfig.compact, placementConfig.maxHeight, placementConfig.minHeight]
   );
 
   useEffect(() => {

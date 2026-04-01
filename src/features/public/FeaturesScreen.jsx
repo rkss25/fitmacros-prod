@@ -22,6 +22,7 @@ export default function FeaturesScreen({
   onNavigateToLogin = null,
   onNavigateToPricing = null,
   primaryLabel = 'Start tracking',
+  action = null,
 }) {
   const content = getGrowthPageContent('features');
 
@@ -39,6 +40,7 @@ export default function FeaturesScreen({
       title={content.title}
       description={content.description}
       sections={content.sections}
+      action={action}
     >
       <Card variant="subtle" style={ctaCardStyle}>
         <div style={ctaCopyStyle}>

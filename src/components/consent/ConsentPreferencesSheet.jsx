@@ -6,7 +6,7 @@ import { createTextStyle } from '../../styles/typography';
 import useConsentPreferences from '../../lib/hooks/useConsentPreferences';
 
 export default function ConsentPreferencesSheet({ open = false, onClose }) {
-  const { consent, acceptAll, rejectNonEssential, savePreferences } = useConsentPreferences();
+  const { consent, savePreferences } = useConsentPreferences();
   const [analyticsEnabled, setAnalyticsEnabled] = useState(Boolean(consent.analytics));
   const [marketingEnabled, setMarketingEnabled] = useState(Boolean(consent.marketing));
 
@@ -39,16 +39,6 @@ export default function ConsentPreferencesSheet({ open = false, onClose }) {
     onClose?.();
   }
 
-  function handleAcceptAll() {
-    acceptAll();
-    onClose?.();
-  }
-
-  function handleRejectNonEssential() {
-    rejectNonEssential();
-    onClose?.();
-  }
-
   return (
     <BottomComposer
       open={open}
@@ -59,9 +49,7 @@ export default function ConsentPreferencesSheet({ open = false, onClose }) {
       width="520px"
       footer={
         <div style={footerActionsStyle}>
-          <Button variant="ghost" onClick={handleRejectNonEssential}>Reject non-essential</Button>
-          <Button variant="secondary" onClick={handleAcceptAll}>Accept all</Button>
-          <Button onClick={handleSave}>Save preferences</Button>
+          <Button variant="compactUtility" onClick={handleSave}>Save</Button>
         </div>
       }
     >
@@ -175,4 +163,5 @@ const footerActionsStyle = {
   flexWrap: 'wrap',
   gap: 8,
   justifyContent: 'flex-end',
+  alignItems: 'center',
 };

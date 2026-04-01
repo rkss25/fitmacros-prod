@@ -896,7 +896,6 @@ function buildSensitivityAnalysis({
 
 function buildScenarioInsights({
   inputs,
-  baseTdee,
   macroPlan,
   realisticTrack,
   plateau,

@@ -22,6 +22,7 @@ export default function PricingScreen({
   onNavigateToLogin = null,
   onNavigateToFeatures = null,
   primaryLabel = 'Start free',
+  action = null,
 }) {
   const content = getGrowthPageContent('pricing');
 
@@ -39,6 +40,7 @@ export default function PricingScreen({
       title={content.title}
       description={content.description}
       sections={content.sections}
+      action={action}
     >
       <div style={planGridStyle}>
         <PlanCard title={content.freePlan.title} description={content.freePlan.description} bullets={content.freePlan.bullets} />

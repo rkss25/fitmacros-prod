@@ -108,7 +108,7 @@ export default function OnboardingFlowScreen() {
       if (parsed.infoForm) setInfoForm((previous) => ({ ...previous, ...parsed.infoForm }));
       if (parsed.macroForm) setMacroForm((previous) => ({ ...previous, ...parsed.macroForm }));
       if (typeof parsed.calorieTarget === 'string') setCalorieTarget(parsed.calorieTarget);
-    } catch (_error) {
+    } catch {
       // ignore stale drafts
     }
   }, [user?.uid]);
@@ -281,7 +281,7 @@ export default function OnboardingFlowScreen() {
           carbsG: macroForm.carbsG,
           fatG: macroForm.fatG,
         });
-      } catch (_recordError) {
+      } catch {
         // Non-fatal. Onboarding should still complete.
       }
 

@@ -37,7 +37,6 @@ import { useAuthUser } from '../../stores/authStore.selectors';
 import {
   useFeatureAccess,
   useFeatureAllowed,
-  usePlanSummary,
   useUsageState,
 } from '../../stores/billingStore.selectors';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
@@ -109,7 +108,6 @@ const filterOptions = [
 export default function FoodLibraryScreen() {
   const user = useAuthUser();
   const templateAccess = useFeatureAccess(featureKeys.unlimitedTemplates);
-  const planSummary = usePlanSummary();
   const templates = useTemplates();
   const templatesLoading = useTemplatesLoading();
   const addTemplate = useAddTemplateAction();

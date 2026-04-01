@@ -71,7 +71,7 @@ export default function useStripeSuccessPoller({
         timeoutRef.current = window.setTimeout(() => {
           void verifyPremiumUpgrade();
         }, POLL_DELAY_MS);
-      } catch (_error) {
+      } catch {
         if (!disposed) {
           setPremiumUpgradeStatus('error');
         }

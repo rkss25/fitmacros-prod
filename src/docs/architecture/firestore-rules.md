@@ -1,5 +1,3 @@
-FILE: /docs/firestore-security-rules-spec.md
-
 # Firestore Security Rules Specification
 
 This document describes the intended client-owned Firestore schema contract and the expected security boundaries for the FitMacros application.

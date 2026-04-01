@@ -26,7 +26,6 @@ import {
   buildLoggedEntryFromTemplate,
   computeAdjustmentDeltaTotals,
   getEntryTotals,
-  isAdjustmentEntry,
   isZeroDayTotals,
   mergeDayTotals,
   normalizeDayEntry,
@@ -137,10 +136,12 @@ export async function listDayEntries(uid, dayId = getTodayKey()) {
 export async function listDailySummariesPage(uid, options = {}) {
   const pageSize = normalizeHistoryPageSize(options.pageSize);
   const cursor = String(options.cursor || '').trim() || null;
+  const startDayKey = String(options.startDayKey || '').trim() || null;
+  const endDayKey = String(options.endDayKey || '').trim() || null;
 
   return runResilientRead({
     operationName: 'list_daily_summaries_page',
-    dedupeKeyParts: [uid, pageSize, cursor],
+    dedupeKeyParts: [uid, pageSize, cursor, startDayKey, endDayKey],
     fallbackMessage: 'Unable to load history.',
     allowFallbackOnNetworkError: true,
     fallbackValue: {
@@ -152,6 +153,18 @@ export async function listDailySummariesPage(uid, options = {}) {
     action: async () => {
       const ref = collection(db, 'users', uid, 'daily_logs');
       const queryParts = [ref, orderBy('dayId', 'desc')];
+
+      // When an explicit date range is supplied (e.g. for the dashboard
+      // 7-day trend cards), filter by that range using the user's local
+      // day keys. This avoids timezone drift where a plain limit(N) would
+      // return the N most-recently-logged docs, which may not align with
+      // the chart's local-time window.
+      if (startDayKey) {
+        queryParts.push(where('dayId', '>=', startDayKey));
+      }
+      if (endDayKey) {
+        queryParts.push(where('dayId', '<=', endDayKey));
+      }
 
       if (cursor) {
         queryParts.push(startAfter(cursor));

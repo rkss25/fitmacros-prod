@@ -52,7 +52,7 @@ function getInitialDashboardHighlightWidgets() {
   try {
     const parsed = JSON.parse(stored || '[]');
     return sanitizeActiveHighlightWidgetIds(parsed);
-  } catch (_error) {
+  } catch {
     return [...DEFAULT_ACTIVE_HIGHLIGHT_WIDGET_IDS];
   }
 }
@@ -101,10 +101,11 @@ function getInitialDashboardHeroWidgets() {
   try {
     const parsed = JSON.parse(stored || '[]');
     return sanitizeActiveHeroWidgetIds(parsed);
-  } catch (_error) {
+  } catch {
     return [...DEFAULT_ACTIVE_HERO_WIDGET_IDS];
   }
 }
+
 
 function normalizeFeedbackMessage(message) {
   if (message == null) return '';
@@ -415,6 +416,7 @@ export const useUiStore = create((set) => ({
 
       return { dashboardHeroWidgets: nextIds };
     }),
+
 
   // ─── Hydrate from Firestore preferences (called once after bootstrap) ─────
   //

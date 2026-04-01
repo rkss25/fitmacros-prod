@@ -1,39 +1,52 @@
 # FitMacros — Documentation
 
-This folder is the single source of truth for FitMacros development.
-It lives inside the repo so it is always co-located with the code,
-versioned in Git, and available to any collaborator or AI assistant
-picking up the project.
+This folder is the single documentation source of truth for fitmacros.
+All active engineering documentation should live under `src/docs/` so it
+stays versioned with the code and easy to hand off between sessions.
 
 ---
 
 ## Folder structure
 
-```
+```text
 src/docs/
-├── README.md                        ← this file (start here)
-│
+├── README.md
 ├── audit/
-│   └── audit-report-march-2026.md  ← full engineering audit findings
-│
+│   └── audit-report-march-2026.md
 ├── plan/
-│   └── production-roadmap.md       ← 6-phase plan to production-ready
-│
+│   └── production-roadmap.md
 ├── sessions/
-│   └── CHANGELOG.md                ← running log of every session change
-│
+│   └── CHANGELOG.md
 ├── architecture/
-│   ├── overview.md                 ← stack, folder structure, key patterns
-│   ├── auto-log.md                 ← auto-log system deep-dive
-│   ├── firestore-rules.md          ← Firestore security rules spec
-│   ├── stripe-firebase.md          ← Stripe + Firebase billing setup
-│   ├── ads-configuration.md        ← AdSense configuration reference
-│   └── typography-governance.md    ← typography system rules
-│
+│   ├── overview.md
+│   ├── analytics-system-g2.md
+│   ├── auto-log.md
+│   ├── consent-cookie-governance-g3.md
+│   ├── firestore-rules.md
+│   ├── manual-test-plan.md
+│   ├── monetization-trust-model.md
+│   ├── runtime-safeguards.md
+│   ├── seo-routing-foundation-g1.md
+│   ├── stripe-firebase.md
+│   ├── typography-governance.md
+│   └── web-caching-governance.md
 └── operations/
-    ├── stripe-runbook.md           ← Stripe operator quick-reference
-    └── observability-runbook.md    ← observability + error reporting ops
+    ├── observability-runbook.md
+    └── stripe-runbook.md
 ```
+
+---
+
+## Canonical-doc rules
+
+Use one canonical file per topic.
+
+- Keep architecture docs in `src/docs/architecture/`
+- Keep operator runbooks in `src/docs/operations/`
+- Keep planning docs in `src/docs/plan/`
+- Keep session history in `src/docs/sessions/`
+- Do not leave active engineering docs at repo root
+- If two docs cover the same topic, keep one canonical file and delete or archive the duplicate
 
 ---
 
@@ -41,57 +54,49 @@ src/docs/
 
 ### Starting a new AI session
 
-Paste this at the top of any new Claude conversation:
+Use `src/docs/sessions/CHANGELOG.md` first, then read only the docs
+needed for the task at hand.
 
+Suggested starter prompt:
+
+```text
+I'm continuing fitmacros development.
+Source of truth: the uploaded repo plus src/docs/sessions/CHANGELOG.md.
+Please verify the current implementation before proposing changes.
+Today I want to work on: [goal].
 ```
-I'm continuing development on FitMacros.
-Source of truth: src/docs/sessions/CHANGELOG.md (see latest entry)
-Active phase: [e.g. Phase 1]
-Repo as of last session: [date of last CHANGELOG entry]
-Today I want to: [your goal]
-```
 
-That single paste gives the AI everything it needs to resume without
-re-reading the full codebase.
+### After each implementation session
 
-### After each session
+Update `src/docs/sessions/CHANGELOG.md` with:
 
-Add an entry to `src/docs/sessions/CHANGELOG.md` with:
-- Date
-- Phase + items completed
-- Files changed (exact paths)
-- Files added
-- Files deleted
-- Any decisions made
-- What comes next
+- date
+- phase / workstream
+- exact files changed
+- exact files added
+- exact files deleted
+- key decisions
+- what comes next
 
 ### Finding the right doc
 
 | I want to know... | Go to... |
 |---|---|
-| What bugs exist and why | `audit/audit-report-march-2026.md` |
-| What we're building next | `plan/production-roadmap.md` |
-| What changed last session | `sessions/CHANGELOG.md` |
-| How the codebase is structured | `architecture/overview.md` |
-| How auto-log works | `architecture/auto-log.md` |
-| How billing is wired | `architecture/stripe-firebase.md` |
-| How security rules work | `architecture/firestore-rules.md` |
-| How to manage Stripe | `operations/stripe-runbook.md` |
-| How to check error logs | `operations/observability-runbook.md` |
+| What changed recently | `src/docs/sessions/CHANGELOG.md` |
+| The overall app structure | `src/docs/architecture/overview.md` |
+| Analytics event strategy | `src/docs/architecture/analytics-system-g2.md` |
+| Auto-log behavior | `src/docs/architecture/auto-log.md` |
+| Billing architecture | `src/docs/architecture/stripe-firebase.md` |
+| Firestore rules contract | `src/docs/architecture/firestore-rules.md` |
+| Stripe operator steps | `src/docs/operations/stripe-runbook.md` |
+| Observability operator steps | `src/docs/operations/observability-runbook.md` |
+| Audit findings | `src/docs/audit/audit-report-march-2026.md` |
+| Production roadmap | `src/docs/plan/production-roadmap.md` |
 
 ---
 
-## Project status
+## Notes
 
-| Item | Status |
-|---|---|
-| Engineering audit | ✅ Complete — March 2026 |
-| Production roadmap | ✅ Defined — 6 phases, 54 items |
-| Phase 1 (critical fixes) | ✅ Complete |
-| Phase 2 (UX & mobile) | ✅ Complete |
-| Phase 3 (architecture) | 🔄 In progress |
-| Phase 4 (performance) | ✅ Complete |
-| Phase 5 (test coverage) | 🔲 Not started |
-| Phase 6 (polish & wiring) | ✅ Complete |
-
-*Update the status column as phases complete.*
+- `src/docs/` is the documentation hub.
+- Generated reports should not live long-term at repo root.
+- Keep docs names stable so future handoffs stay predictable.

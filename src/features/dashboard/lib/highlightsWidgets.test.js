@@ -69,7 +69,7 @@ describe('buildDashboardHighlightWidgets', () => {
       activeWidgetIds: ['macro-split'],
     });
 
-    expect(widget.detailLine).toBe('32% P • 43% C');
-    expect(widget.summaryLine).toBe('24% F • 1850 kcal');
+    expect(widget.detailLine).toBe('32% P • 43% C • 24% F');
+    expect(widget.summaryLine).toBe('1850 kcal');
   });
 });

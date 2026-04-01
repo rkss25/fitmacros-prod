@@ -16,6 +16,7 @@ export default function BottomComposer({
   width = '460px',
   variant = 'compact',
   zIndex = 1200,
+  showCloseButton = true,
 }) {
   const titleId = useId();
   const dialogRef = useRef(null);
@@ -108,7 +109,9 @@ export default function BottomComposer({
               {title ? <div id={titleId} style={titleStyle}>{title}</div> : <div id={titleId} style={visuallyHiddenStyle}>Dialog</div>}
               {subtitle ? <div style={subtitleStyle}>{subtitle}</div> : null}
             </div>
-            <Button variant="compactUtility" onClick={onClose} title="Close">Close</Button>
+            {showCloseButton ? (
+              <Button variant="compactUtility" onClick={onClose} title="Close">Close</Button>
+            ) : null}
           </div>
           <div style={bodyStyle}>{children}</div>
           {footer ? <div style={footerStyle}>{footer}</div> : null}

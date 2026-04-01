@@ -29,8 +29,8 @@ export const HERO_WIDGET_CATALOG = Object.freeze([
   },
   {
     id: HERO_WIDGET_IDS.CALORIE_HISTORY,
-    label: 'Calorie History',
-    description: '7-day intake vs target with consistency score',
+    label: 'Calorie Trend',
+    description: '7-day calorie trend against your recent target pace',
     icon: TrendingUp,
     pinned: false,
   },

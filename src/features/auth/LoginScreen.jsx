@@ -277,14 +277,6 @@ const buttonContentStyle = {
   gap: 'var(--space-2)',
 };
 
-const supportLinksStyle = {
-  ...createTextStyle('helperSoft'),
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: 'var(--space-2)',
-  alignItems: 'center',
-};
-
 const legalNoticeStyle = createTextStyle('helperSoft', {
   margin: 0,
   color: 'var(--text-muted)',

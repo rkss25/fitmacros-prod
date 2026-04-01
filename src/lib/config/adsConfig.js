@@ -7,6 +7,9 @@ function normalizePlacementConfig(config = {}) {
     minHeight: Number.isFinite(config.minHeight)
       ? Number(config.minHeight)
       : 132,
+    maxHeight: Number.isFinite(config.maxHeight)
+      ? Number(config.maxHeight)
+      : null,
     adsenseSlotId: String(config.adsenseSlotId || '').trim(),
     ignorePremiumGate: Boolean(config.ignorePremiumGate),
   };
@@ -24,6 +27,9 @@ export const adsConfig = {
     }),
     historyMain: normalizePlacementConfig({
       enabled: true,
+      compact: true,
+      minHeight: 84,
+      maxHeight: 84,
       title: 'Sponsored',
       description: 'Reserved space',
       adsenseSlotId: '8332511736',

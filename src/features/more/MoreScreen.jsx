@@ -26,8 +26,34 @@ const renderMoreInfoPage = (pageKey, props) => {
 
 const moreScreens = {
   about: { render: (props) => renderMoreInfoPage('about', props) },
-  features: { render: (props) => <FeaturesScreen {...props} primaryLabel="Open app" onNavigateToLogin={() => window.location.assign('/today')} onNavigateToPricing={() => window.location.assign('/pricing')} /> },
-  pricing: { render: (props) => <PricingScreen {...props} primaryLabel="Open app" onNavigateToLogin={() => window.location.assign('/today')} onNavigateToFeatures={() => window.location.assign('/features')} /> },
+  features: {
+    render: (props) => (
+      <FeaturesScreen
+        {...props}
+        primaryLabel="Open app"
+        onNavigateToLogin={() => {
+          props.resetMoreContextScreen();
+          props.setActiveTab('dashboard');
+        }}
+        onNavigateToPricing={() => props.openMoreContextScreen('pricing')}
+        action={props.action}
+      />
+    ),
+  },
+  pricing: {
+    render: (props) => (
+      <PricingScreen
+        {...props}
+        primaryLabel="Open app"
+        onNavigateToLogin={() => {
+          props.resetMoreContextScreen();
+          props.setActiveTab('dashboard');
+        }}
+        onNavigateToFeatures={() => props.openMoreContextScreen('features')}
+        action={props.action}
+      />
+    ),
+  },
   contact: { render: (props) => renderMoreInfoPage('contact', props) },
   support: { render: (props) => renderMoreInfoPage('support', props) },
   careers: { render: (props) => renderMoreInfoPage('careers', props) },
@@ -74,6 +100,9 @@ export default function MoreScreen() {
               currentPath={typeof window !== 'undefined' ? window.location.pathname : '/more'}
             />
           ),
+          openMoreContextScreen,
+          resetMoreContextScreen,
+          setActiveTab,
         })}
         {premiumPromptModal}
       </>
@@ -83,8 +112,11 @@ export default function MoreScreen() {
   return (
     <section style={rootSectionStyle}>
       <div style={rootContentStyle}>
-        <Card variant="subtle" padding="10px">
-            <div style={groupHeaderStyle}>App</div>
+        <section style={groupSectionStyle} aria-labelledby="more-group-app">
+          <div id="more-group-app" style={sectionLabelStyle}>
+            APP
+          </div>
+          <Card variant="subtle" padding="10px">
             <div style={listStyle}>
               <MenuRow
                 icon={<UserRound size={15} strokeWidth={2.1} />}
@@ -126,9 +158,13 @@ export default function MoreScreen() {
               />
             </div>
           </Card>
+        </section>
 
+        <section style={groupSectionStyle} aria-labelledby="more-group-help">
+          <div id="more-group-help" style={sectionLabelStyle}>
+            HELP
+          </div>
           <Card variant="subtle" padding="10px">
-            <div style={groupHeaderStyle}>Help</div>
             <div style={listStyle}>
               <MenuRow icon={<CircleHelp size={15} strokeWidth={2.1} />} label="FAQ" onClick={() => openMoreContextScreen('faq')} />
               <MenuRow icon={<LifeBuoy size={15} strokeWidth={2.1} />} label="Support Center" onClick={() => openMoreContextScreen('support')} />
@@ -137,9 +173,13 @@ export default function MoreScreen() {
               <MenuRow icon={<Activity size={15} strokeWidth={2.1} />} label="Status" onClick={() => openMoreContextScreen('status')} hideDivider />
             </div>
           </Card>
+        </section>
 
+        <section style={groupSectionStyle} aria-labelledby="more-group-company-legal">
+          <div id="more-group-company-legal" style={sectionLabelStyle}>
+            COMPANY & LEGAL
+          </div>
           <Card variant="subtle" padding="10px">
-            <div style={groupHeaderStyle}>Company & legal</div>
             <div style={listStyle}>
               <MenuRow icon={<Sparkles size={15} strokeWidth={2.1} />} label="Features" onClick={() => openMoreContextScreen('features')} />
               <MenuRow icon={<Crown size={15} strokeWidth={2.1} />} label="Pricing" onClick={() => openMoreContextScreen('pricing')} />
@@ -151,6 +191,7 @@ export default function MoreScreen() {
               <MenuRow icon={<Shield size={15} strokeWidth={2.1} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} hideDivider />
             </div>
           </Card>
+        </section>
 
         <Card variant="subtle" padding="10px">
           <div style={groupHeaderStyle}>Session</div>
@@ -204,7 +245,6 @@ function MenuRow({
   );
 }
 
-
 const rootSectionStyle = {
   display: 'grid',
   gap: 'var(--screen-gap)',
@@ -213,6 +253,18 @@ const rootSectionStyle = {
 const rootContentStyle = {
   display: 'grid',
   gap: 'var(--section-gap)',
+};
+
+const groupSectionStyle = {
+  display: 'grid',
+  gap: 'var(--space-1)',
+};
+
+const sectionLabelStyle = {
+  ...createTextStyle('eyebrow', {
+    color: 'var(--text-muted-ui)',
+  }),
+  padding: '0 4px',
 };
 
 const groupHeaderStyle = createTextStyle('eyebrow', {
@@ -267,7 +319,3 @@ const premiumMetaStyle = createTextStyle('badge', {
   color: 'var(--premium)',
 });
 
-const backButtonStyle = {
-  gap: 6,
-  flexShrink: 0,
-};

@@ -301,7 +301,6 @@ export default function App() {
         <CenteredLoader fullScreen />
         <NetworkStatusBanner />
         <GlobalFeedbackLayer />
-        <ConsentBanner />
       </>
     );
   }

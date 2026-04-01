@@ -15,6 +15,7 @@ import Card from '../../../../components/ui/Card';
 import { toIsoDayKey } from '../../../../lib/utils/date';
 import {
   buildLocalLastSevenDayKeys,
+  buildSmartRangeDays,
   getAdherenceTone,
   getHeroTitleIcon,
   getLoggingStreak,
@@ -49,7 +50,7 @@ function HistoryTooltip({ active, payload }) {
 
   return (
     <div style={tooltipStyle}>
-      <div style={tooltipLabelStyle}>{entry.isToday ? 'Today' : entry.dayId}</div>
+      <div style={tooltipLabelStyle}>{entry.isToday ? 'Today' : (entry.tooltipLabel || entry.dayId)}</div>
       <div style={tooltipValueStyle}>{entry.kcal ? `${entry.kcal} kcal` : 'No data'}</div>
       {entry.kcal > 0 ? (
         <div style={{ ...tooltipTagStyle, color: entry.onTarget ? 'var(--success, #16a34a)' : 'var(--text-muted)' }}>
@@ -64,10 +65,13 @@ export default function CalorieHistoryHeroCard({
   historyDays = [],
   targetKcal = 0,
   animationKey = 0,
+  mode = 'week', // 'week' = fixed 7-day window (Today); 'range' = full historyDays with smart labels (Insights)
 }) {
   const days = useMemo(
-    () => buildLastSevenDays(historyDays, targetKcal),
-    [historyDays, targetKcal],
+    () => mode === 'range'
+      ? buildSmartRangeDays(historyDays, targetKcal)
+      : buildLastSevenDays(historyDays, targetKcal),
+    [historyDays, targetKcal, mode],
   );
 
   const loggedDays = days.filter((day) => day.kcal > 0).length;
@@ -107,7 +111,7 @@ export default function CalorieHistoryHeroCard({
           <AreaChart
             key={animationKey}
             data={days}
-            margin={{ top: 8, right: 4, left: -30, bottom: 0 }}
+            margin={{ top: 8, right: 16, left: -30, bottom: 0 }}
           >
             <defs>
               <linearGradient id={`calorie-trend-${animationKey}`} x1="0" y1="0" x2="0" y2="1">
@@ -124,6 +128,7 @@ export default function CalorieHistoryHeroCard({
               axisLine={false}
               tickLine={false}
               interval={0}
+              padding={{ right: 12 }}
               tick={{ fontSize: 9, fontWeight: 500, fill: 'var(--text-muted)', fontFamily: 'inherit' }}
             />
             <YAxis
@@ -267,3 +272,4 @@ const tooltipTagStyle = {
   fontWeight: 'var(--font-weight-medium)',
   marginTop: 4,
 };
+

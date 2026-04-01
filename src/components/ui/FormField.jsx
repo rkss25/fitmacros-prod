@@ -1,7 +1,6 @@
 import { Children, cloneElement, isValidElement, useId } from 'react';
 
 import Text from './Text';
-import { typography } from '../../styles/typography';
 import { sharedTextEntryControlClassName } from './sharedInputClasses';
 
 export default function FormField({

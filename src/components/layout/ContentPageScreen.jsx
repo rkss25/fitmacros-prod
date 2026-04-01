@@ -12,11 +12,14 @@ export default function ContentPageScreen({
   description,
   sections = [],
   children = null,
+  action = null,
 }) {
   return (
     <section style={pageLayoutStyle}>
       <div style={sectionsLayoutStyle}>
         <div style={sectionBlockLayoutStyle}>
+          {action}
+
           <div style={pageHeaderStyle}>
             {eyebrow ? (
               <Text as="div" variant="pageEyebrow">

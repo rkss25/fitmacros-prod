@@ -4,6 +4,8 @@ import {
   normalizeConsentState,
 } from './consentTypes';
 
+let consentStorageScope = 'guest';
+
 function getConsentStorage() {
   if (typeof window === 'undefined') {
     return null;
@@ -12,6 +14,16 @@ function getConsentStorage() {
   return window.localStorage && typeof window.localStorage.getItem === 'function'
     ? window.localStorage
     : null;
+}
+
+function getConsentStorageKey() {
+  return `${CONSENT_STORAGE_KEY}:${consentStorageScope || 'guest'}`;
+}
+
+export function setConsentStorageScope(scope) {
+  const normalizedScope = String(scope || '').trim();
+  consentStorageScope = normalizedScope || 'guest';
+  return consentStorageScope;
 }
 
 export function readStoredConsentState() {
@@ -23,7 +35,7 @@ export function readStoredConsentState() {
   }
 
   try {
-    const raw = storage.getItem(CONSENT_STORAGE_KEY);
+    const raw = storage.getItem(getConsentStorageKey());
 
     if (!raw) {
       return fallbackState;
@@ -32,7 +44,7 @@ export function readStoredConsentState() {
     return normalizeConsentState(JSON.parse(raw));
   } catch {
     try {
-      storage.removeItem(CONSENT_STORAGE_KEY);
+      storage.removeItem(getConsentStorageKey());
     } catch {
       // Ignore cleanup failure.
     }
@@ -49,7 +61,7 @@ export function writeStoredConsentState(consentState) {
 
   try {
     storage.setItem(
-      CONSENT_STORAGE_KEY,
+      getConsentStorageKey(),
       JSON.stringify(normalizeConsentState(consentState))
     );
     return true;

@@ -4,7 +4,6 @@ import BottomComposer from '../../../components/ui/BottomComposer';
 import Button from '../../../components/ui/Button';
 import Card from '../../../components/ui/Card';
 import { sectionEyebrowTextStyle } from '../../../components/layout/screenLayout';
-import { typography } from '../../../styles/typography';
 import {
   useDashboardHeroWidgets,
   useToggleDashboardHeroWidgetAction,
@@ -116,7 +115,7 @@ function injectCarouselNavStyles() {
 // Buttons scroll the carousel by exactly one slide width using scrollBy.
 // No drag logic, no touch handling, no layout participation.
 
-function CarouselNavOverlay({ carouselRef, slideRefs, activeIndex, totalSlides, onNav }) {
+function CarouselNavOverlay({ carouselRef, activeIndex, totalSlides }) {
   const atStart = activeIndex === 0;
   const atEnd = activeIndex === totalSlides - 1;
 
@@ -181,7 +180,9 @@ export default function HeroSection({ widgets = [] }) {
 
   const normalizedWidgets = useMemo(() => widgets.filter(Boolean), [widgets]);
 
-  const shouldRenderPlaceholder = normalizedWidgets.length === 1;
+  // Add a placeholder whenever there is an odd number of cards so every row
+  // stays balanced (2-column grid) and the carousel never has an orphaned slide.
+  const shouldRenderPlaceholder = normalizedWidgets.length % 2 !== 0;
   const displayWidgets = useMemo(() => {
     if (!shouldRenderPlaceholder) return normalizedWidgets;
     return [
@@ -393,7 +394,7 @@ function HeroCustomizeComposer({ open, onClose }) {
     <BottomComposer
       open={open}
       onClose={onClose}
-      title="Overview cards"
+      title="Customize Cards"
       subtitle={`Calories is always pinned. Add up to ${MAX_HERO_WIDGETS - 1} more cards.`}
       variant="config"
       width="460px"
@@ -609,7 +610,7 @@ const placeholderActionStyle = {
 
 const catalogListStyle = {
   display: 'grid',
-  gap: 8,
+  gap: 4,
 };
 
 const catalogOptionStyle = (isDisabled) => ({
@@ -632,7 +633,7 @@ const catalogOptionStyle = (isDisabled) => ({
 const catalogOptionLabelWrapStyle = {
   display: 'flex',
   alignItems: 'center',
-  gap: 10,
+  gap: 8,
   minWidth: 0,
 };
 
@@ -643,32 +644,32 @@ const catalogIconWrapStyle = {
 
 const catalogTextBlockStyle = {
   display: 'grid',
-  gap: 2,
+  gap: 1,
   minWidth: 0,
 };
 
 const catalogOptionNameStyle = {
   fontSize: '13px',
   lineHeight: 1.3,
-  fontWeight: 'var(--font-weight-medium)',
+  fontWeight: 'var(--font-weight-regular)',
   color: 'var(--text-primary)',
 };
 
 const catalogOptionDescStyle = {
   fontSize: '11px',
-  lineHeight: 1.35,
-  color: 'var(--text-muted)',
+  lineHeight: 1.3,
+  color: 'var(--text-secondary)',
 };
 
 const catalogMetaStyle = (isActive, isDisabled, isPinned) => ({
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  minHeight: 24,
+  minHeight: 22,
   padding: '0 8px',
   borderRadius: 999,
   border: '1px solid var(--divider)',
-  fontSize: '10px',
+  fontSize: '11px',
   lineHeight: 1,
   whiteSpace: 'nowrap',
   flexShrink: 0,

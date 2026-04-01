@@ -42,6 +42,7 @@ import {
   useResolveFeedbackAction,
   useSetDashboardLogExpandedAction,
 } from '../../stores/uiStore.selectors';
+import { addDaysToDayKey, getTodayKey } from '../../lib/utils/date';
 import { isAutoLoggedEntry } from '../../domain/dailyLogs';
 import { getDashboardScreenModel } from './lib/dashboardViewModel';
 import { HERO_WIDGET_IDS } from './lib/heroWidgets';
@@ -80,7 +81,13 @@ export default function DashboardScreen() {
 
   useEffect(() => {
     if (!user?.uid) return;
-    loadHistoryDays(user.uid, 7, { force: true });
+    // Compute the user's local 7-day window so the query is anchored to
+    // their local date — not UTC. A plain limit(7) would return the 7 most
+    // recently-logged docs by Firestore doc ID order, which can drift from
+    // the chart's local-time window in timezones ahead of UTC (e.g. Dubai).
+    const todayKey = getTodayKey();
+    const startDayKey = addDaysToDayKey(todayKey, -6);
+    loadHistoryDays(user.uid, 7, { force: true, startDayKey, endDayKey: todayKey });
   }, [loadHistoryDays, user?.uid]);
 
   useEffect(() => {

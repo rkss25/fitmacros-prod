@@ -324,8 +324,8 @@ export function createMacroSplitHighlightWidget(widget, totals = {}) {
       borderColor: 'color-mix(in srgb, var(--text-muted-ui) 14%, var(--divider))',
     },
     chartSegments,
-    detailLine: `${percentages.protein}% P • ${percentages.carbs}% C`,
-    summaryLine: `${percentages.fat}% F • ${formatCompactNumber(totalCalories)} kcal`,
+    detailLine: `${percentages.protein}% P • ${percentages.carbs}% C • ${percentages.fat}% F`,
+    summaryLine: `${formatCompactNumber(totalCalories)} kcal`,
   };
 }
 
