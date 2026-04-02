@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Menu } from 'lucide-react';
 import { typography } from '../../styles/typography';
@@ -28,7 +28,58 @@ export default function ActionMenu({
   const panelRef = useRef(null);
   const frameRef = useRef(0);
   const timeoutRef = useRef(0);
+  const itemRefs = useRef([]);
   const [panelPosition, setPanelPosition] = useState(null);
+  const [focusedIndex, setFocusedIndex] = useState(-1);
+
+  const enabledItems = items.filter((item) => !item.disabled);
+
+  // Focus first item when menu opens
+  useEffect(() => {
+    if (open && panelPosition) {
+      setFocusedIndex(0);
+      const firstRef = itemRefs.current[0];
+      if (firstRef) {
+        requestAnimationFrame(() => firstRef.focus());
+      }
+    } else if (!open) {
+      setFocusedIndex(-1);
+    }
+  }, [open, panelPosition]);
+
+  const handleMenuKeyDown = useCallback(
+    (event) => {
+      const actionableItems = items.filter((item) => !item.disabled);
+
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        const next = focusedIndex < actionableItems.length - 1 ? focusedIndex + 1 : 0;
+        setFocusedIndex(next);
+        itemRefs.current[next]?.focus();
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        const prev = focusedIndex > 0 ? focusedIndex - 1 : actionableItems.length - 1;
+        setFocusedIndex(prev);
+        itemRefs.current[prev]?.focus();
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        setFocusedIndex(0);
+        itemRefs.current[0]?.focus();
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        const last = actionableItems.length - 1;
+        setFocusedIndex(last);
+        itemRefs.current[last]?.focus();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        onOpenChange?.(false);
+        triggerRef.current?.querySelector('button')?.focus();
+      } else if (event.key === 'Tab') {
+        onOpenChange?.(false);
+      }
+    },
+    [focusedIndex, items, onOpenChange]
+  );
 
   useLayoutEffect(() => {
     if (!open || !triggerRef.current) {
@@ -137,6 +188,7 @@ export default function ActionMenu({
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
         onOpenChange?.(false);
+        triggerRef.current?.querySelector('button')?.focus();
       }
     }
 
@@ -170,6 +222,8 @@ export default function ActionMenu({
             disabled={disabled}
             active={open}
             title={triggerTitle}
+            aria-haspopup="menu"
+            aria-expanded={open}
             size={compactActionMenuConfig.triggerIconSize}
             strokeWidth={compactActionMenuConfig.triggerStrokeWidth}
             noPressEffect
@@ -183,6 +237,9 @@ export default function ActionMenu({
         ? createPortal(
             <div
               ref={panelRef}
+              role="menu"
+              aria-label={triggerTitle}
+              onKeyDown={handleMenuKeyDown}
               style={{
                 ...menuPanelStyle,
                 width: panelWidth,
@@ -201,10 +258,16 @@ export default function ActionMenu({
                 return (
                   <button
                     key={item.key || item.label}
+                    ref={(el) => {
+                      itemRefs.current[index] = el;
+                    }}
                     type="button"
+                    role="menuitem"
+                    tabIndex={focusedIndex === index ? 0 : -1}
                     onClick={() => {
                       onOpenChange?.(false);
                       item.onSelect?.();
+                      triggerRef.current?.querySelector('button')?.focus();
                     }}
                     disabled={disabled || item.disabled}
                     style={{
@@ -216,7 +279,7 @@ export default function ActionMenu({
                         : null),
                     }}
                   >
-                    <div style={menuItemIconStyle}>
+                    <div style={menuItemIconStyle} aria-hidden="true">
                       <Icon
                         size={compactActionMenuConfig.itemIconSize}
                         strokeWidth={2.05}
@@ -253,7 +316,7 @@ function estimatePanelHeight(itemCount) {
 }
 
 function getLowerViewportBoundary(viewportHeight) {
-  const bottomNav = document.querySelector('nav[aria-label="Bottom navigation"]');
+  const bottomNav = document.querySelector('nav[aria-label="Main navigation"]');
   const bottomNavTop = bottomNav?.getBoundingClientRect?.().top;
 
   if (Number.isFinite(bottomNavTop)) {

@@ -116,6 +116,9 @@ export default function AppShell({ forcedTab = null }) {
 
   return (
     <div style={shellStyle}>
+      <a href="#main-content" className="fitmacros-skip-nav">
+        Skip to main content
+      </a>
       <TopNav />
 
       <ContentFrame>

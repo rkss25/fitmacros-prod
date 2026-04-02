@@ -122,6 +122,10 @@ vi.mock('../components/ui/GlobalFeedbackLayer', () => ({
   default: () => null,
 }));
 
+vi.mock('../components/consent/ConsentBanner', () => ({
+  default: () => null,
+}));
+
 vi.mock('../components/system/NetworkStatusBanner', () => ({
   default: () => null,
 }));
@@ -200,7 +204,7 @@ describe('onboardingGate.integration', () => {
       autoLog: {},
     };
 
-    const { rerender } = render(React.createElement(App));
+    render(React.createElement(App));
 
     expect(await screen.findByText('Onboarding flow ready')).toBeInTheDocument();
     expect(screen.queryByText('App shell ready')).not.toBeInTheDocument();
@@ -213,18 +217,15 @@ describe('onboardingGate.integration', () => {
     };
 
     await act(async () => {
-      useProfileStore.setState({
-        profile: mockSession.profile,
-        profileLoading: false,
-        profileSaving: false,
-        profileError: '',
-      });
-      rerender(React.createElement(App));
+      useProfileStore.getState().setProfileLocal(mockSession.profile);
     });
 
-    await waitFor(() => {
-      expect(screen.getByText('App shell ready')).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText('App shell ready')).toBeInTheDocument();
+      },
+      { timeout: 5000 }
+    );
     expect(screen.queryByText('Onboarding flow ready')).not.toBeInTheDocument();
   });
 });

@@ -547,11 +547,11 @@ export default function ProfileScreen({ mode = 'update' }) {
 
         {!isOnboarding && (onboardingRecordLoading || onboardingRecord) ? (
           <Card variant="subtle" style={workspaceCardStyle} padding="12px">
-            <div style={workspaceHeaderStyle}>
-              <div style={workspaceCopyStyle}>
-                <div style={workspaceEyebrowStyle}>Starting profile</div>
-                <div style={workspaceTitleStyle}>Your onboarding baseline</div>
-                <div style={workspaceDescriptionStyle}>
+            <div style={sectionHeaderRowLayoutStyle}>
+              <div style={sectionHeaderCopyLayoutStyle}>
+                <div style={sectionEyebrowTextStyle}>Starting profile</div>
+                <div style={sectionTitleTextStyle}>Your onboarding baseline</div>
+                <div style={sectionDescriptionTextStyle}>
                   This is the immutable snapshot saved when you first completed setup. It remains separate from your editable current profile.
                 </div>
               </div>
@@ -571,25 +571,25 @@ export default function ProfileScreen({ mode = 'update' }) {
                 <ProfileHistoryStat label="Calories" value={formatValueWithUnit(onboardingRecord.kcal, 'kcal')} />
               </div>
             ) : (
-              <div style={workspaceDescriptionStyle}>Loading your onboarding baseline…</div>
+              <div style={sectionDescriptionTextStyle}>Loading your onboarding baseline…</div>
             )}
           </Card>
         ) : null}
 
         {isOnboarding ? (
           <Card variant="subtle" style={workspaceCardStyle} padding="12px">
-            <div style={workspaceHeaderStyle}>
-              <div style={workspaceCopyStyle}>
-                <div style={workspaceEyebrowStyle}>Workspace</div>
-                <div style={workspaceTitleStyle}>Complete your setup</div>
-                <div style={workspaceDescriptionStyle}>
+            <div style={sectionHeaderRowLayoutStyle}>
+              <div style={sectionHeaderCopyLayoutStyle}>
+                <div style={sectionEyebrowTextStyle}>Workspace</div>
+                <div style={sectionTitleTextStyle}>Complete your setup</div>
+                <div style={sectionDescriptionTextStyle}>
                   Your recommendations update live while you edit. Save once to
                   enter the app with both your profile and targets aligned.
                 </div>
               </div>
             </div>
 
-            <div style={onboardingBodyStyle}>
+            <div style={sectionBlockLayoutStyle}>
               <ProfileInformationSection
                 isOnboarding
                 editing
@@ -667,9 +667,9 @@ function ProfileStickySummary({
 
   return (
     <div style={stickyWrapStyle}>
-      <div style={stickyBarStyle}>
+      <div style={sectionHeaderRowLayoutStyle}>
         <div style={copyColumnStyle}>
-          <div style={eyebrowStyle}>Profile</div>
+          <div style={sectionEyebrowTextStyle}>Profile</div>
           <div style={titleRowStyle}>
             <div style={titleStyle}>{workspaceTitle}</div>
             <div style={contextStyle}>
@@ -728,14 +728,10 @@ const stickyWrapStyle = {
   gap: 8,
 };
 
-const stickyBarStyle = sectionHeaderRowLayoutStyle;
-
 const copyColumnStyle = {
   ...sectionHeaderCopyLayoutStyle,
   gap: 3,
 };
-
-const eyebrowStyle = sectionEyebrowTextStyle;
 
 const titleRowStyle = {
   display: 'grid',
@@ -805,7 +801,6 @@ const supportChipLabelStyle = {
   lineHeight: 1.2,
 };
 
-
 function ProfileHistoryStat({ label, value }) {
   return (
     <div style={historyStatStyle}>
@@ -825,23 +820,10 @@ const workspaceCardStyle = {
   gap: 10,
 };
 
-const workspaceHeaderStyle = sectionHeaderRowLayoutStyle;
-
-const workspaceCopyStyle = sectionHeaderCopyLayoutStyle;
-
-const workspaceEyebrowStyle = sectionEyebrowTextStyle;
-
-const workspaceTitleStyle = sectionTitleTextStyle;
-
-const workspaceDescriptionStyle = sectionDescriptionTextStyle;
-
-
 const workspaceBodyStyle = {
   ...sectionBlockLayoutStyle,
   gap: 14,
 };
-
-const onboardingBodyStyle = sectionBlockLayoutStyle;
 
 const onboardingFooterStyle = {
   paddingTop: 10,

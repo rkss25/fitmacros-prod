@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { isLikelyTouchDevice } from '../../../lib/ui/mobileViewport';
 import { GripVertical, Plus } from 'lucide-react';
 import { Cell, Pie, PieChart } from 'recharts';
 
-import Card from '../../../components/ui/Card';
 import BottomComposer from '../../../components/ui/BottomComposer';
 import Button from '../../../components/ui/Button';
-import { sectionEyebrowTextStyle } from '../../../components/layout/screenLayout';
-import { typography } from '../../../styles/typography';
+import AnalyticsSectionFrame from '../../../components/ui/AnalyticsSectionFrame';
+import Card from '../../../components/ui/Card';
+import {
+  analyticsWidgetChromeStyles,
+  getAnalyticsWidgetPlaceholderStyle,
+  getAnalyticsWidgetSlotStyle,
+} from '../../../components/ui/analyticsSurfacePrimitives';
+import { isLikelyTouchDevice } from '../../../lib/ui/mobileViewport';
 import {
   useDashboardHighlightWidgets,
   useSetDashboardHighlightWidgetsAction,
@@ -125,7 +129,13 @@ export default function HighlightsSection({ todayTotals, activeTarget }) {
   const shouldShowPlaceholder =
     activeWidgets.length > 0 && activeWidgets.length % columns !== 0;
 
-  function toggleWidget(widgetId) {
+  function toggleWidget(widgetId, batchIds) {
+    // Batch commit from the manage composer — apply full ID list at once
+    if (batchIds !== undefined && batchIds !== null) {
+      setDashboardHighlightWidgets(sanitizeActiveHighlightWidgetIds(batchIds));
+      return;
+    }
+
     const currentIds = sanitizeActiveHighlightWidgetIds(activeWidgetIds);
 
     if (currentIds.includes(widgetId)) {
@@ -184,9 +194,9 @@ export default function HighlightsSection({ todayTotals, activeTarget }) {
   }
 
   return (
-    <section style={sectionWrapStyle}>
-      <div style={headerRowStyle}>
-        <div style={sectionEyebrowTextStyle}>HIGHLIGHTS</div>
+    <AnalyticsSectionFrame
+      label="HIGHLIGHTS"
+      action={(
         <Button
           variant="compactUtility"
           onClick={() => setManageOpen(true)}
@@ -194,8 +204,8 @@ export default function HighlightsSection({ todayTotals, activeTarget }) {
         >
           Manage
         </Button>
-      </div>
-
+      )}
+    >
       <div style={gridStyle}>
         {activeWidgets.map((widget) => (
           <HighlightWidgetCard
@@ -214,7 +224,7 @@ export default function HighlightsSection({ todayTotals, activeTarget }) {
         {shouldShowPlaceholder ? (
           <button
             type="button"
-            style={placeholderCardStyle(columns)}
+            style={getAnalyticsWidgetPlaceholderStyle(columns)}
             onClick={() => setManageOpen(true)}
             aria-label="Add highlight widget"
           >
@@ -229,7 +239,7 @@ export default function HighlightsSection({ todayTotals, activeTarget }) {
         onClose={() => setManageOpen(false)}
         onToggle={toggleWidget}
       />
-    </section>
+    </AnalyticsSectionFrame>
   );
 }
 
@@ -249,7 +259,7 @@ function HighlightWidgetCard({
     <Card
       variant="subtle"
       padding="12px"
-      style={widgetCardStyle(columns, isDragging)}
+      style={getAnalyticsWidgetSlotStyle(columns, isDragging)}
       data-highlight-widget-id={widget.id}
       draggable={enableDesktopDrag}
       onDragStart={enableDesktopDrag ? (event) => {
@@ -269,18 +279,18 @@ function HighlightWidgetCard({
       onDragEnd={enableDesktopDrag ? onDragEnd : undefined}
       title="Drag to rearrange"
     >
-      <div style={widgetTopRowStyle}>
-        <div style={widgetLabelWrapStyle}>
-          <span style={{ ...widgetIconWrapStyle, color: widget.color }}>
+      <div style={analyticsWidgetChromeStyles.topRow}>
+        <div style={analyticsWidgetChromeStyles.labelWrap}>
+          <span style={{ ...analyticsWidgetChromeStyles.iconWrap, color: widget.color }}>
             <Icon size={14} strokeWidth={1.9} />
           </span>
-          <span style={widgetLabelStyle}>{widget.label}</span>
+          <span style={analyticsWidgetChromeStyles.label}>{widget.label}</span>
         </div>
 
-        <div style={widgetTopMetaStyle}>
+        <div style={analyticsWidgetChromeStyles.topMeta}>
           <span
             style={{
-              ...badgeStyle,
+              ...analyticsWidgetChromeStyles.badge,
               color: widget.badge.color,
               borderColor: widget.badge.borderColor,
               background: widget.badge.background,
@@ -302,7 +312,7 @@ function HighlightWidgetCard({
         </div>
       </div>
 
-      <div style={chartWrapStyle}>
+      <div style={analyticsWidgetChromeStyles.chartWrap}>
         <PieChart width={72} height={72}>
           <Pie
             data={widget.chartSegments}
@@ -327,9 +337,9 @@ function HighlightWidgetCard({
         </PieChart>
       </div>
 
-      <div style={widgetTextStackStyle}>
-        <div style={widgetPrimaryTextStyle}>{widget.detailLine}</div>
-        <div style={widgetSecondaryTextStyle}>{widget.summaryLine}</div>
+      <div style={analyticsWidgetChromeStyles.textStack}>
+        <div style={analyticsWidgetChromeStyles.primaryText}>{widget.detailLine}</div>
+        <div style={analyticsWidgetChromeStyles.secondaryText}>{widget.summaryLine}</div>
       </div>
     </Card>
   );
@@ -341,10 +351,50 @@ function HighlightsManageComposer({
   onClose,
   onToggle,
 }) {
+  const [pendingIds, setPendingIds] = useState(null);
+
+  // Reset pending state when composer opens
+  useEffect(() => {
+    if (open) {
+      setPendingIds(null);
+    }
+  }, [open]);
+
+  const displayIds = pendingIds ?? activeWidgetIds;
+
+  function handleToggle(widgetId) {
+    const currentIds = sanitizeActiveHighlightWidgetIds(pendingIds ?? [...activeWidgetIds]);
+
+    if (currentIds.includes(widgetId)) {
+      if (currentIds.length <= 1) return;
+      setPendingIds(
+        sanitizeActiveHighlightWidgetIds(
+          currentIds.filter((id) => id !== widgetId)
+        )
+      );
+      return;
+    }
+
+    if (currentIds.length >= DASHBOARD_HIGHLIGHT_WIDGET_LIMIT) return;
+
+    setPendingIds(
+      sanitizeActiveHighlightWidgetIds([...currentIds, widgetId])
+    );
+  }
+
+  function handleClose() {
+    // Commit all changes at once on close
+    if (pendingIds !== null) {
+      onToggle(null, pendingIds);
+    }
+    setPendingIds(null);
+    onClose();
+  }
+
   return (
     <BottomComposer
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       title="Manage widgets"
       subtitle={`Choose up to ${DASHBOARD_HIGHLIGHT_WIDGET_LIMIT} widgets. Rearranging happens directly on the Highlights grid.`}
       variant="config"
@@ -352,24 +402,24 @@ function HighlightsManageComposer({
     >
       <div style={manageListStyle}>
         {WIDGET_CATALOG.map((widget) => {
-          const isActive = activeWidgetIds.includes(widget.id);
-          const isAtMinimum = isActive && activeWidgetIds.length <= 1;
+          const isActive = displayIds.includes(widget.id);
+          const isAtMinimum = isActive && displayIds.length <= 1;
           const isDisabled =
-            isAtMinimum || (!isActive && activeWidgetIds.length >= DASHBOARD_HIGHLIGHT_WIDGET_LIMIT);
+            isAtMinimum || (!isActive && displayIds.length >= DASHBOARD_HIGHLIGHT_WIDGET_LIMIT);
           const Icon = widget.icon;
 
           return (
             <button
               key={widget.id}
               type="button"
-              onClick={() => onToggle(widget.id)}
+              onClick={() => handleToggle(widget.id)}
               disabled={isDisabled}
               style={manageOptionStyle(isDisabled)}
             >
               <span style={manageOptionLabelWrapStyle}>
                 <span
                   style={{
-                    ...widgetIconWrapStyle,
+                    ...analyticsWidgetChromeStyles.iconWrap,
                     color: getCatalogIconColor(widget.id),
                   }}
                 >
@@ -430,97 +480,10 @@ function getCatalogIconColor(widgetId) {
   return 'var(--text-secondary, #6b7280)';
 }
 
-const sectionWrapStyle = {
-  display: 'grid',
-  gap: 10,
-};
-
-const headerRowStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 12,
-};
-
 const gridStyle = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: 12,
-};
-
-const widgetCardStyle = (columns, isDragging) => ({
-  display: 'grid',
-  gap: 8,
-  minHeight: 146,
-  flex: `0 0 calc((100% - ${(columns - 1) * 12}px) / ${columns})`,
-  cursor: 'grab',
-  opacity: isDragging ? 0.58 : 1,
-});
-
-const placeholderCardStyle = (columns) => ({
-  display: 'grid',
-  gap: 8,
-  minHeight: 146,
-  flex: `0 0 calc((100% - ${(columns - 1) * 12}px) / ${columns})`,
-  appearance: 'none',
-  borderRadius: 'var(--radius-lg)',
-  border: '1px dashed color-mix(in srgb, var(--divider) 72%, transparent)',
-  background: 'color-mix(in srgb, var(--surface) 92%, transparent)',
-  color: 'var(--text-soft-ui)',
-  alignItems: 'center',
-  justifyItems: 'center',
-  cursor: 'pointer',
-});
-
-const widgetTopRowStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 8,
-};
-
-const widgetTopMetaStyle = {
-  display: 'inline-flex',
-  alignItems: 'baseline',
-  gap: 6,
-};
-
-const widgetLabelWrapStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 6,
-  minWidth: 0,
-};
-
-const widgetIconWrapStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: 14,
-  height: 14,
-  lineHeight: 0,
-  transform: 'translateY(-2.5px)',
-  flexShrink: 0,
-};
-
-const widgetLabelStyle = {
-  ...typography.helper,
-  fontSize: '12px',
-  color: 'var(--text-secondary)',
-};
-
-const badgeStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  minHeight: 22,
-  padding: '0 8px',
-  borderRadius: 999,
-  border: '1px solid var(--divider)',
-  fontSize: '10px',
-  lineHeight: 1,
-  fontWeight: 'var(--font-weight-regular)',
-  whiteSpace: 'nowrap',
 };
 
 const dragHandleButtonStyle = {
@@ -542,32 +505,6 @@ const dragHintStyle = {
   width: 20,
   height: 20,
   color: 'var(--text-soft-ui)',
-};
-
-const chartWrapStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  minHeight: 72,
-};
-
-const widgetTextStackStyle = {
-  display: 'grid',
-  gap: 2,
-};
-
-const widgetPrimaryTextStyle = {
-  fontSize: '12px',
-  lineHeight: 1.35,
-  fontWeight: 'var(--font-weight-regular)',
-  color: 'var(--text-primary)',
-};
-
-const widgetSecondaryTextStyle = {
-  fontSize: '11px',
-  lineHeight: 1.3,
-  fontWeight: 'var(--font-weight-regular)',
-  color: 'var(--text-secondary)',
 };
 
 const manageListStyle = {
@@ -614,4 +551,3 @@ const manageOptionMetaStyle = (isActive, isDisabled) => ({
       ? 'var(--text-muted)'
       : 'var(--text-secondary)',
 });
-

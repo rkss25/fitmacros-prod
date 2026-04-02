@@ -6,3 +6,10 @@ export function formatNumber(value) {
 export function formatValueWithUnit(value, unit = '') {
   return `${formatNumber(value)}${unit}`;
 }
+
+export function formatMacroSummary({ proteinG = 0, carbsG = 0, fatG = 0 } = {}) {
+  return `${formatValueWithUnit(proteinG, 'g')} P · ${formatValueWithUnit(
+    carbsG,
+    'g'
+  )} C · ${formatValueWithUnit(fatG, 'g')} F`;
+}

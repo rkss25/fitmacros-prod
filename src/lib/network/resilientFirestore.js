@@ -2,6 +2,7 @@ import { logInfo, logWarn } from '../observability/logger';
 import { trackPerformanceEvent } from '../observability/performanceMetrics';
 import { buildNetworkFailure } from './networkErrors';
 import { isOnline, waitForOnline } from './networkStatus';
+import { guardWrite } from './writeThrottle';
 
 const DEFAULT_MAX_RETRIES = 3;
 const DEFAULT_RETRY_DELAY_MS = 350;
@@ -89,6 +90,8 @@ export async function runResilientWrite({
   if (typeof action !== 'function') {
     throw new Error('runResilientWrite requires an action function.');
   }
+
+  guardWrite(operationName || 'default_write');
 
   const requestKey = buildRequestKey(operationName, dedupeKeyParts);
 

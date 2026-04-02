@@ -1,3 +1,4 @@
+import { useCallback, useRef } from 'react';
 import { typography } from '../../styles/typography';
 import {
   useActiveTab,
@@ -8,6 +9,7 @@ import { appTabs } from '../../app/navigation';
 export default function BottomNav() {
   const activeTab = useActiveTab();
   const setActiveTab = useSetActiveTabAction();
+  const tabRefs = useRef({});
 
   function handleTab(tabKey) {
     if (tabKey === activeTab) {
@@ -17,26 +19,65 @@ export default function BottomNav() {
     setActiveTab(tabKey);
   }
 
+  const handleKeyDown = useCallback(
+    (event) => {
+      const currentIndex = appTabs.findIndex((t) => t.key === activeTab);
+
+      if (currentIndex === -1) {
+        return;
+      }
+
+      let nextIndex = -1;
+
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        nextIndex = (currentIndex + 1) % appTabs.length;
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        nextIndex = (currentIndex - 1 + appTabs.length) % appTabs.length;
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        nextIndex = 0;
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        nextIndex = appTabs.length - 1;
+      }
+
+      if (nextIndex >= 0) {
+        const nextTab = appTabs[nextIndex];
+        setActiveTab(nextTab.key);
+        tabRefs.current[nextTab.key]?.focus();
+      }
+    },
+    [activeTab, setActiveTab]
+  );
+
   return (
-    <nav className="fitmacros-bottom-nav" style={shellStyle} aria-label="Bottom navigation">
-      <div style={innerStyle}>
+    <nav className="fitmacros-bottom-nav" style={shellStyle} aria-label="Main navigation">
+      <div style={innerStyle} role="tablist" aria-label="App sections">
         {appTabs.map((tab) => {
           const active = activeTab === tab.key;
 
           return (
             <button
               key={tab.key}
+              ref={(el) => {
+                tabRefs.current[tab.key] = el;
+              }}
               type="button"
+              role="tab"
+              aria-selected={active}
+              tabIndex={active ? 0 : -1}
               onClick={() => handleTab(tab.key)}
+              onKeyDown={handleKeyDown}
               data-no-press="true"
               style={{
                 ...navItemStyle,
                 ...(active ? navItemActiveStyle : null),
               }}
-              aria-current={active ? 'page' : undefined}
               title={tab.label}
             >
-              <tab.icon size={18} strokeWidth={2.15} />
+              <tab.icon size={18} strokeWidth={2.15} aria-hidden="true" />
               <span style={active ? navLabelActiveStyle : navLabelStyle}>
                 {tab.label}
               </span>
@@ -108,3 +149,5 @@ const navLabelActiveStyle = {
   ...navLabelStyle,
   color: 'var(--bottom-nav-label-active)',
 };
+
+// FILE: /src/components/layout/BottomNav.jsx

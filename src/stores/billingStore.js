@@ -355,3 +355,34 @@ export const useBillingStore = create((set, get) => ({
     get().stopBillingListener();
   },
 }));
+
+// Subscribe to auth events for billing lifecycle coordination.
+// This replaces the previous direct import of billingStore inside authStore.
+import { onStoreEvent, storeEvents } from '../lib/stores/storeEvents';
+import { reportError as reportBillingBridgeError } from '../lib/observability/errorReporter';
+
+onStoreEvent(storeEvents.authUserChanged, ({ uid }) => {
+  try {
+    if (uid) {
+      useBillingStore.getState().startBillingListener(uid);
+    } else {
+      useBillingStore.getState().stopBillingListener();
+    }
+  } catch (error) {
+    reportBillingBridgeError(error, {
+      area: 'billing',
+      action: 'sync_billing_listener_with_auth_event',
+    });
+  }
+});
+
+onStoreEvent(storeEvents.authLogoutStarted, () => {
+  try {
+    useBillingStore.getState().stopBillingListener();
+  } catch (error) {
+    reportBillingBridgeError(error, {
+      area: 'billing',
+      action: 'stop_billing_listener_on_logout_event',
+    });
+  }
+});

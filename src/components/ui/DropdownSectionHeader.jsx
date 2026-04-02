@@ -72,6 +72,7 @@ export default function DropdownSectionHeader({
         role={isInteractive ? 'button' : undefined}
         tabIndex={isInteractive ? 0 : undefined}
         aria-expanded={isInteractive ? expanded : undefined}
+        aria-label={isInteractive ? `${title || 'Section'}, ${expanded ? 'collapse' : 'expand'}` : undefined}
         onClick={isInteractive ? onToggle : undefined}
         onKeyDown={handleTriggerKeyDown}
         style={{

@@ -1,6 +1,6 @@
 export default function ContentFrame({ children }) {
   return (
-    <main className="fitmacros-content-frame" style={scrollAreaStyle}>
+    <main id="main-content" className="fitmacros-content-frame" style={scrollAreaStyle}>
       <div style={contentInnerStyle}>{children}</div>
     </main>
   );

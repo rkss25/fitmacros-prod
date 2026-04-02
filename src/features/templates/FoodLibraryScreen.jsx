@@ -30,8 +30,10 @@ import {
   stickyStackLayoutStyle,
 } from '../../components/layout/screenLayout';
 import { formatDisplayDate, formatEntryTime } from '../../lib/utils/date';
+import { formatMacroSummary } from '../../lib/utils/format';
 import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
 import { ENTRY_SOURCE_TYPES } from '../../domain/dailyLogs';
+import { calculateCaloriesFromMacros } from '../../domain/macros';
 import { featureKeys } from '../../domain/features';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import {
@@ -204,10 +206,11 @@ export default function FoodLibraryScreen() {
   );
 
   const computedBuilderCalories = useMemo(() => {
-    const protein = Number(form.proteinG || 0);
-    const carbs = Number(form.carbsG || 0);
-    const fat = Number(form.fatG || 0);
-    return protein * 4 + carbs * 4 + fat * 9;
+    return calculateCaloriesFromMacros({
+      proteinG: form.proteinG,
+      carbsG: form.carbsG,
+      fatG: form.fatG,
+    });
   }, [form.carbsG, form.fatG, form.proteinG]);
 
   useEffect(() => {
@@ -902,7 +905,11 @@ export default function FoodLibraryScreen() {
 }
 
 function formatAverageMacros(overview) {
-  return `${overview.averageProtein}g P · ${overview.averageCarbs}g C · ${overview.averageFat}g F`;
+  return formatMacroSummary({
+    proteinG: overview.averageProtein,
+    carbsG: overview.averageCarbs,
+    fatG: overview.averageFat,
+  });
 }
 
 function getRecurringIndicator(template) {

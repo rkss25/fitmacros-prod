@@ -24,6 +24,10 @@ const morePathByScreen = {
   privacy: '/privacy',
 };
 
+const moreScreenByPath = Object.fromEntries(
+  Object.entries(morePathByScreen).map(([screen, path]) => [path, screen])
+);
+
 function readBrowserLocation() {
   if (typeof window === 'undefined') {
     return { pathname: '/', search: '' };
@@ -47,56 +51,60 @@ function getAuthenticatedPath({ activeTab, moreContextScreen }) {
   return appRouteByTab[activeTab] || appRouteByTab.dashboard;
 }
 
-function applyAuthenticatedPathToStore({
-  pathname,
+/**
+ * Resolve what tab/screen should be active based on a browser pathname.
+ * Returns { tab, moreScreen } or null if the path is not an authenticated route.
+ */
+function resolveAuthenticatedRoute(pathname) {
+  const normalized = getNormalizedPath(pathname || '/');
+
+  // Check if it maps directly to an app tab
+  const tab = getAppTabForPath(normalized);
+  if (tab) {
+    return { tab, moreScreen: null };
+  }
+
+  // Check if it's a "more" context screen (e.g., /about, /faq)
+  const moreScreen = moreScreenByPath[normalized];
+  if (moreScreen) {
+    return { tab: 'more', moreScreen };
+  }
+
+  return null;
+}
+
+/**
+ * Apply a resolved route to the Zustand store.
+ */
+function applyRouteToStore({
+  tab,
+  moreScreen,
   activeTab,
   moreContextScreen,
   setActiveTab,
   openMoreContextScreen,
   resetMoreContextScreen,
 }) {
-  const browserPublicScreen = publicRouteMap[pathname] || null;
-
-  if (browserPublicScreen === 'login' || browserPublicScreen === 'features' || browserPublicScreen === 'pricing') {
-    if (activeTab !== 'dashboard' || moreContextScreen !== null) {
-      setActiveTab('dashboard');
+  if (tab === 'more' && moreScreen) {
+    if (activeTab !== 'more' || moreContextScreen !== moreScreen) {
+      openMoreContextScreen(moreScreen);
     }
-    return false;
+    return;
   }
 
-  if (browserPublicScreen) {
-    if (activeTab !== 'more' || moreContextScreen !== browserPublicScreen) {
-      openMoreContextScreen(browserPublicScreen);
-    }
-    return true;
-  }
-
-  const browserTab = getAppTabForPath(pathname);
-  if (!browserTab) {
-    if (activeTab !== 'dashboard') {
-      setActiveTab('dashboard');
-    }
-    return false;
-  }
-
-  if (browserTab === 'more') {
+  if (tab === 'more') {
     if (activeTab !== 'more') {
       setActiveTab('more');
-      return true;
     }
-
     if (moreContextScreen !== null) {
       resetMoreContextScreen();
     }
-
-    return true;
+    return;
   }
 
-  if (browserTab !== activeTab) {
-    setActiveTab(browserTab);
+  if (tab && tab !== activeTab) {
+    setActiveTab(tab);
   }
-
-  return true;
 }
 
 export default function useRouteResolution({
@@ -112,10 +120,11 @@ export default function useRouteResolution({
 }) {
   const [browserLocation, setBrowserLocation] = useState(readBrowserLocation);
   const didPopStateRef = useRef(false);
-  const hasHydratedAuthenticatedRouteRef = useRef(false);
+  const hasHydratedRef = useRef(false);
   const lastHydratedUserIdRef = useRef('');
-  const nextSyncModeRef = useRef(null);
+  const suppressUrlSyncRef = useRef(false);
 
+  // ── Listen for browser back/forward ──
   useEffect(() => {
     if (typeof window === 'undefined') {
       return undefined;
@@ -130,6 +139,7 @@ export default function useRouteResolution({
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  // ── Core URL manipulation ──
   const syncBrowserLocation = useCallback((nextPath = null, options = {}) => {
     if (typeof window === 'undefined') {
       return;
@@ -161,15 +171,17 @@ export default function useRouteResolution({
     [syncBrowserLocation]
   );
 
+  // ── Auth state changes: hydrate from URL or reset to public ──
   useEffect(() => {
     if (!authReady) {
       return;
     }
 
+    // Guest: resolve public screen from URL
     if (!userId) {
-      hasHydratedAuthenticatedRouteRef.current = false;
+      hasHydratedRef.current = false;
       lastHydratedUserIdRef.current = '';
-      nextSyncModeRef.current = null;
+      suppressUrlSyncRef.current = false;
 
       const browserPathname = getNormalizedPath(browserLocation.pathname || '/');
       const rawBrowserPathname = window.location.pathname || '/';
@@ -192,24 +204,51 @@ export default function useRouteResolution({
       return;
     }
 
+    // Authenticated: hydrate tab from URL on first auth (deep link support)
     resetPublicScreen();
 
     if (
-      !hasHydratedAuthenticatedRouteRef.current ||
+      !hasHydratedRef.current ||
       lastHydratedUserIdRef.current !== userId
     ) {
       lastHydratedUserIdRef.current = userId;
-      hasHydratedAuthenticatedRouteRef.current = true;
-      const matchedPath = applyAuthenticatedPathToStore({
-        pathname: browserLocation.pathname || '/',
-        activeTab,
-        moreContextScreen,
-        setActiveTab,
-        openMoreContextScreen,
-        resetMoreContextScreen,
-      });
-      nextSyncModeRef.current =
-        matchedPath && (browserLocation.pathname || '/') === '/' ? 'replace' : matchedPath ? null : 'replace';
+      hasHydratedRef.current = true;
+
+      const route = resolveAuthenticatedRoute(browserLocation.pathname);
+
+      if (route) {
+        // URL maps to a valid authenticated route — restore it
+        suppressUrlSyncRef.current = true;
+        applyRouteToStore({
+          ...route,
+          activeTab,
+          moreContextScreen,
+          setActiveTab,
+          openMoreContextScreen,
+          resetMoreContextScreen,
+        });
+
+        // After applying, ensure URL is clean (no trailing slashes etc.)
+        const expectedPath = route.moreScreen
+          ? morePathByScreen[route.moreScreen]
+          : appRouteByTab[route.tab] || appRouteByTab.dashboard;
+
+        if (getNormalizedPath(window.location.pathname) !== expectedPath) {
+          syncBrowserLocation(expectedPath, { replace: true });
+        }
+
+        // Release sync suppression after a tick (let the store update propagate)
+        requestAnimationFrame(() => {
+          suppressUrlSyncRef.current = false;
+        });
+      } else {
+        // URL doesn't match any authenticated route — redirect to dashboard
+        suppressUrlSyncRef.current = false;
+        if (activeTab !== 'dashboard') {
+          setActiveTab('dashboard');
+        }
+        syncBrowserLocation(appRouteByTab.dashboard, { replace: true });
+      }
     }
   }, [
     activeTab,
@@ -225,19 +264,35 @@ export default function useRouteResolution({
     userId,
   ]);
 
+  // ── Browser back/forward: update store from URL ──
   useEffect(() => {
     if (!authReady || !userId || !didPopStateRef.current) {
       return;
     }
 
     didPopStateRef.current = false;
-    applyAuthenticatedPathToStore({
-      pathname: browserLocation.pathname || '/',
-      activeTab,
-      moreContextScreen,
-      setActiveTab,
-      openMoreContextScreen,
-      resetMoreContextScreen,
+    suppressUrlSyncRef.current = true;
+
+    const route = resolveAuthenticatedRoute(browserLocation.pathname);
+
+    if (route) {
+      applyRouteToStore({
+        ...route,
+        activeTab,
+        moreContextScreen,
+        setActiveTab,
+        openMoreContextScreen,
+        resetMoreContextScreen,
+      });
+    } else {
+      // Popped to a non-authenticated route (e.g., public page while logged in)
+      // Redirect to dashboard
+      setActiveTab('dashboard');
+      syncBrowserLocation(appRouteByTab.dashboard, { replace: true });
+    }
+
+    requestAnimationFrame(() => {
+      suppressUrlSyncRef.current = false;
     });
   }, [
     activeTab,
@@ -247,16 +302,19 @@ export default function useRouteResolution({
     openMoreContextScreen,
     resetMoreContextScreen,
     setActiveTab,
+    syncBrowserLocation,
     userId,
   ]);
 
+  // ── Store → URL sync: keep URL in sync with tab changes ──
   useEffect(() => {
     if (
       !authReady ||
       !userId ||
       typeof window === 'undefined' ||
-      !hasHydratedAuthenticatedRouteRef.current ||
-      didPopStateRef.current
+      !hasHydratedRef.current ||
+      didPopStateRef.current ||
+      suppressUrlSyncRef.current
     ) {
       return;
     }
@@ -265,12 +323,10 @@ export default function useRouteResolution({
       activeTab,
       moreContextScreen,
     });
-    const currentPath = `${getNormalizedPath(window.location.pathname || '/')}${window.location.search}${window.location.hash}`;
+    const currentPath = getNormalizedPath(window.location.pathname || '/');
 
     if (currentPath !== nextPath) {
-      const replace = nextSyncModeRef.current === 'replace';
-      nextSyncModeRef.current = null;
-      syncBrowserLocation(nextPath, { replace });
+      syncBrowserLocation(nextPath);
     }
   }, [
     activeTab,
@@ -280,6 +336,7 @@ export default function useRouteResolution({
     userId,
   ]);
 
+  // ── Derived pathname ──
   const pathname = useMemo(() => {
     if (!userId) {
       return browserLocation.pathname || '/';

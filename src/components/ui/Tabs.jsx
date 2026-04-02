@@ -1,9 +1,11 @@
 import { typography } from '../../styles/typography';
 import { subtleHighlightSurfaceStyle } from './sharedButtonStyles';
 
-export function Tabs({ children, marginTop = 'var(--space-3)', style = {} }) {
+export function Tabs({ children, marginTop = 'var(--space-3)', style = {}, ariaLabel = '' }) {
   return (
     <div
+      role="tablist"
+      aria-label={ariaLabel || undefined}
       style={{
         ...tabsWrapStyle,
         marginTop,
@@ -28,6 +30,8 @@ export function TabButton({
   compact = false,
   preventPointerFocus = false,
   style = {},
+  panelId,
+  id,
 }) {
   function handlePointerDown(event) {
     if (!preventPointerFocus) {
@@ -45,6 +49,11 @@ export function TabButton({
   return (
     <button
       type="button"
+      role="tab"
+      aria-selected={active}
+      aria-controls={panelId || undefined}
+      id={id || undefined}
+      tabIndex={active ? 0 : -1}
       data-no-press="true"
       disabled={disabled}
       onMouseDown={handlePointerDown}
@@ -60,7 +69,7 @@ export function TabButton({
         ...style,
       }}
     >
-      {Icon ? <Icon size={compact ? 11 : 13} strokeWidth={2.1} /> : null}
+      {Icon ? <Icon size={compact ? 11 : 13} strokeWidth={2.1} aria-hidden="true" /> : null}
       {label ? <span style={labelStyle}>{label}</span> : null}
       {helper ? (
         <span

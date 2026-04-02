@@ -8,7 +8,7 @@ export default function TopNav() {
   const setActiveTab = useSetActiveTabAction();
 
   return (
-    <header className="fitmacros-top-nav" style={fixedHeaderStyle}>
+    <header className="fitmacros-top-nav" style={fixedHeaderStyle} role="banner" aria-label="App header">
       <div style={headerInnerStyle}>
         <div style={brandWrapStyle}>
           <div style={brandTitleStyle}>fitmacros</div>

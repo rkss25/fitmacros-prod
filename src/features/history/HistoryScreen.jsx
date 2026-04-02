@@ -56,6 +56,7 @@ import {
 import { typography } from '../../styles/typography';
 import { compactSecondaryButtonStyle } from '../../components/ui/sharedButtonStyles';
 import { featureKeys } from '../../domain/features';
+import { calculateCaloriesFromMacros } from '../../domain/macros';
 import {
   computeAdjustmentDeltaTotals,
   getDayEntryCount,
@@ -77,10 +78,14 @@ import {
   getTodayKey,
 } from '../../lib/utils/date';
 import {
+  formatDateRangeDisplay,
   getPresetDateRange,
   normalizeDateRange,
 } from '../../lib/utils/dateRange';
-import { formatValueWithUnit } from '../../lib/utils/format';
+import {
+  formatMacroSummary,
+  formatValueWithUnit,
+} from '../../lib/utils/format';
 import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import {
@@ -1010,13 +1015,11 @@ export default function HistoryScreen() {
 }
 
 function formatAverageMacros(historyInsights) {
-  return `${formatValueWithUnit(
-    historyInsights.averageProtein,
-    'g'
-  )} P · ${formatValueWithUnit(
-    historyInsights.averageCarbs,
-    'g'
-  )} C · ${formatValueWithUnit(historyInsights.averageFat, 'g')} F`;
+  return formatMacroSummary({
+    proteinG: historyInsights.averageProtein,
+    carbsG: historyInsights.averageCarbs,
+    fatG: historyInsights.averageFat,
+  });
 }
 
 function getAdherenceScore(current, target) {
@@ -1034,7 +1037,7 @@ function getAdherenceScore(current, target) {
 }
 
 function formatHistoryDayHeaderDate(value) {
-  return formatDisplayDate(value).replace(/ /g, '-');
+  return formatDateRangeDisplay(value);
 }
 
 function buildAdjustmentDraft() {
@@ -1047,10 +1050,11 @@ function buildAdjustmentDraft() {
 }
 
 function computeRecommendedCalories(form = {}) {
-  const protein = Number(form.proteinG || 0);
-  const carbs = Number(form.carbsG || 0);
-  const fat = Number(form.fatG || 0);
-  return protein * 4 + carbs * 4 + fat * 9;
+  return calculateCaloriesFromMacros({
+    proteinG: form.proteinG,
+    carbsG: form.carbsG,
+    fatG: form.fatG,
+  });
 }
 
 function normalizeAdjustmentDraft(form = {}) {

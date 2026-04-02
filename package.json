@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run seo:generate && vite build && npm run seo:validate",
+    "build": "npm run seo:generate && vite build && npm run seo:prerender && npm run seo:validate",
     "lint": "node ./scripts/run-eslint.mjs .",
     "lint:typography": "node ./scripts/check-typography-guardrails.mjs",
     "ci:validate": "npm run lint && npm run lint:typography && npm run lint:typography:contrast && npm run test && npm run build",
@@ -17,6 +17,7 @@
     "test:rules": "firebase emulators:exec --only firestore \"vitest run tests/firestore --environment node\"",
     "lint:typography:contrast": "node ./scripts/check-typography-contrast.mjs",
     "seo:generate": "node ./scripts/generate-seo-assets.mjs",
+    "seo:prerender": "node ./scripts/prerender-public-pages.mjs",
     "seo:validate": "node ./scripts/validate-seo.mjs"
   },
   "dependencies": {

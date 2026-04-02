@@ -5,6 +5,7 @@ import {
   normalizeProfileGoalValue,
   normalizeSexValue,
 } from '../../domain/profile';
+import { calculateCaloriesFromMacros } from '../../domain/macros';
 import {
   buildMacroRecommendations,
   getSuggestedCaloriesFromTdee,
@@ -326,7 +327,11 @@ function resolveMacroPlan({
     carbsG = clampNumber(carbsInput, 0, 1000, 180);
     fatG = clampNumber(fatInput, 0, 1000, 60);
 
-    const macroCaloriesFromGrams = proteinG * 4 + carbsG * 4 + fatG * 9;
+    const macroCaloriesFromGrams = calculateCaloriesFromMacros({
+      proteinG,
+      carbsG,
+      fatG,
+    });
     proteinPct =
       macroCaloriesFromGrams > 0
         ? round((proteinG * 4 * 100) / macroCaloriesFromGrams, 1)
@@ -347,7 +352,13 @@ function resolveMacroPlan({
     currentWeightKg > 0 ? round(carbsG / currentWeightKg, 2) : 0;
   const fatPerKg = currentWeightKg > 0 ? round(fatG / currentWeightKg, 2) : 0;
   const totalPct = round(proteinPct + carbsPct + fatPct, 1);
-  const macroCalories = Math.round(proteinG * 4 + carbsG * 4 + fatG * 9);
+  const macroCalories = Math.round(
+    calculateCaloriesFromMacros({
+      proteinG,
+      carbsG,
+      fatG,
+    })
+  );
   const macroCalorieDelta = macroCalories - normalizedCalories;
 
   const proteinRange = getProteinRange(goal, currentWeightKg);

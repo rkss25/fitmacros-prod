@@ -15,7 +15,7 @@ import {
 import { analyticsEvents } from '../lib/observability/eventCatalog';
 import { reportError } from '../lib/observability/errorReporter';
 import { safeSetStoreState } from '../lib/stores/storeSafety';
-import { useBillingStore } from './billingStore';
+import { emitStoreEvent, storeEvents } from '../lib/stores/storeEvents';
 
 export const useAuthStore = create((set, get) => ({
   user: null,
@@ -42,21 +42,11 @@ export const useAuthStore = create((set, get) => ({
     let hasObservedAuthState = false;
 
     const syncResolvedAuthState = async (user) => {
-      const billingStore = useBillingStore.getState();
-
       try {
-        try {
-          if (user?.uid) {
-            billingStore.startBillingListener(user.uid);
-          } else {
-            billingStore.stopBillingListener();
-          }
-        } catch (billingError) {
-          reportError(billingError, {
-            area: 'billing',
-            action: 'sync_billing_listener_with_auth',
-          });
-        }
+        emitStoreEvent(storeEvents.authUserChanged, {
+          user: user || null,
+          uid: user?.uid || null,
+        });
 
         if (user) {
           const { wasCreated } = await ensureUserProfileBootstrap(user);
@@ -280,7 +270,7 @@ export const useAuthStore = create((set, get) => ({
     trackEvent(analyticsEvents.logoutStarted);
 
     try {
-      useBillingStore.getState().stopBillingListener();
+      emitStoreEvent(storeEvents.authLogoutStarted);
 
       await signOutUser();
       clearAnalyticsUserContext();

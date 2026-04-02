@@ -2,170 +2,20 @@ import { cloneElement, useCallback, useEffect, useMemo, useRef, useState } from 
 
 import BottomComposer from '../../../components/ui/BottomComposer';
 import Button from '../../../components/ui/Button';
-import Card from '../../../components/ui/Card';
-import { sectionEyebrowTextStyle } from '../../../components/layout/screenLayout';
+import AnalyticsPlaceholderCard from '../../../components/ui/AnalyticsPlaceholderCard';
+import AnalyticsSectionFrame from '../../../components/ui/AnalyticsSectionFrame';
+import CarouselHoverNavOverlay from '../../../components/ui/CarouselHoverNavOverlay';
 import {
   useDashboardHeroWidgets,
   useToggleDashboardHeroWidgetAction,
 } from '../../../stores/uiStore.selectors';
 import {
   getHeroWidgetCatalog,
-  HERO_WIDGET_IDS,
   MAX_HERO_WIDGETS,
 } from '../lib/heroWidgets';
 
 const MOBILE_BREAKPOINT_PX = 768;
-const HERO_CARD_MIN_HEIGHT = 186;
 const HERO_CATALOG = getHeroWidgetCatalog();
-
-// ─── Carousel nav overlay CSS (injected once) ─────────────────────────────────
-//
-// Using a <style> tag is the only layout-safe way to apply hover-state and
-// media-query-gated visibility without touching any existing layout styles.
-// The overlay container itself is pointer-events:none; only the buttons are
-// pointer-events:auto so they never intercept touch/scroll on mobile.
-
-const CAROUSEL_NAV_STYLE_ID = 'hero-carousel-nav-styles';
-
-function injectCarouselNavStyles() {
-  if (typeof document === 'undefined') return;
-  if (document.getElementById(CAROUSEL_NAV_STYLE_ID)) return;
-
-  const style = document.createElement('style');
-  style.id = CAROUSEL_NAV_STYLE_ID;
-  style.textContent = `
-    /* Overlay — spans full hero section, never participates in layout flow */
-    .hero-carousel-nav-overlay {
-      display: none; /* hidden on touch/mobile devices — enabled below */
-    }
-
-    /* Only activate on hover-capable, fine-pointer (mouse) devices */
-    @media (hover: hover) and (pointer: fine) {
-      /* Give the heroSection container a positioning context — it is a grid
-         with gap, so the overlay's inset:0 covers the track + bullet row.
-         Buttons use top: calc(50% - 16px) relative to the track height only,
-         which works because the track occupies ~90% of the section height. */
-      .hero-carousel-hover-zone {
-        position: relative;
-      }
-
-      .hero-carousel-nav-overlay {
-        display: block;
-        position: absolute;
-        inset: 0;
-        /* Stop at the track bottom — exclude the bullet row height (~22px + gap) */
-        bottom: calc(var(--space-3, 12px) + 22px);
-        pointer-events: none;
-        z-index: 2;
-      }
-
-      .hero-carousel-nav-btn {
-        position: absolute;
-        top: calc(50% - 16px);
-        pointer-events: auto;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        /* Base state — matches sharedSurfaceButtonStyle */
-        border: 1px solid var(--border);
-        background: var(--surface-elevated);
-        color: var(--type-color-button);
-        cursor: pointer;
-        /* Hidden by default — reveal on parent hover */
-        opacity: 0;
-        transition: opacity 180ms ease, background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
-        overflow: visible;
-      }
-
-      /* Reveal buttons when hovering the hero section wrapper */
-      .hero-carousel-hover-zone:hover .hero-carousel-nav-btn {
-        opacity: 1;
-      }
-
-      /* Hover highlight — matches interactiveIconButtonStateStyles.hover* from sharedButtonStyles.js */
-      .hero-carousel-nav-btn:hover {
-        background: color-mix(in srgb, var(--accent) 12%, var(--surface-elevated));
-        border-color: color-mix(in srgb, var(--accent) 30%, var(--divider));
-        box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent) inset, var(--shadow-sm);
-      }
-
-      .hero-carousel-nav-btn--prev {
-        left: 8px;
-      }
-
-      .hero-carousel-nav-btn--next {
-        right: 8px;
-      }
-
-      /* Hide individual button when at boundary */
-      .hero-carousel-nav-btn[disabled] {
-        display: none;
-      }
-    }
-  `;
-  document.head.appendChild(style);
-}
-
-// ─── Carousel nav overlay component ──────────────────────────────────────────
-//
-// Pure overlay — position:absolute, pointer-events:none container.
-// Buttons scroll the carousel by exactly one slide width using scrollBy.
-// No drag logic, no touch handling, no layout participation.
-
-function CarouselNavOverlay({ carouselRef, activeIndex, totalSlides }) {
-  const atStart = activeIndex === 0;
-  const atEnd = activeIndex === totalSlides - 1;
-
-  const handlePrev = useCallback((e) => {
-    e.preventDefault();
-    const node = carouselRef.current;
-    if (!node) return;
-    // Scroll by one full slide width (the track's visible width)
-    const slideWidth = node.offsetWidth;
-    node.scrollBy({ left: -slideWidth, behavior: 'smooth' });
-  }, [carouselRef]);
-
-  const handleNext = useCallback((e) => {
-    e.preventDefault();
-    const node = carouselRef.current;
-    if (!node) return;
-    const slideWidth = node.offsetWidth;
-    node.scrollBy({ left: slideWidth, behavior: 'smooth' });
-  }, [carouselRef]);
-
-  return (
-    <div className="hero-carousel-nav-overlay" aria-hidden="true">
-      <button
-        type="button"
-        className="hero-carousel-nav-btn hero-carousel-nav-btn--prev"
-        onClick={handlePrev}
-        disabled={atStart}
-        tabIndex={-1}
-      >
-        {/* Inline SVG chevron — no external dependency, no layout cost */}
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-          <path d="M7.5 2L4 6l3.5 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
-      <button
-        type="button"
-        className="hero-carousel-nav-btn hero-carousel-nav-btn--next"
-        onClick={handleNext}
-        disabled={atEnd}
-        tabIndex={-1}
-      >
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-          <path d="M4.5 2L8 6l-3.5 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
-    </div>
-  );
-}
-
-// ─── Main export ──────────────────────────────────────────────────────────────
 
 export default function HeroSection({ widgets = [] }) {
   const isCarouselMode = useIsMobileViewport();
@@ -175,13 +25,8 @@ export default function HeroSection({ widgets = [] }) {
   const [animationKey, setAnimationKey] = useState(0);
   const [customizeOpen, setCustomizeOpen] = useState(false);
 
-  // Inject the carousel nav CSS once on mount
-  useEffect(() => { injectCarouselNavStyles(); }, []);
-
   const normalizedWidgets = useMemo(() => widgets.filter(Boolean), [widgets]);
 
-  // Add a placeholder whenever there is an odd number of cards so every row
-  // stays balanced (2-column grid) and the carousel never has an orphaned slide.
   const shouldRenderPlaceholder = normalizedWidgets.length % 2 !== 0;
   const displayWidgets = useMemo(() => {
     if (!shouldRenderPlaceholder) return normalizedWidgets;
@@ -230,8 +75,7 @@ export default function HeroSection({ widgets = [] }) {
 
     setActiveIndex((current) => {
       if (current === nearestIndex) return current;
-      // Bump animation key so recharts re-runs mount animation on new slide
-      setAnimationKey((k) => k + 1);
+      setAnimationKey((key) => key + 1);
       return nearestIndex;
     });
   }, [displayWidgets.length]);
@@ -252,7 +96,6 @@ export default function HeroSection({ widgets = [] }) {
 
   if (normalizedWidgets.length === 0) return null;
 
-  // Inject animationKey into every widget node so recharts re-runs animation on slide change
   const animatedWidgets = displayWidgets.map((widget) => {
     if (widget.key === 'hero-placeholder') return widget;
     return {
@@ -262,10 +105,9 @@ export default function HeroSection({ widgets = [] }) {
   });
 
   return (
-    <div style={heroSectionWrapStyle}>
-      {/* Section header: OVERVIEW + Customize */}
-      <div style={sectionHeaderRowStyle}>
-        <div style={sectionEyebrowTextStyle}>OVERVIEW</div>
+    <AnalyticsSectionFrame
+      label="OVERVIEW"
+      action={(
         <Button
           variant="compactUtility"
           onClick={() => setCustomizeOpen(true)}
@@ -273,26 +115,12 @@ export default function HeroSection({ widgets = [] }) {
         >
           Customize
         </Button>
-      </div>
-
+      )}
+    >
       {isCarouselMode ? (
-        /*
-         * CAROUSEL MODE
-         *
-         * The overlay uses position:absolute. Its containing block must be
-         * the carouselTrack's nearest positioned ancestor. We cannot add
-         * position:relative to the track itself (overflow:auto clips abs children).
-         *
-         * Solution: the heroSectionStyle div gets position:relative via the
-         * hero-carousel-hover-zone class. The overlay uses inset:0 but its
-         * height is constrained by the track's natural height — the bullet row
-         * below is outside the overlay's inset so buttons won't overlap it.
-         * The hover zone class also triggers button visibility on :hover.
-         */
-        <div style={heroSectionStyle} className="hero-carousel-hover-zone">
-          <CarouselNavOverlay
+        <div style={heroSectionStyle} className="analytics-carousel-hover-zone">
+          <CarouselHoverNavOverlay
             carouselRef={carouselRef}
-            slideRefs={slideRefs}
             activeIndex={activeIndex}
             totalSlides={animatedWidgets.length}
           />
@@ -301,15 +129,22 @@ export default function HeroSection({ widgets = [] }) {
             ref={carouselRef}
             style={carouselTrackStyle}
           >
-            {animatedWidgets.map((widget, index) => (
-              <div
-                key={widget.key || index}
-                ref={(node) => { slideRefs.current[index] = node; }}
-                style={carouselSlideStyle}
-              >
-                {widget.node}
-              </div>
-            ))}
+            {animatedWidgets.map((widget, index) => {
+              // Lazy mount: only render the active slide and its immediate neighbors.
+              // This prevents 4 heavy Recharts instances from mounting simultaneously
+              // when only 1 is visible on mobile.
+              const isNearActive = Math.abs(index - activeIndex) <= 1;
+
+              return (
+                <div
+                  key={widget.key || index}
+                  ref={(node) => { slideRefs.current[index] = node; }}
+                  style={carouselSlideStyle}
+                >
+                  {isNearActive ? widget.node : <div style={lazySlotPlaceholderStyle} />}
+                </div>
+              );
+            })}
           </div>
 
           <div style={bulletRowStyle} aria-label="Overview widget pagination">
@@ -321,7 +156,7 @@ export default function HeroSection({ widgets = [] }) {
                 aria-pressed={index === activeIndex}
                 onClick={() => {
                   scrollToSlide(index, carouselRef, slideRefs, setActiveIndex);
-                  setAnimationKey((k) => k + 1);
+                  setAnimationKey((key) => key + 1);
                 }}
                 style={index === activeIndex ? bulletActiveStyle : bulletButtonStyle}
               />
@@ -349,51 +184,76 @@ export default function HeroSection({ widgets = [] }) {
         open={customizeOpen}
         onClose={() => setCustomizeOpen(false)}
       />
-    </div>
+    </AnalyticsSectionFrame>
   );
 }
-
-// ─── Inject animationKey into card props ──────────────────────────────────────
 
 function cloneWithAnimationKey(node, animationKey) {
   if (!node || typeof node !== 'object' || !node.type) return node;
   return cloneElement(node, { animationKey });
 }
 
-// ─── Placeholder card ─────────────────────────────────────────────────────────
-
 function HeroPlaceholderCard({ onOpenComposer }) {
   return (
-    <button
-      type="button"
+    <AnalyticsPlaceholderCard
       onClick={onOpenComposer}
-      style={placeholderButtonStyle}
-      aria-label="Add an overview card"
-    >
-      <Card variant="flat" style={placeholderCardStyle}>
-        <div style={placeholderBodyStyle}>
-          <div style={placeholderCopyBlockStyle}>
-            <div style={placeholderCopyStyle}>
-              Add an overview card to this slot
-            </div>
-            <div style={placeholderActionStyle}>Customize</div>
-          </div>
-        </div>
-      </Card>
-    </button>
+      ariaLabel="Add an overview card"
+      copy="Add an overview card to this slot"
+      actionLabel="Customize"
+    />
   );
 }
-
-// ─── Customize composer ───────────────────────────────────────────────────────
 
 function HeroCustomizeComposer({ open, onClose }) {
   const activeWidgetIds = useDashboardHeroWidgets();
   const toggleWidget = useToggleDashboardHeroWidgetAction();
+  const [pendingIds, setPendingIds] = useState(null);
+
+  // Sync pending state when composer opens
+  useEffect(() => {
+    if (open) {
+      setPendingIds(null);
+    }
+  }, [open]);
+
+  const displayIds = pendingIds ?? activeWidgetIds;
+
+  function handleToggle(widgetId) {
+    const currentIds = pendingIds ?? [...activeWidgetIds];
+    const isPinned = HERO_CATALOG.find((w) => w.id === widgetId)?.pinned;
+
+    if (isPinned) return;
+
+    if (currentIds.includes(widgetId)) {
+      setPendingIds(currentIds.filter((id) => id !== widgetId));
+    } else if (currentIds.length < MAX_HERO_WIDGETS) {
+      setPendingIds([...currentIds, widgetId]);
+    }
+  }
+
+  function handleClose() {
+    // Commit pending changes on close
+    if (pendingIds !== null) {
+      pendingIds.forEach((id) => {
+        if (!activeWidgetIds.includes(id)) {
+          toggleWidget(id);
+        }
+      });
+      activeWidgetIds.forEach((id) => {
+        if (!pendingIds.includes(id)) {
+          toggleWidget(id);
+        }
+      });
+    }
+
+    setPendingIds(null);
+    onClose();
+  }
 
   return (
     <BottomComposer
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       title="Customize Cards"
       subtitle={`Calories is always pinned. Add up to ${MAX_HERO_WIDGETS - 1} more cards.`}
       variant="config"
@@ -401,23 +261,23 @@ function HeroCustomizeComposer({ open, onClose }) {
     >
       <div style={catalogListStyle}>
         {HERO_CATALOG.map((widget) => {
-          const isActive = activeWidgetIds.includes(widget.id);
+          const isActive = displayIds.includes(widget.id);
           const isPinned = widget.pinned;
-          const isFull = !isActive && activeWidgetIds.length >= MAX_HERO_WIDGETS;
+          const isFull = !isActive && displayIds.length >= MAX_HERO_WIDGETS;
           const isDisabled = isPinned || isFull;
           const Icon = widget.icon;
 
           let metaLabel;
-          if (isPinned)   metaLabel = 'Pinned';
+          if (isPinned) metaLabel = 'Pinned';
           else if (isActive) metaLabel = 'Active';
-          else if (isFull)   metaLabel = 'Full';
-          else               metaLabel = 'Add';
+          else if (isFull) metaLabel = 'Full';
+          else metaLabel = 'Add';
 
           return (
             <button
               key={widget.id}
               type="button"
-              onClick={() => !isDisabled && toggleWidget(widget.id)}
+              onClick={() => !isDisabled && handleToggle(widget.id)}
               disabled={isDisabled}
               style={catalogOptionStyle(isDisabled)}
               aria-pressed={isActive}
@@ -442,12 +302,10 @@ function HeroCustomizeComposer({ open, onClose }) {
   );
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
 function useIsMobileViewport() {
-  const [isMobile, setIsMobile] = useState(() =>
+  const [isMobile, setIsMobile] = useState(() => (
     typeof window !== 'undefined' ? window.innerWidth < MOBILE_BREAKPOINT_PX : true
-  );
+  ));
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -468,29 +326,11 @@ function scrollToSlide(index, carouselRef, slideRefs, setActiveIndex) {
   setActiveIndex(index);
 }
 
-
-// ─── Styles ───────────────────────────────────────────────────────────────────
-
-const heroSectionWrapStyle = {
-  display: 'grid',
-  gap: 'var(--space-2)',
-};
-
-const sectionHeaderRowStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 12,
-};
-
 const heroSectionStyle = {
   display: 'grid',
   gap: 'var(--space-3)',
 };
 
-// Wrapper around the carousel track. Provides the position:relative containing block
-// for the nav button overlay. Has no overflow so absolute children are never clipped
-// by the track's overflowX:auto. Height matches the track naturally.
 const carouselTrackStyle = {
   display: 'flex',
   alignItems: 'stretch',
@@ -550,63 +390,6 @@ const heroGridCellStyle = {
   display: 'flex',
   minWidth: 0,
 };
-
-const placeholderButtonStyle = {
-  display: 'block',
-  width: '100%',
-  minHeight: HERO_CARD_MIN_HEIGHT,
-  height: '100%',
-  padding: 0,
-  margin: 0,
-  appearance: 'none',
-  border: 'none',
-  background: 'transparent',
-  color: 'inherit',
-  textAlign: 'inherit',
-  cursor: 'pointer',
-};
-
-const placeholderCardStyle = {
-  display: 'grid',
-  minHeight: HERO_CARD_MIN_HEIGHT,
-  height: '100%',
-  borderStyle: 'dashed',
-  borderColor: 'color-mix(in srgb, var(--divider) 76%, transparent)',
-  background: 'color-mix(in srgb, var(--surface) 60%, transparent)',
-};
-
-const placeholderBodyStyle = {
-  minHeight: HERO_CARD_MIN_HEIGHT,
-  height: '100%',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  textAlign: 'center',
-};
-
-const placeholderCopyBlockStyle = {
-  display: 'grid',
-  gap: 8,
-  alignItems: 'center',
-  justifyItems: 'center',
-};
-
-const placeholderCopyStyle = {
-  maxWidth: 220,
-  fontSize: 'var(--type-size-label)',
-  lineHeight: 'var(--line-height-body)',
-  fontWeight: 'var(--font-weight-regular)',
-  color: 'var(--text-muted)',
-};
-
-const placeholderActionStyle = {
-  fontSize: '11px',
-  lineHeight: 1.2,
-  fontWeight: 'var(--font-weight-medium)',
-  color: 'var(--text)',
-};
-
-// ─── Composer styles ──────────────────────────────────────────────────────────
 
 const catalogListStyle = {
   display: 'grid',
@@ -682,3 +465,10 @@ const catalogMetaStyle = (isActive, isDisabled, isPinned) => ({
     ? 'color-mix(in srgb, var(--surface-elevated) 92%, transparent)'
     : 'transparent',
 });
+
+const lazySlotPlaceholderStyle = {
+  width: '100%',
+  minHeight: 200,
+  borderRadius: 'var(--radius-lg)',
+  background: 'var(--surface-soft)',
+};

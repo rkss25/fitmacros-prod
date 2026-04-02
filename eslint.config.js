@@ -32,6 +32,7 @@ export default [
       ...js.configs.recommended.rules,
       ...reactHooks.configs.recommended.rules,
       'no-unused-vars': 'off',
+      'no-console': ['error', { allow: ['warn', 'error'] }],
       'react-hooks/set-state-in-effect': 'off',
       'react-refresh/only-export-components': [
         'warn',
@@ -46,6 +47,12 @@ export default [
     ],
     rules: {
       'react-refresh/only-export-components': 'off',
+    },
+  },
+  {
+    files: ['src/lib/observability/logger.js'],
+    rules: {
+      'no-console': 'off',
     },
   },
   {
