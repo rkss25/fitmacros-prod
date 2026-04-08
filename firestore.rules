@@ -35,9 +35,9 @@ service cloud.firestore {
         && data.writeScope == expectedScope;
     }
 
-    function validStringList(value, maxSize) {
-      return value is list
-        && value.size() <= maxSize;
+    function validWidgetIdList(values) {
+      return values is list
+        && values.size() <= 12;
     }
 
     function validPreferences(preferences) {
@@ -45,8 +45,8 @@ service cloud.firestore {
         && hasOnlyKeys(preferences, ['unitSystem', 'heroWidgets', 'highlightWidgets'])
         && preferences.unitSystem is string
         && preferences.unitSystem in ['metric', 'imperial']
-        && (!('heroWidgets' in preferences) || validStringList(preferences.heroWidgets, 20))
-        && (!('highlightWidgets' in preferences) || validStringList(preferences.highlightWidgets, 20));
+        && (!('heroWidgets' in preferences) || validWidgetIdList(preferences.heroWidgets))
+        && (!('highlightWidgets' in preferences) || validWidgetIdList(preferences.highlightWidgets));
     }
 
     function validProfile(profile) {

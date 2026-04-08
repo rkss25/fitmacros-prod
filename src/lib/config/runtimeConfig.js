@@ -110,25 +110,13 @@ export function resolveFirebaseAuthDomain(env, environment = globalThis) {
   const configuredAuthDomain = normalizeText(
     env.VITE_FIREBASE_AUTH_DOMAIN
   ).toLowerCase();
-  const browserHostname = readBrowserHostname(environment);
-  const appEnv = normalizeAppEnv(env.VITE_APP_ENV);
 
-  if (!browserHostname) {
-    return configuredAuthDomain;
-  }
-
-  const isDeployedFitmacrosDomain =
-    (appEnv === 'staging' || appEnv === 'production') &&
-    /^([a-z0-9-]+\.)*fitmacros\.app$/.test(browserHostname);
-
-  const usesFirebaseHostedHelper = configuredAuthDomain.endsWith(
-    '.firebaseapp.com'
-  );
-
-  if (isDeployedFitmacrosDomain && usesFirebaseHostedHelper) {
-    return browserHostname;
-  }
-
+  // Keep the Firebase-hosted auth domain as the single source of truth.
+  // The prior same-site vanity-domain swap caused Google sign-in helper pages
+  // to run under the app domain, where the app CSP can block Firebase's
+  // required inline helper script and leave the popup stuck on /__/auth/handler.
+  // Returning the configured domain keeps auth on Firebase's own helper domain
+  // and avoids custom-domain CSP/rewrite interference.
   return configuredAuthDomain;
 }
 

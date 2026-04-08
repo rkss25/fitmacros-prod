@@ -20,7 +20,7 @@ describe('runtimeConfig', () => {
     );
   });
 
-  it('switches deployed fitmacros vanity domains to same-origin auth handling', () => {
+  it('keeps deployed fitmacros domains on the configured Firebase helper domain', () => {
     expect(
       resolveFirebaseAuthDomain(baseEnv, {
         window: {
@@ -29,7 +29,7 @@ describe('runtimeConfig', () => {
           },
         },
       })
-    ).toBe('staging.fitmacros.app');
+    ).toBe('fitmacros-219b1.firebaseapp.com');
   });
 
   it('keeps preview domains on the configured Firebase helper domain', () => {
