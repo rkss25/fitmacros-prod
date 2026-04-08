@@ -1,145 +1,78 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
+
+import {
+  pageLayoutStyle,
+  sectionsLayoutStyle,
+} from '../../components/layout/screenLayout';
+import { useAuthUser } from '../../stores/authStore.selectors';
+import {
+  useHistoryDays,
+  useLoadHistoryDaysAction,
+} from '../../stores/dailyLogStore.selectors';
+import { getTodayKey } from '../../lib/utils/date';
+import { getInclusiveDayCount } from '../../lib/utils/dateRange';
+import { useEngineTargetState } from '../../stores/targetStore.selectors';
+import { useCoreEngineOutput } from '../../stores/coreEngine.selectors';
+import InsightsHighlightsSection from './components/InsightsHighlightsSection';
+import InsightsRangeToolbar from './components/InsightsRangeToolbar';
+import InsightsTrendsSection from './components/InsightsTrendsSection';
+import InsightsSmartSection from './components/InsightsSmartSection';
+
 
 export default function InsightsScreen() {
-  const [range, setRange] = useState('14');
+  const user = useAuthUser();
+  const historyDays = useHistoryDays();
+  const loadHistoryDays = useLoadHistoryDaysAction();
+  const targetState = useEngineTargetState();
+  const [activeRange, setActiveRange] = useState(null);
+  const engineOutput = useCoreEngineOutput({
+    dateRange: activeRange,
+    todayKey: activeRange?.endDate || getTodayKey(),
+  });
 
-  const rangeLabel = useMemo(() => {
-    const today = new Date();
-    const end = today.toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
+  useEffect(() => {
+    if (!user?.uid || !activeRange?.startDate || !activeRange?.endDate) {
+      return;
+    }
+
+    const dayCount = getInclusiveDayCount(activeRange.startDate, activeRange.endDate);
+
+    loadHistoryDays(user.uid, dayCount, {
+      force: true,
+      startDayKey: activeRange.startDate,
+      endDayKey: activeRange.endDate,
     });
-
-    const startDate = new Date();
-    startDate.setDate(today.getDate() - parseInt(range));
-
-    const start = startDate.toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    });
-
-    return `RANGE ${start} — ${end}`;
-  }, [range]);
+  }, [
+    activeRange?.endDate,
+    activeRange?.startDate,
+    loadHistoryDays,
+    user?.uid,
+  ]);
 
   return (
-    <section style={containerStyle}>
-      {/* ===== TOP SECTION (SELF-CONTAINED) ===== */}
-      <div style={topWrapperStyle}>
-        <div style={buttonRowStyle}>
-          <RangeButton value="7" label="7D" active={range} onClick={setRange} />
-          <RangeButton
-            value="14"
-            label="14D"
-            active={range}
-            onClick={setRange}
-          />
-          <RangeButton
-            value="30"
-            label="30D"
-            active={range}
-            onClick={setRange}
-          />
-          <RangeButton
-            value="90"
-            label="90D"
-            active={range}
-            onClick={setRange}
-          />
-          <RangeButton
-            value="custom"
-            label="CUSTOM"
-            active={range}
-            onClick={setRange}
-          />
-        </div>
+    <section style={pageLayoutStyle}>
+      <InsightsRangeToolbar onRangeChange={setActiveRange} />
 
-        <div style={rangeLabelStyle}>{rangeLabel}</div>
-      </div>
+      <div style={sectionsLayoutStyle}>
+        <InsightsHighlightsSection
+          historyDays={historyDays}
+          activeTarget={targetState.active}
+          range={activeRange}
+        />
 
-      {/* ===== BODY ===== */}
-      <div style={cardStyle}>
-        <div style={titleStyle}>Insights is being rebuilt</div>
-        <div style={textStyle}>Coming soon</div>
+        <InsightsTrendsSection
+          historyDays={historyDays}
+          activeTarget={targetState.active}
+          range={activeRange}
+        />
+
+        <InsightsSmartSection
+          historyDays={historyDays}
+          activeTarget={targetState.active}
+          range={activeRange}
+          engineOutput={engineOutput}
+        />
       </div>
     </section>
   );
 }
-
-/* ================= COMPONENTS ================= */
-
-function RangeButton({ value, label, active, onClick }) {
-  const isActive = active === value;
-
-  return (
-    <button
-      onClick={() => onClick(value)}
-      style={{
-        ...buttonStyle,
-        ...(isActive ? activeButtonStyle : {}),
-      }}
-    >
-      {label}
-    </button>
-  );
-}
-
-/* ================= STYLES ================= */
-
-const containerStyle = {
-  display: 'grid',
-  gap: 12,
-};
-
-const topWrapperStyle = {
-  display: 'grid',
-  gap: 8,
-};
-
-const buttonRowStyle = {
-  display: 'flex',
-  gap: 8,
-  overflowX: 'auto',
-};
-
-const buttonStyle = {
-  padding: '8px 12px',
-  borderRadius: 12,
-  border: '1px solid var(--divider)',
-  background: 'var(--surface)',
-  fontSize: 12,
-  cursor: 'pointer',
-  whiteSpace: 'nowrap',
-};
-
-const activeButtonStyle = {
-  background: 'var(--surface-strong)',
-  fontWeight: 600,
-};
-
-const rangeLabelStyle = {
-  padding: '6px 10px',
-  borderRadius: 8,
-  border: '1px solid var(--divider)',
-  fontSize: 12,
-  color: 'var(--text-muted)',
-};
-
-const cardStyle = {
-  border: '1px solid var(--divider)',
-  borderRadius: 12,
-  padding: 16,
-  display: 'grid',
-  gap: 6,
-};
-
-const titleStyle = {
-  fontSize: 14,
-  fontWeight: 600,
-};
-
-const textStyle = {
-  fontSize: 13,
-  color: 'var(--text-muted)',
-};

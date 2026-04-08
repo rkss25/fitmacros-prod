@@ -1,0 +1,817 @@
+# fitmacros Core Engine — Execution Status
+
+CURRENT STATE
+
+engine_status: engine_led_compute_owner_effectively_complete_with_persistence_safe_exceptions_locked
+
+VERIFIED BASELINE
+- engine now owns the main shared computation surface for physiology, targets, behavior, progress, adaptive scoring, recommendations, and presentation shaping
+- major screens now consume engine output through public selectors, shared guidance surfaces, or engine-backed helpers
+- projection still owns simulator-specific scenario orchestration, chart shaping, and some screen-facing packaging by design, while delegating more deterministic setup and helper work into engine
+- domain/profile and domain/targets remain intentional normalization + persistence-safe adapters, not proof that the repo reverted away from the engine
+
+IMPORTANT OWNERSHIP CLARIFICATION
+- the engine is the primary compute owner for shared read/analysis logic across the app
+- the engine is not the persistence owner for onboarding/profile mutable form hydration, dirty-state comparison, or Firestore write contracts
+- onboarding/profile save flows must continue to hydrate mutable editable state from persisted domain state (`useActiveTarget()` / saved profile), not from engine-derived recommendation state
+- engine output is approved for recommendations, guidance, insights, comparisons, and presentation-ready computed views
+- engine output is not approved as the mutable source for persisted profile/target initialization unless explicitly re-architected and re-verified
+
+DUPLICATE TRUTH (REMAINING / MATERIAL)
+- no major shared calculation duplicate truth remains in the touched engine-consumer paths
+- some intentional local deterministic derivation still remains in persistence-sensitive profile/domain paths so save flows stay aligned with persisted state and write contracts
+- remaining non-engine logic is primarily feature-specific orchestration, presentation shaping, or persistence-safe adaptation
+
+ADAPTERS (INTENTIONAL / STILL ALIVE)
+- normalization and persistence-safe domain ownership still remains in `src/domain/profile.js`
+- normalization and persistence-safe domain ownership still remains in `src/domain/targets.js`
+- feature-level view-model/selectors remain as thin consumer adapters where screen contracts still need shaping
+
+SAFE
+- core engine modules
+- shared selectors / shared guidance surfaces
+- migrated major screen consumers
+- persistence-safe onboarding/profile hydration from saved profile + persisted active target
+
+RISKY
+- projection feature because of simulator-specific complexity
+- any future recommendation apply/write-back automation
+- any change that pushes engine-derived target state back into onboarding/profile persistence paths
+- any persistence payload change that is not checked against `firestore.rules`
+
+NEXT WAVE
+Wave 10H — final closeout / completion verification
+
+FINAL STATE TARGET
+engine_led_single_source_of_truth_for_shared_compute_with_persistence_boundaries_locked
+
+## Critical incident correction — Brain adaptation regression vs Firestore outage
+
+Status:
+`verified_and_must_remain_documented`
+
+What actually happened:
+- the original onboarding/profile regression was caused by a brain-adaptation boundary violation, as documented in `RECOVERY_REPORT.md`
+- onboarding and profile were changed to consume engine-derived target state in the persistence path (`useEngineTargetState(infoForm)`) instead of the persisted active target (`useActiveTarget()`)
+- this caused form-state resets, save instability, and onboarding/profile persistence drift because mutable form hydration was sourced from engine-derived recommendations rather than persisted user target truth
+- this was later fixed by restoring persisted-target ownership in the save/init path while keeping engine guidance read-only
+
+Why this matters:
+- this was not a theoretical architectural concern; it caused a real production regression
+- future engine migration work must treat onboarding, profile, save flows, and any write path as persistence-owned boundaries first
+- engine output may inform, compare, recommend, and explain, but must not become the mutable source for persisted form initialization or dirty-state comparison in onboarding/profile flows
+
+Separate incident that must not be conflated with the regression above:
+- a later Firestore outage was caused by an expired temporary live Firestore rule, which denied reads/writes across profile, daily logs, and premium entitlements
+- that operational outage produced overlapping symptoms, but it was separate from the earlier brain-adaptation regression
+
+Locked lesson:
+- record and preserve these as two distinct incidents:
+  1. brain adaptation regression = ownership inversion in onboarding/profile persistence path
+  2. Firestore outage = live rules expiry / operational permission denial
+
+## Wave 1 — Engine shell
+
+Status:
+`verified_in_code`
+
+What this established:
+- created the core engine module structure under `src/core/engine/`
+- established composition/runtime entry points that later became the base for public consumption
+- created the initial separation between engine-owned compute and feature/domain consumers
+
+Why this still matters:
+- this is the architectural starting point for all later compute migration
+- later waves built on this shell rather than replacing it
+
+## Wave 2 — Physiology + targets + behavior core
+
+Status:
+`verified_in_code`
+
+What this established:
+- engine ownership for core physiology derivation
+- engine ownership for target derivation and alignment logic
+- engine ownership for foundational behavior analysis helpers
+
+Why this still matters:
+- the repo now depends on engine-level physiology/target/behavior contracts instead of repeating those formulas per feature
+
+## Wave 3 — Projection/simulator absorption foundation
+
+Status:
+`verified_in_code`
+
+What this established:
+- began moving projection/simulator deterministic logic into engine-owned helpers
+- established projection as an engine consumer instead of a completely standalone formula owner
+- prepared the repo for the more granular projection migration slices that followed in Wave 4
+
+Why this still matters:
+- this was the first step in removing simulator-specific duplicate nutrition logic from the feature layer
+
+## Wave 4A — Projection absorption continuation baseline
+
+Status:
+`historical_baseline_reconstructed`
+
+What this means:
+- the prior execution file no longer preserved the pre-4B line-by-line notes
+- based on the actual repo plus the implementation roadmap, Wave 4A is treated as the continuation point between the initial projection absorption foundation and the later detailed Wave 4B–4H slices
+- no separate risky rollback is associated with this slice in the current repo
+
+## Wave 4B — Projection deterministic setup absorption
+- engine now owns baseline projection scenario-state construction
+- projection feature now consumes engine-owned setup instead of owning that deterministic baseline locally
+- heavy simulation/adaptive/presentation logic still remained feature-owned after this step
+
+## Wave 4C — Projection simulation-core deterministic absorption
+- engine now owns projection input normalization
+- engine now owns projection macro-plan resolution
+- projection feature now delegates deterministic simulation setup into engine before running the scenario loop
+- scenario loop, plateau/adaptive analysis, sensitivities, chart shaping, and UI-facing insight packaging remain feature-owned for now
+
+## Wave 4D — Behavior completion alignment
+
+Status:
+`verified_in_code_at_engine_level`
+
+What this established:
+- completed the engine-side behavior surface expected by the roadmap
+- made later dashboard/history/insights migration possible without feature-level math ownership staying behind
+
+Why this still matters:
+- this is the bridge from projection-heavy migration into broader shared analytics ownership
+
+## Wave 4E — Projection result interpretation absorption
+
+Status:
+`implemented_in_touched_scope`
+
+What moved into engine in this slice:
+- projection timeline label derivation
+- macro-adjustment summary derivation
+- scenario read interpretation
+- target-date realism labeling
+- target-date detail text derivation
+- sensitivity timeline impact description
+
+What remains feature-owned after this slice:
+- plateau/adaptive packaging
+- sensitivity collection assembly
+- chart shaping
+- screen-facing insight card packaging
+
+## Wave 4F — Projection analysis helper absorption
+
+Status:
+`implemented_in_touched_scope`
+
+What moved into engine in this slice:
+- target-date calorie solving logic
+- plateau risk evaluation logic
+- sensitivity analysis helper construction
+
+What remains feature-owned after this slice:
+- adaptive recommendation packaging
+- scenario insight card assembly
+- chart shaping
+- screen-facing copy packaging and simulator orchestration
+
+## Wave 4G — Projection packaging-boundary cleanup
+
+Status:
+`implemented_in_touched_scope`
+
+What moved into engine in this slice:
+- adaptive recommendation derivation
+- deterministic calorie-adjustment recommendation packaging
+- deterministic suggested-macro packaging for projection recommendations
+
+What remains feature-owned after this slice:
+- scenario insight card assembly
+- chart shaping
+- screen-facing simulator orchestration
+- UI copy/card packaging
+
+## Wave 4H — Projection response-shaping cleanup
+
+### Goal
+Move the remaining pure deterministic scenario-track execution boundary out of `projectionEngine.js` and into engine while keeping chart shaping and screen-facing copy in feature.
+
+### Status
+`implemented`
+
+### What Wave 4H introduced
+- engine now owns deterministic scenario-track execution
+- engine now owns directional bias shift derivation used by best/worst scenario variants
+- projection feature now delegates track building to engine-owned helpers
+
+### What Wave 4H intentionally kept in feature
+- insight card assembly
+- chart payload shaping
+- screen-facing copy packaging
+- simulator response assembly
+
+## Wave 5A — Adaptive scoring and recommendation packaging foundation
+
+Status:
+`verified_in_code`
+
+What this established:
+- engine now contains adaptive analysis and recommendation modules as first-class compute owners
+- presentation-ready output started becoming engine-owned rather than feature-local assembly only
+
+Why this still matters:
+- later dashboard/history/insights/profile guidance work depends on these engine surfaces already existing
+
+## Wave 5B — Progress ownership foundation
+
+Status:
+`verified_in_code`
+
+What this established:
+- engine now contains progress analytics ownership needed by shared read surfaces
+- this removed pressure to keep progress interpretation duplicated across screens
+
+## Wave 5C — Recommendation surface completion baseline
+
+Status:
+`verified_in_code`
+
+What this established:
+- shared recommendation contracts became stable enough for downstream screen migration
+- presentation shaping in engine became usable by feature consumers
+
+## Wave 5D — Screen-consumer readiness baseline
+
+Status:
+`verified_in_code`
+
+What this established:
+- selectors / engine-facing contracts were ready for broader consumer migration
+- this served as the bridge into the later detailed screen-level migration slices
+
+## Wave 5E — History aggregate insights into engine behavior
+
+Status: implemented
+
+What changed in this slice:
+- moved deterministic history aggregate insight calculation into engine behavior
+- `HistoryScreen.jsx` now delegates total/average/adherence summary computation to `buildEngineHistoryInsights(...)`
+- feature UI, layout, and editing flows remain unchanged
+
+## Wave 5F — Dashboard adherence calculation boundary cleanup
+
+Status: implemented
+
+What changed in this slice:
+- moved strict adherence percentage ownership into engine behavior
+- dashboard hero primitive now consumes engine for that calculation instead of owning its own copy
+- no UI or rendering behavior changed
+
+Why this matters:
+- removes duplicated deterministic adherence math
+- keeps dashboard feature focused on tone/presentation, not shared calculation ownership
+
+## Wave 5G/H — Warning cleanup in touched scope
+
+Status: implemented
+
+What changed in this slice:
+- fixed dashboard `key`-prop spread warning in `CaloriesHeroCard.jsx`
+- fixed auth test harness SVG/jsdom warning source in `LoginScreen.test.jsx`
+
+What did not change:
+- no app behavior
+- no engine behavior
+- no UI layout or rendering logic
+
+## Wave 5J — Dashboard summary engine ownership
+
+Status:
+`implemented_in_touched_scope`
+
+What moved into engine in this slice:
+- remaining calories summary math
+- intake ratio summary math
+- raw BMR/TDEE summary lookup packaging
+
+What remains feature-owned after this slice:
+- dashboard labels
+- dashboard formatting
+- dashboard colors
+- hero rendering and card layout
+
+## Wave 5K — Dashboard profile summary engine ownership
+
+Status:
+`implemented_in_touched_scope`
+
+What moved into engine in this slice:
+- raw dashboard profile summary packaging
+- goal/weight/BMR/TDEE raw fact ownership for dashboard consumers
+
+What remains feature-owned after this slice:
+- dashboard labels
+- dashboard formatting
+- dashboard colors
+- hero rendering and card layout
+
+## Wave 5L — Dashboard metric packaging engine ownership
+
+Status:
+`implemented_in_touched_scope`
+
+What moved into engine in this slice:
+- raw dashboard hero metric packaging
+- raw dashboard macro card numeric packaging
+
+What remains feature-owned after this slice:
+- dashboard labels
+- dashboard formatting
+- dashboard colors
+- hero rendering and card layout
+
+## Wave 5M — History expanded-base totals engine ownership
+
+Status:
+`implemented_in_touched_scope`
+
+What moved into engine in this slice:
+- expanded day meal-entry base totals aggregation for kcal/protein/carbs/fat
+
+What remains feature-owned after this slice:
+- history layout
+- adjustment editor UI
+- summary formatting
+- cards/list presentation
+
+## Wave 5N — Target-state consumer migration boundary
+
+Status:
+`implemented_then_partially_rolled_back_after_verified_regression`
+
+What moved into engine-consumer ownership in this slice:
+- target store selectors exposed engine target-state construction for downstream consumers
+- some consumers were migrated to engine `recommended + active + alignment` target-state shaping
+
+What proved unsafe and was rolled back:
+- onboarding/profile mutable form hydration and persistence comparison were moved onto engine-derived target state
+- this created a real boundary violation documented in `RECOVERY_REPORT.md`
+- onboarding/profile save paths must use persisted active-target ownership, not engine-derived mutable state
+
+## Wave 6A — Engine foundation completion baseline
+
+Status:
+`verified_in_code`
+
+What this established:
+- physiology, targets, behavior, progress, adaptive logic, recommendations, and presentation are all present as active engine modules
+- the engine is materially complete enough to serve as the shared compute center for the app
+
+## Wave 6B — Consumer rollout + selector adoption
+
+Status:
+`verified_in_code`
+
+What this established:
+- major screens consume engine output through selectors, guidance surfaces, or engine-backed helpers
+- the app is in an engine-led state rather than a feature-local formula state
+
+## Wave 6C — Presentation/read-surface convergence
+
+Status:
+`verified_in_code`
+
+What this established:
+- engine presentation output is usable by multiple screen surfaces
+- thin consumer shaping became the default direction for migrated reads
+
+## Wave 7A — Insights migration baseline
+
+Status:
+`verified_in_code`
+
+What this established:
+- insights now rely on engine-backed analytics/view-model composition rather than standalone feature-local analysis ownership
+
+## Wave 7B — Shared guidance convergence baseline
+
+Status:
+`verified_in_code`
+
+What this established:
+- guidance consumption across features is converging on shared surfaces rather than per-screen extraction patterns
+
+## Wave 7C — Target/profile guidance read-only boundary stabilization
+
+Status:
+`verified_in_code`
+
+What this established:
+- profile/onboarding still receive guidance from engine while keeping persistence-safe editable state outside engine ownership
+
+## Wave 7D — Selector / surface tightening baseline
+
+Status:
+`verified_in_code`
+
+What this established:
+- consumers were pushed toward approved selector/public-surface usage instead of deep engine access
+
+## Wave 7E — Public boundary hardening
+
+Status:
+`verified_in_code`
+
+What this established:
+- public engine boundaries are enforced by architecture tests
+- non-engine layers are constrained to the approved engine entry surfaces
+
+## Wave 7F — Guidance convergence completion
+
+Status:
+`verified_in_code`
+
+What this established:
+- shared guidance surfaces/components now exist for engine-driven smart insight consumption
+- per-screen ad hoc guidance extraction was reduced further
+
+## Wave 8A — Selector hardening
+
+Status:
+`verified_in_code`
+
+What this established:
+- selector-based consumption is protected more explicitly
+- consumers are discouraged from reaching into nested presentation objects directly
+
+## Wave 8B — Regression suite + guidance guardrails
+
+Status:
+`verified_in_code`
+
+What this established:
+- architecture tests now protect engine boundaries, guidance boundaries, guidance surface boundaries, and retired daily-log paths
+- the repo is materially harder to drift accidentally than it was before
+
+## Wave 9A — Repo cleanup / dead adapter removal
+
+Status:
+`verified_in_code`
+
+What this established:
+- retired adapter paths were removed or locked behind boundary tests
+- active consumers are aligned with the current store/domain path instead of older duplicate adapters
+
+## Wave 9B — Persistence-boundary regression coverage + Firestore contract coverage + status normalization
+
+Status:
+`implemented_in_touched_scope`
+
+What changed in this slice:
+- added onboarding/profile regression tests proving editable state hydrates from persisted active target instead of engine-derived state
+- added helper-level coverage around profile/target payload derivation
+- added Firestore rules coverage for onboarding/profile/active-target payload contracts
+- normalized the execution-status language so docs match the actual repo state more closely
+
+Why this matters:
+- protects the exact boundary that previously caused a real production regression
+- makes it much harder for future engine work to silently push engine-derived state back into persistence-owned save flows
+
+## Wave 9C — Projection apply-path engine ownership
+
+Status:
+`implemented_in_touched_scope`
+
+What changed in this slice:
+- moved projection apply-path macro derivation out of the screen layer and into engine projection helpers
+- projection screen now consumes engine-owned apply logic through the public engine boundary
+- added regression coverage for projection apply-path macro behavior
+
+What remains feature-owned after this slice:
+- scenario card assembly
+- chart shaping
+- remaining simulator-specific response packaging and screen-facing copy
+
+Why this matters:
+- removes one more piece of nutrition-rule ownership from the projection UI layer
+- keeps projection moving toward engine-owned calculation with consumer-only screen behavior
+
+
+## Wave 9D — Projection insight/chart packaging boundary cleanup
+
+Status:
+`implemented_in_touched_scope`
+
+What changed in this slice:
+- moved deterministic projection insight-card content derivation into engine projection helpers
+- moved projection chart payload shaping into engine projection helpers
+- projection feature now delegates those read-side packaging helpers through the public engine boundary instead of owning them locally
+
+What remains feature-owned after this slice:
+- simulator orchestration
+- overlay/card rendering
+- remaining screen-facing composition around the projection response
+
+Why this matters:
+- removes another block of deterministic projection interpretation from the feature layer
+- keeps projection moving toward consumer-only screen behavior without touching persistence or save flows
+
+## Wave 9E — Projection guidance runtime boundary cleanup
+
+Status:
+`implemented_in_touched_scope`
+
+What changed in this slice:
+- moved projection guidance-input shaping into engine projection helpers
+- added a projection-specific public runtime entrypoint so the feature no longer assembles engine runtime input itself
+- reduced `projectionGuidance.js` to a thin consumer wrapper over the public engine boundary
+
+What remains feature-owned after this slice:
+- simulator orchestration
+- overlay/card rendering
+- remaining projection-specific screen composition and copy
+
+Why this matters:
+- removes another deterministic read-side projection boundary from the feature layer
+- keeps projection moving toward consumer-only behavior without touching persistence or save flows
+
+
+
+## Re-baseline note — late Wave 9 labels vs forward program status
+
+Status:
+`documented_to_prevent_status_drift`
+
+What this note clarifies:
+- the repo continued to use `Wave 9x` labels for several approved projection closeout slices even though the implementation stream had already moved beyond the original Wave 9 cleanup/hardening intent
+- those labels reflected continuation of the same unfinished projection migration track, not a rollback to an older repo or older architecture state
+- the latest uploaded repo remained the source of truth; only the naming drifted
+
+How to read the next entries:
+- Waves `9F` through `9H` are preserved exactly as approved because they correspond to real implemented code in the repo
+- they should be interpreted as the final projection closeout continuation immediately before the forward `Wave 10` track
+- `Wave 10A` is the first clean forward label after that re-baseline
+
+Why this note matters:
+- it prevents future status edits from collapsing or renaming approved work in a way that obscures what actually landed in code
+- it distinguishes naming drift from implementation rollback
+
+
+## Wave 9F — Projection report/export deterministic packaging consolidation
+
+Status:
+`implemented_in_code`
+
+What changed in this slice:
+- moved projection detailed-report display-state packaging into engine projection helpers
+- moved projection PDF/export document-model shaping into engine projection helpers
+- reduced the overlay and PDF/export consumers to rendering and browser/export mechanics rather than deterministic packaging ownership
+
+What remains feature-owned after this slice:
+- overlay rendering and layout
+- browser print/export mechanics
+- remaining simulator orchestration and UI event flow
+
+Why this matters:
+- removes another block of deterministic report/export interpretation from the projection feature layer
+- keeps projection moving toward consumer-only behavior without touching persistence or save flows
+
+## Wave 9G — Projection full simulation-output packaging consolidation
+
+Status:
+`implemented_in_code`
+
+What changed in this slice:
+- moved combined projection simulation-output packaging into engine projection helpers
+- projection feature now delegates deterministic output assembly for payload, insights, chart output, and checkpoint/scenario return shape through the public engine boundary
+- reduced `projectionEngine.js` to a thin consumer wrapper around engine-owned simulation output
+
+What remains feature-owned after this slice:
+- screen orchestration
+- UI event flow
+- rendering/layout concerns
+
+Why this matters:
+- removes the last large deterministic projection response-assembly block from the feature layer
+- makes the projection engine feature wrapper substantially thinner and more consumer-only
+
+## Wave 9H — Projection scenario transition helper consolidation
+
+Status:
+`implemented_in_code`
+
+What changed in this slice:
+- moved deterministic projection scenario transitions into engine helpers, including birth-date to age hydration, macro-mode switching, adaptive-plan application, and target-date calorie application
+- projection screen now delegates those state transitions through the public engine boundary instead of owning them inline inside UI handlers
+
+What remains feature-owned after this slice:
+- event wiring
+- render/layout behavior
+- simulator screen orchestration and ephemeral UI state
+
+Why this matters:
+- removes one more class of UI-owned business rules from the projection screen
+- leaves projection much closer to a true consumer-only feature for deterministic read-side logic
+
+
+## Wave 10A — Profile physiology compute ownership consolidation
+
+Status:
+`implemented_in_touched_scope`
+
+What changed in this slice:
+- consolidated profile-domain BMR, TDEE, and activity-multiplier read-side helpers onto the public engine physiology surface
+- preserved the existing profile-domain API so onboarding/profile consumers did not need persistence-flow rewiring
+- added regression coverage proving profile-domain physiology stays aligned with engine-owned computation
+
+What remains outside engine after this slice:
+- persistence validation and sanitization for profile writes
+- editable form shaping and dirty-state comparison
+- screen orchestration for onboarding/profile flows
+
+Why this matters:
+- reduces one more compute split between local domain helpers and the brain
+- keeps persistence ownership intact while making the engine the real physiology source of truth for read-side derived values
+
+
+## Wave 10B — Projection scenario transition ownership closeout
+
+Status:
+`implemented_in_code`
+
+What changed in this slice:
+- moved deterministic projection scenario transitions into engine helpers, including birth-date to age hydration, macro-mode switching, adaptive-plan application, and target-date calorie application
+- projection screen now delegates those transitions through the public engine boundary instead of owning them inline in UI handlers
+- removed one more class of projection business rules from `ProjectionSimulatorScreen.jsx`
+
+What remains feature-owned after this slice:
+- event wiring
+- render/layout behavior
+- simulator screen orchestration and ephemeral UI state
+
+Why this matters:
+- this closes a real remaining projection boundary gap that still existed in the current repo snapshot
+- it keeps projection moving toward consumer-only behavior without touching persistence or save flows
+
+## Wave 10C — projection closeout hardening
+
+Status:
+`implemented_in_touched_scope`
+
+What this wave hardened:
+- added projection-specific architecture coverage so projection feature files remain on public engine entrypoints only
+- added explicit thin-wrapper guardrails for `projectionEngine.js` and `projectionGuidance.js`
+- added public-runtime coverage for projection guidance execution
+- removed the unused profile-only guidance wrapper so projection guidance stays on the single public runtime path
+
+Why this matters:
+- projection is now late-stage and the bigger risk is regression back into feature-owned business logic
+- this wave protects the consumer-only direction already established by the earlier projection migration slices
+
+What remains after this wave:
+- final repo-wide closeout audit for any leftover deterministic logic outside engine
+- final re-baseline / completion verification once that audit is done
+
+
+
+## Wave 10D — Repo-wide consumer boundary hardening
+
+Status:
+`implemented_in_touched_scope`
+
+What this wave hardened:
+- added repo-wide consumer-boundary coverage for dashboard, history, insights, and projection wrappers
+- clarified the split between engine-owned compute and feature-owned UI decoration / formatting responsibilities
+- locked projection guidance to the dedicated public runtime path instead of ad hoc runtime assembly in feature code
+
+Why this matters:
+- the remaining risk after migration is drift back into feature-owned business logic, not missing engine modules
+- this wave protects the main read-side consumers without touching persistence or save flows
+
+## Wave 10E — Profile/onboarding persistence-boundary hardening
+
+Status:
+`implemented_in_touched_scope`
+
+What this wave hardened:
+- protected onboarding/profile mutable macro hydration so it continues to source from persisted active target ownership
+- reinforced that engine guidance remains read-only in profile/onboarding flows
+- added regression coverage around selector-level runtime input ownership so recommendation output stays additive rather than becoming the persistence source
+
+Why this matters:
+- this is the exact boundary that previously regressed in production
+- the engine can recommend and explain here, but it must not own mutable persisted form initialization
+
+## Wave 10F — Domain adapter boundary hardening
+
+Status:
+`implemented_in_touched_scope`
+
+What this wave hardened:
+- protected the two intentional domain exceptions (`src/domain/profile.js` and `src/domain/targets.js`) so they stay as persistence-safe adapters rather than becoming second compute owners
+- reinforced that profile/targets domain read-side compute continues to delegate through the public engine surface
+
+Why this matters:
+- late-stage drift in the remaining allowed adapters is one of the last realistic ways this architecture could regress
+- this wave keeps those exceptions narrow and explicit
+
+## Wave 10G — Projection guidance closeout
+
+Status:
+`implemented_in_code`
+
+What this wave changed:
+- restored and locked projection guidance-input shaping onto engine-owned helpers
+- restored and locked projection guidance runtime execution onto the public runtime boundary
+- re-aligned projection guidance after the repo/source-of-truth export mismatch that had broken the app
+
+Why this matters:
+- it closes the last meaningful projection read-path gap while preserving UI-only orchestration in the feature layer
+- it also documents the real lesson from the incident: feature consumers and engine exports must move together or not at all
+
+## Wave 10H — Final closeout / completion verification
+
+Status:
+`implemented_in_touched_scope`
+
+What this wave verified:
+- added final repo-wide closeout guardrails for read-side consumer view models, profile/onboarding persistence boundaries, and intentional domain adapters
+- strengthened selector/domain regression coverage so the last persistence-safe exceptions remain explicit and test-backed
+- re-baselined this execution status against the actual current repo rather than older intermediate status copies
+
+Final completion read:
+- engine is now the effective compute owner for shared read/analysis logic across the app
+- remaining non-engine logic is intentionally limited to UI orchestration, persistence-safe normalization/write preparation, and render-facing decoration
+- future work should treat this initiative as closed unless a real code audit proves a new deterministic/business rule has appeared outside the approved engine boundary
+
+## Wave 11A — Guidance surface correction + insights analysis redesign
+
+Status:
+`implemented_in_touched_scope`
+
+What this wave changed:
+- removed the shared generic guidance block from onboarding, profile, history, and projection so those screens no longer show the same engine message in the wrong context
+- replaced Today guidance with a tactical, day-action card set driven by the user’s active target and today’s actual intake
+- rebuilt Insights from a single guidance feed into a structured analysis section covering calories, macros, consistency, logging behaviour, weekend pattern detection, and adaptive outlook
+
+Why this matters:
+- Today and Insights now serve different jobs instead of sharing the same generic guidance surface
+- adaptive interpretation is now framed around the user’s actual active target and current behaviour, not around pressuring the user to adopt the engine recommendation first
+- the noisy recommendation-alignment / readiness messaging no longer leaks into screens where it does not belong
+
+## Wave 11B — Surface analysis contract alignment + Today guidance completion
+
+Status:
+`implemented_in_touched_scope`
+
+What this wave changed:
+- introduced a dedicated engine-owned surface analysis layer for Today and Insights so those surfaces no longer own their interpretation builders inline in feature code
+- moved Today tactical guidance shaping behind the public engine runtime boundary and changed the dashboard surface from `TODAY GUIDANCE` to `GUIDANCE`
+- replaced Today’s flat competing card treatment with a prioritized expandable guidance list that opens with the primary recommendation first
+- kept Projection stable on its existing engine-backed scenario path rather than refactoring it unnecessarily during this slice
+
+Why this matters:
+- this completes the part of the guidance/insights phase that Wave 11A did not fully finish: interpretation ownership is now moving through a brain-facing contract instead of staying feature-owned
+- Today now behaves more like a ranked tactical coach, with one primary recommendation and only non-conflicting supporting recommendations
+- the shared UI surface now matches the approved product direction without touching persistence ownership or onboarding/profile write flows
+
+## Wave 11C — Today tactical intelligence upgrade
+
+Status:
+`implemented_in_touched_scope`
+
+What this wave changed:
+- rebuilt Today guidance into a stricter deterministic decision layer that classifies the day before recommending actions, instead of reacting to each macro independently
+- made Today recommendations goal-aware for cut, maintain, and gain so the same remaining numbers no longer produce the same advice across all phases
+- added hard gating for effectively-closed days so open carbs on paper no longer trigger same-day food suggestions when calories are practically gone
+- added conditional template-fit scoring so saved meals are only suggested when they genuinely fit the remaining runway and dominant constraints
+- wired Dashboard to pass saved templates into Today guidance and to refresh Today logs on mount through the selector boundary
+- aligned the shared guidance renderer with the approved single-surface Today presentation: one grouped block, open by default, tuckable, with right-aligned line indicators
+
+Why this matters:
+- Today guidance now behaves more like a real tactical coach instead of a calculator that notices one macro at a time
+- the engine can now recommend stopping, deferring unused carb runway to tomorrow, or using a saved template only when that is actually smarter than doing nothing
+- the guidance surface is finally compatible with public release quality in both presentation and recommendation logic without touching persistence ownership or projection logic
+
+## Wave 11D — Today guidance runtime boundary correction
+- Status: completed
+- Date: 2026-04-07
+- Summary:
+  - corrected the active Today guidance runtime path so Dashboard now consumes the engine-owned Today surface analysis instead of the legacy feature-owned guidance heuristic
+  - preserved the approved grouped Today guidance presentation while making the engine path the actual source of truth for closed-day gating, goal-aware reasoning, and template suggestion suppression
+- Files:
+  - `src/features/dashboard/lib/todayGuidance.js`
+  - `src/docs/brain/fitmacros_core_engine_execution_status.md`
+- Notes:
+  - this is a boundary correction only; no persistence ownership, projection flow, or insights presentation changes were made
+
+
+
+## Wave 11E — Today ranking refinement + insights de-duplication
+- Replaced Today's checklist-style emission with ranked recommendation selection and category suppression.
+- Strengthened closed-day gating so defensive guidance and carry-forward logic survive while weak filler is dropped.
+- Tightened template recommendation gating so saved meals only appear when they genuinely fit the remaining runway.
+- Reworked Insights selection so overlapping macro stories collapse into fewer stronger analysis cards instead of repeating the same idea across many tiles.

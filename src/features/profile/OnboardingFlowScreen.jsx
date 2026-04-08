@@ -61,7 +61,6 @@ const ONBOARDING_STEPS = [
 export default function OnboardingFlowScreen() {
   const user = useAuthUser();
   const savedProfile = useSavedProfile();
-  const activeTarget = useActiveTarget();
   const saveProfile = useSaveProfileAction();
   const saveTarget = useSaveTargetAction();
   const completeOnboarding = useCompleteOnboardingAction();
@@ -76,9 +75,12 @@ export default function OnboardingFlowScreen() {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [name, setName] = useState('');
   const [infoForm, setInfoForm] = useState(() => buildInfoForm(savedProfile));
+  const activeTarget = useActiveTarget();
   const [macroForm, setMacroForm] = useState(() => buildMacroForm(activeTarget));
   const [calorieTarget, setCalorieTarget] = useState(() => String(activeTarget?.kcal || ''));
   const [saving, setSaving] = useState(false);
+
+  // Engine insights are read-only — they do not feed into persistence.
 
   useEffect(() => {
     setInfoForm(buildInfoForm(savedProfile));

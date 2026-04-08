@@ -220,6 +220,11 @@ export function selectLoadHistoryEntriesAction() {
   return useDailyLogStore.getState().loadHistoryEntries;
 }
 
+
+export function selectRefreshTodayLogAction() {
+  return useDailyLogStore.getState().refreshTodayLog;
+}
+
 export function selectSetSelectedDayIdAction() {
   return useDailyLogStore.getState().setSelectedDayId;
 }
@@ -426,4 +431,9 @@ export function useClearDailyLogAction() {
 
 export function useReconcileAutoLogsAction() {
   return useDailyLogStore((state) => state.reconcileAutoLogs);
+}
+
+
+export function useRefreshTodayLogAction() {
+  return useDailyLogStore((state) => state.refreshTodayLog);
 }

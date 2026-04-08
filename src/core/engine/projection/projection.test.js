@@ -1,0 +1,781 @@
+import { describe, expect, it } from 'vitest';
+import {
+  buildEngineProjectionAdaptiveRecommendation,
+  buildEngineProjectionAppliedMacroPlan,
+  buildEngineProjectionChartPayload,
+  buildEngineProjectionCoreResult,
+  buildEngineProjectionInsights,
+  buildEngineProjectionReportDocumentModel,
+  buildEngineProjectionReportViewModel,
+  buildEngineProjectionSimulationOutput,
+  buildEngineProjectionDeterministicPayload,
+  buildEngineProjectionScenarioBundle,
+  getEngineProjectionDirectionalBiasShift,
+  runEngineProjectionScenarioTrack,
+  buildEngineProjectionMacroAdjustmentSummary,
+  buildEngineProjectionScenarioState,
+  buildEngineProjectionScenarioFieldUpdate,
+  buildEngineProjectionMacroModeState,
+  buildEngineProjectionAdaptiveScenarioState,
+  buildEngineProjectionTargetDateScenarioState,
+  buildEngineProjectionTargetDateDetail,
+  buildEngineProjectionSensitivityAnalysis,
+  describeEngineProjectionTimelineImpact,
+  evaluateEngineProjectionPlateauRisk,
+  getEngineProjectionScenarioRead,
+  getEngineProjectionTargetDateRealism,
+  getEngineProjectionTimelineLabel,
+  normalizeEngineProjectionScenarioInput,
+  resolveEngineProjectionMacroPlan,
+  solveEngineProjectionTargetDatePlan,
+} from './projection';
+
+describe('engine projection deterministic setup', () => {
+  it('builds a baseline scenario state from profile and active target', () => {
+    const result = buildEngineProjectionScenarioState({
+      profile: {
+        dateOfBirth: '1994-04-03',
+        sex: 'female',
+        heightCm: 167,
+        currentWeightKg: 70,
+        targetWeightKg: 64,
+        activityLevel: 'active',
+        goal: 'cut',
+      },
+      target: {
+        kcal: 1850,
+        proteinG: 150,
+        carbsG: 170,
+        fatG: 55,
+        goal: 'cut',
+      },
+    });
+
+    expect(result.sex).toBe('female');
+    expect(result.goal).toBe('cut');
+    expect(result.heightCm).toBe(167);
+    expect(result.currentWeightKg).toBe(70);
+    expect(result.targetWeightKg).toBe(64);
+    expect(result.activityLevel).toBe('active');
+    expect(result.calories).toBe(1850);
+    expect(result.proteinInput).toBe(150);
+    expect(result.carbsInput).toBe(170);
+    expect(result.fatInput).toBe(55);
+    expect(result.planningMode).toBe('horizon');
+    expect(result.horizonMode).toBe('12w');
+  });
+
+  it('falls back to engine-derived defaults when target is absent', () => {
+    const result = buildEngineProjectionScenarioState({
+      profile: {
+        sex: 'male',
+        age: 30,
+        heightCm: 180,
+        currentWeightKg: 80,
+        targetWeightKg: 75,
+        activityLevel: 'moderate',
+        goal: 'cut',
+      },
+      target: null,
+    });
+
+    expect(result.calories).toBeGreaterThan(0);
+    expect(result.proteinInput).toBeGreaterThan(0);
+    expect(result.carbsInput).toBeGreaterThanOrEqual(50);
+    expect(result.fatInput).toBeGreaterThan(0);
+  });
+
+  it('normalizes scenario inputs into stable engine simulation inputs', () => {
+    const result = normalizeEngineProjectionScenarioInput({
+      sex: 'Female',
+      age: 31,
+      heightCm: 165,
+      currentWeightKg: 68,
+      targetWeightKg: 62,
+      activityLevel: 'light',
+      goal: 'cut',
+      planningMode: 'targetDate',
+      targetDate: '2026-06-01',
+      calories: 1750,
+      macroMode: 'percent',
+      proteinInput: 35,
+      carbsInput: 40,
+      fatInput: 25,
+      consistency: 90,
+      calorieBias: -5,
+      proteinAdherence: 92,
+    });
+
+    expect(result.sex).toBe('female');
+    expect(result.planningMode).toBe('targetDate');
+    expect(result.horizonWeeks).toBeGreaterThan(0);
+    expect(result.macroMode).toBe('percent');
+    expect(result.consistency).toBe(0.9);
+    expect(result.consistencyPercent).toBe(90);
+    expect(result.proteinAdherence).toBe(0.92);
+    expect(result.proteinAdherencePercent).toBe(92);
+  });
+
+  it('resolves a gram-based macro plan with adequacy and risk signals', () => {
+    const result = resolveEngineProjectionMacroPlan({
+      macroMode: 'grams',
+      calories: 1800,
+      proteinInput: 160,
+      carbsInput: 150,
+      fatInput: 60,
+      currentWeightKg: 80,
+      goal: 'cut',
+    });
+
+    expect(result.calories).toBe(1800);
+    expect(result.proteinG).toBe(160);
+    expect(result.carbsG).toBe(150);
+    expect(result.fatG).toBe(60);
+    expect(result.proteinPerKg).toBe(2);
+    expect(result.proteinAdequacyLabel).toBe('optimal');
+    expect(result.alignmentLabel).toBe('aligned');
+    expect(result.macroAlignmentRisk).toBe(false);
+  });
+
+  it('builds engine-owned projection scenario transition helpers', () => {
+    expect(
+      buildEngineProjectionScenarioFieldUpdate({
+        previousScenario: { age: 35, birthDate: '' },
+        key: 'birthDate',
+        value: '1990-01-01',
+      })
+    ).toMatchObject({
+      birthDate: '1990-01-01',
+      age: 36,
+    });
+
+    expect(
+      buildEngineProjectionMacroModeState({
+        previousScenario: { macroMode: 'grams' },
+        nextMode: 'percent',
+        macroPlan: { proteinPct: 34.4, carbsPct: 40.1, fatPct: 25.5 },
+      })
+    ).toMatchObject({
+      macroMode: 'percent',
+      proteinInput: 34,
+      carbsInput: 40,
+      fatInput: 26,
+    });
+
+    expect(
+      buildEngineProjectionAdaptiveScenarioState({
+        previousScenario: { macroMode: 'grams', calories: 1800 },
+        adaptiveRecommendation: { recommendedCalories: 1950 },
+        adaptiveMacroRecommendation: {
+          proteinG: 150,
+          carbsG: 180,
+          fatG: 55,
+          proteinPct: 31,
+          carbsPct: 37,
+          fatPct: 25,
+        },
+      })
+    ).toMatchObject({
+      calories: 1950,
+      proteinInput: 150,
+      carbsInput: 180,
+      fatInput: 55,
+    });
+
+    expect(
+      buildEngineProjectionTargetDateScenarioState({
+        previousScenario: { calories: 1800 },
+        targetDatePlan: { requiredCalories: 2100 },
+      })
+    ).toMatchObject({
+      calories: 2100,
+    });
+  });
+
+  it('builds deterministic projection interpretation helpers in engine', () => {
+    expect(
+      getEngineProjectionTimelineLabel({
+        goal: 'cut',
+        requiredWeeklyChange: 0.35,
+      })
+    ).toBe('moderate');
+
+    expect(
+      buildEngineProjectionMacroAdjustmentSummary({
+        macroPlan: {
+          proteinG: 140,
+          fatLowRisk: true,
+          carbLowRisk: true,
+        },
+        suggestedMacros: {
+          proteinG: 160,
+          fatG: 60,
+          carbsG: 180,
+        },
+      })
+    ).toContain('Move protein closer to 160 g/day');
+
+    expect(
+      getEngineProjectionScenarioRead({
+        goal: 'cut',
+        weeklyChange: -0.4,
+        consistency: 0.82,
+        calorieBias: 0,
+      })
+    ).toContain('moderate cut');
+
+    expect(
+      describeEngineProjectionTimelineImpact({
+        base: { weeksToGoal: 12, projectedWeight: 72 },
+        variant: { weeksToGoal: 10, projectedWeight: 71 },
+      })
+    ).toBe('cuts about 2 weeks from goal');
+
+    expect(
+      getEngineProjectionTargetDateRealism({
+        goal: 'cut',
+        currentCalories: 2000,
+        requiredCalories: 1500,
+        baseTdee: 2300,
+        track: {
+          projectedWeight: 74,
+          points: [{ weight: 80 }],
+        },
+      })
+    ).toBe('Aggressive');
+
+    expect(
+      buildEngineProjectionTargetDateDetail({
+        goal: 'cut',
+        requiredCalories: 1700,
+        gapFromGoalKg: 0.2,
+        realismLabel: 'Realistic',
+      })
+    ).toContain('target date looks workable');
+  });
+
+
+  it('builds engine-owned adaptive applied macros without feature-local protein logic', () => {
+    expect(
+      buildEngineProjectionAppliedMacroPlan({
+        goal: 'cut',
+        calories: 1900,
+        currentWeightKg: 90,
+        suggestedMacros: { proteinG: 150, fatG: 50 },
+      })
+    ).toEqual({
+      proteinG: 162,
+      carbsG: 201,
+      fatG: 50,
+      proteinPct: 34.1,
+      carbsPct: 42.3,
+      fatPct: 23.7,
+    });
+
+    expect(
+      buildEngineProjectionAppliedMacroPlan({
+        goal: 'maintain',
+        calories: 1700,
+        currentWeightKg: 80,
+        suggestedMacros: { proteinG: 100, fatG: 20 },
+      })
+    ).toEqual({
+      proteinG: 128,
+      carbsG: 218,
+      fatG: 35,
+      proteinPct: 30.1,
+      carbsPct: 51.3,
+      fatPct: 18.5,
+    });
+  });
+
+
+
+
+  it('builds engine-owned projection report view models', () => {
+    const result = buildEngineProjectionReportViewModel({
+      scenario: {
+        consistency: 100,
+        proteinAdherence: 100,
+      },
+      macroPlan: {
+        proteinAdequacyLabel: 'optimal',
+      },
+      plateau: {
+        label: 'High plateau risk',
+        reasons: [],
+      },
+      insights: [
+        {
+          title: 'Trade-off',
+          body: 'Original trade-off body',
+        },
+      ],
+      sensitivities: [
+        {
+          id: 'plus-10-consistency',
+          label: '+10% consistency',
+          impact: 'Cuts about 2 weeks from goal',
+          detail: 'Original consistency detail',
+        },
+        {
+          id: 'plus-10-protein-adherence',
+          label: '+10% protein adherence',
+          impact: 'Improves plan quality',
+          detail: 'Original protein detail',
+        },
+        {
+          id: 'bias-correction',
+          label: 'Bias correction',
+          impact: 'Brings the projection back in line',
+          detail: 'Bias detail',
+        },
+      ],
+    });
+
+    expect(result.displaySensitivities[0].impact).toBe(
+      'already maxed in this scenario'
+    );
+    expect(result.displaySensitivities[1].impact).toBe(
+      'already maxed in this scenario'
+    );
+    expect(result.displayPlateau.label).toBe('Moderate risk');
+    expect(result.displayPlateau.reasons).toContain(
+      'Execution quality is very strong, so plateau risk is being driven more by calories and adaptation than by behaviour.'
+    );
+    expect(result.displayInsights[0].body).toContain('Bias correction');
+  });
+
+  it('builds engine-owned projection report document models', () => {
+    const result = buildEngineProjectionReportDocumentModel({
+      scenario: {
+        goal: 'cut',
+        planningMode: 'targetDate',
+        targetDate: '2026-08-01',
+        calories: 1850,
+        consistency: 96,
+        proteinAdherence: 72,
+      },
+      referenceMetrics: {
+        currentWeightKg: 84,
+        targetWeightKg: 76,
+        bmr: 1750,
+        tdee: 2450,
+        horizonWeeks: 12,
+      },
+      macroPlan: {
+        proteinAdequacyLabel: 'acceptable',
+        proteinPerKg: 1.7,
+        proteinG: 155,
+        carbsG: 170,
+        fatG: 55,
+      },
+      metrics: {
+        expectedWeeklyChange: -0.42,
+        projectedWeightAtHorizon: 78.4,
+        distanceFromGoal: 2.4,
+        adaptiveCalories: 1920,
+      },
+      adaptiveRecommendation: {
+        recommendedCalories: 1920,
+        macroAdjustmentSummary: 'Move protein slightly higher and keep fat stable.',
+      },
+      plateau: {
+        label: 'High plateau risk',
+        reasons: [],
+      },
+      targetDatePlan: {
+        realismLabel: 'Aggressive',
+        detail: 'The date is possible, but the calorie target is assertive.',
+      },
+      sensitivities: [
+        {
+          id: 'plus-10-protein-adherence',
+          label: '+10% protein adherence',
+          impact: 'Improves plan quality',
+          detail: 'Original detail',
+        },
+      ],
+      insights: [
+        {
+          title: 'Trade-off',
+          body: 'Original trade-off body',
+        },
+      ],
+      checkpoints: [
+        {
+          label: 'Week 1',
+          weight: 83.4,
+          weeklyChange: -0.6,
+          tdee: 2430,
+          effectiveIntake: 1860,
+          distanceFromGoal: 7.4,
+        },
+      ],
+    });
+
+    expect(result.title).toBe('fitmacros Projection Report');
+    expect(result.planLabel).toBe('Cut');
+    expect(result.planningMeta).toEqual({
+      type: 'targetDate',
+      value: '2026-08-01',
+    });
+    expect(result.summaryTiles[0]).toEqual({
+      label: 'Weekly change',
+      value: '-0.42 kg/wk',
+    });
+    expect(result.feasibility.plateau.reasons[0]).toContain(
+      'Protein adherence is low enough to weaken recovery'
+    );
+    expect(result.coachInsights[0].body).toContain('+10% protein adherence');
+    expect(result.checkpoints[0].weeklyChange).toBe('-0.6');
+  });
+
+  it('builds a complete engine-owned projection simulation output for feature consumers', () => {
+    const result = buildEngineProjectionSimulationOutput({
+      sex: 'male',
+      age: 35,
+      heightCm: 180,
+      currentWeightKg: 88,
+      targetWeightKg: 80,
+      activityLevel: 'moderate',
+      goal: 'cut',
+      planningMode: 'horizon',
+      horizonMode: '12w',
+      calories: 2200,
+      macroMode: 'grams',
+      proteinInput: 180,
+      carbsInput: 210,
+      fatInput: 65,
+      consistency: 86,
+      calorieBias: -2,
+      proteinAdherence: 90,
+    });
+
+    expect(result.inputs.goal).toBe('cut');
+    expect(result.macroPlan.proteinG).toBe(180);
+    expect(Array.isArray(result.insights)).toBe(true);
+    expect(result.insights.length).toBeGreaterThan(0);
+    expect(Array.isArray(result.chart.points)).toBe(true);
+    expect(result.chart.points.length).toBeGreaterThan(0);
+    expect(result.scenarios.realistic.points.length).toBe(result.checkpoints.length);
+    expect(result.referenceMetrics.tdee).toBeGreaterThan(0);
+  });
+
+  it('builds engine-owned projection insights and chart payloads', () => {
+    const insights = buildEngineProjectionInsights({
+      inputs: {
+        goal: 'cut',
+        targetWeightKg: 74,
+        targetDate: '2026-07-01',
+        planningMode: 'targetDate',
+        horizonWeeks: 12,
+        calorieBias: 0,
+      },
+      macroPlan: {
+        proteinAdequacyScore: 0.7,
+        proteinPerKg: 1.4,
+        fatLowRisk: true,
+        fatG: 35,
+        fatPct: 17,
+        carbLowRisk: false,
+      },
+      realisticTrack: {
+        averageWeeklyChange: -0.35,
+        effectiveConsistency: 0.84,
+        goalLikelyReached: false,
+        weeksToGoal: null,
+      },
+      plateau: {
+        label: 'High plateau risk',
+        reasons: ['Recovery is slipping and consistency is fragile.'],
+      },
+      adaptiveRecommendation: {
+        projectedMissKg: 1.8,
+        deltaFromCurrent: -150,
+        timelineLabel: 'moderate',
+        recommendedCalories: 2100,
+        macroAdjustmentSummary: 'Move protein higher and keep fat safer.',
+      },
+      targetDatePlan: {
+        requiredCalories: 2050,
+        realismLabel: 'Aggressive',
+        detail: 'The date is possible, but the calorie target is assertive.',
+      },
+      sensitivities: [
+        {},
+        {},
+        { label: 'Adding 10% more consistency', impact: 'Cuts about 2 weeks from goal' },
+      ],
+    });
+
+    expect(insights[0].title).toBe('Scenario read');
+    expect(insights.some((item) => item.title === 'Target date' && item.tone === 'warning')).toBe(true);
+    expect(insights.some((item) => item.title === 'Protein quality' && item.tone === 'warning')).toBe(true);
+    expect(insights.some((item) => item.title === 'Plateau watch')).toBe(true);
+
+    const chart = buildEngineProjectionChartPayload({
+      realisticTrack: {
+        points: [
+          { week: 0, label: 'Now', weight: 80, adaptationPct: 0 },
+          { week: 4, label: 'Week 4', weight: 78.8, adaptationPct: 2 },
+        ],
+      },
+      bestCaseTrack: {
+        points: [
+          { weight: 80 },
+          { weight: 78.1 },
+        ],
+      },
+      worstCaseTrack: {
+        points: [
+          { weight: 80 },
+          { weight: 79.4 },
+        ],
+      },
+      targetWeightKg: 74,
+    });
+
+    expect(chart.points).toHaveLength(2);
+    expect(chart.points[1]).toMatchObject({
+      realisticWeight: 78.8,
+      bestWeight: 78.1,
+      worstWeight: 79.4,
+      targetWeight: 74,
+    });
+    expect(chart.yMin).toBeLessThanOrEqual(74);
+    expect(chart.yMax).toBeGreaterThanOrEqual(80);
+  });
+
+  it('builds deterministic projection analysis helpers in engine', () => {
+    const inputs = {
+      goal: 'cut',
+      calories: 1800,
+      currentWeightKg: 80,
+      targetWeightKg: 74,
+      horizonWeeks: 12,
+      calorieBias: 6,
+      consistency: 0.74,
+    };
+
+    const realisticTrack = {
+      projectedWeight: 76,
+      endingDailyGap: -150,
+      effectiveConsistency: 0.72,
+      endingAdaptationPct: 5.1,
+      weeksToGoal: null,
+      points: [{ weight: 80 }],
+    };
+
+    const macroPlan = {
+      proteinAdequacyScore: 0.7,
+    };
+
+    const targetDatePlan = solveEngineProjectionTargetDatePlan({
+      inputs,
+      baseTdee: 2400,
+      macroPlan,
+      trackBuilder: ({ calories, targetWeightKg }) => ({
+        projectedWeight: 80 - (2400 - calories) / 100,
+        targetWeightKg,
+        weeksToGoal: calories <= 1800 ? 10 : null,
+        points: [{ weight: 80 }],
+      }),
+    });
+
+    expect(targetDatePlan.requiredCalories).toBeGreaterThan(0);
+    expect(targetDatePlan.realismLabel).toBeTruthy();
+    expect(targetDatePlan.detail).toBeTruthy();
+
+    const plateau = evaluateEngineProjectionPlateauRisk({
+      inputs,
+      track: realisticTrack,
+      macroPlan,
+    });
+
+    expect(plateau.label).toBe('High plateau risk');
+    expect(plateau.reasons.length).toBeGreaterThan(0);
+
+    const sensitivities = buildEngineProjectionSensitivityAnalysis({
+      inputs,
+      baseTdee: 2400,
+      macroPlan,
+      realisticTrack: {
+        weeksToGoal: 12,
+        projectedWeight: 76,
+      },
+      trackBuilder: ({ calories, consistency, calorieBias }) => ({
+        weeksToGoal:
+          calories <= 1700
+            ? 10
+            : consistency >= 0.84
+            ? 11
+            : calorieBias <= 1
+            ? 11
+            : 12,
+        projectedWeight: 80 - (2400 - calories) / 120,
+      }),
+    });
+
+    expect(sensitivities).toHaveLength(4);
+    expect(sensitivities[0]).toMatchObject({ id: 'plus-100', label: '+100 kcal' });
+    expect(sensitivities[1]).toMatchObject({ id: 'minus-100', label: '−100 kcal' });
+    expect(sensitivities[2]).toMatchObject({ id: 'plus-10-consistency' });
+    expect(sensitivities[3]).toMatchObject({ id: 'bias-correction' });
+  });
+
+
+
+
+  it('runs a deterministic scenario track in engine and exposes bias direction helper', () => {
+    const track = runEngineProjectionScenarioTrack({
+      currentWeightKg: 80,
+      targetWeightKg: 74,
+      goal: 'cut',
+      calories: 1800,
+      consistency: 0.85,
+      calorieBias: 0,
+      proteinAdherence: 0.9,
+      horizonWeeks: 12,
+      baseTdee: 2400,
+      macroPlan: { proteinAdequacyScore: 0.9 },
+      consistencyShift: 0,
+      biasShift: getEngineProjectionDirectionalBiasShift('cut', 'best'),
+      proteinAdherenceShift: 0.05,
+      adaptationMultiplier: 0.9,
+    });
+
+    expect(track.points).toHaveLength(13);
+    expect(track.projectedWeight).toBeLessThan(80);
+    expect(track.averageWeeklyChange).toBeLessThan(0);
+    expect(getEngineProjectionDirectionalBiasShift('cut', 'best')).toBe(-4);
+    expect(getEngineProjectionDirectionalBiasShift('gain', 'worst')).toBe(-6);
+  });
+
+
+
+  it('builds deterministic projection scenario bundles in engine', () => {
+    const result = buildEngineProjectionScenarioBundle({
+      inputs: {
+        goal: 'cut',
+        currentWeightKg: 80,
+        targetWeightKg: 74,
+        calories: 1800,
+        consistency: 0.85,
+        calorieBias: 0,
+        proteinAdherence: 0.9,
+        horizonWeeks: 12,
+      },
+      baseTdee: 2400,
+      macroPlan: { proteinAdequacyScore: 0.9 },
+    });
+
+    expect(result.realistic.points).toHaveLength(13);
+    expect(result.best.points).toHaveLength(13);
+    expect(result.worst.points).toHaveLength(13);
+    expect(result.best.projectedWeight).toBeLessThan(result.worst.projectedWeight);
+    expect(result.checkpoints).toEqual(result.realistic.points);
+  });
+
+  it('builds deterministic projection core result payload in engine', () => {
+    const result = buildEngineProjectionCoreResult({
+      inputs: {
+        age: 31,
+        heightCm: 165,
+        currentWeightKg: 80,
+        targetWeightKg: 74,
+        activityLevel: 'moderate',
+        goal: 'cut',
+        targetDate: '2026-06-01',
+        horizonWeeks: 12,
+      },
+      bmr: 1500,
+      tdee: 2300,
+      realisticTrack: {
+        averageWeeklyChange: -0.4,
+        projectedWeight: 76,
+        weeksToGoal: null,
+        goalLikelyReached: false,
+      },
+      adaptiveRecommendation: {
+        recommendedCalories: 1850,
+      },
+      plateau: {
+        label: 'Medium plateau risk',
+      },
+      targetDatePlan: {
+        requiredCalories: 1700,
+        realismLabel: 'Aggressive',
+      },
+    });
+
+    expect(result.referenceMetrics.bmr).toBe(1500);
+    expect(result.referenceMetrics.tdee).toBe(2300);
+    expect(result.metrics.projectedWeightAtHorizon).toBe(76);
+    expect(result.metrics.distanceFromGoal).toBe(2);
+    expect(result.metrics.adaptiveCalories).toBe(1850);
+    expect(result.metrics.plateauRisk).toBe('Medium plateau risk');
+    expect(result.metrics.requiredCaloriesForTargetDate).toBe(1700);
+    expect(result.metrics.targetDateRealism).toBe('Aggressive');
+  });
+
+
+  it('builds a deterministic projection payload bundle in engine', () => {
+    const result = buildEngineProjectionDeterministicPayload({
+      sex: 'female',
+      age: 31,
+      heightCm: 165,
+      currentWeightKg: 80,
+      targetWeightKg: 74,
+      activityLevel: 'moderate',
+      goal: 'cut',
+      planningMode: 'horizon',
+      horizonWeeks: 12,
+      calories: 1800,
+      macroMode: 'grams',
+      proteinInput: 160,
+      carbsInput: 150,
+      fatInput: 60,
+      consistency: 85,
+      calorieBias: 0,
+      proteinAdherence: 90,
+    });
+
+    expect(result.inputs.goal).toBe('cut');
+    expect(result.macroPlan.proteinG).toBe(160);
+    expect(result.scenarios.realistic.points).toHaveLength(13);
+    expect(result.plateau.label).toBeTruthy();
+    expect(result.adaptiveRecommendation.recommendedCalories).toBeGreaterThan(0);
+    expect(result.referenceMetrics.tdee).toBeGreaterThan(0);
+    expect(result.metrics.projectedWeightAtHorizon).toBeLessThan(80);
+  });
+
+  it('builds a deterministic adaptive recommendation in engine', () => {
+    const result = buildEngineProjectionAdaptiveRecommendation({
+      inputs: {
+        goal: 'cut',
+        calories: 1800,
+        consistency: 0.84,
+        currentWeightKg: 80,
+        targetWeightKg: 74,
+        horizonWeeks: 12,
+      },
+      baseTdee: 2400,
+      realisticTrack: {
+        projectedWeight: 76.2,
+      },
+      macroPlan: {
+        proteinG: 140,
+        fatLowRisk: true,
+        carbLowRisk: false,
+      },
+    });
+
+    expect(result.recommendedCalories).toBeGreaterThan(0);
+    expect(result.deltaFromCurrent).not.toBe(0);
+    expect(result.projectedMissKg).toBe(2.2);
+    expect(result.timelineLabel).toBeTruthy();
+    expect(result.suggestedMacros.proteinG).toBeGreaterThan(0);
+    expect(result.macroAdjustmentSummary).toContain('Move protein closer');
+  });
+});

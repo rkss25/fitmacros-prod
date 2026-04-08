@@ -1,14 +1,16 @@
 import {
-  buildMacroRecommendations,
-  getGoalAdjustedCalories,
   getRecommendedMacroTarget,
   sanitizeTargetForWrite,
   validateTargetInput,
 } from './targets';
+import {
+  buildEngineMacroRecommendations,
+  getEngineRecommendedTarget,
+} from '../core/engine/indexPublic';
 
 describe('targets domain', () => {
   it('builds macro recommendations', () => {
-    const result = buildMacroRecommendations({
+    const result = buildEngineMacroRecommendations({
       goal: 'cut',
       currentWeightKg: 80,
       targetWeightKg: 75,
@@ -23,7 +25,7 @@ describe('targets domain', () => {
   });
 
   it('derives adjusted calories from profile goal', () => {
-    const result = getGoalAdjustedCalories({
+    const result = getEngineRecommendedTarget({
       dateOfBirth: '1990-05-15',
       sex: 'male',
       heightCm: 180,
@@ -32,7 +34,7 @@ describe('targets domain', () => {
       goal: 'cut',
     });
 
-    expect(result).toBeGreaterThan(0);
+    expect(result.kcal).toBeGreaterThan(0);
   });
 
   it('validates a correct target input', () => {
@@ -94,6 +96,23 @@ describe('targets domain', () => {
         fatG: 0,
       })
     ).toThrow();
+  });
+
+
+  it('keeps recommended macro target aligned with the public engine recommendation', () => {
+    const profile = {
+      dateOfBirth: '1990-05-15',
+      sex: 'male',
+      heightCm: 180,
+      currentWeightKg: 80,
+      targetWeightKg: 75,
+      activityLevel: 'moderate',
+      goal: 'cut',
+    };
+
+    expect(getRecommendedMacroTarget(profile)).toEqual(
+      expect.objectContaining(getEngineRecommendedTarget(profile))
+    );
   });
 
   it('builds a recommended macro target from profile', () => {

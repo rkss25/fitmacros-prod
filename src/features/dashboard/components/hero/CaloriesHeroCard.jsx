@@ -195,8 +195,8 @@ export default function CaloriesHeroCard({
       </div>
 
       <div style={footerGridStyle}>
-        {footerItems.map((item) => (
-          <FooterChip key={item.key} {...item} />
+        {footerItems.map(({ key, ...item }) => (
+          <FooterChip key={key} {...item} />
         ))}
       </div>
 

@@ -10,6 +10,7 @@ import AsyncIconActionButton from '../../components/ui/AsyncIconActionButton';
 import InlineNotice from '../../components/ui/InlineNotice';
 import AdSlot from '../../components/ads/AdSlot';
 import HighlightsSection from './components/HighlightsSection';
+import EngineSmartInsightsList from '../../components/ui/EngineSmartInsightsList';
 import HeroSection from './components/HeroSection';
 import CaloriesHeroCard from './components/hero/CaloriesHeroCard';
 import MacroAdherenceHeroCard from './components/hero/MacroAdherenceHeroCard';
@@ -24,7 +25,8 @@ import {
 import { SectionLoadingState } from '../../components/ui/SectionState';
 import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
 import { useAuthUser } from '../../stores/authStore.selectors';
-import { useActiveTarget } from '../../stores/targetStore.selectors';
+import { useTemplates } from '../../stores/templateStore.selectors';
+import { useEngineTargetState } from '../../stores/targetStore.selectors';
 import {
   useClearTodayErrorAction,
   useHistoryDays,
@@ -35,6 +37,7 @@ import {
   useTodayError,
   useTodaySummaryLoading,
   useTodayTotals,
+  useRefreshTodayLogAction,
 } from '../../stores/dailyLogStore.selectors';
 import {
   useDashboardHeroWidgets,
@@ -45,6 +48,7 @@ import {
 import { addDaysToDayKey, getTodayKey } from '../../lib/utils/date';
 import { isAutoLoggedEntry } from '../../domain/dailyLogs';
 import { getDashboardScreenModel } from './lib/dashboardViewModel';
+import { buildTodayGuidanceCards } from './lib/todayGuidance';
 import { HERO_WIDGET_IDS } from './lib/heroWidgets';
 
 export default function DashboardScreen() {
@@ -52,7 +56,7 @@ export default function DashboardScreen() {
   const setDashboardLogExpanded = useSetDashboardLogExpandedAction();
 
   const user = useAuthUser();
-  const activeTarget = useActiveTarget();
+  const targetState = useEngineTargetState();
   const resolveFeedback = useResolveFeedbackAction();
 
   const todayTotals = useTodayTotals();
@@ -67,17 +71,32 @@ export default function DashboardScreen() {
   const removeDayEntry = useRemoveDayEntryAction();
 
   const activeHeroWidgetIds = useDashboardHeroWidgets();
+  const templates = useTemplates();
+  const refreshTodayLog = useRefreshTodayLogAction();
 
   const [logSortOrder, setLogSortOrder] = useState('desc');
   const previousEntryCountRef = useRef(todayEntries.length);
 
   const dashboardModel = getDashboardScreenModel({
     todayTotals,
-    activeTarget,
+    activeTarget: targetState.active,
     todayEntriesCount: todayEntries.length,
   });
+  const todayKey = getTodayKey();
+
+  const dashboardInsights = useMemo(() => buildTodayGuidanceCards({
+    totals: todayTotals,
+    activeTarget: targetState.active,
+    todayEntriesCount: todayEntries.length,
+    templates,
+  }), [targetState.active, templates, todayEntries.length, todayTotals]);
 
   const { todayCount, remainingCalories, heroMetrics } = dashboardModel;
+
+  useEffect(() => {
+    if (!user?.uid) return;
+    refreshTodayLog(user.uid);
+  }, [refreshTodayLog, user?.uid]);
 
   useEffect(() => {
     if (!user?.uid) return;
@@ -137,7 +156,7 @@ export default function DashboardScreen() {
                 remainingCalories={remainingCalories}
                 heroMetrics={heroMetrics}
                 actualKcal={todayTotals?.kcal}
-                targetKcal={activeTarget?.kcal}
+                targetKcal={targetState.active?.kcal}
                 historyDays={historyDays}
                 loading={todaySummaryLoading}
               />
@@ -153,9 +172,9 @@ export default function DashboardScreen() {
                 actualProtein={todayTotals?.proteinG}
                 actualCarbs={todayTotals?.carbsG}
                 actualFat={todayTotals?.fatG}
-                targetProtein={activeTarget?.proteinG}
-                targetCarbs={activeTarget?.carbsG}
-                targetFat={activeTarget?.fatG}
+                targetProtein={targetState.active?.proteinG}
+                targetCarbs={targetState.active?.carbsG}
+                targetFat={targetState.active?.fatG}
               />
             ),
           };
@@ -167,7 +186,7 @@ export default function DashboardScreen() {
             node: (
               <CalorieHistoryHeroCard
                 historyDays={historyDays}
-                targetKcal={activeTarget?.kcal}
+                targetKcal={targetState.active?.kcal}
               />
             ),
           };
@@ -192,7 +211,7 @@ export default function DashboardScreen() {
     remainingCalories,
     heroMetrics,
     todayTotals,
-    activeTarget,
+    targetState,
     todaySummaryLoading,
     historyDays,
   ]);
@@ -227,7 +246,17 @@ export default function DashboardScreen() {
         {/* HIGHLIGHTS section — label lives inside HighlightsSection */}
         <HighlightsSection
           todayTotals={todayTotals}
-          activeTarget={activeTarget}
+          activeTarget={targetState.active}
+        />
+
+        <EngineSmartInsightsList
+          label="GUIDANCE"
+          insights={dashboardInsights}
+          emptyTitle="No today guidance yet"
+          emptyDescription="Log food today to get a practical next-step read for the rest of the day."
+          hideWhenEmpty={false}
+          grouped
+          defaultExpanded
         />
 
         <AdSlot placementKey="dashboardMain" />

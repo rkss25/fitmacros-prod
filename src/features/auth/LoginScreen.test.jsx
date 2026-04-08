@@ -4,7 +4,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 
 // Mock recharts to avoid SVG rendering issues in jsdom
 vi.mock('recharts', () => ({
-  AreaChart: ({ children }) => React.createElement('div', { 'data-testid': 'area-chart' }, children),
+  AreaChart: () => React.createElement('div', { 'data-testid': 'area-chart' }),
   Area: () => null,
   CartesianGrid: () => null,
   XAxis: () => null,

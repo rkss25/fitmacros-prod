@@ -1,5 +1,7 @@
 import { X } from 'lucide-react';
 
+import { buildEngineProjectionReportViewModel } from '../../../core/engine/indexPublic';
+
 import Card from '../../../components/ui/Card';
 import DragScrollRegion from '../../../components/ui/DragScrollRegion';
 import ProjectionReportPdfButton from './ProjectionReportPdfButton';
@@ -18,20 +20,14 @@ export default function ProjectionDetailedReportOverlay({
   plateau,
   targetDatePlan,
 }) {
-  const displaySensitivities = buildDisplaySensitivities({
-    scenario,
-    sensitivities,
-  });
-  const displayPlateau = buildDisplayPlateauState({
-    plateau,
-    scenario,
-    macroPlan,
-  });
-  const displayInsights = buildDisplayInsights({
-    insights,
-    scenario,
-    displaySensitivities,
-  });
+  const { displaySensitivities, displayPlateau, displayInsights } =
+    buildEngineProjectionReportViewModel({
+      scenario,
+      macroPlan,
+      plateau,
+      insights,
+      sensitivities,
+    });
 
   return (
     <div style={overlayWrapStyle}>
@@ -192,115 +188,6 @@ export default function ProjectionDetailedReportOverlay({
       </div>
     </div>
   );
-}
-
-function buildDisplaySensitivities({ scenario, sensitivities }) {
-  return sensitivities.map((item) => {
-    if (
-      item.id === 'plus-10-consistency' &&
-      Number(scenario.consistency) >= 100
-    ) {
-      return {
-        ...item,
-        impact: 'already maxed in this scenario',
-        detail:
-          'Consistency is already at 100%, so the stronger levers are calories, bias, or target pacing.',
-      };
-    }
-
-    if (
-      item.id === 'plus-10-protein-adherence' &&
-      Number(scenario.proteinAdherence) >= 100
-    ) {
-      return {
-        ...item,
-        impact: 'already maxed in this scenario',
-        detail:
-          'Protein adherence is already at 100%, so plan quality now depends more on total calories and execution consistency.',
-      };
-    }
-
-    return item;
-  });
-}
-
-function buildDisplayPlateauState({ plateau, scenario, macroPlan }) {
-  const nextReasons = [...(plateau?.reasons || [])];
-  let nextLabel = plateau?.label || 'Not likely yet';
-
-  if (
-    Number(scenario.consistency) >= 95 &&
-    Number(scenario.proteinAdherence) >= 95 &&
-    macroPlan?.proteinAdequacyLabel !== 'low'
-  ) {
-    nextLabel =
-      nextLabel === 'High plateau risk' ? 'Moderate risk' : 'Not likely yet';
-
-    if (!nextReasons.length) {
-      nextReasons.push(
-        'Execution quality is very strong, so plateau risk is being driven more by calories and adaptation than by behaviour.'
-      );
-    }
-  }
-
-  if (Number(scenario.proteinAdherence) < 75) {
-    nextReasons.unshift(
-      'Protein adherence is low enough to weaken recovery and lean-mass retention even if scale weight keeps moving.'
-    );
-  }
-
-  return {
-    ...plateau,
-    label: nextLabel,
-    reasons: Array.from(new Set(nextReasons)),
-  };
-}
-
-function buildDisplayInsights({ insights, scenario, displaySensitivities }) {
-  const consistencySensitivity = displaySensitivities.find(
-    (item) => item.id === 'plus-10-consistency'
-  );
-  const proteinSensitivity = displaySensitivities.find(
-    (item) => item.id === 'plus-10-protein-adherence'
-  );
-  const biasSensitivity = displaySensitivities.find(
-    (item) => item.id === 'bias-correction'
-  );
-
-  return insights.map((item) => {
-    if (item.title !== 'Trade-off') {
-      return item;
-    }
-
-    if (
-      Number(scenario.consistency) >= 100 &&
-      Number(scenario.proteinAdherence) >= 100
-    ) {
-      return {
-        ...item,
-        body: `${
-          biasSensitivity?.label || 'Bias correction'
-        } now matters more because execution quality is already near max.`,
-      };
-    }
-
-    if (Number(scenario.consistency) <= Number(scenario.proteinAdherence)) {
-      return {
-        ...item,
-        body: `${consistencySensitivity?.label || '+10% consistency'} ${String(
-          consistencySensitivity?.impact ||
-            'changes the projection meaningfully'
-        ).toLowerCase()}. In many cases, better execution beats a harsher calorie target.`,
-      };
-    }
-
-    return {
-      ...item,
-      body: `${proteinSensitivity?.label || '+10% protein adherence'} ${String(
-        proteinSensitivity?.impact || 'changes plan quality meaningfully'
-      ).toLowerCase()}. When scale speed is close, protein execution often improves plan quality more than pushing calories lower.`,
-    };
-  });
 }
 
 function CompactSectionHeader({ title, description }) {

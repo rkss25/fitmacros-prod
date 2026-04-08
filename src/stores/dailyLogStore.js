@@ -9,7 +9,8 @@ import {
   reconcileAutoLogEntries,
   upsertDayAdjustment,
 } from '../lib/firebase/dailyLogRepo';
-import { addDaysToDayKey, getTodayKey } from '../lib/utils/date';
+import { getTodayKey } from '../lib/utils/date';
+import { getEngineLoggingStreak } from '../core/engine/indexPublic';
 import {
   buildAutoLogCheckpointPatch,
   buildAutoLogTemplateStateSignature,
@@ -1585,22 +1586,7 @@ function getTrackedDayIds(historyDays = []) {
 }
 
 function computeCurrentLoggingStreak(historyDays = [], targetDayId = getTodayKey()) {
-  const loggedDayIds = new Set(getTrackedDayIds(historyDays));
-  const resolvedTargetDayId = String(targetDayId || getTodayKey()).trim() || getTodayKey();
-
-  if (!loggedDayIds.has(resolvedTargetDayId)) {
-    return 0;
-  }
-
-  let streak = 0;
-  let cursor = resolvedTargetDayId;
-
-  while (cursor && loggedDayIds.has(cursor)) {
-    streak += 1;
-    cursor = addDaysToDayKey(cursor, -1);
-  }
-
-  return streak;
+  return getEngineLoggingStreak(historyDays, targetDayId);
 }
 
 function buildLoggingAnalyticsPayload(state, targetDayId, nextSummary, createdEntry, basePayload = {}) {

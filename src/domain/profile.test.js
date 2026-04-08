@@ -1,11 +1,17 @@
 import {
   calculateBmr,
   calculateTdee,
+  getActivityMultiplier,
   getAgeFromDateOfBirth,
   normalizeProfileInput,
   sanitizeProfileForWrite,
   validateProfileInput,
 } from './profile';
+import {
+  computeEngineBmr,
+  computeEngineTdee,
+  getEngineActivityMultiplier,
+} from '../core/engine/indexPublic';
 
 describe('profile domain', () => {
   it('normalizes a valid profile input', () => {
@@ -88,7 +94,7 @@ describe('profile domain', () => {
     expect(age).toBeGreaterThan(20);
   });
 
-  it('calculates BMR and TDEE for valid profile', () => {
+  it('delegates BMR and TDEE calculation to engine physiology', () => {
     const profile = {
       dateOfBirth: '1990-05-15',
       sex: 'male',
@@ -98,7 +104,29 @@ describe('profile domain', () => {
       goal: 'maintain',
     };
 
-    expect(calculateBmr(profile)).toBeGreaterThan(0);
-    expect(calculateTdee(profile)).toBeGreaterThan(0);
+    expect(calculateBmr(profile)).toBe(computeEngineBmr(profile));
+    expect(calculateTdee(profile)).toBe(computeEngineTdee(profile));
+  });
+
+
+  it('keeps aliased persistence-safe profile normalization aligned with engine physiology', () => {
+    const profile = {
+      dateOfBirth: '1990-05-15',
+      sex: 'male',
+      heightCm: 180,
+      weightKg: 80,
+      goalWeightKg: 75,
+      activityLevel: 'moderate',
+      goal: 'cut',
+    };
+
+    expect(calculateBmr(profile)).toBe(computeEngineBmr(normalizeProfileInput(profile)));
+    expect(calculateTdee(profile)).toBe(computeEngineTdee(normalizeProfileInput(profile)));
+  });
+
+  it('delegates activity multiplier lookup to engine physiology', () => {
+    expect(getActivityMultiplier('active')).toBe(
+      getEngineActivityMultiplier('active')
+    );
   });
 });

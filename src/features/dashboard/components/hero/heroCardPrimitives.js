@@ -1,5 +1,10 @@
 import { Activity, Flame, Gauge, TrendingUp } from 'lucide-react';
 
+import {
+  computeEngineStrictAdherencePercent,
+  getEngineLoggingStreak,
+} from '../../../../core/engine/indexPublic';
+
 import { typography } from '../../../../styles/typography';
 import { DASHBOARD_CHART_COLORS } from '../../lib/chartTheme';
 import { addDaysToDayKey, getTodayKey, getWeekdayFromDayKey } from '../../../../lib/utils/date';
@@ -17,13 +22,7 @@ export function clampPercent(value, max = 150) {
 }
 
 export function computeStrictAdherencePercent(actual, target) {
-  const safeActual = Number(actual || 0);
-  const safeTarget = Number(target || 0);
-
-  if (!safeTarget) return 0;
-
-  const deviation = Math.abs(safeActual - safeTarget) / safeTarget;
-  return Math.max(0, Math.min(100, Math.round(100 - deviation * 100)));
+  return computeEngineStrictAdherencePercent(actual, target);
 }
 
 export function formatSignedCalories(value) {
@@ -237,24 +236,7 @@ export function buildSmartRangeDays(historyDays = [], targetKcal = 0) {
 }
 
 export function getLoggingStreak(historyDays = []) {
-  const loggedDayIds = new Set(
-    (historyDays || [])
-      .filter((day) => Number(day?.entryCount || 0) > 0 && String(day?.dayId || '').trim())
-      .map((day) => String(day.dayId).trim()),
-  );
-
-  const todayKey = getTodayKey();
-  if (!loggedDayIds.has(todayKey)) return 0;
-
-  let streak = 0;
-  let cursor = todayKey;
-
-  while (cursor && loggedDayIds.has(cursor)) {
-    streak += 1;
-    cursor = addDaysToDayKey(cursor, -1);
-  }
-
-  return streak;
+  return getEngineLoggingStreak(historyDays, getTodayKey());
 }
 
 export const heroCardStyles = Object.freeze({

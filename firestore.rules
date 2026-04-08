@@ -35,11 +35,18 @@ service cloud.firestore {
         && data.writeScope == expectedScope;
     }
 
+    function validStringList(value, maxSize) {
+      return value is list
+        && value.size() <= maxSize;
+    }
+
     function validPreferences(preferences) {
       return preferences is map
-        && hasOnlyKeys(preferences, ['unitSystem'])
+        && hasOnlyKeys(preferences, ['unitSystem', 'heroWidgets', 'highlightWidgets'])
         && preferences.unitSystem is string
-        && preferences.unitSystem in ['metric', 'imperial'];
+        && preferences.unitSystem in ['metric', 'imperial']
+        && (!('heroWidgets' in preferences) || validStringList(preferences.heroWidgets, 20))
+        && (!('highlightWidgets' in preferences) || validStringList(preferences.highlightWidgets, 20));
     }
 
     function validProfile(profile) {
@@ -150,7 +157,9 @@ service cloud.firestore {
             ? 'user_onboarding'
             : (data.writeScope == 'user_auto_log'
               ? 'user_auto_log'
-              : 'user_profile')
+              : (data.writeScope == 'user_preferences'
+                ? 'user_preferences'
+                : 'user_profile'))
         )
         && isTimestamp(data.createdAt)
         && isTimestamp(data.updatedAt);
@@ -348,6 +357,22 @@ service cloud.firestore {
         && validRecurringLogSnapshot(data.recurringLog);
     }
 
+    function validAdjustmentTotals(data) {
+      return data is map
+        && hasOnlyKeys(data, ['proteinG', 'carbsG', 'fatG', 'kcal'])
+        && isFiniteNumber(data.proteinG, -500000, 500000)
+        && isFiniteNumber(data.carbsG, -500000, 500000)
+        && isFiniteNumber(data.fatG, -500000, 500000)
+        && isFiniteNumber(data.kcal, -5000000, 5000000);
+    }
+
+    function validAdjustmentMeta(data) {
+      return data is map
+        && hasOnlyKeys(data, ['targetTotals', 'baseTotals'])
+        && validAdjustmentTotals(data.targetTotals)
+        && validAdjustmentTotals(data.baseTotals);
+    }
+
     function validDailyLogEntry(data) {
       return hasOnlyKeys(
           data,
@@ -364,6 +389,7 @@ service cloud.firestore {
             'autoLogSlotKey',
             'autoLoggedForDayKey',
             'templateSnapshot',
+            'adjustmentMeta',
             'schemaVersion',
             'writeScope',
             'loggedAt',
@@ -379,11 +405,12 @@ service cloud.firestore {
         && isFiniteNumber(data.carbsG, 0, 5000)
         && isFiniteNumber(data.fatG, 0, 5000)
         && isFiniteNumber(data.kcal, 0, 50000)
-        && data.source in ['manual', 'quick_log', 'quick_add', 'auto_log']
+        && data.source in ['manual', 'quick_log', 'quick_add', 'auto_log', 'adjustment']
         && data.autoLogSlotKey is string
         && data.autoLoggedForDayKey is string
         && (data.templateSnapshot == null ||
           validTemplateSnapshot(data.templateSnapshot))
+        && (!('adjustmentMeta' in data) || validAdjustmentMeta(data.adjustmentMeta))
         && validSchemaMetadata(data, 'daily_log_entry')
         && isTimestamp(data.loggedAt)
         && isTimestamp(data.createdAt)

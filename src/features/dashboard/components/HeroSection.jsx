@@ -21,9 +21,11 @@ export default function HeroSection({ widgets = [] }) {
   const isCarouselMode = useIsMobileViewport();
   const carouselRef = useRef(null);
   const slideRefs = useRef([]);
+  const measureRefs = useRef([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [animationKey, setAnimationKey] = useState(0);
   const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [mobileSlideHeight, setMobileSlideHeight] = useState(0);
 
   const normalizedWidgets = useMemo(() => widgets.filter(Boolean), [widgets]);
 
@@ -41,7 +43,14 @@ export default function HeroSection({ widgets = [] }) {
 
   useEffect(() => {
     slideRefs.current = slideRefs.current.slice(0, displayWidgets.length);
+    measureRefs.current = measureRefs.current.slice(0, displayWidgets.length);
   }, [displayWidgets.length]);
+
+  useEffect(() => {
+    if (!isCarouselMode) {
+      setMobileSlideHeight(0);
+    }
+  }, [isCarouselMode]);
 
   useEffect(() => {
     if (activeIndex > displayWidgets.length - 1) setActiveIndex(0);
@@ -93,6 +102,39 @@ export default function HeroSection({ widgets = [] }) {
       window.removeEventListener('resize', updateActiveIndex);
     };
   }, [isCarouselMode, updateActiveIndex]);
+  useEffect(() => {
+    if (!isCarouselMode || typeof window === 'undefined') return undefined;
+
+    const updateHeight = () => {
+      const nextHeight = measureRefs.current
+        .slice(0, displayWidgets.length)
+        .reduce((maxHeight, node) => {
+          const measuredHeight = Number(node?.offsetHeight || 0);
+          return measuredHeight > maxHeight ? measuredHeight : maxHeight;
+        }, 0);
+
+      setMobileSlideHeight((current) => (current === nextHeight ? current : nextHeight));
+    };
+
+    const frameId = window.requestAnimationFrame(updateHeight);
+    window.addEventListener('resize', updateHeight);
+
+    let observer;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateHeight);
+      measureRefs.current
+        .slice(0, displayWidgets.length)
+        .forEach((node) => {
+          if (node) observer.observe(node);
+        });
+    }
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.removeEventListener('resize', updateHeight);
+      observer?.disconnect();
+    };
+  }, [displayWidgets, isCarouselMode]);
 
   if (normalizedWidgets.length === 0) return null;
 
@@ -139,9 +181,11 @@ export default function HeroSection({ widgets = [] }) {
                 <div
                   key={widget.key || index}
                   ref={(node) => { slideRefs.current[index] = node; }}
-                  style={carouselSlideStyle}
+                  style={carouselSlideStyle(mobileSlideHeight)}
                 >
-                  {isNearActive ? widget.node : <div style={lazySlotPlaceholderStyle} />}
+                  <div style={carouselCardFrameStyle(mobileSlideHeight)}>
+                    {isNearActive ? widget.node : <div style={lazySlotPlaceholderStyle} />}
+                  </div>
                 </div>
               );
             })}
@@ -160,6 +204,18 @@ export default function HeroSection({ widgets = [] }) {
                 }}
                 style={index === activeIndex ? bulletActiveStyle : bulletButtonStyle}
               />
+            ))}
+          </div>
+
+          <div aria-hidden="true" style={measureTrackStyle}>
+            {animatedWidgets.map((widget, index) => (
+              <div
+                key={`measure-${widget.key || index}`}
+                ref={(node) => { measureRefs.current[index] = node; }}
+                style={measureSlideStyle}
+              >
+                {widget.node}
+              </div>
             ))}
           </div>
         </div>
@@ -329,6 +385,7 @@ function scrollToSlide(index, carouselRef, slideRefs, setActiveIndex) {
 const heroSectionStyle = {
   display: 'grid',
   gap: 'var(--space-3)',
+  position: 'relative',
 };
 
 const carouselTrackStyle = {
@@ -344,12 +401,36 @@ const carouselTrackStyle = {
   overscrollBehaviorX: 'contain',
 };
 
-const carouselSlideStyle = {
+const carouselSlideStyle = (mobileSlideHeight) => ({
   display: 'flex',
   flex: '0 0 100%',
   width: '100%',
   minWidth: 0,
+  minHeight: mobileSlideHeight || undefined,
   scrollSnapAlign: 'start',
+});
+
+const carouselCardFrameStyle = (mobileSlideHeight) => ({
+  display: 'flex',
+  flex: 1,
+  minWidth: 0,
+  minHeight: mobileSlideHeight || undefined,
+});
+
+
+const measureTrackStyle = {
+  position: 'absolute',
+  inset: 0,
+  visibility: 'hidden',
+  pointerEvents: 'none',
+  zIndex: -1,
+  overflow: 'hidden',
+};
+
+const measureSlideStyle = {
+  width: '100%',
+  minWidth: 0,
+  marginBottom: 'var(--space-3)',
 };
 
 const bulletRowStyle = {

@@ -244,7 +244,7 @@ export function buildDailyLogEntryPayload(entry) {
     autoLogSlotKey: entry.autoLogSlotKey || '',
     autoLoggedForDayKey: entry.autoLoggedForDayKey || '',
     templateSnapshot: entry.templateSnapshot || null,
-    adjustmentMeta: entry.adjustmentMeta || null,
+    ...(entry.adjustmentMeta ? { adjustmentMeta: entry.adjustmentMeta } : {}),
     ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.DAILY_LOG_ENTRY),
   };
 }

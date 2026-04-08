@@ -1,3 +1,4 @@
+import { buildEngineProjectionReportDocumentModel } from '../../../core/engine/indexPublic';
 import { formatDateRangeDisplay } from '../../../lib/utils/dateRange';
 
 export function exportProjectionReportToPdf({
@@ -16,9 +17,23 @@ export function exportProjectionReportToPdf({
     return;
   }
 
-  const targetDateDisplay = formatDateRangeDisplay(scenario.targetDate);
+  const documentModel = buildEngineProjectionReportDocumentModel({
+    scenario,
+    referenceMetrics,
+    macroPlan,
+    metrics,
+    adaptiveRecommendation,
+    plateau,
+    targetDatePlan,
+    sensitivities,
+    insights,
+    checkpoints,
+  });
+  const targetDateDisplay = formatDateRangeDisplay(
+    documentModel.planningMeta?.value
+  );
   const generatedAt = new Date().toLocaleString();
-  const title = 'FitMacros Projection Report';
+  const title = documentModel.title || 'fitmacros Projection Report';
 
   const html = `
     <!doctype html>
@@ -134,71 +149,32 @@ export function exportProjectionReportToPdf({
             <div class="meta">
               <span>Generated ${escapeHtml(generatedAt)}</span>
               <span>•</span>
-              <span>${escapeHtml(capitalize(scenario.goal))} plan</span>
+              <span>${escapeHtml(documentModel.planLabel)}</span>
               <span>•</span>
               <span>${escapeHtml(
-                scenario.planningMode === 'targetDate'
-                  ? `Target date ${targetDateDisplay || scenario.targetDate}`
-                  : `${referenceMetrics.horizonWeeks} week horizon`
+                documentModel.planningMeta?.type === 'targetDate'
+                  ? `Target date ${targetDateDisplay || documentModel.planningMeta?.value}`
+                  : documentModel.planningMeta?.value
               )}</span>
             </div>
           </div>
 
           <div class="grid">
-            ${renderMetricTile(
-              'Weekly change',
-              `${formatSigned(metrics.expectedWeeklyChange)} kg/wk`
-            )}
-            ${renderMetricTile(
-              'Projected weight',
-              `${metrics.projectedWeightAtHorizon} kg`
-            )}
-            ${renderMetricTile('Goal gap', `${metrics.distanceFromGoal} kg`)}
-            ${renderMetricTile(
-              'Adaptive calories',
-              `${metrics.adaptiveCalories} kcal`
-            )}
-            ${renderMetricTile('Plateau watch', plateau.label)}
-            ${renderMetricTile(
-              'Protein quality',
-              `${capitalize(macroPlan.proteinAdequacyLabel)} · ${
-                macroPlan.proteinPerKg
-              } g/kg`
-            )}
+            ${documentModel.summaryTiles.map((tile) => renderMetricTile(tile.label, tile.value)).join('')}
           </div>
 
           <div class="section">
             <div class="section-title">Reference setup</div>
             <div class="section-desc">Current body context and intake assumptions used by the simulator.</div>
             <div class="grid">
-              ${renderMetricTile(
-                'Current → target',
-                `${referenceMetrics.currentWeightKg} kg → ${referenceMetrics.targetWeightKg} kg`
-              )}
-              ${renderMetricTile(
-                'BMR / TDEE',
-                `${referenceMetrics.bmr} / ${referenceMetrics.tdee} kcal`
-              )}
-              ${renderMetricTile('Calories', `${scenario.calories} kcal`)}
-              ${renderMetricTile(
-                'Protein / carbs / fat',
-                `${macroPlan.proteinG} g / ${macroPlan.carbsG} g / ${macroPlan.fatG} g`
-              )}
-              ${renderMetricTile(
-                'Consistency',
-                `${Math.round(scenario.consistency)}%`
-              )}
-              ${renderMetricTile(
-                'Protein adherence',
-                `${Math.round(scenario.proteinAdherence)}%`
-              )}
+              ${documentModel.referenceTiles.map((tile) => renderMetricTile(tile.label, tile.value)).join('')}
             </div>
           </div>
 
           <div class="section">
             <div class="section-title">Coach view</div>
             <div class="list">
-              ${insights
+              ${documentModel.coachInsights
                 .map(
                   (item) =>
                     `<div class="item"><strong>${escapeHtml(
@@ -212,7 +188,7 @@ export function exportProjectionReportToPdf({
           <div class="section">
             <div class="section-title">Sensitivity</div>
             <div class="list">
-              ${sensitivities
+              ${documentModel.sensitivities
                 .map(
                   (item) =>
                     `<div class="item"><strong>${escapeHtml(
@@ -231,11 +207,11 @@ export function exportProjectionReportToPdf({
             <div class="section-title">Feasibility</div>
             <div class="panel">
               <p><strong>Plateau watch:</strong> ${escapeHtml(
-                plateau.label
+                documentModel.feasibility.plateau.label
               )}</p>
               <div class="list" style="margin-top:8px;">
-                ${(plateau.reasons.length
-                  ? plateau.reasons
+                ${(documentModel.feasibility.plateau.reasons.length
+                  ? documentModel.feasibility.plateau.reasons
                   : ['No major plateau signal stands out yet.']
                 )
                   .map(
@@ -245,20 +221,20 @@ export function exportProjectionReportToPdf({
               </div>
             </div>
             ${
-              targetDatePlan
+              documentModel.feasibility.targetDatePlan
                 ? `<div class="panel"><p><strong>Target date:</strong> ${escapeHtml(
-                    targetDatePlan.realismLabel
+                    documentModel.feasibility.targetDatePlan.realismLabel
                   )}</p><p style="margin-top:6px;">${escapeHtml(
-                    targetDatePlan.detail
+                    documentModel.feasibility.targetDatePlan.detail
                   )}</p></div>`
                 : ''
             }
             <div class="panel">
               <p><strong>Adaptive recommendation:</strong> ${
-                adaptiveRecommendation.recommendedCalories
+                documentModel.feasibility.adaptiveRecommendation.recommendedCalories
               } kcal/day</p>
               <p style="margin-top:6px;">${escapeHtml(
-                adaptiveRecommendation.macroAdjustmentSummary
+                documentModel.feasibility.adaptiveRecommendation.macroAdjustmentSummary
               )}</p>
             </div>
           </div>
@@ -277,13 +253,13 @@ export function exportProjectionReportToPdf({
                 </tr>
               </thead>
               <tbody>
-                ${checkpoints
+                ${documentModel.checkpoints
                   .map(
                     (point) => `
                       <tr>
                         <td>${escapeHtml(point.label)}</td>
                         <td>${point.weight} kg</td>
-                        <td>${formatSigned(point.weeklyChange)} kg</td>
+                        <td>${point.weeklyChange} kg</td>
                         <td>${point.tdee} kcal</td>
                         <td>${point.effectiveIntake} kcal</td>
                         <td>${point.distanceFromGoal} kg</td>
@@ -362,24 +338,7 @@ function renderMetricTile(label, value) {
   `;
 }
 
-function formatSigned(value) {
-  const number = roundDisplay(value, 2);
-  return `${number > 0 ? '+' : ''}${number}`;
-}
 
-function roundDisplay(value, decimals = 0) {
-  const factor = 10 ** decimals;
-  return Math.round(Number(value || 0) * factor) / factor;
-}
-
-function capitalize(value) {
-  const text = String(value || '');
-  if (!text) {
-    return '';
-  }
-
-  return `${text.slice(0, 1).toUpperCase()}${text.slice(1)}`;
-}
 
 function escapeHtml(value) {
   return String(value ?? '')

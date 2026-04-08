@@ -78,7 +78,6 @@ export default function ProfileScreen({ mode = 'update' }) {
   const saveProfile = useSaveProfileAction();
   const completeOnboarding = useCompleteOnboardingAction();
   const profileSaving = useProfileSaving();
-  const activeTarget = useActiveTarget();
   const saveTarget = useSaveTargetAction();
   const targetSaving = useTargetSaving();
   const clearFeedback = useClearFeedbackAction();
@@ -89,9 +88,12 @@ export default function ProfileScreen({ mode = 'update' }) {
 
   const [editing, setEditing] = useState(isOnboarding);
   const [infoForm, setInfoForm] = useState(() => buildInfoForm(savedProfile));
+  const activeTarget = useActiveTarget();
   const [macroForm, setMacroForm] = useState(() => buildMacroForm(activeTarget));
   const [onboardingRecord, setOnboardingRecord] = useState(null);
   const [onboardingRecordLoading, setOnboardingRecordLoading] = useState(false);
+
+  // Engine insights are read-only — they do not feed into persistence.
 
   const [useCompactSummaryLayout, setUseCompactSummaryLayout] = useState(() => {
     if (typeof window === 'undefined') {

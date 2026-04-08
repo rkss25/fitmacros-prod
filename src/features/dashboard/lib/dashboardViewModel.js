@@ -1,5 +1,11 @@
 import { buildEmptyDayTotals } from '../../../domain/dailyLogs';
-import { calculateBmr, calculateTdee } from '../../../domain/profile';
+import {
+  buildEngineDashboardHeroSummary,
+  buildEngineDashboardMacroSummary,
+  buildEngineDashboardProfileSummary,
+  buildEngineDashboardSummary,
+  computeEnginePhysiology,
+} from '../../../core/engine/indexPublic';
 import { formatValueWithUnit } from '../../../lib/utils/format';
 import { formatGoalLabel } from '../../../lib/utils/text';
 
@@ -27,40 +33,35 @@ export function getCurrentWeightValue(profileInfo = {}) {
 }
 
 export function getRemainingCalories(totals = {}, target = {}) {
-  return Math.max(Number(target.kcal || 0) - Number(totals.kcal || 0), 0);
+  return buildEngineDashboardSummary({ totals, target }).remainingCalories;
 }
 
 export function getIntakeRatio(totals = {}, target = {}) {
-  const targetKcal = Number(target.kcal || 0);
-
-  if (targetKcal <= 0) {
-    return 0;
-  }
-
-  return Math.round((Number(totals.kcal || 0) / targetKcal) * 100);
+  return buildEngineDashboardSummary({ totals, target }).intakeRatio;
 }
 
-export function buildDashboardProfileFacts(profileInfo = {}) {
-  const currentWeightValue = getCurrentWeightValue(profileInfo);
-  const bmr = calculateBmr(profileInfo);
-  const tdee = calculateTdee(profileInfo);
+export function buildDashboardProfileFacts(profileInfo = {}, physiology = null) {
+  const summary = buildEngineDashboardProfileSummary({
+    profileInfo,
+    physiology,
+  });
 
   return [
     {
       label: 'Goal',
-      value: formatGoalLabel(profileInfo.goal),
+      value: formatGoalLabel(summary.goal),
     },
     {
       label: 'Weight',
-      value: formatValueWithUnit(currentWeightValue || 0, 'kg'),
+      value: formatValueWithUnit(summary.weightKg, 'kg'),
     },
     {
       label: 'BMR',
-      value: formatValueWithUnit(bmr, 'kcal'),
+      value: formatValueWithUnit(summary.bmr, 'kcal'),
     },
     {
       label: 'TDEE',
-      value: formatValueWithUnit(tdee, 'kcal'),
+      value: formatValueWithUnit(summary.tdee, 'kcal'),
     },
   ];
 }
@@ -70,15 +71,17 @@ export function buildDashboardHeroMetrics(
   target = {},
   intakeRatio = 0
 ) {
+  const summary = buildEngineDashboardHeroSummary({ totals, target });
+
   return [
     {
       label: 'Logged',
-      value: formatValueWithUnit(Number(totals.kcal || 0), 'kcal'),
+      value: formatValueWithUnit(summary.loggedCalories, 'kcal'),
       accent: macroColors.kcal,
     },
     {
       label: 'Target',
-      value: formatValueWithUnit(Number(target.kcal || 0), 'kcal'),
+      value: formatValueWithUnit(summary.targetCalories, 'kcal'),
       accent: 'var(--text)',
     },
     {
@@ -90,36 +93,38 @@ export function buildDashboardHeroMetrics(
 }
 
 export function buildDashboardMacroCards(totals = {}, target = {}) {
+  const summary = buildEngineDashboardMacroSummary({ totals, target });
+
   return [
     {
       key: 'kcal',
       label: 'Calories',
-      current: Number(totals.kcal || 0),
-      target: Number(target.kcal || 0),
+      current: summary.kcal.current,
+      target: summary.kcal.target,
       color: macroColors.kcal,
       unit: 'kcal',
     },
     {
       key: 'protein',
       label: 'Protein',
-      current: Number(totals.proteinG || 0),
-      target: Number(target.proteinG || 0),
+      current: summary.protein.current,
+      target: summary.protein.target,
       color: macroColors.protein,
       unit: 'g',
     },
     {
       key: 'carbs',
       label: 'Carbs',
-      current: Number(totals.carbsG || 0),
-      target: Number(target.carbsG || 0),
+      current: summary.carbs.current,
+      target: summary.carbs.target,
       color: macroColors.carbs,
       unit: 'g',
     },
     {
       key: 'fat',
       label: 'Fat',
-      current: Number(totals.fatG || 0),
-      target: Number(target.fatG || 0),
+      current: summary.fat.current,
+      target: summary.fat.target,
       color: macroColors.fat,
       unit: 'g',
     },
@@ -135,8 +140,13 @@ export function calculateDashboardScreenModel({
   const profileInfo = getDashboardProfileInfo(profileRecord);
   const totals = getDashboardTotals(todayTotals);
   const target = getDashboardTarget(activeTarget);
-  const remainingCalories = getRemainingCalories(totals, target);
-  const intakeRatio = getIntakeRatio(totals, target);
+  const physiology = computeEnginePhysiology(profileInfo);
+  const summary = buildEngineDashboardSummary({
+    totals,
+    target,
+    physiology,
+  });
+  const { remainingCalories, intakeRatio } = summary;
 
   return {
     profileInfo,
@@ -145,7 +155,7 @@ export function calculateDashboardScreenModel({
     todayCount: Number(todayEntriesCount || 0),
     remainingCalories,
     intakeRatio,
-    profileFacts: buildDashboardProfileFacts(profileInfo),
+    profileFacts: buildDashboardProfileFacts(profileInfo, physiology),
     heroMetrics: buildDashboardHeroMetrics(totals, target, intakeRatio),
     macroCards: buildDashboardMacroCards(totals, target),
   };

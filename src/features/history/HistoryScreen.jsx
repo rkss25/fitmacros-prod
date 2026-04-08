@@ -56,7 +56,6 @@ import {
 import { typography } from '../../styles/typography';
 import { compactSecondaryButtonStyle } from '../../components/ui/sharedButtonStyles';
 import { featureKeys } from '../../domain/features';
-import { calculateCaloriesFromMacros } from '../../domain/macros';
 import {
   computeAdjustmentDeltaTotals,
   getDayEntryCount,
@@ -107,8 +106,16 @@ import {
   useRemoveDayEntryAction,
   useSaveDayAdjustmentAction,
 } from '../../stores/dailyLogStore.selectors';
-import { useActiveTarget } from '../../stores/targetStore.selectors';
+import { useEngineTargetState } from '../../stores/targetStore.selectors';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
+import {
+  buildEmptyHistoryAdjustmentDraft,
+  buildHistoryAdjustmentDraftModel,
+  buildHistoryExpandedBaseTotals,
+  buildHistoryInsightsModel,
+  getHistoryRecommendedCalories,
+  normalizeHistoryAdjustmentDraft,
+} from './lib/historyViewModel';
 
 const HISTORY_RESULTS_MAX_HEIGHT = getScrollableListMaxHeight(
   LIST_SCROLL_CONFIG.historyDayBlocks
@@ -162,7 +169,7 @@ export default function HistoryScreen() {
   }, []);
 
   const user = useAuthUser();
-  const activeTarget = useActiveTarget();
+  const targetState = useEngineTargetState();
   const historyAccess = useFeatureAccess(featureKeys.unlimitedHistory);
   const hasUnlimitedHistory = historyAccess.allowed;
   const hasAdjustmentAccess = useFeatureAllowed(featureKeys.historyAdjustment);
@@ -185,7 +192,7 @@ export default function HistoryScreen() {
   const [selectedRange, setSelectedRange] = useState('14');
   const [adjustmentEditorDayId, setAdjustmentEditorDayId] = useState('');
   const [adjustmentDraft, setAdjustmentDraft] = useState(
-    buildAdjustmentDraft()
+    buildEmptyHistoryAdjustmentDraft()
   );
   const [adjustmentSubmitting, setAdjustmentSubmitting] = useState(false);
   const [adjustmentSubmitState, setAdjustmentSubmitState] = useState('idle');
@@ -347,67 +354,18 @@ export default function HistoryScreen() {
 
     if (adjustmentEditorDayId && adjustmentEditorDayId !== expandedDayId) {
       setAdjustmentEditorDayId('');
-      setAdjustmentDraft(buildAdjustmentDraft());
+      setAdjustmentDraft(buildEmptyHistoryAdjustmentDraft());
       setAdjustmentSubmitting(false);
     }
   }, [adjustmentEditorDayId, expandedDayId]);
 
   const historyInsights = useMemo(() => {
-    const totals = visibleHistoryDays.reduce(
-      (accumulator, day) => {
-        const normalizedTotals = normalizeDayTotals(day.totals || {});
+    return buildHistoryInsightsModel({
+      historyDays: visibleHistoryDays,
+      activeTarget: targetState.active,
+    });
+  }, [targetState, visibleHistoryDays]);
 
-        return {
-          kcal: accumulator.kcal + Number(normalizedTotals.kcal || 0),
-          proteinG:
-            accumulator.proteinG + Number(normalizedTotals.proteinG || 0),
-          carbsG: accumulator.carbsG + Number(normalizedTotals.carbsG || 0),
-          fatG: accumulator.fatG + Number(normalizedTotals.fatG || 0),
-        };
-      },
-      { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 }
-    );
-
-    const dayCount = visibleHistoryDays.length;
-    const averageCalories =
-      dayCount > 0 ? Math.round(totals.kcal / dayCount) : 0;
-    const averageProtein =
-      dayCount > 0 ? Math.round(totals.proteinG / dayCount) : 0;
-    const averageCarbs =
-      dayCount > 0 ? Math.round(totals.carbsG / dayCount) : 0;
-    const averageFat = dayCount > 0 ? Math.round(totals.fatG / dayCount) : 0;
-
-    const adherenceInputs = [
-      { current: averageCalories, target: Number(activeTarget?.kcal || 0) },
-      { current: averageProtein, target: Number(activeTarget?.proteinG || 0) },
-      { current: averageCarbs, target: Number(activeTarget?.carbsG || 0) },
-      { current: averageFat, target: Number(activeTarget?.fatG || 0) },
-    ]
-      .map(({ current, target }) => getAdherenceScore(current, target))
-      .filter((score) => score !== null);
-
-    const adherence = adherenceInputs.length
-      ? Math.round(
-          adherenceInputs.reduce((sum, score) => sum + score, 0) /
-            adherenceInputs.length
-        )
-      : 0;
-
-    return {
-      totalCalories: totals.kcal,
-      averageCalories,
-      averageProtein,
-      averageCarbs,
-      averageFat,
-      adherence,
-    };
-  }, [
-    activeTarget?.carbsG,
-    activeTarget?.fatG,
-    activeTarget?.kcal,
-    activeTarget?.proteinG,
-    visibleHistoryDays,
-  ]);
 
   const expandedEntries = useMemo(() => {
     if (!expandedDayId) {
@@ -437,15 +395,7 @@ export default function HistoryScreen() {
   });
 
   const expandedBaseTotals = useMemo(() => {
-    return expandedMealEntries.reduce(
-      (accumulator, entry) => ({
-        kcal: accumulator.kcal + Number(entry?.kcal || 0),
-        proteinG: accumulator.proteinG + Number(entry?.proteinG || 0),
-        carbsG: accumulator.carbsG + Number(entry?.carbsG || 0),
-        fatG: accumulator.fatG + Number(entry?.fatG || 0),
-      }),
-      { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 }
-    );
+    return buildHistoryExpandedBaseTotals(expandedMealEntries);
   }, [expandedMealEntries]);
 
   const expandedEntriesLoading = expandedDayId
@@ -532,7 +482,7 @@ export default function HistoryScreen() {
         adjustmentTargetTotals?.kcal ?? expandedBaseTotals.kcal ?? 0
       ),
     };
-    const recommendedCalories = computeRecommendedCalories(nextDraft);
+    const recommendedCalories = getHistoryRecommendedCalories(nextDraft);
 
     setAdjustmentEditorDayId(dayId);
     setAdjustmentDraft(nextDraft);
@@ -548,7 +498,7 @@ export default function HistoryScreen() {
     }
 
     setAdjustmentEditorDayId('');
-    setAdjustmentDraft(buildAdjustmentDraft());
+    setAdjustmentDraft(buildEmptyHistoryAdjustmentDraft());
     setAdjustmentCaloriesManuallyEdited(false);
   }
 
@@ -580,7 +530,7 @@ export default function HistoryScreen() {
       };
 
       if (!adjustmentCaloriesManuallyEdited) {
-        nextDraft.kcal = String(computeRecommendedCalories(nextDraft));
+        nextDraft.kcal = String(getHistoryRecommendedCalories(nextDraft));
       }
 
       return nextDraft;
@@ -602,7 +552,7 @@ export default function HistoryScreen() {
     try {
       const savedEntry = await saveDayAdjustment(
         user.uid,
-        normalizeAdjustmentDraft(adjustmentDraft),
+        normalizeHistoryAdjustmentDraft(adjustmentDraft),
         adjustmentEditorDayId
       );
 
@@ -610,7 +560,7 @@ export default function HistoryScreen() {
         setAdjustmentSubmitState('success');
         window.setTimeout(() => {
           setAdjustmentEditorDayId('');
-          setAdjustmentDraft(buildAdjustmentDraft());
+          setAdjustmentDraft(buildEmptyHistoryAdjustmentDraft());
           setAdjustmentCaloriesManuallyEdited(false);
           setAdjustmentSubmitState('idle');
           resolveFeedback({
@@ -698,13 +648,13 @@ export default function HistoryScreen() {
   }
 
   const recommendedAdjustmentCalories = useMemo(
-    () => computeRecommendedCalories(adjustmentDraft),
+    () => getHistoryRecommendedCalories(adjustmentDraft),
     [adjustmentDraft]
   );
 
   const adjustmentPreviewTotals = useMemo(() => {
     return computeAdjustmentDeltaTotals(
-      normalizeAdjustmentDraft(adjustmentDraft),
+      normalizeHistoryAdjustmentDraft(adjustmentDraft),
       expandedBaseTotals
     );
   }, [adjustmentDraft, expandedBaseTotals]);
@@ -773,6 +723,7 @@ export default function HistoryScreen() {
             value={`${historyInsights.adherence}%`}
           />
         </OverviewCard>
+
 
         <AdSlot placementKey="historyMain" />
 
@@ -1022,48 +973,9 @@ function formatAverageMacros(historyInsights) {
   });
 }
 
-function getAdherenceScore(current, target) {
-  const normalizedTarget = Number(target || 0);
-
-  if (normalizedTarget <= 0) {
-    return null;
-  }
-
-  const normalizedCurrent = Number(current || 0);
-  const varianceRatio =
-    Math.abs(normalizedCurrent - normalizedTarget) / normalizedTarget;
-
-  return Math.max(0, Math.round(100 - varianceRatio * 100));
-}
 
 function formatHistoryDayHeaderDate(value) {
   return formatDateRangeDisplay(value);
-}
-
-function buildAdjustmentDraft() {
-  return {
-    proteinG: '',
-    carbsG: '',
-    fatG: '',
-    kcal: '',
-  };
-}
-
-function computeRecommendedCalories(form = {}) {
-  return calculateCaloriesFromMacros({
-    proteinG: form.proteinG,
-    carbsG: form.carbsG,
-    fatG: form.fatG,
-  });
-}
-
-function normalizeAdjustmentDraft(form = {}) {
-  return {
-    kcal: Number(form.kcal || 0),
-    proteinG: Number(form.proteinG || 0),
-    carbsG: Number(form.carbsG || 0),
-    fatG: Number(form.fatG || 0),
-  };
 }
 
 function formatSignedMacroDelta(value, unitSuffix = 'g') {

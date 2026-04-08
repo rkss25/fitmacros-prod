@@ -1,4 +1,10 @@
+import { useMemo } from 'react';
+import { buildEngineTargetState } from '../core/engine/indexPublic';
 import { useTargetStore } from './targetStore';
+
+export function buildSelectedEngineTargetState(profile = null, activeTarget = null) {
+  return buildEngineTargetState(profile || {}, activeTarget || null);
+}
 
 export function selectActiveTarget() {
   return useTargetStore.getState().activeTarget || null;
@@ -16,8 +22,21 @@ export function selectTargetError() {
   return useTargetStore.getState().targetError || '';
 }
 
+export function selectEngineTargetState(profile = null) {
+  return buildSelectedEngineTargetState(profile, selectActiveTarget());
+}
+
 export function useActiveTarget() {
   return useTargetStore((state) => state.activeTarget || null);
+}
+
+export function useEngineTargetState(profile = null) {
+  const activeTarget = useTargetStore((state) => state.activeTarget || null);
+
+  return useMemo(
+    () => buildSelectedEngineTargetState(profile, activeTarget),
+    [profile, activeTarget]
+  );
 }
 
 export function useTargetLoading() {

@@ -128,6 +128,227 @@ describe('firestore rules - user document security', () => {
   });
 });
 
+
+
+describe('firestore rules - onboarding and target persistence security', () => {
+  it('allows the owner to complete onboarding without writing protected fields', async () => {
+    const db = authedDb('user1');
+    const userRef = doc(db, 'users/user1');
+
+    await assertSucceeds(
+      setDoc(userRef, {
+        uid: 'user1',
+        email: 'user1@test.com',
+        displayName: 'User One',
+        photoURL: '',
+        onboardingCompleted: false,
+        preferences: { unitSystem: 'metric' },
+        autoLog: buildAutoLogState(),
+        schemaVersion: 1,
+        writeScope: 'user_profile',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+
+    await assertSucceeds(
+      setDoc(
+        userRef,
+        {
+          onboardingCompleted: true,
+          schemaVersion: 1,
+          writeScope: 'user_onboarding',
+          updatedAt: new Date(),
+        },
+        { merge: true }
+      )
+    );
+  });
+
+  it('denies onboarding completion writes that try to smuggle protected fields', async () => {
+    const db = authedDb('user1');
+    const userRef = doc(db, 'users/user1');
+
+    await assertSucceeds(
+      setDoc(userRef, {
+        uid: 'user1',
+        email: 'user1@test.com',
+        displayName: 'User One',
+        photoURL: '',
+        onboardingCompleted: false,
+        preferences: { unitSystem: 'metric' },
+        autoLog: buildAutoLogState(),
+        schemaVersion: 1,
+        writeScope: 'user_profile',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+
+    await assertFails(
+      setDoc(
+        userRef,
+        {
+          onboardingCompleted: true,
+          private: { plan: 'premium' },
+          schemaVersion: 1,
+          writeScope: 'user_onboarding',
+          updatedAt: new Date(),
+        },
+        { merge: true }
+      )
+    );
+  });
+
+  it('allows the owner to write an active target with the approved persisted schema only', async () => {
+    const db = authedDb('user1');
+    const userRef = doc(db, 'users/user1');
+
+    await assertSucceeds(
+      setDoc(userRef, {
+        uid: 'user1',
+        email: 'user1@test.com',
+        displayName: 'User One',
+        photoURL: '',
+        onboardingCompleted: true,
+        preferences: { unitSystem: 'metric' },
+        autoLog: buildAutoLogState(),
+        schemaVersion: 1,
+        writeScope: 'user_profile',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+
+    await assertSucceeds(
+      setDoc(
+        userRef,
+        {
+          activeTarget: {
+            targetId: 'target-1',
+            goal: 'lose',
+            proteinG: 170,
+            carbsG: 210,
+            fatG: 65,
+            kcal: 2150,
+            currentWeightKg: 82,
+            targetWeightKg: 78,
+            schemaVersion: 1,
+            writeScope: 'active_target',
+          },
+          schemaVersion: 1,
+          writeScope: 'user_profile',
+          updatedAt: new Date(),
+        },
+        { merge: true }
+      )
+    );
+  });
+
+  it('denies active target writes when the nested persisted schema drifts', async () => {
+    const db = authedDb('user1');
+    const userRef = doc(db, 'users/user1');
+
+    await assertSucceeds(
+      setDoc(userRef, {
+        uid: 'user1',
+        email: 'user1@test.com',
+        displayName: 'User One',
+        photoURL: '',
+        onboardingCompleted: true,
+        preferences: { unitSystem: 'metric' },
+        autoLog: buildAutoLogState(),
+        schemaVersion: 1,
+        writeScope: 'user_profile',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+
+    await assertFails(
+      setDoc(
+        userRef,
+        {
+          activeTarget: {
+            targetId: 'target-1',
+            goal: 'lose',
+            proteinG: 170,
+            carbsG: 210,
+            fatG: 65,
+            kcal: 2150,
+            currentWeightKg: 82,
+            targetWeightKg: 78,
+            engineAlignment: 'recommended',
+            schemaVersion: 1,
+            writeScope: 'active_target',
+          },
+          schemaVersion: 1,
+          writeScope: 'user_profile',
+          updatedAt: new Date(),
+        },
+        { merge: true }
+      )
+    );
+  });
+
+  it('allows the owner to create the onboarding record with the approved schema only', async () => {
+    const db = authedDb('user1');
+
+    await assertSucceeds(
+      setDoc(doc(db, 'users/user1/onboarding_records/initial_profile'), {
+        startDate: '2026-03-20',
+        sex: 'male',
+        dateOfBirth: '1990-05-15',
+        heightCm: 180,
+        currentWeightKg: 82,
+        targetWeightKg: 78,
+        activityLevel: 'moderate',
+        goal: 'lose',
+        age: 35,
+        bmr: 1800,
+        tdee: 2500,
+        kcal: 2150,
+        proteinG: 170,
+        carbsG: 210,
+        fatG: 65,
+        schemaVersion: 1,
+        writeScope: 'onboarding_record',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+  });
+
+  it('denies onboarding record writes when extra engine-only fields leak into persistence', async () => {
+    const db = authedDb('user1');
+
+    await assertFails(
+      setDoc(doc(db, 'users/user1/onboarding_records/initial_profile'), {
+        startDate: '2026-03-20',
+        sex: 'male',
+        dateOfBirth: '1990-05-15',
+        heightCm: 180,
+        currentWeightKg: 82,
+        targetWeightKg: 78,
+        activityLevel: 'moderate',
+        goal: 'lose',
+        age: 35,
+        bmr: 1800,
+        tdee: 2500,
+        kcal: 2150,
+        proteinG: 170,
+        carbsG: 210,
+        fatG: 65,
+        adaptiveScore: 88,
+        schemaVersion: 1,
+        writeScope: 'onboarding_record',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+  });
+});
+
 describe('firestore rules - template security', () => {
   it('allows a user to create a template in their own account', async () => {
     const db = authedDb('user1');

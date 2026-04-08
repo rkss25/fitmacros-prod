@@ -850,11 +850,11 @@ async function createAutoLogEntryForSlot(uid, slotPlan, existingSlot = null) {
           }
         }
 
-        const nextSummaryPayload = buildDailyLogSummaryPayload(
-          dayId,
-          nextTotals,
-          nextEntryCount
-        );
+        const nextSummaryPayload = {
+          ...buildDailyLogSummaryPayload(dayId, nextTotals, nextEntryCount),
+          updatedAt: serverTimestamp(),
+          ...(daySnap.exists() ? {} : { createdAt: serverTimestamp() }),
+        };
 
         transaction.set(entryRef, {
           ...buildDailyLogEntryPayload(createdEntry),

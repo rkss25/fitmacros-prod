@@ -1,3 +1,9 @@
+import {
+  computeEngineBmr,
+  computeEngineTdee,
+  getEngineActivityMultiplier,
+} from '../core/engine/indexPublic';
+
 const PROFILE_LIMITS = {
   minHeightCm: 100,
   maxHeightCm: 260,
@@ -230,44 +236,15 @@ export function sanitizeProfileForWrite(profile = {}) {
   };
 }
 
+
 export function calculateBmr(profile) {
-  const normalizedProfile = normalizeProfileInput(profile);
-  const weight = toFiniteNumber(
-    normalizedProfile.currentWeightKg || normalizedProfile.weightKg
-  );
-  const height = toFiniteNumber(normalizedProfile.heightCm);
-  const age = getAgeFromDateOfBirth(normalizedProfile.dateOfBirth);
-
-  if (!weight || !height || !age) return 0;
-
-  if (normalizedProfile.sex === 'female') {
-    return Math.round(10 * weight + 6.25 * height - 5 * age - 161);
-  }
-
-  return Math.round(10 * weight + 6.25 * height - 5 * age + 5);
+  return computeEngineBmr(normalizeProfileInput(profile));
 }
 
 export function getActivityMultiplier(activityLevel) {
-  switch (normalizeActivityLevelValue(activityLevel, 'moderate')) {
-    case 'sedentary':
-      return 1.2;
-    case 'light':
-      return 1.375;
-    case 'moderate':
-      return 1.55;
-    case 'active':
-      return 1.725;
-    case 'very_active':
-      return 1.9;
-    default:
-      return 1.55;
-  }
+  return getEngineActivityMultiplier(activityLevel);
 }
 
 export function calculateTdee(profile) {
-  const bmr = calculateBmr(profile);
-  return Math.max(
-    Math.round(bmr * getActivityMultiplier(profile?.activityLevel)),
-    0
-  );
+  return computeEngineTdee(normalizeProfileInput(profile));
 }

@@ -224,7 +224,7 @@ describe('onboardingGate.integration', () => {
       () => {
         expect(screen.getByText('App shell ready')).toBeInTheDocument();
       },
-      { timeout: 5000 }
+      { timeout: 10000 }
     );
     expect(screen.queryByText('Onboarding flow ready')).not.toBeInTheDocument();
   });

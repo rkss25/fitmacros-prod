@@ -1,6 +1,7 @@
 import { calculateCaloriesFromMacros } from './macros';
-import { calculateTdee, normalizeProfileGoalValue } from './profile';
-import { GOAL_VALUES, normalizeGoalValue } from './goals';
+import { normalizeProfileGoalValue } from './profile';
+import { normalizeGoalValue } from './goals';
+import { getEngineRecommendedTarget } from '../core/engine/indexPublic';
 
 const TARGET_LIMITS = {
   minCalories: 800,
@@ -27,92 +28,6 @@ function toWholeNumber(value) {
 
 function clampWholeNumber(value, min, max) {
   return Math.min(Math.max(toWholeNumber(value), min), max);
-}
-
-export function getSuggestedCaloriesFromTdee(tdee, goal) {
-  const safeTdee = toWholeNumber(tdee);
-  const normalizedGoal = normalizeGoalValue(goal);
-
-  if (!safeTdee) return 0;
-
-  if (normalizedGoal === GOAL_VALUES.CUT) {
-    return Math.max(safeTdee - 300, 0);
-  }
-
-  if (normalizedGoal === GOAL_VALUES.GAIN) {
-    return safeTdee + 300;
-  }
-
-  return safeTdee;
-}
-
-export function getGoalAdjustedCalories(profile) {
-  return getSuggestedCaloriesFromTdee(
-    calculateTdee(profile),
-    profile?.goal || GOAL_VALUES.MAINTAIN
-  );
-}
-
-export function getReferenceWeightKg({
-  goal,
-  currentWeightKg,
-  targetWeightKg,
-}) {
-  const normalizedGoal = normalizeGoalValue(goal);
-  const currentWeight = toFiniteNumber(currentWeightKg);
-  const targetWeight = toFiniteNumber(targetWeightKg);
-
-  if (normalizedGoal === GOAL_VALUES.CUT) {
-    return targetWeight || currentWeight;
-  }
-
-  if (normalizedGoal === GOAL_VALUES.GAIN) {
-    return targetWeight || currentWeight;
-  }
-
-  return currentWeight || targetWeight;
-}
-
-export function buildMacroRecommendations({
-  goal,
-  currentWeightKg,
-  targetWeightKg,
-  suggestedCalories,
-}) {
-  const normalizedGoal = normalizeGoalValue(goal);
-  const kcal = toWholeNumber(suggestedCalories);
-  const referenceWeight = getReferenceWeightKg({
-    goal: normalizedGoal,
-    currentWeightKg,
-    targetWeightKg,
-  });
-
-  const proteinFactor =
-    normalizedGoal === GOAL_VALUES.CUT
-      ? 2.2
-      : normalizedGoal === GOAL_VALUES.GAIN
-      ? 2.0
-      : 1.8;
-
-  const fatFactor =
-    normalizedGoal === GOAL_VALUES.CUT
-      ? 0.7
-      : normalizedGoal === GOAL_VALUES.GAIN
-      ? 0.8
-      : 0.75;
-
-  const proteinG = Math.max(toWholeNumber(referenceWeight * proteinFactor), 0);
-  const fatG = Math.max(toWholeNumber(referenceWeight * fatFactor), 0);
-  const remainingCalories = Math.max(kcal - proteinG * 4 - fatG * 9, 0);
-  const carbsG = Math.max(toWholeNumber(remainingCalories / 4), 0);
-
-  return {
-    goal: normalizedGoal,
-    kcal,
-    proteinG,
-    carbsG,
-    fatG,
-  };
 }
 
 export function normalizeTarget(target = null) {
@@ -243,25 +158,5 @@ export function sanitizeTargetForWrite(target = {}) {
 }
 
 export function getRecommendedMacroTarget(profile = {}) {
-  const normalizedGoal = normalizeGoalValue(profile?.goal);
-  const currentWeightKg = toFiniteNumber(
-    profile?.weightKg || profile?.currentWeightKg
-  );
-  const targetWeightKg = toFiniteNumber(
-    profile?.targetWeightKg || profile?.goalWeightKg || profile?.weightKg
-  );
-
-  const recommendations = buildMacroRecommendations({
-    goal: normalizedGoal,
-    currentWeightKg,
-    targetWeightKg,
-    suggestedCalories: getGoalAdjustedCalories(profile),
-  });
-
-  return normalizeTarget({
-    ...recommendations,
-    kcal: calculateCaloriesFromMacros(recommendations),
-    currentWeightKg,
-    targetWeightKg,
-  });
+  return normalizeTarget(getEngineRecommendedTarget(profile));
 }

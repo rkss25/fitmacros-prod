@@ -4,6 +4,7 @@ import TopNav from './TopNav';
 import BottomNav from './BottomNav';
 import ContentFrame from './ContentFrame';
 import CenteredLoader from '../ui/CenteredLoader';
+import { reportError } from '../../lib/observability/errorReporter';
 import {
   useActiveTab,
 } from '../../stores/uiStore.selectors';
@@ -71,6 +72,27 @@ const contextualPreloadTabsByTab = {
   projectionSimulator: ['insights', 'dashboard'],
 };
 
+function preloadScreenSafely(tabKey) {
+  const preload = screenByTab[tabKey]?.preload;
+
+  if (typeof preload !== 'function') {
+    return;
+  }
+
+  Promise.resolve()
+    .then(() => preload())
+    .catch((error) => {
+      reportError(
+        error instanceof Error ? error : new Error(String(error || 'Screen preload failed')),
+        {
+          area: 'navigation',
+          action: 'screen_preload_failed',
+          tabKey,
+        }
+      );
+    });
+}
+
 export default function AppShell({ forcedTab = null }) {
   const activeTab = useActiveTab();
   const resolvedTab = forcedTab ?? activeTab;
@@ -88,7 +110,7 @@ export default function AppShell({ forcedTab = null }) {
 
     const preloadScreens = () => {
       preloadTargets.forEach((tabKey) => {
-        screenByTab[tabKey]?.preload?.();
+        preloadScreenSafely(tabKey);
       });
     };
 

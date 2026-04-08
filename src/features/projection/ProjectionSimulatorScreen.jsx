@@ -1,8 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { getAgeFromDateOfBirth } from '../../domain/profile';
+import {
+  buildEngineProjectionAdaptiveScenarioState,
+  buildEngineProjectionAppliedMacroPlan,
+  buildEngineProjectionMacroModeState,
+  buildEngineProjectionScenarioFieldUpdate,
+  buildEngineProjectionTargetDateScenarioState,
+} from '../../core/engine/indexPublic';
 import { useSavedProfile } from '../../stores/profileStore.selectors';
-import { useActiveTarget } from '../../stores/targetStore.selectors';
 import {
   pageLayoutStyle,
   sectionsLayoutStyle,
@@ -17,17 +22,16 @@ import ProjectionDetailedReportOverlay from './components/ProjectionDetailedRepo
 
 export default function ProjectionSimulatorScreen() {
   const savedProfile = useSavedProfile();
-  const activeTarget = useActiveTarget();
 
   const baselineScenario = useMemo(
     () => ({
       ...buildProjectionScenarioState({
         profile: savedProfile,
-        target: activeTarget,
+      target: null,
       }),
       birthDate: savedProfile?.dateOfBirth || '',
     }),
-    [activeTarget, savedProfile]
+    [savedProfile]
   );
 
   const [scenario, setScenario] = useState(baselineScenario);
@@ -41,6 +45,7 @@ export default function ProjectionSimulatorScreen() {
     () => simulateNutritionScenario(scenario),
     [scenario]
   );
+
 
   const {
     referenceMetrics,
@@ -57,7 +62,7 @@ export default function ProjectionSimulatorScreen() {
 
   const adaptiveMacroRecommendation = useMemo(
     () =>
-      buildAdaptiveScenarioMacros({
+      buildEngineProjectionAppliedMacroPlan({
         goal: scenario.goal,
         calories: adaptiveRecommendation.recommendedCalories,
         currentWeightKg: scenario.currentWeightKg,
@@ -72,75 +77,42 @@ export default function ProjectionSimulatorScreen() {
   );
 
   function updateField(key, value) {
-    setScenario((previous) => {
-      if (key === 'birthDate') {
-        return {
-          ...previous,
-          birthDate: value,
-          age: getAgeFromDateOfBirth(value) || previous.age,
-        };
-      }
-
-      return {
-        ...previous,
-        [key]: value,
-      };
-    });
+    setScenario((previous) =>
+      buildEngineProjectionScenarioFieldUpdate({
+        previousScenario: previous,
+        key,
+        value,
+      })
+    );
   }
 
   function toggleMacroMode(nextMode) {
-    if (nextMode === scenario.macroMode) {
-      return;
-    }
-
-    if (nextMode === 'percent') {
-      setScenario((previous) => ({
-        ...previous,
-        macroMode: 'percent',
-        proteinInput: roundDisplay(macroPlan.proteinPct),
-        carbsInput: roundDisplay(macroPlan.carbsPct),
-        fatInput: roundDisplay(macroPlan.fatPct),
-      }));
-      return;
-    }
-
-    setScenario((previous) => ({
-      ...previous,
-      macroMode: 'grams',
-      proteinInput: roundDisplay(macroPlan.proteinG),
-      carbsInput: roundDisplay(macroPlan.carbsG),
-      fatInput: roundDisplay(macroPlan.fatG),
-    }));
+    setScenario((previous) =>
+      buildEngineProjectionMacroModeState({
+        previousScenario: previous,
+        nextMode,
+        macroPlan,
+      })
+    );
   }
 
   function applyAdaptivePlan() {
-    setScenario((previous) => ({
-      ...previous,
-      calories: adaptiveRecommendation.recommendedCalories,
-      proteinInput:
-        previous.macroMode === 'percent'
-          ? roundDisplay(adaptiveMacroRecommendation.proteinPct)
-          : roundDisplay(adaptiveMacroRecommendation.proteinG),
-      carbsInput:
-        previous.macroMode === 'percent'
-          ? roundDisplay(adaptiveMacroRecommendation.carbsPct)
-          : roundDisplay(adaptiveMacroRecommendation.carbsG),
-      fatInput:
-        previous.macroMode === 'percent'
-          ? roundDisplay(adaptiveMacroRecommendation.fatPct)
-          : roundDisplay(adaptiveMacroRecommendation.fatG),
-    }));
+    setScenario((previous) =>
+      buildEngineProjectionAdaptiveScenarioState({
+        previousScenario: previous,
+        adaptiveRecommendation,
+        adaptiveMacroRecommendation,
+      })
+    );
   }
 
   function applyTargetDatePlan() {
-    if (!targetDatePlan?.requiredCalories) {
-      return;
-    }
-
-    setScenario((previous) => ({
-      ...previous,
-      calories: targetDatePlan.requiredCalories,
-    }));
+    setScenario((previous) =>
+      buildEngineProjectionTargetDateScenarioState({
+        previousScenario: previous,
+        targetDatePlan,
+      })
+    );
   }
 
   return (
@@ -170,6 +142,7 @@ export default function ProjectionSimulatorScreen() {
           onResetToProfile={() => setScenario(baselineScenario)}
         />
 
+
         {showDetailedReport ? (
           <ProjectionDetailedReportOverlay
             onClose={() => setShowDetailedReport(false)}
@@ -189,43 +162,6 @@ export default function ProjectionSimulatorScreen() {
       </div>
     </section>
   );
-}
-
-function buildAdaptiveScenarioMacros({
-  goal,
-  calories,
-  currentWeightKg,
-  suggestedMacros,
-}) {
-  const proteinFloorPerKg = goal === 'cut' ? 2 : goal === 'gain' ? 1.8 : 1.7;
-  const prioritisedProteinG = Math.max(
-    Number(suggestedMacros?.proteinG || 0),
-    roundDisplay(Number(currentWeightKg || 0) * proteinFloorPerKg)
-  );
-  const preservedFatG = Math.max(Number(suggestedMacros?.fatG || 0), 35);
-  const remainingCalories = Math.max(
-    Number(calories || 0) - prioritisedProteinG * 4 - preservedFatG * 9,
-    0
-  );
-  const carbsG = roundDisplay(remainingCalories / 4);
-
-  return {
-    proteinG: prioritisedProteinG,
-    carbsG,
-    fatG: preservedFatG,
-    proteinPct:
-      calories > 0
-        ? roundDisplay((prioritisedProteinG * 4 * 100) / calories, 1)
-        : 0,
-    carbsPct: calories > 0 ? roundDisplay((carbsG * 4 * 100) / calories, 1) : 0,
-    fatPct:
-      calories > 0 ? roundDisplay((preservedFatG * 9 * 100) / calories, 1) : 0,
-  };
-}
-
-function roundDisplay(value, decimals = 0) {
-  const factor = 10 ** decimals;
-  return Math.round(Number(value || 0) * factor) / factor;
 }
 
 // FILE: /src/features/projection/ProjectionSimulatorScreen.jsx
