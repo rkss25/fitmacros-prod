@@ -40,13 +40,23 @@ service cloud.firestore {
         && values.size() <= 12;
     }
 
+    function validConsentPreferences(consent) {
+      return consent is map
+        && hasOnlyKeys(consent, ['analytics', 'marketing', 'hasInteracted', 'updatedAt'])
+        && consent.analytics is bool
+        && consent.marketing is bool
+        && consent.hasInteracted is bool
+        && (!('updatedAt' in consent) || consent.updatedAt == null || consent.updatedAt is int);
+    }
+
     function validPreferences(preferences) {
       return preferences is map
-        && hasOnlyKeys(preferences, ['unitSystem', 'heroWidgets', 'highlightWidgets'])
+        && hasOnlyKeys(preferences, ['unitSystem', 'heroWidgets', 'highlightWidgets', 'consent'])
         && preferences.unitSystem is string
         && preferences.unitSystem in ['metric', 'imperial']
         && (!('heroWidgets' in preferences) || validWidgetIdList(preferences.heroWidgets))
-        && (!('highlightWidgets' in preferences) || validWidgetIdList(preferences.highlightWidgets));
+        && (!('highlightWidgets' in preferences) || validWidgetIdList(preferences.highlightWidgets))
+        && (!('consent' in preferences) || validConsentPreferences(preferences.consent));
     }
 
     function validProfile(profile) {
@@ -487,8 +497,6 @@ service cloud.firestore {
         allow update: if isOwner(uid)
           && validDailyLogSummary(request.resource.data, dayId)
           && request.resource.data.createdAt == resource.data.createdAt;
-        // Client day summaries remain in place when the last entry is removed.
-        // The app resets totals and entryCount instead of deleting the parent day doc.
         allow delete: if false;
 
         match /entries/{entryId} {
