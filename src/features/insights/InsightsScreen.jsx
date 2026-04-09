@@ -38,7 +38,6 @@ export default function InsightsScreen() {
     const dayCount = getInclusiveDayCount(activeRange.startDate, activeRange.endDate);
 
     loadHistoryDays(user.uid, dayCount, {
-      force: true,
       startDayKey: activeRange.startDate,
       endDayKey: activeRange.endDate,
     });

@@ -19,7 +19,8 @@ describe('InsightsSmartSection', () => {
     );
 
     expect(screen.getByText('ANALYSIS')).toBeInTheDocument();
-    expect(screen.getByText('Calories are averaging close to target')).toBeInTheDocument();
+    // When calories are on target and variance is clean, the engine emits a merged clean-pattern card
+    expect(screen.getByText('The pattern is landing cleanly')).toBeInTheDocument();
     expect(screen.getByText(/Macro balance/)).toBeInTheDocument();
   });
 });

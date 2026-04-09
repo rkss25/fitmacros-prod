@@ -3,7 +3,6 @@ import { Suspense, lazy, useEffect, useMemo } from 'react';
 import TopNav from './TopNav';
 import BottomNav from './BottomNav';
 import ContentFrame from './ContentFrame';
-import CenteredLoader from '../ui/CenteredLoader';
 import { reportError } from '../../lib/observability/errorReporter';
 import {
   useActiveTab,
@@ -93,6 +92,21 @@ function preloadScreenSafely(tabKey) {
     });
 }
 
+function scheduleBackgroundPreload(task, delay = 0) {
+  if (typeof window === 'undefined') {
+    task();
+    return () => {};
+  }
+
+  if (typeof window.requestIdleCallback === 'function') {
+    const idleHandle = window.requestIdleCallback(task, { timeout: Math.max(900, delay || 0) });
+    return () => window.cancelIdleCallback?.(idleHandle);
+  }
+
+  const timeoutHandle = window.setTimeout(task, delay);
+  return () => window.clearTimeout(timeoutHandle);
+}
+
 export default function AppShell({ forcedTab = null }) {
   const activeTab = useActiveTab();
   const resolvedTab = forcedTab ?? activeTab;
@@ -108,33 +122,22 @@ export default function AppShell({ forcedTab = null }) {
       return undefined;
     }
 
-    const preloadScreens = () => {
+    return scheduleBackgroundPreload(() => {
       preloadTargets.forEach((tabKey) => {
         preloadScreenSafely(tabKey);
       });
-    };
-
-    if (typeof window === 'undefined') {
-      preloadScreens();
-      return undefined;
-    }
-
-    if (typeof window.requestIdleCallback === 'function') {
-      const idleHandle = window.requestIdleCallback(preloadScreens, {
-        timeout: 900,
-      });
-
-      return () => {
-        window.cancelIdleCallback?.(idleHandle);
-      };
-    }
-
-    const timeoutHandle = window.setTimeout(preloadScreens, 200);
-
-    return () => {
-      window.clearTimeout(timeoutHandle);
-    };
+    }, 200);
   }, [resolvedTab]);
+
+  useEffect(() => {
+    const allTabs = Object.keys(screenByTab);
+
+    return scheduleBackgroundPreload(() => {
+      allTabs.forEach((tabKey) => {
+        preloadScreenSafely(tabKey);
+      });
+    }, 0);
+  }, []);
 
   return (
     <div style={shellStyle}>
@@ -144,7 +147,7 @@ export default function AppShell({ forcedTab = null }) {
       <TopNav />
 
       <ContentFrame>
-        <Suspense fallback={<CenteredLoader fullScreen />}>
+        <Suspense fallback={null}>
           <ActiveScreen key={resolvedTab} />
         </Suspense>
       </ContentFrame>

@@ -1,74 +1,124 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { cloneElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CartesianGrid,
   Line,
   LineChart,
-  Pie,
-  PieChart,
-  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
 
-import Card from '../../../components/ui/Card';
 import AnalyticsSectionFrame from '../../../components/ui/AnalyticsSectionFrame';
 import CarouselHoverNavOverlay from '../../../components/ui/CarouselHoverNavOverlay';
+import Card from '../../../components/ui/Card';
+import CalorieHistoryHeroCard from '../../dashboard/components/hero/CalorieHistoryHeroCard';
+import MacroTrendHeroCard from '../../dashboard/components/hero/MacroTrendHeroCard';
+import { DASHBOARD_CHART_COLORS } from '../../dashboard/lib/chartTheme';
 import {
-  analyticsWidgetChromeStyles,
-} from '../../../components/ui/analyticsSurfacePrimitives';
-import { buildInsightsTrendCards } from '../lib/insightsViewModel';
+  computeEngineStrictAdherencePercent,
+} from '../../../core/engine/indexPublic';
+import {
+  buildSmartRangeDays,
+  getAdherenceTone,
+  getHeroTitleIcon,
+  heroCardStyles,
+  HERO_CHART_FRAME_HEIGHT,
+} from '../../dashboard/components/hero/heroCardPrimitives';
 
 const MOBILE_BREAKPOINT_PX = 768;
+const MacroAdherenceTitleIcon = getHeroTitleIcon('Macro Adherence');
+const ConsistencyTitleIcon = getHeroTitleIcon('Calorie Trend');
 
 export default function InsightsTrendsSection({
   historyDays = [],
   activeTarget = null,
   range = null,
 }) {
-  const isMobileViewport = useIsMobileViewport();
+  const isMobile = useIsMobileViewport();
   const carouselRef = useRef(null);
   const slideRefs = useRef([]);
+  const measureRefs = useRef([]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [animationKey, setAnimationKey] = useState(0);
+  const [mobileSlideHeight, setMobileSlideHeight] = useState(0);
 
-  const trendCards = useMemo(() => {
-    return buildInsightsTrendCards({
-      historyDays,
-      activeTarget,
-      range,
+  // Filter history days to the active range
+  const rangeDays = useMemo(() => {
+    if (!range?.startDate || !range?.endDate) return historyDays;
+    return (Array.isArray(historyDays) ? historyDays : []).filter((day) => {
+      const dayKey = day?.dayId || day?.date;
+      return dayKey >= range.startDate && dayKey <= range.endDate;
     });
-  }, [activeTarget, historyDays, range]);
+  }, [historyDays, range]);
+
+  const slides = useMemo(() => [
+    {
+      key: 'calorie-trend',
+      node: (
+        <CalorieHistoryHeroCard
+          historyDays={rangeDays}
+          targetKcal={Number(activeTarget?.kcal || 0)}
+          mode="range"
+        />
+      ),
+    },
+    {
+      key: 'macro-trend',
+      node: (
+        <MacroTrendHeroCard
+          historyDays={rangeDays}
+          mode="range"
+        />
+      ),
+    },
+    {
+      key: 'macro-adherence',
+      node: (
+        <MacroAdherenceCard
+          rangeDays={rangeDays}
+          activeTarget={activeTarget}
+        />
+      ),
+    },
+    {
+      key: 'consistency-adherence',
+      node: (
+        <ConsistencyAdherenceCard
+          rangeDays={rangeDays}
+          activeTarget={activeTarget}
+        />
+      ),
+    },
+  ], [rangeDays, activeTarget]);
 
   useEffect(() => {
-    slideRefs.current = slideRefs.current.slice(0, trendCards.length);
-  }, [trendCards.length]);
+    slideRefs.current = slideRefs.current.slice(0, slides.length);
+    measureRefs.current = measureRefs.current.slice(0, slides.length);
+  }, [slides.length]);
 
   useEffect(() => {
-    if (activeIndex > trendCards.length - 1) {
-      setActiveIndex(0);
-    }
-  }, [activeIndex, trendCards.length]);
+    if (!isMobile) setMobileSlideHeight(0);
+  }, [isMobile]);
+
+  useEffect(() => {
+    if (activeIndex > slides.length - 1) setActiveIndex(0);
+  }, [activeIndex, slides.length]);
+
+  useEffect(() => {
+    setAnimationKey((k) => k + 1);
+  }, []);
 
   const updateActiveIndex = useCallback(() => {
     const node = carouselRef.current;
-
-    if (!node) {
-      return;
-    }
-
+    if (!node) return;
     const currentScrollLeft = node.scrollLeft;
     const offsets = slideRefs.current
-      .slice(0, trendCards.length)
-      .map((slideNode) => slideNode?.offsetLeft ?? 0);
-
-    if (!offsets.length) {
-      return;
-    }
-
+      .slice(0, slides.length)
+      .map((n) => n?.offsetLeft ?? 0);
+    if (!offsets.length) return;
     let nearestIndex = 0;
     let nearestDistance = Number.POSITIVE_INFINITY;
-
     offsets.forEach((offset, index) => {
       const distance = Math.abs(offset - currentScrollLeft);
       if (distance < nearestDistance) {
@@ -76,302 +126,352 @@ export default function InsightsTrendsSection({
         nearestIndex = index;
       }
     });
-
-    setActiveIndex(nearestIndex);
-  }, [trendCards.length]);
+    setActiveIndex((current) => {
+      if (current === nearestIndex) return current;
+      setAnimationKey((k) => k + 1);
+      return nearestIndex;
+    });
+  }, [slides.length]);
 
   useEffect(() => {
+    if (!isMobile || !carouselRef.current) return undefined;
     const node = carouselRef.current;
-
-    if (!node) {
-      return undefined;
-    }
-
     updateActiveIndex();
     node.addEventListener('scroll', updateActiveIndex, { passive: true });
     window.addEventListener('resize', updateActiveIndex);
-
     return () => {
       node.removeEventListener('scroll', updateActiveIndex);
       window.removeEventListener('resize', updateActiveIndex);
     };
-  }, [updateActiveIndex]);
+  }, [isMobile, updateActiveIndex]);
+
+  useEffect(() => {
+    if (!isMobile || typeof window === 'undefined') return undefined;
+    const updateHeight = () => {
+      const nextHeight = measureRefs.current
+        .slice(0, slides.length)
+        .reduce((max, node) => {
+          const h = Number(node?.offsetHeight || 0);
+          return h > max ? h : max;
+        }, 0);
+      setMobileSlideHeight((c) => (c === nextHeight ? c : nextHeight));
+    };
+    const frameId = window.requestAnimationFrame(updateHeight);
+    window.addEventListener('resize', updateHeight);
+    let observer;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateHeight);
+      measureRefs.current.slice(0, slides.length).forEach((n) => { if (n) observer.observe(n); });
+    }
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.removeEventListener('resize', updateHeight);
+      observer?.disconnect();
+    };
+  }, [slides, isMobile]);
+
+  const animatedSlides = slides.map((slide) => ({
+    ...slide,
+    node: slide.node?.type ? cloneElement(slide.node, { animationKey }) : slide.node,
+  }));
 
   return (
-    <AnalyticsSectionFrame label="Trends">
-      <div style={sectionStyle} className="analytics-carousel-hover-zone">
-        {!isMobileViewport ? (
+    <AnalyticsSectionFrame label="TRENDS">
+      {isMobile ? (
+        <div style={sectionStyle} className="analytics-carousel-hover-zone">
           <CarouselHoverNavOverlay
             carouselRef={carouselRef}
             activeIndex={activeIndex}
-            totalSlides={trendCards.length}
+            totalSlides={slides.length}
           />
-        ) : null}
-
-        <div ref={carouselRef} style={carouselTrackStyle}>
-          {trendCards.map((card, index) => (
-            <div
-              key={card.id}
-              ref={(node) => {
-                slideRefs.current[index] = node;
-              }}
-              style={getCarouselSlideStyle(isMobileViewport)}
-            >
-              <Card variant="subtle" padding="12px" style={cardStyle}>
-                <div style={cardHeaderStyle}>
-                  <div style={analyticsWidgetChromeStyles.labelWrap}>
-                    <span style={analyticsWidgetChromeStyles.label}>{card.title}</span>
-                  </div>
-                  <span style={analyticsWidgetChromeStyles.secondaryText}>{card.meta}</span>
-                </div>
-
-                <div style={summaryBlockStyle}>
-                  <div style={summaryValueStyle}>{card.value}</div>
-                  <div style={analyticsWidgetChromeStyles.secondaryText}>
-                    {card.subtitle}
+          <div ref={carouselRef} style={carouselTrackStyle}>
+            {animatedSlides.map((slide, index) => {
+              const isNearActive = Math.abs(index - activeIndex) <= 1;
+              return (
+                <div
+                  key={slide.key}
+                  ref={(node) => { slideRefs.current[index] = node; }}
+                  style={carouselSlideStyle(mobileSlideHeight)}
+                >
+                  <div style={carouselCardFrameStyle(mobileSlideHeight)}>
+                    {isNearActive ? slide.node : <div style={lazyPlaceholderStyle} />}
                   </div>
                 </div>
-
-                <div style={chartFrameStyle}>
-                  {card.chartType === 'line' ? (
-                    <LineTrendChart card={card} />
-                  ) : (
-                    <MacroSplitDonut card={card} />
-                  )}
-                </div>
-              </Card>
+              );
+            })}
+          </div>
+          <div style={bulletRowStyle}>
+            {slides.map((slide, index) => (
+              <button
+                key={slide.key}
+                type="button"
+                aria-label={`Go to trend ${index + 1}`}
+                aria-pressed={index === activeIndex}
+                onClick={() => {
+                  scrollToSlide(index, carouselRef, slideRefs, setActiveIndex);
+                  setAnimationKey((k) => k + 1);
+                }}
+                style={index === activeIndex ? bulletActiveStyle : bulletButtonStyle}
+              />
+            ))}
+          </div>
+          <div aria-hidden="true" style={measureTrackStyle}>
+            {animatedSlides.map((slide, index) => (
+              <div
+                key={`measure-${slide.key}`}
+                ref={(node) => { measureRefs.current[index] = node; }}
+                style={measureSlideStyle}
+              >
+                {slide.node}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div style={desktopGridStyle}>
+          {animatedSlides.map((slide) => (
+            <div key={slide.key} style={desktopGridCellStyle}>
+              {slide.node}
             </div>
           ))}
         </div>
-
-        <div style={bulletRowStyle} aria-label="Insights trend pagination">
-          {trendCards.map((card, index) => (
-            <button
-              key={card.id}
-              type="button"
-              aria-label={`Go to trend card ${index + 1}`}
-              aria-pressed={index === activeIndex}
-              onClick={() => scrollToSlide(index, carouselRef, slideRefs, setActiveIndex)}
-              style={index === activeIndex ? bulletActiveStyle : bulletButtonStyle}
-            />
-          ))}
-        </div>
-      </div>
+      )}
     </AnalyticsSectionFrame>
   );
 }
 
-function LineTrendChart({ card }) {
-  const yDomain = useMemo(() => {
-    const values = (card.data || []).map((point) => Number(point?.value || 0));
-    const targetValue = Number(card.targetValue || 0);
-    const highestValue = Math.max(...values, targetValue, 0);
+// ─── Macro Adherence Card ─────────────────────────────────────────────────────
 
-    if (!highestValue) {
-      return [0, card.unit === ' entries' ? 3 : 100];
-    }
+function MacroAdherenceCard({ rangeDays = [], activeTarget = null, animationKey = 0 }) {
+  const chartData = useMemo(() => {
+    const smartDays = buildSmartRangeDays(rangeDays, Number(activeTarget?.kcal || 0));
+    return smartDays.map((day) => {
+      const raw = rangeDays.find((d) => (d?.dayId || d?.date) === day.dayId);
+      const totals = raw?.totals || {};
+      const hasData = day.kcal > 0;
+      return {
+        dayId: day.dayId,
+        label: day.label,
+        tooltipLabel: day.tooltipLabel,
+        protein: hasData ? computeEngineStrictAdherencePercent(totals.proteinG, activeTarget?.proteinG) : 0,
+        carbs: hasData ? computeEngineStrictAdherencePercent(totals.carbsG, activeTarget?.carbsG) : 0,
+        fat: hasData ? computeEngineStrictAdherencePercent(totals.fatG, activeTarget?.fatG) : 0,
+        hasData,
+      };
+    });
+  }, [rangeDays, activeTarget]);
 
-    const paddedMax = highestValue * 1.15;
-    const roundedStep = card.unit === ' entries' ? 1 : card.unit === 'g' ? 10 : 100;
-    const roundedMax = Math.ceil(paddedMax / roundedStep) * roundedStep;
+  const avg = useMemo(() => {
+    const withData = chartData.filter((d) => d.hasData);
+    if (!withData.length) return { protein: 0, carbs: 0, fat: 0, overall: 0 };
+    const s = withData.reduce((a, d) => ({ protein: a.protein + d.protein, carbs: a.carbs + d.carbs, fat: a.fat + d.fat }), { protein: 0, carbs: 0, fat: 0 });
+    const p = Math.round(s.protein / withData.length);
+    const c = Math.round(s.carbs / withData.length);
+    const f = Math.round(s.fat / withData.length);
+    return { protein: p, carbs: c, fat: f, overall: Math.round((p + c + f) / 3) };
+  }, [chartData]);
 
-    return [0, Math.max(roundedMax, roundedStep)];
-  }, [card.data, card.targetValue, card.unit]);
+  const tone = getAdherenceTone(avg.overall);
 
   return (
-    <ResponsiveContainer width="100%" height="100%">
-      <LineChart data={card.data} margin={{ top: 8, right: 12, left: -28, bottom: 0 }}>
-        <CartesianGrid
-          vertical={false}
-          stroke="color-mix(in srgb, var(--text) 7%, transparent)"
-        />
-        <XAxis
-          dataKey="label"
-          axisLine={false}
-          tickLine={false}
-          interval={0}
-          padding={{ right: 8 }}
-          tick={axisTickStyle}
-        />
-        <YAxis
-          axisLine={false}
-          tickLine={false}
-          domain={yDomain}
-          tickCount={3}
-          tick={axisTickStyle}
-        />
-        <Tooltip
-          content={<LineTooltip unit={card.unit} />}
-          cursor={{
-            stroke: 'color-mix(in srgb, var(--text) 15%, transparent)',
-            strokeWidth: 1,
-          }}
-        />
-        {card.targetValue > 0 ? (
-          <Line
-            type="monotone"
-            dataKey="target"
-            stroke="color-mix(in srgb, var(--text) 25%, transparent)"
-            strokeDasharray="3 3"
-            strokeWidth={1}
-            dot={false}
-            activeDot={false}
-            isAnimationActive={false}
-          />
-        ) : null}
-        <Line
-          type="monotone"
-          dataKey="value"
-          stroke={card.color}
-          strokeWidth={2}
-          dot={false}
-          activeDot={{ r: 3, strokeWidth: 0, fill: card.color }}
-          isAnimationActive
-          animationDuration={680}
-          animationEasing="ease-out"
-        />
-      </LineChart>
-    </ResponsiveContainer>
-  );
-}
+    <Card variant="hero" style={heroCardStyles.card}>
+      <div style={heroCardStyles.headerRow}>
+        <div style={heroCardStyles.titleRow}>
+          <span style={heroCardStyles.titleIcon}>
+            <MacroAdherenceTitleIcon size={11} strokeWidth={2} />
+          </span>
+          <div style={heroCardStyles.title}>Macro Adherence</div>
+        </div>
+        <div style={{ ...heroCardStyles.tonePill, color: tone.color, background: tone.background }}>
+          {avg.overall}% Overall
+        </div>
+      </div>
 
-function MacroSplitDonut({ card }) {
-  return (
-    <div style={donutLayoutStyle}>
-      <div style={donutWrapStyle}>
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Tooltip content={<MacroSplitTooltip />} />
-            <Pie
-              data={card.data}
-              dataKey="value"
-              nameKey="label"
-              innerRadius="58%"
-              outerRadius="86%"
-              paddingAngle={2}
-              stroke="none"
-              isAnimationActive
-              animationDuration={680}
-              animationEasing="ease-out"
-            >
-              {card.data.map((item) => (
-                <Cell key={item.id} fill={item.color} />
-              ))}
-            </Pie>
-          </PieChart>
+      <div style={chartWrapStyle}>
+        <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
+          <LineChart key={animationKey} data={chartData} margin={{ top: 8, right: 16, left: -30, bottom: 0 }}>
+            <CartesianGrid vertical={false} stroke="color-mix(in srgb, var(--text) 7%, transparent)" />
+            <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={axisTickStyle} />
+            <YAxis axisLine={false} tickLine={false} domain={[0, 100]} tickCount={3} tick={axisTickStyle} />
+            <Tooltip content={<AdherenceTooltip />} cursor={{ stroke: 'color-mix(in srgb, var(--text) 15%, transparent)', strokeWidth: 1 }} />
+            <Line type="monotone" dataKey="protein" stroke={DASHBOARD_CHART_COLORS.protein} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: DASHBOARD_CHART_COLORS.protein }} isAnimationActive animationDuration={680} />
+            <Line type="monotone" dataKey="carbs" stroke={DASHBOARD_CHART_COLORS.carbs} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: DASHBOARD_CHART_COLORS.carbs }} isAnimationActive animationDuration={680} />
+            <Line type="monotone" dataKey="fat" stroke={DASHBOARD_CHART_COLORS.fat} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: DASHBOARD_CHART_COLORS.fat }} isAnimationActive animationDuration={680} />
+          </LineChart>
         </ResponsiveContainer>
       </div>
 
-      <div style={legendStyle}>
-        {card.data.map((item) => (
-          <div key={item.id} style={legendRowStyle}>
-            <div style={legendLabelStyle}>
-              <span style={{ ...legendDotStyle, background: item.color }} />
-              <span style={legendNameStyle}>{item.label}</span>
-            </div>
-            <span style={legendValueStyle}>{item.value}%</span>
-          </div>
-        ))}
+      <div style={footerGridStyle}>
+        <FooterChip label="PROTEIN" value={avg.protein} dotColor={DASHBOARD_CHART_COLORS.protein} />
+        <FooterChip label="CARBS" value={avg.carbs} dotColor={DASHBOARD_CHART_COLORS.carbs} />
+        <FooterChip label="FAT" value={avg.fat} dotColor={DASHBOARD_CHART_COLORS.fat} />
+      </div>
+    </Card>
+  );
+}
+
+// ─── Consistency & Adherence Card ─────────────────────────────────────────────
+
+function ConsistencyAdherenceCard({ rangeDays = [], activeTarget = null, animationKey = 0 }) {
+  const chartData = useMemo(() => {
+    const smartDays = buildSmartRangeDays(rangeDays, Number(activeTarget?.kcal || 0));
+    return smartDays.map((day) => {
+      const raw = rangeDays.find((d) => (d?.dayId || d?.date) === day.dayId);
+      const hasData = day.kcal > 0;
+      const calorieAdh = hasData ? computeEngineStrictAdherencePercent(raw?.totals?.kcal, activeTarget?.kcal) : 0;
+      const proteinAdh = hasData ? computeEngineStrictAdherencePercent(raw?.totals?.proteinG, activeTarget?.proteinG) : 0;
+      return {
+        dayId: day.dayId,
+        label: day.label,
+        tooltipLabel: day.tooltipLabel,
+        consistency: hasData ? calorieAdh : 0,
+        adherence: hasData ? Math.round((calorieAdh + proteinAdh) / 2) : 0,
+        hasData,
+      };
+    });
+  }, [rangeDays, activeTarget]);
+
+  const stats = useMemo(() => {
+    const total = chartData.length;
+    const logged = chartData.filter((d) => d.hasData).length;
+    const withData = chartData.filter((d) => d.hasData);
+    const avgConsistency = withData.length ? Math.round(withData.reduce((s, d) => s + d.consistency, 0) / withData.length) : 0;
+    const avgAdherence = withData.length ? Math.round(withData.reduce((s, d) => s + d.adherence, 0) / withData.length) : 0;
+    return { total, logged, avgConsistency, avgAdherence };
+  }, [chartData]);
+
+  const tone = getAdherenceTone(stats.avgAdherence);
+
+  return (
+    <Card variant="hero" style={heroCardStyles.card}>
+      <div style={heroCardStyles.headerRow}>
+        <div style={heroCardStyles.titleRow}>
+          <span style={heroCardStyles.titleIcon}>
+            <ConsistencyTitleIcon size={11} strokeWidth={2} />
+          </span>
+          <div style={heroCardStyles.title}>Consistency & Adherence</div>
+        </div>
+        <div style={{ ...heroCardStyles.tonePill, color: tone.color, background: tone.background }}>
+          {tone.label}
+        </div>
+      </div>
+
+      <div style={chartWrapStyle}>
+        <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
+          <LineChart key={animationKey} data={chartData} margin={{ top: 8, right: 16, left: -30, bottom: 0 }}>
+            <CartesianGrid vertical={false} stroke="color-mix(in srgb, var(--text) 7%, transparent)" />
+            <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={axisTickStyle} />
+            <YAxis axisLine={false} tickLine={false} domain={[0, 100]} tickCount={3} tick={axisTickStyle} />
+            <Tooltip content={<ConsistencyTooltip />} cursor={{ stroke: 'color-mix(in srgb, var(--text) 15%, transparent)', strokeWidth: 1 }} />
+            <Line type="monotone" dataKey="consistency" stroke={DASHBOARD_CHART_COLORS.calories} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: DASHBOARD_CHART_COLORS.calories }} isAnimationActive animationDuration={680} />
+            <Line type="monotone" dataKey="adherence" stroke={DASHBOARD_CHART_COLORS.protein} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: DASHBOARD_CHART_COLORS.protein }} isAnimationActive animationDuration={680} />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+
+      <div style={footerGridStyle}>
+        <FooterChip label="LOGGED" value={`${stats.logged}/${stats.total}`} unit="" dotColor={null} />
+        <FooterChip label="CONSISTENCY" value={stats.avgConsistency} dotColor={DASHBOARD_CHART_COLORS.calories} />
+        <FooterChip label="ADHERENCE" value={stats.avgAdherence} dotColor={DASHBOARD_CHART_COLORS.protein} />
+      </div>
+    </Card>
+  );
+}
+
+// ─── Shared sub-components ────────────────────────────────────────────────────
+
+function FooterChip({ label, value, unit = '%', dotColor = null }) {
+  return (
+    <div style={footerChipStyle}>
+      <div style={chipLabelRowStyle}>
+        {dotColor ? <span style={{ ...legendDotStyle, background: dotColor }} /> : null}
+        <span style={heroCardStyles.compactFooterLabel}>{label}</span>
+      </div>
+      <div style={chipValueRowStyle}>
+        <span style={heroCardStyles.compactFooterValue}>{value}</span>
+        {unit && value !== '—' ? <span style={heroCardStyles.compactFooterUnit}>{unit}</span> : null}
       </div>
     </div>
   );
 }
 
-function LineTooltip({ active, payload, unit }) {
-  if (!active || !payload?.length) {
-    return null;
-  }
-
-  const point = payload.find((entry) => entry.dataKey === 'value')?.payload;
-
-  if (!point) {
-    return null;
-  }
-
+function AdherenceTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null;
+  const point = payload[0]?.payload;
+  if (!point) return null;
   return (
     <div style={tooltipStyle}>
       <div style={tooltipLabelStyle}>{point.tooltipLabel || point.dayId}</div>
-      <div style={tooltipValueStyle}>
-        {point.value > 0 ? `${point.value}${unit}` : 'No data'}
-      </div>
+      {point.hasData ? (
+        <>
+          <div style={tooltipValueStyle}>Protein: {point.protein}%</div>
+          <div style={tooltipValueStyle}>Carbs: {point.carbs}%</div>
+          <div style={tooltipValueStyle}>Fat: {point.fat}%</div>
+        </>
+      ) : <div style={tooltipValueStyle}>No data</div>}
     </div>
   );
 }
 
-function MacroSplitTooltip({ active, payload }) {
-  if (!active || !payload?.length) {
-    return null;
-  }
-
+function ConsistencyTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null;
   const point = payload[0]?.payload;
-
-  if (!point) {
-    return null;
-  }
-
+  if (!point) return null;
   return (
     <div style={tooltipStyle}>
-      <div style={tooltipLabelStyle}>{point.label}</div>
-      <div style={tooltipValueStyle}>{point.value}%</div>
-      <div style={tooltipMetaStyle}>{point.subtitle}</div>
+      <div style={tooltipLabelStyle}>{point.tooltipLabel || point.dayId}</div>
+      {point.hasData ? (
+        <>
+          <div style={tooltipValueStyle}>Consistency: {point.consistency}%</div>
+          <div style={tooltipValueStyle}>Adherence: {point.adherence}%</div>
+        </>
+      ) : <div style={tooltipValueStyle}>No data</div>}
     </div>
   );
 }
 
+// ─── Utilities ────────────────────────────────────────────────────────────────
+
 function useIsMobileViewport() {
-  const [isMobileViewport, setIsMobileViewport] = useState(() => (
+  const [isMobile, setIsMobile] = useState(() => (
     typeof window !== 'undefined' ? window.innerWidth < MOBILE_BREAKPOINT_PX : true
   ));
-
   useEffect(() => {
-    if (typeof window === 'undefined') {
-      return undefined;
-    }
-
-    const handleResize = () => {
-      setIsMobileViewport(window.innerWidth < MOBILE_BREAKPOINT_PX);
-    };
-
-    handleResize();
-    window.addEventListener('resize', handleResize);
-
-    return () => window.removeEventListener('resize', handleResize);
+    if (typeof window === 'undefined') return undefined;
+    const h = () => setIsMobile(window.innerWidth < MOBILE_BREAKPOINT_PX);
+    h();
+    window.addEventListener('resize', h);
+    return () => window.removeEventListener('resize', h);
   }, []);
-
-  return isMobileViewport;
+  return isMobile;
 }
 
 function scrollToSlide(index, carouselRef, slideRefs, setActiveIndex) {
   const node = carouselRef.current;
   const slideNode = slideRefs.current[index];
-
-  if (!node || !slideNode) {
-    return;
-  }
-
+  if (!node || !slideNode) return;
   node.scrollTo({ left: slideNode.offsetLeft, behavior: 'smooth' });
   setActiveIndex(index);
 }
 
-function getCarouselSlideStyle(isMobileViewport) {
-  return {
-    display: 'flex',
-    flex: isMobileViewport ? '0 0 100%' : '0 0 calc(50% - 6px)',
-    width: isMobileViewport ? '100%' : 'calc(50% - 6px)',
-    minWidth: 0,
-    scrollSnapAlign: 'start',
-  };
-}
+// ─── Styles ───────────────────────────────────────────────────────────────────
 
-const sectionStyle = {
+const sectionStyle = { display: 'grid', gap: 'var(--space-3)', position: 'relative' };
+
+const desktopGridStyle = {
   display: 'grid',
-  gap: 12,
+  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+  gap: 'var(--space-3)',
+  alignItems: 'stretch',
+  gridAutoRows: '1fr',
 };
+
+const desktopGridCellStyle = { display: 'flex', minWidth: 0 };
 
 const carouselTrackStyle = {
   display: 'flex',
   alignItems: 'stretch',
-  gap: 12,
+  gap: 'var(--space-3)',
   overflowX: 'auto',
   scrollSnapType: 'x mandatory',
   scrollbarWidth: 'none',
@@ -381,141 +481,89 @@ const carouselTrackStyle = {
   overscrollBehaviorX: 'contain',
 };
 
-const cardStyle = {
-  display: 'grid',
-  gap: 10,
-  minHeight: 238,
-  width: '100%',
-};
-
-const cardHeaderStyle = {
+const carouselSlideStyle = (mobileSlideHeight) => ({
   display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 8,
+  flex: '0 0 100%',
+  width: '100%',
+  minWidth: 0,
+  minHeight: mobileSlideHeight || undefined,
+  scrollSnapAlign: 'start',
+});
+
+const carouselCardFrameStyle = (mobileSlideHeight) => ({
+  display: 'flex',
+  flex: 1,
+  minWidth: 0,
+  minHeight: mobileSlideHeight || undefined,
+});
+
+const measureTrackStyle = {
+  position: 'absolute',
+  inset: 0,
+  visibility: 'hidden',
+  pointerEvents: 'none',
+  zIndex: -1,
+  overflow: 'hidden',
 };
 
-const summaryBlockStyle = {
+const measureSlideStyle = {
+  width: '100%',
+  minWidth: 0,
+  marginBottom: 'var(--space-3)',
+};
+
+const lazyPlaceholderStyle = {
+  width: '100%',
+  minHeight: 200,
+  borderRadius: 'var(--radius-lg)',
+  background: 'var(--surface-soft)',
+};
+
+const chartWrapStyle = { height: HERO_CHART_FRAME_HEIGHT };
+
+const footerGridStyle = {
   display: 'grid',
+  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+  gap: 'var(--space-2)',
+};
+
+const footerChipStyle = {
+  display: 'flex',
+  flexDirection: 'column',
   gap: 4,
-};
-
-const summaryValueStyle = {
-  fontSize: '16px',
-  lineHeight: 1.2,
-  fontWeight: 'var(--font-weight-semibold)',
-  color: 'var(--text-primary)',
-};
-
-const chartFrameStyle = {
-  minHeight: 128,
-  height: 128,
-};
-
-const donutLayoutStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0, 120px) minmax(0, 1fr)',
-  gap: 12,
-  alignItems: 'center',
-};
-
-const donutWrapStyle = {
-  width: '100%',
-  height: 120,
-};
-
-const legendStyle = {
-  display: 'grid',
-  gap: 8,
-};
-
-const legendRowStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 12,
-};
-
-const legendLabelStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 8,
+  padding: '8px 9px',
+  borderRadius: 'var(--radius-md)',
+  background: 'color-mix(in srgb, var(--text) 5%, transparent)',
   minWidth: 0,
 };
 
-const legendDotStyle = {
-  width: 8,
-  height: 8,
-  borderRadius: '999px',
-  flexShrink: 0,
-};
+const chipLabelRowStyle = { display: 'inline-flex', alignItems: 'center', gap: 4, minWidth: 0 };
+const chipValueRowStyle = { display: 'flex', alignItems: 'baseline', gap: 4, minWidth: 0 };
+const legendDotStyle = { width: 6, height: 6, borderRadius: 999, flexShrink: 0 };
 
-const legendNameStyle = {
-  fontSize: '12px',
-  lineHeight: 1.2,
-  color: 'var(--text-secondary)',
-};
-
-const legendValueStyle = {
-  fontSize: '12px',
-  lineHeight: 1.2,
-  fontWeight: 'var(--font-weight-semibold)',
-  color: 'var(--text-primary)',
-};
-
-const axisTickStyle = {
-  fontSize: 11,
-  fill: 'var(--text-secondary)',
-};
+const axisTickStyle = { fontSize: 9, fontWeight: 500, fill: 'var(--text-muted)', fontFamily: 'inherit' };
 
 const tooltipStyle = {
-  display: 'grid',
-  gap: 4,
-  minWidth: 88,
+  display: 'grid', gap: 4, minWidth: 88,
   borderRadius: 'var(--radius-md)',
   border: '1px solid var(--border)',
   background: 'var(--surface-elevated)',
   boxShadow: 'var(--shadow-sm)',
   padding: '8px 10px',
 };
+const tooltipLabelStyle = { fontSize: '11px', lineHeight: 1.2, color: 'var(--text-secondary)' };
+const tooltipValueStyle = { fontSize: '12px', lineHeight: 1.2, fontWeight: 'var(--font-weight-semibold)', color: 'var(--text-primary)' };
 
-const tooltipLabelStyle = {
-  fontSize: '11px',
-  lineHeight: 1.2,
-  color: 'var(--text-secondary)',
-};
-
-const tooltipValueStyle = {
-  fontSize: '12px',
-  lineHeight: 1.2,
-  fontWeight: 'var(--font-weight-semibold)',
-  color: 'var(--text-primary)',
-};
-
-const tooltipMetaStyle = {
-  fontSize: '11px',
-  lineHeight: 1.2,
-  color: 'var(--text-secondary)',
-};
-
-const bulletRowStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 8,
-};
-
+const bulletRowStyle = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 };
 const bulletButtonStyle = {
-  width: 8,
-  height: 8,
-  border: 'none',
-  borderRadius: '999px',
-  padding: 0,
-  background: 'color-mix(in srgb, var(--text) 16%, transparent)',
-  cursor: 'pointer',
+  padding: 0, border: 'none', appearance: 'none', cursor: 'pointer',
+  width: 6, height: 6, borderRadius: 999,
+  background: 'color-mix(in srgb, var(--text-muted) 48%, transparent)',
+  transition: 'transform 160ms ease, background 160ms ease',
 };
-
 const bulletActiveStyle = {
   ...bulletButtonStyle,
-  background: 'var(--accent)',
+  background: 'var(--text)',
+  boxShadow: '0 0 0 2px color-mix(in srgb, var(--text) 14%, transparent)',
+  transform: 'scale(1.08)',
 };

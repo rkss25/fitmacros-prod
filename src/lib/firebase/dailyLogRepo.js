@@ -227,6 +227,40 @@ export async function listDailySummaries(uid, limitDays) {
   return page.days;
 }
 
+
+export async function hasLoggedAtLeastNFoodEntries(uid, minimumEntries = 5) {
+  const safeMinimumEntries = Math.max(1, Math.round(Number(minimumEntries || 0)));
+
+  if (!uid || safeMinimumEntries <= 0) {
+    return false;
+  }
+
+  let cursor = null;
+  let hasMore = true;
+  let totalEntries = 0;
+
+  while (hasMore) {
+    const page = await listDailySummariesPage(uid, {
+      pageSize: HISTORY_PAGE_SIZE_DEFAULT,
+      cursor,
+    });
+
+    totalEntries += page.days.reduce(
+      (sum, day) => sum + Math.max(0, Number(day?.entryCount || 0)),
+      0
+    );
+
+    if (totalEntries >= safeMinimumEntries) {
+      return true;
+    }
+
+    cursor = page.nextCursor;
+    hasMore = Boolean(page.hasMore && page.nextCursor);
+  }
+
+  return false;
+}
+
 function buildLoggedEntryResult(entryRefId, createdEntry, optimisticLoggedAt) {
   return normalizeDailyLogEntryForRead({
     id: entryRefId,

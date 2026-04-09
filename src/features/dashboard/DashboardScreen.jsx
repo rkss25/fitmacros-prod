@@ -13,9 +13,6 @@ import HighlightsSection from './components/HighlightsSection';
 import EngineSmartInsightsList from '../../components/ui/EngineSmartInsightsList';
 import HeroSection from './components/HeroSection';
 import CaloriesHeroCard from './components/hero/CaloriesHeroCard';
-import MacroAdherenceHeroCard from './components/hero/MacroAdherenceHeroCard';
-import CalorieHistoryHeroCard from './components/hero/CalorieHistoryHeroCard';
-import MacroTrendHeroCard from './components/hero/MacroTrendHeroCard';
 import {
   inlineNoticeInsetStyle,
   pageLayoutStyle,
@@ -40,7 +37,6 @@ import {
   useRefreshTodayLogAction,
 } from '../../stores/dailyLogStore.selectors';
 import {
-  useDashboardHeroWidgets,
   useDashboardLogExpanded,
   useResolveFeedbackAction,
   useSetDashboardLogExpandedAction,
@@ -49,7 +45,6 @@ import { addDaysToDayKey, getTodayKey } from '../../lib/utils/date';
 import { isAutoLoggedEntry } from '../../domain/dailyLogs';
 import { getDashboardScreenModel } from './lib/dashboardViewModel';
 import { buildTodayGuidanceCards } from './lib/todayGuidance';
-import { HERO_WIDGET_IDS } from './lib/heroWidgets';
 
 export default function DashboardScreen() {
   const logExpanded = useDashboardLogExpanded();
@@ -70,7 +65,6 @@ export default function DashboardScreen() {
   const clearTodayError = useClearTodayErrorAction();
   const removeDayEntry = useRemoveDayEntryAction();
 
-  const activeHeroWidgetIds = useDashboardHeroWidgets();
   const templates = useTemplates();
   const refreshTodayLog = useRefreshTodayLogAction();
 
@@ -95,19 +89,22 @@ export default function DashboardScreen() {
 
   useEffect(() => {
     if (!user?.uid) return;
-    refreshTodayLog(user.uid);
-  }, [refreshTodayLog, user?.uid]);
+    // Only refresh if no entries are loaded yet — avoids visual noise on re-mount
+    if (todayEntries.length === 0) {
+      refreshTodayLog(user.uid);
+    }
+  }, [refreshTodayLog, user?.uid, todayEntries.length]);
 
   useEffect(() => {
     if (!user?.uid) return;
-    // Compute the user's local 7-day window so the query is anchored to
-    // their local date — not UTC. A plain limit(7) would return the 7 most
-    // recently-logged docs by Firestore doc ID order, which can drift from
-    // the chart's local-time window in timezones ahead of UTC (e.g. Dubai).
     const todayKey = getTodayKey();
     const startDayKey = addDaysToDayKey(todayKey, -6);
-    loadHistoryDays(user.uid, 7, { force: true, startDayKey, endDayKey: todayKey });
-  }, [loadHistoryDays, user?.uid]);
+    // Skip if history days already cover this range
+    const hasRecentData = historyDays.some((d) => d?.dayId === todayKey || d?.dayId === startDayKey);
+    if (!hasRecentData) {
+      loadHistoryDays(user.uid, 7, { startDayKey, endDayKey: todayKey });
+    }
+  }, [loadHistoryDays, user?.uid, historyDays]);
 
   useEffect(() => {
     const previousCount = previousEntryCountRef.current;
@@ -144,75 +141,24 @@ export default function DashboardScreen() {
     resolveFeedback({ variant: 'error', message: 'Delete failed' });
   }
 
-  // Build the hero widgets array driven by activeHeroWidgetIds from uiStore
-  const heroWidgets = useMemo(() => {
-    return activeHeroWidgetIds
-      .map((id) => {
-        if (id === HERO_WIDGET_IDS.CALORIES) {
-          return {
-            key: 'calories',
-            node: (
-              <CaloriesHeroCard
-                remainingCalories={remainingCalories}
-                heroMetrics={heroMetrics}
-                actualKcal={todayTotals?.kcal}
-                targetKcal={targetState.active?.kcal}
-                historyDays={historyDays}
-                loading={todaySummaryLoading}
-              />
-            ),
-          };
-        }
-
-        if (id === HERO_WIDGET_IDS.MACRO_ADHERENCE) {
-          return {
-            key: 'macro_adherence',
-            node: (
-              <MacroAdherenceHeroCard
-                actualProtein={todayTotals?.proteinG}
-                actualCarbs={todayTotals?.carbsG}
-                actualFat={todayTotals?.fatG}
-                targetProtein={targetState.active?.proteinG}
-                targetCarbs={targetState.active?.carbsG}
-                targetFat={targetState.active?.fatG}
-              />
-            ),
-          };
-        }
-
-        if (id === HERO_WIDGET_IDS.CALORIE_HISTORY) {
-          return {
-            key: 'calorie_history',
-            node: (
-              <CalorieHistoryHeroCard
-                historyDays={historyDays}
-                targetKcal={targetState.active?.kcal}
-              />
-            ),
-          };
-        }
-
-        if (id === HERO_WIDGET_IDS.MACRO_TREND) {
-          return {
-            key: 'macro_trend',
-            node: (
-              <MacroTrendHeroCard
-                historyDays={historyDays}
-              />
-            ),
-          };
-        }
-
-        return null;
-      })
-      .filter(Boolean);
-  }, [
-    activeHeroWidgetIds,
+  const heroWidgets = useMemo(() => [
+    {
+      key: 'calories',
+      node: (
+        <CaloriesHeroCard
+          remainingCalories={remainingCalories}
+          heroMetrics={heroMetrics}
+          actualKcal={todayTotals?.kcal}
+          targetKcal={targetState.active?.kcal}
+          historyDays={historyDays}
+        />
+      ),
+    },
+  ], [
     remainingCalories,
     heroMetrics,
     todayTotals,
     targetState,
-    todaySummaryLoading,
     historyDays,
   ]);
 
@@ -291,7 +237,7 @@ export default function DashboardScreen() {
 
             {logExpanded ? (
               <div style={logBodyStyle}>
-                {todayEntriesLoading ? (
+                {todayEntriesLoading && !sortedTodayEntries.length ? (
                   <SectionLoadingState label="Loading logs..." />
                 ) : sortedTodayEntries.length === 0 ? (
                   <EmptyState title="No logs yet" description="Use Quick Log." />

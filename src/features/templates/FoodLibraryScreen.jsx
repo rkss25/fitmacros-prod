@@ -741,7 +741,7 @@ export default function FoodLibraryScreen() {
 
           {templatesExpanded ? (
             <div style={templatesBodyStyle}>
-              {templatesLoading ? (
+              {templatesLoading && !filteredTemplates.length ? (
                 <SectionLoadingState label="Loading meals..." />
               ) : filteredTemplates.length === 0 ? (
                 <EmptyState

@@ -30,6 +30,41 @@ describe('EngineSmartInsightsList', () => {
     expect(screen.getByText('On track')).toBeInTheDocument();
   });
 
+
+  it('uses distinct badge colors for consistency and adherence cards', () => {
+    const { rerender } = render(
+      <EngineSmartInsightsList
+        insights={[
+          {
+            id: 'insights-logging-consistency',
+            title: 'Logging consistency is soft',
+            description: 'Coverage is patchy.',
+            tone: 'warning',
+          },
+        ]}
+        hideWhenEmpty={false}
+      />
+    );
+
+    expect(screen.getByText('Warning')).toHaveStyle({ color: 'var(--insight-consistency, #14b8a6)' });
+
+    rerender(
+      <EngineSmartInsightsList
+        insights={[
+          {
+            id: 'insights-protein-adherence',
+            title: 'Protein adherence is drifting',
+            description: 'Average protein is off target.',
+            tone: 'info',
+          },
+        ]}
+        hideWhenEmpty={false}
+      />
+    );
+
+    expect(screen.getByText('Info')).toHaveStyle({ color: 'var(--insight-adherence, #8b5cf6)' });
+  });
+
   it('supports grouped today guidance that opens by default and can be tucked', () => {
     render(
       <EngineSmartInsightsList

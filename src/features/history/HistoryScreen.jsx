@@ -129,21 +129,12 @@ const HISTORY_RESULTS_EXPANDED_STORAGE_KEY =
 const HISTORY_EXPANDED_DAY_STORAGE_KEY = 'fitmacros.history.expandedDayId';
 
 const HISTORY_PRIMARY_RANGE_OPTIONS = [
-  { value: '7', label: '7D' },
-  { value: '14', label: '14D' },
+  { value: '7', label: '1W' },
   {
     value: '30',
-    label: '30D',
+    label: '1M',
     locked: true,
   },
-  {
-    value: '90',
-    label: '90D',
-    locked: true,
-  },
-];
-
-const HISTORY_MORE_RANGE_OPTIONS = [
   {
     value: '6m',
     label: '6M',
@@ -154,9 +145,12 @@ const HISTORY_MORE_RANGE_OPTIONS = [
     label: '1Y',
     locked: true,
   },
+];
+
+const HISTORY_MORE_RANGE_OPTIONS = [
   {
     value: 'custom',
-    label: 'Custom',
+    label: 'CUSTOM',
     locked: true,
   },
 ];
@@ -189,7 +183,7 @@ export default function HistoryScreen() {
   const saveDayAdjustment = useSaveDayAdjustmentAction();
   const resolveFeedback = useResolveFeedbackAction();
 
-  const [selectedRange, setSelectedRange] = useState('14');
+  const [selectedRange, setSelectedRange] = useState('7');
   const [adjustmentEditorDayId, setAdjustmentEditorDayId] = useState('');
   const [adjustmentDraft, setAdjustmentDraft] = useState(
     buildEmptyHistoryAdjustmentDraft()
@@ -753,7 +747,7 @@ export default function HistoryScreen() {
 
           {resultsExpanded ? (
             <div style={resultsBodyStyle}>
-              {historyLoading || !historyLoadAttempted ? (
+              {(historyLoading || !historyLoadAttempted) && !visibleHistoryDays.length ? (
                 <SectionLoadingState label="Loading history..." />
               ) : visibleHistoryDays.length === 0 ? (
                 <EmptyState

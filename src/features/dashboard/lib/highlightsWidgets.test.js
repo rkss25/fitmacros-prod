@@ -70,6 +70,13 @@ describe('buildDashboardHighlightWidgets', () => {
     });
 
     expect(widget.detailLine).toBe('32% P • 43% C • 24% F');
+    expect(widget.detailParts).toEqual([
+      { key: 'protein', text: '32% P', color: 'var(--macro-protein)' },
+      { key: 'separator-1', text: ' • ', color: 'var(--text-secondary)' },
+      { key: 'carbs', text: '43% C', color: 'var(--macro-carbs)' },
+      { key: 'separator-2', text: ' • ', color: 'var(--text-secondary)' },
+      { key: 'fat', text: '24% F', color: 'var(--macro-fat)' },
+    ]);
     expect(widget.summaryLine).toBe('1850 kcal');
   });
 });

@@ -3,6 +3,7 @@ import { Activity, Flame, Gauge, TrendingUp } from 'lucide-react';
 import {
   computeEngineStrictAdherencePercent,
   getEngineLoggingStreak,
+  getMetricStatus,
 } from '../../../../core/engine/indexPublic';
 
 import { typography } from '../../../../styles/typography';
@@ -66,48 +67,7 @@ export function getAdherenceTone(percent) {
 }
 
 export function getCalorieTone(actual, target) {
-  const safeActual = Number(actual || 0);
-  const safeTarget = Number(target || 0);
-
-  if (!safeTarget) {
-    return {
-      label: 'Set target',
-      color: 'var(--text-muted)',
-      background: 'color-mix(in srgb, var(--text) 6%, transparent)',
-    };
-  }
-
-  const deviation = Math.abs(safeActual - safeTarget) / safeTarget;
-
-  if (deviation <= 0.05) {
-    return {
-      label: 'On target',
-      color: 'var(--success, #16a34a)',
-      background: 'color-mix(in srgb, var(--success, #16a34a) 12%, transparent)',
-    };
-  }
-
-  if (deviation <= 0.1) {
-    return {
-      label: 'Close',
-      color: 'var(--warning, #ca8a04)',
-      background: 'color-mix(in srgb, var(--warning, #ca8a04) 12%, transparent)',
-    };
-  }
-
-  if (deviation <= 0.2) {
-    return {
-      label: 'Moderate',
-      color: 'var(--orange, #ea580c)',
-      background: 'color-mix(in srgb, var(--orange, #ea580c) 12%, transparent)',
-    };
-  }
-
-  return {
-    label: 'Off track',
-    color: 'var(--danger, #dc2626)',
-    background: 'color-mix(in srgb, var(--danger, #dc2626) 12%, transparent)',
-  };
+  return getMetricStatus({ actual, target });
 }
 
 export function getHeroTitleIcon(title) {

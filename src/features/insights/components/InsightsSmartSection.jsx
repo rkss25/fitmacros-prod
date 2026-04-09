@@ -25,6 +25,8 @@ export default function InsightsSmartSection({
       emptyTitle="No analysis yet"
       emptyDescription="Keep logging in this range to unlock calorie, macro, behaviour, and adaptive analysis."
       hideWhenEmpty={false}
+      grouped
+      defaultExpanded
     />
   );
 }

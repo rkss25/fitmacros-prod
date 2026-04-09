@@ -82,6 +82,7 @@ export {
 export {
   analyzeTodaySurface,
   analyzeInsightsSurface,
+  getMetricStatus,
 } from './surfaceAnalysis';
 
 

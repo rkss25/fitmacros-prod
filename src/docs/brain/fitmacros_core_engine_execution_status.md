@@ -815,3 +815,175 @@ Why this matters:
 - Strengthened closed-day gating so defensive guidance and carry-forward logic survive while weak filler is dropped.
 - Tightened template recommendation gating so saved meals only appear when they genuinely fit the remaining runway.
 - Reworked Insights selection so overlapping macro stories collapse into fewer stronger analysis cards instead of repeating the same idea across many tiles.
+
+
+## Wave 11F — Today summary de-duplication + Insights overlap suppression
+
+- Status: implemented_in_touched_scope
+- Date: 2026-04-09
+- Summary:
+  - Replaced `buildTodayRunwayLine` (checklist-style fragment concatenation) with `buildTodaySummaryOpener`, a single dominant-constraint-led sentence that leads with the most tactically relevant signal for the current state+goal combination
+  - Fixed `analyzeTodaySurface` so the summary card carries its own independent opener rather than reusing `lines[0].description` — eliminates the visible duplication between the summary card and the first detail line
+  - Added `INSIGHTS_MIN_SCORE = 55` threshold to `rankInsightCards` so weak adaptive cards (score 40) are suppressed when stronger findings fill the surface
+  - Added calorie+trust positive-story merge in `analyzeInsightsSurface`: when calories are on target (gap ≤100 kcal), variance is clean (stdDev <300), and logging coverage is strong (≥85%), both cards collapse into a single higher-scoring `insights-pattern-clean` card instead of two near-identical positive signals
+  - Updated `surfaceAnalysis.test.js`: fixed stale carry-forward assertion, added cut/gain/maintain differentiation test, added summary non-duplication test, added insights merge test, adaptive suppression test, and static-set variation test
+  - Updated `InsightsSmartSection.test.jsx` to expect merged card title when pattern is clean
+- Files:
+  - `src/core/engine/surfaceAnalysis.js`
+  - `src/core/engine/surfaceAnalysis.test.js`
+  - `src/features/insights/components/InsightsSmartSection.test.jsx`
+  - `src/docs/brain/fitmacros_core_engine_execution_status.md`
+- Notes:
+  - No persistence ownership changed
+  - No projection logic changed
+  - No UI layout or rendering changed
+  - Runtime paths (publicRuntime → surfaceAnalysis) unchanged
+
+
+## Wave 11G — Today duplicate line removal + status badge labels + adaptive execution framing
+
+- Status: implemented_in_touched_scope
+- Date: 2026-04-09
+- Summary:
+  - Removed `today-close-day` from `buildClosedDayLines` — this line duplicated the "stop here" message that `buildTodaySummaryOpener` already owns for closed days. Detail lines on closed days now only add new information: constraint specifics and carry-forward.
+  - Added `getTodayStatusLabel` to engine — derives a meaningful status label (`"Closed"`, `"On track"`, `"Over"`, `"Under"`, `"Watch"`) from state+goal+remaining and attaches it as `statusLabel` on the summary card output.
+  - Updated `EngineSmartInsightsList.jsx` — `getToneLabel` and `getToneBadgeStyle` now accept a `statusLabel` parameter; when present it overrides the generic `Warning/Info/On track` text with the goal-aware status label and its correct badge color.
+  - Rewrote `buildAdaptiveCard` — no longer surfaces alignment-judgment language (`fix_target_first`, `consider_revised_recommendation`) that framed the user's own target as misaligned vs the engine recommendation. Card now reads execution vs the user's active goal: trend direction vs expected direction, adherence quality, logging confidence. Alignment-judgment recommendation types are gated into a neutral fallback or suppressed.
+- Files:
+  - `src/core/engine/surfaceAnalysis.js`
+  - `src/components/ui/EngineSmartInsightsList.jsx`
+  - `src/core/engine/surfaceAnalysis.test.js`
+  - `src/docs/brain/fitmacros_core_engine_execution_status.md`
+- Notes:
+  - No persistence ownership changed
+  - No projection logic changed
+  - No UI layout or rendering changed
+  - Runtime paths unchanged
+
+
+## Wave 11H — Shared metric status vocabulary + Today badge cleanup + Insights grouped presentation
+
+- Status: implemented_in_touched_scope
+- Date: 2026-04-09
+- Summary:
+  - Created `getMetricStatus()` in the engine as the single source of truth for metric status labels (On target / Over / Close / Under / No data) with consistent color, background, and borderColor fields
+  - Replaced `getCalorieTone()` in heroCardPrimitives with a thin wrapper around `getMetricStatus` — hero card now says "On target" instead of using a separate vocabulary
+  - Replaced `getHighlightProgressTone()` in highlightsWidgets with a thin wrapper around `getMetricStatus` — highlight widgets now say "On target" instead of "On track", resolving the visible inconsistency between hero card and widgets
+  - Removed per-line status badges from Today grouped guidance detail rows — only the summary header carries a badge; detail rows are supporting context that doesn't need individual status labels
+  - Made Insights ANALYSIS use the same grouped presentation as Today guidance (grouped, defaultExpanded) so both surfaces share the same collapsible card pattern
+  - Added `getMetricStatus` tests covering all five label states and consistent output shape
+- Files:
+  - `src/core/engine/surfaceAnalysis.js`
+  - `src/core/engine/indexPublic.js`
+  - `src/components/ui/EngineSmartInsightsList.jsx`
+  - `src/features/dashboard/components/hero/heroCardPrimitives.js`
+  - `src/features/dashboard/lib/highlightsWidgets.js`
+  - `src/features/insights/components/InsightsSmartSection.jsx`
+  - `src/core/engine/surfaceAnalysis.test.js`
+  - `src/docs/brain/fitmacros_core_engine_execution_status.md`
+- Notes:
+  - No persistence ownership changed
+  - No projection logic changed
+  - getAdherenceTone (Macro Adherence hero) left unchanged — it measures adherence quality (Good/Caution/Poor), not metric status
+  - Runtime paths unchanged
+
+
+## Wave 11I — Today intelligence quality + Insights adaptive cleanup
+
+- Status: implemented_in_touched_scope
+- Date: 2026-04-09
+- Summary:
+  - Fixed Today status label: "Closed" is now "Done" (budget used up near target) vs "Over" (calories materially exceeded by >80 kcal). Previous logic returned "Closed" even when the user was 354 kcal over target.
+  - Removed redundant runway-restatement detail lines from open and constrained days. The summary opener already leads with the kcal number and goal framing — detail lines now only add actionable constraint information (protein gap, fat pressure, etc.) instead of repeating the same number.
+  - Reworked template suggestions: now suggests up to 2 distinct templates (best portion per template), with honest coverage text ("covers about X% of remaining runway") instead of claiming to "close the day" when the food doesn't cover the gap.
+  - Killed the useless adaptive fallback "Adaptive read is available but limited" — `buildAdaptiveCard` now returns null when there is nothing meaningful to say. The insights surface shows fewer stronger cards instead of padding with a vague placeholder.
+  - Tightened constrained day detail lines to avoid restating the kcal runway when the summary already covers it.
+- Files:
+  - `src/core/engine/surfaceAnalysis.js`
+  - `src/core/engine/surfaceAnalysis.test.js`
+  - `src/components/ui/EngineSmartInsightsList.jsx`
+  - `src/docs/brain/fitmacros_core_engine_execution_status.md`
+- Notes:
+  - No persistence ownership changed
+  - No projection logic changed
+  - No UI layout or rendering changed beyond badge label vocabulary (Done/Over)
+  - Runtime paths unchanged
+
+
+## Wave 11J — Number-led guidance + smart insights header + adaptive execution fallback
+
+- Status: implemented_in_touched_scope
+- Date: 2026-04-09
+- Summary:
+  - Rewrote all Today summary titles to lead with the actual calorie balance: "Only 93 kcal left — the deficit is protected, hold here" or "354 kcal over budget — protect the deficit from here" instead of vague "Today is effectively closed"
+  - Rewrote closed-day summary openers to include macro snapshot: "With just 93 kcal left in the calorie budget, the right move is to stop here. Meanwhile, protein 108 g over and fat 23 g over."
+  - Added a dynamic insights header card (`insights-header`) as a smart umbrella title: "34 days analysed — calorie drift is the main pressure on the cut" instead of promoting the first analysis card to header position
+  - Restored adaptive card with execution-quality fallback: when no trend/recommendation data is available, derives useful signal from adherence % and logging coverage % instead of returning null or a vague placeholder
+  - Added protein adherence card when protein drift is ≥30g from target, with hit-rate context
+  - Added logging consistency card when less than half the days in range were logged
+  - Nearly-closed and constrained titles now also lead with actual kcal + constraint numbers
+- Files:
+  - `src/core/engine/surfaceAnalysis.js`
+  - `src/core/engine/surfaceAnalysis.test.js`
+  - `src/docs/brain/fitmacros_core_engine_execution_status.md`
+- Notes:
+  - No persistence ownership changed
+  - No projection logic changed
+  - No UI rendering changed — grouped card renderer already supports title+description detail rows
+  - Runtime paths unchanged
+
+
+## Wave 11K — Opener dedup fix + adaptive weight projection
+
+- Status: implemented_in_touched_scope
+- Date: 2026-04-09
+- Summary:
+  - Removed the macro snippet ("Meanwhile, protein X g over and fat Y g over") from the closed-day summary opener — this duplicated the protein/fat detail line directly below it. The opener now focuses on the calorie balance only; macro context lives in dedicated detail lines.
+  - Replaced the adaptive execution-quality fallback with calorie-deficit-based weight projection: when 5+ logged days exist, the engine estimates weekly weight change from avg intake vs target using the 7700 kcal/kg formula, and notes protein adequacy for muscle preservation. Example: "Based on 7 weeks of data, estimated weight change is about −0.15 kg/week"
+  - Adaptive card now shows weeks (for 14+ days) or days in the title for clearer time framing
+  - Protein note in adaptive card says "High protein intake supports muscle preservation" when protein is ≥85% of target, or flags the gap when it's not
+- Files:
+  - `src/core/engine/surfaceAnalysis.js`
+  - `src/docs/brain/fitmacros_core_engine_execution_status.md`
+- Notes:
+  - No persistence ownership changed
+  - No projection logic changed
+  - No UI rendering changed
+  - Runtime paths unchanged
+
+
+## Wave 11K-fix — Adaptive weight projection corrected to use TDEE
+
+- Status: implemented_in_touched_scope
+- Date: 2026-04-09
+- Summary:
+  - Fixed adaptive weight projection to calculate deficit/surplus against TDEE (from engine physiology), not against the calorie target. The target already bakes in the goal adjustment (cut = TDEE − 300, gain = TDEE + 250), so comparing intake vs target was double-counting the goal offset.
+  - Example: TDEE 2500, cut target 2200, user eats 2300 → old logic said "100 kcal above target" (wrong framing), new logic says "in a deficit of 200 kcal vs TDEE" (correct — user is still losing weight).
+  - Falls back to target-based comparison with a "complete your profile to unlock TDEE-based estimates" note when TDEE is not available.
+  - Passes `engineOutput.physiology.tdee` through the calorie context into `buildAdaptiveCard`.
+  - Restructured `buildAdaptiveCard` so TDEE projection runs first (before adaptive-system guards), fixing the issue where longer ranges with sparse logging but valid TDEE would skip the weight projection due to the adaptive confidence guard.
+  - Raised TDEE-based card score to 86 and insight card cap from 5 to 6 so the weight projection is never squeezed out by lower-value cards.
+  - Moved target-based fallback (no TDEE) into the adaptive guard block so it still triggers when the adaptive system has no confidence data.
+- Files:
+  - `src/core/engine/surfaceAnalysis.js`
+  - `src/docs/brain/fitmacros_core_engine_execution_status.md`
+- Notes:
+  - No persistence ownership changed
+  - No projection logic changed
+  - No UI rendering changed
+  - Runtime paths unchanged
+
+## Wave 11M — Dashboard visual consistency micro-fixes
+
+Status:
+`implemented_in_touched_scope`
+
+What changed in this slice:
+- aligned calorie hero over-budget donut treatment with the approved macro excess visual language by keeping the calorie accent and lowering contrast on the completed target segment instead of switching to a separate pink/red excess arc
+- updated Macro Split detail text so P / C / F labels now use the same colors as their represented segments
+- gave Insights consistency and adherence badges distinct visual identities so they no longer visually collide with calorie and macro-related cards
+
+Why this was done:
+- preserve cross-widget visual consistency on Today
+- improve scanability in Macro Split without changing the approved layout
+- reduce badge-color overlap in Insights without changing engine logic or card selection behavior

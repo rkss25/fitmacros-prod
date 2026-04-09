@@ -67,15 +67,11 @@ export default function InsightsHighlightsSection({
 
 function getGridColumnCount() {
   if (typeof window === 'undefined') {
-    return 2;
-  }
-
-  if (window.innerWidth >= 1160) {
     return 4;
   }
 
   if (window.innerWidth >= 760) {
-    return 3;
+    return 4;
   }
 
   return 2;

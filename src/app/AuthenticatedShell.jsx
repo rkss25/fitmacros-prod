@@ -1,7 +1,6 @@
 import { Suspense, lazy } from 'react';
 
 import AppShell from '../components/layout/AppShell';
-import CenteredLoader from '../components/ui/CenteredLoader';
 import ScreenCrashBoundary from '../components/system/ScreenCrashBoundary';
 
 const OnboardingFlowScreen = lazy(() =>
@@ -23,7 +22,7 @@ export default function AuthenticatedShell({
         title="Profile setup screen failed to load"
         description="Try again to continue setting up your account."
       >
-        <Suspense fallback={<CenteredLoader fullScreen={false} minHeight={220} />}>
+        <Suspense fallback={null}>
           <OnboardingFlowScreen />
         </Suspense>
       </ScreenCrashBoundary>
@@ -84,5 +83,3 @@ const upgradeBannerErrorStyle = {
   border: '1px solid color-mix(in srgb, var(--danger) 22%, var(--divider))',
   background: 'color-mix(in srgb, var(--danger) 10%, var(--surface-strong) 90%)',
 };
-
-// FILE: /src/app/AuthenticatedShell.jsx

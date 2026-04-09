@@ -94,6 +94,7 @@ function GroupedTodayGuidanceCard({ insights = [], expanded = false, onToggle = 
   const detailLines = insights
     .map((item, index) => ({
       id: item.id,
+      title: index === 0 ? null : item.title || null,
       description: index === 0 ? item.description : item.description || item.title,
       tone: item.tone || 'info',
     }))
@@ -107,7 +108,7 @@ function GroupedTodayGuidanceCard({ insights = [], expanded = false, onToggle = 
     <Card variant="subtle" padding="0" style={groupedCardStyle}>
       <button type="button" style={groupToggleStyle} onClick={onToggle} aria-expanded={expanded}>
         <div style={groupHeaderTitleStyle}>{summary.title}</div>
-        <span style={getToneBadgeStyle(summary.tone)}>{getToneLabel(summary.tone)}</span>
+        <span style={getToneBadgeStyle(summary)}>{getToneLabel(summary.tone, summary.statusLabel)}</span>
       </button>
 
       {expanded ? (
@@ -120,10 +121,14 @@ function GroupedTodayGuidanceCard({ insights = [], expanded = false, onToggle = 
                 borderTop: index === 0 ? '1px solid var(--divider)' : groupedRowStyle.borderTop,
               }}
             >
-              <div style={groupedRowTextStyle}>{item.description}</div>
-              <div style={groupedBadgeColumnStyle}>
-                <span style={getToneBadgeStyle(item.tone)}>{getToneLabel(item.tone)}</span>
-              </div>
+              {item.title ? (
+                <div style={groupedRowContentStyle}>
+                  <div style={groupedRowTitleStyle}>{item.title}</div>
+                  <div style={groupedRowTextStyle}>{item.description}</div>
+                </div>
+              ) : (
+                <div style={groupedRowTextStyle}>{item.description}</div>
+              )}
             </div>
           ))}
         </div>
@@ -136,12 +141,16 @@ function InsightHeader({ insight }) {
   return (
     <div style={itemHeaderStyle}>
       <div style={titleStyle}>{insight.title}</div>
-      <span style={getToneBadgeStyle(insight.tone)}>{getToneLabel(insight.tone)}</span>
+      <span style={getToneBadgeStyle(insight)}>{getToneLabel(insight.tone, insight.statusLabel)}</span>
     </div>
   );
 }
 
-function getToneLabel(tone) {
+function getToneLabel(tone, statusLabel) {
+  if (statusLabel) {
+    return statusLabel;
+  }
+
   if (tone === 'positive') {
     return 'On track';
   }
@@ -157,8 +166,82 @@ function getToneLabel(tone) {
   return 'Neutral';
 }
 
-function getToneBadgeStyle(tone) {
+function getToneBadgeStyle(insight = {}) {
   const baseStyle = analyticsWidgetChromeStyles.badge;
+  const tone = insight?.tone;
+  const statusLabel = insight?.statusLabel;
+  const insightId = String(insight?.id || '');
+
+  if (!statusLabel) {
+    if (insightId.includes('consistency')) {
+      return {
+        ...baseStyle,
+        color: 'var(--insight-consistency, #14b8a6)',
+        borderColor: 'color-mix(in srgb, var(--insight-consistency, #14b8a6) 24%, var(--divider))',
+        background: 'color-mix(in srgb, var(--insight-consistency, #14b8a6) 12%, transparent)',
+      };
+    }
+
+    if (insightId.includes('adherence')) {
+      return {
+        ...baseStyle,
+        color: 'var(--insight-adherence, #8b5cf6)',
+        borderColor: 'color-mix(in srgb, var(--insight-adherence, #8b5cf6) 24%, var(--divider))',
+        background: 'color-mix(in srgb, var(--insight-adherence, #8b5cf6) 12%, transparent)',
+      };
+    }
+  }
+
+  // Status-specific badge colors for summary cards
+  if (statusLabel) {
+    if (statusLabel === 'On track' || statusLabel === 'On target') {
+      return {
+        ...baseStyle,
+        color: 'var(--success, #16a34a)',
+        borderColor: 'color-mix(in srgb, var(--success, #16a34a) 22%, var(--divider))',
+        background: 'color-mix(in srgb, var(--success, #16a34a) 10%, transparent)',
+      };
+    }
+    if (statusLabel === 'Closed' || statusLabel === 'Done') {
+      return {
+        ...baseStyle,
+        color: 'var(--text-secondary)',
+        borderColor: 'color-mix(in srgb, var(--text-secondary) 22%, var(--divider))',
+        background: 'color-mix(in srgb, var(--text-secondary) 10%, transparent)',
+      };
+    }
+    if (statusLabel === 'Over') {
+      return {
+        ...baseStyle,
+        color: 'var(--danger, #dc2626)',
+        borderColor: 'color-mix(in srgb, var(--danger, #dc2626) 22%, var(--divider))',
+        background: 'color-mix(in srgb, var(--danger, #dc2626) 10%, transparent)',
+      };
+    }
+    if (statusLabel === 'Under') {
+      return {
+        ...baseStyle,
+        color: 'var(--warning, #ca8a04)',
+        borderColor: 'color-mix(in srgb, var(--warning, #ca8a04) 22%, var(--divider))',
+        background: 'color-mix(in srgb, var(--warning, #ca8a04) 10%, transparent)',
+      };
+    }
+    if (statusLabel === 'Watch') {
+      return {
+        ...baseStyle,
+        color: 'var(--warning, #ca8a04)',
+        borderColor: 'color-mix(in srgb, var(--warning, #ca8a04) 22%, var(--divider))',
+        background: 'color-mix(in srgb, var(--warning, #ca8a04) 10%, transparent)',
+      };
+    }
+    // Fallback for any other statusLabel
+    return {
+      ...baseStyle,
+      color: 'var(--text-secondary)',
+      borderColor: 'color-mix(in srgb, var(--text-secondary) 18%, var(--divider))',
+      background: 'color-mix(in srgb, var(--text-secondary) 8%, transparent)',
+    };
+  }
 
   if (tone === 'positive') {
     return {
@@ -258,7 +341,7 @@ const groupToggleStyle = {
 };
 
 const groupHeaderTitleStyle = {
-  fontSize: '14px',
+  fontSize: '12px',
   lineHeight: 1.35,
   fontWeight: 'var(--font-weight-medium)',
   color: 'var(--text-primary)',
@@ -270,7 +353,6 @@ const groupedBodyStyle = {
 
 const groupedRowStyle = {
   display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr) 96px',
   alignItems: 'start',
   gap: 12,
   padding: '14px 16px',
@@ -284,8 +366,15 @@ const groupedRowTextStyle = {
   color: 'var(--text-primary)',
 };
 
-const groupedBadgeColumnStyle = {
-  display: 'flex',
-  justifyContent: 'flex-end',
-  minHeight: '24px',
+const groupedRowContentStyle = {
+  display: 'grid',
+  gap: 4,
 };
+
+const groupedRowTitleStyle = {
+  fontSize: '12px',
+  lineHeight: 1.35,
+  fontWeight: 'var(--font-weight-medium)',
+  color: 'var(--text-primary)',
+};
+

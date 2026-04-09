@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import DateRangeControls from '../../../components/ui/DateRangeControls';
-import { sectionBlockLayoutStyle } from '../../../components/layout/screenLayout';
+import {
+  sectionBlockLayoutStyle,
+  stickyPanelLayoutStyle,
+  stickyRegionLayoutStyle,
+} from '../../../components/layout/screenLayout';
 import {
   getPresetDateRange,
   normalizeDateRange,
@@ -76,16 +80,20 @@ export default function InsightsRangeToolbar({ onRangeChange = null }) {
   }
 
   return (
-    <div style={sectionBlockLayoutStyle}>
-      <DateRangeControls
-        primaryOptions={primaryOptions}
-        moreOptions={moreOptions}
-        selectedValue={selectedRange}
-        startDate={normalizedDateRange.startDate}
-        endDate={normalizedDateRange.endDate}
-        onSelect={handleRangeSelect}
-        onApplyCustomRange={handleCustomRangeApply}
-      />
+    <div style={stickyRegionLayoutStyle}>
+      <div style={stickyPanelLayoutStyle}>
+        <div style={sectionBlockLayoutStyle}>
+          <DateRangeControls
+            primaryOptions={primaryOptions}
+            moreOptions={moreOptions}
+            selectedValue={selectedRange}
+            startDate={normalizedDateRange.startDate}
+            endDate={normalizedDateRange.endDate}
+            onSelect={handleRangeSelect}
+            onApplyCustomRange={handleCustomRangeApply}
+          />
+        </div>
+      </div>
     </div>
   );
 }

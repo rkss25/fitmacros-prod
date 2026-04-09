@@ -1,5 +1,6 @@
 import { createElement } from 'react';
 import { DASHBOARD_CHART_COLORS } from './chartTheme';
+import { getMetricStatus } from '../../../core/engine/indexPublic';
 import {
   Flame,
   Wheat,
@@ -156,53 +157,7 @@ export function getHighlightWidgetById(id) {
 }
 
 export function getHighlightProgressTone({ actual, goal }) {
-  const safeActual = normalizeNumber(actual);
-  const safeGoal = normalizeNumber(goal);
-
-  if (safeGoal <= 0) {
-    return {
-      label: 'No goal',
-      color: 'var(--text-muted)',
-      background: 'color-mix(in srgb, var(--text-muted-ui) 10%, var(--surface))',
-      borderColor: 'color-mix(in srgb, var(--text-muted-ui) 18%, var(--divider))',
-    };
-  }
-
-  const deviationRatio = Math.abs(safeActual - safeGoal) / safeGoal;
-
-  if (safeActual > safeGoal) {
-    return {
-      label: 'Over',
-      color: 'var(--danger, #ef4444)',
-      background: 'color-mix(in srgb, var(--danger) 12%, var(--surface))',
-      borderColor: 'color-mix(in srgb, var(--danger) 18%, var(--divider))',
-    };
-  }
-
-  if (deviationRatio <= 0.05) {
-    return {
-      label: 'On track',
-      color: 'var(--success, #16a34a)',
-      background: 'color-mix(in srgb, var(--success) 12%, var(--surface))',
-      borderColor: 'color-mix(in srgb, var(--success) 18%, var(--divider))',
-    };
-  }
-
-  if (deviationRatio <= 0.15) {
-    return {
-      label: 'Close',
-      color: 'var(--warning, #eab308)',
-      background: 'color-mix(in srgb, var(--warning) 12%, var(--surface))',
-      borderColor: 'color-mix(in srgb, var(--warning) 18%, var(--divider))',
-    };
-  }
-
-  return {
-    label: 'Under',
-    color: 'var(--warning, #eab308)',
-    background: 'color-mix(in srgb, var(--warning) 12%, var(--surface))',
-    borderColor: 'color-mix(in srgb, var(--warning) 18%, var(--divider))',
-  };
+  return getMetricStatus({ actual, target: goal });
 }
 
 export function createProgressHighlightWidget(widget, totals = {}, target = {}) {
@@ -325,6 +280,33 @@ export function createMacroSplitHighlightWidget(widget, totals = {}) {
     },
     chartSegments,
     detailLine: `${percentages.protein}% P • ${percentages.carbs}% C • ${percentages.fat}% F`,
+    detailParts: [
+      {
+        key: 'protein',
+        text: `${percentages.protein}% P`,
+        color: HIGHLIGHT_IDENTITY_COLORS.protein,
+      },
+      {
+        key: 'separator-1',
+        text: ' • ',
+        color: 'var(--text-secondary)',
+      },
+      {
+        key: 'carbs',
+        text: `${percentages.carbs}% C`,
+        color: HIGHLIGHT_IDENTITY_COLORS.carbs,
+      },
+      {
+        key: 'separator-2',
+        text: ' • ',
+        color: 'var(--text-secondary)',
+      },
+      {
+        key: 'fat',
+        text: `${percentages.fat}% F`,
+        color: HIGHLIGHT_IDENTITY_COLORS.fat,
+      },
+    ],
     summaryLine: `${formatCompactNumber(totalCalories)} kcal`,
   };
 }

@@ -3,7 +3,6 @@ import { Cell, Pie, PieChart, Sector } from 'recharts';
 import { Flame } from 'lucide-react';
 
 import Card from '../../../../components/ui/Card';
-import { SectionLoadingState } from '../../../../components/ui/SectionState';
 import {
   computeStrictAdherencePercent,
   getCalorieTone,
@@ -85,8 +84,8 @@ export default function CaloriesHeroCard({
 
     if (safeActual > safeTarget) {
       return [
-        { name: 'Target', value: safeTarget, fill: CALORIES_COLOR },
-        { name: 'Over', value: safeActual - safeTarget, fill: 'var(--danger, #dc2626)' },
+        { name: 'Target', value: safeTarget, fill: CALORIES_COLOR, opacity: 0.38 },
+        { name: 'Over', value: safeActual - safeTarget, fill: CALORIES_COLOR, opacity: 1 },
       ];
     }
 
@@ -169,7 +168,11 @@ export default function CaloriesHeroCard({
               animationEasing="ease-out"
             >
               {chartData.map((entry, index) => (
-                <Cell key={`${entry.name}-${index}`} fill={entry.fill} />
+                <Cell
+                  key={`${entry.name}-${index}`}
+                  fill={entry.fill}
+                  fillOpacity={entry.opacity ?? 1}
+                />
               ))}
             </Pie>
           </PieChart>
@@ -199,8 +202,6 @@ export default function CaloriesHeroCard({
           <FooterChip key={key} {...item} />
         ))}
       </div>
-
-      {loading ? <SectionLoadingState label="Refreshing today..." /> : null}
     </Card>
   );
 }
