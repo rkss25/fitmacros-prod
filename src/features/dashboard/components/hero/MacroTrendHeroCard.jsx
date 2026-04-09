@@ -54,9 +54,9 @@ function TrendTooltip({ active, payload }) {
       <div style={tooltipLabelStyle}>{pt?.tooltipLabel || pt?.dayId || ''}</div>
       {total > 0 ? (
         <>
-          <TooltipRow color={DASHBOARD_CHART_COLORS.protein} label="PROTEIN" value={`${protein} kcal`} />
-          <TooltipRow color={DASHBOARD_CHART_COLORS.carbs} label="CARBS" value={`${carbs} kcal`} />
-          <TooltipRow color={DASHBOARD_CHART_COLORS.fat} label="FAT" value={`${fat} kcal`} />
+          <TooltipRow color={DASHBOARD_CHART_COLORS.protein} label="Protein" value={`${protein} kcal`} />
+          <TooltipRow color={DASHBOARD_CHART_COLORS.carbs} label="Carbs" value={`${carbs} kcal`} />
+          <TooltipRow color={DASHBOARD_CHART_COLORS.fat} label="Fat" value={`${fat} kcal`} />
           <div style={tooltipTotalStyle}>{total} kcal</div>
         </>
       ) : (
@@ -209,15 +209,15 @@ export default function MacroTrendHeroCard({
       <div style={footerGridStyle}>
         {splitSummary ? (
           <>
-            <FooterChip label="PROTEIN" value={splitSummary.protein} dotColor={DASHBOARD_CHART_COLORS.protein} />
-            <FooterChip label="CARBS" value={splitSummary.carbs} dotColor={DASHBOARD_CHART_COLORS.carbs} />
-            <FooterChip label="FAT" value={splitSummary.fat} dotColor={DASHBOARD_CHART_COLORS.fat} />
+            <FooterChip label="Protein" value={splitSummary.protein} dotColor={DASHBOARD_CHART_COLORS.protein} />
+            <FooterChip label="Carbs" value={splitSummary.carbs} dotColor={DASHBOARD_CHART_COLORS.carbs} />
+            <FooterChip label="Fat" value={splitSummary.fat} dotColor={DASHBOARD_CHART_COLORS.fat} />
           </>
         ) : (
           <>
-            <FooterChip label="PROTEIN" value="—" dotColor={DASHBOARD_CHART_COLORS.protein} />
-            <FooterChip label="CARBS" value="—" dotColor={DASHBOARD_CHART_COLORS.carbs} />
-            <FooterChip label="FAT" value="—" dotColor={DASHBOARD_CHART_COLORS.fat} />
+            <FooterChip label="Protein" value="—" dotColor={DASHBOARD_CHART_COLORS.protein} />
+            <FooterChip label="Carbs" value="—" dotColor={DASHBOARD_CHART_COLORS.carbs} />
+            <FooterChip label="Fat" value="—" dotColor={DASHBOARD_CHART_COLORS.fat} />
           </>
         )}
       </div>

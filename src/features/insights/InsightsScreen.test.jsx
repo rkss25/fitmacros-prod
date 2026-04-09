@@ -56,6 +56,6 @@ describe('InsightsScreen', () => {
 
     expect(screen.getByText('insights-range-toolbar')).toBeInTheDocument();
     expect(screen.getByText('ANALYSIS')).toBeInTheDocument();
-    expect(screen.getByText(/Calories are averaging/)).toBeInTheDocument();
+    expect(screen.getByText(/The pattern is landing cleanly|Calories are averaging close to target|Calories are averaging above the active target|Calories are averaging below the active target/)).toBeInTheDocument();
   });
 });

@@ -292,6 +292,7 @@ export const heroCardStyles = Object.freeze({
   },
   compactFooterLabel: {
     ...typography.miniCardLabel,
+    textTransform: 'none',
   },
   compactFooterValue: {
     fontSize: 'var(--type-size-label)',

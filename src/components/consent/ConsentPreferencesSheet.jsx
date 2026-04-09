@@ -7,29 +7,37 @@ import useConsentPreferences from '../../lib/hooks/useConsentPreferences';
 
 export default function ConsentPreferencesSheet({ open = false, onClose }) {
   const { consent, savePreferences } = useConsentPreferences();
-  const [analyticsEnabled, setAnalyticsEnabled] = useState(Boolean(consent.analytics));
-  const [marketingEnabled, setMarketingEnabled] = useState(Boolean(consent.marketing));
+  const safeConsent = useMemo(
+    () => ({
+      analytics: Boolean(consent?.analytics),
+      marketing: Boolean(consent?.marketing),
+      updatedAt: consent?.updatedAt ?? null,
+    }),
+    [consent]
+  );
+  const [analyticsEnabled, setAnalyticsEnabled] = useState(Boolean(safeConsent.analytics));
+  const [marketingEnabled, setMarketingEnabled] = useState(Boolean(safeConsent.marketing));
 
   useEffect(() => {
     if (!open) {
       return;
     }
 
-    setAnalyticsEnabled(Boolean(consent.analytics));
-    setMarketingEnabled(Boolean(consent.marketing));
-  }, [open, consent.analytics, consent.marketing]);
+    setAnalyticsEnabled(Boolean(safeConsent.analytics));
+    setMarketingEnabled(Boolean(safeConsent.marketing));
+  }, [open, safeConsent.analytics, safeConsent.marketing]);
 
   const consentUpdatedLabel = useMemo(() => {
-    if (!consent.updatedAt) {
+    if (!safeConsent.updatedAt) {
       return 'No saved choice yet';
     }
 
     try {
-      return `Saved ${new Date(consent.updatedAt).toLocaleString()}`;
+      return `Saved ${new Date(safeConsent.updatedAt).toLocaleString()}`;
     } catch {
       return 'Saved recently';
     }
-  }, [consent.updatedAt]);
+  }, [safeConsent.updatedAt]);
 
   function handleSave() {
     savePreferences({

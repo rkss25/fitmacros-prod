@@ -18,6 +18,44 @@ function clampToPositive(value) {
   return Math.max(round(value), 0);
 }
 
+const EMPTY_DAY_GUIDANCE_BY_GOAL = Object.freeze({
+  cut: Object.freeze([
+    { title: 'A clean day can still start well', description: 'Nothing is logged yet, which means the best first move is simply getting the first meal in cleanly. One deliberate entry gives the cut a structure to build on.' },
+    { title: 'The cut is still fully in your control', description: 'No food is logged yet today. Start with a protein-led meal and let the rest of the day build from there instead of reacting later.' },
+    { title: 'An empty log is still a reset window', description: 'Today is still open. Logging the first meal early makes it easier to protect the deficit without needing a late correction.' },
+    { title: 'Start simple and let the day tighten naturally', description: 'With no entries yet, the smartest move is a clean first meal that gives protein a head start and leaves the rest of the calories flexible.' },
+    { title: 'You still have the full cut runway available', description: 'Nothing is committed yet today. A solid first entry keeps the day intentional instead of turning the evening into catch-up.' },
+    { title: 'The first good decision still matters most', description: 'No meals are logged yet. Start with something easy to land, then let fitmacros help tighten the rest of the day around it.' },
+  ]),
+  gain: Object.freeze([
+    { title: 'The day is still open for productive fuel', description: 'Nothing is logged yet today. A real first meal gets the gain phase moving and makes it easier to use the rest of the runway well.' },
+    { title: 'There is still plenty of room to build the day', description: 'No entries are logged yet. Start with protein and enough energy so the day does not drift into under-fuelling.' },
+    { title: 'You have full runway to make today count', description: 'An empty log is not a problem yet. Get the first proper meal in and build the rest of the gain day around it.' },
+    { title: 'Start early enough that the surplus stays clean', description: 'No food is logged yet. A strong first meal makes the rest of the calories easier to land without forcing them late.' },
+    { title: 'Today can still become a very usable gain day', description: 'Nothing is logged yet, so the main job is starting with a productive meal instead of leaving too much runway for later.' },
+    { title: 'The best move now is simply getting started', description: 'With no entries yet, the gain phase still has full flexibility. Log the first meal and let the remaining calories work for you.' },
+  ]),
+  maintain: Object.freeze([
+    { title: 'The day is still fully open', description: 'Nothing is logged yet today. Start with the first meal and let the rest of the day stay steady rather than reactive.' },
+    { title: 'A quiet start can still become a balanced day', description: 'No food is logged yet. One normal, well-tracked meal is enough to give the day a clean baseline.' },
+    { title: 'You still have full flexibility today', description: 'An empty log just means the day has not started on paper yet. Log the first meal and keep the rest simple and consistent.' },
+    { title: 'Start with one good entry and build from there', description: 'Nothing is committed yet today. A clean first meal makes it much easier to keep the day stable without overthinking it.' },
+    { title: 'Today can still land smoothly', description: 'No entries are logged yet. Start the log when the first meal happens, then use the rest of the day to stay even and predictable.' },
+    { title: 'The easiest way to steady the day is to begin it', description: 'With no meals logged yet, the best move is simply tracking the first one and letting the pattern develop from there.' },
+  ]),
+});
+
+function getEmptyDayGuidance({ activeTarget = null } = {}) {
+  const goal = activeTarget?.goal || 'maintain';
+  const pool = EMPTY_DAY_GUIDANCE_BY_GOAL[goal] || EMPTY_DAY_GUIDANCE_BY_GOAL.maintain;
+  const seed =
+    round(activeTarget?.kcal || 0) +
+    round(activeTarget?.proteinG || 0) +
+    round(activeTarget?.carbsG || 0) +
+    round(activeTarget?.fatG || 0);
+  return pool[Math.abs(seed) % pool.length];
+}
+
 function getGoalProfile(goal = 'maintain') {
   if (goal === 'cut') {
     return {
@@ -117,15 +155,15 @@ function getTodaySummaryTitle({ state = 'open', goal = 'maintain', remaining = {
     }
 
     if (tdeeContext?.tdeeGap > 0) {
-      return `Calorie budget fully used — still about ${tdeeContext.tdeeGap} kcal below TDEE`;
+      return `No calorie room left — still about ${tdeeContext.tdeeGap} kcal below TDEE`;
     }
     if (tdeeContext?.tdeeGap < 0) {
-      return `Calorie budget fully used — now about ${Math.abs(tdeeContext.tdeeGap)} kcal above TDEE`;
+      return `No calorie room left — now about ${Math.abs(tdeeContext.tdeeGap)} kcal above TDEE`;
     }
     if (goal === 'gain') {
-      return `Calorie budget fully used — reset tomorrow more cleanly`;
+      return `No calorie room left — reset tomorrow more cleanly`;
     }
-    return `Calorie budget fully used — the day is done`;
+    return `No calorie room left — the day is done`;
   }
 
   if (state === 'nearly_closed') {
@@ -452,6 +490,14 @@ function scoreTemplateFit({ template = {}, portion = 1, remaining = {}, goal = '
     return null;
   }
 
+  if (goal !== 'gain' && remainingKcal > 0 && Number(template?.kcal || 0) > remainingKcal * 0.7) {
+    return null;
+  }
+
+  if (goal !== 'gain' && remainingKcal > 0 && templateKcal > remainingKcal * 0.7) {
+    return null;
+  }
+
   if (projectedRemainingFat < Math.min(goalProfile.fatOverThreshold, Number(remaining.fatG || 0) - 6)) {
     return null;
   }
@@ -468,11 +514,16 @@ function scoreTemplateFit({ template = {}, portion = 1, remaining = {}, goal = '
   const carbHelp = Number(remaining.carbsG || 0) > 0 ? Math.min(Number(remaining.carbsG || 0), templateCarbs) : 0;
   const calorieUse = Math.min(Math.max(remainingKcal, 0), templateKcal);
 
+  const calorieOvershootPenalty =
+    goal === 'gain'
+      ? Math.max(0, -projectedRemainingKcal) * 7
+      : Math.max(0, templateKcal - remainingKcal * 0.6) * 0.4;
+
   const score =
     proteinHelp * 4 +
     carbHelp * (goal === 'gain' ? 1.6 : 0.9) +
     calorieUse * (goal === 'gain' ? 0.05 : 0.015) -
-    Math.max(0, -projectedRemainingKcal) * 7 -
+    calorieOvershootPenalty -
     Math.max(0, -projectedRemainingFat) * 10 -
     Math.max(0, -projectedRemainingProtein) * (Number(remaining.proteinG || 0) < 0 ? 5 : 1.5) -
     Math.max(0, -projectedRemainingCarbs) * 2;
@@ -657,13 +708,15 @@ export function analyzeTodaySurface({
   const tdee = Number(activeTarget?.tdee || 0);
 
   if (!targetKcal || todayEntriesCount <= 0) {
+    const emptyGuidance = getEmptyDayGuidance({ activeTarget });
+
     return [
       {
         id: 'today-guidance-empty',
-        title: 'Start logging to unlock today guidance',
-        description:
-          'Today works best once the first meal is logged. After that, fitmacros can tell you what matters most, what numbers are still open, and which saved meals fit the rest of the day best.',
+        title: emptyGuidance.title,
+        description: emptyGuidance.description,
         tone: 'info',
+        statusLabel: 'Open',
         isSummary: true,
       },
     ];
@@ -961,9 +1014,20 @@ function buildAdaptiveCard(engineOutput = null, calorieContext = {}) {
 const INSIGHTS_MIN_SCORE = 55;
 
 function rankInsightCards(cards = []) {
-  return cards
+  const filtered = cards
     .filter(Boolean)
-    .filter((card) => Number(card.score || 0) >= INSIGHTS_MIN_SCORE)
+    .filter((card) => Number(card.score || 0) >= INSIGHTS_MIN_SCORE);
+
+  const nonAdaptiveStrongCount = filtered.filter(
+    (card) => card.id !== 'insights-adaptive-outlook' && Number(card.score || 0) >= 75
+  ).length;
+
+  return filtered
+    .filter((card) => !(
+      card.id === 'insights-adaptive-outlook'
+      && Number(card.score || 0) <= 60
+      && nonAdaptiveStrongCount >= 2
+    ))
     .sort((left, right) => Number(right.score || 0) - Number(left.score || 0))
     .slice(0, 6)
     .map(({ score, ...rest }) => rest);

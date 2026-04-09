@@ -46,7 +46,7 @@ export const analyticsWidgetChromeStyles = Object.freeze({
   },
   label: {
     ...typography.helper,
-    fontSize: '12px',
+    fontSize: '11px',
     color: 'var(--text-secondary)',
   },
   badge: {

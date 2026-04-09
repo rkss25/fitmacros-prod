@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import Card from './Card';
 import AnalyticsSectionFrame from './AnalyticsSectionFrame';
 import { analyticsWidgetChromeStyles } from './analyticsSurfacePrimitives';
+import { typography } from '../../styles/typography';
 
 export default function EngineSmartInsightsList({
   insights = [],
@@ -71,7 +72,7 @@ export default function EngineSmartInsightsList({
 
                   {expanded ? (
                     <div style={contentStyle}>
-                      <div style={analyticsWidgetChromeStyles.secondaryText}>{insight.description}</div>
+                      <div style={bodyTextStyle}>{insight.description}</div>
                     </div>
                   ) : null}
                 </Card>
@@ -82,7 +83,7 @@ export default function EngineSmartInsightsList({
       ) : (
         <div style={emptyStateStyle}>
           <div style={titleStyle}>{emptyTitle}</div>
-          <div style={analyticsWidgetChromeStyles.secondaryText}>{emptyDescription}</div>
+          <div style={bodyTextStyle}>{emptyDescription}</div>
         </div>
       )}
     </AnalyticsSectionFrame>
@@ -296,10 +297,16 @@ const itemHeaderStyle = {
 };
 
 const titleStyle = {
-  fontSize: '14px',
-  lineHeight: 1.3,
+  ...typography.rowTitle,
   fontWeight: 'var(--font-weight-medium)',
-  color: 'var(--text-primary)',
+  color: 'var(--type-color-list-primary)',
+};
+
+const bodyTextStyle = {
+  ...typography.rowMeta,
+  fontSize: '12px',
+  lineHeight: 1.45,
+  color: 'var(--type-color-list-secondary)',
 };
 
 const emptyStateStyle = {
@@ -341,10 +348,9 @@ const groupToggleStyle = {
 };
 
 const groupHeaderTitleStyle = {
-  fontSize: '12px',
-  lineHeight: 1.35,
+  ...typography.rowTitle,
   fontWeight: 'var(--font-weight-medium)',
-  color: 'var(--text-primary)',
+  color: 'var(--type-color-list-primary)',
 };
 
 const groupedBodyStyle = {
@@ -360,10 +366,10 @@ const groupedRowStyle = {
 };
 
 const groupedRowTextStyle = {
+  ...typography.rowMeta,
   fontSize: '12px',
   lineHeight: 1.45,
-  fontWeight: 'var(--font-weight-regular)',
-  color: 'var(--text-primary)',
+  color: 'var(--type-color-list-secondary)',
 };
 
 const groupedRowContentStyle = {
@@ -372,9 +378,8 @@ const groupedRowContentStyle = {
 };
 
 const groupedRowTitleStyle = {
-  fontSize: '12px',
-  lineHeight: 1.35,
+  ...typography.rowTitle,
   fontWeight: 'var(--font-weight-medium)',
-  color: 'var(--text-primary)',
+  color: 'var(--type-color-list-primary)',
 };
 

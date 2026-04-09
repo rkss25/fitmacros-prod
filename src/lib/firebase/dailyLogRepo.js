@@ -1144,20 +1144,12 @@ export async function deleteDayEntry(uid, entry, dayId = getTodayKey()) {
           );
         }
 
-        if (nextEntryCount === 0) {
-          if (daySnap.exists()) {
-            transaction.delete(dayRef);
-          }
-          nextSummary = null;
-          return;
-        }
-
         transaction.set(
           dayRef,
           {
             ...buildDailyLogSummaryPayload(
               safeDayId,
-              nextTotals,
+              nextEntryCount === 0 ? normalizeDayTotals() : nextTotals,
               nextEntryCount
             ),
             updatedAt: serverTimestamp(),
@@ -1165,9 +1157,14 @@ export async function deleteDayEntry(uid, entry, dayId = getTodayKey()) {
           { merge: true }
         );
 
-        nextSummary = buildDaySummary(safeDayId, nextTotals, nextEntryCount, {
-          id: safeDayId,
-        });
+        nextSummary = buildDaySummary(
+          safeDayId,
+          nextEntryCount === 0 ? normalizeDayTotals() : nextTotals,
+          nextEntryCount,
+          {
+            id: safeDayId,
+          }
+        );
       }),
   });
 

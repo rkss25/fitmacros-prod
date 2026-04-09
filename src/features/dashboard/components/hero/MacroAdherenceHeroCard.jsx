@@ -14,9 +14,9 @@ import {
 import { DASHBOARD_CHART_COLORS } from '../../lib/chartTheme';
 
 const RINGS = Object.freeze([
-  { key: 'protein', label: 'PROTEIN', color: DASHBOARD_CHART_COLORS.protein, innerRadius: 30, outerRadius: 35 },
-  { key: 'carbs', label: 'CARBS', color: DASHBOARD_CHART_COLORS.carbs, innerRadius: 21, outerRadius: 26 },
-  { key: 'fat', label: 'FAT', color: DASHBOARD_CHART_COLORS.fat, innerRadius: 12, outerRadius: 17 },
+  { key: 'protein', label: 'Protein', color: DASHBOARD_CHART_COLORS.protein, innerRadius: 30, outerRadius: 35 },
+  { key: 'carbs', label: 'Carbs', color: DASHBOARD_CHART_COLORS.carbs, innerRadius: 21, outerRadius: 26 },
+  { key: 'fat', label: 'Fat', color: DASHBOARD_CHART_COLORS.fat, innerRadius: 12, outerRadius: 17 },
 ]);
 const MacroAdherenceTitleIcon = getHeroTitleIcon('Macro Adherence');
 

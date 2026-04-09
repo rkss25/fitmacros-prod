@@ -173,7 +173,7 @@ export default function CalorieHistoryHeroCard({
         ) : (
           <FooterChip label="TARGET" value="—" unit="" />
         )}
-        <FooterChip label="STREAK" value={streak} unit="day" icon={Flame} iconColor={CALORIES_TREND_COLOR} />
+        <FooterChip label="Streak" value={streak} unit="day" icon={Flame} iconColor={CALORIES_TREND_COLOR} />
       </div>
     </Card>
   );

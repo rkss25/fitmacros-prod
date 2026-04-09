@@ -105,21 +105,21 @@ export default function CaloriesHeroCard({
     return [
       {
         key: 'logged',
-        label: 'LOGGED',
+        label: 'Logged',
         value: loggedCalories,
         unit: 'kcal',
         color: 'var(--text)',
       },
       {
         key: 'target',
-        label: 'TARGET',
+        label: 'Target',
         value: roundedTarget,
         unit: 'kcal',
         color: 'var(--text)',
       },
       {
         key: 'adherence',
-        label: 'ADHERENCE',
+        label: 'Adherence',
         value: heroMetricMap.get('Adherence')?.value ?? adherencePercent,
         unit: '%',
         color: tone.color,

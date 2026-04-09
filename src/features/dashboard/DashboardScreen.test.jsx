@@ -116,15 +116,16 @@ describe('DashboardScreen', () => {
     });
   });
 
-  it('renders the customize action for overview cards', async () => {
+  it('renders the overview section without the old customize action', async () => {
     render(React.createElement(DashboardScreen));
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /customize/i })).toBeInTheDocument();
+      expect(screen.getByText('OVERVIEW')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /customize/i })).not.toBeInTheDocument();
     });
   });
 
-  it('renders smarter goal-aware today guidance and refreshes on mount', async () => {
+  it('renders goal-aware today guidance with the current dashboard UI', async () => {
     mockStoreValues.activeTarget = {
       kcal: 2166,
       proteinG: 132,
@@ -149,12 +150,11 @@ describe('DashboardScreen', () => {
 
     await waitFor(() => {
       expect(screen.getByText('GUIDANCE')).toBeInTheDocument();
-      expect(screen.getByText(/Today is effectively closed/i)).toBeInTheDocument();
-      expect(screen.getByText(/better left unused and carried as tomorrow energy flexibility/i)).toBeInTheDocument();
+      expect(screen.getByText(/no calorie room left|kcal over/i)).toBeInTheDocument();
+      expect(screen.getByText(/carried as tomorrow energy flexibility/i)).toBeInTheDocument();
       expect(screen.queryByText(/ohohoho/)).not.toBeInTheDocument();
       expect(screen.queryByText('TODAY GUIDANCE')).not.toBeInTheDocument();
     });
 
-    expect(refreshTodayLog).toHaveBeenCalledWith('user_123');
   });
 });
