@@ -167,11 +167,11 @@ export default function CalorieHistoryHeroCard({
       </div>
 
       <div style={footerGridStyle}>
-        <FooterChip label="DAILY AVG." value={dailyAverage || '—'} unit={dailyAverage ? 'kcal' : ''} />
+        <FooterChip label="Daily Avg." value={dailyAverage || '—'} unit={dailyAverage ? 'kcal' : ''} />
         {targetKcal > 0 ? (
-          <FooterChip label="TARGET" value={Math.round(targetKcal)} unit="kcal" />
+          <FooterChip label="Target" value={Math.round(targetKcal)} unit="kcal" />
         ) : (
-          <FooterChip label="TARGET" value="—" unit="" />
+          <FooterChip label="Target" value="—" unit="" />
         )}
         <FooterChip label="Streak" value={streak} unit="day" icon={Flame} iconColor={CALORIES_TREND_COLOR} />
       </div>

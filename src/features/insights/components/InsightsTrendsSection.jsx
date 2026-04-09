@@ -302,9 +302,9 @@ function MacroAdherenceCard({ rangeDays = [], activeTarget = null, animationKey 
       </div>
 
       <div style={footerGridStyle}>
-        <FooterChip label="PROTEIN" value={avg.protein} dotColor={DASHBOARD_CHART_COLORS.protein} />
-        <FooterChip label="CARBS" value={avg.carbs} dotColor={DASHBOARD_CHART_COLORS.carbs} />
-        <FooterChip label="FAT" value={avg.fat} dotColor={DASHBOARD_CHART_COLORS.fat} />
+        <FooterChip label="Protein" value={avg.protein} dotColor={DASHBOARD_CHART_COLORS.protein} />
+        <FooterChip label="Carbs" value={avg.carbs} dotColor={DASHBOARD_CHART_COLORS.carbs} />
+        <FooterChip label="Fat" value={avg.fat} dotColor={DASHBOARD_CHART_COLORS.fat} />
       </div>
     </Card>
   );
@@ -370,9 +370,9 @@ function ConsistencyAdherenceCard({ rangeDays = [], activeTarget = null, animati
       </div>
 
       <div style={footerGridStyle}>
-        <FooterChip label="LOGGED" value={`${stats.logged}/${stats.total}`} unit="" dotColor={null} />
-        <FooterChip label="CONSISTENCY" value={stats.avgConsistency} dotColor={DASHBOARD_CHART_COLORS.calories} />
-        <FooterChip label="ADHERENCE" value={stats.avgAdherence} dotColor={DASHBOARD_CHART_COLORS.protein} />
+        <FooterChip label="Logged" value={`${stats.logged}/${stats.total}`} unit="" dotColor={null} />
+        <FooterChip label="Consistency" value={stats.avgConsistency} dotColor={DASHBOARD_CHART_COLORS.calories} />
+        <FooterChip label="Adherence" value={stats.avgAdherence} dotColor={DASHBOARD_CHART_COLORS.protein} />
       </div>
     </Card>
   );

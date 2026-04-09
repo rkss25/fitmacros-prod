@@ -73,7 +73,7 @@ export const analyticsWidgetChromeStyles = Object.freeze({
     gap: 2,
   },
   primaryText: {
-    fontSize: '12px',
+    fontSize: '11px',
     lineHeight: 1.35,
     fontWeight: 'var(--font-weight-regular)',
     color: 'var(--text-primary)',

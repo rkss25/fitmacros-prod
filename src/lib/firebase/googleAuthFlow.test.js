@@ -7,6 +7,7 @@ import {
   isLikelyMobileDevice,
   isLocalDevelopmentPreviewHost,
   getBlockedGoogleAuthBrowserGuidance,
+  isLikelyDesktopSafari,
   isLikelyPopupFragileGoogleAuthBrowser,
   markPendingGoogleRedirect,
   shouldBlockGoogleAuthInCurrentBrowser,
@@ -144,6 +145,19 @@ describe('googleAuthFlow', () => {
     expect(isLikelyEmbeddedWebView(environment)).toBe(true);
     expect(shouldBlockGoogleAuthInCurrentBrowser(environment)).toBe(true);
     expect(getBlockedGoogleAuthBrowserGuidance(environment)).toContain('Chrome');
+  });
+
+  it('prefers redirect for desktop Safari', () => {
+    const environment = createEnvironment({
+      userAgent:
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_4) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15',
+    });
+
+    expect(isLikelyMobileDevice(environment)).toBe(false);
+    expect(isLikelyDesktopSafari(environment)).toBe(true);
+    expect(isLikelyPopupFragileGoogleAuthBrowser(environment)).toBe(true);
+    expect(shouldPreferRedirectForGoogleAuth(environment)).toBe(true);
+    expect(getGoogleSignInInteractionMode(environment)).toBe('redirect');
   });
 
   it('keeps popup for standard desktop Chrome', () => {

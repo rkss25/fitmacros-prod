@@ -110,6 +110,16 @@ export function isLikelyIosSafari(environment = globalThis) {
   );
 }
 
+export function isLikelyDesktopSafari(environment = globalThis) {
+  const userAgent = readUserAgent(environment);
+
+  return Boolean(
+    /macintosh/.test(userAgent) &&
+      /safari/.test(userAgent) &&
+      !/chrome|chromium|crios|fxios|firefox|edg|opr|opera/.test(userAgent)
+  );
+}
+
 export function isLikelyAndroidChromeMobile(environment = globalThis) {
   const userAgent = readUserAgent(environment);
 
@@ -126,14 +136,14 @@ export function isLikelyPopupFragileGoogleAuthBrowser(
   environment = globalThis
 ) {
   const userAgent = readUserAgent(environment);
-  const isMobile = isLikelyMobileDevice(environment);
 
-  if (!userAgent || !isMobile) {
+  if (!userAgent) {
     return false;
   }
 
   return (
     isLikelyIosSafari(environment) ||
+    isLikelyDesktopSafari(environment) ||
     isStandaloneDisplayMode(environment) ||
     isLikelyEmbeddedWebView(environment)
   );
