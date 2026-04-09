@@ -107,19 +107,37 @@ export function buildUserPreferencesPatch(preferences = {}) {
   const sanitizeWidgetIds = (value) =>
     Array.isArray(value) ? value.filter((id) => typeof id === 'string') : null;
 
-  const unitSystem =
-    preferences.unitSystem === 'imperial' ? 'imperial' : 'metric';
+  const sanitizeConsent = (value) => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      return null;
+    }
+
+    return {
+      analytics: Boolean(value.analytics),
+      marketing: Boolean(value.marketing),
+      hasInteracted: Boolean(value.hasInteracted),
+      updatedAt:
+        typeof value.updatedAt === 'number' && Number.isFinite(value.updatedAt)
+          ? Math.round(value.updatedAt)
+          : null,
+    };
+  };
 
   const heroWidgets = sanitizeWidgetIds(preferences.heroWidgets);
   const highlightWidgets = sanitizeWidgetIds(preferences.highlightWidgets);
+  const consent = sanitizeConsent(preferences.consent);
 
   // Dot-notation keys are required by updateDoc for partial nested field updates.
   // Do NOT use these with setDoc — setDoc interprets them as literal field names.
-  const patch = {
-    'preferences.unitSystem': unitSystem,
-  };
+  const patch = {};
+
+  if (preferences.unitSystem === 'imperial' || preferences.unitSystem === 'metric') {
+    patch['preferences.unitSystem'] = preferences.unitSystem;
+  }
+
   if (heroWidgets !== null) patch['preferences.heroWidgets'] = heroWidgets;
   if (highlightWidgets !== null) patch['preferences.highlightWidgets'] = highlightWidgets;
+  if (consent !== null) patch['preferences.consent'] = consent;
 
   return {
     ...patch,
@@ -138,6 +156,12 @@ export function buildUserBootstrapDocument(user) {
       unitSystem: 'metric',
       heroWidgets: [],
       highlightWidgets: [],
+      consent: {
+        analytics: false,
+        marketing: false,
+        hasInteracted: false,
+        updatedAt: null,
+      },
     },
     autoLog: {
       lastAutoLogCheckDayKey: '',

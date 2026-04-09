@@ -43,7 +43,11 @@ export function subscribeConsent(listener) {
   };
 }
 
-export function restoreConsentState() {
+export function restoreConsentState(preferredState = null) {
+  if (preferredState && typeof preferredState === 'object' && !Array.isArray(preferredState)) {
+    return setConsentState(preferredState);
+  }
+
   consentState = readStoredConsentState();
   notifyConsentListeners();
   return consentState;

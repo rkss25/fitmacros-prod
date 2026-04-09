@@ -29,6 +29,8 @@ import {
 const MOBILE_BREAKPOINT_PX = 768;
 const MacroAdherenceTitleIcon = getHeroTitleIcon('Macro Adherence');
 const ConsistencyTitleIcon = getHeroTitleIcon('Calorie Trend');
+const INSIGHTS_CONSISTENCY_COLOR = '#6366F1';
+const INSIGHTS_ADHERENCE_COLOR = '#14B8A6';
 
 export default function InsightsTrendsSection({
   historyDays = [],
@@ -363,16 +365,16 @@ function ConsistencyAdherenceCard({ rangeDays = [], activeTarget = null, animati
             <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={axisTickStyle} />
             <YAxis axisLine={false} tickLine={false} domain={[0, 100]} tickCount={3} tick={axisTickStyle} />
             <Tooltip content={<ConsistencyTooltip />} cursor={{ stroke: 'color-mix(in srgb, var(--text) 15%, transparent)', strokeWidth: 1 }} />
-            <Line type="monotone" dataKey="consistency" stroke={DASHBOARD_CHART_COLORS.calories} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: DASHBOARD_CHART_COLORS.calories }} isAnimationActive animationDuration={680} />
-            <Line type="monotone" dataKey="adherence" stroke={DASHBOARD_CHART_COLORS.protein} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: DASHBOARD_CHART_COLORS.protein }} isAnimationActive animationDuration={680} />
+            <Line type="monotone" dataKey="consistency" stroke={INSIGHTS_CONSISTENCY_COLOR} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: INSIGHTS_CONSISTENCY_COLOR }} isAnimationActive animationDuration={680} />
+            <Line type="monotone" dataKey="adherence" stroke={INSIGHTS_ADHERENCE_COLOR} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: INSIGHTS_ADHERENCE_COLOR }} isAnimationActive animationDuration={680} />
           </LineChart>
         </ResponsiveContainer>
       </div>
 
       <div style={footerGridStyle}>
         <FooterChip label="Logged" value={`${stats.logged}/${stats.total}`} unit="" dotColor={null} />
-        <FooterChip label="Consistency" value={stats.avgConsistency} dotColor={DASHBOARD_CHART_COLORS.calories} />
-        <FooterChip label="Adherence" value={stats.avgAdherence} dotColor={DASHBOARD_CHART_COLORS.protein} />
+        <FooterChip label="Consistency" value={stats.avgConsistency} dotColor={INSIGHTS_CONSISTENCY_COLOR} />
+        <FooterChip label="Adherence" value={stats.avgAdherence} dotColor={INSIGHTS_ADHERENCE_COLOR} />
       </div>
     </Card>
   );

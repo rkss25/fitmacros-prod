@@ -15,11 +15,34 @@ describe('schemaCompatibility', () => {
       unitSystem: 'metric',
       heroWidgets: null,
       highlightWidgets: null,
+      consent: null,
     });
     expect(normalizeUserPreferencesForRead({ unitSystem: 'imperial' })).toEqual({
       unitSystem: 'imperial',
       heroWidgets: null,
       highlightWidgets: null,
+      consent: null,
+    });
+    expect(
+      normalizeUserPreferencesForRead({
+        unitSystem: 'metric',
+        consent: {
+          analytics: true,
+          marketing: false,
+          hasInteracted: true,
+          updatedAt: 123,
+        },
+      })
+    ).toEqual({
+      unitSystem: 'metric',
+      heroWidgets: null,
+      highlightWidgets: null,
+      consent: {
+        analytics: true,
+        marketing: false,
+        hasInteracted: true,
+        updatedAt: 123,
+      },
     });
   });
 
@@ -137,6 +160,7 @@ describe('schemaCompatibility', () => {
       unitSystem: 'imperial',
       heroWidgets: null,
       highlightWidgets: null,
+      consent: null,
     });
     expect(result.profile?.sex).toBe('male');
     expect(result.activeTarget?.targetId).toBe('target_1');
@@ -152,6 +176,7 @@ describe('schemaCompatibility', () => {
 
     expect(result.profile).toBeNull();
     expect(result.preferences.unitSystem).toBe('metric');
+    expect(result.preferences.consent).toBeNull();
     expect(result.activeTarget).toBeNull();
   });
 

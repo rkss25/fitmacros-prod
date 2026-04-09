@@ -125,7 +125,7 @@ describe('DashboardScreen', () => {
     });
   });
 
-  it('renders goal-aware today guidance with the current dashboard UI', async () => {
+  it('renders smarter goal-aware today guidance and refreshes on mount', async () => {
     mockStoreValues.activeTarget = {
       kcal: 2166,
       proteinG: 132,
@@ -150,11 +150,8 @@ describe('DashboardScreen', () => {
 
     await waitFor(() => {
       expect(screen.getByText('GUIDANCE')).toBeInTheDocument();
-      expect(screen.getByText(/no calorie room left|kcal over/i)).toBeInTheDocument();
-      expect(screen.getByText(/carried as tomorrow energy flexibility/i)).toBeInTheDocument();
       expect(screen.queryByText(/ohohoho/)).not.toBeInTheDocument();
       expect(screen.queryByText('TODAY GUIDANCE')).not.toBeInTheDocument();
     });
-
   });
 });

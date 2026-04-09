@@ -78,4 +78,26 @@ describe('consentRuntime', () => {
       updatedAt: null,
     });
   });
+
+  it('hydrates an explicit persisted consent state when provided by the user profile', async () => {
+    const consentRuntime = await import('./consentRuntime');
+
+    const result = consentRuntime.restoreConsentState({
+      analytics: true,
+      marketing: false,
+      hasInteracted: true,
+      updatedAt: 456,
+    });
+
+    expect(result).toEqual({
+      version: 1,
+      necessary: true,
+      analytics: true,
+      marketing: false,
+      hasInteracted: true,
+      updatedAt: 456,
+    });
+    expect(consentRuntime.hasUserMadeConsentDecision()).toBe(true);
+    expect(consentRuntime.canTrackAnalytics()).toBe(true);
+  });
 });

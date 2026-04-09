@@ -94,7 +94,15 @@ describe('firestore rules - user document security', () => {
         displayName: 'Test User',
         photoURL: '',
         onboardingCompleted: false,
-        preferences: { unitSystem: 'metric' },
+        preferences: {
+          unitSystem: 'metric',
+          consent: {
+            analytics: false,
+            marketing: false,
+            hasInteracted: false,
+            updatedAt: null,
+          },
+        },
         autoLog: buildAutoLogState(),
         schemaVersion: 1,
         writeScope: 'user_profile',
@@ -115,7 +123,15 @@ describe('firestore rules - user document security', () => {
         displayName: 'User One',
         photoURL: '',
         onboardingCompleted: false,
-        preferences: { unitSystem: 'metric' },
+        preferences: {
+          unitSystem: 'metric',
+          consent: {
+            analytics: false,
+            marketing: false,
+            hasInteracted: false,
+            updatedAt: null,
+          },
+        },
         autoLog: buildAutoLogState(),
         schemaVersion: 1,
         writeScope: 'user_profile',
@@ -142,7 +158,15 @@ describe('firestore rules - onboarding and target persistence security', () => {
         displayName: 'User One',
         photoURL: '',
         onboardingCompleted: false,
-        preferences: { unitSystem: 'metric' },
+        preferences: {
+          unitSystem: 'metric',
+          consent: {
+            analytics: false,
+            marketing: false,
+            hasInteracted: false,
+            updatedAt: null,
+          },
+        },
         autoLog: buildAutoLogState(),
         schemaVersion: 1,
         writeScope: 'user_profile',
@@ -165,6 +189,57 @@ describe('firestore rules - onboarding and target persistence security', () => {
     );
   });
 
+
+  it('allows the owner to save consent preferences inside the user profile', async () => {
+    const db = authedDb('user1');
+    const userRef = doc(db, 'users/user1');
+
+    await assertSucceeds(
+      setDoc(userRef, {
+        uid: 'user1',
+        email: 'user1@test.com',
+        displayName: 'User One',
+        photoURL: '',
+        onboardingCompleted: true,
+        preferences: {
+          unitSystem: 'metric',
+          consent: {
+            analytics: false,
+            marketing: false,
+            hasInteracted: false,
+            updatedAt: null,
+          },
+        },
+        autoLog: buildAutoLogState(),
+        schemaVersion: 1,
+        writeScope: 'user_profile',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+
+    await assertSucceeds(
+      setDoc(
+        userRef,
+        {
+          preferences: {
+            unitSystem: 'metric',
+            consent: {
+              analytics: true,
+              marketing: false,
+              hasInteracted: true,
+              updatedAt: 123,
+            },
+          },
+          schemaVersion: 1,
+          writeScope: 'user_preferences',
+          updatedAt: new Date(),
+        },
+        { merge: true }
+      )
+    );
+  });
+
   it('denies onboarding completion writes that try to smuggle protected fields', async () => {
     const db = authedDb('user1');
     const userRef = doc(db, 'users/user1');
@@ -176,7 +251,15 @@ describe('firestore rules - onboarding and target persistence security', () => {
         displayName: 'User One',
         photoURL: '',
         onboardingCompleted: false,
-        preferences: { unitSystem: 'metric' },
+        preferences: {
+          unitSystem: 'metric',
+          consent: {
+            analytics: false,
+            marketing: false,
+            hasInteracted: false,
+            updatedAt: null,
+          },
+        },
         autoLog: buildAutoLogState(),
         schemaVersion: 1,
         writeScope: 'user_profile',
@@ -211,7 +294,15 @@ describe('firestore rules - onboarding and target persistence security', () => {
         displayName: 'User One',
         photoURL: '',
         onboardingCompleted: true,
-        preferences: { unitSystem: 'metric' },
+        preferences: {
+          unitSystem: 'metric',
+          consent: {
+            analytics: false,
+            marketing: false,
+            hasInteracted: false,
+            updatedAt: null,
+          },
+        },
         autoLog: buildAutoLogState(),
         schemaVersion: 1,
         writeScope: 'user_profile',
@@ -256,7 +347,15 @@ describe('firestore rules - onboarding and target persistence security', () => {
         displayName: 'User One',
         photoURL: '',
         onboardingCompleted: true,
-        preferences: { unitSystem: 'metric' },
+        preferences: {
+          unitSystem: 'metric',
+          consent: {
+            analytics: false,
+            marketing: false,
+            hasInteracted: false,
+            updatedAt: null,
+          },
+        },
         autoLog: buildAutoLogState(),
         schemaVersion: 1,
         writeScope: 'user_profile',
@@ -361,7 +460,15 @@ describe('firestore rules - template security', () => {
         displayName: 'User One',
         photoURL: '',
         onboardingCompleted: false,
-        preferences: { unitSystem: 'metric' },
+        preferences: {
+          unitSystem: 'metric',
+          consent: {
+            analytics: false,
+            marketing: false,
+            hasInteracted: false,
+            updatedAt: null,
+          },
+        },
         autoLog: buildAutoLogState(),
         schemaVersion: 1,
         writeScope: 'user_profile',
@@ -610,7 +717,15 @@ describe('firestore rules - auto-log security', () => {
         displayName: 'User One',
         photoURL: '',
         onboardingCompleted: false,
-        preferences: { unitSystem: 'metric' },
+        preferences: {
+          unitSystem: 'metric',
+          consent: {
+            analytics: false,
+            marketing: false,
+            hasInteracted: false,
+            updatedAt: null,
+          },
+        },
         autoLog: buildAutoLogState(),
         schemaVersion: 1,
         writeScope: 'user_profile',
@@ -647,7 +762,15 @@ describe('firestore rules - auto-log security', () => {
         displayName: 'User One',
         photoURL: '',
         onboardingCompleted: false,
-        preferences: { unitSystem: 'metric' },
+        preferences: {
+          unitSystem: 'metric',
+          consent: {
+            analytics: false,
+            marketing: false,
+            hasInteracted: false,
+            updatedAt: null,
+          },
+        },
         autoLog: buildAutoLogState(),
         schemaVersion: 1,
         writeScope: 'user_profile',

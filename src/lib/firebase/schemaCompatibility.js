@@ -37,10 +37,27 @@ export function normalizeUserPreferencesForRead(preferences = null) {
       ? value.filter((id) => typeof id === 'string' && id.length > 0)
       : null;
 
+  const normalizeConsent = (value) => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      return null;
+    }
+
+    return {
+      analytics: Boolean(value.analytics),
+      marketing: Boolean(value.marketing),
+      hasInteracted: Boolean(value.hasInteracted),
+      updatedAt:
+        typeof value.updatedAt === 'number' && Number.isFinite(value.updatedAt)
+          ? Math.round(value.updatedAt)
+          : null,
+    };
+  };
+
   return {
     unitSystem,
     heroWidgets: normalizeWidgetIds(preferences?.heroWidgets),
     highlightWidgets: normalizeWidgetIds(preferences?.highlightWidgets),
+    consent: normalizeConsent(preferences?.consent),
   };
 }
 
