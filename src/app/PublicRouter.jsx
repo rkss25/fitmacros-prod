@@ -85,7 +85,7 @@ function renderPublicContent({
   const infoPage = screenKey ? getPublicInfoPage(screenKey) : null;
 
   if (infoPage) {
-    return <InfoPageScreen page={infoPage} />;
+    return <InfoPageScreen page={infoPage} onNavigate={navigatePublicScreen} pathname={`/${screenKey}`} />;
   }
 
   if (screenKey === 'features') {

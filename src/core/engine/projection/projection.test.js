@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { buildProjectionTradeoffOwner } from '../brainKernel/tradeoffScoring';
 import {
   buildEngineProjectionAdaptiveRecommendation,
   buildEngineProjectionAppliedMacroPlan,
@@ -510,9 +511,9 @@ describe('engine projection deterministic setup', () => {
     });
 
     expect(insights[0].title).toBe('Scenario read');
-    expect(insights.some((item) => item.title === 'Target date' && item.tone === 'warning')).toBe(true);
-    expect(insights.some((item) => item.title === 'Protein quality' && item.tone === 'warning')).toBe(true);
-    expect(insights.some((item) => item.title === 'Plateau watch')).toBe(true);
+    expect(insights.some((item) => item.title === 'Projection outlook' && item.tone === 'warning')).toBe(true);
+    expect(insights.some((item) => item.title === 'Macro support' && item.tone === 'warning')).toBe(true);
+    expect(insights.some((item) => item.title === 'Trade-off')).toBe(true);
 
     const chart = buildEngineProjectionChartPayload({
       realisticTrack: {
@@ -545,6 +546,71 @@ describe('engine projection deterministic setup', () => {
     });
     expect(chart.yMin).toBeLessThanOrEqual(74);
     expect(chart.yMax).toBeGreaterThanOrEqual(80);
+  });
+
+  it('keeps scenario read first while merging overlapping projection stories into owner cards', () => {
+    const insights = buildEngineProjectionInsights({
+      inputs: {
+        goal: 'cut',
+        targetWeightKg: 74,
+        targetDate: '2026-07-01',
+        planningMode: 'targetDate',
+        horizonWeeks: 12,
+        calorieBias: 4,
+      },
+      macroPlan: {
+        proteinAdequacyScore: 0.68,
+        proteinPerKg: 1.3,
+        fatLowRisk: true,
+        fatG: 35,
+        fatPct: 17,
+        carbLowRisk: true,
+        carbsPerKg: 1.1,
+      },
+      realisticTrack: {
+        averageWeeklyChange: -0.28,
+        effectiveConsistency: 0.8,
+        goalLikelyReached: false,
+        weeksToGoal: null,
+      },
+      plateau: {
+        label: 'High plateau risk',
+        reasons: ['Recovery is slipping and consistency is fragile.'],
+      },
+      adaptiveRecommendation: {
+        projectedMissKg: 1.6,
+        deltaFromCurrent: -120,
+        timelineLabel: 'moderate',
+        recommendedCalories: 2100,
+        macroAdjustmentSummary: 'Move protein higher and keep fat safer.',
+      },
+      targetDatePlan: {
+        requiredCalories: 2050,
+        realismLabel: 'Aggressive',
+        detail: 'The date is possible, but the calorie target is assertive.',
+      },
+      sensitivities: [
+        {},
+        {},
+        { label: 'Adding 10% more consistency', impact: 'Cuts about 2 weeks from goal' },
+      ],
+    });
+
+    expect(insights.map((item) => item.title)).toEqual([
+      'Scenario read',
+      'Projection outlook',
+      'Macro support',
+      'Trade-off',
+    ]);
+    expect(insights[1].body).toContain('2050 kcal/day');
+    expect(insights[1].body).toContain('miss the target');
+    expect(insights[1].body).toContain('2100 kcal/day');
+    expect(insights[1].body).toMatch(/supports this direction|highly certain|directionally useful/i);
+    expect(insights[2].body).toContain('Protein is below the preferred range');
+    expect(insights[2].body).toContain('Fat is running low');
+    expect(insights[2].body).toContain('Carbs are relatively low');
+    expect(insights[3].body).toContain('Recovery is slipping');
+    expect(insights[3].body).toContain('Adding 10% more consistency');
   });
 
   it('builds deterministic projection analysis helpers in engine', () => {
@@ -777,5 +843,57 @@ describe('engine projection deterministic setup', () => {
     expect(result.timelineLabel).toBeTruthy();
     expect(result.suggestedMacros.proteinG).toBeGreaterThan(0);
     expect(result.macroAdjustmentSummary).toContain('Move protein closer');
+  });
+});
+  it('uses harmony wording so fragile scenarios sound strategically fragile', () => {
+    const insights = buildEngineProjectionInsights({
+      inputs: {
+        goal: 'cut',
+        calories: 1600,
+        targetWeightKg: 72,
+        targetDate: '2026-06-01',
+        planningMode: 'targetDate',
+        horizonWeeks: 12,
+        calorieBias: 0,
+      },
+      macroPlan: {
+        proteinG: 140,
+        carbsG: 120,
+        fatG: 38,
+        proteinPerKg: 1.4,
+        proteinAdequacyScore: 0.7,
+        fatLowRisk: true,
+        fatPct: 18,
+        carbLowRisk: false,
+        carbsPerKg: 1.2,
+      },
+      realisticTrack: { goalLikelyReached: false, averageWeeklyChange: -0.3, effectiveConsistency: 0.74, weeksToGoal: null },
+      plateau: { label: 'High plateau risk', reasons: ['The setup is vulnerable to adherence slips under this calorie level.'] },
+      adaptiveRecommendation: { projectedMissKg: 2.1, deltaFromCurrent: 0, timelineLabel: 'on-target', recommendedCalories: 1600, macroAdjustmentSummary: 'Protein should stay higher.' },
+      targetDatePlan: { requiredCalories: 1500, detail: 'That is a very tight target-date setup.', realismLabel: 'Very aggressive' },
+      sensitivities: [{}, {}, { label: 'Execution sensitivity:', impact: 'High' }],
+      historyDays: [
+        { dayId: '2026-04-01', totals: { kcal: 2300, proteinG: 175, carbsG: 90, fatG: 70 } },
+        { dayId: '2026-04-03', totals: { kcal: 2250, proteinG: 168, carbsG: 95, fatG: 68 } },
+      ],
+    });
+    const outlook = insights.find((item) => item.title === 'Projection outlook');
+    expect(outlook.body).toMatch(/strategically fragile|slightly fragile/i);
+  });
+
+
+
+describe('brain kernel trade-off scoring', () => {
+  it('builds the same projection trade-off owner story through the shared kernel helper', () => {
+    expect(buildProjectionTradeoffOwner({
+      plateau: { label: 'High plateau risk', reasons: ['The setup is vulnerable to adherence slips under this calorie level.'] },
+      sensitivities: [{}, {}, { label: 'Execution sensitivity:', impact: 'High' }],
+      harmonySentence: 'That keeps the scenario technically workable, but still slightly fragile in practice.',
+    })).toEqual({
+      title: 'Trade-off',
+      tone: 'warning',
+      body: 'The setup is vulnerable to adherence slips under this calorie level. Execution sensitivity: high In many cases, better execution beats an overly aggressive calorie target. That keeps the scenario technically workable, but still slightly fragile in practice.',
+      rank: 80,
+    });
   });
 });

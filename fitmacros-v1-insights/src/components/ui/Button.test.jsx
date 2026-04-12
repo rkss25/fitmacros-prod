@@ -1,0 +1,64 @@
+import React from 'react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+
+import Button from './Button';
+
+describe('Button', () => {
+  it('renders children text', () => {
+    render(React.createElement(Button, { onClick: vi.fn() }, 'Save'));
+
+    expect(screen.getByText('Save')).toBeInTheDocument();
+  });
+
+  it('calls onClick when clicked', () => {
+    const handleClick = vi.fn();
+    render(React.createElement(Button, { onClick: handleClick }, 'Save'));
+
+    fireEvent.click(screen.getByText('Save'));
+    expect(handleClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not call onClick when disabled', () => {
+    const handleClick = vi.fn();
+    render(
+      React.createElement(Button, { onClick: handleClick, disabled: true }, 'Save')
+    );
+
+    fireEvent.click(screen.getByText('Save'));
+    expect(handleClick).not.toHaveBeenCalled();
+  });
+
+  it('renders as type="button" by default', () => {
+    render(React.createElement(Button, { onClick: vi.fn() }, 'Save'));
+
+    const button = screen.getByText('Save').closest('button');
+    expect(button).toHaveAttribute('type', 'button');
+  });
+
+  it('applies fullWidth style when prop is true', () => {
+    render(
+      React.createElement(Button, { onClick: vi.fn(), fullWidth: true }, 'Save')
+    );
+
+    const button = screen.getByText('Save').closest('button');
+    expect(button.style.width).toBe('100%');
+  });
+
+  it('applies disabled styling when disabled', () => {
+    render(
+      React.createElement(Button, { onClick: vi.fn(), disabled: true }, 'Save')
+    );
+
+    const button = screen.getByText('Save').closest('button');
+    expect(button).toBeDisabled();
+  });
+
+  it('renders with title attribute when provided', () => {
+    render(
+      React.createElement(Button, { onClick: vi.fn(), title: 'Save entry' }, 'Save')
+    );
+
+    expect(screen.getByTitle('Save entry')).toBeInTheDocument();
+  });
+});

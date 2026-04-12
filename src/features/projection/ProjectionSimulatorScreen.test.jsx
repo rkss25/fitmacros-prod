@@ -14,6 +14,10 @@ vi.mock('../../stores/profileStore.selectors', () => ({
   }),
 }));
 
+vi.mock('../../stores/dailyLogStore.selectors', () => ({
+  useHistoryDays: () => [],
+}));
+
 vi.mock('./components/ProjectionStickySummary', () => ({
   default: () => <div>projection-summary</div>,
 }));

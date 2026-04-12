@@ -14,10 +14,16 @@ export const CALORIE_FLOORS = {
 export const CALORIE_HARD_MIN = 800;
 export const CALORIE_SURPLUS_CAP_DELTA = 1000;
 
-export const GOAL_CALORIE_ADJUSTMENTS = {
-  cut: -300,
+export const GOAL_CALORIE_ADJUSTMENT_RATES = {
+  cut: -0.12,
   maintain: 0,
-  gain: 250,
+  gain: 0.08,
+};
+
+export const GOAL_CALORIE_ADJUSTMENT_BOUNDS = {
+  cut: { min: 250, max: 500 },
+  maintain: { min: 0, max: 0 },
+  gain: { min: 150, max: 300 },
 };
 
 export const PROTEIN_FACTORS = {
@@ -42,6 +48,12 @@ export const FAT_MIN_ABSOLUTE_G = 35;
 export const FAT_MIN_KCAL_PERCENT = 0.2;
 export const FAT_PREFERRED_MAX_PERCENT = 0.35;
 export const CARB_FLOOR_G = 50;
+export const CARB_MIN_G_PER_KG = {
+  cut: 0.8,
+  maintain: 1.0,
+  gain: 1.2,
+};
+export const CARB_FLOOR_MAX_G = 140;
 export const CARB_PREFERRED_MAX_PERCENT = 0.6;
 
 export const ALIGNMENT_THRESHOLDS = {

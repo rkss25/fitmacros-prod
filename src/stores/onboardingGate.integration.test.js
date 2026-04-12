@@ -227,5 +227,5 @@ describe('onboardingGate.integration', () => {
       { timeout: 10000 }
     );
     expect(screen.queryByText('Onboarding flow ready')).not.toBeInTheDocument();
-  });
+  }, 15000);
 });

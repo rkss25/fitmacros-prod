@@ -4,9 +4,13 @@ const { defineSecret } = require('firebase-functions/params');
 const logger = require('firebase-functions/logger');
 const Stripe = require('stripe');
 
+const { resendApiKeySecret } = require('./resendHelpers');
+const { parseAllowedOrigins, applySubmissionCors, enforceSubmissionGuards } = require('./submissionSecurityHelpers');
+const { validateContactPayload, deliverContactSubmission } = require('./contactSubmissionHelpers');
+const { validateFeedbackPayload, deliverFeedbackSubmission } = require('./feedbackSubmissionHelpers');
+
 const {
   normalizeOrigin,
-  parseAllowedOrigins,
   isAllowedOrigin,
   validateReturnOrigin,
   buildCheckoutSessionParams,
@@ -743,6 +747,81 @@ exports.stripeWebhook = onRequest(
         message: error?.message || '',
       });
       res.status(500).send('Webhook processing failed.');
+    }
+  }
+);
+
+
+function readPublicSubmissionConfig() {
+  return {
+    allowedOrigins: parseAllowedOrigins(process.env.PUBLIC_ALLOWED_ORIGINS),
+  };
+}
+
+async function verifyBearerToken(req) {
+  const header = String(req.headers.authorization || '');
+  if (!header.startsWith('Bearer ')) {
+    throw new Error('Missing bearer token.');
+  }
+  const token = header.slice('Bearer '.length).trim();
+  if (!token) {
+    throw new Error('Missing bearer token.');
+  }
+  return admin.auth().verifyIdToken(token);
+}
+
+exports.submitContactInquiry = onRequest(
+  { region: REGION, secrets: [resendApiKeySecret] },
+  async (req, res) => {
+    const { allowedOrigins } = readPublicSubmissionConfig();
+    applySubmissionCors(req, res, allowedOrigins);
+    if (!enforceSubmissionGuards({ req, res, body: req.body, allowedOrigins, rateKey: `contact:${req.ip || 'unknown'}` })) {
+      return;
+    }
+    const validated = validateContactPayload(req.body || {});
+    if (validated.error) {
+      res.status(400).json({ error: validated.error });
+      return;
+    }
+    try {
+      await deliverContactSubmission(validated.value, {
+        route: '/contact',
+        userAgent: String(req.headers['user-agent'] || '').trim(),
+      });
+      res.status(200).json({ message: 'Contact inquiry sent.' });
+    } catch (error) {
+      logger.error('contact_submission_failed', { message: error?.message || '' });
+      res.status(500).json({ error: 'Unable to send your message right now.' });
+    }
+  }
+);
+
+exports.submitFeedback = onRequest(
+  { region: REGION, secrets: [resendApiKeySecret] },
+  async (req, res) => {
+    const { allowedOrigins } = readPublicSubmissionConfig();
+    applySubmissionCors(req, res, allowedOrigins);
+    if (!enforceSubmissionGuards({ req, res, body: req.body, allowedOrigins, rateKey: `feedback:${req.ip || 'unknown'}` })) {
+      return;
+    }
+    let authToken;
+    try {
+      authToken = await verifyBearerToken(req);
+    } catch {
+      res.status(401).json({ error: 'You must be signed in to send product feedback.' });
+      return;
+    }
+    const validated = validateFeedbackPayload(req.body || {});
+    if (validated.error) {
+      res.status(400).json({ error: validated.error });
+      return;
+    }
+    try {
+      await deliverFeedbackSubmission(validated.value, { uid: authToken.uid, email: authToken.email || '' });
+      res.status(200).json({ message: 'Feedback sent.' });
+    } catch (error) {
+      logger.error('feedback_submission_failed', { message: error?.message || '', uid: authToken.uid || '' });
+      res.status(500).json({ error: 'Unable to send your feedback right now.' });
     }
   }
 );

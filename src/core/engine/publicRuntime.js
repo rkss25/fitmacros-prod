@@ -3,8 +3,8 @@ import { analyzeInsightsSurface, analyzeTodaySurface, buildEngineProjectionGuida
 
 export { runCoreEngine };
 
-export function runProjectionGuidanceEngine({ scenario = {}, savedProfile = {}, todayKey } = {}) {
-  const input = buildEngineProjectionGuidanceInput({ scenario, savedProfile, todayKey });
+export function runProjectionGuidanceEngine({ scenario = {}, savedProfile = {}, historyDays = [], todayKey } = {}) {
+  const input = buildEngineProjectionGuidanceInput({ scenario, savedProfile, todayKey, historyDays });
   return runCoreEngine(input);
 }
 

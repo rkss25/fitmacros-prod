@@ -3,190 +3,292 @@ export const infoPages = {
     eyebrow: 'Company',
     title: 'About fitmacros',
     description:
-      'fitmacros is built for people who want macro tracking to stay clear, consistent, and practical instead of bloated.',
+      'fitmacros is being built around a simple belief: macro tracking should feel deliberate, dependable, and much less chaotic than most nutrition apps make it.',
     sections: [
       {
         title: 'What fitmacros is for',
-        body: 'fitmacros is a macro-tracking product designed around repeatable eating patterns, reusable meals, practical targets, and a cleaner daily workflow. The goal is to help users stay consistent without adding friction to every meal log.',
+        body: 'Many nutrition apps are designed around breadth first: more database entries, more content, more tabs, more prompts, more extras. fitmacros is taking a different path. The product exists for people who want a tighter macro-tracking workflow built around their own meals, their own targets, and a clearer view of adherence over time.',
       },
       {
-        title: 'Product philosophy',
-        body: 'We believe nutrition tools should feel lightweight and trustworthy. That means fewer distractions, clearer data, and product decisions that prioritize long-term usability over feature clutter.',
+        title: 'The product philosophy',
+        body: 'fitmacros is intentionally not trying to be everything at once. The aim is to keep logging cleaner, keep saved meals genuinely useful, keep analysis readable, and make premium features feel like deeper value rather than artificial gating. The best version of the product should help users think more clearly about their eating pattern without overwhelming them with product noise.',
+        bullets: [
+          'Clarity over clutter',
+          'Repeatability over novelty',
+          'Useful interpretation over dashboard theater',
+          'A free core that is genuinely usable',
+        ],
       },
       {
-        title: 'Where we are today',
-        body: 'fitmacros is being launched in a focused web-first phase. We are improving the product carefully, with an emphasis on reliability, billing safety, and launch-quality operations before broader expansion.',
+        title: 'What fitmacros is especially good for',
+        body: 'fitmacros works best for people who eat from a somewhat known set of foods and want those repeat decisions to become easier over time. If you meal prep, cycle through familiar breakfasts and lunches, track with a gym goal in mind, or care about hitting protein and keeping macros balanced, the product is being shaped for that kind of real-life use.',
+      },
+      {
+        title: 'How the product is being built',
+        body: 'fitmacros is in a focused web-first phase. The current direction is to strengthen reliability, improve public trust and support paths, and keep the product architecture clean before broadening the surface area. That means more disciplined iteration, fewer throwaway features, and a stronger emphasis on what actually improves daily use.',
       },
     ],
   },
   contact: {
+    key: 'contact',
     eyebrow: 'Company',
-    title: 'Contact Us',
+    title: 'Contact fitmacros',
     description:
-      'Use the right channel for support, product questions, account concerns, or business inquiries.',
+      'Contact is for structured business, account, billing, or company inquiries. It is not meant to be a catch-all inbox for every type of product request.',
     sections: [
       {
-        title: 'Support requests',
-        body: 'For account issues, billing questions, entitlement problems, or troubleshooting, use the Support Center so your request includes enough context for follow-up.',
+        title: 'Use Contact for the right kinds of requests',
+        body: 'Contact is the right place for business inquiries, partnership discussions, press or media requests, general company questions, and account or billing matters that need a human response. Keeping Contact structured helps fitmacros respond more cleanly and keeps the inbox useful instead of turning it into a noisy support pile.',
+        bullets: [
+          'Billing or account questions that need review',
+          'Business or partnership outreach',
+          'Press or media requests',
+          'General company inquiries',
+        ],
       },
       {
-        title: 'Product and partnership inquiries',
-        body: 'For product feedback, collaboration discussions, or general business outreach, contact the fitmacros team through the official channels provided in the Support Center.',
+        title: 'What does not belong here',
+        body: 'Feature ideas, product suggestions, UX opinions, and general app improvement feedback should go through Feedback, not Contact. Troubleshooting should start in the Support Center and Troubleshooting pages first so the issue can be narrowed down properly before escalation.',
       },
       {
-        title: 'Response expectations',
-        body: 'We aim to respond as quickly as practical, but response times can vary depending on launch stage, support volume, weekends, and the complexity of the issue.',
+        title: 'How to get a faster, better response',
+        body: 'The more specific your message, the more useful the response can be. Include the core topic, the account email if you are an existing user, what happened, and what outcome you are trying to resolve. Good support starts with good context.',
       },
     ],
   },
   support: {
     eyebrow: 'Help',
     title: 'Support Center',
-    description: 'Start here for account, billing, product, and troubleshooting help.',
+    description:
+      'Support Center is the help hub for fitmacros. Start here when you are not sure where to go, then use the path that best matches the issue you are dealing with.',
     sections: [
       {
-        title: 'Before contacting support',
-        body: 'Prepare the basics: the issue you saw, what screen you were on, what you expected to happen, and whether the issue is reproducible after refresh or relogin.',
+        title: 'Start with the fastest path',
+        body: 'Not every issue needs a message to support. Some questions are answered quickly in FAQ. Some problems are best handled through Troubleshooting. Some are simply status issues that need acknowledgment rather than a long back-and-forth. Support Center is here to route you correctly before you lose time.',
+        bullets: [
+          'FAQ for quick product and account answers',
+          'Troubleshooting for step-by-step known issue recovery',
+          'Status for current service health and incident notes',
+          'Contact for billing, account, business, and company inquiries',
+          'Feedback for product ideas, UX comments, and bug reports from signed-in users',
+        ],
       },
       {
-        title: 'Best issues to report',
-        body: 'Support is most effective when reporting login problems, billing and premium access issues, broken flows, data-sync questions, or repeatable errors that affect tracking accuracy or trust.',
+        title: 'When to use FAQ first',
+        body: 'If your question is about what fitmacros is, how free versus premium works, what onboarding expects, what browser support looks like, or how templates and premium state generally work, FAQ is usually the fastest answer.',
       },
       {
-        title: 'What to include',
-        body: 'Include the device/browser, whether you are on free or premium, a short description of the problem, and any screenshots or timestamps that help identify the event.',
+        title: 'When to use Troubleshooting first',
+        body: 'If something feels stuck, missing, out of sync, or sign-in is behaving strangely, Troubleshooting is usually the better first stop. It is designed around actual launch-relevant issues and practical recovery steps rather than generic advice.',
+      },
+      {
+        title: 'When to escalate',
+        body: 'Escalate when you have tried the relevant checks, the issue still persists, and you can describe what screen you were on, what you expected, and what actually happened. That kind of context is what turns support into something useful instead of slow guesswork.',
       },
     ],
   },
   careers: {
     eyebrow: 'Company',
     title: 'Careers',
-    description: 'fitmacros is still in an early focused stage, so hiring needs may evolve over time.',
+    description:
+      'fitmacros is still early, so hiring will stay deliberate and tied to real product needs rather than vanity growth.',
     sections: [
       {
-        title: 'Current status',
-        body: 'We are not treating fitmacros like a large company site with broad hiring funnels. Team growth will stay deliberate and tied to actual product needs and operating maturity.',
+        title: 'Current hiring status',
+        body: 'fitmacros is not running a broad public hiring program right now. The priority is product maturity, reliability, and measured growth rather than building the appearance of a large company before the product has earned it.',
       },
       {
-        title: 'Future opportunities',
-        body: 'As the product grows, roles may open in engineering, product, design, support, partnerships, or growth. Any official openings will be shared through company channels when they exist.',
+        title: 'What fitmacros values',
+        body: 'When hiring eventually expands, the strongest fit will likely be people who care about product clarity, careful engineering, thoughtful design, and building tools that stay useful over time instead of chasing feature noise.',
       },
       {
-        title: 'General interest',
-        body: 'If you want to express interest in future opportunities, use the contact path provided through company or support channels and keep the message concise and relevant.',
+        title: 'Future interest',
+        body: 'If you want to express interest for future opportunities, keep it concise and relevant. fitmacros is more interested in depth, product thinking, and real alignment than broad generic outreach.',
       },
     ],
   },
   faq: {
     eyebrow: 'Help',
     title: 'Frequently Asked Questions',
-    description: 'Quick answers to the most common questions about fitmacros.',
+    description:
+      'FAQ is for quick answers. It should help you understand the product, the account model, and the current shape of fitmacros without sending you into a long support loop.',
     sections: [
       {
-        title: 'Do I need premium to use fitmacros?',
-        body: 'No. fitmacros is designed to provide a useful free core experience, with premium unlocking broader workflows and higher-value convenience features.',
+        title: 'What is fitmacros?',
+        body: 'fitmacros is a macro-tracking product built around a cleaner workflow. It is designed for people who want to log their own meals, reuse what they eat often, stay close to calorie and macro targets, and understand their patterns without dealing with the clutter common in broader calorie apps.',
       },
       {
-        title: 'Does fitmacros give medical advice?',
-        body: 'No. fitmacros is a planning and tracking tool. It does not replace medical, dietetic, or professional healthcare guidance.',
+        title: 'Do I need Premium to use fitmacros?',
+        body: 'No. fitmacros is meant to have a genuinely usable free core. Premium is there for users who want deeper planning, richer history, stronger insights, and fewer workflow limits once the product is already part of their routine.',
       },
       {
-        title: 'What if premium does not appear after checkout?',
-        body: 'Premium access can take a short moment to sync. If it does not update after a brief wait and refresh, contact support with the purchase context so the entitlement state can be reviewed.',
+        title: 'How is fitmacros different from a giant food-database app?',
+        body: 'The main difference is product philosophy. fitmacros is not trying to optimize for the biggest searchable food catalog or the fastest barcode-first experience at all costs. It is being built around deliberate logging, reusable meals, macro clarity, and higher trust in the meals and entries you keep using repeatedly.',
+      },
+      {
+        title: 'Who is fitmacros best for?',
+        body: 'It is especially good for people who already have some structure in how they eat: meal preppers, gym-focused users, people tracking protein closely, and users who tend to rotate through familiar meals rather than searching for something completely new every time.',
+      },
+      {
+        title: 'How do templates work?',
+        body: 'Templates let you save meals or repeat food combinations so logging becomes faster over time. They are one of the main ways fitmacros turns consistency into convenience instead of making repeated eating patterns feel like repeated admin work.',
+      },
+      {
+        title: 'What does Premium add?',
+        body: 'Premium is intended to add deeper tools rather than basic access. Depending on the current release, that can include projection-style planning, broader history access, richer insight tooling, more saved workflows, and convenience features for people who track more seriously or more often.',
+      },
+      {
+        title: 'How do I sign in?',
+        body: 'At launch, fitmacros uses Google sign-in. That helps keep account access simpler and lets your data stay attached to a consistent authenticated account rather than a fragile local-only state.',
+      },
+      {
+        title: 'What if my Premium status or billing state looks wrong?',
+        body: 'First check the Status and Troubleshooting pages. If the issue still looks wrong after a short wait or refresh, use Contact with the relevant billing or account details so the case can be reviewed properly.',
+      },
+      {
+        title: 'What if data looks delayed or out of sync?',
+        body: 'Start with Troubleshooting. Refresh, sign in again if needed, and check whether the issue is isolated to one screen or affecting multiple parts of the product. If it persists, include that context when you escalate.',
+      },
+      {
+        title: 'Does fitmacros replace medical, nutrition, or coaching advice?',
+        body: 'No. fitmacros is a tracking and planning tool. It can help you stay organized and more aware of your pattern, but it does not replace individualized medical, nutritional, or coaching guidance.',
+      },
+      {
+        title: 'Where should I send product ideas or bug feedback?',
+        body: 'Use Feedback. fitmacros prefers product feedback from signed-in users because account-linked feedback is easier to trust, interpret, and act on than anonymous inbox noise.',
+      },
+      {
+        title: 'Where should I get help if I am not sure where to start?',
+        body: 'Use Support Center. It is the routing page for FAQ, Troubleshooting, Status, Contact, and Feedback and is the best starting point when you are unsure which path fits your issue.',
       },
     ],
   },
   troubleshooting: {
     eyebrow: 'Help',
     title: 'Troubleshooting',
-    description: 'Start with these steps before reporting a product problem.',
+    description:
+      'Troubleshooting is for known issue patterns and practical recovery steps. Use it before escalating so simple problems can be resolved faster.',
     sections: [
       {
-        title: 'General recovery steps',
-        body: 'Refresh the app, sign out and back in, confirm you are on a supported browser, and retry the action once network connectivity is stable.',
+        title: 'Google sign-in is not completing',
+        body: 'If the Google sign-in flow opens but does not complete, check whether the browser blocked the popup, whether a previous sign-in tab is still open, and whether you are signed into the Google account you expected to use. Retry after closing duplicate login windows and refreshing the page.',
+        bullets: [
+          'Allow popups for the fitmacros site if your browser blocks them',
+          'Close duplicate Google auth windows or stale login tabs',
+          'Retry after a clean refresh',
+          'Escalate if the sign-in repeatedly fails after the popup completes',
+        ],
       },
       {
-        title: 'Billing and premium issues',
-        body: 'If checkout completed but premium is not active, wait briefly for sync, refresh, and re-check the account state. If the issue continues, contact support with the billing context.',
+        title: 'Safari or browser popup restrictions are interfering with sign-in',
+        body: 'Safari and some privacy-focused browser setups can block popup-based flows more aggressively. If the sign-in window closes unexpectedly or never opens correctly, check popup settings, cross-site restrictions, and whether content blockers are interrupting the login flow.',
+        bullets: [
+          'Temporarily disable aggressive popup or content blocking for fitmacros',
+          'Retry in a clean tab rather than a stale session',
+          'Check whether the issue is Safari-specific by testing another supported browser',
+        ],
       },
       {
-        title: 'When to report immediately',
-        body: 'Report issues immediately if entries are missing unexpectedly, premium access disappears incorrectly, or a repeatable flow blocks core tracking activity.',
+        title: 'Premium access or billing state looks stale',
+        body: 'After checkout, entitlement state can sometimes take a short period to catch up. Refresh once, wait briefly, and check whether the status resolves. If it still looks wrong, use Contact and include the account email, what plan you expected, and what the app is currently showing.',
+      },
+      {
+        title: 'A saved entry, history update, or recent data change is not showing yet',
+        body: 'First check whether the issue is only on one screen or across multiple areas. Refresh the page and confirm you are signed into the expected account. If the missing state still does not appear, note the approximate time of the change and the screen where it should be visible before contacting support.',
+      },
+      {
+        title: 'The app looks stale after refresh or session changes',
+        body: 'A stale browser session, old tab state, or interrupted auth transition can sometimes make the app look partially out of date. A clean refresh and new login session often resolves this quickly. If it does not, include the exact path and behavior when you escalate.',
+      },
+      {
+        title: 'General recovery steps before escalation',
+        bullets: [
+          'Refresh the page once before assuming the state is permanent',
+          'Confirm you are signed into the correct account',
+          'Check Status in case a broader incident is already being tracked',
+          'Gather the screen name, time, and expected result before reporting the issue',
+        ],
       },
     ],
   },
-  'delete-account': {
+  deleteAccount: {
     eyebrow: 'Help',
-    title: 'Delete Account',
+    title: 'Delete account',
     description:
-      'Account deletion is a sensitive action and may affect saved history, profile settings, and premium state.',
+      'Delete Account explains how deletion requests should be handled and what to review before you ask fitmacros to remove an account.',
     sections: [
       {
-        title: 'Before deleting',
-        body: 'Review whether you still need your log history, saved meals, profile setup, or subscription context. Deletion may remove access to data that cannot be restored automatically.',
+        title: 'Review the implications first',
+        body: 'Deleting an account can affect access to your saved history, meal templates, account-linked settings, and premium-related records. Before making the request, review whether you still need any of that information and whether there are open billing or support matters that should be resolved first.',
       },
       {
-        title: 'How to request deletion',
-        body: 'Use the official support path and clearly state that you are requesting account deletion. Include enough identity context for the request to be verified safely.',
+        title: 'Use the correct support path',
+        body: 'If you want to request account deletion, use Contact or the relevant support path and state clearly that the request is for account deletion. fitmacros may need enough identifying information to verify that the request actually belongs to the account owner before any action is taken.',
       },
       {
-        title: 'After deletion',
-        body: 'Deletion may affect stored profile data, history, entitlements, and other account-linked records according to the product’s current retention and deletion policy.',
+        title: 'What to expect after the request',
+        body: 'Deletion handling may involve operational, legal, security, and billing checks. That means the process may not always be instant. fitmacros may confirm account ownership, explain the expected timing, and clarify what data can or cannot be retained for lawful operational reasons.',
       },
     ],
   },
   status: {
     eyebrow: 'Help',
-    title: 'Status',
+    title: 'Service status',
     description:
-      'Use this page to understand whether fitmacros is operating normally or whether there is a known incident.',
+      'Status is the public place for current service health, recent incident notes, and honest communication when something is degraded or being investigated.',
+    status: {
+      state: 'All systems operational',
+      lastUpdated: 'auto',
+      summary:
+        'fitmacros is operating normally. Sign-in, data sync, billing, and all core features are functioning as expected. If something feels wrong on your end, check Troubleshooting first.',
+      areas: [],
+    },
     sections: [
       {
-        title: 'Normal operation',
-        body: 'If there are no known incidents, core flows such as login, logging, templates, history, billing, and premium sync should operate normally.',
+        title: 'Current status model',
+        body: 'fitmacros is keeping status deliberately simple in this phase. Rather than pretending to operate a large external status platform, this page is meant to communicate the current state clearly and honestly: all systems operational, investigating an issue, degraded performance, partial outage, or resolved and monitoring.',
       },
       {
-        title: 'Known incidents',
-        body: 'If an incident exists, this page should summarize the affected area, what users may notice, and whether a workaround is available while remediation is in progress.',
+        title: 'What this page is for',
+        body: 'Use Status when something feels broader than your own account or browser session. If sign-in, billing sync, or general product availability appears unusually unreliable, this page should tell you whether a known issue is already being tracked.',
       },
       {
-        title: 'When to escalate',
-        body: 'If the app appears unavailable or premium access is incorrect and there is no visible status note, use support with as much detail as possible.',
+        title: 'What this page is not for',
+        body: 'Status is not a substitute for Contact, Feedback, or Troubleshooting. It is there to answer a narrower question: is fitmacros operating normally right now, and if not, what is being communicated publicly about it?',
+      },
+      {
+        title: 'Manual updates are intentional',
+        body: 'In this launch phase, manual status updates are acceptable. Honest, timely manual communication is better than fake operational complexity that looks impressive but is not actually maintained.',
       },
     ],
   },
   feedback: {
+    key: 'feedback',
     eyebrow: 'Company',
     title: 'Feedback',
-    description: 'Thoughtful feedback helps shape fitmacros without bloating the product.',
-    sections: [
-      {
-        title: 'Useful feedback',
-        body: 'The most useful feedback is specific: what you were trying to do, what felt confusing or unnecessary, and what would make the workflow more reliable or easier to repeat.',
-      },
-      {
-        title: 'What we prioritize',
-        body: 'We prioritize changes that improve clarity, consistency, repeatability, and trust in the core product. We are cautious about adding complexity that weakens the clean macro-tracking experience.',
-      },
-    ],
-  },
-  cookies: {
-    eyebrow: 'Privacy',
-    title: 'Cookie Preferences',
     description:
-      'fitmacros may use storage and technical preferences needed to support the web experience.',
+      'Feedback is for product improvement: feature requests, UX observations, bug reports, and suggestions that can help fitmacros become better over time.',
     sections: [
       {
-        title: 'Necessary storage',
-        body: 'fitmacros always keeps necessary storage enabled so authentication continuity, premium state, interface preferences, and core product flows can operate reliably.',
+        title: 'Why Feedback is separate from Contact',
+        body: 'fitmacros treats product feedback differently from account, billing, and business inquiries. That separation keeps Feedback focused on product signal instead of burying it inside a mixed inbox. It also makes it easier to distinguish a genuine product issue from a general company request.',
       },
       {
-        title: 'Analytics controls',
-        body: 'Non-essential analytics stays off until you explicitly allow it. Once enabled, analytics may measure route activity and feature usage so fitmacros can improve product quality responsibly.',
+        title: 'Why account-linked feedback is preferred',
+        body: 'Authenticated feedback is more useful. It provides stronger trust, better context, and makes it easier to understand what part of the product the user is actually talking about. That is why fitmacros prefers signed-in feedback for feature requests, bug reports, and UX feedback instead of defaulting to anonymous submissions.',
       },
       {
-        title: 'How to change your choice',
-        body: 'You can reopen Cookie Preferences later from the More screen inside the app. Changes apply to future analytics decisions from that point onward.',
+        title: 'What belongs here',
+        bullets: [
+          'Feature requests',
+          'Bug reports tied to real product use',
+          'UX feedback about friction, confusion, or workflow problems',
+          'Product suggestions that improve the macro-tracking experience',
+        ],
+      },
+      {
+        title: 'What does not belong here',
+        body: 'Billing problems, partnership outreach, press requests, and general account handling should go through Contact. Feedback is for improving the product itself, not for replacing the rest of the support structure.',
       },
     ],
   },
@@ -199,8 +301,7 @@ export const publicPathToInfoPageKey = {
   '/careers': 'careers',
   '/faq': 'faq',
   '/troubleshooting': 'troubleshooting',
-  '/delete-account': 'delete-account',
+  '/delete-account': 'deleteAccount',
   '/status': 'status',
   '/feedback': 'feedback',
-  '/cookies': 'cookies',
 };

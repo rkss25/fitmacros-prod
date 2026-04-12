@@ -1,0 +1,109 @@
+export {
+  computeEnginePhysiology,
+  computeEngineBmr,
+  computeEngineTdee,
+  getEngineActivityMultiplier,
+} from './physiology/physiology';
+
+export {
+  buildEngineMacroRecommendations,
+  buildEngineTargetAlignment,
+  buildEngineTargetState,
+  calculateCalorieAdherence,
+  getCalorieAdherenceDirection,
+  getEngineCarbFloor,
+  getEngineGoalAdjustedCalories,
+  getEngineSuggestedCaloriesFromTdee,
+  getEngineRecommendedTarget,
+  getEngineReferenceWeightKg,
+} from './targets/targets';
+
+export {
+  computeEngineBehavior,
+  buildEngineHistoryBaseTotals,
+  buildEngineHistoryInsights,
+  buildEngineHistoryAdjustmentDraft,
+  getEngineHistoryRecommendedCalories,
+  computeEngineStrictAdherencePercent,
+  buildEngineInsightsRules,
+  buildEngineInsightsHighlightCards,
+  buildEngineInsightsTrendCards,
+  getEngineLoggingStreak,
+} from './behavior/behavior';
+export {
+  normalizeEngineProfileInput,
+  normalizeEngineTargetInput,
+  getEngineAgeFromDateOfBirth,
+  normalizeEngineActivityLevelValue,
+  normalizeEngineSexValue,
+} from './normalization/normalize';
+
+export {
+  buildEngineProjectionScenarioState,
+  buildEngineProjectionScenarioFieldUpdate,
+  buildEngineProjectionMacroModeState,
+  buildEngineProjectionAdaptiveScenarioState,
+  buildEngineProjectionTargetDateScenarioState,
+  normalizeEngineProjectionScenarioInput,
+  resolveEngineProjectionMacroPlan,
+  getEngineProjectionTimelineLabel,
+  buildEngineProjectionMacroAdjustmentSummary,
+  buildEngineProjectionAdaptiveRecommendation,
+  buildEngineProjectionAppliedMacroPlan,
+  buildEngineProjectionGuidanceInput,
+  buildEngineProjectionReportViewModel,
+  buildEngineProjectionReportDocumentModel,
+  buildEngineProjectionChartPayload,
+  buildEngineProjectionSimulationOutput,
+  buildEngineProjectionCoreResult,
+  buildEngineProjectionInsights,
+  getEngineProjectionDirectionalBiasShift,
+  runEngineProjectionScenarioTrack,
+  getEngineProjectionScenarioRead,
+  describeEngineProjectionTimelineImpact,
+  getEngineProjectionTargetDateRealism,
+  buildEngineProjectionTargetDateDetail,
+  solveEngineProjectionTargetDatePlan,
+  evaluateEngineProjectionPlateauRisk,
+  buildEngineProjectionSensitivityAnalysis,
+  buildEngineProjectionDeterministicPayload,
+} from './projection/projection';
+export {
+  buildEngineAdaptiveInsightCards,
+  buildEngineDashboardHeroSummary,
+  buildEngineDashboardMacroSummary,
+  buildEngineDashboardProfileSummary,
+  buildEngineDashboardSummary,
+  buildPresentationModel,
+  buildEngineSmartInsightCards,
+  buildEngineTargetAlignmentInsightCards,
+} from './presentation/presentation';
+
+
+export {
+  analyzeTodaySurface,
+  analyzeInsightsSurface,
+  getMetricStatus,
+} from './surfaceAnalysis';
+
+
+export {
+  computeEngineProgress,
+  getEngineWeightTrend,
+} from './progress/progress';
+
+export {
+  computeAdaptive,
+  computeAdaptiveViability,
+  computeAggressiveness,
+  computeDistributionQuality,
+  computeAdaptiveConfidence,
+  computeSustainability,
+  computeAdaptiveTargetAnalysis,
+  buildAdaptiveRecommendation,
+  buildSuggestedAdjustment,
+} from './adaptive/adaptive';
+
+export {
+  computeRecommendations,
+} from './recommendations/recommendations';

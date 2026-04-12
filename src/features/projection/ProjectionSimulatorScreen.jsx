@@ -8,6 +8,7 @@ import {
   buildEngineProjectionTargetDateScenarioState,
 } from '../../core/engine/indexPublic';
 import { useSavedProfile } from '../../stores/profileStore.selectors';
+import { useHistoryDays } from '../../stores/dailyLogStore.selectors';
 import {
   pageLayoutStyle,
   sectionsLayoutStyle,
@@ -22,6 +23,7 @@ import ProjectionDetailedReportOverlay from './components/ProjectionDetailedRepo
 
 export default function ProjectionSimulatorScreen() {
   const savedProfile = useSavedProfile();
+  const historyDays = useHistoryDays();
 
   const baselineScenario = useMemo(
     () => ({
@@ -42,8 +44,8 @@ export default function ProjectionSimulatorScreen() {
   }, [baselineScenario]);
 
   const simulation = useMemo(
-    () => simulateNutritionScenario(scenario),
-    [scenario]
+    () => simulateNutritionScenario(scenario, historyDays),
+    [scenario, historyDays]
   );
 
 

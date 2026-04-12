@@ -9,7 +9,7 @@ const PUBLIC_CONTENT_TTL_MS = 5 * 60 * 1000;
 const publicContentCache = createCacheRuntime({
   persistentAdapter: createPersistentCacheAdapter({
     storage: typeof window !== 'undefined' ? window.sessionStorage : null,
-    namespace: 'fitmacros_public_content_v1',
+    namespace: 'fitmacros_public_content_v2',
   }),
 });
 

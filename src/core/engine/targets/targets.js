@@ -14,12 +14,15 @@ import {
   CALORIE_HARD_MIN,
   CALORIE_SURPLUS_CAP_DELTA,
   CARB_FLOOR_G,
+  CARB_FLOOR_MAX_G,
+  CARB_MIN_G_PER_KG,
   CARB_PREFERRED_MAX_PERCENT,
   FAT_FACTORS,
   FAT_MIN_ABSOLUTE_G,
   FAT_MIN_KCAL_PERCENT,
   FAT_PREFERRED_MAX_PERCENT,
-  GOAL_CALORIE_ADJUSTMENTS,
+  GOAL_CALORIE_ADJUSTMENT_BOUNDS,
+  GOAL_CALORIE_ADJUSTMENT_RATES,
   PROTEIN_FACTORS,
   PROTEIN_FLOORS,
 } from '../governance/thresholds';
@@ -43,6 +46,36 @@ function roundPercent(value) {
   return Math.round(Number(value || 0) * 100) / 100;
 }
 
+function clampNumber(value, min, max) {
+  return Math.min(Math.max(Number(value || 0), min), max);
+}
+
+function getGoalCalorieDelta(tdee, goal) {
+  const normalizedGoal = normalizeGoalValue(goal);
+  const safeTdee = roundToWholeNumber(tdee);
+  const rate = GOAL_CALORIE_ADJUSTMENT_RATES[normalizedGoal] || 0;
+  const bounds = GOAL_CALORIE_ADJUSTMENT_BOUNDS[normalizedGoal] || { min: 0, max: 0 };
+
+  if (!safeTdee || rate === 0) {
+    return 0;
+  }
+
+  const absoluteDelta = Math.round(Math.abs(safeTdee * rate));
+  return clampNumber(absoluteDelta, bounds.min, bounds.max);
+}
+
+export function getEngineCarbFloor(goal, currentWeightKg = 0) {
+  const normalizedGoal = normalizeGoalValue(goal);
+  const weightBasedFloor = Math.round(
+    Math.max(Number(currentWeightKg || 0), 0) * (CARB_MIN_G_PER_KG[normalizedGoal] || CARB_MIN_G_PER_KG.maintain)
+  );
+
+  return Math.min(
+    Math.max(CARB_FLOOR_G, weightBasedFloor),
+    CARB_FLOOR_MAX_G
+  );
+}
+
 export function getEngineReferenceWeightKg({ currentWeightKg }) {
   return Math.max(Number(currentWeightKg || 0), 0);
 }
@@ -61,7 +94,12 @@ export function getEngineGoalAdjustedCalories(tdee, goal, sex = 'male') {
     return 0;
   }
 
-  const adjustedCalories = safeTdee + (GOAL_CALORIE_ADJUSTMENTS[normalizedGoal] || 0);
+  const calorieDelta = getGoalCalorieDelta(safeTdee, normalizedGoal);
+  const adjustedCalories = normalizedGoal === 'cut'
+    ? safeTdee - calorieDelta
+    : normalizedGoal === 'gain'
+      ? safeTdee + calorieDelta
+      : safeTdee;
   const calorieFloor = getEngineCalorieFloor(sex);
   const calorieCap = safeTdee + CALORIE_SURPLUS_CAP_DELTA;
   const flooredCalories = Math.max(adjustedCalories, calorieFloor, CALORIE_HARD_MIN);
@@ -93,6 +131,7 @@ export function buildEngineMacroRecommendations({
     targetWeightKg,
   });
   const targetCalories = clampToNonNegative(suggestedCalories);
+  const carbFloor = getEngineCarbFloor(normalizedGoal, referenceWeightKg);
 
   if (!referenceWeightKg || !targetCalories) {
     return {
@@ -162,8 +201,8 @@ export function buildEngineMacroRecommendations({
     }
   }
 
-  if (carbsG < CARB_FLOOR_G) {
-    carbsG = CARB_FLOOR_G;
+  if (carbsG < carbFloor) {
+    carbsG = carbFloor;
     const remainingCalories = Math.max(targetCalories - proteinCalories - carbsG * 4, 0);
     fatG = Math.max(roundToWholeNumber(remainingCalories / 9), fatMin);
     fatG = Math.min(fatG, fatPreferredMax);
@@ -428,7 +467,10 @@ export function buildEngineTargetState(profile = {}, activeTarget = null) {
             Math.floor((recommended.kcal * FAT_PREFERRED_MAX_PERCENT) / 9)
           )
         : null,
-      carbFloor: CARB_FLOOR_G,
+      carbFloor: getEngineCarbFloor(
+        normalizedProfile.goal,
+        normalizedProfile.currentWeightKg
+      ),
       carbPreferredMaxPercent: CARB_PREFERRED_MAX_PERCENT,
     },
   };

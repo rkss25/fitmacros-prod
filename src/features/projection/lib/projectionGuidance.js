@@ -10,10 +10,11 @@ export function buildProjectionGuidanceInput({ scenario = {}, savedProfile = {} 
   });
 }
 
-export function buildProjectionGuidanceEngineOutput({ scenario = {}, savedProfile = {} } = {}) {
+export function buildProjectionGuidanceEngineOutput({ scenario = {}, savedProfile = {}, historyDays = [] } = {}) {
   return runProjectionGuidanceEngine({
     scenario,
     savedProfile,
+    historyDays,
     todayKey: getTodayKey(),
   });
 }

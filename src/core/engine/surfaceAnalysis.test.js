@@ -1,6 +1,58 @@
+import { buildRecurringPatternCard as buildSurfaceRecurringPatternCard } from './surfaceAnalysisModules/recurringPatterns.js';
+import { buildRecurringPatternCard as buildKernelRecurringPatternCard } from './brainKernel/recurringPatterns.js';
+import { classifyCorrectionActionFamily } from './brainKernel/correctionFamilies.js';
+
 import { describe, expect, it } from 'vitest';
 
 import { analyzeTodaySurface, analyzeInsightsSurface, getMetricStatus } from './surfaceAnalysis';
+
+
+describe('correction-family kernel ownership', () => {
+  it('keeps constrained room carry-forward kernel-owned without changing the chosen family', () => {
+    expect(
+      classifyCorrectionActionFamily({
+        state: 'constrained',
+        goal: 'maintain',
+        remainingKcal: 315,
+        proteinGap: -30,
+        fatGap: 10,
+        shouldDeferConstrainedRoom: true,
+      })
+    ).toBe('defer_to_tomorrow');
+  });
+
+  it('lets a crowding pattern stay on lean recovery when correction memory agrees', () => {
+    expect(
+      classifyCorrectionActionFamily({
+        state: 'open',
+        goal: 'cut',
+        remainingKcal: 420,
+        proteinGap: 18,
+        fatGap: 0,
+        recurringPatternType: 'protein-carb-crowding',
+        hasRecurringPatternLine: true,
+        correctionMemory: {
+          preferredActionFamily: 'lean_recovery',
+        },
+      })
+    ).toBe('lean_recovery');
+  });
+
+  it('keeps gain-specific productive completion ahead of non-applicable carry bias', () => {
+    expect(
+      classifyCorrectionActionFamily({
+        state: 'open',
+        goal: 'gain',
+        remainingKcal: 450,
+        proteinGap: 40,
+        fatGap: 0,
+        correctionMemory: {
+          preferredActionFamily: 'defer_to_tomorrow',
+        },
+      })
+    ).toBe('productive_completion');
+  });
+});
 
 describe('analyzeTodaySurface', () => {
   it('treats a cut day as closed when calories are effectively gone even if carbs are still open', () => {
@@ -179,6 +231,34 @@ describe('analyzeTodaySurface', () => {
     });
   });
 
+
+  it('carries paper-only room into tomorrow instead of forcing a token template on a constrained day', () => {
+    const result = analyzeTodaySurface({
+      todayEntriesCount: 5,
+      activeTarget: {
+        kcal: 2200,
+        proteinG: 160,
+        carbsG: 260,
+        fatG: 60,
+        goal: 'maintain',
+      },
+      totals: {
+        kcal: 1885,
+        proteinG: 190,
+        carbsG: 120,
+        fatG: 50,
+      },
+      templates: [
+        { id: 'token', name: 'Token Wrap', kcal: 140, proteinG: 8, carbsG: 22, fatG: 4 },
+      ],
+    });
+
+    expect(result[0].title).toMatch(/paper room|clean stop/i);
+    expect(result[0].description).toMatch(/tomorrow|token finish/i);
+    expect(result.some((item) => /Token Wrap/i.test(item.description))).toBe(false);
+    expect(result.some((item) => /tomorrow|carry/i.test(item.description))).toBe(true);
+  });
+
   it('emits a statusLabel on the summary card', () => {
     const closed = analyzeTodaySurface({
       todayEntriesCount: 5,
@@ -232,6 +312,174 @@ describe('analyzeTodaySurface', () => {
       expect(line.description).not.toEqual(summary.description);
     });
   });
+
+
+
+  it('uses TDEE-first framing in the closed-day opener when explicit TDEE is missing', () => {
+    const result = analyzeTodaySurface({
+      todayEntriesCount: 6,
+      activeTarget: {
+        kcal: 2166,
+        proteinG: 132,
+        carbsG: 315,
+        fatG: 42,
+        goal: 'cut',
+      },
+      totals: {
+        kcal: 2310,
+        proteinG: 270,
+        carbsG: 150,
+        fatG: 70,
+      },
+      templates: [],
+    });
+
+    expect(result[0].title).toMatch(/TDEE/i);
+    expect(result[0].description).toMatch(/TDEE/i);
+  });
+
+  it('keeps the closed-day opener distinct from the protein and fat overshoot detail line', () => {
+    const result = analyzeTodaySurface({
+      todayEntriesCount: 6,
+      activeTarget: {
+        kcal: 2166,
+        proteinG: 132,
+        carbsG: 315,
+        fatG: 42,
+        goal: 'cut',
+      },
+      totals: {
+        kcal: 2310,
+        proteinG: 270,
+        carbsG: 150,
+        fatG: 70,
+      },
+      templates: [],
+    });
+
+    expect(result[0].description).toMatch(/TDEE/i);
+    expect(result.some((item) => !item.isSummary && /Protein is already about 138 g over target and fat is about 28 g over/i.test(item.description))).toBe(true);
+    expect(result[0].description).not.toMatch(/protein is already|fat is about/i);
+  });
+
+
+
+  it('uses TDEE-first wording in the closed over-budget opener instead of repeating macro overshoot first', () => {
+    const result = analyzeTodaySurface({
+      todayEntriesCount: 6,
+      activeTarget: {
+        kcal: 2166,
+        proteinG: 132,
+        carbsG: 315,
+        fatG: 42,
+        goal: 'cut',
+      },
+      totals: {
+        kcal: 2310,
+        proteinG: 270,
+        carbsG: 150,
+        fatG: 70,
+      },
+      templates: [],
+    });
+
+    expect(result[0].description).toMatch(/below TDEE|above TDEE/i);
+    expect(result[0].description).not.toMatch(/protein is already|fat is about/i);
+  });
+
+  it('surfaces repeated protein-heavy / carb-light behavior in Today when the current day is drifting the same way', () => {
+    const historyDays = [
+      { dayId: '2026-03-01', totals: { kcal: 2320, proteinG: 236, carbsG: 152, fatG: 70 }, entryCount: 3 },
+      { dayId: '2026-03-02', totals: { kcal: 2310, proteinG: 234, carbsG: 150, fatG: 69 }, entryCount: 3 },
+      { dayId: '2026-03-03', totals: { kcal: 2335, proteinG: 238, carbsG: 151, fatG: 71 }, entryCount: 3 },
+      { dayId: '2026-03-04', totals: { kcal: 2305, proteinG: 235, carbsG: 149, fatG: 69 }, entryCount: 3 },
+      { dayId: '2026-03-05', totals: { kcal: 2340, proteinG: 239, carbsG: 153, fatG: 72 }, entryCount: 3 },
+      { dayId: '2026-03-06', totals: { kcal: 2325, proteinG: 237, carbsG: 150, fatG: 70 }, entryCount: 3 },
+      { dayId: '2026-03-07', totals: { kcal: 2330, proteinG: 236, carbsG: 151, fatG: 71 }, entryCount: 3 },
+    ];
+
+    const result = analyzeTodaySurface({
+      todayEntriesCount: 4,
+      activeTarget: { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70, goal: 'maintain' },
+      totals: { kcal: 1680, proteinG: 206, carbsG: 140, fatG: 58 },
+      templates: [],
+      historyDays,
+      todayDayId: '2026-03-08',
+    });
+
+    const recurring = result.find((item) => item.id === 'today-recurring-pattern');
+    expect(recurring).toBeDefined();
+    expect(recurring.description).toMatch(/same protein-heavy \/ carb-light pattern again/i);
+    expect(result.some((item) => item.id === 'today-open-carb-room' || item.id === 'today-carb-flexibility')).toBe(false);
+  });
+
+  it('chooses a lean recovery action family when recurring protein-heavy drift is active', () => {
+    const historyDays = [
+      { dayId: '2026-03-01', totals: { kcal: 2320, proteinG: 236, carbsG: 152, fatG: 70 }, entryCount: 3 },
+      { dayId: '2026-03-02', totals: { kcal: 2310, proteinG: 234, carbsG: 150, fatG: 69 }, entryCount: 3 },
+      { dayId: '2026-03-03', totals: { kcal: 2335, proteinG: 238, carbsG: 151, fatG: 71 }, entryCount: 3 },
+      { dayId: '2026-03-04', totals: { kcal: 2305, proteinG: 235, carbsG: 149, fatG: 69 }, entryCount: 3 },
+      { dayId: '2026-03-05', totals: { kcal: 2340, proteinG: 239, carbsG: 153, fatG: 72 }, entryCount: 3 },
+      { dayId: '2026-03-06', totals: { kcal: 2325, proteinG: 237, carbsG: 150, fatG: 70 }, entryCount: 3 },
+      { dayId: '2026-03-07', totals: { kcal: 2330, proteinG: 236, carbsG: 151, fatG: 71 }, entryCount: 3 },
+    ];
+
+    const result = analyzeTodaySurface({
+      todayEntriesCount: 4,
+      activeTarget: { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70, goal: 'maintain' },
+      totals: { kcal: 1680, proteinG: 206, carbsG: 140, fatG: 58 },
+      templates: [],
+      historyDays,
+      todayDayId: '2026-03-08',
+    });
+
+    expect(result[0].description).toMatch(/leaner carb-supportive finish|protein-led choice/i);
+    const actionLine = result.find((item) => item.id === 'today-action-family');
+    expect(actionLine?.description).toMatch(/leaner carb-supportive choice|same macro tradeoff again/i);
+    expect(actionLine?.description).toMatch(/clearest move now|best move now/i);
+  });
+
+  it('prefers productive completion on gain days with meaningful runway left', () => {
+    const result = analyzeTodaySurface({
+      todayEntriesCount: 3,
+      activeTarget: { kcal: 3200, proteinG: 190, carbsG: 420, fatG: 80, goal: 'gain' },
+      totals: { kcal: 2280, proteinG: 118, carbsG: 245, fatG: 46 },
+      templates: [
+        { id: 'gain-bowl', name: 'Gain Bowl', kcal: 420, proteinG: 28, carbsG: 58, fatG: 10 },
+      ],
+    });
+
+    expect(result[0].description).toMatch(/real finishing meal|runway unused|productive/i);
+    expect(result.find((item) => item.id === 'today-action-family')?.description).toMatch(/real finishing meal|under-fuelled/i);
+    expect(result.some((item) => /Gain Bowl/i.test(item.description))).toBe(true);
+  });
+
+  it('suppresses protein-led templates when the repeated protein-heavy pattern is already active', () => {
+    const historyDays = [
+      { dayId: '2026-03-01', totals: { kcal: 2320, proteinG: 236, carbsG: 152, fatG: 70 }, entryCount: 3 },
+      { dayId: '2026-03-02', totals: { kcal: 2310, proteinG: 234, carbsG: 150, fatG: 69 }, entryCount: 3 },
+      { dayId: '2026-03-03', totals: { kcal: 2335, proteinG: 238, carbsG: 151, fatG: 71 }, entryCount: 3 },
+      { dayId: '2026-03-04', totals: { kcal: 2305, proteinG: 235, carbsG: 149, fatG: 69 }, entryCount: 3 },
+      { dayId: '2026-03-05', totals: { kcal: 2340, proteinG: 239, carbsG: 153, fatG: 72 }, entryCount: 3 },
+      { dayId: '2026-03-06', totals: { kcal: 2325, proteinG: 237, carbsG: 150, fatG: 70 }, entryCount: 3 },
+      { dayId: '2026-03-07', totals: { kcal: 2330, proteinG: 236, carbsG: 151, fatG: 71 }, entryCount: 3 },
+    ];
+
+    const result = analyzeTodaySurface({
+      todayEntriesCount: 4,
+      activeTarget: { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70, goal: 'maintain' },
+      totals: { kcal: 1680, proteinG: 206, carbsG: 140, fatG: 58 },
+      templates: [
+        { id: 'protein-box', name: 'Protein Box', kcal: 250, proteinG: 34, carbsG: 12, fatG: 6 },
+        { id: 'rice-cup', name: 'Rice Cup', kcal: 210, proteinG: 8, carbsG: 42, fatG: 3 },
+      ],
+      historyDays,
+      todayDayId: '2026-03-08',
+    });
+
+    expect(result.some((item) => /Protein Box/i.test(item.description))).toBe(false);
+    expect(result.some((item) => /Rice Cup/i.test(item.description))).toBe(true);
+  });
 });
 
 describe('analyzeInsightsSurface', () => {
@@ -256,7 +504,7 @@ describe('analyzeInsightsSurface', () => {
     const cards = analyzeInsightsSurface({
       historyDays,
       activeTarget: { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70 },
-      range,
+      range: { startDate: '2026-03-01', endDate: '2026-03-07' },
       engineOutput: { behavior: { loggingCoverage: { score: 100 } } },
     });
 
@@ -281,7 +529,7 @@ describe('analyzeInsightsSurface', () => {
     const cards = analyzeInsightsSurface({
       historyDays,
       activeTarget: { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70 },
-      range,
+      range: { startDate: '2026-03-01', endDate: '2026-03-07' },
       // No adaptive recommendation — triggers score 40 card
       engineOutput: { behavior: { loggingCoverage: { score: 100 } }, recommendations: {}, adaptive: {} },
     });
@@ -342,7 +590,7 @@ describe('analyzeInsightsSurface', () => {
     const cards = analyzeInsightsSurface({
       historyDays,
       activeTarget: { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70 },
-      range,
+      range: { startDate: '2026-03-01', endDate: '2026-03-07' },
       engineOutput: {
         behavior: { loggingCoverage: { score: 90 } },
         adaptive: {
@@ -378,7 +626,7 @@ describe('analyzeInsightsSurface', () => {
     const cards = analyzeInsightsSurface({
       historyDays,
       activeTarget: { kcal: 2000, proteinG: 160, carbsG: 220, fatG: 65, goal: 'cut' },
-      range,
+      range: { startDate: '2026-03-01', endDate: '2026-03-07' },
       engineOutput: {
         behavior: { loggingCoverage: { score: 100 } },
         adaptive: {
@@ -398,7 +646,144 @@ describe('analyzeInsightsSurface', () => {
     expect(adaptiveCard.description).toMatch(/cut|target|execution|trend|weigh/i);
     expect(adaptiveCard.description).not.toMatch(/engine recommendation|misaligned|move back/i);
   });
+
+
+  it('suppresses protein-specific insight when macro balance already tells the stronger protein story', () => {
+    const historyDays = [
+      buildDay('2026-03-01', { kcal: 2320, proteinG: 198, carbsG: 205, fatG: 82 }),
+      buildDay('2026-03-02', { kcal: 2290, proteinG: 194, carbsG: 208, fatG: 80 }),
+      buildDay('2026-03-03', { kcal: 2310, proteinG: 196, carbsG: 210, fatG: 81 }),
+      buildDay('2026-03-04', { kcal: 2285, proteinG: 193, carbsG: 204, fatG: 79 }),
+      buildDay('2026-03-05', { kcal: 2305, proteinG: 197, carbsG: 209, fatG: 80 }),
+      buildDay('2026-03-06', { kcal: 2335, proteinG: 199, carbsG: 212, fatG: 83 }),
+      buildDay('2026-03-07', { kcal: 2295, proteinG: 195, carbsG: 207, fatG: 80 }),
+    ];
+
+    const cards = analyzeInsightsSurface({
+      historyDays,
+      activeTarget: { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70, goal: 'maintain' },
+      range: { startDate: '2026-03-01', endDate: '2026-03-07' },
+      engineOutput: { behavior: { loggingCoverage: { score: 100 } } },
+    });
+
+    expect(cards.some((c) => c.id === 'insights-macro-balance')).toBe(true);
+    expect(cards.some((c) => c.id === 'insights-protein-adherence')).toBe(false);
+  });
 });
+
+
+
+it('elevates a repeated protein-heavy and carb-light pattern into its own insight story', () => {
+  const mk = (dayId, totals, entryCount = 3) => ({ dayId, totals, entryCount });
+  const historyDays = [
+    mk('2026-03-01', { kcal: 2350, proteinG: 235, carbsG: 150, fatG: 70 }),
+    mk('2026-03-02', { kcal: 2320, proteinG: 240, carbsG: 152, fatG: 71 }),
+    mk('2026-03-03', { kcal: 2335, proteinG: 238, carbsG: 149, fatG: 72 }),
+    mk('2026-03-04', { kcal: 2315, proteinG: 236, carbsG: 151, fatG: 70 }),
+    mk('2026-03-05', { kcal: 2340, proteinG: 239, carbsG: 153, fatG: 71 }),
+    mk('2026-03-06', { kcal: 2360, proteinG: 241, carbsG: 150, fatG: 72 }),
+    mk('2026-03-07', { kcal: 2330, proteinG: 237, carbsG: 151, fatG: 71 }),
+  ];
+
+  const cards = analyzeInsightsSurface({
+    historyDays,
+    activeTarget: { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70, goal: 'maintain' },
+    range: { startDate: '2026-03-01', endDate: '2026-03-07' },
+    engineOutput: { behavior: { loggingCoverage: { score: 100 } } },
+  });
+
+  expect(cards.some((card) => card.id === 'insights-recurring-pattern')).toBe(true);
+  const recurring = cards.find((card) => card.id === 'insights-recurring-pattern');
+  expect(recurring.title).toMatch(/default pattern|repeated/i);
+  expect(cards[0].title).toMatch(/protein-heavy \/ carb-light/i);
+  expect(cards.some((card) => card.id === 'insights-protein-adherence')).toBe(false);
+  expect(cards.some((card) => card.id === 'insights-macro-balance')).toBe(false);
+});
+
+it('lets a repeated weekend break pattern suppress the weaker generic weekend card', () => {
+  const mk = (dayId, totals, entryCount = 3) => ({ dayId, totals, entryCount });
+  const historyDays = [
+    mk('2026-03-03', { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70 }),
+    mk('2026-03-04', { kcal: 2210, proteinG: 161, carbsG: 222, fatG: 71 }),
+    mk('2026-03-05', { kcal: 2190, proteinG: 158, carbsG: 218, fatG: 69 }),
+    mk('2026-03-06', { kcal: 2750, proteinG: 170, carbsG: 290, fatG: 80 }),
+    mk('2026-03-07', { kcal: 2820, proteinG: 172, carbsG: 300, fatG: 84 }),
+    mk('2026-03-10', { kcal: 2230, proteinG: 160, carbsG: 224, fatG: 70 }),
+    mk('2026-03-11', { kcal: 2215, proteinG: 159, carbsG: 221, fatG: 70 }),
+    mk('2026-03-12', { kcal: 2205, proteinG: 160, carbsG: 220, fatG: 69 }),
+    mk('2026-03-13', { kcal: 2780, proteinG: 171, carbsG: 294, fatG: 81 }),
+    mk('2026-03-14', { kcal: 2850, proteinG: 173, carbsG: 302, fatG: 85 }),
+  ];
+
+  const cards = analyzeInsightsSurface({
+    historyDays,
+    activeTarget: { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70, goal: 'maintain' },
+    range: { startDate: '2026-03-03', endDate: '2026-03-14' },
+    engineOutput: { behavior: { loggingCoverage: { score: 100 } } },
+  });
+
+  expect(cards.some((card) => card.id === 'insights-recurring-pattern')).toBe(true);
+  expect(cards[0].title).toMatch(/weekend break pattern/i);
+  expect(cards.some((card) => card.id === 'insights-weekend-pattern')).toBe(false);
+});
+
+it('uses the same recurring-pattern memory source for Today and Insights', () => {
+  const mk = (dayId, totals, entryCount = 3) => ({ dayId, totals, entryCount });
+  const historyDays = [
+    mk('2026-03-01', { kcal: 2350, proteinG: 235, carbsG: 150, fatG: 70 }),
+    mk('2026-03-02', { kcal: 2320, proteinG: 240, carbsG: 152, fatG: 71 }),
+    mk('2026-03-03', { kcal: 2335, proteinG: 238, carbsG: 149, fatG: 72 }),
+    mk('2026-03-04', { kcal: 2315, proteinG: 236, carbsG: 151, fatG: 70 }),
+    mk('2026-03-05', { kcal: 2340, proteinG: 239, carbsG: 153, fatG: 71 }),
+    mk('2026-03-06', { kcal: 2360, proteinG: 241, carbsG: 150, fatG: 72 }),
+    mk('2026-03-07', { kcal: 2330, proteinG: 237, carbsG: 151, fatG: 71 }),
+  ];
+
+  const activeTarget = { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70, goal: 'maintain' };
+  const insights = analyzeInsightsSurface({
+    historyDays,
+    activeTarget,
+    range: { startDate: '2026-03-01', endDate: '2026-03-07' },
+    engineOutput: { behavior: { loggingCoverage: { score: 100 } } },
+  });
+  const today = analyzeTodaySurface({
+    todayEntriesCount: 4,
+    activeTarget,
+    totals: { kcal: 1700, proteinG: 205, carbsG: 142, fatG: 60 },
+    templates: [],
+    historyDays,
+    todayDayId: '2026-03-08',
+  });
+
+  const recurringInsight = insights.find((card) => card.id === 'insights-recurring-pattern');
+  const recurringToday = today.find((card) => card.id === 'today-recurring-pattern');
+
+  expect(recurringInsight?.patternType).toBe('protein-carb-crowding');
+  expect(insights[0].title).toMatch(/protein-heavy \/ carb-light/i);
+  expect(recurringToday?.description).toMatch(/protein-heavy \/ carb-light pattern again/i);
+});
+
+  it('adds calibrated confidence language to recurring-pattern insight stories', () => {
+    const historyDays = [
+      { dayId: '2026-03-01', totals: { kcal: 2320, proteinG: 236, carbsG: 152, fatG: 70 }, entryCount: 3 },
+      { dayId: '2026-03-02', totals: { kcal: 2310, proteinG: 234, carbsG: 150, fatG: 69 }, entryCount: 3 },
+      { dayId: '2026-03-03', totals: { kcal: 2335, proteinG: 238, carbsG: 151, fatG: 71 }, entryCount: 3 },
+      { dayId: '2026-03-04', totals: { kcal: 2305, proteinG: 235, carbsG: 149, fatG: 69 }, entryCount: 3 },
+      { dayId: '2026-03-05', totals: { kcal: 2340, proteinG: 239, carbsG: 153, fatG: 72 }, entryCount: 3 },
+      { dayId: '2026-03-06', totals: { kcal: 2325, proteinG: 237, carbsG: 150, fatG: 70 }, entryCount: 3 },
+      { dayId: '2026-03-07', totals: { kcal: 2330, proteinG: 236, carbsG: 151, fatG: 71 }, entryCount: 3 },
+    ];
+
+    const cards = analyzeInsightsSurface({
+      historyDays,
+      activeTarget: { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70, goal: 'maintain' },
+      range: { startDate: '2026-03-01', endDate: '2026-03-07' },
+      engineOutput: { behavior: { loggingCoverage: { score: 100 } } },
+    });
+
+    const recurring = cards.find((card) => card.id === 'insights-recurring-pattern');
+    expect(recurring?.description).toMatch(/established rather than incidental|credible signal/i);
+  });
 
 describe('getMetricStatus', () => {
   it('returns On target when actual is within 5% of target', () => {
@@ -436,5 +821,42 @@ describe('getMetricStatus', () => {
       expect(status).toHaveProperty('background');
       expect(status).toHaveProperty('borderColor');
     }
+  });
+})
+  it('keeps lean-recovery as the main story and suppresses weaker duplicate support lines', () => {
+    const result = analyzeTodaySurface({
+      totals: { kcal: 1480, proteinG: 165, carbsG: 70, fatG: 42 },
+      activeTarget: { kcal: 2000, proteinG: 140, carbsG: 180, fatG: 60, goal: 'maintain', tdee: 2350 },
+      todayEntriesCount: 4,
+      historyDays: [
+        { dayId: '2026-04-01', totals: { kcal: 1980, proteinG: 172, carbsG: 96, fatG: 56 } },
+        { dayId: '2026-04-03', totals: { kcal: 2010, proteinG: 168, carbsG: 102, fatG: 58 } },
+        { dayId: '2026-04-05', totals: { kcal: 2040, proteinG: 174, carbsG: 98, fatG: 57 } },
+      ],
+      todayDayId: '2026-04-12',
+    });
+
+    const actionLine = result.find((item) => item.id === 'today-action-family');
+    expect(actionLine?.description).toMatch(/coherent|secondary note|controlled and deliberate/i);
+    expect(actionLine?.description).toMatch(/main story|coherent|secondary note|controlled and deliberate/i);
+    expect(result.some((item) => item.id === 'today-open-carb-room')).toBe(false);
+  });
+;
+
+describe('brain kernel recurring-pattern ownership', () => {
+  it('keeps surface recurring-pattern exports aligned to the kernel owner', () => {
+    const args = {
+      loggedDays: [
+        { dayId: '2026-04-01', totals: { kcal: 2200, proteinG: 180, carbsG: 90, fatG: 60 } },
+        { dayId: '2026-04-02', totals: { kcal: 2180, proteinG: 176, carbsG: 92, fatG: 58 } },
+        { dayId: '2026-04-03', totals: { kcal: 2250, proteinG: 182, carbsG: 88, fatG: 61 } },
+        { dayId: '2026-04-04', totals: { kcal: 2275, proteinG: 185, carbsG: 85, fatG: 62 } },
+        { dayId: '2026-04-05', totals: { kcal: 2210, proteinG: 179, carbsG: 91, fatG: 59 } },
+      ],
+      activeTarget: { kcal: 2000, proteinG: 140, carbsG: 160, fatG: 55 },
+      goal: 'cut',
+    };
+
+    expect(buildSurfaceRecurringPatternCard(args)).toEqual(buildKernelRecurringPatternCard(args));
   });
 });

@@ -11,6 +11,7 @@ export {
   buildEngineTargetState,
   calculateCalorieAdherence,
   getCalorieAdherenceDirection,
+  getEngineCarbFloor,
   getEngineGoalAdjustedCalories,
   getEngineSuggestedCaloriesFromTdee,
   getEngineRecommendedTarget,

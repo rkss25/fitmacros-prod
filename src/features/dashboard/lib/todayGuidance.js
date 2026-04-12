@@ -5,11 +5,15 @@ export function buildTodayGuidanceCards({
   activeTarget = null,
   todayEntriesCount = 0,
   templates = [],
+  historyDays = [],
+  todayDayId = null,
 } = {}) {
   return analyzeTodaySurface({
     totals,
     activeTarget,
     todayEntriesCount,
     templates,
+    historyDays,
+    todayDayId,
   });
 }

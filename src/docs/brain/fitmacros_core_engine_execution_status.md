@@ -987,3 +987,261 @@ Why this was done:
 - preserve cross-widget visual consistency on Today
 - improve scanability in Macro Split without changing the approved layout
 - reduce badge-color overlap in Insights without changing engine logic or card selection behavior
+
+
+## Wave 11N — Today carry-forward intelligence + tighter insight overlap
+
+Status:
+`implemented_in_touched_scope`
+
+What changed in this slice:
+- Added a constrained-day carry-forward rule for non-gain days where calories are still technically open but the remaining room is mostly paper-only. The Today summary now says that a clean stop is better than forcing a token finish, and template suggestions stay suppressed in that situation.
+- Updated constrained-day detail logic so carb flexibility is not automatically framed as actionable room when the stronger recommendation is to carry that flexibility into tomorrow.
+- Tightened template gating for those constrained carry-forward situations so the brain stops suggesting mathematically-fitting but strategically weak meals.
+- Tightened Insights overlap handling so the protein-specific card is suppressed when the stronger macro-balance card is already telling the same protein story.
+- Added regression coverage for both the constrained carry-forward path and the macro-balance vs protein-card suppression path.
+
+Files:
+- `src/core/engine/surfaceAnalysis.js`
+- `src/core/engine/surfaceAnalysis.test.js`
+- `src/docs/brain/fitmacros_core_engine_execution_status.md`
+
+Notes:
+- No persistence ownership changed
+- No projection logic changed
+- No UI contract changed
+- Runtime paths unchanged
+
+## Wave 13F — Today TDEE-first closed-day opener + stronger summary/detail separation
+
+Status:
+`implemented_in_touched_scope`
+
+What changed in this slice:
+- added inferred TDEE fallback inside the Today engine so over-budget closed days can still explain whether intake is below or above maintenance even when explicit TDEE is not stored on the target
+- rewrote the closed-day Today summary opener to prioritize TDEE/maintenance framing before macro tradeoff framing
+- kept “stop here” language in the opener where needed for tactical clarity, while keeping protein/fat tradeoff ownership in the detail lines instead of duplicating it in the opener
+- added regression coverage for inferred TDEE framing and for keeping the opener distinct from the protein/fat overshoot detail line
+
+Files:
+- `src/core/engine/surfaceAnalysis.js`
+- `src/core/engine/surfaceAnalysis.test.js`
+- `src/docs/brain/fitmacros_core_engine_execution_status.md`
+
+Notes:
+- No persistence ownership changed
+- No projection logic changed
+- No UI contract changed
+- Runtime paths unchanged
+
+
+## Wave 13G — Today over-budget opener prioritizes TDEE framing
+
+Status:
+`implemented_in_touched_scope`
+
+What changed in this slice:
+- rewrote the closed over-budget Today summary opener so it leads with TDEE / maintenance framing before macro overshoot context
+- kept macro tradeoff ownership in the detail lines so the opener no longer repeats the protein/fat story that already appears below
+- preserved the tactical stop-here instruction while making the explanation smarter and more distinct
+
+Files:
+- `src/core/engine/surfaceAnalysis.js`
+- `src/core/engine/surfaceAnalysis.test.js`
+- `src/docs/brain/fitmacros_core_engine_execution_status.md`
+
+Notes:
+- No persistence ownership changed
+- No projection logic changed
+- No UI contract changed
+- Runtime paths unchanged
+
+
+## Wave 16 — Adaptive personalization + repeated-pattern ownership
+
+Status:
+`implemented_in_touched_scope`
+
+What changed in this slice:
+- added repeated-pattern ownership inside the engine for Insights so recurring habits can now outrank one-off descriptive cards
+- introduced recurring-pattern detection for repeated protein-heavy / carb-light days, repeated fat-heavy / carb-crowding days, and repeated weekend break patterns
+- upgraded Insights selection so a strong recurring-pattern card suppresses weaker duplicate protein, macro-balance, or weekend cards when it already owns that story
+- upgraded the Insights header so the surface can explicitly say when a repeated habit pattern is doing most of the damage
+
+Files:
+- `src/core/engine/surfaceAnalysis.js`
+- `src/core/engine/surfaceAnalysis.test.js`
+- `src/docs/brain/fitmacros_core_engine_execution_status.md`
+
+Notes:
+- No persistence ownership changed
+- No projection logic changed
+- No UI contract changed
+- Runtime paths unchanged
+
+
+## Wave 17 — Today/Insights convergence + shared recurring-pattern memory
+
+Status:
+`implemented_in_touched_scope`
+
+What changed in this slice:
+- moved recurring-pattern ownership onto one shared engine memory path so Today and Insights now read the same recurring-pattern profile instead of Insights owning that history alone
+- added minimal Dashboard context plumbing so the live Today runtime path now passes recent `historyDays` and the current `todayDayId` into `analyzeTodaySurface(...)`
+- upgraded Today so it can explicitly call out when the current day is repeating the same protein-heavy / carb-light drift, fat-heavy / carb-crowding drift, or weekend overshoot pattern
+- tightened duplicate gating so once a recurring-pattern line owns the story, weaker single-metric carb-room / macro-balance / weekend duplicates are suppressed unless they add new value
+- upgraded the Insights header so the strongest recurring pattern is named directly instead of using only a generic repeated-habit summary
+
+Files:
+- `src/core/engine/surfaceAnalysis.js`
+- `src/core/engine/surfaceAnalysis.test.js`
+- `src/features/dashboard/lib/todayGuidance.js`
+- `src/features/dashboard/DashboardScreen.jsx`
+- `src/docs/brain/fitmacros_core_engine_execution_status.md`
+
+Notes:
+- No persistence ownership changed
+- No projection logic changed
+- No UI contract changed
+- Active runtime paths remain engine-owned
+
+## Wave 18 — Today action-family calibration + correction-strategy refinement
+
+Status:
+`implemented_in_touched_scope`
+
+What changed in this slice:
+- added an engine-owned Today action-family classifier so the engine now chooses the correction strategy first instead of only narrating the remaining macros
+- introduced Today action families for stop here, defer to tomorrow, lean recovery, controlled finish, and productive completion
+- rewired Today summary description, plan line, and template gating around the selected action family
+- tightened template-fit scoring so repeated protein-heavy / carb-light and fat-heavy / carb-crowding patterns are less likely to suggest foods that reinforce the same drift again
+- added regression coverage for lean recovery selection, gain-day productive completion, and recurring-pattern-aware template suppression
+
+Files:
+- `src/core/engine/surfaceAnalysis.js`
+- `src/core/engine/surfaceAnalysis.test.js`
+- `src/docs/brain/fitmacros_core_engine_execution_status.md`
+
+Notes:
+- No persistence ownership changed
+- No projection logic changed
+- No UI contract changed
+- Runtime paths unchanged
+
+## Wave 19 — surfaceAnalysis modularization without behavior change
+
+Status:
+`implemented_in_touched_scope`
+
+What changed in this slice:
+- turned `src/core/engine/surfaceAnalysis.js` into a thin public entry point that preserves the same exports
+- extracted Today analysis internals into `src/core/engine/surfaceAnalysisModules/today.js`
+- extracted Insights analysis internals into `src/core/engine/surfaceAnalysisModules/insights.js`
+- extracted shared recurring-pattern ownership into `src/core/engine/surfaceAnalysisModules/recurringPatterns.js`
+- extracted shared formatting and goal-profile utilities into `src/core/engine/surfaceAnalysisModules/shared.js`
+- extracted metric badge/status vocabulary into `src/core/engine/surfaceAnalysisModules/metricStatus.js`
+- kept runtime behavior unchanged while reducing monolith risk for future engine work
+
+Files:
+- `src/core/engine/surfaceAnalysis.js`
+- `src/core/engine/surfaceAnalysisModules/shared.js`
+- `src/core/engine/surfaceAnalysisModules/recurringPatterns.js`
+- `src/core/engine/surfaceAnalysisModules/today.js`
+- `src/core/engine/surfaceAnalysisModules/insights.js`
+- `src/core/engine/surfaceAnalysisModules/metricStatus.js`
+- `src/docs/brain/fitmacros_core_engine_execution_status.md`
+
+Notes:
+- No persistence ownership changed
+- No projection logic changed
+- No UI contract changed
+- Active runtime paths remain engine-owned
+
+
+## Wave 20 — projection brain alignment
+
+Status:
+`implemented_in_touched_scope`
+
+What changed in this slice:
+- upgraded projection interpretation from a fixed checklist into engine-owned owner cards
+- kept `Scenario read` as the stable lead insight while merging overlapping target-date, goal-outlook, and adaptive recommendation signals into `Projection outlook`
+- merged protein, fat-floor, and carb-availability interpretation into `Macro support`
+- merged plateau context and execution leverage into `Trade-off`
+- preserved the existing projection UI contract while reducing repetitive insight output
+
+Files:
+- `src/core/engine/projection/projection.js`
+- `src/core/engine/projection/projection.test.js`
+- `src/docs/brain/fitmacros_core_engine_execution_status.md`
+
+Notes:
+- No Today or Insights logic changed
+- No projection UI contract changed
+- Projection interpretation remains engine-owned
+
+
+## Wave 22 — adaptive correction memory
+- Added engine-owned correction response memory based on logged recovery patterns.
+- Today, Insights, and Projection now consume shared correction-memory signals without changing UI contracts.
+- Projection receives history context through feature-layer plumbing only.
+
+
+## Wave 23 — confidence / firmness calibration
+- Added engine-owned confidence and firmness calibration for Today, Insights, and Projection.
+- Stronger repeated patterns now speak more decisively while weaker signals stay more conditional.
+- UI contracts unchanged; calibration remains engine-owned.
+
+
+## Wave 24 — narrative harmony + suppression polish
+- Added shared strategic harmony wording so Today, Insights, and Projection sound more like the same coach.
+- Tightened Today suppression so recurring-pattern ownership keeps weaker duplicate support lines out.
+- Projection now distinguishes strategically preferred vs strategically fragile reads more explicitly.
+
+## Wave 25 — kernel ownership clarification
+
+Status:
+`implemented_in_touched_scope`
+
+What changed in this slice:
+- made recurring-pattern interpretation explicitly kernel-owned while keeping the existing surface-module import path stable through re-exporting
+- removed kernel-to-surface imports inside correction memory so kernel modules no longer depend on surface analysis modules
+- moved projection Trade-off owner-card assembly onto the shared tradeoff scoring helper without changing the public projection output contract
+- added regression coverage proving the surface recurring-pattern entry points stay aligned with the kernel owner and that projection trade-off wording is produced by the shared helper
+
+Files:
+- `src/core/engine/brainKernel/recurringPatterns.js`
+- `src/core/engine/surfaceAnalysisModules/recurringPatterns.js`
+- `src/core/engine/brainKernel/correctionMemory.js`
+- `src/core/engine/brainKernel/tradeoffScoring.js`
+- `src/core/engine/projection/projection.js`
+- `src/core/engine/projection/projection.test.js`
+- `src/core/engine/surfaceAnalysis.test.js`
+- `src/docs/brain/fitmacros_core_engine_execution_status.md`
+
+Notes:
+- No feature-layer interpretation was added
+- No UI contract changed
+- Active runtime paths remain engine-owned
+
+## Wave 26 — correction-family kernel completion
+
+Status:
+`implemented_in_touched_scope`
+
+What changed in this slice:
+- moved final correction-family selection into the shared brain kernel so Today no longer owns the last routing step locally
+- kept Today as the surface analyzer that prepares context, while the kernel now decides the family using the same thresholds and conditions as before
+- added regression coverage proving constrained carry-forward, crowding recovery, and gain-specific productive completion still resolve to the same action families
+
+Files:
+- `src/core/engine/brainKernel/correctionFamilies.js`
+- `src/core/engine/surfaceAnalysisModules/today.js`
+- `src/core/engine/surfaceAnalysis.test.js`
+- `src/docs/brain/fitmacros_core_engine_execution_status.md`
+
+Notes:
+- No UI contract changed
+- No projection math changed
+- No feature-layer interpretation was added
+- Active runtime paths remain engine-owned

@@ -14,6 +14,9 @@ import {
   getEngineSuggestedCaloriesFromTdee,
 } from '../targets/targets';
 import { computeEnginePhysiology } from '../physiology/physiology';
+import { buildCorrectionMemory, getCorrectionMemoryForPattern } from '../brainKernel/correctionMemory';
+import { getFirmnessBand, getProjectionConfidenceSentence, getStrategicHarmonySentence } from '../brainKernel/confidenceScoring';
+import { buildProjectionTradeoffOwner } from '../brainKernel/tradeoffScoring';
 
 const DEFAULT_START_WEIGHT = 82;
 const DEFAULT_TARGET_WEIGHT = 75;
@@ -703,8 +706,14 @@ export function buildEngineProjectionInsights({
   adaptiveRecommendation,
   targetDatePlan,
   sensitivities = [],
+  historyDays = [],
 }) {
   const insights = [];
+  const activeTarget = { kcal: inputs.calories, proteinG: macroPlan.proteinG, carbsG: macroPlan.carbsG, fatG: macroPlan.fatG, goal: inputs.goal };
+  const correctionMemoryMap = buildCorrectionMemory({ loggedDays: historyDays, activeTarget });
+  const correctionMemory = getCorrectionMemoryForPattern(correctionMemoryMap, 'protein-carb-crowding')
+    || getCorrectionMemoryForPattern(correctionMemoryMap, 'fat-carb-crowding')
+    || getCorrectionMemoryForPattern(correctionMemoryMap, 'weekend-break');
 
   insights.push({
     title: 'Scenario read',
@@ -717,33 +726,38 @@ export function buildEngineProjectionInsights({
     }),
   });
 
+  const ownerCards = [];
+
+  const projectionOutlookParts = [];
+  let projectionOutlookTone = 'default';
+
   if (
     inputs.planningMode === 'targetDate' &&
     targetDatePlan?.requiredCalories
   ) {
-    insights.push({
-      title: 'Target date',
-      tone:
-        targetDatePlan.realismLabel === 'Aggressive' ||
-        targetDatePlan.realismLabel === 'Very aggressive'
-          ? 'warning'
-          : 'default',
-      body: `To target ${inputs.targetWeightKg} kg by ${inputs.targetDate}, the simulator estimates about ${targetDatePlan.requiredCalories} kcal/day. ${targetDatePlan.detail}`,
-    });
+    projectionOutlookParts.push(
+      `To target ${inputs.targetWeightKg} kg by ${inputs.targetDate}, the simulator estimates about ${targetDatePlan.requiredCalories} kcal/day. ${targetDatePlan.detail}`
+    );
+    if (
+      targetDatePlan.realismLabel === 'Aggressive' ||
+      targetDatePlan.realismLabel === 'Very aggressive'
+    ) {
+      projectionOutlookTone = 'warning';
+    }
   }
 
   if (!realisticTrack.goalLikelyReached) {
-    insights.push({
-      title: 'Goal outlook',
-      tone: 'warning',
-      body: `At your current setup, you are likely to miss the target by about ${adaptiveRecommendation.projectedMissKg} kg over ${inputs.horizonWeeks} weeks.`,
-    });
+    projectionOutlookParts.push(
+      `At your current setup, you are likely to miss the target by about ${adaptiveRecommendation.projectedMissKg} kg over ${inputs.horizonWeeks} weeks.`
+    );
+    projectionOutlookTone = 'warning';
   } else if (realisticTrack.weeksToGoal !== null) {
-    insights.push({
-      title: 'Goal outlook',
-      tone: 'success',
-      body: `At your current setup, the target is likely reachable in about ${realisticTrack.weeksToGoal} weeks if behaviour stays close to this scenario.`,
-    });
+    projectionOutlookParts.push(
+      `At your current setup, the target is likely reachable in about ${realisticTrack.weeksToGoal} weeks if behaviour stays close to this scenario.`
+    );
+    if (projectionOutlookTone !== 'warning') {
+      projectionOutlookTone = 'success';
+    }
   }
 
   if (adaptiveRecommendation.deltaFromCurrent !== 0) {
@@ -756,69 +770,83 @@ export function buildEngineProjectionInsights({
             adaptiveRecommendation.deltaFromCurrent
           )} kcal`;
 
-    insights.push({
-      title: 'Adaptive recommendation',
-      tone: 'default',
-      body: `For a more balanced ${adaptiveRecommendation.timelineLabel.replace(
+    projectionOutlookParts.push(
+      `For a more balanced ${adaptiveRecommendation.timelineLabel.replace(
         /-/g,
         ' '
       )} timeline, the simulator recommends ${
         adaptiveRecommendation.recommendedCalories
-      } kcal/day. That means ${deltaText}.`,
+      } kcal/day. That means ${deltaText}.`
+    );
+  }
+
+  if (projectionOutlookParts.length) {
+    const firmnessBand = getFirmnessBand({ correctionMemory });
+    const confidenceSentence = getProjectionConfidenceSentence({ firmnessBand, correctionMemory });
+    const harmonySentence = getStrategicHarmonySentence({ firmnessBand, strategy: projectionOutlookTone === 'warning' ? 'fragile' : 'preferred' });
+    ownerCards.push({
+      title: 'Projection outlook',
+      tone: projectionOutlookTone,
+      body: `${projectionOutlookParts.join(' ')}${correctionMemory?.note ? ` ${correctionMemory.note}` : ''}${confidenceSentence ? ` ${confidenceSentence}` : ''}${harmonySentence ? ` ${harmonySentence}` : ''}`,
+      rank: 100,
     });
   }
 
+  const macroSupportParts = [];
+  let macroSupportTone = 'success';
+
   if (macroPlan.proteinAdequacyScore < 0.75) {
-    insights.push({
-      title: 'Protein quality',
-      tone: 'warning',
-      body: `Protein is below the preferred range for this goal at ${macroPlan.proteinPerKg} g/kg. ${adaptiveRecommendation.macroAdjustmentSummary}`,
-    });
+    macroSupportParts.push(
+      `Protein is below the preferred range for this goal at ${macroPlan.proteinPerKg} g/kg. ${adaptiveRecommendation.macroAdjustmentSummary}`
+    );
+    macroSupportTone = 'warning';
   } else {
-    insights.push({
-      title: 'Protein quality',
-      tone: 'success',
-      body: `Protein is in a workable range at ${macroPlan.proteinPerKg} g/kg, which supports better plan quality and lean-mass retention.`,
-    });
+    macroSupportParts.push(
+      `Protein is in a workable range at ${macroPlan.proteinPerKg} g/kg, which supports better plan quality and lean-mass retention.`
+    );
   }
 
   if (macroPlan.fatLowRisk) {
-    insights.push({
-      title: 'Fat floor warning',
-      tone: 'warning',
-      body: `Fat is running low at ${macroPlan.fatG} g/day (${macroPlan.fatPct}% of macro calories). This can make the plan harder to sustain and is not ideal hormonally.`,
-    });
+    macroSupportParts.push(
+      `Fat is running low at ${macroPlan.fatG} g/day (${macroPlan.fatPct}% of macro calories). This can make the plan harder to sustain and is not ideal hormonally.`
+    );
+    macroSupportTone = 'warning';
   }
 
   if (macroPlan.carbLowRisk) {
-    insights.push({
-      title: 'Carb availability',
-      tone: 'warning',
-      body: `Carbs are relatively low at ${macroPlan.carbsPerKg} g/kg. That can reduce training performance and make the plan feel flatter than the scale trend suggests.`,
+    macroSupportParts.push(
+      `Carbs are relatively low at ${macroPlan.carbsPerKg} g/kg. That can reduce training performance and make the plan feel flatter than the scale trend suggests.`
+    );
+    macroSupportTone = 'warning';
+  }
+
+  if (macroSupportParts.length) {
+    ownerCards.push({
+      title: 'Macro support',
+      tone: macroSupportTone,
+      body: macroSupportParts.join(' '),
+      rank: macroSupportTone === 'warning' ? 90 : 70,
     });
   }
 
-  insights.push({
-    title: 'Plateau watch',
-    tone: plateau.label === 'High plateau risk' ? 'warning' : 'default',
-    body:
-      plateau.reasons[0] ||
-      (plateau.label === 'Not likely yet'
-        ? 'No major plateau signal stands out yet inside the selected setup.'
-        : `Plateau risk is ${plateau.label.toLowerCase()} in this scenario.`),
+  const tradeoffFirmnessBand = getFirmnessBand({ correctionMemory });
+  const tradeoffOwner = buildProjectionTradeoffOwner({
+    plateau,
+    sensitivities,
+    harmonySentence: getStrategicHarmonySentence({
+      firmnessBand: tradeoffFirmnessBand,
+      strategy: plateau.label === 'High plateau risk' ? 'fragile' : 'preferred',
+    }),
   });
+  ownerCards.push(tradeoffOwner);
 
-  if (sensitivities[2]) {
-    insights.push({
-      title: 'Trade-off',
-      tone: 'default',
-      body: `${
-        sensitivities[2].label
-      } ${sensitivities[2].impact.toLowerCase()} In many cases, better execution beats an overly aggressive calorie target.`,
+  ownerCards
+    .sort((left, right) => right.rank - left.rank)
+    .forEach(({ title, tone, body }) => {
+      insights.push({ title, tone, body });
     });
-  }
 
-  return insights.slice(0, 7);
+  return insights.slice(0, 4);
 }
 
 export function buildEngineProjectionChartPayload({
@@ -859,6 +887,7 @@ export function buildEngineProjectionGuidanceInput({
   scenario = {},
   savedProfile = {},
   todayKey = null,
+  historyDays = [],
 } = {}) {
   const normalizedTodayKey = normalizeProjectionTodayKey(todayKey);
   const normalizedScenario = normalizeEngineProjectionScenarioInput({
@@ -934,7 +963,7 @@ export function buildEngineProjectionGuidanceInput({
       endDate: normalizedTodayKey,
     },
     todayKey: normalizedTodayKey,
-    dailyLogs: [],
+    dailyLogs: Array.isArray(historyDays) ? historyDays : [],
     weightHistory: [],
   };
 }
@@ -1882,6 +1911,7 @@ export function buildEngineProjectionSimulationOutput(rawInput = {}) {
     adaptiveRecommendation,
     targetDatePlan,
     sensitivities,
+    historyDays: Array.isArray(rawInput.historyDays) ? rawInput.historyDays : [],
   });
 
   const chart = buildEngineProjectionChartPayload({

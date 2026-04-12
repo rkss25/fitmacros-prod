@@ -6,6 +6,8 @@ import {
 import {
   buildEngineMacroRecommendations,
   getEngineRecommendedTarget,
+  getEngineGoalAdjustedCalories,
+  getEngineCarbFloor,
 } from '../core/engine/indexPublic';
 
 describe('targets domain', () => {
@@ -98,7 +100,6 @@ describe('targets domain', () => {
     ).toThrow();
   });
 
-
   it('keeps recommended macro target aligned with the public engine recommendation', () => {
     const profile = {
       dateOfBirth: '1990-05-15',
@@ -129,5 +130,17 @@ describe('targets domain', () => {
     expect(result).toBeTruthy();
     expect(result.kcal).toBeGreaterThan(0);
     expect(result.proteinG).toBeGreaterThan(0);
+  });
+
+  it('uses bounded percentage calorie adjustments instead of fixed offsets', () => {
+    expect(getEngineGoalAdjustedCalories(2500, 'cut', 'male')).toBe(2200);
+    expect(getEngineGoalAdjustedCalories(2500, 'gain', 'male')).toBe(2700);
+    expect(getEngineGoalAdjustedCalories(1800, 'cut', 'female')).toBe(1550);
+  });
+
+  it('uses a goal-aware carb floor instead of a flat 50 g minimum', () => {
+    expect(getEngineCarbFloor('cut', 80)).toBe(64);
+    expect(getEngineCarbFloor('maintain', 80)).toBe(80);
+    expect(getEngineCarbFloor('gain', 80)).toBe(96);
   });
 });

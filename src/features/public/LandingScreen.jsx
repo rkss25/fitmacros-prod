@@ -1,22 +1,10 @@
 import { useEffect } from 'react';
-
-import Button from '../../components/ui/Button';
-import Card from '../../components/ui/Card';
-import ContentPageScreen from '../../components/layout/ContentPageScreen';
 import { trackEvent } from '../../lib/observability/analytics';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
 import { getGrowthPageContent } from './publicContentRuntime';
-
-function navigateTo(pathname, onNavigate) {
-  if (typeof onNavigate === 'function') {
-    onNavigate(pathname);
-    return;
-  }
-
-  if (typeof window !== 'undefined') {
-    window.location.assign(pathname);
-  }
-}
+import PublicHero from './components/layout/PublicHero';
+import PublicGrid from './components/layout/PublicGrid';
+import PublicCard from './components/layout/PublicCard';
 
 export default function LandingScreen({
   onNavigateToLogin = null,
@@ -29,139 +17,206 @@ export default function LandingScreen({
     trackEvent(analyticsEvents.landingViewed, { pathname: '/' });
   }, []);
 
-  if (!content) {
-    return null;
+  if (!content) return null;
+
+  function goToLogin() {
+    trackEvent(analyticsEvents.signupEntryClicked, { page: 'homepage', cta: 'start_tracking', destination: '/login' });
+    if (typeof onNavigateToLogin === 'function') onNavigateToLogin('/login');
+    else if (typeof window !== 'undefined') window.location.assign('/login');
+  }
+
+  function goToFeatures() {
+    trackEvent(analyticsEvents.publicCtaClicked, { page: 'homepage', cta: 'view_features', destination: '/features' });
+    if (typeof onNavigateToFeatures === 'function') onNavigateToFeatures('/features');
+    else if (typeof window !== 'undefined') window.location.assign('/features');
   }
 
   return (
-    <ContentPageScreen
-      eyebrow={content.eyebrow}
-      title={content.title}
-      description={content.description}
-      sections={content.sections}
-    >
-      <Card variant="hero" style={heroCardStyle}>
-        <div style={ctaRowStyle}>
-          <Button
-            onClick={() => {
-              trackEvent(analyticsEvents.signupEntryClicked, {
-                page: 'homepage',
-                cta: 'start_tracking',
-                destination: '/login',
-              });
-              navigateTo('/login', onNavigateToLogin);
-            }}
-          >
-            Start tracking
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              trackEvent(analyticsEvents.publicCtaClicked, {
-                page: 'homepage',
-                cta: 'view_features',
-                destination: '/features',
-              });
-              navigateTo('/features', onNavigateToFeatures);
-            }}
-          >
-            View features
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              trackEvent(analyticsEvents.publicCtaClicked, {
-                page: 'homepage',
-                cta: 'view_pricing',
-                destination: '/pricing',
-              });
-              navigateTo('/pricing', onNavigateToPricing);
-            }}
-          >
-            View pricing
-          </Button>
-        </div>
-      </Card>
+    <div style={pageStyle}>
+      {/* ── HERO ── */}
+      <PublicHero
+        tag={content.heroTag}
+        headline={content.heroHeadline}
+        sub={content.heroSub}
+        ctas={[
+          { label: content.heroCtas[0].label, variant: 'primary', onClick: goToLogin },
+          { label: content.heroCtas[1].label, variant: 'secondary', onClick: goToFeatures },
+        ]}
+        note={content.heroNote}
+      />
 
-      <div style={highlightGridStyle}>
-        {content.highlights.map((item) => (
-          <Card key={item.title} variant="subtle" style={highlightCardStyle}>
-            <div style={highlightTitleStyle}>{item.title}</div>
-            <p style={highlightBodyStyle}>{item.body}</p>
-          </Card>
+      {/* ── VALUE STRIP ── */}
+      <PublicGrid cols={3} divided>
+        {content.valueStrip.map((item) => (
+          <PublicCard
+            key={item.eyebrow}
+            variant="value"
+            eyebrow={item.eyebrow}
+            title={item.title}
+            body={item.body}
+          />
         ))}
+      </PublicGrid>
+
+      {/* ── PHILOSOPHY SPLIT ── */}
+      <div className="fm-phil-wrap" style={philosophyShellStyle}>
+        <style>{philosophyCSS}</style>
+        <div className="fm-phil-col" style={philColStyle}>
+          <div style={secEyebrowStyle}>{content.philosophyLeft.eyebrow}</div>
+          <div style={secTitleStyle}>{content.philosophyLeft.title}</div>
+          {content.philosophyLeft.body.map((para, i) => (
+            <p key={i} style={secBodyStyle}>{para}</p>
+          ))}
+        </div>
+        <div className="fm-phil-col" style={philColStyle}>
+          <div style={secEyebrowStyle}>{content.philosophyRight.eyebrow}</div>
+          <div style={secTitleStyle}>{content.philosophyRight.title}</div>
+          <ul style={pillListStyle}>
+            {content.philosophyRight.bullets.map((item, i) => (
+              <li key={i} style={pillRowStyle}>
+                <span style={pillDotStyle} />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
-      <Card variant="subtle" style={previewCardStyle}>
-        <div style={previewTitleStyle}>What you can do inside fitmacros</div>
-        <ul style={previewListStyle}>
-          {content.featurePreview.map((item) => (
-            <li key={item} style={previewListItemStyle}>
-              {item}
-            </li>
-          ))}
-        </ul>
-      </Card>
-    </ContentPageScreen>
+      {/* ── FEATURE GRID ── */}
+      <PublicGrid cols={2} divided>
+        {content.featureCards.map((card) => (
+          <div key={card.num} style={featCardStyle}>
+            <div style={featNumStyle}>{card.num}</div>
+            <div style={featTitleStyle}>{card.title}</div>
+            <p style={featBodyStyle}>{card.body}</p>
+          </div>
+        ))}
+      </PublicGrid>
+    </div>
   );
 }
 
-const heroCardStyle = {
+// ── STYLES ────────────────────────────────────────────────────────────────────
+
+const pageStyle = {
   display: 'grid',
-  gap: 'var(--space-3)',
+  gap: 0,
+  width: '100%',
 };
 
-const ctaRowStyle = {
+// Philosophy section — 2-col with responsive collapse
+const philosophyCSS = `
+  .fm-phil-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--border);
+    border-top: 1px solid var(--border);
+  }
+  .fm-phil-col:first-child {
+    border-right: 1px solid var(--border);
+  }
+  @media (max-width: 768px) {
+    .fm-phil-wrap {
+      grid-template-columns: 1fr;
+    }
+    .fm-phil-col:first-child {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+  }
+`;
+
+const philosophyShellStyle = {
+  display: 'grid',
+  borderBottom: '1px solid var(--border)',
+  borderTop: '1px solid var(--border)',
+};
+
+const philColStyle = {
+  padding: '44px 36px',
+  display: 'grid',
+  gap: 12,
+  alignContent: 'start',
+};
+
+const secEyebrowStyle = {
+  fontSize: 'var(--type-size-caption)',
+  fontWeight: 'var(--font-weight-semibold)',
+  letterSpacing: '0.07em',
+  textTransform: 'uppercase',
+  color: 'var(--text-muted)',
+  opacity: 0.8,
+};
+
+const secTitleStyle = {
+  fontSize: 'var(--type-size-title-lg)',
+  fontWeight: 'var(--font-weight-semibold)',
+  color: 'var(--type-color-page-title)',
+  lineHeight: 'var(--line-height-snug)',
+  letterSpacing: '-0.015em',
+};
+
+const secBodyStyle = {
+  margin: 0,
+  fontSize: 'var(--type-size-body)',
+  color: 'var(--type-color-page-description)',
+  lineHeight: 'var(--line-height-loose)',
+};
+
+const pillListStyle = {
+  margin: 0,
+  padding: 0,
+  listStyle: 'none',
+  display: 'grid',
+  gap: 10,
+  marginTop: 4,
+};
+
+const pillRowStyle = {
   display: 'flex',
-  flexWrap: 'wrap',
-  gap: 'var(--space-2)',
+  alignItems: 'flex-start',
+  gap: 10,
+  fontSize: 'var(--type-size-body)',
+  color: 'var(--type-color-card-body)',
+  lineHeight: 'var(--line-height-relaxed)',
 };
 
-const highlightGridStyle = {
+const pillDotStyle = {
+  width: 5,
+  height: 5,
+  borderRadius: '50%',
+  background: 'var(--text-muted)',
+  opacity: 0.45,
+  flexShrink: 0,
+  marginTop: 8,
+};
+
+// Feature grid cells — inline styles for padding/typography since PublicGrid handles borders
+const featCardStyle = {
+  padding: '32px 28px',
   display: 'grid',
-  gap: 'var(--space-2)',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+  gap: 10,
+  alignContent: 'start',
 };
 
-const highlightCardStyle = {
-  display: 'grid',
-  gap: 'var(--space-1)',
+const featNumStyle = {
+  fontSize: 'var(--type-size-caption)',
+  fontWeight: 'var(--font-weight-semibold)',
+  color: 'var(--text-muted)',
+  opacity: 0.4,
+  letterSpacing: '0.05em',
 };
 
-const highlightTitleStyle = {
-  fontSize: 'var(--type-size-title)',
+const featTitleStyle = {
+  fontSize: 'var(--type-size-body-strong)',
   fontWeight: 'var(--font-weight-semibold)',
   color: 'var(--type-color-card-title)',
+  lineHeight: 'var(--line-height-snug)',
 };
 
-const highlightBodyStyle = {
+const featBodyStyle = {
   margin: 0,
-  color: 'var(--type-color-card-body)',
   fontSize: 'var(--type-size-body)',
-  lineHeight: 'var(--line-height-loose)',
-};
-
-const previewCardStyle = {
-  display: 'grid',
-  gap: 'var(--space-2)',
-};
-
-const previewTitleStyle = {
-  fontSize: 'var(--type-size-title)',
-  fontWeight: 'var(--font-weight-semibold)',
-  color: 'var(--type-color-card-title)',
-};
-
-const previewListStyle = {
-  margin: 0,
-  paddingLeft: 18,
-  display: 'grid',
-  gap: 8,
   color: 'var(--type-color-card-body)',
-  fontSize: 'var(--type-size-body)',
   lineHeight: 'var(--line-height-loose)',
-};
-
-const previewListItemStyle = {
-  paddingLeft: 2,
 };

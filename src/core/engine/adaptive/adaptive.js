@@ -7,7 +7,7 @@ import {
   CARB_PREFERRED_MAX_PERCENT,
   FAT_PREFERRED_MAX_PERCENT,
 } from '../governance/thresholds';
-import { buildEngineMacroRecommendations } from '../targets/targets';
+import { buildEngineMacroRecommendations, getEngineCarbFloor } from '../targets/targets';
 
 function round(value, precision = 2) {
   const factor = 10 ** precision;
@@ -59,6 +59,12 @@ function getCarbPercent(target = {}) {
   return (Number(target?.carbsG || 0) * 4) / kcal;
 }
 
+function getScienceCarbFloor(target = {}, profile = {}) {
+  const goal = target?.goal || profile?.goal || 'maintain';
+  const weightKg = Number(profile?.currentWeightKg || profile?.weightKg || 0);
+  return getEngineCarbFloor(goal, weightKg);
+}
+
 function hasBrokenMacros(target = {}) {
   return (
     Number(target?.proteinG || 0) <= 1 &&
@@ -94,6 +100,7 @@ export function computeAdaptiveViability({
   const carbPercent = getCarbPercent(target);
   const mismatchPercent = getMacroKcalMismatchPercent(target);
   const sexFloor = getSexSpecificCalorieFloor(profile?.sex);
+  const carbFloor = getScienceCarbFloor(target, profile);
 
   if (kcal < CALORIE_HARD_MIN) reasons.push('kcal_below_hard_minimum');
   if (tdee > 0 && kcal > tdee + 1500) reasons.push('kcal_above_extreme_surplus_cap');
@@ -113,9 +120,10 @@ export function computeAdaptiveViability({
     if (tdee > 0 && kcal > tdee + 800) reasons.push('kcal_far_above_tdee');
     if (proteinPerKg !== null && proteinPerKg < 1.2) reasons.push('protein_below_1_2g_per_kg');
     if (proteinPerKg !== null && proteinPerKg > 3.0) reasons.push('protein_above_3_0g_per_kg');
-    if (fatPercent !== null && fatPercent < 0.15) reasons.push('fat_below_15_percent');
+    if (fatPercent !== null && fatPercent < 0.18) reasons.push('fat_below_18_percent');
     if (fatPercent !== null && fatPercent > 0.45) reasons.push('fat_above_45_percent');
     if (carbsG < 30) reasons.push('carbs_below_30g');
+    if (carbsG < carbFloor) reasons.push('carbs_below_science_floor');
     if (carbPercent !== null && carbPercent > 0.75) reasons.push('carbs_above_75_percent');
     if (loggingCoverage < 35) reasons.push('low_logging_coverage');
     if (!progress?.weightTrend?.ready) reasons.push('insufficient_weight_data_for_trend');
@@ -193,6 +201,7 @@ export function computeDistributionQuality({ activeTarget = null, recommended = 
   const proteinFloor = Number(safeguards?.proteinFloor || 0);
   const fatMin = Number(safeguards?.fatMin || 0);
   const fatPreferredMax = Number(safeguards?.fatPreferredMax || 0);
+  const carbFloor = Number(safeguards?.carbFloor || getScienceCarbFloor(target, profile) || CARB_FLOOR_G);
 
   if (proteinFloor > 0 && proteinG < proteinFloor) {
     score -= 30;
@@ -228,9 +237,9 @@ export function computeDistributionQuality({ activeTarget = null, recommended = 
     score -= 20;
     notes.push('carbs_below_30g');
   }
-  if (carbsG < CARB_FLOOR_G) {
+  if (carbsG < carbFloor) {
     score -= 10;
-    notes.push('carbs_below_50g_floor');
+    notes.push('carbs_below_science_floor');
   }
   if (carbPercent !== null && carbPercent > CARB_PREFERRED_MAX_PERCENT) {
     score -= 10;

@@ -3,7 +3,7 @@ export const companyLinks = [
   { label: 'Pricing', href: '/pricing' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
-  { label: 'Support', href: '/support' },
+  { label: 'Support Center', href: '/support' },
 ];
 
 export const legalLinks = [
@@ -26,31 +26,31 @@ export const faqItems = [
   {
     question: 'What is fitmacros?',
     answer:
-      'fitmacros is a focused macro-tracking app designed for people who want a cleaner daily nutrition workflow. It helps you log meals, save templates, track targets, and review progress without the clutter of broader calorie apps.',
+      'fitmacros is a macro-tracking product built for people who want a cleaner, more deliberate workflow. It focuses on logging your own meals, reusing what you eat often, staying close to calorie and macro targets, and understanding patterns over time without the clutter of broader calorie apps.',
   },
   {
     question: 'Do I need to pay to use fitmacros?',
     answer:
-      'No. fitmacros includes a free experience. Some advanced workflows and premium convenience features may require an active subscription.',
+      'No. fitmacros is intended to have a genuinely usable free core. Premium is for people who want deeper planning, richer history, and broader convenience once they know the workflow suits them.',
   },
   {
     question: 'How do I sign in?',
     answer:
-      'At launch, sign in with Google. That lets fitmacros securely sync your profile, targets, history, and templates across sessions.',
+      'At launch, fitmacros uses Google sign-in. That keeps account access straightforward and helps your history, templates, and targets stay tied to one authenticated account.',
   },
   {
-    question: 'Does fitmacros replace medical or coaching advice?',
+    question: 'Who is fitmacros best for?',
     answer:
-      'No. fitmacros is a planning and tracking tool. It does not replace medical, nutrition, or coaching advice tailored to your personal situation.',
+      'It is especially good for people who track macros seriously, rotate through familiar meals, meal prep, care about protein and macro balance, and want a calmer alternative to overly broad calorie apps.',
   },
   {
     question: 'How do premium features work?',
     answer:
-      'Premium access is managed through Stripe billing and app entitlements. If you upgrade, your access should update automatically after checkout.',
+      'Premium is intended to unlock deeper planning and fewer workflow limits, not basic access to the product. Depending on the current release, it may include broader history, richer insights, projection tools, and more saved workflow capacity.',
   },
   {
     question: 'How can I get help?',
     answer:
-      'Use the Help section in the app or visit the Support Center, Troubleshooting, and Status pages for guided assistance.',
+      'Use Support Center first. It routes you to FAQ for quick answers, Troubleshooting for known issue recovery, Status for current service health, Contact for account or business matters, and Feedback for signed-in product suggestions and bug reports.',
   },
 ];

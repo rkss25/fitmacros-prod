@@ -83,7 +83,9 @@ export default function DashboardScreen() {
     activeTarget: targetState.active,
     todayEntriesCount: todayEntries.length,
     templates,
-  }), [targetState.active, templates, todayEntries.length, todayTotals]);
+    historyDays,
+    todayDayId: todayKey,
+  }), [historyDays, targetState.active, templates, todayEntries.length, todayKey, todayTotals]);
 
   const { todayCount, remainingCalories, heroMetrics } = dashboardModel;
 
