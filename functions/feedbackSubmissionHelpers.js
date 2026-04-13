@@ -40,8 +40,7 @@ async function deliverFeedbackSubmission(payload, authContext = {}) {
     '',
     'Message:',
     payload.message,
-  ].join('
-');
+  ].join('\n');
   await sendStructuredEmail({ subject, replyTo: payload.email, text });
   return subject;
 }

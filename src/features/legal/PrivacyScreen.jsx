@@ -1,113 +1,52 @@
-import Card from '../../components/ui/Card';
-import { createTextStyle } from '../../styles/typography';
+import PublicDocumentShell from '../public/components/layout/PublicDocumentShell';
 
 const sections = [
   {
-    title: '1. Information we collect',
-    body: 'fitmacros may store profile details, nutrition targets, meal templates, food logs, history records, and account identifiers needed to provide a connected tracking experience.',
+    title: '1. Information fitmacros may collect',
+    body: 'fitmacros may store account identifiers, profile settings, nutrition targets, meal templates, food logs, support submissions, subscription state, and other product data required to provide a connected macro-tracking experience.',
   },
   {
-    title: '2. Why we use it',
-    body: 'Your information is used to personalize targets, save progress, support app functionality, protect account integrity, and improve reliability and product quality over time.',
+    title: '2. Why that information is used',
+    body: 'Data is used to operate the service, authenticate users, preserve templates and history, maintain subscription access, improve reliability, support customer requests, and make the product more useful over time.',
   },
   {
-    title: '3. Billing and subscription data',
-    body: 'If you subscribe to premium, certain subscription and entitlement information may be processed or synchronized through payment infrastructure and backend billing services so your account can receive the correct access level.',
+    title: '3. Billing and entitlement data',
+    body: 'If you use premium features, certain subscription and entitlement information may be processed through billing and payment infrastructure so your account can receive the correct access level. fitmacros does not need to store full payment card details to provide that access.',
   },
   {
-    title: '4. Analytics and diagnostics',
-    body: 'fitmacros keeps non-essential analytics off until you explicitly allow them through Cookie Preferences. Necessary operational storage remains enabled so the product can authenticate, preserve core state, and run safely.',
+    title: '4. Cookies, storage, and analytics',
+    body: 'fitmacros relies on necessary browser storage and session-related technologies for authentication, routing, product continuity, and core settings. Optional analytics should remain off until the user explicitly allows them through cookie preferences or equivalent consent controls as those controls mature.',
+    bullets: [
+      'Necessary storage is used for core product operation',
+      'Optional analytics should not be treated as automatically on',
+      'Support and operational diagnostics may still be required to keep the product working safely',
+    ],
   },
   {
-    title: '5. Security controls',
-    body: 'fitmacros uses authentication, access rules, backend checks, and product safeguards designed to help protect user data. No system can guarantee absolute security, but we take reasonable measures appropriate to the product stage.',
+    title: '5. Security and access controls',
+    body: 'fitmacros uses authentication, backend checks, access rules, and other reasonable safeguards designed to protect account and product data. No system can guarantee absolute security, but the product is built with practical controls appropriate to its stage.',
   },
   {
     title: '6. Retention and deletion',
-    body: 'Some profile and history information may be retained while your account remains active so your tracking timeline stays meaningful. Deletion requests and account-removal flows may affect what information remains available afterward.',
+    body: 'Some information may be retained while your account remains active so the product continues to function as expected. Deletion requests and account-removal flows may affect what information remains available afterward, including history, templates, and support context.',
   },
   {
-    title: '7. Third-party services',
-    body: 'fitmacros may rely on third-party infrastructure providers such as authentication, hosting, analytics, or billing services. Their platforms may process limited data as required to support the service.',
+    title: '7. Third-party providers',
+    body: 'fitmacros may rely on third-party infrastructure providers such as authentication, hosting, analytics, email, or billing services. Those platforms may process limited data as required to support the service.',
   },
   {
-    title: '8. Policy updates',
-    body: 'This privacy policy may change as fitmacros expands its product, billing, support, or operational capabilities. Material updates may be reflected in revised in-app or public policy text.',
+    title: '8. Policy updates and contact',
+    body: 'This policy may change as fitmacros expands its product, support, billing, or operational capabilities. Material updates will be reflected in revised public policy text. Use Contact for privacy-related questions that need a direct response.',
   },
 ];
 
-export default function PrivacyScreen({ action = null }) {
+export default function PrivacyScreen() {
   return (
-    <section style={pageStyle}>
-      {action ? <div style={pageUtilityRowStyle}>{action}</div> : null}
-
-      <div style={pageHeaderStyle}>
-        <div style={pageHeaderCopyStyle}>
-          <div style={eyebrowStyle}>Privacy</div>
-          <h1 style={pageTitleStyle}>Privacy Policy</h1>
-          <p style={pageDescriptionStyle}>This policy explains how fitmacros handles product, account, and operational data.</p>
-        </div>
-      </div>
-
-      <div style={contentGridStyle}>
-        {sections.map((section) => (
-          <Card key={section.title} padding="var(--space-3)" style={sectionCardStyle}>
-            <h2 style={sectionTitleStyle}>{section.title}</h2>
-            <p style={paragraphStyle}>{section.body}</p>
-          </Card>
-        ))}
-      </div>
-    </section>
+    <PublicDocumentShell
+      eyebrow="Privacy"
+      title="Privacy Policy"
+      description="This policy explains how fitmacros handles product, account, support, and operational data, including necessary browser storage and premium-related processing."
+      sections={sections}
+    />
   );
 }
-
-const pageStyle = {
-  display: 'grid',
-  gap: 'var(--space-3)',
-  paddingBottom: 'max(var(--space-2), env(safe-area-inset-bottom, 0px))',
-};
-
-const pageUtilityRowStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'flex-start',
-};
-
-const pageHeaderStyle = {
-  display: 'grid',
-  gap: 'var(--space-2)',
-};
-
-const pageHeaderCopyStyle = {
-  display: 'grid',
-  gap: 'var(--space-1)',
-};
-
-const eyebrowStyle = createTextStyle('pageEyebrow');
-
-const pageTitleStyle = createTextStyle('pageTitle', {
-  margin: 0,
-});
-
-const pageDescriptionStyle = createTextStyle('pageDescription', {
-  margin: 0,
-  maxWidth: '62ch',
-});
-
-const contentGridStyle = {
-  display: 'grid',
-  gap: 'var(--space-2)',
-};
-
-const sectionCardStyle = {
-  display: 'grid',
-  gap: 'var(--space-1)',
-};
-
-const sectionTitleStyle = createTextStyle('cardTitle', {
-  margin: 0,
-});
-
-const paragraphStyle = createTextStyle('cardBody', {
-  margin: 0,
-});

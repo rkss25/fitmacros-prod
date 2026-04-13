@@ -6,7 +6,7 @@ function readSecretValue(secretDefinition, fallbackEnvName) {
   try {
     const secretValue = String(secretDefinition?.value?.() || '').trim();
     if (secretValue) return secretValue;
-  } catch {}
+  } catch (_e) { /* secret unavailable — fall through to env var */ }
   return String(process.env[fallbackEnvName] || '').trim();
 }
 

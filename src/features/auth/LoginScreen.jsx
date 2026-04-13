@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { AlertTriangle } from 'lucide-react';
-import { createTextStyle } from '../../styles/typography';
 import {
   getBlockedGoogleAuthBrowserGuidance,
   shouldBlockGoogleAuthInCurrentBrowser,
 } from '../../lib/firebase/googleAuthFlow';
+import PublicAuthShell from '../public/components/layout/PublicAuthShell';
+import PublicButton from '../public/components/layout/PublicButton';
 
 export default function LoginScreen({ loading, onLogin, onNavigate, authError = '' }) {
   const blockedBrowserGuidance = useMemo(() => {
@@ -20,87 +21,60 @@ export default function LoginScreen({ loading, onLogin, onNavigate, authError = 
   const visibleAuthMessage = blockedBrowserGuidance || authError;
 
   return (
-    <div style={pageStyle}>
-      <style>{loginCSS}</style>
-
-      <div style={cardStyle}>
-        {/* Brand mark */}
-        <div style={brandMarkStyle}>fitmacros</div>
-
-        {/* Heading */}
-        <div style={headingBlockStyle}>
-          <h1 style={titleStyle}>Welcome back</h1>
-          <p style={descStyle}>
-            Sign in to continue your targets, history, templates, and insights.
-          </p>
-        </div>
-
-        {/* Auth error / browser warning */}
-        {visibleAuthMessage ? (
-          <div
-            style={{ ...noticeStyle, ...(blockedBrowserGuidance ? noticeWarnStyle : {}) }}
-            role="status"
-            aria-live="polite"
-          >
-            <AlertTriangle size={14} strokeWidth={2.2} style={noticeIconStyle} aria-hidden="true" />
-            <span style={noticeTextStyle}>{visibleAuthMessage}</span>
-          </div>
-        ) : null}
-
-        {/* Sign in button */}
-        <button
-          onClick={onLogin}
-          disabled={loading || shouldBlockGoogleSignIn}
-          style={{
-            ...loginBtnStyle,
-            ...(loading || shouldBlockGoogleSignIn ? loginBtnDisabledStyle : {}),
-          }}
-        >
-          <GoogleIcon />
-          <span>
-            {shouldBlockGoogleSignIn
-              ? 'Open in browser to continue'
-              : loading
-                ? 'Connecting…'
-                : 'Continue with Google'}
-          </span>
-        </button>
-
-        {/* Legal note */}
-        <p style={legalStyle}>
-          By signing in you accept the fitmacros{' '}
-          <NavLink href="/terms" label="Terms of Service" onNavigate={onNavigate} />
-          {' '}and{' '}
-          <NavLink href="/privacy" label="Privacy Policy" onNavigate={onNavigate} />.
-        </p>
-
-        {/* Divider */}
-        <div style={dividerStyle} />
-
-        {/* Feature list */}
-        <ul style={featureListStyle}>
-          {[
-            'Daily macro tracking — calories, protein, carbs, fat',
-            'Saved meals and templates for faster repeat logging',
-            'History, adherence trends, and weekly consistency',
-            'Projection tools and smart insights with Premium',
-          ].map((item) => (
-            <li key={item} style={featureItemStyle}>
-              <span style={featureCheckStyle}>✓</span>
-              <span style={featureTextStyle}>{item}</span>
-            </li>
-          ))}
-        </ul>
+    <PublicAuthShell>
+      <div style={brandStyle}>fitmacros</div>
+      <div style={{ display: 'grid', gap: 8 }}>
+        <h1 style={titleStyle}>Welcome back</h1>
+        <p style={descStyle}>Sign in to continue your targets, history, templates, and insights.</p>
       </div>
-    </div>
+
+      {visibleAuthMessage ? (
+        <div style={{ ...noticeStyle, ...(blockedBrowserGuidance ? noticeWarnStyle : {}) }} role="status" aria-live="polite">
+          <AlertTriangle size={14} strokeWidth={2.2} style={noticeIcon} aria-hidden="true" />
+          <span style={noticeText}>{visibleAuthMessage}</span>
+        </div>
+      ) : null}
+
+      <button
+        type="button"
+        onClick={onLogin}
+        disabled={loading || shouldBlockGoogleSignIn}
+        style={{ ...loginBtnStyle, opacity: loading || shouldBlockGoogleSignIn ? 0.6 : 1, cursor: loading || shouldBlockGoogleSignIn ? 'not-allowed' : 'pointer' }}
+      >
+        <GoogleIcon />
+        <span>{shouldBlockGoogleSignIn ? 'Open in browser to continue' : loading ? 'Connecting…' : 'Continue with Google'}</span>
+      </button>
+
+      <p style={legalStyle}>
+        By signing in you accept the fitmacros <NavLink href="/terms" label="Terms of Service" onNavigate={onNavigate} /> and <NavLink href="/privacy" label="Privacy Policy" onNavigate={onNavigate} />.
+      </p>
+
+      <div style={dividerStyle} />
+
+      <ul style={featureListStyle}>
+        {[
+          'Daily macro tracking with calories, protein, carbs, and fat visible',
+          'Saved meals and templates for faster repeat logging',
+          'History, adherence trends, and weekly consistency review',
+          'Projection tools and smarter insights with Premium',
+        ].map((item) => (
+          <li key={item} style={featureItemStyle}><span style={featureCheckStyle}>✓</span><span>{item}</span></li>
+        ))}
+      </ul>
+
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+        <PublicButton variant="secondary" size="sm" onClick={() => onNavigate?.('/about')}>Why fitmacros</PublicButton>
+        <PublicButton variant="secondary" size="sm" onClick={() => onNavigate?.('/pricing')}>See pricing</PublicButton>
+      </div>
+    </PublicAuthShell>
   );
 }
 
 function NavLink({ href, label, onNavigate }) {
-  function handleClick(e) {
-    if (!onNavigate || e.defaultPrevented || e.button !== 0) return;
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
+  function handleClick(event) {
+    if (!onNavigate || event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
     onNavigate(href);
   }
   return <a href={href} style={linkStyle} onClick={handleClick}>{label}</a>;
@@ -117,153 +91,17 @@ function GoogleIcon() {
   );
 }
 
-// ── CSS ───────────────────────────────────────────────────────────────────────
-const loginCSS = `
-  @media (max-width: 480px) {
-    .fm-login-card {
-      padding: 32px 24px !important;
-      border-radius: 0 !important;
-      border-left: none !important;
-      border-right: none !important;
-      min-height: 100% !important;
-    }
-  }
-`;
-
-const pageStyle = {
-  minHeight: '100%',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  padding: '32px 20px',
-  boxSizing: 'border-box',
-};
-
-const cardStyle = {
-  width: '100%',
-  maxWidth: 420,
-  background: 'var(--surface)',
-  border: '1px solid var(--border)',
-  borderRadius: 16,
-  padding: '40px 36px',
-  display: 'grid',
-  gap: 20,
-  boxSizing: 'border-box',
-};
-
-const brandMarkStyle = {
-  fontSize: 15,
-  fontWeight: 700,
-  color: 'var(--text)',
-  letterSpacing: '-0.01em',
-};
-
-const headingBlockStyle = { display: 'grid', gap: 6 };
-
-const titleStyle = {
-  margin: 0,
-  fontSize: 'clamp(20px, 3vw, 24px)',
-  fontWeight: 700,
-  color: 'var(--type-color-page-title)',
-  letterSpacing: '-0.02em',
-  lineHeight: 1.2,
-};
-
-const descStyle = {
-  margin: 0,
-  fontSize: 14,
-  color: 'var(--type-color-page-description)',
-  lineHeight: 1.6,
-};
-
-const noticeStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'auto minmax(0, 1fr)',
-  gap: 10,
-  alignItems: 'start',
-  padding: '12px 14px',
-  borderRadius: 10,
-  border: '1px solid var(--border)',
-  background: 'var(--surface-soft)',
-};
-
-const noticeWarnStyle = {
-  borderColor: 'color-mix(in srgb, var(--warning, #f59e0b) 32%, var(--divider))',
-  background: 'color-mix(in srgb, var(--warning, #f59e0b) 8%, var(--surface-soft))',
-};
-
-const noticeIconStyle = { color: 'var(--warning, #f59e0b)', marginTop: 1, display: 'block' };
-
-const noticeTextStyle = createTextStyle('helperSoft', { margin: 0 });
-
-const loginBtnStyle = {
-  width: '100%',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 10,
-  padding: '12px 20px',
-  borderRadius: 10,
-  border: '1px solid var(--border-strong)',
-  background: 'var(--surface-strong)',
-  color: 'var(--text)',
-  fontSize: 15,
-  fontWeight: 600,
-  fontFamily: 'inherit',
-  cursor: 'pointer',
-  transition: 'opacity 0.12s',
-  boxSizing: 'border-box',
-};
-
-const loginBtnDisabledStyle = {
-  opacity: 0.5,
-  cursor: 'not-allowed',
-};
-
-const legalStyle = {
-  margin: 0,
-  fontSize: 12,
-  color: 'var(--text-muted)',
-  lineHeight: 1.6,
-  opacity: 0.8,
-};
-
-const linkStyle = {
-  color: 'var(--text-muted)',
-  textDecoration: 'underline',
-  textUnderlineOffset: 2,
-};
-
-const dividerStyle = {
-  height: 1,
-  background: 'var(--border)',
-  margin: '0 -4px',
-};
-
-const featureListStyle = {
-  margin: 0,
-  padding: 0,
-  listStyle: 'none',
-  display: 'grid',
-  gap: 10,
-};
-
-const featureItemStyle = {
-  display: 'flex',
-  alignItems: 'flex-start',
-  gap: 10,
-};
-
-const featureCheckStyle = {
-  fontSize: 13,
-  color: 'var(--success)',
-  flexShrink: 0,
-  marginTop: 1,
-  fontWeight: 700,
-};
-
-const featureTextStyle = {
-  fontSize: 13,
-  color: 'var(--type-color-card-body)',
-  lineHeight: 1.5,
-};
+const brandStyle = { fontSize: 16, fontWeight: 700, letterSpacing: '-0.01em', color: 'var(--text)' };
+const titleStyle = { margin: 0, fontSize: 'clamp(28px, 3vw, 40px)', lineHeight: 1.05, letterSpacing: '-0.04em', color: 'var(--type-color-page-title)', fontWeight: 700 };
+const descStyle = { margin: 0, fontSize: 16, lineHeight: 1.75, color: 'var(--type-color-page-description)' };
+const noticeStyle = { display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr)', gap: 10, alignItems: 'start', padding: '12px 14px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface-soft)' };
+const noticeWarnStyle = { borderColor: 'color-mix(in srgb, var(--warning, #f59e0b) 32%, var(--divider))', background: 'color-mix(in srgb, var(--warning, #f59e0b) 8%, var(--surface-soft))' };
+const noticeIcon = { color: 'var(--warning, #f59e0b)', marginTop: 1, display: 'block' };
+const noticeText = { fontSize: 13, lineHeight: 1.6, color: 'var(--text)' };
+const loginBtnStyle = { width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '13px 20px', borderRadius: 10, border: '1px solid var(--border-strong)', background: 'var(--surface-strong)', color: 'var(--text)', fontSize: 15, fontWeight: 600, fontFamily: 'inherit', boxSizing: 'border-box' };
+const legalStyle = { margin: 0, fontSize: 12, lineHeight: 1.6, color: 'var(--text-muted)' };
+const linkStyle = { color: 'var(--text-muted)', textDecoration: 'underline', textUnderlineOffset: 2 };
+const dividerStyle = { height: 1, background: 'var(--border)' };
+const featureListStyle = { margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 10 };
+const featureItemStyle = { display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 14, lineHeight: 1.6, color: 'var(--type-color-card-body)' };
+const featureCheckStyle = { color: 'var(--success)', fontWeight: 700, marginTop: 1 };

@@ -273,6 +273,8 @@ export const growthPageContent = {
         { text: 'Ad-free experience', included: true },
         { text: 'Priority access to new features', included: true },
       ],
+      // bullets: legacy alias — kept for backwards compatibility
+      get bullets() { return this.features.map((f) => f.text); },
       cta: 'Start tracking free',
       note: 'Try free first. Upgrade when it earns it.',
       highlighted: true,

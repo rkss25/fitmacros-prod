@@ -3,32 +3,37 @@
  * All breakpoint logic for public page layouts lives here.
  *
  * Props:
- *   cols       — 1 | 2 | 3   (default: 1)
+ *   cols       — 1 | 2 | 3 | 4  (default: 1)
  *   divided    — bool — uses internal border lines between cells instead of gap
+ *   gap        — number in px, only used when divided=false (default: 12)
  *   children
  */
-export default function PublicGrid({ cols = 1, divided = false, children, style = {} }) {
+export default function PublicGrid({ cols = 1, divided = false, gap = 12, children, style = {} }) {
   const gridId = `fg-${cols}${divided ? 'd' : ''}`;
 
   return (
     <div data-fm-grid={gridId} style={{ ...gridBaseStyle, ...style }}>
-      <style>{buildCSS(cols, divided, gridId)}</style>
+      <style>{buildCSS(cols, divided, gap, gridId)}</style>
       {children}
     </div>
   );
 }
 
-function buildCSS(cols, divided, gridId) {
+function buildCSS(cols, divided, gap, gridId) {
   const sel = `[data-fm-grid="${gridId}"]`;
-  const gap = divided ? 0 : 12;
+  const effectiveGap = divided ? 0 : gap;
 
   const desktopCols =
+    cols === 4 ? 'repeat(4, 1fr)' :
     cols === 3 ? 'repeat(3, 1fr)' :
     cols === 2 ? 'repeat(2, 1fr)' :
     '1fr';
 
-  // 3-col goes to 2-col at tablet, everything goes 1-col at mobile
-  const tabletCols = cols === 3 ? 'repeat(2, 1fr)' : '1fr';
+  // 4-col → 2-col at tablet, 3-col → 2-col at tablet
+  const tabletCols =
+    cols === 4 ? 'repeat(2, 1fr)' :
+    cols === 3 ? 'repeat(2, 1fr)' :
+    '1fr';
   const mobileCols = '1fr';
 
   const dividerCSS = divided ? `
@@ -88,7 +93,7 @@ function buildCSS(cols, divided, gridId) {
   return `
     ${sel} {
       grid-template-columns: ${desktopCols};
-      gap: ${gap}px;
+      gap: ${effectiveGap}px;
     }
     @media (max-width: 768px) {
       ${sel} {

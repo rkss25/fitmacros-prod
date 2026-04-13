@@ -20,7 +20,7 @@ describe('publicContentRuntime', () => {
 
     const secondResult = getPublicInfoPage('about');
 
-    expect(secondResult.sections[0].title).toBe('What fitmacros is for');
+    expect(secondResult.sections[0].title).toBe('Why fitmacros exists');
   });
 
   it('resolves public info pages by pathname', () => {

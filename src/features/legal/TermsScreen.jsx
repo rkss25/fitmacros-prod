@@ -1,117 +1,56 @@
-import Card from '../../components/ui/Card';
-import { createTextStyle } from '../../styles/typography';
+import PublicDocumentShell from '../public/components/layout/PublicDocumentShell';
 
 const sections = [
   {
-    title: '1. Acceptance of these terms',
-    body: 'These Terms of Service govern your access to and use of fitmacros. By accessing or using the service, you agree to these terms. If you do not agree, do not use fitmacros.',
+    title: '1. Acceptance and scope',
+    body: 'These Terms of Service govern access to and use of fitmacros. By using the service, you agree to these terms. If you do not agree, do not use fitmacros. These terms apply to the public site, authenticated product areas, support channels, and any related premium workflows that are part of the fitmacros service.',
   },
   {
     title: '2. Eligibility and account responsibility',
-    body: 'You are responsible for maintaining accurate account information and for activities that occur under your session. You must not impersonate another person, share access in a misleading or abusive way, or use the service unlawfully.',
+    body: 'You are responsible for keeping your account information accurate and for activity that occurs through your authenticated session. You must not impersonate another person, misrepresent your relationship to an account, or use the service in a way that is unlawful, abusive, or misleading.',
   },
   {
     title: '3. What fitmacros provides',
-    body: 'fitmacros is a nutrition and macro-tracking product that helps users manage targets, templates, meal logs, history, and related premium workflows. The service may evolve over time as features are improved, removed, or expanded.',
+    body: 'fitmacros is a macro-tracking and nutrition workflow product. It may include target setting, meal logging, templates, history, premium planning features, support content, and other related product capabilities. The service can evolve over time as features are improved, removed, added, or reorganized.',
   },
   {
     title: '4. Acceptable use',
-    body: 'You agree not to misuse fitmacros, interfere with normal operation, attempt unauthorized access, probe security boundaries, reverse engineer restricted services where prohibited, or use the product in a way that harms the platform, other users, or third parties.',
+    body: 'You agree not to misuse fitmacros, interfere with normal operation, attempt unauthorized access, probe security boundaries, use automation in a way that degrades the service, or use the product in a way that harms the platform, other users, or third parties.',
+    bullets: [
+      'Do not attempt to bypass authentication or billing controls',
+      'Do not upload or submit abusive, fraudulent, or unlawful content',
+      'Do not intentionally disrupt service availability or abuse support channels',
+    ],
   },
   {
-    title: '5. User content and data',
-    body: 'You retain responsibility for the content and data you enter into fitmacros, including meal templates, nutrition logs, profile information, and target settings. You should ensure that information you enter is lawful and appropriate for your intended use.',
+    title: '5. Your data and content',
+    body: 'You remain responsible for the content and data you enter into fitmacros, including nutrition targets, meal templates, food logs, profile details, and support submissions. You should ensure information you enter is lawful, appropriate, and suitable for your intended use.',
   },
   {
     title: '6. Premium subscriptions and billing',
-    body: 'Some features may require an active premium subscription. Subscription billing, renewals, upgrades, cancellations, and payment processing may be handled through third-party billing providers such as Stripe. Access to premium features depends on successful payment and entitlement status.',
+    body: 'Some features may require an active premium subscription. Billing, renewals, upgrades, cancellations, and payment processing may be handled through third-party providers. Access to premium features depends on successful payment, entitlement state, and any applicable platform or processor rules.',
   },
   {
-    title: '7. Refunds and billing disputes',
-    body: 'Any refund handling may depend on the applicable billing channel, payment processor policies, local law, and the specific circumstances of the purchase. If you believe there is a billing error, contact support promptly with the relevant details.',
+    title: '7. Availability, changes, and support',
+    body: 'fitmacros aims to be reliable, but service availability is not guaranteed at all times. Maintenance windows, incidents, infrastructure issues, and product changes can affect access. Support is provided on a reasonable-effort basis and may evolve as the product matures.',
   },
   {
-    title: '8. Service availability',
-    body: 'We aim to keep fitmacros reliable, but the service may experience maintenance windows, incidents, updates, interruptions, or feature changes. We do not guarantee uninterrupted availability at all times.',
+    title: '8. Health and nutrition disclaimer',
+    body: 'fitmacros is an informational and planning tool. It does not provide medical advice, diagnosis, treatment, or individualized nutrition care. Decisions about health, treatment, or clinical nutrition should be made with appropriate qualified professionals.',
   },
   {
-    title: '9. Health and nutrition disclaimer',
-    body: 'fitmacros is an informational and planning tool. It does not provide medical advice, diagnosis, treatment, or individualized nutritional care. You should consult qualified professionals for medical or clinical guidance.',
+    title: '9. Limitation of liability and updates',
+    body: 'To the fullest extent permitted by applicable law, fitmacros is provided without guarantees of uninterrupted availability or guaranteed outcomes. These terms may be updated as the product, infrastructure, billing model, and legal requirements evolve. Continued use after updates means you accept the revised terms.',
   },
 ];
 
-export default function TermsScreen({ action = null }) {
+export default function TermsScreen() {
   return (
-    <section style={pageStyle}>
-      {action ? <div style={pageUtilityRowStyle}>{action}</div> : null}
-
-      <div style={pageHeaderStyle}>
-        <div style={pageHeaderCopyStyle}>
-          <div style={eyebrowStyle}>Legal</div>
-          <h1 style={pageTitleStyle}>Terms of Service</h1>
-          <p style={pageDescriptionStyle}>These terms explain the conditions that apply when you use fitmacros.</p>
-        </div>
-      </div>
-
-      <div style={contentGridStyle}>
-        {sections.map((section) => (
-          <Card key={section.title} padding="var(--space-3)" style={sectionCardStyle}>
-            <h2 style={sectionTitleStyle}>{section.title}</h2>
-            <p style={paragraphStyle}>{section.body}</p>
-          </Card>
-        ))}
-      </div>
-    </section>
+    <PublicDocumentShell
+      eyebrow="Legal"
+      title="Terms of Service"
+      description="These terms explain the conditions that apply when you use fitmacros, including access, account responsibility, premium billing, and the limits of the service."
+      sections={sections}
+    />
   );
 }
-
-const pageStyle = {
-  display: 'grid',
-  gap: 'var(--space-3)',
-  paddingBottom: 'max(var(--space-2), env(safe-area-inset-bottom, 0px))',
-};
-
-const pageUtilityRowStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'flex-start',
-};
-
-const pageHeaderStyle = {
-  display: 'grid',
-  gap: 'var(--space-2)',
-};
-
-const pageHeaderCopyStyle = {
-  display: 'grid',
-  gap: 'var(--space-1)',
-};
-
-const eyebrowStyle = createTextStyle('pageEyebrow');
-
-const pageTitleStyle = createTextStyle('pageTitle', {
-  margin: 0,
-});
-
-const pageDescriptionStyle = createTextStyle('pageDescription', {
-  margin: 0,
-  maxWidth: '62ch',
-});
-
-const contentGridStyle = {
-  display: 'grid',
-  gap: 'var(--space-2)',
-};
-
-const sectionCardStyle = {
-  display: 'grid',
-  gap: 'var(--space-1)',
-};
-
-const sectionTitleStyle = createTextStyle('cardTitle', {
-  margin: 0,
-});
-
-const paragraphStyle = createTextStyle('cardBody', {
-  margin: 0,
-});

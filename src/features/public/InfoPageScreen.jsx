@@ -1,97 +1,114 @@
-import Card from '../../components/ui/Card';
-import { createTextStyle } from '../../styles/typography';
+import { useState } from 'react';
 import ContactForm from './components/ContactForm';
 import FeedbackForm from './components/FeedbackForm';
+import PublicPageHeader from './components/layout/PublicPageHeader';
+import PublicSection from './components/layout/PublicSection';
+import PublicSectionIntro from './components/layout/PublicSectionIntro';
+import PublicButton from './components/layout/PublicButton';
+import ConsentPreferencesSheet from '../../components/consent/ConsentPreferencesSheet';
+import useConsentPreferences from '../../lib/hooks/useConsentPreferences';
 
-export default function InfoPageScreen({ page, action = null, onNavigate = null, pathname = '/' }) {
+export default function InfoPageScreen({ page, onNavigate, pathname = '/' }) {
+  const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const { acceptAll, rejectNonEssential, consent } = useConsentPreferences();
+
   if (!page) return null;
 
+  const pageKey = page.key || pathname.replace(/^\//, '');
+  const showContactForm = pageKey === 'contact';
+  const showFeedbackForm = pageKey === 'feedback';
+  const showCookieControls = pageKey === 'cookies';
+  const supportLinks = pageKey === 'support'
+    ? [
+        { title: 'FAQ', body: 'Quick answers about free, premium, templates, onboarding, and product basics.', href: '/faq' },
+        { title: 'Troubleshooting', body: 'Step-by-step recovery for sign-in, stale billing state, and session issues.', href: '/troubleshooting' },
+        { title: 'Status', body: 'Current service health and incident communication.', href: '/status' },
+        { title: 'Contact', body: 'Billing, account, business, and company inquiries.', href: '/contact' },
+        { title: 'Feedback', body: 'Signed-in bug reports, workflow friction, and feature requests.', href: '/feedback' },
+      ]
+    : [];
+
   return (
-    <section style={pageStyle}>
-      {action ? <div style={pageUtilityRowStyle}>{action}</div> : null}
+    <div>
+      <PublicPageHeader eyebrow={page.eyebrow} title={page.title} description={page.description} />
 
-      <div style={pageHeaderStyle}>
-        <div style={pageHeaderCopyStyle}>
-          <div style={eyebrowStyle}>{page.eyebrow}</div>
-          <h1 style={pageTitleStyle}>{page.title}</h1>
-          <p style={pageDescriptionStyle}>{page.description}</p>
+      <PublicSection divider density="tight">
+        <div style={{ display: 'grid', gap: 18 }}>
+          {page.sections?.map((section, index) => (
+            <article key={section.title} style={cardStyle}>
+              <div style={numberStyle}>{String(index + 1).padStart(2, '0')}</div>
+              <div style={{ display: 'grid', gap: 10 }}>
+                <h2 style={sectionTitleStyle}>{section.title}</h2>
+                {section.body ? <p style={bodyStyle}>{section.body}</p> : null}
+                {section.bullets?.length ? (
+                  <ul style={listStyle}>
+                    {section.bullets.map((bullet) => <li key={bullet} style={listItemStyle}>{bullet}</li>)}
+                  </ul>
+                ) : null}
+              </div>
+            </article>
+          ))}
         </div>
-      </div>
+      </PublicSection>
 
-      {page.status ? (
-        <Card padding="var(--space-3)" style={sectionCardStyle}>
-          <div style={{ display: 'grid', gap: 8 }}>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-              <span style={statusPillStyle}>{page.status.state}</span>
-              <span style={mutedTextStyle}>Last updated {page.status.lastUpdated}</span>
-            </div>
-            <p style={paragraphStyle}>{page.status.summary}</p>
-            {page.status.areas?.length ? <ul style={bulletListStyle}>{page.status.areas.map((item)=><li key={item}>{item}</li>)}</ul> : null}
+      {supportLinks.length ? (
+        <PublicSection divider density="tight">
+          <PublicSectionIntro eyebrow="Help paths" title="Use the fastest route" description="Support works best when the page matches the job. Start with the path that best fits what you need." />
+          <div style={linkGridStyle}>
+            {supportLinks.map((item) => (
+              <button key={item.href} type="button" style={hubCardStyle} onClick={() => onNavigate?.(item.href)}>
+                <div style={hubTitleStyle}>{item.title}</div>
+                <p style={hubBodyStyle}>{item.body}</p>
+                <span style={hubLinkStyle}>Open {item.title} →</span>
+              </button>
+            ))}
           </div>
-        </Card>
+        </PublicSection>
       ) : null}
 
-      {page.supportRoutes?.length ? (
-        <div style={hubGridStyle}>
-          {page.supportRoutes.map((item) => (
-            <Card key={item.href} padding="var(--space-3)" style={sectionCardStyle}>
-              <div style={{ display: 'grid', gap: 'var(--space-1)' }}>
-                <h2 style={sectionTitleStyle}>{item.title}</h2>
-                <p style={paragraphStyle}>{item.body}</p>
-                <button type="button" style={linkButtonStyle} onClick={() => onNavigate?.(item.href)}>{item.cta}</button>
-              </div>
-            </Card>
-          ))}
-        </div>
+      {showContactForm ? (
+        <PublicSection divider density="tight" tone="soft">
+          <ContactForm />
+        </PublicSection>
       ) : null}
 
-      {page.issues?.length ? (
-        <div style={contentGridStyle}>
-          {page.issues.map((issue) => (
-            <Card key={issue.title} padding="var(--space-3)" style={sectionCardStyle}>
-              <h2 style={sectionTitleStyle}>{issue.title}</h2>
-              <p style={paragraphStyle}><strong>Symptom:</strong> {issue.symptom}</p>
-              <p style={paragraphStyle}><strong>Likely cause:</strong> {issue.cause}</p>
-              <div style={{ display: 'grid', gap: 6 }}>
-                <div style={subheadingStyle}>What to try</div>
-                <ul style={bulletListStyle}>{issue.steps.map((step) => <li key={step}>{step}</li>)}</ul>
-              </div>
-              <p style={paragraphStyle}><strong>Escalate:</strong> {issue.escalate}</p>
-            </Card>
-          ))}
-        </div>
+      {showFeedbackForm ? (
+        <PublicSection divider density="tight" tone="soft">
+          <FeedbackForm pathname={pathname} onSignIn={onNavigate} />
+        </PublicSection>
       ) : null}
 
-      <div style={contentGridStyle}>
-        {page.sections.map((section) => (
-          <Card key={section.title} padding="var(--space-3)" style={sectionCardStyle}>
-            <h2 style={sectionTitleStyle}>{section.title}</h2>
-            {section.body ? <p style={paragraphStyle}>{section.body}</p> : null}
-            {section.bullets?.length ? <ul style={bulletListStyle}>{section.bullets.map((bullet)=><li key={bullet}>{bullet}</li>)}</ul> : null}
-          </Card>
-        ))}
-      </div>
-
-      {page.key === 'contact' ? <ContactForm /> : null}
-      {page.key === 'feedback' ? <FeedbackForm pathname={pathname} onSignIn={onNavigate} /> : null}
-    </section>
+      {showCookieControls ? (
+        <PublicSection divider density="tight" tone="soft">
+          <div style={cookieCardStyle}>
+            <PublicSectionIntro eyebrow="Cookie preferences" title="Your controls" description="Operational storage is required for authentication, routing, and app continuity. Optional analytics stay off until you explicitly allow them." />
+            <div style={consentStatusStyle}>
+              <span>Analytics: <strong>{consent?.analytics ? 'On' : 'Off'}</strong></span>
+              <span>Marketing: <strong>{consent?.marketing ? 'On' : 'Off'}</strong></span>
+            </div>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+              <PublicButton onClick={() => setPreferencesOpen(true)}>Manage preferences</PublicButton>
+              <PublicButton variant="secondary" onClick={acceptAll}>Accept all</PublicButton>
+              <PublicButton variant="secondary" onClick={rejectNonEssential}>Reject non-essential</PublicButton>
+            </div>
+          </div>
+          <ConsentPreferencesSheet open={preferencesOpen} onClose={() => setPreferencesOpen(false)} />
+        </PublicSection>
+      ) : null}
+    </div>
   );
 }
 
-const pageStyle = { display: 'grid', gap: 'var(--space-3)', paddingBottom: 'max(var(--space-2), env(safe-area-inset-bottom, 0px))' };
-const pageUtilityRowStyle = { display: 'flex', alignItems: 'center', justifyContent: 'flex-start' };
-const pageHeaderStyle = { display: 'grid', gap: 'var(--space-2)' };
-const pageHeaderCopyStyle = { display: 'grid', gap: 'var(--space-1)' };
-const eyebrowStyle = createTextStyle('pageEyebrow');
-const pageTitleStyle = createTextStyle('pageTitle', { margin: 0 });
-const pageDescriptionStyle = createTextStyle('pageDescription', { margin: 0, maxWidth: '62ch' });
-const contentGridStyle = { display: 'grid', gap: 'var(--space-2)' };
-const hubGridStyle = { display: 'grid', gap: 'var(--space-2)', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' };
-const sectionCardStyle = { display: 'grid', gap: 'var(--space-1)' };
-const sectionTitleStyle = createTextStyle('cardTitle', { margin: 0 });
-const paragraphStyle = createTextStyle('cardBody', { margin: 0 });
-const bulletListStyle = { margin: 0, paddingLeft: 18, display: 'grid', gap: 6, color: 'var(--type-color-card-body)' };
-const linkButtonStyle = { padding: 0, marginTop: 4, background: 'none', border: 'none', color: 'var(--accent)', font: 'inherit', textAlign: 'left', cursor: 'pointer' };
-const statusPillStyle = { display: 'inline-flex', padding: '6px 10px', borderRadius: 999, border: '1px solid var(--border-strong)', fontSize: 'var(--type-size-label)', fontWeight: 'var(--font-weight-semibold)' };
-const mutedTextStyle = { color: 'var(--text-muted)', fontSize: 'var(--type-size-caption)' };
-const subheadingStyle = { fontSize: 'var(--type-size-label)', fontWeight: 'var(--font-weight-semibold)', color: 'var(--text)' };
+const cardStyle = { display: 'grid', gridTemplateColumns: '64px minmax(0,1fr)', gap: 18, padding: '24px 26px', border: '1px solid var(--border)', borderRadius: 14, background: 'var(--surface)' };
+const numberStyle = { width: 40, height: 40, borderRadius: 999, border: '1px solid var(--border-strong)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' };
+const sectionTitleStyle = { margin: 0, fontSize: 20, lineHeight: 1.3, color: 'var(--type-color-card-title)', fontWeight: 700, letterSpacing: '-0.02em' };
+const bodyStyle = { margin: 0, fontSize: 15, lineHeight: 1.75, color: 'var(--type-color-card-body)' };
+const listStyle = { margin: 0, paddingLeft: 18, display: 'grid', gap: 8 };
+const listItemStyle = { fontSize: 15, lineHeight: 1.7, color: 'var(--type-color-card-body)' };
+const linkGridStyle = { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 18, marginTop: 28 };
+const hubCardStyle = { textAlign: 'left', display: 'grid', gap: 10, padding: '22px 24px', border: '1px solid var(--border)', borderRadius: 14, background: 'var(--surface)', cursor: 'pointer', fontFamily: 'inherit' };
+const hubTitleStyle = { fontSize: 18, fontWeight: 700, lineHeight: 1.3, color: 'var(--type-color-card-title)' };
+const hubBodyStyle = { margin: 0, fontSize: 15, lineHeight: 1.7, color: 'var(--type-color-card-body)' };
+const hubLinkStyle = { fontSize: 14, fontWeight: 600, color: 'var(--text)' };
+const cookieCardStyle = { display: 'grid', gap: 24, padding: '26px', border: '1px solid var(--border)', borderRadius: 14, background: 'var(--surface)' };
+const consentStatusStyle = { display: 'flex', flexWrap: 'wrap', gap: 16, fontSize: 14, color: 'var(--text-muted)' };
