@@ -14,6 +14,8 @@ const morePathByScreen = {
   contact: '/contact',
   support: '/support',
   careers: '/careers',
+  articles: '/articles',
+  roadmap: '/roadmap',
   feedback: '/feedback',
   cookies: '/cookies',
   faq: '/faq',

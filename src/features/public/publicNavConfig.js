@@ -1,20 +1,35 @@
-export const navLinks = [
+// Top nav — only the essential discovery pages
+// Articles and Roadmap added as forward-looking pages
+export const topNavLinks = [
+  { label: 'Features', href: '/features' },
+  { label: 'Pricing', href: '/pricing' },
+  { label: 'About', href: '/about' },
+  { label: 'Articles', href: '/articles' },
+  { label: 'Roadmap', href: '/roadmap' },
+];
+
+// Mobile overlay includes everything
+export const mobileNavLinks = [
   { label: 'Home', href: '/' },
   { label: 'Features', href: '/features' },
   { label: 'Pricing', href: '/pricing' },
   { label: 'About', href: '/about' },
+  { label: 'Articles', href: '/articles' },
+  { label: 'Roadmap', href: '/roadmap' },
   { label: 'Support', href: '/support' },
   { label: 'Contact', href: '/contact' },
   { label: 'Feedback', href: '/feedback' },
 ];
 
+// Footer columns — comprehensive navigation
 export const footerColumns = [
   {
     heading: 'Product',
     links: [
       { label: 'Features', href: '/features' },
       { label: 'Pricing', href: '/pricing' },
-      { label: 'About', href: '/about' },
+      { label: 'Articles', href: '/articles' },
+      { label: 'Roadmap', href: '/roadmap' },
     ],
   },
   {
@@ -29,6 +44,7 @@ export const footerColumns = [
   {
     heading: 'Company',
     links: [
+      { label: 'About', href: '/about' },
       { label: 'Contact', href: '/contact' },
       { label: 'Feedback', href: '/feedback' },
       { label: 'Careers', href: '/careers' },
@@ -42,14 +58,4 @@ export const footerColumns = [
       { label: 'Cookie Preferences', href: '/cookies' },
     ],
   },
-];
-
-export const mobileNavLinks = [
-  { label: 'Home', href: '/' },
-  { label: 'Features', href: '/features' },
-  { label: 'Pricing', href: '/pricing' },
-  { label: 'About', href: '/about' },
-  { label: 'Support', href: '/support' },
-  { label: 'Contact', href: '/contact' },
-  { label: 'Feedback', href: '/feedback' },
 ];

@@ -3,29 +3,33 @@ export const infoPages = {
     eyebrow: 'Company',
     title: 'About fitmacros',
     description:
-      'fitmacros is being built around a simple belief: macro tracking should feel deliberate, dependable, and much less chaotic than most nutrition apps make it.',
+      'fitmacros exists because macro tracking should be a tool that works for you — not a second job that demands your attention, rewards complexity, or makes you feel like you\'re behind.',
     sections: [
       {
-        title: 'What fitmacros is for',
-        body: 'Many nutrition apps are designed around breadth first: more database entries, more content, more tabs, more prompts, more extras. fitmacros is taking a different path. The product exists for people who want a tighter macro-tracking workflow built around their own meals, their own targets, and a clearer view of adherence over time.',
+        title: 'Why fitmacros exists',
+        body: 'Most nutrition apps are built to maximize engagement. More screens, more prompts, more content, more features — everything designed to keep you inside the app longer. fitmacros is taking the opposite approach. The product is measured by how quickly you can log your meals and move on with your day, not by how long it keeps you scrolling.',
       },
       {
         title: 'The product philosophy',
-        body: 'fitmacros is intentionally not trying to be everything at once. The aim is to keep logging cleaner, keep saved meals genuinely useful, keep analysis readable, and make premium features feel like deeper value rather than artificial gating. The best version of the product should help users think more clearly about their eating pattern without overwhelming them with product noise.',
+        body: 'fitmacros is built around a narrower, more honest promise: give people a reliable daily macro workflow that gets faster over time, surfaces useful patterns without noise, and earns the upgrade instead of forcing it. Clarity over clutter. Repeatability over novelty. A free plan that actually works.',
         bullets: [
-          'Clarity over clutter',
-          'Repeatability over novelty',
-          'Useful interpretation over dashboard theater',
-          'A free core that is genuinely usable',
+          'Macro-first — protein, carbs, and fat as the primary lens',
+          'Repeat meals as the core pattern, not the edge case',
+          'Intelligence that surfaces what you\'d miss, not what fills a dashboard',
+          'Premium that adds depth, not basic access',
         ],
       },
       {
-        title: 'What fitmacros is especially good for',
-        body: 'fitmacros works best for people who eat from a somewhat known set of foods and want those repeat decisions to become easier over time. If you meal prep, cycle through familiar breakfasts and lunches, track with a gym goal in mind, or care about hitting protein and keeping macros balanced, the product is being shaped for that kind of real-life use.',
+        title: 'What makes fitmacros different',
+        body: 'The honest answer is restraint. fitmacros is not trying to be a recipe platform, a coaching app, a social product, or the largest food database available. It is trying to be the best daily macro workflow for people who already have some structure in how they eat — and want that structure to get easier over time, not more complicated.',
       },
       {
-        title: 'How the product is being built',
-        body: 'fitmacros is in a focused web-first phase. The current direction is to strengthen reliability, improve public trust and support paths, and keep the product architecture clean before broadening the surface area. That means more disciplined iteration, fewer throwaway features, and a stronger emphasis on what actually improves daily use.',
+        title: 'Where fitmacros is going',
+        body: 'fitmacros is in a focused web-first phase. iOS and Android apps are in active development. The roadmap prioritizes the things that make daily use genuinely better: faster logging, stronger template workflows, smarter pattern detection, and a mobile experience that carries the same philosophy as the web product. Growth comes from making the product better for the people already using it.',
+      },
+      {
+        title: 'A note on trust',
+        body: 'fitmacros does not sell your data. It does not run ads inside the product. Premium is supported by subscription revenue, not by monetizing what you eat. The business model is aligned with making the product worth paying for — nothing else.',
       },
     ],
   },

@@ -132,116 +132,176 @@ export const growthPageContent = {
     ],
   },
   features: {
-    eyebrow: 'Features',
-    title: 'The core fitmacros workflow is designed to make daily tracking more repeatable, more readable, and easier to trust.',
-    description:
-      'fitmacros is intentionally focused. Instead of trying to be a recipe app, coaching platform, community product, and calorie encyclopedia all at once, it concentrates on the daily macro workflow that matters most: logging, targets, repeat meals, history, and useful interpretation.',
-    sections: [
+    // Page header
+    headline: 'Everything you need to track macros seriously. Nothing you don\'t.',
+    subhead: 'fitmacros is built around one idea: the best tracking tool is the one you actually use every day. That means fast logging, smart reuse, and insights that tell you something real — not a bloated feature list designed to justify a subscription.',
+
+    // Feature deep-dives with numbers and specifics
+    deepDives: [
       {
-        title: 'A macro-first daily dashboard',
-        body: 'The main tracking experience is built to keep your daily nutrition state visible without noise. You can understand your calories and macro position quickly, log what you need, and avoid hunting through irrelevant screens just to answer simple questions about the day.',
+        num: '01',
+        eyebrow: 'Daily tracking',
+        title: 'A macro dashboard that tells you exactly where you stand',
+        body: 'Open the app, see your calories, protein, carbs, and fat for the day — remaining, consumed, and percentage hit. No hunting through tabs. No scrolling past content you don\'t need. The dashboard is built around your targets, not around features trying to justify themselves.',
         bullets: [
-          'Calories, protein, carbs, and fat kept central to the workflow',
-          'Quick logging support for day-to-day use',
-          'A layout built to stay readable on repeat visits',
+          'Calories and all three macros visible at a glance',
+          'Per-meal breakdown so you can see where your day went',
+          'Quick-add logging for meals you track often',
+          'Real-time target tracking as you log throughout the day',
         ],
+        tag: 'Free',
       },
       {
-        title: 'Saved meals and repeatable logging',
-        body: 'fitmacros becomes more powerful when your eating pattern starts to repeat. Instead of treating repeated meals like duplicate work, the product leans into templates and reusable entries so familiar foods become faster to track over time.',
+        num: '02',
+        eyebrow: 'Templates and reuse',
+        title: 'The more you use it, the faster logging gets',
+        body: 'Meal templates let you save any food combination — your usual breakfast, your prep meals, your go-to lunch — and log the whole thing in one tap. The free plan includes templates up to the free limit. Premium removes those limits entirely.',
         bullets: [
-          'Reusable meals and templates',
-          'Faster repeat-entry workflow',
-          'Less friction for meal-prep and routine-based eating',
+          'Save any meal or food combination as a reusable template',
+          'Log a full prep meal in a single tap',
+          'Edit saved templates as your meals evolve',
+          'Auto-log recurring meals you eat on a schedule',
         ],
+        tag: 'Free + Premium',
       },
       {
-        title: 'History that helps you understand adherence',
-        body: 'History is not there just to archive old logs. It should help you answer real questions: how consistent have you been, where do you tend to drift, and is your current routine supporting the result you want? fitmacros keeps history tied closely to the macro workflow rather than burying it behind abstract dashboards.',
+        num: '03',
+        eyebrow: 'History and adherence',
+        title: 'See your real pattern, not just yesterday\'s numbers',
+        body: 'History in fitmacros is not an archive. It\'s a signal. You can see exactly how consistent you\'ve been across days, weeks, and months — which days you hit targets, which you drifted, and what patterns show up in your eating over time.',
         bullets: [
-          'Recent daily history review',
-          'Pattern visibility across multiple days',
-          'A cleaner bridge between logging and decision-making',
+          'Day-by-day history with macro and calorie breakdown',
+          'Consistency scoring across any range of dates',
+          'Pattern visibility — where you typically drift and when',
+          'Premium unlocks extended history depth beyond the free window',
         ],
+        tag: 'Free + Premium',
       },
       {
-        title: 'Insights that stay practical',
-        body: 'Insights are meant to feel useful, not decorative. The goal is to surface meaningful patterns, tradeoffs, and recurring tendencies in a way that helps you adjust your next move instead of simply telling you what you already know.',
+        num: '04',
+        eyebrow: 'Insights',
+        title: 'Patterns you wouldn\'t notice by looking at a single day',
+        body: 'fitmacros surfaces recurring tendencies across your data — days where you consistently under-eat protein, weeks where carbs spike, patterns in how your weekend eating differs from weekdays. These aren\'t automated coaching scripts. They\'re observations drawn from your actual numbers.',
         bullets: [
-          'Recurring-pattern visibility',
-          'Guidance shaped around adherence and macro balance',
-          'Interpretation designed to support action, not just observation',
+          'Recurring pattern detection across macro categories',
+          'Adherence trend analysis over time',
+          'Day-of-week and meal-timing pattern visibility',
+          'Premium unlocks advanced insight depth and smart guidance',
         ],
+        tag: 'Free + Premium',
       },
       {
-        title: 'Projection when you want deeper planning',
-        body: 'For users who want more than daily logging, fitmacros also supports projection-style planning. This makes it easier to pressure test targets, understand tradeoffs, and think more clearly about whether a given plan is aggressive, realistic, or likely to be hard to sustain.',
+        num: '05',
+        eyebrow: 'Projection simulator',
+        title: 'Model your plan before committing three weeks to it',
+        body: 'The projection simulator is a Premium tool that lets you pressure-test your current targets. Enter a calorie and macro setup, set a timeframe, and see where the plan realistically takes you — accounting for real-world adherence patterns, not just theoretical math.',
         bullets: [
-          'Scenario planning support',
-          'Tradeoff-aware projection guidance',
-          'A more deliberate premium planning layer',
+          'Scenario modelling for cuts, bulks, and maintenance phases',
+          'Tradeoff analysis between different calorie and protein setups',
+          'Realistic output based on your actual adherence history',
+          'Useful before starting a new phase, not just during it',
         ],
-      },
-      {
-        title: 'A product that stays intentionally narrow',
-        body: 'One of the most important features is what fitmacros is not trying to become. It is not trying to compete on having the biggest catalog, the most content feeds, or the most distracting wellness extras. The product is being shaped around a sharper promise: macro tracking that stays clean, dependable, and increasingly smart as your own data becomes more useful.',
+        tag: 'Premium',
       },
     ],
+
+    // Summary comparison table data
+    freeFeatures: [
+      'Daily macro dashboard — calories, protein, carbs, fat',
+      'Quick-add and everyday logging',
+      'Meal templates up to free plan limit',
+      'Core history access',
+      'Basic insights and consistency view',
+      'Full onboarding and target setup',
+    ],
+    premiumFeatures: [
+      'Everything in Free',
+      'Unlimited templates and auto-log',
+      'Extended history — no date limit',
+      'Advanced insights and pattern analysis',
+      'Projection simulator and scenario planning',
+      'Ad-free experience',
+      'Priority access to new features',
+    ],
+
+    // Legacy fields kept for any existing consumers
+    eyebrow: 'Features',
+    title: 'Everything you need to track macros seriously. Nothing you don\'t.',
+    description: 'fitmacros concentrates on the daily macro workflow that matters: logging, targets, repeat meals, history, and useful interpretation.',
+    sections: [],
   },
+
   pricing: {
-    eyebrow: 'Pricing',
-    title: 'Simple pricing that keeps the core tracking experience usable and Premium focused on deeper value.',
-    description:
-      'fitmacros is not trying to force an upgrade before you understand the product. The free plan should let you experience the core workflow properly. Premium exists for people who want more depth, more planning power, and fewer workflow limits once the product is already part of their routine.',
+    // Page header
+    headline: 'Honest pricing. Free that actually works.',
+    subhead: 'The free plan is not a demo. It\'s the full core workflow — log your meals, hit your targets, review your history. Premium exists for the people who want to go deeper, not for everyone who just wants to track their food.',
+
+    // Plan details
     freePlan: {
-      title: 'Free',
-      description:
-        'A real day-to-day macro tracking workflow for people who want to understand the product before paying for more depth.',
-      bullets: [
-        'Daily macro tracking',
-        'Quick-add and everyday logging tools',
-        'Saved meal templates up to the free limit',
-        'Core history and insight access',
-        'A usable introduction to the fitmacros workflow',
+      badge: 'Free',
+      price: '$0',
+      cadence: 'No credit card · No expiry · No catch',
+      headline: 'The full core workflow, free forever.',
+      body: 'You can log every meal, set your targets, review your history, and understand your pattern with the free plan. It\'s a real product experience, not a stripped-down trial.',
+      features: [
+        { text: 'Daily macro dashboard — calories, protein, carbs, fat', included: true },
+        { text: 'Quick-add and everyday logging tools', included: true },
+        { text: 'Saved meal templates (up to free limit)', included: true },
+        { text: 'Core history and consistency view', included: true },
+        { text: 'Basic insights and adherence tracking', included: true },
+        { text: 'Full onboarding and target setup', included: true },
+        { text: 'Projection simulator', included: false },
+        { text: 'Extended history depth', included: false },
+        { text: 'Unlimited templates and auto-log', included: false },
+        { text: 'Advanced insights and pattern analysis', included: false },
       ],
+      cta: 'Start for free',
+      note: 'No card needed. Upgrade anytime.',
     },
     premiumPlan: {
-      title: 'Premium',
-      description:
-        'For users who want richer planning, broader history, fewer limits, and smarter support around longer-term decision-making.',
-      bullets: [
-        'Projection simulator and deeper planning tools',
-        'Advanced insights and richer charting',
-        'Extended history access',
-        'Higher or unlimited template capacity',
-        'Convenience features such as auto-log support and ad-free use',
+      badge: 'Premium',
+      price: '$X',
+      cadence: 'per month · Cancel anytime',
+      headline: 'For people who want to go deeper.',
+      body: 'Premium is for users who are already using fitmacros and want more: more history, more insight depth, projection planning, and no workflow limits. It\'s added depth on top of something that already works.',
+      features: [
+        { text: 'Everything in Free', included: true },
+        { text: 'Projection simulator and scenario planning', included: true },
+        { text: 'Extended history — no date cutoff', included: true },
+        { text: 'Unlimited templates and auto-log support', included: true },
+        { text: 'Advanced insights and pattern analysis', included: true },
+        { text: 'Ad-free experience', included: true },
+        { text: 'Priority access to new features', included: true },
       ],
+      cta: 'Start tracking free',
+      note: 'Try free first. Upgrade when it earns it.',
+      highlighted: true,
     },
-    sections: [
+
+    // FAQ-style objection handlers
+    faq: [
       {
-        title: 'Why the free plan exists',
-        body: 'A macro tracker should not feel like a trial disguised as a product. The free plan exists so users can build confidence in the workflow, understand whether fitmacros matches how they actually eat, and decide whether the product deserves a place in their routine before paying for more advanced tools.',
+        q: 'Will the free plan stay free?',
+        a: 'Yes. The free plan is a permanent part of the product, not a limited-time offer. We want people to understand whether fitmacros fits how they eat before they pay for anything.',
       },
       {
-        title: 'Why Premium exists',
-        body: 'Premium is where deeper planning and higher-frequency use start to make sense. Users who want more historical visibility, more sophisticated guidance, stronger scenario planning, and fewer limits on saved workflows should be able to pay for that added depth without the product turning into a bloated subscription trap.',
+        q: 'What happens if I cancel Premium?',
+        a: 'You drop back to the free plan. Your data stays intact. You keep everything you logged — you just lose access to Premium features like projection tools and extended history until you resubscribe.',
       },
       {
-        title: 'Who should stay on Free for now',
-        bullets: [
-          'People still figuring out whether they want a macro-first workflow',
-          'Users who mainly need consistent daily tracking and a clean log',
-          'Anyone who wants to understand the product before committing to deeper tooling',
-        ],
+        q: 'Is there a free trial of Premium?',
+        a: 'Not currently. The free plan gives you a genuine sense of whether fitmacros is for you before you pay anything. Premium is for people who already know they want more depth.',
       },
       {
-        title: 'Who will likely benefit from Premium',
-        bullets: [
-          'Users running a structured cut, maintenance block, or bulk phase',
-          'People who want more serious planning and tradeoff visibility',
-          'Trackers who rely heavily on reusable meals, templates, and longer history',
-        ],
+        q: 'Can I change or cancel any time?',
+        a: 'Yes. Premium is billed monthly. You can cancel at any time from your account settings and you\'ll retain Premium access until the end of the billing period.',
       },
     ],
+
+    // Legacy fields
+    eyebrow: 'Pricing',
+    title: 'Honest pricing. Free that actually works.',
+    description: 'The free plan is not a demo. Track your macros properly at no cost. Premium adds depth for people who want to go further.',
+    sections: [],
   },
 };

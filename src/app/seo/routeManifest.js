@@ -175,6 +175,24 @@ export const seoRouteManifest = [
     publicScreen: 'support',
   }),
   createPublicRoute({
+    path: '/articles',
+    title: 'Articles',
+    description:
+      'Practical nutrition guides for serious macro trackers — TDEE, protein targets, phase planning, adherence strategies, and more.',
+    changefreq: 'weekly',
+    priority: '0.8',
+    publicScreen: 'articles',
+  }),
+  createPublicRoute({
+    path: '/roadmap',
+    title: 'Roadmap',
+    description:
+      'See what fitmacros has shipped, what is in active development, and what is planned — an honest view of where the product is going.',
+    changefreq: 'monthly',
+    priority: '0.7',
+    publicScreen: 'roadmap',
+  }),
+  createPublicRoute({
     path: '/careers',
     title: 'Careers',
     description:

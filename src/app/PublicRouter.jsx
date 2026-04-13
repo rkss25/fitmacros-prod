@@ -2,6 +2,8 @@ import LoginScreen from '../features/auth/LoginScreen';
 import LandingScreen from '../features/public/LandingScreen';
 import FeaturesScreen from '../features/public/FeaturesScreen';
 import PricingScreen from '../features/public/PricingScreen';
+import ArticlesScreen from '../features/public/ArticlesScreen';
+import RoadmapScreen from '../features/public/RoadmapScreen';
 import TermsScreen from '../features/legal/TermsScreen';
 import PrivacyScreen from '../features/legal/PrivacyScreen';
 import InfoPageScreen from '../features/public/InfoPageScreen';
@@ -25,10 +27,10 @@ export default function PublicRouter({
     'landing_screen';
 
   const boundaryTitle =
-    activePublicScreen === 'terms'   ? 'Terms could not be displayed'          :
+    activePublicScreen === 'terms'   ? 'Terms could not be displayed'         :
     activePublicScreen === 'privacy' ? 'Privacy policy could not be displayed' :
-    activePublicScreen === 'login'   ? 'Sign-in screen failed to load'         :
-    activePublicScreen               ? 'Page could not be displayed'           :
+    activePublicScreen === 'login'   ? 'Sign-in screen failed to load'        :
+    activePublicScreen               ? 'Page could not be displayed'          :
     'Page failed to load';
 
   const boundaryDescription =
@@ -56,37 +58,12 @@ export default function PublicRouter({
   );
 }
 
-function renderPublicContent({
-  screenKey,
-  loginBusy,
-  authError,
-  navigatePublicScreen,
-  onLogin,
-}) {
+function renderPublicContent({ screenKey, loginBusy, authError, navigatePublicScreen, onLogin }) {
   if (screenKey === 'login') {
-    return (
-      <LoginScreen
-        loading={loginBusy}
-        authError={authError}
-        onNavigate={navigatePublicScreen}
-        onLogin={onLogin}
-      />
-    );
+    return <LoginScreen loading={loginBusy} authError={authError} onNavigate={navigatePublicScreen} onLogin={onLogin} />;
   }
-
-  if (screenKey === 'terms') {
-    return <TermsScreen />;
-  }
-
-  if (screenKey === 'privacy') {
-    return <PrivacyScreen />;
-  }
-
-  const infoPage = screenKey ? getPublicInfoPage(screenKey) : null;
-
-  if (infoPage) {
-    return <InfoPageScreen page={infoPage} onNavigate={navigatePublicScreen} pathname={`/${screenKey}`} />;
-  }
+  if (screenKey === 'terms') return <TermsScreen />;
+  if (screenKey === 'privacy') return <PrivacyScreen />;
 
   if (screenKey === 'features') {
     return (
@@ -96,7 +73,6 @@ function renderPublicContent({
       />
     );
   }
-
   if (screenKey === 'pricing') {
     return (
       <PricingScreen
@@ -105,14 +81,20 @@ function renderPublicContent({
       />
     );
   }
+  if (screenKey === 'articles') return <ArticlesScreen />;
+  if (screenKey === 'roadmap') return <RoadmapScreen />;
 
+  // Info pages (about, faq, support, contact, feedback, etc.)
+  const infoPage = screenKey ? getPublicInfoPage(screenKey) : null;
+  if (infoPage) {
+    return <InfoPageScreen page={infoPage} onNavigate={navigatePublicScreen} pathname={`/${screenKey}`} />;
+  }
+
+  // Landing
   return (
     <LandingScreen
       onNavigateToLogin={() => navigatePublicScreen('/login')}
       onNavigateToFeatures={() => navigatePublicScreen('/features')}
-      onNavigateToPricing={() => navigatePublicScreen('/pricing')}
     />
   );
 }
-
-// FILE: /src/app/PublicRouter.jsx
