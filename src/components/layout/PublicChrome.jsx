@@ -155,7 +155,7 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
         <div ref={scrollRef} style={scrollAreaStyle}>
           <div style={scrollInnerStyle}>
             {/* Page content — full width, each page handles its own max-width */}
-            <main style={mainContentStyle}>{children}</main>
+            <main style={mainContentStyle}><div key={currentPath} className="fm-public-route-transition">{children}</div></main>
 
             {/* FOOTER */}
             <footer style={footerStyle}>
@@ -210,16 +210,32 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
 
 // ── CSS ───────────────────────────────────────────────────────────────────────
 const css = `
+  .fm-public-route-transition {
+    animation: fm-public-content-enter 180ms ease both;
+    will-change: opacity, transform;
+  }
+
+  @keyframes fm-public-content-enter {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   .fm-desktop-nav { display: flex !important; }
   .fm-desktop-ctas { display: flex !important; }
   .fm-hamburger { display: none !important; }
   .fm-overlay {
-    position: fixed; inset: 0; background: var(--bg); z-index: 99;
+    position: fixed; inset: 0; background: color-mix(in srgb, var(--bg) 97%, transparent); z-index: 99;
     display: flex; flex-direction: column;
-    transform: translateX(100%);
-    transition: transform 0.25s cubic-bezier(0.4,0,0.2,1);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(24px);
+    transition: transform 0.25s cubic-bezier(0.4,0,0.2,1), opacity 180ms ease;
   }
-  .fm-overlay-open { transform: translateX(0) !important; }
+  .fm-overlay-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0) !important;
+  }
 
   .fm-footer-grid {
     display: grid !important;
@@ -254,6 +270,14 @@ const css = `
     }
     .fm-footer-bottom { display: none !important; }
     .fm-footer-mobile-copy { display: flex !important; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fm-public-route-transition,
+    .fm-overlay {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 `;
 

@@ -1,5 +1,9 @@
 import { useState, useRef } from 'react';
 import { Maximize2, Minimize2, Paperclip, X } from 'lucide-react';
+import {
+  sharedSelectControlClassName,
+  sharedTextEntryControlClassName,
+} from '../../../components/ui/sharedInputClasses';
 
 export default function PublicFormField({
   label,
@@ -43,7 +47,7 @@ export default function PublicFormField({
 
     control = (
       <div style={textareaWrapStyle}>
-        <textarea {...sharedProps} rows={expanded ? 14 : rows} style={textareaStyle} />
+        <textarea {...sharedProps} className="fm-textarea-control" rows={expanded ? 14 : rows} style={textareaStyle} />
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
@@ -59,7 +63,7 @@ export default function PublicFormField({
     );
   } else if (as === 'select') {
     control = (
-      <select {...sharedProps} style={{ ...fieldStyle, ...(error ? errorFieldStyle : null) }}>
+      <select {...sharedProps} className={sharedSelectControlClassName} style={{ ...fieldStyle, ...(error ? errorFieldStyle : null) }}>
         <option value="">Choose one</option>
         {options.map((option) => (
           <option key={option} value={option}>{option}</option>
@@ -67,7 +71,7 @@ export default function PublicFormField({
       </select>
     );
   } else {
-    control = <input {...sharedProps} type={type} style={{ ...fieldStyle, ...(error ? errorFieldStyle : null) }} />;
+    control = <input {...sharedProps} className={sharedTextEntryControlClassName} type={type} style={{ ...fieldStyle, ...(error ? errorFieldStyle : null) }} />;
   }
 
   function handleFileSelect(event) {
@@ -143,7 +147,7 @@ const shellStyle = { display: 'grid', gap: 6 };
 const labelStyle = { fontSize: 'var(--type-size-label)', fontWeight: 'var(--font-weight-medium)', color: 'var(--text)' };
 const fieldStyle = {
   width: '100%', boxSizing: 'border-box', minHeight: 44, borderRadius: 12, border: '1px solid var(--border-strong)',
-  background: 'var(--surface)', color: 'var(--text)', padding: '12px 14px', font: 'inherit',
+  background: 'var(--surface)', color: 'var(--text)', padding: '12px 14px', fontFamily: 'inherit', fontSize: 'var(--type-size-control-input)', lineHeight: 'var(--line-height-tight)',
 };
 const errorFieldStyle = { borderColor: 'var(--danger)' };
 const errorStyle = { color: 'var(--danger)', fontSize: 'var(--type-size-caption)' };

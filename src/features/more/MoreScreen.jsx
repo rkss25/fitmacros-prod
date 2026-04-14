@@ -13,6 +13,7 @@ import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import TermsScreen from '../legal/TermsScreen';
 import PrivacyScreen from '../legal/PrivacyScreen';
 import InfoPageScreen from '../public/InfoPageScreen';
+import AboutScreen from '../public/AboutScreen';
 import FeaturesScreen from '../public/FeaturesScreen';
 import PricingScreen from '../public/PricingScreen';
 import ArticlesScreen from '../public/ArticlesScreen';
@@ -40,7 +41,18 @@ const renderMoreInfoPage = (pageKey, props) => {
 };
 
 const moreScreens = {
-  about: { render: (props) => renderMoreInfoPage('about', props) },
+  about: {
+    render: (props) => (
+      <AboutScreen
+        {...props}
+        action={props.action}
+        onNavigateToLogin={() => {
+          props.resetMoreContextScreen();
+          props.setActiveTab('dashboard');
+        }}
+      />
+    ),
+  },
   features: {
     render: (props) => (
       <FeaturesScreen

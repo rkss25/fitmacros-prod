@@ -108,3 +108,7 @@ When a blocking safeguard trips:
 Future persisted client hydration must go through the runtime storage guard helpers instead of direct `localStorage` parsing when the payload affects startup, auth, onboarding, or shell behavior.
 
 Any future recovery reset path must extend the allowlist explicitly. Never widen recovery by clearing all storage.
+
+## Public startup handoff polish
+
+The public shell now includes critical inline startup styling in `index.html` so prerendered public-page content inherits the intended dark canvas, typography, and spacing before the main application bundle mounts. This reduces the visible unstyled flash during first load without changing prerender semantics or SEO output.

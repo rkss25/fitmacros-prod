@@ -2,22 +2,24 @@
 
 :root {
   --effective-bottom-nav-total-height: var(--bottom-nav-total-height);
+  --type-size-control-input: var(--font-body);
 }
 
-@media (pointer: coarse) {
+@media (max-width: 768px), (pointer: coarse) {
   :root {
     --type-size-control-input: 16px;
   }
 }
 
 @supports (-webkit-touch-callout: none) {
-  @media (pointer: coarse) {
+  @media (max-width: 768px), (pointer: coarse) {
     :root {
       --type-size-control-input: 16px;
     }
 
     .fm-text-entry-control,
-    .fm-select-control {
+    .fm-select-control,
+    .fm-textarea-control {
       font-size: var(--type-size-control-input) !important;
       line-height: var(--line-height-tight) !important;
     }
@@ -85,6 +87,13 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+input,
+select,
+textarea {
+  font-size: var(--type-size-control-input);
+  line-height: var(--line-height-tight);
 }
 
 button,
@@ -302,4 +311,50 @@ textarea {
   top: calc(var(--safe-area-top, 0px) + 8px);
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+
+.fm-prerender-shell {
+  width: 100%;
+  max-width: var(--public-content-max-width, 1120px);
+  margin: 0 auto;
+  padding: 32px 16px 56px;
+  color: var(--text, #e5e7eb);
+}
+
+#prerendered-content {
+  display: grid;
+  gap: 18px;
+}
+
+#prerendered-content h1,
+#prerendered-content h2 {
+  margin: 0;
+  letter-spacing: -0.03em;
+  color: var(--text, #f9fafb);
+}
+
+#prerendered-content h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.05;
+}
+
+#prerendered-content h2 {
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
+  line-height: 1.2;
+}
+
+#prerendered-content p,
+#prerendered-content li {
+  margin: 0;
+  color: var(--text-muted, #9ca3af);
+  font-size: 0.98rem;
+  line-height: 1.7;
+}
+
+#prerendered-content ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.5rem;
 }

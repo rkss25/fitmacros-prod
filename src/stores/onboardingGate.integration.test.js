@@ -204,7 +204,7 @@ describe('onboardingGate.integration', () => {
       autoLog: {},
     };
 
-    render(React.createElement(App));
+    const view = render(React.createElement(App));
 
     expect(await screen.findByText('Onboarding flow ready')).toBeInTheDocument();
     expect(screen.queryByText('App shell ready')).not.toBeInTheDocument();
@@ -219,6 +219,8 @@ describe('onboardingGate.integration', () => {
     await act(async () => {
       useProfileStore.getState().setProfileLocal(mockSession.profile);
     });
+
+    view.rerender(React.createElement(App));
 
     await waitFor(
       () => {

@@ -1,3 +1,28 @@
+- Unified authenticated More > About with the production public About screen so the same product/company story appears in both contexts, and hardened the onboarding gate integration test to reflect the current authenticated-shell transition contract.
+## Session: public polish hardening patch
+**Date:** 2026-04-14
+**Phase:** public UI refinement
+
+### What changed
+- Removed duplicate numbering from Terms and Privacy section headings because numbering is already rendered by the shared legal document shell
+- Added a subtle shared public-page content enter transition in `src/components/layout/PublicChrome.jsx`
+- Restored theme-sized form controls on larger viewports while forcing `16px` control text on smaller/mobile viewports to prevent zoom and keep control types visually consistent
+- Extended shared control-class coverage to public form fields and onboarding date selects
+- Updated stale Login screen tests to match the current approved screen copy and CTAs
+- Added critical startup styles in `index.html` to reduce the visible unstyled flash before the app bundle mounts
+
+### Why
+- The public pages were visually close to production but still had a few small consistency and startup-quality issues
+- Mobile form controls needed a clearer shared contract: theme sizing on larger screens, `16px` on smaller screens
+- Login tests had drifted behind the current implementation and were failing for outdated expectations
+
+### Scope
+- public pages and shared input styling only
+- no business-logic changes
+- no data-model changes
+
+---
+
 # FitMacros — Session CHANGELOG
 
 ---

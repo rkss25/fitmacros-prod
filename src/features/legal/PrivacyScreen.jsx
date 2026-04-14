@@ -2,7 +2,7 @@ import PublicDocumentShell from '../public/components/layout/PublicDocumentShell
 
 const sections = [
   {
-    title: '1. Information we collect',
+    title: 'Information we collect',
     body: 'fitmacros collects information that is necessary to provide, maintain, and improve the service. The types of information collected depend on how you interact with the product and whether you create an account.',
     bullets: [
       'Account information: When you sign in using Google authentication, fitmacros receives your name, email address, and profile identifier from your Google account. This information is used to create and maintain your fitmacros account.',
@@ -13,7 +13,7 @@ const sections = [
     ],
   },
   {
-    title: '2. How we use your information',
+    title: 'How we use your information',
     body: 'fitmacros uses collected information for the following purposes, all of which are directly related to providing and improving the service:',
     bullets: [
       'Operating the service: Authenticating your identity, maintaining your session, syncing your data across devices, and ensuring the product functions as intended.',
@@ -25,11 +25,11 @@ const sections = [
     ],
   },
   {
-    title: '3. Legal basis for processing',
+    title: 'Legal basis for processing',
     body: 'fitmacros processes your personal data on the following legal grounds: contractual necessity (to provide the service you have signed up for), legitimate interest (to maintain security, prevent abuse, and improve the product), consent (for optional analytics and marketing-related processing), and legal obligation (to comply with applicable laws and regulations). Where processing is based on consent, you may withdraw that consent at any time through the Cookie Preferences page without affecting the lawfulness of processing carried out before withdrawal.',
   },
   {
-    title: '4. Cookies, browser storage, and tracking technologies',
+    title: 'Cookies, browser storage, and tracking technologies',
     body: 'fitmacros uses cookies and browser storage technologies to maintain essential product functionality. A detailed explanation of each category is available on the Cookie Policy page.',
     bullets: [
       'Essential cookies and storage: Required for authentication, session management, routing, theme preferences, consent records, and core product operation. These cannot be disabled without breaking basic functionality.',
@@ -38,7 +38,7 @@ const sections = [
     ],
   },
   {
-    title: '5. Data sharing and third-party services',
+    title: 'Data sharing and third-party services',
     body: 'fitmacros does not sell your personal data to third parties. fitmacros does not share your data with advertisers or data brokers. However, fitmacros relies on certain third-party service providers to operate the service, and limited data may be shared with these providers as necessary:',
     bullets: [
       'Authentication providers: Google Sign-In processes your authentication credentials to verify your identity and grant access to your account.',
@@ -49,15 +49,15 @@ const sections = [
     ],
   },
   {
-    title: '6. Data retention',
+    title: 'Data retention',
     body: 'fitmacros retains your personal data for as long as your account remains active and as reasonably necessary to provide the service. If you delete your account, fitmacros will initiate deletion of your personal data in accordance with the deletion method you selected (immediate or after a 7-day grace period). Some data may be retained for a limited period after account deletion to comply with legal obligations, resolve disputes, enforce agreements, or maintain security and audit records. Aggregated or anonymized data that can no longer be associated with an individual may be retained indefinitely for product improvement and analytical purposes.',
   },
   {
-    title: '7. Data security',
+    title: 'Data security',
     body: 'fitmacros implements reasonable technical and organizational security measures designed to protect your personal data against unauthorized access, alteration, disclosure, or destruction. These measures include authenticated access controls, encrypted data transmission, secure infrastructure configurations, and regular security reviews. However, no method of electronic transmission or storage is completely secure. While fitmacros strives to protect your data, it cannot guarantee absolute security and shall not be held liable for any breach caused by factors beyond its reasonable control.',
   },
   {
-    title: '8. Your rights and choices',
+    title: 'Your rights and choices',
     body: 'Depending on your jurisdiction, you may have certain rights regarding your personal data. fitmacros respects these rights and provides mechanisms to exercise them:',
     bullets: [
       'Access: You can view the personal data associated with your account through the product interface at any time.',
@@ -69,19 +69,19 @@ const sections = [
     ],
   },
   {
-    title: '9. International data transfers',
+    title: 'International data transfers',
     body: 'fitmacros may process and store your data in jurisdictions outside your country of residence, including countries where data protection laws may differ from those in your jurisdiction. When transferring data internationally, fitmacros relies on appropriate safeguards to ensure that your personal data receives an adequate level of protection consistent with applicable data protection regulations.',
   },
   {
-    title: '10. Children\'s privacy',
+    title: 'Children\'s privacy',
     body: 'fitmacros is not intended for use by individuals under the age of 16. fitmacros does not knowingly collect personal data from children under 16. If fitmacros becomes aware that it has inadvertently collected personal data from a child under 16, it will take reasonable steps to delete that data promptly. If you believe that a child under 16 has provided personal data to fitmacros, please contact us through the Contact page.',
   },
   {
-    title: '11. Changes to this policy',
+    title: 'Changes to this policy',
     body: 'fitmacros reserves the right to update this Privacy Policy at any time to reflect changes in the product, data practices, legal requirements, or operational capabilities. When material changes are made, fitmacros will update the effective date at the top of this policy and make the revised text available through the public website. Your continued use of fitmacros after any such changes constitutes your acceptance of the revised policy. fitmacros encourages you to review this policy periodically to stay informed about how your data is handled.',
   },
   {
-    title: '12. Contact and questions',
+    title: 'Contact and questions',
     body: 'If you have questions, concerns, or requests regarding this Privacy Policy or the handling of your personal data, please contact fitmacros through the Contact page. fitmacros will make reasonable efforts to respond to privacy-related inquiries in a timely manner and to address any concerns you may have about data handling practices.',
   },
 ];

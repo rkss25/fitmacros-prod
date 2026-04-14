@@ -173,6 +173,8 @@ export const dateSelectControlStyle = {
   background: 'var(--surface-strong)',
   color: 'var(--text-primary)',
   ...typography.body,
+  fontSize: 'var(--type-size-control-input)',
+  lineHeight: 'var(--line-height-tight)',
 };
 
 export const reelShellStyle = {

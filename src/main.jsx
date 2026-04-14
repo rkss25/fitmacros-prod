@@ -63,6 +63,10 @@ async function bootstrapApplication() {
         </ErrorBoundary>
       </React.StrictMode>
     );
+
+    if (typeof document !== 'undefined') {
+      document.documentElement.setAttribute('data-app-ready', 'true');
+    }
   } catch (error) {
     reportError(error, {
       area: 'app',

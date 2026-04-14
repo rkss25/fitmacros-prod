@@ -34,7 +34,7 @@ describe('LoginScreen', () => {
   it('renders the sign-in heading and Google button', () => {
     render(React.createElement(LoginScreen, defaultProps));
 
-    expect(screen.getByText('Welcome back to fitmacros.')).toBeInTheDocument();
+    expect(screen.getByText('Welcome back')).toBeInTheDocument();
     expect(screen.getByText('Continue with Google')).toBeInTheDocument();
   });
 
@@ -83,7 +83,7 @@ describe('LoginScreen', () => {
     render(React.createElement(LoginScreen, defaultProps));
 
     expect(screen.getByText('Terms of Service')).toBeInTheDocument();
-    expect(screen.getByText('Privacy Policy.')).toBeInTheDocument();
+    expect(screen.getByText('Privacy Policy')).toBeInTheDocument();
   });
 
   it('navigates when terms link is clicked', () => {
@@ -96,7 +96,9 @@ describe('LoginScreen', () => {
   it('renders the value proposition section', () => {
     render(React.createElement(LoginScreen, defaultProps));
 
-    expect(screen.getByText('Why sign in')).toBeInTheDocument();
-    expect(screen.getByTestId('area-chart')).toBeInTheDocument();
+    expect(screen.getByText('Daily macro tracking with calories, protein, carbs, and fat visible')).toBeInTheDocument();
+    expect(screen.getByText('Projection tools and smarter insights with Premium')).toBeInTheDocument();
+    expect(screen.getByText('Why fitmacros')).toBeInTheDocument();
+    expect(screen.getByText('See pricing')).toBeInTheDocument();
   });
 });
