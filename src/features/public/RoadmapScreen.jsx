@@ -28,7 +28,7 @@ const planned = [
   'Thoughtful quality-of-life improvements before broad surface expansion',
 ];
 const notPlanned = [
-  'Social feeds, public leaderboards, and community features',
+  'Aggressive gamification layers, streaks, or anxiety-inducing engagement mechanics',
   'Recipe-content platform behavior that distracts from logging',
   'Fake AI coaching that pretends to replace clinical advice',
   'Feature expansion for vanity rather than daily usefulness',

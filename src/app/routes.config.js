@@ -1,8 +1,25 @@
 import { PUBLIC_ROUTE_SCREEN_MAP } from './seo/routeManifest.js';
 
-export const publicRouteMap = {
+const staticPublicRouteMap = {
   ...PUBLIC_ROUTE_SCREEN_MAP,
 };
+
+// Proxy that handles both static routes and dynamic /articles/:slug routes
+export const publicRouteMap = new Proxy(staticPublicRouteMap, {
+  get(target, prop) {
+    if (typeof prop === 'string' && prop.startsWith('/articles/') && prop.length > '/articles/'.length) {
+      const slug = prop.slice('/articles/'.length);
+      return `article:${slug}`;
+    }
+    return target[prop];
+  },
+  has(target, prop) {
+    if (typeof prop === 'string' && prop.startsWith('/articles/') && prop.length > '/articles/'.length) {
+      return true;
+    }
+    return prop in target;
+  },
+});
 
 export const appRouteByTab = {
   dashboard: '/today',

@@ -296,6 +296,46 @@ export const infoPages = {
       },
     ],
   },
+  cookies: {
+    key: 'cookies',
+    eyebrow: 'Legal',
+    title: 'Cookie Policy',
+    description:
+      'This page explains how fitmacros uses cookies and browser storage to keep the product working, secure, and respectful of your preferences.',
+    sections: [
+      {
+        title: 'What cookies and browser storage are',
+        body: 'Cookies are small text files stored in your browser. Browser storage (localStorage and sessionStorage) works similarly. fitmacros uses both to keep you signed in, remember your preferences, and make the product function correctly across sessions.',
+      },
+      {
+        title: 'Essential cookies and storage',
+        body: 'These are required for fitmacros to work. They handle authentication state, session continuity, routing, theme preferences, consent choices, and core product operation. Without them, basic features like signing in and navigating between pages would break. Essential storage cannot be disabled.',
+        bullets: [
+          'Authentication tokens that keep you signed in securely',
+          'Session identifiers for routing and product state',
+          'Theme preference (dark or light mode)',
+          'Consent preference records so your cookie choices are remembered',
+          'Onboarding progress so incomplete setup can resume',
+        ],
+      },
+      {
+        title: 'Analytics cookies',
+        body: 'fitmacros may use lightweight analytics to understand how the product is used at a high level: which pages are visited, how often key features are accessed, and where people run into friction. Analytics cookies are off by default and only activated if you explicitly allow them through the preferences panel on this page.',
+      },
+      {
+        title: 'Marketing cookies',
+        body: 'fitmacros does not currently run advertising or retargeting campaigns. Marketing cookies are off by default. If this changes in the future, marketing-related tracking would remain opt-in and clearly communicated before activation.',
+      },
+      {
+        title: 'Third-party services',
+        body: 'fitmacros relies on third-party providers for authentication (Google Sign-In), hosting, and potentially analytics. These services may set their own cookies as part of their normal operation. fitmacros does not control third-party cookie behavior, but aims to use providers that handle data responsibly.',
+      },
+      {
+        title: 'Managing your preferences',
+        body: 'You can manage your cookie preferences using the controls below. You can also clear cookies through your browser settings at any time. Note that clearing essential cookies will sign you out and may reset your theme and consent preferences.',
+      },
+    ],
+  },
 };
 
 export const publicPathToInfoPageKey = {
@@ -308,4 +348,5 @@ export const publicPathToInfoPageKey = {
   '/delete-account': 'deleteAccount',
   '/status': 'status',
   '/feedback': 'feedback',
+  '/cookies': 'cookies',
 };

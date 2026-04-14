@@ -22,6 +22,7 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
+  const [attachments, setAttachments] = useState([]);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -36,6 +37,7 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
     setSuccess('');
     if (Object.keys(nextErrors).length) return;
     setSubmitting(true);
+    // TODO: Upload attachments to storage then pass URLs
     const result = await submitFeedback({ ...values, route: pathname, userAgent: typeof navigator === 'undefined' ? '' : navigator.userAgent });
     setSubmitting(false);
     if (!result.ok) {
@@ -44,6 +46,7 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
     }
     setSuccess('Thanks — your feedback was sent with your account context attached.');
     setValues((current) => ({ ...initialState, name: current.name, email: current.email }));
+    setAttachments([]);
   }
 
   if (!user) {
@@ -52,8 +55,8 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
         title="Feedback works best with account context"
         description="fitmacros prefers product feedback from signed-in users so bug reports and feature requests arrive with enough context to be useful."
       >
-        <div style={{ display: 'grid', gap: 'var(--space-2)' }}>
-          <p style={{ margin: 0, color: 'var(--text-muted)' }}>Sign in first, then come back here to send a bug report, feature request, UX note, or general product suggestion.</p>
+        <div style={{ display: 'grid', gap: 16 }}>
+          <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 15, lineHeight: 1.7 }}>Sign in first, then come back here to send a bug report, feature request, UX note, or general product suggestion.</p>
           <div>
             <Button onClick={() => onSignIn?.('/login')}>Sign in to continue</Button>
           </div>
@@ -67,14 +70,29 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
       title="Send product feedback"
       description="Use Feedback for bugs, product suggestions, UX friction, and feature requests. Business or billing inquiries belong in Contact."
     >
-      <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 'var(--space-2)' }}>
+      <form onSubmit={handleSubmit} style={formStyle}>
         <div style={{ display: 'none' }} aria-hidden="true">
           <input name="honeypot" value={values.honeypot} onChange={handleChange} tabIndex={-1} autoComplete="off" />
         </div>
-        <PublicFormField label="Name or nickname" name="name" value={values.name} onChange={handleChange} error={errors.name} required />
-        <PublicFormField label="Email" name="email" type="email" value={values.email} onChange={handleChange} error={errors.email} required />
+        <div style={authInfoStyle}>
+          <span style={authLabelStyle}>Signed in as</span>
+          <span style={authValueStyle}>{user.displayName || user.email}</span>
+          {user.displayName && user.email ? <span style={authEmailStyle}>{user.email}</span> : null}
+        </div>
         <PublicFormField label="Feedback type" name="feedbackType" as="select" options={feedbackTypeOptions} value={values.feedbackType} onChange={handleChange} error={errors.feedbackType} required />
-        <PublicFormField label="Message" name="message" as="textarea" rows={7} value={values.message} onChange={handleChange} error={errors.message} required />
+        <PublicFormField
+          label="Message"
+          name="message"
+          as="textarea"
+          rows={7}
+          value={values.message}
+          onChange={handleChange}
+          error={errors.message}
+          required
+          allowAttachments
+          attachments={attachments}
+          onAttachmentsChange={setAttachments}
+        />
         <PublicFormSubmitState error={error} success={success} />
         <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
           <Button type="submit" disabled={submitting}>{submitting ? 'Sending…' : 'Send feedback'}</Button>
@@ -83,3 +101,9 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
     </PublicPageFormShell>
   );
 }
+
+const formStyle = { display: 'grid', gap: 16 };
+const authInfoStyle = { display: 'grid', gap: 2, padding: '12px 16px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--bg)' };
+const authLabelStyle = { fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.04em', textTransform: 'uppercase' };
+const authValueStyle = { fontSize: 15, fontWeight: 600, color: 'var(--text)' };
+const authEmailStyle = { fontSize: 13, color: 'var(--text-muted)' };

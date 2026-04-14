@@ -7,17 +7,19 @@ import PublicSectionIntro from './components/layout/PublicSectionIntro';
 import PublicButton from './components/layout/PublicButton';
 import ConsentPreferencesSheet from '../../components/consent/ConsentPreferencesSheet';
 import useConsentPreferences from '../../lib/hooks/useConsentPreferences';
+import { useAuthUser } from '../../stores/authStore.selectors';
 
 export default function InfoPageScreen({ page, onNavigate, pathname = '/' }) {
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const { acceptAll, rejectNonEssential, consent } = useConsentPreferences();
+  const user = useAuthUser();
 
   if (!page) return null;
 
   const pageKey = page.key || pathname.replace(/^\//, '');
   const showContactForm = pageKey === 'contact';
   const showFeedbackForm = pageKey === 'feedback';
-  const showCookieControls = pageKey === 'cookies';
+  const showCookieControls = pageKey === 'cookies' && Boolean(user);
   const supportLinks = pageKey === 'support'
     ? [
         { title: 'FAQ', body: 'Quick answers about free, premium, templates, onboarding, and product basics.', href: '/faq' },
@@ -30,15 +32,16 @@ export default function InfoPageScreen({ page, onNavigate, pathname = '/' }) {
 
   return (
     <div>
+      <style>{responsiveCss}</style>
       <PublicPageHeader eyebrow={page.eyebrow} title={page.title} description={page.description} />
 
       <PublicSection divider density="tight">
         <div style={{ display: 'grid', gap: 18 }}>
           {page.sections?.map((section, index) => (
-            <article key={section.title} style={cardStyle}>
-              <div style={numberStyle}>{String(index + 1).padStart(2, '0')}</div>
+            <article key={section.title} className="fm-info-card" style={cardStyle}>
+              <div className="fm-info-num" style={numberStyle}>{String(index + 1).padStart(2, '0')}</div>
               <div style={{ display: 'grid', gap: 10 }}>
-                <h2 style={sectionTitleStyle}>{section.title}</h2>
+                <h2 className="fm-info-title" style={sectionTitleStyle}>{section.title}</h2>
                 {section.body ? <p style={bodyStyle}>{section.body}</p> : null}
                 {section.bullets?.length ? (
                   <ul style={listStyle}>
@@ -54,7 +57,7 @@ export default function InfoPageScreen({ page, onNavigate, pathname = '/' }) {
       {supportLinks.length ? (
         <PublicSection divider density="tight">
           <PublicSectionIntro eyebrow="Help paths" title="Use the fastest route" description="Support works best when the page matches the job. Start with the path that best fits what you need." />
-          <div style={linkGridStyle}>
+          <div className="fm-hub-grid" style={linkGridStyle}>
             {supportLinks.map((item) => (
               <button key={item.href} type="button" style={hubCardStyle} onClick={() => onNavigate?.(item.href)}>
                 <div style={hubTitleStyle}>{item.title}</div>
@@ -98,6 +101,15 @@ export default function InfoPageScreen({ page, onNavigate, pathname = '/' }) {
     </div>
   );
 }
+
+const responsiveCss = `
+  @media (max-width: 900px) {
+    .fm-info-card { grid-template-columns: 48px minmax(0,1fr) !important; gap: 12px !important; padding: 18px 20px !important; }
+    .fm-info-card .fm-info-num { width: 32px !important; height: 32px !important; font-size: 11px !important; }
+    .fm-info-card .fm-info-title { font-size: 16px !important; }
+    .fm-hub-grid { grid-template-columns: 1fr !important; }
+  }
+`;
 
 const cardStyle = { display: 'grid', gridTemplateColumns: '64px minmax(0,1fr)', gap: 18, padding: '24px 26px', border: '1px solid var(--border)', borderRadius: 14, background: 'var(--surface)' };
 const numberStyle = { width: 40, height: 40, borderRadius: 999, border: '1px solid var(--border-strong)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' };

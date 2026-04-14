@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { typography } from '../../styles/typography';
 import useNetworkStatus from '../../lib/hooks/useNetworkStatus';
 import {
@@ -11,17 +12,26 @@ export default function NetworkStatusBanner() {
   const billingStatusNotice = useBillingStatusNotice();
   const billingConnectionState = useBillingConnectionState();
   const dismissBillingStatusNotice = useDismissBillingStatusNoticeAction();
+  const [offlineDismissed, setOfflineDismissed] = useState(false);
+
+  // Reset dismissed state when connection is restored and goes offline again
+  useEffect(() => {
+    if (!offline) {
+      setOfflineDismissed(false);
+    }
+  }, [offline]);
 
   const banners = [];
 
-  if (offline) {
+  if (offline && !offlineDismissed) {
     banners.push({
       id: 'offline',
       tone: 'danger',
       title: 'You are offline',
       message:
         'FitMacros will continue save actions automatically when your connection returns.',
-      dismissible: false,
+      dismissible: true,
+      onDismiss: () => setOfflineDismissed(true),
     });
   }
 
@@ -32,6 +42,7 @@ export default function NetworkStatusBanner() {
       title: 'Subscription status needs attention',
       message: billingStatusNotice,
       dismissible: true,
+      onDismiss: dismissBillingStatusNotice,
     });
   }
 
@@ -51,8 +62,8 @@ export default function NetworkStatusBanner() {
               {banner.dismissible ? (
                 <button
                   type="button"
-                  aria-label="Dismiss billing status notice"
-                  onClick={dismissBillingStatusNotice}
+                  aria-label={`Dismiss ${banner.title}`}
+                  onClick={banner.onDismiss}
                   style={dismissButtonStyle}
                 >
                   Dismiss

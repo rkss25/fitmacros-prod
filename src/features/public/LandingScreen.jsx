@@ -12,7 +12,7 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
   const content = getGrowthPageContent('home');
 
   useEffect(() => {
-    trackEvent(analyticsEvents.publicCtaClicked, { page: 'landing', pathname: '/' });
+    trackEvent(analyticsEvents.landingViewed, { pathname: '/' });
   }, []);
 
   function go(path, handler) {
@@ -28,17 +28,17 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
       <section style={{ width: '100%' }}>
         <PublicPageShell>
           <div className="fm-landing-hero" style={heroWrapStyle}>
-            <div style={{ display: 'grid', gap: 20, minWidth: 0 }}>
-              <div style={tagStyle}><span style={tagDotStyle} />{content.heroTag}</div>
-              <h1 style={heroTitleStyle}>{content.heroHeadline}</h1>
-              <p style={heroBodyStyle}>{content.heroSub}</p>
-              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <div className="fm-hero-content" style={{ display: 'grid', gap: 20, minWidth: 0 }}>
+              <div style={tagStyle}><span style={tagDotStyle} /><AppleIcon /><span>iOS</span><span style={{ color: 'var(--text-muted)', fontSize: 11 }}>&</span><PlayIcon /><span>Android coming soon</span></div>
+              <h1 className="fm-hero-h1" style={heroTitleStyle}>{content.heroHeadline}</h1>
+              <p className="fm-hero-sub" style={heroBodyStyle}>{content.heroSub}</p>
+              <div className="fm-hero-ctas" style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                 <PublicButton onClick={() => go('/login', onNavigateToLogin)}>{content.heroCtas?.[0]?.label || 'Start tracking free'}</PublicButton>
                 <PublicButton variant="secondary" onClick={() => go('/features', onNavigateToFeatures)}>{content.heroCtas?.[1]?.label || "See what's inside"}</PublicButton>
               </div>
               <div style={heroNoteStyle}>{content.heroNote}</div>
             </div>
-            <div style={visualShellStyle}>
+            <div className="fm-hero-visual" style={visualShellStyle}>
               <div style={phoneFrameStyle}>
                 <div style={phoneHeaderStyle}><span>Today</span><span>Mon, Apr 14</span></div>
                 <div style={ringWrapStyle}>
@@ -123,16 +123,41 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
   );
 }
 
+// ── STORE BADGE ICONS ─────────────────────────────────────────────────────────
+function AppleIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+    </svg>
+  );
+}
+function PlayIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M3.61 1.81L3.6 1.82l8.01 8.02 2.35-2.35L4.54.71c-.31-.17-.64-.22-.93-.1V1.81zM20.16 10.47l-3.18-1.82-2.6 2.6 2.6 2.6 3.19-1.83c.53-.31.82-.77.82-1.28s-.29-.96-.83-1.27zM3.6 22.18l.01.01c.29.12.62.07.93-.1l9.42-5.56-2.35-2.35L3.6 22.18zM2.06 2.85c-.04.15-.06.32-.06.5v17.3c0 .18.02.35.06.5L12 12 2.06 2.85z"/>
+    </svg>
+  );
+}
+
 const css = `
   @media (max-width: 900px) {
     .fm-landing-hero { grid-template-columns: 1fr !important; gap: 40px !important; padding: 56px 0 48px !important; }
+    .fm-hero-visual { display: none !important; }
+    .fm-hero-content { text-align: center !important; align-items: center !important; justify-items: center !important; }
+    .fm-hero-ctas { justify-content: center !important; }
     .fm-three-grid, .fm-two-grid, .fm-about-cards-like { grid-template-columns: 1fr !important; }
   }
+  @media (max-width: 768px) {
+    .fm-hero-h1 { font-size: clamp(26px, 7vw, 34px) !important; }
+    .fm-hero-sub { font-size: 15px !important; }
+    .fm-hero-ctas { flex-direction: column !important; align-items: stretch !important; }
+  }
+  @media (max-width: 480px) { .fm-hero-h1 { font-size: clamp(24px, 8vw, 28px) !important; } }
 `;
 
 const heroWrapStyle = { display: 'grid', gridTemplateColumns: 'minmax(0, 1.1fr) minmax(300px, 400px)', gap: 56, alignItems: 'center', padding: '64px 0 56px' };
 const tagStyle = { display: 'inline-flex', alignItems: 'center', gap: 8, width: 'fit-content', padding: '6px 14px', borderRadius: 999, border: '1px solid var(--border)', fontSize: 12, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--text-muted)' };
-const tagDotStyle = { width: 7, height: 7, borderRadius: '50%', background: 'var(--success)' };
+const tagDotStyle = { width: 7, height: 7, borderRadius: '50%', background: 'var(--success)', flexShrink: 0 };
 const heroTitleStyle = { margin: 0, fontSize: 'clamp(38px, 5.6vw, 64px)', lineHeight: 0.98, letterSpacing: '-0.05em', color: 'var(--type-color-page-title)', fontWeight: 700, maxWidth: 760 };
 const heroBodyStyle = { margin: 0, maxWidth: 620, fontSize: 18, lineHeight: 1.75, color: 'var(--type-color-page-description)' };
 const heroNoteStyle = { fontSize: 13, color: 'var(--text-muted)' };

@@ -3,6 +3,7 @@ import LandingScreen from '../features/public/LandingScreen';
 import FeaturesScreen from '../features/public/FeaturesScreen';
 import PricingScreen from '../features/public/PricingScreen';
 import ArticlesScreen from '../features/public/ArticlesScreen';
+import ArticleDetailScreen from '../features/public/ArticleDetailScreen';
 import RoadmapScreen from '../features/public/RoadmapScreen';
 import AboutScreen from '../features/public/AboutScreen';
 import TermsScreen from '../features/legal/TermsScreen';
@@ -82,8 +83,12 @@ function renderPublicContent({ screenKey, loginBusy, authError, navigatePublicSc
       />
     );
   }
-  if (screenKey === 'articles') return <ArticlesScreen />;
-  if (screenKey === 'roadmap') return <RoadmapScreen />;
+  if (screenKey === 'articles') return <ArticlesScreen onNavigateToArticle={(slug) => navigatePublicScreen(`/articles/${slug}`)} />;
+  if (screenKey?.startsWith?.('article:')) {
+    const slug = screenKey.replace('article:', '');
+    return <ArticleDetailScreen slug={slug} onBack={() => navigatePublicScreen('/articles')} />;
+  }
+  if (screenKey === 'roadmap') return <RoadmapScreen onNavigate={navigatePublicScreen} />;
   if (screenKey === 'about') return <AboutScreen onNavigateToLogin={() => navigatePublicScreen('/login')} />;
 
   // Info pages (about, faq, support, contact, feedback, etc.)
