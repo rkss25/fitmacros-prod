@@ -4,7 +4,7 @@ import {
   Moon, Scale, Shield, Sparkles, Sun, Trash2, UserRound,
   UtensilsCrossed, Wrench, Zap,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createTextStyle } from '../../styles/typography';
 
 import Card from '../../components/ui/Card';
@@ -114,6 +114,12 @@ export default function MoreScreen() {
   const moreContextScreen = useUiStore((state) => state.moreContextScreen);
   const hasSimulatorAccess = useFeatureAllowed(featureKeys.simulator);
   const { openPremiumPrompt, premiumPromptModal } = usePremiumPrompt('more');
+
+  // Scroll content frame to top when navigating between More sub-screens
+  useEffect(() => {
+    const frame = document.querySelector('.fitmacros-content-frame');
+    if (frame) frame.scrollTop = 0;
+  }, [moreContextScreen]);
 
   async function handleSignOut() {
     try {

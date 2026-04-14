@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { useAuthStore } from '../../stores/authStore';
 import { topNavLinks, mobileNavLinks, footerColumns } from '../../features/public/publicNavConfig';
 
@@ -20,6 +20,7 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
   const currentPath = resolvedPath || '/';
   const isAuthenticated = Boolean(useAuthStore((state) => state.user));
   const [menuOpen, setMenuOpen] = useState(false);
+  const scrollRef = useRef(null);
 
   /* ── Session history (best-effort) ────────────────────────────────────── */
   useEffect(() => {
@@ -35,6 +36,13 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
 
   /* ── Close menu on route change ───────────────────────────────────────── */
   useEffect(() => { setMenuOpen(false); }, [currentPath]);
+
+  /* ── Scroll to top on route change ────────────────────────────────────── */
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = 0;
+    }
+  }, [currentPath]);
 
   /* ── Lock document scroll while mobile overlay is open ─────────────── */
   useEffect(() => {
@@ -144,7 +152,7 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
         </header>
 
         {/* SCROLL AREA — flex:1, overflowY auto, flex column inside to push footer down */}
-        <div style={scrollAreaStyle}>
+        <div ref={scrollRef} style={scrollAreaStyle}>
           <div style={scrollInnerStyle}>
             {/* Page content — full width, each page handles its own max-width */}
             <main style={mainContentStyle}>{children}</main>
