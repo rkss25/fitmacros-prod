@@ -5,23 +5,23 @@ export default function PublicSection({
   divider = false,
   tone = 'default',
   density = 'default',
-  width,
-  shellStyle = {},
-  contentStyle = {},
 }) {
-  const paddingY = density === 'tight' ? '40px' : density === 'loose' ? '72px' : '56px';
-  const background = tone === 'soft' ? 'color-mix(in srgb, var(--surface) 42%, transparent)' : 'transparent';
+  const className = [
+    'fm-public-section',
+    divider ? 'fm-public-section--divider' : '',
+    tone === 'soft' ? 'fm-public-section--soft' : '',
+  ].filter(Boolean).join(' ');
+
+  const contentClassName = [
+    'fm-public-section__content',
+    density === 'tight' ? 'fm-public-section__content--tight' : '',
+    density === 'loose' ? 'fm-public-section__content--loose' : '',
+  ].filter(Boolean).join(' ');
 
   return (
-    <section
-      style={{
-        width: '100%',
-        borderTop: divider ? '1px solid var(--border)' : 'none',
-        background,
-      }}
-    >
-      <PublicPageShell width={width} style={shellStyle}>
-        <div style={{ padding: `${paddingY} 0`, ...contentStyle }}>{children}</div>
+    <section className={className}>
+      <PublicPageShell>
+        <div className={contentClassName}>{children}</div>
       </PublicPageShell>
     </section>
   );

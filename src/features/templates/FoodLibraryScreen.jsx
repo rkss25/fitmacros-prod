@@ -1,39 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  ArrowUpDown,
-  Flame,
-  Infinity as InfinityIcon,
-  NotebookPen,
-  PieChart,
-  Repeat,
-  SquarePen,
-} from 'lucide-react';
 
-import Card from '../../components/ui/Card';
-import FoodEntryRow from '../../components/ui/FoodEntryRow';
-import EmptyState from '../../components/ui/EmptyState';
-import DropdownSectionHeader from '../../components/ui/DropdownSectionHeader';
-import HelperTooltip from '../../components/ui/HelperTooltip';
-import { PRODUCT_INLINE_HELPER_TOOLTIP_PROPS } from '../../components/ui/helperTooltipConfig';
-import MealComposerForm from '../../components/ui/MealComposerForm';
-import MiniStatCard from '../../components/ui/MiniStatCard';
-import OverviewCard from '../../components/ui/OverviewCard';
 import AdSlot from '../../components/ads/AdSlot';
-import { SectionLoadingState } from '../../components/ui/SectionState';
-import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
 import BottomComposer from '../../components/ui/BottomComposer';
 import ComposerActionBar from '../../components/ui/ComposerActionBar';
+import MealComposerForm from '../../components/ui/MealComposerForm';
+import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
+import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import {
   pageLayoutStyle,
   sectionBlockLayoutStyle,
   sectionsLayoutStyle,
   stickyStackLayoutStyle,
 } from '../../components/layout/screenLayout';
-import { formatDisplayDate, formatEntryTime } from '../../lib/utils/date';
-import { formatMacroSummary } from '../../lib/utils/format';
 import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
 import { ENTRY_SOURCE_TYPES } from '../../domain/dailyLogs';
-import { calculateCaloriesFromMacros } from '../../domain/macros';
 import { featureKeys } from '../../domain/features';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import {
@@ -41,7 +21,6 @@ import {
   useFeatureAllowed,
   useUsageState,
 } from '../../stores/billingStore.selectors';
-import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import {
   useEntryLogging,
   useLogFromTemplateAction,
@@ -63,9 +42,7 @@ import {
   useResolveFeedbackAction,
   useShowFeedbackToastAction,
 } from '../../stores/uiStore.selectors';
-import {
-  FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT,
-} from '../../domain/features';
+import { FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT } from '../../domain/features';
 import {
   consumeTemplateManagementUsage,
   getTemplateLibraryLimitPromptCopy,
@@ -73,7 +50,8 @@ import {
   getTemplateManagementUsageState,
 } from '../../domain/templateUsageLimits';
 import RecurringTemplateSettingsCard from './components/RecurringTemplateSettingsCard';
-import TemplateActionMenu from './components/TemplateActionMenu';
+import TemplateLibraryOverviewCard from './components/TemplateLibraryOverviewCard';
+import TemplateLibrarySection from './components/TemplateLibrarySection';
 import {
   buildRecurringFormFromTemplate,
   buildRecurringPayloadFromForm,
@@ -81,31 +59,17 @@ import {
   getRecurringValidationError,
   updateRecurringFormState,
 } from './lib/recurringTemplateConfig';
-
-const initialTemplateForm = {
-  name: '',
-  category: 'breakfast',
-  defaultServings: '1',
-  proteinG: '',
-  carbsG: '',
-  fatG: '',
-  kcal: '0',
-};
-
-const templateCategoryOptions = [
-  { value: 'breakfast', label: 'Breakfast' },
-  { value: 'lunch', label: 'Lunch' },
-  { value: 'dinner', label: 'Dinner' },
-  { value: 'snack', label: 'Snack' },
-];
-
-const filterOptions = [
-  { key: 'breakfast', label: 'Breakfast' },
-  { key: 'lunch', label: 'Lunch' },
-  { key: 'dinner', label: 'Dinner' },
-  { key: 'snack', label: 'Snack' },
-  { key: 'all', label: 'All' },
-];
+import {
+  buildTemplateFormFromTemplate,
+  buildTemplateOverview,
+  calculateTemplateFormCalories,
+  filterOptions,
+  getTemplateCreatedAtTime,
+  getTemplateSaveSuccessMessage,
+  initialTemplateForm,
+  inlineErrorStyle,
+  templateCategoryOptions,
+} from './lib/templateLibraryScreen';
 
 export default function FoodLibraryScreen() {
   const user = useAuthUser();
@@ -205,13 +169,10 @@ export default function FoodLibraryScreen() {
     [editingTemplateId, templates]
   );
 
-  const computedBuilderCalories = useMemo(() => {
-    return calculateCaloriesFromMacros({
-      proteinG: form.proteinG,
-      carbsG: form.carbsG,
-      fatG: form.fatG,
-    });
-  }, [form.carbsG, form.fatG, form.proteinG]);
+  const computedBuilderCalories = useMemo(
+    () => calculateTemplateFormCalories(form),
+    [form]
+  );
 
   useEffect(() => {
     if (!builderOpen) {
@@ -232,37 +193,12 @@ export default function FoodLibraryScreen() {
     });
   }, [builderOpen, computedBuilderCalories]);
 
-  const overview = useMemo(() => {
-    if (!allSortedTemplates.length) {
-      return {
-        averageCalories: 0,
-        averageProtein: 0,
-        averageCarbs: 0,
-        averageFat: 0,
-      };
-    }
-
-    const totals = allSortedTemplates.reduce(
-      (accumulator, template) => {
-        accumulator.kcal += Number(template.kcal || 0);
-        accumulator.protein += Number(template.proteinG || 0);
-        accumulator.carbs += Number(template.carbsG || 0);
-        accumulator.fat += Number(template.fatG || 0);
-        return accumulator;
-      },
-      { kcal: 0, protein: 0, carbs: 0, fat: 0 }
-    );
-
-    return {
-      averageCalories: Math.round(totals.kcal / allSortedTemplates.length),
-      averageProtein: Math.round(totals.protein / allSortedTemplates.length),
-      averageCarbs: Math.round(totals.carbs / allSortedTemplates.length),
-      averageFat: Math.round(totals.fat / allSortedTemplates.length),
-    };
-  }, [allSortedTemplates]);
+  const overview = useMemo(
+    () => buildTemplateOverview(allSortedTemplates),
+    [allSortedTemplates]
+  );
 
   const isBuilderBusy = templateSaving || templateDeleting || entryLogging;
-  const SortIcon = ArrowUpDown;
   const backgroundDisabled = builderOpen;
 
   function showError(text) {
@@ -289,27 +225,6 @@ export default function FoodLibraryScreen() {
     setRecurringTemplateId('');
     setRecurringForm(createInitialRecurringForm());
     setRecurringSubmitState('idle');
-  }
-
-  function normalizeTemplateCategory(value) {
-    const normalizedValue = String(value || '').toLowerCase();
-    return templateCategoryOptions.some(
-      (option) => option.value === normalizedValue
-    )
-      ? normalizedValue
-      : 'breakfast';
-  }
-
-  function buildTemplateFormFromTemplate(template) {
-    return {
-      name: template?.name || '',
-      category: normalizeTemplateCategory(template?.category),
-      defaultServings: String(Number(template?.defaultServings || 1)),
-      proteinG: String(template?.proteinG ?? ''),
-      carbsG: String(template?.carbsG ?? ''),
-      fatG: String(template?.fatG ?? ''),
-      kcal: String(template?.kcal ?? 0),
-    };
   }
 
   function openBuilderForCreate() {
@@ -447,14 +362,8 @@ export default function FoodLibraryScreen() {
       setBuilderSubmitState('idle');
       setSortOrder('desc');
       resolveFeedback({
-      variant: 'success',
-      message: logNowChecked
-        ? isEditing
-          ? 'Template updated and logged successfully.'
-          : 'Template saved and logged successfully.'
-        : isEditing
-        ? 'Template updated successfully.'
-        : 'Template saved successfully.',
+        variant: 'success',
+        message: getTemplateSaveSuccessMessage({ isEditing, logNowChecked }),
       });
     }, 340);
   }
@@ -633,23 +542,10 @@ export default function FoodLibraryScreen() {
       resolveFeedback({
       variant: 'success',
       message: recurringLog.enabled
-        ? 'Recurring setup saved. The schedule is now stored, but the auto-log engine itself is still pending implementation.'
+        ? 'Recurring setup saved. fitmacros will include this meal in auto-log whenever the saved schedule is due.'
         : 'Recurring setup disabled for this template.',
       });
     }, 340);
-  }
-
-  function getLibrarySizeNode() {
-    if (Number.isFinite(templateLimit) && !hasUnlimitedTemplates) {
-      return `${allSortedTemplates.length}/${templateLimit}`;
-    }
-
-    return (
-      <span style={librarySizeUnlimitedStyle}>
-        <span>{allSortedTemplates.length}</span>
-        <InfinityIcon size={14} strokeWidth={2.1} />
-      </span>
-    );
   }
 
   return (
@@ -669,158 +565,38 @@ export default function FoodLibraryScreen() {
       </div>
 
       <div style={sectionsLayoutStyle}>
-        <OverviewCard>
-          <MiniStatCard
-            icon={NotebookPen}
-            label="Library Size"
-            value={getLibrarySizeNode()}
-          />
-          <MiniStatCard
-            icon={SquarePen}
-            label="Weekly edits"
-            value={
-              hasUnlimitedTemplates ? (
-                <InfinityIcon size={14} strokeWidth={2.1} />
-              ) : `${templateManagementUsage.count}/${FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT}`
-            }
-          />
-          <MiniStatCard
-            icon={Flame}
-            label="Avg Kcal"
-            value={`${overview.averageCalories}kcal`}
-          />
-          <MiniStatCard
-            icon={PieChart}
-            label="Avg Macros"
-            value={formatAverageMacros(overview)}
-          />
-        </OverviewCard>
+        <TemplateLibraryOverviewCard
+          templateCount={allSortedTemplates.length}
+          templateLimit={templateLimit}
+          hasUnlimitedTemplates={hasUnlimitedTemplates}
+          templateManagementUsage={templateManagementUsage}
+          overview={overview}
+        />
 
         <AdSlot placementKey="templatesMain" />
 
-        <Card
-          variant="subtle"
-          padding="0"
-          style={
-            backgroundDisabled ? disabledSectionCardStyle : templatesCardStyle
+        <TemplateLibrarySection
+          templates={deleteAction.visibleItems}
+          templatesExpanded={templatesExpanded}
+          onToggleExpanded={() => setTemplatesExpanded((current) => !current)}
+          sortOrder={sortOrder}
+          onToggleSort={() =>
+            setSortOrder((current) => (current === 'desc' ? 'asc' : 'desc'))
           }
-        >
-          <DropdownSectionHeader
-            title={
-              <span style={templatesTitleWrapStyle}>
-                <span>Templates</span>
-                <HelperTooltip
-                  text="Repeat icon before the meal name shows recurring status. Green means enabled. Neutral means not enabled."
-                  ariaLabel="Templates recurring indicator information"
-                  {...PRODUCT_INLINE_HELPER_TOOLTIP_PROPS}
-                />
-              </span>
-            }
-            count={filteredTemplates.length}
-            expanded={templatesExpanded}
-            onToggle={() => setTemplatesExpanded((current) => !current)}
-            actions={[
-              {
-                key: 'sort-templates',
-                icon: SortIcon,
-                onClick: () =>
-                  setSortOrder((current) =>
-                    current === 'desc' ? 'asc' : 'desc'
-                  ),
-                title:
-                  sortOrder === 'desc'
-                    ? 'Sort oldest first'
-                    : 'Sort newest first',
-              },
-            ]}
-            countLabelSingular="item"
-            countLabelPlural="items"
-          />
-
-          {templatesExpanded ? <div style={sectionDividerStyle} /> : null}
-
-          {templatesExpanded ? (
-            <div style={templatesBodyStyle}>
-              {templatesLoading && !filteredTemplates.length ? (
-                <SectionLoadingState label="Loading meals..." />
-              ) : filteredTemplates.length === 0 ? (
-                <EmptyState
-                  title="No meals yet"
-                  description="Create templates here and reuse them anywhere in the app."
-                />
-              ) : (
-                <div style={templateListStyle}>
-                  {deleteAction.visibleItems.map((template, index) => {
-                    const recurringOpen = recurringTemplateId === template.id;
-                    const menuOpen = activeMenuTemplateId === template.id;
-                    const disableOtherRows =
-                      recurringTemplateId &&
-                      recurringTemplateId !== template.id;
-                    const createdMeta = getTemplateCreatedMeta(
-                      template.createdAt
-                    );
-
-                    return (
-                      <div
-                        key={template.id}
-                        style={{
-                          ...templateItemStackStyle,
-                          ...(recurringOpen
-                            ? templateItemStackOpenStyle
-                            : null),
-                          ...(disableOtherRows
-                            ? disabledOtherTemplateStyle
-                            : null),
-                        }}
-                      >
-                        <FoodEntryRow
-                          compact
-                          truncate
-                          titleText={template.name}
-                          name={template.name}
-                          category={template.category}
-                          leadingIndicator={getRecurringIndicator(template)}
-                          proteinG={template.proteinG}
-                          carbsG={template.carbsG}
-                          fatG={template.fatG}
-                          kcal={template.kcal}
-                          servings={template.defaultServings}
-                          trailingDate={createdMeta.date}
-                          trailingDateAriaLabel="Created date"
-                          trailingTime={createdMeta.time}
-                          trailingTimeAriaLabel="Created time"
-                          style={templateRowStyle}
-                          action={
-                            <TemplateActionMenu
-                              template={template}
-                              open={menuOpen}
-                              onOpenChange={(nextOpen) =>
-                                setActiveMenuTemplateId(
-                                  nextOpen ? template.id : ''
-                                )
-                              }
-                              hasAutoLogAccess={hasAutoLogAccess}
-                              triggerState={menuActionTemplateId === template.id ? menuActionState : 'idle'}
-                              triggerLoadingTitle={menuActionKind === 'delete' ? 'Deleting…' : 'Logging…'}
-                              triggerSuccessTitle={menuActionKind === 'delete' ? 'Deleted' : 'Logged'}
-                              disabled={Boolean(menuActionTemplateId && menuActionTemplateId !== template.id)}
-                              onLog={() => handleTemplateLog(template)}
-                              onEdit={() => openBuilderForEdit(template)}
-                              onSettings={() => openRecurringSettings(template)}
-                              onDelete={() => handleDelete(template.id, index)}
-                            />
-                          }
-                        />
-
-                        {recurringOpen ? null : null}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          ) : null}
-        </Card>
+          disabled={backgroundDisabled}
+          loading={templatesLoading && !filteredTemplates.length}
+          recurringTemplateId={recurringTemplateId}
+          activeMenuTemplateId={activeMenuTemplateId}
+          onMenuTemplateChange={setActiveMenuTemplateId}
+          hasAutoLogAccess={hasAutoLogAccess}
+          menuActionTemplateId={menuActionTemplateId}
+          menuActionState={menuActionState}
+          menuActionKind={menuActionKind}
+          onLog={handleTemplateLog}
+          onEdit={openBuilderForEdit}
+          onSettings={openRecurringSettings}
+          onDelete={handleDelete}
+        />
       </div>
 
       {premiumPromptModal}
@@ -903,161 +679,5 @@ export default function FoodLibraryScreen() {
     </section>
   );
 }
-
-function formatAverageMacros(overview) {
-  return formatMacroSummary({
-    proteinG: overview.averageProtein,
-    carbsG: overview.averageCarbs,
-    fatG: overview.averageFat,
-  });
-}
-
-function getRecurringIndicator(template) {
-  const recurringEnabled = Boolean(template?.recurringLog?.enabled);
-
-  return (
-    <span
-      aria-label={
-        recurringEnabled ? 'Recurring log enabled' : 'Recurring log not enabled'
-      }
-      title={
-        recurringEnabled ? 'Recurring log enabled' : 'Recurring log not enabled'
-      }
-      style={{
-        ...recurringIndicatorStyle,
-        color: recurringEnabled ? '#16A34A' : 'var(--text-muted)',
-      }}
-    >
-      <Repeat size={12} strokeWidth={2.1} />
-    </span>
-  );
-}
-
-function getTemplateCreatedMeta(value) {
-  const normalizedDate = normalizeTemplateDate(value);
-
-  if (!normalizedDate) {
-    return {
-      date: '',
-      time: '',
-    };
-  }
-
-  return {
-    date: formatDisplayDate(normalizedDate),
-    time: formatEntryTime(normalizedDate),
-  };
-}
-
-function getTemplateCreatedAtTime(value) {
-  const normalizedDate = normalizeTemplateDate(value);
-  return normalizedDate ? normalizedDate.getTime() : 0;
-}
-
-function normalizeTemplateDate(value) {
-  if (!value) {
-    return null;
-  }
-
-  if (value instanceof Date) {
-    return Number.isNaN(value.getTime()) ? null : value;
-  }
-
-  if (typeof value?.toDate === 'function') {
-    const converted = value.toDate();
-    return converted instanceof Date && !Number.isNaN(converted.getTime())
-      ? converted
-      : null;
-  }
-
-  if (typeof value === 'object' && typeof value.seconds === 'number') {
-    const milliseconds =
-      value.seconds * 1000 + Math.floor((value.nanoseconds || 0) / 1000000);
-    const converted = new Date(milliseconds);
-    return Number.isNaN(converted.getTime()) ? null : converted;
-  }
-
-  if (typeof value === 'string' || typeof value === 'number') {
-    const converted = new Date(value);
-    return Number.isNaN(converted.getTime()) ? null : converted;
-  }
-
-  return null;
-}
-
-const disabledSectionCardStyle = {
-  opacity: 0.52,
-  pointerEvents: 'none',
-  userSelect: 'none',
-};
-
-const librarySizeUnlimitedStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 6,
-};
-
-const inlineErrorStyle = {
-  marginBottom: 10,
-  padding: '10px 12px',
-  borderRadius: 'var(--radius-md)',
-  background: 'color-mix(in srgb, var(--danger) 14%, var(--surface-elevated))',
-  border: '1px solid color-mix(in srgb, var(--danger) 22%, transparent)',
-  color: 'var(--text)',
-  fontSize: 'var(--font-caption)',
-  lineHeight: 1.45,
-};
-
-const templatesCardStyle = {
-  overflow: 'hidden',
-};
-
-const templatesTitleWrapStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 6,
-};
-
-const recurringIndicatorStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  lineHeight: 1,
-};
-
-const sectionDividerStyle = {
-  height: 1,
-  background: 'var(--divider)',
-};
-
-const templatesBodyStyle = {
-  padding: '10px 12px 12px',
-  display: 'grid',
-  gap: 10,
-};
-
-const templateListStyle = {
-  display: 'grid',
-  gap: 10,
-};
-
-const templateItemStackStyle = {
-  display: 'grid',
-  gap: 0,
-  transition: 'opacity 160ms ease',
-};
-
-const templateItemStackOpenStyle = {
-  gap: 8,
-};
-
-const disabledOtherTemplateStyle = {
-  opacity: 0.46,
-};
-
-const templateRowStyle = {
-  paddingRight: 56,
-};
-
 
 // FILE: /src/features/templates/FoodLibraryScreen.jsx

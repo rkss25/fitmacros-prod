@@ -81,7 +81,8 @@ const brandWrapStyle = {
 
 const brandTitleStyle = {
   ...typography.displayCompact,
-  fontSize: 'clamp(1rem, 3vw, var(--type-size-title-lg))',
+  fontSize: '22px',
+  lineHeight: 1,
   textTransform: 'lowercase',
   whiteSpace: 'nowrap',
   overflow: 'hidden',

@@ -34,7 +34,9 @@ export default function useAppBootstrap({
   autoLogEnabled,
   autoLogHistoryDaysLimit,
   reconcileAutoLogs,
+  autoLogReconciling = false,
   bootstrapRetryToken,
+  canBootstrapUserState = true,
 }) {
   const [appBootstrapping, setAppBootstrapping] = useState(true);
 
@@ -56,7 +58,7 @@ export default function useAppBootstrap({
         return;
       }
 
-      if (!userId) {
+      if (!userId || !canBootstrapUserState) {
         guard.run(() => {
           clearProfile();
           clearTarget();
@@ -79,10 +81,19 @@ export default function useAppBootstrap({
       });
 
       try {
-        const [profileResult, targetResult, templatesResult, daySummaryResult, dayEntriesResult] = await Promise.all([
+        const templatesPromise = Promise.resolve()
+          .then(() => loadTemplates(userId))
+          .catch((error) => {
+            reportError(error, {
+              area: 'app',
+              action: 'bootstrap_templates_background',
+            });
+            return [];
+          });
+
+        const [profileResult, targetResult, daySummaryResult, dayEntriesResult] = await Promise.all([
           loadProfile(userId),
           loadActiveTarget(userId),
-          loadTemplates(userId),
           loadDaySummary(userId),
           loadDayEntries(userId),
         ]);
@@ -90,7 +101,7 @@ export default function useAppBootstrap({
         const bootstrapValidation = validateBootstrapPayload({
           profile: profileResult,
           target: targetResult,
-          templates: templatesResult,
+          templates: [],
           daySummary: daySummaryResult,
           dayEntries: dayEntriesResult,
         });
@@ -139,6 +150,8 @@ export default function useAppBootstrap({
         trackEvent(analyticsEvents.appBootstrapped, {
           authenticated: true,
         });
+
+        void templatesPromise;
       } catch (error) {
         if (!guard.isActive()) {
           return;
@@ -186,6 +199,7 @@ export default function useAppBootstrap({
     resetUi,
     resetBilling,
     bootstrapRetryToken,
+    canBootstrapUserState,
   ]);
 
   useEffect(() => {
@@ -194,7 +208,8 @@ export default function useAppBootstrap({
       appBootstrapping ||
       !billingReady ||
       !userId ||
-      !profile
+      !profile ||
+      !canBootstrapUserState
     ) {
       return;
     }
@@ -215,7 +230,9 @@ export default function useAppBootstrap({
     autoLogEnabled,
     autoLogHistoryDaysLimit,
     reconcileAutoLogs,
+    autoLogReconciling,
     bootstrapRetryToken,
+    canBootstrapUserState,
   ]);
 
   return appBootstrapping;

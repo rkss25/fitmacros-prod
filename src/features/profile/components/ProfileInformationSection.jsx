@@ -1,4 +1,3 @@
-import { typography } from '../../../styles/typography';
 import { HelperTooltipLabel } from '../../../components/ui/HelperTooltip';
 import { PRODUCT_INLINE_HELPER_TOOLTIP_PROPS } from '../../../components/ui/helperTooltipConfig';
 import { ProfileActionBar, ProfileActionButton } from './ProfileActionBar';
@@ -9,11 +8,12 @@ import {
   ProfileReadOnlyControl,
   ProfileSectionCard,
   ProfileSubsectionCard,
-  profileFormGridStyle,
-  profileScreenSectionStyle,
+  profileFormGridClassName,
+  profileScreenSectionClassName,
   profileSharedHelperLabelStyle,
   profileSharedHelperLabelTextStyle,
 } from './ProfileCommon';
+import styles from './ProfileInformationSection.module.css';
 import {
   activityOptions,
   goalOptions,
@@ -61,7 +61,7 @@ export default function ProfileInformationSection({
         title="Body metrics"
         description="Used to calculate your age, BMR, TDEE, and suggested targets."
       >
-        <div style={profileFormGridStyle}>
+        <div className={profileFormGridClassName}>
           <ProfileFieldCard label="Birth date">
             <ProfileDateControl
               value={infoForm.dateOfBirth}
@@ -174,7 +174,7 @@ export default function ProfileInformationSection({
         title="Calculated references"
         description="These update automatically from the profile values above."
       >
-        <div style={profileFormGridStyle}>
+        <div className={profileFormGridClassName}>
           <ProfileFieldCard
             label={
               <HelperTooltipLabel
@@ -219,14 +219,14 @@ export default function ProfileInformationSection({
 
   if (embedded) {
     return (
-      <section style={profileEmbeddedSectionStyle}>
-        <div style={profileEmbeddedHeaderStyle}>
-          <div style={profileEmbeddedCopyStyle}>
-            <div style={profileEmbeddedEyebrowStyle}>Information</div>
-            <div style={profileEmbeddedTitleStyle}>Personal profile</div>
+      <section className={styles.embeddedSection}>
+        <div className={styles.embeddedHeader}>
+          <div className={styles.embeddedCopy}>
+            <div className={styles.embeddedEyebrow}>Information</div>
+            <div className={styles.embeddedTitle}>Personal profile</div>
           </div>
           {actions ? (
-            <div style={profileEmbeddedActionsStyle}>{actions}</div>
+            <div className={styles.embeddedActions}>{actions}</div>
           ) : null}
         </div>
 
@@ -236,7 +236,7 @@ export default function ProfileInformationSection({
   }
 
   return (
-    <section style={profileScreenSectionStyle}>
+    <section className={profileScreenSectionClassName}>
       <ProfileSectionCard
         title="Personal profile"
         subtitle="Profile inputs used to calculate your references and target suggestions."
@@ -247,39 +247,3 @@ export default function ProfileInformationSection({
     </section>
   );
 }
-
-const profileEmbeddedSectionStyle = {
-  display: 'grid',
-  gap: 10,
-};
-
-const profileEmbeddedHeaderStyle = {
-  display: 'flex',
-  alignItems: 'flex-start',
-  justifyContent: 'space-between',
-  gap: 8,
-  flexWrap: 'wrap',
-};
-
-const profileEmbeddedCopyStyle = {
-  display: 'grid',
-  gap: 2,
-  minWidth: 0,
-  flex: 1,
-};
-
-const profileEmbeddedEyebrowStyle = {
-  ...typography.eyebrow,
-  letterSpacing: '0.06em',
-  color: 'var(--text-muted-ui)',
-};
-
-const profileEmbeddedTitleStyle = {
-  ...typography.sectionTitle,
-};
-
-const profileEmbeddedActionsStyle = {
-  flexShrink: 0,
-};
-
-// FILE: /src/features/profile/components/ProfileInformationSection.jsx

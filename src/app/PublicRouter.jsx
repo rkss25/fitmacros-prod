@@ -89,7 +89,7 @@ function renderPublicContent({ screenKey, loginBusy, authError, navigatePublicSc
     return <ArticleDetailScreen slug={slug} onBack={() => navigatePublicScreen('/articles')} />;
   }
   if (screenKey === 'roadmap') return <RoadmapScreen onNavigate={navigatePublicScreen} />;
-  if (screenKey === 'about') return <AboutScreen onNavigateToLogin={() => navigatePublicScreen('/login')} />;
+  if (screenKey === 'about') return <AboutScreen onNavigateToLogin={() => navigatePublicScreen('/login')} onNavigateToRoadmap={() => navigatePublicScreen('/roadmap')} />;
 
   // Info pages (about, faq, support, contact, feedback, etc.)
   const infoPage = screenKey ? getPublicInfoPage(screenKey) : null;

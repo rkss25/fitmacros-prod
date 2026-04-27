@@ -112,3 +112,7 @@ Any future recovery reset path must extend the allowlist explicitly. Never widen
 ## Public startup handoff polish
 
 The public shell now includes critical inline startup styling in `index.html` so prerendered public-page content inherits the intended dark canvas, typography, and spacing before the main application bundle mounts. This reduces the visible unstyled flash during first load without changing prerender semantics or SEO output.
+
+## Authenticated route scroll reset
+
+The authenticated shell now resets the shared `fitmacros-content-frame` scroll position whenever the resolved in-app pathname changes. This keeps Today, History, Quick Log, Insights, More, Profile, Simulator, Meals, and More sub-screens aligned with the existing public-page behavior while avoiding per-screen scroll reset effects.

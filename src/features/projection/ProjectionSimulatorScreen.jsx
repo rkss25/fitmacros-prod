@@ -1,22 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
-
-import {
-  buildEngineProjectionAdaptiveScenarioState,
-  buildEngineProjectionAppliedMacroPlan,
-  buildEngineProjectionMacroModeState,
-  buildEngineProjectionScenarioFieldUpdate,
-  buildEngineProjectionTargetDateScenarioState,
-} from '../../core/engine/indexPublic';
 import { useSavedProfile } from '../../stores/profileStore.selectors';
 import { useHistoryDays } from '../../stores/dailyLogStore.selectors';
 import {
   pageLayoutStyle,
   sectionsLayoutStyle,
 } from '../../components/layout/screenLayout';
-import {
-  buildProjectionScenarioState,
-  simulateNutritionScenario,
-} from './projectionEngine';
+import useProjectionScenarioController from './useProjectionScenarioController';
 import ProjectionStickySummary from './components/ProjectionStickySummary';
 import ProjectionInputsPanel from './components/ProjectionInputsPanel';
 import ProjectionDetailedReportOverlay from './components/ProjectionDetailedReportOverlay';
@@ -24,30 +12,19 @@ import ProjectionDetailedReportOverlay from './components/ProjectionDetailedRepo
 export default function ProjectionSimulatorScreen() {
   const savedProfile = useSavedProfile();
   const historyDays = useHistoryDays();
-
-  const baselineScenario = useMemo(
-    () => ({
-      ...buildProjectionScenarioState({
-        profile: savedProfile,
-      target: null,
-      }),
-      birthDate: savedProfile?.dateOfBirth || '',
-    }),
-    [savedProfile]
-  );
-
-  const [scenario, setScenario] = useState(baselineScenario);
-  const [showDetailedReport, setShowDetailedReport] = useState(false);
-
-  useEffect(() => {
-    setScenario(baselineScenario);
-  }, [baselineScenario]);
-
-  const simulation = useMemo(
-    () => simulateNutritionScenario(scenario, historyDays),
-    [scenario, historyDays]
-  );
-
+  const {
+    baselineScenario,
+    scenario,
+    setScenario,
+    showDetailedReport,
+    setShowDetailedReport,
+    updateField,
+    toggleMacroMode,
+    applyAdaptivePlan,
+    applyTargetDatePlan,
+    adaptiveMacroRecommendation,
+    simulation,
+  } = useProjectionScenarioController({ savedProfile, historyDays });
 
   const {
     referenceMetrics,
@@ -61,61 +38,6 @@ export default function ProjectionSimulatorScreen() {
     chart,
     checkpoints,
   } = simulation;
-
-  const adaptiveMacroRecommendation = useMemo(
-    () =>
-      buildEngineProjectionAppliedMacroPlan({
-        goal: scenario.goal,
-        calories: adaptiveRecommendation.recommendedCalories,
-        currentWeightKg: scenario.currentWeightKg,
-        suggestedMacros: adaptiveRecommendation.suggestedMacros,
-      }),
-    [
-      adaptiveRecommendation.recommendedCalories,
-      adaptiveRecommendation.suggestedMacros,
-      scenario.currentWeightKg,
-      scenario.goal,
-    ]
-  );
-
-  function updateField(key, value) {
-    setScenario((previous) =>
-      buildEngineProjectionScenarioFieldUpdate({
-        previousScenario: previous,
-        key,
-        value,
-      })
-    );
-  }
-
-  function toggleMacroMode(nextMode) {
-    setScenario((previous) =>
-      buildEngineProjectionMacroModeState({
-        previousScenario: previous,
-        nextMode,
-        macroPlan,
-      })
-    );
-  }
-
-  function applyAdaptivePlan() {
-    setScenario((previous) =>
-      buildEngineProjectionAdaptiveScenarioState({
-        previousScenario: previous,
-        adaptiveRecommendation,
-        adaptiveMacroRecommendation,
-      })
-    );
-  }
-
-  function applyTargetDatePlan() {
-    setScenario((previous) =>
-      buildEngineProjectionTargetDateScenarioState({
-        previousScenario: previous,
-        targetDatePlan,
-      })
-    );
-  }
 
   return (
     <section style={pageLayoutStyle}>
@@ -144,7 +66,6 @@ export default function ProjectionSimulatorScreen() {
           onResetToProfile={() => setScenario(baselineScenario)}
         />
 
-
         {showDetailedReport ? (
           <ProjectionDetailedReportOverlay
             onClose={() => setShowDetailedReport(false)}
@@ -165,5 +86,3 @@ export default function ProjectionSimulatorScreen() {
     </section>
   );
 }
-
-// FILE: /src/features/projection/ProjectionSimulatorScreen.jsx

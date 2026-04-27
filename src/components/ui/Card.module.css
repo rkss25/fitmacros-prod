@@ -1,0 +1,33 @@
+.card {
+  width: 100%;
+  max-width: 100%;
+  border-radius: var(--radius-lg);
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--card-padding, var(--card-padding-lg));
+}
+
+.default {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.subtle {
+  background: var(--surface);
+  border: 1px solid var(--divider);
+  box-shadow: none;
+}
+
+.flat {
+  background: transparent;
+  border: 1px solid var(--divider);
+  box-shadow: none;
+}
+
+.hero {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--surface-strong) 90%, transparent) 0%, var(--surface) 100%);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}

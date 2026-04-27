@@ -12,6 +12,23 @@ function getFunctionsHttpUrl(functionName) {
   return `https://${region}-${projectId}.cloudfunctions.net/${functionName}`;
 }
 
+export function isDevelopmentPreviewOrigin(origin = '') {
+  const normalizedOrigin = String(origin || '').trim();
+  return /localhost|127\.0\.0\.1|webcontainer\.io|github\.dev|codespaces/i.test(normalizedOrigin);
+}
+
+function getTransportErrorMessage(error) {
+  const defaultMessage = String(error?.message || 'Unable to send your message right now.');
+
+  const currentOrigin = typeof window !== 'undefined' ? String(window.location?.origin || '') : '';
+
+  if (/Failed to fetch/i.test(defaultMessage) && isDevelopmentPreviewOrigin(currentOrigin)) {
+    return 'Unable to reach Firebase Functions from this preview origin yet. Add this local/container origin to PUBLIC_ALLOWED_ORIGINS or PUBLIC_ALLOWED_ORIGIN_PATTERNS, then redeploy Functions.';
+  }
+
+  return defaultMessage;
+}
+
 async function post(functionName, body, { requireAuth = false } = {}) {
   const headers = { 'Content-Type': 'application/json' };
 
@@ -35,7 +52,7 @@ async function post(functionName, body, { requireAuth = false } = {}) {
     }
     return { ok: true, message: String(payload?.message || 'Sent successfully.') };
   } catch (error) {
-    return { ok: false, error: String(error?.message || 'Unable to send your message right now.') };
+    return { ok: false, error: getTransportErrorMessage(error) };
   }
 }
 

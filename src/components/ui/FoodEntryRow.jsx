@@ -1,16 +1,18 @@
-import { typography } from '../../styles/typography';
 import { useState } from 'react';
+
 import { formatDisplayDate, formatEntryTime } from '../../lib/utils/date';
 import { formatNumber, formatValueWithUnit } from '../../lib/utils/format';
 import { toTitleCase } from '../../lib/utils/text';
 import LogInfoPopup from './LogInfoPopup';
 import { buildMacroSummaryLineParts, getMacroSplitMetrics, truncateFoodDetailName } from '../../lib/ui/macroSplit';
 
+import styles from './FoodEntryRow.module.css';
+
 const ACTION_LANE_RIGHT = 8;
 const ACTION_LANE_WIDTH = 28;
-const TIMESTAMP_GAP_TO_ACTION_LANE = 12;
-const TIMESTAMP_MAX_WIDTH_WITH_ACTION = 76;
-const TIMESTAMP_MAX_WIDTH_NO_ACTION = 82;
+const TIMESTAMP_GAP_TO_ACTION_LANE = 20;
+const TIMESTAMP_MAX_WIDTH_WITH_ACTION = 88;
+const TIMESTAMP_MAX_WIDTH_NO_ACTION = 92;
 
 export default function FoodEntryRow({
   name,
@@ -33,6 +35,7 @@ export default function FoodEntryRow({
   truncate = false,
   titleText = '',
   style = {},
+  className = '',
 }) {
   const [infoOpen, setInfoOpen] = useState(false);
   const hasAction = Boolean(action);
@@ -86,28 +89,35 @@ export default function FoodEntryRow({
       ? ACTION_LANE_RIGHT + ACTION_LANE_WIDTH + 8
       : 0;
 
+  const rowClassName = [
+    'food-entry-row',
+    styles.row,
+    compact ? 'food-entry-row--compact' : '',
+    compact ? styles.compact : '',
+    hasAction ? styles.withAction : '',
+    className,
+  ].filter(Boolean).join(' ');
+
+  const rowVars = {
+    '--food-entry-trailing-right': `${timestampRightOffset}px`,
+    '--food-entry-trailing-max-width': `${trailingMetaMaxWidth}px`,
+    '--food-entry-content-padding-right': contentRightPadding ? `${contentRightPadding}px` : '0px',
+    '--food-entry-action-right': `${ACTION_LANE_RIGHT}px`,
+    '--food-entry-action-width': `${actionLaneWidth}px`,
+    ...style,
+  };
+
   return (
     <div
-      className={`food-entry-row${compact ? ' food-entry-row--compact' : ''}`}
+      className={rowClassName}
       title={resolvedTitle}
-      style={{
-        ...rowStyle,
-        ...(compact ? compactRowStyle : null),
-        ...(hasAction ? rowWithActionStyle : null),
-        ...style,
-      }}
+      style={rowVars}
     >
       {hasTrailingMeta ? (
-        <div
-          style={{
-            ...trailingMetaOverlayStyle,
-            right: timestampRightOffset,
-            maxWidth: trailingMetaMaxWidth,
-          }}
-        >
+        <div className={styles.trailingMetaOverlay}>
           {resolvedTrailingDate ? (
             <sup
-              style={trailingDateStyle}
+              className={styles.trailingDate}
               aria-label={resolvedTrailingDateAriaLabel || undefined}
             >
               {resolvedTrailingDate}
@@ -115,7 +125,7 @@ export default function FoodEntryRow({
           ) : null}
           {resolvedTrailingTime ? (
             <sup
-              style={trailingTimeStyle}
+              className={styles.trailingTime}
               aria-label={resolvedTrailingTimeAriaLabel || undefined}
             >
               {resolvedTrailingTime}
@@ -124,21 +134,14 @@ export default function FoodEntryRow({
         </div>
       ) : null}
 
-      <div
-        style={{
-          ...contentWrapStyle,
-          ...(contentRightPadding
-            ? { paddingRight: `${contentRightPadding}px` }
-            : null),
-        }}
-      >
-        <div style={titleRowStyle}>
-          <div style={titleLeadWrapStyle}>
+      <div className={styles.contentWrap}>
+        <div className={styles.titleRow}>
+          <div className={styles.titleLeadWrap}>
             {leadingIndicator ? (
-              <span style={leadingIndicatorWrapStyle}>{leadingIndicator}</span>
+              <span className={styles.leadingIndicatorWrap}>{leadingIndicator}</span>
             ) : null}
 
-            <div style={nameMetaWrapStyle}>
+            <div className={styles.nameMetaWrap}>
               <LogInfoPopup
                 open={infoOpen}
                 onOpenChange={setInfoOpen}
@@ -149,14 +152,13 @@ export default function FoodEntryRow({
               >
                 <button
                   type="button"
-                  style={nameButtonStyle}
+                  className={styles.nameButton}
                 >
                   <span
-                    style={{
-                      ...nameStyle,
-                      ...(compact ? compactNameStyle : null),
-                      ...(truncate || compact ? truncatedNameStyle : null),
-                    }}
+                    className={[
+                      styles.name,
+                      truncate || compact ? styles.truncatedName : '',
+                    ].filter(Boolean).join(' ')}
                   >
                     {name || 'Untitled Entry'}
                   </span>
@@ -164,27 +166,21 @@ export default function FoodEntryRow({
               </LogInfoPopup>
 
               {categoryMeta ? (
-                <span style={categoryStyle}>{categoryMeta}</span>
+                <span className={styles.category}>{categoryMeta}</span>
               ) : null}
             </div>
           </div>
         </div>
 
-        <div style={metaRowStyle}>
-          <div style={statsLineStyle}>
-            <span style={inlineStatStyle}>{buildNutritionLine({ kcal, proteinG, carbsG, fatG })}</span>
+        <div className={styles.metaRow}>
+          <div className={styles.statsLine}>
+            <span className={styles.inlineStat}>{buildNutritionLine({ kcal, proteinG, carbsG, fatG })}</span>
           </div>
         </div>
       </div>
 
       {hasAction ? (
-        <div
-          style={{
-            ...actionWrapStyle,
-            right: ACTION_LANE_RIGHT,
-            width: actionLaneWidth,
-          }}
-        >
+        <div className={styles.actionWrap}>
           {action}
         </div>
       ) : null}
@@ -216,14 +212,14 @@ function buildNutritionLine({ kcal, proteinG, carbsG, fatG }) {
 
 function FoodDetailMacroBar({ metrics = [] }) {
   return (
-    <span style={foodDetailBarTrackStyle} aria-hidden="true">
+    <span className={styles.foodDetailBarTrack} aria-hidden="true">
       {metrics.map((metric) => (
         <span
           key={metric.key}
+          className={styles.foodDetailBarSegment}
           style={{
-            ...foodDetailBarSegmentStyle,
-            width: `${metric.widthPercent}%`,
-            background: metric.color,
+            '--food-detail-segment-width': `${metric.widthPercent}%`,
+            '--food-detail-segment-color': metric.color,
           }}
         />
       ))}
@@ -233,189 +229,18 @@ function FoodDetailMacroBar({ metrics = [] }) {
 
 function FoodDetailNutritionLine({ summary }) {
   return (
-    <span style={foodDetailNutritionLineStyle}>
-      <span style={foodDetailKcalStyle}>{summary.kcalText}</span>
-      {summary.metrics.map((metric, index) => (
-        <span key={metric.key} style={{ ...foodDetailMacroPartStyle, color: metric.color }}>
-          <span style={foodDetailSeparatorStyle}> • </span>
+    <span className={styles.foodDetailNutritionLine}>
+      <span className={styles.foodDetailKcal}>{summary.kcalText}</span>
+      {summary.metrics.map((metric) => (
+        <span
+          key={metric.key}
+          className={styles.foodDetailMacroPart}
+          style={{ '--food-detail-macro-color': metric.color }}
+        >
+          <span className={styles.foodDetailSeparator}> • </span>
           {metric.text}
         </span>
       ))}
     </span>
   );
 }
-
-const foodDetailBarTrackStyle = {
-  width: '100%',
-  height: 6,
-  display: 'flex',
-  overflow: 'hidden',
-  borderRadius: 999,
-  background: 'color-mix(in srgb, var(--surface-elevated) 80%, var(--divider))',
-};
-
-const foodDetailBarSegmentStyle = {
-  height: '100%',
-  display: 'block',
-  minWidth: 0,
-};
-
-const foodDetailNutritionLineStyle = {
-  ...typography.rowMeta,
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 0,
-  whiteSpace: 'nowrap',
-  minWidth: 0,
-};
-
-const foodDetailKcalStyle = {
-  color: 'var(--type-color-body)',
-  fontWeight: 500,
-  marginRight: 0,
-};
-
-const foodDetailMacroPartStyle = {
-  fontWeight: 500,
-};
-
-const foodDetailSeparatorStyle = {
-  color: 'var(--text-soft)',
-};
-
-const rowStyle = {
-  position: 'relative',
-  display: 'block',
-  padding: '8px 10px',
-  minHeight: 0,
-  borderRadius: 'var(--radius-md)',
-  border: '1px solid var(--divider)',
-  background: 'var(--surface-strong)',
-  boxShadow: 'var(--shadow-sm)',
-};
-
-const compactRowStyle = {
-  padding: '7px 10px',
-  minHeight: 0,
-};
-
-const rowWithActionStyle = {
-  paddingRight: 48,
-};
-
-const contentWrapStyle = {
-  display: 'grid',
-  gap: 2,
-  minWidth: 0,
-};
-
-const titleRowStyle = {
-  minWidth: 0,
-};
-
-const titleLeadWrapStyle = {
-  display: 'flex',
-  alignItems: 'baseline',
-  gap: 5,
-  minWidth: 0,
-};
-
-const leadingIndicatorWrapStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  flexShrink: 0,
-};
-
-const nameMetaWrapStyle = {
-  display: 'flex',
-  alignItems: 'baseline',
-  gap: 5,
-  minWidth: 0,
-  flexWrap: 'nowrap',
-};
-
-const nameStyle = {
-  ...typography.rowTitle,
-  minWidth: 0,
-};
-
-const compactNameStyle = {
-  ...typography.rowTitle,
-};
-
-const categoryStyle = {
-  ...typography.rowMeta,
-  flexShrink: 0,
-  whiteSpace: 'nowrap',
-};
-
-const metaRowStyle = {
-  minWidth: 0,
-};
-
-const trailingMetaOverlayStyle = {
-  position: 'absolute',
-  top: 8,
-  display: 'grid',
-  textAlign: 'right',
-  justifyItems: 'end',
-  pointerEvents: 'none',
-};
-
-const trailingDateStyle = {
-  ...typography.rowMeta,
-  display: 'block',
-  whiteSpace: 'nowrap',
-};
-
-const trailingTimeStyle = {
-  ...typography.rowMeta,
-  display: 'block',
-  whiteSpace: 'nowrap',
-};
-
-const statsLineStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 10,
-  minWidth: 0,
-  flexWrap: 'nowrap',
-  overflow: 'hidden',
-};
-
-const inlineStatStyle = {
-  ...typography.rowMeta,
-  whiteSpace: 'nowrap',
-  flexShrink: 0,
-};
-
-const actionWrapStyle = {
-  position: 'absolute',
-  top: '50%',
-  transform: 'translateY(-50%)',
-  minHeight: 28,
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-};
-
-
-const nameButtonStyle = {
-  padding: 0,
-  margin: 0,
-  border: 'none',
-  background: 'transparent',
-  color: 'inherit',
-  display: 'inline-flex',
-  minWidth: 0,
-  cursor: 'pointer',
-  textAlign: 'left',
-};
-
-const truncatedNameStyle = {
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-  display: 'block',
-  minWidth: 0,
-};

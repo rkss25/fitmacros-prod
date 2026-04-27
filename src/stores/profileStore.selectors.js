@@ -26,6 +26,10 @@ export function useProfileRecord() {
   return useProfileStore((state) => state.profile);
 }
 
+export function useIsOnboardingComplete() {
+  return useProfileStore((state) => Boolean(state.profile?.onboardingCompleted));
+}
+
 export function useSavedProfile() {
   return useProfileStore((state) => state.profile?.profile || EMPTY_PROFILE);
 }

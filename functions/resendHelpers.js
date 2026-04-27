@@ -13,14 +13,20 @@ function readSecretValue(secretDefinition, fallbackEnvName) {
 function readResendConfig() {
   return {
     apiKey: readSecretValue(resendApiKeySecret, 'RESEND_API_KEY'),
-    fromEmail: String(process.env.RESEND_FROM_EMAIL || 'hello@fitmacros.app').trim(),
-    toEmail: String(process.env.RESEND_TO_EMAIL || 'hello@fitmacros.app').trim(),
+    fromEmail: String(process.env.RESEND_FROM_EMAIL || '').trim(),
+    toEmail: String(process.env.RESEND_TO_EMAIL || '').trim(),
   };
 }
 
-async function sendStructuredEmail({ subject, replyTo = '', text }) {
+function isResendConfigured(config = readResendConfig()) {
+  return Boolean(config.apiKey && config.fromEmail && config.toEmail);
+}
+
+async function sendStructuredEmail({ subject, replyTo = '', text, attachments = [] }) {
   const config = readResendConfig();
-  if (!config.apiKey) throw new Error('RESEND_API_KEY is not configured.');
+  if (!isResendConfigured(config)) {
+    throw new Error('Resend email delivery is not configured yet.');
+  }
 
   const payload = {
     from: `fitmacros <${config.fromEmail}>`,
@@ -29,6 +35,7 @@ async function sendStructuredEmail({ subject, replyTo = '', text }) {
     text,
   };
   if (replyTo) payload.reply_to = replyTo;
+  if (Array.isArray(attachments) && attachments.length > 0) payload.attachments = attachments;
 
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -45,4 +52,4 @@ async function sendStructuredEmail({ subject, replyTo = '', text }) {
   }
 }
 
-module.exports = { resendApiKeySecret, readResendConfig, sendStructuredEmail };
+module.exports = { resendApiKeySecret, readResendConfig, isResendConfigured, sendStructuredEmail };

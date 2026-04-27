@@ -1,68 +1,123 @@
-# TYPOGRAPHY GOVERNANCE MODEL
+# Typography governance model
 
-## CORE PRINCIPLE
+## Core principle
 
-Typography is NOT defined per screen.
-Typography is defined by:
-1. Global tokens
-2. Semantic roles
-3. Screen purpose
+Typography is not defined per screen. It is governed by:
 
----
+1. Global CSS tokens in `src/styles/tokens.css`
+2. Semantic role objects in `src/styles/typography.js`
+3. Screen-purpose allowlists in `src/styles/screenTypography.js`
+4. Readability guardrails in `scripts/check-typography-contrast.mjs`
 
-## SCREEN TYPES
-
-### CONTENT SCREENS
-Used for reading:
-- help
-- legal
-- company
-
-Roles allowed:
-- pageTitle
-- pageDescription
-- sectionTitle
-- paragraph
+This keeps revamp work shared-system-first instead of screen-by-screen styling.
 
 ---
 
-### PRODUCT SCREENS
-Used for interaction and data:
-- today
-- history
-- quick log
-- insights
-- templates
+## Screen types
 
-Roles allowed:
-- sectionLabel
-- rowTitle
-- rowMeta
-- miniCardLabel
-- miniCardBody
-- metricPrimary
-- metricSecondary
+### Content screens
+
+Used for reading-heavy pages such as public pages, articles, legal pages, roadmap, and account deletion.
+
+Allowed typography roles:
+
+- `pageLabel`
+- `pageEyebrow`
+- `pageTitle`
+- `pageDescription`
+- `sectionTitle`
+- `sectionDescription`
+- `paragraph`
+- `body`
+- `bodyLongForm`
+- `cardTitle`
+- `cardBody`
+- `controlMuted`
+
+### Product screens
+
+Used for authenticated app interaction and logged nutrition data.
+
+Allowed typography roles:
+
+- `sectionLabel`
+- `rowTitle`
+- `rowMeta`
+- `miniCardLabel`
+- `miniCardBody`
+- `metricPrimary`
+- `metricSecondary`
+- `compactCardDescription`
+- `optionButton`
 
 ---
 
-## RULES
+## Registered screen files
 
-### Allowed
-- Only semantic roles
-- Only roles allowed for that screen type
+The source of truth for file registration is `SCREEN_FILE_TYPE_MAP` in `src/styles/screenTypography.js`.
 
-### Forbidden
-- Hardcoded font sizes
-- Hardcoded colors
-- Using content roles inside product screens and vice versa
+Current registered product screens:
+
+- `src/features/dashboard/DashboardScreen.jsx`
+- `src/features/history/HistoryScreen.jsx`
+- `src/features/quick-log/QuickLogScreen.jsx`
+- `src/features/insights/InsightsScreen.jsx`
+- `src/features/templates/FoodLibraryScreen.jsx`
+
+Current registered content screens:
+
+- `src/features/account/DeleteAccountScreen.jsx`
+- `src/features/legal/PrivacyScreen.jsx`
+- `src/features/legal/TermsScreen.jsx`
+- `src/features/public/AboutScreen.jsx`
+- `src/features/public/ArticleDetailScreen.jsx`
+- `src/features/public/ArticlesScreen.jsx`
+- `src/features/public/FeaturesScreen.jsx`
+- `src/features/public/InfoPageScreen.jsx`
+- `src/features/public/LandingScreen.jsx`
+- `src/features/public/PricingScreen.jsx`
+- `src/features/public/RoadmapScreen.jsx`
 
 ---
 
-## ENFORCEMENT
+## Enforcement
 
-Guardrails script:
+Run:
+
+```bash
 npm run lint:typography
+npm run lint:typography:contrast
+```
 
-This will:
-- detect role misuse
-- block PRs if violated
+`npm run lint:typography` checks that registered files only use typography roles allowed for their screen type and that all registered files still exist.
+
+`npm run lint:typography:contrast` reads `src/styles/tokens.css` directly and verifies that semantic text roles meet minimum contrast thresholds in both light and dark themes. The contrast guardrail intentionally validates current tokens instead of hardcoding expected color values, so future token changes are checked against readable thresholds.
+
+---
+
+## Rules
+
+Allowed:
+
+- Use semantic typography roles from `src/styles/typography.js`.
+- Add screen files to `src/styles/screenTypography.js` when governance should apply.
+- Adjust shared CSS tokens when improving readability across screens.
+
+Forbidden:
+
+- Hardcoded font sizes for governed text roles.
+- Hardcoded text colors for governed text roles.
+- Content roles inside product screens unless the screen is reclassified intentionally.
+- Product roles inside content screens unless the screen is reclassified intentionally.
+
+---
+
+## Revamp guidance
+
+Before redesigning a screen, first check whether the issue belongs to:
+
+1. shared color/type tokens,
+2. shared primitive styling,
+3. screen structure.
+
+Prefer fixing the earliest shared layer that explains the issue. Screen-specific styling should be the last option.

@@ -41,6 +41,7 @@ import {
 import { runResilientRead } from '../network/resilientReads';
 import { criticalReadPolicies } from '../network/readPolicy';
 import { getTodayKey } from '../utils/date';
+import { buildAutoLogTimestampForDay } from '../../domain/templates';
 import {
   CLIENT_MUTATION_SCOPES,
   buildAutoLogSlotPayload,
@@ -83,9 +84,21 @@ function getAutoLogSlotRef(uid, slotKey) {
   return doc(db, 'users', uid, 'auto_log_slots', slotKey);
 }
 
-function buildAutoLoggedAt(dayId) {
-  const date = new Date(`${dayId}T12:00:00`);
-  return Number.isNaN(date.getTime()) ? new Date() : date;
+function buildAutoLoggedAt(dayId, template = {}) {
+  return buildAutoLogTimestampForDay(dayId, template);
+}
+
+
+export function buildAutoLogEntryWritePayload(entry) {
+  const normalizedEntry = sanitizeDayEntryForWrite(normalizeDayEntry(entry) || entry);
+  const loggedAtValue = normalizedEntry?.loggedAt || entry?.loggedAt || null;
+
+  return {
+    ...buildDailyLogEntryPayload(normalizedEntry),
+    loggedAt: loggedAtValue || serverTimestamp(),
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
 }
 
 export async function getDaySummary(uid, dayId = getTodayKey()) {
@@ -403,12 +416,7 @@ export async function logEntryFromTemplate(
             createdEntry
           );
 
-        transaction.set(entryRef, {
-          ...buildDailyLogEntryPayload(createdEntry),
-          loggedAt: serverTimestamp(),
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
+        transaction.set(entryRef, buildAutoLogEntryWritePayload(createdEntry));
 
         transaction.set(dayRef, nextSummaryPayload, { merge: true });
 
@@ -708,7 +716,7 @@ function doesAutoLogEntryMatchTemplate(entry, template, dayId, slotKey) {
     return false;
   }
 
-  const baselineLoggedAt = normalizedEntry.loggedAt || buildAutoLoggedAt(dayId);
+  const baselineLoggedAt = normalizedEntry.loggedAt || buildAutoLoggedAt(dayId, template);
   const expectedEntry = normalizeDayEntry(
     buildLoggedEntryFromTemplate(
       template,
@@ -746,7 +754,7 @@ function doesAutoLogEntryMatchTemplate(entry, template, dayId, slotKey) {
 
 async function createAutoLogEntryForSlot(uid, slotPlan, existingSlot = null) {
   const { template, dayId, slotKey } = slotPlan;
-  const optimisticLoggedAt = buildAutoLoggedAt(dayId);
+  const optimisticLoggedAt = buildAutoLoggedAt(dayId, template);
   const dayRef = getDayRef(uid, dayId);
   const slotRef = getAutoLogSlotRef(uid, slotKey);
   const effectiveEntryId =
@@ -937,6 +945,157 @@ async function createAutoLogEntryForSlot(uid, slotPlan, existingSlot = null) {
   };
 }
 
+async function createAutoLogEntriesForDayBatch(uid, dayId, slotPlans = [], existingSlotsByKey = new Map()) {
+  const plansForWrite = [];
+
+  for (const slotPlan of slotPlans) {
+    const existingSlot = existingSlotsByKey.get(slotPlan.slotKey) || null;
+
+    if (existingSlot?.status === AUTO_LOG_SLOT_STATUS.DELETED) {
+      continue;
+    }
+
+    let staleEntryRef = null;
+    let staleEntry = null;
+
+    if (existingSlot?.status === AUTO_LOG_SLOT_STATUS.LOGGED) {
+      const persistedEntryId =
+        String(existingSlot.entryId || slotPlan.slotKey).trim() || slotPlan.slotKey;
+      staleEntryRef = doc(
+        db,
+        'users',
+        uid,
+        'daily_logs',
+        dayId,
+        'entries',
+        persistedEntryId
+      );
+      const staleEntrySnap = await getDoc(staleEntryRef);
+
+      if (staleEntrySnap.exists()) {
+        staleEntry = normalizeDailyLogEntryForRead({
+          id: staleEntrySnap.id,
+          ...staleEntrySnap.data(),
+        });
+
+        if (
+          doesAutoLogEntryMatchTemplate(
+            staleEntry,
+            slotPlan.template,
+            dayId,
+            slotPlan.slotKey
+          )
+        ) {
+          continue;
+        }
+      }
+    }
+
+    plansForWrite.push({
+      ...slotPlan,
+      existingSlot,
+      staleEntryRef,
+      staleEntry,
+    });
+  }
+
+  if (!plansForWrite.length) {
+    return { createdEntries: [], dayId };
+  }
+
+  const dayRef = getDayRef(uid, dayId);
+  const daySnap = await getDoc(dayRef);
+  const currentSummary = daySnap.exists()
+    ? normalizeDailyLogSummaryForRead({
+        id: daySnap.id,
+        ...daySnap.data(),
+      })
+    : buildDaySummary(dayId);
+
+  let nextTotals = normalizeDayTotals(currentSummary?.totals || {});
+  let nextEntryCount = Number(currentSummary?.entryCount || 0);
+  const batch = writeBatch(db);
+  const createdEntries = [];
+
+  for (const slotPlan of plansForWrite) {
+    const { template, slotKey, staleEntryRef, staleEntry } = slotPlan;
+    const entryRef = doc(db, 'users', uid, 'daily_logs', dayId, 'entries', slotKey);
+    const slotRef = getAutoLogSlotRef(uid, slotKey);
+    const optimisticLoggedAt = buildAutoLoggedAt(dayId, template);
+    const createdEntry = sanitizeDayEntryForWrite(
+      buildLoggedEntryFromTemplate(
+        template,
+        Number(template.defaultServings || 1),
+        {
+          id: entryRef.id,
+          source: 'auto_log',
+          autoLogSlotKey: slotKey,
+          autoLoggedForDayKey: dayId,
+          loggedAt: optimisticLoggedAt,
+          createdAt: optimisticLoggedAt,
+          updatedAt: optimisticLoggedAt,
+        }
+      )
+    );
+
+    if (staleEntry) {
+      nextTotals = mergeDayTotals(nextTotals, getEntryTotals(staleEntry), 'subtract');
+      nextEntryCount = Math.max(nextEntryCount - 1, 0);
+
+      if (staleEntryRef && staleEntryRef.path !== entryRef.path) {
+        batch.delete(staleEntryRef);
+      }
+    }
+
+    batch.set(entryRef, buildAutoLogEntryWritePayload(createdEntry));
+    batch.set(
+      slotRef,
+      {
+        ...buildAutoLogSlotPayload({
+          templateId: template.id,
+          dayId,
+          status: AUTO_LOG_SLOT_STATUS.LOGGED,
+          entryId: entryRef.id,
+        }),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+
+    nextTotals = mergeDayTotals(nextTotals, getEntryTotals(createdEntry), 'add');
+    nextEntryCount += 1;
+    createdEntries.push(
+      buildLoggedEntryResult(entryRef.id, createdEntry, optimisticLoggedAt)
+    );
+  }
+
+  batch.set(
+    dayRef,
+    {
+      ...buildDailyLogSummaryPayload(dayId, nextTotals, nextEntryCount),
+      updatedAt: serverTimestamp(),
+      ...(daySnap.exists() ? {} : { createdAt: serverTimestamp() }),
+    },
+    { merge: true }
+  );
+
+  await batch.commit();
+
+  const nextSummary = buildDaySummary(dayId, nextTotals, nextEntryCount, {
+    id: dayId,
+  });
+
+  return {
+    dayId,
+    createdEntries: createdEntries.map((entry) => ({
+      dayId,
+      entry,
+      summary: nextSummary,
+    })),
+  };
+}
+
 export async function reconcileAutoLogEntries(uid, templates, options = {}) {
   const timer = createPerformanceTimer({
     area: 'daily_log_repo',
@@ -960,6 +1119,7 @@ export async function reconcileAutoLogEntries(uid, templates, options = {}) {
       createdEntries: [],
       checkpointDayKey: '',
       processedDayKeys: [],
+      unresolvedDayKeys: [],
     };
   }
 
@@ -967,7 +1127,7 @@ export async function reconcileAutoLogEntries(uid, templates, options = {}) {
   const todayKey =
     String(options.todayKey || getTodayKey()).trim() || getTodayKey();
   const processedDayKeys = Array.isArray(options.dayKeys)
-    ? options.dayKeys.filter(Boolean)
+    ? Array.from(new Set(options.dayKeys.filter(Boolean)))
     : [];
 
   if (!processedDayKeys.length) {
@@ -986,6 +1146,7 @@ export async function reconcileAutoLogEntries(uid, templates, options = {}) {
       createdEntries: [],
       checkpointDayKey: todayKey,
       processedDayKeys: [],
+      unresolvedDayKeys: [],
     };
   }
 
@@ -1000,10 +1161,6 @@ export async function reconcileAutoLogEntries(uid, templates, options = {}) {
         plannedSlotCount: 0,
         createdEntryCount: 0,
         existingSlotCount: 0,
-        templateCount: Array.isArray(templates) ? templates.length : 0,
-        firstProcessedDayKey: processedDayKeys[0] || '',
-        lastProcessedDayKey:
-          processedDayKeys[processedDayKeys.length - 1] || '',
       })
     );
 
@@ -1011,37 +1168,54 @@ export async function reconcileAutoLogEntries(uid, templates, options = {}) {
       createdEntries: [],
       checkpointDayKey: todayKey,
       processedDayKeys,
+      unresolvedDayKeys: [],
     };
   }
 
+  const sortedDayKeys = [...processedDayKeys].sort((left, right) => left.localeCompare(right));
   const existingSlots = await listAutoLogSlotsForDayRange(
     safeUid,
-    processedDayKeys[0],
-    processedDayKeys[processedDayKeys.length - 1]
+    sortedDayKeys[0],
+    sortedDayKeys[sortedDayKeys.length - 1]
   );
   const existingSlotsByKey = new Map(
     existingSlots
       .map((slot) => [String(slot.id || '').trim(), slot])
       .filter(([slotKey]) => Boolean(slotKey))
   );
+  const plannedSlotsByDay = plannedSlots.reduce((acc, plan) => {
+    const dayId = String(plan.dayId || '').trim();
+    if (!dayId) return acc;
+    acc[dayId] = acc[dayId] || [];
+    acc[dayId].push(plan);
+    return acc;
+  }, {});
 
   const createdResults = [];
+  const unresolvedDayKeys = [];
 
-  for (const slotPlan of plannedSlots) {
-    const createdResult = await createAutoLogEntryForSlot(
-      safeUid,
-      slotPlan,
-      existingSlotsByKey.get(slotPlan.slotKey) || null
-    );
+  for (const dayKey of processedDayKeys) {
+    const dayPlans = plannedSlotsByDay[dayKey] || [];
+    if (!dayPlans.length) {
+      continue;
+    }
 
-    if (createdResult) {
-      createdResults.push(createdResult);
+    try {
+      const dayResult = await createAutoLogEntriesForDayBatch(
+        safeUid,
+        dayKey,
+        dayPlans,
+        existingSlotsByKey
+      );
+      createdResults.push(...(dayResult.createdEntries || []));
+    } catch (error) {
+      unresolvedDayKeys.push(dayKey);
     }
   }
 
   trackPerformanceEvent(
     timer.buildPayload({
-      outcome: 'success',
+      outcome: unresolvedDayKeys.length ? 'partial_success' : 'success',
       checkpointDayKey: todayKey,
       processedDayCount: processedDayKeys.length,
       plannedSlotCount: plannedSlots.length,
@@ -1057,6 +1231,7 @@ export async function reconcileAutoLogEntries(uid, templates, options = {}) {
     createdEntries: createdResults,
     checkpointDayKey: todayKey,
     processedDayKeys,
+    unresolvedDayKeys,
     lastAutoLogCheckDayKey: autoLogState.lastAutoLogCheckDayKey,
   };
 }

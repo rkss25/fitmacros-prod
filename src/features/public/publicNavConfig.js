@@ -1,6 +1,4 @@
-// Top nav — only the essential discovery pages
-// Articles and Roadmap added as forward-looking pages
-export const topNavLinks = [
+const primaryNavLinks = [
   { label: 'Features', href: '/features' },
   { label: 'Pricing', href: '/pricing' },
   { label: 'About', href: '/about' },
@@ -8,18 +6,9 @@ export const topNavLinks = [
   { label: 'Roadmap', href: '/roadmap' },
 ];
 
-// Mobile overlay includes everything
-export const mobileNavLinks = [
-  { label: 'Home', href: '/' },
-  { label: 'Features', href: '/features' },
-  { label: 'Pricing', href: '/pricing' },
-  { label: 'About', href: '/about' },
-  { label: 'Articles', href: '/articles' },
-  { label: 'Roadmap', href: '/roadmap' },
-  { label: 'Support', href: '/support' },
-  { label: 'Contact', href: '/contact' },
-  { label: 'Feedback', href: '/feedback' },
-];
+// Keep desktop and mobile navigation in sync.
+export const topNavLinks = primaryNavLinks;
+export const mobileNavLinks = primaryNavLinks;
 
 // Footer columns — comprehensive navigation
 export const footerColumns = [

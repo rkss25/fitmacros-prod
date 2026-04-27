@@ -1,5 +1,6 @@
 const { sendStructuredEmail } = require('./resendHelpers');
 const { requireAllowedValue, requireValidEmail, trimText } = require('./submissionSecurityHelpers');
+const { normalizeSubmittedAttachments, buildAttachmentSummaryLines } = require('./submissionAttachmentHelpers');
 
 const allowedFeedbackTypes = ['Feature Request', 'Bug Report', 'UX Feedback', 'General Suggestion'];
 
@@ -19,11 +20,13 @@ function validateFeedbackPayload(body = {}) {
   const message = trimText(body.message, 3000);
   const route = trimText(body.route, 120);
   const userAgent = trimText(body.userAgent, 500);
+  const attachmentResult = normalizeSubmittedAttachments(body.attachments);
   if (!name) return { error: 'Name is required.' };
   if (!requireValidEmail(email)) return { error: 'A valid email is required.' };
   if (!requireAllowedValue(feedbackType, allowedFeedbackTypes)) return { error: 'A valid feedback type is required.' };
   if (message.length < 10) return { error: 'Message is too short.' };
-  return { value: { name, email, feedbackType, message, route, userAgent } };
+  if (attachmentResult.error) return { error: attachmentResult.error };
+  return { value: { name, email, feedbackType, message, route, userAgent, attachments: attachmentResult.value } };
 }
 
 async function deliverFeedbackSubmission(payload, authContext = {}) {
@@ -37,11 +40,12 @@ async function deliverFeedbackSubmission(payload, authContext = {}) {
     `Current Route: ${payload.route || '/feedback'}`,
     `Submitted At: ${new Date().toISOString()}`,
     `Browser/User Agent: ${payload.userAgent || 'Not captured'}`,
+    ...buildAttachmentSummaryLines(payload.attachments),
     '',
     'Message:',
     payload.message,
   ].join('\n');
-  await sendStructuredEmail({ subject, replyTo: payload.email, text });
+  await sendStructuredEmail({ subject, replyTo: payload.email, text, attachments: payload.attachments });
   return subject;
 }
 

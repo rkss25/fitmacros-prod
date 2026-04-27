@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight,
   CalendarClock,
   Gauge,
   Sparkles,
@@ -12,7 +11,6 @@ import {
 } from 'lucide-react';
 
 import Card from '../../components/ui/Card';
-import MiniStatCard from '../../components/ui/MiniStatCard';
 import AdSlot from '../../components/ads/AdSlot';
 import {
   pageLayoutStyle,
@@ -49,6 +47,8 @@ import { useUiStore } from '../../stores/uiStore';
 
 import ProfileInformationSection from './components/ProfileInformationSection';
 import ProfileMacrosSection from './components/ProfileMacrosSection';
+import ProfileOnboardingBaselineCard from './components/ProfileOnboardingBaselineCard';
+import ProfileStickySummary from './components/ProfileStickySummary';
 import {
   ProfileActionBar,
   ProfileActionButton,
@@ -66,7 +66,7 @@ import {
   hasInformationChanges,
   hasMacroChanges,
 } from './lib/profileForm';
-import { formatActivityLevelLabel, formatGoalLabel } from '../../lib/utils/text';
+import { formatGoalLabel } from '../../lib/utils/text';
 import { formatValueWithUnit } from '../../lib/utils/format';
 import { getInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
 
@@ -547,35 +547,11 @@ export default function ProfileScreen({ mode = 'update' }) {
           </div>
         )}
 
-        {!isOnboarding && (onboardingRecordLoading || onboardingRecord) ? (
-          <Card variant="subtle" style={workspaceCardStyle} padding="12px">
-            <div style={sectionHeaderRowLayoutStyle}>
-              <div style={sectionHeaderCopyLayoutStyle}>
-                <div style={sectionEyebrowTextStyle}>Starting profile</div>
-                <div style={sectionTitleTextStyle}>Your onboarding baseline</div>
-                <div style={sectionDescriptionTextStyle}>
-                  This is the immutable snapshot saved when you first completed setup. It remains separate from your editable current profile.
-                </div>
-              </div>
-            </div>
-
-            {onboardingRecord ? (
-              <div style={startingProfileGridStyle}>
-                <ProfileHistoryStat label="Starting weight" value={formatValueWithUnit(onboardingRecord.currentWeightKg, 'kg')} />
-                <ProfileHistoryStat label="Target weight" value={formatValueWithUnit(onboardingRecord.targetWeightKg, 'kg')} />
-                <ProfileHistoryStat label="Goal" value={formatGoalLabel(onboardingRecord.goal)} />
-                <ProfileHistoryStat label="Activity" value={formatActivityLevelLabel(onboardingRecord.activityLevel)} />
-                <ProfileHistoryStat label="BMR" value={formatValueWithUnit(onboardingRecord.bmr, 'kcal')} />
-                <ProfileHistoryStat label="TDEE" value={formatValueWithUnit(onboardingRecord.tdee, 'kcal')} />
-                <ProfileHistoryStat label="Protein" value={formatValueWithUnit(onboardingRecord.proteinG, 'g')} />
-                <ProfileHistoryStat label="Carbs" value={formatValueWithUnit(onboardingRecord.carbsG, 'g')} />
-                <ProfileHistoryStat label="Fat" value={formatValueWithUnit(onboardingRecord.fatG, 'g')} />
-                <ProfileHistoryStat label="Calories" value={formatValueWithUnit(onboardingRecord.kcal, 'kcal')} />
-              </div>
-            ) : (
-              <div style={sectionDescriptionTextStyle}>Loading your onboarding baseline…</div>
-            )}
-          </Card>
+        {!isOnboarding ? (
+          <ProfileOnboardingBaselineCard
+            onboardingRecord={onboardingRecord}
+            onboardingRecordLoading={onboardingRecordLoading}
+          />
         ) : null}
 
         {isOnboarding ? (
@@ -655,162 +631,6 @@ export default function ProfileScreen({ mode = 'update' }) {
   );
 }
 
-function ProfileStickySummary({
-  compact = false,
-  isOnboarding,
-  statusText,
-  summaryFacts,
-  macroFacts,
-  supportItems,
-  workspaceTitle,
-  workspaceDescription,
-}) {
-  const topCards = [...summaryFacts, ...macroFacts];
-
-  return (
-    <div style={stickyWrapStyle}>
-      <div style={sectionHeaderRowLayoutStyle}>
-        <div style={copyColumnStyle}>
-          <div style={sectionEyebrowTextStyle}>Profile</div>
-          <div style={titleRowStyle}>
-            <div style={titleStyle}>{workspaceTitle}</div>
-            <div style={contextStyle}>
-              <span>
-                {isOnboarding
-                  ? 'One-screen onboarding'
-                  : 'Saved profile controls'}
-              </span>
-              <ArrowRight size={11} strokeWidth={2.2} />
-              <span>{statusText}</span>
-            </div>
-          </div>
-          {!compact ? (
-            <div style={workspaceSummaryTextStyle}>{workspaceDescription}</div>
-          ) : null}
-        </div>
-      </div>
-
-      <div style={compact ? compactSummaryGridStyle : summaryGridStyle}>
-        {topCards.map((item) => (
-          <MiniStatCard
-            key={item.key}
-            icon={item.icon}
-            label={item.label}
-            value={item.value}
-          />
-        ))}
-      </div>
-
-      {!compact ? (
-        <div style={supportRowStyle}>
-          {supportItems.map(({ key, ...item }) => (
-            <SupportChip key={key} {...item} />
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function SupportChip({ icon: Icon, label }) {
-  return (
-    <div style={supportChipStyle}>
-      {Icon ? (
-        <span style={supportChipIconStyle}>
-          <Icon size={10} strokeWidth={2.1} />
-        </span>
-      ) : null}
-      <span style={supportChipLabelStyle}>{label}</span>
-    </div>
-  );
-}
-
-const stickyWrapStyle = {
-  display: 'grid',
-  gap: 8,
-};
-
-const copyColumnStyle = {
-  ...sectionHeaderCopyLayoutStyle,
-  gap: 3,
-};
-
-const titleRowStyle = {
-  display: 'grid',
-  gap: 2,
-};
-
-const titleStyle = {
-  ...sectionTitleTextStyle,
-  fontSize: '14px',
-};
-
-const contextStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 5,
-  flexWrap: 'wrap',
-  fontSize: '11px',
-  lineHeight: 1.3,
-  color: 'var(--text-muted)',
-};
-
-const workspaceSummaryTextStyle = {
-  ...sectionDescriptionTextStyle,
-  maxWidth: 720,
-};
-
-const summaryGridStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-  gap: 8,
-};
-
-const compactSummaryGridStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-  gap: 8,
-};
-
-const supportRowStyle = {
-  display: 'flex',
-  gap: 8,
-  flexWrap: 'wrap',
-};
-
-const supportChipStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 5,
-  minHeight: 28,
-  padding: '0 10px',
-  borderRadius: '999px',
-  border: '1px solid var(--divider)',
-  background: 'color-mix(in srgb, var(--surface) 94%, transparent)',
-  color: 'var(--text-muted)',
-};
-
-const supportChipIconStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  color: 'var(--text-muted-ui)',
-};
-
-const supportChipLabelStyle = {
-  fontSize: '11px',
-  fontWeight: 500,
-  lineHeight: 1.2,
-};
-
-function ProfileHistoryStat({ label, value }) {
-  return (
-    <div style={historyStatStyle}>
-      <div style={historyStatLabelStyle}>{label}</div>
-      <div style={historyStatValueStyle}>{value}</div>
-    </div>
-  );
-}
 
 const compactSummaryCardStyle = {
   display: 'grid',
@@ -831,36 +651,3 @@ const onboardingFooterStyle = {
   paddingTop: 10,
   borderTop: '1px solid var(--divider)',
 };
-
-const startingProfileGridStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
-  gap: 10,
-};
-
-const historyStatStyle = {
-  display: 'grid',
-  gap: 4,
-  padding: '12px',
-  borderRadius: 'var(--radius-md)',
-  border: '1px solid var(--divider)',
-  background: 'color-mix(in srgb, var(--surface) 96%, transparent)',
-};
-
-const historyStatLabelStyle = {
-  fontSize: 'var(--type-size-caption)',
-  fontWeight: 'var(--font-weight-bold)',
-  lineHeight: 'var(--line-height-tight)',
-  letterSpacing: 'var(--tracking-wide)',
-  textTransform: 'uppercase',
-  color: 'var(--type-color-eyebrow)',
-};
-
-const historyStatValueStyle = {
-  fontSize: 'var(--type-size-body-strong)',
-  fontWeight: 'var(--type-weight-body-strong)',
-  lineHeight: 'var(--line-height-snug)',
-  color: 'var(--type-color-title)',
-};
-
-// FILE: /src/features/profile/ProfileScreen.jsx

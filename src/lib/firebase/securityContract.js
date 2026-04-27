@@ -96,6 +96,13 @@ export function buildUserAutoLogPatch(autoLog = {}) {
       lastTemplateStateSignature: String(
         autoLog.lastTemplateStateSignature || ''
       ).trim(),
+      lastActiveDayKey: String(autoLog.lastActiveDayKey || '').trim(),
+      pendingDayKeys: Array.isArray(autoLog.pendingDayKeys)
+        ? autoLog.pendingDayKeys.filter((dayKey) => typeof dayKey === 'string')
+        : [],
+      unresolvedDayKeys: Array.isArray(autoLog.unresolvedDayKeys)
+        ? autoLog.unresolvedDayKeys.filter((dayKey) => typeof dayKey === 'string')
+        : [],
     },
     ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.USER_AUTO_LOG),
   };
@@ -168,6 +175,9 @@ export function buildUserBootstrapDocument(user) {
       lastEntitlementSyncDayKey: '',
       lastPremiumState: 'free',
       lastTemplateStateSignature: '',
+      lastActiveDayKey: '',
+      pendingDayKeys: [],
+      unresolvedDayKeys: [],
     },
     ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.USER_PROFILE),
   };
@@ -228,6 +238,18 @@ export function buildTemplateDocumentPayload(template) {
                   (entry) => Number.isInteger(entry) && entry >= 0 && entry <= 6
                 )
             : [0, 1, 2, 3, 4, 5, 6],
+          timingMode:
+            template?.recurringLog?.timingMode === 'custom_time'
+              ? 'custom_time'
+              : 'category_default',
+          scheduledMinuteOfDay:
+            template?.recurringLog?.timingMode === 'custom_time' &&
+            Number.isInteger(Number(template?.recurringLog?.scheduledMinuteOfDay))
+              ? Math.min(
+                  Math.max(Number(template.recurringLog.scheduledMinuteOfDay), 0),
+                  1439
+                )
+              : null,
         }
       : {
           enabled: false,
@@ -235,6 +257,8 @@ export function buildTemplateDocumentPayload(template) {
           startDate: '',
           endDate: '',
           daysOfWeek: [0, 1, 2, 3, 4, 5, 6],
+          timingMode: 'category_default',
+          scheduledMinuteOfDay: null,
         },
     ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.TEMPLATE_LIBRARY),
   };

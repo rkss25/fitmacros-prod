@@ -16,6 +16,8 @@ The function writes structured records into Firebase Functions / Google Cloud Lo
 - checkout failures
 - webhook failures
 - startup diagnostics warnings and failures
+- contact / feedback delivery failures, bot-protection failures, and validation rejections
+- delete-account request, restore, and status lifecycle failures
 
 ## Required configuration
 
@@ -62,6 +64,13 @@ Search for:
 - `stripe_checkout_session_create_failed`
 - `stripe_webhook_processing_failed`
 - `stripe_webhook_signature_failed`
+- `contact_submission_failed`
+- `feedback_submission_failed`
+- `contact_submission_validation_failed`
+- `feedback_submission_validation_failed`
+- `account_deletion_request_failed`
+- `account_deletion_restore_failed`
+- `account_deletion_status_failed`
 
 ## Incident response minimum
 
@@ -77,6 +86,16 @@ Search for:
 ### Auth failures
 - check `login_failed` analytics records and app error records
 - verify Firebase Auth authorized domains and redirect flow
+
+### Public support failures
+- check `contact_submission_*` and `feedback_submission_*` log families in Cloud Logging
+- confirm whether the failure was config (`*_not_ready`), validation (`*_validation_failed`), bot protection (`*_bot_protection_failed`), or delivery (`*_failed`)
+- verify `PUBLIC_ALLOWED_ORIGINS` / `PUBLIC_ALLOWED_ORIGIN_PATTERNS`, Resend config, and Turnstile config before treating the issue as a UI bug
+
+### Delete-account lifecycle failures
+- check `account_deletion_*` log families in Cloud Logging
+- confirm whether the request was blocked by an active subscription, a closed restore window, auth failure, or a backend delete/read error
+- use the logged `uid`, `mode`, `status`, and `origin` fields to narrow the affected lifecycle path quickly
 
 ## Privacy / safety guardrails
 

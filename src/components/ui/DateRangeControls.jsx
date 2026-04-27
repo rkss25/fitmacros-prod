@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Crown, Scale, X } from 'lucide-react';
 
-import { typography } from '../../styles/typography';
-
 import { TabButton, Tabs } from './Tabs';
 import InlineActionGroup from './InlineActionGroup';
 import FormattedDateField from './FormattedDateField';
 import { compactActionIconConfig } from './sharedButtonStyles';
-import { formFieldSupportTextStyle } from './sharedFieldStyles';
 import { getDateRangeSummary } from '../../lib/utils/dateRange';
+
+import styles from './DateRangeControls.module.css';
 
 function buildVisibleOptions(primaryOptions, moreOptions) {
   const visibleOptions = [];
@@ -154,14 +153,12 @@ export default function DateRangeControls({
   }
 
   return (
-    <div style={wrapStyle}>
-      <div style={controlsRowStyle}>
+    <div className={styles.wrap}>
+      <div className={styles.controlsRow}>
         <Tabs
           marginTop="0"
-          style={{
-            ...primaryTabsStyle,
-            gridTemplateColumns: controlsGridColumns,
-          }}
+          className={styles.primaryTabs}
+          style={{ '--date-range-columns': controlsGridColumns }}
         >
           {visibleOptions.map((option) => (
             <TabButton
@@ -181,24 +178,24 @@ export default function DateRangeControls({
                   : `Show ${option.label}`
               }
               ariaLabel={`Show ${option.label}`}
-              style={optionButtonStyle}
+              className={styles.optionButton}
             />
           ))}
         </Tabs>
       </div>
 
       {showSummary ? (
-        <div style={rangeSummaryWrapStyle}>
-          <span style={rangeSummaryLabelStyle}>Range</span>
-          <span style={rangeSummaryValueStyle}>{rangeSummary}</span>
+        <div className={styles.rangeSummaryWrap}>
+          <span className={styles.rangeSummaryLabel}>Range</span>
+          <span className={styles.rangeSummaryValue}>{rangeSummary}</span>
         </div>
       ) : null}
 
       {customOpen ? (
-        <div style={customPanelStyle}>
-          <div style={customFieldsRowStyle}>
+        <div className={styles.customPanel}>
+          <div className={styles.customFieldsRow}>
             <FormattedDateField
-              label={<span style={customFieldLabelTextStyle}>FROM</span>}
+              label={<span className={styles.customFieldLabelText}>FROM</span>}
               value={draftRange.startDate}
               max={draftRange.endDate || undefined}
               onChange={(nextValue) =>
@@ -215,7 +212,7 @@ export default function DateRangeControls({
             />
 
             <FormattedDateField
-              label={<span style={customFieldLabelTextStyle}>TO</span>}
+              label={<span className={styles.customFieldLabelText}>TO</span>}
               value={draftRange.endDate}
               min={draftRange.startDate || undefined}
               onChange={(nextValue) =>
@@ -232,13 +229,13 @@ export default function DateRangeControls({
             />
           </div>
 
-          <div style={customFooterRowStyle}>
-            <span style={customFooterTextStyle}>
+          <div className={styles.customFooterRow}>
+            <span className={styles.customFooterText}>
               Choose a custom date range to update the analysis.
             </span>
 
             <InlineActionGroup
-              style={customFooterActionsStyle}
+              className={styles.customFooterActions}
               actions={[
                 {
                   key: 'cancel',
@@ -267,95 +264,3 @@ export default function DateRangeControls({
     </div>
   );
 }
-
-const wrapStyle = {
-  display: 'grid',
-  gap: 'var(--space-2)',
-};
-
-const controlsRowStyle = {
-  display: 'grid',
-  gap: 'var(--space-2)',
-};
-
-const primaryTabsStyle = {
-  display: 'grid',
-  gap: 'var(--space-2)',
-  width: '100%',
-  maxWidth: '100%',
-};
-
-const optionButtonStyle = {
-  width: '100%',
-  justifyContent: 'center',
-  ...typography.miniCardLabel,
-  color: 'var(--type-color-button)',
-};
-
-const customFieldLabelTextStyle = {
-  ...typography.miniCardLabel,
-  color: 'var(--type-color-mini-card-label)',
-};
-
-const customPanelStyle = {
-  display: 'grid',
-  gap: 'var(--space-2)',
-  padding: '10px',
-  borderRadius: 'var(--radius-md)',
-  border: '1px solid var(--divider)',
-  background: 'var(--surface)',
-};
-
-const customFieldsRowStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-  gap: 'var(--space-2)',
-  alignItems: 'start',
-};
-
-const customFooterRowStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 8,
-  flexWrap: 'wrap',
-};
-
-const customFooterActionsStyle = {
-  marginLeft: 'auto',
-  justifySelf: 'flex-end',
-};
-
-const customFooterTextStyle = {
-  ...formFieldSupportTextStyle,
-  color: 'var(--text-muted)',
-};
-
-const rangeSummaryWrapStyle = {
-  minWidth: 0,
-  display: 'flex',
-  alignItems: 'center',
-  gap: 6,
-  padding: '7px 10px',
-  minHeight: 30,
-  borderRadius: 'var(--radius-md)',
-  border: '1px solid var(--divider)',
-  background: 'var(--surface)',
-  whiteSpace: 'nowrap',
-  overflow: 'hidden',
-};
-
-const rangeSummaryLabelStyle = {
-  ...typography.miniCardLabel,
-  color: 'var(--type-color-mini-card-label)',
-  lineHeight: 'var(--line-height-tight)',
-  flexShrink: 0,
-};
-
-const rangeSummaryValueStyle = {
-  minWidth: 0,
-  fontSize: '11px',
-  color: 'var(--text-muted-ui)',
-  fontWeight: 500,
-  lineHeight: 1.1,
-};

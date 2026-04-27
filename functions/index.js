@@ -1,23 +1,35 @@
+const crypto = require('crypto');
 const admin = require('firebase-admin');
 const { onRequest } = require('firebase-functions/v2/https');
 const { defineSecret } = require('firebase-functions/params');
 const logger = require('firebase-functions/logger');
 const Stripe = require('stripe');
 
-const { resendApiKeySecret } = require('./resendHelpers');
-const { parseAllowedOrigins, applySubmissionCors, enforceSubmissionGuards } = require('./submissionSecurityHelpers');
+const { resendApiKeySecret, readResendConfig, isResendConfigured } = require('./resendHelpers');
+const {
+  parseAllowedOrigins,
+  parseAllowedOriginPatterns,
+  applySubmissionCors,
+  enforceSubmissionGuards,
+  isAllowedOrigin: isSubmissionOriginAllowed,
+} = require('./submissionSecurityHelpers');
 const { validateContactPayload, deliverContactSubmission } = require('./contactSubmissionHelpers');
 const { validateFeedbackPayload, deliverFeedbackSubmission } = require('./feedbackSubmissionHelpers');
+const { turnstileSecretKeySecret, readTurnstileConfig, isTurnstileConfigured, verifyTurnstileToken } = require('./submissionBotProtectionHelpers');
+const { ACCOUNT_DELETION_MODES, buildAccountDeletionState, deriveAccountDeletionStatus, normalizeDeletionMode } = require('./accountDeletionHelpers');
 
 const {
   normalizeOrigin,
-  isAllowedOrigin,
+  isAllowedOrigin: isBillingOriginAllowed,
   validateReturnOrigin,
+  isSubscriptionActive,
   buildCheckoutSessionParams,
   buildPortalSessionParams,
   buildSubscriptionSyncPayload,
 } = require('./billingHelpers');
 const {
+  buildAccountDeletionOpsContext,
+  buildPublicSubmissionOpsContext,
   isObservabilityOriginAllowed,
   resolveObservabilityLogLevel,
   sanitizeObservabilityRecord,
@@ -119,6 +131,10 @@ function billingProfileDocRef(uid) {
 
 function subscriptionStateDocRef(uid) {
   return db.doc(`users/${uid}/private/subscription_state`);
+}
+
+function accountDeletionStateDocRef(uid) {
+  return db.doc(`account_deletion_states/${uid}`);
 }
 
 function webhookEventDocRef(eventId) {
@@ -291,7 +307,7 @@ function assertAllowedRequestOrigin(req, res) {
     requestOrigin &&
     Array.isArray(allowedOrigins) &&
     allowedOrigins.length > 0 &&
-    !isAllowedOrigin(requestOrigin, allowedOrigins)
+    !isBillingOriginAllowed(requestOrigin, allowedOrigins)
   ) {
     res.status(403).json({ error: 'This origin is not allowed for billing.' });
     return false;
@@ -752,76 +768,624 @@ exports.stripeWebhook = onRequest(
 );
 
 
+function clampInteger(rawValue, fallbackValue, minimum, maximum) {
+  const parsedValue = Number.parseInt(String(rawValue || ''), 10);
+
+  if (!Number.isFinite(parsedValue)) {
+    return fallbackValue;
+  }
+
+  return Math.min(Math.max(parsedValue, minimum), maximum);
+}
+
 function readPublicSubmissionConfig() {
   return {
     allowedOrigins: parseAllowedOrigins(process.env.PUBLIC_ALLOWED_ORIGINS),
+    allowedOriginPatterns: parseAllowedOriginPatterns(process.env.PUBLIC_ALLOWED_ORIGIN_PATTERNS),
+    rateLimitCollection: String(process.env.PUBLIC_SUBMISSION_RATE_LIMIT_COLLECTION || '_publicSubmissionRateLimits').trim() || '_publicSubmissionRateLimits',
+    rateLimitWindowMs: clampInteger(process.env.PUBLIC_SUBMISSION_RATE_LIMIT_WINDOW_MS, 10_000, 1_000, 300_000),
   };
+}
+
+function resolveRequestIp(req) {
+  const forwardedFor = String(req.headers['x-forwarded-for'] || '').split(',').map((value) => value.trim()).filter(Boolean);
+  if (forwardedFor.length > 0) return forwardedFor[0];
+  return String(req.ip || '').trim() || 'unknown';
+}
+
+function buildSubmissionRateDocId(req, rateKey) {
+  const requestOrigin = normalizeOrigin(req.headers.origin || '');
+  const rawKey = `${rateKey}|${resolveRequestIp(req)}|${requestOrigin}`;
+  return crypto.createHash('sha256').update(rawKey).digest('hex');
+}
+
+async function enforceDurableSubmissionRateLimit(req, res, rateKey, submissionConfig) {
+  const docId = buildSubmissionRateDocId(req, rateKey);
+  const docRef = db.collection(submissionConfig.rateLimitCollection).doc(docId);
+  const now = Date.now();
+
+  try {
+    await db.runTransaction(async (transaction) => {
+      const snapshot = await transaction.get(docRef);
+      const lastRequestAtMs = Number(snapshot.get('lastRequestAtMs') || 0);
+
+      if (lastRequestAtMs && now - lastRequestAtMs < submissionConfig.rateLimitWindowMs) {
+        const error = new Error('rate_limit_exceeded');
+        error.code = 'rate_limit_exceeded';
+        throw error;
+      }
+
+      transaction.set(docRef, {
+        lastRequestAtMs: now,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        submissionKey: rateKey,
+      }, { merge: true });
+    });
+  } catch (error) {
+    if (error?.code === 'rate_limit_exceeded') {
+      res.status(429).json({ error: 'Please wait a moment before trying again.' });
+      return false;
+    }
+    throw error;
+  }
+
+  return true;
+}
+
+function assertProtectedRequestOrigin(req, res, submissionConfig) {
+  const requestOrigin = normalizeOrigin(req.headers.origin || '');
+  const hasOriginPolicy = submissionConfig.allowedOrigins.length > 0 || submissionConfig.allowedOriginPatterns.length > 0;
+
+  applySubmissionCors(req, res, submissionConfig.allowedOrigins, submissionConfig.allowedOriginPatterns);
+
+  if (req.method === 'OPTIONS') {
+    if (!hasOriginPolicy || !isSubmissionOriginAllowed(requestOrigin, submissionConfig.allowedOrigins, submissionConfig.allowedOriginPatterns)) {
+      res.status(403).json({ error: 'Origin not allowed.' });
+      return false;
+    }
+    res.status(204).send('');
+    return false;
+  }
+
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'Method not allowed.' });
+    return false;
+  }
+
+  if (!hasOriginPolicy) {
+    res.status(503).json({ error: 'Protected request origin policy is not configured yet.' });
+    return false;
+  }
+
+  if (!isSubmissionOriginAllowed(requestOrigin, submissionConfig.allowedOrigins, submissionConfig.allowedOriginPatterns)) {
+    res.status(403).json({ error: 'Origin not allowed.' });
+    return false;
+  }
+
+  return true;
+}
+
+function assertPublicSubmissionDeliveryReady(req, res, submissionType) {
+  const resendConfig = readResendConfig();
+  const turnstileConfig = readTurnstileConfig();
+  const opsContext = buildPublicSubmissionOpsContext({
+    req,
+    submissionType,
+    payload: req.body || {},
+    stage: 'delivery_readiness',
+    outcome: 'blocked',
+  });
+
+  if (!isResendConfigured(resendConfig)) {
+    logger.warn(`${submissionType}_submission_delivery_not_ready`, {
+      ...opsContext,
+      resendConfigured: false,
+      turnstileConfigured: isTurnstileConfigured(turnstileConfig),
+    });
+    res.status(503).json({ error: 'Contact and feedback delivery is not configured yet.' });
+    return false;
+  }
+
+  if (!isTurnstileConfigured(turnstileConfig)) {
+    logger.warn(`${submissionType}_submission_bot_protection_not_ready`, {
+      ...opsContext,
+      resendConfigured: true,
+      turnstileConfigured: false,
+    });
+    res.status(503).json({ error: 'Bot protection is not configured yet.' });
+    return false;
+  }
+
+  return true;
+}
+
+async function verifySubmissionBotProtection(req, expectedAction) {
+  return verifyTurnstileToken({
+    token: req.body?.turnstileToken,
+    remoteIp: resolveRequestIp(req),
+    expectedAction,
+  });
 }
 
 async function verifyBearerToken(req) {
   const header = String(req.headers.authorization || '');
-  if (!header.startsWith('Bearer ')) {
-    throw new Error('Missing bearer token.');
-  }
+  if (!header.startsWith('Bearer ')) throw new Error('Missing bearer token.');
   const token = header.slice('Bearer '.length).trim();
-  if (!token) {
-    throw new Error('Missing bearer token.');
-  }
+  if (!token) throw new Error('Missing bearer token.');
   return admin.auth().verifyIdToken(token);
 }
 
+async function purgeUserAccount(uid, existingState = {}) {
+  const stateRef = accountDeletionStateDocRef(uid);
+  const nowMs = Date.now();
+
+  await db.recursiveDelete(db.doc(`users/${uid}`));
+
+  try {
+    await admin.auth().deleteUser(uid);
+  } catch (error) {
+    if (error?.code !== 'auth/user-not-found') {
+      throw error;
+    }
+  }
+
+  await stateRef.set({
+    uid,
+    email: String(existingState.email || '').trim(),
+    mode: String(existingState.mode || ACCOUNT_DELETION_MODES.IMMEDIATE),
+    status: 'deleted',
+    requestedAtMs: Number(existingState.requestedAtMs || nowMs),
+    expiresAtMs: Number(existingState.expiresAtMs || 0) || null,
+    deletedAtMs: nowMs,
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, { merge: false });
+}
+
+function buildDeletionStatusResponse(state = null) {
+  return {
+    status: state?.status || 'none',
+    mode: state?.mode || '',
+    requestedAtMs: Number(state?.requestedAtMs || 0) || null,
+    expiresAtMs: Number(state?.expiresAtMs || 0) || null,
+    deletedAtMs: Number(state?.deletedAtMs || 0) || null,
+  };
+}
+
+async function resolveAccountDeletionLifecycle(authToken) {
+  const uid = String(authToken?.uid || '').trim();
+  if (!uid) return { status: 'none' };
+
+  const stateRef = accountDeletionStateDocRef(uid);
+  const snapshot = await stateRef.get();
+  if (!snapshot.exists) return { status: 'none' };
+
+  const data = snapshot.data() || {};
+  const derivedStatus = deriveAccountDeletionStatus(data, Date.now());
+
+  if (derivedStatus === 'expired') {
+    await purgeUserAccount(uid, data);
+    return buildDeletionStatusResponse({ ...data, status: 'deleted', deletedAtMs: Date.now() });
+  }
+
+  return buildDeletionStatusResponse({ ...data, status: derivedStatus });
+}
+
 exports.submitContactInquiry = onRequest(
-  { region: REGION, secrets: [resendApiKeySecret] },
+  { region: REGION, secrets: [resendApiKeySecret, turnstileSecretKeySecret] },
   async (req, res) => {
-    const { allowedOrigins } = readPublicSubmissionConfig();
-    applySubmissionCors(req, res, allowedOrigins);
-    if (!enforceSubmissionGuards({ req, res, body: req.body, allowedOrigins, rateKey: `contact:${req.ip || 'unknown'}` })) {
+    const submissionConfig = readPublicSubmissionConfig();
+    applySubmissionCors(req, res, submissionConfig.allowedOrigins, submissionConfig.allowedOriginPatterns);
+    if (!enforceSubmissionGuards({ req, res, body: req.body, allowedOrigins: submissionConfig.allowedOrigins, allowedOriginPatterns: submissionConfig.allowedOriginPatterns })) return;
+    if (!assertPublicSubmissionDeliveryReady(req, res, 'contact')) return;
+
+    try {
+      await verifySubmissionBotProtection(req, 'contact_submit');
+    } catch (error) {
+      logger.warn('contact_submission_bot_protection_failed', buildPublicSubmissionOpsContext({
+        req,
+        submissionType: 'contact',
+        payload: req.body || {},
+        stage: 'bot_protection',
+        outcome: 'rejected',
+        reason: error?.message || 'bot_protection_failed',
+      }));
+      res.status(400).json({ error: error?.message || 'Bot protection check failed.' });
       return;
     }
+
+    try {
+      const rateLimited = await enforceDurableSubmissionRateLimit(req, res, 'contact', submissionConfig);
+      if (!rateLimited) return;
+    } catch (error) {
+      logger.error('contact_submission_rate_limit_failed', {
+        ...buildPublicSubmissionOpsContext({
+          req,
+          submissionType: 'contact',
+          payload: req.body || {},
+          stage: 'rate_limit',
+          outcome: 'failed',
+          reason: error?.message || 'rate_limit_check_failed',
+        }),
+        message: error?.message || '',
+      });
+      res.status(500).json({ error: 'Unable to send your message right now.' });
+      return;
+    }
+
     const validated = validateContactPayload(req.body || {});
     if (validated.error) {
+      logger.warn('contact_submission_validation_failed', buildPublicSubmissionOpsContext({
+        req,
+        submissionType: 'contact',
+        payload: req.body || {},
+        stage: 'validation',
+        outcome: 'rejected',
+        reason: validated.error,
+      }));
       res.status(400).json({ error: validated.error });
       return;
     }
+
     try {
-      await deliverContactSubmission(validated.value, {
-        route: '/contact',
-        userAgent: String(req.headers['user-agent'] || '').trim(),
-      });
+      await deliverContactSubmission(validated.value, { route: '/contact', userAgent: String(req.headers['user-agent'] || '').trim() });
+      logger.info('contact_submission_succeeded', buildPublicSubmissionOpsContext({
+        req,
+        submissionType: 'contact',
+        payload: { ...validated.value, route: '/contact' },
+        stage: 'delivery',
+        outcome: 'succeeded',
+      }));
       res.status(200).json({ message: 'Contact inquiry sent.' });
     } catch (error) {
-      logger.error('contact_submission_failed', { message: error?.message || '' });
+      logger.error('contact_submission_failed', {
+        ...buildPublicSubmissionOpsContext({
+          req,
+          submissionType: 'contact',
+          payload: { ...validated.value, route: '/contact' },
+          stage: 'delivery',
+          outcome: 'failed',
+          reason: error?.message || 'delivery_failed',
+        }),
+        message: error?.message || '',
+      });
       res.status(500).json({ error: 'Unable to send your message right now.' });
     }
   }
 );
 
 exports.submitFeedback = onRequest(
-  { region: REGION, secrets: [resendApiKeySecret] },
+  { region: REGION, secrets: [resendApiKeySecret, turnstileSecretKeySecret] },
   async (req, res) => {
-    const { allowedOrigins } = readPublicSubmissionConfig();
-    applySubmissionCors(req, res, allowedOrigins);
-    if (!enforceSubmissionGuards({ req, res, body: req.body, allowedOrigins, rateKey: `feedback:${req.ip || 'unknown'}` })) {
+    const submissionConfig = readPublicSubmissionConfig();
+    applySubmissionCors(req, res, submissionConfig.allowedOrigins, submissionConfig.allowedOriginPatterns);
+    if (!enforceSubmissionGuards({ req, res, body: req.body, allowedOrigins: submissionConfig.allowedOrigins, allowedOriginPatterns: submissionConfig.allowedOriginPatterns })) return;
+    if (!assertPublicSubmissionDeliveryReady(req, res, 'feedback')) return;
+
+    try {
+      await verifySubmissionBotProtection(req, 'feedback_submit');
+    } catch (error) {
+      logger.warn('feedback_submission_bot_protection_failed', buildPublicSubmissionOpsContext({
+        req,
+        submissionType: 'feedback',
+        payload: req.body || {},
+        stage: 'bot_protection',
+        outcome: 'rejected',
+        reason: error?.message || 'bot_protection_failed',
+      }));
+      res.status(400).json({ error: error?.message || 'Bot protection check failed.' });
       return;
     }
+
+    try {
+      const rateLimited = await enforceDurableSubmissionRateLimit(req, res, 'feedback', submissionConfig);
+      if (!rateLimited) return;
+    } catch (error) {
+      logger.error('feedback_submission_rate_limit_failed', {
+        ...buildPublicSubmissionOpsContext({
+          req,
+          submissionType: 'feedback',
+          payload: req.body || {},
+          stage: 'rate_limit',
+          outcome: 'failed',
+          reason: error?.message || 'rate_limit_check_failed',
+        }),
+        message: error?.message || '',
+      });
+      res.status(500).json({ error: 'Unable to send your feedback right now.' });
+      return;
+    }
+
     let authToken;
     try {
       authToken = await verifyBearerToken(req);
     } catch {
+      logger.warn('feedback_submission_auth_failed', buildPublicSubmissionOpsContext({
+        req,
+        submissionType: 'feedback',
+        payload: req.body || {},
+        stage: 'auth',
+        outcome: 'rejected',
+        reason: 'missing_or_invalid_bearer_token',
+      }));
       res.status(401).json({ error: 'You must be signed in to send product feedback.' });
       return;
     }
+
     const validated = validateFeedbackPayload(req.body || {});
     if (validated.error) {
+      logger.warn('feedback_submission_validation_failed', buildPublicSubmissionOpsContext({
+        req,
+        submissionType: 'feedback',
+        payload: req.body || {},
+        authToken,
+        stage: 'validation',
+        outcome: 'rejected',
+        reason: validated.error,
+      }));
       res.status(400).json({ error: validated.error });
       return;
     }
+
     try {
       await deliverFeedbackSubmission(validated.value, { uid: authToken.uid, email: authToken.email || '' });
+      logger.info('feedback_submission_succeeded', buildPublicSubmissionOpsContext({
+        req,
+        submissionType: 'feedback',
+        payload: validated.value,
+        authToken,
+        stage: 'delivery',
+        outcome: 'succeeded',
+      }));
       res.status(200).json({ message: 'Feedback sent.' });
     } catch (error) {
-      logger.error('feedback_submission_failed', { message: error?.message || '', uid: authToken.uid || '' });
+      logger.error('feedback_submission_failed', {
+        ...buildPublicSubmissionOpsContext({
+          req,
+          submissionType: 'feedback',
+          payload: validated.value,
+          authToken,
+          stage: 'delivery',
+          outcome: 'failed',
+          reason: error?.message || 'delivery_failed',
+        }),
+        message: error?.message || '',
+      });
       res.status(500).json({ error: 'Unable to send your feedback right now.' });
+    }
+  }
+);
+
+exports.getAccountDeletionStatus = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    const submissionConfig = readPublicSubmissionConfig();
+    if (!assertProtectedRequestOrigin(req, res, submissionConfig)) return;
+
+    let authToken;
+    try {
+      authToken = await verifyBearerToken(req);
+    } catch {
+      logger.warn('account_deletion_status_auth_failed', buildAccountDeletionOpsContext({
+        req,
+        stage: 'status',
+        outcome: 'rejected',
+        reason: 'missing_or_invalid_bearer_token',
+      }));
+      res.status(401).json({ error: 'You must be signed in to review account deletion.' });
+      return;
+    }
+
+    try {
+      const status = await resolveAccountDeletionLifecycle(authToken);
+      logger.info('account_deletion_status_checked', buildAccountDeletionOpsContext({
+        req,
+        authToken,
+        stage: 'status',
+        outcome: 'succeeded',
+        status: status.status || 'none',
+        mode: status.mode || '',
+      }));
+      res.status(200).json(status);
+    } catch (error) {
+      logger.error('account_deletion_status_failed', {
+        ...buildAccountDeletionOpsContext({
+          req,
+          authToken,
+          stage: 'status',
+          outcome: 'failed',
+          reason: error?.message || 'status_read_failed',
+        }),
+        message: error?.message || '',
+      });
+      res.status(500).json({ error: 'Unable to read account deletion status right now.' });
+    }
+  }
+);
+
+exports.requestAccountDeletion = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    const submissionConfig = readPublicSubmissionConfig();
+    if (!assertProtectedRequestOrigin(req, res, submissionConfig)) return;
+
+    let authToken;
+    try {
+      authToken = await verifyBearerToken(req);
+    } catch {
+      logger.warn('account_deletion_request_auth_failed', buildAccountDeletionOpsContext({
+        req,
+        stage: 'request',
+        outcome: 'rejected',
+        reason: 'missing_or_invalid_bearer_token',
+      }));
+      res.status(401).json({ error: 'You must be signed in to delete your account.' });
+      return;
+    }
+
+    const mode = normalizeDeletionMode(req.body?.mode || '');
+    if (!mode) {
+      logger.warn('account_deletion_request_validation_failed', buildAccountDeletionOpsContext({
+        req,
+        authToken,
+        stage: 'request',
+        outcome: 'rejected',
+        reason: 'invalid_mode',
+      }));
+      res.status(400).json({ error: 'Choose either immediate or grace deletion.' });
+      return;
+    }
+
+    const uid = String(authToken.uid || '').trim();
+
+    try {
+      const statusSnapshot = await subscriptionStateDocRef(uid).get();
+      const subscriptionStatus = String(statusSnapshot.get('status') || '').trim();
+      if (isSubscriptionActive(subscriptionStatus)) {
+        logger.warn('account_deletion_request_blocked_active_subscription', buildAccountDeletionOpsContext({
+          req,
+          authToken,
+          stage: 'request',
+          outcome: 'blocked',
+          mode,
+          status: 'active_subscription',
+          reason: 'cancel_subscription_first',
+        }));
+        res.status(409).json({ error: 'Cancel your active subscription before deleting this account.' });
+        return;
+      }
+
+      const currentLifecycle = await resolveAccountDeletionLifecycle(authToken);
+      if (currentLifecycle.status === 'pending') {
+        logger.warn('account_deletion_request_conflict', buildAccountDeletionOpsContext({
+          req,
+          authToken,
+          stage: 'request',
+          outcome: 'blocked',
+          mode,
+          status: 'pending',
+          reason: 'already_in_grace_period',
+        }));
+        res.status(409).json({ error: 'This account is already in a deletion grace period.' });
+        return;
+      }
+
+      const nextState = buildAccountDeletionState({ uid, email: authToken.email || '', mode, nowMs: Date.now() });
+      const stateRef = accountDeletionStateDocRef(uid);
+      await stateRef.set({ ...nextState, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: false });
+
+      if (mode === ACCOUNT_DELETION_MODES.IMMEDIATE) {
+        await purgeUserAccount(uid, nextState);
+        logger.info('account_deletion_request_succeeded', buildAccountDeletionOpsContext({
+          req,
+          authToken,
+          stage: 'request',
+          outcome: 'succeeded',
+          mode,
+          status: 'deleted',
+        }));
+        res.status(200).json({ status: 'deleted', mode, deletedAtMs: Date.now() });
+        return;
+      }
+
+      logger.info('account_deletion_request_succeeded', buildAccountDeletionOpsContext({
+        req,
+        authToken,
+        stage: 'request',
+        outcome: 'succeeded',
+        mode,
+        status: 'pending',
+      }));
+      res.status(200).json({ status: 'pending', mode, expiresAtMs: nextState.expiresAtMs });
+    } catch (error) {
+      logger.error('account_deletion_request_failed', {
+        ...buildAccountDeletionOpsContext({
+          req,
+          authToken,
+          stage: 'request',
+          outcome: 'failed',
+          mode,
+          reason: error?.message || 'request_failed',
+        }),
+        message: error?.message || '',
+      });
+      res.status(500).json({ error: 'Unable to process your deletion request right now.' });
+    }
+  }
+);
+
+exports.restoreAccountDeletion = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    const submissionConfig = readPublicSubmissionConfig();
+    if (!assertProtectedRequestOrigin(req, res, submissionConfig)) return;
+
+    let authToken;
+    try {
+      authToken = await verifyBearerToken(req);
+    } catch {
+      logger.warn('account_deletion_restore_auth_failed', buildAccountDeletionOpsContext({
+        req,
+        stage: 'restore',
+        outcome: 'rejected',
+        reason: 'missing_or_invalid_bearer_token',
+      }));
+      res.status(401).json({ error: 'You must be signed in to restore this account.' });
+      return;
+    }
+
+    const uid = String(authToken.uid || '').trim();
+    const stateRef = accountDeletionStateDocRef(uid);
+
+    try {
+      const snapshot = await stateRef.get();
+      if (!snapshot.exists) {
+        logger.info('account_deletion_restore_noop', buildAccountDeletionOpsContext({
+          req,
+          authToken,
+          stage: 'restore',
+          outcome: 'succeeded',
+          status: 'none',
+        }));
+        res.status(200).json({ status: 'none' });
+        return;
+      }
+
+      const data = snapshot.data() || {};
+      const status = deriveAccountDeletionStatus(data, Date.now());
+      if (status !== 'pending') {
+        logger.warn('account_deletion_restore_conflict', buildAccountDeletionOpsContext({
+          req,
+          authToken,
+          stage: 'restore',
+          outcome: 'blocked',
+          status,
+          reason: 'restore_window_closed',
+        }));
+        res.status(409).json({ error: 'This account can no longer be restored.' });
+        return;
+      }
+
+      await stateRef.delete();
+      logger.info('account_deletion_restore_succeeded', buildAccountDeletionOpsContext({
+        req,
+        authToken,
+        stage: 'restore',
+        outcome: 'succeeded',
+        status: 'restored',
+      }));
+      res.status(200).json({ status: 'restored' });
+    } catch (error) {
+      logger.error('account_deletion_restore_failed', {
+        ...buildAccountDeletionOpsContext({
+          req,
+          authToken,
+          stage: 'restore',
+          outcome: 'failed',
+          reason: error?.message || 'restore_failed',
+        }),
+        message: error?.message || '',
+      });
+      res.status(500).json({ error: 'Unable to restore this account right now.' });
     }
   }
 );

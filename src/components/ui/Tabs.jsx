@@ -1,14 +1,13 @@
-import { typography } from '../../styles/typography';
-import { subtleHighlightSurfaceStyle } from './sharedButtonStyles';
+import styles from './Tabs.module.css';
 
-export function Tabs({ children, marginTop = 'var(--space-3)', style = {}, ariaLabel = '' }) {
+export function Tabs({ children, marginTop = 'var(--space-3)', style = {}, ariaLabel = '', className = '' }) {
   return (
     <div
       role="tablist"
       aria-label={ariaLabel || undefined}
+      className={`${styles.tabsWrap}${className ? ` ${className}` : ''}`}
       style={{
-        ...tabsWrapStyle,
-        marginTop,
+        '--tabs-margin-top': marginTop,
         ...style,
       }}
     >
@@ -30,6 +29,7 @@ export function TabButton({
   compact = false,
   preventPointerFocus = false,
   style = {},
+  className = '',
   panelId,
   id,
 }) {
@@ -46,6 +46,14 @@ export function TabButton({
     event.currentTarget.blur();
   }
 
+  const tabClassName = [
+    styles.tabButton,
+    compact ? styles.compact : '',
+    active ? styles.active : styles.inactive,
+    disabled ? styles.disabled : '',
+    className,
+  ].filter(Boolean).join(' ');
+
   return (
     <button
       type="button"
@@ -61,110 +69,19 @@ export function TabButton({
       onClick={handleClick}
       title={title}
       aria-label={ariaLabel}
-      style={{
-        ...tabButtonStyle,
-        ...(compact ? compactTabButtonStyle : null),
-        ...(active ? activeTabButtonStyle : inactiveTabButtonStyle),
-        ...(disabled ? disabledTabButtonStyle : null),
-        ...style,
-      }}
+      className={tabClassName}
+      style={style}
     >
       {Icon ? <Icon size={compact ? 11 : 13} strokeWidth={2.1} aria-hidden="true" /> : null}
-      {label ? <span style={labelStyle}>{label}</span> : null}
+      {label ? <span className={styles.label}>{label}</span> : null}
       {helper ? (
         <span
-          style={{ ...helperStyle, ...(active ? activeHelperStyle : null) }}
+          className={`${styles.helper}${active ? ` ${styles.activeHelper}` : ''}`}
         >
           {helper}
         </span>
       ) : null}
-      {trailing ? <span style={trailingWrapStyle}>{trailing}</span> : null}
+      {trailing ? <span className={styles.trailingWrap}>{trailing}</span> : null}
     </button>
   );
 }
-
-const tabsWrapStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 'var(--space-2)',
-  flexWrap: 'wrap',
-  width: 'fit-content',
-  maxWidth: '100%',
-};
-
-const tabButtonStyle = {
-  minHeight: 34,
-  padding: '0 11px',
-  borderRadius: 'var(--radius-md)',
-  cursor: 'pointer',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 5,
-  ...typography.tab,
-  outline: 'none',
-  boxShadow: 'none',
-  transition:
-    'background-color 180ms ease, color 180ms ease, border-color 180ms ease, opacity 180ms ease',
-  minWidth: 0,
-  maxWidth: '100%',
-  flexShrink: 1,
-  whiteSpace: 'nowrap',
-  WebkitAppearance: 'none',
-  appearance: 'none',
-  WebkitTapHighlightColor: 'transparent',
-  borderWidth: 1,
-  borderStyle: 'solid',
-  borderColor: 'transparent',
-};
-
-const compactTabButtonStyle = {
-  minHeight: 30,
-  padding: '0 9px',
-  fontSize: 'var(--type-size-label)',
-  gap: 4,
-};
-
-const inactiveTabButtonStyle = {
-  background: 'transparent',
-  borderWidth: 1,
-  borderStyle: 'solid',
-  borderColor: 'var(--divider)',
-  color: 'var(--type-color-helper)',
-  boxShadow: 'none',
-};
-
-const activeTabButtonStyle = {
-  ...subtleHighlightSurfaceStyle,
-  borderWidth: 1,
-  borderStyle: 'solid',
-  color: 'var(--type-color-tab)',
-};
-
-const disabledTabButtonStyle = {
-  opacity: 0.55,
-  cursor: 'not-allowed',
-};
-
-const labelStyle = {
-  whiteSpace: 'nowrap',
-  lineHeight: 'var(--line-height-tight)',
-};
-
-const helperStyle = {
-  ...typography.tabHelper,
-  whiteSpace: 'nowrap',
-};
-
-const activeHelperStyle = {
-  color: 'var(--text-accent)',
-};
-
-const trailingWrapStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  flexShrink: 0,
-};
-
-// FILE: /src/components/ui/Tabs.jsx

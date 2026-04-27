@@ -2,7 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const {
+  buildAccountDeletionOpsContext,
   buildObservabilityConfig,
+  buildPublicSubmissionOpsContext,
   isObservabilityOriginAllowed,
   resolveObservabilityLogLevel,
   sanitizeObservabilityRecord,
@@ -56,4 +58,59 @@ test('resolveObservabilityLogLevel maps error and warn records to logger levels'
   assert.equal(resolveObservabilityLogLevel({ type: 'error', payload: {} }), 'error');
   assert.equal(resolveObservabilityLogLevel({ type: 'log', payload: { level: 'warn' } }), 'warn');
   assert.equal(resolveObservabilityLogLevel({ type: 'analytics', payload: {} }), 'info');
+});
+
+test('buildPublicSubmissionOpsContext keeps safe support metadata only', () => {
+  const context = buildPublicSubmissionOpsContext({
+    req: {
+      headers: {
+        origin: 'https://fitmacros.app',
+        'user-agent': 'Browser/1.0',
+      },
+    },
+    submissionType: 'feedback',
+    payload: {
+      feedbackType: 'Bug report',
+      route: '/feedback',
+      accountContext: 'user@example.com',
+      attachments: [{ filename: 'screenshot.png', content: 'abc' }],
+      message: 'should not be included',
+      turnstileToken: 'secret-token',
+    },
+    authToken: { uid: 'uid-1' },
+    stage: 'delivery',
+    outcome: 'failed',
+    reason: 'provider_unavailable',
+  });
+
+  assert.equal(context.submissionType, 'feedback');
+  assert.equal(context.feedbackType, 'Bug report');
+  assert.equal(context.attachmentCount, 1);
+  assert.equal(context.hasAccountContext, true);
+  assert.equal(context.uid, 'uid-1');
+  assert.equal(context.message, undefined);
+  assert.equal(context.turnstileToken, undefined);
+});
+
+test('buildAccountDeletionOpsContext keeps safe lifecycle metadata only', () => {
+  const context = buildAccountDeletionOpsContext({
+    req: {
+      headers: {
+        origin: 'https://fitmacros.app',
+        'user-agent': 'Browser/1.0',
+      },
+    },
+    authToken: { uid: 'uid-2' },
+    stage: 'request',
+    outcome: 'blocked',
+    mode: 'immediate',
+    status: 'active_subscription',
+    reason: 'cancel_subscription_first',
+  });
+
+  assert.equal(context.uid, 'uid-2');
+  assert.equal(context.mode, 'immediate');
+  assert.equal(context.status, 'active_subscription');
+  assert.equal(context.reason, 'cancel_subscription_first');
+  assert.equal(context.origin, 'https://fitmacros.app');
 });

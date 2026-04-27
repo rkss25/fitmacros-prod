@@ -1,14 +1,12 @@
 import IconButton from './IconButton';
-import {
-  compactActionButtonWrapStyle,
-  compactActionDividerStyle,
-  compactActionIconConfig,
-  compactHeaderControlsWrapStyle,
-} from './sharedButtonStyles';
+import { compactActionIconConfig } from './sharedButtonStyles';
+
+import styles from './IconActionGroup.module.css';
 
 export default function IconActionGroup({
   actions = [],
   style = {},
+  className = '',
   dividerHeight = compactActionIconConfig.dividerHeight,
 }) {
   const visibleActions = actions.filter(Boolean);
@@ -18,26 +16,27 @@ export default function IconActionGroup({
   }
 
   return (
-    <div style={{ ...groupStyle, ...style }}>
+    <div
+      className={`${styles.group}${className ? ` ${className}` : ''}`}
+      style={style}
+    >
       {visibleActions.map((action, index) => {
         const key = action.key || action.title || index;
 
         return (
-          <div key={key} style={actionSlotStyle}>
+          <div key={key} className={styles.actionSlot}>
             {index > 0 ? (
               <span
                 aria-hidden="true"
-                style={{
-                  ...compactActionDividerStyle,
-                  height: dividerHeight,
-                }}
+                className={styles.divider}
+                style={{ '--icon-action-divider-height': dividerHeight }}
               />
             ) : null}
 
             {action.customNode ? (
-              <div style={customNodeWrapStyle}>{action.customNode}</div>
+              <div className={styles.customNodeWrap}>{action.customNode}</div>
             ) : (
-              <span style={compactActionButtonWrapStyle}>
+              <span className={styles.buttonWrap}>
                 <IconButton
                   icon={action.icon}
                   onClick={action.onClick}
@@ -71,20 +70,3 @@ export default function IconActionGroup({
     </div>
   );
 }
-
-const groupStyle = {
-  ...compactHeaderControlsWrapStyle,
-};
-
-const actionSlotStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-};
-
-const customNodeWrapStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  flexShrink: 0,
-};
-
-// FILE: /src/components/ui/IconActionGroup.jsx

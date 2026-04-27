@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import PublicRouter from './PublicRouter';
 import AuthenticatedShell from './AuthenticatedShell';
@@ -15,9 +15,11 @@ import {
   useAuthUser,
   useInitAuthAction,
   useLoginWithGoogleAction,
+  useLogoutAction,
 } from '../stores/authStore.selectors';
 import {
   useClearProfileAction,
+  useIsOnboardingComplete,
   useLoadProfileAction,
   useProfileRecord,
 } from '../stores/profileStore.selectors';
@@ -56,6 +58,7 @@ import {
   useTemplates,
 } from '../stores/templateStore.selectors';
 import {
+  useAutoLogReconciling,
   useClearDailyLogAction,
   useLoadDayEntriesAction,
   useLoadDaySummaryAction,
@@ -74,6 +77,8 @@ import useStripeSuccessPoller from '../lib/hooks/useStripeSuccessPoller';
 import useAnalyticsContext from '../lib/hooks/useAnalyticsContext';
 import useDocumentMetadata from '../lib/hooks/useDocumentMetadata';
 import useAppBootstrap from '../lib/hooks/useAppBootstrap';
+import useAccountDeletionGuard from '../lib/hooks/useAccountDeletionGuard';
+import AccountDeletionRestorePrompt from '../features/account/AccountDeletionRestorePrompt';
 
 export default function App() {
   useMobileViewportHardening();
@@ -86,6 +91,7 @@ export default function App() {
   const authReady = useAuthReady();
   const initAuth = useInitAuthAction();
   const loginWithGoogle = useLoginWithGoogleAction();
+  const logout = useLogoutAction();
   const authError = useAuthError();
 
   // ── Profile ──
@@ -106,6 +112,7 @@ export default function App() {
   const loadDaySummary = useLoadDaySummaryAction();
   const loadDayEntries = useLoadDayEntriesAction();
   const reconcileAutoLogs = useReconcileAutoLogsAction();
+  const autoLogReconciling = useAutoLogReconciling();
   const clearDailyLog = useClearDailyLogAction();
 
   // ── UI ──
@@ -135,7 +142,7 @@ export default function App() {
 
   // ── Derived ──
   const userId = user?.uid || '';
-  const isOnboardingComplete = Boolean(profile?.onboardingCompleted);
+  const isOnboardingComplete = useIsOnboardingComplete();
 
   // ── Routing ──
   const {
@@ -164,6 +171,16 @@ export default function App() {
     refreshBillingSnapshot,
     syncBrowserLocation,
   });
+
+  const {
+    accountDeletionPending,
+    accountDeleted,
+    accountDeletionExpiresAtMs,
+    accountDeletionError,
+    canBootstrapUserState,
+    restorePendingDeletion,
+    restorePendingDeletionBusy,
+  } = useAccountDeletionGuard({ authReady, user });
 
   // ── Analytics + SEO ──
   useAnalyticsContext({
@@ -198,8 +215,16 @@ export default function App() {
     autoLogEnabled,
     autoLogHistoryDaysLimit: historyDaysLimit,
     reconcileAutoLogs,
+    autoLogReconciling,
     bootstrapRetryToken,
+    canBootstrapUserState,
   });
+
+  useEffect(() => {
+    if (accountDeleted) {
+      void logout();
+    }
+  }, [accountDeleted, logout]);
 
   // ── Login handler ──
   async function handleLogin() {
@@ -274,10 +299,28 @@ export default function App() {
     );
   }
 
+  if (user && accountDeletionPending) {
+    return (
+      <>
+        <AccountDeletionRestorePrompt
+          expiresAtMs={accountDeletionExpiresAtMs}
+          error={accountDeletionError}
+          restoring={restorePendingDeletionBusy}
+          onRestore={restorePendingDeletion}
+          onLogout={() => logout()}
+        />
+        <NetworkStatusBanner />
+        <GlobalFeedbackLayer />
+        <ConsentBanner />
+      </>
+    );
+  }
+
   // Authenticated — onboarding or app shell
   return (
     <>
       <AuthenticatedShell
+        key={isOnboardingComplete ? 'authenticated-app-shell' : 'authenticated-onboarding-flow'}
         isOnboardingComplete={isOnboardingComplete}
         pathname={pathname}
         userId={userId}

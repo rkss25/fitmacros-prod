@@ -138,7 +138,7 @@ export default function ConsentBanner() {
         open
         onClose={() => {}}
         title="Cookie preferences"
-        subtitle="Choose which non-essential technologies fitmacros may use on this device."
+        subtitle="Choose which non-essential analytics and advertising technologies fitmacros may use on this device."
         variant="compact"
         width="760px"
         zIndex={1180}
@@ -159,9 +159,9 @@ export default function ConsentBanner() {
       >
         <div style={bannerContentStyle} role="region" aria-label="Cookie consent banner">
           <div style={copyBlockStyle}>
-            <div style={titleStyle}>Your analytics choice is off by default</div>
+            <div style={titleStyle}>Optional analytics and ads are off by default</div>
             <p style={bodyStyle}>
-              fitmacros only enables non-essential analytics after you choose. Necessary storage stays on so the web app can work reliably.
+              fitmacros only enables non-essential analytics and sponsored placements after you choose. Necessary storage stays on so the web app can work reliably.
             </p>
           </div>
         </div>

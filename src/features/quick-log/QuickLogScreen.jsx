@@ -398,7 +398,7 @@ export default function QuickLogScreen() {
                   description="Only template-backed foods that still match the current template can appear here."
                 />
               ) : (
-                <div style={entriesListStyle}>
+                <div className="fm-entry-list">
                   {recentEntries.map((entry) => {
                     const template = templates.find(
                       (item) => item.id === entry.templateId
@@ -464,7 +464,7 @@ export default function QuickLogScreen() {
                             }
                           />
                         }
-                        style={quickAddOpen ? disabledRowStyle : undefined}
+                        className={quickAddOpen ? 'fm-entry-row--disabled' : ''}
                       />
                     );
                   })}
@@ -517,7 +517,7 @@ export default function QuickLogScreen() {
                   description="Save quick-add meals as templates to reuse them."
                 />
               ) : (
-                <div style={entriesListStyle}>
+                <div className="fm-entry-list">
                   {filteredTemplates.map((template) => {
                     const createdMeta = getEntryDateTimeMeta(
                       template.createdAt
@@ -572,7 +572,7 @@ export default function QuickLogScreen() {
                             }
                           />
                         }
-                        style={quickAddOpen ? disabledRowStyle : undefined}
+                        className={quickAddOpen ? 'fm-entry-row--disabled' : ''}
                       />
                     );
                   })}
@@ -783,14 +783,6 @@ const sectionBodyStyle = {
   padding: '10px 12px 12px',
 };
 
-const entriesListStyle = {
-  display: 'grid',
-  gap: 'var(--space-2)',
-};
-
-const disabledRowStyle = {
-  opacity: 0.55,
-};
 
 
 // FILE: /src/features/quick-log/QuickLogScreen.jsx

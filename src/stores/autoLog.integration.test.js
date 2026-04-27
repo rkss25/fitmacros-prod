@@ -87,10 +87,13 @@ describe('autoLog.integration', () => {
       lastEntitlementSyncDayKey: '2026-03-28',
       lastPremiumState: 'premium',
       lastTemplateStateSignature: 'sig',
+      lastActiveDayKey: '2026-03-28',
+      pendingDayKeys: [],
+      unresolvedDayKeys: [],
     });
   });
 
-  it('caps premium reconciliation dayKeys at 45, merges multiple created entries, and skips duplicate reruns', async () => {
+  it('prioritizes today, batches a small backlog pass, merges created entries, and skips duplicate reruns', async () => {
     const recurringTemplates = [
       {
         id: 'tpl_breakfast',
@@ -183,8 +186,21 @@ describe('autoLog.integration', () => {
         lastEntitlementSyncDayKey: '2026-01-01',
         lastPremiumState: 'premium',
         lastTemplateStateSignature: templateStateSignature,
+        lastActiveDayKey: '2026-01-01',
+        pendingDayKeys: ['2026-03-27'],
+        unresolvedDayKeys: [],
       },
     };
+
+    saveUserAutoLogStateMock.mockResolvedValueOnce({
+      lastAutoLogCheckDayKey: '2026-03-28',
+      lastEntitlementSyncDayKey: '2026-03-28',
+      lastPremiumState: 'premium',
+      lastTemplateStateSignature: templateStateSignature,
+      lastActiveDayKey: '2026-03-28',
+      pendingDayKeys: ['2026-03-27'],
+      unresolvedDayKeys: [],
+    });
 
     const result = await useDailyLogStore.getState().reconcileAutoLogs('user_123', {
       todayKey: '2026-03-28',
@@ -196,12 +212,11 @@ describe('autoLog.integration', () => {
     expect(reconcileAutoLogEntriesMock).toHaveBeenCalledTimes(1);
     const reconcileArgs = reconcileAutoLogEntriesMock.mock.calls[0][2];
     expect(reconcileArgs.todayKey).toBe('2026-03-28');
-    expect(reconcileArgs.dayKeys).toHaveLength(45);
-    expect(reconcileArgs.dayKeys[0]).toBe('2026-01-02');
-    expect(reconcileArgs.dayKeys.at(-1)).toBe('2026-02-15');
+    expect(reconcileArgs.dayKeys).toEqual(['2026-03-28']);
 
     expect(result.skipped).toBe(false);
     expect(result.createdEntries).toHaveLength(2);
+    expect(result.hasMore).toBe(true);
 
     const state = useDailyLogStore.getState();
     expect(state.todayEntries[0]).toMatchObject({ id: 'auto_today', kcal: 330 });
@@ -226,7 +241,19 @@ describe('autoLog.integration', () => {
 
     const secondRun = await useDailyLogStore.getState().reconcileAutoLogs('user_123', {
       todayKey: '2026-03-28',
-      profile,
+      profile: {
+        ...profile,
+        autoLog: {
+          ...profile.autoLog,
+          lastAutoLogCheckDayKey: '2026-03-28',
+          lastEntitlementSyncDayKey: '2026-03-28',
+          lastPremiumState: 'premium',
+          lastTemplateStateSignature: templateStateSignature,
+          lastActiveDayKey: '2026-03-28',
+          pendingDayKeys: [],
+          unresolvedDayKeys: [],
+        },
+      },
       templates: recurringTemplates,
       isPremium: true,
     });

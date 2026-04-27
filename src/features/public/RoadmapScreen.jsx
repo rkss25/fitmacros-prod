@@ -41,18 +41,17 @@ export default function RoadmapScreen({ onNavigate = null }) {
 
   return (
     <div>
-      <style>{css}</style>
       <PublicPageHeader eyebrow="Roadmap" title="What fitmacros is building" description="The roadmap should reinforce what the product is, not contradict it. Focus on faster logging, stronger repeatability, and smarter interpretation of your own data." />
 
       {[['Shipped now', shipped], ['In active development', building], ['Planned next', planned], ['Not planned', notPlanned]].map(([label, items], index) => (
         <PublicSection key={label} divider density="tight" tone={index % 2 ? 'soft' : 'default'}>
           <PublicSectionIntro eyebrow="Roadmap stage" title={label} description={stageDescriptions[label]} />
-          <div style={{ height: 24 }} />
-          <div className="fm-road-grid" style={gridStyle}>
+          <div className="fm-roadmap-section-spacer" />
+          <div className="fm-roadmap-grid">
             {items.map((item, itemIndex) => (
-              <article key={item} style={cardStyle}>
-                <div style={numberStyle}>{String(itemIndex + 1).padStart(2, '0')}</div>
-                <p style={bodyStyle}>{item}</p>
+              <article key={item} className="fm-roadmap-card">
+                <div className="fm-roadmap-card__number">{String(itemIndex + 1).padStart(2, '0')}</div>
+                <p className="fm-roadmap-card__body">{item}</p>
               </article>
             ))}
           </div>
@@ -64,19 +63,9 @@ export default function RoadmapScreen({ onNavigate = null }) {
   );
 }
 
-const css = `
-  @media (max-width: 900px) {
-    .fm-road-grid { grid-template-columns: 1fr !important; }
-  }
-`;
-
 const stageDescriptions = {
   'Shipped now': 'Live today and already part of the product people can use.',
   'In active development': 'Important next steps that extend the same product philosophy rather than changing it.',
   'Planned next': 'Likely future work, but not promises tied to arbitrary dates.',
   'Not planned': 'Requests that do not fit the long-term direction of a calmer, more deliberate tracking product.',
 };
-const gridStyle = { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 18 };
-const cardStyle = { display: 'grid', gridTemplateColumns: '56px minmax(0,1fr)', gap: 16, padding: '20px 22px', border: '1px solid var(--border)', borderRadius: 14, background: 'var(--surface)' };
-const numberStyle = { width: 38, height: 38, borderRadius: 999, border: '1px solid var(--border-strong)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' };
-const bodyStyle = { margin: 0, fontSize: 15, lineHeight: 1.7, color: 'var(--type-color-card-body)' };

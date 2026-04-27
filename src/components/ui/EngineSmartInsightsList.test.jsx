@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import EngineSmartInsightsList from './EngineSmartInsightsList';
+import styles from './EngineSmartInsightsList.module.css';
 
 describe('EngineSmartInsightsList', () => {
   it('renders nothing when empty and hideWhenEmpty is true', () => {
@@ -30,8 +31,7 @@ describe('EngineSmartInsightsList', () => {
     expect(screen.getByText('On track')).toBeInTheDocument();
   });
 
-
-  it('uses distinct badge colors for consistency and adherence cards', () => {
+  it('uses distinct badge classes for consistency and adherence cards', () => {
     const { rerender } = render(
       <EngineSmartInsightsList
         insights={[
@@ -46,7 +46,7 @@ describe('EngineSmartInsightsList', () => {
       />
     );
 
-    expect(screen.getByText('Warning')).toHaveStyle({ color: 'var(--insight-consistency, #14b8a6)' });
+    expect(screen.getByText('Warning')).toHaveClass(styles.badgeConsistency);
 
     rerender(
       <EngineSmartInsightsList
@@ -62,7 +62,7 @@ describe('EngineSmartInsightsList', () => {
       />
     );
 
-    expect(screen.getByText('Info')).toHaveStyle({ color: 'var(--insight-adherence, #8b5cf6)' });
+    expect(screen.getByText('Info')).toHaveClass(styles.badgeAdherence);
   });
 
   it('supports grouped today guidance that opens by default and can be tucked', () => {

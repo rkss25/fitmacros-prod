@@ -22,11 +22,10 @@ export default function NotificationsScreen() {
             description="App updates and future reminders will appear here."
           />
 
-          <Card>
+          <Card variant="subtle">
             <EmptyState
               title="No notifications"
               description="This stays ready for future activity."
-              align="left"
             />
           </Card>
         </div>

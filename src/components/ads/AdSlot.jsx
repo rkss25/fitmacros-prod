@@ -13,14 +13,18 @@ import {
   getAdSenseSlotStatus,
   shouldFallbackFromAdSenseSlotStatus,
 } from '../../lib/ads/adsense';
+import useConsentPreferences from '../../lib/hooks/useConsentPreferences';
 import { featureKeys } from '../../domain/features';
 import { useFeatureAllowed } from '../../stores/billingStore.selectors';
 
 export default function AdSlot({ placementKey = '' }) {
   const hasAdFreeAccess = useFeatureAllowed(featureKeys.adFree);
+  const { consent, hasDecision } = useConsentPreferences();
+  const hasMarketingConsent = hasDecision && Boolean(consent?.marketing);
 
   if (
     !placementKey ||
+    !hasMarketingConsent ||
     !shouldRenderAdPlacementForViewer(placementKey, { hasAdFreeAccess })
   ) {
     return null;
@@ -160,7 +164,7 @@ function AdSenseDisplayAd({ placementKey, placementConfig }) {
       window.adsbygoogle = window.adsbygoogle || [];
       window.adsbygoogle.push({});
       hasRequestedAdRef.current = true;
-    } catch (error) {
+    } catch (_error) {
       setLoadFailed(true);
     }
   }, [loadFailed, scriptReady]);
@@ -223,74 +227,59 @@ function AdSenseDisplayAd({ placementKey, placementConfig }) {
   }
 
   return (
-    <>
-      <div style={adsenseLabelRowStyle}>
-        <div style={pillStyle}>
-          <Megaphone size={13} strokeWidth={2.1} />
-          <span>Sponsored</span>
-        </div>
-      </div>
-      <ins
-        key={`${placementKey}-${slotId}`}
-        ref={adRef}
-        className="adsbygoogle"
-        style={adStyle}
-        data-ad-client={publisherId}
-        data-ad-slot={slotId}
-        data-ad-format={adsConfig.adsense?.adFormat || 'auto'}
-        data-full-width-responsive={
-          adsConfig.adsense?.fullWidthResponsive === false ? 'false' : 'true'
-        }
-      />
-    </>
+    <ins
+      ref={adRef}
+      className="adsbygoogle"
+      style={adStyle}
+      data-ad-client={publisherId}
+      data-ad-slot={slotId}
+      data-ad-format={placementConfig.compact ? 'horizontal' : 'auto'}
+      data-full-width-responsive={placementConfig.compact ? 'false' : 'true'}
+    />
   );
 }
 
 const wrapStyle = {
+  position: 'relative',
   display: 'grid',
-  gap: 8,
+  gap: 10,
+  alignItems: 'center',
+  justifyItems: 'start',
   padding: '14px 16px',
   borderRadius: 18,
-  border: '1px dashed color-mix(in srgb, var(--accent) 22%, var(--border))',
-  background:
-    'linear-gradient(180deg, color-mix(in srgb, var(--accent-soft) 24%, var(--surface)) 0%, color-mix(in srgb, var(--surface-strong) 94%, white 6%) 100%)',
-  boxShadow: 'var(--shadow-sm)',
+  border: '1px dashed rgba(148, 163, 184, 0.34)',
+  background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.02), rgba(15, 23, 42, 0.04))',
+  color: 'var(--text)',
 };
 
 const compactWrapStyle = {
-  padding: '12px 14px',
+  gap: 8,
+  padding: '10px 12px',
+  borderRadius: 14,
 };
 
 const pillStyle = {
   display: 'inline-flex',
   alignItems: 'center',
   gap: 6,
-  width: 'fit-content',
-  minHeight: 26,
-  padding: '0 10px',
+  padding: '4px 10px',
   borderRadius: 999,
-  background: 'color-mix(in srgb, var(--surface-elevated) 88%, transparent)',
-  border: '1px solid color-mix(in srgb, var(--accent) 18%, transparent)',
-  color: 'var(--accent)',
-  fontSize: 'var(--text-xs)',
-  fontWeight: 800,
+  background: 'rgba(99, 102, 241, 0.10)',
+  color: 'var(--text-muted)',
+  fontSize: 11,
+  fontWeight: 700,
+  letterSpacing: '0.08em',
+  textTransform: 'uppercase',
 };
 
 const titleStyle = {
-  fontSize: 'var(--text-sm)',
-  fontWeight: 900,
+  fontSize: 15,
+  fontWeight: 700,
   color: 'var(--text)',
-  lineHeight: 1.35,
 };
 
 const descriptionStyle = {
-  fontSize: 'var(--text-xs)',
-  lineHeight: 1.55,
+  fontSize: 13,
+  lineHeight: 1.6,
   color: 'var(--text-muted)',
-};
-
-const adsenseLabelRowStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'flex-start',
 };

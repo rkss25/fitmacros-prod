@@ -18,6 +18,7 @@ export const AUTO_LOG_PREMIUM_STATE = {
 };
 
 export const AUTO_LOG_MAX_RECONCILIATION_DAYS = 45;
+export const AUTO_LOG_BACKFILL_MAX_DAYS_PER_PASS = 2;
 
 function normalizeText(value, fallback = '') {
   return String(value ?? fallback).trim();
@@ -65,6 +66,29 @@ export function buildAutoLogTemplateStateSignature(templates = []) {
   return recurringTemplateFingerprints.join('|');
 }
 
+export function normalizeDayKeyList(value = [], maxDays = AUTO_LOG_MAX_RECONCILIATION_DAYS) {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  const uniqueDayKeys = Array.from(
+    new Set(
+      value
+        .filter((dayKey) => isIsoDayKey(dayKey))
+        .map((dayKey) => String(dayKey).trim())
+    )
+  ).sort((left, right) => right.localeCompare(left));
+
+  return uniqueDayKeys.slice(
+    0,
+    Math.max(1, Number(maxDays) || AUTO_LOG_MAX_RECONCILIATION_DAYS)
+  );
+}
+
+export function mergeDayKeyLists(...lists) {
+  return normalizeDayKeyList(lists.flat());
+}
+
 export function normalizeAutoLogState(value = {}) {
   const lastAutoLogCheckDayKey = isIsoDayKey(value?.lastAutoLogCheckDayKey)
     ? value.lastAutoLogCheckDayKey
@@ -83,12 +107,20 @@ export function normalizeAutoLogState(value = {}) {
   const lastTemplateStateSignature = normalizeText(
     value?.lastTemplateStateSignature
   );
+  const lastActiveDayKey = isIsoDayKey(value?.lastActiveDayKey)
+    ? value.lastActiveDayKey
+    : '';
+  const pendingDayKeys = normalizeDayKeyList(value?.pendingDayKeys);
+  const unresolvedDayKeys = normalizeDayKeyList(value?.unresolvedDayKeys);
 
   return {
     lastAutoLogCheckDayKey,
     lastEntitlementSyncDayKey,
     lastPremiumState,
     lastTemplateStateSignature,
+    lastActiveDayKey,
+    pendingDayKeys,
+    unresolvedDayKeys,
   };
 }
 
@@ -249,6 +281,108 @@ export function buildAutoLogPlan(templates = [], dayKeys = []) {
   );
 }
 
+export function resolveAutoLogSessionPlan(
+  autoLogInput,
+  todayKey = getTodayKey(),
+  maxDays = AUTO_LOG_MAX_RECONCILIATION_DAYS,
+  options = {}
+) {
+  const safeTodayKey = isIsoDayKey(todayKey) ? todayKey : getTodayKey();
+  const autoLogState = normalizeAutoLogState(autoLogInput);
+  const isPremium = Boolean(options?.isPremium);
+  const effectiveHistoryDays = resolveEffectiveAutoLogReconciliationDays(
+    maxDays,
+    options?.effectiveHistoryDays
+  );
+  const templateStateSignature = normalizeText(options?.templateStateSignature);
+  const didTemplateStateChange =
+    templateStateSignature !== autoLogState.lastTemplateStateSignature;
+
+  if (!isPremium) {
+    return {
+      queuedDayKeys: [],
+      dayKeysForThisPass: [],
+      hasMore: false,
+      todayKey: safeTodayKey,
+    };
+  }
+
+  let newDayKeys = [];
+
+  if (
+    autoLogState.lastPremiumState !== AUTO_LOG_PREMIUM_STATE.PREMIUM ||
+    didTemplateStateChange ||
+    !isIsoDayKey(autoLogState.lastActiveDayKey)
+  ) {
+    newDayKeys = [safeTodayKey];
+  } else if (autoLogState.lastActiveDayKey < safeTodayKey) {
+    const fullRange = enumerateDayKeys(
+      addDaysToDayKey(autoLogState.lastActiveDayKey, 1),
+      safeTodayKey,
+      { maxDays: AUTO_LOG_MAX_RECONCILIATION_DAYS * 4 }
+    );
+    newDayKeys = fullRange.slice(-effectiveHistoryDays);
+  }
+
+  const queuedDayKeys = mergeDayKeyLists(
+    autoLogState.pendingDayKeys,
+    autoLogState.unresolvedDayKeys,
+    newDayKeys
+  );
+
+  const todayFirstDayKeys = [
+    ...(queuedDayKeys.includes(safeTodayKey) ? [safeTodayKey] : []),
+    ...queuedDayKeys.filter((dayKey) => dayKey !== safeTodayKey),
+  ];
+  const backlogBudget = Math.max(
+    0,
+    Number(options?.backfillDaysPerPass || AUTO_LOG_BACKFILL_MAX_DAYS_PER_PASS)
+  );
+  const backlogDayKeys = todayFirstDayKeys.filter((dayKey) => dayKey !== safeTodayKey);
+  const dayKeysForThisPass = todayFirstDayKeys.includes(safeTodayKey)
+    ? [safeTodayKey]
+    : backlogDayKeys.slice(0, backlogBudget);
+
+  return {
+    queuedDayKeys: todayFirstDayKeys,
+    dayKeysForThisPass,
+    hasMore: queuedDayKeys.length > dayKeysForThisPass.length,
+    todayKey: safeTodayKey,
+  };
+}
+
+export function buildNextAutoLogStateAfterPass(
+  autoLogInput,
+  sessionPlan,
+  passResult = {},
+  todayKey = getTodayKey(),
+  options = {}
+) {
+  const autoLogState = normalizeAutoLogState(autoLogInput);
+  const safeTodayKey = isIsoDayKey(todayKey) ? todayKey : getTodayKey();
+  const processedDayKeys = normalizeDayKeyList(
+    passResult?.processedDayKeys || sessionPlan?.dayKeysForThisPass || []
+  );
+  const queuedDayKeys = normalizeDayKeyList(sessionPlan?.queuedDayKeys || []);
+  const processedDayKeySet = new Set(processedDayKeys);
+  const remainingPendingDayKeys = queuedDayKeys.filter(
+    (dayKey) => !processedDayKeySet.has(dayKey)
+  );
+
+  return normalizeAutoLogState({
+    ...autoLogState,
+    lastAutoLogCheckDayKey: safeTodayKey,
+    lastEntitlementSyncDayKey: safeTodayKey,
+    lastPremiumState: options?.isPremium
+      ? AUTO_LOG_PREMIUM_STATE.PREMIUM
+      : AUTO_LOG_PREMIUM_STATE.FREE,
+    lastTemplateStateSignature: normalizeText(options?.templateStateSignature),
+    lastActiveDayKey: safeTodayKey,
+    pendingDayKeys: remainingPendingDayKeys,
+    unresolvedDayKeys: normalizeDayKeyList(passResult?.unresolvedDayKeys || []),
+  });
+}
+
 export function buildAutoLogCheckpointPatch(
   todayKey = getTodayKey(),
   extras = {}
@@ -268,6 +402,9 @@ export function buildAutoLogCheckpointPatch(
     lastEntitlementSyncDayKey: todayKey,
     lastPremiumState: nextPremiumState,
     lastTemplateStateSignature: normalizedExtras.lastTemplateStateSignature,
+    lastActiveDayKey: normalizedExtras.lastActiveDayKey || todayKey,
+    pendingDayKeys: normalizedExtras.pendingDayKeys,
+    unresolvedDayKeys: normalizedExtras.unresolvedDayKeys,
   });
 }
 

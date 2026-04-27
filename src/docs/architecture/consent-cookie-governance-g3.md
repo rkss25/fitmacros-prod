@@ -8,6 +8,7 @@ Introduce a real consent model that keeps non-essential analytics off until a us
 - Default behavior is strict: analytics and marketing are off until the user makes a choice.
 - Consent preferences persist through local storage and are restored safely on subsequent sessions.
 - GA4 is no longer bootstrapped from `index.html`; it is initialized only after analytics consent is allowed.
+- Shared in-app ad placements now fail closed behind stored marketing consent, so no AdSense script or ad request is attempted before the user explicitly opts in.
 - Consent can be revisited from the More screen through the Cookie Preferences entry.
 
 ## Consent state model
@@ -28,6 +29,7 @@ Source of truth: `src/lib/consent/consentTypes.js`
 - `necessary` is always enabled and is not user-toggleable.
 - `analytics` stays off until explicitly granted.
 - `marketing` stays off until explicitly granted.
+- Sponsored placements and advertising scripts are treated as marketing consent dependents.
 - `hasInteracted` distinguishes a strict default state from an explicit rejection.
 - `updatedAt` records the latest saved preference change.
 
@@ -47,6 +49,7 @@ Exposed helpers:
 - `hasUserMadeConsentDecision()`
 - `canTrackAnalytics()`
 - `canTrackMarketing()`
+- ad rendering must also require `marketing === true` and `hasInteracted === true`
 - `acceptAllConsent()`
 - `rejectNonEssentialConsent()`
 - `saveConsentPreferences({ analytics, marketing })`
@@ -82,6 +85,7 @@ Source of truth: `src/lib/observability/analytics.js`
 
 ### Revisit entry
 - More screen → Cookie Preferences
+- Marketing consent also controls whether shared in-app sponsored placements can render
 
 ## Policy alignment
 - Privacy policy now states that non-essential analytics remains off until explicitly enabled.

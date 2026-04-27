@@ -10,13 +10,14 @@ import {
   standardFormControlStyle,
 } from '../../../components/ui/sharedFieldStyles';
 import CompactFeatureSection from '../../../components/layout/CompactFeatureSection';
+import styles from './ProfileCommon.module.css';
 
 export function ProfileFieldCard({ label, children, helper = null }) {
   return (
-    <div style={fieldCardStyle}>
-      <div style={fieldLabelRowStyle}>{label}</div>
-      <div style={fieldBodyStyle}>{children}</div>
-      {helper ? <div style={fieldHelperStyle}>{helper}</div> : null}
+    <div className={styles.fieldCard}>
+      <div className={styles.fieldLabelRow}>{label}</div>
+      <div className={styles.fieldBody}>{children}</div>
+      {helper ? <div className={styles.fieldHelper}>{helper}</div> : null}
     </div>
   );
 }
@@ -47,15 +48,15 @@ export function ProfileSubsectionCard({
   style = {},
 }) {
   return (
-    <div style={{ ...subsectionCardStyle, ...style }}>
-      <div style={subsectionHeaderStyle}>
-        <div style={subsectionTitleStyle}>{title}</div>
+    <div className={styles.subsectionCard} style={style}>
+      <div className={styles.subsectionHeader}>
+        <div className={styles.subsectionTitle}>{title}</div>
         {description ? (
-          <div style={subsectionDescriptionStyle}>{description}</div>
+          <div className={styles.subsectionDescription}>{description}</div>
         ) : null}
       </div>
 
-      <div style={subsectionBodyStyle}>{children}</div>
+      <div className={styles.subsectionBody}>{children}</div>
     </div>
   );
 }
@@ -134,24 +135,24 @@ export function ProfileMacroInput({
   disabled = false,
 }) {
   return (
-    <div style={macroInputWrapStyle}>
+    <div className={styles.macroInputWrap}>
       <ProfileControl
         type="number"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled}
       />
-      <div style={recommendationStyle}>{recommendationText}</div>
+      <div className={styles.recommendation}>{recommendationText}</div>
     </div>
   );
 }
 
 export function ProfileFieldGroupHeading({ title, description = '' }) {
   return (
-    <div style={groupHeadingStyle}>
-      <div style={groupHeadingTitleStyle}>{title}</div>
+    <div className={styles.groupHeading}>
+      <div className={styles.groupHeadingTitle}>{title}</div>
       {description ? (
-        <div style={groupHeadingDescriptionStyle}>{description}</div>
+        <div className={styles.groupHeadingDescription}>{description}</div>
       ) : null}
     </div>
   );
@@ -168,6 +169,9 @@ export const profileScreenSectionStyle = {
   display: 'grid',
   gap: '10px',
 };
+
+export const profileFormGridClassName = styles.formGrid;
+export const profileScreenSectionClassName = styles.screenSection;
 
 export const profileSharedHelperLabelStyle = {
   display: 'inline-flex',
@@ -187,95 +191,3 @@ const compactLockedControlStyle = {
   padding: '6px 10px',
   ...typography.controlMuted,
 };
-
-const subsectionCardStyle = {
-  display: 'grid',
-  gap: 10,
-  padding: '10px',
-  borderRadius: 'var(--radius-md)',
-  border: '1px solid var(--divider)',
-  background: 'color-mix(in srgb, var(--surface) 96%, transparent)',
-};
-
-const subsectionHeaderStyle = {
-  display: 'grid',
-  gap: 2,
-};
-
-const subsectionTitleStyle = {
-  fontSize: 'var(--font-body)',
-  fontWeight: 700,
-  color: 'var(--text)',
-  lineHeight: 1.3,
-};
-
-const subsectionDescriptionStyle = {
-  fontSize: 'var(--font-caption)',
-  lineHeight: 1.4,
-  color: 'var(--text-muted)',
-};
-
-const subsectionBodyStyle = {
-  display: 'grid',
-  gap: 10,
-};
-
-const fieldCardStyle = {
-  display: 'grid',
-  gap: 4,
-  minWidth: 0,
-};
-
-const fieldLabelRowStyle = {
-  minHeight: 14,
-  display: 'flex',
-  alignItems: 'center',
-  fontSize: 'var(--font-caption)',
-  fontWeight: 700,
-  color: 'var(--text-muted)',
-  lineHeight: 1.2,
-  letterSpacing: '0.04em',
-  textTransform: 'uppercase',
-};
-
-const fieldBodyStyle = {
-  display: 'grid',
-};
-
-const fieldHelperStyle = {
-  fontSize: 'var(--font-caption)',
-  lineHeight: 1.4,
-  color: 'var(--text-muted)',
-};
-
-const macroInputWrapStyle = {
-  display: 'grid',
-  gap: 4,
-};
-
-const recommendationStyle = {
-  fontSize: 'var(--font-caption)',
-  lineHeight: 1.4,
-  color: 'var(--text-muted)',
-};
-
-const groupHeadingStyle = {
-  display: 'grid',
-  gap: 2,
-  paddingTop: '2px',
-};
-
-const groupHeadingTitleStyle = {
-  fontSize: '11px',
-  fontWeight: 700,
-  color: 'var(--text)',
-  lineHeight: 1.25,
-};
-
-const groupHeadingDescriptionStyle = {
-  fontSize: '11px',
-  lineHeight: 1.45,
-  color: 'var(--text-muted)',
-};
-
-// FILE: /src/features/profile/components/ProfileCommon.jsx

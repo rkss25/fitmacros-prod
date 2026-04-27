@@ -1,55 +1,36 @@
-import { typography } from '../../styles/typography';
-
-export default function EmptyState({
-  title,
+export default function InlineNotice({
+  children,
+  title = '',
   description = '',
   compact = false,
-  action = null,
-  align = 'center',
+  actions = null,
+  align = 'left',
+  variant = 'info',
+  className = '',
+  style,
+  ...restProps
 }) {
+  const rootClassName = [
+    'fm-inline-notice',
+    `fm-inline-notice--${variant}`,
+    compact ? 'fm-inline-notice--compact' : '',
+    align === 'center' ? 'fm-inline-notice--center' : '',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const content = children ?? description;
+
   return (
-    <div
-      style={{
-        ...wrapStyle,
-        ...(compact ? compactWrapStyle : null),
-        ...(align === 'left' ? leftAlignStyle : null),
-      }}
-    >
-      <div style={titleStyle}>{title}</div>
-      {description ? <div style={descriptionStyle}>{description}</div> : null}
-      {action ? <div style={actionWrapStyle}>{action}</div> : null}
+    <div className={rootClassName} style={style} {...restProps}>
+      <div className="fm-inline-notice__content">
+        {title ? <div className="fm-inline-notice__title">{title}</div> : null}
+        {content ? (
+          <div className="fm-inline-notice__description">{content}</div>
+        ) : null}
+      </div>
+      {actions ? <div className="fm-inline-notice__actions">{actions}</div> : null}
     </div>
   );
 }
-
-const wrapStyle = {
-  borderRadius: 'var(--radius-md)',
-  border: '1px dashed var(--border)',
-  background: 'var(--surface-alt)',
-  padding: '18px 16px',
-  textAlign: 'center',
-  display: 'grid',
-  gap: 'var(--space-1)',
-};
-
-const compactWrapStyle = {
-  padding: '14px 12px',
-};
-
-const leftAlignStyle = {
-  textAlign: 'left',
-};
-
-const titleStyle = {
-  ...typography.bodyStrong,
-};
-
-const descriptionStyle = {
-  ...typography.body,
-};
-
-const actionWrapStyle = {
-  marginTop: 'var(--space-2)',
-  display: 'flex',
-  justifyContent: 'center',
-};

@@ -52,7 +52,7 @@ export default function ConsentPreferencesSheet({ open = false, onClose }) {
       open={open}
       onClose={onClose}
       title="Cookie preferences"
-      subtitle="Choose which non-essential technologies fitmacros may use on this device."
+      subtitle="Choose which non-essential analytics and advertising technologies fitmacros may use on this device."
       variant="config"
       width="520px"
       footer={
@@ -80,7 +80,7 @@ export default function ConsentPreferencesSheet({ open = false, onClose }) {
 
         <ConsentRow
           title="Marketing"
-          description="Reserved for future marketing or campaign pixels. It stays off unless you explicitly allow it."
+          description="Controls optional advertising and future campaign technologies. Sponsored placements stay blocked unless you explicitly allow this category."
           checked={marketingEnabled}
           onChange={(event) => setMarketingEnabled(event.target.checked)}
         />

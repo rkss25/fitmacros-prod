@@ -219,19 +219,23 @@ export const infoPages = {
     eyebrow: 'Help',
     title: 'Delete account',
     description:
-      'Delete Account explains how deletion requests should be handled and what to review before you ask fitmacros to remove an account.',
+      'Delete Account explains how to delete your account from inside fitmacros, including the 7-day grace-period option and immediate deletion path.',
     sections: [
       {
         title: 'Review the implications first',
         body: 'Deleting an account can affect access to your saved history, meal templates, account-linked settings, and premium-related records. Before making the request, review whether you still need any of that information and whether there are open billing or support matters that should be resolved first.',
       },
       {
-        title: 'Use the correct support path',
-        body: 'If you want to request account deletion, use Contact or the relevant support path and state clearly that the request is for account deletion. fitmacros may need enough identifying information to verify that the request actually belongs to the account owner before any action is taken.',
+        title: 'Use the in-app Delete Account flow first',
+        body: 'If you can still sign in, use the Delete Account screen inside fitmacros instead of opening a manual support case. That flow lets you choose either immediate deletion or a 7-day grace period from the account owner session itself.',
+      },
+      {
+        title: 'When Contact is still the right path',
+        body: 'Use Contact only if you cannot access the account that needs to be deleted, need help resolving billing before deletion, or need support to verify ownership because you have lost normal account access.',
       },
       {
         title: 'What to expect after the request',
-        body: 'Deletion handling may involve operational, legal, security, and billing checks. That means the process may not always be instant. fitmacros may confirm account ownership, explain the expected timing, and clarify what data can or cannot be retained for lawful operational reasons.',
+        body: 'Immediate deletion signs you out and starts permanent data removal right away. A 7-day grace-period request signs you out, pauses normal app access, and keeps a restore window available until the deadline passes.',
       },
     ],
   },
@@ -324,7 +328,7 @@ export const infoPages = {
       },
       {
         title: 'Marketing cookies',
-        body: 'fitmacros does not currently run advertising or retargeting campaigns. Marketing cookies are off by default. If this changes in the future, marketing-related tracking would remain opt-in and clearly communicated before activation.',
+        body: 'fitmacros may show sponsored placements inside the signed-in product, but only after you explicitly allow the marketing category. Marketing cookies and advertising requests stay blocked by default until that consent exists. Retargeting remains off unless it is introduced later and clearly disclosed first.',
       },
       {
         title: 'Third-party services',

@@ -111,8 +111,59 @@ function resolveObservabilityLogLevel(record = {}) {
   return 'info';
 }
 
+function buildPublicSubmissionOpsContext({
+  req,
+  submissionType = 'unknown',
+  payload = {},
+  authToken = null,
+  stage = '',
+  outcome = '',
+  reason = '',
+} = {}) {
+  const attachments = Array.isArray(payload?.attachments) ? payload.attachments : [];
+
+  return sanitizeValue('context', {
+    submissionType: sanitizeString(submissionType, 40) || 'unknown',
+    stage: sanitizeString(stage, 48),
+    outcome: sanitizeString(outcome, 32),
+    reason: sanitizeString(reason, 160),
+    origin: normalizeOrigin(req?.headers?.origin || ''),
+    route: sanitizeString(payload?.route || `/${submissionType}`, 120),
+    topic: sanitizeString(payload?.topic || '', 80),
+    feedbackType: sanitizeString(payload?.feedbackType || '', 80),
+    attachmentCount: attachments.length,
+    hasAccountContext: Boolean(String(payload?.accountContext || '').trim()),
+    authenticated: Boolean(authToken?.uid),
+    uid: sanitizeString(authToken?.uid || '', 128),
+    userAgent: sanitizeString(req?.headers?.['user-agent'] || '', 160),
+  });
+}
+
+function buildAccountDeletionOpsContext({
+  req,
+  authToken = null,
+  stage = '',
+  outcome = '',
+  mode = '',
+  status = '',
+  reason = '',
+} = {}) {
+  return sanitizeValue('context', {
+    stage: sanitizeString(stage, 48),
+    outcome: sanitizeString(outcome, 32),
+    mode: sanitizeString(mode, 32),
+    status: sanitizeString(status, 32),
+    reason: sanitizeString(reason, 160),
+    origin: normalizeOrigin(req?.headers?.origin || ''),
+    uid: sanitizeString(authToken?.uid || '', 128),
+    userAgent: sanitizeString(req?.headers?.['user-agent'] || '', 160),
+  });
+}
+
 module.exports = {
+  buildAccountDeletionOpsContext,
   buildObservabilityConfig,
+  buildPublicSubmissionOpsContext,
   isObservabilityOriginAllowed,
   resolveObservabilityLogLevel,
   sanitizeObservabilityRecord,

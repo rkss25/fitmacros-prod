@@ -3,20 +3,8 @@ import { Search, X, Zap } from 'lucide-react';
 
 import Button from './Button';
 import Card from './Card';
-import {
-  sharedTextEntryControlClassName,
-  standardFormControlStyle,
-} from './sharedFieldStyles';
-import {
-  compactSecondaryButtonStyle,
-  inlineFilterButtonActiveStyle,
-  inlineFilterButtonStyle,
-  inlineFilterOptionWrapStyle,
-  inlineFilterRowStyle,
-  quickAddInlineButtonStyle,
-  quickAddInlineIconStyle,
-  subtleHighlightBorderOnlyStyle,
-} from './sharedButtonStyles';
+import { sharedTextEntryControlClassName } from './sharedFieldStyles';
+import styles from './SearchFilterQuickAddHeader.module.css';
 
 export default function SearchFilterQuickAddHeader({
   searchPlaceholder = 'Search',
@@ -40,25 +28,25 @@ export default function SearchFilterQuickAddHeader({
   }
 
   return (
-    <Card variant="subtle" style={{ ...stickyCardStyle, ...cardStyle }}>
-      <div style={searchRowStyle}>
-        <div style={searchFieldWrapStyle}>
-          <Search size={15} strokeWidth={2.1} style={searchIconStyle} />
+    <Card variant="subtle" className={styles.card} style={cardStyle}>
+      <div className={styles.searchRow}>
+        <div className={styles.searchFieldWrap}>
+          <Search size={15} strokeWidth={2.1} className={styles.searchIcon} />
           <input
             id={searchInputId}
             name={searchInputId}
             aria-label={searchPlaceholder}
             ref={searchInputRef}
-            className={sharedTextEntryControlClassName}
             value={searchValue}
             onChange={(event) => onSearchChange?.(event.target.value)}
             onFocus={() => setSearchFocused(true)}
             onBlur={() => setSearchFocused(false)}
             placeholder={searchPlaceholder}
-            style={{
-              ...searchInputStyle,
-              ...(searchFocused ? subtleHighlightBorderOnlyStyle : null),
-            }}
+            className={[
+              sharedTextEntryControlClassName,
+              styles.searchInput,
+              searchFocused ? styles.searchInputFocused : '',
+            ].filter(Boolean).join(' ')}
           />
           {searchValue ? (
             <button
@@ -67,7 +55,7 @@ export default function SearchFilterQuickAddHeader({
               aria-label="Clear search"
               title="Clear search"
               data-no-press="true"
-              style={clearSearchButtonStyle}
+              className={styles.clearSearchButton}
             >
               <X size={14} strokeWidth={2.15} />
             </button>
@@ -75,27 +63,27 @@ export default function SearchFilterQuickAddHeader({
         </div>
       </div>
 
-      <div style={filterActionRowStyle}>
-        <div style={inlineFilterRowStyle}>
+      <div className={styles.filterActionRow}>
+        <div className={styles.inlineFilterRow}>
           {filterOptions.map((option, index) => {
             const active = activeFilter === option.key;
 
             return (
               <div
                 key={option.key}
-                style={{
-                  ...inlineFilterOptionWrapStyle,
-                  paddingLeft: index > 0 ? 4 : 0,
-                }}
+                className={[
+                  styles.optionWrap,
+                  index > 0 ? styles.optionWrapIndented : styles.optionWrapFirst,
+                ].join(' ')}
               >
                 <button
                   type="button"
                   data-no-press="true"
                   onClick={() => onFilterChange?.(option.key)}
-                  style={{
-                    ...inlineFilterButtonStyle,
-                    ...(active ? inlineFilterButtonActiveStyle : null),
-                  }}
+                  className={[
+                    styles.filterButton,
+                    active ? styles.filterButtonActive : '',
+                  ].filter(Boolean).join(' ')}
                 >
                   {option.label}
                 </button>
@@ -109,12 +97,9 @@ export default function SearchFilterQuickAddHeader({
           onClick={onQuickAdd}
           disabled={quickAddDisabled}
           compact
-          style={{
-            ...compactSecondaryButtonStyle,
-            ...quickAddInlineButtonStyle,
-          }}
+          className={styles.quickAddButton}
         >
-          <span style={quickAddInlineIconStyle}>
+          <span className={styles.quickAddIcon}>
             <Zap size={13} strokeWidth={2.15} />
           </span>
           <span>{quickAddLabel}</span>
@@ -123,70 +108,3 @@ export default function SearchFilterQuickAddHeader({
     </Card>
   );
 }
-
-const stickyCardStyle = {
-  display: 'grid',
-  gap: 10,
-};
-
-const searchRowStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr)',
-  gap: 8,
-  alignItems: 'center',
-};
-
-const searchFieldWrapStyle = {
-  position: 'relative',
-  minWidth: 0,
-};
-
-const searchIconStyle = {
-  position: 'absolute',
-  left: 12,
-  top: '50%',
-  transform: 'translateY(-50%)',
-  color: 'var(--text-muted-ui)',
-  pointerEvents: 'none',
-};
-
-const searchInputStyle = {
-  ...standardFormControlStyle,
-  width: '100%',
-  minHeight: 34,
-  height: 34,
-  padding: '0 40px 0 34px',
-  lineHeight: 1,
-};
-
-
-const filterActionRowStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr) auto',
-  gap: 8,
-  alignItems: 'center',
-};
-
-
-const clearSearchButtonStyle = {
-  position: 'absolute',
-  right: 2,
-  top: '50%',
-  transform: 'translateY(-50%)',
-  width: 30,
-  height: 30,
-  minWidth: 30,
-  minHeight: 30,
-  padding: 0,
-  border: 'none',
-  background: 'transparent',
-  color: 'var(--text-muted-ui)',
-  display: 'grid',
-  placeItems: 'center',
-  cursor: 'pointer',
-  borderRadius: 999,
-  outline: 'none',
-  WebkitAppearance: 'none',
-  appearance: 'none',
-  WebkitTapHighlightColor: 'transparent',
-};

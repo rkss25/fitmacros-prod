@@ -1,6 +1,18 @@
-export default function ContentFrame({ children }) {
+import { useEffect, useRef } from 'react';
+
+export default function ContentFrame({ children, routeKey = '' }) {
+  const frameRef = useRef(null);
+
+  useEffect(() => {
+    if (!frameRef.current) {
+      return;
+    }
+
+    frameRef.current.scrollTop = 0;
+  }, [routeKey]);
+
   return (
-    <main id="main-content" className="fitmacros-content-frame" style={scrollAreaStyle}>
+    <main ref={frameRef} id="main-content" className="fitmacros-content-frame" style={scrollAreaStyle}>
       <div style={contentInnerStyle}>{children}</div>
     </main>
   );

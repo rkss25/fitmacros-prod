@@ -4,25 +4,26 @@ import { useAuthUser } from '../../../stores/authStore.selectors';
 import PublicFormField from './PublicFormField';
 import PublicFormSubmitState from './PublicFormSubmitState';
 import PublicPageFormShell from './PublicPageFormShell';
+import PublicBotProtection from './PublicBotProtection';
 import { submitFeedback } from '../lib/publicSubmissionApi';
+import { isTurnstileConfiguredOnClient } from '../lib/publicBotProtection';
+import { serializePublicSubmissionAttachments } from '../lib/publicSubmissionAttachments';
 import { validateFeedbackSubmission } from '../lib/publicSubmissionValidation';
 import { feedbackTypeOptions } from '../lib/publicSubmissionSubjects';
 
 export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }) {
   const user = useAuthUser();
-  const initialState = useMemo(() => ({
-    name: user?.displayName || '',
-    email: user?.email || '',
-    feedbackType: '',
-    message: '',
-    honeypot: '',
-  }), [user?.displayName, user?.email]);
+  const turnstileConfigured = isTurnstileConfiguredOnClient();
+  const initialState = useMemo(() => ({ name: user?.displayName || '', email: user?.email || '', feedbackType: '', message: '', honeypot: '' }), [user?.displayName, user?.email]);
   const [values, setValues] = useState(initialState);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
   const [attachments, setAttachments] = useState([]);
+  const [attachmentError, setAttachmentError] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -35,26 +36,41 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
     setErrors(nextErrors);
     setError('');
     setSuccess('');
+    setAttachmentError('');
     if (Object.keys(nextErrors).length) return;
+    if (turnstileConfigured && !turnstileToken) {
+      setError('Please complete the bot protection check before sending feedback.');
+      return;
+    }
     setSubmitting(true);
-    // TODO: Upload attachments to storage then pass URLs
-    const result = await submitFeedback({ ...values, route: pathname, userAgent: typeof navigator === 'undefined' ? '' : navigator.userAgent });
+
+    let serializedAttachments = [];
+    try {
+      serializedAttachments = await serializePublicSubmissionAttachments(attachments);
+    } catch (attachmentIssue) {
+      setSubmitting(false);
+      setAttachmentError(String(attachmentIssue?.message || 'One of the attachments could not be prepared.'));
+      return;
+    }
+
+    const result = await submitFeedback({ ...values, route: pathname, userAgent: typeof navigator === 'undefined' ? '' : navigator.userAgent, attachments: serializedAttachments, turnstileToken });
     setSubmitting(false);
     if (!result.ok) {
       setError(result.error);
+      setTurnstileToken('');
+      setTurnstileResetSignal((value) => value + 1);
       return;
     }
-    setSuccess('Thanks — your feedback was sent with your account context attached.');
+    setSuccess(serializedAttachments.length > 0 ? 'Thanks — your feedback and attachments were sent with your account context included.' : 'Thanks — your feedback was sent with your account context included.');
     setValues((current) => ({ ...initialState, name: current.name, email: current.email }));
     setAttachments([]);
+    setTurnstileToken('');
+    setTurnstileResetSignal((value) => value + 1);
   }
 
   if (!user) {
     return (
-      <PublicPageFormShell
-        title="Feedback works best with account context"
-        description="fitmacros prefers product feedback from signed-in users so bug reports and feature requests arrive with enough context to be useful."
-      >
+      <PublicPageFormShell title="Feedback works best with account context" description="fitmacros prefers product feedback from signed-in users so bug reports and feature requests arrive with enough context to be useful.">
         <div style={{ display: 'grid', gap: 16 }}>
           <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 15, lineHeight: 1.7 }}>Sign in first, then come back here to send a bug report, feature request, UX note, or general product suggestion.</p>
           <div>
@@ -66,10 +82,7 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
   }
 
   return (
-    <PublicPageFormShell
-      title="Send product feedback"
-      description="Use Feedback for bugs, product suggestions, UX friction, and feature requests. Business or billing inquiries belong in Contact."
-    >
+    <PublicPageFormShell title="Send product feedback" description="Use Feedback for bugs, product suggestions, UX friction, and feature requests. Business or billing inquiries belong in Contact.">
       <form onSubmit={handleSubmit} style={formStyle}>
         <div style={{ display: 'none' }} aria-hidden="true">
           <input name="honeypot" value={values.honeypot} onChange={handleChange} tabIndex={-1} autoComplete="off" />
@@ -79,20 +92,9 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
           <span style={authValueStyle}>{user.displayName || user.email}</span>
           {user.displayName && user.email ? <span style={authEmailStyle}>{user.email}</span> : null}
         </div>
-        <PublicFormField label="Feedback type" name="feedbackType" as="select" options={feedbackTypeOptions} value={values.feedbackType} onChange={handleChange} error={errors.feedbackType} required />
-        <PublicFormField
-          label="Message"
-          name="message"
-          as="textarea"
-          rows={7}
-          value={values.message}
-          onChange={handleChange}
-          error={errors.message}
-          required
-          allowAttachments
-          attachments={attachments}
-          onAttachmentsChange={setAttachments}
-        />
+        <PublicFormField label="Feedback type" name="feedbackType" as="select" options={feedbackTypeOptions} value={values.feedbackType} onChange={handleChange} error={errors.feedbackType} required disabled={submitting} />
+        <PublicFormField label="Message" name="message" as="textarea" rows={7} value={values.message} onChange={handleChange} error={errors.message} required allowAttachments attachments={attachments} onAttachmentsChange={setAttachments} attachmentError={attachmentError} onAttachmentErrorChange={setAttachmentError} disabled={submitting} />
+        <PublicBotProtection action="feedback_submit" onTokenChange={setTurnstileToken} resetSignal={turnstileResetSignal} />
         <PublicFormSubmitState error={error} success={success} />
         <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
           <Button type="submit" disabled={submitting}>{submitting ? 'Sending…' : 'Send feedback'}</Button>
@@ -101,7 +103,6 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
     </PublicPageFormShell>
   );
 }
-
 const formStyle = { display: 'grid', gap: 16 };
 const authInfoStyle = { display: 'grid', gap: 2, padding: '12px 16px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--bg)' };
 const authLabelStyle = { fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.04em', textTransform: 'uppercase' };

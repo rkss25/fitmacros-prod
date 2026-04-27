@@ -348,7 +348,12 @@ These can be implemented as `onRequest` handlers with explicit validation and CO
 Recommended secret/env model:
 - `RESEND_API_KEY`
 - `RESEND_FROM_EMAIL=hello@fitmacros.app`
-- optional `RESEND_TO_EMAIL=hello@fitmacros.app` if you want to make destination configurable
+- `RESEND_TO_EMAIL=hello@fitmacros.app`
+
+Production-readiness note:
+- do not treat Contact or Feedback as live until all three Resend values are configured
+- `RESEND_FROM_EMAIL` must be a sender/domain verified in Resend
+- public submission origins must be configured explicitly through `PUBLIC_ALLOWED_ORIGINS` and, for ephemeral dev containers only, optional wildcard `PUBLIC_ALLOWED_ORIGIN_PATTERNS`
 
 ## 7.4 no welcome-email send path
 Do not add welcome-email behavior during this implementation. Keep all Resend behavior limited to structured intake submission.

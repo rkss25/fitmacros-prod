@@ -4,6 +4,7 @@ import {
   normalizeTemplateInput,
   sanitizeTemplateForWrite,
   validateTemplateInput,
+  buildAutoLogTimestampForDay,
 } from './templates';
 
 describe('templates domain', () => {
@@ -31,7 +32,52 @@ describe('templates domain', () => {
       startDate: '',
       endDate: '',
       daysOfWeek: [0, 1, 2, 3, 4, 5, 6],
+      timingMode: 'category_default',
+      scheduledMinuteOfDay: null,
     });
+  });
+
+
+  it('keeps recurring timing future-ready while defaulting to category timestamps', () => {
+    const result = normalizeTemplateInput({
+      name: 'Chicken Rice',
+      category: 'lunch',
+      recurringLog: {
+        enabled: true,
+        isInfinite: true,
+        startDate: '2026-04-01',
+        daysOfWeek: [1, 2, 3],
+      },
+    });
+
+    expect(result.recurringLog.timingMode).toBe('category_default');
+    expect(result.recurringLog.scheduledMinuteOfDay).toBeNull();
+  });
+
+  it('derives stable auto-log timestamps from category defaults or future custom times', () => {
+    const lunchTimestamp = buildAutoLogTimestampForDay('2026-04-20', {
+      category: 'lunch',
+      recurringLog: {
+        enabled: true,
+        isInfinite: true,
+        startDate: '2026-04-01',
+        daysOfWeek: [1],
+      },
+    });
+    const customTimestamp = buildAutoLogTimestampForDay('2026-04-20', {
+      category: 'snack',
+      recurringLog: {
+        enabled: true,
+        isInfinite: true,
+        startDate: '2026-04-01',
+        daysOfWeek: [1],
+        timingMode: 'custom_time',
+        scheduledMinuteOfDay: 450,
+      },
+    });
+
+    expect(lunchTimestamp.toISOString()).toContain('T13:00:00.000Z');
+    expect(customTimestamp.toISOString()).toContain('T07:30:00.000Z');
   });
 
   it('calculates suggested calories from macros', () => {
@@ -164,6 +210,8 @@ describe('templates domain', () => {
       startDate: '2026-03-18',
       endDate: '',
       daysOfWeek: [1, 2, 3, 4, 5],
+      timingMode: 'category_default',
+      scheduledMinuteOfDay: null,
     });
   });
 
@@ -205,6 +253,8 @@ describe('templates domain', () => {
       startDate: '',
       endDate: '',
       daysOfWeek: [1, 3],
+      timingMode: 'category_default',
+      scheduledMinuteOfDay: null,
     });
   });
 });

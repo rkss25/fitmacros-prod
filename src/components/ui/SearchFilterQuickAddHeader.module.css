@@ -1,0 +1,141 @@
+.card {
+  display: grid;
+  gap: 10px;
+}
+
+.searchRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.searchFieldWrap {
+  position: relative;
+  min-width: 0;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted-ui);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  min-height: 34px;
+  height: 34px;
+  padding: 0 40px 0 34px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  outline: none;
+  box-sizing: border-box;
+  line-height: 1;
+  font-size: 12px;
+  font-weight: var(--font-weight-regular);
+  color: var(--type-color-control);
+  background: var(--surface-strong);
+  box-shadow: none;
+}
+
+.searchInputFocused {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--divider));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent) inset, var(--shadow-sm);
+}
+
+.clearSearchButton {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-muted-ui);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 999px;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.filterActionRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.inlineFilterRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.optionWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.optionWrapFirst {
+  padding-left: 0;
+}
+
+.optionWrapIndented {
+  padding-left: 4px;
+}
+
+.filterButton {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--type-color-control-muted);
+  font-size: 12px;
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.filterButtonActive {
+  color: var(--type-color-control);
+  font-weight: var(--font-weight-medium);
+}
+
+.quickAddButton.quickAddButton {
+  min-height: 30px;
+  min-width: fit-content;
+  padding: 0 10px;
+  gap: 6px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0;
+}
+
+.quickAddIcon {
+  width: 15px;
+  height: 15px;
+  min-width: 15px;
+  min-height: 15px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--type-color-button);
+  flex-shrink: 0;
+}

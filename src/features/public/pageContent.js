@@ -150,15 +150,23 @@ export const pageContent = {
     eyebrow: 'Help',
     title: 'Delete account',
     description:
-      'Delete Account explains how deletion requests should be handled and what to review before you ask fitmacros to remove an account.',
+      'Delete Account explains how to delete your account from inside fitmacros, including the 7-day grace-period option and immediate deletion path.',
     sections: [
       {
         title: 'Review the implications first',
         body: 'Deleting an account can affect access to your saved history, meal templates, account-linked settings, and premium-related records. Review whether you still need any of that information before requesting deletion.',
       },
       {
-        title: 'Use the correct support path',
-        body: 'If you want to request account deletion, use Contact or the relevant support path and state clearly that the request is for account deletion.',
+        title: 'Use the in-app Delete Account flow first',
+        body: 'If you can still sign in, use the Delete Account screen inside fitmacros instead of opening a manual support case. That flow lets you choose either immediate deletion or a 7-day grace period from the account owner session itself.',
+      },
+      {
+        title: 'When Contact is still the right path',
+        body: 'Use Contact only if you cannot access the account that needs to be deleted, need help resolving billing before deletion, or need support to verify ownership because you have lost normal account access.',
+      },
+      {
+        title: 'What to expect after the request',
+        body: 'Immediate deletion signs you out and starts permanent data removal right away. A 7-day grace-period request signs you out, pauses normal app access, and keeps a restore window available until the deadline passes.',
       },
     ],
   },

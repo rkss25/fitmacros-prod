@@ -1,5 +1,6 @@
 const { sendStructuredEmail } = require('./resendHelpers');
 const { requireAllowedValue, requireValidEmail, trimText } = require('./submissionSecurityHelpers');
+const { normalizeSubmittedAttachments, buildAttachmentSummaryLines } = require('./submissionAttachmentHelpers');
 
 const allowedTopics = ['Billing / Account', 'Business Inquiry', 'Partnership', 'Press / Media', 'General Inquiry'];
 
@@ -19,11 +20,13 @@ function validateContactPayload(body = {}) {
   const topic = trimText(body.topic, 80);
   const message = trimText(body.message, 3000);
   const accountContext = trimText(body.accountContext, 240);
+  const attachmentResult = normalizeSubmittedAttachments(body.attachments);
   if (!name) return { error: 'Name is required.' };
   if (!requireValidEmail(email)) return { error: 'A valid email is required.' };
   if (!requireAllowedValue(topic, allowedTopics)) return { error: 'A valid topic is required.' };
   if (message.length < 10) return { error: 'Message is too short.' };
-  return { value: { name, email, topic, message, accountContext } };
+  if (attachmentResult.error) return { error: attachmentResult.error };
+  return { value: { name, email, topic, message, accountContext, attachments: attachmentResult.value } };
 }
 
 async function deliverContactSubmission(payload, extra = {}) {
@@ -37,11 +40,12 @@ async function deliverContactSubmission(payload, extra = {}) {
     `Submitted At: ${new Date().toISOString()}`,
     `Route: ${extra.route || '/contact'}`,
     `Browser/User Agent: ${extra.userAgent || 'Not captured'}`,
+    ...buildAttachmentSummaryLines(payload.attachments),
     '',
     'Message:',
     payload.message,
   ].join('\n');
-  await sendStructuredEmail({ subject, replyTo: payload.email, text });
+  await sendStructuredEmail({ subject, replyTo: payload.email, text, attachments: payload.attachments });
   return subject;
 }
 

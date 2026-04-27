@@ -86,6 +86,12 @@ service cloud.firestore {
         && profile.goal is string;
     }
 
+    function validDayKeyList(values) {
+      return values is list
+        && values.size() <= 366
+        && values.all(dayKey, dayKey is string);
+    }
+
     function validAutoLogState(autoLog) {
       return autoLog is map
         && hasOnlyKeys(
@@ -94,14 +100,20 @@ service cloud.firestore {
             'lastAutoLogCheckDayKey',
             'lastEntitlementSyncDayKey',
             'lastPremiumState',
-            'lastTemplateStateSignature'
+            'lastTemplateStateSignature',
+            'lastActiveDayKey',
+            'pendingDayKeys',
+            'unresolvedDayKeys'
           ]
         )
         && autoLog.lastAutoLogCheckDayKey is string
         && autoLog.lastEntitlementSyncDayKey is string
         && autoLog.lastPremiumState is string
         && autoLog.lastPremiumState in ['free', 'premium']
-        && autoLog.lastTemplateStateSignature is string;
+        && autoLog.lastTemplateStateSignature is string
+        && (!('lastActiveDayKey' in autoLog) || autoLog.lastActiveDayKey is string)
+        && (!('pendingDayKeys' in autoLog) || validDayKeyList(autoLog.pendingDayKeys))
+        && (!('unresolvedDayKeys' in autoLog) || validDayKeyList(autoLog.unresolvedDayKeys));
     }
 
     function validActiveTarget(activeTarget) {
@@ -250,11 +262,28 @@ service cloud.firestore {
         && isTimestamp(data.updatedAt);
     }
 
+    function validRecurringTimingMode(value) {
+      return value in ['category_default', 'custom_time'];
+    }
+
+    function validScheduledMinuteOfDay(value) {
+      return value == null
+        || (value is int && value >= 0 && value <= 1439);
+    }
+
     function validTemplateRecurringLog(data) {
       return data is map
         && hasOnlyKeys(
           data,
-          ['enabled', 'isInfinite', 'startDate', 'endDate', 'daysOfWeek']
+          [
+            'enabled',
+            'isInfinite',
+            'startDate',
+            'endDate',
+            'daysOfWeek',
+            'timingMode',
+            'scheduledMinuteOfDay'
+          ]
         )
         && data.enabled is bool
         && data.isInfinite is bool
@@ -262,7 +291,9 @@ service cloud.firestore {
         && data.endDate is string
         && data.daysOfWeek is list
         && data.daysOfWeek.size() >= 0
-        && data.daysOfWeek.size() <= 7;
+        && data.daysOfWeek.size() <= 7
+        && (!('timingMode' in data) || validRecurringTimingMode(data.timingMode))
+        && (!('scheduledMinuteOfDay' in data) || validScheduledMinuteOfDay(data.scheduledMinuteOfDay));
     }
 
     function validTemplateDocument(data) {
@@ -329,7 +360,15 @@ service cloud.firestore {
       return data is map
         && hasOnlyKeys(
           data,
-          ['enabled', 'isInfinite', 'startDate', 'endDate', 'daysOfWeek']
+          [
+            'enabled',
+            'isInfinite',
+            'startDate',
+            'endDate',
+            'daysOfWeek',
+            'timingMode',
+            'scheduledMinuteOfDay'
+          ]
         )
         && data.enabled is bool
         && data.isInfinite is bool
@@ -337,7 +376,9 @@ service cloud.firestore {
         && data.endDate is string
         && data.daysOfWeek is list
         && data.daysOfWeek.size() >= 0
-        && data.daysOfWeek.size() <= 7;
+        && data.daysOfWeek.size() <= 7
+        && (!('timingMode' in data) || validRecurringTimingMode(data.timingMode))
+        && (!('scheduledMinuteOfDay' in data) || validScheduledMinuteOfDay(data.scheduledMinuteOfDay));
     }
 
     function validTemplateSnapshot(data) {

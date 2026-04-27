@@ -40,16 +40,17 @@ export const SCREEN_FILE_TYPE_MAP = {
   'src/features/insights/InsightsScreen.jsx': SCREEN_TYPES.PRODUCT,
   'src/features/templates/FoodLibraryScreen.jsx': SCREEN_TYPES.PRODUCT,
 
+  'src/features/account/DeleteAccountScreen.jsx': SCREEN_TYPES.CONTENT,
   'src/features/legal/PrivacyScreen.jsx': SCREEN_TYPES.CONTENT,
   'src/features/legal/TermsScreen.jsx': SCREEN_TYPES.CONTENT,
   'src/features/public/AboutScreen.jsx': SCREEN_TYPES.CONTENT,
-  'src/features/public/ContactScreen.jsx': SCREEN_TYPES.CONTENT,
-  'src/features/public/DeleteAccountScreen.jsx': SCREEN_TYPES.CONTENT,
-  'src/features/public/FaqScreen.jsx': SCREEN_TYPES.CONTENT,
+  'src/features/public/ArticleDetailScreen.jsx': SCREEN_TYPES.CONTENT,
+  'src/features/public/ArticlesScreen.jsx': SCREEN_TYPES.CONTENT,
+  'src/features/public/FeaturesScreen.jsx': SCREEN_TYPES.CONTENT,
   'src/features/public/InfoPageScreen.jsx': SCREEN_TYPES.CONTENT,
-  'src/features/public/StatusScreen.jsx': SCREEN_TYPES.CONTENT,
-  'src/features/public/SupportCenterScreen.jsx': SCREEN_TYPES.CONTENT,
-  'src/features/public/TroubleshootingScreen.jsx': SCREEN_TYPES.CONTENT,
+  'src/features/public/LandingScreen.jsx': SCREEN_TYPES.CONTENT,
+  'src/features/public/PricingScreen.jsx': SCREEN_TYPES.CONTENT,
+  'src/features/public/RoadmapScreen.jsx': SCREEN_TYPES.CONTENT,
 };
 
 export function getScreenTypeForFile(filePath) {

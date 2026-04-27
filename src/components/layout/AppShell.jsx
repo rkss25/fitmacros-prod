@@ -107,7 +107,7 @@ function scheduleBackgroundPreload(task, delay = 0) {
   return () => window.clearTimeout(timeoutHandle);
 }
 
-export default function AppShell({ forcedTab = null }) {
+export default function AppShell({ forcedTab = null, pathname = null }) {
   const activeTab = useActiveTab();
   const resolvedTab = forcedTab ?? activeTab;
 
@@ -146,7 +146,7 @@ export default function AppShell({ forcedTab = null }) {
       </a>
       <TopNav />
 
-      <ContentFrame>
+      <ContentFrame routeKey={pathname || resolvedTab}>
         <Suspense fallback={null}>
           <ActiveScreen key={resolvedTab} />
         </Suspense>

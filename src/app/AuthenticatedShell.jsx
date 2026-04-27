@@ -1,11 +1,7 @@
-import { Suspense, lazy } from 'react';
-
 import AppShell from '../components/layout/AppShell';
 import ScreenCrashBoundary from '../components/system/ScreenCrashBoundary';
-
-const OnboardingFlowScreen = lazy(() =>
-  import('../features/profile/OnboardingFlowScreen')
-);
+import OnboardingFlowScreen from '../features/profile/OnboardingFlowScreen';
+import { useIsOnboardingComplete } from '../stores/profileStore.selectors';
 
 export default function AuthenticatedShell({
   isOnboardingComplete,
@@ -14,7 +10,10 @@ export default function AuthenticatedShell({
   activeTab,
   premiumUpgradeStatus,
 }) {
-  if (!isOnboardingComplete) {
+  const storeIsOnboardingComplete = useIsOnboardingComplete();
+  const shouldShowAppShell = Boolean(isOnboardingComplete || storeIsOnboardingComplete);
+
+  if (!shouldShowAppShell) {
     return (
       <ScreenCrashBoundary
         boundaryName="profile_onboarding"
@@ -22,9 +21,7 @@ export default function AuthenticatedShell({
         title="Profile setup screen failed to load"
         description="Try again to continue setting up your account."
       >
-        <Suspense fallback={null}>
-          <OnboardingFlowScreen />
-        </Suspense>
+        <OnboardingFlowScreen />
       </ScreenCrashBoundary>
     );
   }
@@ -37,7 +34,7 @@ export default function AuthenticatedShell({
         title="This screen ran into a problem"
         description="Try again to reopen this screen. The rest of your app session is still protected."
       >
-        <AppShell />
+        <AppShell pathname={pathname} />
       </ScreenCrashBoundary>
 
       {premiumUpgradeStatus === 'polling' ? (

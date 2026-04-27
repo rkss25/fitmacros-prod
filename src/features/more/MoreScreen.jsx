@@ -5,8 +5,6 @@ import {
   UtensilsCrossed, Wrench, Zap,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { createTextStyle } from '../../styles/typography';
-
 import Card from '../../components/ui/Card';
 import PublicBackButton from '../../components/layout/PublicBackButton';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
@@ -27,6 +25,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { useUiStore } from '../../stores/uiStore';
 import { reportError } from '../../lib/observability/errorReporter';
 import ConsentPreferencesSheet from '../../components/consent/ConsentPreferencesSheet';
+import styles from './MoreScreen.module.css';
 
 const renderMoreInfoPage = (pageKey, props) => {
   const page = getPublicInfoPage(pageKey);
@@ -50,6 +49,7 @@ const moreScreens = {
           props.resetMoreContextScreen();
           props.setActiveTab('dashboard');
         }}
+        onNavigateToRoadmap={() => props.openMoreContextScreen('roadmap')}
       />
     ),
   },
@@ -178,13 +178,13 @@ export default function MoreScreen() {
   }
 
   return (
-    <section style={rootStyle}>
-      <div style={contentStyle}>
+    <section className={styles.root}>
+      <div className={styles.content}>
         {/* APP */}
-        <section style={groupStyle}>
-          <div style={sectionLabelStyle}>APP</div>
+        <section className={styles.group}>
+          <div className={styles.sectionLabel}>APP</div>
           <Card variant="subtle" padding="6px 10px">
-            <div style={listStyle}>
+            <div className={styles.list}>
               <MenuRow icon={<UserRound size={15} strokeWidth={2.1} />} label="Profile" onClick={() => setActiveTab('profile')} />
               <MenuRow icon={<UtensilsCrossed size={15} strokeWidth={2.1} />} label="Meals" onClick={() => setActiveTab('templates')} />
               <MenuRow
@@ -204,10 +204,10 @@ export default function MoreScreen() {
         </section>
 
         {/* PRODUCT */}
-        <section style={groupStyle}>
-          <div style={sectionLabelStyle}>PRODUCT</div>
+        <section className={styles.group}>
+          <div className={styles.sectionLabel}>PRODUCT</div>
           <Card variant="subtle" padding="6px 10px">
-            <div style={listStyle}>
+            <div className={styles.list}>
               <MenuRow icon={<Zap size={15} strokeWidth={2.1} />} label="Features" onClick={() => openMoreContextScreen('features')} />
               <MenuRow icon={<Scale size={15} strokeWidth={2.1} />} label="Pricing" onClick={() => openMoreContextScreen('pricing')} />
               <MenuRow icon={<BookOpen size={15} strokeWidth={2.1} />} label="Articles" onClick={() => openMoreContextScreen('articles')} />
@@ -217,10 +217,10 @@ export default function MoreScreen() {
         </section>
 
         {/* HELP */}
-        <section style={groupStyle}>
-          <div style={sectionLabelStyle}>HELP</div>
+        <section className={styles.group}>
+          <div className={styles.sectionLabel}>HELP</div>
           <Card variant="subtle" padding="6px 10px">
-            <div style={listStyle}>
+            <div className={styles.list}>
               <MenuRow icon={<LifeBuoy size={15} strokeWidth={2.1} />} label="Support Center" onClick={() => openMoreContextScreen('support')} />
               <MenuRow icon={<CircleHelp size={15} strokeWidth={2.1} />} label="FAQ" onClick={() => openMoreContextScreen('faq')} />
               <MenuRow icon={<Wrench size={15} strokeWidth={2.1} />} label="Troubleshooting" onClick={() => openMoreContextScreen('troubleshooting')} />
@@ -230,10 +230,10 @@ export default function MoreScreen() {
         </section>
 
         {/* COMPANY */}
-        <section style={groupStyle}>
-          <div style={sectionLabelStyle}>COMPANY</div>
+        <section className={styles.group}>
+          <div className={styles.sectionLabel}>COMPANY</div>
           <Card variant="subtle" padding="6px 10px">
-            <div style={listStyle}>
+            <div className={styles.list}>
               <MenuRow icon={<Info size={15} strokeWidth={2.1} />} label="About" onClick={() => openMoreContextScreen('about')} />
               <MenuRow icon={<Mail size={15} strokeWidth={2.1} />} label="Contact" onClick={() => openMoreContextScreen('contact')} />
               <MenuRow icon={<MessageSquare size={15} strokeWidth={2.1} />} label="Feedback" onClick={() => openMoreContextScreen('feedback')} />
@@ -243,10 +243,10 @@ export default function MoreScreen() {
         </section>
 
         {/* LEGAL */}
-        <section style={groupStyle}>
-          <div style={sectionLabelStyle}>LEGAL</div>
+        <section className={styles.group}>
+          <div className={styles.sectionLabel}>LEGAL</div>
           <Card variant="subtle" padding="6px 10px">
-            <div style={listStyle}>
+            <div className={styles.list}>
               <MenuRow icon={<FileText size={15} strokeWidth={2.1} />} label="Terms of Service" onClick={() => openMoreContextScreen('terms')} />
               <MenuRow icon={<Shield size={15} strokeWidth={2.1} />} label="Privacy Policy" onClick={() => openMoreContextScreen('privacy')} />
               <MenuRow icon={<Shield size={15} strokeWidth={2.1} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
@@ -256,8 +256,8 @@ export default function MoreScreen() {
         </section>
 
         {/* SESSION — outside card */}
-        <div style={signOutWrapStyle}>
-          <button type="button" onClick={handleSignOut} data-no-press="true" style={signOutBtnStyle}>
+        <div className={styles.signOutWrap}>
+          <button type="button" onClick={handleSignOut} data-no-press="true" className={styles.signOutButton}>
             <LogOut size={15} strokeWidth={2.1} />
             <span>Sign out</span>
           </button>
@@ -279,66 +279,18 @@ function MenuRow({ icon, label, onClick, danger = false, hideDivider = false, pr
       type="button"
       onClick={onClick}
       data-no-press="true"
-      style={{
-        ...rowStyle,
-        ...(danger ? dangerRowStyle : null),
-        ...(hideDivider ? rowNoDivider : null),
-      }}
+      className={[
+        styles.row,
+        danger ? styles.rowDanger : '',
+        hideDivider ? styles.rowNoDivider : '',
+      ].filter(Boolean).join(' ')}
     >
-      <span style={iconWrapStyle}>{icon}</span>
-      <span style={labelWrapStyle}>
-        <span style={labelStyle}>{label}</span>
-        {premium ? <span style={premiumTagStyle}>Premium</span> : null}
+      <span className={styles.iconWrap}>{icon}</span>
+      <span className={styles.labelWrap}>
+        <span className={styles.label}>{label}</span>
+        {premium ? <span className={styles.premiumTag}>Premium</span> : null}
       </span>
       <ChevronRight size={15} strokeWidth={2.1} />
     </button>
   );
 }
-
-const rootStyle = { display: 'grid', gap: 'var(--screen-gap)' };
-const contentStyle = { display: 'grid', gap: 'var(--section-gap)' };
-const groupStyle = { display: 'grid', gap: 'var(--space-2)' };
-const sectionLabelStyle = {
-  ...createTextStyle('eyebrow', { color: 'var(--text-muted-ui)' }),
-  padding: '0 4px',
-};
-
-const listStyle = { display: 'grid' };
-
-const rowStyle = {
-  minHeight: 42,
-  border: 'none',
-  borderBottom: '1px solid var(--divider)',
-  background: 'transparent',
-  color: 'var(--text)',
-  display: 'grid',
-  gridTemplateColumns: '18px 1fr 16px',
-  alignItems: 'center',
-  gap: '10px',
-  textAlign: 'left',
-  padding: '0 2px',
-  cursor: 'pointer',
-};
-
-const rowNoDivider = { borderBottom: 'none' };
-const dangerRowStyle = { color: 'var(--danger)' };
-const iconWrapStyle = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center' };
-const labelWrapStyle = { display: 'grid', gap: 1 };
-const labelStyle = createTextStyle('body', { color: 'inherit', lineHeight: 'var(--line-height-snug)' });
-const premiumTagStyle = createTextStyle('badge', { color: 'var(--premium)' });
-
-const signOutWrapStyle = { padding: '4px 0 8px' };
-const signOutBtnStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 10,
-  padding: '10px 4px',
-  background: 'none',
-  border: 'none',
-  color: 'var(--danger)',
-  fontSize: 'var(--font-body)',
-  fontFamily: 'inherit',
-  cursor: 'pointer',
-  width: '100%',
-  textAlign: 'left',
-};

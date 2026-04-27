@@ -34,7 +34,7 @@ const sections = [
     bullets: [
       'Essential cookies and storage: Required for authentication, session management, routing, theme preferences, consent records, and core product operation. These cannot be disabled without breaking basic functionality.',
       'Analytics cookies: Used to collect aggregated usage metrics when you have explicitly opted in. Analytics data helps fitmacros understand product usage patterns at a high level. Analytics cookies are off by default.',
-      'Marketing cookies: Not currently in use. If introduced in the future, marketing-related tracking will remain opt-in and clearly disclosed before activation.',
+      'Marketing cookies and advertising technologies: Used only if you explicitly opt in. fitmacros keeps these disabled by default and blocks sponsored placements until that consent exists.',
     ],
   },
   {
@@ -45,7 +45,8 @@ const sections = [
       'Hosting and infrastructure: Cloud hosting providers store and process your data as part of delivering the service. These providers are selected for their security practices and compliance standards.',
       'Payment processors: If you subscribe to a premium plan, your payment information is processed by authorized third-party payment processors. fitmacros does not store complete payment card details.',
       'Analytics services: If you have opted in to analytics, aggregated usage data may be processed by analytics service providers to help fitmacros understand product usage patterns.',
-      'Email and communication services: Transactional emails, support responses, and related communications may be delivered through third-party email infrastructure.',
+      'Email and communication services: Transactional emails, support responses, public Contact submissions, and authenticated Feedback submissions may be delivered through third-party email infrastructure.',
+      'Security and anti-abuse services: Public submission routes may rely on bot-protection providers to validate that Contact and Feedback traffic is legitimate before the request is accepted.',
     ],
   },
   {
@@ -91,7 +92,7 @@ export default function PrivacyScreen() {
     <PublicDocumentShell
       eyebrow="Privacy"
       title="Privacy Policy"
-      description="This policy explains how fitmacros collects, uses, stores, and protects your personal data, including account information, product data, browser storage, and premium-related processing. Your privacy matters — fitmacros does not sell your data or serve ads."
+      description="This policy explains how fitmacros collects, uses, stores, and protects your personal data, including account information, product data, browser storage, premium-related processing, and optional consent-based advertising. Your privacy matters — fitmacros does not sell your data."
       sections={sections}
     />
   );

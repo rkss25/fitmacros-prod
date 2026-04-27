@@ -13,6 +13,18 @@ const TEMPLATE_LIMITS = {
 
 const DEFAULT_RECURRING_DAYS_OF_WEEK = [0, 1, 2, 3, 4, 5, 6];
 
+export const AUTO_LOG_TIMING_MODES = {
+  CATEGORY_DEFAULT: 'category_default',
+  CUSTOM_TIME: 'custom_time',
+};
+
+const CATEGORY_DEFAULT_AUTO_LOG_MINUTES = {
+  breakfast: 8 * 60,
+  lunch: 13 * 60,
+  dinner: 19 * 60,
+  snack: 16 * 60,
+};
+
 function toFiniteNumber(value, fallback = 0) {
   const parsedValue = Number(value);
 
@@ -65,12 +77,30 @@ function normalizeRecurringDaysOfWeek(value) {
   return normalizedDays;
 }
 
+function normalizeScheduledMinuteOfDay(value) {
+  const parsedValue = Number(value);
+
+  if (!Number.isInteger(parsedValue) || parsedValue < 0 || parsedValue > 1439) {
+    return null;
+  }
+
+  return parsedValue;
+}
+
 function normalizeRecurringLog(value = {}) {
   const isInfinite = value?.isInfinite !== false;
   const enabled = Boolean(value?.enabled);
   const startDate = normalizeIsoDate(value?.startDate);
   const endDate = isInfinite ? '' : normalizeIsoDate(value?.endDate);
   const daysOfWeek = normalizeRecurringDaysOfWeek(value?.daysOfWeek);
+  const timingMode =
+    value?.timingMode === AUTO_LOG_TIMING_MODES.CUSTOM_TIME
+      ? AUTO_LOG_TIMING_MODES.CUSTOM_TIME
+      : AUTO_LOG_TIMING_MODES.CATEGORY_DEFAULT;
+  const scheduledMinuteOfDay =
+    timingMode === AUTO_LOG_TIMING_MODES.CUSTOM_TIME
+      ? normalizeScheduledMinuteOfDay(value?.scheduledMinuteOfDay)
+      : null;
 
   return {
     enabled,
@@ -78,6 +108,8 @@ function normalizeRecurringLog(value = {}) {
     startDate,
     endDate,
     daysOfWeek,
+    timingMode,
+    scheduledMinuteOfDay,
   };
 }
 
@@ -102,6 +134,59 @@ export function normalizeTemplateInput(template = {}) {
     kcal: Math.max(roundToTwoDecimals(toFiniteNumber(template.kcal)), 0),
     recurringLog: normalizeRecurringLog(template.recurringLog),
   };
+}
+
+
+function normalizeCategoryDefaultAutoLogMinutes(category = '') {
+  const normalizedCategory = normalizeText(category).toLowerCase();
+  return CATEGORY_DEFAULT_AUTO_LOG_MINUTES[normalizedCategory] ?? 12 * 60;
+}
+
+export function resolveAutoLogScheduledMinuteOfDay(template = {}) {
+  const normalizedTemplate = normalizeTemplateInput(template);
+  const recurringLog = normalizedTemplate.recurringLog || {};
+
+  if (
+    recurringLog.timingMode === AUTO_LOG_TIMING_MODES.CUSTOM_TIME &&
+    Number.isInteger(recurringLog.scheduledMinuteOfDay)
+  ) {
+    return recurringLog.scheduledMinuteOfDay;
+  }
+
+  return normalizeCategoryDefaultAutoLogMinutes(normalizedTemplate.category);
+}
+
+export function buildAutoLogTimestampForDay(dayId, template = {}) {
+  const safeDayId = normalizeIsoDate(dayId);
+
+  if (!safeDayId) {
+    return new Date();
+  }
+
+  const scheduledMinuteOfDay = resolveAutoLogScheduledMinuteOfDay(template);
+  const hours = Math.floor(scheduledMinuteOfDay / 60);
+  const minutes = scheduledMinuteOfDay % 60;
+  const loggedAt = new Date(Date.UTC(
+    Number(safeDayId.slice(0, 4)),
+    Number(safeDayId.slice(5, 7)) - 1,
+    Number(safeDayId.slice(8, 10)),
+    hours,
+    minutes,
+    0,
+    0
+  ));
+
+  return Number.isNaN(loggedAt.getTime())
+    ? new Date(Date.UTC(
+        Number(safeDayId.slice(0, 4)),
+        Number(safeDayId.slice(5, 7)) - 1,
+        Number(safeDayId.slice(8, 10)),
+        12,
+        0,
+        0,
+        0
+      ))
+    : loggedAt;
 }
 
 export function getTemplateSuggestedCalories(template = {}) {
@@ -242,6 +327,11 @@ export function sanitizeTemplateForWrite(template = {}) {
           daysOfWeek: normalizedTemplate.recurringLog.daysOfWeek.length
             ? normalizedTemplate.recurringLog.daysOfWeek
             : [...DEFAULT_RECURRING_DAYS_OF_WEEK],
+          timingMode: normalizedTemplate.recurringLog.timingMode,
+          scheduledMinuteOfDay:
+            normalizedTemplate.recurringLog.timingMode === AUTO_LOG_TIMING_MODES.CUSTOM_TIME
+              ? normalizedTemplate.recurringLog.scheduledMinuteOfDay
+              : null,
         }
       : {
           enabled: false,
@@ -249,6 +339,8 @@ export function sanitizeTemplateForWrite(template = {}) {
           startDate: '',
           endDate: '',
           daysOfWeek: [...DEFAULT_RECURRING_DAYS_OF_WEEK],
+          timingMode: AUTO_LOG_TIMING_MODES.CATEGORY_DEFAULT,
+          scheduledMinuteOfDay: null,
         },
   };
 }

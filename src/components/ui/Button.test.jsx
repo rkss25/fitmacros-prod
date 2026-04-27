@@ -36,13 +36,13 @@ describe('Button', () => {
     expect(button).toHaveAttribute('type', 'button');
   });
 
-  it('applies fullWidth style when prop is true', () => {
+  it('applies fullWidth class when prop is true', () => {
     render(
       React.createElement(Button, { onClick: vi.fn(), fullWidth: true }, 'Save')
     );
 
     const button = screen.getByText('Save').closest('button');
-    expect(button.style.width).toBe('100%');
+    expect(button.className).toContain('fullWidth');
   });
 
   it('applies disabled styling when disabled', () => {

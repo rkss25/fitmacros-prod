@@ -23,23 +23,22 @@ export default function FeaturesScreen({ onNavigateToLogin = null, onNavigateToP
 
   return (
     <div>
-      <style>{css}</style>
       <PublicPageHeader eyebrow="Features" title={content.headline} description={content.subhead} />
 
       <PublicSection divider>
-        <div style={{ display: 'grid', gap: 18 }}>
+        <div className="fm-features-deep-dive-stack">
           {content.deepDives.map((item) => (
-            <article key={item.num} className="fm-feature-row" style={rowCardStyle}>
-              <div style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
-                <div style={numStyle}>{item.num}</div>
-                <div style={eyebrowStyle}>{item.eyebrow}</div>
-                <h2 style={titleStyle}>{item.title}</h2>
-                {item.tag ? <div style={tagStyle}>{item.tag}</div> : null}
+            <article key={item.num} className="fm-features-row">
+              <div className="fm-features-row__intro">
+                <div className="fm-features-row__num">{item.num}</div>
+                <div className="fm-features-eyebrow">{item.eyebrow}</div>
+                <h2 className="fm-features-row__title">{item.title}</h2>
+                {item.tag ? <div className="fm-features-row__tag">{item.tag}</div> : null}
               </div>
-              <div style={{ display: 'grid', gap: 14 }}>
-                <p style={bodyStyle}>{item.body}</p>
-                <ul style={listStyle}>
-                  {item.bullets.map((bullet) => <li key={bullet} style={listItemStyle}>{bullet}</li>)}
+              <div className="fm-features-row__body">
+                <p className="fm-features-body">{item.body}</p>
+                <ul className="fm-features-list">
+                  {item.bullets.map((bullet) => <li key={bullet} className="fm-features-list__item">{bullet}</li>)}
                 </ul>
               </div>
             </article>
@@ -49,17 +48,17 @@ export default function FeaturesScreen({ onNavigateToLogin = null, onNavigateToP
 
       <PublicSection divider tone="soft">
         <PublicSectionIntro eyebrow="Compare plans" title="Use Free for the real core workflow. Upgrade only when you need deeper tools." description="The public pages should make this distinction clear: Free is for actual use. Premium adds depth, planning, and fewer limits for the people who need them." />
-        <div style={{ height: 28 }} />
-        <div className="fm-compare-grid" style={compareGridStyle}>
-          <article style={compareCardStyle}>
-            <div style={eyebrowStyle}>Free</div>
-            <h3 style={compareTitleStyle}>Core workflow</h3>
-            <ul style={listStyle}>{content.freeFeatures.map((item) => <li key={item} style={listItemStyle}>{item}</li>)}</ul>
+        <div className="fm-features-section-spacer" />
+        <div className="fm-features-compare-grid">
+          <article className="fm-features-compare-card">
+            <div className="fm-features-eyebrow">Free</div>
+            <h3 className="fm-features-compare-card__title">Core workflow</h3>
+            <ul className="fm-features-list">{content.freeFeatures.map((item) => <li key={item} className="fm-features-list__item">{item}</li>)}</ul>
           </article>
-          <article style={compareCardStyle}>
-            <div style={eyebrowStyle}>Premium</div>
-            <h3 style={compareTitleStyle}>Adds depth</h3>
-            <ul style={listStyle}>{content.premiumFeatures.map((item) => <li key={item} style={listItemStyle}>{item}</li>)}</ul>
+          <article className="fm-features-compare-card">
+            <div className="fm-features-eyebrow">Premium</div>
+            <h3 className="fm-features-compare-card__title">Adds depth</h3>
+            <ul className="fm-features-list">{content.premiumFeatures.map((item) => <li key={item} className="fm-features-list__item">{item}</li>)}</ul>
           </article>
         </div>
       </PublicSection>
@@ -75,21 +74,3 @@ export default function FeaturesScreen({ onNavigateToLogin = null, onNavigateToP
     </div>
   );
 }
-
-const css = `
-  @media (max-width: 900px) {
-    .fm-feature-row, .fm-compare-grid { grid-template-columns: 1fr !important; }
-  }
-`;
-
-const rowCardStyle = { display: 'grid', gridTemplateColumns: '240px minmax(0, 1fr)', gap: 28, padding: '24px 26px', border: '1px solid var(--border)', borderRadius: 14, background: 'var(--surface)' };
-const compareGridStyle = { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 18 };
-const compareCardStyle = { display: 'grid', gap: 12, padding: '24px 26px', border: '1px solid var(--border)', borderRadius: 14, background: 'var(--surface)' };
-const numStyle = { width: 36, height: 36, borderRadius: 999, border: '1px solid var(--border-strong)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' };
-const eyebrowStyle = { fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' };
-const titleStyle = { margin: 0, fontSize: 'clamp(20px, 2.4vw, 24px)', lineHeight: 1.18, letterSpacing: '-0.02em', color: 'var(--type-color-page-title)', fontWeight: 700 };
-const compareTitleStyle = { margin: 0, fontSize: 20, lineHeight: 1.25, letterSpacing: '-0.02em', color: 'var(--type-color-card-title)', fontWeight: 700 };
-const bodyStyle = { margin: 0, fontSize: 15, lineHeight: 1.75, color: 'var(--type-color-card-body)' };
-const listStyle = { margin: 0, paddingLeft: 18, display: 'grid', gap: 9 };
-const listItemStyle = { fontSize: 15, lineHeight: 1.7, color: 'var(--type-color-card-body)' };
-const tagStyle = { width: 'fit-content', padding: '5px 10px', borderRadius: 999, border: '1px solid var(--border)', background: 'var(--surface)', fontSize: 12, fontWeight: 600, color: 'var(--text)' };
