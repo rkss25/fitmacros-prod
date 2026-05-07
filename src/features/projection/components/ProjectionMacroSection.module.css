@@ -1,0 +1,9 @@
+.sectionTabs { min-width: 0; }
+.proteinContext { margin-top: var(--space-2); font-size: var(--type-size-label); color: var(--text-secondary); }
+.diagnosticGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
+.diagnosticTile { display: grid; gap: 4px; border-radius: var(--radius-md); padding: 10px 11px; border: 1px solid var(--border); background: var(--surface-soft); }
+.diagnosticWarning { background: color-mix(in srgb, var(--warning) 12%, var(--surface-soft)); }
+.diagnosticSuccess { background: color-mix(in srgb, var(--success) 12%, var(--surface-soft)); }
+.diagnosticLabel { font-size: var(--type-size-caption); color: var(--text-muted); }
+.diagnosticValue { font-size: var(--type-size-label); font-weight: var(--font-weight-semibold); color: var(--text); }
+.diagnosticDetail { font-size: var(--type-size-caption); color: var(--text-secondary); }

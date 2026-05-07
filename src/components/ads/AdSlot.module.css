@@ -1,0 +1,58 @@
+.shell {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  align-items: center;
+  justify-items: start;
+  padding: 14px 16px;
+  border-radius: var(--radius-ad-slot, var(--radius-lg));
+  border: 1px dashed rgba(148, 163, 184, 0.34);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.02), rgba(15, 23, 42, 0.04));
+  color: var(--text);
+  min-height: var(--ad-slot-min-height, 132px);
+  max-height: var(--ad-slot-max-height, none);
+}
+
+.compact {
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-ad-slot, var(--radius-lg));
+  height: var(--ad-slot-compact-height, auto);
+  max-height: var(--ad-slot-compact-height, none);
+  overflow: hidden;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.10);
+  color: var(--text-muted);
+  font-size: var(--type-size-micro);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: var(--type-size-body);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.description {
+  font-size: var(--type-size-label);
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.adSense {
+  display: block;
+  width: 100%;
+  min-height: var(--adsense-min-height, 132px);
+  height: var(--adsense-height, auto);
+  max-height: var(--adsense-max-height, none);
+  overflow: hidden;
+}

@@ -1,0 +1,91 @@
+.tabsWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: var(--tabs-margin-top, var(--space-3));
+}
+
+.tabButton {
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: var(--type-size-app-tab);
+  line-height: var(--type-line-height-app-control);
+  font-weight: var(--type-weight-app-tab);
+  letter-spacing: 0.01em;
+  outline: none;
+  box-shadow: none;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    opacity 180ms ease;
+  min-width: 0;
+  max-width: 100%;
+  flex-shrink: 1;
+  white-space: nowrap;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  border-width: 1px;
+  border-style: solid;
+  border-color: transparent;
+}
+
+.compact {
+  min-height: 30px;
+  padding: 0 9px;
+  font-size: var(--type-size-app-tab);
+  gap: 4px;
+}
+
+.inactive {
+  background: transparent;
+  border-color: var(--divider);
+  color: var(--type-color-helper);
+  box-shadow: none;
+}
+
+.active {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-elevated));
+  border-color: color-mix(in srgb, var(--accent) 26%, var(--border));
+  color: var(--type-color-tab);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent) inset, var(--shadow-xs);
+}
+
+.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.label {
+  white-space: nowrap;
+  line-height: var(--type-line-height-app-control);
+}
+
+.helper {
+  font-size: var(--type-size-app-tab-helper);
+  line-height: var(--type-line-height-app-control);
+  font-weight: var(--type-weight-app-tab-helper);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.activeHelper {
+  color: var(--text-accent);
+}
+
+.trailingWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}

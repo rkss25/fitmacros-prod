@@ -1,0 +1,48 @@
+.screen {
+  display: grid;
+  gap: var(--section-gap);
+  padding-top: 10px;
+  padding-bottom: max(var(--space-2), env(safe-area-inset-bottom, 0px));
+}
+
+.sections {
+  display: grid;
+  gap: 18px !important;
+}
+
+.errorNotice {
+  margin-top: -4px;
+}
+
+.dismissButton {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: var(--type-size-label);
+  font-weight: var(--font-weight-medium);
+}
+
+.followUpContent {
+  display: grid;
+  gap: 20px;
+}
+
+.mealSection {
+  display: grid;
+  gap: 16px;
+}
+
+.mealGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 520px) {
+  .sections,
+  .followUpContent {
+    gap: 18px !important;
+  }
+}

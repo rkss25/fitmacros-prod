@@ -1,0 +1,9 @@
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.compactButton {
+  min-height: 36px;
+}

@@ -1,0 +1,28 @@
+.loaderViewport {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--bg) 76%, rgba(15, 23, 42, 0.10));
+  z-index: 1600;
+}
+
+.loaderCard {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  min-width: 160px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface-elevated) 92%, transparent);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+
+.loaderMessage {
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-body);
+  color: var(--text-soft);
+  text-align: center;
+}

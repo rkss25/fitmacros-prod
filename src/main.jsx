@@ -1,0 +1,92 @@
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+
+import './styles/globals.css';
+import ErrorBoundary from './components/system/ErrorBoundary.jsx';
+import RuntimeFallbackScreen from './components/system/RuntimeFallbackScreen.jsx';
+import { reportError } from './lib/observability/errorReporter';
+import { initSentryObservability } from './lib/observability/sentry';
+import { installGlobalRuntimeGuards } from './lib/runtime/installGlobalRuntimeGuards';
+import {
+  buildRecoveryIssue,
+  executeSafeLocalRecoveryReset,
+  markRecoveryReloadRequested,
+  markRecoveryRetryRequested,
+} from './lib/runtime/recovery';
+import { recoveryReasonCodes } from './lib/runtime/recoveryReasonCodes';
+import { useRuntimeStore } from './stores/runtimeStore';
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+
+let bootstrapInFlight = false;
+
+function renderStartupFallback(issue) {
+  root.render(
+    <React.StrictMode>
+      <RuntimeFallbackScreen
+        issue={issue}
+        onRetry={() => {
+          markRecoveryRetryRequested(issue?.reasonCode);
+          useRuntimeStore.getState().clearBlockingRuntimeIssue();
+          void bootstrapApplication();
+        }}
+        onResetLocalState={async () => {
+          await executeSafeLocalRecoveryReset();
+          void bootstrapApplication();
+        }}
+        onReload={() => {
+          markRecoveryReloadRequested(issue?.reasonCode);
+          window.location.reload();
+        }}
+      />
+    </React.StrictMode>
+  );
+}
+
+async function bootstrapApplication() {
+  if (bootstrapInFlight) {
+    return;
+  }
+
+  bootstrapInFlight = true;
+  installGlobalRuntimeGuards();
+  void initSentryObservability();
+
+  try {
+    const appModule = await import('./app/App.jsx');
+    const App = appModule.default;
+
+    root.render(
+      <React.StrictMode>
+        <ErrorBoundary boundaryName="app_root">
+          <App />
+        </ErrorBoundary>
+      </React.StrictMode>
+    );
+
+    if (typeof document !== 'undefined') {
+      document.documentElement.setAttribute('data-app-ready', 'true');
+    }
+  } catch (error) {
+    reportError(error, {
+      area: 'app',
+      action: 'startup_import_failure',
+      reasonCode: recoveryReasonCodes.unrecoverableStartupError,
+    });
+
+    const blockingIssue = buildRecoveryIssue({
+      title: 'fitmacros could not start safely',
+      description:
+        'A runtime safeguard intercepted a startup failure before the app could render a blank screen. Retry startup first, or clear unstable local state if this tab keeps failing.',
+      source: 'startup_import_failure',
+      reasonCode: recoveryReasonCodes.unrecoverableStartupError,
+    });
+
+    useRuntimeStore.getState().setBlockingRuntimeIssue(blockingIssue);
+    renderStartupFallback(blockingIssue);
+  } finally {
+    bootstrapInFlight = false;
+  }
+}
+
+void bootstrapApplication();

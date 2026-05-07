@@ -1,0 +1,70 @@
+.card {
+  display: grid;
+  gap: 10px;
+}
+
+.controlsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.toggleLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--type-size-meta);
+  color: var(--text);
+}
+
+.fieldBlock {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  align-content: start;
+}
+
+.fieldLabel {
+  font-size: var(--type-size-mini-card-label);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-mini-card-label);
+  letter-spacing: var(--type-tracking-mini-card-label);
+  color: var(--type-color-mini-card-label);
+}
+
+.fieldsRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.modeButton {
+  min-height: 30px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--type-color-control-muted);
+  padding: 0 10px;
+  font-size: var(--type-size-meta);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.modeButtonActive {
+  color: var(--type-color-control);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-elevated));
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--divider));
+}
+
+.modeButtonDisabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+  .fieldsRow {
+    grid-template-columns: 1fr;
+  }
+}

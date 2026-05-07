@@ -1,0 +1,98 @@
+.page {
+  display: grid;
+  gap: var(--section-gap);
+  padding-bottom: max(var(--space-2), env(safe-area-inset-bottom, 0px));
+}
+
+.sections {
+  display: grid;
+  gap: var(--section-gap);
+}
+
+.compactSummaryCard,
+.workspaceCard {
+  display: grid;
+}
+
+.compactSummaryCard {
+  gap: 8px;
+}
+
+.workspaceCard {
+  gap: 10px;
+}
+
+.workspaceBody {
+  display: grid;
+  gap: 14px;
+}
+
+.sectionBlock {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.headerCopy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.eyebrow {
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-eyebrow);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--type-color-eyebrow);
+}
+
+.title {
+  font-size: var(--type-size-title-sm);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-section-title);
+  color: var(--type-color-card-title);
+}
+
+.description {
+  max-width: 680px;
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-regular);
+  color: var(--type-color-card-body);
+}
+
+.stickyRegion {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  margin-top: -2px;
+}
+
+.stickyPanel {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0 0 8px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg) 95%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 90%, transparent) 82%,
+    transparent 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.onboardingFooter {
+  padding-top: 10px;
+  border-top: 1px solid var(--divider);
+}

@@ -1,0 +1,23 @@
+.sectionTabs { min-width: 0; }
+.planningPanel { display: grid; gap: var(--space-3); }
+.compactControlGroup { display: grid; gap: var(--space-2); }
+.compactLabel { font-size: var(--type-size-label); font-weight: var(--font-weight-medium); color: var(--text); }
+.horizonButtonRow { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.horizonButton { min-height: 34px; padding: 0 12px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.horizonButtonActive { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.compactFieldWrap { max-width: 220px; }
+.planningSupport { font-size: var(--type-size-label); color: var(--text-secondary); }
+.inlineMetricGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: var(--space-2); }
+.inlineMetric { display: grid; gap: 3px; padding: 10px 11px; border-radius: var(--radius-md); background: var(--surface-soft); border: 1px solid var(--border); }
+.inlineMetricLabel { font-size: var(--type-size-caption); color: var(--text-muted); }
+.inlineMetricValue { font-size: var(--type-size-label); font-weight: var(--font-weight-semibold); color: var(--text); }
+.subsectionDivider { height: 1px; background: var(--border); }
+.executionGroup { display: grid; gap: var(--space-3); }
+.executionSupport { font-size: var(--type-size-label); color: var(--text-secondary); }
+.sliderField { display: grid; gap: var(--space-2); }
+.sliderTopRow { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
+.sliderCopy { display: grid; gap: 2px; min-width: 0; }
+.sliderLabel { font-size: var(--type-size-label); font-weight: var(--font-weight-medium); color: var(--text); }
+.sliderHelper { font-size: var(--type-size-caption); color: var(--text-secondary); }
+.sliderValuePill { padding: 4px 8px; border-radius: var(--radius-pill); background: var(--surface-soft); border: 1px solid var(--border); font-size: var(--type-size-caption); color: var(--text); }
+.slider { width: 100%; }

@@ -144,6 +144,46 @@ service cloud.firestore {
         && validSchemaMetadata(activeTarget, 'active_target');
     }
 
+    function validUserCreatedAtAfterUpdate() {
+      return ('createdAt' in resource.data && isTimestamp(resource.data.createdAt))
+        ? request.resource.data.createdAt == resource.data.createdAt
+        : isTimestamp(request.resource.data.createdAt);
+    }
+
+    function changedUserKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function validUserPatchMetadata(expectedScope) {
+      return validSchemaMetadata(request.resource.data, expectedScope)
+        && isTimestamp(request.resource.data.updatedAt)
+        && !changedUserKeys().hasAny(['uid', 'createdAt']);
+    }
+
+    function validUserProfilePatch(uid) {
+      return changedUserKeys().hasOnly(['profile', 'schemaVersion', 'writeScope', 'updatedAt'])
+        && validProfile(request.resource.data.profile)
+        && validUserPatchMetadata('user_profile');
+    }
+
+    function validUserActiveTargetPatch(uid) {
+      return changedUserKeys().hasOnly(['activeTarget', 'schemaVersion', 'writeScope', 'updatedAt'])
+        && validActiveTarget(request.resource.data.activeTarget)
+        && validUserPatchMetadata('user_profile');
+    }
+
+    function validUserAutoLogPatch(uid) {
+      return changedUserKeys().hasOnly(['autoLog', 'schemaVersion', 'writeScope', 'updatedAt'])
+        && validAutoLogState(request.resource.data.autoLog)
+        && validUserPatchMetadata('user_auto_log');
+    }
+
+    function validUserOnboardingCompletionPatch(uid) {
+      return changedUserKeys().hasOnly(['onboardingCompleted', 'schemaVersion', 'writeScope', 'updatedAt'])
+        && request.resource.data.onboardingCompleted is bool
+        && validUserPatchMetadata('user_onboarding');
+    }
+
     function validUserDocument(data, uid) {
       return hasOnlyKeys(
           data,
@@ -498,8 +538,14 @@ service cloud.firestore {
       allow read: if isOwner(uid);
       allow create: if isOwner(uid) && validUserDocument(request.resource.data, uid);
       allow update: if isOwner(uid)
-        && validUserDocument(request.resource.data, uid)
-        && request.resource.data.createdAt == resource.data.createdAt;
+        && (
+          (validUserDocument(request.resource.data, uid)
+            && validUserCreatedAtAfterUpdate())
+          || validUserProfilePatch(uid)
+          || validUserActiveTargetPatch(uid)
+          || validUserAutoLogPatch(uid)
+          || validUserOnboardingCompletionPatch(uid)
+        );
       allow delete: if false;
 
       match /private/{documentId} {

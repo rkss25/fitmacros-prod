@@ -1,0 +1,97 @@
+.panel {
+  display: grid;
+  gap: var(--form-space-section-gap);
+}
+
+.fields {
+  display: grid;
+  gap: var(--form-space-field-gap);
+}
+
+.descriptionText {
+  margin: 0;
+  font-size: var(--form-type-helper-size);
+  line-height: var(--form-type-helper-line-height);
+  font-weight: var(--form-type-helper-weight);
+  color: var(--form-type-helper-color);
+}
+
+.twoColumn {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--form-space-field-gap);
+}
+
+.fieldBlock {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.fieldLabel {
+  font-size: var(--form-type-label-size);
+  line-height: var(--form-type-label-line-height);
+  font-weight: var(--form-type-label-weight);
+  letter-spacing: var(--form-type-label-tracking);
+  text-transform: uppercase;
+  color: var(--form-type-label-color);
+}
+
+.control {
+  width: 100%;
+}
+
+.metaRowGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--form-space-field-gap);
+  align-items: center;
+  min-height: 18px;
+}
+
+.metaLeftCell,
+.metaRightCell {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.metaRightCell {
+  justify-content: flex-start;
+}
+
+.toggleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--form-space-control-gap);
+  flex-wrap: wrap;
+}
+
+.toggleLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--form-space-control-gap);
+  font-size: var(--form-type-helper-size);
+  line-height: var(--form-type-label-line-height);
+  font-weight: var(--form-type-helper-weight);
+  color: var(--form-type-helper-color);
+}
+
+.toggleInfoWrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.recommendedText {
+  font-size: var(--form-type-helper-size);
+  line-height: var(--form-type-helper-line-height);
+  font-weight: var(--form-type-helper-weight);
+  color: var(--form-type-helper-color);
+}
+
+@media (max-width: 420px) {
+  .twoColumn,
+  .metaRowGrid {
+    grid-template-columns: 1fr;
+  }
+}

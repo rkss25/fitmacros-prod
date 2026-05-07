@@ -1,0 +1,10 @@
+.compactLockedControl {
+  min-height: 38px;
+  padding-block: 8px;
+  cursor: default;
+  background: var(--surface-alt);
+  border-color: var(--divider);
+  box-shadow: none;
+  -webkit-text-fill-color: var(--type-color-control-muted);
+  color: var(--type-color-control-muted);
+}

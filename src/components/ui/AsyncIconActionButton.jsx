@@ -1,0 +1,129 @@
+import { Check, LoaderCircle, X } from 'lucide-react';
+import IconButton from './IconButton';
+
+export default function AsyncIconActionButton({
+  state = 'idle',
+  onClick,
+  disabled = false,
+  idleIcon = Check,
+  successIcon = Check,
+  errorIcon = X,
+  idleTitle = 'Confirm',
+  loadingTitle = 'Working',
+  successTitle = 'Done',
+  errorTitle = 'Failed',
+  variant = 'subtle',
+  size = 16,
+  strokeWidth = 2.2,
+  surface = 'hover',
+  highlight = 'none',
+  highlighted = false,
+  resultFeedback = 'default',
+  loadingHighlight = false,
+  style = {},
+}) {
+  const loading = state === 'loading';
+  const success = state === 'success';
+  const error = state === 'error';
+  const solidResultFeedback = resultFeedback === 'solid';
+  const resolvedTitle = loading
+    ? loadingTitle
+    : success
+      ? successTitle
+      : error
+        ? errorTitle
+        : idleTitle;
+
+  if (loading) {
+    return (
+      <IconButton
+        icon={SpinnerIcon}
+        onClick={onClick}
+        disabled
+        title={resolvedTitle}
+        variant={variant}
+        size={size}
+        strokeWidth={strokeWidth}
+        surface={surface}
+        highlight={loadingHighlight ? 'always' : highlight}
+        highlighted={loadingHighlight || highlighted}
+        allowDisabledHighlight={loadingHighlight}
+        preserveDisabledVisual={loadingHighlight}
+        style={style}
+      />
+    );
+  }
+
+  const resultStatus = success ? 'success' : error ? 'error' : '';
+  const resultStyle = getResultStyle({ resultStatus, solidResultFeedback, style });
+
+  return (
+    <IconButton
+      icon={success ? successIcon : error ? errorIcon : idleIcon}
+      onClick={onClick}
+      disabled={disabled || success || error}
+      title={resolvedTitle}
+      variant={variant}
+      size={size}
+      strokeWidth={strokeWidth}
+      surface={surface}
+      highlight={solidResultFeedback && resultStatus ? 'always' : highlight}
+      highlighted={solidResultFeedback && resultStatus ? true : highlighted}
+      highlightSurface={
+        solidResultFeedback && success
+          ? 'accent'
+          : solidResultFeedback && error
+            ? 'danger'
+            : 'none'
+      }
+      allowDisabledHighlight={solidResultFeedback && Boolean(resultStatus)}
+      preserveDisabledVisual={solidResultFeedback && Boolean(resultStatus)}
+      style={resultStyle}
+    />
+  );
+}
+
+function SpinnerIcon(props) {
+  const { style, ...rest } = props;
+
+  return (
+    <LoaderCircle
+      {...rest}
+      style={{
+        display: 'block',
+        margin: '0 auto',
+        transformOrigin: 'center',
+        animation: 'fitmacros-spinner-rotate 0.9s linear infinite',
+        ...(style || {}),
+      }}
+    />
+  );
+}
+
+function getResultStyle({ resultStatus, solidResultFeedback, style }) {
+  if (!resultStatus) {
+    return style;
+  }
+
+  if (solidResultFeedback) {
+    return style;
+  }
+
+  if (resultStatus === 'success') {
+    return { ...style, ...successButtonStyle };
+  }
+
+  return { ...style, ...errorButtonStyle };
+}
+
+const successButtonStyle = {
+  background: 'color-mix(in srgb, var(--success) 10%, var(--surface-elevated))',
+  '--icon-button-base-shadow':
+    '0 0 0 1px color-mix(in srgb, var(--success) 9%, transparent) inset, var(--shadow-sm)',
+};
+
+const errorButtonStyle = {
+  background: 'color-mix(in srgb, var(--color-feedback-error-neon) 10%, var(--surface-elevated))',
+  '--icon-button-base-shadow':
+    '0 0 0 1px color-mix(in srgb, var(--color-feedback-error-neon) 12%, transparent) inset, var(--shadow-sm)',
+};

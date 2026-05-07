@@ -1,0 +1,68 @@
+.fieldShell {
+  position: relative;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--divider);
+  background: var(--surface-strong);
+  color: var(--form-type-control-color);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--form-space-control-gap);
+  cursor: pointer;
+  text-align: left;
+  overflow: hidden;
+  outline: none;
+  box-shadow: none;
+}
+
+.disabled {
+  cursor: default;
+  background: var(--surface-alt);
+  color: var(--form-type-muted-color);
+}
+
+.formattedValue {
+  width: 100%;
+  min-width: 0;
+  color: var(--form-type-control-color);
+  font-size: var(--form-type-control-size);
+  font-weight: var(--form-type-control-weight);
+  line-height: var(--form-type-control-line-height);
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.disabled .formattedValue {
+  color: var(--form-type-muted-color);
+}
+
+.iconWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--form-type-helper-color);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.nativeInputOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: var(--form-type-control-size);
+  line-height: var(--form-type-control-line-height);
+  pointer-events: auto;
+}

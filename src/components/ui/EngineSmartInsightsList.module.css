@@ -1,0 +1,90 @@
+.list {
+  display: grid;
+  gap: 12px;
+}
+
+.itemCard {
+  display: grid;
+  gap: 8px;
+}
+
+.itemHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.title,
+.groupHeaderTitle,
+.groupedRowTitle {
+  font-size: var(--guidance-type-title-size);
+  font-weight: var(--guidance-type-title-weight);
+  line-height: var(--line-height-snug);
+  color: var(--guidance-type-title-color);
+}
+
+.bodyText,
+.groupedRowText {
+  font-size: var(--guidance-type-body-size);
+  font-weight: var(--guidance-type-body-weight);
+  line-height: var(--guidance-type-line-height);
+  color: var(--guidance-type-body-color);
+}
+
+.emptyState {
+  display: grid;
+  gap: 4px;
+}
+
+.toggleButton {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.content {
+  display: grid;
+  gap: 6px;
+}
+
+.groupedCard {
+  overflow: hidden;
+}
+
+.groupToggle {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 16px;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.groupedBody {
+  display: grid;
+}
+
+.groupedRow {
+  display: grid;
+  align-items: start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--divider);
+}
+
+.groupedRowContent {
+  display: grid;
+  gap: 4px;
+}

@@ -1,0 +1,55 @@
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.copyLayout {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.eyebrow {
+  font-size: var(--type-size-app-screen-label);
+  line-height: var(--type-line-height-app-screen-label);
+  font-weight: var(--type-weight-app-screen-label);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--type-color-eyebrow);
+}
+
+.title {
+  font-size: var(--type-size-app-screen-title);
+  line-height: var(--type-line-height-app-screen-title);
+  font-weight: var(--type-weight-app-screen-title);
+  color: var(--type-color-card-title);
+}
+
+.description {
+  font-size: var(--type-size-app-screen-description);
+  line-height: var(--type-line-height-app-screen-description);
+  font-weight: var(--type-weight-body);
+  color: var(--type-color-card-body);
+}
+
+.meta {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-height: 18px;
+  flex-shrink: 0;
+  font-size: var(--type-size-app-section-meta);
+  color: var(--type-color-helper);
+}
+
+.metaEnd {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.metaStart {
+  justify-content: flex-start;
+  text-align: left;
+}

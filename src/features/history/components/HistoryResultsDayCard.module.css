@@ -1,0 +1,45 @@
+.toplineText {
+  font-size: var(--type-size-meta);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text);
+}
+
+.countText,
+.macroItem {
+  font-size: var(--type-size-meta);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-regular);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.expandedHeaderActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 0 10px;
+}
+
+.expandedInstruction {
+  font-size: var(--type-size-meta);
+  line-height: var(--line-height-snug);
+  font-weight: var(--font-weight-regular);
+  color: var(--text-muted);
+  min-width: 0;
+  flex: 1;
+  padding-right: 6px;
+}
+
+.adjustmentButton {
+  flex-shrink: 0;
+}
+
+.menuTrigger {
+  min-width: 32px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
+}

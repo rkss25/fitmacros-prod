@@ -1,0 +1,84 @@
+.page {
+  display: grid;
+  gap: var(--section-gap);
+  padding-bottom: max(var(--space-2), env(safe-area-inset-bottom, 0px));
+}
+
+.inlineNoticeInset {
+  margin-top: -4px;
+}
+
+.dismissButton {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-weight: var(--font-weight-medium);
+  padding: 0;
+}
+
+.stickyRegion {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  margin-top: -2px;
+}
+
+.stickyPanel {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0 0 8px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg) 95%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 90%, transparent) 82%,
+    transparent 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.sectionBlock {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.sections {
+  display: grid;
+  gap: var(--section-gap);
+}
+
+.resultsCard {
+  overflow: hidden;
+}
+
+.resultsDivider {
+  height: 1px;
+  background: var(--divider);
+}
+
+.resultsBody {
+  padding: 12px;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.resultsListWrap {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.resultsListWrapScrollable {
+  max-height: 596px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.resultsList {
+  display: grid;
+  gap: var(--space-2);
+}

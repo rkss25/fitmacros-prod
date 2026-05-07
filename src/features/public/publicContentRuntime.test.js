@@ -1,0 +1,52 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import {
+  clearPublicContentCache,
+  getGrowthPageContent,
+  getPublicFooterContent,
+  getPublicInfoPage,
+  getPublicInfoPageForPath,
+  getPublicPageContent,
+} from './publicContentRuntime';
+
+describe('publicContentRuntime', () => {
+  beforeEach(() => {
+    clearPublicContentCache();
+  });
+
+  it('returns cached public info pages without leaking object mutations across reads', () => {
+    const firstResult = getPublicInfoPage('about');
+    firstResult.sections[0].title = 'Changed locally';
+
+    const secondResult = getPublicInfoPage('about');
+
+    expect(secondResult.sections[0].title).toBe('Why fitmacros exists');
+  });
+
+  it('resolves public info pages by pathname', () => {
+    const result = getPublicInfoPageForPath('/support');
+
+    expect(result?.title).toBe('Support Center');
+  });
+
+  it('returns public marketing page content through the shared cache runtime', () => {
+    const result = getPublicPageContent('faq');
+
+    expect(result?.title).toBe('Frequently asked questions');
+  });
+
+  it('returns footer content through the metadata-safe cache scope', () => {
+    const footerContent = getPublicFooterContent();
+
+    expect(footerContent.companyLinks).toHaveLength(5);
+    expect(footerContent.legalLinks).toHaveLength(4);
+    expect(footerContent.socialLinks).toHaveLength(6);
+  });
+
+  it('returns growth page content safely', () => {
+    const growthPage = getGrowthPageContent('pricing');
+
+    expect(growthPage?.title).toContain('pricing');
+    expect(growthPage?.premiumPlan?.bullets?.length).toBeGreaterThan(0);
+  });
+});

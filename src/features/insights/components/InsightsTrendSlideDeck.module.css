@@ -1,0 +1,99 @@
+.section {
+  display: grid;
+  gap: var(--space-3);
+  position: relative;
+  --insights-trend-slide-min-height: auto;
+}
+
+.desktopGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: stretch;
+  grid-auto-rows: 1fr;
+}
+
+.desktopGridCell {
+  display: flex;
+  min-width: 0;
+}
+
+.carouselTrack {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-3);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: auto;
+  overscroll-behavior-x: contain;
+}
+
+.carouselTrack::-webkit-scrollbar {
+  display: none;
+}
+
+.carouselSlide {
+  display: flex;
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--insights-trend-slide-min-height);
+  scroll-snap-align: start;
+}
+
+.carouselCardFrame {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: var(--insights-trend-slide-min-height);
+}
+
+.measureTrack {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.measureSlide {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: var(--space-3);
+}
+
+.lazyPlaceholder {
+  width: 100%;
+  min-height: 200px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-soft);
+}
+
+.bulletRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.bulletButton {
+  padding: 0;
+  border: none;
+  appearance: none;
+  cursor: pointer;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-muted) 48%, transparent);
+  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.bulletButtonActive {
+  background: var(--text);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--text) 14%, transparent);
+  transform: scale(1.08);
+}

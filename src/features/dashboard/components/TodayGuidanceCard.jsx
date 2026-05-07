@@ -1,0 +1,108 @@
+import { useMemo, useState } from 'react';
+import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
+
+import Card from '../../../components/ui/Card';
+import IconButton from '../../../components/ui/IconButton';
+import AnalysisStateChip from '../../../components/ui/AnalysisStateChip';
+import styles from './TodayGuidanceCard.module.css';
+
+
+export default function TodayGuidanceCard({
+  insights = [],
+  emptyTitle = 'No today guidance yet',
+}) {
+  const safeInsights = useMemo(
+    () => (Array.isArray(insights) ? insights.filter(Boolean) : []),
+    [insights]
+  );
+  const [expanded, setExpanded] = useState(false);
+  const summary = safeInsights[0] || null;
+  const title = summary?.title || emptyTitle;
+  const statusLabel = formatStatusLabel(summary?.statusLabel);
+  const statusTone = summary?.tone || 'info';
+  const detailLines = useMemo(
+    () => buildDetailLines(safeInsights),
+    [safeInsights]
+  );
+  const detailCount = detailLines.length;
+  const detailCountLabel = detailCount === 1 ? '1 item' : `${detailCount} items`;
+  const ToggleIcon = expanded ? ChevronUp : ChevronDown;
+  const canExpand = detailCount > 0;
+
+  return (
+    <Card variant="subtle" padding="0" className={styles.card}>
+      <div className={styles.header}>
+        <span className={styles.iconWrap} aria-hidden="true">
+          <Sparkles size={30} strokeWidth={2.45} />
+        </span>
+
+        <div className={styles.copyColumn}>
+          {statusLabel || canExpand ? (
+            <div className={styles.statusRow} aria-label="Guidance summary">
+              {statusLabel ? (
+                <AnalysisStateChip
+                  label={statusLabel}
+                  statusLabel={summary?.statusLabel}
+                  tone={statusTone}
+                  borderless
+                />
+              ) : null}
+              {canExpand ? <span className={styles.countPill}>{detailCountLabel}</span> : null}
+            </div>
+          ) : null}
+          <div className={styles.title}>{title}</div>
+        </div>
+
+        {canExpand ? (
+          <IconButton
+            icon={ToggleIcon}
+            onClick={() => setExpanded((current) => !current)}
+            title={expanded ? 'Collapse guidance' : 'Expand guidance'}
+            aria-label={expanded ? 'Collapse guidance' : 'Expand guidance'}
+            aria-expanded={expanded}
+            size={18}
+            strokeWidth={2.25}
+            noPressEffect
+            variant="plain"
+            className={styles.toggleButton}
+          />
+        ) : (
+          <span aria-hidden="true" className={styles.toggleSpacer} />
+        )}
+      </div>
+
+      {expanded && canExpand ? (
+        <div className={styles.body} role="list" aria-label="Guidance details">
+          {detailLines.map((item) => (
+            <div key={item.id} className={styles.detailRow} role="listitem">
+              <div className={styles.detailText}>{item.description}</div>
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </Card>
+  );
+}
+
+function formatStatusLabel(label) {
+  const normalized = String(label || '').trim();
+
+  if (normalized.toLowerCase() === 'on track') {
+    return 'On Track';
+  }
+
+  return normalized;
+}
+
+function buildDetailLines(insights) {
+  if (!insights.length) {
+    return [];
+  }
+
+  return insights
+    .map((item, index) => ({
+      id: item.id || `guidance-detail-${index}`,
+      description: item.description || '',
+    }))
+    .filter((item) => item.description);
+}

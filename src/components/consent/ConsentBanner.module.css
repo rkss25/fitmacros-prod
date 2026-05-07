@@ -1,0 +1,33 @@
+.content {
+  display: grid;
+  gap: 12px;
+}
+
+.copyBlock {
+  display: grid;
+  gap: 4px;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--type-size-title-sm);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
+  color: var(--type-color-card-title);
+}
+
+.body {
+  margin: 0;
+  font-size: var(--type-size-body);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-regular);
+  color: var(--text-muted-ui);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+}

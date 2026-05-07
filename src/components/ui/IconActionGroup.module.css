@@ -1,0 +1,25 @@
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.actionSlot {
+  display: inline-flex;
+  align-items: center;
+}
+
+.divider {
+  width: 1px;
+  height: var(--icon-action-divider-height, 18px);
+  background: var(--divider);
+  flex: 0 0 auto;
+}
+
+.customNodeWrap,
+.buttonWrap {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}

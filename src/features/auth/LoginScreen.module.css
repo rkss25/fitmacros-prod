@@ -1,0 +1,130 @@
+.brand {
+  font-size: var(--type-size-body);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.headingStack {
+  display: grid;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  color: var(--type-color-page-title);
+  font-weight: 700;
+}
+
+.description {
+  margin: 0;
+  font-size: var(--type-size-body);
+  line-height: 1.75;
+  color: var(--type-color-page-description);
+}
+
+.notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.noticeWarn {
+  border-color: color-mix(in srgb, var(--warning, #f59e0b) 32%, var(--divider));
+  background: color-mix(in srgb, var(--warning, #f59e0b) 8%, var(--surface-soft));
+}
+
+.noticeIcon {
+  color: var(--warning, #f59e0b);
+  margin-top: 1px;
+  display: block;
+}
+
+.noticeText {
+  font-size: var(--type-size-label);
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.loginButton {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-strong);
+  color: var(--text);
+  font-size: var(--type-size-body);
+  font-weight: 600;
+  font-family: inherit;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.loginButtonBlocked {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.legal {
+  margin: 0;
+  font-size: var(--type-size-meta);
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.link {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+}
+
+.featureList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.featureItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: var(--type-size-compact);
+  line-height: 1.6;
+  color: var(--type-color-card-body);
+}
+
+.featureCheck {
+  color: var(--success);
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.actionsRow {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.googleIcon {
+  display: block;
+  flex-shrink: 0;
+}

@@ -1,0 +1,70 @@
+.field {
+  display: grid;
+  align-content: start;
+  gap: var(--form-space-field-gap);
+  min-height: auto;
+}
+
+.labelRow {
+  min-height: 14px;
+  display: flex;
+  align-items: center;
+}
+
+.labelElement {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+.labelText {
+  min-width: 0;
+  color: var(--form-type-label-color);
+  font-size: var(--form-type-label-size);
+  font-weight: var(--form-type-label-weight);
+  line-height: var(--form-type-label-line-height);
+  letter-spacing: var(--form-type-label-tracking);
+  text-transform: uppercase;
+}
+
+.controlWrap {
+  display: grid;
+}
+
+.inlineControlWrap {
+  display: flex;
+  align-items: center;
+}
+
+.control {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--divider);
+  background: var(--surface-strong);
+  color: var(--form-type-control-color);
+  outline: none;
+  box-sizing: border-box;
+  font-size: var(--form-type-control-size);
+  font-weight: var(--form-type-control-weight);
+  line-height: var(--form-type-control-line-height);
+  box-shadow: none;
+}
+
+.helperText {
+  margin: 0;
+  color: var(--form-type-helper-color);
+  font-size: var(--form-type-helper-size);
+  font-weight: var(--form-type-helper-weight);
+  line-height: var(--form-type-helper-line-height);
+}
+
+.readOnlyControl {
+  cursor: default;
+  background: var(--surface-alt);
+  border-color: var(--divider);
+  box-shadow: none;
+  -webkit-text-fill-color: var(--form-type-muted-color);
+  color: var(--form-type-muted-color);
+}

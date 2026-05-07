@@ -1,0 +1,42 @@
+.header {
+  position: relative;
+  padding-top: max(var(--safe-area-top), 0px);
+  background: transparent;
+  z-index: 2;
+}
+
+.inner {
+  min-height: 56px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.brandTitle {
+  justify-self: center;
+  font-size: var(--app-type-nav-brand-size);
+  line-height: var(--app-type-nav-brand-line-height);
+  font-weight: var(--app-type-nav-brand-weight);
+  letter-spacing: var(--app-type-nav-brand-letter-spacing);
+  color: var(--type-color-page-title);
+  text-transform: lowercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profileButton,
+.notificationButton {
+  --icon-button-size: 38px;
+  --icon-button-icon-size: 22px;
+}
+
+.profileButton {
+  justify-self: start;
+}
+
+.notificationButton {
+  justify-self: end;
+}

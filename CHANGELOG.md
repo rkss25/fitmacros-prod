@@ -1,141 +1,1027 @@
-import { Bell, Crown } from 'lucide-react';
+# fitmacros changelog
 
-import RoundIconButton from '../ui/RoundIconButton';
-import { typography } from '../../styles/typography';
-import { useSetActiveTabAction } from '../../stores/uiStore.selectors';
+## REDESIGN-HARDENING-8 — async delete result feedback and neutral toast surface
+**Date:** 2026-05-07
+**Type:** shared component refinement / visual polish / test-doc protection
 
-export default function TopNav() {
-  const setActiveTab = useSetActiveTabAction();
+### Changed
+- Added an opt-in shared async icon-action result flow for food-entry delete actions: idle minus icon, real spinner during deletion with the accent highlighter kept visible, success check with app-accent background, and failure X with shared neon red background.
+- Kept the loading state from switching to the accent background; the accent/red surfaces are used only after the async action completes.
+- Added shared neon red feedback tokens for failed action/result states.
+- Updated Today meal-entry delete actions to use the opt-in async result feedback without changing food logging business logic.
+- Simplified global toast notifications to a neutral compact surface similar to the approved solid bottom nav, with success/error color limited to the icon chip.
+- Made the bottom nav surface solid in light and dark themes and removed the glass blur treatment.
+- Moved analysis chip helpers out of the component file to clear Fast Refresh lint warnings.
+- Updated tests to protect hover-capable icon-button interactions, async result feedback, neutral toast variants, and Today delete action presentation.
 
-  return (
-    <header className="fitmacros-top-nav" style={fixedHeaderStyle} role="banner" aria-label="App header">
-      <div style={headerInnerStyle}>
-        <div style={brandWrapStyle}>
-          <div style={brandTitleStyle}>fitmacros</div>
-        </div>
+### Why
+- The approved idle delete-entry UI should stay as-is, but the async feedback sequence needs to reflect the true delete lifecycle: spinner while deleting, then check/X result after completion.
+- The universal popup should be cleaner and less heavy by avoiding full green/red toast backgrounds.
+- The transparent bottom nav did not add value and made light theme look blurry.
 
-        <div style={centerWrapStyle}>
-          <button
-            type="button"
-            onClick={() => setActiveTab('premium')}
-            data-no-press="true"
-            style={premiumButtonStyle}
-            title="Go Premium"
-            aria-label="Go Premium"
-          >
-            <span style={premiumButtonIconStyle}>
-              <Crown size={13} strokeWidth={2.3} />
-            </span>
-            <span style={premiumButtonLabelStyle}>Go Premium</span>
-          </button>
-        </div>
+### Scope
+- Shared icon-button/async-action presentation, Today delete-entry usage, universal toast presentation, bottom nav surface tokens/styles, related tests, redesign docs, and changelog only.
+- No guidance engine, dashboard engine, macro calculations, auth, onboarding, public pages, Firebase, billing, ads, or analytics changed.
 
-        <div style={rightWrapStyle}>
-          <RoundIconButton
-            icon={Bell}
-            onClick={() => setActiveTab('notifications')}
-            title="Notifications"
-            size={18}
-            strokeWidth={2.2}
-            noPressEffect
-            variant="plain"
-          />
-        </div>
-      </div>
-    </header>
-  );
-}
+### Validation
+- Validation details are recorded in the handoff response.
 
-const fixedHeaderStyle = {
-  transition: 'transform 180ms ease, opacity 180ms ease',
-  position: 'relative',
-  height: 'var(--header-offset-height)',
-  paddingTop: 'var(--safe-area-top)',
-  background: 'color-mix(in srgb, var(--chrome-surface) 92%, transparent)',
-  backdropFilter: 'blur(18px)',
-  WebkitBackdropFilter: 'blur(18px)',
-  borderBottom: '1px solid var(--border-strong)',
-  zIndex: 30,
-};
+## REDESIGN-HARDENING-7 — shared icon-button surface and hover accent highlighter controls
+**Date:** 2026-05-06  
+**Type:** shared component refinement / visual polish / test-doc protection
 
-const headerInnerStyle = {
-  maxWidth: 'var(--content-max-width)',
-  height: '100%',
-  margin: '0 auto',
-  padding:
-    '0 max(12px, var(--safe-area-right)) 0 max(12px, var(--safe-area-left))',
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
-  alignItems: 'center',
-  gap: 8,
-  boxSizing: 'border-box',
-  minWidth: 0,
-};
+### Changed
+- Removed the rejected icon-button `tone` API from the shared icon-button path.
+- Kept the old optional icon-button border customization path removed; do not restore `showBorder` or `borderColor`.
+- Added timing-based `highlight` support with `none`, `hover`, `active`, and `always`.
+- Kept `surface="none" | "hover" | "always"` so callers can decide whether the soft button background never appears, appears on interaction, or is always visible.
+- Updated Today meal-entry delete actions to use `surface="always"` and `highlight="hover"`: background visible by default, app-accent highlighter only on hover/focus.
+- Added shared `IconButton` tests and updated the dashboard test to protect the new delete-entry presentation.
+- Updated redesign docs so future passes do not restore permanent icon-button borders or tone-based delete coloring.
 
-const brandWrapStyle = {
-  minWidth: 0,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'flex-start',
-};
+### Why
+- The tone-coloring direction did not match the approved visual direction.
+- The delete-entry action needs a visible default surface for alignment, while the app-accent highlighter should appear only on hover/focus.
+- The highlighter belongs in the shared icon-button primitive and should render as a non-layout-shifting inset ring rather than a real border.
 
-const brandTitleStyle = {
-  ...typography.displayCompact,
-  fontSize: '22px',
-  lineHeight: 1,
-  textTransform: 'lowercase',
-  whiteSpace: 'nowrap',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-};
+### Scope
+- Shared icon-button primitives, Today delete-entry action presentation, related tests, redesign docs, and changelog only.
+- No guidance engine, dashboard engine, macro calculations, logging behavior, auth, onboarding, public pages, bottom nav, Firebase, billing, ads, or analytics changed.
 
-const centerWrapStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  minWidth: 0,
-};
+### Validation
+- Validation details are recorded in the handoff response.
 
-const premiumButtonStyle = {
-  minHeight: 34,
-  padding: '0 12px 0 10px',
-  borderRadius: '999px',
-  border: '1px solid rgba(201, 146, 23, 0.32)',
-  background:
-    'linear-gradient(135deg, rgba(255, 245, 200, 0.95) 0%, rgba(245, 214, 122, 0.9) 42%, rgba(211, 154, 22, 0.92) 100%)',
-  color: '#553500',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 7,
-  cursor: 'pointer',
-  boxShadow:
-    '0 8px 18px rgba(201, 146, 23, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.42)',
-  whiteSpace: 'nowrap',
-  maxWidth: '100%',
-};
+## REDESIGN-HARDENING-6 — shared guidance state chip and delete border color fix
+**Date:** 2026-05-06  
+**Type:** regression fix / shared component refinement / visual polish
 
-const premiumButtonIconStyle = {
-  width: 18,
-  height: 18,
-  borderRadius: 999,
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  background: 'rgba(255, 255, 255, 0.38)',
-  flexShrink: 0,
-};
+### Changed
+- Added a shared `AnalysisStateChip` primitive for analysis/guidance status pills.
+- Updated Today guidance to use the shared chip without a visible border, so On Track, Over, Open, and Closed resolve to distinct state colors instead of inheriting one warning/yellow treatment.
+- Updated the existing engine smart insights list to use the same shared chip mapping instead of owning separate local badge classes.
+- Restored the Today meal-entry delete button outline for alignment and tied its border color to the icon color with `currentColor`.
+- Updated tests to protect the shared chip states, Today guidance collapsed status state, and delete button border color behavior.
+- Updated redesign docs to protect the shared chip mapping and delete outline behavior.
 
-const premiumButtonLabelStyle = {
-  ...typography.button,
-  fontWeight: 'var(--font-weight-bold)',
-  color: '#553500',
-  letterSpacing: '-0.01em',
-};
+### Why
+- The Today guidance status pill had regressed to local tone styling, causing multiple statuses to look yellow instead of matching the analysis state chip treatment.
+- The delete-entry action looked misaligned once its outline was removed; keeping the outline but using the icon color preserves alignment without returning to the accent-colored border.
 
-const rightWrapStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'flex-end',
-  minWidth: 0,
-};
+### Scope
+- Shared analysis/guidance chip presentation, Today guidance presentation, Today delete-entry action presentation, related tests, redesign docs, and changelog only.
+- No guidance engine, dashboard engine, macro calculations, logging behavior, auth, onboarding, public pages, bottom nav, Firebase, billing, ads, or analytics changed.
+
+### Validation
+- Validation details are recorded in the handoff response.
+
+## REDESIGN-HARDENING-5 — Today guidance expanded-title de-dupe and delete border removal
+**Date:** 2026-05-06  
+**Type:** regression fix / visual polish / test-doc protection
+
+### Changed
+- Removed the repeated guidance title from the expanded Today guidance body while keeping the title in the card header.
+- Kept expanded Today guidance focused on detail descriptions only, with each visible detail row rendered once.
+- Kept the collapsed Today guidance status pill, item counter, and title behavior unchanged.
+- Removed the outlined border from the Today meal-entry delete action while preserving the existing delete click/loading/disabled behavior.
+- Updated the dashboard guidance test to protect against repeating the header title inside the expanded guidance body.
+- Updated redesign docs to protect title/header ownership, expanded detail de-duplication, matching item counts, and borderless Today delete-entry actions.
+
+### Why
+- Visual review showed the guidance title was duplicated after expansion because expanded rows rendered both the insight title and description.
+- The guidance header already owns the title; expanded content should contain detail copy only.
+- The delete-entry action border conflicted with the approved borderless icon-button treatment.
+
+### Scope
+- Today guidance presentation, Today meal-entry delete action presentation, stale dashboard guidance test coverage, redesign docs, and changelog only.
+- No guidance engine, dashboard engine, macro calculations, logging behavior, auth, onboarding, public pages, bottom nav, Firebase, billing, ads, or analytics changed.
+
+### Validation
+- Validation details are recorded in the handoff response.
+
+## REDESIGN-HARDENING-4 — Today guidance collapsed metadata restoration
+**Date:** 2026-05-06  
+**Type:** regression fix / test-doc protection
+
+### Changed
+- Restored the collapsed Today guidance status pill and item counter while keeping the guidance detail sentence out of the collapsed card.
+- Kept the collapsed guidance title visible as the only guidance copy in the header.
+- Kept the expanded guidance body responsible for all detail text, including the summary detail when present, with each visible detail row rendered once.
+- Updated the dashboard guidance test to protect status pill, item counter, title-only collapsed copy, and expanded detail visibility.
+- Updated redesign docs to explicitly protect status pill + item counter + title in collapsed guidance.
+
+### Why
+- The latest uploaded repo had the Today guidance detail behavior mostly correct, but the collapsed metadata had been rolled back/removed.
+- The item counter needs to match the expanded rows so future passes do not hide, duplicate, or miscount guidance details.
+
+### Scope
+- Today guidance presentation, the stale dashboard guidance test, redesign docs, and changelog only.
+- No guidance engine, dashboard engine, macro calculations, logging behavior, auth, onboarding, public-page visuals, bottom nav, Firebase, billing, ads, or analytics changed.
+
+### Validation
+- Validation details are recorded in the handoff response.
+
+## REDESIGN-HARDENING-3 — Today guidance rollback fix and cleanup prompt pass
+**Date:** 2026-05-06  
+**Type:** redesign foundation protection / repo cleanup / docs-test alignment
+
+### Changed
+- Restored the approved tidy Today guidance behavior: collapsed guidance now shows only the guidance title beside the icon and expand control.
+- Moved the summary guidance description into the expanded detail list so all guidance detail copy is visible only after expansion.
+- Updated the Today dashboard test to protect collapsed-title-only guidance behavior instead of expecting the old visible status badge.
+- Updated redesign docs so the protected guidance rule and next recommended action match the current implementation direction.
+- Removed the verified-unused `RoundIconButton` compatibility wrapper after confirming it had no imports or route/test/script references.
+
+### Why
+- The previous hardening pass accidentally reintroduced the first guidance detail line outside the expanded view, which made the card feel duplicated and less tidy.
+- The repo-cleanup prompt calls for removing only verified-unused clutter without changing behavior or broadening scope.
+
+### Scope
+- Today guidance presentation, one stale dashboard test expectation, redesign docs, changelog, and one verified-unused wrapper deletion only.
+- No guidance engine, dashboard engine, macro calculations, logging behavior, auth, Firebase, billing, ads, analytics, or public-page visuals changed.
+
+### Validation
+- Validation details are recorded in the handoff response.
+
+## REDESIGN-HARDENING-2 — shared shell CSS ownership and stale test cleanup
+**Date:** 2026-05-06  
+**Type:** design-system hardening / shared primitive cleanup / test-doc protection
+
+### Changed
+- Moved authenticated `AppShell` static layout, background, color, and sizing styles from JSX into `AppShell.module.css`.
+- Moved authenticated `ContentFrame` static scroll/container styles from JSX into `ContentFrame.module.css` and removed the stray file-delivery comment.
+- Moved shared `IconButton` static visual styling into `IconButton.module.css`, keeping JSX responsible for semantics, state attributes, ARIA, and runtime CSS variables only.
+- Updated the stale direct-onboarding refresh test to protect the current no-extra-loader onboarding refresh behavior once an incomplete profile is confirmed.
+- Updated stale dashboard guidance and Insights chart-color tests to protect the current approved guidance/status and macro color token behavior.
+- Updated redesign docs so Phase 0 is no longer described as both completed and in progress, and marked Phase 1 shared-shell work as started.
+
+### Why
+- The previous hardening pass created the typography foundation, but shared shell/layout/icon primitives still owned static design in JSX.
+- Uploaded validation showed three failing tests caused by stale expectations after the approved onboarding refresh, Today guidance, and chart-token behavior.
+
+### Scope
+- Shared layout/style ownership, icon-only button styling ownership, stale test expectations, and docs only.
+- No Firebase, billing, ads logic, analytics, macro calculations, dashboard engine logic, guidance engine logic, food-entry write behavior, public-page visuals, or screen redesign changed.
+
+### Validation
+- Local validation in this environment was limited by unavailable installed dependencies after upload extraction.
+- Final validation details are recorded in the handoff response.
+
+## REDESIGN-HARDENING-1 — authenticated typography and Today foundation cleanup
+**Date:** 2026-05-06  
+**Type:** design-system hardening / typography foundation / repo cleanup / test-doc protection
+
+### Changed
+- Added shared authenticated typography role tokens derived from the approved Onboarding + Today UI instead of introducing a new type scale.
+- Migrated approved Onboarding typography, Today hero typography, Today guidance typography, Today meal-card typography, and authenticated top-nav brand typography toward shared authenticated roles.
+- Updated shared `IconButton` with CSS-variable sizing/color hooks so onboarding back behavior can be reused without local button implementations.
+- Replaced the onboarding back action with the shared `IconButton` path while preserving the existing visual behavior.
+- Rendered the Today guidance collapsed description and aligned the expanded-count pill with the actual visible expanded detail items.
+- Removed the nested `role="banner"` landmark from authenticated `TopNav` because it renders inside the app `<main>`.
+- Decoupled shared `AdSlot` radius from the old Today-specific `--today-card-radius` token.
+- Removed verified-unused old dashboard presentation components that could confuse future rollback work.
+- Updated the dashboard test expectation to protect the current grouped meal-category logged-food design.
+- Updated redesign docs to record separate public/authenticated typography ownership and the approved Onboarding + Today foundation.
+
+### Why
+- Onboarding and Today are the approved foundation for authenticated screens, but typography and icon-button behavior still had repeated local values that could drift during later screen migrations.
+- Shared components should not depend on Today-specific tokens, and tests/docs should protect the current redesign rather than old dashboard labels.
+
+### Scope
+- Authenticated typography ownership, shared icon-only button behavior, Today presentation cleanup, stale dashboard component removal, docs, and tests only.
+- No auth, onboarding persistence, Firebase, billing, ads logic, analytics, macro calculations, dashboard engine logic, guidance engine logic, food-entry write behavior, routing, or public-page visual redesign changed.
+
+### Validation
+- `npm run lint:typography` passed.
+- `npm run lint:typography:contrast` passed.
+- `npm run readiness:style-ownership` completed as an informational inventory.
+- `npm test` could not run because uploaded repo dependencies are not installed (`vitest: not found`).
+- `npm run lint` could not run because uploaded repo dependencies are not installed (`eslint` package not found).
+- `npm run build` could not run because uploaded repo dependencies are not installed (`vite: not found`).
+
+## TODAY-REDESIGN-3 — Today visual refinement and shared icon-button behavior
+**Date:** 2026-05-05  
+**Type:** visual refinement / shared UI primitive / Today screen composition
+
+### Changed
+- Updated shared `IconButton` behavior to match the approved onboarding back-button treatment: transparent by default, neutral hover/press surface, no green hover background, and green only for active/meaningful states.
+- Replaced the top-nav profile/avatar treatment with a Lucide user icon and reused the shared icon-button primitive for profile and notifications.
+- Aligned Today calories with the existing metric color system by using `--macro-kcal` for calorie/kcal chart accents while keeping protein, carbs, and fat on their semantic macro colors.
+- Standardized Today hero, guidance, and meal-category card corners to the same medium radius and removed visible card borders in the touched Today scope.
+- Changed Today logged foods to a single vertical meal-category stack on desktop and mobile instead of a two-column desktop grid.
+- Updated Today meal display icons to use larger, bolder, semantic Lucide icons without icon backgrounds or borders.
+
+### Why
+- The first Today pass followed the major layout direction but still had inconsistent card edges, bordered icon containers, a two-column logged-food layout on desktop, and calorie color usage that did not follow the existing metric tokens.
+- Icon-only button behavior belongs in the shared `IconButton` primitive so top nav and Today actions do not keep separate local button behavior.
+
+### Scope
+- Shared icon-button visual behavior and Today visual refinement only.
+- No auth, loaders, routing, onboarding flow, Firebase, billing, ads, analytics, macro calculations, or logging write behavior changed.
+
+### Validation
+- `node --check src/components/ui/sharedButtonStyles.js` passed.
+- `node --check src/features/dashboard/lib/chartTheme.js` passed.
+- `node --check src/features/dashboard/lib/dashboardViewModel.js` passed.
+- JSX `node --check` could not be used because Node does not parse `.jsx` files directly in this repo setup.
+
+## TODAY-REDESIGN-2 — daily coach and meal-category logged foods pass
+**Date:** 2026-05-05  
+**Type:** visual redesign / Today screen composition / dashboard presentation model
+
+### Changed
+- Redesigned the authenticated Today follow-up area around an expandable daily coach card and meal-category logged-food cards.
+- Added dashboard view-model grouping for Breakfast, Lunch, Dinner, and Snack totals while preserving existing log row, sort, collapse, and delete behavior.
+- Refined the Today hero rings, authenticated top nav buttons, and floating bottom nav styling for the approved neutral foundation with green used only as functional accent.
+
+### Why
+- The Today screen needed to move away from generic admin-like `GUIDANCE` and `ENTRIES` blocks and toward the approved Nutrio-inspired hierarchy.
+- Meal grouping belongs in the dashboard presentation model so the screen markup stays reviewable and does not duplicate category/totals logic inside JSX.
+
+### Scope
+- Today visual composition, feature-level Today presentation components, and dashboard view-model grouping only.
+- No auth, loaders, routing, onboarding, logging writes, macro calculation, billing, Firebase, ads, analytics, or public pages changed.
+
+### Validation
+- `node --check src/features/dashboard/lib/dashboardViewModel.js` passed.
+- `node --check src/features/dashboard/lib/dashboardViewModel.test.js` passed.
+- `node ./scripts/check-generated-artifacts.mjs` passed.
+- `node ./scripts/check-style-ownership.mjs` passed as an informational inventory.
+- `node ./scripts/check-typography-guardrails.mjs` passed.
+- `node ./scripts/check-typography-contrast.mjs` passed.
+- Relevant Vitest and ESLint commands could not run because dependencies are not installed in the uploaded repo (`vitest` and `eslint` not found).
+
+
+## TODAY-REDESIGN-1 — reference-led Today hero and app chrome first pass
+**Date:** 2026-05-05  
+**Type:** visual redesign / app shell / Today screen composition / engine presentation estimate
+
+### Changed
+- Reworked authenticated top navigation into a scrollable content header with profile, centered fitmacros wordmark, and notification actions.
+- Reworked bottom navigation into a fixed floating translucent/blurred surface instead of a full-width bar.
+- Removed the visible active bottom-nav tile background; active nav now uses green icon/text only.
+- Added a reference-led Today hero card with centered current date, eaten calories, calorie-left ring, estimated burned calories, and protein/carbs/fat rings.
+- Removed the old separate Today macro split/highlight card from the first layout pass.
+- Added an engine-owned, read-only active burn estimate for presentation until real activity tracking exists.
+- Reconfirmed neutral dark/light foundation tokens and green action/highlight accent ownership for this Today pass.
+- Updated redesign docs with the Today reference layout and nav rules.
+
+### Why
+- The Today screen needs to follow the provided Nutrio-style layout reference before deeper guidance/logged-food redesign work continues.
+- Top/bottom app chrome should feel more modern and less like rigid desktop bars.
+- Burned calories are not supported by activity tracking yet, so the Today hero needs a safe presentation-only engine estimate without writing new data.
+
+### Scope
+- Today visual composition, app chrome styling, and read-only engine presentation estimate only.
+- No auth, loader behavior, routing decisions, onboarding flow, logging writes, macro target persistence, billing, Firebase schema/rules, ads, analytics, public pages, or dashboard entry logic changed.
+
+### Validation
+- `node --check src/core/engine/presentation/presentation.js` passed.
+- `node --check src/core/engine/indexPublic.js` passed.
+- `node --check src/features/dashboard/lib/dashboardViewModel.js` passed.
+- `node --check src/components/ui/sharedButtonStyles.js` passed.
+- Full Vitest/ESLint/build could not run because dependencies are not installed in this uploaded repo.
+
+## AUTH-LOADER-2 — confirmed-profile auth loader cleanup
+**Date:** 2026-05-03  
+**Type:** auth UX / startup loader fix / cleanup
+
+### Changed
+- Removed the login phase/session-storage loader transition system from `App.jsx`.
+- Removed route-based onboarding loader detection so `/onboarding` is never treated as proof that a user needs onboarding.
+- Added auth bootstrap profile state to `authStore` so loader copy can be based on the real user document returned by `ensureUserProfileBootstrap`.
+- Kept popup sign-in on the public login screen while the Google popup is open, then showed `Logging in...` only after popup auth enters the real app handoff.
+- Showed `Initiating onboarding...` only after the bootstrap/profile result confirms a brand-new or incomplete-onboarding user.
+- Kept completed users on neutral startup copy during profile loading so they do not see onboarding copy.
+- Removed unused `googleAuthSucceeded` event wiring and stale login loader helper exports.
+
+### Why
+- Onboarded users were seeing `Initiating onboarding...` because the previous loader resolver used temporary route state as an onboarding signal.
+- Brand-new users needed onboarding-specific copy only after the app had real profile/bootstrap evidence, not from a fake timer or route guess.
+- Multiple loader owners were competing, which caused `Preparing fitmacros...` to override the intended auth/onboarding copy.
+
+### Scope
+- Auth startup loader state/copy only.
+- No onboarding form logic, macro calculations, billing, daily log, Firestore schema, dashboard, public pages, ads, analytics, or visual redesign changes.
+
+### Validation
+- `node --check src/app/authLoaderMessages.js` passed.
+- `node --check src/stores/authStore.js` passed.
+- `node --check src/stores/authStore.selectors.js` passed.
+- `node --check src/lib/stores/storeEvents.js` passed.
+- Full Vitest/ESLint validation could not run in this container because dependencies are not installed.
+
+## AUTH-LOADER-1 — real Google auth handoff loader stabilization
+**Date:** 2026-05-03  
+**Type:** auth UX / bootstrap loader fix
+
+### Changed
+- Started the login handoff loader from the real Firebase authenticated-user event during popup sign-in, instead of waiting only for the Google popup promise to resolve.
+- Kept first-time users on `Logging in...` during actual profile creation/app bootstrap, then handed off to `Initiating onboarding...` once bootstrap resolves to onboarding.
+- Kept completed users on the login-specific loader during bootstrap and handed off to `Opening fitmacros...` before the app shell renders.
+- Removed the onboarding-refresh loader suppression that could create a blank gap between startup loader phases.
+- Added auth transition coverage for the first-time user popup-auth handoff and updated loader-message tests for the expanded lifecycle phases.
+
+### Why
+- First-time users could appear stuck on the login page after the Google popup closed because profile bootstrap could run before the existing popup-success event reached the app-level loader.
+- Refreshes could show loader/blank/loader because startup loading and app bootstrap were visually split by a suppressed loading branch.
+- The loader copy needed to reflect real lifecycle stages without reverting to arbitrary fake delay sequencing.
+
+### Scope
+- Auth loader state and copy only.
+- No onboarding form logic, macro calculations, billing, daily log, routing schema, Firestore write shape, dashboard, public page, ads, analytics, or visual redesign changes.
+
+### Validation
+- `npm test -- --run src/app/authLoaderMessages.test.js src/app/App.authTransitions.test.jsx` passed.
+- `node ./scripts/run-eslint.mjs src/app/App.jsx src/app/authLoaderMessages.js src/stores/authStore.js src/app/App.authTransitions.test.jsx src/app/authLoaderMessages.test.js` passed.
+- Full `npm test` was attempted twice, but the full suite timed out in this container before producing per-test output.
+- Full `npm run lint` was attempted twice, but the repo-wide lint run timed out in this container before producing per-file output.
+
+## REDESIGN-FOUNDATION-1 — universal token ownership for approved onboarding visuals
+**Date:** 2026-05-01  
+**Type:** design-system foundation / onboarding visual ownership cleanup / redesign requirements
+
+### Changed
+- Promoted the approved onboarding/app visual language out of onboarding-owned tokens and into universal app/theme tokens in `src/styles/tokens.css`.
+- Updated onboarding layout, shared onboarding CSS, precision ruler styling, stat blocks, welcome highlights, recommended-plan mini stats, shared fullscreen loader, authenticated shell, and content frame to consume universal tokens directly.
+- Removed onboarding token aliases instead of keeping a compatibility layer.
+- Kept the current approved onboarding visual design unchanged while correcting style ownership.
+- Replaced the welcome `Start / Clean` icon with `Sparkles` while preserving the existing mini-card structure.
+- Added a strict reference-led redesign requirements document for future screen-by-screen redesign work with product-owner sample images.
+- Updated current-state redesign docs to clarify that onboarding is a consumer of the universal theme, not the owner of it.
+
+### Why
+- The redesign foundation must be app-wide and easy to retheme later from one universal design system.
+- Onboarding was the first approved visual implementation area, but reusable background, accent, typography, icon, loader, card, and progress treatments belong at the universal token/shared primitive layer.
+- Future redesign packages need strict guardrails so screen-by-screen visual changes do not create fragmented styling or accidental business-logic regressions.
+
+### Scope
+- Styling ownership migration only.
+- Current approved onboarding visuals preserved.
+- Documentation and redesign requirement update included.
+- No onboarding save flow, routing, Firestore schema, macro calculation, dashboard, quick log, history, insights, projection, billing, ads, analytics, auto-log behavior, or public page redesign changes.
+
+### Validation
+- `node ./scripts/check-generated-artifacts.mjs` passed.
+- `node ./scripts/check-style-ownership.mjs` passed as informational inventory.
+- `node ./scripts/check-typography-guardrails.mjs` passed.
+- `node ./scripts/check-typography-contrast.mjs` passed.
+- `npm run test` could not run because repo dependencies are not installed in this container; `vitest` was not found.
+- `npm run lint` could not run because repo dependencies are not installed in this container; `eslint` could not be resolved.
+- `npm run build` could not complete in this container because dependency installation is unavailable; it timed out after starting the SEO generation/build chain.
+
+## ONBOARDING-POLISH-11 — branded onboarding exit and strict auto-log gate
+**Date:** 2026-04-30  
+**Type:** onboarding UX polish / auto-log runtime guard / theme foundation
+
+### Changed
+- Restyled the existing shared loading animation to use the approved green accent and dark app background tokens.
+- Made fullscreen loader copy configurable so incomplete users transition from `Logging in...` to `Initiating onboarding...`, while completed users transition to `Opening fitmacros...`.
+- Added a short `Opening fitmacros...` transition after tapping **Enter fitmacros** before hydrating the completed profile into the app shell.
+- Reworked the welcome step into a more polished completion screen with a branded fitmacros panel and setup highlights.
+- Started the app-theme migration through shared dark surface tokens and authenticated shell background/font inheritance.
+- Restored strict auto-log gating: reconciliation now requires completed onboarding, premium access, and at least one enabled recurring template before it can run.
+- Added a store-level auto-log guard so direct reconciliation calls also no-op without premium access or enabled recurring templates and do not write `autoLog` checkpoints.
+
+### Why
+- The welcome screen is already post-save confirmation, so it should feel like a finished onboarding completion moment.
+- The login and onboarding-exit transitions should reuse the existing loading animation while matching the new onboarding visual language.
+- A brand-new free user has no premium entitlement and no recurring templates, so auto-log should not trigger, write checkpoints, or flood the console.
+
+### Scope
+- Shared loader styling/copy only; no new spinner or new loading primitive.
+- Onboarding welcome/exit polish only; no change to macro calculations or step flow.
+- Auto-log runtime gating only; no template, billing, daily-log entry, dashboard, quick log, history, insights, projection, ads, analytics, or public page logic changes.
+- Shared app surface token migration only; no page-specific redesign pass.
+
+### Validation
+- Pending full npm validation after delivery package is applied in the user environment.
+
+## ONBOARDING-POLISH-10 — onboarding completion and auto-log checkpoint stabilization
+**Date:** 2026-04-30  
+**Type:** onboarding save completion / auto-log permission fix
+
+### Changed
+- Persisted `onboardingCompleted: true` as part of the successful recommended-plan save before showing the welcome screen.
+- Kept the welcome screen in the active onboarding session by deferring local profile hydration until the user taps **Enter fitmacros**.
+- Prevented global auto-log reconciliation from running while onboarding is incomplete.
+- Added the missing narrow Firestore rule patch for owner-owned `autoLog` checkpoint updates.
+- Kept auto-log checkpoint writes restricted to `autoLog`, `schemaVersion`, `writeScope`, and `updatedAt`.
+
+### Why
+- The welcome screen is post-save confirmation; by that point the user's profile, macro target, onboarding record, and completion status should already be persisted.
+- Auto-log reconciliation was running during the onboarding/welcome phase and repeatedly attempted `user_auto_log` root patches before the app was fully entered.
+- The published rules allowed profile, active target, and onboarding completion patches, but they did not yet allow the existing `saveUserAutoLogState()` write shape.
+
+### Scope
+- Onboarding completion timing.
+- App bootstrap auto-log gating.
+- Narrow user-root auto-log patch permission.
+- No onboarding visual redesign, macro calculation changes, dashboard redesign, quick log, history, insights, projection, public pages, billing, ads, analytics, or unrelated Firebase logic.
+
+### Validation
+- Pending full npm validation in this delivery package.
+
+
+## ONBOARDING-POLISH-9 — clean-database onboarding save repair
+**Date:** 2026-04-30  
+**Type:** onboarding save fix / test stabilization
+
+### Changed
+- Stopped writing the optional root `autoLog` block during clean user bootstrap and fresh canonical profile creates.
+- Preserved existing valid `autoLog` state on later canonical user writes so auto-log checkpoints are not lost for established users.
+- Kept `/onboarding` route isolation from ONBOARDING-POLISH-8 and updated the affected route tests to match the new onboarding route contract.
+- Replaced the dev diagnostic `console.info` with an allowed warning-only diagnostic path so lint no longer fails.
+- Mocked the profile repository in the onboarding screen unit test so it no longer imports Firebase runtime config without test env variables.
+
+### Why
+- The live diagnostic run proved the save blocker is a clean-database create at `/users/{uid}`: auth uid and path uid match, the project id is correct, the document does not exist, and Firestore rejects the first bootstrap create.
+- The rejected clean create included the optional `autoLog` map even before auto-log state is needed. Since `autoLog` is optional in the rules, the smallest safe repair is to omit it from initial onboarding/bootstrap writes and only preserve it when an existing valid value already exists.
+- The routing tests were still asserting the old behavior that kept deep-link URLs such as `/history` while rendering onboarding. The redesign contract is now `/onboarding` until setup is complete.
+
+### Scope
+- User-root onboarding/bootstrap payload shape only.
+- Existing route diagnostics and onboarding route isolation only.
+- Test updates for the touched route/onboarding scope only.
+- No dashboard, quick log, history, insights, projection, public page, billing, ads, analytics, macro calculation, onboarding visual redesign, or Firestore rule weakening.
+
+### Validation
+- `node --check src/lib/firebase/securityContract.js` passed.
+- `node --check src/lib/firebase/profileRepo.js` passed.
+- `node --check src/lib/hooks/useRouteResolution.js` passed.
+- `node --check src/lib/hooks/useRouteResolution.test.js` passed.
+- `node --check src/lib/firebase/securityContract.test.js` passed.
+- Full npm validation could not be completed in this container because dependency installation timed out before `node_modules` was fully created.
+
+## ONBOARDING-POLISH-8 — onboarding route isolation and save diagnostics
+**Date:** 2026-04-30  
+**Type:** onboarding routing fix / Firestore diagnostic hardening
+
+### Changed
+- Routed authenticated users with incomplete onboarding to the dedicated `/onboarding` URL instead of allowing onboarding to render under `/today`.
+- Kept onboarded users on normal app routes and redirects `/onboarding` back to the dashboard once onboarding is complete.
+- Added safe, non-sensitive diagnostics around user-root Firestore bootstrap/profile/completion writes so the next failing browser run exposes auth uid, path uid, project id, document existence, payload keys, write scope, and error code/message.
+
+### Why
+- Onboarding was being shown as a render state inside the authenticated app shell while the browser URL had already moved to `/today`. The redesign flow needs onboarding to be a real route until completion.
+- The clean Firestore database test removed the legacy malformed document theory. The remaining `save_user_profile` denial must now be diagnosed from the actual runtime auth/path/payload context rather than by further loosening rules.
+
+### Scope
+- Authenticated route resolution for incomplete onboarding users.
+- Safe Firestore user-root diagnostics only.
+- No onboarding redesign, macro calculation, dashboard, quick log, history, insights, projection, public page, billing, ads, analytics, or unrelated Firebase logic changed.
+
+### Validation
+- Static syntax was checked on touched files with bounded `node --check` where the container allowed it.
+- Delivery archive integrity was verified with `unzip -t`.
+
+## ONBOARDING-POLISH-7 — stale legacy uid onboarding save repair
+**Date:** 2026-04-30  
+**Type:** onboarding save fix / Firestore schema repair
+
+### Changed
+- Updated canonical `users/{uid}` writes so the persisted root `uid` is always rebuilt from the authenticated/path uid instead of preserving a stale legacy root `uid` value.
+- Clamped canonical root `email`, `displayName`, and `photoURL` values to the same maximum lengths enforced by Firestore rules so malformed legacy text values are not preserved into onboarding saves.
+- Relaxed only the legacy compatibility patch metadata check so owner-safe profile, active-target, and onboarding-completion patches are not blocked by an already-malformed root `uid` field that the patch is not changing.
+- Added rules/client coverage for stale legacy root uid recovery.
+
+### Why
+- The remaining recommended-plan save failure can still happen before target saving: `save_user_profile` builds a rules-safe document, but if an existing legacy `users/{uid}` document contains a non-empty stale `uid` or over-limit root text field, the canonical write preserves that invalid value and strict rules reject the final document.
+- The fallback patch was also still checking the final legacy `uid` value even though the patch did not change `uid`, so the fallback could not recover from that specific malformed legacy root.
+
+### Scope
+- User-root onboarding save contract only.
+- Firestore compatibility rule metadata only.
+- No onboarding visual redesign, macro calculation, dashboard, quick log, history, insights, projection, public page, billing, ads, analytics, or unrelated Firebase logic changed.
+
+### Validation
+- `node --check src/lib/firebase/securityContract.js` passed.
+- `node --check src/lib/firebase/securityContract.test.js` passed.
+- `node --check tests/firestore/firestore.rules.test.js` passed.
+- `node -e "import('./src/lib/firebase/securityContract.js')"` passed.
+- Full npm/browser validation could not be completed in this container because `npm ci` repeatedly failed at the container level before dependency installation.
+
+## ONBOARDING-POLISH-6 — legacy-safe onboarding save fallback
+**Date:** 2026-04-30  
+**Type:** onboarding save fix / Firestore rules compatibility
+
+### Changed
+- Added narrow owner-only Firestore update validators for `profile`, `activeTarget`, and `onboardingCompleted` user-root patches.
+- Kept the canonical full user-document write as the primary save path, then added a permission-denied-only fallback patch for legacy malformed `users/{uid}` documents.
+- Added Firestore rules coverage for legacy malformed user documents so profile, active-target, and onboarding completion patches can proceed without allowing protected-field smuggling.
+- Adjusted the onboarding ruler center marker so it ends at the ruler tick baseline instead of extending below it toward the numeric label area.
+
+### Why
+- The recommended-plan save path can still fail on existing legacy user-root documents because strict full-document validation is evaluated against the final `users/{uid}` shape. A malformed legacy root can cause the profile write to be denied, which makes the onboarding screen show `Profile could not be saved`.
+- The fallback is intentionally narrow: it only runs after a permission-denied canonical write on an existing user document, and the rules only allow the specific owner-owned onboarding/profile/active-target fields needed by this flow.
+
+### Scope
+- Onboarding save compatibility for `users/{uid}` profile, active-target, and completion writes.
+- Firestore rules and rules tests for the same compatibility path.
+- Onboarding ruler center marker length only.
+- No dashboard, quick log, history, insights, projection, public pages, billing, ads, analytics, domain calculations, macro recommendation logic, or onboarding visual redesign changes.
+
+### Validation
+- `npm ci --ignore-scripts --no-audit --no-fund` passed.
+- `node --check src/lib/firebase/profileRepo.js` passed.
+- `node --check src/lib/firebase/targetRepo.js` passed.
+- `node --check tests/firestore/firestore.rules.test.js` passed.
+- `node -e "import('./src/lib/firebase/securityContract.js')"` passed.
+- `npx eslint src/lib/firebase/profileRepo.js src/lib/firebase/targetRepo.js tests/firestore/firestore.rules.test.js` passed.
+- `VITE_FIREBASE_* dummy env npx vitest run src/features/profile/OnboardingFlowScreen.test.jsx src/stores/onboardingGate.integration.test.js --exclude tests/firestore/**` passed with 3 tests. Firebase Auth emitted an existing test-environment internal assertion warning, but the suite passed.
+- `node ./scripts/check-generated-artifacts.mjs` passed.
+- `node ./scripts/check-style-ownership.mjs` passed as informational inventory.
+- `node ./scripts/check-typography-guardrails.mjs` passed.
+- `node ./scripts/check-typography-contrast.mjs` passed.
+- `VITE_FIREBASE_* dummy env npm run build` passed, including SEO prerender and validation.
+- `npm run test:rules` could not run because the Firebase CLI is not installed in this container (`firebase: not found`).
+
+## ONBOARDING-POLISH-5 — legacy user repair rule and onboarding save cleanup
+**Date:** 2026-04-30  
+**Type:** onboarding save fix / Firestore rules compatibility
+
+### Changed
+- Updated Firestore user update rules to allow a client-owned canonical user write to repair missing or invalid legacy `createdAt` metadata while still preserving valid existing `createdAt` timestamps.
+- Hardened profile and active-target user-root writes so invalid/missing existing `createdAt` values are replaced with `serverTimestamp()` during the repair write.
+- Suppressed the global loading overlay during incomplete onboarding so the onboarding saving screen is the only saving loader shown.
+- Extended the onboarding ruler center marker further down to meet the ruler baseline more clearly.
+
+### Why
+- The save failure persisted because an existing malformed/legacy `users/{uid}` document can fail the strict update rule before the canonical user document can repair it. The old rule required `request.resource.data.createdAt == resource.data.createdAt`, which blocks repair when `resource.data.createdAt` is missing or not a timestamp.
+- The onboarding saving screen should not visually stack with the global feedback loader.
+
+### Scope
+- Firestore user update rule compatibility for legacy user document repair.
+- Firebase profile/target write helpers.
+- Authenticated app feedback-layer loading suppression during onboarding.
+- Onboarding ruler center marker length only.
+- No dashboard, quick log, history, insights, projection, public pages, billing, ads, analytics, domain calculations, or macro recommendation logic changed.
+
+### Validation
+- Source-level review completed for touched Firestore rule and onboarding/Firebase write files.
+- `firestore.rules` now keeps valid `createdAt` immutable but allows repair when the existing user document has missing/non-timestamp `createdAt`.
+
+## ONBOARDING-POLISH-4 — save transition and Firestore canonical user writes
+**Date:** 2026-04-29  
+**Type:** onboarding fix / Firestore rules compatibility
+
+### Changed
+- Extended the onboarding ruler center marker so it reaches the ruler baseline without touching the numeric value.
+- Added an internal `savingPlan` onboarding step so recommended-plan saving uses the onboarding loader screen instead of the global feedback loader overlay.
+- On save success, the flow advances to the welcome page; on save failure, the flow returns to the recommended-plan page with error feedback.
+- Changed profile, onboarding completion, and active-target projection writes to write canonical rules-safe user documents instead of relying on partial merge patches.
+- Canonical user writes preserve allowed root data, sanitize preferences/auto-log, preserve `createdAt` on updates, and remove legacy/protected root fields from the client write shape.
+
+### Why
+- The strict Firestore rules validate the final root `users/{uid}` document on every create/update. Partial merge patches can still fail when the existing user document is missing required root fields or contains legacy disallowed fields.
+- The previous save loader also stacked the global feedback loader on top of the onboarding saving screen.
+
+### Scope
+- Onboarding save transition and Firebase user/target write contracts only.
+- No dashboard, quick log, history, insights, projection, public pages, billing, ads, analytics, Firebase rules, or domain calculation changes.
+
+### Validation
+- `node -e "import('./src/lib/firebase/securityContract.js')"` passed.
+- `node ./scripts/check-generated-artifacts.mjs` passed.
+- `node ./scripts/check-style-ownership.mjs` passed.
+- `node ./scripts/check-typography-guardrails.mjs` passed.
+- `node ./scripts/check-typography-contrast.mjs` passed.
+- Full lint/test/build could not run because repo dependencies are not installed in this container.
+
+## ONBOARDING-POLISH-3 — recommended save rule fix and centralized accent token
+**Date:** 2026-04-30  
+**Type:** onboarding bug fix / token cleanup
+
+### Changed
+- Fixed the recommended-plan save path by adding the required root user schema metadata to the active-target projection patch written during target save.
+- Updated the dynamic default birthday to `15 Jun` of `currentYear - 26`, so the date reel starts with a visually centered, age-realistic default without hardcoding a static year.
+- Kept the centered ruler's major label visible when the selected marker lands exactly on the same value.
+- Earlier package centralized the onboarding green accent locally; this has now been superseded by universal `--color-brand-accent` ownership.
+
+### Why
+- Firestore rules validate the nested `activeTarget` schema and the root user document schema during user document writes. The active-target patch needs root schema metadata as part of the same merge so the write remains compliant with the strict user document contract.
+- Product-owner validation confirmed the onboarding visual system is close; the remaining work was a save-path bug and a maintainable accent-token cleanup.
+
+### Scope
+- Onboarding runtime defaults and ruler presentation.
+- Firebase client security-contract payload construction for active-target projection writes.
+- Global token mapping for the onboarding accent color.
+- Documentation/status updates.
+- No dashboard, quick log, history, insights, projection, public pages, billing, ads, auth, analytics, Firebase rules, stores, or domain calculation changes.
+
+### Validation
+- `npx eslint` passed for touched JS files.
+- `node ./scripts/check-generated-artifacts.mjs` passed.
+- `node ./scripts/check-style-ownership.mjs` passed as informational inventory.
+- `node ./scripts/check-typography-guardrails.mjs` passed.
+- `node ./scripts/check-typography-contrast.mjs` passed.
+- Targeted `OnboardingFlowScreen.test.jsx` passed with dummy Firebase env values.
+- `npm run build` passed with dummy Firebase env values.
+
+## ONBOARDING-POLISH-2 — birthday, ruler label, goal inference, and save recovery
+**Date:** 2026-04-29  
+**Type:** onboarding polish / bug fix
+
+### Changed
+- Updated the dynamic default birthday to use `15 Jun` of `currentYear - 26`, keeping the birthday reel visually centered while avoiding hardcoded years.
+- Kept ruler value labels visible when the selected center marker lands exactly on a major tick label.
+- Added intelligent goal inference from current weight versus target weight:
+  - target lower than current = lose weight
+  - target higher than current = gain weight
+  - near-equal target = maintain weight
+- Made onboarding profile bootstrap non-blocking when the user document already exists and Firestore rejects a duplicate bootstrap write; the normal profile/target save remains the source of truth.
+- Removed `preventDefault()` from the birthday reel wheel handler to avoid passive-listener console errors.
+
+### Why
+- User validation showed the birthday reel was visually close but should default to a more centered aesthetic date.
+- The center ruler marker was hiding the label when the selected value matched a major tick.
+- The goal step should feel smarter by reflecting the current/target weight relationship.
+- Step 9 could fail before reaching the welcome page due to a nonessential bootstrap write error.
+
+### Scope
+- Onboarding flow/runtime only.
+- No dashboard, quick log, history, insights, projection, public pages, billing, ads, auth, analytics, Firebase rules, stores, or domain calculation changes.
+
+### Validation
+- `node ./scripts/check-generated-artifacts.mjs` passed.
+- `node ./scripts/check-style-ownership.mjs` passed.
+- `node ./scripts/check-typography-guardrails.mjs` passed.
+- `node ./scripts/check-typography-contrast.mjs` passed.
+- Full npm lint/test/build was not run in this container because local dependencies are not installed.
+
+This root changelog tracks current cleanup and redesign-reset work after the documentation reset. Historical implementation history may still exist under `CHANGELOG.md` until it is reviewed and migrated or archived.
+
+## ONBOARDING-SIMPLE-2 — fixed shell and final onboarding polish
+**Date:** 2026-04-30  
+**Type:** onboarding UX polish / responsive shell refinement
+
+### Changed
+- Converted onboarding to a fixed top navigation + scrollable middle content + fixed bottom CTA shell.
+- Added a down-arrow scroll hint that appears only when the middle content has hidden content below and disappears when the content bottom is reached.
+- Reduced vertical gap between the top progress navigation and the question block.
+- Added dynamic default birthday handling: June 15 of current year minus 26 years.
+- Updated height/weight unit active state to use a filled green pill instead of a green outline inside the unit toggle.
+- Changed the recommended-plan CTA label from `Use recommended` to `Continue`.
+- Preserved ruler labels and existing ruler behavior.
+- Updated recommended-plan macro icons to use the existing app macro color roles: `--macro-kcal`, `--macro-protein`, `--macro-carbs`, and `--macro-fat`.
+
+### Why
+- Product-owner review confirmed the simplified onboarding direction is now close to approved; this package addresses final spacing, scrolling, default birthday, unit-toggle, CTA-label, and macro-color consistency issues.
+
+### Scope
+- Onboarding layout, onboarding shared styles, onboarding defaults, recommended-plan presentation, and current-state docs only.
+- No dashboard, quick log, history, insights, projection, public pages, billing, auth, ads, analytics, Firebase schema/rules, or domain calculation changes.
+
+### Validation
+- `node ./scripts/check-generated-artifacts.mjs` passed.
+- `node ./scripts/check-style-ownership.mjs` passed as informational inventory.
+- `node ./scripts/check-typography-guardrails.mjs` passed.
+- `node ./scripts/check-typography-contrast.mjs` passed.
+- Full npm lint/test/build could not be run in this container because local dependency installation failed.
+
+## ONBOARDING-SIMPLE-1 — Lucide-only simplified onboarding correction
+**Date:** 2026-04-30  
+**Type:** onboarding UX simplification / recovery
+
+### Changed
+- Replaced the active onboarding icon strategy with Lucide React icons only; no generated SVG/PNG/WebP onboarding icon assets are used by the active onboarding screens.
+- Kept gender simple with plain `Mars` and `Venus` icons and gave each goal/activity/recommendation item a distinct Lucide icon and meaning color.
+- Simplified selected/focused states to a plain green line treatment with no glow/shadow and no green-filled selection state.
+- Reworked the birthday reel presentation to remove borders, make the selected value largest, and fade top/bottom values more strongly.
+- Added `cm` / `ft` height unit support in onboarding while continuing to persist height as centimeters.
+- Corrected ruler density/orientation for height and weight, including kg/lb visual scale consistency.
+- Removed the active manual-target decision path from onboarding; the recommended page now explains that targets can be edited later in Profile.
+
+### Why
+- The previous onboarding recovery still drifted from the reference and introduced visual clutter through poor generated assets, boxed icon imagery, and overly noisy selected states.
+- The product direction is now a simpler, faster onboarding using the existing Lucide icon stack until final custom icon assets are available.
+
+### Scope
+- Onboarding flow, onboarding components, onboarding shared styles, and onboarding current-state documentation only.
+- No dashboard, quick log, history, insights, projection, public pages, billing, auth, ads, analytics, Firebase schema/rules, or domain calculation changes.
+
+### Validation
+- `./node_modules/.bin/eslint` passed for touched onboarding files.
+- `node ./scripts/check-generated-artifacts.mjs` passed after removing local build output.
+- `node ./scripts/check-style-ownership.mjs` passed as informational inventory.
+- `node ./scripts/check-typography-guardrails.mjs` passed.
+- `node ./scripts/check-typography-contrast.mjs` passed.
+- `npm run build` passed with dummy Firebase env values.
+- Targeted `OnboardingFlowScreen.test.jsx` passed with dummy Firebase env values.
+- Full `npm run test -- --run` was attempted with dummy Firebase env values but timed out in this container before completing.
+
+## ONBOARDING-RECOVERY-1 — onboarding flow recovery and icon optimization
+**Date:** 2026-04-29  
+**Type:** app fix / onboarding recovery
+
+### Changed
+- Recovered the reference-led onboarding flow and restored the intended 10-step shared journey plus recommended/manual plan endings.
+- Restored default onboarding values through `applyOnboardingDefaults(...)` and bumped onboarding draft storage version so stale broken drafts no longer wipe the default ruler values.
+- Reworked the birthday picker into a larger reel-style selector with keyboard, wheel, and touch support to fix the broken/clipped birthday experience.
+- Corrected weight ruler configuration so kg and lb keep a consistent ruler density rather than visually drifting when the unit changes.
+- Replaced onboarding choice icons with the user-supplied icon set and optimized them into lightweight `.webp` assets for production-friendly delivery.
+- Updated BMR/TDEE onboarding cards to use the supplied BMR/TDEE icon assets.
+
+### Why
+- The prior recovery package regressed onboarding behavior:
+  - birthday selection was still visually broken
+  - height/current/target ruler defaults were not consistently preserved
+  - weight ruler scaling drifted when switching between kg and lb
+  - onboarding icons were not grounded on the supplied asset pack
+
+### Scope
+- `src/features/profile/OnboardingFlowScreen.jsx`
+- `src/features/profile/onboarding/**`
+- `public/assets/onboarding/icons/*`
+- documentation updates reflecting the recovery work
+
+### Validation
+- Code-level recovery package prepared from the latest uploaded repo baseline.
+- Visual fixes were applied directly to onboarding picker, onboarding defaults, and weight ruler configuration.
+- Package includes optimized onboarding icon assets for direct replacement in the repo.
+
+## DOC-CLEAN-5 — documentation path/status cleanup
+**Date:** 2026-04-29  
+**Type:** documentation / repository cleanup
+
+### Changed
+- Updated root and docs references that still pointed to the retired `src/docs/` location.
+- Updated readiness/current-state status to reflect that generated-artifact validation now passes in the uploaded cleanup repo.
+- Recorded that no additional files were deleted in this package.
+
+### Why
+- The repo has moved to root `docs/`, so stale `src/docs/` references made the current-state docs misleading.
+- Cleanup should keep the docs aligned with the actual repo before the redesign work begins.
+
+### Scope
+- Documentation only.
+- No app source, UI behavior, routing, store, Firebase, auth, billing, analytics, auto-log, projection, dashboard, or business logic changed.
+
+### Validation
+- `node ./scripts/check-generated-artifacts.mjs` passed.
+- `node ./scripts/check-style-ownership.mjs` passed.
+- `node ./scripts/check-typography-guardrails.mjs` passed.
+- `node ./scripts/check-typography-contrast.mjs` passed.
+
+## DOC-CLEAN-4 — current-state source-of-truth docs
+**Date:** 2026-04-29
+**Type:** documentation / repository cleanup
+
+### Changed
+- Added root `README.md` as the current documentation entry point.
+- Added `docs/current-state/fitmacros_current_state_audit.md`.
+- Added `docs/current-state/fitmacros_project_status.md`.
+- Added root `docs/readiness/fitmacros_audit_checklist_v2.md` so readiness status is no longer dependent on `src/docs`.
+- Updated `DELETIONS.md` with a DOC-CLEAN-4 no-deletion status entry.
+
+### Why
+- The repo needs one current source of truth before more dead docs/files are deleted.
+- The previous documentation was split between root files, `src/docs`, phase prompts, old audits, readiness ledgers, and package-specific cleanup notes.
+- UI redesign should begin only after the current product behavior, cleanup status, and do-not-touch areas are documented.
+
+### Scope
+- Documentation only.
+- No app source, UI behavior, routing, store, Firebase, auth, billing, analytics, auto-log, projection, dashboard, or business logic changed.
+
+### Validation
+- `node ./scripts/check-style-ownership.mjs` passed.
+- `node ./scripts/check-typography-guardrails.mjs` passed.
+- `node ./scripts/check-typography-contrast.mjs` passed.
+- `node ./scripts/check-generated-artifacts.mjs` currently fails on the uploaded baseline because `dist/` is present and should be deleted in a cleanup package.
+
+## TODAY-REFINE-3 — guidance/header and meal-card polish
+**Date:** 2026-05-05
+**Type:** ui refinement / today screen
+
+### Changed
+- Replaced the Today guidance kicker with the real tone/status label such as `On track`.
+- Replaced the circular guidance expand icon with `See more...` / `See less...` text action.
+- Upper-left aligned the guidance icon and removed the positive-state border treatment.
+- Removed Today `Logged foods`, item-count, sort, and hide controls so the meal stack begins directly under the ad slot.
+- Replaced meal-card add buttons with per-card collapse/expand toggles.
+- Kept Today meal entries sorted newest-first only.
+- Removed repeated category/serving text from Today grouped food rows.
+- Expanded Today meal-entry usable row width and increased row surface contrast.
+- Unified Today card corner radius through `--today-card-radius` across hero, guidance, and meal cards.
+- Applied separate meal icon color tokens so meal-category icons no longer reuse calorie/macro colors.
+
+### Why
+- The previous Today pass still carried leftover generic log controls and guidance header affordances that made the screen feel less polished than the approved direction.
+- Meal rows also wasted horizontal space due to leftover indentation and repeated metadata.
+
+### Scope
+- Today screen presentation only.
+- No auth, loaders, routing, onboarding, billing, Firebase, ads, analytics, public pages, or nutrition business logic changed.
+
+## TODAY-REFINE-4 — guidance toggle, row dividers, and shared icon hover polish
+**Date:** 2026-05-05
+**Type:** ui refinement / today screen / shared control polish
+
+### Changed
+- Swapped the Today guidance text affordance back to the shared chevron icon button and kept it aligned in the upper-right like the meal cards.
+- Reworked the guidance header layout so the summary line uses the available horizontal space more naturally.
+- Removed the boxed Today meal-entry row surface and changed grouped rows to a divider-based presentation.
+- Added a full divider below each meal-card header and indented dividers between food entries.
+- Tuned shared icon-button hover and pressed backgrounds to be more visible inside cards while still working on darker surrounding surfaces.
+
+### Why
+- The prior text toggle solved the earlier request but introduced an awkward guidance header composition.
+- The previous meal-entry row surface was still too subtle and boxy.
+- Shared icon-button hover state needed stronger contrast in card contexts.
+
+### Scope
+- Today screen presentation and shared icon-button hover state only.
+- No auth, onboarding, loader, Firebase, billing, ads, analytics, routing, or nutrition business logic changed.
+
+## TODAY-REFINE-5 — alignment, borderless status pills, and light nav contrast
+**Date:** 2026-05-05
+**Type:** ui refinement / today screen / shared nav polish
+
+### Changed
+- Aligned all food-entry rows in each meal card by removing the left offset from later entries.
+- Kept inset dividers between food entries using a pseudo-element instead of shifting row content.
+- Reworked the Today guidance header so the title and description align with the food-entry content rhythm.
+- Kept the guidance chevron control in the upper-right, matching the meal-card collapse control.
+- Removed borders from all Today guidance status pills, including `On Track`, `Over`, `Open`, `Closed`, and fallback/neutral states.
+- Increased light-mode bottom nav surface and border contrast while preserving the darker translucent treatment in dark mode.
+
+### Why
+- The previous divider treatment visually shifted every food entry after the first one.
+- Guidance content still felt too offset compared with the meal-entry rows.
+- Status pills should read as soft filled states, not bordered chips.
+- The floating bottom nav was readable in dark mode but too faded in light mode.
+
+### Scope
+- Today screen presentation and bottom-nav light/dark surface tuning only.
+- No auth, onboarding, loader, Firebase, billing, ads, analytics, routing, logging, grouping, calorie, or macro business logic changed.
+
+## TODAY-REFINE-6 — guidance de-duplication, row background return, and optional icon borders
+**Date:** 2026-05-05
+**Type:** ui refinement / today screen / shared component
+
+### Changed
+- Removed the duplicated first guidance description from the expanded guidance body.
+- Guidance only expands when additional detail lines actually exist.
+- Restored darker boxed backgrounds for Today food-entry rows to improve spacing and readability.
+- Replaced the divider-only meal-entry treatment with spaced background rows inside each meal card.
+- Added optional border support to the shared `IconButton` / `AsyncIconActionButton` path.
+- Enabled the optional accent-colored border for Today food-entry action buttons.
+
+### Why
+- The expanded guidance body was repeating the summary line already shown in the header.
+- Divider-only meal rows felt too compressed visually.
+- Food-entry action icons needed a reusable shared way to opt into visible bordered treatment.
+
+### Scope
+- Today screen presentation and shared icon-button primitive only.
+- No auth, onboarding, routing, loaders, Firebase, billing, ads, analytics, or nutrition business logic changed.
+
+## TODAY-REFINE-7 — food-row spacing and border-only action accent
+**Date:** 2026-05-05
+**Type:** ui refinement / today screen
+
+### Changed
+- Darkened Today food-entry row surfaces and removed their borders.
+- Increased spacing around and between meal-category food rows.
+- Slightly increased spacing between Today follow-up sections and meal cards.
+- Kept the food-entry action button accent treatment on the optional border only; the icon remains neutral.
+
+### Why
+- The restored row backgrounds were too light and bordered, making the meal-card area feel cramped.
+- The action button accent should indicate affordance through the border without turning the icon into another accent element.
+
+### Scope
+- Today screen presentation only.
+- No auth, onboarding, loader, Firebase, billing, ads, analytics, routing, or nutrition business logic changed.
+
+## TODAY-REFINE-8 — guidance hierarchy and food-row radius alignment
+**Date:** 2026-05-05
+**Type:** ui refinement / today screen
+
+### Changed
+- Moved the guidance title directly under the status row so it reads as the title for the current guidance state.
+- Added a borderless guidance item-count pill beside the status label, matching the meal-card count pill treatment.
+- Kept expanded guidance detail de-duplicated so the first summary does not repeat.
+- Aligned Today food-entry row radius with the Today card radius token so nested food rows no longer look sharper than the parent cards.
+
+### Why
+- Guidance hierarchy needed to read top-down from status to title to description.
+- Food-entry cards visually used a sharper radius than the Today card system.
+
+### Scope
+- Today guidance and Today food-entry presentation only.
+- No auth, onboarding, loader, routing, Firebase, billing, ads, analytics, or nutrition business logic changed.
+
+## TODAY-REFINE-9 — icon sizing, collapsed guidance, and bottom-nav glass polish
+**Date:** 2026-05-05
+**Type:** ui refinement / today screen / shared nav polish
+
+### Changed
+- Confirmed the shared compact icon-button sizing is standardized at 38x38 with an 18px icon baseline.
+- Kept collapsed Today guidance focused on status/count plus title only; the description is shown only in expanded detail content.
+- Expanded guidance detail rows now use the card width more fully instead of staying offset under the icon column.
+- Increased light-mode bottom-nav glass effect with more translucent surface, stronger blur/saturation, subtle inset highlight, and a clearer floating shadow.
+- Preserved the existing dark-mode bottom-nav treatment.
+
+### Why
+- Icon buttons needed consistent touch targets without making the UI look oversized.
+- Collapsed guidance should stay concise while expanded guidance should use the available horizontal space.
+- Light-mode bottom nav felt faded instead of glassy.
+
+### Scope
+- Today guidance presentation, shared bottom-nav styling, and docs only.
+- No auth, onboarding, routing, loaders, Firebase, billing, ads, analytics, or nutrition business logic changed.
+
+## TODAY-REFINE-10 — icon sizing, guidance collapse, and light glass nav polish
+**Date:** 2026-05-05
+**Type:** ui refinement / shared controls / today screen
+
+### Changed
+- Kept shared icon buttons on the 38x38 touch target with an 18px Lucide icon baseline.
+- Normalized Today meal action controls to the same shared 38x38 button sizing.
+- Removed the first guidance description from the expanded guidance body so it no longer repeats.
+- Collapsed guidance remains status/count plus title only.
+- Strengthened light-mode bottom-nav glass with stronger translucency, blur, inset highlight, and shadow.
+- Strengthened light-mode bottom-nav active accent by using the stronger accent token, while preserving the dark-mode active accent.
+
+### Why
+- Local button overrides made the controls feel inconsistent even though they were using Lucide icons.
+- The light theme needed a stronger glass surface and a less faded active accent.
+
+### Scope
+- Today guidance, Today meal action sizing, shared bottom-nav styling, and light-theme active nav token only.
+- No auth, onboarding, loader, Firebase, billing, ads, analytics, routing, or nutrition business logic changed.
+
+## TODAY-REFINE-11 — bottom nav accent-fill experiment
+**Date:** 2026-05-06
+**Type:** ui refinement / bottom navigation
+
+### Changed
+- Restored the floating bottom nav shell to a neutral translucent glass surface without accent-tinted glow.
+- Changed the active bottom-nav item from accent-colored icon/text to an accent-filled active pill.
+- Active bottom-nav icon and label now use the accent contrast color instead of the accent color itself.
+
+### Why
+- Coloring only the active icon/text made the light theme feel faded and pulled the overall theme green again.
+- The nav container should stay neutral/glassy while the selected item carries the functional accent state.
+
+### Scope
+- Bottom navigation styling only.
+- No routing, auth, onboarding, Firebase, billing, analytics, ads, or dashboard logic changed.
+
+## BOTTOM-NAV-REVERT-1 — revert active-pill and greenish glass experiment
+**Date:** 2026-05-05
+**Type:** ui revert / bottom navigation
+
+### Changed
+- Reverted the bottom navigation to the neutral pre-greenish glass treatment.
+- Removed the accent-filled active item experiment.
+- Restored active nav icon/text color behavior using the existing bottom-nav tokens.
+
+### Why
+- The accent-filled active item and tinted light-mode glass treatment did not fit the approved neutral foundation.
+- The bottom nav should remain neutral while a better light-mode active-state color pairing is evaluated separately.
+
+### Scope
+- Bottom navigation CSS only.
+- No routing, auth, onboarding, loaders, Firebase, billing, ads, analytics, or Today business logic changed.
+
+## TODAY-LIGHT-THEME-1 — neutral light foundation and bottom-nav active clarity
+**Date:** 2026-05-06
+**Type:** theme refinement / bottom navigation / today presentation
+
+### Changed
+- Kept `--color-brand-accent` unchanged across light and dark themes.
+- Shifted the light theme foundation from pure white to a slightly warmer neutral off-white.
+- Added dedicated bottom-nav tokens for neutral glass surface, border, shadow, hover surface, inactive state, active state, and active indicator.
+- Updated the bottom nav so the shell remains neutral glass and only the active icon/indicator uses the accent.
+- Updated the active bottom-nav label to use strong neutral text in light mode instead of green text.
+- Added a small active accent indicator and slightly stronger active icon stroke for clearer light-mode emphasis.
+- Added a dedicated Today food-entry surface token so light rows have stronger neutral contrast without changing the accent color.
+
+### Why
+- The accent color looked faded in light mode because the surrounding light theme was too pure-white and low-depth.
+- Changing the accent color would create a different theme, so the fix belongs in neutral surfaces, contrast, weight, and active-state composition.
+
+### Scope
+- Theme tokens, bottom-nav styling, and Today food-entry row surface only.
+- No auth, onboarding, routing, loader, Firebase, billing, ads, analytics, or nutrition business logic changed.
+
+## TODAY-REFINE-12 — neutral glass nav and guidance count correction
+**Date:** 2026-05-06
+**Type:** ui refinement / today screen
+
+### Changed
+- Removed the active bottom-nav dot indicator so selected nav items no longer add an extra dot.
+- Removed the active bottom-nav icon glow/filter that made the selected item look blurry.
+- Made the bottom-nav shell more transparent while preserving neutral blur/glass behavior and keeping the brand accent unchanged.
+- Updated Today guidance count to reflect only the expanded detail rows that are actually shown, instead of counting the hidden summary/title item.
+- Hid the guidance count pill when there are no expanded detail rows.
+
+### Why
+- The active indicator and glow made the bottom nav look blurry and visually noisy.
+- The nav shell still felt too solid for the intended glass treatment.
+- Guidance displayed a count that did not match the visible expanded details after the summary item was hidden from the expanded body.
+
+### Scope
+- Today guidance and bottom-nav presentation only.
+- No auth, onboarding, routing, loaders, Firebase, billing, ads, analytics, or nutrition business logic changed.

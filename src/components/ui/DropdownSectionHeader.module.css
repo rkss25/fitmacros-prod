@@ -1,0 +1,84 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--compact-action-button-size, 30px);
+  padding: var(--dropdown-section-header-padding, 12px 12px);
+}
+
+.titleTrigger {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  cursor: pointer;
+  text-align: left;
+  font-size: var(--type-size-app-section-title);
+  line-height: var(--type-line-height-app-section-title);
+  font-weight: var(--type-weight-app-section-title);
+  color: var(--type-color-body);
+}
+
+.staticTitleTrigger {
+  cursor: default;
+}
+
+.customChildrenWrap {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.emptyTitleFallback {
+  min-height: 18px;
+  flex: 1;
+}
+
+.controlsWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  min-width: 0;
+  margin-left: auto;
+  align-self: center;
+}
+
+.copyLayout {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.metaText {
+  font-size: var(--type-size-app-section-meta);
+  line-height: var(--type-line-height-app-section-meta);
+  font-weight: var(--type-weight-app-section-meta);
+  color: var(--type-color-helper);
+}
+
+.titleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--type-size-app-section-title);
+  line-height: var(--type-line-height-app-section-title);
+  font-weight: var(--type-weight-app-section-title);
+  color: var(--type-color-title);
+}
+
+.titleAccessory {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}

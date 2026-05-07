@@ -1,0 +1,100 @@
+.triggerWrap,
+.triggerInnerWrap {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.popupPanel {
+  --log-info-popup-top: -9999px;
+  --log-info-popup-left: -9999px;
+  --log-info-popup-width: auto;
+  --log-info-popup-max-width: 420px;
+  --log-info-popup-origin: top left;
+  position: fixed;
+  top: var(--log-info-popup-top);
+  left: var(--log-info-popup-left);
+  transform-origin: var(--log-info-popup-origin);
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--divider) 92%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface-elevated) 98%, transparent) 0%,
+    var(--surface) 100%
+  );
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.28);
+  display: grid;
+  gap: 4px;
+  z-index: 999;
+  visibility: hidden;
+}
+
+.popupPanelVisible {
+  visibility: visible;
+}
+
+.popupPanelAuto {
+  width: max-content;
+  max-width: min(calc(100vw - 16px), 420px);
+}
+
+.popupPanelFixed {
+  width: var(--log-info-popup-width);
+  max-width: var(--log-info-popup-max-width);
+}
+
+.popupHeader {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+}
+
+.popupHeaderIconWrap {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.popupHeaderLabel {
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-regular);
+  color: inherit;
+}
+
+.popupTitle {
+  font-size: var(--type-size-control-input);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
+  color: var(--type-color-control);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.popupCategory,
+.popupNutrition {
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-regular);
+  white-space: nowrap;
+}
+
+.popupCategory {
+  color: var(--text-muted);
+}
+
+.popupNutrition {
+  color: var(--type-color-body);
+}
+
+.popupBarWrap {
+  width: 100%;
+  display: block;
+}

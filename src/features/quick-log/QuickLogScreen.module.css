@@ -1,0 +1,45 @@
+.page {
+  display: grid;
+  gap: var(--section-gap);
+  padding-bottom: max(var(--space-2), env(safe-area-inset-bottom, 0px));
+}
+
+.stickyStack {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  background: var(--bg);
+}
+
+.searchCard {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.sections {
+  display: grid;
+  gap: var(--section-gap);
+}
+
+.sectionCard {
+  overflow: hidden;
+}
+
+.disabledSectionCard {
+  overflow: hidden;
+  opacity: 0.52;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sectionDivider {
+  height: 1px;
+  background: var(--divider);
+}
+
+.sectionBody {
+  padding: 10px 12px 12px;
+}

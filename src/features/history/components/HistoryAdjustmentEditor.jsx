@@ -1,0 +1,135 @@
+import BottomComposer from '../../../components/ui/BottomComposer';
+import ComposerActionBar from '../../../components/ui/ComposerActionBar';
+import MacroSplitPreview from '../../../components/ui/MacroSplitPreview';
+import { sharedTextEntryControlClassName } from '../../../components/ui/sharedFieldStyles';
+import styles from './HistoryAdjustmentEditor.module.css';
+import { formatDateRangeDisplay } from '../../../lib/utils/dateRange';
+import { formatValueWithUnit } from '../../../lib/utils/format';
+
+export default function HistoryAdjustmentEditor({
+  dayId,
+  form,
+  previewTotals,
+  recommendedCalories,
+  disabled = false,
+  onFieldChange,
+  onCancel,
+  onSave,
+  submitState = 'idle',
+}) {
+  const formattedDate = dayId ? formatDateRangeDisplay(dayId) : '';
+
+  return (
+    <BottomComposer
+      open={Boolean(dayId)}
+      onClose={onCancel}
+      title={formattedDate ? `Adjustment (${formattedDate})` : 'Adjustment'}
+      subtitle="Enter what you actually had for this day. We'll add one adjustment for the difference."
+      width="460px"
+      footer={
+        <ComposerActionBar
+          onCancel={onCancel}
+          onConfirm={onSave}
+          cancelTitle="Cancel"
+          confirmTitle="Apply adjustment"
+          loadingTitle="Saving…"
+          successTitle="Saved"
+          disabled={disabled}
+          confirmState={submitState}
+        />
+      }
+    >
+      <div className={styles.composerFields}>
+        <div className={styles.formGrid}>
+          <AdjustmentField
+            label="Protein"
+            value={form.proteinG}
+            onChange={(value) => onFieldChange('proteinG', value)}
+            disabled={disabled}
+          />
+          <AdjustmentField
+            label="Carbs"
+            value={form.carbsG}
+            onChange={(value) => onFieldChange('carbsG', value)}
+            disabled={disabled}
+          />
+          <AdjustmentField
+            label="Fat"
+            value={form.fatG}
+            onChange={(value) => onFieldChange('fatG', value)}
+            disabled={disabled}
+          />
+          <AdjustmentField
+            label="Calories"
+            value={form.kcal}
+            onChange={(value) => onFieldChange('kcal', value)}
+            disabled={disabled}
+          />
+        </div>
+
+        <MacroSplitPreview
+          form={form}
+          title="Macro split"
+          subtitle="Based on entered macros"
+        />
+
+        <div className={styles.previewCard}>
+          <div className={styles.previewLabel}>Entry to add</div>
+          <div className={styles.previewValue}>
+            {formatAdjustmentSummary(previewTotals)}
+          </div>
+        </div>
+
+        <div className={styles.metaRow}>
+          <span className={styles.recommendedText}>
+            Recommended: {recommendedCalories}kcal
+          </span>
+        </div>
+      </div>
+    </BottomComposer>
+  );
+}
+
+function AdjustmentField({
+  label,
+  value,
+  onChange,
+  disabled,
+  helperText = '',
+}) {
+  return (
+    <div className={styles.fieldBlock}>
+      <label className={styles.fieldLabel}>{label}</label>
+      <input
+        className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
+        type="text"
+        inputMode="decimal"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        disabled={disabled}
+        placeholder="0"
+      />
+      {helperText ? (
+        <div className={styles.fieldHelperText}>{helperText}</div>
+      ) : null}
+    </div>
+  );
+}
+
+function formatSignedMacroDelta(value, unitSuffix = 'g') {
+  const numericValue = Number(value || 0);
+  const sign = numericValue > 0 ? '+' : numericValue < 0 ? '-' : '±';
+  const absoluteValue = formatValueWithUnit(Math.abs(numericValue), unitSuffix);
+  return `${sign}${absoluteValue}`;
+}
+
+function formatAdjustmentSummary(totals = {}) {
+  return [
+    `${formatSignedMacroDelta(totals.proteinG)} P`,
+    `${formatSignedMacroDelta(totals.carbsG)} C`,
+    `${formatSignedMacroDelta(totals.fatG)} F`,
+    `${formatSignedMacroDelta(totals.kcal, 'kcal')}`,
+  ].join(' ');
+}
+
+// FILE: /src/features/history/components/HistoryAdjustmentEditor.jsx

@@ -1,0 +1,124 @@
+import { describe, expect, it } from 'vitest';
+import {
+  buildCanonicalUserDocument,
+  CLIENT_MUTATION_SCOPES,
+} from './securityContract';
+
+describe('buildCanonicalUserDocument', () => {
+  it('uses the path/auth uid instead of preserving a stale legacy root uid', () => {
+    const document = buildCanonicalUserDocument({
+      uid: 'current-auth-uid',
+      existingUser: {
+        uid: 'legacy-stale-uid',
+        email: 'legacy@test.com',
+        displayName: 'Legacy User',
+        photoURL: '',
+        onboardingCompleted: false,
+        preferences: {
+          unitSystem: 'metric',
+        },
+      },
+      writeScope: CLIENT_MUTATION_SCOPES.USER_PROFILE,
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-01-02T00:00:00.000Z'),
+    });
+
+    expect(document.uid).toBe('current-auth-uid');
+  });
+
+
+  it('clamps legacy root text fields to the Firestore rule limits', () => {
+    const document = buildCanonicalUserDocument({
+      uid: 'current-auth-uid',
+      existingUser: {
+        email: `${'a'.repeat(330)}@test.com`,
+        displayName: 'x'.repeat(150),
+        photoURL: 'h'.repeat(550),
+        onboardingCompleted: false,
+        preferences: {
+          unitSystem: 'metric',
+        },
+      },
+      writeScope: CLIENT_MUTATION_SCOPES.USER_PROFILE,
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-01-02T00:00:00.000Z'),
+    });
+
+    expect(document.email).toHaveLength(320);
+    expect(document.displayName).toHaveLength(120);
+    expect(document.photoURL).toHaveLength(500);
+  });
+
+  it('does not write optional autoLog during clean user bootstrap or fresh profile create', () => {
+    const document = buildCanonicalUserDocument({
+      uid: 'current-auth-uid',
+      existingUser: null,
+      profile: {
+        sex: 'male',
+        dateOfBirth: '1990-01-01',
+        heightCm: 175,
+        weightKg: 80,
+        currentWeightKg: 80,
+        targetWeightKg: 75,
+        goalWeightKg: 75,
+        activityLevel: 'moderate',
+        goal: 'lose',
+      },
+      writeScope: CLIENT_MUTATION_SCOPES.USER_PROFILE,
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-01-02T00:00:00.000Z'),
+    });
+
+    expect(document).not.toHaveProperty('autoLog');
+    expect(document.profile).toEqual({
+      sex: 'male',
+      dateOfBirth: '1990-01-01',
+      heightCm: 175,
+      weightKg: 80,
+      currentWeightKg: 80,
+      targetWeightKg: 75,
+      goalWeightKg: 75,
+      activityLevel: 'moderate',
+      goal: 'lose',
+    });
+  });
+
+  it('preserves existing valid autoLog state on canonical user writes', () => {
+    const document = buildCanonicalUserDocument({
+      uid: 'current-auth-uid',
+      existingUser: {
+        uid: 'current-auth-uid',
+        email: 'user@test.com',
+        displayName: 'User',
+        photoURL: '',
+        onboardingCompleted: true,
+        preferences: {
+          unitSystem: 'metric',
+        },
+        autoLog: {
+          lastAutoLogCheckDayKey: '2026-04-30',
+          lastEntitlementSyncDayKey: '2026-04-30',
+          lastPremiumState: 'premium',
+          lastTemplateStateSignature: 'abc',
+          lastActiveDayKey: '2026-04-30',
+          pendingDayKeys: ['2026-05-01'],
+          unresolvedDayKeys: [],
+        },
+      },
+      writeScope: CLIENT_MUTATION_SCOPES.USER_PROFILE,
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-01-02T00:00:00.000Z'),
+    });
+
+    expect(document.autoLog).toEqual({
+      lastAutoLogCheckDayKey: '2026-04-30',
+      lastEntitlementSyncDayKey: '2026-04-30',
+      lastPremiumState: 'premium',
+      lastTemplateStateSignature: 'abc',
+      lastActiveDayKey: '2026-04-30',
+      pendingDayKeys: ['2026-05-01'],
+      unresolvedDayKeys: [],
+    });
+  });
+
+});

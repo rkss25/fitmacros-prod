@@ -1,0 +1,45 @@
+import { Bell, UserRound } from 'lucide-react';
+
+import IconButton from '../ui/IconButton';
+import { useSetActiveTabAction } from '../../stores/uiStore.selectors';
+
+import styles from './TopNav.module.css';
+
+
+export default function TopNav() {
+  const setActiveTab = useSetActiveTabAction();
+
+  return (
+    <header className={["fitmacros-top-nav", styles.header].join(' ')} aria-label="App header">
+      <div className={styles.inner}>
+        <IconButton
+          icon={UserRound}
+          onClick={() => setActiveTab('profile')}
+          title="Open profile"
+          aria-label="Open profile"
+          size={22}
+          strokeWidth={2.25}
+          allowCustomSize
+          noPressEffect
+          variant="plain"
+          className={styles.profileButton}
+        />
+
+        <div className={styles.brandTitle}>fitmacros</div>
+
+        <IconButton
+          icon={Bell}
+          onClick={() => setActiveTab('notifications')}
+          title="Open notifications"
+          aria-label="Open notifications"
+          size={22}
+          strokeWidth={2.2}
+          allowCustomSize
+          noPressEffect
+          variant="plain"
+          className={styles.notificationButton}
+        />
+      </div>
+    </header>
+  );
+}

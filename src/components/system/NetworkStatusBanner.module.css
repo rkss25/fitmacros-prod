@@ -1,0 +1,66 @@
+.wrap {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 0px) + 8px);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  pointer-events: none;
+  z-index: 320;
+}
+
+.banner {
+  width: min(100%, 560px);
+  padding: 12px 14px;
+  border-radius: 16px;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+  pointer-events: auto;
+}
+
+.danger {
+  border: 1px solid color-mix(in srgb, var(--danger) 34%, var(--border-strong) 66%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 90%, var(--danger) 10%) 0%, color-mix(in srgb, var(--surface) 94%, var(--danger) 6%) 100%);
+}
+
+.warning {
+  border: 1px solid color-mix(in srgb, var(--warning) 34%, var(--border-strong) 66%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 92%, var(--warning) 8%) 0%, color-mix(in srgb, var(--surface) 96%, var(--warning) 4%) 100%);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  font-size: var(--type-size-body);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text);
+}
+
+.message {
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-regular);
+  margin-top: 4px;
+  color: var(--text-muted);
+}
+
+.dismissButton {
+  min-height: 32px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-size: var(--type-size-body);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
+}
