@@ -32,10 +32,10 @@ It defines:
 
 ## Current progress
 
-- Done: 20 / 200
-- Pending: 180 / 200
+- Done: 30 / 200
+- Pending: 170 / 200
 - Current approved style: vector-style food icons
-- Current app review mode: vector-only picker with batch 01 and batch 02 (icons 1-20)
+- Current app review mode: vector-only picker with batch 01, batch 02, and batch 03 (icons 1-30)
 
 ## Batch 01
 
@@ -71,16 +71,16 @@ It defines:
 
 | # | Icon | Icon ID | Status | Notes |
 |---:|---|---|---|---|
-| 21 | Bacon | `bacon` | Pending |  |
-| 22 | Sausage | `sausage` | Pending |  |
-| 23 | Omelet | `omelet` | Pending |  |
-| 24 | Yogurt bowl | `yogurt-bowl` | Pending |  |
-| 25 | Cheese wedge | `cheese-wedge` | Pending |  |
-| 26 | Milk carton | `milk-carton` | Pending |  |
-| 27 | Cottage cheese | `cottage-cheese` | Pending |  |
-| 28 | Pancakes | `pancakes` | Pending |  |
-| 29 | Waffles | `waffles` | Pending |  |
-| 30 | Oatmeal | `oatmeal` | Pending |  |
+| 21 | Bacon | `bacon` | Done | Integrated as transparent vector-style `bacon.webp` |
+| 22 | Sausage | `sausage` | Done | Integrated as transparent vector-style `sausage.webp` |
+| 23 | Omelet | `omelet` | Done | Integrated as transparent vector-style `omelet.webp` |
+| 24 | Yogurt bowl | `yogurt-bowl` | Done | Integrated as transparent vector-style `yogurt-bowl.webp` |
+| 25 | Cheese wedge | `cheese-wedge` | Done | Integrated as transparent vector-style `cheese-wedge.webp` |
+| 26 | Milk carton | `milk-carton` | Done | Integrated as transparent vector-style `milk-carton.webp` |
+| 27 | Cottage cheese | `cottage-cheese` | Done | Integrated as transparent vector-style `cottage-cheese.webp` |
+| 28 | Pancakes | `pancakes` | Done | Integrated as transparent vector-style `pancakes.webp` |
+| 29 | Waffles | `waffles` | Done | Integrated as transparent vector-style `waffles.webp` |
+| 30 | Oatmeal | `oatmeal` | Done | Integrated as transparent vector-style `oatmeal.webp` |
 
 ## Batch 04
 
