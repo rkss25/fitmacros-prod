@@ -51,6 +51,10 @@
   max-height: var(--bottom-composer-sheet-max-height);
 }
 
+.sheetWithFooter {
+  height: var(--bottom-composer-sheet-max-height);
+}
+
 .sheetBottom {
   align-self: end;
 }

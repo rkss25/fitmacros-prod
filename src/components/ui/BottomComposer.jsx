@@ -98,6 +98,7 @@ export default function BottomComposer({
           padding="0"
           className={[
             styles.sheet,
+            footer ? styles.sheetWithFooter : '',
             surfaceClassName,
             isBottomSheet ? styles.sheetBottom : styles.sheetCentered,
           ].join(' ')}
