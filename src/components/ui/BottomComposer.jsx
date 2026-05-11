@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useState, useRef } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import Card from './Card';
 import Button from './Button';
@@ -25,7 +26,9 @@ export default function BottomComposer({
 }) {
   const titleId = useId();
   const dialogRef = useRef(null);
+  const bodyRef = useRef(null);
   const presentation = useAdaptiveComposerPresentation();
+  const [canScrollDown, setCanScrollDown] = useState(false);
   const isBottomSheet = presentation === 'bottom-sheet';
 
   useFocusTrap({ enabled: open, containerRef: dialogRef, onClose, initialFocusTarget });
@@ -49,6 +52,43 @@ export default function BottomComposer({
       documentElement.setAttribute('data-bottom-composer-open', previousComposerOpen);
     };
   }, [isBottomSheet, open]);
+
+
+  useEffect(() => {
+    if (!open) {
+      setCanScrollDown(false);
+      return undefined;
+    }
+
+    const scrollNode = bodyRef.current;
+    if (!scrollNode || typeof window === 'undefined') {
+      return undefined;
+    }
+
+    function updateScrollHint() {
+      const hiddenBottom = scrollNode.scrollHeight - scrollNode.scrollTop - scrollNode.clientHeight;
+      setCanScrollDown(hiddenBottom > 8);
+    }
+
+    updateScrollHint();
+    const animationFrame = window.requestAnimationFrame(updateScrollHint);
+    scrollNode.addEventListener('scroll', updateScrollHint, { passive: true });
+    window.addEventListener('resize', updateScrollHint);
+
+    let resizeObserver;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(updateScrollHint);
+      resizeObserver.observe(scrollNode);
+      if (scrollNode.firstElementChild) resizeObserver.observe(scrollNode.firstElementChild);
+    }
+
+    return () => {
+      window.cancelAnimationFrame(animationFrame);
+      scrollNode.removeEventListener('scroll', updateScrollHint);
+      window.removeEventListener('resize', updateScrollHint);
+      if (resizeObserver) resizeObserver.disconnect();
+    };
+  }, [children, open]);
 
   useEffect(() => {
     if (!open || typeof document === 'undefined') {
@@ -98,15 +138,15 @@ export default function BottomComposer({
           padding="0"
           className={[
             styles.sheet,
-            footer ? styles.sheetWithFooter : '',
             surfaceClassName,
+            footer ? styles.sheetWithFooter : '',
             isBottomSheet ? styles.sheetBottom : styles.sheetCentered,
-          ].join(' ')}
+          ].filter(Boolean).join(' ')}
           style={{
             '--bottom-composer-sheet-width': isBottomSheet
               ? `min(calc(100vw - 20px), ${width})`
               : `min(calc(100vw - 28px), ${width})`,
-            '--bottom-composer-sheet-max-height': resolveSheetMaxHeight({ isBottomSheet, variant }),
+            '--bottom-composer-sheet-max-height': resolveSheetMaxHeight({ isBottomSheet, variant, hasFooter: Boolean(footer) }),
           }}
         >
           {isBottomSheet ? (
@@ -128,7 +168,18 @@ export default function BottomComposer({
               <Button variant="compactUtility" onClick={onClose} title="Close">Close</Button>
             ) : null}
           </div>
-          <div className={styles.body}>{children}</div>
+          <div ref={bodyRef} className={styles.body}>{children}</div>
+          {canScrollDown ? (
+            <div
+              className={[
+                styles.scrollHint,
+                footer ? styles.scrollHintAboveFooter : styles.scrollHintBodyOnly,
+              ].join(' ')}
+              aria-hidden="true"
+            >
+              <ChevronDown size={18} strokeWidth={2.4} />
+            </div>
+          ) : null}
           {footer ? <div className={styles.footer}>{footer}</div> : null}
         </Card>
       </div>
@@ -142,16 +193,20 @@ export default function BottomComposer({
   return createPortal(composer, document.body);
 }
 
-function resolveSheetMaxHeight({ isBottomSheet, variant }) {
+function resolveSheetMaxHeight({ isBottomSheet, variant, hasFooter }) {
   if (isBottomSheet) {
     return variant === 'config'
-      ? 'min(84vh, calc(var(--visual-viewport-height) - 20px))'
-      : 'min(78vh, calc(var(--visual-viewport-height) - 20px))';
+      ? 'calc(var(--visual-viewport-height) - 16px)'
+      : 'calc(var(--visual-viewport-height) - 20px)';
+  }
+
+  if (hasFooter) {
+    return 'calc(var(--visual-viewport-height) - 28px)';
   }
 
   return variant === 'config'
     ? 'min(84vh, calc(var(--visual-viewport-height) - 28px))'
-    : 'min(78vh, calc(var(--visual-viewport-height) - 28px))';
+    : 'min(82vh, calc(var(--visual-viewport-height) - 28px))';
 }
 
 function useAdaptiveComposerPresentation() {

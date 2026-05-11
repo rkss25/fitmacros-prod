@@ -1,11 +1,11 @@
-## Quick Add footer sizing and dark-surface icon fill correction — 2026-05-11
+## Quick add composer height and shared scroll hint fix — 2026-05-11
 
 Status: completed in the current implementation package.
 
-- Fixed the Quick Add composer sizing so composer footer actions remain visible on reduced-height desktop/mobile preview windows.
-- Re-exported `rice-bowl.webp`, `milk-carton.webp`, and `cottage-cheese.webp` with solid foreground alpha so dark modal surfaces no longer show through the food/milk interiors.
-- Kept the outer icon backgrounds transparent and preserved the approved vector food icon direction.
-- No Set icon picker grid, modal header alignment, food icon registry, food logging, macro calculation, Firebase, auth, billing, ads, or analytics behavior changed.
+- Updated the shared `BottomComposer` sizing rules so centered composers with footer actions use the available viewport height more aggressively instead of clipping the bottom action rail.
+- Kept the footer always visible by constraining the composer shell height and letting the body area remain the scrollable middle section.
+- Added the shared onboarding-style down-arrow scroll hint to `BottomComposer` whenever more composer content exists below the fold.
+- No Quick Add business logic, food logging behavior, macro calculation, Firebase, auth, billing, ads, or analytics behavior changed.
 
 ## Food icon internal transparency hardening — 2026-05-11
 
