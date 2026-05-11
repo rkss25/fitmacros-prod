@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 
 import Card from '../../../components/ui/Card';
 import IconButton from '../../../components/ui/IconButton';
 import AnalysisStateChip from '../../../components/ui/AnalysisStateChip';
+import { appIcons } from '../../../components/ui/appIcons';
 import styles from './TodayGuidanceCard.module.css';
 
+const GuidanceIcon = appIcons.dashboard.guidance;
 
 export default function TodayGuidanceCard({
   insights = [],
@@ -33,7 +35,7 @@ export default function TodayGuidanceCard({
     <Card variant="subtle" padding="0" className={styles.card}>
       <div className={styles.header}>
         <span className={styles.iconWrap} aria-hidden="true">
-          <Sparkles size={30} strokeWidth={2.45} />
+          <GuidanceIcon size={30} strokeWidth={2.45} />
         </span>
 
         <div className={styles.copyColumn}>

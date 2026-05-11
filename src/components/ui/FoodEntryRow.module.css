@@ -1,77 +1,22 @@
 .row {
-  --food-entry-trailing-right: 10px;
-  --food-entry-trailing-max-width: 82px;
   --food-entry-content-padding-right: 0px;
   --food-entry-action-right: 8px;
   --food-entry-action-width: 0px;
   position: relative;
   display: block;
-  padding: 8px 10px;
-  min-height: 0;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--divider);
-  background: var(--surface-strong);
-  box-shadow: var(--shadow-sm);
-}
-
-.compact {
-  padding: 7px 10px;
-  min-height: 0;
-}
-
-.todayVariant {
   padding: 12px 14px;
-  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
-  border: none;
   border-radius: var(--radius-app-row, var(--radius-lg));
+  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
   box-shadow: none;
 }
 
-.todayVariant .contentWrap {
-  gap: 3px;
-  padding-right: var(--food-entry-content-padding-right);
-}
-
-.todayVariant .trailingMetaOverlay {
-  top: 10px;
-  right: var(--food-entry-trailing-right);
-}
-
 .withAction {
-  padding-right: 48px;
-}
-
-.trailingMetaOverlay {
-  position: absolute;
-  top: 8px;
-  right: var(--food-entry-trailing-right);
-  max-width: var(--food-entry-trailing-max-width);
-  display: grid;
-  text-align: right;
-  justify-items: end;
-  pointer-events: none;
-}
-
-.trailingDate,
-.trailingTime,
-.category,
-.inlineStat,
-.foodDetailNutritionLine {
-  font-size: var(--food-type-detail-size);
-  line-height: var(--food-type-line-height);
-  font-weight: var(--food-type-detail-weight);
-  color: var(--food-type-detail-color);
-}
-
-.trailingDate,
-.trailingTime {
-  display: block;
-  white-space: nowrap;
+  padding-right: 52px;
 }
 
 .contentWrap {
   display: grid;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
   padding-right: var(--food-entry-content-padding-right);
 }
@@ -81,25 +26,23 @@
   min-width: 0;
 }
 
-.titleLeadWrap {
+.titleRow {
   display: flex;
-  align-items: baseline;
-  gap: 5px;
-  min-width: 0;
+  align-items: center;
 }
 
 .leadingIndicatorWrap {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   flex-shrink: 0;
 }
 
 .nameMetaWrap {
   display: flex;
-  align-items: baseline;
-  gap: 5px;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
 .nameButton {
@@ -122,16 +65,11 @@
   min-width: 0;
 }
 
-.truncatedName {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  display: block;
-  min-width: 0;
-}
-
-.category {
-  flex-shrink: 0;
+.servingMeta {
+  color: var(--food-type-detail-color);
+  font-size: var(--food-type-detail-size);
+  line-height: var(--food-type-line-height);
+  font-weight: var(--food-type-detail-weight);
   white-space: nowrap;
 }
 
@@ -147,6 +85,10 @@
 .inlineStat {
   white-space: nowrap;
   flex-shrink: 0;
+  font-size: var(--food-type-detail-size);
+  line-height: var(--food-type-line-height);
+  font-weight: var(--food-type-detail-weight);
+  color: var(--food-type-detail-color);
 }
 
 .actionWrap {
@@ -159,44 +101,4 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-
-.foodDetailBarTrack {
-  width: 100%;
-  height: 6px;
-  display: flex;
-  overflow: hidden;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-elevated) 80%, var(--divider));
-}
-
-.foodDetailBarSegment {
-  height: 100%;
-  display: block;
-  min-width: 0;
-  width: var(--food-detail-segment-width, 0%);
-  background: var(--food-detail-segment-color, var(--text-muted));
-}
-
-.foodDetailNutritionLine {
-  display: inline-flex;
-  align-items: center;
-  gap: 0;
-  white-space: nowrap;
-  min-width: 0;
-}
-
-.foodDetailKcal {
-  color: var(--food-type-title-color);
-  font-weight: 500;
-  margin-right: 0;
-}
-
-.foodDetailMacroPart {
-  color: var(--food-detail-macro-color, var(--text-muted));
-  font-weight: 500;
-}
-
-.foodDetailSeparator {
-  color: var(--food-type-meta-color);
 }

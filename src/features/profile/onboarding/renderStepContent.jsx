@@ -1,16 +1,4 @@
-import {
-  Armchair,
-  Bike,
-  Circle,
-  Dumbbell,
-  Footprints,
-  Mars,
-  Trophy,
-  TrendingDown,
-  TrendingUp,
-  Venus,
-} from 'lucide-react';
-
+import { appIcons } from '../../../components/ui/appIcons';
 import { activityOptions, sexOptions } from '../lib/profileOptions';
 
 import { getGoalStory } from './utils';
@@ -24,22 +12,22 @@ import RecommendedPlanStep from './steps/RecommendedPlanStep';
 import WelcomeStep from './steps/WelcomeStep';
 
 const GENDER_ICON_BY_VALUE = {
-  male: { icon: Mars, color: 'var(--color-icon-gender-male)' },
-  female: { icon: Venus, color: 'var(--color-icon-gender-female)' },
+  male: { icon: appIcons.onboarding.gender.male, color: 'var(--color-icon-gender-male)' },
+  female: { icon: appIcons.onboarding.gender.female, color: 'var(--color-icon-gender-female)' },
 };
 
 const GOAL_OPTIONS = [
-  { value: 'cut', label: 'Lose weight', icon: TrendingDown, color: 'var(--color-icon-goal-cut)' },
-  { value: 'gain', label: 'Gain weight', icon: TrendingUp, color: 'var(--color-icon-goal-gain)' },
-  { value: 'maintain', label: 'Maintain weight', icon: Circle, color: 'var(--color-icon-goal-maintain)' },
+  { value: 'cut', label: 'Lose weight', icon: appIcons.onboarding.goals.cut, color: 'var(--color-icon-goal-cut)' },
+  { value: 'gain', label: 'Gain weight', icon: appIcons.onboarding.goals.gain, color: 'var(--color-icon-goal-gain)' },
+  { value: 'maintain', label: 'Maintain weight', icon: appIcons.onboarding.goals.maintain, color: 'var(--color-icon-goal-maintain)' },
 ];
 
 const ACTIVITY_ICON_BY_LEVEL = {
-  sedentary: { icon: Armchair, color: 'var(--color-icon-activity-sedentary)' },
-  light: { icon: Footprints, color: 'var(--color-icon-activity-light)' },
-  moderate: { icon: Dumbbell, color: 'var(--color-icon-activity-moderate)' },
-  active: { icon: Bike, color: 'var(--color-icon-activity-active)' },
-  very_active: { icon: Trophy, color: 'var(--color-icon-activity-very-active)' },
+  sedentary: { icon: appIcons.onboarding.activity.sedentary, color: 'var(--color-icon-activity-sedentary)' },
+  light: { icon: appIcons.onboarding.activity.light, color: 'var(--color-icon-activity-light)' },
+  moderate: { icon: appIcons.onboarding.activity.moderate, color: 'var(--color-icon-activity-moderate)' },
+  active: { icon: appIcons.onboarding.activity.active, color: 'var(--color-icon-activity-active)' },
+  very_active: { icon: appIcons.onboarding.activity.very_active, color: 'var(--color-icon-activity-very-active)' },
 };
 
 export default function renderStepContent(props) {

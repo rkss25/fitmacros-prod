@@ -55,55 +55,198 @@ export function buildEngineDashboardHeroSummary({
   };
 }
 
-
-export function buildEngineDashboardBurnEstimate({
-  physiology = null,
-  target = null,
-  now = new Date(),
-} = {}) {
-  const bmr = Number(physiology?.bmr || target?.bmr || 0);
-  const tdee = Number(physiology?.tdee || target?.tdee || 0);
-  const targetCalories = Number(target?.kcal || 0);
-  const activeBurnPool = Math.max(tdee - bmr, 0);
-  const fallbackBurnPool = Math.max(Math.round(targetCalories * 0.16), 0);
-  const dailyActiveBurnEstimate = activeBurnPool > 0 ? activeBurnPool : fallbackBurnPool;
-  const date = now instanceof Date && !Number.isNaN(now.getTime()) ? now : new Date();
-  const minutesElapsed = date.getHours() * 60 + date.getMinutes();
-  const dayProgress = Math.min(Math.max(minutesElapsed / 1440, 0), 1);
-
-  return {
-    activeBurnEstimate: Math.round(dailyActiveBurnEstimate * dayProgress),
-    dailyActiveBurnEstimate: Math.round(dailyActiveBurnEstimate),
-    dayProgress,
-    bmr,
-    tdee,
-  };
-}
-
 export function buildEngineDashboardMacroSummary({
   totals = {},
   target = {},
 } = {}) {
   return {
     kcal: {
-      current: Number(totals?.kcal || 0),
-      target: Number(target?.kcal || 0),
+      current: toFiniteNonNegativeNumber(totals?.kcal),
+      target: toFiniteNonNegativeNumber(target?.kcal),
     },
     protein: {
-      current: Number(totals?.proteinG || 0),
-      target: Number(target?.proteinG || 0),
+      current: toFiniteNonNegativeNumber(totals?.proteinG),
+      target: toFiniteNonNegativeNumber(target?.proteinG),
     },
     carbs: {
-      current: Number(totals?.carbsG || 0),
-      target: Number(target?.carbsG || 0),
+      current: toFiniteNonNegativeNumber(totals?.carbsG),
+      target: toFiniteNonNegativeNumber(target?.carbsG),
     },
     fat: {
-      current: Number(totals?.fatG || 0),
-      target: Number(target?.fatG || 0),
+      current: toFiniteNonNegativeNumber(totals?.fatG),
+      target: toFiniteNonNegativeNumber(target?.fatG),
     },
   };
 }
 
+const MINUTES_PER_DAY = 1440;
+const DEFAULT_SLEEP_WEIGHT = 0.85;
+const DEFAULT_SLEEP_WAKE_RESTING_SEGMENTS = Object.freeze([
+  { startMinute: 0, endMinute: 360, weight: DEFAULT_SLEEP_WEIGHT },
+  { startMinute: 360, endMinute: 1380, weight: 1 },
+  { startMinute: 1380, endMinute: MINUTES_PER_DAY, weight: DEFAULT_SLEEP_WEIGHT },
+]);
+const DEFAULT_ACTIVITY_CURVE_POINTS = Object.freeze([
+  { minute: 0, progress: 0 },
+  { minute: 360, progress: 0 },
+  { minute: 540, progress: 0.12 },
+  { minute: 1080, progress: 0.78 },
+  { minute: 1380, progress: 1 },
+  { minute: MINUTES_PER_DAY, progress: 1 },
+]);
+const DEFAULT_TEF_CURVE_POINTS = Object.freeze([
+  { minute: 0, progress: 0 },
+  { minute: 420, progress: 0 },
+  { minute: 600, progress: 0.25 },
+  { minute: 720, progress: 0.25 },
+  { minute: 900, progress: 0.6 },
+  { minute: 1080, progress: 0.6 },
+  { minute: 1260, progress: 1 },
+  { minute: MINUTES_PER_DAY, progress: 1 },
+]);
+const AVERAGE_BMR_SHARE_OF_TDEE = 0.7;
+const TDEE_TEF_SHARE = 0.1;
+const MAX_NON_RESTING_TEF_SHARE = 0.35;
+
+function toFiniteNonNegativeNumber(value) {
+  const numericValue = Number(value);
+  return Number.isFinite(numericValue) ? Math.max(numericValue, 0) : 0;
+}
+
+function clamp(value, min = 0, max = 1) {
+  return Math.min(Math.max(value, min), max);
+}
+
+function getValidDate(value) {
+  return value instanceof Date && !Number.isNaN(value.getTime()) ? value : new Date();
+}
+
+function getMinutesElapsedToday(date) {
+  return clamp(
+    date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60,
+    0,
+    MINUTES_PER_DAY
+  );
+}
+
+function getWeightedSegmentProgress(minutesElapsed, segments = DEFAULT_SLEEP_WAKE_RESTING_SEGMENTS) {
+  const safeMinutesElapsed = clamp(minutesElapsed, 0, MINUTES_PER_DAY);
+  const safeSegments = Array.isArray(segments) ? segments : DEFAULT_SLEEP_WAKE_RESTING_SEGMENTS;
+  const totalWeightedMinutes = safeSegments.reduce((total, segment) => {
+    const startMinute = clamp(Number(segment?.startMinute || 0), 0, MINUTES_PER_DAY);
+    const endMinute = clamp(Number(segment?.endMinute || 0), 0, MINUTES_PER_DAY);
+    const weight = toFiniteNonNegativeNumber(segment?.weight);
+    return total + Math.max(endMinute - startMinute, 0) * weight;
+  }, 0);
+
+  if (totalWeightedMinutes <= 0) {
+    return 0;
+  }
+
+  const elapsedWeightedMinutes = safeSegments.reduce((total, segment) => {
+    const startMinute = clamp(Number(segment?.startMinute || 0), 0, MINUTES_PER_DAY);
+    const endMinute = clamp(Number(segment?.endMinute || 0), 0, MINUTES_PER_DAY);
+    const weight = toFiniteNonNegativeNumber(segment?.weight);
+    const elapsedInSegment = clamp(safeMinutesElapsed - startMinute, 0, Math.max(endMinute - startMinute, 0));
+    return total + elapsedInSegment * weight;
+  }, 0);
+
+  return clamp(elapsedWeightedMinutes / totalWeightedMinutes);
+}
+
+function getCurveProgress(minutesElapsed, curvePoints = DEFAULT_ACTIVITY_CURVE_POINTS) {
+  const safeMinutesElapsed = clamp(minutesElapsed, 0, MINUTES_PER_DAY);
+  const safeCurvePoints = Array.isArray(curvePoints)
+    ? curvePoints
+        .map((point) => ({
+          minute: clamp(Number(point?.minute || 0), 0, MINUTES_PER_DAY),
+          progress: clamp(Number(point?.progress || 0)),
+        }))
+        .sort((a, b) => a.minute - b.minute)
+    : [];
+
+  if (!safeCurvePoints.length) {
+    return 0;
+  }
+
+  const firstPoint = safeCurvePoints[0];
+  const lastPoint = safeCurvePoints[safeCurvePoints.length - 1];
+
+  if (safeMinutesElapsed <= firstPoint.minute) {
+    return firstPoint.progress;
+  }
+
+  if (safeMinutesElapsed >= lastPoint.minute) {
+    return lastPoint.progress;
+  }
+
+  for (let index = 0; index < safeCurvePoints.length - 1; index += 1) {
+    const currentPoint = safeCurvePoints[index];
+    const nextPoint = safeCurvePoints[index + 1];
+
+    if (safeMinutesElapsed >= currentPoint.minute && safeMinutesElapsed <= nextPoint.minute) {
+      const span = Math.max(nextPoint.minute - currentPoint.minute, 1);
+      const segmentProgress = (safeMinutesElapsed - currentPoint.minute) / span;
+      return clamp(
+        currentPoint.progress + (nextPoint.progress - currentPoint.progress) * segmentProgress
+      );
+    }
+  }
+
+  return lastPoint.progress;
+}
+
+export function buildEngineDashboardBurnEstimate({
+  physiology = null,
+  target = null,
+  now = new Date(),
+} = {}) {
+  const date = getValidDate(now);
+  const minutesElapsed = getMinutesElapsedToday(date);
+  const targetCalories = toFiniteNonNegativeNumber(target?.kcal);
+  const physiologyBmr = toFiniteNonNegativeNumber(physiology?.bmr);
+  const targetBmr = toFiniteNonNegativeNumber(target?.bmr);
+  const physiologyTdee = toFiniteNonNegativeNumber(physiology?.tdee);
+  const targetTdee = toFiniteNonNegativeNumber(target?.tdee);
+  const resolvedTdee = physiologyTdee || targetTdee || targetCalories;
+  const fallbackBmr =
+    resolvedTdee > 0 ? Math.round(resolvedTdee * AVERAGE_BMR_SHARE_OF_TDEE) : 0;
+  const resolvedBmr = physiologyBmr || targetBmr || fallbackBmr;
+  const bmr = Math.round(resolvedBmr);
+  const tdee = Math.round(Math.max(resolvedTdee, resolvedBmr));
+  const nonRestingPool = Math.max(tdee - bmr, 0);
+  const tefPool = Math.round(Math.min(tdee * TDEE_TEF_SHARE, nonRestingPool * MAX_NON_RESTING_TEF_SHARE));
+  const activityPool = Math.max(nonRestingPool - tefPool, 0);
+  const restingProgress = getWeightedSegmentProgress(minutesElapsed);
+  const activityProgress = getCurveProgress(minutesElapsed, DEFAULT_ACTIVITY_CURVE_POINTS);
+  const tefProgress = getCurveProgress(minutesElapsed, DEFAULT_TEF_CURVE_POINTS);
+  const restingBurnEstimate = bmr * restingProgress;
+  const activityBurnEstimate = activityPool * activityProgress;
+  const tefBurnEstimate = tefPool * tefProgress;
+  const estimatedBurnedCalories = Math.round(
+    clamp(restingBurnEstimate + activityBurnEstimate + tefBurnEstimate, 0, tdee)
+  );
+
+  return {
+    estimatedBurnedCalories,
+    activeBurnEstimate: estimatedBurnedCalories,
+    dailyBurnEstimate: tdee,
+    dailyActiveBurnEstimate: activityPool,
+    restingBurnEstimate: Math.round(restingBurnEstimate),
+    activityBurnEstimate: Math.round(activityBurnEstimate),
+    tefBurnEstimate: Math.round(tefBurnEstimate),
+    restingPool: bmr,
+    activityPool,
+    tefPool,
+    nonRestingPool,
+    minutesElapsed,
+    restingProgress,
+    activityProgress,
+    tefProgress,
+    bmr,
+    tdee,
+  };
+}
 
 function getAlignmentTitle(label) {
   if (label === 'well_aligned') return 'Targets are aligned';

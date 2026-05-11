@@ -6,6 +6,7 @@
   --surface-alt: #eef1ed;
   --surface-soft: #eef1ed;
   --surface-elevated: rgba(255, 255, 255, 0.94);
+  --surface-elevated-solid: #ffffff;
   --chrome-surface: rgba(255, 255, 255, 0.72);
   --text: #111827;
   --text-muted: #4b5563;
@@ -58,7 +59,9 @@
   --macro-protein: #60a5fa;
   --macro-carbs: #58b368;
   --macro-fat: #f5c542;
-  --macro-kcal: #ff6b6b;
+  --macro-kcal: #fb923c;
+  --dashboard-overage: #f87171;
+  --dashboard-overage-text: color-mix(in srgb, var(--dashboard-overage, #f87171) 76%, white 24%);
 
   --meal-icon-breakfast: #c084fc;
   --meal-icon-lunch: #2dd4bf;
@@ -76,6 +79,10 @@
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
   --safe-area-left: env(safe-area-inset-left, 0px);
   --app-height: 100dvh;
+  --motion-duration-fast: 140ms;
+  --motion-duration-standard: 180ms;
+  --motion-easing-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-easing-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --visual-viewport-height: 100dvh;
   --visual-viewport-offset-top: 0px;
   --keyboard-inset-height: 0px;
@@ -709,6 +716,7 @@
   --surface-alt: #18181a;
   --surface-soft: #242426;
   --surface-elevated: rgba(31, 31, 33, 0.96);
+  --surface-elevated-solid: #1f1f21;
   --chrome-surface: rgba(21, 21, 21, 0.78);
   --text: #f5f5f5;
   --text-muted: #a8a8ad;

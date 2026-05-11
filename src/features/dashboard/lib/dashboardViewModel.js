@@ -187,7 +187,7 @@ export function buildDashboardMacroCards(totals = {}, target = {}) {
     },
     {
       key: 'fat',
-      label: 'Fat',
+      label: 'Fats',
       current: summary.fat.current,
       target: summary.fat.target,
       color: macroColors.fat,
@@ -224,7 +224,7 @@ export function calculateDashboardScreenModel({
     todayCount: Number(todayEntriesCount || 0),
     remainingCalories,
     intakeRatio,
-    burnedCalories: burnEstimate.activeBurnEstimate,
+    burnedCalories: burnEstimate.estimatedBurnedCalories,
     dailyActiveBurnEstimate: burnEstimate.dailyActiveBurnEstimate,
     profileFacts: buildDashboardProfileFacts(profileInfo, physiology),
     heroMetrics: buildDashboardHeroMetrics(totals, target, intakeRatio),

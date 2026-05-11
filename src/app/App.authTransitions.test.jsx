@@ -291,7 +291,7 @@ describe('App auth loading and onboarding routing', () => {
     expect(screen.queryByText('Preparing onboarding...')).not.toBeInTheDocument();
   });
 
-  it('keeps app refresh copy neutral for onboarded users', async () => {
+  it('renders the app shell for onboarded users while app data refreshes', async () => {
     const completeProfile = {
       uid: loginUser.uid,
       onboardingCompleted: true,
@@ -307,16 +307,17 @@ describe('App auth loading and onboarding routing', () => {
 
     render(React.createElement(App));
 
-    expect(await screen.findByText('Preparing fitmacros...')).toBeInTheDocument();
+    expect(await screen.findByText('App shell ready')).toBeInTheDocument();
+    expect(screen.queryByText('Preparing fitmacros...')).not.toBeInTheDocument();
     expect(screen.queryByText('Preparing onboarding...')).not.toBeInTheDocument();
+    expect(screen.queryByText('Onboarding flow ready')).not.toBeInTheDocument();
 
     await act(async () => {
       profileReadDeferred.resolve(completeProfile);
       await Promise.resolve();
     });
 
-    expect(await screen.findByText('App shell ready')).toBeInTheDocument();
-    expect(screen.queryByText('Onboarding flow ready')).not.toBeInTheDocument();
+    expect(screen.getByText('App shell ready')).toBeInTheDocument();
   });
 
   it('does not infer onboarding from an unknown profile during completed-user startup', async () => {

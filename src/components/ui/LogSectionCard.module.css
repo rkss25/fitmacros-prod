@@ -1,0 +1,134 @@
+.card {
+  overflow: hidden;
+  border: none !important;
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-sm);
+}
+
+.disabled {
+  opacity: 0.52;
+  pointer-events: none;
+  user-select: none;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+}
+
+.iconWrap {
+  width: 42px;
+  height: 42px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--log-section-icon-color, var(--text-primary));
+}
+
+.copy {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.titleRow {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--type-size-app-section-title);
+  line-height: var(--type-line-height-app-section-title);
+  font-weight: var(--type-weight-app-section-title);
+}
+
+.countPill {
+  min-height: 20px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  padding: 0 8px;
+  color: var(--text-muted-ui);
+  background: color-mix(in srgb, var(--surface-alt) 82%, transparent);
+  border: none;
+  font-size: var(--type-size-micro);
+  line-height: var(--type-line-height-app-guidance-badge);
+  font-weight: var(--type-weight-app-guidance-badge);
+}
+
+.meta {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--type-size-app-section-meta);
+  line-height: var(--type-line-height-app-section-meta);
+  font-weight: var(--type-weight-app-section-meta);
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+
+.headerButton {
+  --icon-button-size: 38px;
+  --icon-button-icon-size: 18px;
+  color: var(--text-secondary);
+}
+
+.body {
+  min-width: 0;
+}
+
+.emptyRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 18px 18px;
+  color: var(--text-muted-ui);
+  font-size: var(--food-type-detail-size);
+  line-height: var(--food-type-line-height);
+  font-weight: var(--food-type-detail-weight);
+}
+
+@media (max-width: 520px) {
+  .header {
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .iconWrap {
+    width: 38px;
+    height: 38px;
+  }
+
+  .emptyRow {
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .header {
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .iconWrap {
+    width: 36px;
+    height: 36px;
+  }
+
+  .emptyRow {
+    padding-inline: 14px;
+  }
+}

@@ -211,7 +211,7 @@ export default function HelperTooltip({
         style={{ '--helper-tooltip-trigger-size': `${triggerSize}px` }}
       >
         <span className={styles.iconWrap}>
-          <Info size={size} strokeWidth={2.15} className={styles.icon} />
+          <Info size={size} strokeWidth={1.85} className={styles.icon} />
         </span>
       </button>
 

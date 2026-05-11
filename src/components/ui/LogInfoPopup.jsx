@@ -1,6 +1,5 @@
-import { cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Info } from 'lucide-react';
 
 import styles from './LogInfoPopup.module.css';
 
@@ -12,11 +11,10 @@ export default function LogInfoPopup({
   open = false,
   onOpenChange,
   title = '',
-  categoryMeta = '',
-  nutritionLine = '',
-  stackedBar = null,
-  panelWidth = 'auto',
-  maxPanelWidth = 420,
+  hero = null,
+  detailSummary = null,
+  panelWidth = 292,
+  maxPanelWidth = 304,
   children,
 }) {
   const rootRef = useRef(null);
@@ -42,15 +40,14 @@ export default function LogInfoPopup({
       const viewportHeight = window.innerHeight;
       const lowerViewportBoundary = getLowerViewportBoundary(viewportHeight);
       const panelRect = panelRef.current?.getBoundingClientRect();
-      const panelHeight = panelRect?.height || panelRef.current?.offsetHeight || estimatePanelHeight(Boolean(categoryMeta), Boolean(stackedBar));
+      const panelHeight = panelRect?.height || panelRef.current?.offsetHeight || estimatePanelHeight();
       const effectivePanelWidth =
         panelRect?.width ||
         panelRef.current?.offsetWidth ||
         estimatePanelWidth(panelWidth, maxPanelWidth);
       const nextBelowTop = rect.bottom + POPUP_GAP;
       const nextAboveTop = rect.top - panelHeight - POPUP_GAP;
-      const shouldOpenAbove =
-        nextBelowTop + panelHeight > lowerViewportBoundary;
+      const shouldOpenAbove = nextBelowTop + panelHeight > lowerViewportBoundary;
 
       const top = shouldOpenAbove
         ? Math.max(VIEWPORT_PADDING, nextAboveTop)
@@ -63,10 +60,7 @@ export default function LogInfoPopup({
       const clampedLeft = clamp(
         preferredLeft,
         VIEWPORT_PADDING,
-        Math.max(
-          VIEWPORT_PADDING,
-          viewportWidth - effectivePanelWidth - VIEWPORT_PADDING
-        )
+        Math.max(VIEWPORT_PADDING, viewportWidth - effectivePanelWidth - VIEWPORT_PADDING)
       );
 
       setPanelPosition({
@@ -81,19 +75,23 @@ export default function LogInfoPopup({
       frameRef.current = requestAnimationFrame(updatePosition);
     }
 
+    function handleScroll() {
+      onOpenChange?.(false);
+    }
+
     queuePositionUpdate();
     timeoutRef.current = window.setTimeout(queuePositionUpdate, 0);
 
     window.addEventListener('resize', queuePositionUpdate);
-    window.addEventListener('scroll', queuePositionUpdate, true);
+    window.addEventListener('scroll', handleScroll, true);
 
     return () => {
       cancelAnimationFrame(frameRef.current);
       window.clearTimeout(timeoutRef.current);
       window.removeEventListener('resize', queuePositionUpdate);
-      window.removeEventListener('scroll', queuePositionUpdate, true);
+      window.removeEventListener('scroll', handleScroll, true);
     };
-  }, [categoryMeta, maxPanelWidth, open, panelWidth, stackedBar]);
+  }, [maxPanelWidth, onOpenChange, open, panelWidth]);
 
   useEffect(() => {
     if (!open) {
@@ -133,7 +131,6 @@ export default function LogInfoPopup({
 
   const panelClassName = [
     styles.popupPanel,
-    panelWidth === 'auto' ? styles.popupPanelAuto : styles.popupPanelFixed,
     panelPosition ? styles.popupPanelVisible : '',
   ].filter(Boolean).join(' ');
 
@@ -141,12 +138,8 @@ export default function LogInfoPopup({
     '--log-info-popup-top': `${panelPosition?.top ?? -9999}px`,
     '--log-info-popup-left': `${panelPosition?.left ?? -9999}px`,
     '--log-info-popup-origin': panelPosition?.placement === 'top' ? 'bottom left' : 'top left',
-    ...(panelWidth === 'auto'
-      ? {}
-      : {
-          '--log-info-popup-width': typeof panelWidth === 'number' ? `${panelWidth}px` : panelWidth,
-          '--log-info-popup-max-width': typeof maxPanelWidth === 'number' ? `${maxPanelWidth}px` : maxPanelWidth,
-        }),
+    '--log-info-popup-width': typeof panelWidth === 'number' ? `${panelWidth}px` : panelWidth,
+    '--log-info-popup-max-width': typeof maxPanelWidth === 'number' ? `${maxPanelWidth}px` : maxPanelWidth,
   };
 
   return (
@@ -165,34 +158,12 @@ export default function LogInfoPopup({
               ref={panelRef}
               role="dialog"
               aria-modal="false"
-              aria-label={title ? `${title} details` : 'Food log details'}
+              aria-label={title ? `${title} details` : 'Food details'}
               className={panelClassName}
               style={panelVars}
             >
-              <div className={styles.popupHeader}>
-                <span className={styles.popupHeaderIconWrap}>
-                  <Info size={12} strokeWidth={2.1} />
-                </span>
-                <span className={styles.popupHeaderLabel}>Food details</span>
-              </div>
-
-              <div className={styles.popupTitle}>{title || 'Untitled Entry'}</div>
-
-              {categoryMeta ? (
-                <div className={styles.popupCategory}>{categoryMeta}</div>
-              ) : null}
-
-              {stackedBar ? (
-                <div className={styles.popupBarWrap}>
-                  {isValidElement(stackedBar)
-                    ? cloneElement(stackedBar, { style: { width: '100%', display: 'block', ...(stackedBar.props?.style || {}) } })
-                    : stackedBar}
-                </div>
-              ) : null}
-
-              {nutritionLine ? (
-                <div className={styles.popupNutrition}>{nutritionLine}</div>
-              ) : null}
+              <div className={styles.heroWrap}>{hero}</div>
+              {detailSummary ? <div className={styles.detailSummary}>{detailSummary}</div> : null}
             </div>,
             document.body
           )
@@ -201,15 +172,12 @@ export default function LogInfoPopup({
   );
 }
 
-function estimatePanelHeight(hasCategoryMeta, hasStackedBar) {
-  return hasStackedBar ? 124 : hasCategoryMeta ? 104 : 86;
+function estimatePanelHeight() {
+  return 224;
 }
 
 function estimatePanelWidth(panelWidth, maxPanelWidth) {
-  if (panelWidth !== 'auto') {
-    return Number(panelWidth) || maxPanelWidth || 232;
-  }
-  return maxPanelWidth || 420;
+  return Number(panelWidth) || maxPanelWidth || 336;
 }
 
 function getLowerViewportBoundary(viewportHeight) {

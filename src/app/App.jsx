@@ -279,7 +279,7 @@ export default function App() {
 
   const profileStillPending = Boolean(userId && authReady && !profileKnown);
   const shouldBlockForAppBootstrap = Boolean(
-    appBootstrapping && !resolvedIsOnboardingIncomplete
+    appBootstrapping && userId && !profileKnown
   );
   const startupLoading = Boolean(
     !authReady ||

@@ -1,4 +1,4 @@
-import { CheckCircle2, Sparkles, Target, UserRoundCheck } from 'lucide-react';
+import { appIcons } from '../../../../components/ui/appIcons';
 
 import QuestionFrame from '../components/QuestionFrame';
 import { MacroMiniStat } from '../components/StatBlocks';
@@ -6,19 +6,19 @@ import styles from '../components/OnboardingShared.module.css';
 
 const welcomeHighlights = [
   {
-    icon: UserRoundCheck,
+    icon: appIcons.onboarding.welcome.highlights.profile,
     iconColor: 'var(--color-brand-accent)',
     label: 'Profile',
     value: 'Saved',
   },
   {
-    icon: Target,
+    icon: appIcons.onboarding.welcome.highlights.targets,
     iconColor: 'var(--color-brand-accent)',
     label: 'Targets',
     value: 'Ready',
   },
   {
-    icon: Sparkles,
+    icon: appIcons.onboarding.welcome.highlights.start,
     iconColor: 'var(--color-brand-accent)',
     label: 'Start',
     value: 'Clean',
@@ -30,7 +30,7 @@ export default function WelcomeStep({ name }) {
 
   return (
     <QuestionFrame
-      icon={CheckCircle2}
+      icon={appIcons.onboarding.welcome.frame}
       iconColor="var(--color-brand-accent)"
       title={displayName ? `You're all set, ${displayName}` : "You're all set"}
       description="Your fitmacros setup is saved. Start tracking with a clean daily plan and adjust anything later from Profile."

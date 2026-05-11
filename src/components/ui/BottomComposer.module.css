@@ -42,12 +42,21 @@
   overflow: hidden;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
+  background: var(--bottom-composer-surface, var(--surface-elevated-solid, var(--surface-elevated)));
   width: var(--bottom-composer-sheet-width);
   max-height: var(--bottom-composer-sheet-max-height);
 }
 
 .sheetBottom {
   align-self: end;
+}
+
+.sheetFoodEntry {
+  --bottom-composer-surface: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-elevated-solid, var(--surface-elevated)) 88%, #000 10%));
+}
+
+.sheetCard {
+  --bottom-composer-surface: var(--surface-elevated-solid, var(--surface-elevated));
 }
 
 .sheetCentered {
@@ -82,9 +91,19 @@
   min-width: 0;
 }
 
+.headerCentered {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+}
+
+.headerCentered .headerCopy {
+  justify-items: center;
+}
+
 .title {
   color: var(--type-color-card-title);
-  font-size: var(--type-size-title-sm);
+  font-size: 14px;
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-semibold);
 }
@@ -109,7 +128,7 @@
   justify-content: flex-end;
   gap: 10px;
   padding: 12px 14px calc(max(var(--safe-area-bottom), 8px) + 6px);
-  background: color-mix(in srgb, var(--surface-elevated) 96%, transparent);
+  background: var(--bottom-composer-surface, var(--surface-elevated-solid, var(--surface-elevated)));
   border-top: 1px solid var(--divider);
 }
 

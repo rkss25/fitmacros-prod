@@ -2,6 +2,7 @@ import HelperTooltip from './HelperTooltip';
 import { PRODUCT_INLINE_HELPER_TOOLTIP_PROPS } from './helperTooltipConfig';
 import ComposerActionBar from './ComposerActionBar';
 import MacroSplitPreview from './MacroSplitPreview';
+import FoodIconPickerField from './FoodIconPickerField';
 import {
   sharedSelectControlClassName,
   sharedTextEntryControlClassName,
@@ -35,6 +36,7 @@ export default function MealComposerForm({
   submitState = 'idle',
   description = '',
   showActionBar = true,
+  showFoodIconPicker = true,
 }) {
   const servingsFieldKey = Object.prototype.hasOwnProperty.call(form, 'servings')
     ? 'servings'
@@ -44,6 +46,25 @@ export default function MealComposerForm({
     <div className={styles.panel}>
       <div className={styles.fields}>
         {description ? <p className={styles.descriptionText}>{description}</p> : null}
+
+        <div className={styles.identitySummaryRow}>
+          {showFoodIconPicker ? (
+            <FoodIconPickerField
+              value={form.foodIconId || ''}
+              category={form.category}
+              onChange={(value) => onFieldChange('foodIconId', value)}
+              disabled={disabled}
+            />
+          ) : null}
+
+          <MacroSplitPreview
+            form={form}
+            title="Macro Split"
+            subtitle={`${recommendedCalories} kcal from entered macros`}
+            variant="details"
+            kcal={Number(form.kcal || recommendedCalories || 0)}
+          />
+        </div>
 
         <FieldBlock label="Name">
           <input
@@ -140,11 +161,6 @@ export default function MealComposerForm({
           </FieldBlock>
         </div>
 
-        <MacroSplitPreview
-          form={form}
-          title="Macro Split"
-          subtitle={`${recommendedCalories} kcal from entered macros`}
-        />
 
         <div className={styles.metaRowGrid}>
           <div className={styles.metaLeftCell}>

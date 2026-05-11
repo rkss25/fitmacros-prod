@@ -1,3 +1,13 @@
+### Today hero Recharts ring correction
+
+The Today hero ring implementation has been corrected to use Recharts inside the approved Today layout. `src/features/dashboard/components/TodaySummaryHeroCard.jsx` owns this presentation and should render the central calorie-left ring plus protein/carbs/fat rings with Recharts `PieChart` / `Pie` / `Cell` primitives.
+
+The ring chart layer must use the actual ring container dimensions and responsive center positioning so the arcs stay visible and centered around the labels. Avoid custom SVG replacements and avoid fixed pixel center coordinates that can drift or disappear in the responsive card.
+
+Completed/onboarded users should render the app shell once auth/profile/onboarding state is known; data refresh may continue after render. Do not use the fullscreen startup loader for ordinary Today data refreshes.
+
+Implementation guardrail: keep charting in the presentation layer only. Do not change dashboard engine logic, macro calculations, daily log behavior, guidance, auth provider logic, onboarding behavior, public pages, bottom nav, async delete, or toast behavior when refining these rings or the app-shell render gate.
+
 # fitmacros Unified Redesign Implementation Plan
 
 ## Purpose
@@ -146,7 +156,8 @@ Redesign the Today screen using the universal design system and shared primitive
 - Today-specific CSS may only own local layout/composition
 - card, typography, icon, button, and state styling must come from shared layers
 - no dashboard calculation or logging logic changes unless explicitly requested
-- burned calories may use a read-only engine presentation estimate until real activity tracking exists
+- burned calories use the engine presentation estimator; keep BMR/TDEE/TEF/activity curves inside the brain/domain layer, not UI
+- Today hero date should render as date-only text with year and no fake calendar selector treatment
 - remove the old macro split card from the first Today hero layout pass
 - do not add section labels above the hero/highlight area when spacing and hierarchy can carry the layout
 - keep Today meal logs in a single vertical stack on all viewport sizes
@@ -497,3 +508,28 @@ Implemented refinement rules:
 - The Today card edge radius is inherited through shared app/card radius tokens for hero, guidance, and meal cards.
 
 Do not reintroduce two-column meal logs, visible Today sort controls, visible global hide controls, or row-level category/serving duplication without explicit approval.
+
+- Implement Today burned calories through `buildEngineDashboardBurnEstimate` in the engine presentation layer, then pass `estimatedBurnedCalories` through the dashboard view model to the Today hero.
+
+## Shared card migration update — 2026-05-08
+
+The Quick Log redesign direction was corrected from a standalone screen redesign to a shared-component migration.
+
+Implementation approach:
+
+1. Promote the approved Today meal-category card shell into a reusable shared UI primitive.
+2. Migrate Today to consume the shared section-card shell without changing the approved visual design or logging behavior.
+3. Migrate Quick Log to use the same shell for Recent, Favorites, System, and Templates.
+4. Keep Favorites and System visible as future-ready empty sections until meal-library favorites and curated default foods are implemented.
+5. Extract onboarding choice-card presentation into a separate shared choice-card primitive, because onboarding choices are not the same interaction pattern as expandable food/log sections.
+
+This preserves the separation between reusable section/list cards and onboarding choice cards instead of forcing unrelated surfaces into one universal card abstraction.
+
+
+## Food icon identity phase — 2026-05-08
+
+- Food creation uses a shared global icon picker, not a feature-local picker.
+- `foodIconId` is optional and normalized through the domain layer.
+- Food details prefer `foodIconId`; if no icon is selected, they fall back to the existing meal category icon for breakfast, lunch, dinner, or snack.
+- Quick Add and Food Library template create/edit both consume the shared `MealComposerForm` and `FoodIconPickerField`.
+- Shared food icon UI belongs in `src/components/ui`; the icon registry belongs in `src/domain/foodIcons.js`.

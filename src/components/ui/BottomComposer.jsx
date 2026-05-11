@@ -17,6 +17,9 @@ export default function BottomComposer({
   variant = 'compact',
   zIndex = 1200,
   showCloseButton = true,
+  dismissOnBackdrop = true,
+  headerAlign = 'start',
+  surface = 'default',
 }) {
   const titleId = useId();
   const dialogRef = useRef(null);
@@ -71,6 +74,12 @@ export default function BottomComposer({
 
   if (!open) return null;
 
+  const surfaceClassName = surface === 'foodEntry'
+    ? styles.sheetFoodEntry
+    : surface === 'card'
+      ? styles.sheetCard
+      : '';
+
   return (
     <div
       data-bottom-composer-root="true"
@@ -80,13 +89,14 @@ export default function BottomComposer({
       aria-labelledby={titleId}
       role="dialog"
     >
-      <div className={styles.backdrop} onClick={onClose} />
+      <div className={styles.backdrop} onClick={dismissOnBackdrop ? onClose : undefined} />
       <div className={[styles.rail, isBottomSheet ? styles.railBottom : styles.railCentered].join(' ')}>
         <Card
           ref={dialogRef}
           padding="0"
           className={[
             styles.sheet,
+            surfaceClassName,
             isBottomSheet ? styles.sheetBottom : styles.sheetCentered,
           ].join(' ')}
           style={{
@@ -101,7 +111,12 @@ export default function BottomComposer({
               <div className={styles.handle} />
             </div>
           ) : null}
-          <div className={styles.header}>
+          <div
+            className={[
+              styles.header,
+              headerAlign === 'center' ? styles.headerCentered : '',
+            ].filter(Boolean).join(' ')}
+          >
             <div className={styles.headerCopy}>
               {title ? <div id={titleId} className={styles.title}>{title}</div> : <div id={titleId} className={styles.visuallyHidden}>Dialog</div>}
               {subtitle ? <div className={styles.subtitle}>{subtitle}</div> : null}

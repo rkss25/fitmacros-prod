@@ -427,7 +427,7 @@ export default function ProfileScreen({ mode = 'update' }) {
     },
     {
       key: 'fat',
-      label: 'Fat',
+      label: 'Fats',
       value: macroForm.fatG ? formatValueWithUnit(macroForm.fatG, 'g') : '—',
     },
   ];

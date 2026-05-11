@@ -66,20 +66,31 @@ it('builds engine dashboard hero summary deterministically', () => {
   });
 });
 
-it('builds engine dashboard active burn estimate deterministically', () => {
+it('builds engine dashboard burned estimate from the brain estimator', () => {
   const result = buildEngineDashboardBurnEstimate({
     physiology: { bmr: 1600, tdee: 2400 },
     target: { kcal: 2200 },
     now: new Date('2026-05-05T12:00:00'),
   });
 
-  expect(result).toEqual({
-    activeBurnEstimate: 400,
-    dailyActiveBurnEstimate: 800,
-    dayProgress: 0.5,
+  expect(result).toMatchObject({
+    estimatedBurnedCalories: 1024,
+    activeBurnEstimate: 1024,
+    dailyBurnEstimate: 2400,
+    dailyActiveBurnEstimate: 560,
+    restingBurnEstimate: 774,
+    activityBurnEstimate: 190,
+    tefBurnEstimate: 60,
+    restingPool: 1600,
+    activityPool: 560,
+    tefPool: 240,
+    nonRestingPool: 800,
     bmr: 1600,
     tdee: 2400,
   });
+  expect(result.restingProgress).toBeCloseTo(0.4837, 4);
+  expect(result.activityProgress).toBeCloseTo(0.34, 4);
+  expect(result.tefProgress).toBe(0.25);
 });
 
 it('builds engine dashboard macro summary deterministically', () => {
@@ -184,7 +195,7 @@ it('builds engine dashboard macro summary deterministically', () => {
       },
       {
         key: 'fat',
-        label: 'Fat',
+        label: 'Fats',
         current: 50,
         target: 70,
         color: 'var(--macro-fat)',

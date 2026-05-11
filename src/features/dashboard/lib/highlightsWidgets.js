@@ -95,7 +95,7 @@ export const HIGHLIGHT_WIDGET_CATALOG = Object.freeze([
   },
   {
     id: 'fat-progress',
-    label: 'Fat',
+    label: 'Fats',
     metricKey: 'fatG',
     type: 'progress',
     unit: 'g',
@@ -251,7 +251,7 @@ export function createMacroSplitHighlightWidget(widget, totals = {}) {
     },
     {
       key: 'fat',
-      label: 'Fat',
+      label: 'Fats',
       value: fatCalories,
       fill: HIGHLIGHT_IDENTITY_COLORS.fat,
       opacity: 1,

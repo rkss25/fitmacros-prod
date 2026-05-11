@@ -1,10 +1,14 @@
 import { useRef, useState } from 'react';
-import { Search, X, Zap } from 'lucide-react';
 
 import Button from './Button';
 import Card from './Card';
+import { appIcons } from './appIcons';
 import { sharedTextEntryControlClassName } from './sharedFieldStyles';
 import styles from './SearchFilterQuickAddHeader.module.css';
+
+const SearchIcon = appIcons.actions.search;
+const ClearIcon = appIcons.actions.clear;
+const QuickAddIcon = appIcons.actions.quickAdd;
 
 export default function SearchFilterQuickAddHeader({
   searchPlaceholder = 'Search',
@@ -36,7 +40,7 @@ export default function SearchFilterQuickAddHeader({
     >
       <div className={styles.searchRow}>
         <div className={styles.searchFieldWrap}>
-          <Search size={15} strokeWidth={2.1} className={styles.searchIcon} />
+          <SearchIcon size={15} strokeWidth={2.1} className={styles.searchIcon} />
           <input
             id={searchInputId}
             name={searchInputId}
@@ -62,7 +66,7 @@ export default function SearchFilterQuickAddHeader({
               data-no-press="true"
               className={styles.clearSearchButton}
             >
-              <X size={14} strokeWidth={2.15} />
+              <ClearIcon size={14} strokeWidth={2.15} />
             </button>
           ) : null}
         </div>
@@ -70,42 +74,35 @@ export default function SearchFilterQuickAddHeader({
 
       <div className={styles.filterActionRow}>
         <div className={styles.inlineFilterRow}>
-          {filterOptions.map((option, index) => {
+          {filterOptions.map((option) => {
             const active = activeFilter === option.key;
 
             return (
-              <div
+              <button
                 key={option.key}
+                type="button"
+                data-no-press="true"
+                onClick={() => onFilterChange?.(option.key)}
                 className={[
-                  styles.optionWrap,
-                  index > 0 ? styles.optionWrapIndented : styles.optionWrapFirst,
-                ].join(' ')}
+                  styles.filterButton,
+                  active ? styles.filterButtonActive : '',
+                ].filter(Boolean).join(' ')}
               >
-                <button
-                  type="button"
-                  data-no-press="true"
-                  onClick={() => onFilterChange?.(option.key)}
-                  className={[
-                    styles.filterButton,
-                    active ? styles.filterButtonActive : '',
-                  ].filter(Boolean).join(' ')}
-                >
-                  {option.label}
-                </button>
-              </div>
+                {option.label}
+              </button>
             );
           })}
         </div>
 
         <Button
-          variant="secondary"
+          variant="primary"
           onClick={onQuickAdd}
           disabled={quickAddDisabled}
           compact
           className={styles.quickAddButton}
         >
           <span className={styles.quickAddIcon}>
-            <Zap size={13} strokeWidth={2.15} />
+            <QuickAddIcon size={14} strokeWidth={2.15} />
           </span>
           <span>{quickAddLabel}</span>
         </Button>

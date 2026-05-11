@@ -18,9 +18,11 @@ export default function AsyncIconActionButton({
   surface = 'hover',
   highlight = 'none',
   highlighted = false,
+  highlightSurface = 'none',
   resultFeedback = 'default',
   loadingHighlight = false,
   style = {},
+  className = '',
 }) {
   const loading = state === 'loading';
   const success = state === 'success';
@@ -49,7 +51,9 @@ export default function AsyncIconActionButton({
         highlighted={loadingHighlight || highlighted}
         allowDisabledHighlight={loadingHighlight}
         preserveDisabledVisual={loadingHighlight}
+        highlightSurface={highlightSurface}
         style={style}
+        className={className}
       />
     );
   }
@@ -74,11 +78,12 @@ export default function AsyncIconActionButton({
           ? 'accent'
           : solidResultFeedback && error
             ? 'danger'
-            : 'none'
+            : highlightSurface
       }
       allowDisabledHighlight={solidResultFeedback && Boolean(resultStatus)}
       preserveDisabledVisual={solidResultFeedback && Boolean(resultStatus)}
       style={resultStyle}
+      className={className}
     />
   );
 }

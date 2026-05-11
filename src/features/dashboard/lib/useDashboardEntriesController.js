@@ -56,6 +56,7 @@ export default function useDashboardEntriesController({
 
   const deleteAction = useDeferredRemovalAction({
     items: sortedTodayEntries,
+    successVisibilityMs: 320,
     errorVisibilityMs: 900,
   });
 

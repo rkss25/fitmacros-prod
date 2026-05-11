@@ -1,18 +1,21 @@
 import React from 'react';
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
+const defaultActiveTarget = {
+  kcal: 2200,
+  proteinG: 160,
+  carbsG: 220,
+  fatG: 73,
+  goal: 'maintain',
+  currentWeightKg: 80,
+  targetWeightKg: 78,
+};
+
 const mockStoreValues = {
   user: { uid: 'user_123' },
-  activeTarget: {
-    kcal: 2200,
-    proteinG: 160,
-    carbsG: 220,
-    fatG: 73,
-    goal: 'maintain',
-    currentWeightKg: 80,
-    targetWeightKg: 78,
-  },
+  activeTarget: { ...defaultActiveTarget },
   todayTotals: { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 },
   todayEntries: [],
   todaySummaryLoading: false,
@@ -27,6 +30,89 @@ const mockStoreValues = {
 
 const refreshTodayLog = vi.fn(() => Promise.resolve());
 const originalMatchMedia = window.matchMedia;
+
+vi.mock('recharts', () => ({
+  Cell: ({ fill, fillOpacity, ...props }) =>
+    React.createElement('span', {
+      'data-recharts-component': 'Cell',
+      'data-ring-segment': props['data-ring-segment'],
+      'data-fill': fill,
+      'data-fill-opacity': String(fillOpacity ?? 1),
+    }),
+  Pie: ({ children, cornerRadius, data = [], innerRadius, outerRadius, ...props }) =>
+    React.createElement(
+      'div',
+      {
+        'data-recharts-component': 'Pie',
+        'data-ring-layer': props['data-ring-layer'],
+        'data-corner-radius': String(cornerRadius ?? ''),
+        'data-inner-radius': String(innerRadius ?? ''),
+        'data-outer-radius': String(outerRadius ?? ''),
+        'data-chart-data': JSON.stringify(
+          data.map((entry) => ({
+            name: entry.name,
+            value: entry.value,
+            fill: entry.fill,
+            opacity: entry.opacity,
+          }))
+        ),
+      },
+      children
+    ),
+  PieChart: ({ children }) =>
+    React.createElement('div', { 'data-recharts-component': 'PieChart' }, children),
+  ResponsiveContainer: ({ children, aspect, width }) =>
+    React.createElement(
+      'div',
+      {
+        'data-recharts-component': 'ResponsiveContainer',
+        'data-aspect': String(aspect ?? ''),
+        'data-width': String(width ?? ''),
+      },
+      children
+    ),
+  Sector: () => React.createElement('span', { 'data-recharts-component': 'Sector' }),
+}));
+
+function getRingByLabel(name) {
+  return screen.getByRole('img', { name });
+}
+
+function getPieLayer(ring, layer) {
+  return ring.querySelector(`[data-recharts-component="Pie"][data-ring-layer="${layer}"]`);
+}
+
+function getPieData(pie) {
+  return JSON.parse(pie?.getAttribute('data-chart-data') || '[]');
+}
+
+function expectRechartsRing(ring) {
+  expect(ring).toHaveAttribute('data-chart-engine', 'recharts');
+  expect(ring.querySelector('[data-recharts-component="ResponsiveContainer"]')).toBeInTheDocument();
+  expect(ring.querySelector('[data-recharts-component="PieChart"]')).toBeInTheDocument();
+}
+
+function expectStaticNeutralTrack(ring) {
+  const trackPie = getPieLayer(ring, 'track');
+
+  expect(trackPie).toBeInTheDocument();
+  expect(trackPie).toHaveAttribute('data-corner-radius', '0');
+  expect(getPieData(trackPie)).toEqual([
+    {
+      name: 'Track',
+      value: 1,
+      fill: 'color-mix(in srgb, var(--text) 10%, transparent)',
+      opacity: 1,
+    },
+  ]);
+}
+
+function expectRoundedArcLayer(ring, layer) {
+  const pie = getPieLayer(ring, layer);
+
+  expect(pie).toBeInTheDocument();
+  expect(Number(pie.getAttribute('data-corner-radius'))).toBeGreaterThan(0);
+}
 
 function installDesktopHoverMatchMedia() {
   Object.defineProperty(window, 'matchMedia', {
@@ -119,6 +205,7 @@ describe('DashboardScreen', () => {
   beforeEach(() => {
     installDesktopHoverMatchMedia();
     vi.clearAllMocks();
+    mockStoreValues.activeTarget = { ...defaultActiveTarget };
     mockStoreValues.todayTotals = { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 };
     mockStoreValues.todayEntries = [];
     mockStoreValues.historyDays = [];
@@ -178,9 +265,205 @@ describe('DashboardScreen', () => {
       expect(screen.getByText(/kcal left/i)).toBeInTheDocument();
       expect(screen.getByText('Eaten')).toBeInTheDocument();
       expect(screen.getByText('Burned')).toBeInTheDocument();
+      expect(screen.getByRole('img', { name: /calories progress/i })).toHaveAttribute(
+        'data-chart-engine',
+        'recharts'
+      );
+      expect(screen.getByRole('img', { name: /protein progress/i })).toHaveAttribute(
+        'data-chart-engine',
+        'recharts'
+      );
       expect(screen.queryByText('OVERVIEW')).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /customize/i })).not.toBeInTheDocument();
     });
+  });
+
+  it('keeps Today hero calorie and macro rings on Recharts with static neutral tracks', async () => {
+    mockStoreValues.todayTotals = {
+      kcal: 1100,
+      proteinG: 80,
+      carbsG: 110,
+      fatG: 36.5,
+    };
+
+    render(React.createElement(DashboardScreen));
+
+    await waitFor(() => {
+      const calorieRing = getRingByLabel(/calories progress/i);
+      const proteinRing = getRingByLabel(/protein progress/i);
+      const carbsRing = getRingByLabel(/carbs progress/i);
+      const fatRing = getRingByLabel(/fats progress/i);
+
+      [calorieRing, proteinRing, carbsRing, fatRing].forEach((ring) => {
+        expectRechartsRing(ring);
+        expectStaticNeutralTrack(ring);
+        expectRoundedArcLayer(ring, 'progress');
+      });
+    });
+  });
+
+  it('renders under-target rings as rounded progress over a fixed neutral track', async () => {
+    mockStoreValues.todayTotals = {
+      kcal: 1100,
+      proteinG: 80,
+      carbsG: 110,
+      fatG: 36.5,
+    };
+
+    render(React.createElement(DashboardScreen));
+
+    await waitFor(() => {
+      const proteinRing = getRingByLabel(/protein progress/i);
+      const trackPie = getPieLayer(proteinRing, 'track');
+      const progressPie = getPieLayer(proteinRing, 'progress');
+      const progressData = getPieData(progressPie);
+
+      expect(proteinRing).toHaveAttribute('data-ring-state', 'under-target');
+      expect(trackPie).toHaveAttribute('data-corner-radius', '0');
+      expect(progressData).toEqual([
+        {
+          name: 'Logged',
+          value: 0.5,
+          fill: 'var(--macro-protein)',
+          opacity: 1,
+        },
+        {
+          name: 'Hidden remainder',
+          value: 0.5,
+          fill: 'transparent',
+          opacity: 0,
+        },
+      ]);
+      expect(progressPie).toHaveAttribute('data-corner-radius', '5');
+      expect(getPieData(trackPie)).toEqual([
+        {
+          name: 'Track',
+          value: 1,
+          fill: 'color-mix(in srgb, var(--text) 10%, transparent)',
+          opacity: 1,
+        },
+      ]);
+    });
+  });
+
+  it('renders over-target rings as completed base plus soft overage overlay', async () => {
+    mockStoreValues.todayTotals = {
+      kcal: 2420,
+      proteinG: 200,
+      carbsG: 260,
+      fatG: 90,
+    };
+
+    render(React.createElement(DashboardScreen));
+
+    await waitFor(() => {
+      const calorieRing = getRingByLabel(/calories progress/i);
+      const proteinRing = getRingByLabel(/protein progress/i);
+      const basePie = getPieLayer(proteinRing, 'completed-base');
+      const overagePie = getPieLayer(proteinRing, 'overage-overlay');
+      const baseData = getPieData(basePie);
+      const overageData = getPieData(overagePie);
+
+      expect(calorieRing).toHaveAttribute('data-ring-state', 'over-target');
+      expect(screen.getByLabelText('220 kcal over')).toBeInTheDocument();
+      expect(screen.getByText('kcal over')).toBeInTheDocument();
+      expect(proteinRing).toHaveAttribute('data-ring-state', 'over-target');
+      expectStaticNeutralTrack(proteinRing);
+      expect(baseData).toEqual([
+        {
+          name: 'Completed',
+          value: 1,
+          fill: 'var(--macro-protein)',
+          opacity: 1,
+        },
+      ]);
+      expect(overageData).toEqual([
+        {
+          name: 'Overage',
+          value: 0.25,
+          fill: 'var(--dashboard-overage, #f87171)',
+          opacity: 1,
+        },
+        {
+          name: 'Overlay remainder',
+          value: 0.75,
+          fill: 'transparent',
+          opacity: 0,
+        },
+      ]);
+      expect(basePie).toHaveAttribute('data-corner-radius', '0');
+      expect(overagePie).toHaveAttribute('data-corner-radius', '4');
+      expect(overagePie).toHaveAttribute('data-inner-radius', '92%');
+      expect(overagePie).toHaveAttribute('data-outer-radius', '99%');
+      expect(overageData).not.toContainEqual(
+        expect.objectContaining({
+          name: 'Remaining',
+          fill: 'color-mix(in srgb, var(--text) 10%, transparent)',
+        })
+      );
+    });
+  });
+
+  it('does not reintroduce custom SVG circle rings in the Today hero', () => {
+    const source = readFileSync(
+      'src/features/dashboard/components/TodaySummaryHeroCard.jsx',
+      'utf8'
+    );
+
+    expect(source).toContain("from 'recharts'");
+    expect(source).toContain('ResponsiveContainer');
+    expect(source).toContain('PieChart');
+    expect(source).toContain('cornerRadius');
+    expect(source).not.toMatch(/<svg|<circle|strokeDasharray|strokeDashoffset/);
+  });
+
+  it('renders the Today hero date as plain text with the year and no calendar selector icon', () => {
+    const source = readFileSync(
+      'src/features/dashboard/components/TodaySummaryHeroCard.jsx',
+      'utf8'
+    );
+
+    expect(source).not.toContain('CalendarDays');
+    expect(source).not.toContain('Today, {dateLabel}');
+    expect(source).not.toContain('`Today, ${dateLabel}`');
+    expect(source).toContain('aria-label={dateLabel}');
+    expect(source).toContain("year: 'numeric'");
+  });
+
+  it('keeps logged-food add and remove motion row-scoped and gentle', () => {
+    const source = readFileSync(
+      'src/components/ui/FoodEntryList.module.css',
+      'utf8'
+    );
+    const todaySource = readFileSync(
+      'src/features/dashboard/components/MealCategoryLogCard.jsx',
+      'utf8'
+    );
+    const quickLogSource = readFileSync(
+      'src/features/quick-log/QuickLogScreen.jsx',
+      'utf8'
+    );
+
+    expect(source).toContain('.entryShell');
+    expect(source).toContain('.entryShellRemoving');
+    expect(source).toContain('max-height 320ms');
+    expect(source).toContain('opacity 220ms');
+    expect(source).not.toContain('transition: all');
+    expect(todaySource).toContain('logSectionFoodEntryListBodyClassName');
+    expect(quickLogSource).toContain('logSectionFoodEntryListBodyClassName');
+    expect(quickLogSource).toContain('LOG_SECTION_FOOD_ROW_ACTION_WIDTH');
+  });
+
+  it('keeps calorie over-state value neutral while only the label uses the soft overage color', () => {
+    const source = readFileSync(
+      'src/features/dashboard/components/TodaySummaryHeroCard.module.css',
+      'utf8'
+    );
+
+    expect(source).toContain(".calorieRingCenter[data-state='over'] .calorieLabel");
+    expect(source).toContain('color: var(--dashboard-overage-text');
+    expect(source).toContain('font-weight: var(--font-weight-semibold);');
+    expect(source).not.toContain(".calorieRingCenter[data-state='over'] .calorieValue");
   });
 
   it('renders smarter goal-aware today guidance and refreshes on mount', async () => {

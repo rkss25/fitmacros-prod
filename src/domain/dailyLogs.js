@@ -1,4 +1,5 @@
 import { normalizeTemplateInput } from './templates';
+import { normalizeFoodIconId } from './foodIcons';
 
 const DAILY_LOG_LIMITS = {
   maxServings: 100,
@@ -112,6 +113,7 @@ export function buildTemplateSnapshot(template = {}) {
     name: normalizedTemplate.name,
     category: normalizedTemplate.category,
     favorite: normalizedTemplate.favorite,
+    foodIconId: normalizedTemplate.foodIconId,
     defaultServings: normalizedTemplate.defaultServings,
     proteinG: normalizedTemplate.proteinG,
     carbsG: normalizedTemplate.carbsG,
@@ -269,6 +271,16 @@ export function normalizeDayEntry(entry) {
           DAILY_LOG_LIMITS.maxCategoryLength,
           'meal'
         ) || 'meal',
+    foodIconId: isAdjustment
+      ? ''
+      : normalizeFoodIconId(
+          entry.foodIconId ||
+            entry.food_icon_id ||
+            entry.templateSnapshot?.foodIconId ||
+            entry.template_snapshot?.foodIconId ||
+            entry.template_snapshot?.food_icon_id ||
+            ''
+        ),
     servings: isAdjustment
       ? 1
       : Math.max(toFiniteNumber(entry.servings ?? entry.portion ?? 1, 1), 0),
@@ -426,6 +438,7 @@ export function sanitizeDayEntryForWrite(entry = {}) {
     templateId: normalizedEntry.templateId,
     templateName: normalizedEntry.templateName,
     category: normalizedEntry.category,
+    foodIconId: normalizedEntry.foodIconId || '',
     servings: isAdjustment
       ? 1
       : Math.min(normalizedEntry.servings, DAILY_LOG_LIMITS.maxServings),
@@ -479,6 +492,7 @@ export function buildLoggedEntryFromTemplate(
     templateId: normalizedTemplate.id || null,
     templateName: normalizedTemplate.name || 'Meal',
     category: normalizedTemplate.category || 'uncategorized',
+    foodIconId: normalizedTemplate.foodIconId || '',
     servings: safeServings,
     proteinG: toFiniteNumber(normalizedTemplate.proteinG || 0) * safeServings,
     carbsG: toFiniteNumber(normalizedTemplate.carbsG || 0) * safeServings,
@@ -500,6 +514,7 @@ export function buildLoggedEntryFromTemplate(
     templateId: entry.templateId,
     templateName: entry.templateName,
     category: entry.category,
+    foodIconId: entry.foodIconId || '',
     servings: entry.servings,
     proteinG: entry.proteinG,
     carbsG: entry.carbsG,

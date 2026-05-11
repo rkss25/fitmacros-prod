@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildEngineAdaptiveInsightCards,
+  buildEngineDashboardBurnEstimate,
   buildEngineDashboardHeroSummary,
   buildEngineDashboardMacroSummary,
   buildEngineDashboardProfileSummary,
@@ -63,6 +64,58 @@ describe('engine presentation', () => {
       carbs: { current: 140, target: 200 },
       fat: { current: 50, target: 70 },
     });
+  });
+
+
+  it('estimates burned calories from resting, activity, and TEF curves', () => {
+    const estimate = buildEngineDashboardBurnEstimate({
+      physiology: { bmr: 1600, tdee: 2400 },
+      target: { kcal: 2200 },
+      now: new Date('2026-05-05T12:00:00'),
+    });
+
+    expect(estimate).toMatchObject({
+      estimatedBurnedCalories: 1024,
+      activeBurnEstimate: 1024,
+      dailyBurnEstimate: 2400,
+      restingBurnEstimate: 774,
+      activityBurnEstimate: 190,
+      tefBurnEstimate: 60,
+      restingPool: 1600,
+      activityPool: 560,
+      tefPool: 240,
+      nonRestingPool: 800,
+      bmr: 1600,
+      tdee: 2400,
+    });
+    expect(estimate.restingProgress).toBeCloseTo(0.4837, 4);
+    expect(estimate.activityProgress).toBeCloseTo(0.34, 4);
+    expect(estimate.tefProgress).toBe(0.25);
+  });
+
+  it('keeps burned calories near TDEE at the end of the day without exceeding it', () => {
+    const estimate = buildEngineDashboardBurnEstimate({
+      physiology: { bmr: 1600, tdee: 2400 },
+      target: { kcal: 2200 },
+      now: new Date('2026-05-05T23:59:00'),
+    });
+
+    expect(estimate.estimatedBurnedCalories).toBeGreaterThanOrEqual(2390);
+    expect(estimate.estimatedBurnedCalories).toBeLessThanOrEqual(2400);
+    expect(estimate.estimatedBurnedCalories).toBeLessThanOrEqual(estimate.tdee);
+  });
+
+  it('handles missing physiology with a conservative target-based fallback', () => {
+    const estimate = buildEngineDashboardBurnEstimate({
+      physiology: {},
+      target: { kcal: 2000 },
+      now: new Date('2026-05-05T12:00:00'),
+    });
+
+    expect(estimate.bmr).toBe(1400);
+    expect(estimate.tdee).toBe(2000);
+    expect(estimate.estimatedBurnedCalories).toBeGreaterThan(0);
+    expect(estimate.estimatedBurnedCalories).toBeLessThanOrEqual(2000);
   });
 
   it('handles missing targets safely', () => {

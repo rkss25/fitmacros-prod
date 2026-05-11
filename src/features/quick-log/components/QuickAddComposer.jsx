@@ -21,6 +21,7 @@ const quickAddCategoryOptions = [
 const initialQuickAddForm = {
   category: 'breakfast',
   name: '',
+  foodIconId: '',
   servings: '1',
   proteinG: '',
   carbsG: '',
@@ -145,6 +146,7 @@ export default function QuickAddComposer({
     const templatePayload = {
       name: form.name.trim(),
       category: form.category,
+      foodIconId: form.foodIconId || '',
       defaultServings: form.servings || '1',
       proteinG: form.proteinG || '0',
       carbsG: form.carbsG || '0',
@@ -234,6 +236,7 @@ export default function QuickAddComposer({
     const payload = {
       category: form.category,
       templateName: form.name.trim(),
+      foodIconId: form.foodIconId || '',
       servings,
       proteinG: form.proteinG || '0',
       carbsG: form.carbsG || '0',
@@ -274,6 +277,10 @@ export default function QuickAddComposer({
       title="Quick add"
       subtitle="Quick add a one-off meal now. Turn on Save as template to reuse it later."
       width="460px"
+      showCloseButton={false}
+      closeOnBackdrop={false}
+      headerAlign="center"
+      surface="card"
       footer={
         <ComposerActionBar
           onCancel={handleClose}

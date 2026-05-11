@@ -83,26 +83,21 @@
 }
 
 .calorieRing {
-  width: clamp(122px, 18vw, 178px);
+  width: clamp(158px, 22vw, 214px);
   aspect-ratio: 1;
 }
 
-.calorieSvg,
-.macroSvg {
+.ringChart {
+  position: relative;
+  z-index: 0;
   width: 100%;
-  height: 100%;
-  display: block;
-  transform: rotate(-90deg);
+  aspect-ratio: 1;
+  min-width: 0;
 }
 
-.ringTrack,
-.ringProgress {
-  stroke-linecap: round;
-  stroke-width: 10;
-}
-
-.ringProgress {
-  transition: stroke-dashoffset 680ms ease;
+.ringChart :global(.recharts-wrapper),
+.ringChart :global(.recharts-surface) {
+  overflow: visible;
 }
 
 .calorieRingCenter {
@@ -112,6 +107,7 @@
   place-content: center;
   justify-items: center;
   gap: 4px;
+  z-index: 1;
   pointer-events: none;
 }
 
@@ -128,6 +124,11 @@
   font-size: var(--app-type-today-calorie-label-size);
   line-height: var(--app-type-today-calorie-label-line-height);
   font-weight: var(--app-type-today-calorie-label-weight);
+}
+
+.calorieRingCenter[data-state='over'] .calorieLabel {
+  color: var(--dashboard-overage-text, color-mix(in srgb, var(--dashboard-overage, #f87171) 76%, white 24%));
+  font-weight: var(--font-weight-semibold);
 }
 
 .divider {
@@ -151,7 +152,7 @@
 }
 
 .macroRingWrap {
-  width: clamp(82px, 11vw, 112px);
+  width: clamp(86px, 12vw, 116px);
   aspect-ratio: 1;
 }
 
@@ -162,6 +163,7 @@
   place-content: center;
   justify-items: center;
   gap: 2px;
+  z-index: 1;
   pointer-events: none;
 }
 
@@ -202,11 +204,11 @@
   }
 
   .calorieRing {
-    width: clamp(112px, 33vw, 132px);
+    width: clamp(136px, 40vw, 164px);
   }
 
   .macroRingWrap {
-    width: clamp(72px, 25vw, 88px);
+    width: clamp(76px, 26vw, 92px);
   }
 
   .macroGrid {
@@ -229,10 +231,10 @@
   }
 
   .calorieRing {
-    width: 104px;
+    width: 128px;
   }
 
   .macroRingWrap {
-    width: 68px;
+    width: 72px;
   }
 }

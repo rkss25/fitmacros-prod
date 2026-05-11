@@ -1,4 +1,5 @@
 import { calculateCaloriesFromMacros } from './macros';
+import { normalizeFoodIconId } from './foodIcons';
 
 const TEMPLATE_LIMITS = {
   maxNameLength: 80,
@@ -127,6 +128,7 @@ export function normalizeTemplateInput(template = {}) {
         'uncategorized'
       ) || 'uncategorized',
     favorite: Boolean(template.favorite),
+    foodIconId: normalizeFoodIconId(template.foodIconId),
     defaultServings,
     proteinG: Math.max(roundToTwoDecimals(toFiniteNumber(template.proteinG)), 0),
     carbsG: Math.max(roundToTwoDecimals(toFiniteNumber(template.carbsG)), 0),
@@ -291,6 +293,7 @@ export function sanitizeTemplateForWrite(template = {}) {
     name: normalizedTemplate.name,
     category: normalizedTemplate.category,
     favorite: normalizedTemplate.favorite,
+    foodIconId: normalizedTemplate.foodIconId,
     defaultServings: clampNumber(
       normalizedTemplate.defaultServings,
       TEMPLATE_LIMITS.minDefaultServings,

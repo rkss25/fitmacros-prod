@@ -2,6 +2,8 @@ import { Check, X } from 'lucide-react';
 import AsyncIconActionButton from './AsyncIconActionButton';
 import IconButton from './IconButton';
 
+import styles from './ComposerActionBar.module.css';
+
 export default function ComposerActionBar({
   onCancel,
   onConfirm,
@@ -13,14 +15,17 @@ export default function ComposerActionBar({
   confirmState = 'idle',
 }) {
   return (
-    <div style={actionBarStyle}>
+    <div className={styles.actionBar}>
       <IconButton
         icon={X}
         onClick={onCancel}
         disabled={disabled || confirmState === 'loading'}
         title={cancelTitle}
-        size={16}
+        size={18}
         strokeWidth={2.2}
+        surface="always"
+        highlight="hover"
+        className={styles.cancelButton}
       />
       <AsyncIconActionButton
         state={confirmState}
@@ -31,15 +36,16 @@ export default function ComposerActionBar({
         idleTitle={confirmTitle}
         loadingTitle={loadingTitle}
         successTitle={successTitle}
-        size={16}
+        size={18}
         strokeWidth={2.2}
+        surface="always"
+        highlight="always"
+        highlighted
+        highlightSurface="accent"
+        loadingHighlight
+        resultFeedback="solid"
+        className={styles.confirmButton}
       />
     </div>
   );
 }
-
-const actionBarStyle = {
-  display: 'flex',
-  justifyContent: 'flex-end',
-  gap: 10,
-};

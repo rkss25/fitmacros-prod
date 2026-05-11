@@ -1,17 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpDown, Check, Plus } from 'lucide-react';
 
-import Card from '../../components/ui/Card';
-import DropdownSectionHeader from '../../components/ui/DropdownSectionHeader';
-import HelperTooltip from '../../components/ui/HelperTooltip';
-import { PRODUCT_INLINE_HELPER_TOOLTIP_PROPS } from '../../components/ui/helperTooltipConfig';
+import LogSectionCard from '../../components/ui/LogSectionCard';
 import AsyncIconActionButton from '../../components/ui/AsyncIconActionButton';
-import EmptyState from '../../components/ui/EmptyState';
 import AutoLogIndicator from '../../components/ui/AutoLogIndicator';
 import FoodEntryRow from '../../components/ui/FoodEntryRow';
+import FoodEntryListItem, {
+  LOG_SECTION_FOOD_ROW_ACTION_INSET,
+  LOG_SECTION_FOOD_ROW_ACTION_WIDTH,
+  logSectionFoodEntryCardClassName,
+  logSectionFoodEntryListBodyClassName,
+} from '../../components/ui/FoodEntryList';
 import AdSlot from '../../components/ads/AdSlot';
 import { SectionLoadingState } from '../../components/ui/SectionState';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
+import { appIcons } from '../../components/ui/appIcons';
+import { getLogSectionItemCountStatus } from '../../components/ui/logSectionStatus';
 import styles from './QuickLogScreen.module.css';
 import {
   areTemplateSnapshotsEqual,
@@ -44,11 +47,7 @@ import {
   useTemplatesLoading,
 } from '../../stores/templateStore.selectors';
 import { useResolveFeedbackAction } from '../../stores/uiStore.selectors';
-import {
-  formatDisplayDate,
-  formatEntryTime,
-  getTodayKey,
-} from '../../lib/utils/date';
+import { getTodayKey } from '../../lib/utils/date';
 
 const QUICK_LOG_HISTORY_LIMIT = 14;
 const RECENT_ITEMS_LIMIT = 5;
@@ -103,7 +102,8 @@ export default function QuickLogScreen() {
       'false'
     );
   });
-  const [recentSortOrder, setRecentSortOrder] = useState('desc');
+  const [favoritesExpanded, setFavoritesExpanded] = useState(true);
+  const [systemExpanded, setSystemExpanded] = useState(true);
   const [templatesExpanded, setTemplatesExpanded] = useState(() => {
     if (typeof window === 'undefined') {
       return true;
@@ -114,7 +114,6 @@ export default function QuickLogScreen() {
       'false'
     );
   });
-  const [templateSortOrder, setTemplateSortOrder] = useState('desc');
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [inlineLogActionKey, setInlineLogActionKey] = useState('');
   const [inlineLogActionState, setInlineLogActionState] = useState('idle');
@@ -199,7 +198,7 @@ export default function QuickLogScreen() {
   }, [activeCategory, normalizedSearch]);
 
   const filteredTemplates = useMemo(() => {
-    return sortTemplates(templates, templateSortOrder).filter((template) => {
+    return sortTemplates(templates).filter((template) => {
       return matchesQuickLogFilters(
         template,
         normalizedSearch,
@@ -210,7 +209,7 @@ export default function QuickLogScreen() {
         }
       );
     });
-  }, [activeCategory, normalizedSearch, templateSortOrder, templates]);
+  }, [activeCategory, normalizedSearch, templates]);
 
   const templatesById = useMemo(() => {
     return templates.reduce((accumulator, template) => {
@@ -252,29 +251,13 @@ export default function QuickLogScreen() {
   }, [historyDays, historyEntriesByDay, templatesById]);
 
   const recentEntries = useMemo(() => {
-    return [...eligibleRecentEntries]
-      .filter((entry) =>
-        matchesQuickLogFilters(entry, normalizedSearch, activeCategory, {
-          nameKey: 'templateName',
-          categoryKey: 'category',
-        })
-      )
-      .sort((left, right) => {
-        const leftTime = getEntryTime(left?.loggedAt);
-        const rightTime = getEntryTime(right?.loggedAt);
-
-        if (recentSortOrder === 'asc') {
-          return leftTime - rightTime;
-        }
-
-        return rightTime - leftTime;
-      });
-  }, [
-    activeCategory,
-    eligibleRecentEntries,
-    normalizedSearch,
-    recentSortOrder,
-  ]);
+    return eligibleRecentEntries.filter((entry) =>
+      matchesQuickLogFilters(entry, normalizedSearch, activeCategory, {
+        nameKey: 'templateName',
+        categoryKey: 'category',
+      })
+    );
+  }, [activeCategory, eligibleRecentEntries, normalizedSearch]);
 
   function openQuickAdd() {
     setQuickAddOpen(true);
@@ -327,9 +310,15 @@ export default function QuickLogScreen() {
 
   const isBusy = entryLogging || templateSaving;
   const disableOtherInlineActions = Boolean(inlineLogActionKey);
-
-  const recentSortIcon = ArrowUpDown;
-  const templateSortIcon = ArrowUpDown;
+  const disableSections = quickAddOpen;
+  const recentLoading = (historyLoading || !historyLoadAttempted) && !recentEntries.length;
+  const templatesLoadingState = (templatesLoading || !templatesLoadSettled) && !filteredTemplates.length;
+  const recentStatusText = getLogSectionItemCountStatus(recentEntries.length, {
+    loading: recentLoading,
+  });
+  const templatesStatusText = getLogSectionItemCountStatus(filteredTemplates.length, {
+    loading: templatesLoadingState,
+  });
 
   return (
     <section className={styles.page}>
@@ -343,246 +332,183 @@ export default function QuickLogScreen() {
           onFilterChange={setActiveCategory}
           onQuickAdd={openQuickAdd}
           quickAddDisabled={quickAddOpen}
-          cardClassName={styles.searchCard}
         />
       </div>
 
       <AdSlot placementKey="quickLogAfterSticky" />
 
       <div className={styles.sections}>
-        <Card
-          variant="subtle"
-          padding="0"
-          className={quickAddOpen ? styles.disabledSectionCard : styles.sectionCard}
+        <LogSectionCard
+          icon={appIcons.quickLog.recent}
+          iconClassName={styles.recentIcon}
+          title="Recent"
+          statusText={recentStatusText}
+          metaText={recentEntries.length ? 'Recently logged reusable foods' : recentLoading ? 'Loading meals…' : 'No matching recent meals'}
+          expanded={recentExpanded}
+          onToggle={() => setRecentExpanded((current) => !current)}
+          disabled={disableSections}
+          bodyClassName={logSectionFoodEntryListBodyClassName}
+          emptyText={recentLoading ? '' : 'Only reusable recent foods appear here.'}
         >
-          <DropdownSectionHeader
-            count={recentEntries.length}
-            expanded={recentExpanded}
-            onToggle={
-              quickAddOpen
-                ? null
-                : () => setRecentExpanded((current) => !current)
-            }
-            title="Recent"
-            titleAccessory={
-              <HelperTooltip
-                text="Shows 5 most recent foods."
-                ariaLabel="Recent foods information"
-                {...PRODUCT_INLINE_HELPER_TOOLTIP_PROPS}
-              />
-            }
-            actions={[
-              {
-                key: 'sort-recent',
-                icon: recentSortIcon,
-                onClick: () =>
-                  setRecentSortOrder((current) =>
-                    current === 'desc' ? 'asc' : 'desc'
-                  ),
-                title:
-                  recentSortOrder === 'desc'
-                    ? 'Sort oldest first'
-                    : 'Sort newest first',
-                disabled: quickAddOpen,
-              },
-            ]}
-          />
+          {recentLoading ? (
+            <SectionLoadingState label="Loading recent meals..." />
+          ) : recentEntries.length ? (
+            recentEntries.map((entry) => {
+              const template = templates.find(
+                (item) => item.id === entry.templateId
+              );
 
-          {recentExpanded ? <div className={styles.sectionDivider} /> : null}
-
-          {recentExpanded ? (
-            <div className={styles.sectionBody}>
-              {((historyLoading || !historyLoadAttempted) && !recentEntries.length) ? (
-                <SectionLoadingState label="Loading recent meals..." />
-              ) : recentEntries.length === 0 ? (
-                <EmptyState
-                  title="No recent meals"
-                  description="Only template-backed foods that still match the current template can appear here."
-                />
-              ) : (
-                <div className="fm-entry-list">
-                  {recentEntries.map((entry) => {
-                    const template = templates.find(
-                      (item) => item.id === entry.templateId
-                    );
-                    const loggedMeta = getEntryDateTimeMeta(entry.loggedAt);
-
-                    return (
-                      <FoodEntryRow
-                        key={entry.id}
-                        compact
-                        truncate
-                        titleText={entry.templateName}
-                        name={entry.templateName}
-                        category={entry.category}
-                        leadingIndicator={
-                          isAutoLoggedEntry(entry) ? <AutoLogIndicator /> : null
+              return (
+                <FoodEntryListItem key={entry.id}>
+                  <FoodEntryRow
+                    className={logSectionFoodEntryCardClassName}
+                    titleText={entry.templateName}
+                    name={entry.templateName}
+                    category={entry.category}
+                    foodIconId={entry.foodIconId || entry.templateSnapshot?.foodIconId || template?.foodIconId || ''}
+                    showServings={false}
+                    actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
+                    actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
+                    leadingIndicator={
+                      isAutoLoggedEntry(entry) ? <AutoLogIndicator /> : null
+                    }
+                    proteinG={entry.proteinG}
+                    carbsG={entry.carbsG}
+                    fatG={entry.fatG}
+                    kcal={entry.kcal}
+                    servings={entry.servings}
+                    action={
+                      <AsyncIconActionButton
+                        state={
+                          inlineLogActionKey === `recent-${entry.id}`
+                            ? inlineLogActionState
+                            : 'idle'
                         }
-                        trailingDate={loggedMeta.date}
-                        trailingDateAriaLabel={
-                          loggedMeta.date
-                            ? `Logged date ${loggedMeta.date}`
+                        idleIcon={appIcons.actions.add}
+                        successIcon={appIcons.actions.check}
+                        onClick={() =>
+                          template
+                            ? handleTemplateQuickLog(
+                                `recent-${entry.id}`,
+                                template,
+                                Number(entry.servings || 1)
+                              )
                             : undefined
                         }
-                        trailingTime={loggedMeta.time}
-                        trailingTimeAriaLabel={
-                          loggedMeta.time
-                            ? `Logged time ${loggedMeta.time}`
-                            : undefined
+                        idleTitle={`Log ${entry.templateName}`}
+                        loadingTitle="Logging…"
+                        successTitle="Logged"
+                        size={18}
+                        strokeWidth={2.2}
+                        surface="always"
+                        highlight="hover"
+                        loadingHighlight
+                        resultFeedback="solid"
+                        disabled={
+                          !template ||
+                          quickAddOpen ||
+                          (disableOtherInlineActions &&
+                            inlineLogActionKey !== `recent-${entry.id}`)
                         }
-                        proteinG={entry.proteinG}
-                        carbsG={entry.carbsG}
-                        fatG={entry.fatG}
-                        kcal={entry.kcal}
-                        servings={entry.servings}
-                        action={
-                          <AsyncIconActionButton
-                            state={
-                              inlineLogActionKey === `recent-${entry.id}`
-                                ? inlineLogActionState
-                                : 'idle'
-                            }
-                            idleIcon={Plus}
-                            successIcon={Check}
-                            onClick={() =>
-                              template
-                                ? handleTemplateQuickLog(
-                                    `recent-${entry.id}`,
-                                    template,
-                                    Number(entry.servings || 1)
-                                  )
-                                : undefined
-                            }
-                            idleTitle={`Log ${entry.templateName}`}
-                            loadingTitle="Logging…"
-                            successTitle="Logged"
-                            size={14}
-                            strokeWidth={2.2}
-                            disabled={
-                              !template ||
-                              quickAddOpen ||
-                              (disableOtherInlineActions &&
-                                inlineLogActionKey !== `recent-${entry.id}`)
-                            }
-                          />
-                        }
-                        className={quickAddOpen ? 'fm-entry-row--disabled' : ''}
                       />
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+                    }
+                  />
+                </FoodEntryListItem>
+              );
+            })
           ) : null}
-        </Card>
+        </LogSectionCard>
 
-        <Card
-          variant="subtle"
-          padding="0"
-          className={quickAddOpen ? styles.disabledSectionCard : styles.sectionCard}
+        <LogSectionCard
+          icon={appIcons.quickLog.favorites}
+          iconClassName={styles.favoriteIcon}
+          title="Favorites"
+          statusText="Empty"
+          metaText="Star saved foods from the meal library"
+          expanded={favoritesExpanded}
+          onToggle={() => setFavoritesExpanded((current) => !current)}
+          disabled={disableSections}
+          emptyText="Favorite foods will appear here after the meal library redesign."
+        />
+
+        <LogSectionCard
+          icon={appIcons.quickLog.system}
+          iconClassName={styles.systemIcon}
+          title="Curated"
+          statusText="Coming soon"
+          metaText="Curated fitmacros foods will appear here"
+          expanded={systemExpanded}
+          onToggle={() => setSystemExpanded((current) => !current)}
+          disabled={disableSections}
+          emptyText="Curated foods will be added after the default food library is prepared."
+        />
+
+        <LogSectionCard
+          icon={appIcons.quickLog.templates}
+          iconClassName={styles.templateIcon}
+          title="Templates"
+          statusText={templatesStatusText}
+          metaText={filteredTemplates.length ? 'Saved foods ready to log again' : templatesLoadingState ? 'Loading templates…' : 'No matching templates'}
+          expanded={templatesExpanded}
+          onToggle={() => setTemplatesExpanded((current) => !current)}
+          disabled={disableSections}
+          bodyClassName={logSectionFoodEntryListBodyClassName}
+          emptyText={templatesLoadingState ? '' : 'Save quick-add meals as templates to reuse them.'}
         >
-          <DropdownSectionHeader
-            title="Templates"
-            count={filteredTemplates.length}
-            expanded={templatesExpanded}
-            onToggle={
-              quickAddOpen
-                ? null
-                : () => setTemplatesExpanded((current) => !current)
-            }
-            actions={[
-              {
-                key: 'sort-templates',
-                icon: templateSortIcon,
-                onClick: () =>
-                  setTemplateSortOrder((current) =>
-                    current === 'desc' ? 'asc' : 'desc'
-                  ),
-                title:
-                  templateSortOrder === 'desc'
-                    ? 'Sort oldest first'
-                    : 'Sort newest first',
-                disabled: quickAddOpen,
-              },
-            ]}
-          />
-
-          {templatesExpanded ? <div className={styles.sectionDivider} /> : null}
-
-          {templatesExpanded ? (
-            <div className={styles.sectionBody}>
-              {((templatesLoading || !templatesLoadSettled) && !filteredTemplates.length) ? (
-                <SectionLoadingState label="Loading templates..." />
-              ) : filteredTemplates.length === 0 ? (
-                <EmptyState
-                  title="No templates saved"
-                  description="Save quick-add meals as templates to reuse them."
-                />
-              ) : (
-                <div className="fm-entry-list">
-                  {filteredTemplates.map((template) => {
-                    const createdMeta = getEntryDateTimeMeta(
-                      template.createdAt
-                    );
-
-                    return (
-                      <FoodEntryRow
-                        key={template.id}
-                        compact
-                        truncate
-                        titleText={template.name}
-                        name={template.name}
-                        category={template.category}
-                        trailingDate={createdMeta.date}
-                        trailingDateAriaLabel={
-                          createdMeta.date
-                            ? `Created date ${createdMeta.date}`
-                            : undefined
+          {templatesLoadingState ? (
+            <SectionLoadingState label="Loading templates..." />
+          ) : filteredTemplates.length ? (
+            filteredTemplates.map((template) => {
+              return (
+                <FoodEntryListItem key={template.id}>
+                  <FoodEntryRow
+                    className={logSectionFoodEntryCardClassName}
+                    titleText={template.name}
+                    name={template.name}
+                    category={template.category}
+                    foodIconId={template.foodIconId || ''}
+                    showServings={false}
+                    actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
+                    actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
+                    proteinG={template.proteinG}
+                    carbsG={template.carbsG}
+                    fatG={template.fatG}
+                    kcal={template.kcal}
+                    servings={template.defaultServings}
+                    action={
+                      <AsyncIconActionButton
+                        state={
+                          inlineLogActionKey === `template-${template.id}`
+                            ? inlineLogActionState
+                            : 'idle'
                         }
-                        trailingTime={createdMeta.time}
-                        trailingTimeAriaLabel={
-                          createdMeta.time
-                            ? `Created time ${createdMeta.time}`
-                            : undefined
+                        idleIcon={appIcons.actions.add}
+                        successIcon={appIcons.actions.check}
+                        onClick={() =>
+                          handleTemplateQuickLog(`template-${template.id}`, template)
                         }
-                        proteinG={template.proteinG}
-                        carbsG={template.carbsG}
-                        fatG={template.fatG}
-                        kcal={template.kcal}
-                        servings={template.defaultServings}
-                        action={
-                          <AsyncIconActionButton
-                            state={
-                              inlineLogActionKey === `template-${template.id}`
-                                ? inlineLogActionState
-                                : 'idle'
-                            }
-                            idleIcon={Plus}
-                            successIcon={Check}
-                            onClick={() =>
-                              handleTemplateQuickLog(`template-${template.id}`, template)
-                            }
-                            idleTitle={`Log ${template.name}`}
-                            loadingTitle="Logging…"
-                            successTitle="Logged"
-                            size={14}
-                            strokeWidth={2.2}
-                            disabled={
-                              quickAddOpen ||
-                              (disableOtherInlineActions &&
-                                inlineLogActionKey !== `template-${template.id}`)
-                            }
-                          />
+                        idleTitle={`Log ${template.name}`}
+                        loadingTitle="Logging…"
+                        successTitle="Logged"
+                        size={18}
+                        strokeWidth={2.2}
+                        surface="always"
+                        highlight="hover"
+                        loadingHighlight
+                        resultFeedback="solid"
+                        disabled={
+                          quickAddOpen ||
+                          (disableOtherInlineActions &&
+                            inlineLogActionKey !== `template-${template.id}`)
                         }
-                        className={quickAddOpen ? 'fm-entry-row--disabled' : ''}
                       />
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+                    }
+                  />
+                </FoodEntryListItem>
+              );
+            })
           ) : null}
-        </Card>
+        </LogSectionCard>
       </div>
 
       {premiumPromptModal}
@@ -641,15 +567,10 @@ function isEligibleRecentEntry(entry, template) {
   );
 }
 
-function sortTemplates(templates, order) {
+function sortTemplates(templates) {
   return [...templates].sort((left, right) => {
     const leftTime = getEntryTime(left.createdAt);
     const rightTime = getEntryTime(right.createdAt);
-
-    if (order === 'asc') {
-      return leftTime - rightTime;
-    }
-
     return rightTime - leftTime;
   });
 }
@@ -700,23 +621,3 @@ function getEntryTime(value) {
 
   return 0;
 }
-
-function getEntryDateTimeMeta(value) {
-  const time = getEntryTime(value);
-
-  if (!time) {
-    return {
-      date: '',
-      time: '',
-    };
-  }
-
-  const resolvedDate = new Date(time);
-
-  return {
-    date: formatDisplayDate(resolvedDate),
-    time: formatEntryTime(resolvedDate),
-  };
-}
-
-// FILE: /src/features/quick-log/QuickLogScreen.jsx

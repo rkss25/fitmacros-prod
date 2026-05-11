@@ -163,12 +163,10 @@ export default function HistoryResultsDayCard({
                 {mealDeleteAction.visibleItems.map((entry, index) => (
                   <FoodEntryRow
                     key={entry.id}
-                    compact
-                    truncate
                     titleText={entry.templateName}
                     name={entry.templateName}
                     category={entry.category}
-                    loggedAt={entry.loggedAt}
+                    foodIconId={entry.foodIconId || entry.templateSnapshot?.foodIconId || ''}
                     leadingIndicator={
                       isAutoLoggedEntry(entry) ? <AutoLogIndicator /> : null
                     }
@@ -177,9 +175,6 @@ export default function HistoryResultsDayCard({
                     fatG={entry.fatG}
                     kcal={entry.kcal}
                     servings={entry.servings}
-                    swipeAction={() => onMealDelete(entry, index)}
-                    swipeActionLabel="Delete"
-                    swipeActionAriaLabel="Delete entry"
                     action={
                       <AsyncIconActionButton
                         state={

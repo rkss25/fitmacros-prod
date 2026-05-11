@@ -3,6 +3,7 @@ import { calculateCaloriesFromMacros } from '../../../domain/macros';
 export const initialTemplateForm = {
   name: '',
   category: 'breakfast',
+  foodIconId: '',
   defaultServings: '1',
   proteinG: '',
   carbsG: '',
@@ -58,6 +59,7 @@ export function buildTemplateFormFromTemplate(template) {
   return {
     name: template?.name || '',
     category,
+    foodIconId: template?.foodIconId || '',
     defaultServings: String(Number(template?.defaultServings || 1)),
     proteinG: String(template?.proteinG ?? ''),
     carbsG: String(template?.carbsG ?? ''),

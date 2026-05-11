@@ -14,32 +14,24 @@
   background: var(--bg);
 }
 
-.searchCard {
-  display: grid;
-  gap: var(--space-2);
-}
 
 .sections {
   display: grid;
   gap: var(--section-gap);
 }
 
-.sectionCard {
-  overflow: hidden;
+.recentIcon {
+  --log-section-icon-color: var(--macro-protein);
 }
 
-.disabledSectionCard {
-  overflow: hidden;
-  opacity: 0.52;
-  pointer-events: none;
-  user-select: none;
+.favoriteIcon {
+  --log-section-icon-color: var(--macro-fat);
 }
 
-.sectionDivider {
-  height: 1px;
-  background: var(--divider);
+.systemIcon {
+  --log-section-icon-color: var(--macro-kcal);
 }
 
-.sectionBody {
-  padding: 10px 12px 12px;
+.templateIcon {
+  --log-section-icon-color: var(--meal-icon-lunch);
 }

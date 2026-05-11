@@ -1,3 +1,198 @@
+## Food icon batch 02 individual asset integration — 2026-05-11
+
+Status: completed in the current implementation package.
+
+- Integrated batch 02 food icons as individual repo-hosted assets for sandwich, taco, pasta, noodles, burrito, hot dog, chicken breast, salmon fillet, meatballs, and pork chop.
+- Exported the batch 02 assets as uniform 512px square WebP files with actual alpha transparency, centered composition, and consistent optical padding.
+- Extended `src/domain/foodIcons.js` with the batch 02 registry entries so the Set icon picker now exposes the first 20 approved vector icons.
+- Updated the food icon rollout docs to mark batch 02 as done and to move current progress to 20 / 200.
+- No Set icon UI, CSS, layout, domain normalization aliases, food logging, macro calculation, Firebase, auth, billing, ads, or analytics behavior changed.
+
+## Food icon batch 01 direct source asset correction — 2026-05-10
+
+Status: completed in the current implementation package.
+
+- Replaced the batch 01 vector icon assets again, this time using the direct approved icon source images instead of cropped composite-sheet exports.
+- This is an asset-only correction intended to fix clipping / flat-edge rendering issues in the picker and in the selected icon preview.
+- The Set icon picker layout, slot sizing, search box, modal surface, and icon registry were intentionally left unchanged.
+
+## Food icon batch 01 padding correction — 2026-05-10
+
+Status: completed in the current implementation package.
+
+- Re-exported all batch 01 vector icon assets with additional transparent safe padding.
+- The Set icon picker layout, slot size, search field, and modal behavior were intentionally left unchanged.
+- This fixes the visual clipping/cutting seen in the picker without changing approved UI layout.
+- No unrelated food logging, macro calculations, navigation, Firebase, auth, billing, or analytics behavior changed.
+
+## Food icon batch 01 asset replacement — 2026-05-10
+
+Status: completed in the current implementation package.
+
+- Replaced the previous batch 01 food icon assets with the approved clean vector-style artwork from the verified icon sheet.
+- Kept the Set icon picker behavior unchanged from the approved fixed-slot implementation.
+- Kept only vector-backed food icons in the picker during QA.
+- Updated `src/domain/foodIcons.js` so batch 01 exposes exactly the 10 approved vector icons.
+- Updated redesign documentation and master list progress to 10/200 done.
+- No unrelated food logging, macro calculations, navigation, Firebase, auth, billing, or analytics behavior changed.
+
+## Food icon picker fixed-slot correction — 2026-05-10
+
+Status: completed in the current implementation package.
+
+- Restored the Set icon composer body to a fixed review height so filtering/searching does not shrink or resize the modal.
+- Removed the browser-native search clear control by using the shared text-input pattern, leaving only the app clear button.
+- Changed the vector icon picker grid to fixed-size icon slots instead of equally distributed row columns.
+- Kept visible icon labels hidden while preserving accessible labels.
+- No unrelated business logic, logging, macros, Firebase, or navigation behavior changed.
+
+## Food icon picker layout correction — 2026-05-10
+
+Status: completed in the current implementation package.
+
+- Fixed the Set icon search icon placement by wrapping it in a positioned slot so it stays inside the search field.
+- Reduced picker icon display back to the compact shared small badge size so the vector icons do not overpower the modal.
+- Kept visible icon names hidden for the vector-only QA pass while preserving accessible labels.
+- Tightened the picker content height and grid spacing so the three-icon pilot does not create a large empty panel.
+- No unrelated business logic, logging, macros, Firebase, or navigation behavior changed.
+
+## Food icon picker visibility and search correction — 2026-05-10
+
+Status: completed in the current implementation package.
+
+- Moved the three vector pilot assets to stable public `/food-icons/` paths so they render directly in the app instead of relying on bundled imports during this review pass.
+- Added image-load fallback behavior in `FoodIconBadge` so a failed asset never leaves an invisible picker option.
+- Updated the Set icon search field to follow the Quick Log search treatment with a leading search icon, matching padding, and clear button behavior.
+- Kept visible picker labels hidden while preserving accessible labels, and increased the icon display size for easier visual QA.
+- No unrelated business logic, logging, macros, Firebase, or navigation behavior changed.
+
+## Food icon picker visibility correction — 2026-05-10
+
+Status: completed in the current implementation package.
+
+- Corrected the vector icon picker delivery by including the shared badge CSS and picker CSS updates required for visible asset rendering.
+- The Set icon picker now shows only the three vector icons during QA and hides the visible text labels while preserving accessible labels.
+- Picker icon display uses the larger shared badge size so the vector art is easier to review.
+- No unrelated business logic, logging, macros, Firebase, or navigation behavior changed.
+
+## Food icon vector batch 01 optimization + focused picker — 2026-05-10
+
+Status: completed in the current implementation package.
+
+- Optimized the three batch 01 vector food icon assets to reduce file size while keeping the approved visual direction.
+- Limited the Set icon picker to only the current vector-style batch so visual review is easier and non-vector emoji options do not distract from QA.
+- Kept the shared `FoodIconBadge` asset rendering path, but removed the earlier lazy image loading behavior for these visible icons to improve perceived loading speed.
+- Updated `docs/redesign/food-icon-library.md` and `docs/redesign/food-icon-batches.md` so the focused-picker review state and optimization pass are now documented.
+- No unrelated business logic, logging, macros, Firebase, or navigation behavior changed.
+
+## Food icon vector batch 01 pilot — 2026-05-10
+
+Status: completed in the current implementation package.
+
+- Integrated the first repo-hosted vector-style food icon batch in the shared food icon system.
+- Batch 01 currently replaces emoji rendering only for `chicken`, `steak`, and `salad`.
+- The shared `FoodIconBadge` component now renders custom assets when a food ID has an approved asset, and keeps emoji rendering for all remaining food IDs.
+- The new assets are optimized WebP files placed in `src/assets/food-icons/` to keep the pilot lighter than the earlier raster test.
+- Added `docs/redesign/food-icon-library.md` and `docs/redesign/food-icon-batches.md` so the approved direction and current batch inventory stay documented.
+- No logging, quick-log behavior, food calculations, Firebase, auth, billing, or analytics logic changed.
+
+## Latest meal composer surface and inline macro alignment refinement — 2026-05-09
+
+Status: completed in the current implementation package.
+
+- Meal composer now places the food icon and compact macro split on one shared horizontal identity row: icon, kcal ring, macro legend, and values.
+- The meal composer and Food Details popup surfaces now use the shared food-entry card surface instead of the darker bottom-nav surface.
+- The empty food icon picker target uses a darker food-entry-derived surface and slightly larger touch/visual space so the top composer section feels less cramped.
+- This is presentation-only: no logging, macro calculation, template, dashboard, Firebase, auth, billing, ads, or analytics behavior changed.
+
+## Latest quick-add composer and Today ring refinement — 2026-05-09
+
+Status: completed in the current implementation package.
+
+- Quick Add bottom composer can opt into centered header copy; the one-off Quick Add composer uses it for the title and description only.
+- Meal composer macro split now appears directly below the food icon and uses the compact Food Details-style presentation instead of spanning the lower form area.
+- Food Details, the meal-composer macro split surface, and the bottom composer shell continue to use `--bottom-nav-surface`; empty icon/ring placeholders now use the darker food-entry surface token for visual parity with food rows.
+- Today hero calorie ring sizing was increased again while keeping the existing Recharts implementation and compact five-digit number behavior.
+
+## Latest small UI refinement — macro labels, helper icon, composer fields, food details, hero number fit — 2026-05-09
+
+Status: completed in the current implementation package.
+
+- Macro split labels now use title case instead of all caps and preserve the shared Protein → Carbs → Fats order.
+- Food Details uses the same Protein → Carbs → Fats ordering and removes the inner donut center border treatment.
+- Shared inline helper info icons use a subtler background treatment with a lighter icon stroke instead of a louder oversized icon.
+- Meal composer field labels now align with the approved onboarding label typography/color direction, and the category select control has a custom padded chevron so the icon does not sit against the right edge.
+- The Set icon bottom composer copy is shorter, and the picker keeps the meal-composer left-aligned header presentation.
+- Today hero values compact five-digit numbers to `K` notation while keeping full values in accessible labels, and the calorie/macro rings are slightly larger to avoid center value collisions.
+
+## Quick refinement — guidance icon, curated section, shared quick-log row parity, compact food details
+
+Status: completed in the current implementation package.
+
+- Restored Today guidance to the previous guidance/analysis icon direction and changed only the Quick Log curated/system icon.
+- Renamed Quick Log `System` to `Curated`.
+- Removed Quick Log row drift by aligning Recent and Templates with the same shared `FoodEntryRow` usage pattern and surfaced action treatment used on Today.
+- Kept Quick Log rows free of date, time, and category metadata.
+- Reduced the food-details popup footprint, made the panel background solid, and removed the hero icon tile background so the icon is borderless.
+
+## Latest verified shared quick log alignment — 2026-05-08
+
+Status: completed in the current implementation package.
+
+- Onboarding, Today, and Quick Log now share a centralized `src/components/ui/appIcons.js` icon registry for the touched redesign scope so screen-level system icons are intentionally different instead of reusing the same symbol.
+- Today guidance no longer shares the same symbol as Quick Log system.
+- Quick Log no longer exposes per-section sort actions. Recent and Templates now default to descending/newest-first ordering to match Today behavior.
+- Quick Log food rows now remove visible date, time, and food-category metadata.
+- Shared food-row detail popup now follows the approved food-detail reference direction: centered icon placeholder, food title, kcal donut, and macro breakdown percentages.
+- The meal-category icon from Today is now reused as the temporary food-detail placeholder icon.
+- Dead quick-log sorting state/imports and obsolete shared-row metadata plumbing in the touched scope were removed.
+
+## Today final audit correction — 2026-05-07
+
+Status: completed in the current audit package.
+
+- The Today hero date is now date-only text, for example `May 7, 2026`.
+- The non-interactive calendar selector icon remains removed.
+- The `Today,` prefix is removed from both visible text and the date row ARIA label.
+- The uploaded repository was audited against `docs/redesign`; the implementation is broadly aligned after this correction and generated-artifact cleanup.
+- `dist/` must not be kept in source packages because it is generated build output and is rejected by `scripts/check-generated-artifacts.mjs`.
+
+## Latest verified Today hero correction — 2026-05-07 (visible centered Recharts rings + fast shell render)
+
+Delivered as a focused correction after visual review showed the Recharts charts were present in code but not visibly centered/rendering in the Today hero.
+
+Current verified behavior:
+
+- `TodaySummaryHeroCard.jsx` keeps Recharts for the central kcal-left ring and protein/carbs/fat macro rings.
+- Recharts rings must be visible around their center labels; do not leave only the text values visible.
+- The ring chart layer uses the normal ring container dimensions and responsive center positioning, not detached fixed pixel coordinates that can drift or disappear.
+- Completed/onboarded users should see the authenticated app shell as soon as auth/profile/onboarding state is known; Today data can refresh after render instead of holding the UI behind a blank/fullscreen loader.
+- The verified-unused legacy `CaloriesHeroCard.jsx` was removed so it cannot be mistaken as the active Today hero implementation.
+
+Future guardrails:
+
+- Do not replace the Today hero Recharts rings with custom SVG.
+- Do not keep dead legacy Today hero files after import/search verification shows they are unused.
+- Do not block completed users from seeing the app shell just because daily dashboard data is still refreshing.
+- No dashboard engine, macro calculation, food logging behavior, guidance, auth provider logic, onboarding behavior, public pages, async delete, toast, bottom nav, Firebase, billing, ads, or analytics logic should be changed for this rule.
+
+## Latest verified Today hero correction — 2026-05-07 (Recharts calorie + macro rings)
+
+Delivered as a focused correction after review clarified that the approved Today hero layout should keep Recharts for the calorie ring and protein/carbs/fat macro rings.
+
+Current verified behavior:
+
+- `TodaySummaryHeroCard.jsx` keeps the approved Today layout: centered date, eaten metric, central kcal-left ring, burned estimate, and three macro rings below.
+- The Today calorie ring and macro rings are rendered with Recharts `PieChart` / `Pie` / `Cell`, not custom SVG circles.
+- The temporary custom SVG ring implementation has been removed from the Today hero.
+- Ring center labels, macro labels, spacing, and card composition stay aligned with the approved current UI.
+
+Future guardrails:
+
+- Do not replace Today hero calorie/macro rings with custom SVG unless the user explicitly approves removing Recharts.
+- Future ring refinements should build on the Recharts implementation and preserve the current layout unless a new UI direction is approved.
+- No dashboard engine, macro calculation, logging behavior, guidance, auth, onboarding, public pages, bottom nav, async delete, toast, Firebase, billing, ads, or analytics logic should be changed for this rule.
+
 # fitmacros Unified Redesign Status
 
 ## Purpose
@@ -371,7 +566,7 @@ Implemented scope:
 - Refined top navigation icon buttons to a neutral circular treatment with no green hover background.
 - Confirmed bottom navigation is fixed and floating, then tightened its translucent pill sizing and active icon/text-only state.
 - Rebuilt `TodaySummaryHeroCard` as one dominant responsive hero card with centered date, eaten metric, kcal-left ring, burned estimate, and protein/carbs/fat rings.
-- Removed the Recharts dependency from the Today hero ring rendering and replaced it with responsive SVG rings controlled by CSS sizing.
+- Corrected later: Today hero rings now use Recharts inside the approved layout instead of custom SVG circles.
 - Replaced the old `EngineSmartInsightsList` Today usage with `TodayGuidanceCard`, a feature-level expandable daily coach card consuming the existing engine guidance output.
 - Replaced the generic dashboard entries section on Today with meal-category log cards for Breakfast, Lunch, Dinner, and Snack.
 - Added dashboard view-model grouping for meal categories and totals so the Today JSX remains presentation-composition only.
@@ -785,3 +980,72 @@ Delivered as a tiny token-only adjustment after the light food-row surface becam
 
 - Token-only presentation change.
 - No guidance, bottom nav, engine, logging, auth, route, loader, Firebase, billing, or onboarding behavior changed.
+
+- Added the brain/domain burned-calorie estimator for the Today hero. `Burned` now represents estimated calories burned so far today using resting, TEF, and activity curves from `buildEngineDashboardBurnEstimate`, not a flat elapsed-day TDEE fraction.
+
+### Quick Log shared card migration — 2026-05-08
+
+Status: First shared-card migration pass implemented.
+
+- The Today meal-category card shell is now represented by a shared `LogSectionCard` UI primitive.
+- Today still groups logged foods by Breakfast, Lunch, Dinner, and Snack, and the approved Today visual design is preserved through the shared shell.
+- Quick Log now uses the same shared section-card shell for Recent, Favorites, System, and Templates.
+- Recent and Templates keep their existing behavior. Favorites and System are visible future-ready empty sections only; no fake food data, store behavior, Firebase records, or logging logic was added.
+- Onboarding icon/list choices were migrated through a shared `ChoiceCard` primitive while preserving the existing onboarding visual design.
+
+Protected areas intentionally not touched:
+
+- Today summary hero and Recharts rings
+- burned-calorie estimator logic
+- Today guidance behavior
+- auth/onboarding routing and save flow
+- daily log and template store contracts
+- Firebase repositories and rules
+
+
+## Food icon identity phase — 2026-05-08
+
+- Food creation uses a shared global icon picker, not a feature-local picker.
+- `foodIconId` is optional and normalized through the domain layer.
+- Food details prefer `foodIconId`; if no icon is selected, they fall back to the existing meal category icon for breakfast, lunch, dinner, or snack.
+- Quick Add and Food Library template create/edit both consume the shared `MealComposerForm` and `FoodIconPickerField`.
+- Shared food icon UI belongs in `src/components/ui`; the icon registry belongs in `src/domain/foodIcons.js`.
+
+## Meal composer modal polish correction — 2026-05-08
+
+- Composer remains a modal/bottom-sheet, not a full-screen flow.
+- Composer and food-details surfaces align to the shared bottom-nav surface token.
+- Composer inputs keep the approved 46px field sizing and remove focus glow; active fields use accent border only.
+- Food icon helper copy and Set Icon Auto option were removed to reduce noise.
+- Set Icon modal keeps stable height while searching.
+- Quick Add and Set Icon modal titles use 14px.
+
+## Meal composer identity-row balance correction — 2026-05-09
+
+Status: Delivered as a small UI-only correction after the inline meal identity row became visually unbalanced.
+
+- The meal composer identity row keeps the approved horizontal order: food icon, kcal ring, macro labels, and macro values.
+- The empty macro ring now uses a visible darker food-entry-derived track so the zero-state ring is present even before macros are entered.
+- The spacing between the food icon and macro ring was increased, while macro labels and values now stay in a compact, readable pair instead of stretching too far apart.
+- The top identity card has slightly more vertical breathing room, without changing the meal form fields or logging behavior.
+
+Risk notes:
+
+- UI/CSS-only refinement for the shared meal composer macro preview and icon row.
+- No food logging, templates, calculations, Firebase, auth, billing, ads, routing, or dashboard logic changed.
+
+## Popup surface and meal composer macro alignment correction — 2026-05-09
+
+Status: Delivered as a small UI-only correction after the meal composer and food details surfaces drifted from the Quick Log card standard.
+
+- Popup-style surfaces now use the same visual card surface family as the Quick Log Recent/Templates cards, with a solid elevated popup surface token used for composer and food detail panels.
+- Quick Add composer, Food Library composer, and Set Icon picker now opt into the card popup surface instead of the food-entry row surface.
+- Food Details popover now uses the same elevated popup surface, while the empty macro ring keeps the darker food-entry row surface for the zero state.
+- Meal composer keeps the requested horizontal order: food icon, kcal ring, macro legend, and values.
+- Macro values remain right-aligned within a compact value column, bringing them closer to the legend without changing the row alignment.
+- Empty food icon background and empty macro ring track now use the same darker food-entry row surface used by Quick Log entries.
+
+Risk notes:
+
+- UI/CSS-only refinement across shared popup/composer primitives.
+- No food logging, template data, calculations, Firebase repositories, auth, billing, ads, routing, or dashboard logic changed.

@@ -301,6 +301,7 @@ export default function FoodLibraryScreen() {
     const payload = {
       name: form.name.trim(),
       category: form.category,
+      foodIconId: form.foodIconId || '',
       defaultServings: Number(form.defaultServings || 1),
       proteinG: Number(form.proteinG || 0),
       carbsG: Number(form.carbsG || 0),
@@ -638,6 +639,9 @@ export default function FoodLibraryScreen() {
           title={editingTemplateId ? 'Edit template' : 'Quick add'}
           subtitle={editingTemplateId ? 'Update this reusable template.' : 'Quick add creates a reusable template. Turn on Log this now to add it today too.'}
           width="460px"
+          surface="card"
+          showCloseButton={false}
+          closeOnBackdrop={false}
           footer={
             <ComposerActionBar
               onCancel={closeBuilder}

@@ -4,7 +4,6 @@ import FoodEntryRow from '../../../components/ui/FoodEntryRow';
 import HelperTooltip from '../../../components/ui/HelperTooltip';
 import { PRODUCT_INLINE_HELPER_TOOLTIP_PROPS } from '../../../components/ui/helperTooltipConfig';
 import EntrySectionCard from '../../../components/ui/EntrySectionCard';
-import { formatDisplayDate, formatEntryTime } from '../../../lib/utils/date';
 import TemplateActionMenu from './TemplateActionMenu';
 
 export default function TemplateLibrarySection({
@@ -57,7 +56,6 @@ export default function TemplateLibrarySection({
           const recurringOpen = recurringTemplateId === template.id;
           const menuOpen = activeMenuTemplateId === template.id;
           const disableOtherRows = recurringTemplateId && recurringTemplateId !== template.id;
-          const createdMeta = getTemplateCreatedMeta(template.createdAt);
 
           return (
             <div
@@ -71,21 +69,16 @@ export default function TemplateLibrarySection({
                 .join(' ')}
             >
               <FoodEntryRow
-                compact
-                truncate
                 titleText={template.name}
                 name={template.name}
                 category={template.category}
+                foodIconId={template.foodIconId || ''}
                 leadingIndicator={getRecurringIndicator(template)}
                 proteinG={template.proteinG}
                 carbsG={template.carbsG}
                 fatG={template.fatG}
                 kcal={template.kcal}
                 servings={template.defaultServings}
-                trailingDate={createdMeta.date}
-                trailingDateAriaLabel="Created date"
-                trailingTime={createdMeta.time}
-                trailingTimeAriaLabel="Created time"
                 style={templateRowStyle}
                 action={
                   <TemplateActionMenu
@@ -137,53 +130,6 @@ function getRecurringIndicator(template) {
       <Repeat size={12} strokeWidth={2.1} />
     </span>
   );
-}
-
-function getTemplateCreatedMeta(value) {
-  const normalizedDate = normalizeTemplateDate(value);
-
-  if (!normalizedDate) {
-    return {
-      date: '',
-      time: '',
-    };
-  }
-
-  return {
-    date: formatDisplayDate(normalizedDate),
-    time: formatEntryTime(normalizedDate),
-  };
-}
-
-function normalizeTemplateDate(value) {
-  if (!value) {
-    return null;
-  }
-
-  if (value instanceof Date) {
-    return Number.isNaN(value.getTime()) ? null : value;
-  }
-
-  if (typeof value?.toDate === 'function') {
-    const converted = value.toDate();
-    return converted instanceof Date && !Number.isNaN(converted.getTime())
-      ? converted
-      : null;
-  }
-
-  if (typeof value === 'object' && typeof value.seconds === 'number') {
-    const milliseconds =
-      value.seconds * 1000 + Math.floor((value.nanoseconds || 0) / 1000000);
-    const converted = new Date(milliseconds);
-    return Number.isNaN(converted.getTime()) ? null : converted;
-  }
-
-  if (typeof value === 'string' || typeof value === 'number') {
-    const converted = new Date(value);
-    return Number.isNaN(converted.getTime()) ? null : converted;
-  }
-
-  return null;
 }
 
 const recurringIndicatorStyle = {

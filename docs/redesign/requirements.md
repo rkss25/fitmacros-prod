@@ -1,3 +1,13 @@
+### Today hero Recharts ring requirement
+
+The Today summary hero must keep the approved layout while using Recharts for the calorie and macro rings. The calorie-left ring and the protein/carbs/fat rings should be rendered with Recharts chart primitives, not custom SVG circle progress rings, because the expected product direction is to preserve Recharts animation and interaction inside the new layout.
+
+The Recharts rings must remain visibly centered around their value labels. Do not use detached fixed pixel centers or CSS positioning that can leave only the text visible while hiding the ring arcs. Ring presentation refinements should happen inside `TodaySummaryHeroCard.jsx` and its CSS while continuing to consume the existing dashboard calorie/macro view-model values.
+
+Do not replace these Today hero rings with custom SVG unless the user explicitly approves a chart-library removal. Remove verified-unused legacy hero files so future sessions do not accidentally roll back to older implementations.
+
+For completed/onboarded users, render the authenticated app shell once auth/profile/onboarding state is known; dashboard data may continue refreshing after the UI is visible. Avoid blank/fullscreen loading for ordinary Today data refreshes.
+
 # fitmacros Unified Redesign Requirements
 
 ## Purpose
@@ -126,6 +136,7 @@ Future redesign work must not roll back the approved authenticated foundation:
 - Today uses the profile / fitmacros / notifications top nav and the approved floating bottom nav treatment. The bottom nav surface must be solid in light and dark themes, not transparent/glass-blurred.
 - Today hero, guidance, sponsored/ad card, meal-category cards, food rows, and icon-only buttons must keep the current visual direction unless the user explicitly approves a new visual change. Shared icon-only buttons must use surface/highlight controls rather than reintroducing permanent borders or tone-based icon coloring.
 - Today logged foods are grouped by meal category and displayed as a single vertical stack across viewport sizes. Do not restore the old visible `Logged foods` heading or side-by-side desktop food cards.
+- Today hero date is a static date label only. Do not show a calendar icon or a `Today,` prefix unless a real date selector is implemented.
 - Today guidance must stay tidy when collapsed: the status pill, item counter, and guidance title remain visible beside the icon and expand control, while summary/detail guidance copy belongs only inside the expanded view. No guidance detail item should be duplicated, the header title must not repeat inside the expanded body, and the item counter must match the visible expanded detail rows.
 
 ## Dedicated screen CSS rule
@@ -458,3 +469,28 @@ Today meal-entry delete icon buttons must use `surface="always"` and `highlight=
 ## Global feedback toast guardrail
 
 Universal toast notifications should use a neutral compact surface aligned with the approved solid bottom-nav surface. Success/error state must not color the entire toast green or red. Instead, use a compact icon chip: app accent background with a check icon for success, and shared neon red background with an X icon for failure. The toast message remains on the neutral surface.
+
+- Today `Burned` must be supplied by the brain/domain estimator. The UI must not calculate BMR, TDEE, TEF, activity curves, or time-of-day burn logic.
+
+## Shared authenticated card templates
+
+Approved authenticated card patterns must be promoted to shared UI when they are reused across screens.
+
+The Today meal-category card shell is the approved expandable log-section pattern. It should be consumed through a shared UI primitive by Today and by Quick Log sections. Today continues to group by meal category, while Quick Log uses the same visual shell for Recent, Favorites, System, and Templates.
+
+Favorites and System may be shown as empty future-ready sections before their underlying meal-library features are implemented, but they must not include fake data, fake logging actions, or temporary business logic.
+
+Onboarding selection cards are a separate shared choice-card pattern. They should preserve the current onboarding visual design and must not be forced into the expandable log-section template.
+
+
+## Food icon identity phase — 2026-05-08
+
+- Food creation uses a shared global icon picker, not a feature-local picker.
+- `foodIconId` is optional and normalized through the domain layer.
+- Food details prefer `foodIconId`; if no icon is selected, they fall back to the existing meal category icon for breakfast, lunch, dinner, or snack.
+- Quick Add and Food Library template create/edit both consume the shared `MealComposerForm` and `FoodIconPickerField`.
+- Shared food icon UI belongs in `src/components/ui`; the icon registry belongs in `src/domain/foodIcons.js`.
+
+## Meal composer modal polish rule — 2026-05-08
+
+The meal composer must remain a modal/bottom-sheet experience unless a future full-screen redesign is explicitly re-approved. Composer fields should match the Quick Log search field sizing and use accent-border-only focus states with no glow. Food icon selection should stay optional but the Set Icon picker should not show an Auto tile or helper copy; missing `foodIconId` remains a data fallback to the meal category icon. Composer and food-detail popup surfaces should align with the shared bottom navigation surface token.
