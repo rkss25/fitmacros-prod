@@ -1,3 +1,12 @@
+## Mobile Set icon modal layering and focus correction — 2026-05-11
+
+Status: completed in the current implementation package.
+
+- Updated the shared `BottomComposer` primitive to render through a document-level portal so nested composer flows open as separate overlays instead of being visually contained inside the parent Quick Add sheet.
+- Added an explicit initial focus target option to the shared focus trap and used container focus for the Set icon picker so opening Set icon on mobile does not automatically focus the search input or raise the keyboard.
+- Raised only the Set icon picker overlay z-index above the parent composer to preserve the intended nested-modal stacking order.
+- No Set icon grid layout, icon slot sizing, food icon assets, food logging, macro calculation, Firebase, auth, billing, ads, or analytics behavior changed.
+
 ## Food icon batch 03 individual asset integration — 2026-05-11
 
 Status: completed in the current implementation package.

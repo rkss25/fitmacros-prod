@@ -90,6 +90,8 @@ export default function FoodIconPickerField({ value = '', category = '', onChang
         surface="card"
         showCloseButton={false}
         dismissOnBackdrop={false}
+        zIndex={1320}
+        initialFocusTarget="container"
       >
         <div className={styles.pickerPanel}>
           <div className={styles.searchFieldWrap}>

@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useState, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import Card from './Card';
 import Button from './Button';
 import useFocusTrap from '../../lib/hooks/useFocusTrap';
@@ -20,13 +21,14 @@ export default function BottomComposer({
   dismissOnBackdrop = true,
   headerAlign = 'start',
   surface = 'default',
+  initialFocusTarget = 'first-focusable',
 }) {
   const titleId = useId();
   const dialogRef = useRef(null);
   const presentation = useAdaptiveComposerPresentation();
   const isBottomSheet = presentation === 'bottom-sheet';
 
-  useFocusTrap({ enabled: open, containerRef: dialogRef, onClose });
+  useFocusTrap({ enabled: open, containerRef: dialogRef, onClose, initialFocusTarget });
 
   useLayoutEffect(() => {
     if (!open || !isBottomSheet || typeof document === 'undefined') {
@@ -80,7 +82,7 @@ export default function BottomComposer({
       ? styles.sheetCard
       : '';
 
-  return (
+  const composer = (
     <div
       data-bottom-composer-root="true"
       className={styles.viewport}
@@ -131,6 +133,12 @@ export default function BottomComposer({
       </div>
     </div>
   );
+
+  if (typeof document === 'undefined') {
+    return composer;
+  }
+
+  return createPortal(composer, document.body);
 }
 
 

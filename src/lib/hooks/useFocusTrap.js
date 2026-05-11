@@ -39,7 +39,12 @@ function getFocusableElements(container) {
   );
 }
 
-export default function useFocusTrap({ enabled = false, containerRef, onClose } = {}) {
+export default function useFocusTrap({
+  enabled = false,
+  containerRef,
+  onClose,
+  initialFocusTarget = 'first-focusable',
+} = {}) {
   const closeHandlerRef = useRef(onClose);
   const previousActiveElementRef = useRef(null);
   const wasEnabledRef = useRef(false);
@@ -68,17 +73,28 @@ export default function useFocusTrap({ enabled = false, containerRef, onClose } 
     }
 
     const focusableElements = getFocusableElements(container);
-    const initialFocusTarget = focusableElements[0] || container;
+    const resolvedInitialFocusTarget = initialFocusTarget === 'container'
+      ? container
+      : focusableElements[0] || container;
 
     if (!container.hasAttribute('tabindex')) {
       container.setAttribute('tabindex', '-1');
     }
 
     if (isFreshOpen) {
-      initialFocusTarget.focus();
+      resolvedInitialFocusTarget.focus();
     }
 
     function handleKeyDown(event) {
+      const eventTarget = event.target;
+      const activeElement = document.activeElement;
+      const eventStartedInsideContainer = eventTarget instanceof Node && container.contains(eventTarget);
+      const focusInsideContainer = activeElement instanceof Node && container.contains(activeElement);
+
+      if (!eventStartedInsideContainer && !focusInsideContainer) {
+        return;
+      }
+
       if (event.key === 'Escape') {
         event.preventDefault();
         closeHandlerRef.current?.();
@@ -98,7 +114,6 @@ export default function useFocusTrap({ enabled = false, containerRef, onClose } 
 
       const firstElement = currentFocusableElements[0];
       const lastElement = currentFocusableElements[currentFocusableElements.length - 1];
-      const activeElement = document.activeElement;
 
       if (event.shiftKey) {
         if (activeElement === firstElement || activeElement === container) {
@@ -121,7 +136,7 @@ export default function useFocusTrap({ enabled = false, containerRef, onClose } 
       wasEnabledRef.current = false;
       previousActiveElementRef.current?.focus?.();
     };
-  }, [enabled, containerRef]);
+  }, [enabled, containerRef, initialFocusTarget]);
 
   useEffect(() => {
     wasEnabledRef.current = enabled;
