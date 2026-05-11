@@ -1,12 +1,13 @@
-## Quick add composer viewport row correction — 2026-05-11
+## Food icon batch 04 individual asset integration and scroll hint contrast update — 2026-05-11
 
 Status: completed in the current implementation package.
 
-- Corrected the shared `BottomComposer` grid row structure so centered composers no longer reserve an unused handle row above the body.
-- Footer composers now receive an explicit viewport-aware sheet height, keeping the bottom action area visible while the middle body remains the only scrollable section.
-- The onboarding-style down-arrow scroll hint now appears only when the composer body has meaningful hidden content below the current scroll position.
-- Reduced the Set Icon picker panel's artificial minimum height so the scroll hint is not shown just because of unused empty panel space.
-- No food logging behavior, macro calculation, food icon registry, icon assets, Firebase, auth, billing, ads, or analytics behavior changed.
+- Integrated batch 04 food icons as individual repo-hosted assets for bread loaf, croissant, bagel, toast, french fries, baked potato, sweet potato, corn on the cob, tortilla wrap, and dumplings.
+- Exported the batch 04 assets as uniform 512px square WebP files with transparent outer backgrounds, centered composition, and consistent optical padding.
+- Extended `src/domain/foodIcons.js` with the batch 04 registry entries so the Set icon picker now exposes the first 40 approved vector icons.
+- Updated the shared `BottomComposer` scroll hint background to match the grey icon-button surface so the down-arrow indicator remains visible on modal surfaces.
+- Updated the food icon rollout docs to mark batch 04 as done and to move current progress to 40 / 200.
+- No Set icon picker layout, Quick Add business logic, food logging, macro calculation, Firebase, auth, billing, ads, or analytics behavior changed.
 
 ## Quick add composer height and shared scroll hint fix — 2026-05-11
 

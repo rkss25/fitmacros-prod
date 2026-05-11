@@ -32,10 +32,10 @@ It defines:
 
 ## Current progress
 
-- Done: 30 / 200
-- Pending: 170 / 200
+- Done: 40 / 200
+- Pending: 160 / 200
 - Current approved style: vector-style food icons
-- Current app review mode: vector-only picker with batch 01, batch 02, and batch 03 (icons 1-30)
+- Current app review mode: vector-only picker with batch 01, batch 02, batch 03, and batch 04 (icons 1-40)
 
 ## Batch 01
 
@@ -86,16 +86,16 @@ It defines:
 
 | # | Icon | Icon ID | Status | Notes |
 |---:|---|---|---|---|
-| 31 | Bread loaf | `bread-loaf` | Pending |  |
-| 32 | Croissant | `croissant` | Pending |  |
-| 33 | Bagel | `bagel` | Pending |  |
-| 34 | Toast | `toast` | Pending |  |
-| 35 | French fries | `french-fries` | Pending |  |
-| 36 | Baked potato | `baked-potato` | Pending |  |
-| 37 | Sweet potato | `sweet-potato` | Pending |  |
-| 38 | Corn on the cob | `corn-on-the-cob` | Pending |  |
-| 39 | Tortilla wrap | `tortilla-wrap` | Pending |  |
-| 40 | Dumplings | `dumplings` | Pending |  |
+| 31 | Bread loaf | `bread-loaf` | Done | Integrated as transparent vector-style `bread-loaf.webp` |
+| 32 | Croissant | `croissant` | Done | Integrated as transparent vector-style `croissant.webp` |
+| 33 | Bagel | `bagel` | Done | Integrated as transparent vector-style `bagel.webp` |
+| 34 | Toast | `toast` | Done | Integrated as transparent vector-style `toast.webp` |
+| 35 | French fries | `french-fries` | Done | Integrated as transparent vector-style `french-fries.webp` |
+| 36 | Baked potato | `baked-potato` | Done | Integrated as transparent vector-style `baked-potato.webp` |
+| 37 | Sweet potato | `sweet-potato` | Done | Integrated as transparent vector-style `sweet-potato.webp` |
+| 38 | Corn on the cob | `corn-on-the-cob` | Done | Integrated as transparent vector-style `corn-on-the-cob.webp` |
+| 39 | Tortilla wrap | `tortilla-wrap` | Done | Integrated as transparent vector-style `tortilla-wrap.webp` |
+| 40 | Dumplings | `dumplings` | Done | Integrated as transparent vector-style `dumplings.webp` |
 
 ## Batch 05
 

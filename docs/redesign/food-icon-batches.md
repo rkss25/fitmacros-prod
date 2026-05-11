@@ -47,9 +47,25 @@ Integrated and ready for app review:
 29. `waffles` — waffles
 30. `oatmeal` — oatmeal
 
+
+## Batch 04 — integrated vector batch
+
+Integrated and ready for app review:
+
+31. `bread-loaf` — bread loaf
+32. `croissant` — croissant
+33. `bagel` — bagel
+34. `toast` — toast
+35. `french-fries` — french fries
+36. `baked-potato` — baked potato
+37. `sweet-potato` — sweet potato
+38. `corn-on-the-cob` — corn on the cob
+39. `tortilla-wrap` — tortilla wrap
+40. `dumplings` — dumplings
+
 ## Batch notes
 
-- Batch 01, batch 02, and batch 03 are now integrated in the live Set icon picker for review.
+- Batch 01, batch 02, batch 03, and batch 04 are now integrated in the live Set icon picker for review.
 - The picker remains vector-only during this QA phase.
 - Visible labels stay hidden in the picker to keep the modal visually clean.
 - Search remains available and should use the shared Quick Log-style text-input behavior.

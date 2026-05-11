@@ -23,7 +23,7 @@ The Set icon flow now uses:
 
 For easier QA, the picker is currently limited to approved vector icons only.
 
-The live picker should show the first 30 approved vector icons from the currently integrated batches.
+The live picker should show the first 40 approved vector icons from the currently integrated batches.
 
 ## Current integrated scope
 
@@ -65,6 +65,20 @@ The live picker should show the first 30 approved vector icons from the currentl
 28. `pancakes` → pancakes
 29. `waffles` → waffles
 30. `oatmeal` → oatmeal
+
+
+### Batch 04
+
+31. `bread-loaf` → bread loaf
+32. `croissant` → croissant
+33. `bagel` → bagel
+34. `toast` → toast
+35. `french-fries` → french fries
+36. `baked-potato` → baked potato
+37. `sweet-potato` → sweet potato
+38. `corn-on-the-cob` → corn on the cob
+39. `tortilla-wrap` → tortilla wrap
+40. `dumplings` → dumplings
 
 ## Architecture
 
