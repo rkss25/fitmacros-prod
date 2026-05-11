@@ -1,12 +1,11 @@
-## Food icon correction for rice bowl, milk carton, and cottage cheese — 2026-05-11
+## Food icon internal transparency hardening — 2026-05-11
 
 Status: completed in the current implementation package.
 
-- Replaced `rice-bowl.webp`, `milk-carton.webp`, and `cottage-cheese.webp` in the repo from corrected individual source assets.
-- Fixed the unintended internal transparency in the rice bowl and milk carton icons so they no longer show dark fill artifacts on dark modal surfaces.
-- Replaced the cottage cheese icon with a more cheese-like curd texture so it reads more clearly as cottage cheese and is more distinct from the rice bowl icon.
-- Kept the same approved vector illustration direction, transparent outer background, centered composition, and consistent optical padding.
-- No Set icon layout, picker behavior, food icon registry, food logging, macro calculation, Firebase, auth, billing, ads, or analytics behavior changed.
+- Re-exported `rice-bowl.webp`, `milk-carton.webp`, and `cottage-cheese.webp` with solid internal foreground fills so dark modal surfaces can no longer show through the food/carton artwork.
+- Preserved transparent outer backgrounds, centered 512px WebP canvases, and the approved vector illustration direction.
+- Kept `cottage-cheese.webp` on the newer more cheese-like curd artwork while hardening the internal fill treatment.
+- No Set icon layout, picker behavior, icon registry, food logging, macro calculation, Firebase, auth, billing, ads, or analytics behavior changed.
 
 ## Bottom composer nested modal and mobile layout regression correction — 2026-05-11
 
