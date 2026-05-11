@@ -35,7 +35,7 @@ It defines:
 - Done: 50 / 200
 - Pending: 150 / 200
 - Current approved style: vector-style food icons
-- Current app review mode: vector-only picker with batch 01 through batch 05 (icons 1-50)
+- Current app review mode: vector-only picker with batch 01, batch 02, batch 03, batch 04, and batch 05 (icons 1-50)
 
 ## Batch 01
 

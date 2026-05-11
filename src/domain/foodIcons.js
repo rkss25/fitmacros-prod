@@ -285,13 +285,12 @@ export const FOOD_ICON_OPTIONS = [
     asset: '/food-icons/dumplings.webp',
     keywords: ['dumplings', 'dumpling', 'bao', 'dim sum', 'asian'],
   },
-
   {
     id: 'apple',
     label: 'Apple',
     icon: '🍎',
     asset: '/food-icons/apple.webp',
-    keywords: ['apple', 'fruit', 'snack'],
+    keywords: ['apple', 'red apple', 'fruit', 'snack'],
   },
   {
     id: 'banana',
@@ -312,14 +311,14 @@ export const FOOD_ICON_OPTIONS = [
     label: 'Orange',
     icon: '🍊',
     asset: '/food-icons/orange.webp',
-    keywords: ['orange', 'citrus', 'fruit'],
+    keywords: ['orange', 'citrus', 'fruit', 'snack'],
   },
   {
     id: 'strawberry',
     label: 'Strawberry',
     icon: '🍓',
     asset: '/food-icons/strawberry.webp',
-    keywords: ['strawberry', 'berries', 'fruit'],
+    keywords: ['strawberry', 'berries', 'berry', 'fruit'],
   },
   {
     id: 'blueberries',
@@ -333,7 +332,7 @@ export const FOOD_ICON_OPTIONS = [
     label: 'Grapes',
     icon: '🍇',
     asset: '/food-icons/grapes.webp',
-    keywords: ['grapes', 'fruit', 'snack'],
+    keywords: ['grapes', 'grape', 'fruit', 'snack'],
   },
   {
     id: 'watermelon',

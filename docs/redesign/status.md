@@ -1,20 +1,13 @@
-## Mobile recommended kcal row and batch 05 icon integration — 2026-05-11
+## Food icon batch 05 corrected individual asset integration — 2026-05-11
 
 Status: completed in the current implementation package.
 
-- Fixed the mobile Quick Add meta row so `Recommended: 0kcal` stays in the same row as the save/template metadata instead of dropping below the Calories input.
-- Integrated batch 05 food icons as individual repo-hosted assets for apple, banana, avocado, orange, strawberry, blueberries, grapes, watermelon, pineapple, and mango.
-- Extended `src/domain/foodIcons.js` with the batch 05 registry entries so the Set icon picker now exposes the first 50 approved food icons.
+- Integrated corrected batch 05 fruit icons as individual repo-hosted assets for apple, banana, avocado, orange, strawberry, blueberries, grapes, watermelon, pineapple, and mango.
+- Exported the batch 05 assets as uniform 512px square WebP files with actual alpha transparency, centered composition, and consistent optical padding.
+- Replaced the rejected batch 05 sheet/mockup direction with the approved one-icon-at-a-time asset workflow matching the rice bowl reference style.
+- Extended `src/domain/foodIcons.js` with the batch 05 registry entries so the Set icon picker now exposes the first 50 approved vector icons.
 - Updated the food icon rollout docs to mark batch 05 as done and to move current progress to 50 / 200.
-- No modal shell behavior, Set Icon picker layout, food logging, macro calculation, Firebase, auth, billing, ads, or analytics behavior changed.
-
-## Mobile composer focused-field retention — 2026-05-11
-
-Status: completed in the current implementation package.
-
-- Updated the shared `BottomComposer` to keep the currently active text field visible inside the composer body when the mobile browser keyboard opens and the visual viewport resizes.
-- The fix scrolls the composer body only; it does not scroll the page or move focus away from the active input.
-- This protects Quick Add and other composer-based forms without changing food logging, macro calculation, Firebase, auth, billing, ads, or analytics behavior.
+- No Set icon UI, CSS, layout, modal behavior, food logging, macro calculation, Firebase, auth, billing, ads, or analytics behavior changed.
 
 ## Food icon batch 04 individual asset integration and scroll hint contrast update — 2026-05-11
 
