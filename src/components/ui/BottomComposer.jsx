@@ -9,6 +9,13 @@ import styles from './BottomComposer.module.css';
 
 const MOBILE_BREAKPOINT_PX = 768;
 const SCROLL_END_THRESHOLD_PX = 24;
+const FOCUSED_FIELD_SCROLL_MARGIN_PX = 18;
+const FOCUSABLE_COMPOSER_FIELD_SELECTOR = [
+  'input:not([type="button"]):not([type="checkbox"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="image"]):not([type="radio"]):not([type="range"]):not([type="reset"]):not([type="submit"])',
+  'textarea',
+  'select',
+  '[contenteditable="true"]',
+].join(', ');
 
 export default function BottomComposer({
   open = false,
@@ -91,6 +98,83 @@ export default function BottomComposer({
       if (resizeObserver) resizeObserver.disconnect();
     };
   }, [children, open]);
+
+
+  useEffect(() => {
+    if (!open || typeof document === 'undefined' || typeof window === 'undefined') {
+      return undefined;
+    }
+
+    const scrollNode = bodyRef.current;
+    if (!scrollNode) {
+      return undefined;
+    }
+
+    const viewport = window.visualViewport || null;
+    const timeoutIds = new Set();
+
+    function isComposerField(element) {
+      return Boolean(
+        element &&
+          scrollNode.contains(element) &&
+          typeof element.matches === 'function' &&
+          element.matches(FOCUSABLE_COMPOSER_FIELD_SELECTOR)
+      );
+    }
+
+    function keepFocusedFieldInView() {
+      const activeElement = document.activeElement;
+      if (!isComposerField(activeElement)) {
+        return;
+      }
+
+      const scrollRect = scrollNode.getBoundingClientRect();
+      const fieldRect = activeElement.getBoundingClientRect();
+      const visibleTop = scrollRect.top + FOCUSED_FIELD_SCROLL_MARGIN_PX;
+      const visibleBottom = scrollRect.bottom - FOCUSED_FIELD_SCROLL_MARGIN_PX;
+
+      if (fieldRect.bottom > visibleBottom) {
+        scrollNode.scrollTop += fieldRect.bottom - visibleBottom;
+        return;
+      }
+
+      if (fieldRect.top < visibleTop) {
+        scrollNode.scrollTop -= visibleTop - fieldRect.top;
+      }
+    }
+
+    function scheduleFocusedFieldCheck(delay = 0) {
+      const timeoutId = window.setTimeout(() => {
+        timeoutIds.delete(timeoutId);
+        keepFocusedFieldInView();
+      }, delay);
+      timeoutIds.add(timeoutId);
+    }
+
+    function handleViewportChange() {
+      scheduleFocusedFieldCheck(0);
+      scheduleFocusedFieldCheck(90);
+      scheduleFocusedFieldCheck(180);
+    }
+
+    function handleFocusIn() {
+      scheduleFocusedFieldCheck(80);
+    }
+
+    viewport?.addEventListener('resize', handleViewportChange);
+    viewport?.addEventListener('scroll', handleViewportChange);
+    window.addEventListener('resize', handleViewportChange);
+    scrollNode.addEventListener('focusin', handleFocusIn);
+
+    return () => {
+      timeoutIds.forEach((timeoutId) => window.clearTimeout(timeoutId));
+      timeoutIds.clear();
+      viewport?.removeEventListener('resize', handleViewportChange);
+      viewport?.removeEventListener('scroll', handleViewportChange);
+      window.removeEventListener('resize', handleViewportChange);
+      scrollNode.removeEventListener('focusin', handleFocusIn);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open || typeof document === 'undefined') {

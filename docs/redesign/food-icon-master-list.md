@@ -32,10 +32,10 @@ It defines:
 
 ## Current progress
 
-- Done: 40 / 200
-- Pending: 160 / 200
+- Done: 50 / 200
+- Pending: 150 / 200
 - Current approved style: vector-style food icons
-- Current app review mode: vector-only picker with batch 01, batch 02, batch 03, and batch 04 (icons 1-40)
+- Current app review mode: vector-only picker with batch 01 through batch 05 (icons 1-50)
 
 ## Batch 01
 
@@ -101,16 +101,16 @@ It defines:
 
 | # | Icon | Icon ID | Status | Notes |
 |---:|---|---|---|---|
-| 41 | Apple | `apple` | Pending |  |
-| 42 | Banana | `banana` | Pending |  |
-| 43 | Avocado | `avocado` | Pending |  |
-| 44 | Orange | `orange` | Pending |  |
-| 45 | Strawberry | `strawberry` | Pending |  |
-| 46 | Blueberries | `blueberries` | Pending |  |
-| 47 | Grapes | `grapes` | Pending |  |
-| 48 | Watermelon | `watermelon` | Pending |  |
-| 49 | Pineapple | `pineapple` | Pending |  |
-| 50 | Mango | `mango` | Pending |  |
+| 41 | Apple | `apple` | Done | Integrated as transparent vector-style `apple.webp` |
+| 42 | Banana | `banana` | Done | Integrated as transparent vector-style `banana.webp` |
+| 43 | Avocado | `avocado` | Done | Integrated as transparent vector-style `avocado.webp` |
+| 44 | Orange | `orange` | Done | Integrated as transparent vector-style `orange.webp` |
+| 45 | Strawberry | `strawberry` | Done | Integrated as transparent vector-style `strawberry.webp` |
+| 46 | Blueberries | `blueberries` | Done | Integrated as transparent vector-style `blueberries.webp` |
+| 47 | Grapes | `grapes` | Done | Integrated as transparent vector-style `grapes.webp` |
+| 48 | Watermelon | `watermelon` | Done | Integrated as transparent vector-style `watermelon.webp` |
+| 49 | Pineapple | `pineapple` | Done | Integrated as transparent vector-style `pineapple.webp` |
+| 50 | Mango | `mango` | Done | Integrated as transparent vector-style `mango.webp` |
 
 ## Batch 06
 

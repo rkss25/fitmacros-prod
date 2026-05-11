@@ -63,9 +63,25 @@ Integrated and ready for app review:
 39. `tortilla-wrap` — tortilla wrap
 40. `dumplings` — dumplings
 
+
+## Batch 05 — integrated vector batch
+
+Integrated and ready for app review:
+
+41. `apple` — apple
+42. `banana` — banana
+43. `avocado` — avocado
+44. `orange` — orange
+45. `strawberry` — strawberry
+46. `blueberries` — blueberries
+47. `grapes` — grapes
+48. `watermelon` — watermelon
+49. `pineapple` — pineapple
+50. `mango` — mango
+
 ## Batch notes
 
-- Batch 01, batch 02, batch 03, and batch 04 are now integrated in the live Set icon picker for review.
+- Batch 01, batch 02, batch 03, batch 04, and batch 05 are now integrated in the live Set icon picker for review.
 - The picker remains vector-only during this QA phase.
 - Visible labels stay hidden in the picker to keep the modal visually clean.
 - Search remains available and should use the shared Quick Log-style text-input behavior.

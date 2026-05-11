@@ -285,6 +285,77 @@ export const FOOD_ICON_OPTIONS = [
     asset: '/food-icons/dumplings.webp',
     keywords: ['dumplings', 'dumpling', 'bao', 'dim sum', 'asian'],
   },
+
+  {
+    id: 'apple',
+    label: 'Apple',
+    icon: '🍎',
+    asset: '/food-icons/apple.webp',
+    keywords: ['apple', 'fruit', 'snack'],
+  },
+  {
+    id: 'banana',
+    label: 'Banana',
+    icon: '🍌',
+    asset: '/food-icons/banana.webp',
+    keywords: ['banana', 'fruit', 'snack', 'carbs'],
+  },
+  {
+    id: 'avocado',
+    label: 'Avocado',
+    icon: '🥑',
+    asset: '/food-icons/avocado.webp',
+    keywords: ['avocado', 'fruit', 'healthy fat', 'fat'],
+  },
+  {
+    id: 'orange',
+    label: 'Orange',
+    icon: '🍊',
+    asset: '/food-icons/orange.webp',
+    keywords: ['orange', 'citrus', 'fruit'],
+  },
+  {
+    id: 'strawberry',
+    label: 'Strawberry',
+    icon: '🍓',
+    asset: '/food-icons/strawberry.webp',
+    keywords: ['strawberry', 'berries', 'fruit'],
+  },
+  {
+    id: 'blueberries',
+    label: 'Blueberries',
+    icon: '🫐',
+    asset: '/food-icons/blueberries.webp',
+    keywords: ['blueberries', 'blueberry', 'berries', 'fruit'],
+  },
+  {
+    id: 'grapes',
+    label: 'Grapes',
+    icon: '🍇',
+    asset: '/food-icons/grapes.webp',
+    keywords: ['grapes', 'fruit', 'snack'],
+  },
+  {
+    id: 'watermelon',
+    label: 'Watermelon',
+    icon: '🍉',
+    asset: '/food-icons/watermelon.webp',
+    keywords: ['watermelon', 'melon', 'fruit'],
+  },
+  {
+    id: 'pineapple',
+    label: 'Pineapple',
+    icon: '🍍',
+    asset: '/food-icons/pineapple.webp',
+    keywords: ['pineapple', 'fruit', 'tropical'],
+  },
+  {
+    id: 'mango',
+    label: 'Mango',
+    icon: '🥭',
+    asset: '/food-icons/mango.webp',
+    keywords: ['mango', 'fruit', 'tropical'],
+  },
 ];
 
 const FOOD_ICON_BY_ID = new Map(FOOD_ICON_OPTIONS.map((icon) => [icon.id, icon]));

@@ -23,7 +23,7 @@ The Set icon flow now uses:
 
 For easier QA, the picker is currently limited to approved vector icons only.
 
-The live picker should show the first 40 approved vector icons from the currently integrated batches.
+The live picker should show the first 50 approved vector icons from the currently integrated batches.
 
 ## Current integrated scope
 
@@ -79,6 +79,20 @@ The live picker should show the first 40 approved vector icons from the currentl
 38. `corn-on-the-cob` → corn on the cob
 39. `tortilla-wrap` → tortilla wrap
 40. `dumplings` → dumplings
+
+
+### Batch 05
+
+41. `apple` → apple
+42. `banana` → banana
+43. `avocado` → avocado
+44. `orange` → orange
+45. `strawberry` → strawberry
+46. `blueberries` → blueberries
+47. `grapes` → grapes
+48. `watermelon` → watermelon
+49. `pineapple` → pineapple
+50. `mango` → mango
 
 ## Architecture
 

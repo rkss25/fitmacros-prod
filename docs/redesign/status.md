@@ -1,3 +1,21 @@
+## Mobile recommended kcal row and batch 05 icon integration — 2026-05-11
+
+Status: completed in the current implementation package.
+
+- Fixed the mobile Quick Add meta row so `Recommended: 0kcal` stays in the same row as the save/template metadata instead of dropping below the Calories input.
+- Integrated batch 05 food icons as individual repo-hosted assets for apple, banana, avocado, orange, strawberry, blueberries, grapes, watermelon, pineapple, and mango.
+- Extended `src/domain/foodIcons.js` with the batch 05 registry entries so the Set icon picker now exposes the first 50 approved food icons.
+- Updated the food icon rollout docs to mark batch 05 as done and to move current progress to 50 / 200.
+- No modal shell behavior, Set Icon picker layout, food logging, macro calculation, Firebase, auth, billing, ads, or analytics behavior changed.
+
+## Mobile composer focused-field retention — 2026-05-11
+
+Status: completed in the current implementation package.
+
+- Updated the shared `BottomComposer` to keep the currently active text field visible inside the composer body when the mobile browser keyboard opens and the visual viewport resizes.
+- The fix scrolls the composer body only; it does not scroll the page or move focus away from the active input.
+- This protects Quick Add and other composer-based forms without changing food logging, macro calculation, Firebase, auth, billing, ads, or analytics behavior.
+
 ## Food icon batch 04 individual asset integration and scroll hint contrast update — 2026-05-11
 
 Status: completed in the current implementation package.

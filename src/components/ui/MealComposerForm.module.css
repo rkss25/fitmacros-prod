@@ -134,6 +134,8 @@ select.control {
 }
 
 .recommendedText {
+  display: block;
+  min-width: 0;
   font-size: var(--form-type-helper-size);
   line-height: var(--form-type-helper-line-height);
   font-weight: var(--form-type-helper-weight);
@@ -141,8 +143,7 @@ select.control {
 }
 
 @media (max-width: 420px) {
-  .twoColumn,
-  .metaRowGrid {
+  .twoColumn {
     grid-template-columns: 1fr;
   }
 
