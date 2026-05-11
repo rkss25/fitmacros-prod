@@ -142,5 +142,3 @@ export default function useFocusTrap({
     wasEnabledRef.current = enabled;
   }, [enabled]);
 }
-
-// FILE: /src/lib/hooks/useFocusTrap.js

@@ -90,6 +90,7 @@ export default function FoodIconPickerField({ value = '', category = '', onChang
         surface="card"
         showCloseButton={false}
         dismissOnBackdrop={false}
+        headerAlign="center"
         zIndex={1320}
         initialFocusTarget="container"
       >

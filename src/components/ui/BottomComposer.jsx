@@ -141,7 +141,6 @@ export default function BottomComposer({
   return createPortal(composer, document.body);
 }
 
-
 function resolveSheetMaxHeight({ isBottomSheet, variant }) {
   if (isBottomSheet) {
     return variant === 'config'
@@ -150,8 +149,8 @@ function resolveSheetMaxHeight({ isBottomSheet, variant }) {
   }
 
   return variant === 'config'
-    ? 'min(84vh, calc(var(--visual-viewport-height) - var(--header-offset-height) - 16px))'
-    : 'min(78vh, calc(var(--visual-viewport-height) - var(--header-offset-height) - 16px))';
+    ? 'min(84vh, calc(var(--visual-viewport-height) - 28px))'
+    : 'min(78vh, calc(var(--visual-viewport-height) - 28px))';
 }
 
 function useAdaptiveComposerPresentation() {

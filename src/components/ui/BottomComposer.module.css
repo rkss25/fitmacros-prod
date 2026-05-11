@@ -20,6 +20,8 @@
 .rail {
   position: relative;
   height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
   display: flex;
   justify-content: center;
   pointer-events: none;
@@ -32,11 +34,13 @@
 
 .railCentered {
   align-items: center;
-  padding: 18px 14px;
+  overflow-y: auto;
+  padding: 14px;
 }
 
 .sheet {
   pointer-events: auto;
+  min-height: 0;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   overflow: hidden;
