@@ -342,6 +342,7 @@ service cloud.firestore {
           [
             'name',
             'category',
+            'foodIconId',
             'favorite',
             'defaultServings',
             'proteinG',
@@ -357,6 +358,7 @@ service cloud.firestore {
         )
         && isStringWithMaxLength(data.name, 80)
         && isStringWithMaxLength(data.category, 40)
+        && isStringWithMaxLength(data.foodIconId, 80)
         && data.favorite is bool
         && isFiniteNumber(data.defaultServings, 0.25, 100)
         && isFiniteNumber(data.proteinG, 0, 5000)
@@ -428,6 +430,7 @@ service cloud.firestore {
           [
             'name',
             'category',
+            'foodIconId',
             'favorite',
             'defaultServings',
             'proteinG',
@@ -439,6 +442,7 @@ service cloud.firestore {
         )
         && isStringWithMaxLength(data.name, 80)
         && isStringWithMaxLength(data.category, 40)
+        && isStringWithMaxLength(data.foodIconId, 80)
         && data.favorite is bool
         && isFiniteNumber(data.defaultServings, 0.25, 100)
         && isFiniteNumber(data.proteinG, 0, 5000)
@@ -471,6 +475,7 @@ service cloud.firestore {
             'templateId',
             'templateName',
             'category',
+            'foodIconId',
             'servings',
             'proteinG',
             'carbsG',
@@ -491,6 +496,7 @@ service cloud.firestore {
         && (data.templateId == null || data.templateId is string)
         && isStringWithMaxLength(data.templateName, 80)
         && isStringWithMaxLength(data.category, 40)
+        && isStringWithMaxLength(data.foodIconId, 80)
         && isFiniteNumber(data.servings, 0.01, 100)
         && isFiniteNumber(data.proteinG, 0, 5000)
         && isFiniteNumber(data.carbsG, 0, 5000)
