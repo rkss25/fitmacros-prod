@@ -1,12 +1,14 @@
-import { useEffect, useId, useLayoutEffect, useState, useRef } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { ChevronDown } from 'lucide-react';
+
 import Card from './Card';
 import Button from './Button';
 import useFocusTrap from '../../lib/hooks/useFocusTrap';
 import styles from './BottomComposer.module.css';
 
 const MOBILE_BREAKPOINT_PX = 768;
+const SCROLL_END_THRESHOLD_PX = 24;
 
 export default function BottomComposer({
   open = false,
@@ -30,6 +32,7 @@ export default function BottomComposer({
   const presentation = useAdaptiveComposerPresentation();
   const [canScrollDown, setCanScrollDown] = useState(false);
   const isBottomSheet = presentation === 'bottom-sheet';
+  const hasFooter = Boolean(footer);
 
   useFocusTrap({ enabled: open, containerRef: dialogRef, onClose, initialFocusTarget });
 
@@ -53,7 +56,6 @@ export default function BottomComposer({
     };
   }, [isBottomSheet, open]);
 
-
   useEffect(() => {
     if (!open) {
       setCanScrollDown(false);
@@ -67,7 +69,7 @@ export default function BottomComposer({
 
     function updateScrollHint() {
       const hiddenBottom = scrollNode.scrollHeight - scrollNode.scrollTop - scrollNode.clientHeight;
-      setCanScrollDown(hiddenBottom > 8);
+      setCanScrollDown(hiddenBottom > SCROLL_END_THRESHOLD_PX);
     }
 
     updateScrollHint();
@@ -139,14 +141,14 @@ export default function BottomComposer({
           className={[
             styles.sheet,
             surfaceClassName,
-            footer ? styles.sheetWithFooter : '',
+            hasFooter ? styles.sheetWithFooter : '',
             isBottomSheet ? styles.sheetBottom : styles.sheetCentered,
           ].filter(Boolean).join(' ')}
           style={{
             '--bottom-composer-sheet-width': isBottomSheet
               ? `min(calc(100vw - 20px), ${width})`
               : `min(calc(100vw - 28px), ${width})`,
-            '--bottom-composer-sheet-max-height': resolveSheetMaxHeight({ isBottomSheet, variant, hasFooter: Boolean(footer) }),
+            '--bottom-composer-sheet-max-height': resolveSheetMaxHeight({ isBottomSheet, variant, hasFooter }),
           }}
         >
           {isBottomSheet ? (
@@ -173,7 +175,7 @@ export default function BottomComposer({
             <div
               className={[
                 styles.scrollHint,
-                footer ? styles.scrollHintAboveFooter : styles.scrollHintBodyOnly,
+                hasFooter ? styles.scrollHintAboveFooter : styles.scrollHintBodyOnly,
               ].join(' ')}
               aria-hidden="true"
             >

@@ -75,7 +75,7 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 16px;
-  min-height: min(520px, calc(var(--visual-viewport-height) - 180px));
+  min-height: min(420px, calc(var(--visual-viewport-height) - 180px));
 }
 
 .searchFieldWrap {

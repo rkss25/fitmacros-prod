@@ -1,3 +1,13 @@
+## Quick add composer viewport row correction — 2026-05-11
+
+Status: completed in the current implementation package.
+
+- Corrected the shared `BottomComposer` grid row structure so centered composers no longer reserve an unused handle row above the body.
+- Footer composers now receive an explicit viewport-aware sheet height, keeping the bottom action area visible while the middle body remains the only scrollable section.
+- The onboarding-style down-arrow scroll hint now appears only when the composer body has meaningful hidden content below the current scroll position.
+- Reduced the Set Icon picker panel's artificial minimum height so the scroll hint is not shown just because of unused empty panel space.
+- No food logging behavior, macro calculation, food icon registry, icon assets, Firebase, auth, billing, ads, or analytics behavior changed.
+
 ## Quick add composer height and shared scroll hint fix — 2026-05-11
 
 Status: completed in the current implementation package.

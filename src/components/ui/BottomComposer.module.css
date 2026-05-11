@@ -45,7 +45,7 @@
   pointer-events: auto;
   min-height: 0;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   overflow: hidden;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
@@ -54,7 +54,12 @@
   max-height: min(var(--bottom-composer-sheet-max-height), calc(100% - 2 * var(--bottom-composer-rail-padding, 0px)));
 }
 
+.sheetWithFooter {
+  height: min(var(--bottom-composer-sheet-max-height), calc(100% - 2 * var(--bottom-composer-rail-padding, 0px)));
+}
+
 .sheetBottom {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   align-self: end;
 }
 
@@ -143,19 +148,6 @@
   border-top: 1px solid var(--divider);
 }
 
-.visuallyHidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-
 .scrollHint {
   position: absolute;
   left: 50%;
@@ -178,6 +170,18 @@
 
 .scrollHintBodyOnly {
   bottom: calc(12px + max(0px, var(--safe-area-bottom)));
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 @keyframes scrollHintPulse {
