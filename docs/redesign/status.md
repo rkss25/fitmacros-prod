@@ -1,13 +1,10 @@
-## Food icon batch 05 corrected individual asset integration — 2026-05-11
+## Bagel icon hole transparency correction — 2026-05-11
 
 Status: completed in the current implementation package.
 
-- Integrated corrected batch 05 fruit icons as individual repo-hosted assets for apple, banana, avocado, orange, strawberry, blueberries, grapes, watermelon, pineapple, and mango.
-- Exported the batch 05 assets as uniform 512px square WebP files with actual alpha transparency, centered composition, and consistent optical padding.
-- Replaced the rejected batch 05 sheet/mockup direction with the approved one-icon-at-a-time asset workflow matching the rice bowl reference style.
-- Extended `src/domain/foodIcons.js` with the batch 05 registry entries so the Set icon picker now exposes the first 50 approved vector icons.
-- Updated the food icon rollout docs to mark batch 05 as done and to move current progress to 50 / 200.
-- No Set icon UI, CSS, layout, modal behavior, food logging, macro calculation, Firebase, auth, billing, ads, or analytics behavior changed.
+- Corrected `public/food-icons/bagel.webp` so the inner hole is actually transparent instead of showing a white filled center in the Quick Add selected icon and Set Icon picker.
+- Removed leftover background export artifacts around the bagel asset while keeping the approved vector illustration style, centered composition, and consistent optical padding.
+- No Set Icon picker layout, Quick Add logic, composer behavior, food icon registry, food logging, macro calculation, Firebase, auth, billing, ads, or analytics behavior changed.
 
 ## Food icon batch 04 individual asset integration and scroll hint contrast update — 2026-05-11
 
