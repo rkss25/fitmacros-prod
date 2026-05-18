@@ -2,6 +2,8 @@
 
 The shared `BottomComposer` owns modal/composer viewport containment for meal logging/creating, Set Icon, History Adjustment, and Auto-log settings. Its standard is: the header/top and footer/action area remain visible, while only the middle body content scrolls when browser height is constrained.
 
+Centered desktop composers must use three grid rows: header, scrollable body, footer. Bottom-sheet composers must use four grid rows only when the drag handle is present: handle, header, scrollable body, footer. Do not let the body occupy an auto row, because that pushes the footer below the visible viewport on shorter browser heights.
+
 Implementation guardrail: composer clipping fixes belong in the shared composer shell and CSS module, not in screen-specific composer consumers. Do not change food logging behavior, macro calculation, Set Icon selection logic, template logic, Firebase/auth/billing/ads/analytics, or individual composer content when correcting viewport containment.
 
 ### Today hero Recharts ring correction

@@ -1127,3 +1127,18 @@ Risk notes:
 
 - UI/CSS-only refinement across shared popup/composer primitives.
 - No food logging, template data, calculations, Firebase repositories, auth, billing, ads, routing, or dashboard logic changed.
+
+
+## Shared composer desktop viewport clipping correction — 2026-05-18
+
+Status: Corrected after viewport testing showed the action footer was still clipped on shorter desktop browser heights.
+
+- The shared `BottomComposer` now uses the correct grid row standard for centered desktop composers: header, scrollable body, footer.
+- Bottom-sheet composers keep their separate handle, header, scrollable body, footer row structure.
+- This fixes the footer/action buttons being pushed below the visible viewport when the browser window is not full height.
+
+Risk notes:
+
+- Shared composer CSS-only correction.
+- No individual composer content, food logging, macro calculation, Set Icon behavior, template logic, Firebase, auth, billing, ads, analytics, or icon assets changed.
+
