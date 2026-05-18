@@ -543,3 +543,8 @@ This preserves the separation between reusable section/list cards and onboarding
 - Quick Add and Food Library template create/edit both consume the shared `MealComposerForm` and `FoodIconPickerField`.
 - Shared food icon UI belongs in `src/components/ui`; the icon registry belongs in `src/domain/foodIcons.js`.
 - The single active food icon source of truth is `docs/redesign/food-icons.md`; do not recreate separate food-icon batch, library, master-list, or implementation-rule documents.
+
+
+### Food icon batch 06 checkpoint
+
+Batch 06 is implemented as the common prepared-meal batch from `docs/redesign/food-icons.md`. The live icon library is now 60 / 100 icons. Batches 07-10 remain pending. Do not restore the rejected fruit-only batch 06 direction, and do not recreate separate icon planning documents.

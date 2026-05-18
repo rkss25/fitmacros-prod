@@ -18,12 +18,12 @@ Do not recreate separate food-icon tracking, batch, style, or implementation-rul
 ## Current status
 
 - Active target: 100 icons total.
-- Approved and integrated: 50 icons, batches 01-05.
-- Pending: 50 icons, batches 06-10.
+- Approved and integrated: 60 icons, batches 01-06.
+- Pending: 40 icons, batches 07-10.
 - Removed from active scope: old batches 11-20.
 - Approved style reference: the saved repo icons, especially `public/food-icons/rice-bowl.webp`.
 - Asset format: optimized 256px square WebP files with transparent outer backgrounds.
-- Rejected batch note: the fruit-only batch 06 attempt is not approved. Do not use it as a visual or planning baseline. The next batch 06 must follow the curated common-food list below and match the approved saved-icon style.
+- Rejected batch note: the fruit-only batch 06 attempt is not approved. Do not use it as a visual or planning baseline. The integrated batch 06 uses the curated common prepared-meal list below and matches the approved saved-icon style more closely.
 
 ## Architecture ownership
 
@@ -205,16 +205,16 @@ Status legend:
 
 | # | Icon | ID | Status |
 |---:|---|---|---|
-| 51 | Shawarma | `shawarma` | Pending |
-| 52 | Kebab skewers | `kebab-skewers` | Pending |
-| 53 | Curry bowl | `curry-bowl` | Pending |
-| 54 | Biryani | `biryani` | Pending |
-| 55 | Fried rice | `fried-rice` | Pending |
-| 56 | Stir fry | `stir-fry` | Pending |
-| 57 | Soup bowl | `soup-bowl` | Pending |
-| 58 | Poke bowl | `poke-bowl` | Pending |
-| 59 | Falafel | `falafel` | Pending |
-| 60 | Roast chicken | `roast-chicken` | Pending |
+| 51 | Shawarma | `shawarma` | Done |
+| 52 | Kebab skewers | `kebab-skewers` | Done |
+| 53 | Curry bowl | `curry-bowl` | Done |
+| 54 | Biryani | `biryani` | Done |
+| 55 | Fried rice | `fried-rice` | Done |
+| 56 | Stir fry | `stir-fry` | Done |
+| 57 | Soup bowl | `soup-bowl` | Done |
+| 58 | Poke bowl | `poke-bowl` | Done |
+| 59 | Falafel | `falafel` | Done |
+| 60 | Roast chicken | `roast-chicken` | Done |
 
 ### Batch 07 — common vegetables
 
@@ -278,4 +278,4 @@ Status legend:
 
 ## Next batch rule
 
-The next implementation batch must be batch 06 from this document. Do not use the rejected fruit-only batch 06 list. Generate only the 10 listed batch 06 icons, individually, and keep the picker/shared composer implementation unchanged unless a separate UI fix is explicitly requested.
+The next implementation batch must be batch 07 from this document. Batch 06 is complete and should not be regenerated unless the user explicitly rejects a specific icon. Generate only the 10 listed batch 07 icons, individually, and keep the picker/shared composer implementation unchanged unless a separate UI fix is explicitly requested.

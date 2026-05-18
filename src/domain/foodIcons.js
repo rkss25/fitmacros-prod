@@ -355,6 +355,77 @@ export const FOOD_ICON_OPTIONS = [
     asset: '/food-icons/mango.webp',
     keywords: ['mango', 'fruit', 'tropical'],
   },
+
+  {
+    id: 'shawarma',
+    label: 'Shawarma',
+    icon: '🌯',
+    asset: '/food-icons/shawarma.webp',
+    keywords: ['shawarma', 'wrap', 'chicken shawarma', 'beef shawarma', 'middle eastern', 'sandwich'],
+  },
+  {
+    id: 'kebab-skewers',
+    label: 'Kebab skewers',
+    icon: '🍢',
+    asset: '/food-icons/kebab-skewers.webp',
+    keywords: ['kebab', 'kebab skewers', 'skewer', 'grilled meat', 'protein', 'barbecue'],
+  },
+  {
+    id: 'curry-bowl',
+    label: 'Curry bowl',
+    icon: '🍛',
+    asset: '/food-icons/curry-bowl.webp',
+    keywords: ['curry', 'curry bowl', 'sauce', 'indian', 'meal', 'bowl'],
+  },
+  {
+    id: 'biryani',
+    label: 'Biryani',
+    icon: '🍛',
+    asset: '/food-icons/biryani.webp',
+    keywords: ['biryani', 'rice', 'spiced rice', 'chicken biryani', 'meal', 'bowl'],
+  },
+  {
+    id: 'fried-rice',
+    label: 'Fried rice',
+    icon: '🍚',
+    asset: '/food-icons/fried-rice.webp',
+    keywords: ['fried rice', 'rice', 'egg fried rice', 'asian', 'meal', 'bowl'],
+  },
+  {
+    id: 'stir-fry',
+    label: 'Stir fry',
+    icon: '🥘',
+    asset: '/food-icons/stir-fry.webp',
+    keywords: ['stir fry', 'wok', 'vegetables', 'noodles', 'asian', 'meal'],
+  },
+  {
+    id: 'soup-bowl',
+    label: 'Soup bowl',
+    icon: '🍲',
+    asset: '/food-icons/soup-bowl.webp',
+    keywords: ['soup', 'soup bowl', 'broth', 'stew', 'meal', 'bowl'],
+  },
+  {
+    id: 'poke-bowl',
+    label: 'Poke bowl',
+    icon: '🥗',
+    asset: '/food-icons/poke-bowl.webp',
+    keywords: ['poke', 'poke bowl', 'rice bowl', 'salmon', 'tuna', 'meal'],
+  },
+  {
+    id: 'falafel',
+    label: 'Falafel',
+    icon: '🧆',
+    asset: '/food-icons/falafel.webp',
+    keywords: ['falafel', 'chickpeas', 'middle eastern', 'vegetarian', 'protein', 'snack'],
+  },
+  {
+    id: 'roast-chicken',
+    label: 'Roast chicken',
+    icon: '🍗',
+    asset: '/food-icons/roast-chicken.webp',
+    keywords: ['roast chicken', 'roasted chicken', 'whole chicken', 'protein', 'meat'],
+  },
 ];
 
 const FOOD_ICON_BY_ID = new Map(FOOD_ICON_OPTIONS.map((icon) => [icon.id, icon]));

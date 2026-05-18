@@ -1161,3 +1161,17 @@ Risk notes:
 - Shared composer CSS-only correction.
 - No individual composer content, food logging, macro calculation, Set Icon behavior, template logic, Firebase, auth, billing, ads, analytics, or icon assets changed.
 
+## Food icon batch 06 prepared-meal rollout — 2026-05-18
+
+Status: Delivered as a scoped icon-library update after the fruit-only batch 06 direction was rejected.
+
+- Batch 06 now adds 10 common prepared-meal icons: Shawarma, Kebab skewers, Curry bowl, Biryani, Fried rice, Stir fry, Soup bowl, Poke bowl, Falafel, and Roast chicken.
+- The live food icon registry now contains 60 icons, with batches 01-06 integrated and batches 07-10 still pending under the 100-icon cap.
+- The new assets are individual 256px WebP files under `public/food-icons/` with transparent outer backgrounds.
+- The rejected fruit-only batch 06 remains out of scope and must not be used as the future style baseline.
+
+Risk notes:
+
+- Icon assets, icon registry, and icon documentation only.
+- No composer behavior, picker layout, food logging logic, macro calculation, Firebase, auth, billing, ads, analytics, or routing logic changed.
+
