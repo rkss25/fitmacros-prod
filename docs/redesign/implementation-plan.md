@@ -544,7 +544,31 @@ This preserves the separation between reusable section/list cards and onboarding
 - Shared food icon UI belongs in `src/components/ui`; the icon registry belongs in `src/domain/foodIcons.js`.
 - The single active food icon source of truth is `docs/redesign/food-icons.md`; do not recreate separate food-icon batch, library, master-list, or implementation-rule documents.
 
+## Food icon batch 06 implementation checkpoint — 2026-05-18
 
-### Food icon batch 06 checkpoint
+Batch 06 is implemented as the first prepared-meal extension after the approved 50-icon baseline.
 
-Batch 06 is implemented as the common prepared-meal batch from `docs/redesign/food-icons.md`. The live icon library is now 60 / 100 icons. Batches 07-10 remain pending. Do not restore the rejected fruit-only batch 06 direction, and do not recreate separate icon planning documents.
+Implementation decisions:
+
+- Continue using `docs/redesign/food-icons.md` as the only active food icon documentation source.
+- Keep the active rollout capped at 100 icons total.
+- Use the approved rice bowl and saved repo icons as the visual baseline for batch generation and QA.
+- Batch 06 uses meal-style icons instead of duplicate single-food aliases:
+  - `shawarma-plate`
+  - `kebab-plate`
+  - `curry-bowl`
+  - `biryani`
+  - `fried-rice`
+  - `stir-fry`
+  - `soup-bowl`
+  - `poke-bowl`
+  - `falafel-plate`
+  - `lasagna`
+- Avoid duplicate replacements such as `white-rice`, `sweet-potato`, `fries`, `burger-meal`, `sandwich-meal`, `pasta-meal`, `salad-bowl`, `wrap-meal`, `oatmeal-bowl`, `pancake-plate`, `yogurt-bowl`, `sushi-plate`, and `bread-roll` because those are already covered by approved icons.
+
+Future batch rules:
+
+- Batch 07 is the next implementation batch.
+- Do not add new icon names without first checking `src/domain/foodIcons.js` and `docs/redesign/food-icons.md` for duplicate concepts.
+- Keep assets in `public/food-icons/` as optimized 256px WebP files with transparent outer backgrounds.
+- Do not change picker/composer behavior while adding icon assets unless the user explicitly asks for a UI fix.

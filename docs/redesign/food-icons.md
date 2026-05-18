@@ -23,7 +23,7 @@ Do not recreate separate food-icon tracking, batch, style, or implementation-rul
 - Removed from active scope: old batches 11-20.
 - Approved style reference: the saved repo icons, especially `public/food-icons/rice-bowl.webp`.
 - Asset format: optimized 256px square WebP files with transparent outer backgrounds.
-- Rejected batch note: the fruit-only batch 06 attempt is not approved. Do not use it as a visual or planning baseline. The integrated batch 06 uses the curated common prepared-meal list below and matches the approved saved-icon style more closely.
+- Rejected batch note: the fruit-only batch 06 attempt and the first prepared-meal batch 06 attempt are not approved. Do not use either as a visual or planning baseline. The approved batch 06 uses the curated meal-style list below and the user-approved rice-bowl-matched previews.
 
 ## Architecture ownership
 
@@ -87,7 +87,6 @@ Avoid:
 Allowed near-neighbor examples:
 
 - `rice-bowl`, `fried-rice`, `biryani`, and `brown-rice` can coexist because they represent different user logging intents and can be visually distinct.
-- `chicken`, `chicken-breast`, and `roast-chicken` can coexist because fried chicken, lean breast, and roasted chicken are different common logging cases.
 - `chickpeas`, `hummus`, and `falafel` can coexist because ingredient, dip, and prepared food are different common logging cases.
 - `smoothie`, `protein-shake`, and `juice` can coexist because they are different drink/logging categories.
 
@@ -201,20 +200,20 @@ Status legend:
 | 49 | Pineapple | `pineapple` | Done |
 | 50 | Mango | `mango` | Done |
 
-### Batch 06 — common prepared meals
+### Batch 06 — approved integrated prepared meal icons
 
 | # | Icon | ID | Status |
 |---:|---|---|---|
-| 51 | Shawarma | `shawarma` | Done |
-| 52 | Kebab skewers | `kebab-skewers` | Done |
+| 51 | Shawarma plate | `shawarma-plate` | Done |
+| 52 | Kebab plate | `kebab-plate` | Done |
 | 53 | Curry bowl | `curry-bowl` | Done |
 | 54 | Biryani | `biryani` | Done |
 | 55 | Fried rice | `fried-rice` | Done |
 | 56 | Stir fry | `stir-fry` | Done |
 | 57 | Soup bowl | `soup-bowl` | Done |
 | 58 | Poke bowl | `poke-bowl` | Done |
-| 59 | Falafel | `falafel` | Done |
-| 60 | Roast chicken | `roast-chicken` | Done |
+| 59 | Falafel plate | `falafel-plate` | Done |
+| 60 | Lasagna | `lasagna` | Done |
 
 ### Batch 07 — common vegetables
 
@@ -278,4 +277,4 @@ Status legend:
 
 ## Next batch rule
 
-The next implementation batch must be batch 07 from this document. Batch 06 is complete and should not be regenerated unless the user explicitly rejects a specific icon. Generate only the 10 listed batch 07 icons, individually, and keep the picker/shared composer implementation unchanged unless a separate UI fix is explicitly requested.
+The next implementation batch must be batch 07 from this document. Do not use rejected batch 06 assets or rejected batch 06 naming. Generate only the 10 listed batch 07 icons, individually, and keep the picker/shared composer implementation unchanged unless a separate UI fix is explicitly requested.
