@@ -79,13 +79,28 @@ Integrated and ready for app review:
 49. `pineapple` — pineapple
 50. `mango` — mango
 
+## Batch 06 — integrated vector batch
+
+Integrated and ready for app review:
+
+51. `kiwi` — kiwi
+52. `lemon` — lemon
+53. `peach` — peach
+54. `pear` — pear
+55. `cherries` — cherries
+56. `coconut` — coconut
+57. `papaya` — papaya
+58. `dragon-fruit` — dragon fruit
+59. `raspberry` — raspberry
+60. `blackberry` — blackberry
+
 ## Batch notes
 
-- Batch 01, batch 02, batch 03, batch 04, and batch 05 are now integrated in the live Set icon picker for review.
+- Batch 01, batch 02, batch 03, batch 04, batch 05, and batch 06 are now integrated in the live Set icon picker for review.
 - The picker remains vector-only during this QA phase.
 - Visible labels stay hidden in the picker to keep the modal visually clean.
 - Search remains available and should use the shared Quick Log-style text-input behavior.
-- Active rollout is capped at 100 icons, so only batches 06-10 remain pending in this phase.
+- Active rollout is capped at 100 icons, so only batches 07-10 remain pending in this phase.
 - Future batches must continue in the order defined by the master list.
 
 ## Master list reference

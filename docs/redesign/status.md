@@ -1,3 +1,13 @@
+## Food icon batch 06 individual asset integration — 2026-05-18
+
+Status: completed in the current implementation package.
+
+- Integrated batch 06 food icons as individual repo-hosted assets for kiwi, lemon, peach, pear, cherries, coconut, papaya, dragon fruit, raspberry, and blackberry.
+- Exported the batch 06 assets as uniform optimized 256px square WebP files with transparent outer backgrounds, centered composition, and the current approved fruit/vector-style treatment.
+- Extended `src/domain/foodIcons.js` with the batch 06 registry entries so the Set Icon picker now exposes the first 60 approved vector icons.
+- Updated the food icon rollout docs to mark batch 06 as done and to move current progress to 60 / 100.
+- No Set Icon picker layout, composer behavior, food logging logic, macro calculation, Firebase, auth, billing, ads, analytics, or routing behavior changed.
+
 ## SEO prerender startup flash correction — 2026-05-18
 
 Status: completed in the current implementation package.

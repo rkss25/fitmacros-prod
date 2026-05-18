@@ -1,3 +1,9 @@
+### Food icon batch 06 integration checkpoint
+
+Batch 06 extends the existing shared Set Icon system without changing the picker/composer layout. The icon registry remains owned by `src/domain/foodIcons.js`, visual rendering remains owned by `FoodIconBadge`, and the assets remain direct optimized WebP files in `public/food-icons/`.
+
+Implementation guardrail: future icon batches must keep the 100-icon cap, generate/export individual transparent 256px WebP assets, preserve stable filenames and IDs, and avoid screen-specific picker layout changes to hide asset issues.
+
 ### Shared composer viewport standard correction
 
 The shared `BottomComposer` owns modal/composer viewport containment for meal logging/creating, Set Icon, History Adjustment, and Auto-log settings. Its standard is: the header/top and footer/action area remain visible, while only the middle body content scrolls when browser height is constrained.

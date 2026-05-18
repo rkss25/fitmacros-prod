@@ -32,10 +32,10 @@ It defines:
 
 ## Current progress
 
-- Done: 50 / 100
-- Pending: 50 / 100
+- Done: 60 / 100
+- Pending: 40 / 100
 - Current approved style: vector-style food icons
-- Current app review mode: vector-only picker with batch 01, batch 02, batch 03, batch 04, and batch 05 (icons 1-50)
+- Current app review mode: vector-only picker with batch 01, batch 02, batch 03, batch 04, batch 05, and batch 06 (icons 1-60)
 - Active scope cap: 100 icons, ending at batch 10
 
 ## Batch 01
@@ -117,16 +117,16 @@ It defines:
 
 | # | Icon | Icon ID | Status | Notes |
 |---:|---|---|---|---|
-| 51 | Kiwi | `kiwi` | Pending |  |
-| 52 | Lemon | `lemon` | Pending |  |
-| 53 | Peach | `peach` | Pending |  |
-| 54 | Pear | `pear` | Pending |  |
-| 55 | Cherries | `cherries` | Pending |  |
-| 56 | Coconut | `coconut` | Pending |  |
-| 57 | Papaya | `papaya` | Pending |  |
-| 58 | Dragon fruit | `dragon-fruit` | Pending |  |
-| 59 | Raspberry | `raspberry` | Pending |  |
-| 60 | Blackberry | `blackberry` | Pending |  |
+| 51 | Kiwi | `kiwi` | Done | Integrated as transparent optimized vector-style `kiwi.webp` |
+| 52 | Lemon | `lemon` | Done | Integrated as transparent optimized vector-style `lemon.webp` |
+| 53 | Peach | `peach` | Done | Integrated as transparent optimized vector-style `peach.webp` |
+| 54 | Pear | `pear` | Done | Integrated as transparent optimized vector-style `pear.webp` |
+| 55 | Cherries | `cherries` | Done | Integrated as transparent optimized vector-style `cherries.webp` |
+| 56 | Coconut | `coconut` | Done | Integrated as transparent optimized vector-style `coconut.webp` |
+| 57 | Papaya | `papaya` | Done | Integrated as transparent optimized vector-style `papaya.webp` |
+| 58 | Dragon fruit | `dragon-fruit` | Done | Integrated as transparent optimized vector-style `dragon-fruit.webp` |
+| 59 | Raspberry | `raspberry` | Done | Integrated as transparent optimized vector-style `raspberry.webp` |
+| 60 | Blackberry | `blackberry` | Done | Integrated as transparent optimized vector-style `blackberry.webp` |
 
 ## Batch 07
 

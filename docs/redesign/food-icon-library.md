@@ -23,7 +23,7 @@ The Set icon flow now uses:
 
 For easier QA, the picker is currently limited to approved vector icons only.
 
-The live picker should show the first 50 approved vector icons from the currently integrated batches.
+The live picker should show the first 60 approved vector icons from the currently integrated batches.
 
 The active rollout is intentionally capped at 100 icons to avoid unnecessary asset weight while the redesign work continues.
 
@@ -95,6 +95,19 @@ The active rollout is intentionally capped at 100 icons to avoid unnecessary ass
 48. `watermelon` → watermelon
 49. `pineapple` → pineapple
 50. `mango` → mango
+
+### Batch 06
+
+51. `kiwi` → kiwi
+52. `lemon` → lemon
+53. `peach` → peach
+54. `pear` → pear
+55. `cherries` → cherries
+56. `coconut` → coconut
+57. `papaya` → papaya
+58. `dragon-fruit` → dragon fruit
+59. `raspberry` → raspberry
+60. `blackberry` → blackberry
 
 ## Architecture
 
