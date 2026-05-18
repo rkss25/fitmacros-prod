@@ -10,6 +10,12 @@ const DinnerIcon = appIcons.meals.dinner;
 const SnackIcon = appIcons.meals.snack;
 const MealFallbackIcon = appIcons.meals.fallback;
 
+const IMAGE_SIZE_BY_BADGE_SIZE = {
+  sm: 34,
+  md: 48,
+  lg: 72,
+};
+
 function joinClassNames(...values) {
   return values.filter(Boolean).join(' ');
 }
@@ -44,10 +50,12 @@ export default function FoodIconBadge({
   size = 'md',
   presentation = 'surface',
   className = '',
+  imageLoading = 'lazy',
 }) {
   const selectedIcon = getFoodIconById(foodIconId);
   const [assetFailed, setAssetFailed] = useState(false);
   const ariaLabel = label || selectedIcon?.label || 'Food icon';
+  const imageSize = IMAGE_SIZE_BY_BADGE_SIZE[size] || 42;
   const badgeClassName = joinClassNames(
     styles.badge,
     presentation === 'bare' ? styles.bareBadge : styles.surfaceBadge,
@@ -72,7 +80,11 @@ export default function FoodIconBadge({
           src={selectedIcon.asset}
           alt=""
           aria-hidden="true"
+          loading={imageLoading}
           decoding="async"
+          width={imageSize}
+          height={imageSize}
+          draggable={false}
           onError={() => setAssetFailed(true)}
         />
       </span>

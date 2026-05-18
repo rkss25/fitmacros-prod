@@ -1,6 +1,6 @@
 # Food icon generation batches
 
-_Last updated: 2026-05-11_
+_Last updated: 2026-05-18_
 
 ## Batch 01 — integrated vector batch
 
@@ -85,11 +85,12 @@ Integrated and ready for app review:
 - The picker remains vector-only during this QA phase.
 - Visible labels stay hidden in the picker to keep the modal visually clean.
 - Search remains available and should use the shared Quick Log-style text-input behavior.
+- Active rollout is capped at 100 icons, so only batches 06-10 remain pending in this phase.
 - Future batches must continue in the order defined by the master list.
 
 ## Master list reference
 
-The complete 200-icon rollout list is maintained in:
+The complete 100-icon rollout list is maintained in:
 
 ```text
 docs/redesign/food-icon-master-list.md

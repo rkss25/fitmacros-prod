@@ -1,3 +1,9 @@
+### Shared composer viewport standard correction
+
+The shared `BottomComposer` owns modal/composer viewport containment for meal logging/creating, Set Icon, History Adjustment, and Auto-log settings. Its standard is: the header/top and footer/action area remain visible, while only the middle body content scrolls when browser height is constrained.
+
+Implementation guardrail: composer clipping fixes belong in the shared composer shell and CSS module, not in screen-specific composer consumers. Do not change food logging behavior, macro calculation, Set Icon selection logic, template logic, Firebase/auth/billing/ads/analytics, or individual composer content when correcting viewport containment.
+
 ### Today hero Recharts ring correction
 
 The Today hero ring implementation has been corrected to use Recharts inside the approved Today layout. `src/features/dashboard/components/TodaySummaryHeroCard.jsx` owns this presentation and should render the central calorie-left ring plus protein/carbs/fat rings with Recharts `PieChart` / `Pie` / `Cell` primitives.

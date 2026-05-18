@@ -1,6 +1,6 @@
 # Food icon library
 
-_Last updated: 2026-05-11_
+_Last updated: 2026-05-18_
 
 ## Purpose
 
@@ -16,14 +16,16 @@ The Set icon flow now uses:
 - vector / illustration style food artwork
 - transparent backgrounds only
 - no white tile, white base, matte fringe, or halo
-- optimized small assets for faster picker rendering
-- gradual rollout in documented batches
+- optimized 256px WebP assets for faster picker rendering
+- capped 100-icon rollout in documented batches
 
 ## Current testing mode
 
 For easier QA, the picker is currently limited to approved vector icons only.
 
 The live picker should show the first 50 approved vector icons from the currently integrated batches.
+
+The active rollout is intentionally capped at 100 icons to avoid unnecessary asset weight while the redesign work continues.
 
 ## Current integrated scope
 
@@ -122,7 +124,7 @@ Stores the optimized repo-hosted vector icon assets used by the current batches.
 
 ## Master rollout list
 
-The maintained 200-icon rollout list lives in:
+The maintained 100-icon rollout list lives in:
 
 ```text
 docs/redesign/food-icon-master-list.md

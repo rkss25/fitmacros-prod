@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 
 import { FOOD_ICON_OPTIONS, normalizeFoodIconId } from '../../domain/foodIcons';
@@ -11,6 +11,8 @@ import styles from './FoodIconPickerField.module.css';
 
 const SearchIcon = appIcons.actions.search;
 const ClearIcon = appIcons.actions.clear;
+const INITIAL_VISIBLE_ICON_COUNT = 36;
+const ICON_RENDER_BATCH_SIZE = 24;
 
 function joinClassNames(...values) {
   return values.filter(Boolean).join(' ');
@@ -28,10 +30,26 @@ function matchesSearch(icon, query) {
   return haystack.includes(query);
 }
 
+function queueRenderBatch(callback) {
+  if (typeof window === 'undefined') {
+    callback();
+    return undefined;
+  }
+
+  if (typeof window.requestIdleCallback === 'function') {
+    const idleId = window.requestIdleCallback(callback, { timeout: 180 });
+    return () => window.cancelIdleCallback(idleId);
+  }
+
+  const timeoutId = window.setTimeout(callback, 24);
+  return () => window.clearTimeout(timeoutId);
+}
+
 export default function FoodIconPickerField({ value = '', category = '', onChange, disabled = false }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
+  const [visibleIconCount, setVisibleIconCount] = useState(INITIAL_VISIBLE_ICON_COUNT);
   const searchInputRef = useRef(null);
   const selectedValue = normalizeFoodIconId(value);
   const selectedIcon = FOOD_ICON_OPTIONS.find((icon) => icon.id === selectedValue) || null;
@@ -41,6 +59,53 @@ export default function FoodIconPickerField({ value = '', category = '', onChang
     () => FOOD_ICON_OPTIONS.filter((icon) => matchesSearch(icon, query)),
     [query],
   );
+
+  const renderedIcons = query
+    ? filteredIcons
+    : filteredIcons.slice(0, visibleIconCount);
+
+  useEffect(() => {
+    if (!pickerOpen) {
+      setVisibleIconCount(INITIAL_VISIBLE_ICON_COUNT);
+      return undefined;
+    }
+
+    if (query) {
+      setVisibleIconCount(filteredIcons.length);
+      return undefined;
+    }
+
+    let cancelled = false;
+    let cancelQueuedBatch;
+    let nextVisibleCount = Math.min(INITIAL_VISIBLE_ICON_COUNT, filteredIcons.length);
+
+    setVisibleIconCount(nextVisibleCount);
+
+    function runNextBatch() {
+      if (cancelled) {
+        return;
+      }
+
+      nextVisibleCount = Math.min(
+        nextVisibleCount + ICON_RENDER_BATCH_SIZE,
+        filteredIcons.length,
+      );
+      setVisibleIconCount(nextVisibleCount);
+
+      if (nextVisibleCount < filteredIcons.length) {
+        cancelQueuedBatch = queueRenderBatch(runNextBatch);
+      }
+    }
+
+    if (nextVisibleCount < filteredIcons.length) {
+      cancelQueuedBatch = queueRenderBatch(runNextBatch);
+    }
+
+    return () => {
+      cancelled = true;
+      cancelQueuedBatch?.();
+    };
+  }, [filteredIcons.length, pickerOpen, query]);
 
   function handleSelect(nextValue) {
     onChange?.(nextValue);
@@ -73,6 +138,7 @@ export default function FoodIconPickerField({ value = '', category = '', onChang
             label={selectedIcon?.label || 'Selected food icon'}
             size="lg"
             presentation="bare"
+            imageLoading="eager"
           />
         ) : (
           <span className={styles.emptyIconBox} aria-hidden="true">
@@ -131,7 +197,7 @@ export default function FoodIconPickerField({ value = '', category = '', onChang
           </div>
 
           <div className={styles.grid} role="radiogroup" aria-labelledby="food-icon-field-label">
-            {filteredIcons.map((icon) => {
+            {renderedIcons.map((icon) => {
               const active = selectedValue === icon.id;
               return (
                 <button

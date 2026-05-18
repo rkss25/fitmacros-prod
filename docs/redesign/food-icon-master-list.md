@@ -1,6 +1,6 @@
 # Food Icon Master List
 
-_Last updated: 2026-05-11_
+_Last updated: 2026-05-18_
 
 ## Purpose
 
@@ -8,7 +8,7 @@ This file is the source of truth for the fitmacros food icon rollout.
 
 It defines:
 
-- the full 200-icon target library
+- the full 100-icon target library
 - the generation order
 - batch grouping
 - current implementation status
@@ -32,10 +32,11 @@ It defines:
 
 ## Current progress
 
-- Done: 50 / 200
-- Pending: 150 / 200
+- Done: 50 / 100
+- Pending: 50 / 100
 - Current approved style: vector-style food icons
 - Current app review mode: vector-only picker with batch 01, batch 02, batch 03, batch 04, and batch 05 (icons 1-50)
+- Active scope cap: 100 icons, ending at batch 10
 
 ## Batch 01
 
@@ -186,168 +187,3 @@ It defines:
 | 98 | Brown rice | `brown-rice` | Pending |  |
 | 99 | White rice | `white-rice` | Pending |  |
 | 100 | Granola | `granola` | Pending |  |
-
-## Batch 11
-
-| # | Icon | Icon ID | Status | Notes |
-|---:|---|---|---|---|
-| 101 | Ramen bowl | `ramen-bowl` | Pending |  |
-| 102 | Pho bowl | `pho-bowl` | Pending |  |
-| 103 | Miso soup | `miso-soup` | Pending |  |
-| 104 | Tomato soup | `tomato-soup` | Pending |  |
-| 105 | Chicken soup | `chicken-soup` | Pending |  |
-| 106 | Pumpkin soup | `pumpkin-soup` | Pending |  |
-| 107 | Chili bowl | `chili-bowl` | Pending |  |
-| 108 | Cereal bowl | `cereal-bowl` | Pending |  |
-| 109 | Smoothie bowl | `smoothie-bowl` | Pending |  |
-| 110 | Acai bowl | `acai-bowl` | Pending |  |
-
-## Batch 12
-
-| # | Icon | Icon ID | Status | Notes |
-|---:|---|---|---|---|
-| 111 | Chocolate bar | `chocolate-bar` | Pending |  |
-| 112 | Cookie | `cookie` | Pending |  |
-| 113 | Donut | `donut` | Pending |  |
-| 114 | Muffin | `muffin` | Pending |  |
-| 115 | Cupcake | `cupcake` | Pending |  |
-| 116 | Ice cream cone | `ice-cream-cone` | Pending |  |
-| 117 | Frozen yogurt | `frozen-yogurt` | Pending |  |
-| 118 | Popcorn | `popcorn` | Pending |  |
-| 119 | Pretzel | `pretzel` | Pending |  |
-| 120 | Nachos | `nachos` | Pending |  |
-
-## Batch 13
-
-| # | Icon | Icon ID | Status | Notes |
-|---:|---|---|---|---|
-| 121 | Trail mix | `trail-mix` | Pending |  |
-| 122 | Protein bar | `protein-bar` | Pending |  |
-| 123 | Rice cake | `rice-cake` | Pending |  |
-| 124 | Crackers | `crackers` | Pending |  |
-| 125 | Potato chips | `potato-chips` | Pending |  |
-| 126 | Brownie | `brownie` | Pending |  |
-| 127 | Cheesecake | `cheesecake` | Pending |  |
-| 128 | Apple pie | `apple-pie` | Pending |  |
-| 129 | Banana bread | `banana-bread` | Pending |  |
-| 130 | Energy balls | `energy-balls` | Pending |  |
-
-## Batch 14
-
-| # | Icon | Icon ID | Status | Notes |
-|---:|---|---|---|---|
-| 131 | Coffee cup | `coffee-cup` | Pending |  |
-| 132 | Latte | `latte` | Pending |  |
-| 133 | Tea cup | `tea-cup` | Pending |  |
-| 134 | Green juice | `green-juice` | Pending |  |
-| 135 | Orange juice | `orange-juice` | Pending |  |
-| 136 | Smoothie drink | `smoothie-drink` | Pending |  |
-| 137 | Protein shake | `protein-shake` | Pending |  |
-| 138 | Water bottle | `water-bottle` | Pending |  |
-| 139 | Soda can | `soda-can` | Pending |  |
-| 140 | Coconut water | `coconut-water` | Pending |  |
-
-## Batch 15
-
-| # | Icon | Icon ID | Status | Notes |
-|---:|---|---|---|---|
-| 141 | Olive oil bottle | `olive-oil-bottle` | Pending |  |
-| 142 | Butter | `butter` | Pending |  |
-| 143 | Ketchup | `ketchup` | Pending |  |
-| 144 | Mustard | `mustard` | Pending |  |
-| 145 | Mayonnaise | `mayonnaise` | Pending |  |
-| 146 | BBQ sauce | `bbq-sauce` | Pending |  |
-| 147 | Soy sauce | `soy-sauce` | Pending |  |
-| 148 | Hot sauce | `hot-sauce` | Pending |  |
-| 149 | Honey | `honey` | Pending |  |
-| 150 | Jam jar | `jam-jar` | Pending |  |
-
-## Batch 16
-
-| # | Icon | Icon ID | Status | Notes |
-|---:|---|---|---|---|
-| 151 | Fried rice | `fried-rice` | Pending |  |
-| 152 | Lasagna | `lasagna` | Pending |  |
-| 153 | Mac and cheese | `mac-and-cheese` | Pending |  |
-| 154 | Chicken wings | `chicken-wings` | Pending |  |
-| 155 | Roast chicken | `roast-chicken` | Pending |  |
-| 156 | Kebab skewer | `kebab-skewer` | Pending |  |
-| 157 | Falafel | `falafel` | Pending |  |
-| 158 | Quesadilla | `quesadilla` | Pending |  |
-| 159 | Shawarma wrap | `shawarma-wrap` | Pending |  |
-| 160 | Paella | `paella` | Pending |  |
-
-## Batch 17
-
-| # | Icon | Icon ID | Status | Notes |
-|---:|---|---|---|---|
-| 161 | Curry bowl | `curry-bowl` | Pending |  |
-| 162 | Biryani | `biryani` | Pending |  |
-| 163 | Pad thai | `pad-thai` | Pending |  |
-| 164 | Gyoza | `gyoza` | Pending |  |
-| 165 | Spring rolls | `spring-rolls` | Pending |  |
-| 166 | Kimchi | `kimchi` | Pending |  |
-| 167 | Bibimbap | `bibimbap` | Pending |  |
-| 168 | Samosa | `samosa` | Pending |  |
-| 169 | Onigiri | `onigiri` | Pending |  |
-| 170 | Ravioli | `ravioli` | Pending |  |
-
-## Batch 18
-
-| # | Icon | Icon ID | Status | Notes |
-|---:|---|---|---|---|
-| 171 | Tuna steak | `tuna-steak` | Pending |  |
-| 172 | Crab | `crab` | Pending |  |
-| 173 | Lobster | `lobster` | Pending |  |
-| 174 | Mussels | `mussels` | Pending |  |
-| 175 | Oysters | `oysters` | Pending |  |
-| 176 | Scallops | `scallops` | Pending |  |
-| 177 | Squid | `squid` | Pending |  |
-| 178 | Turkey slice | `turkey-slice` | Pending |  |
-| 179 | Roast beef | `roast-beef` | Pending |  |
-| 180 | Sardines | `sardines` | Pending |  |
-
-## Batch 19
-
-| # | Icon | Icon ID | Status | Notes |
-|---:|---|---|---|---|
-| 181 | Celery | `celery` | Pending |  |
-| 182 | Radish | `radish` | Pending |  |
-| 183 | Bok choy | `bok-choy` | Pending |  |
-| 184 | Kale | `kale` | Pending |  |
-| 185 | Artichoke | `artichoke` | Pending |  |
-| 186 | Leek | `leek` | Pending |  |
-| 187 | Ginger | `ginger` | Pending |  |
-| 188 | Chili pepper | `chili-pepper` | Pending |  |
-| 189 | Olives | `olives` | Pending |  |
-| 190 | Pickles | `pickles` | Pending |  |
-
-## Batch 20
-
-| # | Icon | Icon ID | Status | Notes |
-|---:|---|---|---|---|
-| 191 | Porridge | `porridge` | Pending |  |
-| 192 | Muesli | `muesli` | Pending |  |
-| 193 | Fruit bowl | `fruit-bowl` | Pending |  |
-| 194 | Couscous | `couscous` | Pending |  |
-| 195 | Pita bread | `pita-bread` | Pending |  |
-| 196 | Soba noodles | `soba-noodles` | Pending |  |
-| 197 | Udon bowl | `udon-bowl` | Pending |  |
-| 198 | Mixed nuts bowl | `mixed-nuts-bowl` | Pending |  |
-| 199 | Egg fried rice | `egg-fried-rice` | Pending |  |
-| 200 | Greek yogurt | `greek-yogurt` | Pending |  |
-
-## Next generation batch
-
-The next generation batch starts from item #4:
-
-1. Rice bowl
-2. Grilled fish
-3. Shrimp
-4. Egg
-5. Sushi
-6. Burger
-7. Pizza
-8. Sandwich
-9. Taco
-10. Pasta

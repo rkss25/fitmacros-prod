@@ -1,3 +1,23 @@
+## Shared composer viewport standard correction — 2026-05-18
+
+Status: completed in the current implementation package.
+
+- Standardized `BottomComposer` viewport containment so the composer rail uses border-box sizing and never lets rail padding push the sheet outside the visible viewport.
+- Corrected the shared sheet `max-height` calculation to avoid the invalid CSS multiplication expression that could leave centered composer footers partially clipped on shorter browser heights.
+- Kept the composer header and footer visible while the shared body area remains the only scrollable middle section for meal logging/creating, Set Icon, History Adjustment, and Auto-log settings composers.
+- No composer content, layout redesign, food logging logic, macro calculation, icon assets, Firebase, auth, billing, ads, or analytics behavior changed.
+
+## Food icon picker loading and 100-icon scope optimization — 2026-05-18
+
+Status: completed in the current implementation package.
+
+- Optimized all currently integrated food icon WebP assets from 512px square files to 256px square files while preserving filenames, transparent outer backgrounds, centered composition, and the approved vector-style artwork direction.
+- Reduced `public/food-icons/` from about 6.84 MB to about 0.91 MB across the 50 integrated icons.
+- Hardened shared food icon image rendering with lazy loading, async decoding, explicit image dimensions, and non-draggable assets in `FoodIconBadge`.
+- Updated the Set Icon picker to render the initial icon group immediately and append the remaining unfiltered icons in lightweight batches so the composer can become usable without waiting for every asset to mount at once.
+- Updated food icon rollout docs to cap the active plan at 100 icons, with batches 01-05 complete and batches 06-10 pending.
+- No Set Icon layout, modal/composer behavior, food logging logic, macro calculation, Firebase, auth, billing, ads, or analytics behavior changed.
+
 ## Bagel icon hole transparency correction — 2026-05-11
 
 Status: completed in the current implementation package.
