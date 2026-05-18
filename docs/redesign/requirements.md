@@ -490,6 +490,7 @@ Onboarding selection cards are a separate shared choice-card pattern. They shoul
 - Food details prefer `foodIconId`; if no icon is selected, they fall back to the existing meal category icon for breakfast, lunch, dinner, or snack.
 - Quick Add and Food Library template create/edit both consume the shared `MealComposerForm` and `FoodIconPickerField`.
 - Shared food icon UI belongs in `src/components/ui`; the icon registry belongs in `src/domain/foodIcons.js`.
+- `docs/redesign/food-icons.md` is the only active documentation source of truth for food icon style, asset rules, rollout status, and the 100-icon plan.
 
 ## Meal composer modal polish rule — 2026-05-08
 
