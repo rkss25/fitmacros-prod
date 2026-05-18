@@ -544,6 +544,14 @@ This preserves the separation between reusable section/list cards and onboarding
 - Shared food icon UI belongs in `src/components/ui`; the icon registry belongs in `src/domain/foodIcons.js`.
 - The single active food icon source of truth is `docs/redesign/food-icons.md`; do not recreate separate food-icon batch, library, master-list, or implementation-rule documents.
 
+## Food icon batch 07 implementation checkpoint — 2026-05-18
+
+Batch 07 is the common-vegetables batch in the active 100-icon plan. It must use the same approved individual-generation workflow as batch 06: generate icons one by one, get visual approval first, then export repo-ready assets with transparent outer backgrounds. Do not use contact sheets, multi-icon boards, or sheet-cropped artwork as production assets.
+
+The approved batch 07 scope is fixed to `broccoli`, `carrot`, `cucumber`, `tomato`, `bell-pepper`, `spinach`, `mushroom`, `onion`, `cauliflower`, and `green-beans`. These belong only in the shared food-icon asset layer (`public/food-icons/`), the shared icon registry (`src/domain/foodIcons.js`), and the single source-of-truth documentation (`docs/redesign/food-icons.md`).
+
+Implementation guardrail: do not change Set Icon picker layout, shared composer behavior, food logging behavior, macro calculations, or other business logic while integrating this batch.
+
 ## Food icon batch 06 implementation checkpoint — 2026-05-18
 
 Batch 06 is implemented as the first prepared-meal extension after the approved 50-icon baseline.

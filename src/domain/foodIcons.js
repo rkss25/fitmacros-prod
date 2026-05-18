@@ -425,6 +425,77 @@ export const FOOD_ICON_OPTIONS = [
     asset: '/food-icons/lasagna.webp',
     keywords: ['lasagna', 'pasta bake', 'pasta', 'cheese', 'italian', 'meal'],
   },
+  {
+    id: 'broccoli',
+    label: 'Broccoli',
+    icon: '🥦',
+    asset: '/food-icons/broccoli.webp',
+    keywords: ['broccoli', 'vegetable', 'greens', 'cruciferous'],
+  },
+  {
+    id: 'carrot',
+    label: 'Carrot',
+    icon: '🥕',
+    asset: '/food-icons/carrot.webp',
+    keywords: ['carrot', 'vegetable', 'root vegetable', 'orange carrot'],
+  },
+  {
+    id: 'cucumber',
+    label: 'Cucumber',
+    icon: '🥒',
+    asset: '/food-icons/cucumber.webp',
+    keywords: ['cucumber', 'vegetable', 'salad', 'slices'],
+  },
+  {
+    id: 'tomato',
+    label: 'Tomato',
+    icon: '🍅',
+    asset: '/food-icons/tomato.webp',
+    keywords: ['tomato', 'vegetable', 'fruit', 'salad'],
+  },
+  {
+    id: 'bell-pepper',
+    label: 'Bell pepper',
+    icon: '🫑',
+    asset: '/food-icons/bell-pepper.webp',
+    keywords: ['bell pepper', 'pepper', 'capsicum', 'vegetable'],
+  },
+  {
+    id: 'spinach',
+    label: 'Spinach',
+    icon: '🥬',
+    asset: '/food-icons/spinach.webp',
+    keywords: ['spinach', 'leafy greens', 'vegetable', 'greens'],
+  },
+  {
+    id: 'mushroom',
+    label: 'Mushroom',
+    icon: '🍄',
+    asset: '/food-icons/mushroom.webp',
+    keywords: ['mushroom', 'vegetable', 'fungi', 'button mushroom'],
+  },
+  {
+    id: 'onion',
+    label: 'Onion',
+    icon: '🧅',
+    asset: '/food-icons/onion.webp',
+    keywords: ['onion', 'vegetable', 'yellow onion', 'bulb'],
+  },
+  {
+    id: 'cauliflower',
+    label: 'Cauliflower',
+    icon: '🥦',
+    asset: '/food-icons/cauliflower.webp',
+    keywords: ['cauliflower', 'vegetable', 'cruciferous', 'white cauliflower'],
+  },
+  {
+    id: 'green-beans',
+    label: 'Green beans',
+    icon: '🫛',
+    asset: '/food-icons/green-beans.webp',
+    keywords: ['green beans', 'string beans', 'vegetable', 'beans'],
+  },
+
 ];
 
 const FOOD_ICON_BY_ID = new Map(FOOD_ICON_OPTIONS.map((icon) => [icon.id, icon]));

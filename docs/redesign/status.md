@@ -1,3 +1,13 @@
+## Food icon batch 07 vegetable integration — 2026-05-18
+
+Status: completed in the current implementation package after individual preview approval.
+
+- Integrated batch 07 as 10 individually generated vegetable icons: `broccoli`, `carrot`, `cucumber`, `tomato`, `bell-pepper`, `spinach`, `mushroom`, `onion`, `cauliflower`, and `green-beans`.
+- Exported the approved batch 07 artwork into repo-ready 256px square WebP assets with transparent outer backgrounds and centered composition inside `public/food-icons/`.
+- Extended `src/domain/foodIcons.js` so the shared Set Icon picker and selected-icon rendering can use the new assets without any picker/composer logic changes.
+- Updated the single canonical icon document, `docs/redesign/food-icons.md`, moving the active integrated total to 70 icons and setting batch 08 as the next pending batch.
+- No picker layout, composer behavior, food logging logic, macro calculation, Firebase, auth, billing, ads, analytics, or routing behavior changed.
+
 ## Food icon batch 06 prepared-meal integration — 2026-05-18
 
 Status: completed in the current implementation package after preview approval.
