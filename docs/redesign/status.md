@@ -1,3 +1,12 @@
+## SEO prerender startup flash correction — 2026-05-18
+
+Status: completed in the current implementation package.
+
+- Kept the root SPA shell free of visible pre-rendered body content so first cold-load visits no longer flash plain static SEO text before React mounts.
+- Preserved the SEO prerender script for non-root public route HTML outputs, but wrapped those static previews in the shared themed prerender shell instead of leaving raw article text directly inside `#root`.
+- Added critical inline prerender fallback styling to `index.html` and aligned the global prerender fallback CSS with the current theme surface, border, text, and spacing treatment.
+- No authenticated app logic, routing behavior, composer behavior, icon assets, food logging, macro calculation, Firebase, auth, billing, ads, or analytics behavior changed.
+
 ## Shared composer viewport standard correction — 2026-05-18
 
 Status: completed in the current implementation package.

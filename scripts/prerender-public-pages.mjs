@@ -1,12 +1,15 @@
 /**
  * Pre-render static HTML for indexable public routes.
  *
- * This runs AFTER vite build and generates per-route HTML files in dist/.
- * Each file contains the full meta tags, semantic HTML content, and JSON-LD
- * from the route manifest + content data, so crawlers get real content
- * without executing JavaScript.
+ * This runs AFTER vite build and generates standalone HTML files for
+ * indexable non-root public routes in dist/. Each file contains full meta
+ * tags, semantic HTML content, and JSON-LD from the route manifest + content
+ * data, so crawlers can read public-page content without executing JavaScript.
  *
- * The SPA still hydrates on top of this HTML via the same JS bundles.
+ * The root SPA shell is intentionally left untouched. The production Vercel
+ * rewrite serves /index.html for app routes, so injecting visible pre-rendered
+ * content into the root shell can flash plain static text during cold startup
+ * before React mounts.
  *
  * Run: node scripts/prerender-public-pages.mjs
  */
@@ -168,13 +171,15 @@ async function buildPrerenderedHtml(route, shellHtml) {
   const jsonLd = buildJsonLd(route);
 
   const semanticBlock = `
-    <article id="prerendered-content" data-route="${escapeHtml(route.path)}">
-      <h1>${escapeHtml(title.replace(` - ${SITE_NAME}`, ''))}</h1>
+    <div class="fm-prerender-shell" data-prerender-shell="true">
+      <article id="prerendered-content" data-route="${escapeHtml(route.path)}">
+        <h1>${escapeHtml(title.replace(` - ${SITE_NAME}`, ''))}</h1>
 ${buildSemanticContent(route, content)}
-    </article>
-    <noscript>
-      <p>fitmacros requires JavaScript to run the full application. The content above is a static preview.</p>
-    </noscript>`;
+      </article>
+      <noscript class="fm-prerender-noscript">
+        <p>fitmacros requires JavaScript to run the full application. The content above is a static preview.</p>
+      </noscript>
+    </div>`;
 
   let html = shellHtml;
 
@@ -246,9 +251,10 @@ async function prerender() {
   const shellHtml = await fs.readFile(shellPath, 'utf8');
 
   let count = 0;
+  const routesToPrerender = INDEXABLE_PUBLIC_ROUTES.filter((route) => route.path !== '/');
 
-  for (const route of INDEXABLE_PUBLIC_ROUTES) {
-    const routePath = route.path === '/' ? '/index' : route.path;
+  for (const route of routesToPrerender) {
+    const routePath = route.path.replace(/^\/+/, '');
     const outputPath = path.join(distDir, `${routePath}.html`);
     const outputDir = path.dirname(outputPath);
 
@@ -262,14 +268,7 @@ async function prerender() {
     console.log(`  pre-rendered: ${relPath} (${route.path})`);
   }
 
-  // Overwrite the root index.html with the homepage pre-render
-  const homepageRoute = INDEXABLE_PUBLIC_ROUTES.find((r) => r.path === '/');
-  if (homepageRoute) {
-    const homepageHtml = await buildPrerenderedHtml(homepageRoute, shellHtml);
-    await fs.writeFile(shellPath, homepageHtml, 'utf8');
-    console.log(`  overwrote: index.html (homepage)`);
-  }
-
+  console.log('  kept: index.html (root SPA shell)');
   console.log(`\nPre-rendered ${count} public pages.`);
 }
 

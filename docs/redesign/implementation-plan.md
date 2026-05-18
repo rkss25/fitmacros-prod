@@ -385,6 +385,7 @@ Redesign public pages separately from authenticated app screens.
 - images should be repo-hosted and optimized unless another approach is explicitly approved
 - images should focus on real food, gym, exercise, and healthy lifestyle context where relevant
 - do not mix public page redesign with authenticated app logic
+- SEO/static fallback content must not be injected visibly into the root SPA shell; if a pre-rendered fallback is kept for public route HTML, it must use the themed prerender shell and must not create a plain-text flash during app startup
 
 ### Risk level
 
