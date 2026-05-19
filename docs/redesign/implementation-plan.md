@@ -6,6 +6,14 @@ On mobile and small viewports, the shared composer presents as a bottom sheet wi
 
 Implementation guardrail: do not add per-screen modal sizing hacks or screen-owned drag handlers. Keep viewport containment, drag-to-close behavior, and sheet sizing in the shared composer shell.
 
+## Shared search field standard — 2026-05-19
+
+Search inputs used by Quick Log, Set Icon, and future picker/filter surfaces must use the shared `SearchField` primitive. Do not maintain separate search-input structures, clear-button hover states, or light/dark theme treatments in screen-specific CSS unless a screen has a truly different product requirement.
+
+The shared search clear button standard is: compact 28px hit area, visible default surface, hover highlight, and no press/translate effect. This keeps the clear affordance visible without behaving like add/delete action buttons that use pressed feedback.
+
+Implementation guardrail: shared search styling belongs in `src/components/ui/SearchField.jsx` and `src/components/ui/SearchField.module.css`. Caller files should only provide value/change/clear wiring. Do not change picker contents, composer behavior, food logging behavior, macro calculations, or unrelated screens while standardizing search UI.
+
 ### Shared composer viewport standard correction
 
 The shared `BottomComposer` owns modal/composer viewport containment for meal logging/creating, Set Icon, History Adjustment, and Auto-log settings. Its standard is: the header/top and footer/action area remain visible, while only the middle body content scrolls when browser height is constrained.

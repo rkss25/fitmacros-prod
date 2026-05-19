@@ -73,12 +73,12 @@
   --icon-button-highlight-color: var(--icon-button-result-danger-background);
 }
 
-.button[data-surface='hover'][data-pressed='true']:not([data-highlighted='true']),
-.button[data-surface='always'][data-pressed='true']:not([data-highlighted='true']) {
+.button[data-surface='hover'][data-pressed='true']:not([data-highlighted='true']):not([data-no-press='true']),
+.button[data-surface='always'][data-pressed='true']:not([data-highlighted='true']):not([data-no-press='true']) {
   background: var(--icon-button-pressed-background);
 }
 
-.button[data-surface='none'][data-pressed='true'] {
+.button[data-surface='none'][data-pressed='true']:not([data-no-press='true']) {
   background: transparent;
 }
 
@@ -94,7 +94,7 @@
     inset 0 0 0 1px var(--icon-button-highlight-color);
 }
 
-.button[data-pressed='true'] {
+.button[data-pressed='true']:not([data-no-press='true']) {
   transform: translateY(0.5px);
 }
 

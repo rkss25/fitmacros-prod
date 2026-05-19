@@ -4,14 +4,10 @@ import { Plus } from 'lucide-react';
 import { FOOD_ICON_OPTIONS, normalizeFoodIconId } from '../../domain/foodIcons';
 import BottomComposer from './BottomComposer';
 import FoodIconBadge from './FoodIconBadge';
-import IconButton from './IconButton';
-import { appIcons } from './appIcons';
-import { sharedTextEntryControlClassName } from './sharedFieldStyles';
+import SearchField from './SearchField';
 
 import styles from './FoodIconPickerField.module.css';
 
-const SearchIcon = appIcons.actions.search;
-const ClearIcon = appIcons.actions.clear;
 const INITIAL_VISIBLE_ICON_COUNT = 36;
 const ICON_RENDER_BATCH_SIZE = 24;
 
@@ -49,7 +45,6 @@ function queueRenderBatch(callback) {
 export default function FoodIconPickerField({ value = '', category = '', onChange, disabled = false }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
-  const [searchFocused, setSearchFocused] = useState(false);
   const [visibleIconCount, setVisibleIconCount] = useState(INITIAL_VISIBLE_ICON_COUNT);
   const searchInputRef = useRef(null);
   const selectedValue = normalizeFoodIconId(value);
@@ -162,42 +157,15 @@ export default function FoodIconPickerField({ value = '', category = '', onChang
         initialFocusTarget="container"
       >
         <div className={styles.pickerPanel}>
-          <div className={styles.searchFieldWrap}>
-            <span className={styles.searchIconSlot} aria-hidden="true">
-              <SearchIcon size={15} strokeWidth={2.1} />
-            </span>
-            <input
-              ref={searchInputRef}
-              type="text"
-              value={searchValue}
-              onChange={(event) => setSearchValue(event.target.value)}
-              onFocus={() => setSearchFocused(true)}
-              onBlur={() => setSearchFocused(false)}
-              placeholder="Search icons"
-              className={[
-                sharedTextEntryControlClassName,
-                styles.searchInput,
-                searchFocused ? styles.searchInputFocused : '',
-              ].filter(Boolean).join(' ')}
-              disabled={disabled}
-              aria-label="Search food icons"
-            />
-            {searchValue ? (
-              <IconButton
-                icon={ClearIcon}
-                onClick={handleSearchClear}
-                title="Clear search"
-                aria-label="Clear search"
-                className={styles.clearSearchButton}
-                disabled={disabled}
-                size={14}
-                strokeWidth={2.15}
-                allowCustomSize
-                surface="hover"
-                highlight="hover"
-              />
-            ) : null}
-          </div>
+          <SearchField
+            ref={searchInputRef}
+            value={searchValue}
+            onChange={setSearchValue}
+            onClear={handleSearchClear}
+            placeholder="Search icons"
+            ariaLabel="Search food icons"
+            disabled={disabled}
+          />
 
           <div className={styles.grid} role="radiogroup" aria-labelledby="food-icon-field-label">
             {renderedIcons.map((icon) => {

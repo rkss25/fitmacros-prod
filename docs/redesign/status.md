@@ -1,3 +1,12 @@
+## Shared search field standardization — 2026-05-19
+
+Status: completed in the current implementation package.
+
+- Added a shared `SearchField` UI primitive so Quick Log and Set Icon use the same search input structure, clear button behavior, focus treatment, spacing, and light/dark theme styling.
+- Updated the Set Icon search clear button to keep its compact 28px size while using a visible default surface, hover highlight, and no press/translate effect.
+- Updated Quick Log's shared search/filter header to consume the same search field instead of maintaining a separate clear-button implementation.
+- Kept picker contents, composer sizing/drag behavior, food logging logic, macro calculation, Firebase, auth, billing, ads, analytics, and routing unchanged.
+
 ## Shared composer bottom-anchored resize correction — 2026-05-19
 
 Status: completed in the current implementation package.
