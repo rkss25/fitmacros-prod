@@ -59,9 +59,8 @@ export default function BottomComposer({
 
     function syncSheetHeight() {
       setSheetHeight((currentHeight) => {
-        const bounds = getSheetHeightBounds({ isBottomSheet });
-        const defaultHeight = resolveDefaultSheetHeight({ isBottomSheet });
-        return clampSheetHeight(currentHeight || defaultHeight, bounds);
+        const geometry = getSheetGeometry({ isBottomSheet });
+        return clampSheetHeight(currentHeight || geometry.defaultHeight, geometry);
       });
     }
 
@@ -83,10 +82,10 @@ export default function BottomComposer({
     }
 
     event.preventDefault();
-    const bounds = getSheetHeightBounds({ isBottomSheet });
+    const geometry = getSheetGeometry({ isBottomSheet });
     const startingHeight = clampSheetHeight(
-      sheetHeight || resolveDefaultSheetHeight({ isBottomSheet }),
-      bounds
+      sheetHeight || geometry.defaultHeight,
+      geometry
     );
 
     dragStateRef.current = {
@@ -114,10 +113,10 @@ export default function BottomComposer({
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const signedDeltaY = event.clientY - dragState.startY;
     const elapsed = Math.max(1, now - dragState.lastTime);
-    const bounds = getSheetHeightBounds({ isBottomSheet });
+    const geometry = getSheetGeometry({ isBottomSheet });
     const nextHeight = clampSheetHeight(
       dragState.startHeight - signedDeltaY * DRAG_HANDLE_RESIZE_STEP_PX,
-      bounds
+      geometry
     );
 
     dragState.velocity = (event.clientY - dragState.lastY) / elapsed;
@@ -321,6 +320,8 @@ export default function BottomComposer({
     : surface === 'card'
       ? styles.sheetCard
       : '';
+  const sheetGeometry = getSheetGeometry({ isBottomSheet });
+  const resolvedSheetHeight = sheetHeight || sheetGeometry.defaultHeight;
 
   const composer = (
     <div
@@ -347,9 +348,10 @@ export default function BottomComposer({
             '--bottom-composer-sheet-width': isBottomSheet
               ? `min(calc(100vw - 20px), ${width})`
               : `min(calc(100vw - 28px), ${width})`,
-            '--bottom-composer-sheet-height': `${sheetHeight || resolveDefaultSheetHeight({ isBottomSheet })}px`,
-            '--bottom-composer-sheet-min-height': `${getSheetHeightBounds({ isBottomSheet }).min}px`,
-            '--bottom-composer-sheet-max-height': `${getSheetHeightBounds({ isBottomSheet }).max}px`,
+            '--bottom-composer-sheet-height': `${resolvedSheetHeight}px`,
+            '--bottom-composer-sheet-min-height': `${sheetGeometry.min}px`,
+            '--bottom-composer-sheet-max-height': `${sheetGeometry.max}px`,
+            '--bottom-composer-sheet-bottom-offset': `${sheetGeometry.bottomOffset}px`,
           }}
         >
           <div
@@ -401,24 +403,21 @@ export default function BottomComposer({
   return createPortal(composer, document.body);
 }
 
-function resolveDefaultSheetHeight({ isBottomSheet }) {
-  const bounds = getSheetHeightBounds({ isBottomSheet });
+function getSheetGeometry({ isBottomSheet }) {
   const viewportHeight = getVisualViewportHeight();
-  const defaultHeight = Math.round(viewportHeight * 0.76);
-
-  return clampSheetHeight(defaultHeight, bounds);
-}
-
-function getSheetHeightBounds({ isBottomSheet }) {
-  const viewportHeight = getVisualViewportHeight();
-  const outerGap = isBottomSheet ? 20 : 28;
-  const maxHeight = Math.max(320, viewportHeight - outerGap);
+  const targetDefaultHeight = Math.round(viewportHeight * 0.76);
+  const bottomOffset = isBottomSheet
+    ? 10
+    : Math.max(14, Math.round((viewportHeight - targetDefaultHeight) / 2));
+  const topLimit = isBottomSheet ? 10 : 14;
+  const maxHeight = Math.max(320, viewportHeight - bottomOffset - topLimit);
   const minHeight = Math.min(
     Math.max(320, Math.round(viewportHeight * 0.46)),
     Math.max(320, maxHeight - 80)
   );
+  const defaultHeight = clampSheetHeight(targetDefaultHeight, { min: minHeight, max: maxHeight });
 
-  return { min: minHeight, max: maxHeight };
+  return { min: minHeight, max: maxHeight, defaultHeight, bottomOffset };
 }
 
 function clampSheetHeight(height, bounds) {

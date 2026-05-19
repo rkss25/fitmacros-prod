@@ -24,6 +24,14 @@ Completed/onboarded users should render the app shell once auth/profile/onboardi
 
 Implementation guardrail: keep charting in the presentation layer only. Do not change dashboard engine logic, macro calculations, daily log behavior, guidance, auth provider logic, onboarding behavior, public pages, bottom nav, async delete, or toast behavior when refining these rings or the app-shell render gate.
 
+## Shared composer bottom-anchored resize checkpoint — 2026-05-19
+
+The shared `BottomComposer` owns drag resize behavior for composer-style popups. Continuous resize must keep the sheet bottom edge anchored to a stable bottom position while the top edge/handle moves with the pointer. Do not center-resize the sheet, because that moves both the top and bottom edges and makes the footer drift during drag.
+
+Drag behavior standard: dragging up increases sheet height until the shared maximum height; dragging down decreases sheet height until the shared minimum height; dragging down beyond the close threshold closes through the existing `onClose` path. Header and footer/action areas remain visible, and only the middle body content scrolls.
+
+Implementation guardrail: composer resize changes belong in `src/components/ui/BottomComposer.jsx` and `src/components/ui/BottomComposer.module.css`. Do not change individual composer content, Set Icon options, food logging behavior, macro calculations, Firebase/auth/billing/ads/analytics, or routing behavior when refining this shared resize behavior.
+
 # fitmacros Unified Redesign Implementation Plan
 
 ## Purpose

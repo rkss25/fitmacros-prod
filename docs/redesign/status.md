@@ -1,3 +1,12 @@
+## Shared composer bottom-anchored resize correction — 2026-05-19
+
+Status: completed in the current implementation package.
+
+- Corrected shared `BottomComposer` continuous resize so the sheet bottom edge stays anchored while only the top edge/handle moves during drag.
+- Preserved drag-up resize, drag-down resize, and drag-down-to-close threshold behavior for both desktop and mobile presentations.
+- Kept the header/footer fixed inside the composer and the middle body as the only scrollable area.
+- No picker contents, icon assets, food logging logic, macro calculation, Firebase, auth, billing, ads, analytics, or routing behavior changed.
+
 ## Shared composer continuous resize drag — 2026-05-18
 
 Status: completed in the current implementation package.
