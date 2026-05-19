@@ -151,7 +151,7 @@ export default function FoodIconPickerField({ value = '', category = '', onChang
         onClose={() => setPickerOpen(false)}
         title="Set icon"
         subtitle="Choose a simple icon for this meal."
-        width="430px"
+        width="460px"
         variant="config"
         surface="card"
         showCloseButton={false}

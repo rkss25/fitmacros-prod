@@ -608,7 +608,7 @@ export default function FoodLibraryScreen() {
           onClose={closeRecurringSettings}
           title="Auto-log"
           subtitle="Store a recurring schedule for this template."
-          width="480px"
+          width="460px"
           variant="config"
           footer={
             <ComposerActionBar

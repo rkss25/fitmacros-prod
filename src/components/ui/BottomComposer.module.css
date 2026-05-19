@@ -63,7 +63,14 @@
 .sheetBottom {
   align-self: end;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
+  transform: translateY(var(--bottom-composer-drag-offset, 0px));
+  transition: transform 180ms ease;
 }
+
+.sheetDragging {
+  transition: none;
+}
+
 
 .sheetFoodEntry {
   --bottom-composer-surface: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-elevated-solid, var(--surface-elevated)) 88%, #000 10%));
@@ -80,7 +87,13 @@
 .handleWrap {
   display: flex;
   justify-content: center;
-  padding-top: 8px;
+  padding: 8px 0 4px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.handleWrap:active {
+  cursor: grabbing;
 }
 
 .handle {

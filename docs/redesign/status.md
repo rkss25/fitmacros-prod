@@ -1,3 +1,13 @@
+## Shared composer mobile drag and mashed-potato transparency correction — 2026-05-18
+
+Status: completed in the current implementation package.
+
+- Re-exported `public/food-icons/mashed-potato.webp` so the mashed potato surface has solid internal fill instead of transparent cutouts that allowed the dark modal background to show through as black streaks.
+- Standardized all shared `BottomComposer` callers to the same 460px desktop width so composer/modal windows do not visually drift between Quick Add, Set Icon, History Adjustment, Auto-log, template creation, and consent surfaces.
+- Added mobile/small-viewport drag-down dismissal to the shared bottom-sheet handle only, keeping desktop centered composer behavior unchanged.
+- Kept the composer header and footer visible while the middle body remains the scrollable section.
+- No food logging logic, macro calculation, icon registry, Firebase, auth, billing, ads, analytics, routing behavior, or picker layout changed.
+
 ## Food icon batch 08 grains, beans, and plant-protein integration — 2026-05-18
 
 Status: completed in the current implementation package after individual preview approval.

@@ -1,3 +1,11 @@
+### Shared composer modal sizing and mobile drag standard
+
+All shared `BottomComposer` consumers should use the same 460px desktop width unless a future product decision explicitly introduces a separate large-modal primitive. Composer windows must not drift in width between Quick Add, Set Icon, History Adjustment, Auto-log settings, template creation, or consent surfaces.
+
+On mobile and small viewports, the shared composer presents as a bottom sheet with a visible handle. Drag-down dismissal belongs in `BottomComposer` only and should be attached to the handle area so body scrolling, focused inputs, and form interaction remain stable. Desktop centered composers must not become draggable.
+
+Implementation guardrail: do not add per-screen modal sizing hacks or screen-owned drag handlers. Keep viewport containment, drag-to-close behavior, and sheet sizing in the shared composer shell.
+
 ### Shared composer viewport standard correction
 
 The shared `BottomComposer` owns modal/composer viewport containment for meal logging/creating, Set Icon, History Adjustment, and Auto-log settings. Its standard is: the header/top and footer/action area remain visible, while only the middle body content scrolls when browser height is constrained.

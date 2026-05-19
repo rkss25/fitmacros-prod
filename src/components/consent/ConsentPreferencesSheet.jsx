@@ -54,7 +54,7 @@ export default function ConsentPreferencesSheet({ open = false, onClose }) {
       title="Cookie preferences"
       subtitle="Choose which non-essential analytics and advertising technologies fitmacros may use on this device."
       variant="config"
-      width="520px"
+      width="460px"
       footer={
         <div className={styles.footerActions}>
           <Button variant="compactUtility" onClick={handleSave}>Save</Button>

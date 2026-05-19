@@ -141,7 +141,7 @@ export default function ConsentBanner() {
         title="Cookie preferences"
         subtitle="Choose which non-essential analytics and advertising technologies fitmacros may use on this device."
         variant="compact"
-        width="760px"
+        width="460px"
         zIndex={1180}
         showCloseButton={false}
         footer={

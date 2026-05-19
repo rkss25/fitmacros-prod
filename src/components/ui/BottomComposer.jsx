@@ -10,6 +10,8 @@ import styles from './BottomComposer.module.css';
 const MOBILE_BREAKPOINT_PX = 768;
 const SCROLL_END_THRESHOLD_PX = 24;
 const FOCUSED_FIELD_SCROLL_MARGIN_PX = 18;
+const DRAG_CLOSE_DISTANCE_PX = 132;
+const DRAG_CLOSE_VELOCITY_PX_PER_MS = 0.72;
 const FOCUSABLE_COMPOSER_FIELD_SELECTOR = [
   'input:not([type="button"]):not([type="checkbox"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="image"]):not([type="radio"]):not([type="range"]):not([type="reset"]):not([type="submit"])',
   'textarea',
@@ -38,10 +40,87 @@ export default function BottomComposer({
   const bodyRef = useRef(null);
   const presentation = useAdaptiveComposerPresentation();
   const [canScrollDown, setCanScrollDown] = useState(false);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const dragStateRef = useRef(null);
   const isBottomSheet = presentation === 'bottom-sheet';
   const hasFooter = Boolean(footer);
 
   useFocusTrap({ enabled: open, containerRef: dialogRef, onClose, initialFocusTarget });
+
+  useEffect(() => {
+    if (!open || !isBottomSheet) {
+      dragStateRef.current = null;
+      setDragging(false);
+      setDragOffset(0);
+    }
+  }, [isBottomSheet, open]);
+
+  function handleDragStart(event) {
+    if (!isBottomSheet || !onClose || (event.pointerType === 'mouse' && event.button !== 0)) {
+      return;
+    }
+
+    event.preventDefault();
+    dragStateRef.current = {
+      pointerId: event.pointerId,
+      startY: event.clientY,
+      lastY: event.clientY,
+      lastTime: typeof performance !== 'undefined' ? performance.now() : Date.now(),
+      velocity: 0,
+      offset: 0,
+    };
+    setDragging(true);
+    setDragOffset(0);
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }
+
+  function handleDragMove(event) {
+    const dragState = dragStateRef.current;
+    if (!dragState || dragState.pointerId !== event.pointerId) {
+      return;
+    }
+
+    event.preventDefault();
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const deltaY = Math.max(0, event.clientY - dragState.startY);
+    const elapsed = Math.max(1, now - dragState.lastTime);
+    dragState.velocity = (event.clientY - dragState.lastY) / elapsed;
+    dragState.offset = deltaY;
+    dragState.lastY = event.clientY;
+    dragState.lastTime = now;
+    setDragOffset(deltaY);
+  }
+
+  function handleDragEnd(event) {
+    const dragState = dragStateRef.current;
+    if (!dragState || dragState.pointerId !== event.pointerId) {
+      return;
+    }
+
+    const shouldClose = dragState.offset >= DRAG_CLOSE_DISTANCE_PX || dragState.velocity >= DRAG_CLOSE_VELOCITY_PX_PER_MS;
+    dragStateRef.current = null;
+    setDragging(false);
+
+    if (shouldClose) {
+      setDragOffset(0);
+      onClose?.();
+      return;
+    }
+
+    setDragOffset(0);
+  }
+
+  function handleDragCancel(event) {
+    const dragState = dragStateRef.current;
+    if (!dragState || dragState.pointerId !== event.pointerId) {
+      return;
+    }
+
+    dragStateRef.current = null;
+    setDragging(false);
+    setDragOffset(0);
+  }
 
   useLayoutEffect(() => {
     if (!open || !isBottomSheet || typeof document === 'undefined') {
@@ -227,16 +306,25 @@ export default function BottomComposer({
             surfaceClassName,
             hasFooter ? styles.sheetWithFooter : '',
             isBottomSheet ? styles.sheetBottom : styles.sheetCentered,
+            dragging ? styles.sheetDragging : '',
           ].filter(Boolean).join(' ')}
           style={{
             '--bottom-composer-sheet-width': isBottomSheet
               ? `min(calc(100vw - 20px), ${width})`
               : `min(calc(100vw - 28px), ${width})`,
             '--bottom-composer-sheet-max-height': resolveSheetMaxHeight({ isBottomSheet, variant, hasFooter }),
+            '--bottom-composer-drag-offset': isBottomSheet ? `${dragOffset}px` : '0px',
           }}
         >
           {isBottomSheet ? (
-            <div className={styles.handleWrap}>
+            <div
+              className={styles.handleWrap}
+              onPointerDown={handleDragStart}
+              onPointerMove={handleDragMove}
+              onPointerUp={handleDragEnd}
+              onPointerCancel={handleDragCancel}
+              aria-label="Drag down to close"
+            >
               <div className={styles.handle} />
             </div>
           ) : null}
