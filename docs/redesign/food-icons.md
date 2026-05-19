@@ -18,8 +18,8 @@ Do not recreate separate food-icon tracking, batch, style, or implementation-rul
 ## Current status
 
 - Active target: 100 icons total.
-- Approved and integrated: 70 icons, batches 01-07.
-- Pending: 30 icons, batches 08-10.
+- Approved and integrated: 80 icons, batches 01-08.
+- Pending: 20 icons, batches 09-10.
 - Removed from active scope: old batches 11-20.
 - Approved style reference: the saved repo icons, especially `public/food-icons/rice-bowl.webp`.
 - Asset format: optimized 256px square WebP files with transparent outer backgrounds.
@@ -230,20 +230,20 @@ Status legend:
 | 69 | Cauliflower | `cauliflower` | Done |
 | 70 | Green beans | `green-beans` | Done |
 
-### Batch 08 — grains, beans, and plant proteins
+### Batch 08 — approved integrated grains, beans, and plant proteins
 
 | # | Icon | ID | Status |
 |---:|---|---|---|
-| 71 | Quinoa | `quinoa` | Pending |
-| 72 | Lentils | `lentils` | Pending |
-| 73 | Chickpeas | `chickpeas` | Pending |
-| 74 | Black beans | `black-beans` | Pending |
-| 75 | Kidney beans | `kidney-beans` | Pending |
-| 76 | Tofu | `tofu` | Pending |
-| 77 | Hummus | `hummus` | Pending |
-| 78 | Mashed potato | `mashed-potato` | Pending |
-| 79 | Brown rice | `brown-rice` | Pending |
-| 80 | Cereal bowl | `cereal-bowl` | Pending |
+| 71 | Quinoa | `quinoa` | Done |
+| 72 | Lentils | `lentils` | Done |
+| 73 | Chickpeas | `chickpeas` | Done |
+| 74 | Black beans | `black-beans` | Done |
+| 75 | Kidney beans | `kidney-beans` | Done |
+| 76 | Tofu | `tofu` | Done |
+| 77 | Hummus | `hummus` | Done |
+| 78 | Mashed potato | `mashed-potato` | Done |
+| 79 | Brown rice | `brown-rice` | Done |
+| 80 | Cereal bowl | `cereal-bowl` | Done |
 
 ### Batch 09 — snacks and desserts
 
@@ -277,4 +277,4 @@ Status legend:
 
 ## Next batch rule
 
-The next implementation batch must be batch 08 from this document. Do not use rejected batch 06 assets, rejected batch 07 contact sheets, or any multi-icon sheet export as production artwork. Generate only the 10 listed batch 08 icons, individually, and keep the picker/shared composer implementation unchanged unless a separate UI fix is explicitly requested.
+The next implementation batch must be batch 09 from this document. Do not use rejected batch 06 assets, rejected batch 07 contact sheets, or any multi-icon sheet export as production artwork. Generate only the 10 listed batch 09 icons, individually, and keep the picker/shared composer implementation unchanged unless a separate UI fix is explicitly requested.

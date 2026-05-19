@@ -496,6 +496,77 @@ export const FOOD_ICON_OPTIONS = [
     keywords: ['green beans', 'string beans', 'vegetable', 'beans'],
   },
 
+  {
+    id: 'quinoa',
+    label: 'Quinoa',
+    icon: '🥣',
+    asset: '/food-icons/quinoa.webp',
+    keywords: ['quinoa', 'grain', 'bowl', 'carbs', 'plant protein'],
+  },
+  {
+    id: 'lentils',
+    label: 'Lentils',
+    icon: '🥣',
+    asset: '/food-icons/lentils.webp',
+    keywords: ['lentils', 'dal', 'beans', 'legumes', 'plant protein'],
+  },
+  {
+    id: 'chickpeas',
+    label: 'Chickpeas',
+    icon: '🫘',
+    asset: '/food-icons/chickpeas.webp',
+    keywords: ['chickpeas', 'garbanzo beans', 'legumes', 'plant protein'],
+  },
+  {
+    id: 'black-beans',
+    label: 'Black beans',
+    icon: '🫘',
+    asset: '/food-icons/black-beans.webp',
+    keywords: ['black beans', 'beans', 'legumes', 'plant protein'],
+  },
+  {
+    id: 'kidney-beans',
+    label: 'Kidney beans',
+    icon: '🫘',
+    asset: '/food-icons/kidney-beans.webp',
+    keywords: ['kidney beans', 'red beans', 'beans', 'legumes', 'plant protein'],
+  },
+  {
+    id: 'tofu',
+    label: 'Tofu',
+    icon: '⬜',
+    asset: '/food-icons/tofu.webp',
+    keywords: ['tofu', 'bean curd', 'soy', 'plant protein', 'vegetarian'],
+  },
+  {
+    id: 'hummus',
+    label: 'Hummus',
+    icon: '🥣',
+    asset: '/food-icons/hummus.webp',
+    keywords: ['hummus', 'chickpeas', 'dip', 'spread', 'middle eastern'],
+  },
+  {
+    id: 'mashed-potato',
+    label: 'Mashed potato',
+    icon: '🥔',
+    asset: '/food-icons/mashed-potato.webp',
+    keywords: ['mashed potato', 'potato', 'side', 'carbs', 'butter'],
+  },
+  {
+    id: 'brown-rice',
+    label: 'Brown rice',
+    icon: '🍚',
+    asset: '/food-icons/brown-rice.webp',
+    keywords: ['brown rice', 'rice', 'grain', 'carbs', 'bowl'],
+  },
+  {
+    id: 'cereal-bowl',
+    label: 'Cereal bowl',
+    icon: '🥣',
+    asset: '/food-icons/cereal-bowl.webp',
+    keywords: ['cereal', 'cereal bowl', 'breakfast', 'milk', 'carbs'],
+  },
+
 ];
 
 const FOOD_ICON_BY_ID = new Map(FOOD_ICON_OPTIONS.map((icon) => [icon.id, icon]));

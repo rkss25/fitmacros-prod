@@ -1,3 +1,13 @@
+## Food icon batch 08 grains, beans, and plant-protein integration — 2026-05-18
+
+Status: completed in the current implementation package after individual preview approval.
+
+- Integrated batch 08 as 10 individually generated grain, bean, plant-protein, and side icons: `quinoa`, `lentils`, `chickpeas`, `black-beans`, `kidney-beans`, `tofu`, `hummus`, `mashed-potato`, `brown-rice`, and `cereal-bowl`.
+- Exported the approved batch 08 artwork into repo-ready 256px square WebP assets with transparent outer backgrounds and centered composition inside `public/food-icons/`.
+- Extended `src/domain/foodIcons.js` so the shared Set Icon picker and selected-icon rendering can use the new assets without any picker/composer logic changes.
+- Updated the single canonical icon document, `docs/redesign/food-icons.md`, moving the active integrated total to 80 icons and setting batch 09 as the next pending batch.
+- No picker layout, composer behavior, food logging logic, macro calculation, Firebase, auth, billing, ads, analytics, or routing behavior changed.
+
 ## Food icon batch 07 vegetable integration — 2026-05-18
 
 Status: completed in the current implementation package after individual preview approval.
