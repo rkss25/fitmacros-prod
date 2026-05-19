@@ -18,8 +18,8 @@ Do not recreate separate food-icon tracking, batch, style, or implementation-rul
 ## Current status
 
 - Active target: 100 icons total.
-- Approved and integrated: 80 icons, batches 01-08.
-- Pending: 20 icons, batches 09-10.
+- Approved and integrated: 90 icons, batches 01-09.
+- Pending: 10 icons, batch 10.
 - Removed from active scope: old batches 11-20.
 - Approved style reference: the saved repo icons, especially `public/food-icons/rice-bowl.webp`.
 - Asset format: optimized 256px square WebP files with transparent outer backgrounds.
@@ -245,20 +245,20 @@ Status legend:
 | 79 | Brown rice | `brown-rice` | Done |
 | 80 | Cereal bowl | `cereal-bowl` | Done |
 
-### Batch 09 — snacks and desserts
+### Batch 09 — approved integrated snacks and desserts
 
 | # | Icon | ID | Status |
 |---:|---|---|---|
-| 81 | Potato chips | `potato-chips` | Pending |
-| 82 | Popcorn | `popcorn` | Pending |
-| 83 | Crackers | `crackers` | Pending |
-| 84 | Cookie | `cookie` | Pending |
-| 85 | Cake slice | `cake-slice` | Pending |
-| 86 | Donut | `donut` | Pending |
-| 87 | Chocolate bar | `chocolate-bar` | Pending |
-| 88 | Ice cream | `ice-cream` | Pending |
-| 89 | Muffin | `muffin` | Pending |
-| 90 | Granola bar | `granola-bar` | Pending |
+| 81 | Potato chips | `potato-chips` | Done |
+| 82 | Popcorn | `popcorn` | Done |
+| 83 | Crackers | `crackers` | Done |
+| 84 | Cookie | `cookie` | Done |
+| 85 | Cake slice | `cake-slice` | Done |
+| 86 | Donut | `donut` | Done |
+| 87 | Chocolate bar | `chocolate-bar` | Done |
+| 88 | Ice cream | `ice-cream` | Done |
+| 89 | Muffin | `muffin` | Done |
+| 90 | Granola bar | `granola-bar` | Done |
 
 ### Batch 10 — drinks and common add-ons
 
@@ -277,4 +277,4 @@ Status legend:
 
 ## Next batch rule
 
-The next implementation batch must be batch 09 from this document. Do not use rejected batch 06 assets, rejected batch 07 contact sheets, or any multi-icon sheet export as production artwork. Generate only the 10 listed batch 09 icons, individually, and keep the picker/shared composer implementation unchanged unless a separate UI fix is explicitly requested.
+The next implementation batch must be batch 10 from this document. Do not use rejected batch 06 assets, rejected batch 07 contact sheets, rejected batch 09 sheets, or any multi-icon sheet export as production artwork. Generate only the 10 listed batch 10 icons, individually, and keep the picker/shared composer implementation unchanged unless a separate UI fix is explicitly requested.

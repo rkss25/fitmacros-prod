@@ -1,3 +1,13 @@
+## Food icon batch 09 snacks and desserts integration — 2026-05-19
+
+Status: completed in the current implementation package after individual preview approval.
+
+- Integrated batch 09 as 10 individually generated snack and dessert icons: `potato-chips`, `popcorn`, `crackers`, `cookie`, `cake-slice`, `donut`, `chocolate-bar`, `ice-cream`, `muffin`, and `granola-bar`.
+- Exported the approved batch 09 artwork into repo-ready 256px square WebP assets with transparent outer backgrounds and centered composition inside `public/food-icons/`.
+- Extended `src/domain/foodIcons.js` so the shared Set Icon picker and selected-icon rendering can use the new assets without any picker/composer logic changes.
+- Updated the single canonical icon document, `docs/redesign/food-icons.md`, moving the active integrated total to 90 icons and setting batch 10 as the next pending batch.
+- No picker layout, composer behavior, food logging logic, macro calculation, Firebase, auth, billing, ads, analytics, or routing behavior changed.
+
 ## Shared composer drag sensitivity, keyboard stability, and search clear surface fix — 2026-05-19
 
 Status: completed in the current implementation package.

@@ -596,6 +596,14 @@ All composer windows should start from the same shared default height and width 
 
 Implementation guardrail: resizing behavior belongs in `BottomComposer` and its CSS module. Do not duplicate drag logic in screen-specific composers, and do not alter food logging, macro calculations, Set Icon selection, Firebase/auth/billing/ads/analytics, or routing when adjusting this shell behavior.
 
+## Food icon batch 09 implementation checkpoint — 2026-05-19
+
+Batch 09 is the snacks-and-desserts batch in the active 100-icon plan. It uses the approved individual-generation workflow: generate each icon as a separate file, reject contact sheets or multi-icon boards, get visual approval first, then export repo-ready assets with transparent outer backgrounds.
+
+The approved batch 09 scope is fixed to `potato-chips`, `popcorn`, `crackers`, `cookie`, `cake-slice`, `donut`, `chocolate-bar`, `ice-cream`, `muffin`, and `granola-bar`. These belong only in the shared food-icon asset layer (`public/food-icons/`), the shared icon registry (`src/domain/foodIcons.js`), and the single source-of-truth documentation (`docs/redesign/food-icons.md`).
+
+Implementation guardrail: do not change Set Icon picker layout, shared composer behavior, food logging behavior, macro calculations, or other business logic while integrating this batch.
+
 ## Food icon batch 08 implementation checkpoint — 2026-05-18
 
 Batch 08 is the grains, beans, and plant-protein batch in the active 100-icon plan. It follows the approved individual preview-first workflow: generate the 10 icons one by one, get visual approval first, then export repo-ready assets with transparent outer backgrounds. Do not use contact sheets, multi-icon boards, or sheet-cropped artwork as production assets.

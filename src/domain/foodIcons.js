@@ -567,6 +567,77 @@ export const FOOD_ICON_OPTIONS = [
     keywords: ['cereal', 'cereal bowl', 'breakfast', 'milk', 'carbs'],
   },
 
+  {
+    id: 'potato-chips',
+    label: 'Potato chips',
+    icon: '🥔',
+    asset: '/food-icons/potato-chips.webp',
+    keywords: ['potato chips', 'chips', 'crisps', 'snack', 'salty snack'],
+  },
+  {
+    id: 'popcorn',
+    label: 'Popcorn',
+    icon: '🍿',
+    asset: '/food-icons/popcorn.webp',
+    keywords: ['popcorn', 'snack', 'movie snack'],
+  },
+  {
+    id: 'crackers',
+    label: 'Crackers',
+    icon: '🍘',
+    asset: '/food-icons/crackers.webp',
+    keywords: ['crackers', 'cracker', 'biscuits', 'snack'],
+  },
+  {
+    id: 'cookie',
+    label: 'Cookie',
+    icon: '🍪',
+    asset: '/food-icons/cookie.webp',
+    keywords: ['cookie', 'chocolate chip cookie', 'biscuit', 'dessert', 'snack'],
+  },
+  {
+    id: 'cake-slice',
+    label: 'Cake slice',
+    icon: '🍰',
+    asset: '/food-icons/cake-slice.webp',
+    keywords: ['cake', 'cake slice', 'dessert', 'strawberry cake'],
+  },
+  {
+    id: 'donut',
+    label: 'Donut',
+    icon: '🍩',
+    asset: '/food-icons/donut.webp',
+    keywords: ['donut', 'doughnut', 'dessert', 'snack'],
+  },
+  {
+    id: 'chocolate-bar',
+    label: 'Chocolate bar',
+    icon: '🍫',
+    asset: '/food-icons/chocolate-bar.webp',
+    keywords: ['chocolate', 'chocolate bar', 'dessert', 'snack'],
+  },
+  {
+    id: 'ice-cream',
+    label: 'Ice cream',
+    icon: '🍦',
+    asset: '/food-icons/ice-cream.webp',
+    keywords: ['ice cream', 'ice cream cone', 'dessert', 'snack'],
+  },
+  {
+    id: 'muffin',
+    label: 'Muffin',
+    icon: '🧁',
+    asset: '/food-icons/muffin.webp',
+    keywords: ['muffin', 'blueberry muffin', 'bakery', 'dessert', 'snack'],
+  },
+  {
+    id: 'granola-bar',
+    label: 'Granola bar',
+    icon: '🍫',
+    asset: '/food-icons/granola-bar.webp',
+    keywords: ['granola bar', 'protein bar', 'snack bar', 'oats', 'snack'],
+  },
+
 ];
 
 const FOOD_ICON_BY_ID = new Map(FOOD_ICON_OPTIONS.map((icon) => [icon.id, icon]));
