@@ -1,3 +1,13 @@
+## Food icon batch 10 drinks and add-ons integration — 2026-05-19
+
+Status: completed in the current implementation package after individual preview approval.
+
+- Integrated batch 10 as 10 individually generated drink and add-on icons: `protein-shake`, `smoothie`, `coffee`, `tea`, `juice`, `soda`, `almonds`, `peanut-butter`, `olive-oil`, and `salad-dressing`.
+- Exported the approved batch 10 artwork into repo-ready 256px square WebP assets with transparent outer backgrounds and centered composition inside `public/food-icons/`.
+- Extended `src/domain/foodIcons.js` so the shared Set Icon picker and selected-icon rendering can use the new assets without any picker/composer logic changes.
+- Updated the single canonical icon document, `docs/redesign/food-icons.md`, moving the active integrated total to 100 icons and marking the active 100-icon rollout complete.
+- No picker layout, composer behavior, food logging logic, macro calculation, Firebase, auth, billing, ads, analytics, or routing behavior changed.
+
 ## Food icon batch 09 snacks and desserts integration — 2026-05-19
 
 Status: completed in the current implementation package after individual preview approval.

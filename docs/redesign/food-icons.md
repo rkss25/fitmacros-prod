@@ -18,8 +18,8 @@ Do not recreate separate food-icon tracking, batch, style, or implementation-rul
 ## Current status
 
 - Active target: 100 icons total.
-- Approved and integrated: 90 icons, batches 01-09.
-- Pending: 10 icons, batch 10.
+- Approved and integrated: 100 icons, batches 01-10.
+- Pending: 0 icons. The active 100-icon rollout is complete.
 - Removed from active scope: old batches 11-20.
 - Approved style reference: the saved repo icons, especially `public/food-icons/rice-bowl.webp`.
 - Asset format: optimized 256px square WebP files with transparent outer backgrounds.
@@ -264,17 +264,17 @@ Status legend:
 
 | # | Icon | ID | Status |
 |---:|---|---|---|
-| 91 | Protein shake | `protein-shake` | Pending |
-| 92 | Smoothie | `smoothie` | Pending |
-| 93 | Coffee | `coffee` | Pending |
-| 94 | Tea | `tea` | Pending |
-| 95 | Juice | `juice` | Pending |
-| 96 | Soda | `soda` | Pending |
-| 97 | Almonds | `almonds` | Pending |
-| 98 | Peanut butter | `peanut-butter` | Pending |
-| 99 | Olive oil | `olive-oil` | Pending |
-| 100 | Salad dressing | `salad-dressing` | Pending |
+| 91 | Protein shake | `protein-shake` | Done |
+| 92 | Smoothie | `smoothie` | Done |
+| 93 | Coffee | `coffee` | Done |
+| 94 | Tea | `tea` | Done |
+| 95 | Juice | `juice` | Done |
+| 96 | Soda | `soda` | Done |
+| 97 | Almonds | `almonds` | Done |
+| 98 | Peanut butter | `peanut-butter` | Done |
+| 99 | Olive oil | `olive-oil` | Done |
+| 100 | Salad dressing | `salad-dressing` | Done |
 
 ## Next batch rule
 
-The next implementation batch must be batch 10 from this document. Do not use rejected batch 06 assets, rejected batch 07 contact sheets, rejected batch 09 sheets, or any multi-icon sheet export as production artwork. Generate only the 10 listed batch 10 icons, individually, and keep the picker/shared composer implementation unchanged unless a separate UI fix is explicitly requested.
+The active 100-icon rollout is complete. Future icon additions must be treated as a new approved expansion plan, must be evaluated against the existing 100 icons for duplicate concepts before generation, and must continue using individually generated assets only. Do not use contact sheets, multi-icon boards, or sheet-cropped artwork as production assets.

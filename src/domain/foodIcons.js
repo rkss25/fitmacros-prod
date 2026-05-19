@@ -638,6 +638,77 @@ export const FOOD_ICON_OPTIONS = [
     keywords: ['granola bar', 'protein bar', 'snack bar', 'oats', 'snack'],
   },
 
+  {
+    id: 'protein-shake',
+    label: 'Protein shake',
+    icon: '🥤',
+    asset: '/food-icons/protein-shake.webp',
+    keywords: ['protein shake', 'shake', 'protein drink', 'whey', 'supplement'],
+  },
+  {
+    id: 'smoothie',
+    label: 'Smoothie',
+    icon: '🥤',
+    asset: '/food-icons/smoothie.webp',
+    keywords: ['smoothie', 'fruit smoothie', 'berry smoothie', 'drink'],
+  },
+  {
+    id: 'coffee',
+    label: 'Coffee',
+    icon: '☕',
+    asset: '/food-icons/coffee.webp',
+    keywords: ['coffee', 'black coffee', 'espresso', 'drink', 'caffeine'],
+  },
+  {
+    id: 'tea',
+    label: 'Tea',
+    icon: '🍵',
+    asset: '/food-icons/tea.webp',
+    keywords: ['tea', 'hot tea', 'green tea', 'black tea', 'drink'],
+  },
+  {
+    id: 'juice',
+    label: 'Juice',
+    icon: '🧃',
+    asset: '/food-icons/juice.webp',
+    keywords: ['juice', 'orange juice', 'fruit juice', 'drink'],
+  },
+  {
+    id: 'soda',
+    label: 'Soda',
+    icon: '🥤',
+    asset: '/food-icons/soda.webp',
+    keywords: ['soda', 'soft drink', 'cola', 'fizzy drink'],
+  },
+  {
+    id: 'almonds',
+    label: 'Almonds',
+    icon: '🥜',
+    asset: '/food-icons/almonds.webp',
+    keywords: ['almonds', 'nuts', 'snack', 'healthy fat'],
+  },
+  {
+    id: 'peanut-butter',
+    label: 'Peanut butter',
+    icon: '🥜',
+    asset: '/food-icons/peanut-butter.webp',
+    keywords: ['peanut butter', 'nut butter', 'spread', 'healthy fat'],
+  },
+  {
+    id: 'olive-oil',
+    label: 'Olive oil',
+    icon: '🫒',
+    asset: '/food-icons/olive-oil.webp',
+    keywords: ['olive oil', 'oil', 'fat', 'dressing', 'cooking oil'],
+  },
+  {
+    id: 'salad-dressing',
+    label: 'Salad dressing',
+    icon: '🥗',
+    asset: '/food-icons/salad-dressing.webp',
+    keywords: ['salad dressing', 'dressing', 'vinaigrette', 'sauce', 'condiment'],
+  },
+
 ];
 
 const FOOD_ICON_BY_ID = new Map(FOOD_ICON_OPTIONS.map((icon) => [icon.id, icon]));
