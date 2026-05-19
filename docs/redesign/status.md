@@ -1,3 +1,13 @@
+## Shared composer drag sensitivity, keyboard stability, and search clear surface fix — 2026-05-19
+
+Status: completed in the current implementation package.
+
+- Corrected shared composer drag-to-close behavior so crossing the close threshold during a drag no longer guarantees closure if the user drags the sheet back above the threshold before release.
+- Kept shared composer resizing continuous and bottom-anchored while making close decisions from the final release position, with a guarded fast downward flick close.
+- Stabilized composer viewport height during mobile virtual-keyboard changes so tapping a text field does not permanently shrink the modal after the keyboard closes.
+- Updated the shared `SearchField` clear button surface to match the app's subtle add/delete icon-button treatment: visible neutral default surface, green border highlight on hover/press, and no press translation.
+- No picker contents, icon assets, food logging logic, macro calculation, Firebase, auth, billing, ads, analytics, or routing behavior changed.
+
 ## Shared search field standardization — 2026-05-19
 
 Status: completed in the current implementation package.

@@ -40,6 +40,16 @@ Drag behavior standard: dragging up increases sheet height until the shared maxi
 
 Implementation guardrail: composer resize changes belong in `src/components/ui/BottomComposer.jsx` and `src/components/ui/BottomComposer.module.css`. Do not change individual composer content, Set Icon options, food logging behavior, macro calculations, Firebase/auth/billing/ads/analytics, or routing behavior when refining this shared resize behavior.
 
+## Shared composer drag and keyboard stability correction — 2026-05-19
+
+The shared `BottomComposer` owns drag resize, drag close, and keyboard viewport behavior for composer/modal surfaces. Drag-to-close must be decided from the final release position, not from whether the user briefly crossed a threshold earlier in the same drag gesture. If the user drags below the close threshold and then returns above it before releasing, the modal must remain open at the final resized height.
+
+Composer sizing must remain stable while the virtual keyboard opens or closes on mobile web. Keyboard-driven viewport changes must not permanently clamp the modal to a smaller height after the keyboard is dismissed. The composer may keep the focused field visible by scrolling the body area, but it must not resize the modal shell solely because the keyboard appeared.
+
+The shared `SearchField` owns search input and clear-button styling across Quick Log, Set Icon, and future search surfaces. The clear button should use the same neutral visible icon-button surface as add/delete entry buttons, with green border highlight on hover/press and no press translation.
+
+Implementation guardrail: keep these fixes in shared composer/search primitives. Do not change picker contents, food logging behavior, macro calculations, icon assets, Firebase/auth/billing/ads/analytics, routing, or screen-specific business logic when correcting these interaction details.
+
 # fitmacros Unified Redesign Implementation Plan
 
 ## Purpose

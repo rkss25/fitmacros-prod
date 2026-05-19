@@ -1,9 +1,9 @@
 .viewport {
   position: fixed;
-  top: var(--visual-viewport-offset-top);
+  top: 0;
   right: 0;
   left: 0;
-  height: var(--visual-viewport-height);
+  height: var(--bottom-composer-stable-viewport-height, var(--app-height, 100dvh));
   box-sizing: border-box;
   overscroll-behavior: contain;
   z-index: var(--bottom-composer-z-index, 1200);

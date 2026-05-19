@@ -12,6 +12,7 @@ const SCROLL_END_THRESHOLD_PX = 24;
 const FOCUSED_FIELD_SCROLL_MARGIN_PX = 18;
 const DRAG_CLOSE_DISTANCE_PX = 132;
 const DRAG_CLOSE_VELOCITY_PX_PER_MS = 0.72;
+const KEYBOARD_RESIZE_TOLERANCE_PX = 120;
 const DRAG_HANDLE_RESIZE_STEP_PX = 1;
 const FOCUSABLE_COMPOSER_FIELD_SELECTOR = [
   'input:not([type="button"]):not([type="checkbox"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="image"]):not([type="radio"]):not([type="range"]):not([type="reset"]):not([type="submit"])',
@@ -44,6 +45,7 @@ export default function BottomComposer({
   const [dragging, setDragging] = useState(false);
   const [sheetHeight, setSheetHeight] = useState(null);
   const dragStateRef = useRef(null);
+  const layoutViewportHeightRef = useRef(null);
   const isBottomSheet = presentation === 'bottom-sheet';
   const hasFooter = Boolean(footer);
 
@@ -57,22 +59,38 @@ export default function BottomComposer({
       return undefined;
     }
 
+    layoutViewportHeightRef.current = getLayoutViewportHeight();
+
     function syncSheetHeight() {
+      const nextLayoutViewportHeight = getLayoutViewportHeight();
+      const previousLayoutViewportHeight = layoutViewportHeightRef.current || nextLayoutViewportHeight;
+      const isKeyboardOnlyResize =
+        nextLayoutViewportHeight < previousLayoutViewportHeight &&
+        previousLayoutViewportHeight - nextLayoutViewportHeight >= KEYBOARD_RESIZE_TOLERANCE_PX &&
+        isKeyboardLikelyOpen();
+
+      if (!isKeyboardOnlyResize) {
+        layoutViewportHeightRef.current = Math.max(previousLayoutViewportHeight, nextLayoutViewportHeight);
+      }
+
       setSheetHeight((currentHeight) => {
         const geometry = getSheetGeometry({ isBottomSheet });
+        if (isKeyboardOnlyResize) {
+          return currentHeight || geometry.defaultHeight;
+        }
+
         return clampSheetHeight(currentHeight || geometry.defaultHeight, geometry);
       });
     }
 
     syncSheetHeight();
     window.addEventListener('resize', syncSheetHeight);
-    window.visualViewport?.addEventListener('resize', syncSheetHeight);
 
     return () => {
       dragStateRef.current = null;
+      layoutViewportHeightRef.current = null;
       setDragging(false);
       window.removeEventListener('resize', syncSheetHeight);
-      window.visualViewport?.removeEventListener('resize', syncSheetHeight);
     };
   }, [hasFooter, isBottomSheet, open, variant]);
 
@@ -96,7 +114,6 @@ export default function BottomComposer({
       velocity: 0,
       startHeight: startingHeight,
       currentHeight: startingHeight,
-      maxDownDistance: 0,
     };
     setDragging(true);
     setSheetHeight(startingHeight);
@@ -121,7 +138,6 @@ export default function BottomComposer({
 
     dragState.velocity = (event.clientY - dragState.lastY) / elapsed;
     dragState.currentHeight = nextHeight;
-    dragState.maxDownDistance = Math.max(dragState.maxDownDistance, signedDeltaY);
     dragState.lastY = event.clientY;
     dragState.lastTime = now;
 
@@ -134,9 +150,11 @@ export default function BottomComposer({
       return;
     }
 
+    const finalPointerY = Number.isFinite(event.clientY) ? event.clientY : dragState.lastY;
+    const finalDownDistance = finalPointerY - dragState.startY;
     const shouldClose =
-      dragState.maxDownDistance >= DRAG_CLOSE_DISTANCE_PX ||
-      (dragState.velocity >= DRAG_CLOSE_VELOCITY_PX_PER_MS && dragState.maxDownDistance > 24);
+      finalDownDistance >= DRAG_CLOSE_DISTANCE_PX ||
+      (dragState.velocity >= DRAG_CLOSE_VELOCITY_PX_PER_MS && finalDownDistance > 48);
 
     dragStateRef.current = null;
     setDragging(false);
@@ -322,12 +340,16 @@ export default function BottomComposer({
       : '';
   const sheetGeometry = getSheetGeometry({ isBottomSheet });
   const resolvedSheetHeight = sheetHeight || sheetGeometry.defaultHeight;
+  const stableViewportHeight = layoutViewportHeightRef.current || getLayoutViewportHeight();
 
   const composer = (
     <div
       data-bottom-composer-root="true"
       className={styles.viewport}
-      style={{ '--bottom-composer-z-index': zIndex }}
+      style={{
+        '--bottom-composer-z-index': zIndex,
+        '--bottom-composer-stable-viewport-height': `${stableViewportHeight}px`,
+      }}
       aria-modal="true"
       aria-labelledby={titleId}
       role="dialog"
@@ -425,11 +447,26 @@ function clampSheetHeight(height, bounds) {
 }
 
 function getVisualViewportHeight() {
+  return getLayoutViewportHeight();
+}
+
+function getLayoutViewportHeight() {
   if (typeof window === 'undefined') {
     return 720;
   }
 
-  return Math.round(window.visualViewport?.height || window.innerHeight || 720);
+  return Math.round(window.innerHeight || window.visualViewport?.height || 720);
+}
+
+function isKeyboardLikelyOpen() {
+  if (typeof window === 'undefined' || !window.visualViewport) {
+    return false;
+  }
+
+  const viewportHeight = Math.round(window.visualViewport.height || 0);
+  const viewportOffsetTop = Math.round(window.visualViewport.offsetTop || 0);
+  const layoutHeight = getLayoutViewportHeight();
+  return layoutHeight - (viewportHeight + viewportOffsetTop) >= KEYBOARD_RESIZE_TOLERANCE_PX;
 }
 
 function useAdaptiveComposerPresentation() {
