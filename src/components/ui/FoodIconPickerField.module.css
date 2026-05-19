@@ -126,35 +126,17 @@
 }
 
 .clearSearchButton {
+  --icon-button-size: 28px;
+  --icon-button-color: var(--text-muted-ui);
+  --icon-button-hover-color: var(--text-primary);
   position: absolute;
   right: 6px;
   top: 50%;
   transform: translateY(-50%);
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  min-height: 28px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: var(--text-muted-ui);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  border-radius: 999px;
-  outline: none;
-  appearance: none;
-  -webkit-appearance: none;
-  -webkit-tap-highlight-color: transparent;
 }
 
-.clearSearchButton:hover {
-  background: color-mix(in srgb, var(--surface-alt) 82%, transparent);
-}
-
-.clearSearchButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.56;
+.clearSearchButton[data-pressed='true'] {
+  transform: translateY(calc(-50% + 0.5px));
 }
 
 .grid {

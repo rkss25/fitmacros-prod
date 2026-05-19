@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import { FOOD_ICON_OPTIONS, normalizeFoodIconId } from '../../domain/foodIcons';
 import BottomComposer from './BottomComposer';
 import FoodIconBadge from './FoodIconBadge';
+import IconButton from './IconButton';
 import { appIcons } from './appIcons';
 import { sharedTextEntryControlClassName } from './sharedFieldStyles';
 
@@ -182,17 +183,19 @@ export default function FoodIconPickerField({ value = '', category = '', onChang
               aria-label="Search food icons"
             />
             {searchValue ? (
-              <button
-                type="button"
+              <IconButton
+                icon={ClearIcon}
                 onClick={handleSearchClear}
-                aria-label="Clear search"
                 title="Clear search"
-                data-no-press="true"
+                aria-label="Clear search"
                 className={styles.clearSearchButton}
                 disabled={disabled}
-              >
-                <ClearIcon size={14} strokeWidth={2.15} />
-              </button>
+                size={14}
+                strokeWidth={2.15}
+                allowCustomSize
+                surface="hover"
+                highlight="hover"
+              />
             ) : null}
           </div>
 

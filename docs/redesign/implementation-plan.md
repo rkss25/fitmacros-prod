@@ -552,6 +552,16 @@ This preserves the separation between reusable section/list cards and onboarding
 - Shared food icon UI belongs in `src/components/ui`; the icon registry belongs in `src/domain/foodIcons.js`.
 - The single active food icon source of truth is `docs/redesign/food-icons.md`; do not recreate separate food-icon batch, library, master-list, or implementation-rule documents.
 
+## Shared composer modal sizing and mobile snap behavior — 2026-05-18
+
+All `BottomComposer` consumers must use the shared shell as the source of truth for modal sizing. Composer sheets should keep one consistent visual height per presentation mode, regardless of whether the body has many rows, few rows, filtered search results, or empty states. Header and footer stay visible; only the middle body scrolls.
+
+On mobile and smaller viewports, the drag handle is interactive: drag down closes through the existing `onClose`, while drag up expands the sheet to the larger snap height. Desktop centered composers remain non-draggable. Do not implement drag logic inside individual composer consumers.
+
+Icon-only controls inside composer fields should reuse the shared `IconButton` interaction treatment instead of bespoke hover/press styles when the control is visually an action button.
+
+Implementation guardrail: do not change food logging behavior, macro calculations, Set Icon selection logic, template logic, Firebase/auth/billing/ads/analytics, or routing when refining shared composer sizing or drag behavior.
+
 ## Food icon batch 08 implementation checkpoint — 2026-05-18
 
 Batch 08 is the grains, beans, and plant-protein batch in the active 100-icon plan. It follows the approved individual preview-first workflow: generate the 10 icons one by one, get visual approval first, then export repo-ready assets with transparent outer backgrounds. Do not use contact sheets, multi-icon boards, or sheet-cropped artwork as production assets.

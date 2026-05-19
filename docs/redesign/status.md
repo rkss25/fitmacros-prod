@@ -1,3 +1,12 @@
+## Shared composer modal sizing and mobile snap behavior correction — 2026-05-18
+
+Status: completed in the current implementation package.
+
+- Standardized shared `BottomComposer` sheet height so Set Icon, Quick Add, History Adjustment, Auto-log settings, and consent composer surfaces no longer shrink or grow based on filtered/short content. The body remains the only scrollable middle region.
+- Extended the mobile/small-viewport sheet handle so dragging down continues to close the sheet while dragging up expands the same sheet to the larger viewport snap instead of changing route, selection, or app state.
+- Updated the Set Icon search clear action to use the shared `IconButton` interaction treatment so its hover/focus/press behavior matches the app's add/delete icon-button effect in both dark and light themes without changing the button size.
+- No picker content, food logging logic, macro calculation, Firebase, auth, billing, ads, analytics, or routing behavior changed.
+
 ## Shared composer mobile drag and mashed-potato transparency correction — 2026-05-18
 
 Status: completed in the current implementation package.

@@ -12,6 +12,8 @@ const SCROLL_END_THRESHOLD_PX = 24;
 const FOCUSED_FIELD_SCROLL_MARGIN_PX = 18;
 const DRAG_CLOSE_DISTANCE_PX = 132;
 const DRAG_CLOSE_VELOCITY_PX_PER_MS = 0.72;
+const DRAG_EXPAND_DISTANCE_PX = 52;
+const DRAG_EXPAND_VELOCITY_PX_PER_MS = -0.5;
 const FOCUSABLE_COMPOSER_FIELD_SELECTOR = [
   'input:not([type="button"]):not([type="checkbox"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="image"]):not([type="radio"]):not([type="range"]):not([type="reset"]):not([type="submit"])',
   'textarea',
@@ -42,6 +44,7 @@ export default function BottomComposer({
   const [canScrollDown, setCanScrollDown] = useState(false);
   const [dragOffset, setDragOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [sheetExpanded, setSheetExpanded] = useState(false);
   const dragStateRef = useRef(null);
   const isBottomSheet = presentation === 'bottom-sheet';
   const hasFooter = Boolean(footer);
@@ -53,6 +56,7 @@ export default function BottomComposer({
       dragStateRef.current = null;
       setDragging(false);
       setDragOffset(0);
+      setSheetExpanded(false);
     }
   }, [isBottomSheet, open]);
 
@@ -83,12 +87,20 @@ export default function BottomComposer({
 
     event.preventDefault();
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    const deltaY = Math.max(0, event.clientY - dragState.startY);
+    const signedDeltaY = event.clientY - dragState.startY;
+    const deltaY = Math.max(0, signedDeltaY);
+    const expandDistance = Math.max(0, -signedDeltaY);
     const elapsed = Math.max(1, now - dragState.lastTime);
     dragState.velocity = (event.clientY - dragState.lastY) / elapsed;
     dragState.offset = deltaY;
+    dragState.expandDistance = expandDistance;
     dragState.lastY = event.clientY;
     dragState.lastTime = now;
+
+    if (expandDistance >= DRAG_EXPAND_DISTANCE_PX) {
+      setSheetExpanded(true);
+    }
+
     setDragOffset(deltaY);
   }
 
@@ -99,6 +111,7 @@ export default function BottomComposer({
     }
 
     const shouldClose = dragState.offset >= DRAG_CLOSE_DISTANCE_PX || dragState.velocity >= DRAG_CLOSE_VELOCITY_PX_PER_MS;
+    const shouldExpand = dragState.expandDistance >= DRAG_EXPAND_DISTANCE_PX || dragState.velocity <= DRAG_EXPAND_VELOCITY_PX_PER_MS;
     dragStateRef.current = null;
     setDragging(false);
 
@@ -106,6 +119,10 @@ export default function BottomComposer({
       setDragOffset(0);
       onClose?.();
       return;
+    }
+
+    if (shouldExpand) {
+      setSheetExpanded(true);
     }
 
     setDragOffset(0);
@@ -307,11 +324,13 @@ export default function BottomComposer({
             hasFooter ? styles.sheetWithFooter : '',
             isBottomSheet ? styles.sheetBottom : styles.sheetCentered,
             dragging ? styles.sheetDragging : '',
+            sheetExpanded ? styles.sheetExpanded : '',
           ].filter(Boolean).join(' ')}
           style={{
             '--bottom-composer-sheet-width': isBottomSheet
               ? `min(calc(100vw - 20px), ${width})`
               : `min(calc(100vw - 28px), ${width})`,
+            '--bottom-composer-sheet-height': resolveSheetHeight({ isBottomSheet, sheetExpanded }),
             '--bottom-composer-sheet-max-height': resolveSheetMaxHeight({ isBottomSheet, variant, hasFooter }),
             '--bottom-composer-drag-offset': isBottomSheet ? `${dragOffset}px` : '0px',
           }}
@@ -323,7 +342,7 @@ export default function BottomComposer({
               onPointerMove={handleDragMove}
               onPointerUp={handleDragEnd}
               onPointerCancel={handleDragCancel}
-              aria-label="Drag down to close"
+              aria-label="Drag up to expand or drag down to close"
             >
               <div className={styles.handle} />
             </div>
@@ -365,6 +384,18 @@ export default function BottomComposer({
   }
 
   return createPortal(composer, document.body);
+}
+
+function resolveSheetHeight({ isBottomSheet, sheetExpanded }) {
+  if (isBottomSheet && sheetExpanded) {
+    return 'calc(var(--visual-viewport-height) - 20px)';
+  }
+
+  if (isBottomSheet) {
+    return 'min(76svh, calc(var(--visual-viewport-height) - 20px))';
+  }
+
+  return 'min(76vh, calc(var(--visual-viewport-height) - 28px))';
 }
 
 function resolveSheetMaxHeight({ isBottomSheet, variant, hasFooter }) {

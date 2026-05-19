@@ -54,10 +54,19 @@
   box-shadow: var(--shadow-md);
   background: var(--bottom-composer-surface, var(--surface-elevated-solid, var(--surface-elevated)));
   width: var(--bottom-composer-sheet-width);
+  height: min(
+    var(--bottom-composer-sheet-height),
+    var(--bottom-composer-sheet-max-height),
+    calc(100% - var(--bottom-composer-rail-block-gap, 0px))
+  );
   max-height: min(
     var(--bottom-composer-sheet-max-height),
     calc(100% - var(--bottom-composer-rail-block-gap, 0px))
   );
+}
+
+.sheetExpanded {
+  --bottom-composer-active-snap: expanded;
 }
 
 .sheetBottom {
