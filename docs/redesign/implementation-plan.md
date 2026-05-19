@@ -562,6 +562,14 @@ Icon-only controls inside composer fields should reuse the shared `IconButton` i
 
 Implementation guardrail: do not change food logging behavior, macro calculations, Set Icon selection logic, template logic, Firebase/auth/billing/ads/analytics, or routing when refining shared composer sizing or drag behavior.
 
+## Shared composer continuous resize standard — 2026-05-18
+
+The shared `BottomComposer` owns draggable composer resizing for both desktop centered modals and mobile bottom sheets. Dragging the handle must resize the composer continuously with the pointer movement, not snap between only collapsed and expanded states. Dragging down past the close threshold should close through the existing `onClose` handler. Dragging up should increase height only within the shared maximum viewport limit.
+
+All composer windows should start from the same shared default height and width unless a future change explicitly introduces a new shared size token. Content changes inside a composer, such as filtering Set Icon search results, must not shrink the modal shell; only the middle body section should scroll.
+
+Implementation guardrail: resizing behavior belongs in `BottomComposer` and its CSS module. Do not duplicate drag logic in screen-specific composers, and do not alter food logging, macro calculations, Set Icon selection, Firebase/auth/billing/ads/analytics, or routing when adjusting this shell behavior.
+
 ## Food icon batch 08 implementation checkpoint — 2026-05-18
 
 Batch 08 is the grains, beans, and plant-protein batch in the active 100-icon plan. It follows the approved individual preview-first workflow: generate the 10 icons one by one, get visual approval first, then export repo-ready assets with transparent outer backgrounds. Do not use contact sheets, multi-icon boards, or sheet-cropped artwork as production assets.

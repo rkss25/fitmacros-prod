@@ -1,3 +1,13 @@
+## Shared composer continuous resize drag — 2026-05-18
+
+Status: completed in the current implementation package.
+
+- Updated the shared `BottomComposer` drag handle so both desktop centered composers and mobile bottom sheets can be resized continuously by dragging, instead of snapping only between preset states.
+- Kept one shared default composer height across variants so Set Icon and other composer popups do not shrink when their internal content changes, such as after filtering search results.
+- Added shared minimum and maximum height limits so composers cannot be resized too small or beyond the visible viewport.
+- Preserved drag-down-to-close through the existing `onClose` path once the downward drag passes the close threshold or downward velocity threshold.
+- No picker contents, icon registry, icon assets, composer business logic, food logging logic, macro calculation, Firebase, auth, billing, ads, analytics, or routing behavior changed.
+
 ## Shared composer modal sizing and mobile snap behavior correction — 2026-05-18
 
 Status: completed in the current implementation package.

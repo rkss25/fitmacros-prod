@@ -48,32 +48,30 @@
   pointer-events: auto;
   min-height: 0;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   overflow: hidden;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
   background: var(--bottom-composer-surface, var(--surface-elevated-solid, var(--surface-elevated)));
   width: var(--bottom-composer-sheet-width);
-  height: min(
+  height: clamp(
+    var(--bottom-composer-sheet-min-height),
     var(--bottom-composer-sheet-height),
-    var(--bottom-composer-sheet-max-height),
-    calc(100% - var(--bottom-composer-rail-block-gap, 0px))
+    min(var(--bottom-composer-sheet-max-height), calc(100% - var(--bottom-composer-rail-block-gap, 0px)))
   );
   max-height: min(
     var(--bottom-composer-sheet-max-height),
     calc(100% - var(--bottom-composer-rail-block-gap, 0px))
   );
-}
-
-.sheetExpanded {
-  --bottom-composer-active-snap: expanded;
+  min-height: min(
+    var(--bottom-composer-sheet-min-height),
+    calc(100% - var(--bottom-composer-rail-block-gap, 0px))
+  );
+  transition: height 120ms ease;
 }
 
 .sheetBottom {
   align-self: end;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  transform: translateY(var(--bottom-composer-drag-offset, 0px));
-  transition: transform 180ms ease;
 }
 
 .sheetDragging {
