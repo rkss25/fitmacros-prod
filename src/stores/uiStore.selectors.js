@@ -79,6 +79,22 @@ export function useTheme() {
   return useUiStore((state) => state.theme);
 }
 
+export function useMoreOverlayOpen() {
+  return useUiStore((state) => Boolean(state.moreOverlayOpen));
+}
+
+export function useOpenMoreOverlayAction() {
+  return useUiStore((state) => state.openMoreOverlay);
+}
+
+export function useCloseMoreOverlayAction() {
+  return useUiStore((state) => state.closeMoreOverlay);
+}
+
+export function useToggleMoreOverlayAction() {
+  return useUiStore((state) => state.toggleMoreOverlay);
+}
+
 export function useOpenMoreContextScreenAction() {
   return useUiStore((state) => state.openMoreContextScreen);
 }

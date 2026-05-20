@@ -28,7 +28,6 @@ export const appRouteByTab = {
   history: '/history',
   quickLog: '/quick-log',
   insights: '/insights',
-  more: '/more',
   templates: '/meals',
   profile: '/profile',
   premium: '/premium',

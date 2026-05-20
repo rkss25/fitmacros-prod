@@ -1,0 +1,219 @@
+import {
+  Activity,
+  BookOpen,
+  ChevronRight,
+  CircleHelp,
+  Crown,
+  FileText,
+  Gauge,
+  Info,
+  LifeBuoy,
+  LogOut,
+  Mail,
+  Map,
+  MessageSquare,
+  Moon,
+  Scale,
+  Shield,
+  Sparkles,
+  Sun,
+  Trash2,
+  UserRound,
+  Wrench,
+  Zap,
+} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+
+import ConsentPreferencesSheet from '../../components/consent/ConsentPreferencesSheet';
+import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
+import { featureKeys } from '../../domain/features';
+import { reportError } from '../../lib/observability/errorReporter';
+import { useAuthStore } from '../../stores/authStore';
+import { useFeatureAllowed } from '../../stores/billingStore.selectors';
+import { useSavedProfile } from '../../stores/profileStore.selectors';
+import {
+  useCloseMoreOverlayAction,
+  useMoreOverlayOpen,
+  useOpenMoreContextScreenAction,
+  useSetActiveTabAction,
+  useTheme,
+  useToggleThemeAction,
+} from '../../stores/uiStore.selectors';
+
+import styles from './MoreOverlay.module.css';
+
+const rowIconProps = { size: 15, strokeWidth: 2.1 };
+
+function getInitials(value = '') {
+  const parts = String(value || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  if (!parts.length) return 'FM';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] || ''}${parts[parts.length - 1][0] || ''}`.toUpperCase();
+}
+
+export default function MoreOverlay() {
+  const [consentPreferencesOpen, setConsentPreferencesOpen] = useState(false);
+  const open = useMoreOverlayOpen();
+  const closeMoreOverlay = useCloseMoreOverlayAction();
+  const setActiveTab = useSetActiveTabAction();
+  const openMoreContextScreen = useOpenMoreContextScreenAction();
+  const theme = useTheme();
+  const toggleTheme = useToggleThemeAction();
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
+  const savedProfile = useSavedProfile();
+  const hasSimulatorAccess = useFeatureAllowed(featureKeys.simulator);
+  const { openPremiumPrompt, premiumPromptModal } = usePremiumPrompt('more');
+
+  const displayName = useMemo(() => {
+    return (
+      String(savedProfile?.displayName || '').trim() ||
+      String(user?.displayName || '').trim() ||
+      String(user?.email || '').trim() ||
+      'Your profile'
+    );
+  }, [savedProfile?.displayName, user?.displayName, user?.email]);
+
+  const avatarUrl = String(savedProfile?.photoURL || user?.photoURL || '').trim();
+  const initials = getInitials(displayName);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        closeMoreOverlay();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [closeMoreOverlay, open]);
+
+  if (!open) {
+    return null;
+  }
+
+  function navigateToTab(tabKey) {
+    closeMoreOverlay();
+    setActiveTab(tabKey);
+  }
+
+  function navigateToMoreScreen(screenKey) {
+    closeMoreOverlay();
+    openMoreContextScreen(screenKey);
+  }
+
+  async function handleSignOut() {
+    closeMoreOverlay();
+    try {
+      await logout();
+    } catch (error) {
+      reportError(error, { area: 'auth', action: 'more_sign_out' });
+    }
+  }
+
+  function handleSimulator() {
+    if (hasSimulatorAccess) {
+      navigateToTab('projectionSimulator');
+      return;
+    }
+
+    closeMoreOverlay();
+    openPremiumPrompt(featureKeys.simulator);
+  }
+
+  return (
+    <div className={styles.root} aria-label="More navigation">
+      <button
+        type="button"
+        className={styles.backdrop}
+        onClick={closeMoreOverlay}
+        aria-label="Close more menu"
+      />
+
+      <aside className={styles.panel} role="dialog" aria-modal="false" aria-label="More navigation menu">
+        <div className={styles.scrollBody}>
+          <button
+            type="button"
+            data-no-press="true"
+            className={styles.profileCard}
+            onClick={() => navigateToTab('profile')}
+          >
+            <span className={styles.avatar} aria-hidden="true">
+              {avatarUrl ? <img src={avatarUrl} alt="" /> : <span>{initials}</span>}
+            </span>
+            <span className={styles.profileCopy}>
+              <span className={styles.profileName}>{displayName}</span>
+              <span className={styles.profileHint}>View profile</span>
+            </span>
+            <ChevronRight size={15} strokeWidth={2.1} aria-hidden="true" />
+          </button>
+
+          <div className={styles.list}>
+            <MenuRow
+              icon={hasSimulatorAccess ? <Gauge {...rowIconProps} /> : <Crown {...rowIconProps} color="#D4AF37" />}
+              label="Simulator"
+              premium={!hasSimulatorAccess}
+              onClick={handleSimulator}
+            />
+            <MenuRow
+              icon={theme === 'dark' ? <Sun {...rowIconProps} /> : <Moon {...rowIconProps} />}
+              label={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+              onClick={toggleTheme}
+            />
+            <MenuRow icon={<Zap {...rowIconProps} />} label="Features" onClick={() => navigateToMoreScreen('features')} />
+            <MenuRow icon={<Scale {...rowIconProps} />} label="Pricing" onClick={() => navigateToMoreScreen('pricing')} />
+            <MenuRow icon={<BookOpen {...rowIconProps} />} label="Articles" onClick={() => navigateToMoreScreen('articles')} />
+            <MenuRow icon={<Map {...rowIconProps} />} label="Roadmap" onClick={() => navigateToMoreScreen('roadmap')} />
+            <MenuRow icon={<LifeBuoy {...rowIconProps} />} label="Support Center" onClick={() => navigateToMoreScreen('support')} />
+            <MenuRow icon={<CircleHelp {...rowIconProps} />} label="FAQ" onClick={() => navigateToMoreScreen('faq')} />
+            <MenuRow icon={<Wrench {...rowIconProps} />} label="Troubleshooting" onClick={() => navigateToMoreScreen('troubleshooting')} />
+            <MenuRow icon={<Activity {...rowIconProps} />} label="Status" onClick={() => navigateToMoreScreen('status')} />
+            <MenuRow icon={<Info {...rowIconProps} />} label="About" onClick={() => navigateToMoreScreen('about')} />
+            <MenuRow icon={<Mail {...rowIconProps} />} label="Contact" onClick={() => navigateToMoreScreen('contact')} />
+            <MenuRow icon={<MessageSquare {...rowIconProps} />} label="Feedback" onClick={() => navigateToMoreScreen('feedback')} />
+            <MenuRow icon={<Sparkles {...rowIconProps} />} label="Careers" onClick={() => navigateToMoreScreen('careers')} />
+            <MenuRow icon={<FileText {...rowIconProps} />} label="Terms of Service" onClick={() => navigateToMoreScreen('terms')} />
+            <MenuRow icon={<Shield {...rowIconProps} />} label="Privacy Policy" onClick={() => navigateToMoreScreen('privacy')} />
+            <MenuRow icon={<Shield {...rowIconProps} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
+            <MenuRow icon={<Trash2 {...rowIconProps} />} label="Delete Account" onClick={() => navigateToMoreScreen('delete-account')} hideDivider />
+          </div>
+
+          <button type="button" onClick={handleSignOut} data-no-press="true" className={styles.signOutButton}>
+            <LogOut {...rowIconProps} />
+            <span>Sign out</span>
+          </button>
+        </div>
+      </aside>
+
+      {premiumPromptModal}
+      <ConsentPreferencesSheet
+        open={consentPreferencesOpen}
+        onClose={() => setConsentPreferencesOpen(false)}
+      />
+    </div>
+  );
+}
+
+function MenuRow({ icon, label, onClick, hideDivider = false, premium = false }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      data-no-press="true"
+      className={[styles.row, hideDivider ? styles.rowNoDivider : ''].filter(Boolean).join(' ')}
+    >
+      <span className={styles.iconWrap}>{icon}</span>
+      <span className={styles.labelWrap}>
+        <span className={styles.label}>{label}</span>
+        {premium ? <span className={styles.premiumTag}>Premium</span> : null}
+      </span>
+      <ChevronRight size={15} strokeWidth={2.1} aria-hidden="true" />
+    </button>
+  );
+}

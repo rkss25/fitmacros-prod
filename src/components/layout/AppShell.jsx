@@ -3,6 +3,7 @@ import { Suspense, lazy, useEffect, useMemo } from 'react';
 import TopNav from './TopNav';
 import BottomNav from './BottomNav';
 import ContentFrame from './ContentFrame';
+import MoreOverlay from '../../features/more/MoreOverlay';
 import styles from './AppShell.module.css';
 import { reportError } from '../../lib/observability/errorReporter';
 import {
@@ -151,6 +152,8 @@ export default function AppShell({ forcedTab = null, pathname = null }) {
           <ActiveScreen key={resolvedTab} />
         </Suspense>
       </ContentFrame>
+
+      <MoreOverlay />
 
       <BottomNav />
     </div>

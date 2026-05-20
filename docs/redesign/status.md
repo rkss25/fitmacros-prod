@@ -1421,3 +1421,20 @@ Status: Implemented as a focused Quick Log/navigation refinement.
 - Removed Meals from the More menu to avoid duplicate navigation.
 - Updated template menu auto-log affordances to use the shared app auto-log icon.
 
+
+## More navigation overlay batch 1 — 2026-05-20
+
+Status: Implemented as the first More-navigation overlay pass after clarifying that More should no longer behave like a standalone page/menu screen.
+
+- Top-left menu now toggles a dedicated `MoreOverlay` without replacing the current protected screen.
+- The More overlay sits between the top nav and bottom nav, blurs/dims the current screen behind it, and scrolls internally.
+- The overlay uses a compact menu-row treatment and no longer uses the shared composer/bottom-sheet pattern.
+- The first overlay item is a separate profile card with avatar/initials, display name, and a `View profile` hint instead of a plain `Profile` row.
+- More menu items remain ungrouped and follow the existing item set, with Meals excluded because it is already a bottom-nav destination.
+- More context pages such as About, FAQ, Terms, Privacy, and Articles remain available after selecting those menu items, while the base `/more` protected route was removed.
+- Returning from a More context page now restores the previous protected tab when available.
+
+Risk notes:
+
+- Scope intentionally stayed within More overlay/navigation behavior, route cleanup for the removed base More page, and route/analytics tests.
+- No curated meal data/icons, Firebase rules, auth, billing, ads, macro calculation logic, favorite persistence, or auto-log business logic changed.

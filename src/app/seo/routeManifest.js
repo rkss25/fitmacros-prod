@@ -279,7 +279,6 @@ export const seoRouteManifest = [
   createProtectedRoute({ path: '/history', title: 'History', appTab: 'history' }),
   createProtectedRoute({ path: '/quick-log', title: 'Quick log', appTab: 'quickLog' }),
   createProtectedRoute({ path: '/insights', title: 'Insights', appTab: 'insights' }),
-  createProtectedRoute({ path: '/more', title: 'More', appTab: 'more' }),
   createProtectedRoute({ path: '/profile', title: 'Profile', appTab: 'profile' }),
   createProtectedRoute({ path: '/premium', title: 'Premium', appTab: 'premium' }),
   createProtectedRoute({ path: '/notifications', title: 'Notifications', appTab: 'notifications' }),

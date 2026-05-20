@@ -8,7 +8,6 @@ describe('getRouteAnalyticsEventForPath', () => {
     expect(getRouteAnalyticsEventForPath('/login')).toBe(analyticsEvents.loginViewed);
     expect(getRouteAnalyticsEventForPath('/today')).toBe(analyticsEvents.dashboardViewed);
     expect(getRouteAnalyticsEventForPath('/quick-log')).toBe(analyticsEvents.quickLogOpened);
-    expect(getRouteAnalyticsEventForPath('/more')).toBe(analyticsEvents.moreOpened);
     expect(getRouteAnalyticsEventForPath('/meals')).toBe(analyticsEvents.templatesViewed);
     expect(getRouteAnalyticsEventForPath('/profile')).toBe(analyticsEvents.profileViewed);
     expect(getRouteAnalyticsEventForPath('/notifications')).toBe(analyticsEvents.notificationsViewed);
@@ -21,5 +20,6 @@ describe('getRouteAnalyticsEventForPath', () => {
     expect(getRouteAnalyticsEventForPath('/insights')).toBeNull();
     expect(getRouteAnalyticsEventForPath('/premium')).toBeNull();
     expect(getRouteAnalyticsEventForPath('/about')).toBeNull();
+    expect(getRouteAnalyticsEventForPath('/more')).toBeNull();
   });
 });

@@ -1,22 +1,29 @@
 import { Bell, Menu } from 'lucide-react';
 
 import IconButton from '../ui/IconButton';
-import { useSetActiveTabAction } from '../../stores/uiStore.selectors';
+import {
+  useMoreOverlayOpen,
+  useSetActiveTabAction,
+  useToggleMoreOverlayAction,
+} from '../../stores/uiStore.selectors';
 
 import styles from './TopNav.module.css';
 
 
 export default function TopNav() {
+  const moreOverlayOpen = useMoreOverlayOpen();
   const setActiveTab = useSetActiveTabAction();
+  const toggleMoreOverlay = useToggleMoreOverlayAction();
 
   return (
     <header className={["fitmacros-top-nav", styles.header].join(' ')} aria-label="App header">
       <div className={styles.inner}>
         <IconButton
           icon={Menu}
-          onClick={() => setActiveTab('more')}
-          title="Open more"
-          aria-label="Open more"
+          onClick={toggleMoreOverlay}
+          title={moreOverlayOpen ? 'Close more' : 'Open more'}
+          aria-label={moreOverlayOpen ? 'Close more' : 'Open more'}
+          aria-pressed={moreOverlayOpen}
           size={22}
           strokeWidth={2.25}
           allowCustomSize

@@ -1,5 +1,9 @@
 import { resolveMoreContextForTab } from './uiStore.helpers';
 
+function getMoreReturnTab(state) {
+  return state.activeTab && state.activeTab !== 'more' ? state.activeTab : state.moreReturnTab || 'dashboard';
+}
+
 export function createUiNavigationActions(set) {
   return {
     setActiveTab: (tab) =>
@@ -20,16 +24,42 @@ export function createUiNavigationActions(set) {
         return {
           activeTab: nextTab,
           moreContextScreen: nextMoreContextScreen,
+          moreReturnTab: nextTab === 'more' ? state.moreReturnTab : null,
+          moreOverlayOpen: false,
         };
       }),
+
+    openMoreOverlay: () =>
+      set((state) => {
+        if (state.moreOverlayOpen) {
+          return state;
+        }
+
+        return { moreOverlayOpen: true };
+      }),
+
+    closeMoreOverlay: () =>
+      set((state) => {
+        if (!state.moreOverlayOpen) {
+          return state;
+        }
+
+        return { moreOverlayOpen: false };
+      }),
+
+    toggleMoreOverlay: () =>
+      set((state) => ({ moreOverlayOpen: !state.moreOverlayOpen })),
 
     openMoreContextScreen: (screenKey) =>
       set((state) => {
         const nextScreen = screenKey || null;
+        const nextReturnTab = getMoreReturnTab(state);
 
         if (
           state.activeTab === 'more' &&
-          state.moreContextScreen === nextScreen
+          state.moreContextScreen === nextScreen &&
+          state.moreReturnTab === nextReturnTab &&
+          !state.moreOverlayOpen
         ) {
           return state;
         }
@@ -37,6 +67,8 @@ export function createUiNavigationActions(set) {
         return {
           activeTab: 'more',
           moreContextScreen: nextScreen,
+          moreReturnTab: nextReturnTab,
+          moreOverlayOpen: false,
         };
       }),
 
@@ -52,11 +84,18 @@ export function createUiNavigationActions(set) {
 
     resetMoreContextScreen: () =>
       set((state) => {
-        if (state.moreContextScreen == null) {
+        if (state.moreContextScreen == null && state.activeTab !== 'more') {
           return state;
         }
 
-        return { moreContextScreen: null };
+        const returnTab = state.moreReturnTab || 'dashboard';
+
+        return {
+          activeTab: returnTab,
+          moreContextScreen: null,
+          moreReturnTab: null,
+          moreOverlayOpen: false,
+        };
       }),
 
     resetPublicScreen: () =>

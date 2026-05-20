@@ -284,6 +284,8 @@ export function buildInitialUiState() {
   return {
     activeTab: 'dashboard',
     moreContextScreen: null,
+    moreReturnTab: null,
+    moreOverlayOpen: false,
     publicScreen: null,
     theme: getInitialTheme(),
     dashboardLogExpanded: getInitialDashboardLogExpanded(),
