@@ -1,8 +1,7 @@
 import { CalendarDays, Infinity as InfinityIcon, Repeat2 } from 'lucide-react';
 import CheckboxField from '../../../components/ui/CheckboxField';
 import CompactDayOfWeekSelector from '../../../components/ui/CompactDayOfWeekSelector';
-import FoodIconBadge from '../../../components/ui/FoodIconBadge';
-import MacroSplitPreview from '../../../components/ui/MacroSplitPreview';
+import ComposerFoodSummary from '../../../components/ui/ComposerFoodSummary';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
 import { getTodayKey } from '../../../lib/utils/date';
 import { RECURRING_DAY_OPTIONS } from '../lib/recurringTemplateConfig';
@@ -34,28 +33,15 @@ export default function RecurringTemplateSettingsCard({
 
   return (
     <div className={styles.card}>
-      <div className={styles.heroCard}>
-        <FoodIconBadge
-          foodIconId={template.foodIconId || ''}
-          category={template.category || ''}
-          label={template.name ? `${template.name} icon` : 'Template food icon'}
-          presentation="bare"
-          size="sm"
-          className={styles.heroFoodIcon}
-          imageLoading="eager"
-        />
-
-        <div className={styles.heroPreview}>
-          <div className={styles.heroName}>{template.name}</div>
-          <MacroSplitPreview
-            form={template}
-            title="Macro Split"
-            subtitle={`${Number(template.kcal || 0)} kcal from this saved food`}
-            variant="details"
-            kcal={Number(template.kcal || 0)}
-          />
-        </div>
-      </div>
+      <ComposerFoodSummary
+        form={template}
+        kcal={Number(template.kcal || 0)}
+        foodIconId={template.foodIconId || ''}
+        category={template.category || ''}
+        foodIconLabel={template.name ? `${template.name} icon` : 'Template food icon'}
+        showFoodIconPicker={false}
+        macroSubtitle={`${Number(template.kcal || 0)} kcal from this saved food`}
+      />
 
       <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>

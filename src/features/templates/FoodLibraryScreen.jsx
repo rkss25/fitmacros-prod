@@ -205,6 +205,21 @@ export default function FoodLibraryScreen() {
     showFeedbackToast({ variant: 'error', message: text });
   }
 
+  function resetMenuActionState() {
+    setMenuActionTemplateId('');
+    setMenuActionKind('idle');
+    setMenuActionState('idle');
+  }
+
+  function finishMenuAction({ state, variant, message, delay = 320, afterReset }) {
+    setMenuActionState(state);
+    window.setTimeout(() => {
+      afterReset?.();
+      resetMenuActionState();
+      resolveFeedback({ variant, message });
+    }, delay);
+  }
+
   function updateField(key, value) {
     setForm((previous) => ({ ...previous, [key]: value }));
   }
@@ -389,23 +404,16 @@ export default function FoodLibraryScreen() {
     );
 
     if (created) {
-      setMenuActionState('success');
-      window.setTimeout(() => {
-        setMenuActionTemplateId('');
-        setMenuActionKind('idle');
-        setMenuActionState('idle');
-        resolveFeedback({
-          variant: 'success',
-          message: 'Food logged',
-        });
-      }, 320);
+      finishMenuAction({
+        state: 'success',
+        variant: 'success',
+        message: 'Food logged',
+      });
       return;
     }
 
-    setMenuActionTemplateId('');
-    setMenuActionKind('idle');
-    setMenuActionState('idle');
-    resolveFeedback({
+    finishMenuAction({
+      state: 'error',
       variant: 'error',
       message: 'Log failed',
     });
@@ -440,31 +448,30 @@ export default function FoodLibraryScreen() {
     );
 
     if (!updated) {
+      const message =
+        selectTemplateError() ||
+        'Unable to update this favorite right now. Please try again.';
+
       if (animateMenu) {
-        setMenuActionTemplateId('');
-        setMenuActionKind('idle');
-        setMenuActionState('idle');
+        finishMenuAction({
+          state: 'error',
+          variant: 'error',
+          message,
+        });
+        return;
       }
-      resolveFeedback({
-        variant: 'error',
-        message:
-          selectTemplateError() ||
-          'Unable to update this favorite right now. Please try again.',
-      });
+
+      resolveFeedback({ variant: 'error', message });
       return;
     }
 
     if (animateMenu) {
-      setMenuActionState('success');
-      window.setTimeout(() => {
-        setMenuActionTemplateId('');
-        setMenuActionKind('idle');
-        setMenuActionState('idle');
-        resolveFeedback({
-          variant: 'success',
-          message: nextFavorite ? 'Added to Favorites' : 'Removed from Favorites',
-        });
-      }, 260);
+      finishMenuAction({
+        state: 'success',
+        variant: 'success',
+        message: nextFavorite ? 'Added to Favorites' : 'Removed from Favorites',
+        delay: 260,
+      });
       return;
     }
 
@@ -509,15 +516,13 @@ export default function FoodLibraryScreen() {
     const removed = await removeTemplate(user?.uid, templateId);
 
     if (!removed) {
-      deleteAction.fail();
-      setMenuActionTemplateId('');
-      setMenuActionKind('idle');
-      setMenuActionState('idle');
-      resolveFeedback({
+      finishMenuAction({
+        state: 'error',
         variant: 'error',
         message:
           selectTemplateError() ||
           'Unable to remove this template right now. Please try again.',
+        afterReset: deleteAction.fail,
       });
       return;
     }
@@ -528,9 +533,7 @@ export default function FoodLibraryScreen() {
 
     setMenuActionState('success');
     deleteAction.succeed(() => {
-      setMenuActionTemplateId('');
-      setMenuActionKind('idle');
-      setMenuActionState('idle');
+      resetMenuActionState();
       resolveFeedback({
         variant: 'success',
         message: 'Template deleted',

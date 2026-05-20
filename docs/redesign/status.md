@@ -1347,3 +1347,18 @@ Risk notes:
 
 - Scope intentionally stayed within Meals Template, shared composer, shared helper-label behavior, auto-log setup card styling, and template action-menu compactness.
 - No Firebase rules, icon assets, auth, billing, ads, analytics, routing, template persistence shape, auto-log business logic, or macro calculation logic changed.
+
+## Shared composer summary and template action feedback correction — 2026-05-20
+
+Status: Implemented as a focused correction after comparing the Auto-log setup sheet against the Meal Composer sheet in a small mobile viewport.
+
+- Meal Composer and Auto-log setup now share the same `ComposerFoodSummary` component for the upper icon + macro split summary, removing the previous screen-specific Auto-log hero layout.
+- Meal Composer field groups now use clear section labels for Details and Macros, matching the section-label structure used by Auto-log Status and Schedule while leaving the optional Log now / Recommended row unlabelled.
+- Template menu-trigger async feedback now uses the shared icon-action sequence: menu icon, spinner while working, green CTA check on success, and red CTA X on failure.
+- Template log/favorite/delete failures now keep the menu trigger in an error state briefly before resetting, instead of snapping straight back to idle.
+- Auto-log Status and Schedule section spacing remains compact and consistent with the shared composer section-card surface direction.
+
+Risk notes:
+
+- Scope intentionally stayed within shared composer summary UI, Meal Composer section grouping, Auto-log setup layout, and Meals Template menu-trigger feedback.
+- No Firebase rules, icon assets, auth, billing, ads, analytics, routing, template persistence shape, auto-log business logic, or macro calculation logic changed.

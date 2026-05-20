@@ -1,7 +1,8 @@
+import { Beef, ClipboardList } from 'lucide-react';
+
 import CheckboxField from './CheckboxField';
 import ComposerActionBar from './ComposerActionBar';
-import MacroSplitPreview from './MacroSplitPreview';
-import FoodIconPickerField from './FoodIconPickerField';
+import ComposerFoodSummary from './ComposerFoodSummary';
 import {
   sharedSelectControlClassName,
   sharedTextEntryControlClassName,
@@ -44,26 +45,20 @@ export default function MealComposerForm({
       <div className={styles.fields}>
         {description ? <p className={styles.descriptionText}>{description}</p> : null}
 
-        <div className={styles.identitySummaryRow}>
-          {showFoodIconPicker ? (
-            <FoodIconPickerField
-              value={form.foodIconId || ''}
-              category={form.category}
-              onChange={(value) => onFieldChange('foodIconId', value)}
-              disabled={disabled}
-            />
-          ) : null}
-
-          <MacroSplitPreview
-            form={form}
-            title="Macro Split"
-            subtitle={`${recommendedCalories} kcal from entered macros`}
-            variant="details"
-            kcal={Number(form.kcal || recommendedCalories || 0)}
-          />
-        </div>
+        <ComposerFoodSummary
+          form={form}
+          kcal={Number(form.kcal || recommendedCalories || 0)}
+          foodIconId={form.foodIconId || ''}
+          category={form.category}
+          onFoodIconChange={(value) => onFieldChange('foodIconId', value)}
+          disabled={disabled}
+          showFoodIconPicker={showFoodIconPicker}
+          macroSubtitle={`${recommendedCalories} kcal from entered macros`}
+        />
 
         <div className={styles.sectionCard}>
+          <SectionHeader icon={ClipboardList} title="Details" />
+
           <FieldBlock label="Name">
             <input
               className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
@@ -109,6 +104,8 @@ export default function MealComposerForm({
         </div>
 
         <div className={styles.sectionCard}>
+          <SectionHeader icon={Beef} title="Macros" />
+
           <div className={styles.twoColumn}>
             <FieldBlock label="Protein">
               <input
@@ -205,6 +202,18 @@ export default function MealComposerForm({
           confirmState={submitState}
         />
       ) : null}
+    </div>
+  );
+}
+
+
+function SectionHeader({ icon: Icon, title }) {
+  return (
+    <div className={styles.sectionHeader}>
+      <div className={styles.sectionTitleWrap}>
+        <Icon size={15} strokeWidth={2.2} />
+        <span>{title}</span>
+      </div>
     </div>
   );
 }

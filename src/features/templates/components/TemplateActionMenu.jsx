@@ -17,6 +17,7 @@ export default function TemplateActionMenu({
   triggerState = 'idle',
   triggerLoadingTitle = 'Working…',
   triggerSuccessTitle = 'Done',
+  triggerErrorTitle = 'Failed',
   disabled = false,
 }) {
   const templateName = template?.name || 'template';
@@ -54,12 +55,14 @@ export default function TemplateActionMenu({
             idleTitle={title}
             loadingTitle={triggerLoadingTitle}
             successTitle={triggerSuccessTitle}
+            errorTitle={triggerErrorTitle}
             size={16}
             strokeWidth={2.15}
             variant="round"
             surface="always"
-            highlight="always"
+            highlight="hover"
             loadingHighlight
+            resultFeedback="solid"
           />
         )
       }

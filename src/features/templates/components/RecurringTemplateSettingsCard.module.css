@@ -1,9 +1,8 @@
 .card {
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
 
-.heroCard,
 .sectionCard {
   border-radius: var(--radius-md);
   background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
@@ -11,42 +10,9 @@
   box-shadow: none;
 }
 
-.heroCard {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 24px;
-  align-items: center;
-  min-width: 0;
-  padding: 20px 18px;
-}
-
-.heroFoodIcon {
-  width: 42px;
-  height: 42px;
-  justify-self: center;
-}
-
-.heroPreview {
-  min-width: 0;
-  display: grid;
-  gap: 12px;
-}
-
-.heroName {
-  margin: 0;
-  color: var(--text-primary);
-  font-size: var(--type-size-app-section-title);
-  line-height: var(--type-line-height-app-section-title);
-  font-weight: var(--type-weight-app-section-title);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .sectionCard {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   padding: 16px;
 }
 
@@ -181,11 +147,6 @@
 @media (max-width: 420px) {
   .card {
     gap: 10px;
-  }
-
-  .heroCard {
-    gap: 14px;
-    padding: 18px 14px;
   }
 
   .sectionCard {

@@ -90,6 +90,7 @@ export default function TemplateLibrarySection({
                     triggerState={menuActionTemplateId === template.id ? menuActionState : 'idle'}
                     triggerLoadingTitle={getMenuTriggerLoadingTitle(menuActionKind)}
                     triggerSuccessTitle={getMenuTriggerSuccessTitle(menuActionKind)}
+                    triggerErrorTitle={getMenuTriggerErrorTitle(menuActionKind)}
                     disabled={Boolean(menuActionTemplateId && menuActionTemplateId !== template.id)}
                     onLog={() => onLog(template)}
                     onFavorite={() => onFavorite(template)}
@@ -117,6 +118,19 @@ function getMenuTriggerLoadingTitle(actionKind) {
   }
 
   return 'Logging…';
+}
+
+
+function getMenuTriggerErrorTitle(actionKind) {
+  if (actionKind === 'delete') {
+    return 'Delete failed';
+  }
+
+  if (actionKind === 'favorite') {
+    return 'Favorite failed';
+  }
+
+  return 'Log failed';
 }
 
 function getMenuTriggerSuccessTitle(actionKind) {
