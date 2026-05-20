@@ -114,7 +114,7 @@ export default function RecurringTemplateSettingsCard({
           <label className={styles.fieldLabel}>Days of Week</label>
           <CompactDayOfWeekSelector
             options={RECURRING_DAY_OPTIONS}
-            values={form.daysOfWeek}
+            values={form.enabled ? form.daysOfWeek : []}
             onToggle={(value) => onFieldChange('toggleDay', value)}
             disabled={disabled || !form.enabled}
           />

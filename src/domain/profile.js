@@ -124,6 +124,7 @@ export function normalizeProfileInput(profile = {}) {
   );
 
   return {
+    displayName: normalizeText(profile.displayName).slice(0, 120),
     dateOfBirth: normalizeDateOfBirthValue(profile.dateOfBirth),
     sex: normalizeSexValue(profile.sex),
     heightCm: roundToTwoDecimals(toFiniteNumber(profile.heightCm)),
@@ -203,7 +204,7 @@ export function sanitizeProfileForWrite(profile = {}) {
 
   const normalizedProfile = validation.normalizedProfile;
 
-  return {
+  const sanitizedProfile = {
     dateOfBirth: normalizedProfile.dateOfBirth,
     sex: normalizedProfile.sex,
     heightCm: clampNumber(
@@ -234,6 +235,12 @@ export function sanitizeProfileForWrite(profile = {}) {
       PROFILE_LIMITS.maxWeightKg
     ),
   };
+
+  if (normalizedProfile.displayName) {
+    sanitizedProfile.displayName = normalizedProfile.displayName;
+  }
+
+  return sanitizedProfile;
 }
 
 

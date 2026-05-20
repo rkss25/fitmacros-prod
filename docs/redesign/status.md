@@ -1486,3 +1486,16 @@ Risk notes:
 
 - Scope stayed limited to More overlay layout/behavior, shared action menu structure, shared top-gap token, and this status note.
 - No curated meal data/icons, Firebase rules, auth, billing, ads, macro calculation logic, favorite persistence, or auto-log business logic changed.
+
+### 2026-05-20 — More overlay scroll/name correction and auto-log disabled-day fix
+
+- Restored the More overlay wide-screen height behavior so it sizes to its full content when the viewport has enough room instead of forcing a clipped half-height panel.
+- Kept the clickable down-arrow affordance, but it now only appears when the More menu content is actually clipped and can scroll further down.
+- More profile greeting now depends on the onboarding profile display name stored in the user profile block (`Hi <name>!`) and does not fall back to the Google account display name for the greeting.
+- Added profile display-name persistence to the profile/onboarding write path so future onboarding saves retain the user-entered name in the profile block used by the More overlay.
+- Auto-log day chips now visually clear/disable when Status is off, while preserving selected styling during save when Status remains enabled.
+
+Risk notes:
+
+- Scope stayed limited to More overlay height/scroll/name behavior, profile display-name persistence required by that greeting, auto-log disabled-day chip display, and this status note.
+- Curated meal data/icons, auth flow, billing, ads, macro calculation logic, favorite persistence, and auto-log scheduling payload semantics were not changed.

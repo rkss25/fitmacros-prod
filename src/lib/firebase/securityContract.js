@@ -141,6 +141,7 @@ function isValidProfilePayload(profile) {
     profile &&
       typeof profile === 'object' &&
       typeof profile.sex === 'string' &&
+      (profile.displayName === undefined || typeof profile.displayName === 'string') &&
       typeof profile.dateOfBirth === 'string' &&
       isFiniteClientNumber(profile.heightCm, 50, 300) &&
       isFiniteClientNumber(profile.weightKg, 10, 700) &&
@@ -208,7 +209,9 @@ export function buildCanonicalUserDocument({
 
   const nextProfile = profile || existing.profile;
   if (isValidProfilePayload(nextProfile)) {
+    const profileDisplayName = normalizeValidRootText(nextProfile.displayName, '', 120);
     canonicalDocument.profile = {
+      ...(profileDisplayName ? { displayName: profileDisplayName } : {}),
       sex: nextProfile.sex,
       dateOfBirth: nextProfile.dateOfBirth,
       heightCm: nextProfile.heightCm,
@@ -242,6 +245,9 @@ export function buildCanonicalUserDocument({
 export function buildUserProfilePatch(profile) {
   return {
     profile: {
+      ...(normalizeValidRootText(profile.displayName, '', 120)
+        ? { displayName: normalizeValidRootText(profile.displayName, '', 120) }
+        : {}),
       sex: profile.sex,
       dateOfBirth: profile.dateOfBirth,
       heightCm: profile.heightCm,

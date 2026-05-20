@@ -64,6 +64,7 @@ service cloud.firestore {
         && hasOnlyKeys(
           profile,
           [
+            'displayName',
             'sex',
             'dateOfBirth',
             'heightCm',
@@ -75,6 +76,7 @@ service cloud.firestore {
             'goal'
           ]
         )
+        && (!('displayName' in profile) || isStringWithMaxLength(profile.displayName, 120))
         && profile.sex is string
         && profile.dateOfBirth is string
         && isFiniteNumber(profile.heightCm, 50, 300)
@@ -262,6 +264,7 @@ service cloud.firestore {
           data,
           [
             'startDate',
+            'displayName',
             'sex',
             'dateOfBirth',
             'heightCm',
