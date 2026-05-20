@@ -26,6 +26,7 @@ import ConsentPreferencesSheet from '../../components/consent/ConsentPreferences
 import ScrollDownIndicator from '../../components/ui/ScrollDownIndicator';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import { featureKeys } from '../../domain/features';
+import { getInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
 import { reportError } from '../../lib/observability/errorReporter';
 import { useAuthStore } from '../../stores/authStore';
 import { useFeatureAllowed } from '../../stores/billingStore.selectors';
@@ -62,7 +63,12 @@ function isScrollable(node) {
 export default function MoreOverlay() {
   const [consentPreferencesOpen, setConsentPreferencesOpen] = useState(false);
   const [canScrollDown, setCanScrollDown] = useState(false);
+  const [onboardingDisplayName, setOnboardingDisplayName] = useState('');
+  const [dragOffset, setDragOffset] = useState(0);
   const scrollBodyRef = useRef(null);
+  const panelRef = useRef(null);
+  const dragOffsetRef = useRef(0);
+  const dragStateRef = useRef(null);
   const open = useMoreOverlayOpen();
   const closeMoreOverlay = useCloseMoreOverlayAction();
   const setActiveTab = useSetActiveTabAction();
@@ -80,10 +86,10 @@ export default function MoreOverlay() {
     return String(
       savedProfile?.displayName ||
         profileRecord?.profile?.displayName ||
-        profileRecord?.profile?.name ||
+        onboardingDisplayName ||
         ''
     ).trim();
-  }, [profileRecord?.profile?.displayName, profileRecord?.profile?.name, savedProfile?.displayName]);
+  }, [onboardingDisplayName, profileRecord?.profile?.displayName, savedProfile?.displayName]);
 
   const avatarUrl = String(savedProfile?.photoURL || profileRecord?.photoURL || user?.photoURL || '').trim();
   const initials = getInitials(profileName || 'fitmacros');
@@ -99,6 +105,28 @@ export default function MoreOverlay() {
     const atBottom = node.scrollTop + node.clientHeight >= node.scrollHeight - 8;
     setCanScrollDown(isScrollable(node) && !atBottom);
   }, []);
+
+  useEffect(() => {
+    if (!open || profileName || !user?.uid) return undefined;
+
+    let cancelled = false;
+
+    getInitialOnboardingRecord(user.uid)
+      .then((record) => {
+        if (!cancelled) {
+          setOnboardingDisplayName(String(record?.displayName || '').trim());
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setOnboardingDisplayName('');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, profileName, user?.uid]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -177,6 +205,57 @@ export default function MoreOverlay() {
     node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
   }
 
+  function handleDragStart(event) {
+    if (event.button !== undefined && event.button !== 0) return;
+
+    const panel = panelRef.current;
+    const panelWidth = panel?.getBoundingClientRect().width || 0;
+
+    dragStateRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      panelWidth,
+      startedAt: Date.now(),
+    };
+
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    dragOffsetRef.current = 0;
+    setDragOffset(0);
+  }
+
+  function handleDragMove(event) {
+    const state = dragStateRef.current;
+    if (!state || state.pointerId !== event.pointerId) return;
+
+    const deltaX = Math.min(0, event.clientX - state.startX);
+    const nextOffset = Math.abs(deltaX);
+    dragOffsetRef.current = nextOffset;
+    setDragOffset(nextOffset);
+  }
+
+  function handleDragEnd(event) {
+    const state = dragStateRef.current;
+    if (!state || state.pointerId !== event.pointerId) return;
+
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+    dragStateRef.current = null;
+
+    const elapsedMs = Math.max(Date.now() - state.startedAt, 1);
+    const finalOffset = dragOffsetRef.current;
+    const velocity = finalOffset / elapsedMs;
+    const threshold = Math.min(Math.max(state.panelWidth * 0.34, 96), 150);
+
+    if (finalOffset >= threshold || velocity > 0.75) {
+      closeMoreOverlay();
+      dragOffsetRef.current = 0;
+      setDragOffset(0);
+      return;
+    }
+
+    dragOffsetRef.current = 0;
+    setDragOffset(0);
+  }
+
   return (
     <div className={styles.root} aria-label="More navigation">
       <button
@@ -186,7 +265,24 @@ export default function MoreOverlay() {
         aria-label="Close more menu"
       />
 
-      <aside className={styles.panel} role="dialog" aria-modal="false" aria-label="More navigation menu">
+      <aside
+        ref={panelRef}
+        className={[styles.panel, dragOffset > 0 ? styles.panelDragging : ''].filter(Boolean).join(' ')}
+        style={dragOffset > 0 ? { transform: `translateX(-${dragOffset}px)` } : undefined}
+        role="dialog"
+        aria-modal="false"
+        aria-label="More navigation menu"
+      >
+        <button
+          type="button"
+          className={styles.dragHandle}
+          aria-label="Drag left to close more menu"
+          onPointerDown={handleDragStart}
+          onPointerMove={handleDragMove}
+          onPointerUp={handleDragEnd}
+          onPointerCancel={handleDragEnd}
+        />
+
         <div ref={scrollBodyRef} className={styles.scrollBody}>
           <button
             type="button"

@@ -1512,3 +1512,16 @@ Risk notes:
 
 - Scope stayed limited to the More overlay name/height/scroll behavior, shared scroll indicator reuse, shared top content gap, and this status note.
 - Curated meal data/icons, Firebase rules, route/nav structure, theme/accent customization, auto-log logic, billing, ads, and macro calculation logic were not changed.
+
+### 2026-05-20 — More overlay adaptive height, onboarding-name fallback, and left-drag correction
+
+- Updated the More overlay so mobile/smaller viewports use natural content height when all menu items fit, only capping to the available viewport height when scrolling is actually needed.
+- Added a subtle vertical drag handle on the More panel and left-drag dismissal: release past the threshold closes the overlay; shorter drags snap back to the original position.
+- Preserved normal internal vertical scrolling for the More menu list.
+- Strengthened onboarding-name persistence by carrying `displayName` into the onboarding record payload and accepting legacy profile name fields during profile normalization, so the More greeting can resolve the user-entered onboarding name instead of the Google account name.
+- Kept the existing shared clickable scroll-down indicator behavior unchanged; it still appears only when menu content is clipped.
+
+Risk notes:
+
+- Scope stayed limited to More overlay adaptive height/left-drag behavior, onboarding display-name normalization/persistence needed for the greeting, and this status note.
+- Curated meal data/icons, route/nav structure, composer behavior, theme/accent customization, auto-log logic, billing, ads, and macro calculation logic were not changed.

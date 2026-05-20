@@ -29,6 +29,7 @@ export function sanitizeOnboardingRecordForWrite(record = {}) {
 
   return {
     startDate: String(record.startDate || '').trim(),
+    displayName: String(record.displayName || record.name || '').trim().slice(0, 120),
     sex: safeProfile.sex,
     dateOfBirth: safeProfile.dateOfBirth,
     heightCm: safeProfile.heightCm,

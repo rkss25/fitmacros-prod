@@ -355,6 +355,7 @@ export default function OnboardingFlowScreen() {
       try {
         await saveInitialOnboardingRecord(user.uid, {
           startDate: completedAt.slice(0, 10),
+          displayName: name,
           sex: infoForm.sex,
           dateOfBirth: infoForm.dateOfBirth,
           heightCm: infoForm.heightCm,

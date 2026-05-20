@@ -491,6 +491,9 @@ export function buildAutoLogSlotPayload(slot) {
 export function buildOnboardingRecordPayload(record) {
   return {
     startDate: String(record.startDate || '').trim(),
+    ...(String(record.displayName || '').trim()
+      ? { displayName: String(record.displayName || '').trim().slice(0, 120) }
+      : {}),
     sex: record.sex,
     dateOfBirth: record.dateOfBirth,
     heightCm: record.heightCm,

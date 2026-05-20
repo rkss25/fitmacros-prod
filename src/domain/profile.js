@@ -124,7 +124,9 @@ export function normalizeProfileInput(profile = {}) {
   );
 
   return {
-    displayName: normalizeText(profile.displayName).slice(0, 120),
+    displayName: normalizeText(
+      profile.displayName ?? profile.name ?? profile.preferredName
+    ).slice(0, 120),
     dateOfBirth: normalizeDateOfBirthValue(profile.dateOfBirth),
     sex: normalizeSexValue(profile.sex),
     heightCm: roundToTwoDecimals(toFiniteNumber(profile.heightCm)),
