@@ -1,6 +1,7 @@
-import { Check, Crown, Menu, NotebookPen, Settings, SquarePen, Star, Trash2 } from 'lucide-react';
+import { Check, Menu, NotebookPen, SquarePen, Star, Trash2 } from 'lucide-react';
 
 import ActionMenu from '../../../components/ui/ActionMenu';
+import { appIcons } from '../../../components/ui/appIcons';
 import AsyncIconActionButton from '../../../components/ui/AsyncIconActionButton';
 import IconButton from '../../../components/ui/IconButton';
 
@@ -8,7 +9,6 @@ export default function TemplateActionMenu({
   template,
   open = false,
   onOpenChange,
-  hasAutoLogAccess = false,
   onLog,
   onFavorite,
   onEdit,
@@ -87,7 +87,7 @@ export default function TemplateActionMenu({
         },
         {
           key: 'settings',
-          icon: hasAutoLogAccess ? Settings : Crown,
+          icon: appIcons.actions.autoLog,
           label: 'Auto-log',
           onSelect: onSettings,
         },

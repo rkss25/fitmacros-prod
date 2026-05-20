@@ -1,7 +1,7 @@
 import {
   Activity, BookOpen, ChevronRight, CircleHelp, Crown, FileText,
   Gauge, Info, LifeBuoy, LogOut, Mail, Map, MessageSquare,
-  Moon, Scale, Shield, Sparkles, Sun, Trash2, UserRound,
+  Menu, Moon, Scale, Shield, Sparkles, Sun, Trash2, UserRound,
   Wrench, Zap,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -159,28 +159,40 @@ export default function MoreScreen() {
 
   if (activeMoreScreen) {
     return (
-      <>
-        {activeMoreScreen.render({
-          action: (
-            <PublicBackButton
-              onNavigate={() => resetMoreContextScreen()}
-              fallbackHref="/more"
-              currentPath={typeof window !== 'undefined' ? window.location.pathname : '/more'}
-            />
-          ),
-          openMoreContextScreen,
-          resetMoreContextScreen,
-          setActiveTab,
-        })}
+      <section className={styles.root} aria-label="More">
+        <div className={[styles.panel, styles.subScreenPanel].join(' ')}>
+          {activeMoreScreen.render({
+            action: (
+              <PublicBackButton
+                onNavigate={() => resetMoreContextScreen()}
+                fallbackHref="/more"
+                currentPath={typeof window !== 'undefined' ? window.location.pathname : '/more'}
+              />
+            ),
+            openMoreContextScreen,
+            resetMoreContextScreen,
+            setActiveTab,
+          })}
+        </div>
         {premiumPromptModal}
-      </>
+      </section>
     );
   }
 
   return (
-    <section className={styles.root}>
-      <div className={styles.content}>
-        {/* APP */}
+    <section className={styles.root} aria-label="More">
+      <div className={styles.panel} role="dialog" aria-modal="false" aria-labelledby="more-panel-title">
+        <div className={styles.handle} aria-hidden="true" />
+        <div className={styles.panelHeader}>
+          <Menu size={18} strokeWidth={2.2} aria-hidden="true" />
+          <div>
+            <h2 id="more-panel-title" className={styles.title}>More</h2>
+            <p className={styles.subtitle}>App settings, support, and account tools.</p>
+          </div>
+        </div>
+
+        <div className={styles.content}>
+          {/* APP */}
         <section className={styles.group}>
           <div className={styles.sectionLabel}>APP</div>
           <Card variant="subtle" padding="6px 10px">
@@ -260,6 +272,7 @@ export default function MoreScreen() {
             <LogOut size={15} strokeWidth={2.1} />
             <span>Sign out</span>
           </button>
+        </div>
         </div>
       </div>
 

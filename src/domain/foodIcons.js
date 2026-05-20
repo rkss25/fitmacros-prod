@@ -709,6 +709,77 @@ export const FOOD_ICON_OPTIONS = [
     keywords: ['salad dressing', 'dressing', 'vinaigrette', 'sauce', 'condiment'],
   },
 
+  {
+    id: 'meal-greek-yogurt-berry-bowl',
+    label: 'Greek yogurt berry bowl',
+    icon: '🥣',
+    asset: '/food-icons/meal-greek-yogurt-berry-bowl.webp',
+    keywords: ['greek yogurt berry bowl', 'curated meal', 'berries', 'granola', 'breakfast'],
+  },
+  {
+    id: 'meal-egg-veggie-breakfast',
+    label: 'Egg veggie breakfast',
+    icon: '🍳',
+    asset: '/food-icons/meal-egg-veggie-breakfast.webp',
+    keywords: ['egg veggie breakfast', 'curated meal', 'eggs', 'vegetables', 'breakfast'],
+  },
+  {
+    id: 'meal-protein-oats-banana',
+    label: 'Protein oats and banana',
+    icon: '🥣',
+    asset: '/food-icons/meal-protein-oats-banana.webp',
+    keywords: ['protein oats banana', 'curated meal', 'oats', 'banana', 'breakfast'],
+  },
+  {
+    id: 'meal-chicken-rice-broccoli',
+    label: 'Chicken rice and broccoli',
+    icon: '🍱',
+    asset: '/food-icons/meal-chicken-rice-broccoli.webp',
+    keywords: ['chicken rice broccoli', 'curated meal', 'meal prep', 'lunch'],
+  },
+  {
+    id: 'meal-tuna-quinoa-bowl',
+    label: 'Tuna quinoa bowl',
+    icon: '🥣',
+    asset: '/food-icons/meal-tuna-quinoa-bowl.webp',
+    keywords: ['tuna quinoa bowl', 'curated meal', 'tuna', 'quinoa', 'lunch'],
+  },
+  {
+    id: 'meal-turkey-avocado-wrap',
+    label: 'Turkey avocado wrap',
+    icon: '🌯',
+    asset: '/food-icons/meal-turkey-avocado-wrap.webp',
+    keywords: ['turkey avocado wrap', 'curated meal', 'wrap', 'lunch'],
+  },
+  {
+    id: 'meal-salmon-sweet-potato',
+    label: 'Salmon sweet potato salad',
+    icon: '🍽️',
+    asset: '/food-icons/meal-salmon-sweet-potato.webp',
+    keywords: ['salmon sweet potato salad', 'curated meal', 'salmon', 'dinner'],
+  },
+  {
+    id: 'meal-shrimp-rice-bowl',
+    label: 'Shrimp rice bowl',
+    icon: '🍤',
+    asset: '/food-icons/meal-shrimp-rice-bowl.webp',
+    keywords: ['shrimp rice bowl', 'curated meal', 'shrimp', 'seafood', 'dinner'],
+  },
+  {
+    id: 'meal-tofu-brown-rice-bowl',
+    label: 'Tofu brown rice bowl',
+    icon: '🥣',
+    asset: '/food-icons/meal-tofu-brown-rice-bowl.webp',
+    keywords: ['tofu brown rice bowl', 'curated meal', 'tofu', 'plant protein', 'dinner'],
+  },
+  {
+    id: 'meal-beef-potato-veg',
+    label: 'Beef potato and veg',
+    icon: '🍽️',
+    asset: '/food-icons/meal-beef-potato-veg.webp',
+    keywords: ['beef potato vegetables', 'curated meal', 'beef', 'dinner'],
+  },
+
 ];
 
 const FOOD_ICON_BY_ID = new Map(FOOD_ICON_OPTIONS.map((icon) => [icon.id, icon]));

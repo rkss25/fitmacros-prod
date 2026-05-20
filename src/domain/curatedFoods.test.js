@@ -8,8 +8,8 @@ import {
 import { hasFoodIcon } from './foodIcons';
 
 describe('curated foods', () => {
-  it('ships 20 basic foods with complete meal-composer-compatible values', () => {
-    expect(CURATED_FOODS).toHaveLength(20);
+  it('ships 10 curated meal foods with complete meal-composer-compatible values', () => {
+    expect(CURATED_FOODS).toHaveLength(10);
 
     CURATED_FOODS.forEach((food) => {
       expect(food.id).toMatch(/^curated-/);
@@ -28,25 +28,24 @@ describe('curated foods', () => {
 
   it('filters curated foods by category and search keywords', () => {
     expect(filterCuratedFoods({ category: 'breakfast' }).every((food) => food.category === 'breakfast')).toBe(true);
-    expect(filterCuratedFoods({ searchText: 'whey' }).map((food) => food.id)).toEqual(['curated-protein-shake']);
-    expect(filterCuratedFoods({ category: 'snack', searchText: 'fruit' }).map((food) => food.id)).toEqual([
-      'curated-banana',
-      'curated-apple',
+    expect(filterCuratedFoods({ searchText: 'whey' }).map((food) => food.id)).toEqual(['curated-protein-oats-banana']);
+    expect(filterCuratedFoods({ category: 'lunch', searchText: 'wrap' }).map((food) => food.id)).toEqual([
+      'curated-turkey-avocado-wrap',
     ]);
   });
 
   it('builds a custom log payload from a curated food', () => {
-    const proteinShake = CURATED_FOODS.find((food) => food.id === 'curated-protein-shake');
+    const chickenRice = CURATED_FOODS.find((food) => food.id === 'curated-chicken-rice-broccoli');
 
-    expect(buildCuratedFoodLogInput(proteinShake)).toEqual({
-      templateName: 'Protein Shake',
-      category: 'snack',
-      foodIconId: 'protein-shake',
+    expect(buildCuratedFoodLogInput(chickenRice)).toEqual({
+      templateName: 'Chicken Rice & Broccoli',
+      category: 'lunch',
+      foodIconId: 'meal-chicken-rice-broccoli',
       servings: 1,
-      proteinG: 25,
-      carbsG: 4,
-      fatG: 2,
-      kcal: 140,
+      proteinG: 42,
+      carbsG: 50,
+      fatG: 9,
+      kcal: 460,
     });
   });
 });

@@ -1,6 +1,6 @@
 # Food icons
 
-_Last updated: 2026-05-18_
+_Last updated: 2026-05-20_
 
 ## Purpose
 
@@ -17,9 +17,9 @@ Do not recreate separate food-icon tracking, batch, style, or implementation-rul
 
 ## Current status
 
-- Active target: 100 icons total.
-- Approved and integrated: 100 icons, batches 01-10.
-- Pending: 0 icons. The active 100-icon rollout is complete.
+- Active target: 110 icons total.
+- Approved and integrated: 110 icons: batches 01-10 plus 10 curated meal expansion icons.
+- Pending: 0 icons. The active 100-icon rollout and curated meal expansion are complete.
 - Removed from active scope: old batches 11-20.
 - Approved style reference: the saved repo icons, especially `public/food-icons/rice-bowl.webp`.
 - Asset format: optimized 256px square WebP files with transparent outer backgrounds.
@@ -275,6 +275,22 @@ Status legend:
 | 99 | Olive oil | `olive-oil` | Done |
 | 100 | Salad dressing | `salad-dressing` | Done |
 
+
+### Curated meal expansion — approved integrated icons
+
+| # | Icon | ID | Status |
+|---:|---|---|---|
+| 101 | Greek yogurt berry bowl | `meal-greek-yogurt-berry-bowl` | Done |
+| 102 | Egg veggie breakfast | `meal-egg-veggie-breakfast` | Done |
+| 103 | Protein oats and banana | `meal-protein-oats-banana` | Done |
+| 104 | Chicken rice and broccoli | `meal-chicken-rice-broccoli` | Done |
+| 105 | Tuna quinoa bowl | `meal-tuna-quinoa-bowl` | Done |
+| 106 | Turkey avocado wrap | `meal-turkey-avocado-wrap` | Done |
+| 107 | Salmon sweet potato salad | `meal-salmon-sweet-potato` | Done |
+| 108 | Shrimp rice bowl | `meal-shrimp-rice-bowl` | Done |
+| 109 | Tofu brown rice bowl | `meal-tofu-brown-rice-bowl` | Done |
+| 110 | Beef potato and veg | `meal-beef-potato-veg` | Done |
+
 ## Next batch rule
 
-The active 100-icon rollout is complete. Future icon additions must be treated as a new approved expansion plan, must be evaluated against the existing 100 icons for duplicate concepts before generation, and must continue using individually generated assets only. Do not use contact sheets, multi-icon boards, or sheet-cropped artwork as production assets.
+The active 100-icon rollout and 10-icon curated meal expansion are complete. Future icon additions must be treated as a new approved expansion plan, must be evaluated against the existing library for duplicate concepts before generation, and must continue using individually generated assets only. Do not use contact sheets, multi-icon boards, or sheet-cropped artwork as production assets.

@@ -617,7 +617,7 @@ export default function QuickLogScreen() {
           iconClassName={styles.systemIcon}
           title="Curated"
           statusText={curatedStatusText}
-          metaText={filteredCuratedFoods.length ? 'Basic fitmacros foods ready to log' : 'No matching curated foods'}
+          metaText={filteredCuratedFoods.length ? 'Curated meals ready to log' : 'No matching curated meals'}
           expanded={systemExpanded}
           onToggle={() => setSystemExpanded((current) => !current)}
           disabled={disableSections}

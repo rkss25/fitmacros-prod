@@ -258,10 +258,16 @@ export default function ActionMenu({
                     type="button"
                     role="menuitem"
                     tabIndex={focusedIndex === index ? 0 : -1}
-                    onClick={() => {
+                    onClick={(event) => {
                       onOpenChange?.(false);
                       item.onSelect?.();
-                      triggerRef.current?.querySelector('button')?.focus();
+                      const triggerButton = triggerRef.current?.querySelector('button');
+
+                      if (event.detail === 0) {
+                        triggerButton?.focus();
+                      } else {
+                        triggerButton?.blur();
+                      }
                     }}
                     disabled={disabled || item.disabled}
                     className={[

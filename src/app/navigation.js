@@ -4,7 +4,6 @@ import {
   History,
   LayoutDashboard,
   NotebookPen,
-  SquareMenu,
   TrendingUp,
   UtensilsCrossed,
 } from 'lucide-react';

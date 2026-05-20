@@ -1,5 +1,6 @@
-import { CalendarDays, Infinity as InfinityIcon, Repeat2 } from 'lucide-react';
+import { CalendarDays, Infinity as InfinityIcon } from 'lucide-react';
 import CheckboxField from '../../../components/ui/CheckboxField';
+import { appIcons } from '../../../components/ui/appIcons';
 import CompactDayOfWeekSelector from '../../../components/ui/CompactDayOfWeekSelector';
 import ComposerFoodSummary from '../../../components/ui/ComposerFoodSummary';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
@@ -13,6 +14,7 @@ export default function RecurringTemplateSettingsCard({
   onFieldChange,
   disabled = false,
 }) {
+  const AutoLogIcon = appIcons.actions.autoLog;
   const todayKey = getTodayKey();
   const startDateMin =
     form.startDate && form.startDate < todayKey ? form.startDate : todayKey;
@@ -46,7 +48,7 @@ export default function RecurringTemplateSettingsCard({
       <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>
           <div className={styles.sectionTitleWrap}>
-            <Repeat2 size={15} strokeWidth={2.2} />
+            <AutoLogIcon size={15} strokeWidth={2.2} />
             <span>Status</span>
           </div>
         </div>
