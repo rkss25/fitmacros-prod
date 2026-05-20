@@ -1377,3 +1377,17 @@ Risk notes:
 
 - Scope intentionally stayed within shared composer summary empty-state styling, formatted date disabled styling, Meal Composer section icon choice, and Meals Template overview mini-stat icon color.
 - No Firebase rules, icon assets, auth, billing, ads, analytics, routing, template persistence shape, auto-log business logic, or macro calculation logic changed.
+
+## Template action order, composer donut restoration, and shared screen top-gap correction — 2026-05-20
+
+Status: Implemented as a narrow follow-up after reviewing the Meals Template action order, composer macro-ring regression, and first-card vertical alignment across Today, Quick Log, and Meals Template.
+
+- Meals Template action menu order now follows the requested sequence: Log, Edit, Favorite/Unfavorite, Auto-log, Delete.
+- Shared `ComposerFoodSummary` keeps the macro visual as a donut/ring instead of a full pie by giving the donut center the same surface as the summary card.
+- The shared composer summary surface now exposes a card-surface variable so the ring center can match its parent card without introducing a lighter center fill.
+- Shared `pageLayoutStyle`, Quick Log, and Today now use the same `--content-top-gap` token so the first screen element starts from a consistent vertical offset after the app top nav.
+
+Risk notes:
+
+- Scope intentionally stayed within shared composer summary styling, Meals Template action-menu ordering, and first-card top spacing for the affected protected screens.
+- No Firebase rules, icon assets, auth, billing, ads, analytics, routing, template persistence shape, auto-log business logic, or macro calculation logic changed.

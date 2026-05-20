@@ -74,16 +74,16 @@ export default function TemplateActionMenu({
           onSelect: onLog,
         },
         {
-          key: 'favorite',
-          icon: Star,
-          label: isFavorite ? 'Unfavorite' : 'Favorite',
-          onSelect: onFavorite,
-        },
-        {
           key: 'edit',
           icon: SquarePen,
           label: 'Edit',
           onSelect: onEdit,
+        },
+        {
+          key: 'favorite',
+          icon: Star,
+          label: isFavorite ? 'Unfavorite' : 'Favorite',
+          onSelect: onFavorite,
         },
         {
           key: 'settings',
