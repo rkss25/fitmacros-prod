@@ -415,7 +415,7 @@ function SideMetric({ icon: Icon, iconClassName = '', label, value, unit }) {
   return (
     <div className={styles.sideMetric}>
       <div className={styles.sideLabel}>
-        <Icon className={iconClassName} size={12} strokeWidth={2.25} aria-hidden="true" />
+        <Icon className={iconClassName} size={12} strokeWidth={2.45} aria-hidden="true" />
         <span>{label}</span>
       </div>
       <div className={styles.sideValue}>{formatHeroNumber(value)}</div>

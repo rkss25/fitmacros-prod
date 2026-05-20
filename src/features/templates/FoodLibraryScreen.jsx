@@ -416,7 +416,7 @@ export default function FoodLibraryScreen() {
     getKey: (item) => item?.id,
   });
 
-  async function handleFavoriteToggle(template) {
+  async function handleFavoriteToggle(template, options = {}) {
     clearFeedback();
     setActiveMenuTemplateId('');
 
@@ -424,10 +424,14 @@ export default function FoodLibraryScreen() {
       return;
     }
 
+    const { animateMenu = true } = options;
     const nextFavorite = template.favorite !== true;
-    setMenuActionTemplateId(template.id);
-    setMenuActionKind('favorite');
-    setMenuActionState('loading');
+
+    if (animateMenu) {
+      setMenuActionTemplateId(template.id);
+      setMenuActionKind('favorite');
+      setMenuActionState('loading');
+    }
 
     const updated = await setTemplateFavorite(
       user?.uid,
@@ -436,9 +440,11 @@ export default function FoodLibraryScreen() {
     );
 
     if (!updated) {
-      setMenuActionTemplateId('');
-      setMenuActionKind('idle');
-      setMenuActionState('idle');
+      if (animateMenu) {
+        setMenuActionTemplateId('');
+        setMenuActionKind('idle');
+        setMenuActionState('idle');
+      }
       resolveFeedback({
         variant: 'error',
         message:
@@ -448,16 +454,24 @@ export default function FoodLibraryScreen() {
       return;
     }
 
-    setMenuActionState('success');
-    window.setTimeout(() => {
-      setMenuActionTemplateId('');
-      setMenuActionKind('idle');
-      setMenuActionState('idle');
-      resolveFeedback({
-        variant: 'success',
-        message: nextFavorite ? 'Added to Favorites' : 'Removed from Favorites',
-      });
-    }, 260);
+    if (animateMenu) {
+      setMenuActionState('success');
+      window.setTimeout(() => {
+        setMenuActionTemplateId('');
+        setMenuActionKind('idle');
+        setMenuActionState('idle');
+        resolveFeedback({
+          variant: 'success',
+          message: nextFavorite ? 'Added to Favorites' : 'Removed from Favorites',
+        });
+      }, 260);
+      return;
+    }
+
+    resolveFeedback({
+      variant: 'success',
+      message: nextFavorite ? 'Added to Favorites' : 'Removed from Favorites',
+    });
   }
 
   async function handleDelete(templateId, index) {
@@ -648,6 +662,7 @@ export default function FoodLibraryScreen() {
           variant="config"
           surface="card"
           showCloseButton={false}
+          initialFocusTarget="container"
           footer={
             <ComposerActionBar
               onCancel={closeRecurringSettings}

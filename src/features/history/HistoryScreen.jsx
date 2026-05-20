@@ -175,11 +175,13 @@ export default function HistoryScreen() {
             icon={Flame}
             label="Total Kcal"
             value={formatValueWithUnit(controller.historyInsights.totalCalories, 'kcal')}
+            iconTone="kcal"
           />
           <MiniStatCard
             icon={TrendingUp}
             label="Avg Kcal"
             value={formatValueWithUnit(controller.historyInsights.averageCalories, 'kcal')}
+            iconTone="kcal"
           />
           <MiniStatCard
             icon={PieChart}

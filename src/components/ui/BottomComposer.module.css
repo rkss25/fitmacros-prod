@@ -107,6 +107,7 @@
 }
 
 .header {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
@@ -129,6 +130,17 @@
 
 .headerCentered .headerCopy {
   justify-items: center;
+}
+
+.headerClose {
+  display: inline-flex;
+  justify-self: end;
+}
+
+.headerCentered .headerClose {
+  position: absolute;
+  top: 8px;
+  right: 10px;
 }
 
 .title {

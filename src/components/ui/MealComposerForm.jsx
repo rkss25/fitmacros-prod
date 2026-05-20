@@ -1,5 +1,6 @@
 import HelperTooltip from './HelperTooltip';
 import { PRODUCT_INLINE_HELPER_TOOLTIP_PROPS } from './helperTooltipConfig';
+import CheckboxField from './CheckboxField';
 import ComposerActionBar from './ComposerActionBar';
 import MacroSplitPreview from './MacroSplitPreview';
 import FoodIconPickerField from './FoodIconPickerField';
@@ -223,17 +224,14 @@ function FieldBlock({ label, children }) {
 function ToggleWithTooltip({ label, inputId, checked, disabled, onChange, infoText, infoAriaLabel }) {
   return (
     <div className={styles.toggleRow}>
-      <label htmlFor={inputId} className={styles.toggleLabel}>
-        <input
-          id={inputId}
-          name={inputId}
-          type="checkbox"
-          checked={checked}
-          disabled={disabled}
-          onChange={(event) => onChange?.(event.target.checked)}
-        />
-        <span>{label}</span>
-      </label>
+      <CheckboxField
+        id={inputId}
+        name={inputId}
+        label={label}
+        checked={checked}
+        disabled={disabled}
+        onChange={onChange}
+      />
       {infoText ? (
         <span className={styles.toggleInfoWrap}>
           <HelperTooltip

@@ -70,7 +70,7 @@ export default function TemplateLibrarySection({
                 foodIconId={template.foodIconId || ''}
                 leadingIndicator={template?.recurringLog?.enabled ? <AutoLogIndicator /> : null}
                 favoriteActive={isFavorite}
-                onFavoriteToggle={() => onFavorite(template)}
+                onFavoriteToggle={() => onFavorite(template, { animateMenu: false })}
                 favoriteToggleTitle={isFavorite ? 'Unfavorite' : 'Favorite'}
                 favoriteToggleDisabled={Boolean(menuActionTemplateId && menuActionTemplateId !== template.id)}
                 showServings={false}

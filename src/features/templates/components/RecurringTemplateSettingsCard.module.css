@@ -81,26 +81,6 @@
   gap: 12px;
 }
 
-.toggleLabel {
-  min-height: 28px;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  width: fit-content;
-  font-size: var(--type-size-mini-card-label);
-  line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-mini-card-label);
-  letter-spacing: var(--type-tracking-mini-card-label);
-  color: var(--type-color-mini-card-label);
-}
-
-.toggleLabel input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--accent);
-}
-
 .modeGroup {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -1,6 +1,5 @@
 import { CalendarDays, Infinity as InfinityIcon, Repeat2 } from 'lucide-react';
-import { useEffect, useRef } from 'react';
-
+import CheckboxField from '../../../components/ui/CheckboxField';
 import CompactDayOfWeekSelector from '../../../components/ui/CompactDayOfWeekSelector';
 import FoodIconBadge from '../../../components/ui/FoodIconBadge';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
@@ -14,7 +13,6 @@ export default function RecurringTemplateSettingsCard({
   onFieldChange,
   disabled = false,
 }) {
-  const cardRef = useRef(null);
   const todayKey = getTodayKey();
   const startDateMin =
     form.startDate && form.startDate < todayKey ? form.startDate : todayKey;
@@ -23,20 +21,6 @@ export default function RecurringTemplateSettingsCard({
     form.endDate && form.endDate < calculatedEndDateMin
       ? form.endDate
       : calculatedEndDateMin;
-
-  useEffect(() => {
-    const frameId = window.requestAnimationFrame(() => {
-      cardRef.current?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center',
-        inline: 'nearest',
-      });
-    });
-
-    return () => {
-      window.cancelAnimationFrame(frameId);
-    };
-  }, []);
 
   function handleModePointerDown(event) {
     event.preventDefault();
@@ -48,7 +32,7 @@ export default function RecurringTemplateSettingsCard({
   }
 
   return (
-    <div ref={cardRef} className={styles.card}>
+    <div className={styles.card}>
       <div className={styles.heroCard}>
         <FoodIconBadge
           foodIconId={template.foodIconId || ''}
@@ -74,17 +58,14 @@ export default function RecurringTemplateSettingsCard({
         </div>
 
         <div className={styles.controlsRow}>
-          <label className={styles.toggleLabel} htmlFor="recurring-enabled">
-            <input
-              id="recurring-enabled"
-              name="recurring-enabled"
-              type="checkbox"
-              checked={form.enabled}
-              onChange={(event) => onFieldChange('enabled', event.target.checked)}
-              disabled={disabled}
-            />
-            <span>Enable</span>
-          </label>
+          <CheckboxField
+            id="recurring-enabled"
+            name="recurring-enabled"
+            label="Enable"
+            checked={form.enabled}
+            onChange={(checked) => onFieldChange('enabled', checked)}
+            disabled={disabled}
+          />
 
           <div className={styles.modeGroup} aria-label="Auto-log duration">
             <button

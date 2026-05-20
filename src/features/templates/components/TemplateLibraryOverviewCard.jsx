@@ -61,6 +61,7 @@ export default function TemplateLibraryOverviewCard({
           icon={Flame}
           label="Avg Kcal"
           value={`${overview.averageCalories}kcal`}
+          iconTone="kcal"
           className={`${styles.statCard} ${styles.averageCaloriesCard}`}
         />
         <MiniStatCard

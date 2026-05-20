@@ -1314,3 +1314,19 @@ Risk notes:
 
 - UI/CSS-only correction plus markup cleanup for the auto-log setup hero/status controls.
 - No Firebase rules, icon assets, auth, billing, ads, analytics, routing, template persistence, auto-log business logic, or macro calculation logic changed.
+
+## Auto-log composer neutrality and shared mini-stat format correction — 2026-05-20
+
+Status: Implemented as a narrow follow-up after smaller viewport testing of the auto-log setup composer and shared food details favorite control.
+
+- Auto-log setup no longer scrolls or focuses itself into the middle of the composer on open; it opens neutrally at the top of the shared composer body.
+- Shared `BottomComposer` title and subtitle alignment now defaults to centered copy, matching the current composer/modal direction across Quick Add, Meals, Set Icon, consent, and auto-log sheets.
+- Meal Composer and Auto-log setup now use the same shared checkbox field treatment.
+- Shared mini stat cards now use transparent 12px icons with a slightly heavier stroke and label color aligned to the quick filter text contrast.
+- Kcal-related mini stat icons now use the kcal macro color, and Today hero Eaten/Burned icons follow the same kcal color convention.
+- Meals Template food-details favorite toggles no longer trigger the menu action animation; the menu button only animates when the action starts from the menu itself.
+
+Risk notes:
+
+- Scope intentionally stayed within shared composer, shared checkbox/mini-stat/favorite UI, Meals Template favorite handling, and Today kcal icon styling.
+- No Firebase rules, icon assets, auth, billing, ads, analytics, routing, template persistence shape, auto-log business logic, or macro calculation logic changed.
