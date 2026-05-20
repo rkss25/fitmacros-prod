@@ -19,9 +19,7 @@
   inset: 0;
   border: 0;
   padding: 0;
-  background: color-mix(in srgb, var(--color-app-background, var(--bg)) 42%, transparent);
-  backdrop-filter: blur(14px) saturate(118%);
-  -webkit-backdrop-filter: blur(14px) saturate(118%);
+  background: color-mix(in srgb, var(--color-app-background, var(--bg)) 34%, transparent);
   cursor: default;
   appearance: none;
   -webkit-appearance: none;
@@ -31,19 +29,19 @@
 .panel {
   position: absolute;
   top: 10px;
-  bottom: 10px;
   left: var(--more-overlay-left);
   width: min(330px, calc(100vw - var(--more-overlay-left) - max(14px, var(--safe-area-right))));
+  max-height: calc(100% - 20px);
   border: 1px solid color-mix(in srgb, var(--divider) 88%, transparent);
   border-radius: var(--radius-app-card, var(--radius-lg));
-  background: var(--surface-elevated-solid, var(--surface-elevated));
+  background: var(--bottom-composer-surface, var(--surface-elevated-solid, var(--surface-elevated)));
   box-shadow: 0 16px 28px rgba(0, 0, 0, 0.28);
   overflow: hidden;
   pointer-events: auto;
 }
 
 .scrollBody {
-  height: 100%;
+  max-height: inherit;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -56,15 +54,14 @@
 }
 
 .profileCard,
-.list,
-.signOutButton {
+.list {
   border-radius: var(--radius-app-card, var(--radius-lg));
-  background: color-mix(in srgb, var(--surface-elevated) 82%, var(--surface-alt));
+  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
 }
 
-.profileCard,
 .signOutButton {
-  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  background: transparent;
 }
 
 .profileCard {
@@ -75,6 +72,7 @@
   align-items: center;
   gap: 10px;
   padding: 9px 10px;
+  border: 0;
   color: var(--type-color-body);
   text-align: left;
   font: inherit;
@@ -143,7 +141,6 @@
   display: grid;
   gap: 2px;
   padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
 }
 
 .row {
@@ -206,7 +203,7 @@
   align-items: center;
   gap: 10px;
   padding: 0 18px;
-  background: color-mix(in srgb, var(--danger) 7%, transparent);
+  border: 0;
   color: var(--danger);
   font: inherit;
   font-size: 14px;
@@ -220,7 +217,7 @@
 
 .signOutButton:hover,
 .signOutButton:focus-visible {
-  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  background: color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 10%);
   outline: none;
 }
 

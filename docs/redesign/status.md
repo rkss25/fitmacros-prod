@@ -1448,3 +1448,13 @@ Status: Implemented as a focused correction to the More overlay placement and vi
 - Removed right chevrons from More overlay rows and the profile card to reduce noise.
 - Reduced row divider/border noise so the overlay follows the compact ActionMenu-style treatment more closely while preserving the separate profile card.
 - Scope was limited to `MoreOverlay` markup/styles and this status note.
+
+## More overlay height and surface correction — 2026-05-20
+
+Status: Implemented as a focused correction to the More navigation overlay after visual review.
+
+- Removed the backdrop blur effect so the overlay no longer creates an uneven blur boundary above the bottom nav.
+- The More panel now sizes to its content on larger screens and only scrolls when viewport height requires it, while still staying above the bottom nav.
+- Sign out no longer uses a filled danger background; only the text/icon use the danger color.
+- Removed the inner list/profile border treatment and moved menu rows onto the same subtle food-entry-row surface used elsewhere.
+- Kept this patch limited to More overlay styling and this status note.
