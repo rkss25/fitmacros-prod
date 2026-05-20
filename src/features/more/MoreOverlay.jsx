@@ -1,7 +1,6 @@
 import {
   Activity,
   BookOpen,
-  ChevronRight,
   CircleHelp,
   Crown,
   FileText,
@@ -18,7 +17,6 @@ import {
   Sparkles,
   Sun,
   Trash2,
-  UserRound,
   Wrench,
   Zap,
 } from 'lucide-react';
@@ -151,7 +149,6 @@ export default function MoreOverlay() {
               <span className={styles.profileName}>{displayName}</span>
               <span className={styles.profileHint}>View profile</span>
             </span>
-            <ChevronRight size={15} strokeWidth={2.1} aria-hidden="true" />
           </button>
 
           <div className={styles.list}>
@@ -213,7 +210,6 @@ function MenuRow({ icon, label, onClick, hideDivider = false, premium = false })
         <span className={styles.label}>{label}</span>
         {premium ? <span className={styles.premiumTag}>Premium</span> : null}
       </span>
-      <ChevronRight size={15} strokeWidth={2.1} aria-hidden="true" />
     </button>
   );
 }

@@ -1438,3 +1438,13 @@ Risk notes:
 
 - Scope intentionally stayed within More overlay/navigation behavior, route cleanup for the removed base More page, and route/analytics tests.
 - No curated meal data/icons, Firebase rules, auth, billing, ads, macro calculation logic, favorite persistence, or auto-log business logic changed.
+
+## More overlay anchor correction — 2026-05-20
+
+Status: Implemented as a focused correction to the More overlay placement and visual density.
+
+- More now opens from the top-left navigation area instead of centered like a dialog.
+- The panel sits below the fixed top nav and extends downward within the available area before the bottom nav.
+- Removed right chevrons from More overlay rows and the profile card to reduce noise.
+- Reduced row divider/border noise so the overlay follows the compact ActionMenu-style treatment more closely while preserving the separate profile card.
+- Scope was limited to `MoreOverlay` markup/styles and this status note.

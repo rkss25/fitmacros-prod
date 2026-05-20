@@ -13,7 +13,6 @@ Disallow: /today
 Disallow: /history
 Disallow: /quick-log
 Disallow: /insights
-Disallow: /more
 Disallow: /profile
 Disallow: /premium
 Disallow: /notifications
