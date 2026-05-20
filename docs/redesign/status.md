@@ -1281,3 +1281,20 @@ Risk notes:
 - Shared composer CSS-only correction.
 - No individual composer content, food logging, macro calculation, Set Icon behavior, template logic, Firebase, auth, billing, ads, analytics, or icon assets changed.
 
+
+## Quick Log + Meals Template minor refinement pass — 2026-05-20
+
+Status: Implemented as a small follow-up on top of the saved-food Favorites and template alignment pass.
+
+- Meals Template Overview now uses the same shared section-card header pattern as Templates, including an icon, title, and default-expanded collapse control.
+- Meals Template Overview mini cards now display a maximum of two cards per row and use transparent, themed icons instead of icon backgrounds.
+- Meals Template rows keep the Quick Log Templates row style while the menu trigger now uses the same default visible action surface and accent-border interaction pattern as Quick Log log buttons.
+- Template action menu typography is reduced to a 14px action-label standard, and the popup surface now uses the same solid elevated popup surface family as Food Details.
+- Meals Template sorting is fixed to latest-created first; the manual sort-order header action was removed.
+- Favorite controls are now part of the shared `FoodEntryRow` / Food Details path so template-backed foods can expose the same star control from Quick Log, Meals, Today, and History rows.
+- Auto-log setup now removes the extra top Close button and uses larger themed schedule/status cards to reduce the tight feeling inside the composer.
+
+Risk notes:
+
+- Scope intentionally stayed within Quick Log, Meals/Templates, shared food-row/menu/favorite UI, and Today/History food-detail favorite access.
+- No Firebase rules, icon assets, auth, billing, ads, analytics, routing, or macro calculation logic changed.

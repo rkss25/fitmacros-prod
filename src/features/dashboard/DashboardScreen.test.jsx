@@ -136,6 +136,7 @@ vi.mock('../../stores/authStore.selectors', () => ({
 
 vi.mock('../../stores/templateStore.selectors', () => ({
   useTemplates: () => mockStoreValues.templates,
+  useSetTemplateFavoriteAction: () => vi.fn(() => Promise.resolve(true)),
 }));
 
 vi.mock('../../stores/profileStore.selectors', () => ({

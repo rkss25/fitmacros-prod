@@ -6,7 +6,10 @@ import TodayGuidanceCard from './components/TodayGuidanceCard';
 import TodaySummaryHeroCard from './components/TodaySummaryHeroCard';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import { useProfileRecord } from '../../stores/profileStore.selectors';
-import { useTemplates } from '../../stores/templateStore.selectors';
+import {
+  useSetTemplateFavoriteAction,
+  useTemplates,
+} from '../../stores/templateStore.selectors';
 import { useEngineTargetState } from '../../stores/targetStore.selectors';
 import {
   useClearTodayErrorAction,
@@ -49,6 +52,7 @@ export default function DashboardScreen() {
   const removeDayEntry = useRemoveDayEntryAction();
 
   const templates = useTemplates();
+  const setTemplateFavorite = useSetTemplateFavoriteAction();
 
   const dashboardModel = getDashboardScreenModel({
     profileRecord,
@@ -92,6 +96,35 @@ export default function DashboardScreen() {
     () => buildDashboardMealCategoryGroups(deleteAction.visibleItems),
     [deleteAction.visibleItems]
   );
+  const templatesById = useMemo(
+    () =>
+      templates.reduce((accumulator, template) => {
+        if (template?.id) {
+          accumulator[template.id] = template;
+        }
+
+        return accumulator;
+      }, {}),
+    [templates]
+  );
+
+  async function handleTemplateFavoriteToggle(template) {
+    if (!template?.id || !user?.uid) {
+      return;
+    }
+
+    const nextFavorite = template.favorite !== true;
+    const updated = await setTemplateFavorite(user.uid, template.id, nextFavorite);
+
+    resolveFeedback({
+      variant: updated ? 'success' : 'error',
+      message: updated
+        ? nextFavorite
+          ? 'Added to Favorites'
+          : 'Removed from Favorites'
+        : 'Favorite update failed',
+    });
+  }
 
   return (
     <section className={styles.screen}>
@@ -140,6 +173,8 @@ export default function DashboardScreen() {
                   mealGroup={mealGroup}
                   loading={todayEntriesLoading && !todaySummaryLoading}
                   deleteAction={deleteAction}
+                  templatesById={templatesById}
+                  onTemplateFavoriteToggle={handleTemplateFavoriteToggle}
                   onDeleteEntry={handleDeleteEntry}
                 />
               ))}

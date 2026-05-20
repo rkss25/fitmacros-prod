@@ -99,8 +99,8 @@ export default function FoodLibraryScreen() {
   const [menuActionState, setMenuActionState] = useState('idle');
   const [menuActionKind, setMenuActionKind] = useState('idle');
   const [editingTemplateId, setEditingTemplateId] = useState('');
+  const [overviewExpanded, setOverviewExpanded] = useState(true);
   const [templatesExpanded, setTemplatesExpanded] = useState(true);
-  const [sortOrder, setSortOrder] = useState('desc');
   const [activeMenuTemplateId, setActiveMenuTemplateId] = useState('');
   const [recurringTemplateId, setRecurringTemplateId] = useState('');
   const [form, setForm] = useState(initialTemplateForm);
@@ -133,14 +133,12 @@ export default function FoodLibraryScreen() {
       const rightTime = getTemplateCreatedAtTime(right?.createdAt);
 
       if (leftTime !== rightTime) {
-        return sortOrder === 'desc'
-          ? rightTime - leftTime
-          : leftTime - rightTime;
+        return rightTime - leftTime;
       }
 
       return String(left?.name || '').localeCompare(String(right?.name || ''));
     });
-  }, [templates, sortOrder]);
+  }, [templates]);
 
   const filteredTemplates = useMemo(() => {
     return allSortedTemplates.filter((template) => {
@@ -363,7 +361,6 @@ export default function FoodLibraryScreen() {
       resetBuilder();
       setBuilderOpen(false);
       setBuilderSubmitState('idle');
-      setSortOrder('desc');
       resolveFeedback({
         variant: 'success',
         message: getTemplateSaveSuccessMessage({ isEditing, logNowChecked }),
@@ -612,6 +609,8 @@ export default function FoodLibraryScreen() {
           hasUnlimitedTemplates={hasUnlimitedTemplates}
           templateManagementUsage={templateManagementUsage}
           overview={overview}
+          expanded={overviewExpanded}
+          onToggle={() => setOverviewExpanded((current) => !current)}
         />
 
         <AdSlot placementKey="templatesMain" />
@@ -620,10 +619,6 @@ export default function FoodLibraryScreen() {
           templates={deleteAction.visibleItems}
           templatesExpanded={templatesExpanded}
           onToggleExpanded={() => setTemplatesExpanded((current) => !current)}
-          sortOrder={sortOrder}
-          onToggleSort={() =>
-            setSortOrder((current) => (current === 'desc' ? 'asc' : 'desc'))
-          }
           disabled={backgroundDisabled}
           loading={templatesLoading && !filteredTemplates.length}
           recurringTemplateId={recurringTemplateId}
@@ -651,6 +646,8 @@ export default function FoodLibraryScreen() {
           subtitle="Store a recurring schedule for this template."
           width="460px"
           variant="config"
+          surface="card"
+          showCloseButton={false}
           footer={
             <ComposerActionBar
               onCancel={closeRecurringSettings}

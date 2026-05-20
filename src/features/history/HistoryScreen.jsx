@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import { trackEvent } from '../../lib/observability/analytics';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
@@ -41,6 +41,10 @@ import {
   useRemoveDayEntryAction,
   useSaveDayAdjustmentAction,
 } from '../../stores/dailyLogStore.selectors';
+import {
+  useSetTemplateFavoriteAction,
+  useTemplates,
+} from '../../stores/templateStore.selectors';
 import { useEngineTargetState } from '../../stores/targetStore.selectors';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import HistoryAdjustmentEditor from './components/HistoryAdjustmentEditor';
@@ -74,6 +78,38 @@ export default function HistoryScreen() {
   const removeDayEntry = useRemoveDayEntryAction();
   const saveDayAdjustment = useSaveDayAdjustmentAction();
   const resolveFeedback = useResolveFeedbackAction();
+  const templates = useTemplates();
+  const setTemplateFavorite = useSetTemplateFavoriteAction();
+
+  const templatesById = useMemo(
+    () =>
+      templates.reduce((accumulator, template) => {
+        if (template?.id) {
+          accumulator[template.id] = template;
+        }
+
+        return accumulator;
+      }, {}),
+    [templates]
+  );
+
+  async function handleTemplateFavoriteToggle(template) {
+    if (!template?.id || !user?.uid) {
+      return;
+    }
+
+    const nextFavorite = template.favorite !== true;
+    const updated = await setTemplateFavorite(user.uid, template.id, nextFavorite);
+
+    resolveFeedback({
+      variant: updated ? 'success' : 'error',
+      message: updated
+        ? nextFavorite
+          ? 'Added to Favorites'
+          : 'Removed from Favorites'
+        : 'Favorite update failed',
+    });
+  }
 
   const controller = useHistoryScreenController({
     user,
@@ -255,6 +291,8 @@ export default function HistoryScreen() {
                           adjustmentDeleteAction={controller.adjustmentDeleteAction}
                           mealDeleteAction={controller.mealDeleteAction}
                           onMealDelete={controller.handleMealDelete}
+                          templatesById={templatesById}
+                          onTemplateFavoriteToggle={handleTemplateFavoriteToggle}
                           expandedEntriesScrollRevealClassName={
                             VERTICAL_SCROLL_REVEAL_CLASS
                           }

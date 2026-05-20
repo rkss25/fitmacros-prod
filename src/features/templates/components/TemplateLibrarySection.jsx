@@ -1,7 +1,4 @@
-import { ArrowUpDown } from 'lucide-react';
-
 import AutoLogIndicator from '../../../components/ui/AutoLogIndicator';
-import FavoriteToggleButton from '../../../components/ui/FavoriteToggleButton';
 import FoodEntryRow from '../../../components/ui/FoodEntryRow';
 import FoodEntryListItem, {
   LOG_SECTION_FOOD_ROW_ACTION_INSET,
@@ -20,8 +17,6 @@ export default function TemplateLibrarySection({
   templates,
   templatesExpanded,
   onToggleExpanded,
-  sortOrder,
-  onToggleSort,
   disabled,
   loading,
   recurringTemplateId,
@@ -53,14 +48,6 @@ export default function TemplateLibrarySection({
       disabled={disabled}
       bodyClassName={logSectionFoodEntryListBodyClassName}
       emptyText={loading ? '' : 'Create templates here and reuse them anywhere in the app.'}
-      headerActions={[
-        {
-          key: 'sort-templates',
-          icon: ArrowUpDown,
-          onClick: onToggleSort,
-          title: sortOrder === 'desc' ? 'Sort oldest first' : 'Sort newest first',
-        },
-      ]}
     >
       {loading ? (
         <SectionLoadingState label="Loading templates..." />
@@ -82,15 +69,10 @@ export default function TemplateLibrarySection({
                 category={template.category}
                 foodIconId={template.foodIconId || ''}
                 leadingIndicator={template?.recurringLog?.enabled ? <AutoLogIndicator /> : null}
-                trailingIndicator={isFavorite ? <FavoriteToggleButton active variant="indicator" title="Favorite" /> : null}
-                detailAction={
-                  <FavoriteToggleButton
-                    active={isFavorite}
-                    onToggle={() => onFavorite(template)}
-                    title={isFavorite ? 'Unfavorite' : 'Favorite'}
-                    disabled={Boolean(menuActionTemplateId && menuActionTemplateId !== template.id)}
-                  />
-                }
+                favoriteActive={isFavorite}
+                onFavoriteToggle={() => onFavorite(template)}
+                favoriteToggleTitle={isFavorite ? 'Unfavorite' : 'Favorite'}
+                favoriteToggleDisabled={Boolean(menuActionTemplateId && menuActionTemplateId !== template.id)}
                 showServings={false}
                 actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
                 actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}

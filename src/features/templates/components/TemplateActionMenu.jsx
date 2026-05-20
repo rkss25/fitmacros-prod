@@ -39,6 +39,8 @@ export default function TemplateActionMenu({
             size={16}
             strokeWidth={2.15}
             variant="round"
+            surface="always"
+            highlight={open ? 'active' : 'hover'}
             noPressEffect
           />
         ) : (
@@ -54,6 +56,9 @@ export default function TemplateActionMenu({
             size={16}
             strokeWidth={2.15}
             variant="round"
+            surface="always"
+            highlight="always"
+            loadingHighlight
           />
         )
       }
