@@ -273,8 +273,7 @@ export default function MoreOverlay() {
         aria-modal="false"
         aria-label="More navigation menu"
       >
-        <button
-          type="button"
+        <div
           className={styles.dragHandle}
           aria-label="Drag left to close more menu"
           onPointerDown={handleDragStart}

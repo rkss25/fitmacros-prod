@@ -7,7 +7,12 @@
   border: 0;
   border-radius: 999px;
   color: var(--color-brand-accent);
-  background: color-mix(in srgb, var(--surface-elevated) 82%, var(--text) 12%);
+  background: color-mix(
+    in srgb,
+    var(--surface-elevated-solid, var(--surface-elevated)) 88%,
+    var(--text-muted-ui, var(--text)) 12%
+  );
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--shadow-color, #000) 12%, transparent);
   animation: scrollDownIndicatorPulse 1.5s ease-in-out infinite;
   appearance: none;
   -webkit-appearance: none;
@@ -22,7 +27,7 @@ button.root {
 button.root:hover,
 button.root:focus-visible {
   color: var(--accent-strong, var(--accent));
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface-elevated));
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface-elevated-solid, var(--surface-elevated)));
   outline: none;
 }
 

@@ -99,7 +99,6 @@
   left: 50%;
   bottom: calc(70px + max(0px, var(--safe-area-bottom)));
   z-index: 2;
-  background: color-mix(in srgb, var(--color-app-background, var(--bg)) 82%, transparent);
 }
 
 .actionRail {

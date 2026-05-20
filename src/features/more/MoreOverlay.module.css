@@ -47,42 +47,25 @@
 
 .dragHandle {
   position: absolute;
-  top: 50%;
-  right: -10px;
+  top: 0;
+  right: 0;
+  bottom: 0;
   width: 20px;
-  height: 54px;
-  transform: translateY(-50%);
-  border: 0;
-  padding: 0;
-  border-radius: 999px;
-  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: grab;
   touch-action: none;
-  appearance: none;
-  -webkit-appearance: none;
   -webkit-tap-highlight-color: transparent;
   z-index: 3;
 }
 
 .dragHandle::before {
   content: '';
-  position: absolute;
-  top: 9px;
-  bottom: 9px;
-  left: 50%;
   width: 4px;
-  transform: translateX(-50%);
+  height: 34px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--text) 22%, transparent);
-}
-
-.dragHandle:hover::before,
-.dragHandle:focus-visible::before {
-  background: color-mix(in srgb, var(--accent) 62%, var(--text) 16%);
-}
-
-.dragHandle:focus-visible {
-  outline: none;
+  background: color-mix(in srgb, var(--text-muted-ui) 36%, transparent);
 }
 
 .dragHandle:active {
@@ -247,8 +230,6 @@
   left: 50%;
   bottom: 8px;
   z-index: 2;
-  background: color-mix(in srgb, var(--bottom-composer-surface, var(--surface-elevated-solid)) 88%, transparent);
-  box-shadow: 0 -8px 18px color-mix(in srgb, var(--bottom-composer-surface, var(--surface-elevated-solid)) 72%, transparent);
 }
 
 @media (max-width: 520px) {
