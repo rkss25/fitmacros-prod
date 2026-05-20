@@ -1466,3 +1466,8 @@ Status: Implemented as a focused correction to the More navigation overlay after
 - Moved Sign out into the same More menu list and removed the separate sign-out card treatment.
 - Simplified More and meal action menu rows to use the same subtle food-row surface family without divider-line noise; hover/focus remains the only row emphasis.
 
+### 2026-05-20 — Meal action menu single-list correction
+
+- Adjusted the shared action menu so Meals Template actions render as one continuous menu list rather than separate card-like rows.
+- Kept row emphasis to hover/focus only, matching the cleaned More menu direction without changing menu behavior.
+

@@ -16,10 +16,10 @@
   left: var(--action-menu-left, -9999px);
   visibility: var(--action-menu-visibility, hidden);
   transform-origin: var(--action-menu-transform-origin, top right);
-  padding: 10px;
+  padding: 8px;
   border-radius: var(--radius-app-card, var(--radius-lg));
   border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
-  background: var(--bottom-composer-surface, var(--surface-elevated-solid, var(--surface-elevated)));
+  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
   box-shadow: 0 16px 28px rgba(0, 0, 0, 0.28);
   display: grid;
   gap: 2px;
@@ -35,7 +35,7 @@
   align-items: center;
   border: none;
   border-radius: var(--radius-md);
-  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+  background: transparent;
   color: var(--type-color-body);
   text-align: left;
   cursor: pointer;
@@ -48,7 +48,7 @@
 }
 
 .itemDivided {
-  margin-top: 2px;
+  margin-top: 0;
 }
 
 .itemDanger {
@@ -62,7 +62,7 @@
 
 .itemDisabled:hover,
 .itemDisabled:focus-visible {
-  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+  background: transparent;
 }
 
 .itemIcon {
