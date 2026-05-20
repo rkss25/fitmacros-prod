@@ -99,16 +99,7 @@
   left: 50%;
   bottom: calc(70px + max(0px, var(--safe-area-bottom)));
   z-index: 2;
-  width: 30px;
-  height: 30px;
-  transform: translateX(-50%);
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  color: var(--color-brand-accent);
   background: color-mix(in srgb, var(--color-app-background, var(--bg)) 82%, transparent);
-  animation: scrollHintPulse 1.5s ease-in-out infinite;
-  pointer-events: none;
 }
 
 .actionRail {
@@ -141,16 +132,7 @@
   font-weight: var(--app-type-primary-action-weight);
 }
 
-@keyframes scrollHintPulse {
-  0%, 100% {
-    opacity: 0.58;
-    transform: translate(-50%, 0);
-  }
-  50% {
-    opacity: 1;
-    transform: translate(-50%, 4px);
-  }
-}
+
 
 @media (max-height: 760px) {
   .shell {

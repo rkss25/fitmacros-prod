@@ -1,7 +1,6 @@
 import {
   Activity,
   BookOpen,
-  ChevronDown,
   CircleHelp,
   Crown,
   FileText,
@@ -24,12 +23,13 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import ConsentPreferencesSheet from '../../components/consent/ConsentPreferencesSheet';
+import ScrollDownIndicator from '../../components/ui/ScrollDownIndicator';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import { featureKeys } from '../../domain/features';
 import { reportError } from '../../lib/observability/errorReporter';
 import { useAuthStore } from '../../stores/authStore';
 import { useFeatureAllowed } from '../../stores/billingStore.selectors';
-import { useSavedProfile } from '../../stores/profileStore.selectors';
+import { useProfileRecord, useSavedProfile } from '../../stores/profileStore.selectors';
 import {
   useCloseMoreOverlayAction,
   useMoreOverlayOpen,
@@ -71,15 +71,21 @@ export default function MoreOverlay() {
   const toggleTheme = useToggleThemeAction();
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
+  const profileRecord = useProfileRecord();
   const savedProfile = useSavedProfile();
   const hasSimulatorAccess = useFeatureAllowed(featureKeys.simulator);
   const { openPremiumPrompt, premiumPromptModal } = usePremiumPrompt('more');
 
   const profileName = useMemo(() => {
-    return String(savedProfile?.displayName || '').trim();
-  }, [savedProfile?.displayName]);
+    return String(
+      savedProfile?.displayName ||
+        profileRecord?.profile?.displayName ||
+        profileRecord?.profile?.name ||
+        ''
+    ).trim();
+  }, [profileRecord?.profile?.displayName, profileRecord?.profile?.name, savedProfile?.displayName]);
 
-  const avatarUrl = String(savedProfile?.photoURL || user?.photoURL || '').trim();
+  const avatarUrl = String(savedProfile?.photoURL || profileRecord?.photoURL || user?.photoURL || '').trim();
   const initials = getInitials(profileName || 'fitmacros');
   const greeting = profileName ? `Hi ${profileName}!` : 'Hi!';
 
@@ -230,14 +236,11 @@ export default function MoreOverlay() {
         </div>
 
         {canScrollDown ? (
-          <button
-            type="button"
+          <ScrollDownIndicator
             className={styles.scrollHint}
             onClick={scrollToBottom}
-            aria-label="Scroll to bottom of more menu"
-          >
-            <ChevronDown size={18} strokeWidth={2.35} />
-          </button>
+            label="Scroll to bottom of more menu"
+          />
         ) : null}
       </aside>
 

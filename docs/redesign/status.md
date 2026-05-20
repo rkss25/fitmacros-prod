@@ -1499,3 +1499,16 @@ Risk notes:
 
 - Scope stayed limited to More overlay height/scroll/name behavior, profile display-name persistence required by that greeting, auto-log disabled-day chip display, and this status note.
 - Curated meal data/icons, auth flow, billing, ads, macro calculation logic, favorite persistence, and auto-log scheduling payload semantics were not changed.
+
+### 2026-05-20 — More overlay focused correction pass
+
+- Reused the shared scroll-down indicator for the More overlay, onboarding, and bottom composers instead of keeping a More-specific arrow control.
+- Made the shared scroll-down indicator clickable where scroll containers can be advanced, scrolling the current content region to the bottom.
+- Adjusted the More overlay mobile sizing so small viewports use nearly the full vertical space with only small safe-area margins and a narrower 75vw panel width.
+- Updated the More greeting lookup to read the onboarding/profile display name from the saved profile record only, keeping the greeting independent from the Google account display name.
+- Reduced the shared redesigned-screen `--content-top-gap` so redesigned screen content starts closer to the top navigation.
+
+Risk notes:
+
+- Scope stayed limited to the More overlay name/height/scroll behavior, shared scroll indicator reuse, shared top content gap, and this status note.
+- Curated meal data/icons, Firebase rules, route/nav structure, theme/accent customization, auto-log logic, billing, ads, and macro calculation logic were not changed.

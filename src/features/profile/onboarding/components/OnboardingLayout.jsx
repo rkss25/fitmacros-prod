@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ChevronDown } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 import Button from '../../../../components/ui/Button';
 import IconButton from '../../../../components/ui/IconButton';
+import ScrollDownIndicator from '../../../../components/ui/ScrollDownIndicator';
 import styles from './OnboardingLayout.module.css';
 
 const SCROLL_END_THRESHOLD_PX = 8;
@@ -58,6 +59,13 @@ export default function OnboardingLayout({
     };
   }, [children, currentStepIndex]);
 
+
+  function scrollContentToBottom() {
+    const scrollNode = contentScrollRef.current;
+    if (!scrollNode) return;
+    scrollNode.scrollTo({ top: scrollNode.scrollHeight, behavior: 'smooth' });
+  }
+
   return (
     <div className={styles.shell}>
       <div className={styles.frameWrap}>
@@ -93,9 +101,11 @@ export default function OnboardingLayout({
         </div>
 
         {canScrollDown ? (
-          <div className={styles.scrollHint} aria-hidden="true">
-            <ChevronDown size={18} strokeWidth={2.4} />
-          </div>
+          <ScrollDownIndicator
+            className={styles.scrollHint}
+            onClick={scrollContentToBottom}
+            label="Scroll to bottom of onboarding step"
+          />
         ) : null}
 
         {showPrimary || secondaryLabel ? (

@@ -1,0 +1,40 @@
+.root {
+  width: 30px;
+  height: 30px;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  color: var(--color-brand-accent);
+  background: color-mix(in srgb, var(--surface-elevated) 82%, var(--text) 12%);
+  animation: scrollDownIndicatorPulse 1.5s ease-in-out infinite;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.root {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+button.root:hover,
+button.root:focus-visible {
+  color: var(--accent-strong, var(--accent));
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface-elevated));
+  outline: none;
+}
+
+@keyframes scrollDownIndicatorPulse {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0);
+    opacity: 0.84;
+  }
+
+  50% {
+    transform: translateX(-50%) translateY(3px);
+    opacity: 1;
+  }
+}

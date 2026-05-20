@@ -195,16 +195,6 @@
   position: absolute;
   left: 50%;
   z-index: 2;
-  width: 30px;
-  height: 30px;
-  transform: translateX(-50%);
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  color: var(--color-brand-accent);
-  background: color-mix(in srgb, var(--surface-elevated) 82%, var(--text) 12%);
-  animation: scrollHintPulse 1.5s ease-in-out infinite;
-  pointer-events: none;
 }
 
 .scrollHintAboveFooter {
@@ -213,17 +203,4 @@
 
 .scrollHintBodyOnly {
   bottom: calc(12px + max(0px, var(--safe-area-bottom)));
-}
-
-@keyframes scrollHintPulse {
-  0%,
-  100% {
-    transform: translateX(-50%) translateY(0);
-    opacity: 0.84;
-  }
-
-  50% {
-    transform: translateX(-50%) translateY(3px);
-    opacity: 1;
-  }
 }

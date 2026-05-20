@@ -197,39 +197,20 @@
   position: absolute;
   left: 50%;
   bottom: 8px;
-  width: 32px;
-  height: 24px;
-  transform: translateX(-50%);
-  border: 0;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--type-color-helper);
+  z-index: 2;
   background: color-mix(in srgb, var(--bottom-composer-surface, var(--surface-elevated-solid)) 88%, transparent);
   box-shadow: 0 -8px 18px color-mix(in srgb, var(--bottom-composer-surface, var(--surface-elevated-solid)) 72%, transparent);
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.scrollHint:hover,
-.scrollHint:focus-visible {
-  color: var(--accent-strong, var(--accent));
-  background: color-mix(in srgb, var(--accent) 12%, var(--bottom-composer-surface, var(--surface-elevated-solid)));
-  outline: none;
 }
 
 @media (max-width: 520px) {
   .root {
     --more-overlay-left: max(10px, var(--safe-area-left));
-    --more-overlay-top: calc(var(--header-offset-height) + 8px);
+    --more-overlay-top: max(10px, var(--safe-area-top));
     --more-overlay-bottom-gap: max(10px, var(--safe-area-bottom));
   }
 
   .panel {
-    width: min(330px, calc(100vw - max(20px, calc(var(--safe-area-left) + var(--safe-area-right)))));
+    width: min(330px, 75vw);
     max-height: calc(100dvh - var(--more-overlay-top) - var(--more-overlay-bottom-gap));
     height: calc(100dvh - var(--more-overlay-top) - var(--more-overlay-bottom-gap));
   }

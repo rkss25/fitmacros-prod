@@ -1,10 +1,10 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown } from 'lucide-react';
 
 import Card from './Card';
 import Button from './Button';
 import useFocusTrap from '../../lib/hooks/useFocusTrap';
+import ScrollDownIndicator from './ScrollDownIndicator';
 import styles from './BottomComposer.module.css';
 
 const MOBILE_BREAKPOINT_PX = 768;
@@ -98,6 +98,13 @@ export default function BottomComposer({
       window.removeEventListener('resize', syncSheetHeight);
     };
   }, [hasFooter, isBottomSheet, open, variant]);
+
+
+  function scrollBodyToBottom() {
+    const scrollNode = bodyRef.current;
+    if (!scrollNode) return;
+    scrollNode.scrollTo({ top: scrollNode.scrollHeight, behavior: 'smooth' });
+  }
 
   function handleDragStart(event) {
     if (!onClose || (event.pointerType === 'mouse' && event.button !== 0)) {
@@ -425,15 +432,14 @@ export default function BottomComposer({
           </div>
           <div ref={bodyRef} className={styles.body}>{children}</div>
           {canScrollDown ? (
-            <div
+            <ScrollDownIndicator
               className={[
                 styles.scrollHint,
                 hasFooter ? styles.scrollHintAboveFooter : styles.scrollHintBodyOnly,
               ].join(' ')}
-              aria-hidden="true"
-            >
-              <ChevronDown size={18} strokeWidth={2.4} />
-            </div>
+              onClick={scrollBodyToBottom}
+              label="Scroll to bottom of composer"
+            />
           ) : null}
           {footer ? <div className={styles.footer}>{footer}</div> : null}
         </Card>
