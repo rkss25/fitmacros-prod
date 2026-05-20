@@ -2,6 +2,7 @@ import { CalendarDays, Infinity as InfinityIcon, Repeat2 } from 'lucide-react';
 import CheckboxField from '../../../components/ui/CheckboxField';
 import CompactDayOfWeekSelector from '../../../components/ui/CompactDayOfWeekSelector';
 import FoodIconBadge from '../../../components/ui/FoodIconBadge';
+import MacroSplitPreview from '../../../components/ui/MacroSplitPreview';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
 import { getTodayKey } from '../../../lib/utils/date';
 import { RECURRING_DAY_OPTIONS } from '../lib/recurringTemplateConfig';
@@ -43,9 +44,16 @@ export default function RecurringTemplateSettingsCard({
           className={styles.heroFoodIcon}
           imageLoading="eager"
         />
-        <div className={styles.heroCopy}>
-          <h3 className={styles.heroTitle}>{template.name}</h3>
-          <p className={styles.heroText}>Choose the days and date range for this saved food.</p>
+
+        <div className={styles.heroPreview}>
+          <div className={styles.heroName}>{template.name}</div>
+          <MacroSplitPreview
+            form={template}
+            title="Macro Split"
+            subtitle={`${Number(template.kcal || 0)} kcal from this saved food`}
+            variant="details"
+            kcal={Number(template.kcal || 0)}
+          />
         </div>
       </div>
 

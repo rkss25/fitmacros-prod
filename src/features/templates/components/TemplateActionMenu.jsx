@@ -27,6 +27,7 @@ export default function TemplateActionMenu({
       open={open}
       onOpenChange={onOpenChange}
       triggerTitle={`Open ${templateName} actions`}
+      panelWidth={176}
       disabled={disabled}
       renderTrigger={({ open, toggle, title }) =>
         triggerState === 'idle' ? (
@@ -67,39 +68,30 @@ export default function TemplateActionMenu({
           key: 'log',
           icon: NotebookPen,
           label: 'Log',
-          description: 'Log this meal to today.',
           onSelect: onLog,
         },
         {
           key: 'favorite',
           icon: Star,
           label: isFavorite ? 'Unfavorite' : 'Favorite',
-          description: isFavorite
-            ? 'Remove from Quick Log Favorites.'
-            : 'Show in Quick Log Favorites.',
           onSelect: onFavorite,
         },
         {
           key: 'edit',
           icon: SquarePen,
           label: 'Edit',
-          description: 'Edit this saved meal.',
           onSelect: onEdit,
         },
         {
           key: 'settings',
           icon: hasAutoLogAccess ? Settings : Crown,
           label: 'Auto-log',
-          description: hasAutoLogAccess
-            ? 'Configure auto-log settings.'
-            : 'Available on Premium.',
           onSelect: onSettings,
         },
         {
           key: 'delete',
           icon: Trash2,
           label: 'Delete',
-          description: 'Remove this meal from your library.',
           tone: 'danger',
           onSelect: onDelete,
         },

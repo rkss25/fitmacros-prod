@@ -1,5 +1,3 @@
-import HelperTooltip from './HelperTooltip';
-import { PRODUCT_INLINE_HELPER_TOOLTIP_PROPS } from './helperTooltipConfig';
 import CheckboxField from './CheckboxField';
 import ComposerActionBar from './ComposerActionBar';
 import MacroSplitPreview from './MacroSplitPreview';
@@ -23,12 +21,10 @@ export default function MealComposerForm({
   saveAsTemplateChecked = false,
   onToggleSaveAsTemplate,
   saveAsTemplateDisabled = false,
-  saveAsTemplateInfoText = '',
   showLogNow = false,
   logNowChecked = false,
   onToggleLogNow,
   logNowDisabled = false,
-  logNowInfoText = '',
   namePlaceholder = 'e.g. Chicken rice bowl',
   saveTitle = 'Save',
   cancelTitle = 'Cancel',
@@ -67,131 +63,132 @@ export default function MealComposerForm({
           />
         </div>
 
-        <FieldBlock label="Name">
-          <input
-            className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
-            value={form.name}
-            onChange={(event) => onFieldChange('name', event.target.value)}
-            placeholder={namePlaceholder}
-            disabled={disabled}
-            name="meal-name"
-            id="meal-name"
-          />
-        </FieldBlock>
-
-        <div className={styles.twoColumn}>
-          <FieldBlock label="Category">
-            <select
-              className={[sharedSelectControlClassName, styles.control].filter(Boolean).join(' ')}
-              value={form.category}
-              onChange={(event) => onFieldChange('category', event.target.value)}
-              disabled={disabled}
-              name="meal-category"
-              id="meal-category"
-            >
-              {categoryOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </FieldBlock>
-
-          <FieldBlock label="Servings">
+        <div className={styles.sectionCard}>
+          <FieldBlock label="Name">
             <input
               className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
-              type="number"
-              value={form[servingsFieldKey] ?? ''}
-              onChange={(event) => onFieldChange(servingsFieldKey, event.target.value)}
+              value={form.name}
+              onChange={(event) => onFieldChange('name', event.target.value)}
+              placeholder={namePlaceholder}
               disabled={disabled}
-              name="meal-servings"
-              id="meal-servings"
-            />
-          </FieldBlock>
-        </div>
-
-        <div className={styles.twoColumn}>
-          <FieldBlock label="Protein">
-            <input
-              className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
-              type="number"
-              value={form.proteinG}
-              onChange={(event) => onFieldChange('proteinG', event.target.value)}
-              disabled={disabled}
-              name="meal-protein"
-              id="meal-protein"
+              name="meal-name"
+              id="meal-name"
             />
           </FieldBlock>
 
-          <FieldBlock label="Carbs">
-            <input
-              className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
-              type="number"
-              value={form.carbsG}
-              onChange={(event) => onFieldChange('carbsG', event.target.value)}
-              disabled={disabled}
-              name="meal-carbs"
-              id="meal-carbs"
-            />
-          </FieldBlock>
-        </div>
+          <div className={styles.twoColumn}>
+            <FieldBlock label="Category">
+              <select
+                className={[sharedSelectControlClassName, styles.control].filter(Boolean).join(' ')}
+                value={form.category}
+                onChange={(event) => onFieldChange('category', event.target.value)}
+                disabled={disabled}
+                name="meal-category"
+                id="meal-category"
+              >
+                {categoryOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </FieldBlock>
 
-        <div className={styles.twoColumn}>
-          <FieldBlock label="Fat">
-            <input
-              className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
-              type="number"
-              value={form.fatG}
-              onChange={(event) => onFieldChange('fatG', event.target.value)}
-              disabled={disabled}
-              name="meal-fat"
-              id="meal-fat"
-            />
-          </FieldBlock>
-
-          <FieldBlock label="Calories">
-            <input
-              className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
-              type="number"
-              value={form.kcal}
-              onChange={(event) => onFieldChange('kcal', event.target.value)}
-              disabled={disabled}
-              name="meal-calories"
-              id="meal-calories"
-            />
-          </FieldBlock>
-        </div>
-
-
-        <div className={styles.metaRowGrid}>
-          <div className={styles.metaLeftCell}>
-            {showSaveAsTemplate ? (
-              <ToggleWithTooltip
-                label="Save as template"
-                inputId="meal-save-as-template"
-                checked={saveAsTemplateChecked}
-                disabled={disabled || saveAsTemplateDisabled}
-                onChange={(checked) => onToggleSaveAsTemplate?.(checked)}
-                infoText={saveAsTemplateInfoText}
-                infoAriaLabel="Explain template saving limits"
+            <FieldBlock label="Servings">
+              <input
+                className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
+                type="number"
+                value={form[servingsFieldKey] ?? ''}
+                onChange={(event) => onFieldChange(servingsFieldKey, event.target.value)}
+                disabled={disabled}
+                name="meal-servings"
+                id="meal-servings"
               />
-            ) : null}
+            </FieldBlock>
+          </div>
+        </div>
 
-            {!showSaveAsTemplate && showLogNow ? (
-              <ToggleWithTooltip
-                label="Log this now"
-                inputId="meal-log-now"
-                checked={logNowChecked}
-                disabled={disabled || logNowDisabled}
-                onChange={(checked) => onToggleLogNow?.(checked)}
-                infoText={logNowInfoText}
-                infoAriaLabel="Explain log this now"
+        <div className={styles.sectionCard}>
+          <div className={styles.twoColumn}>
+            <FieldBlock label="Protein">
+              <input
+                className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
+                type="number"
+                value={form.proteinG}
+                onChange={(event) => onFieldChange('proteinG', event.target.value)}
+                disabled={disabled}
+                name="meal-protein"
+                id="meal-protein"
               />
-            ) : null}
+            </FieldBlock>
+
+            <FieldBlock label="Carbs">
+              <input
+                className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
+                type="number"
+                value={form.carbsG}
+                onChange={(event) => onFieldChange('carbsG', event.target.value)}
+                disabled={disabled}
+                name="meal-carbs"
+                id="meal-carbs"
+              />
+            </FieldBlock>
           </div>
 
-          <div className={styles.metaRightCell}>
-            <span className={styles.recommendedText}>Recommended: {recommendedCalories}kcal</span>
+          <div className={styles.twoColumn}>
+            <FieldBlock label="Fat">
+              <input
+                className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
+                type="number"
+                value={form.fatG}
+                onChange={(event) => onFieldChange('fatG', event.target.value)}
+                disabled={disabled}
+                name="meal-fat"
+                id="meal-fat"
+              />
+            </FieldBlock>
+
+            <FieldBlock label="Calories">
+              <input
+                className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
+                type="number"
+                value={form.kcal}
+                onChange={(event) => onFieldChange('kcal', event.target.value)}
+                disabled={disabled}
+                name="meal-calories"
+                id="meal-calories"
+              />
+            </FieldBlock>
+          </div>
+        </div>
+
+        <div className={[styles.sectionCard, styles.metaSectionCard].join(' ')}>
+          <div className={styles.metaRowGrid}>
+            <div className={styles.metaLeftCell}>
+              {showSaveAsTemplate ? (
+                <ToggleWithTooltip
+                  label="Save as template"
+                  inputId="meal-save-as-template"
+                  checked={saveAsTemplateChecked}
+                  disabled={disabled || saveAsTemplateDisabled}
+                  onChange={(checked) => onToggleSaveAsTemplate?.(checked)}
+                />
+              ) : null}
+
+              {!showSaveAsTemplate && showLogNow ? (
+                <ToggleWithTooltip
+                  label="Log this now"
+                  inputId="meal-log-now"
+                  checked={logNowChecked}
+                  disabled={disabled || logNowDisabled}
+                  onChange={(checked) => onToggleLogNow?.(checked)}
+                />
+              ) : null}
+            </div>
+
+            <div className={styles.metaRightCell}>
+              <span className={styles.recommendedText}>Recommended: {recommendedCalories}kcal</span>
+            </div>
           </div>
         </div>
       </div>
@@ -221,7 +218,7 @@ function FieldBlock({ label, children }) {
   );
 }
 
-function ToggleWithTooltip({ label, inputId, checked, disabled, onChange, infoText, infoAriaLabel }) {
+function ToggleWithTooltip({ label, inputId, checked, disabled, onChange }) {
   return (
     <div className={styles.toggleRow}>
       <CheckboxField
@@ -232,17 +229,6 @@ function ToggleWithTooltip({ label, inputId, checked, disabled, onChange, infoTe
         disabled={disabled}
         onChange={onChange}
       />
-      {infoText ? (
-        <span className={styles.toggleInfoWrap}>
-          <HelperTooltip
-            text={infoText}
-            ariaLabel={infoAriaLabel}
-            {...PRODUCT_INLINE_HELPER_TOOLTIP_PROPS}
-            align="left"
-            maxWidth={210}
-          />
-        </span>
-      ) : null}
     </div>
   );
 }

@@ -612,7 +612,7 @@ export default function FoodLibraryScreen() {
           activeFilter={activeCategory}
           onFilterChange={setActiveCategory}
           onQuickAdd={openBuilderForCreate}
-          quickAddDisabled={builderOpen || isBuilderBusy}
+          quickAddDisabled={builderOpen}
         />
       </div>
 

@@ -199,6 +199,24 @@ export default function BottomComposer({
     };
   }, [isBottomSheet, open]);
 
+  useLayoutEffect(() => {
+    if (!open) {
+      return undefined;
+    }
+
+    const scrollNode = bodyRef.current;
+    if (!scrollNode || typeof window === 'undefined') {
+      return undefined;
+    }
+
+    scrollNode.scrollTop = 0;
+    const frameId = window.requestAnimationFrame(() => {
+      scrollNode.scrollTop = 0;
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [open]);
+
   useEffect(() => {
     if (!open) {
       setCanScrollDown(false);

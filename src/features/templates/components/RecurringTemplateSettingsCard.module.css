@@ -1,12 +1,12 @@
 .card {
   display: grid;
-  gap: 16px;
+  gap: 12px;
 }
 
 .heroCard,
 .sectionCard {
   border-radius: var(--radius-md);
-  background: var(--surface-elevated-solid, var(--surface-elevated));
+  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
   border: none;
   box-shadow: none;
 }
@@ -14,8 +14,9 @@
 .heroCard {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 18px;
+  gap: 24px;
   align-items: center;
+  min-width: 0;
   padding: 20px 18px;
 }
 
@@ -25,32 +26,28 @@
   justify-self: center;
 }
 
-.heroCopy {
+.heroPreview {
   min-width: 0;
   display: grid;
-  gap: 4px;
+  gap: 12px;
 }
 
-.heroTitle {
+.heroName {
   margin: 0;
   color: var(--text-primary);
   font-size: var(--type-size-app-section-title);
   line-height: var(--type-line-height-app-section-title);
   font-weight: var(--type-weight-app-section-title);
-}
-
-.heroText {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--form-type-helper-size);
-  line-height: var(--form-type-helper-line-height);
-  font-weight: var(--form-type-helper-weight);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sectionCard {
   display: grid;
-  gap: 14px;
-  padding: 18px;
+  gap: 12px;
+  padding: 16px;
 }
 
 .sectionHeader {
@@ -78,7 +75,7 @@
 
 .controlsRow {
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
 
 .modeGroup {
@@ -183,7 +180,7 @@
 
 @media (max-width: 420px) {
   .card {
-    gap: 14px;
+    gap: 10px;
   }
 
   .heroCard {
@@ -192,7 +189,7 @@
   }
 
   .sectionCard {
-    padding: 16px 14px;
+    padding: 14px;
   }
 
   .fieldsRow {

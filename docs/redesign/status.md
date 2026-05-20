@@ -1330,3 +1330,20 @@ Risk notes:
 
 - Scope intentionally stayed within shared composer, shared checkbox/mini-stat/favorite UI, Meals Template favorite handling, and Today kcal icon styling.
 - No Firebase rules, icon assets, auth, billing, ads, analytics, routing, template persistence shape, auto-log business logic, or macro calculation logic changed.
+
+## Meals Add independence and auto-log/meal composer surface correction — 2026-05-20
+
+Status: Implemented as a small follow-up to the Quick Log + Meals Template refinement pass.
+
+- Meals Template header Add CTA is no longer tied to template save/delete/log/favorite busy state; it only disables while the add/edit composer itself is already open.
+- Shared `BottomComposer` now resets its scroll body to the top on open so the auto-log composer opens neutrally instead of appearing shifted on shorter viewports.
+- Auto-log setup now uses the same upper summary pattern as Meal Composer: saved food icon plus macro split preview inside the section-card surface.
+- Auto-log Status and Schedule sections now use the same compact section-card spacing and the same empty-icon/background surface treatment being applied to Meal Composer sections.
+- Meal Composer now groups its summary, identity fields, macro fields, and optional save/log controls into matching section-card surfaces for visual consistency with Auto-log setup.
+- Template action menus are more compact after removing action descriptions and narrowing the popup width.
+- Helper/info tooltip icons were removed from shared form labels so the old circular info-icon UI does not reappear across Profile, Projection, Meal Composer, and related form surfaces.
+
+Risk notes:
+
+- Scope intentionally stayed within Meals Template, shared composer, shared helper-label behavior, auto-log setup card styling, and template action-menu compactness.
+- No Firebase rules, icon assets, auth, billing, ads, analytics, routing, template persistence shape, auto-log business logic, or macro calculation logic changed.
