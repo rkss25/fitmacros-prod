@@ -1,4 +1,5 @@
 .card {
+  --composer-summary-empty-surface: color-mix(in srgb, var(--surface-strong) 72%, #000 14%);
   display: grid;
   gap: 10px;
 }

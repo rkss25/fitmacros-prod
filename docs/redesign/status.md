@@ -1362,3 +1362,18 @@ Risk notes:
 
 - Scope intentionally stayed within shared composer summary UI, Meal Composer section grouping, Auto-log setup layout, and Meals Template menu-trigger feedback.
 - No Firebase rules, icon assets, auth, billing, ads, analytics, routing, template persistence shape, auto-log business logic, or macro calculation logic changed.
+
+## Composer empty-state and overview icon color correction — 2026-05-20
+
+Status: Implemented as a narrow UI follow-up after reviewing the shared Meal Composer and Auto-log composer summary surfaces.
+
+- Shared composer empty icon and empty macro-ring surfaces now use a slightly darker empty-state surface so they remain visible inside the new subtle section-card background.
+- Shared macro split donut centers now stay transparent so the center visually matches the surrounding composer summary card instead of adding a separate center fill.
+- Disabled formatted date controls can inherit the same composer empty-state surface, and Auto-log setup exposes that shared surface so disabled date fields match the Meal Composer empty icon/ring treatment.
+- Meals Template Overview Avg Macros now uses a distinct icon color from Avg Kcal, while Avg Kcal remains tied to the kcal macro color.
+- Meal Composer Macros section now uses the same PieChart icon as the Meals Template Overview Avg Macros card.
+
+Risk notes:
+
+- Scope intentionally stayed within shared composer summary empty-state styling, formatted date disabled styling, Meal Composer section icon choice, and Meals Template overview mini-stat icon color.
+- No Firebase rules, icon assets, auth, billing, ads, analytics, routing, template persistence shape, auto-log business logic, or macro calculation logic changed.

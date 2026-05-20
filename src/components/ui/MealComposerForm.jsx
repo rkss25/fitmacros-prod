@@ -1,4 +1,4 @@
-import { Beef, ClipboardList } from 'lucide-react';
+import { ClipboardList, PieChart } from 'lucide-react';
 
 import CheckboxField from './CheckboxField';
 import ComposerActionBar from './ComposerActionBar';
@@ -104,7 +104,7 @@ export default function MealComposerForm({
         </div>
 
         <div className={styles.sectionCard}>
-          <SectionHeader icon={Beef} title="Macros" />
+          <SectionHeader icon={PieChart} title="Macros" />
 
           <div className={styles.twoColumn}>
             <FieldBlock label="Protein">
