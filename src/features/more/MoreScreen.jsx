@@ -1,11 +1,29 @@
 import {
-  Activity, BookOpen, ChevronRight, CircleHelp, Crown, FileText,
-  Gauge, Info, LifeBuoy, LogOut, Mail, Map, MessageSquare,
-  Menu, Moon, Scale, Shield, Sparkles, Sun, Trash2, UserRound,
-  Wrench, Zap,
+  Activity,
+  BookOpen,
+  ChevronRight,
+  CircleHelp,
+  Crown,
+  FileText,
+  Gauge,
+  Info,
+  LifeBuoy,
+  LogOut,
+  Mail,
+  Map,
+  Menu,
+  MessageSquare,
+  Moon,
+  Scale,
+  Shield,
+  Sparkles,
+  Sun,
+  Trash2,
+  UserRound,
+  Wrench,
+  Zap,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import Card from '../../components/ui/Card';
 import PublicBackButton from '../../components/layout/PublicBackButton';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import TermsScreen from '../legal/TermsScreen';
@@ -26,6 +44,8 @@ import { useUiStore } from '../../stores/uiStore';
 import { reportError } from '../../lib/observability/errorReporter';
 import ConsentPreferencesSheet from '../../components/consent/ConsentPreferencesSheet';
 import styles from './MoreScreen.module.css';
+
+const rowIconProps = { size: 15, strokeWidth: 2.1 };
 
 const renderMoreInfoPage = (pageKey, props) => {
   const page = getPublicInfoPage(pageKey);
@@ -127,7 +147,6 @@ export default function MoreScreen() {
   const hasSimulatorAccess = useFeatureAllowed(featureKeys.simulator);
   const { openPremiumPrompt, premiumPromptModal } = usePremiumPrompt('more');
 
-  // Scroll content frame to top when navigating between More sub-screens
   useEffect(() => {
     const frame = document.querySelector('.fitmacros-content-frame');
     if (frame) frame.scrollTop = 0;
@@ -143,7 +162,6 @@ export default function MoreScreen() {
 
   let activeMoreScreen = moreContextScreen ? moreScreens[moreContextScreen] : null;
 
-  // Handle dynamic article detail screens (article:slug)
   if (!activeMoreScreen && moreContextScreen?.startsWith?.('article:')) {
     const slug = moreContextScreen.replace('article:', '');
     activeMoreScreen = {
@@ -159,120 +177,105 @@ export default function MoreScreen() {
 
   if (activeMoreScreen) {
     return (
-      <section className={styles.root} aria-label="More">
-        <div className={[styles.panel, styles.subScreenPanel].join(' ')}>
-          {activeMoreScreen.render({
-            action: (
-              <PublicBackButton
-                onNavigate={() => resetMoreContextScreen()}
-                fallbackHref="/more"
-                currentPath={typeof window !== 'undefined' ? window.location.pathname : '/more'}
-              />
-            ),
-            openMoreContextScreen,
-            resetMoreContextScreen,
-            setActiveTab,
-          })}
-        </div>
+      <>
+        {activeMoreScreen.render({
+          action: (
+            <PublicBackButton
+              onNavigate={() => resetMoreContextScreen()}
+              fallbackHref="/more"
+              currentPath={typeof window !== 'undefined' ? window.location.pathname : '/more'}
+            />
+          ),
+          openMoreContextScreen,
+          resetMoreContextScreen,
+          setActiveTab,
+        })}
         {premiumPromptModal}
-      </section>
+      </>
     );
   }
 
   return (
-    <section className={styles.root} aria-label="More">
-      <div className={styles.panel} role="dialog" aria-modal="false" aria-labelledby="more-panel-title">
+    <section className={styles.root} aria-label="More menu">
+      <div className={styles.backdrop} aria-hidden="true" />
+      <div className={styles.panel} role="dialog" aria-modal="false" aria-labelledby="more-title">
         <div className={styles.handle} aria-hidden="true" />
-        <div className={styles.panelHeader}>
-          <Menu size={18} strokeWidth={2.2} aria-hidden="true" />
-          <div>
-            <h2 id="more-panel-title" className={styles.title}>More</h2>
+        <header className={styles.header}>
+          <span className={styles.titleIcon} aria-hidden="true">
+            <Menu size={18} strokeWidth={2.2} />
+          </span>
+          <div className={styles.titleCopy}>
+            <h1 id="more-title" className={styles.title}>More</h1>
             <p className={styles.subtitle}>App settings, support, and account tools.</p>
           </div>
-        </div>
+        </header>
 
-        <div className={styles.content}>
-          {/* APP */}
-        <section className={styles.group}>
-          <div className={styles.sectionLabel}>APP</div>
-          <Card variant="subtle" padding="6px 10px">
+        <div className={styles.scrollBody}>
+          <section className={styles.group}>
+            <div className={styles.sectionLabel}>APP</div>
             <div className={styles.list}>
-              <MenuRow icon={<UserRound size={15} strokeWidth={2.1} />} label="Profile" onClick={() => setActiveTab('profile')} />
+              <MenuRow icon={<UserRound {...rowIconProps} />} label="Profile" onClick={() => setActiveTab('profile')} />
               <MenuRow
-                icon={hasSimulatorAccess ? <Gauge size={15} strokeWidth={2.1} /> : <Crown size={15} strokeWidth={2.1} color="#D4AF37" />}
+                icon={hasSimulatorAccess ? <Gauge {...rowIconProps} /> : <Crown {...rowIconProps} color="#D4AF37" />}
                 label="Simulator"
                 premium={!hasSimulatorAccess}
                 onClick={() => hasSimulatorAccess ? setActiveTab('projectionSimulator') : openPremiumPrompt(featureKeys.simulator)}
               />
               <MenuRow
-                icon={theme === 'dark' ? <Sun size={15} strokeWidth={2.1} /> : <Moon size={15} strokeWidth={2.1} />}
+                icon={theme === 'dark' ? <Sun {...rowIconProps} /> : <Moon {...rowIconProps} />}
                 label={theme === 'dark' ? 'Light mode' : 'Dark mode'}
                 onClick={toggleTheme}
                 hideDivider
               />
             </div>
-          </Card>
-        </section>
+          </section>
 
-        {/* PRODUCT */}
-        <section className={styles.group}>
-          <div className={styles.sectionLabel}>PRODUCT</div>
-          <Card variant="subtle" padding="6px 10px">
+          <section className={styles.group}>
+            <div className={styles.sectionLabel}>PRODUCT</div>
             <div className={styles.list}>
-              <MenuRow icon={<Zap size={15} strokeWidth={2.1} />} label="Features" onClick={() => openMoreContextScreen('features')} />
-              <MenuRow icon={<Scale size={15} strokeWidth={2.1} />} label="Pricing" onClick={() => openMoreContextScreen('pricing')} />
-              <MenuRow icon={<BookOpen size={15} strokeWidth={2.1} />} label="Articles" onClick={() => openMoreContextScreen('articles')} />
-              <MenuRow icon={<Map size={15} strokeWidth={2.1} />} label="Roadmap" onClick={() => openMoreContextScreen('roadmap')} hideDivider />
+              <MenuRow icon={<Zap {...rowIconProps} />} label="Features" onClick={() => openMoreContextScreen('features')} />
+              <MenuRow icon={<Scale {...rowIconProps} />} label="Pricing" onClick={() => openMoreContextScreen('pricing')} />
+              <MenuRow icon={<BookOpen {...rowIconProps} />} label="Articles" onClick={() => openMoreContextScreen('articles')} />
+              <MenuRow icon={<Map {...rowIconProps} />} label="Roadmap" onClick={() => openMoreContextScreen('roadmap')} hideDivider />
             </div>
-          </Card>
-        </section>
+          </section>
 
-        {/* HELP */}
-        <section className={styles.group}>
-          <div className={styles.sectionLabel}>HELP</div>
-          <Card variant="subtle" padding="6px 10px">
+          <section className={styles.group}>
+            <div className={styles.sectionLabel}>HELP</div>
             <div className={styles.list}>
-              <MenuRow icon={<LifeBuoy size={15} strokeWidth={2.1} />} label="Support Center" onClick={() => openMoreContextScreen('support')} />
-              <MenuRow icon={<CircleHelp size={15} strokeWidth={2.1} />} label="FAQ" onClick={() => openMoreContextScreen('faq')} />
-              <MenuRow icon={<Wrench size={15} strokeWidth={2.1} />} label="Troubleshooting" onClick={() => openMoreContextScreen('troubleshooting')} />
-              <MenuRow icon={<Activity size={15} strokeWidth={2.1} />} label="Status" onClick={() => openMoreContextScreen('status')} hideDivider />
+              <MenuRow icon={<LifeBuoy {...rowIconProps} />} label="Support Center" onClick={() => openMoreContextScreen('support')} />
+              <MenuRow icon={<CircleHelp {...rowIconProps} />} label="FAQ" onClick={() => openMoreContextScreen('faq')} />
+              <MenuRow icon={<Wrench {...rowIconProps} />} label="Troubleshooting" onClick={() => openMoreContextScreen('troubleshooting')} />
+              <MenuRow icon={<Activity {...rowIconProps} />} label="Status" onClick={() => openMoreContextScreen('status')} hideDivider />
             </div>
-          </Card>
-        </section>
+          </section>
 
-        {/* COMPANY */}
-        <section className={styles.group}>
-          <div className={styles.sectionLabel}>COMPANY</div>
-          <Card variant="subtle" padding="6px 10px">
+          <section className={styles.group}>
+            <div className={styles.sectionLabel}>COMPANY</div>
             <div className={styles.list}>
-              <MenuRow icon={<Info size={15} strokeWidth={2.1} />} label="About" onClick={() => openMoreContextScreen('about')} />
-              <MenuRow icon={<Mail size={15} strokeWidth={2.1} />} label="Contact" onClick={() => openMoreContextScreen('contact')} />
-              <MenuRow icon={<MessageSquare size={15} strokeWidth={2.1} />} label="Feedback" onClick={() => openMoreContextScreen('feedback')} />
-              <MenuRow icon={<Sparkles size={15} strokeWidth={2.1} />} label="Careers" onClick={() => openMoreContextScreen('careers')} hideDivider />
+              <MenuRow icon={<Info {...rowIconProps} />} label="About" onClick={() => openMoreContextScreen('about')} />
+              <MenuRow icon={<Mail {...rowIconProps} />} label="Contact" onClick={() => openMoreContextScreen('contact')} />
+              <MenuRow icon={<MessageSquare {...rowIconProps} />} label="Feedback" onClick={() => openMoreContextScreen('feedback')} />
+              <MenuRow icon={<Sparkles {...rowIconProps} />} label="Careers" onClick={() => openMoreContextScreen('careers')} hideDivider />
             </div>
-          </Card>
-        </section>
+          </section>
 
-        {/* LEGAL */}
-        <section className={styles.group}>
-          <div className={styles.sectionLabel}>LEGAL</div>
-          <Card variant="subtle" padding="6px 10px">
+          <section className={styles.group}>
+            <div className={styles.sectionLabel}>LEGAL</div>
             <div className={styles.list}>
-              <MenuRow icon={<FileText size={15} strokeWidth={2.1} />} label="Terms of Service" onClick={() => openMoreContextScreen('terms')} />
-              <MenuRow icon={<Shield size={15} strokeWidth={2.1} />} label="Privacy Policy" onClick={() => openMoreContextScreen('privacy')} />
-              <MenuRow icon={<Shield size={15} strokeWidth={2.1} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
-              <MenuRow icon={<Trash2 size={15} strokeWidth={2.1} />} label="Delete Account" onClick={() => openMoreContextScreen('delete-account')} hideDivider />
+              <MenuRow icon={<FileText {...rowIconProps} />} label="Terms of Service" onClick={() => openMoreContextScreen('terms')} />
+              <MenuRow icon={<Shield {...rowIconProps} />} label="Privacy Policy" onClick={() => openMoreContextScreen('privacy')} />
+              <MenuRow icon={<Shield {...rowIconProps} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
+              <MenuRow icon={<Trash2 {...rowIconProps} />} label="Delete Account" onClick={() => openMoreContextScreen('delete-account')} hideDivider />
             </div>
-          </Card>
-        </section>
+          </section>
 
-        {/* SESSION — outside card */}
-        <div className={styles.signOutWrap}>
-          <button type="button" onClick={handleSignOut} data-no-press="true" className={styles.signOutButton}>
-            <LogOut size={15} strokeWidth={2.1} />
-            <span>Sign out</span>
-          </button>
-        </div>
+          <div className={styles.signOutWrap}>
+            <button type="button" onClick={handleSignOut} data-no-press="true" className={styles.signOutButton}>
+              <LogOut {...rowIconProps} />
+              <span>Sign out</span>
+            </button>
+          </div>
         </div>
       </div>
 

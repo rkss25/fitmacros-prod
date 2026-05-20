@@ -1,53 +1,58 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  buildCuratedFoodLogInput,
-  CURATED_FOODS,
-  filterCuratedFoods,
-} from './curatedFoods';
+import { CURATED_FOODS, buildCuratedFoodLogPayload } from './curatedFoods';
 import { hasFoodIcon } from './foodIcons';
 
-describe('curated foods', () => {
-  it('ships 10 curated meal foods with complete meal-composer-compatible values', () => {
-    expect(CURATED_FOODS).toHaveLength(10);
+const EXPECTED_CURATED_FOOD_IDS = [
+  'curated-greek-yogurt-berry-bowl',
+  'curated-egg-veggie-breakfast',
+  'curated-protein-oats-banana',
+  'curated-chicken-rice-broccoli',
+  'curated-tuna-quinoa-bowl',
+  'curated-turkey-avocado-wrap',
+  'curated-salmon-sweet-potato-salad',
+  'curated-shrimp-rice-bowl',
+  'curated-tofu-brown-rice-bowl',
+  'curated-beef-potato-veg',
+];
 
+describe('CURATED_FOODS', () => {
+  it('contains the approved ten curated meals only', () => {
+    expect(CURATED_FOODS).toHaveLength(10);
+    expect(CURATED_FOODS.map((food) => food.id)).toEqual(EXPECTED_CURATED_FOOD_IDS);
+  });
+
+  it('uses valid dedicated food icons and complete nutrition fields', () => {
     CURATED_FOODS.forEach((food) => {
-      expect(food.id).toMatch(/^curated-/);
       expect(food.name).toBeTruthy();
       expect(['breakfast', 'lunch', 'dinner', 'snack']).toContain(food.category);
       expect(hasFoodIcon(food.foodIconId)).toBe(true);
       expect(food.defaultServings).toBeGreaterThan(0);
+      expect(food.kcal).toBeGreaterThan(0);
       expect(food.proteinG).toBeGreaterThanOrEqual(0);
       expect(food.carbsG).toBeGreaterThanOrEqual(0);
       expect(food.fatG).toBeGreaterThanOrEqual(0);
-      expect(food.kcal).toBeGreaterThanOrEqual(0);
-      expect(food.favorite).toBe(false);
-      expect(food.recurringLog.enabled).toBe(false);
-    });
-  });
-
-  it('filters curated foods by category and search keywords', () => {
-    expect(filterCuratedFoods({ category: 'breakfast' }).every((food) => food.category === 'breakfast')).toBe(true);
-    expect(filterCuratedFoods({ searchText: 'whey' }).map((food) => food.id)).toEqual(['curated-protein-oats-banana']);
-    expect(filterCuratedFoods({ category: 'lunch', searchText: 'wrap' }).map((food) => food.id)).toEqual([
-      'curated-turkey-avocado-wrap',
-    ]);
-  });
-
-  it('builds a custom log payload from a curated food', () => {
-    const chickenRice = CURATED_FOODS.find((food) => food.id === 'curated-chicken-rice-broccoli');
-
-    expect(buildCuratedFoodLogInput(chickenRice)).toEqual({
-      templateName: 'Chicken Rice & Broccoli',
-      category: 'lunch',
-      foodIconId: 'meal-chicken-rice-broccoli',
-      servings: 1,
-      proteinG: 42,
-      carbsG: 50,
-      fatG: 9,
-      kcal: 460,
+      expect(Array.isArray(food.keywords)).toBe(true);
+      expect(food.keywords.length).toBeGreaterThan(0);
     });
   });
 });
 
-// FILE: /src/domain/curatedFoods.test.js
+describe('buildCuratedFoodLogPayload', () => {
+  it('builds a one-off quick-log payload using serving-scaled macros', () => {
+    const food = CURATED_FOODS.find((item) => item.id === 'curated-chicken-rice-broccoli');
+    const payload = buildCuratedFoodLogPayload(food, 2, 'quick_log');
+
+    expect(payload).toMatchObject({
+      templateName: 'Chicken Rice & Broccoli',
+      category: 'lunch',
+      foodIconId: 'meal-chicken-rice-broccoli',
+      servings: 2,
+      proteinG: food.proteinG * 2,
+      carbsG: food.carbsG * 2,
+      fatG: food.fatG * 2,
+      kcal: food.kcal * 2,
+      source: 'quick_log',
+    });
+  });
+});

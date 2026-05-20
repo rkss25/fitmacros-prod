@@ -36,11 +36,9 @@ export const appRouteByTab = {
   projectionSimulator: '/projection-simulator',
 };
 
-export const appTabByRoute = {
-  ...Object.fromEntries(
-    Object.entries(appRouteByTab).map(([tab, path]) => [path, tab])
-  ),
-};
+export const appTabByRoute = Object.fromEntries(
+  Object.entries(appRouteByTab).map(([tab, path]) => [path, tab])
+);
 
 export function getAppTabForPath(pathname = '/') {
   if (pathname === '/') {

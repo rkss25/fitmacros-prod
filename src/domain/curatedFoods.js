@@ -1,18 +1,17 @@
 import { normalizeFoodIconId } from './foodIcons';
-import { normalizeTemplateInput } from './templates';
 
-const CURATED_FOOD_RECORDS = [
+const CURATED_FOOD_DEFINITIONS = [
   {
     id: 'curated-greek-yogurt-berry-bowl',
     name: 'Greek Yogurt Berry Bowl',
     category: 'breakfast',
     foodIconId: 'meal-greek-yogurt-berry-bowl',
     defaultServings: 1,
-    proteinG: 26,
-    carbsG: 35,
-    fatG: 4,
-    kcal: 280,
-    keywords: ['greek yogurt', 'berries', 'granola', 'breakfast', 'high protein'],
+    proteinG: 28,
+    carbsG: 42,
+    fatG: 9,
+    kcal: 360,
+    keywords: ['greek yogurt', 'yogurt', 'berries', 'granola', 'breakfast', 'high protein'],
   },
   {
     id: 'curated-egg-veggie-breakfast',
@@ -21,10 +20,10 @@ const CURATED_FOOD_RECORDS = [
     foodIconId: 'meal-egg-veggie-breakfast',
     defaultServings: 1,
     proteinG: 24,
-    carbsG: 22,
-    fatG: 14,
-    kcal: 320,
-    keywords: ['eggs', 'vegetables', 'breakfast', 'protein'],
+    carbsG: 31,
+    fatG: 21,
+    kcal: 405,
+    keywords: ['eggs', 'scrambled eggs', 'avocado', 'toast', 'spinach', 'breakfast'],
   },
   {
     id: 'curated-protein-oats-banana',
@@ -32,11 +31,11 @@ const CURATED_FOOD_RECORDS = [
     category: 'breakfast',
     foodIconId: 'meal-protein-oats-banana',
     defaultServings: 1,
-    proteinG: 32,
+    proteinG: 30,
     carbsG: 58,
-    fatG: 9,
-    kcal: 430,
-    keywords: ['oats', 'banana', 'protein', 'whey', 'breakfast'],
+    fatG: 13,
+    kcal: 470,
+    keywords: ['oats', 'oatmeal', 'banana', 'peanut butter', 'protein', 'breakfast'],
   },
   {
     id: 'curated-chicken-rice-broccoli',
@@ -44,11 +43,11 @@ const CURATED_FOOD_RECORDS = [
     category: 'lunch',
     foodIconId: 'meal-chicken-rice-broccoli',
     defaultServings: 1,
-    proteinG: 42,
-    carbsG: 50,
-    fatG: 9,
-    kcal: 460,
-    keywords: ['chicken', 'rice', 'broccoli', 'meal prep', 'lunch'],
+    proteinG: 43,
+    carbsG: 55,
+    fatG: 10,
+    kcal: 485,
+    keywords: ['chicken', 'rice', 'broccoli', 'meal prep', 'lunch', 'dinner'],
   },
   {
     id: 'curated-tuna-quinoa-bowl',
@@ -56,11 +55,11 @@ const CURATED_FOOD_RECORDS = [
     category: 'lunch',
     foodIconId: 'meal-tuna-quinoa-bowl',
     defaultServings: 1,
-    proteinG: 35,
-    carbsG: 45,
-    fatG: 10,
-    kcal: 430,
-    keywords: ['tuna', 'quinoa', 'avocado', 'bowl', 'lunch'],
+    proteinG: 38,
+    carbsG: 44,
+    fatG: 15,
+    kcal: 465,
+    keywords: ['tuna', 'quinoa', 'avocado', 'salad', 'lunch', 'high protein'],
   },
   {
     id: 'curated-turkey-avocado-wrap',
@@ -68,23 +67,23 @@ const CURATED_FOOD_RECORDS = [
     category: 'lunch',
     foodIconId: 'meal-turkey-avocado-wrap',
     defaultServings: 1,
-    proteinG: 32,
-    carbsG: 38,
-    fatG: 16,
-    kcal: 420,
-    keywords: ['turkey', 'avocado', 'wrap', 'lunch'],
+    proteinG: 35,
+    carbsG: 48,
+    fatG: 18,
+    kcal: 495,
+    keywords: ['turkey', 'avocado', 'wrap', 'tortilla', 'lunch', 'sandwich'],
   },
   {
-    id: 'curated-salmon-sweet-potato',
+    id: 'curated-salmon-sweet-potato-salad',
     name: 'Salmon Sweet Potato Salad',
     category: 'dinner',
     foodIconId: 'meal-salmon-sweet-potato',
     defaultServings: 1,
-    proteinG: 36,
-    carbsG: 42,
-    fatG: 20,
-    kcal: 520,
-    keywords: ['salmon', 'sweet potato', 'salad', 'dinner', 'omega'],
+    proteinG: 39,
+    carbsG: 39,
+    fatG: 22,
+    kcal: 510,
+    keywords: ['salmon', 'sweet potato', 'salad', 'greens', 'dinner', 'omega'],
   },
   {
     id: 'curated-shrimp-rice-bowl',
@@ -92,11 +91,11 @@ const CURATED_FOOD_RECORDS = [
     category: 'dinner',
     foodIconId: 'meal-shrimp-rice-bowl',
     defaultServings: 1,
-    proteinG: 34,
-    carbsG: 48,
-    fatG: 7,
-    kcal: 410,
-    keywords: ['shrimp', 'rice', 'bowl', 'seafood', 'dinner'],
+    proteinG: 36,
+    carbsG: 57,
+    fatG: 9,
+    kcal: 455,
+    keywords: ['shrimp', 'rice', 'edamame', 'bowl', 'seafood', 'dinner'],
   },
   {
     id: 'curated-tofu-brown-rice-bowl',
@@ -104,11 +103,11 @@ const CURATED_FOOD_RECORDS = [
     category: 'dinner',
     foodIconId: 'meal-tofu-brown-rice-bowl',
     defaultServings: 1,
-    proteinG: 24,
-    carbsG: 55,
-    fatG: 14,
-    kcal: 450,
-    keywords: ['tofu', 'brown rice', 'vegetables', 'plant protein', 'dinner'],
+    proteinG: 27,
+    carbsG: 56,
+    fatG: 17,
+    kcal: 485,
+    keywords: ['tofu', 'brown rice', 'vegetarian', 'broccoli', 'plant protein', 'dinner'],
   },
   {
     id: 'curated-beef-potato-veg',
@@ -118,82 +117,35 @@ const CURATED_FOOD_RECORDS = [
     defaultServings: 1,
     proteinG: 40,
     carbsG: 45,
-    fatG: 22,
-    kcal: 540,
-    keywords: ['beef', 'potato', 'vegetables', 'dinner'],
+    fatG: 18,
+    kcal: 500,
+    keywords: ['beef', 'potato', 'vegetables', 'dinner', 'lean beef', 'balanced'],
   },
 ];
 
-export const CURATED_FOODS = CURATED_FOOD_RECORDS.map((food) => {
-  const normalizedTemplate = normalizeTemplateInput({
-    ...food,
-    favorite: false,
-    foodIconId: normalizeFoodIconId(food.foodIconId),
-    recurringLog: { enabled: false },
-  });
+export const CURATED_FOODS = CURATED_FOOD_DEFINITIONS.map((food) => ({
+  ...food,
+  foodIconId: normalizeFoodIconId(food.foodIconId),
+  defaultServings: Number(food.defaultServings || 1),
+  proteinG: Number(food.proteinG || 0),
+  carbsG: Number(food.carbsG || 0),
+  fatG: Number(food.fatG || 0),
+  kcal: Number(food.kcal || 0),
+  keywords: Array.isArray(food.keywords) ? food.keywords : [],
+}));
+
+export function buildCuratedFoodLogPayload(food, servings = 1, source = 'quick_log') {
+  const safeServings = Math.max(Number(servings || 1), 0);
 
   return {
-    id: food.id,
-    ...normalizedTemplate,
-    keywords: normalizeKeywords(food.keywords),
-  };
-});
-
-export function filterCuratedFoods({ searchText = '', category = 'all' } = {}) {
-  const normalizedSearch = String(searchText || '').trim().toLowerCase();
-  const normalizedCategory = String(category || 'all').trim().toLowerCase();
-
-  return CURATED_FOODS.filter((food) => {
-    if (normalizedCategory !== 'all' && food.category !== normalizedCategory) {
-      return false;
-    }
-
-    if (!normalizedSearch) {
-      return true;
-    }
-
-    return getCuratedFoodSearchText(food).includes(normalizedSearch);
-  });
-}
-
-export function buildCuratedFoodLogInput(food = {}) {
-  const normalizedFood = normalizeTemplateInput({
-    ...food,
-    favorite: false,
-    recurringLog: { enabled: false },
-  });
-
-  return {
-    templateName: normalizedFood.name,
-    category: normalizedFood.category,
-    foodIconId: normalizedFood.foodIconId,
-    servings: normalizedFood.defaultServings,
-    proteinG: normalizedFood.proteinG,
-    carbsG: normalizedFood.carbsG,
-    fatG: normalizedFood.fatG,
-    kcal: normalizedFood.kcal,
+    templateName: food?.name || 'Curated meal',
+    category: food?.category || 'lunch',
+    foodIconId: food?.foodIconId || '',
+    servings: safeServings,
+    proteinG: Number(food?.proteinG || 0) * safeServings,
+    carbsG: Number(food?.carbsG || 0) * safeServings,
+    fatG: Number(food?.fatG || 0) * safeServings,
+    kcal: Number(food?.kcal || 0) * safeServings,
+    source,
   };
 }
-
-function normalizeKeywords(keywords = []) {
-  if (!Array.isArray(keywords)) {
-    return [];
-  }
-
-  return Array.from(
-    new Set(
-      keywords
-        .map((keyword) => String(keyword || '').trim().toLowerCase())
-        .filter(Boolean)
-    )
-  );
-}
-
-function getCuratedFoodSearchText(food = {}) {
-  return [food.name, food.category, ...(food.keywords || [])]
-    .map((value) => String(value || '').trim().toLowerCase())
-    .filter(Boolean)
-    .join(' ');
-}
-
-// FILE: /src/domain/curatedFoods.js

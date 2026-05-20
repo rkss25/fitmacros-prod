@@ -243,7 +243,6 @@ export default function FoodLibraryScreen() {
   }
 
   function closeRecurringSettings() {
-    setActiveMenuTemplateId('');
     setRecurringTemplateId('');
     setRecurringForm(createInitialRecurringForm());
     setRecurringSubmitState('idle');
@@ -292,7 +291,6 @@ export default function FoodLibraryScreen() {
   }
 
   function closeBuilder() {
-    setActiveMenuTemplateId('');
     resetBuilder();
     clearFeedback();
     setBuilderSubmitState('idle');

@@ -1,30 +1,3 @@
-
-## Curated meal icon, action menu, and More panel refinement — 2026-05-20
-
-Status: completed in the current implementation package.
-
-- Replaced the temporary 20-item curated food set with 10 proper curated meal entries a nutrition-focused user could log quickly.
-- Added 10 individually generated curated-meal WebP assets under `public/food-icons/` and registered them in `src/domain/foodIcons.js` for normal shared icon rendering.
-- Switched the top-left More trigger back to the basic menu icon instead of the boxed menu icon.
-- Updated the Meals Template action menu so Auto-log uses the shared repeat/auto-log icon.
-- Prevented the Meals Template menu trigger from staying visually highlighted after Edit or Auto-log is opened/closed from a mouse/tap action.
-- Restyled the More screen as a compact modal-style panel that stays within the protected content area and does not overlap the top or bottom navigation.
-
-Risk notes:
-
-- Scope intentionally stayed within curated food data/assets, food icon registry/docs, the shared action menu focus reset behavior, Meals Template menu iconography, top app chrome iconography, and More screen presentation.
-- No Firebase rules, auth, billing, ads, analytics, routing aliases, template persistence shape, auto-log business logic, or macro calculation logic changed.
-
-## Curated foods and Meals navigation update — 2026-05-20
-
-Status: completed in the current implementation package.
-
-- Replaced the initial 20 basic curated foods with 10 curated meal-style foods, each using a dedicated meal icon asset and meal-composer-compatible values for name, category, serving count, macros, kcal, and icon ID.
-- Wired Quick Log's Curated section to the curated library with shared search/category filtering and the existing shared food row/log button behavior.
-- Curated foods log as one-off Quick Log entries through the existing custom daily-log path, without creating templates or changing Firestore rules.
-- Updated authenticated navigation so Meals replaces More in the bottom nav, More moves to the top-left app chrome button, and Meals is removed from the More screen list to avoid duplication.
-- No food icon assets, Firebase/auth/billing/ads, macro calculation, favorite persistence, auto-log business logic, or broad redesign roadmap files changed.
-
 ## Quick Log Favorites and Meals Template alignment — 2026-05-20
 
 Status: completed in the current implementation package.
@@ -1435,16 +1408,16 @@ Risk notes:
 
 - Scope intentionally stayed within shared layout spacing, Meal Composer editing behavior, shared food row/detail favorite display, shared checkbox/day-chip styling, and auto-log composer visual state.
 - No Firebase rules, icon assets, auth, billing, ads, analytics, routing, template persistence shape, auto-log business logic, or macro calculation logic changed.
+## Quick Log curated meals + More modal refinement — 2026-05-20
 
-## Meals route alias cleanup — 2026-05-20
+Status: Implemented as a focused Quick Log/navigation refinement.
 
-Status: Implemented as a narrow dev-stage routing cleanup after Meals replaced More in the bottom nav.
+- Added 10 approved curated meals with dedicated meal icons generated individually from the approved rice-bowl style reference.
+- Replaced the temporary Curated placeholder with a functional Quick Log Curated section that logs one-off quick-log entries through the existing daily-log write path.
+- Kept curated meals in the domain layer (`src/domain/curatedFoods.js`) and icon definitions in `src/domain/foodIcons.js`.
+- Replaced the bottom More tab with Meals and moved More access to the top-left menu button.
+- Removed the `/templates` route alias; `/meals` is the only route for the Meals/Templates screen in this development state.
+- Redesigned the More menu as a compact modal-style panel that sits between the fixed top and bottom navigation, uses an ActionMenu-like row treatment, and scrolls internally with a blurred background.
+- Removed Meals from the More menu to avoid duplicate navigation.
+- Updated template menu auto-log affordances to use the shared app auto-log icon.
 
-- Removed the `/templates` protected-route alias so `/meals` is the only canonical Meals route during development.
-- Removed `/templates` from route-to-tab resolution and app-route analytics grouping.
-- Updated route analytics and route resolution tests so they only expect `/meals` for the Meals/Templates app tab.
-
-Risk notes:
-
-- Scope intentionally stayed within route config, SEO route manifest, analytics route mapping, route tests, and this status note.
-- Component names, store names, Firestore collection names, analytics event names, template persistence, and Meals screen implementation were not renamed.

@@ -14,11 +14,10 @@ Disallow: /history
 Disallow: /quick-log
 Disallow: /insights
 Disallow: /more
-Disallow: /meals
-Disallow: /templates
 Disallow: /profile
 Disallow: /premium
 Disallow: /notifications
 Disallow: /projection-simulator
+Disallow: /meals
 
 Sitemap: https://fitmacros.app/sitemap.xml

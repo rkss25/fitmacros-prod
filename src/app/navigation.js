@@ -3,6 +3,7 @@ import {
   Crown,
   History,
   LayoutDashboard,
+  Menu,
   NotebookPen,
   TrendingUp,
   UtensilsCrossed,
@@ -37,12 +38,17 @@ export const appTabs = [
 ];
 
 export const topActionTabs = {
-  profile: 'profile',
+  more: 'more',
   premium: 'premium',
   notifications: 'notifications',
 };
 
 export const hiddenAppDestinations = [
+  {
+    key: 'more',
+    label: 'More',
+    icon: Menu,
+  },
   {
     key: 'premium',
     label: 'Premium',
@@ -67,6 +73,3 @@ export const contentRouteTabs = {
   '/terms': 'terms',
   '/privacy': 'privacy',
 };
-
-
-// FILE: /src/app/navigation.js

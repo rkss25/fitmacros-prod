@@ -18,9 +18,9 @@ Do not recreate separate food-icon tracking, batch, style, or implementation-rul
 ## Current status
 
 - Active target: 110 icons total.
-- Approved and integrated: 110 icons: batches 01-10 plus 10 curated meal expansion icons.
-- Pending: 0 icons. The active 100-icon rollout and curated meal expansion are complete.
-- Removed from active scope: old batches 11-20.
+- Approved and integrated: 110 icons: the original batches 01-10 plus the 10 curated meal icons.
+- Pending: 0 icons. The active curated-meal icon expansion is complete.
+- Removed from active scope: old generic batches 11-20.
 - Approved style reference: the saved repo icons, especially `public/food-icons/rice-bowl.webp`.
 - Asset format: optimized 256px square WebP files with transparent outer backgrounds.
 - Rejected batch note: the fruit-only batch 06 attempt and the first prepared-meal batch 06 attempt are not approved. Do not use either as a visual or planning baseline. The approved batch 06 uses the curated meal-style list below and the user-approved rice-bowl-matched previews.
@@ -275,8 +275,7 @@ Status legend:
 | 99 | Olive oil | `olive-oil` | Done |
 | 100 | Salad dressing | `salad-dressing` | Done |
 
-
-### Curated meal expansion — approved integrated icons
+### Curated meal expansion — approved integrated
 
 | # | Icon | ID | Status |
 |---:|---|---|---|
@@ -293,4 +292,4 @@ Status legend:
 
 ## Next batch rule
 
-The active 100-icon rollout and 10-icon curated meal expansion are complete. Future icon additions must be treated as a new approved expansion plan, must be evaluated against the existing library for duplicate concepts before generation, and must continue using individually generated assets only. Do not use contact sheets, multi-icon boards, or sheet-cropped artwork as production assets.
+The active 110-icon rollout is complete. Future icon additions must be treated as a new approved expansion plan, must be evaluated against the existing 110 icons for duplicate concepts before generation, and must continue using individually generated assets only. Do not use contact sheets, multi-icon boards, or sheet-cropped artwork as production assets.

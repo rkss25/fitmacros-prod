@@ -1,8 +1,8 @@
 import { appIcons } from './appIcons';
 
-export default function AutoLogIndicator() {
-  const AutoLogIcon = appIcons.actions.autoLog;
+const AutoLogIcon = appIcons.actions.autoLog;
 
+export default function AutoLogIndicator() {
   return (
     <span
       aria-label="Auto logged"
@@ -18,7 +18,4 @@ const autoLogIndicatorStyle = {
   display: 'inline-flex',
   alignItems: 'center',
   color: '#16A34A',
-  gap: 4,
 };
-
-// FILE: /src/components/ui/AutoLogIndicator.jsx
