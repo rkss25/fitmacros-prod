@@ -1,4 +1,4 @@
-import { Bell, UserRound } from 'lucide-react';
+import { Bell, SquareMenu } from 'lucide-react';
 
 import IconButton from '../ui/IconButton';
 import { useSetActiveTabAction } from '../../stores/uiStore.selectors';
@@ -13,10 +13,10 @@ export default function TopNav() {
     <header className={["fitmacros-top-nav", styles.header].join(' ')} aria-label="App header">
       <div className={styles.inner}>
         <IconButton
-          icon={UserRound}
-          onClick={() => setActiveTab('profile')}
-          title="Open profile"
-          aria-label="Open profile"
+          icon={SquareMenu}
+          onClick={() => setActiveTab('more')}
+          title="Open more"
+          aria-label="Open more"
           size={22}
           strokeWidth={2.25}
           allowCustomSize

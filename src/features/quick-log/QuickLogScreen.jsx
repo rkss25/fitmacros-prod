@@ -24,6 +24,7 @@ import {
   isAutoLoggedEntry,
 } from '../../domain/dailyLogs';
 import { featureKeys } from '../../domain/features';
+import { buildCuratedFoodLogInput, filterCuratedFoods } from '../../domain/curatedFoods';
 import QuickAddComposer from './components/QuickAddComposer';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import { useUsageState } from '../../stores/billingStore.selectors';
@@ -56,6 +57,8 @@ const QUICK_LOG_RECENT_EXPANDED_STORAGE_KEY =
   'fitmacros.quickLog.recentExpanded';
 const QUICK_LOG_TEMPLATES_EXPANDED_STORAGE_KEY =
   'fitmacros.quickLog.templatesExpanded';
+const QUICK_LOG_CURATED_EXPANDED_STORAGE_KEY =
+  'fitmacros.quickLog.curatedExpanded';
 
 const categoryOptions = [
   { key: 'breakfast', label: 'Breakfast' },
@@ -105,7 +108,16 @@ export default function QuickLogScreen() {
     );
   });
   const [favoritesExpanded, setFavoritesExpanded] = useState(true);
-  const [systemExpanded, setSystemExpanded] = useState(true);
+  const [systemExpanded, setSystemExpanded] = useState(() => {
+    if (typeof window === 'undefined') {
+      return true;
+    }
+
+    return (
+      window.localStorage.getItem(QUICK_LOG_CURATED_EXPANDED_STORAGE_KEY) !==
+      'false'
+    );
+  });
   const [templatesExpanded, setTemplatesExpanded] = useState(() => {
     if (typeof window === 'undefined') {
       return true;
@@ -177,6 +189,17 @@ export default function QuickLogScreen() {
   }, [templatesExpanded]);
 
   useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    window.localStorage.setItem(
+      QUICK_LOG_CURATED_EXPANDED_STORAGE_KEY,
+      String(systemExpanded)
+    );
+  }, [systemExpanded]);
+
+  useEffect(() => {
     if (!user?.uid) {
       setTemplatesLoadSettled(false);
       return;
@@ -198,6 +221,7 @@ export default function QuickLogScreen() {
 
     setRecentExpanded(true);
     setFavoritesExpanded(true);
+    setSystemExpanded(true);
     setTemplatesExpanded(true);
   }, [activeCategory, normalizedSearch]);
 
@@ -218,6 +242,13 @@ export default function QuickLogScreen() {
   const filteredFavoriteTemplates = useMemo(() => {
     return filteredTemplates.filter((template) => Boolean(template.favorite));
   }, [filteredTemplates]);
+
+  const filteredCuratedFoods = useMemo(() => {
+    return filterCuratedFoods({
+      searchText: normalizedSearch,
+      category: activeCategory,
+    });
+  }, [activeCategory, normalizedSearch]);
 
   const templatesById = useMemo(() => {
     return templates.reduce((accumulator, template) => {
@@ -301,6 +332,44 @@ export default function QuickLogScreen() {
     });
   }
 
+  async function handleCuratedQuickLog(actionKey, food) {
+    if (!food?.id || !user?.uid) {
+      return;
+    }
+
+    setInlineLogActionKey(actionKey);
+    setInlineLogActionState('loading');
+
+    const entryId = await logCustomEntry(
+      user.uid,
+      {
+        ...buildCuratedFoodLogInput(food),
+        source: ENTRY_SOURCE_TYPES.QUICK_LOG,
+      },
+      getTodayKey()
+    );
+
+    if (!entryId) {
+      setInlineLogActionKey('');
+      setInlineLogActionState('idle');
+      resolveFeedback({
+        variant: 'error',
+        message: 'Log failed',
+      });
+      return;
+    }
+
+    setInlineLogActionState('success');
+    window.setTimeout(() => {
+      setInlineLogActionKey('');
+      setInlineLogActionState('idle');
+      resolveFeedback({
+        variant: 'success',
+        message: 'Food logged',
+      });
+    }, 320);
+  }
+
   async function handleTemplateQuickLog(actionKey, template, servingsOverride = null) {
     if (!template?.id || !user?.uid) {
       return;
@@ -357,6 +426,7 @@ export default function QuickLogScreen() {
   const templatesStatusText = getLogSectionItemCountStatus(filteredTemplates.length, {
     loading: templatesLoadingState,
   });
+  const curatedStatusText = getLogSectionItemCountStatus(filteredCuratedFoods.length);
 
   return (
     <section className={styles.page}>
@@ -546,13 +616,65 @@ export default function QuickLogScreen() {
           icon={appIcons.quickLog.system}
           iconClassName={styles.systemIcon}
           title="Curated"
-          statusText="Coming soon"
-          metaText="Curated fitmacros foods will appear here"
+          statusText={curatedStatusText}
+          metaText={filteredCuratedFoods.length ? 'Basic fitmacros foods ready to log' : 'No matching curated foods'}
           expanded={systemExpanded}
           onToggle={() => setSystemExpanded((current) => !current)}
           disabled={disableSections}
-          emptyText="Curated foods will be added after the default food library is prepared."
-        />
+          bodyClassName={logSectionFoodEntryListBodyClassName}
+          emptyText="Try another search or category."
+        >
+          {filteredCuratedFoods.length ? (
+            filteredCuratedFoods.map((food) => {
+              const actionKey = `curated-${food.id}`;
+
+              return (
+                <FoodEntryListItem key={food.id}>
+                  <FoodEntryRow
+                    className={logSectionFoodEntryCardClassName}
+                    titleText={food.name}
+                    name={food.name}
+                    category={food.category}
+                    foodIconId={food.foodIconId || ''}
+                    showServings={false}
+                    actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
+                    actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
+                    proteinG={food.proteinG}
+                    carbsG={food.carbsG}
+                    fatG={food.fatG}
+                    kcal={food.kcal}
+                    servings={food.defaultServings}
+                    action={
+                      <AsyncIconActionButton
+                        state={
+                          inlineLogActionKey === actionKey
+                            ? inlineLogActionState
+                            : 'idle'
+                        }
+                        idleIcon={appIcons.actions.add}
+                        successIcon={appIcons.actions.check}
+                        onClick={() => handleCuratedQuickLog(actionKey, food)}
+                        idleTitle={`Log ${food.name}`}
+                        loadingTitle="Logging…"
+                        successTitle="Logged"
+                        size={18}
+                        strokeWidth={2.2}
+                        surface="always"
+                        highlight="hover"
+                        loadingHighlight
+                        resultFeedback="solid"
+                        disabled={
+                          quickAddOpen ||
+                          (disableOtherInlineActions && inlineLogActionKey !== actionKey)
+                        }
+                      />
+                    }
+                  />
+                </FoodEntryListItem>
+              );
+            })
+          ) : null}
+        </LogSectionCard>
 
         <LogSectionCard
           icon={appIcons.quickLog.templates}

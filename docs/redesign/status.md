@@ -1,3 +1,14 @@
+## Curated foods and Meals navigation update — 2026-05-20
+
+Status: completed in the current implementation package.
+
+- Added a 20-item static curated food library in the domain layer, using existing approved food icons and meal-composer-compatible values for name, category, serving count, macros, kcal, and icon ID.
+- Wired Quick Log's Curated section to the curated library with shared search/category filtering and the existing shared food row/log button behavior.
+- Curated foods log as one-off Quick Log entries through the existing custom daily-log path, without creating templates or changing Firestore rules.
+- Updated authenticated navigation so Meals replaces More in the bottom nav, More moves to the top-left app chrome button, and Meals is removed from the More screen list to avoid duplication.
+- Made `/meals` the canonical Meals route while keeping `/templates` as a backwards-compatible route alias for existing links.
+- No food icon assets, Firebase/auth/billing/ads, macro calculation, favorite persistence, auto-log business logic, or broad redesign roadmap files changed.
+
 ## Quick Log Favorites and Meals Template alignment — 2026-05-20
 
 Status: completed in the current implementation package.
@@ -1408,3 +1419,16 @@ Risk notes:
 
 - Scope intentionally stayed within shared layout spacing, Meal Composer editing behavior, shared food row/detail favorite display, shared checkbox/day-chip styling, and auto-log composer visual state.
 - No Firebase rules, icon assets, auth, billing, ads, analytics, routing, template persistence shape, auto-log business logic, or macro calculation logic changed.
+
+## Meals route alias cleanup — 2026-05-20
+
+Status: Implemented as a narrow dev-stage routing cleanup after Meals replaced More in the bottom nav.
+
+- Removed the `/templates` protected-route alias so `/meals` is the only canonical Meals route during development.
+- Removed `/templates` from route-to-tab resolution and app-route analytics grouping.
+- Updated route analytics and route resolution tests so they only expect `/meals` for the Meals/Templates app tab.
+
+Risk notes:
+
+- Scope intentionally stayed within route config, SEO route manifest, analytics route mapping, route tests, and this status note.
+- Component names, store names, Firestore collection names, analytics event names, template persistence, and Meals screen implementation were not renamed.

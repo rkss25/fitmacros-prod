@@ -2,7 +2,7 @@ import {
   Activity, BookOpen, ChevronRight, CircleHelp, Crown, FileText,
   Gauge, Info, LifeBuoy, LogOut, Mail, Map, MessageSquare,
   Moon, Scale, Shield, Sparkles, Sun, Trash2, UserRound,
-  UtensilsCrossed, Wrench, Zap,
+  Wrench, Zap,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Card from '../../components/ui/Card';
@@ -186,7 +186,6 @@ export default function MoreScreen() {
           <Card variant="subtle" padding="6px 10px">
             <div className={styles.list}>
               <MenuRow icon={<UserRound size={15} strokeWidth={2.1} />} label="Profile" onClick={() => setActiveTab('profile')} />
-              <MenuRow icon={<UtensilsCrossed size={15} strokeWidth={2.1} />} label="Meals" onClick={() => setActiveTab('templates')} />
               <MenuRow
                 icon={hasSimulatorAccess ? <Gauge size={15} strokeWidth={2.1} /> : <Crown size={15} strokeWidth={2.1} color="#D4AF37" />}
                 label="Simulator"

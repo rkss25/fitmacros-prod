@@ -280,12 +280,11 @@ export const seoRouteManifest = [
   createProtectedRoute({ path: '/quick-log', title: 'Quick log', appTab: 'quickLog' }),
   createProtectedRoute({ path: '/insights', title: 'Insights', appTab: 'insights' }),
   createProtectedRoute({ path: '/more', title: 'More', appTab: 'more' }),
-  createProtectedRoute({ path: '/templates', title: 'Templates', appTab: 'templates' }),
+  createProtectedRoute({ path: '/meals', title: 'Meals', appTab: 'templates' }),
   createProtectedRoute({ path: '/profile', title: 'Profile', appTab: 'profile' }),
   createProtectedRoute({ path: '/premium', title: 'Premium', appTab: 'premium' }),
   createProtectedRoute({ path: '/notifications', title: 'Notifications', appTab: 'notifications' }),
   createProtectedRoute({ path: '/projection-simulator', title: 'Projection simulator', appTab: 'projectionSimulator' }),
-  createProtectedRoute({ path: '/meals', title: 'Meals' }),
 ];
 
 const routeByPath = new Map(seoRouteManifest.map((route) => [route.path, route]));

@@ -9,7 +9,7 @@ describe('getRouteAnalyticsEventForPath', () => {
     expect(getRouteAnalyticsEventForPath('/today')).toBe(analyticsEvents.dashboardViewed);
     expect(getRouteAnalyticsEventForPath('/quick-log')).toBe(analyticsEvents.quickLogOpened);
     expect(getRouteAnalyticsEventForPath('/more')).toBe(analyticsEvents.moreOpened);
-    expect(getRouteAnalyticsEventForPath('/templates')).toBe(analyticsEvents.templatesViewed);
+    expect(getRouteAnalyticsEventForPath('/meals')).toBe(analyticsEvents.templatesViewed);
     expect(getRouteAnalyticsEventForPath('/profile')).toBe(analyticsEvents.profileViewed);
     expect(getRouteAnalyticsEventForPath('/notifications')).toBe(analyticsEvents.notificationsViewed);
     expect(getRouteAnalyticsEventForPath('/projection-simulator')).toBe(analyticsEvents.projectionSimulatorOpened);

@@ -6,6 +6,7 @@ import {
   NotebookPen,
   SquareMenu,
   TrendingUp,
+  UtensilsCrossed,
 } from 'lucide-react';
 
 export const appTabs = [
@@ -30,9 +31,9 @@ export const appTabs = [
     icon: TrendingUp,
   },
   {
-    key: 'more',
-    label: 'More',
-    icon: SquareMenu,
+    key: 'templates',
+    label: 'Meals',
+    icon: UtensilsCrossed,
   },
 ];
 

@@ -19,7 +19,7 @@ export function getRouteAnalyticsEventForPath(pathname = '/') {
       return analyticsEvents.quickLogOpened;
     case '/more':
       return analyticsEvents.moreOpened;
-    case '/templates':
+    case '/meals':
       return analyticsEvents.templatesViewed;
     case '/profile':
       return analyticsEvents.profileViewed;
@@ -33,7 +33,7 @@ export function getRouteAnalyticsEventForPath(pathname = '/') {
 }
 
 function getRouteGroup(pathname = '') {
-  return pathname.startsWith('/today') || pathname.startsWith('/history') || pathname.startsWith('/quick-log') || pathname.startsWith('/insights') || pathname.startsWith('/more') || pathname.startsWith('/templates') || pathname.startsWith('/profile') || pathname.startsWith('/premium') || pathname.startsWith('/notifications') || pathname.startsWith('/projection-simulator')
+  return pathname.startsWith('/today') || pathname.startsWith('/history') || pathname.startsWith('/quick-log') || pathname.startsWith('/insights') || pathname.startsWith('/more') || pathname.startsWith('/meals') || pathname.startsWith('/profile') || pathname.startsWith('/premium') || pathname.startsWith('/notifications') || pathname.startsWith('/projection-simulator')
     ? 'app'
     : 'public';
 }

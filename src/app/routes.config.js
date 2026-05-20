@@ -29,16 +29,18 @@ export const appRouteByTab = {
   quickLog: '/quick-log',
   insights: '/insights',
   more: '/more',
-  templates: '/templates',
+  templates: '/meals',
   profile: '/profile',
   premium: '/premium',
   notifications: '/notifications',
   projectionSimulator: '/projection-simulator',
 };
 
-export const appTabByRoute = Object.fromEntries(
-  Object.entries(appRouteByTab).map(([tab, path]) => [path, tab])
-);
+export const appTabByRoute = {
+  ...Object.fromEntries(
+    Object.entries(appRouteByTab).map(([tab, path]) => [path, tab])
+  ),
+};
 
 export function getAppTabForPath(pathname = '/') {
   if (pathname === '/') {
