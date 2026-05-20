@@ -1458,3 +1458,11 @@ Status: Implemented as a focused correction to the More navigation overlay after
 - Sign out no longer uses a filled danger background; only the text/icon use the danger color.
 - Removed the inner list/profile border treatment and moved menu rows onto the same subtle food-entry-row surface used elsewhere.
 - Kept this patch limited to More overlay styling and this status note.
+
+### 2026-05-20 — More overlay mobile placement + menu surface correction
+
+- Adjusted the More navigation overlay so it opens directly below the top navigation/menu area instead of floating as a centered dialog.
+- Restored full-screen dim/blur coverage so the whole app background, including the bottom navigation area, is treated consistently while More is open.
+- Moved Sign out into the same More menu list and removed the separate sign-out card treatment.
+- Simplified More and meal action menu rows to use the same subtle food-row surface family without divider-line noise; hover/focus remains the only row emphasis.
+

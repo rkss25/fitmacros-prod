@@ -178,13 +178,9 @@ export default function MoreOverlay() {
             <MenuRow icon={<FileText {...rowIconProps} />} label="Terms of Service" onClick={() => navigateToMoreScreen('terms')} />
             <MenuRow icon={<Shield {...rowIconProps} />} label="Privacy Policy" onClick={() => navigateToMoreScreen('privacy')} />
             <MenuRow icon={<Shield {...rowIconProps} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
-            <MenuRow icon={<Trash2 {...rowIconProps} />} label="Delete Account" onClick={() => navigateToMoreScreen('delete-account')} hideDivider />
+            <MenuRow icon={<Trash2 {...rowIconProps} />} label="Delete Account" onClick={() => navigateToMoreScreen('delete-account')} />
+            <MenuRow icon={<LogOut {...rowIconProps} />} label="Sign out" onClick={handleSignOut} danger />
           </div>
-
-          <button type="button" onClick={handleSignOut} data-no-press="true" className={styles.signOutButton}>
-            <LogOut {...rowIconProps} />
-            <span>Sign out</span>
-          </button>
         </div>
       </aside>
 
@@ -197,13 +193,13 @@ export default function MoreOverlay() {
   );
 }
 
-function MenuRow({ icon, label, onClick, hideDivider = false, premium = false }) {
+function MenuRow({ icon, label, onClick, premium = false, danger = false }) {
   return (
     <button
       type="button"
       onClick={onClick}
       data-no-press="true"
-      className={[styles.row, hideDivider ? styles.rowNoDivider : ''].filter(Boolean).join(' ')}
+      className={[styles.row, danger ? styles.rowDanger : ''].filter(Boolean).join(' ')}
     >
       <span className={styles.iconWrap}>{icon}</span>
       <span className={styles.labelWrap}>

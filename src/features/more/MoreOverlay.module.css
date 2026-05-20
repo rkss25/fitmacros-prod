@@ -1,15 +1,12 @@
 .root {
-  --more-overlay-top: calc(max(var(--safe-area-top), 0px) + 56px);
   --more-overlay-left: max(
     max(14px, var(--safe-area-left)),
     calc((100vw - var(--content-max-width, 960px)) / 2 + max(14px, var(--safe-area-left)))
   );
+  --more-overlay-top: calc(var(--header-offset-height) + 4px);
   position: fixed;
-  top: var(--more-overlay-top);
-  right: 0;
-  bottom: var(--bottom-nav-total-height);
-  left: 0;
-  z-index: 35;
+  inset: 0;
+  z-index: 45;
   box-sizing: border-box;
   pointer-events: none;
 }
@@ -19,7 +16,9 @@
   inset: 0;
   border: 0;
   padding: 0;
-  background: color-mix(in srgb, var(--color-app-background, var(--bg)) 34%, transparent);
+  background: color-mix(in srgb, var(--color-app-background, var(--bg)) 42%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   cursor: default;
   appearance: none;
   -webkit-appearance: none;
@@ -28,11 +27,11 @@
 
 .panel {
   position: absolute;
-  top: 10px;
+  top: var(--more-overlay-top);
   left: var(--more-overlay-left);
   width: min(330px, calc(100vw - var(--more-overlay-left) - max(14px, var(--safe-area-right))));
-  max-height: calc(100% - 20px);
-  border: 1px solid color-mix(in srgb, var(--divider) 88%, transparent);
+  max-height: calc(100dvh - var(--more-overlay-top) - max(12px, var(--safe-area-bottom)));
+  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
   border-radius: var(--radius-app-card, var(--radius-lg));
   background: var(--bottom-composer-surface, var(--surface-elevated-solid, var(--surface-elevated)));
   box-shadow: 0 16px 28px rgba(0, 0, 0, 0.28);
@@ -46,6 +45,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
   padding: 10px;
   display: grid;
   align-content: start;
@@ -57,11 +57,6 @@
 .list {
   border-radius: var(--radius-app-card, var(--radius-lg));
   background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
-}
-
-.signOutButton {
-  border-radius: var(--radius-app-card, var(--radius-lg));
-  background: transparent;
 }
 
 .profileCard {
@@ -162,7 +157,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.rowNoDivider {}
+.rowDanger {
+  color: var(--danger);
+}
 
 .iconWrap {
   width: 18px;
@@ -195,38 +192,14 @@
   text-transform: uppercase;
 }
 
-.signOutButton {
-  min-height: 40px;
-  width: 100%;
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  padding: 0 18px;
-  border: 0;
-  color: var(--danger);
-  font: inherit;
-  font-size: 14px;
-  font-weight: var(--type-weight-control);
-  cursor: pointer;
-  text-align: left;
-  appearance: none;
-  -webkit-appearance: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.signOutButton:hover,
-.signOutButton:focus-visible {
-  background: color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 10%);
-  outline: none;
-}
-
 @media (max-width: 520px) {
   .root {
     --more-overlay-left: max(14px, var(--safe-area-left));
+    --more-overlay-top: calc(var(--header-offset-height) + 2px);
   }
 
   .panel {
     width: min(330px, calc(100vw - max(28px, calc(var(--safe-area-left) + var(--safe-area-right)))));
+    max-height: calc(100dvh - var(--more-overlay-top) - max(8px, var(--safe-area-bottom)));
   }
 }
