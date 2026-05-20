@@ -1471,3 +1471,18 @@ Status: Implemented as a focused correction to the More navigation overlay after
 - Adjusted the shared action menu so Meals Template actions render as one continuous menu list rather than separate card-like rows.
 - Kept row emphasis to hover/focus only, matching the cleaned More menu direction without changing menu behavior.
 
+
+### 2026-05-20 — More overlay/list structure and shared top-gap correction
+
+- Updated the More overlay to use a clearer outer modal panel plus inner menu-list card structure while keeping the profile card separate at the top.
+- More now greets the user with `Hi <name>!` using the onboarding profile display name instead of the Google account display name.
+- Added a clickable down-arrow affordance inside the More overlay that scrolls the menu to the bottom when more items are available.
+- Constrained the More overlay to roughly half the viewport on wider screens, while smaller mobile viewports use the available vertical space with top/bottom padding.
+- Restored full-screen dim/blur coverage behind the More overlay.
+- Updated the shared action menu to follow the same outer-panel plus inner-list-card structure as the More menu, without divider lines or separate per-item cards.
+- Reduced the shared protected-screen top content gap so first cards/search bars start slightly closer to the top navigation.
+
+Risk notes:
+
+- Scope stayed limited to More overlay layout/behavior, shared action menu structure, shared top-gap token, and this status note.
+- No curated meal data/icons, Firebase rules, auth, billing, ads, macro calculation logic, favorite persistence, or auto-log business logic changed.

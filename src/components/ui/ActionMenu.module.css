@@ -19,11 +19,17 @@
   padding: 8px;
   border-radius: var(--radius-app-card, var(--radius-lg));
   border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
-  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+  background: var(--bottom-composer-surface, var(--surface-elevated-solid, var(--surface-elevated)));
   box-shadow: 0 16px 28px rgba(0, 0, 0, 0.28);
+  z-index: 999;
+}
+
+.list {
   display: grid;
   gap: 2px;
-  z-index: 999;
+  padding: 8px;
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
 }
 
 .item {

@@ -246,6 +246,7 @@ export default function ActionMenu({
                 '--action-menu-transform-origin': panelPosition?.placement === 'top' ? 'bottom right' : 'top right',
               }}
             >
+              <div className={styles.list}>
               {items.map((item, index) => {
                 const Icon = item.icon;
 
@@ -289,6 +290,7 @@ export default function ActionMenu({
                   </button>
                 );
               })}
+              </div>
             </div>,
             document.body
           )

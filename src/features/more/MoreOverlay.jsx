@@ -1,6 +1,7 @@
 import {
   Activity,
   BookOpen,
+  ChevronDown,
   CircleHelp,
   Crown,
   FileText,
@@ -20,7 +21,7 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import ConsentPreferencesSheet from '../../components/consent/ConsentPreferencesSheet';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
@@ -53,8 +54,15 @@ function getInitials(value = '') {
   return `${parts[0][0] || ''}${parts[parts.length - 1][0] || ''}`.toUpperCase();
 }
 
+function isScrollable(node) {
+  if (!node) return false;
+  return node.scrollHeight - node.clientHeight > 4;
+}
+
 export default function MoreOverlay() {
   const [consentPreferencesOpen, setConsentPreferencesOpen] = useState(false);
+  const [canScrollDown, setCanScrollDown] = useState(false);
+  const scrollBodyRef = useRef(null);
   const open = useMoreOverlayOpen();
   const closeMoreOverlay = useCloseMoreOverlayAction();
   const setActiveTab = useSetActiveTabAction();
@@ -67,17 +75,24 @@ export default function MoreOverlay() {
   const hasSimulatorAccess = useFeatureAllowed(featureKeys.simulator);
   const { openPremiumPrompt, premiumPromptModal } = usePremiumPrompt('more');
 
-  const displayName = useMemo(() => {
-    return (
-      String(savedProfile?.displayName || '').trim() ||
-      String(user?.displayName || '').trim() ||
-      String(user?.email || '').trim() ||
-      'Your profile'
-    );
-  }, [savedProfile?.displayName, user?.displayName, user?.email]);
+  const profileName = useMemo(() => {
+    return String(savedProfile?.displayName || '').trim();
+  }, [savedProfile?.displayName]);
 
   const avatarUrl = String(savedProfile?.photoURL || user?.photoURL || '').trim();
-  const initials = getInitials(displayName);
+  const initials = getInitials(profileName || 'fitmacros');
+  const greeting = profileName ? `Hi ${profileName}!` : 'Hi!';
+
+  const updateScrollHint = useCallback(() => {
+    const node = scrollBodyRef.current;
+    if (!node) {
+      setCanScrollDown(false);
+      return;
+    }
+
+    const atBottom = node.scrollTop + node.clientHeight >= node.scrollHeight - 8;
+    setCanScrollDown(isScrollable(node) && !atBottom);
+  }, []);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -91,6 +106,31 @@ export default function MoreOverlay() {
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [closeMoreOverlay, open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const node = scrollBodyRef.current;
+    if (!node) return undefined;
+
+    const frame = window.requestAnimationFrame(updateScrollHint);
+    node.addEventListener('scroll', updateScrollHint, { passive: true });
+    window.addEventListener('resize', updateScrollHint);
+
+    const resizeObserver =
+      typeof ResizeObserver === 'function'
+        ? new ResizeObserver(updateScrollHint)
+        : null;
+
+    resizeObserver?.observe(node);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      node.removeEventListener('scroll', updateScrollHint);
+      window.removeEventListener('resize', updateScrollHint);
+      resizeObserver?.disconnect();
+    };
+  }, [open, updateScrollHint]);
 
   if (!open) {
     return null;
@@ -125,6 +165,12 @@ export default function MoreOverlay() {
     openPremiumPrompt(featureKeys.simulator);
   }
 
+  function scrollToBottom() {
+    const node = scrollBodyRef.current;
+    if (!node) return;
+    node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
+  }
+
   return (
     <div className={styles.root} aria-label="More navigation">
       <button
@@ -135,7 +181,7 @@ export default function MoreOverlay() {
       />
 
       <aside className={styles.panel} role="dialog" aria-modal="false" aria-label="More navigation menu">
-        <div className={styles.scrollBody}>
+        <div ref={scrollBodyRef} className={styles.scrollBody}>
           <button
             type="button"
             data-no-press="true"
@@ -146,7 +192,7 @@ export default function MoreOverlay() {
               {avatarUrl ? <img src={avatarUrl} alt="" /> : <span>{initials}</span>}
             </span>
             <span className={styles.profileCopy}>
-              <span className={styles.profileName}>{displayName}</span>
+              <span className={styles.profileName}>{greeting}</span>
               <span className={styles.profileHint}>View profile</span>
             </span>
           </button>
@@ -182,6 +228,17 @@ export default function MoreOverlay() {
             <MenuRow icon={<LogOut {...rowIconProps} />} label="Sign out" onClick={handleSignOut} danger />
           </div>
         </div>
+
+        {canScrollDown ? (
+          <button
+            type="button"
+            className={styles.scrollHint}
+            onClick={scrollToBottom}
+            aria-label="Scroll to bottom of more menu"
+          >
+            <ChevronDown size={18} strokeWidth={2.35} />
+          </button>
+        ) : null}
       </aside>
 
       {premiumPromptModal}

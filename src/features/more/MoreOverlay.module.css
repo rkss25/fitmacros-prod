@@ -3,7 +3,8 @@
     max(14px, var(--safe-area-left)),
     calc((100vw - var(--content-max-width, 960px)) / 2 + max(14px, var(--safe-area-left)))
   );
-  --more-overlay-top: calc(var(--header-offset-height) + 4px);
+  --more-overlay-top: calc(var(--header-offset-height) + 6px);
+  --more-overlay-bottom-gap: max(14px, var(--safe-area-bottom));
   position: fixed;
   inset: 0;
   z-index: 45;
@@ -16,7 +17,7 @@
   inset: 0;
   border: 0;
   padding: 0;
-  background: color-mix(in srgb, var(--color-app-background, var(--bg)) 42%, transparent);
+  background: color-mix(in srgb, var(--color-app-background, var(--bg)) 38%, transparent);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   cursor: default;
@@ -30,7 +31,10 @@
   top: var(--more-overlay-top);
   left: var(--more-overlay-left);
   width: min(330px, calc(100vw - var(--more-overlay-left) - max(14px, var(--safe-area-right))));
-  max-height: calc(100dvh - var(--more-overlay-top) - max(12px, var(--safe-area-bottom)));
+  max-height: min(
+    50dvh,
+    calc(100dvh - var(--more-overlay-top) - var(--more-overlay-bottom-gap))
+  );
   border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
   border-radius: var(--radius-app-card, var(--radius-lg));
   background: var(--bottom-composer-surface, var(--surface-elevated-solid, var(--surface-elevated)));
@@ -192,14 +196,44 @@
   text-transform: uppercase;
 }
 
+.scrollHint {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 32px;
+  height: 24px;
+  transform: translateX(-50%);
+  border: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--type-color-helper);
+  background: color-mix(in srgb, var(--bottom-composer-surface, var(--surface-elevated-solid)) 88%, transparent);
+  box-shadow: 0 -8px 18px color-mix(in srgb, var(--bottom-composer-surface, var(--surface-elevated-solid)) 72%, transparent);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scrollHint:hover,
+.scrollHint:focus-visible {
+  color: var(--accent-strong, var(--accent));
+  background: color-mix(in srgb, var(--accent) 12%, var(--bottom-composer-surface, var(--surface-elevated-solid)));
+  outline: none;
+}
+
 @media (max-width: 520px) {
   .root {
-    --more-overlay-left: max(14px, var(--safe-area-left));
-    --more-overlay-top: calc(var(--header-offset-height) + 2px);
+    --more-overlay-left: max(10px, var(--safe-area-left));
+    --more-overlay-top: calc(var(--header-offset-height) + 8px);
+    --more-overlay-bottom-gap: max(10px, var(--safe-area-bottom));
   }
 
   .panel {
-    width: min(330px, calc(100vw - max(28px, calc(var(--safe-area-left) + var(--safe-area-right)))));
-    max-height: calc(100dvh - var(--more-overlay-top) - max(8px, var(--safe-area-bottom)));
+    width: min(330px, calc(100vw - max(20px, calc(var(--safe-area-left) + var(--safe-area-right)))));
+    max-height: calc(100dvh - var(--more-overlay-top) - var(--more-overlay-bottom-gap));
+    height: calc(100dvh - var(--more-overlay-top) - var(--more-overlay-bottom-gap));
   }
 }
