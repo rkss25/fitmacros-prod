@@ -99,8 +99,8 @@ export default function FoodLibraryScreen() {
   const [menuActionState, setMenuActionState] = useState('idle');
   const [menuActionKind, setMenuActionKind] = useState('idle');
   const [editingTemplateId, setEditingTemplateId] = useState('');
-  const [overviewExpanded, setOverviewExpanded] = useState(true);
   const [templatesExpanded, setTemplatesExpanded] = useState(true);
+  const [sortOrder, setSortOrder] = useState('desc');
   const [activeMenuTemplateId, setActiveMenuTemplateId] = useState('');
   const [recurringTemplateId, setRecurringTemplateId] = useState('');
   const [form, setForm] = useState(initialTemplateForm);
@@ -133,12 +133,14 @@ export default function FoodLibraryScreen() {
       const rightTime = getTemplateCreatedAtTime(right?.createdAt);
 
       if (leftTime !== rightTime) {
-        return rightTime - leftTime;
+        return sortOrder === 'desc'
+          ? rightTime - leftTime
+          : leftTime - rightTime;
       }
 
       return String(left?.name || '').localeCompare(String(right?.name || ''));
     });
-  }, [templates]);
+  }, [templates, sortOrder]);
 
   const filteredTemplates = useMemo(() => {
     return allSortedTemplates.filter((template) => {
@@ -203,21 +205,6 @@ export default function FoodLibraryScreen() {
 
   function showError(text) {
     showFeedbackToast({ variant: 'error', message: text });
-  }
-
-  function resetMenuActionState() {
-    setMenuActionTemplateId('');
-    setMenuActionKind('idle');
-    setMenuActionState('idle');
-  }
-
-  function finishMenuAction({ state, variant, message, delay = 320, afterReset }) {
-    setMenuActionState(state);
-    window.setTimeout(() => {
-      afterReset?.();
-      resetMenuActionState();
-      resolveFeedback({ variant, message });
-    }, delay);
   }
 
   function updateField(key, value) {
@@ -376,6 +363,7 @@ export default function FoodLibraryScreen() {
       resetBuilder();
       setBuilderOpen(false);
       setBuilderSubmitState('idle');
+      setSortOrder('desc');
       resolveFeedback({
         variant: 'success',
         message: getTemplateSaveSuccessMessage({ isEditing, logNowChecked }),
@@ -404,16 +392,23 @@ export default function FoodLibraryScreen() {
     );
 
     if (created) {
-      finishMenuAction({
-        state: 'success',
-        variant: 'success',
-        message: 'Food logged',
-      });
+      setMenuActionState('success');
+      window.setTimeout(() => {
+        setMenuActionTemplateId('');
+        setMenuActionKind('idle');
+        setMenuActionState('idle');
+        resolveFeedback({
+          variant: 'success',
+          message: 'Food logged',
+        });
+      }, 320);
       return;
     }
 
-    finishMenuAction({
-      state: 'error',
+    setMenuActionTemplateId('');
+    setMenuActionKind('idle');
+    setMenuActionState('idle');
+    resolveFeedback({
       variant: 'error',
       message: 'Log failed',
     });
@@ -424,7 +419,7 @@ export default function FoodLibraryScreen() {
     getKey: (item) => item?.id,
   });
 
-  async function handleFavoriteToggle(template, options = {}) {
+  async function handleFavoriteToggle(template) {
     clearFeedback();
     setActiveMenuTemplateId('');
 
@@ -432,14 +427,10 @@ export default function FoodLibraryScreen() {
       return;
     }
 
-    const { animateMenu = true } = options;
     const nextFavorite = template.favorite !== true;
-
-    if (animateMenu) {
-      setMenuActionTemplateId(template.id);
-      setMenuActionKind('favorite');
-      setMenuActionState('loading');
-    }
+    setMenuActionTemplateId(template.id);
+    setMenuActionKind('favorite');
+    setMenuActionState('loading');
 
     const updated = await setTemplateFavorite(
       user?.uid,
@@ -448,37 +439,28 @@ export default function FoodLibraryScreen() {
     );
 
     if (!updated) {
-      const message =
-        selectTemplateError() ||
-        'Unable to update this favorite right now. Please try again.';
-
-      if (animateMenu) {
-        finishMenuAction({
-          state: 'error',
-          variant: 'error',
-          message,
-        });
-        return;
-      }
-
-      resolveFeedback({ variant: 'error', message });
-      return;
-    }
-
-    if (animateMenu) {
-      finishMenuAction({
-        state: 'success',
-        variant: 'success',
-        message: nextFavorite ? 'Added to Favorites' : 'Removed from Favorites',
-        delay: 260,
+      setMenuActionTemplateId('');
+      setMenuActionKind('idle');
+      setMenuActionState('idle');
+      resolveFeedback({
+        variant: 'error',
+        message:
+          selectTemplateError() ||
+          'Unable to update this favorite right now. Please try again.',
       });
       return;
     }
 
-    resolveFeedback({
-      variant: 'success',
-      message: nextFavorite ? 'Added to Favorites' : 'Removed from Favorites',
-    });
+    setMenuActionState('success');
+    window.setTimeout(() => {
+      setMenuActionTemplateId('');
+      setMenuActionKind('idle');
+      setMenuActionState('idle');
+      resolveFeedback({
+        variant: 'success',
+        message: nextFavorite ? 'Added to Favorites' : 'Removed from Favorites',
+      });
+    }, 260);
   }
 
   async function handleDelete(templateId, index) {
@@ -516,13 +498,15 @@ export default function FoodLibraryScreen() {
     const removed = await removeTemplate(user?.uid, templateId);
 
     if (!removed) {
-      finishMenuAction({
-        state: 'error',
+      deleteAction.fail();
+      setMenuActionTemplateId('');
+      setMenuActionKind('idle');
+      setMenuActionState('idle');
+      resolveFeedback({
         variant: 'error',
         message:
           selectTemplateError() ||
           'Unable to remove this template right now. Please try again.',
-        afterReset: deleteAction.fail,
       });
       return;
     }
@@ -533,7 +517,9 @@ export default function FoodLibraryScreen() {
 
     setMenuActionState('success');
     deleteAction.succeed(() => {
-      resetMenuActionState();
+      setMenuActionTemplateId('');
+      setMenuActionKind('idle');
+      setMenuActionState('idle');
       resolveFeedback({
         variant: 'success',
         message: 'Template deleted',
@@ -615,7 +601,7 @@ export default function FoodLibraryScreen() {
           activeFilter={activeCategory}
           onFilterChange={setActiveCategory}
           onQuickAdd={openBuilderForCreate}
-          quickAddDisabled={builderOpen}
+          quickAddDisabled={builderOpen || isBuilderBusy}
         />
       </div>
 
@@ -626,8 +612,6 @@ export default function FoodLibraryScreen() {
           hasUnlimitedTemplates={hasUnlimitedTemplates}
           templateManagementUsage={templateManagementUsage}
           overview={overview}
-          expanded={overviewExpanded}
-          onToggle={() => setOverviewExpanded((current) => !current)}
         />
 
         <AdSlot placementKey="templatesMain" />
@@ -636,6 +620,10 @@ export default function FoodLibraryScreen() {
           templates={deleteAction.visibleItems}
           templatesExpanded={templatesExpanded}
           onToggleExpanded={() => setTemplatesExpanded((current) => !current)}
+          sortOrder={sortOrder}
+          onToggleSort={() =>
+            setSortOrder((current) => (current === 'desc' ? 'asc' : 'desc'))
+          }
           disabled={backgroundDisabled}
           loading={templatesLoading && !filteredTemplates.length}
           recurringTemplateId={recurringTemplateId}
@@ -663,9 +651,6 @@ export default function FoodLibraryScreen() {
           subtitle="Store a recurring schedule for this template."
           width="460px"
           variant="config"
-          surface="card"
-          showCloseButton={false}
-          initialFocusTarget="container"
           footer={
             <ComposerActionBar
               onCancel={closeRecurringSettings}

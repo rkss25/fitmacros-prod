@@ -19,8 +19,6 @@ export default function MealCategoryLogCard({
   mealGroup,
   loading = false,
   deleteAction,
-  templatesById = {},
-  onTemplateFavoriteToggle,
   onDeleteEntry,
 }) {
   const Icon = appIcons.meals[mealGroup.key] || appIcons.meals.fallback;
@@ -60,7 +58,6 @@ export default function MealCategoryLogCard({
             );
             const isRemoving =
               deleteAction.activeKey === entry.id && deleteAction.state === 'success';
-            const template = entry?.templateId ? templatesById[entry.templateId] : null;
             return (
               <FoodEntryListItem key={entry.id} removing={isRemoving}>
                 <FoodEntryRow
@@ -76,11 +73,6 @@ export default function MealCategoryLogCard({
                   fatG={entry.fatG}
                   kcal={entry.kcal}
                   servings={entry.servings}
-                  favoriteActive={Boolean(template?.favorite)}
-                  onFavoriteToggle={
-                    template ? () => onTemplateFavoriteToggle?.(template) : undefined
-                  }
-                  favoriteToggleTitle={template?.favorite ? 'Unfavorite' : 'Favorite'}
                   leadingIndicator={
                     isAutoLoggedEntry(entry) ? <AutoLogIndicator /> : null
                   }

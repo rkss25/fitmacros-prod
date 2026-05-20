@@ -3,7 +3,6 @@ import { typography } from '../../styles/typography';
 export const pageLayoutStyle = {
   display: 'grid',
   gap: 'var(--section-gap)',
-  paddingTop: 'var(--content-top-gap)',
   paddingBottom: 'max(var(--space-2), env(safe-area-inset-bottom, 0px))',
 };
 

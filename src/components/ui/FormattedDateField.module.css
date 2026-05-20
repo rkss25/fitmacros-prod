@@ -21,7 +21,7 @@
 
 .disabled {
   cursor: default;
-  background: var(--composer-summary-empty-surface, color-mix(in srgb, var(--surface-strong) 72%, #000 14%));
+  background: var(--surface-alt);
   color: var(--form-type-muted-color);
 }
 

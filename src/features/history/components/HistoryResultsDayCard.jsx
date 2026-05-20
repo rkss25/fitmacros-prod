@@ -48,8 +48,6 @@ export default function HistoryResultsDayCard({
   adjustmentDeleteAction,
   mealDeleteAction,
   onMealDelete,
-  templatesById = {},
-  onTemplateFavoriteToggle,
   expandedEntriesScrollRevealClassName,
   expandedEntriesMaxHeight,
 }) {
@@ -162,10 +160,7 @@ export default function HistoryResultsDayCard({
                   />
                 ) : null}
 
-                {mealDeleteAction.visibleItems.map((entry, index) => {
-                  const template = entry?.templateId ? templatesById[entry.templateId] : null;
-
-                  return (
+                {mealDeleteAction.visibleItems.map((entry, index) => (
                   <FoodEntryRow
                     key={entry.id}
                     titleText={entry.templateName}
@@ -180,11 +175,6 @@ export default function HistoryResultsDayCard({
                     fatG={entry.fatG}
                     kcal={entry.kcal}
                     servings={entry.servings}
-                    favoriteActive={Boolean(template?.favorite)}
-                    onFavoriteToggle={
-                      template ? () => onTemplateFavoriteToggle?.(template) : undefined
-                    }
-                    favoriteToggleTitle={template?.favorite ? 'Unfavorite' : 'Favorite'}
                     action={
                       <AsyncIconActionButton
                         state={
@@ -211,8 +201,7 @@ export default function HistoryResultsDayCard({
                       />
                     }
                   />
-                  );
-                })}
+                ))}
               </div>
             </div>
           )}

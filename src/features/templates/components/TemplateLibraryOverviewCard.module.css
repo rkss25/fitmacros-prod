@@ -1,27 +1,8 @@
-.sectionCard {
-  --log-section-icon-color: var(--accent);
-}
-
-.sectionBody {
-  padding: 0 18px 18px;
-}
-
-.overviewIcon {
-  --log-section-icon-color: var(--accent);
-}
-
 .card {
-  padding: 0 !important;
   border: none !important;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.card > div:last-child {
-  display: grid;
-  grid-template-columns: var(--template-overview-grid-columns, repeat(2, minmax(0, 1fr)));
-  gap: var(--space-2);
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-sm);
 }
 
 .statCard {
@@ -30,30 +11,8 @@
   background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
 }
 
-.librarySizeCard {
-  --mini-stat-icon-color: #22d3ee;
-}
-
-.weeklyEditsCard {
-  --mini-stat-icon-color: #a78bfa;
-}
-
-.averageCaloriesCard {
-  --mini-stat-icon-color: var(--macro-kcal);
-}
-
-.averageMacrosCard {
-  --mini-stat-icon-color: #fb7185;
-}
-
 .librarySizeUnlimited {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-
-@media (max-width: 340px) {
-  .card > div:last-child {
-    grid-template-columns: 1fr;
-  }
 }

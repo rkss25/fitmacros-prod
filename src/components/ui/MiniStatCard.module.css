@@ -16,27 +16,23 @@
 }
 
 .iconWrap {
-  width: 12px;
-  height: 12px;
-  min-width: 12px;
-  min-height: 12px;
-  display: inline-grid;
-  place-items: center;
-  color: var(--mini-stat-icon-color, var(--text-muted-ui));
-  background: transparent;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mini-stat-icon-color, var(--text-muted));
+  background: var(--mini-stat-icon-background, color-mix(in srgb, var(--text) 6%, transparent));
   line-height: 0;
   flex-shrink: 0;
-}
-
-.iconWrap[data-tone='kcal'] {
-  color: var(--macro-kcal);
 }
 
 .label {
   font-size: var(--type-size-app-metric-label);
   line-height: var(--type-line-height-app-metric-label);
   font-weight: var(--type-weight-app-metric-label);
-  color: var(--type-color-control-muted);
+  color: var(--text-soft);
   letter-spacing: 0.01em;
   min-width: 0;
 }

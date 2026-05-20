@@ -16,43 +16,31 @@
   left: var(--action-menu-left, -9999px);
   visibility: var(--action-menu-visibility, hidden);
   transform-origin: var(--action-menu-transform-origin, top right);
-  padding: 10px;
-  border-radius: var(--radius-app-card, var(--radius-lg));
-  border: 1px solid color-mix(in srgb, var(--divider) 88%, transparent);
-  background: var(--surface-elevated-solid, var(--surface-elevated));
-  box-shadow: 0 16px 28px rgba(0, 0, 0, 0.28);
+  padding: 4px 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--divider) 92%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 98%, transparent) 0%, var(--surface) 100%);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.28);
   display: grid;
-  gap: 2px;
   z-index: 999;
 }
 
 .item {
   width: 100%;
-  padding: 9px 8px;
+  padding: 7px 0;
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
+  grid-template-columns: 16px minmax(0, 1fr);
   gap: 10px;
-  align-items: center;
+  align-items: start;
   border: none;
-  border-radius: var(--radius-md);
   background: transparent;
   color: var(--type-color-body);
   text-align: left;
   cursor: pointer;
 }
 
-.item:hover,
-.item:focus-visible {
-  background: color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 10%);
-  outline: none;
-}
-
 .itemDivided {
   border-top: 1px solid color-mix(in srgb, var(--divider) 88%, transparent);
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-  margin-top: 2px;
-  padding-top: 10px;
 }
 
 .itemDanger {
@@ -64,17 +52,11 @@
   cursor: not-allowed;
 }
 
-.itemDisabled:hover,
-.itemDisabled:focus-visible {
-  background: transparent;
-}
-
 .itemIcon {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   display: grid;
   place-items: center;
-  color: currentColor;
 }
 
 .itemCopy {
@@ -84,14 +66,14 @@
 }
 
 .itemLabel {
-  font-size: 14px;
+  font-size: var(--type-size-control-input);
   line-height: var(--line-height-tight);
   font-weight: var(--type-weight-control);
   color: currentColor;
 }
 
 .itemDescription {
-  font-size: 12px;
+  font-size: var(--type-size-caption);
   line-height: var(--line-height-body);
   font-weight: var(--type-weight-helper);
   color: var(--type-color-helper);

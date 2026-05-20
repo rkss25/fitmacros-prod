@@ -17,7 +17,7 @@ export default function OverviewCard({
       className={[styles.card, className].filter(Boolean).join(' ')}
       style={style}
     >
-      {label ? <div className={styles.label}>{label}</div> : null}
+      <div className={styles.label}>{label}</div>
       <div
         className={styles.content}
         style={{

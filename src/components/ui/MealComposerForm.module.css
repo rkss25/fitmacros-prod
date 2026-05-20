@@ -5,22 +5,19 @@
 
 .fields {
   display: grid;
-  gap: 12px;
+  gap: 16px;
 }
 
-.sectionCard {
-  border-radius: var(--radius-md);
-  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
-}
 
-.sectionCard {
+.identitySummaryRow {
   display: grid;
-  gap: 14px;
-  padding: 16px;
-}
-
-.metaSectionCard {
-  padding-block: 14px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+  padding: 26px 24px;
+  border-radius: var(--radius-md);
+  background: var(--surface-elevated-solid, var(--surface-elevated));
 }
 
 .descriptionText {
@@ -29,29 +26,6 @@
   line-height: var(--form-type-helper-line-height);
   font-weight: var(--form-type-helper-weight);
   color: var(--form-type-helper-color);
-}
-
-.sectionHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.sectionTitleWrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  color: var(--text-primary);
-  font-size: 14px;
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-semibold);
-}
-
-.sectionTitleWrap svg {
-  color: var(--accent);
-  flex-shrink: 0;
 }
 
 .twoColumn {
@@ -173,7 +147,10 @@ select.control {
     grid-template-columns: 1fr;
   }
 
-  .sectionCard {
-    padding: 14px;
+  .identitySummaryRow {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: stretch;
+    gap: 14px;
+    padding: 20px 14px;
   }
 }

@@ -1,6 +1,5 @@
 import { Star } from 'lucide-react';
 
-import IconButton from './IconButton';
 import styles from './FavoriteToggleButton.module.css';
 
 function joinClassNames(...values) {
@@ -15,7 +14,7 @@ export default function FavoriteToggleButton({
   activeTitle = 'Unfavorite',
   inactiveTitle = 'Favorite',
   className = '',
-  size = 18,
+  size = 16,
   strokeWidth = 2.05,
   variant = 'button',
 }) {
@@ -43,35 +42,22 @@ export default function FavoriteToggleButton({
   }
 
   return (
-    <IconButton
-      icon={Star}
+    <button
+      type="button"
+      className={rootClassName}
+      data-active={active ? 'true' : 'false'}
+      title={resolvedTitle}
+      aria-label={resolvedTitle}
+      aria-pressed={active}
+      disabled={disabled}
+      data-no-press="true"
       onClick={(event) => {
         event.stopPropagation();
         onToggle(event);
+        event.currentTarget.blur();
       }}
-      active={active}
-      disabled={disabled}
-      title={resolvedTitle}
-      aria-pressed={active}
-      size={size}
-      strokeWidth={strokeWidth}
-      surface="hover"
-      highlight="none"
-      className={rootClassName}
-      style={{
-        '--icon-button-size': '38px',
-        '--icon-button-icon-size': `${size}px`,
-        '--icon-button-color': active
-          ? 'var(--favorite-toggle-color)'
-          : 'var(--text-muted-ui)',
-        '--icon-button-hover-color': active
-          ? 'var(--favorite-toggle-color)'
-          : 'var(--text-primary)',
-        '--icon-button-hover-background':
-          'color-mix(in srgb, var(--surface-elevated) 82%, var(--text) 12%)',
-        '--icon-button-pressed-background':
-          'color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 18%)',
-      }}
-    />
+    >
+      <Star size={size} strokeWidth={strokeWidth} aria-hidden="true" />
+    </button>
   );
 }

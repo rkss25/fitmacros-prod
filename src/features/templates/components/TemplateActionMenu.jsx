@@ -17,7 +17,6 @@ export default function TemplateActionMenu({
   triggerState = 'idle',
   triggerLoadingTitle = 'Working…',
   triggerSuccessTitle = 'Done',
-  triggerErrorTitle = 'Failed',
   disabled = false,
 }) {
   const templateName = template?.name || 'template';
@@ -28,7 +27,6 @@ export default function TemplateActionMenu({
       open={open}
       onOpenChange={onOpenChange}
       triggerTitle={`Open ${templateName} actions`}
-      panelWidth={176}
       disabled={disabled}
       renderTrigger={({ open, toggle, title }) =>
         triggerState === 'idle' ? (
@@ -41,8 +39,6 @@ export default function TemplateActionMenu({
             size={16}
             strokeWidth={2.15}
             variant="round"
-            surface="always"
-            highlight={open ? 'active' : 'hover'}
             noPressEffect
           />
         ) : (
@@ -55,14 +51,9 @@ export default function TemplateActionMenu({
             idleTitle={title}
             loadingTitle={triggerLoadingTitle}
             successTitle={triggerSuccessTitle}
-            errorTitle={triggerErrorTitle}
             size={16}
             strokeWidth={2.15}
             variant="round"
-            surface="always"
-            highlight="hover"
-            loadingHighlight
-            resultFeedback="solid"
           />
         )
       }
@@ -71,30 +62,39 @@ export default function TemplateActionMenu({
           key: 'log',
           icon: NotebookPen,
           label: 'Log',
+          description: 'Log this meal to today.',
           onSelect: onLog,
-        },
-        {
-          key: 'edit',
-          icon: SquarePen,
-          label: 'Edit',
-          onSelect: onEdit,
         },
         {
           key: 'favorite',
           icon: Star,
           label: isFavorite ? 'Unfavorite' : 'Favorite',
+          description: isFavorite
+            ? 'Remove from Quick Log Favorites.'
+            : 'Show in Quick Log Favorites.',
           onSelect: onFavorite,
+        },
+        {
+          key: 'edit',
+          icon: SquarePen,
+          label: 'Edit',
+          description: 'Edit this saved meal.',
+          onSelect: onEdit,
         },
         {
           key: 'settings',
           icon: hasAutoLogAccess ? Settings : Crown,
           label: 'Auto-log',
+          description: hasAutoLogAccess
+            ? 'Configure auto-log settings.'
+            : 'Available on Premium.',
           onSelect: onSettings,
         },
         {
           key: 'delete',
           icon: Trash2,
           label: 'Delete',
+          description: 'Remove this meal from your library.',
           tone: 'danger',
           onSelect: onDelete,
         },

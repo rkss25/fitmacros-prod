@@ -33,7 +33,7 @@ export default function BottomComposer({
   zIndex = 1200,
   showCloseButton = true,
   dismissOnBackdrop = true,
-  headerAlign = 'center',
+  headerAlign = 'start',
   surface = 'default',
   initialFocusTarget = 'first-focusable',
 }) {
@@ -44,7 +44,6 @@ export default function BottomComposer({
   const [canScrollDown, setCanScrollDown] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [sheetHeight, setSheetHeight] = useState(null);
-  const [stableViewportHeight, setStableViewportHeight] = useState(() => getLayoutViewportHeight());
   const dragStateRef = useRef(null);
   const layoutViewportHeightRef = useRef(null);
   const isBottomSheet = presentation === 'bottom-sheet';
@@ -60,9 +59,7 @@ export default function BottomComposer({
       return undefined;
     }
 
-    const initialLayoutViewportHeight = getLayoutViewportHeight();
-    layoutViewportHeightRef.current = initialLayoutViewportHeight;
-    setStableViewportHeight(initialLayoutViewportHeight);
+    layoutViewportHeightRef.current = getLayoutViewportHeight();
 
     function syncSheetHeight() {
       const nextLayoutViewportHeight = getLayoutViewportHeight();
@@ -73,9 +70,7 @@ export default function BottomComposer({
         isKeyboardLikelyOpen();
 
       if (!isKeyboardOnlyResize) {
-        const nextStableViewportHeight = Math.max(previousLayoutViewportHeight, nextLayoutViewportHeight);
-        layoutViewportHeightRef.current = nextStableViewportHeight;
-        setStableViewportHeight(nextStableViewportHeight);
+        layoutViewportHeightRef.current = Math.max(previousLayoutViewportHeight, nextLayoutViewportHeight);
       }
 
       setSheetHeight((currentHeight) => {
@@ -198,24 +193,6 @@ export default function BottomComposer({
       documentElement.setAttribute('data-bottom-composer-open', previousComposerOpen);
     };
   }, [isBottomSheet, open]);
-
-  useLayoutEffect(() => {
-    if (!open) {
-      return undefined;
-    }
-
-    const scrollNode = bodyRef.current;
-    if (!scrollNode || typeof window === 'undefined') {
-      return undefined;
-    }
-
-    scrollNode.scrollTop = 0;
-    const frameId = window.requestAnimationFrame(() => {
-      scrollNode.scrollTop = 0;
-    });
-
-    return () => window.cancelAnimationFrame(frameId);
-  }, [open]);
 
   useEffect(() => {
     if (!open) {
@@ -363,6 +340,8 @@ export default function BottomComposer({
       : '';
   const sheetGeometry = getSheetGeometry({ isBottomSheet });
   const resolvedSheetHeight = sheetHeight || sheetGeometry.defaultHeight;
+  const stableViewportHeight = layoutViewportHeightRef.current || getLayoutViewportHeight();
+
   const composer = (
     <div
       data-bottom-composer-root="true"
@@ -418,9 +397,7 @@ export default function BottomComposer({
               {subtitle ? <div className={styles.subtitle}>{subtitle}</div> : null}
             </div>
             {showCloseButton ? (
-              <div className={styles.headerClose}>
-                <Button variant="compactUtility" onClick={onClose} title="Close">Close</Button>
-              </div>
+              <Button variant="compactUtility" onClick={onClose} title="Close">Close</Button>
             ) : null}
           </div>
           <div ref={bodyRef} className={styles.body}>{children}</div>
