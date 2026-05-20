@@ -96,7 +96,7 @@ export default function QuickAddComposer({
 
   function updateField(key, value) {
     if (key === 'kcal') {
-      setCaloriesManuallyEdited(String(value || '').trim() !== '');
+      setCaloriesManuallyEdited(true);
     }
 
     setForm((previous) => ({

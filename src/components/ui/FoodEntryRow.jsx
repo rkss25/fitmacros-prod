@@ -34,9 +34,7 @@ export default function FoodEntryRow({
 }) {
   const hasAction = Boolean(action);
   const hasFavoriteControl = typeof onFavoriteToggle === 'function';
-  const resolvedTrailingIndicator = trailingIndicator ?? (
-    favoriteActive ? <FavoriteToggleButton active variant="indicator" title="Favorite" /> : null
-  );
+  const resolvedTrailingIndicator = trailingIndicator;
   const resolvedDetailAction = detailAction ?? (
     hasFavoriteControl ? (
       <FavoriteToggleButton

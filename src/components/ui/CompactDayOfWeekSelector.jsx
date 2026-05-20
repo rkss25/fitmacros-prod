@@ -1,4 +1,5 @@
 import {
+  optionButtonActiveDisabledStyle,
   optionButtonActiveStyle,
   optionButtonDisabledStyle,
   optionButtonStyle,
@@ -27,8 +28,12 @@ export default function CompactDayOfWeekSelector({
             aria-pressed={active}
             style={{
               ...dayChipStyle,
-              ...(active && !disabled ? optionButtonActiveStyle : null),
-              ...(disabled ? optionButtonDisabledStyle : null),
+              ...(active ? optionButtonActiveStyle : null),
+              ...(disabled
+                ? active
+                  ? optionButtonActiveDisabledStyle
+                  : optionButtonDisabledStyle
+                : null),
             }}
           >
             {option.label}
@@ -48,6 +53,7 @@ const selectorWrapStyle = {
 const dayChipStyle = {
   ...optionButtonStyle,
   width: '100%',
+  fontSize: '12px',
   minWidth: 0,
   justifyContent: 'center',
   textAlign: 'center',

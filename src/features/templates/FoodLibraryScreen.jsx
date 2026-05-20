@@ -104,6 +104,7 @@ export default function FoodLibraryScreen() {
   const [activeMenuTemplateId, setActiveMenuTemplateId] = useState('');
   const [recurringTemplateId, setRecurringTemplateId] = useState('');
   const [form, setForm] = useState(initialTemplateForm);
+  const [caloriesManuallyEdited, setCaloriesManuallyEdited] = useState(false);
   const [logNowChecked, setLogNowChecked] = useState(false);
   const [recurringForm, setRecurringForm] = useState(() =>
     createInitialRecurringForm()
@@ -175,7 +176,7 @@ export default function FoodLibraryScreen() {
   );
 
   useEffect(() => {
-    if (!builderOpen) {
+    if (!builderOpen || caloriesManuallyEdited) {
       return;
     }
 
@@ -191,7 +192,7 @@ export default function FoodLibraryScreen() {
         kcal: nextCalories,
       };
     });
-  }, [builderOpen, computedBuilderCalories]);
+  }, [builderOpen, caloriesManuallyEdited, computedBuilderCalories]);
 
   const overview = useMemo(
     () => buildTemplateOverview(allSortedTemplates),
@@ -221,6 +222,10 @@ export default function FoodLibraryScreen() {
   }
 
   function updateField(key, value) {
+    if (key === 'kcal') {
+      setCaloriesManuallyEdited(true);
+    }
+
     setForm((previous) => ({ ...previous, [key]: value }));
   }
 
@@ -232,6 +237,7 @@ export default function FoodLibraryScreen() {
 
   function resetBuilder() {
     setForm(initialTemplateForm);
+    setCaloriesManuallyEdited(false);
     setEditingTemplateId('');
     setLogNowChecked(false);
   }
@@ -275,6 +281,7 @@ export default function FoodLibraryScreen() {
     }
 
     setForm(buildTemplateFormFromTemplate(template));
+    setCaloriesManuallyEdited(true);
     setEditingTemplateId(template.id);
     closeRecurringSettings();
     setActiveMenuTemplateId('');
@@ -305,10 +312,11 @@ export default function FoodLibraryScreen() {
       !form.name.trim() ||
       form.proteinG === '' ||
       form.carbsG === '' ||
-      form.fatG === ''
+      form.fatG === '' ||
+      form.kcal === ''
     ) {
       showError(
-        'Complete the meal name plus protein, carbs, and fats before saving this template.'
+        'Complete the meal name, calories, protein, carbs, and fats before saving this template.'
       );
       return;
     }

@@ -1391,3 +1391,20 @@ Risk notes:
 
 - Scope intentionally stayed within shared composer summary styling, Meals Template action-menu ordering, and first-card top spacing for the affected protected screens.
 - No Firebase rules, icon assets, auth, billing, ads, analytics, routing, template persistence shape, auto-log business logic, or macro calculation logic changed.
+
+
+## Recovery pre-curated UI corrections — 2026-05-20
+
+Status: Implemented as a narrow recovery patch from `fitmacros-beta-template-menu-donut-topgap-fixes-full.zip` after the later final-pre-curated package was rejected for rolling back approved work.
+
+- Meals Template sticky header now cancels the shared sticky-region negative offset so its first visible element aligns with the same protected-screen top-gap used by Today and Quick Log.
+- Meal Composer calories can be cleared while editing; the required calorie check now happens on save rather than forcing the input value back during typing.
+- Auto-log day chips now use 12px text, and selected duration/day states keep their CTA color while disabled during save.
+- Auto-log leading repeat indicators now keep a small gap before the food name.
+- Favorite star indicators were removed from food entry rows across screens; favorite remains available from the shared Food Details action.
+- Shared checkbox checks now use a lighter custom check mark so they align better with the app's icon-button check weight.
+
+Risk notes:
+
+- Scope intentionally stayed within shared layout spacing, Meal Composer editing behavior, shared food row/detail favorite display, shared checkbox/day-chip styling, and auto-log composer visual state.
+- No Firebase rules, icon assets, auth, billing, ads, analytics, routing, template persistence shape, auto-log business logic, or macro calculation logic changed.

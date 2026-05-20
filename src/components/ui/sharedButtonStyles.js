@@ -242,3 +242,9 @@ export const optionButtonDisabledStyle = {
   opacity: 0.56,
   boxShadow: 'none',
 };
+
+export const optionButtonActiveDisabledStyle = {
+  cursor: 'not-allowed',
+  opacity: 1,
+  boxShadow: 'none',
+};

@@ -122,6 +122,7 @@
   -webkit-text-fill-color: var(--button-text);
   background: var(--button-bg);
   border-color: transparent;
+  opacity: 1;
 }
 
 .fieldBlock {

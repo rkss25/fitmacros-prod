@@ -84,6 +84,7 @@ export const stickyStackLayoutStyle = {
   zIndex: 5,
   display: 'grid',
   gap: 'var(--space-2)',
+  marginTop: 0,
   paddingBottom: 'var(--space-2)',
   background: 'var(--bg)',
 };
