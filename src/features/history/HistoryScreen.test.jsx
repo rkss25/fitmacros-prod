@@ -10,6 +10,7 @@ const mockValues = {
   historyLoading: false,
   historyError: '',
   targetState: { active: { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70 } },
+  templates: [],
 };
 
 vi.mock('../../stores/authStore.selectors', () => ({
@@ -18,6 +19,11 @@ vi.mock('../../stores/authStore.selectors', () => ({
 
 vi.mock('../../stores/targetStore.selectors', () => ({
   useEngineTargetState: () => mockValues.targetState,
+}));
+
+vi.mock('../../stores/templateStore.selectors', () => ({
+  useTemplates: () => mockValues.templates,
+  useSetTemplateFavoriteAction: () => vi.fn(() => Promise.resolve(true)),
 }));
 
 vi.mock('../../stores/dailyLogStore.selectors', () => ({
@@ -64,6 +70,7 @@ describe('HistoryScreen', () => {
     mockValues.historyEntriesLoadingByDay = {};
     mockValues.historyLoading = false;
     mockValues.historyError = '';
+    mockValues.templates = [];
   });
 
   afterEach(() => {

@@ -1,4 +1,5 @@
 import { formatNumber, formatValueWithUnit } from '../../lib/utils/format';
+import FavoriteToggleButton from './FavoriteToggleButton';
 import FoodEntryDetailsPopup from './FoodEntryDetailsPopup';
 import styles from './FoodEntryRow.module.css';
 
@@ -21,6 +22,10 @@ export default function FoodEntryRow({
   leadingIndicator = null,
   trailingIndicator = null,
   detailAction = null,
+  favoriteActive = false,
+  onFavoriteToggle,
+  favoriteToggleDisabled = false,
+  favoriteToggleTitle = '',
   showServings = true,
   actionInset = ACTION_LANE_RIGHT,
   actionWidth = ACTION_LANE_WIDTH,
@@ -28,7 +33,21 @@ export default function FoodEntryRow({
   className = '',
 }) {
   const hasAction = Boolean(action);
-  const hasTrailingIndicator = Boolean(trailingIndicator);
+  const hasFavoriteControl = typeof onFavoriteToggle === 'function';
+  const resolvedTrailingIndicator = trailingIndicator ?? (
+    favoriteActive ? <FavoriteToggleButton active variant="indicator" title="Favorite" /> : null
+  );
+  const resolvedDetailAction = detailAction ?? (
+    hasFavoriteControl ? (
+      <FavoriteToggleButton
+        active={favoriteActive}
+        onToggle={onFavoriteToggle}
+        title={favoriteToggleTitle || (favoriteActive ? 'Unfavorite' : 'Favorite')}
+        disabled={favoriteToggleDisabled}
+      />
+    ) : null
+  );
+  const hasTrailingIndicator = Boolean(resolvedTrailingIndicator);
   const resolvedTitle = titleText || name || 'Untitled Entry';
   const normalizedServings = formatNumber(servings);
   const showServingCount = showServings && normalizedServings !== '' && normalizedServings !== null && normalizedServings !== undefined && Number(normalizedServings) > 1;
@@ -56,7 +75,7 @@ export default function FoodEntryRow({
         <div className={styles.titleRow}>
           {leadingIndicator ? <span className={styles.leadingIndicatorWrap}>{leadingIndicator}</span> : null}
           <div className={styles.nameMetaWrap}>
-            <FoodEntryDetailsPopup title={resolvedTitle} category={category} foodIconId={foodIconId} kcal={kcal} proteinG={proteinG} carbsG={carbsG} fatG={fatG} action={detailAction}>
+            <FoodEntryDetailsPopup title={resolvedTitle} category={category} foodIconId={foodIconId} kcal={kcal} proteinG={proteinG} carbsG={carbsG} fatG={fatG} action={resolvedDetailAction}>
               <button type="button" className={styles.nameButton}>
                 <span className={styles.name}>{resolvedTitle}</span>
               </button>
@@ -70,7 +89,7 @@ export default function FoodEntryRow({
           </div>
         </div>
       </div>
-      {hasTrailingIndicator ? <div className={styles.trailingIndicatorWrap}>{trailingIndicator}</div> : null}
+      {hasTrailingIndicator ? <div className={styles.trailingIndicatorWrap}>{resolvedTrailingIndicator}</div> : null}
       {hasAction ? <div className={styles.actionWrap}>{action}</div> : null}
     </div>
   );

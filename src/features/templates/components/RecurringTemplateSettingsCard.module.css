@@ -1,26 +1,132 @@
 .card {
+  --composer-summary-empty-surface: color-mix(in srgb, var(--surface-strong) 72%, #000 14%);
   display: grid;
   gap: 10px;
 }
 
-.controlsRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
+.sectionCard {
+  border-radius: var(--radius-md);
+  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+  border: none;
+  box-shadow: none;
 }
 
-.toggleLabel {
+.sectionCard {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sectionTitleWrap {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--type-size-meta);
-  color: var(--text);
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
+}
+
+.sectionTitleWrap svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.controlsRow {
+  display: grid;
+  gap: 10px;
+}
+
+.modeGroup {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.modeButton {
+  min-height: 40px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--divider) 78%, transparent);
+  background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
+  color: var(--type-color-control-muted);
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: var(--type-size-app-button-compact);
+  line-height: var(--type-line-height-app-control);
+  font-weight: var(--type-weight-app-button);
+  cursor: pointer;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.modeButton:hover,
+.modeButton:focus-visible {
+  color: var(--type-color-control);
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--divider));
+}
+
+.modeButton:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.modeButtonActive {
+  color: var(--button-text);
+  -webkit-text-fill-color: var(--button-text);
+  background: var(--button-bg);
+  border-color: transparent;
+}
+
+.modeButtonActive:hover,
+.modeButtonActive:focus-visible {
+  color: var(--button-text);
+  -webkit-text-fill-color: var(--button-text);
+  background: var(--button-bg);
+  border-color: transparent;
+}
+
+.modeButtonDisabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+.modeButtonDisabled:hover,
+.modeButtonDisabled:focus-visible {
+  color: var(--type-color-control-muted);
+  background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
+  border-color: color-mix(in srgb, var(--divider) 78%, transparent);
+}
+
+.modeButtonDisabled.modeButtonActive,
+.modeButtonDisabled.modeButtonActive:hover,
+.modeButtonDisabled.modeButtonActive:focus-visible {
+  color: var(--button-text);
+  -webkit-text-fill-color: var(--button-text);
+  background: var(--button-bg);
+  border-color: transparent;
 }
 
 .fieldBlock {
   display: grid;
-  gap: 4px;
+  gap: 7px;
   min-width: 0;
   align-content: start;
 }
@@ -36,34 +142,18 @@
 .fieldsRow {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 14px;
 }
 
-.modeButton {
-  min-height: 30px;
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--type-color-control-muted);
-  padding: 0 10px;
-  font-size: var(--type-size-meta);
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-}
+@media (max-width: 420px) {
+  .card {
+    gap: 10px;
+  }
 
-.modeButtonActive {
-  color: var(--type-color-control);
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface-elevated));
-  border-color: color-mix(in srgb, var(--accent) 30%, var(--divider));
-}
+  .sectionCard {
+    padding: 14px;
+  }
 
-.modeButtonDisabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-@media (max-width: 520px) {
   .fieldsRow {
     grid-template-columns: 1fr;
   }

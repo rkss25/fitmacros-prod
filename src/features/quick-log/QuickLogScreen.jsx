@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from 'react';
 import LogSectionCard from '../../components/ui/LogSectionCard';
 import AsyncIconActionButton from '../../components/ui/AsyncIconActionButton';
 import AutoLogIndicator from '../../components/ui/AutoLogIndicator';
-import FavoriteToggleButton from '../../components/ui/FavoriteToggleButton';
 import FoodEntryRow from '../../components/ui/FoodEntryRow';
 import FoodEntryListItem, {
   LOG_SECTION_FOOD_ROW_ACTION_INSET,
@@ -411,22 +410,16 @@ export default function QuickLogScreen() {
                     leadingIndicator={
                       isAutoLoggedEntry(entry) ? <AutoLogIndicator /> : null
                     }
-                    trailingIndicator={
-                      template?.favorite ? <FavoriteToggleButton active variant="indicator" title="Favorite" /> : null
+                    favoriteActive={Boolean(template?.favorite)}
+                    onFavoriteToggle={
+                      template ? () => handleTemplateFavoriteToggle(template) : undefined
                     }
-                    detailAction={
-                      template ? (
-                        <FavoriteToggleButton
-                          active={Boolean(template.favorite)}
-                          onToggle={() => handleTemplateFavoriteToggle(template)}
-                          title={template.favorite ? 'Unfavorite' : 'Favorite'}
-                          disabled={Boolean(
-                            favoriteActionTemplateId &&
-                              favoriteActionTemplateId !== template.id
-                          )}
-                        />
-                      ) : null
-                    }
+                    favoriteToggleTitle={template?.favorite ? 'Unfavorite' : 'Favorite'}
+                    favoriteToggleDisabled={Boolean(
+                      template &&
+                        favoriteActionTemplateId &&
+                        favoriteActionTemplateId !== template.id
+                    )}
                     proteinG={entry.proteinG}
                     carbsG={entry.carbsG}
                     fatG={entry.fatG}
@@ -502,18 +495,13 @@ export default function QuickLogScreen() {
                     actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
                     actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
                     leadingIndicator={template?.recurringLog?.enabled ? <AutoLogIndicator /> : null}
-                    trailingIndicator={<FavoriteToggleButton active variant="indicator" title="Favorite" />}
-                    detailAction={
-                      <FavoriteToggleButton
-                        active={Boolean(template.favorite)}
-                        onToggle={() => handleTemplateFavoriteToggle(template)}
-                        title={template.favorite ? 'Unfavorite' : 'Favorite'}
-                        disabled={Boolean(
-                          favoriteActionTemplateId &&
-                            favoriteActionTemplateId !== template.id
-                        )}
-                      />
-                    }
+                    favoriteActive={Boolean(template.favorite)}
+                    onFavoriteToggle={() => handleTemplateFavoriteToggle(template)}
+                    favoriteToggleTitle={template.favorite ? 'Unfavorite' : 'Favorite'}
+                    favoriteToggleDisabled={Boolean(
+                      favoriteActionTemplateId &&
+                        favoriteActionTemplateId !== template.id
+                    )}
                     proteinG={template.proteinG}
                     carbsG={template.carbsG}
                     fatG={template.fatG}
@@ -594,18 +582,13 @@ export default function QuickLogScreen() {
                     actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
                     actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
                     leadingIndicator={template?.recurringLog?.enabled ? <AutoLogIndicator /> : null}
-                    trailingIndicator={template.favorite ? <FavoriteToggleButton active variant="indicator" title="Favorite" /> : null}
-                    detailAction={
-                      <FavoriteToggleButton
-                        active={Boolean(template.favorite)}
-                        onToggle={() => handleTemplateFavoriteToggle(template)}
-                        title={template.favorite ? 'Unfavorite' : 'Favorite'}
-                        disabled={Boolean(
-                          favoriteActionTemplateId &&
-                            favoriteActionTemplateId !== template.id
-                        )}
-                      />
-                    }
+                    favoriteActive={Boolean(template.favorite)}
+                    onFavoriteToggle={() => handleTemplateFavoriteToggle(template)}
+                    favoriteToggleTitle={template.favorite ? 'Unfavorite' : 'Favorite'}
+                    favoriteToggleDisabled={Boolean(
+                      favoriteActionTemplateId &&
+                        favoriteActionTemplateId !== template.id
+                    )}
                     proteinG={template.proteinG}
                     carbsG={template.carbsG}
                     fatG={template.fatG}

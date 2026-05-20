@@ -1,0 +1,27 @@
+.summaryRow {
+  --composer-summary-card-surface: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+  --composer-summary-empty-surface: color-mix(in srgb, var(--surface-strong) 72%, #000 14%);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+  padding: 20px 18px;
+  border-radius: var(--radius-md);
+  background: var(--composer-summary-card-surface);
+}
+
+.foodIcon {
+  width: 72px;
+  height: 72px;
+  justify-self: center;
+}
+
+@media (max-width: 420px) {
+  .summaryRow {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: stretch;
+    gap: 14px;
+    padding: 18px 14px;
+  }
+}

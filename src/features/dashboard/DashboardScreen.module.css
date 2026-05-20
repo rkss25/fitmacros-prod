@@ -1,7 +1,7 @@
 .screen {
   display: grid;
   gap: var(--section-gap);
-  padding-top: 10px;
+  padding-top: var(--content-top-gap);
   padding-bottom: max(var(--space-2), env(safe-area-inset-bottom, 0px));
 }
 
