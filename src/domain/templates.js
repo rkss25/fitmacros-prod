@@ -279,6 +279,34 @@ export function validateTemplateInput(template = {}) {
   };
 }
 
+
+export function buildTemplateMutationInput(template = {}, overrides = {}) {
+  const hasRecurringOverride = Object.prototype.hasOwnProperty.call(
+    overrides,
+    'recurringLog'
+  );
+  const normalizedTemplate = normalizeTemplateInput({
+    ...template,
+    ...overrides,
+    recurringLog: hasRecurringOverride
+      ? overrides.recurringLog
+      : template?.recurringLog,
+  });
+
+  return {
+    name: normalizedTemplate.name,
+    category: normalizedTemplate.category,
+    favorite: normalizedTemplate.favorite,
+    foodIconId: normalizedTemplate.foodIconId,
+    defaultServings: normalizedTemplate.defaultServings,
+    proteinG: normalizedTemplate.proteinG,
+    carbsG: normalizedTemplate.carbsG,
+    fatG: normalizedTemplate.fatG,
+    kcal: normalizedTemplate.kcal,
+    recurringLog: normalizedTemplate.recurringLog,
+  };
+}
+
 export function sanitizeTemplateForWrite(template = {}) {
   const validation = validateTemplateInput(template);
 

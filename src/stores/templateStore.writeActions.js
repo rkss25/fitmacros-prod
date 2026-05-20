@@ -1,3 +1,5 @@
+import { buildTemplateMutationInput } from '../domain/templates';
+
 export function createTemplateWriteActions({ set, get, deps }) {
   const {
     createTemplate,
@@ -148,6 +150,22 @@ export function createTemplateWriteActions({ set, get, deps }) {
 
         return null;
       }
+    },
+
+    setTemplateFavorite: async (uid, templateId, favorite) => {
+      if (!uid || !templateId) return null;
+
+      const existingTemplate = get().templates.find((item) => item.id === templateId) || null;
+
+      if (!existingTemplate) {
+        return null;
+      }
+
+      return get().updateTemplate(
+        uid,
+        templateId,
+        buildTemplateMutationInput(existingTemplate, { favorite: Boolean(favorite) })
+      );
     },
 
     removeTemplate: async (uid, templateId) => {

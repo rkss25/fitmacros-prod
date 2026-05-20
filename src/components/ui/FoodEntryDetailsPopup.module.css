@@ -1,4 +1,5 @@
-.foodDetailHero { display: grid; justify-items: center; gap: 6px; padding-bottom: 2px; border-bottom: none; }
+.foodDetailHero { position: relative; display: grid; justify-items: center; gap: 6px; padding: 0 34px 2px; border-bottom: none; }
+.foodDetailHeroAction { position: absolute; top: -6px; right: -4px; display: inline-flex; align-items: center; justify-content: center; }
 .foodDetailHeroIcon { background: transparent; box-shadow: none; }
 .foodDetailTitle { margin: 0; text-align: center; color: var(--text-primary); font-size: 12px; line-height: 1.35; font-weight: var(--font-weight-bold); }
 .foodDetailSummary { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; background: var(--surface-elevated-solid, var(--surface-elevated)); border-radius: var(--radius-md); padding: 10px 12px; }
@@ -14,4 +15,4 @@
 .foodDetailMetricLabel, .foodDetailMetricValue { font-size: var(--type-size-meta); line-height: var(--line-height-tight); font-weight: var(--font-weight-regular); }
 .foodDetailMetricLabel { color: var(--text-secondary); }
 .foodDetailMetricValue { color: var(--text-primary); white-space: nowrap; }
-@media (max-width: 520px) { .foodDetailHero { gap: 4px; } .foodDetailSummary { grid-template-columns: auto minmax(0, 1fr); gap: 8px; padding: 8px; } .foodDetailDonut { width: 64px; height: 64px; } .foodDetailDonutCenter { width: 44px; height: 44px; } .foodDetailDonutValue { font-size: 15px; } .foodDetailDonutUnit { font-size: 10px; } .foodDetailMetricList { width: 100%; gap: 6px; } .foodDetailMetricRow { gap: 8px; } .foodDetailMetricDot { width: 8px; height: 8px; } }
+@media (max-width: 520px) { .foodDetailHero { gap: 4px; padding-inline: 30px; } .foodDetailHeroAction { top: -5px; right: -5px; } .foodDetailSummary { grid-template-columns: auto minmax(0, 1fr); gap: 8px; padding: 8px; } .foodDetailDonut { width: 64px; height: 64px; } .foodDetailDonutCenter { width: 44px; height: 44px; } .foodDetailDonutValue { font-size: 15px; } .foodDetailDonutUnit { font-size: 10px; } .foodDetailMetricList { width: 100%; gap: 6px; } .foodDetailMetricRow { gap: 8px; } .foodDetailMetricDot { width: 8px; height: 8px; } }

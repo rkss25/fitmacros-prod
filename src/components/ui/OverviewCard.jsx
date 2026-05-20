@@ -7,10 +7,16 @@ export default function OverviewCard({
   children,
   style = {},
   contentStyle = {},
+  className = '',
   minItemWidth = 140,
 }) {
   return (
-    <Card variant="subtle" padding="12px" className={styles.card} style={style}>
+    <Card
+      variant="subtle"
+      padding="12px"
+      className={[styles.card, className].filter(Boolean).join(' ')}
+      style={style}
+    >
       <div className={styles.label}>{label}</div>
       <div
         className={styles.content}

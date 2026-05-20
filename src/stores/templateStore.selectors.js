@@ -58,6 +58,10 @@ export function useUpdateTemplateAction() {
   return useTemplateStore((state) => state.updateTemplate);
 }
 
+export function useSetTemplateFavoriteAction() {
+  return useTemplateStore((state) => state.setTemplateFavorite);
+}
+
 export function useRemoveTemplateAction() {
   return useTemplateStore((state) => state.removeTemplate);
 }

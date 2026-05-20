@@ -4,6 +4,7 @@ import MiniStatCard from '../../../components/ui/MiniStatCard';
 import OverviewCard from '../../../components/ui/OverviewCard';
 import { formatMacroSummary } from '../../../lib/utils/format';
 import { FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT } from '../../../domain/features';
+import styles from './TemplateLibraryOverviewCard.module.css';
 
 export default function TemplateLibraryOverviewCard({
   templateCount,
@@ -13,11 +14,12 @@ export default function TemplateLibraryOverviewCard({
   overview,
 }) {
   return (
-    <OverviewCard>
+    <OverviewCard className={styles.card} minItemWidth={132}>
       <MiniStatCard
         icon={NotebookPen}
         label="Library Size"
         value={getLibrarySizeNode({ templateCount, templateLimit, hasUnlimitedTemplates })}
+        className={styles.statCard}
       />
       <MiniStatCard
         icon={SquarePen}
@@ -27,16 +29,19 @@ export default function TemplateLibraryOverviewCard({
             <InfinityIcon size={14} strokeWidth={2.1} />
           ) : `${templateManagementUsage.count}/${FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT}`
         }
+        className={styles.statCard}
       />
       <MiniStatCard
         icon={Flame}
         label="Avg Kcal"
         value={`${overview.averageCalories}kcal`}
+        className={styles.statCard}
       />
       <MiniStatCard
         icon={PieChart}
         label="Avg Macros"
         value={formatAverageMacros(overview)}
+        className={styles.statCard}
       />
     </OverviewCard>
   );
@@ -56,15 +61,9 @@ function getLibrarySizeNode({ templateCount, templateLimit, hasUnlimitedTemplate
   }
 
   return (
-    <span style={librarySizeUnlimitedStyle}>
+    <span className={styles.librarySizeUnlimited}>
       <span>{templateCount}</span>
       <InfinityIcon size={14} strokeWidth={2.1} />
     </span>
   );
 }
-
-const librarySizeUnlimitedStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 6,
-};

@@ -8,12 +8,12 @@ import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAdd
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import {
   pageLayoutStyle,
-  sectionBlockLayoutStyle,
   sectionsLayoutStyle,
   stickyStackLayoutStyle,
 } from '../../components/layout/screenLayout';
 import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
 import { ENTRY_SOURCE_TYPES } from '../../domain/dailyLogs';
+import { buildTemplateMutationInput } from '../../domain/templates';
 import { featureKeys } from '../../domain/features';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import {
@@ -30,6 +30,7 @@ import {
   useAddTemplateAction,
   useClearTemplateErrorAction,
   useRemoveTemplateAction,
+  useSetTemplateFavoriteAction,
   useTemplateDeleting,
   useTemplateError,
   useTemplateSaving,
@@ -79,6 +80,7 @@ export default function FoodLibraryScreen() {
   const addTemplate = useAddTemplateAction();
   const updateTemplate = useUpdateTemplateAction();
   const removeTemplate = useRemoveTemplateAction();
+  const setTemplateFavorite = useSetTemplateFavoriteAction();
   const logFromTemplate = useLogFromTemplateAction();
   const entryLogging = useEntryLogging();
   const templateSaving = useTemplateSaving();
@@ -298,7 +300,7 @@ export default function FoodLibraryScreen() {
       return;
     }
 
-    const payload = {
+    const payload = buildTemplateMutationInput(editingTemplate || {}, {
       name: form.name.trim(),
       category: form.category,
       foodIconId: form.foodIconId || '',
@@ -308,7 +310,7 @@ export default function FoodLibraryScreen() {
       fatG: Number(form.fatG || 0),
       kcal: Number(form.kcal || 0),
       recurringLog: editingTemplate?.recurringLog || undefined,
-    };
+    });
 
     const isEditing = Boolean(editingTemplateId);
 
@@ -417,6 +419,50 @@ export default function FoodLibraryScreen() {
     getKey: (item) => item?.id,
   });
 
+  async function handleFavoriteToggle(template) {
+    clearFeedback();
+    setActiveMenuTemplateId('');
+
+    if (!template?.id) {
+      return;
+    }
+
+    const nextFavorite = template.favorite !== true;
+    setMenuActionTemplateId(template.id);
+    setMenuActionKind('favorite');
+    setMenuActionState('loading');
+
+    const updated = await setTemplateFavorite(
+      user?.uid,
+      template.id,
+      nextFavorite
+    );
+
+    if (!updated) {
+      setMenuActionTemplateId('');
+      setMenuActionKind('idle');
+      setMenuActionState('idle');
+      resolveFeedback({
+        variant: 'error',
+        message:
+          selectTemplateError() ||
+          'Unable to update this favorite right now. Please try again.',
+      });
+      return;
+    }
+
+    setMenuActionState('success');
+    window.setTimeout(() => {
+      setMenuActionTemplateId('');
+      setMenuActionKind('idle');
+      setMenuActionState('idle');
+      resolveFeedback({
+        variant: 'success',
+        message: nextFavorite ? 'Added to Favorites' : 'Removed from Favorites',
+      });
+    }, 260);
+  }
+
   async function handleDelete(templateId, index) {
     clearFeedback();
     setActiveMenuTemplateId('');
@@ -515,16 +561,11 @@ export default function FoodLibraryScreen() {
 
     setRecurringSubmitState('loading');
 
-    const updated = await updateTemplate(user?.uid, template.id, {
-      name: template.name,
-      category: template.category,
-      defaultServings: Number(template.defaultServings || 1),
-      proteinG: Number(template.proteinG || 0),
-      carbsG: Number(template.carbsG || 0),
-      fatG: Number(template.fatG || 0),
-      kcal: Number(template.kcal || 0),
-      recurringLog,
-    });
+    const updated = await updateTemplate(
+      user?.uid,
+      template.id,
+      buildTemplateMutationInput(template, { recurringLog })
+    );
 
     if (!updated) {
       setRecurringSubmitState('idle');
@@ -561,7 +602,6 @@ export default function FoodLibraryScreen() {
           onFilterChange={setActiveCategory}
           onQuickAdd={openBuilderForCreate}
           quickAddDisabled={builderOpen || isBuilderBusy}
-          cardStyle={sectionBlockLayoutStyle}
         />
       </div>
 
@@ -594,6 +634,7 @@ export default function FoodLibraryScreen() {
           menuActionState={menuActionState}
           menuActionKind={menuActionKind}
           onLog={handleTemplateLog}
+          onFavorite={handleFavoriteToggle}
           onEdit={openBuilderForEdit}
           onSettings={openRecurringSettings}
           onDelete={handleDelete}

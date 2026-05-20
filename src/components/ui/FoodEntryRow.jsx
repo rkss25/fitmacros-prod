@@ -4,6 +4,8 @@ import styles from './FoodEntryRow.module.css';
 
 const ACTION_LANE_RIGHT = 8;
 const ACTION_LANE_WIDTH = 28;
+const TRAILING_INDICATOR_WIDTH = 24;
+const TRAILING_INDICATOR_GAP = 8;
 
 export default function FoodEntryRow({
   name,
@@ -17,6 +19,8 @@ export default function FoodEntryRow({
   servings = 1,
   action = null,
   leadingIndicator = null,
+  trailingIndicator = null,
+  detailAction = null,
   showServings = true,
   actionInset = ACTION_LANE_RIGHT,
   actionWidth = ACTION_LANE_WIDTH,
@@ -24,16 +28,25 @@ export default function FoodEntryRow({
   className = '',
 }) {
   const hasAction = Boolean(action);
+  const hasTrailingIndicator = Boolean(trailingIndicator);
   const resolvedTitle = titleText || name || 'Untitled Entry';
   const normalizedServings = formatNumber(servings);
   const showServingCount = showServings && normalizedServings !== '' && normalizedServings !== null && normalizedServings !== undefined && Number(normalizedServings) > 1;
   const actionLaneWidth = hasAction ? actionWidth : 0;
-  const contentRightPadding = hasAction ? actionInset + actionWidth + 12 : 0;
+  const trailingLaneWidth = hasTrailingIndicator ? TRAILING_INDICATOR_WIDTH : 0;
+  const rightLaneGap = hasAction && hasTrailingIndicator ? TRAILING_INDICATOR_GAP : 0;
+  const rightLaneWidth = actionLaneWidth + trailingLaneWidth + rightLaneGap;
+  const contentRightPadding = rightLaneWidth ? actionInset + rightLaneWidth + 12 : 0;
+  const trailingIndicatorRight = hasAction
+    ? actionInset + actionWidth + TRAILING_INDICATOR_GAP
+    : actionInset;
   const rowClassName = ['food-entry-row', styles.row, hasAction ? styles.withAction : '', className].filter(Boolean).join(' ');
   const rowVars = {
     '--food-entry-content-padding-right': contentRightPadding ? `${contentRightPadding}px` : '0px',
     '--food-entry-action-right': `${actionInset}px`,
     '--food-entry-action-width': `${actionLaneWidth}px`,
+    '--food-entry-trailing-indicator-right': `${trailingIndicatorRight}px`,
+    '--food-entry-trailing-indicator-width': `${trailingLaneWidth}px`,
     ...style,
   };
 
@@ -43,7 +56,7 @@ export default function FoodEntryRow({
         <div className={styles.titleRow}>
           {leadingIndicator ? <span className={styles.leadingIndicatorWrap}>{leadingIndicator}</span> : null}
           <div className={styles.nameMetaWrap}>
-            <FoodEntryDetailsPopup title={resolvedTitle} category={category} foodIconId={foodIconId} kcal={kcal} proteinG={proteinG} carbsG={carbsG} fatG={fatG}>
+            <FoodEntryDetailsPopup title={resolvedTitle} category={category} foodIconId={foodIconId} kcal={kcal} proteinG={proteinG} carbsG={carbsG} fatG={fatG} action={detailAction}>
               <button type="button" className={styles.nameButton}>
                 <span className={styles.name}>{resolvedTitle}</span>
               </button>
@@ -57,6 +70,7 @@ export default function FoodEntryRow({
           </div>
         </div>
       </div>
+      {hasTrailingIndicator ? <div className={styles.trailingIndicatorWrap}>{trailingIndicator}</div> : null}
       {hasAction ? <div className={styles.actionWrap}>{action}</div> : null}
     </div>
   );

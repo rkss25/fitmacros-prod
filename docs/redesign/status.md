@@ -1,3 +1,16 @@
+## Quick Log Favorites and Meals Template alignment — 2026-05-20
+
+Status: completed in the current implementation package.
+
+- Added functional saved-food favorites through the existing template store, with short `Favorite` / `Unfavorite` menu actions and shared star controls in food details.
+- Added a fixed trailing favorite indicator lane to shared food rows so star indicators stay aligned instead of drifting after variable-length names.
+- Populated Quick Log's Favorites section from favorited saved templates while preserving the existing Recent, Curated placeholder, and Templates sections.
+- Aligned the Meals Template `Templates` section with the Quick Log section design by reusing `LogSectionCard`, `FoodEntryList`, and `FoodEntryRow` while keeping the template action menu.
+- Removed the screen-specific search/header spacing override from Meals Template so Quick Log and Meals Template share the same `SearchFilterQuickAddHeader` spacing.
+- Refreshed the Meals Template overview card styling to align with the current elevated card and row surface treatment.
+- Preserved template `favorite`, `foodIconId`, and recurring auto-log setup during template edit and auto-log updates, and treated favorite as UI metadata so favorite changes do not invalidate reusable Recent foods.
+- No food icon assets or registry entries, curated foods, Firebase rules, auth, billing, ads, analytics, routing, or broad redesign roadmap files changed.
+
 ## Food icon batch 10 drinks and add-ons integration — 2026-05-19
 
 Status: completed in the current implementation package after individual preview approval.

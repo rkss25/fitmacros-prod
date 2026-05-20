@@ -138,14 +138,26 @@ export function normalizeTemplateSnapshot(snapshot = null) {
 }
 
 export function areTemplateSnapshotsEqual(leftSnapshot, rightSnapshot) {
-  const left = normalizeTemplateSnapshot(leftSnapshot);
-  const right = normalizeTemplateSnapshot(rightSnapshot);
+  const left = normalizeComparableTemplateSnapshot(leftSnapshot);
+  const right = normalizeComparableTemplateSnapshot(rightSnapshot);
 
   if (!left || !right) {
     return false;
   }
 
   return JSON.stringify(left) === JSON.stringify(right);
+}
+
+function normalizeComparableTemplateSnapshot(snapshot) {
+  const normalizedSnapshot = normalizeTemplateSnapshot(snapshot);
+
+  if (!normalizedSnapshot) {
+    return null;
+  }
+
+  const comparableSnapshot = { ...normalizedSnapshot };
+  delete comparableSnapshot.favorite;
+  return comparableSnapshot;
 }
 
 export function buildEmptyDayTotals() {

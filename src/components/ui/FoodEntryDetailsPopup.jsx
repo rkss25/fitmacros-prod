@@ -4,15 +4,36 @@ import FoodIconBadge from './FoodIconBadge';
 import LogInfoPopup from './LogInfoPopup';
 import styles from './FoodEntryDetailsPopup.module.css';
 
-export default function FoodEntryDetailsPopup({ title, category, foodIconId = '', kcal, proteinG, carbsG, fatG, children }) {
+export default function FoodEntryDetailsPopup({
+  title,
+  category,
+  foodIconId = '',
+  kcal,
+  proteinG,
+  carbsG,
+  fatG,
+  action = null,
+  children,
+}) {
   const [open, setOpen] = useState(false);
-  const detailItems = useMemo(() => buildMacroDetailItems({ proteinG, carbsG, fatG }), [proteinG, carbsG, fatG]);
+  const detailItems = useMemo(
+    () => buildMacroDetailItems({ proteinG, carbsG, fatG }),
+    [proteinG, carbsG, fatG]
+  );
+
   return (
     <LogInfoPopup
       open={open}
       onOpenChange={setOpen}
       title={title}
-      hero={<FoodDetailHero category={category} foodIconId={foodIconId} title={title} />}
+      hero={
+        <FoodDetailHero
+          category={category}
+          foodIconId={foodIconId}
+          title={title}
+          action={action}
+        />
+      }
       detailSummary={<FoodDetailSummary kcal={kcal} items={detailItems} />}
     >
       {children}
@@ -20,9 +41,10 @@ export default function FoodEntryDetailsPopup({ title, category, foodIconId = ''
   );
 }
 
-function FoodDetailHero({ category, foodIconId, title }) {
+function FoodDetailHero({ category, foodIconId, title, action = null }) {
   return (
     <div className={styles.foodDetailHero}>
+      {action ? <div className={styles.foodDetailHeroAction}>{action}</div> : null}
       <FoodIconBadge foodIconId={foodIconId} category={category} label={title ? `${title} icon` : 'Food icon'} size="lg" className={styles.foodDetailHeroIcon} />
       <h3 className={styles.foodDetailTitle}>{title}</h3>
     </div>

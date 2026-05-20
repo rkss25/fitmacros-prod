@@ -1,10 +1,20 @@
-import { ArrowUpDown, Repeat } from 'lucide-react';
+import { ArrowUpDown } from 'lucide-react';
 
+import AutoLogIndicator from '../../../components/ui/AutoLogIndicator';
+import FavoriteToggleButton from '../../../components/ui/FavoriteToggleButton';
 import FoodEntryRow from '../../../components/ui/FoodEntryRow';
-import HelperTooltip from '../../../components/ui/HelperTooltip';
-import { PRODUCT_INLINE_HELPER_TOOLTIP_PROPS } from '../../../components/ui/helperTooltipConfig';
-import EntrySectionCard from '../../../components/ui/EntrySectionCard';
+import FoodEntryListItem, {
+  LOG_SECTION_FOOD_ROW_ACTION_INSET,
+  LOG_SECTION_FOOD_ROW_ACTION_WIDTH,
+  logSectionFoodEntryCardClassName,
+  logSectionFoodEntryListBodyClassName,
+} from '../../../components/ui/FoodEntryList';
+import LogSectionCard from '../../../components/ui/LogSectionCard';
+import { getLogSectionItemCountStatus } from '../../../components/ui/logSectionStatus';
+import { appIcons } from '../../../components/ui/appIcons';
+import { SectionLoadingState } from '../../../components/ui/SectionState';
 import TemplateActionMenu from './TemplateActionMenu';
+import styles from './TemplateLibrarySection.module.css';
 
 export default function TemplateLibrarySection({
   templates,
@@ -22,18 +32,28 @@ export default function TemplateLibrarySection({
   menuActionState,
   menuActionKind,
   onLog,
+  onFavorite,
   onEdit,
   onSettings,
   onDelete,
 }) {
+  const templatesStatusText = getLogSectionItemCountStatus(templates.length, {
+    loading,
+  });
+
   return (
-    <EntrySectionCard
+    <LogSectionCard
+      icon={appIcons.quickLog.templates}
+      iconClassName={styles.templateIcon}
       title="Templates"
-      titleAccessory={<TemplatesHeaderHelp />}
-      count={templates.length}
+      statusText={templatesStatusText}
+      metaText={templates.length ? 'Saved foods ready to manage or log again' : loading ? 'Loading templates…' : 'No matching templates'}
       expanded={templatesExpanded}
       onToggle={onToggleExpanded}
-      actions={[
+      disabled={disabled}
+      bodyClassName={logSectionFoodEntryListBodyClassName}
+      emptyText={loading ? '' : 'Create templates here and reuse them anywhere in the app.'}
+      headerActions={[
         {
           key: 'sort-templates',
           icon: ArrowUpDown,
@@ -41,45 +61,44 @@ export default function TemplateLibrarySection({
           title: sortOrder === 'desc' ? 'Sort oldest first' : 'Sort newest first',
         },
       ]}
-      countLabelSingular="item"
-      countLabelPlural="items"
-      disabled={disabled}
-      loading={loading}
-      loadingLabel="Loading meals..."
-      isEmpty={templates.length === 0}
-      emptyTitle="No meals yet"
-      emptyDescription="Create templates here and reuse them anywhere in the app."
-      bodyClassName="fm-entry-section-body--spacious"
     >
-      <div className="fm-entry-list fm-entry-list--spacious">
-        {templates.map((template, index) => {
-          const recurringOpen = recurringTemplateId === template.id;
+      {loading ? (
+        <SectionLoadingState label="Loading templates..." />
+      ) : templates.length ? (
+        templates.map((template, index) => {
           const menuOpen = activeMenuTemplateId === template.id;
           const disableOtherRows = recurringTemplateId && recurringTemplateId !== template.id;
+          const isFavorite = Boolean(template.favorite);
 
           return (
-            <div
+            <FoodEntryListItem
               key={template.id}
-              className={[
-                'fm-entry-stack',
-                recurringOpen ? 'fm-entry-stack--open' : '',
-                disableOtherRows ? 'fm-entry-stack--disabled' : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
+              className={disableOtherRows ? styles.entryShellDisabled : ''}
             >
               <FoodEntryRow
+                className={logSectionFoodEntryCardClassName}
                 titleText={template.name}
                 name={template.name}
                 category={template.category}
                 foodIconId={template.foodIconId || ''}
-                leadingIndicator={getRecurringIndicator(template)}
+                leadingIndicator={template?.recurringLog?.enabled ? <AutoLogIndicator /> : null}
+                trailingIndicator={isFavorite ? <FavoriteToggleButton active variant="indicator" title="Favorite" /> : null}
+                detailAction={
+                  <FavoriteToggleButton
+                    active={isFavorite}
+                    onToggle={() => onFavorite(template)}
+                    title={isFavorite ? 'Unfavorite' : 'Favorite'}
+                    disabled={Boolean(menuActionTemplateId && menuActionTemplateId !== template.id)}
+                  />
+                }
+                showServings={false}
+                actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
+                actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
                 proteinG={template.proteinG}
                 carbsG={template.carbsG}
                 fatG={template.fatG}
                 kcal={template.kcal}
                 servings={template.defaultServings}
-                style={templateRowStyle}
                 action={
                   <TemplateActionMenu
                     template={template}
@@ -87,58 +106,45 @@ export default function TemplateLibrarySection({
                     onOpenChange={(nextOpen) => onMenuTemplateChange(nextOpen ? template.id : '')}
                     hasAutoLogAccess={hasAutoLogAccess}
                     triggerState={menuActionTemplateId === template.id ? menuActionState : 'idle'}
-                    triggerLoadingTitle={menuActionKind === 'delete' ? 'Deleting…' : 'Logging…'}
-                    triggerSuccessTitle={menuActionKind === 'delete' ? 'Deleted' : 'Logged'}
+                    triggerLoadingTitle={getMenuTriggerLoadingTitle(menuActionKind)}
+                    triggerSuccessTitle={getMenuTriggerSuccessTitle(menuActionKind)}
                     disabled={Boolean(menuActionTemplateId && menuActionTemplateId !== template.id)}
                     onLog={() => onLog(template)}
+                    onFavorite={() => onFavorite(template)}
                     onEdit={() => onEdit(template)}
                     onSettings={() => onSettings(template)}
                     onDelete={() => onDelete(template.id, index)}
                   />
                 }
               />
-            </div>
+            </FoodEntryListItem>
           );
-        })}
-      </div>
-    </EntrySectionCard>
+        })
+      ) : null}
+    </LogSectionCard>
   );
 }
 
-function TemplatesHeaderHelp() {
-  return (
-    <HelperTooltip
-      text="Repeat icon before the meal name shows recurring status. Green means enabled. Neutral means not enabled."
-      ariaLabel="Templates recurring indicator information"
-      {...PRODUCT_INLINE_HELPER_TOOLTIP_PROPS}
-    />
-  );
+function getMenuTriggerLoadingTitle(actionKind) {
+  if (actionKind === 'delete') {
+    return 'Deleting…';
+  }
+
+  if (actionKind === 'favorite') {
+    return 'Saving…';
+  }
+
+  return 'Logging…';
 }
 
-function getRecurringIndicator(template) {
-  const recurringEnabled = Boolean(template?.recurringLog?.enabled);
+function getMenuTriggerSuccessTitle(actionKind) {
+  if (actionKind === 'delete') {
+    return 'Deleted';
+  }
 
-  return (
-    <span
-      aria-label={recurringEnabled ? 'Recurring log enabled' : 'Recurring log not enabled'}
-      title={recurringEnabled ? 'Recurring log enabled' : 'Recurring log not enabled'}
-      style={{
-        ...recurringIndicatorStyle,
-        color: recurringEnabled ? '#16A34A' : 'var(--text-muted)',
-      }}
-    >
-      <Repeat size={12} strokeWidth={2.1} />
-    </span>
-  );
+  if (actionKind === 'favorite') {
+    return 'Saved';
+  }
+
+  return 'Logged';
 }
-
-const recurringIndicatorStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  lineHeight: 1,
-};
-
-const templateRowStyle = {
-  paddingRight: 56,
-};

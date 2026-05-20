@@ -2,6 +2,8 @@
   --food-entry-content-padding-right: 0px;
   --food-entry-action-right: 8px;
   --food-entry-action-width: 0px;
+  --food-entry-trailing-indicator-right: 8px;
+  --food-entry-trailing-indicator-width: 0px;
   position: relative;
   display: block;
   padding: 12px 14px;
@@ -91,14 +93,25 @@
   color: var(--food-type-detail-color);
 }
 
+.trailingIndicatorWrap,
 .actionWrap {
   position: absolute;
   top: 50%;
-  right: var(--food-entry-action-right);
-  width: var(--food-entry-action-width);
   transform: translateY(-50%);
   min-height: 28px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.trailingIndicatorWrap {
+  right: var(--food-entry-trailing-indicator-right);
+  width: var(--food-entry-trailing-indicator-width);
+  color: var(--macro-fat);
+  pointer-events: none;
+}
+
+.actionWrap {
+  right: var(--food-entry-action-right);
+  width: var(--food-entry-action-width);
 }

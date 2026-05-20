@@ -1,4 +1,4 @@
-import { Check, Crown, Menu, NotebookPen, Settings, SquarePen, Trash2 } from 'lucide-react';
+import { Check, Crown, Menu, NotebookPen, Settings, SquarePen, Star, Trash2 } from 'lucide-react';
 
 import ActionMenu from '../../../components/ui/ActionMenu';
 import AsyncIconActionButton from '../../../components/ui/AsyncIconActionButton';
@@ -10,6 +10,7 @@ export default function TemplateActionMenu({
   onOpenChange,
   hasAutoLogAccess = false,
   onLog,
+  onFavorite,
   onEdit,
   onSettings,
   onDelete,
@@ -19,6 +20,7 @@ export default function TemplateActionMenu({
   disabled = false,
 }) {
   const templateName = template?.name || 'template';
+  const isFavorite = Boolean(template?.favorite);
 
   return (
     <ActionMenu
@@ -62,6 +64,15 @@ export default function TemplateActionMenu({
           label: 'Log',
           description: 'Log this meal to today.',
           onSelect: onLog,
+        },
+        {
+          key: 'favorite',
+          icon: Star,
+          label: isFavorite ? 'Unfavorite' : 'Favorite',
+          description: isFavorite
+            ? 'Remove from Quick Log Favorites.'
+            : 'Show in Quick Log Favorites.',
+          onSelect: onFavorite,
         },
         {
           key: 'edit',

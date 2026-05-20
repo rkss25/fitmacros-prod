@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import LogSectionCard from '../../components/ui/LogSectionCard';
 import AsyncIconActionButton from '../../components/ui/AsyncIconActionButton';
 import AutoLogIndicator from '../../components/ui/AutoLogIndicator';
+import FavoriteToggleButton from '../../components/ui/FavoriteToggleButton';
 import FoodEntryRow from '../../components/ui/FoodEntryRow';
 import FoodEntryListItem, {
   LOG_SECTION_FOOD_ROW_ACTION_INSET,
@@ -42,6 +43,7 @@ import {
 } from '../../stores/dailyLogStore.selectors';
 import {
   useAddTemplateAction,
+  useSetTemplateFavoriteAction,
   useTemplateSaving,
   useTemplates,
   useTemplatesLoading,
@@ -70,6 +72,7 @@ export default function QuickLogScreen() {
   const templatesLoading = useTemplatesLoading();
   const templateSaving = useTemplateSaving();
   const addTemplate = useAddTemplateAction();
+  const setTemplateFavorite = useSetTemplateFavoriteAction();
   const logFromTemplate = useLogFromTemplateAction();
   const logCustomEntry = useLogCustomEntryAction();
   const entryLogging = useEntryLogging();
@@ -117,6 +120,7 @@ export default function QuickLogScreen() {
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [inlineLogActionKey, setInlineLogActionKey] = useState('');
   const [inlineLogActionState, setInlineLogActionState] = useState('idle');
+  const [favoriteActionTemplateId, setFavoriteActionTemplateId] = useState('');
   const [historyLoadAttempted, setHistoryLoadAttempted] = useState(false);
   const [templatesLoadSettled, setTemplatesLoadSettled] = useState(false);
 
@@ -194,6 +198,7 @@ export default function QuickLogScreen() {
     }
 
     setRecentExpanded(true);
+    setFavoritesExpanded(true);
     setTemplatesExpanded(true);
   }, [activeCategory, normalizedSearch]);
 
@@ -210,6 +215,10 @@ export default function QuickLogScreen() {
       );
     });
   }, [activeCategory, normalizedSearch, templates]);
+
+  const filteredFavoriteTemplates = useMemo(() => {
+    return filteredTemplates.filter((template) => Boolean(template.favorite));
+  }, [filteredTemplates]);
 
   const templatesById = useMemo(() => {
     return templates.reduce((accumulator, template) => {
@@ -267,6 +276,32 @@ export default function QuickLogScreen() {
     setQuickAddOpen(false);
   }
 
+  async function handleTemplateFavoriteToggle(template) {
+    if (!template?.id || !user?.uid) {
+      return;
+    }
+
+    const nextFavorite = template.favorite !== true;
+    setFavoriteActionTemplateId(template.id);
+
+    const updated = await setTemplateFavorite(user.uid, template.id, nextFavorite);
+
+    setFavoriteActionTemplateId('');
+
+    if (!updated) {
+      resolveFeedback({
+        variant: 'error',
+        message: 'Favorite update failed',
+      });
+      return;
+    }
+
+    resolveFeedback({
+      variant: 'success',
+      message: nextFavorite ? 'Added to Favorites' : 'Removed from Favorites',
+    });
+  }
+
   async function handleTemplateQuickLog(actionKey, template, servingsOverride = null) {
     if (!template?.id || !user?.uid) {
       return;
@@ -313,8 +348,12 @@ export default function QuickLogScreen() {
   const disableSections = quickAddOpen;
   const recentLoading = (historyLoading || !historyLoadAttempted) && !recentEntries.length;
   const templatesLoadingState = (templatesLoading || !templatesLoadSettled) && !filteredTemplates.length;
+  const favoritesLoadingState = (templatesLoading || !templatesLoadSettled) && !filteredFavoriteTemplates.length;
   const recentStatusText = getLogSectionItemCountStatus(recentEntries.length, {
     loading: recentLoading,
+  });
+  const favoritesStatusText = getLogSectionItemCountStatus(filteredFavoriteTemplates.length, {
+    loading: favoritesLoadingState,
   });
   const templatesStatusText = getLogSectionItemCountStatus(filteredTemplates.length, {
     loading: templatesLoadingState,
@@ -372,6 +411,22 @@ export default function QuickLogScreen() {
                     leadingIndicator={
                       isAutoLoggedEntry(entry) ? <AutoLogIndicator /> : null
                     }
+                    trailingIndicator={
+                      template?.favorite ? <FavoriteToggleButton active variant="indicator" title="Favorite" /> : null
+                    }
+                    detailAction={
+                      template ? (
+                        <FavoriteToggleButton
+                          active={Boolean(template.favorite)}
+                          onToggle={() => handleTemplateFavoriteToggle(template)}
+                          title={template.favorite ? 'Unfavorite' : 'Favorite'}
+                          disabled={Boolean(
+                            favoriteActionTemplateId &&
+                              favoriteActionTemplateId !== template.id
+                          )}
+                        />
+                      ) : null
+                    }
                     proteinG={entry.proteinG}
                     carbsG={entry.carbsG}
                     fatG={entry.fatG}
@@ -423,13 +478,81 @@ export default function QuickLogScreen() {
           icon={appIcons.quickLog.favorites}
           iconClassName={styles.favoriteIcon}
           title="Favorites"
-          statusText="Empty"
-          metaText="Star saved foods from the meal library"
+          statusText={favoritesStatusText}
+          metaText={filteredFavoriteTemplates.length ? 'Starred saved foods ready to log again' : favoritesLoadingState ? 'Loading favorites…' : 'No matching favorites'}
           expanded={favoritesExpanded}
           onToggle={() => setFavoritesExpanded((current) => !current)}
           disabled={disableSections}
-          emptyText="Favorite foods will appear here after the meal library redesign."
-        />
+          bodyClassName={logSectionFoodEntryListBodyClassName}
+          emptyText={favoritesLoadingState ? '' : 'Favorite saved foods from Meals to keep them here.'}
+        >
+          {favoritesLoadingState ? (
+            <SectionLoadingState label="Loading favorites..." />
+          ) : filteredFavoriteTemplates.length ? (
+            filteredFavoriteTemplates.map((template) => {
+              return (
+                <FoodEntryListItem key={template.id}>
+                  <FoodEntryRow
+                    className={logSectionFoodEntryCardClassName}
+                    titleText={template.name}
+                    name={template.name}
+                    category={template.category}
+                    foodIconId={template.foodIconId || ''}
+                    showServings={false}
+                    actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
+                    actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
+                    leadingIndicator={template?.recurringLog?.enabled ? <AutoLogIndicator /> : null}
+                    trailingIndicator={<FavoriteToggleButton active variant="indicator" title="Favorite" />}
+                    detailAction={
+                      <FavoriteToggleButton
+                        active={Boolean(template.favorite)}
+                        onToggle={() => handleTemplateFavoriteToggle(template)}
+                        title={template.favorite ? 'Unfavorite' : 'Favorite'}
+                        disabled={Boolean(
+                          favoriteActionTemplateId &&
+                            favoriteActionTemplateId !== template.id
+                        )}
+                      />
+                    }
+                    proteinG={template.proteinG}
+                    carbsG={template.carbsG}
+                    fatG={template.fatG}
+                    kcal={template.kcal}
+                    servings={template.defaultServings}
+                    action={
+                      <AsyncIconActionButton
+                        state={
+                          inlineLogActionKey === `favorite-${template.id}`
+                            ? inlineLogActionState
+                            : 'idle'
+                        }
+                        idleIcon={appIcons.actions.add}
+                        successIcon={appIcons.actions.check}
+                        onClick={() =>
+                          handleTemplateQuickLog(`favorite-${template.id}`, template)
+                        }
+                        idleTitle={`Log ${template.name}`}
+                        loadingTitle="Logging…"
+                        successTitle="Logged"
+                        size={18}
+                        strokeWidth={2.2}
+                        surface="always"
+                        highlight="hover"
+                        loadingHighlight
+                        resultFeedback="solid"
+                        disabled={
+                          quickAddOpen ||
+                          (disableOtherInlineActions &&
+                            inlineLogActionKey !== `favorite-${template.id}`)
+                        }
+                      />
+                    }
+                  />
+                </FoodEntryListItem>
+              );
+            })
+          ) : null}
+        </LogSectionCard>
 
         <LogSectionCard
           icon={appIcons.quickLog.system}
@@ -470,6 +593,19 @@ export default function QuickLogScreen() {
                     showServings={false}
                     actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
                     actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
+                    leadingIndicator={template?.recurringLog?.enabled ? <AutoLogIndicator /> : null}
+                    trailingIndicator={template.favorite ? <FavoriteToggleButton active variant="indicator" title="Favorite" /> : null}
+                    detailAction={
+                      <FavoriteToggleButton
+                        active={Boolean(template.favorite)}
+                        onToggle={() => handleTemplateFavoriteToggle(template)}
+                        title={template.favorite ? 'Unfavorite' : 'Favorite'}
+                        disabled={Boolean(
+                          favoriteActionTemplateId &&
+                            favoriteActionTemplateId !== template.id
+                        )}
+                      />
+                    }
                     proteinG={template.proteinG}
                     carbsG={template.carbsG}
                     fatG={template.fatG}

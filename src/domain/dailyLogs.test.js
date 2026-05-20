@@ -3,6 +3,7 @@ import {
   buildDaySummary,
   buildEmptyDayTotals,
   buildLoggedEntryFromTemplate,
+  areTemplateSnapshotsEqual,
   computeAdjustmentDeltaTotals,
   getEntryTotals,
   isAdjustmentEntry,
@@ -142,6 +143,31 @@ describe('daily logs domain', () => {
     expect(entry.carbsG).toBe(90);
     expect(entry.fatG).toBe(24);
     expect(entry.kcal).toBe(856);
+  });
+
+  it('treats favorite as template UI metadata when comparing snapshots', () => {
+    expect(
+      areTemplateSnapshotsEqual(
+        {
+          name: 'Chicken Bowl',
+          category: 'lunch',
+          favorite: false,
+          proteinG: 35,
+          carbsG: 45,
+          fatG: 12,
+          kcal: 428,
+        },
+        {
+          name: 'Chicken Bowl',
+          category: 'lunch',
+          favorite: true,
+          proteinG: 35,
+          carbsG: 45,
+          fatG: 12,
+          kcal: 428,
+        }
+      )
+    ).toBe(true);
   });
 
   it('builds an adjustment entry from target totals', () => {

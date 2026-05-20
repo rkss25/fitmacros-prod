@@ -1,0 +1,7 @@
+.templateIcon {
+  --log-section-icon-color: var(--meal-icon-lunch);
+}
+
+.entryShellDisabled {
+  opacity: 0.46;
+}

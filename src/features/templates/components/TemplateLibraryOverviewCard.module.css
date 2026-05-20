@@ -1,0 +1,18 @@
+.card {
+  border: none !important;
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-sm);
+}
+
+.statCard {
+  border: none !important;
+  border-radius: var(--radius-app-row, var(--radius-lg));
+  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+}
+
+.librarySizeUnlimited {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

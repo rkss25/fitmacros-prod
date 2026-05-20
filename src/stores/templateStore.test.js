@@ -96,6 +96,53 @@ describe('templateStore', () => {
     expect(useTemplateStore.getState().templateError).toBe('');
   });
 
+  it('updates a template favorite while preserving existing template fields', async () => {
+    const existingTemplate = {
+      id: 'tpl_fav',
+      name: 'Chicken Rice',
+      category: 'lunch',
+      favorite: false,
+      foodIconId: 'rice-bowl',
+      defaultServings: 1,
+      proteinG: 32,
+      carbsG: 48,
+      fatG: 10,
+      kcal: 410,
+      recurringLog: {
+        enabled: true,
+        startDate: '2026-05-20',
+        endDate: '',
+        isInfinite: true,
+        mealSlot: 'lunch',
+      },
+    };
+    const updatedTemplate = { ...existingTemplate, favorite: true };
+
+    useTemplateStore.setState({ templates: [existingTemplate] });
+    updateTemplateRepoMock.mockResolvedValue(updatedTemplate);
+
+    const updated = await useTemplateStore
+      .getState()
+      .setTemplateFavorite('user_123', 'tpl_fav', true);
+
+    expect(updated).toEqual(updatedTemplate);
+    expect(updateTemplateRepoMock).toHaveBeenCalledWith(
+      'user_123',
+      'tpl_fav',
+      expect.objectContaining({
+        favorite: true,
+        foodIconId: 'rice-bowl',
+        recurringLog: expect.objectContaining({
+          enabled: true,
+          startDate: '2026-05-20',
+          isInfinite: true,
+        }),
+      }),
+      existingTemplate
+    );
+    expect(useTemplateStore.getState().templates).toEqual([updatedTemplate]);
+  });
+
   it('surfaces a user-facing error when adding fails', async () => {
     createTemplateMock.mockRejectedValue(new Error('write failed'));
 
