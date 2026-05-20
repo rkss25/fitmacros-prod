@@ -49,7 +49,7 @@ export default function TemplateLibraryOverviewCard({
         />
         <MiniStatCard
           icon={SquarePen}
-          label="Weekly edits"
+          label="Weekly Edits"
           value={
             hasUnlimitedTemplates ? (
               <InfinityIcon size={14} strokeWidth={2.1} />
@@ -59,7 +59,7 @@ export default function TemplateLibraryOverviewCard({
         />
         <MiniStatCard
           icon={Flame}
-          label="Avg Kcal"
+          label="Avg Calories"
           value={`${overview.averageCalories}kcal`}
           iconTone="kcal"
           className={`${styles.statCard} ${styles.averageCaloriesCard}`}
