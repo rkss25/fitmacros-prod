@@ -15,7 +15,7 @@ export default function FavoriteToggleButton({
   activeTitle = 'Unfavorite',
   inactiveTitle = 'Favorite',
   className = '',
-  size = 16,
+  size = 18,
   strokeWidth = 2.05,
   variant = 'button',
 }) {
@@ -55,18 +55,22 @@ export default function FavoriteToggleButton({
       aria-pressed={active}
       size={size}
       strokeWidth={strokeWidth}
-      surface="always"
-      highlight={active ? 'active' : 'hover'}
-      noPressEffect
+      surface="hover"
+      highlight="none"
       className={rootClassName}
       style={{
-        '--icon-button-size': '30px',
+        '--icon-button-size': '38px',
         '--icon-button-icon-size': `${size}px`,
-        '--icon-button-highlight-color': 'color-mix(in srgb, var(--favorite-toggle-color) 38%, transparent)',
-        '--icon-button-active-color': 'var(--favorite-toggle-color)',
-        '--icon-button-surface-background': 'color-mix(in srgb, var(--surface-elevated) 82%, var(--text) 12%)',
-        '--icon-button-hover-background': 'color-mix(in srgb, var(--favorite-toggle-color) 12%, var(--surface-elevated))',
-        '--icon-button-pressed-background': 'color-mix(in srgb, var(--favorite-toggle-color) 16%, var(--surface-elevated))',
+        '--icon-button-color': active
+          ? 'var(--favorite-toggle-color)'
+          : 'var(--text-muted-ui)',
+        '--icon-button-hover-color': active
+          ? 'var(--favorite-toggle-color)'
+          : 'var(--text-primary)',
+        '--icon-button-hover-background':
+          'color-mix(in srgb, var(--surface-elevated) 82%, var(--text) 12%)',
+        '--icon-button-pressed-background':
+          'color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 18%)',
       }}
     />
   );

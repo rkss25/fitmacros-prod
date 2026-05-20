@@ -1298,3 +1298,19 @@ Risk notes:
 
 - Scope intentionally stayed within Quick Log, Meals/Templates, shared food-row/menu/favorite UI, and Today/History food-detail favorite access.
 - No Firebase rules, icon assets, auth, billing, ads, analytics, routing, or macro calculation logic changed.
+
+## Auto-log setup and favorite icon-button correction — 2026-05-20
+
+Status: Implemented as a narrow visual correction after reviewing the previous Quick Log + Meals Template refinement in-browser.
+
+- Auto-log setup now shows the saved food icon in the setup hero instead of the recurring auto-log glyph, with no icon background.
+- Auto-log setup copy was simplified from “Auto-log status” / “Enable auto-log” to “Status” / “Enable”, and the extra helper/info icon was removed.
+- Auto-log duration buttons now stay neutral until selected, then use the primary CTA treatment.
+- Selected day chips now use the same primary CTA treatment as the selected duration state.
+- Auto-log setup card spacing and surfaces were adjusted to better match the shared Meal Composer style.
+- The shared Favorite button now follows the default 38px icon-button behavior: no background by default, hover/pressed background only, no border highlight, and active state changes only the star color/fill.
+
+Risk notes:
+
+- UI/CSS-only correction plus markup cleanup for the auto-log setup hero/status controls.
+- No Firebase rules, icon assets, auth, billing, ads, analytics, routing, template persistence, auto-log business logic, or macro calculation logic changed.

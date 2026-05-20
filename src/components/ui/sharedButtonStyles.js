@@ -231,8 +231,10 @@ export const optionButtonStyle = {
 };
 
 export const optionButtonActiveStyle = {
-  ...subtleHighlightSurfaceStyle,
-  color: 'var(--type-color-option-button)',
+  background: 'var(--button-bg)',
+  borderColor: 'transparent',
+  color: 'var(--button-text)',
+  WebkitTextFillColor: 'var(--button-text)',
 };
 
 export const optionButtonDisabledStyle = {

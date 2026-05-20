@@ -27,7 +27,7 @@ export default function CompactDayOfWeekSelector({
             aria-pressed={active}
             style={{
               ...dayChipStyle,
-              ...(active ? optionButtonActiveStyle : null),
+              ...(active && !disabled ? optionButtonActiveStyle : null),
               ...(disabled ? optionButtonDisabledStyle : null),
             }}
           >

@@ -2,9 +2,8 @@ import { CalendarDays, Infinity as InfinityIcon, Repeat2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
 import CompactDayOfWeekSelector from '../../../components/ui/CompactDayOfWeekSelector';
+import FoodIconBadge from '../../../components/ui/FoodIconBadge';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
-import HelperTooltip from '../../../components/ui/HelperTooltip';
-import { PRODUCT_INLINE_HELPER_TOOLTIP_PROPS } from '../../../components/ui/helperTooltipConfig';
 import { getTodayKey } from '../../../lib/utils/date';
 import { RECURRING_DAY_OPTIONS } from '../lib/recurringTemplateConfig';
 import styles from './RecurringTemplateSettingsCard.module.css';
@@ -51,9 +50,15 @@ export default function RecurringTemplateSettingsCard({
   return (
     <div ref={cardRef} className={styles.card}>
       <div className={styles.heroCard}>
-        <div className={styles.heroIcon} aria-hidden="true">
-          <Repeat2 size={20} strokeWidth={2.35} />
-        </div>
+        <FoodIconBadge
+          foodIconId={template.foodIconId || ''}
+          category={template.category || ''}
+          label={template.name ? `${template.name} icon` : 'Template food icon'}
+          presentation="bare"
+          size="sm"
+          className={styles.heroFoodIcon}
+          imageLoading="eager"
+        />
         <div className={styles.heroCopy}>
           <h3 className={styles.heroTitle}>{template.name}</h3>
           <p className={styles.heroText}>Choose the days and date range for this saved food.</p>
@@ -64,13 +69,8 @@ export default function RecurringTemplateSettingsCard({
         <div className={styles.sectionHeader}>
           <div className={styles.sectionTitleWrap}>
             <Repeat2 size={15} strokeWidth={2.2} />
-            <span>Auto-log status</span>
+            <span>Status</span>
           </div>
-          <HelperTooltip
-            text="Logs on selected weekdays within the active date range."
-            ariaLabel={`Recurring rule information for ${template.name}`}
-            {...PRODUCT_INLINE_HELPER_TOOLTIP_PROPS}
-          />
         </div>
 
         <div className={styles.controlsRow}>
@@ -83,7 +83,7 @@ export default function RecurringTemplateSettingsCard({
               onChange={(event) => onFieldChange('enabled', event.target.checked)}
               disabled={disabled}
             />
-            <span>Enable auto-log</span>
+            <span>Enable</span>
           </label>
 
           <div className={styles.modeGroup} aria-label="Auto-log duration">
@@ -96,7 +96,7 @@ export default function RecurringTemplateSettingsCard({
               disabled={disabled || !form.enabled}
               className={[
                 styles.modeButton,
-                form.isInfinite ? styles.modeButtonActive : '',
+                form.enabled && form.isInfinite ? styles.modeButtonActive : '',
                 disabled || !form.enabled ? styles.modeButtonDisabled : '',
               ].filter(Boolean).join(' ')}
             >
@@ -113,7 +113,7 @@ export default function RecurringTemplateSettingsCard({
               disabled={disabled || !form.enabled}
               className={[
                 styles.modeButton,
-                !form.isInfinite ? styles.modeButtonActive : '',
+                form.enabled && !form.isInfinite ? styles.modeButtonActive : '',
                 disabled || !form.enabled ? styles.modeButtonDisabled : '',
               ].filter(Boolean).join(' ')}
             >
@@ -149,8 +149,8 @@ export default function RecurringTemplateSettingsCard({
               onChange={(value) => onFieldChange('startDate', value)}
               min={startDateMin}
               ariaLabel="Select recurring start date"
-              inputId="recurring-start-date"
-              inputName="recurring-start-date"
+              id="recurring-start-date"
+              name="recurring-start-date"
               disabled={disabled || !form.enabled}
             />
           </FieldBlock>
@@ -161,8 +161,8 @@ export default function RecurringTemplateSettingsCard({
               onChange={(value) => onFieldChange('endDate', value)}
               min={endDateMin}
               ariaLabel="Select recurring end date"
-              inputId="recurring-end-date"
-              inputName="recurring-end-date"
+              id="recurring-end-date"
+              name="recurring-end-date"
               disabled={disabled || !form.enabled || form.isInfinite}
             />
           </FieldBlock>
