@@ -1,5 +1,5 @@
 .sectionCard {
-  --log-section-icon-color: var(--accent);
+  --log-section-icon-color: var(--color-icon-decorative-slate);
 }
 
 .sectionBody {
@@ -7,7 +7,7 @@
 }
 
 .overviewIcon {
-  --log-section-icon-color: var(--accent);
+  --log-section-icon-color: var(--color-icon-decorative-slate);
 }
 
 .card {
@@ -31,11 +31,11 @@
 }
 
 .librarySizeCard {
-  --mini-stat-icon-color: #22d3ee;
+  --mini-stat-icon-color: var(--color-icon-decorative-orange);
 }
 
 .weeklyEditsCard {
-  --mini-stat-icon-color: #a78bfa;
+  --mini-stat-icon-color: var(--color-icon-decorative-rose);
 }
 
 .averageCaloriesCard {
@@ -43,7 +43,7 @@
 }
 
 .averageMacrosCard {
-  --mini-stat-icon-color: #fb7185;
+  --mini-stat-icon-color: var(--color-icon-decorative-slate);
 }
 
 .librarySizeUnlimited {

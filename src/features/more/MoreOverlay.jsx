@@ -2,7 +2,6 @@ import {
   Activity,
   BookOpen,
   CircleHelp,
-  Contrast,
   Crown,
   FileText,
   Gauge,
@@ -14,6 +13,7 @@ import {
   Map,
   MessageSquare,
   Moon,
+  Paintbrush,
   Palette,
   Scale,
   Shield,
@@ -349,7 +349,7 @@ export default function MoreOverlay() {
             <MenuRow icon={<Shield {...rowIconProps} />} label="Privacy Policy" onClick={() => navigateToMoreScreen('privacy')} />
             <MenuRow icon={<Shield {...rowIconProps} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
             <MenuRow icon={<Trash2 {...rowIconProps} />} label="Delete Account" onClick={() => navigateToMoreScreen('delete-account')} />
-            <PreferenceMenuRow icon={<Contrast {...rowIconProps} />} label="Theme">
+            <PreferenceMenuRow icon={<Palette {...rowIconProps} />} label="Theme">
               {themeOptions.map((option) => {
                 const Icon = option.icon;
                 const selected = theme === option.key;
@@ -371,7 +371,7 @@ export default function MoreOverlay() {
                 );
               })}
             </PreferenceMenuRow>
-            <PreferenceMenuRow icon={<Palette {...rowIconProps} />} label="Accent">
+            <PreferenceMenuRow icon={<Paintbrush {...rowIconProps} />} label="Accent">
               {accentOptions.map((option) => {
                 const selected = accent === option.key;
 

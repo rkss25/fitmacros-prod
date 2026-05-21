@@ -121,7 +121,8 @@
 .row:hover,
 .row:focus-visible,
 .preferenceMenuRow:hover,
-.preferenceMenuRow:focus-within {
+.preferenceMenuRow:has(.preferenceOption:focus-visible),
+.preferenceMenuRow:has(.accentOption:focus-visible) {
   background: color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 10%);
   outline: none;
 }
@@ -275,11 +276,11 @@
 }
 
 .accentOption[data-accent-option='blue'] .accentSwatch {
-  --accent-preview: #7dd3fc;
+  --accent-preview: #0ea5e9;
 }
 
 .accentOption[data-accent-option='violet'] .accentSwatch {
-  --accent-preview: #d8b4fe;
+  --accent-preview: #9333ea;
 }
 
 .list {

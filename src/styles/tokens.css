@@ -43,18 +43,23 @@
   --color-progress-track: #e7ebef;
   --color-selection-selected-surface: #f8fbf1;
   --color-ruler-mark: #98a2b3;
-  --color-icon-bmr: #8b8ff8;
+  --color-icon-bmr: #f97316;
   --color-icon-tdee: #ff9f2f;
-  --color-icon-gender-male: #38a8ff;
+  --color-icon-gender-male: #64748b;
   --color-icon-gender-female: #f0629b;
-  --color-icon-goal-cut: #38a8ff;
-  --color-icon-goal-gain: #34c77b;
+  --color-icon-goal-cut: #e11d48;
+  --color-icon-goal-gain: #f97316;
   --color-icon-goal-maintain: #f4c542;
-  --color-icon-activity-sedentary: #8b8ff8;
-  --color-icon-activity-light: #38a8ff;
-  --color-icon-activity-moderate: #34c77b;
+  --color-icon-activity-sedentary: #64748b;
+  --color-icon-activity-light: #d97706;
+  --color-icon-activity-moderate: #f97316;
   --color-icon-activity-active: #ff9f2f;
   --color-icon-activity-very-active: #ff5f57;
+
+  --color-icon-decorative-orange: #f97316;
+  --color-icon-decorative-amber: #d97706;
+  --color-icon-decorative-rose: #e11d48;
+  --color-icon-decorative-slate: #64748b;
 
   --macro-protein: #60a5fa;
   --macro-carbs: #58b368;
@@ -63,10 +68,10 @@
   --dashboard-overage: #f87171;
   --dashboard-overage-text: color-mix(in srgb, var(--dashboard-overage, #f87171) 76%, white 24%);
 
-  --meal-icon-breakfast: #c084fc;
-  --meal-icon-lunch: #2dd4bf;
+  --meal-icon-breakfast: #f97316;
+  --meal-icon-lunch: #d97706;
   --meal-icon-dinner: #f472b6;
-  --meal-icon-snack: #8b7dff;
+  --meal-icon-snack: #64748b;
 
   --header-height: 60px;
   --bottom-nav-height: 70px;
@@ -822,9 +827,9 @@ html[data-accent='green'] {
 }
 
 html[data-accent='blue'] {
-  --color-brand-accent: #7dd3fc;
-  --color-brand-accent-strong: #38bdf8;
-  --color-brand-accent-contrast: #101510;
+  --color-brand-accent: #0ea5e9;
+  --color-brand-accent-strong: #0284c7;
+  --color-brand-accent-contrast: #f8fafc;
   --accent: var(--color-brand-accent);
   --accent-strong: var(--color-brand-accent-strong);
   --accent-soft: color-mix(in srgb, var(--color-brand-accent) 12%, transparent);
@@ -838,9 +843,9 @@ html[data-accent='blue'] {
 }
 
 html[data-accent='violet'] {
-  --color-brand-accent: #d8b4fe;
-  --color-brand-accent-strong: #c084fc;
-  --color-brand-accent-contrast: #101510;
+  --color-brand-accent: #9333ea;
+  --color-brand-accent-strong: #7e22ce;
+  --color-brand-accent-contrast: #f8fafc;
   --accent: var(--color-brand-accent);
   --accent-strong: var(--color-brand-accent-strong);
   --accent-soft: color-mix(in srgb, var(--color-brand-accent) 12%, transparent);
