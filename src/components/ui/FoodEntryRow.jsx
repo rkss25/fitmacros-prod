@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatNumber, formatValueWithUnit } from '../../lib/utils/format';
 import FavoriteToggleButton from './FavoriteToggleButton';
 import FoodEntryDetailsPopup from './FoodEntryDetailsPopup';
@@ -7,6 +8,8 @@ const ACTION_LANE_RIGHT = 8;
 const ACTION_LANE_WIDTH = 28;
 const TRAILING_INDICATOR_WIDTH = 24;
 const TRAILING_INDICATOR_GAP = 8;
+const NAME_DRAG_THRESHOLD_PX = 4;
+const NAME_DRAG_RETURN_MS = 180;
 
 export default function FoodEntryRow({
   name,
@@ -32,6 +35,112 @@ export default function FoodEntryRow({
   style = {},
   className = '',
 }) {
+  const nameButtonRef = useRef(null);
+  const nameTextRef = useRef(null);
+  const nameDragRef = useRef({
+    pointerId: null,
+    startX: 0,
+    startOffset: 0,
+    maxOffset: 0,
+    moved: false,
+    suppressNextClick: false,
+    returnTimer: 0,
+  });
+  const [nameDragOffset, setNameDragOffset] = useState(0);
+  const [nameDragActive, setNameDragActive] = useState(false);
+  const [nameDragReturning, setNameDragReturning] = useState(false);
+
+  const resetNameDrag = useCallback(() => {
+    window.clearTimeout(nameDragRef.current.returnTimer);
+    setNameDragActive(false);
+    setNameDragReturning(true);
+    setNameDragOffset(0);
+    nameDragRef.current.returnTimer = window.setTimeout(() => {
+      setNameDragReturning(false);
+    }, NAME_DRAG_RETURN_MS);
+  }, []);
+
+  const handleNamePointerDown = useCallback((event) => {
+    if (event.button !== undefined && event.button !== 0) {
+      return;
+    }
+
+    const buttonEl = nameButtonRef.current;
+    const textEl = nameTextRef.current;
+    if (!buttonEl || !textEl) {
+      return;
+    }
+
+    const maxOffset = Math.max(0, textEl.scrollWidth - buttonEl.clientWidth);
+    if (maxOffset <= 1) {
+      return;
+    }
+
+    window.clearTimeout(nameDragRef.current.returnTimer);
+    nameDragRef.current = {
+      ...nameDragRef.current,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startOffset: nameDragOffset,
+      maxOffset,
+      moved: false,
+      suppressNextClick: false,
+    };
+
+    setNameDragReturning(false);
+    buttonEl.setPointerCapture?.(event.pointerId);
+  }, [nameDragOffset]);
+
+  const handleNamePointerMove = useCallback((event) => {
+    const drag = nameDragRef.current;
+    if (drag.pointerId !== event.pointerId) {
+      return;
+    }
+
+    const delta = drag.startX - event.clientX;
+    if (Math.abs(delta) > NAME_DRAG_THRESHOLD_PX) {
+      drag.moved = true;
+      drag.suppressNextClick = true;
+      setNameDragActive(true);
+    }
+
+    if (!drag.moved) {
+      return;
+    }
+
+    event.preventDefault();
+    setNameDragOffset(clamp(drag.startOffset + delta, 0, drag.maxOffset));
+  }, []);
+
+  const handleNamePointerEnd = useCallback((event) => {
+    const drag = nameDragRef.current;
+    if (drag.pointerId !== event.pointerId) {
+      return;
+    }
+
+    nameButtonRef.current?.releasePointerCapture?.(event.pointerId);
+    drag.pointerId = null;
+
+    if (drag.moved) {
+      event.preventDefault();
+      resetNameDrag();
+    }
+  }, [resetNameDrag]);
+
+  const handleNameClickCapture = useCallback((event) => {
+    if (!nameDragRef.current.suppressNextClick) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    nameDragRef.current.suppressNextClick = false;
+  }, []);
+
+  useEffect(() => () => {
+    window.clearTimeout(nameDragRef.current.returnTimer);
+  }, []);
+
   const hasAction = Boolean(action);
   const hasFavoriteControl = typeof onFavoriteToggle === 'function';
   const resolvedTrailingIndicator = trailingIndicator;
@@ -66,6 +175,14 @@ export default function FoodEntryRow({
     '--food-entry-trailing-indicator-width': `${trailingLaneWidth}px`,
     ...style,
   };
+  const nameButtonClassName = [
+    styles.nameButton,
+    nameDragActive ? styles.nameButtonDragging : '',
+    nameDragReturning ? styles.nameButtonReturning : '',
+  ].filter(Boolean).join(' ');
+  const nameStyle = {
+    '--food-entry-name-offset': nameDragOffset.toFixed(2),
+  };
 
   return (
     <div className={rowClassName} title={resolvedTitle} style={rowVars}>
@@ -74,8 +191,19 @@ export default function FoodEntryRow({
           {leadingIndicator ? <span className={styles.leadingIndicatorWrap}>{leadingIndicator}</span> : null}
           <div className={styles.nameMetaWrap}>
             <FoodEntryDetailsPopup title={resolvedTitle} category={category} foodIconId={foodIconId} kcal={kcal} proteinG={proteinG} carbsG={carbsG} fatG={fatG} action={resolvedDetailAction}>
-              <button type="button" className={styles.nameButton} title={resolvedTitle}>
-                <span className={styles.name}>{resolvedTitle}</span>
+              <button
+                ref={nameButtonRef}
+                type="button"
+                className={nameButtonClassName}
+                title={resolvedTitle}
+                style={nameStyle}
+                onPointerDown={handleNamePointerDown}
+                onPointerMove={handleNamePointerMove}
+                onPointerUp={handleNamePointerEnd}
+                onPointerCancel={handleNamePointerEnd}
+                onClickCapture={handleNameClickCapture}
+              >
+                <span ref={nameTextRef} className={styles.name}>{resolvedTitle}</span>
               </button>
             </FoodEntryDetailsPopup>
             {showServingCount ? <span className={styles.servingMeta}>{normalizedServings}x</span> : null}
@@ -100,4 +228,8 @@ function buildNutritionLine({ kcal, proteinG, carbsG, fatG }) {
     `${formatValueWithUnit(carbsG, 'g')} C`,
     `${formatValueWithUnit(fatG, 'g')} F`,
   ].join(' • ');
+}
+
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
 }

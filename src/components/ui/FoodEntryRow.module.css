@@ -13,7 +13,7 @@
 }
 
 .withAction {
-  padding-right: 52px;
+  padding-right: 14px;
 }
 
 .contentWrap {
@@ -51,6 +51,7 @@
 }
 
 .nameButton {
+  --food-entry-name-offset: 0;
   padding: 0;
   margin: 0;
   border: none;
@@ -60,31 +61,46 @@
   min-width: 0;
   max-width: 100%;
   flex: 1 1 auto;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
+  overflow: hidden;
   cursor: pointer;
   text-align: left;
   text-overflow: ellipsis;
-  touch-action: pan-x;
+  touch-action: pan-y;
+  user-select: none;
   white-space: nowrap;
 }
 
-.nameButton::-webkit-scrollbar {
-  display: none;
+.nameButtonDragging {
+  cursor: grabbing;
 }
 
 .name {
-  display: inline;
-  max-width: none;
+  display: block;
+  width: 100%;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--food-type-title-size);
   line-height: var(--food-type-line-height);
   font-weight: var(--food-type-title-weight);
   color: var(--food-type-title-color);
+}
+
+.nameButtonDragging .name,
+.nameButtonReturning .name {
+  display: inline-block;
+  width: max-content;
+  max-width: none;
+  min-width: 100%;
+  overflow: visible;
+  text-overflow: clip;
+  transform: translate3d(calc(var(--food-entry-name-offset) * -1px), 0, 0);
+  will-change: transform;
+}
+
+.nameButtonReturning .name {
+  transition: transform 180ms ease;
 }
 
 .servingMeta {
