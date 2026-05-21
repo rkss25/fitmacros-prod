@@ -44,8 +44,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  width: 100%;
   min-width: 0;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow: hidden;
 }
 
 .nameButton {
@@ -54,22 +56,31 @@
   border: none;
   background: transparent;
   color: inherit;
-  display: inline-flex;
+  display: block;
   min-width: 0;
   max-width: 100%;
   flex: 1 1 auto;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
   cursor: pointer;
   text-align: left;
+  text-overflow: ellipsis;
+  touch-action: pan-x;
+  white-space: nowrap;
+}
+
+.nameButton::-webkit-scrollbar {
+  display: none;
 }
 
 .name {
-  display: -webkit-box;
-  max-width: 100%;
+  display: inline;
+  max-width: none;
   min-width: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  white-space: nowrap;
   font-size: var(--food-type-title-size);
   line-height: var(--food-type-line-height);
   font-weight: var(--food-type-title-weight);
