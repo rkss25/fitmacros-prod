@@ -10,15 +10,18 @@
   background: linear-gradient(180deg, rgba(15, 23, 42, 0.02), rgba(15, 23, 42, 0.04));
   color: var(--text);
   min-height: var(--ad-slot-min-height, 132px);
-  max-height: var(--ad-slot-max-height, none);
+  height: var(--ad-slot-reserved-height, var(--ad-slot-min-height, 132px));
+  max-height: var(--ad-slot-max-height, var(--ad-slot-reserved-height, var(--ad-slot-min-height, 132px)));
+  overflow: hidden;
+  contain: layout paint;
 }
 
 .compact {
   gap: 8px;
   padding: 10px 12px;
   border-radius: var(--radius-ad-slot, var(--radius-lg));
-  height: var(--ad-slot-compact-height, auto);
-  max-height: var(--ad-slot-compact-height, none);
+  height: var(--ad-slot-compact-height, var(--ad-slot-reserved-height, auto));
+  max-height: var(--ad-slot-compact-height, var(--ad-slot-max-height, none));
   overflow: hidden;
 }
 
@@ -51,8 +54,12 @@
 .adSense {
   display: block;
   width: 100%;
-  min-height: var(--adsense-min-height, 132px);
-  height: var(--adsense-height, auto);
-  max-height: var(--adsense-max-height, none);
-  overflow: hidden;
+  min-height: var(--adsense-min-height, 132px) !important;
+  height: var(--adsense-height, var(--adsense-min-height, 132px)) !important;
+  max-height: var(--adsense-max-height, var(--adsense-min-height, 132px)) !important;
+  overflow: hidden !important;
+}
+
+.adSense iframe {
+  max-height: var(--adsense-max-height, var(--adsense-min-height, 132px)) !important;
 }

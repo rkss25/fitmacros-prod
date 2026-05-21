@@ -5,6 +5,7 @@
   );
   --more-overlay-top: max(10px, var(--safe-area-top));
   --more-overlay-bottom-gap: max(10px, var(--safe-area-bottom));
+  --more-overlay-inner-radius: max(10px, calc(var(--radius-app-card, var(--radius-lg)) - 8px));
   position: fixed;
   inset: 0;
   z-index: 45;
@@ -35,6 +36,7 @@
   border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
   border-radius: var(--radius-app-card, var(--radius-lg));
   background: var(--bottom-composer-surface, var(--surface-elevated-solid, var(--surface-elevated)));
+  background-clip: padding-box;
   box-shadow: 0 16px 28px rgba(0, 0, 0, 0.28);
   overflow: visible;
   pointer-events: auto;
@@ -82,7 +84,7 @@
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
-  padding: 10px;
+  padding: 11px;
   display: grid;
   align-content: start;
   gap: 8px;
@@ -91,8 +93,9 @@
 
 .profileCard,
 .list {
-  border-radius: var(--radius-app-card, var(--radius-lg));
+  border-radius: var(--more-overlay-inner-radius);
   background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+  background-clip: padding-box;
 }
 
 .profileCard {

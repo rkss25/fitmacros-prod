@@ -56,8 +56,9 @@ export default function AdSlot({ placementKey = '' }) {
 }
 
 function AdShell({ compact = false, minHeight = 132, maxHeight = null, children }) {
+  const reservedHeight = maxHeight || minHeight;
   const resolvedCompactHeight = compact
-    ? maxHeight || minHeight
+    ? reservedHeight
     : null;
 
   return (
@@ -66,7 +67,8 @@ function AdShell({ compact = false, minHeight = 132, maxHeight = null, children 
       className={[styles.shell, compact ? styles.compact : ''].filter(Boolean).join(' ')}
       style={{
         '--ad-slot-min-height': `${minHeight}px`,
-        '--ad-slot-max-height': maxHeight ? `${maxHeight}px` : 'none',
+        '--ad-slot-reserved-height': `${reservedHeight}px`,
+        '--ad-slot-max-height': `${reservedHeight}px`,
         '--ad-slot-compact-height': resolvedCompactHeight ? `${resolvedCompactHeight}px` : 'auto',
       }}
     >
@@ -214,8 +216,8 @@ function AdSenseDisplayAd({ placementKey, placementConfig }) {
       className={["adsbygoogle", styles.adSense].join(' ')}
       style={{
         '--adsense-min-height': `${placementConfig.minHeight || 132}px`,
-        '--adsense-height': placementConfig.compact ? `${placementConfig.minHeight || 132}px` : 'auto',
-        '--adsense-max-height': placementConfig.maxHeight ? `${placementConfig.maxHeight}px` : 'none',
+        '--adsense-height': `${placementConfig.maxHeight || placementConfig.minHeight || 132}px`,
+        '--adsense-max-height': `${placementConfig.maxHeight || placementConfig.minHeight || 132}px`,
       }}
       data-ad-client={publisherId}
       data-ad-slot={slotId}
