@@ -120,9 +120,7 @@
 .profileCard:focus-visible,
 .row:hover,
 .row:focus-visible,
-.preferenceMenuRow:hover,
-.preferenceMenuRow:has(.preferenceOption:focus-visible),
-.preferenceMenuRow:has(.accentOption:focus-visible) {
+.preferenceMenuRow:hover {
   background: color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 10%);
   outline: none;
 }
@@ -276,11 +274,11 @@
 }
 
 .accentOption[data-accent-option='blue'] .accentSwatch {
-  --accent-preview: #0ea5e9;
+  --accent-preview: #38bdf8;
 }
 
 .accentOption[data-accent-option='violet'] .accentSwatch {
-  --accent-preview: #9333ea;
+  --accent-preview: #b86cff;
 }
 
 .list {
