@@ -47,10 +47,11 @@
 
 .dragHandle {
   position: absolute;
-  top: 50%;
+  top: 0;
   right: -36px;
+  bottom: 0;
   width: 54px;
-  height: 96px;
+  min-height: 72px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -59,7 +60,6 @@
   cursor: grab;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
-  transform: translateY(-50%);
   z-index: 3;
 }
 

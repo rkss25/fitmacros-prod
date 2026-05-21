@@ -89,19 +89,14 @@
 
 .handleWrap {
   position: relative;
+  min-height: 44px;
   display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 8px 0 4px;
+  margin-bottom: -28px;
   cursor: grab;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
-}
-
-.handleWrap::before {
-  content: '';
-  position: absolute;
-  inset: -14px 0 -12px;
-  z-index: 0;
 }
 
 .handleWrap:active {
