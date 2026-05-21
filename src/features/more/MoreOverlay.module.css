@@ -3,8 +3,8 @@
     max(14px, var(--safe-area-left)),
     calc((100vw - var(--content-max-width, 960px)) / 2 + max(14px, var(--safe-area-left)))
   );
-  --more-overlay-top: calc(var(--header-offset-height) + 6px);
-  --more-overlay-bottom-gap: max(14px, var(--safe-area-bottom));
+  --more-overlay-top: max(10px, var(--safe-area-top));
+  --more-overlay-bottom-gap: max(10px, var(--safe-area-bottom));
   position: fixed;
   inset: 0;
   z-index: 45;
@@ -238,8 +238,6 @@
 @media (max-width: 520px) {
   .root {
     --more-overlay-left: max(10px, var(--safe-area-left));
-    --more-overlay-top: max(10px, var(--safe-area-top));
-    --more-overlay-bottom-gap: max(10px, var(--safe-area-bottom));
   }
 
   .panel {
