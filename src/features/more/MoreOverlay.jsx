@@ -2,6 +2,7 @@ import {
   Activity,
   BookOpen,
   CircleHelp,
+  Contrast,
   Crown,
   FileText,
   Gauge,
@@ -18,7 +19,6 @@ import {
   Shield,
   Sparkles,
   Sun,
-  SunMoon,
   Trash2,
   Wrench,
   Zap,
@@ -48,7 +48,7 @@ import {
 import styles from './MoreOverlay.module.css';
 
 const rowIconProps = { size: 15, strokeWidth: 2.1 };
-const preferenceIconProps = { size: 18, strokeWidth: 2.45 };
+const preferenceIconProps = { size: 20, strokeWidth: 2.75 };
 
 const themeOptions = Object.freeze([
   { key: 'system', label: 'System', icon: Monitor },
@@ -349,7 +349,7 @@ export default function MoreOverlay() {
             <MenuRow icon={<Shield {...rowIconProps} />} label="Privacy Policy" onClick={() => navigateToMoreScreen('privacy')} />
             <MenuRow icon={<Shield {...rowIconProps} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
             <MenuRow icon={<Trash2 {...rowIconProps} />} label="Delete Account" onClick={() => navigateToMoreScreen('delete-account')} />
-            <PreferenceMenuRow icon={<SunMoon {...rowIconProps} />} label="Theme">
+            <PreferenceMenuRow icon={<Contrast {...rowIconProps} />} label="Theme">
               {themeOptions.map((option) => {
                 const Icon = option.icon;
                 const selected = theme === option.key;
