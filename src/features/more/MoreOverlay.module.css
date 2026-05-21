@@ -47,16 +47,19 @@
 
 .dragHandle {
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 20px;
+  top: 50%;
+  right: -36px;
+  width: 54px;
+  height: 96px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  padding-left: 8px;
+  box-sizing: border-box;
   cursor: grab;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
+  transform: translateY(-50%);
   z-index: 3;
 }
 
