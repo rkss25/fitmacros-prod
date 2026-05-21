@@ -51,9 +51,10 @@ function getProfileDraft(infoForm = {}) {
 
 function normalizeInfoForm(form) {
   const normalizedProfile = normalizeProfileInput(getProfileDraft(form));
-
-  return {
-    displayName: normalizeText(form.displayName || normalizedProfile.displayName),
+  const displayName = normalizeText(
+    form.preferredName || form.displayName || normalizedProfile.preferredName
+  );
+  const normalizedForm = {
     dateOfBirth:
       normalizedProfile.dateOfBirth || normalizeText(form.dateOfBirth),
     sex: normalizeSexValue(form.sex || normalizedProfile.sex),
@@ -80,6 +81,12 @@ function normalizeInfoForm(form) {
     ),
     goal: normalizeProfileGoalValue(form.goal || normalizedProfile.goal),
   };
+
+  if (displayName) {
+    normalizedForm.displayName = displayName;
+  }
+
+  return normalizedForm;
 }
 
 function normalizeMacroForm(form) {
