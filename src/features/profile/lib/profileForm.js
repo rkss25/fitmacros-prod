@@ -34,8 +34,11 @@ function getTargetWeightValue(source = {}) {
 }
 
 function getProfileDraft(infoForm = {}) {
+  const preferredName = infoForm.preferredName ?? infoForm.displayName;
+
   return {
-    displayName: infoForm.displayName,
+    preferredName,
+    displayName: preferredName,
     dateOfBirth: infoForm.dateOfBirth,
     sex: infoForm.sex,
     heightCm: infoForm.heightCm,
@@ -104,7 +107,7 @@ function normalizeMacroForm(form) {
 
 export function buildInfoForm(savedProfile = {}) {
   return normalizeInfoForm({
-    displayName: savedProfile.displayName || '',
+    displayName: savedProfile.preferredName || savedProfile.displayName || '',
     dateOfBirth: savedProfile.dateOfBirth || '',
     sex: savedProfile.sex || 'male',
     heightCm: savedProfile.heightCm || '',

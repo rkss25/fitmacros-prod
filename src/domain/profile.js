@@ -122,11 +122,13 @@ export function normalizeProfileInput(profile = {}) {
   const targetWeightKg = roundToTwoDecimals(
     toFiniteNumber(targetWeightCandidate, currentWeightKg)
   );
+  const preferredName = normalizeText(
+    profile.preferredName ?? profile.displayName ?? profile.name
+  ).slice(0, 120);
 
   return {
-    displayName: normalizeText(
-      profile.displayName ?? profile.name ?? profile.preferredName
-    ).slice(0, 120),
+    preferredName,
+    displayName: preferredName,
     dateOfBirth: normalizeDateOfBirthValue(profile.dateOfBirth),
     sex: normalizeSexValue(profile.sex),
     heightCm: roundToTwoDecimals(toFiniteNumber(profile.heightCm)),
@@ -238,8 +240,9 @@ export function sanitizeProfileForWrite(profile = {}) {
     ),
   };
 
-  if (normalizedProfile.displayName) {
-    sanitizedProfile.displayName = normalizedProfile.displayName;
+  if (normalizedProfile.preferredName) {
+    sanitizedProfile.preferredName = normalizedProfile.preferredName;
+    sanitizedProfile.displayName = normalizedProfile.preferredName;
   }
 
   return sanitizedProfile;

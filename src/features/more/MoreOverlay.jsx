@@ -84,12 +84,20 @@ export default function MoreOverlay() {
 
   const profileName = useMemo(() => {
     return String(
-      savedProfile?.displayName ||
+      savedProfile?.preferredName ||
+        profileRecord?.profile?.preferredName ||
+        savedProfile?.displayName ||
         profileRecord?.profile?.displayName ||
         onboardingDisplayName ||
         ''
     ).trim();
-  }, [onboardingDisplayName, profileRecord?.profile?.displayName, savedProfile?.displayName]);
+  }, [
+    onboardingDisplayName,
+    profileRecord?.profile?.displayName,
+    profileRecord?.profile?.preferredName,
+    savedProfile?.displayName,
+    savedProfile?.preferredName,
+  ]);
 
   const avatarUrl = String(savedProfile?.photoURL || profileRecord?.photoURL || user?.photoURL || '').trim();
   const initials = getInitials(profileName || 'fitmacros');
