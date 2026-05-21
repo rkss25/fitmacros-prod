@@ -46,7 +46,7 @@ function FoodDetailHero({ category, foodIconId, title, action = null }) {
     <div className={styles.foodDetailHero}>
       {action ? <div className={styles.foodDetailHeroAction}>{action}</div> : null}
       <FoodIconBadge foodIconId={foodIconId} category={category} label={title ? `${title} icon` : 'Food icon'} size="lg" className={styles.foodDetailHeroIcon} />
-      <h3 className={styles.foodDetailTitle}>{title}</h3>
+      <h3 className={styles.foodDetailTitle} title={title}>{title}</h3>
     </div>
   );
 }

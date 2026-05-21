@@ -56,16 +56,24 @@
   color: inherit;
   display: inline-flex;
   min-width: 0;
+  max-width: 100%;
+  flex: 1 1 auto;
   cursor: pointer;
   text-align: left;
 }
 
 .name {
+  display: -webkit-box;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   font-size: var(--food-type-title-size);
   line-height: var(--food-type-line-height);
   font-weight: var(--food-type-title-weight);
   color: var(--food-type-title-color);
-  min-width: 0;
 }
 
 .servingMeta {

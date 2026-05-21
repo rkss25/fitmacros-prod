@@ -1,11 +1,12 @@
 import AutoLogIndicator from '../../../components/ui/AutoLogIndicator';
 import FoodEntryRow from '../../../components/ui/FoodEntryRow';
-import FoodEntryListItem, {
+import FoodEntryListItem from '../../../components/ui/FoodEntryList';
+import {
   LOG_SECTION_FOOD_ROW_ACTION_INSET,
   LOG_SECTION_FOOD_ROW_ACTION_WIDTH,
   logSectionFoodEntryCardClassName,
   logSectionFoodEntryListBodyClassName,
-} from '../../../components/ui/FoodEntryList';
+} from '../../../components/ui/FoodEntryList.constants';
 import LogSectionCard from '../../../components/ui/LogSectionCard';
 import { getLogSectionItemCountStatus } from '../../../components/ui/logSectionStatus';
 import { appIcons } from '../../../components/ui/appIcons';

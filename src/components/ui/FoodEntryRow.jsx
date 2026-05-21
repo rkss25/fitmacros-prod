@@ -74,7 +74,7 @@ export default function FoodEntryRow({
           {leadingIndicator ? <span className={styles.leadingIndicatorWrap}>{leadingIndicator}</span> : null}
           <div className={styles.nameMetaWrap}>
             <FoodEntryDetailsPopup title={resolvedTitle} category={category} foodIconId={foodIconId} kcal={kcal} proteinG={proteinG} carbsG={carbsG} fatG={fatG} action={resolvedDetailAction}>
-              <button type="button" className={styles.nameButton}>
+              <button type="button" className={styles.nameButton} title={resolvedTitle}>
                 <span className={styles.name}>{resolvedTitle}</span>
               </button>
             </FoodEntryDetailsPopup>
