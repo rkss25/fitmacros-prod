@@ -33,14 +33,26 @@
   left: var(--more-overlay-left);
   width: min(330px, calc(100vw - var(--more-overlay-left) - max(14px, var(--safe-area-right))));
   max-height: calc(100dvh - var(--more-overlay-top) - var(--more-overlay-bottom-gap));
-  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
+  border: 1px solid transparent;
   border-radius: var(--radius-app-card, var(--radius-lg));
   background: var(--bottom-composer-surface, var(--surface-elevated-solid, var(--surface-elevated)));
   background-clip: padding-box;
   box-shadow: 0 16px 28px rgba(0, 0, 0, 0.28);
   overflow: visible;
+  isolation: isolate;
   pointer-events: auto;
   transition: transform 180ms ease;
+}
+
+.panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
+  border-radius: inherit;
+  box-sizing: border-box;
 }
 
 .panelDragging {
@@ -84,7 +96,10 @@
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
-  padding: 11px;
+  position: relative;
+  z-index: 1;
+  padding: 11px 11px max(18px, calc(11px + var(--safe-area-bottom)));
+  border-radius: max(0px, calc(var(--radius-app-card, var(--radius-lg)) - 1px));
   display: grid;
   align-content: start;
   gap: 8px;
@@ -175,6 +190,7 @@
   display: grid;
   gap: 2px;
   padding: 10px;
+  margin-bottom: 2px;
 }
 
 .row {
