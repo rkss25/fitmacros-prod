@@ -13,10 +13,12 @@ import {
   Map,
   MessageSquare,
   Moon,
+  Palette,
   Scale,
   Shield,
   Sparkles,
   Sun,
+  SunMoon,
   Trash2,
   Wrench,
   Zap,
@@ -46,7 +48,7 @@ import {
 import styles from './MoreOverlay.module.css';
 
 const rowIconProps = { size: 15, strokeWidth: 2.1 };
-const preferenceIconProps = { size: 15, strokeWidth: 2.1 };
+const preferenceIconProps = { size: 18, strokeWidth: 2.45 };
 
 const themeOptions = Object.freeze([
   { key: 'system', label: 'System', icon: Monitor },
@@ -347,7 +349,7 @@ export default function MoreOverlay() {
             <MenuRow icon={<Shield {...rowIconProps} />} label="Privacy Policy" onClick={() => navigateToMoreScreen('privacy')} />
             <MenuRow icon={<Shield {...rowIconProps} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
             <MenuRow icon={<Trash2 {...rowIconProps} />} label="Delete Account" onClick={() => navigateToMoreScreen('delete-account')} />
-            <PreferenceMenuRow label="Theme">
+            <PreferenceMenuRow icon={<SunMoon {...rowIconProps} />} label="Theme">
               {themeOptions.map((option) => {
                 const Icon = option.icon;
                 const selected = theme === option.key;
@@ -369,7 +371,7 @@ export default function MoreOverlay() {
                 );
               })}
             </PreferenceMenuRow>
-            <PreferenceMenuRow label="Accent">
+            <PreferenceMenuRow icon={<Palette {...rowIconProps} />} label="Accent">
               {accentOptions.map((option) => {
                 const selected = accent === option.key;
 
@@ -430,9 +432,10 @@ function MenuRow({ icon, label, onClick, premium = false, danger = false }) {
   );
 }
 
-function PreferenceMenuRow({ label, children }) {
+function PreferenceMenuRow({ icon, label, children }) {
   return (
     <div className={styles.preferenceMenuRow} aria-label={`${label} setting`}>
+      <span className={styles.iconWrap}>{icon}</span>
       <span className={styles.preferenceMenuLabel}>{label}</span>
       <div className={styles.preferenceControls}>{children}</div>
     </div>
