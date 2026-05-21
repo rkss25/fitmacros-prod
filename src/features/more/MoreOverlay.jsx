@@ -46,7 +46,7 @@ import {
 import styles from './MoreOverlay.module.css';
 
 const rowIconProps = { size: 15, strokeWidth: 2.1 };
-const preferenceIconProps = { size: 16, strokeWidth: 2.15 };
+const preferenceIconProps = { size: 15, strokeWidth: 2.1 };
 
 const themeOptions = Object.freeze([
   { key: 'system', label: 'System', icon: Monitor },
@@ -324,54 +324,6 @@ export default function MoreOverlay() {
             </span>
           </button>
 
-          <div className={styles.preferenceCard} aria-label="Personalization settings">
-            <PreferenceGroup label="Theme">
-              {themeOptions.map((option) => {
-                const Icon = option.icon;
-                const selected = theme === option.key;
-
-                return (
-                  <button
-                    key={option.key}
-                    type="button"
-                    className={styles.preferenceOption}
-                    data-selected={selected ? 'true' : 'false'}
-                    aria-pressed={selected}
-                    onClick={() => setTheme(option.key)}
-                    data-no-press="true"
-                  >
-                    <Icon {...preferenceIconProps} />
-                    <span>{option.label}</span>
-                  </button>
-                );
-              })}
-            </PreferenceGroup>
-
-            <PreferenceGroup label="Accent">
-              {accentOptions.map((option) => {
-                const selected = accent === option.key;
-
-                return (
-                  <button
-                    key={option.key}
-                    type="button"
-                    className={styles.accentOption}
-                    data-accent-option={option.key}
-                    data-selected={selected ? 'true' : 'false'}
-                    aria-pressed={selected}
-                    aria-label={`${option.label} accent`}
-                    title={`${option.label} accent`}
-                    onClick={() => setAccent(option.key)}
-                    data-no-press="true"
-                  >
-                    <span className={styles.accentSwatch} aria-hidden="true" />
-                    <span className={styles.accentLabel}>{option.label}</span>
-                  </button>
-                );
-              })}
-            </PreferenceGroup>
-          </div>
-
           <div className={styles.list}>
             <MenuRow
               icon={hasSimulatorAccess ? <Gauge {...rowIconProps} /> : <Crown {...rowIconProps} color="#D4AF37" />}
@@ -395,6 +347,50 @@ export default function MoreOverlay() {
             <MenuRow icon={<Shield {...rowIconProps} />} label="Privacy Policy" onClick={() => navigateToMoreScreen('privacy')} />
             <MenuRow icon={<Shield {...rowIconProps} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
             <MenuRow icon={<Trash2 {...rowIconProps} />} label="Delete Account" onClick={() => navigateToMoreScreen('delete-account')} />
+            <PreferenceMenuRow label="Theme">
+              {themeOptions.map((option) => {
+                const Icon = option.icon;
+                const selected = theme === option.key;
+
+                return (
+                  <button
+                    key={option.key}
+                    type="button"
+                    className={styles.preferenceOption}
+                    data-selected={selected ? 'true' : 'false'}
+                    aria-pressed={selected}
+                    aria-label={`${option.label} theme`}
+                    title={`${option.label} theme`}
+                    onClick={() => setTheme(option.key)}
+                    data-no-press="true"
+                  >
+                    <Icon {...preferenceIconProps} aria-hidden="true" />
+                  </button>
+                );
+              })}
+            </PreferenceMenuRow>
+            <PreferenceMenuRow label="Accent">
+              {accentOptions.map((option) => {
+                const selected = accent === option.key;
+
+                return (
+                  <button
+                    key={option.key}
+                    type="button"
+                    className={styles.accentOption}
+                    data-accent-option={option.key}
+                    data-selected={selected ? 'true' : 'false'}
+                    aria-pressed={selected}
+                    aria-label={`${option.label} accent`}
+                    title={`${option.label} accent`}
+                    onClick={() => setAccent(option.key)}
+                    data-no-press="true"
+                  >
+                    <span className={styles.accentSwatch} aria-hidden="true" />
+                  </button>
+                );
+              })}
+            </PreferenceMenuRow>
             <MenuRow icon={<LogOut {...rowIconProps} />} label="Sign out" onClick={handleSignOut} danger />
           </div>
         </div>
@@ -434,10 +430,10 @@ function MenuRow({ icon, label, onClick, premium = false, danger = false }) {
   );
 }
 
-function PreferenceGroup({ label, children }) {
+function PreferenceMenuRow({ label, children }) {
   return (
-    <div className={styles.preferenceGroup}>
-      <span className={styles.preferenceLabel}>{label}</span>
+    <div className={styles.preferenceMenuRow} aria-label={`${label} setting`}>
+      <span className={styles.preferenceMenuLabel}>{label}</span>
       <div className={styles.preferenceControls}>{children}</div>
     </div>
   );
