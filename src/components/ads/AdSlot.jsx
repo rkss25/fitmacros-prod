@@ -109,15 +109,26 @@ function AdSenseDisplayAd({ placementKey, placementConfig }) {
   const adRef = useRef(null);
   const [scriptReady, setScriptReady] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [slotStatus, setSlotStatus] = useState('');
   const hasRequestedAdRef = useRef(false);
+  const shouldUsePlaceholder =
+    !publisherId ||
+    !slotId ||
+    (loadFailed && adsConfig.adsense?.fallbackToPlaceholderWhenUnconfigured);
+  const showLiveAd = scriptReady && !loadFailed && slotStatus === 'filled';
 
   useEffect(() => {
     hasRequestedAdRef.current = false;
     setScriptReady(false);
     setLoadFailed(false);
+    setSlotStatus('');
   }, [placementKey, publisherId, slotId]);
 
   useEffect(() => {
+    if (!publisherId || !slotId) {
+      return undefined;
+    }
+
     let isActive = true;
 
     ensureAdSenseScriptLoaded(publisherId).then((loaded) => {
@@ -132,7 +143,7 @@ function AdSenseDisplayAd({ placementKey, placementConfig }) {
     return () => {
       isActive = false;
     };
-  }, [publisherId]);
+  }, [publisherId, slotId]);
 
   useEffect(() => {
     if (
@@ -154,32 +165,33 @@ function AdSenseDisplayAd({ placementKey, placementConfig }) {
   }, [loadFailed, scriptReady]);
 
   useEffect(() => {
-    if (
-      !scriptReady ||
-      loadFailed ||
-      !adsConfig.adsense?.fallbackToPlaceholderWhenUnconfigured ||
-      !adRef.current
-    ) {
+    if (!scriptReady || loadFailed || !adRef.current) {
       return undefined;
     }
 
     const adElement = adRef.current;
 
-    const syncFallbackState = () => {
+    const syncSlotState = () => {
       const status = getAdSenseSlotStatus(adElement);
+      setSlotStatus((currentStatus) => (
+        currentStatus === status ? currentStatus : status
+      ));
 
-      if (shouldFallbackFromAdSenseSlotStatus(status)) {
+      if (
+        adsConfig.adsense?.fallbackToPlaceholderWhenUnconfigured &&
+        shouldFallbackFromAdSenseSlotStatus(status)
+      ) {
         setLoadFailed(true);
       }
     };
 
-    syncFallbackState();
+    syncSlotState();
 
     let observer = null;
 
     if (typeof MutationObserver !== 'undefined') {
       observer = new MutationObserver(() => {
-        syncFallbackState();
+        syncSlotState();
       });
 
       observer.observe(adElement, {
@@ -189,7 +201,7 @@ function AdSenseDisplayAd({ placementKey, placementConfig }) {
     }
 
     const fallbackTimer = window.setTimeout(() => {
-      syncFallbackState();
+      syncSlotState();
     }, 2500);
 
     return () => {
@@ -198,31 +210,42 @@ function AdSenseDisplayAd({ placementKey, placementConfig }) {
     };
   }, [loadFailed, scriptReady]);
 
-  if (!publisherId || !slotId) {
-    return (
-      <AdPlaceholder placementConfig={placementConfig} provider="adsense" />
-    );
-  }
-
-  if (loadFailed && adsConfig.adsense?.fallbackToPlaceholderWhenUnconfigured) {
+  if (shouldUsePlaceholder) {
     return (
       <AdPlaceholder placementConfig={placementConfig} provider="adsense" />
     );
   }
 
   return (
-    <ins
-      ref={adRef}
-      className={["adsbygoogle", styles.adSense].join(' ')}
-      style={{
-        '--adsense-min-height': `${placementConfig.minHeight || 132}px`,
-        '--adsense-height': `${placementConfig.maxHeight || placementConfig.minHeight || 132}px`,
-        '--adsense-max-height': `${placementConfig.maxHeight || placementConfig.minHeight || 132}px`,
-      }}
-      data-ad-client={publisherId}
-      data-ad-slot={slotId}
-      data-ad-format={placementConfig.compact ? 'horizontal' : 'auto'}
-      data-full-width-responsive={placementConfig.compact ? 'false' : 'true'}
-    />
+    <>
+      <div
+        className={[
+          styles.placeholderLayer,
+          showLiveAd ? styles.placeholderLayerHidden : '',
+        ].filter(Boolean).join(' ')}
+        aria-hidden={showLiveAd ? 'true' : undefined}
+      >
+        <AdPlaceholder placementConfig={placementConfig} provider="adsense" />
+      </div>
+      {scriptReady ? (
+        <ins
+          ref={adRef}
+          className={[
+            'adsbygoogle',
+            styles.adSense,
+            showLiveAd ? styles.adSenseVisible : '',
+          ].filter(Boolean).join(' ')}
+          style={{
+            '--adsense-min-height': `${placementConfig.minHeight || 132}px`,
+            '--adsense-height': `${placementConfig.maxHeight || placementConfig.minHeight || 132}px`,
+            '--adsense-max-height': `${placementConfig.maxHeight || placementConfig.minHeight || 132}px`,
+          }}
+          data-ad-client={publisherId}
+          data-ad-slot={slotId}
+          data-ad-format={placementConfig.compact ? 'horizontal' : 'auto'}
+          data-full-width-responsive={placementConfig.compact ? 'false' : 'true'}
+        />
+      ) : null}
+    </>
   );
 }

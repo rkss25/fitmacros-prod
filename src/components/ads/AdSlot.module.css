@@ -25,6 +25,18 @@
   overflow: hidden;
 }
 
+.placeholderLayer {
+  width: 100%;
+  display: grid;
+  gap: inherit;
+  align-items: center;
+  justify-items: start;
+}
+
+.placeholderLayerHidden {
+  visibility: hidden;
+}
+
 .pill {
   display: inline-flex;
   align-items: center;
@@ -52,12 +64,23 @@
 }
 
 .adSense {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   min-height: var(--adsense-min-height, 132px) !important;
   height: var(--adsense-height, var(--adsense-min-height, 132px)) !important;
   max-height: var(--adsense-max-height, var(--adsense-min-height, 132px)) !important;
   overflow: hidden !important;
+  opacity: 0;
+  pointer-events: none;
+  background: transparent !important;
+  transition: opacity 120ms ease;
+}
+
+.adSenseVisible {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .adSense iframe {

@@ -28,8 +28,6 @@
   display: grid;
   gap: 2px;
   padding: 8px;
-  border-radius: var(--radius-app-card, var(--radius-lg));
-  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
 }
 
 .item {
