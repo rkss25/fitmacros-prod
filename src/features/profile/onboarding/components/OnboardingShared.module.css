@@ -134,7 +134,8 @@
   border-radius: 0;
   outline: none;
   user-select: none;
-  touch-action: pan-y;
+  touch-action: none;
+  overscroll-behavior: contain;
   background: transparent;
   border: none;
   mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
