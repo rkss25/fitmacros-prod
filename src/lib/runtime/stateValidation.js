@@ -1,4 +1,5 @@
-const THEME_VALUES = new Set(['light', 'dark']);
+const THEME_VALUES = new Set(['system', 'light', 'dark']);
+const ACCENT_VALUES = new Set(['green', 'blue', 'violet']);
 const SEX_VALUES = new Set(['male', 'female']);
 const ACTIVITY_VALUES = new Set([
   'sedentary',
@@ -33,6 +34,10 @@ export function normalizeBoolean(value, fallback = false) {
 
 export function isValidTheme(value) {
   return THEME_VALUES.has(normalizeText(value).toLowerCase());
+}
+
+export function isValidAccent(value) {
+  return ACCENT_VALUES.has(normalizeText(value).toLowerCase());
 }
 
 export function sanitizeOnboardingDraftPayload(value) {

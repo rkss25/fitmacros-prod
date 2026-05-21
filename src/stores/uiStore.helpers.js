@@ -1,5 +1,5 @@
 import { safeReadStoredValue, safeWriteStoredValue } from '../lib/runtime/storageGuards';
-import { isValidTheme } from '../lib/runtime/stateValidation';
+import { isValidAccent, isValidTheme } from '../lib/runtime/stateValidation';
 
 
 const DEFAULT_ACTIVE_HIGHLIGHT_WIDGET_IDS = Object.freeze([
@@ -79,9 +79,14 @@ export function getInitialTheme() {
   return readStoredValue('theme', {
     fallback: 'dark',
     validate: isValidTheme,
-  }) === 'light'
-    ? 'light'
-    : 'dark';
+  });
+}
+
+export function getInitialAccent() {
+  return readStoredValue('accent', {
+    fallback: 'green',
+    validate: isValidAccent,
+  });
 }
 
 export function getInitialDashboardLogExpanded() {
@@ -288,6 +293,7 @@ export function buildInitialUiState() {
     moreOverlayOpen: false,
     publicScreen: null,
     theme: getInitialTheme(),
+    accent: getInitialAccent(),
     dashboardLogExpanded: getInitialDashboardLogExpanded(),
     dashboardHighlightWidgets: getInitialDashboardHighlightWidgets(),
     dashboardHeroWidgets: getInitialDashboardHeroWidgets(),

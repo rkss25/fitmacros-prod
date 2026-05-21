@@ -6,6 +6,7 @@ import {
   FileText,
   Gauge,
   Info,
+  Monitor,
   LifeBuoy,
   LogOut,
   Mail,
@@ -32,17 +33,32 @@ import { useAuthStore } from '../../stores/authStore';
 import { useFeatureAllowed } from '../../stores/billingStore.selectors';
 import { useProfileRecord, useSavedProfile } from '../../stores/profileStore.selectors';
 import {
+  useAccent,
   useCloseMoreOverlayAction,
   useMoreOverlayOpen,
   useOpenMoreContextScreenAction,
+  useSetAccentAction,
   useSetActiveTabAction,
+  useSetThemeAction,
   useTheme,
-  useToggleThemeAction,
 } from '../../stores/uiStore.selectors';
 
 import styles from './MoreOverlay.module.css';
 
 const rowIconProps = { size: 15, strokeWidth: 2.1 };
+const preferenceIconProps = { size: 16, strokeWidth: 2.15 };
+
+const themeOptions = Object.freeze([
+  { key: 'system', label: 'System', icon: Monitor },
+  { key: 'dark', label: 'Dark', icon: Moon },
+  { key: 'light', label: 'Light', icon: Sun },
+]);
+
+const accentOptions = Object.freeze([
+  { key: 'green', label: 'Green' },
+  { key: 'blue', label: 'Blue' },
+  { key: 'violet', label: 'Violet' },
+]);
 
 function getInitials(value = '') {
   const parts = String(value || '')
@@ -74,7 +90,9 @@ export default function MoreOverlay() {
   const setActiveTab = useSetActiveTabAction();
   const openMoreContextScreen = useOpenMoreContextScreenAction();
   const theme = useTheme();
-  const toggleTheme = useToggleThemeAction();
+  const accent = useAccent();
+  const setTheme = useSetThemeAction();
+  const setAccent = useSetAccentAction();
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
   const profileRecord = useProfileRecord();
@@ -306,17 +324,60 @@ export default function MoreOverlay() {
             </span>
           </button>
 
+          <div className={styles.preferenceCard} aria-label="Personalization settings">
+            <PreferenceGroup label="Theme">
+              {themeOptions.map((option) => {
+                const Icon = option.icon;
+                const selected = theme === option.key;
+
+                return (
+                  <button
+                    key={option.key}
+                    type="button"
+                    className={styles.preferenceOption}
+                    data-selected={selected ? 'true' : 'false'}
+                    aria-pressed={selected}
+                    onClick={() => setTheme(option.key)}
+                    data-no-press="true"
+                  >
+                    <Icon {...preferenceIconProps} />
+                    <span>{option.label}</span>
+                  </button>
+                );
+              })}
+            </PreferenceGroup>
+
+            <PreferenceGroup label="Accent">
+              {accentOptions.map((option) => {
+                const selected = accent === option.key;
+
+                return (
+                  <button
+                    key={option.key}
+                    type="button"
+                    className={styles.accentOption}
+                    data-accent-option={option.key}
+                    data-selected={selected ? 'true' : 'false'}
+                    aria-pressed={selected}
+                    aria-label={`${option.label} accent`}
+                    title={`${option.label} accent`}
+                    onClick={() => setAccent(option.key)}
+                    data-no-press="true"
+                  >
+                    <span className={styles.accentSwatch} aria-hidden="true" />
+                    <span className={styles.accentLabel}>{option.label}</span>
+                  </button>
+                );
+              })}
+            </PreferenceGroup>
+          </div>
+
           <div className={styles.list}>
             <MenuRow
               icon={hasSimulatorAccess ? <Gauge {...rowIconProps} /> : <Crown {...rowIconProps} color="#D4AF37" />}
               label="Simulator"
               premium={!hasSimulatorAccess}
               onClick={handleSimulator}
-            />
-            <MenuRow
-              icon={theme === 'dark' ? <Sun {...rowIconProps} /> : <Moon {...rowIconProps} />}
-              label={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-              onClick={toggleTheme}
             />
             <MenuRow icon={<Zap {...rowIconProps} />} label="Features" onClick={() => navigateToMoreScreen('features')} />
             <MenuRow icon={<Scale {...rowIconProps} />} label="Pricing" onClick={() => navigateToMoreScreen('pricing')} />
@@ -370,5 +431,14 @@ function MenuRow({ icon, label, onClick, premium = false, danger = false }) {
         {premium ? <span className={styles.premiumTag}>Premium</span> : null}
       </span>
     </button>
+  );
+}
+
+function PreferenceGroup({ label, children }) {
+  return (
+    <div className={styles.preferenceGroup}>
+      <span className={styles.preferenceLabel}>{label}</span>
+      <div className={styles.preferenceControls}>{children}</div>
+    </div>
   );
 }

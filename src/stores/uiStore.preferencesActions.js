@@ -1,6 +1,7 @@
 import {
   getInitialDashboardHeroWidgets,
   getInitialDashboardHighlightWidgets,
+  getInitialAccent,
   getInitialDashboardLogExpanded,
   HERO_STORAGE_KEY,
   initialFeedbackState,
@@ -142,11 +143,33 @@ export function createUiPreferencesActions(set) {
       });
     },
 
+    setTheme: (theme) =>
+      set((state) => {
+        const nextTheme = ['system', 'dark', 'light'].includes(theme) ? theme : 'dark';
+        if (state.theme === nextTheme) {
+          return state;
+        }
+
+        writeStoredValue('theme', nextTheme);
+        return { theme: nextTheme };
+      }),
+
     toggleTheme: () =>
       set((state) => {
         const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
         writeStoredValue('theme', nextTheme);
         return { theme: nextTheme };
+      }),
+
+    setAccent: (accent) =>
+      set((state) => {
+        const nextAccent = ['green', 'blue', 'violet'].includes(accent) ? accent : getInitialAccent();
+        if (state.accent === nextAccent) {
+          return state;
+        }
+
+        writeStoredValue('accent', nextAccent);
+        return { accent: nextAccent };
       }),
 
     resetUi: () =>

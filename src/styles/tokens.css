@@ -804,3 +804,51 @@
 }
 
 /* FILE: /src/styles/tokens.css */
+
+html[data-accent='green'] {
+  --color-brand-accent: #9bd24a;
+  --color-brand-accent-strong: #7fb52f;
+  --color-brand-accent-contrast: #101510;
+  --accent: var(--color-brand-accent);
+  --accent-strong: var(--color-brand-accent-strong);
+  --accent-soft: color-mix(in srgb, var(--color-brand-accent) 12%, transparent);
+  --text-accent: var(--color-brand-accent);
+  --text-on-accent: var(--color-brand-accent-contrast);
+  --button-bg: linear-gradient(180deg, var(--color-brand-accent) 0%, var(--color-brand-accent-strong) 100%);
+  --button-text: var(--color-brand-accent-contrast);
+  --bottom-nav-icon-active: var(--color-brand-accent);
+  --bottom-nav-label-active: var(--color-brand-accent);
+  --bottom-nav-active-indicator: var(--color-brand-accent);
+}
+
+html[data-accent='blue'] {
+  --color-brand-accent: #7dd3fc;
+  --color-brand-accent-strong: #38bdf8;
+  --color-brand-accent-contrast: #101510;
+  --accent: var(--color-brand-accent);
+  --accent-strong: var(--color-brand-accent-strong);
+  --accent-soft: color-mix(in srgb, var(--color-brand-accent) 12%, transparent);
+  --text-accent: var(--color-brand-accent);
+  --text-on-accent: var(--color-brand-accent-contrast);
+  --button-bg: linear-gradient(180deg, var(--color-brand-accent) 0%, var(--color-brand-accent-strong) 100%);
+  --button-text: var(--color-brand-accent-contrast);
+  --bottom-nav-icon-active: var(--color-brand-accent);
+  --bottom-nav-label-active: var(--color-brand-accent);
+  --bottom-nav-active-indicator: var(--color-brand-accent);
+}
+
+html[data-accent='violet'] {
+  --color-brand-accent: #d8b4fe;
+  --color-brand-accent-strong: #c084fc;
+  --color-brand-accent-contrast: #101510;
+  --accent: var(--color-brand-accent);
+  --accent-strong: var(--color-brand-accent-strong);
+  --accent-soft: color-mix(in srgb, var(--color-brand-accent) 12%, transparent);
+  --text-accent: var(--color-brand-accent);
+  --text-on-accent: var(--color-brand-accent-contrast);
+  --button-bg: linear-gradient(180deg, var(--color-brand-accent) 0%, var(--color-brand-accent-strong) 100%);
+  --button-text: var(--color-brand-accent-contrast);
+  --bottom-nav-icon-active: var(--color-brand-accent);
+  --bottom-nav-label-active: var(--color-brand-accent);
+  --bottom-nav-active-indicator: var(--color-brand-accent);
+}

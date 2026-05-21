@@ -35,6 +35,7 @@ import {
   useResetMoreContextScreenAction,
   useResetPublicScreenAction,
   useResetUiAction,
+  useAccent,
   useSetActiveTabAction,
   useSetPublicScreenAction,
   useTheme,
@@ -144,6 +145,7 @@ export default function App() {
   const moreContextScreen = useMoreContextScreen();
   const setActiveTab = useSetActiveTabAction();
   const theme = useTheme();
+  const accent = useAccent();
   const openMoreContextScreen = useOpenMoreContextScreenAction();
   const resetMoreContextScreen = useResetMoreContextScreenAction();
   const setPublicScreen = useSetPublicScreenAction();
@@ -242,6 +244,7 @@ export default function App() {
   useAnalyticsContext({
     pathname,
     theme,
+    accent,
     userId,
     plan,
     authReady,

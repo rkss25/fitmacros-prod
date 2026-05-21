@@ -39,6 +39,7 @@ function getRouteGroup(pathname = '') {
 export default function useAnalyticsContext({
   pathname,
   theme,
+  accent,
   userId,
   plan,
   authReady,
@@ -60,8 +61,41 @@ export default function useAnalyticsContext({
   }, [pathname]);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
+    const root = document.documentElement;
+    const applyTheme = (nextTheme) => {
+      root.setAttribute('data-theme', nextTheme);
+      root.setAttribute('data-theme-preference', theme);
+    };
+
+    if (theme !== 'system') {
+      applyTheme(theme === 'light' ? 'light' : 'dark');
+      return undefined;
+    }
+
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      applyTheme('dark');
+      return undefined;
+    }
+
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: light)');
+    const syncSystemTheme = () => applyTheme(mediaQuery.matches ? 'light' : 'dark');
+
+    syncSystemTheme();
+    mediaQuery.addEventListener?.('change', syncSystemTheme);
+    mediaQuery.addListener?.(syncSystemTheme);
+
+    return () => {
+      mediaQuery.removeEventListener?.('change', syncSystemTheme);
+      mediaQuery.removeListener?.(syncSystemTheme);
+    };
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute(
+      'data-accent',
+      ['green', 'blue', 'violet'].includes(accent) ? accent : 'green'
+    );
+  }, [accent]);
 
   useEffect(() => {
     setAnalyticsUserContext({

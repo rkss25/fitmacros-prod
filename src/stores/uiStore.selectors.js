@@ -52,8 +52,16 @@ export function useHydrateFromPreferencesAction() {
 
 // ─── Shared ───────────────────────────────────────────────────────────────────
 
+export function useSetThemeAction() {
+  return useUiStore((state) => state.setTheme);
+}
+
 export function useToggleThemeAction() {
   return useUiStore((state) => state.toggleTheme);
+}
+
+export function useSetAccentAction() {
+  return useUiStore((state) => state.setAccent);
 }
 
 export function useShowFeedbackLoaderAction() {
@@ -77,6 +85,10 @@ export const useMoreContextScreen = () =>
 
 export function useTheme() {
   return useUiStore((state) => state.theme);
+}
+
+export function useAccent() {
+  return useUiStore((state) => state.accent);
 }
 
 export function useMoreOverlayOpen() {
