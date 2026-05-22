@@ -59,7 +59,7 @@ const themeOptions = Object.freeze([
 const accentOptions = Object.freeze([
   { key: 'green', label: 'Green' },
   { key: 'blue', label: 'Blue' },
-  { key: 'violet', label: 'Violet' },
+  { key: 'coral', label: 'Coral' },
 ]);
 
 function getInitials(value = '') {

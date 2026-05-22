@@ -163,7 +163,7 @@ export function createUiPreferencesActions(set) {
 
     setAccent: (accent) =>
       set((state) => {
-        const nextAccent = ['green', 'blue', 'violet'].includes(accent) ? accent : getInitialAccent();
+        const nextAccent = ['green', 'blue', 'coral'].includes(accent) ? accent : accent === 'violet' ? 'coral' : getInitialAccent();
         if (state.accent === nextAccent) {
           return state;
         }

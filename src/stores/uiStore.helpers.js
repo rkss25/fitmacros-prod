@@ -83,10 +83,12 @@ export function getInitialTheme() {
 }
 
 export function getInitialAccent() {
-  return readStoredValue('accent', {
+  const storedAccent = readStoredValue('accent', {
     fallback: 'green',
-    validate: isValidAccent,
+    validate: (value) => isValidAccent(value) || value === 'violet',
   });
+
+  return storedAccent === 'violet' ? 'coral' : storedAccent;
 }
 
 export function getInitialDashboardLogExpanded() {

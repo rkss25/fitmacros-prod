@@ -277,8 +277,8 @@
   --accent-preview: #38bdf8;
 }
 
-.accentOption[data-accent-option='violet'] .accentSwatch {
-  --accent-preview: #b86cff;
+.accentOption[data-accent-option='coral'] .accentSwatch {
+  --accent-preview: #ff5f7a;
 }
 
 .list {

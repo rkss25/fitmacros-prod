@@ -22,17 +22,17 @@
 }
 
 .recentIcon {
-  --log-section-icon-color: var(--color-icon-neon-pink);
+  --log-section-icon-color: var(--macro-protein);
 }
 
 .favoriteIcon {
-  --log-section-icon-color: var(--color-icon-neon-yellow);
+  --log-section-icon-color: var(--macro-fat);
 }
 
 .systemIcon {
-  --log-section-icon-color: var(--color-icon-neon-orange);
+  --log-section-icon-color: var(--macro-kcal);
 }
 
 .templateIcon {
-  --log-section-icon-color: var(--color-icon-neon-coral);
+  --log-section-icon-color: var(--meal-icon-lunch);
 }

@@ -43,32 +43,18 @@
   --color-progress-track: #e7ebef;
   --color-selection-selected-surface: #f8fbf1;
   --color-ruler-mark: #98a2b3;
-  --color-icon-bmr: #ff7a59;
-  --color-icon-tdee: #ffb02e;
-  --color-icon-gender-male: #22d3ee;
-  --color-icon-gender-female: #f472b6;
-  --color-icon-goal-cut: #ff5f57;
-  --color-icon-goal-gain: #ff9f2f;
+  --color-icon-bmr: #8b8ff8;
+  --color-icon-tdee: #ff9f2f;
+  --color-icon-gender-male: #38a8ff;
+  --color-icon-gender-female: #f0629b;
+  --color-icon-goal-cut: #38a8ff;
+  --color-icon-goal-gain: #34c77b;
   --color-icon-goal-maintain: #f4c542;
-  --color-icon-activity-sedentary: #a3a3aa;
-  --color-icon-activity-light: #fbbf24;
-  --color-icon-activity-moderate: #ff9f2f;
-  --color-icon-activity-active: #fb7185;
+  --color-icon-activity-sedentary: #8b8ff8;
+  --color-icon-activity-light: #38a8ff;
+  --color-icon-activity-moderate: #34c77b;
+  --color-icon-activity-active: #ff9f2f;
   --color-icon-activity-very-active: #ff5f57;
-
-  --color-icon-neon-coral: #ff6b7a;
-  --color-icon-neon-orange: #ff9f2f;
-  --color-icon-neon-amber: #fbbf24;
-  --color-icon-neon-yellow: #f4c542;
-  --color-icon-neon-pink: #f472b6;
-  --color-icon-neon-red: #ff5f57;
-  --color-icon-neon-cyan: #22d3ee;
-  --color-icon-neon-lilac: #c084fc;
-
-  --color-icon-decorative-orange: var(--color-icon-neon-orange);
-  --color-icon-decorative-amber: var(--color-icon-neon-amber);
-  --color-icon-decorative-rose: var(--color-icon-neon-pink);
-  --color-icon-decorative-slate: var(--color-icon-neon-coral);
 
   --macro-protein: #60a5fa;
   --macro-carbs: #58b368;
@@ -77,10 +63,10 @@
   --dashboard-overage: #f87171;
   --dashboard-overage-text: color-mix(in srgb, var(--dashboard-overage, #f87171) 76%, white 24%);
 
-  --meal-icon-breakfast: #ff9f2f;
-  --meal-icon-lunch: #f4c542;
+  --meal-icon-breakfast: #c084fc;
+  --meal-icon-lunch: #2dd4bf;
   --meal-icon-dinner: #f472b6;
-  --meal-icon-snack: #ff5f57;
+  --meal-icon-snack: #8b7dff;
 
   --header-height: 60px;
   --bottom-nav-height: 70px;
@@ -851,10 +837,10 @@ html[data-accent='blue'] {
   --bottom-nav-active-indicator: var(--color-brand-accent);
 }
 
-html[data-accent='violet'] {
-  --color-brand-accent: #b86cff;
-  --color-brand-accent-strong: #a855f7;
-  --color-brand-accent-contrast: #101510;
+html[data-accent='coral'] {
+  --color-brand-accent: #ff5f7a;
+  --color-brand-accent-strong: #e94866;
+  --color-brand-accent-contrast: #ffffff;
   --accent: var(--color-brand-accent);
   --accent-strong: var(--color-brand-accent-strong);
   --accent-soft: color-mix(in srgb, var(--color-brand-accent) 12%, transparent);
