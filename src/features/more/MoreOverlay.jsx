@@ -24,7 +24,7 @@ import {
 import styles from './MoreOverlay.module.css';
 
 const rowIconProps = { size: 15, strokeWidth: 2.1 };
-const preferenceIconProps = { size: 20, strokeWidth: 2.75 };
+const preferenceIconProps = { size: 16, strokeWidth: 2.15 };
 
 const themeOptions = Object.freeze([
   { key: 'system', label: 'System', icon: appIcons.more.themeSystem },

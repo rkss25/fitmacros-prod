@@ -203,7 +203,7 @@
 .preferenceOption,
 .accentOption {
   position: relative;
-  width: 30px;
+  width: 28px;
   height: 32px;
   border: 0;
   border-radius: var(--radius-sm);
@@ -221,6 +221,10 @@
 
 .preferenceOption {
   color: var(--type-color-body);
+}
+
+.preferenceOption svg {
+  display: block;
 }
 
 .preferenceOption::after,
