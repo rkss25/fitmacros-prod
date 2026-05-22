@@ -214,21 +214,6 @@ input[type='number']::-webkit-inner-spin-button {
   opacity: 0.55;
 }
 
-.history-filter-chip,
-.history-filter-chip:hover,
-.history-filter-chip:active,
-.history-filter-chip:focus,
-.history-filter-chip:focus-visible,
-.history-sort-button,
-.history-sort-button:hover,
-.history-sort-button:active,
-.history-sort-button:focus,
-.history-sort-button:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-
 html[data-virtual-keyboard-open='true'] .fitmacros-top-nav,
 html[data-virtual-keyboard-open='true'] .fitmacros-bottom-nav {
   opacity: 0;

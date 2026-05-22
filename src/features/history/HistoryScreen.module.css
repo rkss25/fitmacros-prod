@@ -47,7 +47,7 @@
 
 .sections {
   display: grid;
-  gap: var(--section-gap);
+  gap: 18px;
 }
 
 .overviewCard {
@@ -56,18 +56,11 @@
 }
 
 .resultsCard {
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-}
-
-.resultsDivider {
-  height: 1px;
-  background: var(--divider);
+  --log-section-icon-color: var(--text-secondary);
 }
 
 .resultsBody {
-  padding: 12px;
+  padding: 0 18px 18px;
   display: grid;
   gap: var(--space-2);
 }
@@ -99,10 +92,16 @@
   }
 
   .resultsBody {
-    padding: 10px;
+    padding: 0 16px 16px;
   }
 
   .resultsListWrapScrollable {
     max-height: min(596px, calc(100dvh - 260px));
+  }
+}
+
+@media (max-width: 420px) {
+  .resultsBody {
+    padding: 0 14px 14px;
   }
 }

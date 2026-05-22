@@ -1,14 +1,17 @@
 .card {
   overflow: hidden;
-  border: 1px solid var(--divider);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
+  border: none;
+  border-radius: var(--radius-app-row, var(--radius-lg));
+  background: var(
+    --today-food-entry-surface,
+    color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated))
+  );
   box-shadow: none;
 }
 
 .header {
   width: 100%;
-  min-height: 64px;
+  min-height: 58px;
   border: 0;
   background: transparent;
   color: var(--text);
@@ -17,14 +20,14 @@
   justify-content: space-between;
   gap: var(--space-2);
   text-align: left;
-  padding: 12px;
+  padding: 12px 14px;
   cursor: pointer;
   transition: background 120ms ease;
 }
 
 .header:hover,
 .header:focus-visible {
-  background: color-mix(in srgb, var(--surface-elevated) 72%, transparent);
+  background: color-mix(in srgb, var(--surface-elevated) 56%, transparent);
 }
 
 .header:focus-visible {
@@ -34,7 +37,7 @@
 
 .headerContent {
   display: grid;
-  gap: 7px;
+  gap: 4px;
   min-width: 0;
   flex: 1;
 }
@@ -42,8 +45,7 @@
 .topline {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -52,31 +54,25 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--type-size-app-section-title);
-  line-height: var(--type-line-height-app-section-title);
-  font-weight: var(--type-weight-app-section-title);
-  color: var(--type-color-title);
+  font-size: var(--food-type-title-size);
+  line-height: var(--food-type-line-height);
+  font-weight: var(--food-type-title-weight);
+  color: var(--food-type-title-color);
 }
 
 .countText {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 18px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
-  color: var(--text-muted-ui);
-  font-size: var(--type-size-caption);
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-medium);
+  color: var(--food-type-detail-color);
+  font-size: var(--food-type-detail-size);
+  line-height: var(--food-type-line-height);
+  font-weight: var(--food-type-detail-weight);
+  white-space: nowrap;
 }
 
 .macroScroller {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
@@ -93,16 +89,11 @@
 
 .macroItem {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  min-height: 19px;
-  padding: 3px 7px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-strong) 84%, transparent);
-  color: var(--text-muted-ui);
-  font-size: var(--type-size-caption);
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-medium);
+  color: var(--food-type-detail-color);
+  font-size: var(--food-type-detail-size);
+  line-height: var(--food-type-line-height);
+  font-weight: var(--food-type-detail-weight);
+  white-space: nowrap;
 }
 
 .macroItem[data-kind='kcal'] {
@@ -136,9 +127,8 @@
 .expanded {
   display: grid;
   gap: 10px;
-  padding: 12px;
-  border-top: 1px solid var(--divider);
-  background: color-mix(in srgb, var(--surface-alt) 82%, var(--surface) 18%);
+  padding: 0 14px 14px;
+  border-top: 1px solid color-mix(in srgb, var(--divider) 72%, transparent);
 }
 
 .expandedHeaderActions {
@@ -146,6 +136,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
+  padding-top: 10px;
 }
 
 .expandedInstruction {
@@ -184,12 +175,12 @@
 
 @media (max-width: 520px) {
   .header {
-    min-height: 62px;
-    padding: 11px 10px;
+    min-height: 58px;
+    padding: 11px 12px;
   }
 
   .expanded {
-    padding: 10px;
+    padding: 0 12px 12px;
   }
 
   .expandedHeaderActions {
@@ -199,5 +190,15 @@
 
   .adjustmentButton {
     justify-self: start;
+  }
+}
+
+@media (max-width: 420px) {
+  .header {
+    padding-inline: 10px;
+  }
+
+  .expanded {
+    padding-inline: 10px;
   }
 }
