@@ -1,25 +1,38 @@
 .root {
-  --scroll-down-indicator-surface: color-mix(
-    in srgb,
-    var(--surface-elevated-solid, var(--surface-elevated)) 88%,
-    var(--text-muted-ui, var(--text)) 12%
-  );
+  --scroll-down-indicator-hit-size: var(--icon-button-size, 38px);
+  --scroll-down-indicator-visual-size: 30px;
+  --scroll-down-indicator-surface: color-mix(in srgb, var(--surface-elevated) 82%, var(--text) 12%);
   --scroll-down-indicator-shadow: 0 8px 18px color-mix(in srgb, var(--shadow-color, #000) 12%, transparent);
 
-  width: 30px;
-  height: 30px;
+  width: var(--scroll-down-indicator-hit-size);
+  height: var(--scroll-down-indicator-hit-size);
+  min-width: var(--scroll-down-indicator-hit-size);
+  min-height: var(--scroll-down-indicator-hit-size);
   transform: translateX(-50%);
   display: grid;
   place-items: center;
+  padding: 0;
   border: 0;
   border-radius: 999px;
   color: var(--color-brand-accent);
-  background: var(--scroll-down-indicator-surface);
-  box-shadow: var(--scroll-down-indicator-shadow);
+  background: transparent;
+  box-shadow: none;
   animation: scrollDownIndicatorPulse 1.5s ease-in-out infinite;
   appearance: none;
   -webkit-appearance: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+.surface {
+  width: var(--scroll-down-indicator-visual-size);
+  height: var(--scroll-down-indicator-visual-size);
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: inherit;
+  background: var(--scroll-down-indicator-surface);
+  box-shadow: var(--scroll-down-indicator-shadow);
+  pointer-events: none;
 }
 
 button.root {
@@ -32,9 +45,17 @@ button.root:focus,
 button.root:focus-visible,
 button.root:active {
   color: var(--color-brand-accent);
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+button.root:hover .surface,
+button.root:focus .surface,
+button.root:focus-visible .surface,
+button.root:active .surface {
   background: var(--scroll-down-indicator-surface);
   box-shadow: var(--scroll-down-indicator-shadow);
-  outline: none;
 }
 
 @keyframes scrollDownIndicatorPulse {
