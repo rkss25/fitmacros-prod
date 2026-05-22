@@ -85,10 +85,10 @@ export function getInitialTheme() {
 export function getInitialAccent() {
   const storedAccent = readStoredValue('accent', {
     fallback: 'green',
-    validate: (value) => isValidAccent(value) || value === 'violet',
+    validate: (value) => isValidAccent(value) || value === 'violet' || value === 'coral',
   });
 
-  return storedAccent === 'violet' ? 'coral' : storedAccent;
+  return storedAccent === 'violet' || storedAccent === 'coral' ? 'pink' : storedAccent;
 }
 
 export function getInitialDashboardLogExpanded() {

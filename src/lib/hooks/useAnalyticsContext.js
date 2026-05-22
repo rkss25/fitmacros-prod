@@ -93,7 +93,7 @@ export default function useAnalyticsContext({
   useEffect(() => {
     document.documentElement.setAttribute(
       'data-accent',
-      ['green', 'blue', 'coral'].includes(accent) ? accent : accent === 'violet' ? 'coral' : 'green'
+      ['green', 'blue', 'pink'].includes(accent) ? accent : accent === 'violet' || accent === 'coral' ? 'pink' : 'green'
     );
   }, [accent]);
 

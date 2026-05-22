@@ -270,15 +270,15 @@
 }
 
 .accentOption[data-accent-option='green'] .accentSwatch {
-  --accent-preview: #9bd24a;
+  --accent-preview: #00e676;
 }
 
 .accentOption[data-accent-option='blue'] .accentSwatch {
-  --accent-preview: #38bdf8;
+  --accent-preview: #00c8ff;
 }
 
-.accentOption[data-accent-option='coral'] .accentSwatch {
-  --accent-preview: #ff5f7a;
+.accentOption[data-accent-option='pink'] .accentSwatch {
+  --accent-preview: #ff2bbf;
 }
 
 .list {

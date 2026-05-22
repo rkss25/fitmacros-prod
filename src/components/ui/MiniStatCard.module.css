@@ -16,10 +16,10 @@
 }
 
 .iconWrap {
-  width: 12px;
-  height: 12px;
-  min-width: 12px;
-  min-height: 12px;
+  width: var(--mini-stat-icon-size, 12px);
+  height: var(--mini-stat-icon-size, 12px);
+  min-width: var(--mini-stat-icon-size, 12px);
+  min-height: var(--mini-stat-icon-size, 12px);
   display: inline-grid;
   place-items: center;
   color: var(--mini-stat-icon-color, var(--text-muted-ui));
@@ -28,8 +28,15 @@
   flex-shrink: 0;
 }
 
+
+.iconWrap svg {
+  width: var(--mini-stat-icon-size, 12px);
+  height: var(--mini-stat-icon-size, 12px);
+  stroke-width: var(--mini-stat-icon-stroke-width, 2.45);
+}
+
 .iconWrap[data-tone='kcal'] {
-  color: var(--macro-kcal);
+  color: var(--mini-stat-kcal-icon-color, var(--macro-kcal));
 }
 
 .label {

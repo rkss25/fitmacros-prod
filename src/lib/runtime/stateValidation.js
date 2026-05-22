@@ -1,5 +1,5 @@
 const THEME_VALUES = new Set(['system', 'light', 'dark']);
-const ACCENT_VALUES = new Set(['green', 'blue', 'coral']);
+const ACCENT_VALUES = new Set(['green', 'blue', 'pink']);
 const SEX_VALUES = new Set(['male', 'female']);
 const ACTIVITY_VALUES = new Set([
   'sedentary',

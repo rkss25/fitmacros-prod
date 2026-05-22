@@ -25,25 +25,21 @@
 }
 
 .statCard {
+  --mini-stat-icon-color: var(--type-color-control-muted);
+  --mini-stat-icon-size: 15px;
+  --mini-stat-icon-stroke-width: 2.85;
+  --mini-stat-kcal-icon-color: var(--type-color-control-muted);
   border: none !important;
   border-radius: var(--radius-app-row, var(--radius-lg));
   background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
 }
 
-.librarySizeCard {
-  --mini-stat-icon-color: #22d3ee;
-}
 
-.weeklyEditsCard {
-  --mini-stat-icon-color: #a78bfa;
-}
-
-.averageCaloriesCard {
-  --mini-stat-icon-color: var(--macro-kcal);
-}
-
+.librarySizeCard,
+.weeklyEditsCard,
+.averageCaloriesCard,
 .averageMacrosCard {
-  --mini-stat-icon-color: #fb7185;
+  --mini-stat-icon-color: var(--type-color-control-muted);
 }
 
 .librarySizeUnlimited {
