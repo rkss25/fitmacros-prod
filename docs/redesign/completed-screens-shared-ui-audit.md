@@ -1,263 +1,278 @@
-# Completed screens shared UI audit
+# Completed screens shared UI and mobile-readiness audit
 
 _Last updated: 2026-05-22_
 
 ## Purpose
 
-This audit checks the currently completed redesigned areas against the implementation plan and `redesign-standards.md`.
+This audit checks only the approved redesigned scope against the current fitmacros redesign standards. It is intentionally strict because the goal is maintainability, mobile readiness, and visual-language continuity.
 
-The audit is intentionally strict. The goal is not to praise screens for looking better; the goal is to identify where maintainability or mobile readiness could still drift because a reusable pattern is local, duplicated, or not tokenized.
+The macro split drift between composer and food details is the example this audit is meant to prevent: two UI areas looked related but were not fully sharing the same source of truth. Future redesign work must catch that type of divergence before it becomes another bug.
 
-## Audit scope
+## Approved audit scope
 
-Audited as completed/current redesigned scope:
+Only these areas are included:
 
 - Onboarding
 - Today
 - Quick Log
 - Meals
 - More menu
+- Shared composers
+- Shared food and macro UI
+
+Explicitly excluded:
+
 - History
-- Shared composers and shared food/macro UI used by those screens
-
-Not audited as completed:
-
 - Insights
 - Profile
 - Projection simulator
 - Public pages
 - Utility/account/premium/notifications screens
 
-These out-of-scope screens may appear in shared-component import searches, but that does not make them part of the completed redesign audit.
+History is currently pending a redesign redo. A prior History redesign attempt was not accepted because it did not visually extend the completed-screen language closely enough.
 
-## Audit standards applied
+## Approved design-language inventory
 
-This audit uses the standards from `redesign-standards.md`:
+Any future screen redesign must begin by mapping the new screen to these approved patterns.
 
-- shared component first
-- token-owned colors and typography roles
-- screen CSS for composition only
-- shared modal/sheet ownership
-- mobile readiness as part of completion
-- no local duplication of food, macro, composer, search, or action patterns
+### Screen shell and spacing
 
-## Mobile readiness audit priority
+Approved patterns:
 
-Mobile readiness is the highest-priority audit lens for completed screens. The completed scope should be reviewed first for:
+- authenticated screens use the shared app shell and content frame spacing
+- completed screens keep content between fixed top/bottom app chrome
+- mobile spacing is compact and safe-area aware
+- large empty vertical gaps are avoided unless they are part of a deliberate empty state
 
-- touch target size and forgiveness
-- accidental tap vs drag suppression
-- keyboard/viewport stability
-- internal scroll containment
-- safe-area spacing
-- bottom/top fixed chrome interaction
-- overlay and composer usability on real phones
-- instant active-state feedback for navigation controls
+Reference areas:
 
-Current result: **Good after recent fixes, with continued watch items.** History has now entered completed-scope audit after the initial redesign pass.
+- Today screen section stack
+- Quick Log and Meals section spacing
+- More overlay viewport/safe-area placement
+- Onboarding fixed top/bottom rails as a special flow shell
 
-Recent mobile-readiness fixes now considered part of the completed baseline:
+Standard:
 
-- More overlay uses safe-area viewport placement instead of desktop dropdown placement.
-- More overlay right-edge drag target spans the panel edge.
-- Composer drag visual placement is preserved while the shell owns drag behavior.
-- Food entry rows use tap-vs-drag handling and reset after drag reveal.
-- Onboarding date reel uses pointer/wheel normalization to avoid touch misses and trackpad overscroll.
-- Shared `ScrollDownIndicator` keeps a small visible surface with a normal icon-button-sized hit target.
-- Bottom navigation active icon color now changes instantly instead of animating SVG stroke color.
-- History results and expanded entry lists now use internal mobile scroll containment instead of global scroll-reveal overrides.
+A future screen should not invent a new page rhythm. It should first try to use the completed screen stack density and spacing roles.
 
-Strict rule: future mobile fixes must be applied at the shared shell/component layer first. Screen-level mobile patches are allowed only when the behavior is truly screen-specific.
+### Card and section language
 
-## Completed-scope icon registry audit
+Approved patterns:
 
-Current source of truth:
+- `Card` for general elevated surfaces
+- `OverviewCard` and `MiniStatCard` for compact summary stats
+- `LogSectionCard` for food/log grouped sections
+- More profile card as a special prominent card, not a general screen-card pattern
+
+Reference areas:
+
+- Today hero and meal cards
+- Meals overview cards and template sections
+- Quick Log category sections
+- More profile/list surface
+
+Standard:
+
+Do not create a new screen-specific card system if one of these existing shells fits the product purpose.
+
+### Food row language
+
+Approved source of truth:
+
+- `FoodEntryRow`
+- `FoodEntryDetailsPopup`
+
+Approved behavior:
+
+- row stays within the two-row model
+- first row is a drag-to-reveal food name that resets after release
+- second row contains macro details
+- action lane sizing is shared
+- food details title is max two lines
+
+Reference areas:
+
+- Today logged entries
+- Quick Log items
+- Meals template entries
+
+Standard:
+
+Any future food-log/list surface must use `FoodEntryRow` unless a different product purpose is explicitly approved.
+
+### Macro display language
+
+Approved source of truth:
+
+- `MacroSplitPreview`
+- `macroSplit.js`
+- macro tokens in `tokens.css`
+
+Approved behavior:
+
+- composer food summary and food details use the same macro split component
+- macro colors come from tokens, not local hardcoded colors
+- local macro ring/list duplication is not allowed
+
+Standard:
+
+If a future screen needs the same macro split/ring/list concept, extend the shared macro component or create a shared chart primitive. Do not duplicate markup/styles locally.
+
+### Toolbar/search/filter language
+
+Approved source of truth:
+
+- `SearchFilterQuickAddHeader`
+- `SearchField`
+- shared date/range controls where used
+
+Reference areas:
+
+- Quick Log
+- Meals
+
+Standard:
+
+Do not add local search input structures to completed or future redesigned screens unless the shared header cannot support the product need.
+
+### Composer and overlay language
+
+Approved source of truth:
+
+- `BottomComposer`
+- `ScrollDownIndicator`
+- `IconButton`
+
+Approved behavior:
+
+- composer mobile bottom sheet is shared
+- drag handle and hit area are shared
+- internal scroll is owned by the composer body
+- scroll-down indicator has a small visible arrow and normal icon-button hit target
+- More overlay owns its edge-drag and safe-area placement
+
+Standard:
+
+Per-screen composer sizing, drag behavior, keyboard viewport fixes, or scroll indicators are not allowed.
+
+### Icon language
+
+Approved source of truth:
 
 - `src/components/ui/appIcons.js`
 
-Status: **Good baseline established**
+Approved behavior:
 
-What changed in the current cleanup:
+- app source imports icons from `appIcons`
+- registry owns identity only
+- consuming components own size/stroke/color
+- utility/stat icons are neutral unless semantic/category meaning exists
 
-- Completed-scope direct Lucide imports were migrated into `appIcons`.
-- Shared primitives used by completed screens now consume semantic icon entries from the registry.
-- More, Today, Quick Log, Meals, onboarding, shared composers, shared rows, action menus, and app shell/navigation icons now have a single completed-scope icon inventory.
-- Pending screen redesigns were not broadly migrated unless the icon belongs to shared navigation/shell code.
+Standard:
 
-Why this matters:
+Do not import directly from `lucide-react` in app source. Do not allow unrelated concepts in the same surface to use confusingly similar icons.
 
-- Icon identity is now easier to audit and dedupe.
-- Weak icons can be replaced in one registry without hunting through completed screens.
-- Future screen redesigns can adopt approved icons instead of introducing near-duplicates.
+### Color language
 
-Strict rules:
+Approved roles:
 
-- Do not import new completed-scope icons directly from `lucide-react`. Add them to `appIcons` with a semantic name.
-- Do not change icon identity during registry cleanup unless the user explicitly asks.
-- Do not use the registry to force size/stroke/color. Those remain component/token responsibilities.
+- accent: active/highlight/personalization
+- macro: calories/protein/carbs/fat
+- semantic: success/warning/danger/failure
+- meal category: breakfast/lunch/dinner/snack
+- neutral: text, muted text, surfaces, borders, utility icons
+
+Standard:
+
+Use tokens. Do not create one-off local color families. If icons are utility/stat icons, keep them neutral and adjust size/stroke instead of adding another decorative color.
+
+### Typography language
+
+Approved behavior:
+
+- repeated roles use tokens or shared component CSS
+- menu labels, metric labels, values, helper copy, and card titles should keep the same rhythm across completed screens
+- screen CSS should not invent a new type scale for an existing role
+
+Standard:
+
+Future screens must map text to an existing role before creating new typography.
 
 ## Current shared UI strengths
 
 ### Shared composer shell
 
-Current source of truth:
+Source of truth:
 
 - `src/components/ui/BottomComposer.jsx`
 - `src/components/ui/BottomComposer.module.css`
 
-Used in completed scope by:
-
-- Quick Add composer
-- Meals create/edit composers
-- Food icon picker composer
-- History adjustment composer
-
-Also used elsewhere outside completed scope.
+Used by completed scope through Quick Log, Meals, and food/icon composer flows.
 
 Status: **Good shared ownership**
-
-Why this is good:
-
-- modal width/height behavior is centralized
-- mobile bottom-sheet behavior is centralized
-- drag/hit-area behavior is centralized
-- internal body scroll is centralized
-- shared `ScrollDownIndicator` is used from the shell
-
-Strict rule:
 
 Do not add per-screen composer sizing, per-screen drag logic, or screen-owned keyboard viewport fixes.
 
 ### Shared food row and details
 
-Current source of truth:
+Source of truth:
 
 - `src/components/ui/FoodEntryRow.jsx`
 - `src/components/ui/FoodEntryRow.module.css`
 - `src/components/ui/FoodEntryDetailsPopup.jsx`
 - `src/components/ui/FoodEntryDetailsPopup.module.css`
 
-Used in completed scope by:
-
-- Today meal cards
-- Quick Log sections
-- Meals template sections
-- History expanded entries
-
 Status: **Good shared ownership**
 
-Why this is good:
-
-- row height stays within the approved two-row model
-- name row uses drag-to-reveal and resets after release
-- details popup title is clamped to two lines
-- action/favorite handling is passed through instead of locally restyled
-
-Strict rule:
-
-Any future completed food-log/list surface should consume `FoodEntryRow` unless a different product purpose is explicitly approved.
+Future food rows should consume this system.
 
 ### Shared macro split display
 
-Current source of truth:
+Source of truth:
 
 - `src/components/ui/MacroSplitPreview.jsx`
 - `src/components/ui/MacroSplitPreview.module.css`
 - `src/lib/ui/macroSplit.js`
 
-Used in completed scope by:
-
-- composer food summary
-- food details popup
-- History adjustment composer
-
 Status: **Good shared ownership after latest correction**
 
-Why this is good:
-
-- composer and details no longer duplicate macro split/ring UI
-- macro colors are tokenized through `var(--macro-protein)`, `var(--macro-carbs)`, and `var(--macro-fat)`
-- the recent macro ring mismatch is now resolved at the shared layer
-
-Strict rule:
-
-Do not recreate a local macro ring/list summary inside a screen or composer. If Today or another future screen needs the same macro preview, use or extend a shared primitive.
+Composer and details no longer duplicate macro split/ring UI. Macro colors are tokenized.
 
 ### Shared search/filter header
 
-Current source of truth:
+Source of truth:
 
 - `src/components/ui/SearchFilterQuickAddHeader.jsx`
 - `src/components/ui/SearchField.jsx`
 
-Used in completed scope by:
-
-- Quick Log
-- Meals
-
 Status: **Good shared ownership**
 
-Why this is good:
-
-- search input styling is centralized
-- clear button treatment is centralized
-- filter slot layout is shared
-
-Strict rule:
-
-Do not add local search input structures to completed screens.
+Used by Quick Log and Meals.
 
 ### Shared log section card
 
-Current source of truth:
+Source of truth:
 
 - `src/components/ui/LogSectionCard.jsx`
 - `src/components/ui/LogSectionCard.module.css`
 
-Used in completed scope by:
-
-- Today meal cards
-- Quick Log sections
-- Meals overview/sections
-
 Status: **Good shared ownership**
 
-Why this is good:
+Used by food/log grouped sections.
 
-- repeated food/log section card treatment is centralized
-- screen-specific sections compose content instead of owning the shell design
+### Shared async action feedback
 
-Strict rule:
-
-Do not create new local section-card shells for food/log lists in completed screens.
-
-### Shared async icon action feedback
-
-Current source of truth:
+Source of truth:
 
 - `src/components/ui/AsyncIconActionButton.jsx`
-- `src/components/ui/AsyncIconActionButton.test.jsx`
-
-Used in completed scope by:
-
-- Quick Log add/log actions
-- Today delete actions through food-row action composition
 
 Status: **Good shared ownership**
-
-Why this is good:
-
-- loading/spinner/success/error icon sequencing is centralized
-- completed-result styling is opt-in
-- action feedback does not require local screen animations
-
-Strict rule:
 
 Do not recreate plus/spinner/check/delete sequences locally.
 
 ### Shared theme/accent/macro tokens
 
-Current source of truth:
+Source of truth:
 
 - `src/styles/tokens.css`
 - `src/lib/hooks/useAnalyticsContext.js`
@@ -265,16 +280,7 @@ Current source of truth:
 
 Status: **Good shared ownership with watch items**
 
-Why this is good:
-
-- theme supports system/dark/light
-- accent choices are centralized through root `data-accent`
-- macro colors are centralized
-- More controls update the shared state instead of local styling
-
-Watch item:
-
-Some completed-scope files still include token fallback colors or chip preview literals. These are acceptable as compatibility fallbacks or visual previews, but new reusable design colors should be tokenized first.
+Accent, theme, macro, danger, and neutral roles are centralized.
 
 ## Completed screen audit details
 
@@ -282,341 +288,178 @@ Some completed-scope files still include token fallback colors or chip preview l
 
 Status: **Complete / polish-only**
 
-Main files reviewed:
-
-- `src/features/profile/OnboardingFlowScreen.jsx`
-- `src/features/profile/onboarding/*`
-- `src/features/profile/onboarding/components/OnboardingLayout.jsx`
-- `src/features/profile/onboarding/components/OnboardingLayout.module.css`
-- `src/features/profile/onboarding/components/OnboardingShared.module.css`
-- `src/features/profile/onboarding/components/DateSelectField.jsx`
-- `src/features/profile/onboarding/components/PrecisionSlider.jsx`
-
 Shared usage confirmed:
 
-- uses shared `Button`
-- uses shared `IconButton`
-- uses shared `ChoiceCard`
-- uses shared `ScrollDownIndicator`
-- uses centralized accent/macro/icon tokens
+- shared `Button`
+- shared `IconButton`
+- shared `ChoiceCard`
+- shared `ScrollDownIndicator`
+- centralized accent/macro/icon tokens
 
 Findings:
 
 | Severity | Finding | Recommendation |
 |---|---|---|
-| P2 | `DateSelectField` and `PrecisionSlider` are custom onboarding controls. | Keep local for now. Promote only if another completed screen needs a date reel or precision ruler. |
-| P2 | Onboarding-specific question/frame typography is local to onboarding components. | Accept inside onboarding; do not copy to other authenticated screens. If reused, extract a shared question frame. |
-| P1 | Onboarding still has local unit toggle and custom card-like controls in `OnboardingShared.module.css`. | If Profile/Projection later need the same unit/option controls, extract a shared segmented-toggle/option primitive instead of copying these classes. |
+| P2 | `DateSelectField` and `PrecisionSlider` are custom onboarding controls. | Keep local for now. Promote only if another approved screen needs a date reel or precision ruler. |
+| P2 | Onboarding-specific question/frame typography is local to onboarding components. | Accept inside onboarding; do not copy to normal authenticated screens. |
+| P1 | Onboarding unit/option controls are local. | If Profile/Projection later need similar controls, extract a shared segmented-toggle/option primitive instead of copying. |
 
-Mobile readiness status: **Good, with watch items**
+Mobile readiness: **Good, with watch items**
 
-- Date reel pointer/wheel handling has been stabilized.
-- Ruler/slider gesture behavior is mobile-critical and should not be modified casually.
-- Onboarding owns its own fixed top/progress and bottom action rail, which is acceptable because onboarding is a distinct flow shell.
+- Date reel pointer/wheel handling is stabilized.
+- Ruler/slider gestures are mobile-critical and should not be modified casually.
+- Onboarding owns a distinct flow shell, which is acceptable.
 
 ## Today
 
 Status: **Complete / polish-only**
 
-Main files reviewed:
-
-- `src/features/dashboard/DashboardScreen.jsx`
-- `src/features/dashboard/components/TodaySummaryHeroCard.jsx`
-- `src/features/dashboard/components/TodayGuidanceCard.jsx`
-- `src/features/dashboard/components/MealCategoryLogCard.jsx`
-- `src/features/dashboard/components/hero/*`
-
 Shared usage confirmed:
 
-- uses `LogSectionCard` for meal cards
-- uses `FoodEntryRow` for logged foods
-- uses shared async action behavior for row actions
-- uses `AnalysisStateChip` tone mapping for guidance/status surfaces
-- uses macro/calorie tokens
+- `LogSectionCard` for meal cards
+- `FoodEntryRow` for logged foods
+- async row actions
+- `AnalysisStateChip` tone mapping for guidance/status surfaces
+- tokenized macro/calorie colors
+- centralized icons through `appIcons`
 
 Findings:
 
 | Severity | Finding | Recommendation |
 |---|---|---|
-| P1 | Today hero ring/side metric composition is still local to `TodaySummaryHeroCard`. | Keep local while only Today uses it. If Meals/Profile/Insights later need similar hero/ring metrics, extract shared `HeroMetricRing` / `HeroMetricRow` primitives. |
-| P1 | `src/features/dashboard/components/hero/*` contains local chart/hero primitives and token fallback colors. | Do not expand these as global primitives until needed. If Today hero variants remain active, consider documenting them as dashboard-local primitives. |
-| P2 | `TodayGuidanceCard` is Today-local even though guidance/list concepts may later appear in Insights. | Keep local until Insights redesign starts. During Insights redesign, compare against `EngineSmartInsightsList` before copying. |
-| P2 | Today has local dismiss/ad wrapper layout classes. | Accept as screen composition unless repeated in another completed screen. |
+| P1 | Today hero ring/side metric composition is still local to `TodaySummaryHeroCard`. | Keep local while only Today uses it. If another screen needs similar rings, extract shared `HeroMetricRing` / `HeroMetricRow` primitives before reuse. |
+| P2 | `TodayGuidanceCard` is Today-local though guidance concepts may later appear in Insights. | Keep local until Insights redesign starts. During Insights redesign, compare against shared guidance components before copying. |
+| P2 | Today has local dismiss/ad wrapper layout classes. | Accept as screen composition unless repeated in another approved screen. |
 
-Mobile readiness status: **Good**
+Mobile readiness: **Good**
 
-- meal logs remain single-column on all viewports
+- meal logs remain single-column
 - row actions are shared
-- scroll behavior is screen content-owned between fixed app chrome
+- screen content scrolls between fixed app chrome
 
 Strict protection:
 
-Do not change dashboard engine logic, food logging, burned-calorie calculations, or meal grouping during Today visual refactors.
+Do not change dashboard engine logic, food logging, burned-calorie calculations, or meal grouping during visual refactors.
 
 ## Quick Log
 
 Status: **Complete / polish-only**
 
-Main files reviewed:
-
-- `src/features/quick-log/QuickLogScreen.jsx`
-- `src/features/quick-log/QuickLogScreen.module.css`
-- `src/features/quick-log/components/QuickAddComposer.jsx`
-
 Shared usage confirmed:
 
-- uses `SearchFilterQuickAddHeader`
-- uses `LogSectionCard`
-- uses `FoodEntryRow`
-- uses `AsyncIconActionButton`
-- uses `BottomComposer`
-- uses `MealComposerForm`
+- `SearchFilterQuickAddHeader`
+- `LogSectionCard`
+- `FoodEntryRow`
+- `AsyncIconActionButton`
+- `BottomComposer`
+- `MealComposerForm`
 
 Findings:
 
 | Severity | Finding | Recommendation |
 |---|---|---|
-| P2 | Quick Log owns section composition/order and sticky search stack. | Accept as screen composition. Do not move unless Meals needs identical sticky behavior beyond shared header. |
-| P2 | Decorative section icon colors are screen-level variables/classes. | Accept if token-backed and decorative only. Do not add more per-section one-off colors casually. |
-| P1 | Add/log action lane sizing depends on shared constants from `FoodEntryList.constants.js`. | Keep this shared constants file. If more list layouts need it, consider moving action-lane sizing into a shared row/list primitive. |
+| P2 | Quick Log owns section composition/order and sticky search stack. | Accept as screen composition. Do not move unless Meals needs identical sticky behavior beyond the shared header. |
+| P2 | Decorative section icon colors are screen-level classes. | Accept only if token-backed and decorative. Do not add more one-off colors casually. |
+| P1 | Add/log action lane sizing depends on shared constants from `FoodEntryList.constants.js`. | Keep shared. If more list layouts need it, consider moving action-lane sizing into a row/list primitive. |
 
-Mobile readiness status: **Good**
+Mobile readiness: **Good**
 
 - search/filter header is shared
 - composer behavior is shared
 - food rows use shared two-row/drag-reveal behavior
-- fast logging behavior remains isolated from visual styling
-
-Strict protection:
-
-Do not alter quick-log logging behavior, favorites, curated foods, template logic, or macro calculations while polishing layout.
 
 ## Meals
 
 Status: **Complete / polish-only**
 
-Main files reviewed:
-
-- `src/features/templates/FoodLibraryScreen.jsx`
-- `src/features/templates/components/TemplateLibraryOverviewCard.jsx`
-- `src/features/templates/components/TemplateLibrarySection.jsx`
-- `src/features/templates/components/TemplateActionMenu.jsx`
-- `src/features/templates/components/RecurringTemplateSettingsCard.jsx`
-
 Shared usage confirmed:
 
-- uses `SearchFilterQuickAddHeader`
-- uses `LogSectionCard`
-- uses `OverviewCard`
-- uses `MiniStatCard`
-- uses `FoodEntryRow`
-- uses `ActionMenu`
-- uses `BottomComposer`
-- uses `MealComposerForm`
-- uses `FoodIconPickerField`
+- `SearchFilterQuickAddHeader`
+- `LogSectionCard`
+- `FoodEntryRow`
+- `TemplateLibrarySection`
+- `ActionMenu`
+- `MiniStatCard`
+- `BottomComposer`
+- `MealComposerForm`
+- `FoodIconPickerField`
 
 Findings:
 
 | Severity | Finding | Recommendation |
 |---|---|---|
-| P1 | `RecurringTemplateSettingsCard` owns local card sections, mode buttons, labels, and field group styling. | Before Profile/Projection/settings redesign copies this pattern, extract shared settings-card and segmented-toggle primitives. |
-| P2 | Meals overview neutral utility icon treatment is applied through CSS variables on `MiniStatCard`. | Accept now. If this repeats, add a formal `utility` variant to `MiniStatCard`. |
-| P2 | Template disabled row wrapper is local in `TemplateLibrarySection`. | Accept as a feature-specific state; do not duplicate elsewhere without shared disabled row support. |
-| P2 | Auto-log settings are feature-specific and close to business logic. | Keep visual changes small and avoid logic changes. |
+| P1 | Recurring/auto-log settings card contains local settings/segmented-control styling. | If Profile/settings later need similar controls, create shared `SettingRow` / `SegmentedControl` rather than copying. |
+| P2 | Template overview uses `MiniStatCard` variables for neutral utility icons. | Accept. If repeated elsewhere, create a named `MiniStatCard` variant. |
+| P2 | Template library section has feature-specific layout. | Accept while only Meals uses it. Do not copy to another screen without promoting. |
 
-Mobile readiness status: **Good, with watch item**
+Mobile readiness: **Good, with watch items**
 
-- composer, search, row, and action menu behavior are shared
-- recurring settings content may be dense on small screens; if adjusted, fix inside `RecurringTemplateSettingsCard` or shared future settings primitives, not the composer shell
-
-Strict protection:
-
-Do not change auto-log business logic, template persistence, food icon registry, or macro calculations during visual cleanup.
+- action menu is shared
+- composer flows are shared
+- card density is compact enough for mobile
+- recurring settings controls should be checked during future settings/profile redesigns
 
 ## More menu
 
 Status: **Complete / polish-only**
 
-Main files reviewed:
-
-- `src/features/more/MoreOverlay.jsx`
-- `src/features/more/MoreOverlay.module.css`
-
 Shared usage confirmed:
 
-- uses shared `ScrollDownIndicator`
-- reads centralized theme/accent state
-- updates root theme/accent via shared UI store flow
-- mounted as overlay rather than full page
+- `IconButton` for close/action behavior
+- `ScrollDownIndicator`
+- centralized theme/accent state
+- centralized app icons
+- More overlay CSS owns the More-specific edge sheet behavior
 
 Findings:
 
 | Severity | Finding | Recommendation |
 |---|---|---|
-| P1 | More menu row/preference row styling is local to `MoreOverlay`. | Accept for now. When Profile/settings redesign starts, extract a shared settings/action-list primitive if the same row pattern is needed. |
-| P2 | Accent chip previews use literal preview colors. | Accept because they are previews of selectable tokens. If accent count grows, drive previews from a shared accent metadata helper. |
-| P2 | Premium/simulator crown color uses a literal gold in JSX. | Consider tokenizing to `--premium` if this pattern appears in another completed screen. |
+| P2 | More menu row styling is More-local. | Accept while More is the only approved menu surface. If Profile/settings needs similar rows, extract a shared menu/settings row primitive. |
+| P2 | Theme/accent rows are special inline controls inside the menu list. | Accept. Keep active state as neutral underline only. |
+| P2 | Profile card is darker/special. | Accept as a More-specific identity card, not a general card pattern. |
 
-Mobile readiness status: **Good**
+Mobile readiness: **Good**
 
-- overlay uses viewport/safe-area placement
-- drag edge/hit area are easy to use
-- current screen remains visible behind overlay
-- scroll indicator is shared
+- overlay uses safe-area placement
+- vertical drag edge has a larger hit area
+- content scrolls internally
+- click/hover states have been tuned for touch
 
-Strict protection:
-
-Do not revert More to a full page or desktop dropdown. Do not make theme/accent styling local to More.
-
-## Shared composers and food/macro UI
+## Shared composers and shared food/macro UI
 
 Status: **Complete / maintain**
 
-Main files reviewed:
-
-- `src/components/ui/BottomComposer.*`
-- `src/components/ui/ComposerFoodSummary.*`
-- `src/components/ui/MealComposerForm.*`
-- `src/components/ui/FoodIconPickerField.*`
-- `src/components/ui/FoodEntryRow.*`
-- `src/components/ui/FoodEntryDetailsPopup.*`
-- `src/components/ui/MacroSplitPreview.*`
-- `src/lib/ui/macroSplit.js`
-
 Findings:
 
 | Severity | Finding | Recommendation |
 |---|---|---|
-| P0 | Prevent macro split drift from returning. | Any future macro preview/detail surface must use `MacroSplitPreview` or a shared successor. |
-| P1 | Composer content can still pass custom surface variables for feature-specific empty/summary states. | Keep only when content-specific. Do not let screen CSS override composer shell behavior. |
-| P1 | Food icon picker uses `BottomComposer` internally and should stay shared. | Do not create feature-local icon pickers. |
-| P2 | `FoodEntryRow` now has sophisticated tap-vs-drag behavior. | Treat it as shared interaction logic; do not fork it for one screen. |
+| P1 | Bottom composer owns key mobile behavior. | Do not fork composer behavior per screen. |
+| P1 | `FoodEntryRow` owns the two-row row system and drag-to-reveal behavior. | Do not create new food rows locally. |
+| P1 | `MacroSplitPreview` owns macro split display. | Do not create local macro split rings/lists. |
+| P2 | Scroll-down indicator has small visible size but normal hit target. | Keep this pattern for future small clickable affordances. |
 
-Mobile readiness status: **Good and critical**
+## Current P1 backlog for approved scope
 
-- drag handles and larger hit areas belong in shared shells
-- accidental click suppression after drag belongs in shared row/shell components
-- internal scroll and footer containment belong in `BottomComposer`
+1. Keep watching Today hero rings. If reused anywhere, promote to shared chart/hero primitive before copying.
+2. Do not copy Meals recurring/settings-card local styles. Extract only when Profile/settings redesign needs the same pattern.
+3. Keep `FoodEntryRow`, `MacroSplitPreview`, `BottomComposer`, `SearchFilterQuickAddHeader`, and `ScrollDownIndicator` as hard source-of-truth components.
+4. During every future mobile polish pass, test tap targets, internal scroll, and keyboard behavior on phone-sized viewports first.
 
-## Cross-scope token/color audit notes
+## History redesign redo requirements
 
-Status: **Mostly good with watch items**
+History is the next screen to redesign, but it is not part of the completed audit.
 
-Good:
+Before another History implementation, create a mapping like this:
 
-- app accents are centralized with `data-accent`
-- macro colors are centralized
-- danger/success/warning tokens exist
-- meal category colors are centralized
-- More theme/accent controls use shared state
+| History need | Approved pattern to follow |
+|---|---|
+| Date/range controls | Existing shared date/range toolbar behavior; do not invent a new toolbar style. |
+| Day grouping | Match the density and section rhythm of Today/Quick Log food-log sections. |
+| Expanded food entries | Use `FoodEntryRow` exactly. |
+| Adjustment composer | Use `BottomComposer`, shared form controls, and shared macro display. |
+| Empty/error/loading states | Match completed-screen neutral card/notice style. |
+| Mobile scrolling | Use internal containment only where the approved screens already do; do not create a new scroll model. |
+| Icons | Use `appIcons`; keep utility icons neutral unless semantic. |
 
-Watch items:
-
-| Severity | Finding | Recommendation |
-|---|---|---|
-| P1 | Several dashboard chart/hero helper files still include token fallback colors. | Accept as fallbacks for now. If these helpers become shared chart primitives, move fallback ownership to shared chart tokens/helpers. |
-| P2 | CSS uses `rgba()` and `#000` in shadows/masks/mixes. | Accept for shadows/masks. Do not treat these as active semantic colors. |
-| P2 | More accent chip previews are literals. | Accept as previews. Consider accent metadata helper only if accent management grows. |
-
-## Cross-scope typography audit notes
-
-Status: **Improving but not final**
-
-Good:
-
-- shared components own many recurring row/card/menu/button labels
-- food rows, mini stats, buttons, search, and composer shells carry their own typography
-
-Watch items:
-
-| Severity | Finding | Recommendation |
-|---|---|---|
-| P1 | Today hero/guidance typography remains local. | Accept while Today-only. Extract shared hero/guidance typography only if reused in future completed screens. |
-| P1 | Onboarding question typography is local to onboarding system. | Accept inside onboarding. Do not copy into Profile/Projection. |
-| P1 | Recurring settings form labels/buttons are local. | Extract a shared settings form/segmented toggle primitive before reusing in Profile/Projection. |
-
-
-### History initial redesign audit
-
-Current source of truth:
-
-- `src/features/history/HistoryScreen.jsx`
-- `src/features/history/HistoryScreen.module.css`
-- `src/features/history/components/HistoryResultsDayCard.jsx`
-- `src/features/history/components/HistoryResultsDayCard.module.css`
-- `src/features/history/components/HistoryAdjustmentEditor.jsx`
-- `src/features/history/components/HistoryAdjustmentEditor.module.css`
-
-Status: **Initial redesign complete / user review pending**
-
-Good:
-
-- Range filtering remains owned by shared `DateRangeControls`.
-- Summary stats use shared `OverviewCard` and `MiniStatCard`.
-- Expanded food entries use shared `FoodEntryRow`.
-- Adjustment entry actions use shared `ActionMenu` / `AsyncIconActionButton`.
-- Adjustment editor uses shared `BottomComposer`, `ComposerActionBar`, `FormField`, and `MacroSplitPreview`.
-- History day-card styling moved out of global CSS and into the History module.
-- Results and expanded entries keep internal mobile scroll containment.
-
-Watch items:
-
-| Severity | Finding | Recommendation |
-|---|---|---|
-| P1 | History day-card header/macro scroller is screen-local. | Accept for now. Promote only if another completed screen needs date + count + macro chip summary cards. |
-| P1 | History overview mini-stat treatment uses local CSS variables. | Accept for now. If reused by Insights, create a named analytics/overview stat variant. |
-| P2 | History adjustment composer is History-specific but uses shared primitives. | Keep local calculation/copy. Do not fork composer shell or macro preview. |
-
-Strict rule:
-
-Do not move History adjustment math or loading into UI styling work. Future History polish must preserve existing range, sort, premium gating, expansion, deletion, and adjustment flows.
-
-## Recommended next refactor queue
-
-### P0 — Fix before expanding completed screens
-
-No new P0 implementation bug was found in completed scope after the macro split fix. The main P0 rule is preventive: do not let macro split, food row, composer, or search UI fork again.
-
-### P1 — Next focused maintainability passes
-
-1. **Mobile readiness regression pass**
-   - Candidate scope: Onboarding, Today, Quick Log, Meals, More, History, shared composers, shared food rows.
-   - Trigger: before starting Insights/Profile/Projection redesign.
-   - Goal: verify touch targets, keyboard behavior, safe areas, internal scroll, and tap-vs-drag behavior on real mobile-sized viewports.
-
-2. **Settings/action-list primitive**
-   - Candidate source: More menu rows and preference rows.
-   - Trigger: Profile/settings redesign.
-   - Goal: avoid copying More row styling into Profile.
-
-3. **Settings card + segmented control primitive**
-   - Candidate source: `RecurringTemplateSettingsCard`.
-   - Trigger: Profile or Projection needs similar settings controls.
-   - Goal: avoid multiple local segmented-toggle/card field systems.
-
-4. **Today hero metric primitive**
-   - Candidate source: `TodaySummaryHeroCard`.
-   - Trigger: another completed screen needs similar ring/metric hero UI.
-   - Goal: avoid duplicated Recharts ring/metric layout.
-
-5. **MiniStat utility variant**
-   - Candidate source: Meals overview neutral stat icons.
-   - Trigger: another completed screen needs neutral utility stats.
-   - Goal: replace CSS variable overrides with a named shared variant.
-
-### P2 — Watch only
-
-- Onboarding DateSelect/PrecisionSlider custom controls.
-- More accent preview literals.
-- dashboard chart fallback colors.
-- screen-specific section ordering and spacing.
-
-## Strict out-of-scope reminder
-
-Do not audit or redesign these as completed screens yet:
-
-- Insights
-- Profile
-- Projection simulator
-
-When those phases start, begin with `implementation-plan.md` and `redesign-standards.md`, then audit actual implementation before coding.
+History must not introduce a new visual card language, row density, typography scale, or mobile scroll behavior unless the difference is explicitly approved.

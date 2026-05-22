@@ -4,23 +4,87 @@ _Last updated: 2026-05-22_
 
 ## Purpose
 
-These standards define how completed screen redesign work must be evaluated and extended.
+These standards define how fitmacros screen redesign work must be evaluated, extended, and accepted.
 
-The redesign goal is maintainability and mobile readiness first, with visual polish built on top of a shared design system. A screen is not considered properly redesigned just because it looks better. It must also reduce duplicated UI logic, reduce local styling drift, and make future changes easier.
+The redesign goal is not just to make screens prettier. The goal is to make the app easier to maintain, stronger on mobile, and visually consistent by building from shared UI/components, centralized tokens, and the design language already approved in completed screens.
 
-## Active completed-screen audit scope
+## Completed-screen baseline
 
-Only these areas are considered completed/currently redesigned for audit purposes:
+Only these areas are the approved design-language baseline today:
 
 - Onboarding
 - Today
 - Quick Log
 - Meals
 - More menu
-- History
-- Shared composers and shared food/macro UI used by these screens
+- Shared composers
+- Shared food and macro UI
 
-Do not audit Insights, Profile, or Projection as completed screens yet.
+History, Insights, Profile, Projection simulator, and public pages are not completed redesigned screens yet.
+
+## Mandatory redesign workflow for a new screen
+
+A future screen redesign must follow this order. Skipping these steps is not allowed.
+
+### Step 1 — Read the implementation plan and completed-screen audit
+
+Before coding, the implementer must read:
+
+- `docs/redesign/implementation-plan.md`
+- `docs/redesign/completed-screens-shared-ui-audit.md`
+- `docs/redesign/redesign-standards.md`
+
+### Step 2 — Build a visual-language map from completed screens
+
+Before designing the new screen, map each required UI pattern to an approved completed-screen pattern.
+
+Required mapping categories:
+
+- screen shell and top spacing
+- section spacing and card rhythm
+- toolbar/filter treatment
+- summary/metric treatment
+- row/list treatment
+- macro/food treatment
+- empty/loading/error state treatment
+- action button placement
+- modal/composer behavior
+- mobile scroll and touch behavior
+- icon source, size, stroke, and color role
+- typography role
+
+If no completed pattern exists, document why a new local pattern is needed.
+
+### Step 3 — Choose shared components first
+
+The screen must reuse existing shared components where they match the product purpose. If a new pattern repeats an existing concept, extend the shared component or create a new shared primitive before making local screen CSS.
+
+### Step 4 — Keep screen CSS as composition only
+
+Screen CSS may own layout and section ordering. It must not recreate reusable card, button, input, food row, macro ring, menu row, composer, or toolbar styling.
+
+### Step 5 — Validate mobile first
+
+A screen is not complete until it works on phone-sized viewports with touch, internal scroll, keyboard changes, and safe areas.
+
+### Step 6 — User approval gates completion
+
+A screen is not considered complete just because implementation and tests pass. It is complete only after the user accepts that it matches the approved design language.
+
+## Visual-language continuity standard
+
+A redesigned screen must feel like it came from the same product as the completed screens.
+
+Rules:
+
+- Do not introduce a new card system if `Card`, `OverviewCard`, `LogSectionCard`, `MiniStatCard`, or another shared shell already fits.
+- Do not introduce a new row/list density if `FoodEntryRow`, `ActionMenu`, More rows, or existing log-section rows already define the rhythm.
+- Do not create new typography sizes for a role that already exists.
+- Do not introduce a new color family for decorative UI unless it is tokenized and intentionally role-based.
+- Do not use a different mobile scroll model from completed screens unless the product interaction is genuinely different.
+- Do not make a pending screen look more visually experimental than the already-approved completed screens.
+
+A redesign that is structurally clean but visually disconnected is not acceptable.
 
 ## Ownership hierarchy
 
@@ -90,19 +154,16 @@ Rules:
 
 ### 3a. Shared icon registry
 
-Owns approved Lucide icon choices for completed redesigned scope:
-
-- `src/components/ui/appIcons.js` is the completed-scope icon registry.
-- Completed screens and shared primitives should import approved icons from `appIcons` instead of importing directly from `lucide-react`.
-- Icon entries should use semantic product names, not only raw Lucide names. Example: `appIcons.more.theme`, `appIcons.dashboard.eaten`, `appIcons.templates.weeklyEdits`.
-- The registry should include only icons currently approved or actively used. Do not bulk-import unused icon packs.
+`src/components/ui/appIcons.js` owns approved Lucide icon choices.
 
 Rules:
 
-- Do not change visible icons by accident while migrating imports. A registry migration must be UI-neutral unless the user explicitly asks to change the icon.
-- If two files use the same concept with different icons, resolve it in the registry/audit instead of adding a third local import.
-- Do not migrate pending screens as part of completed-screen cleanup unless the icon lives in shared app shell/navigation code.
-- Icon size, stroke width, and color still belong to the consuming shared component or token system. The registry owns icon identity only.
+- App source files should import icons from `appIcons`, not directly from `lucide-react`.
+- Icon entries should use semantic product names, such as `appIcons.more.theme`, `appIcons.dashboard.eaten`, and `appIcons.templates.weeklyEdits`.
+- The registry owns icon identity only.
+- Icon size, stroke width, and color belong to the consuming shared component or token system.
+- Do not change visible icons while doing registry cleanup unless the user explicitly approves the identity change.
+- Duplicate icons should be judged visually and semantically. Intentional reuse is acceptable for identical actions, but different concepts in the same surface should not share confusingly similar icons.
 
 ### 4. Feature shared components
 
@@ -142,7 +203,7 @@ Rules:
 
 A pattern should usually be promoted to shared UI when at least one of these is true:
 
-1. It appears in two completed redesigned screens.
+1. It appears in two approved redesigned screens.
 2. The user has explicitly said it should be shared.
 3. It is a mobile shell behavior such as internal scrolling, drag, safe-area, keyboard stability, or hit-area sizing.
 4. It is a food/macro/composer pattern that will predictably appear across Today, Quick Log, Meals, and History.
@@ -239,31 +300,13 @@ Inline styles should not be used for static colors, typography, spacing, or reus
 
 Use these labels in redesign audits:
 
-- **P0 — Fix before expanding redesign:** confirmed shared drift or mobile-readiness problem in completed scope.
-- **P1 — Fix in next focused pass:** maintainability gap that is safe but likely to cause drift.
-- **P2 — Watch / refactor only when reused:** local implementation is acceptable now but should not be copied.
-- **Out of scope:** belongs to Insights, Profile, Projection, public pages, or business logic.
+- **P0** — likely to break functionality, mobile usability, accessibility, or shared source-of-truth ownership.
+- **P1** — high-value maintainability/mobile gap that should be fixed before expanding redesign work.
+- **P2** — acceptable local implementation for now, but must not be copied elsewhere.
+- **P3** — optional polish or documentation-only observation.
 
-## Validation standard
+## Failed-redesign learning
 
-For documentation-only updates:
+A redesign attempt can fail even if it improves code structure. The History redesign attempt showed that structure alone is not enough.
 
-```bash
-npm run lint
-npm run build
-node ./scripts/check-generated-artifacts.mjs
-```
-
-For UI/code updates touching completed screens:
-
-```bash
-npm run lint
-npm run build
-npm run test -- <relevant test files>
-node ./scripts/check-generated-artifacts.mjs
-node ./scripts/check-style-ownership.mjs
-node ./scripts/check-typography-guardrails.mjs
-node ./scripts/check-typography-contrast.mjs
-```
-
-Run full `npm run test` when scope is broad enough and the environment can complete it within the available time.
+Future redesigns must prove visual continuity by showing how each major screen section maps to completed-screen patterns before implementation. If a screen introduces a visibly different rhythm, density, card language, or row system, it must be considered a design-standard failure unless explicitly approved.

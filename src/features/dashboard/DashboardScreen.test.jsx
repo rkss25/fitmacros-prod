@@ -455,14 +455,14 @@ describe('DashboardScreen', () => {
     expect(quickLogSource).toContain('LOG_SECTION_FOOD_ROW_ACTION_WIDTH');
   });
 
-  it('keeps calorie over-state value neutral while only the label uses the soft overage color', () => {
+  it('keeps calorie over-state value neutral while the label matches the overage ring color', () => {
     const source = readFileSync(
       'src/features/dashboard/components/TodaySummaryHeroCard.module.css',
       'utf8'
     );
 
     expect(source).toContain(".calorieRingCenter[data-state='over'] .calorieLabel");
-    expect(source).toContain('color: var(--dashboard-overage-text');
+    expect(source).toContain('color: var(--dashboard-overage, #f87171);');
     expect(source).toContain('font-weight: var(--font-weight-semibold);');
     expect(source).not.toContain(".calorieRingCenter[data-state='over'] .calorieValue");
   });

@@ -127,7 +127,7 @@
 }
 
 .calorieRingCenter[data-state='over'] .calorieLabel {
-  color: var(--dashboard-overage-text, color-mix(in srgb, var(--dashboard-overage, #f87171) 76%, white 24%));
+  color: var(--dashboard-overage, #f87171);
   font-weight: var(--font-weight-semibold);
 }
 
