@@ -1,7 +1,7 @@
 export const MACRO_SPLIT_COLORS = {
-  protein: '#60A5FA',
-  carbs: '#58B368',
-  fat: '#F5C542',
+  protein: 'var(--macro-protein)',
+  carbs: 'var(--macro-carbs)',
+  fat: 'var(--macro-fat)',
 };
 
 export const MACRO_SPLIT_CONFIG = [
