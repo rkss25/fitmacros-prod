@@ -26,7 +26,7 @@
 
 .statCard {
   --mini-stat-icon-color: var(--type-color-control-muted);
-  --mini-stat-icon-size: 15px;
+  --mini-stat-icon-size: 13px;
   --mini-stat-icon-stroke-width: 2.85;
   --mini-stat-kcal-icon-color: var(--type-color-control-muted);
   border: none !important;
