@@ -1,0 +1,751 @@
+import { useEffect, useMemo, useState } from 'react';
+
+import AdSlot from '../../components/ads/AdSlot';
+import BottomComposer from '../../components/ui/BottomComposer';
+import ComposerActionBar from '../../components/ui/ComposerActionBar';
+import MealComposerForm from '../../components/ui/MealComposerForm';
+import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
+import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
+import {
+  pageLayoutStyle,
+  sectionsLayoutStyle,
+  stickyStackLayoutStyle,
+} from '../../components/layout/screenLayout';
+import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
+import { ENTRY_SOURCE_TYPES } from '../../domain/dailyLogs';
+import { buildTemplateMutationInput } from '../../domain/templates';
+import { featureKeys } from '../../domain/features';
+import { useAuthUser } from '../../stores/authStore.selectors';
+import {
+  useFeatureAccess,
+  useFeatureAllowed,
+  useUsageState,
+} from '../../stores/billingStore.selectors';
+import {
+  useEntryLogging,
+  useLogFromTemplateAction,
+} from '../../stores/dailyLogStore.selectors';
+import {
+  selectTemplateError,
+  useAddTemplateAction,
+  useClearTemplateErrorAction,
+  useRemoveTemplateAction,
+  useSetTemplateFavoriteAction,
+  useTemplateDeleting,
+  useTemplateError,
+  useTemplateSaving,
+  useTemplates,
+  useTemplatesLoading,
+  useUpdateTemplateAction,
+} from '../../stores/templateStore.selectors';
+import {
+  useClearFeedbackAction,
+  useResolveFeedbackAction,
+  useShowFeedbackToastAction,
+} from '../../stores/uiStore.selectors';
+import { FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT } from '../../domain/features';
+import {
+  consumeTemplateManagementUsage,
+  getTemplateLibraryLimitPromptCopy,
+  getTemplateManagementLimitPromptCopy,
+  getTemplateManagementUsageState,
+} from '../../domain/templateUsageLimits';
+import RecurringTemplateSettingsCard from './components/RecurringTemplateSettingsCard';
+import TemplateLibraryOverviewCard from './components/TemplateLibraryOverviewCard';
+import TemplateLibrarySection from './components/TemplateLibrarySection';
+import {
+  buildRecurringFormFromTemplate,
+  buildRecurringPayloadFromForm,
+  createInitialRecurringForm,
+  getRecurringValidationError,
+  updateRecurringFormState,
+} from './lib/recurringTemplateConfig';
+import {
+  buildTemplateFormFromTemplate,
+  buildTemplateOverview,
+  calculateTemplateFormCalories,
+  filterOptions,
+  getTemplateCreatedAtTime,
+  getTemplateSaveSuccessMessage,
+  initialTemplateForm,
+  inlineErrorStyle,
+  templateCategoryOptions,
+} from './lib/templateLibraryScreen';
+
+export default function FoodLibraryScreen() {
+  const user = useAuthUser();
+  const templateAccess = useFeatureAccess(featureKeys.unlimitedTemplates);
+  const templates = useTemplates();
+  const templatesLoading = useTemplatesLoading();
+  const addTemplate = useAddTemplateAction();
+  const updateTemplate = useUpdateTemplateAction();
+  const removeTemplate = useRemoveTemplateAction();
+  const setTemplateFavorite = useSetTemplateFavoriteAction();
+  const logFromTemplate = useLogFromTemplateAction();
+  const entryLogging = useEntryLogging();
+  const templateSaving = useTemplateSaving();
+  const templateDeleting = useTemplateDeleting();
+  const templateError = useTemplateError();
+  const clearTemplateError = useClearTemplateErrorAction();
+
+  const resolveFeedback = useResolveFeedbackAction();
+  const showFeedbackToast = useShowFeedbackToastAction();
+  const clearFeedback = useClearFeedbackAction();
+
+  const [builderOpen, setBuilderOpen] = useState(false);
+  const [builderSubmitState, setBuilderSubmitState] = useState('idle');
+  const [recurringSubmitState, setRecurringSubmitState] = useState('idle');
+  const [menuActionTemplateId, setMenuActionTemplateId] = useState('');
+  const [menuActionState, setMenuActionState] = useState('idle');
+  const [menuActionKind, setMenuActionKind] = useState('idle');
+  const [editingTemplateId, setEditingTemplateId] = useState('');
+  const [overviewExpanded, setOverviewExpanded] = useState(true);
+  const [templatesExpanded, setTemplatesExpanded] = useState(true);
+  const [activeMenuTemplateId, setActiveMenuTemplateId] = useState('');
+  const [recurringTemplateId, setRecurringTemplateId] = useState('');
+  const [form, setForm] = useState(initialTemplateForm);
+  const [caloriesManuallyEdited, setCaloriesManuallyEdited] = useState(false);
+  const [logNowChecked, setLogNowChecked] = useState(false);
+  const [recurringForm, setRecurringForm] = useState(() =>
+    createInitialRecurringForm()
+  );
+  const [searchText, setSearchText] = useState('');
+  const [activeCategory, setActiveCategory] = useState('all');
+
+  const normalizedSearch = searchText.trim().toLowerCase();
+  const hasUnlimitedTemplates = templateAccess.allowed;
+  const hasAutoLogAccess = useFeatureAllowed(featureKeys.autoLog);
+  const { openPremiumPrompt, premiumPromptModal } = usePremiumPrompt('templates');
+  const [templateManagementUsage, setTemplateManagementUsage] = useState(() =>
+    getTemplateManagementUsageState()
+  );
+
+  const templateUsage = useUsageState(
+    featureKeys.unlimitedTemplates,
+    templates.length
+  );
+  const templateLimit = templateUsage.limit;
+  const atTemplateLimit = !templateUsage.hasCapacity;
+  const hasTemplateManagementCapacity = hasUnlimitedTemplates || templateManagementUsage.hasCapacity;
+
+  const allSortedTemplates = useMemo(() => {
+    return [...templates].sort((left, right) => {
+      const leftTime = getTemplateCreatedAtTime(left?.createdAt);
+      const rightTime = getTemplateCreatedAtTime(right?.createdAt);
+
+      if (leftTime !== rightTime) {
+        return rightTime - leftTime;
+      }
+
+      return String(left?.name || '').localeCompare(String(right?.name || ''));
+    });
+  }, [templates]);
+
+  const filteredTemplates = useMemo(() => {
+    return allSortedTemplates.filter((template) => {
+      const normalizedName = String(template?.name || '').toLowerCase();
+      const normalizedCategory = String(template?.category || '').toLowerCase();
+
+      if (activeCategory !== 'all' && normalizedCategory !== activeCategory) {
+        return false;
+      }
+
+      if (!normalizedSearch) {
+        return true;
+      }
+
+      return (
+        normalizedName.includes(normalizedSearch) ||
+        normalizedCategory.includes(normalizedSearch)
+      );
+    });
+  }, [activeCategory, allSortedTemplates, normalizedSearch]);
+
+  const editingTemplate = useMemo(
+    () =>
+      editingTemplateId
+        ? templates.find((template) => template.id === editingTemplateId) ||
+          null
+        : null,
+    [editingTemplateId, templates]
+  );
+
+  const computedBuilderCalories = useMemo(
+    () => calculateTemplateFormCalories(form),
+    [form]
+  );
+
+  useEffect(() => {
+    if (!builderOpen || caloriesManuallyEdited) {
+      return;
+    }
+
+    const nextCalories = String(computedBuilderCalories);
+
+    setForm((previous) => {
+      if (previous.kcal === nextCalories) {
+        return previous;
+      }
+
+      return {
+        ...previous,
+        kcal: nextCalories,
+      };
+    });
+  }, [builderOpen, caloriesManuallyEdited, computedBuilderCalories]);
+
+  const overview = useMemo(
+    () => buildTemplateOverview(allSortedTemplates),
+    [allSortedTemplates]
+  );
+
+  const isBuilderBusy = templateSaving || templateDeleting || entryLogging;
+  const backgroundDisabled = builderOpen;
+
+  function showError(text) {
+    showFeedbackToast({ variant: 'error', message: text });
+  }
+
+  function resetMenuActionState() {
+    setMenuActionTemplateId('');
+    setMenuActionKind('idle');
+    setMenuActionState('idle');
+  }
+
+  function finishMenuAction({ state, variant, message, delay = 320, afterReset }) {
+    setMenuActionState(state);
+    window.setTimeout(() => {
+      afterReset?.();
+      resetMenuActionState();
+      resolveFeedback({ variant, message });
+    }, delay);
+  }
+
+  function updateField(key, value) {
+    if (key === 'kcal') {
+      setCaloriesManuallyEdited(true);
+    }
+
+    setForm((previous) => ({ ...previous, [key]: value }));
+  }
+
+  function updateRecurringField(key, value) {
+    setRecurringForm((previous) =>
+      updateRecurringFormState(previous, key, value)
+    );
+  }
+
+  function resetBuilder() {
+    setForm(initialTemplateForm);
+    setCaloriesManuallyEdited(false);
+    setEditingTemplateId('');
+    setLogNowChecked(false);
+  }
+
+  function closeRecurringSettings() {
+    setRecurringTemplateId('');
+    setRecurringForm(createInitialRecurringForm());
+    setRecurringSubmitState('idle');
+  }
+
+  function openBuilderForCreate() {
+    if (atTemplateLimit) {
+      openPremiumPrompt(
+        featureKeys.unlimitedTemplates,
+        getTemplateLibraryLimitPromptCopy(templateLimit)
+      );
+      return;
+    }
+
+    resetBuilder();
+    closeRecurringSettings();
+    setActiveMenuTemplateId('');
+    clearFeedback();
+    clearTemplateError();
+    setBuilderOpen(true);
+  }
+
+  function openBuilderForEdit(template) {
+    if (!template) {
+      return;
+    }
+
+    if (!hasTemplateManagementCapacity) {
+      openPremiumPrompt(
+        featureKeys.unlimitedTemplates,
+        getTemplateManagementLimitPromptCopy(
+          FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT
+        )
+      );
+      return;
+    }
+
+    setForm(buildTemplateFormFromTemplate(template));
+    setCaloriesManuallyEdited(true);
+    setEditingTemplateId(template.id);
+    closeRecurringSettings();
+    setActiveMenuTemplateId('');
+    clearFeedback();
+    clearTemplateError();
+    setBuilderOpen(true);
+  }
+
+  function closeBuilder() {
+    resetBuilder();
+    clearFeedback();
+    setBuilderSubmitState('idle');
+    setBuilderOpen(false);
+  }
+
+  async function handleCreateOrUpdate() {
+    clearFeedback();
+
+    if (!editingTemplateId && atTemplateLimit) {
+      openPremiumPrompt(
+        featureKeys.unlimitedTemplates,
+        getTemplateLibraryLimitPromptCopy(templateLimit)
+      );
+      return;
+    }
+
+    if (
+      !form.name.trim() ||
+      form.proteinG === '' ||
+      form.carbsG === '' ||
+      form.fatG === '' ||
+      form.kcal === ''
+    ) {
+      showError(
+        'Complete the meal name, calories, protein, carbs, and fats before saving this template.'
+      );
+      return;
+    }
+
+    const payload = buildTemplateMutationInput(editingTemplate || {}, {
+      name: form.name.trim(),
+      category: form.category,
+      foodIconId: form.foodIconId || '',
+      defaultServings: Number(form.defaultServings || 1),
+      proteinG: Number(form.proteinG || 0),
+      carbsG: Number(form.carbsG || 0),
+      fatG: Number(form.fatG || 0),
+      kcal: Number(form.kcal || 0),
+      recurringLog: editingTemplate?.recurringLog || undefined,
+    });
+
+    const isEditing = Boolean(editingTemplateId);
+
+    setBuilderSubmitState('loading');
+
+    const saved = isEditing
+      ? await updateTemplate(user?.uid, editingTemplateId, payload)
+      : await addTemplate(user?.uid, payload);
+
+    if (!saved) {
+      setBuilderSubmitState('idle');
+      resolveFeedback({
+        variant: 'error',
+        message:
+          selectTemplateError() ||
+          'Unable to save this template right now. Please try again.',
+      });
+      return;
+    }
+
+    if (logNowChecked) {
+      const createdEntry = await logFromTemplate(
+        user?.uid,
+        saved,
+        Number(saved.defaultServings || 1),
+        undefined,
+        {
+          source: ENTRY_SOURCE_TYPES.MANUAL,
+        }
+      );
+
+      if (!createdEntry) {
+        setBuilderSubmitState('idle');
+        resolveFeedback({
+          variant: 'error',
+          message: isEditing
+            ? 'Template saved, but logging it now failed.'
+            : 'Template created, but logging it now failed.',
+        });
+        return;
+      }
+    }
+
+    if (isEditing && !hasUnlimitedTemplates) {
+      setTemplateManagementUsage(consumeTemplateManagementUsage());
+    }
+
+    setBuilderSubmitState('success');
+    window.setTimeout(() => {
+      resetBuilder();
+      setBuilderOpen(false);
+      setBuilderSubmitState('idle');
+      resolveFeedback({
+        variant: 'success',
+        message: getTemplateSaveSuccessMessage({ isEditing, logNowChecked }),
+      });
+    }, 340);
+  }
+
+  async function handleTemplateLog(template) {
+    if (!template?.id) {
+      return;
+    }
+
+    setActiveMenuTemplateId('');
+    setMenuActionTemplateId(template.id);
+    setMenuActionKind('log');
+    setMenuActionState('loading');
+
+    const created = await logFromTemplate(
+      user?.uid,
+      template,
+      Number(template.defaultServings || 1),
+      undefined,
+      {
+        source: ENTRY_SOURCE_TYPES.MANUAL,
+      }
+    );
+
+    if (created) {
+      finishMenuAction({
+        state: 'success',
+        variant: 'success',
+        message: 'Food logged',
+      });
+      return;
+    }
+
+    finishMenuAction({
+      state: 'error',
+      variant: 'error',
+      message: 'Log failed',
+    });
+  }
+
+  const deleteAction = useDeferredRemovalAction({
+    items: filteredTemplates,
+    getKey: (item) => item?.id,
+  });
+
+  async function handleFavoriteToggle(template, options = {}) {
+    clearFeedback();
+    setActiveMenuTemplateId('');
+
+    if (!template?.id) {
+      return;
+    }
+
+    const { animateMenu = true } = options;
+    const nextFavorite = template.favorite !== true;
+
+    if (animateMenu) {
+      setMenuActionTemplateId(template.id);
+      setMenuActionKind('favorite');
+      setMenuActionState('loading');
+    }
+
+    const updated = await setTemplateFavorite(
+      user?.uid,
+      template.id,
+      nextFavorite
+    );
+
+    if (!updated) {
+      const message =
+        selectTemplateError() ||
+        'Unable to update this favorite right now. Please try again.';
+
+      if (animateMenu) {
+        finishMenuAction({
+          state: 'error',
+          variant: 'error',
+          message,
+        });
+        return;
+      }
+
+      resolveFeedback({ variant: 'error', message });
+      return;
+    }
+
+    if (animateMenu) {
+      finishMenuAction({
+        state: 'success',
+        variant: 'success',
+        message: nextFavorite ? 'Added to Favorites' : 'Removed from Favorites',
+        delay: 260,
+      });
+      return;
+    }
+
+    resolveFeedback({
+      variant: 'success',
+      message: nextFavorite ? 'Added to Favorites' : 'Removed from Favorites',
+    });
+  }
+
+  async function handleDelete(templateId, index) {
+    clearFeedback();
+    setActiveMenuTemplateId('');
+
+    if (recurringTemplateId === templateId) {
+      closeRecurringSettings();
+    }
+
+    if (editingTemplateId === templateId) {
+      closeBuilder();
+    }
+
+    if (!hasTemplateManagementCapacity) {
+      openPremiumPrompt(
+        featureKeys.unlimitedTemplates,
+        getTemplateManagementLimitPromptCopy(
+          FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT
+        )
+      );
+      return;
+    }
+
+    const template = filteredTemplates[index];
+    const started = deleteAction.begin(template, index);
+    if (!started) {
+      return;
+    }
+
+    setMenuActionTemplateId(templateId);
+    setMenuActionKind('delete');
+    setMenuActionState('loading');
+
+    const removed = await removeTemplate(user?.uid, templateId);
+
+    if (!removed) {
+      finishMenuAction({
+        state: 'error',
+        variant: 'error',
+        message:
+          selectTemplateError() ||
+          'Unable to remove this template right now. Please try again.',
+        afterReset: deleteAction.fail,
+      });
+      return;
+    }
+
+    if (!hasUnlimitedTemplates) {
+      setTemplateManagementUsage(consumeTemplateManagementUsage());
+    }
+
+    setMenuActionState('success');
+    deleteAction.succeed(() => {
+      resetMenuActionState();
+      resolveFeedback({
+        variant: 'success',
+        message: 'Template deleted',
+      });
+    });
+  }
+
+  function openRecurringSettings(template) {
+    setActiveMenuTemplateId('');
+
+    if (!template) {
+      return;
+    }
+
+    if (!hasAutoLogAccess) {
+      openPremiumPrompt(featureKeys.autoLog);
+      return;
+    }
+
+    setRecurringTemplateId(template.id);
+    setRecurringForm(buildRecurringFormFromTemplate(template));
+  }
+
+  async function handleRecurringSave(template) {
+    if (!template) {
+      return;
+    }
+
+    clearFeedback();
+
+    const validationMessage = getRecurringValidationError(recurringForm);
+
+    if (validationMessage) {
+      showError(validationMessage);
+      return;
+    }
+
+    const recurringLog = buildRecurringPayloadFromForm(recurringForm);
+
+    setRecurringSubmitState('loading');
+
+    const updated = await updateTemplate(
+      user?.uid,
+      template.id,
+      buildTemplateMutationInput(template, { recurringLog })
+    );
+
+    if (!updated) {
+      setRecurringSubmitState('idle');
+      resolveFeedback({
+        variant: 'error',
+        message:
+          selectTemplateError() ||
+          'Unable to save recurring setup right now. Please try again.',
+      });
+      return;
+    }
+
+    setRecurringSubmitState('success');
+    window.setTimeout(() => {
+      closeRecurringSettings();
+      resolveFeedback({
+      variant: 'success',
+      message: recurringLog.enabled
+        ? 'Recurring setup saved. fitmacros will include this meal in auto-log whenever the saved schedule is due.'
+        : 'Recurring setup disabled for this template.',
+      });
+    }, 340);
+  }
+
+  return (
+    <section style={pageLayoutStyle}>
+      <div style={stickyStackLayoutStyle}>
+        <SearchFilterQuickAddHeader
+          searchPlaceholder="Search templates"
+          searchValue={searchText}
+          onSearchChange={setSearchText}
+          filterOptions={filterOptions}
+          activeFilter={activeCategory}
+          onFilterChange={setActiveCategory}
+          onQuickAdd={openBuilderForCreate}
+          quickAddDisabled={builderOpen}
+        />
+      </div>
+
+      <div style={sectionsLayoutStyle}>
+        <TemplateLibraryOverviewCard
+          templateCount={allSortedTemplates.length}
+          templateLimit={templateLimit}
+          hasUnlimitedTemplates={hasUnlimitedTemplates}
+          templateManagementUsage={templateManagementUsage}
+          overview={overview}
+          expanded={overviewExpanded}
+          onToggle={() => setOverviewExpanded((current) => !current)}
+        />
+
+        <AdSlot placementKey="templatesMain" />
+
+        <TemplateLibrarySection
+          templates={deleteAction.visibleItems}
+          templatesExpanded={templatesExpanded}
+          onToggleExpanded={() => setTemplatesExpanded((current) => !current)}
+          disabled={backgroundDisabled}
+          loading={templatesLoading && !filteredTemplates.length}
+          recurringTemplateId={recurringTemplateId}
+          activeMenuTemplateId={activeMenuTemplateId}
+          onMenuTemplateChange={setActiveMenuTemplateId}
+          hasAutoLogAccess={hasAutoLogAccess}
+          menuActionTemplateId={menuActionTemplateId}
+          menuActionState={menuActionState}
+          menuActionKind={menuActionKind}
+          onLog={handleTemplateLog}
+          onFavorite={handleFavoriteToggle}
+          onEdit={openBuilderForEdit}
+          onSettings={openRecurringSettings}
+          onDelete={handleDelete}
+        />
+      </div>
+
+      {premiumPromptModal}
+
+      {recurringTemplateId ? (
+        <BottomComposer
+          open={Boolean(recurringTemplateId)}
+          onClose={closeRecurringSettings}
+          title="Auto-log"
+          subtitle="Store a recurring schedule for this template."
+          width="460px"
+          variant="config"
+          surface="card"
+          showCloseButton={false}
+          initialFocusTarget="container"
+          footer={
+            <ComposerActionBar
+              onCancel={closeRecurringSettings}
+              onConfirm={() => handleRecurringSave(templates.find((template) => template.id === recurringTemplateId))}
+              cancelTitle="Cancel"
+              confirmTitle="Save setup"
+              loadingTitle="Saving…"
+              successTitle="Saved"
+              disabled={templateSaving}
+              confirmState={recurringSubmitState}
+            />
+          }
+        >
+          <RecurringTemplateSettingsCard
+            template={templates.find((template) => template.id === recurringTemplateId) || { name: 'template' }}
+            form={recurringForm}
+            onFieldChange={updateRecurringField}
+            disabled={templateSaving}
+          />
+        </BottomComposer>
+      ) : null}
+
+      {builderOpen ? (
+        <BottomComposer
+          open={builderOpen}
+          onClose={closeBuilder}
+          title={editingTemplateId ? 'Edit template' : 'Quick add'}
+          subtitle={editingTemplateId ? 'Update this reusable template.' : 'Quick add creates a reusable template. Turn on Log this now to add it today too.'}
+          width="460px"
+          surface="card"
+          showCloseButton={false}
+          closeOnBackdrop={false}
+          footer={
+            <ComposerActionBar
+              onCancel={closeBuilder}
+              onConfirm={handleCreateOrUpdate}
+              cancelTitle="Cancel"
+              confirmTitle={editingTemplateId ? 'Save changes' : 'Save template'}
+              loadingTitle="Saving…"
+              successTitle="Saved"
+              disabled={isBuilderBusy}
+              confirmState={builderSubmitState}
+            />
+          }
+        >
+          {templateError ? (
+            <div style={inlineErrorStyle}>{templateError}</div>
+          ) : null}
+
+          <MealComposerForm
+            form={form}
+            onFieldChange={updateField}
+            categoryOptions={templateCategoryOptions}
+            onCancel={closeBuilder}
+            onSave={handleCreateOrUpdate}
+            disabled={isBuilderBusy}
+            submitState={builderSubmitState}
+            saveTitle={editingTemplateId ? 'Save changes' : 'Save template'}
+            savingTitle={editingTemplateId ? 'Saving…' : 'Saving…'}
+            successTitle="Saved"
+            recommendedCalories={computedBuilderCalories}
+            showLogNow
+            logNowChecked={logNowChecked}
+            onToggleLogNow={setLogNowChecked}
+            logNowInfoText="Enable this to log this meal now."
+            description=""
+            showActionBar={false}
+          />
+        </BottomComposer>
+      ) : null}
+    </section>
+  );
+}
+
+// FILE: /src/features/templates/FoodLibraryScreen.jsx
