@@ -230,7 +230,7 @@ export default function TodaySummaryHeroCard({
 
       <div className={styles.energyRow}>
         <SideMetric
-          icon={appIcons.dashboard.burned}
+          icon={appIcons.dashboard.eaten}
           iconClassName={styles.eatenIcon}
           label="Eaten"
           value={loggedCalories}
@@ -264,7 +264,7 @@ export default function TodaySummaryHeroCard({
         </div>
 
         <SideMetric
-          icon={appIcons.dashboard.eaten}
+          icon={appIcons.dashboard.burned}
           iconClassName={styles.burnedIcon}
           label="Burned"
           value={burnedCalories}

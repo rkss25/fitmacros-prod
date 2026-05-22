@@ -17,11 +17,11 @@ Audited as completed/current redesigned scope:
 - Quick Log
 - Meals
 - More menu
+- History
 - Shared composers and shared food/macro UI used by those screens
 
 Not audited as completed:
 
-- History
 - Insights
 - Profile
 - Projection simulator
@@ -54,7 +54,7 @@ Mobile readiness is the highest-priority audit lens for completed screens. The c
 - overlay and composer usability on real phones
 - instant active-state feedback for navigation controls
 
-Current result: **Good after recent fixes, with continued watch items.**
+Current result: **Good after recent fixes, with continued watch items.** History has now entered completed-scope audit after the initial redesign pass.
 
 Recent mobile-readiness fixes now considered part of the completed baseline:
 
@@ -65,6 +65,7 @@ Recent mobile-readiness fixes now considered part of the completed baseline:
 - Onboarding date reel uses pointer/wheel normalization to avoid touch misses and trackpad overscroll.
 - Shared `ScrollDownIndicator` keeps a small visible surface with a normal icon-button-sized hit target.
 - Bottom navigation active icon color now changes instantly instead of animating SVG stroke color.
+- History results and expanded entry lists now use internal mobile scroll containment instead of global scroll-reveal overrides.
 
 Strict rule: future mobile fixes must be applied at the shared shell/component layer first. Screen-level mobile patches are allowed only when the behavior is truly screen-specific.
 
@@ -109,6 +110,7 @@ Used in completed scope by:
 - Quick Add composer
 - Meals create/edit composers
 - Food icon picker composer
+- History adjustment composer
 
 Also used elsewhere outside completed scope.
 
@@ -140,6 +142,7 @@ Used in completed scope by:
 - Today meal cards
 - Quick Log sections
 - Meals template sections
+- History expanded entries
 
 Status: **Good shared ownership**
 
@@ -166,6 +169,7 @@ Used in completed scope by:
 
 - composer food summary
 - food details popup
+- History adjustment composer
 
 Status: **Good shared ownership after latest correction**
 
@@ -531,6 +535,42 @@ Watch items:
 | P1 | Onboarding question typography is local to onboarding system. | Accept inside onboarding. Do not copy into Profile/Projection. |
 | P1 | Recurring settings form labels/buttons are local. | Extract a shared settings form/segmented toggle primitive before reusing in Profile/Projection. |
 
+
+### History initial redesign audit
+
+Current source of truth:
+
+- `src/features/history/HistoryScreen.jsx`
+- `src/features/history/HistoryScreen.module.css`
+- `src/features/history/components/HistoryResultsDayCard.jsx`
+- `src/features/history/components/HistoryResultsDayCard.module.css`
+- `src/features/history/components/HistoryAdjustmentEditor.jsx`
+- `src/features/history/components/HistoryAdjustmentEditor.module.css`
+
+Status: **Initial redesign complete / user review pending**
+
+Good:
+
+- Range filtering remains owned by shared `DateRangeControls`.
+- Summary stats use shared `OverviewCard` and `MiniStatCard`.
+- Expanded food entries use shared `FoodEntryRow`.
+- Adjustment entry actions use shared `ActionMenu` / `AsyncIconActionButton`.
+- Adjustment editor uses shared `BottomComposer`, `ComposerActionBar`, `FormField`, and `MacroSplitPreview`.
+- History day-card styling moved out of global CSS and into the History module.
+- Results and expanded entries keep internal mobile scroll containment.
+
+Watch items:
+
+| Severity | Finding | Recommendation |
+|---|---|---|
+| P1 | History day-card header/macro scroller is screen-local. | Accept for now. Promote only if another completed screen needs date + count + macro chip summary cards. |
+| P1 | History overview mini-stat treatment uses local CSS variables. | Accept for now. If reused by Insights, create a named analytics/overview stat variant. |
+| P2 | History adjustment composer is History-specific but uses shared primitives. | Keep local calculation/copy. Do not fork composer shell or macro preview. |
+
+Strict rule:
+
+Do not move History adjustment math or loading into UI styling work. Future History polish must preserve existing range, sort, premium gating, expansion, deletion, and adjustment flows.
+
 ## Recommended next refactor queue
 
 ### P0 — Fix before expanding completed screens
@@ -540,8 +580,8 @@ No new P0 implementation bug was found in completed scope after the macro split 
 ### P1 — Next focused maintainability passes
 
 1. **Mobile readiness regression pass**
-   - Candidate scope: Onboarding, Today, Quick Log, Meals, More, shared composers, shared food rows.
-   - Trigger: before starting History/Insights/Profile/Projection redesign.
+   - Candidate scope: Onboarding, Today, Quick Log, Meals, More, History, shared composers, shared food rows.
+   - Trigger: before starting Insights/Profile/Projection redesign.
    - Goal: verify touch targets, keyboard behavior, safe areas, internal scroll, and tap-vs-drag behavior on real mobile-sized viewports.
 
 2. **Settings/action-list primitive**
@@ -575,7 +615,6 @@ No new P0 implementation bug was found in completed scope after the macro split 
 
 Do not audit or redesign these as completed screens yet:
 
-- History
 - Insights
 - Profile
 - Projection simulator

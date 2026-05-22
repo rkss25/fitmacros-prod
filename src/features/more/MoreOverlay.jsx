@@ -323,7 +323,7 @@ export default function MoreOverlay() {
             <MenuRow icon={<appIcons.more.careers {...rowIconProps} />} label="Careers" onClick={() => navigateToMoreScreen('careers')} />
             <MenuRow icon={<appIcons.more.terms {...rowIconProps} />} label="Terms of Service" onClick={() => navigateToMoreScreen('terms')} />
             <MenuRow icon={<appIcons.more.privacy {...rowIconProps} />} label="Privacy Policy" onClick={() => navigateToMoreScreen('privacy')} />
-            <MenuRow icon={<appIcons.more.privacy {...rowIconProps} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
+            <MenuRow icon={<appIcons.more.cookies {...rowIconProps} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
             <MenuRow icon={<appIcons.more.deleteAccount {...rowIconProps} />} label="Delete Account" onClick={() => navigateToMoreScreen('delete-account')} />
             <PreferenceMenuRow icon={<appIcons.more.theme {...rowIconProps} />} label="Theme">
               {themeOptions.map((option) => {

@@ -17,9 +17,10 @@ Only these areas are considered completed/currently redesigned for audit purpose
 - Quick Log
 - Meals
 - More menu
+- History
 - Shared composers and shared food/macro UI used by these screens
 
-Do not audit History, Insights, Profile, or Projection as completed screens yet.
+Do not audit Insights, Profile, or Projection as completed screens yet.
 
 ## Ownership hierarchy
 
@@ -241,7 +242,7 @@ Use these labels in redesign audits:
 - **P0 — Fix before expanding redesign:** confirmed shared drift or mobile-readiness problem in completed scope.
 - **P1 — Fix in next focused pass:** maintainability gap that is safe but likely to cause drift.
 - **P2 — Watch / refactor only when reused:** local implementation is acceptable now but should not be copied.
-- **Out of scope:** belongs to History, Insights, Profile, Projection, public pages, or business logic.
+- **Out of scope:** belongs to Insights, Profile, Projection, public pages, or business logic.
 
 ## Validation standard
 

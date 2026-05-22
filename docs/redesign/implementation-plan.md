@@ -50,13 +50,13 @@ The following areas are the only completed/currently redesigned scope for shared
 - Quick Log
 - Meals
 - More menu
+- History
 - Shared composers and shared food/macro UI used by the completed screens
 
 ## Explicitly not completed yet
 
 The following screens must not be treated as completed redesigns and must not be audited as completed until their redesign phase starts:
 
-- History
 - Insights
 - Profile
 - Projection simulator
@@ -242,9 +242,31 @@ Keep onboarding visually strong and mobile-first while using shared buttons, ico
 
 ### Status
 
-Pending.
+Initial redesign pass complete; user visual review pending.
 
-History must not be audited as completed yet. It may use shared food/composer/date controls, but a full redesign audit should wait until its phase starts.
+### Goal
+
+Bring History into the shared redesign system without changing history loading, range filtering, sorting, adjustment, delete, or premium-gating behavior.
+
+### Current shared ownership
+
+- `DateRangeControls` owns range tabs/custom range UI.
+- `OverviewCard` and `MiniStatCard` own the summary metric shell.
+- `FoodEntryRow` owns expanded entry rows.
+- `BottomComposer`, `ComposerActionBar`, `FormField`, and `MacroSplitPreview` own adjustment composer structure.
+- `AsyncIconActionButton` and `ActionMenu` own delete/action feedback.
+- `appIcons` owns icon identity, including the status icon dedupe.
+
+### Known local ownership to monitor
+
+- History day-card composition is History-local because the exact date/macro scroller/card header is not yet reused elsewhere. Do not copy it into another screen; promote it first if reused.
+- History overview still composes generic mini stats. If this pattern repeats, consider a named history/analytics stat variant rather than local overrides.
+
+### Guardrails
+
+- Do not change history data loading, day sorting, range filtering, adjustment calculation, premium gating, or delete behavior during visual work.
+- Keep expanded entry lists internally scrollable and touch-safe.
+- Keep adjustment editing inside the shared composer shell.
 
 ## Phase 8 — Insights redesign
 

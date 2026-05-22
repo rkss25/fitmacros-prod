@@ -35,7 +35,7 @@ The following screens must not be treated as completed redesigns and must not be
 
 | Area | Status | Notes |
 |---|---|---|
-| History | Pending redesign | May use shared food/composer/date controls, but its screen redesign is not complete. |
+| History | Initial redesign complete / user review | Now uses module-owned day card styling, shared food rows, shared composer shell, shared FormField inputs, shared date range controls, and internal mobile scroll containment. |
 | Insights | Pending redesign | Needs future shared chart/card primitives before visual changes expand. |
 | Profile | Pending redesign | Functional profile sections exist, but full settings/form redesign is not complete. |
 | Projection simulator | Pending redesign | Keep calculation logic isolated; future redesign should focus on shared forms/cards/results. |
@@ -46,7 +46,7 @@ The following screens must not be treated as completed redesigns and must not be
 1. Treat mobile readiness as the first completion gate for completed screens. Touch reliability, keyboard stability, scroll containment, safe-area behavior, and hit targets are not optional polish.
 2. Preserve the completed-screen shared UI source of truth.
 3. Fix P0/P1 mobile or shared-ownership gaps from `completed-screens-shared-ui-audit.md` before starting new broad screen redesign work.
-4. Do not audit or redesign History, Insights, Profile, or Projection as completed screens yet.
+4. Do not audit or redesign Insights, Profile, or Projection as completed screens yet.
 5. Keep icons, color, typography, modal, food row, macro, and composer behavior centralized.
 
 ## Recently resolved drift examples
@@ -56,6 +56,7 @@ The following screens must not be treated as completed redesigns and must not be
 - Food rows use shared drag-to-reveal behavior and stay within the approved two-row layout.
 - Scroll-down indicator styling is owned by the shared `ScrollDownIndicator`.
 - Completed-scope Lucide icons now route through `src/components/ui/appIcons.js` instead of direct screen-level Lucide imports, making icon replacement/deduping easier without changing UI output.
+- History day cards now own their screen-specific composition in CSS modules instead of global history classes, while food rows and adjustment composer use shared primitives.
 - Composer drag/resize/scroll containment is owned by `BottomComposer`.
 
 ## Documentation rule

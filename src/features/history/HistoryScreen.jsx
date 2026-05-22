@@ -164,7 +164,7 @@ export default function HistoryScreen() {
       </div>
 
       <div className={styles.sections}>
-        <OverviewCard>
+        <OverviewCard className={styles.overviewCard} minItemWidth={118}>
           <MiniStatCard
             icon={appIcons.history.calories}
             label="Total Kcal"
