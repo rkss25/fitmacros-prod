@@ -9,6 +9,53 @@
   gap: var(--space-2);
 }
 
+.fieldBlock {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fieldLabel {
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-medium);
+  color: var(--type-color-helper);
+}
+
+
+.control {
+  min-height: 36px;
+  height: 36px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--divider);
+  background: var(--surface-strong);
+  box-shadow: none;
+  color: var(--type-color-control);
+  font-size: var(--type-size-control-input);
+  font-weight: var(--type-weight-control);
+  line-height: var(--line-height-tight);
+  font-family: inherit;
+  outline: none;
+}
+
+.control:focus {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--divider));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.control:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.fieldHelperText {
+  margin-top: 4px;
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-snug);
+  font-weight: var(--type-weight-helper);
+  color: var(--text-soft-ui);
+}
 
 .metaRow {
   display: flex;

@@ -157,8 +157,8 @@ export const appIcons = {
     fallback: Apple,
   },
   dashboard: {
-    eaten: Flame,
-    burned: Activity,
+    eaten: Activity,
+    burned: Flame,
     guidance: Sparkles,
     hero: {
       activity: Activity,

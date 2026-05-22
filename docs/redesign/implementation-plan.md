@@ -218,32 +218,31 @@ Complete / polish-only.
 
 ### Status
 
-Redesign pass delivered / user review pending. Do not mark accepted complete until the user confirms the visual result.
+Pending redo. A previous implementation attempt is not accepted as completed redesign.
 
 ### Goal
 
 Bring History into the shared redesign system without changing history loading, range filtering, sorting, adjustment, delete, or premium-gating behavior.
 
-### Applied pattern map
+### Mandatory pattern map before implementation
 
 | History need | Approved pattern to follow |
 |---|---|
 | Overall page rhythm | Today / Quick Log / Meals screen spacing, not a new card rhythm. |
-| Range controls | Existing shared `DateRangeControls`. |
-| Results section shell | `LogSectionCard` section language from Today/Quick Log/Meals. |
-| Day grouping | Food-row-adjacent density and `FoodEntryRow`-like surface; no separate new card language. |
+| Range controls | Existing shared date/range controls. |
+| Day grouping | Should feel related to Today/Quick Log food-log sections; no unrelated card language. |
 | Expanded entries | `FoodEntryRow` exactly. |
 | Adjustment composer | `BottomComposer`, shared form controls, and `MacroSplitPreview`. |
-| Summary stats | Existing `OverviewCard` and `MiniStatCard` treatment only. |
-| Empty/error/loading | Existing `InlineNotice`, `EmptyState`, and `SectionLoadingState`. |
-| Mobile behavior | Existing internal scroll containment patterns, safe spacing, and touch-target rules. |
+| Summary stats | Existing completed stat treatment only; do not create a new stat language. |
+| Empty/error/loading | Existing neutral card/notice treatment. |
+| Mobile behavior | Shared scroll containment and touch-target rules first. |
 | Icons | `appIcons`; utility icons neutral unless semantic. |
 
 ### Guardrails
 
 - Do not change history data loading, day sorting, range filtering, adjustment calculation, premium gating, or delete behavior during visual work.
 - Do not introduce a new visual language just because History has different data.
-- Do not mark History accepted complete until the user accepts the visual result.
+- Do not mark History complete until the user accepts the visual result.
 
 ## Phase 8 — Insights redesign
 

@@ -28,7 +28,6 @@ Only the following areas are currently approved redesigned scope:
 | More menu | Complete / polish-only | Overlay, preferred name, adaptive placement, drag edge, theme/accent rows, icon registry usage, and shared scroll indicator are implemented. |
 | Shared composers | Complete / maintain | `BottomComposer` owns modal/sheet sizing, drag, viewport containment, internal scroll, and scroll indicator usage. |
 | Shared food/macro UI | Complete / maintain | `FoodEntryRow`, `FoodEntryDetailsPopup`, `MacroSplitPreview`, and `macroSplit` tokenized colors are the current source of truth. |
-| History | Redesign pass delivered / user review pending | Uses shared range controls, `OverviewCard`, `MiniStatCard`, `LogSectionCard`, `FoodEntryRow`, `BottomComposer`, shared form controls, `MacroSplitPreview`, and `appIcons`. Behavior was not intentionally changed. |
 
 ## Not completed / not approved yet
 
@@ -36,6 +35,7 @@ The following areas must not be treated as completed redesigned screens:
 
 | Area | Status | Notes |
 |---|---|---|
+| History | Pending redesign redo | A first redesign attempt existed, but it was not visually aligned with the completed-screen design language. History must be redone only after mapping its UI to the approved patterns from Onboarding, Today, Quick Log, Meals, More, and composers. |
 | Insights | Pending redesign | Needs future shared chart/card/guidance primitives before visual changes expand. |
 | Profile | Pending redesign | Functional profile sections exist, but full settings/form redesign is not complete. |
 | Projection simulator | Pending redesign | Keep calculation logic isolated; future redesign should focus on shared forms/cards/results. |
@@ -47,7 +47,7 @@ The following areas must not be treated as completed redesigned screens:
 2. **Visual-language continuity is mandatory.** A new screen must look like it belongs to the completed app, not like a fresh unrelated redesign.
 3. **Shared UI ownership comes before screen-local styling.** If a pattern already exists in a completed screen, reuse or extend the shared component before creating local CSS.
 4. **Do not audit or redesign Insights, Profile, or Projection as completed screens yet.**
-5. **History remains review-gated.** Do not treat it as accepted completed scope until the user confirms the new pass visually belongs with the approved screens.
+5. **History must be redesigned from the approved pattern inventory, not from scratch.**
 6. Keep icons, color, typography, modal, food row, macro, composer, and mobile behavior centralized.
 
 ## Recently resolved drift examples

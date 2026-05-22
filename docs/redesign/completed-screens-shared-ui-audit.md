@@ -22,14 +22,14 @@ Only these areas are included:
 
 Explicitly excluded:
 
-- History (redesign pass delivered, user review pending)
+- History
 - Insights
 - Profile
 - Projection simulator
 - Public pages
 - Utility/account/premium/notifications screens
 
-History has a corrected redesign pass delivered for user review. It is included here as review-pending scope only; it should not be treated as accepted completed scope until the user approves the visual result.
+History is currently pending a redesign redo. A prior History redesign attempt was not accepted because it did not visually extend the completed-screen language closely enough.
 
 ## Approved design-language inventory
 
@@ -446,19 +446,20 @@ Findings:
 3. Keep `FoodEntryRow`, `MacroSplitPreview`, `BottomComposer`, `SearchFilterQuickAddHeader`, and `ScrollDownIndicator` as hard source-of-truth components.
 4. During every future mobile polish pass, test tap targets, internal scroll, and keyboard behavior on phone-sized viewports first.
 
-## History redesign pass review notes
+## History redesign redo requirements
 
-History is now review-pending. The delivered pass should be checked against this mapping before acceptance:
+History is the next screen to redesign, but it is not part of the completed audit.
+
+Before another History implementation, create a mapping like this:
 
 | History need | Approved pattern to follow |
 |---|---|
-| Date/range controls | Uses shared `DateRangeControls`. |
-| Results section shell | Uses `LogSectionCard` to align with Today/Quick Log/Meals section language. |
-| Day grouping | Uses compact food-row-adjacent density instead of an unrelated card language. |
-| Expanded food entries | Uses `FoodEntryRow` exactly. |
-| Adjustment composer | Uses `BottomComposer`, shared form controls, and shared macro display. |
-| Empty/error/loading states | Uses completed-screen neutral notice/empty/loading components. |
-| Mobile scrolling | Keeps internal containment for result and expanded-entry scroll areas. |
-| Icons | Uses `appIcons`; utility icons remain neutral unless semantic. |
+| Date/range controls | Existing shared date/range toolbar behavior; do not invent a new toolbar style. |
+| Day grouping | Match the density and section rhythm of Today/Quick Log food-log sections. |
+| Expanded food entries | Use `FoodEntryRow` exactly. |
+| Adjustment composer | Use `BottomComposer`, shared form controls, and shared macro display. |
+| Empty/error/loading states | Match completed-screen neutral card/notice style. |
+| Mobile scrolling | Use internal containment only where the approved screens already do; do not create a new scroll model. |
+| Icons | Use `appIcons`; keep utility icons neutral unless semantic. |
 
-History must still be approved visually by the user before it moves into accepted completed scope.
+History must not introduce a new visual card language, row density, typography scale, or mobile scroll behavior unless the difference is explicitly approved.

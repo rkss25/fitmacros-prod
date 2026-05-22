@@ -58,15 +58,3 @@ The replacement audit is based on `docs/redesign/implementation-plan.md` and `do
 ## Redesign mobile/icon registry standards update — 2026-05-22
 
 No files were deleted in this pass. The active redesign docs were updated to prioritize mobile readiness as the first completed-screen audit gate and to record `src/components/ui/appIcons.js` as the completed-scope icon registry.
-
-## History redesign cleanup — 2026-05-22
-
-The following unused history-specific global CSS selectors were removed from `src/styles/globals.css` after History moved to shared controls and module-owned layout:
-
-- `.history-filter-chip`
-- `.history-sort-button`
-
-Search/verification notes:
-
-- `grep -R "history-filter-chip\|history-sort-button" -n src` only found the deleted global CSS block.
-- Range controls now use shared `DateRangeControls` styling and Results sorting uses the shared `LogSectionCard` header action pattern.
