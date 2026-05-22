@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { appIcons } from './appIcons';
 
 import { FOOD_ICON_OPTIONS, normalizeFoodIconId } from '../../domain/foodIcons';
 import BottomComposer from './BottomComposer';
@@ -138,7 +138,7 @@ export default function FoodIconPickerField({ value = '', category = '', onChang
           />
         ) : (
           <span className={styles.emptyIconBox} aria-hidden="true">
-            <Plus size={24} strokeWidth={2.1} />
+            <appIcons.actions.add size={24} strokeWidth={2.1} />
           </span>
         )}
       </button>

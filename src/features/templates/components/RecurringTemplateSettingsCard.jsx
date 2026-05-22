@@ -1,4 +1,4 @@
-import { CalendarDays, Infinity as InfinityIcon } from 'lucide-react';
+
 import CheckboxField from '../../../components/ui/CheckboxField';
 import CompactDayOfWeekSelector from '../../../components/ui/CompactDayOfWeekSelector';
 import ComposerFoodSummary from '../../../components/ui/ComposerFoodSummary';
@@ -78,7 +78,7 @@ export default function RecurringTemplateSettingsCard({
                 disabled || !form.enabled ? styles.modeButtonDisabled : '',
               ].filter(Boolean).join(' ')}
             >
-              <InfinityIcon size={14} strokeWidth={2.1} />
+              <appIcons.templates.unlimited size={14} strokeWidth={2.1} />
               <span>Infinity</span>
             </button>
 
@@ -95,7 +95,7 @@ export default function RecurringTemplateSettingsCard({
                 disabled || !form.enabled ? styles.modeButtonDisabled : '',
               ].filter(Boolean).join(' ')}
             >
-              <CalendarDays size={14} strokeWidth={2.1} />
+              <appIcons.controls.calendar size={14} strokeWidth={2.1} />
               <span>Custom</span>
             </button>
           </div>
@@ -105,7 +105,7 @@ export default function RecurringTemplateSettingsCard({
       <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>
           <div className={styles.sectionTitleWrap}>
-            <CalendarDays size={15} strokeWidth={2.2} />
+            <appIcons.controls.calendar size={15} strokeWidth={2.2} />
             <span>Schedule</span>
           </div>
         </div>

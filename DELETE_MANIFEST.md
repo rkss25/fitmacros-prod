@@ -54,3 +54,7 @@ Replacement:
 - `docs/redesign/completed-screens-shared-ui-audit.md`
 
 The replacement audit is based on `docs/redesign/implementation-plan.md` and `docs/redesign/redesign-standards.md`, and explicitly excludes History, Insights, Profile, Projection, public pages, and utility screens until their redesign phases begin.
+
+## Redesign mobile/icon registry standards update — 2026-05-22
+
+No files were deleted in this pass. The active redesign docs were updated to prioritize mobile readiness as the first completed-screen audit gate and to record `src/components/ui/appIcons.js` as the completed-scope icon registry.

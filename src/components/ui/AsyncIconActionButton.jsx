@@ -1,13 +1,13 @@
-import { Check, LoaderCircle, X } from 'lucide-react';
+import { appIcons } from './appIcons';
 import IconButton from './IconButton';
 
 export default function AsyncIconActionButton({
   state = 'idle',
   onClick,
   disabled = false,
-  idleIcon = Check,
-  successIcon = Check,
-  errorIcon = X,
+  idleIcon = appIcons.actions.check,
+  successIcon = appIcons.actions.check,
+  errorIcon = appIcons.actions.close,
   idleTitle = 'Confirm',
   loadingTitle = 'Working',
   successTitle = 'Done',
@@ -92,7 +92,7 @@ function SpinnerIcon(props) {
   const { style, ...rest } = props;
 
   return (
-    <LoaderCircle
+    <appIcons.actions.loading
       {...rest}
       style={{
         display: 'block',

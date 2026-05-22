@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Crown, Scale, X } from 'lucide-react';
+import { appIcons } from './appIcons';
 
 import { TabButton, Tabs } from './Tabs';
 import InlineActionGroup from './InlineActionGroup';
@@ -169,7 +169,7 @@ export default function DateRangeControls({
               compact
               preventPointerFocus
               trailing={
-                option.locked ? <Crown size={10} strokeWidth={2.2} /> : null
+                option.locked ? <appIcons.controls.premium size={10} strokeWidth={2.2} /> : null
               }
               onClick={() => handleOptionSelect(option)}
               title={
@@ -239,7 +239,7 @@ export default function DateRangeControls({
               actions={[
                 {
                   key: 'cancel',
-                  icon: X,
+                  icon: appIcons.actions.close,
                   label: 'Cancel custom date range',
                   title: 'Cancel',
                   size: compactActionIconConfig.iconSize,
@@ -248,7 +248,7 @@ export default function DateRangeControls({
                 },
                 {
                   key: 'apply',
-                  icon: Check,
+                  icon: appIcons.controls.confirm,
                   label: 'Apply custom date range',
                   title: 'Apply',
                   size: compactActionIconConfig.iconSize,

@@ -1,7 +1,7 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { Trash2 } from 'lucide-react';
+import { appIcons } from './appIcons';
 
 import IconButton from './IconButton';
 
@@ -38,7 +38,7 @@ describe('IconButton', () => {
   it('uses hover surface and no highlight by default', () => {
     render(
       <IconButton
-        icon={Trash2}
+        icon={appIcons.actions.delete}
         onClick={vi.fn()}
         title="Delete entry"
       />
@@ -56,7 +56,7 @@ describe('IconButton', () => {
   it('allows a persistent surface without reintroducing a border prop', () => {
     render(
       <IconButton
-        icon={Trash2}
+        icon={appIcons.actions.delete}
         onClick={vi.fn()}
         title="Pinned action"
         surface="always"
@@ -72,7 +72,7 @@ describe('IconButton', () => {
   it('supports an accent highlighter on hover separately from the surface', () => {
     render(
       <IconButton
-        icon={Trash2}
+        icon={appIcons.actions.delete}
         onClick={vi.fn()}
         title="Hover highlighted action"
         surface="always"
@@ -94,7 +94,7 @@ describe('IconButton', () => {
   it('supports an opt-in active accent highlighter for selected states', () => {
     render(
       <IconButton
-        icon={Trash2}
+        icon={appIcons.actions.delete}
         onClick={vi.fn()}
         title="Selected action"
         surface="hover"
@@ -113,7 +113,7 @@ describe('IconButton', () => {
   it('supports disabled result feedback without fading the completed action', () => {
     render(
       <IconButton
-        icon={Trash2}
+        icon={appIcons.actions.delete}
         disabled
         title="Completed action"
         surface="always"
@@ -134,7 +134,7 @@ describe('IconButton', () => {
   it('tracks hover interaction without changing the configured surface mode', () => {
     render(
       <IconButton
-        icon={Trash2}
+        icon={appIcons.actions.delete}
         onClick={vi.fn()}
         title="Hover action"
         surface="none"

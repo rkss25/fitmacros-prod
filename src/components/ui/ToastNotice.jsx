@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { AlertCircle, Check, Info, X } from 'lucide-react';
+import { appIcons } from './appIcons';
 
 import styles from './ToastNotice.module.css';
 
@@ -54,7 +54,7 @@ export default function ToastNotice({
 
 function getIcon(variant) {
   if (variant === 'success') {
-    return <Check size={14} strokeWidth={2.45} />;
+    return <appIcons.feedback.success size={14} strokeWidth={2.45} />;
   }
 
   if (variant === 'error') {
@@ -62,8 +62,8 @@ function getIcon(variant) {
   }
 
   if (variant === 'warning') {
-    return <AlertCircle size={14} strokeWidth={2.25} />;
+    return <appIcons.feedback.error size={14} strokeWidth={2.25} />;
   }
 
-  return <Info size={14} strokeWidth={2.25} />;
+  return <appIcons.feedback.info size={14} strokeWidth={2.25} />;
 }

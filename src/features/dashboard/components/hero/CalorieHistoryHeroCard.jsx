@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Flame } from 'lucide-react';
+import { appIcons } from '../../../../components/ui/appIcons';
 import {
   Area,
   AreaChart,
@@ -176,7 +176,7 @@ export default function CalorieHistoryHeroCard({
         ) : (
           <FooterChip label="Target" value="—" unit="" />
         )}
-        <FooterChip label="Streak" value={streak} unit="day" icon={Flame} iconColor={CALORIES_TREND_COLOR} />
+        <FooterChip label="Streak" value={streak} unit="day" icon={appIcons.dashboard.eaten} iconColor={CALORIES_TREND_COLOR} />
       </div>
     </Card>
   );

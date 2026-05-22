@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { appIcons } from './appIcons';
 
 import Card from './Card';
 import IconButton from './IconButton';
@@ -25,7 +25,7 @@ export default function LogSectionCard({
   emptyText = '',
   children = null,
 }) {
-  const ToggleIcon = expanded ? ChevronUp : ChevronDown;
+  const ToggleIcon = expanded ? appIcons.controls.collapse : appIcons.controls.expand;
   const canToggle = typeof onToggle === 'function' && !disabled;
   const resolvedToggleTitle =
     toggleTitle || `${expanded ? 'Collapse' : 'Expand'} ${String(title || 'section').toLowerCase()}`;

@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react';
+import { appIcons } from './appIcons';
 
 import IconButton from './IconButton';
 import styles from './FavoriteToggleButton.module.css';
@@ -37,14 +37,14 @@ export default function FavoriteToggleButton({
         aria-label={resolvedTitle}
         role="img"
       >
-        <Star size={size} strokeWidth={strokeWidth} aria-hidden="true" />
+        <appIcons.actions.favorite size={size} strokeWidth={strokeWidth} aria-hidden="true" />
       </span>
     );
   }
 
   return (
     <IconButton
-      icon={Star}
+      icon={appIcons.actions.favorite}
       onClick={(event) => {
         event.stopPropagation();
         onToggle(event);

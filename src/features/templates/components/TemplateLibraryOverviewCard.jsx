@@ -1,11 +1,4 @@
-import {
-  BarChart3,
-  Flame,
-  Infinity as InfinityIcon,
-  NotebookPen,
-  PieChart,
-  SquarePen,
-} from 'lucide-react';
+import { appIcons } from '../../../components/ui/appIcons';
 
 import LogSectionCard from '../../../components/ui/LogSectionCard';
 import MiniStatCard from '../../../components/ui/MiniStatCard';
@@ -25,7 +18,7 @@ export default function TemplateLibraryOverviewCard({
 }) {
   return (
     <LogSectionCard
-      icon={BarChart3}
+      icon={appIcons.templates.overview}
       iconClassName={styles.overviewIcon}
       title="Overview"
       metaText="Saved-food library summary"
@@ -42,30 +35,30 @@ export default function TemplateLibraryOverviewCard({
         contentStyle={{ '--template-overview-grid-columns': 'repeat(2, minmax(0, 1fr))' }}
       >
         <MiniStatCard
-          icon={NotebookPen}
+          icon={appIcons.templates.librarySize}
           label="Library Size"
           value={getLibrarySizeNode({ templateCount, templateLimit, hasUnlimitedTemplates })}
           className={`${styles.statCard} ${styles.librarySizeCard}`}
         />
         <MiniStatCard
-          icon={SquarePen}
+          icon={appIcons.templates.weeklyEdits}
           label="Weekly Edits"
           value={
             hasUnlimitedTemplates ? (
-              <InfinityIcon size={14} strokeWidth={2.1} />
+              <appIcons.templates.unlimited size={14} strokeWidth={2.1} />
             ) : `${templateManagementUsage.count}/${FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT}`
           }
           className={`${styles.statCard} ${styles.weeklyEditsCard}`}
         />
         <MiniStatCard
-          icon={Flame}
+          icon={appIcons.templates.calories}
           label="Avg Calories"
           value={`${overview.averageCalories}kcal`}
           iconTone="kcal"
           className={`${styles.statCard} ${styles.averageCaloriesCard}`}
         />
         <MiniStatCard
-          icon={PieChart}
+          icon={appIcons.templates.macros}
           label="Avg Macros"
           value={formatAverageMacros(overview)}
           className={`${styles.statCard} ${styles.averageMacrosCard}`}
@@ -91,7 +84,7 @@ function getLibrarySizeNode({ templateCount, templateLimit, hasUnlimitedTemplate
   return (
     <span className={styles.librarySizeUnlimited}>
       <span>{templateCount}</span>
-      <InfinityIcon size={14} strokeWidth={2.1} />
+      <appIcons.templates.unlimited size={14} strokeWidth={2.1} />
     </span>
   );
 }

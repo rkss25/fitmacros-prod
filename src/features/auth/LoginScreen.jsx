@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { appIcons } from '../../components/ui/appIcons';
 import {
   getBlockedGoogleAuthBrowserGuidance,
   shouldBlockGoogleAuthInCurrentBrowser,
@@ -32,7 +32,7 @@ export default function LoginScreen({ loading, onLogin, onNavigate, authError = 
 
       {visibleAuthMessage ? (
         <div className={`${styles.notice}${blockedBrowserGuidance ? ` ${styles.noticeWarn}` : ''}`} role="status" aria-live="polite">
-          <AlertTriangle size={14} strokeWidth={2.2} className={styles.noticeIcon} aria-hidden="true" />
+          <appIcons.auth.warning size={14} strokeWidth={2.2} className={styles.noticeIcon} aria-hidden="true" />
           <span className={styles.noticeText}>{visibleAuthMessage}</span>
         </div>
       ) : null}

@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react';
+import { appIcons } from '../../../components/ui/appIcons';
 
 import CompactFeatureSection from '../../../components/layout/CompactFeatureSection';
 import Button from '../../../components/ui/Button';
@@ -15,7 +15,7 @@ export default function ProjectionQuickActionsSection({
     <CompactFeatureSection
       title="Quick actions"
       description="Use the adaptive target to rebalance the plan or reset back to the saved profile baseline."
-      actions={<Sparkles size={15} strokeWidth={2.2} color="var(--text-soft)" />}
+      actions={<appIcons.projection.sparkles size={15} strokeWidth={2.2} color="var(--text-soft)" />}
     >
       <div className={styles.actionRow}>
         <Button variant="secondary" onClick={onResetToProfile} className={styles.compactButton}>

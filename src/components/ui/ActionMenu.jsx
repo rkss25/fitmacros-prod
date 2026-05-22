@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Menu } from 'lucide-react';
+import { appIcons } from './appIcons';
 import IconButton from './IconButton';
 import { compactActionMenuConfig } from './sharedButtonStyles';
 import styles from './ActionMenu.module.css';
@@ -14,7 +14,7 @@ export default function ActionMenu({
   open = false,
   onOpenChange,
   triggerTitle = 'Open actions',
-  triggerIcon: TriggerIcon = Menu,
+  triggerIcon: TriggerIcon = appIcons.actions.menu,
   disabled = false,
   panelWidth = 216,
   align = 'right',

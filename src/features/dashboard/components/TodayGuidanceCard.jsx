@@ -1,6 +1,4 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
-
 import Card from '../../../components/ui/Card';
 import IconButton from '../../../components/ui/IconButton';
 import AnalysisStateChip from '../../../components/ui/AnalysisStateChip';
@@ -28,7 +26,7 @@ export default function TodayGuidanceCard({
   );
   const detailCount = detailLines.length;
   const detailCountLabel = detailCount === 1 ? '1 item' : `${detailCount} items`;
-  const ToggleIcon = expanded ? ChevronUp : ChevronDown;
+  const ToggleIcon = expanded ? appIcons.controls.collapse : appIcons.controls.expand;
   const canExpand = detailCount > 0;
 
   return (

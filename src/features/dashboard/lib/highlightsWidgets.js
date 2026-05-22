@@ -1,11 +1,7 @@
 import { createElement } from 'react';
 import { DASHBOARD_CHART_COLORS } from './chartTheme';
 import { getMetricStatus } from '../../../core/engine/indexPublic';
-import {
-  Flame,
-  Wheat,
-  PieChart as PieChartIcon,
-} from 'lucide-react';
+import { appIcons } from '../../../components/ui/appIcons';
 
 function createSvgIcon({ size, strokeWidth, restProps, paths }) {
   return createElement(
@@ -73,7 +69,7 @@ export const HIGHLIGHT_WIDGET_CATALOG = Object.freeze([
     type: 'progress',
     unit: 'kcal',
     color: HIGHLIGHT_IDENTITY_COLORS.calories,
-    icon: Flame,
+    icon: appIcons.dashboard.highlights.calories,
   },
   {
     id: 'protein-progress',
@@ -91,7 +87,7 @@ export const HIGHLIGHT_WIDGET_CATALOG = Object.freeze([
     type: 'progress',
     unit: 'g',
     color: HIGHLIGHT_IDENTITY_COLORS.carbs,
-    icon: Wheat,
+    icon: appIcons.dashboard.highlights.carbs,
   },
   {
     id: 'fat-progress',
@@ -107,7 +103,7 @@ export const HIGHLIGHT_WIDGET_CATALOG = Object.freeze([
     label: 'Macro Split',
     type: 'composition',
     color: 'var(--text-secondary)',
-    icon: PieChartIcon,
+    icon: appIcons.dashboard.highlights.macros,
   },
 ]);
 

@@ -2,13 +2,7 @@ import { useEffect, useMemo } from 'react';
 
 import { trackEvent } from '../../lib/observability/analytics';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
-import {
-  ArrowUpDown,
-  Flame,
-  PieChart,
-  Target,
-  TrendingUp,
-} from 'lucide-react';
+import { appIcons } from '../../components/ui/appIcons';
 
 import styles from './HistoryScreen.module.css';
 import Card from '../../components/ui/Card';
@@ -51,7 +45,7 @@ import HistoryAdjustmentEditor from './components/HistoryAdjustmentEditor';
 import HistoryResultsDayCard from './components/HistoryResultsDayCard';
 import { useHistoryScreenController } from './lib/useHistoryScreenController';
 
-const SortIcon = ArrowUpDown;
+const SortIcon = appIcons.history.sort;
 
 export default function HistoryScreen() {
   useEffect(() => {
@@ -172,24 +166,24 @@ export default function HistoryScreen() {
       <div className={styles.sections}>
         <OverviewCard>
           <MiniStatCard
-            icon={Flame}
+            icon={appIcons.history.calories}
             label="Total Kcal"
             value={formatValueWithUnit(controller.historyInsights.totalCalories, 'kcal')}
             iconTone="kcal"
           />
           <MiniStatCard
-            icon={TrendingUp}
+            icon={appIcons.history.trend}
             label="Avg Kcal"
             value={formatValueWithUnit(controller.historyInsights.averageCalories, 'kcal')}
             iconTone="kcal"
           />
           <MiniStatCard
-            icon={PieChart}
+            icon={appIcons.history.macros}
             label="Avg Macros"
             value={controller.formatAverageMacros()}
           />
           <MiniStatCard
-            icon={Target}
+            icon={appIcons.history.target}
             label="Adherence"
             value={`${controller.historyInsights.adherence}%`}
           />

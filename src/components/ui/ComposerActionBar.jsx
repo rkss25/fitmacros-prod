@@ -1,4 +1,4 @@
-import { Check, X } from 'lucide-react';
+import { appIcons } from './appIcons';
 import AsyncIconActionButton from './AsyncIconActionButton';
 import IconButton from './IconButton';
 
@@ -17,7 +17,7 @@ export default function ComposerActionBar({
   return (
     <div className={styles.actionBar}>
       <IconButton
-        icon={X}
+        icon={appIcons.composer.close}
         onClick={onCancel}
         disabled={disabled || confirmState === 'loading'}
         title={cancelTitle}
@@ -29,8 +29,8 @@ export default function ComposerActionBar({
       />
       <AsyncIconActionButton
         state={confirmState}
-        idleIcon={Check}
-        successIcon={Check}
+        idleIcon={appIcons.composer.confirm}
+        successIcon={appIcons.composer.confirm}
         onClick={onConfirm}
         disabled={disabled}
         idleTitle={confirmTitle}

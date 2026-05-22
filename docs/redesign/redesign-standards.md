@@ -87,6 +87,22 @@ Rules:
 - Primitive CSS should own hover, focus, active, selected, disabled, loading, and completed states.
 - Screens may pass content, callbacks, ARIA labels, and CSS variables for legitimate dynamic values.
 
+### 3a. Shared icon registry
+
+Owns approved Lucide icon choices for completed redesigned scope:
+
+- `src/components/ui/appIcons.js` is the completed-scope icon registry.
+- Completed screens and shared primitives should import approved icons from `appIcons` instead of importing directly from `lucide-react`.
+- Icon entries should use semantic product names, not only raw Lucide names. Example: `appIcons.more.theme`, `appIcons.dashboard.eaten`, `appIcons.templates.weeklyEdits`.
+- The registry should include only icons currently approved or actively used. Do not bulk-import unused icon packs.
+
+Rules:
+
+- Do not change visible icons by accident while migrating imports. A registry migration must be UI-neutral unless the user explicitly asks to change the icon.
+- If two files use the same concept with different icons, resolve it in the registry/audit instead of adding a third local import.
+- Do not migrate pending screens as part of completed-screen cleanup unless the icon lives in shared app shell/navigation code.
+- Icon size, stroke width, and color still belong to the consuming shared component or token system. The registry owns icon identity only.
+
 ### 4. Feature shared components
 
 Own repeated product-specific patterns:
@@ -179,7 +195,7 @@ Rules:
 
 ## Mobile readiness standard
 
-Completed screens must be usable on real phone viewports and touch devices.
+Completed screens must be usable on real phone viewports and touch devices. Mobile readiness is the first redesign completion gate because fitmacros is expected to have many mobile users.
 
 Required standards:
 
@@ -191,6 +207,9 @@ Required standards:
 - safe-area variables must be respected near viewport edges
 - virtual keyboard changes must not permanently shrink shared composer shells
 - tap vs drag behavior must suppress accidental clicks after a drag
+- icon-only controls that are visually small must still have normal touch-sized hit areas
+- screen-to-screen navigation feedback should be instant for active controls, especially bottom nav icons
+- hover/focus styling must not create sticky states on touch devices
 
 ## Accessibility and interaction standard
 

@@ -1,15 +1,6 @@
 import { formatDateRangeDisplay } from '../../../lib/utils/dateRange';
 import { formatValueWithUnit } from '../../../lib/utils/format';
-import {
-  ChevronDown,
-  ChevronUp,
-  Crown,
-  Menu,
-  Minus,
-  Scale,
-  SquarePen,
-  Trash2,
-} from 'lucide-react';
+import { appIcons } from '../../../components/ui/appIcons';
 import AsyncIconActionButton from '../../../components/ui/AsyncIconActionButton';
 import Button from '../../../components/ui/Button';
 import IconButton from '../../../components/ui/IconButton';
@@ -80,9 +71,9 @@ export default function HistoryResultsDayCard({
 
         <span className="fm-history-day-card__expand-icon">
           {isExpanded ? (
-            <ChevronUp size={14} strokeWidth={2.2} />
+            <appIcons.history.collapse size={14} strokeWidth={2.2} />
           ) : (
-            <ChevronDown size={14} strokeWidth={2.2} />
+            <appIcons.history.expand size={14} strokeWidth={2.2} />
           )}
         </span>
       </button>
@@ -111,9 +102,9 @@ export default function HistoryResultsDayCard({
               className={styles.adjustmentButton}
             >
               {hasAdjustmentAccess ? (
-                <Scale size={14} strokeWidth={2.15} />
+                <appIcons.history.adjustment size={14} strokeWidth={2.15} />
               ) : (
-                <Crown size={12} strokeWidth={2.2} />
+                <appIcons.history.premium size={12} strokeWidth={2.2} />
               )}
               <span>Adjust</span>
             </Button>
@@ -192,7 +183,7 @@ export default function HistoryResultsDayCard({
                             ? mealDeleteAction.state
                             : 'idle'
                         }
-                        idleIcon={Minus}
+                        idleIcon={appIcons.history.remove}
                         onClick={() => onMealDelete(entry, index)}
                         idleTitle={
                           expandedAdjustmentEntry
@@ -250,7 +241,7 @@ function AdjustmentEntryRow({
             triggerTitle="Open adjustment actions"
             renderTrigger={({ open, toggle, title }) => (
               <IconButton
-                icon={Menu}
+                icon={appIcons.history.menu}
                 onClick={toggle}
                 active={open}
                 title={title}
@@ -262,14 +253,14 @@ function AdjustmentEntryRow({
             items={[
               {
                 key: 'edit-adjustment',
-                icon: SquarePen,
+                icon: appIcons.history.edit,
                 label: 'Edit',
                 description: 'Update this day adjustment.',
                 onSelect: onEdit,
               },
               {
                 key: 'delete-adjustment',
-                icon: Trash2,
+                icon: appIcons.history.delete,
                 label: 'Delete',
                 description: 'Remove this day adjustment.',
                 tone: 'danger',
@@ -280,7 +271,7 @@ function AdjustmentEntryRow({
         ) : (
           <AsyncIconActionButton
             state={deleteState}
-            idleIcon={Minus}
+            idleIcon={appIcons.history.remove}
             onClick={onDelete}
             idleTitle="Delete adjustment"
             loadingTitle="Deleting…"

@@ -1,39 +1,30 @@
-import {
-  Bell,
-  Crown,
-  History,
-  LayoutDashboard,
-  Menu,
-  NotebookPen,
-  TrendingUp,
-  UtensilsCrossed,
-} from 'lucide-react';
+import { appIcons } from '../components/ui/appIcons';
 
 export const appTabs = [
   {
     key: 'dashboard',
     label: 'Today',
-    icon: LayoutDashboard,
+    icon: appIcons.navigation.dashboard,
   },
   {
     key: 'history',
     label: 'History',
-    icon: History,
+    icon: appIcons.navigation.history,
   },
   {
     key: 'quickLog',
     label: 'Quick Log',
-    icon: NotebookPen,
+    icon: appIcons.navigation.quickLog,
   },
   {
     key: 'insights',
     label: 'Insights',
-    icon: TrendingUp,
+    icon: appIcons.navigation.insights,
   },
   {
     key: 'templates',
     label: 'Meals',
-    icon: UtensilsCrossed,
+    icon: appIcons.navigation.templates,
   },
 ];
 
@@ -47,17 +38,17 @@ export const hiddenAppDestinations = [
   {
     key: 'more',
     label: 'More',
-    icon: Menu,
+    icon: appIcons.navigation.more,
   },
   {
     key: 'premium',
     label: 'Premium',
-    icon: Crown,
+    icon: appIcons.navigation.premium,
   },
   {
     key: 'notifications',
     label: 'Notifications',
-    icon: Bell,
+    icon: appIcons.navigation.notifications,
   },
 ];
 

@@ -1,4 +1,4 @@
-import { ArrowDown } from 'lucide-react';
+import { appIcons } from './appIcons';
 
 import styles from './ScrollDownIndicator.module.css';
 
@@ -10,7 +10,7 @@ export default function ScrollDownIndicator({
   const classes = [styles.root, className].filter(Boolean).join(' ');
   const icon = (
     <span className={styles.surface} aria-hidden="true">
-      <ArrowDown size={16} strokeWidth={2.5} />
+      <appIcons.controls.scrollDown size={16} strokeWidth={2.5} />
     </span>
   );
 

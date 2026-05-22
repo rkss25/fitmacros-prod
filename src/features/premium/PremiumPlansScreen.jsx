@@ -1,4 +1,4 @@
-import { Check, Crown, ExternalLink, Settings } from 'lucide-react';
+import { appIcons } from '../../components/ui/appIcons';
 import { useEffect, useState } from 'react';
 
 import Button from '../../components/ui/Button';
@@ -99,7 +99,7 @@ export default function PremiumPlansScreen() {
           <Card variant="hero" padding="14px" className={styles.bannerCard}>
             <div className={styles.bannerTopRow}>
               <div className={styles.bannerIconWrap}>
-                <Crown size={16} strokeWidth={2.2} />
+                <appIcons.premium.crown size={16} strokeWidth={2.2} />
               </div>
 
               <div className={styles.bannerCopy}>
@@ -192,12 +192,12 @@ export default function PremiumPlansScreen() {
                 >
                   {isPremium ? (
                     <>
-                      <Settings size={15} strokeWidth={2.2} />
+                      <appIcons.premium.settings size={15} strokeWidth={2.2} />
                       <span>Manage subscription</span>
                     </>
                   ) : (
                     <>
-                      <ExternalLink size={15} strokeWidth={2.2} />
+                      <appIcons.premium.externalLink size={15} strokeWidth={2.2} />
                       <span>Continue to Stripe checkout</span>
                     </>
                   )}
@@ -246,7 +246,7 @@ function BenefitRow({ label, subtle = false }) {
       <span
         className={`${styles.benefitIconWrap}${subtle ? ` ${styles.benefitIconWrapSubtle}` : ''}`}
       >
-        <Check size={13} strokeWidth={2.8} />
+        <appIcons.premium.check size={13} strokeWidth={2.8} />
       </span>
       <span
         className={`${styles.benefitLabel}${subtle ? ` ${styles.benefitLabelSubtle}` : ''}`}

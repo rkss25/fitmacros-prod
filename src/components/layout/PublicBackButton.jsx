@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { appIcons } from '../ui/appIcons';
 
 import Button from '../ui/Button';
 
@@ -77,7 +77,7 @@ export default function PublicBackButton({
       aria-label="Go back"
       style={buttonStyle}
     >
-      <ArrowLeft size={14} strokeWidth={2.2} aria-hidden="true" />
+      <appIcons.layout.back size={14} strokeWidth={2.2} aria-hidden="true" />
       <span>Back</span>
     </Button>
   );

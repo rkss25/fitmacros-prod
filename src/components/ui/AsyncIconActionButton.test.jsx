@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { Minus } from 'lucide-react';
+import { appIcons } from './appIcons';
 
 import AsyncIconActionButton from './AsyncIconActionButton';
 
@@ -10,7 +10,7 @@ describe('AsyncIconActionButton', () => {
     render(
       <AsyncIconActionButton
         state="loading"
-        idleIcon={Minus}
+        idleIcon={appIcons.actions.remove}
         idleTitle="Delete entry"
         loadingTitle="Deleting…"
         surface="always"
@@ -33,7 +33,7 @@ describe('AsyncIconActionButton', () => {
     render(
       <AsyncIconActionButton
         state="success"
-        idleIcon={Minus}
+        idleIcon={appIcons.actions.remove}
         successTitle="Deleted"
         surface="always"
         highlight="hover"
@@ -54,7 +54,7 @@ describe('AsyncIconActionButton', () => {
     render(
       <AsyncIconActionButton
         state="error"
-        idleIcon={Minus}
+        idleIcon={appIcons.actions.remove}
         errorTitle="Delete failed"
         surface="always"
         highlight="hover"

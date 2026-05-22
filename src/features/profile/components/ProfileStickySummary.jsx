@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { appIcons } from '../../../components/ui/appIcons';
 
 import MiniStatCard from '../../../components/ui/MiniStatCard';
 import styles from './ProfileStickySummary.module.css';
@@ -28,7 +28,7 @@ export default function ProfileStickySummary({
                   ? 'One-screen onboarding'
                   : 'Saved profile controls'}
               </span>
-              <ArrowRight size={11} strokeWidth={2.2} />
+              <appIcons.profile.arrow size={11} strokeWidth={2.2} />
               <span>{statusText}</span>
             </div>
           </div>

@@ -1,4 +1,4 @@
-import { Bell, Menu } from 'lucide-react';
+import { appIcons } from '../ui/appIcons';
 
 import IconButton from '../ui/IconButton';
 import {
@@ -19,7 +19,7 @@ export default function TopNav() {
     <header className={["fitmacros-top-nav", styles.header].join(' ')} aria-label="App header">
       <div className={styles.inner}>
         <IconButton
-          icon={Menu}
+          icon={appIcons.layout.menu}
           onClick={toggleMoreOverlay}
           title={moreOverlayOpen ? 'Close more' : 'Open more'}
           aria-label={moreOverlayOpen ? 'Close more' : 'Open more'}
@@ -35,7 +35,7 @@ export default function TopNav() {
         <div className={styles.brandTitle}>fitmacros</div>
 
         <IconButton
-          icon={Bell}
+          icon={appIcons.layout.notifications}
           onClick={() => setActiveTab('notifications')}
           title="Open notifications"
           aria-label="Open notifications"

@@ -1,5 +1,3 @@
-import { Check, Crown, Menu, NotebookPen, SquarePen, Star, Trash2 } from 'lucide-react';
-
 import ActionMenu from '../../../components/ui/ActionMenu';
 import AsyncIconActionButton from '../../../components/ui/AsyncIconActionButton';
 import IconButton from '../../../components/ui/IconButton';
@@ -34,7 +32,7 @@ export default function TemplateActionMenu({
       renderTrigger={({ open, toggle, title }) =>
         triggerState === 'idle' ? (
           <IconButton
-            icon={Menu}
+            icon={appIcons.templates.menu}
             onClick={toggle}
             disabled={disabled}
             active={open}
@@ -49,8 +47,8 @@ export default function TemplateActionMenu({
         ) : (
           <AsyncIconActionButton
             state={triggerState}
-            idleIcon={Menu}
-            successIcon={Check}
+            idleIcon={appIcons.templates.menu}
+            successIcon={appIcons.actions.check}
             onClick={toggle}
             disabled
             idleTitle={title}
@@ -70,31 +68,31 @@ export default function TemplateActionMenu({
       items={[
         {
           key: 'log',
-          icon: NotebookPen,
+          icon: appIcons.actions.quickAdd,
           label: 'Log',
           onSelect: onLog,
         },
         {
           key: 'edit',
-          icon: SquarePen,
+          icon: appIcons.templates.edit,
           label: 'Edit',
           onSelect: onEdit,
         },
         {
           key: 'favorite',
-          icon: Star,
+          icon: appIcons.templates.favorite,
           label: isFavorite ? 'Unfavorite' : 'Favorite',
           onSelect: onFavorite,
         },
         {
           key: 'settings',
-          icon: hasAutoLogAccess ? appIcons.actions.autoLog : Crown,
+          icon: hasAutoLogAccess ? appIcons.actions.autoLog : appIcons.templates.premium,
           label: 'Auto-log',
           onSelect: onSettings,
         },
         {
           key: 'delete',
-          icon: Trash2,
+          icon: appIcons.templates.delete,
           label: 'Delete',
           tone: 'danger',
           onSelect: onDelete,

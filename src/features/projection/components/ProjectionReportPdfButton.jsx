@@ -1,4 +1,4 @@
-import { FileDown } from 'lucide-react';
+import { appIcons } from '../../../components/ui/appIcons';
 
 import Button from '../../../components/ui/Button';
 import { exportProjectionReportToPdf } from '../lib/projectionReportPdf';
@@ -10,7 +10,7 @@ export default function ProjectionReportPdfButton(props) {
       onClick={() => exportProjectionReportToPdf(props)}
       style={buttonStyle}
     >
-      <FileDown size={13} strokeWidth={2.1} />
+      <appIcons.projection.exportPdf size={13} strokeWidth={2.1} />
       Export PDF
     </Button>
   );

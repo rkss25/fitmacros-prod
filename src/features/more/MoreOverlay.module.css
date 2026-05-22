@@ -219,6 +219,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.preferenceOption {
+  color: var(--type-color-body);
+}
+
 .preferenceOption::after,
 .accentOption::after {
   content: '';

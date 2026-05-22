@@ -41,6 +41,60 @@ This audit uses the standards from `redesign-standards.md`:
 - mobile readiness as part of completion
 - no local duplication of food, macro, composer, search, or action patterns
 
+## Mobile readiness audit priority
+
+Mobile readiness is the highest-priority audit lens for completed screens. The completed scope should be reviewed first for:
+
+- touch target size and forgiveness
+- accidental tap vs drag suppression
+- keyboard/viewport stability
+- internal scroll containment
+- safe-area spacing
+- bottom/top fixed chrome interaction
+- overlay and composer usability on real phones
+- instant active-state feedback for navigation controls
+
+Current result: **Good after recent fixes, with continued watch items.**
+
+Recent mobile-readiness fixes now considered part of the completed baseline:
+
+- More overlay uses safe-area viewport placement instead of desktop dropdown placement.
+- More overlay right-edge drag target spans the panel edge.
+- Composer drag visual placement is preserved while the shell owns drag behavior.
+- Food entry rows use tap-vs-drag handling and reset after drag reveal.
+- Onboarding date reel uses pointer/wheel normalization to avoid touch misses and trackpad overscroll.
+- Shared `ScrollDownIndicator` keeps a small visible surface with a normal icon-button-sized hit target.
+- Bottom navigation active icon color now changes instantly instead of animating SVG stroke color.
+
+Strict rule: future mobile fixes must be applied at the shared shell/component layer first. Screen-level mobile patches are allowed only when the behavior is truly screen-specific.
+
+## Completed-scope icon registry audit
+
+Current source of truth:
+
+- `src/components/ui/appIcons.js`
+
+Status: **Good baseline established**
+
+What changed in the current cleanup:
+
+- Completed-scope direct Lucide imports were migrated into `appIcons`.
+- Shared primitives used by completed screens now consume semantic icon entries from the registry.
+- More, Today, Quick Log, Meals, onboarding, shared composers, shared rows, action menus, and app shell/navigation icons now have a single completed-scope icon inventory.
+- Pending screen redesigns were not broadly migrated unless the icon belongs to shared navigation/shell code.
+
+Why this matters:
+
+- Icon identity is now easier to audit and dedupe.
+- Weak icons can be replaced in one registry without hunting through completed screens.
+- Future screen redesigns can adopt approved icons instead of introducing near-duplicates.
+
+Strict rules:
+
+- Do not import new completed-scope icons directly from `lucide-react`. Add them to `appIcons` with a semantic name.
+- Do not change icon identity during registry cleanup unless the user explicitly asks.
+- Do not use the registry to force size/stroke/color. Those remain component/token responsibilities.
+
 ## Current shared UI strengths
 
 ### Shared composer shell
@@ -485,22 +539,27 @@ No new P0 implementation bug was found in completed scope after the macro split 
 
 ### P1 — Next focused maintainability passes
 
-1. **Settings/action-list primitive**
+1. **Mobile readiness regression pass**
+   - Candidate scope: Onboarding, Today, Quick Log, Meals, More, shared composers, shared food rows.
+   - Trigger: before starting History/Insights/Profile/Projection redesign.
+   - Goal: verify touch targets, keyboard behavior, safe areas, internal scroll, and tap-vs-drag behavior on real mobile-sized viewports.
+
+2. **Settings/action-list primitive**
    - Candidate source: More menu rows and preference rows.
    - Trigger: Profile/settings redesign.
    - Goal: avoid copying More row styling into Profile.
 
-2. **Settings card + segmented control primitive**
+3. **Settings card + segmented control primitive**
    - Candidate source: `RecurringTemplateSettingsCard`.
    - Trigger: Profile or Projection needs similar settings controls.
    - Goal: avoid multiple local segmented-toggle/card field systems.
 
-3. **Today hero metric primitive**
+4. **Today hero metric primitive**
    - Candidate source: `TodaySummaryHeroCard`.
    - Trigger: another completed screen needs similar ring/metric hero UI.
    - Goal: avoid duplicated Recharts ring/metric layout.
 
-4. **MiniStat utility variant**
+5. **MiniStat utility variant**
    - Candidate source: Meals overview neutral stat icons.
    - Trigger: another completed screen needs neutral utility stats.
    - Goal: replace CSS variable overrides with a named shared variant.

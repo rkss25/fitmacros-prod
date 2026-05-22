@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
-import { Crown, X } from 'lucide-react';
+import { appIcons } from '../ui/appIcons';
 
 import Card from '../ui/Card';
 import Button from '../ui/Button';
@@ -55,11 +55,11 @@ export default function GoPremiumModal({
             aria-label="Close premium prompt"
             title="Close"
           >
-            <X size={18} strokeWidth={2.2} />
+            <appIcons.premium.close size={18} strokeWidth={2.2} />
           </button>
 
           <div className={styles.badge}>
-            <Crown size={14} strokeWidth={2.2} />
+            <appIcons.premium.crown size={14} strokeWidth={2.2} />
             <span>Premium Feature</span>
           </div>
 

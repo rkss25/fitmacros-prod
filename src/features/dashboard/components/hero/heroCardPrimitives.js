@@ -1,4 +1,4 @@
-import { Activity, Flame, Gauge, TrendingUp } from 'lucide-react';
+import { appIcons } from '../../../../components/ui/appIcons';
 
 import {
   computeEngineStrictAdherencePercent,
@@ -70,10 +70,10 @@ export function getCalorieTone(actual, target) {
 }
 
 export function getHeroTitleIcon(title) {
-  if (title === 'Calories') return Flame;
-  if (title === 'Macro Adherence') return Gauge;
-  if (title === 'Calorie Trend' || title === 'Calorie History') return Activity;
-  return TrendingUp;
+  if (title === 'Calories') return appIcons.dashboard.hero.calories;
+  if (title === 'Macro Adherence') return appIcons.dashboard.hero.adherence;
+  if (title === 'Calorie Trend' || title === 'Calorie History') return appIcons.dashboard.hero.activity;
+  return appIcons.dashboard.hero.progress;
 }
 
 export function buildLocalLastSevenDayKeys() {

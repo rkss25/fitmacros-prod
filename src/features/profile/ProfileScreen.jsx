@@ -1,14 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  CalendarClock,
-  Gauge,
-  Sparkles,
-  Target,
-  TrendingDown,
-  TrendingUp,
-  UserRound,
-  Waves,
-} from 'lucide-react';
+import { appIcons } from '../../components/ui/appIcons';
 
 import Card from '../../components/ui/Card';
 import AdSlot from '../../components/ads/AdSlot';
@@ -379,7 +370,7 @@ export default function ProfileScreen({ mode = 'update' }) {
       key: 'goal',
       label: 'Goal',
       value: formatGoalLabel(infoForm.goal),
-      icon: Sparkles,
+      icon: appIcons.profile.recommendation,
     },
     {
       key: 'current',
@@ -387,7 +378,7 @@ export default function ProfileScreen({ mode = 'update' }) {
       value: currentWeightValue
         ? formatValueWithUnit(currentWeightValue, 'kg')
         : '—',
-      icon: UserRound,
+      icon: appIcons.profile.current,
     },
     {
       key: 'target',
@@ -395,13 +386,13 @@ export default function ProfileScreen({ mode = 'update' }) {
       value: targetWeightValue
         ? formatValueWithUnit(targetWeightValue, 'kg')
         : '—',
-      icon: Target,
+      icon: appIcons.profile.target,
     },
     {
       key: 'tdee',
       label: 'TDEE',
       value: derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : '—',
-      icon: Gauge,
+      icon: appIcons.profile.bmr,
     },
   ];
 
@@ -434,15 +425,15 @@ export default function ProfileScreen({ mode = 'update' }) {
 
   const goalTrendIcon =
     infoForm.goal === 'gain'
-      ? TrendingUp
+      ? appIcons.profile.goalGain
       : infoForm.goal === 'lose'
-      ? TrendingDown
-      : Waves;
+      ? appIcons.profile.goalLoss
+      : appIcons.profile.goalMaintain;
 
   const supportItems = [
     {
       key: 'age',
-      icon: CalendarClock,
+      icon: appIcons.profile.timeline,
       label: derived.age
         ? `${derived.age} years old`
         : 'Age updates from birth date',
@@ -454,14 +445,14 @@ export default function ProfileScreen({ mode = 'update' }) {
     },
     {
       key: 'bmr',
-      icon: Gauge,
+      icon: appIcons.profile.bmr,
       label: derived.bmr
         ? `${derived.bmr} kcal BMR`
         : 'BMR updates from profile',
     },
     {
       key: 'recommended',
-      icon: Sparkles,
+      icon: appIcons.profile.recommendation,
       label: derived.recommendations.kcal
         ? `${derived.recommendations.kcal} kcal recommended`
         : 'Recommended targets update live',

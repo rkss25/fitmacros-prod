@@ -1,5 +1,5 @@
 import { useId, useMemo } from 'react';
-import { CalendarDays } from 'lucide-react';
+import { appIcons } from './appIcons';
 
 import FormField from './FormField';
 import { formatDateRangeDisplay } from '../../lib/utils/dateRange';
@@ -35,7 +35,7 @@ export default function FormattedDateField({
       </div>
 
       <span className={styles.iconWrap} aria-hidden="true">
-        <CalendarDays size={14} strokeWidth={2.1} />
+        <appIcons.controls.calendar size={14} strokeWidth={2.1} />
       </span>
 
       <input

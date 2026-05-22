@@ -1,10 +1,4 @@
-import {
-  ArrowRight,
-  Scale,
-  TrendingDown,
-  TrendingUp,
-  Waves,
-} from 'lucide-react';
+import { appIcons } from '../../../components/ui/appIcons';
 
 import Button from '../../../components/ui/Button';
 import styles from './ProjectionStickySummary.module.css';
@@ -18,10 +12,10 @@ export default function ProjectionStickySummary({
 }) {
   const weeklyIcon =
     scenario.goal === 'gain'
-      ? TrendingUp
+      ? appIcons.projection.trendUp
       : scenario.goal === 'maintain'
-      ? Waves
-      : TrendingDown;
+      ? appIcons.projection.maintain
+      : appIcons.projection.trendDown;
 
   const planningSummary =
     scenario.planningMode === 'targetDate'
@@ -40,13 +34,13 @@ export default function ProjectionStickySummary({
     },
     {
       key: 'projection',
-      icon: Scale,
+      icon: appIcons.projection.scale,
       label: projectionLabel,
       value: `${metrics.projectedWeightAtHorizon} kg`,
     },
     {
       key: 'goal-gap',
-      icon: ArrowRight,
+      icon: appIcons.projection.arrow,
       label: 'Goal gap',
       value: `${metrics.distanceFromGoal} kg`,
     },
@@ -61,7 +55,7 @@ export default function ProjectionStickySummary({
             <div className={styles.title}>Nutrition target simulator</div>
             <div className={styles.context}>
               {referenceMetrics.currentWeightKg} kg
-              <ArrowRight size={11} strokeWidth={2.2} />
+              <appIcons.projection.arrow size={11} strokeWidth={2.2} />
               {referenceMetrics.targetWeightKg} kg
               <span className={styles.dividerDot}>·</span>
               {planningSummary}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Megaphone } from 'lucide-react';
+import { appIcons } from '../ui/appIcons';
 
 import {
   adsConfig,
@@ -94,7 +94,7 @@ function AdPlaceholder({ placementConfig, provider }) {
   return (
     <>
       <div className={styles.pill}>
-        <Megaphone size={13} strokeWidth={2.1} />
+        <appIcons.ads.sponsored size={13} strokeWidth={2.1} />
         <span>Sponsored</span>
       </div>
       <div className={styles.title}>{placementConfig.title || 'Sponsored space'}</div>

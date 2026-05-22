@@ -1,28 +1,4 @@
-import {
-  Activity,
-  BookOpen,
-  CircleHelp,
-  Crown,
-  FileText,
-  Gauge,
-  Info,
-  Monitor,
-  LifeBuoy,
-  LogOut,
-  Mail,
-  Map,
-  MessageSquare,
-  Moon,
-  Paintbrush,
-  Palette,
-  Scale,
-  Shield,
-  Sparkles,
-  Sun,
-  Trash2,
-  Wrench,
-  Zap,
-} from 'lucide-react';
+import { appIcons } from '../../components/ui/appIcons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import ConsentPreferencesSheet from '../../components/consent/ConsentPreferencesSheet';
@@ -51,9 +27,9 @@ const rowIconProps = { size: 15, strokeWidth: 2.1 };
 const preferenceIconProps = { size: 20, strokeWidth: 2.75 };
 
 const themeOptions = Object.freeze([
-  { key: 'system', label: 'System', icon: Monitor },
-  { key: 'dark', label: 'Dark', icon: Moon },
-  { key: 'light', label: 'Light', icon: Sun },
+  { key: 'system', label: 'System', icon: appIcons.more.themeSystem },
+  { key: 'dark', label: 'Dark', icon: appIcons.more.themeDark },
+  { key: 'light', label: 'Light', icon: appIcons.more.themeLight },
 ]);
 
 const accentOptions = Object.freeze([
@@ -328,28 +304,28 @@ export default function MoreOverlay() {
 
           <div className={styles.list}>
             <MenuRow
-              icon={hasSimulatorAccess ? <Gauge {...rowIconProps} /> : <Crown {...rowIconProps} color="#D4AF37" />}
+              icon={hasSimulatorAccess ? <appIcons.more.simulator {...rowIconProps} /> : <appIcons.more.premium {...rowIconProps} color="#D4AF37" />}
               label="Simulator"
               premium={!hasSimulatorAccess}
               onClick={handleSimulator}
             />
-            <MenuRow icon={<Zap {...rowIconProps} />} label="Features" onClick={() => navigateToMoreScreen('features')} />
-            <MenuRow icon={<Scale {...rowIconProps} />} label="Pricing" onClick={() => navigateToMoreScreen('pricing')} />
-            <MenuRow icon={<BookOpen {...rowIconProps} />} label="Articles" onClick={() => navigateToMoreScreen('articles')} />
-            <MenuRow icon={<Map {...rowIconProps} />} label="Roadmap" onClick={() => navigateToMoreScreen('roadmap')} />
-            <MenuRow icon={<LifeBuoy {...rowIconProps} />} label="Support Center" onClick={() => navigateToMoreScreen('support')} />
-            <MenuRow icon={<CircleHelp {...rowIconProps} />} label="FAQ" onClick={() => navigateToMoreScreen('faq')} />
-            <MenuRow icon={<Wrench {...rowIconProps} />} label="Troubleshooting" onClick={() => navigateToMoreScreen('troubleshooting')} />
-            <MenuRow icon={<Activity {...rowIconProps} />} label="Status" onClick={() => navigateToMoreScreen('status')} />
-            <MenuRow icon={<Info {...rowIconProps} />} label="About" onClick={() => navigateToMoreScreen('about')} />
-            <MenuRow icon={<Mail {...rowIconProps} />} label="Contact" onClick={() => navigateToMoreScreen('contact')} />
-            <MenuRow icon={<MessageSquare {...rowIconProps} />} label="Feedback" onClick={() => navigateToMoreScreen('feedback')} />
-            <MenuRow icon={<Sparkles {...rowIconProps} />} label="Careers" onClick={() => navigateToMoreScreen('careers')} />
-            <MenuRow icon={<FileText {...rowIconProps} />} label="Terms of Service" onClick={() => navigateToMoreScreen('terms')} />
-            <MenuRow icon={<Shield {...rowIconProps} />} label="Privacy Policy" onClick={() => navigateToMoreScreen('privacy')} />
-            <MenuRow icon={<Shield {...rowIconProps} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
-            <MenuRow icon={<Trash2 {...rowIconProps} />} label="Delete Account" onClick={() => navigateToMoreScreen('delete-account')} />
-            <PreferenceMenuRow icon={<Palette {...rowIconProps} />} label="Theme">
+            <MenuRow icon={<appIcons.more.features {...rowIconProps} />} label="Features" onClick={() => navigateToMoreScreen('features')} />
+            <MenuRow icon={<appIcons.more.pricing {...rowIconProps} />} label="Pricing" onClick={() => navigateToMoreScreen('pricing')} />
+            <MenuRow icon={<appIcons.more.articles {...rowIconProps} />} label="Articles" onClick={() => navigateToMoreScreen('articles')} />
+            <MenuRow icon={<appIcons.more.roadmap {...rowIconProps} />} label="Roadmap" onClick={() => navigateToMoreScreen('roadmap')} />
+            <MenuRow icon={<appIcons.more.support {...rowIconProps} />} label="Support Center" onClick={() => navigateToMoreScreen('support')} />
+            <MenuRow icon={<appIcons.more.faq {...rowIconProps} />} label="FAQ" onClick={() => navigateToMoreScreen('faq')} />
+            <MenuRow icon={<appIcons.more.troubleshooting {...rowIconProps} />} label="Troubleshooting" onClick={() => navigateToMoreScreen('troubleshooting')} />
+            <MenuRow icon={<appIcons.more.status {...rowIconProps} />} label="Status" onClick={() => navigateToMoreScreen('status')} />
+            <MenuRow icon={<appIcons.more.about {...rowIconProps} />} label="About" onClick={() => navigateToMoreScreen('about')} />
+            <MenuRow icon={<appIcons.more.contact {...rowIconProps} />} label="Contact" onClick={() => navigateToMoreScreen('contact')} />
+            <MenuRow icon={<appIcons.more.feedback {...rowIconProps} />} label="Feedback" onClick={() => navigateToMoreScreen('feedback')} />
+            <MenuRow icon={<appIcons.more.careers {...rowIconProps} />} label="Careers" onClick={() => navigateToMoreScreen('careers')} />
+            <MenuRow icon={<appIcons.more.terms {...rowIconProps} />} label="Terms of Service" onClick={() => navigateToMoreScreen('terms')} />
+            <MenuRow icon={<appIcons.more.privacy {...rowIconProps} />} label="Privacy Policy" onClick={() => navigateToMoreScreen('privacy')} />
+            <MenuRow icon={<appIcons.more.privacy {...rowIconProps} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
+            <MenuRow icon={<appIcons.more.deleteAccount {...rowIconProps} />} label="Delete Account" onClick={() => navigateToMoreScreen('delete-account')} />
+            <PreferenceMenuRow icon={<appIcons.more.theme {...rowIconProps} />} label="Theme">
               {themeOptions.map((option) => {
                 const Icon = option.icon;
                 const selected = theme === option.key;
@@ -371,7 +347,7 @@ export default function MoreOverlay() {
                 );
               })}
             </PreferenceMenuRow>
-            <PreferenceMenuRow icon={<Paintbrush {...rowIconProps} />} label="Accent">
+            <PreferenceMenuRow icon={<appIcons.more.accent {...rowIconProps} />} label="Accent">
               {accentOptions.map((option) => {
                 const selected = accent === option.key;
 
@@ -393,7 +369,7 @@ export default function MoreOverlay() {
                 );
               })}
             </PreferenceMenuRow>
-            <MenuRow icon={<LogOut {...rowIconProps} />} label="Sign out" onClick={handleSignOut} danger />
+            <MenuRow icon={<appIcons.more.signOut {...rowIconProps} />} label="Sign out" onClick={handleSignOut} danger />
           </div>
         </div>
 

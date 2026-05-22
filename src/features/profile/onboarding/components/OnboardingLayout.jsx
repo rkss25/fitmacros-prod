@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { appIcons } from '../../../../components/ui/appIcons';
 
 import Button from '../../../../components/ui/Button';
 import IconButton from '../../../../components/ui/IconButton';
@@ -72,7 +72,7 @@ export default function OnboardingLayout({
         <div className={styles.headerStrip}>
           {canGoBack ? (
             <IconButton
-              icon={ArrowLeft}
+              icon={appIcons.onboarding.navigation.back}
               onClick={onBack}
               disabled={isBusy}
               className={styles.headerBack}

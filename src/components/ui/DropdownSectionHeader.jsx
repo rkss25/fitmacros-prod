@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { appIcons } from './appIcons';
 import IconActionGroup from './IconActionGroup';
 
 import styles from './DropdownSectionHeader.module.css';
@@ -18,7 +18,7 @@ export default function DropdownSectionHeader({
   titleAccessory = null,
   children = null,
 }) {
-  const ChevronIcon = expanded ? ChevronUp : ChevronDown;
+  const ChevronIcon = expanded ? appIcons.controls.collapse : appIcons.controls.expand;
   const normalizedActions = [...actions];
   const isInteractive = typeof onToggle === 'function';
 

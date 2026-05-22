@@ -78,6 +78,7 @@ Establish shared design ownership before new screen redesign work expands.
 - Theme, accent, macro, semantic, surface, and text colors are token-owned.
 - Shared component styling is preferred over screen styling.
 - Mobile behavior standards are documented and enforced in shared shells.
+- Completed-scope icons are routed through `src/components/ui/appIcons.js` so icon identity is auditable and dedupable.
 - Documentation clearly separates active redesign status from old handoff notes.
 
 ## Phase 1 — Shared authenticated shell and primitives

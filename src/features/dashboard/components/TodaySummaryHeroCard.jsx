@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Activity, Flame } from 'lucide-react';
+import { appIcons } from '../../../components/ui/appIcons';
 import { Cell, Pie, PieChart, ResponsiveContainer, Sector } from 'recharts';
 
 import Card from '../../../components/ui/Card';
@@ -230,7 +230,7 @@ export default function TodaySummaryHeroCard({
 
       <div className={styles.energyRow}>
         <SideMetric
-          icon={Activity}
+          icon={appIcons.dashboard.burned}
           iconClassName={styles.eatenIcon}
           label="Eaten"
           value={loggedCalories}
@@ -264,7 +264,7 @@ export default function TodaySummaryHeroCard({
         </div>
 
         <SideMetric
-          icon={Flame}
+          icon={appIcons.dashboard.eaten}
           iconClassName={styles.burnedIcon}
           label="Burned"
           value={burnedCalories}
