@@ -48,19 +48,17 @@
   gap: var(--section-gap);
 }
 
-.resultsCard {
-  overflow: hidden;
+.overviewCard {
+  --mini-stat-icon-size: 13px;
+  --mini-stat-icon-stroke-width: 2.85;
 }
 
-.resultsDivider {
-  height: 1px;
-  background: var(--divider);
+.historyIcon {
+  --log-section-icon-color: var(--accent);
 }
 
 .resultsBody {
-  padding: 12px;
-  display: grid;
-  gap: var(--space-2);
+  padding: 0 18px 18px;
 }
 
 .resultsListWrap {
@@ -69,9 +67,8 @@
 }
 
 .resultsListWrapScrollable {
-  max-height: 596px;
-  overflow-y: auto;
   overflow-x: hidden;
+  overflow-y: auto;
   padding-right: 4px;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
@@ -80,5 +77,35 @@
 
 .resultsList {
   display: grid;
-  gap: var(--space-2);
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .page {
+    gap: 12px;
+  }
+
+  .stickyPanel {
+    padding-bottom: 6px;
+  }
+
+  .sections {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  .resultsBody {
+    padding-inline: 16px;
+  }
+
+  .resultsList {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .resultsBody {
+    padding-inline: 14px;
+  }
 }

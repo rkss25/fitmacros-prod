@@ -1,7 +1,7 @@
 import BottomComposer from '../../../components/ui/BottomComposer';
 import ComposerActionBar from '../../../components/ui/ComposerActionBar';
 import MacroSplitPreview from '../../../components/ui/MacroSplitPreview';
-import { sharedTextEntryControlClassName } from '../../../components/ui/sharedFieldStyles';
+import FormField, { controlClassName } from '../../../components/ui/FormField';
 import styles from './HistoryAdjustmentEditor.module.css';
 import { formatDateRangeDisplay } from '../../../lib/utils/dateRange';
 import { formatValueWithUnit } from '../../../lib/utils/format';
@@ -98,10 +98,9 @@ function AdjustmentField({
   helperText = '',
 }) {
   return (
-    <div className={styles.fieldBlock}>
-      <label className={styles.fieldLabel}>{label}</label>
+    <FormField label={label} helper={helperText}>
       <input
-        className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
+        className={[controlClassName, styles.control].filter(Boolean).join(' ')}
         type="text"
         inputMode="decimal"
         value={value}
@@ -109,10 +108,7 @@ function AdjustmentField({
         disabled={disabled}
         placeholder="0"
       />
-      {helperText ? (
-        <div className={styles.fieldHelperText}>{helperText}</div>
-      ) : null}
-    </div>
+    </FormField>
   );
 }
 

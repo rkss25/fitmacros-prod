@@ -29,7 +29,7 @@ Explicitly excluded:
 - Public pages
 - Utility/account/premium/notifications screens
 
-History is currently pending a redesign redo. A prior History redesign attempt was not accepted because it did not visually extend the completed-screen language closely enough.
+History now has a redesign pass delivered for user review. It is still excluded from the approved completed-screen audit until the user accepts the visual result.
 
 ## Approved design-language inventory
 
@@ -463,3 +463,19 @@ Before another History implementation, create a mapping like this:
 | Icons | Use `appIcons`; keep utility icons neutral unless semantic. |
 
 History must not introduce a new visual card language, row density, typography scale, or mobile scroll behavior unless the difference is explicitly approved.
+
+
+## History redesign pass — user review pending
+
+History was reworked after the rejected attempt by mapping its product needs back to approved patterns:
+
+- Date range selection remains on shared `DateRangeControls`.
+- Summary statistics remain on shared `OverviewCard` and `MiniStatCard`.
+- The results shell uses `LogSectionCard` instead of a custom admin/table frame.
+- Each logged day now uses a row-like local composition that follows the density and neutral macro treatment of completed food/log sections.
+- Expanded entries use `FoodEntryRow` and the shared log-section food row classes.
+- Delete and adjustment actions use existing shared action primitives.
+- Adjustment editing remains inside `BottomComposer`, and the form fields now use the shared `FormField` control styling.
+- Scroll containment is local to the results and expanded entries only, so mobile scrolling is not pushed back to the page.
+
+Status: **not yet accepted complete**. This pass should be judged visually by the user before History is added to the completed redesign baseline.

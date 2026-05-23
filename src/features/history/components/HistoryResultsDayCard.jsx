@@ -7,6 +7,13 @@ import IconButton from '../../../components/ui/IconButton';
 import ActionMenu from '../../../components/ui/ActionMenu';
 import AutoLogIndicator from '../../../components/ui/AutoLogIndicator';
 import FoodEntryRow from '../../../components/ui/FoodEntryRow';
+import FoodEntryListItem from '../../../components/ui/FoodEntryList';
+import {
+  LOG_SECTION_FOOD_ROW_ACTION_INSET,
+  LOG_SECTION_FOOD_ROW_ACTION_WIDTH,
+  logSectionFoodEntryCardClassName,
+  logSectionFoodEntryListBodyClassName,
+} from '../../../components/ui/FoodEntryList.constants';
 import {
   SectionEmptyState,
   SectionLoadingState,
@@ -48,50 +55,47 @@ export default function HistoryResultsDayCard({
   const dayId = day?.dayId;
   const entryCount = getDayEntryCount(day);
   const adjustmentEntry = adjustmentDeleteAction.visibleItems[0] || null;
+  const ToggleIcon = isExpanded ? appIcons.history.collapse : appIcons.history.expand;
 
   return (
-    <div className="fm-history-day-card">
+    <article className={styles.card}>
       <button
         type="button"
         data-no-press="true"
         onClick={() => onToggle(dayId)}
-        className="fm-history-day-card__header"
+        className={styles.header}
         aria-expanded={isExpanded}
       >
-        <div className="fm-history-day-card__header-content">
-          <div className="fm-history-day-card__topline">
-            <span className={styles.toplineText}>{formatHistoryDayHeaderDate(dayId)}</span>
-            <span className={styles.countText}>
+        <div className={styles.headerContent}>
+          <div className={styles.titleRow}>
+            <span className={styles.dateText}>{formatHistoryDayHeaderDate(dayId)}</span>
+            <span className={styles.countPill}>
               {entryCount} item{entryCount === 1 ? '' : 's'}
             </span>
           </div>
 
-          <HistoryDayMacroScroller totals={totals} />
+          <HistoryDayMacroSummary totals={totals} />
         </div>
 
-        <span className="fm-history-day-card__expand-icon">
-          {isExpanded ? (
-            <appIcons.history.collapse size={14} strokeWidth={2.2} />
-          ) : (
-            <appIcons.history.expand size={14} strokeWidth={2.2} />
-          )}
+        <span className={styles.expandIcon} aria-hidden="true">
+          <ToggleIcon size={16} strokeWidth={2.25} />
         </span>
       </button>
 
       {isExpanded ? (
-        <div className="fm-history-day-card__expanded">
-          <div className={styles.expandedHeaderActions}>
-            <div className={styles.expandedInstruction}>
+        <div className={styles.expanded}>
+          <div className={styles.adjustmentRow}>
+            <p className={styles.adjustmentText}>
               {expandedDayIsToday
-                ? 'Adjustment is only available for past days. For today, continue logging or editing entries normally.'
+                ? 'For today, continue logging or editing entries normally.'
                 : expandedAdjustmentEntry
                   ? hasAdjustmentAccess
-                    ? 'This day already has an adjustment entry. Edit or remove the adjustment entry to make changes. Individual food entries are locked while the day is adjusted.'
-                    : 'History Adjustment is a Premium feature. Upgrade to manage adjustment entries.'
+                    ? 'This day already has an adjustment entry. Edit or remove it to make changes.'
+                    : 'History Adjustment is a Premium feature.'
                   : hasAdjustmentAccess
-                    ? 'Enter what you actually had for this day. We will add one adjustment for the difference.'
-                    : 'History Adjustment is available on Premium for past days.'}
-            </div>
+                    ? 'Add one adjustment entry for what you actually had this day.'
+                    : 'History Adjustment is available on Premium.'}
+            </p>
 
             <Button
               variant="secondary"
@@ -120,14 +124,10 @@ export default function HistoryResultsDayCard({
           ) : (
             <div
               className={[
-                'fm-history-day-card__entries',
-                shouldScrollExpandedEntries
-                  ? 'fm-history-day-card__entries--scrollable'
-                  : '',
+                styles.entries,
+                shouldScrollExpandedEntries ? styles.entriesScrollable : '',
                 getExpandedEntriesScrollClassName(
-                  shouldScrollExpandedEntries
-                    ? expandedEntriesScrollRevealClassName
-                    : ''
+                  shouldScrollExpandedEntries ? expandedEntriesScrollRevealClassName : ''
                 ),
               ]
                 .filter(Boolean)
@@ -139,69 +139,84 @@ export default function HistoryResultsDayCard({
                   : undefined
               }
             >
-              <div className="fm-entry-list">
+              <div className={logSectionFoodEntryListBodyClassName}>
                 {adjustmentEntry ? (
-                  <AdjustmentEntryRow
-                    entry={adjustmentEntry}
-                    menuOpen={activeAdjustmentMenuDayId === dayId}
-                    onMenuOpenChange={(open) =>
-                      onActiveAdjustmentMenuDayIdChange(open ? dayId : '')
-                    }
-                    onEdit={onAdjustmentEdit}
-                    onDelete={onAdjustmentDelete}
-                    deleteState={adjustmentDeleteAction.state}
-                  />
+                  <FoodEntryListItem>
+                    <AdjustmentEntryRow
+                      entry={adjustmentEntry}
+                      menuOpen={activeAdjustmentMenuDayId === dayId}
+                      onMenuOpenChange={(open) =>
+                        onActiveAdjustmentMenuDayIdChange(open ? dayId : '')
+                      }
+                      onEdit={onAdjustmentEdit}
+                      onDelete={onAdjustmentDelete}
+                      deleteState={adjustmentDeleteAction.state}
+                    />
+                  </FoodEntryListItem>
                 ) : null}
 
                 {mealDeleteAction.visibleItems.map((entry, index) => {
                   const template = entry?.templateId ? templatesById[entry.templateId] : null;
+                  const isRemoving =
+                    mealDeleteAction.activeKey === entry.id &&
+                    mealDeleteAction.state === 'success';
 
                   return (
-                  <FoodEntryRow
-                    key={entry.id}
-                    titleText={entry.templateName}
-                    name={entry.templateName}
-                    category={entry.category}
-                    foodIconId={entry.foodIconId || entry.templateSnapshot?.foodIconId || ''}
-                    leadingIndicator={
-                      isAutoLoggedEntry(entry) ? <AutoLogIndicator /> : null
-                    }
-                    proteinG={entry.proteinG}
-                    carbsG={entry.carbsG}
-                    fatG={entry.fatG}
-                    kcal={entry.kcal}
-                    servings={entry.servings}
-                    favoriteActive={Boolean(template?.favorite)}
-                    onFavoriteToggle={
-                      template ? () => onTemplateFavoriteToggle?.(template) : undefined
-                    }
-                    favoriteToggleTitle={template?.favorite ? 'Unfavorite' : 'Favorite'}
-                    action={
-                      <AsyncIconActionButton
-                        state={
-                          mealDeleteAction.activeKey === entry.id
-                            ? mealDeleteAction.state
-                            : 'idle'
+                    <FoodEntryListItem key={entry.id} removing={isRemoving}>
+                      <FoodEntryRow
+                        className={logSectionFoodEntryCardClassName}
+                        showServings={false}
+                        actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
+                        actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
+                        titleText={entry.templateName || entry.name}
+                        name={entry.templateName || entry.name}
+                        category={entry.category}
+                        foodIconId={entry.foodIconId || entry.templateSnapshot?.foodIconId || ''}
+                        leadingIndicator={
+                          isAutoLoggedEntry(entry) ? <AutoLogIndicator /> : null
                         }
-                        idleIcon={appIcons.history.remove}
-                        onClick={() => onMealDelete(entry, index)}
-                        idleTitle={
-                          expandedAdjustmentEntry
-                            ? 'Delete is unavailable while this day has an adjustment entry'
-                            : 'Delete entry'
+                        proteinG={entry.proteinG}
+                        carbsG={entry.carbsG}
+                        fatG={entry.fatG}
+                        kcal={entry.kcal}
+                        servings={entry.servings}
+                        favoriteActive={Boolean(template?.favorite)}
+                        onFavoriteToggle={
+                          template ? () => onTemplateFavoriteToggle?.(template) : undefined
                         }
-                        loadingTitle="Deleting…"
-                        successTitle="Deleted"
-                        size={14}
-                        strokeWidth={2.2}
-                        disabled={
-                          Boolean(expandedAdjustmentEntry) ||
-                          (mealDeleteAction.activeKey !== '' &&
-                            mealDeleteAction.activeKey !== entry.id)
+                        favoriteToggleTitle={template?.favorite ? 'Unfavorite' : 'Favorite'}
+                        action={
+                          <AsyncIconActionButton
+                            state={
+                              mealDeleteAction.activeKey === entry.id
+                                ? mealDeleteAction.state
+                                : 'idle'
+                            }
+                            idleIcon={appIcons.actions.remove}
+                            onClick={() => onMealDelete(entry, index)}
+                            idleTitle={
+                              expandedAdjustmentEntry
+                                ? 'Delete is unavailable while this day has an adjustment entry'
+                                : 'Delete entry'
+                            }
+                            loadingTitle="Deleting…"
+                            successTitle="Deleted"
+                            errorTitle="Delete failed"
+                            size={18}
+                            strokeWidth={2.2}
+                            surface="always"
+                            highlight="hover"
+                            loadingHighlight
+                            resultFeedback="solid"
+                            disabled={
+                              Boolean(expandedAdjustmentEntry) ||
+                              (mealDeleteAction.activeKey !== '' &&
+                                mealDeleteAction.activeKey !== entry.id)
+                            }
+                          />
                         }
                       />
-                    }
-                  />
+                    </FoodEntryListItem>
                   );
                 })}
               </div>
@@ -209,7 +224,7 @@ export default function HistoryResultsDayCard({
           )}
         </div>
       ) : null}
-    </div>
+    </article>
   );
 }
 
@@ -223,6 +238,10 @@ function AdjustmentEntryRow({
 }) {
   return (
     <FoodEntryRow
+      className={logSectionFoodEntryCardClassName}
+      showServings={false}
+      actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
+      actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
       compact
       truncate
       titleText="Adjustment"
@@ -241,26 +260,28 @@ function AdjustmentEntryRow({
             triggerTitle="Open adjustment actions"
             renderTrigger={({ open, toggle, title }) => (
               <IconButton
-                icon={appIcons.history.menu}
+                icon={appIcons.actions.menu}
                 onClick={toggle}
                 active={open}
                 title={title}
-                size={14}
+                size={18}
                 strokeWidth={2.15}
+                surface="always"
+                highlight="hover"
                 className={styles.menuTrigger}
               />
             )}
             items={[
               {
                 key: 'edit-adjustment',
-                icon: appIcons.history.edit,
+                icon: appIcons.actions.edit,
                 label: 'Edit',
                 description: 'Update this day adjustment.',
                 onSelect: onEdit,
               },
               {
                 key: 'delete-adjustment',
-                icon: appIcons.history.delete,
+                icon: appIcons.actions.delete,
                 label: 'Delete',
                 description: 'Remove this day adjustment.',
                 tone: 'danger',
@@ -271,13 +292,17 @@ function AdjustmentEntryRow({
         ) : (
           <AsyncIconActionButton
             state={deleteState}
-            idleIcon={appIcons.history.remove}
+            idleIcon={appIcons.actions.remove}
             onClick={onDelete}
             idleTitle="Delete adjustment"
             loadingTitle="Deleting…"
             successTitle="Deleted"
-            size={14}
+            errorTitle="Delete failed"
+            size={18}
             strokeWidth={2.2}
+            surface="always"
+            highlight="hover"
+            resultFeedback="solid"
             disabled
           />
         )
@@ -286,7 +311,7 @@ function AdjustmentEntryRow({
   );
 }
 
-function HistoryDayMacroScroller({ totals }) {
+function HistoryDayMacroSummary({ totals }) {
   const macroItems = [
     `${formatValueWithUnit(totals.kcal, 'kcal')}`,
     `${formatValueWithUnit(totals.proteinG, 'g')} P`,
@@ -295,7 +320,7 @@ function HistoryDayMacroScroller({ totals }) {
   ];
 
   return (
-    <div className="fm-history-day-card__macro-scroller">
+    <div className={styles.macroSummary} aria-label="Day totals">
       {macroItems.map((item) => (
         <span key={item} className={styles.macroItem}>
           {item}

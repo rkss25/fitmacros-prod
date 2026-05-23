@@ -35,7 +35,7 @@ The following areas must not be treated as completed redesigned screens:
 
 | Area | Status | Notes |
 |---|---|---|
-| History | Pending redesign redo | A first redesign attempt existed, but it was not visually aligned with the completed-screen design language. History must be redone only after mapping its UI to the approved patterns from Onboarding, Today, Quick Log, Meals, More, and composers. |
+| History | Redesign pass delivered / user review pending | Reworked against completed-screen patterns: shared range controls, OverviewCard/MiniStatCard, LogSectionCard, FoodEntryRow, BottomComposer, appIcons, and internal scroll containment. Do not mark accepted complete until user approves the visual result. |
 | Insights | Pending redesign | Needs future shared chart/card/guidance primitives before visual changes expand. |
 | Profile | Pending redesign | Functional profile sections exist, but full settings/form redesign is not complete. |
 | Projection simulator | Pending redesign | Keep calculation logic isolated; future redesign should focus on shared forms/cards/results. |
@@ -47,7 +47,7 @@ The following areas must not be treated as completed redesigned screens:
 2. **Visual-language continuity is mandatory.** A new screen must look like it belongs to the completed app, not like a fresh unrelated redesign.
 3. **Shared UI ownership comes before screen-local styling.** If a pattern already exists in a completed screen, reuse or extend the shared component before creating local CSS.
 4. **Do not audit or redesign Insights, Profile, or Projection as completed screens yet.**
-5. **History must be redesigned from the approved pattern inventory, not from scratch.**
+5. **History must remain under user review until the visual result is explicitly approved.**
 6. Keep icons, color, typography, modal, food row, macro, composer, and mobile behavior centralized.
 
 ## Recently resolved drift examples

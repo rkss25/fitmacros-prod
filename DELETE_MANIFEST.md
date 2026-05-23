@@ -58,3 +58,27 @@ The replacement audit is based on `docs/redesign/implementation-plan.md` and `do
 ## Redesign mobile/icon registry standards update — 2026-05-22
 
 No files were deleted in this pass. The active redesign docs were updated to prioritize mobile readiness as the first completed-screen audit gate and to record `src/components/ui/appIcons.js` as the completed-scope icon registry.
+
+## History redesign cleanup — 2026-05-22
+
+The following stale global History selectors were removed after the History redesign moved day-card presentation into CSS modules and shared log-section components:
+
+- `.fm-history-day-card`
+- `.fm-history-day-card__header`
+- `.fm-history-day-card__header-content`
+- `.fm-history-day-card__topline`
+- `.fm-history-day-card__macro-scroller`
+- `.fm-history-day-card__expand-icon`
+- `.fm-history-day-card__expanded`
+- `.fm-history-day-card__entries`
+- `.fm-history-day-card__entries--scrollable`
+- `.history-filter-chip`
+- `.history-sort-button`
+- global `.fitmacros-scroll-reveal` overrides that were only supporting the old History scroll treatment
+
+Reason:
+
+- History day-card styling now lives in `src/features/history/components/HistoryResultsDayCard.module.css`.
+- History results scroll containment now lives in `src/features/history/HistoryScreen.module.css`.
+- Expanded entries use shared `FoodEntryRow` and shared log-section food row classes.
+- Repository search confirmed no remaining source references to the removed global class names.

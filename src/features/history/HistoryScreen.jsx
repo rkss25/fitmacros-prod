@@ -5,11 +5,10 @@ import { analyticsEvents } from '../../lib/observability/eventCatalog';
 import { appIcons } from '../../components/ui/appIcons';
 
 import styles from './HistoryScreen.module.css';
-import Card from '../../components/ui/Card';
 import DateRangeControls from '../../components/ui/DateRangeControls';
-import DropdownSectionHeader from '../../components/ui/DropdownSectionHeader';
 import EmptyState from '../../components/ui/EmptyState';
 import InlineNotice from '../../components/ui/InlineNotice';
+import LogSectionCard from '../../components/ui/LogSectionCard';
 import MiniStatCard from '../../components/ui/MiniStatCard';
 import OverviewCard from '../../components/ui/OverviewCard';
 import AdSlot from '../../components/ads/AdSlot';
@@ -46,6 +45,7 @@ import HistoryResultsDayCard from './components/HistoryResultsDayCard';
 import { useHistoryScreenController } from './lib/useHistoryScreenController';
 
 const SortIcon = appIcons.history.sort;
+const HistoryIcon = appIcons.navigation.history;
 
 export default function HistoryScreen() {
   useEffect(() => {
@@ -164,7 +164,7 @@ export default function HistoryScreen() {
       </div>
 
       <div className={styles.sections}>
-        <OverviewCard>
+        <OverviewCard className={styles.overviewCard} minItemWidth={142}>
           <MiniStatCard
             icon={appIcons.history.calories}
             label="Total Kcal"
@@ -191,119 +191,100 @@ export default function HistoryScreen() {
 
         <AdSlot placementKey="historyMain" />
 
-        <Card variant="subtle" padding="0" className={styles.resultsCard}>
-          <DropdownSectionHeader
-            title="Results"
-            count={controller.visibleHistoryDays.length}
-            expanded={controller.resultsExpanded}
-            onToggle={() => controller.setResultsExpanded((current) => !current)}
-            actions={[
-              {
-                key: 'sort-results',
-                icon: SortIcon,
-                onClick: controller.handleSortToggle,
-                title:
-                  controller.sortOrder === 'desc'
-                    ? 'Sort oldest first'
-                    : 'Sort newest first',
-              },
-            ]}
-            countLabelSingular="day"
-            countLabelPlural="days"
-          />
+        <LogSectionCard
+          icon={HistoryIcon}
+          iconClassName={styles.historyIcon}
+          title="History"
+          statusText={`${controller.visibleHistoryDays.length} day${controller.visibleHistoryDays.length === 1 ? '' : 's'}`}
+          metaText="Review logged days and apply past-day adjustments."
+          expanded={controller.resultsExpanded}
+          onToggle={() => controller.setResultsExpanded((current) => !current)}
+          toggleTitle="Toggle history results"
+          headerActions={[
+            {
+              key: 'sort-results',
+              icon: SortIcon,
+              onClick: controller.handleSortToggle,
+              title:
+                controller.sortOrder === 'desc'
+                  ? 'Sort oldest first'
+                  : 'Sort newest first',
+              size: 18,
+              strokeWidth: 2.25,
+            },
+          ]}
+          bodyClassName={styles.resultsBody}
+        >
+          {(controller.historyLoading || !controller.historyLoadAttempted) &&
+          !controller.visibleHistoryDays.length ? (
+            <SectionLoadingState label="Loading history..." />
+          ) : controller.visibleHistoryDays.length === 0 ? (
+            <EmptyState
+              title="No history yet"
+              description="Your logged days will appear here."
+            />
+          ) : (
+            <div
+              className={[
+                styles.resultsListWrap,
+                controller.shouldScrollResults ? styles.resultsListWrapScrollable : '',
+                controller.getResultsScrollClassName(
+                  controller.shouldScrollResults ? VERTICAL_SCROLL_REVEAL_CLASS : ''
+                ),
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              onScroll={controller.handleResultsScroll}
+            >
+              <div className={styles.resultsList}>
+                {controller.visibleHistoryDays.map((day) => {
+                  const dayId = day.dayId;
 
-          {controller.resultsExpanded ? <div className={styles.resultsDivider} /> : null}
-
-          {controller.resultsExpanded ? (
-            <div className={styles.resultsBody}>
-              {(controller.historyLoading || !controller.historyLoadAttempted) &&
-              !controller.visibleHistoryDays.length ? (
-                <SectionLoadingState label="Loading history..." />
-              ) : controller.visibleHistoryDays.length === 0 ? (
-                <EmptyState
-                  title="No history yet"
-                  description="Your logged days will appear here."
-                />
-              ) : (
-                <div
-                  className={[
-                    styles.resultsListWrap,
-                    controller.shouldScrollResults ? styles.resultsListWrapScrollable : '',
-                    controller.getResultsScrollClassName(
-                      controller.shouldScrollResults
-                        ? VERTICAL_SCROLL_REVEAL_CLASS
-                        : ''
-                    ),
-                  ].filter(Boolean).join(' ')}
-                  onScroll={controller.handleResultsScroll}
-                >
-                  <div className={styles.resultsList}>
-                    {controller.visibleHistoryDays.map((day) => {
-                      const dayId = day.dayId;
-
-                      return (
-                        <HistoryResultsDayCard
-                          key={dayId}
-                          day={day}
-                          isExpanded={controller.expandedDayId === dayId}
-                          onToggle={controller.handleToggleDay}
-                          expandedDayIsToday={controller.expandedDayIsToday}
-                          expandedAdjustmentEntry={controller.expandedAdjustmentEntry}
-                          hasAdjustmentAccess={controller.hasAdjustmentAccess}
-                          onAdjust={() =>
-                            controller.hasAdjustmentAccess
-                              ? controller.openAdjustmentEditor(
-                                  dayId,
-                                  featureKeys.historyAdjustment
-                                )
-                              : openPremiumPrompt(featureKeys.historyAdjustment)
-                          }
-                          expandedEntriesLoading={controller.expandedEntriesLoading}
-                          expandedEntries={controller.expandedEntries}
-                          shouldScrollExpandedEntries={
-                            controller.shouldScrollExpandedEntries
-                          }
-                          getExpandedEntriesScrollClassName={
-                            controller.getExpandedEntriesScrollClassName
-                          }
-                          onExpandedEntriesScroll={
-                            controller.handleExpandedEntriesScroll
-                          }
-                          activeAdjustmentMenuDayId={
-                            controller.activeAdjustmentMenuDayId
-                          }
-                          onActiveAdjustmentMenuDayIdChange={
-                            controller.setActiveAdjustmentMenuDayId
-                          }
-                          onAdjustmentEdit={() =>
-                            controller.openAdjustmentEditor(
-                              dayId,
-                              featureKeys.historyAdjustment
-                            )
-                          }
-                          onAdjustmentDelete={() =>
-                            controller.handleAdjustmentDelete(dayId)
-                          }
-                          adjustmentDeleteAction={controller.adjustmentDeleteAction}
-                          mealDeleteAction={controller.mealDeleteAction}
-                          onMealDelete={controller.handleMealDelete}
-                          templatesById={templatesById}
-                          onTemplateFavoriteToggle={handleTemplateFavoriteToggle}
-                          expandedEntriesScrollRevealClassName={
-                            VERTICAL_SCROLL_REVEAL_CLASS
-                          }
-                          expandedEntriesMaxHeight={
-                            controller.getHistoryResultsExpandedEntriesMaxHeight()
-                          }
-                        />
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+                  return (
+                    <HistoryResultsDayCard
+                      key={dayId}
+                      day={day}
+                      isExpanded={controller.expandedDayId === dayId}
+                      onToggle={controller.handleToggleDay}
+                      expandedDayIsToday={controller.expandedDayIsToday}
+                      expandedAdjustmentEntry={controller.expandedAdjustmentEntry}
+                      hasAdjustmentAccess={controller.hasAdjustmentAccess}
+                      onAdjust={() =>
+                        controller.hasAdjustmentAccess
+                          ? controller.openAdjustmentEditor(dayId, featureKeys.historyAdjustment)
+                          : openPremiumPrompt(featureKeys.historyAdjustment)
+                      }
+                      expandedEntriesLoading={controller.expandedEntriesLoading}
+                      expandedEntries={controller.expandedEntries}
+                      shouldScrollExpandedEntries={controller.shouldScrollExpandedEntries}
+                      getExpandedEntriesScrollClassName={
+                        controller.getExpandedEntriesScrollClassName
+                      }
+                      onExpandedEntriesScroll={controller.handleExpandedEntriesScroll}
+                      activeAdjustmentMenuDayId={controller.activeAdjustmentMenuDayId}
+                      onActiveAdjustmentMenuDayIdChange={
+                        controller.setActiveAdjustmentMenuDayId
+                      }
+                      onAdjustmentEdit={() =>
+                        controller.openAdjustmentEditor(dayId, featureKeys.historyAdjustment)
+                      }
+                      onAdjustmentDelete={() => controller.handleAdjustmentDelete(dayId)}
+                      adjustmentDeleteAction={controller.adjustmentDeleteAction}
+                      mealDeleteAction={controller.mealDeleteAction}
+                      onMealDelete={controller.handleMealDelete}
+                      templatesById={templatesById}
+                      onTemplateFavoriteToggle={handleTemplateFavoriteToggle}
+                      expandedEntriesScrollRevealClassName={VERTICAL_SCROLL_REVEAL_CLASS}
+                      expandedEntriesMaxHeight={
+                        controller.getHistoryResultsExpandedEntriesMaxHeight()
+                      }
+                    />
+                  );
+                })}
+              </div>
             </div>
-          ) : null}
-        </Card>
+          )}
+        </LogSectionCard>
       </div>
 
       {premiumPromptModal}
@@ -324,5 +305,3 @@ export default function HistoryScreen() {
     </section>
   );
 }
-
-// FILE: /src/features/history/HistoryScreen.jsx
