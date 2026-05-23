@@ -209,9 +209,8 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--type-color-helper);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   padding: 0;
   cursor: pointer;
   appearance: none;
@@ -239,6 +238,10 @@
   background: color-mix(in srgb, var(--type-color-body) 78%, transparent);
   opacity: 0;
   transform: translateX(-50%);
+}
+
+.accentOption::after {
+  width: 18px;
 }
 
 .preferenceOption:hover,
@@ -275,6 +278,8 @@
   border-radius: 999px;
   background: linear-gradient(180deg, var(--accent-preview) 0%, color-mix(in srgb, var(--accent-preview) 74%, black 26%) 100%);
   box-shadow: none;
+  display: block;
+  justify-self: center;
 }
 
 .accentOption[data-accent-option='green'] .accentSwatch {
