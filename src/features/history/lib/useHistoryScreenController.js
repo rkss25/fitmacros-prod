@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { featureKeys } from '../../../domain/features';
 import {
@@ -54,6 +54,7 @@ export function useHistoryScreenController({
     : 30;
 
   const [selectedRange, setSelectedRange] = useState('7');
+  const [selectedDayId, setSelectedDayId] = useState('all');
   const [adjustmentEditorDayId, setAdjustmentEditorDayId] = useState('');
   const [adjustmentDraft, setAdjustmentDraft] = useState(
     buildEmptyHistoryAdjustmentDraft()
@@ -86,6 +87,7 @@ export function useHistoryScreenController({
     );
   });
   const [historyLoadAttempted, setHistoryLoadAttempted] = useState(false);
+  const adjustmentDraftHydrationKeyRef = useRef('');
 
   const primaryRangeOptions = useMemo(() => {
     return HISTORY_PRIMARY_RANGE_OPTIONS.map((option) => {
@@ -188,9 +190,35 @@ export function useHistoryScreenController({
     });
   }, [historyDays, normalizedDateRange]);
 
+  const historyRangeDays = useMemo(() => {
+    return rangeFilteredHistoryDays
+      .slice()
+      .sort((left, right) => String(left?.dayId || '').localeCompare(String(right?.dayId || '')));
+  }, [rangeFilteredHistoryDays]);
+
   const visibleHistoryDays = useMemo(() => {
-    return sortDaySummaries(rangeFilteredHistoryDays, sortOrder);
-  }, [rangeFilteredHistoryDays, sortOrder]);
+    const sortedDays = sortDaySummaries(rangeFilteredHistoryDays, sortOrder);
+
+    if (selectedDayId === 'all') {
+      return sortedDays;
+    }
+
+    return sortedDays.filter((day) => day.dayId === selectedDayId);
+  }, [rangeFilteredHistoryDays, selectedDayId, sortOrder]);
+
+  useEffect(() => {
+    if (selectedDayId === 'all') {
+      return;
+    }
+
+    const stillVisible = rangeFilteredHistoryDays.some(
+      (day) => day.dayId === selectedDayId
+    );
+
+    if (!stillVisible) {
+      setSelectedDayId('all');
+    }
+  }, [rangeFilteredHistoryDays, selectedDayId]);
 
   useEffect(() => {
     if (!expandedDayId) {
@@ -208,13 +236,7 @@ export function useHistoryScreenController({
 
   useEffect(() => {
     setActiveAdjustmentMenuDayId('');
-
-    if (adjustmentEditorDayId && adjustmentEditorDayId !== expandedDayId) {
-      setAdjustmentEditorDayId('');
-      setAdjustmentDraft(buildEmptyHistoryAdjustmentDraft());
-      setAdjustmentSubmitting(false);
-    }
-  }, [adjustmentEditorDayId, expandedDayId]);
+  }, [expandedDayId]);
 
   const historyInsights = useMemo(() => {
     return buildHistoryInsightsModel({
@@ -254,6 +276,40 @@ export function useHistoryScreenController({
     return buildHistoryExpandedBaseTotals(expandedMealEntries);
   }, [expandedMealEntries]);
 
+  const adjustmentEditorEntries = useMemo(() => {
+    if (!adjustmentEditorDayId) {
+      return [];
+    }
+
+    return (historyEntriesByDay[adjustmentEditorDayId] || []).map((entry) =>
+      normalizeDayEntry(entry)
+    );
+  }, [adjustmentEditorDayId, historyEntriesByDay]);
+
+  const adjustmentEditorAdjustmentEntry = useMemo(() => {
+    return adjustmentEditorEntries.find((entry) => isAdjustmentEntry(entry)) || null;
+  }, [adjustmentEditorEntries]);
+
+  const adjustmentEditorMealEntries = useMemo(() => {
+    return adjustmentEditorEntries.filter((entry) => !isAdjustmentEntry(entry));
+  }, [adjustmentEditorEntries]);
+
+  const adjustmentEditorBaseTotals = useMemo(() => {
+    return buildHistoryExpandedBaseTotals(adjustmentEditorMealEntries);
+  }, [adjustmentEditorMealEntries]);
+
+  const adjustmentEditorDaySummary = useMemo(() => {
+    if (!adjustmentEditorDayId) {
+      return null;
+    }
+
+    return historyDays.find((day) => day.dayId === adjustmentEditorDayId) || null;
+  }, [adjustmentEditorDayId, historyDays]);
+
+  const adjustmentEditorEntriesLoading = adjustmentEditorDayId
+    ? Boolean(historyEntriesLoadingByDay[adjustmentEditorDayId])
+    : false;
+
   const expandedEntriesLoading = expandedDayId
     ? Boolean(historyEntriesLoadingByDay[expandedDayId])
     : false;
@@ -274,6 +330,59 @@ export function useHistoryScreenController({
     handleScroll: handleExpandedEntriesScroll,
     getScrollRevealClassName: getExpandedEntriesScrollClassName,
   } = useScrollReveal({ enabled: shouldScrollExpandedEntries });
+
+  useEffect(() => {
+    if (!user?.uid || !adjustmentEditorDayId) {
+      return;
+    }
+
+    loadHistoryEntries(user.uid, adjustmentEditorDayId);
+  }, [adjustmentEditorDayId, loadHistoryEntries, user?.uid]);
+
+  useEffect(() => {
+    if (!adjustmentEditorDayId) {
+      adjustmentDraftHydrationKeyRef.current = '';
+      return;
+    }
+
+    if (adjustmentEditorEntriesLoading) {
+      return;
+    }
+
+    const hydrationKey = [
+      adjustmentEditorDayId,
+      adjustmentEditorAdjustmentEntry?.id || 'new',
+      adjustmentEditorEntries.length,
+    ].join(':');
+
+    if (adjustmentDraftHydrationKeyRef.current === hydrationKey) {
+      return;
+    }
+
+    const summaryTotals = adjustmentEditorDaySummary?.totals || {};
+    const targetTotals =
+      adjustmentEditorAdjustmentEntry?.adjustmentMeta?.targetTotals ||
+      (adjustmentEditorEntries.length ? adjustmentEditorBaseTotals : summaryTotals);
+    const nextDraft = {
+      proteinG: String(targetTotals?.proteinG ?? 0),
+      carbsG: String(targetTotals?.carbsG ?? 0),
+      fatG: String(targetTotals?.fatG ?? 0),
+      kcal: String(targetTotals?.kcal ?? 0),
+    };
+
+    adjustmentDraftHydrationKeyRef.current = hydrationKey;
+    setAdjustmentDraft(nextDraft);
+    setAdjustmentCaloriesManuallyEdited(
+      Number(nextDraft.kcal || 0) !== getHistoryRecommendedCalories(nextDraft)
+    );
+  }, [
+    adjustmentEditorAdjustmentEntry,
+    adjustmentEditorBaseTotals,
+    adjustmentEditorDayId,
+    adjustmentEditorDaySummary,
+    adjustmentEditorEntries.length,
+    adjustmentEditorEntriesLoading,
+  ]);
 
   async function handleToggleDay(dayId) {
     if (expandedDayId === dayId) {
@@ -296,6 +405,7 @@ export function useHistoryScreenController({
   function handleRangeSelect(value) {
     clearHistoryError();
     setSelectedRange(value);
+    setSelectedDayId('all');
 
     if (value !== 'custom') {
       setDateRange(getPresetDateRange(value, historyDays));
@@ -305,15 +415,36 @@ export function useHistoryScreenController({
   function handleCustomRangeApply(nextRange) {
     clearHistoryError();
     setSelectedRange('custom');
+    setSelectedDayId('all');
     setDateRange(nextRange);
+  }
+
+  function handleDaySelect(dayId) {
+    setSelectedDayId(dayId || 'all');
+    setExpandedDayId(null);
   }
 
   function handleSortToggle() {
     setSortOrder((current) => (current === 'desc' ? 'asc' : 'desc'));
   }
 
-  function openAdjustmentEditor(dayId, featureKey) {
-    if (dayId === todayKey) {
+  function getDefaultAdjustmentDayId() {
+    if (selectedDayId !== 'all' && selectedDayId !== todayKey) {
+      return selectedDayId;
+    }
+
+    const latestPastDay = historyRangeDays
+      .slice()
+      .reverse()
+      .find((day) => day.dayId && day.dayId !== todayKey);
+
+    return latestPastDay?.dayId || '';
+  }
+
+  function openAdjustmentEditor(dayId = '', featureKey = featureKeys.historyAdjustment) {
+    const resolvedDayId = dayId || getDefaultAdjustmentDayId();
+
+    if (!resolvedDayId || resolvedDayId === todayKey) {
       return;
     }
 
@@ -322,30 +453,22 @@ export function useHistoryScreenController({
       return;
     }
 
-    const adjustmentTargetTotals =
-      expandedAdjustmentEntry?.adjustmentMeta?.targetTotals;
-    const nextDraft = {
-      proteinG: String(
-        adjustmentTargetTotals?.proteinG ?? expandedBaseTotals.proteinG ?? 0
-      ),
-      carbsG: String(
-        adjustmentTargetTotals?.carbsG ?? expandedBaseTotals.carbsG ?? 0
-      ),
-      fatG: String(
-        adjustmentTargetTotals?.fatG ?? expandedBaseTotals.fatG ?? 0
-      ),
-      kcal: String(
-        adjustmentTargetTotals?.kcal ?? expandedBaseTotals.kcal ?? 0
-      ),
-    };
-    const recommendedCalories = getHistoryRecommendedCalories(nextDraft);
-
-    setAdjustmentEditorDayId(dayId);
-    setAdjustmentDraft(nextDraft);
-    setAdjustmentCaloriesManuallyEdited(
-      Number(nextDraft.kcal || 0) !== recommendedCalories
-    );
+    adjustmentDraftHydrationKeyRef.current = '';
+    setAdjustmentEditorDayId(resolvedDayId);
+    setAdjustmentDraft(buildEmptyHistoryAdjustmentDraft());
+    setAdjustmentCaloriesManuallyEdited(false);
     setActiveAdjustmentMenuDayId('');
+  }
+
+  function handleAdjustmentDateSelect(dayId) {
+    if (!dayId || dayId === todayKey || dayId === adjustmentEditorDayId) {
+      return;
+    }
+
+    adjustmentDraftHydrationKeyRef.current = '';
+    setAdjustmentEditorDayId(dayId);
+    setAdjustmentDraft(buildEmptyHistoryAdjustmentDraft());
+    setAdjustmentCaloriesManuallyEdited(false);
   }
 
   function closeAdjustmentEditor() {
@@ -356,6 +479,7 @@ export function useHistoryScreenController({
     setAdjustmentEditorDayId('');
     setAdjustmentDraft(buildEmptyHistoryAdjustmentDraft());
     setAdjustmentCaloriesManuallyEdited(false);
+    adjustmentDraftHydrationKeyRef.current = '';
   }
 
   function handleAdjustmentFieldChange(field, value) {
@@ -398,9 +522,15 @@ export function useHistoryScreenController({
       return;
     }
 
-    const isEditingAdjustment = Boolean(
-      expandedAdjustmentEntry?.id && adjustmentEditorDayId === expandedDayId
-    );
+    const isEditingAdjustment = Boolean(adjustmentEditorAdjustmentEntry?.id);
+
+    if (adjustmentEditorEntriesLoading) {
+      resolveFeedback({
+        variant: 'error',
+        message: 'Still loading this day. Please try again.',
+      });
+      return;
+    }
 
     setAdjustmentSubmitting(true);
     setAdjustmentSubmitState('loading');
@@ -418,6 +548,7 @@ export function useHistoryScreenController({
           setAdjustmentEditorDayId('');
           setAdjustmentDraft(buildEmptyHistoryAdjustmentDraft());
           setAdjustmentCaloriesManuallyEdited(false);
+          adjustmentDraftHydrationKeyRef.current = '';
           setAdjustmentSubmitState('idle');
           resolveFeedback({
             variant: 'success',
@@ -505,6 +636,15 @@ export function useHistoryScreenController({
     });
   }
 
+  const adjustmentDayOptions = useMemo(() => {
+    return historyRangeDays
+      .filter((day) => day.dayId && day.dayId !== todayKey)
+      .map((day) => ({
+        value: day.dayId,
+        label: day.dayId,
+      }));
+  }, [historyRangeDays, todayKey]);
+
   const recommendedAdjustmentCalories = useMemo(
     () => getHistoryRecommendedCalories(adjustmentDraft),
     [adjustmentDraft]
@@ -513,13 +653,14 @@ export function useHistoryScreenController({
   const adjustmentPreviewTotals = useMemo(() => {
     return computeAdjustmentDeltaTotals(
       normalizeHistoryAdjustmentDraft(adjustmentDraft),
-      expandedBaseTotals
+      adjustmentEditorBaseTotals
     );
-  }, [adjustmentDraft, expandedBaseTotals]);
+  }, [adjustmentDraft, adjustmentEditorBaseTotals]);
 
   return {
     todayKey,
     selectedRange,
+    selectedDayId,
     adjustmentEditorDayId,
     adjustmentDraft,
     adjustmentSubmitting,
@@ -532,6 +673,7 @@ export function useHistoryScreenController({
     primaryRangeOptions,
     moreRangeOptions,
     normalizedDateRange,
+    historyRangeDays,
     visibleHistoryDays,
     historyInsights,
     expandedEntries,
@@ -548,8 +690,10 @@ export function useHistoryScreenController({
     handleLockedRangeSelect,
     handleRangeSelect,
     handleCustomRangeApply,
+    handleDaySelect,
     handleSortToggle,
     openAdjustmentEditor,
+    handleAdjustmentDateSelect,
     closeAdjustmentEditor,
     handleAdjustmentFieldChange,
     handleAdjustmentSave,
@@ -557,6 +701,8 @@ export function useHistoryScreenController({
     handleMealDelete,
     recommendedAdjustmentCalories,
     adjustmentPreviewTotals,
+    adjustmentEditorEntriesLoading,
+    adjustmentDayOptions,
     adjustmentDeleteAction,
     mealDeleteAction,
     setResultsExpanded,

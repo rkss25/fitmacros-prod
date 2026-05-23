@@ -1,21 +1,17 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { trackEvent } from '../../lib/observability/analytics';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
 import { appIcons } from '../../components/ui/appIcons';
 
 import styles from './HistoryScreen.module.css';
-import DateRangeControls from '../../components/ui/DateRangeControls';
 import EmptyState from '../../components/ui/EmptyState';
 import InlineNotice from '../../components/ui/InlineNotice';
 import LogSectionCard from '../../components/ui/LogSectionCard';
-import MiniStatCard from '../../components/ui/MiniStatCard';
-import OverviewCard from '../../components/ui/OverviewCard';
 import AdSlot from '../../components/ads/AdSlot';
 import { SectionLoadingState } from '../../components/ui/SectionState';
 import { featureKeys } from '../../domain/features';
 import { VERTICAL_SCROLL_REVEAL_CLASS } from '../../lib/ui/scrollBehavior';
-import { formatValueWithUnit } from '../../lib/utils/format';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import {
   useFeatureAccess,
@@ -41,13 +37,20 @@ import {
 import { useEngineTargetState } from '../../stores/targetStore.selectors';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import HistoryAdjustmentEditor from './components/HistoryAdjustmentEditor';
+import HistoryCustomRangeModal from './components/HistoryCustomRangeModal';
+import HistoryDashboardHeroCard from './components/HistoryDashboardHeroCard';
+import HistoryDayRail from './components/HistoryDayRail';
+import HistoryQuickFilterCard from './components/HistoryQuickFilterCard';
 import HistoryResultsDayCard from './components/HistoryResultsDayCard';
+import { getDateRangeSummary } from '../../lib/utils/dateRange';
 import { useHistoryScreenController } from './lib/useHistoryScreenController';
 
-const SortIcon = appIcons.history.sort;
 const HistoryIcon = appIcons.navigation.history;
 
 export default function HistoryScreen() {
+  const [customRangeOpen, setCustomRangeOpen] = useState(false);
+  const [heroActionMenuOpen, setHeroActionMenuOpen] = useState(false);
+
   useEffect(() => {
     trackEvent(analyticsEvents.historyViewed, {
       pathname: '/history',
@@ -147,72 +150,58 @@ export default function HistoryScreen() {
 
       <div className={styles.stickyRegion}>
         <div className={styles.stickyPanel}>
-          <div className={styles.sectionBlock}>
-            <DateRangeControls
-              primaryOptions={controller.primaryRangeOptions}
-              moreOptions={controller.moreRangeOptions}
-              selectedValue={controller.selectedRange}
-              startDate={controller.normalizedDateRange.startDate}
-              endDate={controller.normalizedDateRange.endDate}
-              onSelect={controller.handleRangeSelect}
-              onApplyCustomRange={controller.handleCustomRangeApply}
-              lockedSummary="is available on Premium"
-              onLockedOptionClick={controller.handleLockedRangeSelect}
-            />
-          </div>
+          <HistoryQuickFilterCard
+            options={controller.primaryRangeOptions}
+            selectedValue={controller.selectedRange}
+            onSelect={controller.handleRangeSelect}
+            onCalendarClick={() => setCustomRangeOpen(true)}
+            onLockedOptionClick={controller.handleLockedRangeSelect}
+          />
         </div>
       </div>
 
       <div className={styles.sections}>
-        <OverviewCard className={styles.overviewCard} minItemWidth={142}>
-          <MiniStatCard
-            icon={appIcons.history.calories}
-            label="Total Kcal"
-            value={formatValueWithUnit(controller.historyInsights.totalCalories, 'kcal')}
-            iconTone="kcal"
-          />
-          <MiniStatCard
-            icon={appIcons.history.trend}
-            label="Avg Kcal"
-            value={formatValueWithUnit(controller.historyInsights.averageCalories, 'kcal')}
-            iconTone="kcal"
-          />
-          <MiniStatCard
-            icon={appIcons.history.macros}
-            label="Avg Macros"
-            value={controller.formatAverageMacros()}
-          />
-          <MiniStatCard
-            icon={appIcons.history.target}
-            label="Adherence"
-            value={`${controller.historyInsights.adherence}%`}
-          />
-        </OverviewCard>
+        <HistoryDashboardHeroCard
+          title={getHistoryHeroTitle({
+            selectedDayId: controller.selectedDayId,
+            normalizedDateRange: controller.normalizedDateRange,
+          })}
+          chartDays={controller.historyRangeDays}
+          summaryDays={controller.visibleHistoryDays}
+          activeTarget={targetState.active}
+          actionMenuOpen={heroActionMenuOpen}
+          onActionMenuOpenChange={setHeroActionMenuOpen}
+          onAdjust={() => {
+            setHeroActionMenuOpen(false);
+            controller.openAdjustmentEditor('', featureKeys.historyAdjustment);
+          }}
+          adjustDisabled={
+            !controller.hasAdjustmentAccess || controller.adjustmentDayOptions.length === 0
+          }
+          adjustDescription={
+            controller.hasAdjustmentAccess
+              ? 'Choose a day inside this range and add or edit an adjustment.'
+              : 'History Adjustment is available on Premium.'
+          }
+        />
+
+        <HistoryDayRail
+          days={controller.historyRangeDays}
+          selectedDayId={controller.selectedDayId}
+          onSelectDay={controller.handleDaySelect}
+        />
 
         <AdSlot placementKey="historyMain" />
 
         <LogSectionCard
           icon={HistoryIcon}
           iconClassName={styles.historyIcon}
-          title="History"
+          title={controller.selectedDayId === 'all' ? 'Logs' : 'Day logs'}
           statusText={`${controller.visibleHistoryDays.length} day${controller.visibleHistoryDays.length === 1 ? '' : 's'}`}
-          metaText="Review logged days and apply past-day adjustments."
+          metaText={controller.selectedDayId === 'all' ? 'Review logged days in this range.' : 'Review food entries for the selected day.'}
           expanded={controller.resultsExpanded}
           onToggle={() => controller.setResultsExpanded((current) => !current)}
           toggleTitle="Toggle history results"
-          headerActions={[
-            {
-              key: 'sort-results',
-              icon: SortIcon,
-              onClick: controller.handleSortToggle,
-              title:
-                controller.sortOrder === 'desc'
-                  ? 'Sort oldest first'
-                  : 'Sort newest first',
-              size: 18,
-              strokeWidth: 2.25,
-            },
-          ]}
           bodyClassName={styles.resultsBody}
         >
           {(controller.historyLoading || !controller.historyLoadAttempted) &&
@@ -287,6 +276,13 @@ export default function HistoryScreen() {
         </LogSectionCard>
       </div>
 
+      <HistoryCustomRangeModal
+        open={customRangeOpen}
+        range={controller.normalizedDateRange}
+        onApply={controller.handleCustomRangeApply}
+        onClose={() => setCustomRangeOpen(false)}
+      />
+
       {premiumPromptModal}
 
       {controller.adjustmentEditorDayId ? (
@@ -295,7 +291,10 @@ export default function HistoryScreen() {
           form={controller.adjustmentDraft}
           previewTotals={controller.adjustmentPreviewTotals}
           recommendedCalories={controller.recommendedAdjustmentCalories}
-          disabled={controller.adjustmentSubmitting}
+          dayOptions={controller.adjustmentDayOptions}
+          loading={controller.adjustmentEditorEntriesLoading}
+          disabled={controller.adjustmentSubmitting || controller.adjustmentEditorEntriesLoading}
+          onDateChange={controller.handleAdjustmentDateSelect}
           onFieldChange={controller.handleAdjustmentFieldChange}
           onCancel={controller.closeAdjustmentEditor}
           onSave={controller.handleAdjustmentSave}
@@ -303,5 +302,17 @@ export default function HistoryScreen() {
         />
       ) : null}
     </section>
+  );
+}
+
+
+function getHistoryHeroTitle({ selectedDayId, normalizedDateRange }) {
+  if (selectedDayId && selectedDayId !== 'all') {
+    return getDateRangeSummary(selectedDayId, selectedDayId);
+  }
+
+  return getDateRangeSummary(
+    normalizedDateRange.startDate,
+    normalizedDateRange.endDate
   );
 }

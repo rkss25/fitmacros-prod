@@ -1,0 +1,221 @@
+.card {
+  display: grid;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 8px;
+}
+
+.headerSpacer {
+  width: 38px;
+  height: 1px;
+}
+
+.rangeTitle {
+  margin: 0;
+  min-width: 0;
+  color: var(--type-color-section-title);
+  font-size: var(--type-size-section-title);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-section-title);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuButton {
+  justify-self: end;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.metric {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  padding: 8px 9px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface-alt) 78%, transparent);
+}
+
+.metricIcon {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  color: var(--history-metric-icon-color, var(--text-secondary));
+}
+
+.metric[data-tone='calories'] {
+  --history-metric-icon-color: var(--macro-calories);
+}
+
+.metric[data-tone='burned'] {
+  --history-metric-icon-color: var(--text-secondary);
+}
+
+.metric[data-tone='macros'] {
+  --history-metric-icon-color: var(--macro-protein);
+}
+
+.metricCopy {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.metricLabel {
+  color: var(--type-color-mini-card-label);
+  font-size: var(--type-size-micro);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-mini-card-label);
+  letter-spacing: var(--tracking-wide);
+}
+
+.metricValue {
+  min-width: 0;
+  color: var(--type-color-mini-card-value);
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-mini-card-value);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chartFrame {
+  min-height: 164px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  overflow: hidden;
+  padding: 2px 0 0;
+}
+
+.chartFrame :global(.recharts-wrapper),
+.chartFrame :global(.recharts-surface) {
+  outline: none;
+}
+
+.emptyChart {
+  min-height: 164px;
+  display: grid;
+  place-items: center;
+  color: var(--type-color-helper);
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-body);
+  font-weight: var(--type-weight-helper);
+  text-align: center;
+  padding: 18px;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--type-color-helper);
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-helper);
+}
+
+.legendMark {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--history-legend-color);
+}
+
+.legendMarkLine {
+  width: 12px;
+  height: 2px;
+  border-radius: 999px;
+}
+
+.tooltip {
+  min-width: 132px;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  background: var(--surface-elevated-solid, var(--surface-elevated));
+  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
+  box-shadow: var(--shadow-md);
+  display: grid;
+  gap: 5px;
+}
+
+.tooltipLabel {
+  color: var(--type-color-section-title);
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-control);
+}
+
+.tooltipRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  color: var(--type-color-helper);
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-helper);
+}
+
+.tooltipRow strong {
+  color: var(--type-color-body);
+  font-weight: var(--type-weight-control);
+}
+
+.tooltipDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--history-tooltip-color);
+}
+
+@media (max-width: 520px) {
+  .card {
+    gap: 10px;
+  }
+
+  .metrics {
+    gap: 6px;
+  }
+
+  .metric {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    gap: 4px;
+    padding: 7px 6px;
+  }
+
+  .metricIcon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .legend {
+    gap: 8px;
+  }
+}

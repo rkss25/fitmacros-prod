@@ -15,30 +15,14 @@ export const HISTORY_EXPANDED_DAY_STORAGE_KEY =
 
 export const HISTORY_PRIMARY_RANGE_OPTIONS = [
   { value: '7', label: '1W' },
-  {
-    value: '30',
-    label: '1M',
-    locked: true,
-  },
-  {
-    value: '6m',
-    label: '6M',
-    locked: true,
-  },
-  {
-    value: '1y',
-    label: '1Y',
-    locked: true,
-  },
+  { value: '30', label: '1M', locked: true },
+  { value: '90', label: '3M', locked: true },
+  { value: '6m', label: '6M', locked: true },
+  { value: '1y', label: '1Y', locked: true },
+  { value: 'custom', label: 'Custom', locked: true },
 ];
 
-export const HISTORY_MORE_RANGE_OPTIONS = [
-  {
-    value: 'custom',
-    label: 'CUSTOM',
-    locked: true,
-  },
-];
+export const HISTORY_MORE_RANGE_OPTIONS = [];
 
 export function formatAverageMacros(historyInsights) {
   return formatMacroSummary({

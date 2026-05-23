@@ -13,6 +13,17 @@ const mockValues = {
   templates: [],
 };
 
+vi.mock('recharts', () => ({
+  Bar: ({ children }) => React.createElement('div', { 'data-recharts-component': 'Bar' }, children),
+  BarChart: ({ children }) => React.createElement('div', { 'data-recharts-component': 'BarChart' }, children),
+  CartesianGrid: () => React.createElement('div', { 'data-recharts-component': 'CartesianGrid' }),
+  Line: () => React.createElement('div', { 'data-recharts-component': 'Line' }),
+  ResponsiveContainer: ({ children }) => React.createElement('div', { 'data-recharts-component': 'ResponsiveContainer' }, children),
+  Tooltip: () => React.createElement('div', { 'data-recharts-component': 'Tooltip' }),
+  XAxis: () => React.createElement('div', { 'data-recharts-component': 'XAxis' }),
+  YAxis: () => React.createElement('div', { 'data-recharts-component': 'YAxis' }),
+}));
+
 vi.mock('../../stores/authStore.selectors', () => ({
   useAuthUser: () => mockValues.user,
 }));
@@ -85,7 +96,7 @@ describe('HistoryScreen', () => {
     render(<HistoryScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText('OVERVIEW')).toBeInTheDocument();
+      expect(screen.getByLabelText('Calories and macros chart')).toBeInTheDocument();
       expect(screen.queryByText('GUIDANCE')).not.toBeInTheDocument();
     });
   });

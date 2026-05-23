@@ -38,19 +38,9 @@
   -webkit-backdrop-filter: blur(10px);
 }
 
-.sectionBlock {
-  display: grid;
-  gap: var(--space-2);
-}
-
 .sections {
   display: grid;
   gap: var(--section-gap);
-}
-
-.overviewCard {
-  --mini-stat-icon-size: 13px;
-  --mini-stat-icon-stroke-width: 2.85;
 }
 
 .historyIcon {

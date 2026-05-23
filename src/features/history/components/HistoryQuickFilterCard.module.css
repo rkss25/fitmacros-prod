@@ -1,0 +1,64 @@
+.card {
+  overflow: hidden;
+}
+
+.quickFilters {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  align-items: center;
+}
+
+.filterButton {
+  position: relative;
+  min-width: 0;
+  min-height: 34px;
+  border: none;
+  border-radius: var(--radius-pill);
+  display: inline-grid;
+  place-items: center;
+  padding: 0 8px;
+  background: transparent;
+  color: var(--type-color-body);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-control);
+  cursor: pointer;
+}
+
+.filterButton:hover,
+.filterButton:focus-visible {
+  background: color-mix(in srgb, var(--surface-elevated) 78%, var(--text) 8%);
+  outline: none;
+}
+
+.filterButtonActive,
+.filterButtonActive:hover,
+.filterButtonActive:focus-visible {
+  background: var(--button-bg);
+  color: var(--button-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.lockedDot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+@media (max-width: 420px) {
+  .quickFilters {
+    gap: 5px;
+  }
+
+  .filterButton {
+    min-height: 32px;
+    padding-inline: 6px;
+    font-size: var(--type-size-caption);
+  }
+}

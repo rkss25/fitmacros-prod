@@ -109,30 +109,6 @@
   padding: 0 0 14px;
 }
 
-.adjustmentRow {
-  margin: 0 14px;
-  padding: 10px 0 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  border-top: 1px solid color-mix(in srgb, var(--divider) 78%, transparent);
-}
-
-.adjustmentText {
-  margin: 0;
-  min-width: 0;
-  flex: 1;
-  color: var(--text-muted-ui);
-  font-size: var(--type-size-meta);
-  line-height: var(--line-height-snug);
-  font-weight: var(--font-weight-regular);
-}
-
-.adjustmentButton {
-  flex-shrink: 0;
-}
-
 .entries {
   min-height: 0;
   overflow: hidden;
@@ -157,21 +133,10 @@
     min-height: 64px;
     padding: 12px 12px;
   }
-
-  .adjustmentRow {
-    margin-inline: 12px;
-    align-items: flex-start;
-  }
 }
 
 @media (max-width: 420px) {
   .header {
     padding-inline: 11px;
-  }
-
-  .adjustmentRow {
-    margin-inline: 11px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
   }
 }

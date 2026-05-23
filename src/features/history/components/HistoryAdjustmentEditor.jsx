@@ -11,7 +11,10 @@ export default function HistoryAdjustmentEditor({
   form,
   previewTotals,
   recommendedCalories,
+  dayOptions = [],
+  loading = false,
   disabled = false,
+  onDateChange,
   onFieldChange,
   onCancel,
   onSave,
@@ -24,7 +27,7 @@ export default function HistoryAdjustmentEditor({
       open={Boolean(dayId)}
       onClose={onCancel}
       title={formattedDate ? `Adjustment (${formattedDate})` : 'Adjustment'}
-      subtitle="Enter what you actually had for this day. We'll add one adjustment for the difference."
+      subtitle="Select a day in this range, then enter what you actually had."
       width="460px"
       footer={
         <ComposerActionBar
@@ -40,6 +43,21 @@ export default function HistoryAdjustmentEditor({
       }
     >
       <div className={styles.composerFields}>
+        <FormField label="Adjustment day" helper={loading ? 'Loading this day…' : 'Only days inside the selected range are available.'}>
+          <select
+            className={[controlClassName, styles.control].filter(Boolean).join(' ')}
+            value={dayId}
+            onChange={(event) => onDateChange?.(event.target.value)}
+            disabled={disabled || loading || dayOptions.length === 0}
+          >
+            {dayOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {formatDateRangeDisplay(option.value)}
+              </option>
+            ))}
+          </select>
+        </FormField>
+
         <div className={styles.formGrid}>
           <AdjustmentField
             label="Protein"
@@ -82,7 +100,7 @@ export default function HistoryAdjustmentEditor({
 
         <div className={styles.metaRow}>
           <span className={styles.recommendedText}>
-            Recommended: {recommendedCalories}kcal
+            {loading ? 'Loading day entries…' : `Recommended: ${recommendedCalories}kcal`}
           </span>
         </div>
       </div>

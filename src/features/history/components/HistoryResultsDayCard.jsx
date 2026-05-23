@@ -2,7 +2,6 @@ import { formatDateRangeDisplay } from '../../../lib/utils/dateRange';
 import { formatValueWithUnit } from '../../../lib/utils/format';
 import { appIcons } from '../../../components/ui/appIcons';
 import AsyncIconActionButton from '../../../components/ui/AsyncIconActionButton';
-import Button from '../../../components/ui/Button';
 import IconButton from '../../../components/ui/IconButton';
 import ActionMenu from '../../../components/ui/ActionMenu';
 import AutoLogIndicator from '../../../components/ui/AutoLogIndicator';
@@ -30,10 +29,7 @@ export default function HistoryResultsDayCard({
   day,
   isExpanded,
   onToggle,
-  expandedDayIsToday,
   expandedAdjustmentEntry,
-  hasAdjustmentAccess,
-  onAdjust,
   expandedEntriesLoading,
   expandedEntries,
   shouldScrollExpandedEntries,
@@ -84,36 +80,6 @@ export default function HistoryResultsDayCard({
 
       {isExpanded ? (
         <div className={styles.expanded}>
-          <div className={styles.adjustmentRow}>
-            <p className={styles.adjustmentText}>
-              {expandedDayIsToday
-                ? 'For today, continue logging or editing entries normally.'
-                : expandedAdjustmentEntry
-                  ? hasAdjustmentAccess
-                    ? 'This day already has an adjustment entry. Edit or remove it to make changes.'
-                    : 'History Adjustment is a Premium feature.'
-                  : hasAdjustmentAccess
-                    ? 'Add one adjustment entry for what you actually had this day.'
-                    : 'History Adjustment is available on Premium.'}
-            </p>
-
-            <Button
-              variant="secondary"
-              compact
-              data-no-press="true"
-              onClick={onAdjust}
-              disabled={expandedDayIsToday || Boolean(expandedAdjustmentEntry)}
-              className={styles.adjustmentButton}
-            >
-              {hasAdjustmentAccess ? (
-                <appIcons.history.adjustment size={14} strokeWidth={2.15} />
-              ) : (
-                <appIcons.history.premium size={12} strokeWidth={2.2} />
-              )}
-              <span>Adjust</span>
-            </Button>
-          </div>
-
           {expandedEntriesLoading ? (
             <SectionLoadingState label="Loading entries..." />
           ) : expandedEntries.length === 0 ? (
