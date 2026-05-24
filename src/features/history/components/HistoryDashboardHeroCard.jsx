@@ -199,9 +199,13 @@ function HistoryNeedleGaugeCard({ metric }) {
         <div className={styles.gaugeMetric}>{metric.label}</div>
         <div className={styles.gaugePercent}>{displayPercent}%</div>
         <div className={styles.gaugeValueLabel}>{metric.valueLabel}</div>
-        {showOverage ? (
-          <div className={styles.gaugeOverage}>Over by {metric.overageLabel}</div>
-        ) : null}
+        <div
+          className={styles.gaugeOverage}
+          data-visible={showOverage ? 'true' : 'false'}
+          aria-hidden={showOverage ? undefined : 'true'}
+        >
+          {showOverage ? `Over by ${metric.overageLabel}` : ' '}
+        </div>
       </div>
     </div>
   );
@@ -347,21 +351,23 @@ function buildOverageSegments(overageRatio) {
 
 function renderNeedle({ value, cx, cy, innerRadius, outerRadius, color }) {
   const safeValue = clamp(toNonNegativeNumber(value), 0, 100);
-  const angle = 180 - (safeValue / 100) * 180;
-  const length = Math.max(0, Math.min(innerRadius - 4, outerRadius * 0.62));
-  const baseRadius = Math.max(2.8, Math.min(4.2, outerRadius * 0.045));
-  const sin = Math.sin(-RADIAN * angle);
-  const cos = Math.cos(-RADIAN * angle);
-  const xp = cx + length * cos;
-  const yp = cy + length * sin;
-  const xa = cx + baseRadius * sin;
-  const ya = cy - baseRadius * cos;
-  const xb = cx - baseRadius * sin;
-  const yb = cy + baseRadius * cos;
+  const rotation = safeValue * 1.8 - 180;
+  const needleLength = Math.max(0, (innerRadius + outerRadius) / 2);
+  const baseRadius = Math.max(3, Math.min(4.5, outerRadius * 0.06));
+  const halfBaseWidth = Math.max(2, Math.min(3.4, outerRadius * 0.045));
+  const tipInset = Math.max(2, outerRadius * 0.035);
+  const tipX = cx + needleLength - tipInset;
+  const needlePath = `M${cx} ${cy - halfBaseWidth} L${cx} ${cy + halfBaseWidth} L${tipX} ${cy} Z`;
 
   return (
-    <g>
-      <path d={`M${xa} ${ya} L${xb} ${yb} L${xp} ${yp} Z`} fill={color} opacity="0.98" />
+    <g
+      className={styles.gaugeNeedle}
+      style={{
+        '--history-gauge-needle-rotation': `${rotation}deg`,
+        transformOrigin: `${cx}px ${cy}px`,
+      }}
+    >
+      <path d={needlePath} fill={color} opacity="0.98" />
       <circle cx={cx} cy={cy} r={baseRadius} fill={color} opacity="0.98" />
     </g>
   );

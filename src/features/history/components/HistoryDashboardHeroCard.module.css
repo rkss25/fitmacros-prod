@@ -90,9 +90,15 @@
 .gaugeNeedleLayer {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
   overflow: visible;
+}
+
+.gaugeNeedle {
+  transform: rotate(var(--history-gauge-needle-rotation, -180deg));
+  transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .gaugeContent {
@@ -133,7 +139,12 @@
 }
 
 .gaugeOverage {
+  min-height: calc(12px * 1.35);
   color: var(--dashboard-overage, #f87171);
+}
+
+.gaugeOverage[data-visible='false'] {
+  visibility: hidden;
 }
 
 @media (max-width: 640px) {
@@ -182,6 +193,10 @@
   .gaugeValueLabel,
   .gaugeOverage {
     font-size: 11px;
+  }
+
+  .gaugeOverage {
+    min-height: calc(11px * 1.35);
   }
 }
 

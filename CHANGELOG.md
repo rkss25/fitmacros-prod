@@ -1,3 +1,23 @@
+## REDESIGN-HARDENING-14 — history gauge needle alignment and reserved overage line
+**Date:** 2026-05-25  
+**Type:** focused history UI correction / chart polish
+
+### Changed
+- Centered the History hero gauge needle against the same measured center as the Recharts arc.
+- Shortened the needle so its tip lands inside the middle of the arc band instead of crossing the chart.
+- Added a smooth needle transition so it no longer jumps directly to the final value.
+- Reserved the overage-label row height even when there is no overage, preventing gauge cards from shifting when an over-target state appears.
+
+### Why
+- Visual review showed the needle did not feel centered within the gauge arc and the conditional overage label could alter card height.
+
+### Scope
+- History hero gauge presentation and changelog only.
+- No History data loading, target math, logging behavior, routing, auth, billing, ads, or analytics logic changed.
+
+### Validation
+- Validation details are recorded in the handoff response.
+
 ## REDESIGN-HARDENING-13 — history hero needle gauges and custom-range footer trim
 **Date:** 2026-05-25  
 **Type:** focused history UI refinement / hero visualization / docs alignment
