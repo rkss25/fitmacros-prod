@@ -47,6 +47,11 @@
   --log-section-icon-color: var(--accent);
 }
 
+.logsMenuButton {
+  --icon-button-size: 38px;
+  --icon-button-icon-size: 18px;
+}
+
 .resultsBody {
   padding: 0 18px 18px;
 }

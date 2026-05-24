@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import FormField, { controlClassName } from '../../../components/ui/FormField';
+import FormattedDateField from '../../../components/ui/FormattedDateField';
 import IconButton from '../../../components/ui/IconButton';
 import { appIcons } from '../../../components/ui/appIcons';
 import { formatDateRangeDisplay } from '../../../lib/utils/dateRange';
@@ -9,10 +9,14 @@ import { formatDateRangeDisplay } from '../../../lib/utils/dateRange';
 import styles from './HistoryCustomRangeModal.module.css';
 
 const CloseIcon = appIcons.actions.close;
+const PANEL_WIDTH = 340;
+const PANEL_GAP = 8;
+const VIEWPORT_PADDING = 10;
 
 export default function HistoryCustomRangeModal({
   open = false,
   range = { startDate: '', endDate: '' },
+  anchorRect = null,
   onApply,
   onClose,
 }) {
@@ -59,6 +63,26 @@ export default function HistoryCustomRangeModal({
     return 'Select a start and end date';
   }, [draft.endDate, draft.startDate]);
 
+  const panelStyle = useMemo(() => {
+    if (!anchorRect || typeof window === 'undefined') {
+      return undefined;
+    }
+
+    const viewportWidth = window.innerWidth;
+    const preferredLeft = anchorRect.right - PANEL_WIDTH;
+    const left = clamp(
+      preferredLeft,
+      VIEWPORT_PADDING,
+      Math.max(VIEWPORT_PADDING, viewportWidth - PANEL_WIDTH - VIEWPORT_PADDING)
+    );
+    const top = Math.max(VIEWPORT_PADDING, anchorRect.bottom + PANEL_GAP);
+
+    return {
+      '--history-range-modal-top': `${top}px`,
+      '--history-range-modal-left': `${left}px`,
+    };
+  }, [anchorRect]);
+
   if (!open || typeof document === 'undefined') {
     return null;
   }
@@ -93,6 +117,7 @@ export default function HistoryCustomRangeModal({
     <div className={styles.backdrop} role="presentation" onMouseDown={onClose}>
       <section
         className={styles.panel}
+        style={panelStyle}
         role="dialog"
         aria-modal="true"
         aria-labelledby="history-range-modal-title"
@@ -107,7 +132,7 @@ export default function HistoryCustomRangeModal({
             icon={CloseIcon}
             onClick={onClose}
             title="Close custom range"
-            surface="always"
+            surface="hover"
             highlight="hover"
             size={18}
             strokeWidth={2.2}
@@ -115,26 +140,41 @@ export default function HistoryCustomRangeModal({
         </header>
 
         <div className={styles.fields}>
-          <FormField label="From">
-            <input
-              className={[controlClassName, styles.control].join(' ')}
-              type="date"
+          <FieldBlock label="From">
+            <FormattedDateField
               value={draft.startDate}
-              onChange={(event) => handleStartDateChange(event.target.value)}
+              onChange={handleStartDateChange}
+              ariaLabel="Select history start date"
+              id="history-custom-start-date"
+              name="history-custom-start-date"
             />
-          </FormField>
-          <FormField label="To">
-            <input
-              className={[controlClassName, styles.control].join(' ')}
-              type="date"
+          </FieldBlock>
+          <FieldBlock label="To">
+            <FormattedDateField
               value={draft.endDate}
+              onChange={handleEndDateChange}
               min={draft.startDate || undefined}
-              onChange={(event) => handleEndDateChange(event.target.value)}
+              ariaLabel="Select history end date"
+              id="history-custom-end-date"
+              name="history-custom-end-date"
             />
-          </FormField>
+          </FieldBlock>
         </div>
       </section>
     </div>,
     document.body
   );
+}
+
+function FieldBlock({ label, children }) {
+  return (
+    <div className={styles.fieldBlock}>
+      <label className={styles.fieldLabel}>{label}</label>
+      {children}
+    </div>
+  );
+}
+
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
 }

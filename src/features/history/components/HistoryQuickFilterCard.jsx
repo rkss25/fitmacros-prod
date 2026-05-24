@@ -19,14 +19,14 @@ export default function HistoryQuickFilterCard({
           const selected = option.value === selectedValue;
           const locked = Boolean(option.locked);
           const isCustom = option.value === 'custom';
-          const handleClick = () => {
+          const handleClick = (event) => {
             if (locked) {
               onLockedOptionClick?.(option);
               return;
             }
 
             if (isCustom) {
-              onCalendarClick?.();
+              onCalendarClick?.(event.currentTarget);
               return;
             }
 

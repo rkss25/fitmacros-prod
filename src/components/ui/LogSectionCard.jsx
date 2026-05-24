@@ -19,6 +19,7 @@ export default function LogSectionCard({
   onToggle,
   toggleTitle = '',
   headerActions = [],
+  headerExtras = null,
   disabled = false,
   className = '',
   bodyClassName = '',
@@ -56,6 +57,7 @@ export default function LogSectionCard({
         </div>
 
         <div className={styles.actions}>
+          {headerExtras}
           {headerActions.map((action) => {
             const ActionIcon = action.icon;
 

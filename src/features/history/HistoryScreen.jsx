@@ -8,6 +8,8 @@ import styles from './HistoryScreen.module.css';
 import EmptyState from '../../components/ui/EmptyState';
 import InlineNotice from '../../components/ui/InlineNotice';
 import LogSectionCard from '../../components/ui/LogSectionCard';
+import ActionMenu from '../../components/ui/ActionMenu';
+import IconButton from '../../components/ui/IconButton';
 import AdSlot from '../../components/ads/AdSlot';
 import { SectionLoadingState } from '../../components/ui/SectionState';
 import { featureKeys } from '../../domain/features';
@@ -39,7 +41,6 @@ import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import HistoryAdjustmentEditor from './components/HistoryAdjustmentEditor';
 import HistoryCustomRangeModal from './components/HistoryCustomRangeModal';
 import HistoryDashboardHeroCard from './components/HistoryDashboardHeroCard';
-import HistoryDayRail from './components/HistoryDayRail';
 import HistoryQuickFilterCard from './components/HistoryQuickFilterCard';
 import HistoryResultsDayCard from './components/HistoryResultsDayCard';
 import { getDateRangeSummary } from '../../lib/utils/dateRange';
@@ -49,7 +50,8 @@ const HistoryIcon = appIcons.navigation.history;
 
 export default function HistoryScreen() {
   const [customRangeOpen, setCustomRangeOpen] = useState(false);
-  const [heroActionMenuOpen, setHeroActionMenuOpen] = useState(false);
+  const [customRangeAnchorRect, setCustomRangeAnchorRect] = useState(null);
+  const [logsActionMenuOpen, setLogsActionMenuOpen] = useState(false);
 
   useEffect(() => {
     trackEvent(analyticsEvents.historyViewed, {
@@ -154,7 +156,10 @@ export default function HistoryScreen() {
             options={controller.primaryRangeOptions}
             selectedValue={controller.selectedRange}
             onSelect={controller.handleRangeSelect}
-            onCalendarClick={() => setCustomRangeOpen(true)}
+            onCalendarClick={(trigger) => {
+              setCustomRangeAnchorRect(trigger?.getBoundingClientRect?.() || null);
+              setCustomRangeOpen(true);
+            }}
             onLockedOptionClick={controller.handleLockedRangeSelect}
           />
         </div>
@@ -169,26 +174,6 @@ export default function HistoryScreen() {
           chartDays={controller.historyRangeDays}
           summaryDays={controller.visibleHistoryDays}
           activeTarget={targetState.active}
-          actionMenuOpen={heroActionMenuOpen}
-          onActionMenuOpenChange={setHeroActionMenuOpen}
-          onAdjust={() => {
-            setHeroActionMenuOpen(false);
-            controller.openAdjustmentEditor('', featureKeys.historyAdjustment);
-          }}
-          adjustDisabled={
-            !controller.hasAdjustmentAccess || controller.adjustmentDayOptions.length === 0
-          }
-          adjustDescription={
-            controller.hasAdjustmentAccess
-              ? 'Choose a day inside this range and add or edit an adjustment.'
-              : 'History Adjustment is available on Premium.'
-          }
-        />
-
-        <HistoryDayRail
-          days={controller.historyRangeDays}
-          selectedDayId={controller.selectedDayId}
-          onSelectDay={controller.handleDaySelect}
         />
 
         <AdSlot placementKey="historyMain" />
@@ -199,6 +184,56 @@ export default function HistoryScreen() {
           title={controller.selectedDayId === 'all' ? 'Logs' : 'Day logs'}
           statusText={`${controller.visibleHistoryDays.length} day${controller.visibleHistoryDays.length === 1 ? '' : 's'}`}
           metaText={controller.selectedDayId === 'all' ? 'Review logged days in this range.' : 'Review food entries for the selected day.'}
+          headerExtras={
+            <ActionMenu
+              open={logsActionMenuOpen}
+              onOpenChange={setLogsActionMenuOpen}
+              triggerTitle="Open history actions"
+              panelWidth={224}
+              renderTrigger={({ open, toggle, title: triggerTitle }) => (
+                <IconButton
+                  icon={appIcons.actions.menu}
+                  onClick={toggle}
+                  active={open}
+                  title={triggerTitle}
+                  aria-label={triggerTitle}
+                  size={18}
+                  strokeWidth={2.2}
+                  surface="hover"
+                  highlight="hover"
+                  noPressEffect
+                  className={styles.logsMenuButton}
+                />
+              )}
+              items={[
+                {
+                  key: 'adjust-history-day',
+                  icon: appIcons.history.adjustment,
+                  label: 'Adjust day',
+                  description: controller.hasAdjustmentAccess
+                    ? 'Choose a day inside this range and add or edit an adjustment.'
+                    : 'History Adjustment is available on Premium.',
+                  disabled:
+                    !controller.hasAdjustmentAccess ||
+                    controller.adjustmentDayOptions.length === 0,
+                  onSelect: () => {
+                    setLogsActionMenuOpen(false);
+                    controller.openAdjustmentEditor('', featureKeys.historyAdjustment);
+                  },
+                },
+                {
+                  key: 'sort-history',
+                  icon: appIcons.history.sort,
+                  label: controller.sortOrder === 'desc' ? 'Oldest first' : 'Newest first',
+                  description: 'Change the log order.',
+                  onSelect: () => {
+                    setLogsActionMenuOpen(false);
+                    controller.handleSortToggle();
+                  },
+                },
+              ]}
+            />
+          }
           expanded={controller.resultsExpanded}
           onToggle={() => controller.setResultsExpanded((current) => !current)}
           toggleTitle="Toggle history results"
@@ -280,6 +315,7 @@ export default function HistoryScreen() {
         open={customRangeOpen}
         range={controller.normalizedDateRange}
         onApply={controller.handleCustomRangeApply}
+        anchorRect={customRangeAnchorRect}
         onClose={() => setCustomRangeOpen(false)}
       />
 

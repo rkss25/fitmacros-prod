@@ -193,6 +193,9 @@
 }
 
 .preferenceControls {
+  --more-preference-option-size: 28px;
+  --more-preference-marker-size: 18px;
+  --more-preference-indicator-height: 2px;
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
@@ -203,7 +206,7 @@
 .preferenceOption,
 .accentOption {
   position: relative;
-  width: 28px;
+  width: var(--more-preference-option-size);
   height: 32px;
   border: 0;
   border-radius: var(--radius-sm);
@@ -232,16 +235,12 @@
   position: absolute;
   left: 50%;
   bottom: 1px;
-  width: 16px;
-  height: 2px;
+  width: var(--more-preference-marker-size);
+  height: var(--more-preference-indicator-height);
   border-radius: 999px;
   background: color-mix(in srgb, var(--type-color-body) 78%, transparent);
   opacity: 0;
   transform: translateX(-50%);
-}
-
-.accentOption::after {
-  width: 18px;
 }
 
 .preferenceOption:hover,
@@ -273,8 +272,8 @@
 
 .accentSwatch {
   --accent-preview: var(--color-brand-accent);
-  width: 18px;
-  height: 18px;
+  width: var(--more-preference-marker-size);
+  height: var(--more-preference-marker-size);
   border-radius: 999px;
   background: linear-gradient(180deg, var(--accent-preview) 0%, color-mix(in srgb, var(--accent-preview) 74%, black 26%) 100%);
   box-shadow: none;
@@ -324,8 +323,8 @@
 }
 
 .iconWrap {
-  width: 18px;
-  height: 18px;
+  width: var(--more-preference-marker-size);
+  height: var(--more-preference-marker-size);
   display: inline-flex;
   align-items: center;
   justify-content: center;

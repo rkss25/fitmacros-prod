@@ -10,9 +10,7 @@ import {
   YAxis,
 } from 'recharts';
 
-import ActionMenu from '../../../components/ui/ActionMenu';
 import Card from '../../../components/ui/Card';
-import IconButton from '../../../components/ui/IconButton';
 import { appIcons } from '../../../components/ui/appIcons';
 import { normalizeDayTotals } from '../../../domain/dailyLogs';
 import { formatValueWithUnit } from '../../../lib/utils/format';
@@ -32,11 +30,6 @@ export default function HistoryDashboardHeroCard({
   chartDays = [],
   summaryDays = [],
   activeTarget = null,
-  actionMenuOpen = false,
-  onActionMenuOpenChange,
-  onAdjust,
-  adjustDisabled = false,
-  adjustDescription = 'Add or edit an adjustment within this range.',
 }) {
   const chartData = useMemo(() => buildChartData(chartDays), [chartDays]);
   const summary = useMemo(
@@ -49,36 +42,6 @@ export default function HistoryDashboardHeroCard({
     <Card variant="hero" padding="var(--space-5)" className={styles.card}>
       <div className={styles.dateRow}>
         <span className={styles.dateText}>{title}</span>
-        <ActionMenu
-          open={actionMenuOpen}
-          onOpenChange={onActionMenuOpenChange}
-          triggerTitle="Open history actions"
-          panelWidth={224}
-          renderTrigger={({ open, toggle, title: triggerTitle }) => (
-            <IconButton
-              icon={appIcons.actions.menu}
-              onClick={toggle}
-              active={open}
-              title={triggerTitle}
-              aria-label={triggerTitle}
-              size={18}
-              strokeWidth={2.2}
-              surface="always"
-              highlight="hover"
-              className={styles.menuButton}
-            />
-          )}
-          items={[
-            {
-              key: 'adjust-history-day',
-              icon: appIcons.history.adjustment,
-              label: 'Adjust day',
-              description: adjustDescription,
-              disabled: adjustDisabled,
-              onSelect: onAdjust,
-            },
-          ]}
-        />
       </div>
 
       <div className={styles.energyRow} aria-label="History summary">
