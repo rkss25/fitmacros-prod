@@ -25,7 +25,6 @@ export default function HistoryAdjustmentEditor({
   submitState = 'idle',
 }) {
   const macroPreviewCalories = Number(form.kcal || recommendedCalories || 0);
-  const DropdownIcon = appIcons.controls.expand;
 
   return (
     <BottomComposer
@@ -59,29 +58,21 @@ export default function HistoryAdjustmentEditor({
               <p className={styles.fieldInstruction}>
                 {loading ? 'Loading this day…' : 'Only days inside the selected range are available.'}
               </p>
-              <div className={styles.selectWrap}>
-                <select
-                  className={[sharedSelectControlClassName, styles.control, styles.selectControl].filter(Boolean).join(' ')}
-                  value={dayId}
-                  onChange={(event) => onDateChange?.(event.target.value)}
-                  disabled={disabled || loading || dayOptions.length === 0}
-                  name="history-adjustment-day"
-                  id="history-adjustment-day"
-                  aria-label="Adjustment logged day"
-                >
-                  {dayOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {formatDateRangeDisplay(option.value)}
-                    </option>
-                  ))}
-                </select>
-                <DropdownIcon
-                  className={styles.selectIcon}
-                  size={16}
-                  strokeWidth={2.25}
-                  aria-hidden="true"
-                />
-              </div>
+              <select
+                className={[sharedSelectControlClassName, styles.control, styles.selectControl].filter(Boolean).join(' ')}
+                value={dayId}
+                onChange={(event) => onDateChange?.(event.target.value)}
+                disabled={disabled || loading || dayOptions.length === 0}
+                name="history-adjustment-day"
+                id="history-adjustment-day"
+                aria-label="Adjustment logged day"
+              >
+                {dayOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {formatDateRangeDisplay(option.value)}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 

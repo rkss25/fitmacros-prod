@@ -4,12 +4,6 @@
   border-radius: var(--radius-app-row, var(--radius-lg));
   background: color-mix(in srgb, var(--surface-alt) 78%, var(--surface-elevated));
   box-shadow: none;
-  transition: border-color 140ms ease;
-}
-
-.card:hover,
-.cardExpanded {
-  border-color: color-mix(in srgb, var(--accent) 70%, var(--divider));
 }
 
 .header {

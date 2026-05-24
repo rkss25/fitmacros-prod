@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 
 import ComposerActionBar from '../../../components/ui/ComposerActionBar';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
+import { appIcons } from '../../../components/ui/appIcons';
 
 import styles from './HistoryCustomRangeModal.module.css';
 
@@ -17,6 +18,7 @@ export default function HistoryCustomRangeModal({
   onApply,
   onClose,
 }) {
+  const CalendarIcon = appIcons.controls.calendar;
   const [draft, setDraft] = useState(() => ({
     startDate: range.startDate || '',
     endDate: range.endDate || '',
@@ -108,6 +110,14 @@ export default function HistoryCustomRangeModal({
         aria-label="Choose custom history range"
         onMouseDown={(event) => event.stopPropagation()}
       >
+        <div className={styles.header}>
+          <div className={styles.titleWrap}>
+            <CalendarIcon size={15} strokeWidth={2.2} aria-hidden="true" />
+            <span>Custom Range</span>
+          </div>
+          <p className={styles.helperText}>Choose a start and end date, then tap check to apply.</p>
+        </div>
+
         <div className={styles.fields}>
           <FieldBlock label="From">
             <FormattedDateField
