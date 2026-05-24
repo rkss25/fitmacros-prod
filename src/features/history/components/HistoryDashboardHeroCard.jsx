@@ -1,4 +1,5 @@
-import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Cell, Pie, PieChart } from 'recharts';
 
 import Card from '../../../components/ui/Card';
 import MiniStatCard from '../../../components/ui/MiniStatCard';
@@ -11,10 +12,12 @@ import styles from './HistoryDashboardHeroCard.module.css';
 
 const EMPTY_TRACK_COLOR = DASHBOARD_CHART_COLORS.emptyTrack;
 const OVERAGE_COLOR = DASHBOARD_CHART_COLORS.overage;
-const GAUGE_CHART_HEIGHT = 108;
 const GAUGE_START_ANGLE = 180;
 const GAUGE_END_ANGLE = 0;
 const RADIAN = Math.PI / 180;
+const MIN_GAUGE_WIDTH = 124;
+const MAX_GAUGE_WIDTH = 194;
+const GAUGE_HEIGHT_RATIO = 0.64;
 
 export default function HistoryDashboardHeroCard({
   title = '',
@@ -74,102 +77,112 @@ export default function HistoryDashboardHeroCard({
 }
 
 function HistoryNeedleGaugeCard({ metric }) {
+  const chartWrapRef = useRef(null);
+  const measuredWidth = useElementWidth(chartWrapRef);
+  const chartSize = useMemo(() => getGaugeSize(measuredWidth), [measuredWidth]);
   const cappedProgress = clamp(metric.progressRatio, 0, 1);
   const overageRatio = clamp(metric.overageRatio, 0, 1);
   const displayPercent = metric.percent;
   const showOverage = metric.overageAmount > 0;
-  const fillSegments = buildFillSegments(cappedProgress, metric.color);
-  const trackSegments = buildTrackSegments();
-  const overageSegments = buildOverageSegments(overageRatio);
+  const fillSegments = useMemo(
+    () => buildFillSegments(cappedProgress, metric.color),
+    [cappedProgress, metric.color]
+  );
+  const trackSegments = useMemo(() => buildTrackSegments(), []);
+  const overageSegments = useMemo(
+    () => buildOverageSegments(overageRatio),
+    [overageRatio]
+  );
   const needleValue = clamp(metric.progressRatio, 0, 1) * 100;
 
   return (
     <div className={styles.gaugeCard}>
-      <div className={styles.gaugeChartWrap}>
+      <div ref={chartWrapRef} className={styles.gaugeChartWrap}>
         <div
           className={styles.gaugeChart}
           aria-label={`${metric.label}: ${metric.valueLabel}`}
           role="img"
           data-over-target={showOverage ? 'true' : 'false'}
         >
-          <ResponsiveContainer width="100%" height={GAUGE_CHART_HEIGHT}>
-            <PieChart>
+          <PieChart width={chartSize.width} height={chartSize.height}>
+            <Pie
+              data={trackSegments}
+              dataKey="value"
+              cx={chartSize.cx}
+              cy={chartSize.cy}
+              startAngle={GAUGE_START_ANGLE}
+              endAngle={GAUGE_END_ANGLE}
+              innerRadius={chartSize.innerRadius}
+              outerRadius={chartSize.outerRadius}
+              stroke="none"
+              isAnimationActive={false}
+              cornerRadius={0}
+            >
+              {trackSegments.map((entry, index) => (
+                <Cell key={`track-${metric.key}-${index}`} fill={entry.fill} />
+              ))}
+            </Pie>
+
+            {fillSegments.length ? (
               <Pie
-                data={trackSegments}
+                data={fillSegments}
                 dataKey="value"
-                cx="50%"
-                cy="88%"
+                cx={chartSize.cx}
+                cy={chartSize.cy}
                 startAngle={GAUGE_START_ANGLE}
                 endAngle={GAUGE_END_ANGLE}
-                innerRadius="58%"
-                outerRadius="76%"
+                innerRadius={chartSize.innerRadius}
+                outerRadius={chartSize.outerRadius}
                 stroke="none"
-                isAnimationActive={false}
+                isAnimationActive
+                animationBegin={0}
+                animationDuration={760}
+                animationEasing="ease-out"
+                cornerRadius={chartSize.progressCornerRadius}
               >
-                {trackSegments.map((entry, index) => (
-                  <Cell key={`track-${metric.key}-${index}`} fill={entry.fill} />
+                {fillSegments.map((entry, index) => (
+                  <Cell
+                    key={`fill-${metric.key}-${index}`}
+                    fill={entry.fill}
+                    fillOpacity={entry.opacity ?? 1}
+                  />
                 ))}
               </Pie>
+            ) : null}
 
-              {fillSegments.length ? (
-                <Pie
-                  data={fillSegments}
-                  dataKey="value"
-                  cx="50%"
-                  cy="88%"
-                  startAngle={GAUGE_START_ANGLE}
-                  endAngle={GAUGE_END_ANGLE}
-                  innerRadius="58%"
-                  outerRadius="76%"
-                  stroke="none"
-                  isAnimationActive
-                  animationBegin={0}
-                  animationDuration={700}
-                  animationEasing="ease-out"
-                >
-                  {fillSegments.map((entry, index) => (
-                    <Cell
-                      key={`fill-${metric.key}-${index}`}
-                      fill={entry.fill}
-                      fillOpacity={entry.opacity ?? 1}
-                    />
-                  ))}
-                </Pie>
-              ) : null}
+            {showOverage ? (
+              <Pie
+                data={overageSegments}
+                dataKey="value"
+                cx={chartSize.cx}
+                cy={chartSize.cy}
+                startAngle={GAUGE_START_ANGLE}
+                endAngle={GAUGE_END_ANGLE}
+                innerRadius={chartSize.overageInnerRadius}
+                outerRadius={chartSize.overageOuterRadius}
+                stroke="none"
+                isAnimationActive={false}
+                cornerRadius={chartSize.overageCornerRadius}
+              >
+                {overageSegments.map((entry, index) => (
+                  <Cell
+                    key={`overage-${metric.key}-${index}`}
+                    fill={entry.fill}
+                    fillOpacity={entry.opacity ?? 1}
+                  />
+                ))}
+              </Pie>
+            ) : null}
 
-              {showOverage ? (
-                <Pie
-                  data={overageSegments}
-                  dataKey="value"
-                  cx="50%"
-                  cy="88%"
-                  startAngle={GAUGE_START_ANGLE}
-                  endAngle={GAUGE_END_ANGLE}
-                  innerRadius="80%"
-                  outerRadius="88%"
-                  stroke="none"
-                  isAnimationActive={false}
-                >
-                  {overageSegments.map((entry, index) => (
-                    <Cell
-                      key={`overage-${metric.key}-${index}`}
-                      fill={entry.fill}
-                      fillOpacity={entry.opacity ?? 1}
-                    />
-                  ))}
-                </Pie>
-              ) : null}
-
-              {renderNeedle({
-                value: needleValue,
-                cx: '50%',
-                cy: '88%',
-                innerRadius: '58%',
-                outerRadius: '76%',
-                color: 'var(--text-primary)',
-              })}
-            </PieChart>
-          </ResponsiveContainer>
+            {renderNeedle({
+              value: needleValue,
+              cx: chartSize.cx,
+              cy: chartSize.cy,
+              innerRadius: chartSize.innerRadius,
+              outerRadius: chartSize.outerRadius,
+              color: 'var(--text-primary)',
+            })}
+          </PieChart>
         </div>
       </div>
 
@@ -327,46 +340,74 @@ function buildOverageSegments(overageRatio) {
 
 function renderNeedle({ value, cx, cy, innerRadius, outerRadius, color }) {
   const safeValue = clamp(toNonNegativeNumber(value), 0, 100);
-  const centerX = toCoordinate(cx);
-  const centerY = toCoordinate(cy);
-  const inner = toRadius(innerRadius, GAUGE_CHART_HEIGHT);
-  const outer = toRadius(outerRadius, GAUGE_CHART_HEIGHT);
   const angle = 180 - (safeValue / 100) * 180;
-  const length = inner + (outer - inner) * 0.96;
-  const baseRadius = 3.5;
+  const length = innerRadius + (outerRadius - innerRadius) * 0.96;
+  const baseRadius = Math.max(3.6, outerRadius * 0.055);
   const sin = Math.sin(-RADIAN * angle);
   const cos = Math.cos(-RADIAN * angle);
-  const x0 = centerX;
-  const y0 = centerY;
-  const xp = x0 + length * cos;
-  const yp = y0 + length * sin;
-  const xa = x0 + baseRadius * sin;
-  const ya = y0 - baseRadius * cos;
-  const xb = x0 - baseRadius * sin;
-  const yb = y0 + baseRadius * cos;
+  const xp = cx + length * cos;
+  const yp = cy + length * sin;
+  const xa = cx + baseRadius * sin;
+  const ya = cy - baseRadius * cos;
+  const xb = cx - baseRadius * sin;
+  const yb = cy + baseRadius * cos;
 
   return (
     <g>
-      <circle cx={x0} cy={y0} r={baseRadius} fill={color} />
-      <path d={`M${xa} ${ya} L${xb} ${yb} L${xp} ${yp} Z`} fill={color} opacity="0.96" />
+      <circle cx={cx} cy={cy} r={baseRadius} fill={color} opacity="0.98" />
+      <path d={`M${xa} ${ya} L${xb} ${yb} L${xp} ${yp} Z`} fill={color} opacity="0.98" />
     </g>
   );
 }
 
-function toCoordinate(value) {
-  if (typeof value === 'string' && value.endsWith('%')) {
-    return (parseFloat(value) / 100) * GAUGE_CHART_HEIGHT;
-  }
+function useElementWidth(ref) {
+  const [width, setWidth] = useState(0);
 
-  return Number(value);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) {
+      return undefined;
+    }
+
+    function updateWidth() {
+      setWidth(element.getBoundingClientRect().width || 0);
+    }
+
+    updateWidth();
+
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', updateWidth);
+      return () => window.removeEventListener('resize', updateWidth);
+    }
+
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref]);
+
+  return width;
 }
 
-function toRadius(value, containerSize) {
-  if (typeof value === 'string' && value.endsWith('%')) {
-    return (parseFloat(value) / 100) * (containerSize / 2);
-  }
+function getGaugeSize(measuredWidth) {
+  const width = Math.round(clamp(measuredWidth || 150, MIN_GAUGE_WIDTH, MAX_GAUGE_WIDTH));
+  const height = Math.round(width * GAUGE_HEIGHT_RATIO);
+  const cx = width / 2;
+  const cy = Math.round(height * 0.88);
+  const outerRadius = Math.round(width * 0.36);
+  const innerRadius = Math.round(outerRadius * 0.72);
 
-  return Number(value);
+  return {
+    width,
+    height,
+    cx,
+    cy,
+    innerRadius,
+    outerRadius,
+    overageInnerRadius: Math.round(outerRadius * 1.08),
+    overageOuterRadius: Math.round(outerRadius * 1.2),
+    progressCornerRadius: Math.max(8, Math.round(outerRadius * 0.2)),
+    overageCornerRadius: Math.max(5, Math.round(outerRadius * 0.13)),
+  };
 }
 
 function toNonNegativeNumber(value) {
