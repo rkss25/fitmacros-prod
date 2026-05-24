@@ -15,9 +15,9 @@ const OVERAGE_COLOR = DASHBOARD_CHART_COLORS.overage;
 const GAUGE_START_ANGLE = 180;
 const GAUGE_END_ANGLE = 0;
 const RADIAN = Math.PI / 180;
-const MIN_GAUGE_WIDTH = 124;
-const MAX_GAUGE_WIDTH = 194;
-const GAUGE_HEIGHT_RATIO = 0.64;
+const MIN_GAUGE_WIDTH = 104;
+const MAX_GAUGE_WIDTH = 154;
+const GAUGE_HEIGHT_RATIO = 0.58;
 
 export default function HistoryDashboardHeroCard({
   title = '',
@@ -100,6 +100,7 @@ function HistoryNeedleGaugeCard({ metric }) {
       <div ref={chartWrapRef} className={styles.gaugeChartWrap}>
         <div
           className={styles.gaugeChart}
+          style={{ width: `${chartSize.width}px`, height: `${chartSize.height}px` }}
           aria-label={`${metric.label}: ${metric.valueLabel}`}
           role="img"
           data-over-target={showOverage ? 'true' : 'false'}
@@ -116,7 +117,7 @@ function HistoryNeedleGaugeCard({ metric }) {
               outerRadius={chartSize.outerRadius}
               stroke="none"
               isAnimationActive={false}
-              cornerRadius={0}
+              cornerRadius={chartSize.trackCornerRadius}
             >
               {trackSegments.map((entry, index) => (
                 <Cell key={`track-${metric.key}-${index}`} fill={entry.fill} />
@@ -174,6 +175,14 @@ function HistoryNeedleGaugeCard({ metric }) {
               </Pie>
             ) : null}
 
+          </PieChart>
+          <svg
+            className={styles.gaugeNeedleLayer}
+            width={chartSize.width}
+            height={chartSize.height}
+            viewBox={`0 0 ${chartSize.width} ${chartSize.height}`}
+            aria-hidden="true"
+          >
             {renderNeedle({
               value: needleValue,
               cx: chartSize.cx,
@@ -182,7 +191,7 @@ function HistoryNeedleGaugeCard({ metric }) {
               outerRadius: chartSize.outerRadius,
               color: 'var(--text-primary)',
             })}
-          </PieChart>
+          </svg>
         </div>
       </div>
 
@@ -192,9 +201,7 @@ function HistoryNeedleGaugeCard({ metric }) {
         <div className={styles.gaugeValueLabel}>{metric.valueLabel}</div>
         {showOverage ? (
           <div className={styles.gaugeOverage}>Over by {metric.overageLabel}</div>
-        ) : (
-          <div className={styles.gaugeTargetNote}>Target</div>
-        )}
+        ) : null}
       </div>
     </div>
   );
@@ -341,8 +348,8 @@ function buildOverageSegments(overageRatio) {
 function renderNeedle({ value, cx, cy, innerRadius, outerRadius, color }) {
   const safeValue = clamp(toNonNegativeNumber(value), 0, 100);
   const angle = 180 - (safeValue / 100) * 180;
-  const length = innerRadius + (outerRadius - innerRadius) * 0.96;
-  const baseRadius = Math.max(3.6, outerRadius * 0.055);
+  const length = Math.max(0, Math.min(innerRadius - 4, outerRadius * 0.62));
+  const baseRadius = Math.max(2.8, Math.min(4.2, outerRadius * 0.045));
   const sin = Math.sin(-RADIAN * angle);
   const cos = Math.cos(-RADIAN * angle);
   const xp = cx + length * cos;
@@ -354,8 +361,8 @@ function renderNeedle({ value, cx, cy, innerRadius, outerRadius, color }) {
 
   return (
     <g>
-      <circle cx={cx} cy={cy} r={baseRadius} fill={color} opacity="0.98" />
       <path d={`M${xa} ${ya} L${xb} ${yb} L${xp} ${yp} Z`} fill={color} opacity="0.98" />
+      <circle cx={cx} cy={cy} r={baseRadius} fill={color} opacity="0.98" />
     </g>
   );
 }
@@ -389,12 +396,14 @@ function useElementWidth(ref) {
 }
 
 function getGaugeSize(measuredWidth) {
-  const width = Math.round(clamp(measuredWidth || 150, MIN_GAUGE_WIDTH, MAX_GAUGE_WIDTH));
+  const width = Math.round(clamp(measuredWidth || 132, MIN_GAUGE_WIDTH, MAX_GAUGE_WIDTH));
   const height = Math.round(width * GAUGE_HEIGHT_RATIO);
-  const cx = width / 2;
-  const cy = Math.round(height * 0.88);
-  const outerRadius = Math.round(width * 0.36);
+  const outerRadius = Math.round(width * 0.32);
   const innerRadius = Math.round(outerRadius * 0.72);
+  const cx = width / 2;
+  const cy = Math.round((height + outerRadius) / 2);
+  const overageInnerRadius = Math.round(outerRadius * 1.08);
+  const overageOuterRadius = Math.round(outerRadius * 1.18);
 
   return {
     width,
@@ -403,10 +412,11 @@ function getGaugeSize(measuredWidth) {
     cy,
     innerRadius,
     outerRadius,
-    overageInnerRadius: Math.round(outerRadius * 1.08),
-    overageOuterRadius: Math.round(outerRadius * 1.2),
-    progressCornerRadius: Math.max(8, Math.round(outerRadius * 0.2)),
-    overageCornerRadius: Math.max(5, Math.round(outerRadius * 0.13)),
+    overageInnerRadius,
+    overageOuterRadius,
+    trackCornerRadius: Math.max(7, Math.round(outerRadius * 0.17)),
+    progressCornerRadius: Math.max(7, Math.round(outerRadius * 0.17)),
+    overageCornerRadius: Math.max(4, Math.round(outerRadius * 0.1)),
   };
 }
 
