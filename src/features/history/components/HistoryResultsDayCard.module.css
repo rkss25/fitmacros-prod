@@ -8,7 +8,6 @@
 }
 
 .card:hover,
-.card:focus-within,
 .cardExpanded {
   border-color: color-mix(in srgb, var(--accent) 70%, var(--divider));
 }

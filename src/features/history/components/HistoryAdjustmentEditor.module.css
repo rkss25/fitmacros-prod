@@ -107,18 +107,29 @@
   box-shadow: none !important;
 }
 
-select.control {
+.selectWrap {
+  position: relative;
+  min-width: 0;
+}
+
+.selectControl {
   appearance: none;
   -webkit-appearance: none;
-  padding-right: 40px;
-  background-image:
-    linear-gradient(45deg, transparent 50%, currentColor 50%),
-    linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position:
-    calc(100% - 18px) 50%,
-    calc(100% - 13px) 50%;
-  background-size: 5px 5px, 5px 5px;
-  background-repeat: no-repeat;
+  padding-right: 42px;
+  background-image: none;
+}
+
+.selectIcon {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  color: var(--type-color-control);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.selectControl:disabled + .selectIcon {
+  opacity: 0.48;
 }
 
 .helperText {
