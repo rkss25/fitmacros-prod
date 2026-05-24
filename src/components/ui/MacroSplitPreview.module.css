@@ -93,7 +93,7 @@
   gap: 20px;
   padding: 0;
   border: none;
-  background: var(--macro-split-donut-center-surface, var(--composer-summary-card-surface, var(--surface-elevated-solid, var(--surface-elevated))));
+  background: transparent;
 }
 
 .detailsDonut {

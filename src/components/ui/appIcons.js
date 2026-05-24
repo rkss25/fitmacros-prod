@@ -203,7 +203,7 @@ export const appIcons = {
   },
   history: {
     sort: ArrowUpDown,
-    consistency: CheckCircle2,
+    consistency: CalendarCheck,
     calories: Flame,
     trend: TrendingUp,
     macros: PieChart,

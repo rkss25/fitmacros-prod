@@ -31,28 +31,24 @@ export default function HistoryDashboardHeroCard({
           value={`${summary.averageCalories}kcal`}
           iconTone="kcal"
           className={styles.statCard}
-          expandable
         />
         <MiniStatCard
           icon={appIcons.history.macros}
           label="Avg Macros"
           value={summary.averageMacros}
           className={styles.statCard}
-          expandable
         />
         <MiniStatCard
           icon={appIcons.history.consistency}
           label="Consistency"
           value={`${summary.consistency}%`}
           className={styles.statCard}
-          expandable
         />
         <MiniStatCard
           icon={appIcons.history.target}
           label="Adherence"
           value={`${summary.adherence}%`}
           className={styles.statCard}
-          expandable
         />
       </div>
     </Card>

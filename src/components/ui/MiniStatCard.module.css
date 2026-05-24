@@ -15,19 +15,6 @@
   box-sizing: border-box;
 }
 
-.clickableCard {
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  outline: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.clickableCard:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--accent) 68%, transparent);
-  outline-offset: 2px;
-}
-
 .labelRow {
   display: inline-flex;
   align-items: center;
@@ -68,6 +55,7 @@
 }
 
 .value {
+  --mini-stat-value-offset: 0;
   font-size: var(--type-size-app-metric-value);
   line-height: var(--type-line-height-app-metric-value);
   font-weight: var(--type-weight-app-metric-value);
@@ -76,71 +64,36 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.modalOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1400;
-  display: grid;
-  place-items: center;
-  padding: 22px;
-  background: rgba(15, 23, 42, 0.42);
-}
-
-.modalPanel {
-  width: min(360px, calc(100vw - 44px));
-  outline: none;
-}
-
-.expandedCard {
-  display: grid;
-  gap: 10px;
+.valueText {
+  display: block;
+  width: 100%;
   min-width: 0;
-  padding: 18px;
-  border-radius: var(--radius-app-card, var(--radius-lg));
-  border: 1px solid color-mix(in srgb, var(--divider) 88%, transparent);
-  background: var(--surface-elevated-solid, var(--surface-elevated));
-  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.expandedLabelRow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
+.valueDragging {
+  cursor: grabbing;
 }
 
-.expandedIconWrap {
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
-  min-height: 24px;
-  display: inline-grid;
-  place-items: center;
-  color: var(--mini-stat-icon-color, var(--type-color-control-muted));
-  line-height: 0;
-  flex-shrink: 0;
+.valueDragging .valueText,
+.valueReturning .valueText {
+  display: inline-block;
+  width: max-content;
+  max-width: none;
+  min-width: 100%;
+  overflow: visible;
+  text-overflow: clip;
+  transform: translate3d(calc(var(--mini-stat-value-offset) * -1px), 0, 0);
+  will-change: transform;
 }
 
-.expandedIconWrap[data-tone='kcal'] {
-  color: var(--mini-stat-kcal-icon-color, var(--type-color-control-muted));
-}
-
-.expandedLabel {
-  min-width: 0;
-  color: var(--type-color-control-muted);
-  font-size: var(--type-size-app-metric-label);
-  line-height: var(--type-line-height-app-metric-label);
-  font-weight: var(--type-weight-app-metric-label);
-  letter-spacing: 0.01em;
-}
-
-.expandedValue {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  color: var(--text);
-  font-size: clamp(20px, 7vw, 28px);
-  line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-app-metric-value);
+.valueReturning .valueText {
+  transition: transform 180ms ease;
 }

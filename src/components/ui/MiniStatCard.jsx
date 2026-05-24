@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import styles from './MiniStatCard.module.css';
+
+const VALUE_DRAG_THRESHOLD_PX = 4;
+const VALUE_DRAG_RETURN_MS = 180;
 
 export default function MiniStatCard({
   icon: Icon,
@@ -10,79 +12,13 @@ export default function MiniStatCard({
   iconTone = 'default',
   className = '',
   style = {},
-  expandable = false,
 }) {
-  const [expanded, setExpanded] = useState(false);
-  const dialogRef = useRef(null);
-  const rootClassName = [styles.card, expandable ? styles.clickableCard : '', className]
+  const rootClassName = [styles.card, className]
     .filter(Boolean)
     .join(' ');
-  const ariaLabel = getMetricLabel(label, value);
-
-  useEffect(() => {
-    if (!expanded || typeof document === 'undefined') {
-      return undefined;
-    }
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    dialogRef.current?.focus?.();
-
-    function handleKeyDown(event) {
-      if (event.key === 'Escape') {
-        setExpanded(false);
-      }
-    }
-
-    document.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [expanded]);
-
-  const content = (
-    <>
-      <MiniStatCardInner icon={Icon} iconTone={iconTone} label={label} value={value} />
-      {expandable && expanded ? (
-        <ExpandedMiniStatCard
-          dialogRef={dialogRef}
-          icon={Icon}
-          iconTone={iconTone}
-          label={label}
-          value={value}
-          ariaLabel={ariaLabel}
-          onClose={() => setExpanded(false)}
-        />
-      ) : null}
-    </>
-  );
-
-  if (expandable) {
-    return (
-      <button
-        type="button"
-        className={rootClassName}
-        style={style}
-        onClick={() => setExpanded(true)}
-        aria-label={ariaLabel || undefined}
-      >
-        {content}
-      </button>
-    );
-  }
 
   return (
-    <div className={rootClassName} style={style}>
-      {content}
-    </div>
-  );
-}
-
-function MiniStatCardInner({ icon: Icon, iconTone, label, value }) {
-  return (
-    <>
+    <div className={rootClassName} style={style} title={getMetricLabel(label, value)}>
       <div className={styles.labelRow}>
         {Icon ? (
           <span className={styles.iconWrap} data-tone={iconTone}>
@@ -92,60 +28,123 @@ function MiniStatCardInner({ icon: Icon, iconTone, label, value }) {
         <span className={styles.label}>{label}</span>
       </div>
 
-      <div className={styles.value}>{value}</div>
-    </>
+      <DraggableValue value={value} />
+    </div>
   );
 }
 
-function ExpandedMiniStatCard({
-  dialogRef,
-  icon: Icon,
-  iconTone,
-  label,
-  value,
-  ariaLabel,
-  onClose,
-}) {
-  if (typeof document === 'undefined') {
-    return null;
-  }
+function DraggableValue({ value }) {
+  const viewportRef = useRef(null);
+  const contentRef = useRef(null);
+  const dragRef = useRef({
+    pointerId: null,
+    startX: 0,
+    startOffset: 0,
+    maxOffset: 0,
+    moved: false,
+    returnTimer: 0,
+  });
+  const [dragOffset, setDragOffset] = useState(0);
+  const [dragActive, setDragActive] = useState(false);
+  const [dragReturning, setDragReturning] = useState(false);
 
-  return createPortal(
+  const resetDrag = useCallback(() => {
+    window.clearTimeout(dragRef.current.returnTimer);
+    setDragActive(false);
+    setDragReturning(true);
+    setDragOffset(0);
+    dragRef.current.returnTimer = window.setTimeout(() => {
+      setDragReturning(false);
+    }, VALUE_DRAG_RETURN_MS);
+  }, []);
+
+  const handlePointerDown = useCallback((event) => {
+    if (event.button !== undefined && event.button !== 0) {
+      return;
+    }
+
+    const viewportEl = viewportRef.current;
+    const contentEl = contentRef.current;
+    if (!viewportEl || !contentEl) {
+      return;
+    }
+
+    const maxOffset = Math.max(0, contentEl.scrollWidth - viewportEl.clientWidth);
+    if (maxOffset <= 1) {
+      return;
+    }
+
+    window.clearTimeout(dragRef.current.returnTimer);
+    dragRef.current = {
+      ...dragRef.current,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startOffset: dragOffset,
+      maxOffset,
+      moved: false,
+    };
+
+    setDragReturning(false);
+    viewportEl.setPointerCapture?.(event.pointerId);
+  }, [dragOffset]);
+
+  const handlePointerMove = useCallback((event) => {
+    const drag = dragRef.current;
+    if (drag.pointerId !== event.pointerId) {
+      return;
+    }
+
+    const delta = drag.startX - event.clientX;
+    if (Math.abs(delta) > VALUE_DRAG_THRESHOLD_PX) {
+      drag.moved = true;
+      setDragActive(true);
+    }
+
+    if (!drag.moved) {
+      return;
+    }
+
+    event.preventDefault();
+    setDragOffset(clamp(drag.startOffset + delta, 0, drag.maxOffset));
+  }, []);
+
+  const handlePointerEnd = useCallback((event) => {
+    const drag = dragRef.current;
+    if (drag.pointerId !== event.pointerId) {
+      return;
+    }
+
+    viewportRef.current?.releasePointerCapture?.(event.pointerId);
+    drag.pointerId = null;
+
+    if (drag.moved) {
+      event.preventDefault();
+      resetDrag();
+    }
+  }, [resetDrag]);
+
+  useEffect(() => () => {
+    window.clearTimeout(dragRef.current.returnTimer);
+  }, []);
+
+  const valueClassName = [
+    styles.value,
+    dragActive ? styles.valueDragging : '',
+    dragReturning ? styles.valueReturning : '',
+  ].filter(Boolean).join(' ');
+
+  return (
     <div
-      className={styles.modalOverlay}
-      role="presentation"
-      onMouseDown={onClose}
-      onTouchStart={onClose}
-      onClick={(event) => {
-        event.stopPropagation();
-        onClose();
-      }}
+      ref={viewportRef}
+      className={valueClassName}
+      style={{ '--mini-stat-value-offset': dragOffset.toFixed(2) }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
     >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={ariaLabel || 'Metric details'}
-        tabIndex={-1}
-        className={styles.modalPanel}
-        onMouseDown={(event) => event.stopPropagation()}
-        onTouchStart={(event) => event.stopPropagation()}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className={styles.expandedCard}>
-          <div className={styles.expandedLabelRow}>
-            {Icon ? (
-              <span className={styles.expandedIconWrap} data-tone={iconTone}>
-                <Icon size={18} strokeWidth={2.45} />
-              </span>
-            ) : null}
-            <span className={styles.expandedLabel}>{label}</span>
-          </div>
-          <div className={styles.expandedValue}>{value}</div>
-        </div>
-      </div>
-    </div>,
-    document.body
+      <span ref={contentRef} className={styles.valueText}>{value}</span>
+    </div>
   );
 }
 
@@ -153,4 +152,8 @@ function getMetricLabel(label, value) {
   const labelText = typeof label === 'string' ? label : '';
   const valueText = typeof value === 'string' || typeof value === 'number' ? String(value) : '';
   return [labelText, valueText].filter(Boolean).join(': ');
+}
+
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
 }

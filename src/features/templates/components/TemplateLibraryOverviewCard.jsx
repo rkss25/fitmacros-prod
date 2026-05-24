@@ -39,7 +39,6 @@ export default function TemplateLibraryOverviewCard({
           label="Library Size"
           value={getLibrarySizeNode({ templateCount, templateLimit, hasUnlimitedTemplates })}
           className={`${styles.statCard} ${styles.librarySizeCard}`}
-          expandable
         />
         <MiniStatCard
           icon={appIcons.templates.weeklyEdits}
@@ -50,7 +49,6 @@ export default function TemplateLibraryOverviewCard({
             ) : `${templateManagementUsage.count}/${FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT}`
           }
           className={`${styles.statCard} ${styles.weeklyEditsCard}`}
-          expandable
         />
         <MiniStatCard
           icon={appIcons.templates.calories}
@@ -58,14 +56,12 @@ export default function TemplateLibraryOverviewCard({
           value={`${overview.averageCalories}kcal`}
           iconTone="kcal"
           className={`${styles.statCard} ${styles.averageCaloriesCard}`}
-          expandable
         />
         <MiniStatCard
           icon={appIcons.templates.macros}
           label="Avg Macros"
           value={formatAverageMacros(overview)}
           className={`${styles.statCard} ${styles.averageMacrosCard}`}
-          expandable
         />
       </OverviewCard>
     </LogSectionCard>

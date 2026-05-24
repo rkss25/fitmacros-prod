@@ -35,6 +35,7 @@ export default function HistoryAdjustmentEditor({
       width="460px"
       surface="card"
       showCloseButton={false}
+      initialFocusTarget="container"
       footer={
         <ComposerActionBar
           onCancel={onCancel}
@@ -77,6 +78,9 @@ export default function HistoryAdjustmentEditor({
 
           <div className={styles.sectionCard}>
             <SectionHeader icon={appIcons.composer.macroSplit} title="Macros" />
+            <p className={styles.sectionDescription}>
+              Enter the totals you actually had for the selected day. fitmacros compares them with your recommended target and creates one adjustment entry.
+            </p>
 
             <div className={styles.twoColumn}>
               <AdjustmentField
@@ -112,6 +116,10 @@ export default function HistoryAdjustmentEditor({
               />
             </div>
 
+            <span className={styles.recommendedText}>
+              {loading ? 'Recommended kcal: loading…' : `Recommended kcal: ${recommendedCalories}`}
+            </span>
+
             <div className={styles.macroPreviewWrap}>
               <MacroSplitPreview
                 form={form}
@@ -121,17 +129,16 @@ export default function HistoryAdjustmentEditor({
             </div>
           </div>
 
-          <div className={[styles.sectionCard, styles.metaSectionCard].join(' ')}>
+          <div className={[styles.sectionCard, styles.adjustmentSectionCard].join(' ')}>
+            <SectionHeader icon={appIcons.composer.foodSummary} title="Adjustment Entry" />
             <div className={styles.previewCard}>
-              <div className={styles.previewLabel}>Entry to add</div>
+              <p className={styles.previewDescription}>
+                This is the difference fitmacros will add to the selected day.
+              </p>
               <div className={styles.previewValue}>
                 {formatAdjustmentSummary(previewTotals)}
               </div>
             </div>
-
-            <span className={styles.recommendedText}>
-              {loading ? 'Loading day entries…' : `Recommended: ${recommendedCalories}kcal`}
-            </span>
           </div>
         </div>
       </div>
@@ -199,5 +206,3 @@ function formatAdjustmentSummary(totals = {}) {
     `${formatSignedMacroDelta(totals.kcal, 'kcal')}`,
   ].join(' ');
 }
-
-// FILE: /src/features/history/components/HistoryAdjustmentEditor.jsx
