@@ -14,16 +14,12 @@ const mockValues = {
 };
 
 vi.mock('recharts', () => ({
-  Cell: (props) => React.createElement('span', { 'data-recharts-component': 'Cell', ...props }),
   Bar: ({ children }) => React.createElement('div', { 'data-recharts-component': 'Bar' }, children),
   BarChart: ({ children }) => React.createElement('div', { 'data-recharts-component': 'BarChart' }, children),
   CartesianGrid: () => React.createElement('div', { 'data-recharts-component': 'CartesianGrid' }),
+  Cell: ({ children, fill, fillOpacity }) => React.createElement('div', { 'data-recharts-component': 'Cell', 'data-fill': fill, 'data-fill-opacity': String(fillOpacity ?? 1) }, children),
   Line: () => React.createElement('div', { 'data-recharts-component': 'Line' }),
-  Pie: ({ children, data = [] }) => React.createElement(
-    'div',
-    { 'data-recharts-component': 'Pie', 'data-pie-data': JSON.stringify(data) },
-    children
-  ),
+  Pie: ({ children }) => React.createElement('div', { 'data-recharts-component': 'Pie' }, children),
   PieChart: ({ children }) => React.createElement('svg', { 'data-recharts-component': 'PieChart' }, children),
   ResponsiveContainer: ({ children }) => React.createElement('div', { 'data-recharts-component': 'ResponsiveContainer' }, children),
   Tooltip: () => React.createElement('div', { 'data-recharts-component': 'Tooltip' }),
@@ -107,6 +103,10 @@ describe('HistoryScreen', () => {
       expect(screen.getByText('Avg Macros')).toBeInTheDocument();
       expect(screen.getByText('Consistency')).toBeInTheDocument();
       expect(screen.getByText('Adherence')).toBeInTheDocument();
+      expect(screen.getAllByText('Calories').length).toBeGreaterThan(0);
+      expect(screen.getByText('Protein')).toBeInTheDocument();
+      expect(screen.getByText('Carbs')).toBeInTheDocument();
+      expect(screen.getByText('Fat')).toBeInTheDocument();
       expect(screen.queryByText('GUIDANCE')).not.toBeInTheDocument();
     });
   });

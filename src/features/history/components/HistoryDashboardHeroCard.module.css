@@ -1,23 +1,11 @@
 .card {
-  --history-hero-shell-gap: clamp(14px, 2.4vw, 22px);
+  --history-hero-shell-gap: clamp(18px, 2.7vw, 26px);
   --history-hero-today-calorie-row-size: clamp(158px, 22vw, 214px);
   --history-hero-today-macro-row-size: calc(clamp(86px, 12vw, 116px) + 22px);
-  --history-hero-footprint: calc(
-    var(--space-5) +
-    var(--space-5) +
-    24px +
-    var(--history-hero-today-calorie-row-size) +
-    1px +
-    var(--history-hero-today-macro-row-size) +
-    var(--history-hero-shell-gap) +
-    var(--history-hero-shell-gap) +
-    var(--history-hero-shell-gap)
-  );
 
   display: grid;
   align-content: start;
   gap: var(--history-hero-shell-gap);
-  min-height: var(--history-hero-footprint);
   overflow: hidden;
   border: none !important;
   border-radius: var(--radius-app-card, var(--radius-lg));
@@ -58,92 +46,75 @@
 }
 
 .gaugeGrid {
-  --history-gauge-over-target: color-mix(in srgb, var(--text-soft) 22%, transparent);
-
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 10px;
-  align-items: start;
-  min-width: 0;
+  gap: 10px;
+  align-items: stretch;
 }
 
 .gaugeCard {
-  min-width: 0;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-items: center;
-  gap: 4px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  overflow: hidden;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gaugeChartWrap {
+  width: 100%;
+  min-width: 0;
 }
 
 .gaugeChart {
-  width: min(100%, 124px);
-  height: 78px;
-  display: grid;
-  place-items: center;
-  background: transparent;
-  overflow: hidden;
+  position: relative;
+  width: 100%;
+  min-width: 0;
 }
 
 .gaugeChart :global(.recharts-wrapper),
 .gaugeChart :global(.recharts-surface) {
-  max-width: 100%;
   overflow: visible;
 }
 
-.needleLayer {
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 22%));
-}
-
-.gaugeMeta {
-  min-width: 0;
-  width: 100%;
+.gaugeContent {
   display: grid;
   justify-items: center;
-  gap: 1px;
+  gap: 2px;
+  min-width: 0;
   text-align: center;
 }
 
-.gaugeLabel {
-  min-width: 0;
-  max-width: 100%;
-  color: var(--type-color-control-muted);
-  font-size: var(--type-size-mini-card-label);
-  line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-mini-card-label);
-  letter-spacing: var(--type-tracking-mini-card-label);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.gaugeMetric {
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: var(--font-weight-semibold);
 }
 
 .gaugePercent {
-  min-width: 0;
-  max-width: 100%;
   color: var(--text-primary);
-  font-size: clamp(12px, 2vw, 14px);
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-bold);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 20px;
+  line-height: 1;
+  font-weight: var(--font-weight-semibold);
 }
 
-.gaugeValue {
+.gaugeValueLabel,
+.gaugeTargetNote,
+.gaugeOverage {
   min-width: 0;
-  max-width: 100%;
-  color: var(--text-muted);
-  font-size: clamp(9px, 1.8vw, 11px);
-  line-height: var(--line-height-tight);
+  color: var(--text-muted-ui);
+  font-size: 12px;
+  line-height: 1.35;
   font-weight: var(--font-weight-medium);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.gaugeValueLabel {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.gaugeOverage {
+  color: var(--dashboard-overage, #f87171);
 }
 
 @media (max-width: 640px) {
@@ -153,42 +124,56 @@
   }
 
   .gaugeGrid {
-    gap: 10px 8px;
+    gap: 8px;
+  }
+}
+
+@media (min-width: 760px) {
+  .gaugeCard {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 12px;
+    border-radius: var(--radius-app-row, var(--radius-lg));
+    background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+  }
+
+  .gaugeChartWrap {
+    flex: 0 0 clamp(130px, 18vw, 176px);
+  }
+
+  .gaugeContent {
+    flex: 1 1 auto;
+    justify-items: start;
+    text-align: left;
+    gap: 4px;
   }
 }
 
 @media (max-width: 520px) {
   .card {
-    --history-hero-today-calorie-row-size: clamp(136px, 40vw, 164px);
-    --history-hero-today-macro-row-size: calc(clamp(76px, 26vw, 92px) + 22px);
     padding-inline: 16px !important;
   }
+}
 
-  .gaugeCard {
-    gap: 3px;
+@media (max-width: 420px) {
+  .gaugePercent {
+    font-size: 18px;
   }
 
-  .gaugeChart {
-    width: min(100%, 118px);
+  .gaugeMetric {
+    font-size: 12px;
+  }
+
+  .gaugeValueLabel,
+  .gaugeTargetNote,
+  .gaugeOverage {
+    font-size: 11px;
   }
 }
 
 @media (max-width: 360px) {
   .card {
-    --history-hero-today-calorie-row-size: 128px;
-    --history-hero-today-macro-row-size: calc(72px + 22px);
     padding-inline: 12px !important;
-  }
-
-  .gaugeGrid {
-    gap: 8px 6px;
-  }
-
-  .gaugeCard {
-    gap: 3px;
-  }
-
-  .gaugeChart {
-    width: min(100%, 112px);
   }
 }

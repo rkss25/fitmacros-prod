@@ -1,3 +1,34 @@
+## REDESIGN-HARDENING-13 — history hero needle gauges and custom-range footer trim
+**Date:** 2026-05-25  
+**Type:** focused history UI refinement / hero visualization / docs alignment
+
+### Changed
+- Kept the existing History hero mini stat cards and added four new target-comparison gauges for Calories, Protein, Carbs, and Fat directly inside the same hero card.
+- Implemented the new History gauges with Recharts `PieChart` / `Pie` / `Cell` composition plus a needle indicator so the charts follow the approved Recharts direction instead of a custom non-Recharts visual.
+- Added a static neutral base arc, animated filled arc, and an over-target overlay treatment that mirrors the Today hero ring language.
+- Switched the History gauge values to full numbers with explicit unit spacing (for example `3,270 / 2,200 kcal`, `820 / 700 g`) and surfaced an over-target text indicator when applicable.
+- Preserved the hero mini stat cards and updated the wider-layout chart presentation so each gauge sits in a subtle mini-card-like container while mobile keeps a compact 2-up layout.
+- Threaded the active daily target from the History controller into the History hero so the new gauges compare logged totals against the selected-range target totals.
+- Removed the extra separator line above the Custom Range modal action buttons to reduce wasted vertical space.
+- Expanded the touched History test mock coverage for Recharts usage without reintroducing console-noise warnings.
+
+### Why
+- The approved History change was to add four Recharts needle gauges inside the hero without removing the existing mini cards.
+- The previous visualization attempts moved away from the requested composition and did not reflect the Today hero over-target language closely enough.
+- The Custom Range action footer still used unnecessary vertical space on small viewports.
+
+### Scope
+- History hero presentation, History controller data plumbing, Custom Range modal footer spacing, HistoryScreen tests, and changelog only.
+- No logging business rules, dashboard engine behavior, auth, onboarding, billing, ads, or analytics logic changed.
+
+### Validation
+- `npm run test -- src/features/history/HistoryScreen.test.jsx src/features/history/lib/historyViewModel.test.js src/features/dashboard/DashboardScreen.test.jsx` passed.
+- `npm run lint` passed.
+- `npm run build` passed.
+- `node ./scripts/check-generated-artifacts.mjs` passed.
+- `npm run lint:typography` passed.
+- `npm run lint:typography:contrast` passed.
+
 ## REDESIGN-HARDENING-12 — guidance icon restore, curated rename, quick-log row parity, compact food details
 **Date:** 2026-05-08  
 **Type:** small refinement / shared UI cleanup / docs alignment
