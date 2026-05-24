@@ -1,11 +1,31 @@
 .card {
+  --mini-stat-icon-size: 13px;
+  --mini-stat-icon-stroke-width: 2.85;
   display: grid;
   gap: 3px;
-  padding: 8px 9px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--divider);
-  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  width: 100%;
   min-width: 0;
+  padding: 8px 9px;
+  border: none;
+  border-radius: var(--radius-app-row, var(--radius-lg));
+  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.clickableCard {
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.clickableCard:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 68%, transparent);
+  outline-offset: 2px;
 }
 
 .labelRow {
@@ -16,27 +36,26 @@
 }
 
 .iconWrap {
-  width: var(--mini-stat-icon-size, 12px);
-  height: var(--mini-stat-icon-size, 12px);
-  min-width: var(--mini-stat-icon-size, 12px);
-  min-height: var(--mini-stat-icon-size, 12px);
+  width: var(--mini-stat-icon-size, 13px);
+  height: var(--mini-stat-icon-size, 13px);
+  min-width: var(--mini-stat-icon-size, 13px);
+  min-height: var(--mini-stat-icon-size, 13px);
   display: inline-grid;
   place-items: center;
-  color: var(--mini-stat-icon-color, var(--text-muted-ui));
+  color: var(--mini-stat-icon-color, var(--type-color-control-muted));
   background: transparent;
   line-height: 0;
   flex-shrink: 0;
 }
 
-
 .iconWrap svg {
-  width: var(--mini-stat-icon-size, 12px);
-  height: var(--mini-stat-icon-size, 12px);
-  stroke-width: var(--mini-stat-icon-stroke-width, 2.45);
+  width: var(--mini-stat-icon-size, 13px);
+  height: var(--mini-stat-icon-size, 13px);
+  stroke-width: var(--mini-stat-icon-stroke-width, 2.85);
 }
 
 .iconWrap[data-tone='kcal'] {
-  color: var(--mini-stat-kcal-icon-color, var(--macro-kcal));
+  color: var(--mini-stat-kcal-icon-color, var(--type-color-control-muted));
 }
 
 .label {
@@ -57,4 +76,71 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(15, 23, 42, 0.42);
+}
+
+.modalPanel {
+  width: min(360px, calc(100vw - 44px));
+  outline: none;
+}
+
+.expandedCard {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px;
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  border: 1px solid color-mix(in srgb, var(--divider) 88%, transparent);
+  background: var(--surface-elevated-solid, var(--surface-elevated));
+  box-shadow: var(--shadow-md);
+}
+
+.expandedLabelRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.expandedIconWrap {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--mini-stat-icon-color, var(--type-color-control-muted));
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.expandedIconWrap[data-tone='kcal'] {
+  color: var(--mini-stat-kcal-icon-color, var(--type-color-control-muted));
+}
+
+.expandedLabel {
+  min-width: 0;
+  color: var(--type-color-control-muted);
+  font-size: var(--type-size-app-metric-label);
+  line-height: var(--type-line-height-app-metric-label);
+  font-weight: var(--type-weight-app-metric-label);
+  letter-spacing: 0.01em;
+}
+
+.expandedValue {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: clamp(20px, 7vw, 28px);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-app-metric-value);
 }

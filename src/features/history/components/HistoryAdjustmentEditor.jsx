@@ -1,7 +1,11 @@
 import BottomComposer from '../../../components/ui/BottomComposer';
 import ComposerActionBar from '../../../components/ui/ComposerActionBar';
 import MacroSplitPreview from '../../../components/ui/MacroSplitPreview';
-import FormField, { controlClassName } from '../../../components/ui/FormField';
+import { appIcons } from '../../../components/ui/appIcons';
+import {
+  sharedSelectControlClassName,
+  sharedTextEntryControlClassName,
+} from '../../../components/ui/sharedFieldStyles';
 import styles from './HistoryAdjustmentEditor.module.css';
 import { formatDateRangeDisplay } from '../../../lib/utils/dateRange';
 import { formatValueWithUnit } from '../../../lib/utils/format';
@@ -20,15 +24,17 @@ export default function HistoryAdjustmentEditor({
   onSave,
   submitState = 'idle',
 }) {
-  const formattedDate = dayId ? formatDateRangeDisplay(dayId) : '';
+  const macroPreviewCalories = Number(form.kcal || recommendedCalories || 0);
 
   return (
     <BottomComposer
       open={Boolean(dayId)}
       onClose={onCancel}
-      title={formattedDate ? `Adjustment (${formattedDate})` : 'Adjustment'}
+      title="Adjustment"
       subtitle="Select a day in this range, then enter what you actually had."
       width="460px"
+      surface="card"
+      showCloseButton={false}
       footer={
         <ComposerActionBar
           onCancel={onCancel}
@@ -42,91 +48,139 @@ export default function HistoryAdjustmentEditor({
         />
       }
     >
-      <div className={styles.composerFields}>
-        <FormField label="Adjustment day" helper={loading ? 'Loading this day…' : 'Only days inside the selected range are available.'}>
-          <select
-            className={[controlClassName, styles.control].filter(Boolean).join(' ')}
-            value={dayId}
-            onChange={(event) => onDateChange?.(event.target.value)}
-            disabled={disabled || loading || dayOptions.length === 0}
-          >
-            {dayOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {formatDateRangeDisplay(option.value)}
-              </option>
-            ))}
-          </select>
-        </FormField>
+      <div className={styles.panel}>
+        <div className={styles.fields}>
+          <div className={styles.sectionCard}>
+            <SectionHeader icon={appIcons.controls.calendar} title="Logged Day" />
 
-        <div className={styles.formGrid}>
-          <AdjustmentField
-            label="Protein"
-            value={form.proteinG}
-            onChange={(value) => onFieldChange('proteinG', value)}
-            disabled={disabled}
-          />
-          <AdjustmentField
-            label="Carbs"
-            value={form.carbsG}
-            onChange={(value) => onFieldChange('carbsG', value)}
-            disabled={disabled}
-          />
-          <AdjustmentField
-            label="Fat"
-            value={form.fatG}
-            onChange={(value) => onFieldChange('fatG', value)}
-            disabled={disabled}
-          />
-          <AdjustmentField
-            label="Calories"
-            value={form.kcal}
-            onChange={(value) => onFieldChange('kcal', value)}
-            disabled={disabled}
-          />
-        </div>
-
-        <MacroSplitPreview
-          form={form}
-          title="Macro split"
-          subtitle="Based on entered macros"
-        />
-
-        <div className={styles.previewCard}>
-          <div className={styles.previewLabel}>Entry to add</div>
-          <div className={styles.previewValue}>
-            {formatAdjustmentSummary(previewTotals)}
+            <FieldBlock
+              label="Logged day"
+              fieldId="history-adjustment-day"
+              helper={loading ? 'Loading this day…' : 'Only days inside the selected range are available.'}
+            >
+              <select
+                className={[sharedSelectControlClassName, styles.control].filter(Boolean).join(' ')}
+                value={dayId}
+                onChange={(event) => onDateChange?.(event.target.value)}
+                disabled={disabled || loading || dayOptions.length === 0}
+                name="history-adjustment-day"
+                id="history-adjustment-day"
+              >
+                {dayOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {formatDateRangeDisplay(option.value)}
+                  </option>
+                ))}
+              </select>
+            </FieldBlock>
           </div>
-        </div>
 
-        <div className={styles.metaRow}>
-          <span className={styles.recommendedText}>
-            {loading ? 'Loading day entries…' : `Recommended: ${recommendedCalories}kcal`}
-          </span>
+          <div className={styles.sectionCard}>
+            <SectionHeader icon={appIcons.composer.macroSplit} title="Macros" />
+
+            <div className={styles.twoColumn}>
+              <AdjustmentField
+                label="Protein"
+                fieldName="history-adjustment-protein"
+                value={form.proteinG}
+                onChange={(value) => onFieldChange('proteinG', value)}
+                disabled={disabled}
+              />
+              <AdjustmentField
+                label="Carbs"
+                fieldName="history-adjustment-carbs"
+                value={form.carbsG}
+                onChange={(value) => onFieldChange('carbsG', value)}
+                disabled={disabled}
+              />
+            </div>
+
+            <div className={styles.twoColumn}>
+              <AdjustmentField
+                label="Fat"
+                fieldName="history-adjustment-fat"
+                value={form.fatG}
+                onChange={(value) => onFieldChange('fatG', value)}
+                disabled={disabled}
+              />
+              <AdjustmentField
+                label="Calories"
+                fieldName="history-adjustment-calories"
+                value={form.kcal}
+                onChange={(value) => onFieldChange('kcal', value)}
+                disabled={disabled}
+              />
+            </div>
+
+            <div className={styles.macroPreviewWrap}>
+              <MacroSplitPreview
+                form={form}
+                variant="details"
+                kcal={macroPreviewCalories}
+              />
+            </div>
+          </div>
+
+          <div className={[styles.sectionCard, styles.metaSectionCard].join(' ')}>
+            <div className={styles.previewCard}>
+              <div className={styles.previewLabel}>Entry to add</div>
+              <div className={styles.previewValue}>
+                {formatAdjustmentSummary(previewTotals)}
+              </div>
+            </div>
+
+            <span className={styles.recommendedText}>
+              {loading ? 'Loading day entries…' : `Recommended: ${recommendedCalories}kcal`}
+            </span>
+          </div>
         </div>
       </div>
     </BottomComposer>
   );
 }
 
+function SectionHeader({ icon: Icon, title }) {
+  return (
+    <div className={styles.sectionHeader}>
+      <div className={styles.sectionTitleWrap}>
+        <Icon size={15} strokeWidth={2.2} />
+        <span>{title}</span>
+      </div>
+    </div>
+  );
+}
+
+function FieldBlock({ label, fieldId, helper = '', children }) {
+  return (
+    <div className={styles.fieldBlock}>
+      <label className={styles.fieldLabel} htmlFor={fieldId}>{label}</label>
+      {children}
+      {helper ? <p className={styles.helperText}>{helper}</p> : null}
+    </div>
+  );
+}
+
 function AdjustmentField({
   label,
+  fieldName,
   value,
   onChange,
   disabled,
-  helperText = '',
 }) {
   return (
-    <FormField label={label} helper={helperText}>
+    <FieldBlock label={label} fieldId={fieldName}>
       <input
-        className={[controlClassName, styles.control].filter(Boolean).join(' ')}
-        type="text"
+        className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
+        type="number"
         inputMode="decimal"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled}
         placeholder="0"
+        name={fieldName}
+        id={fieldName}
       />
-    </FormField>
+    </FieldBlock>
   );
 }
 

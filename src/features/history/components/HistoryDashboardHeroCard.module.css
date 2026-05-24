@@ -55,8 +55,6 @@
 
 .statCard {
   min-height: 58px;
-  border: none;
-  background: color-mix(in srgb, var(--surface-alt) 82%, transparent);
 }
 
 @media (max-width: 640px) {
