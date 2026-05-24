@@ -12,6 +12,8 @@ export default function ComposerActionBar({
   loadingTitle = 'Saving…',
   successTitle = 'Saved',
   disabled = false,
+  confirmDisabled = false,
+  cancelDisabled = false,
   confirmState = 'idle',
 }) {
   return (
@@ -19,7 +21,7 @@ export default function ComposerActionBar({
       <IconButton
         icon={appIcons.composer.close}
         onClick={onCancel}
-        disabled={disabled || confirmState === 'loading'}
+        disabled={disabled || cancelDisabled || confirmState === 'loading'}
         title={cancelTitle}
         size={18}
         strokeWidth={2.2}
@@ -32,7 +34,7 @@ export default function ComposerActionBar({
         idleIcon={appIcons.composer.confirm}
         successIcon={appIcons.composer.confirm}
         onClick={onConfirm}
-        disabled={disabled}
+        disabled={disabled || confirmDisabled}
         idleTitle={confirmTitle}
         loadingTitle={loadingTitle}
         successTitle={successTitle}

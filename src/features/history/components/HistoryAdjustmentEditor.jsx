@@ -54,11 +54,10 @@ export default function HistoryAdjustmentEditor({
           <div className={styles.sectionCard}>
             <SectionHeader icon={appIcons.controls.calendar} title="Logged Day" />
 
-            <FieldBlock
-              label="Logged day"
-              fieldId="history-adjustment-day"
-              helper={loading ? 'Loading this day…' : 'Only days inside the selected range are available.'}
-            >
+            <div className={styles.fieldBlock}>
+              <p className={styles.fieldInstruction}>
+                {loading ? 'Loading this day…' : 'Only days inside the selected range are available.'}
+              </p>
               <select
                 className={[sharedSelectControlClassName, styles.control].filter(Boolean).join(' ')}
                 value={dayId}
@@ -66,6 +65,7 @@ export default function HistoryAdjustmentEditor({
                 disabled={disabled || loading || dayOptions.length === 0}
                 name="history-adjustment-day"
                 id="history-adjustment-day"
+                aria-label="Adjustment logged day"
               >
                 {dayOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -73,7 +73,7 @@ export default function HistoryAdjustmentEditor({
                   </option>
                 ))}
               </select>
-            </FieldBlock>
+            </div>
           </div>
 
           <div className={styles.sectionCard}>

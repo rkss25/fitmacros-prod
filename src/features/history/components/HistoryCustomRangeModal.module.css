@@ -19,28 +19,6 @@
   padding: 12px;
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.title {
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--type-color-section-title);
-  font-size: 14px;
-  line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-section-title);
-}
-
-.title svg {
-  color: var(--accent);
-  flex-shrink: 0;
-}
-
 .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -60,6 +38,14 @@
   font-weight: var(--type-weight-mini-card-label);
   letter-spacing: var(--type-tracking-mini-card-label);
   color: var(--type-color-mini-card-label);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--divider);
 }
 
 @media (max-width: 520px) {

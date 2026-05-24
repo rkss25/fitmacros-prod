@@ -299,11 +299,7 @@ export default function HistoryScreen() {
 
       <HistoryCustomRangeModal
         open={customRangeOpen}
-        range={
-          controller.selectedRange === 'custom'
-            ? controller.normalizedDateRange
-            : { startDate: '', endDate: '' }
-        }
+        range={controller.normalizedDateRange}
         onApply={controller.handleCustomRangeApply}
         anchorRect={customRangeAnchorRect}
         onClose={() => setCustomRangeOpen(false)}

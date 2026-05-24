@@ -54,7 +54,11 @@ export default function HistoryResultsDayCard({
   const ToggleIcon = isExpanded ? appIcons.history.collapse : appIcons.history.expand;
 
   return (
-    <article className={styles.card}>
+    <article
+      className={[styles.card, isExpanded ? styles.cardExpanded : '']
+        .filter(Boolean)
+        .join(' ')}
+    >
       <button
         type="button"
         data-no-press="true"

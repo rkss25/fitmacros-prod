@@ -66,6 +66,15 @@
   min-width: 0;
 }
 
+
+.fieldInstruction {
+  margin: 0;
+  font-size: var(--app-type-onboarding-label-size);
+  line-height: var(--app-type-onboarding-label-line-height);
+  font-weight: var(--app-type-onboarding-label-weight);
+  color: var(--color-app-text-muted, var(--text-soft));
+}
+
 .fieldLabel {
   font-size: var(--app-type-onboarding-label-size);
   line-height: var(--app-type-onboarding-label-line-height);

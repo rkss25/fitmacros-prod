@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import ComposerActionBar from '../../../components/ui/ComposerActionBar';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
-import { appIcons } from '../../../components/ui/appIcons';
 
 import styles from './HistoryCustomRangeModal.module.css';
 
-const CalendarIcon = appIcons.controls.calendar;
 const PANEL_WIDTH = 340;
 const PANEL_GAP = 8;
 const VIEWPORT_PADDING = 10;
@@ -73,30 +72,30 @@ export default function HistoryCustomRangeModal({
     return null;
   }
 
-  function applyIfComplete(nextDraft) {
-    if (nextDraft.startDate && nextDraft.endDate) {
-      onApply?.(nextDraft);
-      onClose?.();
-    }
-  }
-
   function handleStartDateChange(value) {
-    const nextDraft = {
+    setDraft((current) => ({
       startDate: value,
-      endDate: draft.endDate && value && draft.endDate < value ? '' : draft.endDate,
-    };
-
-    setDraft(nextDraft);
+      endDate: current.endDate && value && current.endDate < value ? value : current.endDate,
+    }));
   }
 
   function handleEndDateChange(value) {
-    const nextDraft = {
-      startDate: draft.startDate,
+    setDraft((current) => ({
+      startDate: current.startDate && value && current.startDate > value ? value : current.startDate,
       endDate: value,
-    };
+    }));
+  }
 
-    setDraft(nextDraft);
-    applyIfComplete(nextDraft);
+  function handleApply() {
+    if (!draft.startDate || !draft.endDate) {
+      return;
+    }
+
+    onApply?.({
+      startDate: draft.startDate,
+      endDate: draft.endDate,
+    });
+    onClose?.();
   }
 
   return createPortal(
@@ -106,21 +105,15 @@ export default function HistoryCustomRangeModal({
         style={panelStyle}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="history-range-modal-title"
+        aria-label="Choose custom history range"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <header className={styles.header}>
-          <h2 id="history-range-modal-title" className={styles.title}>
-            <CalendarIcon size={14} strokeWidth={2.45} aria-hidden="true" />
-            <span>Custom range</span>
-          </h2>
-        </header>
-
         <div className={styles.fields}>
           <FieldBlock label="From">
             <FormattedDateField
               value={draft.startDate}
               onChange={handleStartDateChange}
+              max={draft.endDate || undefined}
               ariaLabel="Select history start date"
               id="history-custom-start-date"
               name="history-custom-start-date"
@@ -138,6 +131,18 @@ export default function HistoryCustomRangeModal({
               placeholder=""
             />
           </FieldBlock>
+        </div>
+
+        <div className={styles.footer}>
+          <ComposerActionBar
+            onCancel={onClose}
+            onConfirm={handleApply}
+            cancelTitle="Cancel custom range"
+            confirmTitle="Apply custom range"
+            loadingTitle="Applying…"
+            successTitle="Applied"
+            confirmDisabled={!draft.startDate || !draft.endDate}
+          />
         </div>
       </section>
     </div>,

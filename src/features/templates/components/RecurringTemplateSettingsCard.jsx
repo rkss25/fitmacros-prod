@@ -141,6 +141,7 @@ export default function RecurringTemplateSettingsCard({
               ariaLabel="Select recurring end date"
               id="recurring-end-date"
               name="recurring-end-date"
+              placeholder=""
               disabled={disabled || !form.enabled || form.isInfinite}
             />
           </FieldBlock>
