@@ -1,6 +1,23 @@
 .card {
+  --history-hero-shell-gap: clamp(18px, 2.7vw, 26px);
+  --history-hero-today-calorie-row-size: clamp(158px, 22vw, 214px);
+  --history-hero-today-macro-row-size: calc(clamp(86px, 12vw, 116px) + 22px);
+  --history-hero-footprint: calc(
+    var(--space-5) +
+    var(--space-5) +
+    24px +
+    var(--history-hero-today-calorie-row-size) +
+    1px +
+    var(--history-hero-today-macro-row-size) +
+    var(--history-hero-shell-gap) +
+    var(--history-hero-shell-gap) +
+    var(--history-hero-shell-gap)
+  );
+
   display: grid;
-  gap: 18px;
+  align-content: start;
+  gap: var(--history-hero-shell-gap);
+  min-height: var(--history-hero-footprint);
   overflow: hidden;
   border: none !important;
   border-radius: var(--radius-app-card, var(--radius-lg));
@@ -49,8 +66,18 @@
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 520px) {
   .card {
-    padding-inline: 14px !important;
+    --history-hero-today-calorie-row-size: clamp(136px, 40vw, 164px);
+    --history-hero-today-macro-row-size: calc(clamp(76px, 26vw, 92px) + 22px);
+    padding-inline: 16px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .card {
+    --history-hero-today-calorie-row-size: 128px;
+    --history-hero-today-macro-row-size: calc(72px + 22px);
+    padding-inline: 12px !important;
   }
 }

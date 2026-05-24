@@ -124,6 +124,7 @@ export default function HistoryCustomRangeModal({
               ariaLabel="Select history start date"
               id="history-custom-start-date"
               name="history-custom-start-date"
+              placeholder=""
             />
           </FieldBlock>
           <FieldBlock label="To">
@@ -134,6 +135,7 @@ export default function HistoryCustomRangeModal({
               ariaLabel="Select history end date"
               id="history-custom-end-date"
               name="history-custom-end-date"
+              placeholder=""
             />
           </FieldBlock>
         </div>
