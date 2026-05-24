@@ -58,102 +58,55 @@
 }
 
 .gaugeGrid {
-  --history-gauge-track: color-mix(in srgb, var(--text-soft) 15%, transparent);
+  --history-gauge-over-target: color-mix(in srgb, var(--text-soft) 22%, transparent);
 
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px 10px;
   align-items: start;
+  min-width: 0;
 }
 
 .gaugeCard {
   min-width: 0;
   display: grid;
-  grid-template-columns: minmax(58px, 74px) minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
+  justify-items: center;
+  gap: 4px;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+  overflow: hidden;
 }
 
 .gaugeChart {
-  position: relative;
-  width: clamp(58px, 9vw, 74px);
-  aspect-ratio: 1;
+  width: min(100%, 124px);
+  height: 78px;
   display: grid;
   place-items: center;
   background: transparent;
+  overflow: hidden;
 }
 
 .gaugeChart :global(.recharts-wrapper),
 .gaugeChart :global(.recharts-surface) {
+  max-width: 100%;
   overflow: visible;
 }
 
-.gaugeNeedle {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  top: 50%;
-  width: calc(43% - 3px);
-  height: 2px;
-  border-radius: 999px;
-  background: var(--text-primary);
-  transform-origin: 0 50%;
-  transform: rotate(var(--history-gauge-needle-angle, -90deg));
-  pointer-events: none;
-}
-
-.gaugeHub {
-  position: absolute;
-  z-index: 4;
-  left: 50%;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--text-primary);
-  transform: translate(-50%, -50%);
-  box-shadow: 0 0 0 2px var(--surface-elevated);
-  pointer-events: none;
-}
-
-.gaugeCenter {
-  position: absolute;
-  z-index: 2;
-  inset: 27%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  border-radius: 999px;
-  text-align: center;
-  pointer-events: none;
-}
-
-.gaugePercent {
-  color: var(--text-primary);
-  font-size: clamp(10px, 1.5vw, 12px);
-  line-height: 1;
-  font-weight: var(--font-weight-bold);
-}
-
-.gaugeUnit {
-  color: var(--text-muted);
-  font-size: 7px;
-  line-height: 1;
-  font-weight: var(--font-weight-medium);
+.needleLayer {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 22%));
 }
 
 .gaugeMeta {
   min-width: 0;
+  width: 100%;
   display: grid;
-  gap: 2px;
-  text-align: left;
+  justify-items: center;
+  gap: 1px;
+  text-align: center;
 }
 
 .gaugeLabel {
@@ -169,13 +122,25 @@
   white-space: nowrap;
 }
 
-.gaugeValue {
+.gaugePercent {
   min-width: 0;
   max-width: 100%;
   color: var(--text-primary);
-  font-size: var(--type-size-mini-card-value);
+  font-size: clamp(12px, 2vw, 14px);
   line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-mini-card-value);
+  font-weight: var(--font-weight-bold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gaugeValue {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--text-muted);
+  font-size: clamp(9px, 1.8vw, 11px);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-medium);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -200,12 +165,11 @@
   }
 
   .gaugeCard {
-    grid-template-columns: 54px minmax(0, 1fr);
-    gap: 7px;
+    gap: 3px;
   }
 
   .gaugeChart {
-    width: 54px;
+    width: min(100%, 118px);
   }
 }
 
@@ -216,12 +180,15 @@
     padding-inline: 12px !important;
   }
 
+  .gaugeGrid {
+    gap: 8px 6px;
+  }
+
   .gaugeCard {
-    grid-template-columns: 50px minmax(0, 1fr);
-    gap: 6px;
+    gap: 3px;
   }
 
   .gaugeChart {
-    width: 50px;
+    width: min(100%, 112px);
   }
 }

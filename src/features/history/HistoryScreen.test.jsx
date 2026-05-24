@@ -24,7 +24,7 @@ vi.mock('recharts', () => ({
     { 'data-recharts-component': 'Pie', 'data-pie-data': JSON.stringify(data) },
     children
   ),
-  PieChart: ({ children }) => React.createElement('div', { 'data-recharts-component': 'PieChart' }, children),
+  PieChart: ({ children }) => React.createElement('svg', { 'data-recharts-component': 'PieChart' }, children),
   ResponsiveContainer: ({ children }) => React.createElement('div', { 'data-recharts-component': 'ResponsiveContainer' }, children),
   Tooltip: () => React.createElement('div', { 'data-recharts-component': 'Tooltip' }),
   XAxis: () => React.createElement('div', { 'data-recharts-component': 'XAxis' }),

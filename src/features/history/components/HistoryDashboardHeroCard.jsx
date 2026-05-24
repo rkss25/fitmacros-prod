@@ -1,4 +1,4 @@
-import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts';
+import { Cell, Pie, PieChart } from 'recharts';
 
 import Card from '../../../components/ui/Card';
 import MiniStatCard from '../../../components/ui/MiniStatCard';
@@ -66,6 +66,8 @@ export default function HistoryDashboardHeroCard({
 }
 
 function NeedlePieGauge({ gauge }) {
+  const chartData = gauge.chartData;
+
   return (
     <div className={styles.gaugeCard}>
       <div
@@ -74,46 +76,81 @@ function NeedlePieGauge({ gauge }) {
         role="img"
         aria-label={`${gauge.label}: ${gauge.totalLabel} of ${gauge.targetLabel}`}
       >
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie
-              data={gauge.chartData}
-              cx="50%"
-              cy="50%"
-              innerRadius="56%"
-              outerRadius="86%"
-              dataKey="value"
-              startAngle={90}
-              endAngle={-270}
-              stroke="none"
-              isAnimationActive={false}
-            >
-              {gauge.chartData.map((entry) => (
-                <Cell
-                  key={`${gauge.key}-${entry.name}`}
-                  fill={entry.fill}
-                  fillOpacity={entry.opacity ?? 1}
-                />
-              ))}
-            </Pie>
-          </PieChart>
-        </ResponsiveContainer>
-        <span
-          className={styles.gaugeNeedle}
-          style={{ '--history-gauge-needle-angle': `${gauge.needleAngle}deg` }}
-          aria-hidden="true"
-        />
-        <span className={styles.gaugeHub} aria-hidden="true" />
-        <span className={styles.gaugeCenter}>
-          <span className={styles.gaugePercent}>{gauge.percentLabel}</span>
-          <span className={styles.gaugeUnit}>target</span>
-        </span>
+        <PieChart width={124} height={78} margin={{ top: 2, right: 2, bottom: 2, left: 2 }}>
+          <Pie
+            data={chartData}
+            cx={62}
+            cy={62}
+            startAngle={180}
+            endAngle={0}
+            innerRadius={34}
+            outerRadius={46}
+            paddingAngle={2}
+            cornerRadius={8}
+            dataKey="value"
+            stroke="none"
+            isAnimationActive
+            animationBegin={120}
+            animationDuration={720}
+          >
+            {chartData.map((entry) => (
+              <Cell
+                key={`${gauge.key}-${entry.name}`}
+                fill={entry.fill}
+                fillOpacity={entry.opacity ?? 1}
+              />
+            ))}
+          </Pie>
+          {renderNeedle({
+            value: gauge.needleValue,
+            data: chartData,
+            cx: 62,
+            cy: 62,
+            innerRadius: 34,
+            outerRadius: 46,
+            color: 'var(--text-primary)',
+          })}
+        </PieChart>
       </div>
       <div className={styles.gaugeMeta}>
         <span className={styles.gaugeLabel}>{gauge.label}</span>
-        <span className={styles.gaugeValue}>{gauge.totalLabel}</span>
+        <span className={styles.gaugePercent}>{gauge.percentLabel}</span>
+        <span className={styles.gaugeValue}>{gauge.valueLabel}</span>
       </div>
     </div>
+  );
+}
+
+function renderNeedle({ value, data, cx, cy, innerRadius, outerRadius, color }) {
+  const RADIAN = Math.PI / 180;
+  const total = data.reduce((sum, entry) => sum + Number(entry.value || 0), 0);
+  if (total <= 0) {
+    return null;
+  }
+
+  const safeValue = Math.max(0, Math.min(Number(value || 0), total));
+  const angle = 180 * (1 - safeValue / total);
+  const length = (innerRadius + 2 * outerRadius) / 3;
+  const sin = Math.sin(-RADIAN * angle);
+  const cos = Math.cos(-RADIAN * angle);
+  const radius = 4;
+  const x0 = cx;
+  const y0 = cy;
+  const xBaseLeft = x0 + radius * sin;
+  const yBaseLeft = y0 - radius * cos;
+  const xBaseRight = x0 - radius * sin;
+  const yBaseRight = y0 + radius * cos;
+  const xTip = x0 + length * cos;
+  const yTip = y0 + length * sin;
+
+  return (
+    <g aria-hidden="true" className={styles.needleLayer}>
+      <circle cx={x0} cy={y0} r={radius} fill={color} />
+      <path
+        d={`M${xBaseLeft},${yBaseLeft}L${xBaseRight},${yBaseRight}L${xTip},${yTip}Z`}
+        fill={color}
+      />
+    </g>
   );
 }
 
@@ -221,21 +258,23 @@ function buildGaugeMetric({ key, label, value, target, unit, color }) {
     color,
     chartData: [
       {
-        name: 'Consumed',
-        value: safeTarget > 0 ? Math.min(safeValue, safeTarget) : 0,
+        name: 'Target range',
+        value: 100,
         fill: color,
       },
       {
-        name: 'Remaining',
-        value: safeTarget > 0 ? Math.max(safeTarget - safeValue, 0) : 1,
-        fill: 'var(--history-gauge-track)',
-        opacity: 1,
+        name: 'Above target',
+        value: 25,
+        fill: 'var(--history-gauge-over-target)',
       },
     ],
-    needleAngle: -90 + cappedRatio * 360,
+    needleValue: Math.min(cappedRatio * 100, 125),
     percentLabel: `${displayPercent}%`,
     totalLabel: `${formatCompactMetric(safeValue)}${unit}`,
     targetLabel: safeTarget > 0 ? `${formatCompactMetric(safeTarget)}${unit}` : `0${unit}`,
+    valueLabel: safeTarget > 0
+      ? `${formatCompactMetric(safeValue)} / ${formatCompactMetric(safeTarget)}${unit}`
+      : `${formatCompactMetric(safeValue)}${unit}`,
   };
 }
 
