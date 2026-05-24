@@ -1,7 +1,6 @@
 .card {
-  position: relative;
   display: grid;
-  gap: clamp(16px, 2.4vw, 24px);
+  gap: 18px;
   overflow: hidden;
   border: none !important;
   border-radius: var(--radius-app-card, var(--radius-lg));
@@ -10,18 +9,14 @@
 }
 
 .dateRow {
-  position: relative;
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) 38px;
-  align-items: center;
-  gap: 8px;
+  place-items: center;
   min-height: 24px;
 }
 
 .dateText {
-  grid-column: 2;
   min-width: 0;
-  justify-self: center;
+  max-width: 100%;
   color: var(--text-primary);
   font-size: var(--app-type-today-date-size);
   line-height: var(--app-type-today-date-line-height);
@@ -33,249 +28,29 @@
   white-space: nowrap;
 }
 
-
-.energyRow {
+.statsGrid {
   display: grid;
-  grid-template-columns: minmax(82px, 0.78fr) minmax(0, 2.4fr) minmax(82px, 0.78fr);
-  align-items: center;
-  justify-content: center;
-  gap: clamp(12px, 3.2vw, 30px);
-}
-
-.sideMetric {
-  display: grid;
-  justify-items: center;
-  gap: 5px;
-  min-width: 0;
-  text-align: center;
-}
-
-.sideLabel {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  color: var(--text-muted-ui);
-  font-size: var(--app-type-today-side-label-size);
-  line-height: var(--app-type-today-side-label-line-height);
-  font-weight: var(--app-type-today-side-label-weight);
-}
-
-.eatenIcon,
-.burnedIcon {
-  color: var(--macro-kcal);
-}
-
-.sideValue {
-  color: var(--text-primary);
-  font-size: var(--app-type-today-side-value-size);
-  line-height: var(--app-type-today-side-value-line-height);
-  font-weight: var(--app-type-today-side-value-weight);
-  letter-spacing: var(--app-type-today-side-value-letter-spacing);
-}
-
-.sideUnit {
-  color: var(--text-muted-ui);
-  font-size: var(--app-type-today-unit-size);
-  line-height: var(--app-type-today-unit-line-height);
-  font-weight: var(--app-type-today-unit-weight);
-}
-
-.chartFrame {
-  min-width: 0;
-  min-height: 206px;
-  overflow: visible;
-}
-
-.chartFrame :global(.recharts-wrapper),
-.chartFrame :global(.recharts-surface) {
-  outline: none;
-  overflow: visible;
-}
-
-.emptyChart {
-  min-height: 206px;
-  display: grid;
-  place-items: center;
-  color: var(--type-color-helper);
-  font-size: var(--type-size-caption);
-  line-height: var(--line-height-body);
-  font-weight: var(--type-weight-helper);
-  text-align: center;
-  padding: 18px;
-}
-
-.divider {
-  height: 1px;
-  background: color-mix(in srgb, var(--divider) 64%, transparent);
-}
-
-.macroGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(10px, 4vw, 26px);
-  align-items: start;
-}
-
-.macroItem {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  min-width: 0;
-  text-align: center;
-}
-
-.macroValue {
-  color: var(--history-macro-color, var(--text-primary));
-  font-size: var(--app-type-today-macro-value-size);
-  line-height: var(--app-type-today-macro-value-line-height);
-  font-weight: var(--app-type-today-macro-value-weight);
-  letter-spacing: var(--app-type-today-macro-value-letter-spacing);
-}
-
-.macroTarget {
-  color: var(--text-muted-ui);
-  font-size: var(--app-type-today-unit-size);
-  line-height: var(--app-type-today-unit-line-height);
-  font-weight: var(--app-type-today-unit-weight);
-}
-
-.macroLabel {
-  color: var(--text-secondary);
-  font-size: var(--app-type-today-macro-label-size);
-  line-height: var(--app-type-today-macro-label-line-height);
-  font-weight: var(--app-type-today-macro-label-weight);
-}
-
-.legend {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
-  flex-wrap: wrap;
-  margin-top: -4px;
+  --mini-stat-icon-size: 13px;
+  --mini-stat-icon-stroke-width: 2.85;
 }
 
-.legendItem {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--type-color-helper);
-  font-size: var(--type-size-caption);
-  line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-helper);
+.statCard {
+  min-height: 58px;
+  border: none;
+  background: color-mix(in srgb, var(--surface-alt) 82%, transparent);
 }
 
-.legendMark {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--history-legend-color);
-}
-
-.legendMarkLine {
-  width: 12px;
-  height: 2px;
-  border-radius: 999px;
-}
-
-.tooltip {
-  min-width: 132px;
-  padding: 8px;
-  border-radius: var(--radius-md);
-  background: var(--surface-elevated-solid, var(--surface-elevated));
-  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
-  box-shadow: var(--shadow-md);
-  display: grid;
-  gap: 5px;
-}
-
-.tooltipLabel {
-  color: var(--type-color-section-title);
-  font-size: var(--type-size-caption);
-  line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-control);
-}
-
-.tooltipRow {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 6px;
-  color: var(--type-color-helper);
-  font-size: var(--type-size-caption);
-  line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-helper);
-}
-
-.tooltipRow strong {
-  color: var(--type-color-body);
-  font-weight: var(--type-weight-control);
-}
-
-.tooltipDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--history-tooltip-color);
-}
-
-@media (max-width: 720px) {
-  .energyRow {
-    grid-template-columns: minmax(68px, 0.72fr) minmax(0, 2.7fr) minmax(68px, 0.72fr);
-    gap: 10px;
-  }
-
-  .chartFrame,
-  .emptyChart {
-    min-height: 188px;
-  }
-}
-
-@media (max-width: 520px) {
-  .card {
-    padding-inline: 16px !important;
-  }
-
-  .energyRow {
-    grid-template-columns: minmax(58px, 0.66fr) minmax(0, 2.7fr) minmax(58px, 0.66fr);
-    gap: 6px;
-  }
-
-  .sideValue {
-    font-size: var(--app-type-today-side-value-size-compact);
-  }
-
-  .chartFrame,
-  .emptyChart {
-    min-height: 166px;
-  }
-
-  .macroGrid {
-    gap: 6px;
-  }
-
-  .legend {
+@media (max-width: 640px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 }
 
 @media (max-width: 420px) {
   .card {
-    padding-inline: 12px !important;
-  }
-
-  .energyRow {
-    grid-template-columns: minmax(54px, 0.62fr) minmax(0, 2.8fr) minmax(54px, 0.62fr);
-    gap: 4px;
-  }
-
-  .sideLabel {
-    font-size: var(--type-size-micro);
-  }
-
-  .chartFrame,
-  .emptyChart {
-    min-height: 152px;
+    padding-inline: 14px !important;
   }
 }

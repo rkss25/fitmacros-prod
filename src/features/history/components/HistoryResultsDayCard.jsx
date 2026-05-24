@@ -10,8 +10,8 @@ import FoodEntryListItem from '../../../components/ui/FoodEntryList';
 import {
   LOG_SECTION_FOOD_ROW_ACTION_INSET,
   LOG_SECTION_FOOD_ROW_ACTION_WIDTH,
-  logSectionFoodEntryCardClassName,
-  logSectionFoodEntryListBodyClassName,
+  multiDropdownFoodEntryCardClassName,
+  multiDropdownFoodEntryListBodyClassName,
 } from '../../../components/ui/FoodEntryList.constants';
 import {
   SectionEmptyState,
@@ -105,7 +105,7 @@ export default function HistoryResultsDayCard({
                   : undefined
               }
             >
-              <div className={logSectionFoodEntryListBodyClassName}>
+              <div className={multiDropdownFoodEntryListBodyClassName}>
                 {adjustmentEntry ? (
                   <FoodEntryListItem>
                     <AdjustmentEntryRow
@@ -130,7 +130,7 @@ export default function HistoryResultsDayCard({
                   return (
                     <FoodEntryListItem key={entry.id} removing={isRemoving}>
                       <FoodEntryRow
-                        className={logSectionFoodEntryCardClassName}
+                        className={multiDropdownFoodEntryCardClassName}
                         showServings={false}
                         actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
                         actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
@@ -204,7 +204,7 @@ function AdjustmentEntryRow({
 }) {
   return (
     <FoodEntryRow
-      className={logSectionFoodEntryCardClassName}
+      className={multiDropdownFoodEntryCardClassName}
       showServings={false}
       actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
       actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}

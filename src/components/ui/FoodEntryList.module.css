@@ -3,6 +3,10 @@
   padding: 6px 18px 18px;
 }
 
+.entryListMultiDropdown {
+  padding: 4px 14px 10px;
+}
+
 .entryShell {
   min-width: 0;
   max-height: 96px;
@@ -31,6 +35,10 @@
 
 .entryCard {
   animation: logSectionFoodEntryIn 240ms var(--motion-easing-soft, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+.entryCardMultiDropdown {
+  --today-food-entry-surface: var(--surface-elevated);
 }
 
 @keyframes logSectionFoodEntryIn {

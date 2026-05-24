@@ -96,7 +96,10 @@ describe('HistoryScreen', () => {
     render(<HistoryScreen />);
 
     await waitFor(() => {
-      expect(screen.getByLabelText('Calories and macros chart')).toBeInTheDocument();
+      expect(screen.getByText('Avg Calories')).toBeInTheDocument();
+      expect(screen.getByText('Avg Macros')).toBeInTheDocument();
+      expect(screen.getByText('Consistency')).toBeInTheDocument();
+      expect(screen.getByText('Adherence')).toBeInTheDocument();
       expect(screen.queryByText('GUIDANCE')).not.toBeInTheDocument();
     });
   });

@@ -43,7 +43,7 @@ import HistoryCustomRangeModal from './components/HistoryCustomRangeModal';
 import HistoryDashboardHeroCard from './components/HistoryDashboardHeroCard';
 import HistoryQuickFilterCard from './components/HistoryQuickFilterCard';
 import HistoryResultsDayCard from './components/HistoryResultsDayCard';
-import { getDateRangeSummary } from '../../lib/utils/dateRange';
+
 import { useHistoryScreenController } from './lib/useHistoryScreenController';
 
 const HistoryIcon = appIcons.navigation.history;
@@ -156,6 +156,7 @@ export default function HistoryScreen() {
             options={controller.primaryRangeOptions}
             selectedValue={controller.selectedRange}
             onSelect={controller.handleRangeSelect}
+            calendarActive={customRangeOpen || controller.selectedRange === 'custom'}
             onCalendarClick={(trigger) => {
               setCustomRangeAnchorRect(trigger?.getBoundingClientRect?.() || null);
               setCustomRangeOpen(true);
@@ -171,9 +172,9 @@ export default function HistoryScreen() {
             selectedDayId: controller.selectedDayId,
             normalizedDateRange: controller.normalizedDateRange,
           })}
-          chartDays={controller.historyRangeDays}
           summaryDays={controller.visibleHistoryDays}
-          activeTarget={targetState.active}
+          historyInsights={controller.historyInsights}
+          normalizedDateRange={controller.normalizedDateRange}
         />
 
         <AdSlot placementKey="historyMain" />
@@ -192,15 +193,13 @@ export default function HistoryScreen() {
               panelWidth={224}
               renderTrigger={({ open, toggle, title: triggerTitle }) => (
                 <IconButton
-                  icon={appIcons.actions.menu}
+                  icon={appIcons.history.menu}
                   onClick={toggle}
-                  active={open}
                   title={triggerTitle}
                   aria-label={triggerTitle}
                   size={18}
                   strokeWidth={2.2}
-                  surface="hover"
-                  highlight="hover"
+                  variant="plain"
                   noPressEffect
                   className={styles.logsMenuButton}
                 />
@@ -344,11 +343,33 @@ export default function HistoryScreen() {
 
 function getHistoryHeroTitle({ selectedDayId, normalizedDateRange }) {
   if (selectedDayId && selectedDayId !== 'all') {
-    return getDateRangeSummary(selectedDayId, selectedDayId);
+    return formatHistoryRangeDate(selectedDayId);
   }
 
-  return getDateRangeSummary(
-    normalizedDateRange.startDate,
-    normalizedDateRange.endDate
-  );
+  const startDate = normalizedDateRange?.startDate;
+  const endDate = normalizedDateRange?.endDate;
+
+  if (!startDate || !endDate) {
+    return 'No range selected';
+  }
+
+  if (startDate === endDate) {
+    return formatHistoryRangeDate(startDate);
+  }
+
+  return `${formatHistoryRangeDate(startDate)} — ${formatHistoryRangeDate(endDate)}`;
+}
+
+function formatHistoryRangeDate(dayId) {
+  const date = new Date(`${dayId}T00:00:00`);
+
+  if (Number.isNaN(date.getTime())) {
+    return String(dayId || '');
+  }
+
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: '2-digit',
+    year: 'numeric',
+  });
 }

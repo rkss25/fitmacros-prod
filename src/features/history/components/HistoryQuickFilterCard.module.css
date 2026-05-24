@@ -2,7 +2,7 @@
   overflow: hidden;
   border: none !important;
   background: var(--surface-elevated);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 
 .quickFilters {
@@ -35,7 +35,7 @@
 
 .filterButton:hover,
 .filterButton:focus-visible {
-  background: color-mix(in srgb, var(--surface-elevated) 78%, var(--text) 8%);
+  background: color-mix(in srgb, var(--surface-elevated) 82%, var(--text) 7%);
   outline: none;
 }
 
@@ -44,7 +44,7 @@
 .filterButtonActive:focus-visible {
   background: var(--button-bg);
   color: var(--button-text);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 
 .lockedDot {

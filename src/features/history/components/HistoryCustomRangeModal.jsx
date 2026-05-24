@@ -2,13 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import FormattedDateField from '../../../components/ui/FormattedDateField';
-import IconButton from '../../../components/ui/IconButton';
 import { appIcons } from '../../../components/ui/appIcons';
-import { formatDateRangeDisplay } from '../../../lib/utils/dateRange';
 
 import styles from './HistoryCustomRangeModal.module.css';
 
-const CloseIcon = appIcons.actions.close;
+const CalendarIcon = appIcons.controls.calendar;
 const PANEL_WIDTH = 340;
 const PANEL_GAP = 8;
 const VIEWPORT_PADDING = 10;
@@ -50,18 +48,6 @@ export default function HistoryCustomRangeModal({
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [onClose, open]);
-
-  const summary = useMemo(() => {
-    if (draft.startDate && draft.endDate) {
-      return `${formatDateRangeDisplay(draft.startDate)} — ${formatDateRangeDisplay(draft.endDate)}`;
-    }
-
-    if (draft.startDate) {
-      return `From ${formatDateRangeDisplay(draft.startDate)}`;
-    }
-
-    return 'Select a start and end date';
-  }, [draft.endDate, draft.startDate]);
 
   const panelStyle = useMemo(() => {
     if (!anchorRect || typeof window === 'undefined') {
@@ -124,19 +110,10 @@ export default function HistoryCustomRangeModal({
         onMouseDown={(event) => event.stopPropagation()}
       >
         <header className={styles.header}>
-          <div className={styles.copy}>
-            <h2 id="history-range-modal-title" className={styles.title}>Custom range</h2>
-            <p className={styles.subtitle}>{summary}</p>
-          </div>
-          <IconButton
-            icon={CloseIcon}
-            onClick={onClose}
-            title="Close custom range"
-            surface="hover"
-            highlight="hover"
-            size={18}
-            strokeWidth={2.2}
-          />
+          <h2 id="history-range-modal-title" className={styles.title}>
+            <CalendarIcon size={14} strokeWidth={2.45} aria-hidden="true" />
+            <span>Custom range</span>
+          </h2>
         </header>
 
         <div className={styles.fields}>
