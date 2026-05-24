@@ -175,6 +175,7 @@ export default function HistoryScreen() {
           summaryDays={controller.visibleHistoryDays}
           historyInsights={controller.historyInsights}
           normalizedDateRange={controller.normalizedDateRange}
+          activeTarget={controller.activeTarget}
         />
 
         <AdSlot placementKey="historyMain" />

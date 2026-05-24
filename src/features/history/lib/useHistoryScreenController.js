@@ -676,6 +676,7 @@ export function useHistoryScreenController({
     historyRangeDays,
     visibleHistoryDays,
     historyInsights,
+    activeTarget: targetState.active,
     expandedEntries,
     expandedDayIsToday,
     expandedAdjustmentEntry,

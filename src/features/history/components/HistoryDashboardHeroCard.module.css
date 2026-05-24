@@ -1,5 +1,5 @@
 .card {
-  --history-hero-shell-gap: clamp(18px, 2.7vw, 26px);
+  --history-hero-shell-gap: clamp(14px, 2.4vw, 22px);
   --history-hero-today-calorie-row-size: clamp(158px, 22vw, 214px);
   --history-hero-today-macro-row-size: calc(clamp(86px, 12vw, 116px) + 22px);
   --history-hero-footprint: calc(
@@ -57,8 +57,142 @@
   min-height: 58px;
 }
 
+.gaugeGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+
+.gaugeCard {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 7px;
+  padding: 9px 7px;
+  border-radius: var(--radius-app-row, var(--radius-lg));
+  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+}
+
+.gaugeDial {
+  --history-gauge-color: var(--accent);
+  --history-gauge-fill: 0%;
+  --history-gauge-needle-angle: -135deg;
+  position: relative;
+  width: clamp(58px, 7.4vw, 76px);
+  height: clamp(58px, 7.4vw, 76px);
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background:
+    conic-gradient(
+      var(--history-gauge-color) 0 var(--history-gauge-fill),
+      color-mix(in srgb, var(--text-soft) 14%, var(--surface-elevated)) var(--history-gauge-fill) 100%
+    );
+}
+
+.gaugeDial::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: inherit;
+  background: var(--surface-elevated-solid, var(--surface-elevated));
+  z-index: 1;
+}
+
+.gaugeNeedle {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  width: calc(50% - 7px);
+  height: 2px;
+  border-radius: 999px;
+  background: var(--text-primary);
+  transform-origin: 0 50%;
+  transform: rotate(var(--history-gauge-needle-angle));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--surface-elevated) 48%, transparent);
+}
+
+.gaugeNeedle::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--history-gauge-color);
+  transform: translateY(-50%);
+}
+
+.gaugeCenter {
+  position: relative;
+  z-index: 2;
+  width: calc(100% - 22px);
+  height: calc(100% - 22px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-radius: inherit;
+  text-align: center;
+  pointer-events: none;
+}
+
+.gaugePercent {
+  color: var(--text-primary);
+  font-size: clamp(12px, 1.8vw, 15px);
+  line-height: 1;
+  font-weight: var(--font-weight-bold);
+}
+
+.gaugeUnit {
+  color: var(--text-muted);
+  font-size: 8px;
+  line-height: 1;
+  font-weight: var(--font-weight-medium);
+}
+
+.gaugeMeta {
+  min-width: 0;
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.gaugeLabel {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--type-color-control-muted);
+  font-size: var(--type-size-mini-card-label);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-mini-card-label);
+  letter-spacing: var(--type-tracking-mini-card-label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gaugeValue {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--text-primary);
+  font-size: var(--type-size-mini-card-value);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-mini-card-value);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (max-width: 640px) {
-  .statsGrid {
+  .statsGrid,
+  .gaugeGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
@@ -70,6 +204,24 @@
     --history-hero-today-macro-row-size: calc(clamp(76px, 26vw, 92px) + 22px);
     padding-inline: 16px !important;
   }
+
+  .gaugeCard {
+    grid-template-columns: 58px minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    gap: 9px;
+    padding: 8px;
+  }
+
+  .gaugeDial {
+    width: 58px;
+    height: 58px;
+  }
+
+  .gaugeMeta {
+    justify-items: start;
+    text-align: left;
+  }
 }
 
 @media (max-width: 360px) {
@@ -77,5 +229,19 @@
     --history-hero-today-calorie-row-size: 128px;
     --history-hero-today-macro-row-size: calc(72px + 22px);
     padding-inline: 12px !important;
+  }
+
+  .gaugeCard {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 7px;
+  }
+
+  .gaugeDial {
+    width: 54px;
+    height: 54px;
+  }
+
+  .gaugeDial::before {
+    inset: 7px;
   }
 }
