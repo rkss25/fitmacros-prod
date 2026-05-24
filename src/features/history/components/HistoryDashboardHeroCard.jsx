@@ -1,3 +1,5 @@
+import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts';
+
 import Card from '../../../components/ui/Card';
 import MiniStatCard from '../../../components/ui/MiniStatCard';
 import { appIcons } from '../../../components/ui/appIcons';
@@ -67,19 +69,44 @@ function NeedlePieGauge({ gauge }) {
   return (
     <div className={styles.gaugeCard}>
       <div
-        className={styles.gaugeDial}
-        style={{
-          '--history-gauge-color': gauge.color,
-          '--history-gauge-fill': `${gauge.fillPercent}%`,
-          '--history-gauge-needle-angle': `${gauge.needleAngle}deg`,
-        }}
+        className={styles.gaugeChart}
+        data-chart-engine="recharts"
         role="img"
         aria-label={`${gauge.label}: ${gauge.totalLabel} of ${gauge.targetLabel}`}
       >
-        <span className={styles.gaugeNeedle} aria-hidden="true" />
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={gauge.chartData}
+              cx="50%"
+              cy="50%"
+              innerRadius="56%"
+              outerRadius="86%"
+              dataKey="value"
+              startAngle={90}
+              endAngle={-270}
+              stroke="none"
+              isAnimationActive={false}
+            >
+              {gauge.chartData.map((entry) => (
+                <Cell
+                  key={`${gauge.key}-${entry.name}`}
+                  fill={entry.fill}
+                  fillOpacity={entry.opacity ?? 1}
+                />
+              ))}
+            </Pie>
+          </PieChart>
+        </ResponsiveContainer>
+        <span
+          className={styles.gaugeNeedle}
+          style={{ '--history-gauge-needle-angle': `${gauge.needleAngle}deg` }}
+          aria-hidden="true"
+        />
+        <span className={styles.gaugeHub} aria-hidden="true" />
         <span className={styles.gaugeCenter}>
           <span className={styles.gaugePercent}>{gauge.percentLabel}</span>
-          <span className={styles.gaugeUnit}>of target</span>
+          <span className={styles.gaugeUnit}>target</span>
         </span>
       </div>
       <div className={styles.gaugeMeta}>
@@ -192,8 +219,20 @@ function buildGaugeMetric({ key, label, value, target, unit, color }) {
     key,
     label,
     color,
-    fillPercent: Math.min(Math.round(ratio * 100), 100),
-    needleAngle: -135 + cappedRatio * 270,
+    chartData: [
+      {
+        name: 'Consumed',
+        value: safeTarget > 0 ? Math.min(safeValue, safeTarget) : 0,
+        fill: color,
+      },
+      {
+        name: 'Remaining',
+        value: safeTarget > 0 ? Math.max(safeTarget - safeValue, 0) : 1,
+        fill: 'var(--history-gauge-track)',
+        opacity: 1,
+      },
+    ],
+    needleAngle: -90 + cappedRatio * 360,
     percentLabel: `${displayPercent}%`,
     totalLabel: `${formatCompactMetric(safeValue)}${unit}`,
     targetLabel: safeTarget > 0 ? `${formatCompactMetric(safeTarget)}${unit}` : `0${unit}`,

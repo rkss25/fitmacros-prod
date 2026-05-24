@@ -14,10 +14,17 @@ const mockValues = {
 };
 
 vi.mock('recharts', () => ({
+  Cell: (props) => React.createElement('span', { 'data-recharts-component': 'Cell', ...props }),
   Bar: ({ children }) => React.createElement('div', { 'data-recharts-component': 'Bar' }, children),
   BarChart: ({ children }) => React.createElement('div', { 'data-recharts-component': 'BarChart' }, children),
   CartesianGrid: () => React.createElement('div', { 'data-recharts-component': 'CartesianGrid' }),
   Line: () => React.createElement('div', { 'data-recharts-component': 'Line' }),
+  Pie: ({ children, data = [] }) => React.createElement(
+    'div',
+    { 'data-recharts-component': 'Pie', 'data-pie-data': JSON.stringify(data) },
+    children
+  ),
+  PieChart: ({ children }) => React.createElement('div', { 'data-recharts-component': 'PieChart' }, children),
   ResponsiveContainer: ({ children }) => React.createElement('div', { 'data-recharts-component': 'ResponsiveContainer' }, children),
   Tooltip: () => React.createElement('div', { 'data-recharts-component': 'Tooltip' }),
   XAxis: () => React.createElement('div', { 'data-recharts-component': 'XAxis' }),

@@ -58,47 +58,39 @@
 }
 
 .gaugeGrid {
+  --history-gauge-track: color-mix(in srgb, var(--text-soft) 15%, transparent);
+
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  align-items: stretch;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 10px;
+  align-items: start;
 }
 
 .gaugeCard {
   min-width: 0;
   display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 7px;
-  padding: 9px 7px;
-  border-radius: var(--radius-app-row, var(--radius-lg));
-  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+  grid-template-columns: minmax(58px, 74px) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-.gaugeDial {
-  --history-gauge-color: var(--accent);
-  --history-gauge-fill: 0%;
-  --history-gauge-needle-angle: -135deg;
+.gaugeChart {
   position: relative;
-  width: clamp(58px, 7.4vw, 76px);
-  height: clamp(58px, 7.4vw, 76px);
-  border-radius: 999px;
+  width: clamp(58px, 9vw, 74px);
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
-  background:
-    conic-gradient(
-      var(--history-gauge-color) 0 var(--history-gauge-fill),
-      color-mix(in srgb, var(--text-soft) 14%, var(--surface-elevated)) var(--history-gauge-fill) 100%
-    );
+  background: transparent;
 }
 
-.gaugeDial::before {
-  content: '';
-  position: absolute;
-  inset: 8px;
-  border-radius: inherit;
-  background: var(--surface-elevated-solid, var(--surface-elevated));
-  z-index: 1;
+.gaugeChart :global(.recharts-wrapper),
+.gaugeChart :global(.recharts-surface) {
+  overflow: visible;
 }
 
 .gaugeNeedle {
@@ -106,63 +98,62 @@
   z-index: 3;
   left: 50%;
   top: 50%;
-  width: calc(50% - 7px);
+  width: calc(43% - 3px);
   height: 2px;
   border-radius: 999px;
   background: var(--text-primary);
   transform-origin: 0 50%;
-  transform: rotate(var(--history-gauge-needle-angle));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--surface-elevated) 48%, transparent);
+  transform: rotate(var(--history-gauge-needle-angle, -90deg));
+  pointer-events: none;
 }
 
-.gaugeNeedle::after {
-  content: '';
+.gaugeHub {
   position: absolute;
-  left: -3px;
+  z-index: 4;
+  left: 50%;
   top: 50%;
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 999px;
-  background: var(--history-gauge-color);
-  transform: translateY(-50%);
+  background: var(--text-primary);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 2px var(--surface-elevated);
+  pointer-events: none;
 }
 
 .gaugeCenter {
-  position: relative;
+  position: absolute;
   z-index: 2;
-  width: calc(100% - 22px);
-  height: calc(100% - 22px);
+  inset: 27%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1px;
-  border-radius: inherit;
+  border-radius: 999px;
   text-align: center;
   pointer-events: none;
 }
 
 .gaugePercent {
   color: var(--text-primary);
-  font-size: clamp(12px, 1.8vw, 15px);
+  font-size: clamp(10px, 1.5vw, 12px);
   line-height: 1;
   font-weight: var(--font-weight-bold);
 }
 
 .gaugeUnit {
   color: var(--text-muted);
-  font-size: 8px;
+  font-size: 7px;
   line-height: 1;
   font-weight: var(--font-weight-medium);
 }
 
 .gaugeMeta {
   min-width: 0;
-  width: 100%;
   display: grid;
-  justify-items: center;
   gap: 2px;
-  text-align: center;
+  text-align: left;
 }
 
 .gaugeLabel {
@@ -191,10 +182,13 @@
 }
 
 @media (max-width: 640px) {
-  .statsGrid,
-  .gaugeGrid {
+  .statsGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+  }
+
+  .gaugeGrid {
+    gap: 10px 8px;
   }
 }
 
@@ -206,21 +200,12 @@
   }
 
   .gaugeCard {
-    grid-template-columns: 58px minmax(0, 1fr);
-    justify-items: start;
-    align-items: center;
-    gap: 9px;
-    padding: 8px;
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 7px;
   }
 
-  .gaugeDial {
-    width: 58px;
-    height: 58px;
-  }
-
-  .gaugeMeta {
-    justify-items: start;
-    text-align: left;
+  .gaugeChart {
+    width: 54px;
   }
 }
 
@@ -232,16 +217,11 @@
   }
 
   .gaugeCard {
-    grid-template-columns: 54px minmax(0, 1fr);
-    gap: 7px;
+    grid-template-columns: 50px minmax(0, 1fr);
+    gap: 6px;
   }
 
-  .gaugeDial {
-    width: 54px;
-    height: 54px;
-  }
-
-  .gaugeDial::before {
-    inset: 7px;
+  .gaugeChart {
+    width: 50px;
   }
 }
