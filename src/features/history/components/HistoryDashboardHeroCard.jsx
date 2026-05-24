@@ -25,7 +25,7 @@ const KCAL_PER_GRAM = {
   fat: 9,
 };
 
-const CHART_HEIGHT = 164;
+const CHART_HEIGHT = 206;
 
 export default function HistoryDashboardHeroCard({
   title = '',
@@ -46,10 +46,9 @@ export default function HistoryDashboardHeroCard({
   const hasChartData = chartData.some((item) => item.kcal > 0);
 
   return (
-    <Card variant="hero" padding="14px" className={styles.card}>
-      <div className={styles.header}>
-        <div className={styles.headerSpacer} aria-hidden="true" />
-        <h2 className={styles.rangeTitle}>{title}</h2>
+    <Card variant="hero" padding="var(--space-5)" className={styles.card}>
+      <div className={styles.dateRow}>
+        <span className={styles.dateText}>{title}</span>
         <ActionMenu
           open={actionMenuOpen}
           onOpenChange={onActionMenuOpenChange}
@@ -82,75 +81,101 @@ export default function HistoryDashboardHeroCard({
         />
       </div>
 
-      <div className={styles.metrics} aria-label="History summary">
-        <HistoryMetric
+      <div className={styles.energyRow} aria-label="History summary">
+        <SideMetric
           icon={appIcons.dashboard.eaten}
+          iconClassName={styles.eatenIcon}
           label="Eaten"
-          value={formatValueWithUnit(summary.eatenCalories, 'kcal')}
-          tone="calories"
+          value={summary.eatenCalories}
+          unit="kcal"
         />
-        <HistoryMetric
+
+        <div className={styles.chartFrame} aria-label="Calories and macros chart">
+          {hasChartData ? (
+            <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
+              <BarChart
+                data={chartData}
+                margin={{ top: 16, right: 6, bottom: 0, left: -16 }}
+                barGap={2}
+                barCategoryGap="34%"
+              >
+                <CartesianGrid
+                  vertical={false}
+                  stroke="color-mix(in srgb, var(--divider) 54%, transparent)"
+                />
+                <XAxis
+                  dataKey="label"
+                  axisLine={false}
+                  tickLine={false}
+                  interval="preserveStartEnd"
+                  tick={{ fontSize: 10, fill: 'var(--text-muted-ui)', fontFamily: 'inherit' }}
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tickCount={3}
+                  tick={{ fontSize: 10, fill: 'var(--text-muted-ui)', fontFamily: 'inherit' }}
+                />
+                <Tooltip
+                  content={<HistoryHeroTooltip />}
+                  cursor={{ fill: 'color-mix(in srgb, var(--text) 7%, transparent)' }}
+                />
+                <Bar
+                  dataKey="fatKcal"
+                  stackId="macro"
+                  fill="var(--macro-fat)"
+                  radius={[5, 5, 0, 0]}
+                  isAnimationActive
+                  animationDuration={620}
+                />
+                <Bar
+                  dataKey="carbsKcal"
+                  stackId="macro"
+                  fill="var(--macro-carbs)"
+                  radius={[5, 5, 0, 0]}
+                  isAnimationActive
+                  animationDuration={620}
+                />
+                <Bar
+                  dataKey="proteinKcal"
+                  stackId="macro"
+                  fill="var(--macro-protein)"
+                  radius={[5, 5, 0, 0]}
+                  isAnimationActive
+                  animationDuration={620}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="kcal"
+                  stroke="var(--macro-calories)"
+                  strokeWidth={2.35}
+                  dot={false}
+                  activeDot={{ r: 3, fill: 'var(--macro-calories)', strokeWidth: 0 }}
+                  isAnimationActive
+                  animationDuration={620}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className={styles.emptyChart}>No logged data in this range yet.</div>
+          )}
+        </div>
+
+        <SideMetric
           icon={appIcons.dashboard.burned}
+          iconClassName={styles.burnedIcon}
           label="Burned"
-          value={summary.burnedCalories > 0 ? formatValueWithUnit(summary.burnedCalories, 'kcal') : '—'}
-          tone="burned"
-        />
-        <HistoryMetric
-          icon={appIcons.history.macros}
-          label="Macros"
-          value={summary.macroSummary}
-          tone="macros"
+          value={summary.burnedCalories || 0}
+          unit="kcal"
         />
       </div>
 
-      <div className={styles.chartFrame} aria-label="Calories and macros chart">
-        {hasChartData ? (
-          <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
-            <BarChart
-              data={chartData}
-              margin={{ top: 8, right: 8, bottom: 0, left: -24 }}
-              barGap={2}
-              barCategoryGap="32%"
-            >
-              <CartesianGrid
-                vertical={false}
-                stroke="color-mix(in srgb, var(--text) 7%, transparent)"
-              />
-              <XAxis
-                dataKey="label"
-                axisLine={false}
-                tickLine={false}
-                interval="preserveStartEnd"
-                tick={{ fontSize: 9, fill: 'var(--text-muted)', fontFamily: 'inherit' }}
-              />
-              <YAxis
-                axisLine={false}
-                tickLine={false}
-                tickCount={3}
-                tick={{ fontSize: 9, fill: 'var(--text-muted)', fontFamily: 'inherit' }}
-              />
-              <Tooltip
-                content={<HistoryHeroTooltip />}
-                cursor={{ fill: 'color-mix(in srgb, var(--text) 8%, transparent)' }}
-              />
-              <Bar dataKey="fatKcal" stackId="macro" fill="var(--macro-fat)" radius={[4, 4, 0, 0]} isAnimationActive animationDuration={620} />
-              <Bar dataKey="carbsKcal" stackId="macro" fill="var(--macro-carbs)" radius={[4, 4, 0, 0]} isAnimationActive animationDuration={620} />
-              <Bar dataKey="proteinKcal" stackId="macro" fill="var(--macro-protein)" radius={[4, 4, 0, 0]} isAnimationActive animationDuration={620} />
-              <Line
-                type="monotone"
-                dataKey="kcal"
-                stroke="var(--macro-calories)"
-                strokeWidth={2.25}
-                dot={false}
-                activeDot={{ r: 3, fill: 'var(--macro-calories)', strokeWidth: 0 }}
-                isAnimationActive
-                animationDuration={620}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        ) : (
-          <div className={styles.emptyChart}>No logged data in this range yet.</div>
-        )}
+      <div className={styles.divider} aria-hidden="true" />
+
+      <div className={styles.macroGrid} aria-label="History macro totals">
+        <MacroMetric label="Protein" value={summary.proteinG} color="var(--macro-protein)" />
+        <MacroMetric label="Carbs" value={summary.carbsG} color="var(--macro-carbs)" />
+        <MacroMetric label="Fats" value={summary.fatG} color="var(--macro-fat)" />
       </div>
 
       <div className={styles.legend} aria-label="Chart legend">
@@ -163,16 +188,27 @@ export default function HistoryDashboardHeroCard({
   );
 }
 
-function HistoryMetric({ icon: Icon, label, value, tone }) {
+function SideMetric({ icon: Icon, iconClassName = '', label, value, unit }) {
   return (
-    <div className={styles.metric} data-tone={tone}>
-      <span className={styles.metricIcon} aria-hidden="true">
-        <Icon size={13} strokeWidth={2.85} />
+    <div className={styles.sideMetric}>
+      <span className={styles.sideLabel}>
+        <Icon className={iconClassName} size={13} strokeWidth={2.85} aria-hidden="true" />
+        <span>{label}</span>
       </span>
-      <span className={styles.metricCopy}>
-        <span className={styles.metricLabel}>{label}</span>
-        <span className={styles.metricValue}>{value}</span>
+      <span className={styles.sideValue}>{formatHeroNumber(value)}</span>
+      <span className={styles.sideUnit}>{unit}</span>
+    </div>
+  );
+}
+
+function MacroMetric({ label, value, color }) {
+  return (
+    <div className={styles.macroItem}>
+      <span className={styles.macroValue} style={{ '--history-macro-color': color }}>
+        {formatHeroNumber(value)}
       </span>
+      <span className={styles.macroTarget}>g</span>
+      <span className={styles.macroLabel}>{label}</span>
     </div>
   );
 }
@@ -264,12 +300,23 @@ function buildSummary(days = [], activeTarget = null) {
   return {
     eatenCalories: Math.round(totals.kcal),
     burnedCalories: burnedPerDay > 0 && dayCount > 0 ? Math.round(burnedPerDay * dayCount) : 0,
-    macroSummary: [
-      `${formatValueWithUnit(totals.proteinG, 'g')} P`,
-      `${formatValueWithUnit(totals.carbsG, 'g')} C`,
-      `${formatValueWithUnit(totals.fatG, 'g')} F`,
-    ].join(' · '),
+    proteinG: Math.round(totals.proteinG),
+    carbsG: Math.round(totals.carbsG),
+    fatG: Math.round(totals.fatG),
   };
+}
+
+function formatHeroNumber(value) {
+  const wholeValue = Math.max(Math.round(Number(value || 0)), 0);
+
+  if (wholeValue >= 10000) {
+    const compactValue = wholeValue / 1000;
+    const precision = wholeValue >= 100000 || wholeValue % 1000 === 0 ? 0 : 1;
+
+    return `${compactValue.toFixed(precision).replace(/\.0$/, '')}K`;
+  }
+
+  return wholeValue.toLocaleString('en-US');
 }
 
 function formatChartLabel(dayId) {

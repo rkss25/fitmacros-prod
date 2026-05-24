@@ -1,5 +1,9 @@
 .card {
   overflow: hidden;
+  border: none !important;
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-sm);
 }
 
 .quickFilters {
