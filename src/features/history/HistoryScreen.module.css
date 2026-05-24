@@ -22,7 +22,7 @@
   position: sticky;
   top: 0;
   z-index: 6;
-  margin-top: -2px;
+  margin-top: var(--content-top-gap);
 }
 
 .stickyPanel {

@@ -208,26 +208,13 @@ export default function HistoryScreen() {
                 {
                   key: 'adjust-history-day',
                   icon: appIcons.history.adjustment,
-                  label: 'Adjust day',
-                  description: controller.hasAdjustmentAccess
-                    ? 'Choose a day inside this range and add or edit an adjustment.'
-                    : 'History Adjustment is available on Premium.',
+                  label: 'Adjustment',
                   disabled:
                     !controller.hasAdjustmentAccess ||
                     controller.adjustmentDayOptions.length === 0,
                   onSelect: () => {
                     setLogsActionMenuOpen(false);
                     controller.openAdjustmentEditor('', featureKeys.historyAdjustment);
-                  },
-                },
-                {
-                  key: 'sort-history',
-                  icon: appIcons.history.sort,
-                  label: controller.sortOrder === 'desc' ? 'Oldest first' : 'Newest first',
-                  description: 'Change the log order.',
-                  onSelect: () => {
-                    setLogsActionMenuOpen(false);
-                    controller.handleSortToggle();
                   },
                 },
               ]}
@@ -312,7 +299,11 @@ export default function HistoryScreen() {
 
       <HistoryCustomRangeModal
         open={customRangeOpen}
-        range={controller.normalizedDateRange}
+        range={
+          controller.selectedRange === 'custom'
+            ? controller.normalizedDateRange
+            : { startDate: '', endDate: '' }
+        }
         onApply={controller.handleCustomRangeApply}
         anchorRect={customRangeAnchorRect}
         onClose={() => setCustomRangeOpen(false)}

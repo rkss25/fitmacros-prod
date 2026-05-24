@@ -17,9 +17,11 @@ export default function HistoryQuickFilterCard({
     <Card variant="subtle" padding="10px" className={styles.card}>
       <div className={styles.quickFilters} aria-label="History range filters">
         {options.map((option) => {
-          const selected = option.value === selectedValue || (option.value === 'custom' && calendarActive);
           const locked = Boolean(option.locked);
           const isCustom = option.value === 'custom';
+          const selected = isCustom
+            ? calendarActive || selectedValue === 'custom'
+            : !calendarActive && option.value === selectedValue;
           const handleClick = (event) => {
             if (locked) {
               onLockedOptionClick?.(option);
