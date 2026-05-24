@@ -1,3 +1,28 @@
+## REDESIGN-HARDENING-15 — history gauge fixed geometry correction
+**Date:** 2026-05-25  
+**Type:** focused History hero visual correction
+
+### Changed
+- Reworked the History hero gauge rendering to use one fixed internal coordinate system for every Recharts half-gauge.
+- Removed per-card DOM measurement from the needle geometry so each needle shares the exact same center, radius, and endpoint math as the arc.
+- Kept the needle tip inside the middle of the arc band and preserved the smooth rotation transition.
+- Kept rounded edges on the static track, animated fill arc, and over-target overlay.
+- Preserved the reserved overage-label line so over-state labels do not shift the card layout.
+
+### Why
+- The previous responsive geometry caused visible needle drift between charts.
+- The History hero gauges need to stay visually consistent with the Today hero chart language while preserving the mini cards and 2-up chart layout.
+
+### Scope
+- History hero gauge presentation and changelog only.
+- No data loading, target math, logging behavior, routing, auth, billing, ads, or analytics logic changed.
+
+### Validation
+- Targeted History/Dashboard tests passed.
+- `npm run lint` passed.
+- `npm run build` passed.
+- Generated artifact, typography, and contrast checks passed.
+
 ## REDESIGN-HARDENING-14 — history gauge needle alignment and reserved overage line
 **Date:** 2026-05-25  
 **Type:** focused history UI correction / chart polish

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useMemo } from 'react';
 import { Cell, Pie, PieChart } from 'recharts';
 
 import Card from '../../../components/ui/Card';
@@ -14,10 +14,17 @@ const EMPTY_TRACK_COLOR = DASHBOARD_CHART_COLORS.emptyTrack;
 const OVERAGE_COLOR = DASHBOARD_CHART_COLORS.overage;
 const GAUGE_START_ANGLE = 180;
 const GAUGE_END_ANGLE = 0;
-const RADIAN = Math.PI / 180;
-const MIN_GAUGE_WIDTH = 104;
-const MAX_GAUGE_WIDTH = 154;
-const GAUGE_HEIGHT_RATIO = 0.58;
+const GAUGE_WIDTH = 136;
+const GAUGE_HEIGHT = 86;
+const GAUGE_CX = 68;
+const GAUGE_CY = 68;
+const GAUGE_INNER_RADIUS = 34;
+const GAUGE_OUTER_RADIUS = 48;
+const GAUGE_OVERAGE_INNER_RADIUS = 53;
+const GAUGE_OVERAGE_OUTER_RADIUS = 57;
+const GAUGE_CORNER_RADIUS = 10;
+const GAUGE_OVERAGE_CORNER_RADIUS = 6;
+const NEEDLE_TIP_RADIUS = (GAUGE_INNER_RADIUS + GAUGE_OUTER_RADIUS) / 2;
 
 export default function HistoryDashboardHeroCard({
   title = '',
@@ -77,9 +84,6 @@ export default function HistoryDashboardHeroCard({
 }
 
 function HistoryNeedleGaugeCard({ metric }) {
-  const chartWrapRef = useRef(null);
-  const measuredWidth = useElementWidth(chartWrapRef);
-  const chartSize = useMemo(() => getGaugeSize(measuredWidth), [measuredWidth]);
   const cappedProgress = clamp(metric.progressRatio, 0, 1);
   const overageRatio = clamp(metric.overageRatio, 0, 1);
   const displayPercent = metric.percent;
@@ -97,27 +101,26 @@ function HistoryNeedleGaugeCard({ metric }) {
 
   return (
     <div className={styles.gaugeCard}>
-      <div ref={chartWrapRef} className={styles.gaugeChartWrap}>
+      <div className={styles.gaugeChartWrap}>
         <div
           className={styles.gaugeChart}
-          style={{ width: `${chartSize.width}px`, height: `${chartSize.height}px` }}
           aria-label={`${metric.label}: ${metric.valueLabel}`}
           role="img"
           data-over-target={showOverage ? 'true' : 'false'}
         >
-          <PieChart width={chartSize.width} height={chartSize.height}>
+          <PieChart width={GAUGE_WIDTH} height={GAUGE_HEIGHT}>
             <Pie
               data={trackSegments}
               dataKey="value"
-              cx={chartSize.cx}
-              cy={chartSize.cy}
+              cx={GAUGE_CX}
+              cy={GAUGE_CY}
               startAngle={GAUGE_START_ANGLE}
               endAngle={GAUGE_END_ANGLE}
-              innerRadius={chartSize.innerRadius}
-              outerRadius={chartSize.outerRadius}
+              innerRadius={GAUGE_INNER_RADIUS}
+              outerRadius={GAUGE_OUTER_RADIUS}
               stroke="none"
               isAnimationActive={false}
-              cornerRadius={chartSize.trackCornerRadius}
+              cornerRadius={GAUGE_CORNER_RADIUS}
             >
               {trackSegments.map((entry, index) => (
                 <Cell key={`track-${metric.key}-${index}`} fill={entry.fill} />
@@ -128,18 +131,18 @@ function HistoryNeedleGaugeCard({ metric }) {
               <Pie
                 data={fillSegments}
                 dataKey="value"
-                cx={chartSize.cx}
-                cy={chartSize.cy}
+                cx={GAUGE_CX}
+                cy={GAUGE_CY}
                 startAngle={GAUGE_START_ANGLE}
                 endAngle={GAUGE_END_ANGLE}
-                innerRadius={chartSize.innerRadius}
-                outerRadius={chartSize.outerRadius}
+                innerRadius={GAUGE_INNER_RADIUS}
+                outerRadius={GAUGE_OUTER_RADIUS}
                 stroke="none"
                 isAnimationActive
                 animationBegin={0}
                 animationDuration={760}
                 animationEasing="ease-out"
-                cornerRadius={chartSize.progressCornerRadius}
+                cornerRadius={GAUGE_CORNER_RADIUS}
               >
                 {fillSegments.map((entry, index) => (
                   <Cell
@@ -155,15 +158,15 @@ function HistoryNeedleGaugeCard({ metric }) {
               <Pie
                 data={overageSegments}
                 dataKey="value"
-                cx={chartSize.cx}
-                cy={chartSize.cy}
+                cx={GAUGE_CX}
+                cy={GAUGE_CY}
                 startAngle={GAUGE_START_ANGLE}
                 endAngle={GAUGE_END_ANGLE}
-                innerRadius={chartSize.overageInnerRadius}
-                outerRadius={chartSize.overageOuterRadius}
+                innerRadius={GAUGE_OVERAGE_INNER_RADIUS}
+                outerRadius={GAUGE_OVERAGE_OUTER_RADIUS}
                 stroke="none"
                 isAnimationActive={false}
-                cornerRadius={chartSize.overageCornerRadius}
+                cornerRadius={GAUGE_OVERAGE_CORNER_RADIUS}
               >
                 {overageSegments.map((entry, index) => (
                   <Cell
@@ -174,21 +177,15 @@ function HistoryNeedleGaugeCard({ metric }) {
                 ))}
               </Pie>
             ) : null}
-
           </PieChart>
+
           <svg
             className={styles.gaugeNeedleLayer}
-            width={chartSize.width}
-            height={chartSize.height}
-            viewBox={`0 0 ${chartSize.width} ${chartSize.height}`}
+            viewBox={`0 0 ${GAUGE_WIDTH} ${GAUGE_HEIGHT}`}
             aria-hidden="true"
           >
             {renderNeedle({
               value: needleValue,
-              cx: chartSize.cx,
-              cy: chartSize.cy,
-              innerRadius: chartSize.innerRadius,
-              outerRadius: chartSize.outerRadius,
               color: 'var(--text-primary)',
             })}
           </svg>
@@ -349,81 +346,26 @@ function buildOverageSegments(overageRatio) {
   ];
 }
 
-function renderNeedle({ value, cx, cy, innerRadius, outerRadius, color }) {
+function renderNeedle({ value, color }) {
   const safeValue = clamp(toNonNegativeNumber(value), 0, 100);
   const rotation = safeValue * 1.8 - 180;
-  const needleLength = Math.max(0, (innerRadius + outerRadius) / 2);
-  const baseRadius = Math.max(3, Math.min(4.5, outerRadius * 0.06));
-  const halfBaseWidth = Math.max(2, Math.min(3.4, outerRadius * 0.045));
-  const tipInset = Math.max(2, outerRadius * 0.035);
-  const tipX = cx + needleLength - tipInset;
-  const needlePath = `M${cx} ${cy - halfBaseWidth} L${cx} ${cy + halfBaseWidth} L${tipX} ${cy} Z`;
+  const halfBaseWidth = 3;
+  const baseRadius = 3.8;
+  const tipX = GAUGE_CX + NEEDLE_TIP_RADIUS;
+  const needlePath = `M${GAUGE_CX} ${GAUGE_CY - halfBaseWidth} L${GAUGE_CX} ${GAUGE_CY + halfBaseWidth} L${tipX} ${GAUGE_CY} Z`;
 
   return (
     <g
       className={styles.gaugeNeedle}
       style={{
         '--history-gauge-needle-rotation': `${rotation}deg`,
-        transformOrigin: `${cx}px ${cy}px`,
+        transformOrigin: `${GAUGE_CX}px ${GAUGE_CY}px`,
       }}
     >
       <path d={needlePath} fill={color} opacity="0.98" />
-      <circle cx={cx} cy={cy} r={baseRadius} fill={color} opacity="0.98" />
+      <circle cx={GAUGE_CX} cy={GAUGE_CY} r={baseRadius} fill={color} opacity="0.98" />
     </g>
   );
-}
-
-function useElementWidth(ref) {
-  const [width, setWidth] = useState(0);
-
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) {
-      return undefined;
-    }
-
-    function updateWidth() {
-      setWidth(element.getBoundingClientRect().width || 0);
-    }
-
-    updateWidth();
-
-    if (typeof ResizeObserver === 'undefined') {
-      window.addEventListener('resize', updateWidth);
-      return () => window.removeEventListener('resize', updateWidth);
-    }
-
-    const observer = new ResizeObserver(updateWidth);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [ref]);
-
-  return width;
-}
-
-function getGaugeSize(measuredWidth) {
-  const width = Math.round(clamp(measuredWidth || 132, MIN_GAUGE_WIDTH, MAX_GAUGE_WIDTH));
-  const height = Math.round(width * GAUGE_HEIGHT_RATIO);
-  const outerRadius = Math.round(width * 0.32);
-  const innerRadius = Math.round(outerRadius * 0.72);
-  const cx = width / 2;
-  const cy = Math.round((height + outerRadius) / 2);
-  const overageInnerRadius = Math.round(outerRadius * 1.08);
-  const overageOuterRadius = Math.round(outerRadius * 1.18);
-
-  return {
-    width,
-    height,
-    cx,
-    cy,
-    innerRadius,
-    outerRadius,
-    overageInnerRadius,
-    overageOuterRadius,
-    trackCornerRadius: Math.max(7, Math.round(outerRadius * 0.17)),
-    progressCornerRadius: Math.max(7, Math.round(outerRadius * 0.17)),
-    overageCornerRadius: Math.max(4, Math.round(outerRadius * 0.1)),
-  };
 }
 
 function toNonNegativeNumber(value) {
