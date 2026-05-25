@@ -1,3 +1,24 @@
+## REDESIGN-HARDENING-22 — history custom range trigger and direct adjustment action
+**Date:** 2026-05-25  
+**Type:** focused History UI placement correction / docs alignment
+
+### Changed
+- Restored the History quick-filter Custom Range entry to a direct calendar icon button instead of a more-menu trigger.
+- Made the calendar quick-filter button the only highlighted filter state when Custom Range is open or selected.
+- Moved History Adjustment back to a direct Logs header icon action placed before the expand/collapse control.
+- Removed the Custom Range / Adjustment combined quick-filter menu from History.
+
+### Why
+- Custom Range is a primary range selector and should behave like a direct quick-filter action.
+- Adjustment belongs with the Logs section actions, not inside the range-filter menu.
+
+### Scope
+- History quick-filter presentation, Logs header action placement, and changelog only.
+- No History calculations, gauge logic, Firestore, auth, billing, ads, analytics, or routing behavior changed.
+
+### Validation
+- Validation details are recorded in the handoff response.
+
 ## REDESIGN-HARDENING-21 — keep top-nav menu classic and neutralize history action trigger
 **Date:** 2026-05-25  
 **Type:** tiny shared icon correction / history quick-filter polish

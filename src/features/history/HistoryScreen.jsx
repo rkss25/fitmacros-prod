@@ -49,7 +49,6 @@ const HistoryIcon = appIcons.navigation.history;
 export default function HistoryScreen() {
   const [customRangeOpen, setCustomRangeOpen] = useState(false);
   const [customRangeAnchorRect, setCustomRangeAnchorRect] = useState(null);
-  const [quickFilterActionsOpen, setQuickFilterActionsOpen] = useState(false);
 
   useEffect(() => {
     trackEvent(analyticsEvents.historyViewed, {
@@ -155,20 +154,9 @@ export default function HistoryScreen() {
             selectedValue={controller.selectedRange}
             onSelect={controller.handleRangeSelect}
             calendarActive={customRangeOpen || controller.selectedRange === 'custom'}
-            actionsOpen={quickFilterActionsOpen}
-            onActionsOpenChange={setQuickFilterActionsOpen}
-            onActionsTriggerClick={(trigger) => {
+            onCalendarClick={(trigger) => {
               setCustomRangeAnchorRect(trigger?.getBoundingClientRect?.() || null);
-            }}
-            onCustomRangeSelect={() => {
               setCustomRangeOpen(true);
-            }}
-            adjustmentDisabled={
-              !controller.hasAdjustmentAccess ||
-              controller.adjustmentDayOptions.length === 0
-            }
-            onAdjustmentSelect={() => {
-              controller.openAdjustmentEditor('', featureKeys.historyAdjustment);
             }}
             onLockedOptionClick={controller.handleLockedRangeSelect}
           />
@@ -198,6 +186,16 @@ export default function HistoryScreen() {
           expanded={controller.resultsExpanded}
           onToggle={() => controller.setResultsExpanded((current) => !current)}
           toggleTitle="Toggle history results"
+          headerActions={[
+            {
+              key: 'adjust-history-day',
+              icon: appIcons.history.adjustment,
+              title: 'Open history adjustment',
+              'aria-label': 'Open history adjustment',
+              disabled: controller.adjustmentDayOptions.length === 0,
+              onClick: () => controller.openAdjustmentEditor('', featureKeys.historyAdjustment),
+            },
+          ]}
           bodyClassName={styles.resultsBody}
         >
           {(controller.historyLoading || !controller.historyLoadAttempted) &&

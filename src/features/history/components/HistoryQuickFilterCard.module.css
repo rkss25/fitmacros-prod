@@ -12,19 +12,6 @@
   align-items: center;
 }
 
-
-.filterActionWrap {
-  display: grid;
-  width: 100%;
-  min-width: 0;
-}
-
-.filterActionWrap > *,
-.filterActionWrap > * > * {
-  width: 100%;
-  min-width: 0;
-}
-
 .filterButton {
   position: relative;
   width: 100%;
@@ -88,20 +75,7 @@
     gap: 6px;
   }
 
-  
-.filterActionWrap {
-  display: grid;
-  width: 100%;
-  min-width: 0;
-}
-
-.filterActionWrap > *,
-.filterActionWrap > * > * {
-  width: 100%;
-  min-width: 0;
-}
-
-.filterButton {
+  .filterButton {
     min-height: 36px;
     padding-inline: 8px;
     font-size: var(--type-size-caption);
@@ -113,20 +87,7 @@
     gap: 5px;
   }
 
-  
-.filterActionWrap {
-  display: grid;
-  width: 100%;
-  min-width: 0;
-}
-
-.filterActionWrap > *,
-.filterActionWrap > * > * {
-  width: 100%;
-  min-width: 0;
-}
-
-.filterButton {
+  .filterButton {
     padding-inline: 6px;
   }
 }
