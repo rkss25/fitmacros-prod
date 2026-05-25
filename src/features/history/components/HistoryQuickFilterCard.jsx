@@ -28,7 +28,7 @@ export default function HistoryQuickFilterCard({
           const locked = Boolean(option.locked);
           const isCustom = option.value === 'custom';
           const selected = isCustom
-            ? calendarActive || selectedValue === 'custom' || actionsOpen
+            ? false
             : !calendarActive && option.value === selectedValue;
 
           if (isCustom) {

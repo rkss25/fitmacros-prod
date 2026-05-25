@@ -1,3 +1,23 @@
+## REDESIGN-HARDENING-21 — keep top-nav menu classic and neutralize history action trigger
+**Date:** 2026-05-25  
+**Type:** tiny shared icon correction / history quick-filter polish
+
+### Changed
+- Restored the app shell top-nav menu icon to the classic Lucide `Menu` icon via `appIcons.layout.menu`.
+- Kept screen-level action menus on the Lucide `SquareMenu` icon, including the History quick-filter action menu and Meals/template action menu paths.
+- Made the History quick-filter action/menu trigger remain neutral while open so it no longer highlights at the same time as the selected range button.
+
+### Why
+- The prior shared icon patch over-applied the square-menu icon to the top navigation, even though only screen-level action menus were requested.
+- The History quick-filter action trigger is an actions menu, not a selected range value, so it should not use the active quick-filter styling.
+
+### Scope
+- Shared icon registry, History quick-filter trigger state, and changelog only.
+- No History calculations, gauge math, data loading, auth, billing, ads, or analytics behavior changed.
+
+### Validation
+- Validation details are recorded in the handoff response.
+
 ## REDESIGN-HARDENING-20 — shared square menu icon and gauge needle center polish
 **Date:** 2026-05-25  
 **Type:** tiny shared icon refinement / History gauge polish

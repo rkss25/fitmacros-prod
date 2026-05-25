@@ -135,7 +135,7 @@ export const appIcons = {
   },
   layout: {
     back: ArrowLeft,
-    menu: SquareMenu,
+    menu: Menu,
     notifications: Bell,
   },
   auth: {
