@@ -194,8 +194,17 @@ export function buildEngineHistoryAdjustmentDraft({
 export function buildEngineHistoryInsights({
   historyDays = [],
   activeTarget = null,
+  range = null,
 } = {}) {
-  const totals = (Array.isArray(historyDays) ? historyDays : []).reduce(
+  const historyDayMap = buildHistoryDayMap(historyDays);
+  const rangeDayIds = getRangeDayIds(range);
+  const rangeDays = rangeDayIds.length
+    ? buildRangeDays(rangeDayIds, historyDayMap)
+    : (Array.isArray(historyDays) ? historyDays : []).map((day) =>
+        buildRangeDaySummary(day?.dayId, day)
+      );
+  const loggedDays = getLoggedDays(rangeDays);
+  const totals = loggedDays.reduce(
     (accumulator, day) => {
       const normalizedTotals = normalizeDayTotals(day?.totals || {});
 
@@ -209,11 +218,12 @@ export function buildEngineHistoryInsights({
     { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 }
   );
 
-  const dayCount = Array.isArray(historyDays) ? historyDays.length : 0;
-  const averageCalories = dayCount > 0 ? Math.round(totals.kcal / dayCount) : 0;
-  const averageProtein = dayCount > 0 ? Math.round(totals.proteinG / dayCount) : 0;
-  const averageCarbs = dayCount > 0 ? Math.round(totals.carbsG / dayCount) : 0;
-  const averageFat = dayCount > 0 ? Math.round(totals.fatG / dayCount) : 0;
+  const loggedDayCount = loggedDays.length;
+  const totalDayCount = rangeDays.length;
+  const averageCalories = loggedDayCount > 0 ? Math.round(totals.kcal / loggedDayCount) : 0;
+  const averageProtein = loggedDayCount > 0 ? Math.round(totals.proteinG / loggedDayCount) : 0;
+  const averageCarbs = loggedDayCount > 0 ? Math.round(totals.carbsG / loggedDayCount) : 0;
+  const averageFat = loggedDayCount > 0 ? Math.round(totals.fatG / loggedDayCount) : 0;
 
   const adherenceInputs = [
     { current: averageCalories, target: Number(activeTarget?.kcal || 0) },
@@ -230,13 +240,22 @@ export function buildEngineHistoryInsights({
           adherenceInputs.length
       )
     : 0;
+  const consistency = totalDayCount > 0
+    ? Math.min(Math.round((loggedDayCount / totalDayCount) * 100), 100)
+    : 0;
 
   return {
     totalCalories: totals.kcal,
+    totalProtein: totals.proteinG,
+    totalCarbs: totals.carbsG,
+    totalFat: totals.fatG,
     averageCalories,
     averageProtein,
     averageCarbs,
     averageFat,
+    loggedDayCount,
+    totalDayCount,
+    consistency,
     adherence,
   };
 }

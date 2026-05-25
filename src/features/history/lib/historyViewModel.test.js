@@ -42,6 +42,7 @@ describe('historyViewModel', () => {
     const input = {
       historyDays: [{ dayId: '2026-04-01', totals: { kcal: 2000 }, entryCount: 3 }],
       activeTarget: { kcal: 2100 },
+      range: { startDate: '2026-04-01', endDate: '2026-04-01' },
     };
 
     buildHistoryInsightsModel(input);
@@ -94,6 +95,8 @@ describe('historyViewModel', () => {
 
     expect(result.totalCalories).toBe(4200);
     expect(result.averageCalories).toBe(2100);
+    expect(result.loggedDayCount).toBe(2);
+    expect(result.consistency).toBe(100);
     expect(result.adherence).toBeGreaterThan(0);
   });
 

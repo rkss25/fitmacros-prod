@@ -125,13 +125,15 @@ describe('engine behavior', () => {
     ).toBe(0);
   });
 
-  it('builds deterministic history aggregate insights', () => {
+  it('builds deterministic history aggregate insights from logged days only', () => {
     const result = buildEngineHistoryInsights({
       historyDays: [
-        { dayId: '2026-04-01', totals: { kcal: 2000, proteinG: 150, carbsG: 180, fatG: 60 } },
-        { dayId: '2026-04-02', totals: { kcal: 2200, proteinG: 170, carbsG: 220, fatG: 80 } },
+        { dayId: '2026-04-01', entryCount: 2, totals: { kcal: 2000, proteinG: 150, carbsG: 180, fatG: 60 } },
+        { dayId: '2026-04-02', entryCount: 0, totals: { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 } },
+        { dayId: '2026-04-03', entryCount: 4, totals: { kcal: 2200, proteinG: 170, carbsG: 220, fatG: 80 } },
       ],
       activeTarget: { kcal: 2100, proteinG: 160, carbsG: 200, fatG: 70 },
+      range: { startDate: '2026-04-01', endDate: '2026-04-03' },
     });
 
     expect(result.totalCalories).toBe(4200);
@@ -139,6 +141,9 @@ describe('engine behavior', () => {
     expect(result.averageProtein).toBe(160);
     expect(result.averageCarbs).toBe(200);
     expect(result.averageFat).toBe(70);
+    expect(result.loggedDayCount).toBe(2);
+    expect(result.totalDayCount).toBe(3);
+    expect(result.consistency).toBe(67);
     expect(result.adherence).toBe(100);
   });
 });

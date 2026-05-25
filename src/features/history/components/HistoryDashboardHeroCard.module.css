@@ -1,5 +1,6 @@
 .card {
   --history-hero-shell-gap: clamp(18px, 2.7vw, 26px);
+  --history-gauge-needle-color: #b17a24;
   --history-hero-today-calorie-row-size: clamp(158px, 22vw, 214px);
   --history-hero-today-macro-row-size: calc(clamp(86px, 12vw, 116px) + 22px);
 

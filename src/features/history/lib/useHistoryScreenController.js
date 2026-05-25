@@ -242,8 +242,9 @@ export function useHistoryScreenController({
     return buildHistoryInsightsModel({
       historyDays: visibleHistoryDays,
       activeTarget: targetState.active,
+      range: normalizedDateRange,
     });
-  }, [targetState.active, visibleHistoryDays]);
+  }, [normalizedDateRange, targetState.active, visibleHistoryDays]);
 
   const expandedEntries = useMemo(() => {
     if (!expandedDayId) {

@@ -1,3 +1,34 @@
+## REDESIGN-HARDENING-17 — history gauge needle color and brain-aligned logged-day metrics
+**Date:** 2026-05-25  
+**Type:** focused history UI / engine metric alignment / docs alignment
+
+### Changed
+- Changed the History hero gauge needle to a darker gold token so it remains visible without using black/white styling.
+- Kept the History gauge needle length fixed across normal and over-target states; the needle now only changes angle while staying centered within the main arc band.
+- Moved History hero mini-card metric ownership back to the engine output by having History consume `averageCalories`, average macro grams, `consistency`, and `adherence` from `buildEngineHistoryInsights` instead of deriving consistency in the screen component.
+- Updated `buildEngineHistoryInsights` to follow the Insights logged-day pattern for averages: calorie and macro averages are calculated from logged days within the selected range, not blindly across every calendar day.
+- Added engine outputs for `loggedDayCount`, `totalDayCount`, `consistency`, and macro/calorie totals so History target gauges can compare selected-range logged totals against selected-range logged-day targets.
+- Passed the selected History range into the engine boundary so History metrics are evaluated against the same entered range context as Insights.
+
+### Why
+- The History hero mini cards should be brain/view-model driven rather than screen-specific derived logic.
+- History averages needed to match the Insights behavior of using logged days inside the selected range.
+- The gauge needle needed a stable, balanced visual treatment across all four charts.
+
+### Scope
+- History hero gauge presentation, History view-model/controller data plumbing, engine History insights aggregation, related tests, and changelog only.
+- Shared mobile tap behavior and navigation-blocking behavior are intentionally not part of this patch.
+- No Firestore loading, adjustment math, delete behavior, routing, auth, billing, ads, or analytics behavior changed.
+
+### Validation
+- `npm run test -- src/features/history/HistoryScreen.test.jsx src/features/history/lib/historyViewModel.test.js src/features/dashboard/DashboardScreen.test.jsx` passed.
+- `npm run test -- src/core/engine/behavior/behavior.test.js src/features/insights/lib/insightsViewModel.test.js` passed.
+- `npm run lint` passed.
+- `npm run build` passed.
+- `node ./scripts/check-generated-artifacts.mjs` passed.
+- `npm run lint:typography` passed.
+- `npm run lint:typography:contrast` passed.
+
 ## REDESIGN-HARDENING-16 — history gauge over-arc geometry correction
 **Date:** 2026-05-25  
 **Type:** focused history hero gauge correction / docs alignment

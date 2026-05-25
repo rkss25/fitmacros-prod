@@ -5,7 +5,6 @@ import Card from '../../../components/ui/Card';
 import MiniStatCard from '../../../components/ui/MiniStatCard';
 import { appIcons } from '../../../components/ui/appIcons';
 import { DASHBOARD_CHART_COLORS } from '../../dashboard/lib/chartTheme';
-import { getInclusiveDayCount } from '../../../lib/utils/dateRange';
 import { formatMacroSummary } from '../../../lib/utils/format';
 
 import styles from './HistoryDashboardHeroCard.module.css';
@@ -26,8 +25,7 @@ const GAUGE_OVERAGE_OUTER_RADIUS = 78;
 const GAUGE_TRACK_CORNER_RADIUS = 8;
 const GAUGE_PROGRESS_CORNER_RADIUS = 8;
 const GAUGE_OVERAGE_CORNER_RADIUS = 6;
-const GAUGE_NORMAL_NEEDLE_RADIUS = (GAUGE_INNER_RADIUS + GAUGE_OUTER_RADIUS) / 2;
-const GAUGE_OVERAGE_NEEDLE_RADIUS = (GAUGE_OVERAGE_INNER_RADIUS + GAUGE_OVERAGE_OUTER_RADIUS) / 2;
+const GAUGE_NEEDLE_RADIUS = (GAUGE_INNER_RADIUS + GAUGE_OUTER_RADIUS) / 2;
 const MIN_REMAINDER_SEGMENT = 0.001;
 
 export default function HistoryDashboardHeroCard({
@@ -212,7 +210,7 @@ function HistoryNeedleGaugeCard({ metric }) {
               cx: GAUGE_CENTER_X,
               cy: GAUGE_CENTER_Y,
               radius: needleState.radius,
-              color: 'var(--text-primary)',
+              color: 'var(--history-gauge-needle-color)',
             })}
           </svg>
         </div>
@@ -235,36 +233,14 @@ function HistoryNeedleGaugeCard({ metric }) {
 }
 
 function buildHeroStats({
-  summaryDays = [],
   historyInsights = null,
-  normalizedDateRange = null,
   activeTarget = null,
 }) {
-  const safeDays = Array.isArray(summaryDays) ? summaryDays : [];
   const averageCalories = Math.round(Number(historyInsights?.averageCalories || 0));
   const averageProtein = Math.round(Number(historyInsights?.averageProtein || 0));
   const averageCarbs = Math.round(Number(historyInsights?.averageCarbs || 0));
   const averageFat = Math.round(Number(historyInsights?.averageFat || 0));
-  const totalRangeDays = getInclusiveDayCount(
-    normalizedDateRange?.startDate,
-    normalizedDateRange?.endDate
-  );
-  const loggedDays = safeDays.filter((day) => Number(day?.entryCount || 0) > 0).length;
-  const consistency = totalRangeDays > 0
-    ? Math.min(Math.round((loggedDays / totalRangeDays) * 100), 100)
-    : 0;
-
-  const totals = safeDays.reduce(
-    (accumulator, day) => {
-      accumulator.kcal += toNonNegativeNumber(day?.totals?.kcal);
-      accumulator.proteinG += toNonNegativeNumber(day?.totals?.proteinG);
-      accumulator.carbsG += toNonNegativeNumber(day?.totals?.carbsG);
-      accumulator.fatG += toNonNegativeNumber(day?.totals?.fatG);
-      return accumulator;
-    },
-    { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 }
-  );
-
+  const loggedDayCount = Math.max(Number(historyInsights?.loggedDayCount || 0), 0);
   const active = activeTarget || {};
   const chartDefinitions = [
     {
@@ -272,32 +248,32 @@ function buildHeroStats({
       label: 'Calories',
       color: 'var(--macro-kcal)',
       unit: 'kcal',
-      current: totals.kcal,
-      target: toNonNegativeNumber(active?.kcal) * Math.max(totalRangeDays, 0),
+      current: Number(historyInsights?.totalCalories || 0),
+      target: toNonNegativeNumber(active?.kcal) * loggedDayCount,
     },
     {
       key: 'protein',
       label: 'Protein',
       color: 'var(--macro-protein)',
       unit: 'g',
-      current: totals.proteinG,
-      target: toNonNegativeNumber(active?.proteinG) * Math.max(totalRangeDays, 0),
+      current: Number(historyInsights?.totalProtein || 0),
+      target: toNonNegativeNumber(active?.proteinG) * loggedDayCount,
     },
     {
       key: 'carbs',
       label: 'Carbs',
       color: 'var(--macro-carbs)',
       unit: 'g',
-      current: totals.carbsG,
-      target: toNonNegativeNumber(active?.carbsG) * Math.max(totalRangeDays, 0),
+      current: Number(historyInsights?.totalCarbs || 0),
+      target: toNonNegativeNumber(active?.carbsG) * loggedDayCount,
     },
     {
       key: 'fat',
       label: 'Fat',
       color: 'var(--macro-fat)',
       unit: 'g',
-      current: totals.fatG,
-      target: toNonNegativeNumber(active?.fatG) * Math.max(totalRangeDays, 0),
+      current: Number(historyInsights?.totalFat || 0),
+      target: toNonNegativeNumber(active?.fatG) * loggedDayCount,
     },
   ];
 
@@ -308,7 +284,7 @@ function buildHeroStats({
       carbsG: averageCarbs,
       fatG: averageFat,
     }),
-    consistency,
+    consistency: Math.round(Number(historyInsights?.consistency || 0)),
     adherence: Math.round(Number(historyInsights?.adherence || 0)),
     targetCharts: chartDefinitions.map((definition) => buildTargetChartMetric(definition)),
   };
@@ -395,14 +371,14 @@ function getNeedleState(metric) {
     const overProgress = clamp(metric.overageRatio, 0, 1);
     return {
       angle: GAUGE_START_ANGLE - overProgress * 180,
-      radius: GAUGE_OVERAGE_NEEDLE_RADIUS,
+      radius: GAUGE_NEEDLE_RADIUS,
     };
   }
 
   const progress = clamp(metric.progressRatio, 0, 1);
   return {
     angle: GAUGE_START_ANGLE - progress * 180,
-    radius: GAUGE_NORMAL_NEEDLE_RADIUS,
+    radius: GAUGE_NEEDLE_RADIUS,
   };
 }
 

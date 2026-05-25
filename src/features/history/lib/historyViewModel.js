@@ -26,10 +26,12 @@ export function normalizeHistoryAdjustmentDraft(form = {}) {
 export function buildHistoryInsightsModel({
   historyDays = [],
   activeTarget = null,
+  range = null,
 } = {}) {
   return buildEngineHistoryInsights({
     historyDays,
     activeTarget,
+    range,
   });
 }
 
