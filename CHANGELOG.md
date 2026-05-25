@@ -1,3 +1,22 @@
+## REDESIGN-HARDENING-23 — neutral history gauge needle
+**Date:** 2026-05-25  
+**Type:** tiny History visual polish / docs alignment
+
+### Changed
+- Changed the History hero gauge needle from fixed neon violet back to a neutral theme-aware color using the existing text color token.
+- Removed the violet glow treatment so the needle now reads black/white depending on the active theme while keeping a subtle neutral depth shadow.
+
+### Why
+- The neon/violet needle added too much color against the macro arcs.
+- The needle should be functional and neutral while the macro colors remain the primary visual focus.
+
+### Scope
+- History gauge needle styling and changelog only.
+- No History calculations, gauge math, actions, routing, auth, billing, ads, or analytics behavior changed.
+
+### Validation
+- Validation details are recorded in the handoff response.
+
 ## REDESIGN-HARDENING-22 — history custom range trigger and direct adjustment action
 **Date:** 2026-05-25  
 **Type:** focused History UI placement correction / docs alignment
