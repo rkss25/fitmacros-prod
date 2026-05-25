@@ -386,8 +386,7 @@ function renderNeedle({ angle, cx, cy, radius, color }) {
   const safeAngle = clamp(toNonNegativeNumber(angle), 0, 180);
   const baseRadius = 4;
   const halfBaseWidth = 2.6;
-  const tipInset = 4;
-  const tipRadius = Math.max(radius - tipInset, 0);
+  const tipRadius = Math.max(radius, 0);
   const tipX = cx + tipRadius;
   const needlePath = `M${cx} ${cy - halfBaseWidth} L${cx} ${cy + halfBaseWidth} L${tipX} ${cy} Z`;
 

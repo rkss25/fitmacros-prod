@@ -1,3 +1,22 @@
+## REDESIGN-HARDENING-20 — shared square menu icon and gauge needle center polish
+**Date:** 2026-05-25  
+**Type:** tiny shared icon refinement / History gauge polish
+
+### Changed
+- Replaced shared vertical ellipsis menu usage with Lucide `SquareMenu` through `appIcons` so History quick-filter actions and Meals template action menus use the same menu symbol.
+- Kept the History gauge needle a single fixed length and adjusted its endpoint to land in the center of the main arc band instead of appearing short on non-over charts.
+
+### Why
+- The vertical ellipsis action trigger felt visually weak in the compact quick-filter row.
+- The non-over Carbs gauge made the fixed needle look slightly short because the tip stopped inside the inner edge of the arc band.
+
+### Scope
+- Shared icon registry, History gauge needle presentation, and changelog only.
+- No data, brain, routing, auth, billing, ads, analytics, or logging behavior changed.
+
+### Validation
+- Targeted tests, lint, build, generated-artifact check, and typography checks passed.
+
 ## REDESIGN-HARDENING-19 — history quick-filter actions and non-blocking chart taps
 **Date:** 2026-05-25  
 **Type:** focused history UI refinement / shared interaction polish / docs alignment
