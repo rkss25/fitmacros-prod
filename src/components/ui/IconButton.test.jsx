@@ -7,6 +7,23 @@ import IconButton from './IconButton';
 
 const originalMatchMedia = window.matchMedia;
 
+
+function installTouchMatchMedia() {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn().mockImplementation((query) => ({
+      matches: query === '(hover: none), (pointer: coarse)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+}
+
 function installDesktopHoverMatchMedia() {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
@@ -147,4 +164,26 @@ describe('IconButton', () => {
     expect(button).toHaveAttribute('data-interactive', 'true');
     expect(button).toHaveAttribute('data-surface', 'none');
   });
+
+  it('does not retain hover highlight on coarse touch pointers', () => {
+    installTouchMatchMedia();
+    render(
+      <IconButton
+        icon={appIcons.actions.delete}
+        onClick={vi.fn()}
+        title="Touch action"
+        surface="always"
+        highlight="hover"
+      />
+    );
+
+    const button = screen.getByRole('button', { name: /touch action/i });
+    fireEvent.mouseEnter(button);
+    fireEvent.pointerDown(button);
+    fireEvent.pointerUp(button);
+
+    expect(button).toHaveAttribute('data-interactive', 'false');
+    expect(button).toHaveAttribute('data-highlighted', 'false');
+  });
+
 });

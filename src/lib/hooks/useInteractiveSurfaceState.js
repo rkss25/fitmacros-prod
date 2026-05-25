@@ -55,8 +55,23 @@ export default function useInteractiveSurfaceState({
     }, 0);
   }
 
+  function clearTouchVisualState(event) {
+    if (canHover) {
+      return;
+    }
+
+    setHovered(false);
+    setFocused(false);
+    event?.currentTarget?.blur?.();
+  }
+
   function handlePointerDown(event) {
     pointerInteractionRef.current = true;
+
+    if (!canHover) {
+      setHovered(false);
+      setFocused(false);
+    }
 
     if (preventPointerFocus) {
       event.preventDefault();
@@ -67,13 +82,15 @@ export default function useInteractiveSurfaceState({
     }
   }
 
-  function handlePointerUp() {
+  function handlePointerUp(event) {
     clearPressed();
+    clearTouchVisualState(event);
     clearPointerInteractionSoon();
   }
 
-  function handlePointerCancel() {
+  function handlePointerCancel(event) {
     clearPressed();
+    clearTouchVisualState(event);
     clearPointerInteractionSoon();
   }
 

@@ -116,13 +116,19 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.profileCard:hover,
 .profileCard:focus-visible,
-.row:hover,
-.row:focus-visible,
-.preferenceMenuRow:hover {
+.row:focus-visible {
   background: color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 10%);
   outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .profileCard:hover,
+  .row:hover,
+  .preferenceMenuRow:hover {
+    background: color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 10%);
+    outline: none;
+  }
 }
 
 .avatar {
@@ -243,12 +249,18 @@
   transform: translateX(-50%);
 }
 
-.preferenceOption:hover,
 .preferenceOption:focus-visible,
-.accentOption:hover,
 .accentOption:focus-visible {
   color: var(--type-color-body);
   outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .preferenceOption:hover,
+  .accentOption:hover {
+    color: var(--type-color-body);
+    outline: none;
+  }
 }
 
 .preferenceOption:focus-visible::before,

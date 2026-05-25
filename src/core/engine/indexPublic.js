@@ -22,6 +22,7 @@ export {
   computeEngineBehavior,
   buildEngineHistoryBaseTotals,
   buildEngineHistoryInsights,
+  buildEngineConsistencyAdherenceMetrics,
   buildEngineHistoryAdjustmentDraft,
   getEngineHistoryRecommendedCalories,
   computeEngineStrictAdherencePercent,

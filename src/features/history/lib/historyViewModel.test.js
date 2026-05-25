@@ -96,8 +96,8 @@ describe('historyViewModel', () => {
     expect(result.totalCalories).toBe(4200);
     expect(result.averageCalories).toBe(2100);
     expect(result.loggedDayCount).toBe(2);
-    expect(result.consistency).toBe(100);
-    expect(result.adherence).toBeGreaterThan(0);
+    expect(result.consistency).toBe(95);
+    expect(result.adherence).toBe(96);
   });
 
   it('builds expanded base totals from meal entries', () => {

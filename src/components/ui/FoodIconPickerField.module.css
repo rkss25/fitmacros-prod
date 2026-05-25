@@ -31,9 +31,11 @@
   transition: color 160ms ease, transform 160ms ease, opacity 160ms ease;
 }
 
-.triggerButton:not(:disabled):hover {
-  color: var(--text-primary);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .triggerButton:not(:disabled):hover {
+    color: var(--text-primary);
+    transform: translateY(-1px);
+  }
 }
 
 .triggerButton:disabled {
@@ -110,9 +112,11 @@
   transition: transform 160ms ease, color 160ms ease, opacity 160ms ease;
 }
 
-.optionButton:hover:not(:disabled) {
-  color: var(--text-primary);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .optionButton:hover:not(:disabled) {
+    color: var(--text-primary);
+    transform: translateY(-1px);
+  }
 }
 
 .optionButton:disabled {

@@ -1,3 +1,35 @@
+## REDESIGN-HARDENING-18 — history metrics aligned to Insights and shared mobile interaction cleanup
+**Date:** 2026-05-25  
+**Type:** engine alignment / shared interaction hardening / docs alignment
+
+### Changed
+- Aligned History hero mini-card consistency and adherence with the finalized Insights consistency/adherence model instead of using a History-specific logging-coverage formula.
+- Added a shared engine helper for consistency/adherence metrics so History and Insights use the same calculation source.
+- Changed range-based behavior/insight calculations to trim eligible range days from the first logged day, preventing long filters from penalizing days before the user began logging.
+- Kept History averages and target gauges based on logged days only, with History gauge targets scaled to the logged-day count.
+- Kept the History gauge needle on a fixed size/color treatment while preserving the existing over-arc model.
+- Reduced lingering mobile hover/tap visuals by clearing touch pointer focus in the shared interaction hook and guarding hover-only CSS behind hover-capable media queries in touched shared/app surfaces.
+- Made the global feedback loading layer non-intercepting so visible background refresh feedback does not block bottom-nav navigation.
+
+### Why
+- History and Insights should not show different values for the same Consistency and Adherence concepts.
+- Consistency should measure the user’s actual logging period rather than the full calendar range before the first logged day.
+- Mobile tap highlights were lingering like hover states, and refresh feedback should not trap users on a screen.
+
+### Scope
+- Engine behavior metrics, History hero metric consumption, Insights consistency/adherence metric consumption, shared interaction hook, hover-capable CSS guards, global feedback layer pointer behavior, related tests, and changelog only.
+- No Firestore/data loading, food logging, adjustment math, auth, billing, ads, or analytics behavior changed.
+
+### Validation
+- `npm ci --offline --ignore-scripts --no-audit --progress=false` passed.
+- Targeted Vitest passed for behavior, History, Insights, Dashboard, IconButton, and Button coverage.
+- Targeted ESLint passed for touched JS/JSX files.
+- `npm run build` passed.
+- `node ./scripts/check-generated-artifacts.mjs` passed after removing generated `dist`.
+- `npm run lint:typography` passed.
+- `npm run lint:typography:contrast` passed.
+- Full `npm run lint` was attempted, but exceeded the execution window in this container; touched-file ESLint completed successfully.
+
 ## REDESIGN-HARDENING-17 — history gauge needle color and brain-aligned logged-day metrics
 **Date:** 2026-05-25  
 **Type:** focused history UI / engine metric alignment / docs alignment

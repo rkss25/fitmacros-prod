@@ -78,10 +78,16 @@
     transform 160ms ease;
 }
 
-.modeButton:hover,
 .modeButton:focus-visible {
   color: var(--type-color-control);
   border-color: color-mix(in srgb, var(--accent) 38%, var(--divider));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .modeButton:hover {
+    color: var(--type-color-control);
+    border-color: color-mix(in srgb, var(--accent) 38%, var(--divider));
+  }
 }
 
 .modeButton:active:not(:disabled) {
@@ -95,7 +101,6 @@
   border-color: transparent;
 }
 
-.modeButtonActive:hover,
 .modeButtonActive:focus-visible {
   color: var(--button-text);
   -webkit-text-fill-color: var(--button-text);
@@ -103,26 +108,51 @@
   border-color: transparent;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .modeButtonActive:hover {
+    color: var(--button-text);
+    -webkit-text-fill-color: var(--button-text);
+    background: var(--button-bg);
+    border-color: transparent;
+  }
+}
+
 .modeButtonDisabled {
   opacity: 0.56;
   cursor: not-allowed;
 }
 
-.modeButtonDisabled:hover,
 .modeButtonDisabled:focus-visible {
   color: var(--type-color-control-muted);
   background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
   border-color: color-mix(in srgb, var(--divider) 78%, transparent);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .modeButtonDisabled:hover {
+    color: var(--type-color-control-muted);
+    background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
+    border-color: color-mix(in srgb, var(--divider) 78%, transparent);
+  }
+}
+
 .modeButtonDisabled.modeButtonActive,
-.modeButtonDisabled.modeButtonActive:hover,
 .modeButtonDisabled.modeButtonActive:focus-visible {
   color: var(--button-text);
   -webkit-text-fill-color: var(--button-text);
   background: var(--button-bg);
   border-color: transparent;
   opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .modeButtonDisabled.modeButtonActive:hover {
+    color: var(--button-text);
+    -webkit-text-fill-color: var(--button-text);
+    background: var(--button-bg);
+    border-color: transparent;
+    opacity: 1;
+  }
 }
 
 .fieldBlock {

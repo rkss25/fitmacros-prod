@@ -33,18 +33,29 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.filterButton:hover,
 .filterButton:focus-visible {
   background: color-mix(in srgb, var(--surface-elevated) 82%, var(--text) 7%);
   outline: none;
 }
 
 .filterButtonActive,
-.filterButtonActive:hover,
 .filterButtonActive:focus-visible {
   background: var(--button-bg);
   color: var(--button-text);
   box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .filterButton:hover {
+    background: color-mix(in srgb, var(--surface-elevated) 82%, var(--text) 7%);
+    outline: none;
+  }
+
+  .filterButtonActive:hover {
+    background: var(--button-bg);
+    color: var(--button-text);
+    box-shadow: none;
+  }
 }
 
 .lockedDot {

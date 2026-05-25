@@ -40,7 +40,6 @@ button.root {
   pointer-events: auto;
 }
 
-button.root:hover,
 button.root:focus,
 button.root:focus-visible,
 button.root:active {
@@ -50,12 +49,25 @@ button.root:active {
   outline: none;
 }
 
-button.root:hover .surface,
 button.root:focus .surface,
 button.root:focus-visible .surface,
 button.root:active .surface {
   background: var(--scroll-down-indicator-surface);
   box-shadow: var(--scroll-down-indicator-shadow);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.root:hover {
+    color: var(--color-brand-accent);
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+  }
+
+  button.root:hover .surface {
+    background: var(--scroll-down-indicator-surface);
+    box-shadow: var(--scroll-down-indicator-shadow);
+  }
 }
 
 @keyframes scrollDownIndicatorPulse {

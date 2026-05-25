@@ -141,10 +141,16 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.row:hover,
 .row:focus-visible {
   background: color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 10%);
   outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 10%);
+    outline: none;
+  }
 }
 
 .rowNoDivider {
@@ -210,10 +216,16 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.signOutButton:hover,
 .signOutButton:focus-visible {
   background: color-mix(in srgb, var(--danger) 12%, transparent);
   outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .signOutButton:hover {
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+    outline: none;
+  }
 }
 
 @media (max-height: 720px) {

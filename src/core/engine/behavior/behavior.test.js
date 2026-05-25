@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
   buildEngineHistoryAdjustmentDraft,
   buildEngineHistoryBaseTotals,
+  buildEngineConsistencyAdherenceMetrics,
   buildEngineHistoryInsights,
+  buildEngineInsightsHighlightCards,
   buildEngineInsightsRules,
   computeEngineBehavior,
   computeEngineStrictAdherencePercent,
@@ -143,8 +145,58 @@ describe('engine behavior', () => {
     expect(result.averageFat).toBe(70);
     expect(result.loggedDayCount).toBe(2);
     expect(result.totalDayCount).toBe(3);
-    expect(result.consistency).toBe(67);
-    expect(result.adherence).toBe(100);
+    expect(result.consistency).toBe(95);
+    expect(result.adherence).toBe(95);
+  });
+
+
+  it('trims range-based consistency to the first logged day', () => {
+    const result = buildEngineHistoryInsights({
+      historyDays: [
+        { dayId: '2026-04-06', entryCount: 2, totals: { kcal: 1800, proteinG: 120, carbsG: 180, fatG: 60 } },
+        { dayId: '2026-04-07', entryCount: 1, totals: { kcal: 2200, proteinG: 160, carbsG: 210, fatG: 70 } },
+      ],
+      activeTarget: { kcal: 2000, proteinG: 140, carbsG: 200, fatG: 65 },
+      range: { startDate: '2026-04-01', endDate: '2026-04-07' },
+    });
+
+    expect(result.loggedDayCount).toBe(2);
+    expect(result.totalDayCount).toBe(2);
+    expect(result.consistency).toBe(90);
+    expect(result.adherence).toBe(88);
+  });
+
+  it('shares the finalized consistency and adherence metric model with insights', () => {
+    const rangeDays = [
+      { dayId: '2026-04-06', entryCount: 2, totals: { kcal: 1800, proteinG: 120 } },
+      { dayId: '2026-04-07', entryCount: 1, totals: { kcal: 2200, proteinG: 160 } },
+    ];
+
+    expect(
+      buildEngineConsistencyAdherenceMetrics({
+        rangeDays,
+        activeTarget: { kcal: 2000, proteinG: 140 },
+      })
+    ).toMatchObject({
+      loggedDayCount: 2,
+      totalDayCount: 2,
+      avgConsistency: 90,
+      avgAdherence: 88,
+    });
+  });
+
+  it('trims insight logging consistency to the first logged day in long ranges', () => {
+    const cards = buildEngineInsightsHighlightCards({
+      historyDays: [
+        { dayId: '2026-04-06', entryCount: 2, totals: { kcal: 1800, proteinG: 120 } },
+        { dayId: '2026-04-07', entryCount: 1, totals: { kcal: 2200, proteinG: 160 } },
+      ],
+      activeTarget: { kcal: 2000, proteinG: 140 },
+      range: { startDate: '2026-04-01', endDate: '2026-04-07' },
+    });
+    const loggingCard = cards.find((card) => card.id === 'logging-consistency');
+
+    expect(loggingCard?.value).toBe('2/2');
   });
 });
 

@@ -12,6 +12,7 @@ import {
 import Card from '../../../components/ui/Card';
 import { DASHBOARD_CHART_COLORS } from '../../dashboard/lib/chartTheme';
 import {
+  buildEngineConsistencyAdherenceMetrics,
   computeEngineStrictAdherencePercent,
 } from '../../../core/engine/indexPublic';
 import {
@@ -131,17 +132,18 @@ export function ConsistencyAdherenceCard({ rangeDays = [], activeTarget = null, 
   }, [rangeDays, activeTarget]);
 
   const stats = useMemo(() => {
-    const total = chartData.length;
-    const logged = chartData.filter((day) => day.hasData).length;
-    const withData = chartData.filter((day) => day.hasData);
-    const avgConsistency = withData.length
-      ? Math.round(withData.reduce((sum, day) => sum + day.consistency, 0) / withData.length)
-      : 0;
-    const avgAdherence = withData.length
-      ? Math.round(withData.reduce((sum, day) => sum + day.adherence, 0) / withData.length)
-      : 0;
-    return { total, logged, avgConsistency, avgAdherence };
-  }, [chartData]);
+    const metrics = buildEngineConsistencyAdherenceMetrics({
+      rangeDays,
+      activeTarget,
+    });
+
+    return {
+      total: metrics.totalDayCount,
+      logged: metrics.loggedDayCount,
+      avgConsistency: metrics.avgConsistency,
+      avgAdherence: metrics.avgAdherence,
+    };
+  }, [activeTarget, rangeDays]);
 
   const tone = getAdherenceTone(stats.avgAdherence);
 

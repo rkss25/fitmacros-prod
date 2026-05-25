@@ -44,10 +44,16 @@
   font-weight: var(--font-weight-regular);
 }
 
-.trigger:hover,
 .trigger:focus-visible {
   opacity: 1;
   background: color-mix(in srgb, var(--type-color-helper) 16%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trigger:hover {
+    opacity: 1;
+    background: color-mix(in srgb, var(--type-color-helper) 16%, transparent);
+  }
 }
 
 .iconWrap {

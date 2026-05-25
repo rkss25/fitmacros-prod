@@ -46,9 +46,11 @@
   transition: background-color 160ms ease, opacity 160ms ease;
 }
 
-.item:hover {
-  color: var(--text-primary);
-  background: var(--bottom-nav-hover-surface);
+@media (hover: hover) and (pointer: fine) {
+  .item:hover {
+    color: var(--text-primary);
+    background: var(--bottom-nav-hover-surface);
+  }
 }
 
 .item:focus-visible {
@@ -61,10 +63,16 @@
   transition: none;
 }
 
-.itemActive,
-.itemActive:hover {
+.itemActive {
   background: transparent;
   color: var(--bottom-nav-icon-active);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .itemActive:hover {
+    background: transparent;
+    color: var(--bottom-nav-icon-active);
+  }
 }
 
 .itemActive svg {

@@ -45,10 +45,16 @@
   cursor: pointer;
 }
 
-.item:hover,
 .item:focus-visible {
   background: color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 10%);
   outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover {
+    background: color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 10%);
+    outline: none;
+  }
 }
 
 .itemDivided {
@@ -64,9 +70,14 @@
   cursor: not-allowed;
 }
 
-.itemDisabled:hover,
 .itemDisabled:focus-visible {
   background: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .itemDisabled:hover {
+    background: transparent;
+  }
 }
 
 .itemIcon {
