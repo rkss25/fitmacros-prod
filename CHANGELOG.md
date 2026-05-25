@@ -1,3 +1,26 @@
+## REDESIGN-HARDENING-19 — history quick-filter actions and non-blocking chart taps
+**Date:** 2026-05-25  
+**Type:** focused history UI refinement / shared interaction polish / docs alignment
+
+### Changed
+- Changed the History gauge needle to a fixed neon-violet treatment with subtle depth so it stays visually consistent across themes and no longer resembles the calorie color.
+- Kept the History gauge needle at a fixed length across normal and over-target states; the needle now only rotates.
+- Moved History `Custom Range` and `Adjustment` into the quick-filter action menu, replacing the standalone calendar quick-filter button.
+- Removed the Adjustment action menu from the Logs header so History actions live in one upper control.
+- Added a coarse-pointer Recharts pointer-event guard so chart animation layers do not intercept mobile navigation taps while animations are running.
+
+### Why
+- The History needle needed a distinct stable color and fixed geometry.
+- Custom range and adjustment are both History range/actions and belong in the quick-filter control area.
+- Recharts animations should remain visible but should not block moving to another screen on touch devices.
+
+### Scope
+- History quick-filter presentation/actions, History gauge needle styling, shared coarse-pointer Recharts interaction CSS, and changelog only.
+- No History calculations, logging behavior, Firestore, auth, billing, ads, or analytics logic changed.
+
+### Validation
+- Validation details are recorded in the handoff response.
+
 ## REDESIGN-HARDENING-18 — history metrics aligned to Insights and shared mobile interaction cleanup
 **Date:** 2026-05-25  
 **Type:** engine alignment / shared interaction hardening / docs alignment

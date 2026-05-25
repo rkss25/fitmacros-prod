@@ -8,8 +8,6 @@ import styles from './HistoryScreen.module.css';
 import EmptyState from '../../components/ui/EmptyState';
 import InlineNotice from '../../components/ui/InlineNotice';
 import LogSectionCard from '../../components/ui/LogSectionCard';
-import ActionMenu from '../../components/ui/ActionMenu';
-import IconButton from '../../components/ui/IconButton';
 import AdSlot from '../../components/ads/AdSlot';
 import { SectionLoadingState } from '../../components/ui/SectionState';
 import { featureKeys } from '../../domain/features';
@@ -51,7 +49,7 @@ const HistoryIcon = appIcons.navigation.history;
 export default function HistoryScreen() {
   const [customRangeOpen, setCustomRangeOpen] = useState(false);
   const [customRangeAnchorRect, setCustomRangeAnchorRect] = useState(null);
-  const [logsActionMenuOpen, setLogsActionMenuOpen] = useState(false);
+  const [quickFilterActionsOpen, setQuickFilterActionsOpen] = useState(false);
 
   useEffect(() => {
     trackEvent(analyticsEvents.historyViewed, {
@@ -157,9 +155,20 @@ export default function HistoryScreen() {
             selectedValue={controller.selectedRange}
             onSelect={controller.handleRangeSelect}
             calendarActive={customRangeOpen || controller.selectedRange === 'custom'}
-            onCalendarClick={(trigger) => {
+            actionsOpen={quickFilterActionsOpen}
+            onActionsOpenChange={setQuickFilterActionsOpen}
+            onActionsTriggerClick={(trigger) => {
               setCustomRangeAnchorRect(trigger?.getBoundingClientRect?.() || null);
+            }}
+            onCustomRangeSelect={() => {
               setCustomRangeOpen(true);
+            }}
+            adjustmentDisabled={
+              !controller.hasAdjustmentAccess ||
+              controller.adjustmentDayOptions.length === 0
+            }
+            onAdjustmentSelect={() => {
+              controller.openAdjustmentEditor('', featureKeys.historyAdjustment);
             }}
             onLockedOptionClick={controller.handleLockedRangeSelect}
           />
@@ -186,41 +195,6 @@ export default function HistoryScreen() {
           title={controller.selectedDayId === 'all' ? 'Logs' : 'Day logs'}
           statusText={`${controller.visibleHistoryDays.length} day${controller.visibleHistoryDays.length === 1 ? '' : 's'}`}
           metaText={controller.selectedDayId === 'all' ? 'Review logged days in this range.' : 'Review food entries for the selected day.'}
-          headerExtras={
-            <ActionMenu
-              open={logsActionMenuOpen}
-              onOpenChange={setLogsActionMenuOpen}
-              triggerTitle="Open history actions"
-              panelWidth={224}
-              renderTrigger={({ open, toggle, title: triggerTitle }) => (
-                <IconButton
-                  icon={appIcons.history.menu}
-                  onClick={toggle}
-                  title={triggerTitle}
-                  aria-label={triggerTitle}
-                  size={18}
-                  strokeWidth={2.2}
-                  variant="plain"
-                  noPressEffect
-                  className={styles.logsMenuButton}
-                />
-              )}
-              items={[
-                {
-                  key: 'adjust-history-day',
-                  icon: appIcons.history.adjustment,
-                  label: 'Adjustment',
-                  disabled:
-                    !controller.hasAdjustmentAccess ||
-                    controller.adjustmentDayOptions.length === 0,
-                  onSelect: () => {
-                    setLogsActionMenuOpen(false);
-                    controller.openAdjustmentEditor('', featureKeys.historyAdjustment);
-                  },
-                },
-              ]}
-            />
-          }
           expanded={controller.resultsExpanded}
           onToggle={() => controller.setResultsExpanded((current) => !current)}
           toggleTitle="Toggle history results"

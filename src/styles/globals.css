@@ -2433,3 +2433,18 @@ input[type='number']::-webkit-inner-spin-button {
     grid-template-columns: 1fr;
   }
 }
+
+
+@media (hover: none), (pointer: coarse) {
+  .recharts-wrapper,
+  .recharts-surface,
+  .recharts-layer,
+  .recharts-sector,
+  .recharts-curve,
+  .recharts-dot,
+  .recharts-active-shape,
+  .recharts-pie-sector,
+  .recharts-responsive-container {
+    pointer-events: none !important;
+  }
+}
