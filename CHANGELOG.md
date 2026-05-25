@@ -1,27 +1,29 @@
-## REDESIGN-HARDENING-15 — history gauge fixed geometry correction
+## REDESIGN-HARDENING-16 — history gauge over-arc geometry correction
 **Date:** 2026-05-25  
-**Type:** focused History hero visual correction
+**Type:** focused history hero gauge correction / docs alignment
 
 ### Changed
-- Reworked the History hero gauge rendering to use one fixed internal coordinate system for every Recharts half-gauge.
-- Removed per-card DOM measurement from the needle geometry so each needle shares the exact same center, radius, and endpoint math as the arc.
-- Kept the needle tip inside the middle of the arc band and preserved the smooth rotation transition.
-- Kept rounded edges on the static track, animated fill arc, and over-target overlay.
-- Preserved the reserved overage-label line so over-state labels do not shift the card layout.
+- Corrected the History hero needle-gauge logic so the inner target arc and the outer over-target arc share one stable, pre-reserved geometry.
+- Kept the over-target arc space reserved even when there is no overage so the needle no longer drifts when overage appears.
+- Updated the History needle behavior so values above target point into the reserved over arc (matching the Today overage model) instead of staying on the completed inner arc.
+- Switched the History gauge renderer to one fixed internal SVG/Recharts coordinate system so all four gauges use the same center point, radii, and needle lengths.
+- Preserved rounded track/fill treatment, the reserved over-label line, and the existing mobile 2-up gauge layout.
 
 ### Why
-- The previous responsive geometry caused visible needle drift between charts.
-- The History hero gauges need to stay visually consistent with the Today hero chart language while preserving the mini cards and 2-up chart layout.
+- The previous History gauge patches still let the needle drift because the over arc was being treated as an add-on instead of a pre-reserved layer.
+- Over-target values need to point into the over arc itself and stay visually consistent with the Today overage model.
 
 ### Scope
 - History hero gauge presentation and changelog only.
-- No data loading, target math, logging behavior, routing, auth, billing, ads, or analytics logic changed.
+- No History data/loading/business logic, auth, billing, ads, or analytics behavior changed.
 
 ### Validation
-- Targeted History/Dashboard tests passed.
+- `npm run test -- src/features/history/HistoryScreen.test.jsx src/features/history/lib/historyViewModel.test.js src/features/dashboard/DashboardScreen.test.jsx` passed.
 - `npm run lint` passed.
 - `npm run build` passed.
-- Generated artifact, typography, and contrast checks passed.
+- `node ./scripts/check-generated-artifacts.mjs` passed.
+- `npm run lint:typography` passed.
+- `npm run lint:typography:contrast` passed.
 
 ## REDESIGN-HARDENING-14 — history gauge needle alignment and reserved overage line
 **Date:** 2026-05-25  

@@ -14,17 +14,21 @@ const EMPTY_TRACK_COLOR = DASHBOARD_CHART_COLORS.emptyTrack;
 const OVERAGE_COLOR = DASHBOARD_CHART_COLORS.overage;
 const GAUGE_START_ANGLE = 180;
 const GAUGE_END_ANGLE = 0;
-const GAUGE_WIDTH = 136;
-const GAUGE_HEIGHT = 86;
-const GAUGE_CX = 68;
-const GAUGE_CY = 68;
-const GAUGE_INNER_RADIUS = 34;
-const GAUGE_OUTER_RADIUS = 48;
-const GAUGE_OVERAGE_INNER_RADIUS = 53;
-const GAUGE_OVERAGE_OUTER_RADIUS = 57;
-const GAUGE_CORNER_RADIUS = 10;
+const RADIAN = Math.PI / 180;
+const GAUGE_WIDTH = 200;
+const GAUGE_HEIGHT = 128;
+const GAUGE_CENTER_X = 100;
+const GAUGE_CENTER_Y = 102;
+const GAUGE_INNER_RADIUS = 48;
+const GAUGE_OUTER_RADIUS = 62;
+const GAUGE_OVERAGE_INNER_RADIUS = 69;
+const GAUGE_OVERAGE_OUTER_RADIUS = 78;
+const GAUGE_TRACK_CORNER_RADIUS = 8;
+const GAUGE_PROGRESS_CORNER_RADIUS = 8;
 const GAUGE_OVERAGE_CORNER_RADIUS = 6;
-const NEEDLE_TIP_RADIUS = (GAUGE_INNER_RADIUS + GAUGE_OUTER_RADIUS) / 2;
+const GAUGE_NORMAL_NEEDLE_RADIUS = (GAUGE_INNER_RADIUS + GAUGE_OUTER_RADIUS) / 2;
+const GAUGE_OVERAGE_NEEDLE_RADIUS = (GAUGE_OVERAGE_INNER_RADIUS + GAUGE_OVERAGE_OUTER_RADIUS) / 2;
+const MIN_REMAINDER_SEGMENT = 0.001;
 
 export default function HistoryDashboardHeroCard({
   title = '',
@@ -84,20 +88,17 @@ export default function HistoryDashboardHeroCard({
 }
 
 function HistoryNeedleGaugeCard({ metric }) {
-  const cappedProgress = clamp(metric.progressRatio, 0, 1);
-  const overageRatio = clamp(metric.overageRatio, 0, 1);
-  const displayPercent = metric.percent;
   const showOverage = metric.overageAmount > 0;
   const fillSegments = useMemo(
-    () => buildFillSegments(cappedProgress, metric.color),
-    [cappedProgress, metric.color]
+    () => buildFillSegments(metric.progressRatio, metric.color),
+    [metric.color, metric.progressRatio]
   );
-  const trackSegments = useMemo(() => buildTrackSegments(), []);
   const overageSegments = useMemo(
-    () => buildOverageSegments(overageRatio),
-    [overageRatio]
+    () => buildOverageSegments(metric.overageRatio),
+    [metric.overageRatio]
   );
-  const needleValue = clamp(metric.progressRatio, 0, 1) * 100;
+  const overageSpaceSegments = useMemo(() => buildReservedOverageSpaceSegments(), []);
+  const needleState = getNeedleState(metric);
 
   return (
     <div className={styles.gaugeCard}>
@@ -110,20 +111,40 @@ function HistoryNeedleGaugeCard({ metric }) {
         >
           <PieChart width={GAUGE_WIDTH} height={GAUGE_HEIGHT}>
             <Pie
-              data={trackSegments}
+              data={buildTrackSegments()}
               dataKey="value"
-              cx={GAUGE_CX}
-              cy={GAUGE_CY}
+              cx={GAUGE_CENTER_X}
+              cy={GAUGE_CENTER_Y}
               startAngle={GAUGE_START_ANGLE}
               endAngle={GAUGE_END_ANGLE}
               innerRadius={GAUGE_INNER_RADIUS}
               outerRadius={GAUGE_OUTER_RADIUS}
               stroke="none"
               isAnimationActive={false}
-              cornerRadius={GAUGE_CORNER_RADIUS}
+              cornerRadius={GAUGE_TRACK_CORNER_RADIUS}
             >
-              {trackSegments.map((entry, index) => (
-                <Cell key={`track-${metric.key}-${index}`} fill={entry.fill} />
+              <Cell fill={EMPTY_TRACK_COLOR} />
+            </Pie>
+
+            <Pie
+              data={overageSpaceSegments}
+              dataKey="value"
+              cx={GAUGE_CENTER_X}
+              cy={GAUGE_CENTER_Y}
+              startAngle={GAUGE_START_ANGLE}
+              endAngle={GAUGE_END_ANGLE}
+              innerRadius={GAUGE_OVERAGE_INNER_RADIUS}
+              outerRadius={GAUGE_OVERAGE_OUTER_RADIUS}
+              stroke="none"
+              isAnimationActive={false}
+              cornerRadius={GAUGE_OVERAGE_CORNER_RADIUS}
+            >
+              {overageSpaceSegments.map((entry, index) => (
+                <Cell
+                  key={`over-space-${metric.key}-${index}`}
+                  fill={entry.fill}
+                  fillOpacity={entry.opacity}
+                />
               ))}
             </Pie>
 
@@ -131,8 +152,8 @@ function HistoryNeedleGaugeCard({ metric }) {
               <Pie
                 data={fillSegments}
                 dataKey="value"
-                cx={GAUGE_CX}
-                cy={GAUGE_CY}
+                cx={GAUGE_CENTER_X}
+                cy={GAUGE_CENTER_Y}
                 startAngle={GAUGE_START_ANGLE}
                 endAngle={GAUGE_END_ANGLE}
                 innerRadius={GAUGE_INNER_RADIUS}
@@ -142,7 +163,7 @@ function HistoryNeedleGaugeCard({ metric }) {
                 animationBegin={0}
                 animationDuration={760}
                 animationEasing="ease-out"
-                cornerRadius={GAUGE_CORNER_RADIUS}
+                cornerRadius={GAUGE_PROGRESS_CORNER_RADIUS}
               >
                 {fillSegments.map((entry, index) => (
                   <Cell
@@ -158,14 +179,17 @@ function HistoryNeedleGaugeCard({ metric }) {
               <Pie
                 data={overageSegments}
                 dataKey="value"
-                cx={GAUGE_CX}
-                cy={GAUGE_CY}
+                cx={GAUGE_CENTER_X}
+                cy={GAUGE_CENTER_Y}
                 startAngle={GAUGE_START_ANGLE}
                 endAngle={GAUGE_END_ANGLE}
                 innerRadius={GAUGE_OVERAGE_INNER_RADIUS}
                 outerRadius={GAUGE_OVERAGE_OUTER_RADIUS}
                 stroke="none"
-                isAnimationActive={false}
+                isAnimationActive
+                animationBegin={0}
+                animationDuration={760}
+                animationEasing="ease-out"
                 cornerRadius={GAUGE_OVERAGE_CORNER_RADIUS}
               >
                 {overageSegments.map((entry, index) => (
@@ -178,14 +202,16 @@ function HistoryNeedleGaugeCard({ metric }) {
               </Pie>
             ) : null}
           </PieChart>
-
           <svg
             className={styles.gaugeNeedleLayer}
             viewBox={`0 0 ${GAUGE_WIDTH} ${GAUGE_HEIGHT}`}
             aria-hidden="true"
           >
             {renderNeedle({
-              value: needleValue,
+              angle: needleState.angle,
+              cx: GAUGE_CENTER_X,
+              cy: GAUGE_CENTER_Y,
+              radius: needleState.radius,
               color: 'var(--text-primary)',
             })}
           </svg>
@@ -194,14 +220,14 @@ function HistoryNeedleGaugeCard({ metric }) {
 
       <div className={styles.gaugeContent}>
         <div className={styles.gaugeMetric}>{metric.label}</div>
-        <div className={styles.gaugePercent}>{displayPercent}%</div>
+        <div className={styles.gaugePercent}>{metric.percent}%</div>
         <div className={styles.gaugeValueLabel}>{metric.valueLabel}</div>
         <div
           className={styles.gaugeOverage}
           data-visible={showOverage ? 'true' : 'false'}
           aria-hidden={showOverage ? undefined : 'true'}
         >
-          {showOverage ? `Over by ${metric.overageLabel}` : ' '}
+          {showOverage ? `Over by ${metric.overageLabel}` : 'Over by 0 g'}
         </div>
       </div>
     </div>
@@ -312,6 +338,12 @@ function buildTrackSegments() {
   return [{ name: 'Track', value: 100, fill: EMPTY_TRACK_COLOR, opacity: 1 }];
 }
 
+function buildReservedOverageSpaceSegments() {
+  return [
+    { name: 'Reserved overage space', value: 100, fill: 'transparent', opacity: 0 },
+  ];
+}
+
 function buildFillSegments(progressRatio, color) {
   const value = clamp(progressRatio, 0, 1) * 100;
 
@@ -325,7 +357,12 @@ function buildFillSegments(progressRatio, color) {
 
   return [
     { name: 'Value', value, fill: color, opacity: 1 },
-    { name: 'Remainder', value: 100 - value, fill: 'transparent', opacity: 0 },
+    {
+      name: 'Hidden remainder',
+      value: Math.max(100 - value, MIN_REMAINDER_SEGMENT),
+      fill: 'transparent',
+      opacity: 0,
+    },
   ];
 }
 
@@ -341,29 +378,53 @@ function buildOverageSegments(overageRatio) {
   }
 
   return [
-    { name: 'Overage', value, fill: OVERAGE_COLOR, opacity: 1 },
-    { name: 'Remainder', value: 100 - value, fill: 'transparent', opacity: 0 },
+    { name: 'Overage', value: Math.max(value, MIN_REMAINDER_SEGMENT), fill: OVERAGE_COLOR, opacity: 1 },
+    {
+      name: 'Hidden remainder',
+      value: Math.max(100 - value, MIN_REMAINDER_SEGMENT),
+      fill: 'transparent',
+      opacity: 0,
+    },
   ];
 }
 
-function renderNeedle({ value, color }) {
-  const safeValue = clamp(toNonNegativeNumber(value), 0, 100);
-  const rotation = safeValue * 1.8 - 180;
-  const halfBaseWidth = 3;
-  const baseRadius = 3.8;
-  const tipX = GAUGE_CX + NEEDLE_TIP_RADIUS;
-  const needlePath = `M${GAUGE_CX} ${GAUGE_CY - halfBaseWidth} L${GAUGE_CX} ${GAUGE_CY + halfBaseWidth} L${tipX} ${GAUGE_CY} Z`;
+function getNeedleState(metric) {
+  const isOverTarget = metric.overageAmount > 0;
+
+  if (isOverTarget) {
+    const overProgress = clamp(metric.overageRatio, 0, 1);
+    return {
+      angle: GAUGE_START_ANGLE - overProgress * 180,
+      radius: GAUGE_OVERAGE_NEEDLE_RADIUS,
+    };
+  }
+
+  const progress = clamp(metric.progressRatio, 0, 1);
+  return {
+    angle: GAUGE_START_ANGLE - progress * 180,
+    radius: GAUGE_NORMAL_NEEDLE_RADIUS,
+  };
+}
+
+function renderNeedle({ angle, cx, cy, radius, color }) {
+  const safeAngle = clamp(toNonNegativeNumber(angle), 0, 180);
+  const baseRadius = 4;
+  const halfBaseWidth = 2.6;
+  const tipInset = 4;
+  const tipRadius = Math.max(radius - tipInset, 0);
+  const tipX = cx + tipRadius;
+  const needlePath = `M${cx} ${cy - halfBaseWidth} L${cx} ${cy + halfBaseWidth} L${tipX} ${cy} Z`;
 
   return (
     <g
       className={styles.gaugeNeedle}
       style={{
-        '--history-gauge-needle-rotation': `${rotation}deg`,
-        transformOrigin: `${GAUGE_CX}px ${GAUGE_CY}px`,
+        '--history-gauge-needle-rotation': `${-safeAngle}deg`,
+        transformOrigin: `${cx}px ${cy}px`,
       }}
     >
       <path d={needlePath} fill={color} opacity="0.98" />
-      <circle cx={GAUGE_CX} cy={GAUGE_CY} r={baseRadius} fill={color} opacity="0.98" />
+      <circle cx={cx} cy={cy} r={baseRadius} fill={color} opacity="0.98" />
     </g>
   );
 }
