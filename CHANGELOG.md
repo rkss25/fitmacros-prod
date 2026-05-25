@@ -1,3 +1,23 @@
+## REDESIGN-HARDENING-24 — history gauge needle endpoint and shared UI audit
+**Date:** 2026-05-25  
+**Type:** focused history hero visual correction / shared UI audit
+
+### Changed
+- Adjusted the History hero gauge needle endpoint so the fixed-length needle lands deeper inside the main arc band across all four charts, including non-over-target states such as Carbs.
+- Kept the needle neutral and theme-aware, with no color or length changes between normal and over-target states.
+- Completed a History screen shared/reusable UI audit for future redesign planning.
+
+### Why
+- Visual review showed the non-over-target Carbs needle appeared short relative to the arc even though the rest of the History screen layout was approved.
+- The History screen is becoming redesign-sensitive, so its current shared-component usage needed to be documented before future refinement work.
+
+### Scope
+- History hero gauge needle geometry and changelog only.
+- No History calculations, brain logic, data loading, routing, auth, billing, ads, or analytics behavior changed.
+
+### Validation
+- Validation details are recorded in the handoff response.
+
 ## REDESIGN-HARDENING-23 — neutral history gauge needle
 **Date:** 2026-05-25  
 **Type:** tiny History visual polish / docs alignment
