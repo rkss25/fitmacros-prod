@@ -2,10 +2,7 @@ import { useMemo } from 'react';
 import { Cell, Pie, PieChart } from 'recharts';
 
 import Card from '../../../components/ui/Card';
-import MiniStatCard from '../../../components/ui/MiniStatCard';
-import { appIcons } from '../../../components/ui/appIcons';
 import { DASHBOARD_CHART_COLORS } from '../../dashboard/lib/chartTheme';
-import { formatMacroSummary } from '../../../lib/utils/format';
 
 import styles from './HistoryDashboardHeroCard.module.css';
 
@@ -30,15 +27,11 @@ const MIN_REMAINDER_SEGMENT = 0.001;
 
 export default function HistoryDashboardHeroCard({
   title = '',
-  summaryDays = [],
   historyInsights = null,
-  normalizedDateRange = null,
   activeTarget = null,
 }) {
   const summary = buildHeroStats({
-    summaryDays,
     historyInsights,
-    normalizedDateRange,
     activeTarget,
   });
 
@@ -46,34 +39,6 @@ export default function HistoryDashboardHeroCard({
     <Card variant="hero" padding="var(--space-5)" className={styles.card}>
       <div className={styles.dateRow}>
         <span className={styles.dateText}>{title}</span>
-      </div>
-
-      <div className={styles.statsGrid} aria-label="History summary">
-        <MiniStatCard
-          icon={appIcons.history.calories}
-          label="Avg Calories"
-          value={`${summary.averageCalories}kcal`}
-          iconTone="kcal"
-          className={styles.statCard}
-        />
-        <MiniStatCard
-          icon={appIcons.history.macros}
-          label="Avg Macros"
-          value={summary.averageMacros}
-          className={styles.statCard}
-        />
-        <MiniStatCard
-          icon={appIcons.history.consistency}
-          label="Consistency"
-          value={`${summary.consistency}%`}
-          className={styles.statCard}
-        />
-        <MiniStatCard
-          icon={appIcons.history.target}
-          label="Adherence"
-          value={`${summary.adherence}%`}
-          className={styles.statCard}
-        />
       </div>
 
       <div className={styles.gaugeGrid} aria-label="History target charts">
@@ -236,10 +201,6 @@ function buildHeroStats({
   historyInsights = null,
   activeTarget = null,
 }) {
-  const averageCalories = Math.round(Number(historyInsights?.averageCalories || 0));
-  const averageProtein = Math.round(Number(historyInsights?.averageProtein || 0));
-  const averageCarbs = Math.round(Number(historyInsights?.averageCarbs || 0));
-  const averageFat = Math.round(Number(historyInsights?.averageFat || 0));
   const loggedDayCount = Math.max(Number(historyInsights?.loggedDayCount || 0), 0);
   const active = activeTarget || {};
   const chartDefinitions = [
@@ -278,14 +239,6 @@ function buildHeroStats({
   ];
 
   return {
-    averageCalories,
-    averageMacros: formatMacroSummary({
-      proteinG: averageProtein,
-      carbsG: averageCarbs,
-      fatG: averageFat,
-    }),
-    consistency: Math.round(Number(historyInsights?.consistency || 0)),
-    adherence: Math.round(Number(historyInsights?.adherence || 0)),
     targetCharts: chartDefinitions.map((definition) => buildTargetChartMetric(definition)),
   };
 }

@@ -1,9 +1,5 @@
 import { useEffect, useState } from 'react';
 
-import {
-  pageLayoutStyle,
-  sectionsLayoutStyle,
-} from '../../components/layout/screenLayout';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import {
   useHistoryDays,
@@ -18,6 +14,7 @@ import InsightsRangeToolbar from './components/InsightsRangeToolbar';
 import InsightsTrendsSection from './components/InsightsTrendsSection';
 import InsightsSmartSection from './components/InsightsSmartSection';
 
+import styles from './InsightsScreen.module.css';
 
 export default function InsightsScreen() {
   const user = useAuthUser();
@@ -49,10 +46,14 @@ export default function InsightsScreen() {
   ]);
 
   return (
-    <section style={pageLayoutStyle}>
-      <InsightsRangeToolbar onRangeChange={setActiveRange} />
+    <section className={styles.page}>
+      <div className={styles.stickyRegion}>
+        <div className={styles.stickyPanel}>
+          <InsightsRangeToolbar onRangeChange={setActiveRange} />
+        </div>
+      </div>
 
-      <div style={sectionsLayoutStyle}>
+      <div className={styles.sections}>
         <InsightsHighlightsSection
           historyDays={historyDays}
           activeTarget={targetState.active}

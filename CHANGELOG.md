@@ -1,3 +1,36 @@
+## REDESIGN-HARDENING-25 — shared range filter, History overview split, and Insights surface refresh
+**Date:** 2026-05-26  
+**Type:** shared UI extraction / History layout refinement / Insights redesign foundation
+
+### Changed
+- Added shared `RangeQuickFilterBar` so History and Insights use the same quick-filter presentation instead of maintaining separate row styles.
+- Rewired History quick filters through the shared bar while preserving the direct calendar custom-range trigger behavior.
+- Updated `DateRangeControls` to use the shared quick-filter presentation so Insights inherits the new filter design.
+- Added the `3M` range option to Insights so its filter row matches History's `1W / 1M / 3M / 6M / 1Y / Calendar` pattern.
+- Split History into the requested flow: quick filter, History gauge card, Overview, Logs.
+- Added `HistoryOverviewCard`, matching the Meals overview section pattern with `LogSectionCard`, `OverviewCard`, and shared `MiniStatCard` items.
+- Removed the mini summary cards from the History gauge card so the card now focuses on date/range and target gauges only.
+- Updated Insights screen structure to use the same sticky quick-filter shell and completed-screen spacing/background approach.
+- Refreshed Insights card surfaces to better match the completed screen card treatment.
+- Strengthened shared Recharts pointer-event guarding so chart animation layers do not capture mobile navigation taps while animations continue playing.
+
+### Why
+- The quick-filter row was already conceptually shared between History and Insights, but the History redesign had drifted into a feature-specific presentation.
+- Extracting the presentation into shared UI makes future Insights redesign work safer and avoids duplicated filter CSS.
+- History should match the established Meals pattern by putting mini cards inside a dedicated Overview section instead of embedding them inside the hero card.
+
+### Scope
+- Shared quick-filter UI, History layout/presentation, Insights presentation foundation, Recharts pointer-event guard, and changelog only.
+- No metric calculations, Firestore logic, auth, billing, ads, or analytics behavior changed.
+
+### Validation
+- `npm run test -- src/features/history/HistoryScreen.test.jsx src/features/dashboard/DashboardScreen.test.jsx src/features/insights/InsightsScreen.test.jsx src/features/insights/lib/insightsViewModel.test.js src/components/ui/IconButton.test.jsx src/components/ui/Button.test.jsx` passed.
+- `npm run lint` passed.
+- `npm run build` passed.
+- `node ./scripts/check-generated-artifacts.mjs` passed.
+- `npm run lint:typography` passed.
+- `npm run lint:typography:contrast` passed.
+
 ## REDESIGN-HARDENING-24 — history gauge needle endpoint and shared UI audit
 **Date:** 2026-05-25  
 **Type:** focused history hero visual correction / shared UI audit

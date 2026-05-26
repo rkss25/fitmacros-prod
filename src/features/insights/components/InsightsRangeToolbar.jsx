@@ -2,18 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 
 import DateRangeControls from '../../../components/ui/DateRangeControls';
 import {
-  sectionBlockLayoutStyle,
-  stickyPanelLayoutStyle,
-  stickyRegionLayoutStyle,
-} from '../../../components/layout/screenLayout';
-import {
   getPresetDateRange,
   normalizeDateRange,
 } from '../../../lib/utils/dateRange';
 import { useHistoryDays } from '../../../stores/dailyLogStore.selectors';
 import { INSIGHTS_RANGE_FILTERS } from '../lib/insightsRanges';
 
-const PRIMARY_FILTER_KEYS = ['1W', '1M', '6M', '1Y'];
+const PRIMARY_FILTER_KEYS = ['1W', '1M', '3M', '6M', '1Y'];
 const CUSTOM_FILTER_KEY = 'CUSTOM';
 
 function toRangeOption(filter) {
@@ -80,20 +75,15 @@ export default function InsightsRangeToolbar({ onRangeChange = null }) {
   }
 
   return (
-    <div style={stickyRegionLayoutStyle}>
-      <div style={stickyPanelLayoutStyle}>
-        <div style={sectionBlockLayoutStyle}>
-          <DateRangeControls
-            primaryOptions={primaryOptions}
-            moreOptions={moreOptions}
-            selectedValue={selectedRange}
-            startDate={normalizedDateRange.startDate}
-            endDate={normalizedDateRange.endDate}
-            onSelect={handleRangeSelect}
-            onApplyCustomRange={handleCustomRangeApply}
-          />
-        </div>
-      </div>
-    </div>
+    <DateRangeControls
+      primaryOptions={primaryOptions}
+      moreOptions={moreOptions}
+      selectedValue={selectedRange}
+      startDate={normalizedDateRange.startDate}
+      endDate={normalizedDateRange.endDate}
+      onSelect={handleRangeSelect}
+      onApplyCustomRange={handleCustomRangeApply}
+      showSummary={false}
+    />
   );
 }

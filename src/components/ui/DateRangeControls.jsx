@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { appIcons } from './appIcons';
 
-import { TabButton, Tabs } from './Tabs';
 import InlineActionGroup from './InlineActionGroup';
 import FormattedDateField from './FormattedDateField';
 import { compactActionIconConfig } from './sharedButtonStyles';
+import RangeQuickFilterBar from './RangeQuickFilterBar';
 import { getDateRangeSummary } from '../../lib/utils/dateRange';
 
 import styles from './DateRangeControls.module.css';
@@ -155,33 +155,21 @@ export default function DateRangeControls({
   return (
     <div className={styles.wrap}>
       <div className={styles.controlsRow}>
-        <Tabs
-          marginTop="0"
-          className={styles.primaryTabs}
-          style={{ '--date-range-columns': controlsGridColumns }}
-        >
-          {visibleOptions.map((option) => (
-            <TabButton
-              key={option.value}
-              label={option.label}
-              active={selectedValue === option.value}
-              disabled={Boolean(option.locked) && !onLockedOptionClick}
-              compact
-              preventPointerFocus
-              trailing={
-                option.locked ? <appIcons.controls.premium size={10} strokeWidth={2.2} /> : null
-              }
-              onClick={() => handleOptionSelect(option)}
-              title={
-                option.locked
-                  ? `${option.label} ${lockedSummary}`
-                  : `Show ${option.label}`
-              }
-              ariaLabel={`Show ${option.label}`}
-              className={styles.optionButton}
-            />
-          ))}
-        </Tabs>
+        <RangeQuickFilterBar
+          options={visibleOptions.map((option) => ({
+            ...option,
+            title: option.locked ? `${option.label} ${lockedSummary}` : `Show ${option.label}`,
+            ariaLabel: `Show ${option.label}`,
+            disabled: Boolean(option.locked) && !onLockedOptionClick,
+          }))}
+          selectedValue={selectedValue}
+          customActive={selectedValue === 'custom' || customOpen}
+          onSelect={(value, option) => handleOptionSelect(option || { value })}
+          onCustomClick={(_, option) => handleOptionSelect(option || { value: 'custom' })}
+          onLockedOptionClick={onLockedOptionClick}
+          gridColumns={controlsGridColumns}
+          ariaLabel="Insights range filters"
+        />
       </div>
 
       {showSummary ? (

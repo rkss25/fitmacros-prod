@@ -39,6 +39,7 @@ import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import HistoryAdjustmentEditor from './components/HistoryAdjustmentEditor';
 import HistoryCustomRangeModal from './components/HistoryCustomRangeModal';
 import HistoryDashboardHeroCard from './components/HistoryDashboardHeroCard';
+import HistoryOverviewCard from './components/HistoryOverviewCard';
 import HistoryQuickFilterCard from './components/HistoryQuickFilterCard';
 import HistoryResultsDayCard from './components/HistoryResultsDayCard';
 
@@ -169,13 +170,11 @@ export default function HistoryScreen() {
             selectedDayId: controller.selectedDayId,
             normalizedDateRange: controller.normalizedDateRange,
           })}
-          summaryDays={controller.visibleHistoryDays}
           historyInsights={controller.historyInsights}
-          normalizedDateRange={controller.normalizedDateRange}
           activeTarget={controller.activeTarget}
         />
 
-        <AdSlot placementKey="historyMain" />
+        <HistoryOverviewCard historyInsights={controller.historyInsights} />
 
         <LogSectionCard
           icon={HistoryIcon}
@@ -268,6 +267,8 @@ export default function HistoryScreen() {
             </div>
           )}
         </LogSectionCard>
+
+        <AdSlot placementKey="historyMain" />
       </div>
 
       <HistoryCustomRangeModal

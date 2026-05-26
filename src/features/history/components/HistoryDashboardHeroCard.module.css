@@ -35,17 +35,6 @@
   white-space: nowrap;
 }
 
-.statsGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  --mini-stat-icon-size: 13px;
-  --mini-stat-icon-stroke-width: 2.85;
-}
-
-.statCard {
-  min-height: 58px;
-}
 
 .gaugeGrid {
   display: grid;
@@ -161,11 +150,6 @@
 }
 
 @media (max-width: 640px) {
-  .statsGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
   .gaugeGrid {
     gap: 8px;
   }

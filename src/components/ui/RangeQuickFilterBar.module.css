@@ -7,7 +7,7 @@
 
 .quickFilters {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: var(--range-quick-filter-columns, repeat(1, minmax(0, 1fr)));
   gap: 8px;
   align-items: center;
 }
