@@ -1,3 +1,35 @@
+## REDESIGN-HARDENING-26 — shared section primitives and Insights redesign alignment
+**Date:** 2026-05-26  
+**Type:** shared UI cleanup / Insights redesign / More accent expansion
+
+### Changed
+- Added shared `CustomRangeModal` and rewired the History custom range wrapper to use it.
+- Updated Insights range filtering to use the same shared quick-filter + custom-range modal behavior as History, removing the old inline custom-range control from the active Insights path.
+- Added shared `OverviewSection` and rewired History and Meals overview cards to consume the same section + mini-card grid pattern.
+- Added shared `HighlightsSection` / medium highlight cards and rewired Insights Highlights so the title/icon lives inside the section card.
+- Updated `AnalyticsSectionFrame` to render completed-screen-style section cards with accent-colored section icons instead of floating uppercase labels.
+- Updated Insights Analysis to keep using the Today-style shared recommendation list inside the new completed-screen section frame.
+- Standardized section icons toward the current accent color by default and removed feature-specific section icon colors from touched Today, History, Quick Log, and Meals sections.
+- Added only the old Breakfast, Lunch, and Dinner colors as additional accent choices in More, with a horizontally scrollable accent picker that keeps the selected color visible.
+- Aligned Insights chart title icon/label styling closer to the shared mini-card icon/label rhythm.
+
+### Why
+- The History quick-filter presentation had become the approved shared pattern and Insights needed to consume that same behavior instead of keeping a competing filter implementation.
+- Overview and Highlights should be reusable shared section primitives before broader redesign continues.
+- Section icons were drifting into too many decorative colors; using the app accent improves consistency across completed screens.
+
+### Scope
+- Shared UI primitives, History/Meals overview wiring, Insights presentation, More accent options, section icon color defaults, and changelog only.
+- No metric calculations, Firestore logic, auth, billing, ads, or analytics behavior changed.
+
+### Validation
+- `npm run test -- src/features/history/HistoryScreen.test.jsx src/features/dashboard/DashboardScreen.test.jsx src/features/insights/InsightsScreen.test.jsx src/features/insights/lib/insightsViewModel.test.js src/components/ui/IconButton.test.jsx src/components/ui/Button.test.jsx` passed.
+- `npm run lint` passed.
+- `npm run build` passed.
+- `node ./scripts/check-generated-artifacts.mjs` passed.
+- `npm run lint:typography` passed.
+- `npm run lint:typography:contrast` passed.
+
 ## REDESIGN-HARDENING-25 — shared range filter, History overview split, and Insights surface refresh
 **Date:** 2026-05-26  
 **Type:** shared UI extraction / History layout refinement / Insights redesign foundation

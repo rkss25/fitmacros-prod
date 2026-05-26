@@ -1,5 +1,5 @@
 .templateIcon {
-  --log-section-icon-color: var(--meal-icon-lunch);
+  --log-section-icon-color: var(--accent);
 }
 
 .entryShellDisabled {

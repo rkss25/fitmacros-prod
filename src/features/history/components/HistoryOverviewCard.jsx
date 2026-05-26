@@ -1,10 +1,6 @@
 import { appIcons } from '../../../components/ui/appIcons';
-import LogSectionCard from '../../../components/ui/LogSectionCard';
-import MiniStatCard from '../../../components/ui/MiniStatCard';
-import OverviewCard from '../../../components/ui/OverviewCard';
+import OverviewSection from '../../../components/ui/OverviewSection';
 import { formatMacroSummary } from '../../../lib/utils/format';
-
-import styles from './HistoryOverviewCard.module.css';
 
 export default function HistoryOverviewCard({ historyInsights = null }) {
   const averageCalories = Math.round(Number(historyInsights?.averageCalories || 0));
@@ -15,47 +11,38 @@ export default function HistoryOverviewCard({ historyInsights = null }) {
   const adherence = Math.round(Number(historyInsights?.adherence || 0));
 
   return (
-    <LogSectionCard
+    <OverviewSection
       icon={appIcons.templates.overview}
-      iconClassName={styles.overviewIcon}
       title="Overview"
       metaText="Range summary from logged days."
       expanded
-      className={styles.sectionCard}
-      bodyClassName={styles.sectionBody}
-    >
-      <OverviewCard
-        label=""
-        className={styles.card}
-        minItemWidth={0}
-        contentStyle={{ '--history-overview-grid-columns': 'repeat(4, minmax(0, 1fr))' }}
-      >
-        <MiniStatCard
-          icon={appIcons.history.calories}
-          label="Avg Calories"
-          value={`${averageCalories}kcal`}
-          iconTone="kcal"
-          className={styles.statCard}
-        />
-        <MiniStatCard
-          icon={appIcons.history.macros}
-          label="Avg Macros"
-          value={formatMacroSummary({ proteinG: averageProtein, carbsG: averageCarbs, fatG: averageFat })}
-          className={styles.statCard}
-        />
-        <MiniStatCard
-          icon={appIcons.history.consistency}
-          label="Consistency"
-          value={`${consistency}%`}
-          className={styles.statCard}
-        />
-        <MiniStatCard
-          icon={appIcons.history.target}
-          label="Adherence"
-          value={`${adherence}%`}
-          className={styles.statCard}
-        />
-      </OverviewCard>
-    </LogSectionCard>
+      items={[
+        {
+          key: 'avg-calories',
+          icon: appIcons.history.calories,
+          label: 'Avg Calories',
+          value: `${averageCalories}kcal`,
+          iconTone: 'kcal',
+        },
+        {
+          key: 'avg-macros',
+          icon: appIcons.history.macros,
+          label: 'Avg Macros',
+          value: formatMacroSummary({ proteinG: averageProtein, carbsG: averageCarbs, fatG: averageFat }),
+        },
+        {
+          key: 'consistency',
+          icon: appIcons.history.consistency,
+          label: 'Consistency',
+          value: `${consistency}%`,
+        },
+        {
+          key: 'adherence',
+          icon: appIcons.history.target,
+          label: 'Adherence',
+          value: `${adherence}%`,
+        },
+      ]}
+    />
   );
 }

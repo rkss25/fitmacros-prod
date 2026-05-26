@@ -55,7 +55,7 @@ describe('InsightsScreen', () => {
     render(<InsightsScreen />);
 
     expect(screen.getByText('insights-range-toolbar')).toBeInTheDocument();
-    expect(screen.getByText('ANALYSIS')).toBeInTheDocument();
+    expect(screen.getByText('Analysis')).toBeInTheDocument();
     expect(screen.getByText(/Average intake is/i)).toBeInTheDocument();
   });
 });

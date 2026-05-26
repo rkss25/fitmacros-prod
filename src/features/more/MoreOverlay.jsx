@@ -36,6 +36,9 @@ const accentOptions = Object.freeze([
   { key: 'green', label: 'Green' },
   { key: 'blue', label: 'Blue' },
   { key: 'pink', label: 'Pink' },
+  { key: 'breakfast', label: 'Breakfast' },
+  { key: 'lunch', label: 'Lunch' },
+  { key: 'dinner', label: 'Dinner' },
 ]);
 
 function getInitials(value = '') {
@@ -61,6 +64,7 @@ export default function MoreOverlay() {
   const [dragOffset, setDragOffset] = useState(0);
   const scrollBodyRef = useRef(null);
   const panelRef = useRef(null);
+  const accentOptionsRef = useRef(null);
   const dragOffsetRef = useRef(0);
   const dragStateRef = useRef(null);
   const open = useMoreOverlayOpen();
@@ -144,6 +148,13 @@ export default function MoreOverlay() {
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [closeMoreOverlay, open]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const selectedAccent = accentOptionsRef.current?.querySelector('[data-selected="true"]');
+    selectedAccent?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+  }, [accent, open]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -347,7 +358,7 @@ export default function MoreOverlay() {
                 );
               })}
             </PreferenceMenuRow>
-            <PreferenceMenuRow icon={<appIcons.more.accent {...rowIconProps} />} label="Accent">
+            <PreferenceMenuRow icon={<appIcons.more.accent {...rowIconProps} />} label="Accent" valueRef={accentOptionsRef}>
               {accentOptions.map((option) => {
                 const selected = accent === option.key;
 
@@ -408,12 +419,12 @@ function MenuRow({ icon, label, onClick, premium = false, danger = false }) {
   );
 }
 
-function PreferenceMenuRow({ icon, label, children }) {
+function PreferenceMenuRow({ icon, label, children, valueRef = null }) {
   return (
     <div className={styles.preferenceMenuRow} aria-label={`${label} setting`}>
       <span className={styles.iconWrap}>{icon}</span>
       <span className={styles.preferenceMenuLabel}>{label}</span>
-      <div className={styles.preferenceControls}>{children}</div>
+      <div ref={valueRef} className={styles.preferenceControls}>{children}</div>
     </div>
   );
 }

@@ -6,6 +6,10 @@
 .itemCard {
   display: grid;
   gap: 8px;
+  border: none !important;
+  border-radius: var(--radius-app-row, var(--radius-lg));
+  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+  box-shadow: none;
 }
 
 .itemHeader {
@@ -35,6 +39,7 @@
 .emptyState {
   display: grid;
   gap: 4px;
+  padding: 0 18px 18px;
 }
 
 .toggleButton {
@@ -56,6 +61,10 @@
 
 .groupedCard {
   overflow: hidden;
+  border: none !important;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .groupToggle {
@@ -63,10 +72,12 @@
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: 12px;
-  width: 100%;
+  width: calc(100% - 36px);
+  margin: 0 18px 18px;
   border: none;
-  background: transparent;
-  padding: 16px;
+  border-radius: var(--radius-app-row, var(--radius-lg));
+  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+  padding: 14px 16px;
   color: inherit;
   cursor: pointer;
   text-align: left;
@@ -74,14 +85,19 @@
 
 .groupedBody {
   display: grid;
+  padding: 0 18px 18px;
 }
 
 .groupedRow {
   display: grid;
   align-items: start;
   gap: 12px;
-  padding: 14px 16px;
-  border-top: 1px solid var(--divider);
+  padding: 14px 0;
+  border-top: none;
+}
+
+.groupedRow + .groupedRow {
+  border-top: 1px solid color-mix(in srgb, var(--divider) 42%, transparent);
 }
 
 .groupedRowContent {

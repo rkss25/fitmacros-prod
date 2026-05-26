@@ -25,7 +25,7 @@
   height: 42px;
   display: inline-grid;
   place-items: center;
-  color: var(--log-section-icon-color, var(--text-primary));
+  color: var(--log-section-icon-color, var(--accent));
 }
 
 .copy {

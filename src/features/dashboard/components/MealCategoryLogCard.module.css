@@ -1,15 +1,15 @@
 .breakfastIcon {
-  --log-section-icon-color: var(--meal-icon-breakfast);
+  --log-section-icon-color: var(--accent);
 }
 
 .lunchIcon {
-  --log-section-icon-color: var(--meal-icon-lunch);
+  --log-section-icon-color: var(--accent);
 }
 
 .dinnerIcon {
-  --log-section-icon-color: var(--meal-icon-dinner);
+  --log-section-icon-color: var(--accent);
 }
 
 .snackIcon {
-  --log-section-icon-color: var(--meal-icon-snack);
+  --log-section-icon-color: var(--accent);
 }

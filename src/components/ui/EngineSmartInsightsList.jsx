@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import Card from './Card';
 import AnalyticsSectionFrame from './AnalyticsSectionFrame';
 import AnalysisStateChip from './AnalysisStateChip';
+import { appIcons } from './appIcons';
 import styles from './EngineSmartInsightsList.module.css';
 
 export default function EngineSmartInsightsList({
@@ -42,7 +43,7 @@ export default function EngineSmartInsightsList({
   };
 
   return (
-    <AnalyticsSectionFrame label={label}>
+    <AnalyticsSectionFrame label={label} icon={appIcons.dashboard.guidance} metaText="Recommendations from your logged range.">
       {safeInsights.length ? (
         grouped ? (
           <GroupedTodayGuidanceCard

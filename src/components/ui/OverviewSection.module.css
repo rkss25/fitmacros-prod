@@ -1,5 +1,4 @@
-.sectionCard,
-.overviewIcon {
+.sectionCard {
   --log-section-icon-color: var(--accent);
 }
 
@@ -17,7 +16,7 @@
 
 .card > div:last-child {
   display: grid;
-  grid-template-columns: var(--history-overview-grid-columns, repeat(4, minmax(0, 1fr)));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-2);
 }
 

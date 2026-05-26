@@ -304,10 +304,10 @@ export const appIcons = {
 };
 
 export const mealIconColorByCategory = {
-  breakfast: 'var(--meal-icon-breakfast)',
-  lunch: 'var(--meal-icon-lunch)',
-  dinner: 'var(--meal-icon-dinner)',
-  snack: 'var(--meal-icon-snack)',
+  breakfast: 'var(--accent)',
+  lunch: 'var(--accent)',
+  dinner: 'var(--accent)',
+  snack: 'var(--accent)',
 };
 
 export function getMealIconByCategory(category) {
@@ -317,5 +317,5 @@ export function getMealIconByCategory(category) {
 
 export function getMealIconColorByCategory(category) {
   const normalizedCategory = String(category || '').trim().toLowerCase();
-  return mealIconColorByCategory[normalizedCategory] || 'var(--color-brand-accent)';
+  return mealIconColorByCategory[normalizedCategory] || 'var(--accent)';
 }

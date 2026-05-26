@@ -382,3 +382,27 @@
     max-height: calc(100dvh - var(--more-overlay-top) - var(--more-overlay-bottom-gap));
   }
 }
+
+.accentOption[data-accent-option='breakfast'] .accentSwatch {
+  --accent-preview: #c084fc;
+}
+
+.accentOption[data-accent-option='lunch'] .accentSwatch {
+  --accent-preview: #00ced1;
+}
+
+.accentOption[data-accent-option='dinner'] .accentSwatch {
+  --accent-preview: #ff7a45;
+}
+
+.preferenceControls:has(.accentOption) {
+  max-width: calc((var(--more-preference-option-size) * 3) + 16px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.preferenceControls:has(.accentOption)::-webkit-scrollbar {
+  display: none;
+}

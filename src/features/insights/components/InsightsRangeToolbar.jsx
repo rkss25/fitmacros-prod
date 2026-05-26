@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import DateRangeControls from '../../../components/ui/DateRangeControls';
+import CustomRangeModal from '../../../components/ui/CustomRangeModal';
+import RangeQuickFilterBar from '../../../components/ui/RangeQuickFilterBar';
 import {
   getPresetDateRange,
   normalizeDateRange,
@@ -9,7 +10,6 @@ import { useHistoryDays } from '../../../stores/dailyLogStore.selectors';
 import { INSIGHTS_RANGE_FILTERS } from '../lib/insightsRanges';
 
 const PRIMARY_FILTER_KEYS = ['1W', '1M', '3M', '6M', '1Y'];
-const CUSTOM_FILTER_KEY = 'CUSTOM';
 
 function toRangeOption(filter) {
   return {
@@ -21,26 +21,22 @@ function toRangeOption(filter) {
 export default function InsightsRangeToolbar({ onRangeChange = null }) {
   const historyDays = useHistoryDays();
   const [selectedRange, setSelectedRange] = useState('7');
+  const [customRangeOpen, setCustomRangeOpen] = useState(false);
+  const [customRangeAnchorRect, setCustomRangeAnchorRect] = useState(null);
   const [dateRange, setDateRange] = useState(() =>
     getPresetDateRange('7', historyDays)
   );
 
   const primaryOptions = useMemo(() => {
-    return INSIGHTS_RANGE_FILTERS.filter((filter) =>
+    const presets = INSIGHTS_RANGE_FILTERS.filter((filter) =>
       PRIMARY_FILTER_KEYS.includes(filter.key)
     ).map(toRangeOption);
-  }, []);
 
-  const moreOptions = useMemo(() => {
-    return INSIGHTS_RANGE_FILTERS.filter(
-      (filter) => filter.key === CUSTOM_FILTER_KEY
-    ).map(toRangeOption);
+    return [...presets, { value: 'custom', label: 'CUSTOM' }];
   }, []);
 
   useEffect(() => {
-    if (!historyDays.length || selectedRange === 'custom') {
-      return;
-    }
+    if (!historyDays.length || selectedRange === 'custom') return;
 
     setDateRange(getPresetDateRange(selectedRange, historyDays));
   }, [historyDays, selectedRange]);
@@ -58,13 +54,14 @@ export default function InsightsRangeToolbar({ onRangeChange = null }) {
   }, [normalizedDateRange, onRangeChange]);
 
   function handleRangeSelect(value) {
+    setCustomRangeOpen(false);
     setSelectedRange(value);
-
-    if (value === 'custom') {
-      return;
-    }
-
     setDateRange(getPresetDateRange(value, historyDays));
+  }
+
+  function handleCustomClick(trigger) {
+    setCustomRangeAnchorRect(trigger?.getBoundingClientRect?.() || null);
+    setCustomRangeOpen(true);
   }
 
   function handleCustomRangeApply(nextRange) {
@@ -75,15 +72,26 @@ export default function InsightsRangeToolbar({ onRangeChange = null }) {
   }
 
   return (
-    <DateRangeControls
-      primaryOptions={primaryOptions}
-      moreOptions={moreOptions}
-      selectedValue={selectedRange}
-      startDate={normalizedDateRange.startDate}
-      endDate={normalizedDateRange.endDate}
-      onSelect={handleRangeSelect}
-      onApplyCustomRange={handleCustomRangeApply}
-      showSummary={false}
-    />
+    <>
+      <RangeQuickFilterBar
+        options={primaryOptions}
+        selectedValue={selectedRange}
+        customActive={customRangeOpen || selectedRange === 'custom'}
+        onSelect={handleRangeSelect}
+        onCustomClick={handleCustomClick}
+        ariaLabel="Insights range filters"
+      />
+
+      <CustomRangeModal
+        open={customRangeOpen}
+        range={normalizedDateRange}
+        anchorRect={customRangeAnchorRect}
+        onApply={handleCustomRangeApply}
+        onClose={() => setCustomRangeOpen(false)}
+        ariaLabel="Choose custom insights range"
+        startDateId="insights-custom-start-date"
+        endDateId="insights-custom-end-date"
+      />
+    </>
   );
 }

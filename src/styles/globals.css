@@ -2468,3 +2468,14 @@ input[type='number']::-webkit-inner-spin-button {
 .recharts-tooltip-wrapper {
   pointer-events: none !important;
 }
+
+
+.analytics-section-frame-body {
+  padding: 0 18px 18px;
+}
+
+@media (max-width: 520px) {
+  .analytics-section-frame-body {
+    padding: 0 16px 16px;
+  }
+}
