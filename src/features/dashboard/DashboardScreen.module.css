@@ -1,13 +1,13 @@
 .screen {
   display: grid;
-  gap: var(--completed-screen-section-gap, var(--section-gap));
+  gap: var(--section-gap);
   padding-top: var(--content-top-gap);
   padding-bottom: max(var(--space-2), env(safe-area-inset-bottom, 0px));
 }
 
 .sections {
   display: grid;
-  gap: var(--completed-screen-section-gap, 18px) !important;
+  gap: 18px !important;
 }
 
 .errorNotice {
@@ -26,7 +26,7 @@
 
 .followUpContent {
   display: grid;
-  gap: var(--completed-screen-follow-up-gap, 20px);
+  gap: 20px;
 }
 
 .mealSection {
@@ -43,6 +43,6 @@
 @media (max-width: 520px) {
   .sections,
   .followUpContent {
-    gap: var(--completed-screen-section-gap, 18px) !important;
+    gap: 18px !important;
   }
 }

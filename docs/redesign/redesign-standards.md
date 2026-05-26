@@ -77,10 +77,6 @@ A redesigned screen must feel like it came from the same product as the complete
 
 Rules:
 
-- Trend/analysis charts that use the shared completed-screen chart treatment must keep the shared four-point vertical axis rhythm unless the data type explicitly requires a different scale. Insights chart cards should keep footer mini label cards for quick context, but avoid top-right header status pills because Analysis owns the higher-level status summary.
-- Grouped recommendation/analysis summaries must use the shared status-chip-plus-count row from `GuidanceSummaryCard` rather than a local icon/count-only header.
-- Overview mini-card icons that represent section/summary identity should use the shared accent icon treatment; reserve macro/data colors for actual macro/data identities.
-- More menu accent swatches must keep configured order and may only shift the small horizontal swatch viewport to keep the selected accent visible; they must not reorder selected accents or scroll the whole More panel.
 - Do not introduce a new card system if `Card`, `OverviewCard`, `LogSectionCard`, `MiniStatCard`, or another shared shell already fits.
 - Do not introduce a new row/list density if `FoodEntryRow`, `ActionMenu`, More rows, or existing log-section rows already define the rhythm.
 - Do not create new typography sizes for a role that already exists.
@@ -144,12 +140,8 @@ Own reusable interaction and presentation patterns:
 - `BottomComposer`
 - `ActionMenu`
 - `MiniStatCard`
-- `OverviewSection`
 - `LogSectionCard`
 - `OverviewCard`
-- `ChartMetricCard`
-- `GuidanceSummaryCard`
-- `HighlightsSection`
 - `ChoiceCard`
 - `AnalysisStateChip`
 - `ToastNotice`
@@ -257,10 +249,9 @@ Active app color roles:
 
 Rules:
 
-- Section/header identity icons should use the current accent color through shared component styling.
-- Utility/stat icons should be neutral or accent-driven through shared primitives unless they carry category, semantic, or macro/data meaning.
+- Utility/stat icons should be neutral unless they carry category or semantic meaning.
 - Macro colors should be used only for macro/calorie meaning.
-- Accent colors should be used for selection, active states, section/header identity, highlights, and personalized emphasis.
+- Accent colors should be used for selection, active states, highlights, and personalized emphasis.
 - Danger/failure colors should be reserved for destructive/error states.
 - Meal category colors should be limited to meal identity.
 
@@ -319,3 +310,13 @@ Use these labels in redesign audits:
 A redesign attempt can fail even if it improves code structure. The History redesign attempt showed that structure alone is not enough.
 
 Future redesigns must prove visual continuity by showing how each major screen section maps to completed-screen patterns before implementation. If a screen introduces a visibly different rhythm, density, card language, or row system, it must be considered a design-standard failure unless explicitly approved.
+
+
+## Shared UI hardening rules added 2026-05-26
+
+- Completed-screen overview sections must use `OverviewSection`; overview utility icons use the shared accent default. Macro/data colors stay reserved for actual data legends, charts, macro splits, and meal/category-specific meaning.
+- Chart footer mini-label cards must use `ChartMetricFooter`. Do not recreate footer chip CSS inside chart screens.
+- Chart y-axis tick rhythm must use shared chart-axis config. Do not add one-off `tickCount` values for completed-screen charts unless the chart type has a documented product reason.
+- Repeated count pills must use `CountPill`; local `.countPill` styles should not be recreated in screen CSS.
+- More accent picker options must preserve fixed source order. Visibility of the selected accent belongs to the accent strip scroll position, not option reordering or whole-panel auto-scroll.
+- Stale local CSS that duplicates a shared component must be removed once no imports remain.

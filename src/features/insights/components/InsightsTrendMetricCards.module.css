@@ -45,87 +45,18 @@
   color: var(--chart-type-title-color);
 }
 
-.tonePill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 22px;
-  padding: 0 8px;
-  border-radius: 999px;
-  font-size: var(--chart-type-badge-size);
-  font-weight: var(--chart-type-badge-weight);
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  flex-shrink: 0;
-  color: var(--insights-tone-color, var(--text));
-  background: var(--insights-tone-background, color-mix(in srgb, var(--text) 6%, transparent));
-}
 
 .chartWrap {
   height: 148px;
 }
 
-.footerGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
-}
 
-.footerChip {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px 9px;
-  border-radius: var(--radius-md);
-  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
-  min-width: 0;
-}
 
-.chipLabelRow {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-}
 
-.legendDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  flex-shrink: 0;
-  background: var(--insights-legend-dot, var(--text-muted));
-}
 
-.chipLabel {
-  font-size: var(--chart-type-label-size);
-  line-height: var(--line-height-tight);
-  font-weight: var(--chart-type-label-weight);
-  letter-spacing: var(--type-tracking-mini-card-label);
-  color: var(--chart-type-label-color);
-  text-transform: none;
-}
 
-.chipValueRow {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-}
 
-.chipValue {
-  font-size: var(--chart-type-value-size);
-  line-height: 1;
-  font-weight: var(--chart-type-value-weight);
-  color: var(--chart-type-title-color);
-  letter-spacing: -0.01em;
-}
 
-.chipUnit {
-  font-size: var(--chart-type-badge-size);
-  line-height: 1;
-  font-weight: var(--font-weight-medium);
-  color: var(--chart-type-muted-color);
-}
 
 .tooltip {
   display: grid;

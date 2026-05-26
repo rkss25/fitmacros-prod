@@ -60,19 +60,6 @@
   font-weight: var(--food-type-title-weight);
 }
 
-.countPill {
-  min-height: 20px;
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  padding: 0 8px;
-  border-radius: var(--radius-pill);
-  color: var(--text-muted-ui);
-  background: color-mix(in srgb, var(--surface-alt) 82%, transparent);
-  font-size: var(--type-size-micro);
-  line-height: var(--type-line-height-app-guidance-badge);
-  font-weight: var(--type-weight-app-guidance-badge);
-}
 
 .macroSummary {
   display: flex;

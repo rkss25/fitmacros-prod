@@ -11,8 +11,9 @@ import {
   YAxis,
 } from 'recharts';
 
-import ChartMetricCard from '../../../../components/ui/ChartMetricCard';
-import { buildBalancedMetricTicks } from '../../../../components/ui/chartMetricCardConfig';
+import Card from '../../../../components/ui/Card';
+import ChartMetricFooter from '../../../../components/ui/ChartMetricFooter';
+import { CHART_Y_AXIS_TICK_COUNT } from '../../../../components/ui/chartAxisConfig';
 import { toIsoDayKey } from '../../../../lib/utils/date';
 import {
   buildLocalLastSevenDayKeys,
@@ -23,7 +24,7 @@ import {
   HERO_CHART_FRAME_HEIGHT,
 } from './heroCardPrimitives';
 import { DASHBOARD_CHART_COLORS } from '../../lib/chartTheme';
-import chartStyles from '../../../../components/ui/ChartMetricCard.module.css';
+import styles from './DashboardHeroCards.module.css';
 
 const ADHERENCE_THRESHOLD = 0.15;
 const CALORIES_TREND_COLOR = DASHBOARD_CHART_COLORS.calories;
@@ -50,13 +51,13 @@ function HistoryTooltip({ active, payload }) {
   if (!entry) return null;
 
   return (
-    <div className={chartStyles.tooltip}>
-      <div className={chartStyles.tooltipLabel}>{entry.isToday ? 'Today' : (entry.tooltipLabel || entry.dayId)}</div>
-      <div className={chartStyles.tooltipValue}>{entry.kcal ? `${entry.kcal} kcal` : 'No data'}</div>
+    <div className={styles.tooltip}>
+      <div className={styles.tooltipLabel}>{entry.isToday ? 'Today' : (entry.tooltipLabel || entry.dayId)}</div>
+      <div className={styles.tooltipValue}>{entry.kcal ? `${entry.kcal} kcal` : 'No data'}</div>
       {entry.kcal > 0 ? (
         <div
-          className={chartStyles.tooltipTag}
-          style={{ '--chart-metric-tooltip-tag-color': entry.onTarget ? 'var(--success, #16a34a)' : 'var(--text-muted)' }}
+          className={styles.tooltipTag}
+          style={{ '--hero-tooltip-tag-color': entry.onTarget ? 'var(--success, #16a34a)' : 'var(--text-muted)' }}
         >
           {entry.onTarget ? 'On target' : 'Off target'}
         </div>
@@ -86,22 +87,34 @@ export default function CalorieHistoryHeroCard({
   const tone = getAdherenceTone(onTargetRate);
   const streak = useMemo(() => getLoggingStreak(historyDays), [historyDays]);
 
-  const yAxisTicks = useMemo(() => {
+  const yMax = useMemo(() => {
     const maxKcal = Math.max(...days.map((day) => day.kcal), targetKcal || 0);
-    return buildBalancedMetricTicks(maxKcal * 1.15, { step: 300, fallbackMax: 3000 });
+    return Math.ceil((maxKcal * 1.15) / 100) * 100 || 3000;
   }, [days, targetKcal]);
 
   return (
-    <ChartMetricCard
-      icon={CalorieTrendTitleIcon}
-      title="Calorie Trend"
-      toneLabel={showHeaderStatus ? (loggedDays ? `${onTargetDays}/${loggedDays} on target` : tone.label) : ''}
-      toneStyle={{
-        '--chart-metric-tone-color': tone.color,
-        '--chart-metric-tone-background': tone.background,
-      }}
-    >
-      <div className={chartStyles.chartWrap}>
+    <Card variant="hero" className={styles.heroCard}>
+      <div className={styles.headerRow}>
+        <div className={styles.titleRow}>
+          <span className={styles.titleIcon}>
+            <CalorieTrendTitleIcon size={11} strokeWidth={2} />
+          </span>
+          <div className={styles.title}>Calorie Trend</div>
+        </div>
+        {showHeaderStatus ? (
+          <div
+            className={styles.tonePill}
+            style={{
+              '--hero-tone-color': tone.color,
+              '--hero-tone-background': tone.background,
+            }}
+          >
+            {loggedDays ? `${onTargetDays}/${loggedDays} on target` : tone.label}
+          </div>
+        ) : null}
+      </div>
+
+      <div className={styles.chartWrap}>
         <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
           <AreaChart
             key={animationKey}
@@ -129,8 +142,8 @@ export default function CalorieHistoryHeroCard({
             <YAxis
               axisLine={false}
               tickLine={false}
-              domain={[0, yAxisTicks[yAxisTicks.length - 1]]}
-              ticks={yAxisTicks}
+              domain={[0, yMax]}
+              tickCount={CHART_Y_AXIS_TICK_COUNT}
               tick={{ fontSize: 9, fill: 'var(--text-muted)', fontFamily: 'inherit' }}
             />
             {targetKcal > 0 ? (
@@ -161,34 +174,23 @@ export default function CalorieHistoryHeroCard({
         </ResponsiveContainer>
       </div>
 
-      <div className={chartStyles.footerGrid}>
-        <FooterChip label="Daily Avg." value={dailyAverage || '—'} unit={dailyAverage ? 'kcal' : ''} />
-        {targetKcal > 0 ? (
-          <FooterChip label="Target" value={Math.round(targetKcal)} unit="kcal" />
-        ) : (
-          <FooterChip label="Target" value="—" unit="" />
-        )}
-        <FooterChip label="Streak" value={streak} unit="day" icon={appIcons.dashboard.eaten} iconColor={CALORIES_TREND_COLOR} />
-      </div>
-    </ChartMetricCard>
-  );
-}
-
-function FooterChip({ label, value, unit, icon: Icon, iconColor }) {
-  return (
-    <div className={chartStyles.footerChip}>
-      <div className={chartStyles.chipLabelRow}>
-        {Icon ? (
-          <span className={chartStyles.chipIconWrap} style={{ '--chart-metric-chip-icon-color': iconColor || CALORIES_TREND_COLOR }}>
-            <Icon size={11} strokeWidth={2} />
-          </span>
-        ) : null}
-        <span className={chartStyles.chipLabel}>{label}</span>
-      </div>
-      <div className={chartStyles.chipValueRow}>
-        <span className={chartStyles.chipValue}>{value}</span>
-        {unit ? <span className={chartStyles.chipUnit}>{unit}</span> : null}
-      </div>
-    </div>
+      <ChartMetricFooter
+        surface="muted"
+        items={[
+          { key: 'daily-average', label: 'Daily Avg.', value: dailyAverage || '—', unit: dailyAverage ? 'kcal' : '' },
+          targetKcal > 0
+            ? { key: 'target', label: 'Target', value: Math.round(targetKcal), unit: 'kcal' }
+            : { key: 'target', label: 'Target', value: '—' },
+          {
+            key: 'streak',
+            label: 'Streak',
+            value: streak,
+            unit: 'day',
+            icon: appIcons.dashboard.eaten,
+            iconColor: CALORIES_TREND_COLOR,
+          },
+        ]}
+      />
+    </Card>
   );
 }

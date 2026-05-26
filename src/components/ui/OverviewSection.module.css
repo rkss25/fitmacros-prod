@@ -21,9 +21,10 @@
 }
 
 .statCard {
+  --mini-stat-icon-color: var(--type-color-control-muted);
   --mini-stat-icon-size: 13px;
   --mini-stat-icon-stroke-width: 2.85;
-  --mini-stat-kcal-icon-color: var(--macro-kcal);
+  --mini-stat-kcal-icon-color: var(--type-color-control-muted);
   border: none !important;
   border-radius: var(--radius-app-row, var(--radius-lg));
   background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));

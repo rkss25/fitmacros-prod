@@ -28,7 +28,7 @@ export default function InsightsSmartSection({
       hideWhenEmpty={false}
       grouped
       defaultExpanded
-      icon={appIcons.insights.analysis}
+      groupedIcon={appIcons.insights.analysis}
     />
   );
 }

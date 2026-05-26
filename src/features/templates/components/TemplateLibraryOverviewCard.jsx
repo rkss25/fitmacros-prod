@@ -44,7 +44,6 @@ export default function TemplateLibraryOverviewCard({
           icon: appIcons.templates.calories,
           label: 'Avg Calories',
           value: `${overview.averageCalories}kcal`,
-          iconTone: 'kcal',
           className: styles.averageCaloriesCard,
         },
         {

@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import LogSectionCard from './LogSectionCard';
 import MiniStatCard from './MiniStatCard';
 import OverviewCard from './OverviewCard';
@@ -12,35 +10,19 @@ export default function OverviewSection({
   metaText = '',
   statusText = '',
   items = [],
-  expanded,
-  defaultExpanded = true,
+  expanded = true,
   onToggle,
   className = '',
   bodyClassName = '',
 }) {
-  const [internalExpanded, setInternalExpanded] = useState(
-    typeof expanded === 'boolean' ? expanded : defaultExpanded
-  );
-  const isControlled = typeof expanded === 'boolean' && typeof onToggle === 'function';
-  const resolvedExpanded = isControlled ? expanded : internalExpanded;
-
-  function handleToggle() {
-    if (typeof onToggle === 'function') {
-      onToggle();
-      return;
-    }
-
-    setInternalExpanded((current) => !current);
-  }
-
   return (
     <LogSectionCard
       icon={icon}
       title={title}
       statusText={statusText}
       metaText={metaText}
-      expanded={resolvedExpanded}
-      onToggle={handleToggle}
+      expanded={expanded}
+      onToggle={onToggle}
       className={[styles.sectionCard, className].filter(Boolean).join(' ')}
       bodyClassName={[styles.sectionBody, bodyClassName].filter(Boolean).join(' ')}
       emptyText=""
@@ -52,7 +34,6 @@ export default function OverviewSection({
             icon={item.icon}
             label={item.label}
             value={item.value}
-            iconTone={item.iconTone}
             className={[styles.statCard, item.className].filter(Boolean).join(' ')}
           />
         ))}

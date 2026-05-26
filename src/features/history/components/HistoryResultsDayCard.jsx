@@ -5,6 +5,7 @@ import AsyncIconActionButton from '../../../components/ui/AsyncIconActionButton'
 import IconButton from '../../../components/ui/IconButton';
 import ActionMenu from '../../../components/ui/ActionMenu';
 import AutoLogIndicator from '../../../components/ui/AutoLogIndicator';
+import CountPill from '../../../components/ui/CountPill';
 import FoodEntryRow from '../../../components/ui/FoodEntryRow';
 import FoodEntryListItem from '../../../components/ui/FoodEntryList';
 import {
@@ -69,9 +70,9 @@ export default function HistoryResultsDayCard({
         <div className={styles.headerContent}>
           <div className={styles.titleRow}>
             <span className={styles.dateText}>{formatHistoryDayHeaderDate(dayId)}</span>
-            <span className={styles.countPill}>
+            <CountPill>
               {entryCount} item{entryCount === 1 ? '' : 's'}
-            </span>
+            </CountPill>
           </div>
 
           <HistoryDayMacroSummary totals={totals} />

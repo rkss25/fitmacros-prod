@@ -2,6 +2,7 @@ import { appIcons } from './appIcons';
 
 import Card from './Card';
 import IconButton from './IconButton';
+import CountPill from './CountPill';
 import styles from './LogSectionCard.module.css';
 
 function joinClassNames(...values) {
@@ -51,7 +52,7 @@ export default function LogSectionCard({
         <div className={styles.copy}>
           <div className={styles.titleRow}>
             <h3 className={styles.title}>{title}</h3>
-            {statusText ? <span className={styles.countPill}>{statusText}</span> : null}
+            {statusText ? <CountPill>{statusText}</CountPill> : null}
           </div>
           {metaText ? <p className={styles.meta}>{metaText}</p> : null}
         </div>

@@ -139,64 +139,13 @@
   height: 112px;
 }
 
-.footerGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
-}
 
-.footerChip,
-.macroChip {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px 9px;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--text) 5%, transparent);
-  min-width: 0;
-}
 
-.chipLabelRow {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-}
 
-.footerLabel {
-  font-size: var(--chart-type-label-size);
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-medium);
-  color: var(--chart-type-label-color);
-  letter-spacing: var(--tracking-mini-card-label);
-  text-transform: none;
-}
 
-.footerValueRow,
-.chipValueRow {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  min-width: 0;
-}
 
-.footerValue {
-  font-size: var(--chart-type-value-size);
-  line-height: 1;
-  font-weight: var(--chart-type-value-weight);
-  color: var(--hero-value-color, var(--chart-type-value-color));
-  letter-spacing: -0.01em;
-}
 
-.footerUnit {
-  font-size: var(--chart-type-badge-size);
-  line-height: 1;
-  font-weight: var(--font-weight-medium);
-  color: var(--chart-type-muted-color);
-}
 
-.chipDot,
-.legendDot,
 .tooltipDot {
   width: 6px;
   height: 6px;
@@ -205,15 +154,6 @@
   background: var(--hero-dot-color, var(--text-muted));
 }
 
-.chipIconWrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 0;
-  color: var(--hero-chip-icon-color, var(--text-muted));
-  transform: translateY(-0.5px);
-  flex-shrink: 0;
-}
 
 .tooltip {
   background: var(--surface-strong);

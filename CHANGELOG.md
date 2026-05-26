@@ -1,78 +1,32 @@
-## REDESIGN-HARDENING-29 — Insights chart header badge correction
+## REDESIGN-HARDENING-27 — shared UI cleanup after completed-screen audit
 **Date:** 2026-05-26  
-**Type:** focused polish / shared chart presentation correction
+**Type:** shared UI hardening / cleanup / no-visual-drift refactor
 
 ### Changed
-- Removed only the top-right header status pills from Insights chart cards, including `4/6 on target`, `71% Overall`, and `Caution`.
-- Kept the footer mini label cards inside each Insights chart, including Calorie Trend, Macro Trend, Macro Adherence, and Consistency & Adherence.
-- Added a small opt-out prop for the shared Calorie Trend card so Today can keep its existing header status while Insights can hide that header badge.
-- Corrected the History Overview Avg Calories icon so it follows the shared accent-colored mini-card icon standard instead of the calorie data color.
+- Hardened `OverviewSection` so overview mini-card icons use the shared accent default instead of accepting screen-level data-color overrides.
+- Fixed Meals and History `Avg Calories` overview icons by removing the local calorie-color override.
+- Added shared `ChartMetricFooter` and moved duplicated chart footer mini-label cards out of Today/Insights screen files while preserving the approved footer card presentation.
+- Added shared chart-axis constants so repeated chart y-axis behavior is owned centrally and uses the approved four-tick rhythm.
+- Added shared `CountPill` and migrated section count pills/guidance count pills/history day count pills away from duplicated local pill CSS.
+- Kept Insights chart footer mini-label cards intact while removing only the top-right Insights chart header status pills.
+- Fixed More accent picker visibility without reordering accent options: the fixed-order strip now opens to the three-color window that contains the selected accent.
+- Removed stale `TodayGuidanceCard.module.css`, which duplicated the shared `GuidanceSummaryCard` styles but was no longer imported.
 
 ### Why
-- The requested removal was for chart header status pills, not the footer mini label cards that provide quick chart summaries.
-- Insights already carries the higher-level status in Analysis, so duplicating a status pill in chart headers adds noise.
+- The Meals `Avg Calories` icon exposed that shared components still allowed screen-specific styling escape hatches that could override approved shared UI behavior.
+- Footer mini-label cards and count/status pills were repeated across multiple screens, making later changes easy to misunderstand or apply inconsistently.
+- Cleanup needed to move reusable UI ownership into `src/components/ui` without changing approved completed-screen visuals.
 
 ### Scope
-- Insights chart header status presentation and History Overview icon tone correction only.
-- No nutrition calculations, footer mini cards, chart axis behavior, More accent behavior, guidance analysis behavior, auth, billing, Firestore, ads, analytics, or route logic changed.
-
-## REDESIGN-HARDENING-28 — chart axis polish, analysis status chip, and selected accent window
-**Date:** 2026-05-26  
-**Type:** focused polish / shared UI correction / More menu behavior
-
-### Changed
-- Added shared chart metric axis configuration so Calorie Trend, Macro Trend, Macro Adherence, and Consistency & Adherence render four balanced vertical axis tick points instead of the older three-tick treatment.
-- Updated Macro Trend summary stats so range-mode charts aggregate the selected logged range and always use the same footer mini-stat pattern as the other shared chart cards.
-- Updated the shared `GuidanceSummaryCard` so grouped Analysis cards without an explicit Today-style status now derive a shared status chip such as `Good`, `Caution`, `Info`, or `No data` before the item count.
-- Corrected the More accent picker to preserve the fixed accent order while horizontally positioning the three-visible swatch window so the selected accent is visible when the More menu opens.
-- Reordered only the three additional old meal accent colors in the picker presentation to match the visible color sequence: Violet, Orange, Sky blue.
-- Added a targeted shared guidance test covering the new derived grouped status chip behavior.
-
-### Why
-- Insights charts needed one more vertical axis point with balanced divisions to reduce empty-looking chart space and match the requested chart rhythm.
-- Macro Trend needed to visibly match the shared chart-card footer/mini-stat treatment in Insights, especially across range selections.
-- Insights Analysis needed the same mini status chip pattern as Today recommendations, not just an icon plus item count.
-- The More menu should not reorder the full accent list or auto-scroll the whole panel; only the small horizontal accent strip should open at the selected three-color window.
-
-### Scope
-- Shared chart-axis config, Calorie/Macro trend chart usage, Insights adherence chart usage, shared guidance summary status, More accent strip positioning, tests, docs, and changelog only.
-- No nutrition calculations, Firestore rules, auth, billing, ads, analytics, route logic, or unrelated screens changed.
+- Shared UI primitives, overview icon contract, chart footer primitives, chart axis constants, count pill primitive, More accent picker positioning, stale CSS cleanup, docs, and validation only.
+- No nutrition calculations, Firestore logic, auth, billing, ads, analytics, routing, or approved screen layout redesign changed.
 
 ### Validation
 - `npm ci --no-audit --prefer-offline` passed.
 - `npm run lint` passed.
-- `npm run test -- src/components/ui/EngineSmartInsightsList.test.jsx src/features/insights/components/InsightsSmartSection.test.jsx src/features/insights/InsightsScreen.test.jsx` passed.
-- Full validation results are recorded in the delivery response for this handoff.
-
-## REDESIGN-HARDENING-27 — shared overview, chart cards, and fixed accent order
-**Date:** 2026-05-26  
-**Type:** shared UI correction / completed-screen polish / Insights alignment
-
-### Changed
-- Made the shared `OverviewSection` own collapsible/dropdown behavior when a screen does not provide controlled expansion state, so History and Meals now use the same overview presentation path.
-- Added shared `ChartMetricCard` for the Insights/Today trend cards and migrated Calorie Trend, Macro Trend, Macro Adherence, and Consistency & Adherence to the same borderless chart-card shell.
-- Increased the shared chart frame height so charts use more vertical space above their footer mini cards.
-- Standardized chart title icons and mini-stat icons around the same 13px, thicker-stroke shared rhythm while preserving macro/data colors where they represent nutrition data.
-- Passed a distinct Insights Analysis icon into the shared Today-style guidance summary UI instead of using an Insights-only card style.
-- Kept More accent options in their fixed configured order and removed the selected-accent reordering behavior, while preserving the three-visible horizontal picker.
-- Added shared completed-screen section spacing tokens and wired touched completed screens to the same Today-style spacing rhythm.
-
-### Why
-- History Overview needed to behave like Meals Overview through shared UI, not screen-specific formatting.
-- Insights chart cards had two competing presentation systems, causing Calorie/Macro Trend to drift from Macro Adherence and Consistency & Adherence.
-- More accent selection should not reorder the swatches or move the panel just to show selected state.
-- Completed screens should use shared spacing/icon/card standards before redesigning remaining screens.
-
-### Scope
-- Shared overview, chart-card, mini-stat icon, completed-page spacing, Insights analysis wiring, More accent ordering, docs, and changelog only.
-- No nutrition calculations, Firestore rules, auth, billing, ads, analytics, or route logic changed.
-
-### Validation
-- `npm ci --no-audit --prefer-offline` passed.
-- `npm run lint` passed.
-- `npm run test -- src/features/history/HistoryScreen.test.jsx src/features/dashboard/DashboardScreen.test.jsx src/features/insights/InsightsScreen.test.jsx src/features/insights/lib/insightsViewModel.test.js src/features/insights/components/InsightsSmartSection.test.jsx src/components/ui/EngineSmartInsightsList.test.jsx src/components/ui/AnalysisStateChip.test.jsx src/components/ui/IconButton.test.jsx src/components/ui/Button.test.jsx` passed.
+- `npm run test -- src/features/insights/InsightsScreen.test.jsx src/features/dashboard/DashboardScreen.test.jsx src/features/history/HistoryScreen.test.jsx src/components/ui/EngineSmartInsightsList.test.jsx src/components/ui/AnalysisStateChip.test.jsx` passed.
 - `npm run build` passed.
-- `node ./scripts/check-generated-artifacts.mjs` passed after `dist` cleanup.
+- `rm -rf dist && node ./scripts/check-generated-artifacts.mjs` passed.
 - `npm run lint:typography` passed.
 - `npm run lint:typography:contrast` passed.
 

@@ -22,7 +22,7 @@ export default function MiniStatCard({
       <div className={styles.labelRow}>
         {Icon ? (
           <span className={styles.iconWrap} data-tone={iconTone}>
-            <Icon size={13} strokeWidth={2.85} />
+            <Icon size={12} strokeWidth={2.45} />
           </span>
         ) : null}
         <span className={styles.label}>{label}</span>

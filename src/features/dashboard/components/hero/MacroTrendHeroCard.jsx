@@ -9,8 +9,9 @@ import {
   YAxis,
 } from 'recharts';
 
-import ChartMetricCard from '../../../../components/ui/ChartMetricCard';
-import { buildBalancedMetricTicks } from '../../../../components/ui/chartMetricCardConfig';
+import Card from '../../../../components/ui/Card';
+import ChartMetricFooter from '../../../../components/ui/ChartMetricFooter';
+import { CHART_Y_AXIS_TICK_COUNT } from '../../../../components/ui/chartAxisConfig';
 import { toIsoDayKey } from '../../../../lib/utils/date';
 import {
   buildLocalLastSevenDayKeys,
@@ -19,7 +20,7 @@ import {
   HERO_CHART_FRAME_HEIGHT,
 } from './heroCardPrimitives';
 import { DASHBOARD_CHART_COLORS } from '../../lib/chartTheme';
-import chartStyles from '../../../../components/ui/ChartMetricCard.module.css';
+import styles from './DashboardHeroCards.module.css';
 
 const KCAL_PER_GRAM = { protein: 4, carbs: 4, fat: 9 };
 const MacroTrendTitleIcon = getHeroTitleIcon('Macro Trend');
@@ -51,17 +52,17 @@ function TrendTooltip({ active, payload }) {
   const total   = protein + carbs + fat;
 
   return (
-    <div className={chartStyles.tooltip}>
-      <div className={chartStyles.tooltipLabel}>{pt?.tooltipLabel || pt?.dayId || ''}</div>
+    <div className={styles.tooltip}>
+      <div className={styles.tooltipLabel}>{pt?.tooltipLabel || pt?.dayId || ''}</div>
       {total > 0 ? (
         <>
           <TooltipRow color={DASHBOARD_CHART_COLORS.protein} label="Protein" value={`${protein} kcal`} />
           <TooltipRow color={DASHBOARD_CHART_COLORS.carbs} label="Carbs" value={`${carbs} kcal`} />
           <TooltipRow color={DASHBOARD_CHART_COLORS.fat} label="Fat" value={`${fat} kcal`} />
-          <div className={chartStyles.tooltipTotal}>{total} kcal</div>
+          <div className={styles.tooltipTotal}>{total} kcal</div>
         </>
       ) : (
-        <div className={chartStyles.tooltipNoData}>No data</div>
+        <div className={styles.tooltipNoData}>No data</div>
       )}
     </div>
   );
@@ -69,10 +70,10 @@ function TrendTooltip({ active, payload }) {
 
 function TooltipRow({ color, label, value }) {
   return (
-    <div className={chartStyles.tooltipRow}>
-      <span className={chartStyles.tooltipDot} style={{ '--chart-metric-dot-color': color }} />
-      <span className={chartStyles.tooltipSmallLabel}>{label}</span>
-      <span className={chartStyles.tooltipValueRow}>{value}</span>
+    <div className={styles.tooltipRow}>
+      <span className={styles.tooltipDot} style={{ '--hero-dot-color': color }} />
+      <span className={styles.tooltipSmallLabel}>{label}</span>
+      <span className={styles.tooltipValueRow}>{value}</span>
     </div>
   );
 }
@@ -101,40 +102,31 @@ export default function MacroTrendHeroCard({
     [historyDays, mode],
   );
 
-  const splitSummary = useMemo(() => {
-    const sourceRows = mode === 'range'
-      ? data.filter((item) => item.protein + item.carbs + item.fat > 0)
-      : [data[data.length - 1]].filter(Boolean);
+  const today = data[data.length - 1] || { protein: 0, carbs: 0, fat: 0 };
+  const todayTotal = today.protein + today.carbs + today.fat;
 
-    const totals = sourceRows.reduce(
-      (accumulator, item) => ({
-        protein: accumulator.protein + Number(item?.protein || 0),
-        carbs: accumulator.carbs + Number(item?.carbs || 0),
-        fat: accumulator.fat + Number(item?.fat || 0),
-      }),
-      { protein: 0, carbs: 0, fat: 0 }
-    );
-    const total = totals.protein + totals.carbs + totals.fat;
-
-    if (!total) return null;
-
-    return {
-      protein: Math.round((totals.protein / total) * 100),
-      carbs: Math.round((totals.carbs / total) * 100),
-      fat: Math.round((totals.fat / total) * 100),
-    };
-  }, [data, mode]);
-
-  const yAxisTicks = useMemo(() => {
-    const maxStackedKcal = Math.max(...data.map((item) => Number(item.protein || 0) + Number(item.carbs || 0) + Number(item.fat || 0)), 0);
-    return buildBalancedMetricTicks(maxStackedKcal * 1.15, { step: 300, fallbackMax: 1800 });
-  }, [data]);
+  const splitSummary = todayTotal
+    ? {
+      protein: Math.round((today.protein / todayTotal) * 100),
+      carbs: Math.round((today.carbs / todayTotal) * 100),
+      fat: Math.round((today.fat / todayTotal) * 100),
+    }
+    : null;
 
   const chartIdBase = `macro-trend-${animationKey}`;
 
   return (
-    <ChartMetricCard icon={MacroTrendTitleIcon} title="Macro Trend">
-      <div className={chartStyles.chartWrap}>
+    <Card variant="hero" className={styles.heroCard}>
+      <div className={styles.headerRow}>
+        <div className={styles.titleRow}>
+          <span className={styles.titleIcon}>
+            <MacroTrendTitleIcon size={11} strokeWidth={2} />
+          </span>
+          <div className={styles.title}>Macro Trend</div>
+        </div>
+      </div>
+
+      <div className={styles.chartWrap}>
         <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
           <AreaChart
             key={animationKey}
@@ -171,8 +163,7 @@ export default function MacroTrendHeroCard({
             <YAxis
               axisLine={false}
               tickLine={false}
-              domain={[0, yAxisTicks[yAxisTicks.length - 1]]}
-              ticks={yAxisTicks}
+              tickCount={CHART_Y_AXIS_TICK_COUNT}
               tick={{ fontSize: 9, fill: 'var(--text-muted)', fontFamily: 'inherit' }}
             />
             <Tooltip
@@ -217,36 +208,14 @@ export default function MacroTrendHeroCard({
         </ResponsiveContainer>
       </div>
 
-      <div className={chartStyles.footerGrid}>
-        {splitSummary ? (
-          <>
-            <FooterChip label="Protein" value={splitSummary.protein} dotColor={DASHBOARD_CHART_COLORS.protein} />
-            <FooterChip label="Carbs" value={splitSummary.carbs} dotColor={DASHBOARD_CHART_COLORS.carbs} />
-            <FooterChip label="Fat" value={splitSummary.fat} dotColor={DASHBOARD_CHART_COLORS.fat} />
-          </>
-        ) : (
-          <>
-            <FooterChip label="Protein" value="—" dotColor={DASHBOARD_CHART_COLORS.protein} />
-            <FooterChip label="Carbs" value="—" dotColor={DASHBOARD_CHART_COLORS.carbs} />
-            <FooterChip label="Fat" value="—" dotColor={DASHBOARD_CHART_COLORS.fat} />
-          </>
-        )}
-      </div>
-    </ChartMetricCard>
-  );
-}
-
-function FooterChip({ label, value, dotColor }) {
-  return (
-    <div className={chartStyles.footerChip}>
-      <div className={chartStyles.chipLabelRow}>
-        <span className={chartStyles.legendDot} style={{ '--chart-metric-dot-color': dotColor }} />
-        <span className={chartStyles.chipLabel}>{label}</span>
-      </div>
-      <div className={chartStyles.chipValueRow}>
-        <span className={chartStyles.chipValue}>{value}</span>
-        {value !== '—' ? <span className={chartStyles.chipUnit}>%</span> : null}
-      </div>
-    </div>
+      <ChartMetricFooter
+        surface="muted"
+        items={[
+          { key: 'protein', label: 'Protein', value: splitSummary?.protein ?? '—', unit: splitSummary ? '%' : '', dotColor: DASHBOARD_CHART_COLORS.protein },
+          { key: 'carbs', label: 'Carbs', value: splitSummary?.carbs ?? '—', unit: splitSummary ? '%' : '', dotColor: DASHBOARD_CHART_COLORS.carbs },
+          { key: 'fat', label: 'Fat', value: splitSummary?.fat ?? '—', unit: splitSummary ? '%' : '', dotColor: DASHBOARD_CHART_COLORS.fat },
+        ]}
+      />
+    </Card>
   );
 }
