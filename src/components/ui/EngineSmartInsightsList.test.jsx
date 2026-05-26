@@ -25,7 +25,7 @@ describe('EngineSmartInsightsList', () => {
       })
     );
 
-    expect(screen.getByText('GUIDANCE')).toBeInTheDocument();
+    expect(screen.getByText('Guidance')).toBeInTheDocument();
     expect(screen.getByText('Current target looks reasonable')).toBeInTheDocument();
     expect(screen.getByText('On track')).toBeInTheDocument();
   });
@@ -90,7 +90,7 @@ describe('EngineSmartInsightsList', () => {
     expect(screen.getByText('Today is still manageable, but the finish needs to stay controlled')).toBeInTheDocument();
     expect(screen.getByText(/You still have about 150 kcal left/)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /today is still manageable/i }));
+    fireEvent.click(screen.getByRole('button', { name: /collapse analysis/i }));
     expect(screen.queryByText(/You still have about 150 kcal left/)).not.toBeInTheDocument();
   });
 });

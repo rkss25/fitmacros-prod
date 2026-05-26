@@ -36,19 +36,15 @@
 }
 
 .badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   min-height: 20px;
-  padding: 3px 7px;
-  border-radius: 999px;
-  border: none;
-  background: color-mix(in srgb, var(--accent) 11%, transparent);
-  color: var(--accent);
+  padding-inline: 7px;
   font-size: var(--type-size-micro);
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-semibold);
-  white-space: nowrap;
+}
+
+.toggleButton {
+  --icon-button-size: 38px;
+  --icon-button-icon-size: 18px;
+  color: var(--text-secondary);
 }
 
 .valueBlock {

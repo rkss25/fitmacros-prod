@@ -396,11 +396,19 @@
 }
 
 .preferenceControls:has(.accentOption) {
+  width: calc((var(--more-preference-option-size) * 3) + 16px);
   max-width: calc((var(--more-preference-option-size) * 3) + 16px);
+  justify-content: flex-start;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
+  flex: 0 0 calc((var(--more-preference-option-size) * 3) + 16px);
+}
+
+.preferenceControls:has(.accentOption) .accentOption {
+  flex: 0 0 var(--more-preference-option-size);
+  scroll-snap-align: start;
 }
 
 .preferenceControls:has(.accentOption)::-webkit-scrollbar {

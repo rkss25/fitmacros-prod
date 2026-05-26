@@ -2,7 +2,7 @@
   border: none !important;
   border-radius: var(--radius-app-card, var(--radius-lg));
   background: var(--surface-elevated);
-  box-shadow: var(--shadow-md);
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);

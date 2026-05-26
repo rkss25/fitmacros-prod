@@ -91,9 +91,10 @@ export default function useAnalyticsContext({
   }, [theme]);
 
   useEffect(() => {
+    const supportedAccents = ['green', 'blue', 'pink', 'breakfast', 'lunch', 'dinner'];
     document.documentElement.setAttribute(
       'data-accent',
-      ['green', 'blue', 'pink'].includes(accent) ? accent : accent === 'violet' || accent === 'coral' ? 'pink' : 'green'
+      supportedAccents.includes(accent) ? accent : 'green'
     );
   }, [accent]);
 

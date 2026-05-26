@@ -88,16 +88,8 @@
 }
 
 @media (max-width: 640px) {
-  .page {
-    gap: 12px;
-  }
-
   .stickyPanel {
     padding-bottom: 6px;
-  }
-
-  .sections {
-    gap: 12px;
   }
 }
 

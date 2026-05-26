@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 
-import AnalyticsSectionFrame from '../../../components/ui/AnalyticsSectionFrame';
 import CalorieHistoryHeroCard from '../../dashboard/components/hero/CalorieHistoryHeroCard';
 import MacroTrendHeroCard from '../../dashboard/components/hero/MacroTrendHeroCard';
 import InsightsTrendSlideDeck from './InsightsTrendSlideDeck';
@@ -62,9 +61,5 @@ export default function InsightsTrendsSection({
     },
   ], [rangeDays, activeTarget]);
 
-  return (
-    <AnalyticsSectionFrame label="TRENDS">
-      <InsightsTrendSlideDeck slides={slides} />
-    </AnalyticsSectionFrame>
-  );
+  return <InsightsTrendSlideDeck slides={slides} />;
 }

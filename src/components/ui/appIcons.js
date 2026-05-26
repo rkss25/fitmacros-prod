@@ -180,6 +180,11 @@ export const appIcons = {
     system: Package,
     templates: BookMarked,
   },
+  insights: {
+    highlights: Trophy,
+    analysis: Sparkles,
+    trends: TrendingUp,
+  },
   templates: {
     overview: BarChart3,
     librarySize: LibraryBig,

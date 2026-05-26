@@ -19,7 +19,7 @@ export default function InsightsHighlightsSection({
 
   return (
     <HighlightsSection
-      icon={appIcons.dashboard.guidance}
+      icon={appIcons.insights.highlights}
       title="Highlights"
       metaText="Range signals from logged days."
       items={highlightCards}

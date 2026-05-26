@@ -18,9 +18,9 @@ describe('InsightsSmartSection', () => {
       />
     );
 
-    expect(screen.getByText('ANALYSIS')).toBeInTheDocument();
+    expect(screen.queryByText('ANALYSIS')).not.toBeInTheDocument();
     // When calories are on target and variance is clean, the engine emits a merged clean-pattern card
-    expect(screen.getByText('The pattern is landing cleanly')).toBeInTheDocument();
-    expect(screen.getByText(/Macro balance/)).toBeInTheDocument();
+    expect(screen.getByText(/2 days analysed/i)).toBeInTheDocument();
+    expect(screen.getByText(/protein is running/i)).toBeInTheDocument();
   });
 });

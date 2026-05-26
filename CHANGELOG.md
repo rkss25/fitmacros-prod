@@ -1,3 +1,37 @@
+## REDESIGN-HARDENING-26 — accent picker fix, shared analysis/highlights, insights chart cleanup
+**Date:** 2026-05-25  
+**Type:** deploy cleanup / shared UI correction / insights alignment
+
+### Changed
+- Fixed the newly added Breakfast, Lunch, and Dinner accent choices so they now apply to the app root `data-accent` value instead of falling back to Green.
+- Removed the More menu accent auto-scroll/focus behavior and changed the accent picker to a fixed three-visible horizontal strip; when a non-default accent is selected it is ordered into the visible first group instead of forcing scroll.
+- Extracted the Today recommendation card presentation into shared `GuidanceSummaryCard` and migrated Today guidance plus grouped Insights Analysis to that shared UI.
+- Removed the standalone Insights Analysis section title so it now follows the Today recommendation structure with icon, status/count row, title, and expandable details.
+- Made Insights Highlights a shared dropdown section using a distinct Highlights icon and shared medium highlight cards; highlight status chips now use the same analysis-state color system as Today recommendations.
+- Removed the Insights `TRENDS` section wrapper and kept only the charts.
+- Removed remaining border/shadow treatment from Insights chart cards through the shared trend slide/card wrappers.
+- Aligned chart title icon/label treatment with the mini-card icon rhythm.
+- Standardized completed-page section spacing to match Today’s approved 18px rhythm instead of tighter per-screen overrides.
+
+### Why
+- The new accent options were present in UI but not wired into the actual runtime accent application.
+- The More menu should not scroll itself just to reveal selected accent state; layout/order should solve visibility.
+- Insights needed to use the finalized shared History quick-filter/section approach and Today recommendation treatment instead of maintaining competing presentation layers.
+- Completed screens should share the same section spacing rhythm to reduce redesign drift.
+
+### Scope
+- Runtime accent application, More accent picker behavior, shared recommendation/highlights UI, Insights presentation, completed-screen spacing, related tests, and changelog only.
+- No Firestore, auth, billing, ads, analytics event logic, or nutrition calculation logic changed.
+
+### Validation
+- `npm ci --no-audit --prefer-offline` passed.
+- `npm run test -- src/features/history/HistoryScreen.test.jsx src/features/dashboard/DashboardScreen.test.jsx src/features/insights/InsightsScreen.test.jsx src/features/insights/lib/insightsViewModel.test.js src/features/insights/components/InsightsSmartSection.test.jsx src/components/ui/EngineSmartInsightsList.test.jsx src/components/ui/IconButton.test.jsx src/components/ui/Button.test.jsx` passed.
+- `npm run lint` passed.
+- `npm run build` passed.
+- `node ./scripts/check-generated-artifacts.mjs` passed after `dist` cleanup.
+- `npm run lint:typography` passed.
+- `npm run lint:typography:contrast` passed.
+
 ## REDESIGN-HARDENING-26 — shared section primitives and Insights redesign alignment
 **Date:** 2026-05-26  
 **Type:** shared UI cleanup / Insights redesign / More accent expansion

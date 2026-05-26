@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import Card from './Card';
 import AnalyticsSectionFrame from './AnalyticsSectionFrame';
 import AnalysisStateChip from './AnalysisStateChip';
+import GuidanceSummaryCard from './GuidanceSummaryCard';
 import { appIcons } from './appIcons';
 import styles from './EngineSmartInsightsList.module.css';
 
@@ -26,7 +27,6 @@ export default function EngineSmartInsightsList({
     return [safeInsights[0].id];
   }, [collapsible, openFirstItem, safeInsights]);
   const [openIds, setOpenIds] = useState(defaultOpenIds);
-  const [groupExpanded, setGroupExpanded] = useState(defaultExpanded);
 
   if (!safeInsights.length && hideWhenEmpty) {
     return null;
@@ -42,14 +42,30 @@ export default function EngineSmartInsightsList({
     );
   };
 
+  if (grouped) {
+    return (
+      <GuidanceSummaryCard
+        insights={safeInsights}
+        emptyTitle={emptyTitle}
+        expandLabel="Expand analysis"
+        collapseLabel="Collapse analysis"
+        detailsLabel="Analysis details"
+        defaultExpanded={defaultExpanded}
+      />
+    );
+  }
+
   return (
     <AnalyticsSectionFrame label={label} icon={appIcons.dashboard.guidance} metaText="Recommendations from your logged range.">
       {safeInsights.length ? (
         grouped ? (
-          <GroupedTodayGuidanceCard
+          <GuidanceSummaryCard
             insights={safeInsights}
-            expanded={groupExpanded}
-            onToggle={() => setGroupExpanded((current) => !current)}
+            emptyTitle={emptyTitle}
+            expandLabel="Expand analysis"
+            collapseLabel="Collapse analysis"
+            detailsLabel="Analysis details"
+            defaultExpanded={defaultExpanded}
           />
         ) : (
           <div className={styles.list}>
@@ -88,53 +104,6 @@ export default function EngineSmartInsightsList({
         </div>
       )}
     </AnalyticsSectionFrame>
-  );
-}
-
-function GroupedTodayGuidanceCard({ insights = [], expanded = false, onToggle = () => {} }) {
-  const summary = insights[0] || null;
-  const detailLines = insights
-    .map((item, index) => ({
-      id: item.id,
-      title: index === 0 ? null : item.title || null,
-      description: index === 0 ? item.description : item.description || item.title,
-      tone: item.tone || 'info',
-    }))
-    .filter((item) => item.description);
-
-  if (!summary) {
-    return null;
-  }
-
-  return (
-    <Card variant="subtle" padding="0" className={styles.groupedCard}>
-      <button type="button" className={styles.groupToggle} onClick={onToggle} aria-expanded={expanded}>
-        <div className={styles.groupHeaderTitle}>{summary.title}</div>
-        <AnalysisStateChip
-          label={getAnalysisStateLabel(summary.tone, summary.statusLabel)}
-          statusLabel={summary.statusLabel}
-          tone={summary.tone}
-          insightId={summary.id}
-        />
-      </button>
-
-      {expanded ? (
-        <div className={styles.groupedBody}>
-          {detailLines.map((item) => (
-            <div key={item.id} className={styles.groupedRow}>
-              {item.title ? (
-                <div className={styles.groupedRowContent}>
-                  <div className={styles.groupedRowTitle}>{item.title}</div>
-                  <div className={styles.groupedRowText}>{item.description}</div>
-                </div>
-              ) : (
-                <div className={styles.groupedRowText}>{item.description}</div>
-              )}
-            </div>
-          ))}
-        </div>
-      ) : null}
-    </Card>
   );
 }
 
