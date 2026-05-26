@@ -1,6 +1,6 @@
 # fitmacros redesign standards
 
-_Last updated: 2026-05-22_
+_Last updated: 2026-05-26_
 
 ## Purpose
 
@@ -140,8 +140,12 @@ Own reusable interaction and presentation patterns:
 - `BottomComposer`
 - `ActionMenu`
 - `MiniStatCard`
+- `OverviewSection`
 - `LogSectionCard`
 - `OverviewCard`
+- `ChartMetricCard`
+- `GuidanceSummaryCard`
+- `HighlightsSection`
 - `ChoiceCard`
 - `AnalysisStateChip`
 - `ToastNotice`
@@ -249,9 +253,10 @@ Active app color roles:
 
 Rules:
 
-- Utility/stat icons should be neutral unless they carry category or semantic meaning.
+- Section/header identity icons should use the current accent color through shared component styling.
+- Utility/stat icons should be neutral or accent-driven through shared primitives unless they carry category, semantic, or macro/data meaning.
 - Macro colors should be used only for macro/calorie meaning.
-- Accent colors should be used for selection, active states, highlights, and personalized emphasis.
+- Accent colors should be used for selection, active states, section/header identity, highlights, and personalized emphasis.
 - Danger/failure colors should be reserved for destructive/error states.
 - Meal category colors should be limited to meal identity.
 

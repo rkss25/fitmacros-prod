@@ -1,6 +1,6 @@
 # fitmacros redesign status
 
-_Last updated: 2026-05-22_
+_Last updated: 2026-05-26_
 
 ## Purpose
 
@@ -22,10 +22,10 @@ Only the following areas are currently approved redesigned scope:
 | Area | Status | Current ownership notes |
 |---|---|---|
 | Onboarding | Complete / polish-only | Uses onboarding layout, shared buttons/icon buttons, shared choice card, shared scroll indicator, tokenized accent/macro colors. Date/ruler controls remain onboarding-local unless reused. |
-| Today | Complete / polish-only | Uses shared food rows, log cards, async actions, tokenized macro colors. Hero/guidance presentation remains Today-local and should define rhythm for future summary screens, not be blindly copied. |
+| Today | Complete / polish-only | Uses shared food rows, log cards, async actions, tokenized macro colors, shared `GuidanceSummaryCard`, and the completed-screen section spacing rhythm. Today remains the reference for comfortable completed-screen spacing. |
 | Quick Log | Complete / polish-only | Uses shared search/filter header, log cards, food rows, async add buttons, shared composer/form. |
-| Meals | Complete / polish-only | Uses shared search/filter header, log cards, food rows, action menu, mini stats, shared composer/form/icon picker. Utility mini-stat icons are neutral. |
-| More menu | Complete / polish-only | Overlay, preferred name, adaptive placement, drag edge, theme/accent rows, icon registry usage, and shared scroll indicator are implemented. |
+| Meals | Complete / polish-only | Uses shared search/filter header, log cards, food rows, action menu, shared `OverviewSection`/`MiniStatCard`, shared composer/form/icon picker. Overview uses the shared collapsible/dropdown mini-card grid. |
+| More menu | Complete / polish-only | Overlay, preferred name, adaptive placement, drag edge, theme/accent rows, fixed-order horizontal accent picker, icon registry usage, and shared scroll indicator are implemented. |
 | Shared composers | Complete / maintain | `BottomComposer` owns modal/sheet sizing, drag, viewport containment, internal scroll, and scroll indicator usage. |
 | Shared food/macro UI | Complete / maintain | `FoodEntryRow`, `FoodEntryDetailsPopup`, `MacroSplitPreview`, and `macroSplit` tokenized colors are the current source of truth. |
 
@@ -35,8 +35,8 @@ The following areas must not be treated as completed redesigned screens:
 
 | Area | Status | Notes |
 |---|---|---|
-| History | Redesign pass delivered / user review pending | Reworked against completed-screen patterns: shared range controls, OverviewCard/MiniStatCard, LogSectionCard, FoodEntryRow, BottomComposer, appIcons, and internal scroll containment. Do not mark accepted complete until user approves the visual result. |
-| Insights | Pending redesign | Needs future shared chart/card/guidance primitives before visual changes expand. |
+| History | Redesign pass delivered / user review pending | Reworked against completed-screen patterns: shared range controls, shared collapsible `OverviewSection`, `LogSectionCard`, `FoodEntryRow`, `BottomComposer`, appIcons, and internal scroll containment. Do not mark accepted complete until user approves the visual result. |
+| Insights | Redesign refinement delivered / user review pending | Now uses shared range controls, shared `ChartMetricCard`, shared Today-style `GuidanceSummaryCard`, shared `HighlightsSection`, appIcons, and completed-screen spacing. Keep under review until the visual result is approved. |
 | Profile | Pending redesign | Functional profile sections exist, but full settings/form redesign is not complete. |
 | Projection simulator | Pending redesign | Keep calculation logic isolated; future redesign should focus on shared forms/cards/results. |
 | Public pages | Separate track | Not part of authenticated completed-screen audit unless requested. |
@@ -56,6 +56,10 @@ The following areas must not be treated as completed redesigned screens:
 - More overlay uses viewport/safe-area placement consistently instead of behaving like a desktop dropdown.
 - Food rows use shared drag-to-reveal behavior and stay within the approved two-row layout.
 - Scroll-down indicator styling is owned by the shared `ScrollDownIndicator`.
+- Shared `OverviewSection` owns overview dropdown behavior and the 4-up/2-up mini-card grid used by Meals and History.
+- Shared `ChartMetricCard` owns the borderless trend-chart shell used by Today and Insights chart cards.
+- Shared `GuidanceSummaryCard` owns Today-style recommendations and grouped Insights Analysis presentation.
+- More accent picker keeps its configured swatch order and no longer reorders selected accents into the first visible group.
 - Lucide icons route through `src/components/ui/appIcons.js`, making icon replacement/deduping easier without screen-level Lucide imports.
 - Composer drag/resize/scroll containment is owned by `BottomComposer`.
 

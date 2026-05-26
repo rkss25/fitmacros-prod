@@ -29,7 +29,7 @@
   min-height: var(--mini-stat-icon-size, 13px);
   display: inline-grid;
   place-items: center;
-  color: var(--mini-stat-icon-color, var(--type-color-control-muted));
+  color: var(--mini-stat-icon-color, var(--accent));
   background: transparent;
   line-height: 0;
   flex-shrink: 0;
@@ -42,7 +42,7 @@
 }
 
 .iconWrap[data-tone='kcal'] {
-  color: var(--mini-stat-kcal-icon-color, var(--type-color-control-muted));
+  color: var(--mini-stat-kcal-icon-color, var(--macro-kcal));
 }
 
 .label {

@@ -120,7 +120,9 @@
   --content-top-gap: 6px;
   --card-padding: 16px;
   --card-padding-lg: 18px;
-  --section-gap: 18px;
+  --completed-screen-section-gap: 18px;
+  --completed-screen-follow-up-gap: 20px;
+  --section-gap: var(--completed-screen-section-gap);
   --section-card-padding: 16px;
 
   /*

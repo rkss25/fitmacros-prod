@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import EngineSmartInsightsList from '../../../components/ui/EngineSmartInsightsList';
+import { appIcons } from '../../../components/ui/appIcons';
 import { buildInsightsAnalysisCards } from '../lib/insightsAnalysis';
 
 export default function InsightsSmartSection({
@@ -27,6 +28,7 @@ export default function InsightsSmartSection({
       hideWhenEmpty={false}
       grouped
       defaultExpanded
+      icon={appIcons.insights.analysis}
     />
   );
 }

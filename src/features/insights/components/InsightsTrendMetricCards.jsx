@@ -9,7 +9,7 @@ import {
   YAxis,
 } from 'recharts';
 
-import Card from '../../../components/ui/Card';
+import ChartMetricCard from '../../../components/ui/ChartMetricCard';
 import { DASHBOARD_CHART_COLORS } from '../../dashboard/lib/chartTheme';
 import {
   buildEngineConsistencyAdherenceMetrics,
@@ -21,7 +21,7 @@ import {
   getHeroTitleIcon,
   HERO_CHART_FRAME_HEIGHT,
 } from '../../dashboard/components/hero/heroCardPrimitives';
-import styles from './InsightsTrendMetricCards.module.css';
+import chartStyles from '../../../components/ui/ChartMetricCard.module.css';
 
 const MacroAdherenceTitleIcon = getHeroTitleIcon('Macro Adherence');
 const ConsistencyTitleIcon = getHeroTitleIcon('Calorie Trend');
@@ -72,20 +72,16 @@ export function MacroAdherenceCard({ rangeDays = [], activeTarget = null, animat
   const tone = getAdherenceTone(avg.overall);
 
   return (
-    <Card variant="hero" className={styles.metricCard}>
-      <div className={styles.headerRow}>
-        <div className={styles.titleRow}>
-          <span className={styles.titleIcon}>
-            <MacroAdherenceTitleIcon size={11} strokeWidth={2} />
-          </span>
-          <div className={styles.title}>Macro Adherence</div>
-        </div>
-        <div className={styles.tonePill} style={{ '--insights-tone-color': tone.color, '--insights-tone-background': tone.background }}>
-          {avg.overall}% Overall
-        </div>
-      </div>
-
-      <div className={styles.chartWrap}>
+    <ChartMetricCard
+      icon={MacroAdherenceTitleIcon}
+      title="Macro Adherence"
+      toneLabel={`${avg.overall}% Overall`}
+      toneStyle={{
+        '--chart-metric-tone-color': tone.color,
+        '--chart-metric-tone-background': tone.background,
+      }}
+    >
+      <div className={chartStyles.chartWrap}>
         <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
           <LineChart key={animationKey} data={chartData} margin={{ top: 8, right: 16, left: -30, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke="color-mix(in srgb, var(--text) 7%, transparent)" />
@@ -99,12 +95,12 @@ export function MacroAdherenceCard({ rangeDays = [], activeTarget = null, animat
         </ResponsiveContainer>
       </div>
 
-      <div className={styles.footerGrid}>
+      <div className={chartStyles.footerGrid}>
         <FooterChip label="Protein" value={avg.protein} dotColor={DASHBOARD_CHART_COLORS.protein} />
         <FooterChip label="Carbs" value={avg.carbs} dotColor={DASHBOARD_CHART_COLORS.carbs} />
         <FooterChip label="Fat" value={avg.fat} dotColor={DASHBOARD_CHART_COLORS.fat} />
       </div>
-    </Card>
+    </ChartMetricCard>
   );
 }
 
@@ -148,20 +144,16 @@ export function ConsistencyAdherenceCard({ rangeDays = [], activeTarget = null, 
   const tone = getAdherenceTone(stats.avgAdherence);
 
   return (
-    <Card variant="hero" className={styles.metricCard}>
-      <div className={styles.headerRow}>
-        <div className={styles.titleRow}>
-          <span className={styles.titleIcon}>
-            <ConsistencyTitleIcon size={11} strokeWidth={2} />
-          </span>
-          <div className={styles.title}>Consistency &amp; Adherence</div>
-        </div>
-        <div className={styles.tonePill} style={{ '--insights-tone-color': tone.color, '--insights-tone-background': tone.background }}>
-          {tone.label}
-        </div>
-      </div>
-
-      <div className={styles.chartWrap}>
+    <ChartMetricCard
+      icon={ConsistencyTitleIcon}
+      title="Consistency & Adherence"
+      toneLabel={tone.label}
+      toneStyle={{
+        '--chart-metric-tone-color': tone.color,
+        '--chart-metric-tone-background': tone.background,
+      }}
+    >
+      <div className={chartStyles.chartWrap}>
         <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
           <LineChart key={animationKey} data={chartData} margin={{ top: 8, right: 16, left: -30, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke="color-mix(in srgb, var(--text) 7%, transparent)" />
@@ -174,25 +166,25 @@ export function ConsistencyAdherenceCard({ rangeDays = [], activeTarget = null, 
         </ResponsiveContainer>
       </div>
 
-      <div className={styles.footerGrid}>
+      <div className={chartStyles.footerGrid}>
         <FooterChip label="Logged" value={`${stats.logged}/${stats.total}`} unit="" dotColor={null} />
         <FooterChip label="Consistency" value={stats.avgConsistency} dotColor={INSIGHTS_CONSISTENCY_COLOR} />
         <FooterChip label="Adherence" value={stats.avgAdherence} dotColor={INSIGHTS_ADHERENCE_COLOR} />
       </div>
-    </Card>
+    </ChartMetricCard>
   );
 }
 
 function FooterChip({ label, value, unit = '%', dotColor = null }) {
   return (
-    <div className={styles.footerChip}>
-      <div className={styles.chipLabelRow}>
-        {dotColor ? <span className={styles.legendDot} style={{ '--insights-legend-dot': dotColor }} /> : null}
-        <span className={styles.chipLabel}>{label}</span>
+    <div className={chartStyles.footerChip}>
+      <div className={chartStyles.chipLabelRow}>
+        {dotColor ? <span className={chartStyles.legendDot} style={{ '--chart-metric-dot-color': dotColor }} /> : null}
+        <span className={chartStyles.chipLabel}>{label}</span>
       </div>
-      <div className={styles.chipValueRow}>
-        <span className={styles.chipValue}>{value}</span>
-        {unit && value !== '—' ? <span className={styles.chipUnit}>{unit}</span> : null}
+      <div className={chartStyles.chipValueRow}>
+        <span className={chartStyles.chipValue}>{value}</span>
+        {unit && value !== '—' ? <span className={chartStyles.chipUnit}>{unit}</span> : null}
       </div>
     </div>
   );
@@ -203,15 +195,15 @@ function AdherenceTooltip({ active, payload }) {
   const point = payload[0]?.payload;
   if (!point) return null;
   return (
-    <div className={styles.tooltip}>
-      <div className={styles.tooltipLabel}>{point.tooltipLabel || point.dayId}</div>
+    <div className={chartStyles.tooltip}>
+      <div className={chartStyles.tooltipLabel}>{point.tooltipLabel || point.dayId}</div>
       {point.hasData ? (
         <>
-          <div className={styles.tooltipValue}>Protein: {point.protein}%</div>
-          <div className={styles.tooltipValue}>Carbs: {point.carbs}%</div>
-          <div className={styles.tooltipValue}>Fat: {point.fat}%</div>
+          <div className={chartStyles.tooltipValue}>Protein: {point.protein}%</div>
+          <div className={chartStyles.tooltipValue}>Carbs: {point.carbs}%</div>
+          <div className={chartStyles.tooltipValue}>Fat: {point.fat}%</div>
         </>
-      ) : <div className={styles.tooltipValue}>No data</div>}
+      ) : <div className={chartStyles.tooltipValue}>No data</div>}
     </div>
   );
 }
@@ -221,14 +213,14 @@ function ConsistencyTooltip({ active, payload }) {
   const point = payload[0]?.payload;
   if (!point) return null;
   return (
-    <div className={styles.tooltip}>
-      <div className={styles.tooltipLabel}>{point.tooltipLabel || point.dayId}</div>
+    <div className={chartStyles.tooltip}>
+      <div className={chartStyles.tooltipLabel}>{point.tooltipLabel || point.dayId}</div>
       {point.hasData ? (
         <>
-          <div className={styles.tooltipValue}>Consistency: {point.consistency}%</div>
-          <div className={styles.tooltipValue}>Adherence: {point.adherence}%</div>
+          <div className={chartStyles.tooltipValue}>Consistency: {point.consistency}%</div>
+          <div className={chartStyles.tooltipValue}>Adherence: {point.adherence}%</div>
         </>
-      ) : <div className={styles.tooltipValue}>No data</div>}
+      ) : <div className={chartStyles.tooltipValue}>No data</div>}
     </div>
   );
 }
@@ -241,7 +233,7 @@ function ChartAxisTick(props) {
       y={y}
       dy={12}
       textAnchor={textAnchor}
-      className={styles.axisTick}
+      className={chartStyles.axisTick}
     >
       {payload?.value}
     </text>

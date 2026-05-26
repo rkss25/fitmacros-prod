@@ -11,7 +11,7 @@ import {
   YAxis,
 } from 'recharts';
 
-import Card from '../../../../components/ui/Card';
+import ChartMetricCard from '../../../../components/ui/ChartMetricCard';
 import { toIsoDayKey } from '../../../../lib/utils/date';
 import {
   buildLocalLastSevenDayKeys,
@@ -22,7 +22,7 @@ import {
   HERO_CHART_FRAME_HEIGHT,
 } from './heroCardPrimitives';
 import { DASHBOARD_CHART_COLORS } from '../../lib/chartTheme';
-import styles from './DashboardHeroCards.module.css';
+import chartStyles from '../../../../components/ui/ChartMetricCard.module.css';
 
 const ADHERENCE_THRESHOLD = 0.15;
 const CALORIES_TREND_COLOR = DASHBOARD_CHART_COLORS.calories;
@@ -49,13 +49,13 @@ function HistoryTooltip({ active, payload }) {
   if (!entry) return null;
 
   return (
-    <div className={styles.tooltip}>
-      <div className={styles.tooltipLabel}>{entry.isToday ? 'Today' : (entry.tooltipLabel || entry.dayId)}</div>
-      <div className={styles.tooltipValue}>{entry.kcal ? `${entry.kcal} kcal` : 'No data'}</div>
+    <div className={chartStyles.tooltip}>
+      <div className={chartStyles.tooltipLabel}>{entry.isToday ? 'Today' : (entry.tooltipLabel || entry.dayId)}</div>
+      <div className={chartStyles.tooltipValue}>{entry.kcal ? `${entry.kcal} kcal` : 'No data'}</div>
       {entry.kcal > 0 ? (
         <div
-          className={styles.tooltipTag}
-          style={{ '--hero-tooltip-tag-color': entry.onTarget ? 'var(--success, #16a34a)' : 'var(--text-muted)' }}
+          className={chartStyles.tooltipTag}
+          style={{ '--chart-metric-tooltip-tag-color': entry.onTarget ? 'var(--success, #16a34a)' : 'var(--text-muted)' }}
         >
           {entry.onTarget ? 'On target' : 'Off target'}
         </div>
@@ -90,26 +90,16 @@ export default function CalorieHistoryHeroCard({
   }, [days, targetKcal]);
 
   return (
-    <Card variant="hero" className={styles.heroCard}>
-      <div className={styles.headerRow}>
-        <div className={styles.titleRow}>
-          <span className={styles.titleIcon}>
-            <CalorieTrendTitleIcon size={11} strokeWidth={2} />
-          </span>
-          <div className={styles.title}>Calorie Trend</div>
-        </div>
-        <div
-          className={styles.tonePill}
-          style={{
-            '--hero-tone-color': tone.color,
-            '--hero-tone-background': tone.background,
-          }}
-        >
-          {loggedDays ? `${onTargetDays}/${loggedDays} on target` : tone.label}
-        </div>
-      </div>
-
-      <div className={styles.chartWrap}>
+    <ChartMetricCard
+      icon={CalorieTrendTitleIcon}
+      title="Calorie Trend"
+      toneLabel={loggedDays ? `${onTargetDays}/${loggedDays} on target` : tone.label}
+      toneStyle={{
+        '--chart-metric-tone-color': tone.color,
+        '--chart-metric-tone-background': tone.background,
+      }}
+    >
+      <div className={chartStyles.chartWrap}>
         <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
           <AreaChart
             key={animationKey}
@@ -169,7 +159,7 @@ export default function CalorieHistoryHeroCard({
         </ResponsiveContainer>
       </div>
 
-      <div className={styles.footerGrid}>
+      <div className={chartStyles.footerGrid}>
         <FooterChip label="Daily Avg." value={dailyAverage || '—'} unit={dailyAverage ? 'kcal' : ''} />
         {targetKcal > 0 ? (
           <FooterChip label="Target" value={Math.round(targetKcal)} unit="kcal" />
@@ -178,24 +168,24 @@ export default function CalorieHistoryHeroCard({
         )}
         <FooterChip label="Streak" value={streak} unit="day" icon={appIcons.dashboard.eaten} iconColor={CALORIES_TREND_COLOR} />
       </div>
-    </Card>
+    </ChartMetricCard>
   );
 }
 
 function FooterChip({ label, value, unit, icon: Icon, iconColor }) {
   return (
-    <div className={styles.footerChip}>
-      <div className={styles.chipLabelRow}>
+    <div className={chartStyles.footerChip}>
+      <div className={chartStyles.chipLabelRow}>
         {Icon ? (
-          <span className={styles.chipIconWrap} style={{ '--hero-chip-icon-color': iconColor || CALORIES_TREND_COLOR }}>
+          <span className={chartStyles.chipIconWrap} style={{ '--chart-metric-chip-icon-color': iconColor || CALORIES_TREND_COLOR }}>
             <Icon size={11} strokeWidth={2} />
           </span>
         ) : null}
-        <span className={styles.footerLabel}>{label}</span>
+        <span className={chartStyles.chipLabel}>{label}</span>
       </div>
-      <div className={styles.footerValueRow}>
-        <span className={styles.footerValue}>{value}</span>
-        {unit ? <span className={styles.footerUnit}>{unit}</span> : null}
+      <div className={chartStyles.chipValueRow}>
+        <span className={chartStyles.chipValue}>{value}</span>
+        {unit ? <span className={chartStyles.chipUnit}>{unit}</span> : null}
       </div>
     </div>
   );

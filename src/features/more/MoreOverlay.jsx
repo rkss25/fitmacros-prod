@@ -41,21 +41,6 @@ const accentOptions = Object.freeze([
   { key: 'dinner', label: 'Dinner' },
 ]);
 
-function orderAccentOptionsForSelectedAccent(options, selectedAccent) {
-  const safeOptions = Array.isArray(options) ? options : [];
-  const selectedIndex = safeOptions.findIndex((option) => option.key === selectedAccent);
-
-  if (selectedIndex <= 2) {
-    return safeOptions;
-  }
-
-  const selectedOption = safeOptions[selectedIndex];
-  return [
-    selectedOption,
-    ...safeOptions.filter((option) => option.key !== selectedOption.key),
-  ];
-}
-
 function getInitials(value = '') {
   const parts = String(value || '')
     .trim()
@@ -79,7 +64,6 @@ export default function MoreOverlay() {
   const [dragOffset, setDragOffset] = useState(0);
   const scrollBodyRef = useRef(null);
   const panelRef = useRef(null);
-  const accentOptionsRef = useRef(null);
   const dragOffsetRef = useRef(0);
   const dragStateRef = useRef(null);
   const open = useMoreOverlayOpen();
@@ -117,11 +101,6 @@ export default function MoreOverlay() {
   const avatarUrl = String(savedProfile?.photoURL || profileRecord?.photoURL || user?.photoURL || '').trim();
   const initials = getInitials(profileName || 'fitmacros');
   const greeting = profileName ? `Hi ${profileName}!` : 'Hi!';
-  const orderedAccentOptions = useMemo(
-    () => orderAccentOptionsForSelectedAccent(accentOptions, accent),
-    [accent]
-  );
-
   const updateScrollHint = useCallback(() => {
     const node = scrollBodyRef.current;
     if (!node) {
@@ -370,8 +349,8 @@ export default function MoreOverlay() {
                 );
               })}
             </PreferenceMenuRow>
-            <PreferenceMenuRow icon={<appIcons.more.accent {...rowIconProps} />} label="Accent" valueRef={accentOptionsRef}>
-              {orderedAccentOptions.map((option) => {
+            <PreferenceMenuRow icon={<appIcons.more.accent {...rowIconProps} />} label="Accent">
+              {accentOptions.map((option) => {
                 const selected = accent === option.key;
 
                 return (
@@ -431,12 +410,12 @@ function MenuRow({ icon, label, onClick, premium = false, danger = false }) {
   );
 }
 
-function PreferenceMenuRow({ icon, label, children, valueRef = null }) {
+function PreferenceMenuRow({ icon, label, children }) {
   return (
     <div className={styles.preferenceMenuRow} aria-label={`${label} setting`}>
       <span className={styles.iconWrap}>{icon}</span>
       <span className={styles.preferenceMenuLabel}>{label}</span>
-      <div ref={valueRef} className={styles.preferenceControls}>{children}</div>
+      <div className={styles.preferenceControls}>{children}</div>
     </div>
   );
 }

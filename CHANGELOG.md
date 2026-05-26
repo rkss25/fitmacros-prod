@@ -1,3 +1,35 @@
+## REDESIGN-HARDENING-27 — shared overview, chart cards, and fixed accent order
+**Date:** 2026-05-26  
+**Type:** shared UI correction / completed-screen polish / Insights alignment
+
+### Changed
+- Made the shared `OverviewSection` own collapsible/dropdown behavior when a screen does not provide controlled expansion state, so History and Meals now use the same overview presentation path.
+- Added shared `ChartMetricCard` for the Insights/Today trend cards and migrated Calorie Trend, Macro Trend, Macro Adherence, and Consistency & Adherence to the same borderless chart-card shell.
+- Increased the shared chart frame height so charts use more vertical space above their footer mini cards.
+- Standardized chart title icons and mini-stat icons around the same 13px, thicker-stroke shared rhythm while preserving macro/data colors where they represent nutrition data.
+- Passed a distinct Insights Analysis icon into the shared Today-style guidance summary UI instead of using an Insights-only card style.
+- Kept More accent options in their fixed configured order and removed the selected-accent reordering behavior, while preserving the three-visible horizontal picker.
+- Added shared completed-screen section spacing tokens and wired touched completed screens to the same Today-style spacing rhythm.
+
+### Why
+- History Overview needed to behave like Meals Overview through shared UI, not screen-specific formatting.
+- Insights chart cards had two competing presentation systems, causing Calorie/Macro Trend to drift from Macro Adherence and Consistency & Adherence.
+- More accent selection should not reorder the swatches or move the panel just to show selected state.
+- Completed screens should use shared spacing/icon/card standards before redesigning remaining screens.
+
+### Scope
+- Shared overview, chart-card, mini-stat icon, completed-page spacing, Insights analysis wiring, More accent ordering, docs, and changelog only.
+- No nutrition calculations, Firestore rules, auth, billing, ads, analytics, or route logic changed.
+
+### Validation
+- `npm ci --no-audit --prefer-offline` passed.
+- `npm run lint` passed.
+- `npm run test -- src/features/history/HistoryScreen.test.jsx src/features/dashboard/DashboardScreen.test.jsx src/features/insights/InsightsScreen.test.jsx src/features/insights/lib/insightsViewModel.test.js src/features/insights/components/InsightsSmartSection.test.jsx src/components/ui/EngineSmartInsightsList.test.jsx src/components/ui/AnalysisStateChip.test.jsx src/components/ui/IconButton.test.jsx src/components/ui/Button.test.jsx` passed.
+- `npm run build` passed.
+- `node ./scripts/check-generated-artifacts.mjs` passed after `dist` cleanup.
+- `npm run lint:typography` passed.
+- `npm run lint:typography:contrast` passed.
+
 ## REDESIGN-HARDENING-26 — accent picker fix, shared analysis/highlights, insights chart cleanup
 **Date:** 2026-05-25  
 **Type:** deploy cleanup / shared UI correction / insights alignment

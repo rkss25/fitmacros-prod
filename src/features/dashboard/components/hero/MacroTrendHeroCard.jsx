@@ -9,7 +9,7 @@ import {
   YAxis,
 } from 'recharts';
 
-import Card from '../../../../components/ui/Card';
+import ChartMetricCard from '../../../../components/ui/ChartMetricCard';
 import { toIsoDayKey } from '../../../../lib/utils/date';
 import {
   buildLocalLastSevenDayKeys,
@@ -18,7 +18,7 @@ import {
   HERO_CHART_FRAME_HEIGHT,
 } from './heroCardPrimitives';
 import { DASHBOARD_CHART_COLORS } from '../../lib/chartTheme';
-import styles from './DashboardHeroCards.module.css';
+import chartStyles from '../../../../components/ui/ChartMetricCard.module.css';
 
 const KCAL_PER_GRAM = { protein: 4, carbs: 4, fat: 9 };
 const MacroTrendTitleIcon = getHeroTitleIcon('Macro Trend');
@@ -50,17 +50,17 @@ function TrendTooltip({ active, payload }) {
   const total   = protein + carbs + fat;
 
   return (
-    <div className={styles.tooltip}>
-      <div className={styles.tooltipLabel}>{pt?.tooltipLabel || pt?.dayId || ''}</div>
+    <div className={chartStyles.tooltip}>
+      <div className={chartStyles.tooltipLabel}>{pt?.tooltipLabel || pt?.dayId || ''}</div>
       {total > 0 ? (
         <>
           <TooltipRow color={DASHBOARD_CHART_COLORS.protein} label="Protein" value={`${protein} kcal`} />
           <TooltipRow color={DASHBOARD_CHART_COLORS.carbs} label="Carbs" value={`${carbs} kcal`} />
           <TooltipRow color={DASHBOARD_CHART_COLORS.fat} label="Fat" value={`${fat} kcal`} />
-          <div className={styles.tooltipTotal}>{total} kcal</div>
+          <div className={chartStyles.tooltipTotal}>{total} kcal</div>
         </>
       ) : (
-        <div className={styles.tooltipNoData}>No data</div>
+        <div className={chartStyles.tooltipNoData}>No data</div>
       )}
     </div>
   );
@@ -68,10 +68,10 @@ function TrendTooltip({ active, payload }) {
 
 function TooltipRow({ color, label, value }) {
   return (
-    <div className={styles.tooltipRow}>
-      <span className={styles.tooltipDot} style={{ '--hero-dot-color': color }} />
-      <span className={styles.tooltipSmallLabel}>{label}</span>
-      <span className={styles.tooltipValueRow}>{value}</span>
+    <div className={chartStyles.tooltipRow}>
+      <span className={chartStyles.tooltipDot} style={{ '--chart-metric-dot-color': color }} />
+      <span className={chartStyles.tooltipSmallLabel}>{label}</span>
+      <span className={chartStyles.tooltipValueRow}>{value}</span>
     </div>
   );
 }
@@ -114,17 +114,8 @@ export default function MacroTrendHeroCard({
   const chartIdBase = `macro-trend-${animationKey}`;
 
   return (
-    <Card variant="hero" className={styles.heroCard}>
-      <div className={styles.headerRow}>
-        <div className={styles.titleRow}>
-          <span className={styles.titleIcon}>
-            <MacroTrendTitleIcon size={11} strokeWidth={2} />
-          </span>
-          <div className={styles.title}>Macro Trend</div>
-        </div>
-      </div>
-
-      <div className={styles.chartWrap}>
+    <ChartMetricCard icon={MacroTrendTitleIcon} title="Macro Trend">
+      <div className={chartStyles.chartWrap}>
         <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
           <AreaChart
             key={animationKey}
@@ -206,7 +197,7 @@ export default function MacroTrendHeroCard({
         </ResponsiveContainer>
       </div>
 
-      <div className={styles.footerGrid}>
+      <div className={chartStyles.footerGrid}>
         {splitSummary ? (
           <>
             <FooterChip label="Protein" value={splitSummary.protein} dotColor={DASHBOARD_CHART_COLORS.protein} />
@@ -221,20 +212,20 @@ export default function MacroTrendHeroCard({
           </>
         )}
       </div>
-    </Card>
+    </ChartMetricCard>
   );
 }
 
 function FooterChip({ label, value, dotColor }) {
   return (
-    <div className={styles.footerChip}>
-      <div className={styles.chipLabelRow}>
-        <span className={styles.legendDot} style={{ '--hero-dot-color': dotColor }} />
-        <span className={styles.footerLabel}>{label}</span>
+    <div className={chartStyles.footerChip}>
+      <div className={chartStyles.chipLabelRow}>
+        <span className={chartStyles.legendDot} style={{ '--chart-metric-dot-color': dotColor }} />
+        <span className={chartStyles.chipLabel}>{label}</span>
       </div>
-      <div className={styles.chipValueRow}>
-        <span className={styles.footerValue}>{value}</span>
-        {value !== '—' ? <span className={styles.footerUnit}>%</span> : null}
+      <div className={chartStyles.chipValueRow}>
+        <span className={chartStyles.chipValue}>{value}</span>
+        {value !== '—' ? <span className={chartStyles.chipUnit}>%</span> : null}
       </div>
     </div>
   );
