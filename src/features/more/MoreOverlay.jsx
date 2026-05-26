@@ -32,13 +32,15 @@ const themeOptions = Object.freeze([
   { key: 'light', label: 'Light', icon: appIcons.more.themeLight },
 ]);
 
+const ACCENT_VISIBLE_OPTION_COUNT = 3;
+
 const accentOptions = Object.freeze([
   { key: 'green', label: 'Green' },
   { key: 'blue', label: 'Blue' },
   { key: 'pink', label: 'Pink' },
-  { key: 'breakfast', label: 'Breakfast' },
-  { key: 'lunch', label: 'Lunch' },
-  { key: 'dinner', label: 'Dinner' },
+  { key: 'breakfast', label: 'Violet' },
+  { key: 'dinner', label: 'Orange' },
+  { key: 'lunch', label: 'Sky blue' },
 ]);
 
 function getInitials(value = '') {
@@ -63,6 +65,7 @@ export default function MoreOverlay() {
   const [onboardingDisplayName, setOnboardingDisplayName] = useState('');
   const [dragOffset, setDragOffset] = useState(0);
   const scrollBodyRef = useRef(null);
+  const accentControlsRef = useRef(null);
   const panelRef = useRef(null);
   const dragOffsetRef = useRef(0);
   const dragStateRef = useRef(null);
@@ -171,6 +174,16 @@ export default function MoreOverlay() {
       resizeObserver?.disconnect();
     };
   }, [open, updateScrollHint]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const frame = window.requestAnimationFrame(() => {
+      setAccentControlsWindow(accentControlsRef.current, accent);
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [accent, open]);
 
   if (!open) {
     return null;
@@ -349,7 +362,7 @@ export default function MoreOverlay() {
                 );
               })}
             </PreferenceMenuRow>
-            <PreferenceMenuRow icon={<appIcons.more.accent {...rowIconProps} />} label="Accent">
+            <PreferenceMenuRow icon={<appIcons.more.accent {...rowIconProps} />} label="Accent" controlsRef={accentControlsRef}>
               {accentOptions.map((option) => {
                 const selected = accent === option.key;
 
@@ -410,12 +423,30 @@ function MenuRow({ icon, label, onClick, premium = false, danger = false }) {
   );
 }
 
-function PreferenceMenuRow({ icon, label, children }) {
+function PreferenceMenuRow({ icon, label, children, controlsRef = null }) {
   return (
     <div className={styles.preferenceMenuRow} aria-label={`${label} setting`}>
       <span className={styles.iconWrap}>{icon}</span>
       <span className={styles.preferenceMenuLabel}>{label}</span>
-      <div className={styles.preferenceControls}>{children}</div>
+      <div ref={controlsRef} className={styles.preferenceControls}>{children}</div>
     </div>
   );
+}
+
+
+function setAccentControlsWindow(node, selectedAccent) {
+  if (!node) return;
+
+  const selectedIndex = accentOptions.findIndex((option) => option.key === selectedAccent);
+  const safeSelectedIndex = selectedIndex >= 0 ? selectedIndex : 0;
+  const maxStartIndex = Math.max(accentOptions.length - ACCENT_VISIBLE_OPTION_COUNT, 0);
+  const startIndex = Math.min(Math.max(safeSelectedIndex - (ACCENT_VISIBLE_OPTION_COUNT - 1), 0), maxStartIndex);
+  const firstVisibleOption = node.querySelector(`[data-accent-option="${accentOptions[startIndex]?.key || accentOptions[0].key}"]`);
+
+  if (!firstVisibleOption) {
+    node.scrollLeft = 0;
+    return;
+  }
+
+  node.scrollLeft = Math.max(0, firstVisibleOption.offsetLeft - node.offsetLeft);
 }

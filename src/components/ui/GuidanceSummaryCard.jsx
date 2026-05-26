@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import Card from './Card';
 import IconButton from './IconButton';
 import AnalysisStateChip from './AnalysisStateChip';
+import { getAnalysisStateLabel } from './AnalysisStateChip.utils';
 import { appIcons } from './appIcons';
 
 import styles from './GuidanceSummaryCard.module.css';
@@ -26,8 +27,8 @@ export default function GuidanceSummaryCard({
   const [expanded, setExpanded] = useState(defaultExpanded);
   const summary = safeInsights[0] || null;
   const title = summary?.title || emptyTitle;
-  const statusLabel = formatStatusLabel(summary?.statusLabel);
-  const statusTone = summary?.tone || 'info';
+  const statusTone = summary?.tone || (safeInsights.length ? 'info' : 'neutral');
+  const statusLabel = getSummaryStatusLabel(summary, safeInsights);
   const detailLines = useMemo(
     () => buildDetailLines(safeInsights),
     [safeInsights]
@@ -50,7 +51,7 @@ export default function GuidanceSummaryCard({
               {statusLabel ? (
                 <AnalysisStateChip
                   label={statusLabel}
-                  statusLabel={summary?.statusLabel}
+                  statusLabel={statusLabel}
                   tone={statusTone}
                   borderless
                 />
@@ -90,6 +91,30 @@ export default function GuidanceSummaryCard({
       ) : null}
     </Card>
   );
+}
+
+function getSummaryStatusLabel(summary, insights) {
+  const explicitLabel = formatStatusLabel(summary?.statusLabel);
+
+  if (explicitLabel) {
+    return explicitLabel;
+  }
+
+  if (!insights.length) {
+    return 'No data';
+  }
+
+  return getAnalysisStateLabel({
+    tone: summary?.tone || 'info',
+    statusLabel: getGuidanceToneStatusLabel(summary?.tone),
+  });
+}
+
+function getGuidanceToneStatusLabel(tone) {
+  if (tone === 'positive') return 'Good';
+  if (tone === 'warning') return 'Caution';
+  if (tone === 'neutral') return 'No data';
+  return 'Info';
 }
 
 function formatStatusLabel(label) {

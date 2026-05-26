@@ -10,6 +10,7 @@ import {
 } from 'recharts';
 
 import ChartMetricCard from '../../../../components/ui/ChartMetricCard';
+import { buildBalancedMetricTicks } from '../../../../components/ui/chartMetricCardConfig';
 import { toIsoDayKey } from '../../../../lib/utils/date';
 import {
   buildLocalLastSevenDayKeys,
@@ -100,16 +101,34 @@ export default function MacroTrendHeroCard({
     [historyDays, mode],
   );
 
-  const today = data[data.length - 1] || { protein: 0, carbs: 0, fat: 0 };
-  const todayTotal = today.protein + today.carbs + today.fat;
+  const splitSummary = useMemo(() => {
+    const sourceRows = mode === 'range'
+      ? data.filter((item) => item.protein + item.carbs + item.fat > 0)
+      : [data[data.length - 1]].filter(Boolean);
 
-  const splitSummary = todayTotal
-    ? {
-      protein: Math.round((today.protein / todayTotal) * 100),
-      carbs: Math.round((today.carbs / todayTotal) * 100),
-      fat: Math.round((today.fat / todayTotal) * 100),
-    }
-    : null;
+    const totals = sourceRows.reduce(
+      (accumulator, item) => ({
+        protein: accumulator.protein + Number(item?.protein || 0),
+        carbs: accumulator.carbs + Number(item?.carbs || 0),
+        fat: accumulator.fat + Number(item?.fat || 0),
+      }),
+      { protein: 0, carbs: 0, fat: 0 }
+    );
+    const total = totals.protein + totals.carbs + totals.fat;
+
+    if (!total) return null;
+
+    return {
+      protein: Math.round((totals.protein / total) * 100),
+      carbs: Math.round((totals.carbs / total) * 100),
+      fat: Math.round((totals.fat / total) * 100),
+    };
+  }, [data, mode]);
+
+  const yAxisTicks = useMemo(() => {
+    const maxStackedKcal = Math.max(...data.map((item) => Number(item.protein || 0) + Number(item.carbs || 0) + Number(item.fat || 0)), 0);
+    return buildBalancedMetricTicks(maxStackedKcal * 1.15, { step: 300, fallbackMax: 1800 });
+  }, [data]);
 
   const chartIdBase = `macro-trend-${animationKey}`;
 
@@ -152,7 +171,8 @@ export default function MacroTrendHeroCard({
             <YAxis
               axisLine={false}
               tickLine={false}
-              tickCount={3}
+              domain={[0, yAxisTicks[yAxisTicks.length - 1]]}
+              ticks={yAxisTicks}
               tick={{ fontSize: 9, fill: 'var(--text-muted)', fontFamily: 'inherit' }}
             />
             <Tooltip

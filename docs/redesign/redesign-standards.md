@@ -77,6 +77,9 @@ A redesigned screen must feel like it came from the same product as the complete
 
 Rules:
 
+- Trend/analysis charts that use the shared completed-screen chart treatment must keep the shared four-point vertical axis rhythm unless the data type explicitly requires a different scale.
+- Grouped recommendation/analysis summaries must use the shared status-chip-plus-count row from `GuidanceSummaryCard` rather than a local icon/count-only header.
+- More menu accent swatches must keep configured order and may only shift the small horizontal swatch viewport to keep the selected accent visible; they must not reorder selected accents or scroll the whole More panel.
 - Do not introduce a new card system if `Card`, `OverviewCard`, `LogSectionCard`, `MiniStatCard`, or another shared shell already fits.
 - Do not introduce a new row/list density if `FoodEntryRow`, `ActionMenu`, More rows, or existing log-section rows already define the rhythm.
 - Do not create new typography sizes for a role that already exists.

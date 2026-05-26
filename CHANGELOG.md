@@ -1,3 +1,31 @@
+## REDESIGN-HARDENING-28 — chart axis polish, analysis status chip, and selected accent window
+**Date:** 2026-05-26  
+**Type:** focused polish / shared UI correction / More menu behavior
+
+### Changed
+- Added shared chart metric axis configuration so Calorie Trend, Macro Trend, Macro Adherence, and Consistency & Adherence render four balanced vertical axis tick points instead of the older three-tick treatment.
+- Updated Macro Trend summary stats so range-mode charts aggregate the selected logged range and always use the same footer mini-stat pattern as the other shared chart cards.
+- Updated the shared `GuidanceSummaryCard` so grouped Analysis cards without an explicit Today-style status now derive a shared status chip such as `Good`, `Caution`, `Info`, or `No data` before the item count.
+- Corrected the More accent picker to preserve the fixed accent order while horizontally positioning the three-visible swatch window so the selected accent is visible when the More menu opens.
+- Reordered only the three additional old meal accent colors in the picker presentation to match the visible color sequence: Violet, Orange, Sky blue.
+- Added a targeted shared guidance test covering the new derived grouped status chip behavior.
+
+### Why
+- Insights charts needed one more vertical axis point with balanced divisions to reduce empty-looking chart space and match the requested chart rhythm.
+- Macro Trend needed to visibly match the shared chart-card footer/mini-stat treatment in Insights, especially across range selections.
+- Insights Analysis needed the same mini status chip pattern as Today recommendations, not just an icon plus item count.
+- The More menu should not reorder the full accent list or auto-scroll the whole panel; only the small horizontal accent strip should open at the selected three-color window.
+
+### Scope
+- Shared chart-axis config, Calorie/Macro trend chart usage, Insights adherence chart usage, shared guidance summary status, More accent strip positioning, tests, docs, and changelog only.
+- No nutrition calculations, Firestore rules, auth, billing, ads, analytics, route logic, or unrelated screens changed.
+
+### Validation
+- `npm ci --no-audit --prefer-offline` passed.
+- `npm run lint` passed.
+- `npm run test -- src/components/ui/EngineSmartInsightsList.test.jsx src/features/insights/components/InsightsSmartSection.test.jsx src/features/insights/InsightsScreen.test.jsx` passed.
+- Full validation results are recorded in the delivery response for this handoff.
+
 ## REDESIGN-HARDENING-27 — shared overview, chart cards, and fixed accent order
 **Date:** 2026-05-26  
 **Type:** shared UI correction / completed-screen polish / Insights alignment

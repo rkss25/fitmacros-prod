@@ -88,9 +88,36 @@ describe('EngineSmartInsightsList', () => {
     );
 
     expect(screen.getByText('Today is still manageable, but the finish needs to stay controlled')).toBeInTheDocument();
+    expect(screen.getByText('Caution')).toHaveAttribute('data-state', 'watch');
+    expect(screen.getByText('2 items')).toBeInTheDocument();
     expect(screen.getByText(/You still have about 150 kcal left/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /collapse analysis/i }));
     expect(screen.queryByText(/You still have about 150 kcal left/)).not.toBeInTheDocument();
+  });
+
+  it('adds a positive summary status chip before the grouped analysis count', () => {
+    render(
+      <EngineSmartInsightsList
+        label="ANALYSIS"
+        grouped
+        insights={[
+          {
+            id: 'insights-pattern-clean',
+            title: 'The pattern is landing cleanly',
+            description: 'Average intake is close to target.',
+            tone: 'positive',
+          },
+          {
+            id: 'insights-trust',
+            description: 'The range has enough logging coverage.',
+            tone: 'positive',
+          },
+        ]}
+      />
+    );
+
+    expect(screen.getByText('Good')).toHaveAttribute('data-state', 'onTrack');
+    expect(screen.getByText('2 items')).toBeInTheDocument();
   });
 });

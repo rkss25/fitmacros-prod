@@ -10,6 +10,7 @@ import {
 } from 'recharts';
 
 import ChartMetricCard from '../../../components/ui/ChartMetricCard';
+import { CHART_METRIC_PERCENT_Y_AXIS_TICKS } from '../../../components/ui/chartMetricCardConfig';
 import { DASHBOARD_CHART_COLORS } from '../../dashboard/lib/chartTheme';
 import {
   buildEngineConsistencyAdherenceMetrics,
@@ -86,7 +87,7 @@ export function MacroAdherenceCard({ rangeDays = [], activeTarget = null, animat
           <LineChart key={animationKey} data={chartData} margin={{ top: 8, right: 16, left: -30, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke="color-mix(in srgb, var(--text) 7%, transparent)" />
             <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={<ChartAxisTick />} />
-            <YAxis axisLine={false} tickLine={false} domain={[0, 100]} tickCount={3} tick={<ChartAxisTick />} />
+            <YAxis axisLine={false} tickLine={false} domain={[0, 100]} ticks={CHART_METRIC_PERCENT_Y_AXIS_TICKS} tick={<ChartAxisTick />} />
             <Tooltip content={<AdherenceTooltip />} cursor={{ stroke: 'color-mix(in srgb, var(--text) 15%, transparent)', strokeWidth: 1 }} />
             <Line type="monotone" dataKey="protein" stroke={DASHBOARD_CHART_COLORS.protein} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: DASHBOARD_CHART_COLORS.protein }} isAnimationActive animationDuration={680} />
             <Line type="monotone" dataKey="carbs" stroke={DASHBOARD_CHART_COLORS.carbs} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: DASHBOARD_CHART_COLORS.carbs }} isAnimationActive animationDuration={680} />
@@ -158,7 +159,7 @@ export function ConsistencyAdherenceCard({ rangeDays = [], activeTarget = null, 
           <LineChart key={animationKey} data={chartData} margin={{ top: 8, right: 16, left: -30, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke="color-mix(in srgb, var(--text) 7%, transparent)" />
             <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={<ChartAxisTick />} />
-            <YAxis axisLine={false} tickLine={false} domain={[0, 100]} tickCount={3} tick={<ChartAxisTick />} />
+            <YAxis axisLine={false} tickLine={false} domain={[0, 100]} ticks={CHART_METRIC_PERCENT_Y_AXIS_TICKS} tick={<ChartAxisTick />} />
             <Tooltip content={<ConsistencyTooltip />} cursor={{ stroke: 'color-mix(in srgb, var(--text) 15%, transparent)', strokeWidth: 1 }} />
             <Line type="monotone" dataKey="consistency" stroke={INSIGHTS_CONSISTENCY_COLOR} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: INSIGHTS_CONSISTENCY_COLOR }} isAnimationActive animationDuration={680} />
             <Line type="monotone" dataKey="adherence" stroke={INSIGHTS_ADHERENCE_COLOR} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: INSIGHTS_ADHERENCE_COLOR }} isAnimationActive animationDuration={680} />

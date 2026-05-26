@@ -12,6 +12,7 @@ import {
 } from 'recharts';
 
 import ChartMetricCard from '../../../../components/ui/ChartMetricCard';
+import { buildBalancedMetricTicks } from '../../../../components/ui/chartMetricCardConfig';
 import { toIsoDayKey } from '../../../../lib/utils/date';
 import {
   buildLocalLastSevenDayKeys,
@@ -84,9 +85,9 @@ export default function CalorieHistoryHeroCard({
   const tone = getAdherenceTone(onTargetRate);
   const streak = useMemo(() => getLoggingStreak(historyDays), [historyDays]);
 
-  const yMax = useMemo(() => {
+  const yAxisTicks = useMemo(() => {
     const maxKcal = Math.max(...days.map((day) => day.kcal), targetKcal || 0);
-    return Math.ceil((maxKcal * 1.15) / 100) * 100 || 3000;
+    return buildBalancedMetricTicks(maxKcal * 1.15, { step: 300, fallbackMax: 3000 });
   }, [days, targetKcal]);
 
   return (
@@ -127,8 +128,8 @@ export default function CalorieHistoryHeroCard({
             <YAxis
               axisLine={false}
               tickLine={false}
-              domain={[0, yMax]}
-              tickCount={3}
+              domain={[0, yAxisTicks[yAxisTicks.length - 1]]}
+              ticks={yAxisTicks}
               tick={{ fontSize: 9, fill: 'var(--text-muted)', fontFamily: 'inherit' }}
             />
             {targetKcal > 0 ? (
