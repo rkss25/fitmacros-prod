@@ -17,7 +17,6 @@ import {
   buildSmartRangeDays,
   getHeroTitleIcon,
   HERO_CHART_FRAME_HEIGHT,
-  HERO_CHART_NO_FOOTER_FRAME_HEIGHT,
 } from './heroCardPrimitives';
 import { DASHBOARD_CHART_COLORS } from '../../lib/chartTheme';
 import chartStyles from '../../../../components/ui/ChartMetricCard.module.css';
@@ -94,7 +93,6 @@ export default function MacroTrendHeroCard({
   historyDays = [],
   animationKey = 0,
   mode = 'week', // 'week' = fixed 7-day window (Today); 'range' = full historyDays with smart labels (Insights)
-  showFooter = true,
 }) {
   const data = useMemo(
     () => mode === 'range'
@@ -127,8 +125,6 @@ export default function MacroTrendHeroCard({
     };
   }, [data, mode]);
 
-  const chartHeight = showFooter ? HERO_CHART_FRAME_HEIGHT : HERO_CHART_NO_FOOTER_FRAME_HEIGHT;
-
   const yAxisTicks = useMemo(() => {
     const maxStackedKcal = Math.max(...data.map((item) => Number(item.protein || 0) + Number(item.carbs || 0) + Number(item.fat || 0)), 0);
     return buildBalancedMetricTicks(maxStackedKcal * 1.15, { step: 300, fallbackMax: 1800 });
@@ -137,9 +133,9 @@ export default function MacroTrendHeroCard({
   const chartIdBase = `macro-trend-${animationKey}`;
 
   return (
-    <ChartMetricCard icon={MacroTrendTitleIcon} title="Macro Trend" expandedChart={!showFooter}>
+    <ChartMetricCard icon={MacroTrendTitleIcon} title="Macro Trend">
       <div className={chartStyles.chartWrap}>
-        <ResponsiveContainer width="100%" height={chartHeight}>
+        <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
           <AreaChart
             key={animationKey}
             data={data}
@@ -221,23 +217,21 @@ export default function MacroTrendHeroCard({
         </ResponsiveContainer>
       </div>
 
-      {showFooter ? (
-        <div className={chartStyles.footerGrid}>
-          {splitSummary ? (
-            <>
-              <FooterChip label="Protein" value={splitSummary.protein} dotColor={DASHBOARD_CHART_COLORS.protein} />
-              <FooterChip label="Carbs" value={splitSummary.carbs} dotColor={DASHBOARD_CHART_COLORS.carbs} />
-              <FooterChip label="Fat" value={splitSummary.fat} dotColor={DASHBOARD_CHART_COLORS.fat} />
-            </>
-          ) : (
-            <>
-              <FooterChip label="Protein" value="—" dotColor={DASHBOARD_CHART_COLORS.protein} />
-              <FooterChip label="Carbs" value="—" dotColor={DASHBOARD_CHART_COLORS.carbs} />
-              <FooterChip label="Fat" value="—" dotColor={DASHBOARD_CHART_COLORS.fat} />
-            </>
-          )}
-        </div>
-      ) : null}
+      <div className={chartStyles.footerGrid}>
+        {splitSummary ? (
+          <>
+            <FooterChip label="Protein" value={splitSummary.protein} dotColor={DASHBOARD_CHART_COLORS.protein} />
+            <FooterChip label="Carbs" value={splitSummary.carbs} dotColor={DASHBOARD_CHART_COLORS.carbs} />
+            <FooterChip label="Fat" value={splitSummary.fat} dotColor={DASHBOARD_CHART_COLORS.fat} />
+          </>
+        ) : (
+          <>
+            <FooterChip label="Protein" value="—" dotColor={DASHBOARD_CHART_COLORS.protein} />
+            <FooterChip label="Carbs" value="—" dotColor={DASHBOARD_CHART_COLORS.carbs} />
+            <FooterChip label="Fat" value="—" dotColor={DASHBOARD_CHART_COLORS.fat} />
+          </>
+        )}
+      </div>
     </ChartMetricCard>
   );
 }

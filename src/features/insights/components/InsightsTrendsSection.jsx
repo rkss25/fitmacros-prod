@@ -29,7 +29,6 @@ export default function InsightsTrendsSection({
           historyDays={rangeDays}
           targetKcal={Number(activeTarget?.kcal || 0)}
           mode="range"
-          showFooter={false}
         />
       ),
     },
@@ -39,7 +38,6 @@ export default function InsightsTrendsSection({
         <MacroTrendHeroCard
           historyDays={rangeDays}
           mode="range"
-          showFooter={false}
         />
       ),
     },

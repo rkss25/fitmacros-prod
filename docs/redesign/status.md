@@ -57,7 +57,7 @@ The following areas must not be treated as completed redesigned screens:
 - Food rows use shared drag-to-reveal behavior and stay within the approved two-row layout.
 - Scroll-down indicator styling is owned by the shared `ScrollDownIndicator`.
 - Shared `OverviewSection` owns overview dropdown behavior and the 4-up/2-up mini-card grid used by Meals and History.
-- Shared `ChartMetricCard` owns the borderless trend-chart shell used by Today and Insights chart cards, with shared four-point vertical axis rhythm and an expanded no-footer variant for Insights charts when summaries already live in Analysis.
+- Shared `ChartMetricCard` owns the borderless trend-chart shell used by Today and Insights chart cards, with shared four-point vertical axis rhythm.
 - Shared `GuidanceSummaryCard` owns Today-style recommendations and grouped Insights Analysis presentation, including the shared status-chip-plus-count summary row.
 - More accent picker keeps its configured swatch order and positions only the horizontal swatch strip so the selected accent is visible inside the three-color window.
 - Lucide icons route through `src/components/ui/appIcons.js`, making icon replacement/deduping easier without screen-level Lucide imports.

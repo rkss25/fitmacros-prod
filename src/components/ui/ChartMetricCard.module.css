@@ -12,17 +12,6 @@
   box-shadow: none !important;
 }
 
-
-.expandedChart {
-  min-height: 226px;
-}
-
-.expandedChart .chartWrap {
-  height: 176px;
-  min-height: 176px;
-  flex: 1;
-}
-
 .headerRow {
   display: flex;
   align-items: center;

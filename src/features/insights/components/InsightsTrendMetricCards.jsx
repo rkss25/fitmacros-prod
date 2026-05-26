@@ -20,7 +20,7 @@ import {
   buildSmartRangeDays,
   getAdherenceTone,
   getHeroTitleIcon,
-  HERO_CHART_NO_FOOTER_FRAME_HEIGHT,
+  HERO_CHART_FRAME_HEIGHT,
 } from '../../dashboard/components/hero/heroCardPrimitives';
 import chartStyles from '../../../components/ui/ChartMetricCard.module.css';
 
@@ -76,7 +76,6 @@ export function MacroAdherenceCard({ rangeDays = [], activeTarget = null, animat
     <ChartMetricCard
       icon={MacroAdherenceTitleIcon}
       title="Macro Adherence"
-      expandedChart
       toneLabel={`${avg.overall}% Overall`}
       toneStyle={{
         '--chart-metric-tone-color': tone.color,
@@ -84,7 +83,7 @@ export function MacroAdherenceCard({ rangeDays = [], activeTarget = null, animat
       }}
     >
       <div className={chartStyles.chartWrap}>
-        <ResponsiveContainer width="100%" height={HERO_CHART_NO_FOOTER_FRAME_HEIGHT}>
+        <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
           <LineChart key={animationKey} data={chartData} margin={{ top: 8, right: 16, left: -30, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke="color-mix(in srgb, var(--text) 7%, transparent)" />
             <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={<ChartAxisTick />} />
@@ -97,6 +96,11 @@ export function MacroAdherenceCard({ rangeDays = [], activeTarget = null, animat
         </ResponsiveContainer>
       </div>
 
+      <div className={chartStyles.footerGrid}>
+        <FooterChip label="Protein" value={avg.protein} dotColor={DASHBOARD_CHART_COLORS.protein} />
+        <FooterChip label="Carbs" value={avg.carbs} dotColor={DASHBOARD_CHART_COLORS.carbs} />
+        <FooterChip label="Fat" value={avg.fat} dotColor={DASHBOARD_CHART_COLORS.fat} />
+      </div>
     </ChartMetricCard>
   );
 }
@@ -144,7 +148,6 @@ export function ConsistencyAdherenceCard({ rangeDays = [], activeTarget = null, 
     <ChartMetricCard
       icon={ConsistencyTitleIcon}
       title="Consistency & Adherence"
-      expandedChart
       toneLabel={tone.label}
       toneStyle={{
         '--chart-metric-tone-color': tone.color,
@@ -152,7 +155,7 @@ export function ConsistencyAdherenceCard({ rangeDays = [], activeTarget = null, 
       }}
     >
       <div className={chartStyles.chartWrap}>
-        <ResponsiveContainer width="100%" height={HERO_CHART_NO_FOOTER_FRAME_HEIGHT}>
+        <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
           <LineChart key={animationKey} data={chartData} margin={{ top: 8, right: 16, left: -30, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke="color-mix(in srgb, var(--text) 7%, transparent)" />
             <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={<ChartAxisTick />} />
@@ -164,10 +167,29 @@ export function ConsistencyAdherenceCard({ rangeDays = [], activeTarget = null, 
         </ResponsiveContainer>
       </div>
 
+      <div className={chartStyles.footerGrid}>
+        <FooterChip label="Logged" value={`${stats.logged}/${stats.total}`} unit="" dotColor={null} />
+        <FooterChip label="Consistency" value={stats.avgConsistency} dotColor={INSIGHTS_CONSISTENCY_COLOR} />
+        <FooterChip label="Adherence" value={stats.avgAdherence} dotColor={INSIGHTS_ADHERENCE_COLOR} />
+      </div>
     </ChartMetricCard>
   );
 }
 
+function FooterChip({ label, value, unit = '%', dotColor = null }) {
+  return (
+    <div className={chartStyles.footerChip}>
+      <div className={chartStyles.chipLabelRow}>
+        {dotColor ? <span className={chartStyles.legendDot} style={{ '--chart-metric-dot-color': dotColor }} /> : null}
+        <span className={chartStyles.chipLabel}>{label}</span>
+      </div>
+      <div className={chartStyles.chipValueRow}>
+        <span className={chartStyles.chipValue}>{value}</span>
+        {unit && value !== '—' ? <span className={chartStyles.chipUnit}>{unit}</span> : null}
+      </div>
+    </div>
+  );
+}
 
 function AdherenceTooltip({ active, payload }) {
   if (!active || !payload?.length) return null;
