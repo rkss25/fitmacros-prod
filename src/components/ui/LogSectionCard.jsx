@@ -52,7 +52,7 @@ export default function LogSectionCard({
         <div className={styles.copy}>
           <div className={styles.titleRow}>
             <h3 className={styles.title}>{title}</h3>
-            {statusText ? <CountPill>{statusText}</CountPill> : null}
+            {statusText ? <CountPill className={styles.countPill}>{statusText}</CountPill> : null}
           </div>
           {metaText ? <p className={styles.meta}>{metaText}</p> : null}
         </div>

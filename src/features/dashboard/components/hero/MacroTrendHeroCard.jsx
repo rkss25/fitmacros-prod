@@ -11,7 +11,14 @@ import {
 
 import Card from '../../../../components/ui/Card';
 import ChartMetricFooter from '../../../../components/ui/ChartMetricFooter';
-import { CHART_Y_AXIS_TICK_COUNT } from '../../../../components/ui/chartAxisConfig';
+import {
+  CHART_CURSOR_STROKE,
+  CHART_DEFAULT_MARGIN,
+  CHART_GRID_STROKE,
+  CHART_Y_AXIS_TICK_COUNT,
+  chartAxisTickStyle,
+  chartXAxisTickStyle,
+} from '../../../../components/ui/chartMetricConfig';
 import { toIsoDayKey } from '../../../../lib/utils/date';
 import {
   buildLocalLastSevenDayKeys,
@@ -102,16 +109,24 @@ export default function MacroTrendHeroCard({
     [historyDays, mode],
   );
 
-  const today = data[data.length - 1] || { protein: 0, carbs: 0, fat: 0 };
-  const todayTotal = today.protein + today.carbs + today.fat;
-
-  const splitSummary = todayTotal
-    ? {
-      protein: Math.round((today.protein / todayTotal) * 100),
-      carbs: Math.round((today.carbs / todayTotal) * 100),
-      fat: Math.round((today.fat / todayTotal) * 100),
-    }
-    : null;
+  const splitSummary = useMemo(() => {
+    const rows = mode === 'range' ? data.filter((row) => row.protein + row.carbs + row.fat > 0) : [data[data.length - 1]].filter(Boolean);
+    const totals = rows.reduce(
+      (accumulator, row) => ({
+        protein: accumulator.protein + Number(row.protein || 0),
+        carbs: accumulator.carbs + Number(row.carbs || 0),
+        fat: accumulator.fat + Number(row.fat || 0),
+      }),
+      { protein: 0, carbs: 0, fat: 0 },
+    );
+    const total = totals.protein + totals.carbs + totals.fat;
+    if (!total) return null;
+    return {
+      protein: Math.round((totals.protein / total) * 100),
+      carbs: Math.round((totals.carbs / total) * 100),
+      fat: Math.round((totals.fat / total) * 100),
+    };
+  }, [data, mode]);
 
   const chartIdBase = `macro-trend-${animationKey}`;
 
@@ -131,7 +146,7 @@ export default function MacroTrendHeroCard({
           <AreaChart
             key={animationKey}
             data={data}
-            margin={{ top: 8, right: 16, left: -30, bottom: 0 }}
+            margin={CHART_DEFAULT_MARGIN}
           >
             <defs>
               <linearGradient id={`${chartIdBase}-protein`} x1="0" y1="0" x2="0" y2="1">
@@ -150,7 +165,7 @@ export default function MacroTrendHeroCard({
 
             <CartesianGrid
               vertical={false}
-              stroke="color-mix(in srgb, var(--text) 7%, transparent)"
+              stroke={CHART_GRID_STROKE}
             />
             <XAxis
               dataKey="label"
@@ -158,17 +173,17 @@ export default function MacroTrendHeroCard({
               tickLine={false}
               interval={0}
               padding={{ right: 12 }}
-              tick={{ fontSize: 9, fontWeight: 500, fill: 'var(--text-muted)', fontFamily: 'inherit' }}
+              tick={chartXAxisTickStyle}
             />
             <YAxis
               axisLine={false}
               tickLine={false}
               tickCount={CHART_Y_AXIS_TICK_COUNT}
-              tick={{ fontSize: 9, fill: 'var(--text-muted)', fontFamily: 'inherit' }}
+              tick={chartAxisTickStyle}
             />
             <Tooltip
               content={<TrendTooltip />}
-              cursor={{ stroke: 'color-mix(in srgb, var(--text) 15%, transparent)', strokeWidth: 1 }}
+              cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }}
             />
 
             <Area
@@ -209,7 +224,6 @@ export default function MacroTrendHeroCard({
       </div>
 
       <ChartMetricFooter
-        surface="muted"
         items={[
           { key: 'protein', label: 'Protein', value: splitSummary?.protein ?? '—', unit: splitSummary ? '%' : '', dotColor: DASHBOARD_CHART_COLORS.protein },
           { key: 'carbs', label: 'Carbs', value: splitSummary?.carbs ?? '—', unit: splitSummary ? '%' : '', dotColor: DASHBOARD_CHART_COLORS.carbs },

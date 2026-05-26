@@ -1,6 +1,6 @@
 # fitmacros redesign status
 
-_Last updated: 2026-05-26_
+_Last updated: 2026-05-22_
 
 ## Purpose
 
@@ -14,17 +14,6 @@ The redesign is focused on maintainability and mobile readiness first. Visual po
 - `redesign-standards.md` — strict standards for mobile readiness, shared UI ownership, tokens, typography, icon ownership, and visual-language continuity.
 - `completed-screens-shared-ui-audit.md` — audit of only completed redesigned scope, plus the approved visual-language inventory that future screens must follow.
 - `status.md` — this current status summary.
-
-
-## Current shared UI cleanup status — 2026-05-26
-
-The completed-screen cleanup pass moved repeated presentation rules into shared UI without changing the approved visual result:
-
-- Overview mini-card icons are now governed by `OverviewSection` / `MiniStatCard`; completed-screen overview items should not pass data-color overrides for utility metrics like Avg Calories.
-- Chart footer mini-label cards are owned by `ChartMetricFooter`; Today and Insights chart cards should not define local footer chip components.
-- Repeated count pills are owned by `CountPill`; section headers, guidance summaries, and history day counts should not recreate local count-pill CSS.
-- Repeated chart axis constants live in shared UI config; chart screens should use the shared four-tick rhythm rather than local `tickCount` values.
-- More accent picker options remain in fixed order; selected-color visibility is handled by the accent strip scroll position only, not by reordering options or scrolling the whole More panel.
 
 ## Completed / approved redesigned scope
 
@@ -75,3 +64,16 @@ The following areas must not be treated as completed redesigned screens:
 Keep `docs/redesign` lean and active. Do not add historical batch notes, one-off prompts, or stale handoff reports here.
 
 If future work needs temporary implementation notes, keep them in the normal session/changelog area instead of expanding this folder.
+
+## 2026-05-26 shared UI hardening status
+
+A no-redesign cleanup pass moved repeated completed-screen UI primitives out of screen-specific files and into shared UI ownership:
+
+- Overview cards now use `OverviewSection` as a true dropdown/collapsible section.
+- Overview mini-card icons use the current accent color from the shared mini-card layer; screen-level data-color overrides are blocked for overview items.
+- Chart footer mini-label cards are owned by shared `ChartMetricFooter`.
+- Shared chart-axis rhythm/config lives in `chartMetricConfig`.
+- Shared `CountPill`, `ComposerSectionCard`, `FormSubsectionCard`, and `SummaryStatCard` now own repeated UI primitives that previously existed in feature CSS.
+- More > Accent keeps fixed option order while shifting only the local accent strip so the selected color is visible.
+
+This was a cleanup/refactor pass, not a new visual redesign pass.

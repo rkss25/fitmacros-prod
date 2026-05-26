@@ -1,6 +1,7 @@
 import { appIcons } from '../../../components/ui/appIcons';
 
 import Button from '../../../components/ui/Button';
+import SummaryStatCard from '../../../components/ui/SummaryStatCard';
 import styles from './ProjectionStickySummary.module.css';
 
 export default function ProjectionStickySummary({
@@ -74,25 +75,9 @@ export default function ProjectionStickySummary({
 
       <div className={styles.summaryGrid}>
         {summaryItems.map((item) => (
-          <SummaryStat key={item.key} {...item} />
+          <SummaryStatCard key={item.key} {...item} />
         ))}
       </div>
-    </div>
-  );
-}
-
-function SummaryStat({ icon: Icon, label, value }) {
-  return (
-    <div className={styles.summaryStat}>
-      <div className={styles.summaryStatLabelRow}>
-        {Icon ? (
-          <span className={styles.summaryIcon}>
-            <Icon size={11} strokeWidth={2.1} />
-          </span>
-        ) : null}
-        <span className={styles.summaryLabel}>{label}</span>
-      </div>
-      <div className={styles.summaryValue}>{value}</div>
     </div>
   );
 }

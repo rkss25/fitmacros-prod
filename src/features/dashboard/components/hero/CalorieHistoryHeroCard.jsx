@@ -13,7 +13,14 @@ import {
 
 import Card from '../../../../components/ui/Card';
 import ChartMetricFooter from '../../../../components/ui/ChartMetricFooter';
-import { CHART_Y_AXIS_TICK_COUNT } from '../../../../components/ui/chartAxisConfig';
+import {
+  CHART_CURSOR_STROKE,
+  CHART_DEFAULT_MARGIN,
+  CHART_GRID_STROKE,
+  CHART_Y_AXIS_TICK_COUNT,
+  chartAxisTickStyle,
+  chartXAxisTickStyle,
+} from '../../../../components/ui/chartMetricConfig';
 import { toIsoDayKey } from '../../../../lib/utils/date';
 import {
   buildLocalLastSevenDayKeys,
@@ -119,7 +126,7 @@ export default function CalorieHistoryHeroCard({
           <AreaChart
             key={animationKey}
             data={days}
-            margin={{ top: 8, right: 16, left: -30, bottom: 0 }}
+            margin={CHART_DEFAULT_MARGIN}
           >
             <defs>
               <linearGradient id={`calorie-trend-${animationKey}`} x1="0" y1="0" x2="0" y2="1">
@@ -129,7 +136,7 @@ export default function CalorieHistoryHeroCard({
             </defs>
             <CartesianGrid
               vertical={false}
-              stroke="color-mix(in srgb, var(--text) 7%, transparent)"
+              stroke={CHART_GRID_STROKE}
             />
             <XAxis
               dataKey="label"
@@ -137,14 +144,14 @@ export default function CalorieHistoryHeroCard({
               tickLine={false}
               interval={0}
               padding={{ right: 12 }}
-              tick={{ fontSize: 9, fontWeight: 500, fill: 'var(--text-muted)', fontFamily: 'inherit' }}
+              tick={chartXAxisTickStyle}
             />
             <YAxis
               axisLine={false}
               tickLine={false}
               domain={[0, yMax]}
               tickCount={CHART_Y_AXIS_TICK_COUNT}
-              tick={{ fontSize: 9, fill: 'var(--text-muted)', fontFamily: 'inherit' }}
+              tick={chartAxisTickStyle}
             />
             {targetKcal > 0 ? (
               <ReferenceLine
@@ -156,7 +163,7 @@ export default function CalorieHistoryHeroCard({
             ) : null}
             <Tooltip
               content={<HistoryTooltip />}
-              cursor={{ stroke: 'color-mix(in srgb, var(--text) 15%, transparent)', strokeWidth: 1 }}
+              cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }}
             />
             <Area
               type="monotone"
@@ -175,20 +182,10 @@ export default function CalorieHistoryHeroCard({
       </div>
 
       <ChartMetricFooter
-        surface="muted"
         items={[
           { key: 'daily-average', label: 'Daily Avg.', value: dailyAverage || '—', unit: dailyAverage ? 'kcal' : '' },
-          targetKcal > 0
-            ? { key: 'target', label: 'Target', value: Math.round(targetKcal), unit: 'kcal' }
-            : { key: 'target', label: 'Target', value: '—' },
-          {
-            key: 'streak',
-            label: 'Streak',
-            value: streak,
-            unit: 'day',
-            icon: appIcons.dashboard.eaten,
-            iconColor: CALORIES_TREND_COLOR,
-          },
+          { key: 'target', label: 'Target', value: targetKcal > 0 ? Math.round(targetKcal) : '—', unit: targetKcal > 0 ? 'kcal' : '' },
+          { key: 'streak', label: 'Streak', value: streak, unit: 'day', icon: appIcons.dashboard.eaten, iconColor: CALORIES_TREND_COLOR },
         ]}
       />
     </Card>

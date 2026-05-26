@@ -5,85 +5,75 @@
 }
 
 .item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px 9px;
-  border-radius: var(--radius-md);
+  display: grid;
+  align-content: center;
+  gap: 2px;
   min-width: 0;
-}
-
-.item[data-surface='muted'] {
-  background: color-mix(in srgb, var(--text) 5%, transparent);
-}
-
-.item[data-surface='entry'] {
+  min-height: 45px;
+  padding: 7px 8px;
+  border-radius: var(--radius-app-row, var(--radius-lg));
   background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
 }
 
-.labelRow {
+.labelRow,
+.valueRow {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
   min-width: 0;
 }
 
-.label {
-  font-size: var(--chart-type-label-size);
-  line-height: var(--line-height-tight);
-  color: var(--chart-type-label-color);
-  text-transform: none;
-}
-
-.item[data-surface='muted'] .label {
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-mini-card-label);
-}
-
-.item[data-surface='entry'] .label {
-  font-weight: var(--chart-type-label-weight);
-  letter-spacing: var(--type-tracking-mini-card-label);
+.labelRow {
+  gap: 5px;
 }
 
 .valueRow {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
+  gap: 3px;
+}
+
+.label {
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--chart-type-label-size);
+  line-height: 1.15;
+  font-weight: var(--font-weight-medium);
+  color: var(--chart-type-muted-color);
 }
 
 .value {
-  font-size: var(--chart-type-value-size);
-  line-height: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--chart-type-footer-value-size);
+  line-height: 1.1;
   font-weight: var(--chart-type-value-weight);
-  color: var(--hero-value-color, var(--chart-type-value-color));
-  letter-spacing: -0.01em;
+  color: var(--chart-type-title-color);
 }
 
 .unit {
+  flex-shrink: 0;
   font-size: var(--chart-type-badge-size);
   line-height: 1;
   font-weight: var(--font-weight-medium);
   color: var(--chart-type-muted-color);
 }
 
-.legendDot,
-.iconWrap {
-  flex-shrink: 0;
-}
-
-.legendDot {
+.dot {
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: var(--chart-metric-footer-dot-color, var(--text-muted));
+  background: var(--chart-footer-marker-color, var(--text-muted));
+  flex: 0 0 6px;
 }
 
 .iconWrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  width: 12px;
+  height: 12px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--chart-footer-marker-color, var(--text-muted));
   line-height: 0;
-  color: var(--chart-metric-footer-icon-color, var(--text-muted));
-  transform: translateY(-0.5px);
+  flex: 0 0 12px;
 }

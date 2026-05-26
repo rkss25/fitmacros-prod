@@ -17,11 +17,6 @@
 .context { display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap; font-size: var(--type-size-micro); line-height:1.3; color:var(--text-muted); }
 .dividerDot { color:var(--text-soft); }
 .summaryGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(108px,1fr)); gap:8px; }
-.summaryStat { display:grid; gap:4px; padding:9px 10px; border-radius:var(--radius-lg); border:1px solid var(--divider); background:color-mix(in srgb,var(--surface) 96%,transparent); min-width:0; }
-.summaryStatLabelRow { display:inline-flex; align-items:center; gap:5px; min-width:0; }
-.summaryIcon { display:inline-flex; align-items:center; justify-content:center; color:var(--text-soft); flex-shrink:0; }
-.summaryLabel { font-size: var(--type-size-micro); font-weight:700; line-height:1.2; text-transform:uppercase; letter-spacing:.04em; color:var(--text-soft); }
-.summaryValue { font-size: var(--type-size-label); font-weight:800; line-height:1.2; color:var(--text); }
 .detailButton {
   min-height: 34px;
   padding: 0 14px;

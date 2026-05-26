@@ -1,10 +1,6 @@
 import styles from './ChartMetricFooter.module.css';
 
-export default function ChartMetricFooter({
-  items = [],
-  surface = 'muted',
-  className = '',
-}) {
+export default function ChartMetricFooter({ items = [], className = '' }) {
   const safeItems = Array.isArray(items) ? items.filter(Boolean) : [];
 
   if (!safeItems.length) {
@@ -12,45 +8,47 @@ export default function ChartMetricFooter({
   }
 
   return (
-    <div className={[styles.grid, className].filter(Boolean).join(' ')} data-surface={surface}>
+    <div className={[styles.grid, className].filter(Boolean).join(' ')}>
       {safeItems.map((item) => (
         <ChartMetricFooterItem
           key={item.key || item.label}
-          surface={surface}
-          {...item}
+          label={item.label}
+          value={item.value}
+          unit={item.unit}
+          dotColor={item.dotColor}
+          icon={item.icon}
+          iconColor={item.iconColor}
         />
       ))}
     </div>
   );
 }
 
-function ChartMetricFooterItem({
+export function ChartMetricFooterItem({
   label,
   value,
   unit = '',
   dotColor = '',
   icon: Icon,
   iconColor = '',
-  surface = 'muted',
 }) {
   const hasUnit = Boolean(unit) && value !== '—';
 
   return (
-    <div className={styles.item} data-surface={surface}>
+    <div className={styles.item}>
       <div className={styles.labelRow}>
         {Icon ? (
           <span
             className={styles.iconWrap}
-            style={iconColor ? { '--chart-metric-footer-icon-color': iconColor } : undefined}
+            style={iconColor ? { '--chart-footer-marker-color': iconColor } : undefined}
             aria-hidden="true"
           >
             <Icon size={11} strokeWidth={2} />
           </span>
-        ) : null}
-        {dotColor ? (
+        ) : dotColor ? (
           <span
-            className={styles.legendDot}
-            style={{ '--chart-metric-footer-dot-color': dotColor }}
+            className={styles.dot}
+            style={{ '--chart-footer-marker-color': dotColor }}
             aria-hidden="true"
           />
         ) : null}

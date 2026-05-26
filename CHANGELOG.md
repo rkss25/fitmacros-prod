@@ -1,35 +1,3 @@
-## REDESIGN-HARDENING-27 — shared UI cleanup after completed-screen audit
-**Date:** 2026-05-26  
-**Type:** shared UI hardening / cleanup / no-visual-drift refactor
-
-### Changed
-- Hardened `OverviewSection` so overview mini-card icons use the shared accent default instead of accepting screen-level data-color overrides.
-- Fixed Meals and History `Avg Calories` overview icons by removing the local calorie-color override.
-- Added shared `ChartMetricFooter` and moved duplicated chart footer mini-label cards out of Today/Insights screen files while preserving the approved footer card presentation.
-- Added shared chart-axis constants so repeated chart y-axis behavior is owned centrally and uses the approved four-tick rhythm.
-- Added shared `CountPill` and migrated section count pills/guidance count pills/history day count pills away from duplicated local pill CSS.
-- Kept Insights chart footer mini-label cards intact while removing only the top-right Insights chart header status pills.
-- Fixed More accent picker visibility without reordering accent options: the fixed-order strip now opens to the three-color window that contains the selected accent.
-- Removed stale `TodayGuidanceCard.module.css`, which duplicated the shared `GuidanceSummaryCard` styles but was no longer imported.
-
-### Why
-- The Meals `Avg Calories` icon exposed that shared components still allowed screen-specific styling escape hatches that could override approved shared UI behavior.
-- Footer mini-label cards and count/status pills were repeated across multiple screens, making later changes easy to misunderstand or apply inconsistently.
-- Cleanup needed to move reusable UI ownership into `src/components/ui` without changing approved completed-screen visuals.
-
-### Scope
-- Shared UI primitives, overview icon contract, chart footer primitives, chart axis constants, count pill primitive, More accent picker positioning, stale CSS cleanup, docs, and validation only.
-- No nutrition calculations, Firestore logic, auth, billing, ads, analytics, routing, or approved screen layout redesign changed.
-
-### Validation
-- `npm ci --no-audit --prefer-offline` passed.
-- `npm run lint` passed.
-- `npm run test -- src/features/insights/InsightsScreen.test.jsx src/features/dashboard/DashboardScreen.test.jsx src/features/history/HistoryScreen.test.jsx src/components/ui/EngineSmartInsightsList.test.jsx src/components/ui/AnalysisStateChip.test.jsx` passed.
-- `npm run build` passed.
-- `rm -rf dist && node ./scripts/check-generated-artifacts.mjs` passed.
-- `npm run lint:typography` passed.
-- `npm run lint:typography:contrast` passed.
-
 ## REDESIGN-HARDENING-26 — accent picker fix, shared analysis/highlights, insights chart cleanup
 **Date:** 2026-05-25  
 **Type:** deploy cleanup / shared UI correction / insights alignment
@@ -1518,3 +1486,29 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Migrated Quick Log Recent and Templates sections to the same shared section-card shell and added visible future-ready Favorites and System sections without adding fake data or business logic.
 - Extracted Onboarding choice cards into a reusable `ChoiceCard` primitive while preserving the existing onboarding visual design.
 - No store, domain, Firebase, auth, Today engine, Recharts, or onboarding flow behavior was changed.
+
+## SHARED-UI-HARDENING-29 — completed-screen shared UI cleanup
+**Date:** 2026-05-26
+**Type:** shared UI hardening / cleanup / no-redesign refactor
+
+### Changed
+- Hardened `OverviewSection` so overview cards own their dropdown behavior and overview mini-card icons use the shared accent default instead of screen-level data colors.
+- Removed Meals and History `Avg Calories` icon color overrides.
+- Extracted chart footer mini-label cards into shared `ChartMetricFooter`.
+- Centralized common chart axis/tick/grid/cursor config in shared chart metric config.
+- Removed Insights chart header status pills while preserving footer mini-label cards.
+- Extracted repeated count pills into shared `CountPill` and wired the main completed-screen usages.
+- Extracted composer/editor/settings section-card styling into shared `ComposerSectionCard`.
+- Extracted profile form subsection cards into shared `FormSubsectionCard`.
+- Extracted simulator summary stat cards into shared `SummaryStatCard`.
+- Fixed More > Accent so the accent list keeps fixed order while opening the local accent strip to the selected 3-color window.
+- Deleted stale CSS modules that had no active imports after the shared UI migrations.
+
+### Why
+- Completed screens were visually approved, but some repeated UI primitives still lived inside feature files or exposed screen-specific styling escape hatches.
+- The Meals/History Avg Calories color bug proved overview icon color needed to be enforced by shared UI rather than screen config.
+
+### Scope
+- Shared UI ownership and cleanup only.
+- No nutrition math, auth, onboarding flow, Firebase, billing, ads, analytics, routing, or save behavior changed.
+- No intentional approved-UI appearance changes except the requested overview accent-icon correction.

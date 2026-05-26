@@ -8,43 +8,14 @@
   gap: 12px;
 }
 
-.sectionCard {
-  display: grid;
-  gap: 14px;
-  padding: 16px;
-  border-radius: var(--radius-md);
-  --composer-summary-card-surface: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
-  --macro-split-donut-center-surface: var(--composer-summary-card-surface);
-  background: var(--composer-summary-card-surface);
-}
 
 .adjustmentSectionCard {
   padding-block: 14px;
   gap: 10px;
 }
 
-.sectionHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
 
-.sectionTitleWrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  color: var(--text-primary);
-  font-size: 14px;
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-semibold);
-}
 
-.sectionTitleWrap svg {
-  color: var(--accent);
-  flex-shrink: 0;
-}
 
 .sectionDescription {
   margin: -5px 0 0;
@@ -177,7 +148,5 @@
     grid-template-columns: 1fr;
   }
 
-  .sectionCard {
-    padding: 14px;
-  }
+  
 }

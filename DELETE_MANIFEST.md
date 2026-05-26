@@ -82,3 +82,15 @@ Reason:
 - History results scroll containment now lives in `src/features/history/HistoryScreen.module.css`.
 - Expanded entries use shared `FoodEntryRow` and shared log-section food row classes.
 - Repository search confirmed no remaining source references to the removed global class names.
+
+## Shared UI hardening cleanup — 2026-05-26
+
+The following stale CSS modules were removed after repository-wide import/search verification confirmed they had no active consumers:
+
+- `src/features/insights/components/InsightsTrendMetricCards.module.css`
+- `src/features/dashboard/components/TodayGuidanceCard.module.css`
+
+Reason:
+
+- Insights chart footer mini-label cards now use `src/components/ui/ChartMetricFooter.jsx` and chart constants from `src/components/ui/chartMetricConfig.js`.
+- Today guidance uses `src/components/ui/GuidanceSummaryCard.jsx`; the local Today stylesheet was no longer imported.

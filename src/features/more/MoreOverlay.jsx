@@ -36,20 +36,16 @@ const accentOptions = Object.freeze([
   { key: 'green', label: 'Green' },
   { key: 'blue', label: 'Blue' },
   { key: 'pink', label: 'Pink' },
-  { key: 'breakfast', label: 'Breakfast' },
-  { key: 'lunch', label: 'Lunch' },
-  { key: 'dinner', label: 'Dinner' },
+  { key: 'breakfast', label: 'Violet' },
+  { key: 'dinner', label: 'Orange' },
+  { key: 'lunch', label: 'Sky blue' },
 ]);
 
-function getAccentWindowStartIndex(options, selectedAccent, visibleCount = 3) {
+function getSelectedAccentWindowStart(options, selectedAccent, visibleCount = 3) {
   const safeOptions = Array.isArray(options) ? options : [];
   const selectedIndex = safeOptions.findIndex((option) => option.key === selectedAccent);
-
-  if (selectedIndex < visibleCount) {
-    return 0;
-  }
-
-  return Math.min(selectedIndex - visibleCount + 1, Math.max(0, safeOptions.length - visibleCount));
+  if (selectedIndex < 0) return 0;
+  return Math.min(Math.max(selectedIndex - visibleCount + 1, 0), Math.max(safeOptions.length - visibleCount, 0));
 }
 
 function getInitials(value = '') {
@@ -113,10 +109,6 @@ export default function MoreOverlay() {
   const avatarUrl = String(savedProfile?.photoURL || profileRecord?.photoURL || user?.photoURL || '').trim();
   const initials = getInitials(profileName || 'fitmacros');
   const greeting = profileName ? `Hi ${profileName}!` : 'Hi!';
-  const accentWindowStartIndex = useMemo(
-    () => getAccentWindowStartIndex(accentOptions, accent),
-    [accent]
-  );
 
   const updateScrollHint = useCallback(() => {
     const node = scrollBodyRef.current;
@@ -164,6 +156,20 @@ export default function MoreOverlay() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [closeMoreOverlay, open]);
 
+
+  useEffect(() => {
+    if (!open) return;
+    const node = accentOptionsRef.current;
+    if (!node) return;
+
+    const startIndex = getSelectedAccentWindowStart(accentOptions, accent, 3);
+    const optionWidth = Number.parseFloat(
+      window.getComputedStyle(node).getPropertyValue('--more-preference-option-size')
+    ) || 28;
+    const gap = Number.parseFloat(window.getComputedStyle(node).columnGap || window.getComputedStyle(node).gap) || 8;
+    node.scrollLeft = startIndex * (optionWidth + gap);
+  }, [accent, open]);
+
   useEffect(() => {
     if (!open) return undefined;
 
@@ -188,27 +194,6 @@ export default function MoreOverlay() {
       resizeObserver?.disconnect();
     };
   }, [open, updateScrollHint]);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const node = accentOptionsRef.current;
-    if (!node) return;
-
-    const options = Array.from(node.querySelectorAll('[data-accent-option]'));
-    const firstOption = options[0];
-    const secondOption = options[1];
-    const firstRect = firstOption?.getBoundingClientRect();
-    const secondRect = secondOption?.getBoundingClientRect();
-
-    if (!firstRect) return;
-
-    const step = secondRect
-      ? Math.max(0, secondRect.left - firstRect.left)
-      : firstRect.width;
-
-    node.scrollLeft = accentWindowStartIndex * step;
-  }, [accentWindowStartIndex, open]);
 
   if (!open) {
     return null;

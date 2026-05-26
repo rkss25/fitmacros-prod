@@ -70,7 +70,7 @@ export default function HistoryResultsDayCard({
         <div className={styles.headerContent}>
           <div className={styles.titleRow}>
             <span className={styles.dateText}>{formatHistoryDayHeaderDate(dayId)}</span>
-            <CountPill>
+            <CountPill className={styles.countPill}>
               {entryCount} item{entryCount === 1 ? '' : 's'}
             </CountPill>
           </div>

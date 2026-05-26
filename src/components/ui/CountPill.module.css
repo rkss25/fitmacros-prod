@@ -1,22 +1,14 @@
 .pill {
-  min-height: 20px;
   display: inline-flex;
   align-items: center;
-  border: none;
-  border-radius: var(--radius-pill);
+  justify-content: center;
+  min-height: 22px;
   padding: 0 8px;
-  background: color-mix(in srgb, var(--surface-alt) 82%, transparent);
-  font-weight: var(--type-weight-app-guidance-badge);
-}
-
-.pill[data-variant='section'] {
-  color: var(--text-muted-ui);
-  font-size: var(--type-size-micro);
-  line-height: var(--type-line-height-app-guidance-badge);
-}
-
-.pill[data-variant='guidance'] {
-  color: var(--guidance-type-meta-color);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  color: var(--accent-strong, var(--accent));
   font-size: var(--type-size-app-guidance-badge);
   line-height: var(--type-line-height-app-guidance-badge);
+  font-weight: var(--type-weight-app-guidance-badge);
+  white-space: nowrap;
 }

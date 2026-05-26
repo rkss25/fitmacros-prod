@@ -11,7 +11,12 @@ import {
 
 import Card from '../../../components/ui/Card';
 import ChartMetricFooter from '../../../components/ui/ChartMetricFooter';
-import { PERCENT_CHART_Y_AXIS_TICKS } from '../../../components/ui/chartAxisConfig';
+import {
+  CHART_CURSOR_STROKE,
+  CHART_DEFAULT_MARGIN,
+  CHART_GRID_STROKE,
+  CHART_PERCENT_TICKS,
+} from '../../../components/ui/chartMetricConfig';
 import { DASHBOARD_CHART_COLORS } from '../../dashboard/lib/chartTheme';
 import {
   buildEngineConsistencyAdherenceMetrics,
@@ -22,7 +27,7 @@ import {
   getHeroTitleIcon,
   HERO_CHART_FRAME_HEIGHT,
 } from '../../dashboard/components/hero/heroCardPrimitives';
-import styles from './InsightsTrendMetricCards.module.css';
+import styles from '../../dashboard/components/hero/DashboardHeroCards.module.css';
 
 const MacroAdherenceTitleIcon = getHeroTitleIcon('Macro Adherence');
 const ConsistencyTitleIcon = getHeroTitleIcon('Calorie Trend');
@@ -71,7 +76,7 @@ export function MacroAdherenceCard({ rangeDays = [], activeTarget = null, animat
   }, [chartData]);
 
   return (
-    <Card variant="hero" className={styles.metricCard}>
+    <Card variant="hero" className={styles.heroCard}>
       <div className={styles.headerRow}>
         <div className={styles.titleRow}>
           <span className={styles.titleIcon}>
@@ -83,11 +88,11 @@ export function MacroAdherenceCard({ rangeDays = [], activeTarget = null, animat
 
       <div className={styles.chartWrap}>
         <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
-          <LineChart key={animationKey} data={chartData} margin={{ top: 8, right: 16, left: -30, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="color-mix(in srgb, var(--text) 7%, transparent)" />
+          <LineChart key={animationKey} data={chartData} margin={CHART_DEFAULT_MARGIN}>
+            <CartesianGrid vertical={false} stroke={CHART_GRID_STROKE} />
             <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={<ChartAxisTick />} />
-            <YAxis axisLine={false} tickLine={false} domain={[0, 100]} ticks={PERCENT_CHART_Y_AXIS_TICKS} tick={<ChartAxisTick />} />
-            <Tooltip content={<AdherenceTooltip />} cursor={{ stroke: 'color-mix(in srgb, var(--text) 15%, transparent)', strokeWidth: 1 }} />
+            <YAxis axisLine={false} tickLine={false} domain={[0, 100]} ticks={CHART_PERCENT_TICKS} tick={<ChartAxisTick />} />
+            <Tooltip content={<AdherenceTooltip />} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} />
             <Line type="monotone" dataKey="protein" stroke={DASHBOARD_CHART_COLORS.protein} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: DASHBOARD_CHART_COLORS.protein }} isAnimationActive animationDuration={680} />
             <Line type="monotone" dataKey="carbs" stroke={DASHBOARD_CHART_COLORS.carbs} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: DASHBOARD_CHART_COLORS.carbs }} isAnimationActive animationDuration={680} />
             <Line type="monotone" dataKey="fat" stroke={DASHBOARD_CHART_COLORS.fat} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: DASHBOARD_CHART_COLORS.fat }} isAnimationActive animationDuration={680} />
@@ -96,7 +101,6 @@ export function MacroAdherenceCard({ rangeDays = [], activeTarget = null, animat
       </div>
 
       <ChartMetricFooter
-        surface="entry"
         items={[
           { key: 'protein', label: 'Protein', value: avg.protein, unit: '%', dotColor: DASHBOARD_CHART_COLORS.protein },
           { key: 'carbs', label: 'Carbs', value: avg.carbs, unit: '%', dotColor: DASHBOARD_CHART_COLORS.carbs },
@@ -145,7 +149,7 @@ export function ConsistencyAdherenceCard({ rangeDays = [], activeTarget = null, 
   }, [activeTarget, rangeDays]);
 
   return (
-    <Card variant="hero" className={styles.metricCard}>
+    <Card variant="hero" className={styles.heroCard}>
       <div className={styles.headerRow}>
         <div className={styles.titleRow}>
           <span className={styles.titleIcon}>
@@ -157,11 +161,11 @@ export function ConsistencyAdherenceCard({ rangeDays = [], activeTarget = null, 
 
       <div className={styles.chartWrap}>
         <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
-          <LineChart key={animationKey} data={chartData} margin={{ top: 8, right: 16, left: -30, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="color-mix(in srgb, var(--text) 7%, transparent)" />
+          <LineChart key={animationKey} data={chartData} margin={CHART_DEFAULT_MARGIN}>
+            <CartesianGrid vertical={false} stroke={CHART_GRID_STROKE} />
             <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={<ChartAxisTick />} />
-            <YAxis axisLine={false} tickLine={false} domain={[0, 100]} ticks={PERCENT_CHART_Y_AXIS_TICKS} tick={<ChartAxisTick />} />
-            <Tooltip content={<ConsistencyTooltip />} cursor={{ stroke: 'color-mix(in srgb, var(--text) 15%, transparent)', strokeWidth: 1 }} />
+            <YAxis axisLine={false} tickLine={false} domain={[0, 100]} ticks={CHART_PERCENT_TICKS} tick={<ChartAxisTick />} />
+            <Tooltip content={<ConsistencyTooltip />} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} />
             <Line type="monotone" dataKey="consistency" stroke={INSIGHTS_CONSISTENCY_COLOR} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: INSIGHTS_CONSISTENCY_COLOR }} isAnimationActive animationDuration={680} />
             <Line type="monotone" dataKey="adherence" stroke={INSIGHTS_ADHERENCE_COLOR} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: INSIGHTS_ADHERENCE_COLOR }} isAnimationActive animationDuration={680} />
           </LineChart>
@@ -169,7 +173,6 @@ export function ConsistencyAdherenceCard({ rangeDays = [], activeTarget = null, 
       </div>
 
       <ChartMetricFooter
-        surface="entry"
         items={[
           { key: 'logged', label: 'Logged', value: `${stats.logged}/${stats.total}` },
           { key: 'consistency', label: 'Consistency', value: stats.avgConsistency, unit: '%', dotColor: INSIGHTS_CONSISTENCY_COLOR },

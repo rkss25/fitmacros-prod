@@ -38,6 +38,19 @@
   flex-wrap: wrap;
 }
 
+.countPill {
+  min-height: 20px;
+  display: inline-flex;
+  align-items: center;
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 0 8px;
+  color: var(--guidance-type-meta-color);
+  background: color-mix(in srgb, var(--surface-alt) 82%, transparent);
+  font-size: var(--type-size-app-guidance-badge);
+  line-height: var(--type-line-height-app-guidance-badge);
+  font-weight: var(--type-weight-app-guidance-badge);
+}
 
 .title {
   color: var(--guidance-type-title-color);

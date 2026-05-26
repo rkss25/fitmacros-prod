@@ -1,5 +1,6 @@
 import BottomComposer from '../../../components/ui/BottomComposer';
 import ComposerActionBar from '../../../components/ui/ComposerActionBar';
+import ComposerSectionCard from '../../../components/ui/ComposerSectionCard';
 import MacroSplitPreview from '../../../components/ui/MacroSplitPreview';
 import { appIcons } from '../../../components/ui/appIcons';
 import {
@@ -51,8 +52,7 @@ export default function HistoryAdjustmentEditor({
     >
       <div className={styles.panel}>
         <div className={styles.fields}>
-          <div className={styles.sectionCard}>
-            <SectionHeader icon={appIcons.controls.calendar} title="Logged Day" />
+          <ComposerSectionCard icon={appIcons.controls.calendar} title="Logged Day">
 
             <div className={styles.fieldBlock}>
               <p className={styles.fieldInstruction}>
@@ -74,10 +74,9 @@ export default function HistoryAdjustmentEditor({
                 ))}
               </select>
             </div>
-          </div>
+          </ComposerSectionCard>
 
-          <div className={styles.sectionCard}>
-            <SectionHeader icon={appIcons.composer.macroSplit} title="Macros" />
+          <ComposerSectionCard icon={appIcons.composer.macroSplit} title="Macros">
             <p className={styles.sectionDescription}>
               Enter the totals you actually had for the selected day. fitmacros compares them with your recommended target and creates one adjustment entry.
             </p>
@@ -127,10 +126,9 @@ export default function HistoryAdjustmentEditor({
                 kcal={macroPreviewCalories}
               />
             </div>
-          </div>
+          </ComposerSectionCard>
 
-          <div className={[styles.sectionCard, styles.adjustmentSectionCard].join(' ')}>
-            <SectionHeader icon={appIcons.composer.foodSummary} title="Adjustment Entry" />
+          <ComposerSectionCard icon={appIcons.composer.foodSummary} title="Adjustment Entry" compact className={styles.adjustmentSectionCard}>
             <div className={styles.previewCard}>
               <p className={styles.previewDescription}>
                 This is the difference fitmacros will add to the selected day.
@@ -139,21 +137,10 @@ export default function HistoryAdjustmentEditor({
                 {formatAdjustmentSummary(previewTotals)}
               </div>
             </div>
-          </div>
+          </ComposerSectionCard>
         </div>
       </div>
     </BottomComposer>
-  );
-}
-
-function SectionHeader({ icon: Icon, title }) {
-  return (
-    <div className={styles.sectionHeader}>
-      <div className={styles.sectionTitleWrap}>
-        <Icon size={15} strokeWidth={2.2} />
-        <span>{title}</span>
-      </div>
-    </div>
   );
 }
 

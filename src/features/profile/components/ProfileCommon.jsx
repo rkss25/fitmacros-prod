@@ -37,25 +37,7 @@ export function ProfileSectionCard({
   );
 }
 
-export function ProfileSubsectionCard({
-  title,
-  description = '',
-  children,
-  style = {},
-}) {
-  return (
-    <div className={styles.subsectionCard} style={style}>
-      <div className={styles.subsectionHeader}>
-        <div className={styles.subsectionTitle}>{title}</div>
-        {description ? (
-          <div className={styles.subsectionDescription}>{description}</div>
-        ) : null}
-      </div>
-
-      <div className={styles.subsectionBody}>{children}</div>
-    </div>
-  );
-}
+export { default as ProfileSubsectionCard } from '../../../components/ui/FormSubsectionCard';
 
 export function ProfileControl({
   as = 'input',

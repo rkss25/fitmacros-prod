@@ -1,6 +1,6 @@
 # fitmacros redesign standards
 
-_Last updated: 2026-05-26_
+_Last updated: 2026-05-22_
 
 ## Purpose
 
@@ -311,12 +311,16 @@ A redesign attempt can fail even if it improves code structure. The History rede
 
 Future redesigns must prove visual continuity by showing how each major screen section maps to completed-screen patterns before implementation. If a screen introduces a visibly different rhythm, density, card language, or row system, it must be considered a design-standard failure unless explicitly approved.
 
+## Shared UI hardening standard — 2026-05-26
 
-## Shared UI hardening rules added 2026-05-26
+The following shared ownership rules are now enforced for completed-screen cleanup:
 
-- Completed-screen overview sections must use `OverviewSection`; overview utility icons use the shared accent default. Macro/data colors stay reserved for actual data legends, charts, macro splits, and meal/category-specific meaning.
-- Chart footer mini-label cards must use `ChartMetricFooter`. Do not recreate footer chip CSS inside chart screens.
-- Chart y-axis tick rhythm must use shared chart-axis config. Do not add one-off `tickCount` values for completed-screen charts unless the chart type has a documented product reason.
-- Repeated count pills must use `CountPill`; local `.countPill` styles should not be recreated in screen CSS.
-- More accent picker options must preserve fixed source order. Visibility of the selected accent belongs to the accent strip scroll position, not option reordering or whole-panel auto-scroll.
-- Stale local CSS that duplicates a shared component must be removed once no imports remain.
+- Overview cards must use `OverviewSection` and must be collapsible/dropdown sections.
+- Overview mini-card icons are accent-colored by shared UI. Screen-specific `iconTone`/macro/calorie overrides must not be passed through overview item config.
+- Chart footer mini-label cards must use `ChartMetricFooter`; chart header status pills must not be confused with footer mini-label cards.
+- Shared chart axis, grid, cursor, and tick-count constants belong in `chartMetricConfig`.
+- Count labels that behave like section/count pills should use `CountPill` instead of local pill markup.
+- Composer/editor/settings subsections should use `ComposerSectionCard` instead of repeating local `sectionCard` / `sectionHeader` CSS.
+- Form subsection cards should use `FormSubsectionCard` instead of feature-local copies.
+- Summary stat cards that are reusable outside one screen should use shared UI primitives.
+- Approved screen appearance must be preserved during these migrations unless a specific visual correction is requested.

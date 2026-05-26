@@ -9,7 +9,6 @@ export default function MiniStatCard({
   icon: Icon,
   label,
   value,
-  iconTone = 'default',
   className = '',
   style = {},
 }) {
@@ -21,8 +20,8 @@ export default function MiniStatCard({
     <div className={rootClassName} style={style} title={getMetricLabel(label, value)}>
       <div className={styles.labelRow}>
         {Icon ? (
-          <span className={styles.iconWrap} data-tone={iconTone}>
-            <Icon size={12} strokeWidth={2.45} />
+          <span className={styles.iconWrap}>
+            <Icon size={13} strokeWidth={2.85} />
           </span>
         ) : null}
         <span className={styles.label}>{label}</span>

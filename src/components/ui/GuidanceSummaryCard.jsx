@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 
 import Card from './Card';
 import IconButton from './IconButton';
-import CountPill from './CountPill';
 import AnalysisStateChip from './AnalysisStateChip';
+import CountPill from './CountPill';
 import { appIcons } from './appIcons';
 
 import styles from './GuidanceSummaryCard.module.css';
@@ -27,8 +27,8 @@ export default function GuidanceSummaryCard({
   const [expanded, setExpanded] = useState(defaultExpanded);
   const summary = safeInsights[0] || null;
   const title = summary?.title || emptyTitle;
-  const statusLabel = formatStatusLabel(summary?.statusLabel) || getDerivedStatusLabel(summary, safeInsights);
-  const statusTone = summary?.tone || getDerivedStatusTone(statusLabel) || 'info';
+  const statusLabel = formatStatusLabel(summary?.statusLabel) || deriveStatusLabel(summary, safeInsights);
+  const statusTone = summary?.tone || deriveStatusTone(statusLabel);
   const detailLines = useMemo(
     () => buildDetailLines(safeInsights),
     [safeInsights]
@@ -56,7 +56,7 @@ export default function GuidanceSummaryCard({
                   borderless
                 />
               ) : null}
-              {canExpand ? <CountPill variant="guidance">{detailCountLabel}</CountPill> : null}
+              {canExpand ? <CountPill className={styles.countPill}>{detailCountLabel}</CountPill> : null}
             </div>
           ) : null}
           <div className={styles.title}>{title}</div>
@@ -93,6 +93,26 @@ export default function GuidanceSummaryCard({
   );
 }
 
+
+function deriveStatusLabel(summary, insights) {
+  if (!summary && !insights.length) return 'No data';
+  const tone = String(summary?.tone || '').toLowerCase();
+  if (['success', 'positive', 'good', 'on-track', 'on track'].includes(tone)) return 'Good';
+  if (['warning', 'caution'].includes(tone)) return 'Caution';
+  if (['danger', 'poor', 'critical'].includes(tone)) return 'Poor';
+  if (insights.length) return 'Good';
+  return 'No data';
+}
+
+function deriveStatusTone(label) {
+  const normalized = String(label || '').toLowerCase();
+  if (normalized === 'good' || normalized === 'on track') return 'success';
+  if (normalized === 'caution') return 'warning';
+  if (normalized === 'poor') return 'danger';
+  if (normalized === 'no data') return 'neutral';
+  return 'info';
+}
+
 function formatStatusLabel(label) {
   const normalized = String(label || '').trim();
 
@@ -114,34 +134,4 @@ function buildDetailLines(insights) {
       description: item.description || '',
     }))
     .filter((item) => item.description);
-}
-
-
-function getDerivedStatusLabel(summary, insights = []) {
-  if (!summary && !insights.length) {
-    return 'No data';
-  }
-
-  const tones = insights.map((item) => String(item?.tone || '').toLowerCase());
-  if (tones.includes('warning')) {
-    return 'Caution';
-  }
-
-  if (tones.includes('negative')) {
-    return 'Poor';
-  }
-
-  if (tones.includes('positive')) {
-    return 'Good';
-  }
-
-  return 'Info';
-}
-
-function getDerivedStatusTone(label) {
-  const normalized = String(label || '').toLowerCase();
-  if (normalized === 'good') return 'positive';
-  if (normalized === 'caution' || normalized === 'poor') return 'warning';
-  if (normalized === 'no data') return 'neutral';
-  return 'info';
 }

@@ -2,6 +2,7 @@ import { appIcons } from './appIcons';
 
 import CheckboxField from './CheckboxField';
 import ComposerActionBar from './ComposerActionBar';
+import ComposerSectionCard from './ComposerSectionCard';
 import ComposerFoodSummary from './ComposerFoodSummary';
 import {
   sharedSelectControlClassName,
@@ -56,8 +57,7 @@ export default function MealComposerForm({
           macroSubtitle={`${recommendedCalories} kcal from entered macros`}
         />
 
-        <div className={styles.sectionCard}>
-          <SectionHeader icon={appIcons.composer.foodSummary} title="Details" />
+        <ComposerSectionCard icon={appIcons.composer.foodSummary} title="Details">
 
           <FieldBlock label="Name">
             <input
@@ -101,10 +101,9 @@ export default function MealComposerForm({
               />
             </FieldBlock>
           </div>
-        </div>
+        </ComposerSectionCard>
 
-        <div className={styles.sectionCard}>
-          <SectionHeader icon={appIcons.composer.macroSplit} title="Macros" />
+        <ComposerSectionCard icon={appIcons.composer.macroSplit} title="Macros">
 
           <div className={styles.twoColumn}>
             <FieldBlock label="Protein">
@@ -157,9 +156,9 @@ export default function MealComposerForm({
               />
             </FieldBlock>
           </div>
-        </div>
+        </ComposerSectionCard>
 
-        <div className={[styles.sectionCard, styles.metaSectionCard].join(' ')}>
+        <ComposerSectionCard compact className={styles.metaSectionCard}>
           <div className={styles.metaRowGrid}>
             <div className={styles.metaLeftCell}>
               {showSaveAsTemplate ? (
@@ -187,7 +186,7 @@ export default function MealComposerForm({
               <span className={styles.recommendedText}>Recommended: {recommendedCalories}kcal</span>
             </div>
           </div>
-        </div>
+        </ComposerSectionCard>
       </div>
 
       {showActionBar ? (
@@ -206,17 +205,6 @@ export default function MealComposerForm({
   );
 }
 
-
-function SectionHeader({ icon: Icon, title }) {
-  return (
-    <div className={styles.sectionHeader}>
-      <div className={styles.sectionTitleWrap}>
-        <Icon size={15} strokeWidth={2.2} />
-        <span>{title}</span>
-      </div>
-    </div>
-  );
-}
 
 function FieldBlock({ label, children }) {
   return (

@@ -2,6 +2,7 @@
 import CheckboxField from '../../../components/ui/CheckboxField';
 import CompactDayOfWeekSelector from '../../../components/ui/CompactDayOfWeekSelector';
 import ComposerFoodSummary from '../../../components/ui/ComposerFoodSummary';
+import ComposerSectionCard from '../../../components/ui/ComposerSectionCard';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
 import { appIcons } from '../../../components/ui/appIcons';
 import { getTodayKey } from '../../../lib/utils/date';
@@ -46,13 +47,7 @@ export default function RecurringTemplateSettingsCard({
         macroSubtitle={`${Number(template.kcal || 0)} kcal from this saved food`}
       />
 
-      <div className={styles.sectionCard}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionTitleWrap}>
-            <AutoLogIcon size={15} strokeWidth={2.2} />
-            <span>Status</span>
-          </div>
-        </div>
+      <ComposerSectionCard icon={AutoLogIcon} title="Status">
 
         <div className={styles.controlsRow}>
           <CheckboxField
@@ -100,15 +95,9 @@ export default function RecurringTemplateSettingsCard({
             </button>
           </div>
         </div>
-      </div>
+      </ComposerSectionCard>
 
-      <div className={styles.sectionCard}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionTitleWrap}>
-            <appIcons.controls.calendar size={15} strokeWidth={2.2} />
-            <span>Schedule</span>
-          </div>
-        </div>
+      <ComposerSectionCard icon={appIcons.controls.calendar} title="Schedule">
 
         <div className={styles.fieldBlock}>
           <label className={styles.fieldLabel}>Days of Week</label>
@@ -146,7 +135,7 @@ export default function RecurringTemplateSettingsCard({
             />
           </FieldBlock>
         </div>
-      </div>
+      </ComposerSectionCard>
     </div>
   );
 }

@@ -17,7 +17,6 @@ export default function EngineSmartInsightsList({
   openFirstItem = false,
   grouped = false,
   defaultExpanded = false,
-  groupedIcon = appIcons.dashboard.guidance,
 }) {
   const safeInsights = useMemo(() => (Array.isArray(insights) ? insights : []), [insights]);
   const defaultOpenIds = useMemo(() => {
@@ -52,7 +51,6 @@ export default function EngineSmartInsightsList({
         collapseLabel="Collapse analysis"
         detailsLabel="Analysis details"
         defaultExpanded={defaultExpanded}
-        icon={groupedIcon}
       />
     );
   }
@@ -68,7 +66,6 @@ export default function EngineSmartInsightsList({
             collapseLabel="Collapse analysis"
             detailsLabel="Analysis details"
             defaultExpanded={defaultExpanded}
-            icon={groupedIcon}
           />
         ) : (
           <div className={styles.list}>
