@@ -21,6 +21,7 @@ import {
   getHeroTitleIcon,
   getLoggingStreak,
   HERO_CHART_FRAME_HEIGHT,
+  HERO_CHART_NO_FOOTER_FRAME_HEIGHT,
 } from './heroCardPrimitives';
 import { DASHBOARD_CHART_COLORS } from '../../lib/chartTheme';
 import chartStyles from '../../../../components/ui/ChartMetricCard.module.css';
@@ -70,6 +71,7 @@ export default function CalorieHistoryHeroCard({
   targetKcal = 0,
   animationKey = 0,
   mode = 'week', // 'week' = fixed 7-day window (Today); 'range' = full historyDays with smart labels (Insights)
+  showFooter = true,
 }) {
   const days = useMemo(
     () => mode === 'range'
@@ -84,6 +86,7 @@ export default function CalorieHistoryHeroCard({
   const onTargetRate = loggedDays ? Math.round((onTargetDays / loggedDays) * 100) : 0;
   const tone = getAdherenceTone(onTargetRate);
   const streak = useMemo(() => getLoggingStreak(historyDays), [historyDays]);
+  const chartHeight = showFooter ? HERO_CHART_FRAME_HEIGHT : HERO_CHART_NO_FOOTER_FRAME_HEIGHT;
 
   const yAxisTicks = useMemo(() => {
     const maxKcal = Math.max(...days.map((day) => day.kcal), targetKcal || 0);
@@ -94,6 +97,7 @@ export default function CalorieHistoryHeroCard({
     <ChartMetricCard
       icon={CalorieTrendTitleIcon}
       title="Calorie Trend"
+      expandedChart={!showFooter}
       toneLabel={loggedDays ? `${onTargetDays}/${loggedDays} on target` : tone.label}
       toneStyle={{
         '--chart-metric-tone-color': tone.color,
@@ -101,7 +105,7 @@ export default function CalorieHistoryHeroCard({
       }}
     >
       <div className={chartStyles.chartWrap}>
-        <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
+        <ResponsiveContainer width="100%" height={chartHeight}>
           <AreaChart
             key={animationKey}
             data={days}
@@ -160,15 +164,17 @@ export default function CalorieHistoryHeroCard({
         </ResponsiveContainer>
       </div>
 
-      <div className={chartStyles.footerGrid}>
-        <FooterChip label="Daily Avg." value={dailyAverage || '—'} unit={dailyAverage ? 'kcal' : ''} />
-        {targetKcal > 0 ? (
-          <FooterChip label="Target" value={Math.round(targetKcal)} unit="kcal" />
-        ) : (
-          <FooterChip label="Target" value="—" unit="" />
-        )}
-        <FooterChip label="Streak" value={streak} unit="day" icon={appIcons.dashboard.eaten} iconColor={CALORIES_TREND_COLOR} />
-      </div>
+      {showFooter ? (
+        <div className={chartStyles.footerGrid}>
+          <FooterChip label="Daily Avg." value={dailyAverage || '—'} unit={dailyAverage ? 'kcal' : ''} />
+          {targetKcal > 0 ? (
+            <FooterChip label="Target" value={Math.round(targetKcal)} unit="kcal" />
+          ) : (
+            <FooterChip label="Target" value="—" unit="" />
+          )}
+          <FooterChip label="Streak" value={streak} unit="day" icon={appIcons.dashboard.eaten} iconColor={CALORIES_TREND_COLOR} />
+        </div>
+      ) : null}
     </ChartMetricCard>
   );
 }

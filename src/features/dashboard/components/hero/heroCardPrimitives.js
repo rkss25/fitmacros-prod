@@ -10,6 +10,7 @@ import { DASHBOARD_CHART_COLORS } from '../../lib/chartTheme';
 import { addDaysToDayKey, getTodayKey, getWeekdayFromDayKey } from '../../../../lib/utils/date';
 
 export const HERO_CHART_FRAME_HEIGHT = 132;
+export const HERO_CHART_NO_FOOTER_FRAME_HEIGHT = 176;
 export const HERO_DONUT_SIZE = 96;
 export const HERO_CARD_HEIGHT = 186;
 export const HERO_EMPTY_TRACK_COLOR = DASHBOARD_CHART_COLORS.emptyTrack;

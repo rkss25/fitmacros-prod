@@ -11,13 +11,14 @@ export default function ChartMetricCard({
   title,
   toneLabel = '',
   toneStyle = {},
+  expandedChart = false,
   children,
   className = '',
 }) {
   return (
     <Card
       variant="hero"
-      className={joinClassNames(styles.card, className)}
+      className={joinClassNames(styles.card, expandedChart ? styles.expandedChart : '', className)}
     >
       <div className={styles.headerRow}>
         <div className={styles.titleRow}>

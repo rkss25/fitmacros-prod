@@ -1,3 +1,27 @@
+## REDESIGN-HARDENING-29 — Insights chart footer cleanup and History overview icon accent
+**Date:** 2026-05-26  
+**Type:** focused polish / shared chart presentation / overview icon correction
+
+### Changed
+- Added a shared expanded-chart variant to `ChartMetricCard` so chart cards can use the full card body when footer mini stats are intentionally hidden.
+- Removed the footer mini-stat rows from all Insights chart cards: Calorie Trend, Macro Trend, Macro Adherence, and Consistency & Adherence.
+- Kept Today chart footer mini stats intact by making footer visibility an explicit chart-card option used only by the Insights trend section.
+- Updated History Overview so the Avg Calories icon uses the shared accent icon color instead of the macro/calorie color override.
+
+### Why
+- Insights already summarizes range status in Highlights and Analysis, so repeated chart footer mini stats added noise and made the charts feel cramped.
+- The chart-footer removal belongs in the shared chart-card path so Insights charts stay visually consistent without one-off CSS hacks.
+- History Overview should match the shared section/header icon standard where overview mini-card icons use the current accent unless they intentionally represent macro/data color.
+
+### Scope
+- Shared chart card presentation, Today/Insights trend chart wiring, Insights adherence chart presentation, History Overview item config, docs, and changelog only.
+- No nutrition calculations, Firestore rules, auth, billing, ads, analytics, route logic, More menu behavior, or unrelated screens changed.
+
+### Validation
+- `npm ci --no-audit --prefer-offline` passed.
+- `npm run lint` passed.
+- Additional validation is recorded in the delivery response for this handoff.
+
 ## REDESIGN-HARDENING-28 — chart axis polish, analysis status chip, and selected accent window
 **Date:** 2026-05-26  
 **Type:** focused polish / shared UI correction / More menu behavior
