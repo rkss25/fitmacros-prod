@@ -70,10 +70,12 @@ If future work needs temporary implementation notes, keep them in the normal ses
 A no-redesign cleanup pass moved repeated completed-screen UI primitives out of screen-specific files and into shared UI ownership:
 
 - Overview cards now use `OverviewSection` as a true dropdown/collapsible section.
-- Overview mini-card icons use the current accent color from the shared mini-card layer; screen-level data-color overrides are blocked for overview items.
+- Overview mini-card icons use the current accent color from the shared overview/mini-card layer; screen-level data-color overrides are blocked for overview items.
 - Chart footer mini-label cards are owned by shared `ChartMetricFooter`.
 - Shared chart-axis rhythm/config lives in `chartMetricConfig`.
 - Shared `CountPill`, `ComposerSectionCard`, `FormSubsectionCard`, and `SummaryStatCard` now own repeated UI primitives that previously existed in feature CSS.
 - More > Accent keeps fixed option order while shifting only the local accent strip so the selected color is visible.
 
 This was a cleanup/refactor pass, not a new visual redesign pass.
+
+- Insights charts use shared four-point y-axis labels with matching horizontal guide lines.

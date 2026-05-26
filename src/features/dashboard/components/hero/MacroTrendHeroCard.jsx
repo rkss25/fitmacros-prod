@@ -10,12 +10,13 @@ import {
 } from 'recharts';
 
 import Card from '../../../../components/ui/Card';
+import ChartHorizontalGuideLines from '../../../../components/ui/ChartHorizontalGuideLines';
 import ChartMetricFooter from '../../../../components/ui/ChartMetricFooter';
 import {
   CHART_CURSOR_STROKE,
   CHART_DEFAULT_MARGIN,
   CHART_GRID_STROKE,
-  CHART_Y_AXIS_TICK_COUNT,
+  buildBalancedChartTicks,
   chartAxisTickStyle,
   chartXAxisTickStyle,
 } from '../../../../components/ui/chartMetricConfig';
@@ -128,6 +129,12 @@ export default function MacroTrendHeroCard({
     };
   }, [data, mode]);
 
+  const yTicks = useMemo(() => {
+    const maxStackedKcal = Math.max(...data.map((row) => (Number(row.protein) || 0) + (Number(row.carbs) || 0) + (Number(row.fat) || 0)));
+    return buildBalancedChartTicks(maxStackedKcal * 1.15, 500);
+  }, [data]);
+  const yMax = yTicks[yTicks.length - 1] || 1500;
+
   const chartIdBase = `macro-trend-${animationKey}`;
 
   return (
@@ -165,8 +172,10 @@ export default function MacroTrendHeroCard({
 
             <CartesianGrid
               vertical={false}
+              horizontal={false}
               stroke={CHART_GRID_STROKE}
             />
+            <ChartHorizontalGuideLines ticks={yTicks} />
             <XAxis
               dataKey="label"
               axisLine={false}
@@ -178,7 +187,8 @@ export default function MacroTrendHeroCard({
             <YAxis
               axisLine={false}
               tickLine={false}
-              tickCount={CHART_Y_AXIS_TICK_COUNT}
+              domain={[0, yMax]}
+              ticks={yTicks}
               tick={chartAxisTickStyle}
             />
             <Tooltip

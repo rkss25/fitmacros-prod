@@ -10,6 +10,7 @@ import {
 } from 'recharts';
 
 import Card from '../../../components/ui/Card';
+import ChartHorizontalGuideLines from '../../../components/ui/ChartHorizontalGuideLines';
 import ChartMetricFooter from '../../../components/ui/ChartMetricFooter';
 import {
   CHART_CURSOR_STROKE,
@@ -89,7 +90,8 @@ export function MacroAdherenceCard({ rangeDays = [], activeTarget = null, animat
       <div className={styles.chartWrap}>
         <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
           <LineChart key={animationKey} data={chartData} margin={CHART_DEFAULT_MARGIN}>
-            <CartesianGrid vertical={false} stroke={CHART_GRID_STROKE} />
+            <CartesianGrid vertical={false} horizontal={false} stroke={CHART_GRID_STROKE} />
+            <ChartHorizontalGuideLines ticks={CHART_PERCENT_TICKS} />
             <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={<ChartAxisTick />} />
             <YAxis axisLine={false} tickLine={false} domain={[0, 100]} ticks={CHART_PERCENT_TICKS} tick={<ChartAxisTick />} />
             <Tooltip content={<AdherenceTooltip />} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} />
@@ -162,7 +164,8 @@ export function ConsistencyAdherenceCard({ rangeDays = [], activeTarget = null, 
       <div className={styles.chartWrap}>
         <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
           <LineChart key={animationKey} data={chartData} margin={CHART_DEFAULT_MARGIN}>
-            <CartesianGrid vertical={false} stroke={CHART_GRID_STROKE} />
+            <CartesianGrid vertical={false} horizontal={false} stroke={CHART_GRID_STROKE} />
+            <ChartHorizontalGuideLines ticks={CHART_PERCENT_TICKS} />
             <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={<ChartAxisTick />} />
             <YAxis axisLine={false} tickLine={false} domain={[0, 100]} ticks={CHART_PERCENT_TICKS} tick={<ChartAxisTick />} />
             <Tooltip content={<ConsistencyTooltip />} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} />

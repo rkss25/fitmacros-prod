@@ -1512,3 +1512,21 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Shared UI ownership and cleanup only.
 - No nutrition math, auth, onboarding flow, Firebase, billing, ads, analytics, routing, or save behavior changed.
 - No intentional approved-UI appearance changes except the requested overview accent-icon correction.
+
+## SHARED-UI-HARDENING-30 — overview accent and chart grid correction
+**Date:** 2026-05-26
+**Type:** shared UI hardening / visual correctness fix
+
+### Changed
+- Fixed shared `OverviewSection` mini-card CSS so overview item icons use the current accent color instead of muted/data colors.
+- Added shared chart horizontal guide-line rendering so each visible y-axis tick has a matching chart line.
+- Replaced loose Recharts `tickCount` behavior with shared explicit four-point y-axis ticks for Calorie Trend and Macro Trend.
+- Applied the same four-point percent tick/grid standard to Macro Adherence and Consistency & Adherence.
+
+### Why
+- The approved overview pattern requires mini-card icons to follow the accent color from shared UI, not feature-local metric colors.
+- The chart axis labels had four levels in some cases, but the grid lines were not reliably matching those levels across chart types.
+
+### Scope
+- Shared overview icon color and shared chart axis/grid presentation only.
+- No nutrition math, auth, onboarding flow, Firebase, billing, ads, analytics, routing, or save behavior changed.

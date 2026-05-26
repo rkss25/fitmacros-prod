@@ -12,12 +12,13 @@ import {
 } from 'recharts';
 
 import Card from '../../../../components/ui/Card';
+import ChartHorizontalGuideLines from '../../../../components/ui/ChartHorizontalGuideLines';
 import ChartMetricFooter from '../../../../components/ui/ChartMetricFooter';
 import {
   CHART_CURSOR_STROKE,
   CHART_DEFAULT_MARGIN,
   CHART_GRID_STROKE,
-  CHART_Y_AXIS_TICK_COUNT,
+  buildBalancedChartTicks,
   chartAxisTickStyle,
   chartXAxisTickStyle,
 } from '../../../../components/ui/chartMetricConfig';
@@ -94,10 +95,11 @@ export default function CalorieHistoryHeroCard({
   const tone = getAdherenceTone(onTargetRate);
   const streak = useMemo(() => getLoggingStreak(historyDays), [historyDays]);
 
-  const yMax = useMemo(() => {
+  const yTicks = useMemo(() => {
     const maxKcal = Math.max(...days.map((day) => day.kcal), targetKcal || 0);
-    return Math.ceil((maxKcal * 1.15) / 100) * 100 || 3000;
+    return buildBalancedChartTicks(maxKcal * 1.15, 300);
   }, [days, targetKcal]);
+  const yMax = yTicks[yTicks.length - 1] || 3000;
 
   return (
     <Card variant="hero" className={styles.heroCard}>
@@ -136,8 +138,10 @@ export default function CalorieHistoryHeroCard({
             </defs>
             <CartesianGrid
               vertical={false}
+              horizontal={false}
               stroke={CHART_GRID_STROKE}
             />
+            <ChartHorizontalGuideLines ticks={yTicks} />
             <XAxis
               dataKey="label"
               axisLine={false}
@@ -150,7 +154,7 @@ export default function CalorieHistoryHeroCard({
               axisLine={false}
               tickLine={false}
               domain={[0, yMax]}
-              tickCount={CHART_Y_AXIS_TICK_COUNT}
+              ticks={yTicks}
               tick={chartAxisTickStyle}
             />
             {targetKcal > 0 ? (

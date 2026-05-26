@@ -316,7 +316,7 @@ Future redesigns must prove visual continuity by showing how each major screen s
 The following shared ownership rules are now enforced for completed-screen cleanup:
 
 - Overview cards must use `OverviewSection` and must be collapsible/dropdown sections.
-- Overview mini-card icons are accent-colored by shared UI. Screen-specific `iconTone`/macro/calorie overrides must not be passed through overview item config.
+- Overview mini-card icons are accent-colored by shared UI. `OverviewSection` must set the mini-card icon color to `var(--accent)`, and screen-specific `iconTone`/macro/calorie overrides must not be passed through overview item config.
 - Chart footer mini-label cards must use `ChartMetricFooter`; chart header status pills must not be confused with footer mini-label cards.
 - Shared chart axis, grid, cursor, and tick-count constants belong in `chartMetricConfig`.
 - Count labels that behave like section/count pills should use `CountPill` instead of local pill markup.
@@ -324,3 +324,5 @@ The following shared ownership rules are now enforced for completed-screen clean
 - Form subsection cards should use `FormSubsectionCard` instead of feature-local copies.
 - Summary stat cards that are reusable outside one screen should use shared UI primitives.
 - Approved screen appearance must be preserved during these migrations unless a specific visual correction is requested.
+
+- Chart y-axis labels and horizontal guide lines must come from the same shared tick list so every visible axis level has a matching guide line. Use four balanced y-axis levels for completed-screen charts unless a chart has a specific approved exception.

@@ -14,3 +14,21 @@ export const chartXAxisTickStyle = Object.freeze({
   ...chartAxisTickStyle,
   fontWeight: 500,
 });
+
+
+export function buildBalancedChartTicks(maxValue, stepSize = 100) {
+  const numericMax = Number(maxValue);
+  const safeStep = Number(stepSize) > 0 ? Number(stepSize) : 100;
+
+  if (!Number.isFinite(numericMax) || numericMax <= 0) {
+    return [0, safeStep, safeStep * 2, safeStep * 3];
+  }
+
+  const balancedMax = Math.max(
+    safeStep * 3,
+    Math.ceil(numericMax / (safeStep * 3)) * safeStep * 3,
+  );
+  const balancedStep = balancedMax / 3;
+
+  return [0, balancedStep, balancedStep * 2, balancedMax].map((tick) => Math.round(tick));
+}
