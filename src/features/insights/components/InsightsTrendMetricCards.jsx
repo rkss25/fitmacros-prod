@@ -18,7 +18,6 @@ import {
 } from '../../../core/engine/indexPublic';
 import {
   buildSmartRangeDays,
-  getAdherenceTone,
   getHeroTitleIcon,
   HERO_CHART_FRAME_HEIGHT,
 } from '../../dashboard/components/hero/heroCardPrimitives';
@@ -70,17 +69,10 @@ export function MacroAdherenceCard({ rangeDays = [], activeTarget = null, animat
     };
   }, [chartData]);
 
-  const tone = getAdherenceTone(avg.overall);
-
   return (
     <ChartMetricCard
       icon={MacroAdherenceTitleIcon}
       title="Macro Adherence"
-      toneLabel={`${avg.overall}% Overall`}
-      toneStyle={{
-        '--chart-metric-tone-color': tone.color,
-        '--chart-metric-tone-background': tone.background,
-      }}
     >
       <div className={chartStyles.chartWrap}>
         <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
@@ -142,17 +134,10 @@ export function ConsistencyAdherenceCard({ rangeDays = [], activeTarget = null, 
     };
   }, [activeTarget, rangeDays]);
 
-  const tone = getAdherenceTone(stats.avgAdherence);
-
   return (
     <ChartMetricCard
       icon={ConsistencyTitleIcon}
       title="Consistency & Adherence"
-      toneLabel={tone.label}
-      toneStyle={{
-        '--chart-metric-tone-color': tone.color,
-        '--chart-metric-tone-background': tone.background,
-      }}
     >
       <div className={chartStyles.chartWrap}>
         <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>

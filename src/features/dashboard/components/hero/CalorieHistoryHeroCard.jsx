@@ -70,6 +70,7 @@ export default function CalorieHistoryHeroCard({
   targetKcal = 0,
   animationKey = 0,
   mode = 'week', // 'week' = fixed 7-day window (Today); 'range' = full historyDays with smart labels (Insights)
+  showHeaderStatus = true,
 }) {
   const days = useMemo(
     () => mode === 'range'
@@ -94,7 +95,7 @@ export default function CalorieHistoryHeroCard({
     <ChartMetricCard
       icon={CalorieTrendTitleIcon}
       title="Calorie Trend"
-      toneLabel={loggedDays ? `${onTargetDays}/${loggedDays} on target` : tone.label}
+      toneLabel={showHeaderStatus ? (loggedDays ? `${onTargetDays}/${loggedDays} on target` : tone.label) : ''}
       toneStyle={{
         '--chart-metric-tone-color': tone.color,
         '--chart-metric-tone-background': tone.background,

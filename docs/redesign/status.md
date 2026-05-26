@@ -56,8 +56,8 @@ The following areas must not be treated as completed redesigned screens:
 - More overlay uses viewport/safe-area placement consistently instead of behaving like a desktop dropdown.
 - Food rows use shared drag-to-reveal behavior and stay within the approved two-row layout.
 - Scroll-down indicator styling is owned by the shared `ScrollDownIndicator`.
-- Shared `OverviewSection` owns overview dropdown behavior and the 4-up/2-up mini-card grid used by Meals and History.
-- Shared `ChartMetricCard` owns the borderless trend-chart shell used by Today and Insights chart cards, with shared four-point vertical axis rhythm.
+- Shared `OverviewSection` owns overview dropdown behavior and the 4-up/2-up mini-card grid used by Meals and History; History Overview Avg Calories now follows the shared accent icon rule.
+- Shared `ChartMetricCard` owns the borderless trend-chart shell used by Today and Insights chart cards, with shared four-point vertical axis rhythm; Insights chart cards keep footer mini label cards but do not show top-right header status pills.
 - Shared `GuidanceSummaryCard` owns Today-style recommendations and grouped Insights Analysis presentation, including the shared status-chip-plus-count summary row.
 - More accent picker keeps its configured swatch order and positions only the horizontal swatch strip so the selected accent is visible inside the three-color window.
 - Lucide icons route through `src/components/ui/appIcons.js`, making icon replacement/deduping easier without screen-level Lucide imports.

@@ -22,7 +22,6 @@ export default function HistoryOverviewCard({ historyInsights = null }) {
           icon: appIcons.history.calories,
           label: 'Avg Calories',
           value: `${averageCalories}kcal`,
-          iconTone: 'kcal',
         },
         {
           key: 'avg-macros',

@@ -29,6 +29,7 @@ export default function InsightsTrendsSection({
           historyDays={rangeDays}
           targetKcal={Number(activeTarget?.kcal || 0)}
           mode="range"
+          showHeaderStatus={false}
         />
       ),
     },

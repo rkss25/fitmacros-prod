@@ -1,3 +1,21 @@
+## REDESIGN-HARDENING-29 — Insights chart header badge correction
+**Date:** 2026-05-26  
+**Type:** focused polish / shared chart presentation correction
+
+### Changed
+- Removed only the top-right header status pills from Insights chart cards, including `4/6 on target`, `71% Overall`, and `Caution`.
+- Kept the footer mini label cards inside each Insights chart, including Calorie Trend, Macro Trend, Macro Adherence, and Consistency & Adherence.
+- Added a small opt-out prop for the shared Calorie Trend card so Today can keep its existing header status while Insights can hide that header badge.
+- Corrected the History Overview Avg Calories icon so it follows the shared accent-colored mini-card icon standard instead of the calorie data color.
+
+### Why
+- The requested removal was for chart header status pills, not the footer mini label cards that provide quick chart summaries.
+- Insights already carries the higher-level status in Analysis, so duplicating a status pill in chart headers adds noise.
+
+### Scope
+- Insights chart header status presentation and History Overview icon tone correction only.
+- No nutrition calculations, footer mini cards, chart axis behavior, More accent behavior, guidance analysis behavior, auth, billing, Firestore, ads, analytics, or route logic changed.
+
 ## REDESIGN-HARDENING-28 — chart axis polish, analysis status chip, and selected accent window
 **Date:** 2026-05-26  
 **Type:** focused polish / shared UI correction / More menu behavior
