@@ -1,3 +1,26 @@
+## FOOD-ROW-VISUAL-03 — muted fallback food-row icons
+**Date:** 2026-05-27  
+**Type:** shared food-row UI refinement
+
+### Changed
+- Updated shared `FoodIconBadge` with a `fallbackTone` option so callers can choose muted fallback icon color without changing selected/custom food icons.
+- Updated shared `FoodEntryRow` so rows display selected food icons normally, while category fallback icons for templates without a selected icon render muted.
+
+### Why
+- Template icons are optional. When no icon is selected, the Breakfast/Lunch/Dinner/Snack fallback should read as a neutral placeholder instead of looking like a chosen accent/icon style.
+
+### Scope
+- Shared food-row icon presentation only. No food logging, template save, nutrition math, Firestore, auth, billing, ads, analytics, or routing behavior changed.
+
+### Validation
+- `npm ci --no-audit --prefer-offline` passed.
+- `npm run lint` passed.
+- Targeted tests passed: `DashboardScreen.test.jsx`, `HistoryScreen.test.jsx`.
+- `npm run build` passed.
+- `rm -rf dist && node ./scripts/check-generated-artifacts.mjs` passed.
+- `npm run lint:typography` passed.
+- `npm run lint:typography:contrast` passed.
+
 ## REDESIGN-HARDENING-26 — accent picker fix, shared analysis/highlights, insights chart cleanup
 **Date:** 2026-05-25  
 **Type:** deploy cleanup / shared UI correction / insights alignment
@@ -1562,3 +1585,19 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Shared `FoodEntryRow` presentation only.
 - No logging, template, nutrition, auth, Firebase, billing, ads, analytics, routing, or save behavior changed.
+
+## FOOD-ROW-VISUAL-02 — bare food-row icon and stable name interaction
+**Date:** 2026-05-26
+**Type:** shared UI correction
+
+### Changed
+- Updated the shared `FoodEntryRow` icon presentation to use the bare `FoodIconBadge` variant, removing the icon card surface, border, and background from row icons.
+- Disabled the global button press transform/filter on the food-name trigger used for details and drag-to-reveal behavior.
+
+### Why
+- Food-row icons should sit directly on the row surface and inherit the row background rather than introducing a nested card treatment.
+- Press feedback on the food-name trigger caused visible layout shifting while opening details or dragging long names.
+
+### Scope
+- Shared `FoodEntryRow` presentation and interaction stability only.
+- No screen-specific row configuration, logging, template, nutrition, auth, Firebase, billing, ads, analytics, routing, or save behavior changed.

@@ -193,7 +193,8 @@ export default function FoodEntryRow({
           category={category}
           label={resolvedTitle ? `${resolvedTitle} icon` : 'Food icon'}
           size="sm"
-          presentation="surface"
+          presentation="bare"
+          fallbackTone="muted"
           className={styles.foodIcon}
         />
         <div className={styles.textContent}>
@@ -206,6 +207,7 @@ export default function FoodEntryRow({
                   type="button"
                   className={nameButtonClassName}
                   title={resolvedTitle}
+                  data-no-press="true"
                   style={nameStyle}
                   onPointerDown={handleNamePointerDown}
                   onPointerMove={handleNamePointerMove}

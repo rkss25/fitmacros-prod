@@ -51,6 +51,7 @@ export default function FoodIconBadge({
   presentation = 'surface',
   className = '',
   imageLoading = 'lazy',
+  fallbackTone = 'meal',
 }) {
   const selectedIcon = getFoodIconById(foodIconId);
   const [assetFailed, setAssetFailed] = useState(false);
@@ -105,7 +106,7 @@ export default function FoodIconBadge({
     );
   }
 
-  const fallbackColor = getMealIconColorByCategory(category);
+  const fallbackColor = fallbackTone === 'muted' ? 'var(--text-muted-ui)' : getMealIconColorByCategory(category);
 
   return (
     <span

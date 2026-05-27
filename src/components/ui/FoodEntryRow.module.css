@@ -27,6 +27,9 @@
 
 .foodIcon {
   align-self: center;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .textContent {
@@ -87,6 +90,12 @@
   color: inherit;
   opacity: 1;
   transform: none;
+  filter: none;
+}
+
+.nameButton[data-no-press='true']:active {
+  transform: none;
+  filter: none;
 }
 
 .nameButtonDragging {
