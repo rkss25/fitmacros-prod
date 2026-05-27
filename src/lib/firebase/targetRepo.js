@@ -24,6 +24,7 @@ import {
   normalizeActiveTargetProjectionForRead,
   normalizeHistoricalTargetForRead,
 } from './schemaCompatibility';
+import { getTodayKey } from '../utils/date';
 import { db } from './client';
 
 function isValidFirestoreTimestamp(value) {
@@ -116,7 +117,12 @@ export async function saveMacroTarget(uid, targetInput) {
   assertNoProtectedUserFields(targetInput, 'Macro target save');
 
   const targetsRef = collection(db, 'users', uid, 'targets');
-  const safeTarget = sanitizeTargetForWrite(targetInput);
+  const effectiveFromDayKey =
+    String(targetInput?.effectiveFromDayKey || getTodayKey()).trim() || getTodayKey();
+  const safeTarget = {
+    ...sanitizeTargetForWrite(targetInput),
+    effectiveFromDayKey,
+  };
   const targetDoc = {
     ...buildTargetDocumentPayload(safeTarget),
     createdAt: serverTimestamp(),

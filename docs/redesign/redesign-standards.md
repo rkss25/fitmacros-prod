@@ -358,3 +358,11 @@ The `Macro Split Trend` chart is the stacked macro calorie-contribution chart an
 - Weight Analysis is now an energy-balance chart showing daily deficit/surplus rather than another intake-vs-burn chart.
 - Weight Analysis footer exposes average balance, projected kg/week, and deficit/surplus/neutral status from the engine chart model.
 - Positive/negative chart axes must use the shared diverging tick helper so zero-balance charts stay consistent.
+
+
+## 2026-05-27 phase-aware daily context
+- Daily log summaries now support `contextSnapshot.targetSnapshot` and `contextSnapshot.physiologySnapshot` for future phase-aware Insights calculations.
+- Target persistence includes `effectiveFromDayKey` so target documents and active target projections carry a day-level effective date.
+- Insights charts must prefer per-day snapshots for calorie targets, macro targets, adherence, consistency, and TDEE/weight impact calculations.
+- Dashed target lines in Insights may be series lines when the target changes across the selected range.
+- Firestore rules validate the daily context snapshot shape and target effective date fields.

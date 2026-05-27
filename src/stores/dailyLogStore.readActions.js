@@ -5,10 +5,12 @@ export function createDailyLogReadActions({ set, get, deps }) {
     listDailySummariesPage,
     reconcileAutoLogEntries,
     getTodayKey,
+    computeEnginePhysiology,
     getEngineLoggingStreak,
     buildAutoLogTemplateStateSignature,
     buildNextAutoLogStateAfterPass,
     resolveAutoLogSessionPlan,
+    buildDailyContextSnapshot,
     normalizeDayEntry,
     normalizeDaySummary,
     sortDaySummaries,
@@ -33,6 +35,22 @@ export function createDailyLogReadActions({ set, get, deps }) {
     saveUserAutoLogState,
     useProfileStore,
   } = deps;
+
+
+  function getDailyContextSnapshot(dayId, profileRecord = null) {
+    const resolvedProfileRecord =
+      profileRecord || useProfileStore?.getState?.().profile || {};
+    const profile = resolvedProfileRecord?.profile || {};
+    const activeTarget = resolvedProfileRecord?.activeTarget || null;
+    const physiology = computeEnginePhysiology(profile);
+
+    return buildDailyContextSnapshot({
+      dayId,
+      activeTarget,
+      physiology,
+      profile,
+    });
+  }
 
   return {
   loadDaySummary: async (uid, dayId = get().selectedDayId, options = {}) => {
@@ -401,6 +419,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
         autoLog: autoLogState,
         dayKeys,
         todayKey,
+        contextSnapshot: getDailyContextSnapshot(todayKey, profileRecord),
       });
       const createdEntries = Array.isArray(result?.createdEntries)
         ? result.createdEntries

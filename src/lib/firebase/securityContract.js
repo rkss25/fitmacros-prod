@@ -1,3 +1,4 @@
+import { normalizeDailyContextSnapshot } from '../../domain/dailyLogs';
 export const FIRESTORE_SCHEMA_VERSION = 1;
 
 export const USER_ROOT_PROTECTED_FIELDS = [
@@ -242,6 +243,7 @@ export function buildCanonicalUserDocument({
       kcal: nextActiveTarget.kcal,
       currentWeightKg: nextActiveTarget.currentWeightKg,
       targetWeightKg: nextActiveTarget.targetWeightKg,
+      effectiveFromDayKey: String(nextActiveTarget.effectiveFromDayKey || '').trim(),
       ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.ACTIVE_TARGET),
     };
   }
@@ -383,6 +385,7 @@ export function buildTargetDocumentPayload(target) {
     kcal: target.kcal,
     currentWeightKg: target.currentWeightKg,
     targetWeightKg: target.targetWeightKg,
+    effectiveFromDayKey: String(target.effectiveFromDayKey || '').trim(),
     ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.TARGET_HISTORY),
   };
 }
@@ -398,6 +401,7 @@ export function buildActiveTargetPatch(targetId, target) {
       kcal: target.kcal,
       currentWeightKg: target.currentWeightKg,
       targetWeightKg: target.targetWeightKg,
+      effectiveFromDayKey: String(target.effectiveFromDayKey || '').trim(),
       ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.ACTIVE_TARGET),
     },
     ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.USER_PROFILE),
@@ -457,7 +461,9 @@ export function buildTemplateDocumentPayload(template) {
   };
 }
 
-export function buildDailyLogSummaryPayload(dayId, totals, entryCount) {
+export function buildDailyLogSummaryPayload(dayId, totals, entryCount, contextSnapshot = null) {
+  const normalizedContextSnapshot = normalizeDailyContextSnapshot(contextSnapshot);
+
   return {
     dayId: normalizeText(dayId),
     totals: {
@@ -467,6 +473,7 @@ export function buildDailyLogSummaryPayload(dayId, totals, entryCount) {
       kcal: totals.kcal,
     },
     entryCount,
+    ...(normalizedContextSnapshot ? { contextSnapshot: normalizedContextSnapshot } : {}),
     ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.DAILY_LOG_SUMMARY),
   };
 }

@@ -28,6 +28,7 @@ import {
   getEntryTotals,
   isZeroDayTotals,
   mergeDayTotals,
+  normalizeDailyContextSnapshot,
   normalizeDayEntry,
   normalizeDayTotals,
   sanitizeDayEntryForWrite,
@@ -274,6 +275,21 @@ export async function hasLoggedAtLeastNFoodEntries(uid, minimumEntries = 5) {
   return false;
 }
 
+
+function resolveDailyContextSnapshot(contextSnapshot = null, currentSummary = null) {
+  return normalizeDailyContextSnapshot(contextSnapshot)
+    || normalizeDailyContextSnapshot(currentSummary?.contextSnapshot || null);
+}
+
+function buildSummaryWritePayload(dayId, totals, entryCount, contextSnapshot = null) {
+  return buildDailyLogSummaryPayload(
+    dayId,
+    totals,
+    entryCount,
+    normalizeDailyContextSnapshot(contextSnapshot)
+  );
+}
+
 function buildLoggedEntryResult(entryRefId, createdEntry, optimisticLoggedAt) {
   return normalizeDailyLogEntryForRead({
     id: entryRefId,
@@ -288,7 +304,8 @@ function buildNextSummaryPayload(
   dayRef,
   safeDayId,
   currentSummary,
-  createdEntry
+  createdEntry,
+  contextSnapshot = null
 ) {
   const nextTotals = mergeDayTotals(
     currentSummary?.totals,
@@ -297,8 +314,17 @@ function buildNextSummaryPayload(
   );
   const nextEntryCount = Number(currentSummary?.entryCount || 0) + 1;
 
+  const resolvedContextSnapshot = resolveDailyContextSnapshot(
+    contextSnapshot,
+    currentSummary
+  );
   const nextSummaryPayload = {
-    ...buildDailyLogSummaryPayload(safeDayId, nextTotals, nextEntryCount),
+    ...buildSummaryWritePayload(
+      safeDayId,
+      nextTotals,
+      nextEntryCount,
+      resolvedContextSnapshot
+    ),
     updatedAt: serverTimestamp(),
   };
 
@@ -309,7 +335,7 @@ function buildNextSummaryPayload(
   return { nextTotals, nextEntryCount, nextSummaryPayload };
 }
 
-function buildSummaryIncrementPatch(safeDayId, createdEntry) {
+function buildSummaryIncrementPatch(safeDayId, createdEntry, contextSnapshot = null) {
   const entryTotals = getEntryTotals(createdEntry);
 
   return {
@@ -322,6 +348,9 @@ function buildSummaryIncrementPatch(safeDayId, createdEntry) {
     },
     entryCount: increment(1),
     updatedAt: serverTimestamp(),
+    ...(normalizeDailyContextSnapshot(contextSnapshot)
+      ? { contextSnapshot: normalizeDailyContextSnapshot(contextSnapshot) }
+      : {}),
     ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.DAILY_LOG_SUMMARY),
   };
 }
@@ -349,6 +378,7 @@ export async function logEntryFromTemplate(
   const cachedSummary = normalizeDailyLogSummaryForRead(
     options?.currentSummary || null
   );
+  const contextSnapshot = normalizeDailyContextSnapshot(options?.contextSnapshot || null);
 
   let nextSummary = null;
 
@@ -384,7 +414,7 @@ export async function logEntryFromTemplate(
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
-        batch.set(dayRef, buildSummaryIncrementPatch(safeDayId, createdEntry), {
+        batch.set(dayRef, buildSummaryIncrementPatch(safeDayId, createdEntry, contextSnapshot), {
           merge: true,
         });
 
@@ -394,6 +424,7 @@ export async function logEntryFromTemplate(
           id: safeDayId,
           updatedAt: optimisticLoggedAt,
           createdAt: cachedSummary.createdAt || null,
+          contextSnapshot: resolveDailyContextSnapshot(contextSnapshot, cachedSummary),
         });
 
         return;
@@ -413,7 +444,8 @@ export async function logEntryFromTemplate(
             daySnap,
             safeDayId,
             currentSummary,
-            createdEntry
+            createdEntry,
+            contextSnapshot
           );
 
         transaction.set(entryRef, buildAutoLogEntryWritePayload(createdEntry));
@@ -422,6 +454,7 @@ export async function logEntryFromTemplate(
 
         nextSummary = buildDaySummary(safeDayId, nextTotals, nextEntryCount, {
           id: safeDayId,
+          contextSnapshot: resolveDailyContextSnapshot(contextSnapshot, currentSummary),
         });
       });
     },
@@ -440,12 +473,14 @@ export async function logEntryFromTemplate(
 export async function logCustomDayEntry(
   uid,
   entryInput,
-  dayId = getTodayKey()
+  dayId = getTodayKey(),
+  options = {}
 ) {
   const safeDayId = String(dayId || getTodayKey()).trim() || getTodayKey();
   const optimisticLoggedAt = new Date();
   const dayRef = getDayRef(uid, safeDayId);
   const entryRef = doc(getEntriesCollectionRef(uid, safeDayId));
+  const contextSnapshot = normalizeDailyContextSnapshot(options?.contextSnapshot || null);
   const createdEntry = sanitizeDayEntryForWrite({
     ...normalizeDayEntry(entryInput),
     id: entryRef.id,
@@ -488,7 +523,8 @@ export async function logCustomDayEntry(
             daySnap,
             safeDayId,
             currentSummary,
-            createdEntry
+            createdEntry,
+            contextSnapshot
           );
 
         transaction.set(entryRef, {
@@ -502,6 +538,7 @@ export async function logCustomDayEntry(
 
         nextSummary = buildDaySummary(safeDayId, nextTotals, nextEntryCount, {
           id: safeDayId,
+          contextSnapshot: resolveDailyContextSnapshot(contextSnapshot, currentSummary),
         });
       }),
   });
@@ -519,10 +556,12 @@ export async function logCustomDayEntry(
 export async function upsertDayAdjustment(
   uid,
   targetTotals,
-  dayId = getTodayKey()
+  dayId = getTodayKey(),
+  options = {}
 ) {
   const safeDayId = String(dayId || getTodayKey()).trim() || getTodayKey();
   const normalizedTargetTotals = normalizeDayTotals(targetTotals || {});
+  const contextSnapshot = normalizeDailyContextSnapshot(options?.contextSnapshot || null);
   const optimisticLoggedAt = new Date();
   const dayRef = getDayRef(uid, safeDayId);
   const entryRef = doc(
@@ -610,10 +649,11 @@ export async function upsertDayAdjustment(
           transaction.set(
             dayRef,
             {
-              ...buildDailyLogSummaryPayload(
+              ...buildSummaryWritePayload(
                 safeDayId,
                 baseTotals,
-                baseEntryCount
+                baseEntryCount,
+                resolveDailyContextSnapshot(contextSnapshot, currentSummary)
               ),
               updatedAt: serverTimestamp(),
             },
@@ -622,6 +662,7 @@ export async function upsertDayAdjustment(
 
           nextSummary = buildDaySummary(safeDayId, baseTotals, baseEntryCount, {
             id: safeDayId,
+            contextSnapshot: resolveDailyContextSnapshot(contextSnapshot, currentSummary),
           });
           persistedResultEntry = null;
           return;
@@ -648,10 +689,11 @@ export async function upsertDayAdjustment(
         transaction.set(
           dayRef,
           {
-            ...buildDailyLogSummaryPayload(
+            ...buildSummaryWritePayload(
               safeDayId,
               normalizedTargetTotals,
-              nextEntryCount
+              nextEntryCount,
+              resolveDailyContextSnapshot(contextSnapshot, currentSummary)
             ),
             updatedAt: serverTimestamp(),
             ...(daySnap.exists() ? {} : { createdAt: serverTimestamp() }),
@@ -663,7 +705,10 @@ export async function upsertDayAdjustment(
           safeDayId,
           normalizedTargetTotals,
           nextEntryCount,
-          { id: safeDayId }
+          {
+            id: safeDayId,
+            contextSnapshot: resolveDailyContextSnapshot(contextSnapshot, currentSummary),
+          }
         );
         persistedResultEntry = normalizeDailyLogEntryForRead({
           id: DAILY_ADJUSTMENT_ENTRY_ID,
@@ -752,8 +797,9 @@ function doesAutoLogEntryMatchTemplate(entry, template, dayId, slotKey) {
   );
 }
 
-async function createAutoLogEntryForSlot(uid, slotPlan, existingSlot = null) {
+async function createAutoLogEntryForSlot(uid, slotPlan, existingSlot = null, options = {}) {
   const { template, dayId, slotKey } = slotPlan;
+  const contextSnapshot = normalizeDailyContextSnapshot(options?.contextSnapshot || null);
   const optimisticLoggedAt = buildAutoLoggedAt(dayId, template);
   const dayRef = getDayRef(uid, dayId);
   const slotRef = getAutoLogSlotRef(uid, slotKey);
@@ -893,7 +939,12 @@ async function createAutoLogEntryForSlot(uid, slotPlan, existingSlot = null) {
         }
 
         const nextSummaryPayload = {
-          ...buildDailyLogSummaryPayload(dayId, nextTotals, nextEntryCount),
+          ...buildSummaryWritePayload(
+            dayId,
+            nextTotals,
+            nextEntryCount,
+            resolveDailyContextSnapshot(contextSnapshot, currentSummary)
+          ),
           updatedAt: serverTimestamp(),
           ...(daySnap.exists() ? {} : { createdAt: serverTimestamp() }),
         };
@@ -924,6 +975,7 @@ async function createAutoLogEntryForSlot(uid, slotPlan, existingSlot = null) {
 
         nextSummary = buildDaySummary(dayId, nextTotals, nextEntryCount, {
           id: dayId,
+          contextSnapshot: resolveDailyContextSnapshot(contextSnapshot, currentSummary),
         });
         created = true;
       }),
@@ -945,7 +997,7 @@ async function createAutoLogEntryForSlot(uid, slotPlan, existingSlot = null) {
   };
 }
 
-async function createAutoLogEntriesForDayBatch(uid, dayId, slotPlans = [], existingSlotsByKey = new Map()) {
+async function createAutoLogEntriesForDayBatch(uid, dayId, slotPlans = [], existingSlotsByKey = new Map(), options = {}) {
   const plansForWrite = [];
 
   for (const slotPlan of slotPlans) {
@@ -1003,6 +1055,7 @@ async function createAutoLogEntriesForDayBatch(uid, dayId, slotPlans = [], exist
     return { createdEntries: [], dayId };
   }
 
+  const contextSnapshot = normalizeDailyContextSnapshot(options?.contextSnapshot || null);
   const dayRef = getDayRef(uid, dayId);
   const daySnap = await getDoc(dayRef);
   const currentSummary = daySnap.exists()
@@ -1073,7 +1126,12 @@ async function createAutoLogEntriesForDayBatch(uid, dayId, slotPlans = [], exist
   batch.set(
     dayRef,
     {
-      ...buildDailyLogSummaryPayload(dayId, nextTotals, nextEntryCount),
+      ...buildSummaryWritePayload(
+        dayId,
+        nextTotals,
+        nextEntryCount,
+        resolveDailyContextSnapshot(contextSnapshot, currentSummary)
+      ),
       updatedAt: serverTimestamp(),
       ...(daySnap.exists() ? {} : { createdAt: serverTimestamp() }),
     },
@@ -1084,6 +1142,7 @@ async function createAutoLogEntriesForDayBatch(uid, dayId, slotPlans = [], exist
 
   const nextSummary = buildDaySummary(dayId, nextTotals, nextEntryCount, {
     id: dayId,
+    contextSnapshot: resolveDailyContextSnapshot(contextSnapshot, currentSummary),
   });
 
   return {
@@ -1322,10 +1381,11 @@ export async function deleteDayEntry(uid, entry, dayId = getTodayKey()) {
         transaction.set(
           dayRef,
           {
-            ...buildDailyLogSummaryPayload(
+            ...buildSummaryWritePayload(
               safeDayId,
               nextEntryCount === 0 ? normalizeDayTotals() : nextTotals,
-              nextEntryCount
+              nextEntryCount,
+              currentSummary?.contextSnapshot || null
             ),
             updatedAt: serverTimestamp(),
           },
@@ -1338,6 +1398,7 @@ export async function deleteDayEntry(uid, entry, dayId = getTodayKey()) {
           nextEntryCount,
           {
             id: safeDayId,
+            contextSnapshot: currentSummary?.contextSnapshot || null,
           }
         );
       }),

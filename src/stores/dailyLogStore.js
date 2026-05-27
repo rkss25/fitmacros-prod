@@ -10,7 +10,7 @@ import {
   upsertDayAdjustment,
 } from '../lib/firebase/dailyLogRepo';
 import { getTodayKey } from '../lib/utils/date';
-import { getEngineLoggingStreak } from '../core/engine/indexPublic';
+import { computeEnginePhysiology, getEngineLoggingStreak } from '../core/engine/indexPublic';
 import {
   buildAutoLogTemplateStateSignature,
   buildNextAutoLogStateAfterPass,
@@ -18,6 +18,7 @@ import {
 } from '../domain/autoLog';
 import {
   ENTRY_SOURCE_TYPES,
+  buildDailyContextSnapshot,
   normalizeDayEntry,
   normalizeDaySummary,
   sortDaySummaries,
@@ -60,11 +61,13 @@ const dailyLogStoreDeps = {
   reconcileAutoLogEntries,
   upsertDayAdjustment,
   getTodayKey,
+  computeEnginePhysiology,
   getEngineLoggingStreak,
   buildAutoLogTemplateStateSignature,
   buildNextAutoLogStateAfterPass,
   resolveAutoLogSessionPlan,
   ENTRY_SOURCE_TYPES,
+  buildDailyContextSnapshot,
   normalizeDayEntry,
   normalizeDaySummary,
   sortDaySummaries,

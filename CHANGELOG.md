@@ -1,3 +1,23 @@
+## PHASE-AWARE-DAILY-CONTEXT-01 — daily target/TDEE snapshots for phase-aware insights
+**Date:** 2026-05-27  
+**Type:** Brain/data persistence hardening
+
+### Changed
+- Added daily context snapshots to daily log summaries so future logged days can carry the target and physiology context active when the day was written.
+- Added `effectiveFromDayKey` to active target and target-history persistence.
+- Updated daily log writes, custom logs, template logs, day adjustments, deletes, and auto-log writes to preserve/write daily context snapshots.
+- Updated Insights brain chart models to use per-day target/TDEE snapshots when available.
+- Updated Calorie Trend and Macro Trend chart rendering so dashed target lines can behave as target series instead of only flat reference lines.
+- Updated Firestore rules to validate the new target effective date and daily `contextSnapshot` schema.
+
+### Why
+- Cut/gain/maintenance phases can change over time. Insights should not apply the current active target or current TDEE blindly across all days.
+- Future users now get phase-aware chart context from day one without requiring historical backfill.
+
+### Scope
+- Persistence schema, daily log write context, target save payloads, engine chart model, shared chart rendering, Firestore rules, and docs only.
+- No food macro math, auth, billing, ads, analytics, public routing, onboarding flow, or visual redesign changes.
+
 ## INSIGHTS-CHARTS-08 — weight impact chart and calorie target-line color
 **Date:** 2026-05-27  
 **Type:** Insights chart refinement / brain-backed weight impact update

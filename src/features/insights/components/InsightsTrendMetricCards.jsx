@@ -69,7 +69,10 @@ export function InsightsChartCard({ card, animationKey = 0 }) {
 function CalorieTrendCard({ card, animationKey }) {
   const ticks = useMemo(() => {
     const maxValue = Math.max(
-      ...safeData(card).map((day) => Number(day.value || 0)),
+      ...safeData(card).flatMap((day) => [
+        Number(day.value || 0),
+        Number(day.target || 0),
+      ]),
       Number(card.targetValue || 0),
     );
     return buildBalancedChartTicks(maxValue * 1.15, 300);
@@ -85,6 +88,7 @@ function CalorieTrendCard({ card, animationKey }) {
         yMax={yMax}
         valueKey="value"
         valueColor={insightsChartColors.calories}
+        targetSeriesKey="target"
         targetValue={card.targetValue}
         targetColor={insightsChartColors.calories}
         tooltip={<CalorieTooltip />}
@@ -98,7 +102,14 @@ function MacroIntakeTrendCard({ card, animationKey }) {
   const ticks = useMemo(() => {
     const targetValues = Object.values(card.targetValues || {}).map(Number);
     const maxValue = Math.max(
-      ...safeData(card).flatMap((day) => [Number(day.protein || 0), Number(day.carbs || 0), Number(day.fat || 0)]),
+      ...safeData(card).flatMap((day) => [
+        Number(day.protein || 0),
+        Number(day.carbs || 0),
+        Number(day.fat || 0),
+        Number(day.proteinTarget || 0),
+        Number(day.carbsTarget || 0),
+        Number(day.fatTarget || 0),
+      ]),
       ...targetValues,
       0,
     );
@@ -115,9 +126,9 @@ function MacroIntakeTrendCard({ card, animationKey }) {
             <ChartHorizontalGuideLines ticks={ticks} />
             <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={chartXAxisTickStyle} />
             <YAxis axisLine={false} tickLine={false} domain={[0, yMax]} ticks={ticks} interval={0} tick={chartAxisTickStyle} />
-            <MacroTargetLine value={card.targetValues?.protein} color={insightsChartColors.protein} />
-            <MacroTargetLine value={card.targetValues?.carbs} color={insightsChartColors.carbs} />
-            <MacroTargetLine value={card.targetValues?.fat} color={insightsChartColors.fat} />
+            <MacroTargetSeriesLine dataKey="proteinTarget" color={insightsChartColors.protein} />
+            <MacroTargetSeriesLine dataKey="carbsTarget" color={insightsChartColors.carbs} />
+            <MacroTargetSeriesLine dataKey="fatTarget" color={insightsChartColors.fat} />
             <Tooltip content={<MacroIntakeTooltip />} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} />
             <Line type="monotone" dataKey="protein" stroke={insightsChartColors.protein} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: insightsChartColors.protein }} isAnimationActive animationDuration={680} />
             <Line type="monotone" dataKey="carbs" stroke={insightsChartColors.carbs} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: insightsChartColors.carbs }} isAnimationActive animationDuration={680} />
@@ -264,6 +275,7 @@ function SingleValueLineChart({
   yMax,
   valueKey,
   valueColor,
+  targetSeriesKey = '',
   targetValue = 0,
   targetColor = 'color-mix(in srgb, var(--text) 25%, transparent)',
   tooltip,
@@ -276,7 +288,19 @@ function SingleValueLineChart({
           <ChartHorizontalGuideLines ticks={ticks} />
           <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={chartXAxisTickStyle} />
           <YAxis axisLine={false} tickLine={false} domain={[0, yMax]} ticks={ticks} interval={0} tick={chartAxisTickStyle} />
-          {Number(targetValue || 0) > 0 ? (
+          {targetSeriesKey ? (
+            <Line
+              type="monotone"
+              dataKey={targetSeriesKey}
+              stroke={targetColor}
+              strokeDasharray="3 3"
+              strokeOpacity={0.65}
+              strokeWidth={1}
+              dot={false}
+              activeDot={false}
+              isAnimationActive={false}
+            />
+          ) : Number(targetValue || 0) > 0 ? (
             <ReferenceLine y={Number(targetValue)} stroke={targetColor} strokeDasharray="3 3" strokeWidth={1} />
           ) : null}
           <Tooltip content={tooltip} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} />
@@ -355,17 +379,18 @@ function SharedFooter({ card }) {
   return <ChartMetricFooter items={items} />;
 }
 
-function MacroTargetLine({ value, color }) {
-  const numericValue = Number(value || 0);
-  if (!numericValue) return null;
-
+function MacroTargetSeriesLine({ dataKey, color }) {
   return (
-    <ReferenceLine
-      y={numericValue}
+    <Line
+      type="monotone"
+      dataKey={dataKey}
       stroke={color}
       strokeDasharray="3 3"
       strokeOpacity={0.45}
       strokeWidth={1}
+      dot={false}
+      activeDot={false}
+      isAnimationActive={false}
     />
   );
 }

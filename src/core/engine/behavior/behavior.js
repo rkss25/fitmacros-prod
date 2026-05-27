@@ -327,6 +327,10 @@ export function buildEngineInsightsTrendCards({
   const averageProtein = getAverageMacroGrams(currentRangeDays, 'proteinG');
   const averageCarbs = getAverageMacroGrams(currentRangeDays, 'carbsG');
   const averageFat = getAverageMacroGrams(currentRangeDays, 'fatG');
+  const averageTargetKcal = getAverageTargetValue(currentRangeDays, activeTarget, 'kcal');
+  const averageProteinTarget = getAverageTargetValue(currentRangeDays, activeTarget, 'proteinG');
+  const averageCarbsTarget = getAverageTargetValue(currentRangeDays, activeTarget, 'carbsG');
+  const averageFatTarget = getAverageTargetValue(currentRangeDays, activeTarget, 'fatG');
   const macroSplit = buildMacroSplitTrendModel(currentRangeDays);
   const macroAdherence = buildMacroAdherenceTrendModel(currentRangeDays, activeTarget);
   const consistencyAdherence = buildEngineConsistencyAdherenceMetrics({
@@ -344,16 +348,16 @@ export function buildEngineInsightsTrendCards({
       title: 'Calorie Trend',
       meta: `${loggedDays.length} logged`,
       value: `${formatValueWithUnit(averageCalories, 'kcal')} avg`,
-      subtitle: activeTarget?.kcal
-        ? `Target ${formatValueWithUnit(activeTarget.kcal, 'kcal')} across this range.`
+      subtitle: averageTargetKcal
+        ? `Target ${formatValueWithUnit(averageTargetKcal, 'kcal')} average across this range.`
         : 'Set a calorie target to compare the line against your goal.',
       chartType: 'calorie-trend',
       unit: 'kcal',
-      targetValue: Number(activeTarget?.kcal || 0),
-      data: buildLineTrendSeries(currentRangeDays, 'kcal', Number(activeTarget?.kcal || 0)),
+      targetValue: averageTargetKcal,
+      data: buildLineTrendSeries(currentRangeDays, 'kcal', activeTarget, 'kcal'),
       footerItems: [
         { key: 'daily-average', label: 'Daily Avg.', value: averageCalories || '—', unit: averageCalories ? 'kcal' : '' },
-        { key: 'target', label: 'Target', value: activeTarget?.kcal ? Math.round(activeTarget.kcal) : '—', unit: activeTarget?.kcal ? 'kcal' : '' },
+        { key: 'target', label: 'Target', value: averageTargetKcal ? Math.round(averageTargetKcal) : '—', unit: averageTargetKcal ? 'kcal' : '' },
         { key: 'streak', label: 'Streak', value: endingStreak, unit: 'day', iconKey: 'streak' },
       ],
     },
@@ -368,15 +372,15 @@ export function buildEngineInsightsTrendCards({
       chartType: 'macro-intake-trend',
       unit: 'g',
       targetValues: {
-        protein: Number(activeTarget?.proteinG || 0),
-        carbs: Number(activeTarget?.carbsG || 0),
-        fat: Number(activeTarget?.fatG || 0),
+        protein: averageProteinTarget,
+        carbs: averageCarbsTarget,
+        fat: averageFatTarget,
       },
       data: buildMacroIntakeTrendSeries(currentRangeDays, activeTarget),
       footerItems: [
-        buildMacroAverageFooterItem('protein', 'Protein', averageProtein, activeTarget?.proteinG),
-        buildMacroAverageFooterItem('carbs', 'Carbs', averageCarbs, activeTarget?.carbsG),
-        buildMacroAverageFooterItem('fat', 'Fat', averageFat, activeTarget?.fatG),
+        buildMacroAverageFooterItem('protein', 'Protein', averageProtein, averageProteinTarget),
+        buildMacroAverageFooterItem('carbs', 'Carbs', averageCarbs, averageCarbsTarget),
+        buildMacroAverageFooterItem('fat', 'Fat', averageFat, averageFatTarget),
       ],
     },
     {
@@ -492,7 +496,35 @@ function buildRangeDaySummary(dayId, summary) {
     entryCount,
     isLogged: entryCount > 0,
     totals: normalizedTotals,
+    contextSnapshot: summary?.contextSnapshot || null,
   };
+}
+
+
+function getDayTarget(day = null, activeTarget = null) {
+  return day?.contextSnapshot?.targetSnapshot || activeTarget || null;
+}
+
+function getDayTdee(day = null, fallbackTdee = 0) {
+  return Number(day?.contextSnapshot?.physiologySnapshot?.tdee || fallbackTdee || 0);
+}
+
+function getAverageTargetValue(days = [], activeTarget = null, key = '') {
+  const loggedDays = getLoggedDays(days);
+
+  if (!loggedDays.length || !key) {
+    return Number(activeTarget?.[key] || 0);
+  }
+
+  const targetValues = loggedDays
+    .map((day) => Number(getDayTarget(day, activeTarget)?.[key] || 0))
+    .filter((value) => value > 0);
+
+  if (!targetValues.length) {
+    return Number(activeTarget?.[key] || 0);
+  }
+
+  return Math.round(targetValues.reduce((sum, value) => sum + value, 0) / targetValues.length);
 }
 
 function getTotalsForDays(days = []) {
@@ -520,11 +552,12 @@ export function buildEngineConsistencyAdherenceMetrics({
   );
   const dayMetrics = normalizedDays.map((day) => {
     const hasData = day.isLogged;
+    const dayTarget = getDayTarget(day, activeTarget);
     const calorieAdherence = hasData
-      ? computeEngineStrictAdherencePercent(day.totals?.kcal, activeTarget?.kcal)
+      ? computeEngineStrictAdherencePercent(day.totals?.kcal, dayTarget?.kcal)
       : 0;
     const proteinAdherence = hasData
-      ? computeEngineStrictAdherencePercent(day.totals?.proteinG, activeTarget?.proteinG)
+      ? computeEngineStrictAdherencePercent(day.totals?.proteinG, dayTarget?.proteinG)
       : 0;
 
     return {
@@ -927,16 +960,21 @@ function getTrendStatus(delta, hasPreviousPeriodData) {
   return safeDelta > 0 ? 'Up' : 'Down';
 }
 
-function buildLineTrendSeries(days = [], valueKey, targetValue = 0) {
+function buildLineTrendSeries(days = [], valueKey, activeTarget = null, targetKey = '') {
   const labelMap = buildSparseLabelMap(days.map((day) => day.dayId));
 
-  return days.map((day) => ({
-    dayId: day.dayId,
-    label: labelMap.get(day.dayId) || '',
-    tooltipLabel: formatTooltipDate(day.dayId),
-    value: getTrendSeriesValue(day, valueKey),
-    target: targetValue > 0 ? Math.round(targetValue) : null,
-  }));
+  return days.map((day) => {
+    const dayTarget = getDayTarget(day, activeTarget);
+    const targetValue = targetKey ? Number(dayTarget?.[targetKey] || 0) : 0;
+
+    return {
+      dayId: day.dayId,
+      label: labelMap.get(day.dayId) || '',
+      tooltipLabel: formatTooltipDate(day.dayId),
+      value: getTrendSeriesValue(day, valueKey),
+      target: targetValue > 0 ? Math.round(targetValue) : null,
+    };
+  });
 }
 
 function getTrendSeriesValue(day, valueKey) {
@@ -1067,18 +1105,22 @@ function buildMacroAverageFooterItem(key, label, averageValue, targetValue) {
 function buildMacroIntakeTrendSeries(days = [], activeTarget = null) {
   const labelMap = buildSparseLabelMap(days.map((day) => day.dayId));
 
-  return days.map((day) => ({
-    dayId: day.dayId,
-    label: labelMap.get(day.dayId) || '',
-    tooltipLabel: formatTooltipDate(day.dayId),
-    protein: Math.round(Number(day.totals?.proteinG || 0)),
-    carbs: Math.round(Number(day.totals?.carbsG || 0)),
-    fat: Math.round(Number(day.totals?.fatG || 0)),
-    proteinTarget: activeTarget?.proteinG ? Math.round(Number(activeTarget.proteinG)) : null,
-    carbsTarget: activeTarget?.carbsG ? Math.round(Number(activeTarget.carbsG)) : null,
-    fatTarget: activeTarget?.fatG ? Math.round(Number(activeTarget.fatG)) : null,
-    hasData: Boolean(day.isLogged),
-  }));
+  return days.map((day) => {
+    const dayTarget = getDayTarget(day, activeTarget);
+
+    return {
+      dayId: day.dayId,
+      label: labelMap.get(day.dayId) || '',
+      tooltipLabel: formatTooltipDate(day.dayId),
+      protein: Math.round(Number(day.totals?.proteinG || 0)),
+      carbs: Math.round(Number(day.totals?.carbsG || 0)),
+      fat: Math.round(Number(day.totals?.fatG || 0)),
+      proteinTarget: dayTarget?.proteinG ? Math.round(Number(dayTarget.proteinG)) : null,
+      carbsTarget: dayTarget?.carbsG ? Math.round(Number(dayTarget.carbsG)) : null,
+      fatTarget: dayTarget?.fatG ? Math.round(Number(dayTarget.fatG)) : null,
+      hasData: Boolean(day.isLogged),
+    };
+  });
 }
 
 function buildMacroSplitTrendModel(days = []) {
@@ -1129,26 +1171,32 @@ function buildMacroSplitTrendModel(days = []) {
 
 function buildWeightAnalysisTrendModel(days = [], tdee = 0) {
   const loggedDays = getLoggedDays(days);
-  const safeTdee = Math.round(Number(tdee || 0));
+  const fallbackTdee = Math.round(Number(tdee || 0));
   const labelMap = buildSparseLabelMap(days.map((day) => day.dayId));
-  const averageIntake = getAverageCalories(days);
-  const averageBalance = loggedDays.length && safeTdee
-    ? Math.round(averageIntake - safeTdee)
+  const balanceValues = loggedDays
+    .map((day) => {
+      const dayTdee = getDayTdee(day, fallbackTdee);
+      return dayTdee ? Math.round(Number(day.totals?.kcal || 0) - dayTdee) : null;
+    })
+    .filter((value) => value !== null);
+  const averageBalance = balanceValues.length
+    ? Math.round(balanceValues.reduce((sum, value) => sum + value, 0) / balanceValues.length)
     : 0;
-  const projectedWeeklyKg = loggedDays.length && safeTdee
+  const projectedWeeklyKg = balanceValues.length
     ? Math.round(((averageBalance * 7) / KCAL_PER_KG_BODY_WEIGHT_ESTIMATE) * 10) / 10
     : 0;
-  const status = getWeightBalanceStatus(averageBalance, loggedDays.length, safeTdee);
-  const balanceLabel = formatSignedWholeNumber(averageBalance, loggedDays.length && safeTdee);
-  const projectedLabel = formatSignedDecimal(projectedWeeklyKg, loggedDays.length && safeTdee);
+  const status = getWeightBalanceStatus(averageBalance, balanceValues.length, fallbackTdee || 1);
+  const balanceLabel = formatSignedWholeNumber(averageBalance, Boolean(balanceValues.length));
+  const projectedLabel = formatSignedDecimal(projectedWeeklyKg, Boolean(balanceValues.length));
 
   return {
-    summary: loggedDays.length && safeTdee
+    summary: balanceValues.length
       ? `${status} · ${projectedLabel} kg/week`
       : 'No weight estimate',
     data: days.map((day) => {
       const intake = Math.round(Number(day.totals?.kcal || 0));
-      const balance = safeTdee && day.isLogged ? Math.round(intake - safeTdee) : null;
+      const dayTdee = getDayTdee(day, fallbackTdee);
+      const balance = dayTdee && day.isLogged ? Math.round(intake - dayTdee) : null;
       const projectedKg = balance === null
         ? null
         : Math.round(((balance * 7) / KCAL_PER_KG_BODY_WEIGHT_ESTIMATE) * 10) / 10;
@@ -1159,7 +1207,7 @@ function buildWeightAnalysisTrendModel(days = [], tdee = 0) {
         tooltipLabel: formatTooltipDate(day.dayId),
         value: balance === null ? 0 : balance,
         intake,
-        burn: safeTdee || null,
+        burn: dayTdee || null,
         balance,
         projectedKg,
         hasData: Boolean(day.isLogged),
@@ -1221,14 +1269,15 @@ function buildMacroAdherenceTrendModel(days = [], activeTarget = null) {
   const labelMap = buildSparseLabelMap(days.map((day) => day.dayId));
   const dayMetrics = days.map((day) => {
     const hasData = Boolean(day.isLogged);
+    const dayTarget = getDayTarget(day, activeTarget);
 
     return {
       dayId: day.dayId,
       label: labelMap.get(day.dayId) || '',
       tooltipLabel: formatTooltipDate(day.dayId),
-      protein: hasData ? computeEngineStrictAdherencePercent(day.totals?.proteinG, activeTarget?.proteinG) : 0,
-      carbs: hasData ? computeEngineStrictAdherencePercent(day.totals?.carbsG, activeTarget?.carbsG) : 0,
-      fat: hasData ? computeEngineStrictAdherencePercent(day.totals?.fatG, activeTarget?.fatG) : 0,
+      protein: hasData ? computeEngineStrictAdherencePercent(day.totals?.proteinG, dayTarget?.proteinG) : 0,
+      carbs: hasData ? computeEngineStrictAdherencePercent(day.totals?.carbsG, dayTarget?.carbsG) : 0,
+      fat: hasData ? computeEngineStrictAdherencePercent(day.totals?.fatG, dayTarget?.fatG) : 0,
       hasData,
     };
   });

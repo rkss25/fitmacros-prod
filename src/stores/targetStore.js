@@ -6,6 +6,22 @@ import { reportError } from '../lib/observability/errorReporter';
 import { trackEvent } from '../lib/observability/analytics';
 import { analyticsEvents } from '../lib/observability/eventCatalog';
 import { safeSetStoreState } from '../lib/stores/storeSafety';
+import { useProfileStore } from './profileStore';
+
+
+function syncProfileActiveTarget(activeTarget = null) {
+  const profileStore = useProfileStore.getState();
+  const profileRecord = profileStore.profile;
+
+  if (!profileRecord || !activeTarget) {
+    return;
+  }
+
+  profileStore.setProfileLocal({
+    ...profileRecord,
+    activeTarget,
+  });
+}
 
 export const useTargetStore = create((set) => ({
   activeTarget: null,
@@ -50,6 +66,8 @@ export const useTargetStore = create((set) => ({
           actionName: 'load_active_target_success',
         }
       );
+
+      syncProfileActiveTarget(activeTarget);
 
       trackEvent(analyticsEvents.targetLoaded, {
         hasTarget: Boolean(activeTarget),
@@ -105,6 +123,7 @@ export const useTargetStore = create((set) => ({
         kcal: saved.kcal,
         currentWeightKg: saved.currentWeightKg,
         targetWeightKg: saved.targetWeightKg,
+        effectiveFromDayKey: saved.effectiveFromDayKey,
       });
 
       safeSetStoreState(
@@ -119,6 +138,8 @@ export const useTargetStore = create((set) => ({
           actionName: 'save_target_success',
         }
       );
+
+      syncProfileActiveTarget(normalizedTarget);
 
       trackEvent(analyticsEvents.targetSaved, {
         targetId: saved.id,

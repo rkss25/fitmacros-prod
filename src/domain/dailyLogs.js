@@ -169,6 +169,110 @@ export function buildEmptyDayTotals() {
   };
 }
 
+
+export function normalizeTargetSnapshot(snapshot = null) {
+  if (!snapshot || typeof snapshot !== 'object') {
+    return null;
+  }
+
+  const targetId = normalizeText(snapshot.targetId || snapshot.id || '');
+  const goal = normalizeText(snapshot.goal || '');
+  const proteinG = clampToNonNegative(snapshot.proteinG ?? snapshot.protein ?? 0);
+  const carbsG = clampToNonNegative(snapshot.carbsG ?? snapshot.carbs ?? 0);
+  const fatG = clampToNonNegative(snapshot.fatG ?? snapshot.fats ?? 0);
+  const kcal = clampToNonNegative(snapshot.kcal ?? snapshot.calories ?? 0);
+  const currentWeightKg = clampToNonNegative(snapshot.currentWeightKg ?? snapshot.weightKg ?? 0);
+  const targetWeightKg = clampToNonNegative(snapshot.targetWeightKg ?? snapshot.goalWeightKg ?? 0);
+  const effectiveFromDayKey = normalizeText(snapshot.effectiveFromDayKey || snapshot.dayId || '');
+
+  if (!targetId || !goal || !kcal) {
+    return null;
+  }
+
+  return {
+    targetId,
+    goal,
+    proteinG,
+    carbsG,
+    fatG,
+    kcal,
+    currentWeightKg,
+    targetWeightKg,
+    effectiveFromDayKey,
+  };
+}
+
+export function normalizePhysiologySnapshot(snapshot = null) {
+  if (!snapshot || typeof snapshot !== 'object') {
+    return null;
+  }
+
+  const bmr = clampToNonNegative(snapshot.bmr ?? 0);
+  const tdee = clampToNonNegative(snapshot.tdee ?? 0);
+  const currentWeightKg = clampToNonNegative(snapshot.currentWeightKg ?? snapshot.weightKg ?? 0);
+  const activityLevel = normalizeText(snapshot.activityLevel || '');
+  const goal = normalizeText(snapshot.goal || '');
+
+  if (!tdee) {
+    return null;
+  }
+
+  return {
+    bmr,
+    tdee,
+    currentWeightKg,
+    activityLevel,
+    goal,
+  };
+}
+
+export function normalizeDailyContextSnapshot(contextSnapshot = null) {
+  if (!contextSnapshot || typeof contextSnapshot !== 'object') {
+    return null;
+  }
+
+  const targetSnapshot = normalizeTargetSnapshot(
+    contextSnapshot.targetSnapshot || contextSnapshot.target || null
+  );
+  const physiologySnapshot = normalizePhysiologySnapshot(
+    contextSnapshot.physiologySnapshot || contextSnapshot.physiology || null
+  );
+
+  if (!targetSnapshot && !physiologySnapshot) {
+    return null;
+  }
+
+  return {
+    ...(targetSnapshot ? { targetSnapshot } : {}),
+    ...(physiologySnapshot ? { physiologySnapshot } : {}),
+  };
+}
+
+export function buildDailyContextSnapshot({
+  dayId = '',
+  activeTarget = null,
+  physiology = null,
+  profile = null,
+} = {}) {
+  return normalizeDailyContextSnapshot({
+    targetSnapshot: activeTarget
+      ? {
+          ...activeTarget,
+          effectiveFromDayKey: activeTarget.effectiveFromDayKey || dayId,
+        }
+      : null,
+    physiologySnapshot: physiology
+      ? {
+          ...physiology,
+          currentWeightKg:
+            profile?.currentWeightKg || profile?.weightKg || activeTarget?.currentWeightKg || 0,
+          activityLevel: profile?.activityLevel || '',
+          goal: profile?.goal || activeTarget?.goal || '',
+        }
+      : null,
+  });
+}
+
 export function normalizeDayTotals(totals = {}) {
   return {
     proteinG: clampToNonNegative(
@@ -248,6 +352,7 @@ export function normalizeDaySummary(summary) {
     dayId,
     totals: normalizeDayTotals(summary.totals || {}),
     entryCount: getDayEntryCount(summary),
+    contextSnapshot: normalizeDailyContextSnapshot(summary.contextSnapshot || null),
   };
 }
 

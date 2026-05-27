@@ -5,8 +5,10 @@ export function createDailyLogWriteActions({ set, get, deps }) {
     deleteDayEntry,
     upsertDayAdjustment,
     getTodayKey,
+    computeEnginePhysiology,
     getEngineLoggingStreak,
     ENTRY_SOURCE_TYPES,
+    buildDailyContextSnapshot,
     normalizeDayEntry,
     normalizeDaySummary,
     getUserFacingNetworkMessage,
@@ -22,7 +24,23 @@ export function createDailyLogWriteActions({ set, get, deps }) {
     upsertHistorySummary,
     upsertHistorySummaryInCaches,
     buildInitialDailyLogState,
+    useProfileStore,
   } = deps;
+
+
+  function getDailyContextSnapshot(dayId) {
+    const profileRecord = useProfileStore?.getState?.().profile || {};
+    const profile = profileRecord?.profile || {};
+    const activeTarget = profileRecord?.activeTarget || null;
+    const physiology = computeEnginePhysiology(profile);
+
+    return buildDailyContextSnapshot({
+      dayId,
+      activeTarget,
+      physiology,
+      profile,
+    });
+  }
 
   function getSummaryEntryCount(summary) {
     return Number(summary?.entryCount || 0);
@@ -161,6 +179,7 @@ export function createDailyLogWriteActions({ set, get, deps }) {
         targetDayId,
         {
           source: options?.source || ENTRY_SOURCE_TYPES.MANUAL,
+          contextSnapshot: getDailyContextSnapshot(targetDayId),
         }
       );
       const createdEntry = normalizeDayEntry(result?.entry);
@@ -309,7 +328,7 @@ export function createDailyLogWriteActions({ set, get, deps }) {
     );
 
     try {
-      const result = await logCustomDayEntry(uid, entryInput, targetDayId);
+      const result = await logCustomDayEntry(uid, entryInput, targetDayId, { contextSnapshot: getDailyContextSnapshot(targetDayId) });
       const createdEntry = normalizeDayEntry(result?.entry);
       const nextSummary = normalizeDaySummary(result?.summary);
 
@@ -460,7 +479,7 @@ export function createDailyLogWriteActions({ set, get, deps }) {
     );
 
     try {
-      const result = await upsertDayAdjustment(uid, targetTotals, targetDayId);
+      const result = await upsertDayAdjustment(uid, targetTotals, targetDayId, { contextSnapshot: getDailyContextSnapshot(targetDayId) });
       const savedEntry = normalizeDayEntry(result?.entry);
       const removedEntryId = String(result?.removedEntryId || '').trim();
       const nextSummary = normalizeDaySummary(result?.summary);

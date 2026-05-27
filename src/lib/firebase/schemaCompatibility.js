@@ -84,6 +84,7 @@ export function normalizeActiveTargetProjectionForRead(activeTarget = null) {
   return {
     ...normalizedTarget,
     targetId,
+    effectiveFromDayKey: normalizeText(activeTarget.effectiveFromDayKey),
     schemaVersion: normalizeSchemaVersion(activeTarget.schemaVersion),
     writeScope: normalizeWriteScope(activeTarget.writeScope),
   };
@@ -104,6 +105,7 @@ export function normalizeHistoricalTargetForRead(target = null) {
   return {
     ...normalizedTarget,
     targetId,
+    effectiveFromDayKey: normalizeText(target.effectiveFromDayKey),
     schemaVersion: normalizeSchemaVersion(target.schemaVersion),
     writeScope: normalizeWriteScope(target.writeScope),
   };
