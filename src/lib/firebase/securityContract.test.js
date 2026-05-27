@@ -121,4 +121,37 @@ describe('buildCanonicalUserDocument', () => {
     });
   });
 
+
+  it('preserves effectiveFromDayKey on active target canonical writes', () => {
+    const document = buildCanonicalUserDocument({
+      uid: 'current-auth-uid',
+      existingUser: {
+        uid: 'current-auth-uid',
+        email: 'user@test.com',
+        displayName: 'User',
+        photoURL: '',
+        onboardingCompleted: false,
+        preferences: {
+          unitSystem: 'metric',
+        },
+      },
+      activeTarget: {
+        targetId: 'target-1',
+        goal: 'lose',
+        proteinG: 160,
+        carbsG: 180,
+        fatG: 60,
+        kcal: 1900,
+        currentWeightKg: 82,
+        targetWeightKg: 78,
+        effectiveFromDayKey: '2026-05-27',
+      },
+      writeScope: CLIENT_MUTATION_SCOPES.USER_PROFILE,
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-01-02T00:00:00.000Z'),
+    });
+
+    expect(document.activeTarget.effectiveFromDayKey).toBe('2026-05-27');
+  });
+
 });

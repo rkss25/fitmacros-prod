@@ -45,6 +45,7 @@ export function normalizeTarget(target = null) {
       toFiniteNumber(target.targetWeightKg, target.currentWeightKg || 0),
       0
     ),
+    effectiveFromDayKey: String(target.effectiveFromDayKey || '').trim(),
   };
 }
 
@@ -154,6 +155,7 @@ export function sanitizeTargetForWrite(target = {}) {
           TARGET_LIMITS.maxWeightKg
         )
       : 0,
+    effectiveFromDayKey: String(normalizedTarget.effectiveFromDayKey || '').trim(),
   };
 }
 

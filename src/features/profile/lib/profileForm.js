@@ -1,3 +1,4 @@
+import { getTodayKey } from '../../../lib/utils/date';
 import {
   calculateBmr,
   calculateTdee,
@@ -178,6 +179,7 @@ export function buildTargetPayload(macroForm, infoForm) {
     goal: safeProfile.goal,
     currentWeightKg: safeProfile.currentWeightKg,
     targetWeightKg: safeProfile.targetWeightKg,
+    effectiveFromDayKey: getTodayKey(),
   });
 }
 

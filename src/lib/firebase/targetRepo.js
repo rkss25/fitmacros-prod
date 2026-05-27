@@ -120,7 +120,10 @@ export async function saveMacroTarget(uid, targetInput) {
   const effectiveFromDayKey =
     String(targetInput?.effectiveFromDayKey || getTodayKey()).trim() || getTodayKey();
   const safeTarget = {
-    ...sanitizeTargetForWrite(targetInput),
+    ...sanitizeTargetForWrite({
+      ...targetInput,
+      effectiveFromDayKey,
+    }),
     effectiveFromDayKey,
   };
   const targetDoc = {

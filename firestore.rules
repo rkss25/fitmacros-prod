@@ -146,7 +146,7 @@ service cloud.firestore {
         && isFiniteNumber(activeTarget.kcal, 0, 15000)
         && isFiniteNumber(activeTarget.currentWeightKg, 10, 700)
         && isFiniteNumber(activeTarget.targetWeightKg, 10, 700)
-        && activeTarget.effectiveFromDayKey is string
+        && (!('effectiveFromDayKey' in activeTarget) || activeTarget.effectiveFromDayKey is string)
         && validSchemaMetadata(activeTarget, 'active_target');
     }
 
@@ -258,7 +258,7 @@ service cloud.firestore {
         && isFiniteNumber(data.kcal, 0, 15000)
         && isFiniteNumber(data.currentWeightKg, 10, 700)
         && isFiniteNumber(data.targetWeightKg, 10, 700)
-        && data.effectiveFromDayKey is string
+        && (!('effectiveFromDayKey' in data) || data.effectiveFromDayKey is string)
         && validSchemaMetadata(data, 'target_history')
         && isTimestamp(data.createdAt)
         && isTimestamp(data.updatedAt);
@@ -406,7 +406,7 @@ service cloud.firestore {
         && isFiniteNumber(data.kcal, 0, 15000)
         && isFiniteNumber(data.currentWeightKg, 0, 700)
         && isFiniteNumber(data.targetWeightKg, 0, 700)
-        && data.effectiveFromDayKey is string;
+        && (!('effectiveFromDayKey' in data) || data.effectiveFromDayKey is string);
     }
 
     function validPhysiologySnapshot(data) {

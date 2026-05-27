@@ -366,3 +366,9 @@ The `Macro Split Trend` chart is the stacked macro calorie-contribution chart an
 - Insights charts must prefer per-day snapshots for calorie targets, macro targets, adherence, consistency, and TDEE/weight impact calculations.
 - Dashed target lines in Insights may be series lines when the target changes across the selected range.
 - Firestore rules validate the daily context snapshot shape and target effective date fields.
+
+
+## 2026-05-27 Onboarding save compatibility
+- Phase-aware target saves should write `effectiveFromDayKey` from the client.
+- Firestore rules tolerate missing `effectiveFromDayKey` during mobile/PWA cache transition so onboarding is not blocked by stale bundles.
+- New data remains phase-aware because current target and daily context writes include the effective day key.

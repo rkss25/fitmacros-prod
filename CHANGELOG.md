@@ -1,3 +1,19 @@
+## ONBOARDING-SAVE-04 — mobile-safe phase-aware target save
+**Date:** 2026-05-27  
+**Type:** Onboarding persistence hotfix / Firestore schema compatibility
+
+### Changed
+- Onboarding/profile target payloads now explicitly include `effectiveFromDayKey`.
+- Target normalization and target writes preserve `effectiveFromDayKey`.
+- Firestore rules still allow the phase-aware field, but now tolerate cached older clients that do not send it during the transition.
+
+### Why
+- Mobile Safari/PWA can briefly run cached JavaScript after rules are deployed. If rules require a newly added field before the cached client sends it, onboarding target save can fail with a generic error.
+
+### Scope
+- Onboarding/profile target save compatibility only.
+- No chart UI, food logging math, auth, billing, ads, analytics, or routing behavior changed.
+
 ## PHASE-AWARE-DAILY-CONTEXT-01 — daily target/TDEE snapshots for phase-aware insights
 **Date:** 2026-05-27  
 **Type:** Brain/data persistence hardening
