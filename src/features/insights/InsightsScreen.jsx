@@ -64,6 +64,7 @@ export default function InsightsScreen() {
           historyDays={historyDays}
           activeTarget={targetState.active}
           range={activeRange}
+          physiology={engineOutput?.physiology}
         />
 
         <InsightsSmartSection

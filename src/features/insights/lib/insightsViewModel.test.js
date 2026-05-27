@@ -59,6 +59,16 @@ describe('insightsViewModel', () => {
           { key: 'fat', colorKey: 'fat' },
         ],
       },
+      {
+        id: 'weight-analysis-chart',
+        chartType: 'weight-analysis-trend',
+        data: [],
+        footerItems: [
+          { key: 'intake', colorKey: 'calories' },
+          { key: 'burn', colorKey: 'burn' },
+          { key: 'balance', colorKey: 'balance' },
+        ],
+      },
     ]);
 
     try {
@@ -69,6 +79,11 @@ describe('insightsViewModel', () => {
         { key: 'protein', dotColor: 'var(--macro-protein)' },
         { key: 'carbs', dotColor: 'var(--macro-carbs)' },
         { key: 'fat', dotColor: 'var(--macro-fat)' },
+      ]);
+      expect(cards[2]?.footerItems).toMatchObject([
+        { key: 'intake', dotColor: 'var(--macro-kcal)' },
+        { key: 'burn', dotColor: 'var(--accent)' },
+        { key: 'balance', dotColor: 'var(--text-muted)' },
       ]);
     } finally {
       spy.mockRestore();
@@ -106,6 +121,7 @@ describe('insightsViewModel', () => {
       historyDays,
       activeTarget,
       range,
+      physiology: { tdee: 2300 },
     });
 
     expect(cards).toHaveLength(6);
@@ -117,7 +133,7 @@ describe('insightsViewModel', () => {
 
     expect(cards[1]).toMatchObject({
       id: 'macro-intake-trend-chart',
-      title: 'Macro Intake Trend',
+      title: 'Macro Trend',
       chartType: 'macro-intake-trend',
     });
 
@@ -138,8 +154,9 @@ describe('insightsViewModel', () => {
     });
 
     expect(cards[5]).toMatchObject({
-      id: 'insights-placeholder-chart',
-      chartType: 'placeholder',
+      id: 'weight-analysis-chart',
+      title: 'Weight Analysis',
+      chartType: 'weight-analysis-trend',
     });
 
     expect(cards[0].data).toHaveLength(7);
@@ -151,6 +168,11 @@ describe('insightsViewModel', () => {
       { key: 'protein', value: 165, unit: 'g / 160g' },
       { key: 'carbs', value: 167, unit: 'g / 180g' },
       { key: 'fat', value: 58, unit: 'g / 60g' },
+    ]);
+    expect(cards[5].footerItems).toMatchObject([
+      { key: 'intake', value: 1832, unit: 'kcal' },
+      { key: 'burn', value: 2300, unit: 'kcal' },
+      { key: 'balance', value: '-468', unit: 'kcal' },
     ]);
   });
 });

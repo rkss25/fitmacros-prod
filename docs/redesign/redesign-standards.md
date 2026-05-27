@@ -343,3 +343,11 @@ Current Insights chart sequence:
 6. Final placeholder chart for the next approved metric
 
 The `Macro Split Trend` chart is the stacked macro calorie-contribution chart and its footer represents average split across logged days. The `Macro Intake Trend` chart is the grams-based macro chart and compares protein/carbs/fat intake against the active macro targets using dashed target lines.
+
+
+## 2026-05-27 Insights chart update
+- Insights trend charts now use text-only chart headers without repeated title icons.
+- `Macro Trend` is the grams-based macro intake chart with protein/carbs/fat trend lines and dashed target lines.
+- `Macro Split Trend` remains the stacked macro calorie-contribution chart.
+- `Weight Analysis` replaces the empty placeholder and compares calorie intake against estimated TDEE burn.
+- Trend-card calculations remain owned by the engine/view-model boundary; screen components only render prepared chart models.

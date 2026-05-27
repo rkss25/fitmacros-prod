@@ -80,3 +80,11 @@ This was a cleanup/refactor pass, not a new visual redesign pass.
 
 - Insights charts use shared four-point y-axis labels with matching horizontal guide lines, including the 0 baseline.
 - Insights trend charts now render from engine-built chart models: Calorie Trend, Macro Intake Trend, Macro Split Trend, Macro Adherence, Consistency & Adherence, and a final empty placeholder chart.
+
+
+## 2026-05-27 Insights chart update
+- Insights trend charts now use text-only chart headers without repeated title icons.
+- `Macro Trend` is the grams-based macro intake chart with protein/carbs/fat trend lines and dashed target lines.
+- `Macro Split Trend` remains the stacked macro calorie-contribution chart.
+- `Weight Analysis` replaces the empty placeholder and compares calorie intake against estimated TDEE burn.
+- Trend-card calculations remain owned by the engine/view-model boundary; screen components only render prepared chart models.

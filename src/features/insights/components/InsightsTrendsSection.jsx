@@ -8,12 +8,14 @@ export default function InsightsTrendsSection({
   historyDays = [],
   activeTarget = null,
   range = null,
+  physiology = null,
 }) {
   const trendCards = useMemo(() => buildInsightsTrendCards({
     historyDays,
     activeTarget,
     range,
-  }), [activeTarget, historyDays, range]);
+    physiology,
+  }), [activeTarget, historyDays, physiology, range]);
 
   const slides = useMemo(() => trendCards.map((card) => ({
     key: card.id,

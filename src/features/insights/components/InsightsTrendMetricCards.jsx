@@ -26,20 +26,9 @@ import {
   chartXAxisTickStyle,
 } from '../../../components/ui/chartMetricConfig';
 import { insightsChartColors } from '../lib/insightsViewModel';
-import {
-  getHeroTitleIcon,
-  HERO_CHART_FRAME_HEIGHT,
-} from '../../dashboard/components/hero/heroCardPrimitives';
+import { HERO_CHART_FRAME_HEIGHT } from '../../dashboard/components/hero/heroCardPrimitives';
 import styles from '../../dashboard/components/hero/DashboardHeroCards.module.css';
 
-const TITLE_ICON_SIZE = 13;
-const TITLE_ICON_STROKE_WIDTH = 2.4;
-const CALORIE_GRADIENT_ID = 'insights-calorie-trend-gradient';
-const CHART_TITLE_ICONS = Object.freeze({
-  calorie: getHeroTitleIcon('Calorie Trend'),
-  macro: getHeroTitleIcon('Macro Trend'),
-  adherence: getHeroTitleIcon('Macro Adherence'),
-});
 const MACRO_GRADIENT_IDS = Object.freeze({
   protein: 'insights-macro-protein-gradient',
   carbs: 'insights-macro-carbs-gradient',
@@ -69,7 +58,11 @@ export function InsightsChartCard({ card, animationKey = 0 }) {
     return <ConsistencyAdherenceCard card={card} animationKey={animationKey} />;
   }
 
-  return <PlaceholderTrendCard card={card} />;
+  if (card.chartType === 'weight-analysis-trend') {
+    return <WeightAnalysisCard card={card} animationKey={animationKey} />;
+  }
+
+  return <WeightAnalysisCard card={card} animationKey={animationKey} />;
 }
 
 function CalorieTrendCard({ card, animationKey }) {
@@ -83,39 +76,18 @@ function CalorieTrendCard({ card, animationKey }) {
   const yMax = ticks[ticks.length - 1] || 3000;
 
   return (
-    <BaseTrendCard card={card} iconKind="calorie">
-      <div className={styles.chartWrap}>
-        <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
-          <AreaChart key={animationKey} data={safeData(card)} margin={CHART_DEFAULT_MARGIN}>
-            <defs>
-              <linearGradient id={`${CALORIE_GRADIENT_ID}-${animationKey}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={insightsChartColors.calories} stopOpacity={0.5} />
-                <stop offset="95%" stopColor={insightsChartColors.calories} stopOpacity={0.08} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid vertical={false} horizontal={false} stroke={CHART_GRID_STROKE} />
-            <ChartHorizontalGuideLines ticks={ticks} />
-            <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={chartXAxisTickStyle} />
-            <YAxis axisLine={false} tickLine={false} domain={[0, yMax]} ticks={ticks} interval={0} tick={chartAxisTickStyle} />
-            {Number(card.targetValue || 0) > 0 ? (
-              <ReferenceLine y={Number(card.targetValue)} stroke="color-mix(in srgb, var(--text) 25%, transparent)" strokeDasharray="3 3" strokeWidth={1} />
-            ) : null}
-            <Tooltip content={<CalorieTooltip />} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} />
-            <Area
-              type="monotone"
-              dataKey="value"
-              stroke={insightsChartColors.calories}
-              strokeWidth={2}
-              fill={`url(#${CALORIE_GRADIENT_ID}-${animationKey})`}
-              dot={{ r: 0 }}
-              activeDot={{ r: 3, strokeWidth: 0, fill: insightsChartColors.calories }}
-              isAnimationActive
-              animationDuration={680}
-              animationEasing="ease-out"
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
+    <BaseTrendCard card={card}>
+      <SingleValueLineChart
+        animationKey={animationKey}
+        data={safeData(card)}
+        ticks={ticks}
+        yMax={yMax}
+        valueKey="value"
+        valueColor={insightsChartColors.calories}
+        targetValue={card.targetValue}
+        targetColor="color-mix(in srgb, var(--text) 25%, transparent)"
+        tooltip={<CalorieTooltip />}
+      />
       <SharedFooter card={card} />
     </BaseTrendCard>
   );
@@ -134,7 +106,7 @@ function MacroIntakeTrendCard({ card, animationKey }) {
   const yMax = ticks[ticks.length - 1] || 300;
 
   return (
-    <BaseTrendCard card={card} iconKind="macro">
+    <BaseTrendCard card={card}>
       <div className={styles.chartWrap}>
         <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
           <LineChart key={animationKey} data={safeData(card)} margin={CHART_DEFAULT_MARGIN}>
@@ -168,7 +140,7 @@ function MacroSplitTrendCard({ card, animationKey }) {
   const yMax = ticks[ticks.length - 1] || 3000;
 
   return (
-    <BaseTrendCard card={card} iconKind="macro">
+    <BaseTrendCard card={card}>
       <div className={styles.chartWrap}>
         <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
           <AreaChart key={animationKey} data={safeData(card)} margin={CHART_DEFAULT_MARGIN}>
@@ -198,7 +170,7 @@ function MacroSplitTrendCard({ card, animationKey }) {
 
 export function MacroAdherenceCard({ card, animationKey = 0 }) {
   return (
-    <BaseTrendCard card={card} iconKind="adherence">
+    <BaseTrendCard card={card}>
       <PercentLineChart
         animationKey={animationKey}
         data={safeData(card)}
@@ -216,7 +188,7 @@ export function MacroAdherenceCard({ card, animationKey = 0 }) {
 
 export function ConsistencyAdherenceCard({ card, animationKey = 0 }) {
   return (
-    <BaseTrendCard card={card} iconKind="calorie">
+    <BaseTrendCard card={card}>
       <PercentLineChart
         animationKey={animationKey}
         data={safeData(card)}
@@ -231,13 +203,71 @@ export function ConsistencyAdherenceCard({ card, animationKey = 0 }) {
   );
 }
 
-function PlaceholderTrendCard({ card }) {
+function WeightAnalysisCard({ card, animationKey = 0 }) {
+  const ticks = useMemo(() => {
+    const maxValue = Math.max(
+      ...safeData(card).map((day) => Number(day.value || 0)),
+      Number(card.targetValue || 0),
+    );
+    return buildBalancedChartTicks(maxValue * 1.15, 300);
+  }, [card]);
+  const yMax = ticks[ticks.length - 1] || 3000;
+
   return (
-    <BaseTrendCard card={card} iconKind="macro">
-      <div className={[styles.chartWrap, styles.placeholderChartWrap].filter(Boolean).join(' ')}>
-        <div className={styles.placeholderChartState}>Chart placeholder</div>
-      </div>
+    <BaseTrendCard card={card}>
+      <SingleValueLineChart
+        animationKey={animationKey}
+        data={safeData(card)}
+        ticks={ticks}
+        yMax={yMax}
+        valueKey="value"
+        valueColor={insightsChartColors.calories}
+        targetValue={card.targetValue}
+        targetColor={insightsChartColors.burn}
+        tooltip={<WeightAnalysisTooltip />}
+      />
+      <SharedFooter card={card} />
     </BaseTrendCard>
+  );
+}
+
+function SingleValueLineChart({
+  animationKey,
+  data,
+  ticks,
+  yMax,
+  valueKey,
+  valueColor,
+  targetValue = 0,
+  targetColor = 'color-mix(in srgb, var(--text) 25%, transparent)',
+  tooltip,
+}) {
+  return (
+    <div className={styles.chartWrap}>
+      <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
+        <LineChart key={animationKey} data={data} margin={CHART_DEFAULT_MARGIN}>
+          <CartesianGrid vertical={false} horizontal={false} stroke={CHART_GRID_STROKE} />
+          <ChartHorizontalGuideLines ticks={ticks} />
+          <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={chartXAxisTickStyle} />
+          <YAxis axisLine={false} tickLine={false} domain={[0, yMax]} ticks={ticks} interval={0} tick={chartAxisTickStyle} />
+          {Number(targetValue || 0) > 0 ? (
+            <ReferenceLine y={Number(targetValue)} stroke={targetColor} strokeDasharray="3 3" strokeWidth={1} />
+          ) : null}
+          <Tooltip content={tooltip} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} />
+          <Line
+            type="monotone"
+            dataKey={valueKey}
+            stroke={valueColor}
+            strokeWidth={2}
+            dot={false}
+            activeDot={{ r: 3, strokeWidth: 0, fill: valueColor }}
+            isAnimationActive
+            animationDuration={680}
+            animationEasing="ease-out"
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
   );
 }
 
@@ -270,16 +300,11 @@ function PercentLineChart({ animationKey, data, lines, tooltip }) {
   );
 }
 
-function BaseTrendCard({ card, iconKind = 'macro', children }) {
-  const TitleIcon = CHART_TITLE_ICONS[iconKind] || CHART_TITLE_ICONS.macro;
-
+function BaseTrendCard({ card, children }) {
   return (
     <Card variant="hero" className={styles.heroCard}>
       <div className={styles.headerRow}>
         <div className={styles.titleRow}>
-          <span className={styles.titleIcon}>
-            <TitleIcon size={TITLE_ICON_SIZE} strokeWidth={TITLE_ICON_STROKE_WIDTH} />
-          </span>
           <div className={styles.title}>{card?.title}</div>
         </div>
       </div>
@@ -293,7 +318,7 @@ function SharedFooter({ card }) {
     if (item?.iconKey === 'streak') {
       return {
         ...item,
-        icon: appIcons.dashboard.eaten,
+        icon: appIcons.dashboard.burned,
         iconColor: insightsChartColors.calories,
       };
     }
@@ -409,6 +434,33 @@ function ConsistencyTooltip({ active, payload }) {
         <>
           <div className={styles.tooltipValue}>Consistency: {point.consistency}%</div>
           <div className={styles.tooltipValue}>Adherence: {point.adherence}%</div>
+        </>
+      ) : <div className={styles.tooltipValue}>No data</div>}
+    </div>
+  );
+}
+
+function WeightAnalysisTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null;
+  const point = payload[0]?.payload;
+  if (!point) return null;
+  const balance = Number(point.balance || 0);
+  const balanceText = point.balance === null || point.balance === undefined
+    ? ''
+    : balance > 0
+      ? `+${balance} kcal surplus`
+      : balance < 0
+        ? `${Math.abs(balance)} kcal deficit`
+        : 'At TDEE';
+
+  return (
+    <div className={styles.tooltip}>
+      <div className={styles.tooltipLabel}>{point.tooltipLabel || point.dayId}</div>
+      {point.hasData ? (
+        <>
+          <TooltipRow color={insightsChartColors.calories} label="Intake" value={`${point.value} kcal`} />
+          {point.burn ? <TooltipRow color={insightsChartColors.burn} label="TDEE" value={`${point.burn} kcal`} /> : null}
+          {balanceText ? <div className={styles.tooltipTotal}>{balanceText}</div> : null}
         </>
       ) : <div className={styles.tooltipValue}>No data</div>}
     </div>

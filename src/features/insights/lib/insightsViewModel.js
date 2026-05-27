@@ -24,6 +24,10 @@ function getTrendCardColor(id) {
     return 'var(--accent)';
   }
 
+  if (id === 'weight-analysis-chart') {
+    return DASHBOARD_CHART_COLORS.calories;
+  }
+
   return null;
 }
 
@@ -38,6 +42,18 @@ function getMacroColor(id) {
 
   if (id === 'fat') {
     return DASHBOARD_CHART_COLORS.fat;
+  }
+
+  if (id === 'calories' || id === 'intake') {
+    return DASHBOARD_CHART_COLORS.calories;
+  }
+
+  if (id === 'burn') {
+    return 'var(--accent)';
+  }
+
+  if (id === 'balance') {
+    return 'var(--text-muted)';
   }
 
   if (id === 'consistency') {
@@ -91,4 +107,6 @@ export const insightsChartColors = Object.freeze({
   fat: DASHBOARD_CHART_COLORS.fat,
   consistency: INSIGHTS_CONSISTENCY_COLOR,
   adherence: INSIGHTS_ADHERENCE_COLOR,
+  burn: 'var(--accent)',
+  balance: 'var(--text-muted)',
 });

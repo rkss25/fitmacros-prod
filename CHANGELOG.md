@@ -1,3 +1,25 @@
+## INSIGHTS-CHARTS-07 — macro trend rename and weight analysis chart
+**Date:** 2026-05-27  
+**Type:** Insights chart refinement / brain-backed chart model update
+
+### Changed
+- Removed repeated title icons from Insights chart cards so chart headers use text-only labels.
+- Changed Insights `Calorie Trend` to use the same line-chart treatment as the macro intake chart, without the previous gradient area fill.
+- Kept the calorie target as a dashed reference line.
+- Changed the Calorie Trend `Streak` footer icon to the shared fire/burn icon.
+- Renamed `Macro Intake Trend` to `Macro Trend` while preserving its grams-based macro intake and target-line behavior.
+- Replaced the final placeholder with a real `Weight Analysis` chart comparing calorie intake against estimated TDEE burn.
+- Added brain-built Weight Analysis footer labels for average intake, TDEE, and average balance.
+
+### Why
+- The previous repeated chart title icons no longer added enough meaning.
+- The grams-based macro trend is the primary macro trend chart, while the stacked card remains `Macro Split Trend`.
+- Users need a clear way to compare calorie intake against estimated burn to understand likely weight direction.
+
+### Scope
+- Insights chart model and shared chart renderer only.
+- No food logging, target saving, auth, Firebase, billing, ads, analytics, routing, onboarding, or profile save behavior changed.
+
 ## FOOD-ROW-VISUAL-03 — muted fallback food-row icons
 **Date:** 2026-05-27  
 **Type:** shared food-row UI refinement

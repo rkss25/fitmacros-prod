@@ -310,6 +310,7 @@ export function buildEngineInsightsTrendCards({
   historyDays = [],
   activeTarget = null,
   range = null,
+  physiology = null,
 } = {}) {
   const rangeDayIds = getEligibleRangeDayIds(range, historyDays);
 
@@ -330,6 +331,8 @@ export function buildEngineInsightsTrendCards({
     rangeDays: currentRangeDays,
     activeTarget,
   });
+  const tdee = Number(physiology?.tdee || activeTarget?.tdee || 0);
+  const weightAnalysis = buildWeightAnalysisTrendModel(currentRangeDays, tdee);
   const totalDays = currentRangeDays.length;
   const endingStreak = getEndingLoggingStreak(currentRangeDays);
 
@@ -354,7 +357,7 @@ export function buildEngineInsightsTrendCards({
     },
     {
       id: 'macro-intake-trend-chart',
-      title: 'Macro Intake Trend',
+      title: 'Macro Trend',
       meta: `${loggedDays.length} logged`,
       value: loggedDays.length ? `${averageProtein}g P • ${averageCarbs}g C • ${averageFat}g F avg` : 'No data',
       subtitle: loggedDays.length
@@ -419,14 +422,18 @@ export function buildEngineInsightsTrendCards({
       ],
     },
     {
-      id: 'insights-placeholder-chart',
-      title: 'Next Chart',
-      meta: 'Placeholder',
-      value: 'Coming soon',
-      subtitle: 'Reserved for the next Insights chart once the metric is finalized.',
-      chartType: 'placeholder',
-      data: [],
-      footerItems: [],
+      id: 'weight-analysis-chart',
+      title: 'Weight Analysis',
+      meta: `${loggedDays.length} logged`,
+      value: weightAnalysis.summary,
+      subtitle: tdee
+        ? 'Calorie intake compared with estimated TDEE burn across logged days.'
+        : 'Add profile details to estimate TDEE burn for weight analysis.',
+      chartType: 'weight-analysis-trend',
+      unit: 'kcal',
+      targetValue: tdee,
+      data: weightAnalysis.data,
+      footerItems: weightAnalysis.footerItems,
     },
   ];
 }
@@ -1117,6 +1124,49 @@ function buildMacroSplitTrendModel(days = []) {
   };
 }
 
+
+function buildWeightAnalysisTrendModel(days = [], tdee = 0) {
+  const loggedDays = getLoggedDays(days);
+  const safeTdee = Math.round(Number(tdee || 0));
+  const labelMap = buildSparseLabelMap(days.map((day) => day.dayId));
+  const averageIntake = getAverageCalories(days);
+  const averageBalance = loggedDays.length && safeTdee
+    ? Math.round(averageIntake - safeTdee)
+    : 0;
+  const balanceLabel = averageBalance > 0
+    ? `+${averageBalance}`
+    : averageBalance < 0
+      ? `${averageBalance}`
+      : averageBalance === 0 && loggedDays.length && safeTdee
+        ? '0'
+        : '—';
+
+  return {
+    summary: loggedDays.length && safeTdee
+      ? `${balanceLabel} kcal avg balance`
+      : 'No burn comparison',
+    data: days.map((day) => {
+      const intake = Math.round(Number(day.totals?.kcal || 0));
+
+      return {
+        dayId: day.dayId,
+        label: labelMap.get(day.dayId) || '',
+        tooltipLabel: formatTooltipDate(day.dayId),
+        value: intake,
+        target: safeTdee || null,
+        burn: safeTdee || null,
+        balance: safeTdee && day.isLogged ? Math.round(intake - safeTdee) : null,
+        hasData: Boolean(day.isLogged),
+      };
+    }),
+    footerItems: [
+      { key: 'intake', label: 'Intake', value: averageIntake || '—', unit: averageIntake ? 'kcal' : '', colorKey: 'calories' },
+      { key: 'burn', label: 'TDEE', value: safeTdee || '—', unit: safeTdee ? 'kcal' : '', colorKey: 'burn' },
+      { key: 'balance', label: 'Balance', value: balanceLabel, unit: balanceLabel !== '—' ? 'kcal' : '', colorKey: 'balance' },
+    ],
+  };
+}
+
 function buildMacroAdherenceTrendModel(days = [], activeTarget = null) {
   const labelMap = buildSparseLabelMap(days.map((day) => day.dayId));
   const dayMetrics = days.map((day) => {
@@ -1181,7 +1231,7 @@ function buildEmptyTrendCards() {
     },
     {
       id: 'macro-intake-trend-chart',
-      title: 'Macro Intake Trend',
+      title: 'Macro Trend',
       meta: 'No data',
       value: 'No data',
       subtitle: 'No macro data in this range yet.',
@@ -1238,14 +1288,20 @@ function buildEmptyTrendCards() {
       ],
     },
     {
-      id: 'insights-placeholder-chart',
-      title: 'Next Chart',
-      meta: 'Placeholder',
-      value: 'Coming soon',
-      subtitle: 'Reserved for the next Insights chart once the metric is finalized.',
-      chartType: 'placeholder',
+      id: 'weight-analysis-chart',
+      title: 'Weight Analysis',
+      meta: 'No data',
+      value: 'No data',
+      subtitle: 'Compare calorie intake against your estimated daily burn.',
+      chartType: 'weight-analysis-trend',
+      unit: 'kcal',
+      targetValue: 0,
       data: [],
-      footerItems: [],
+      footerItems: [
+        { key: 'intake', label: 'Intake', value: '—', colorKey: 'calories' },
+        { key: 'burn', label: 'TDEE', value: '—', colorKey: 'burn' },
+        { key: 'balance', label: 'Balance', value: '—', colorKey: 'balance' },
+      ],
     },
   ];
 }
