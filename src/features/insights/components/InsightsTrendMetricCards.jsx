@@ -1,8 +1,11 @@
 import { useMemo } from 'react';
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
   Line,
   LineChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -12,179 +15,368 @@ import {
 import Card from '../../../components/ui/Card';
 import ChartHorizontalGuideLines from '../../../components/ui/ChartHorizontalGuideLines';
 import ChartMetricFooter from '../../../components/ui/ChartMetricFooter';
+import { appIcons } from '../../../components/ui/appIcons';
 import {
   CHART_CURSOR_STROKE,
   CHART_DEFAULT_MARGIN,
   CHART_GRID_STROKE,
   CHART_PERCENT_TICKS,
+  buildBalancedChartTicks,
   chartAxisTickStyle,
   chartXAxisTickStyle,
 } from '../../../components/ui/chartMetricConfig';
-import { DASHBOARD_CHART_COLORS } from '../../dashboard/lib/chartTheme';
+import { insightsChartColors } from '../lib/insightsViewModel';
 import {
-  buildEngineConsistencyAdherenceMetrics,
-  computeEngineStrictAdherencePercent,
-} from '../../../core/engine/indexPublic';
-import {
-  buildSmartRangeDays,
   getHeroTitleIcon,
   HERO_CHART_FRAME_HEIGHT,
 } from '../../dashboard/components/hero/heroCardPrimitives';
 import styles from '../../dashboard/components/hero/DashboardHeroCards.module.css';
 
-const MacroAdherenceTitleIcon = getHeroTitleIcon('Macro Adherence');
-const ConsistencyTitleIcon = getHeroTitleIcon('Calorie Trend');
-const INSIGHTS_CONSISTENCY_COLOR = '#6366F1';
-const INSIGHTS_ADHERENCE_COLOR = '#14B8A6';
+const TITLE_ICON_SIZE = 13;
+const TITLE_ICON_STROKE_WIDTH = 2.4;
+const CALORIE_GRADIENT_ID = 'insights-calorie-trend-gradient';
+const CHART_TITLE_ICONS = Object.freeze({
+  calorie: getHeroTitleIcon('Calorie Trend'),
+  macro: getHeroTitleIcon('Macro Trend'),
+  adherence: getHeroTitleIcon('Macro Adherence'),
+});
+const MACRO_GRADIENT_IDS = Object.freeze({
+  protein: 'insights-macro-protein-gradient',
+  carbs: 'insights-macro-carbs-gradient',
+  fat: 'insights-macro-fat-gradient',
+});
 
-export function MacroAdherenceCard({ rangeDays = [], activeTarget = null, animationKey = 0 }) {
-  const chartData = useMemo(() => {
-    const smartDays = buildSmartRangeDays(rangeDays, Number(activeTarget?.kcal || 0));
-    return smartDays.map((day) => {
-      const raw = rangeDays.find((d) => (d?.dayId || d?.date) === day.dayId);
-      const totals = raw?.totals || {};
-      const hasData = day.kcal > 0;
-      return {
-        dayId: day.dayId,
-        label: day.label,
-        tooltipLabel: day.tooltipLabel,
-        protein: hasData ? computeEngineStrictAdherencePercent(totals.proteinG, activeTarget?.proteinG) : 0,
-        carbs: hasData ? computeEngineStrictAdherencePercent(totals.carbsG, activeTarget?.carbsG) : 0,
-        fat: hasData ? computeEngineStrictAdherencePercent(totals.fatG, activeTarget?.fatG) : 0,
-        hasData,
-      };
-    });
-  }, [rangeDays, activeTarget]);
+export function InsightsChartCard({ card, animationKey = 0 }) {
+  if (!card) return null;
 
-  const avg = useMemo(() => {
-    const withData = chartData.filter((d) => d.hasData);
-    if (!withData.length) return { protein: 0, carbs: 0, fat: 0, overall: 0 };
-    const summary = withData.reduce(
-      (accumulator, day) => ({
-        protein: accumulator.protein + day.protein,
-        carbs: accumulator.carbs + day.carbs,
-        fat: accumulator.fat + day.fat,
-      }),
-      { protein: 0, carbs: 0, fat: 0 }
+  if (card.chartType === 'calorie-trend') {
+    return <CalorieTrendCard card={card} animationKey={animationKey} />;
+  }
+
+  if (card.chartType === 'macro-intake-trend') {
+    return <MacroIntakeTrendCard card={card} animationKey={animationKey} />;
+  }
+
+  if (card.chartType === 'macro-split-trend') {
+    return <MacroSplitTrendCard card={card} animationKey={animationKey} />;
+  }
+
+  if (card.chartType === 'macro-adherence-trend') {
+    return <MacroAdherenceCard card={card} animationKey={animationKey} />;
+  }
+
+  if (card.chartType === 'consistency-adherence-trend') {
+    return <ConsistencyAdherenceCard card={card} animationKey={animationKey} />;
+  }
+
+  return <PlaceholderTrendCard card={card} />;
+}
+
+function CalorieTrendCard({ card, animationKey }) {
+  const ticks = useMemo(() => {
+    const maxValue = Math.max(
+      ...safeData(card).map((day) => Number(day.value || 0)),
+      Number(card.targetValue || 0),
     );
-    const protein = Math.round(summary.protein / withData.length);
-    const carbs = Math.round(summary.carbs / withData.length);
-    const fat = Math.round(summary.fat / withData.length);
-    return {
-      protein,
-      carbs,
-      fat,
-      overall: Math.round((protein + carbs + fat) / 3),
-    };
-  }, [chartData]);
+    return buildBalancedChartTicks(maxValue * 1.15, 300);
+  }, [card]);
+  const yMax = ticks[ticks.length - 1] || 3000;
+
+  return (
+    <BaseTrendCard card={card} iconKind="calorie">
+      <div className={styles.chartWrap}>
+        <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
+          <AreaChart key={animationKey} data={safeData(card)} margin={CHART_DEFAULT_MARGIN}>
+            <defs>
+              <linearGradient id={`${CALORIE_GRADIENT_ID}-${animationKey}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor={insightsChartColors.calories} stopOpacity={0.5} />
+                <stop offset="95%" stopColor={insightsChartColors.calories} stopOpacity={0.08} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid vertical={false} horizontal={false} stroke={CHART_GRID_STROKE} />
+            <ChartHorizontalGuideLines ticks={ticks} />
+            <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={chartXAxisTickStyle} />
+            <YAxis axisLine={false} tickLine={false} domain={[0, yMax]} ticks={ticks} interval={0} tick={chartAxisTickStyle} />
+            {Number(card.targetValue || 0) > 0 ? (
+              <ReferenceLine y={Number(card.targetValue)} stroke="color-mix(in srgb, var(--text) 25%, transparent)" strokeDasharray="3 3" strokeWidth={1} />
+            ) : null}
+            <Tooltip content={<CalorieTooltip />} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} />
+            <Area
+              type="monotone"
+              dataKey="value"
+              stroke={insightsChartColors.calories}
+              strokeWidth={2}
+              fill={`url(#${CALORIE_GRADIENT_ID}-${animationKey})`}
+              dot={{ r: 0 }}
+              activeDot={{ r: 3, strokeWidth: 0, fill: insightsChartColors.calories }}
+              isAnimationActive
+              animationDuration={680}
+              animationEasing="ease-out"
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+      <SharedFooter card={card} />
+    </BaseTrendCard>
+  );
+}
+
+function MacroIntakeTrendCard({ card, animationKey }) {
+  const ticks = useMemo(() => {
+    const targetValues = Object.values(card.targetValues || {}).map(Number);
+    const maxValue = Math.max(
+      ...safeData(card).flatMap((day) => [Number(day.protein || 0), Number(day.carbs || 0), Number(day.fat || 0)]),
+      ...targetValues,
+      0,
+    );
+    return buildBalancedChartTicks(maxValue * 1.15, 25);
+  }, [card]);
+  const yMax = ticks[ticks.length - 1] || 300;
+
+  return (
+    <BaseTrendCard card={card} iconKind="macro">
+      <div className={styles.chartWrap}>
+        <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
+          <LineChart key={animationKey} data={safeData(card)} margin={CHART_DEFAULT_MARGIN}>
+            <CartesianGrid vertical={false} horizontal={false} stroke={CHART_GRID_STROKE} />
+            <ChartHorizontalGuideLines ticks={ticks} />
+            <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={chartXAxisTickStyle} />
+            <YAxis axisLine={false} tickLine={false} domain={[0, yMax]} ticks={ticks} interval={0} tick={chartAxisTickStyle} />
+            <MacroTargetLine value={card.targetValues?.protein} color={insightsChartColors.protein} />
+            <MacroTargetLine value={card.targetValues?.carbs} color={insightsChartColors.carbs} />
+            <MacroTargetLine value={card.targetValues?.fat} color={insightsChartColors.fat} />
+            <Tooltip content={<MacroIntakeTooltip />} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} />
+            <Line type="monotone" dataKey="protein" stroke={insightsChartColors.protein} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: insightsChartColors.protein }} isAnimationActive animationDuration={680} />
+            <Line type="monotone" dataKey="carbs" stroke={insightsChartColors.carbs} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: insightsChartColors.carbs }} isAnimationActive animationDuration={680} />
+            <Line type="monotone" dataKey="fat" stroke={insightsChartColors.fat} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: insightsChartColors.fat }} isAnimationActive animationDuration={680} />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+      <SharedFooter card={card} />
+    </BaseTrendCard>
+  );
+}
+
+function MacroSplitTrendCard({ card, animationKey }) {
+  const ticks = useMemo(() => {
+    const maxValue = Math.max(
+      ...safeData(card).map((day) => Number(day.protein || 0) + Number(day.carbs || 0) + Number(day.fat || 0)),
+      0,
+    );
+    return buildBalancedChartTicks(maxValue * 1.15, 300);
+  }, [card]);
+  const yMax = ticks[ticks.length - 1] || 3000;
+
+  return (
+    <BaseTrendCard card={card} iconKind="macro">
+      <div className={styles.chartWrap}>
+        <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
+          <AreaChart key={animationKey} data={safeData(card)} margin={CHART_DEFAULT_MARGIN}>
+            <defs>
+              {['protein', 'carbs', 'fat'].map((key) => (
+                <linearGradient key={key} id={`${MACRO_GRADIENT_IDS[key]}-${animationKey}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor={insightsChartColors[key]} stopOpacity={0.55} />
+                  <stop offset="95%" stopColor={insightsChartColors[key]} stopOpacity={0.1} />
+                </linearGradient>
+              ))}
+            </defs>
+            <CartesianGrid vertical={false} horizontal={false} stroke={CHART_GRID_STROKE} />
+            <ChartHorizontalGuideLines ticks={ticks} />
+            <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={chartXAxisTickStyle} />
+            <YAxis axisLine={false} tickLine={false} domain={[0, yMax]} ticks={ticks} interval={0} tick={chartAxisTickStyle} />
+            <Tooltip content={<MacroSplitTooltip />} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} />
+            <Area type="monotone" dataKey="fat" stackId="1" stroke={insightsChartColors.fat} strokeWidth={1.5} fill={`url(#${MACRO_GRADIENT_IDS.fat}-${animationKey})`} isAnimationActive animationDuration={680} animationEasing="ease-out" />
+            <Area type="monotone" dataKey="carbs" stackId="1" stroke={insightsChartColors.carbs} strokeWidth={1.5} fill={`url(#${MACRO_GRADIENT_IDS.carbs}-${animationKey})`} isAnimationActive animationDuration={680} animationEasing="ease-out" />
+            <Area type="monotone" dataKey="protein" stackId="1" stroke={insightsChartColors.protein} strokeWidth={1.5} fill={`url(#${MACRO_GRADIENT_IDS.protein}-${animationKey})`} isAnimationActive animationDuration={680} animationEasing="ease-out" />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+      <SharedFooter card={card} />
+    </BaseTrendCard>
+  );
+}
+
+export function MacroAdherenceCard({ card, animationKey = 0 }) {
+  return (
+    <BaseTrendCard card={card} iconKind="adherence">
+      <PercentLineChart
+        animationKey={animationKey}
+        data={safeData(card)}
+        tooltip={<AdherenceTooltip />}
+        lines={[
+          { key: 'protein', color: insightsChartColors.protein },
+          { key: 'carbs', color: insightsChartColors.carbs },
+          { key: 'fat', color: insightsChartColors.fat },
+        ]}
+      />
+      <SharedFooter card={card} />
+    </BaseTrendCard>
+  );
+}
+
+export function ConsistencyAdherenceCard({ card, animationKey = 0 }) {
+  return (
+    <BaseTrendCard card={card} iconKind="calorie">
+      <PercentLineChart
+        animationKey={animationKey}
+        data={safeData(card)}
+        tooltip={<ConsistencyTooltip />}
+        lines={[
+          { key: 'consistency', color: insightsChartColors.consistency },
+          { key: 'adherence', color: insightsChartColors.adherence },
+        ]}
+      />
+      <SharedFooter card={card} />
+    </BaseTrendCard>
+  );
+}
+
+function PlaceholderTrendCard({ card }) {
+  return (
+    <BaseTrendCard card={card} iconKind="macro">
+      <div className={[styles.chartWrap, styles.placeholderChartWrap].filter(Boolean).join(' ')}>
+        <div className={styles.placeholderChartState}>Chart placeholder</div>
+      </div>
+    </BaseTrendCard>
+  );
+}
+
+function PercentLineChart({ animationKey, data, lines, tooltip }) {
+  return (
+    <div className={styles.chartWrap}>
+      <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
+        <LineChart key={animationKey} data={data} margin={CHART_DEFAULT_MARGIN}>
+          <CartesianGrid vertical={false} horizontal={false} stroke={CHART_GRID_STROKE} />
+          <ChartHorizontalGuideLines ticks={CHART_PERCENT_TICKS} />
+          <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={chartXAxisTickStyle} />
+          <YAxis axisLine={false} tickLine={false} domain={[0, 100]} ticks={CHART_PERCENT_TICKS} interval={0} tick={chartAxisTickStyle} />
+          <Tooltip content={tooltip} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} />
+          {lines.map((line) => (
+            <Line
+              key={line.key}
+              type="monotone"
+              dataKey={line.key}
+              stroke={line.color}
+              strokeWidth={2}
+              dot={false}
+              activeDot={{ r: 3, strokeWidth: 0, fill: line.color }}
+              isAnimationActive
+              animationDuration={680}
+            />
+          ))}
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+function BaseTrendCard({ card, iconKind = 'macro', children }) {
+  const TitleIcon = CHART_TITLE_ICONS[iconKind] || CHART_TITLE_ICONS.macro;
 
   return (
     <Card variant="hero" className={styles.heroCard}>
       <div className={styles.headerRow}>
         <div className={styles.titleRow}>
           <span className={styles.titleIcon}>
-            <MacroAdherenceTitleIcon size={11} strokeWidth={2} />
+            <TitleIcon size={TITLE_ICON_SIZE} strokeWidth={TITLE_ICON_STROKE_WIDTH} />
           </span>
-          <div className={styles.title}>Macro Adherence</div>
+          <div className={styles.title}>{card?.title}</div>
         </div>
       </div>
-
-      <div className={styles.chartWrap}>
-        <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
-          <LineChart key={animationKey} data={chartData} margin={CHART_DEFAULT_MARGIN}>
-            <CartesianGrid vertical={false} horizontal={false} stroke={CHART_GRID_STROKE} />
-            <ChartHorizontalGuideLines ticks={CHART_PERCENT_TICKS} />
-            <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={chartXAxisTickStyle} />
-            <YAxis axisLine={false} tickLine={false} domain={[0, 100]} ticks={CHART_PERCENT_TICKS} interval={0} tick={chartAxisTickStyle} />
-            <Tooltip content={<AdherenceTooltip />} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} />
-            <Line type="monotone" dataKey="protein" stroke={DASHBOARD_CHART_COLORS.protein} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: DASHBOARD_CHART_COLORS.protein }} isAnimationActive animationDuration={680} />
-            <Line type="monotone" dataKey="carbs" stroke={DASHBOARD_CHART_COLORS.carbs} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: DASHBOARD_CHART_COLORS.carbs }} isAnimationActive animationDuration={680} />
-            <Line type="monotone" dataKey="fat" stroke={DASHBOARD_CHART_COLORS.fat} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: DASHBOARD_CHART_COLORS.fat }} isAnimationActive animationDuration={680} />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-
-      <ChartMetricFooter
-        items={[
-          { key: 'protein', label: 'Protein', value: avg.protein, unit: '%', dotColor: DASHBOARD_CHART_COLORS.protein },
-          { key: 'carbs', label: 'Carbs', value: avg.carbs, unit: '%', dotColor: DASHBOARD_CHART_COLORS.carbs },
-          { key: 'fat', label: 'Fat', value: avg.fat, unit: '%', dotColor: DASHBOARD_CHART_COLORS.fat },
-        ]}
-      />
+      {children}
     </Card>
   );
 }
 
-export function ConsistencyAdherenceCard({ rangeDays = [], activeTarget = null, animationKey = 0 }) {
-  const chartData = useMemo(() => {
-    const smartDays = buildSmartRangeDays(rangeDays, Number(activeTarget?.kcal || 0));
-    return smartDays.map((day) => {
-      const raw = rangeDays.find((d) => (d?.dayId || d?.date) === day.dayId);
-      const hasData = day.kcal > 0;
-      const calorieAdherence = hasData
-        ? computeEngineStrictAdherencePercent(raw?.totals?.kcal, activeTarget?.kcal)
-        : 0;
-      const proteinAdherence = hasData
-        ? computeEngineStrictAdherencePercent(raw?.totals?.proteinG, activeTarget?.proteinG)
-        : 0;
+function SharedFooter({ card }) {
+  const items = (Array.isArray(card?.footerItems) ? card.footerItems : []).map((item) => {
+    if (item?.iconKey === 'streak') {
       return {
-        dayId: day.dayId,
-        label: day.label,
-        tooltipLabel: day.tooltipLabel,
-        consistency: hasData ? calorieAdherence : 0,
-        adherence: hasData ? Math.round((calorieAdherence + proteinAdherence) / 2) : 0,
-        hasData,
+        ...item,
+        icon: appIcons.dashboard.eaten,
+        iconColor: insightsChartColors.calories,
       };
-    });
-  }, [rangeDays, activeTarget]);
+    }
 
-  const stats = useMemo(() => {
-    const metrics = buildEngineConsistencyAdherenceMetrics({
-      rangeDays,
-      activeTarget,
-    });
+    return item;
+  });
 
-    return {
-      total: metrics.totalDayCount,
-      logged: metrics.loggedDayCount,
-      avgConsistency: metrics.avgConsistency,
-      avgAdherence: metrics.avgAdherence,
-    };
-  }, [activeTarget, rangeDays]);
+  return <ChartMetricFooter items={items} />;
+}
+
+function MacroTargetLine({ value, color }) {
+  const numericValue = Number(value || 0);
+  if (!numericValue) return null;
 
   return (
-    <Card variant="hero" className={styles.heroCard}>
-      <div className={styles.headerRow}>
-        <div className={styles.titleRow}>
-          <span className={styles.titleIcon}>
-            <ConsistencyTitleIcon size={11} strokeWidth={2} />
-          </span>
-          <div className={styles.title}>Consistency &amp; Adherence</div>
-        </div>
-      </div>
+    <ReferenceLine
+      y={numericValue}
+      stroke={color}
+      strokeDasharray="3 3"
+      strokeOpacity={0.45}
+      strokeWidth={1}
+    />
+  );
+}
 
-      <div className={styles.chartWrap}>
-        <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
-          <LineChart key={animationKey} data={chartData} margin={CHART_DEFAULT_MARGIN}>
-            <CartesianGrid vertical={false} horizontal={false} stroke={CHART_GRID_STROKE} />
-            <ChartHorizontalGuideLines ticks={CHART_PERCENT_TICKS} />
-            <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={chartXAxisTickStyle} />
-            <YAxis axisLine={false} tickLine={false} domain={[0, 100]} ticks={CHART_PERCENT_TICKS} interval={0} tick={chartAxisTickStyle} />
-            <Tooltip content={<ConsistencyTooltip />} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} />
-            <Line type="monotone" dataKey="consistency" stroke={INSIGHTS_CONSISTENCY_COLOR} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: INSIGHTS_CONSISTENCY_COLOR }} isAnimationActive animationDuration={680} />
-            <Line type="monotone" dataKey="adherence" stroke={INSIGHTS_ADHERENCE_COLOR} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: INSIGHTS_ADHERENCE_COLOR }} isAnimationActive animationDuration={680} />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
+function safeData(card) {
+  return Array.isArray(card?.data) ? card.data : [];
+}
 
-      <ChartMetricFooter
-        items={[
-          { key: 'logged', label: 'Logged', value: `${stats.logged}/${stats.total}` },
-          { key: 'consistency', label: 'Consistency', value: stats.avgConsistency, unit: '%', dotColor: INSIGHTS_CONSISTENCY_COLOR },
-          { key: 'adherence', label: 'Adherence', value: stats.avgAdherence, unit: '%', dotColor: INSIGHTS_ADHERENCE_COLOR },
-        ]}
-      />
-    </Card>
+function CalorieTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null;
+  const point = payload[0]?.payload;
+  if (!point) return null;
+
+  return (
+    <div className={styles.tooltip}>
+      <div className={styles.tooltipLabel}>{point.tooltipLabel || point.dayId}</div>
+      <div className={styles.tooltipValue}>{point.value ? `${point.value} kcal` : 'No data'}</div>
+      {point.target ? <div className={styles.tooltipTag}>Target: {point.target} kcal</div> : null}
+    </div>
+  );
+}
+
+function MacroIntakeTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null;
+  const point = payload[0]?.payload;
+  if (!point) return null;
+
+  return (
+    <div className={styles.tooltip}>
+      <div className={styles.tooltipLabel}>{point.tooltipLabel || point.dayId}</div>
+      {point.hasData ? (
+        <>
+          <TooltipRow color={insightsChartColors.protein} label="Protein" value={`${point.protein}g`} />
+          <TooltipRow color={insightsChartColors.carbs} label="Carbs" value={`${point.carbs}g`} />
+          <TooltipRow color={insightsChartColors.fat} label="Fat" value={`${point.fat}g`} />
+        </>
+      ) : <div className={styles.tooltipValue}>No data</div>}
+    </div>
+  );
+}
+
+function MacroSplitTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null;
+  const point = payload[0]?.payload;
+  if (!point) return null;
+  const protein = Number(point.protein || 0);
+  const carbs = Number(point.carbs || 0);
+  const fat = Number(point.fat || 0);
+  const total = protein + carbs + fat;
+
+  return (
+    <div className={styles.tooltip}>
+      <div className={styles.tooltipLabel}>{point.tooltipLabel || point.dayId}</div>
+      {total > 0 ? (
+        <>
+          <TooltipRow color={insightsChartColors.protein} label="Protein" value={`${protein} kcal`} />
+          <TooltipRow color={insightsChartColors.carbs} label="Carbs" value={`${carbs} kcal`} />
+          <TooltipRow color={insightsChartColors.fat} label="Fat" value={`${fat} kcal`} />
+          <div className={styles.tooltipTotal}>{total} kcal</div>
+        </>
+      ) : <div className={styles.tooltipNoData}>No data</div>}
+    </div>
   );
 }
 
@@ -223,3 +415,12 @@ function ConsistencyTooltip({ active, payload }) {
   );
 }
 
+function TooltipRow({ color, label, value }) {
+  return (
+    <div className={styles.tooltipRow}>
+      <span className={styles.tooltipDot} style={{ '--hero-dot-color': color }} />
+      <span className={styles.tooltipSmallLabel}>{label}</span>
+      <span className={styles.tooltipValueRow}>{value}</span>
+    </div>
+  );
+}

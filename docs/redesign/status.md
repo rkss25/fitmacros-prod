@@ -79,3 +79,4 @@ A no-redesign cleanup pass moved repeated completed-screen UI primitives out of 
 This was a cleanup/refactor pass, not a new visual redesign pass.
 
 - Insights charts use shared four-point y-axis labels with matching horizontal guide lines, including the 0 baseline.
+- Insights trend charts now render from engine-built chart models: Calorie Trend, Macro Intake Trend, Macro Split Trend, Macro Adherence, Consistency & Adherence, and a final empty placeholder chart.

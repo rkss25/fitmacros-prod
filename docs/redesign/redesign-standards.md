@@ -327,3 +327,19 @@ The following shared ownership rules are now enforced for completed-screen clean
 - Food rows must display the selected food icon through shared `FoodEntryRow` using `FoodIconBadge`; individual screens must pass existing `foodIconId`/category data instead of rendering their own food-row icon treatment. The visible row icon must use the bare icon presentation with no nested card surface, border, or background so it inherits the row surface. When no food icon is selected and the row falls back to the meal/category icon, that fallback icon must render muted in the food row so it reads as a neutral placeholder rather than a chosen icon.
 
 - Chart y-axis labels and horizontal guide lines must come from the same shared tick list so every visible axis level has a matching guide line, including the 0 baseline. Completed-screen charts must force all four shared y-axis ticks to render unless a chart has a specific approved exception.
+
+
+## Insights chart model standard — 2026-05-26
+
+Insights trend charts must render from brain/view-model chart models rather than screen-local calculations. The screen/component layer may choose presentation details such as colors and chart scaling, but metric averages, macro split summaries, adherence percentages, target values, and footer values must be prepared by the engine/view-model boundary.
+
+Current Insights chart sequence:
+
+1. Calorie Trend
+2. Macro Intake Trend
+3. Macro Split Trend
+4. Macro Adherence
+5. Consistency & Adherence
+6. Final placeholder chart for the next approved metric
+
+The `Macro Split Trend` chart is the stacked macro calorie-contribution chart and its footer represents average split across logged days. The `Macro Intake Trend` chart is the grams-based macro chart and compares protein/carbs/fat intake against the active macro targets using dashed target lines.

@@ -1601,3 +1601,38 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Shared `FoodEntryRow` presentation and interaction stability only.
 - No screen-specific row configuration, logging, template, nutrition, auth, Firebase, billing, ads, analytics, routing, or save behavior changed.
+
+## FOOD-ROW-VISUAL-03 — muted fallback food-row category icons
+**Date:** 2026-05-26
+**Type:** shared UI correction
+
+### Changed
+- Kept selected food icons visible in the shared food row.
+- Rendered fallback meal/category icons muted when no custom food icon was selected.
+
+### Why
+- A fallback Breakfast/Lunch/Dinner/Snack icon should read as a neutral placeholder, not as an intentionally chosen food icon.
+
+### Scope
+- Shared `FoodEntryRow` / `FoodIconBadge` presentation only.
+- No logging, template, nutrition, auth, Firebase, billing, ads, analytics, routing, or save behavior changed.
+
+## INSIGHTS-CHARTS-01 — macro split and intake trend model
+**Date:** 2026-05-26
+**Type:** brain/view-model + shared chart UI enhancement
+
+### Changed
+- Renamed the existing stacked macro contribution chart to `Macro Split Trend`.
+- Changed its footer from latest-day split to brain-computed average macro split across logged days in the selected range.
+- Added `Macro Intake Trend` after Calorie Trend, showing protein/carbs/fat grams with three dashed target lines.
+- Added a final empty placeholder chart after Consistency & Adherence for the future Insights metric.
+- Moved Insights trend chart calculations into the engine/view-model boundary so screen components render prepared chart models instead of computing macro averages/splits locally.
+- Kept the shared chart card, chart footer, axis/grid, tooltip, and title icon standards for the new chart sequence.
+
+### Why
+- The old `Macro Trend` chart mixed stacked calorie contribution with latest-day percentage footer values, which made the card confusing.
+- Macro gram intake versus macro calorie split are separate questions and now have separate chart cards.
+
+### Scope
+- Insights trend chart model and shared chart rendering only.
+- No food logging, target save behavior, auth, Firebase, billing, ads, analytics, routing, or onboarding flow changed.

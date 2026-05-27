@@ -14,6 +14,8 @@ describe('insightsViewModel', () => {
   const activeTarget = {
     kcal: 1800,
     proteinG: 160,
+    carbsG: 180,
+    fatG: 60,
   };
 
   const historyDays = [
@@ -34,7 +36,6 @@ describe('insightsViewModel', () => {
     },
   ];
 
-
   it('delegates highlight card building to the public engine boundary', () => {
     const spy = vi.spyOn(enginePublic, 'buildEngineInsightsHighlightCards');
     const input = { historyDays, activeTarget, range };
@@ -47,31 +48,28 @@ describe('insightsViewModel', () => {
 
   it('decorates engine trend cards with UI chart colors only', () => {
     const spy = vi.spyOn(enginePublic, 'buildEngineInsightsTrendCards').mockReturnValue([
-      { id: 'calorie-trend-chart', chartType: 'line', data: [] },
-      { id: 'protein-trend-chart', chartType: 'line', data: [] },
+      { id: 'calorie-trend-chart', chartType: 'calorie-trend', data: [], footerItems: [] },
       {
-        id: 'macro-split-chart',
-        chartType: 'donut',
-        data: [
-          { id: 'protein', value: 160 },
-          { id: 'carbs', value: 180 },
-          { id: 'fat', value: 60 },
+        id: 'macro-intake-trend-chart',
+        chartType: 'macro-intake-trend',
+        data: [],
+        footerItems: [
+          { key: 'protein', colorKey: 'protein' },
+          { key: 'carbs', colorKey: 'carbs' },
+          { key: 'fat', colorKey: 'fat' },
         ],
       },
-      { id: 'logging-trend-chart', chartType: 'line', data: [] },
     ]);
 
     try {
       const cards = buildInsightsTrendCards({ historyDays, activeTarget, range });
 
       expect(cards[0]?.color).toBe('var(--macro-kcal)');
-      expect(cards[1]?.color).toBe('var(--macro-protein)');
-      expect(cards[2]?.data).toEqual([
-        { id: 'protein', value: 160, color: 'var(--macro-protein)' },
-        { id: 'carbs', value: 180, color: 'var(--macro-carbs)' },
-        { id: 'fat', value: 60, color: 'var(--macro-fat)' },
+      expect(cards[1]?.footerItems).toMatchObject([
+        { key: 'protein', dotColor: 'var(--macro-protein)' },
+        { key: 'carbs', dotColor: 'var(--macro-carbs)' },
+        { key: 'fat', dotColor: 'var(--macro-fat)' },
       ]);
-      expect(cards[3]?.color).toBe('var(--success, #16a34a)');
     } finally {
       spy.mockRestore();
     }
@@ -103,38 +101,56 @@ describe('insightsViewModel', () => {
     });
   });
 
-  it('builds trend cards with chart-ready series and macro split data', () => {
+  it('builds trend cards with chart-ready series from the engine', () => {
     const cards = buildInsightsTrendCards({
       historyDays,
       activeTarget,
       range,
     });
 
-    expect(cards).toHaveLength(4);
+    expect(cards).toHaveLength(6);
 
     expect(cards[0]).toMatchObject({
       id: 'calorie-trend-chart',
-      chartType: 'line',
+      chartType: 'calorie-trend',
     });
 
     expect(cards[1]).toMatchObject({
-      id: 'protein-trend-chart',
-      chartType: 'line',
+      id: 'macro-intake-trend-chart',
+      title: 'Macro Intake Trend',
+      chartType: 'macro-intake-trend',
     });
 
     expect(cards[2]).toMatchObject({
-      id: 'macro-split-chart',
-      chartType: 'donut',
+      id: 'macro-split-trend-chart',
+      title: 'Macro Split Trend',
+      chartType: 'macro-split-trend',
     });
 
     expect(cards[3]).toMatchObject({
-      id: 'logging-trend-chart',
-      chartType: 'line',
+      id: 'macro-adherence-chart',
+      chartType: 'macro-adherence-trend',
+    });
+
+    expect(cards[4]).toMatchObject({
+      id: 'consistency-adherence-chart',
+      chartType: 'consistency-adherence-trend',
+    });
+
+    expect(cards[5]).toMatchObject({
+      id: 'insights-placeholder-chart',
+      chartType: 'placeholder',
     });
 
     expect(cards[0].data).toHaveLength(7);
     expect(cards[1].data).toHaveLength(7);
-    expect(cards[2].data).toHaveLength(3);
+    expect(cards[2].data).toHaveLength(7);
     expect(cards[3].data).toHaveLength(7);
+    expect(cards[4].data).toHaveLength(7);
+    expect(cards[1].footerItems).toMatchObject([
+      { key: 'protein', value: 165, unit: 'g / 160g' },
+      { key: 'carbs', value: 167, unit: 'g / 180g' },
+      { key: 'fat', value: 58, unit: 'g / 60g' },
+    ]);
   });
 });

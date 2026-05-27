@@ -322,67 +322,115 @@ export function buildEngineInsightsTrendCards({
   const loggedDays = getLoggedDays(currentRangeDays);
   const averageCalories = getAverageCalories(currentRangeDays);
   const averageProtein = getAverageMacroGrams(currentRangeDays, 'proteinG');
-  const proteinHitDays = loggedDays.filter(
-    (day) => Number(day.totals?.proteinG || 0) >= Number(activeTarget?.proteinG || 0)
-  ).length;
-  const macroSplit = buildMacroSplitData(loggedDays);
+  const averageCarbs = getAverageMacroGrams(currentRangeDays, 'carbsG');
+  const averageFat = getAverageMacroGrams(currentRangeDays, 'fatG');
+  const macroSplit = buildMacroSplitTrendModel(currentRangeDays);
+  const macroAdherence = buildMacroAdherenceTrendModel(currentRangeDays, activeTarget);
+  const consistencyAdherence = buildEngineConsistencyAdherenceMetrics({
+    rangeDays: currentRangeDays,
+    activeTarget,
+  });
   const totalDays = currentRangeDays.length;
   const endingStreak = getEndingLoggingStreak(currentRangeDays);
 
   return [
     {
       id: 'calorie-trend-chart',
-      title: 'Calories',
+      title: 'Calorie Trend',
       meta: `${loggedDays.length} logged`,
       value: `${formatValueWithUnit(averageCalories, 'kcal')} avg`,
       subtitle: activeTarget?.kcal
         ? `Target ${formatValueWithUnit(activeTarget.kcal, 'kcal')} across this range.`
         : 'Set a calorie target to compare the line against your goal.',
-      chartType: 'line',
+      chartType: 'calorie-trend',
       unit: 'kcal',
       targetValue: Number(activeTarget?.kcal || 0),
       data: buildLineTrendSeries(currentRangeDays, 'kcal', Number(activeTarget?.kcal || 0)),
+      footerItems: [
+        { key: 'daily-average', label: 'Daily Avg.', value: averageCalories || '—', unit: averageCalories ? 'kcal' : '' },
+        { key: 'target', label: 'Target', value: activeTarget?.kcal ? Math.round(activeTarget.kcal) : '—', unit: activeTarget?.kcal ? 'kcal' : '' },
+        { key: 'streak', label: 'Streak', value: endingStreak, unit: 'day', iconKey: 'streak' },
+      ],
     },
     {
-      id: 'protein-trend-chart',
-      title: 'Protein',
+      id: 'macro-intake-trend-chart',
+      title: 'Macro Intake Trend',
       meta: `${loggedDays.length} logged`,
-      value: `${averageProtein}g avg`,
-      subtitle: activeTarget?.proteinG
-        ? `Goal met on ${proteinHitDays} of ${loggedDays.length} logged days.`
-        : 'Set a protein goal to compare the line against your target.',
-      chartType: 'line',
+      value: loggedDays.length ? `${averageProtein}g P • ${averageCarbs}g C • ${averageFat}g F avg` : 'No data',
+      subtitle: loggedDays.length
+        ? 'Average macro grams compared with active targets.'
+        : 'No macro data in this range yet.',
+      chartType: 'macro-intake-trend',
       unit: 'g',
-      targetValue: Number(activeTarget?.proteinG || 0),
-      data: buildLineTrendSeries(currentRangeDays, 'proteinG', Number(activeTarget?.proteinG || 0)),
+      targetValues: {
+        protein: Number(activeTarget?.proteinG || 0),
+        carbs: Number(activeTarget?.carbsG || 0),
+        fat: Number(activeTarget?.fatG || 0),
+      },
+      data: buildMacroIntakeTrendSeries(currentRangeDays, activeTarget),
+      footerItems: [
+        buildMacroAverageFooterItem('protein', 'Protein', averageProtein, activeTarget?.proteinG),
+        buildMacroAverageFooterItem('carbs', 'Carbs', averageCarbs, activeTarget?.carbsG),
+        buildMacroAverageFooterItem('fat', 'Fat', averageFat, activeTarget?.fatG),
+      ],
     },
     {
-      id: 'macro-split-chart',
-      title: 'Macro Split',
+      id: 'macro-split-trend-chart',
+      title: 'Macro Split Trend',
       meta: `${loggedDays.length} logged`,
       value: macroSplit.summary,
       subtitle: loggedDays.length
-        ? 'Average contribution across logged days.'
+        ? 'Average macro calorie contribution across logged days.'
         : 'No macro data in this range yet.',
-      chartType: 'donut',
+      chartType: 'macro-split-trend',
       data: macroSplit.data,
+      footerItems: macroSplit.footerItems,
     },
     {
-      id: 'logging-trend-chart',
-      title: 'Logging',
+      id: 'macro-adherence-chart',
+      title: 'Macro Adherence',
       meta: `${loggedDays.length} logged`,
-      value: `${loggedDays.length}/${totalDays} days`,
-      subtitle:
-        endingStreak > 0
-          ? `${endingStreak}-day streak at the end of this range.`
-          : 'No active streak in this range.',
-      chartType: 'line',
-      unit: ' entries',
-      targetValue: 0,
-      data: buildLineTrendSeries(currentRangeDays, 'entryCount', 0),
+      value: `${macroAdherence.overall}% overall`,
+      subtitle: loggedDays.length
+        ? 'Macro target closeness across logged days.'
+        : 'No macro data in this range yet.',
+      chartType: 'macro-adherence-trend',
+      data: macroAdherence.days,
+      footerItems: macroAdherence.footerItems,
+    },
+    {
+      id: 'consistency-adherence-chart',
+      title: 'Consistency & Adherence',
+      meta: `${loggedDays.length} logged`,
+      value: `${consistencyAdherence.avgConsistency}% consistency`,
+      subtitle: loggedDays.length
+        ? 'Calorie consistency and calorie/protein adherence across logged days.'
+        : 'No logged days in this range yet.',
+      chartType: 'consistency-adherence-trend',
+      data: consistencyAdherence.days.map((day) => ({
+        ...day,
+        label: buildSparseLabelMap(currentRangeDays.map((rangeDay) => rangeDay.dayId)).get(day.dayId) || '',
+        tooltipLabel: formatTooltipDate(day.dayId),
+      })),
+      footerItems: [
+        { key: 'logged', label: 'Logged', value: `${consistencyAdherence.loggedDayCount}/${consistencyAdherence.totalDayCount}` },
+        { key: 'consistency', label: 'Consistency', value: consistencyAdherence.avgConsistency, unit: '%', colorKey: 'consistency' },
+        { key: 'adherence', label: 'Adherence', value: consistencyAdherence.avgAdherence, unit: '%', colorKey: 'adherence' },
+      ],
+    },
+    {
+      id: 'insights-placeholder-chart',
+      title: 'Next Chart',
+      meta: 'Placeholder',
+      value: 'Coming soon',
+      subtitle: 'Reserved for the next Insights chart once the metric is finalized.',
+      chartType: 'placeholder',
+      data: [],
+      footerItems: [],
     },
   ];
 }
+
 
 export function buildEngineInsightsHighlightCards({
   historyDays = [],
@@ -994,52 +1042,214 @@ function buildEmptyMacroSplitData() {
   ];
 }
 
+function buildMacroAverageFooterItem(key, label, averageValue, targetValue) {
+  const roundedAverage = Math.round(Number(averageValue || 0));
+  const roundedTarget = Math.round(Number(targetValue || 0));
+
+  return {
+    key,
+    label,
+    value: roundedAverage || '—',
+    unit: roundedAverage ? (roundedTarget ? `g / ${roundedTarget}g` : 'g') : '',
+    colorKey: key,
+  };
+}
+
+function buildMacroIntakeTrendSeries(days = [], activeTarget = null) {
+  const labelMap = buildSparseLabelMap(days.map((day) => day.dayId));
+
+  return days.map((day) => ({
+    dayId: day.dayId,
+    label: labelMap.get(day.dayId) || '',
+    tooltipLabel: formatTooltipDate(day.dayId),
+    protein: Math.round(Number(day.totals?.proteinG || 0)),
+    carbs: Math.round(Number(day.totals?.carbsG || 0)),
+    fat: Math.round(Number(day.totals?.fatG || 0)),
+    proteinTarget: activeTarget?.proteinG ? Math.round(Number(activeTarget.proteinG)) : null,
+    carbsTarget: activeTarget?.carbsG ? Math.round(Number(activeTarget.carbsG)) : null,
+    fatTarget: activeTarget?.fatG ? Math.round(Number(activeTarget.fatG)) : null,
+    hasData: Boolean(day.isLogged),
+  }));
+}
+
+function buildMacroSplitTrendModel(days = []) {
+  const loggedDays = getLoggedDays(days);
+  const labelMap = buildSparseLabelMap(days.map((day) => day.dayId));
+  const splitTotals = loggedDays.reduce(
+    (sum, day) => {
+      const proteinKcal = Number(day.totals?.proteinG || 0) * 4;
+      const carbsKcal = Number(day.totals?.carbsG || 0) * 4;
+      const fatKcal = Number(day.totals?.fatG || 0) * 9;
+
+      return {
+        protein: sum.protein + proteinKcal,
+        carbs: sum.carbs + carbsKcal,
+        fat: sum.fat + fatKcal,
+      };
+    },
+    { protein: 0, carbs: 0, fat: 0 }
+  );
+  const splitTotal = splitTotals.protein + splitTotals.carbs + splitTotals.fat;
+  const split = splitTotal > 0
+    ? {
+        protein: Math.round((splitTotals.protein / splitTotal) * 100),
+        carbs: Math.round((splitTotals.carbs / splitTotal) * 100),
+        fat: Math.round((splitTotals.fat / splitTotal) * 100),
+      }
+    : { protein: 0, carbs: 0, fat: 0 };
+
+  return {
+    summary: `P${split.protein} • C${split.carbs} • F${split.fat}`,
+    data: days.map((day) => ({
+      dayId: day.dayId,
+      label: labelMap.get(day.dayId) || '',
+      tooltipLabel: formatTooltipDate(day.dayId),
+      protein: Math.round(Number(day.totals?.proteinG || 0) * 4),
+      carbs: Math.round(Number(day.totals?.carbsG || 0) * 4),
+      fat: Math.round(Number(day.totals?.fatG || 0) * 9),
+      hasData: Boolean(day.isLogged),
+    })),
+    footerItems: [
+      { key: 'protein', label: 'Protein', value: split.protein || '—', unit: split.protein ? '%' : '', colorKey: 'protein' },
+      { key: 'carbs', label: 'Carbs', value: split.carbs || '—', unit: split.carbs ? '%' : '', colorKey: 'carbs' },
+      { key: 'fat', label: 'Fat', value: split.fat || '—', unit: split.fat ? '%' : '', colorKey: 'fat' },
+    ],
+  };
+}
+
+function buildMacroAdherenceTrendModel(days = [], activeTarget = null) {
+  const labelMap = buildSparseLabelMap(days.map((day) => day.dayId));
+  const dayMetrics = days.map((day) => {
+    const hasData = Boolean(day.isLogged);
+
+    return {
+      dayId: day.dayId,
+      label: labelMap.get(day.dayId) || '',
+      tooltipLabel: formatTooltipDate(day.dayId),
+      protein: hasData ? computeEngineStrictAdherencePercent(day.totals?.proteinG, activeTarget?.proteinG) : 0,
+      carbs: hasData ? computeEngineStrictAdherencePercent(day.totals?.carbsG, activeTarget?.carbsG) : 0,
+      fat: hasData ? computeEngineStrictAdherencePercent(day.totals?.fatG, activeTarget?.fatG) : 0,
+      hasData,
+    };
+  });
+  const loggedMetrics = dayMetrics.filter((day) => day.hasData);
+  const average = loggedMetrics.length
+    ? loggedMetrics.reduce(
+        (sum, day) => ({
+          protein: sum.protein + day.protein,
+          carbs: sum.carbs + day.carbs,
+          fat: sum.fat + day.fat,
+        }),
+        { protein: 0, carbs: 0, fat: 0 }
+      )
+    : { protein: 0, carbs: 0, fat: 0 };
+  const protein = loggedMetrics.length ? Math.round(average.protein / loggedMetrics.length) : 0;
+  const carbs = loggedMetrics.length ? Math.round(average.carbs / loggedMetrics.length) : 0;
+  const fat = loggedMetrics.length ? Math.round(average.fat / loggedMetrics.length) : 0;
+
+  return {
+    days: dayMetrics,
+    protein,
+    carbs,
+    fat,
+    overall: loggedMetrics.length ? Math.round((protein + carbs + fat) / 3) : 0,
+    footerItems: [
+      { key: 'protein', label: 'Protein', value: protein || '—', unit: protein ? '%' : '', colorKey: 'protein' },
+      { key: 'carbs', label: 'Carbs', value: carbs || '—', unit: carbs ? '%' : '', colorKey: 'carbs' },
+      { key: 'fat', label: 'Fat', value: fat || '—', unit: fat ? '%' : '', colorKey: 'fat' },
+    ],
+  };
+}
+
 function buildEmptyTrendCards() {
   return [
     {
       id: 'calorie-trend-chart',
-      title: 'Calories',
+      title: 'Calorie Trend',
       meta: 'No data',
       value: '0kcal avg',
       subtitle: 'No daily data in this range yet.',
-      chartType: 'line',
+      chartType: 'calorie-trend',
       unit: 'kcal',
       targetValue: 0,
       data: [],
+      footerItems: [
+        { key: 'daily-average', label: 'Daily Avg.', value: '—' },
+        { key: 'target', label: 'Target', value: '—' },
+        { key: 'streak', label: 'Streak', value: 0, unit: 'day', iconKey: 'streak' },
+      ],
     },
     {
-      id: 'protein-trend-chart',
-      title: 'Protein',
+      id: 'macro-intake-trend-chart',
+      title: 'Macro Intake Trend',
       meta: 'No data',
-      value: '0g avg',
-      subtitle: 'No daily data in this range yet.',
-      chartType: 'line',
+      value: 'No data',
+      subtitle: 'No macro data in this range yet.',
+      chartType: 'macro-intake-trend',
       unit: 'g',
-      targetValue: 0,
+      targetValues: { protein: 0, carbs: 0, fat: 0 },
       data: [],
+      footerItems: [
+        { key: 'protein', label: 'Protein', value: '—', colorKey: 'protein' },
+        { key: 'carbs', label: 'Carbs', value: '—', colorKey: 'carbs' },
+        { key: 'fat', label: 'Fat', value: '—', colorKey: 'fat' },
+      ],
     },
     {
-      id: 'macro-split-chart',
-      title: 'Macro Split',
+      id: 'macro-split-trend-chart',
+      title: 'Macro Split Trend',
       meta: 'No data',
       value: 'P0 • C0 • F0',
       subtitle: 'No macro data in this range yet.',
-      chartType: 'donut',
-      data: buildEmptyMacroSplitData(),
+      chartType: 'macro-split-trend',
+      data: [],
+      footerItems: [
+        { key: 'protein', label: 'Protein', value: '—', colorKey: 'protein' },
+        { key: 'carbs', label: 'Carbs', value: '—', colorKey: 'carbs' },
+        { key: 'fat', label: 'Fat', value: '—', colorKey: 'fat' },
+      ],
     },
     {
-      id: 'logging-trend-chart',
-      title: 'Logging',
+      id: 'macro-adherence-chart',
+      title: 'Macro Adherence',
       meta: 'No data',
-      value: '0/0 days',
-      subtitle: 'No logging data in this range yet.',
-      chartType: 'line',
-      unit: ' entries',
-      targetValue: 0,
+      value: '0% overall',
+      subtitle: 'No macro data in this range yet.',
+      chartType: 'macro-adherence-trend',
       data: [],
+      footerItems: [
+        { key: 'protein', label: 'Protein', value: '—', colorKey: 'protein' },
+        { key: 'carbs', label: 'Carbs', value: '—', colorKey: 'carbs' },
+        { key: 'fat', label: 'Fat', value: '—', colorKey: 'fat' },
+      ],
+    },
+    {
+      id: 'consistency-adherence-chart',
+      title: 'Consistency & Adherence',
+      meta: 'No data',
+      value: '0% consistency',
+      subtitle: 'No logged days in this range yet.',
+      chartType: 'consistency-adherence-trend',
+      data: [],
+      footerItems: [
+        { key: 'logged', label: 'Logged', value: '0/0' },
+        { key: 'consistency', label: 'Consistency', value: '—', colorKey: 'consistency' },
+        { key: 'adherence', label: 'Adherence', value: '—', colorKey: 'adherence' },
+      ],
+    },
+    {
+      id: 'insights-placeholder-chart',
+      title: 'Next Chart',
+      meta: 'Placeholder',
+      value: 'Coming soon',
+      subtitle: 'Reserved for the next Insights chart once the metric is finalized.',
+      chartType: 'placeholder',
+      data: [],
+      footerItems: [],
     },
   ];
 }
+
 
 function buildEmptyHighlightCards() {
   return [

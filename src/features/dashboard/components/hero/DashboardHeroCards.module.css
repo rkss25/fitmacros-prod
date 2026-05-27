@@ -281,3 +281,17 @@
   fill: var(--text-muted);
   font-family: inherit;
 }
+
+.placeholderChartWrap {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-app-row, var(--radius-lg));
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+
+.placeholderChartState {
+  font-size: var(--chart-type-label-size);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-medium);
+  color: var(--chart-type-muted-color);
+}
