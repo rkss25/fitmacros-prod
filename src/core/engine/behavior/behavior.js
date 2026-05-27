@@ -18,6 +18,8 @@ const STRONG_ADHERENCE_PERCENT = 80;
 const STRONG_PROTEIN_PERCENT = 80;
 const ADHERENCE_THRESHOLD_PERCENT = 90;
 const NO_DATA_STATUS = 'No data';
+const KCAL_PER_KG_BODY_WEIGHT_ESTIMATE = 7700;
+const MAINTENANCE_BALANCE_BAND_KCAL = 150;
 
 function roundPercent(value) {
   return Math.round(Number(value || 0) * 100) / 100;
@@ -1133,38 +1135,86 @@ function buildWeightAnalysisTrendModel(days = [], tdee = 0) {
   const averageBalance = loggedDays.length && safeTdee
     ? Math.round(averageIntake - safeTdee)
     : 0;
-  const balanceLabel = averageBalance > 0
-    ? `+${averageBalance}`
-    : averageBalance < 0
-      ? `${averageBalance}`
-      : averageBalance === 0 && loggedDays.length && safeTdee
-        ? '0'
-        : '—';
+  const projectedWeeklyKg = loggedDays.length && safeTdee
+    ? Math.round(((averageBalance * 7) / KCAL_PER_KG_BODY_WEIGHT_ESTIMATE) * 10) / 10
+    : 0;
+  const status = getWeightBalanceStatus(averageBalance, loggedDays.length, safeTdee);
+  const balanceLabel = formatSignedWholeNumber(averageBalance, loggedDays.length && safeTdee);
+  const projectedLabel = formatSignedDecimal(projectedWeeklyKg, loggedDays.length && safeTdee);
 
   return {
     summary: loggedDays.length && safeTdee
-      ? `${balanceLabel} kcal avg balance`
-      : 'No burn comparison',
+      ? `${status} · ${projectedLabel} kg/week`
+      : 'No weight estimate',
     data: days.map((day) => {
       const intake = Math.round(Number(day.totals?.kcal || 0));
+      const balance = safeTdee && day.isLogged ? Math.round(intake - safeTdee) : null;
+      const projectedKg = balance === null
+        ? null
+        : Math.round(((balance * 7) / KCAL_PER_KG_BODY_WEIGHT_ESTIMATE) * 10) / 10;
 
       return {
         dayId: day.dayId,
         label: labelMap.get(day.dayId) || '',
         tooltipLabel: formatTooltipDate(day.dayId),
-        value: intake,
-        target: safeTdee || null,
+        value: balance === null ? 0 : balance,
+        intake,
         burn: safeTdee || null,
-        balance: safeTdee && day.isLogged ? Math.round(intake - safeTdee) : null,
+        balance,
+        projectedKg,
         hasData: Boolean(day.isLogged),
       };
     }),
     footerItems: [
-      { key: 'intake', label: 'Intake', value: averageIntake || '—', unit: averageIntake ? 'kcal' : '', colorKey: 'calories' },
-      { key: 'burn', label: 'TDEE', value: safeTdee || '—', unit: safeTdee ? 'kcal' : '', colorKey: 'burn' },
-      { key: 'balance', label: 'Balance', value: balanceLabel, unit: balanceLabel !== '—' ? 'kcal' : '', colorKey: 'balance' },
+      { key: 'balance', label: 'Balance', value: balanceLabel, unit: balanceLabel !== '—' ? 'kcal/day' : '', colorKey: 'balance' },
+      { key: 'projected', label: 'Projected', value: projectedLabel, unit: projectedLabel !== '—' ? 'kg/wk' : '', colorKey: 'projected' },
+      { key: 'status', label: 'Status', value: status, colorKey: 'status' },
     ],
   };
+}
+
+function getWeightBalanceStatus(averageBalance = 0, loggedDayCount = 0, tdee = 0) {
+  if (!loggedDayCount || !tdee) {
+    return 'No data';
+  }
+
+  if (averageBalance <= -MAINTENANCE_BALANCE_BAND_KCAL) {
+    return 'Deficit';
+  }
+
+  if (averageBalance >= MAINTENANCE_BALANCE_BAND_KCAL) {
+    return 'Surplus';
+  }
+
+  return 'Neutral';
+}
+
+function formatSignedWholeNumber(value = 0, hasData = false) {
+  if (!hasData) {
+    return '—';
+  }
+
+  const roundedValue = Math.round(Number(value || 0));
+
+  if (roundedValue > 0) {
+    return `+${roundedValue}`;
+  }
+
+  return `${roundedValue}`;
+}
+
+function formatSignedDecimal(value = 0, hasData = false) {
+  if (!hasData) {
+    return '—';
+  }
+
+  const roundedValue = Math.round(Number(value || 0) * 10) / 10;
+
+  if (roundedValue > 0) {
+    return `+${roundedValue.toFixed(1)}`;
+  }
+
+  return roundedValue.toFixed(1);
 }
 
 function buildMacroAdherenceTrendModel(days = [], activeTarget = null) {

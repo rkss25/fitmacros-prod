@@ -22,6 +22,7 @@ import {
   CHART_GRID_STROKE,
   CHART_PERCENT_TICKS,
   buildBalancedChartTicks,
+  buildBalancedDivergingChartTicks,
   chartAxisTickStyle,
   chartXAxisTickStyle,
 } from '../../../components/ui/chartMetricConfig';
@@ -85,7 +86,7 @@ function CalorieTrendCard({ card, animationKey }) {
         valueKey="value"
         valueColor={insightsChartColors.calories}
         targetValue={card.targetValue}
-        targetColor="color-mix(in srgb, var(--text) 25%, transparent)"
+        targetColor={insightsChartColors.calories}
         tooltip={<CalorieTooltip />}
       />
       <SharedFooter card={card} />
@@ -205,29 +206,54 @@ export function ConsistencyAdherenceCard({ card, animationKey = 0 }) {
 
 function WeightAnalysisCard({ card, animationKey = 0 }) {
   const ticks = useMemo(() => {
-    const maxValue = Math.max(
-      ...safeData(card).map((day) => Number(day.value || 0)),
-      Number(card.targetValue || 0),
-    );
-    return buildBalancedChartTicks(maxValue * 1.15, 300);
+    const values = safeData(card).map((day) => Number(day.value || 0));
+    const minValue = Math.min(...values, 0);
+    const maxValue = Math.max(...values, 0);
+    return buildBalancedDivergingChartTicks(minValue * 1.15, maxValue * 1.15, 150);
   }, [card]);
-  const yMax = ticks[ticks.length - 1] || 3000;
+  const yMin = ticks[0] ?? -450;
+  const yMax = ticks[ticks.length - 1] ?? 450;
 
   return (
     <BaseTrendCard card={card}>
-      <SingleValueLineChart
+      <BalanceLineChart
         animationKey={animationKey}
         data={safeData(card)}
         ticks={ticks}
+        yMin={yMin}
         yMax={yMax}
-        valueKey="value"
-        valueColor={insightsChartColors.calories}
-        targetValue={card.targetValue}
-        targetColor={insightsChartColors.burn}
         tooltip={<WeightAnalysisTooltip />}
       />
       <SharedFooter card={card} />
     </BaseTrendCard>
+  );
+}
+
+function BalanceLineChart({ animationKey, data, ticks, yMin, yMax, tooltip }) {
+  return (
+    <div className={styles.chartWrap}>
+      <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
+        <LineChart key={animationKey} data={data} margin={CHART_DEFAULT_MARGIN}>
+          <CartesianGrid vertical={false} horizontal={false} stroke={CHART_GRID_STROKE} />
+          <ChartHorizontalGuideLines ticks={ticks} />
+          <ReferenceLine y={0} stroke="color-mix(in srgb, var(--text) 28%, transparent)" strokeDasharray="3 3" strokeWidth={1} />
+          <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={chartXAxisTickStyle} />
+          <YAxis axisLine={false} tickLine={false} domain={[yMin, yMax]} ticks={ticks} interval={0} tick={chartAxisTickStyle} />
+          <Tooltip content={tooltip} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} />
+          <Line
+            type="monotone"
+            dataKey="value"
+            stroke={insightsChartColors.calories}
+            strokeWidth={2}
+            dot={false}
+            activeDot={{ r: 3, strokeWidth: 0, fill: insightsChartColors.calories }}
+            isAnimationActive
+            animationDuration={680}
+            animationEasing="ease-out"
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
   );
 }
 
@@ -451,16 +477,19 @@ function WeightAnalysisTooltip({ active, payload }) {
       ? `+${balance} kcal surplus`
       : balance < 0
         ? `${Math.abs(balance)} kcal deficit`
-        : 'At TDEE';
+        : 'Neutral';
+  const projectedText = point.projectedKg === null || point.projectedKg === undefined
+    ? ''
+    : `${point.projectedKg > 0 ? '+' : ''}${Number(point.projectedKg).toFixed(1)} kg/week`;
 
   return (
     <div className={styles.tooltip}>
       <div className={styles.tooltipLabel}>{point.tooltipLabel || point.dayId}</div>
       {point.hasData ? (
         <>
-          <TooltipRow color={insightsChartColors.calories} label="Intake" value={`${point.value} kcal`} />
-          {point.burn ? <TooltipRow color={insightsChartColors.burn} label="TDEE" value={`${point.burn} kcal`} /> : null}
-          {balanceText ? <div className={styles.tooltipTotal}>{balanceText}</div> : null}
+          <TooltipRow color={insightsChartColors.calories} label="Balance" value={balanceText} />
+          {projectedText ? <TooltipRow color={insightsChartColors.balance} label="Projected" value={projectedText} /> : null}
+          <div className={styles.tooltipTotal}>{point.intake} kcal intake · {point.burn || 0} kcal TDEE</div>
         </>
       ) : <div className={styles.tooltipValue}>No data</div>}
     </div>

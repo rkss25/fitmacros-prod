@@ -64,9 +64,9 @@ describe('insightsViewModel', () => {
         chartType: 'weight-analysis-trend',
         data: [],
         footerItems: [
-          { key: 'intake', colorKey: 'calories' },
-          { key: 'burn', colorKey: 'burn' },
           { key: 'balance', colorKey: 'balance' },
+          { key: 'projected', colorKey: 'projected' },
+          { key: 'status', colorKey: 'status' },
         ],
       },
     ]);
@@ -81,9 +81,9 @@ describe('insightsViewModel', () => {
         { key: 'fat', dotColor: 'var(--macro-fat)' },
       ]);
       expect(cards[2]?.footerItems).toMatchObject([
-        { key: 'intake', dotColor: 'var(--macro-kcal)' },
-        { key: 'burn', dotColor: 'var(--accent)' },
-        { key: 'balance', dotColor: 'var(--text-muted)' },
+        { key: 'balance', dotColor: 'var(--accent)' },
+        { key: 'projected', dotColor: 'var(--macro-kcal)' },
+        { key: 'status', dotColor: 'var(--text-muted)' },
       ]);
     } finally {
       spy.mockRestore();
@@ -170,9 +170,15 @@ describe('insightsViewModel', () => {
       { key: 'fat', value: 58, unit: 'g / 60g' },
     ]);
     expect(cards[5].footerItems).toMatchObject([
-      { key: 'intake', value: 1832, unit: 'kcal' },
-      { key: 'burn', value: 2300, unit: 'kcal' },
-      { key: 'balance', value: '-468', unit: 'kcal' },
+      { key: 'balance', value: '-468', unit: 'kcal/day' },
+      { key: 'projected', value: '-0.4', unit: 'kg/wk' },
+      { key: 'status', value: 'Deficit' },
     ]);
+    expect(cards[5].data[0]).toMatchObject({
+      value: -480,
+      intake: 1820,
+      burn: 2300,
+      projectedKg: -0.4,
+    });
   });
 });

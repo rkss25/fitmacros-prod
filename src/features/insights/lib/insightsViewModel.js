@@ -53,6 +53,14 @@ function getMacroColor(id) {
   }
 
   if (id === 'balance') {
+    return 'var(--accent)';
+  }
+
+  if (id === 'projected') {
+    return DASHBOARD_CHART_COLORS.calories;
+  }
+
+  if (id === 'status') {
     return 'var(--text-muted)';
   }
 
@@ -108,5 +116,6 @@ export const insightsChartColors = Object.freeze({
   consistency: INSIGHTS_CONSISTENCY_COLOR,
   adherence: INSIGHTS_ADHERENCE_COLOR,
   burn: 'var(--accent)',
-  balance: 'var(--text-muted)',
+  balance: 'var(--accent)',
+  projected: DASHBOARD_CHART_COLORS.calories,
 });

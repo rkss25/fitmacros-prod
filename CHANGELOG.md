@@ -1,3 +1,21 @@
+## INSIGHTS-CHARTS-08 — weight impact chart and calorie target-line color
+**Date:** 2026-05-27  
+**Type:** Insights chart refinement / brain-backed weight impact update
+
+### Changed
+- Updated Insights Calorie Trend target line to use the calorie chart color instead of a neutral reference color.
+- Changed Weight Analysis from an intake-vs-TDEE repeat into an energy-balance trend.
+- Weight Analysis now plots daily surplus/deficit against a zero balance line.
+- Weight Analysis footer now prioritizes average balance, projected weekly weight change, and status.
+- Added shared diverging chart-axis tick helper for positive/negative balance charts.
+
+### Why
+- Intake vs TDEE repeated Calorie Trend too closely. Showing deficit/surplus and estimated weekly weight impact gives users a clearer weight-direction signal.
+
+### Scope
+- Insights chart model and chart rendering only.
+- No food logging, target saving, auth, Firebase, billing, ads, analytics, routing, onboarding, or profile save behavior changed.
+
 ## INSIGHTS-CHARTS-07 — macro trend rename and weight analysis chart
 **Date:** 2026-05-27  
 **Type:** Insights chart refinement / brain-backed chart model update

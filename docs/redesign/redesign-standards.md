@@ -351,3 +351,10 @@ The `Macro Split Trend` chart is the stacked macro calorie-contribution chart an
 - `Macro Split Trend` remains the stacked macro calorie-contribution chart.
 - `Weight Analysis` replaces the empty placeholder and compares calorie intake against estimated TDEE burn.
 - Trend-card calculations remain owned by the engine/view-model boundary; screen components only render prepared chart models.
+
+
+## 2026-05-27 Weight Analysis refinement
+- Calorie Trend dashed target line uses the calorie chart color.
+- Weight Analysis is now an energy-balance chart showing daily deficit/surplus rather than another intake-vs-burn chart.
+- Weight Analysis footer exposes average balance, projected kg/week, and deficit/surplus/neutral status from the engine chart model.
+- Positive/negative chart axes must use the shared diverging tick helper so zero-balance charts stay consistent.
