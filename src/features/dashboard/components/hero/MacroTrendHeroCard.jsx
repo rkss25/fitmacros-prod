@@ -189,6 +189,7 @@ export default function MacroTrendHeroCard({
               tickLine={false}
               domain={[0, yMax]}
               ticks={yTicks}
+              interval={0}
               tick={chartAxisTickStyle}
             />
             <Tooltip

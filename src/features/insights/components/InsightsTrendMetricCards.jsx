@@ -17,6 +17,8 @@ import {
   CHART_DEFAULT_MARGIN,
   CHART_GRID_STROKE,
   CHART_PERCENT_TICKS,
+  chartAxisTickStyle,
+  chartXAxisTickStyle,
 } from '../../../components/ui/chartMetricConfig';
 import { DASHBOARD_CHART_COLORS } from '../../dashboard/lib/chartTheme';
 import {
@@ -92,8 +94,8 @@ export function MacroAdherenceCard({ rangeDays = [], activeTarget = null, animat
           <LineChart key={animationKey} data={chartData} margin={CHART_DEFAULT_MARGIN}>
             <CartesianGrid vertical={false} horizontal={false} stroke={CHART_GRID_STROKE} />
             <ChartHorizontalGuideLines ticks={CHART_PERCENT_TICKS} />
-            <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={<ChartAxisTick />} />
-            <YAxis axisLine={false} tickLine={false} domain={[0, 100]} ticks={CHART_PERCENT_TICKS} tick={<ChartAxisTick />} />
+            <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={chartXAxisTickStyle} />
+            <YAxis axisLine={false} tickLine={false} domain={[0, 100]} ticks={CHART_PERCENT_TICKS} interval={0} tick={chartAxisTickStyle} />
             <Tooltip content={<AdherenceTooltip />} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} />
             <Line type="monotone" dataKey="protein" stroke={DASHBOARD_CHART_COLORS.protein} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: DASHBOARD_CHART_COLORS.protein }} isAnimationActive animationDuration={680} />
             <Line type="monotone" dataKey="carbs" stroke={DASHBOARD_CHART_COLORS.carbs} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: DASHBOARD_CHART_COLORS.carbs }} isAnimationActive animationDuration={680} />
@@ -166,8 +168,8 @@ export function ConsistencyAdherenceCard({ rangeDays = [], activeTarget = null, 
           <LineChart key={animationKey} data={chartData} margin={CHART_DEFAULT_MARGIN}>
             <CartesianGrid vertical={false} horizontal={false} stroke={CHART_GRID_STROKE} />
             <ChartHorizontalGuideLines ticks={CHART_PERCENT_TICKS} />
-            <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={<ChartAxisTick />} />
-            <YAxis axisLine={false} tickLine={false} domain={[0, 100]} ticks={CHART_PERCENT_TICKS} tick={<ChartAxisTick />} />
+            <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0} padding={{ right: 12 }} tick={chartXAxisTickStyle} />
+            <YAxis axisLine={false} tickLine={false} domain={[0, 100]} ticks={CHART_PERCENT_TICKS} interval={0} tick={chartAxisTickStyle} />
             <Tooltip content={<ConsistencyTooltip />} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} />
             <Line type="monotone" dataKey="consistency" stroke={INSIGHTS_CONSISTENCY_COLOR} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: INSIGHTS_CONSISTENCY_COLOR }} isAnimationActive animationDuration={680} />
             <Line type="monotone" dataKey="adherence" stroke={INSIGHTS_ADHERENCE_COLOR} strokeWidth={2} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: INSIGHTS_ADHERENCE_COLOR }} isAnimationActive animationDuration={680} />
@@ -221,17 +223,3 @@ function ConsistencyTooltip({ active, payload }) {
   );
 }
 
-function ChartAxisTick(props) {
-  const { x, y, payload, textAnchor = 'middle' } = props;
-  return (
-    <text
-      x={x}
-      y={y}
-      dy={12}
-      textAnchor={textAnchor}
-      className={styles.axisTick}
-    >
-      {payload?.value}
-    </text>
-  );
-}

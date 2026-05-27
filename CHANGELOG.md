@@ -1530,3 +1530,35 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Shared overview icon color and shared chart axis/grid presentation only.
 - No nutrition math, auth, onboarding flow, Firebase, billing, ads, analytics, routing, or save behavior changed.
+
+## SHARED-UI-HARDENING-31 — chart axis tick/grid enforcement
+**Date:** 2026-05-26
+**Type:** shared UI hardening / chart correctness fix
+
+### Changed
+- Forced all shared completed-screen chart y-axes to render every tick from the shared four-point tick list.
+- Updated Insights percent charts to use the shared chart-axis tick renderer instead of a local custom tick component.
+- Updated shared chart guide-line rendering so the 0 baseline is included from the same tick list as the y-axis labels.
+
+### Why
+- Recharts was still allowed to hide some y-axis labels even when the tick list contained four values.
+- The previous guide-line helper skipped 0, so trend charts did not display a line for the baseline even though 0 was part of the shared axis list.
+
+### Scope
+- Chart axis and guide-line presentation only.
+- No chart data logic, nutrition math, auth, onboarding flow, Firebase, billing, ads, analytics, routing, or save behavior changed.
+
+## FOOD-ROW-VISUAL-01 — shared food-row icon display
+**Date:** 2026-05-26
+**Type:** shared UI enhancement
+
+### Changed
+- Added the existing shared `FoodIconBadge` into `FoodEntryRow` so logged foods and saved templates show their food icon directly in the row.
+- Kept the icon implementation inside the shared row component so Today, History, Quick Log, and Meals inherit the same presentation without screen-specific row markup.
+
+### Why
+- Food rows already carried `foodIconId` for details and composers, but the primary row list did not display it. Showing the icon improves scanability and visual appeal while preserving the shared food-row source of truth.
+
+### Scope
+- Shared `FoodEntryRow` presentation only.
+- No logging, template, nutrition, auth, Firebase, billing, ads, analytics, routing, or save behavior changed.

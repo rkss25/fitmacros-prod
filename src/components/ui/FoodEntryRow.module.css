@@ -18,9 +18,21 @@
 
 .contentWrap {
   display: grid;
-  gap: 4px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
   min-width: 0;
   padding-right: var(--food-entry-content-padding-right);
+}
+
+.foodIcon {
+  align-self: center;
+}
+
+.textContent {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
 }
 
 .titleRow,

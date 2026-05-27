@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatNumber, formatValueWithUnit } from '../../lib/utils/format';
 import FavoriteToggleButton from './FavoriteToggleButton';
 import FoodEntryDetailsPopup from './FoodEntryDetailsPopup';
+import FoodIconBadge from './FoodIconBadge';
 import styles from './FoodEntryRow.module.css';
 
 const ACTION_LANE_RIGHT = 8;
@@ -187,31 +188,41 @@ export default function FoodEntryRow({
   return (
     <div className={rowClassName} title={resolvedTitle} style={rowVars}>
       <div className={styles.contentWrap}>
-        <div className={styles.titleRow}>
-          {leadingIndicator ? <span className={styles.leadingIndicatorWrap}>{leadingIndicator}</span> : null}
-          <div className={styles.nameMetaWrap}>
-            <FoodEntryDetailsPopup title={resolvedTitle} category={category} foodIconId={foodIconId} kcal={kcal} proteinG={proteinG} carbsG={carbsG} fatG={fatG} action={resolvedDetailAction}>
-              <button
-                ref={nameButtonRef}
-                type="button"
-                className={nameButtonClassName}
-                title={resolvedTitle}
-                style={nameStyle}
-                onPointerDown={handleNamePointerDown}
-                onPointerMove={handleNamePointerMove}
-                onPointerUp={handleNamePointerEnd}
-                onPointerCancel={handleNamePointerEnd}
-                onClickCapture={handleNameClickCapture}
-              >
-                <span ref={nameTextRef} className={styles.name}>{resolvedTitle}</span>
-              </button>
-            </FoodEntryDetailsPopup>
-            {showServingCount ? <span className={styles.servingMeta}>{normalizedServings}x</span> : null}
+        <FoodIconBadge
+          foodIconId={foodIconId}
+          category={category}
+          label={resolvedTitle ? `${resolvedTitle} icon` : 'Food icon'}
+          size="sm"
+          presentation="surface"
+          className={styles.foodIcon}
+        />
+        <div className={styles.textContent}>
+          <div className={styles.titleRow}>
+            {leadingIndicator ? <span className={styles.leadingIndicatorWrap}>{leadingIndicator}</span> : null}
+            <div className={styles.nameMetaWrap}>
+              <FoodEntryDetailsPopup title={resolvedTitle} category={category} foodIconId={foodIconId} kcal={kcal} proteinG={proteinG} carbsG={carbsG} fatG={fatG} action={resolvedDetailAction}>
+                <button
+                  ref={nameButtonRef}
+                  type="button"
+                  className={nameButtonClassName}
+                  title={resolvedTitle}
+                  style={nameStyle}
+                  onPointerDown={handleNamePointerDown}
+                  onPointerMove={handleNamePointerMove}
+                  onPointerUp={handleNamePointerEnd}
+                  onPointerCancel={handleNamePointerEnd}
+                  onClickCapture={handleNameClickCapture}
+                >
+                  <span ref={nameTextRef} className={styles.name}>{resolvedTitle}</span>
+                </button>
+              </FoodEntryDetailsPopup>
+              {showServingCount ? <span className={styles.servingMeta}>{normalizedServings}x</span> : null}
+            </div>
           </div>
-        </div>
-        <div className={styles.metaRow}>
-          <div className={styles.statsLine}>
-            <span className={styles.inlineStat}>{buildNutritionLine({ kcal, proteinG, carbsG, fatG })}</span>
+          <div className={styles.metaRow}>
+            <div className={styles.statsLine}>
+              <span className={styles.inlineStat}>{buildNutritionLine({ kcal, proteinG, carbsG, fatG })}</span>
+            </div>
           </div>
         </div>
       </div>

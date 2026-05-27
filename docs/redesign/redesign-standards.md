@@ -324,5 +324,6 @@ The following shared ownership rules are now enforced for completed-screen clean
 - Form subsection cards should use `FormSubsectionCard` instead of feature-local copies.
 - Summary stat cards that are reusable outside one screen should use shared UI primitives.
 - Approved screen appearance must be preserved during these migrations unless a specific visual correction is requested.
+- Food rows must display the selected food icon through shared `FoodEntryRow` using `FoodIconBadge`; individual screens must pass existing `foodIconId`/category data instead of rendering their own food-row icon treatment.
 
-- Chart y-axis labels and horizontal guide lines must come from the same shared tick list so every visible axis level has a matching guide line. Use four balanced y-axis levels for completed-screen charts unless a chart has a specific approved exception.
+- Chart y-axis labels and horizontal guide lines must come from the same shared tick list so every visible axis level has a matching guide line, including the 0 baseline. Completed-screen charts must force all four shared y-axis ticks to render unless a chart has a specific approved exception.

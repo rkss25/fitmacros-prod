@@ -54,7 +54,7 @@ The following areas must not be treated as completed redesigned screens:
 
 - Composer macro split and food details macro split now share `MacroSplitPreview` and tokenized macro colors.
 - More overlay uses viewport/safe-area placement consistently instead of behaving like a desktop dropdown.
-- Food rows use shared drag-to-reveal behavior and stay within the approved two-row layout.
+- Food rows use shared drag-to-reveal behavior, show the selected food icon from `FoodEntryRow`, and stay within the approved shared row layout.
 - Scroll-down indicator styling is owned by the shared `ScrollDownIndicator`.
 - Lucide icons route through `src/components/ui/appIcons.js`, making icon replacement/deduping easier without screen-level Lucide imports.
 - Composer drag/resize/scroll containment is owned by `BottomComposer`.
@@ -78,4 +78,4 @@ A no-redesign cleanup pass moved repeated completed-screen UI primitives out of 
 
 This was a cleanup/refactor pass, not a new visual redesign pass.
 
-- Insights charts use shared four-point y-axis labels with matching horizontal guide lines.
+- Insights charts use shared four-point y-axis labels with matching horizontal guide lines, including the 0 baseline.

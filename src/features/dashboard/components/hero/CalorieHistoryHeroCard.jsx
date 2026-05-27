@@ -155,6 +155,7 @@ export default function CalorieHistoryHeroCard({
               tickLine={false}
               domain={[0, yMax]}
               ticks={yTicks}
+              interval={0}
               tick={chartAxisTickStyle}
             />
             {targetKcal > 0 ? (
