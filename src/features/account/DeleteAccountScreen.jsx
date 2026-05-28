@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useAuthStore } from '../../stores/authStore';
 import { useAuthUser } from '../../stores/authStore.selectors';
-import PublicPageHeader from '../public/components/layout/PublicPageHeader';
-import PublicSection from '../public/components/layout/PublicSection';
-import PublicButton from '../public/components/layout/PublicButton';
+import PublicPageHeader from '../../components/layout/public/PublicPageHeader';
+import PublicSection from '../../components/layout/public/PublicSection';
+import PublicButton from '../../components/layout/public/PublicButton';
 import { requestAccountDeletion } from './lib/accountDeletionApi';
 import { reportError } from '../../lib/observability/errorReporter';
 

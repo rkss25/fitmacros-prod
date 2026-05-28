@@ -1,4 +1,4 @@
-import PublicDocumentShell from '../public/components/layout/PublicDocumentShell';
+import PublicDocumentShell from '../../components/layout/public/PublicDocumentShell';
 
 const sections = [
   {

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Cell, Pie, PieChart } from 'recharts';
 
 import Card from '../../../components/ui/Card';
-import { DASHBOARD_CHART_COLORS } from '../../dashboard/lib/chartTheme';
+import { DASHBOARD_CHART_COLORS } from '../../../components/ui/charts/chartTheme';
 
 import styles from './HistoryDashboardHeroCard.module.css';
 

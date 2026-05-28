@@ -1,3 +1,22 @@
+## P1.4-FEATURE-IMPORTS-01 — remove feature-to-feature shared imports
+**Date:** 2026-05-28  
+**Type:** Architecture cleanup / shared ownership hardening
+
+### Changed
+- Moved shared chart theme ownership out of Dashboard into `src/components/ui/charts/chartTheme.js`.
+- Moved reusable profile option constants out of Profile into `src/domain/profileOptions.js`.
+- Moved shared public layout primitives out of `features/public/components/layout` into `src/components/layout/public`.
+- Moved More contextual screen composition into `src/app/moreContextScreens.jsx` so the More feature no longer imports other feature screens directly.
+- Left compatibility re-export files in the old feature-owned paths where useful, so internal feature code can remain stable while new/shared users import from the correct layer.
+- Verified feature-to-feature imports under `src/features/**` are now zero.
+
+### Why
+- The audit identified feature-to-feature imports as a P1 architecture risk because reusable UI/domain code living in feature folders makes future redesigns harder and raises regression risk.
+
+### Scope
+- Import ownership and file-location cleanup only.
+- No UI redesign, chart logic, food logging, Firestore schema, onboarding, billing, ads, analytics, auth, or routing behavior changed.
+
 ## P1.3-WEIGHT-LOGS-01 — persisted weight log model
 **Date:** 2026-05-28  
 **Type:** Data model / brain input foundation

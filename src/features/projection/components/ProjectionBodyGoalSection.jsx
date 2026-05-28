@@ -9,7 +9,7 @@ import {
   sharedTextEntryControlClassName,
 } from '../../../components/ui/sharedFieldStyles';
 import styles from './ProjectionBodyGoalSection.module.css';
-import { activityOptions, sexOptions } from '../../profile/lib/profileOptions';
+import { activityOptions, sexOptions } from '../../../domain/profileOptions';
 
 const GOAL_OPTIONS = [
   { value: 'cut', label: 'Cut' },

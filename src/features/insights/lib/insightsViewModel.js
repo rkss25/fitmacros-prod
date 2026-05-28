@@ -1,4 +1,4 @@
-import { DASHBOARD_CHART_COLORS } from '../../dashboard/lib/chartTheme';
+import { DASHBOARD_CHART_COLORS } from '../../../components/ui/charts/chartTheme';
 import {
   buildEngineInsightsHighlightCards,
   buildEngineInsightsTrendCards,

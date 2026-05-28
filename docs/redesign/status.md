@@ -137,3 +137,12 @@ This was a cleanup/refactor pass, not a new visual redesign pass.
 - Core engine selectors now pass saved weight logs into `weightHistory` by default.
 - Weight Analysis and progress/adaptive work should prefer saved weight logs over estimated calorie-balance-only conclusions when enough entries exist.
 - Future UI work may add a dedicated weight logging/editing surface, but the data model foundation is now in place.
+
+
+## 2026-05-28 P1.4 feature import cleanup
+- Reusable chart theme values live under `src/components/ui/charts`.
+- Reusable profile option constants live under `src/domain`.
+- Public layout primitives live under `src/components/layout/public`.
+- More contextual screen composition is app-owned rather than feature-owned.
+- Feature folders should not import reusable shared UI/domain constants from other feature folders.
+- Current inventory after this pass: zero feature-to-feature imports under `src/features/**`.

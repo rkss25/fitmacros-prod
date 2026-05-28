@@ -4,8 +4,8 @@ import {
   getBlockedGoogleAuthBrowserGuidance,
   shouldBlockGoogleAuthInCurrentBrowser,
 } from '../../lib/firebase/googleAuthFlow';
-import PublicAuthShell from '../public/components/layout/PublicAuthShell';
-import PublicButton from '../public/components/layout/PublicButton';
+import PublicAuthShell from '../../components/layout/public/PublicAuthShell';
+import PublicButton from '../../components/layout/public/PublicButton';
 
 import styles from './LoginScreen.module.css';
 

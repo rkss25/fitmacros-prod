@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 
-import PublicPageHeader from '../public/components/layout/PublicPageHeader';
-import PublicSection from '../public/components/layout/PublicSection';
-import PublicButton from '../public/components/layout/PublicButton';
+import PublicPageHeader from '../../components/layout/public/PublicPageHeader';
+import PublicSection from '../../components/layout/public/PublicSection';
+import PublicButton from '../../components/layout/public/PublicButton';
 
 import styles from './AccountDeletionRestorePrompt.module.css';
 
