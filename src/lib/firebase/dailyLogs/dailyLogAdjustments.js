@@ -1,0 +1,3 @@
+export {
+  upsertDayAdjustment,
+} from './dailyLogRepoCore';

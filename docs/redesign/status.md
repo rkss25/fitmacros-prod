@@ -146,3 +146,11 @@ This was a cleanup/refactor pass, not a new visual redesign pass.
 - More contextual screen composition is app-owned rather than feature-owned.
 - Feature folders should not import reusable shared UI/domain constants from other feature folders.
 - Current inventory after this pass: zero feature-to-feature imports under `src/features/**`.
+
+
+## 2026-05-28 P2.1 module responsibility split
+- `dailyLogRepo.js` is now a compatibility facade over responsibility-owned daily log Firebase modules.
+- Daily log reads, manual writes, adjustments, auto-log, and deletes have separate module entry points.
+- `projection.js` is now a compatibility facade over responsibility-owned projection modules.
+- Projection scenario state, macro planning, reports, target-date logic, and simulation outputs have separate module entry points.
+- This pass preserves public APIs and behavior while creating safer boundaries for future deeper internal extraction.

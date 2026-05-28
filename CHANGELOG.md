@@ -1,3 +1,31 @@
+## P2.1-MODULE-SPLIT-01 — split dailyLogRepo and projection facades by responsibility
+**Date:** 2026-05-28  
+**Type:** Architecture cleanup / module responsibility split
+
+### Changed
+- Split the `dailyLogRepo` public surface into responsibility-owned Firebase modules:
+  - `dailyLogReads`
+  - `dailyLogManualWrites`
+  - `dailyLogAdjustments`
+  - `dailyLogAutoLog`
+  - `dailyLogDeletes`
+- Kept `src/lib/firebase/dailyLogRepo.js` as a compatibility facade so existing store imports remain stable.
+- Split the projection public surface into responsibility-owned engine modules:
+  - `projectionScenarioState`
+  - `projectionMacroPlanning`
+  - `projectionReports`
+  - `projectionTargetDate`
+  - `projectionSimulation`
+- Kept `src/core/engine/projection/projection.js` as a compatibility facade so existing Projection imports remain stable.
+- Preserved behavior by moving the current implementations into compatibility core modules and exposing them through responsibility facades.
+
+### Why
+- The audit identified oversized modules as a long-term maintainability risk. This pass creates stable responsibility boundaries before deeper internal decomposition, reducing future churn when reads/writes, auto-log, deletes, projection reports, and simulation logic evolve independently.
+
+### Scope
+- Module ownership and public API organization only.
+- No UI changes, no Firestore schema changes, no food logging behavior changes, no projection math changes, no onboarding, billing, ads, analytics, auth, or routing changes.
+
 ## P1.4-FEATURE-IMPORTS-01 — remove feature-to-feature shared imports
 **Date:** 2026-05-28  
 **Type:** Architecture cleanup / shared ownership hardening
