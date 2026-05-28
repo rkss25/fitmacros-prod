@@ -417,9 +417,3 @@ The `Macro Split Trend` chart is the stacked macro calorie-contribution chart an
 - `projection.js` is now a compatibility facade over responsibility-owned projection modules.
 - Projection scenario state, macro planning, reports, target-date logic, and simulation outputs have separate module entry points.
 - This pass preserves public APIs and behavior while creating safer boundaries for future deeper internal extraction.
-
-
-## 2026-05-28 Food icon asset restoration
-- Food icon assets referenced by `src/domain/foodIcons.js` must be bundled under `public/food-icons`.
-- The picker and food rows should use local transparent webp assets when available and only fall back to native emoji if an asset fails to load.
-- The bare/no-wrapper food row icon presentation remains the approved design.
