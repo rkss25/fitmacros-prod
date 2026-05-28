@@ -59,8 +59,16 @@ vi.mock('recharts', () => ({
       },
       children
     ),
-  PieChart: ({ children }) =>
-    React.createElement('div', { 'data-recharts-component': 'PieChart' }, children),
+  PieChart: ({ children, width, height }) =>
+    React.createElement(
+      'div',
+      {
+        'data-recharts-component': 'PieChart',
+        'data-width': String(width ?? ''),
+        'data-height': String(height ?? ''),
+      },
+      children
+    ),
   ResponsiveContainer: ({ children, aspect, width }) =>
     React.createElement(
       'div',
@@ -87,9 +95,13 @@ function getPieData(pie) {
 }
 
 function expectRechartsRing(ring) {
+  const pieChart = ring.querySelector('[data-recharts-component="PieChart"]');
+
   expect(ring).toHaveAttribute('data-chart-engine', 'recharts');
-  expect(ring.querySelector('[data-recharts-component="ResponsiveContainer"]')).toBeInTheDocument();
-  expect(ring.querySelector('[data-recharts-component="PieChart"]')).toBeInTheDocument();
+  expect(ring.querySelector('[data-recharts-component="ResponsiveContainer"]')).not.toBeInTheDocument();
+  expect(pieChart).toBeInTheDocument();
+  expect(pieChart).toHaveAttribute('data-width', '120');
+  expect(pieChart).toHaveAttribute('data-height', '120');
 }
 
 function expectStaticNeutralTrack(ring) {
@@ -412,7 +424,7 @@ describe('DashboardScreen', () => {
     );
 
     expect(source).toContain("from 'recharts'");
-    expect(source).toContain('ResponsiveContainer');
+    expect(source).not.toContain('ResponsiveContainer');
     expect(source).toContain('PieChart');
     expect(source).toContain('cornerRadius');
     expect(source).not.toMatch(/<svg|<circle|strokeDasharray|strokeDashoffset/);

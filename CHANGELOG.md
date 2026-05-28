@@ -1,3 +1,16 @@
+## TODAY-RING-RECHARTS-NOISE-01 — remove Today ring chart sizing warnings
+**Date:** 2026-05-28  
+**Type:** Console-noise hotfix
+
+### Changed
+- Removed `ResponsiveContainer` from the Today calorie/macro ring charts and rendered the ring charts with fixed Recharts dimensions scaled by CSS.
+- Preserved the approved responsive visual sizing through the existing ring wrapper CSS.
+- This prevents Recharts from measuring transient `-1` container sizes during first paint/dev preview layout.
+
+### Scope
+- Today hero ring chart rendering only.
+- No macro/calorie math, food logging, Firebase schema, routing, onboarding, billing, ads, analytics, auth, or icon changes.
+
 ## P2.2-DIALOG-SHEET-02 — complete shared overlay migration
 **Date:** 2026-05-28  
 **Type:** Shared UI / overlay behavior hardening

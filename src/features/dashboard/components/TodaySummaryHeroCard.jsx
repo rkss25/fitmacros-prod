@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { appIcons } from '../../../components/ui/appIcons';
-import { Cell, Pie, PieChart, ResponsiveContainer, Sector } from 'recharts';
+import { Cell, Pie, PieChart, Sector } from 'recharts';
 
 import Card from '../../../components/ui/Card';
 import { DASHBOARD_CHART_COLORS } from '../lib/chartTheme';
@@ -368,8 +368,7 @@ function RechartsProgressRing({
       role="img"
       onMouseLeave={() => setActiveRing(null)}
     >
-      <ResponsiveContainer width="100%" aspect={1} minWidth={1} minHeight={1}>
-        <PieChart>
+      <PieChart width={120} height={120}>
           {renderRingPie({
             data: trackData,
             layerKey: 'track',
@@ -406,7 +405,6 @@ function RechartsProgressRing({
             })
           )}
         </PieChart>
-      </ResponsiveContainer>
     </div>
   );
 }
