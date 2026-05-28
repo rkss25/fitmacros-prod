@@ -6,6 +6,7 @@ import {
   useLoadHistoryDaysAction,
 } from '../../stores/dailyLogStore.selectors';
 import { useLoadWeightLogsAction } from '../../stores/weightLogStore.selectors';
+import { useLoadProgramPhasesAction } from '../../stores/programPhaseStore.selectors';
 import { getTodayKey } from '../../lib/utils/date';
 import { getInclusiveDayCount } from '../../lib/utils/dateRange';
 import { useEngineTargetState } from '../../stores/targetStore.selectors';
@@ -22,6 +23,7 @@ export default function InsightsScreen() {
   const historyDays = useHistoryDays();
   const loadHistoryDays = useLoadHistoryDaysAction();
   const loadWeightLogs = useLoadWeightLogsAction();
+  const loadProgramPhases = useLoadProgramPhasesAction();
   const targetState = useEngineTargetState();
   const [activeRange, setActiveRange] = useState(null);
   const engineOutput = useCoreEngineOutput({
@@ -43,10 +45,12 @@ export default function InsightsScreen() {
     loadWeightLogs(user.uid, {
       limit: Math.max(dayCount + 14, 30),
     });
+    loadProgramPhases(user.uid);
   }, [
     activeRange?.endDate,
     activeRange?.startDate,
     loadHistoryDays,
+    loadProgramPhases,
     loadWeightLogs,
     user?.uid,
   ]);

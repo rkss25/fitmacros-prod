@@ -347,6 +347,44 @@ service cloud.firestore {
     }
 
 
+    function validProgramPhaseDocument(data) {
+      return data is map
+        && hasOnlyKeys(
+          data,
+          [
+            'phaseType',
+            'status',
+            'startDayKey',
+            'endDayKey',
+            'targetWeightKg',
+            'targetRateKgPerWeek',
+            'calorieStrategy',
+            'notes',
+            'targetId',
+            'schemaVersion',
+            'writeScope',
+            'createdAt',
+            'updatedAt'
+          ]
+        )
+        && data.phaseType is string
+        && data.phaseType in ['cut', 'maintenance', 'gain', 'recomp']
+        && data.status is string
+        && data.status in ['active', 'completed', 'archived']
+        && data.startDayKey is string
+        && data.startDayKey.size() == 10
+        && data.endDayKey is string
+        && data.endDayKey.size() <= 10
+        && isFiniteNumber(data.targetWeightKg, 0, 400)
+        && isFiniteNumber(data.targetRateKgPerWeek, -2.5, 2.5)
+        && isStringWithMaxLength(data.calorieStrategy, 80)
+        && isStringWithMaxLength(data.notes, 240)
+        && isStringWithMaxLength(data.targetId, 120)
+        && validSchemaMetadata(data, 'program_phase')
+        && isTimestamp(data.createdAt)
+        && isTimestamp(data.updatedAt);
+    }
+
     function validWeightLogDocument(data, dayId) {
       return data is map
         && hasOnlyKeys(
@@ -659,6 +697,15 @@ service cloud.firestore {
         allow create: if isOwner(uid) && validTargetDocument(request.resource.data);
         allow update: if false;
         allow delete: if false;
+      }
+
+      match /program_phases/{phaseId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validProgramPhaseDocument(request.resource.data);
+        allow update: if isOwner(uid)
+          && validProgramPhaseDocument(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(uid);
       }
 
       match /weight_logs/{dayId} {

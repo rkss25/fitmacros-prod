@@ -5,6 +5,7 @@ import { normalizeTarget } from '../../domain/targets';
 import { normalizeTemplateInput } from '../../domain/templates';
 import { normalizeOnboardingRecord } from '../../domain/onboardingRecord';
 import { normalizeWeightLog } from '../../domain/weightLogs';
+import { normalizeProgramPhase } from '../../domain/programPhases';
 import { FIRESTORE_SCHEMA_VERSION } from './securityContract';
 
 const DEFAULT_UNIT_SYSTEM = 'metric';
@@ -157,6 +158,28 @@ export function normalizeOnboardingRecordForRead(record = null) {
   };
 }
 
+
+export function normalizeProgramPhaseDocumentForRead(phase = null) {
+  if (!phase || typeof phase !== 'object') {
+    return null;
+  }
+
+  const normalizedPhase = normalizeProgramPhase(phase);
+
+  if (!normalizedPhase) {
+    return null;
+  }
+
+  return {
+    ...normalizedPhase,
+    id: normalizeText(phase.id, normalizedPhase.phaseId),
+    phaseId: normalizeText(phase.phaseId || phase.id, normalizedPhase.phaseId),
+    schemaVersion: normalizeSchemaVersion(phase.schemaVersion),
+    writeScope: normalizeWriteScope(phase.writeScope),
+    createdAt: phase.createdAt || null,
+    updatedAt: phase.updatedAt || null,
+  };
+}
 
 export function normalizeWeightLogDocumentForRead(log = null) {
   if (!log || typeof log !== 'object') {

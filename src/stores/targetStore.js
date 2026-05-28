@@ -9,6 +9,23 @@ import { safeSetStoreState } from '../lib/stores/storeSafety';
 import { useProfileStore } from './profileStore';
 
 
+async function persistTargetProgramPhase(uid, target = null) {
+  if (!uid || !target) {
+    return null;
+  }
+
+  try {
+    const { saveProgramPhaseFromTarget } = await import('../lib/firebase/programPhaseRepo');
+    return await saveProgramPhaseFromTarget(uid, target);
+  } catch (error) {
+    reportError(error, {
+      area: 'program_phases',
+      action: 'target_program_phase_save',
+    });
+    return null;
+  }
+}
+
 function syncProfileActiveTarget(activeTarget = null) {
   const profileStore = useProfileStore.getState();
   const profileRecord = profileStore.profile;
@@ -140,6 +157,7 @@ export const useTargetStore = create((set) => ({
       );
 
       syncProfileActiveTarget(normalizedTarget);
+      await persistTargetProgramPhase(uid, normalizedTarget);
 
       trackEvent(analyticsEvents.targetSaved, {
         targetId: saved.id,

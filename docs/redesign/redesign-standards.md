@@ -452,3 +452,11 @@ The `Macro Split Trend` chart is the stacked macro calorie-contribution chart an
 - Dashboard, History, Insights, Quick Log, Profile, Projection, Food Library/Templates, Notifications, and Premium now consume the shared scaffold where applicable.
 - `screenLayout.js` was removed after the remaining inline style-object consumers moved to CSS modules.
 - Future CSS ownership work should continue migrating repeated local styling into shared components/classes without changing approved visuals.
+
+
+## 2026-05-28 P3.1 ProgramPhase foundation
+- Program phases are now modeled as first-class domain records with `cut`, `maintenance`, `gain`, and `recomp` phase types.
+- Program phases persist under `users/{uid}/program_phases/{phaseId}`.
+- Target saves create/update a matching active program phase in the background.
+- Core engine output now exposes `programPhase.active`, `programPhase.phases`, and `programPhase.hasActivePhase`.
+- Future guidance/projection work should use the ProgramPhase resolver rather than inferring lifter seasons only from daily targets or weight trend.

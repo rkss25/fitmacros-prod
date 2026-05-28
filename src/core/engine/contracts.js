@@ -75,6 +75,11 @@ export function buildEmptyEngineOutput() {
       dailySeries: [],
     },
     projection: null,
+    programPhase: {
+      active: null,
+      phases: [],
+      hasActivePhase: false,
+    },
     progress: {
       weightTrend: {
         ready: false,
@@ -127,6 +132,22 @@ export function validateEngineInput(input) {
 
   if (!Array.isArray(input.weightHistory)) {
     errors.weightHistory = 'Weight history must be an array.';
+  }
+
+  if (
+    input.programPhases !== undefined &&
+    input.programPhases !== null &&
+    !Array.isArray(input.programPhases)
+  ) {
+    errors.programPhases = 'Program phases must be an array when provided.';
+  }
+
+  if (
+    input.activeProgramPhase !== undefined &&
+    input.activeProgramPhase !== null &&
+    !isRecord(input.activeProgramPhase)
+  ) {
+    errors.activeProgramPhase = 'Active program phase must be an object or null.';
   }
 
   if (typeof input.todayKey !== 'string' || !input.todayKey.trim()) {

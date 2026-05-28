@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useWeightLogs } from './weightLogStore.selectors';
+import { useProgramPhases } from './programPhaseStore.selectors';
 
 import { runCoreEngine } from '../core/engine/publicRuntime';
 import { buildSelectedCoreEngineInsights } from './coreEngine.presentation';
@@ -35,6 +36,8 @@ export function buildSelectedCoreEngineOutput({
   dateRange = null,
   todayKey = getTodayKey(),
   weightHistory = [],
+  programPhases = [],
+  activeProgramPhase = null,
 } = {}) {
   const resolvedTodayKey = todayKey || getTodayKey();
 
@@ -45,6 +48,8 @@ export function buildSelectedCoreEngineOutput({
     dateRange: dateRange || buildFallbackDateRange(resolvedTodayKey),
     todayKey: resolvedTodayKey,
     weightHistory: Array.isArray(weightHistory) ? weightHistory : [],
+    programPhases: Array.isArray(programPhases) ? programPhases : [],
+    activeProgramPhase: activeProgramPhase || null,
   });
 
   const contractLayer = buildContract(rawOutput);
@@ -63,11 +68,14 @@ export function useCoreEngineOutput({
   dateRange = null,
   todayKey = '',
   weightHistory = [],
+  programPhases = [],
+  activeProgramPhase = null,
 } = {}) {
   const savedProfile = useSavedProfile();
   const resolvedTargetState = useEngineTargetState(profile || savedProfile);
   const historyDays = useHistoryDays();
   const savedWeightLogs = useWeightLogs();
+  const savedProgramPhases = useProgramPhases();
 
   return useMemo(() => {
     return buildSelectedCoreEngineOutput({
@@ -77,6 +85,8 @@ export function useCoreEngineOutput({
       dateRange,
       todayKey: todayKey || dateRange?.endDate || getTodayKey(),
       weightHistory: weightHistory?.length ? weightHistory : savedWeightLogs,
+      programPhases: programPhases?.length ? programPhases : savedProgramPhases,
+      activeProgramPhase,
     });
   }, [
     dateRange,
@@ -87,6 +97,9 @@ export function useCoreEngineOutput({
     savedProfile,
     targetState,
     todayKey,
+    activeProgramPhase,
+    programPhases,
+    savedProgramPhases,
     savedWeightLogs,
     weightHistory,
   ]);

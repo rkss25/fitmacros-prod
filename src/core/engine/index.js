@@ -7,6 +7,7 @@ import { computeEngineProgress } from './progress/progress';
 import { buildEngineTargetState } from './targets/targets';
 import { computeRecommendations } from './recommendations/recommendations';
 import { buildPresentationModel } from './presentation/presentation';
+import { buildEngineProgramPhaseState } from './programPhase/programPhase';
 
 export {
   computeEngineBehavior,
@@ -39,6 +40,11 @@ export function runCoreEngine(input = {}) {
     activeTarget: targets.active,
   });
 
+  const programPhase = buildEngineProgramPhaseState({
+    programPhases: input.programPhases || [],
+    activeProgramPhase: input.activeProgramPhase || null,
+    todayKey: input.todayKey || '',
+  });
   const progress = computeEngineProgress({
     weightHistory: input.weightHistory || [],
     todayKey: input.todayKey || '',
@@ -59,6 +65,7 @@ export function runCoreEngine(input = {}) {
     physiology,
     targets,
     behavior,
+    programPhase,
     progress,
     adaptive,
     recommendations,

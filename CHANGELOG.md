@@ -1,3 +1,25 @@
+## P3.1-PROGRAM-PHASE-01 — ProgramPhase data and engine foundation
+**Date:** 2026-05-28  
+**Type:** Data model / brain foundation
+
+### Changed
+- Added a first-class ProgramPhase domain model for cut, maintenance, gain, and recomp phases.
+- Added Firestore persistence under `users/{uid}/program_phases/{phaseId}`.
+- Added program phase store/selectors for loading and saving phase history.
+- Added engine program phase state resolution and output under `engineOutput.programPhase`.
+- Wired saved program phases into core engine input by default.
+- Insights now loads program phases alongside history and weight logs.
+- Target saves now create/update a matching active program phase in the background.
+- Added Firestore rule validation for `program_phases`.
+- Added domain, repo, and engine tests for ProgramPhase behavior.
+
+### Why
+- Program phases are needed as a durable foundation for lifter-style cut/maintenance/gain/recomp seasons so future guidance and projections do not infer season context only from targets, weight trend, or daily logs.
+
+### Scope
+- Data/domain/repo/store/rules/engine-input foundation only.
+- No UI redesign, no chart visual changes, no food logging behavior changes, no projection math changes, no onboarding, billing, ads, analytics, auth, routing, or icon changes.
+
 ## P2.3-CSS-OWNERSHIP-01 — shared screen scaffold CSS ownership
 **Date:** 2026-05-28  
 **Type:** CSS ownership / non-visual shared layout cleanup

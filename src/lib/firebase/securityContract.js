@@ -30,6 +30,7 @@ export const CLIENT_MUTATION_SCOPES = {
   AUTO_LOG_SLOT: 'auto_log_slot',
   ONBOARDING_RECORD: 'onboarding_record',
   WEIGHT_LOG: 'weight_log',
+  PROGRAM_PHASE: 'program_phase',
 };
 
 function normalizeText(value, fallback = '') {
@@ -507,6 +508,21 @@ export function buildWeightLogDocumentPayload(log) {
     source: normalizeText(log.source || 'profile').slice(0, 40),
     note: normalizeText(log.note || '').slice(0, 240),
     ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.WEIGHT_LOG),
+  };
+}
+
+export function buildProgramPhaseDocumentPayload(phase) {
+  return {
+    phaseType: normalizeText(phase.phaseType || 'maintenance').slice(0, 24),
+    status: normalizeText(phase.status || 'active').slice(0, 24),
+    startDayKey: normalizeText(phase.startDayKey),
+    endDayKey: normalizeText(phase.endDayKey || ''),
+    targetWeightKg: Number(phase.targetWeightKg || 0),
+    targetRateKgPerWeek: Number(phase.targetRateKgPerWeek || 0),
+    calorieStrategy: normalizeText(phase.calorieStrategy || '').slice(0, 80),
+    notes: normalizeText(phase.notes || '').slice(0, 240),
+    targetId: normalizeText(phase.targetId || '').slice(0, 120),
+    ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.PROGRAM_PHASE),
   };
 }
 
