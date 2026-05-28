@@ -16,6 +16,7 @@ import { SectionLoadingState } from '../../components/ui/SectionState';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
 import { appIcons } from '../../components/ui/appIcons';
 import { getLogSectionItemCountStatus } from '../../components/ui/logSectionStatus';
+import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './QuickLogScreen.module.css';
 import {
   areTemplateSnapshotsEqual,
@@ -408,8 +409,8 @@ export default function QuickLogScreen() {
   });
 
   return (
-    <section className={styles.page}>
-      <div className={styles.stickyStack}>
+    <section className={screenStyles.page}>
+      <div className={screenStyles.stickyStack}>
         <SearchFilterQuickAddHeader
           searchPlaceholder="Search food"
           searchValue={searchText}
@@ -424,7 +425,7 @@ export default function QuickLogScreen() {
 
       <AdSlot placementKey="quickLogAfterSticky" />
 
-      <div className={styles.sections}>
+      <div className={screenStyles.sections}>
         <LogSectionCard
           icon={appIcons.quickLog.recent}
           iconClassName={styles.recentIcon}

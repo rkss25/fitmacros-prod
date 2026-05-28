@@ -181,3 +181,11 @@ This was a cleanup/refactor pass, not a new visual redesign pass.
   - `BottomComposer` uses `SheetOverlay` for shared root/backdrop/portal layering.
 - `BottomComposer` still owns its approved sheet geometry, keyboard handling, drag resize/close, focus trap, and composer-specific mobile behavior.
 - New overlay work should start from `src/components/ui/overlays` rather than creating one-off portal/backdrop/Escape implementations.
+
+
+## 2026-05-28 P2.3 shared screen scaffold CSS ownership
+- Shared screen-level layout ownership now lives in `src/components/layout/ScreenScaffold.module.css`.
+- Feature screens should use shared scaffold classes for page padding, section gaps, sticky toolbar panels, and sticky search stacks instead of re-declaring those styles in screen CSS modules.
+- Dashboard, History, Insights, Quick Log, Profile, Projection, Food Library/Templates, Notifications, and Premium now consume the shared scaffold where applicable.
+- `screenLayout.js` was removed after the remaining inline style-object consumers moved to CSS modules.
+- Future CSS ownership work should continue migrating repeated local styling into shared components/classes without changing approved visuals.

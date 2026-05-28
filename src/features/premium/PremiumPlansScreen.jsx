@@ -13,6 +13,7 @@ import {
 import { trackEvent } from '../../lib/observability/analytics';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
 
+import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './PremiumPlansScreen.module.css';
 
 const PREMIUM_BENEFITS = [
@@ -93,9 +94,9 @@ export default function PremiumPlansScreen() {
   const isPremium = Boolean(planSummary?.isPremium);
 
   return (
-    <section className={styles.page}>
+    <section className={screenStyles.pageNoTop}>
       <div className={styles.screen}>
-        <div className={styles.sections}>
+        <div className={screenStyles.sections}>
           <Card variant="hero" padding="14px" className={styles.bannerCard}>
             <div className={styles.bannerTopRow}>
               <div className={styles.bannerIconWrap}>

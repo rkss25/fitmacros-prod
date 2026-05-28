@@ -1,18 +1,7 @@
-.page {
-  display: grid;
-  gap: var(--section-gap);
-  padding-bottom: max(var(--space-2), env(safe-area-inset-bottom, 0px));
-}
-
 .screen {
   display: grid;
   gap: var(--space-4);
   min-height: 100%;
-}
-
-.sections {
-  display: grid;
-  gap: var(--section-gap);
 }
 
 .sectionBlock {

@@ -4,6 +4,7 @@ import { trackEvent } from '../../lib/observability/analytics';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
 import { appIcons } from '../../components/ui/appIcons';
 
+import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './HistoryScreen.module.css';
 import EmptyState from '../../components/ui/EmptyState';
 import InlineNotice from '../../components/ui/InlineNotice';
@@ -128,7 +129,7 @@ export default function HistoryScreen() {
   });
 
   return (
-    <section className={styles.page}>
+    <section className={screenStyles.page}>
       {controller.historyError ? (
         <InlineNotice
           variant="error"
@@ -148,8 +149,8 @@ export default function HistoryScreen() {
         </InlineNotice>
       ) : null}
 
-      <div className={styles.stickyRegion}>
-        <div className={styles.stickyPanel}>
+      <div className={screenStyles.stickyRegion}>
+        <div className={screenStyles.stickyPanel}>
           <HistoryQuickFilterCard
             options={controller.primaryRangeOptions}
             selectedValue={controller.selectedRange}
@@ -164,7 +165,7 @@ export default function HistoryScreen() {
         </div>
       </div>
 
-      <div className={styles.sections}>
+      <div className={screenStyles.sections}>
         <HistoryDashboardHeroCard
           title={getHistoryHeroTitle({
             selectedDayId: controller.selectedDayId,

@@ -32,6 +32,7 @@ import {
 } from './lib/dashboardViewModel';
 import { buildTodayGuidanceCards } from './lib/todayGuidance';
 import useDashboardEntriesController from './lib/useDashboardEntriesController';
+import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './DashboardScreen.module.css';
 
 export default function DashboardScreen() {
@@ -127,7 +128,7 @@ export default function DashboardScreen() {
   }
 
   return (
-    <section className={styles.screen}>
+    <section className={screenStyles.page}>
       {todayError ? (
         <InlineNotice
           variant="error"

@@ -1,3 +1,21 @@
+## P2.3-CSS-OWNERSHIP-01 — shared screen scaffold CSS ownership
+**Date:** 2026-05-28  
+**Type:** CSS ownership / non-visual shared layout cleanup
+
+### Changed
+- Added shared screen scaffold classes in `src/components/layout/ScreenScaffold.module.css`.
+- Migrated repeated screen-level page, sections, sticky toolbar panel, and sticky search stack styling out of individual feature CSS modules.
+- Updated Dashboard, History, Insights, Quick Log, Profile, Projection, Food Library/Templates, Notifications, and Premium screens to consume shared screen scaffold classes.
+- Removed the stale JS style-object layout helper `src/components/layout/screenLayout.js` after migrating its remaining consumers to CSS ownership.
+- Removed the now-empty `src/features/insights/InsightsScreen.module.css`.
+
+### Why
+- The audit identified CSS ownership drift as a maintainability risk. Repeated page/section/sticky layout styling across screens makes future spacing and mobile behavior changes prone to screen-by-screen regressions.
+
+### Scope
+- Shared screen-level layout CSS ownership only.
+- No visual redesign, no food logging behavior, no chart logic, no Firestore schema changes, no projection math changes, no onboarding, billing, ads, analytics, auth, routing, or icon changes.
+
 ## TODAY-RING-RECHARTS-NOISE-01 — remove Today ring chart sizing warnings
 **Date:** 2026-05-28  
 **Type:** Console-noise hotfix

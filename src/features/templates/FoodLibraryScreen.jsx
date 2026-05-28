@@ -6,11 +6,7 @@ import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import MealComposerForm from '../../components/ui/MealComposerForm';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
-import {
-  pageLayoutStyle,
-  sectionsLayoutStyle,
-  stickyStackLayoutStyle,
-} from '../../components/layout/screenLayout';
+import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
 import { ENTRY_SOURCE_TYPES } from '../../domain/dailyLogs';
 import { buildTemplateMutationInput } from '../../domain/templates';
@@ -613,8 +609,8 @@ export default function FoodLibraryScreen() {
   }
 
   return (
-    <section style={pageLayoutStyle}>
-      <div style={stickyStackLayoutStyle}>
+    <section className={screenStyles.page}>
+      <div className={screenStyles.stickyStack}>
         <SearchFilterQuickAddHeader
           searchPlaceholder="Search templates"
           searchValue={searchText}
@@ -627,7 +623,7 @@ export default function FoodLibraryScreen() {
         />
       </div>
 
-      <div style={sectionsLayoutStyle}>
+      <div className={screenStyles.sections}>
         <TemplateLibraryOverviewCard
           templateCount={allSortedTemplates.length}
           templateLimit={templateLimit}

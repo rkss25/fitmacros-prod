@@ -15,7 +15,7 @@ import InsightsRangeToolbar from './components/InsightsRangeToolbar';
 import InsightsTrendsSection from './components/InsightsTrendsSection';
 import InsightsSmartSection from './components/InsightsSmartSection';
 
-import styles from './InsightsScreen.module.css';
+import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 
 export default function InsightsScreen() {
   const user = useAuthUser();
@@ -52,14 +52,14 @@ export default function InsightsScreen() {
   ]);
 
   return (
-    <section className={styles.page}>
-      <div className={styles.stickyRegion}>
-        <div className={styles.stickyPanel}>
+    <section className={screenStyles.page}>
+      <div className={screenStyles.stickyRegion}>
+        <div className={screenStyles.stickyPanel}>
           <InsightsRangeToolbar onRangeChange={setActiveRange} />
         </div>
       </div>
 
-      <div className={styles.sections}>
+      <div className={screenStyles.sections}>
         <InsightsHighlightsSection
           historyDays={historyDays}
           activeTarget={targetState.active}

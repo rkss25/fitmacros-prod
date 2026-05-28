@@ -1,9 +1,6 @@
 import { useSavedProfile } from '../../stores/profileStore.selectors';
 import { useHistoryDays } from '../../stores/dailyLogStore.selectors';
-import {
-  pageLayoutStyle,
-  sectionsLayoutStyle,
-} from '../../components/layout/screenLayout';
+import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import useProjectionScenarioController from './useProjectionScenarioController';
 import ProjectionStickySummary from './components/ProjectionStickySummary';
 import ProjectionInputsPanel from './components/ProjectionInputsPanel';
@@ -40,8 +37,8 @@ export default function ProjectionSimulatorScreen() {
   } = simulation;
 
   return (
-    <section style={pageLayoutStyle}>
-      <div style={sectionsLayoutStyle}>
+    <section className={screenStyles.page}>
+      <div className={screenStyles.sections}>
         <ProjectionStickySummary
           scenario={scenario}
           referenceMetrics={referenceMetrics}

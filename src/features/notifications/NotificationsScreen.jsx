@@ -1,12 +1,13 @@
 import Card from '../../components/ui/Card';
 import EmptyState from '../../components/ui/EmptyState';
 
+import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './NotificationsScreen.module.css';
 
 export default function NotificationsScreen() {
   return (
-    <section className={styles.page}>
-      <div className={styles.sections}>
+    <section className={screenStyles.pageNoTop}>
+      <div className={screenStyles.sections}>
         <div className={styles.sectionBlock}>
           <SectionHeader
             eyebrow="Inbox"

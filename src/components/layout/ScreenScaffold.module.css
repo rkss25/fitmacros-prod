@@ -1,8 +1,21 @@
-.page {
+.page,
+.pageNoTop {
   display: grid;
   gap: var(--section-gap);
-  padding-top: var(--content-top-gap);
   padding-bottom: max(var(--space-2), env(safe-area-inset-bottom, 0px));
+}
+
+.page {
+  padding-top: var(--content-top-gap);
+}
+
+.pageNoTop {
+  padding-top: 0;
+}
+
+.sections {
+  display: grid;
+  gap: var(--section-gap);
 }
 
 .stickyRegion {
@@ -10,6 +23,10 @@
   top: 0;
   z-index: 6;
   margin-top: 0;
+}
+
+.stickyRegionOffsetTight {
+  margin-top: -2px;
 }
 
 .stickyPanel {
@@ -26,9 +43,15 @@
   -webkit-backdrop-filter: blur(10px);
 }
 
-.sections {
+.stickyStack {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: grid;
-  gap: var(--section-gap);
+  gap: var(--space-2);
+  margin-top: 0;
+  padding-bottom: var(--space-2);
+  background: var(--bg);
 }
 
 @media (max-width: 640px) {

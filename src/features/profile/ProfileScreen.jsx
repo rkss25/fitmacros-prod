@@ -48,6 +48,7 @@ import {
 import { formatGoalLabel } from '../../lib/utils/text';
 import { formatValueWithUnit } from '../../lib/utils/format';
 import { getInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
+import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './ProfileScreen.module.css';
 
 export default function ProfileScreen({ mode = 'update' }) {
@@ -515,15 +516,15 @@ export default function ProfileScreen({ mode = 'update' }) {
   );
 
   return (
-    <section className={styles.page}>
-      <div className={styles.sections}>
+    <section className={screenStyles.pageNoTop}>
+      <div className={screenStyles.sections}>
         {useCompactSummaryLayout ? (
           <Card variant="subtle" className={styles.compactSummaryCard} padding="10px">
             {summaryNode}
           </Card>
         ) : (
-          <div className={styles.stickyRegion}>
-            <div className={styles.stickyPanel}>{summaryNode}</div>
+          <div className={[screenStyles.stickyRegion, screenStyles.stickyRegionOffsetTight].join(' ')}>
+            <div className={screenStyles.stickyPanel}>{summaryNode}</div>
           </div>
         )}
 
