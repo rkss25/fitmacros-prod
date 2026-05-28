@@ -417,3 +417,11 @@ The `Macro Split Trend` chart is the stacked macro calorie-contribution chart an
 - `projection.js` is now a compatibility facade over responsibility-owned projection modules.
 - Projection scenario state, macro planning, reports, target-date logic, and simulation outputs have separate module entry points.
 - This pass preserves public APIs and behavior while creating safer boundaries for future deeper internal extraction.
+
+
+## 2026-05-28 P2.1B split continuation
+- The current split work was completed before starting the next PDF phase.
+- Daily log Firebase implementations now live in responsibility-owned modules instead of a single large core file.
+- `dailyLogRepoCore.js` remains only as a compatibility facade.
+- Projection constants and utility helpers were extracted from `projectionCore.js` into shared projection modules.
+- The approved food icon asset set is preserved from the latest verified package.

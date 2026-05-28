@@ -1,3 +1,30 @@
+## P2.1B-MODULE-SPLIT-02 — complete current split pass with real daily-log modules
+**Date:** 2026-05-28  
+**Type:** Architecture cleanup / split continuation
+
+### Changed
+- Completed the current split work instead of moving to the next PDF phase.
+- Moved the actual daily-log Firebase implementations out of `dailyLogRepoCore.js` into responsibility-owned modules:
+  - `dailyLogReads`
+  - `dailyLogManualWrites`
+  - `dailyLogAdjustments`
+  - `dailyLogAutoLog`
+  - `dailyLogDeletes`
+  - `dailyLogShared`
+- Kept `dailyLogRepoCore.js`, `dailyLogs/index.js`, and `dailyLogRepo.js` as compatibility facades so existing callers remain stable.
+- Extracted projection constants and shared projection utility helpers into:
+  - `projectionConstants.js`
+  - `projectionUtils.js`
+- Kept the projection responsibility facades from P2.1 stable while reducing shared helper ownership inside `projectionCore.js`.
+- Restored/preserved the approved food icon asset set from the latest verified package.
+
+### Why
+- P2.1 created split facades, but deeper extraction was still useful before moving to the next PDF item. This keeps the current split phase easier to review and reduces the largest remaining daily-log core surface.
+
+### Scope
+- Architecture/module ownership only.
+- No UI changes, no Firestore schema changes, no food logging behavior changes, no projection math changes, no onboarding, billing, ads, analytics, auth, routing, or icon design changes.
+
 ## P2.1-MODULE-SPLIT-01 — split dailyLogRepo and projection facades by responsibility
 **Date:** 2026-05-28  
 **Type:** Architecture cleanup / module responsibility split
