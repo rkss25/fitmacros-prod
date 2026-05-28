@@ -1,10 +1,9 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId } from 'react';
 import { appIcons } from '../ui/appIcons';
 
+import DialogOverlay from '../ui/overlays/DialogOverlay';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
-import useFocusTrap from '../../lib/hooks/useFocusTrap';
-
 import styles from './GoPremiumModal.module.css';
 
 export default function GoPremiumModal({
@@ -15,38 +14,24 @@ export default function GoPremiumModal({
   onConfirm,
 }) {
   const titleId = useId();
-  const dialogRef = useRef(null);
-
-  useFocusTrap({ enabled: open, containerRef: dialogRef, onClose });
-
-  useEffect(() => {
-    if (!open || typeof document === 'undefined') {
-      return undefined;
-    }
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [open]);
-
   if (!open) {
     return null;
   }
 
   return (
-    <div className={styles.overlayWrap} role="dialog" aria-modal="true" aria-labelledby={titleId}>
-      <button
-        type="button"
-        aria-label="Close premium prompt"
-        data-no-press="true"
-        onClick={onClose}
-        className={styles.backdrop}
-      />
-      <div className={styles.panelWrap}>
-        <Card ref={dialogRef} className={styles.card} padding="18px">
+    <DialogOverlay
+      open={open}
+      onClose={onClose}
+      className={styles.overlayWrap}
+      backdropClassName={styles.backdrop}
+      panelLayerClassName={styles.panelWrap}
+      ariaLabelledBy={titleId}
+      backdropAriaLabel="Close premium prompt"
+      lockBodyScroll
+      trapFocus
+      centered
+    >
+      <Card className={styles.card} padding="18px">
           <button
             type="button"
             data-no-press="true"
@@ -76,8 +61,7 @@ export default function GoPremiumModal({
               Go Premium
             </Button>
           </div>
-        </Card>
-      </div>
-    </div>
+      </Card>
+    </DialogOverlay>
   );
 }

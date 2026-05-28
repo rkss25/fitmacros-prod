@@ -162,3 +162,11 @@ This was a cleanup/refactor pass, not a new visual redesign pass.
 - `dailyLogRepoCore.js` remains only as a compatibility facade.
 - Projection constants and utility helpers were extracted from `projectionCore.js` into shared projection modules.
 - The approved food icon asset set is preserved from the latest verified package.
+
+
+## 2026-05-28 P2.2 shared Dialog/Sheet primitives
+- Shared overlay primitives now live under `src/components/ui/overlays`.
+- `DialogOverlay` owns portal rendering, Escape close behavior, backdrop close behavior, optional body-scroll lock, optional focus trap, and shared overlay layering.
+- `SheetOverlay` is introduced as the sheet-facing primitive wrapper for future migrations.
+- `CustomRangeModal` and `GoPremiumModal` now use the shared primitive without changing approved visuals.
+- BottomComposer remains untouched in this pass; future overlay migrations should be incremental and preserve approved mobile behavior.

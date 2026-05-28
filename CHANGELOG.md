@@ -1,3 +1,30 @@
+## P2.2-DIALOG-SHEET-01 — shared Dialog/Sheet primitives
+**Date:** 2026-05-28  
+**Type:** Shared UI / overlay behavior hardening
+
+### Changed
+- Added shared overlay primitives under `src/components/ui/overlays`:
+  - `DialogOverlay`
+  - `SheetOverlay`
+  - shared overlay structural CSS
+- Migrated `CustomRangeModal` to use the shared dialog overlay while preserving its anchored layout and transparent backdrop.
+- Migrated `GoPremiumModal` to use the shared dialog overlay while preserving its existing centered card visual treatment.
+- Centralized common overlay behavior for:
+  - portal rendering,
+  - Escape close handling,
+  - backdrop close handling,
+  - optional body scroll lock,
+  - optional focus trapping,
+  - shared root/backdrop/panel layering.
+
+### Why
+- The audit identified separate dialog/sheet implementations as a P2 risk because scroll, focus, backdrop, z-index, and mobile behavior can drift across overlays.
+- This pass establishes the shared primitive first and migrates two low-risk overlays before touching heavier approved surfaces like BottomComposer.
+
+### Scope
+- Shared overlay primitive foundation and two low-risk migrations only.
+- No redesign, no BottomComposer migration, no food logging behavior, no Firestore schema changes, no projection math, no onboarding, billing, ads, analytics, auth, routing, or icon changes.
+
 ## P2.1B-MODULE-SPLIT-02 — complete current split pass with real daily-log modules
 **Date:** 2026-05-28  
 **Type:** Architecture cleanup / split continuation

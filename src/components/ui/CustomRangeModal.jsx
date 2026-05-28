@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
 
+import DialogOverlay from './overlays/DialogOverlay';
 import ComposerActionBar from './ComposerActionBar';
 import FormattedDateField from './FormattedDateField';
 import { appIcons } from './appIcons';
@@ -36,17 +36,6 @@ export default function CustomRangeModal({
     });
   }, [open, range.endDate, range.startDate]);
 
-  useEffect(() => {
-    if (!open || typeof document === 'undefined') return undefined;
-
-    function handleKeyDown(event) {
-      if (event.key === 'Escape') onClose?.();
-    }
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [onClose, open]);
-
   const panelStyle = useMemo(() => {
     if (!anchorRect || typeof window === 'undefined') return undefined;
 
@@ -65,7 +54,7 @@ export default function CustomRangeModal({
     };
   }, [anchorRect]);
 
-  if (!open || typeof document === 'undefined') return null;
+  if (!open) return null;
 
   function handleStartDateChange(value) {
     setDraft((current) => ({
@@ -91,16 +80,19 @@ export default function CustomRangeModal({
     onClose?.();
   }
 
-  return createPortal(
-    <div className={styles.backdrop} role="presentation" onMouseDown={onClose}>
-      <section
-        className={styles.panel}
-        style={panelStyle}
-        role="dialog"
-        aria-modal="true"
-        aria-label={ariaLabel}
-        onMouseDown={(event) => event.stopPropagation()}
-      >
+  return (
+    <DialogOverlay
+      open={open}
+      onClose={onClose}
+      className={styles.overlayRoot}
+      backdropClassName={styles.backdrop}
+      panelClassName={styles.panel}
+      panelStyle={panelStyle}
+      ariaLabel={ariaLabel}
+      backdropAs="div"
+      closeOnBackdrop
+      closeOnEscape
+    >
         <div className={styles.header}>
           <div className={styles.titleWrap}>
             <CalendarIcon size={15} strokeWidth={2.2} aria-hidden="true" />
@@ -145,9 +137,7 @@ export default function CustomRangeModal({
             confirmDisabled={!draft.startDate || !draft.endDate}
           />
         </div>
-      </section>
-    </div>,
-    document.body
+    </DialogOverlay>
   );
 }
 
