@@ -109,3 +109,16 @@ export {
 export {
   computeRecommendations,
 } from './recommendations/recommendations';
+
+
+export {
+  buildEngineRangeDaySummary,
+  buildEngineRangeDays,
+  getAverageEngineDayTargetValue,
+  getEngineDailyContextCoverage,
+  getEngineDayTargetSeriesValue,
+  getLoggedEngineDays,
+  resolveEngineDayContext,
+  resolveEngineDayTarget,
+  resolveEngineDayTdee,
+} from './dailyContext/dailyContext';

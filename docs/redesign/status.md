@@ -116,3 +116,16 @@ This was a cleanup/refactor pass, not a new visual redesign pass.
 - Product-level chart card/frame primitives now live in `src/components/ui/charts`.
 - The shared chart frame owns chart body height, Recharts scaffold, x/y axes, horizontal guide lines, target/reference lines, area/line helpers, and tooltip shell styling.
 - This pass preserves approved chart visuals and does not change brain/data calculations.
+
+
+## 2026-05-28 Phase 1.2 brain daily-context standard
+- Phase-aware target/TDEE resolution is owned by `src/core/engine/dailyContext/dailyContext.js`.
+- Screens and feature-specific components must not recalculate daily target/TDEE fallback rules.
+- Behavior, Insights, History, Projection, and future weight-analysis work should use the shared resolver for:
+  - day target snapshot resolution,
+  - day TDEE snapshot resolution,
+  - logged-day normalization,
+  - average target values across logged days,
+  - target-series values for changing program phases,
+  - snapshot coverage diagnostics.
+- UI/view-model layers may decorate engine output, but daily target/TDEE context math belongs in the engine.

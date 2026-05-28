@@ -379,3 +379,16 @@ The `Macro Split Trend` chart is the stacked macro calorie-contribution chart an
 - Feature screens may provide prepared chart models, colors, tooltip copy, and series definitions, but shared chart primitives must own card framing, chart body sizing, axis/grid setup, target/reference line helpers, and tooltip shell styling.
 - Insights chart components must not import Dashboard chart CSS or Dashboard hero primitives for shared chart layout.
 - Future chart work should extend the shared chart frame before adding screen-local chart scaffolding.
+
+
+## 2026-05-28 Phase 1.2 brain daily-context standard
+- Phase-aware target/TDEE resolution is owned by `src/core/engine/dailyContext/dailyContext.js`.
+- Screens and feature-specific components must not recalculate daily target/TDEE fallback rules.
+- Behavior, Insights, History, Projection, and future weight-analysis work should use the shared resolver for:
+  - day target snapshot resolution,
+  - day TDEE snapshot resolution,
+  - logged-day normalization,
+  - average target values across logged days,
+  - target-series values for changing program phases,
+  - snapshot coverage diagnostics.
+- UI/view-model layers may decorate engine output, but daily target/TDEE context math belongs in the engine.

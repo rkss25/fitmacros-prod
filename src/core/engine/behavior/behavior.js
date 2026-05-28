@@ -1,5 +1,13 @@
 import { calculateCaloriesFromMacros } from '../../../domain/macros';
 import { normalizeDaySummary, normalizeDayTotals } from '../../../domain/dailyLogs';
+import {
+  buildEngineRangeDaySummary,
+  buildEngineRangeDays,
+  getAverageEngineDayTargetValue,
+  getLoggedEngineDays,
+  resolveEngineDayTarget,
+  resolveEngineDayTdee,
+} from '../dailyContext/dailyContext';
 import { enumerateDayKeys, getTodayKey } from '../../../lib/utils/date';
 import { shiftIsoDate } from '../../../lib/utils/dateRange';
 import { formatValueWithUnit } from '../../../lib/utils/format';
@@ -62,7 +70,7 @@ function toIsoDateList(dateRange = {}, todayKey = '') {
 
 function getFirstLoggedDayId(days = []) {
   return (Array.isArray(days) ? days : [])
-    .map((day) => buildRangeDaySummary(day?.dayId || day?.date, day))
+    .map((day) => buildEngineRangeDaySummary(day?.dayId || day?.date, day))
     .filter((day) => day.isLogged && day.dayId)
     .map((day) => day.dayId)
     .sort()[0] || '';
@@ -229,11 +237,11 @@ export function buildEngineHistoryInsights({
   const hasRange = Boolean(range?.startDate && range?.endDate);
   const rangeDayIds = getEligibleRangeDayIds(range, historyDays);
   const rangeDays = hasRange
-    ? buildRangeDays(rangeDayIds, historyDayMap)
+    ? buildEngineRangeDays(rangeDayIds, historyDayMap)
     : (Array.isArray(historyDays) ? historyDays : []).map((day) =>
-        buildRangeDaySummary(day?.dayId || day?.date, day)
+        buildEngineRangeDaySummary(day?.dayId || day?.date, day)
       );
-  const loggedDays = getLoggedDays(rangeDays);
+  const loggedDays = getLoggedEngineDays(rangeDays);
   const totals = getTotalsForDays(loggedDays);
 
   const loggedDayCount = loggedDays.length;
@@ -279,7 +287,7 @@ export function buildEngineInsightsRules({
 
   const historyDayMap = buildHistoryDayMap(historyDays);
   const rangeDays = rangeDayIds.map((dayId) =>
-    buildRangeDaySummary(dayId, historyDayMap.get(dayId))
+    buildEngineRangeDaySummary(dayId, historyDayMap.get(dayId))
   );
   const loggedDays = rangeDays.filter((day) => day.isLogged);
 
@@ -321,16 +329,16 @@ export function buildEngineInsightsTrendCards({
   }
 
   const historyDayMap = buildHistoryDayMap(historyDays);
-  const currentRangeDays = buildRangeDays(rangeDayIds, historyDayMap);
-  const loggedDays = getLoggedDays(currentRangeDays);
+  const currentRangeDays = buildEngineRangeDays(rangeDayIds, historyDayMap);
+  const loggedDays = getLoggedEngineDays(currentRangeDays);
   const averageCalories = getAverageCalories(currentRangeDays);
   const averageProtein = getAverageMacroGrams(currentRangeDays, 'proteinG');
   const averageCarbs = getAverageMacroGrams(currentRangeDays, 'carbsG');
   const averageFat = getAverageMacroGrams(currentRangeDays, 'fatG');
-  const averageTargetKcal = getAverageTargetValue(currentRangeDays, activeTarget, 'kcal');
-  const averageProteinTarget = getAverageTargetValue(currentRangeDays, activeTarget, 'proteinG');
-  const averageCarbsTarget = getAverageTargetValue(currentRangeDays, activeTarget, 'carbsG');
-  const averageFatTarget = getAverageTargetValue(currentRangeDays, activeTarget, 'fatG');
+  const averageTargetKcal = getAverageEngineDayTargetValue(currentRangeDays, activeTarget, 'kcal');
+  const averageProteinTarget = getAverageEngineDayTargetValue(currentRangeDays, activeTarget, 'proteinG');
+  const averageCarbsTarget = getAverageEngineDayTargetValue(currentRangeDays, activeTarget, 'carbsG');
+  const averageFatTarget = getAverageEngineDayTargetValue(currentRangeDays, activeTarget, 'fatG');
   const macroSplit = buildMacroSplitTrendModel(currentRangeDays);
   const macroAdherence = buildMacroAdherenceTrendModel(currentRangeDays, activeTarget);
   const consistencyAdherence = buildEngineConsistencyAdherenceMetrics({
@@ -457,9 +465,9 @@ export function buildEngineInsightsHighlightCards({
   }
 
   const historyDayMap = buildHistoryDayMap(historyDays);
-  const currentRangeDays = buildRangeDays(rangeDayIds, historyDayMap);
+  const currentRangeDays = buildEngineRangeDays(rangeDayIds, historyDayMap);
   const previousRange = buildPreviousRange(range);
-  const previousRangeDays = buildRangeDays(
+  const previousRangeDays = buildEngineRangeDays(
     getEligibleRangeDayIds(previousRange, historyDays),
     historyDayMap
   );
@@ -487,46 +495,6 @@ function buildHistoryDayMap(historyDays = []) {
   );
 }
 
-function buildRangeDaySummary(dayId, summary) {
-  const normalizedTotals = normalizeDayTotals(summary?.totals || {});
-  const entryCount = Math.max(Number(summary?.entryCount || 0), 0);
-
-  return {
-    dayId,
-    entryCount,
-    isLogged: entryCount > 0,
-    totals: normalizedTotals,
-    contextSnapshot: summary?.contextSnapshot || null,
-  };
-}
-
-
-function getDayTarget(day = null, activeTarget = null) {
-  return day?.contextSnapshot?.targetSnapshot || activeTarget || null;
-}
-
-function getDayTdee(day = null, fallbackTdee = 0) {
-  return Number(day?.contextSnapshot?.physiologySnapshot?.tdee || fallbackTdee || 0);
-}
-
-function getAverageTargetValue(days = [], activeTarget = null, key = '') {
-  const loggedDays = getLoggedDays(days);
-
-  if (!loggedDays.length || !key) {
-    return Number(activeTarget?.[key] || 0);
-  }
-
-  const targetValues = loggedDays
-    .map((day) => Number(getDayTarget(day, activeTarget)?.[key] || 0))
-    .filter((value) => value > 0);
-
-  if (!targetValues.length) {
-    return Number(activeTarget?.[key] || 0);
-  }
-
-  return Math.round(targetValues.reduce((sum, value) => sum + value, 0) / targetValues.length);
-}
-
 function getTotalsForDays(days = []) {
   return (Array.isArray(days) ? days : []).reduce(
     (accumulator, day) => {
@@ -548,11 +516,11 @@ export function buildEngineConsistencyAdherenceMetrics({
   activeTarget = null,
 } = {}) {
   const normalizedDays = (Array.isArray(rangeDays) ? rangeDays : []).map((day) =>
-    buildRangeDaySummary(day?.dayId || day?.date, day)
+    buildEngineRangeDaySummary(day?.dayId || day?.date, day)
   );
   const dayMetrics = normalizedDays.map((day) => {
     const hasData = day.isLogged;
-    const dayTarget = getDayTarget(day, activeTarget);
+    const dayTarget = resolveEngineDayTarget(day, activeTarget);
     const calorieAdherence = hasData
       ? computeEngineStrictAdherencePercent(day.totals?.kcal, dayTarget?.kcal)
       : 0;
@@ -724,10 +692,6 @@ function getStandardDeviation(values = []) {
   return Math.sqrt(variance);
 }
 
-function buildRangeDays(dayIds = [], historyDayMap = new Map()) {
-  return dayIds.map((dayId) => buildRangeDaySummary(dayId, historyDayMap.get(dayId)));
-}
-
 function buildPreviousRange(range) {
   if (!range?.startDate || !range?.endDate) {
     return null;
@@ -755,10 +719,6 @@ function buildPreviousRange(range) {
   };
 }
 
-function getLoggedDays(days = []) {
-  return days.filter((day) => day.isLogged);
-}
-
 function getHitRate(hitCount, totalCount) {
   const safeTotalCount = Math.max(Number(totalCount || 0), 0);
 
@@ -779,7 +739,7 @@ function getStatusFromPercent(percent) {
 }
 
 function getAverageCalories(days = []) {
-  const loggedDays = getLoggedDays(days);
+  const loggedDays = getLoggedEngineDays(days);
 
   if (!loggedDays.length) {
     return 0;
@@ -831,7 +791,7 @@ function getEndingLoggingStreak(days = []) {
 
 function buildCalorieAdherenceCard(days = [], activeTarget = null) {
   const targetCalories = Number(activeTarget?.kcal || 0);
-  const loggedDays = getLoggedDays(days);
+  const loggedDays = getLoggedEngineDays(days);
 
   if (!targetCalories || !loggedDays.length) {
     return {
@@ -861,7 +821,7 @@ function buildCalorieAdherenceCard(days = [], activeTarget = null) {
 
 function buildProteinConsistencyCard(days = [], activeTarget = null) {
   const targetProtein = Number(activeTarget?.proteinG || 0);
-  const loggedDays = getLoggedDays(days);
+  const loggedDays = getLoggedEngineDays(days);
 
   if (!targetProtein || !loggedDays.length) {
     return {
@@ -900,7 +860,7 @@ function buildLoggingConsistencyCard(rangeDayIds = [], days = []) {
     };
   }
 
-  const loggedDays = getLoggedDays(days).length;
+  const loggedDays = getLoggedEngineDays(days).length;
   const loggingRate = getHitRate(loggedDays, totalDays);
   const endingStreak = getEndingLoggingStreak(days);
 
@@ -919,7 +879,7 @@ function buildLoggingConsistencyCard(rangeDayIds = [], days = []) {
 function buildCalorieTrendCard(days = [], previousDays = []) {
   const averageCalories = getAverageCalories(days);
   const previousAverageCalories = getAverageCalories(previousDays);
-  const hasPreviousPeriodData = getLoggedDays(previousDays).length > 0;
+  const hasPreviousPeriodData = getLoggedEngineDays(previousDays).length > 0;
   const calorieDelta = averageCalories - previousAverageCalories;
 
   return {
@@ -964,7 +924,7 @@ function buildLineTrendSeries(days = [], valueKey, activeTarget = null, targetKe
   const labelMap = buildSparseLabelMap(days.map((day) => day.dayId));
 
   return days.map((day) => {
-    const dayTarget = getDayTarget(day, activeTarget);
+    const dayTarget = resolveEngineDayTarget(day, activeTarget);
     const targetValue = targetKey ? Number(dayTarget?.[targetKey] || 0) : 0;
 
     return {
@@ -1044,7 +1004,7 @@ function parseIsoDate(dayId) {
 }
 
 function getAverageMacroGrams(days = [], key) {
-  const loggedDays = getLoggedDays(days);
+  const loggedDays = getLoggedEngineDays(days);
 
   if (!loggedDays.length) {
     return 0;
@@ -1106,7 +1066,7 @@ function buildMacroIntakeTrendSeries(days = [], activeTarget = null) {
   const labelMap = buildSparseLabelMap(days.map((day) => day.dayId));
 
   return days.map((day) => {
-    const dayTarget = getDayTarget(day, activeTarget);
+    const dayTarget = resolveEngineDayTarget(day, activeTarget);
 
     return {
       dayId: day.dayId,
@@ -1124,7 +1084,7 @@ function buildMacroIntakeTrendSeries(days = [], activeTarget = null) {
 }
 
 function buildMacroSplitTrendModel(days = []) {
-  const loggedDays = getLoggedDays(days);
+  const loggedDays = getLoggedEngineDays(days);
   const labelMap = buildSparseLabelMap(days.map((day) => day.dayId));
   const splitTotals = loggedDays.reduce(
     (sum, day) => {
@@ -1170,12 +1130,12 @@ function buildMacroSplitTrendModel(days = []) {
 
 
 function buildWeightAnalysisTrendModel(days = [], tdee = 0) {
-  const loggedDays = getLoggedDays(days);
+  const loggedDays = getLoggedEngineDays(days);
   const fallbackTdee = Math.round(Number(tdee || 0));
   const labelMap = buildSparseLabelMap(days.map((day) => day.dayId));
   const balanceValues = loggedDays
     .map((day) => {
-      const dayTdee = getDayTdee(day, fallbackTdee);
+      const dayTdee = resolveEngineDayTdee(day, fallbackTdee);
       return dayTdee ? Math.round(Number(day.totals?.kcal || 0) - dayTdee) : null;
     })
     .filter((value) => value !== null);
@@ -1195,7 +1155,7 @@ function buildWeightAnalysisTrendModel(days = [], tdee = 0) {
       : 'No weight estimate',
     data: days.map((day) => {
       const intake = Math.round(Number(day.totals?.kcal || 0));
-      const dayTdee = getDayTdee(day, fallbackTdee);
+      const dayTdee = resolveEngineDayTdee(day, fallbackTdee);
       const balance = dayTdee && day.isLogged ? Math.round(intake - dayTdee) : null;
       const projectedKg = balance === null
         ? null
@@ -1269,7 +1229,7 @@ function buildMacroAdherenceTrendModel(days = [], activeTarget = null) {
   const labelMap = buildSparseLabelMap(days.map((day) => day.dayId));
   const dayMetrics = days.map((day) => {
     const hasData = Boolean(day.isLogged);
-    const dayTarget = getDayTarget(day, activeTarget);
+    const dayTarget = resolveEngineDayTarget(day, activeTarget);
 
     return {
       dayId: day.dayId,

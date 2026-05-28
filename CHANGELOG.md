@@ -1,3 +1,21 @@
+## ENGINE-DAILY-CONTEXT-01 — shared phase-aware daily context resolver
+**Date:** 2026-05-28  
+**Type:** Brain / engine maintainability hardening
+
+### Changed
+- Added a shared engine daily-context resolver for day target snapshots, TDEE snapshots, logged-day normalization, target-series values, and snapshot coverage diagnostics.
+- Migrated behavior/Insights trend calculations to use the shared resolver instead of local helper functions.
+- Exported the daily-context helpers through the public engine boundary for future Today, History, Projection, and Simulator reuse.
+- Added regression coverage for phase-aware target/TDEE resolution, target averages, target-series values, fallback behavior, and snapshot coverage.
+
+### Why
+- Phase-aware logic was working, but the resolver lived inside the behavior engine file. That made future features likely to duplicate target/TDEE fallback rules.
+- Centralizing this keeps cut/gain/maintenance program context consistent across Today, Insights, History, Projection, and future weight analysis features.
+
+### Scope
+- Engine/brain daily-context ownership only.
+- No Firestore schema changes, onboarding changes, food logging changes, chart UI changes, billing, ads, analytics, or routing changes.
+
 ## SHARED-CHARTS-01 — shared Insights chart frame foundation
 **Date:** 2026-05-28
 **Type:** shared UI architecture / chart rendering cleanup
