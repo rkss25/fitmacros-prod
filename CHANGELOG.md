@@ -1,3 +1,20 @@
+## P3.1-STABILIZATION-01 — validate and harden ProgramPhase foundation
+**Date:** 2026-05-28  
+**Type:** Data model hardening / validation coverage
+
+### Changed
+- Hardened `programPhaseRepo` updates so existing `createdAt` is preserved on updates, matching Firestore rules that protect creation timestamps.
+- Added ProgramPhase security contract test coverage.
+- Added Firestore rules tests for owner-only program phase create/update and invalid/non-owner denial.
+- Revalidated ProgramPhase domain, repo, engine resolver, core engine selector, Insights loading, Profile target payload, build, generated artifacts, and typography guardrails.
+
+### Why
+- P3.1 introduced a foundation data model. Before moving to phase-aware guidance/projection behavior, the persistence contract needed validation and update-safety coverage.
+
+### Scope
+- ProgramPhase validation and persistence hardening only.
+- No UI redesign, no food logging behavior changes, no chart changes, no projection math changes, no onboarding, billing, ads, analytics, auth, routing, or icon changes.
+
 ## P3.1-PROGRAM-PHASE-01 — ProgramPhase data and engine foundation
 **Date:** 2026-05-28  
 **Type:** Data model / brain foundation

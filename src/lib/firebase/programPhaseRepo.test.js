@@ -2,10 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 
 const setDocMock = vi.fn();
 const getDocsMock = vi.fn();
+const getDocMock = vi.fn(() => Promise.resolve({ exists: () => false }));
 
 vi.mock('firebase/firestore', () => ({
   collection: vi.fn((...parts) => ({ path: parts.join('/') })),
   doc: vi.fn((...parts) => ({ path: parts.join('/') })),
+  getDoc: getDocMock,
   getDocs: getDocsMock,
   limit: vi.fn((value) => ({ type: 'limit', value })),
   orderBy: vi.fn((field, direction) => ({ type: 'orderBy', field, direction })),

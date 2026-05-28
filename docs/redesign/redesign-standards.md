@@ -460,3 +460,10 @@ The `Macro Split Trend` chart is the stacked macro calorie-contribution chart an
 - Target saves create/update a matching active program phase in the background.
 - Core engine output now exposes `programPhase.active`, `programPhase.phases`, and `programPhase.hasActivePhase`.
 - Future guidance/projection work should use the ProgramPhase resolver rather than inferring lifter seasons only from daily targets or weight trend.
+
+
+## 2026-05-28 P3.1 stabilization
+- ProgramPhase persistence now preserves `createdAt` on updates to satisfy Firestore rules.
+- ProgramPhase security contract coverage was added.
+- Firestore rules coverage was added for owner-only program phase create/update and invalid/non-owner rejection.
+- ProgramPhase remains a foundation/data-model layer; no phase-management UI or guidance behavior redesign was added in this stabilization pass.

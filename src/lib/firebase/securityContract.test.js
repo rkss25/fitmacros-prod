@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildCanonicalUserDocument,
   buildWeightLogDocumentPayload,
+  buildProgramPhaseDocumentPayload,
   CLIENT_MUTATION_SCOPES,
 } from './securityContract';
 
@@ -168,6 +169,32 @@ describe('buildCanonicalUserDocument', () => {
       note: 'Morning weigh-in',
       schemaVersion: 1,
       writeScope: CLIENT_MUTATION_SCOPES.WEIGHT_LOG,
+    });
+  });
+
+  it('builds program phase payloads with schema metadata', () => {
+    expect(buildProgramPhaseDocumentPayload({
+      phaseType: 'cut',
+      status: 'active',
+      startDayKey: '2026-05-28',
+      endDayKey: '',
+      targetWeightKg: 78,
+      targetRateKgPerWeek: -0.3,
+      calorieStrategy: 'moderate deficit',
+      notes: 'Summer cut',
+      targetId: 'target-123',
+    })).toEqual({
+      phaseType: 'cut',
+      status: 'active',
+      startDayKey: '2026-05-28',
+      endDayKey: '',
+      targetWeightKg: 78,
+      targetRateKgPerWeek: -0.3,
+      calorieStrategy: 'moderate deficit',
+      notes: 'Summer cut',
+      targetId: 'target-123',
+      schemaVersion: 1,
+      writeScope: CLIENT_MUTATION_SCOPES.PROGRAM_PHASE,
     });
   });
 });

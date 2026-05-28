@@ -1,6 +1,7 @@
 import {
   collection,
   doc,
+  getDoc,
   getDocs,
   limit,
   orderBy,
@@ -41,6 +42,17 @@ function buildProgramPhaseId(phase = {}) {
   return [startDayKey, phaseType, targetId].filter(Boolean).join('__');
 }
 
+function isValidFirestoreTimestamp(value) {
+  return Boolean(value && typeof value === 'object' && typeof value.toDate === 'function');
+}
+
+function getExistingCreatedAt(snapshot) {
+  if (!snapshot.exists()) return serverTimestamp();
+
+  const existingCreatedAt = snapshot.data()?.createdAt;
+  return isValidFirestoreTimestamp(existingCreatedAt) ? existingCreatedAt : serverTimestamp();
+}
+
 export async function saveProgramPhase(uid, phaseInput = {}) {
   assertNoProtectedUserFields(phaseInput, 'Program phase save');
 
@@ -54,16 +66,20 @@ export async function saveProgramPhase(uid, phaseInput = {}) {
   await runResilientWrite({
     operationName: 'save_program_phase',
     dedupeKeyParts: [uid, phaseId, safePhase.phaseType, safePhase.startDayKey],
-    action: () =>
-      setDoc(
-        getProgramPhaseRef(uid, phaseId),
+    action: async () => {
+      const ref = getProgramPhaseRef(uid, phaseId);
+      const existingSnap = await getDoc(ref);
+
+      return setDoc(
+        ref,
         {
           ...buildProgramPhaseDocumentPayload(safePhase),
-          createdAt: serverTimestamp(),
+          createdAt: getExistingCreatedAt(existingSnap),
           updatedAt: serverTimestamp(),
         },
         { merge: true }
-      ),
+      );
+    },
   });
 
   return normalizeProgramPhaseDocumentForRead({

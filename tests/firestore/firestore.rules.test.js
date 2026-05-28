@@ -1115,3 +1115,93 @@ describe('firestore rules - weight log persistence security', () => {
     );
   });
 });
+
+
+describe('firestore rules - program phase persistence security', () => {
+  it('allows the owner to create and update their own program phase', async () => {
+    const db = authedDb('user1');
+    const ref = doc(db, 'users/user1/program_phases/2026-05-28__cut__target-1');
+    const createdAt = new Date('2026-05-28T00:00:00.000Z');
+
+    await assertSucceeds(
+      setDoc(ref, {
+        phaseType: 'cut',
+        status: 'active',
+        startDayKey: '2026-05-28',
+        endDayKey: '',
+        targetWeightKg: 78,
+        targetRateKgPerWeek: -0.3,
+        calorieStrategy: 'moderate deficit',
+        notes: '',
+        targetId: 'target-1',
+        schemaVersion: 1,
+        writeScope: 'program_phase',
+        createdAt,
+        updatedAt: new Date(),
+      })
+    );
+
+    await assertSucceeds(
+      setDoc(
+        ref,
+        {
+          phaseType: 'cut',
+          status: 'active',
+          startDayKey: '2026-05-28',
+          endDayKey: '',
+          targetWeightKg: 77,
+          targetRateKgPerWeek: -0.25,
+          calorieStrategy: 'slower deficit',
+          notes: 'Updated phase',
+          targetId: 'target-1',
+          schemaVersion: 1,
+          writeScope: 'program_phase',
+          createdAt,
+          updatedAt: new Date(),
+        },
+        { merge: true }
+      )
+    );
+  });
+
+  it('denies program phases for another user and invalid phase payloads', async () => {
+    const intruderDb = authedDb('user2');
+
+    await assertFails(
+      setDoc(doc(intruderDb, 'users/user1/program_phases/2026-05-28__cut'), {
+        phaseType: 'cut',
+        status: 'active',
+        startDayKey: '2026-05-28',
+        endDayKey: '',
+        targetWeightKg: 78,
+        targetRateKgPerWeek: -0.3,
+        calorieStrategy: '',
+        notes: '',
+        targetId: '',
+        schemaVersion: 1,
+        writeScope: 'program_phase',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+
+    const ownerDb = authedDb('user1');
+    await assertFails(
+      setDoc(doc(ownerDb, 'users/user1/program_phases/invalid'), {
+        phaseType: 'crash-diet',
+        status: 'active',
+        startDayKey: '2026-05-28',
+        endDayKey: '',
+        targetWeightKg: 78,
+        targetRateKgPerWeek: -0.3,
+        calorieStrategy: '',
+        notes: '',
+        targetId: '',
+        schemaVersion: 1,
+        writeScope: 'program_phase',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+  });
+});
