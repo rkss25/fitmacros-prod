@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 
+import SheetOverlay from './overlays/SheetOverlay';
 import Card from './Card';
 import Button from './Button';
 import useFocusTrap from '../../lib/hooks/useFocusTrap';
@@ -370,20 +370,22 @@ export default function BottomComposer({
       : '';
   const sheetGeometry = getSheetGeometry({ isBottomSheet });
   const resolvedSheetHeight = sheetHeight || sheetGeometry.defaultHeight;
-  const composer = (
-    <div
-      data-bottom-composer-root="true"
+  return (
+    <SheetOverlay
+      open={open}
+      onClose={onClose}
       className={styles.viewport}
-      style={{
+      rootStyle={{
         '--bottom-composer-z-index': zIndex,
         '--bottom-composer-stable-viewport-height': `${stableViewportHeight}px`,
       }}
-      aria-modal="true"
-      aria-labelledby={titleId}
-      role="dialog"
+      backdropClassName={styles.backdrop}
+      panelLayerClassName={[styles.rail, isBottomSheet ? styles.railBottom : styles.railCentered].join(' ')}
+      ariaLabelledBy={titleId}
+      backdropAs="div"
+      closeOnBackdrop={dismissOnBackdrop}
+      closeOnEscape={false}
     >
-      <div className={styles.backdrop} onClick={dismissOnBackdrop ? onClose : undefined} />
-      <div className={[styles.rail, isBottomSheet ? styles.railBottom : styles.railCentered].join(' ')}>
         <Card
           ref={dialogRef}
           padding="0"
@@ -443,15 +445,8 @@ export default function BottomComposer({
           ) : null}
           {footer ? <div className={styles.footer}>{footer}</div> : null}
         </Card>
-      </div>
-    </div>
+    </SheetOverlay>
   );
-
-  if (typeof document === 'undefined') {
-    return composer;
-  }
-
-  return createPortal(composer, document.body);
 }
 
 function getSheetGeometry({ isBottomSheet }) {

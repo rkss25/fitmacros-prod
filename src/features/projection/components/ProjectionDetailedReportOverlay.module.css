@@ -1,6 +1,6 @@
-.overlayWrap { position: fixed; inset: 0; z-index: 50; height: 100dvh; overflow: hidden; }
-.overlayBackdrop { position: absolute; inset: 0; background: rgba(7, 11, 24, .48); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-.overlayPanelWrap { position: relative; z-index: 1; height: 100dvh; min-height: 100dvh; overflow-y: auto; padding: calc(var(--header-offset-height) + 8px) max(10px, var(--safe-area-right)) max(56px, var(--safe-area-bottom)) max(10px, var(--safe-area-left)); box-sizing: border-box; overscroll-behavior: contain; }
+.overlayWrap { z-index: 50; height: 100dvh; overflow: hidden; }
+.overlayBackdrop { background: rgba(7, 11, 24, .48); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.overlayPanelWrap { height: 100dvh; min-height: 100dvh; overflow-y: auto; padding: calc(var(--header-offset-height) + 8px) max(10px, var(--safe-area-right)) max(56px, var(--safe-area-bottom)) max(10px, var(--safe-area-left)); box-sizing: border-box; overscroll-behavior: contain; }
 .overlayCard { width: min(var(--content-max-width), 100%); min-height: calc(100dvh - var(--header-offset-height) - 72px); margin: 0 auto; display: grid; gap: 12px; background: color-mix(in srgb, var(--surface) 94%, rgba(12, 18, 32, .68) 6%); }
 .overlayHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .overlayHeaderCopy { display: grid; gap: 2px; min-width: 0; flex: 1; }

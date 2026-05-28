@@ -1,3 +1,27 @@
+## P2.2-DIALOG-SHEET-02 — complete shared overlay migration
+**Date:** 2026-05-28  
+**Type:** Shared UI / overlay behavior hardening
+
+### Changed
+- Completed the P2.2 overlay ownership pass in one full phase.
+- Extended `DialogOverlay` to support:
+  - external panel refs,
+  - custom panel elements such as `aside`,
+  - root styles,
+  - panel ARIA attributes,
+  - shared backdrop/escape/portal behavior.
+- Migrated `MoreOverlay` to use the shared dialog overlay while preserving its left panel, drag-to-close behavior, accent selector, scroll hint, premium prompt, and cookie preferences flow.
+- Migrated `ProjectionDetailedReportOverlay` to use the shared dialog overlay while preserving its full-height report panel, blurred backdrop, scroll behavior, report layout, and close behavior.
+- Migrated `BottomComposer` onto `SheetOverlay` for shared portal/backdrop/root layering while preserving its approved mobile sheet behavior, drag resize/close behavior, focus trap, keyboard handling, footer behavior, and body scroll lock.
+- Kept `CustomRangeModal` and `GoPremiumModal` on the shared overlay primitive from the previous P2.2 pass.
+
+### Why
+- The audit identified overlay/dialog/sheet drift as a P2 maintainability risk. This completes the shared primitive adoption for the major app-owned overlay surfaces without redesigning the approved UI.
+
+### Scope
+- Overlay ownership and structure only.
+- No visual redesign, no Firestore schema changes, no food logging behavior changes, no projection math changes, no onboarding, billing, ads, analytics, auth, routing, or icon changes.
+
 ## P2.2-DIALOG-SHEET-01 — shared Dialog/Sheet primitives
 **Date:** 2026-05-28  
 **Type:** Shared UI / overlay behavior hardening

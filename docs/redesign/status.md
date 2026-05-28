@@ -170,3 +170,14 @@ This was a cleanup/refactor pass, not a new visual redesign pass.
 - `SheetOverlay` is introduced as the sheet-facing primitive wrapper for future migrations.
 - `CustomRangeModal` and `GoPremiumModal` now use the shared primitive without changing approved visuals.
 - BottomComposer remains untouched in this pass; future overlay migrations should be incremental and preserve approved mobile behavior.
+
+
+## 2026-05-28 P2.2 complete overlay ownership
+- Major overlay surfaces now use shared primitives:
+  - `CustomRangeModal` uses `DialogOverlay`.
+  - `GoPremiumModal` uses `DialogOverlay`.
+  - `MoreOverlay` uses `DialogOverlay`.
+  - `ProjectionDetailedReportOverlay` uses `DialogOverlay`.
+  - `BottomComposer` uses `SheetOverlay` for shared root/backdrop/portal layering.
+- `BottomComposer` still owns its approved sheet geometry, keyboard handling, drag resize/close, focus trap, and composer-specific mobile behavior.
+- New overlay work should start from `src/components/ui/overlays` rather than creating one-off portal/backdrop/Escape implementations.

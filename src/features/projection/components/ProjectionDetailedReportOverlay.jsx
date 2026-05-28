@@ -2,6 +2,7 @@ import { appIcons } from '../../../components/ui/appIcons';
 
 import { buildEngineProjectionReportViewModel } from '../../../core/engine/indexPublic';
 
+import DialogOverlay from '../../../components/ui/overlays/DialogOverlay';
 import Card from '../../../components/ui/Card';
 import DragScrollRegion from '../../../components/ui/DragScrollRegion';
 import ProjectionReportPdfButton from './ProjectionReportPdfButton';
@@ -31,9 +32,18 @@ export default function ProjectionDetailedReportOverlay({
     });
 
   return (
-    <div className={styles.overlayWrap}>
-      <div className={styles.overlayBackdrop} onClick={onClose} />
-      <div className={styles.overlayPanelWrap}>
+    <DialogOverlay
+      open
+      onClose={onClose}
+      className={styles.overlayWrap}
+      backdropClassName={styles.overlayBackdrop}
+      panelLayerClassName={styles.overlayPanelWrap}
+      ariaLabel="Projection report"
+      backdropAs="div"
+      closeOnBackdrop
+      closeOnEscape
+      scrollable
+    >
         <Card className={styles.overlayCard} padding="14px">
           <div className={styles.overlayHeader}>
             <div className={styles.overlayHeaderCopy}>
@@ -186,8 +196,7 @@ export default function ProjectionDetailedReportOverlay({
             <div className={styles.reportEndLabel}>End of report</div>
           </div>
         </Card>
-      </div>
-    </div>
+    </DialogOverlay>
   );
 }
 

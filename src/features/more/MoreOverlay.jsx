@@ -2,6 +2,7 @@ import { appIcons } from '../../components/ui/appIcons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import ConsentPreferencesSheet from '../../components/consent/ConsentPreferencesSheet';
+import DialogOverlay from '../../components/ui/overlays/DialogOverlay';
 import ScrollDownIndicator from '../../components/ui/ScrollDownIndicator';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import { featureKeys } from '../../domain/features';
@@ -144,20 +145,6 @@ export default function MoreOverlay() {
   }, [open, profileName, user?.uid]);
 
   useEffect(() => {
-    if (!open) return undefined;
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        closeMoreOverlay();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [closeMoreOverlay, open]);
-
-
-  useEffect(() => {
     if (!open) return;
     const node = accentOptionsRef.current;
     if (!node) return;
@@ -286,22 +273,24 @@ export default function MoreOverlay() {
   }
 
   return (
-    <div className={styles.root} aria-label="More navigation">
-      <button
-        type="button"
-        className={styles.backdrop}
-        onClick={closeMoreOverlay}
-        aria-label="Close more menu"
-      />
-
-      <aside
-        ref={panelRef}
-        className={[styles.panel, dragOffset > 0 ? styles.panelDragging : ''].filter(Boolean).join(' ')}
-        style={dragOffset > 0 ? { transform: `translateX(-${dragOffset}px)` } : undefined}
-        role="dialog"
-        aria-modal="false"
-        aria-label="More navigation menu"
-      >
+    <DialogOverlay
+      open={open}
+      onClose={closeMoreOverlay}
+      className={styles.root}
+      backdropClassName={styles.backdrop}
+      panelClassName={[styles.panel, dragOffset > 0 ? styles.panelDragging : ''].filter(Boolean).join(' ')}
+      panelStyle={dragOffset > 0 ? { transform: `translateX(-${dragOffset}px)` } : undefined}
+      panelRef={panelRef}
+      panelAs="aside"
+      panelRole="dialog"
+      panelAriaLabel="More navigation menu"
+      role={undefined}
+      ariaLabel="More navigation"
+      ariaModal={false}
+      backdropAriaLabel="Close more menu"
+      closeOnBackdrop
+      closeOnEscape
+    >
         <div
           className={styles.dragHandle}
           aria-label="Drag left to close more menu"
@@ -405,14 +394,12 @@ export default function MoreOverlay() {
             label="Scroll to bottom of more menu"
           />
         ) : null}
-      </aside>
-
       {premiumPromptModal}
       <ConsentPreferencesSheet
         open={consentPreferencesOpen}
         onClose={() => setConsentPreferencesOpen(false)}
       />
-    </div>
+    </DialogOverlay>
   );
 }
 

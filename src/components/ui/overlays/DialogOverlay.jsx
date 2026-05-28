@@ -18,6 +18,12 @@ export default function DialogOverlay({
   panelLayerClassName = '',
   panelClassName = '',
   panelStyle,
+  panelRef = null,
+  panelAs: PanelElement = 'div',
+  panelRole,
+  panelAriaLabel,
+  panelAriaLabelledBy,
+  rootStyle,
   role = 'dialog',
   ariaModal = true,
   ariaLabel,
@@ -32,11 +38,12 @@ export default function DialogOverlay({
   backdropAriaLabel = 'Close dialog',
   onPanelMouseDown,
 }) {
-  const panelRef = useRef(null);
+  const internalPanelRef = useRef(null);
+  const resolvedPanelRef = panelRef || internalPanelRef;
 
   useFocusTrap({
     enabled: Boolean(open && trapFocus),
-    containerRef: panelRef,
+    containerRef: resolvedPanelRef,
     onClose,
   });
 
@@ -93,6 +100,7 @@ export default function DialogOverlay({
   return createPortal(
     <div
       className={cx(styles.root, className)}
+      style={rootStyle}
       role={role}
       aria-modal={ariaModal || undefined}
       aria-label={ariaLabel}
@@ -101,7 +109,6 @@ export default function DialogOverlay({
       {backdrop}
 
       <div
-        ref={panelRef}
         className={cx(
           styles.panelLayer,
           centered ? styles.centered : '',
@@ -109,16 +116,20 @@ export default function DialogOverlay({
           panelLayerClassName
         )}
       >
-        <div
+        <PanelElement
+          ref={resolvedPanelRef}
           className={panelClassName}
           style={panelStyle}
+          role={panelRole}
+          aria-label={panelAriaLabel}
+          aria-labelledby={panelAriaLabelledBy}
           onMouseDown={(event) => {
             event.stopPropagation();
             onPanelMouseDown?.(event);
           }}
         >
           {children}
-        </div>
+        </PanelElement>
       </div>
     </div>,
     document.body
