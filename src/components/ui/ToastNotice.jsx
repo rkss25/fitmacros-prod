@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { X } from 'lucide-react';
 import { appIcons } from './appIcons';
 
 import styles from './ToastNotice.module.css';

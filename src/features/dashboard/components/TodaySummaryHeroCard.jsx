@@ -368,7 +368,7 @@ function RechartsProgressRing({
       role="img"
       onMouseLeave={() => setActiveRing(null)}
     >
-      <ResponsiveContainer width="100%" aspect={1}>
+      <ResponsiveContainer width="100%" aspect={1} minWidth={1} minHeight={1}>
         <PieChart>
           {renderRingPie({
             data: trackData,

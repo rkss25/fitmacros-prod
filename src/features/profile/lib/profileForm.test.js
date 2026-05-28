@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { computeEngineBmr, computeEngineTdee } from '../../../core/engine/indexPublic';
+import { getTodayKey } from '../../../lib/utils/date';
 
 import {
   buildInfoForm,
@@ -92,6 +93,7 @@ describe('profileForm helpers', () => {
       goal: 'cut',
       currentWeightKg: 82,
       targetWeightKg: 78,
+      effectiveFromDayKey: getTodayKey(),
     });
 
     expect(customMacroForm.kcal).not.toBe(recommended.kcal);

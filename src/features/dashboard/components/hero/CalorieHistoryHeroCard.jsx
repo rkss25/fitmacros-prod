@@ -124,7 +124,7 @@ export default function CalorieHistoryHeroCard({
       </div>
 
       <div className={styles.chartWrap}>
-        <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT}>
+        <ResponsiveContainer width="100%" height={HERO_CHART_FRAME_HEIGHT} minWidth={1} minHeight={1}>
           <AreaChart
             key={animationKey}
             data={days}

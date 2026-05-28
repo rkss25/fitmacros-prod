@@ -40,6 +40,34 @@ function buildFunctionsHttpUrl(config, functionName) {
   return `https://${region}-${projectId}.cloudfunctions.net/${functionName}`;
 }
 
+
+function shouldSkipPassiveStatusCheck(config) {
+  if (config?.firebase?.useEmulators) {
+    return false;
+  }
+
+  const currentOrigin = typeof window !== 'undefined' ? String(window.location?.origin || '') : '';
+  return isDevelopmentPreviewOrigin(currentOrigin);
+}
+
+async function getPassiveStatusSkipResult() {
+  try {
+    const { appRuntimeConfig } = await loadFirebaseClient();
+    if (shouldSkipPassiveStatusCheck(appRuntimeConfig)) {
+      return {
+        ok: true,
+        status: 'unknown',
+        skipped: true,
+        reason: 'development-preview-origin',
+      };
+    }
+  } catch {
+    // Fall through to the normal transport path so existing runtime-config handling remains intact.
+  }
+
+  return null;
+}
+
 async function postAccountDeletion(functionName, body = {}) {
   let auth;
   let appRuntimeConfig;
@@ -83,7 +111,9 @@ async function postAccountDeletion(functionName, body = {}) {
   }
 }
 
-export function getAccountDeletionStatus() {
+export async function getAccountDeletionStatus() {
+  const skipped = await getPassiveStatusSkipResult();
+  if (skipped) return skipped;
   return postAccountDeletion('getAccountDeletionStatus');
 }
 

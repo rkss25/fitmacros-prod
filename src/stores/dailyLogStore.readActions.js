@@ -1,3 +1,12 @@
+
+function isPermissionDeniedError(error) {
+  const code = String(error?.code || '').toLowerCase();
+  const message = String(error?.message || '').toLowerCase();
+
+  return code.includes('permission-denied')
+    || message.includes('missing or insufficient permissions');
+}
+
 export function createDailyLogReadActions({ set, get, deps }) {
   const {
     getDaySummary,
@@ -350,6 +359,27 @@ export function createDailyLogReadActions({ set, get, deps }) {
       };
     }
 
+    if (currentState.autoLogPermissionDeniedForSession) {
+      safeSetStoreState(
+        set,
+        {
+          autoLogReconciling: false,
+          autoLogError: '',
+          autoLogMaintenanceQueued: false,
+        },
+        {
+          storeName: 'dailyLogStore',
+          actionName: 'reconcile_auto_logs_permission_skipped',
+        }
+      );
+
+      return {
+        createdEntries: [],
+        skipped: true,
+        permissionDenied: true,
+      };
+    }
+
     if (
       !hasQueuedMaintenance &&
       currentState.lastAutoLogReconciledDayKey === todayKey &&
@@ -544,6 +574,28 @@ export function createDailyLogReadActions({ set, get, deps }) {
         hasMore: Boolean(savedAutoLogState?.pendingDayKeys?.length),
       };
     } catch (error) {
+      if (isPermissionDeniedError(error)) {
+        safeSetStoreState(
+          set,
+          {
+            autoLogReconciling: false,
+            autoLogError: '',
+            autoLogMaintenanceQueued: false,
+            autoLogPermissionDeniedForSession: true,
+          },
+          {
+            storeName: 'dailyLogStore',
+            actionName: 'reconcile_auto_logs_permission_denied_skipped',
+          }
+        );
+
+        return {
+          createdEntries: [],
+          skipped: true,
+          permissionDenied: true,
+        };
+      }
+
       reportError(error, {
         area: 'daily_log',
         action: 'reconcile_auto_logs',
