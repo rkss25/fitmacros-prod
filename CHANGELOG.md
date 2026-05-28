@@ -1,3 +1,19 @@
+## FOOD-ICONS-02 — restore bundled food icon assets
+**Date:** 2026-05-28  
+**Type:** UI asset regression fix
+
+### Changed
+- Added the missing bundled `public/food-icons/*.webp` assets referenced by the food icon registry.
+- The food icon picker and food rows now resolve local food icon assets instead of falling back to platform-native emoji rendering.
+- Kept the existing food icon data model, picker UI, row UI, and no-wrapper/bare icon presentation unchanged.
+
+### Why
+- The food icon registry already pointed to `/food-icons/*.webp`, but the assets were missing from the packaged repo. Browsers fell back to native emoji rendering, which made the icons look inconsistent and low quality.
+
+### Scope
+- Static food icon assets only.
+- No data model, Firebase, logging, projection, chart, onboarding, billing, ads, auth, routing, or layout behavior changed.
+
 ## P2.1-MODULE-SPLIT-01 — split dailyLogRepo and projection facades by responsibility
 **Date:** 2026-05-28  
 **Type:** Architecture cleanup / module responsibility split
