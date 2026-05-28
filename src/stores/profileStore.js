@@ -4,6 +4,7 @@ import {
   saveUserProfile,
   setUserOnboardingCompleted,
 } from '../lib/firebase/profileRepo';
+import { getTodayKey } from '../lib/utils/date';
 import { getUserFacingNetworkMessage } from '../lib/network/networkErrors';
 import { reportError } from '../lib/observability/errorReporter';
 import { trackEvent } from '../lib/observability/analytics';
@@ -25,6 +26,32 @@ function resolveProfileSnapshot(currentProfile, incomingProfile) {
     profile: incomingProfile.profile || currentProfile.profile,
     autoLog: incomingProfile.autoLog || currentProfile.autoLog,
   };
+}
+
+
+async function persistProfileWeightLog(uid, profileInput = {}) {
+  const weightKg = Number(
+    profileInput.currentWeightKg || profileInput.weightKg || profileInput.currentKg || 0
+  );
+
+  if (!uid || !weightKg) {
+    return null;
+  }
+
+  try {
+    const { saveWeightLog } = await import('../lib/firebase/weightLogRepo');
+    return await saveWeightLog(uid, {
+      dayId: getTodayKey(),
+      weightKg,
+      source: 'profile',
+    });
+  } catch (error) {
+    reportError(error, {
+      area: 'weight_logs',
+      action: 'profile_weight_log_save',
+    });
+    return null;
+  }
 }
 
 export const useProfileStore = create((set, get) => ({
@@ -117,6 +144,7 @@ export const useProfileStore = create((set, get) => ({
 
     try {
       const savedProfile = await saveUserProfile(uid, profileInput, get().profile);
+      await persistProfileWeightLog(uid, savedProfile?.profile || profileInput);
 
       safeSetStoreState(
         set,

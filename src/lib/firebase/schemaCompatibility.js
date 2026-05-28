@@ -4,6 +4,7 @@ import { normalizeAutoLogState } from '../../domain/autoLog';
 import { normalizeTarget } from '../../domain/targets';
 import { normalizeTemplateInput } from '../../domain/templates';
 import { normalizeOnboardingRecord } from '../../domain/onboardingRecord';
+import { normalizeWeightLog } from '../../domain/weightLogs';
 import { FIRESTORE_SCHEMA_VERSION } from './securityContract';
 
 const DEFAULT_UNIT_SYSTEM = 'metric';
@@ -153,6 +154,28 @@ export function normalizeOnboardingRecordForRead(record = null) {
     writeScope: normalizeWriteScope(record.writeScope),
     createdAt: record.createdAt || null,
     updatedAt: record.updatedAt || null,
+  };
+}
+
+
+export function normalizeWeightLogDocumentForRead(log = null) {
+  if (!log || typeof log !== 'object') {
+    return null;
+  }
+
+  const normalizedLog = normalizeWeightLog(log);
+
+  if (!normalizedLog) {
+    return null;
+  }
+
+  return {
+    ...normalizedLog,
+    id: normalizeText(log.id, normalizedLog.dayId),
+    schemaVersion: normalizeSchemaVersion(log.schemaVersion),
+    writeScope: normalizeWriteScope(log.writeScope),
+    createdAt: log.createdAt || null,
+    updatedAt: log.updatedAt || null,
   };
 }
 

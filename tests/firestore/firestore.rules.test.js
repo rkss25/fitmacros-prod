@@ -1045,3 +1045,73 @@ describe('firestore rules - auto-log security', () => {
     );
   });
 });
+
+
+describe('firestore rules - weight log persistence security', () => {
+  it('allows the owner to create and update their own weight log', async () => {
+    const db = authedDb('user1');
+    const ref = doc(db, 'users/user1/weight_logs/2026-05-28');
+    const createdAt = new Date('2026-05-28T00:00:00.000Z');
+
+    await assertSucceeds(
+      setDoc(ref, {
+        dayId: '2026-05-28',
+        weightKg: 82.4,
+        source: 'profile',
+        note: '',
+        schemaVersion: 1,
+        writeScope: 'weight_log',
+        createdAt,
+        updatedAt: new Date(),
+      })
+    );
+
+    await assertSucceeds(
+      setDoc(
+        ref,
+        {
+          dayId: '2026-05-28',
+          weightKg: 82.1,
+          source: 'profile',
+          note: 'Updated from profile',
+          schemaVersion: 1,
+          writeScope: 'weight_log',
+          createdAt,
+          updatedAt: new Date(),
+        },
+        { merge: true }
+      )
+    );
+  });
+
+  it('denies weight logs for another user and mismatched day ids', async () => {
+    const intruderDb = authedDb('user2');
+
+    await assertFails(
+      setDoc(doc(intruderDb, 'users/user1/weight_logs/2026-05-28'), {
+        dayId: '2026-05-28',
+        weightKg: 82.4,
+        source: 'profile',
+        note: '',
+        schemaVersion: 1,
+        writeScope: 'weight_log',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+
+    const ownerDb = authedDb('user1');
+    await assertFails(
+      setDoc(doc(ownerDb, 'users/user1/weight_logs/2026-05-28'), {
+        dayId: '2026-05-27',
+        weightKg: 82.4,
+        source: 'profile',
+        note: '',
+        schemaVersion: 1,
+        writeScope: 'weight_log',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+  });
+});

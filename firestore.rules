@@ -346,6 +346,32 @@ service cloud.firestore {
         && (!('scheduledMinuteOfDay' in data) || validScheduledMinuteOfDay(data.scheduledMinuteOfDay));
     }
 
+
+    function validWeightLogDocument(data, dayId) {
+      return data is map
+        && hasOnlyKeys(
+          data,
+          [
+            'dayId',
+            'weightKg',
+            'source',
+            'note',
+            'schemaVersion',
+            'writeScope',
+            'createdAt',
+            'updatedAt'
+          ]
+        )
+        && data.dayId is string
+        && data.dayId == dayId
+        && isFiniteNumber(data.weightKg, 10, 700)
+        && isStringWithMaxLength(data.source, 40)
+        && isStringWithMaxLength(data.note, 240)
+        && validSchemaMetadata(data, 'weight_log')
+        && isTimestamp(data.createdAt)
+        && isTimestamp(data.updatedAt);
+    }
+
     function validTemplateDocument(data) {
       return hasOnlyKeys(
           data,
@@ -633,6 +659,15 @@ service cloud.firestore {
         allow create: if isOwner(uid) && validTargetDocument(request.resource.data);
         allow update: if false;
         allow delete: if false;
+      }
+
+      match /weight_logs/{dayId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validWeightLogDocument(request.resource.data, dayId);
+        allow update: if isOwner(uid)
+          && validWeightLogDocument(request.resource.data, dayId)
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(uid);
       }
 
       match /templates/{templateId} {

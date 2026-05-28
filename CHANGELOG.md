@@ -1,3 +1,25 @@
+## P1.3-WEIGHT-LOGS-01 — persisted weight log model
+**Date:** 2026-05-28  
+**Type:** Data model / brain input foundation
+
+### Changed
+- Added a persisted `users/{uid}/weight_logs/{dayId}` model for actual scale-weight history.
+- Added domain normalization, validation, sorting, and latest-weight helpers for weight logs.
+- Added Firestore repository functions for saving and listing weight logs.
+- Added a weight log store and selectors.
+- Wired saved weight logs into the core engine `weightHistory` input by default.
+- Insights now loads recent weight logs so Weight Analysis and progress logic can use actual saved weight history.
+- Existing Profile current-weight save now creates/updates today's weight log as the first minimal entry point.
+- Added Firestore rules support and rule-test coverage for weight logs.
+
+### Why
+- The engine already supported `weightHistory`, but the product did not persist user weight entries. This made Weight Analysis and future adaptive guidance depend too much on estimated calorie balance.
+- P1.3 from the audit requires a persisted weight log foundation before advanced lifter-style progress guidance.
+
+### Scope
+- Data/domain/repo/store/rules/engine-input foundation only.
+- No Profile redesign, chart UI redesign, billing, ads, analytics, auth, or routing behavior changed.
+
 ## ENGINE-DAILY-CONTEXT-01 — shared phase-aware daily context resolver
 **Date:** 2026-05-28  
 **Type:** Brain / engine maintainability hardening

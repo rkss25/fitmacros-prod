@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildCanonicalUserDocument,
+  buildWeightLogDocumentPayload,
   CLIENT_MUTATION_SCOPES,
 } from './securityContract';
 
@@ -154,4 +155,19 @@ describe('buildCanonicalUserDocument', () => {
     expect(document.activeTarget.effectiveFromDayKey).toBe('2026-05-27');
   });
 
+  it('builds weight log payloads with schema metadata', () => {
+    expect(buildWeightLogDocumentPayload({
+      dayId: '2026-05-28',
+      weightKg: 82.4,
+      source: 'profile',
+      note: 'Morning weigh-in',
+    })).toEqual({
+      dayId: '2026-05-28',
+      weightKg: 82.4,
+      source: 'profile',
+      note: 'Morning weigh-in',
+      schemaVersion: 1,
+      writeScope: CLIENT_MUTATION_SCOPES.WEIGHT_LOG,
+    });
+  });
 });

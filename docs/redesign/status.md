@@ -129,3 +129,11 @@ This was a cleanup/refactor pass, not a new visual redesign pass.
   - target-series values for changing program phases,
   - snapshot coverage diagnostics.
 - UI/view-model layers may decorate engine output, but daily target/TDEE context math belongs in the engine.
+
+
+## 2026-05-28 P1.3 persisted weight log model
+- Weight history is now persisted under `users/{uid}/weight_logs/{dayId}`.
+- Profile current-weight saves are the first minimal entry point and create/update today's weight log.
+- Core engine selectors now pass saved weight logs into `weightHistory` by default.
+- Weight Analysis and progress/adaptive work should prefer saved weight logs over estimated calorie-balance-only conclusions when enough entries exist.
+- Future UI work may add a dedicated weight logging/editing surface, but the data model foundation is now in place.

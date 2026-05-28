@@ -29,6 +29,7 @@ export const CLIENT_MUTATION_SCOPES = {
   DAILY_LOG_ENTRY: 'daily_log_entry',
   AUTO_LOG_SLOT: 'auto_log_slot',
   ONBOARDING_RECORD: 'onboarding_record',
+  WEIGHT_LOG: 'weight_log',
 };
 
 function normalizeText(value, fallback = '') {
@@ -495,6 +496,17 @@ export function buildDailyLogEntryPayload(entry) {
     templateSnapshot: entry.templateSnapshot || null,
     ...(entry.adjustmentMeta ? { adjustmentMeta: entry.adjustmentMeta } : {}),
     ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.DAILY_LOG_ENTRY),
+  };
+}
+
+
+export function buildWeightLogDocumentPayload(log) {
+  return {
+    dayId: normalizeText(log.dayId),
+    weightKg: log.weightKg,
+    source: normalizeText(log.source || 'profile').slice(0, 40),
+    note: normalizeText(log.note || '').slice(0, 240),
+    ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.WEIGHT_LOG),
   };
 }
 

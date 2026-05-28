@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useWeightLogs } from './weightLogStore.selectors';
 
 import { runCoreEngine } from '../core/engine/publicRuntime';
 import { buildSelectedCoreEngineInsights } from './coreEngine.presentation';
@@ -66,6 +67,7 @@ export function useCoreEngineOutput({
   const savedProfile = useSavedProfile();
   const resolvedTargetState = useEngineTargetState(profile || savedProfile);
   const historyDays = useHistoryDays();
+  const savedWeightLogs = useWeightLogs();
 
   return useMemo(() => {
     return buildSelectedCoreEngineOutput({
@@ -74,7 +76,7 @@ export function useCoreEngineOutput({
       dailyLogs: dailyLogs || historyDays,
       dateRange,
       todayKey: todayKey || dateRange?.endDate || getTodayKey(),
-      weightHistory,
+      weightHistory: weightHistory?.length ? weightHistory : savedWeightLogs,
     });
   }, [
     dateRange,
@@ -85,6 +87,7 @@ export function useCoreEngineOutput({
     savedProfile,
     targetState,
     todayKey,
+    savedWeightLogs,
     weightHistory,
   ]);
 }
