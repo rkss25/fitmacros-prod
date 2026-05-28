@@ -109,3 +109,10 @@ This was a cleanup/refactor pass, not a new visual redesign pass.
 - Phase-aware target saves should write `effectiveFromDayKey` from the client.
 - Firestore rules tolerate missing `effectiveFromDayKey` during mobile/PWA cache transition so onboarding is not blocked by stale bundles.
 - New data remains phase-aware because current target and daily context writes include the effective day key.
+
+
+## 2026-05-28 Shared chart foundation
+- Insights trend charts no longer import Dashboard-specific chart primitives or `DashboardHeroCards.module.css`.
+- Product-level chart card/frame primitives now live in `src/components/ui/charts`.
+- The shared chart frame owns chart body height, Recharts scaffold, x/y axes, horizontal guide lines, target/reference lines, area/line helpers, and tooltip shell styling.
+- This pass preserves approved chart visuals and does not change brain/data calculations.

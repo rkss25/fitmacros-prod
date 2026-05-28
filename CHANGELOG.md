@@ -1,3 +1,21 @@
+## SHARED-CHARTS-01 — shared Insights chart frame foundation
+**Date:** 2026-05-28
+**Type:** shared UI architecture / chart rendering cleanup
+
+### Changed
+- Added shared chart-card and chart-frame primitives under `src/components/ui/charts`.
+- Migrated Insights trend cards away from Dashboard-specific chart primitives and `DashboardHeroCards.module.css`.
+- Centralized chart card title/header, chart body height, Recharts frame setup, x/y axis behavior, guide lines, target series lines, reference lines, area/line series helpers, and tooltip shell styling.
+- Preserved the approved Insights chart sequence and visual behavior.
+
+### Why
+- Insights charts were repeatedly drifting because chart layout, axes, target lines, and tooltip/card styling were assembled inside a feature screen while importing Dashboard-owned styles.
+- Shared chart behavior now has a product-level home before future Today, Insights, Projection, and History chart work expands.
+
+### Scope
+- Shared chart UI foundation and Insights chart rendering only.
+- No brain calculations, data model, Firestore rules, onboarding, food logging, auth, billing, ads, analytics, or routing behavior changed.
+
 ## ONBOARDING-SAVE-04 — mobile-safe phase-aware target save
 **Date:** 2026-05-27  
 **Type:** Onboarding persistence hotfix / Firestore schema compatibility

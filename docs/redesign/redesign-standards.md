@@ -372,3 +372,10 @@ The `Macro Split Trend` chart is the stacked macro calorie-contribution chart an
 - Phase-aware target saves should write `effectiveFromDayKey` from the client.
 - Firestore rules tolerate missing `effectiveFromDayKey` during mobile/PWA cache transition so onboarding is not blocked by stale bundles.
 - New data remains phase-aware because current target and daily context writes include the effective day key.
+
+
+## Shared chart UI standard — 2026-05-28
+- Reusable chart structure belongs in `src/components/ui/charts`, not in feature-specific Dashboard or Insights folders.
+- Feature screens may provide prepared chart models, colors, tooltip copy, and series definitions, but shared chart primitives must own card framing, chart body sizing, axis/grid setup, target/reference line helpers, and tooltip shell styling.
+- Insights chart components must not import Dashboard chart CSS or Dashboard hero primitives for shared chart layout.
+- Future chart work should extend the shared chart frame before adding screen-local chart scaffolding.
