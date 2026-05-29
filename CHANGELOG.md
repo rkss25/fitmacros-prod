@@ -1,3 +1,21 @@
+## INSIGHTS-STICKY-01 — insights chart spacing and shared sticky surfaces
+**Date:** 2026-05-29  
+**Type:** UI refinement / shared layout behavior
+
+### Changed
+- Increased the shared Insights chart frame height so trend cards have more vertical breathing room.
+- Center-aligned shared chart card titles.
+- Updated mobile Insights carousel arrows to reuse the shared scroll indicator visual language with left/right arrows.
+- Made shared sticky panels solid through `ScreenScaffold` so History and Insights range controls no longer fade into a transparent background.
+
+### Why
+- Insights charts felt vertically compressed, and carousel arrows should match the existing content-overflow indicator language.
+- Sticky filter/range controls should behave consistently across History, Quick Log, Insights, and Meals without transparent bleed-through.
+
+### Scope
+- Shared chart, carousel indicator, and sticky scaffold styling only.
+- No Profile changes, brain/PI logic, Firebase, persistence, routing, billing, ads, analytics, or recommendation behavior changes.
+
 ## PROFILE-DISPLAY-01 — profile display-first revamp and accent rail behavior
 **Date:** 2026-05-29  
 **Type:** UI refinement / profile display redesign

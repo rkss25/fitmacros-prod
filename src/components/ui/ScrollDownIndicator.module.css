@@ -8,7 +8,6 @@
   height: var(--scroll-down-indicator-hit-size);
   min-width: var(--scroll-down-indicator-hit-size);
   min-height: var(--scroll-down-indicator-hit-size);
-  transform: translateX(-50%);
   display: grid;
   place-items: center;
   padding: 0;
@@ -17,10 +16,28 @@
   color: var(--color-brand-accent);
   background: transparent;
   box-shadow: none;
-  animation: scrollDownIndicatorPulse 1.5s ease-in-out infinite;
   appearance: none;
   -webkit-appearance: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+.root[data-direction='down'] {
+  transform: translateX(-50%);
+  animation: scrollDownIndicatorPulse 1.5s ease-in-out infinite;
+}
+
+.root[data-direction='left'],
+.root[data-direction='right'] {
+  transform: translateX(0);
+  animation: scrollSideIndicatorPulse 1.5s ease-in-out infinite;
+}
+
+.root[data-direction='left'] {
+  --scroll-side-indicator-offset: -3px;
+}
+
+.root[data-direction='right'] {
+  --scroll-side-indicator-offset: 3px;
 }
 
 .surface {
@@ -38,6 +55,11 @@
 button.root {
   cursor: pointer;
   pointer-events: auto;
+}
+
+button.root:disabled {
+  cursor: default;
+  pointer-events: none;
 }
 
 button.root:focus,
@@ -79,6 +101,19 @@ button.root:active .surface {
 
   50% {
     transform: translateX(-50%) translateY(3px);
+    opacity: 1;
+  }
+}
+
+@keyframes scrollSideIndicatorPulse {
+  0%,
+  100% {
+    transform: translateX(0);
+    opacity: 0.84;
+  }
+
+  50% {
+    transform: translateX(var(--scroll-side-indicator-offset, 3px));
     opacity: 1;
   }
 }

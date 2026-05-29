@@ -1,5 +1,7 @@
 import { useCallback, useEffect } from 'react';
 
+import ScrollDownIndicator from './ScrollDownIndicator';
+
 const CAROUSEL_NAV_STYLE_ID = 'analytics-carousel-nav-styles';
 
 function injectCarouselNavStyles() {
@@ -29,31 +31,14 @@ function injectCarouselNavStyles() {
 
       .analytics-carousel-nav-btn {
         position: absolute;
-        top: calc(50% - 16px);
+        top: calc(50% - 19px);
         pointer-events: auto;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        border: 1px solid var(--border);
-        background: var(--surface-elevated);
-        color: var(--type-color-button);
-        cursor: pointer;
         opacity: 0;
-        transition: opacity 180ms ease, background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
-        overflow: visible;
+        transition: opacity 180ms ease;
       }
 
       .analytics-carousel-hover-zone:hover .analytics-carousel-nav-btn {
         opacity: 1;
-      }
-
-      .analytics-carousel-nav-btn:hover {
-        background: color-mix(in srgb, var(--accent) 12%, var(--surface-elevated));
-        border-color: color-mix(in srgb, var(--accent) 30%, var(--divider));
-        box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent) inset, var(--shadow-sm);
       }
 
       .analytics-carousel-nav-btn--prev {
@@ -70,17 +55,6 @@ function injectCarouselNavStyles() {
     }
   `;
   document.head.appendChild(style);
-}
-
-function Chevron({ direction = 'next' }) {
-  const isNext = direction === 'next';
-  const path = isNext ? 'M4.5 2L8 6l-3.5 4' : 'M7.5 2L4 6l3.5 4';
-
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-      <path d={path} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
 }
 
 export default function CarouselHoverNavOverlay({ carouselRef, activeIndex, totalSlides }) {
@@ -109,24 +83,22 @@ export default function CarouselHoverNavOverlay({ carouselRef, activeIndex, tota
 
   return (
     <div className="analytics-carousel-nav-overlay" aria-hidden="true">
-      <button
-        type="button"
+      <ScrollDownIndicator
         className="analytics-carousel-nav-btn analytics-carousel-nav-btn--prev"
+        direction="left"
         onClick={handlePrev}
         disabled={atStart}
         tabIndex={-1}
-      >
-        <Chevron direction="prev" />
-      </button>
-      <button
-        type="button"
+        label="Previous trend chart"
+      />
+      <ScrollDownIndicator
         className="analytics-carousel-nav-btn analytics-carousel-nav-btn--next"
+        direction="right"
         onClick={handleNext}
         disabled={atEnd}
         tabIndex={-1}
-      >
-        <Chevron direction="next" />
-      </button>
+        label="Next trend chart"
+      />
     </div>
   );
 }
