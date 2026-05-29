@@ -64,6 +64,7 @@ export default function MoreOverlay() {
   const accentOptionsRef = useRef(null);
   const dragOffsetRef = useRef(0);
   const dragStateRef = useRef(null);
+  const accentDragStateRef = useRef(null);
   const open = useMoreOverlayOpen();
   const closeMoreOverlay = useCloseMoreOverlayAction();
   const setActiveTab = useSetActiveTabAction();
@@ -259,6 +260,38 @@ export default function MoreOverlay() {
     setDragOffset(0);
   }
 
+
+  function handleAccentDragStart(event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    const node = accentOptionsRef.current;
+    if (!node) return;
+
+    accentDragStateRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      scrollLeft: node.scrollLeft,
+    };
+
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }
+
+  function handleAccentDragMove(event) {
+    const state = accentDragStateRef.current;
+    const node = accentOptionsRef.current;
+    if (!state || !node || state.pointerId !== event.pointerId) return;
+
+    const deltaX = event.clientX - state.startX;
+    node.scrollLeft = state.scrollLeft - deltaX;
+  }
+
+  function handleAccentDragEnd(event) {
+    const state = accentDragStateRef.current;
+    if (!state || state.pointerId !== event.pointerId) return;
+
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+    accentDragStateRef.current = null;
+  }
+
   return (
     <DialogOverlay
       open={open}
@@ -295,7 +328,7 @@ export default function MoreOverlay() {
             onClick={() => navigateToTab('profile')}
           >
             <span className={styles.avatar} aria-hidden="true">
-              <appIcons.profile.current size={18} strokeWidth={2.1} />
+              <appIcons.profile.current size={18} strokeWidth={2.15} aria-hidden="true" />
             </span>
             <span className={styles.profileCopy}>
               <span className={styles.profileName}>{greeting}</span>
@@ -353,6 +386,12 @@ export default function MoreOverlay() {
               label="Accent"
               valueRef={accentOptionsRef}
               controlsClassName={styles.accentControls}
+              controlsProps={{
+                onPointerDown: handleAccentDragStart,
+                onPointerMove: handleAccentDragMove,
+                onPointerUp: handleAccentDragEnd,
+                onPointerCancel: handleAccentDragEnd,
+              }}
             >
               {accentOptions.map((option) => {
                 const selected = accent === option.key;
@@ -412,12 +451,12 @@ function MenuRow({ icon, label, onClick, premium = false, danger = false }) {
   );
 }
 
-function PreferenceMenuRow({ icon, label, children, valueRef = null, controlsClassName = '' }) {
+function PreferenceMenuRow({ icon, label, children, valueRef = null, controlsClassName = '', controlsProps = {} }) {
   return (
     <div className={styles.preferenceMenuRow} aria-label={`${label} setting`}>
       <span className={styles.iconWrap}>{icon}</span>
       <span className={styles.preferenceMenuLabel}>{label}</span>
-      <div ref={valueRef} className={[styles.preferenceControls, controlsClassName].filter(Boolean).join(' ')}>{children}</div>
+      <div ref={valueRef} className={[styles.preferenceControls, controlsClassName].filter(Boolean).join(' ')} {...controlsProps}>{children}</div>
     </div>
   );
 }

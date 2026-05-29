@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  min-height: 212px;
+  min-height: 186px;
   height: 100%;
 }
 
@@ -29,7 +29,7 @@
 }
 
 .chartWrap {
-  height: var(--shared-chart-frame-height, 132px);
+  height: var(--shared-chart-frame-height, 112px);
 }
 
 .tooltip {

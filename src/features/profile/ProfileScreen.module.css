@@ -1,33 +1,58 @@
-.workspaceGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-  align-items: start;
-}
-
-.workspacePanel,
-.onboardingFooterCard {
+.workspaceCard {
   display: grid;
   gap: 12px;
+}
+
+.workspaceBody {
+  display: grid;
+  gap: 14px;
+}
+
+.sectionBlock {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.headerCopy {
+  display: grid;
+  gap: 2px;
   min-width: 0;
+  flex: 1;
 }
 
-.onboardingFooterCard {
-  position: sticky;
-  bottom: calc(var(--bottom-nav-height, 0px) + max(10px, var(--safe-area-bottom)));
-  z-index: 2;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+.eyebrow {
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-eyebrow);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--type-color-eyebrow);
 }
 
-@media (max-width: 860px) {
-  .workspaceGrid {
-    grid-template-columns: 1fr;
-  }
+.title {
+  font-size: var(--type-size-title-sm);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-section-title);
+  color: var(--type-color-card-title);
 }
 
-@media (max-width: 520px) {
-  .workspaceGrid {
-    gap: var(--space-2);
-  }
+.description {
+  max-width: 680px;
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-regular);
+  color: var(--type-color-card-body);
+}
+
+.onboardingFooter {
+  padding-top: 10px;
+  border-top: 1px solid var(--divider);
 }

@@ -45,8 +45,9 @@ import {
   hasInformationChanges,
   hasMacroChanges,
 } from './lib/profileForm';
-import { formatGoalLabel } from '../../lib/utils/text';
+import { formatActivityLevelLabel, formatGoalLabel } from '../../lib/utils/text';
 import { formatValueWithUnit } from '../../lib/utils/format';
+import { formatDisplayDate } from '../../lib/utils/date';
 import { getInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './ProfileScreen.module.css';
@@ -330,42 +331,22 @@ export default function ProfileScreen({ mode = 'update' }) {
     savedProfile.targetKg ||
     '';
 
-  const summaryFacts = [
-    {
-      key: 'goal',
-      label: 'Goal',
-      value: formatGoalLabel(infoForm.goal),
-      icon: appIcons.profile.recommendation,
-    },
-    {
-      key: 'current',
-      label: 'Current',
-      value: currentWeightValue
-        ? formatValueWithUnit(currentWeightValue, 'kg')
-        : '—',
-      icon: appIcons.profile.current,
-    },
-    {
-      key: 'target',
-      label: 'Target',
-      value: targetWeightValue
-        ? formatValueWithUnit(targetWeightValue, 'kg')
-        : '—',
-      icon: appIcons.profile.target,
-    },
-    {
-      key: 'tdee',
-      label: 'TDEE',
-      value: derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : '—',
-      icon: appIcons.profile.bmr,
-    },
-  ];
+  const displayName = String(
+    savedProfile?.preferredName ||
+      savedProfile?.displayName ||
+      savedProfile?.name ||
+      ''
+  ).trim();
+
+  const goalLabel = formatGoalLabel(infoForm.goal);
 
   const macroFacts = [
     {
       key: 'kcal',
       label: 'Calories',
       value: macroForm.kcal ? formatValueWithUnit(macroForm.kcal, 'kcal') : '—',
+      icon: appIcons.dashboard.highlights.calories,
+      tone: 'calories',
     },
     {
       key: 'protein',
@@ -373,6 +354,8 @@ export default function ProfileScreen({ mode = 'update' }) {
       value: macroForm.proteinG
         ? formatValueWithUnit(macroForm.proteinG, 'g')
         : '—',
+      icon: appIcons.dashboard.highlights.macros,
+      tone: 'protein',
     },
     {
       key: 'carbs',
@@ -380,47 +363,81 @@ export default function ProfileScreen({ mode = 'update' }) {
       value: macroForm.carbsG
         ? formatValueWithUnit(macroForm.carbsG, 'g')
         : '—',
+      icon: appIcons.dashboard.highlights.carbs,
+      tone: 'carbs',
     },
     {
       key: 'fat',
-      label: 'Fats',
+      label: 'Fat',
       value: macroForm.fatG ? formatValueWithUnit(macroForm.fatG, 'g') : '—',
+      icon: appIcons.meals.fallback,
+      tone: 'fat',
     },
   ];
 
-  const goalTrendIcon =
-    infoForm.goal === 'gain'
-      ? appIcons.profile.goalGain
-      : infoForm.goal === 'lose'
-      ? appIcons.profile.goalLoss
-      : appIcons.profile.goalMaintain;
-
-  const supportItems = [
+  const profileDetails = [
+    {
+      key: 'birthDate',
+      label: 'Birth date',
+      value: infoForm.dateOfBirth ? formatDisplayDate(infoForm.dateOfBirth) : '—',
+      icon: appIcons.profile.timeline,
+    },
     {
       key: 'age',
+      label: 'Age',
+      value: derived.age ? `${derived.age} years` : '—',
       icon: appIcons.profile.timeline,
-      label: derived.age
-        ? `${derived.age} years old`
-        : 'Age updates from birth date',
+    },
+    {
+      key: 'sex',
+      label: 'Gender',
+      value: infoForm.sex ? String(infoForm.sex).charAt(0).toUpperCase() + String(infoForm.sex).slice(1) : '—',
+      icon: appIcons.profile.current,
+    },
+    {
+      key: 'height',
+      label: 'Height',
+      value: infoForm.heightCm ? formatValueWithUnit(infoForm.heightCm, 'cm') : '—',
+      icon: appIcons.profile.current,
+    },
+    {
+      key: 'activity',
+      label: 'Activity',
+      value: formatActivityLevelLabel(infoForm.activityLevel) || '—',
+      icon: appIcons.profile.bmr,
     },
     {
       key: 'goal',
-      icon: goalTrendIcon,
-      label: `${formatGoalLabel(infoForm.goal)} profile goal`,
+      label: 'Goal',
+      value: goalLabel,
+      icon: appIcons.profile.recommendation,
     },
+  ];
+
+  const referenceFacts = [
     {
       key: 'bmr',
-      icon: appIcons.profile.bmr,
-      label: derived.bmr
-        ? `${derived.bmr} kcal BMR`
-        : 'BMR updates from profile',
+      label: 'BMR',
+      value: derived.bmr ? formatValueWithUnit(derived.bmr, 'kcal') : '—',
     },
     {
-      key: 'recommended',
-      icon: appIcons.profile.recommendation,
-      label: derived.recommendations.kcal
-        ? `${derived.recommendations.kcal} kcal recommended`
-        : 'Recommended targets update live',
+      key: 'tdee',
+      label: 'TDEE',
+      value: derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : '—',
+    },
+    {
+      key: 'recommendedKcal',
+      label: 'Recommended kcal',
+      value: derived.recommendations.kcal
+        ? formatValueWithUnit(derived.recommendations.kcal, 'kcal')
+        : '—',
+    },
+    {
+      key: 'recommendedProtein',
+      label: 'Recommended protein',
+      value: derived.recommendations.proteinG
+        ? formatValueWithUnit(derived.recommendations.proteinG, 'g')
+        : '—',
     },
   ];
 
@@ -429,28 +446,6 @@ export default function ProfileScreen({ mode = 'update' }) {
       busy={isBusy}
       onUseRecommended={applyRecommendedMacros}
       onSave={handleCompleteOnboarding}
-    />
-  );
-
-  const activeStatusText = isOnboarding ? 'Setup' : editing ? 'Editing' : 'Saved';
-
-  const activeWorkspaceTitle = isOnboarding
-    ? 'Profile setup'
-    : 'Profile workspace';
-
-  const activeWorkspaceDescription = isOnboarding
-    ? 'Enter your details once, then confirm the targets you want to follow each day.'
-    : 'Keep body metrics and daily targets aligned in one place so profile changes and macro decisions stay in sync.';
-
-  const overviewNode = (
-    <ProfileOverviewPanel
-      isOnboarding={isOnboarding}
-      statusText={activeStatusText}
-      summaryFacts={summaryFacts}
-      macroFacts={macroFacts}
-      supportItems={supportItems}
-      workspaceTitle={activeWorkspaceTitle}
-      workspaceDescription={activeWorkspaceDescription}
     />
   );
 
@@ -481,53 +476,111 @@ export default function ProfileScreen({ mode = 'update' }) {
   return (
     <section className={screenStyles.pageNoTop}>
       <div className={screenStyles.sections}>
-        {overviewNode}
-
-        {!isOnboarding ? (
-          <ProfileOnboardingBaselineCard
-            onboardingRecord={onboardingRecord}
-            onboardingRecordLoading={onboardingRecordLoading}
-          />
-        ) : null}
-
-        <div className={styles.workspaceGrid}>
-          <Card variant="subtle" className={styles.workspacePanel} padding="12px">
-            <ProfileInformationSection
-              isOnboarding={isOnboarding}
-              editing={editing}
-              embedded
-              customActions={!isOnboarding ? unifiedActions : null}
-              infoForm={infoForm}
-              derived={derived}
-              isBusy={isBusy}
-              onFieldChange={updateInfoField}
-            />
-          </Card>
-
-          <Card variant="subtle" className={styles.workspacePanel} padding="12px">
-            <ProfileMacrosSection
-              isOnboarding={isOnboarding}
-              editing={editing}
-              embedded
-              infoForm={infoForm}
-              macroForm={macroForm}
-              derived={derived}
-              isBusy={isBusy}
-              onFieldChange={updateMacroField}
-              onUseRecommended={applyRecommendedMacros}
-            />
-          </Card>
-        </div>
-
         {isOnboarding ? (
-          <Card variant="subtle" className={styles.onboardingFooterCard} padding="12px">
-            {onboardingActions}
+          <Card variant="subtle" className={styles.workspaceCard} padding="12px">
+            <div className={styles.headerRow}>
+              <div className={styles.headerCopy}>
+                <div className={styles.eyebrow}>Workspace</div>
+                <div className={styles.title}>Complete your setup</div>
+                <div className={styles.description}>
+                  Your recommendations update live while you edit. Save once to
+                  enter the app with both your profile and targets aligned.
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.sectionBlock}>
+              <ProfileInformationSection
+                isOnboarding
+                editing
+                embedded
+                infoForm={infoForm}
+                derived={derived}
+                isBusy={isBusy}
+                onFieldChange={updateInfoField}
+              />
+
+              <ProfileMacrosSection
+                isOnboarding
+                editing
+                embedded
+                infoForm={infoForm}
+                macroForm={macroForm}
+                derived={derived}
+                isBusy={isBusy}
+                onFieldChange={updateMacroField}
+                onUseRecommended={applyRecommendedMacros}
+              />
+            </div>
+
+            <div className={styles.onboardingFooter}>{onboardingActions}</div>
           </Card>
+        ) : editing ? (
+          <>
+            <Card variant="subtle" className={styles.workspaceCard} padding="12px">
+              <div className={styles.workspaceBody}>
+                <div className={styles.headerRow}>
+                  <div className={styles.headerCopy}>
+                    <div className={styles.eyebrow}>Edit profile</div>
+                    <div className={styles.title}>Update your profile workspace</div>
+                    <div className={styles.description}>
+                      This temporary edit view keeps the existing save behavior. The
+                      onboarding-style composer edit flow can replace it later.
+                    </div>
+                  </div>
+                  {unifiedActions}
+                </div>
+
+                <ProfileInformationSection
+                  isOnboarding={false}
+                  editing={editing}
+                  embedded
+                  infoForm={infoForm}
+                  derived={derived}
+                  isBusy={isBusy}
+                  onFieldChange={updateInfoField}
+                />
+
+                <ProfileMacrosSection
+                  isOnboarding={false}
+                  editing={editing}
+                  embedded
+                  infoForm={infoForm}
+                  macroForm={macroForm}
+                  derived={derived}
+                  isBusy={isBusy}
+                  onFieldChange={updateMacroField}
+                  onUseRecommended={applyRecommendedMacros}
+                />
+              </div>
+            </Card>
+            <AdSlot placementKey="profileMain" />
+          </>
         ) : (
-          <AdSlot placementKey="profileMain" />
+          <>
+            <ProfileOverviewPanel
+              displayName={displayName}
+              goalLabel={goalLabel}
+              currentWeight={currentWeightValue}
+              targetWeight={targetWeightValue}
+              calories={macroForm.kcal}
+              protein={macroForm.proteinG}
+              macroFacts={macroFacts}
+              details={profileDetails}
+              references={referenceFacts}
+              isBusy={isBusy}
+              onEditProfile={handleStartWorkspaceEdit}
+            />
+
+            <ProfileOnboardingBaselineCard
+              onboardingRecord={onboardingRecord}
+              onboardingRecordLoading={onboardingRecordLoading}
+            />
+
+            <AdSlot placementKey="profileMain" />
+          </>
         )}
       </div>
     </section>
   );
 }
-

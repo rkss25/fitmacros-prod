@@ -10,6 +10,7 @@ export function ProfileActionButton({
   onClick,
   disabled = false,
   variant = 'secondary',
+  className = '',
 }) {
   return (
     <Button
@@ -17,6 +18,8 @@ export function ProfileActionButton({
       onClick={onClick}
       disabled={disabled}
       noPressEffect
+      compact
+      className={className}
     >
       {label}
     </Button>

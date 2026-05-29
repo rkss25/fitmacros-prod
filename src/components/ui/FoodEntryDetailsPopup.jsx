@@ -13,7 +13,6 @@ export default function FoodEntryDetailsPopup({
   carbsG,
   fatG,
   action = null,
-  triggerClassName = '',
   children,
 }) {
   const [open, setOpen] = useState(false);
@@ -28,7 +27,6 @@ export default function FoodEntryDetailsPopup({
       open={open}
       onOpenChange={setOpen}
       title={title}
-      triggerClassName={triggerClassName}
       hero={
         <FoodDetailHero
           category={category}

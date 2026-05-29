@@ -139,13 +139,12 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: color-mix(in srgb, var(--accent) 13%, var(--surface-alt));
-  color: var(--accent);
-  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
-}
-
-.avatar svg {
-  display: block;
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-alt));
+  color: var(--accent-strong, var(--accent));
+  font-size: 13px;
+  line-height: 1;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-tight);
 }
 
 .profileCopy {
@@ -392,14 +391,19 @@
 .accentControls {
   width: calc((var(--more-preference-option-size) * 3) + 16px);
   max-width: calc((var(--more-preference-option-size) * 3) + 16px);
-  flex: 0 0 calc((var(--more-preference-option-size) * 3) + 16px);
   justify-content: flex-start;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--text-muted-ui) 28%, transparent) transparent;
-  padding-bottom: 2px;
+  scrollbar-width: none;
+  flex: 0 0 calc((var(--more-preference-option-size) * 3) + 16px);
+  cursor: grab;
+  touch-action: pan-x;
+  -webkit-overflow-scrolling: touch;
+}
+
+.accentControls:active {
+  cursor: grabbing;
 }
 
 .accentControls .accentOption {
@@ -408,14 +412,5 @@
 }
 
 .accentControls::-webkit-scrollbar {
-  height: 3px;
-}
-
-.accentControls::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--text-muted-ui) 28%, transparent);
-}
-
-.accentControls::-webkit-scrollbar-track {
-  background: transparent;
+  display: none;
 }

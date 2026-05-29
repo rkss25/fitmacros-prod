@@ -1,39 +1,37 @@
 .embeddedSection {
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
 
 .embeddedHeader {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  padding-bottom: 2px;
 }
 
 .embeddedCopy {
   display: grid;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
   flex: 1;
 }
 
 .embeddedEyebrow {
-  color: var(--type-color-eyebrow);
+  color: var(--text-muted-ui);
   font-size: var(--type-size-caption);
   line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-eyebrow);
+  font-weight: var(--font-weight-bold);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .embeddedTitle {
-  color: var(--type-color-section-title);
+  color: var(--type-color-card-title);
   font-size: var(--type-size-title-sm);
   line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-section-title);
-  letter-spacing: var(--tracking-tight);
+  font-weight: var(--font-weight-semibold);
 }
 
 .embeddedActions {

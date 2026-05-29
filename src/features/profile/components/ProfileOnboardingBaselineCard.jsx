@@ -15,10 +15,10 @@ export default function ProfileOnboardingBaselineCard({
     <Card variant="subtle" className={styles.workspaceCard} padding="12px">
       <div className={styles.headerRow}>
         <div className={styles.headerCopy}>
-          <div className={styles.eyebrow}>Starting profile</div>
-          <div className={styles.title}>Your onboarding baseline</div>
+          <div className={styles.eyebrow}>Starting baseline</div>
+          <div className={styles.title}>Original setup snapshot</div>
           <div className={styles.description}>
-            This is the immutable snapshot saved when you first completed setup. It remains separate from your editable current profile.
+            Saved when onboarding was first completed. Kept as reference only.
           </div>
         </div>
       </div>
