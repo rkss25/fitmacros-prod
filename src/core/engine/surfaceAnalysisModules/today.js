@@ -13,6 +13,7 @@ import {
 import { buildCorrectionMemory, getCorrectionMemoryForPattern } from '../brainKernel/correctionMemory.js';
 import { classifyCorrectionActionFamily } from '../brainKernel/correctionFamilies.js';
 import { getFirmnessBand, getActionConfidencePrefix, getStrategicHarmonySentence } from '../brainKernel/confidenceScoring.js';
+import { selectRecommendationCandidates, unwrapSelectedCandidatePayloads } from '../recommendations/recommendationCandidates.js';
 
 const EMPTY_DAY_GUIDANCE_BY_GOAL = Object.freeze({
   cut: Object.freeze([
@@ -845,26 +846,31 @@ function buildTemplateSuggestionLines({ suggestions = [], remaining = {}, goal =
   return lines;
 }
 
+function toTodayCandidate(line = {}) {
+  return {
+    id: line.id,
+    dedupeKey: line.category || line.id,
+    category: line.category || 'today',
+    severity: line.tone === 'warning' ? 'warning' : line.tone === 'positive' ? 'good' : 'info',
+    priorityScore: Number(line.priority || 0),
+    confidence: line.confidence || 'medium',
+    evidence: line.evidence || {},
+    tone: line.tone || 'info',
+    screenEligibility: ['today'],
+    wordingKey: line.wordingKey || line.id,
+    source: 'today-surface',
+    payload: line,
+  };
+}
+
 function selectTodayLines(lines = [], { state = 'open' } = {}) {
-  const deduped = lines.filter(Boolean).filter(
-    (item, index, array) =>
-      item?.description && array.findIndex((candidate) => candidate.id === item.id) === index
-  );
-
-  const byCategory = new Map();
-  deduped.forEach((line) => {
-    const existing = byCategory.get(line.category);
-    if (!existing || Number(line.priority || 0) > Number(existing.priority || 0)) {
-      byCategory.set(line.category, line);
-    }
-  });
-
-  const selected = Array.from(byCategory.values()).sort(
-    (left, right) => Number(right.priority || 0) - Number(left.priority || 0)
-  );
-
   const limit = state === 'closed' ? 4 : state === 'nearly_closed' ? 3 : 4;
-  return selected.slice(0, limit);
+  const selectedCandidates = selectRecommendationCandidates(
+    lines.filter((line) => line?.description).map(toTodayCandidate),
+    { screen: 'today', maxItems: limit }
+  );
+
+  return unwrapSelectedCandidatePayloads(selectedCandidates);
 }
 
 function getTodayStatusLabel({ state = 'open', goal = 'maintain', remaining = {} } = {}) {

@@ -10,6 +10,7 @@ import {
 } from './recurringPatterns.js';
 import { buildCorrectionMemory, getCorrectionMemoryForPattern } from '../brainKernel/correctionMemory.js';
 import { getFirmnessBand, getPatternConfidenceSentence, getStrategicHarmonySentence } from '../brainKernel/confidenceScoring.js';
+import { selectRecommendationCandidates, unwrapSelectedCandidatePayloads } from '../recommendations/recommendationCandidates.js';
 
 function buildMacroSynthesisCard({ averages = {}, activeTarget = null } = {}) {
   const proteinTarget = Number(activeTarget?.proteinG || 0);
@@ -265,6 +266,66 @@ function buildAdaptiveCard(engineOutput = null, calorieContext = {}) {
 
 const INSIGHTS_MIN_SCORE = 55;
 
+function getInsightCardDedupeKey(card = {}) {
+  if (card.id === 'insights-protein-adherence') return 'macro.protein.balance';
+  if (card.id === 'insights-weekend-pattern') return 'calorie.weekend.pattern';
+
+  if (card.id === 'insights-recurring-pattern') {
+    if (card.patternType === 'weekend-break') return 'calorie.weekend.pattern';
+    if (card.patternType === 'protein-carb-crowding') return 'macro.protein.balance';
+    if (card.patternType === 'fat-carb-crowding') return 'macro.balance.crowding';
+    return `recurring.${card.patternType || 'pattern'}`;
+  }
+
+  if (card.id === 'insights-macro-balance') {
+    if (/protein/i.test(card.description || '')) return 'macro.protein.balance';
+    if (/carbs|fat/i.test(card.description || '')) return 'macro.balance.crowding';
+    return 'macro.balance';
+  }
+
+  if (card.id === 'insights-adaptive-outlook') return 'adaptive.outlook';
+  if (card.id === 'insights-calories') return 'calorie.range.adherence';
+  if (card.id === 'insights-pattern-clean') return 'range.pattern.clean';
+  if (card.id === 'insights-trust') return 'range.confidence';
+  if (card.id === 'insights-logging-consistency') return 'logging.coverage';
+
+  return card.id || 'insights.card';
+}
+
+function getInsightCardCategory(card = {}) {
+  if (/protein/i.test(card.id || '') || /protein/i.test(card.description || '')) return 'protein';
+  if (/macro|carb|fat/i.test(card.id || '') || /carbs|fat/i.test(card.description || '')) return 'macros';
+  if (/logging|trust|pattern-clean/i.test(card.id || '')) return 'consistency';
+  if (/adaptive|weight/i.test(card.id || '')) return 'weightTrend';
+  return 'calories';
+}
+
+function getInsightCardSeverity(card = {}) {
+  if (card.tone === 'warning') return 'warning';
+  if (card.tone === 'positive') return 'good';
+  return 'info';
+}
+
+function toInsightCandidate(card = {}) {
+  return {
+    id: card.id,
+    dedupeKey: getInsightCardDedupeKey(card),
+    category: getInsightCardCategory(card),
+    severity: getInsightCardSeverity(card),
+    priorityScore: Number(card.score || 0),
+    confidence: card.confidence || 'medium',
+    evidence: {
+      patternType: card.patternType || null,
+      title: card.title || '',
+    },
+    tone: card.tone || 'info',
+    screenEligibility: ['insights'],
+    wordingKey: card.wordingKey || card.id,
+    source: 'insights-surface',
+    payload: card,
+  };
+}
+
 function rankInsightCards(cards = []) {
   const filtered = cards
     .filter(Boolean)
@@ -274,41 +335,18 @@ function rankInsightCards(cards = []) {
     (card) => card.id !== 'insights-adaptive-outlook' && Number(card.score || 0) >= 75
   ).length;
 
-  const macroBalanceCard = filtered.find((card) => card.id === 'insights-macro-balance');
-  const recurringPatternCard = filtered.find((card) => card.id === 'insights-recurring-pattern');
-  const recurringPatternType = recurringPatternCard?.patternType || null;
+  const adaptiveSuppressed = filtered.filter((card) => !(
+    card.id === 'insights-adaptive-outlook'
+    && Number(card.score || 0) <= 60
+    && nonAdaptiveStrongCount >= 2
+  ));
 
-  return filtered
-    .filter((card) => !(
-      card.id === 'insights-adaptive-outlook'
-      && Number(card.score || 0) <= 60
-      && nonAdaptiveStrongCount >= 2
-    ))
-    .filter((card) => !(
-      card.id === 'insights-protein-adherence'
-      && (
-        (macroBalanceCard
-          && /protein/i.test(macroBalanceCard.description)
-          && Number(macroBalanceCard.score || 0) >= Number(card.score || 0) - 2)
-        || (
-          recurringPatternType === 'protein-carb-crowding'
-          && Number(recurringPatternCard?.score || 0) >= Number(card.score || 0)
-        )
-      )
-    ))
-    .filter((card) => !(
-      card.id === 'insights-weekend-pattern'
-      && recurringPatternType === 'weekend-break'
-      && Number(recurringPatternCard?.score || 0) >= Number(card.score || 0)
-    ))
-    .filter((card) => !(
-      card.id === 'insights-macro-balance'
-      && ['protein-carb-crowding', 'fat-carb-crowding'].includes(recurringPatternType)
-      && Number(recurringPatternCard?.score || 0) >= Number(card.score || 0)
-    ))
-    .sort((left, right) => Number(right.score || 0) - Number(left.score || 0))
-    .slice(0, 6)
-    .map(({ score, ...rest }) => rest);
+  const selectedCandidates = selectRecommendationCandidates(
+    adaptiveSuppressed.map(toInsightCandidate),
+    { screen: 'insights', minPriorityScore: INSIGHTS_MIN_SCORE, maxItems: 6 }
+  );
+
+  return unwrapSelectedCandidatePayloads(selectedCandidates).map(({ score, ...rest }) => rest);
 }
 
 
