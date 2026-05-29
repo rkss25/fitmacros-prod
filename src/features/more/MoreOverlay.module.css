@@ -147,11 +147,20 @@
   letter-spacing: var(--tracking-tight);
 }
 
-.avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.avatar svg {
   display: block;
+}
+
+.avatarInitials {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .profileCopy {
@@ -395,22 +404,46 @@
   --accent-preview: #ff7a45;
 }
 
-.preferenceControls:has(.accentOption) {
-  width: calc((var(--more-preference-option-size) * 3) + 16px);
-  max-width: calc((var(--more-preference-option-size) * 3) + 16px);
+.accentControls {
+  --more-accent-visible-count: 6;
+  width: calc(
+    (var(--more-preference-option-size) * var(--more-accent-visible-count)) +
+    (8px * (var(--more-accent-visible-count) - 1))
+  );
+  max-width: min(
+    100%,
+    calc(
+      (var(--more-preference-option-size) * var(--more-accent-visible-count)) +
+      (8px * (var(--more-accent-visible-count) - 1))
+    )
+  );
   justify-content: flex-start;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  flex: 0 0 calc((var(--more-preference-option-size) * 3) + 16px);
+  scrollbar-width: thin;
+  flex: 0 1 auto;
+  padding-bottom: 2px;
 }
 
-.preferenceControls:has(.accentOption) .accentOption {
+.accentControls .accentOption {
   flex: 0 0 var(--more-preference-option-size);
   scroll-snap-align: start;
 }
 
-.preferenceControls:has(.accentOption)::-webkit-scrollbar {
-  display: none;
+.accentControls::-webkit-scrollbar {
+  height: 3px;
+}
+
+.accentControls::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-muted-ui) 34%, transparent);
+}
+
+@media (max-width: 380px) {
+  .accentControls {
+    --more-accent-visible-count: 3;
+    max-width: calc((var(--more-preference-option-size) * 3) + 16px);
+    flex: 0 0 calc((var(--more-preference-option-size) * 3) + 16px);
+  }
 }

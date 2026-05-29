@@ -1,7 +1,8 @@
 import Button from '../../../components/ui/Button';
+import styles from './ProfileActionBar.module.css';
 
-export function ProfileActionBar({ children, style = {} }) {
-  return <div style={{ ...actionRowStyle, ...style }}>{children}</div>;
+export function ProfileActionBar({ children, className = '' }) {
+  return <div className={[styles.actionBar, className].filter(Boolean).join(' ')}>{children}</div>;
 }
 
 export function ProfileActionButton({
@@ -9,15 +10,13 @@ export function ProfileActionButton({
   onClick,
   disabled = false,
   variant = 'secondary',
-  style = {},
 }) {
   return (
     <Button
-      variant="secondary"
+      variant={variant}
       onClick={onClick}
       disabled={disabled}
       noPressEffect
-      style={style}
     >
       {label}
     </Button>
@@ -46,13 +45,3 @@ export function ProfileOnboardingActions({
     </ProfileActionBar>
   );
 }
-
-const actionRowStyle = {
-  display: 'flex',
-  justifyContent: 'flex-end',
-  alignItems: 'center',
-  gap: 'var(--space-2)',
-  flexWrap: 'wrap',
-};
-
-// FILE: /src/features/profile/components/ProfileActionBar.jsx

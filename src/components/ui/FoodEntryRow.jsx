@@ -37,6 +37,7 @@ export default function FoodEntryRow({
   className = '',
 }) {
   const nameButtonRef = useRef(null);
+  const nameViewportRef = useRef(null);
   const nameTextRef = useRef(null);
   const nameDragRef = useRef({
     pointerId: null,
@@ -67,12 +68,13 @@ export default function FoodEntryRow({
     }
 
     const buttonEl = nameButtonRef.current;
+    const viewportEl = nameViewportRef.current;
     const textEl = nameTextRef.current;
-    if (!buttonEl || !textEl) {
+    if (!buttonEl || !viewportEl || !textEl) {
       return;
     }
 
-    const maxOffset = Math.max(0, textEl.scrollWidth - buttonEl.clientWidth);
+    const maxOffset = Math.max(0, textEl.scrollWidth - viewportEl.clientWidth);
     if (maxOffset <= 1) {
       return;
     }
@@ -188,43 +190,43 @@ export default function FoodEntryRow({
   return (
     <div className={rowClassName} title={resolvedTitle} style={rowVars}>
       <div className={styles.contentWrap}>
-        <FoodIconBadge
-          foodIconId={foodIconId}
-          category={category}
-          label={resolvedTitle ? `${resolvedTitle} icon` : 'Food icon'}
-          size="sm"
-          presentation="bare"
-          fallbackTone="muted"
-          className={styles.foodIcon}
-        />
-        <div className={styles.textContent}>
-          <div className={styles.titleRow}>
-            {leadingIndicator ? <span className={styles.leadingIndicatorWrap}>{leadingIndicator}</span> : null}
-            <div className={styles.nameMetaWrap}>
-              <FoodEntryDetailsPopup title={resolvedTitle} category={category} foodIconId={foodIconId} kcal={kcal} proteinG={proteinG} carbsG={carbsG} fatG={fatG} action={resolvedDetailAction}>
-                <button
-                  ref={nameButtonRef}
-                  type="button"
-                  className={nameButtonClassName}
-                  title={resolvedTitle}
-                  data-no-press="true"
-                  style={nameStyle}
-                  onPointerDown={handleNamePointerDown}
-                  onPointerMove={handleNamePointerMove}
-                  onPointerUp={handleNamePointerEnd}
-                  onPointerCancel={handleNamePointerEnd}
-                  onClickCapture={handleNameClickCapture}
-                >
+        <FoodEntryDetailsPopup title={resolvedTitle} category={category} foodIconId={foodIconId} kcal={kcal} proteinG={proteinG} carbsG={carbsG} fatG={fatG} action={resolvedDetailAction} triggerClassName={styles.detailsTrigger}>
+          <button
+            ref={nameButtonRef}
+            type="button"
+            className={nameButtonClassName}
+            title={resolvedTitle}
+            data-no-press="true"
+            style={nameStyle}
+            onPointerDown={handleNamePointerDown}
+            onPointerMove={handleNamePointerMove}
+            onPointerUp={handleNamePointerEnd}
+            onPointerCancel={handleNamePointerEnd}
+            onClickCapture={handleNameClickCapture}
+          >
+            <FoodIconBadge
+              foodIconId={foodIconId}
+              category={category}
+              label={resolvedTitle ? `${resolvedTitle} icon` : 'Food icon'}
+              size="sm"
+              presentation="bare"
+              fallbackTone="muted"
+              className={styles.foodIcon}
+            />
+            <span className={styles.titleContent}>
+              {leadingIndicator ? <span className={styles.leadingIndicatorWrap}>{leadingIndicator}</span> : null}
+              <span className={styles.nameMetaWrap}>
+                <span ref={nameViewportRef} className={styles.nameViewport}>
                   <span ref={nameTextRef} className={styles.name}>{resolvedTitle}</span>
-                </button>
-              </FoodEntryDetailsPopup>
-              {showServingCount ? <span className={styles.servingMeta}>{normalizedServings}x</span> : null}
-            </div>
-          </div>
-          <div className={styles.metaRow}>
-            <div className={styles.statsLine}>
-              <span className={styles.inlineStat}>{buildNutritionLine({ kcal, proteinG, carbsG, fatG })}</span>
-            </div>
+                </span>
+                {showServingCount ? <span className={styles.servingMeta}>{normalizedServings}x</span> : null}
+              </span>
+            </span>
+          </button>
+        </FoodEntryDetailsPopup>
+        <div className={styles.metaRow}>
+          <div className={styles.statsLine}>
+            <span className={styles.inlineStat}>{buildNutritionLine({ kcal, proteinG, carbsG, fatG })}</span>
           </div>
         </div>
       </div>

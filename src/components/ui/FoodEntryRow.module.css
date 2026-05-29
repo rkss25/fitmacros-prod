@@ -18,11 +18,15 @@
 
 .contentWrap {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
+  gap: 4px;
   min-width: 0;
   padding-right: var(--food-entry-content-padding-right);
+}
+
+.detailsTrigger {
+  width: 100%;
 }
 
 .foodIcon {
@@ -32,20 +36,9 @@
   box-shadow: none;
 }
 
-.textContent {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-
-.titleRow,
 .metaRow {
   min-width: 0;
-}
-
-.titleRow {
-  display: flex;
-  align-items: center;
+  padding-left: 44px;
 }
 
 .leadingIndicatorWrap {
@@ -67,22 +60,23 @@
 
 .nameButton {
   --food-entry-name-offset: 0;
+  width: 100%;
   padding: 0;
   margin: 0;
   border: none;
   background: transparent;
   color: inherit;
-  display: block;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
   min-width: 0;
   max-width: 100%;
-  flex: 1 1 auto;
   overflow: hidden;
   cursor: pointer;
   text-align: left;
-  text-overflow: ellipsis;
   touch-action: pan-y;
   user-select: none;
-  white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -100,6 +94,22 @@
 
 .nameButtonDragging {
   cursor: grabbing;
+}
+
+.titleContent {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.nameViewport {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .name {

@@ -15,6 +15,7 @@ export default function LogInfoPopup({
   detailSummary = null,
   panelWidth = 292,
   maxPanelWidth = 304,
+  triggerClassName = '',
   children,
 }) {
   const rootRef = useRef(null);
@@ -146,7 +147,7 @@ export default function LogInfoPopup({
     <span ref={rootRef} className={styles.triggerWrap}>
       <span
         ref={triggerRef}
-        className={styles.triggerInnerWrap}
+        className={[styles.triggerInnerWrap, triggerClassName].filter(Boolean).join(' ')}
         onClick={() => onOpenChange?.(!open)}
       >
         {children}

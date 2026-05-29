@@ -51,12 +51,9 @@
   font-weight: var(--app-type-today-side-label-weight);
 }
 
-.eatenIcon {
-  color: var(--macro-kcal);
-}
-
+.eatenIcon,
 .burnedIcon {
-  color: var(--macro-kcal);
+  color: var(--accent);
 }
 
 .sideValue {

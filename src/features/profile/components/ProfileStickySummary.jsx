@@ -18,6 +18,9 @@ export default function ProfileStickySummary({
   return (
     <div className={styles.stickyWrap}>
       <div className={styles.headerRow}>
+        <span className={styles.heroIcon} aria-hidden="true">
+          <appIcons.profile.current size={18} strokeWidth={2.25} />
+        </span>
         <div className={styles.copyColumn}>
           <div className={styles.eyebrow}>Profile</div>
           <div className={styles.titleRow}>
@@ -36,6 +39,7 @@ export default function ProfileStickySummary({
             <div className={styles.workspaceSummaryText}>{workspaceDescription}</div>
           ) : null}
         </div>
+        <span className={styles.statusPill}>{statusText}</span>
       </div>
 
       <div className={compact ? styles.compactSummaryGrid : styles.summaryGrid}>

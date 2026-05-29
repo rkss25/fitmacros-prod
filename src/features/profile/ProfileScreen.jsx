@@ -519,9 +519,7 @@ export default function ProfileScreen({ mode = 'update' }) {
     <section className={screenStyles.pageNoTop}>
       <div className={screenStyles.sections}>
         {useCompactSummaryLayout ? (
-          <Card variant="subtle" className={styles.compactSummaryCard} padding="10px">
-            {summaryNode}
-          </Card>
+          <div className={styles.compactSummaryCard}>{summaryNode}</div>
         ) : (
           <div className={[screenStyles.stickyRegion, screenStyles.stickyRegionOffsetTight].join(' ')}>
             <div className={screenStyles.stickyPanel}>{summaryNode}</div>

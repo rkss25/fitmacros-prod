@@ -8,17 +8,19 @@
 }
 
 .workspaceCard {
-  gap: 10px;
+  gap: 12px;
+  border-color: color-mix(in srgb, var(--divider) 84%, transparent);
+  background: var(--surface-elevated);
 }
 
 .workspaceBody {
   display: grid;
-  gap: 14px;
+  gap: 12px;
 }
 
 .sectionBlock {
   display: grid;
-  gap: var(--space-2);
+  gap: 12px;
 }
 
 .headerRow {
@@ -31,13 +33,13 @@
 
 .headerCopy {
   display: grid;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
   flex: 1;
 }
 
 .eyebrow {
-  font-size: var(--type-size-caption);
+  font-size: var(--type-size-eyebrow);
   line-height: var(--line-height-tight);
   font-weight: var(--type-weight-eyebrow);
   letter-spacing: 0.06em;
@@ -54,9 +56,9 @@
 
 .description {
   max-width: 680px;
-  font-size: var(--type-size-caption);
+  font-size: var(--type-size-section-description);
   line-height: var(--line-height-body);
-  font-weight: var(--font-weight-regular);
+  font-weight: var(--type-weight-section-description);
   color: var(--type-color-card-body);
 }
 
