@@ -11,7 +11,7 @@ import {
 import { buildCorrectionMemory, getCorrectionMemoryForPattern } from '../brainKernel/correctionMemory.js';
 import { getFirmnessBand, getPatternConfidenceSentence, getStrategicHarmonySentence } from '../brainKernel/confidenceScoring.js';
 import { selectRecommendationCandidates, unwrapSelectedCandidatePayloads } from '../recommendations/recommendationCandidates.js';
-import { buildInsightsWordingContext, joinInsightSentences } from './insightsWording.js';
+import { buildInsightsWordingContext, joinInsightSentences, normalizeInsightSentenceCase } from './insightsWording.js';
 
 function buildMacroSynthesisCard({ averages = {}, activeTarget = null, wordingContext = null } = {}) {
   const proteinTarget = Number(activeTarget?.proteinG || 0);
@@ -24,9 +24,9 @@ function buildMacroSynthesisCard({ averages = {}, activeTarget = null, wordingCo
   const fatGap = round(averages.fatG - fatTarget);
 
   const meaningful = [
-    Math.abs(proteinGap) >= 20 ? `protein ${proteinGap > 0 ? `is running about ${proteinGap}g high` : `is running about ${Math.abs(proteinGap)}g low`}` : null,
-    Math.abs(carbsGap) >= 25 ? `carbs ${carbsGap > 0 ? `are about ${carbsGap}g high` : `are about ${Math.abs(carbsGap)}g low`}` : null,
-    Math.abs(fatGap) >= 10 ? `fat ${fatGap > 0 ? `is about ${fatGap}g high` : `is about ${Math.abs(fatGap)}g low`}` : null,
+    Math.abs(proteinGap) >= 20 ? `Protein ${proteinGap > 0 ? `is running about ${proteinGap}g high` : `is running about ${Math.abs(proteinGap)}g low`}` : null,
+    Math.abs(carbsGap) >= 25 ? `Carbs ${carbsGap > 0 ? `are about ${carbsGap}g high` : `are about ${Math.abs(carbsGap)}g low`}` : null,
+    Math.abs(fatGap) >= 10 ? `Fat ${fatGap > 0 ? `is about ${fatGap}g high` : `is about ${Math.abs(fatGap)}g low`}` : null,
   ].filter(Boolean);
 
   if (!meaningful.length) return null;
@@ -333,6 +333,15 @@ function toInsightCandidate(card = {}) {
   };
 }
 
+
+function normalizeInsightCardCopy(card = {}) {
+  if (!card || typeof card !== 'object') return card;
+  return {
+    ...card,
+    description: card.description ? normalizeInsightSentenceCase(card.description) : card.description,
+  };
+}
+
 function rankInsightCards(cards = []) {
   const filtered = cards
     .filter(Boolean)
@@ -353,7 +362,9 @@ function rankInsightCards(cards = []) {
     { screen: 'insights', minPriorityScore: INSIGHTS_MIN_SCORE, maxItems: 6 }
   );
 
-  return unwrapSelectedCandidatePayloads(selectedCandidates).map(({ score, ...rest }) => rest);
+  return unwrapSelectedCandidatePayloads(selectedCandidates)
+    .map(({ score, ...rest }) => rest)
+    .map(normalizeInsightCardCopy);
 }
 
 

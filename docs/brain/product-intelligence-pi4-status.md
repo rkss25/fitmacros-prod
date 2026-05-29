@@ -86,3 +86,16 @@ Style ownership inventory remained informational only.
 PI-4 is complete enough to move to PI-5 after review.
 
 PI-5 should use the existing ProgramPhase context to interpret guidance differently for cut, maintenance, gain, and recomp. It should not add phase-aware behavior inside UI components. The change should remain in the engine and use the existing PI-1 context, PI-2 candidate selection, PI-3 wording discipline, and PI-4 surface presentation boundary.
+
+## Post-PI-4 wording quality fix
+
+After PI-4 review, the Insights analysis showed a copy-quality issue where one generated finding could begin with a lowercase macro name, for example `protein is...` at the start of a sentence.
+
+Fixed in the Insights brain layer by:
+
+- normalizing sentence starts in shared Insights wording helpers;
+- making macro synthesis wording sentence-cased at the source;
+- normalizing selected Insights card descriptions before they are returned from the shared candidate selector;
+- adding tests so Insights finding descriptions do not begin with lowercase sentence starts.
+
+This is a wording-quality correction only. It does not change UI layout, CSS, screen routing, Firebase, persistence, ProgramPhase semantics, or the PI-4 surface presentation contract.

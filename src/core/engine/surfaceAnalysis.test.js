@@ -555,6 +555,29 @@ describe('analyzeInsightsSurface', () => {
     expect(cards.find((card) => card.id === 'insights-pattern-clean')?.description).not.toMatch(/7 of 7 days|7 logged days|Mar 1–Mar 7/i);
   });
 
+  it('keeps Insights finding descriptions sentence-cased', () => {
+    const cards = analyzeInsightsSurface({
+      historyDays: [
+        buildDay('2026-03-01', { kcal: 1200, proteinG: 98, carbsG: 111, fatG: 51 }),
+        buildDay('2026-03-02', { kcal: 1380, proteinG: 98, carbsG: 111, fatG: 51 }),
+      ],
+      activeTarget: { kcal: 2165, proteinG: 154, carbsG: 277, fatG: 49, goal: 'cut' },
+      range: { startDate: '2026-03-01', endDate: '2026-03-02' },
+      engineOutput: { behavior: { loggingCoverage: { score: 100 } } },
+    });
+
+    const descriptions = cards
+      .filter((card) => !card.isSummary && card.description)
+      .map((card) => card.description);
+
+    expect(descriptions.length).toBeGreaterThan(0);
+    descriptions.forEach((description) => {
+      expect(description).not.toMatch(/^[a-z]/);
+      expect(description).not.toMatch(/\.\s+[a-z]/);
+    });
+    expect(cards.find((card) => card.id === 'insights-macro-balance')?.description).toMatch(/^Protein is/);
+  });
+
   it('uses cautious confidence wording when range coverage is low', () => {
     const cards = analyzeInsightsSurface({
       historyDays: [

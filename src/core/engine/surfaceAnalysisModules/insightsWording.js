@@ -114,12 +114,21 @@ export function buildInsightsWordingContext(rangeContext = {}) {
   };
 }
 
+
+export function normalizeInsightSentenceCase(value = '') {
+  return String(value || '')
+    .trim()
+    .replace(/(^|[.!?]\s+)([a-z])/g, (_match, prefix, letter) => `${prefix}${letter.toUpperCase()}`);
+}
+
 export function joinInsightSentences(...parts) {
-  return parts
+  const joined = parts
     .flat()
     .map((part) => String(part || '').trim())
     .filter(Boolean)
     .join(' ')
     .replace(/\s+/g, ' ')
     .trim();
+
+  return normalizeInsightSentenceCase(joined);
 }
