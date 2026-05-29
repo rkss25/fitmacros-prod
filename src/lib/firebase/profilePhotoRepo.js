@@ -1,4 +1,4 @@
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { storage } from './client';
 
 export function getProfilePhotoStoragePath(uid) {
@@ -43,4 +43,22 @@ export async function uploadProfilePhoto(uid, optimizedImageBlob) {
   });
 
   return storagePath;
+}
+
+export async function deleteProfilePhoto(uid) {
+  if (!uid) {
+    return false;
+  }
+
+  const storagePath = getProfilePhotoStoragePath(uid);
+
+  try {
+    await deleteObject(ref(storage, storagePath));
+    return true;
+  } catch (error) {
+    if (error?.code === 'storage/object-not-found') {
+      return true;
+    }
+    throw error;
+  }
 }

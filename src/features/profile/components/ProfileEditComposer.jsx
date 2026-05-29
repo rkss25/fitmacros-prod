@@ -1,9 +1,9 @@
 import BottomComposer from '../../../components/ui/BottomComposer';
-import Button from '../../../components/ui/Button';
 import ComposerActionBar from '../../../components/ui/ComposerActionBar';
 import ComposerSectionCard from '../../../components/ui/ComposerSectionCard';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
 import {
+  lockedFieldControlClassName,
   sharedSelectControlClassName,
   sharedTextEntryControlClassName,
 } from '../../../components/ui/sharedFieldStyles';
@@ -48,10 +48,12 @@ function SelectControl({ className = '', children, ...props }) {
 function ReadOnlyControl({ value = '' }) {
   return (
     <input
-      className={joinClassNames(sharedTextEntryControlClassName, mealComposerStyles.control)}
+      className={joinClassNames(lockedFieldControlClassName, mealComposerStyles.control)}
       value={value}
       readOnly
+      disabled
       aria-readonly="true"
+      tabIndex={-1}
     />
   );
 }
@@ -64,7 +66,6 @@ export function ProfileWorkspaceComposer({
   isBusy = false,
   onInfoFieldChange,
   onMacroFieldChange,
-  onUseRecommended,
   onClose,
   onSave,
 }) {
@@ -72,8 +73,8 @@ export function ProfileWorkspaceComposer({
     <BottomComposer
       open={open}
       onClose={onClose}
-      title="Edit profile"
-      subtitle="Update your profile and daily targets together."
+      title="Edit profile/targets"
+      subtitle="Update your personal details and daily targets together."
       width="460px"
       surface="card"
       showCloseButton={false}
@@ -183,6 +184,12 @@ export function ProfileWorkspaceComposer({
                 <ReadOnlyControl value={infoForm.currentWeightKg ? formatValueWithUnit(infoForm.currentWeightKg, 'kg') : ''} />
               </FieldBlock>
 
+              <FieldBlock label="TDEE">
+                <ReadOnlyControl value={derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : ''} />
+              </FieldBlock>
+            </div>
+
+            <div className={mealComposerStyles.twoColumn}>
               <FieldBlock label="Target weight">
                 <TextControl
                   type="number"
@@ -193,9 +200,7 @@ export function ProfileWorkspaceComposer({
                   id="target-weight"
                 />
               </FieldBlock>
-            </div>
 
-            <div className={mealComposerStyles.twoColumn}>
               <FieldBlock label="Goal">
                 <SelectControl
                   value={infoForm.goal}
@@ -209,24 +214,9 @@ export function ProfileWorkspaceComposer({
                   ))}
                 </SelectControl>
               </FieldBlock>
-
-              <FieldBlock label="TDEE">
-                <ReadOnlyControl value={derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : ''} />
-              </FieldBlock>
             </div>
 
             <div className={mealComposerStyles.twoColumn}>
-              <FieldBlock label="Calories">
-                <TextControl
-                  type="number"
-                  value={macroForm.kcal}
-                  onChange={(event) => onMacroFieldChange('kcal', event.target.value)}
-                  disabled={isBusy}
-                  name="target-calories"
-                  id="target-calories"
-                />
-              </FieldBlock>
-
               <FieldBlock label="Protein">
                 <TextControl
                   type="number"
@@ -237,9 +227,7 @@ export function ProfileWorkspaceComposer({
                   id="target-protein"
                 />
               </FieldBlock>
-            </div>
 
-            <div className={mealComposerStyles.twoColumn}>
               <FieldBlock label="Carbs">
                 <TextControl
                   type="number"
@@ -250,7 +238,9 @@ export function ProfileWorkspaceComposer({
                   id="target-carbs"
                 />
               </FieldBlock>
+            </div>
 
+            <div className={mealComposerStyles.twoColumn}>
               <FieldBlock label="Fat">
                 <TextControl
                   type="number"
@@ -261,19 +251,25 @@ export function ProfileWorkspaceComposer({
                   id="target-fat"
                 />
               </FieldBlock>
+
+              <FieldBlock label="Calories">
+                <TextControl
+                  type="number"
+                  value={macroForm.kcal}
+                  onChange={(event) => onMacroFieldChange('kcal', event.target.value)}
+                  disabled={isBusy}
+                  name="target-calories"
+                  id="target-calories"
+                />
+              </FieldBlock>
             </div>
           </ComposerSectionCard>
 
           <ComposerSectionCard compact className={mealComposerStyles.metaSectionCard}>
-            <div className={mealComposerStyles.metaRowGrid}>
-              <div className={mealComposerStyles.metaLeftCell}>
-                <Button variant="secondary" compact onClick={onUseRecommended} disabled={isBusy}>Use recommended</Button>
-              </div>
-              <div className={mealComposerStyles.metaRightCell}>
-                <span className={mealComposerStyles.recommendedText}>
-                  Recommended: {formatValueWithUnit(derived.recommendations.kcal, 'kcal')}
-                </span>
-              </div>
+            <div className={mealComposerStyles.metaLeftCell}>
+              <span className={mealComposerStyles.recommendedText}>
+                Recommended: {formatValueWithUnit(derived.recommendations.kcal, 'kcal')}
+              </span>
             </div>
           </ComposerSectionCard>
         </div>

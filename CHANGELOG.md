@@ -1,3 +1,22 @@
+## PROFILE-DESIGN-07 — avatar controls and profile composer cleanup
+**Date:** 2026-05-29  
+**Type:** UI correction / profile media and composer behavior
+
+### Changed
+- Moved the Profile camera action to the right side of the avatar instead of overlapping the avatar circle.
+- Removed visible border treatment from shared avatar frames in both Profile and More menu.
+- Kept the camera action plain by default, with a border/highlight only on hover or active/open state.
+- Added a Remove photo option to the profile photo menu, with quiet background clearing of the saved Firebase Storage profile photo reference.
+- Added Firebase Storage delete support for owner profile photos and updated storage rules to allow owner-only deletes.
+- Renamed the combined edit composer title to `Edit profile/targets`.
+- Removed the Use recommended action from the Profile/Targets composer and kept recommended kcal as left-aligned reference text.
+- Updated derived/reference composer fields to use the shared locked/read-only control behavior so they are disabled, unclickable, and visually darker.
+- Reordered target inputs in the composer to Protein, Carbs, Fat, then Calories.
+
+### Scope
+- Profile avatar controls, Profile/Targets composer cleanup, shared locked field styling, and profile photo storage delete support only.
+- No brain/PI logic, recommendations, ads, billing, analytics, routing, target math, or food logging behavior changes.
+
 ## PROFILE-DESIGN-06 — combined composer and quiet photo save
 **Date:** 2026-05-29  
 **Type:** UI correction / profile editing and media save behavior

@@ -7,7 +7,7 @@
   overflow: hidden;
   background: var(--surface-alt);
   color: var(--accent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--divider) 72%, transparent);
+  box-shadow: none;
 }
 
 .avatarImage {

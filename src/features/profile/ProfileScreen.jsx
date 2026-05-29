@@ -53,6 +53,7 @@ import { formatValueWithUnit } from '../../lib/utils/format';
 import { formatDisplayDate } from '../../lib/utils/date';
 import { optimizeProfileImage } from '../../lib/images/optimizeProfileImage';
 import {
+  deleteProfilePhoto,
   getProfilePhotoDownloadUrl,
   uploadProfilePhoto,
 } from '../../lib/firebase/profilePhotoRepo';
@@ -301,6 +302,41 @@ export default function ProfileScreen({ mode = 'update' }) {
       showFeedbackToast({
         variant: 'error',
         message: 'Unable to save your profile photo right now.',
+      });
+    } finally {
+      setProfilePhotoUploading(false);
+    }
+  }
+
+
+  async function handleRemoveProfilePhoto() {
+    if (!user?.uid) {
+      return;
+    }
+
+    clearFeedback();
+    const previousPhotoSrc = profilePhotoSrc;
+
+    if (localPhotoPreviewRef.current) {
+      URL.revokeObjectURL(localPhotoPreviewRef.current);
+      localPhotoPreviewRef.current = '';
+    }
+
+    setProfilePhotoSrc('');
+    setProfilePhotoUploading(true);
+
+    try {
+      await deleteProfilePhoto(user.uid);
+      const saved = await saveProfilePhoto(user.uid, '');
+
+      if (!saved) {
+        throw new Error('Profile photo remove failed.');
+      }
+    } catch {
+      setProfilePhotoSrc(previousPhotoSrc || '');
+      showFeedbackToast({
+        variant: 'error',
+        message: 'Unable to remove your profile photo right now.',
       });
     } finally {
       setProfilePhotoUploading(false);
@@ -747,8 +783,7 @@ export default function ProfileScreen({ mode = 'update' }) {
                 derived={derived}
                 isBusy={isBusy}
                 onFieldChange={updateMacroField}
-                onUseRecommended={applyRecommendedMacros}
-              />
+                />
             </div>
 
             <div className={styles.onboardingFooter}>{onboardingActions}</div>
@@ -788,8 +823,7 @@ export default function ProfileScreen({ mode = 'update' }) {
                   derived={derived}
                   isBusy={isBusy}
                   onFieldChange={updateMacroField}
-                  onUseRecommended={applyRecommendedMacros}
-                />
+                    />
               </div>
             </Card>
             <AdSlot placementKey="profileMain" />
@@ -808,6 +842,7 @@ export default function ProfileScreen({ mode = 'update' }) {
               isBusy={isBusy}
               onEditWorkspace={() => setActiveComposer('workspace')}
               onPhotoFileSelected={handleProfilePhotoSelected}
+          onRemovePhoto={handleRemoveProfilePhoto}
             />
 
             <ProfileWorkspaceComposer
@@ -818,7 +853,6 @@ export default function ProfileScreen({ mode = 'update' }) {
               isBusy={isBusy}
               onInfoFieldChange={updateInfoField}
               onMacroFieldChange={updateMacroField}
-              onUseRecommended={applyRecommendedMacros}
               onClose={handleCloseComposer}
               onSave={handleSaveProfileWorkspaceComposer}
             />

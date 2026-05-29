@@ -62,9 +62,15 @@
 
 .readOnlyControl {
   cursor: default;
-  background: var(--surface-alt);
-  border-color: var(--divider);
+  background: color-mix(in srgb, var(--surface-alt) 78%, var(--bg) 22%);
+  border-color: color-mix(in srgb, var(--divider) 64%, transparent);
   box-shadow: none;
+  opacity: 1;
   -webkit-text-fill-color: var(--form-type-muted-color);
   color: var(--form-type-muted-color);
+}
+
+.readOnlyControl:disabled {
+  cursor: default;
+  opacity: 1;
 }

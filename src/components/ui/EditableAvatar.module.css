@@ -5,12 +5,14 @@
 }
 
 .avatarShell {
-  --user-avatar-size: 112px;
+  --user-avatar-size: 118px;
   position: relative;
-  width: var(--user-avatar-size);
+  width: calc(var(--user-avatar-size) + 34px);
   height: var(--user-avatar-size);
   display: grid;
   place-items: center;
+  padding-right: 34px;
+  box-sizing: content-box;
 }
 
 .avatarFrame {
@@ -18,30 +20,19 @@
   height: var(--user-avatar-size);
 }
 
-.uploadingOverlay {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--bg) 62%, transparent);
-  color: var(--text);
-  font-size: 11px;
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-bold);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-}
-
 .cameraButton {
   position: absolute;
   --icon-button-size: 30px;
-  --icon-button-color: var(--accent);
-  right: 1px;
-  bottom: 1px;
+  --icon-button-color: var(--text-secondary);
+  --icon-button-hover-color: var(--text-primary);
+  --icon-button-surface-background: transparent;
+  --icon-button-hover-background: transparent;
+  --icon-button-pressed-background: transparent;
+  --icon-button-highlight-color: color-mix(in srgb, var(--text-secondary) 64%, transparent);
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 3;
-  box-shadow: 0 0 0 3px var(--surface-elevated);
 }
 
 .fileInput {

@@ -19,6 +19,7 @@ export default function EditableAvatar({
   disabled = false,
   uploading = false,
   onFileSelected,
+  onRemovePhoto,
 }) {
   const libraryInputRef = useRef(null);
   const cameraInputRef = useRef(null);
@@ -92,7 +93,7 @@ export default function EditableAvatar({
   }
 
   function openPhotoMenu() {
-    if (disabled || uploading) {
+    if (disabled) {
       return;
     }
 
@@ -115,6 +116,11 @@ export default function EditableAvatar({
   function takePhoto() {
     setMenuOpen(false);
     setCameraOpen(true);
+  }
+
+  function removePhoto() {
+    setMenuOpen(false);
+    onRemovePhoto?.();
   }
 
   async function captureCameraPhoto() {
@@ -148,7 +154,7 @@ export default function EditableAvatar({
     onFileSelected?.(file);
   }
 
-  const menuItems = (mobileMenu
+  const baseMenuItems = mobileMenu
     ? [
         { key: 'camera', label: 'Take photo', icon: CameraIcon, onSelect: takePhoto },
         { key: 'library', label: 'Choose photo', icon: appIcons.profile.image, onSelect: choosePhoto },
@@ -156,8 +162,14 @@ export default function EditableAvatar({
     : [
         { key: 'library', label: 'Choose photo', icon: appIcons.profile.image, onSelect: choosePhoto },
         { key: 'camera', label: 'Take photo', icon: CameraIcon, onSelect: takePhoto },
+      ];
+
+  const menuItems = typeof onRemovePhoto === 'function' && imageSrc
+    ? [
+        ...baseMenuItems,
+        { key: 'remove', label: 'Remove photo', icon: appIcons.actions.delete, tone: 'danger', onSelect: removePhoto },
       ]
-  );
+    : baseMenuItems;
 
   return (
     <div className={styles.avatarEditor}>
@@ -169,15 +181,13 @@ export default function EditableAvatar({
           className={styles.avatarFrame}
           iconSize={46}
         />
-        {uploading ? <span className={styles.uploadingOverlay}>Saving…</span> : null}
-
         <ActionMenu
           open={menuOpen}
           onOpenChange={setMenuOpen}
           items={menuItems}
           panelWidth={188}
           triggerTitle="Edit profile photo"
-          disabled={disabled || uploading}
+          disabled={disabled}
           renderTrigger={({ open, toggle, title }) => (
             <IconButton
               icon={CameraIcon}
@@ -188,7 +198,7 @@ export default function EditableAvatar({
                 }
                 openPhotoMenu();
               }}
-              disabled={disabled || uploading}
+              disabled={disabled}
               active={open}
               title={title}
               aria-label={title}
@@ -241,7 +251,7 @@ export default function EditableAvatar({
         type="file"
         accept="image/*"
         onChange={handleFileInputChange}
-        disabled={disabled || uploading}
+        disabled={disabled}
       />
       <input
         ref={cameraInputRef}
@@ -250,7 +260,7 @@ export default function EditableAvatar({
         accept="image/*"
         capture="user"
         onChange={handleFileInputChange}
-        disabled={disabled || uploading}
+        disabled={disabled}
       />
     </div>
   );
