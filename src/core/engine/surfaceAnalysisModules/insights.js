@@ -11,8 +11,9 @@ import {
 import { buildCorrectionMemory, getCorrectionMemoryForPattern } from '../brainKernel/correctionMemory.js';
 import { getFirmnessBand, getPatternConfidenceSentence, getStrategicHarmonySentence } from '../brainKernel/confidenceScoring.js';
 import { selectRecommendationCandidates, unwrapSelectedCandidatePayloads } from '../recommendations/recommendationCandidates.js';
+import { buildInsightsWordingContext, joinInsightSentences } from './insightsWording.js';
 
-function buildMacroSynthesisCard({ averages = {}, activeTarget = null } = {}) {
+function buildMacroSynthesisCard({ averages = {}, activeTarget = null, wordingContext = null } = {}) {
   const proteinTarget = Number(activeTarget?.proteinG || 0);
   const carbsTarget = Number(activeTarget?.carbsG || 0);
   const fatTarget = Number(activeTarget?.fatG || 0);
@@ -34,7 +35,11 @@ function buildMacroSynthesisCard({ averages = {}, activeTarget = null } = {}) {
   return {
     id: 'insights-macro-balance',
     title: meaningful.length > 1 ? 'Macro balance is not landing evenly' : 'Macro balance has one clear pressure point',
-    description: `Across this range, ${meaningful.join(', and ')}, which is shaping how sustainable the target feels in practice.`,
+    description: joinInsightSentences(
+      `${wordingContext?.rangeLabel || 'This range'}: ${meaningful.join(', and ')}, which is shaping how sustainable the target feels in practice.`,
+      wordingContext?.shouldMentionConfidence ? wordingContext.confidenceSentence : ''
+    ),
+    confidence: wordingContext?.confidence || 'medium',
     tone,
     score: 85,
   };
@@ -63,6 +68,9 @@ function buildAdaptiveCard(engineOutput = null, calorieContext = {}) {
   const avgProtein = Number(calorieContext.avgProtein || 0);
   const targetProtein = Number(calorieContext.targetProtein || 0);
   const tdee = Number(calorieContext.tdee || 0);
+  const wordingContext = calorieContext.wordingContext || null;
+  const rangeLead = wordingContext?.rangeLabel || (loggedDays.length >= 14 ? `${Math.round(loggedDays.length / 7)} weeks` : `${loggedDays.length} days`);
+  const evidenceSentence = wordingContext?.evidenceSentence || "";
 
   // Suppress types that are about alignment with the system recommendation
   const alignmentJudgmentTypes = new Set([
@@ -88,14 +96,14 @@ function buildAdaptiveCard(engineOutput = null, calorieContext = {}) {
     const proteinNote = proteinAdequate
       ? 'Protein intake is high enough to support muscle preservation.'
       : `Protein is averaging ${avgProtein} g against a ${targetProtein} g target — closing that gap would better protect lean mass.`;
-    const weeksText = loggedDays.length >= 14 ? `${Math.round(loggedDays.length / 7)} weeks` : `${loggedDays.length} days`;
+    const weeksText = rangeLead;
     const targetNote = targetKcal ? ` Target is ${targetKcal} kcal (${goal === 'cut' ? 'cut' : goal === 'gain' ? 'gain' : 'maintenance'}).` : '';
 
     if (inDeficit) {
       return {
         id: 'insights-adaptive-outlook',
-        title: `Based on ${weeksText} of data, you are in an avg deficit of ${realDeficit} kcal — estimated loss ~${weeklyKgChange.toFixed(2)} kg/week`,
-        description: `TDEE is ${tdee} kcal and average intake is ${avgCalories} kcal, putting you in a daily deficit of about ${realDeficit} kcal.${targetNote} ${proteinNote}`,
+        title: `${weeksText}: avg deficit is ${realDeficit} kcal — estimated loss ~${weeklyKgChange.toFixed(2)} kg/week`,
+        description: joinInsightSentences(evidenceSentence, `TDEE is ${tdee} kcal and average intake is ${avgCalories} kcal, putting you in a daily deficit of about ${realDeficit} kcal.${targetNote} ${proteinNote}`),
         tone: goal === 'cut' ? 'positive' : 'info',
         score: 86,
       };
@@ -104,8 +112,8 @@ function buildAdaptiveCard(engineOutput = null, calorieContext = {}) {
     if (inSurplus) {
       return {
         id: 'insights-adaptive-outlook',
-        title: `Based on ${weeksText} of data, you are in an avg surplus of ${Math.abs(realDeficit)} kcal — estimated gain ~${weeklyKgChange.toFixed(2)} kg/week`,
-        description: `TDEE is ${tdee} kcal and average intake is ${avgCalories} kcal, putting you in a daily surplus of about ${Math.abs(realDeficit)} kcal.${targetNote} ${proteinNote}`,
+        title: `${weeksText}: avg surplus is ${Math.abs(realDeficit)} kcal — estimated gain ~${weeklyKgChange.toFixed(2)} kg/week`,
+        description: joinInsightSentences(evidenceSentence, `TDEE is ${tdee} kcal and average intake is ${avgCalories} kcal, putting you in a daily surplus of about ${Math.abs(realDeficit)} kcal.${targetNote} ${proteinNote}`),
         tone: goal === 'gain' ? 'positive' : 'warning',
         score: 86,
       };
@@ -114,8 +122,8 @@ function buildAdaptiveCard(engineOutput = null, calorieContext = {}) {
     // Near maintenance
     return {
       id: 'insights-adaptive-outlook',
-      title: `Based on ${weeksText} of data, intake is landing close to TDEE — weight should be stable`,
-      description: `TDEE is ${tdee} kcal and average intake is ${avgCalories} kcal — the gap is small enough that weight should be relatively stable week to week.${targetNote} ${proteinNote}`,
+      title: `${weeksText}: intake is landing close to TDEE`,
+      description: joinInsightSentences(evidenceSentence, `TDEE is ${tdee} kcal and average intake is ${avgCalories} kcal — the gap is small enough that weight should be relatively stable week to week.${targetNote} ${proteinNote}`),
       tone: goal === 'maintain' ? 'positive' : 'info',
       score: 75,
     };
@@ -129,12 +137,12 @@ function buildAdaptiveCard(engineOutput = null, calorieContext = {}) {
     // If we have calorie data but no TDEE, still try target-based fallback
     if (hasCalorieData && targetKcal > 0) {
       const gapVsTarget = round(avgCalories - targetKcal);
-      const weeksText = loggedDays.length >= 14 ? `${Math.round(loggedDays.length / 7)} weeks` : `${loggedDays.length} days`;
+      const weeksText = rangeLead;
       if (Math.abs(gapVsTarget) >= 50) {
         return {
           id: 'insights-adaptive-outlook',
-          title: `Based on ${weeksText} of data, average intake is ${Math.abs(gapVsTarget)} kcal ${gapVsTarget > 0 ? 'above' : 'below'} target`,
-          description: `Average intake is ${avgCalories} kcal against the ${targetKcal} kcal target. Complete your profile to unlock TDEE-based weight change estimates.`,
+          title: `${weeksText}: average intake is ${Math.abs(gapVsTarget)} kcal ${gapVsTarget > 0 ? 'above' : 'below'} target`,
+          description: joinInsightSentences(evidenceSentence, `Average intake is ${avgCalories} kcal against the ${targetKcal} kcal target. Complete your profile to unlock TDEE-based weight change estimates.`),
           tone: gapVsTarget > 0 ? 'warning' : 'info',
           score: 60,
         };
@@ -142,8 +150,8 @@ function buildAdaptiveCard(engineOutput = null, calorieContext = {}) {
     }
     return {
       id: 'insights-adaptive-outlook',
-      title: 'Adaptive read is still building',
-      description: 'Log consistently for a few more days to unlock a meaningful read of how your execution is tracking against your active target.',
+      title: `${rangeLead}: adaptive read is still building`,
+      description: joinInsightSentences(evidenceSentence, 'Log consistently for a few more days to unlock a meaningful read of how your execution is tracking against your active target.'),
       tone: 'info',
       score: 40,
     };
@@ -203,7 +211,7 @@ function buildAdaptiveCard(engineOutput = null, calorieContext = {}) {
     return {
       id: 'insights-adaptive-outlook',
       title: 'Execution is tracking well against the active target',
-      description: `Logging coverage and adherence quality are strong enough to trust the pattern. The active target looks viable based on how the last period actually played out.`,
+      description: joinInsightSentences(evidenceSentence, `Logging coverage and adherence quality are strong enough to trust the pattern. The active target looks viable based on how this range actually played out.`),
       tone: 'positive',
       score: 65,
     };
@@ -213,7 +221,7 @@ function buildAdaptiveCard(engineOutput = null, calorieContext = {}) {
     return {
       id: 'insights-adaptive-outlook',
       title: 'More consistent logging would sharpen the read',
-      description: `The trend is readable but the confidence is limited by logging gaps. A few more fully-logged days would give a much cleaner picture of how execution is tracking against the target.`,
+      description: joinInsightSentences(evidenceSentence, `The trend is readable but the confidence is limited by logging gaps. A few more fully-logged days would give a much cleaner picture of how execution is tracking against the target.`),
       tone: 'info',
       score: 58,
     };
@@ -254,7 +262,7 @@ function buildAdaptiveCard(engineOutput = null, calorieContext = {}) {
     return {
       id: 'insights-adaptive-outlook',
       title: 'Logging gaps are limiting what can be learned',
-      description: `Only ${loggingCoverage}% of days were logged in this range. The pattern is hard to trust with that much missing — a few more consistently logged days would sharpen the read significantly.`,
+      description: joinInsightSentences(evidenceSentence, `Only ${loggingCoverage}% of days were logged in this range. The pattern is hard to trust with that much missing — a few more consistently logged days would sharpen the read significantly.`),
       tone: 'info',
       score: 58,
     };
@@ -418,6 +426,7 @@ export function analyzeInsightsSurface({
   });
   const rangeDays = rangeContext.days;
   const loggedDays = rangeContext.loggedDaySummaries;
+  const wordingContext = buildInsightsWordingContext(rangeContext);
   if (!loggedDays.length) {
     return [];
   }
@@ -447,7 +456,7 @@ export function analyzeInsightsSurface({
     cards.push({
       id: 'insights-pattern-clean',
       title: 'The pattern is landing cleanly',
-      description: `Average intake is ${avgCalories} kcal against a ${targetKcal} kcal target, day-to-day swing is about ${calorieStdDev} kcal, and ${loggedDays.length} of ${rangeDays.length} days were logged. There is no major pattern problem here — the main opportunity is just keeping the consistency running.`,
+      description: joinInsightSentences(wordingContext.evidenceSentence, `Average intake is ${avgCalories} kcal against a ${targetKcal} kcal target, and day-to-day swing is about ${calorieStdDev} kcal. There is no major pattern problem here — the main opportunity is just keeping the consistency running.`),
       tone: 'positive',
       score: 92,
     });
@@ -461,12 +470,14 @@ export function analyzeInsightsSurface({
             : calorieGap > 0
               ? 'Calories are averaging above the active target'
               : 'Calories are averaging below the active target',
-        description:
+        description: joinInsightSentences(
+          wordingContext.shouldMentionConfidence ? wordingContext.evidenceSentence : wordingContext.conciseEvidence,
           caloriesOnTarget
             ? `Average intake is ${avgCalories} kcal against a ${targetKcal} kcal target. The main opportunity now is reducing day-to-day swings rather than changing the target itself.`
             : calorieGap > 0
-              ? `Average intake is ${avgCalories} kcal, about +${calorieGap} kcal over target. This is a pattern issue, not a one-off spike.`
-              : `Average intake is ${avgCalories} kcal, about ${calorieGap} kcal versus target. This may be fine for the phase, but it still needs to feel sustainable in real life.`,
+              ? `Average intake is ${avgCalories} kcal, about +${calorieGap} kcal over target. This is a pattern issue across the selected range, not a one-off spike.`
+              : `Average intake is ${avgCalories} kcal, about ${calorieGap} kcal versus target. This may be fine for the phase, but it still needs to feel sustainable in real life.`
+        ),
         tone: caloriesOnTarget ? 'positive' : calorieGap > 0 ? 'warning' : 'info',
         score: caloriesOnTarget ? 90 : 88,
       });
@@ -482,10 +493,10 @@ export function analyzeInsightsSurface({
             : 'The pattern is readable, but confidence is softer',
       description:
         calorieStdDev >= 350
-          ? `Daily swing is about ${calorieStdDev} kcal, so the average is being held together by higher and lower days cancelling each other out.`
+          ? joinInsightSentences(wordingContext.conciseEvidence, `Daily swing is about ${calorieStdDev} kcal, so the average is being held together by higher and lower days cancelling each other out.`)
           : loggingCoverage >= 85
-            ? `${loggedDays.length} of ${rangeDays.length} days were logged, and day-to-day swing is about ${calorieStdDev} kcal. That makes the main trend reliable enough to act on.`
-            : `${loggedDays.length} of ${rangeDays.length} days were logged in this range. The pattern can still be read, but confidence is lower because too many days are missing.`,
+            ? joinInsightSentences(wordingContext.conciseEvidence, `Day-to-day swing is about ${calorieStdDev} kcal. That makes the main trend reliable enough to act on.`)
+            : joinInsightSentences(wordingContext.evidenceSentence, `The pattern can still be read, but confidence is lower because too many days are missing.`),
       tone: calorieStdDev >= 350 ? 'warning' : loggingCoverage >= 85 ? 'positive' : 'info',
       score: calorieStdDev >= 350 ? 84 : 80,
     });
@@ -495,7 +506,7 @@ export function analyzeInsightsSurface({
     cards.push({
       id: 'insights-weekend-pattern',
       title: 'Weekends are carrying most of the weekly drift',
-      description: `Weekend intake is averaging about ${weekendGap} kcal above weekdays. The weekly pattern is probably breaking there more than on normal weekdays.`,
+      description: joinInsightSentences(wordingContext.conciseEvidence, `Weekend intake is averaging about ${weekendGap} kcal above weekdays. The weekly pattern is probably breaking there more than on normal weekdays.`),
       tone: 'warning',
       score: 83,
     });
@@ -512,13 +523,13 @@ export function analyzeInsightsSurface({
     const firmnessBand = getFirmnessBand({ recurringPattern: recurringPatternCard, correctionMemory });
     const confidenceSentence = getPatternConfidenceSentence({ firmnessBand, recurringPattern: recurringPatternCard, correctionMemory });
     const harmonySentence = getStrategicHarmonySentence({ firmnessBand });
-    const extras = [correctionMemory?.note, confidenceSentence, harmonySentence].filter(Boolean).join(' ');
+    const extras = [wordingContext.conciseEvidence, correctionMemory?.note, confidenceSentence, harmonySentence].filter(Boolean).join(' ');
     cards.push(extras
       ? { ...recurringPatternCard, description: `${recurringPatternCard.description} ${extras}` }
       : recurringPatternCard);
   }
 
-  const macroSynthesis = buildMacroSynthesisCard({ averages, activeTarget: averageTarget });
+  const macroSynthesis = buildMacroSynthesisCard({ averages, activeTarget: averageTarget, wordingContext });
   if (macroSynthesis) {
     cards.push(macroSynthesis);
   }
@@ -536,9 +547,12 @@ export function analyzeInsightsSurface({
     cards.push({
       id: 'insights-protein-adherence',
       title: proteinGap > 0 ? 'Protein is consistently running high' : 'Protein is consistently running short',
-      description: proteinGap > 0
-        ? `Average protein is ${avgProtein} g against a ${targetProtein} g target (+${proteinGap} g). Hit the target on ${proteinHitDays} of ${loggedDays.length} logged days. This may be fine if intentional, but it is pulling calories away from other macros.`
-        : `Average protein is ${avgProtein} g against a ${targetProtein} g target (${proteinGap} g). Hit the target on ${proteinHitDays} of ${loggedDays.length} logged days. Consistently missing protein undermines the quality of the calorie pattern.`,
+      description: joinInsightSentences(
+        wordingContext.shouldMentionConfidence ? wordingContext.evidenceSentence : wordingContext.conciseEvidence,
+        proteinGap > 0
+          ? `Average protein is ${avgProtein} g against a ${targetProtein} g target (+${proteinGap} g). Hit the target on ${proteinHitDays} of ${loggedDays.length} logged days. This may be fine if intentional, but it is pulling calories away from other macros.`
+          : `Average protein is ${avgProtein} g against a ${targetProtein} g target (${proteinGap} g). Hit the target on ${proteinHitDays} of ${loggedDays.length} logged days. Consistently missing protein undermines the quality of the calorie pattern.`
+      ),
       tone: proteinGap > 0 ? 'info' : 'warning',
       score: 78,
     });
@@ -551,14 +565,14 @@ export function analyzeInsightsSurface({
       cards.push({
         id: 'insights-logging-consistency',
         title: 'Less than half the days in this range were logged',
-        description: `${loggedDays.length} of ${rangeDays.length} days had entries. The averages are based only on logged days, which may paint an incomplete picture if the unlogged days had different eating patterns.`,
+        description: joinInsightSentences(wordingContext.evidenceSentence, `The averages are based only on logged days, which may paint an incomplete picture if the unlogged days had different eating patterns.`),
         tone: 'warning',
         score: 76,
       });
     }
   }
 
-  cards.push(buildAdaptiveCard(engineOutput, { avgCalories, targetKcal, calorieGap, loggedDays, avgProtein: round(averages.proteinG), targetProtein: Number(averageTarget?.proteinG || 0), goal: activeTarget?.goal, tdee: Number(engineOutput?.physiology?.tdee || 0) }));
+  cards.push(buildAdaptiveCard(engineOutput, { avgCalories, targetKcal, calorieGap, loggedDays, avgProtein: round(averages.proteinG), targetProtein: Number(averageTarget?.proteinG || 0), goal: activeTarget?.goal, tdee: Number(engineOutput?.physiology?.tdee || 0), wordingContext }));
 
   const ranked = rankInsightCards(cards);
 
@@ -581,25 +595,26 @@ function buildInsightsHeaderTitle({ ranked = [], calorieGap = 0, caloriesOnTarge
   const count = ranked.length;
   const hasWarning = ranked.some((c) => c.tone === 'warning');
   const allPositive = ranked.every((c) => c.tone === 'positive');
-  const dayCount = Number(rangeContext?.loggedDays || loggedDays.length);
+  const wordingContext = buildInsightsWordingContext(rangeContext || { loggedDays: loggedDays.length, totalDays: rangeDays.length });
+  const prefix = wordingContext.headerPrefix;
 
   if (allPositive && count > 0) {
-    return `${dayCount} days analysed — the pattern is on track`;
+    return `${prefix} — the pattern is on track`;
   }
 
   const recurringPattern = ranked.find((c) => c.id === 'insights-recurring-pattern');
   if (recurringPattern) {
-    return `${dayCount} days analysed — ${getRecurringPatternHeaderLabel(recurringPattern)}`;
+    return `${prefix} — ${getRecurringPatternHeaderLabel(recurringPattern)}`;
   }
 
   if (hasWarning && !caloriesOnTarget && calorieGap > 0) {
     const goalLabel = goal === 'cut' ? 'cut' : goal === 'gain' ? 'gain' : 'target';
-    return `${dayCount} days analysed — calorie drift is the main pressure on the ${goalLabel}`;
+    return `${prefix} — calorie drift is the main pressure on the ${goalLabel}`;
   }
 
   if (hasWarning) {
-    return `${dayCount} days analysed — ${count} finding${count !== 1 ? 's' : ''} worth reviewing`;
+    return `${prefix} — ${count} finding${count !== 1 ? 's' : ''} worth reviewing`;
   }
 
-  return `${dayCount} days analysed across this range`;
+  return `${prefix} — no major pattern conflict`;
 }

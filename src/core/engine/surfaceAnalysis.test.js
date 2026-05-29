@@ -531,6 +531,45 @@ describe('analyzeInsightsSurface', () => {
     expect(cards[0].title).toMatch(/2 days analysed/i);
   });
 
+
+
+  it('grounds Insights header and detail wording in the exact analyzed range', () => {
+    const cards = analyzeInsightsSurface({
+      historyDays: [
+        buildDay('2026-03-01', { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70 }),
+        buildDay('2026-03-02', { kcal: 2195, proteinG: 161, carbsG: 218, fatG: 69 }),
+        buildDay('2026-03-03', { kcal: 2205, proteinG: 160, carbsG: 221, fatG: 71 }),
+        buildDay('2026-03-04', { kcal: 2200, proteinG: 159, carbsG: 219, fatG: 70 }),
+        buildDay('2026-03-05', { kcal: 2198, proteinG: 162, carbsG: 220, fatG: 70 }),
+        buildDay('2026-03-06', { kcal: 2202, proteinG: 160, carbsG: 222, fatG: 71 }),
+        buildDay('2026-03-07', { kcal: 2200, proteinG: 161, carbsG: 219, fatG: 70 }),
+      ],
+      activeTarget: { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70, goal: 'maintain' },
+      range: { startDate: '2026-03-01', endDate: '2026-03-07' },
+      engineOutput: { behavior: { loggingCoverage: { score: 100 } } },
+    });
+
+    expect(cards[0].title).toMatch(/Mar 1–Mar 7 · 7 days analysed/i);
+    expect(cards[0].title).not.toMatch(/lately|recent period/i);
+    expect(cards.find((card) => card.id === 'insights-pattern-clean')?.description).toMatch(/Mar 1–Mar 7: 7 of 7 days were logged/i);
+  });
+
+  it('uses cautious confidence wording when range coverage is low', () => {
+    const cards = analyzeInsightsSurface({
+      historyDays: [
+        buildDay('2026-03-02', { kcal: 2300, proteinG: 120, carbsG: 260, fatG: 70 }),
+        buildDay('2026-03-06', { kcal: 2500, proteinG: 125, carbsG: 280, fatG: 78 }),
+        buildDay('2026-03-08', { kcal: 2400, proteinG: 118, carbsG: 270, fatG: 76 }),
+      ],
+      activeTarget: { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70, goal: 'maintain' },
+      range: { startDate: '2026-03-01', endDate: '2026-03-10' },
+      engineOutput: { behavior: { loggingCoverage: { score: 33 } } },
+    });
+
+    expect(cards[0].title).toMatch(/Mar 2–Mar 10 · 3 days analysed, 6 missing days/i);
+    expect(cards.some((card) => /Confidence is low|early signal rather than a firm pattern/i.test(card.description || ''))).toBe(true);
+  });
+
   it('suppresses the weak adaptive card when all other findings score well', () => {
     // Days with clear calorie over-target pattern and high variance — strong findings
     const historyDays = [
