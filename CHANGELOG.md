@@ -1,18 +1,3 @@
-## UI-MINOR-FIXES-01 — More menu, food row, Today hero, and Profile polish
-**Date:** 2026-05-29  
-**Type:** Shared UI / profile refinement
-
-### Changed
-- Made the More menu Accent controls accessible across viewport sizes by showing all accent options on larger panels and retaining horizontal overflow on narrow panels.
-- Replaced the More menu profile image with a generic app avatar icon so the menu no longer depends on the Google profile photo.
-- Updated Today hero Eaten and Burned icons to use the active accent token instead of the calories macro color.
-- Expanded the shared food-entry details trigger so the food icon and food name open the details popup from the icon-aligned anchor across all screens using `FoodEntryRow`.
-- Began Profile screen visual refinement using the existing shared card, form, button, and token systems; migrated the Profile action row out of inline styles.
-
-### Scope
-- UI behavior and visual polish only.
-- No brain/intelligence changes, Firebase schema changes, persistence changes, routing changes, billing changes, ads changes, analytics changes, or ProgramPhase changes.
-
 ## P3.1-STABILIZATION-01 — validate and harden ProgramPhase foundation
 **Date:** 2026-05-28  
 **Type:** Data model hardening / validation coverage

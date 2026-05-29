@@ -107,6 +107,7 @@ export default function MoreOverlay() {
     savedProfile?.preferredName,
   ]);
 
+  const avatarUrl = String(savedProfile?.photoURL || profileRecord?.photoURL || user?.photoURL || '').trim();
   const initials = getInitials(profileName || 'fitmacros');
   const greeting = profileName ? `Hi ${profileName}!` : 'Hi!';
 
@@ -307,8 +308,7 @@ export default function MoreOverlay() {
             onClick={() => navigateToTab('profile')}
           >
             <span className={styles.avatar} aria-hidden="true">
-              <appIcons.profile.current size={18} strokeWidth={2.2} aria-hidden="true" />
-              <span className={styles.avatarInitials}>{initials}</span>
+              {avatarUrl ? <img src={avatarUrl} alt="" /> : <span>{initials}</span>}
             </span>
             <span className={styles.profileCopy}>
               <span className={styles.profileName}>{greeting}</span>
@@ -361,7 +361,7 @@ export default function MoreOverlay() {
                 );
               })}
             </PreferenceMenuRow>
-            <PreferenceMenuRow icon={<appIcons.more.accent {...rowIconProps} />} label="Accent" valueRef={accentOptionsRef} controlsClassName={styles.accentControls}>
+            <PreferenceMenuRow icon={<appIcons.more.accent {...rowIconProps} />} label="Accent" valueRef={accentOptionsRef}>
               {accentOptions.map((option) => {
                 const selected = accent === option.key;
 
@@ -420,12 +420,12 @@ function MenuRow({ icon, label, onClick, premium = false, danger = false }) {
   );
 }
 
-function PreferenceMenuRow({ icon, label, children, valueRef = null, controlsClassName = '' }) {
+function PreferenceMenuRow({ icon, label, children, valueRef = null }) {
   return (
     <div className={styles.preferenceMenuRow} aria-label={`${label} setting`}>
       <span className={styles.iconWrap}>{icon}</span>
       <span className={styles.preferenceMenuLabel}>{label}</span>
-      <div ref={valueRef} className={[styles.preferenceControls, controlsClassName].filter(Boolean).join(' ')}>{children}</div>
+      <div ref={valueRef} className={styles.preferenceControls}>{children}</div>
     </div>
   );
 }

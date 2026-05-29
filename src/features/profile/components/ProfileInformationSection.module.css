@@ -1,10 +1,6 @@
 .embeddedSection {
   display: grid;
   gap: 10px;
-  padding: 10px;
-  border-radius: var(--radius-md);
-  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
-  background: color-mix(in srgb, var(--surface) 95%, transparent);
 }
 
 .embeddedHeader {
@@ -23,10 +19,10 @@
 }
 
 .embeddedEyebrow {
-  color: var(--type-color-eyebrow);
-  font-size: var(--type-size-eyebrow);
+  color: var(--text-muted-ui);
+  font-size: var(--type-size-caption);
   line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-eyebrow);
+  font-weight: var(--font-weight-bold);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -35,7 +31,7 @@
   color: var(--type-color-card-title);
   font-size: var(--type-size-title-sm);
   line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-section-title);
+  font-weight: var(--font-weight-semibold);
 }
 
 .embeddedActions {

@@ -1,36 +1,21 @@
 .stickyWrap {
   display: grid;
-  gap: 10px;
-  padding: 12px;
-  border-radius: var(--radius-app-card, var(--radius-lg));
-  border: 1px solid color-mix(in srgb, var(--divider) 86%, transparent);
-  background: var(--surface-elevated);
-  box-shadow: var(--shadow-sm);
+  gap: 8px;
 }
 
 .headerRow {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
   align-items: flex-start;
-  gap: 10px;
-}
-
-.heroIcon {
-  width: 38px;
-  height: 38px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 13%, var(--surface-alt));
-  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
 }
 
 .copyColumn {
   display: grid;
   gap: 3px;
   min-width: 0;
+  flex: 1;
 }
 
 .eyebrow {
@@ -48,7 +33,7 @@
 }
 
 .title {
-  font-size: var(--type-size-title-sm);
+  font-size: var(--type-size-compact);
   line-height: var(--line-height-tight);
   font-weight: var(--type-weight-section-title);
   color: var(--type-color-section-title);
@@ -62,21 +47,6 @@
   font-size: var(--type-size-micro);
   line-height: 1.3;
   color: var(--text-muted);
-}
-
-.statusPill {
-  min-height: 24px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 9px;
-  border-radius: 999px;
-  color: var(--accent-strong, var(--accent));
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  font-size: var(--type-size-micro);
-  line-height: 1;
-  font-weight: var(--font-weight-semibold);
-  white-space: nowrap;
 }
 
 .workspaceSummaryText {
@@ -114,7 +84,7 @@
   min-height: 28px;
   padding: 0 10px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
+  border: 1px solid var(--divider);
   background: color-mix(in srgb, var(--surface) 94%, transparent);
   color: var(--text-muted);
 }
@@ -123,26 +93,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent);
+  color: var(--text-muted-ui);
 }
 
 .supportChipLabel {
   font-size: var(--type-size-micro);
   font-weight: 500;
   line-height: 1.2;
-}
-
-@media (max-width: 640px) {
-  .stickyWrap {
-    padding: 10px;
-  }
-
-  .headerRow {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .statusPill {
-    grid-column: 2;
-    justify-self: flex-start;
-  }
 }
