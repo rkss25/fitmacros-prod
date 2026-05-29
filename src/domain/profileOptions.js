@@ -18,6 +18,6 @@ export const activityOptions = [
 
 export const goalOptions = [
   { value: 'cut', label: formatGoalLabel('cut') },
-  { value: 'maintain', label: formatGoalLabel('maintain') },
   { value: 'gain', label: formatGoalLabel('gain') },
+  { value: 'maintain', label: formatGoalLabel('maintain') },
 ];

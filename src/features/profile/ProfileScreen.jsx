@@ -48,6 +48,7 @@ import {
   hasInformationChanges,
   hasMacroChanges,
 } from './lib/profileForm';
+import { inferGoalFromWeights } from './onboarding/utils';
 import { formatActivityLevelLabel } from '../../lib/utils/text';
 import { formatValueWithUnit } from '../../lib/utils/format';
 import { formatDisplayDate } from '../../lib/utils/date';
@@ -213,7 +214,15 @@ export default function ProfileScreen({ mode = 'update' }) {
   }
 
   function updateInfoField(key, value) {
-    setInfoForm((previous) => ({ ...previous, [key]: value }));
+    setInfoForm((previous) => {
+      const nextForm = { ...previous, [key]: value };
+
+      if (key === 'currentWeightKg' || key === 'targetWeightKg') {
+        nextForm.goal = inferGoalFromWeights(nextForm.currentWeightKg, nextForm.targetWeightKg);
+      }
+
+      return nextForm;
+    });
   }
 
   function updateMacroField(key, value) {
@@ -874,12 +883,12 @@ export default function ProfileScreen({ mode = 'update' }) {
 function getProfileGoalDisplayLabel(value = '') {
   const normalized = String(value || '').trim().toLowerCase();
   if (normalized === 'cut' || normalized === 'lose') {
-    return 'Lose';
+    return 'Lose Weight';
   }
   if (normalized === 'gain' || normalized === 'bulk') {
-    return 'Gain';
+    return 'Gain Weight';
   }
-  return 'Maintain';
+  return 'Maintain Weight';
 }
 
 function formatGenderLabel(value = '') {

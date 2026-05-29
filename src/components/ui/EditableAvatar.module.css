@@ -21,8 +21,7 @@
 .cameraActionAnchor {
   position: absolute;
   left: calc(100% + 10px);
-  top: 50%;
-  transform: translateY(-50%);
+  bottom: 0;
   z-index: 3;
   display: inline-flex;
   align-items: center;
@@ -30,11 +29,8 @@
 }
 
 .cameraButton {
-  --icon-button-size: 30px;
   --icon-button-color: var(--text-secondary);
   --icon-button-hover-color: var(--text-primary);
-  --icon-button-hover-background: color-mix(in srgb, var(--surface-elevated) 82%, var(--text) 10%);
-  --icon-button-pressed-background: color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 16%);
   --icon-button-highlight-color: color-mix(in srgb, var(--text-secondary) 58%, transparent);
 }
 

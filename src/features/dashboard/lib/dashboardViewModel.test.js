@@ -129,7 +129,7 @@ it('builds engine dashboard macro summary deterministically', () => {
     );
 
     expect(result).toEqual([
-      { label: 'Goal', value: 'Cut' },
+      { label: 'Goal', value: 'Lose Weight' },
       { label: 'Weight', value: '82kg' },
       { label: 'BMR', value: '1750kcal' },
       { label: 'TDEE', value: '2500kcal' },

@@ -164,10 +164,17 @@ export default function EditableAvatar({
         { key: 'camera', label: 'Take photo', icon: CameraIcon, onSelect: takePhoto },
       ];
 
-  const menuItems = typeof onRemovePhoto === 'function' && imageSrc
+  const menuItems = typeof onRemovePhoto === 'function'
     ? [
         ...baseMenuItems,
-        { key: 'remove', label: 'Remove photo', icon: appIcons.actions.delete, tone: 'danger', onSelect: removePhoto },
+        {
+          key: 'remove',
+          label: 'Remove photo',
+          icon: appIcons.actions.delete,
+          tone: 'danger',
+          disabled: !imageSrc,
+          onSelect: removePhoto,
+        },
       ]
     : baseMenuItems;
 
@@ -203,8 +210,8 @@ export default function EditableAvatar({
                 active={open}
                 title={title}
                 aria-label={title}
-                size={15}
-                strokeWidth={2.35}
+                size={16}
+                strokeWidth={2.2}
                 variant="subtle"
                 surface="hover"
                 highlight={open ? 'always' : 'hover'}

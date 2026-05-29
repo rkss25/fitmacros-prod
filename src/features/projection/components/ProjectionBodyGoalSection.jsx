@@ -9,13 +9,7 @@ import {
   sharedTextEntryControlClassName,
 } from '../../../components/ui/sharedFieldStyles';
 import styles from './ProjectionBodyGoalSection.module.css';
-import { activityOptions, sexOptions } from '../../../domain/profileOptions';
-
-const GOAL_OPTIONS = [
-  { value: 'cut', label: 'Cut' },
-  { value: 'maintain', label: 'Maintain' },
-  { value: 'gain', label: 'Gain' },
-];
+import { activityOptions, goalOptions, sexOptions } from '../../../domain/profileOptions';
 
 export default function ProjectionBodyGoalSection({
   scenario,
@@ -104,7 +98,7 @@ export default function ProjectionBodyGoalSection({
             value={scenario.goal}
             onChange={(event) => onUpdateField('goal', event.target.value)}
           >
-            {GOAL_OPTIONS.map((option) => (
+            {goalOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>

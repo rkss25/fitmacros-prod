@@ -24,10 +24,10 @@ export function normalizeGoalValue(value) {
 export function formatGoalLabel(value = '') {
   switch (normalizeGoalValue(value)) {
     case GOAL_VALUES.CUT:
-      return 'Cut';
+      return 'Lose Weight';
     case GOAL_VALUES.GAIN:
-      return 'Gain';
+      return 'Gain Weight';
     default:
-      return 'Maintain';
+      return 'Maintain Weight';
   }
 }

@@ -416,7 +416,7 @@ describe('engine projection deterministic setup', () => {
     });
 
     expect(result.title).toBe('fitmacros Projection Report');
-    expect(result.planLabel).toBe('Cut');
+    expect(result.planLabel).toBe('Lose Weight');
     expect(result.planningMeta).toEqual({
       type: 'targetDate',
       value: '2026-08-01',

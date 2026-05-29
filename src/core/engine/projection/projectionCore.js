@@ -1,4 +1,4 @@
-import { normalizeGoalValue } from '../../../domain/goals';
+import { formatGoalLabel, normalizeGoalValue } from '../../../domain/goals';
 import { calculateCaloriesFromMacros } from '../../../domain/macros';
 import { FAT_MIN_ABSOLUTE_G } from '../governance/thresholds';
 import {
@@ -559,7 +559,7 @@ export function buildEngineProjectionReportDocumentModel({
 
   return {
     title: 'fitmacros Projection Report',
-    planLabel: capitalizeLabel(scenario?.goal) || 'Plan',
+    planLabel: formatGoalLabel(scenario?.goal) || 'Plan',
     planningMeta:
       scenario?.planningMode === 'targetDate'
         ? {

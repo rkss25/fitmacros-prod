@@ -17,9 +17,9 @@ const GENDER_ICON_BY_VALUE = {
 };
 
 const GOAL_OPTIONS = [
-  { value: 'cut', label: 'Lose weight', icon: appIcons.onboarding.goals.cut, color: 'var(--color-icon-goal-cut)' },
-  { value: 'gain', label: 'Gain weight', icon: appIcons.onboarding.goals.gain, color: 'var(--color-icon-goal-gain)' },
-  { value: 'maintain', label: 'Maintain weight', icon: appIcons.onboarding.goals.maintain, color: 'var(--color-icon-goal-maintain)' },
+  { value: 'cut', label: 'Lose Weight', icon: appIcons.onboarding.goals.cut, color: 'var(--color-icon-goal-cut)' },
+  { value: 'gain', label: 'Gain Weight', icon: appIcons.onboarding.goals.gain, color: 'var(--color-icon-goal-gain)' },
+  { value: 'maintain', label: 'Maintain Weight', icon: appIcons.onboarding.goals.maintain, color: 'var(--color-icon-goal-maintain)' },
 ];
 
 const ACTIVITY_ICON_BY_LEVEL = {
