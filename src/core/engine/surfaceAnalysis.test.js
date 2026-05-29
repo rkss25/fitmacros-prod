@@ -527,13 +527,13 @@ describe('analyzeInsightsSurface', () => {
     });
 
     const trustCard = cards.find((card) => card.id === 'insights-trust');
-    expect(trustCard?.description).toMatch(/2 of 4 days were logged/i);
+    expect(trustCard?.description).toMatch(/2 of 4 days are logged/i);
     expect(cards[0].title).toMatch(/2 days analysed/i);
   });
 
 
 
-  it('grounds Insights header and detail wording in the exact analyzed range', () => {
+  it('uses concise range-aware wording without repeating the date in every finding', () => {
     const cards = analyzeInsightsSurface({
       historyDays: [
         buildDay('2026-03-01', { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70 }),
@@ -549,9 +549,10 @@ describe('analyzeInsightsSurface', () => {
       engineOutput: { behavior: { loggingCoverage: { score: 100 } } },
     });
 
-    expect(cards[0].title).toMatch(/Mar 1–Mar 7 · 7 days analysed/i);
+    expect(cards[0].title).toMatch(/7 days analysed/i);
+    expect(cards[0].title).not.toMatch(/Mar 1–Mar 7/i);
     expect(cards[0].title).not.toMatch(/lately|recent period/i);
-    expect(cards.find((card) => card.id === 'insights-pattern-clean')?.description).toMatch(/Mar 1–Mar 7: 7 of 7 days were logged/i);
+    expect(cards.find((card) => card.id === 'insights-pattern-clean')?.description).not.toMatch(/7 of 7 days|7 logged days|Mar 1–Mar 7/i);
   });
 
   it('uses cautious confidence wording when range coverage is low', () => {
@@ -566,7 +567,8 @@ describe('analyzeInsightsSurface', () => {
       engineOutput: { behavior: { loggingCoverage: { score: 33 } } },
     });
 
-    expect(cards[0].title).toMatch(/Mar 2–Mar 10 · 3 days analysed, 6 missing days/i);
+    expect(cards[0].title).toMatch(/3 days analysed, 6 missing days/i);
+    expect(cards[0].title).not.toMatch(/Mar 2–Mar 10/i);
     expect(cards.some((card) => /Confidence is low|early signal rather than a firm pattern/i.test(card.description || ''))).toBe(true);
   });
 

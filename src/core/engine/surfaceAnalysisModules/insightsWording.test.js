@@ -15,8 +15,8 @@ describe('Insights wording helpers', () => {
       rangeLabel: 'Mar 2–Mar 5',
     });
 
-    expect(wording.headerPrefix).toBe('Mar 2–Mar 5 · 2 days analysed, 2 missing days');
-    expect(wording.evidenceSentence).toBe('Mar 2–Mar 5: 2 of 4 days were logged, with 2 missing. That makes the read useful, but it should stay a little conditional.');
+    expect(wording.headerPrefix).toBe('2 days analysed, 2 missing days');
+    expect(wording.evidenceSentence).toBe('2 of 4 days are logged, with 2 missing. Useful signal, but keep it conditional because some days are missing.');
     expect(wording.shouldMentionConfidence).toBe(true);
   });
 
@@ -32,8 +32,8 @@ describe('Insights wording helpers', () => {
       rangeLabel: 'Mar 1–Mar 7',
     });
 
-    expect(wording.headerPrefix).toBe('Mar 1–Mar 7 · 7 days analysed');
-    expect(wording.conciseEvidence).toBe('Mar 1–Mar 7: 7 of 7 days were logged.');
+    expect(wording.headerPrefix).toBe('7 days analysed');
+    expect(wording.conciseEvidence).toBe('');
     expect(wording.shouldMentionConfidence).toBe(false);
   });
 

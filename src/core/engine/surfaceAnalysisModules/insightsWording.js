@@ -40,28 +40,35 @@ function buildRangeLabel(rangeContext = {}) {
 }
 
 function buildCoveragePhrase({ loggedDays = 0, totalDays = 0, skippedDays = 0 } = {}) {
-  if (!totalDays) return 'no days are available yet';
+  if (!totalDays) return 'no logged days are available yet';
   if (loggedDays === totalDays) {
-    return `${loggedDays} of ${totalDays} ${pluralizeDays(totalDays)} were logged`;
+    return loggedDays === 1
+      ? 'only 1 day is logged'
+      : `${loggedDays} of ${totalDays} days are logged`;
   }
-  return `${loggedDays} of ${totalDays} ${pluralizeDays(totalDays)} were logged${skippedDays > 0 ? `, with ${skippedDays} missing` : ''}`;
+  if (loggedDays === 1) {
+    return `only 1 of ${totalDays} days is logged${skippedDays > 0 ? `, with ${skippedDays} missing` : ''}`;
+  }
+  return `${loggedDays} of ${totalDays} days are logged${skippedDays > 0 ? `, with ${skippedDays} missing` : ''}`;
 }
 
-function buildConfidenceSentence({ confidence = 'medium', loggedDays = 0, totalDays = 0 } = {}) {
+function buildConfidenceSentence({ confidence = 'medium', loggedDays = 0, totalDays = 0, skippedDays = 0 } = {}) {
   if (!loggedDays || !totalDays) {
     return 'There is not enough logged data to make the read reliable yet.';
   }
 
   if (confidence === 'high') {
-    return 'That makes the signal reliable enough to act on.';
+    return 'The signal is reliable enough to act on.';
   }
 
   if (confidence === 'medium') {
-    return 'That makes the read useful, but it should stay a little conditional.';
+    return skippedDays > 0
+      ? 'Useful signal, but keep it conditional because some days are missing.'
+      : 'Useful signal, but keep it a little conditional.';
   }
 
   if (confidence === 'low') {
-    return 'Confidence is low, so treat this as an early signal rather than a firm pattern.';
+    return 'Low confidence: treat this as an early signal, not a firm pattern.';
   }
 
   return 'Confidence is not available yet.';
@@ -75,12 +82,16 @@ export function buildInsightsWordingContext(rangeContext = {}) {
   const confidence = normalizeConfidence(rangeContext?.confidence);
   const rangeLabel = buildRangeLabel(rangeContext);
   const coveragePhrase = buildCoveragePhrase({ loggedDays, totalDays, skippedDays });
-  const confidenceSentence = buildConfidenceSentence({ confidence, loggedDays, totalDays });
+  const confidenceSentence = buildConfidenceSentence({ confidence, loggedDays, totalDays, skippedDays });
   const loggedDaysPhrase = `${loggedDays} logged ${pluralizeDays(loggedDays)}`;
   const analysedPhrase = `${loggedDays} ${pluralizeDays(loggedDays)} analysed`;
   const missingPhrase = skippedDays > 0 ? `${skippedDays} missing ${pluralizeDays(skippedDays)}` : 'no missing days';
-  const evidenceSentence = `${rangeLabel}: ${coveragePhrase}. ${confidenceSentence}`;
-  const conciseEvidence = `${rangeLabel}: ${coveragePhrase}.`;
+  const evidenceSentence = `${coveragePhrase}. ${confidenceSentence}`;
+  const conciseEvidence = '';
+  const headerPrefix = skippedDays > 0
+    ? `${analysedPhrase}, ${missingPhrase}`
+    : analysedPhrase;
+  const analysisBasisPhrase = loggedDays === 1 ? 'this logged day' : 'these logged days';
 
   return {
     rangeLabel,
@@ -96,7 +107,8 @@ export function buildInsightsWordingContext(rangeContext = {}) {
     confidenceSentence,
     evidenceSentence,
     conciseEvidence,
-    headerPrefix: `${rangeLabel} · ${analysedPhrase}${skippedDays > 0 ? `, ${missingPhrase}` : ''}`,
+    headerPrefix,
+    analysisBasisPhrase,
     shouldUseCautiousLanguage: confidence === 'low' || loggedDays < 3 || coverage < 40,
     shouldMentionConfidence: confidence !== 'high' || skippedDays > 0,
   };

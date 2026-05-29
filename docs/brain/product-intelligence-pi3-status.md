@@ -61,3 +61,9 @@ Passed validation for this phase:
 PI-3 is complete enough to move to PI-4 after review.
 
 PI-4 should focus on cross-screen consistency. It should verify Today, Insights, Projection, and History consume shared brain/context/presentation contracts without introducing duplicate business calculations in screen folders.
+
+## PI-3 wording correction
+
+After visual review, PI-3 was tightened so Insights does not repeat the analyzed date label or coverage sentence in every finding. The header remains range-aware through logged-day and missing-day counts, while detail cards focus on the actual finding. Date labels are intentionally not repeated inside each detail row because the selected range is already visible in the Insights controls/header.
+
+This preserves the real PI-3 goal: avoid vague wording such as “within the range” when only one or two days are actually logged, without making the UI noisy by restating the date on every recommendation.
