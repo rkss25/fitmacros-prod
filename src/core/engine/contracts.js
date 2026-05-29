@@ -163,6 +163,44 @@ export function buildEmptyEngineOutput() {
       suggestedAdjustment: null,
     },
     recommendations: null,
+    coachingReadiness: {
+      status: 'not_ready',
+      readinessScore: 0,
+      cadence: {
+        mode: 'not_ready',
+        recommendedCadenceDays: 0,
+        confidence: 'none',
+        reasons: [],
+      },
+      signals: {
+        recurringIssues: [],
+        improvementSignals: [],
+        plateauRisk: {
+          status: 'unknown',
+          confidence: 'low',
+          reasons: [],
+        },
+        phaseTransition: {
+          status: 'not_applicable',
+          confidence: 'none',
+          reasons: [],
+        },
+      },
+      dataReadiness: {
+        hasRangeContext: false,
+        hasTargetContext: false,
+        hasProgramPhaseContext: false,
+        hasWeightTrend: false,
+        hasEnoughLoggedDays: false,
+        hasEnoughCoverage: false,
+        missingCapabilities: [],
+      },
+      persistence: {
+        newFieldsRequired: false,
+        schemaChangeRequired: false,
+        notes: [],
+      },
+    },
     presentation: {},
   };
 }

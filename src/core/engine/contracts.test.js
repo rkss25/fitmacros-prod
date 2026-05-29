@@ -74,6 +74,34 @@ describe('core engine contracts', () => {
       targetKcal: null,
       label: null,
     });
+    expect(output.coachingReadiness).toMatchObject({
+      status: 'not_ready',
+      readinessScore: 0,
+      cadence: {
+        mode: 'not_ready',
+        recommendedCadenceDays: 0,
+        confidence: 'none',
+        reasons: [],
+      },
+      signals: {
+        recurringIssues: [],
+        improvementSignals: [],
+      },
+      dataReadiness: {
+        hasRangeContext: false,
+        hasTargetContext: false,
+        hasProgramPhaseContext: false,
+        hasWeightTrend: false,
+        hasEnoughLoggedDays: false,
+        hasEnoughCoverage: false,
+        missingCapabilities: [],
+      },
+      persistence: {
+        newFieldsRequired: false,
+        schemaChangeRequired: false,
+        notes: [],
+      },
+    });
   });
 
   it('returns validation errors for incomplete input', () => {

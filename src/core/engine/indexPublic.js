@@ -146,3 +146,8 @@ export {
   getProgramPhaseAnalysisGoal,
   getProgramPhaseLabel,
 } from './programPhase/phaseInterpretation';
+
+
+export {
+  buildLongTermCoachingReadiness,
+} from './coaching/coachingReadiness';

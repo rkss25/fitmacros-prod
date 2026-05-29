@@ -120,6 +120,13 @@ describe('core engine ownership migration', () => {
     expect(result.progress.weightTrend.ready).toBe(false);
     expect(result.adaptive.viability.status).toBe('invalid');
     expect(result.recommendations.primary.type).toBe('fix_target_first');
+    expect(result.coachingReadiness).toMatchObject({
+      status: 'not_ready',
+      persistence: {
+        newFieldsRequired: false,
+        schemaChangeRequired: false,
+      },
+    });
     expect(Array.isArray(result.presentation.smartInsights)).toBe(true);
     expect(result.presentation.smartInsights[0]?.id).toBe('target-alignment');
   });
