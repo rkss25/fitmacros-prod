@@ -45,14 +45,14 @@ export function runCoreEngine(input = {}) {
     todayKey: input.todayKey || '',
     activeTarget: targets.active,
   });
+  const progress = computeEngineProgress({
+    weightHistory: input.weightHistory || [],
+    todayKey: input.todayKey || '',
+  });
   const context = buildEngineBrainContext({
     behavior,
     targets,
     programPhase,
-    todayKey: input.todayKey || '',
-  });
-  const progress = computeEngineProgress({
-    weightHistory: input.weightHistory || [],
     todayKey: input.todayKey || '',
   });
   const adaptive = computeAdaptive({
@@ -61,10 +61,11 @@ export function runCoreEngine(input = {}) {
     targets,
     behavior,
     progress,
+    programPhaseContext: context.programPhase,
     todayKey: input.todayKey || '',
   });
   const recommendations = computeRecommendations({ adaptive });
-  const presentation = buildPresentationModel({ adaptive, recommendations, progress, targets });
+  const presentation = buildPresentationModel({ adaptive, recommendations, progress, targets, context });
 
   return {
     ...buildEmptyEngineOutput(),

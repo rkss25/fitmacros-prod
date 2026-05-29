@@ -71,6 +71,9 @@ describe('engine brain context contract', () => {
     expect(context.programPhase).toMatchObject({
       hasActivePhase: true,
       phaseType: 'cut',
+      phaseLabel: 'cut',
+      expectedEnergyState: 'deficit',
+      expectedWeightTrend: 'down',
       durationDaysSoFar: 7,
       confidence: 'high',
     });
@@ -92,6 +95,8 @@ describe('engine brain context contract', () => {
       hasActivePhase: false,
       confidence: 'none',
       durationDaysSoFar: 0,
+      expectedEnergyState: '',
+      expectedWeightTrend: '',
     });
   });
 });

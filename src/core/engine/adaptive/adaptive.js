@@ -8,6 +8,10 @@ import {
   FAT_PREFERRED_MAX_PERCENT,
 } from '../governance/thresholds';
 import { buildEngineMacroRecommendations, getEngineCarbFloor } from '../targets/targets';
+import {
+  buildProgramPhaseInterpretation,
+  getEffectiveAnalysisGoal,
+} from '../programPhase/phaseInterpretation';
 
 function round(value, precision = 2) {
   const factor = 10 ** precision;
@@ -376,7 +380,7 @@ function buildRecommendationRationale(type, context = {}) {
 }
 
 export function buildAdaptiveRecommendation({ viability = null, targetAnalysis = null, targets = null } = {}) {
-  const goal = normalizeGoalValue(targets?.active?.goal || targets?.recommended?.goal);
+  const goal = normalizeGoalValue(targetAnalysis?.analysisGoal || targets?.active?.goal || targets?.recommended?.goal);
   const alignmentLabel = targets?.alignment?.overall?.label || null;
   const confidenceLabel = targetAnalysis?.confidence?.label || 'very_low';
   const sustainabilityLabel = targetAnalysis?.sustainability?.label || 'unsustainable';
@@ -584,6 +588,7 @@ export function computeAdaptiveTargetAnalysis({
   targets = {},
   behavior = {},
   progress = {},
+  programPhaseContext = null,
 } = {}) {
   const viability = computeAdaptiveViability({
     activeTarget: targets?.active,
@@ -591,6 +596,18 @@ export function computeAdaptiveTargetAnalysis({
     physiology,
     behavior,
     progress,
+  });
+  const phaseInterpretation = buildProgramPhaseInterpretation({
+    programPhaseContext,
+    activeTarget: targets?.active,
+    averageIntakeKcal: targets?.active?.kcal,
+    tdee: physiology?.tdee,
+    weightTrend: progress?.weightTrend,
+  });
+  const analysisGoal = getEffectiveAnalysisGoal({
+    programPhaseContext,
+    activeTarget: targets?.active,
+    fallbackGoal: profile?.goal,
   });
 
   if (!viability.canAnalyze) {
@@ -605,7 +622,7 @@ export function computeAdaptiveTargetAnalysis({
   const aggressiveness = computeAggressiveness({
     activeTarget: targets?.active,
     physiology,
-    goal: targets?.active?.goal || profile?.goal,
+    goal: analysisGoal,
   });
   const distributionQuality = computeDistributionQuality({
     activeTarget: targets?.active,
@@ -616,8 +633,18 @@ export function computeAdaptiveTargetAnalysis({
   const confidence = computeAdaptiveConfidence({ viability, behavior, progress });
   const sustainability = computeSustainability({ aggressiveness, distributionQuality, behavior, confidence });
   const weightTrend = progress?.weightTrend || null;
-  const expectedTrendDirection = getGoalExpectedTrend(targets?.active?.goal || profile?.goal);
+  const expectedTrendDirection = getGoalExpectedTrend(analysisGoal);
   const notes = [];
+
+  if (phaseInterpretation.hasActivePhase) {
+    notes.push(`program_phase:${phaseInterpretation.phaseType}`);
+    if (phaseInterpretation.energy?.alignment) {
+      notes.push(`phase_energy:${phaseInterpretation.energy.alignment}`);
+    }
+    if (phaseInterpretation.weightTrend?.alignment && phaseInterpretation.weightTrend.alignment !== 'unknown') {
+      notes.push(`phase_weight_trend:${phaseInterpretation.weightTrend.alignment}`);
+    }
+  }
 
   if (weightTrend?.ready && expectedTrendDirection && weightTrend.direction !== expectedTrendDirection) {
     notes.push('weight_trend_not_matching_goal_expectation');
@@ -627,7 +654,9 @@ export function computeAdaptiveTargetAnalysis({
   }
 
   const targetAnalysis = {
-    basedOn: 'active_target',
+    basedOn: phaseInterpretation.hasActivePhase ? 'active_program_phase' : 'active_target',
+    analysisGoal,
+    programPhase: phaseInterpretation,
     aggressiveness,
     sustainability,
     distributionQuality,
@@ -663,6 +692,7 @@ export function computeAdaptive({
   targets = {},
   behavior = {},
   progress = {},
+  programPhaseContext = null,
   todayKey = '',
 } = {}) {
   const result = computeAdaptiveTargetAnalysis({
@@ -671,6 +701,7 @@ export function computeAdaptive({
     targets,
     behavior,
     progress,
+    programPhaseContext,
   });
 
   return {

@@ -941,3 +941,69 @@ describe('brain kernel recurring-pattern ownership', () => {
     expect(buildSurfaceRecurringPatternCard(args)).toEqual(buildKernelRecurringPatternCard(args));
   });
 });
+
+describe('analyzeInsightsSurface program phase awareness', () => {
+  function mk(dayId, kcal = 1900) {
+    return { dayId, totals: { kcal, proteinG: 170, carbsG: 190, fatG: 60 }, entryCount: 3 };
+  }
+
+  const sevenDays = [
+    mk('2026-05-01'),
+    mk('2026-05-02'),
+    mk('2026-05-03'),
+    mk('2026-05-04'),
+    mk('2026-05-05'),
+    mk('2026-05-06'),
+    mk('2026-05-07'),
+  ];
+
+  it('describes a logged deficit as aligned when the active phase is cut', () => {
+    const cards = analyzeInsightsSurface({
+      historyDays: sevenDays,
+      activeTarget: { kcal: 2100, proteinG: 170, carbsG: 220, fatG: 65, goal: 'maintain' },
+      range: { startDate: '2026-05-01', endDate: '2026-05-07' },
+      engineOutput: {
+        physiology: { tdee: 2400 },
+        behavior: { loggingCoverage: { score: 100 } },
+        context: {
+          programPhase: {
+            hasActivePhase: true,
+            phaseType: 'cut',
+            phaseLabel: 'cut',
+          },
+        },
+      },
+    });
+
+    const adaptiveCard = cards.find((card) => card.id === 'insights-adaptive-outlook');
+    expect(adaptiveCard).toBeDefined();
+    expect(adaptiveCard.description).toMatch(/active cut phase/i);
+    expect(adaptiveCard.description).toMatch(/aligned with the phase intent/i);
+    expect(adaptiveCard.tone).toBe('positive');
+  });
+
+  it('warns when the same logged deficit works against an active gain phase', () => {
+    const cards = analyzeInsightsSurface({
+      historyDays: sevenDays,
+      activeTarget: { kcal: 2800, proteinG: 170, carbsG: 330, fatG: 80, goal: 'gain' },
+      range: { startDate: '2026-05-01', endDate: '2026-05-07' },
+      engineOutput: {
+        physiology: { tdee: 2400 },
+        behavior: { loggingCoverage: { score: 100 } },
+        context: {
+          programPhase: {
+            hasActivePhase: true,
+            phaseType: 'gain',
+            phaseLabel: 'gain',
+          },
+        },
+      },
+    });
+
+    const adaptiveCard = cards.find((card) => card.id === 'insights-adaptive-outlook');
+    expect(adaptiveCard).toBeDefined();
+    expect(adaptiveCard.description).toMatch(/active gain phase/i);
+    expect(adaptiveCard.description).toMatch(/working against the phase intent/i);
+    expect(adaptiveCard.tone).toBe('warning');
+  });
+});

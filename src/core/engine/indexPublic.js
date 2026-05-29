@@ -132,3 +132,17 @@ export {
   buildHistorySurfacePresentation,
   buildProjectionSurfacePresentation,
 } from './presentation/surfacePresentation';
+
+export {
+  buildProgramPhaseInterpretation,
+  buildProgramPhaseEnergySentence,
+  buildProgramPhaseWeightTrendSentence,
+  classifyEnergyBalance,
+  evaluateProgramPhaseEnergyAlignment,
+  evaluateProgramPhaseWeightTrend,
+  getEffectiveAnalysisGoal,
+  getExpectedEnergyStateForProgramPhase,
+  getExpectedWeightTrendForProgramPhase,
+  getProgramPhaseAnalysisGoal,
+  getProgramPhaseLabel,
+} from './programPhase/phaseInterpretation';

@@ -3,6 +3,7 @@ export function buildPresentationModel({
   recommendations = null,
   progress = null,
   targets = null,
+  context = null,
 } = {}) {
   return {
     smartInsights: buildEngineSmartInsightCards({
@@ -10,6 +11,7 @@ export function buildPresentationModel({
       recommendations,
       progress,
       targets,
+      context,
     }),
   };
 }
@@ -338,6 +340,7 @@ export function buildEngineSmartInsightCards({
   recommendations = null,
   progress = null,
   targets = null,
+  context = null,
 } = {}) {
   return [
     ...buildEngineTargetAlignmentInsightCards({ targets }),
@@ -345,6 +348,7 @@ export function buildEngineSmartInsightCards({
       adaptive,
       recommendations,
       progress,
+      context,
     }),
   ];
 }
@@ -391,9 +395,14 @@ export function buildEngineAdaptiveInsightCards({
   const suggestedAdjustment = recommendations?.suggestedAdjustment || adaptive?.suggestedAdjustment || null;
   const confidence = recommendation?.confidence || adaptive?.targetAnalysis?.confidence || null;
   const weightTrend = progress?.weightTrend || adaptive?.targetAnalysis?.weightTrend || null;
+  const phaseInterpretation = adaptive?.targetAnalysis?.programPhase || null;
+  const phaseSentence = phaseInterpretation?.energySentence || '';
 
   if (recommendation?.type) {
     let description = recommendation.rationale || 'Adaptive guidance is available for the current target setup.';
+    if (phaseSentence) {
+      description = `${description} ${phaseSentence}`;
+    }
     if (confidence?.label) {
       description = `${description} Confidence: ${String(confidence.label).replaceAll('_', ' ')}.`;
     }

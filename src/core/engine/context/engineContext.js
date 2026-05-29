@@ -1,5 +1,10 @@
 import { enumerateDayKeys } from '../../../lib/utils/date';
 import { normalizeEngineTargetInput } from '../normalization/normalize';
+import {
+  getExpectedEnergyStateForProgramPhase,
+  getExpectedWeightTrendForProgramPhase,
+  getProgramPhaseLabel,
+} from '../programPhase/phaseInterpretation';
 
 function toSafeNumber(value, fallback = 0) {
   const numericValue = Number(value);
@@ -85,6 +90,9 @@ export function buildEngineProgramPhaseContext({ programPhase = null, todayKey =
     endDayKey,
     targetId: String(activePhase?.targetId || '').trim(),
     durationDaysSoFar,
+    phaseLabel: activePhase ? getProgramPhaseLabel(activePhase.phaseType) : '',
+    expectedEnergyState: activePhase ? getExpectedEnergyStateForProgramPhase(activePhase.phaseType) : '',
+    expectedWeightTrend: activePhase ? getExpectedWeightTrendForProgramPhase(activePhase.phaseType) : '',
     hasActivePhase: Boolean(programPhase?.hasActivePhase && activePhase),
     confidence: activePhase ? 'high' : 'none',
   };

@@ -197,3 +197,81 @@ describe('engine adaptive', () => {
     expect(targets.active.kcal).toBe(originalKcal);
   });
 });
+
+describe('engine adaptive program phase awareness', () => {
+  it('uses the active program phase as the analysis goal when it differs from target goal', () => {
+    const targets = buildEngineTargetState(
+      { ...profile, goal: 'cut' },
+      {
+        kcal: 2800,
+        proteinG: 180,
+        carbsG: 330,
+        fatG: 80,
+        goal: 'cut',
+        source: 'user_override',
+      }
+    );
+
+    const adaptive = computeAdaptive({
+      profile: { ...profile, goal: 'cut' },
+      physiology: { tdee: 2500 },
+      targets,
+      behavior: buildBehavior({ coverage: 90, loggedDays: 14, consistency: 88 }),
+      progress: { weightTrend: { ready: true, direction: 'up' } },
+      programPhaseContext: {
+        hasActivePhase: true,
+        phaseType: 'gain',
+        phaseLabel: 'gain',
+      },
+      todayKey: '2026-04-14',
+    });
+
+    expect(adaptive.targetAnalysis.basedOn).toBe('active_program_phase');
+    expect(adaptive.targetAnalysis.analysisGoal).toBe('gain');
+    expect(adaptive.targetAnalysis.programPhase).toMatchObject({
+      hasActivePhase: true,
+      phaseType: 'gain',
+      energy: {
+        energyState: 'surplus',
+        alignment: 'aligned',
+      },
+      weightTrend: {
+        alignment: 'aligned',
+      },
+    });
+    expect(adaptive.targetAnalysis.notes).toContain('program_phase:gain');
+  });
+
+  it('flags target setup as working against an active cut phase when calories are above TDEE', () => {
+    const targets = buildEngineTargetState(profile, {
+      kcal: 2800,
+      proteinG: 180,
+      carbsG: 330,
+      fatG: 80,
+      goal: 'maintain',
+      source: 'user_override',
+    });
+
+    const adaptive = computeAdaptive({
+      profile,
+      physiology: { tdee: 2400 },
+      targets,
+      behavior: buildBehavior({ coverage: 90, loggedDays: 14, consistency: 88 }),
+      progress: { weightTrend: { ready: true, direction: 'up' } },
+      programPhaseContext: {
+        hasActivePhase: true,
+        phaseType: 'cut',
+        phaseLabel: 'cut',
+      },
+      todayKey: '2026-04-14',
+    });
+
+    expect(adaptive.targetAnalysis.analysisGoal).toBe('cut');
+    expect(adaptive.targetAnalysis.programPhase.energy).toMatchObject({
+      energyState: 'surplus',
+      alignment: 'misaligned',
+      tone: 'warning',
+    });
+    expect(adaptive.targetAnalysis.programPhase.energySentence).toMatch(/working against the phase intent/i);
+  });
+});

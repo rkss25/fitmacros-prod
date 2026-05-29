@@ -12,6 +12,7 @@ import { buildCorrectionMemory, getCorrectionMemoryForPattern } from '../brainKe
 import { getFirmnessBand, getPatternConfidenceSentence, getStrategicHarmonySentence } from '../brainKernel/confidenceScoring.js';
 import { selectRecommendationCandidates, unwrapSelectedCandidatePayloads } from '../recommendations/recommendationCandidates.js';
 import { buildInsightsWordingContext, joinInsightSentences, normalizeInsightSentenceCase } from './insightsWording.js';
+import { buildProgramPhaseInterpretation } from '../programPhase/phaseInterpretation.js';
 
 function buildMacroSynthesisCard({ averages = {}, activeTarget = null, wordingContext = null } = {}) {
   const proteinTarget = Number(activeTarget?.proteinG || 0);
@@ -68,6 +69,15 @@ function buildAdaptiveCard(engineOutput = null, calorieContext = {}) {
   const targetProtein = Number(calorieContext.targetProtein || 0);
   const tdee = Number(calorieContext.tdee || 0);
   const wordingContext = calorieContext.wordingContext || null;
+  const programPhaseContext = calorieContext.programPhaseContext || engineOutput?.context?.programPhase || null;
+  const phaseInterpretation = buildProgramPhaseInterpretation({
+    programPhaseContext,
+    activeTarget: targets?.active,
+    averageIntakeKcal: avgCalories,
+    tdee,
+    weightTrend,
+  });
+  const phaseEnergySentence = phaseInterpretation.energySentence || '';
   const rangeLead = wordingContext?.analysedPhrase || (loggedDays.length >= 14 ? `${Math.round(loggedDays.length / 7)} weeks` : `${loggedDays.length} days`);
   const evidenceSentence = wordingContext?.evidenceSentence || "";
 
@@ -102,8 +112,8 @@ function buildAdaptiveCard(engineOutput = null, calorieContext = {}) {
       return {
         id: 'insights-adaptive-outlook',
         title: `${weeksText}: avg deficit is ${realDeficit} kcal — estimated loss ~${weeklyKgChange.toFixed(2)} kg/week`,
-        description: joinInsightSentences(evidenceSentence, `TDEE is ${tdee} kcal and average intake is ${avgCalories} kcal, putting you in a daily deficit of about ${realDeficit} kcal.${targetNote} ${proteinNote}`),
-        tone: goal === 'cut' ? 'positive' : 'info',
+        description: joinInsightSentences(evidenceSentence, `TDEE is ${tdee} kcal and average intake is ${avgCalories} kcal, putting you in a daily deficit of about ${realDeficit} kcal.${targetNote} ${proteinNote}`, phaseEnergySentence),
+        tone: phaseInterpretation.energy?.tone || (goal === 'cut' ? 'positive' : 'info'),
         score: 86,
       };
     }
@@ -112,8 +122,8 @@ function buildAdaptiveCard(engineOutput = null, calorieContext = {}) {
       return {
         id: 'insights-adaptive-outlook',
         title: `${weeksText}: avg surplus is ${Math.abs(realDeficit)} kcal — estimated gain ~${weeklyKgChange.toFixed(2)} kg/week`,
-        description: joinInsightSentences(evidenceSentence, `TDEE is ${tdee} kcal and average intake is ${avgCalories} kcal, putting you in a daily surplus of about ${Math.abs(realDeficit)} kcal.${targetNote} ${proteinNote}`),
-        tone: goal === 'gain' ? 'positive' : 'warning',
+        description: joinInsightSentences(evidenceSentence, `TDEE is ${tdee} kcal and average intake is ${avgCalories} kcal, putting you in a daily surplus of about ${Math.abs(realDeficit)} kcal.${targetNote} ${proteinNote}`, phaseEnergySentence),
+        tone: phaseInterpretation.energy?.tone || (goal === 'gain' ? 'positive' : 'warning'),
         score: 86,
       };
     }
@@ -122,8 +132,8 @@ function buildAdaptiveCard(engineOutput = null, calorieContext = {}) {
     return {
       id: 'insights-adaptive-outlook',
       title: `${weeksText}: intake is landing close to TDEE`,
-      description: joinInsightSentences(evidenceSentence, `TDEE is ${tdee} kcal and average intake is ${avgCalories} kcal — the gap is small enough that weight should be relatively stable week to week.${targetNote} ${proteinNote}`),
-      tone: goal === 'maintain' ? 'positive' : 'info',
+      description: joinInsightSentences(evidenceSentence, `TDEE is ${tdee} kcal and average intake is ${avgCalories} kcal — the gap is small enough that weight should be relatively stable week to week.${targetNote} ${proteinNote}`, phaseEnergySentence),
+      tone: phaseInterpretation.energy?.tone || (goal === 'maintain' ? 'positive' : 'info'),
       score: 75,
     };
   }
@@ -582,7 +592,7 @@ export function analyzeInsightsSurface({
     }
   }
 
-  cards.push(buildAdaptiveCard(engineOutput, { avgCalories, targetKcal, calorieGap, loggedDays, avgProtein: round(averages.proteinG), targetProtein: Number(averageTarget?.proteinG || 0), goal: activeTarget?.goal, tdee: Number(engineOutput?.physiology?.tdee || 0), wordingContext }));
+  cards.push(buildAdaptiveCard(engineOutput, { avgCalories, targetKcal, calorieGap, loggedDays, avgProtein: round(averages.proteinG), targetProtein: Number(averageTarget?.proteinG || 0), goal: activeTarget?.goal, tdee: Number(engineOutput?.physiology?.tdee || 0), wordingContext, programPhaseContext: engineOutput?.context?.programPhase || null }));
 
   const ranked = rankInsightCards(cards);
 
