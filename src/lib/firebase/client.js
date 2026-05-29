@@ -9,6 +9,7 @@ import {
   initializeAuth,
 } from 'firebase/auth';
 import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
+import { getStorage } from 'firebase/storage';
 import {
   connectFirestoreEmulator,
   initializeFirestore,
@@ -45,6 +46,7 @@ function createAuthClient(firebaseApp) {
 
 export const auth = createAuthClient(app);
 export const functions = getFunctions(app, config.firebase.functionsRegion);
+export const storage = getStorage(app);
 export const db = initializeFirestore(app, {
   ignoreUndefinedProperties: true,
 });

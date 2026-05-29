@@ -305,6 +305,32 @@ export async function saveUserAutoLogState(uid, autoLogInput) {
   return payload.autoLog;
 }
 
+
+export async function updateUserPhotoURL(uid, photoURL = '') {
+  const safePhotoURL = String(photoURL || '').trim().slice(0, 500);
+
+  if (!uid) {
+    return null;
+  }
+
+  await runResilientWrite({
+    operationName: 'update_user_profile_photo',
+    dedupeKeyParts: [uid, safePhotoURL],
+    action: async () => {
+      const ref = doc(db, 'users', uid);
+      await updateDoc(ref, {
+        photoURL: safePhotoURL,
+        schemaVersion: 1,
+        writeScope: CLIENT_MUTATION_SCOPES.USER_PROFILE,
+        updatedAt: serverTimestamp(),
+      });
+    },
+  });
+
+  const latestProfile = await getUserProfile(uid);
+  return latestProfile;
+}
+
 export async function setUserOnboardingCompleted(
   uid,
   completed = true,

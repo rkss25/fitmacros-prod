@@ -1,340 +1,82 @@
 .profileView {
   display: grid;
-  gap: 14px;
-}
-
-.heroCard,
-.goalCard,
-.targetsCard,
-.detailCard {
-  display: grid;
-  gap: 14px;
-}
-
-.heroCard {
-  overflow: hidden;
-  position: relative;
-  background:
-    radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--accent) 18%, transparent) 0, transparent 36%),
-    var(--surface-elevated);
-}
-
-.heroTopRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.identityBlock {
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
-  align-items: center;
-  gap: 11px;
+  gap: 20px;
   min-width: 0;
 }
 
-.avatar,
-.sectionIcon,
-.heroMetricIcon,
-.metricIcon,
-.detailIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent);
-}
-
-.avatar {
-  width: 42px;
-  height: 42px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 14%, var(--surface-alt));
-  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+.hero {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px 16px 18px;
+  border: none;
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 48%),
+    var(--surface-elevated);
+  box-shadow: var(--shadow-sm);
 }
 
 .identityCopy {
   display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-.eyebrow,
-.sectionEyebrow {
-  color: var(--type-color-eyebrow);
-  font-size: var(--type-size-eyebrow);
-  line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-eyebrow);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-
-.heroTitle {
-  margin: 0;
-  color: var(--type-color-title);
-  font-size: clamp(20px, 3.8vw, 30px);
-  line-height: 1.02;
-  font-weight: 760;
-  letter-spacing: -0.04em;
-}
-
-.heroSubtitle {
-  margin: 0;
-  color: var(--type-color-card-body);
-  font-size: var(--type-size-body);
-  line-height: var(--line-height-snug);
-}
-
-.heroSummaryGrid,
-.metricGrid,
-.referenceGrid {
-  display: grid;
-  gap: 8px;
-}
-
-.heroSummaryGrid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.heroMetric,
-.metricTile,
-.referenceTile {
-  min-width: 0;
-  border-radius: var(--radius-md);
-  border: 1px solid color-mix(in srgb, var(--divider) 76%, transparent);
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-}
-
-.heroMetric {
-  min-height: 58px;
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  padding: 10px;
-}
-
-.heroMetricCopy,
-.metricCopy {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.heroMetricCopy span,
-.metricCopy span,
-.referenceTile span,
-.detailLabel,
-.endpointLabel {
-  color: var(--type-color-helper);
-  font-size: var(--type-size-caption);
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-semibold);
-}
-
-.heroMetricCopy strong,
-.metricCopy strong,
-.referenceTile strong,
-.detailRow strong,
-.goalEndpoints strong {
-  color: var(--type-color-card-title);
-  font-size: var(--type-size-body-strong);
-  line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-body-strong);
-  letter-spacing: -0.02em;
-}
-
-.contentGrid,
-.contentGridSecondary {
-  display: grid;
-  gap: 14px;
-}
-
-.contentGrid {
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-}
-
-.contentGridSecondary {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.sectionHeader {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  gap: 8px;
-  align-items: start;
-}
-
-.sectionIcon {
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-}
-
-.sectionCopy {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.sectionTitle {
-  color: var(--type-color-section-title);
-  font-size: var(--type-size-title-sm);
-  line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-section-title);
-}
-
-.sectionDescription {
-  color: var(--type-color-section-description);
-  font-size: var(--type-size-section-description);
-  line-height: var(--line-height-body);
-}
-
-.goalLineCard {
-  display: grid;
-  gap: 11px;
-  padding: 12px;
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  border: 1px solid color-mix(in srgb, var(--divider) 72%, transparent);
-}
-
-.goalEndpoints {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 10px;
-  align-items: center;
-}
-
-.goalEndpoints > :last-child {
-  text-align: right;
-}
-
-.goalEndpoints > div:not(.goalBadge) {
-  display: grid;
-  gap: 3px;
-}
-
-.goalBadge {
-  min-height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: var(--accent-strong, var(--accent));
-  font-size: var(--type-size-caption);
-  font-weight: var(--font-weight-bold);
-}
-
-.goalTrack {
-  position: relative;
-  min-height: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.goalTrackLine {
-  position: absolute;
-  left: 6px;
-  right: 6px;
-  height: 2px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 32%, var(--divider)));
-}
-
-.goalTrackDot {
-  position: relative;
-  z-index: 1;
-  width: 12px;
-  height: 12px;
-  border-radius: 999px;
-  background: var(--surface-elevated);
-  border: 2px solid var(--accent);
-}
-
-.goalCaption {
-  margin: 0;
-  color: var(--type-color-card-body);
-  font-size: var(--type-size-caption);
-  line-height: var(--line-height-body);
-}
-
-.metricGrid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.metricTile {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  min-height: 70px;
-  padding: 10px;
-}
-
-.metricTile[data-tone='calories'] .metricIcon {
-  color: var(--macro-kcal);
-}
-
-.metricTile[data-tone='protein'] .metricIcon {
-  color: var(--macro-protein);
-}
-
-.metricTile[data-tone='carbs'] .metricIcon {
-  color: var(--macro-carbs);
-}
-
-.metricTile[data-tone='fat'] .metricIcon {
-  color: var(--macro-fat);
-}
-
-.detailList {
-  display: grid;
-  gap: 8px;
-}
-
-.detailRow {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  min-height: 34px;
-}
-
-.referenceGrid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.referenceTile {
-  display: grid;
+  justify-items: center;
   gap: 4px;
-  padding: 12px;
+  min-width: 0;
+  text-align: center;
 }
 
-@media (max-width: 760px) {
-  .heroSummaryGrid,
-  .contentGrid,
-  .contentGridSecondary,
-  .metricGrid,
-  .referenceGrid {
-    grid-template-columns: 1fr;
+.profileName {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.01em;
+}
+
+.goalSummary {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: var(--line-height-snug);
+  font-weight: var(--font-weight-medium);
+}
+
+.miniStatsGrid {
+  width: min(100%, 420px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.miniStatCard {
+  min-height: 58px;
+  justify-content: center;
+  text-align: center;
+}
+
+.editButton {
+  margin-top: 2px;
+}
+
+@media (min-width: 860px) {
+  .profileView {
+    gap: 22px;
   }
 
-  .heroTopRow {
-    align-items: stretch;
+  .hero {
+    padding-block: 24px 20px;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero {
+    padding-inline: 14px;
   }
 
-  .heroTopRow > button {
-    width: 100%;
-  }
-
-  .metricTile,
-  .heroMetric {
-    min-height: 54px;
+  .miniStatsGrid {
+    gap: 7px;
   }
 }

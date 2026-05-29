@@ -3,6 +3,7 @@ import {
   getUserProfile,
   saveUserProfile,
   setUserOnboardingCompleted,
+  updateUserPhotoURL,
 } from '../lib/firebase/profileRepo';
 import { getTodayKey } from '../lib/utils/date';
 import { getUserFacingNetworkMessage } from '../lib/network/networkErrors';
@@ -190,6 +191,61 @@ export const useProfileStore = create((set, get) => ({
         {
           storeName: 'profileStore',
           actionName: 'save_profile_failure',
+        }
+      );
+
+      return null;
+    }
+  },
+
+
+  saveProfilePhoto: async (uid, photoURL) => {
+    if (!uid) return null;
+
+    safeSetStoreState(
+      set,
+      { profileSaving: true, profileError: '' },
+      {
+        storeName: 'profileStore',
+        actionName: 'save_profile_photo_start',
+      }
+    );
+
+    try {
+      const savedProfile = await updateUserPhotoURL(uid, photoURL);
+
+      safeSetStoreState(
+        set,
+        {
+          profile: resolveProfileSnapshot(get().profile, savedProfile),
+          profileSaving: false,
+          profileError: '',
+        },
+        {
+          storeName: 'profileStore',
+          actionName: 'save_profile_photo_success',
+        }
+      );
+
+      return savedProfile;
+    } catch (error) {
+      reportError(error, {
+        area: 'profile',
+        action: 'save_profile_photo',
+      });
+
+      safeSetStoreState(
+        set,
+        {
+          profileSaving: false,
+          profileError: getUserFacingNetworkMessage(
+            error,
+            'Unable to save your profile photo right now.'
+          ),
+        },
+        {
+          storeName: 'profileStore',
+          actionName: 'save_profile_photo_failure',
         }
       );
 

@@ -7,8 +7,10 @@ import AdSlot from '../../components/ads/AdSlot';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import {
   useCompleteOnboardingAction,
+  useProfileRecord,
   useProfileSaving,
   useSaveProfileAction,
+  useSaveProfilePhotoAction,
   useSavedProfile,
 } from '../../stores/profileStore.selectors';
 import {
@@ -45,9 +47,14 @@ import {
   hasInformationChanges,
   hasMacroChanges,
 } from './lib/profileForm';
-import { formatActivityLevelLabel, formatGoalLabel } from '../../lib/utils/text';
+import { formatActivityLevelLabel } from '../../lib/utils/text';
 import { formatValueWithUnit } from '../../lib/utils/format';
 import { formatDisplayDate } from '../../lib/utils/date';
+import { optimizeProfileImage } from '../../lib/images/optimizeProfileImage';
+import {
+  getProfilePhotoDownloadUrl,
+  uploadProfilePhoto,
+} from '../../lib/firebase/profilePhotoRepo';
 import { getInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './ProfileScreen.module.css';
@@ -56,8 +63,10 @@ export default function ProfileScreen({ mode = 'update' }) {
   const isOnboarding = mode === 'onboarding';
 
   const user = useAuthUser();
+  const profileRecord = useProfileRecord();
   const savedProfile = useSavedProfile();
   const saveProfile = useSaveProfileAction();
+  const saveProfilePhoto = useSaveProfilePhotoAction();
   const completeOnboarding = useCompleteOnboardingAction();
   const profileSaving = useProfileSaving();
   const saveTarget = useSaveTargetAction();
@@ -74,6 +83,8 @@ export default function ProfileScreen({ mode = 'update' }) {
   const [macroForm, setMacroForm] = useState(() => buildMacroForm(activeTarget));
   const [onboardingRecord, setOnboardingRecord] = useState(null);
   const [onboardingRecordLoading, setOnboardingRecordLoading] = useState(false);
+  const [profilePhotoSrc, setProfilePhotoSrc] = useState('');
+  const [profilePhotoUploading, setProfilePhotoUploading] = useState(false);
 
   // Engine insights are read-only — they do not feed into persistence.
 
@@ -128,6 +139,35 @@ export default function ProfileScreen({ mode = 'update' }) {
       cancelled = true;
     };
   }, [isOnboarding, user?.uid]);
+
+
+  useEffect(() => {
+    let cancelled = false;
+    const photoReference = profileRecord?.photoURL || '';
+
+    if (!photoReference) {
+      setProfilePhotoSrc('');
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    getProfilePhotoDownloadUrl(photoReference)
+      .then((url) => {
+        if (!cancelled) {
+          setProfilePhotoSrc(url || '');
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setProfilePhotoSrc('');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [profileRecord?.photoURL]);
 
   const derived = useMemo(() => getProfileDerivedData(infoForm), [infoForm]);
   const isBusy = profileSaving || targetSaving;
@@ -194,6 +234,45 @@ export default function ProfileScreen({ mode = 'update' }) {
 
     setError(validationMessage);
     return false;
+  }
+
+
+  async function handleProfilePhotoSelected(file) {
+    if (!user?.uid || !file) {
+      return;
+    }
+
+    clearFeedback();
+    setProfilePhotoUploading(true);
+    showFeedbackLoader('Saving your profile photo...');
+
+    try {
+      const optimizedPhoto = await optimizeProfileImage(file);
+      const storagePath = await uploadProfilePhoto(user.uid, optimizedPhoto);
+      const saved = await saveProfilePhoto(user.uid, storagePath);
+
+      if (!saved) {
+        resolveFeedback({
+          variant: 'error',
+          message: 'Unable to save your profile photo right now.',
+        });
+        return;
+      }
+
+      const downloadUrl = await getProfilePhotoDownloadUrl(storagePath);
+      setProfilePhotoSrc(downloadUrl || '');
+      resolveFeedback({
+        variant: 'success',
+        message: 'Profile photo updated.',
+      });
+    } catch {
+      resolveFeedback({
+        variant: 'error',
+        message: 'Unable to save your profile photo right now.',
+      });
+    } finally {
+      setProfilePhotoUploading(false);
+    }
   }
 
   async function handleSaveWorkspace() {
@@ -338,83 +417,65 @@ export default function ProfileScreen({ mode = 'update' }) {
       ''
   ).trim();
 
-  const goalLabel = formatGoalLabel(infoForm.goal);
+  const goalLabel = getProfileGoalDisplayLabel(infoForm.goal);
+  const currentWeightLabel = currentWeightValue ? formatValueWithUnit(currentWeightValue, 'kg') : '—';
+  const targetWeightLabel = targetWeightValue ? formatValueWithUnit(targetWeightValue, 'kg') : '—';
+  const heightLabel = infoForm.heightCm ? formatValueWithUnit(infoForm.heightCm, 'cm') : '—';
+  const ageLabel = derived.age ? `${derived.age}` : '—';
+  const goalSummary = `${goalLabel} · ${currentWeightLabel} → ${targetWeightLabel}`;
 
-  const macroFacts = [
+  const miniStats = [
     {
-      key: 'kcal',
-      label: 'Calories',
-      value: macroForm.kcal ? formatValueWithUnit(macroForm.kcal, 'kcal') : '—',
-      icon: appIcons.dashboard.highlights.calories,
-      tone: 'calories',
+      key: 'height',
+      label: 'Height',
+      value: heightLabel,
+      icon: appIcons.profile.current,
     },
     {
-      key: 'protein',
-      label: 'Protein',
-      value: macroForm.proteinG
-        ? formatValueWithUnit(macroForm.proteinG, 'g')
-        : '—',
-      icon: appIcons.dashboard.highlights.macros,
-      tone: 'protein',
-    },
-    {
-      key: 'carbs',
-      label: 'Carbs',
-      value: macroForm.carbsG
-        ? formatValueWithUnit(macroForm.carbsG, 'g')
-        : '—',
-      icon: appIcons.dashboard.highlights.carbs,
-      tone: 'carbs',
-    },
-    {
-      key: 'fat',
-      label: 'Fat',
-      value: macroForm.fatG ? formatValueWithUnit(macroForm.fatG, 'g') : '—',
-      icon: appIcons.meals.fallback,
-      tone: 'fat',
-    },
-  ];
-
-  const profileDetails = [
-    {
-      key: 'birthDate',
-      label: 'Birth date',
-      value: infoForm.dateOfBirth ? formatDisplayDate(infoForm.dateOfBirth) : '—',
-      icon: appIcons.profile.timeline,
+      key: 'weight',
+      label: 'Weight',
+      value: currentWeightLabel,
+      icon: appIcons.profile.target,
     },
     {
       key: 'age',
       label: 'Age',
-      value: derived.age ? `${derived.age} years` : '—',
+      value: derived.age ? `${derived.age}y` : '—',
       icon: appIcons.profile.timeline,
+    },
+  ];
+
+  const profileFields = [
+    {
+      key: 'name',
+      label: 'Name',
+      value: displayName || '—',
+    },
+    {
+      key: 'birthDate',
+      label: 'Birth Date',
+      value: infoForm.dateOfBirth ? formatDisplayDate(infoForm.dateOfBirth) : '—',
+    },
+    {
+      key: 'age',
+      label: 'Age',
+      value: ageLabel,
     },
     {
       key: 'sex',
       label: 'Gender',
-      value: infoForm.sex ? String(infoForm.sex).charAt(0).toUpperCase() + String(infoForm.sex).slice(1) : '—',
-      icon: appIcons.profile.current,
+      value: formatGenderLabel(infoForm.sex),
     },
     {
       key: 'height',
       label: 'Height',
-      value: infoForm.heightCm ? formatValueWithUnit(infoForm.heightCm, 'cm') : '—',
-      icon: appIcons.profile.current,
+      value: heightLabel,
     },
     {
       key: 'activity',
       label: 'Activity',
       value: formatActivityLevelLabel(infoForm.activityLevel) || '—',
-      icon: appIcons.profile.bmr,
     },
-    {
-      key: 'goal',
-      label: 'Goal',
-      value: goalLabel,
-      icon: appIcons.profile.recommendation,
-    },
-  ];
-
-  const referenceFacts = [
     {
       key: 'bmr',
       label: 'BMR',
@@ -425,21 +486,100 @@ export default function ProfileScreen({ mode = 'update' }) {
       label: 'TDEE',
       value: derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : '—',
     },
+  ];
+
+  const targetFields = [
     {
-      key: 'recommendedKcal',
-      label: 'Recommended kcal',
-      value: derived.recommendations.kcal
-        ? formatValueWithUnit(derived.recommendations.kcal, 'kcal')
-        : '—',
+      key: 'goal',
+      label: 'Goal',
+      value: goalLabel,
     },
     {
-      key: 'recommendedProtein',
-      label: 'Recommended protein',
-      value: derived.recommendations.proteinG
-        ? formatValueWithUnit(derived.recommendations.proteinG, 'g')
-        : '—',
+      key: 'currentWeight',
+      label: 'Current Weight',
+      value: currentWeightLabel,
+    },
+    {
+      key: 'targetWeight',
+      label: 'Target Weight',
+      value: targetWeightLabel,
+    },
+    {
+      key: 'kcal',
+      label: 'Calories',
+      value: macroForm.kcal ? formatValueWithUnit(macroForm.kcal, 'kcal') : '—',
+    },
+    {
+      key: 'protein',
+      label: 'Protein',
+      value: macroForm.proteinG ? formatValueWithUnit(macroForm.proteinG, 'g') : '—',
+    },
+    {
+      key: 'carbs',
+      label: 'Carbs',
+      value: macroForm.carbsG ? formatValueWithUnit(macroForm.carbsG, 'g') : '—',
+    },
+    {
+      key: 'fat',
+      label: 'Fat',
+      value: macroForm.fatG ? formatValueWithUnit(macroForm.fatG, 'g') : '—',
     },
   ];
+
+  const onboardingBaselineFields = onboardingRecord
+    ? [
+        {
+          key: 'currentWeight',
+          label: 'Current Weight',
+          value: formatValueWithUnit(onboardingRecord.currentWeightKg, 'kg'),
+        },
+        {
+          key: 'targetWeight',
+          label: 'Target Weight',
+          value: formatValueWithUnit(onboardingRecord.targetWeightKg, 'kg'),
+        },
+        {
+          key: 'goal',
+          label: 'Goal',
+          value: getProfileGoalDisplayLabel(onboardingRecord.goal),
+        },
+        {
+          key: 'activity',
+          label: 'Activity',
+          value: formatActivityLevelLabel(onboardingRecord.activityLevel),
+        },
+        {
+          key: 'bmr',
+          label: 'BMR',
+          value: formatValueWithUnit(onboardingRecord.bmr, 'kcal'),
+        },
+        {
+          key: 'tdee',
+          label: 'TDEE',
+          value: formatValueWithUnit(onboardingRecord.tdee, 'kcal'),
+        },
+        {
+          key: 'kcal',
+          label: 'Calories',
+          value: formatValueWithUnit(onboardingRecord.kcal, 'kcal'),
+        },
+        {
+          key: 'protein',
+          label: 'Protein',
+          value: formatValueWithUnit(onboardingRecord.proteinG, 'g'),
+        },
+        {
+          key: 'carbs',
+          label: 'Carbs',
+          value: formatValueWithUnit(onboardingRecord.carbsG, 'g'),
+        },
+        {
+          key: 'fat',
+          label: 'Fat',
+          value: formatValueWithUnit(onboardingRecord.fatG, 'g'),
+        },
+      ]
+    : [];
 
   const onboardingActions = (
     <ProfileOnboardingActions
@@ -560,20 +700,20 @@ export default function ProfileScreen({ mode = 'update' }) {
           <>
             <ProfileOverviewPanel
               displayName={displayName}
-              goalLabel={goalLabel}
-              currentWeight={currentWeightValue}
-              targetWeight={targetWeightValue}
-              calories={macroForm.kcal}
-              protein={macroForm.proteinG}
-              macroFacts={macroFacts}
-              details={profileDetails}
-              references={referenceFacts}
-              isBusy={isBusy}
+              goalSummary={goalSummary}
+              photoSrc={profilePhotoSrc}
+              gender={infoForm.sex}
+              miniStats={miniStats}
+              profileFields={profileFields}
+              targetFields={targetFields}
+              photoUploading={profilePhotoUploading}
+              isBusy={isBusy || profilePhotoUploading}
               onEditProfile={handleStartWorkspaceEdit}
+              onPhotoFileSelected={handleProfilePhotoSelected}
             />
 
             <ProfileOnboardingBaselineCard
-              onboardingRecord={onboardingRecord}
+              fields={onboardingBaselineFields}
               onboardingRecordLoading={onboardingRecordLoading}
             />
 
@@ -583,4 +723,23 @@ export default function ProfileScreen({ mode = 'update' }) {
       </div>
     </section>
   );
+}
+
+
+function getProfileGoalDisplayLabel(value = '') {
+  const normalized = String(value || '').trim().toLowerCase();
+  if (normalized === 'cut' || normalized === 'lose') {
+    return 'Lose';
+  }
+  if (normalized === 'gain' || normalized === 'bulk') {
+    return 'Gain';
+  }
+  return 'Maintain';
+}
+
+function formatGenderLabel(value = '') {
+  const normalized = String(value || '').trim().toLowerCase();
+  if (normalized === 'male') return 'Male';
+  if (normalized === 'female') return 'Female';
+  return '—';
 }

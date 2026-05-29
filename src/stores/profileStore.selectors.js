@@ -75,3 +75,7 @@ export function useSetProfileLocalAction() {
 export function useClearProfileAction() {
   return useProfileStore((state) => state.clearProfile);
 }
+
+export function useSaveProfilePhotoAction() {
+  return useProfileStore((state) => state.saveProfilePhoto);
+}

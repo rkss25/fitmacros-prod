@@ -1,3 +1,22 @@
+## PROFILE-DESIGN-02 — display-first profile summary and photo upload
+**Date:** 2026-05-29  
+**Type:** UI redesign / profile media persistence
+
+### Changed
+- Rebuilt Profile view mode around a centered hero, gender-aware avatar fallback, name, compact goal summary, and three shared mini stat cards for height, weight, and age.
+- Added shared summary field sections and field cards for Profile, Targets, and Onboarding so Profile no longer displays read-only values as disabled form fields.
+- Added optimized profile photo upload through Firebase Storage, storing the resulting storage path in the user profile document root `photoURL` field.
+- Added Firebase Storage rules for owner-scoped profile photo reads/writes and updated Firestore profile patch rules to allow safe root `photoURL` updates.
+- Kept edit mode behind the existing Edit profile action so future onboarding-style composer editing can replace it cleanly later.
+
+### Why
+- Profile should read as a polished user summary page, not a filled-out form.
+- Profile photos should avoid relying on Google imagery and should be optimized before upload.
+
+### Scope
+- Profile display, shared field sections, profile photo storage, and required Firebase rules only.
+- No brain/PI logic, target math, recommendations, ads, billing, analytics, routing, or food logging behavior changes.
+
 ## INSIGHTS-STICKY-01 — insights chart spacing and shared sticky surfaces
 **Date:** 2026-05-29  
 **Type:** UI refinement / shared layout behavior

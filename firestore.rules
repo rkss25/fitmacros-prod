@@ -167,8 +167,9 @@ service cloud.firestore {
     }
 
     function validUserProfilePatch(uid) {
-      return changedUserKeys().hasOnly(['profile', 'schemaVersion', 'writeScope', 'updatedAt'])
-        && validProfile(request.resource.data.profile)
+      return changedUserKeys().hasOnly(['profile', 'photoURL', 'schemaVersion', 'writeScope', 'updatedAt'])
+        && (!changedUserKeys().hasAny(['profile']) || validProfile(request.resource.data.profile))
+        && (!changedUserKeys().hasAny(['photoURL']) || isStringWithMaxLength(request.resource.data.photoURL, 500))
         && validUserPatchMetadata('user_profile');
     }
 
