@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { appIcons } from '../../components/ui/appIcons';
 
 import Card from '../../components/ui/Card';
@@ -30,7 +30,7 @@ import ProfileInformationSection from './components/ProfileInformationSection';
 import ProfileMacrosSection from './components/ProfileMacrosSection';
 import ProfileOnboardingBaselineCard from './components/ProfileOnboardingBaselineCard';
 import ProfileOverviewPanel from './components/ProfileOverviewPanel';
-import { ProfileInfoComposer, ProfileTargetsComposer } from './components/ProfileEditComposer';
+import { ProfileWorkspaceComposer } from './components/ProfileEditComposer';
 import {
   ProfileActionBar,
   ProfileActionButton,
@@ -87,6 +87,7 @@ export default function ProfileScreen({ mode = 'update' }) {
   const [profilePhotoSrc, setProfilePhotoSrc] = useState('');
   const [profilePhotoUploading, setProfilePhotoUploading] = useState(false);
   const [activeComposer, setActiveComposer] = useState('');
+  const localPhotoPreviewRef = useRef('');
 
   // Engine insights are read-only — they do not feed into persistence.
 
@@ -150,6 +151,15 @@ export default function ProfileScreen({ mode = 'update' }) {
     };
   }, [isOnboarding, user?.uid]);
 
+
+  useEffect(() => {
+    return () => {
+      if (localPhotoPreviewRef.current) {
+        URL.revokeObjectURL(localPhotoPreviewRef.current);
+        localPhotoPreviewRef.current = '';
+      }
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -254,8 +264,17 @@ export default function ProfileScreen({ mode = 'update' }) {
     }
 
     clearFeedback();
+    const previousPhotoSrc = profilePhotoSrc;
+
+    if (localPhotoPreviewRef.current) {
+      URL.revokeObjectURL(localPhotoPreviewRef.current);
+      localPhotoPreviewRef.current = '';
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+    localPhotoPreviewRef.current = previewUrl;
+    setProfilePhotoSrc(previewUrl);
     setProfilePhotoUploading(true);
-    showFeedbackLoader('Saving your profile photo...');
 
     try {
       const optimizedPhoto = await optimizeProfileImage(file);
@@ -263,21 +282,23 @@ export default function ProfileScreen({ mode = 'update' }) {
       const saved = await saveProfilePhoto(user.uid, storagePath);
 
       if (!saved) {
-        resolveFeedback({
-          variant: 'error',
-          message: 'Unable to save your profile photo right now.',
-        });
-        return;
+        throw new Error('Profile photo save failed.');
       }
 
       const downloadUrl = await getProfilePhotoDownloadUrl(storagePath);
-      setProfilePhotoSrc(downloadUrl || '');
-      resolveFeedback({
-        variant: 'success',
-        message: 'Profile photo updated.',
-      });
+      setProfilePhotoSrc(downloadUrl || previewUrl);
+
+      if (localPhotoPreviewRef.current) {
+        URL.revokeObjectURL(localPhotoPreviewRef.current);
+        localPhotoPreviewRef.current = '';
+      }
     } catch {
-      resolveFeedback({
+      if (localPhotoPreviewRef.current) {
+        URL.revokeObjectURL(localPhotoPreviewRef.current);
+        localPhotoPreviewRef.current = '';
+      }
+      setProfilePhotoSrc(previousPhotoSrc || '');
+      showFeedbackToast({
         variant: 'error',
         message: 'Unable to save your profile photo right now.',
       });
@@ -418,42 +439,7 @@ export default function ProfileScreen({ mode = 'update' }) {
     clearFeedback();
   }
 
-  async function handleSaveProfileComposer() {
-    clearFeedback();
-
-    if (!validateInformation('saving')) {
-      return;
-    }
-
-    if (!infoDirty) {
-      setActiveComposer('');
-      setInfoNotice('Your profile is already up to date.');
-      return;
-    }
-
-    showFeedbackLoader('Saving your profile...');
-
-    const savedProfileResult = await saveProfile(
-      user?.uid,
-      buildProfilePayload(infoForm)
-    );
-
-    if (!savedProfileResult) {
-      resolveFeedback({
-        variant: 'error',
-        message: 'Unable to save your profile information right now.',
-      });
-      return;
-    }
-
-    setActiveComposer('');
-    resolveFeedback({
-      variant: 'success',
-      message: 'Profile updated.',
-    });
-  }
-
-  async function handleSaveTargetsComposer() {
+  async function handleSaveProfileWorkspaceComposer() {
     clearFeedback();
 
     if (!validateInformation('saving')) {
@@ -466,11 +452,11 @@ export default function ProfileScreen({ mode = 'update' }) {
 
     if (!infoDirty && !macroDirty) {
       setActiveComposer('');
-      setInfoNotice('Your targets are already up to date.');
+      setInfoNotice('Your profile and daily targets are already up to date.');
       return;
     }
 
-    showFeedbackLoader('Saving your targets...');
+    showFeedbackLoader('Saving your profile...');
 
     if (infoDirty) {
       const savedProfileResult = await saveProfile(
@@ -505,7 +491,7 @@ export default function ProfileScreen({ mode = 'update' }) {
     setActiveComposer('');
     resolveFeedback({
       variant: 'success',
-      message: 'Targets updated.',
+      message: 'Profile and daily targets updated.',
     });
   }
 
@@ -819,24 +805,13 @@ export default function ProfileScreen({ mode = 'update' }) {
               profileFields={profileFields}
               targetFields={targetFields}
               photoUploading={profilePhotoUploading}
-              isBusy={isBusy || profilePhotoUploading}
-              onEditProfile={() => setActiveComposer('profile')}
-              onEditTargets={() => setActiveComposer('targets')}
+              isBusy={isBusy}
+              onEditWorkspace={() => setActiveComposer('workspace')}
               onPhotoFileSelected={handleProfilePhotoSelected}
             />
 
-            <ProfileInfoComposer
-              open={activeComposer === 'profile'}
-              infoForm={infoForm}
-              derived={derived}
-              isBusy={isBusy}
-              onFieldChange={updateInfoField}
-              onClose={handleCloseComposer}
-              onSave={handleSaveProfileComposer}
-            />
-
-            <ProfileTargetsComposer
-              open={activeComposer === 'targets'}
+            <ProfileWorkspaceComposer
+              open={activeComposer === 'workspace'}
               infoForm={infoForm}
               macroForm={macroForm}
               derived={derived}
@@ -845,7 +820,7 @@ export default function ProfileScreen({ mode = 'update' }) {
               onMacroFieldChange={updateMacroField}
               onUseRecommended={applyRecommendedMacros}
               onClose={handleCloseComposer}
-              onSave={handleSaveTargetsComposer}
+              onSave={handleSaveProfileWorkspaceComposer}
             />
 
             <ProfileOnboardingBaselineCard

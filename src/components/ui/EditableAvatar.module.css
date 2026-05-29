@@ -5,7 +5,7 @@
 }
 
 .avatarShell {
-  --user-avatar-size: 96px;
+  --user-avatar-size: 112px;
   position: relative;
   width: var(--user-avatar-size);
   height: var(--user-avatar-size);
@@ -36,10 +36,12 @@
 
 .cameraButton {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
+  --icon-button-size: 30px;
+  --icon-button-color: var(--accent);
+  right: 1px;
+  bottom: 1px;
   z-index: 3;
-  transform: translate(50%, 50%);
+  box-shadow: 0 0 0 3px var(--surface-elevated);
 }
 
 .fileInput {

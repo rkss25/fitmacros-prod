@@ -1,4 +1,5 @@
 import EditableAvatar from '../../../components/ui/EditableAvatar';
+import IconButton from '../../../components/ui/IconButton';
 import MiniStatCard from '../../../components/ui/MiniStatCard';
 import SummaryFieldSection from '../../../components/ui/SummaryFieldSection';
 import { appIcons } from '../../../components/ui/appIcons';
@@ -14,26 +15,35 @@ export default function ProfileOverviewPanel({
   targetFields = [],
   photoUploading = false,
   isBusy = false,
-  onEditProfile,
-  onEditTargets,
+  onEditWorkspace,
   onPhotoFileSelected,
 }) {
   const resolvedName = displayName || 'Your profile';
-  const editProfileAction = onEditProfile
-    ? [{ key: 'edit-profile', icon: appIcons.actions.editLine, title: 'Edit profile', onClick: onEditProfile }]
-    : [];
-  const editTargetAction = onEditTargets
-    ? [{ key: 'edit-targets', icon: appIcons.actions.editLine, title: 'Edit targets', onClick: onEditTargets }]
-    : [];
 
   return (
     <div className={styles.profileView}>
       <section className={styles.hero} aria-label="Profile summary">
+        {onEditWorkspace ? (
+          <IconButton
+            icon={appIcons.actions.editLine}
+            onClick={onEditWorkspace}
+            disabled={isBusy}
+            title="Edit profile and targets"
+            aria-label="Edit profile and targets"
+            size={16}
+            strokeWidth={2.15}
+            variant="round"
+            surface="subtle"
+            highlight="hover"
+            className={styles.heroEditButton}
+          />
+        ) : null}
+
         <EditableAvatar
           imageSrc={photoSrc}
           fallbackGender={gender}
           uploading={photoUploading}
-          disabled={isBusy}
+          disabled={photoUploading}
           onFileSelected={onPhotoFileSelected}
         />
 
@@ -58,9 +68,8 @@ export default function ProfileOverviewPanel({
       <SummaryFieldSection
         icon={appIcons.profile.current}
         title="Profile"
-        description="Personal details used for your recommendations."
+        description="Personal details used for recommendations."
         fields={profileFields}
-        headerActions={editProfileAction}
       />
 
       <SummaryFieldSection
@@ -68,7 +77,6 @@ export default function ProfileOverviewPanel({
         title="Targets"
         description="Daily numbers your logs compare against."
         fields={targetFields}
-        headerActions={editTargetAction}
       />
     </div>
   );

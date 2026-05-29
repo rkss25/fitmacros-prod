@@ -167,7 +167,7 @@ export default function EditableAvatar({
           fallbackGender={fallbackGender}
           label={label}
           className={styles.avatarFrame}
-          iconSize={38}
+          iconSize={46}
         />
         {uploading ? <span className={styles.uploadingOverlay}>Saving…</span> : null}
 

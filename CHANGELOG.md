@@ -1,3 +1,22 @@
+## PROFILE-DESIGN-06 — combined composer and quiet photo save
+**Date:** 2026-05-29  
+**Type:** UI correction / profile editing and media save behavior
+
+### Changed
+- Increased the Profile hero avatar size slightly so it reads as the main identity element.
+- Repositioned the camera action to the true 5 o'clock edge of the avatar with the button overlapping the circle.
+- Removed Profile and Targets section-level edit actions.
+- Added one hero-level edit action in the upper-right of the Profile hero card.
+- Replaced the separate Profile and Targets composers with one combined Profile workspace composer containing Profile and Targets sections.
+- Rebuilt the Profile workspace composer to use the same shared structure/classes as the Meal composer: BottomComposer, ComposerSectionCard, two-column field rows, shared composer controls, ComposerActionBar footer, and compact meta section.
+- Changed profile photo selection/capture to show a local avatar preview immediately and save quietly in the background.
+- Removed the global feedback loader/success modal from profile photo saves; failures now show only an error toast and safely revert the preview.
+- Adjusted profile photo store saving so avatar uploads no longer toggle the global profile-saving lock state.
+
+### Scope
+- Profile hero, Profile edit composer, shared avatar editor, and profile photo save behavior only.
+- No brain/PI logic, recommendations, ads, billing, analytics, routing, target math, persistence schema, or food logging behavior changes.
+
 ## PROFILE-DESIGN-05 — profile polish and rollback recovery
 **Date:** 2026-05-29  
 **Type:** UI correction / rollback recovery

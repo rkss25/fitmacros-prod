@@ -2,129 +2,61 @@ import BottomComposer from '../../../components/ui/BottomComposer';
 import Button from '../../../components/ui/Button';
 import ComposerActionBar from '../../../components/ui/ComposerActionBar';
 import ComposerSectionCard from '../../../components/ui/ComposerSectionCard';
-import { appIcons } from '../../../components/ui/appIcons';
-import { formatValueWithUnit } from '../../../lib/utils/format';
+import FormattedDateField from '../../../components/ui/FormattedDateField';
 import {
-  ProfileControl,
-  ProfileDateControl,
-  ProfileFieldCard,
-  ProfileMacroInput,
-  ProfileReadOnlyControl,
-  profileFormGridClassName,
-} from './ProfileCommon';
+  sharedSelectControlClassName,
+  sharedTextEntryControlClassName,
+} from '../../../components/ui/sharedFieldStyles';
+import { appIcons } from '../../../components/ui/appIcons';
+import mealComposerStyles from '../../../components/ui/MealComposerForm.module.css';
+import { formatValueWithUnit } from '../../../lib/utils/format';
 import { activityOptions, goalOptions, sexOptions } from '../lib/profileOptions';
 
-export function ProfileInfoComposer({
-  open = false,
-  infoForm,
-  derived,
-  isBusy = false,
-  onFieldChange,
-  onClose,
-  onSave,
-}) {
+function joinClassNames(...values) {
+  return values.filter(Boolean).join(' ');
+}
+
+function FieldBlock({ label, children }) {
   return (
-    <BottomComposer
-      open={open}
-      onClose={onClose}
-      title="Edit profile"
-      subtitle="Update the personal details used for your references."
-      width="460px"
-      surface="card"
-      headerAlign="center"
-      showCloseButton={false}
-      closeOnBackdrop={false}
-      initialFocusTarget="container"
-      footer={(
-        <ComposerActionBar
-          onCancel={onClose}
-          onConfirm={onSave}
-          cancelTitle="Cancel"
-          confirmTitle="Save profile"
-          loadingTitle="Saving…"
-          successTitle="Saved"
-          disabled={isBusy}
-          confirmState={isBusy ? 'loading' : 'idle'}
-        />
-      )}
-    >
-      <ComposerSectionCard icon={appIcons.profile.current} title="Profile">
-        <div className={profileFormGridClassName}>
-          <ProfileFieldCard label="Name">
-            <ProfileControl
-              type="text"
-              value={infoForm.displayName || ''}
-              onChange={(event) => onFieldChange('displayName', event.target.value)}
-              disabled={isBusy}
-            />
-          </ProfileFieldCard>
-
-          <ProfileFieldCard label="Birth date">
-            <ProfileDateControl
-              value={infoForm.dateOfBirth}
-              onChange={(value) => onFieldChange('dateOfBirth', value)}
-              disabled={isBusy}
-            />
-          </ProfileFieldCard>
-
-          <ProfileFieldCard label="Gender">
-            <ProfileControl
-              as="select"
-              value={infoForm.sex}
-              onChange={(event) => onFieldChange('sex', event.target.value)}
-              disabled={isBusy}
-            >
-              {sexOptions.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </ProfileControl>
-          </ProfileFieldCard>
-
-          <ProfileFieldCard label="Height (cm)">
-            <ProfileControl
-              type="number"
-              value={infoForm.heightCm}
-              onChange={(event) => onFieldChange('heightCm', event.target.value)}
-              disabled={isBusy}
-            />
-          </ProfileFieldCard>
-
-          <ProfileFieldCard label="Activity">
-            <ProfileControl
-              as="select"
-              value={infoForm.activityLevel}
-              onChange={(event) => onFieldChange('activityLevel', event.target.value)}
-              disabled={isBusy}
-            >
-              {activityOptions.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </ProfileControl>
-          </ProfileFieldCard>
-        </div>
-      </ComposerSectionCard>
-
-      <ComposerSectionCard icon={appIcons.profile.bmr} title="References" compact>
-        <div className={profileFormGridClassName}>
-          <ProfileFieldCard label="Current weight">
-            <ProfileReadOnlyControl value={infoForm.currentWeightKg ? formatValueWithUnit(infoForm.currentWeightKg, 'kg') : ''} />
-          </ProfileFieldCard>
-          <ProfileFieldCard label="Age">
-            <ProfileReadOnlyControl value={derived.age ? String(derived.age) : ''} />
-          </ProfileFieldCard>
-          <ProfileFieldCard label="BMR">
-            <ProfileReadOnlyControl value={derived.bmr ? formatValueWithUnit(derived.bmr, 'kcal') : ''} />
-          </ProfileFieldCard>
-          <ProfileFieldCard label="TDEE">
-            <ProfileReadOnlyControl value={derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : ''} />
-          </ProfileFieldCard>
-        </div>
-      </ComposerSectionCard>
-    </BottomComposer>
+    <div className={mealComposerStyles.fieldBlock}>
+      <label className={mealComposerStyles.fieldLabel}>{label}</label>
+      {children}
+    </div>
   );
 }
 
-export function ProfileTargetsComposer({
+function TextControl({ className = '', ...props }) {
+  return (
+    <input
+      {...props}
+      className={joinClassNames(sharedTextEntryControlClassName, mealComposerStyles.control, className)}
+    />
+  );
+}
+
+function SelectControl({ className = '', children, ...props }) {
+  return (
+    <select
+      {...props}
+      className={joinClassNames(sharedSelectControlClassName, mealComposerStyles.control, className)}
+    >
+      {children}
+    </select>
+  );
+}
+
+function ReadOnlyControl({ value = '' }) {
+  return (
+    <input
+      className={joinClassNames(sharedTextEntryControlClassName, mealComposerStyles.control)}
+      value={value}
+      readOnly
+      aria-readonly="true"
+    />
+  );
+}
+
+export function ProfileWorkspaceComposer({
   open = false,
   infoForm,
   macroForm,
@@ -140,20 +72,19 @@ export function ProfileTargetsComposer({
     <BottomComposer
       open={open}
       onClose={onClose}
-      title="Edit targets"
-      subtitle="Update your goal and daily targets."
+      title="Edit profile"
+      subtitle="Update your profile and daily targets together."
       width="460px"
       surface="card"
-      headerAlign="center"
       showCloseButton={false}
-      closeOnBackdrop={false}
+      dismissOnBackdrop={false}
       initialFocusTarget="container"
       footer={(
         <ComposerActionBar
           onCancel={onClose}
           onConfirm={onSave}
           cancelTitle="Cancel"
-          confirmTitle="Save targets"
+          confirmTitle="Save changes"
           loadingTitle="Saving…"
           successTitle="Saved"
           disabled={isBusy}
@@ -161,80 +92,192 @@ export function ProfileTargetsComposer({
         />
       )}
     >
-      <ComposerSectionCard icon={appIcons.profile.target} title="Target details">
-        <div className={profileFormGridClassName}>
-          <ProfileFieldCard label="Current weight">
-            <ProfileReadOnlyControl value={infoForm.currentWeightKg ? formatValueWithUnit(infoForm.currentWeightKg, 'kg') : ''} />
-          </ProfileFieldCard>
+      <div className={mealComposerStyles.panel}>
+        <div className={mealComposerStyles.fields}>
+          <ComposerSectionCard icon={appIcons.profile.current} title="Profile">
+            <div className={mealComposerStyles.twoColumn}>
+              <FieldBlock label="Name">
+                <TextControl
+                  value={infoForm.displayName}
+                  onChange={(event) => onInfoFieldChange('displayName', event.target.value)}
+                  disabled={isBusy}
+                  name="profile-display-name"
+                  id="profile-display-name"
+                />
+              </FieldBlock>
 
-          <ProfileFieldCard label="Target weight (kg)">
-            <ProfileControl
-              type="number"
-              value={infoForm.targetWeightKg}
-              onChange={(event) => onInfoFieldChange('targetWeightKg', event.target.value)}
-              disabled={isBusy}
-            />
-          </ProfileFieldCard>
+              <FieldBlock label="Birth date">
+                <FormattedDateField
+                  label={null}
+                  value={infoForm.dateOfBirth}
+                  onChange={(value) => onInfoFieldChange('dateOfBirth', value)}
+                  disabled={isBusy}
+                  ariaLabel="Open birth date picker"
+                  id="profile-birth-date"
+                  name="profile-birth-date"
+                />
+              </FieldBlock>
+            </div>
 
-          <ProfileFieldCard label="Goal">
-            <ProfileControl
-              as="select"
-              value={infoForm.goal}
-              onChange={(event) => onInfoFieldChange('goal', event.target.value)}
-              disabled={isBusy}
-            >
-              {goalOptions.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </ProfileControl>
-          </ProfileFieldCard>
+            <div className={mealComposerStyles.twoColumn}>
+              <FieldBlock label="Gender">
+                <SelectControl
+                  value={infoForm.sex}
+                  onChange={(event) => onInfoFieldChange('sex', event.target.value)}
+                  disabled={isBusy}
+                  name="profile-gender"
+                  id="profile-gender"
+                >
+                  {sexOptions.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </SelectControl>
+              </FieldBlock>
 
-          <ProfileFieldCard label="TDEE">
-            <ProfileReadOnlyControl value={derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : ''} />
-          </ProfileFieldCard>
+              <FieldBlock label="Height">
+                <TextControl
+                  type="number"
+                  value={infoForm.heightCm}
+                  onChange={(event) => onInfoFieldChange('heightCm', event.target.value)}
+                  disabled={isBusy}
+                  name="profile-height"
+                  id="profile-height"
+                />
+              </FieldBlock>
+            </div>
+
+            <div className={mealComposerStyles.twoColumn}>
+              <FieldBlock label="Activity">
+                <SelectControl
+                  value={infoForm.activityLevel}
+                  onChange={(event) => onInfoFieldChange('activityLevel', event.target.value)}
+                  disabled={isBusy}
+                  name="profile-activity"
+                  id="profile-activity"
+                >
+                  {activityOptions.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </SelectControl>
+              </FieldBlock>
+
+              <FieldBlock label="Current weight">
+                <ReadOnlyControl value={infoForm.currentWeightKg ? formatValueWithUnit(infoForm.currentWeightKg, 'kg') : ''} />
+              </FieldBlock>
+            </div>
+
+            <div className={mealComposerStyles.twoColumn}>
+              <FieldBlock label="BMR">
+                <ReadOnlyControl value={derived.bmr ? formatValueWithUnit(derived.bmr, 'kcal') : ''} />
+              </FieldBlock>
+
+              <FieldBlock label="TDEE">
+                <ReadOnlyControl value={derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : ''} />
+              </FieldBlock>
+            </div>
+          </ComposerSectionCard>
+
+          <ComposerSectionCard icon={appIcons.profile.target} title="Targets">
+            <div className={mealComposerStyles.twoColumn}>
+              <FieldBlock label="Current weight">
+                <ReadOnlyControl value={infoForm.currentWeightKg ? formatValueWithUnit(infoForm.currentWeightKg, 'kg') : ''} />
+              </FieldBlock>
+
+              <FieldBlock label="Target weight">
+                <TextControl
+                  type="number"
+                  value={infoForm.targetWeightKg}
+                  onChange={(event) => onInfoFieldChange('targetWeightKg', event.target.value)}
+                  disabled={isBusy}
+                  name="target-weight"
+                  id="target-weight"
+                />
+              </FieldBlock>
+            </div>
+
+            <div className={mealComposerStyles.twoColumn}>
+              <FieldBlock label="Goal">
+                <SelectControl
+                  value={infoForm.goal}
+                  onChange={(event) => onInfoFieldChange('goal', event.target.value)}
+                  disabled={isBusy}
+                  name="target-goal"
+                  id="target-goal"
+                >
+                  {goalOptions.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </SelectControl>
+              </FieldBlock>
+
+              <FieldBlock label="TDEE">
+                <ReadOnlyControl value={derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : ''} />
+              </FieldBlock>
+            </div>
+
+            <div className={mealComposerStyles.twoColumn}>
+              <FieldBlock label="Calories">
+                <TextControl
+                  type="number"
+                  value={macroForm.kcal}
+                  onChange={(event) => onMacroFieldChange('kcal', event.target.value)}
+                  disabled={isBusy}
+                  name="target-calories"
+                  id="target-calories"
+                />
+              </FieldBlock>
+
+              <FieldBlock label="Protein">
+                <TextControl
+                  type="number"
+                  value={macroForm.proteinG}
+                  onChange={(event) => onMacroFieldChange('proteinG', event.target.value)}
+                  disabled={isBusy}
+                  name="target-protein"
+                  id="target-protein"
+                />
+              </FieldBlock>
+            </div>
+
+            <div className={mealComposerStyles.twoColumn}>
+              <FieldBlock label="Carbs">
+                <TextControl
+                  type="number"
+                  value={macroForm.carbsG}
+                  onChange={(event) => onMacroFieldChange('carbsG', event.target.value)}
+                  disabled={isBusy}
+                  name="target-carbs"
+                  id="target-carbs"
+                />
+              </FieldBlock>
+
+              <FieldBlock label="Fat">
+                <TextControl
+                  type="number"
+                  value={macroForm.fatG}
+                  onChange={(event) => onMacroFieldChange('fatG', event.target.value)}
+                  disabled={isBusy}
+                  name="target-fat"
+                  id="target-fat"
+                />
+              </FieldBlock>
+            </div>
+          </ComposerSectionCard>
+
+          <ComposerSectionCard compact className={mealComposerStyles.metaSectionCard}>
+            <div className={mealComposerStyles.metaRowGrid}>
+              <div className={mealComposerStyles.metaLeftCell}>
+                <Button variant="secondary" compact onClick={onUseRecommended} disabled={isBusy}>Use recommended</Button>
+              </div>
+              <div className={mealComposerStyles.metaRightCell}>
+                <span className={mealComposerStyles.recommendedText}>
+                  Recommended: {formatValueWithUnit(derived.recommendations.kcal, 'kcal')}
+                </span>
+              </div>
+            </div>
+          </ComposerSectionCard>
         </div>
-      </ComposerSectionCard>
-
-      <ComposerSectionCard icon={appIcons.composer.macroSplit} title="Daily targets">
-        <div className={profileFormGridClassName}>
-          <ProfileFieldCard label="Calories">
-            <ProfileMacroInput
-              value={macroForm.kcal}
-              onChange={(value) => onMacroFieldChange('kcal', value)}
-              recommendationText={`Recommended: ${formatValueWithUnit(derived.recommendations.kcal, 'kcal')}`}
-              disabled={isBusy}
-            />
-          </ProfileFieldCard>
-
-          <ProfileFieldCard label="Protein (g)">
-            <ProfileMacroInput
-              value={macroForm.proteinG}
-              onChange={(value) => onMacroFieldChange('proteinG', value)}
-              recommendationText={`Recommended: ${formatValueWithUnit(derived.recommendations.proteinG, 'g')}`}
-              disabled={isBusy}
-            />
-          </ProfileFieldCard>
-
-          <ProfileFieldCard label="Carbs (g)">
-            <ProfileMacroInput
-              value={macroForm.carbsG}
-              onChange={(value) => onMacroFieldChange('carbsG', value)}
-              recommendationText={`Recommended: ${formatValueWithUnit(derived.recommendations.carbsG, 'g')}`}
-              disabled={isBusy}
-            />
-          </ProfileFieldCard>
-
-          <ProfileFieldCard label="Fat (g)">
-            <ProfileMacroInput
-              value={macroForm.fatG}
-              onChange={(value) => onMacroFieldChange('fatG', value)}
-              recommendationText={`Recommended: ${formatValueWithUnit(derived.recommendations.fatG, 'g')}`}
-              disabled={isBusy}
-            />
-          </ProfileFieldCard>
-        </div>
-        <Button variant="secondary" compact onClick={onUseRecommended} disabled={isBusy}>Use recommended</Button>
-      </ComposerSectionCard>
+      </div>
     </BottomComposer>
   );
 }

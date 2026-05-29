@@ -204,7 +204,7 @@ export const useProfileStore = create((set, get) => ({
 
     safeSetStoreState(
       set,
-      { profileSaving: true, profileError: '' },
+      { profileError: '' },
       {
         storeName: 'profileStore',
         actionName: 'save_profile_photo_start',
@@ -218,7 +218,6 @@ export const useProfileStore = create((set, get) => ({
         set,
         {
           profile: resolveProfileSnapshot(get().profile, savedProfile),
-          profileSaving: false,
           profileError: '',
         },
         {
@@ -237,7 +236,6 @@ export const useProfileStore = create((set, get) => ({
       safeSetStoreState(
         set,
         {
-          profileSaving: false,
           profileError: getUserFacingNetworkMessage(
             error,
             'Unable to save your profile photo right now.'
