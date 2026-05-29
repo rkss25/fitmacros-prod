@@ -58,6 +58,7 @@ export default function ProfileOverviewPanel({
       <SummaryFieldSection
         icon={appIcons.profile.current}
         title="Profile"
+        description="Personal details used for your recommendations."
         fields={profileFields}
         headerActions={editProfileAction}
       />
@@ -65,6 +66,7 @@ export default function ProfileOverviewPanel({
       <SummaryFieldSection
         icon={appIcons.profile.target}
         title="Targets"
+        description="Daily numbers your logs compare against."
         fields={targetFields}
         headerActions={editTargetAction}
       />

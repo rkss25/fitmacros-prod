@@ -36,9 +36,10 @@
 
 .cameraButton {
   position: absolute;
-  right: 5px;
-  bottom: 5px;
+  right: 8px;
+  bottom: 8px;
   z-index: 3;
+  transform: translate(50%, 50%);
 }
 
 .fileInput {

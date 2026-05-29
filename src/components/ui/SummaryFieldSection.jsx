@@ -11,6 +11,7 @@ function joinClassNames(...values) {
 export default function SummaryFieldSection({
   icon: Icon,
   title,
+  description = '',
   fields = [],
   className = '',
   gridClassName = '',
@@ -23,6 +24,7 @@ export default function SummaryFieldSection({
     <LogSectionCard
       icon={Icon}
       title={title}
+      metaText={description}
       expanded={expanded}
       onToggle={() => setExpanded((current) => !current)}
       className={joinClassNames(styles.section, className)}

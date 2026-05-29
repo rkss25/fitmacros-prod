@@ -52,11 +52,11 @@
 }
 
 .eatenIcon {
-  color: var(--macro-kcal);
+  color: var(--accent);
 }
 
 .burnedIcon {
-  color: var(--macro-kcal);
+  color: var(--accent);
 }
 
 .sideValue {

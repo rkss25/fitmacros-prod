@@ -1,5 +1,8 @@
 import BottomComposer from '../../../components/ui/BottomComposer';
 import Button from '../../../components/ui/Button';
+import ComposerActionBar from '../../../components/ui/ComposerActionBar';
+import ComposerSectionCard from '../../../components/ui/ComposerSectionCard';
+import { appIcons } from '../../../components/ui/appIcons';
 import { formatValueWithUnit } from '../../../lib/utils/format';
 import {
   ProfileControl,
@@ -7,10 +10,8 @@ import {
   ProfileFieldCard,
   ProfileMacroInput,
   ProfileReadOnlyControl,
-  ProfileSubsectionCard,
   profileFormGridClassName,
 } from './ProfileCommon';
-import { ProfileActionBar } from './ProfileActionBar';
 import { activityOptions, goalOptions, sexOptions } from '../lib/profileOptions';
 
 export function ProfileInfoComposer({
@@ -28,15 +29,26 @@ export function ProfileInfoComposer({
       onClose={onClose}
       title="Edit profile"
       subtitle="Update the personal details used for your references."
-      width="520px"
+      width="460px"
+      surface="card"
+      headerAlign="center"
+      showCloseButton={false}
+      closeOnBackdrop={false}
+      initialFocusTarget="container"
       footer={(
-        <ProfileActionBar>
-          <Button variant="ghost" compact onClick={onClose} disabled={isBusy}>Cancel</Button>
-          <Button compact onClick={onSave} disabled={isBusy}>{isBusy ? 'Saving…' : 'Save'}</Button>
-        </ProfileActionBar>
+        <ComposerActionBar
+          onCancel={onClose}
+          onConfirm={onSave}
+          cancelTitle="Cancel"
+          confirmTitle="Save profile"
+          loadingTitle="Saving…"
+          successTitle="Saved"
+          disabled={isBusy}
+          confirmState={isBusy ? 'loading' : 'idle'}
+        />
       )}
     >
-      <ProfileSubsectionCard title="Profile details">
+      <ComposerSectionCard icon={appIcons.profile.current} title="Profile">
         <div className={profileFormGridClassName}>
           <ProfileFieldCard label="Name">
             <ProfileControl
@@ -89,24 +101,25 @@ export function ProfileInfoComposer({
               ))}
             </ProfileControl>
           </ProfileFieldCard>
+        </div>
+      </ComposerSectionCard>
 
+      <ComposerSectionCard icon={appIcons.profile.bmr} title="References" compact>
+        <div className={profileFormGridClassName}>
           <ProfileFieldCard label="Current weight">
             <ProfileReadOnlyControl value={infoForm.currentWeightKg ? formatValueWithUnit(infoForm.currentWeightKg, 'kg') : ''} />
           </ProfileFieldCard>
-
           <ProfileFieldCard label="Age">
             <ProfileReadOnlyControl value={derived.age ? String(derived.age) : ''} />
           </ProfileFieldCard>
-
           <ProfileFieldCard label="BMR">
             <ProfileReadOnlyControl value={derived.bmr ? formatValueWithUnit(derived.bmr, 'kcal') : ''} />
           </ProfileFieldCard>
-
           <ProfileFieldCard label="TDEE">
             <ProfileReadOnlyControl value={derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : ''} />
           </ProfileFieldCard>
         </div>
-      </ProfileSubsectionCard>
+      </ComposerSectionCard>
     </BottomComposer>
   );
 }
@@ -128,17 +141,27 @@ export function ProfileTargetsComposer({
       open={open}
       onClose={onClose}
       title="Edit targets"
-      subtitle="Update your goal and the daily targets you log against."
-      width="520px"
+      subtitle="Update your goal and daily targets."
+      width="460px"
+      surface="card"
+      headerAlign="center"
+      showCloseButton={false}
+      closeOnBackdrop={false}
+      initialFocusTarget="container"
       footer={(
-        <ProfileActionBar>
-          <Button variant="ghost" compact onClick={onClose} disabled={isBusy}>Cancel</Button>
-          <Button variant="secondary" compact onClick={onUseRecommended} disabled={isBusy}>Recommended</Button>
-          <Button compact onClick={onSave} disabled={isBusy}>{isBusy ? 'Saving…' : 'Save'}</Button>
-        </ProfileActionBar>
+        <ComposerActionBar
+          onCancel={onClose}
+          onConfirm={onSave}
+          cancelTitle="Cancel"
+          confirmTitle="Save targets"
+          loadingTitle="Saving…"
+          successTitle="Saved"
+          disabled={isBusy}
+          confirmState={isBusy ? 'loading' : 'idle'}
+        />
       )}
     >
-      <ProfileSubsectionCard title="Target details">
+      <ComposerSectionCard icon={appIcons.profile.target} title="Target details">
         <div className={profileFormGridClassName}>
           <ProfileFieldCard label="Current weight">
             <ProfileReadOnlyControl value={infoForm.currentWeightKg ? formatValueWithUnit(infoForm.currentWeightKg, 'kg') : ''} />
@@ -169,7 +192,11 @@ export function ProfileTargetsComposer({
           <ProfileFieldCard label="TDEE">
             <ProfileReadOnlyControl value={derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : ''} />
           </ProfileFieldCard>
+        </div>
+      </ComposerSectionCard>
 
+      <ComposerSectionCard icon={appIcons.composer.macroSplit} title="Daily targets">
+        <div className={profileFormGridClassName}>
           <ProfileFieldCard label="Calories">
             <ProfileMacroInput
               value={macroForm.kcal}
@@ -206,7 +233,8 @@ export function ProfileTargetsComposer({
             />
           </ProfileFieldCard>
         </div>
-      </ProfileSubsectionCard>
+        <Button variant="secondary" compact onClick={onUseRecommended} disabled={isBusy}>Use recommended</Button>
+      </ComposerSectionCard>
     </BottomComposer>
   );
 }

@@ -532,14 +532,13 @@ export default function ProfileScreen({ mode = 'update' }) {
   const currentWeightLabel = currentWeightValue ? formatValueWithUnit(currentWeightValue, 'kg') : '—';
   const targetWeightLabel = targetWeightValue ? formatValueWithUnit(targetWeightValue, 'kg') : '—';
   const heightLabel = infoForm.heightCm ? formatValueWithUnit(infoForm.heightCm, 'cm') : '—';
-  const ageLabel = derived.age ? `${derived.age}` : '—';
   const goalSummary = `${goalLabel} · ${currentWeightLabel} → ${targetWeightLabel}`;
 
   const miniStats = [
     {
-      key: 'height',
-      label: 'Height',
-      value: heightLabel,
+      key: 'tdee',
+      label: 'TDEE',
+      value: derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : '—',
     },
     {
       key: 'weight',
@@ -563,11 +562,6 @@ export default function ProfileScreen({ mode = 'update' }) {
       key: 'birthDate',
       label: 'Birth Date',
       value: infoForm.dateOfBirth ? formatDisplayDate(infoForm.dateOfBirth) : '—',
-    },
-    {
-      key: 'age',
-      label: 'Age',
-      value: ageLabel,
     },
     {
       key: 'sex',

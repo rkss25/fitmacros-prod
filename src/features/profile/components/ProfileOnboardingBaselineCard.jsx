@@ -16,12 +16,14 @@ export default function ProfileOnboardingBaselineCard({
         <SummaryFieldSection
           icon={appIcons.onboarding.welcome.highlights.start}
           title="Onboarding"
+          description="Original setup snapshot for reference."
           fields={fields}
         />
       ) : (
         <SummaryFieldSection
           icon={appIcons.onboarding.welcome.highlights.start}
           title="Onboarding"
+          description="Original setup snapshot for reference."
           fields={[{ key: 'loading', label: 'Baseline', value: 'Loading…', muted: true }]}
         />
       )}

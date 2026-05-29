@@ -1,3 +1,26 @@
+## PROFILE-DESIGN-05 — profile polish and rollback recovery
+**Date:** 2026-05-29  
+**Type:** UI correction / rollback recovery
+
+### Changed
+- Removed Age from the Profile section field list while keeping Birth Date as the source value.
+- Replaced the hero mini stat Height card with TDEE, and kept the three hero mini stat values at 14px.
+- Increased the Profile hero name to 16px.
+- Adjusted the avatar camera action so it sits at the 5 o'clock edge with the button overlapping the avatar circle.
+- Added short helper descriptions to the Profile, Targets, and Onboarding dropdown sections.
+- Updated Profile and Targets edit composers to follow the meal-composer format: centered header, card surface, no close button, no backdrop-close, shared ComposerSectionCard sections, and shared ComposerActionBar footer.
+- Restored Today hero Eaten and Burned icons to use the active accent token instead of calorie color.
+- Updated the More menu fallback avatar icon to use the active accent token while keeping the avatar background plain.
+
+### Verified rollback status
+- Confirmed the Insights chart height/title/nav indicator and solid sticky panel work are still present.
+- Confirmed the More menu accent rail still uses compact drag/scroll behavior.
+- Confirmed the Today Eaten/Burned accent-color change had been rolled back and restored it in this pass.
+
+### Scope
+- Profile display/composer polish, Today hero icon color, and More menu avatar color only.
+- No brain/PI logic, recommendations, ads, billing, analytics, routing, persistence schema, or food logging behavior changes.
+
 ## PROFILE-DESIGN-04 — profile composer editing and avatar corrections
 **Date:** 2026-05-29  
 **Type:** UI correction / profile editing flow
