@@ -49,17 +49,6 @@ function getSelectedAccentWindowStart(options, selectedAccent, visibleCount = 3)
   return Math.min(Math.max(selectedIndex - visibleCount + 1, 0), Math.max(safeOptions.length - visibleCount, 0));
 }
 
-function getInitials(value = '') {
-  const parts = String(value || '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-
-  if (!parts.length) return 'FM';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0] || ''}${parts[parts.length - 1][0] || ''}`.toUpperCase();
-}
-
 function isScrollable(node) {
   if (!node) return false;
   return node.scrollHeight - node.clientHeight > 4;
@@ -107,8 +96,6 @@ export default function MoreOverlay() {
     savedProfile?.preferredName,
   ]);
 
-  const avatarUrl = String(savedProfile?.photoURL || profileRecord?.photoURL || user?.photoURL || '').trim();
-  const initials = getInitials(profileName || 'fitmacros');
   const greeting = profileName ? `Hi ${profileName}!` : 'Hi!';
 
   const updateScrollHint = useCallback(() => {
@@ -308,7 +295,7 @@ export default function MoreOverlay() {
             onClick={() => navigateToTab('profile')}
           >
             <span className={styles.avatar} aria-hidden="true">
-              {avatarUrl ? <img src={avatarUrl} alt="" /> : <span>{initials}</span>}
+              <appIcons.profile.current size={18} strokeWidth={2.1} />
             </span>
             <span className={styles.profileCopy}>
               <span className={styles.profileName}>{greeting}</span>
@@ -361,7 +348,12 @@ export default function MoreOverlay() {
                 );
               })}
             </PreferenceMenuRow>
-            <PreferenceMenuRow icon={<appIcons.more.accent {...rowIconProps} />} label="Accent" valueRef={accentOptionsRef}>
+            <PreferenceMenuRow
+              icon={<appIcons.more.accent {...rowIconProps} />}
+              label="Accent"
+              valueRef={accentOptionsRef}
+              controlsClassName={styles.accentControls}
+            >
               {accentOptions.map((option) => {
                 const selected = accent === option.key;
 
@@ -420,12 +412,12 @@ function MenuRow({ icon, label, onClick, premium = false, danger = false }) {
   );
 }
 
-function PreferenceMenuRow({ icon, label, children, valueRef = null }) {
+function PreferenceMenuRow({ icon, label, children, valueRef = null, controlsClassName = '' }) {
   return (
     <div className={styles.preferenceMenuRow} aria-label={`${label} setting`}>
       <span className={styles.iconWrap}>{icon}</span>
       <span className={styles.preferenceMenuLabel}>{label}</span>
-      <div ref={valueRef} className={styles.preferenceControls}>{children}</div>
+      <div ref={valueRef} className={[styles.preferenceControls, controlsClassName].filter(Boolean).join(' ')}>{children}</div>
     </div>
   );
 }

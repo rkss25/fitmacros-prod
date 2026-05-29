@@ -20,9 +20,20 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
+  gap: 4px 10px;
   min-width: 0;
   padding-right: var(--food-entry-content-padding-right);
+}
+
+.detailsTrigger {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
 }
 
 .foodIcon {
@@ -38,12 +49,12 @@
   min-width: 0;
 }
 
-.titleRow,
+.titleCluster,
 .metaRow {
   min-width: 0;
 }
 
-.titleRow {
+.titleCluster {
   display: flex;
   align-items: center;
 }
@@ -137,6 +148,10 @@
   line-height: var(--food-type-line-height);
   font-weight: var(--food-type-detail-weight);
   white-space: nowrap;
+}
+
+.metaRow {
+  grid-column: 2;
 }
 
 .statsLine {

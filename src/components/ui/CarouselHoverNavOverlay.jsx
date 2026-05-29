@@ -1,5 +1,7 @@
 import { useCallback, useEffect } from 'react';
 
+import IconButton from './IconButton';
+
 const CAROUSEL_NAV_STYLE_ID = 'analytics-carousel-nav-styles';
 
 function injectCarouselNavStyles() {
@@ -28,32 +30,22 @@ function injectCarouselNavStyles() {
       }
 
       .analytics-carousel-nav-btn {
+        --icon-button-size: 32px;
+        --icon-button-icon-size: 14px;
+        --icon-button-color: var(--type-color-button);
+        --icon-button-hover-color: var(--type-color-button);
+        --icon-button-highlight-color: color-mix(in srgb, var(--accent) 34%, transparent);
+        --icon-button-surface-background: color-mix(in srgb, var(--surface-elevated) 82%, var(--text) 12%);
+        --icon-button-hover-background: color-mix(in srgb, var(--accent) 10%, var(--surface-elevated));
         position: absolute;
         top: calc(50% - 16px);
         pointer-events: auto;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        border: 1px solid var(--border);
-        background: var(--surface-elevated);
-        color: var(--type-color-button);
-        cursor: pointer;
         opacity: 0;
-        transition: opacity 180ms ease, background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
-        overflow: visible;
+        transition: opacity 180ms ease, background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
       }
 
       .analytics-carousel-hover-zone:hover .analytics-carousel-nav-btn {
         opacity: 1;
-      }
-
-      .analytics-carousel-nav-btn:hover {
-        background: color-mix(in srgb, var(--accent) 12%, var(--surface-elevated));
-        border-color: color-mix(in srgb, var(--accent) 30%, var(--divider));
-        box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent) inset, var(--shadow-sm);
       }
 
       .analytics-carousel-nav-btn--prev {
@@ -72,13 +64,21 @@ function injectCarouselNavStyles() {
   document.head.appendChild(style);
 }
 
-function Chevron({ direction = 'next' }) {
+function NextChevron(props) {
+  return <Chevron {...props} direction="next" />;
+}
+
+function PrevChevron(props) {
+  return <Chevron {...props} direction="prev" />;
+}
+
+function Chevron({ direction = 'next', size = 14, strokeWidth = 1.8 }) {
   const isNext = direction === 'next';
-  const path = isNext ? 'M4.5 2L8 6l-3.5 4' : 'M7.5 2L4 6l3.5 4';
+  const path = isNext ? 'M5.25 3L9 7l-3.75 4' : 'M8.75 3L5 7l3.75 4';
 
   return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-      <path d={path} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width={size} height={size} viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path d={path} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -109,24 +109,28 @@ export default function CarouselHoverNavOverlay({ carouselRef, activeIndex, tota
 
   return (
     <div className="analytics-carousel-nav-overlay" aria-hidden="true">
-      <button
-        type="button"
-        className="analytics-carousel-nav-btn analytics-carousel-nav-btn--prev"
+      <IconButton
+        icon={PrevChevron}
         onClick={handlePrev}
         disabled={atStart}
+        title="Previous trend"
         tabIndex={-1}
-      >
-        <Chevron direction="prev" />
-      </button>
-      <button
-        type="button"
-        className="analytics-carousel-nav-btn analytics-carousel-nav-btn--next"
+        className="analytics-carousel-nav-btn analytics-carousel-nav-btn--prev"
+        surface="hover"
+        highlight="hover"
+        noPressEffect
+      />
+      <IconButton
+        icon={NextChevron}
         onClick={handleNext}
         disabled={atEnd}
+        title="Next trend"
         tabIndex={-1}
-      >
-        <Chevron direction="next" />
-      </button>
+        className="analytics-carousel-nav-btn analytics-carousel-nav-btn--next"
+        surface="hover"
+        highlight="hover"
+        noPressEffect
+      />
     </div>
   );
 }

@@ -1,3 +1,25 @@
+## UI-MINOR-FIXES-02 — More, Insights, Food Row, and Profile redesign corrections
+**Date:** 2026-05-29  
+**Type:** UI refinement / shared component cleanup
+
+### Changed
+- Restored the More menu accent picker to a three-item horizontal scroll window across viewport sizes so larger panels behave like smaller panels while still allowing access to all accent colors.
+- Replaced the More menu profile image dependency with a generic app avatar icon.
+- Updated Today hero Eaten and Burned icons to use the active accent token instead of the calorie macro token.
+- Expanded the shared food-row details trigger so the icon/name area opens details and anchors the popup from the icon side consistently across screens.
+- Reworked the Profile screen from the audited baseline into a non-sticky overview plus two responsive workspace cards for profile information and daily targets.
+- Updated Insights carousel arrow controls to use the shared icon-button hover/highlight treatment used by compact food-row actions.
+- Increased the shared Insights chart frame height so trend cards have more balanced vertical proportions.
+
+### Why
+- The previous fix made the More accent options all visible on large viewports instead of keeping the intended scrollable control behavior.
+- The Profile screen needed a real layout rethink rather than a sticky-summary patch.
+- Insights carousel controls and chart proportions needed to align with the completed shared UI language.
+
+### Scope
+- UI/shared component refinements only.
+- No brain/PI logic, Firebase, persistence, rules, billing, ads, analytics, auth, routing, or recommendation behavior changes.
+
 ## P3.1-STABILIZATION-01 — validate and harden ProgramPhase foundation
 **Date:** 2026-05-28  
 **Type:** Data model hardening / validation coverage

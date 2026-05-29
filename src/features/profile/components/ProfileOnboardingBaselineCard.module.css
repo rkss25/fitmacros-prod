@@ -1,6 +1,6 @@
 .workspaceCard {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .headerRow {
@@ -13,7 +13,7 @@
 
 .headerCopy {
   display: grid;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
   flex: 1;
 }
@@ -31,37 +31,38 @@
   font-size: var(--type-size-title-sm);
   line-height: var(--line-height-tight);
   font-weight: var(--type-weight-section-title);
-  color: var(--type-color-card-title);
+  color: var(--type-color-section-title);
+  letter-spacing: var(--tracking-tight);
 }
 
 .description {
-  max-width: 680px;
-  font-size: var(--type-size-caption);
+  max-width: 760px;
+  font-size: var(--type-size-section-description);
   line-height: var(--line-height-body);
-  font-weight: var(--font-weight-regular);
-  color: var(--type-color-card-body);
+  font-weight: var(--type-weight-section-description);
+  color: var(--type-color-section-description);
 }
 
 .startingProfileGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
 }
 
 .historyStat {
   display: grid;
-  gap: 4px;
-  padding: 12px;
+  gap: 5px;
+  padding: 11px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--divider);
-  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  border: 1px solid color-mix(in srgb, var(--divider) 80%, transparent);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
 }
 
 .historyStatLabel {
   font-size: var(--type-size-caption);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--type-weight-eyebrow);
   line-height: var(--line-height-tight);
-  letter-spacing: var(--tracking-wide);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--type-color-eyebrow);
 }

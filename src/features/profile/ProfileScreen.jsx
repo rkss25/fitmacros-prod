@@ -27,7 +27,7 @@ import { useUiStore } from '../../stores/uiStore';
 import ProfileInformationSection from './components/ProfileInformationSection';
 import ProfileMacrosSection from './components/ProfileMacrosSection';
 import ProfileOnboardingBaselineCard from './components/ProfileOnboardingBaselineCard';
-import ProfileStickySummary from './components/ProfileStickySummary';
+import ProfileOverviewPanel from './components/ProfileOverviewPanel';
 import {
   ProfileActionBar,
   ProfileActionButton,
@@ -75,42 +75,6 @@ export default function ProfileScreen({ mode = 'update' }) {
   const [onboardingRecordLoading, setOnboardingRecordLoading] = useState(false);
 
   // Engine insights are read-only — they do not feed into persistence.
-
-  const [useCompactSummaryLayout, setUseCompactSummaryLayout] = useState(() => {
-    if (typeof window === 'undefined') {
-      return false;
-    }
-
-    return window.innerWidth <= 480 || window.innerHeight <= 740;
-  });
-
-  useEffect(() => {
-    setInfoForm(buildInfoForm(savedProfile));
-  }, [savedProfile]);
-
-  useEffect(() => {
-    setMacroForm(buildMacroForm(activeTarget));
-  }, [activeTarget]);
-
-  useEffect(() => {
-    function updateViewportMode() {
-      if (typeof window === 'undefined') {
-        return;
-      }
-
-      setUseCompactSummaryLayout(
-        window.innerWidth <= 480 || window.innerHeight <= 740
-      );
-    }
-
-    updateViewportMode();
-
-    window.addEventListener('orientationchange', updateViewportMode);
-
-    return () => {
-      window.removeEventListener('orientationchange', updateViewportMode);
-    };
-  }, []);
 
   useEffect(() => {
     if (isOnboarding) {
@@ -478,9 +442,8 @@ export default function ProfileScreen({ mode = 'update' }) {
     ? 'Enter your details once, then confirm the targets you want to follow each day.'
     : 'Keep body metrics and daily targets aligned in one place so profile changes and macro decisions stay in sync.';
 
-  const summaryNode = (
-    <ProfileStickySummary
-      compact={useCompactSummaryLayout}
+  const overviewNode = (
+    <ProfileOverviewPanel
       isOnboarding={isOnboarding}
       statusText={activeStatusText}
       summaryFacts={summaryFacts}
@@ -518,15 +481,7 @@ export default function ProfileScreen({ mode = 'update' }) {
   return (
     <section className={screenStyles.pageNoTop}>
       <div className={screenStyles.sections}>
-        {useCompactSummaryLayout ? (
-          <Card variant="subtle" className={styles.compactSummaryCard} padding="10px">
-            {summaryNode}
-          </Card>
-        ) : (
-          <div className={[screenStyles.stickyRegion, screenStyles.stickyRegionOffsetTight].join(' ')}>
-            <div className={screenStyles.stickyPanel}>{summaryNode}</div>
-          </div>
-        )}
+        {overviewNode}
 
         {!isOnboarding ? (
           <ProfileOnboardingBaselineCard
@@ -535,77 +490,41 @@ export default function ProfileScreen({ mode = 'update' }) {
           />
         ) : null}
 
+        <div className={styles.workspaceGrid}>
+          <Card variant="subtle" className={styles.workspacePanel} padding="12px">
+            <ProfileInformationSection
+              isOnboarding={isOnboarding}
+              editing={editing}
+              embedded
+              customActions={!isOnboarding ? unifiedActions : null}
+              infoForm={infoForm}
+              derived={derived}
+              isBusy={isBusy}
+              onFieldChange={updateInfoField}
+            />
+          </Card>
+
+          <Card variant="subtle" className={styles.workspacePanel} padding="12px">
+            <ProfileMacrosSection
+              isOnboarding={isOnboarding}
+              editing={editing}
+              embedded
+              infoForm={infoForm}
+              macroForm={macroForm}
+              derived={derived}
+              isBusy={isBusy}
+              onFieldChange={updateMacroField}
+              onUseRecommended={applyRecommendedMacros}
+            />
+          </Card>
+        </div>
+
         {isOnboarding ? (
-          <Card variant="subtle" className={styles.workspaceCard} padding="12px">
-            <div className={styles.headerRow}>
-              <div className={styles.headerCopy}>
-                <div className={styles.eyebrow}>Workspace</div>
-                <div className={styles.title}>Complete your setup</div>
-                <div className={styles.description}>
-                  Your recommendations update live while you edit. Save once to
-                  enter the app with both your profile and targets aligned.
-                </div>
-              </div>
-            </div>
-
-            <div className={styles.sectionBlock}>
-              <ProfileInformationSection
-                isOnboarding
-                editing
-                embedded
-                infoForm={infoForm}
-                derived={derived}
-                isBusy={isBusy}
-                onFieldChange={updateInfoField}
-              />
-
-              <ProfileMacrosSection
-                isOnboarding
-                editing
-                embedded
-                infoForm={infoForm}
-                macroForm={macroForm}
-                derived={derived}
-                isBusy={isBusy}
-                onFieldChange={updateMacroField}
-                onUseRecommended={applyRecommendedMacros}
-              />
-            </div>
-
-            <div className={styles.onboardingFooter}>{onboardingActions}</div>
+          <Card variant="subtle" className={styles.onboardingFooterCard} padding="12px">
+            {onboardingActions}
           </Card>
         ) : (
-          <>
-            <Card variant="subtle" className={styles.workspaceCard} padding="12px">
-              <div className={styles.workspaceBody}>
-                <ProfileInformationSection
-                  isOnboarding
-                  editing={editing}
-                  embedded
-                  customActions={unifiedActions}
-                  infoForm={infoForm}
-                  derived={derived}
-                  isBusy={isBusy}
-                  onFieldChange={updateInfoField}
-                />
-
-                <ProfileMacrosSection
-                  isOnboarding
-                  editing={editing}
-                  embedded
-                  infoForm={infoForm}
-                  macroForm={macroForm}
-                  derived={derived}
-                  isBusy={isBusy}
-                  onFieldChange={updateMacroField}
-                  onUseRecommended={applyRecommendedMacros}
-                />
-
-              </div>
-            </Card>
-
-            <AdSlot placementKey="profileMain" />
-          </>
+          <AdSlot placementKey="profileMain" />
         )}
       </div>
     </section>

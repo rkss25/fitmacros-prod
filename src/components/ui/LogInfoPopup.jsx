@@ -15,6 +15,7 @@ export default function LogInfoPopup({
   detailSummary = null,
   panelWidth = 292,
   maxPanelWidth = 304,
+  triggerClassName = '',
   children,
 }) {
   const rootRef = useRef(null);
@@ -133,6 +134,7 @@ export default function LogInfoPopup({
     styles.popupPanel,
     panelPosition ? styles.popupPanelVisible : '',
   ].filter(Boolean).join(' ');
+  const triggerClassNames = [styles.triggerInnerWrap, triggerClassName].filter(Boolean).join(' ');
 
   const panelVars = {
     '--log-info-popup-top': `${panelPosition?.top ?? -9999}px`,
@@ -146,7 +148,7 @@ export default function LogInfoPopup({
     <span ref={rootRef} className={styles.triggerWrap}>
       <span
         ref={triggerRef}
-        className={styles.triggerInnerWrap}
+        className={triggerClassNames}
         onClick={() => onOpenChange?.(!open)}
       >
         {children}
@@ -181,17 +183,13 @@ function estimatePanelWidth(panelWidth, maxPanelWidth) {
 }
 
 function getLowerViewportBoundary(viewportHeight) {
-  const bottomNav = document.querySelector('nav[aria-label="Bottom navigation"]');
-  const bottomNavTop = bottomNav?.getBoundingClientRect?.().top;
-
-  if (Number.isFinite(bottomNavTop)) {
-    return Math.max(VIEWPORT_PADDING, bottomNavTop - VIEWPORT_PADDING);
+  const bottomNav = document.querySelector('[data-app-bottom-nav="true"]');
+  const navTop = bottomNav?.getBoundingClientRect?.().top;
+  if (Number.isFinite(navTop) && navTop > 0) {
+    return Math.max(VIEWPORT_PADDING, navTop - POPUP_GAP);
   }
 
-  return Math.max(
-    VIEWPORT_PADDING,
-    viewportHeight - FALLBACK_BOTTOM_CLEARANCE
-  );
+  return Math.max(VIEWPORT_PADDING, viewportHeight - FALLBACK_BOTTOM_CLEARANCE);
 }
 
 function clamp(value, min, max) {
