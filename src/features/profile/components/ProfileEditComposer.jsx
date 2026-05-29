@@ -163,7 +163,14 @@ export function ProfileWorkspaceComposer({
               </FieldBlock>
 
               <FieldBlock label="Current weight">
-                <ReadOnlyControl value={infoForm.currentWeightKg ? formatValueWithUnit(infoForm.currentWeightKg, 'kg') : ''} />
+                <TextControl
+                  type="number"
+                  value={infoForm.currentWeightKg}
+                  onChange={(event) => onInfoFieldChange('currentWeightKg', event.target.value)}
+                  disabled={isBusy}
+                  name="profile-current-weight"
+                  id="profile-current-weight"
+                />
               </FieldBlock>
             </div>
 
@@ -179,16 +186,6 @@ export function ProfileWorkspaceComposer({
           </ComposerSectionCard>
 
           <ComposerSectionCard icon={appIcons.profile.target} title="Targets">
-            <div className={mealComposerStyles.twoColumn}>
-              <FieldBlock label="Current weight">
-                <ReadOnlyControl value={infoForm.currentWeightKg ? formatValueWithUnit(infoForm.currentWeightKg, 'kg') : ''} />
-              </FieldBlock>
-
-              <FieldBlock label="TDEE">
-                <ReadOnlyControl value={derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : ''} />
-              </FieldBlock>
-            </div>
-
             <div className={mealComposerStyles.twoColumn}>
               <FieldBlock label="Target weight">
                 <TextControl

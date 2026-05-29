@@ -1,3 +1,19 @@
+## PROFILE-DESIGN-08 — avatar placement and composer field correction
+**Date:** 2026-05-29  
+**Type:** UI correction / profile avatar and composer field behavior
+
+### Changed
+- Kept the Profile avatar perfectly centered by making the avatar stage only the photo size and positioning the camera action outside the photo wrapper.
+- Moved the camera action to the right side of the avatar with no overlap and reused the shared IconButton hover/active border treatment.
+- Kept the camera icon neutral by default with no permanent accent fill or photo-border styling.
+- Corrected the Profile/Targets composer so Current weight under Profile is editable instead of locked.
+- Removed Current weight and TDEE from the Targets edit section to avoid reference-field confusion.
+- Preserved BMR and TDEE as disabled derived fields in the Profile section only.
+
+### Scope
+- Profile avatar layout and Profile/Targets composer field behavior only.
+- No brain/PI logic, recommendations, ads, billing, analytics, routing, target math, persistence schema, or food logging behavior changes.
+
 ## PROFILE-DESIGN-07 — avatar controls and profile composer cleanup
 **Date:** 2026-05-29  
 **Type:** UI correction / profile media and composer behavior

@@ -203,11 +203,10 @@ export default function EditableAvatar({
               title={title}
               aria-label={title}
               size={15}
-              strokeWidth={2.5}
+              strokeWidth={2.35}
               variant="round"
-              surface="always"
-              highlight={open ? 'active' : 'hover'}
-              noPressEffect
+              surface="hover"
+              highlight={open ? 'always' : 'hover'}
               className={styles.cameraButton}
             />
           )}

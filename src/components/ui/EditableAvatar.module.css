@@ -7,12 +7,10 @@
 .avatarShell {
   --user-avatar-size: 118px;
   position: relative;
-  width: calc(var(--user-avatar-size) + 34px);
+  width: var(--user-avatar-size);
   height: var(--user-avatar-size);
   display: grid;
   place-items: center;
-  padding-right: 34px;
-  box-sizing: content-box;
 }
 
 .avatarFrame {
@@ -25,11 +23,10 @@
   --icon-button-size: 30px;
   --icon-button-color: var(--text-secondary);
   --icon-button-hover-color: var(--text-primary);
-  --icon-button-surface-background: transparent;
-  --icon-button-hover-background: transparent;
-  --icon-button-pressed-background: transparent;
-  --icon-button-highlight-color: color-mix(in srgb, var(--text-secondary) 64%, transparent);
-  right: 2px;
+  --icon-button-hover-background: color-mix(in srgb, var(--surface-elevated) 82%, var(--text) 10%);
+  --icon-button-pressed-background: color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 16%);
+  --icon-button-highlight-color: color-mix(in srgb, var(--text-secondary) 58%, transparent);
+  left: calc(100% + 10px);
   top: 50%;
   transform: translateY(-50%);
   z-index: 3;
