@@ -19,6 +19,7 @@ export default function FormattedDateField({
   placeholder = 'dd-Mmm-yyyy',
   id,
   name,
+  className = '',
 }) {
   const formattedValue = useMemo(() => formatDateRangeDisplay(value), [value]);
   const generatedId = useId();
@@ -27,7 +28,7 @@ export default function FormattedDateField({
 
   const field = (
     <div
-      className={[styles.fieldShell, disabled ? styles.disabled : ''].filter(Boolean).join(' ')}
+      className={[styles.fieldShell, className, disabled ? styles.disabled : ''].filter(Boolean).join(' ')}
       data-date-field-disabled={disabled ? 'true' : 'false'}
     >
       <div aria-hidden="true" className={styles.formattedValue}>

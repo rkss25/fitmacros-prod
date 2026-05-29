@@ -181,36 +181,38 @@ export default function EditableAvatar({
           className={styles.avatarFrame}
           iconSize={46}
         />
-        <ActionMenu
-          open={menuOpen}
-          onOpenChange={setMenuOpen}
-          items={menuItems}
-          panelWidth={188}
-          triggerTitle="Edit profile photo"
-          disabled={disabled}
-          renderTrigger={({ open, toggle, title }) => (
-            <IconButton
-              icon={CameraIcon}
-              onClick={() => {
-                if (open) {
-                  toggle?.();
-                  return;
-                }
-                openPhotoMenu();
-              }}
-              disabled={disabled}
-              active={open}
-              title={title}
-              aria-label={title}
-              size={15}
-              strokeWidth={2.35}
-              variant="round"
-              surface="hover"
-              highlight={open ? 'always' : 'hover'}
-              className={styles.cameraButton}
-            />
-          )}
-        />
+        <div className={styles.cameraActionAnchor}>
+          <ActionMenu
+            open={menuOpen}
+            onOpenChange={setMenuOpen}
+            items={menuItems}
+            panelWidth={188}
+            triggerTitle="Edit profile photo"
+            disabled={disabled}
+            renderTrigger={({ open, toggle, title }) => (
+              <IconButton
+                icon={CameraIcon}
+                onClick={() => {
+                  if (open) {
+                    toggle?.();
+                    return;
+                  }
+                  openPhotoMenu();
+                }}
+                disabled={disabled}
+                active={open}
+                title={title}
+                aria-label={title}
+                size={15}
+                strokeWidth={2.35}
+                variant="subtle"
+                surface="hover"
+                highlight={open ? 'always' : 'hover'}
+                className={styles.cameraButton}
+              />
+            )}
+          />
+        </div>
       </div>
 
       <DialogOverlay

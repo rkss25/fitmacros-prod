@@ -116,6 +116,7 @@ export function ProfileWorkspaceComposer({
                   ariaLabel="Open birth date picker"
                   id="profile-birth-date"
                   name="profile-birth-date"
+                  className={mealComposerStyles.control}
                 />
               </FieldBlock>
             </div>

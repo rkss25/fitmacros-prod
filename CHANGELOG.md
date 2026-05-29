@@ -1,3 +1,18 @@
+## PROFILE-DESIGN-09 — avatar camera alignment and shared date field height
+**Date:** 2026-05-29  
+**Type:** UI correction / shared avatar and form control behavior
+
+### Changed
+- Moved the Profile camera action out of the avatar layout flow by positioning the shared action-menu trigger beside the avatar stage instead of positioning only the inner icon button.
+- Kept the avatar stage width equal to the photo size so the profile photo remains visually centered while the camera action sits outside the right side on the same vertical centerline.
+- Kept the camera action on the shared IconButton treatment with neutral default styling and hover/open border highlight.
+- Added shared `FormattedDateField` class extension support so date fields can inherit the same control dimensions as neighboring text/select controls.
+- Applied the shared composer control class to the Profile composer Birth Date field so its height matches the other meal-composer-style inputs.
+
+### Scope
+- Shared avatar editor layout and shared date field sizing behavior only.
+- No brain/PI logic, recommendations, ads, billing, analytics, routing, target math, persistence schema, or food logging behavior changes.
+
 ## PROFILE-DESIGN-08 — avatar placement and composer field correction
 **Date:** 2026-05-29  
 **Type:** UI correction / profile avatar and composer field behavior
