@@ -122,3 +122,13 @@ export {
   resolveEngineDayTarget,
   resolveEngineDayTdee,
 } from './dailyContext/dailyContext';
+
+
+export {
+  ENGINE_SURFACE_ROLES,
+  buildEngineSurfacePresentation,
+  buildTodaySurfacePresentation,
+  buildInsightsSurfacePresentation,
+  buildHistorySurfacePresentation,
+  buildProjectionSurfacePresentation,
+} from './presentation/surfacePresentation';

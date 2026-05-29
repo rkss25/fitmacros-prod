@@ -1,5 +1,8 @@
 import { getTodayKey } from '../../../lib/utils/date';
-import { buildEngineProjectionGuidanceInput } from '../../../core/engine/indexPublic';
+import {
+  buildEngineProjectionGuidanceInput,
+  buildProjectionSurfacePresentation,
+} from '../../../core/engine/indexPublic';
 import { runProjectionGuidanceEngine } from '../../../core/engine/publicRuntime';
 
 export function buildProjectionGuidanceInput({ scenario = {}, savedProfile = {} } = {}) {
@@ -11,10 +14,17 @@ export function buildProjectionGuidanceInput({ scenario = {}, savedProfile = {} 
 }
 
 export function buildProjectionGuidanceEngineOutput({ scenario = {}, savedProfile = {}, historyDays = [] } = {}) {
-  return runProjectionGuidanceEngine({
+  const engineOutput = runProjectionGuidanceEngine({
     scenario,
     savedProfile,
     historyDays,
     todayKey: getTodayKey(),
   });
+
+  return buildProjectionSurfacePresentation({
+    engineOutput,
+    scenario,
+    savedProfile,
+    historyDays,
+  }).engineOutput;
 }

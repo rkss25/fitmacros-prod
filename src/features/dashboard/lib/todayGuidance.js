@@ -1,4 +1,4 @@
-import { analyzeTodaySurface } from '../../../core/engine/publicRuntime';
+import { buildTodaySurfacePresentation } from '../../../core/engine/indexPublic';
 
 export function buildTodayGuidanceCards({
   totals = {},
@@ -8,12 +8,12 @@ export function buildTodayGuidanceCards({
   historyDays = [],
   todayDayId = null,
 } = {}) {
-  return analyzeTodaySurface({
+  return buildTodaySurfacePresentation({
     totals,
     activeTarget,
     todayEntriesCount,
     templates,
     historyDays,
     todayDayId,
-  });
+  }).guidanceCards;
 }

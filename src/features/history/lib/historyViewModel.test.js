@@ -37,8 +37,8 @@ describe('historyViewModel', () => {
   });
 
 
-  it('delegates history insights building to the public engine boundary', () => {
-    const spy = vi.spyOn(enginePublic, 'buildEngineHistoryInsights');
+  it('delegates history insights building to the shared surface presentation boundary', () => {
+    const spy = vi.spyOn(enginePublic, 'buildHistorySurfacePresentation');
     const input = {
       historyDays: [{ dayId: '2026-04-01', totals: { kcal: 2000 }, entryCount: 3 }],
       activeTarget: { kcal: 2100 },

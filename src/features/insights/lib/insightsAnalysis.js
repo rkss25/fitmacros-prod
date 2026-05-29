@@ -1,5 +1,5 @@
-import { analyzeInsightsSurface } from '../../../core/engine/publicRuntime';
+import { buildInsightsSurfacePresentation } from '../../../core/engine/indexPublic';
 
 export function buildInsightsAnalysisCards(input = {}) {
-  return analyzeInsightsSurface(input);
+  return buildInsightsSurfacePresentation(input).smartCards;
 }

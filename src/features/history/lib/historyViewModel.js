@@ -1,7 +1,7 @@
 import {
   buildEngineHistoryAdjustmentDraft,
   buildEngineHistoryBaseTotals,
-  buildEngineHistoryInsights,
+  buildHistorySurfacePresentation,
   getEngineHistoryRecommendedCalories,
 } from '../../../core/engine/indexPublic';
 
@@ -28,11 +28,11 @@ export function buildHistoryInsightsModel({
   activeTarget = null,
   range = null,
 } = {}) {
-  return buildEngineHistoryInsights({
+  return buildHistorySurfacePresentation({
     historyDays,
     activeTarget,
     range,
-  });
+  }).insights;
 }
 
 export function buildHistoryExpandedBaseTotals(entries = []) {
