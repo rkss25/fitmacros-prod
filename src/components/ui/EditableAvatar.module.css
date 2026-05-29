@@ -1,23 +1,26 @@
 .avatarEditor {
   display: grid;
   justify-items: center;
-  gap: 10px;
   min-width: 0;
+}
+
+.avatarShell {
+  position: relative;
+  width: 96px;
+  height: 96px;
 }
 
 .avatarFrame {
   position: relative;
-  width: 88px;
-  height: 88px;
+  width: 96px;
+  height: 96px;
   display: grid;
   place-items: center;
   overflow: hidden;
   border-radius: 999px;
   color: var(--accent);
-  background:
-    radial-gradient(circle at 32% 20%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 52%),
-    color-mix(in srgb, var(--surface-alt) 92%, var(--surface-elevated));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent), var(--shadow-sm);
+  background: color-mix(in srgb, var(--surface-alt) 90%, var(--surface-elevated));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 72%, transparent);
 }
 
 .avatarImage {
@@ -31,55 +34,172 @@
   color: currentColor;
 }
 
+.cameraButton {
+  position: absolute;
+  right: 3px;
+  bottom: 5px;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  display: inline-grid;
+  place-items: center;
+  border: none;
+  border-radius: 999px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--surface-elevated) 92%, var(--surface-alt));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent), var(--shadow-sm);
+  cursor: pointer;
+  transition: color 140ms ease, background 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.cameraButton:hover:not(:disabled),
+.cameraButton:focus-visible:not(:disabled) {
+  color: var(--accent-contrast, var(--text-primary));
+  background: var(--accent);
+  box-shadow: var(--shadow-sm);
+  outline: none;
+}
+
+.cameraButton:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.cameraButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.56;
+}
+
 .uploadingOverlay {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
   color: var(--text-primary);
-  background: color-mix(in srgb, var(--surface-elevated) 76%, transparent);
+  background: color-mix(in srgb, var(--surface-elevated) 78%, transparent);
   font-size: var(--type-size-caption);
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-bold);
   backdrop-filter: blur(5px);
 }
 
-.actions {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
+.menuOverlayRoot {
+  z-index: var(--z-modal, 80);
 }
 
-.actionButton {
-  min-height: 28px;
+.menuBackdrop {
+  background: color-mix(in srgb, var(--bg) 58%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.menuPanelLayer {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  pointer-events: none;
+}
+
+.menuPanel {
+  width: min(320px, calc(100vw - 40px));
+  display: grid;
+  gap: 12px;
   border: none;
-  border-radius: var(--radius-pill);
-  padding: 0 10px;
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  padding: 14px;
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-lg, var(--shadow-sm));
+  pointer-events: auto;
+}
+
+.menuHeader {
+  display: grid;
+  gap: 3px;
+  padding-inline: 2px;
+}
+
+.menuTitle {
+  color: var(--text-primary);
+  font-size: var(--type-size-app-section-title);
+  line-height: var(--type-line-height-app-section-title);
+  font-weight: var(--type-weight-app-section-title);
+}
+
+.menuHelper {
   color: var(--text-secondary);
-  background: color-mix(in srgb, var(--surface-alt) 84%, transparent);
+  font-size: var(--type-size-app-section-meta);
+  line-height: var(--type-line-height-app-section-meta);
+  font-weight: var(--type-weight-app-section-meta);
+}
+
+.menuActions {
+  display: grid;
+  gap: 8px;
+}
+
+.menuAction {
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  border: none;
+  border-radius: var(--radius-app-row, var(--radius-lg));
+  padding: 10px 11px;
+  color: var(--text-primary);
+  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
   font: inherit;
-  font-size: var(--type-size-caption);
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-semibold);
+  text-align: left;
   cursor: pointer;
   transition: color 140ms ease, background 140ms ease, transform 140ms ease;
 }
 
-.actionButton:hover:not(:disabled),
-.actionButton:focus-visible:not(:disabled) {
+.menuAction:hover:not(:disabled),
+.menuAction:focus-visible:not(:disabled) {
   color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 13%, var(--surface-alt));
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface-alt));
+  outline: none;
 }
 
-.actionButton:active:not(:disabled) {
+.menuAction:active:not(:disabled) {
   transform: translateY(1px);
 }
 
-.actionButton:disabled {
+.menuAction:disabled {
   cursor: not-allowed;
-  opacity: 0.58;
+  opacity: 0.56;
+}
+
+.menuActionIcon {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  line-height: 0;
+}
+
+.menuActionCopy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.menuActionLabel {
+  color: inherit;
+  font-size: var(--type-size-app-body);
+  line-height: var(--line-height-snug);
+  font-weight: var(--font-weight-semibold);
+}
+
+.menuActionDescription {
+  color: var(--text-secondary);
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-medium);
 }
 
 .fileInput {
@@ -92,9 +212,23 @@
   white-space: nowrap;
 }
 
+@media (max-width: 640px), (pointer: coarse) {
+  .menuPanelLayer {
+    align-items: end;
+    padding: 12px;
+  }
+
+  .mobileMenuPanel {
+    width: min(420px, calc(100vw - 24px));
+    border-radius: var(--radius-app-card, var(--radius-lg));
+    padding: 14px;
+  }
+}
+
 @media (max-width: 520px) {
+  .avatarShell,
   .avatarFrame {
-    width: 82px;
-    height: 82px;
+    width: 90px;
+    height: 90px;
   }
 }

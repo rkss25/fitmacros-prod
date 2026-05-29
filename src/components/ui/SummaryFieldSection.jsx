@@ -1,3 +1,7 @@
+import { useState } from 'react';
+
+import LogSectionCard from './LogSectionCard';
+
 import styles from './SummaryFieldSection.module.css';
 
 function joinClassNames(...values) {
@@ -10,18 +14,19 @@ export default function SummaryFieldSection({
   fields = [],
   className = '',
   gridClassName = '',
+  defaultExpanded = true,
 }) {
-  return (
-    <section className={joinClassNames(styles.section, className)}>
-      <div className={styles.header}>
-        {Icon ? (
-          <span className={styles.icon} aria-hidden="true">
-            <Icon size={22} strokeWidth={2.45} />
-          </span>
-        ) : null}
-        <h2 className={styles.title}>{title}</h2>
-      </div>
+  const [expanded, setExpanded] = useState(defaultExpanded);
 
+  return (
+    <LogSectionCard
+      icon={Icon}
+      title={title}
+      expanded={expanded}
+      onToggle={() => setExpanded((current) => !current)}
+      className={joinClassNames(styles.section, className)}
+      bodyClassName={styles.body}
+    >
       <div className={joinClassNames(styles.grid, gridClassName)}>
         {fields.map((field) => (
           <SummaryFieldCard
@@ -32,7 +37,7 @@ export default function SummaryFieldSection({
           />
         ))}
       </div>
-    </section>
+    </LogSectionCard>
   );
 }
 

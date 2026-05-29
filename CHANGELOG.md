@@ -1,3 +1,23 @@
+## PROFILE-DESIGN-03 — profile hero and dropdown-section correction
+**Date:** 2026-05-29  
+**Type:** UI correction / shared profile display patterns
+
+### Changed
+- Removed the hero glow treatment so the Profile hero uses the same plain clean-surface language as Today hero cards.
+- Kept profile photo fallback gender-aware and app-owned, and stopped rendering external/Google photo URLs as profile defaults.
+- Replaced inline Choose/Take photo buttons with one camera icon overlapping the avatar at the 5 o'clock position.
+- Added a device-aware shared avatar photo menu: mobile presents the camera action first, while larger pointer-based devices show Choose photo and Take photo options.
+- Converted the Profile, Targets, and Onboarding summary sections to use the shared dropdown `LogSectionCard` pattern used by food-category sections.
+
+### Why
+- Profile should remain a polished summary page, not a form or a glowing promo card.
+- Photo editing should feel like a modern avatar control with one obvious camera affordance.
+- Profile summary sections should visually match the app's completed food-category section pattern.
+
+### Scope
+- Profile display, shared avatar editor, shared summary field sections, and profile photo URL resolution only.
+- No brain/PI logic, target math, recommendations, ads, billing, analytics, routing, or food logging behavior changes.
+
 ## PROFILE-DESIGN-02 — display-first profile summary and photo upload
 **Date:** 2026-05-29  
 **Type:** UI redesign / profile media persistence

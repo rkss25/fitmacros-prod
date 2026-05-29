@@ -19,6 +19,7 @@ import {
   CalendarCheck,
   CalendarDays,
   CalendarClock,
+  Camera,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -232,6 +233,7 @@ export const appIcons = {
     goalLoss: TrendingDown,
     goalMaintain: Waves,
     arrow: ArrowRight,
+    camera: Camera,
   },
   projection: {
     arrow: ArrowRight,

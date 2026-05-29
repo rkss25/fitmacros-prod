@@ -15,10 +15,6 @@ export async function getProfilePhotoDownloadUrl(photoReference = '') {
     return '';
   }
 
-  if (/^https?:\/\//i.test(value) || value.startsWith('data:')) {
-    return value;
-  }
-
   if (!isFirebaseStoragePath(value)) {
     return '';
   }
