@@ -62,6 +62,24 @@
   font-weight: var(--font-weight-regular);
 }
 
+.control:global(.fm-readonly-control),
+.control:global(.fm-readonly-control):disabled {
+  cursor: default;
+  background: var(--composer-summary-empty-surface, color-mix(in srgb, var(--surface-strong) 72%, #000 14%));
+  border-color: color-mix(in srgb, var(--divider) 78%, transparent);
+  color: var(--form-type-muted-color);
+  -webkit-text-fill-color: var(--form-type-muted-color);
+  opacity: 1;
+  box-shadow: none !important;
+}
+
+.control:global(.fm-readonly-control):focus,
+.control:global(.fm-readonly-control):focus-visible {
+  border-color: color-mix(in srgb, var(--divider) 78%, transparent);
+  outline: none;
+  box-shadow: none !important;
+}
+
 .control:focus,
 .control:focus-visible {
   border-color: color-mix(in srgb, var(--accent) 58%, var(--divider));

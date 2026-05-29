@@ -179,6 +179,7 @@ export default function EditableAvatar({
         onOpenChange={setMenuOpen}
         items={menuItems}
         panelWidth={188}
+        align="center"
         triggerTitle="Edit profile photo"
         disabled={disabled}
         renderTrigger={({ open, title }) => (

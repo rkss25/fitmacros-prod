@@ -62,8 +62,8 @@
 
 .readOnlyControl {
   cursor: default;
-  background: color-mix(in srgb, var(--surface-alt) 78%, var(--bg) 22%);
-  border-color: color-mix(in srgb, var(--divider) 64%, transparent);
+  background: var(--composer-summary-empty-surface, color-mix(in srgb, var(--surface-strong) 72%, #000 14%));
+  border-color: color-mix(in srgb, var(--divider) 78%, transparent);
   box-shadow: none;
   opacity: 1;
   -webkit-text-fill-color: var(--form-type-muted-color);

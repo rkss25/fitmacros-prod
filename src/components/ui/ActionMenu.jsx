@@ -110,7 +110,11 @@ export default function ActionMenu({
           );
 
       const preferredLeft =
-        align === 'left' ? rect.left : rect.right - panelWidth;
+        align === 'center'
+          ? rect.left + rect.width / 2 - panelWidth / 2
+          : align === 'left'
+            ? rect.left
+            : rect.right - panelWidth;
       const clampedLeft = clamp(
         preferredLeft,
         VIEWPORT_PADDING,
@@ -243,7 +247,9 @@ export default function ActionMenu({
                 '--action-menu-visibility': panelPosition ? 'visible' : 'hidden',
                 '--action-menu-top': `${panelPosition?.top ?? -9999}px`,
                 '--action-menu-left': `${panelPosition?.left ?? -9999}px`,
-                '--action-menu-transform-origin': panelPosition?.placement === 'top' ? 'bottom right' : 'top right',
+                '--action-menu-transform-origin': align === 'center'
+                  ? panelPosition?.placement === 'top' ? 'bottom center' : 'top center'
+                  : panelPosition?.placement === 'top' ? 'bottom right' : 'top right',
               }}
             >
               <div className={styles.list}>

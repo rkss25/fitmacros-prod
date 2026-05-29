@@ -10,8 +10,8 @@ export const formFieldSupportRowClassName = 'fm-form-field-support-row';
 export const formFieldSupportTextClassName = 'fm-form-field-support-text';
 export const editableFieldControlClassName = controlClassName;
 export const standardFormControlClassName = controlClassName;
-export const lockedFieldControlClassName = readOnlyControlClassName;
-export const lockedSelectFieldControlClassName = readOnlyControlClassName;
+export const lockedFieldControlClassName = [readOnlyControlClassName, 'fm-readonly-control'].join(' ');
+export const lockedSelectFieldControlClassName = [readOnlyControlClassName, 'fm-readonly-control'].join(' ');
 
 // Compatibility exports for legacy dynamic callers. Prefer className exports above.
 export const formFieldBlockStyle = {};

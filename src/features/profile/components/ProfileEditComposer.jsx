@@ -48,7 +48,7 @@ function SelectControl({ className = '', children, ...props }) {
 function ReadOnlyControl({ value = '' }) {
   return (
     <input
-      className={joinClassNames(lockedFieldControlClassName, mealComposerStyles.control)}
+      className={joinClassNames(sharedTextEntryControlClassName, mealComposerStyles.control, lockedFieldControlClassName)}
       value={value}
       readOnly
       disabled

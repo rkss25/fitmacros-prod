@@ -2172,3 +2172,8 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Insights trend chart model and shared chart rendering only.
 - No food logging, target save behavior, auth, Firebase, billing, ads, analytics, routing, or onboarding flow changed.
+
+### PROFILE-DESIGN-11
+- Centered the profile photo action menu directly below the avatar trigger instead of using right-aligned menu placement.
+- Standardized shared disabled/read-only input styling so Profile BMR/TDEE fields match the disabled auto-log date field treatment.
+
