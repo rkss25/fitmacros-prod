@@ -1,8 +1,10 @@
 .fieldShell {
+  --date-field-min-width: min(100%, 154px);
   position: relative;
   width: 100%;
-  min-height: var(--date-field-control-height, 46px);
-  height: var(--date-field-control-height, 46px);
+  min-width: var(--date-field-min-width);
+  min-height: var(--shared-control-height, var(--date-field-control-height, 46px));
+  height: var(--shared-control-height, var(--date-field-control-height, 46px));
   padding: 0 14px;
   border-radius: var(--radius-md);
   border: 1px solid var(--divider);
@@ -30,9 +32,9 @@
   width: 100%;
   min-width: 0;
   color: var(--form-type-control-color);
-  font-size: var(--form-type-control-size);
+  font-size: var(--type-size-control-input, var(--form-type-control-size));
   font-weight: var(--form-type-control-weight);
-  line-height: var(--form-type-control-line-height);
+  line-height: 1;
   pointer-events: none;
   white-space: nowrap;
   overflow: hidden;

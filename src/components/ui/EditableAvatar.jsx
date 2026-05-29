@@ -2,22 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 
 import ActionMenu from './ActionMenu';
 import DialogOverlay from './overlays/DialogOverlay';
-import IconButton from './IconButton';
 import Button from './Button';
 import UserAvatar from './UserAvatar';
 import { appIcons } from './appIcons';
 import styles from './EditableAvatar.module.css';
-
-function joinClassNames(...values) {
-  return values.filter(Boolean).join(' ');
-}
 
 export default function EditableAvatar({
   imageSrc = '',
   fallbackGender = '',
   label = 'Profile photo',
   disabled = false,
-  uploading = false,
   onFileSelected,
   onRemovePhoto,
 }) {
@@ -180,47 +174,35 @@ export default function EditableAvatar({
 
   return (
     <div className={styles.avatarEditor}>
-      <div className={styles.avatarShell}>
-        <UserAvatar
-          imageSrc={imageSrc}
-          fallbackGender={fallbackGender}
-          label={label}
-          className={styles.avatarFrame}
-          iconSize={46}
-        />
-        <div className={styles.cameraActionAnchor}>
-          <ActionMenu
-            open={menuOpen}
-            onOpenChange={setMenuOpen}
-            items={menuItems}
-            panelWidth={188}
-            triggerTitle="Edit profile photo"
+      <ActionMenu
+        open={menuOpen}
+        onOpenChange={setMenuOpen}
+        items={menuItems}
+        panelWidth={188}
+        triggerTitle="Edit profile photo"
+        disabled={disabled}
+        renderTrigger={({ open, title }) => (
+          <button
+            type="button"
+            className={styles.avatarTrigger}
+            data-open={open ? 'true' : 'false'}
+            onClick={openPhotoMenu}
             disabled={disabled}
-            renderTrigger={({ open, toggle, title }) => (
-              <IconButton
-                icon={CameraIcon}
-                onClick={() => {
-                  if (open) {
-                    toggle?.();
-                    return;
-                  }
-                  openPhotoMenu();
-                }}
-                disabled={disabled}
-                active={open}
-                title={title}
-                aria-label={title}
-                size={16}
-                strokeWidth={2.2}
-                variant="subtle"
-                surface="hover"
-                highlight={open ? 'always' : 'hover'}
-                className={styles.cameraButton}
-              />
-            )}
-          />
-        </div>
-      </div>
+            title={title}
+            aria-label={title}
+            aria-haspopup="menu"
+            aria-expanded={open ? 'true' : 'false'}
+          >
+            <UserAvatar
+              imageSrc={imageSrc}
+              fallbackGender={fallbackGender}
+              label={label}
+              className={styles.avatarFrame}
+              iconSize={46}
+            />
+          </button>
+        )}
+      />
 
       <DialogOverlay
         open={cameraOpen}

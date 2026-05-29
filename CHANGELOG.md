@@ -1,3 +1,18 @@
+## PROFILE-DESIGN-10 — avatar-trigger photo menu and global date field sizing
+**Date:** 2026-05-29  
+**Type:** UI correction / shared avatar and date input behavior
+
+### Changed
+- Removed the separate Profile camera icon/button entirely; the centered avatar/photo now opens the photo action menu directly.
+- Added accent-border hover/focus/open feedback to the avatar trigger while keeping the default avatar/photo borderless and plain.
+- Kept the photo menu options as Take photo, Choose photo, and Remove photo with no descriptions.
+- Updated shared custom date field sizing to use the shared control-height baseline and consistent control typography.
+- Increased shared custom range date field space so full dates such as `23-May-2026` and `29-May-2026` are not clipped in the custom range panel.
+
+### Scope
+- Shared avatar/photo trigger and shared date/custom range field sizing only.
+- No brain/PI logic, target math, Firebase schema, routing, ads, billing, analytics, recommendations, or food logging behavior changes.
+
 ## PROFILE-DESIGN-09 — avatar camera alignment and shared date field height
 **Date:** 2026-05-29  
 **Type:** UI correction / shared avatar and form control behavior

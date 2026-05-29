@@ -1,37 +1,59 @@
 .avatarEditor {
+  --user-avatar-size: 118px;
   display: inline-grid;
   place-items: center;
   min-width: 0;
 }
 
-.avatarShell {
-  --user-avatar-size: 118px;
-  position: relative;
+.avatarEditor :global(.menuWrap),
+.avatarEditor :global(.triggerWrap) {
+  display: inline-grid;
+  place-items: center;
+}
+
+.avatarTrigger {
   width: var(--user-avatar-size);
   height: var(--user-avatar-size);
+  min-width: var(--user-avatar-size);
+  min-height: var(--user-avatar-size);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
   display: grid;
   place-items: center;
+  cursor: pointer;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.avatarTrigger:disabled {
+  cursor: default;
 }
 
 .avatarFrame {
   width: var(--user-avatar-size);
   height: var(--user-avatar-size);
+  transition: box-shadow 160ms ease, transform 160ms ease;
 }
 
-.cameraActionAnchor {
-  position: absolute;
-  left: calc(100% + 10px);
-  bottom: 0;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.avatarTrigger[data-open='true'] .avatarFrame,
+.avatarTrigger:focus-visible .avatarFrame {
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
-.cameraButton {
-  --icon-button-color: var(--text-secondary);
-  --icon-button-hover-color: var(--text-primary);
-  --icon-button-highlight-color: color-mix(in srgb, var(--text-secondary) 58%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .avatarTrigger:not(:disabled):hover .avatarFrame {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+}
+
+.avatarTrigger:not(:disabled):active .avatarFrame {
+  transform: translateY(0.5px);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 .fileInput {

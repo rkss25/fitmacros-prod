@@ -27,7 +27,7 @@
 
 .customFieldsRow {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(154px, 1fr));
   gap: var(--space-2);
   align-items: start;
 }
@@ -81,4 +81,11 @@
   color: var(--text-muted-ui);
   font-weight: 500;
   line-height: 1.1;
+}
+
+
+@media (max-width: 420px) {
+  .customFieldsRow {
+    grid-template-columns: 1fr;
+  }
 }
