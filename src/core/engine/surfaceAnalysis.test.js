@@ -514,6 +514,23 @@ describe('analyzeInsightsSurface', () => {
     expect(cards.some((c) => c.id === 'insights-trust')).toBe(false);
   });
 
+
+  it('uses the shared range context so missing days are counted in Insights confidence wording', () => {
+    const cards = analyzeInsightsSurface({
+      historyDays: [
+        buildDay('2026-03-02', { kcal: 2300, proteinG: 150, carbsG: 230, fatG: 75 }),
+        buildDay('2026-03-04', { kcal: 2100, proteinG: 145, carbsG: 210, fatG: 68 }),
+      ],
+      activeTarget: { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70, goal: 'maintain' },
+      range: { startDate: '2026-03-01', endDate: '2026-03-05' },
+      engineOutput: { behavior: { loggingCoverage: { score: 50 } } },
+    });
+
+    const trustCard = cards.find((card) => card.id === 'insights-trust');
+    expect(trustCard?.description).toMatch(/2 of 4 days were logged/i);
+    expect(cards[0].title).toMatch(/2 days analysed/i);
+  });
+
   it('suppresses the weak adaptive card when all other findings score well', () => {
     // Days with clear calorie over-target pattern and high variance — strong findings
     const historyDays = [

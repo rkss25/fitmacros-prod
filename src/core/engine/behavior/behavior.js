@@ -1,6 +1,7 @@
 import { calculateCaloriesFromMacros } from '../../../domain/macros';
 import { normalizeDaySummary, normalizeDayTotals } from '../../../domain/dailyLogs';
 import {
+  buildEngineRangeContext,
   buildEngineRangeDaySummary,
   buildEngineRangeDays,
   getAverageEngineDayTargetValue,
@@ -45,76 +46,22 @@ export function computeEngineStrictAdherencePercent(actual, target) {
   return Math.max(0, Math.min(100, Math.round(100 - deviation * 100)));
 }
 
-function toIsoDateList(dateRange = {}, todayKey = '') {
-  const start = new Date(dateRange?.startDate || todayKey || '');
-  const end = new Date(dateRange?.endDate || todayKey || '');
-
-  if (
-    Number.isNaN(start.getTime()) ||
-    Number.isNaN(end.getTime()) ||
-    start > end
-  ) {
-    return todayKey ? [todayKey] : [];
-  }
-
-  const dates = [];
-  const cursor = new Date(start);
-
-  while (cursor <= end) {
-    dates.push(cursor.toISOString().slice(0, 10));
-    cursor.setDate(cursor.getDate() + 1);
-  }
-
-  return dates;
-}
-
-function getFirstLoggedDayId(days = []) {
-  return (Array.isArray(days) ? days : [])
-    .map((day) => buildEngineRangeDaySummary(day?.dayId || day?.date, day))
-    .filter((day) => day.isLogged && day.dayId)
-    .map((day) => day.dayId)
-    .sort()[0] || '';
-}
-
-function trimDayIdsToFirstLoggedDay(dayIds = [], firstLoggedDayId = '') {
-  if (!firstLoggedDayId) {
-    return dayIds;
-  }
-
-  return dayIds.filter((dayId) => dayId >= firstLoggedDayId);
-}
-
-function getEligibleRangeDayIds(range, historyDays = []) {
-  const rangeDayIds = getRangeDayIds(range);
-  const firstLoggedDayId = getFirstLoggedDayId(historyDays);
-  return trimDayIdsToFirstLoggedDay(rangeDayIds, firstLoggedDayId);
-}
-
 export function computeEngineBehavior({
   dailyLogs = [],
   dateRange = null,
   todayKey = '',
   activeTarget = null,
 } = {}) {
-  const targetKcal = Number(activeTarget?.kcal || 0);
-  const normalizedDays = dailyLogs.map((summary) => normalizeDaySummary(summary)).filter(Boolean);
-  const dayMap = new Map(normalizedDays.map((day) => [day.dayId, day]));
-  const orderedDayIds = dateRange
-    ? trimDayIdsToFirstLoggedDay(
-        toIsoDateList(dateRange, todayKey),
-        getFirstLoggedDayId(normalizedDays)
-      )
-    : normalizedDays.map((day) => day.dayId);
-  const resolvedDayIds = dateRange
-    ? orderedDayIds
-    : orderedDayIds.length
-      ? orderedDayIds
-      : normalizedDays.map((day) => day.dayId);
-
-  const dailySeries = resolvedDayIds.map((dayId) => {
-    const day = dayMap.get(dayId);
+  const rangeContext = buildEngineRangeContext({
+    dailyLogs,
+    dateRange,
+    todayKey,
+  });
+  const dailySeries = rangeContext.days.map((day) => {
+    const dayTarget = resolveEngineDayTarget(day, activeTarget);
+    const targetKcal = Number(dayTarget?.kcal || 0);
     const actualKcal = Number(day?.totals?.kcal || 0);
-    const isLogged = Number(day?.entryCount || 0) > 0;
+    const isLogged = Boolean(day?.isLogged);
     const calorieConsistency =
       isLogged && targetKcal > 0
         ? calculateCalorieAdherence(actualKcal, targetKcal)
@@ -123,7 +70,7 @@ export function computeEngineBehavior({
       targetKcal > 0 ? calculateCalorieAdherence(actualKcal, targetKcal) : null;
 
     return {
-      dayId,
+      dayId: day.dayId,
       isLogged,
       entryCount: Number(day?.entryCount || 0),
       totals: day?.totals || {
@@ -132,6 +79,7 @@ export function computeEngineBehavior({
         carbsG: 0,
         fatG: 0,
       },
+      targetKcal: targetKcal || null,
       loggingCoverageContribution: isLogged ? 100 : 0,
       calorieConsistency,
       calorieAdherence,
@@ -163,8 +111,26 @@ export function computeEngineBehavior({
           adherenceInputs.length
       )
     : null;
+  const lastDayWithTarget = [...dailySeries].reverse().find((day) => day.targetKcal);
+  const averageTargetKcal = getAverageEngineDayTargetValue(rangeContext.days, activeTarget, 'kcal');
 
   return {
+    rangeContext: {
+      startDate: rangeContext.startDate,
+      endDate: rangeContext.endDate,
+      requestedStartDate: rangeContext.requestedStartDate,
+      requestedEndDate: rangeContext.requestedEndDate,
+      totalDays: rangeContext.totalDays,
+      loggedDays: rangeContext.loggedDays,
+      skippedDays: rangeContext.skippedDays,
+      coverage: rangeContext.coverage,
+      confidence: rangeContext.confidence,
+      rangeLabel: rangeContext.rangeLabel,
+      isTrimmedToFirstLoggedDay: rangeContext.isTrimmedToFirstLoggedDay,
+      firstLoggedDayId: rangeContext.firstLoggedDayId,
+      targetSnapshotCoveragePercent: rangeContext.targetSnapshotCoveragePercent,
+      physiologySnapshotCoveragePercent: rangeContext.physiologySnapshotCoveragePercent,
+    },
     loggingCoverage: {
       score: loggingCoverageScore,
       loggedDays,
@@ -175,14 +141,14 @@ export function computeEngineBehavior({
       score: calorieConsistencyScore,
       evaluatedDays: consistencyInputs.length,
       skippedDays: totalDays - consistencyInputs.length,
-      targetKcal: targetKcal || null,
+      targetKcal: averageTargetKcal || null,
       label: calorieConsistencyScore === null ? null : 'calorie_consistency',
     },
     calorieAdherence: {
       score: calorieAdherenceScore,
       direction:
-        dailySeries.length && targetKcal > 0
-          ? dailySeries[dailySeries.length - 1].calorieAdherenceDirection
+        lastDayWithTarget
+          ? lastDayWithTarget.calorieAdherenceDirection
           : null,
       label: calorieAdherenceScore === null ? null : 'calorie_adherence',
     },
@@ -480,6 +446,13 @@ export function buildEngineInsightsHighlightCards({
   ];
 }
 
+function getEligibleRangeDayIds(range, historyDays = []) {
+  return buildEngineRangeContext({
+    historyDays,
+    range,
+  }).dayIds;
+}
+
 function getRangeDayIds(range) {
   if (!range?.startDate || !range?.endDate) {
     return [];
@@ -590,16 +563,21 @@ function buildHighCalorieVarianceRule(loggedDays = []) {
 }
 
 function buildLowProteinAdherenceRule(loggedDays = [], activeTarget = null) {
-  const proteinTarget = Number(activeTarget?.proteinG || 0);
+  const targetAwareDays = loggedDays
+    .map((day) => ({
+      day,
+      proteinTarget: Number(resolveEngineDayTarget(day, activeTarget)?.proteinG || 0),
+    }))
+    .filter(({ proteinTarget }) => proteinTarget > 0);
 
-  if (!proteinTarget || !loggedDays.length) {
+  if (!targetAwareDays.length) {
     return null;
   }
 
-  const hitDays = loggedDays.filter(
-    (day) => Number(day.totals?.proteinG || 0) >= proteinTarget
+  const hitDays = targetAwareDays.filter(
+    ({ day, proteinTarget }) => Number(day.totals?.proteinG || 0) >= proteinTarget
   ).length;
-  const adherencePercent = getPercent(hitDays, loggedDays.length);
+  const adherencePercent = getPercent(hitDays, targetAwareDays.length);
 
   if (adherencePercent >= LOW_PROTEIN_ADHERENCE_PERCENT) {
     return null;
@@ -609,7 +587,7 @@ function buildLowProteinAdherenceRule(loggedDays = [], activeTarget = null) {
     id: 'low-protein-adherence',
     tone: 'warning',
     title: 'Protein target is being missed often',
-    description: `Protein goal was met on ${hitDays} of ${loggedDays.length} logged days in this range.`,
+    description: `Protein goal was met on ${hitDays} of ${targetAwareDays.length} logged days in this range.`,
     priority: 90,
   };
 }
@@ -651,33 +629,43 @@ function getPercent(hitCount, totalCount) {
 }
 
 function getCalorieAdherencePercent(loggedDays = [], activeTarget = null) {
-  const targetCalories = Number(activeTarget?.kcal || 0);
+  const targetAwareDays = loggedDays
+    .map((day) => ({
+      day,
+      targetCalories: Number(resolveEngineDayTarget(day, activeTarget)?.kcal || 0),
+    }))
+    .filter(({ targetCalories }) => targetCalories > 0);
 
-  if (!targetCalories || !loggedDays.length) {
+  if (!targetAwareDays.length) {
     return 0;
   }
 
-  const hitDays = loggedDays.filter(
-    (day) =>
+  const hitDays = targetAwareDays.filter(
+    ({ day, targetCalories }) =>
       computeEngineStrictAdherencePercent(Number(day.totals?.kcal || 0), targetCalories) >=
       CALORIE_ADHERENCE_THRESHOLD_PERCENT
   ).length;
 
-  return getPercent(hitDays, loggedDays.length);
+  return getPercent(hitDays, targetAwareDays.length);
 }
 
 function getProteinAdherencePercent(loggedDays = [], activeTarget = null) {
-  const targetProtein = Number(activeTarget?.proteinG || 0);
+  const targetAwareDays = loggedDays
+    .map((day) => ({
+      day,
+      targetProtein: Number(resolveEngineDayTarget(day, activeTarget)?.proteinG || 0),
+    }))
+    .filter(({ targetProtein }) => targetProtein > 0);
 
-  if (!targetProtein || !loggedDays.length) {
+  if (!targetAwareDays.length) {
     return 0;
   }
 
-  const hitDays = loggedDays.filter(
-    (day) => Number(day.totals?.proteinG || 0) >= targetProtein
+  const hitDays = targetAwareDays.filter(
+    ({ day, targetProtein }) => Number(day.totals?.proteinG || 0) >= targetProtein
   ).length;
 
-  return getPercent(hitDays, loggedDays.length);
+  return getPercent(hitDays, targetAwareDays.length);
 }
 
 function getStandardDeviation(values = []) {
@@ -790,10 +778,15 @@ function getEndingLoggingStreak(days = []) {
 }
 
 function buildCalorieAdherenceCard(days = [], activeTarget = null) {
-  const targetCalories = Number(activeTarget?.kcal || 0);
   const loggedDays = getLoggedEngineDays(days);
+  const targetAwareDays = loggedDays
+    .map((day) => ({
+      day,
+      targetCalories: Number(resolveEngineDayTarget(day, activeTarget)?.kcal || 0),
+    }))
+    .filter(({ targetCalories }) => targetCalories > 0);
 
-  if (!targetCalories || !loggedDays.length) {
+  if (!targetAwareDays.length) {
     return {
       id: 'calorie-adherence',
       title: 'Calorie Adherence',
@@ -803,27 +796,32 @@ function buildCalorieAdherenceCard(days = [], activeTarget = null) {
     };
   }
 
-  const hitDays = loggedDays.filter(
-    (day) =>
+  const hitDays = targetAwareDays.filter(
+    ({ day, targetCalories }) =>
       computeEngineStrictAdherencePercent(Number(day.totals?.kcal || 0), targetCalories) >=
       ADHERENCE_THRESHOLD_PERCENT
   ).length;
-  const hitRate = getHitRate(hitDays, loggedDays.length);
+  const hitRate = getHitRate(hitDays, targetAwareDays.length);
 
   return {
     id: 'calorie-adherence',
     title: 'Calorie Adherence',
     value: `${hitRate}%`,
-    subtitle: `Hit target on ${hitDays} of ${loggedDays.length} logged days.`,
+    subtitle: `Hit target on ${hitDays} of ${targetAwareDays.length} logged days.`,
     status: getStatusFromPercent(hitRate),
   };
 }
 
 function buildProteinConsistencyCard(days = [], activeTarget = null) {
-  const targetProtein = Number(activeTarget?.proteinG || 0);
   const loggedDays = getLoggedEngineDays(days);
+  const targetAwareDays = loggedDays
+    .map((day) => ({
+      day,
+      targetProtein: Number(resolveEngineDayTarget(day, activeTarget)?.proteinG || 0),
+    }))
+    .filter(({ targetProtein }) => targetProtein > 0);
 
-  if (!targetProtein || !loggedDays.length) {
+  if (!targetAwareDays.length) {
     return {
       id: 'protein-consistency',
       title: 'Protein Consistency',
@@ -833,16 +831,16 @@ function buildProteinConsistencyCard(days = [], activeTarget = null) {
     };
   }
 
-  const hitDays = loggedDays.filter(
-    (day) => Number(day.totals?.proteinG || 0) >= targetProtein
+  const hitDays = targetAwareDays.filter(
+    ({ day, targetProtein }) => Number(day.totals?.proteinG || 0) >= targetProtein
   ).length;
-  const hitRate = getHitRate(hitDays, loggedDays.length);
+  const hitRate = getHitRate(hitDays, targetAwareDays.length);
 
   return {
     id: 'protein-consistency',
     title: 'Protein Consistency',
     value: `${hitRate}%`,
-    subtitle: `Protein goal met on ${hitDays} of ${loggedDays.length} logged days.`,
+    subtitle: `Protein goal met on ${hitDays} of ${targetAwareDays.length} logged days.`,
     status: getStatusFromPercent(hitRate),
   };
 }

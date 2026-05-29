@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  buildEngineRangeContext,
   buildEngineRangeDaySummary,
   getAverageEngineDayTargetValue,
   getEngineDailyContextCoverage,
@@ -50,6 +51,41 @@ describe('engine daily context', () => {
       },
     },
   };
+
+
+  it('builds a shared range context with logged, skipped, coverage, and confidence signals', () => {
+    const context = buildEngineRangeContext({
+      range: { startDate: '2026-05-25', endDate: '2026-05-29' },
+      historyDays: [
+        { dayId: '2026-05-26', entryCount: 1, totals: { kcal: 1900 } },
+        { dayId: '2026-05-28', entryCount: 2, totals: { kcal: 2100 } },
+      ],
+    });
+
+    expect(context).toMatchObject({
+      startDate: '2026-05-26',
+      endDate: '2026-05-29',
+      requestedStartDate: '2026-05-25',
+      requestedEndDate: '2026-05-29',
+      totalDays: 4,
+      loggedDays: 2,
+      skippedDays: 2,
+      coverage: 50,
+      confidence: 'low',
+      firstLoggedDayId: '2026-05-26',
+      isTrimmedToFirstLoggedDay: true,
+    });
+    expect(context.dayIds).toEqual([
+      '2026-05-26',
+      '2026-05-27',
+      '2026-05-28',
+      '2026-05-29',
+    ]);
+    expect(context.loggedDaySummaries.map((day) => day.dayId)).toEqual([
+      '2026-05-26',
+      '2026-05-28',
+    ]);
+  });
 
   it('normalizes a range day while preserving context snapshots', () => {
     const day = buildEngineRangeDaySummary('2026-05-27', phaseAwareDay);

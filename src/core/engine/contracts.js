@@ -54,6 +54,22 @@ export function buildEmptyEngineOutput() {
       },
     },
     behavior: {
+      rangeContext: {
+        startDate: '',
+        endDate: '',
+        requestedStartDate: '',
+        requestedEndDate: '',
+        totalDays: 0,
+        loggedDays: 0,
+        skippedDays: 0,
+        coverage: 0,
+        confidence: 'none',
+        rangeLabel: '',
+        isTrimmedToFirstLoggedDay: false,
+        firstLoggedDayId: '',
+        targetSnapshotCoveragePercent: 0,
+        physiologySnapshotCoveragePercent: 0,
+      },
       loggingCoverage: {
         score: null,
         loggedDays: 0,

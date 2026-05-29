@@ -1,5 +1,10 @@
 import { round } from './shared.js';
 import {
+  buildEngineRangeContext,
+  getAverageEngineDayTargetValue,
+  resolveEngineDayTarget,
+} from '../dailyContext/dailyContext.js';
+import {
   buildRecurringPatternCard,
   getRecurringPatternHeaderLabel,
 } from './recurringPatterns.js';
@@ -369,22 +374,26 @@ export function analyzeInsightsSurface({
   range = null,
   engineOutput = null,
 } = {}) {
-  const rangeDays = Array.isArray(historyDays)
-    ? historyDays.filter((day) => {
-        if (!range?.startDate || !range?.endDate) return true;
-        const dayKey = day?.dayId || day?.date;
-        return dayKey >= range.startDate && dayKey <= range.endDate;
-      })
-    : [];
-
-  const loggedDays = rangeDays.filter((day) => Number(day?.entryCount || day?.entries?.length || 0) > 0);
+  const rangeContext = buildEngineRangeContext({
+    historyDays,
+    range,
+  });
+  const rangeDays = rangeContext.days;
+  const loggedDays = rangeContext.loggedDaySummaries;
   if (!loggedDays.length) {
     return [];
   }
 
   const averages = getAverageTotals(loggedDays);
   const avgCalories = averages.kcal;
-  const targetKcal = Number(activeTarget?.kcal || 0);
+  const averageTarget = {
+    ...activeTarget,
+    kcal: getAverageEngineDayTargetValue(rangeDays, activeTarget, 'kcal'),
+    proteinG: getAverageEngineDayTargetValue(rangeDays, activeTarget, 'proteinG'),
+    carbsG: getAverageEngineDayTargetValue(rangeDays, activeTarget, 'carbsG'),
+    fatG: getAverageEngineDayTargetValue(rangeDays, activeTarget, 'fatG'),
+  };
+  const targetKcal = Number(averageTarget?.kcal || 0);
   const calorieGap = round(avgCalories - targetKcal);
   const calorieStdDev = getCalorieStdDev(loggedDays, avgCalories);
   const weekendGap = getWeekendGap(loggedDays);
@@ -471,19 +480,20 @@ export function analyzeInsightsSurface({
       : recurringPatternCard);
   }
 
-  const macroSynthesis = buildMacroSynthesisCard({ averages, activeTarget });
+  const macroSynthesis = buildMacroSynthesisCard({ averages, activeTarget: averageTarget });
   if (macroSynthesis) {
     cards.push(macroSynthesis);
   }
 
   // Protein-specific card when protein drift is significant but not captured by macro synthesis
   const avgProtein = round(averages.proteinG);
-  const targetProtein = Number(activeTarget?.proteinG || 0);
+  const targetProtein = Number(averageTarget?.proteinG || 0);
   if (targetProtein && Math.abs(avgProtein - targetProtein) >= 30) {
     const proteinGap = round(avgProtein - targetProtein);
     const proteinHitDays = loggedDays.filter((d) => {
+      const dayProteinTarget = Number(resolveEngineDayTarget(d, activeTarget)?.proteinG || targetProtein);
       const p = Number(d?.totals?.proteinG || 0);
-      return Math.abs(p - targetProtein) / targetProtein <= 0.15;
+      return dayProteinTarget > 0 && Math.abs(p - dayProteinTarget) / dayProteinTarget <= 0.15;
     }).length;
     cards.push({
       id: 'insights-protein-adherence',
@@ -510,12 +520,12 @@ export function analyzeInsightsSurface({
     }
   }
 
-  cards.push(buildAdaptiveCard(engineOutput, { avgCalories, targetKcal, calorieGap, loggedDays, avgProtein: round(averages.proteinG), targetProtein: Number(activeTarget?.proteinG || 0), goal: activeTarget?.goal, tdee: Number(engineOutput?.physiology?.tdee || 0) }));
+  cards.push(buildAdaptiveCard(engineOutput, { avgCalories, targetKcal, calorieGap, loggedDays, avgProtein: round(averages.proteinG), targetProtein: Number(averageTarget?.proteinG || 0), goal: activeTarget?.goal, tdee: Number(engineOutput?.physiology?.tdee || 0) }));
 
   const ranked = rankInsightCards(cards);
 
   // Build a smart header based on what the strongest findings actually say
-  const headerTitle = buildInsightsHeaderTitle({ ranked, calorieGap, caloriesOnTarget, loggedDays, rangeDays, goal: activeTarget?.goal });
+  const headerTitle = buildInsightsHeaderTitle({ ranked, calorieGap, caloriesOnTarget, loggedDays, rangeDays, goal: activeTarget?.goal, rangeContext });
   const headerTone = ranked[0]?.tone || 'info';
 
   return [
@@ -529,11 +539,11 @@ export function analyzeInsightsSurface({
   ];
 }
 
-function buildInsightsHeaderTitle({ ranked = [], calorieGap = 0, caloriesOnTarget = false, loggedDays = [], rangeDays = [], goal = 'maintain' } = {}) {
+function buildInsightsHeaderTitle({ ranked = [], calorieGap = 0, caloriesOnTarget = false, loggedDays = [], rangeDays = [], goal = 'maintain', rangeContext = null } = {}) {
   const count = ranked.length;
   const hasWarning = ranked.some((c) => c.tone === 'warning');
   const allPositive = ranked.every((c) => c.tone === 'positive');
-  const dayCount = loggedDays.length;
+  const dayCount = Number(rangeContext?.loggedDays || loggedDays.length);
 
   if (allPositive && count > 0) {
     return `${dayCount} days analysed — the pattern is on track`;

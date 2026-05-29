@@ -38,6 +38,47 @@ describe('engine behavior', () => {
     expect(result.calorieConsistency.score).toBeGreaterThan(0);
   });
 
+
+  it('uses per-day target snapshots for behavior adherence after target changes', () => {
+    const result = computeEngineBehavior({
+      dateRange: {
+        startDate: '2026-04-01',
+        endDate: '2026-04-02',
+      },
+      todayKey: '2026-04-02',
+      activeTarget: { kcal: 2600, proteinG: 190 },
+      dailyLogs: [
+        {
+          dayId: '2026-04-01',
+          entryCount: 2,
+          totals: { kcal: 1900, proteinG: 150, carbsG: 180, fatG: 60 },
+          contextSnapshot: {
+            targetSnapshot: { targetId: 'cut-target', kcal: 1900, proteinG: 150, carbsG: 180, fatG: 60, goal: 'cut' },
+          },
+        },
+        {
+          dayId: '2026-04-02',
+          entryCount: 2,
+          totals: { kcal: 2600, proteinG: 190, carbsG: 300, fatG: 80 },
+          contextSnapshot: {
+            targetSnapshot: { targetId: 'gain-target', kcal: 2600, proteinG: 190, carbsG: 300, fatG: 80, goal: 'gain' },
+          },
+        },
+      ],
+    });
+
+    expect(result.calorieConsistency.score).toBe(100);
+    expect(result.calorieConsistency.targetKcal).toBe(2250);
+    expect(result.dailySeries.map((day) => day.targetKcal)).toEqual([1900, 2600]);
+    expect(result.rangeContext).toMatchObject({
+      totalDays: 2,
+      loggedDays: 2,
+      skippedDays: 0,
+      coverage: 100,
+      confidence: 'low',
+    });
+  });
+
   it('computes strict adherence percent deterministically', () => {
     expect(computeEngineStrictAdherencePercent(2000, 2000)).toBe(100);
     expect(computeEngineStrictAdherencePercent(1800, 2000)).toBe(90);
@@ -183,6 +224,35 @@ describe('engine behavior', () => {
       avgConsistency: 90,
       avgAdherence: 88,
     });
+  });
+
+
+  it('uses per-day target snapshots for highlight adherence cards', () => {
+    const cards = buildEngineInsightsHighlightCards({
+      historyDays: [
+        {
+          dayId: '2026-04-01',
+          entryCount: 2,
+          totals: { kcal: 1900, proteinG: 150 },
+          contextSnapshot: {
+            targetSnapshot: { targetId: 'cut-target', kcal: 1900, proteinG: 150, carbsG: 180, fatG: 60, goal: 'cut' },
+          },
+        },
+        {
+          dayId: '2026-04-02',
+          entryCount: 2,
+          totals: { kcal: 2600, proteinG: 190 },
+          contextSnapshot: {
+            targetSnapshot: { targetId: 'gain-target', kcal: 2600, proteinG: 190, carbsG: 300, fatG: 80, goal: 'gain' },
+          },
+        },
+      ],
+      activeTarget: { kcal: 2600, proteinG: 190 },
+      range: { startDate: '2026-04-01', endDate: '2026-04-02' },
+    });
+
+    expect(cards.find((card) => card.id === 'calorie-adherence')?.value).toBe('100%');
+    expect(cards.find((card) => card.id === 'protein-consistency')?.value).toBe('100%');
   });
 
   it('trims insight logging consistency to the first logged day in long ranges', () => {
