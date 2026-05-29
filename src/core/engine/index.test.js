@@ -101,6 +101,22 @@ describe('core engine ownership migration', () => {
         result.targets.recommended.carbsG * 4 +
         result.targets.recommended.fatG * 9
     );
+    expect(result.context.range).toMatchObject({
+      startDate: '2026-04-01',
+      endDate: '2026-04-03',
+      totalDays: 3,
+      loggedDays: 0,
+      confidence: 'none',
+    });
+    expect(result.context.target).toMatchObject({
+      hasActiveTarget: true,
+      hasRecommendedTarget: true,
+      resolutionStrategy: 'active_target_fallback',
+    });
+    expect(result.context.programPhase).toMatchObject({
+      hasActivePhase: false,
+      confidence: 'none',
+    });
     expect(result.progress.weightTrend.ready).toBe(false);
     expect(result.adaptive.viability.status).toBe('invalid');
     expect(result.recommendations.primary.type).toBe('fix_target_first');

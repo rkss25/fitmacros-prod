@@ -18,6 +18,7 @@ function buildContract(output = {}) {
       guidance: output?.presentation?.guidance || {},
       insights: output?.presentation?.smartInsights || [],
       status: output?.status || {},
+      context: output?.context || {},
     }
   };
 }

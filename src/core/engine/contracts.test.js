@@ -32,6 +32,35 @@ describe('core engine contracts', () => {
       overall: null,
       warnings: [],
     });
+    expect(output.context.range).toEqual({
+      startDate: '',
+      endDate: '',
+      requestedStartDate: '',
+      requestedEndDate: '',
+      totalDays: 0,
+      loggedDays: 0,
+      skippedDays: 0,
+      coverage: 0,
+      confidence: 'none',
+      rangeLabel: '',
+      isTrimmedToFirstLoggedDay: false,
+      firstLoggedDayId: '',
+      targetSnapshotCoveragePercent: 0,
+      physiologySnapshotCoveragePercent: 0,
+    });
+    expect(output.context.target).toMatchObject({
+      active: null,
+      recommended: null,
+      hasActiveTarget: false,
+      hasRecommendedTarget: false,
+      hasHistoricalSnapshots: false,
+      resolutionStrategy: 'active_target_fallback',
+    });
+    expect(output.context.programPhase).toMatchObject({
+      active: null,
+      hasActivePhase: false,
+      confidence: 'none',
+    });
     expect(output.behavior.loggingCoverage).toEqual({
       score: null,
       loggedDays: 0,

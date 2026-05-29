@@ -8,6 +8,7 @@ import { buildEngineTargetState } from './targets/targets';
 import { computeRecommendations } from './recommendations/recommendations';
 import { buildPresentationModel } from './presentation/presentation';
 import { buildEngineProgramPhaseState } from './programPhase/programPhase';
+import { buildEngineBrainContext } from './context/engineContext';
 
 export {
   computeEngineBehavior,
@@ -33,16 +34,21 @@ export function runCoreEngine(input = {}) {
   const normalizedActiveTarget = normalizeEngineTargetInput(input.activeTarget);
   const physiology = computeEnginePhysiology(normalizedProfile);
   const targets = buildEngineTargetState(normalizedProfile, normalizedActiveTarget);
+  const programPhase = buildEngineProgramPhaseState({
+    programPhases: input.programPhases || [],
+    activeProgramPhase: input.activeProgramPhase || null,
+    todayKey: input.todayKey || '',
+  });
   const behavior = computeEngineBehavior({
     dailyLogs: input.dailyLogs || [],
     dateRange: input.dateRange || null,
     todayKey: input.todayKey || '',
     activeTarget: targets.active,
   });
-
-  const programPhase = buildEngineProgramPhaseState({
-    programPhases: input.programPhases || [],
-    activeProgramPhase: input.activeProgramPhase || null,
+  const context = buildEngineBrainContext({
+    behavior,
+    targets,
+    programPhase,
     todayKey: input.todayKey || '',
   });
   const progress = computeEngineProgress({
@@ -64,6 +70,7 @@ export function runCoreEngine(input = {}) {
     ...buildEmptyEngineOutput(),
     physiology,
     targets,
+    context,
     behavior,
     programPhase,
     progress,
