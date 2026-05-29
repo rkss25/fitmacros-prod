@@ -42,7 +42,7 @@
 }
 
 .miniStatsGrid {
-  width: min(100%, 420px);
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
@@ -50,14 +50,9 @@
 }
 
 .miniStatCard {
-  min-height: 58px;
-  justify-content: center;
-  text-align: center;
+  min-height: 68px;
 }
 
-.editButton {
-  margin-top: 2px;
-}
 
 @media (min-width: 860px) {
   .profileView {

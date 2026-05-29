@@ -318,12 +318,12 @@ export async function updateUserPhotoURL(uid, photoURL = '') {
     dedupeKeyParts: [uid, safePhotoURL],
     action: async () => {
       const ref = doc(db, 'users', uid);
-      await updateDoc(ref, {
+      await setDoc(ref, {
         photoURL: safePhotoURL,
         schemaVersion: 1,
         writeScope: CLIENT_MUTATION_SCOPES.USER_PROFILE,
         updatedAt: serverTimestamp(),
-      });
+      }, { merge: true });
     },
   });
 

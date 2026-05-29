@@ -1,6 +1,10 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
+import ActionMenu from './ActionMenu';
 import DialogOverlay from './overlays/DialogOverlay';
+import IconButton from './IconButton';
+import Button from './Button';
+import UserAvatar from './UserAvatar';
 import { appIcons } from './appIcons';
 import styles from './EditableAvatar.module.css';
 
@@ -18,10 +22,65 @@ export default function EditableAvatar({
 }) {
   const libraryInputRef = useRef(null);
   const cameraInputRef = useRef(null);
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
-  const normalizedGender = String(fallbackGender || '').trim().toLowerCase();
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraError, setCameraError] = useState('');
+  const [cameraReady, setCameraReady] = useState(false);
   const CameraIcon = appIcons.profile.camera;
+
+  useEffect(() => {
+    if (!cameraOpen) {
+      stopCameraStream(streamRef.current);
+      streamRef.current = null;
+      setCameraReady(false);
+      setCameraError('');
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    async function startCamera() {
+      if (!navigator?.mediaDevices?.getUserMedia) {
+        setCameraOpen(false);
+        cameraInputRef.current?.click();
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user' },
+          audio: false,
+        });
+
+        if (cancelled) {
+          stopCameraStream(stream);
+          return;
+        }
+
+        streamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          await videoRef.current.play?.();
+        }
+        setCameraReady(true);
+      } catch {
+        if (!cancelled) {
+          setCameraError('Camera access is unavailable. Choose a photo instead.');
+        }
+      }
+    }
+
+    startCamera();
+
+    return () => {
+      cancelled = true;
+      stopCameraStream(streamRef.current);
+      streamRef.current = null;
+    };
+  }, [cameraOpen]);
 
   function handleFileInputChange(event) {
     const file = event.target.files?.[0] || null;
@@ -49,116 +108,130 @@ export default function EditableAvatar({
   }
 
   function choosePhoto() {
+    setMenuOpen(false);
     libraryInputRef.current?.click();
   }
 
   function takePhoto() {
-    cameraInputRef.current?.click();
+    setMenuOpen(false);
+    setCameraOpen(true);
   }
 
-  const menuActions = mobileMenu
+  async function captureCameraPhoto() {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      setCameraError('Camera is not ready yet.');
+      return;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const context = canvas.getContext('2d', { alpha: false });
+    if (!context) {
+      setCameraError('Unable to capture this photo.');
+      return;
+    }
+
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => {
+      canvas.toBlob(resolve, 'image/webp', 0.9);
+    });
+
+    if (!blob) {
+      setCameraError('Unable to capture this photo.');
+      return;
+    }
+
+    const file = new File([blob], 'profile-camera-photo.webp', { type: 'image/webp' });
+    setCameraOpen(false);
+    onFileSelected?.(file);
+  }
+
+  const menuItems = (mobileMenu
     ? [
-        {
-          key: 'camera',
-          label: 'Take photo',
-          description: 'Use your camera',
-          icon: CameraIcon,
-          action: 'camera',
-        },
-        {
-          key: 'library',
-          label: 'Choose photo',
-          description: 'Pick from your photos',
-          icon: appIcons.profile.current,
-          action: 'library',
-        },
+        { key: 'camera', label: 'Take photo', icon: CameraIcon, onSelect: takePhoto },
+        { key: 'library', label: 'Choose photo', icon: appIcons.profile.image, onSelect: choosePhoto },
       ]
     : [
-        {
-          key: 'library',
-          label: 'Choose photo',
-          description: 'Select an image file',
-          icon: appIcons.profile.current,
-          action: 'library',
-        },
-        {
-          key: 'camera',
-          label: 'Take photo',
-          description: 'Use your camera',
-          icon: CameraIcon,
-          action: 'camera',
-        },
-      ];
+        { key: 'library', label: 'Choose photo', icon: appIcons.profile.image, onSelect: choosePhoto },
+        { key: 'camera', label: 'Take photo', icon: CameraIcon, onSelect: takePhoto },
+      ]
+  );
 
   return (
     <div className={styles.avatarEditor}>
       <div className={styles.avatarShell}>
-        <div className={styles.avatarFrame} aria-label={label} role="img">
-          {imageSrc ? (
-            <img className={styles.avatarImage} src={imageSrc} alt="" />
-          ) : (
-            <FallbackAvatarIcon gender={normalizedGender} />
-          )}
-          {uploading ? <span className={styles.uploadingOverlay}>Saving…</span> : null}
-        </div>
+        <UserAvatar
+          imageSrc={imageSrc}
+          fallbackGender={fallbackGender}
+          label={label}
+          className={styles.avatarFrame}
+          iconSize={38}
+        />
+        {uploading ? <span className={styles.uploadingOverlay}>Saving…</span> : null}
 
-        <button
-          type="button"
-          className={styles.cameraButton}
+        <ActionMenu
+          open={menuOpen}
+          onOpenChange={setMenuOpen}
+          items={menuItems}
+          panelWidth={188}
+          triggerTitle="Edit profile photo"
           disabled={disabled || uploading}
-          aria-label="Edit profile photo"
-          title="Edit profile photo"
-          onClick={openPhotoMenu}
-        >
-          <CameraIcon size={15} strokeWidth={2.5} aria-hidden="true" />
-        </button>
+          renderTrigger={({ open, toggle, title }) => (
+            <IconButton
+              icon={CameraIcon}
+              onClick={() => {
+                if (open) {
+                  toggle?.();
+                  return;
+                }
+                openPhotoMenu();
+              }}
+              disabled={disabled || uploading}
+              active={open}
+              title={title}
+              aria-label={title}
+              size={15}
+              strokeWidth={2.5}
+              variant="round"
+              surface="always"
+              highlight={open ? 'active' : 'hover'}
+              noPressEffect
+              className={styles.cameraButton}
+            />
+          )}
+        />
       </div>
 
       <DialogOverlay
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        className={styles.menuOverlayRoot}
-        backdropClassName={styles.menuBackdrop}
-        panelLayerClassName={styles.menuPanelLayer}
-        panelClassName={joinClassNames(styles.menuPanel, mobileMenu ? styles.mobileMenuPanel : '')}
-        ariaLabel="Edit profile photo"
-        backdropAs="button"
+        open={cameraOpen}
+        onClose={() => setCameraOpen(false)}
+        className={styles.cameraOverlayRoot}
+        panelClassName={styles.cameraPanel}
+        ariaLabel="Take profile photo"
         closeOnBackdrop
         closeOnEscape
-        lockBodyScroll={mobileMenu}
+        lockBodyScroll
         trapFocus
       >
-        <div className={styles.menuHeader}>
-          <span className={styles.menuTitle}>Profile photo</span>
-          <span className={styles.menuHelper}>Choose how to update your photo.</span>
+        <div className={styles.cameraHeader}>
+          <h3 className={styles.cameraTitle}>Take photo</h3>
         </div>
-        <div className={styles.menuActions}>
-          {menuActions.map((action) => {
-            const ActionIcon = action.icon;
-            return (
-              <button
-                key={action.key}
-                type="button"
-                className={styles.menuAction}
-                onClick={() => {
-                  if (action.action === 'camera') {
-                    takePhoto();
-                    return;
-                  }
-                  choosePhoto();
-                }}
-                disabled={disabled || uploading}
-              >
-                <span className={styles.menuActionIcon} aria-hidden="true">
-                  <ActionIcon size={18} strokeWidth={2.35} />
-                </span>
-                <span className={styles.menuActionCopy}>
-                  <span className={styles.menuActionLabel}>{action.label}</span>
-                  <span className={styles.menuActionDescription}>{action.description}</span>
-                </span>
-              </button>
-            );
-          })}
+        <div className={styles.cameraPreviewWrap}>
+          {cameraError ? (
+            <div className={styles.cameraError}>{cameraError}</div>
+          ) : (
+            <video ref={videoRef} className={styles.cameraPreview} playsInline muted />
+          )}
+        </div>
+        <div className={styles.cameraActions}>
+          <Button variant="ghost" compact onClick={() => setCameraOpen(false)}>Cancel</Button>
+          {cameraError ? (
+            <Button variant="secondary" compact onClick={choosePhoto}>Choose photo</Button>
+          ) : (
+            <Button compact onClick={captureCameraPhoto} disabled={!cameraReady}>Capture</Button>
+          )}
         </div>
       </DialogOverlay>
 
@@ -183,14 +256,7 @@ export default function EditableAvatar({
   );
 }
 
-function FallbackAvatarIcon({ gender }) {
-  if (gender === 'female') {
-    return <appIcons.onboarding.gender.female className={styles.avatarFallbackIcon} size={38} strokeWidth={2.2} aria-hidden="true" />;
-  }
-
-  if (gender === 'male') {
-    return <appIcons.onboarding.gender.male className={styles.avatarFallbackIcon} size={38} strokeWidth={2.2} aria-hidden="true" />;
-  }
-
-  return <appIcons.profile.current className={styles.avatarFallbackIcon} size={38} strokeWidth={2.2} aria-hidden="true" />;
+function stopCameraStream(stream) {
+  if (!stream) return;
+  stream.getTracks?.().forEach((track) => track.stop?.());
 }

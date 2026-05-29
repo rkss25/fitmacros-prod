@@ -1,234 +1,110 @@
 .avatarEditor {
-  display: grid;
-  justify-items: center;
+  display: inline-grid;
+  place-items: center;
   min-width: 0;
 }
 
 .avatarShell {
+  --user-avatar-size: 96px;
   position: relative;
-  width: 96px;
-  height: 96px;
+  width: var(--user-avatar-size);
+  height: var(--user-avatar-size);
+  display: grid;
+  place-items: center;
 }
 
 .avatarFrame {
-  position: relative;
-  width: 96px;
-  height: 96px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 999px;
-  color: var(--accent);
-  background: color-mix(in srgb, var(--surface-alt) 90%, var(--surface-elevated));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 72%, transparent);
-}
-
-.avatarImage {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.avatarFallbackIcon {
-  color: currentColor;
-}
-
-.cameraButton {
-  position: absolute;
-  right: 3px;
-  bottom: 5px;
-  z-index: 1;
-  width: 30px;
-  height: 30px;
-  display: inline-grid;
-  place-items: center;
-  border: none;
-  border-radius: 999px;
-  color: var(--accent);
-  background: color-mix(in srgb, var(--surface-elevated) 92%, var(--surface-alt));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent), var(--shadow-sm);
-  cursor: pointer;
-  transition: color 140ms ease, background 140ms ease, transform 140ms ease, box-shadow 140ms ease;
-}
-
-.cameraButton:hover:not(:disabled),
-.cameraButton:focus-visible:not(:disabled) {
-  color: var(--accent-contrast, var(--text-primary));
-  background: var(--accent);
-  box-shadow: var(--shadow-sm);
-  outline: none;
-}
-
-.cameraButton:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.cameraButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.56;
+  width: var(--user-avatar-size);
+  height: var(--user-avatar-size);
 }
 
 .uploadingOverlay {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: grid;
   place-items: center;
-  color: var(--text-primary);
-  background: color-mix(in srgb, var(--surface-elevated) 78%, transparent);
-  font-size: var(--type-size-caption);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  color: var(--text);
+  font-size: 11px;
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-bold);
   backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
 }
 
-.menuOverlayRoot {
-  z-index: var(--z-modal, 80);
-}
-
-.menuBackdrop {
-  background: color-mix(in srgb, var(--bg) 58%, transparent);
-  backdrop-filter: blur(8px);
-}
-
-.menuPanelLayer {
-  min-height: 100%;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  pointer-events: none;
-}
-
-.menuPanel {
-  width: min(320px, calc(100vw - 40px));
-  display: grid;
-  gap: 12px;
-  border: none;
-  border-radius: var(--radius-app-card, var(--radius-lg));
-  padding: 14px;
-  background: var(--surface-elevated);
-  box-shadow: var(--shadow-lg, var(--shadow-sm));
-  pointer-events: auto;
-}
-
-.menuHeader {
-  display: grid;
-  gap: 3px;
-  padding-inline: 2px;
-}
-
-.menuTitle {
-  color: var(--text-primary);
-  font-size: var(--type-size-app-section-title);
-  line-height: var(--type-line-height-app-section-title);
-  font-weight: var(--type-weight-app-section-title);
-}
-
-.menuHelper {
-  color: var(--text-secondary);
-  font-size: var(--type-size-app-section-meta);
-  line-height: var(--type-line-height-app-section-meta);
-  font-weight: var(--type-weight-app-section-meta);
-}
-
-.menuActions {
-  display: grid;
-  gap: 8px;
-}
-
-.menuAction {
-  width: 100%;
-  min-width: 0;
-  min-height: 54px;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  border: none;
-  border-radius: var(--radius-app-row, var(--radius-lg));
-  padding: 10px 11px;
-  color: var(--text-primary);
-  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: color 140ms ease, background 140ms ease, transform 140ms ease;
-}
-
-.menuAction:hover:not(:disabled),
-.menuAction:focus-visible:not(:disabled) {
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 11%, var(--surface-alt));
-  outline: none;
-}
-
-.menuAction:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.menuAction:disabled {
-  cursor: not-allowed;
-  opacity: 0.56;
-}
-
-.menuActionIcon {
-  width: 34px;
-  height: 34px;
-  display: inline-grid;
-  place-items: center;
-  border-radius: 999px;
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  line-height: 0;
-}
-
-.menuActionCopy {
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-}
-
-.menuActionLabel {
-  color: inherit;
-  font-size: var(--type-size-app-body);
-  line-height: var(--line-height-snug);
-  font-weight: var(--font-weight-semibold);
-}
-
-.menuActionDescription {
-  color: var(--text-secondary);
-  font-size: var(--type-size-caption);
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-medium);
+.cameraButton {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  z-index: 3;
 }
 
 .fileInput {
-  position: absolute;
+  position: fixed;
   width: 1px;
   height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cameraOverlayRoot {
+  z-index: 1250;
+}
+
+.cameraPanel {
+  width: min(420px, calc(100vw - 28px));
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  background: var(--bottom-composer-surface, var(--surface-elevated-solid, var(--surface-elevated)));
+  box-shadow: 0 18px 32px rgba(0, 0, 0, 0.32);
+}
+
+.cameraHeader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.cameraTitle {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-bold);
+}
+
+.cameraPreviewWrap {
+  min-height: 240px;
+  border-radius: var(--radius-app-row, var(--radius-lg));
   overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
+  background: var(--surface-alt);
+  display: grid;
+  place-items: center;
 }
 
-@media (max-width: 640px), (pointer: coarse) {
-  .menuPanelLayer {
-    align-items: end;
-    padding: 12px;
-  }
-
-  .mobileMenuPanel {
-    width: min(420px, calc(100vw - 24px));
-    border-radius: var(--radius-app-card, var(--radius-lg));
-    padding: 14px;
-  }
+.cameraPreview {
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  object-fit: cover;
+  transform: scaleX(-1);
 }
 
-@media (max-width: 520px) {
-  .avatarShell,
-  .avatarFrame {
-    width: 90px;
-    height: 90px;
-  }
+.cameraError {
+  padding: 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: var(--line-height-body);
+  text-align: center;
+}
+
+.cameraActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }

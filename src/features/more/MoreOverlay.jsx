@@ -4,9 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ConsentPreferencesSheet from '../../components/consent/ConsentPreferencesSheet';
 import DialogOverlay from '../../components/ui/overlays/DialogOverlay';
 import ScrollDownIndicator from '../../components/ui/ScrollDownIndicator';
+import UserAvatar from '../../components/ui/UserAvatar';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import { featureKeys } from '../../domain/features';
 import { getInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
+import { getProfilePhotoDownloadUrl } from '../../lib/firebase/profilePhotoRepo';
 import { reportError } from '../../lib/observability/errorReporter';
 import { useAuthStore } from '../../stores/authStore';
 import { useFeatureAllowed } from '../../stores/billingStore.selectors';
@@ -59,6 +61,7 @@ export default function MoreOverlay() {
   const [canScrollDown, setCanScrollDown] = useState(false);
   const [onboardingDisplayName, setOnboardingDisplayName] = useState('');
   const [dragOffset, setDragOffset] = useState(0);
+  const [profilePhotoSrc, setProfilePhotoSrc] = useState('');
   const scrollBodyRef = useRef(null);
   const panelRef = useRef(null);
   const accentOptionsRef = useRef(null);
@@ -109,6 +112,40 @@ export default function MoreOverlay() {
     const atBottom = node.scrollTop + node.clientHeight >= node.scrollHeight - 8;
     setCanScrollDown(isScrollable(node) && !atBottom);
   }, []);
+
+
+
+  useEffect(() => {
+    if (!open) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    const photoReference = profileRecord?.photoURL || savedProfile?.photoURL || '';
+
+    if (!photoReference) {
+      setProfilePhotoSrc('');
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    getProfilePhotoDownloadUrl(photoReference)
+      .then((url) => {
+        if (!cancelled) {
+          setProfilePhotoSrc(url || '');
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setProfilePhotoSrc('');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, profileRecord?.photoURL, savedProfile?.photoURL]);
 
   useEffect(() => {
     if (!open || profileName || !user?.uid) return undefined;
@@ -327,9 +364,13 @@ export default function MoreOverlay() {
             className={styles.profileCard}
             onClick={() => navigateToTab('profile')}
           >
-            <span className={styles.avatar} aria-hidden="true">
-              <appIcons.profile.current size={18} strokeWidth={2.15} aria-hidden="true" />
-            </span>
+            <UserAvatar
+              imageSrc={profilePhotoSrc}
+              fallbackGender={savedProfile?.sex || profileRecord?.sex || profileRecord?.profile?.sex}
+              label="Profile photo"
+              className={styles.avatar}
+              iconSize={18}
+            />
             <span className={styles.profileCopy}>
               <span className={styles.profileName}>{greeting}</span>
               <span className={styles.profileHint}>View profile</span>

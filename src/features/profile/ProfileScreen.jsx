@@ -30,6 +30,7 @@ import ProfileInformationSection from './components/ProfileInformationSection';
 import ProfileMacrosSection from './components/ProfileMacrosSection';
 import ProfileOnboardingBaselineCard from './components/ProfileOnboardingBaselineCard';
 import ProfileOverviewPanel from './components/ProfileOverviewPanel';
+import { ProfileInfoComposer, ProfileTargetsComposer } from './components/ProfileEditComposer';
 import {
   ProfileActionBar,
   ProfileActionButton,
@@ -80,11 +81,12 @@ export default function ProfileScreen({ mode = 'update' }) {
   const [editing, setEditing] = useState(isOnboarding);
   const [infoForm, setInfoForm] = useState(() => buildInfoForm(savedProfile));
   const activeTarget = useActiveTarget();
-  const [macroForm, setMacroForm] = useState(() => buildMacroForm(activeTarget));
+  const [macroForm, setMacroForm] = useState(() => buildMacroForm(activeTarget || profileRecord?.activeTarget));
   const [onboardingRecord, setOnboardingRecord] = useState(null);
   const [onboardingRecordLoading, setOnboardingRecordLoading] = useState(false);
   const [profilePhotoSrc, setProfilePhotoSrc] = useState('');
   const [profilePhotoUploading, setProfilePhotoUploading] = useState(false);
+  const [activeComposer, setActiveComposer] = useState('');
 
   // Engine insights are read-only — they do not feed into persistence.
 
@@ -104,11 +106,19 @@ export default function ProfileScreen({ mode = 'update' }) {
 
     if (appActiveTab !== 'profile') {
       setInfoForm(buildInfoForm(savedProfile));
-      setMacroForm(buildMacroForm(activeTarget));
+      setMacroForm(buildMacroForm(activeTarget || profileRecord?.activeTarget));
       setEditing(false);
       clearFeedback();
     }
-  }, [appActiveTab, isOnboarding, savedProfile, activeTarget, clearFeedback]);
+  }, [appActiveTab, isOnboarding, savedProfile, activeTarget, profileRecord?.activeTarget, clearFeedback]);
+
+  useEffect(() => {
+    if (isOnboarding || editing || activeComposer) {
+      return;
+    }
+
+    setMacroForm(buildMacroForm(activeTarget || profileRecord?.activeTarget));
+  }, [activeTarget, activeComposer, editing, isOnboarding, profileRecord?.activeTarget]);
 
   useEffect(() => {
     if (isOnboarding || !user?.uid) {
@@ -169,6 +179,7 @@ export default function ProfileScreen({ mode = 'update' }) {
     };
   }, [profileRecord?.photoURL]);
 
+  const effectiveActiveTarget = activeTarget || profileRecord?.activeTarget || null;
   const derived = useMemo(() => getProfileDerivedData(infoForm), [infoForm]);
   const isBusy = profileSaving || targetSaving;
 
@@ -178,8 +189,8 @@ export default function ProfileScreen({ mode = 'update' }) {
   );
 
   const macroDirty = useMemo(
-    () => hasMacroChanges(macroForm, infoForm, activeTarget),
-    [macroForm, infoForm, activeTarget]
+    () => hasMacroChanges(macroForm, infoForm, effectiveActiveTarget),
+    [macroForm, infoForm, effectiveActiveTarget]
   );
 
   function setError(text) {
@@ -203,7 +214,7 @@ export default function ProfileScreen({ mode = 'update' }) {
   }
 
   function resetMacroForm() {
-    setMacroForm(buildMacroForm(activeTarget));
+    setMacroForm(buildMacroForm(effectiveActiveTarget));
   }
 
   function applyRecommendedMacros() {
@@ -398,6 +409,106 @@ export default function ProfileScreen({ mode = 'update' }) {
     setEditing(true);
   }
 
+
+
+  function handleCloseComposer() {
+    resetInfoForm();
+    resetMacroForm();
+    setActiveComposer('');
+    clearFeedback();
+  }
+
+  async function handleSaveProfileComposer() {
+    clearFeedback();
+
+    if (!validateInformation('saving')) {
+      return;
+    }
+
+    if (!infoDirty) {
+      setActiveComposer('');
+      setInfoNotice('Your profile is already up to date.');
+      return;
+    }
+
+    showFeedbackLoader('Saving your profile...');
+
+    const savedProfileResult = await saveProfile(
+      user?.uid,
+      buildProfilePayload(infoForm)
+    );
+
+    if (!savedProfileResult) {
+      resolveFeedback({
+        variant: 'error',
+        message: 'Unable to save your profile information right now.',
+      });
+      return;
+    }
+
+    setActiveComposer('');
+    resolveFeedback({
+      variant: 'success',
+      message: 'Profile updated.',
+    });
+  }
+
+  async function handleSaveTargetsComposer() {
+    clearFeedback();
+
+    if (!validateInformation('saving')) {
+      return;
+    }
+
+    if (!validateMacros()) {
+      return;
+    }
+
+    if (!infoDirty && !macroDirty) {
+      setActiveComposer('');
+      setInfoNotice('Your targets are already up to date.');
+      return;
+    }
+
+    showFeedbackLoader('Saving your targets...');
+
+    if (infoDirty) {
+      const savedProfileResult = await saveProfile(
+        user?.uid,
+        buildProfilePayload(infoForm)
+      );
+
+      if (!savedProfileResult) {
+        resolveFeedback({
+          variant: 'error',
+          message: 'Unable to save your profile information right now.',
+        });
+        return;
+      }
+    }
+
+    if (macroDirty) {
+      const savedTargetResult = await saveTarget(
+        user?.uid,
+        buildTargetPayload(macroForm, infoForm)
+      );
+
+      if (!savedTargetResult) {
+        resolveFeedback({
+          variant: 'error',
+          message: 'Unable to save your daily targets right now.',
+        });
+        return;
+      }
+    }
+
+    setActiveComposer('');
+    resolveFeedback({
+      variant: 'success',
+      message: 'Targets updated.',
+    });
+  }
+
   const currentWeightValue =
     infoForm.currentWeightKg ||
     savedProfile.currentWeightKg ||
@@ -429,19 +540,16 @@ export default function ProfileScreen({ mode = 'update' }) {
       key: 'height',
       label: 'Height',
       value: heightLabel,
-      icon: appIcons.profile.current,
     },
     {
       key: 'weight',
       label: 'Weight',
       value: currentWeightLabel,
-      icon: appIcons.profile.target,
     },
     {
       key: 'age',
       label: 'Age',
-      value: derived.age ? `${derived.age}y` : '—',
-      icon: appIcons.profile.timeline,
+      value: derived.age ? `${derived.age}` : '—',
     },
   ];
 
@@ -472,6 +580,11 @@ export default function ProfileScreen({ mode = 'update' }) {
       value: heightLabel,
     },
     {
+      key: 'weight',
+      label: 'Weight',
+      value: currentWeightLabel,
+    },
+    {
       key: 'activity',
       label: 'Activity',
       value: formatActivityLevelLabel(infoForm.activityLevel) || '—',
@@ -490,11 +603,6 @@ export default function ProfileScreen({ mode = 'update' }) {
 
   const targetFields = [
     {
-      key: 'goal',
-      label: 'Goal',
-      value: goalLabel,
-    },
-    {
       key: 'currentWeight',
       label: 'Current Weight',
       value: currentWeightLabel,
@@ -503,6 +611,16 @@ export default function ProfileScreen({ mode = 'update' }) {
       key: 'targetWeight',
       label: 'Target Weight',
       value: targetWeightLabel,
+    },
+    {
+      key: 'goal',
+      label: 'Goal',
+      value: goalLabel,
+    },
+    {
+      key: 'tdee',
+      label: 'TDEE',
+      value: derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : '—',
     },
     {
       key: 'kcal',
@@ -708,8 +826,32 @@ export default function ProfileScreen({ mode = 'update' }) {
               targetFields={targetFields}
               photoUploading={profilePhotoUploading}
               isBusy={isBusy || profilePhotoUploading}
-              onEditProfile={handleStartWorkspaceEdit}
+              onEditProfile={() => setActiveComposer('profile')}
+              onEditTargets={() => setActiveComposer('targets')}
               onPhotoFileSelected={handleProfilePhotoSelected}
+            />
+
+            <ProfileInfoComposer
+              open={activeComposer === 'profile'}
+              infoForm={infoForm}
+              derived={derived}
+              isBusy={isBusy}
+              onFieldChange={updateInfoField}
+              onClose={handleCloseComposer}
+              onSave={handleSaveProfileComposer}
+            />
+
+            <ProfileTargetsComposer
+              open={activeComposer === 'targets'}
+              infoForm={infoForm}
+              macroForm={macroForm}
+              derived={derived}
+              isBusy={isBusy}
+              onInfoFieldChange={updateInfoField}
+              onMacroFieldChange={updateMacroField}
+              onUseRecommended={applyRecommendedMacros}
+              onClose={handleCloseComposer}
+              onSave={handleSaveTargetsComposer}
             />
 
             <ProfileOnboardingBaselineCard

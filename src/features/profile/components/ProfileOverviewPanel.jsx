@@ -1,7 +1,6 @@
 import EditableAvatar from '../../../components/ui/EditableAvatar';
 import MiniStatCard from '../../../components/ui/MiniStatCard';
 import SummaryFieldSection from '../../../components/ui/SummaryFieldSection';
-import Button from '../../../components/ui/Button';
 import { appIcons } from '../../../components/ui/appIcons';
 import styles from './ProfileOverviewPanel.module.css';
 
@@ -16,9 +15,16 @@ export default function ProfileOverviewPanel({
   photoUploading = false,
   isBusy = false,
   onEditProfile,
+  onEditTargets,
   onPhotoFileSelected,
 }) {
   const resolvedName = displayName || 'Your profile';
+  const editProfileAction = onEditProfile
+    ? [{ key: 'edit-profile', icon: appIcons.actions.editLine, title: 'Edit profile', onClick: onEditProfile }]
+    : [];
+  const editTargetAction = onEditTargets
+    ? [{ key: 'edit-targets', icon: appIcons.actions.editLine, title: 'Edit targets', onClick: onEditTargets }]
+    : [];
 
   return (
     <div className={styles.profileView}>
@@ -40,36 +46,27 @@ export default function ProfileOverviewPanel({
           {miniStats.map((item) => (
             <MiniStatCard
               key={item.key || item.label}
-              icon={item.icon}
               label={item.label}
               value={item.value}
+              valueFirst
               className={styles.miniStatCard}
             />
           ))}
         </div>
-
-        <Button
-          variant="secondary"
-          compact
-          noPressEffect
-          disabled={isBusy}
-          onClick={onEditProfile}
-          className={styles.editButton}
-        >
-          Edit profile
-        </Button>
       </section>
 
       <SummaryFieldSection
         icon={appIcons.profile.current}
         title="Profile"
         fields={profileFields}
+        headerActions={editProfileAction}
       />
 
       <SummaryFieldSection
         icon={appIcons.profile.target}
         title="Targets"
         fields={targetFields}
+        headerActions={editTargetAction}
       />
     </div>
   );

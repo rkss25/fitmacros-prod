@@ -15,6 +15,7 @@ export default function SummaryFieldSection({
   className = '',
   gridClassName = '',
   defaultExpanded = true,
+  headerActions = [],
 }) {
   const [expanded, setExpanded] = useState(defaultExpanded);
 
@@ -26,6 +27,7 @@ export default function SummaryFieldSection({
       onToggle={() => setExpanded((current) => !current)}
       className={joinClassNames(styles.section, className)}
       bodyClassName={styles.body}
+      headerActions={headerActions}
     >
       <div className={joinClassNames(styles.grid, gridClassName)}>
         {fields.map((field) => (

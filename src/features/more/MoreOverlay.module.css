@@ -139,8 +139,8 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: color-mix(in srgb, var(--accent) 16%, var(--surface-alt));
-  color: var(--accent-strong, var(--accent));
+  background: var(--surface-alt);
+  color: var(--text-secondary);
   font-size: 13px;
   line-height: 1;
   font-weight: var(--font-weight-bold);

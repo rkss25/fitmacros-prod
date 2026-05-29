@@ -11,23 +11,40 @@ export default function MiniStatCard({
   value,
   className = '',
   style = {},
+  valueFirst = false,
 }) {
-  const rootClassName = [styles.card, className]
+  const rootClassName = [styles.card, valueFirst ? styles.valueFirst : '', className]
     .filter(Boolean)
     .join(' ');
 
   return (
     <div className={rootClassName} style={style} title={getMetricLabel(label, value)}>
-      <div className={styles.labelRow}>
-        {Icon ? (
-          <span className={styles.iconWrap}>
-            <Icon size={13} strokeWidth={2.85} />
-          </span>
-        ) : null}
-        <span className={styles.label}>{label}</span>
-      </div>
+      {valueFirst ? (
+        <>
+          <DraggableValue value={value} />
+          <div className={styles.labelRow}>
+            {Icon ? (
+              <span className={styles.iconWrap}>
+                <Icon size={13} strokeWidth={2.85} />
+              </span>
+            ) : null}
+            <span className={styles.label}>{label}</span>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className={styles.labelRow}>
+            {Icon ? (
+              <span className={styles.iconWrap}>
+                <Icon size={13} strokeWidth={2.85} />
+              </span>
+            ) : null}
+            <span className={styles.label}>{label}</span>
+          </div>
 
-      <DraggableValue value={value} />
+          <DraggableValue value={value} />
+        </>
+      )}
     </div>
   );
 }

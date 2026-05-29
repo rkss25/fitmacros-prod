@@ -1,3 +1,27 @@
+## PROFILE-DESIGN-04 — profile composer editing and avatar corrections
+**Date:** 2026-05-29  
+**Type:** UI correction / profile editing flow
+
+### Changed
+- Removed the hero-level Edit profile button and expanded the three Profile mini stat cards to fill the available hero width.
+- Updated Profile mini stats to show value first and label second with no icons; age now displays as the plain number.
+- Added pencil-line edit actions to the Profile and Targets dropdown section headers.
+- Added shared-composer edit flows for Profile details and Targets, keeping Profile view mode display-first.
+- Added the missing Weight field to the Profile section and added TDEE to the Targets section.
+- Fixed target macro display by falling back to the profile record active target when the target store has not hydrated yet.
+- Updated the More menu profile avatar to reuse the same Firebase-backed photo/fallback avatar logic as the Profile screen, without an accent-tinted background.
+- Simplified the profile photo menu to icon + label rows, using Image for Choose photo and Camera for Take photo.
+- Added a real camera capture flow through `getUserMedia` so Take photo can use a laptop webcam instead of behaving like another image picker.
+- Changed the profile photo Firestore save from `updateDoc` to merge `setDoc` so photo saves are safer when the user document needs patch-style persistence.
+
+### Why
+- Profile view mode should stay a polished display page, while editing belongs in composer flows.
+- Avatar behavior should be consistent between Profile and More, and Take photo should actually attempt camera capture on laptop/desktop devices.
+
+### Scope
+- Profile display/edit composer, shared avatar display/editor, More profile avatar, and profile photo patch persistence only.
+- No brain/PI logic, recommendations, ads, billing, analytics, routing, or food logging behavior changes.
+
 ## PROFILE-DESIGN-03 — profile hero and dropdown-section correction
 **Date:** 2026-05-29  
 **Type:** UI correction / shared profile display patterns
