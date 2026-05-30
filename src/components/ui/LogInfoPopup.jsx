@@ -15,6 +15,8 @@ export default function LogInfoPopup({
   detailSummary = null,
   panelWidth = 292,
   maxPanelWidth = 304,
+  triggerClassName = '',
+  anchorOffsetX = 0,
   children,
 }) {
   const rootRef = useRef(null);
@@ -56,7 +58,7 @@ export default function LogInfoPopup({
             Math.max(VIEWPORT_PADDING, lowerViewportBoundary - panelHeight)
           );
 
-      const preferredLeft = rect.left;
+      const preferredLeft = rect.left + Number(anchorOffsetX || 0);
       const clampedLeft = clamp(
         preferredLeft,
         VIEWPORT_PADDING,
@@ -91,7 +93,7 @@ export default function LogInfoPopup({
       window.removeEventListener('resize', queuePositionUpdate);
       window.removeEventListener('scroll', handleScroll, true);
     };
-  }, [maxPanelWidth, onOpenChange, open, panelWidth]);
+  }, [anchorOffsetX, maxPanelWidth, onOpenChange, open, panelWidth]);
 
   useEffect(() => {
     if (!open) {
@@ -142,11 +144,13 @@ export default function LogInfoPopup({
     '--log-info-popup-max-width': typeof maxPanelWidth === 'number' ? `${maxPanelWidth}px` : maxPanelWidth,
   };
 
+  const triggerInnerClassName = [styles.triggerInnerWrap, triggerClassName].filter(Boolean).join(' ');
+
   return (
     <span ref={rootRef} className={styles.triggerWrap}>
       <span
         ref={triggerRef}
-        className={styles.triggerInnerWrap}
+        className={triggerInnerClassName}
         onClick={() => onOpenChange?.(!open)}
       >
         {children}

@@ -16,13 +16,42 @@
   padding-right: 14px;
 }
 
-.contentWrap {
+.detailsTriggerWrap {
+  display: block;
+  min-width: 0;
+  padding-right: var(--food-entry-content-padding-right);
+}
+
+.detailsTriggerButton {
+  --food-entry-name-offset: 0;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 10px;
+  width: 100%;
   min-width: 0;
-  padding-right: var(--food-entry-content-padding-right);
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.detailsTriggerButton:active {
+  color: inherit;
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.detailsTriggerButton[data-no-press='true']:active {
+  transform: none;
+  filter: none;
 }
 
 .foodIcon {
@@ -65,37 +94,14 @@
   overflow: hidden;
 }
 
-.nameButton {
-  --food-entry-name-offset: 0;
-  padding: 0;
-  margin: 0;
-  border: none;
-  background: transparent;
-  color: inherit;
+.nameViewport {
   display: block;
   min-width: 0;
   max-width: 100%;
   flex: 1 1 auto;
   overflow: hidden;
-  cursor: pointer;
-  text-align: left;
   text-overflow: ellipsis;
-  touch-action: pan-y;
-  user-select: none;
   white-space: nowrap;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.nameButton:active {
-  color: inherit;
-  opacity: 1;
-  transform: none;
-  filter: none;
-}
-
-.nameButton[data-no-press='true']:active {
-  transform: none;
-  filter: none;
 }
 
 .nameButtonDragging {

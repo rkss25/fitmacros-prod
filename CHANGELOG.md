@@ -1,3 +1,34 @@
+
+## FOOD-ROW-DETAIL-ANCHOR — shared food details trigger correction
+**Date:** 2026-05-29
+**Type:** UI correction / shared food row behavior
+
+### Changed
+- Updated the shared `FoodEntryRow` so the food details popup opens from the food icon/name trigger area instead of only the food name button.
+- Added shared popup trigger class and anchor offset support so the details panel anchors consistently after the food icon, not from the text-only trigger position.
+- Preserved long-name drag behavior and existing row action/favorite controls.
+
+### Scope
+- Shared food row and shared log info popup trigger positioning only.
+- Applies across Today, History, Quick Log, and Meals wherever `FoodEntryRow` is used.
+- No brain/PI logic, Firebase, routing, billing, ads, analytics, profile, or persistence behavior changed.
+
+
+## PROFILE-PHOTO-CORS-DEFERRED — Firebase Storage CORS follow-up note
+**Date:** 2026-05-29
+**Type:** documentation / deferred environment setup
+
+### Changed
+- Added `docs/firebase/profile-photo-storage-cors-deferred.md` to document the Firebase Storage CORS setup still required for profile photo upload/read validation in browser preview environments.
+- Marked this as deferred until after the Simulator redesign, so the next development pass does not lose the operational context.
+
+### Why
+- Profile photo UI/upload code exists, but browser access to Firebase Storage can still fail from WebContainer/preview origins until the bucket CORS config is applied outside the React repo.
+
+### Scope
+- Documentation only.
+- No app code, Firebase rules, UI, brain/PI logic, routing, billing, ads, analytics, or persistence behavior changed.
+
 ## PROFILE-DESIGN-10 — avatar-trigger photo menu and global date field sizing
 **Date:** 2026-05-29  
 **Type:** UI correction / shared avatar and date input behavior

@@ -13,6 +13,8 @@ export default function FoodEntryDetailsPopup({
   carbsG,
   fatG,
   action = null,
+  triggerClassName = '',
+  anchorOffsetX = 0,
   children,
 }) {
   const [open, setOpen] = useState(false);
@@ -42,6 +44,8 @@ export default function FoodEntryDetailsPopup({
           kcal={Number(kcal || 0)}
         />
       }
+      triggerClassName={triggerClassName}
+      anchorOffsetX={anchorOffsetX}
     >
       {children}
     </LogInfoPopup>
