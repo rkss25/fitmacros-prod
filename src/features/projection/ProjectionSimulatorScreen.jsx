@@ -2,10 +2,10 @@ import { useSavedProfile } from '../../stores/profileStore.selectors';
 import { useHistoryDays } from '../../stores/dailyLogStore.selectors';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import useProjectionScenarioController from './useProjectionScenarioController';
-import ProjectionStickySummary from './components/ProjectionStickySummary';
 import ProjectionInputsPanel from './components/ProjectionInputsPanel';
 import ProjectionDetailedReportOverlay from './components/ProjectionDetailedReportOverlay';
 import ProjectionResultSection from './components/ProjectionResultSection';
+import ProjectionAnalysisSection from './components/ProjectionAnalysisSection';
 
 export default function ProjectionSimulatorScreen() {
   const savedProfile = useSavedProfile();
@@ -40,21 +40,11 @@ export default function ProjectionSimulatorScreen() {
   return (
     <section className={screenStyles.page}>
       <div className={screenStyles.sections}>
-        <ProjectionStickySummary
-          scenario={scenario}
-          referenceMetrics={referenceMetrics}
-          macroPlan={macroPlan}
-          metrics={metrics}
-          targetDatePlan={targetDatePlan}
-          onOpenDetailedReport={() => setShowDetailedReport(true)}
-        />
-
         <ProjectionResultSection
           scenario={scenario}
           metrics={metrics}
           plateau={plateau}
           targetDatePlan={targetDatePlan}
-          insights={insights}
           chart={chart}
           onOpenDetailedReport={() => setShowDetailedReport(true)}
         />
@@ -73,6 +63,8 @@ export default function ProjectionSimulatorScreen() {
           onApplyTargetDatePlan={applyTargetDatePlan}
           onResetToProfile={() => setScenario(baselineScenario)}
         />
+
+        <ProjectionAnalysisSection insights={insights} />
 
         {showDetailedReport ? (
           <ProjectionDetailedReportOverlay

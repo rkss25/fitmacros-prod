@@ -1,8 +1,11 @@
+import { controlClassName, readOnlyControlClassName } from './FormField';
+import { sharedReadOnlyControlClassName } from './sharedInputClasses';
+
 export {
+  sharedReadOnlyControlClassName,
   sharedSelectControlClassName,
   sharedTextEntryControlClassName,
 } from './sharedInputClasses';
-import { controlClassName, readOnlyControlClassName } from './FormField';
 
 export const formFieldBlockClassName = 'fm-form-field-block';
 export const formFieldLabelClassName = 'fm-form-field-label';
@@ -10,8 +13,8 @@ export const formFieldSupportRowClassName = 'fm-form-field-support-row';
 export const formFieldSupportTextClassName = 'fm-form-field-support-text';
 export const editableFieldControlClassName = controlClassName;
 export const standardFormControlClassName = controlClassName;
-export const lockedFieldControlClassName = [readOnlyControlClassName, 'fm-readonly-control'].join(' ');
-export const lockedSelectFieldControlClassName = [readOnlyControlClassName, 'fm-readonly-control'].join(' ');
+export const lockedFieldControlClassName = [readOnlyControlClassName, sharedReadOnlyControlClassName].join(' ');
+export const lockedSelectFieldControlClassName = [readOnlyControlClassName, sharedReadOnlyControlClassName].join(' ');
 
 // Compatibility exports for legacy dynamic callers. Prefer className exports above.
 export const formFieldBlockStyle = {};

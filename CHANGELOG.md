@@ -1,4 +1,49 @@
+## SIMULATOR-DESIGN-01 — hero result, dropdown setup, and insight-style reads
+
+**Date:** 2026-05-30
+**Type:** Simulator UI refinement / projection presentation hardening
+
+### Changed
+- Reworked the Simulator top surface into a hero-style projection result card that combines the primary projection metrics, scenario context, report action, and projected path chart.
+- Converted the Simulator input/configuration area into one collapsible `Scenario setup` card using the shared `LogSectionCard` dropdown pattern while preserving all body, macro, planning, influence, quick-action, reset, adaptive-plan, and target-date controls.
+- Added a projection analysis section that normalizes existing projection insights into the same grouped `EngineSmartInsightsList` presentation used by Insights analysis.
+- Removed the redundant sticky summary from the Simulator screen composition so the page now flows as hero result, setup dropdown, then analysis reads.
+
+### Preserved
+- Projection math, scenario state transitions, chart payload generation, target-date solving, plateau logic, adaptive recommendations, PDF report export, detailed report overlay, and all existing Simulator controls were preserved.
+- The Safari Google auth-domain fix remains present and was not changed.
+
+### Scope
+- Simulator presentation/layout only.
+- No core engine/projection formulas, brain/PI logic, Firebase behavior, profile behavior, food logging, ads, billing, analytics, routing, or persistence behavior changed.
+
+## AUTH-01 — Safari Google redirect auth-domain hardening
+
+- Updated Firebase runtime auth-domain resolution so deployed `fitmacros.app` hosts use the current same-site app hostname for Firebase redirect sign-in.
+- Kept preview/local hosts on the configured Firebase helper domain to avoid relying on unauthorized temporary OAuth redirect domains.
+- Added Firebase/Google Cloud setup notes for staging and production redirect URIs.
+- No auth provider, Firestore, Storage, profile, routing, billing, simulator, or projection math behavior was changed.
+
+## PHASE-D-01 — shared date and readonly field hardening
+**Date:** 2026-05-30
+**Type:** Phase D shared form/date/read-only field hardening
+
+### Changed
+- Standardized the shared `FormattedDateField` shell on the global app-control height, wider date minimum, and disabled state metadata so date fields align with text/select controls.
+- Added an explicit shared read-only class export and moved Profile and Projection reference fields onto the shared locked-field contract.
+- Hardened custom date-range and auto-log date grids so formatted dates have enough width before stacking on smaller screens.
+- Removed the stale local Projection body-goal read-only CSS module after migrating those reference fields to the shared contract.
+- Added focused `FormattedDateField` regression coverage for formatted display value and disabled/read-only state handling.
+
+### Preserved
+- Simulator/projection math, profile save behavior, auto-log scheduling logic, date-range behavior, Firebase behavior, and all unrelated app areas were not changed.
+
+### Scope
+- Shared field/date/read-only presentation only.
+- No brain/PI logic, routing, ads, billing, analytics, food logging, persistence schema, Firebase rules, or projection formulas changed.
+
 ## PHASE-C-01 — simulator redesign and projection presentation hardening
+
 **Date:** 2026-05-30
 **Type:** Phase C UI redesign / projection presentation hardening
 

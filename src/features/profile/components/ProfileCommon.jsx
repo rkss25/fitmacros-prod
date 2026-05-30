@@ -2,6 +2,7 @@ import { useId } from 'react';
 
 import FormattedDateField from '../../../components/ui/FormattedDateField';
 import {
+  lockedFieldControlClassName,
   sharedSelectControlClassName,
   sharedTextEntryControlClassName,
 } from '../../../components/ui/sharedFieldStyles';
@@ -61,7 +62,6 @@ export function ProfileControl({
       className={[
         sharedClassName,
         styles.controlCompact,
-        disabled ? styles.controlLocked : '',
         props.className,
       ].filter(Boolean).join(' ')}
       disabled={disabled}
@@ -90,10 +90,13 @@ export function ProfileReadOnlyControl(props) {
       {...props}
       id={props.id || generatedFieldId}
       name={props.name || props.id || generatedFieldId}
-      className={[sharedTextEntryControlClassName, styles.controlCompact, styles.controlLocked, props.className]
+      className={[sharedTextEntryControlClassName, styles.controlCompact, lockedFieldControlClassName, props.className]
         .filter(Boolean)
         .join(' ')}
       readOnly
+      disabled
+      aria-readonly="true"
+      tabIndex={-1}
     />
   );
 }

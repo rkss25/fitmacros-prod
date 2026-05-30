@@ -5,10 +5,10 @@ import FormattedDateField from '../../../components/ui/FormattedDateField';
 import { HelperTooltipLabel } from '../../../components/ui/HelperTooltip';
 import { PRODUCT_INLINE_HELPER_TOOLTIP_PROPS } from '../../../components/ui/helperTooltipConfig';
 import {
+  lockedFieldControlClassName,
   sharedSelectControlClassName,
   sharedTextEntryControlClassName,
 } from '../../../components/ui/sharedFieldStyles';
-import styles from './ProjectionBodyGoalSection.module.css';
 import { activityOptions, goalOptions, sexOptions } from '../../../domain/profileOptions';
 
 export default function ProjectionBodyGoalSection({
@@ -144,8 +144,11 @@ function ReadOnlyMetricField({ labelText, labelTooltip, ariaLabel, value }) {
       }
     >
       <input
-        className={[sharedTextEntryControlClassName, styles.compactLockedControl].join(' ')}
+        className={[sharedTextEntryControlClassName, lockedFieldControlClassName].join(' ')}
         readOnly
+        disabled
+        aria-readonly="true"
+        tabIndex={-1}
         value={value}
       />
     </FormField>

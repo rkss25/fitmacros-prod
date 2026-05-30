@@ -94,3 +94,14 @@ Reason:
 
 - Insights chart footer mini-label cards now use `src/components/ui/ChartMetricFooter.jsx` and chart constants from `src/components/ui/chartMetricConfig.js`.
 - Today guidance uses `src/components/ui/GuidanceSummaryCard.jsx`; the local Today stylesheet was no longer imported.
+
+## Phase D shared field hardening cleanup — 2026-05-30
+
+The following local CSS module was removed after repository-wide import/search verification confirmed it no longer had an active consumer:
+
+- `src/features/projection/components/ProjectionBodyGoalSection.module.css`
+
+Reason:
+
+- Projection reference metric fields now use the shared locked-field/read-only control contract from `src/components/ui/sharedFieldStyles.js` and global shared form control styles.
+- The removed CSS module only contained the previous local `.compactLockedControl` styling and was no longer imported after the shared contract migration.

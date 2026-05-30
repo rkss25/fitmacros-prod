@@ -30,6 +30,8 @@ export default function FormattedDateField({
     <div
       className={[styles.fieldShell, className, disabled ? styles.disabled : ''].filter(Boolean).join(' ')}
       data-date-field-disabled={disabled ? 'true' : 'false'}
+      data-field-state={disabled ? 'disabled' : 'editable'}
+      aria-disabled={disabled ? 'true' : undefined}
     >
       <div aria-hidden="true" className={styles.formattedValue}>
         {formattedValue || placeholder}
@@ -46,7 +48,10 @@ export default function FormattedDateField({
         value={value}
         min={min}
         max={max}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => {
+          if (disabled) return;
+          onChange?.(event.target.value);
+        }}
         aria-label={ariaLabel || label || 'Select date'}
         disabled={disabled}
         onClick={(event) => event.stopPropagation()}

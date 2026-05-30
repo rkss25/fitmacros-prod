@@ -20,7 +20,7 @@ describe('runtimeConfig', () => {
     );
   });
 
-  it('keeps deployed fitmacros domains on the configured Firebase helper domain', () => {
+  it('uses the current deployed fitmacros domain as the Firebase auth domain', () => {
     expect(
       resolveFirebaseAuthDomain(baseEnv, {
         window: {
@@ -29,7 +29,17 @@ describe('runtimeConfig', () => {
           },
         },
       })
-    ).toBe('fitmacros-219b1.firebaseapp.com');
+    ).toBe('staging.fitmacros.app');
+
+    expect(
+      resolveFirebaseAuthDomain(baseEnv, {
+        window: {
+          location: {
+            hostname: 'fitmacros.app',
+          },
+        },
+      })
+    ).toBe('fitmacros.app');
   });
 
   it('keeps preview domains on the configured Firebase helper domain', () => {

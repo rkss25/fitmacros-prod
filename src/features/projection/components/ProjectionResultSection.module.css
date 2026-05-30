@@ -1,35 +1,78 @@
-.sectionCard {
-  --log-section-icon-color: var(--accent);
-}
-
-.sectionBody {
-  padding: 0 18px 18px;
-}
-
-.reportButton {
-  min-height: 34px;
-  padding: 0 14px;
-  border-radius: var(--radius-md);
-  font-size: var(--type-size-button, 13px);
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-semibold);
-  color: var(--type-color-button-muted, var(--text));
-  gap: 7px;
+.heroCard {
+  overflow: hidden;
+  border: none !important;
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  background:
+    radial-gradient(circle at top left, color-mix(in srgb, var(--accent) 14%, transparent) 0, transparent 32%),
+    var(--surface-elevated);
   box-shadow: var(--shadow-sm);
-  flex-shrink: 0;
 }
 
-.resultGrid {
+.heroGrid {
   display: grid;
-  grid-template-columns: minmax(0, 0.88fr) minmax(280px, 1.12fr);
+  grid-template-columns: minmax(0, 0.82fr) minmax(290px, 1.18fr);
   align-items: stretch;
+  gap: var(--space-3);
+  padding: 18px;
+}
+
+.copyColumn {
+  min-width: 0;
+  display: grid;
+  align-content: start;
   gap: var(--space-3);
 }
 
-.resultColumn {
-  display: grid;
-  gap: var(--space-2);
+.heroHeader {
   min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.heroIcon {
+  width: 42px;
+  height: 42px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--radius-app-row, var(--radius-lg));
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface-elevated) 88%);
+}
+
+.heroTitleBlock {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--text-muted-ui);
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: clamp(24px, 5vw, 34px);
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.subtitle {
+  max-width: 48ch;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--type-size-body);
+  line-height: 1.48;
+  font-weight: var(--font-weight-regular);
 }
 
 .statGrid {
@@ -40,55 +83,55 @@
 
 .statCard {
   --mini-stat-icon-color: var(--accent);
+  background: color-mix(in srgb, var(--surface-alt) 84%, var(--surface-elevated));
 }
 
-.readoutCard {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-  border-radius: var(--radius-app-row, var(--radius-lg));
-  padding: 10px 11px;
-  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+.heroActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.readoutLabel {
-  font-size: var(--type-size-app-metric-label);
-  line-height: var(--type-line-height-app-metric-label);
-  font-weight: var(--type-weight-app-metric-label);
-  color: var(--type-color-control-muted);
-  letter-spacing: 0.01em;
-}
-
-.readoutTitle {
-  font-size: var(--type-size-app-metric-value);
-  line-height: var(--type-line-height-app-metric-value);
-  font-weight: var(--type-weight-app-metric-value);
-  color: var(--text);
-}
-
-.readoutBody {
-  font-size: var(--type-size-label);
-  line-height: 1.42;
-  color: var(--text-secondary);
+.reportButton {
+  min-height: 38px;
+  padding-inline: 16px;
+  border-radius: var(--radius-md);
+  font-size: var(--type-size-button, 13px);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
+  flex-shrink: 0;
 }
 
 .chartCard {
   min-width: 0;
+  align-self: stretch;
 }
 
-@media (max-width: 760px) {
-  .sectionBody {
-    padding: 0 16px 16px;
-  }
-
-  .resultGrid {
+@media (max-width: 860px) {
+  .heroGrid {
     grid-template-columns: 1fr;
   }
 }
 
+@media (max-width: 520px) {
+  .heroGrid {
+    padding: 16px;
+  }
+
+  .heroHeader {
+    gap: 12px;
+  }
+
+  .heroIcon {
+    width: 38px;
+    height: 38px;
+  }
+}
+
 @media (max-width: 420px) {
-  .sectionBody {
-    padding: 0 14px 14px;
+  .heroGrid {
+    padding: 14px;
   }
 
   .statGrid {

@@ -1,7 +1,7 @@
 import { appIcons } from '../../../components/ui/appIcons';
 
 import Button from '../../../components/ui/Button';
-import LogSectionCard from '../../../components/ui/LogSectionCard';
+import Card from '../../../components/ui/Card';
 import MiniStatCard from '../../../components/ui/MiniStatCard';
 import ProjectionChartCard from './ProjectionChartCard';
 
@@ -12,11 +12,9 @@ export default function ProjectionResultSection({
   metrics,
   plateau,
   targetDatePlan,
-  insights,
   chart,
   onOpenDetailedReport,
 }) {
-  const primaryInsight = Array.isArray(insights) && insights.length ? insights[0] : null;
   const resultItems = [
     {
       key: 'weekly-change',
@@ -44,53 +42,35 @@ export default function ProjectionResultSection({
     },
   ];
 
+  const contextLabel = getContextLabel({ scenario, metrics, plateau, targetDatePlan });
+  const HeroIcon = appIcons.more.simulator;
+
   return (
-    <LogSectionCard
-      icon={appIcons.more.simulator}
-      title="Projection result"
-      metaText="A live read of the current scenario without changing saved targets."
-      statusText={metrics.plateauRisk}
-      className={styles.sectionCard}
-      bodyClassName={styles.sectionBody}
-      headerExtras={
-        <Button variant="secondary" onClick={onOpenDetailedReport} className={styles.reportButton}>
-          Report
-        </Button>
-      }
-    >
-      <div className={styles.resultGrid}>
-        <div className={styles.resultColumn}>
+    <Card variant="subtle" padding="0" className={styles.heroCard}>
+      <div className={styles.heroGrid}>
+        <div className={styles.copyColumn}>
+          <div className={styles.heroHeader}>
+            <span className={styles.heroIcon} aria-hidden="true">
+              <HeroIcon size={30} strokeWidth={2.45} />
+            </span>
+            <div className={styles.heroTitleBlock}>
+              <p className={styles.eyebrow}>Simulator</p>
+              <h2 className={styles.title}>Projection result</h2>
+              <p className={styles.subtitle}>{contextLabel}</p>
+            </div>
+          </div>
+
           <div className={styles.statGrid}>
             {resultItems.map(({ key, ...item }) => (
               <MiniStatCard key={key} {...item} className={styles.statCard} />
             ))}
           </div>
 
-          <div className={styles.readoutCard}>
-            <div className={styles.readoutLabel}>Coach read</div>
-            <div className={styles.readoutTitle}>{primaryInsight?.title || 'Scenario read'}</div>
-            <div className={styles.readoutBody}>
-              {primaryInsight?.body || 'Adjust the scenario to pressure-test the projected path.'}
-            </div>
+          <div className={styles.heroActions}>
+            <Button variant="primary" onClick={onOpenDetailedReport} className={styles.reportButton}>
+              Open detailed report
+            </Button>
           </div>
-
-          {targetDatePlan && scenario.planningMode === 'targetDate' ? (
-            <div className={styles.readoutCard}>
-              <div className={styles.readoutLabel}>Target date</div>
-              <div className={styles.readoutTitle}>{targetDatePlan.realismLabel}</div>
-              <div className={styles.readoutBody}>{targetDatePlan.detail}</div>
-            </div>
-          ) : (
-            <div className={styles.readoutCard}>
-              <div className={styles.readoutLabel}>Plateau watch</div>
-              <div className={styles.readoutTitle}>{plateau.label}</div>
-              <div className={styles.readoutBody}>
-                {(plateau.reasons || []).length
-                  ? plateau.reasons[0]
-                  : 'No major plateau signal stands out yet.'}
-              </div>
-            </div>
-          )}
         </div>
 
         <ProjectionChartCard
@@ -101,8 +81,20 @@ export default function ProjectionResultSection({
           className={styles.chartCard}
         />
       </div>
-    </LogSectionCard>
+    </Card>
   );
+}
+
+function getContextLabel({ scenario, metrics, plateau, targetDatePlan }) {
+  if (scenario.planningMode === 'targetDate' && targetDatePlan?.realismLabel) {
+    return `${targetDatePlan.realismLabel} target-date setup using the current simulator inputs.`;
+  }
+
+  if (metrics.targetLikelyReached) {
+    return 'Current scenario is projected to reach the target if behaviour stays close to this setup.';
+  }
+
+  return `${plateau?.label || 'Scenario needs review'} — adjust inputs below to pressure-test the path.`;
 }
 
 function getGoalIcon(goal) {

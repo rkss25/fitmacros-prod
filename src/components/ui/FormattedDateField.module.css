@@ -1,5 +1,5 @@
 .fieldShell {
-  --date-field-min-width: min(100%, 154px);
+  --date-field-min-width: min(100%, 164px);
   position: relative;
   width: 100%;
   min-width: var(--date-field-min-width);
@@ -7,9 +7,9 @@
   height: var(--shared-control-height, var(--date-field-control-height, 46px));
   padding: 0 14px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--divider);
-  background: var(--surface-strong);
-  color: var(--form-type-control-color);
+  border: 1px solid color-mix(in srgb, var(--divider) 78%, transparent);
+  background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
+  color: var(--type-color-control);
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -25,24 +25,28 @@
 .disabled {
   cursor: default;
   background: var(--composer-summary-empty-surface, color-mix(in srgb, var(--surface-strong) 72%, #000 14%));
+  border-color: color-mix(in srgb, var(--divider) 78%, transparent);
   color: var(--form-type-muted-color);
+  box-shadow: none;
+  opacity: 1;
 }
 
 .formattedValue {
-  width: 100%;
+  flex: 1 1 auto;
   min-width: 0;
-  color: var(--form-type-control-color);
+  color: var(--type-color-control);
   font-size: var(--type-size-control-input, var(--form-type-control-size));
   font-weight: var(--form-type-control-weight);
   line-height: 1;
   pointer-events: none;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: clip;
 }
 
 .disabled .formattedValue {
   color: var(--form-type-muted-color);
+  -webkit-text-fill-color: var(--form-type-muted-color);
 }
 
 .iconWrap {
@@ -65,7 +69,12 @@
   background: transparent;
   color: transparent;
   caret-color: transparent;
-  font-size: var(--form-type-control-size);
+  font-size: var(--type-size-control-input, var(--form-type-control-size));
   line-height: var(--form-type-control-line-height);
   pointer-events: auto;
+}
+
+.nativeInputOverlay:disabled {
+  cursor: default;
+  pointer-events: none;
 }

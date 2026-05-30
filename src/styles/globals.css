@@ -2,6 +2,8 @@
 
 :root {
   --effective-bottom-nav-total-height: var(--bottom-nav-total-height);
+  --shared-control-height: 46px;
+  --shared-date-field-min-width: 164px;
   --type-size-control-input: var(--form-type-control-size);
 }
 
@@ -46,6 +48,12 @@
   -webkit-text-fill-color: var(--form-type-muted-color);
   opacity: 1;
   box-shadow: none;
+}
+
+.fm-text-entry-control[aria-readonly='true'],
+.fm-select-control[aria-readonly='true'],
+.fm-readonly-control {
+  pointer-events: none;
 }
 
 .fm-text-entry-control:disabled:focus,

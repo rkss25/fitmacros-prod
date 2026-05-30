@@ -84,16 +84,7 @@
 }
 
 .controlCompact {
-  min-height: 36px;
-  height: 36px;
-  padding: 6px 10px;
-}
-
-.controlLocked {
-  cursor: default;
-  background: var(--surface-alt);
-  border-color: var(--divider);
-  box-shadow: none;
-  -webkit-text-fill-color: var(--type-color-control-muted);
-  color: var(--type-color-control-muted);
+  min-height: var(--shared-control-height, 46px);
+  height: var(--shared-control-height, 46px);
+  padding: 0 14px;
 }

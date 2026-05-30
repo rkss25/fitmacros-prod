@@ -18,16 +18,16 @@ vi.mock('../../stores/dailyLogStore.selectors', () => ({
   useHistoryDays: () => [],
 }));
 
-vi.mock('./components/ProjectionStickySummary', () => ({
-  default: () => <div>projection-summary</div>,
-}));
-
 vi.mock('./components/ProjectionInputsPanel', () => ({
   default: () => <div>projection-inputs</div>,
 }));
 
 vi.mock('./components/ProjectionResultSection', () => ({
   default: () => <div>projection-result</div>,
+}));
+
+vi.mock('./components/ProjectionAnalysisSection', () => ({
+  default: () => <div>projection-analysis</div>,
 }));
 
 vi.mock('./components/ProjectionDetailedReportOverlay', () => ({
@@ -37,12 +37,12 @@ vi.mock('./components/ProjectionDetailedReportOverlay', () => ({
 import ProjectionSimulatorScreen from './ProjectionSimulatorScreen';
 
 describe('ProjectionSimulatorScreen', () => {
-  it('renders the redesigned simulator summary, result, and input sections', () => {
+  it('renders the redesigned simulator hero, input, and analysis sections', () => {
     render(<ProjectionSimulatorScreen />);
 
-    expect(screen.getByText('projection-summary')).toBeInTheDocument();
     expect(screen.getByText('projection-result')).toBeInTheDocument();
     expect(screen.getByText('projection-inputs')).toBeInTheDocument();
+    expect(screen.getByText('projection-analysis')).toBeInTheDocument();
     expect(screen.queryByText('TARGET GUIDANCE')).not.toBeInTheDocument();
   });
 });

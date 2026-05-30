@@ -106,17 +106,28 @@ function readBrowserHostname(environment = globalThis) {
   ).toLowerCase();
 }
 
+function isFitmacrosAppHostname(hostname) {
+  return hostname === 'fitmacros.app' || hostname.endsWith('.fitmacros.app');
+}
+
 export function resolveFirebaseAuthDomain(env, environment = globalThis) {
   const configuredAuthDomain = normalizeText(
     env.VITE_FIREBASE_AUTH_DOMAIN
   ).toLowerCase();
+  const browserHostname = readBrowserHostname(environment);
 
-  // Keep the Firebase-hosted auth domain as the single source of truth.
-  // The prior same-site vanity-domain swap caused Google sign-in helper pages
-  // to run under the app domain, where the app CSP can block Firebase's
-  // required inline helper script and leave the popup stuck on /__/auth/handler.
-  // Returning the configured domain keeps auth on Firebase's own helper domain
-  // and avoids custom-domain CSP/rewrite interference.
+  // Safari and other browsers with third-party storage restrictions can drop
+  // Firebase redirect auth state when the app is served from fitmacros.app but
+  // the auth helper runs on the default firebaseapp.com domain. For deployed
+  // fitmacros domains, use the same-site app hostname as authDomain so the
+  // existing /__/auth/* Vercel rewrite can proxy Firebase's helper pages under
+  // the app domain. Keep preview/local hosts on the configured Firebase helper
+  // domain because those ephemeral domains are not guaranteed to be authorized
+  // OAuth redirect domains.
+  if (isFitmacrosAppHostname(browserHostname)) {
+    return browserHostname;
+  }
+
   return configuredAuthDomain;
 }
 

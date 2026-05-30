@@ -38,12 +38,13 @@
 
 .control {
   width: 100%;
-  min-height: 36px;
-  padding: 6px 10px;
+  min-height: var(--shared-control-height, 46px);
+  height: var(--shared-control-height, 46px);
+  padding: 0 14px;
   border-radius: var(--radius-md);
   border: 1px solid var(--divider);
-  background: var(--surface-strong);
-  color: var(--form-type-control-color);
+  background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
+  color: var(--type-color-control);
   outline: none;
   box-sizing: border-box;
   font-size: var(--form-type-control-size);
@@ -68,9 +69,11 @@
   opacity: 1;
   -webkit-text-fill-color: var(--form-type-muted-color);
   color: var(--form-type-muted-color);
+  pointer-events: none;
 }
 
 .readOnlyControl:disabled {
   cursor: default;
   opacity: 1;
+  pointer-events: none;
 }
