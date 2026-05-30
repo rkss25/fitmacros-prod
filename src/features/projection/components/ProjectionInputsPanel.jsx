@@ -23,60 +23,54 @@ export default function ProjectionInputsPanel({
   onApplyTargetDatePlan,
   onResetToProfile,
 }) {
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const planningContext =
     scenario.planningMode === 'targetDate'
-      ? targetDatePlan?.detail || 'Choose a future date to estimate the intake needed.'
-      : `${referenceMetrics.horizonWeeks} week view using your current body and activity setup.`;
+      ? targetDatePlan?.detail || 'Target date mode'
+      : `${referenceMetrics.horizonWeeks} week view`;
 
   const dateTargetDisabled =
     scenario.planningMode !== 'targetDate' || !targetDatePlan?.requiredCalories;
 
   return (
     <LogSectionCard
-      icon={appIcons.projection.sparkles}
-      title="Scenario setup"
-      statusText="Inputs"
-      metaText="Edit the body data, daily intake, planning mode, and behaviour influences used by this projection."
+      icon={appIcons.projection.configuration}
+      title="Configuration"
       expanded={expanded}
       onToggle={() => setExpanded((current) => !current)}
       bodyClassName={styles.panelBody}
     >
-      <div className={styles.panelGrid}>
-        <div className={styles.primaryColumn}>
-          <ProjectionBodyGoalSection
-            scenario={scenario}
-            referenceMetrics={referenceMetrics}
-            onUpdateField={onUpdateField}
-          />
+      <div className={styles.panelStack}>
+        <ProjectionBodyGoalSection
+          scenario={scenario}
+          referenceMetrics={referenceMetrics}
+          onUpdateField={onUpdateField}
+        />
 
-          <ProjectionMacroSection
-            scenario={scenario}
-            macroPlan={macroPlan}
-            adaptiveRecommendation={adaptiveRecommendation}
-            adaptiveMacroRecommendation={adaptiveMacroRecommendation}
-            onUpdateField={onUpdateField}
-            onToggleMacroMode={onToggleMacroMode}
-          />
-        </div>
+        <ProjectionMacroSection
+          scenario={scenario}
+          macroPlan={macroPlan}
+          adaptiveRecommendation={adaptiveRecommendation}
+          adaptiveMacroRecommendation={adaptiveMacroRecommendation}
+          onUpdateField={onUpdateField}
+          onToggleMacroMode={onToggleMacroMode}
+        />
 
-        <div className={styles.secondaryColumn}>
-          <ProjectionPlanningSection
-            scenario={scenario}
-            referenceMetrics={referenceMetrics}
-            targetDatePlan={targetDatePlan}
-            metrics={metrics}
-            planningContext={planningContext}
-            onUpdateField={onUpdateField}
-          />
+        <ProjectionPlanningSection
+          scenario={scenario}
+          referenceMetrics={referenceMetrics}
+          targetDatePlan={targetDatePlan}
+          metrics={metrics}
+          planningContext={planningContext}
+          onUpdateField={onUpdateField}
+        />
 
-          <ProjectionQuickActionsSection
-            dateTargetDisabled={dateTargetDisabled}
-            onResetToProfile={onResetToProfile}
-            onApplyAdaptivePlan={onApplyAdaptivePlan}
-            onApplyTargetDatePlan={onApplyTargetDatePlan}
-          />
-        </div>
+        <ProjectionQuickActionsSection
+          dateTargetDisabled={dateTargetDisabled}
+          onResetToProfile={onResetToProfile}
+          onApplyAdaptivePlan={onApplyAdaptivePlan}
+          onApplyTargetDatePlan={onApplyTargetDatePlan}
+        />
       </div>
     </LogSectionCard>
   );

@@ -3,7 +3,6 @@ import { appIcons } from '../../../components/ui/appIcons';
 import Button from '../../../components/ui/Button';
 import Card from '../../../components/ui/Card';
 import MiniStatCard from '../../../components/ui/MiniStatCard';
-import ProjectionChartCard from './ProjectionChartCard';
 
 import styles from './ProjectionResultSection.module.css';
 
@@ -12,7 +11,6 @@ export default function ProjectionResultSection({
   metrics,
   plateau,
   targetDatePlan,
-  chart,
   onOpenDetailedReport,
 }) {
   const resultItems = [
@@ -47,54 +45,41 @@ export default function ProjectionResultSection({
 
   return (
     <Card variant="subtle" padding="0" className={styles.heroCard}>
-      <div className={styles.heroGrid}>
-        <div className={styles.copyColumn}>
-          <div className={styles.heroHeader}>
-            <span className={styles.heroIcon} aria-hidden="true">
-              <HeroIcon size={30} strokeWidth={2.45} />
-            </span>
-            <div className={styles.heroTitleBlock}>
-              <p className={styles.eyebrow}>Simulator</p>
-              <h2 className={styles.title}>Projection result</h2>
-              <p className={styles.subtitle}>{contextLabel}</p>
-            </div>
-          </div>
+      <section className={styles.hero} aria-label="Projection result summary">
+        <span className={styles.heroIcon} aria-hidden="true">
+          <HeroIcon size={30} strokeWidth={2.45} />
+        </span>
 
-          <div className={styles.statGrid}>
-            {resultItems.map(({ key, ...item }) => (
-              <MiniStatCard key={key} {...item} className={styles.statCard} />
-            ))}
-          </div>
-
-          <div className={styles.heroActions}>
-            <Button variant="primary" onClick={onOpenDetailedReport} className={styles.reportButton}>
-              Open detailed report
-            </Button>
-          </div>
+        <div className={styles.identityCopy}>
+          <p className={styles.eyebrow}>Simulator</p>
+          <h2 className={styles.title}>Projection result</h2>
+          <p className={styles.subtitle}>{contextLabel}</p>
         </div>
 
-        <ProjectionChartCard
-          chart={chart}
-          goal={scenario.goal}
-          title="Projected path"
-          compact
-          className={styles.chartCard}
-        />
-      </div>
+        <div className={styles.statGrid}>
+          {resultItems.map(({ key, ...item }) => (
+            <MiniStatCard key={key} {...item} className={styles.statCard} />
+          ))}
+        </div>
+
+        <Button variant="primary" onClick={onOpenDetailedReport} className={styles.reportButton}>
+          Open detailed report
+        </Button>
+      </section>
     </Card>
   );
 }
 
 function getContextLabel({ scenario, metrics, plateau, targetDatePlan }) {
   if (scenario.planningMode === 'targetDate' && targetDatePlan?.realismLabel) {
-    return `${targetDatePlan.realismLabel} target-date setup using the current simulator inputs.`;
+    return `${targetDatePlan.realismLabel} target-date setup`;
   }
 
   if (metrics.targetLikelyReached) {
-    return 'Current scenario is projected to reach the target if behaviour stays close to this setup.';
+    return 'Projected to reach the target with the current setup';
   }
 
-  return `${plateau?.label || 'Scenario needs review'} — adjust inputs below to pressure-test the path.`;
+  return plateau?.label || 'Adjust configuration to pressure-test the path';
 }
 
 function getGoalIcon(goal) {

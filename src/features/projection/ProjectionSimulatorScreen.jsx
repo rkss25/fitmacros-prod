@@ -6,6 +6,7 @@ import ProjectionInputsPanel from './components/ProjectionInputsPanel';
 import ProjectionDetailedReportOverlay from './components/ProjectionDetailedReportOverlay';
 import ProjectionResultSection from './components/ProjectionResultSection';
 import ProjectionAnalysisSection from './components/ProjectionAnalysisSection';
+import ProjectionChartCard from './components/ProjectionChartCard';
 
 export default function ProjectionSimulatorScreen() {
   const savedProfile = useSavedProfile();
@@ -45,9 +46,12 @@ export default function ProjectionSimulatorScreen() {
           metrics={metrics}
           plateau={plateau}
           targetDatePlan={targetDatePlan}
-          chart={chart}
           onOpenDetailedReport={() => setShowDetailedReport(true)}
         />
+
+        <ProjectionChartCard chart={chart} goal={scenario.goal} title="Projected path" />
+
+        <ProjectionAnalysisSection insights={insights} scenario={scenario} metrics={metrics} />
 
         <ProjectionInputsPanel
           scenario={scenario}
@@ -63,8 +67,6 @@ export default function ProjectionSimulatorScreen() {
           onApplyTargetDatePlan={applyTargetDatePlan}
           onResetToProfile={() => setScenario(baselineScenario)}
         />
-
-        <ProjectionAnalysisSection insights={insights} />
 
         {showDetailedReport ? (
           <ProjectionDetailedReportOverlay

@@ -1,3 +1,24 @@
+## SIMULATOR-DESIGN-02 — profile-aligned simulator layout correction
+
+**Date:** 2026-05-30
+**Type:** Small Simulator design alignment fix
+
+### Changed
+- Moved `Projected path` out of the Simulator hero card so the page now flows as hero result card, chart card, projection analysis, then configuration.
+- Simplified the Simulator hero to follow the cleaner Profile hero language: centered icon, title, short context, compact metrics, and report action.
+- Renamed `Scenario setup` to `Configuration` and changed the dropdown icon to an accent-colored Lucide BrainCog icon through the shared `appIcons` map.
+- Removed extra explanatory copy from the configuration card header so the section stays self-explanatory.
+- Changed the configuration body from a two-column layout to a single vertical stack to avoid congesting profile, macro, planning, and influence controls.
+- Reworded the first projection read at the presentation layer so `Scenario read` becomes a dynamic goal/status-based title such as `Cut path looks reachable` or `Gain path needs review`.
+
+### Preserved
+- All existing Simulator controls, quick actions, chart payloads, detailed report behavior, PDF export, projection analysis content, and projection math were preserved.
+- No core projection engine files were changed.
+
+### Scope
+- Simulator presentation/layout correction only.
+- No Firebase/auth, Profile, food logging, billing, ads, analytics, routing, persistence, brain/PI logic, or projection formulas changed.
+
 ## SIMULATOR-DESIGN-01 — hero result, dropdown setup, and insight-style reads
 
 **Date:** 2026-05-30
