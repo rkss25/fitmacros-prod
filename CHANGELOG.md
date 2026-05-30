@@ -1,4 +1,22 @@
 
+## PHASE-A-01 — shared food detail trigger hardening
+**Date:** 2026-05-30
+**Type:** Phase A source-of-truth correction / shared UI regression coverage
+
+### Changed
+- Corrected the shared `FoodEntryRow` details popup anchor so it opens from the full food icon/name trigger group instead of shifting to the food-name text start.
+- Added focused regression coverage proving food details open from both the shared food icon and food name paths.
+- Added regression coverage for the popup anchor CSS variable so the shared row cannot silently drift back to a text-only anchor.
+
+### Verified
+- `ProfileStickySummary.jsx` and `ProfileStickySummary.module.css` are not present in the latest repo and have no live references.
+- `docs/firebase/profile-photo-storage-cors-deferred.md` is present and documents the deferred Firebase Storage CORS setup.
+- Recent approved UI fixes remain present: Today Eaten/Burned accent icons, More avatar without Google fallback, compact scrollable More accent rail, shared date-field height treatment, avatar-click photo menu trigger, and Remove photo option.
+
+### Scope
+- Shared `FoodEntryRow` behavior and focused test coverage only.
+- No nutrition math, brain/PI logic, Firebase configuration, routing, billing, ads, analytics, Profile behavior, or persistence behavior changed.
+
 ## FOOD-ROW-DETAIL-ANCHOR — shared food details trigger correction
 **Date:** 2026-05-29
 **Type:** UI correction / shared food row behavior

@@ -11,8 +11,6 @@ const TRAILING_INDICATOR_WIDTH = 24;
 const TRAILING_INDICATOR_GAP = 8;
 const NAME_DRAG_THRESHOLD_PX = 4;
 const NAME_DRAG_RETURN_MS = 180;
-const FOOD_ICON_WIDTH = 34;
-const FOOD_ICON_TEXT_GAP = 10;
 
 export default function FoodEntryRow({
   name,
@@ -201,7 +199,6 @@ export default function FoodEntryRow({
         fatG={fatG}
         action={resolvedDetailAction}
         triggerClassName={styles.detailsTriggerWrap}
-        anchorOffsetX={FOOD_ICON_WIDTH + FOOD_ICON_TEXT_GAP}
       >
         <button
           ref={nameButtonRef}
