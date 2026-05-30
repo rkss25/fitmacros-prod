@@ -1,3 +1,25 @@
+## PHASE-C-01 — simulator redesign and projection presentation hardening
+**Date:** 2026-05-30
+**Type:** Phase C UI redesign / projection presentation hardening
+
+### Changed
+- Added a main Simulator projection result section that separates the live scenario readout, coach read, feasibility context, and projected path before the input controls.
+- Extracted the projection chart into a reusable `ProjectionChartCard` built on the shared chart card frame so the main screen and detailed report share one projection chart surface.
+- Reorganized Simulator inputs into a responsive two-column panel layout that keeps body/macro inputs separate from planning/execution controls on wider screens and returns to one column on smaller screens.
+- Replaced the detailed report overlay close control with the shared `IconButton` path and `appIcons.projection.close`, fixing the undeclared `<X />` runtime risk found during Phase B.
+- Moved the report PDF button sizing out of inline JSX styles and into a CSS module.
+- Softened Simulator diagnostic, planning, and slider support surfaces to better match the completed app row/card language.
+- Added focused overlay coverage proving the detailed report renders and the shared close action calls `onClose`.
+
+### Preserved
+- Projection math, scenario transition helpers, target-date solving, plateau logic, sensitivity analysis, adaptive recommendations, chart payload generation, and report view-model behavior were not changed.
+- Simulator still seeds its baseline from the saved profile path used before this phase.
+- Simulator still reads the same `historyDays` selector without adding new fetch behavior or extra loading states.
+
+### Scope
+- Simulator UI/presentation and projection report composition only.
+- No brain/PI logic, Firebase schema/rules, profile behavior, food logging, ads, billing, analytics, routing, or persistence behavior changed.
+
 
 ## PHASE-A-01 — shared food detail trigger hardening
 **Date:** 2026-05-30

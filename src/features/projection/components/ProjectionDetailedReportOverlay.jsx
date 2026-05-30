@@ -5,6 +5,8 @@ import { buildEngineProjectionReportViewModel } from '../../../core/engine/index
 import DialogOverlay from '../../../components/ui/overlays/DialogOverlay';
 import Card from '../../../components/ui/Card';
 import DragScrollRegion from '../../../components/ui/DragScrollRegion';
+import IconButton from '../../../components/ui/IconButton';
+import ProjectionChartCard from './ProjectionChartCard';
 import ProjectionReportPdfButton from './ProjectionReportPdfButton';
 import styles from './ProjectionDetailedReportOverlay.module.css';
 
@@ -69,9 +71,16 @@ export default function ProjectionDetailedReportOverlay({
                 checkpoints={checkpoints}
               />
 
-              <button type="button" onClick={onClose} className={styles.closeButton}>
-                <X size={15} strokeWidth={2.2} />
-              </button>
+              <IconButton
+                icon={appIcons.projection.close}
+                onClick={onClose}
+                title="Close projection report"
+                aria-label="Close projection report"
+                size={15}
+                strokeWidth={2.2}
+                variant="plain"
+                className={styles.closeButton}
+              />
             </div>
           </div>
 
@@ -81,9 +90,7 @@ export default function ProjectionDetailedReportOverlay({
                 title="Projection"
                 description="Best, realistic, and worst-case scenario curves."
               />
-              <div className={styles.sectionSurface}>
-                <ProjectionChart chart={chart} goal={scenario.goal} />
-              </div>
+              <ProjectionChartCard chart={chart} goal={scenario.goal} title="Projected path" />
             </section>
 
             <section className={styles.reportSection}>
@@ -222,213 +229,6 @@ function InsightCard({ title, body, tone = 'default' }) {
       <div className={styles.insightTitle}>{title}</div>
       <div className={styles.insightBody}>{body}</div>
     </div>
-  );
-}
-
-function ProjectionChart({ chart, goal }) {
-  if (!chart?.points?.length) {
-    return null;
-  }
-
-  const width = 720;
-  const height = 228;
-  const padding = { top: 14, right: 14, bottom: 28, left: 38 };
-  const innerWidth = width - padding.left - padding.right;
-  const innerHeight = height - padding.top - padding.bottom;
-  const stepX =
-    chart.points.length > 1 ? innerWidth / (chart.points.length - 1) : 0;
-
-  const mapY = (value) => {
-    const progress = (value - chart.yMin) / (chart.yMax - chart.yMin || 1);
-    return height - padding.bottom - progress * innerHeight;
-  };
-
-  const realisticPoints = chart.points
-    .map((point, index) => {
-      const x = padding.left + index * stepX;
-      const y = mapY(point.realisticWeight);
-      return `${x},${y}`;
-    })
-    .join(' ');
-
-  const bestPoints = chart.points
-    .map((point, index) => {
-      const x = padding.left + index * stepX;
-      const y = mapY(point.bestWeight);
-      return `${x},${y}`;
-    })
-    .join(' ');
-
-  const worstPoints = chart.points
-    .map((point, index) => {
-      const x = padding.left + index * stepX;
-      const y = mapY(point.worstWeight);
-      return `${x},${y}`;
-    })
-    .join(' ');
-
-  const targetY = mapY(chart.points[0].targetWeight);
-  const ticks = buildYAxisTicks(chart.yMin, chart.yMax, 5);
-  const latest = chart.points[chart.points.length - 1];
-
-  return (
-    <div className={styles.chartWrap}>
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        className={styles.chartSvg}
-        role="img"
-        aria-label="Weight projection scenarios chart"
-      >
-        {ticks.map((tick) => {
-          const y = mapY(tick);
-          return (
-            <g key={tick}>
-              <line
-                x1={padding.left}
-                x2={width - padding.right}
-                y1={y}
-                y2={y}
-                stroke="var(--divider)"
-                strokeDasharray="4 6"
-              />
-              <text
-                x={padding.left - 8}
-                y={y + 4}
-                textAnchor="end"
-                fontSize="10"
-                fill="var(--text-soft)"
-                fontWeight="700"
-              >
-                {tick.toFixed(1)}
-              </text>
-            </g>
-          );
-        })}
-
-        <line
-          x1={padding.left}
-          x2={width - padding.right}
-          y1={targetY}
-          y2={targetY}
-          stroke="var(--accent)"
-          strokeDasharray="7 6"
-        />
-
-        <text
-          x={width - padding.right}
-          y={targetY - 7}
-          textAnchor="end"
-          fontSize="10"
-          fill="var(--accent)"
-          fontWeight="700"
-        >
-          Target {chart.points[0].targetWeight} kg
-        </text>
-
-        <polyline
-          points={worstPoints}
-          fill="none"
-          stroke="color-mix(in srgb, var(--danger) 72%, var(--text-soft) 28%)"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          opacity="0.78"
-        />
-
-        <polyline
-          points={bestPoints}
-          fill="none"
-          stroke="color-mix(in srgb, var(--success) 74%, var(--accent) 26%)"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          opacity="0.82"
-        />
-
-        <polyline
-          points={realisticPoints}
-          fill="none"
-          stroke="var(--premium)"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {chart.points.map((point, index) => {
-          const x = padding.left + index * stepX;
-          const y = mapY(point.realisticWeight);
-          const active = point.week === latest.week;
-
-          return (
-            <g key={point.week}>
-              <circle
-                cx={x}
-                cy={y}
-                r={active ? 4 : 3}
-                fill={active ? 'var(--accent)' : 'var(--premium)'}
-              />
-              <title>{`${point.label}: ${point.realisticWeight} kg`}</title>
-            </g>
-          );
-        })}
-
-        {chart.points.map((point, index) => {
-          const x = padding.left + index * stepX;
-
-          return (
-            <text
-              key={`x-${point.week}`}
-              x={x}
-              y={height - 10}
-              textAnchor="middle"
-              fontSize="10"
-              fill="var(--text-soft)"
-              fontWeight="700"
-            >
-              {index === 0 ||
-              index === chart.points.length - 1 ||
-              index % 2 === 0
-                ? point.week
-                : ''}
-            </text>
-          );
-        })}
-      </svg>
-
-      <div className={styles.chartLegend}>
-        <LegendPill label="Worst case" tone="warning" />
-        <LegendPill label="Realistic" tone="premium" />
-        <LegendPill label="Best case" tone="success" />
-        <LegendPill
-          label={goal === 'maintain' ? 'Maintenance target' : 'Target line'}
-          tone="accent"
-        />
-      </div>
-    </div>
-  );
-}
-
-function LegendPill({ label, tone }) {
-  const toneClass =
-    tone === 'warning'
-      ? styles.legendWarning
-      : tone === 'success'
-      ? styles.legendSuccess
-      : tone === 'accent'
-      ? styles.legendAccent
-      : styles.legendPremium;
-
-  return <div className={[styles.legendPill, toneClass].join(' ')}>{label}</div>;
-}
-
-function buildYAxisTicks(min, max, count) {
-  if (count <= 1) {
-    return [min, max];
-  }
-
-  const step = (max - min) / (count - 1 || 1);
-  return Array.from({ length: count }, (_, index) =>
-    roundDisplay(min + step * index, 1)
   );
 }
 

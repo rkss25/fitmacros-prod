@@ -1,0 +1,120 @@
+.card {
+  --shared-chart-frame-height: 172px;
+  min-height: 0;
+  border: none !important;
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-sm);
+}
+
+.compact {
+  --shared-chart-frame-height: 132px;
+}
+
+.chartWrap {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chartSvg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.guideLine {
+  stroke: var(--divider);
+  stroke-dasharray: 4 6;
+}
+
+.axisLabel {
+  font-size: 10px;
+  fill: var(--text-soft);
+  font-weight: 700;
+}
+
+.targetLine {
+  stroke: var(--accent);
+  stroke-dasharray: 7 6;
+}
+
+.targetLabel {
+  font-size: 10px;
+  fill: var(--accent);
+  font-weight: 700;
+}
+
+.worstLine,
+.bestLine,
+.realisticLine {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.worstLine {
+  stroke: color-mix(in srgb, var(--danger) 72%, var(--text-soft) 28%);
+  stroke-width: 2;
+  opacity: 0.78;
+}
+
+.bestLine {
+  stroke: color-mix(in srgb, var(--success) 74%, var(--accent) 26%);
+  stroke-width: 2;
+  opacity: 0.82;
+}
+
+.realisticLine {
+  stroke: var(--premium);
+  stroke-width: 3;
+}
+
+.point {
+  fill: var(--premium);
+}
+
+.activePoint {
+  fill: var(--accent);
+}
+
+.chartLegend {
+  display: flex;
+  gap: 6px 8px;
+  flex-wrap: wrap;
+}
+
+.legendPill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: var(--type-size-micro);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.legendWarning {
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface-strong) 88%);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--danger) 22%, var(--divider));
+}
+
+.legendSuccess {
+  background: color-mix(in srgb, var(--success) 12%, var(--surface-strong) 88%);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--success) 22%, var(--divider));
+}
+
+.legendAccent {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface-strong) 86%);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--divider));
+}
+
+.legendPremium {
+  background: color-mix(in srgb, var(--premium) 12%, var(--surface-strong) 88%);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--premium) 22%, var(--divider));
+}

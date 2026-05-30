@@ -1,0 +1,19 @@
+.panelGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(280px, 0.92fr);
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.primaryColumn,
+.secondaryColumn {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+@media (max-width: 860px) {
+  .panelGrid {
+    grid-template-columns: 1fr;
+  }
+}

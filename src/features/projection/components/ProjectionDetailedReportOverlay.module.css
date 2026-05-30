@@ -8,21 +8,12 @@
 .overlayEyebrow { font-size: var(--type-size-micro); font-weight: 700; line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; color: var(--text-soft); }
 .overlayTitle { font-size: var(--type-size-compact); font-weight: 700; line-height: 1.2; color: var(--text); }
 .overlayDescription { font-size: var(--type-size-micro); line-height: 1.35; color: var(--text-muted); }
-.closeButton { width: 30px; height: 30px; border-radius: var(--radius-md); border: 1px solid var(--divider); background: var(--surface-strong); color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.closeButton { --icon-button-size: 30px; --icon-button-icon-size: 15px; border-radius: var(--radius-md); border: 1px solid var(--divider); background: var(--surface-strong); color: var(--text); flex-shrink: 0; }
 .overlayContent { display: grid; gap: 12px; padding-bottom: 8px; }
 .reportSection { display: grid; gap: 10px; padding-top: 2px; }
-.sectionSurface { padding: 10px; border-radius: var(--radius-lg); border: 1px solid var(--divider); background: var(--surface); }
 .sectionHeader { display: grid; gap: 2px; }
 .sectionTitle { font-size: var(--type-size-meta); font-weight: 700; line-height: 1.2; color: var(--text); }
 .sectionDescription { font-size: var(--type-size-micro); line-height: 1.35; color: var(--text-muted); }
-.chartWrap { display: grid; gap: 8px; }
-.chartSvg { width: 100%; height: auto; display: block; }
-.chartLegend { display: flex; gap: 6px 8px; flex-wrap: wrap; }
-.legendPill { display: inline-flex; align-items: center; min-height: 22px; padding: 0 7px; border-radius: 999px; font-size: var(--type-size-micro); font-weight: 700; white-space: nowrap; }
-.legendWarning { background: color-mix(in srgb, var(--danger) 12%, var(--surface-strong) 88%); color: var(--text); border: 1px solid color-mix(in srgb, var(--danger) 22%, var(--divider)); }
-.legendSuccess { background: color-mix(in srgb, var(--success) 12%, var(--surface-strong) 88%); color: var(--text); border: 1px solid color-mix(in srgb, var(--success) 22%, var(--divider)); }
-.legendAccent { background: color-mix(in srgb, var(--accent) 14%, var(--surface-strong) 86%); color: var(--text); border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--divider)); }
-.legendPremium { background: color-mix(in srgb, var(--premium) 12%, var(--surface-strong) 88%); color: var(--text); border: 1px solid color-mix(in srgb, var(--premium) 22%, var(--divider)); }
 .reportInsightGrid { display: grid; gap: 8px; }
 .insightCard { display: grid; gap: 3px; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--divider); background: var(--surface); }
 .insightWarning { border-color: color-mix(in srgb, var(--danger) 18%, var(--divider)); background: color-mix(in srgb, var(--danger) 6%, var(--surface) 94%); }

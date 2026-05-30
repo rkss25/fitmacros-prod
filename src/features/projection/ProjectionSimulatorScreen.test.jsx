@@ -26,6 +26,10 @@ vi.mock('./components/ProjectionInputsPanel', () => ({
   default: () => <div>projection-inputs</div>,
 }));
 
+vi.mock('./components/ProjectionResultSection', () => ({
+  default: () => <div>projection-result</div>,
+}));
+
 vi.mock('./components/ProjectionDetailedReportOverlay', () => ({
   default: () => <div>projection-overlay</div>,
 }));
@@ -33,10 +37,11 @@ vi.mock('./components/ProjectionDetailedReportOverlay', () => ({
 import ProjectionSimulatorScreen from './ProjectionSimulatorScreen';
 
 describe('ProjectionSimulatorScreen', () => {
-  it('does not render shared target guidance for the scenario anymore', () => {
+  it('renders the redesigned simulator summary, result, and input sections', () => {
     render(<ProjectionSimulatorScreen />);
 
     expect(screen.getByText('projection-summary')).toBeInTheDocument();
+    expect(screen.getByText('projection-result')).toBeInTheDocument();
     expect(screen.getByText('projection-inputs')).toBeInTheDocument();
     expect(screen.queryByText('TARGET GUIDANCE')).not.toBeInTheDocument();
   });

@@ -5,6 +5,7 @@ import useProjectionScenarioController from './useProjectionScenarioController';
 import ProjectionStickySummary from './components/ProjectionStickySummary';
 import ProjectionInputsPanel from './components/ProjectionInputsPanel';
 import ProjectionDetailedReportOverlay from './components/ProjectionDetailedReportOverlay';
+import ProjectionResultSection from './components/ProjectionResultSection';
 
 export default function ProjectionSimulatorScreen() {
   const savedProfile = useSavedProfile();
@@ -45,6 +46,16 @@ export default function ProjectionSimulatorScreen() {
           macroPlan={macroPlan}
           metrics={metrics}
           targetDatePlan={targetDatePlan}
+          onOpenDetailedReport={() => setShowDetailedReport(true)}
+        />
+
+        <ProjectionResultSection
+          scenario={scenario}
+          metrics={metrics}
+          plateau={plateau}
+          targetDatePlan={targetDatePlan}
+          insights={insights}
+          chart={chart}
           onOpenDetailedReport={() => setShowDetailedReport(true)}
         />
 
