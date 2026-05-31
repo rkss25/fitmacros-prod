@@ -1,5 +1,5 @@
 .sectionBody {
-  padding: 0 14px 14px;
+  padding: 14px 16px 16px;
 }
 
 .targetsStack {
@@ -9,7 +9,7 @@
 }
 
 .sectionGrid {
-  gap: 12px 12px;
+  gap: 14px;
 }
 
 .sectionTabs {
@@ -34,6 +34,6 @@
 
 @media (max-width: 520px) {
   .sectionBody {
-    padding: 0 12px 12px;
+    padding: 12px 14px 14px;
   }
 }

@@ -8,31 +8,35 @@
 
 
 .compact {
-  border-radius: var(--radius-app-row, var(--radius-lg));
+  border-radius: var(--radius-md);
   background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
   box-shadow: none;
 }
 
 .compact .header {
-  gap: 10px;
-  min-height: 48px;
-  padding: 13px 14px;
+  gap: 9px;
+  min-height: 44px;
+  padding: 13px 16px;
+}
+
+.compact .body {
+  border-top: 1px solid color-mix(in srgb, var(--divider) 62%, transparent);
 }
 
 .compact .iconWrap {
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
 }
 
 .compact .title {
-  font-size: 14px;
+  font-size: 13px;
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-semibold);
 }
 
 .compact .headerButton {
-  --icon-button-size: 30px;
-  --icon-button-icon-size: 15px;
+  --icon-button-size: 28px;
+  --icon-button-icon-size: 14px;
 }
 
 .disabled {
@@ -150,6 +154,10 @@
   .header {
     gap: 10px;
     padding: 14px;
+  }
+
+  .compact .header {
+    padding: 12px 14px;
   }
 
   .iconWrap {

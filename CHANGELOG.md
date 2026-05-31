@@ -2376,3 +2376,20 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Centered the profile photo action menu directly below the avatar trigger instead of using right-aligned menu placement.
 - Standardized shared disabled/read-only input styling so Profile BMR/TDEE fields match the disabled auto-log date field treatment.
 
+
+## SIMULATOR-DESIGN-06 — composer-style configuration section correction
+**Date:** 2026-05-31
+**Type:** simulator UI correction
+
+### Changed
+- Tightened Simulator Configuration subsection hierarchy so Profile, Targets, and Influences read as nested dropdown sections instead of full top-level cards.
+- Matched Simulator field labels to the meal composer/Profile field labeling treatment: smaller muted labels, no uppercase transform, and consistent field-to-label spacing.
+- Added proper inner body padding and divider treatment to nested Configuration subsections so fields no longer sit against card edges.
+- Preserved the required 2-field larger viewport / 1-field smaller viewport grid.
+
+### Why
+- The previous Simulator Configuration pass still looked visually different from completed screens and the meal composer, with overly heavy nested section headers and cramped field spacing.
+
+### Scope
+- Simulator Configuration and shared compact `LogSectionCard` / shared field-card presentation only.
+- No projection math, chart data, report content, auth, Firebase, Profile behavior, food logging, billing, ads, analytics, routing, or persistence behavior changed.
