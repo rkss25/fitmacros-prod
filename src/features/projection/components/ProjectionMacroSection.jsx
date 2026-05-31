@@ -12,7 +12,6 @@ export default function ProjectionMacroSection({
   scenario,
   onUpdateField,
   onToggleMacroMode,
-  onApplyAdaptivePlan,
 }) {
   const [expanded, setExpanded] = useState(true);
   return (
@@ -111,12 +110,6 @@ export default function ProjectionMacroSection({
             onChange={(value) => onUpdateField('fatInput', value)}
           />
         </FormFieldCardGrid>
-
-        <div className={styles.actionRow}>
-          <Button variant="secondary" fullWidth onClick={onApplyAdaptivePlan} className={styles.modeButton}>
-            Optimize
-          </Button>
-        </div>
       </div>
     </LogSectionCard>
   );

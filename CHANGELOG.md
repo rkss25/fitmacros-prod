@@ -1,3 +1,22 @@
+## SIMULATOR-DESIGN-10 — slider hit area and grouped configuration actions
+
+**Date:** 2026-05-31
+**Type:** Focused Simulator UI usability correction
+
+### Changed
+- Enlarged the shared `RangeSlider` touch target and thumb size, with extra hit area on coarse/mobile pointers so Simulator sliders are easier to drag and tap.
+- Moved `Reset` and `Optimize` into one final wrapper card at the bottom of Configuration, without an icon or section title.
+- Removed the Profile subsection `Reset` action and the Targets subsection `Optimize` action so actions no longer interrupt the form sections.
+- Preserved short descriptions on Configuration, Profile, Targets, and Influences through existing section helper text.
+
+### Preserved
+- Projection math, chart data, report output, Profile screen behavior, and persistence behavior remain unchanged.
+- Existing Profile, Targets, and Influences inputs remain in the same order.
+
+### Scope
+- Simulator configuration presentation and shared slider hit-area usability only.
+- No Firebase/auth, food logging, billing, ads, analytics, routing, or brain logic changed.
+
 ## SIMULATOR-DESIGN-09 — mobile projection chart spacing correction
 
 - Tightened the Projection chart card mobile layout so the chart, x-axis, legend, and footer no longer crowd each other.

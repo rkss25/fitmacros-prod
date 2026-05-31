@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import Button from '../../../components/ui/Button';
 import LogSectionCard from '../../../components/ui/LogSectionCard';
 import { appIcons } from '../../../components/ui/appIcons';
 import ProjectionBodyGoalSection from './ProjectionBodyGoalSection';
@@ -11,8 +12,6 @@ import styles from './ProjectionInputsPanel.module.css';
 export default function ProjectionInputsPanel({
   scenario,
   referenceMetrics,
-  adaptiveRecommendation,
-  adaptiveMacroRecommendation,
   onUpdateField,
   onToggleMacroMode,
   onApplyAdaptivePlan,
@@ -34,16 +33,12 @@ export default function ProjectionInputsPanel({
           scenario={scenario}
           referenceMetrics={referenceMetrics}
           onUpdateField={onUpdateField}
-          onResetToProfile={onResetToProfile}
         />
 
         <ProjectionMacroSection
           scenario={scenario}
-          adaptiveRecommendation={adaptiveRecommendation}
-          adaptiveMacroRecommendation={adaptiveMacroRecommendation}
           onUpdateField={onUpdateField}
           onToggleMacroMode={onToggleMacroMode}
-          onApplyAdaptivePlan={onApplyAdaptivePlan}
         />
 
         <ProjectionPlanningSection
@@ -51,6 +46,18 @@ export default function ProjectionInputsPanel({
           referenceMetrics={referenceMetrics}
           onUpdateField={onUpdateField}
         />
+
+        <div className={styles.actionsCard} aria-label="Configuration actions">
+          <p className={styles.actionsText}>Reset to your saved profile or optimize the targets for this scenario.</p>
+          <div className={styles.actionButtonGrid}>
+            <Button variant="secondary" fullWidth onClick={onResetToProfile} className={styles.actionButton}>
+              Reset
+            </Button>
+            <Button variant="secondary" fullWidth onClick={onApplyAdaptivePlan} className={styles.actionButton}>
+              Optimize
+            </Button>
+          </div>
+        </div>
       </div>
     </LogSectionCard>
   );

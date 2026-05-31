@@ -1,6 +1,5 @@
 import { useState } from 'react';
 
-import Button from '../../../components/ui/Button';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
 import FormFieldCard, { FormFieldCardGrid } from '../../../components/ui/FormFieldCard';
 import LogSectionCard from '../../../components/ui/LogSectionCard';
@@ -18,7 +17,6 @@ export default function ProjectionBodyGoalSection({
   scenario,
   referenceMetrics,
   onUpdateField,
-  onResetToProfile,
 }) {
   const [expanded, setExpanded] = useState(true);
   const bmr = referenceMetrics?.bmr || 0;
@@ -35,8 +33,7 @@ export default function ProjectionBodyGoalSection({
       compact
       bodyClassName={styles.sectionBody}
     >
-      <div className={styles.sectionStack}>
-        <FormFieldCardGrid className={styles.sectionGrid}>
+      <FormFieldCardGrid className={styles.sectionGrid}>
         <FormFieldCard label="Birth Date">
           <FormattedDateField
             label={null}
@@ -109,14 +106,7 @@ export default function ProjectionBodyGoalSection({
         <FormFieldCard label="TDEE">
           <ReadOnlyValue value={tdee ? formatValueWithUnit(tdee, 'kcal') : ''} />
         </FormFieldCard>
-        </FormFieldCardGrid>
-
-        <div className={styles.actionRow}>
-          <Button variant="secondary" fullWidth onClick={onResetToProfile} className={styles.actionButton}>
-            Reset
-          </Button>
-        </div>
-      </div>
+      </FormFieldCardGrid>
     </LogSectionCard>
   );
 }
