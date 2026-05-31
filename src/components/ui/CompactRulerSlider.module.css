@@ -1,0 +1,150 @@
+.sliderShell {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.label {
+  color: var(--text-secondary);
+  font-size: var(--type-size-app-section-meta);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
+}
+
+.valueWrap {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 74px;
+  color: var(--text-primary);
+}
+
+.valueInput {
+  width: 4ch;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 18px;
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-bold);
+  text-align: right;
+  appearance: textfield;
+}
+
+.valueInput::-webkit-outer-spin-button,
+.valueInput::-webkit-inner-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.valueSuffix {
+  color: var(--text-secondary);
+  font-size: var(--type-size-app-section-meta);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
+}
+
+.trackShell {
+  position: relative;
+  width: 100%;
+  height: 70px;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface-alt) 54%, transparent);
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+
+.trackShell:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.trackShellDragging {
+  cursor: grabbing;
+}
+
+.rulerViewport {
+  position: absolute;
+  inset: 8px 0 0;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  pointer-events: none;
+}
+
+.rulerTick {
+  position: absolute;
+  left: 50%;
+  bottom: 23px;
+  width: 1px;
+  transform: translateX(calc(var(--compact-ruler-tick-x, 0px) - 0.5px));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-soft) 48%, transparent);
+}
+
+.rulerTickMinor {
+  height: 15px;
+  opacity: 0.72;
+}
+
+.rulerTickMajor {
+  height: 27px;
+  opacity: 0.95;
+  background: color-mix(in srgb, var(--text-soft) 68%, transparent);
+}
+
+.rulerTickCenter {
+  background: color-mix(in srgb, var(--accent) 72%, var(--text-soft) 28%);
+}
+
+.rulerLabel {
+  position: absolute;
+  left: 50%;
+  top: 36px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--text-secondary) 86%, transparent);
+  font-size: 10px;
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
+}
+
+.centerMarker {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  bottom: 23px;
+  left: 50%;
+  width: 3px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+@media (max-width: 520px) {
+  .topRow {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .valueWrap {
+    justify-self: stretch;
+  }
+}

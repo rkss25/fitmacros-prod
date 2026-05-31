@@ -2,7 +2,7 @@ import Card from '../Card';
 import ChartMetricFooter from '../ChartMetricFooter';
 import styles from './ChartCardFrame.module.css';
 
-export default function ChartCardFrame({ title = '', children, footerItems = [], className = '' }) {
+export default function ChartCardFrame({ title = '', actions = null, children, footerItems = [], className = '' }) {
   const classNames = [styles.card, className].filter(Boolean).join(' ');
 
   return (
@@ -11,6 +11,7 @@ export default function ChartCardFrame({ title = '', children, footerItems = [],
         <div className={styles.titleRow}>
           <div className={styles.title}>{title}</div>
         </div>
+        {actions ? <div className={styles.actions}>{actions}</div> : null}
       </div>
       {children}
       <ChartMetricFooter items={footerItems} />

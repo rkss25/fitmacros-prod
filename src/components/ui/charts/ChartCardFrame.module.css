@@ -7,19 +7,29 @@
 }
 
 .headerRow {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
   gap: var(--space-2);
 }
 
 .titleRow {
+  grid-column: 2;
   display: inline-flex;
   align-items: baseline;
   justify-content: center;
   gap: 6px;
   min-width: 0;
   text-align: center;
+}
+
+.actions {
+  grid-column: 3;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
 }
 
 .title {

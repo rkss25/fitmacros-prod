@@ -269,11 +269,11 @@ export function normalizeEngineProjectionScenarioInput(input = {}) {
     carbsInput: clampNumber(input?.carbsInput, 0, 1000, 180),
     fatInput: clampNumber(input?.fatInput, 0, 1000, 60),
     consistency: percentToRatio(input?.consistency, 85),
-    consistencyPercent: clampNumber(input?.consistency, 40, 100, 85),
-    calorieBias: clampNumber(input?.calorieBias, -20, 20, 0),
+    consistencyPercent: clampNumber(input?.consistency, 0, 100, 85),
+    calorieBias: clampNumber(input?.calorieBias, -100, 100, 0),
     advancedMode: Boolean(input?.advancedMode),
     proteinAdherence: percentToRatio(input?.proteinAdherence, 88),
-    proteinAdherencePercent: clampNumber(input?.proteinAdherence, 40, 100, 88),
+    proteinAdherencePercent: clampNumber(input?.proteinAdherence, 0, 100, 88),
   };
 }
 
@@ -1477,8 +1477,8 @@ export function buildEngineProjectionSensitivityAnalysis({
         : inputs.goal === 'gain'
         ? inputs.calorieBias + 5
         : 0,
-      -20,
-      20,
+      -100,
+      100,
       0
     ),
     consistencyShift: 0,
@@ -1575,18 +1575,18 @@ export function runEngineProjectionScenarioTrack({
 }) {
   const effectiveConsistency = clampRatio(
     consistency + consistencyShift,
-    0.4,
+    0,
     1
   );
   const effectiveProteinAdherence = clampRatio(
     proteinAdherence + proteinAdherenceShift,
-    0.4,
+    0,
     1
   );
   const effectiveBias = clampNumber(
     calorieBias + biasShift,
-    -20,
-    20,
+    -100,
+    100,
     calorieBias
   );
   const biasRatio = effectiveBias / 100;

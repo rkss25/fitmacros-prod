@@ -1,27 +1,31 @@
-import CompactFeatureSection from '../../../components/layout/CompactFeatureSection';
+import { useState } from 'react';
+
 import FieldGrid from '../../../components/ui/FieldGrid';
 import FormField from '../../../components/ui/FormField';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
-import { HelperTooltipLabel } from '../../../components/ui/HelperTooltip';
-import { PRODUCT_INLINE_HELPER_TOOLTIP_PROPS } from '../../../components/ui/helperTooltipConfig';
+import LogSectionCard from '../../../components/ui/LogSectionCard';
+import { appIcons } from '../../../components/ui/appIcons';
 import {
-  lockedFieldControlClassName,
   sharedSelectControlClassName,
   sharedTextEntryControlClassName,
 } from '../../../components/ui/sharedFieldStyles';
-import { activityOptions, goalOptions, sexOptions } from '../../../domain/profileOptions';
+import { activityOptions, sexOptions } from '../../../domain/profileOptions';
 
 export default function ProjectionBodyGoalSection({
   scenario,
-  referenceMetrics,
   onUpdateField,
 }) {
+  const [expanded, setExpanded] = useState(true);
+
   return (
-    <CompactFeatureSection
-      title="Body and goal"
-      description="Reference inputs the simulator uses before it projects the path."
+    <LogSectionCard
+      icon={appIcons.profile.current}
+      title="Profile"
+      expanded={expanded}
+      onToggle={() => setExpanded((current) => !current)}
+      toggleTitle="Toggle profile configuration"
     >
-      <FieldGrid minWidth="min(100%, 132px)" gap="8px 10px">
+      <FieldGrid minWidth="min(100%, 260px)" gap="8px 10px">
         <FormattedDateField
           label="Birth date"
           value={scenario.birthDate}
@@ -43,7 +47,7 @@ export default function ProjectionBodyGoalSection({
           </select>
         </FormField>
 
-        <FormField label="Height (cm)">
+        <FormField label="Height">
           <input
             className={sharedTextEntryControlClassName}
             type="number"
@@ -54,7 +58,7 @@ export default function ProjectionBodyGoalSection({
           />
         </FormField>
 
-        <FormField label="Current weight (kg)">
+        <FormField label="Current weight">
           <input
             className={sharedTextEntryControlClassName}
             type="number"
@@ -66,19 +70,7 @@ export default function ProjectionBodyGoalSection({
           />
         </FormField>
 
-        <FormField label="Target weight (kg)">
-          <input
-            className={sharedTextEntryControlClassName}
-            type="number"
-            min="25"
-            max="400"
-            step="0.1"
-            value={scenario.targetWeightKg}
-            onChange={(event) => onUpdateField('targetWeightKg', Number(event.target.value))}
-          />
-        </FormField>
-
-        <FormField label="Activity level">
+        <FormField label="Activity">
           <select
             className={sharedSelectControlClassName}
             value={scenario.activityLevel}
@@ -91,67 +83,8 @@ export default function ProjectionBodyGoalSection({
             ))}
           </select>
         </FormField>
-
-        <FormField label="Goal">
-          <select
-            className={sharedSelectControlClassName}
-            value={scenario.goal}
-            onChange={(event) => onUpdateField('goal', event.target.value)}
-          >
-            {goalOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </FormField>
-
-        <ReadOnlyMetricField
-          labelText="Age"
-          labelTooltip="System calculated from birth date."
-          ariaLabel="Age information"
-          value={referenceMetrics.age ? `${referenceMetrics.age} years` : '—'}
-        />
-
-        <ReadOnlyMetricField
-          labelText="BMR"
-          labelTooltip="System calculated basal metabolic rate."
-          ariaLabel="BMR information"
-          value={`${referenceMetrics.bmr} kcal`}
-        />
-
-        <ReadOnlyMetricField
-          labelText="TDEE"
-          labelTooltip="System calculated total daily energy expenditure."
-          ariaLabel="TDEE information"
-          value={`${referenceMetrics.tdee} kcal`}
-        />
       </FieldGrid>
-    </CompactFeatureSection>
-  );
-}
-
-function ReadOnlyMetricField({ labelText, labelTooltip, ariaLabel, value }) {
-  return (
-    <FormField
-      label={
-        <HelperTooltipLabel
-          text={labelText}
-          tooltip={labelTooltip}
-          ariaLabel={ariaLabel}
-          {...PRODUCT_INLINE_HELPER_TOOLTIP_PROPS}
-        />
-      }
-    >
-      <input
-        className={[sharedTextEntryControlClassName, lockedFieldControlClassName].join(' ')}
-        readOnly
-        disabled
-        aria-readonly="true"
-        tabIndex={-1}
-        value={value}
-      />
-    </FormField>
+    </LogSectionCard>
   );
 }
 

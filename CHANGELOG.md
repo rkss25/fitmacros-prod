@@ -1,3 +1,25 @@
+## SIMULATOR-DESIGN-03 — chart-first simulator configuration cleanup
+
+**Date:** 2026-05-30
+**Type:** Focused Simulator design correction
+
+### Changed
+- Removed the separate Simulator projection hero/result card so the page now starts with the `Projected path` chart card.
+- Converted `ProjectionChartCard` from the previous custom SVG path to the shared Recharts chart primitives and added the Lucide BookOpenText report action to the chart header.
+- Changed the Configuration icon from BrainCog to Lucide SlidersHorizontal through the shared `appIcons` map.
+- Reworked Configuration into clean Profile-style dropdown subsections: `Profile`, `Targets`, and `Influences`.
+- Removed macro diagnostic mini cards and planning summary tiles from Configuration so deeper BMR/TDEE/goal/plateau details stay in the detailed report.
+- Merged planning and execution into the `Influences` subsection with Week/Date selection, shared compact ruler sliders, and compact Profile/Adaptive actions.
+- Removed the separate date-target quick action from the main configuration flow.
+
+### Preserved
+- Projection report, PDF export, projection chart payload, scenario state flow, adaptive target action, and all editable Simulator configuration fields remain available.
+- Core projection formulas were preserved, with only the accepted influence input bounds widened to support the requested slider ranges.
+
+### Scope
+- Simulator presentation/configuration cleanup plus the shared compact ruler control needed by this screen.
+- No Firebase/auth, Profile, food logging, billing, ads, analytics, routing, or persistence behavior changed.
+
 ## SIMULATOR-DESIGN-02 — profile-aligned simulator layout correction
 
 **Date:** 2026-05-30

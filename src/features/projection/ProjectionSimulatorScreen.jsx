@@ -4,7 +4,6 @@ import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import useProjectionScenarioController from './useProjectionScenarioController';
 import ProjectionInputsPanel from './components/ProjectionInputsPanel';
 import ProjectionDetailedReportOverlay from './components/ProjectionDetailedReportOverlay';
-import ProjectionResultSection from './components/ProjectionResultSection';
 import ProjectionAnalysisSection from './components/ProjectionAnalysisSection';
 import ProjectionChartCard from './components/ProjectionChartCard';
 
@@ -20,7 +19,6 @@ export default function ProjectionSimulatorScreen() {
     updateField,
     toggleMacroMode,
     applyAdaptivePlan,
-    applyTargetDatePlan,
     adaptiveMacroRecommendation,
     simulation,
   } = useProjectionScenarioController({ savedProfile, historyDays });
@@ -41,30 +39,23 @@ export default function ProjectionSimulatorScreen() {
   return (
     <section className={screenStyles.page}>
       <div className={screenStyles.sections}>
-        <ProjectionResultSection
-          scenario={scenario}
-          metrics={metrics}
-          plateau={plateau}
-          targetDatePlan={targetDatePlan}
+        <ProjectionChartCard
+          chart={chart}
+          goal={scenario.goal}
+          title="Projected path"
           onOpenDetailedReport={() => setShowDetailedReport(true)}
         />
-
-        <ProjectionChartCard chart={chart} goal={scenario.goal} title="Projected path" />
 
         <ProjectionAnalysisSection insights={insights} scenario={scenario} metrics={metrics} />
 
         <ProjectionInputsPanel
           scenario={scenario}
           referenceMetrics={referenceMetrics}
-          macroPlan={macroPlan}
           adaptiveRecommendation={adaptiveRecommendation}
           adaptiveMacroRecommendation={adaptiveMacroRecommendation}
-          targetDatePlan={targetDatePlan}
-          metrics={metrics}
           onUpdateField={updateField}
           onToggleMacroMode={toggleMacroMode}
           onApplyAdaptivePlan={applyAdaptivePlan}
-          onApplyTargetDatePlan={applyTargetDatePlan}
           onResetToProfile={() => setScenario(baselineScenario)}
         />
 

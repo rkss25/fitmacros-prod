@@ -105,3 +105,17 @@ Reason:
 
 - Projection reference metric fields now use the shared locked-field/read-only control contract from `src/components/ui/sharedFieldStyles.js` and global shared form control styles.
 - The removed CSS module only contained the previous local `.compactLockedControl` styling and was no longer imported after the shared contract migration.
+
+## Simulator chart-first redesign cleanup — 2026-05-30
+
+The following stale Projection components were removed after repository-wide import/search verification confirmed they no longer had active consumers:
+
+- `src/features/projection/components/ProjectionResultSection.jsx`
+- `src/features/projection/components/ProjectionResultSection.module.css`
+- `src/features/projection/components/ProjectionQuickActionsSection.jsx`
+- `src/features/projection/components/ProjectionQuickActionsSection.module.css`
+
+Reason:
+
+- Simulator now starts with the shared Recharts `ProjectionChartCard` instead of a separate projection hero/result card.
+- Profile and Adaptive quick actions now live inside the `Influences` configuration subsection, and the date-target action was removed from the main configuration flow.

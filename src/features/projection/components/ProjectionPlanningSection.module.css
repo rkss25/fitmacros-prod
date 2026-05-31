@@ -1,139 +1,35 @@
-.sectionTabs {
+.influenceStack {
+  display: grid;
+  gap: 14px;
   min-width: 0;
 }
 
-.planningPanel {
+.modeTabs {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.dateGrid {
   display: grid;
-  gap: var(--space-3);
+  grid-template-columns: repeat(2, minmax(var(--shared-date-field-min-width, 156px), 1fr));
+  gap: 8px 10px;
+  min-width: 0;
 }
 
-.compactControlGroup {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.compactLabel {
-  font-size: var(--type-size-label);
-  font-weight: var(--font-weight-medium);
-  color: var(--text);
-}
-
-.horizonButtonRow {
+.actionRow {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+  padding-top: 2px;
 }
 
-.horizonButton {
-  min-height: 34px;
-  padding: 0 12px;
-  border-radius: var(--radius-pill);
-  border: none;
-  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
-  color: var(--text);
-  cursor: pointer;
+.compactButton {
+  min-height: 36px;
+  min-width: 96px;
 }
 
-.horizonButtonActive {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.compactFieldWrap {
-  max-width: 220px;
-}
-
-.planningSupport {
-  font-size: var(--type-size-label);
-  line-height: 1.38;
-  color: var(--text-secondary);
-}
-
-.inlineMetricGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
-  gap: var(--space-2);
-}
-
-.inlineMetric {
-  display: grid;
-  gap: 3px;
-  padding: 10px 11px;
-  border-radius: var(--radius-app-row, var(--radius-lg));
-  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
-  border: none;
-}
-
-.inlineMetricLabel {
-  font-size: var(--type-size-app-metric-label);
-  line-height: var(--type-line-height-app-metric-label);
-  font-weight: var(--type-weight-app-metric-label);
-  color: var(--type-color-control-muted);
-  letter-spacing: 0.01em;
-}
-
-.inlineMetricValue {
-  font-size: var(--type-size-app-metric-value);
-  line-height: var(--type-line-height-app-metric-value);
-  font-weight: var(--type-weight-app-metric-value);
-  color: var(--text);
-}
-
-.subsectionDivider {
-  height: 1px;
-  background: color-mix(in srgb, var(--divider) 80%, transparent);
-}
-
-.executionGroup {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.executionSupport {
-  font-size: var(--type-size-label);
-  line-height: 1.38;
-  color: var(--text-secondary);
-}
-
-.sliderField {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.sliderTopRow {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.sliderCopy {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.sliderLabel {
-  font-size: var(--type-size-label);
-  font-weight: var(--font-weight-medium);
-  color: var(--text);
-}
-
-.sliderHelper {
-  font-size: var(--type-size-caption);
-  line-height: 1.35;
-  color: var(--text-secondary);
-}
-
-.sliderValuePill {
-  padding: 4px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
-  border: none;
-  font-size: var(--type-size-caption);
-  color: var(--text);
-}
-
-.slider {
-  width: 100%;
+@media (max-width: 520px) {
+  .dateGrid {
+    grid-template-columns: 1fr;
+  }
 }

@@ -1,13 +1,31 @@
-import ChartCardFrame from '../../../components/ui/charts/ChartCardFrame';
+import ChartFrame, {
+  ChartReferenceLine,
+  ChartSeriesLine,
+} from '../../../components/ui/charts/ChartFrame';
+import ChartCardFrame, {
+  ChartTooltip,
+  ChartTooltipLabel,
+  ChartTooltipRow,
+} from '../../../components/ui/charts/ChartCardFrame';
+import IconButton from '../../../components/ui/IconButton';
+import { appIcons } from '../../../components/ui/appIcons';
 
 import styles from './ProjectionChartCard.module.css';
+
+const CHART_MARGIN = { top: 8, right: 14, bottom: 0, left: -10 };
+const CHART_SERIES = [
+  { key: 'worstWeight', label: 'Worst case', color: 'var(--projection-chart-worst)' },
+  { key: 'realisticWeight', label: 'Realistic', color: 'var(--projection-chart-realistic)' },
+  { key: 'bestWeight', label: 'Best case', color: 'var(--projection-chart-best)' },
+];
 
 export default function ProjectionChartCard({
   chart,
   goal,
-  title = 'Projection curve',
+  title = 'Projected path',
   compact = false,
   className = '',
+  onOpenDetailedReport = null,
 }) {
   if (!chart?.points?.length) {
     return null;
@@ -36,127 +54,56 @@ export default function ProjectionChartCard({
     },
   ];
 
+  const ticks = buildYAxisTicks(chart.yMin, chart.yMax, compact ? 4 : 5);
+  const data = chart.points.map((point) => ({
+    ...point,
+    label: point.week === 0 ? '0' : String(point.week),
+  }));
+
   return (
     <ChartCardFrame
       title={title}
       footerItems={footerItems}
+      actions={
+        onOpenDetailedReport ? (
+          <IconButton
+            icon={appIcons.projection.report}
+            onClick={onOpenDetailedReport}
+            title="Open detailed report"
+            aria-label="Open detailed report"
+            size={18}
+            strokeWidth={2.2}
+            noPressEffect
+            variant="plain"
+            className={styles.reportButton}
+          />
+        ) : null
+      }
       className={[
         styles.card,
         compact ? styles.compact : '',
         className,
       ].filter(Boolean).join(' ')}
     >
-      <ProjectionChartSvg chart={chart} goal={goal} compact={compact} />
-    </ChartCardFrame>
-  );
-}
-
-function ProjectionChartSvg({ chart, goal, compact }) {
-  const width = 720;
-  const height = compact ? 188 : 228;
-  const padding = { top: 14, right: 14, bottom: 28, left: 38 };
-  const innerWidth = width - padding.left - padding.right;
-  const innerHeight = height - padding.top - padding.bottom;
-  const stepX = chart.points.length > 1 ? innerWidth / (chart.points.length - 1) : 0;
-
-  const mapY = (value) => {
-    const progress = (value - chart.yMin) / (chart.yMax - chart.yMin || 1);
-    return height - padding.bottom - progress * innerHeight;
-  };
-
-  const realisticPoints = buildPolylinePoints({ chart, key: 'realisticWeight', padding, stepX, mapY });
-  const bestPoints = buildPolylinePoints({ chart, key: 'bestWeight', padding, stepX, mapY });
-  const worstPoints = buildPolylinePoints({ chart, key: 'worstWeight', padding, stepX, mapY });
-  const targetY = mapY(chart.points[0].targetWeight);
-  const ticks = buildYAxisTicks(chart.yMin, chart.yMax, compact ? 4 : 5);
-  const latest = chart.points[chart.points.length - 1];
-
-  return (
-    <div className={styles.chartWrap}>
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        className={styles.chartSvg}
-        role="img"
-        aria-label="Weight projection scenarios chart"
-      >
-        {ticks.map((tick) => {
-          const y = mapY(tick);
-          return (
-            <g key={tick}>
-              <line
-                x1={padding.left}
-                x2={width - padding.right}
-                y1={y}
-                y2={y}
-                className={styles.guideLine}
-              />
-              <text
-                x={padding.left - 8}
-                y={y + 4}
-                textAnchor="end"
-                className={styles.axisLabel}
-              >
-                {tick.toFixed(1)}
-              </text>
-            </g>
-          );
-        })}
-
-        <line
-          x1={padding.left}
-          x2={width - padding.right}
-          y1={targetY}
-          y2={targetY}
-          className={styles.targetLine}
-        />
-
-        <text
-          x={width - padding.right}
-          y={targetY - 7}
-          textAnchor="end"
-          className={styles.targetLabel}
+      <div className={styles.chartSurface}>
+        <ChartFrame
+          data={data}
+          ticks={ticks}
+          domain={[chart.yMin, chart.yMax]}
+          margin={CHART_MARGIN}
+          tooltip={<ProjectionChartTooltip />}
         >
-          Target {chart.points[0].targetWeight} kg
-        </text>
-
-        <polyline points={worstPoints} className={styles.worstLine} />
-        <polyline points={bestPoints} className={styles.bestLine} />
-        <polyline points={realisticPoints} className={styles.realisticLine} />
-
-        {chart.points.map((point, index) => {
-          const x = padding.left + index * stepX;
-          const y = mapY(point.realisticWeight);
-          const active = point.week === latest.week;
-
-          return (
-            <g key={point.week}>
-              <circle
-                cx={x}
-                cy={y}
-                r={active ? 4 : 3}
-                className={active ? styles.activePoint : styles.point}
-              />
-              <title>{`${point.label}: ${point.realisticWeight} kg`}</title>
-            </g>
-          );
-        })}
-
-        {chart.points.map((point, index) => {
-          const x = padding.left + index * stepX;
-
-          return (
-            <text
-              key={`x-${point.week}`}
-              x={x}
-              y={height - 10}
-              textAnchor="middle"
-              className={styles.axisLabel}
-            >
-              {index === 0 || index === chart.points.length - 1 || index % 2 === 0 ? point.week : ''}
-            </text>
-          );
-        })}
-      </svg>
+          <ChartReferenceLine value={first?.targetWeight} color="var(--projection-chart-target)" strokeDasharray="5 5" />
+          {CHART_SERIES.map((series) => (
+            <ChartSeriesLine
+              key={series.key}
+              dataKey={series.key}
+              color={series.color}
+              strokeWidth={series.key === 'realisticWeight' ? 3 : 2}
+            />
+          ))}
+        </ChartFrame>
+      </div>
 
       <div className={styles.chartLegend}>
         <LegendPill label="Worst case" tone="warning" />
@@ -167,7 +114,37 @@ function ProjectionChartSvg({ chart, goal, compact }) {
           tone="accent"
         />
       </div>
-    </div>
+    </ChartCardFrame>
+  );
+}
+
+function ProjectionChartTooltip({ active, payload, label }) {
+  if (!active || !payload?.length) {
+    return null;
+  }
+
+  const rows = CHART_SERIES.map((series) => {
+    const match = payload.find((item) => item.dataKey === series.key);
+    return match
+      ? {
+          ...series,
+          value: `${roundDisplay(match.value, 2)} kg`,
+        }
+      : null;
+  }).filter(Boolean);
+
+  return (
+    <ChartTooltip>
+      <ChartTooltipLabel>{label === '0' ? 'Now' : `Week ${label}`}</ChartTooltipLabel>
+      {rows.map((row) => (
+        <ChartTooltipRow
+          key={row.key}
+          color={row.color}
+          label={row.label}
+          value={row.value}
+        />
+      ))}
+    </ChartTooltip>
   );
 }
 
@@ -182,16 +159,6 @@ function LegendPill({ label, tone }) {
       : styles.legendPremium;
 
   return <div className={[styles.legendPill, toneClass].join(' ')}>{label}</div>;
-}
-
-function buildPolylinePoints({ chart, key, padding, stepX, mapY }) {
-  return chart.points
-    .map((point, index) => {
-      const x = padding.left + index * stepX;
-      const y = mapY(point[key]);
-      return `${x},${y}`;
-    })
-    .join(' ');
 }
 
 function buildYAxisTicks(min, max, count) {

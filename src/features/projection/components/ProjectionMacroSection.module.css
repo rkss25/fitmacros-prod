@@ -1,55 +1,9 @@
 .sectionTabs {
-  min-width: 0;
+  flex-shrink: 0;
 }
 
-.proteinContext {
-  margin-top: var(--space-2);
-  font-size: var(--type-size-label);
-  line-height: 1.38;
-  color: var(--text-secondary);
-}
-
-.diagnosticGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-}
-
-.diagnosticTile {
-  display: grid;
-  gap: 4px;
-  border-radius: var(--radius-app-row, var(--radius-lg));
-  padding: 10px 11px;
-  border: none;
-  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
-}
-
-.diagnosticWarning {
-  background: color-mix(in srgb, var(--warning) 12%, var(--today-food-entry-surface, var(--surface-soft)));
-}
-
-.diagnosticSuccess {
-  background: color-mix(in srgb, var(--success) 12%, var(--today-food-entry-surface, var(--surface-soft)));
-}
-
-.diagnosticLabel {
-  font-size: var(--type-size-app-metric-label);
-  line-height: var(--type-line-height-app-metric-label);
-  font-weight: var(--type-weight-app-metric-label);
-  color: var(--type-color-control-muted);
-  letter-spacing: 0.01em;
-}
-
-.diagnosticValue {
-  font-size: var(--type-size-app-metric-value);
-  line-height: var(--type-line-height-app-metric-value);
-  font-weight: var(--type-weight-app-metric-value);
-  color: var(--text);
-}
-
-.diagnosticDetail {
-  font-size: var(--type-size-caption);
-  line-height: 1.35;
-  color: var(--text-secondary);
+@media (max-width: 620px) {
+  .sectionTabs {
+    max-width: 148px;
+  }
 }
