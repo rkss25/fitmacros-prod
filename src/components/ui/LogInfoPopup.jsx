@@ -65,9 +65,12 @@ export default function LogInfoPopup({
         Math.max(VIEWPORT_PADDING, viewportWidth - effectivePanelWidth - VIEWPORT_PADDING)
       );
 
+      const maxHeight = Math.max(156, lowerViewportBoundary - top - VIEWPORT_PADDING);
+
       setPanelPosition({
         top,
         left: clampedLeft,
+        maxHeight,
         placement: shouldOpenAbove ? 'top' : 'bottom',
       });
     }
@@ -142,6 +145,7 @@ export default function LogInfoPopup({
     '--log-info-popup-origin': panelPosition?.placement === 'top' ? 'bottom left' : 'top left',
     '--log-info-popup-width': typeof panelWidth === 'number' ? `${panelWidth}px` : panelWidth,
     '--log-info-popup-max-width': typeof maxPanelWidth === 'number' ? `${maxPanelWidth}px` : maxPanelWidth,
+    '--log-info-popup-max-height': `${panelPosition?.maxHeight ?? 224}px`,
   };
 
   const triggerInnerClassName = [styles.triggerInnerWrap, triggerClassName].filter(Boolean).join(' ');

@@ -30,10 +30,33 @@ export default function ProjectionPlanningSection({
     onUpdateField('customWeeks', value);
   }
 
+  function updateStartDate(value) {
+    const today = getTodayDateIso();
+    const safeValue = normalizeIsoDate(value, today);
+    const targetDate = normalizeIsoDate(scenario.targetDate, safeValue);
+    const nextStartDate = safeValue < today ? today : safeValue;
+
+    onUpdateField('startDate', nextStartDate);
+
+    if (targetDate < nextStartDate) {
+      onUpdateField('targetDate', nextStartDate);
+    }
+  }
+
+  function updateTargetDate(value) {
+    const today = getTodayDateIso();
+    const startDate = normalizeIsoDate(scenario.startDate, today);
+    const safeStartDate = startDate < today ? today : startDate;
+    const safeValue = normalizeIsoDate(value, safeStartDate);
+
+    onUpdateField('targetDate', safeValue < safeStartDate ? safeStartDate : safeValue);
+  }
+
   return (
     <LogSectionCard
       icon={appIcons.projection.influences}
       title="Influences"
+      metaText="Timeline and execution assumptions that shape the outcome."
       expanded={expanded}
       onToggle={() => setExpanded((current) => !current)}
       toggleTitle="Toggle projection influences"
@@ -65,10 +88,23 @@ export default function ProjectionPlanningSection({
         {scenario.planningMode === 'targetDate' ? (
           <div className={styles.dateGrid}>
             <FormFieldCard label="From">
-              <FormattedDateField label={null} value={getTodayDateIso()} disabled ariaLabel="Projection start date" />
+              <FormattedDateField
+                label={null}
+                value={scenario.startDate || getTodayDateIso()}
+                min={getTodayDateIso()}
+                max={scenario.targetDate || undefined}
+                onChange={updateStartDate}
+                ariaLabel="Projection start date"
+              />
             </FormFieldCard>
             <FormFieldCard label="To">
-              <FormattedDateField label={null} value={scenario.targetDate} onChange={(value) => onUpdateField('targetDate', value)} />
+              <FormattedDateField
+                label={null}
+                value={scenario.targetDate}
+                min={scenario.startDate || getTodayDateIso()}
+                onChange={updateTargetDate}
+                ariaLabel="Projection target date"
+              />
             </FormFieldCard>
           </div>
         ) : (
@@ -120,6 +156,14 @@ export default function ProjectionPlanningSection({
 
 function getTodayDateIso() {
   return new Date().toISOString().slice(0, 10);
+}
+
+function normalizeIsoDate(value, fallback) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return fallback;
+  }
+
+  return value;
 }
 
 function clampDisplayValue(value, min, max) {

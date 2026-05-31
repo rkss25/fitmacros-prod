@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import { getTodayKey } from '../../lib/utils/date';
+
 import {
   buildEngineProjectionAdaptiveScenarioState,
   buildEngineProjectionAppliedMacroPlan,
@@ -17,6 +19,7 @@ export default function useProjectionScenarioController({ savedProfile, historyD
     () => ({
       ...buildProjectionScenarioState({ profile: savedProfile, target: null }),
       birthDate: savedProfile?.dateOfBirth || '',
+      startDate: getTodayKey(),
     }),
     [savedProfile]
   );

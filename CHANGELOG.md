@@ -1,3 +1,11 @@
+## SIMULATOR-DESIGN-09 — mobile projection chart spacing correction
+
+- Tightened the Projection chart card mobile layout so the chart, x-axis, legend, and footer no longer crowd each other.
+- Added viewport-aware x-axis grouping for Projection chart ticks, using fewer labels on compact mobile screens and date mode.
+- Reduced Projection chart stroke widths slightly and added explicit axis spacing to prevent the legend from sitting too close to the x-axis.
+- Extended shared chart primitives with optional x-axis spacing and footer class support while preserving existing Insights chart behavior.
+- No projection math, report calculations, configuration behavior, Firebase/auth, Profile, food logging, billing, ads, analytics, routing, or persistence behavior was changed.
+
 ## SIMULATOR-DESIGN-08 — projection chart and configuration action polish
 
 **Date:** 2026-05-31
@@ -2438,3 +2446,42 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Simulator chart/configuration presentation and shared chart/form helper behavior only.
 - No projection math, Firebase/auth, Profile behavior, food logging, billing, ads, analytics, routing, or persistence behavior changed.
+
+## SIMULATOR-DESIGN-08 — dynamic projection axis and section descriptions
+**Date:** 2026-05-31
+**Type:** simulator UI correction
+
+### Changed
+- Made the Projection chart x-axis switch automatically between week labels and date labels based on the selected Week / Date planning mode.
+- Kept x-axis tick grouping sparse so longer horizons and mobile widths do not crowd labels.
+- Made the Influences From date editable with a minimum of today and a maximum of the selected To date.
+- Guarded the To date so it cannot move before the selected From date.
+- Added short helper descriptions to Configuration, Profile, Targets, and Influences.
+- Kept the detailed report icon on shared icon-button behavior with accent outline only during hover/press states.
+
+### Why
+- The Simulator chart should reflect the selected planning mode, and the date range controls should remain editable while still respecting valid date ordering.
+- Configuration sections needed brief context without adding heavy explanatory copy.
+
+### Scope
+- Simulator chart axis, date-control validation, and section copy only.
+- No projection math, report calculations, Firebase/auth, Profile behavior, food logging, billing, ads, analytics, routing, or persistence behavior changed.
+
+## SIMULATOR-DESIGN-10 — mobile chart spacing and food detail containment
+**Date:** 2026-05-31
+**Type:** simulator UI correction / shared popup hardening
+
+### Changed
+- Moved Projection context values out of the chart title helper line and into three compact mini cards below the chart legend.
+- Tightened the mobile Projection chart height, chart/card gaps, legend spacing, and footer spacing so the plot, legend, context cards, and Start/Projected/Target footer no longer compete for the same vertical space.
+- Reduced Projection chart line thickness again for a lighter mobile chart presentation.
+- Kept the detailed-report icon on the shared `IconButton` path with a fixed button/icon size so it does not shrink on mobile.
+- Added viewport-aware max-height and internal scrolling to the shared food detail popup so the details panel stays contained inside the available viewport space above the bottom navigation.
+
+### Why
+- The previous mobile Projection chart still had poor spacing: the helper text crowded the header, the legend sat too close to the x-axis, and the footer felt compressed.
+- Shared food details could exceed the usable viewport area on constrained screens instead of containing its content cleanly.
+
+### Scope
+- Simulator Projection chart presentation and shared food detail popup containment only.
+- No projection math, report calculations, configuration behavior, Firebase/auth, Profile behavior, food logging logic, billing, ads, analytics, routing, or persistence behavior changed.

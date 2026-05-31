@@ -24,6 +24,7 @@ export default function ProjectionInputsPanel({
     <LogSectionCard
       icon={appIcons.projection.configuration}
       title="Configuration"
+      metaText="Adjust the profile, targets, and timeline used by the simulator."
       expanded={expanded}
       onToggle={() => setExpanded((current) => !current)}
       bodyClassName={styles.panelBody}

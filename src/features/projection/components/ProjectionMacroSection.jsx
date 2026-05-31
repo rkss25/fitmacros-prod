@@ -19,6 +19,7 @@ export default function ProjectionMacroSection({
     <LogSectionCard
       icon={appIcons.profile.target}
       title="Targets"
+      metaText="Daily intake and goal values the projection compares against."
       expanded={expanded}
       onToggle={() => setExpanded((current) => !current)}
       toggleTitle="Toggle target configuration"

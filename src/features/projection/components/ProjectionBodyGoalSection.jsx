@@ -28,6 +28,7 @@ export default function ProjectionBodyGoalSection({
     <LogSectionCard
       icon={appIcons.profile.current}
       title="Profile"
+      metaText="Body details used to estimate your baseline burn."
       expanded={expanded}
       onToggle={() => setExpanded((current) => !current)}
       toggleTitle="Toggle profile configuration"

@@ -10,12 +10,16 @@
   --log-info-popup-width: 292px;
   --log-info-popup-max-width: 304px;
   --log-info-popup-origin: top left;
+  --log-info-popup-max-height: calc(100dvh - 112px);
   position: fixed;
   top: var(--log-info-popup-top);
   left: var(--log-info-popup-left);
   transform-origin: var(--log-info-popup-origin);
   width: var(--log-info-popup-width);
   max-width: min(calc(100vw - 16px), var(--log-info-popup-max-width));
+  max-height: min(calc(100dvh - 24px), var(--log-info-popup-max-height));
+  overflow: auto;
+  overscroll-behavior: contain;
   padding: 14px;
   border-radius: var(--radius-app-card, var(--radius-lg));
   border: 1px solid color-mix(in srgb, var(--divider) 88%, transparent);

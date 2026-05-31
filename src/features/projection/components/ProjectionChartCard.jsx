@@ -1,3 +1,4 @@
+import React from 'react';
 import ChartFrame, {
   ChartReferenceLine,
   ChartSeriesLine,
@@ -12,9 +13,8 @@ import { appIcons } from '../../../components/ui/appIcons';
 
 import styles from './ProjectionChartCard.module.css';
 
-const CHART_MARGIN = { top: 8, right: 14, bottom: 6, left: -10 };
-const CHART_HEIGHT = 286;
-const COMPACT_CHART_HEIGHT = 190;
+const CHART_MARGIN = { top: 4, right: 12, bottom: 4, left: -6 };
+const COMPACT_CHART_MARGIN = { top: 4, right: 8, bottom: 4, left: -8 };
 const CHART_SERIES = [
   { key: 'worstWeight', label: 'Worst case', color: 'var(--projection-chart-worst)' },
   { key: 'realisticWeight', label: 'Realistic', color: 'var(--projection-chart-realistic)' },
@@ -32,6 +32,8 @@ export default function ProjectionChartCard({
   referenceMetrics = null,
   metrics = null,
 }) {
+  const isMobileChart = useProjectionChartViewport();
+
   if (!chart?.points?.length) {
     return null;
   }
@@ -60,18 +62,16 @@ export default function ProjectionChartCard({
   ];
 
   const ticks = buildYAxisTicks(chart.yMin, chart.yMax, compact ? 4 : 5);
-  const xAxisTicks = buildXAxisTicks(chart.points);
-  const data = chart.points.map((point) => ({
-    ...point,
-    label: point.week === 0 ? '0' : String(point.week),
-  }));
-  const chartDescription = buildProjectionSummaryText({ scenario, referenceMetrics, metrics, chart });
+  const axisMode = scenario?.planningMode === 'targetDate' ? 'date' : 'week';
+  const data = buildChartData(chart.points);
+  const xAxisTicks = buildXAxisTicks(data, { axisMode, compact: compact || isMobileChart });
+  const summaryItems = buildProjectionSummaryItems({ scenario, referenceMetrics, metrics, chart });
 
   return (
     <ChartCardFrame
       title={title}
-      description={chartDescription}
       footerItems={footerItems}
+      footerClassName={styles.footer}
       actions={
         onOpenDetailedReport ? (
           <IconButton
@@ -79,7 +79,7 @@ export default function ProjectionChartCard({
             onClick={onOpenDetailedReport}
             title="Open detailed report"
             aria-label="Open detailed report"
-            size={16}
+            size={18}
             strokeWidth={2.15}
             variant="subtle"
             surface="hover"
@@ -95,15 +95,21 @@ export default function ProjectionChartCard({
         className,
       ].filter(Boolean).join(' ')}
     >
-      <div className={styles.chartSurface}>
+      <div className={styles.chartSurface} data-axis-mode={axisMode}>
         <ChartFrame
           data={data}
           ticks={ticks}
           domain={[chart.yMin, chart.yMax]}
-          margin={CHART_MARGIN}
-          height={compact ? COMPACT_CHART_HEIGHT : CHART_HEIGHT}
+          margin={compact ? COMPACT_CHART_MARGIN : CHART_MARGIN}
+          height={resolveChartHeight({ compact, isMobileChart })}
           xAxisTicks={xAxisTicks}
-          tooltip={<ProjectionChartTooltip />}
+          xAxisDataKey="week"
+          xAxisTickFormatter={(value) => formatAxisTick(value, axisMode, scenario?.startDate)}
+          xAxisHeight={axisMode === 'date' ? 34 : 28}
+          xAxisTickMargin={8}
+          xAxisMinTickGap={axisMode === 'date' ? 18 : 12}
+          yAxisWidth={30}
+          tooltip={<ProjectionChartTooltip axisMode={axisMode} startDate={scenario?.startDate} />}
         >
           <ChartReferenceLine value={first?.targetWeight} color="var(--projection-chart-target)" strokeDasharray="5 5" />
           {CHART_SERIES.map((series) => (
@@ -111,7 +117,7 @@ export default function ProjectionChartCard({
               key={series.key}
               dataKey={series.key}
               color={series.color}
-              strokeWidth={series.key === 'realisticWeight' ? 1.55 : 1.15}
+              strokeWidth={series.key === 'realisticWeight' ? 1.1 : 0.9}
             />
           ))}
         </ChartFrame>
@@ -126,11 +132,50 @@ export default function ProjectionChartCard({
           tone="accent"
         />
       </div>
+
+      <div className={styles.summaryGrid} aria-label="Projection context">
+        {summaryItems.map((item) => (
+          <div key={item.key} className={styles.summaryCard}>
+            <span className={styles.summaryLabel}>{item.label}</span>
+            <span className={styles.summaryValue}>{item.value}</span>
+          </div>
+        ))}
+      </div>
     </ChartCardFrame>
   );
 }
 
-function ProjectionChartTooltip({ active, payload, label }) {
+
+function resolveChartHeight({ compact = false, isMobileChart = false } = {}) {
+  if (compact) return isMobileChart ? 150 : 178;
+  return isMobileChart ? 170 : 236;
+}
+
+function useProjectionChartViewport() {
+  const [isMobileChart, setIsMobileChart] = React.useState(false);
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return undefined;
+    }
+
+    const query = window.matchMedia('(max-width: 560px)');
+    const sync = () => setIsMobileChart(Boolean(query.matches));
+    sync();
+
+    if (typeof query.addEventListener === 'function') {
+      query.addEventListener('change', sync);
+      return () => query.removeEventListener('change', sync);
+    }
+
+    query.addListener?.(sync);
+    return () => query.removeListener?.(sync);
+  }, []);
+
+  return isMobileChart;
+}
+
+function ProjectionChartTooltip({ active, payload, label, axisMode, startDate }) {
   if (!active || !payload?.length) {
     return null;
   }
@@ -147,7 +192,7 @@ function ProjectionChartTooltip({ active, payload, label }) {
 
   return (
     <ChartTooltip>
-      <ChartTooltipLabel>{label === '0' ? 'Now' : `Week ${label}`}</ChartTooltipLabel>
+      <ChartTooltipLabel>{formatTooltipLabel(label, axisMode, startDate)}</ChartTooltipLabel>
       {rows.map((row) => (
         <ChartTooltipRow
           key={row.key}
@@ -174,53 +219,145 @@ function LegendPill({ label, tone }) {
 }
 
 
-function buildXAxisTicks(points = []) {
+function buildChartData(points = []) {
+  return points.map((point) => ({
+    ...point,
+    week: Number(point?.week || 0),
+    label: String(Number(point?.week || 0)),
+  }));
+}
+
+function buildXAxisTicks(points = [], { axisMode = 'week', compact = false } = {}) {
   const weeks = points
     .map((point) => Number(point?.week))
     .filter((week) => Number.isFinite(week));
   const maxWeek = Math.max(...weeks, 0);
 
-  if (maxWeek <= 0) return ['0'];
+  if (maxWeek <= 0) return [0];
 
-  const step = maxWeek <= 8 ? 1 : maxWeek <= 14 ? 2 : maxWeek <= 28 ? 4 : 8;
-  const tickWeeks = [];
-  for (let week = 0; week <= maxWeek; week += step) {
-    tickWeeks.push(String(week));
-  }
-  const finalLabel = String(maxWeek);
-  if (!tickWeeks.includes(finalLabel)) {
-    tickWeeks.push(finalLabel);
+  if (compact && axisMode === 'date') {
+    return uniqueSortedTicks([0, Math.round(maxWeek / 2), maxWeek]);
   }
 
-  return tickWeeks;
+  if (compact) {
+    const step = maxWeek <= 12 ? 4 : maxWeek <= 24 ? 6 : maxWeek <= 36 ? 9 : 13;
+    return buildSteppedTicks(maxWeek, step);
+  }
+
+  const step = maxWeek <= 8 ? 2 : maxWeek <= 14 ? 3 : maxWeek <= 28 ? 6 : 13;
+  return buildSteppedTicks(maxWeek, step);
 }
 
-function buildProjectionSummaryText({ scenario, referenceMetrics, metrics, chart }) {
+function buildSteppedTicks(maxWeek, step) {
+  const tickWeeks = [];
+  for (let week = 0; week <= maxWeek; week += step) {
+    tickWeeks.push(week);
+  }
+  if (!tickWeeks.includes(maxWeek)) {
+    tickWeeks.push(maxWeek);
+  }
+
+  return uniqueSortedTicks(tickWeeks);
+}
+
+function uniqueSortedTicks(ticks) {
+  return Array.from(new Set(ticks.filter((tick) => Number.isFinite(tick)))).sort((a, b) => a - b);
+}
+
+function formatAxisTick(value, axisMode, startDate) {
+  const week = Number(value || 0);
+  if (axisMode === 'date') {
+    return formatShortDate(addDaysToIsoDate(normalizeIsoDate(startDate, getTodayDateIso()), week * 7));
+  }
+
+  return String(week);
+}
+
+function formatTooltipLabel(label, axisMode, startDate) {
+  const week = Number(label || 0);
+  if (axisMode === 'date') {
+    return formatLongDate(addDaysToIsoDate(normalizeIsoDate(startDate, getTodayDateIso()), week * 7));
+  }
+
+  return week === 0 ? 'Now' : `Week ${week}`;
+}
+
+function formatShortDate(isoDate) {
+  const date = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}
+
+function formatLongDate(isoDate) {
+  const date = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function addDaysToIsoDate(startDate, days) {
+  const date = new Date(`${startDate}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return startDate;
+  date.setDate(date.getDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function getTodayDateIso() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function normalizeIsoDate(value, fallback) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return fallback;
+  }
+
+  return value;
+}
+
+function buildProjectionSummaryItems({ scenario, referenceMetrics, metrics, chart }) {
   const tdee = Math.round(Number(referenceMetrics?.tdee || 0));
   const calories = Math.round(Number(scenario?.calories || 0));
   const dailyGap = calories - tdee;
   const weeklyChange = Number(metrics?.expectedWeeklyChange ?? chart?.tracks?.realistic?.averageWeeklyChange ?? 0);
-  const tdeeText = tdee > 0 ? `TDEE ${tdee} kcal` : '';
-  const gapText = buildGapText(dailyGap);
-  const averageText = buildAverageChangeText({ weeklyChange, goal: scenario?.goal });
 
-  return [tdeeText, gapText, averageText].filter(Boolean).join(' · ');
+  return [
+    {
+      key: 'tdee',
+      label: 'TDEE',
+      value: tdee > 0 ? `${tdee} kcal` : '—',
+    },
+    {
+      key: 'energy-gap',
+      label: Math.abs(dailyGap) < 5 ? 'Energy' : dailyGap < 0 ? 'Deficit' : 'Surplus',
+      value: buildGapValue(dailyGap),
+    },
+    {
+      key: 'average-change',
+      label: buildAverageChangeLabel({ weeklyChange, goal: scenario?.goal }),
+      value: buildAverageChangeValue(weeklyChange),
+    },
+  ];
 }
 
-function buildGapText(dailyGap) {
-  if (!Number.isFinite(dailyGap)) return '';
+function buildGapValue(dailyGap) {
+  if (!Number.isFinite(dailyGap)) return '—';
   if (Math.abs(dailyGap) < 5) return 'Near maintenance';
-  const label = dailyGap < 0 ? 'Deficit' : 'Surplus';
-  return `${label} ${Math.abs(Math.round(dailyGap))} kcal`;
+  return `${Math.abs(Math.round(dailyGap))} kcal`;
 }
 
-function buildAverageChangeText({ weeklyChange, goal }) {
-  if (!Number.isFinite(weeklyChange)) return '';
+function buildAverageChangeLabel({ weeklyChange, goal }) {
+  if (!Number.isFinite(weeklyChange) || Math.abs(weeklyChange) <= 0.01) {
+    return 'Avg change';
+  }
+
+  if (goal === 'maintain') return 'Avg change';
+  return weeklyChange < 0 ? 'Avg drop' : 'Avg increase';
+}
+
+function buildAverageChangeValue(weeklyChange) {
+  if (!Number.isFinite(weeklyChange)) return '—';
   const magnitude = Math.abs(roundDisplay(weeklyChange, 2));
-  if (magnitude <= 0.01) return 'Avg change 0 kg/wk';
-  if (goal === 'maintain') return `Avg change ${roundDisplay(weeklyChange, 2)} kg/wk`;
-  const label = weeklyChange < 0 ? 'Avg drop' : 'Avg increase';
-  return `${label} ${magnitude} kg/wk`;
+  if (magnitude <= 0.01) return '0 kg/wk';
+  return `${magnitude} kg/wk`;
 }
 
 function buildYAxisTicks(min, max, count) {

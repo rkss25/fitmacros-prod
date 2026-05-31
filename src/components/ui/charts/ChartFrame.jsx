@@ -35,6 +35,12 @@ export default function ChartFrame({
   height = CHART_FRAME_HEIGHT,
   xAxisTicks = undefined,
   xAxisInterval = 0,
+  xAxisDataKey = 'label',
+  xAxisTickFormatter = undefined,
+  xAxisHeight = undefined,
+  xAxisMinTickGap = 8,
+  xAxisTickMargin = 6,
+  yAxisWidth = undefined,
 }) {
   const ChartComponent = chartType === 'area' ? AreaChart : LineChart;
 
@@ -46,15 +52,27 @@ export default function ChartFrame({
           <CartesianGrid vertical={false} horizontal={false} stroke={CHART_GRID_STROKE} />
           <ChartHorizontalGuideLines ticks={ticks} />
           <XAxis
-            dataKey="label"
+            dataKey={xAxisDataKey}
             axisLine={false}
             tickLine={false}
             interval={xAxisInterval}
             ticks={xAxisTicks}
+            tickFormatter={xAxisTickFormatter}
             padding={{ right: 12 }}
             tick={chartXAxisTickStyle}
+            height={xAxisHeight}
+            minTickGap={xAxisMinTickGap}
+            tickMargin={xAxisTickMargin}
           />
-          <YAxis axisLine={false} tickLine={false} domain={domain} ticks={ticks} interval={0} tick={chartAxisTickStyle} />
+          <YAxis
+            axisLine={false}
+            tickLine={false}
+            domain={domain}
+            ticks={ticks}
+            interval={0}
+            tick={chartAxisTickStyle}
+            width={yAxisWidth}
+          />
           {tooltip ? <Tooltip content={tooltip} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} /> : null}
           {children}
         </ChartComponent>
