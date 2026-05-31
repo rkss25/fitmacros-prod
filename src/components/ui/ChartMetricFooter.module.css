@@ -4,13 +4,35 @@
   gap: var(--space-2);
 }
 
+.overviewGrid {
+  --chart-metric-card-min-height: 45px;
+  --chart-metric-card-padding: 7px 8px;
+  --chart-metric-card-label-size: var(--chart-type-label-size);
+  --chart-metric-card-value-size: var(--chart-type-footer-value-size);
+}
+
+.chartGrid {
+  --chart-metric-card-min-height: 45px;
+  --chart-metric-card-padding: 7px 8px;
+  --chart-metric-card-label-size: var(--chart-type-label-size);
+  --chart-metric-card-value-size: var(--chart-type-footer-value-size);
+}
+
 .item {
   min-width: 0;
-  min-height: 45px;
-  padding: 7px 8px;
+  min-height: var(--chart-metric-card-min-height, 45px);
+  padding: var(--chart-metric-card-padding, 7px 8px);
   border-radius: var(--radius-app-row, var(--radius-lg));
   background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
   box-sizing: border-box;
+}
+
+.chartItem {
+  background: color-mix(in srgb, var(--surface-alt) 88%, var(--surface-elevated));
+}
+
+.overviewItem {
+  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
 }
 
 .itemInner {
@@ -44,7 +66,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--chart-type-label-size);
+  font-size: var(--chart-metric-card-label-size, var(--chart-type-label-size));
   line-height: 1.15;
   font-weight: var(--font-weight-medium);
   color: var(--chart-type-muted-color);
@@ -55,7 +77,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--chart-type-footer-value-size);
+  font-size: var(--chart-metric-card-value-size, var(--chart-type-footer-value-size));
   line-height: 1.1;
   font-weight: var(--chart-type-value-weight);
   color: var(--chart-type-title-color);

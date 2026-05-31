@@ -23,7 +23,7 @@ export default function ChartCardFrame({
         {actions ? <div className={styles.actions}>{actions}</div> : null}
       </div>
       {children}
-      <ChartMetricFooter items={footerItems} className={footerClassName} />
+      <ChartMetricFooter items={footerItems} className={footerClassName} variant="chart" />
     </Card>
   );
 }

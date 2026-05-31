@@ -1,3 +1,24 @@
+## SHARED-METRIC-UI-02 — projection chart labels and date bounds cleanup
+
+**Date:** 2026-05-31
+**Type:** Focused Simulator/shared chart mini-card cleanup
+
+### Changed
+- Renamed Projection chart context mini card `Energy` to `Balance`.
+- Renamed Projection chart footer `Projected Weight` to `Projected`.
+- Reordered Projection chart mini cards to `TDEE`, `Balance`, `Weight`, then `Start Weight`, `Target Weight`, `Projected`.
+- Added explicit shared `overview` and `chart` variants to chart metric mini cards.
+- Made chart-variant mini cards open the full-value popover regardless of whether the visible text is truncated.
+- Hardened formatted date fields to clamp selected values to configured min/max bounds.
+- Clamped Simulator `From` date display and date-mode switching so past dates cannot remain selected.
+
+### Preserved
+- Projection math, chart data, report calculations, configuration layout, Insights calculations, and persistence behavior remain unchanged.
+
+### Scope
+- Shared chart metric display labels/interactions and Simulator date bounds only.
+- No Firebase/auth, food logging, billing, ads, analytics, routing, Profile, or brain logic changed.
+
 ## SHARED-METRIC-UI-01 — unit sizing and overflow details hardening
 
 **Date:** 2026-05-31

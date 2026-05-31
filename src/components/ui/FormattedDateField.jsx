@@ -50,7 +50,7 @@ export default function FormattedDateField({
         max={max}
         onChange={(event) => {
           if (disabled) return;
-          onChange?.(event.target.value);
+          onChange?.(clampDateToBounds(event.target.value, min, max));
         }}
         aria-label={ariaLabel || label || 'Select date'}
         disabled={disabled}
@@ -78,4 +78,20 @@ export default function FormattedDateField({
       {field}
     </FormField>
   );
+}
+
+function clampDateToBounds(value, min, max) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return value;
+  }
+
+  if (typeof min === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(min) && value < min) {
+    return min;
+  }
+
+  if (typeof max === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(max) && value > max) {
+    return max;
+  }
+
+  return value;
 }

@@ -49,16 +49,16 @@ export default function ProjectionChartCard({
       unit: first?.realisticWeight ? 'kg' : '',
     },
     {
-      key: 'projected',
-      label: 'Projected Weight',
-      value: latest?.realisticWeight ?? '—',
-      unit: latest?.realisticWeight ? 'kg' : '',
-    },
-    {
       key: 'target',
       label: 'Target Weight',
       value: first?.targetWeight ?? '—',
       unit: first?.targetWeight ? 'kg' : '',
+    },
+    {
+      key: 'projected',
+      label: 'Projected',
+      value: latest?.realisticWeight ?? '—',
+      unit: latest?.realisticWeight ? 'kg' : '',
     },
   ];
 
@@ -137,6 +137,7 @@ export default function ProjectionChartCard({
       <ChartMetricFooter
         items={summaryItems}
         className={styles.summaryGrid}
+        variant="chart"
       />
     </ChartCardFrame>
   );
@@ -325,7 +326,7 @@ function buildProjectionSummaryItems({ scenario, referenceMetrics, metrics, char
     },
     {
       key: 'energy-gap',
-      label: 'Energy',
+      label: 'Balance',
       ...buildGapValue(dailyGap),
     },
     {

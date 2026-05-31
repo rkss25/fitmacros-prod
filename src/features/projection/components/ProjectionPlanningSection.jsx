@@ -15,6 +15,9 @@ export default function ProjectionPlanningSection({
 }) {
   const [expanded, setExpanded] = useState(true);
   const weekValue = clampDisplayValue(referenceMetrics?.horizonWeeks || scenario.customWeeks || 12, 1, 52);
+  const today = getTodayDateIso();
+  const safeStartDate = clampIsoDateToMin(normalizeIsoDate(scenario.startDate, today), today);
+  const safeTargetDate = clampIsoDateToMin(normalizeIsoDate(scenario.targetDate, safeStartDate), safeStartDate);
 
   function selectWeekMode() {
     onUpdateField('planningMode', 'horizon');
@@ -22,6 +25,12 @@ export default function ProjectionPlanningSection({
 
   function selectDateMode() {
     onUpdateField('planningMode', 'targetDate');
+    if (scenario.startDate !== safeStartDate) {
+      onUpdateField('startDate', safeStartDate);
+    }
+    if (scenario.targetDate !== safeTargetDate) {
+      onUpdateField('targetDate', safeTargetDate);
+    }
   }
 
   function updateWeeks(value) {
@@ -90,9 +99,9 @@ export default function ProjectionPlanningSection({
             <FormFieldCard label="From">
               <FormattedDateField
                 label={null}
-                value={scenario.startDate || getTodayDateIso()}
-                min={getTodayDateIso()}
-                max={scenario.targetDate || undefined}
+                value={safeStartDate}
+                min={today}
+                max={safeTargetDate || undefined}
                 onChange={updateStartDate}
                 ariaLabel="Projection start date"
               />
@@ -100,8 +109,8 @@ export default function ProjectionPlanningSection({
             <FormFieldCard label="To">
               <FormattedDateField
                 label={null}
-                value={scenario.targetDate}
-                min={scenario.startDate || getTodayDateIso()}
+                value={safeTargetDate}
+                min={safeStartDate}
                 onChange={updateTargetDate}
                 ariaLabel="Projection target date"
               />
@@ -164,6 +173,14 @@ function normalizeIsoDate(value, fallback) {
   }
 
   return value;
+}
+
+function clampIsoDateToMin(value, min) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return min;
+  }
+
+  return value < min ? min : value;
 }
 
 function clampDisplayValue(value, min, max) {
