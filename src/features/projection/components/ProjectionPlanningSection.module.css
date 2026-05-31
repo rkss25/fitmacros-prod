@@ -1,0 +1,52 @@
+.sectionBody {
+  padding: 14px 16px 16px;
+}
+
+.influenceStack {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.modeButtonGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.modeButton {
+  min-height: 38px;
+  width: 100%;
+}
+
+.dateGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+
+.actionRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.compactButton {
+  min-height: 38px;
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .dateGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .sectionBody {
+    padding: 12px 14px 14px;
+  }
+}

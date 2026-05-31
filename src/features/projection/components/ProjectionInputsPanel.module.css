@@ -1,0 +1,21 @@
+.panelBody {
+  padding: 4px 18px 18px;
+}
+
+.panelStack {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  .panelBody {
+    padding: 4px 16px 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .panelBody {
+    padding: 4px 14px 14px;
+  }
+}

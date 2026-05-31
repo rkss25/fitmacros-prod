@@ -1,0 +1,147 @@
+import AutoLogIndicator from '../../../components/ui/AutoLogIndicator';
+import FoodEntryRow from '../../../components/ui/FoodEntryRow';
+import FoodEntryListItem from '../../../components/ui/FoodEntryList';
+import {
+  LOG_SECTION_FOOD_ROW_ACTION_INSET,
+  LOG_SECTION_FOOD_ROW_ACTION_WIDTH,
+  logSectionFoodEntryCardClassName,
+  logSectionFoodEntryListBodyClassName,
+} from '../../../components/ui/FoodEntryList.constants';
+import LogSectionCard from '../../../components/ui/LogSectionCard';
+import { getLogSectionItemCountStatus } from '../../../components/ui/logSectionStatus';
+import { appIcons } from '../../../components/ui/appIcons';
+import { SectionLoadingState } from '../../../components/ui/SectionState';
+import TemplateActionMenu from './TemplateActionMenu';
+import styles from './TemplateLibrarySection.module.css';
+
+export default function TemplateLibrarySection({
+  templates,
+  templatesExpanded,
+  onToggleExpanded,
+  disabled,
+  loading,
+  recurringTemplateId,
+  activeMenuTemplateId,
+  onMenuTemplateChange,
+  hasAutoLogAccess,
+  menuActionTemplateId,
+  menuActionState,
+  menuActionKind,
+  onLog,
+  onFavorite,
+  onEdit,
+  onSettings,
+  onDelete,
+}) {
+  const templatesStatusText = getLogSectionItemCountStatus(templates.length, {
+    loading,
+  });
+
+  return (
+    <LogSectionCard
+      icon={appIcons.quickLog.templates}
+      iconClassName={styles.templateIcon}
+      title="Templates"
+      statusText={templatesStatusText}
+      metaText={templates.length ? 'Saved foods ready to manage or log again' : loading ? 'Loading templates…' : 'No matching templates'}
+      expanded={templatesExpanded}
+      onToggle={onToggleExpanded}
+      disabled={disabled}
+      bodyClassName={logSectionFoodEntryListBodyClassName}
+      emptyText={loading ? '' : 'Create templates here and reuse them anywhere in the app.'}
+    >
+      {loading ? (
+        <SectionLoadingState label="Loading templates..." />
+      ) : templates.length ? (
+        templates.map((template, index) => {
+          const menuOpen = activeMenuTemplateId === template.id;
+          const disableOtherRows = recurringTemplateId && recurringTemplateId !== template.id;
+          const isFavorite = Boolean(template.favorite);
+
+          return (
+            <FoodEntryListItem
+              key={template.id}
+              className={disableOtherRows ? styles.entryShellDisabled : ''}
+            >
+              <FoodEntryRow
+                className={logSectionFoodEntryCardClassName}
+                titleText={template.name}
+                name={template.name}
+                category={template.category}
+                foodIconId={template.foodIconId || ''}
+                leadingIndicator={template?.recurringLog?.enabled ? <AutoLogIndicator /> : null}
+                favoriteActive={isFavorite}
+                onFavoriteToggle={() => onFavorite(template, { animateMenu: false })}
+                favoriteToggleTitle={isFavorite ? 'Unfavorite' : 'Favorite'}
+                favoriteToggleDisabled={Boolean(menuActionTemplateId && menuActionTemplateId !== template.id)}
+                showServings={false}
+                actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
+                actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
+                proteinG={template.proteinG}
+                carbsG={template.carbsG}
+                fatG={template.fatG}
+                kcal={template.kcal}
+                servings={template.defaultServings}
+                action={
+                  <TemplateActionMenu
+                    template={template}
+                    open={menuOpen}
+                    onOpenChange={(nextOpen) => onMenuTemplateChange(nextOpen ? template.id : '')}
+                    hasAutoLogAccess={hasAutoLogAccess}
+                    triggerState={menuActionTemplateId === template.id ? menuActionState : 'idle'}
+                    triggerLoadingTitle={getMenuTriggerLoadingTitle(menuActionKind)}
+                    triggerSuccessTitle={getMenuTriggerSuccessTitle(menuActionKind)}
+                    triggerErrorTitle={getMenuTriggerErrorTitle(menuActionKind)}
+                    disabled={Boolean(menuActionTemplateId && menuActionTemplateId !== template.id)}
+                    onLog={() => onLog(template)}
+                    onFavorite={() => onFavorite(template)}
+                    onEdit={() => onEdit(template)}
+                    onSettings={() => onSettings(template)}
+                    onDelete={() => onDelete(template.id, index)}
+                  />
+                }
+              />
+            </FoodEntryListItem>
+          );
+        })
+      ) : null}
+    </LogSectionCard>
+  );
+}
+
+function getMenuTriggerLoadingTitle(actionKind) {
+  if (actionKind === 'delete') {
+    return 'Deleting…';
+  }
+
+  if (actionKind === 'favorite') {
+    return 'Saving…';
+  }
+
+  return 'Logging…';
+}
+
+
+function getMenuTriggerErrorTitle(actionKind) {
+  if (actionKind === 'delete') {
+    return 'Delete failed';
+  }
+
+  if (actionKind === 'favorite') {
+    return 'Favorite failed';
+  }
+
+  return 'Log failed';
+}
+
+function getMenuTriggerSuccessTitle(actionKind) {
+  if (actionKind === 'delete') {
+    return 'Deleted';
+  }
+
+  if (actionKind === 'favorite') {
+    return 'Saved';
+  }
+
+  return 'Logged';
+}

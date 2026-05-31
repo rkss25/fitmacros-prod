@@ -1,0 +1,50 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+describe('uiStore', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    localStorage.clear();
+  });
+
+  it('normalizes success feedback into compact user-facing toast copy', async () => {
+    const { useUiStore } = await import('./uiStore');
+
+    useUiStore
+      .getState()
+      .resolveFeedback({ variant: 'success', message: 'Meal saved to today.' });
+
+    expect(useUiStore.getState().feedback.toast.open).toBe(true);
+    expect(useUiStore.getState().feedback.toast.message).toBe('Food logged');
+  });
+
+  it('keeps More context only while the more tab stays active', async () => {
+    const { useUiStore } = await import('./uiStore');
+
+    useUiStore.getState().openMoreContextScreen('profile');
+    expect(useUiStore.getState().activeTab).toBe('more');
+    expect(useUiStore.getState().moreContextScreen).toBe('profile');
+
+    useUiStore.getState().setActiveTab('history');
+    expect(useUiStore.getState().activeTab).toBe('history');
+    expect(useUiStore.getState().moreContextScreen).toBeNull();
+  });
+
+  it('resets public screen and feedback state cleanly', async () => {
+    const { useUiStore } = await import('./uiStore');
+
+    useUiStore.getState().setPublicScreen('privacy');
+    useUiStore
+      .getState()
+      .showFeedbackToast({ variant: 'error', message: 'Unable to save changes.' });
+
+    expect(useUiStore.getState().publicScreen).toBe('privacy');
+    expect(useUiStore.getState().feedback.toast.open).toBe(true);
+
+    useUiStore.getState().resetUi();
+
+    expect(useUiStore.getState().activeTab).toBe('dashboard');
+    expect(useUiStore.getState().publicScreen).toBeNull();
+    expect(useUiStore.getState().feedback.toast.open).toBe(false);
+    expect(useUiStore.getState().feedback.loading.open).toBe(false);
+  });
+});

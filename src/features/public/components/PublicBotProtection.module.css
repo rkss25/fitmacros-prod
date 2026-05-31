@@ -1,0 +1,19 @@
+.shell {
+  display: grid;
+  gap: 8px;
+}
+
+.message,
+.error {
+  margin: 0;
+  font-size: var(--type-size-meta);
+  line-height: 1.6;
+}
+
+.message {
+  color: var(--text-muted);
+}
+
+.error {
+  color: var(--danger);
+}

@@ -1,0 +1,82 @@
+import { initializeApp } from 'firebase/app';
+import {
+  browserLocalPersistence,
+  browserPopupRedirectResolver,
+  browserSessionPersistence,
+  connectAuthEmulator,
+  getAuth,
+  indexedDBLocalPersistence,
+  initializeAuth,
+} from 'firebase/auth';
+import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
+import { getStorage } from 'firebase/storage';
+import {
+  connectFirestoreEmulator,
+  initializeFirestore,
+  setLogLevel,
+} from 'firebase/firestore';
+import { assertRuntimeConfig } from '../config/runtimeConfig';
+
+const config = assertRuntimeConfig();
+const firebaseConfig = config.firebase.config;
+const app = initializeApp(firebaseConfig);
+
+if (config.firebase.logLevel === 'debug') {
+  setLogLevel('debug');
+}
+
+function createAuthClient(firebaseApp) {
+  if (typeof window === 'undefined') {
+    return getAuth(firebaseApp);
+  }
+
+  try {
+    return initializeAuth(firebaseApp, {
+      persistence: [
+        indexedDBLocalPersistence,
+        browserLocalPersistence,
+        browserSessionPersistence,
+      ],
+      popupRedirectResolver: browserPopupRedirectResolver,
+    });
+  } catch {
+    return getAuth(firebaseApp);
+  }
+}
+
+export const auth = createAuthClient(app);
+export const functions = getFunctions(app, config.firebase.functionsRegion);
+export const storage = getStorage(app);
+export const db = initializeFirestore(app, {
+  ignoreUndefinedProperties: true,
+});
+
+if (config.firebase.useEmulators) {
+  const emulatorKey = '__fitmacrosFirebaseEmulatorsConnected__';
+
+  if (!globalThis[emulatorKey]) {
+    connectAuthEmulator(
+      auth,
+      `http://${config.firebase.emulatorHost}:${config.firebase.authEmulatorPort}`,
+      { disableWarnings: true }
+    );
+
+    connectFirestoreEmulator(
+      db,
+      config.firebase.emulatorHost,
+      config.firebase.firestoreEmulatorPort
+    );
+
+    connectFunctionsEmulator(
+      functions,
+      config.firebase.emulatorHost,
+      config.firebase.functionsEmulatorPort
+    );
+
+    globalThis[emulatorKey] = true;
+  }
+}
+
+export const firebasePublicConfig = firebaseConfig;
+export const appRuntimeConfig = config;
+export default app;

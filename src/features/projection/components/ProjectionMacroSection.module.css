@@ -1,0 +1,41 @@
+.sectionBody {
+  padding: 14px 16px 16px;
+}
+
+.targetsStack {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sectionGrid {
+  gap: 14px;
+}
+
+.modeButtonGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.modeButton {
+  min-height: 38px;
+  width: 100%;
+}
+
+.recommendedLine {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-app-row, var(--radius-lg));
+  background: color-mix(in srgb, var(--surface-alt) 74%, transparent);
+  color: var(--text-muted-ui);
+  font-size: var(--font-caption);
+  line-height: 1.4;
+}
+
+@media (max-width: 520px) {
+  .sectionBody {
+    padding: 12px 14px 14px;
+  }
+}
