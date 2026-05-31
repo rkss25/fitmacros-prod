@@ -32,12 +32,13 @@ export default function ChartFrame({
   children,
   defs = null,
   margin = CHART_DEFAULT_MARGIN,
+  height = CHART_FRAME_HEIGHT,
 }) {
   const ChartComponent = chartType === 'area' ? AreaChart : LineChart;
 
   return (
     <div className={styles.chartWrap}>
-      <ResponsiveContainer width="100%" height={CHART_FRAME_HEIGHT} minWidth={1} minHeight={1}>
+      <ResponsiveContainer width="100%" height={height} minWidth={1} minHeight={1}>
         <ChartComponent key={animationKey} data={data} margin={margin}>
           {defs}
           <CartesianGrid vertical={false} horizontal={false} stroke={CHART_GRID_STROKE} />

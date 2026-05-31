@@ -28,6 +28,13 @@
   min-width: 0;
 }
 
+.body :global(.fm-text-entry-control:focus),
+.body :global(.fm-text-entry-control:focus-visible),
+.body :global(.fm-select-control:focus),
+.body :global(.fm-select-control:focus-visible) {
+  box-shadow: none !important;
+}
+
 .body :global(.formattedDateField) {
   width: 100%;
 }

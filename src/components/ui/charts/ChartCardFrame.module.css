@@ -42,6 +42,7 @@
 
 .chartWrap {
   height: var(--shared-chart-frame-height, 150px);
+  min-height: 0;
 }
 
 .tooltip {

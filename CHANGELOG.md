@@ -2393,3 +2393,25 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Simulator Configuration and shared compact `LogSectionCard` / shared field-card presentation only.
 - No projection math, chart data, report content, auth, Firebase, Profile behavior, food logging, billing, ads, analytics, routing, or persistence behavior changed.
+
+## SIMULATOR-DESIGN-07 — chart and configuration control alignment
+**Date:** 2026-05-31
+**Type:** simulator UI correction
+
+### Changed
+- Renamed the Simulator chart card title from `Projected path` to `Projection`.
+- Removed the accent-only color override from the detailed-report icon so it follows the shared `IconButton` color/hover behavior.
+- Increased the projection chart drawing height and reduced line stroke widths so the chart uses its card space better without heavy lines.
+- Centered the chart legend and changed legend pills to solid color backgrounds.
+- Moved Targets Grams / Split % controls into the Targets section body with equal-width two-column buttons and CTA styling for the active option.
+- Replaced the Week / Date tabs and Profile / Adaptive action row with equal-width two-column buttons inside Influences.
+- Wrapped Influences From / To date fields in the same shared field-card label pattern as the other Configuration fields.
+- Removed disabled native date ghost text from shared formatted date fields.
+- Ensured Simulator field-card controls suppress the generic focus shadow so active inputs match composer-style control behavior.
+
+### Why
+- The chart, report icon, mode controls, date labels, and active field state were still visually drifting from completed screens and composer behavior.
+
+### Scope
+- Simulator chart/configuration presentation and shared chart/form helper behavior only.
+- No projection math, Firebase/auth, Profile behavior, food logging, billing, ads, analytics, routing, or persistence behavior changed.

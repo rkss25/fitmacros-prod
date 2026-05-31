@@ -68,6 +68,7 @@
   border: none;
   background: transparent;
   color: transparent;
+  -webkit-text-fill-color: transparent;
   caret-color: transparent;
   font-size: var(--type-size-control-input, var(--form-type-control-size));
   line-height: var(--form-type-control-line-height);
@@ -77,4 +78,7 @@
 .nativeInputOverlay:disabled {
   cursor: default;
   pointer-events: none;
+  opacity: 0;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
