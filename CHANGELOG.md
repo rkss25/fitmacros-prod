@@ -1,3 +1,23 @@
+## SIMULATOR-DESIGN-04 — profile-style configuration correction
+
+**Date:** 2026-05-31
+**Type:** Focused Simulator UI correction
+
+### Changed
+- Corrected Simulator configuration fields to use a shared Profile-style field card/grid pattern with exactly two fields per row on larger viewports and one field per row on smaller viewports.
+- Restored the Profile configuration field list to Birth Date, Age, Gender, Height, Weight, Activity, BMR, and TDEE, with Age/BMR/TDEE shown as derived read-only fields.
+- Replaced the rejected compact ruler controls with normal shared range sliders for Weeks, Consistency, Calorie bias, and Protein adherence.
+- Simplified Targets recommendations into one compact line at the bottom of the section instead of repeating helper text under each macro field.
+- Updated the detailed report icon action to use the same round/subtle/hover treatment as the Profile edit icon.
+
+### Preserved
+- The chart-first Simulator page order, detailed report overlay, PDF export, projection analysis reads, Profile/Adaptive actions, and existing Simulator controls remain available.
+- Projection formulas and scenario calculations were not changed.
+
+### Scope
+- Simulator configuration and shared control presentation only.
+- No Firebase/auth, Profile screen behavior, food logging, billing, ads, analytics, routing, persistence, or brain logic changed.
+
 ## SIMULATOR-DESIGN-03 — chart-first simulator configuration cleanup
 
 **Date:** 2026-05-30

@@ -1,21 +1,25 @@
 import { useState } from 'react';
 
-import FieldGrid from '../../../components/ui/FieldGrid';
-import FormField from '../../../components/ui/FormField';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
+import FormFieldCard, { FormFieldCardGrid } from '../../../components/ui/FormFieldCard';
 import LogSectionCard from '../../../components/ui/LogSectionCard';
 import { appIcons } from '../../../components/ui/appIcons';
 import {
+  lockedFieldControlClassName,
   sharedSelectControlClassName,
   sharedTextEntryControlClassName,
 } from '../../../components/ui/sharedFieldStyles';
 import { activityOptions, sexOptions } from '../../../domain/profileOptions';
+import { formatValueWithUnit } from '../../../lib/utils/format';
 
 export default function ProjectionBodyGoalSection({
   scenario,
+  referenceMetrics,
   onUpdateField,
 }) {
   const [expanded, setExpanded] = useState(true);
+  const bmr = referenceMetrics?.bmr || 0;
+  const tdee = referenceMetrics?.tdee || 0;
 
   return (
     <LogSectionCard
@@ -25,15 +29,22 @@ export default function ProjectionBodyGoalSection({
       onToggle={() => setExpanded((current) => !current)}
       toggleTitle="Toggle profile configuration"
     >
-      <FieldGrid minWidth="min(100%, 260px)" gap="8px 10px">
-        <FormattedDateField
-          label="Birth date"
-          value={scenario.birthDate}
-          onChange={(value) => onUpdateField('birthDate', value)}
-          max={getTodayDateIso()}
-        />
+      <FormFieldCardGrid>
+        <FormFieldCard label="Birth Date">
+          <FormattedDateField
+            label={null}
+            value={scenario.birthDate}
+            onChange={(value) => onUpdateField('birthDate', value)}
+            max={getTodayDateIso()}
+            ariaLabel="Open birth date picker"
+          />
+        </FormFieldCard>
 
-        <FormField label="Gender">
+        <FormFieldCard label="Age">
+          <ReadOnlyValue value={scenario.age ? String(scenario.age) : ''} />
+        </FormFieldCard>
+
+        <FormFieldCard label="Gender">
           <select
             className={sharedSelectControlClassName}
             value={scenario.sex}
@@ -45,9 +56,9 @@ export default function ProjectionBodyGoalSection({
               </option>
             ))}
           </select>
-        </FormField>
+        </FormFieldCard>
 
-        <FormField label="Height">
+        <FormFieldCard label="Height">
           <input
             className={sharedTextEntryControlClassName}
             type="number"
@@ -56,9 +67,9 @@ export default function ProjectionBodyGoalSection({
             value={scenario.heightCm}
             onChange={(event) => onUpdateField('heightCm', Number(event.target.value))}
           />
-        </FormField>
+        </FormFieldCard>
 
-        <FormField label="Current weight">
+        <FormFieldCard label="Weight">
           <input
             className={sharedTextEntryControlClassName}
             type="number"
@@ -68,9 +79,9 @@ export default function ProjectionBodyGoalSection({
             value={scenario.currentWeightKg}
             onChange={(event) => onUpdateField('currentWeightKg', Number(event.target.value))}
           />
-        </FormField>
+        </FormFieldCard>
 
-        <FormField label="Activity">
+        <FormFieldCard label="Activity">
           <select
             className={sharedSelectControlClassName}
             value={scenario.activityLevel}
@@ -82,9 +93,30 @@ export default function ProjectionBodyGoalSection({
               </option>
             ))}
           </select>
-        </FormField>
-      </FieldGrid>
+        </FormFieldCard>
+
+        <FormFieldCard label="BMR">
+          <ReadOnlyValue value={bmr ? formatValueWithUnit(bmr, 'kcal') : ''} />
+        </FormFieldCard>
+
+        <FormFieldCard label="TDEE">
+          <ReadOnlyValue value={tdee ? formatValueWithUnit(tdee, 'kcal') : ''} />
+        </FormFieldCard>
+      </FormFieldCardGrid>
     </LogSectionCard>
+  );
+}
+
+function ReadOnlyValue({ value }) {
+  return (
+    <input
+      className={[sharedTextEntryControlClassName, lockedFieldControlClassName].filter(Boolean).join(' ')}
+      value={value}
+      readOnly
+      disabled
+      aria-readonly="true"
+      tabIndex={-1}
+    />
   );
 }
 

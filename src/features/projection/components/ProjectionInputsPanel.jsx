@@ -31,6 +31,7 @@ export default function ProjectionInputsPanel({
       <div className={styles.panelStack}>
         <ProjectionBodyGoalSection
           scenario={scenario}
+          referenceMetrics={referenceMetrics}
           onUpdateField={onUpdateField}
         />
 

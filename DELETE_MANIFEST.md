@@ -119,3 +119,8 @@ Reason:
 
 - Simulator now starts with the shared Recharts `ProjectionChartCard` instead of a separate projection hero/result card.
 - Profile and Adaptive quick actions now live inside the `Influences` configuration subsection, and the date-target action was removed from the main configuration flow.
+
+## Simulator configuration correction cleanup — 2026-05-31
+
+- `src/components/ui/CompactRulerSlider.jsx` — removed after Simulator influences switched to the shared normal range slider control.
+- `src/components/ui/CompactRulerSlider.module.css` — stale stylesheet for the removed compact ruler control.

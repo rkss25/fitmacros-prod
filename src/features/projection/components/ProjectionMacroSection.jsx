@@ -1,13 +1,12 @@
 import { useState } from 'react';
 
-import FieldGrid from '../../../components/ui/FieldGrid';
-import FormField from '../../../components/ui/FormField';
+import FormFieldCard, { FormFieldCardGrid } from '../../../components/ui/FormFieldCard';
 import LogSectionCard from '../../../components/ui/LogSectionCard';
-import { appIcons } from '../../../components/ui/appIcons';
 import { TabButton, Tabs } from '../../../components/ui/Tabs';
+import { appIcons } from '../../../components/ui/appIcons';
+import { sharedSelectControlClassName, sharedTextEntryControlClassName } from '../../../components/ui/sharedFieldStyles';
 import { goalOptions } from '../../../domain/profileOptions';
 import styles from './ProjectionMacroSection.module.css';
-import { sharedSelectControlClassName, sharedTextEntryControlClassName } from '../../../components/ui/sharedFieldStyles';
 
 export default function ProjectionMacroSection({
   scenario,
@@ -17,6 +16,11 @@ export default function ProjectionMacroSection({
   onToggleMacroMode,
 }) {
   const [expanded, setExpanded] = useState(true);
+  const recommendedText = buildRecommendedText({
+    scenario,
+    adaptiveRecommendation,
+    adaptiveMacroRecommendation,
+  });
 
   return (
     <LogSectionCard
@@ -32,80 +36,80 @@ export default function ProjectionMacroSection({
         </Tabs>
       }
     >
-      <FieldGrid minWidth="min(100%, 260px)" gap="8px 10px">
-        <FormField label="Target weight">
-          <input
-            className={sharedTextEntryControlClassName}
-            type="number"
-            min="25"
-            max="400"
-            step="0.1"
-            value={scenario.targetWeightKg}
-            onChange={(event) => onUpdateField('targetWeightKg', Number(event.target.value))}
+      <div className={styles.targetsStack}>
+        <FormFieldCardGrid>
+          <FormFieldCard label="Target Weight">
+            <input
+              className={sharedTextEntryControlClassName}
+              type="number"
+              min="25"
+              max="400"
+              step="0.1"
+              value={scenario.targetWeightKg}
+              onChange={(event) => onUpdateField('targetWeightKg', Number(event.target.value))}
+            />
+          </FormFieldCard>
+
+          <FormFieldCard label="Goal">
+            <select
+              className={sharedSelectControlClassName}
+              value={scenario.goal}
+              onChange={(event) => onUpdateField('goal', event.target.value)}
+            >
+              {goalOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </FormFieldCard>
+
+          <MacroInputField
+            label="Calories"
+            value={scenario.calories}
+            min="800"
+            max="8000"
+            step="10"
+            onChange={(value) => onUpdateField('calories', value)}
           />
-        </FormField>
 
-        <FormField label="Goal">
-          <select
-            className={sharedSelectControlClassName}
-            value={scenario.goal}
-            onChange={(event) => onUpdateField('goal', event.target.value)}
-          >
-            {goalOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </FormField>
+          <MacroInputField
+            label={scenario.macroMode === 'percent' ? 'Protein (%)' : 'Protein'}
+            value={scenario.proteinInput}
+            min="0"
+            max={scenario.macroMode === 'percent' ? '100' : '1000'}
+            step="1"
+            onChange={(value) => onUpdateField('proteinInput', value)}
+          />
 
-        <MacroInputField
-          label="Calories"
-          helper={`Recommended: ${adaptiveRecommendation.recommendedCalories} kcal`}
-          value={scenario.calories}
-          min="800"
-          max="8000"
-          step="10"
-          onChange={(value) => onUpdateField('calories', value)}
-        />
+          <MacroInputField
+            label={scenario.macroMode === 'percent' ? 'Carbs (%)' : 'Carbs'}
+            value={scenario.carbsInput}
+            min="0"
+            max={scenario.macroMode === 'percent' ? '100' : '1000'}
+            step="1"
+            onChange={(value) => onUpdateField('carbsInput', value)}
+          />
 
-        <MacroInputField
-          label={scenario.macroMode === 'percent' ? 'Protein (%)' : 'Protein'}
-          helper={`Recommended: ${scenario.macroMode === 'percent' ? `${adaptiveMacroRecommendation.proteinPct}%` : `${adaptiveMacroRecommendation.proteinG} g`}`}
-          value={scenario.proteinInput}
-          min="0"
-          max={scenario.macroMode === 'percent' ? '100' : '1000'}
-          step="1"
-          onChange={(value) => onUpdateField('proteinInput', value)}
-        />
+          <MacroInputField
+            label={scenario.macroMode === 'percent' ? 'Fat (%)' : 'Fat'}
+            value={scenario.fatInput}
+            min="0"
+            max={scenario.macroMode === 'percent' ? '100' : '1000'}
+            step="1"
+            onChange={(value) => onUpdateField('fatInput', value)}
+          />
+        </FormFieldCardGrid>
 
-        <MacroInputField
-          label={scenario.macroMode === 'percent' ? 'Carbs (%)' : 'Carbs'}
-          helper={`Recommended: ${scenario.macroMode === 'percent' ? `${adaptiveMacroRecommendation.carbsPct}%` : `${adaptiveMacroRecommendation.carbsG} g`}`}
-          value={scenario.carbsInput}
-          min="0"
-          max={scenario.macroMode === 'percent' ? '100' : '1000'}
-          step="1"
-          onChange={(value) => onUpdateField('carbsInput', value)}
-        />
-
-        <MacroInputField
-          label={scenario.macroMode === 'percent' ? 'Fat (%)' : 'Fat'}
-          helper={`Recommended: ${scenario.macroMode === 'percent' ? `${adaptiveMacroRecommendation.fatPct}%` : `${adaptiveMacroRecommendation.fatG} g`}`}
-          value={scenario.fatInput}
-          min="0"
-          max={scenario.macroMode === 'percent' ? '100' : '1000'}
-          step="1"
-          onChange={(value) => onUpdateField('fatInput', value)}
-        />
-      </FieldGrid>
+        <p className={styles.recommendedLine}>{recommendedText}</p>
+      </div>
     </LogSectionCard>
   );
 }
 
-function MacroInputField({ label, helper, value, min, max, step, onChange }) {
+function MacroInputField({ label, value, min, max, step, onChange }) {
   return (
-    <FormField label={label} helper={helper}>
+    <FormFieldCard label={label}>
       <input
         className={sharedTextEntryControlClassName}
         type="number"
@@ -115,6 +119,21 @@ function MacroInputField({ label, helper, value, min, max, step, onChange }) {
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
       />
-    </FormField>
+    </FormFieldCard>
   );
+}
+
+function buildRecommendedText({ scenario, adaptiveRecommendation, adaptiveMacroRecommendation }) {
+  const calories = adaptiveRecommendation?.recommendedCalories || 0;
+  const protein = scenario.macroMode === 'percent'
+    ? adaptiveMacroRecommendation?.proteinPct
+    : adaptiveMacroRecommendation?.proteinG;
+  const carbs = scenario.macroMode === 'percent'
+    ? adaptiveMacroRecommendation?.carbsPct
+    : adaptiveMacroRecommendation?.carbsG;
+  const fat = scenario.macroMode === 'percent'
+    ? adaptiveMacroRecommendation?.fatPct
+    : adaptiveMacroRecommendation?.fatG;
+
+  return `Recommended: ${Math.round(calories)}kcal ${Math.round(protein || 0)}P ${Math.round(carbs || 0)}C ${Math.round(fat || 0)}F`;
 }

@@ -21,7 +21,7 @@
 
 .reportButton {
   --icon-button-size: 38px;
-  --icon-button-icon-size: 18px;
+  --icon-button-icon-size: 16px;
   color: var(--accent);
 }
 

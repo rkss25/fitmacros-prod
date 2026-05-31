@@ -71,10 +71,11 @@ export default function ProjectionChartCard({
             onClick={onOpenDetailedReport}
             title="Open detailed report"
             aria-label="Open detailed report"
-            size={18}
-            strokeWidth={2.2}
-            noPressEffect
-            variant="plain"
+            size={16}
+            strokeWidth={2.15}
+            variant="round"
+            surface="subtle"
+            highlight="hover"
             className={styles.reportButton}
           />
         ) : null

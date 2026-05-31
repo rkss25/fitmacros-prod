@@ -1,5 +1,18 @@
+.targetsStack {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
 .sectionTabs {
   flex-shrink: 0;
+}
+
+.recommendedLine {
+  margin: 0;
+  color: var(--text-muted-ui);
+  font-size: var(--font-caption);
+  line-height: 1.4;
 }
 
 @media (max-width: 620px) {

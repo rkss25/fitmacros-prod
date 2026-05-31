@@ -12,7 +12,7 @@
 .dateGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(var(--shared-date-field-min-width, 156px), 1fr));
-  gap: 8px 10px;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -28,7 +28,7 @@
   min-width: 96px;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   .dateGrid {
     grid-template-columns: 1fr;
   }

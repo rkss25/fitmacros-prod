@@ -1,11 +1,11 @@
 import { useState } from 'react';
 
 import Button from '../../../components/ui/Button';
-import CompactRulerSlider from '../../../components/ui/CompactRulerSlider';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
 import LogSectionCard from '../../../components/ui/LogSectionCard';
-import { appIcons } from '../../../components/ui/appIcons';
+import RangeSlider from '../../../components/ui/RangeSlider';
 import { TabButton, Tabs } from '../../../components/ui/Tabs';
+import { appIcons } from '../../../components/ui/appIcons';
 import styles from './ProjectionPlanningSection.module.css';
 
 export default function ProjectionPlanningSection({
@@ -52,56 +52,44 @@ export default function ProjectionPlanningSection({
             <FormattedDateField label="To" value={scenario.targetDate} onChange={(value) => onUpdateField('targetDate', value)} />
           </div>
         ) : (
-          <CompactRulerSlider
+          <RangeSlider
             label="Weeks"
             value={weekValue}
             min={1}
             max={52}
             step={1}
             suffix="weeks"
-            minorStep={1}
-            majorStep={4}
-            pixelsPerUnit={8}
             onChange={updateWeeks}
           />
         )}
 
-        <CompactRulerSlider
+        <RangeSlider
           label="Consistency"
           value={scenario.consistency}
           min={0}
           max={100}
           step={1}
           suffix="%"
-          minorStep={5}
-          majorStep={25}
-          pixelsPerUnit={3.4}
           onChange={(value) => onUpdateField('consistency', value)}
         />
 
-        <CompactRulerSlider
+        <RangeSlider
           label="Calorie bias"
           value={scenario.calorieBias}
           min={-100}
           max={100}
           step={1}
           suffix="%"
-          minorStep={10}
-          majorStep={50}
-          pixelsPerUnit={1.7}
           onChange={(value) => onUpdateField('calorieBias', value)}
         />
 
-        <CompactRulerSlider
+        <RangeSlider
           label="Protein adherence"
           value={scenario.proteinAdherence}
           min={0}
           max={100}
           step={1}
           suffix="%"
-          minorStep={5}
-          majorStep={25}
-          pixelsPerUnit={3.4}
           onChange={(value) => onUpdateField('proteinAdherence', value)}
         />
 
