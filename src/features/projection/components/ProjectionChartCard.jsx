@@ -43,19 +43,19 @@ export default function ProjectionChartCard({
   const footerItems = [
     {
       key: 'start',
-      label: 'Start',
+      label: 'Start Weight',
       value: first?.realisticWeight ?? '—',
       unit: first?.realisticWeight ? 'kg' : '',
     },
     {
       key: 'projected',
-      label: 'Projected',
+      label: 'Projected Weight',
       value: latest?.realisticWeight ?? '—',
       unit: latest?.realisticWeight ? 'kg' : '',
     },
     {
       key: 'target',
-      label: goal === 'maintain' ? 'Maintain' : 'Target',
+      label: 'Target Weight',
       value: first?.targetWeight ?? '—',
       unit: first?.targetWeight ? 'kg' : '',
     },
@@ -327,12 +327,12 @@ function buildProjectionSummaryItems({ scenario, referenceMetrics, metrics, char
     },
     {
       key: 'energy-gap',
-      label: Math.abs(dailyGap) < 5 ? 'Energy' : dailyGap < 0 ? 'Deficit' : 'Surplus',
+      label: 'Energy',
       value: buildGapValue(dailyGap),
     },
     {
       key: 'average-change',
-      label: buildAverageChangeLabel({ weeklyChange, goal: scenario?.goal }),
+      label: 'Weight',
       value: buildAverageChangeValue(weeklyChange),
     },
   ];
@@ -340,24 +340,23 @@ function buildProjectionSummaryItems({ scenario, referenceMetrics, metrics, char
 
 function buildGapValue(dailyGap) {
   if (!Number.isFinite(dailyGap)) return '—';
-  if (Math.abs(dailyGap) < 5) return 'Near maintenance';
-  return `${Math.abs(Math.round(dailyGap))} kcal`;
-}
-
-function buildAverageChangeLabel({ weeklyChange, goal }) {
-  if (!Number.isFinite(weeklyChange) || Math.abs(weeklyChange) <= 0.01) {
-    return 'Avg change';
-  }
-
-  if (goal === 'maintain') return 'Avg change';
-  return weeklyChange < 0 ? 'Avg drop' : 'Avg increase';
+  const roundedGap = Math.round(dailyGap);
+  if (Math.abs(roundedGap) < 5) return '0 kcal';
+  return `${formatSignedNumber(roundedGap)} kcal`;
 }
 
 function buildAverageChangeValue(weeklyChange) {
   if (!Number.isFinite(weeklyChange)) return '—';
-  const magnitude = Math.abs(roundDisplay(weeklyChange, 2));
-  if (magnitude <= 0.01) return '0 kg/wk';
-  return `${magnitude} kg/wk`;
+  const roundedChange = roundDisplay(weeklyChange, 2);
+  if (Math.abs(roundedChange) <= 0.01) return '0 kg/wk';
+  return `${formatSignedNumber(roundedChange)} kg/wk`;
+}
+
+function formatSignedNumber(value) {
+  const numericValue = Number(value);
+  if (!Number.isFinite(numericValue)) return '0';
+  if (numericValue > 0) return `+${numericValue}`;
+  return String(numericValue);
 }
 
 function buildYAxisTicks(min, max, count) {

@@ -1,3 +1,39 @@
+## COMPOSER-UI-01 — shared meal composer containment hardening
+
+**Date:** 2026-05-31
+**Type:** Focused shared composer UI containment fix
+
+### Changed
+- Hardened the shared bottom composer body to prevent horizontal overflow and give footer composers safer bottom breathing room.
+- Added explicit width, max-width, min-width, and box-sizing containment to shared composer section cards.
+- Hardened the shared meal composer form and food summary surfaces so Details/Macros cards stay contained inside the sheet body instead of visually pushing into the wrapper edge.
+
+### Preserved
+- No meal logging, template saving, macro calculation, projection, Firebase/auth, Profile, billing, ads, analytics, routing, or persistence behavior changed.
+- Composer field order, labels, actions, footer behavior, and scroll behavior remain unchanged.
+
+### Scope
+- Shared composer containment and spacing only.
+
+## SIMULATOR-DESIGN-11 — generic projection labels and calorie streak cleanup
+
+**Date:** 2026-05-31
+**Type:** Focused projection/Insights label cleanup
+
+### Changed
+- Renamed Projection chart footer labels to `Start Weight`, `Projected Weight`, and `Target Weight`.
+- Renamed Projection context mini cards to generic labels: `TDEE`, `Energy`, and `Weight`.
+- Changed Energy and Weight values to signed values where applicable so the same labels work for deficit, surplus, gain, loss, and maintenance scenarios.
+- Removed the icon decoration from the Insights calorie-trend streak footer item.
+
+### Preserved
+- Projection math, chart data, Insights calculations, report output, and all persistence behavior remain unchanged.
+- Chart layout, Configuration layout, sliders, and detailed report behavior remain unchanged.
+
+### Scope
+- Label/presentation cleanup only.
+- No Firebase/auth, food logging, billing, ads, analytics, routing, Profile, or brain logic changed.
+
 ## SIMULATOR-DESIGN-10 — slider hit area and grouped configuration actions
 
 **Date:** 2026-05-31

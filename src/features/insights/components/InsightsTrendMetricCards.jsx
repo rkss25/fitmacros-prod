@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 
-import { appIcons } from '../../../components/ui/appIcons';
 import ChartCardFrame, {
   ChartTooltip,
   ChartTooltipLabel,
@@ -251,8 +250,8 @@ function getDecoratedFooterItems(card) {
     if (item?.iconKey === 'streak') {
       return {
         ...item,
-        icon: appIcons.dashboard.burned,
-        iconColor: insightsChartColors.calories,
+        icon: null,
+        iconColor: undefined,
       };
     }
 

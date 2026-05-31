@@ -170,14 +170,16 @@
 
 .body {
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding: 12px 14px;
+  box-sizing: border-box;
   overscroll-behavior: contain;
 }
 
 .sheetWithFooter .body {
-  padding-bottom: 10px;
+  padding-bottom: 24px;
 }
 
 .footer {
@@ -187,6 +189,17 @@
   padding: 12px 14px calc(max(var(--safe-area-bottom), 8px) + 6px);
   background: var(--bottom-composer-surface, var(--surface-elevated-solid, var(--surface-elevated)));
   border-top: 1px solid var(--divider);
+}
+
+
+@media (max-width: 420px) {
+  .body {
+    padding-inline: 16px;
+  }
+
+  .sheetWithFooter .body {
+    padding-bottom: 28px;
+  }
 }
 
 .visuallyHidden {
