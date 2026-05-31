@@ -1,3 +1,6 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+
+import ValueInfoPopover from './ValueInfoPopover';
 import styles from './ChartMetricFooter.module.css';
 
 export default function ChartMetricFooter({ items = [], className = '' }) {
@@ -32,10 +35,46 @@ export function ChartMetricFooterItem({
   icon: Icon,
   iconColor = '',
 }) {
-  const hasUnit = Boolean(unit) && value !== '—';
+  const itemRef = useRef(null);
+  const labelRef = useRef(null);
+  const valueRef = useRef(null);
+  const [hasOverflow, setHasOverflow] = useState(false);
+  const safeLabel = String(label ?? '');
+  const safeValue = value === null || value === undefined ? '—' : String(value);
+  const safeUnit = String(unit || '');
+  const fullValue = [safeValue, safeUnit].filter(Boolean).join(' ');
+  const hasUnit = Boolean(safeUnit) && safeValue !== '—';
 
-  return (
-    <div className={styles.item}>
+  useLayoutEffect(() => {
+    function syncOverflow() {
+      const labelEl = labelRef.current;
+      const valueEl = valueRef.current;
+      setHasOverflow(Boolean(
+        (labelEl && labelEl.scrollWidth > labelEl.clientWidth + 1) ||
+        (valueEl && valueEl.scrollWidth > valueEl.clientWidth + 1)
+      ));
+    }
+
+    syncOverflow();
+
+    const observer = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(syncOverflow)
+      : null;
+
+    if (observer && itemRef.current) {
+      observer.observe(itemRef.current);
+    }
+
+    window.addEventListener('resize', syncOverflow);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', syncOverflow);
+    };
+  }, [safeLabel, fullValue]);
+
+  const content = (
+    <>
       <div className={styles.labelRow}>
         {Icon ? (
           <span
@@ -52,12 +91,23 @@ export function ChartMetricFooterItem({
             aria-hidden="true"
           />
         ) : null}
-        <span className={styles.label}>{label}</span>
+        <span ref={labelRef} className={styles.label}>{safeLabel}</span>
       </div>
-      <div className={styles.valueRow}>
-        <span className={styles.value}>{value}</span>
-        {hasUnit ? <span className={styles.unit}>{unit}</span> : null}
+      <div ref={valueRef} className={styles.valueRow}>
+        <span className={styles.value}>{safeValue}</span>
+        {hasUnit ? <span className={styles.unit}>{safeUnit}</span> : null}
       </div>
-    </div>
+    </>
+  );
+
+  return (
+    <ValueInfoPopover
+      enabled={hasOverflow}
+      label={safeLabel}
+      value={fullValue}
+      className={styles.item}
+    >
+      <span ref={itemRef} className={styles.itemInner}>{content}</span>
+    </ValueInfoPopover>
   );
 }

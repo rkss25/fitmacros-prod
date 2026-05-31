@@ -5,24 +5,33 @@
 }
 
 .item {
-  display: grid;
-  align-content: center;
-  gap: 2px;
   min-width: 0;
   min-height: 45px;
   padding: 7px 8px;
   border-radius: var(--radius-app-row, var(--radius-lg));
   background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+  box-sizing: border-box;
+}
+
+.itemInner {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .labelRow,
 .valueRow {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   min-width: 0;
+  max-width: 100%;
 }
 
 .labelRow {
+  align-items: center;
   gap: 5px;
 }
 
@@ -54,7 +63,7 @@
 
 .unit {
   flex-shrink: 0;
-  font-size: var(--chart-type-badge-size);
+  font-size: max(0.58em, var(--chart-type-badge-size));
   line-height: 1;
   font-weight: var(--font-weight-medium);
   color: var(--chart-type-muted-color);

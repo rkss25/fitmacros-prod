@@ -1,4 +1,5 @@
 import React from 'react';
+import ChartMetricFooter from '../../../components/ui/ChartMetricFooter';
 import ChartFrame, {
   ChartReferenceLine,
   ChartSeriesLine,
@@ -133,14 +134,10 @@ export default function ProjectionChartCard({
         />
       </div>
 
-      <div className={styles.summaryGrid} aria-label="Projection context">
-        {summaryItems.map((item) => (
-          <div key={item.key} className={styles.summaryCard}>
-            <span className={styles.summaryLabel}>{item.label}</span>
-            <span className={styles.summaryValue}>{item.value}</span>
-          </div>
-        ))}
-      </div>
+      <ChartMetricFooter
+        items={summaryItems}
+        className={styles.summaryGrid}
+      />
     </ChartCardFrame>
   );
 }
@@ -323,33 +320,34 @@ function buildProjectionSummaryItems({ scenario, referenceMetrics, metrics, char
     {
       key: 'tdee',
       label: 'TDEE',
-      value: tdee > 0 ? `${tdee} kcal` : '—',
+      value: tdee > 0 ? tdee : '—',
+      unit: tdee > 0 ? 'kcal' : '',
     },
     {
       key: 'energy-gap',
       label: 'Energy',
-      value: buildGapValue(dailyGap),
+      ...buildGapValue(dailyGap),
     },
     {
       key: 'average-change',
       label: 'Weight',
-      value: buildAverageChangeValue(weeklyChange),
+      ...buildAverageChangeValue(weeklyChange),
     },
   ];
 }
 
 function buildGapValue(dailyGap) {
-  if (!Number.isFinite(dailyGap)) return '—';
+  if (!Number.isFinite(dailyGap)) return { value: '—', unit: '' };
   const roundedGap = Math.round(dailyGap);
-  if (Math.abs(roundedGap) < 5) return '0 kcal';
-  return `${formatSignedNumber(roundedGap)} kcal`;
+  if (Math.abs(roundedGap) < 5) return { value: '0', unit: 'kcal' };
+  return { value: formatSignedNumber(roundedGap), unit: 'kcal' };
 }
 
 function buildAverageChangeValue(weeklyChange) {
-  if (!Number.isFinite(weeklyChange)) return '—';
+  if (!Number.isFinite(weeklyChange)) return { value: '—', unit: '' };
   const roundedChange = roundDisplay(weeklyChange, 2);
-  if (Math.abs(roundedChange) <= 0.01) return '0 kg/wk';
-  return `${formatSignedNumber(roundedChange)} kg/wk`;
+  if (Math.abs(roundedChange) <= 0.01) return { value: '0', unit: 'kg/wk' };
+  return { value: formatSignedNumber(roundedChange), unit: 'kg/wk' };
 }
 
 function formatSignedNumber(value) {

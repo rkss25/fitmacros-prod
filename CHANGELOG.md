@@ -1,3 +1,22 @@
+## SHARED-METRIC-UI-01 — unit sizing and overflow details hardening
+
+**Date:** 2026-05-31
+**Type:** Focused shared mini-card display fix
+
+### Changed
+- Added a shared value-details popover for compact metric cards whose labels or values are truncated.
+- Updated shared chart metric footer cards so labels/values can reveal their full text without using a visible pressed/tap effect.
+- Standardized metric card value rendering so units display in a smaller font beside the numeric value.
+- Reused the shared chart metric footer for Projection context mini cards so TDEE, Energy, Weight, Start Weight, Projected Weight, and Target Weight follow the same behavior.
+
+### Preserved
+- Projection math, chart data, report output, configuration behavior, composer behavior, and food logging behavior remain unchanged.
+- Existing food details popup behavior remains unchanged.
+
+### Scope
+- Shared metric card display behavior only.
+- No Firebase/auth, Profile, billing, ads, analytics, routing, persistence, or brain logic changed.
+
 ## COMPOSER-UI-01 — shared meal composer containment hardening
 
 **Date:** 2026-05-31
