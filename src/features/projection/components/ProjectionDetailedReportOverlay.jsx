@@ -90,7 +90,14 @@ export default function ProjectionDetailedReportOverlay({
                 title="Projection"
                 description="Best, realistic, and worst-case scenario curves."
               />
-              <ProjectionChartCard chart={chart} goal={scenario.goal} title="Projection" />
+              <ProjectionChartCard
+                chart={chart}
+                goal={scenario.goal}
+                title="Projection"
+                scenario={scenario}
+                referenceMetrics={referenceMetrics}
+                metrics={metrics}
+              />
             </section>
 
             <section className={styles.reportSection}>

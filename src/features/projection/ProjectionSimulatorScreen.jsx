@@ -43,6 +43,9 @@ export default function ProjectionSimulatorScreen() {
           chart={chart}
           goal={scenario.goal}
           title="Projection"
+          scenario={scenario}
+          referenceMetrics={referenceMetrics}
+          metrics={metrics}
           onOpenDetailedReport={() => setShowDetailedReport(true)}
         />
 

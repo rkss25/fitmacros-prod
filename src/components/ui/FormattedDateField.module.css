@@ -78,6 +78,7 @@
 .nativeInputOverlay:disabled {
   cursor: default;
   pointer-events: none;
+  visibility: hidden;
   opacity: 0;
   color: transparent;
   -webkit-text-fill-color: transparent;

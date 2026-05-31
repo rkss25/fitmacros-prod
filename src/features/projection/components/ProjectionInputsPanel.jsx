@@ -33,6 +33,7 @@ export default function ProjectionInputsPanel({
           scenario={scenario}
           referenceMetrics={referenceMetrics}
           onUpdateField={onUpdateField}
+          onResetToProfile={onResetToProfile}
         />
 
         <ProjectionMacroSection
@@ -41,14 +42,13 @@ export default function ProjectionInputsPanel({
           adaptiveMacroRecommendation={adaptiveMacroRecommendation}
           onUpdateField={onUpdateField}
           onToggleMacroMode={onToggleMacroMode}
+          onApplyAdaptivePlan={onApplyAdaptivePlan}
         />
 
         <ProjectionPlanningSection
           scenario={scenario}
           referenceMetrics={referenceMetrics}
           onUpdateField={onUpdateField}
-          onResetToProfile={onResetToProfile}
-          onApplyAdaptivePlan={onApplyAdaptivePlan}
         />
       </div>
     </LogSectionCard>

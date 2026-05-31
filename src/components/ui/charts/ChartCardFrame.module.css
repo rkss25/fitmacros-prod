@@ -15,10 +15,9 @@
 
 .titleRow {
   grid-column: 2;
-  display: inline-flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 6px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
   min-width: 0;
   text-align: center;
 }
@@ -38,6 +37,14 @@
   font-weight: var(--chart-type-title-weight);
   letter-spacing: -0.01em;
   color: var(--chart-type-title-color);
+}
+
+.description {
+  max-width: min(58ch, 100%);
+  color: var(--chart-type-muted-color);
+  font-size: var(--chart-type-badge-size);
+  line-height: 1.35;
+  font-weight: var(--font-weight-medium);
 }
 
 .chartWrap {

@@ -10,18 +10,11 @@ import styles from './ProjectionMacroSection.module.css';
 
 export default function ProjectionMacroSection({
   scenario,
-  adaptiveRecommendation,
-  adaptiveMacroRecommendation,
   onUpdateField,
   onToggleMacroMode,
+  onApplyAdaptivePlan,
 }) {
   const [expanded, setExpanded] = useState(true);
-  const recommendedText = buildRecommendedText({
-    scenario,
-    adaptiveRecommendation,
-    adaptiveMacroRecommendation,
-  });
-
   return (
     <LogSectionCard
       icon={appIcons.profile.target}
@@ -118,7 +111,11 @@ export default function ProjectionMacroSection({
           />
         </FormFieldCardGrid>
 
-        <p className={styles.recommendedLine}>{recommendedText}</p>
+        <div className={styles.actionRow}>
+          <Button variant="secondary" fullWidth onClick={onApplyAdaptivePlan} className={styles.modeButton}>
+            Optimize
+          </Button>
+        </div>
       </div>
     </LogSectionCard>
   );
@@ -138,19 +135,4 @@ function MacroInputField({ label, value, min, max, step, onChange }) {
       />
     </FormFieldCard>
   );
-}
-
-function buildRecommendedText({ scenario, adaptiveRecommendation, adaptiveMacroRecommendation }) {
-  const calories = adaptiveRecommendation?.recommendedCalories || 0;
-  const protein = scenario.macroMode === 'percent'
-    ? adaptiveMacroRecommendation?.proteinPct
-    : adaptiveMacroRecommendation?.proteinG;
-  const carbs = scenario.macroMode === 'percent'
-    ? adaptiveMacroRecommendation?.carbsPct
-    : adaptiveMacroRecommendation?.carbsG;
-  const fat = scenario.macroMode === 'percent'
-    ? adaptiveMacroRecommendation?.fatPct
-    : adaptiveMacroRecommendation?.fatG;
-
-  return `Recommended: ${Math.round(calories)}kcal ${Math.round(protein || 0)}P ${Math.round(carbs || 0)}C ${Math.round(fat || 0)}F`;
 }

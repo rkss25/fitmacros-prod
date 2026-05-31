@@ -24,14 +24,11 @@
   width: 100%;
 }
 
-.recommendedLine {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-app-row, var(--radius-lg));
-  background: color-mix(in srgb, var(--surface-alt) 74%, transparent);
-  color: var(--text-muted-ui);
-  font-size: var(--font-caption);
-  line-height: 1.4;
+.actionRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
 }
 
 @media (max-width: 520px) {

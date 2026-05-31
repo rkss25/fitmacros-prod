@@ -12,9 +12,9 @@ import { appIcons } from '../../../components/ui/appIcons';
 
 import styles from './ProjectionChartCard.module.css';
 
-const CHART_MARGIN = { top: 8, right: 14, bottom: 0, left: -10 };
-const CHART_HEIGHT = 258;
-const COMPACT_CHART_HEIGHT = 170;
+const CHART_MARGIN = { top: 8, right: 14, bottom: 6, left: -10 };
+const CHART_HEIGHT = 286;
+const COMPACT_CHART_HEIGHT = 190;
 const CHART_SERIES = [
   { key: 'worstWeight', label: 'Worst case', color: 'var(--projection-chart-worst)' },
   { key: 'realisticWeight', label: 'Realistic', color: 'var(--projection-chart-realistic)' },
@@ -28,6 +28,9 @@ export default function ProjectionChartCard({
   compact = false,
   className = '',
   onOpenDetailedReport = null,
+  scenario = null,
+  referenceMetrics = null,
+  metrics = null,
 }) {
   if (!chart?.points?.length) {
     return null;
@@ -57,14 +60,17 @@ export default function ProjectionChartCard({
   ];
 
   const ticks = buildYAxisTicks(chart.yMin, chart.yMax, compact ? 4 : 5);
+  const xAxisTicks = buildXAxisTicks(chart.points);
   const data = chart.points.map((point) => ({
     ...point,
     label: point.week === 0 ? '0' : String(point.week),
   }));
+  const chartDescription = buildProjectionSummaryText({ scenario, referenceMetrics, metrics, chart });
 
   return (
     <ChartCardFrame
       title={title}
+      description={chartDescription}
       footerItems={footerItems}
       actions={
         onOpenDetailedReport ? (
@@ -77,7 +83,8 @@ export default function ProjectionChartCard({
             strokeWidth={2.15}
             variant="subtle"
             surface="hover"
-            highlight="none"
+            highlight="hover"
+            highlightSurface="none"
             className={styles.reportButton}
           />
         ) : null
@@ -95,6 +102,7 @@ export default function ProjectionChartCard({
           domain={[chart.yMin, chart.yMax]}
           margin={CHART_MARGIN}
           height={compact ? COMPACT_CHART_HEIGHT : CHART_HEIGHT}
+          xAxisTicks={xAxisTicks}
           tooltip={<ProjectionChartTooltip />}
         >
           <ChartReferenceLine value={first?.targetWeight} color="var(--projection-chart-target)" strokeDasharray="5 5" />
@@ -103,7 +111,7 @@ export default function ProjectionChartCard({
               key={series.key}
               dataKey={series.key}
               color={series.color}
-              strokeWidth={series.key === 'realisticWeight' ? 2 : 1.4}
+              strokeWidth={series.key === 'realisticWeight' ? 1.55 : 1.15}
             />
           ))}
         </ChartFrame>
@@ -163,6 +171,56 @@ function LegendPill({ label, tone }) {
       : styles.legendPremium;
 
   return <div className={[styles.legendPill, toneClass].join(' ')}>{label}</div>;
+}
+
+
+function buildXAxisTicks(points = []) {
+  const weeks = points
+    .map((point) => Number(point?.week))
+    .filter((week) => Number.isFinite(week));
+  const maxWeek = Math.max(...weeks, 0);
+
+  if (maxWeek <= 0) return ['0'];
+
+  const step = maxWeek <= 8 ? 1 : maxWeek <= 14 ? 2 : maxWeek <= 28 ? 4 : 8;
+  const tickWeeks = [];
+  for (let week = 0; week <= maxWeek; week += step) {
+    tickWeeks.push(String(week));
+  }
+  const finalLabel = String(maxWeek);
+  if (!tickWeeks.includes(finalLabel)) {
+    tickWeeks.push(finalLabel);
+  }
+
+  return tickWeeks;
+}
+
+function buildProjectionSummaryText({ scenario, referenceMetrics, metrics, chart }) {
+  const tdee = Math.round(Number(referenceMetrics?.tdee || 0));
+  const calories = Math.round(Number(scenario?.calories || 0));
+  const dailyGap = calories - tdee;
+  const weeklyChange = Number(metrics?.expectedWeeklyChange ?? chart?.tracks?.realistic?.averageWeeklyChange ?? 0);
+  const tdeeText = tdee > 0 ? `TDEE ${tdee} kcal` : '';
+  const gapText = buildGapText(dailyGap);
+  const averageText = buildAverageChangeText({ weeklyChange, goal: scenario?.goal });
+
+  return [tdeeText, gapText, averageText].filter(Boolean).join(' · ');
+}
+
+function buildGapText(dailyGap) {
+  if (!Number.isFinite(dailyGap)) return '';
+  if (Math.abs(dailyGap) < 5) return 'Near maintenance';
+  const label = dailyGap < 0 ? 'Deficit' : 'Surplus';
+  return `${label} ${Math.abs(Math.round(dailyGap))} kcal`;
+}
+
+function buildAverageChangeText({ weeklyChange, goal }) {
+  if (!Number.isFinite(weeklyChange)) return '';
+  const magnitude = Math.abs(roundDisplay(weeklyChange, 2));
+  if (magnitude <= 0.01) return 'Avg change 0 kg/wk';
+  if (goal === 'maintain') return `Avg change ${roundDisplay(weeklyChange, 2)} kg/wk`;
+  const label = weeklyChange < 0 ? 'Avg drop' : 'Avg increase';
+  return `${label} ${magnitude} kg/wk`;
 }
 
 function buildYAxisTicks(min, max, count) {

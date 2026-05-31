@@ -1,3 +1,26 @@
+## SIMULATOR-DESIGN-08 — projection chart and configuration action polish
+
+**Date:** 2026-05-31
+**Type:** Focused Simulator UI correction
+
+### Changed
+- Kept the Simulator chart-first flow and changed the chart helper copy to show TDEE, deficit/surplus, and average weekly weight change below the `Projection` title.
+- Updated projection x-axis tick grouping so longer horizons do not overlap on mobile, and reduced projection line thickness.
+- Kept the report icon on the chart card but moved it back onto shared `IconButton` behavior with an accent outline on hover/press instead of a permanent accent icon color.
+- Moved the reset action into the Profile subsection as `Reset` after TDEE.
+- Moved the adaptive action into the Targets subsection as `Optimize` after Fat.
+- Removed the Targets recommended summary line from the main configuration view.
+- Removed the old Influences Profile/Adaptive action row and kept only Week/Date plus the sliders/date controls.
+- Hid the disabled native date input overlay to avoid browser ghost date text behind the formatted From date.
+
+### Preserved
+- Projection formulas, scenario calculation outputs, report content, PDF export, reads, and chart data remain unchanged.
+- Existing Profile, Targets, and Influences fields remain available except for the intentionally moved actions.
+
+### Scope
+- Simulator chart/card presentation and action placement only.
+- No Firebase/auth, Profile screen behavior, food logging, billing, ads, analytics, routing, persistence, or brain logic changed.
+
 ## SIMULATOR-DESIGN-05 — configuration spacing and section hierarchy correction
 
 **Date:** 2026-05-31

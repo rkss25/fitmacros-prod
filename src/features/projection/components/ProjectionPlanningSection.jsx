@@ -12,8 +12,6 @@ export default function ProjectionPlanningSection({
   scenario,
   referenceMetrics,
   onUpdateField,
-  onResetToProfile,
-  onApplyAdaptivePlan,
 }) {
   const [expanded, setExpanded] = useState(true);
   const weekValue = clampDisplayValue(referenceMetrics?.horizonWeeks || scenario.customWeeks || 12, 1, 52);
@@ -115,15 +113,6 @@ export default function ProjectionPlanningSection({
           onChange={(value) => onUpdateField('proteinAdherence', value)}
         />
 
-        <div className={styles.actionRow}>
-          <Button variant="secondary" fullWidth onClick={onResetToProfile} className={styles.compactButton}>
-            Profile
-          </Button>
-
-          <Button variant="secondary" fullWidth onClick={onApplyAdaptivePlan} className={styles.compactButton}>
-            Adaptive
-          </Button>
-        </div>
       </div>
     </LogSectionCard>
   );

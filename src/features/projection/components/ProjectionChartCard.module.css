@@ -1,5 +1,5 @@
 .card {
-  --shared-chart-frame-height: 258px;
+  --shared-chart-frame-height: clamp(220px, 34vw, 286px);
   --projection-chart-worst: color-mix(in srgb, var(--danger) 72%, var(--text-soft) 28%);
   --projection-chart-realistic: var(--premium);
   --projection-chart-best: color-mix(in srgb, var(--success) 74%, var(--accent) 26%);
@@ -12,7 +12,7 @@
 }
 
 .compact {
-  --shared-chart-frame-height: 170px;
+  --shared-chart-frame-height: clamp(170px, 28vw, 190px);
 }
 
 .chartSurface {
@@ -22,6 +22,7 @@
 .reportButton {
   --icon-button-size: 38px;
   --icon-button-icon-size: 16px;
+  --icon-button-highlight-color: var(--accent);
 }
 
 .chartLegend {
@@ -64,6 +65,10 @@
 
 @media (max-width: 520px) {
   .card {
-    --shared-chart-frame-height: 224px;
+    --shared-chart-frame-height: 208px;
+  }
+
+  .compact {
+    --shared-chart-frame-height: 170px;
   }
 }
