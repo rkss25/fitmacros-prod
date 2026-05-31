@@ -6,6 +6,35 @@
   box-shadow: var(--shadow-sm);
 }
 
+
+.compact {
+  border-radius: var(--radius-app-row, var(--radius-lg));
+  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+  box-shadow: none;
+}
+
+.compact .header {
+  gap: 10px;
+  min-height: 48px;
+  padding: 13px 14px;
+}
+
+.compact .iconWrap {
+  width: 28px;
+  height: 28px;
+}
+
+.compact .title {
+  font-size: 14px;
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
+}
+
+.compact .headerButton {
+  --icon-button-size: 30px;
+  --icon-button-icon-size: 15px;
+}
+
 .disabled {
   opacity: 0.52;
   pointer-events: none;

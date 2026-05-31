@@ -1,7 +1,15 @@
+.sectionBody {
+  padding: 0 14px 14px;
+}
+
 .targetsStack {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
+}
+
+.sectionGrid {
+  gap: 12px 12px;
 }
 
 .sectionTabs {
@@ -10,6 +18,9 @@
 
 .recommendedLine {
   margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-app-row, var(--radius-lg));
+  background: color-mix(in srgb, var(--surface-alt) 74%, transparent);
   color: var(--text-muted-ui);
   font-size: var(--font-caption);
   line-height: 1.4;
@@ -18,5 +29,11 @@
 @media (max-width: 620px) {
   .sectionTabs {
     max-width: 148px;
+  }
+}
+
+@media (max-width: 520px) {
+  .sectionBody {
+    padding: 0 12px 12px;
   }
 }

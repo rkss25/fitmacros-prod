@@ -11,6 +11,7 @@ import {
 } from '../../../components/ui/sharedFieldStyles';
 import { activityOptions, sexOptions } from '../../../domain/profileOptions';
 import { formatValueWithUnit } from '../../../lib/utils/format';
+import styles from './ProjectionBodyGoalSection.module.css';
 
 export default function ProjectionBodyGoalSection({
   scenario,
@@ -28,8 +29,10 @@ export default function ProjectionBodyGoalSection({
       expanded={expanded}
       onToggle={() => setExpanded((current) => !current)}
       toggleTitle="Toggle profile configuration"
+      compact
+      bodyClassName={styles.sectionBody}
     >
-      <FormFieldCardGrid>
+      <FormFieldCardGrid className={styles.sectionGrid}>
         <FormFieldCard label="Birth Date">
           <FormattedDateField
             label={null}

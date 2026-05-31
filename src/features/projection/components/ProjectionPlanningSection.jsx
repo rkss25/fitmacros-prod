@@ -39,6 +39,8 @@ export default function ProjectionPlanningSection({
       expanded={expanded}
       onToggle={() => setExpanded((current) => !current)}
       toggleTitle="Toggle projection influences"
+      compact
+      bodyClassName={styles.sectionBody}
     >
       <div className={styles.influenceStack}>
         <Tabs marginTop="0" className={styles.modeTabs}>

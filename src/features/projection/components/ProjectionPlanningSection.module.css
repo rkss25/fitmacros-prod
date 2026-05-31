@@ -1,3 +1,7 @@
+.sectionBody {
+  padding: 0 14px 14px;
+}
+
 .influenceStack {
   display: grid;
   gap: 14px;
@@ -12,7 +16,7 @@
 .dateGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(var(--shared-date-field-min-width, 156px), 1fr));
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -31,5 +35,11 @@
 @media (max-width: 640px) {
   .dateGrid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .sectionBody {
+    padding: 0 12px 12px;
   }
 }

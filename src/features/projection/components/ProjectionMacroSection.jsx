@@ -29,6 +29,8 @@ export default function ProjectionMacroSection({
       expanded={expanded}
       onToggle={() => setExpanded((current) => !current)}
       toggleTitle="Toggle target configuration"
+      compact
+      bodyClassName={styles.sectionBody}
       headerExtras={
         <Tabs marginTop="0" className={styles.sectionTabs}>
           <TabButton compact label="Grams" active={scenario.macroMode === 'grams'} onClick={() => onToggleMacroMode('grams')} title="Use grams" />
@@ -37,7 +39,7 @@ export default function ProjectionMacroSection({
       }
     >
       <div className={styles.targetsStack}>
-        <FormFieldCardGrid>
+        <FormFieldCardGrid className={styles.sectionGrid}>
           <FormFieldCard label="Target Weight">
             <input
               className={sharedTextEntryControlClassName}

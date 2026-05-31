@@ -24,6 +24,7 @@ export default function LogSectionCard({
   disabled = false,
   className = '',
   bodyClassName = '',
+  compact = false,
   emptyText = '',
   children = null,
 }) {
@@ -36,7 +37,7 @@ export default function LogSectionCard({
     <Card
       variant="subtle"
       padding="0"
-      className={joinClassNames(styles.card, disabled ? styles.disabled : '', className)}
+      className={joinClassNames(styles.card, compact ? styles.compact : '', disabled ? styles.disabled : '', className)}
     >
       <div className={styles.header}>
         {Icon ? (
@@ -45,7 +46,7 @@ export default function LogSectionCard({
             style={iconColor ? { '--log-section-icon-color': iconColor } : undefined}
             aria-hidden="true"
           >
-            <Icon size={30} strokeWidth={2.45} />
+            <Icon size={compact ? 18 : 30} strokeWidth={compact ? 2.25 : 2.45} />
           </div>
         ) : null}
 

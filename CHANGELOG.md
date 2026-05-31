@@ -1,3 +1,23 @@
+## SIMULATOR-DESIGN-05 — configuration spacing and section hierarchy correction
+
+**Date:** 2026-05-31
+**Type:** Focused Simulator UI correction
+
+### Changed
+- Tightened nested Configuration subsection hierarchy by adding compact shared `LogSectionCard` support for smaller icons, smaller titles, and row-like subsection headers.
+- Added proper body padding and spacing to Simulator Profile, Targets, and Influences subsections so fields no longer sit against card edges or feel overlapped.
+- Aligned shared Simulator field labels with the Profile/composer-style uppercase label treatment.
+- Kept the Profile and Targets grids at exactly two fields per row on larger viewports and one field per row on smaller viewports.
+- Set the default Simulator consistency value to 100% for new/reset profile scenarios.
+
+### Preserved
+- The chart-first Simulator flow, report icon action, projection reads, Profile/Targets/Influences grouping, normal sliders, Profile/Adaptive actions, detailed report overlay, and PDF export remain available.
+- Projection formulas were not otherwise changed.
+
+### Scope
+- Simulator configuration spacing/section hierarchy and shared card/field presentation only.
+- No Firebase/auth, Profile screen behavior, food logging, billing, ads, analytics, routing, persistence, or brain logic changed.
+
 ## SIMULATOR-DESIGN-04 — profile-style configuration correction
 
 **Date:** 2026-05-31
