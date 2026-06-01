@@ -422,7 +422,9 @@ export function getEngineProjectionTimelineLabel({ goal, requiredWeeklyChange })
 
 export function buildEngineProjectionReportViewModel({
   scenario = {},
+  referenceMetrics = {},
   macroPlan = {},
+  metrics = {},
   plateau = {},
   insights = [],
   sensitivities = [],
@@ -534,7 +536,61 @@ export function buildEngineProjectionReportViewModel({
     displaySensitivities,
     displayPlateau,
     displayInsights,
+    methodology: buildEngineProjectionMethodologyItems({
+      scenario,
+      referenceMetrics,
+      macroPlan,
+      metrics,
+    }),
   };
+}
+
+
+function buildEngineProjectionMethodologyItems({
+  scenario = {},
+  referenceMetrics = {},
+  macroPlan = {},
+  metrics = {},
+} = {}) {
+  const tdee = Math.round(Number(referenceMetrics?.tdee || 0));
+  const calories = Math.round(Number(scenario?.calories || 0));
+  const balance = calories - tdee;
+  const weeklyChange = Number(metrics?.expectedWeeklyChange || 0);
+  const horizonWeeks = Number(referenceMetrics?.horizonWeeks || scenario?.horizonWeeks || 0);
+  const planType = formatGoalLabel(scenario?.goal) || 'Plan';
+  const balanceLabel = Math.abs(balance) < 5
+    ? 'near maintenance'
+    : balance < 0
+      ? `${Math.abs(balance)} kcal below TDEE`
+      : `${balance} kcal above TDEE`;
+  const weightDirection = Math.abs(weeklyChange) < 0.01
+    ? 'roughly stable weight'
+    : weeklyChange < 0
+      ? `${Math.abs(round(weeklyChange, 2))} kg/week average loss`
+      : `${round(weeklyChange, 2)} kg/week average gain`;
+
+  return [
+    {
+      title: 'Starting point',
+      body: `This ${planType.toLowerCase()} starts from ${referenceMetrics?.currentWeightKg ?? '—'} kg, a ${referenceMetrics?.targetWeightKg ?? '—'} kg target, and an estimated ${tdee || '—'} kcal TDEE from your profile and activity level.`,
+    },
+    {
+      title: 'Energy model',
+      body: `The simulator compares your ${calories || '—'} kcal target with TDEE, so this setup currently runs ${balanceLabel}. That energy balance is converted into the realistic weight path over ${horizonWeeks || 'the selected'} weeks.`,
+    },
+    {
+      title: 'Execution inputs',
+      body: `Consistency (${Math.round(Number(scenario?.consistency || 0))}%), calorie bias (${formatSignedNumber(Number(scenario?.calorieBias || 0))}%), and protein adherence (${Math.round(Number(scenario?.proteinAdherence || 0))}%) adjust how much of the plan is likely to show up on the scale.`,
+    },
+    {
+      title: 'Scenario bands',
+      body: `The realistic line uses the current setup. Best and worst cases vary execution, intake bias, protein support, and metabolic adaptation so you can see the range rather than a single false-precision number.`,
+    },
+    {
+      title: 'Macro support',
+      body: `Protein is modelled at ${macroPlan?.proteinPerKg ?? '—'} g/kg with a ${String(macroPlan?.proteinAdequacyLabel || 'baseline')} quality signal. The current path implies ${weightDirection}.`,
+    },
+  ];
 }
 
 export function buildEngineProjectionReportDocumentModel({
@@ -551,7 +607,9 @@ export function buildEngineProjectionReportDocumentModel({
 } = {}) {
   const reportViewModel = buildEngineProjectionReportViewModel({
     scenario,
+    referenceMetrics,
     macroPlan,
+    metrics,
     plateau,
     insights,
     sensitivities,
@@ -598,6 +656,12 @@ export function buildEngineProjectionReportDocumentModel({
         } g/kg`,
       },
     ],
+    methodology: buildEngineProjectionMethodologyItems({
+      scenario,
+      referenceMetrics,
+      macroPlan,
+      metrics,
+    }),
     referenceTiles: [
       {
         label: 'Current → target',

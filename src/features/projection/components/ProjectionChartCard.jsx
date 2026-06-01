@@ -14,8 +14,8 @@ import { appIcons } from '../../../components/ui/appIcons';
 
 import styles from './ProjectionChartCard.module.css';
 
-const CHART_MARGIN = { top: 4, right: 12, bottom: 4, left: -6 };
-const COMPACT_CHART_MARGIN = { top: 4, right: 8, bottom: 4, left: -8 };
+const CHART_MARGIN = { top: 4, right: 12, bottom: 4, left: 2 };
+const COMPACT_CHART_MARGIN = { top: 4, right: 8, bottom: 4, left: 0 };
 const CHART_SERIES = [
   { key: 'worstWeight', label: 'Worst case', color: 'var(--projection-chart-worst)' },
   { key: 'realisticWeight', label: 'Realistic', color: 'var(--projection-chart-realistic)' },
@@ -108,8 +108,8 @@ export default function ProjectionChartCard({
           xAxisTickFormatter={(value) => formatAxisTick(value, axisMode, scenario?.startDate)}
           xAxisHeight={axisMode === 'date' ? 34 : 28}
           xAxisTickMargin={8}
-          xAxisMinTickGap={axisMode === 'date' ? 18 : 12}
-          yAxisWidth={30}
+          xAxisMinTickGap={axisMode === 'date' ? (isMobileChart ? 2 : 8) : 4}
+          yAxisWidth={isMobileChart ? 36 : 34}
           tooltip={<ProjectionChartTooltip axisMode={axisMode} startDate={scenario?.startDate} />}
         >
           <ChartReferenceLine value={first?.targetWeight} color="var(--projection-chart-target)" strokeDasharray="5 5" />
@@ -225,7 +225,7 @@ function buildChartData(points = []) {
   }));
 }
 
-function buildXAxisTicks(points = [], { axisMode = 'week', compact = false } = {}) {
+function buildXAxisTicks(points = [], { compact = false } = {}) {
   const weeks = points
     .map((point) => Number(point?.week))
     .filter((week) => Number.isFinite(week));
@@ -233,29 +233,19 @@ function buildXAxisTicks(points = [], { axisMode = 'week', compact = false } = {
 
   if (maxWeek <= 0) return [0];
 
-  if (compact && axisMode === 'date') {
-    return uniqueSortedTicks([0, Math.round(maxWeek / 2), maxWeek]);
-  }
-
-  if (compact) {
-    const step = maxWeek <= 12 ? 4 : maxWeek <= 24 ? 6 : maxWeek <= 36 ? 9 : 13;
-    return buildSteppedTicks(maxWeek, step);
-  }
-
-  const step = maxWeek <= 8 ? 2 : maxWeek <= 14 ? 3 : maxWeek <= 28 ? 6 : 13;
-  return buildSteppedTicks(maxWeek, step);
+  const targetTickCount = compact ? 7 : maxWeek <= 14 ? 8 : maxWeek <= 28 ? 10 : 12;
+  return buildEvenTicks(maxWeek, targetTickCount);
 }
 
-function buildSteppedTicks(maxWeek, step) {
-  const tickWeeks = [];
-  for (let week = 0; week <= maxWeek; week += step) {
-    tickWeeks.push(week);
-  }
-  if (!tickWeeks.includes(maxWeek)) {
-    tickWeeks.push(maxWeek);
+function buildEvenTicks(maxWeek, targetTickCount) {
+  const safeTarget = Math.max(2, Math.min(Number(targetTickCount) || 7, maxWeek + 1));
+  const rawTicks = [];
+
+  for (let index = 0; index < safeTarget; index += 1) {
+    rawTicks.push(Math.round((maxWeek * index) / (safeTarget - 1)));
   }
 
-  return uniqueSortedTicks(tickWeeks);
+  return uniqueSortedTicks([0, ...rawTicks, maxWeek]);
 }
 
 function uniqueSortedTicks(ticks) {

@@ -2580,3 +2580,22 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Simulator Projection chart presentation and shared food detail popup containment only.
 - No projection math, report calculations, configuration behavior, Firebase/auth, Profile behavior, food logging logic, billing, ads, analytics, routing, or persistence behavior changed.
+
+## SIMULATOR-DESIGN-12 — projection axis density and report quality pass
+**Date:** 2026-05-31
+**Type:** simulator chart/report polish
+
+### Changed
+- Increased Projection chart x-axis density so compact/mobile chart labels target at least seven ticks when the horizon allows it, while larger viewports can show more.
+- Slightly widened the chart y-axis space so mobile axis labels are less likely to clip at the card edge.
+- Added a Methodology section to the detailed Projection report explaining the starting point, energy model, execution inputs, scenario bands, and macro support behind the projection.
+- Added the same methodology content to the printable/PDF report output.
+- Softened the detailed report header copy so the report reads less like a raw technical dump and more like a user-facing explanation.
+
+### Why
+- The previous x-axis grouping was too aggressive on mobile/date mode and made the chart feel under-labelled.
+- The detailed report needed to explain how the projection was produced, including basic parameters and assumptions, instead of only listing outputs.
+
+### Scope
+- Simulator chart axis display and Projection report presentation only.
+- No projection formulas, scenario calculations, report export mechanics, Firebase/auth, Profile behavior, food logging, billing, ads, analytics, routing, or persistence behavior changed.

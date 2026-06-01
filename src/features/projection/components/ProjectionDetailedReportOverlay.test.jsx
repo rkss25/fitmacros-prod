@@ -58,6 +58,7 @@ describe('ProjectionDetailedReportOverlay', () => {
 
     expect(screen.getByRole('dialog', { name: /projection report/i })).toBeInTheDocument();
     expect(screen.getAllByText('Projection').length).toBeGreaterThan(0);
+    expect(screen.getByText('Methodology')).toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText('Close projection report'));
 

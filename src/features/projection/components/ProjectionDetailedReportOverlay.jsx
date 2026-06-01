@@ -24,14 +24,20 @@ export default function ProjectionDetailedReportOverlay({
   plateau,
   targetDatePlan,
 }) {
-  const { displaySensitivities, displayPlateau, displayInsights } =
-    buildEngineProjectionReportViewModel({
-      scenario,
-      macroPlan,
-      plateau,
-      insights,
-      sensitivities,
-    });
+  const {
+    displaySensitivities,
+    displayPlateau,
+    displayInsights,
+    methodology,
+  } = buildEngineProjectionReportViewModel({
+    scenario,
+    referenceMetrics,
+    macroPlan,
+    metrics,
+    plateau,
+    insights,
+    sensitivities,
+  });
 
   return (
     <DialogOverlay
@@ -52,8 +58,8 @@ export default function ProjectionDetailedReportOverlay({
               <div className={styles.overlayEyebrow}>Projection report</div>
               <div className={styles.overlayTitle}>Detailed simulator readout</div>
               <div className={styles.overlayDescription}>
-                Projection curve, coach insights, sensitivities, plateau logic,
-                and weekly checkpoints in one compact surface.
+                A plain-English read of the projection, the assumptions behind it,
+                and the levers that can change the path.
               </div>
             </div>
 
@@ -98,6 +104,19 @@ export default function ProjectionDetailedReportOverlay({
                 referenceMetrics={referenceMetrics}
                 metrics={metrics}
               />
+            </section>
+
+            <section className={styles.reportSection}>
+              <CompactSectionHeader
+                title="Methodology"
+                description="The basic inputs and assumptions used to build this projection."
+              />
+
+              <div className={styles.methodologyGrid}>
+                {methodology.map((item) => (
+                  <MethodologyCard key={item.title} {...item} />
+                ))}
+              </div>
             </section>
 
             <section className={styles.reportSection}>
@@ -219,6 +238,15 @@ function CompactSectionHeader({ title, description }) {
     <div className={styles.sectionHeader}>
       <div className={styles.sectionTitle}>{title}</div>
       <div className={styles.sectionDescription}>{description}</div>
+    </div>
+  );
+}
+
+function MethodologyCard({ title, body }) {
+  return (
+    <div className={styles.methodologyCard}>
+      <div className={styles.methodologyTitle}>{title}</div>
+      <div className={styles.methodologyBody}>{body}</div>
     </div>
   );
 }

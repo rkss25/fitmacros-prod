@@ -425,6 +425,8 @@ describe('engine projection deterministic setup', () => {
       label: 'Weekly change',
       value: '-0.42 kg/wk',
     });
+    expect(result.methodology.length).toBeGreaterThanOrEqual(4);
+    expect(result.methodology[0].title).toBe('Starting point');
     expect(result.feasibility.plateau.reasons[0]).toContain(
       'Protein adherence is low enough to weaken recovery'
     );

@@ -164,6 +164,21 @@ export function exportProjectionReportToPdf({
           </div>
 
           <div class="section">
+            <div class="section-title">Methodology</div>
+            <div class="section-desc">How the simulator turns your setup into the projection path.</div>
+            <div class="list">
+              ${documentModel.methodology
+                .map(
+                  (item) =>
+                    `<div class="item"><strong>${escapeHtml(
+                      item.title
+                    )}:</strong> ${escapeHtml(item.body)}</div>`
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="section">
             <div class="section-title">Reference setup</div>
             <div class="section-desc">Current body context and intake assumptions used by the simulator.</div>
             <div class="grid">
