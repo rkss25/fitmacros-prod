@@ -686,11 +686,12 @@ describe('engine projection deterministic setup', () => {
       }),
     });
 
-    expect(sensitivities).toHaveLength(4);
+    expect(sensitivities).toHaveLength(5);
     expect(sensitivities[0]).toMatchObject({ id: 'plus-100', label: '+100 kcal' });
     expect(sensitivities[1]).toMatchObject({ id: 'minus-100', label: '−100 kcal' });
     expect(sensitivities[2]).toMatchObject({ id: 'plus-10-consistency' });
-    expect(sensitivities[3]).toMatchObject({ id: 'bias-correction' });
+    expect(sensitivities[3]).toMatchObject({ id: 'plus-10-protein-adherence' });
+    expect(sensitivities[4]).toMatchObject({ id: 'bias-correction' });
   });
 
 

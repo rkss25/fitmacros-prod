@@ -802,6 +802,7 @@ export function buildEngineProjectionInsights({
       weeklyChange: realisticTrack.averageWeeklyChange,
       consistency: realisticTrack.effectiveConsistency,
       calorieBias: inputs.calorieBias,
+      proteinAdherence: inputs.proteinAdherence,
     }),
   });
 
@@ -1183,6 +1184,7 @@ export function getEngineProjectionScenarioRead({
   weeklyChange,
   consistency,
   calorieBias,
+  proteinAdherence,
 }) {
   const magnitude = Math.abs(weeklyChange);
   const consistencyText =
@@ -1198,32 +1200,41 @@ export function getEngineProjectionScenarioRead({
       : calorieBias < -3
       ? 'with an undereating bias'
       : 'with neutral intake drift';
+  const proteinAdherenceRatio = Number.isFinite(Number(proteinAdherence))
+    ? Number(proteinAdherence)
+    : 0.88;
+  const proteinAdherenceText =
+    proteinAdherenceRatio >= 0.9
+      ? 'Protein execution is supportive.'
+      : proteinAdherenceRatio >= 0.75
+      ? 'Protein execution is workable but still worth watching.'
+      : 'Protein execution is a weak point and can reduce recovery quality.';
 
   if (goal === 'maintain') {
-    return `This looks like a maintenance path with ${consistencyText} ${biasText}. The setup is mostly about keeping intake steady and watching for drift rather than chasing speed.`;
+    return `This looks like a maintenance path with ${consistencyText} ${biasText}. The setup is mostly about keeping intake steady and watching for drift rather than chasing speed. ${proteinAdherenceText}`;
   }
 
   if (goal === 'cut') {
     if (magnitude < 0.2) {
-      return `This is a light cut with ${consistencyText} ${biasText}. It should feel manageable, but the scale may move slowly enough that patience matters.`;
+      return `This is a light cut with ${consistencyText} ${biasText}. It should feel manageable, but the scale may move slowly enough that patience matters. ${proteinAdherenceText}`;
     }
 
     if (magnitude < 0.5) {
-      return `This is a balanced cut with ${consistencyText} ${biasText}. It gives the plan enough pressure to move while still leaving room for recovery.`;
+      return `This is a balanced cut with ${consistencyText} ${biasText}. It gives the plan enough pressure to move while still leaving room for recovery. ${proteinAdherenceText}`;
     }
 
-    return `This is an aggressive cut with ${consistencyText} ${biasText}. It can move quickly, but the margin for low recovery or missed days is smaller.`;
+    return `This is an aggressive cut with ${consistencyText} ${biasText}. It can move quickly, but the margin for low recovery or missed days is smaller. ${proteinAdherenceText}`;
   }
 
   if (magnitude < 0.15) {
-    return `This is a lean-gain path with ${consistencyText} ${biasText}. It favours control and cleaner weight gain over speed.`;
+    return `This is a lean-gain path with ${consistencyText} ${biasText}. It favours control and cleaner weight gain over speed. ${proteinAdherenceText}`;
   }
 
   if (magnitude < 0.3) {
-    return `This is a controlled gain with ${consistencyText} ${biasText}. It is assertive enough to progress without pushing the surplus too hard.`;
+    return `This is a controlled gain with ${consistencyText} ${biasText}. It is assertive enough to progress without pushing the surplus too hard. ${proteinAdherenceText}`;
   }
 
-  return `This is a fast gain path with ${consistencyText} ${biasText}. It may reach the scale target sooner, but the risk of gaining faster than intended is higher.`;
+  return `This is a fast gain path with ${consistencyText} ${biasText}. It may reach the scale target sooner, but the risk of gaining faster than intended is higher. ${proteinAdherenceText}`;
 }
 
 export function describeEngineProjectionTimelineImpact({ base, variant }) {
@@ -1549,6 +1560,17 @@ export function buildEngineProjectionSensitivityAnalysis({
     adaptationMultiplier: 1,
   });
 
+  const plusProteinAdherence = trackBuilder({
+    ...inputs,
+    baseTdee,
+    macroPlan,
+    proteinAdherence: Math.min(1, inputs.proteinAdherence + 0.1),
+    consistencyShift: 0,
+    biasShift: 0,
+    proteinAdherenceShift: 0,
+    adaptationMultiplier: 0.98,
+  });
+
   return [
     {
       id: 'plus-100',
@@ -1587,6 +1609,16 @@ export function buildEngineProjectionSensitivityAnalysis({
       }),
       detail:
         'Often improves outcomes more safely than forcing a harsher intake.',
+    },
+    {
+      id: 'plus-10-protein-adherence',
+      label: '+10% protein adherence',
+      impact: describeEngineProjectionTimelineImpact({
+        base: realisticTrack,
+        variant: plusProteinAdherence,
+      }),
+      detail:
+        'Improves the quality of the projection by supporting recovery, lean-mass retention, and scale reliability.',
     },
     {
       id: 'bias-correction',

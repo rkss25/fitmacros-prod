@@ -207,6 +207,24 @@ export function exportProjectionReportToPdf({
     </html>
   `;
 
+  const printWindow = window.open('', '_blank');
+
+  if (printWindow) {
+    printWindow.document.open();
+    printWindow.document.write(html);
+    printWindow.document.close();
+
+    window.setTimeout(() => {
+      try {
+        printWindow.focus();
+        printWindow.print();
+      } catch {
+        // Browser print support can vary, especially on mobile Safari.
+      }
+    }, 250);
+    return;
+  }
+
   const iframe = document.createElement('iframe');
   iframe.setAttribute('title', title);
   iframe.style.position = 'fixed';
@@ -218,20 +236,6 @@ export function exportProjectionReportToPdf({
   iframe.style.opacity = '0';
   iframe.style.pointerEvents = 'none';
 
-  document.body.appendChild(iframe);
-
-  const iframeDocument =
-    iframe.contentDocument || iframe.contentWindow?.document || null;
-
-  if (!iframeDocument) {
-    document.body.removeChild(iframe);
-    return;
-  }
-
-  iframeDocument.open();
-  iframeDocument.write(html);
-  iframeDocument.close();
-
   const cleanup = () => {
     window.setTimeout(() => {
       if (iframe.parentNode) {
@@ -240,25 +244,36 @@ export function exportProjectionReportToPdf({
     }, 1000);
   };
 
-  const handleLoad = () => {
-    const printWindow = iframe.contentWindow;
-    if (!printWindow) {
+  iframe.onload = () => {
+    const printFrame = iframe.contentWindow;
+    if (!printFrame) {
       cleanup();
       return;
     }
 
-    printWindow.focus();
-
     window.setTimeout(() => {
       try {
-        printWindow.print();
+        printFrame.focus();
+        printFrame.print();
       } finally {
         cleanup();
       }
     }, 250);
   };
 
-  iframe.onload = handleLoad;
+  document.body.appendChild(iframe);
+
+  const iframeDocument =
+    iframe.contentDocument || iframe.contentWindow?.document || null;
+
+  if (!iframeDocument) {
+    cleanup();
+    return;
+  }
+
+  iframeDocument.open();
+  iframeDocument.write(html);
+  iframeDocument.close();
 }
 
 function renderSection({ title, description, items }) {

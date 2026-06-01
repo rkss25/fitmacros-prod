@@ -1,13 +1,10 @@
 import { useRef } from 'react';
 
-import { appIcons } from '../../../components/ui/appIcons';
-
 import { buildEngineProjectionReportViewModel } from '../../../core/engine/indexPublic';
 
 import DialogOverlay from '../../../components/ui/overlays/DialogOverlay';
 import Card from '../../../components/ui/Card';
 import DragScrollRegion from '../../../components/ui/DragScrollRegion';
-import IconButton from '../../../components/ui/IconButton';
 import ProjectionChartCard from './ProjectionChartCard';
 import ProjectionReportPdfButton from './ProjectionReportPdfButton';
 import styles from './ProjectionDetailedReportOverlay.module.css';
@@ -130,6 +127,7 @@ export default function ProjectionDetailedReportOverlay({
     >
       <Card className={styles.overlayCard} padding="0">
         <div className={styles.dragHandleWrap}
+          data-testid="projection-report-drag-handle"
           role="presentation"
           onPointerDown={handleDragStart}
           onPointerMove={handleDragMove}
@@ -139,34 +137,12 @@ export default function ProjectionDetailedReportOverlay({
           <span className={styles.dragHandle} />
         </div>
 
-        <header className={styles.overlayHeader}>
-          <div className={styles.overlayHeaderCopy}>
-            <div className={styles.overlayTitle}>Projection report</div>
-            <div className={styles.overlayDescription}>
-              Projection path, methodology, and coaching notes.
-            </div>
-          </div>
-
-          <div className={styles.overlayHeaderActions}>
-            <ProjectionReportPdfButton {...pdfPayload} iconOnly />
-
-            <IconButton
-              icon={appIcons.projection.close}
-              onClick={onClose}
-              title="Close projection report"
-              aria-label="Close projection report"
-              size={17}
-              strokeWidth={2.2}
-              variant="subtle"
-              surface="hover"
-              highlight="hover"
-              highlightSurface="none"
-              className={styles.closeButton}
-            />
-          </div>
-        </header>
-
         <div className={styles.overlayContent}>
+          <div className={styles.reportTopBar}>
+            <div className={styles.overlayTitle}>Projection report</div>
+            <ProjectionReportPdfButton {...pdfPayload} iconOnly />
+          </div>
+
           <section className={styles.reportSection}>
             <ProjectionChartCard
               chart={chart}

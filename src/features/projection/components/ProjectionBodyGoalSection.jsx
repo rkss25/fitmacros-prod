@@ -69,7 +69,7 @@ export default function ProjectionBodyGoalSection({
             min="100"
             max="260"
             value={scenario.heightCm}
-            onChange={(event) => onUpdateField('heightCm', Number(event.target.value))}
+            onChange={(event) => onUpdateField('heightCm', parseOptionalNumber(event.target.value))}
           />
         </FormFieldCard>
 
@@ -81,7 +81,7 @@ export default function ProjectionBodyGoalSection({
             max="400"
             step="0.1"
             value={scenario.currentWeightKg}
-            onChange={(event) => onUpdateField('currentWeightKg', Number(event.target.value))}
+            onChange={(event) => onUpdateField('currentWeightKg', parseOptionalNumber(event.target.value))}
           />
         </FormFieldCard>
 
@@ -122,6 +122,10 @@ function ReadOnlyValue({ value }) {
       tabIndex={-1}
     />
   );
+}
+
+function parseOptionalNumber(value) {
+  return value === '' ? '' : Number(value);
 }
 
 function getTodayDateIso() {

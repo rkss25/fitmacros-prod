@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { getTodayKey } from '../../lib/utils/date';
+import { calculateCaloriesFromMacros } from '../../domain/macros';
 
 import {
   buildEngineProjectionAdaptiveScenarioState,
@@ -51,8 +52,44 @@ export default function useProjectionScenarioController({ savedProfile, historyD
     ]
   );
 
+
   const updateField = (key, value) => {
-    setScenario((previous) => buildEngineProjectionScenarioFieldUpdate({ previousScenario: previous, key, value }));
+    setScenario((previous) => {
+      const fieldUpdatedScenario = buildEngineProjectionScenarioFieldUpdate({
+        previousScenario: previous,
+        key,
+        value,
+      });
+
+      if (!shouldRefreshTargetsForProfileField(key, value)) {
+        return fieldUpdatedScenario;
+      }
+
+      const refreshedScenario = buildProjectionScenarioState({
+        profile: {
+          dateOfBirth: fieldUpdatedScenario.birthDate,
+          sex: fieldUpdatedScenario.sex,
+          heightCm: fieldUpdatedScenario.heightCm,
+          currentWeightKg: fieldUpdatedScenario.currentWeightKg,
+          targetWeightKg: fieldUpdatedScenario.targetWeightKg,
+          activityLevel: fieldUpdatedScenario.activityLevel,
+          goal: fieldUpdatedScenario.goal,
+        },
+        target: null,
+      });
+
+      const nextMacroInputs = buildRefreshedMacroInputs({
+        previousScenario: fieldUpdatedScenario,
+        refreshedScenario,
+      });
+
+      return {
+        ...fieldUpdatedScenario,
+        age: refreshedScenario.age,
+        calories: refreshedScenario.calories,
+        ...nextMacroInputs,
+      };
+    });
   };
 
   const toggleMacroMode = (nextMode) => {
@@ -86,5 +123,64 @@ export default function useProjectionScenarioController({ savedProfile, historyD
     applyTargetDatePlan,
     adaptiveMacroRecommendation,
     simulation,
+  };
+}
+
+
+const PROFILE_TARGET_REFRESH_FIELDS = new Set([
+  'birthDate',
+  'sex',
+  'heightCm',
+  'currentWeightKg',
+  'targetWeightKg',
+  'activityLevel',
+  'goal',
+]);
+
+function shouldRefreshTargetsForProfileField(key, value) {
+  if (!PROFILE_TARGET_REFRESH_FIELDS.has(key)) {
+    return false;
+  }
+
+  if (value === '') {
+    return false;
+  }
+
+  if (['heightCm', 'currentWeightKg', 'targetWeightKg'].includes(key)) {
+    return Number.isFinite(Number(value));
+  }
+
+  return true;
+}
+
+function buildRefreshedMacroInputs({ previousScenario, refreshedScenario }) {
+  if (previousScenario?.macroMode !== 'percent') {
+    return {
+      proteinInput: refreshedScenario.proteinInput,
+      carbsInput: refreshedScenario.carbsInput,
+      fatInput: refreshedScenario.fatInput,
+    };
+  }
+
+  const calories = Number(refreshedScenario.calories || 0);
+  const macroCalories = calculateCaloriesFromMacros({
+    proteinG: refreshedScenario.proteinInput,
+    carbsG: refreshedScenario.carbsInput,
+    fatG: refreshedScenario.fatInput,
+  });
+  const denominator = macroCalories > 0 ? macroCalories : calories;
+
+  if (!denominator) {
+    return {
+      proteinInput: previousScenario.proteinInput,
+      carbsInput: previousScenario.carbsInput,
+      fatInput: previousScenario.fatInput,
+    };
+  }
+
+  return {
+    proteinInput: Math.round((Number(refreshedScenario.proteinInput || 0) * 4 * 100) / denominator),
+    carbsInput: Math.round((Number(refreshedScenario.carbsInput || 0) * 4 * 100) / denominator),
+    fatInput: Math.round((Number(refreshedScenario.fatInput || 0) * 9 * 100) / denominator),
   };
 }

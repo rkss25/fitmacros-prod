@@ -56,7 +56,7 @@ export default function ProjectionMacroSection({
               max="400"
               step="0.1"
               value={scenario.targetWeightKg}
-              onChange={(event) => onUpdateField('targetWeightKg', Number(event.target.value))}
+              onChange={(event) => onUpdateField('targetWeightKg', parseOptionalNumber(event.target.value))}
             />
           </FormFieldCard>
 
@@ -125,8 +125,12 @@ function MacroInputField({ label, value, min, max, step, onChange }) {
         max={max}
         step={step}
         value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
+        onChange={(event) => onChange(parseOptionalNumber(event.target.value))}
       />
     </FormFieldCard>
   );
+}
+
+function parseOptionalNumber(value) {
+  return value === '' ? '' : Number(value);
 }

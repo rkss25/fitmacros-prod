@@ -48,13 +48,13 @@ export default function ProjectionInputsPanel({
         />
 
         <div className={styles.actionsCard} aria-label="Configuration actions">
-          <p className={styles.actionsText}>Reset to your saved profile or optimize the targets for this scenario.</p>
+          <p className={styles.actionsText}>Reset to your saved profile or apply the adaptive target for this scenario.</p>
           <div className={styles.actionButtonGrid}>
             <Button variant="secondary" fullWidth onClick={onResetToProfile} className={styles.actionButton}>
               Reset
             </Button>
             <Button variant="secondary" fullWidth onClick={onApplyAdaptivePlan} className={styles.actionButton}>
-              Optimize
+              Adaptive
             </Button>
           </div>
         </div>

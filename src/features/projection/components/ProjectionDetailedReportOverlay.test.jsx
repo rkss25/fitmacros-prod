@@ -51,16 +51,27 @@ afterEach(() => {
 });
 
 describe('ProjectionDetailedReportOverlay', () => {
-  it('renders the shared close action without throwing and calls onClose', () => {
+  it('renders the composer-style report sheet without a close button', () => {
     const props = buildOverlayProps();
 
     render(<ProjectionDetailedReportOverlay {...props} />);
 
     expect(screen.getByRole('dialog', { name: /projection report/i })).toBeInTheDocument();
+    expect(screen.getByText('Projection report')).toBeInTheDocument();
     expect(screen.getAllByText('Projection').length).toBeGreaterThan(0);
     expect(screen.getByText('Methodology')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Close projection report')).not.toBeInTheDocument();
+  });
 
-    fireEvent.click(screen.getByLabelText('Close projection report'));
+  it('can be closed by dragging the handle down', () => {
+    const props = buildOverlayProps();
+
+    render(<ProjectionDetailedReportOverlay {...props} />);
+
+    const handle = screen.getByTestId('projection-report-drag-handle');
+    fireEvent.pointerDown(handle, { pointerId: 1, clientY: 100, pointerType: 'touch' });
+    fireEvent.pointerMove(handle, { pointerId: 1, clientY: 230, pointerType: 'touch' });
+    fireEvent.pointerUp(handle, { pointerId: 1, clientY: 230, pointerType: 'touch' });
 
     expect(props.onClose).toHaveBeenCalledTimes(1);
   });

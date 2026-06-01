@@ -1,4 +1,22 @@
 
+## SIMULATOR-DESIGN-14 — report sheet, live input, and adaptive wording fix
+
+**Date:** 2026-05-31
+**Type:** Focused Simulator/report behavior correction
+
+### Changed
+- Reworked the Projection report sheet closer to the composer display: drag handle, scrollable body, compact in-body report title, icon-only PDF action, and no close button.
+- Kept drag-down-to-close, backdrop close, and Escape close for report dismissal.
+- Hardened PDF export by opening a print document directly from the user action with an iframe fallback.
+- Made Simulator number inputs clearable while editing instead of immediately forcing blank values back to `0`.
+- Profile/goal changes now refresh recommended calories and macro targets immediately after BMR/TDEE recalculation, while leaving all target fields editable afterward.
+- Renamed the Configuration action from `Optimize` back to `Adaptive`.
+- Added clearer protein-adherence impact in the simulator readout, sensitivity section, plateau context, and methodology/report output.
+
+### Preserved
+- Projection formulas, chart data, report section order, configuration layout, Firebase/auth, Profile screen behavior, food logging, billing, ads, analytics, routing, and persistence behavior remain unchanged.
+
+
 
 ## SIMULATOR-DESIGN-13 — professional projection report sheet and wording polish
 
