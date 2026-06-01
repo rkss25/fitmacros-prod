@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { buildEngineProjectionReportViewModel } from '../../../core/engine/indexPublic';
 
@@ -31,6 +31,7 @@ export default function ProjectionDetailedReportOverlay({
   const dragStateRef = useRef(null);
   const weeklyScrollRef = useRef(null);
   const [dragOffset, setDragOffset] = useState(0);
+  const [weeklyScrollState, setWeeklyScrollState] = useState({ canScrollLeft: false, canScrollRight: false });
   const {
     displaySensitivities,
     displayPlateau,
@@ -112,6 +113,49 @@ export default function ProjectionDetailedReportOverlay({
     const distance = Math.max(160, Math.round(node.clientWidth * 0.72));
     node.scrollBy({ left: direction === 'left' ? -distance : distance, behavior: 'smooth' });
   }
+
+  const updateWeeklyScrollIndicators = useCallback(() => {
+    const node = weeklyScrollRef.current;
+    if (!node) {
+      setWeeklyScrollState((current) => (
+        current.canScrollLeft || current.canScrollRight
+          ? { canScrollLeft: false, canScrollRight: false }
+          : current
+      ));
+      return;
+    }
+
+    const maxScrollLeft = Math.max(0, node.scrollWidth - node.clientWidth);
+    const nextState = {
+      canScrollLeft: node.scrollLeft > 2,
+      canScrollRight: node.scrollLeft < maxScrollLeft - 2,
+    };
+    setWeeklyScrollState((current) => (
+      current.canScrollLeft === nextState.canScrollLeft && current.canScrollRight === nextState.canScrollRight
+        ? current
+        : nextState
+    ));
+  }, []);
+
+  useEffect(() => {
+    const node = weeklyScrollRef.current;
+    if (!node) return undefined;
+
+    const frame = window.requestAnimationFrame(updateWeeklyScrollIndicators);
+    node.addEventListener('scroll', updateWeeklyScrollIndicators, { passive: true });
+    window.addEventListener('resize', updateWeeklyScrollIndicators);
+    const resizeObserver = typeof ResizeObserver === 'function'
+      ? new ResizeObserver(updateWeeklyScrollIndicators)
+      : null;
+    resizeObserver?.observe(node);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      node.removeEventListener('scroll', updateWeeklyScrollIndicators);
+      window.removeEventListener('resize', updateWeeklyScrollIndicators);
+      resizeObserver?.disconnect();
+    };
+  }, [checkpoints, updateWeeklyScrollIndicators]);
 
   const pdfPayload = {
     scenario,
@@ -269,16 +313,18 @@ export default function ProjectionDetailedReportOverlay({
             />
 
             <div className={styles.weeklyScrollShell}>
-              <ScrollDownIndicator
-                direction="left"
-                className={[styles.weeklyScrollIndicator, styles.weeklyScrollIndicatorLeft].join(' ')}
-                onClick={() => scrollWeeklyPath('left')}
-                label="Previous weekly checkpoint"
-              />
+              {weeklyScrollState.canScrollLeft ? (
+                <ScrollDownIndicator
+                  direction="left"
+                  className={[styles.weeklyScrollIndicator, styles.weeklyScrollIndicatorLeft].join(' ')}
+                  onClick={() => scrollWeeklyPath('left')}
+                  label="Previous weekly checkpoint"
+                />
+              ) : null}
               <DragScrollRegion
                 className={styles.weeklyScrollWrap}
                 contentClassName={styles.weeklyScrollContent}
-                onRegionRef={(node) => { weeklyScrollRef.current = node; }}
+                onRegionRef={(node) => { weeklyScrollRef.current = node; if (node) updateWeeklyScrollIndicators(); }}
               >
                 {checkpoints.map((point) => (
                   <div key={point.week} className={styles.weeklyCarouselCard}>
@@ -300,12 +346,14 @@ export default function ProjectionDetailedReportOverlay({
                   </div>
                 ))}
               </DragScrollRegion>
-              <ScrollDownIndicator
-                direction="right"
-                className={[styles.weeklyScrollIndicator, styles.weeklyScrollIndicatorRight].join(' ')}
-                onClick={() => scrollWeeklyPath('right')}
-                label="Next weekly checkpoint"
-              />
+              {weeklyScrollState.canScrollRight ? (
+                <ScrollDownIndicator
+                  direction="right"
+                  className={[styles.weeklyScrollIndicator, styles.weeklyScrollIndicatorRight].join(' ')}
+                  onClick={() => scrollWeeklyPath('right')}
+                  label="Next weekly checkpoint"
+                />
+              ) : null}
             </div>
           </section>
         </div>

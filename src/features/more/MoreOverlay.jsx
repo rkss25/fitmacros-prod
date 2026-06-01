@@ -62,6 +62,7 @@ export default function MoreOverlay() {
   const [onboardingDisplayName, setOnboardingDisplayName] = useState('');
   const [dragOffset, setDragOffset] = useState(0);
   const [profilePhotoSrc, setProfilePhotoSrc] = useState('');
+  const [accentHiddenCounts, setAccentHiddenCounts] = useState({ left: 0, right: Math.max(0, accentOptions.length - 3) });
   const scrollBodyRef = useRef(null);
   const panelRef = useRef(null);
   const accentOptionsRef = useRef(null);
@@ -169,6 +170,28 @@ export default function MoreOverlay() {
     };
   }, [open, profileName, user?.uid]);
 
+  const updateAccentHiddenCounts = useCallback(() => {
+    const node = accentOptionsRef.current;
+    if (!node) {
+      setAccentHiddenCounts({ left: 0, right: Math.max(0, accentOptions.length - 3) });
+      return;
+    }
+
+    const optionWidth = Number.parseFloat(
+      window.getComputedStyle(node).getPropertyValue('--more-preference-option-size')
+    ) || 28;
+    const gap = Number.parseFloat(window.getComputedStyle(node).columnGap || window.getComputedStyle(node).gap) || 8;
+    const step = optionWidth + gap;
+    const left = Math.max(0, Math.round(node.scrollLeft / step));
+    const visibleCount = Math.max(1, Math.round((node.clientWidth + gap) / step));
+    const maxLeft = Math.max(0, accentOptions.length - visibleCount);
+    const clampedLeft = Math.min(left, maxLeft);
+    setAccentHiddenCounts({
+      left: clampedLeft,
+      right: Math.max(0, accentOptions.length - visibleCount - clampedLeft),
+    });
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const node = accentOptionsRef.current;
@@ -179,8 +202,22 @@ export default function MoreOverlay() {
       window.getComputedStyle(node).getPropertyValue('--more-preference-option-size')
     ) || 28;
     const gap = Number.parseFloat(window.getComputedStyle(node).columnGap || window.getComputedStyle(node).gap) || 8;
-    node.scrollLeft = startIndex * (optionWidth + gap);
-  }, [accent, open]);
+    node.scrollTo({ left: startIndex * (optionWidth + gap), behavior: 'smooth' });
+    const frame = window.requestAnimationFrame(updateAccentHiddenCounts);
+    node.addEventListener('scroll', updateAccentHiddenCounts, { passive: true });
+    window.addEventListener('resize', updateAccentHiddenCounts);
+    const resizeObserver = typeof ResizeObserver === 'function'
+      ? new ResizeObserver(updateAccentHiddenCounts)
+      : null;
+    resizeObserver?.observe(node);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      node.removeEventListener('scroll', updateAccentHiddenCounts);
+      window.removeEventListener('resize', updateAccentHiddenCounts);
+      resizeObserver?.disconnect();
+    };
+  }, [accent, open, updateAccentHiddenCounts]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -297,6 +334,20 @@ export default function MoreOverlay() {
     setDragOffset(0);
   }
 
+
+
+  function handleAccentWheel(event) {
+    const node = accentOptionsRef.current;
+    if (!node) return;
+    const maxScrollLeft = Math.max(0, node.scrollWidth - node.clientWidth);
+    if (maxScrollLeft <= 2) return;
+
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    if (!delta) return;
+
+    event.preventDefault();
+    node.scrollBy({ left: delta, behavior: 'smooth' });
+  }
 
   function handleAccentDragStart(event) {
     if (event.button !== undefined && event.button !== 0) return;
@@ -423,39 +474,48 @@ export default function MoreOverlay() {
                 );
               })}
             </PreferenceMenuRow>
-            <PreferenceMenuRow
-              icon={<appIcons.more.accent {...rowIconProps} />}
-              label="Accent"
-              valueRef={accentOptionsRef}
-              controlsClassName={styles.accentControls}
-              controlsProps={{
-                onPointerDown: handleAccentDragStart,
-                onPointerMove: handleAccentDragMove,
-                onPointerUp: handleAccentDragEnd,
-                onPointerCancel: handleAccentDragEnd,
-              }}
-            >
-              {accentOptions.map((option) => {
-                const selected = accent === option.key;
+            <div className={styles.preferenceMenuRow}>
+              <span className={styles.iconWrap} aria-hidden="true"><appIcons.more.accent {...rowIconProps} /></span>
+              <span className={styles.preferenceMenuLabel}>Accent</span>
+              <div className={styles.accentRailShell} aria-label="Accent color options">
+                {accentHiddenCounts.left > 0 ? (
+                  <span className={styles.accentHiddenCount} aria-hidden="true">{accentHiddenCounts.left}+</span>
+                ) : null}
+                <div
+                  ref={accentOptionsRef}
+                  className={[styles.preferenceControls, styles.accentControls].filter(Boolean).join(' ')}
+                  onPointerDown={handleAccentDragStart}
+                  onPointerMove={handleAccentDragMove}
+                  onPointerUp={handleAccentDragEnd}
+                  onPointerCancel={handleAccentDragEnd}
+                  onWheel={handleAccentWheel}
+                >
+                  {accentOptions.map((option) => {
+                    const selected = accent === option.key;
 
-                return (
-                  <button
-                    key={option.key}
-                    type="button"
-                    className={styles.accentOption}
-                    data-accent-option={option.key}
-                    data-selected={selected ? 'true' : 'false'}
-                    aria-pressed={selected}
-                    aria-label={`${option.label} accent`}
-                    title={`${option.label} accent`}
-                    onClick={() => setAccent(option.key)}
-                    data-no-press="true"
-                  >
-                    <span className={styles.accentSwatch} aria-hidden="true" />
-                  </button>
-                );
-              })}
-            </PreferenceMenuRow>
+                    return (
+                      <button
+                        key={option.key}
+                        type="button"
+                        className={styles.accentOption}
+                        data-accent-option={option.key}
+                        data-selected={selected ? 'true' : 'false'}
+                        aria-pressed={selected}
+                        aria-label={`${option.label} accent`}
+                        title={`${option.label} accent`}
+                        onClick={() => setAccent(option.key)}
+                        data-no-press="true"
+                      >
+                        <span className={styles.accentSwatch} aria-hidden="true" />
+                      </button>
+                    );
+                  })}
+                </div>
+                {accentHiddenCounts.right > 0 ? (
+                  <span className={styles.accentHiddenCount} aria-hidden="true">+{accentHiddenCounts.right}</span>
+                ) : null}
+              </div>
+            </div>
             <MenuRow icon={<appIcons.more.signOut {...rowIconProps} />} label="Sign out" onClick={handleSignOut} danger />
           </div>
         </div>

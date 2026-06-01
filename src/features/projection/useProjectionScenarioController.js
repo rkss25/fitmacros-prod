@@ -4,11 +4,7 @@ import { getTodayKey } from '../../lib/utils/date';
 import { calculateCaloriesFromMacros } from '../../domain/macros';
 
 import {
-  buildEngineProjectionAdaptiveScenarioState,
-  buildEngineProjectionAppliedMacroPlan,
-  buildEngineProjectionMacroModeState,
   buildEngineProjectionScenarioFieldUpdate,
-  buildEngineProjectionTargetDateScenarioState,
 } from '../../core/engine/indexPublic';
 import {
   buildProjectionScenarioState,
@@ -21,6 +17,8 @@ export default function useProjectionScenarioController({ savedProfile, historyD
       ...buildProjectionScenarioState({ profile: savedProfile, target: null }),
       birthDate: savedProfile?.dateOfBirth || '',
       startDate: getTodayKey(),
+      macroMode: 'grams',
+      planningMode: 'horizon',
     }),
     [savedProfile]
   );
@@ -43,22 +41,6 @@ export default function useProjectionScenarioController({ savedProfile, historyD
     [projectionScenario, historyDays]
   );
 
-  const adaptiveMacroRecommendation = useMemo(
-    () => buildEngineProjectionAppliedMacroPlan({
-      goal: projectionScenario.goal,
-      calories: simulation.adaptiveRecommendation.recommendedCalories,
-      currentWeightKg: projectionScenario.currentWeightKg,
-      suggestedMacros: simulation.adaptiveRecommendation.suggestedMacros,
-    }),
-    [
-      simulation.adaptiveRecommendation.recommendedCalories,
-      simulation.adaptiveRecommendation.suggestedMacros,
-      projectionScenario.currentWeightKg,
-      projectionScenario.goal,
-    ]
-  );
-
-
   const updateField = (key, value) => {
     setScenario((previous) => {
       const fieldUpdatedScenario = buildEngineProjectionScenarioFieldUpdate({
@@ -66,7 +48,7 @@ export default function useProjectionScenarioController({ savedProfile, historyD
         key,
         value,
       });
-      const directionAlignedScenario = alignScenarioGoalWithWeights(fieldUpdatedScenario);
+      const directionAlignedScenario = enforceSimulatorDefaults(alignScenarioGoalWithWeights(fieldUpdatedScenario));
 
       if (!shouldRefreshTargetsForProfileField(key, value)) {
         return directionAlignedScenario;
@@ -90,32 +72,13 @@ export default function useProjectionScenarioController({ savedProfile, historyD
         refreshedScenario,
       });
 
-      return {
+      return enforceSimulatorDefaults({
         ...directionAlignedScenario,
         age: refreshedScenario.age,
         calories: refreshedScenario.calories,
         ...nextMacroInputs,
-      };
+      });
     });
-  };
-
-  const toggleMacroMode = (nextMode) => {
-    setScenario((previous) => buildEngineProjectionMacroModeState({ previousScenario: previous, nextMode, macroPlan: simulation.macroPlan }));
-  };
-
-  const applyAdaptivePlan = () => {
-    setScenario((previous) => buildEngineProjectionAdaptiveScenarioState({
-      previousScenario: previous,
-      adaptiveRecommendation: simulation.adaptiveRecommendation,
-      adaptiveMacroRecommendation,
-    }));
-  };
-
-  const applyTargetDatePlan = () => {
-    setScenario((previous) => buildEngineProjectionTargetDateScenarioState({
-      previousScenario: previous,
-      targetDatePlan: simulation.targetDatePlan,
-    }));
   };
 
   return {
@@ -127,10 +90,6 @@ export default function useProjectionScenarioController({ savedProfile, historyD
     showDetailedReport,
     setShowDetailedReport,
     updateField,
-    toggleMacroMode,
-    applyAdaptivePlan,
-    applyTargetDatePlan,
-    adaptiveMacroRecommendation,
     simulation,
   };
 }
@@ -161,35 +120,20 @@ function shouldRefreshTargetsForProfileField(key, value) {
   return true;
 }
 
-function buildRefreshedMacroInputs({ previousScenario, refreshedScenario }) {
-  if (previousScenario?.macroMode !== 'percent') {
-    return {
-      proteinInput: refreshedScenario.proteinInput,
-      carbsInput: refreshedScenario.carbsInput,
-      fatInput: refreshedScenario.fatInput,
-    };
-  }
-
-  const calories = Number(refreshedScenario.calories || 0);
-  const macroCalories = calculateCaloriesFromMacros({
-    proteinG: refreshedScenario.proteinInput,
-    carbsG: refreshedScenario.carbsInput,
-    fatG: refreshedScenario.fatInput,
-  });
-  const denominator = macroCalories > 0 ? macroCalories : calories;
-
-  if (!denominator) {
-    return {
-      proteinInput: previousScenario.proteinInput,
-      carbsInput: previousScenario.carbsInput,
-      fatInput: previousScenario.fatInput,
-    };
-  }
-
+function buildRefreshedMacroInputs({ refreshedScenario }) {
   return {
-    proteinInput: Math.round((Number(refreshedScenario.proteinInput || 0) * 4 * 100) / denominator),
-    carbsInput: Math.round((Number(refreshedScenario.carbsInput || 0) * 4 * 100) / denominator),
-    fatInput: Math.round((Number(refreshedScenario.fatInput || 0) * 9 * 100) / denominator),
+    proteinInput: refreshedScenario.proteinInput,
+    carbsInput: refreshedScenario.carbsInput,
+    fatInput: refreshedScenario.fatInput,
+  };
+}
+
+
+function enforceSimulatorDefaults(scenario = {}) {
+  return {
+    ...scenario,
+    macroMode: 'grams',
+    planningMode: 'horizon',
   };
 }
 
@@ -225,29 +169,20 @@ export function validateProjectionTargets(scenario = {}) {
     errors.push('Calories should be a realistic daily target between 900 and 6000 kcal.');
   }
 
-  if (scenario.macroMode === 'percent') {
-    const totalPct = protein + carbs + fat;
-    if (![protein, carbs, fat].every((value) => Number.isFinite(value) && value >= 0 && value <= 100)) {
-      errors.push('Macro split percentages should be between 0% and 100%.');
-    } else if (Math.abs(totalPct - 100) > 1) {
-      errors.push(`Macro split should add up to 100%. Current split is ${Math.round(totalPct)}%.`);
-    }
-  } else {
-    if (![protein, carbs, fat].every((value) => Number.isFinite(value) && value >= 0)) {
-      errors.push('Protein, carbs, and fat should be zero or higher.');
-    }
+  if (![protein, carbs, fat].every((value) => Number.isFinite(value) && value >= 0)) {
+    errors.push('Protein, carbs, and fat should be zero or higher.');
+  }
 
-    if (Number.isFinite(weight) && weight > 0) {
-      if (protein > weight * 4) errors.push('Protein is unusually high for this body weight.');
-      if (carbs > weight * 10) errors.push('Carbs are unusually high for this body weight.');
-      if (fat > weight * 3) errors.push('Fat is unusually high for this body weight.');
-    }
+  if (Number.isFinite(weight) && weight > 0) {
+    if (protein > weight * 4) errors.push('Protein is unusually high for this body weight.');
+    if (carbs > weight * 10) errors.push('Carbs are unusually high for this body weight.');
+    if (fat > weight * 3) errors.push('Fat is unusually high for this body weight.');
+  }
 
-    const macroCalories = calculateCaloriesFromMacros({ proteinG: protein, carbsG: carbs, fatG: fat });
-    const tolerance = Math.max(150, calories * 0.12);
-    if (Number.isFinite(calories) && Number.isFinite(macroCalories) && macroCalories > 0 && Math.abs(macroCalories - calories) > tolerance) {
-      errors.push(`Macros equal about ${Math.round(macroCalories)} kcal, which does not match the ${Math.round(calories)} kcal target.`);
-    }
+  const macroCalories = calculateCaloriesFromMacros({ proteinG: protein, carbsG: carbs, fatG: fat });
+  const tolerance = Math.max(150, calories * 0.12);
+  if (Number.isFinite(calories) && Number.isFinite(macroCalories) && macroCalories > 0 && Math.abs(macroCalories - calories) > tolerance) {
+    errors.push(`Macros equal about ${Math.round(macroCalories)} kcal, which does not match the ${Math.round(calories)} kcal target.`);
   }
 
   return {

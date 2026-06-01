@@ -388,6 +388,28 @@
   --accent-preview: #ff7a45;
 }
 
+.accentRailShell {
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, auto) auto;
+  align-items: center;
+  justify-content: end;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.accentHiddenCount {
+  min-width: 18px;
+  color: var(--type-color-helper);
+  font-size: 10px;
+  line-height: 1;
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
 .accentControls {
   width: calc((var(--more-preference-option-size) * 3) + 16px);
   max-width: calc((var(--more-preference-option-size) * 3) + 16px);
@@ -399,6 +421,7 @@
   flex: 0 0 calc((var(--more-preference-option-size) * 3) + 16px);
   cursor: grab;
   touch-action: pan-x;
+  scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -415,18 +438,3 @@
   display: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .accentControls {
-    width: auto;
-    max-width: none;
-    flex: 0 1 auto;
-    overflow: visible;
-    scroll-snap-type: none;
-    cursor: default;
-    touch-action: auto;
-  }
-
-  .accentControls:active {
-    cursor: default;
-  }
-}

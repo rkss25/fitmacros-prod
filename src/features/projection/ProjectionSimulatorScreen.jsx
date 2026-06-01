@@ -19,9 +19,6 @@ export default function ProjectionSimulatorScreen() {
     showDetailedReport,
     setShowDetailedReport,
     updateField,
-    toggleMacroMode,
-    applyAdaptivePlan,
-    adaptiveMacroRecommendation,
     simulation,
   } = useProjectionScenarioController({ savedProfile, historyDays });
 
@@ -57,11 +54,8 @@ export default function ProjectionSimulatorScreen() {
           scenario={scenario}
           referenceMetrics={referenceMetrics}
           adaptiveRecommendation={adaptiveRecommendation}
-          adaptiveMacroRecommendation={adaptiveMacroRecommendation}
           targetValidation={targetValidation}
           onUpdateField={updateField}
-          onToggleMacroMode={toggleMacroMode}
-          onApplyAdaptivePlan={applyAdaptivePlan}
           onResetToProfile={() => setScenario(baselineScenario)}
         />
 

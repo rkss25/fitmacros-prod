@@ -68,6 +68,7 @@ import {
   Plus,
   Repeat2,
   Rocket,
+  RotateCcw,
   Scale,
   Search,
   Settings,
@@ -253,6 +254,7 @@ export const appIcons = {
     influences: Settings2,
     report: FileChartColumn,
     exportPdf: FileDown,
+    reset: RotateCcw,
     close: X,
   },
   more: {

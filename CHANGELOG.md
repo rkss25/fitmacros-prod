@@ -2670,3 +2670,27 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Projection report sheet spacing, printable/PDF report content, and More overlay accent-control interaction only.
 - No projection formulas, simulator configuration behavior, food logging, Firebase/auth, Profile behavior, billing, ads, analytics, routing, or persistence behavior changed.
+
+## SIMULATOR-DESIGN-16 — simulator simplification and accent rail correction
+**Date:** 2026-06-01
+**Type:** simulator cleanup / settings interaction fix
+
+### Changed
+- Removed the Projection simulator `Grams / Split %` segmented control from Targets; Simulator macros now remain grams-based in the UI.
+- Removed the Projection simulator `Week / Date` segmented control from Influences; Simulator timeline controls now stay weekly with the existing Weeks slider.
+- Removed the bottom Reset / Adaptive action card from Configuration.
+- Added a shared `rotate-ccw` reset icon action to the Configuration header beside the expand/collapse control.
+- Kept adaptive recommendation/readout behavior available automatically through the existing simulation output instead of exposing a manual Adaptive action.
+- Updated the detailed report Weekly path arrows so left/right indicators render only when hidden content exists on that side.
+- Restored the Accent selector to a three-dot horizontal rail with subtle hidden-count indicators on the left and right.
+- Kept accent swatch selected-state styling unchanged while making the rail naturally scrollable on both desktop/web and mobile.
+
+### Why
+- The Simulator had too many exposed modes for the finalized authenticated-screen flow. Grams and weekly timeline are now the fixed product behavior.
+- Reset belongs in the Configuration header as a compact shared action, not as a separate bottom action block.
+- Weekly path arrows should not appear when no scrollable content exists.
+- The Accent selector should remain compact in the menu and still expose hidden colors clearly without widening the panel.
+
+### Scope
+- Projection simulator controls, report weekly-scroll indicator visibility, and More overlay Accent selector only.
+- No projection formulas, report layout redesign, navigation, global styling, food logging, Firebase/auth, Profile behavior, billing, ads, analytics, routing, or persistence behavior changed.
