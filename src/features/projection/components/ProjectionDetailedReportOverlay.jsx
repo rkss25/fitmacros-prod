@@ -219,6 +219,7 @@ export default function ProjectionDetailedReportOverlay({
             inputScenario={inputScenario || scenario}
             referenceMetrics={referenceMetrics}
             macroPlan={macroPlan}
+            metrics={metrics}
           />
 
           <section className={styles.reportSection}>
@@ -227,7 +228,7 @@ export default function ProjectionDetailedReportOverlay({
               description="How this path is estimated from your targets and execution settings."
             />
 
-            <div className={styles.methodologyGrid}>
+            <div className={styles.methodologyList}>
               {methodology.map((item) => (
                 <MethodologyCard key={item.title} {...item} />
               ))}
@@ -309,7 +310,7 @@ export default function ProjectionDetailedReportOverlay({
           <section className={styles.reportSection}>
             <CompactSectionHeader
               title="Weekly path"
-              description="Swipe sideways to review each checkpoint."
+              description="Swipe sideways to review each adaptive checkpoint."
             />
 
             <div className={styles.weeklyScrollShell}>
@@ -338,7 +339,10 @@ export default function ProjectionDetailedReportOverlay({
                         : `${formatSigned(point.weeklyChange)} kg this week`}
                     </div>
                     <div className={styles.weeklyCarouselMeta}>
-                      {point.tdee} TDEE · {point.effectiveIntake} intake
+                      {point.tdee} TDEE · {point.adaptiveIntake ?? point.effectiveIntake} adaptive intake
+                    </div>
+                    <div className={styles.weeklyCarouselMeta}>
+                      {formatSigned(point.dailyBalance)} kcal balance
                     </div>
                     <div className={styles.weeklyCarouselMeta}>
                       {point.distanceFromGoal} kg from goal
@@ -362,7 +366,7 @@ export default function ProjectionDetailedReportOverlay({
   );
 }
 
-function ProjectionReferenceSection({ scenario, inputScenario, referenceMetrics, macroPlan }) {
+function ProjectionReferenceSection({ scenario, inputScenario, referenceMetrics, macroPlan, metrics }) {
   const profileItems = [
     ['Current Weight', `${formatNumber(inputScenario?.currentWeightKg)} kg`],
     ['Target Weight', `${formatNumber(inputScenario?.targetWeightKg)} kg`],
@@ -372,7 +376,7 @@ function ProjectionReferenceSection({ scenario, inputScenario, referenceMetrics,
     ['TDEE', `${Math.round(Number(referenceMetrics?.tdee || 0)) || '—'} kcal`],
   ];
   const targetItems = [
-    ['Calories', `${Math.round(Number(inputScenario?.calories || 0)) || '—'} kcal`],
+    ['Adaptive intake', `${Math.round(Number(metrics?.averageAdaptiveIntake || inputScenario?.calories || 0)) || '—'} kcal avg`],
     ['Protein', `${formatNumber(macroPlan?.proteinG)} g`],
     ['Carbs', `${formatNumber(macroPlan?.carbsG)} g`],
     ['Fat', `${formatNumber(macroPlan?.fatG)} g`],

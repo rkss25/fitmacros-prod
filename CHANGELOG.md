@@ -1,3 +1,23 @@
+## SIMULATOR-DESIGN-16 — adaptive weekly intake and report/menu polish
+
+**Date:** 2026-06-01
+**Type:** Focused Simulator/report/menu finishing pass
+
+### Changed
+- Reworked the Projection simulator track to use true adaptive weekly intake, recalculating intake each week from remaining goal gap, projected TDEE, selected horizon, consistency, calorie bias, and protein adherence.
+- Added per-checkpoint adaptive intake and daily balance values so the weekly path no longer implies a fixed deficit while TDEE changes.
+- Updated Projection chart and report Balance values to use the average adaptive daily balance rather than the static calories-minus-starting-TDEE value.
+- Updated Simulator/report wording so the path is explained as an adaptive weekly intake plan, not a manually selected adaptive mode.
+- Changed the report Methodology layout to a vertical list for cleaner balance across viewport sizes.
+- Updated Weekly path cards and PDF table copy to show adaptive intake and daily balance.
+- Adjusted Weekly path arrow positioning so the shared arrows sit closer to the vertical center of the scrollable card area.
+- Stabilized the More menu Accent selector layout with fixed left/right hidden-count slots so the three-dot viewport does not shift when counts appear or disappear.
+- Updated projection tests to cover the new adaptive path wording and preserved deterministic scenario bundle expectations.
+
+### Preserved
+- Projection screen layout, report section order, navigation, onboarding flow, food logging, Profile behavior, Firebase/auth, billing, ads, analytics, routing, persistence, and unrelated brain logic remain unchanged.
+
+
 
 ## SIMULATOR-DESIGN-15 — report finishing, target guardrails, and desktop polish
 

@@ -606,8 +606,8 @@ describe('engine projection deterministic setup', () => {
       'Trade-off',
     ]);
     expect(insights[1].body).toContain('2050 kcal/day');
-    expect(insights[1].body).toContain('miss the target');
-    expect(insights[1].body).toContain('2100 kcal/day');
+    expect(insights[1].body).toContain('adaptive weekly path');
+    expect(insights[1].body).toContain('selected timeline is tight');
     expect(insights[1].body).toMatch(/supports this direction|highly certain|directionally useful/i);
     expect(insights[2].body).toContain('Protein is below the preferred range');
     expect(insights[2].body).toContain('Fat is running low');

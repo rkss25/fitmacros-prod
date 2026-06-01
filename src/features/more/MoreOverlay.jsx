@@ -478,9 +478,13 @@ export default function MoreOverlay() {
               <span className={styles.iconWrap} aria-hidden="true"><appIcons.more.accent {...rowIconProps} /></span>
               <span className={styles.preferenceMenuLabel}>Accent</span>
               <div className={styles.accentRailShell} aria-label="Accent color options">
-                {accentHiddenCounts.left > 0 ? (
-                  <span className={styles.accentHiddenCount} aria-hidden="true">{accentHiddenCounts.left}+</span>
-                ) : null}
+                <span
+                  className={styles.accentHiddenCount}
+                  data-empty={accentHiddenCounts.left > 0 ? 'false' : 'true'}
+                  aria-hidden="true"
+                >
+                  {accentHiddenCounts.left > 0 ? `${accentHiddenCounts.left}+` : '0+'}
+                </span>
                 <div
                   ref={accentOptionsRef}
                   className={[styles.preferenceControls, styles.accentControls].filter(Boolean).join(' ')}
@@ -511,9 +515,13 @@ export default function MoreOverlay() {
                     );
                   })}
                 </div>
-                {accentHiddenCounts.right > 0 ? (
-                  <span className={styles.accentHiddenCount} aria-hidden="true">+{accentHiddenCounts.right}</span>
-                ) : null}
+                <span
+                  className={styles.accentHiddenCount}
+                  data-empty={accentHiddenCounts.right > 0 ? 'false' : 'true'}
+                  aria-hidden="true"
+                >
+                  {accentHiddenCounts.right > 0 ? `+${accentHiddenCounts.right}` : '+0'}
+                </span>
               </div>
             </div>
             <MenuRow icon={<appIcons.more.signOut {...rowIconProps} />} label="Sign out" onClick={handleSignOut} danger />

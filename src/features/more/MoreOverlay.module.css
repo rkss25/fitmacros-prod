@@ -390,15 +390,16 @@
 
 .accentRailShell {
   display: inline-grid;
-  grid-template-columns: auto minmax(0, auto) auto;
+  grid-template-columns: 18px calc((var(--more-preference-option-size) * 3) + 16px) 18px;
   align-items: center;
   justify-content: end;
   gap: 5px;
-  min-width: 0;
-  max-width: 100%;
+  min-width: calc((var(--more-preference-option-size) * 3) + 46px);
+  max-width: calc((var(--more-preference-option-size) * 3) + 46px);
 }
 
 .accentHiddenCount {
+  width: 18px;
   min-width: 18px;
   color: var(--type-color-helper);
   font-size: 10px;
@@ -408,6 +409,10 @@
   white-space: nowrap;
   opacity: 0.72;
   pointer-events: none;
+}
+
+.accentHiddenCount[data-empty='true'] {
+  opacity: 0;
 }
 
 .accentControls {

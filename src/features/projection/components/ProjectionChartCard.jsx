@@ -303,8 +303,7 @@ function normalizeIsoDate(value, fallback) {
 
 function buildProjectionSummaryItems({ scenario, referenceMetrics, metrics, chart }) {
   const tdee = Math.round(Number(referenceMetrics?.tdee || 0));
-  const calories = Math.round(Number(scenario?.calories || 0));
-  const dailyGap = calories - tdee;
+  const dailyGap = Number(metrics?.averageDailyBalance ?? (Number(scenario?.calories || 0) - tdee));
   const weeklyChange = Number(metrics?.expectedWeeklyChange ?? chart?.tracks?.realistic?.averageWeeklyChange ?? 0);
 
   return [

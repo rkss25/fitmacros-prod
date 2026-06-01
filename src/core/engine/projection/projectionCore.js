@@ -568,8 +568,8 @@ function buildEngineProjectionMethodologyItems({
   metrics = {},
 } = {}) {
   const tdee = Math.round(Number(referenceMetrics?.tdee || 0));
-  const calories = Math.round(Number(scenario?.calories || 0));
-  const balance = calories - tdee;
+  const calories = Math.round(Number(metrics?.averageAdaptiveIntake || scenario?.calories || 0));
+  const balance = Number(metrics?.averageDailyBalance ?? (calories - tdee));
   const weeklyChange = Number(metrics?.expectedWeeklyChange || 0);
   const horizonWeeks = Number(referenceMetrics?.horizonWeeks || scenario?.horizonWeeks || 0);
   const planType = formatGoalLabel(scenario?.goal) || 'Plan';
@@ -590,12 +590,12 @@ function buildEngineProjectionMethodologyItems({
       body: `The path starts at ${referenceMetrics?.currentWeightKg ?? '—'} kg and compares it with a ${referenceMetrics?.targetWeightKg ?? '—'} kg target. Your profile gives the model an estimated ${tdee || '—'} kcal TDEE to work from.`,
     },
     {
-      title: 'Energy balance',
-      body: `Your current target is ${calories || '—'} kcal, which is ${balanceLabel}. That balance is the main driver behind the realistic line over ${horizonWeeks || 'the selected'} weeks.`,
+      title: 'Adaptive intake path',
+      body: `The weekly path recalculates intake as projected TDEE changes. The average adaptive intake is about ${calories || '—'} kcal/day, with an average balance that is ${balanceLabel}.`,
     },
     {
       title: 'Execution settings',
-      body: `Consistency (${Math.round(Number(scenario?.consistency || 0))}%), calorie bias (${formatSignedNumber(Number(scenario?.calorieBias || 0))}%), and protein adherence (${Math.round(Number(scenario?.proteinAdherence || 0))}%) shape how cleanly the plan is likely to translate into scale movement.`,
+      body: `Consistency (${Math.round(Number(scenario?.consistency || 0))}%), calorie bias (${formatSignedNumber(Number(scenario?.calorieBias || 0))}%), and protein adherence (${Math.round(Number(scenario?.proteinAdherence || 0))}%) shape how cleanly the adaptive path is likely to translate into scale movement.`,
     },
     {
       title: 'Scenario range',
@@ -643,6 +643,10 @@ export function buildEngineProjectionReportDocumentModel({
             type: 'horizon',
             value: `${Number(referenceMetrics?.horizonWeeks || 0)} week horizon`,
           },
+    metrics: {
+      averageAdaptiveIntake: metrics?.averageAdaptiveIntake ?? null,
+      averageDailyBalance: metrics?.averageDailyBalance ?? null,
+    },
     summaryTiles: [
       {
         label: 'TDEE',
@@ -650,7 +654,7 @@ export function buildEngineProjectionReportDocumentModel({
       },
       {
         label: 'Balance',
-        value: `${formatSignedNumber((scenario?.calories || 0) - (referenceMetrics?.tdee || 0))} kcal`,
+        value: `${formatSignedNumber(metrics?.averageDailyBalance ?? ((scenario?.calories || 0) - (referenceMetrics?.tdee || 0)))} kcal`,
       },
       {
         label: 'Weight',
@@ -685,8 +689,8 @@ export function buildEngineProjectionReportDocumentModel({
         value: `${referenceMetrics?.bmr} / ${referenceMetrics?.tdee} kcal`,
       },
       {
-        label: 'Calories',
-        value: `${scenario?.calories} kcal`,
+        label: 'Adaptive intake',
+        value: `${metrics?.averageAdaptiveIntake ?? scenario?.calories} kcal avg`,
       },
       {
         label: 'Protein / carbs / fat',
@@ -716,7 +720,9 @@ export function buildEngineProjectionReportDocumentModel({
       weight: point?.weight,
       weeklyChange: formatSignedNumber(point?.weeklyChange),
       tdee: point?.tdee,
+      adaptiveIntake: point?.adaptiveIntake ?? point?.effectiveIntake,
       effectiveIntake: point?.effectiveIntake,
+      dailyBalance: point?.dailyBalance,
       distanceFromGoal: point?.distanceFromGoal,
     })),
   };
@@ -782,7 +788,9 @@ export function buildEngineProjectionCoreResult({
       expectedWeeklyChange: realisticTrack.averageWeeklyChange,
       projectedWeightAtHorizon: realisticTrack.projectedWeight,
       distanceFromGoal,
-      adaptiveCalories: adaptiveRecommendation.recommendedCalories,
+      adaptiveCalories: realisticTrack.points?.[1]?.adaptiveIntake ?? adaptiveRecommendation.recommendedCalories,
+      averageAdaptiveIntake: getAveragePointValue(realisticTrack.points, 'adaptiveIntake'),
+      averageDailyBalance: getAveragePointValue(realisticTrack.points, 'dailyBalance'),
       plateauRisk: plateau.label,
       projectedWeeksToGoal: realisticTrack.weeksToGoal,
       targetLikelyReached: realisticTrack.goalLikelyReached,
@@ -790,6 +798,17 @@ export function buildEngineProjectionCoreResult({
       targetDateRealism: targetDatePlan?.realismLabel ?? null,
     },
   };
+}
+
+
+function getAveragePointValue(points = [], key) {
+  const values = (Array.isArray(points) ? points : [])
+    .filter((point) => Number(point?.week || 0) > 0)
+    .map((point) => Number(point?.[key]))
+    .filter((value) => Number.isFinite(value));
+
+  if (!values.length) return null;
+  return Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
 }
 
 export function buildEngineProjectionInsights({
@@ -841,37 +860,29 @@ export function buildEngineProjectionInsights({
     }
   }
 
+  const averageAdaptiveIntake = getAveragePointValue(realisticTrack.points, 'adaptiveIntake');
+  const averageDailyBalance = getAveragePointValue(realisticTrack.points, 'dailyBalance');
+  const balanceText = Number.isFinite(Number(averageDailyBalance))
+    ? `${formatSignedNumber(averageDailyBalance)} kcal/day average balance`
+    : 'an adaptive energy balance';
+
   if (!realisticTrack.goalLikelyReached) {
     projectionOutlookParts.push(
-      `At your current setup, you are likely to miss the target by about ${adaptiveRecommendation.projectedMissKg} kg over ${inputs.horizonWeeks} weeks.`
+      `The adaptive weekly path gets the projection within about ${adaptiveRecommendation.projectedMissKg} kg of the target over ${inputs.horizonWeeks} weeks. The remaining gap suggests the selected timeline is tight unless the horizon is extended or the plan becomes more aggressive.`
     );
     projectionOutlookTone = 'warning';
   } else if (realisticTrack.weeksToGoal !== null) {
     projectionOutlookParts.push(
-      `At your current setup, the target is likely reachable in about ${realisticTrack.weeksToGoal} weeks if behaviour stays close to this scenario.`
+      `The adaptive weekly path is likely to reach the target in about ${realisticTrack.weeksToGoal} weeks if execution stays close to this scenario.`
     );
     if (projectionOutlookTone !== 'warning') {
       projectionOutlookTone = 'success';
     }
   }
 
-  if (adaptiveRecommendation.deltaFromCurrent !== 0) {
-    const deltaText =
-      adaptiveRecommendation.deltaFromCurrent > 0
-        ? `raise intake by ${Math.abs(
-            adaptiveRecommendation.deltaFromCurrent
-          )} kcal`
-        : `reduce intake by ${Math.abs(
-            adaptiveRecommendation.deltaFromCurrent
-          )} kcal`;
-
+  if (averageAdaptiveIntake) {
     projectionOutlookParts.push(
-      `For a more balanced ${adaptiveRecommendation.timelineLabel.replace(
-        /-/g,
-        ' '
-      )} timeline, the simulator recommends ${
-        adaptiveRecommendation.recommendedCalories
-      } kcal/day. That means ${deltaText}.`
+      `Average adaptive intake is about ${averageAdaptiveIntake} kcal/day with ${balanceText}, recalculated as projected TDEE changes.`
     );
   }
 
@@ -1727,22 +1738,36 @@ export function runEngineProjectionScenarioTrack({
       currentTdee = baseTdee + adaptationKcal + (weight - currentWeightKg) * 19;
     }
 
-    const effectiveIntake = getEffectiveIntake({
+    const consistencyFriction = 0.9 + effectiveConsistency * 0.1;
+    const scaleEfficiency = getScaleEfficiency({
+      goal,
+      proteinProtection,
+    });
+    const adaptiveIntake = getAdaptiveWeeklyIntake({
+      goal,
       calories,
+      weight,
+      targetWeightKg,
+      currentTdee,
+      week,
+      horizonWeeks,
+      biasRatio,
+      consistencyRatio: effectiveConsistency,
+      consistencyFriction,
+      scaleEfficiency,
+      baseTdee,
+      adaptationMultiplier,
+    });
+    const effectiveIntake = getEffectiveIntake({
+      calories: adaptiveIntake,
       biasRatio,
       consistencyRatio: effectiveConsistency,
     });
 
     const rawDailyGap = effectiveIntake - currentTdee;
-    const consistencyFriction = 0.9 + effectiveConsistency * 0.1;
     const dailyEnergyGap = rawDailyGap * consistencyFriction;
 
-    const weeklyChange =
-      ((dailyEnergyGap * 7) / KCAL_PER_KG) *
-      getScaleEfficiency({
-        goal,
-        proteinProtection,
-      });
+    const weeklyChange = ((dailyEnergyGap * 7) / KCAL_PER_KG) * scaleEfficiency;
 
     const nextWeight = weight + weeklyChange;
     const adaptationPct =
@@ -1756,6 +1781,8 @@ export function runEngineProjectionScenarioTrack({
       projectedNextChange: round(weeklyChange, 2),
       tdee: Math.round(currentTdee),
       effectiveIntake: Math.round(effectiveIntake),
+      adaptiveIntake: Math.round(adaptiveIntake),
+      dailyBalance: Math.round(effectiveIntake - currentTdee),
       adaptationPct: round(adaptationPct * 100, 1),
       distanceFromGoal: round(Math.abs(targetWeightKg - weight), 2),
       calorieBiasPct: round(effectiveBias, 1),
@@ -1806,6 +1833,99 @@ export function runEngineProjectionScenarioTrack({
       0
     ),
   };
+}
+
+
+function getAdaptiveWeeklyIntake({
+  goal,
+  calories,
+  weight,
+  targetWeightKg,
+  currentTdee,
+  week,
+  horizonWeeks,
+  biasRatio,
+  consistencyRatio,
+  consistencyFriction,
+  scaleEfficiency,
+  baseTdee,
+  adaptationMultiplier = 1,
+}) {
+  const preferredCalories = clampNumber(
+    calories,
+    PROJECTION_MIN_CALORIES,
+    PROJECTION_MAX_CALORIES,
+    baseTdee || 2000
+  );
+  const remainingWeeks = Math.max(1, Number(horizonWeeks || 0) - Number(week || 0));
+  const remainingKg = Number(targetWeightKg) - Number(weight);
+
+  if (!Number.isFinite(remainingKg) || Math.abs(remainingKg) < 0.03 || goal === 'maintain') {
+    return clampNumber(
+      preferredCalories,
+      getPracticalMinCalories({ goal, currentTdee, baseTdee }),
+      getPracticalMaxCalories({ goal, currentTdee, baseTdee }),
+      preferredCalories
+    );
+  }
+
+  const scenarioPressure = clampNumber(1 + (1 - Number(adaptationMultiplier || 1)) * 0.55, 0.72, 1.16);
+  const desiredWeeklyChange = getBoundedAdaptiveWeeklyChange({
+    goal,
+    currentWeightKg: Number(weight),
+    requiredWeeklyChange: (remainingKg / remainingWeeks) * scenarioPressure,
+  });
+  const effectiveScaleEfficiency = Math.max(0.35, Number(scaleEfficiency) || 1);
+  const effectiveConsistencyFriction = Math.max(0.45, Number(consistencyFriction) || 1);
+  const desiredDailyEnergyGap =
+    ((desiredWeeklyChange / effectiveScaleEfficiency) * KCAL_PER_KG) / 7;
+  const rawDailyGap = desiredDailyEnergyGap / effectiveConsistencyFriction;
+  const biasDenominator = Math.max(0.35, 1 + Number(biasRatio || 0) * Number(consistencyRatio || 0));
+  const plannedIntake = (Number(currentTdee) + rawDailyGap) / biasDenominator;
+
+  return Math.round(
+    clampNumber(
+      plannedIntake,
+      getPracticalMinCalories({ goal, currentTdee, baseTdee }),
+      getPracticalMaxCalories({ goal, currentTdee, baseTdee }),
+      preferredCalories
+    )
+  );
+}
+
+function getBoundedAdaptiveWeeklyChange({ goal, currentWeightKg, requiredWeeklyChange }) {
+  const weight = Math.max(1, Number(currentWeightKg) || DEFAULT_START_WEIGHT);
+
+  if (goal === 'cut') {
+    const maxLoss = Math.min(1.05, Math.max(0.28, weight * 0.012));
+    return clampNumber(requiredWeeklyChange, -maxLoss, -0.03, -0.35);
+  }
+
+  if (goal === 'gain') {
+    const maxGain = Math.min(0.5, Math.max(0.12, weight * 0.006));
+    return clampNumber(requiredWeeklyChange, 0.03, maxGain, 0.2);
+  }
+
+  return clampNumber(requiredWeeklyChange, -0.12, 0.12, 0);
+}
+
+function getPracticalMinCalories({ goal, currentTdee, baseTdee }) {
+  const tdee = Math.max(Number(currentTdee) || 0, Number(baseTdee) || 0, 1200);
+  if (goal === 'cut') {
+    return Math.round(Math.max(PROJECTION_MIN_CALORIES, Math.min(1800, tdee * 0.55)));
+  }
+  return PROJECTION_MIN_CALORIES;
+}
+
+function getPracticalMaxCalories({ goal, currentTdee, baseTdee }) {
+  const tdee = Math.max(Number(currentTdee) || 0, Number(baseTdee) || 0, 2000);
+  if (goal === 'gain') {
+    return Math.round(Math.min(PROJECTION_MAX_CALORIES, tdee + 950));
+  }
+  if (goal === 'maintain') {
+    return Math.round(Math.min(PROJECTION_MAX_CALORIES, tdee + 450));
+  }
+  return PROJECTION_MAX_CALORIES;
 }
 
 

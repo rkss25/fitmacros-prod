@@ -54,7 +54,7 @@ export function exportProjectionReportToPdf({
             color: #111827;
             line-height: 1.45;
             font-size: 12px;
-            padding: 24px;
+            padding: 34px 38px;
             box-sizing: border-box;
           }
           @media print {
@@ -127,7 +127,7 @@ export function exportProjectionReportToPdf({
           <div class="header">
             <div class="eyebrow">fitmacros simulator</div>
             <div class="title">Projection report</div>
-            <div class="subtitle">A projection of the expected weight path based on the current target, calorie balance, macro setup, and execution assumptions.</div>
+            <div class="subtitle">Expected weight path based on the selected target, adaptive weekly intake, macro setup, and execution assumptions.</div>
             <div class="meta">
               <span>${escapeHtml(documentModel.planLabel)}</span>
               <span>•</span>
@@ -184,7 +184,7 @@ export function exportProjectionReportToPdf({
           <div class="section">
             <div>
               <div class="section-title">Weekly path</div>
-              <div class="section-desc">Checkpoint view of the projected trend across the selected timeline.</div>
+              <div class="section-desc">Checkpoint view of the adaptive projected trend across the selected timeline.</div>
             </div>
             <table>
               <thead>
@@ -193,7 +193,8 @@ export function exportProjectionReportToPdf({
                   <th>Weight</th>
                   <th>Weekly change</th>
                   <th>TDEE</th>
-                  <th>Effective intake</th>
+                  <th>Adaptive intake</th>
+                  <th>Balance</th>
                   <th>Goal gap</th>
                 </tr>
               </thead>
@@ -206,7 +207,8 @@ export function exportProjectionReportToPdf({
                         <td>${point.weight} kg</td>
                         <td>${point.weeklyChange} kg</td>
                         <td>${point.tdee} kcal</td>
-                        <td>${point.effectiveIntake} kcal</td>
+                        <td>${point.adaptiveIntake ?? point.effectiveIntake} kcal</td>
+                        <td>${formatSignedPdfValue(point.dailyBalance)} kcal</td>
                         <td>${point.distanceFromGoal} kg</td>
                       </tr>
                     `
@@ -401,7 +403,7 @@ function renderReferenceSection({ scenario, referenceMetrics, macroPlan, documen
     ['Activity', String(scenario?.activityLevel || '—')],
   ];
   const targetItems = [
-    ['Calories', `${Math.round(Number(scenario?.calories || 0)) || '—'} kcal`],
+    ['Adaptive intake', `${Math.round(Number(documentModel?.metrics?.averageAdaptiveIntake || scenario?.calories || 0)) || '—'} kcal avg`],
     ['Protein', `${formatPdfValue(macroPlan?.proteinG)} g`],
     ['Carbs', `${formatPdfValue(macroPlan?.carbsG)} g`],
     ['Fat', `${formatPdfValue(macroPlan?.fatG)} g`],
@@ -463,6 +465,13 @@ function renderMetricTile(label, value) {
       <div class="value">${escapeHtml(value)}</div>
     </div>
   `;
+}
+
+function formatSignedPdfValue(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '—';
+  if (Math.abs(number) < 1) return '0';
+  return number > 0 ? `+${Math.round(number)}` : String(Math.round(number));
 }
 
 function escapeHtml(value) {

@@ -172,10 +172,18 @@
   color: var(--text-muted);
 }
 
-.methodologyGrid {
+.methodologyGrid,
+.methodologyList {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 8px;
+}
+
+.methodologyGrid {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.methodologyList {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .methodologyCard,
@@ -419,11 +427,13 @@
 .weeklyScrollShell {
   position: relative;
   min-width: 0;
+  display: grid;
+  align-items: center;
 }
 
 .weeklyScrollIndicator {
   position: absolute;
-  top: 50%;
+  top: calc(50% - 5px);
   z-index: 2;
   transform: translateY(-50%);
   --scroll-down-indicator-hit-size: 34px;
