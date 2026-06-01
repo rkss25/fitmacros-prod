@@ -87,17 +87,12 @@ export function exportProjectionReportToPdf({
           .chart-title { text-align: center; font-size: 16px; font-weight: 800; }
           .chart-svg { width: 100%; height: auto; display: block; background: #ffffff; border-radius: 12px; }
           .legend { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
-          .legend-pill { border-radius: 999px; color: #111827; font-size: 10px; font-weight: 800; padding: 5px 8px; line-height: 1; }
-          .legend-baseline { background: #dc2626; }
-          .legend-sustainable { background: #d59a18; }
-          .legend-adaptive { background: #45b29d; }
+          .legend-pill { border-radius: 999px; color: #ffffff; font-size: 10px; font-weight: 800; padding: 5px 8px; line-height: 1; }
+          .legend-baseline { background: #ff1744; }
+          .legend-sustainable { background: #ffca28; }
+          .legend-adaptive { background: #00e676; }
           .legend-target { background: #ec4bd8; color: #111827; }
           .grid {
-            display: grid;
-            gap: 8px;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-          }
-          .path-grid {
             display: grid;
             gap: 8px;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -143,8 +138,6 @@ export function exportProjectionReportToPdf({
           </div>
 
           ${renderProjectionChart({ chart, summaryTiles: documentModel.summaryTiles, goal: scenario?.goal })}
-
-          ${renderPathComparisonSection(documentModel)}
 
           ${renderReferenceSection({ scenario, referenceMetrics, macroPlan, documentModel })}
 
@@ -363,9 +356,9 @@ function renderProjectionChartSvg(chart) {
         <text x="${roundSvg(x(tick))}" y="${height - 10}" text-anchor="middle" font-size="11" fill="#4b5563">${tick}</text>
       `).join('')}
       ${Number.isFinite(firstTarget) && firstTarget > 0 ? `<line x1="${margin.left}" y1="${roundSvg(y(firstTarget))}" x2="${width - margin.right}" y2="${roundSvg(y(firstTarget))}" stroke="#ec4bd8" stroke-width="1.3" stroke-dasharray="7 7" />` : ''}
-      <polyline points="${line('baselineWeight')}" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-      <polyline points="${line('sustainableWeight')}" fill="none" stroke="#d59a18" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-      <polyline points="${line('adaptiveWeight')}" fill="none" stroke="#45b29d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      <polyline points="${line('baselineWeight')}" fill="none" stroke="#ff1744" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      <polyline points="${line('sustainableWeight')}" fill="none" stroke="#ffca28" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      <polyline points="${line('adaptiveWeight')}" fill="none" stroke="#00e676" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   `;
 }
@@ -400,35 +393,6 @@ function formatPdfNumber(value) {
 }
 
 
-
-function renderPathComparisonSection(documentModel) {
-  const paths = Array.isArray(documentModel?.pathComparison) ? documentModel.pathComparison : [];
-  if (!paths.length) return '';
-
-  return `
-    <div class="section">
-      <div>
-        <div class="section-title">Path comparison</div>
-        <div class="section-desc">Baseline follows the entered setup. Sustainable uses a safer target-focused adjustment. Adaptive recalculates weekly intake to get as close as practical to the selected target.</div>
-      </div>
-      <div class="path-grid">
-        ${paths.map((path) => `
-          <div class="item">
-            <div class="item-title">${escapeHtml(path.label)}</div>
-            <p><strong>Ending weight:</strong> ${escapeHtml(formatPdfValue(path.projectedWeight))} kg</p>
-            <p><strong>Gap to target:</strong> ${escapeHtml(formatPdfValue(path.gapToTarget))} kg</p>
-            <p><strong>Average intake:</strong> ${escapeHtml(path.averageIntake ?? '—')} kcal/day</p>
-            <p><strong>Average balance:</strong> ${escapeHtml(formatSignedPdfValue(path.averageBalance))} kcal/day</p>
-            <p><strong>Weekly change:</strong> ${escapeHtml(formatSignedPdfDecimal(path.averageWeeklyChange))} kg/wk</p>
-            <p><strong>Feasibility:</strong> ${escapeHtml(path.feasibility)}</p>
-          </div>
-        `).join('')}
-      </div>
-      <div class="muted">${escapeHtml(documentModel?.coachPathRead || '')}</div>
-    </div>
-  `;
-}
-
 function renderReferenceSection({ scenario, referenceMetrics, macroPlan, documentModel }) {
   const profileItems = [
     ['Current Weight', `${formatPdfValue(scenario?.currentWeightKg)} kg`],
@@ -443,11 +407,8 @@ function renderReferenceSection({ scenario, referenceMetrics, macroPlan, documen
     ['Protein', `${formatPdfValue(macroPlan?.proteinG)} g`],
     ['Carbs', `${formatPdfValue(macroPlan?.carbsG)} g`],
     ['Fat', `${formatPdfValue(macroPlan?.fatG)} g`],
-    ['Execution', `${Math.round(Number(scenario?.consistency || 0))}%`],
-    ['Calorie bias', `${formatSignedPdfValue(scenario?.calorieBias)}%`],
-    ['Activity bias', `${formatSignedPdfValue(scenario?.activityBias)}%`],
-    ['Protein bias', `${formatSignedPdfValue(scenario?.proteinBias)}%`],
-    ['Recovery quality', `${getRecoveryQualityLabel(scenario?.recoveryQuality)} · ${Math.round(Number(scenario?.recoveryQuality || 0))}%`],
+    ['Consistency', `${Math.round(Number(scenario?.consistency || 0))}%`],
+    ['Protein adherence', `${Math.round(Number(scenario?.proteinAdherence || 0))}%`],
   ];
 
   return `
@@ -471,23 +432,6 @@ function renderReferenceGroup(title, items) {
       ${items.map(([label, value]) => `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</p>`).join('')}
     </div>
   `;
-}
-
-
-function getRecoveryQualityLabel(value) {
-  const number = Number(value);
-  if (!Number.isFinite(number)) return 'Solid';
-  if (number < 25) return 'Poor';
-  if (number < 50) return 'Limited';
-  if (number < 75) return 'Solid';
-  return 'Strong';
-}
-
-function formatSignedPdfDecimal(value) {
-  const number = Number(value);
-  if (!Number.isFinite(number)) return '—';
-  const rounded = Math.round(number * 100) / 100;
-  return rounded > 0 ? `+${rounded}` : String(rounded);
 }
 
 function formatPdfValue(value) {

@@ -389,16 +389,18 @@
 }
 
 .accentRailShell {
-  display: inline-grid;
-  grid-template-columns: 18px calc((var(--more-preference-option-size) * 3) + 16px) 18px;
+  position: relative;
+  display: inline-flex;
   align-items: center;
-  justify-content: end;
-  gap: 5px;
-  min-width: calc((var(--more-preference-option-size) * 3) + 46px);
-  max-width: calc((var(--more-preference-option-size) * 3) + 46px);
+  justify-content: flex-end;
+  min-width: calc((var(--more-preference-option-size) * 3) + 16px);
+  max-width: calc((var(--more-preference-option-size) * 3) + 16px);
+  overflow: visible;
 }
 
 .accentHiddenCount {
+  position: absolute;
+  top: 50%;
   width: 18px;
   min-width: 18px;
   color: var(--type-color-helper);
@@ -409,6 +411,15 @@
   white-space: nowrap;
   opacity: 0.72;
   pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.accentHiddenCount:first-child {
+  right: calc(100% + 5px);
+}
+
+.accentHiddenCount:last-child {
+  left: calc(100% + 5px);
 }
 
 .accentHiddenCount[data-empty='true'] {

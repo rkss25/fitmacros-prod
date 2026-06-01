@@ -45,8 +45,8 @@ export default function ProjectionChartCard({
     {
       key: 'start',
       label: 'Start Weight',
-      value: first?.adaptiveWeight ?? first?.realisticWeight ?? '—',
-      unit: first?.adaptiveWeight ?? first?.realisticWeight ? 'kg' : '',
+      value: first?.realisticWeight ?? '—',
+      unit: first?.realisticWeight ? 'kg' : '',
     },
     {
       key: 'target',
@@ -58,7 +58,7 @@ export default function ProjectionChartCard({
       key: 'projected',
       label: 'Projected',
       value: latest?.adaptiveWeight ?? latest?.realisticWeight ?? '—',
-      unit: latest?.adaptiveWeight ?? latest?.realisticWeight ? 'kg' : '',
+      unit: (latest?.adaptiveWeight ?? latest?.realisticWeight) ? 'kg' : '',
     },
   ];
 
@@ -118,16 +118,16 @@ export default function ProjectionChartCard({
               key={series.key}
               dataKey={series.key}
               color={series.color}
-              strokeWidth={series.key === 'adaptiveWeight' ? 1.1 : 0.9}
+              strokeWidth={series.key === 'adaptiveWeight' ? 1.15 : 0.95}
             />
           ))}
         </ChartFrame>
       </div>
 
       <div className={styles.chartLegend}>
-        <LegendPill label="Baseline" tone="warning" />
-        <LegendPill label="Sustainable" tone="premium" />
-        <LegendPill label="Adaptive" tone="success" />
+        <LegendPill label="Baseline" tone="baseline" />
+        <LegendPill label="Sustainable" tone="sustainable" />
+        <LegendPill label="Adaptive" tone="adaptive" />
         <LegendPill
           label={goal === 'maintain' ? 'Maintenance target' : 'Target line'}
           tone="accent"
@@ -205,13 +205,13 @@ function ProjectionChartTooltip({ active, payload, label, axisMode, startDate })
 
 function LegendPill({ label, tone }) {
   const toneClass =
-    tone === 'warning'
-      ? styles.legendWarning
-      : tone === 'success'
-      ? styles.legendSuccess
-      : tone === 'accent'
-      ? styles.legendAccent
-      : styles.legendPremium;
+    tone === 'baseline'
+      ? styles.legendBaseline
+      : tone === 'sustainable'
+      ? styles.legendSustainable
+      : tone === 'adaptive'
+      ? styles.legendAdaptive
+      : styles.legendAccent;
 
   return <div className={[styles.legendPill, toneClass].join(' ')}>{label}</div>;
 }
@@ -304,7 +304,7 @@ function normalizeIsoDate(value, fallback) {
 function buildProjectionSummaryItems({ scenario, referenceMetrics, metrics, chart }) {
   const tdee = Math.round(Number(referenceMetrics?.tdee || 0));
   const dailyGap = Number(metrics?.averageDailyBalance ?? (Number(scenario?.calories || 0) - tdee));
-  const weeklyChange = Number(metrics?.expectedWeeklyChange ?? chart?.tracks?.adaptive?.averageWeeklyChange ?? chart?.tracks?.realistic?.averageWeeklyChange ?? 0);
+  const weeklyChange = Number(metrics?.expectedWeeklyChange ?? chart?.tracks?.realistic?.averageWeeklyChange ?? 0);
 
   return [
     {

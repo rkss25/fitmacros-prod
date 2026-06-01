@@ -1,3 +1,24 @@
+## SIMULATOR-DESIGN-17 — path model labels and report/menu polish correction
+
+**Date:** 2026-06-01
+**Type:** Focused Simulator/report/menu correction
+
+### Changed
+- Reframed the Projection chart model from worst/realistic/best to Baseline, Sustainable, and Adaptive.
+- Baseline now represents the entered setup without adaptive correction.
+- Sustainable now applies a safer target-focused adjustment and is intentionally less aggressive than Adaptive.
+- Adaptive remains the strongest practical target-seeking path for the selected horizon.
+- Updated Projection chart legend pills to brighter neon colors with black text for better readability.
+- Kept the chart/report summary metric cards tied to the Adaptive path as the primary simulator recommendation.
+- Updated methodology wording so the report concisely explains Baseline, Sustainable, Adaptive, and Target line roles.
+- Changed Sensitivity cards to a vertical list to match the Methodology layout and avoid imbalanced report card grids.
+- Adjusted Weekly path arrow positioning to center against the scrollable weekly-card area.
+- Stabilized the More menu Accent selector so the three-dot viewport aligns with the Theme controls while count indicators appear in fixed outside slots.
+
+### Preserved
+- No unrelated screen redesign, navigation changes, onboarding changes, Profile behavior changes, food logging changes, Firebase/auth changes, billing, ads, analytics, routing, persistence, or unrelated brain logic were modified.
+
+
 ## SIMULATOR-DESIGN-16 — adaptive weekly intake and report/menu polish
 
 **Date:** 2026-06-01
