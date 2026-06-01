@@ -1,3 +1,14 @@
+
+
+## SIMULATOR-DESIGN-13 — professional projection report sheet and wording polish
+
+- Restyled the detailed projection report as a composer-like sheet with a drag handle, icon-only PDF export, and compact header treatment.
+- Added drag-down-to-close behavior for the report sheet while preserving backdrop and Escape close behavior.
+- Removed the verbose report header copy and kept the report body focused on chart, methodology, coach view, sensitivity, feasibility, and weekly path.
+- Updated projection methodology and scenario read wording to sound more natural while preserving deterministic projection calculations.
+- Updated PDF export content to follow the same report order and concise professional copy, with weekly path printed as a table.
+
+Intentionally not changed: projection formulas, chart data, simulator configuration behavior, report export mechanics, Firebase/auth, food logging, Profile, billing, ads, analytics, routing, and persistence behavior.
 ## SHARED-METRIC-UI-02 — projection chart labels and date bounds cleanup
 
 **Date:** 2026-05-31

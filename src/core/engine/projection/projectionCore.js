@@ -572,23 +572,23 @@ function buildEngineProjectionMethodologyItems({
   return [
     {
       title: 'Starting point',
-      body: `This ${planType.toLowerCase()} starts from ${referenceMetrics?.currentWeightKg ?? '—'} kg, a ${referenceMetrics?.targetWeightKg ?? '—'} kg target, and an estimated ${tdee || '—'} kcal TDEE from your profile and activity level.`,
+      body: `The path starts at ${referenceMetrics?.currentWeightKg ?? '—'} kg and compares it with a ${referenceMetrics?.targetWeightKg ?? '—'} kg target. Your profile gives the model an estimated ${tdee || '—'} kcal TDEE to work from.`,
     },
     {
-      title: 'Energy model',
-      body: `The simulator compares your ${calories || '—'} kcal target with TDEE, so this setup currently runs ${balanceLabel}. That energy balance is converted into the realistic weight path over ${horizonWeeks || 'the selected'} weeks.`,
+      title: 'Energy balance',
+      body: `Your current target is ${calories || '—'} kcal, which is ${balanceLabel}. That balance is the main driver behind the realistic line over ${horizonWeeks || 'the selected'} weeks.`,
     },
     {
-      title: 'Execution inputs',
-      body: `Consistency (${Math.round(Number(scenario?.consistency || 0))}%), calorie bias (${formatSignedNumber(Number(scenario?.calorieBias || 0))}%), and protein adherence (${Math.round(Number(scenario?.proteinAdherence || 0))}%) adjust how much of the plan is likely to show up on the scale.`,
+      title: 'Execution settings',
+      body: `Consistency (${Math.round(Number(scenario?.consistency || 0))}%), calorie bias (${formatSignedNumber(Number(scenario?.calorieBias || 0))}%), and protein adherence (${Math.round(Number(scenario?.proteinAdherence || 0))}%) shape how cleanly the plan is likely to translate into scale movement.`,
     },
     {
-      title: 'Scenario bands',
-      body: `The realistic line uses the current setup. Best and worst cases vary execution, intake bias, protein support, and metabolic adaptation so you can see the range rather than a single false-precision number.`,
+      title: 'Scenario range',
+      body: `Realistic uses the current setup. Best and worst case adjust execution, intake drift, protein support, and adaptation so the chart shows a useful range instead of pretending one line is guaranteed.`,
     },
     {
       title: 'Macro support',
-      body: `Protein is modelled at ${macroPlan?.proteinPerKg ?? '—'} g/kg with a ${String(macroPlan?.proteinAdequacyLabel || 'baseline')} quality signal. The current path implies ${weightDirection}.`,
+      body: `Protein is ${macroPlan?.proteinPerKg ?? '—'} g/kg with a ${String(macroPlan?.proteinAdequacyLabel || 'baseline')} support signal. At this setup, the average weight trend is ${weightDirection}.`,
     },
   ];
 }
@@ -630,30 +630,28 @@ export function buildEngineProjectionReportDocumentModel({
           },
     summaryTiles: [
       {
-        label: 'Weekly change',
+        label: 'TDEE',
+        value: `${Math.round(Number(referenceMetrics?.tdee || 0))} kcal`,
+      },
+      {
+        label: 'Balance',
+        value: `${formatSignedNumber((scenario?.calories || 0) - (referenceMetrics?.tdee || 0))} kcal`,
+      },
+      {
+        label: 'Weight',
         value: `${formatSignedNumber(metrics?.expectedWeeklyChange)} kg/wk`,
       },
       {
-        label: 'Projected weight',
+        label: 'Start Weight',
+        value: `${referenceMetrics?.currentWeightKg} kg`,
+      },
+      {
+        label: 'Target Weight',
+        value: `${referenceMetrics?.targetWeightKg} kg`,
+      },
+      {
+        label: 'Projected',
         value: `${metrics?.projectedWeightAtHorizon} kg`,
-      },
-      {
-        label: 'Goal gap',
-        value: `${metrics?.distanceFromGoal} kg`,
-      },
-      {
-        label: 'Adaptive calories',
-        value: `${metrics?.adaptiveCalories} kcal`,
-      },
-      {
-        label: 'Plateau watch',
-        value: reportViewModel.displayPlateau?.label || 'Not likely yet',
-      },
-      {
-        label: 'Protein quality',
-        value: `${capitalizeLabel(macroPlan?.proteinAdequacyLabel)} · ${
-          macroPlan?.proteinPerKg
-        } g/kg`,
       },
     ],
     methodology: buildEngineProjectionMethodologyItems({
@@ -1202,30 +1200,30 @@ export function getEngineProjectionScenarioRead({
       : 'with neutral intake drift';
 
   if (goal === 'maintain') {
-    return `This reads like a maintenance scenario with ${consistencyText} ${biasText}. Weight should stay relatively steady unless behaviour drifts further.`;
+    return `This looks like a maintenance path with ${consistencyText} ${biasText}. The setup is mostly about keeping intake steady and watching for drift rather than chasing speed.`;
   }
 
   if (goal === 'cut') {
     if (magnitude < 0.2) {
-      return `This is a very light cut with ${consistencyText} ${biasText}. It may feel sustainable, but progress is likely to be slow.`;
+      return `This is a light cut with ${consistencyText} ${biasText}. It should feel manageable, but the scale may move slowly enough that patience matters.`;
     }
 
     if (magnitude < 0.5) {
-      return `This is a moderate cut with ${consistencyText} ${biasText}. It balances speed and sustainability well.`;
+      return `This is a balanced cut with ${consistencyText} ${biasText}. It gives the plan enough pressure to move while still leaving room for recovery.`;
     }
 
-    return `This is an aggressive cut with ${consistencyText} ${biasText}. It can move faster, but recovery and adherence become more fragile.`;
+    return `This is an aggressive cut with ${consistencyText} ${biasText}. It can move quickly, but the margin for low recovery or missed days is smaller.`;
   }
 
   if (magnitude < 0.15) {
-    return `This is a lean gain setup with ${consistencyText} ${biasText}. It favours control over speed.`;
+    return `This is a lean-gain path with ${consistencyText} ${biasText}. It favours control and cleaner weight gain over speed.`;
   }
 
   if (magnitude < 0.3) {
-    return `This is a controlled gain setup with ${consistencyText} ${biasText}. It is assertive without being overly pushy.`;
+    return `This is a controlled gain with ${consistencyText} ${biasText}. It is assertive enough to progress without pushing the surplus too hard.`;
   }
 
-  return `This is a fast gain setup with ${consistencyText} ${biasText}. It may reach the scale target sooner, but control gets harder.`;
+  return `This is a fast gain path with ${consistencyText} ${biasText}. It may reach the scale target sooner, but the risk of gaining faster than intended is higher.`;
 }
 
 export function describeEngineProjectionTimelineImpact({ base, variant }) {

@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+
 import { appIcons } from '../../../components/ui/appIcons';
 
 import { buildEngineProjectionReportViewModel } from '../../../core/engine/indexPublic';
@@ -9,6 +11,9 @@ import IconButton from '../../../components/ui/IconButton';
 import ProjectionChartCard from './ProjectionChartCard';
 import ProjectionReportPdfButton from './ProjectionReportPdfButton';
 import styles from './ProjectionDetailedReportOverlay.module.css';
+
+const REPORT_DRAG_CLOSE_DISTANCE_PX = 110;
+const REPORT_DRAG_CLOSE_VELOCITY_PX_PER_MS = 0.7;
 
 export default function ProjectionDetailedReportOverlay({
   onClose,
@@ -24,6 +29,7 @@ export default function ProjectionDetailedReportOverlay({
   plateau,
   targetDatePlan,
 }) {
+  const dragStateRef = useRef(null);
   const {
     displaySensitivities,
     displayPlateau,
@@ -39,6 +45,75 @@ export default function ProjectionDetailedReportOverlay({
     sensitivities,
   });
 
+  function handleDragStart(event) {
+    if (!onClose || (event.pointerType === 'mouse' && event.button !== 0)) {
+      return;
+    }
+
+    event.preventDefault();
+    dragStateRef.current = {
+      pointerId: event.pointerId,
+      startY: event.clientY,
+      lastY: event.clientY,
+      lastTime: typeof performance !== 'undefined' ? performance.now() : Date.now(),
+      velocity: 0,
+    };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }
+
+  function handleDragMove(event) {
+    const dragState = dragStateRef.current;
+    if (!dragState || dragState.pointerId !== event.pointerId) {
+      return;
+    }
+
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const elapsed = Math.max(1, now - dragState.lastTime);
+    dragState.velocity = (event.clientY - dragState.lastY) / elapsed;
+    dragState.lastY = event.clientY;
+    dragState.lastTime = now;
+  }
+
+  function handleDragEnd(event) {
+    const dragState = dragStateRef.current;
+    if (!dragState || dragState.pointerId !== event.pointerId) {
+      return;
+    }
+
+    const finalY = Number.isFinite(event.clientY) ? event.clientY : dragState.lastY;
+    const distance = finalY - dragState.startY;
+    dragStateRef.current = null;
+
+    if (
+      distance >= REPORT_DRAG_CLOSE_DISTANCE_PX ||
+      (distance > 44 && dragState.velocity >= REPORT_DRAG_CLOSE_VELOCITY_PX_PER_MS)
+    ) {
+      onClose?.();
+    }
+  }
+
+  function handleDragCancel(event) {
+    const dragState = dragStateRef.current;
+    if (!dragState || dragState.pointerId !== event.pointerId) {
+      return;
+    }
+
+    dragStateRef.current = null;
+  }
+
+  const pdfPayload = {
+    scenario,
+    referenceMetrics,
+    macroPlan,
+    metrics,
+    adaptiveRecommendation,
+    plateau: displayPlateau,
+    targetDatePlan,
+    sensitivities: displaySensitivities,
+    insights: displayInsights,
+    checkpoints,
+  };
+
   return (
     <DialogOverlay
       open
@@ -50,185 +125,177 @@ export default function ProjectionDetailedReportOverlay({
       backdropAs="div"
       closeOnBackdrop
       closeOnEscape
+      lockBodyScroll
       scrollable
     >
-        <Card className={styles.overlayCard} padding="14px">
-          <div className={styles.overlayHeader}>
-            <div className={styles.overlayHeaderCopy}>
-              <div className={styles.overlayEyebrow}>Projection report</div>
-              <div className={styles.overlayTitle}>Detailed simulator readout</div>
-              <div className={styles.overlayDescription}>
-                A plain-English read of the projection, the assumptions behind it,
-                and the levers that can change the path.
-              </div>
-            </div>
+      <Card className={styles.overlayCard} padding="0">
+        <div className={styles.dragHandleWrap}
+          role="presentation"
+          onPointerDown={handleDragStart}
+          onPointerMove={handleDragMove}
+          onPointerUp={handleDragEnd}
+          onPointerCancel={handleDragCancel}
+        >
+          <span className={styles.dragHandle} />
+        </div>
 
-            <div className={styles.overlayHeaderActions}>
-              <ProjectionReportPdfButton
-                scenario={scenario}
-                referenceMetrics={referenceMetrics}
-                macroPlan={macroPlan}
-                metrics={metrics}
-                adaptiveRecommendation={adaptiveRecommendation}
-                plateau={displayPlateau}
-                targetDatePlan={targetDatePlan}
-                sensitivities={displaySensitivities}
-                insights={displayInsights}
-                checkpoints={checkpoints}
-              />
-
-              <IconButton
-                icon={appIcons.projection.close}
-                onClick={onClose}
-                title="Close projection report"
-                aria-label="Close projection report"
-                size={15}
-                strokeWidth={2.2}
-                variant="plain"
-                className={styles.closeButton}
-              />
+        <header className={styles.overlayHeader}>
+          <div className={styles.overlayHeaderCopy}>
+            <div className={styles.overlayTitle}>Projection report</div>
+            <div className={styles.overlayDescription}>
+              Projection path, methodology, and coaching notes.
             </div>
           </div>
 
-          <div className={styles.overlayContent}>
-            <section className={styles.reportSection}>
-              <CompactSectionHeader
-                title="Projection"
-                description="Best, realistic, and worst-case scenario curves."
-              />
-              <ProjectionChartCard
-                chart={chart}
-                goal={scenario.goal}
-                title="Projection"
-                scenario={scenario}
-                referenceMetrics={referenceMetrics}
-                metrics={metrics}
-              />
-            </section>
+          <div className={styles.overlayHeaderActions}>
+            <ProjectionReportPdfButton {...pdfPayload} iconOnly />
 
-            <section className={styles.reportSection}>
-              <CompactSectionHeader
-                title="Methodology"
-                description="The basic inputs and assumptions used to build this projection."
-              />
+            <IconButton
+              icon={appIcons.projection.close}
+              onClick={onClose}
+              title="Close projection report"
+              aria-label="Close projection report"
+              size={17}
+              strokeWidth={2.2}
+              variant="subtle"
+              surface="hover"
+              highlight="hover"
+              highlightSurface="none"
+              className={styles.closeButton}
+            />
+          </div>
+        </header>
 
-              <div className={styles.methodologyGrid}>
-                {methodology.map((item) => (
-                  <MethodologyCard key={item.title} {...item} />
-                ))}
-              </div>
-            </section>
+        <div className={styles.overlayContent}>
+          <section className={styles.reportSection}>
+            <ProjectionChartCard
+              chart={chart}
+              goal={scenario.goal}
+              title="Projection"
+              scenario={scenario}
+              referenceMetrics={referenceMetrics}
+              metrics={metrics}
+            />
+          </section>
 
-            <section className={styles.reportSection}>
-              <CompactSectionHeader
-                title="Coach view"
-                description="What the current setup is signalling right now."
-              />
+          <section className={styles.reportSection}>
+            <CompactSectionHeader
+              title="Methodology"
+              description="How this path is estimated from your targets and execution settings."
+            />
 
-              <div className={styles.reportInsightGrid}>
-                {displayInsights.map((item) => (
-                  <InsightCard key={item.title} {...item} />
-                ))}
-              </div>
-            </section>
+            <div className={styles.methodologyGrid}>
+              {methodology.map((item) => (
+                <MethodologyCard key={item.title} {...item} />
+              ))}
+            </div>
+          </section>
 
-            <section className={styles.reportSection}>
-              <CompactSectionHeader
-                title="Sensitivity"
-                description="See which small adjustments change the path most."
-              />
+          <section className={styles.reportSection}>
+            <CompactSectionHeader
+              title="Coach view"
+              description="The main takeaways from this setup."
+            />
 
-              <div className={styles.reportSensitivityGrid}>
-                {displaySensitivities.map((item) => (
-                  <div key={item.id} className={styles.reportSensitivityCard}>
-                    <div className={styles.reportSensitivityLabel}>{item.label}</div>
-                    <div className={styles.reportSensitivityImpact}>
-                      {item.impact}
-                    </div>
-                    <div className={styles.reportSensitivityDetail}>
-                      {item.detail}
-                    </div>
+            <div className={styles.reportInsightGrid}>
+              {displayInsights.map((item) => (
+                <InsightCard key={item.title} {...item} />
+              ))}
+            </div>
+          </section>
+
+          <section className={styles.reportSection}>
+            <CompactSectionHeader
+              title="Sensitivity"
+              description="Which levers would move the projection most."
+            />
+
+            <div className={styles.reportSensitivityGrid}>
+              {displaySensitivities.map((item) => (
+                <div key={item.id} className={styles.reportSensitivityCard}>
+                  <div className={styles.reportSensitivityLabel}>{item.label}</div>
+                  <div className={styles.reportSensitivityImpact}>
+                    {item.impact}
                   </div>
-                ))}
-              </div>
-            </section>
-
-            <section className={styles.reportSection}>
-              <CompactSectionHeader
-                title="Feasibility"
-                description="Plateau and deadline context for the current scenario."
-              />
-
-              <div className={styles.reportDualColumn}>
-                <div className={styles.feasibilityPanel}>
-                  <div className={styles.feasibilityTitle}>Plateau watch</div>
-                  <div className={styles.feasibilityLabel}>
-                    {displayPlateau.label}
-                  </div>
-                  <div className={styles.reportPlateauList}>
-                    {(displayPlateau.reasons.length
-                      ? displayPlateau.reasons
-                      : ['No major plateau signal stands out yet.']
-                    ).map((reason) => (
-                      <div key={reason} className={styles.reportPlateauItem}>
-                        {reason}
-                      </div>
-                    ))}
+                  <div className={styles.reportSensitivityDetail}>
+                    {item.detail}
                   </div>
                 </div>
+              ))}
+            </div>
+          </section>
 
-                {targetDatePlan ? (
-                  <div className={styles.feasibilityPanel}>
-                    <div className={styles.feasibilityTitle}>Target date</div>
-                    <div className={styles.feasibilityLabel}>
-                      {targetDatePlan.realismLabel}
+          <section className={styles.reportSection}>
+            <CompactSectionHeader
+              title="Feasibility"
+              description="Deadline, plateau, and recovery context."
+            />
+
+            <div className={styles.reportDualColumn}>
+              <div className={styles.feasibilityPanel}>
+                <div className={styles.feasibilityTitle}>Plateau watch</div>
+                <div className={styles.feasibilityLabel}>
+                  {displayPlateau.label}
+                </div>
+                <div className={styles.reportPlateauList}>
+                  {(displayPlateau.reasons.length
+                    ? displayPlateau.reasons
+                    : ['No major plateau signal stands out yet.']
+                  ).map((reason) => (
+                    <div key={reason} className={styles.reportPlateauItem}>
+                      {reason}
                     </div>
-                    <div className={styles.reportPlateauItem}>
-                      {targetDatePlan.detail}
-                    </div>
-                  </div>
-                ) : null}
+                  ))}
+                </div>
               </div>
-            </section>
 
-            <section className={styles.reportSection}>
-              <CompactSectionHeader
-                title="Weekly path"
-                description="Drag horizontally on desktop or swipe on touch devices."
-              />
-
-              <DragScrollRegion
-                className={styles.weeklyScrollWrap}
-                contentClassName={styles.weeklyScrollContent}
-              >
-                {checkpoints.map((point) => (
-                  <div key={point.week} className={styles.weeklyCarouselCard}>
-                    <div className={styles.weeklyCarouselLabel}>{point.label}</div>
-                    <div className={styles.weeklyCarouselValue}>
-                      {point.weight} kg
-                    </div>
-                    <div className={styles.weeklyCarouselMeta}>
-                      {point.week === 0
-                        ? 'Starting point'
-                        : `${formatSigned(point.weeklyChange)} kg this week`}
-                    </div>
-                    <div className={styles.weeklyCarouselMeta}>
-                      {point.tdee} TDEE · {point.effectiveIntake} intake
-                    </div>
-                    <div className={styles.weeklyCarouselMeta}>
-                      {point.distanceFromGoal} kg from goal
-                    </div>
+              {targetDatePlan ? (
+                <div className={styles.feasibilityPanel}>
+                  <div className={styles.feasibilityTitle}>Target date</div>
+                  <div className={styles.feasibilityLabel}>
+                    {targetDatePlan.realismLabel}
                   </div>
-                ))}
-              </DragScrollRegion>
-            </section>
-          </div>
+                  <div className={styles.reportPlateauItem}>
+                    {targetDatePlan.detail}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          </section>
 
-          <div className={styles.reportEndCap}>
-            <div className={styles.reportEndRule} />
-            <div className={styles.reportEndLabel}>End of report</div>
-          </div>
-        </Card>
+          <section className={styles.reportSection}>
+            <CompactSectionHeader
+              title="Weekly path"
+              description="Swipe sideways to review each checkpoint."
+            />
+
+            <DragScrollRegion
+              className={styles.weeklyScrollWrap}
+              contentClassName={styles.weeklyScrollContent}
+            >
+              {checkpoints.map((point) => (
+                <div key={point.week} className={styles.weeklyCarouselCard}>
+                  <div className={styles.weeklyCarouselLabel}>{point.label}</div>
+                  <div className={styles.weeklyCarouselValue}>
+                    {point.weight} kg
+                  </div>
+                  <div className={styles.weeklyCarouselMeta}>
+                    {point.week === 0
+                      ? 'Starting point'
+                      : `${formatSigned(point.weeklyChange)} kg this week`}
+                  </div>
+                  <div className={styles.weeklyCarouselMeta}>
+                    {point.tdee} TDEE · {point.effectiveIntake} intake
+                  </div>
+                  <div className={styles.weeklyCarouselMeta}>
+                    {point.distanceFromGoal} kg from goal
+                  </div>
+                </div>
+              ))}
+            </DragScrollRegion>
+          </section>
+        </div>
+      </Card>
     </DialogOverlay>
   );
 }
@@ -276,5 +343,3 @@ function roundDisplay(value, decimals = 0) {
   const factor = 10 ** decimals;
   return Math.round(Number(value || 0) * factor) / factor;
 }
-
-// FILE: /src/features/projection/components/ProjectionDetailedReportOverlay.jsx

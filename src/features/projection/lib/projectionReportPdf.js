@@ -34,6 +34,10 @@ export function exportProjectionReportToPdf({
   );
   const generatedAt = new Date().toLocaleString();
   const title = documentModel.title || 'fitmacros Projection Report';
+  const timelineLabel =
+    documentModel.planningMeta?.type === 'targetDate'
+      ? `Target date ${targetDateDisplay || documentModel.planningMeta?.value}`
+      : documentModel.planningMeta?.value;
 
   const html = `
     <!doctype html>
@@ -42,12 +46,8 @@ export function exportProjectionReportToPdf({
         <meta charset="utf-8" />
         <title>${escapeHtml(title)}</title>
         <style>
-          @page { size: A4; margin: 14mm; }
-          html, body {
-            margin: 0;
-            padding: 0;
-            background: #ffffff;
-          }
+          @page { size: A4; margin: 13mm; }
+          html, body { margin: 0; padding: 0; background: #ffffff; }
           body {
             font-family: Inter, Arial, sans-serif;
             color: #111827;
@@ -59,203 +59,120 @@ export function exportProjectionReportToPdf({
           .header {
             display: grid;
             gap: 6px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #d1d5db;
+            padding: 0 0 10px;
           }
           .eyebrow {
             font-size: 10px;
-            text-transform: uppercase;
             letter-spacing: .08em;
+            text-transform: uppercase;
             color: #6b7280;
             font-weight: 700;
           }
-          .title {
-            font-size: 20px;
-            font-weight: 800;
-          }
-          .meta {
-            color: #4b5563;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
+          .title { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+          .subtitle { color: #4b5563; }
+          .meta { color: #6b7280; display: flex; flex-wrap: wrap; gap: 8px; }
+          .card {
+            border-radius: 14px;
+            padding: 12px;
+            background: #f8fafc;
+            break-inside: avoid;
           }
           .grid {
             display: grid;
             gap: 8px;
             grid-template-columns: repeat(3, minmax(0, 1fr));
           }
-          .tile, .panel {
-            border: 1px solid #d1d5db;
-            border-radius: 10px;
+          .tile {
+            border-radius: 11px;
             padding: 10px;
             background: #ffffff;
             box-sizing: border-box;
           }
-          .label {
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: .05em;
-            color: #6b7280;
-            font-weight: 700;
-          }
-          .value {
-            margin-top: 4px;
-            font-size: 14px;
-            font-weight: 700;
-          }
-          .section {
-            display: grid;
-            gap: 8px;
-            break-inside: avoid;
-          }
-          .section-title {
-            font-size: 14px;
-            font-weight: 800;
-          }
-          .section-desc {
-            color: #4b5563;
-          }
-          .list {
-            display: grid;
-            gap: 6px;
-          }
+          .label { font-size: 11px; color: #64748b; font-weight: 650; }
+          .value { margin-top: 3px; font-size: 18px; line-height: 1.1; font-weight: 800; }
+          .section { display: grid; gap: 8px; break-inside: avoid; }
+          .section-title { font-size: 15px; font-weight: 800; }
+          .section-desc { color: #4b5563; }
+          .list { display: grid; gap: 7px; }
           .item {
+            border-radius: 10px;
+            padding: 9px 10px;
+            background: #ffffff;
             border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            padding: 8px 10px;
           }
-          table {
-            width: 100%;
-            border-collapse: collapse;
-          }
-          th, td {
-            border: 1px solid #d1d5db;
-            padding: 7px 8px;
-            text-align: left;
-            vertical-align: top;
-          }
-          th {
-            background: #f3f4f6;
-            font-size: 11px;
-          }
+          .item-title { font-weight: 800; margin-bottom: 2px; }
           .muted { color: #6b7280; }
+          table { width: 100%; border-collapse: collapse; background: #ffffff; }
+          th, td { border: 1px solid #e5e7eb; padding: 7px 8px; text-align: left; vertical-align: top; }
+          th { background: #f3f4f6; font-size: 11px; color: #4b5563; }
         </style>
       </head>
       <body>
         <div class="page">
           <div class="header">
-            <div class="eyebrow">FitMacros simulator</div>
+            <div class="eyebrow">fitmacros simulator</div>
             <div class="title">Projection report</div>
+            <div class="subtitle">A saved view of the current projection, assumptions, and coaching notes.</div>
             <div class="meta">
-              <span>Generated ${escapeHtml(generatedAt)}</span>
-              <span>•</span>
               <span>${escapeHtml(documentModel.planLabel)}</span>
               <span>•</span>
-              <span>${escapeHtml(
-                documentModel.planningMeta?.type === 'targetDate'
-                  ? `Target date ${targetDateDisplay || documentModel.planningMeta?.value}`
-                  : documentModel.planningMeta?.value
-              )}</span>
+              <span>${escapeHtml(timelineLabel)}</span>
+              <span>•</span>
+              <span>Generated ${escapeHtml(generatedAt)}</span>
             </div>
           </div>
 
-          <div class="grid">
-            ${documentModel.summaryTiles.map((tile) => renderMetricTile(tile.label, tile.value)).join('')}
-          </div>
-
-          <div class="section">
-            <div class="section-title">Methodology</div>
-            <div class="section-desc">How the simulator turns your setup into the projection path.</div>
-            <div class="list">
-              ${documentModel.methodology
-                .map(
-                  (item) =>
-                    `<div class="item"><strong>${escapeHtml(
-                      item.title
-                    )}:</strong> ${escapeHtml(item.body)}</div>`
-                )
-                .join('')}
-            </div>
-          </div>
-
-          <div class="section">
-            <div class="section-title">Reference setup</div>
-            <div class="section-desc">Current body context and intake assumptions used by the simulator.</div>
+          <div class="card">
             <div class="grid">
-              ${documentModel.referenceTiles.map((tile) => renderMetricTile(tile.label, tile.value)).join('')}
+              ${documentModel.summaryTiles.map((tile) => renderMetricTile(tile.label, tile.value)).join('')}
             </div>
           </div>
 
+          ${renderSection({
+            title: 'Methodology',
+            description: 'How this path is estimated from your targets and execution settings.',
+            items: documentModel.methodology.map((item) => ({ title: item.title, body: item.body })),
+          })}
+
+          ${renderSection({
+            title: 'Coach view',
+            description: 'The main takeaways from this setup.',
+            items: documentModel.coachInsights.map((item) => ({ title: item.title, body: item.body })),
+          })}
+
+          ${renderSection({
+            title: 'Sensitivity',
+            description: 'Which levers would move the projection most.',
+            items: documentModel.sensitivities.map((item) => ({
+              title: `${item.label} — ${item.impact}`,
+              body: item.detail,
+            })),
+          })}
+
           <div class="section">
-            <div class="section-title">Coach view</div>
+            <div>
+              <div class="section-title">Feasibility</div>
+              <div class="section-desc">Deadline, plateau, and recovery context.</div>
+            </div>
             <div class="list">
-              ${documentModel.coachInsights
-                .map(
-                  (item) =>
-                    `<div class="item"><strong>${escapeHtml(
-                      item.title
-                    )}:</strong> ${escapeHtml(item.body)}</div>`
-                )
-                .join('')}
-            </div>
-          </div>
-
-          <div class="section">
-            <div class="section-title">Sensitivity</div>
-            <div class="list">
-              ${documentModel.sensitivities
-                .map(
-                  (item) =>
-                    `<div class="item"><strong>${escapeHtml(
-                      item.label
-                    )}</strong><br/>${escapeHtml(
-                      item.impact
-                    )}<br/><span class="muted">${escapeHtml(
-                      item.detail
-                    )}</span></div>`
-                )
-                .join('')}
-            </div>
-          </div>
-
-          <div class="section">
-            <div class="section-title">Feasibility</div>
-            <div class="panel">
-              <p><strong>Plateau watch:</strong> ${escapeHtml(
-                documentModel.feasibility.plateau.label
-              )}</p>
-              <div class="list" style="margin-top:8px;">
+              <div class="item">
+                <div class="item-title">Plateau watch — ${escapeHtml(documentModel.feasibility.plateau.label)}</div>
                 ${(documentModel.feasibility.plateau.reasons.length
                   ? documentModel.feasibility.plateau.reasons
                   : ['No major plateau signal stands out yet.']
-                )
-                  .map(
-                    (reason) => `<div class="item">${escapeHtml(reason)}</div>`
-                  )
-                  .join('')}
+                ).map((reason) => `<p>${escapeHtml(reason)}</p>`).join('')}
               </div>
-            </div>
-            ${
-              documentModel.feasibility.targetDatePlan
-                ? `<div class="panel"><p><strong>Target date:</strong> ${escapeHtml(
-                    documentModel.feasibility.targetDatePlan.realismLabel
-                  )}</p><p style="margin-top:6px;">${escapeHtml(
-                    documentModel.feasibility.targetDatePlan.detail
-                  )}</p></div>`
-                : ''
-            }
-            <div class="panel">
-              <p><strong>Adaptive recommendation:</strong> ${
-                documentModel.feasibility.adaptiveRecommendation.recommendedCalories
-              } kcal/day</p>
-              <p style="margin-top:6px;">${escapeHtml(
-                documentModel.feasibility.adaptiveRecommendation.macroAdjustmentSummary
-              )}</p>
+              ${documentModel.feasibility.targetDatePlan
+                ? `<div class="item"><div class="item-title">Target date — ${escapeHtml(documentModel.feasibility.targetDatePlan.realismLabel)}</div><p>${escapeHtml(documentModel.feasibility.targetDatePlan.detail)}</p></div>`
+                : ''}
             </div>
           </div>
 
           <div class="section">
-            <div class="section-title">Weekly path</div>
+            <div>
+              <div class="section-title">Weekly path</div>
+              <div class="section-desc">The printable report shows the weekly path as a table.</div>
+            </div>
             <table>
               <thead>
                 <tr>
@@ -344,6 +261,24 @@ export function exportProjectionReportToPdf({
   iframe.onload = handleLoad;
 }
 
+function renderSection({ title, description, items }) {
+  return `
+    <div class="section">
+      <div>
+        <div class="section-title">${escapeHtml(title)}</div>
+        <div class="section-desc">${escapeHtml(description)}</div>
+      </div>
+      <div class="list">
+        ${items
+          .map(
+            (item) => `<div class="item"><div class="item-title">${escapeHtml(item.title)}</div><p>${escapeHtml(item.body)}</p></div>`
+          )
+          .join('')}
+      </div>
+    </div>
+  `;
+}
+
 function renderMetricTile(label, value) {
   return `
     <div class="tile">
@@ -353,8 +288,6 @@ function renderMetricTile(label, value) {
   `;
 }
 
-
-
 function escapeHtml(value) {
   return String(value ?? '')
     .replaceAll('&', '&amp;')
@@ -363,5 +296,3 @@ function escapeHtml(value) {
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
 }
-
-// FILE: /src/features/projection/lib/projectionReportPdf.js

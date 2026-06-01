@@ -223,7 +223,7 @@ describe('engine projection deterministic setup', () => {
         consistency: 0.82,
         calorieBias: 0,
       })
-    ).toContain('moderate cut');
+    ).toContain('balanced cut');
 
     expect(
       describeEngineProjectionTimelineImpact({
@@ -422,9 +422,10 @@ describe('engine projection deterministic setup', () => {
       value: '2026-08-01',
     });
     expect(result.summaryTiles[0]).toEqual({
-      label: 'Weekly change',
-      value: '-0.42 kg/wk',
+      label: 'TDEE',
+      value: '2450 kcal',
     });
+    expect(result.summaryTiles[1].label).toBe('Balance');
     expect(result.methodology.length).toBeGreaterThanOrEqual(4);
     expect(result.methodology[0].title).toBe('Starting point');
     expect(result.feasibility.plateau.reasons[0]).toContain(
