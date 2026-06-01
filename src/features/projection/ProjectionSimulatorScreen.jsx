@@ -13,6 +13,8 @@ export default function ProjectionSimulatorScreen() {
   const {
     baselineScenario,
     scenario,
+    projectionScenario,
+    targetValidation,
     setScenario,
     showDetailedReport,
     setShowDetailedReport,
@@ -41,21 +43,22 @@ export default function ProjectionSimulatorScreen() {
       <div className={screenStyles.sections}>
         <ProjectionChartCard
           chart={chart}
-          goal={scenario.goal}
+          goal={projectionScenario.goal}
           title="Projection"
-          scenario={scenario}
+          scenario={projectionScenario}
           referenceMetrics={referenceMetrics}
           metrics={metrics}
           onOpenDetailedReport={() => setShowDetailedReport(true)}
         />
 
-        <ProjectionAnalysisSection insights={insights} scenario={scenario} metrics={metrics} />
+        <ProjectionAnalysisSection insights={insights} scenario={projectionScenario} metrics={metrics} />
 
         <ProjectionInputsPanel
           scenario={scenario}
           referenceMetrics={referenceMetrics}
           adaptiveRecommendation={adaptiveRecommendation}
           adaptiveMacroRecommendation={adaptiveMacroRecommendation}
+          targetValidation={targetValidation}
           onUpdateField={updateField}
           onToggleMacroMode={toggleMacroMode}
           onApplyAdaptivePlan={applyAdaptivePlan}
@@ -65,7 +68,8 @@ export default function ProjectionSimulatorScreen() {
         {showDetailedReport ? (
           <ProjectionDetailedReportOverlay
             onClose={() => setShowDetailedReport(false)}
-            scenario={scenario}
+            scenario={projectionScenario}
+            inputScenario={scenario}
             referenceMetrics={referenceMetrics}
             macroPlan={macroPlan}
             metrics={metrics}

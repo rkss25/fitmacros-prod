@@ -47,16 +47,21 @@ export function exportProjectionReportToPdf({
         <meta charset="utf-8" />
         <title>${escapeHtml(title)}</title>
         <style>
-          @page { size: A4; margin: 13mm; }
+          @page { size: A4; margin: 18mm; }
           html, body { margin: 0; padding: 0; background: #ffffff; }
           body {
             font-family: Inter, Arial, sans-serif;
             color: #111827;
             line-height: 1.45;
             font-size: 12px;
+            padding: 24px;
+            box-sizing: border-box;
+          }
+          @media print {
+            body { padding: 0; }
           }
           h1, h2, h3, p { margin: 0; }
-          .page { display: grid; gap: 14px; }
+          .page { display: grid; gap: 14px; max-width: 176mm; margin: 0 auto; }
           .header {
             display: grid;
             gap: 6px;
@@ -70,7 +75,7 @@ export function exportProjectionReportToPdf({
             font-weight: 700;
           }
           .title { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
-          .subtitle { color: #4b5563; }
+          .subtitle { color: #4b5563; max-width: 78ch; }
           .meta { color: #6b7280; display: flex; flex-wrap: wrap; gap: 8px; }
           .card, .chart-card {
             border-radius: 14px;
@@ -122,7 +127,7 @@ export function exportProjectionReportToPdf({
           <div class="header">
             <div class="eyebrow">fitmacros simulator</div>
             <div class="title">Projection report</div>
-            <div class="subtitle">A saved view of the current projection, assumptions, and coaching notes.</div>
+            <div class="subtitle">A projection of the expected weight path based on the current target, calorie balance, macro setup, and execution assumptions.</div>
             <div class="meta">
               <span>${escapeHtml(documentModel.planLabel)}</span>
               <span>•</span>
@@ -133,6 +138,8 @@ export function exportProjectionReportToPdf({
           </div>
 
           ${renderProjectionChart({ chart, summaryTiles: documentModel.summaryTiles, goal: scenario?.goal })}
+
+          ${renderReferenceSection({ scenario, referenceMetrics, macroPlan, documentModel })}
 
           ${renderSection({
             title: 'Methodology',
@@ -177,7 +184,7 @@ export function exportProjectionReportToPdf({
           <div class="section">
             <div>
               <div class="section-title">Weekly path</div>
-              <div class="section-desc">The printable report shows the weekly path as a table.</div>
+              <div class="section-desc">Checkpoint view of the projected trend across the selected timeline.</div>
             </div>
             <table>
               <thead>
@@ -381,6 +388,54 @@ function roundNumber(value, decimals = 0) {
 function formatPdfNumber(value) {
   const rounded = roundNumber(value, 1);
   return Number.isInteger(rounded) ? String(rounded) : String(rounded);
+}
+
+
+function renderReferenceSection({ scenario, referenceMetrics, macroPlan, documentModel }) {
+  const profileItems = [
+    ['Current Weight', `${formatPdfValue(scenario?.currentWeightKg)} kg`],
+    ['Target Weight', `${formatPdfValue(scenario?.targetWeightKg)} kg`],
+    ['Goal', documentModel?.planLabel || 'Plan'],
+    ['BMR', `${Math.round(Number(referenceMetrics?.bmr || 0)) || '—'} kcal`],
+    ['TDEE', `${Math.round(Number(referenceMetrics?.tdee || 0)) || '—'} kcal`],
+    ['Activity', String(scenario?.activityLevel || '—')],
+  ];
+  const targetItems = [
+    ['Calories', `${Math.round(Number(scenario?.calories || 0)) || '—'} kcal`],
+    ['Protein', `${formatPdfValue(macroPlan?.proteinG)} g`],
+    ['Carbs', `${formatPdfValue(macroPlan?.carbsG)} g`],
+    ['Fat', `${formatPdfValue(macroPlan?.fatG)} g`],
+    ['Consistency', `${Math.round(Number(scenario?.consistency || 0))}%`],
+    ['Protein adherence', `${Math.round(Number(scenario?.proteinAdherence || 0))}%`],
+  ];
+
+  return `
+    <div class="section">
+      <div>
+        <div class="section-title">Projection inputs</div>
+        <div class="section-desc">Quick reference for the values used to calculate this projection.</div>
+      </div>
+      <div class="grid">
+        ${renderReferenceGroup('Profile', profileItems)}
+        ${renderReferenceGroup('Targets', targetItems)}
+      </div>
+    </div>
+  `;
+}
+
+function renderReferenceGroup(title, items) {
+  return `
+    <div class="item">
+      <div class="item-title">${escapeHtml(title)}</div>
+      ${items.map(([label, value]) => `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</p>`).join('')}
+    </div>
+  `;
+}
+
+function formatPdfValue(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '—';
+  return String(Math.round(number * 10) / 10);
 }
 
 function renderSection({ title, description, items }) {

@@ -44,6 +44,20 @@ import {
 } from './projectionUtils';
 
 
+
+function deriveProjectionGoalFromWeights(currentWeightKg, targetWeightKg, fallback = 'maintain') {
+  const current = Number(currentWeightKg);
+  const target = Number(targetWeightKg);
+
+  if (!Number.isFinite(current) || !Number.isFinite(target)) {
+    return fallback || 'maintain';
+  }
+
+  const delta = target - current;
+  if (Math.abs(delta) < 0.05) return 'maintain';
+  return delta < 0 ? 'cut' : 'gain';
+}
+
 export function buildEngineProjectionScenarioState({
   profile = {},
   target = null,
@@ -67,11 +81,11 @@ export function buildEngineProjectionScenarioState({
     400,
     DEFAULT_START_WEIGHT
   );
-  const goal = normalizedTarget?.goal || normalizedProfile.goal || 'cut';
+  const initialGoal = normalizedTarget?.goal || normalizedProfile.goal || 'cut';
   const targetWeightFallback =
-    goal === 'gain'
+    initialGoal === 'gain'
       ? currentWeightKg + 3
-      : goal === 'maintain'
+      : initialGoal === 'maintain'
       ? currentWeightKg
       : currentWeightKg - 5;
 
@@ -84,6 +98,7 @@ export function buildEngineProjectionScenarioState({
     400,
     targetWeightFallback
   );
+  const goal = deriveProjectionGoalFromWeights(currentWeightKg, targetWeightKg, initialGoal);
 
   const activityLevel = normalizeEngineActivityLevelValue(
     normalizedProfile.activityLevel || 'moderate',

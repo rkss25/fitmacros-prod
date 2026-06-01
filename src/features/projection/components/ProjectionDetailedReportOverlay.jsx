@@ -1,10 +1,11 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 
 import { buildEngineProjectionReportViewModel } from '../../../core/engine/indexPublic';
 
 import DialogOverlay from '../../../components/ui/overlays/DialogOverlay';
 import Card from '../../../components/ui/Card';
 import DragScrollRegion from '../../../components/ui/DragScrollRegion';
+import ScrollDownIndicator from '../../../components/ui/ScrollDownIndicator';
 import ProjectionChartCard from './ProjectionChartCard';
 import ProjectionReportPdfButton from './ProjectionReportPdfButton';
 import styles from './ProjectionDetailedReportOverlay.module.css';
@@ -15,6 +16,7 @@ const REPORT_DRAG_CLOSE_VELOCITY_PX_PER_MS = 0.7;
 export default function ProjectionDetailedReportOverlay({
   onClose,
   scenario,
+  inputScenario = null,
   referenceMetrics,
   macroPlan,
   metrics,
@@ -27,6 +29,8 @@ export default function ProjectionDetailedReportOverlay({
   targetDatePlan,
 }) {
   const dragStateRef = useRef(null);
+  const weeklyScrollRef = useRef(null);
+  const [dragOffset, setDragOffset] = useState(0);
   const {
     displaySensitivities,
     displayPlateau,
@@ -66,9 +70,11 @@ export default function ProjectionDetailedReportOverlay({
 
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const elapsed = Math.max(1, now - dragState.lastTime);
+    const distance = Math.max(0, event.clientY - dragState.startY);
     dragState.velocity = (event.clientY - dragState.lastY) / elapsed;
     dragState.lastY = event.clientY;
     dragState.lastTime = now;
+    setDragOffset(Math.min(distance, 180));
   }
 
   function handleDragEnd(event) {
@@ -80,6 +86,7 @@ export default function ProjectionDetailedReportOverlay({
     const finalY = Number.isFinite(event.clientY) ? event.clientY : dragState.lastY;
     const distance = finalY - dragState.startY;
     dragStateRef.current = null;
+    setDragOffset(0);
 
     if (
       distance >= REPORT_DRAG_CLOSE_DISTANCE_PX ||
@@ -96,6 +103,14 @@ export default function ProjectionDetailedReportOverlay({
     }
 
     dragStateRef.current = null;
+    setDragOffset(0);
+  }
+
+  function scrollWeeklyPath(direction) {
+    const node = weeklyScrollRef.current;
+    if (!node) return;
+    const distance = Math.max(160, Math.round(node.clientWidth * 0.72));
+    node.scrollBy({ left: direction === 'left' ? -distance : distance, behavior: 'smooth' });
   }
 
   const pdfPayload = {
@@ -126,7 +141,7 @@ export default function ProjectionDetailedReportOverlay({
       lockBodyScroll
       scrollable
     >
-      <Card className={styles.overlayCard} padding="0">
+      <Card className={styles.overlayCard} padding="0" style={dragOffset ? { transform: `translateY(${dragOffset}px)` } : undefined} data-dragging={dragOffset > 0 ? 'true' : 'false'}>
         <div className={styles.dragHandleWrap}
           data-testid="projection-report-drag-handle"
           role="presentation"
@@ -154,6 +169,13 @@ export default function ProjectionDetailedReportOverlay({
               metrics={metrics}
             />
           </section>
+
+          <ProjectionReferenceSection
+            scenario={scenario}
+            inputScenario={inputScenario || scenario}
+            referenceMetrics={referenceMetrics}
+            macroPlan={macroPlan}
+          />
 
           <section className={styles.reportSection}>
             <CompactSectionHeader
@@ -246,35 +268,110 @@ export default function ProjectionDetailedReportOverlay({
               description="Swipe sideways to review each checkpoint."
             />
 
-            <DragScrollRegion
-              className={styles.weeklyScrollWrap}
-              contentClassName={styles.weeklyScrollContent}
-            >
-              {checkpoints.map((point) => (
-                <div key={point.week} className={styles.weeklyCarouselCard}>
-                  <div className={styles.weeklyCarouselLabel}>{point.label}</div>
-                  <div className={styles.weeklyCarouselValue}>
-                    {point.weight} kg
+            <div className={styles.weeklyScrollShell}>
+              <ScrollDownIndicator
+                direction="left"
+                className={[styles.weeklyScrollIndicator, styles.weeklyScrollIndicatorLeft].join(' ')}
+                onClick={() => scrollWeeklyPath('left')}
+                label="Previous weekly checkpoint"
+              />
+              <DragScrollRegion
+                className={styles.weeklyScrollWrap}
+                contentClassName={styles.weeklyScrollContent}
+                onRegionRef={(node) => { weeklyScrollRef.current = node; }}
+              >
+                {checkpoints.map((point) => (
+                  <div key={point.week} className={styles.weeklyCarouselCard}>
+                    <div className={styles.weeklyCarouselLabel}>{point.label}</div>
+                    <div className={styles.weeklyCarouselValue}>
+                      {point.weight} kg
+                    </div>
+                    <div className={styles.weeklyCarouselMeta}>
+                      {point.week === 0
+                        ? 'Starting point'
+                        : `${formatSigned(point.weeklyChange)} kg this week`}
+                    </div>
+                    <div className={styles.weeklyCarouselMeta}>
+                      {point.tdee} TDEE · {point.effectiveIntake} intake
+                    </div>
+                    <div className={styles.weeklyCarouselMeta}>
+                      {point.distanceFromGoal} kg from goal
+                    </div>
                   </div>
-                  <div className={styles.weeklyCarouselMeta}>
-                    {point.week === 0
-                      ? 'Starting point'
-                      : `${formatSigned(point.weeklyChange)} kg this week`}
-                  </div>
-                  <div className={styles.weeklyCarouselMeta}>
-                    {point.tdee} TDEE · {point.effectiveIntake} intake
-                  </div>
-                  <div className={styles.weeklyCarouselMeta}>
-                    {point.distanceFromGoal} kg from goal
-                  </div>
-                </div>
-              ))}
-            </DragScrollRegion>
+                ))}
+              </DragScrollRegion>
+              <ScrollDownIndicator
+                direction="right"
+                className={[styles.weeklyScrollIndicator, styles.weeklyScrollIndicatorRight].join(' ')}
+                onClick={() => scrollWeeklyPath('right')}
+                label="Next weekly checkpoint"
+              />
+            </div>
           </section>
         </div>
       </Card>
     </DialogOverlay>
   );
+}
+
+function ProjectionReferenceSection({ scenario, inputScenario, referenceMetrics, macroPlan }) {
+  const profileItems = [
+    ['Current Weight', `${formatNumber(inputScenario?.currentWeightKg)} kg`],
+    ['Target Weight', `${formatNumber(inputScenario?.targetWeightKg)} kg`],
+    ['Goal', formatGoalLabel(scenario?.goal)],
+    ['Age', String(inputScenario?.age || '—')],
+    ['BMR', `${Math.round(Number(referenceMetrics?.bmr || 0)) || '—'} kcal`],
+    ['TDEE', `${Math.round(Number(referenceMetrics?.tdee || 0)) || '—'} kcal`],
+  ];
+  const targetItems = [
+    ['Calories', `${Math.round(Number(inputScenario?.calories || 0)) || '—'} kcal`],
+    ['Protein', `${formatNumber(macroPlan?.proteinG)} g`],
+    ['Carbs', `${formatNumber(macroPlan?.carbsG)} g`],
+    ['Fat', `${formatNumber(macroPlan?.fatG)} g`],
+    ['Consistency', `${Math.round(Number(inputScenario?.consistency || 0))}%`],
+    ['Protein adherence', `${Math.round(Number(inputScenario?.proteinAdherence || 0))}%`],
+  ];
+
+  return (
+    <section className={styles.reportSection}>
+      <CompactSectionHeader
+        title="Projection inputs"
+        description="Quick reference for the profile, target, and execution settings behind this path."
+      />
+      <div className={styles.referenceGrid}>
+        <ReferenceGroup title="Profile" items={profileItems} />
+        <ReferenceGroup title="Targets" items={targetItems} />
+      </div>
+    </section>
+  );
+}
+
+function ReferenceGroup({ title, items }) {
+  return (
+    <div className={styles.referenceGroup}>
+      <div className={styles.referenceGroupTitle}>{title}</div>
+      <div className={styles.referenceItems}>
+        {items.map(([label, value]) => (
+          <div key={label} className={styles.referenceItem}>
+            <span className={styles.referenceLabel}>{label}</span>
+            <span className={styles.referenceValue}>{value}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function formatGoalLabel(goal) {
+  if (goal === 'gain') return 'Gain Weight';
+  if (goal === 'cut') return 'Lose Weight';
+  return 'Maintain Weight';
+}
+
+function formatNumber(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '—';
+  return String(Math.round(number * 10) / 10);
 }
 
 function CompactSectionHeader({ title, description }) {

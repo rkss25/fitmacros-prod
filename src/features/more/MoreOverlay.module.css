@@ -414,3 +414,19 @@
 .accentControls::-webkit-scrollbar {
   display: none;
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .accentControls {
+    width: auto;
+    max-width: none;
+    flex: 0 1 auto;
+    overflow: visible;
+    scroll-snap-type: none;
+    cursor: default;
+    touch-action: auto;
+  }
+
+  .accentControls:active {
+    cursor: default;
+  }
+}

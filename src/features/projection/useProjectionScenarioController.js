@@ -32,23 +32,29 @@ export default function useProjectionScenarioController({ savedProfile, historyD
     setScenario(baselineScenario);
   }, [baselineScenario]);
 
+  const targetValidation = useMemo(
+    () => validateProjectionTargets(scenario),
+    [scenario]
+  );
+  const projectionScenario = targetValidation.blocking ? baselineScenario : scenario;
+
   const simulation = useMemo(
-    () => simulateNutritionScenario(scenario, historyDays),
-    [scenario, historyDays]
+    () => simulateNutritionScenario(projectionScenario, historyDays),
+    [projectionScenario, historyDays]
   );
 
   const adaptiveMacroRecommendation = useMemo(
     () => buildEngineProjectionAppliedMacroPlan({
-      goal: scenario.goal,
+      goal: projectionScenario.goal,
       calories: simulation.adaptiveRecommendation.recommendedCalories,
-      currentWeightKg: scenario.currentWeightKg,
+      currentWeightKg: projectionScenario.currentWeightKg,
       suggestedMacros: simulation.adaptiveRecommendation.suggestedMacros,
     }),
     [
       simulation.adaptiveRecommendation.recommendedCalories,
       simulation.adaptiveRecommendation.suggestedMacros,
-      scenario.currentWeightKg,
-      scenario.goal,
+      projectionScenario.currentWeightKg,
+      projectionScenario.goal,
     ]
   );
 
@@ -60,31 +66,32 @@ export default function useProjectionScenarioController({ savedProfile, historyD
         key,
         value,
       });
+      const directionAlignedScenario = alignScenarioGoalWithWeights(fieldUpdatedScenario);
 
       if (!shouldRefreshTargetsForProfileField(key, value)) {
-        return fieldUpdatedScenario;
+        return directionAlignedScenario;
       }
 
       const refreshedScenario = buildProjectionScenarioState({
         profile: {
-          dateOfBirth: fieldUpdatedScenario.birthDate,
-          sex: fieldUpdatedScenario.sex,
-          heightCm: fieldUpdatedScenario.heightCm,
-          currentWeightKg: fieldUpdatedScenario.currentWeightKg,
-          targetWeightKg: fieldUpdatedScenario.targetWeightKg,
-          activityLevel: fieldUpdatedScenario.activityLevel,
-          goal: fieldUpdatedScenario.goal,
+          dateOfBirth: directionAlignedScenario.birthDate,
+          sex: directionAlignedScenario.sex,
+          heightCm: directionAlignedScenario.heightCm,
+          currentWeightKg: directionAlignedScenario.currentWeightKg,
+          targetWeightKg: directionAlignedScenario.targetWeightKg,
+          activityLevel: directionAlignedScenario.activityLevel,
+          goal: directionAlignedScenario.goal,
         },
         target: null,
       });
 
       const nextMacroInputs = buildRefreshedMacroInputs({
-        previousScenario: fieldUpdatedScenario,
+        previousScenario: directionAlignedScenario,
         refreshedScenario,
       });
 
       return {
-        ...fieldUpdatedScenario,
+        ...directionAlignedScenario,
         age: refreshedScenario.age,
         calories: refreshedScenario.calories,
         ...nextMacroInputs,
@@ -114,6 +121,8 @@ export default function useProjectionScenarioController({ savedProfile, historyD
   return {
     baselineScenario,
     scenario,
+    projectionScenario,
+    targetValidation,
     setScenario,
     showDetailedReport,
     setShowDetailedReport,
@@ -134,7 +143,6 @@ const PROFILE_TARGET_REFRESH_FIELDS = new Set([
   'currentWeightKg',
   'targetWeightKg',
   'activityLevel',
-  'goal',
 ]);
 
 function shouldRefreshTargetsForProfileField(key, value) {
@@ -182,5 +190,68 @@ function buildRefreshedMacroInputs({ previousScenario, refreshedScenario }) {
     proteinInput: Math.round((Number(refreshedScenario.proteinInput || 0) * 4 * 100) / denominator),
     carbsInput: Math.round((Number(refreshedScenario.carbsInput || 0) * 4 * 100) / denominator),
     fatInput: Math.round((Number(refreshedScenario.fatInput || 0) * 9 * 100) / denominator),
+  };
+}
+
+function alignScenarioGoalWithWeights(scenario = {}) {
+  return {
+    ...scenario,
+    goal: deriveGoalFromWeights(scenario.currentWeightKg, scenario.targetWeightKg, scenario.goal),
+  };
+}
+
+export function deriveGoalFromWeights(currentWeightKg, targetWeightKg, fallback = 'maintain') {
+  const current = Number(currentWeightKg);
+  const target = Number(targetWeightKg);
+
+  if (!Number.isFinite(current) || !Number.isFinite(target)) {
+    return fallback || 'maintain';
+  }
+
+  const delta = target - current;
+  if (Math.abs(delta) < 0.05) return 'maintain';
+  return delta < 0 ? 'cut' : 'gain';
+}
+
+export function validateProjectionTargets(scenario = {}) {
+  const errors = [];
+  const calories = Number(scenario.calories);
+  const protein = Number(scenario.proteinInput);
+  const carbs = Number(scenario.carbsInput);
+  const fat = Number(scenario.fatInput);
+  const weight = Number(scenario.currentWeightKg);
+
+  if (!Number.isFinite(calories) || calories < 900 || calories > 6000) {
+    errors.push('Calories should be a realistic daily target between 900 and 6000 kcal.');
+  }
+
+  if (scenario.macroMode === 'percent') {
+    const totalPct = protein + carbs + fat;
+    if (![protein, carbs, fat].every((value) => Number.isFinite(value) && value >= 0 && value <= 100)) {
+      errors.push('Macro split percentages should be between 0% and 100%.');
+    } else if (Math.abs(totalPct - 100) > 1) {
+      errors.push(`Macro split should add up to 100%. Current split is ${Math.round(totalPct)}%.`);
+    }
+  } else {
+    if (![protein, carbs, fat].every((value) => Number.isFinite(value) && value >= 0)) {
+      errors.push('Protein, carbs, and fat should be zero or higher.');
+    }
+
+    if (Number.isFinite(weight) && weight > 0) {
+      if (protein > weight * 4) errors.push('Protein is unusually high for this body weight.');
+      if (carbs > weight * 10) errors.push('Carbs are unusually high for this body weight.');
+      if (fat > weight * 3) errors.push('Fat is unusually high for this body weight.');
+    }
+
+    const macroCalories = calculateCaloriesFromMacros({ proteinG: protein, carbsG: carbs, fatG: fat });
+    const tolerance = Math.max(150, calories * 0.12);
+    if (Number.isFinite(calories) && Number.isFinite(macroCalories) && macroCalories > 0 && Math.abs(macroCalories - calories) > tolerance) {
+      errors.push(`Macros equal about ${Math.round(macroCalories)} kcal, which does not match the ${Math.round(calories)} kcal target.`);
+    }
+  }
+
+  return {
+    blocking: errors.length > 0,
+    errors,
   };
 }

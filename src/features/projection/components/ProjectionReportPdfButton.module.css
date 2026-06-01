@@ -7,7 +7,7 @@
 }
 
 .iconButton {
-  --icon-button-size: 34px;
-  --icon-button-icon-size: 17px;
+  --icon-button-size: 38px;
+  --icon-button-icon-size: 18px;
   --icon-button-highlight-color: var(--accent);
 }

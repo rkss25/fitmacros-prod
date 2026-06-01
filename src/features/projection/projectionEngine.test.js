@@ -15,7 +15,7 @@ describe('projectionEngine wrapper', () => {
         currentWeightKg: 90,
         targetWeightKg: 78,
         activityLevel: 'moderate',
-        goal: 'maintain',
+        goal: 'cut',
       },
       target: {
         kcal: 2100,
@@ -31,7 +31,7 @@ describe('projectionEngine wrapper', () => {
       currentWeightKg: 90,
       targetWeightKg: 78,
       activityLevel: 'moderate',
-      goal: 'maintain',
+      goal: 'cut',
       calories: 2100,
       proteinInput: 170,
       carbsInput: 200,

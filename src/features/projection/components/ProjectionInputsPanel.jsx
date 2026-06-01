@@ -14,6 +14,7 @@ export default function ProjectionInputsPanel({
   referenceMetrics,
   onUpdateField,
   onToggleMacroMode,
+  targetValidation,
   onApplyAdaptivePlan,
   onResetToProfile,
 }) {
@@ -39,6 +40,7 @@ export default function ProjectionInputsPanel({
           scenario={scenario}
           onUpdateField={onUpdateField}
           onToggleMacroMode={onToggleMacroMode}
+          targetValidation={targetValidation}
         />
 
         <ProjectionPlanningSection

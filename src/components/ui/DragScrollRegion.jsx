@@ -6,6 +6,7 @@ export default function DragScrollRegion({
   contentStyle = {},
   className = '',
   contentClassName = '',
+  onRegionRef = null,
 }) {
   const wrapRef = useRef(null);
   const dragStateRef = useRef({
@@ -14,6 +15,11 @@ export default function DragScrollRegion({
     startScrollLeft: 0,
     active: false,
   });
+
+  function setWrapNode(node) {
+    wrapRef.current = node;
+    onRegionRef?.(node);
+  }
 
   function handlePointerDown(event) {
     const element = wrapRef.current;
@@ -61,7 +67,7 @@ export default function DragScrollRegion({
 
   return (
     <div
-      ref={wrapRef}
+      ref={setWrapNode}
       className={className}
       style={{ ...dragWrapStyle, ...style }}
       onPointerDown={handlePointerDown}

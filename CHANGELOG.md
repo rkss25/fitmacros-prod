@@ -1,4 +1,27 @@
 
+## SIMULATOR-DESIGN-15 — report finishing, target guardrails, and desktop polish
+
+**Date:** 2026-06-01
+**Type:** Focused Simulator/report finishing pass
+
+### Changed
+- Made the Projection report sheet keep composer-like mobile margins instead of becoming full-width on small viewports.
+- Added visual drag feedback to the report sheet while retaining drag-down, backdrop, and Escape dismissal.
+- Added a Projection inputs reference section below the chart and before Methodology in the detailed report.
+- Updated PDF report intro wording to describe the projection data, removed artifact-explainer copy, and added stronger page/screen margins.
+- Added Profile/Targets reference context to the PDF report.
+- Changed the chart report action icon from book-open text to the shared file-chart-column icon.
+- Standardized report/export icon sizing through the shared IconButton variables.
+- Added shared side-arrow controls to the report weekly path carousel.
+- Improved desktop/web accent color controls so the rail no longer requires awkward mouse dragging.
+- Added Simulator target guardrails for unrealistic calories/macros and macro-calorie mismatches, with inline errors inside Targets.
+- When Targets are invalid, projection output falls back to the saved profile baseline until the input is corrected.
+- Derived the Simulator goal from current vs target weight and changed Goal to a read-only field.
+
+### Preserved
+- Projection formulas, chart data, onboarding flow, food logging, Profile behavior, Firebase/auth, billing, ads, analytics, routing, persistence, and brain logic remain unchanged.
+
+
 ## SIMULATOR-DESIGN-14 — report sheet, live input, and adaptive wording fix
 
 **Date:** 2026-05-31

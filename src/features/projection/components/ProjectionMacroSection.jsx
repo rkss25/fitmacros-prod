@@ -4,16 +4,19 @@ import Button from '../../../components/ui/Button';
 import FormFieldCard, { FormFieldCardGrid } from '../../../components/ui/FormFieldCard';
 import LogSectionCard from '../../../components/ui/LogSectionCard';
 import { appIcons } from '../../../components/ui/appIcons';
-import { sharedSelectControlClassName, sharedTextEntryControlClassName } from '../../../components/ui/sharedFieldStyles';
-import { goalOptions } from '../../../domain/profileOptions';
+import { lockedFieldControlClassName, sharedTextEntryControlClassName } from '../../../components/ui/sharedFieldStyles';
+import { formatGoalLabel } from '../../../domain/goals';
 import styles from './ProjectionMacroSection.module.css';
 
 export default function ProjectionMacroSection({
   scenario,
   onUpdateField,
   onToggleMacroMode,
+  targetValidation,
 }) {
   const [expanded, setExpanded] = useState(true);
+  const validationErrors = Array.isArray(targetValidation?.errors) ? targetValidation.errors : [];
+
   return (
     <LogSectionCard
       icon={appIcons.profile.target}
@@ -61,17 +64,14 @@ export default function ProjectionMacroSection({
           </FormFieldCard>
 
           <FormFieldCard label="Goal">
-            <select
-              className={sharedSelectControlClassName}
-              value={scenario.goal}
-              onChange={(event) => onUpdateField('goal', event.target.value)}
-            >
-              {goalOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+            <input
+              className={[sharedTextEntryControlClassName, lockedFieldControlClassName].filter(Boolean).join(' ')}
+              value={formatGoalLabel(scenario.goal)}
+              readOnly
+              disabled
+              aria-readonly="true"
+              tabIndex={-1}
+            />
           </FormFieldCard>
 
           <MacroInputField
@@ -110,6 +110,16 @@ export default function ProjectionMacroSection({
             onChange={(value) => onUpdateField('fatInput', value)}
           />
         </FormFieldCardGrid>
+
+        {validationErrors.length ? (
+          <div className={styles.validationPanel} role="alert">
+            <div className={styles.validationTitle}>Targets need adjustment</div>
+            {validationErrors.map((message) => (
+              <p key={message} className={styles.validationMessage}>{message}</p>
+            ))}
+            <p className={styles.validationHint}>Projection is using your saved profile defaults until these values make sense together.</p>
+          </div>
+        ) : null}
       </div>
     </LogSectionCard>
   );

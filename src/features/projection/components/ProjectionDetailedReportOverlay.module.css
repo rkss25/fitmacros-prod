@@ -340,3 +340,105 @@
     padding-inline: 12px;
   }
 }
+
+.overlayCard {
+  transition: transform 180ms ease;
+  will-change: transform;
+}
+
+.overlayCard[data-dragging='true'] {
+  transition: none;
+}
+
+.referenceGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.referenceGroup {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--divider) 76%, transparent);
+  background: var(--surface);
+  min-width: 0;
+}
+
+.referenceGroupTitle {
+  color: var(--text);
+  font-size: var(--type-size-caption);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.referenceItems {
+  display: grid;
+  gap: 6px;
+}
+
+.referenceItem {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.referenceLabel {
+  color: var(--text-muted);
+  font-size: var(--type-size-caption);
+  line-height: 1.25;
+}
+
+.referenceValue {
+  color: var(--text);
+  font-size: var(--type-size-caption);
+  line-height: 1.25;
+  font-weight: 700;
+  text-align: right;
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  .overlayPanelWrap {
+    padding-inline: max(16px, var(--safe-area-left)) max(16px, var(--safe-area-right));
+    padding-top: max(12px, var(--safe-area-top));
+    padding-bottom: calc(max(18px, var(--safe-area-bottom)) + 14px);
+  }
+
+  .overlayCard {
+    width: calc(100vw - max(32px, calc(var(--safe-area-left) + var(--safe-area-right) + 32px)));
+    max-height: calc(100dvh - max(112px, calc(var(--safe-area-top) + var(--safe-area-bottom) + 112px)));
+    min-height: min(64dvh, 660px);
+    border-radius: var(--radius-lg);
+  }
+}
+
+.weeklyScrollShell {
+  position: relative;
+  min-width: 0;
+}
+
+.weeklyScrollIndicator {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  transform: translateY(-50%);
+  --scroll-down-indicator-hit-size: 34px;
+  --scroll-down-indicator-visual-size: 28px;
+}
+
+.weeklyScrollIndicatorLeft {
+  left: -6px;
+}
+
+.weeklyScrollIndicatorRight {
+  right: -6px;
+}
+
+.weeklyScrollIndicatorLeft[data-direction='left'],
+.weeklyScrollIndicatorRight[data-direction='right'] {
+  transform: translateY(-50%);
+}
