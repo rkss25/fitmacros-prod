@@ -23,7 +23,7 @@ export default function ProjectionPlanningSection({
     <LogSectionCard
       icon={appIcons.projection.influences}
       title="Influences"
-      metaText="Timeline and execution assumptions that shape the outcome."
+      metaText="Timeline, execution, intake, burn, protein, and recovery assumptions."
       expanded={expanded}
       onToggle={() => setExpanded((current) => !current)}
       toggleTitle="Toggle projection influences"
@@ -42,7 +42,7 @@ export default function ProjectionPlanningSection({
         />
 
         <RangeSlider
-          label="Consistency"
+          label="Execution"
           value={scenario.consistency}
           min={0}
           max={100}
@@ -54,21 +54,41 @@ export default function ProjectionPlanningSection({
         <RangeSlider
           label="Calorie bias"
           value={scenario.calorieBias}
-          min={-100}
-          max={100}
+          min={-25}
+          max={25}
           step={1}
           suffix="%"
           onChange={(value) => onUpdateField('calorieBias', value)}
         />
 
         <RangeSlider
-          label="Protein adherence"
-          value={scenario.proteinAdherence}
+          label="Activity bias"
+          value={scenario.activityBias}
+          min={-25}
+          max={25}
+          step={1}
+          suffix="%"
+          onChange={(value) => onUpdateField('activityBias', value)}
+        />
+
+        <RangeSlider
+          label="Protein bias"
+          value={scenario.proteinBias}
+          min={-25}
+          max={25}
+          step={1}
+          suffix="%"
+          onChange={(value) => onUpdateField('proteinBias', value)}
+        />
+
+        <RangeSlider
+          label={`Recovery quality · ${getRecoveryQualityLabel(scenario.recoveryQuality)}`}
+          value={scenario.recoveryQuality}
           min={0}
           max={100}
           step={1}
           suffix="%"
-          onChange={(value) => onUpdateField('proteinAdherence', value)}
+          onChange={(value) => onUpdateField('recoveryQuality', value)}
         />
       </div>
     </LogSectionCard>
@@ -79,4 +99,13 @@ function clampDisplayValue(value, min, max) {
   const number = Number(value);
   if (!Number.isFinite(number)) return min;
   return Math.min(Math.max(number, min), max);
+}
+
+function getRecoveryQualityLabel(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 'Solid';
+  if (number < 25) return 'Poor';
+  if (number < 50) return 'Limited';
+  if (number < 75) return 'Solid';
+  return 'Strong';
 }

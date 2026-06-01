@@ -17,9 +17,9 @@ import styles from './ProjectionChartCard.module.css';
 const CHART_MARGIN = { top: 4, right: 12, bottom: 4, left: 2 };
 const COMPACT_CHART_MARGIN = { top: 4, right: 8, bottom: 4, left: 0 };
 const CHART_SERIES = [
-  { key: 'worstWeight', label: 'Worst case', color: 'var(--projection-chart-worst)' },
-  { key: 'realisticWeight', label: 'Realistic', color: 'var(--projection-chart-realistic)' },
-  { key: 'bestWeight', label: 'Best case', color: 'var(--projection-chart-best)' },
+  { key: 'baselineWeight', label: 'Baseline', color: 'var(--projection-chart-baseline)' },
+  { key: 'sustainableWeight', label: 'Sustainable', color: 'var(--projection-chart-sustainable)' },
+  { key: 'adaptiveWeight', label: 'Adaptive', color: 'var(--projection-chart-adaptive)' },
 ];
 
 export default function ProjectionChartCard({
@@ -45,8 +45,8 @@ export default function ProjectionChartCard({
     {
       key: 'start',
       label: 'Start Weight',
-      value: first?.realisticWeight ?? '—',
-      unit: first?.realisticWeight ? 'kg' : '',
+      value: first?.adaptiveWeight ?? first?.realisticWeight ?? '—',
+      unit: first?.adaptiveWeight ?? first?.realisticWeight ? 'kg' : '',
     },
     {
       key: 'target',
@@ -57,8 +57,8 @@ export default function ProjectionChartCard({
     {
       key: 'projected',
       label: 'Projected',
-      value: latest?.realisticWeight ?? '—',
-      unit: latest?.realisticWeight ? 'kg' : '',
+      value: latest?.adaptiveWeight ?? latest?.realisticWeight ?? '—',
+      unit: latest?.adaptiveWeight ?? latest?.realisticWeight ? 'kg' : '',
     },
   ];
 
@@ -118,16 +118,16 @@ export default function ProjectionChartCard({
               key={series.key}
               dataKey={series.key}
               color={series.color}
-              strokeWidth={series.key === 'realisticWeight' ? 1.1 : 0.9}
+              strokeWidth={series.key === 'adaptiveWeight' ? 1.1 : 0.9}
             />
           ))}
         </ChartFrame>
       </div>
 
       <div className={styles.chartLegend}>
-        <LegendPill label="Worst case" tone="warning" />
-        <LegendPill label="Realistic" tone="premium" />
-        <LegendPill label="Best case" tone="success" />
+        <LegendPill label="Baseline" tone="warning" />
+        <LegendPill label="Sustainable" tone="premium" />
+        <LegendPill label="Adaptive" tone="success" />
         <LegendPill
           label={goal === 'maintain' ? 'Maintenance target' : 'Target line'}
           tone="accent"
@@ -304,7 +304,7 @@ function normalizeIsoDate(value, fallback) {
 function buildProjectionSummaryItems({ scenario, referenceMetrics, metrics, chart }) {
   const tdee = Math.round(Number(referenceMetrics?.tdee || 0));
   const dailyGap = Number(metrics?.averageDailyBalance ?? (Number(scenario?.calories || 0) - tdee));
-  const weeklyChange = Number(metrics?.expectedWeeklyChange ?? chart?.tracks?.realistic?.averageWeeklyChange ?? 0);
+  const weeklyChange = Number(metrics?.expectedWeeklyChange ?? chart?.tracks?.adaptive?.averageWeeklyChange ?? chart?.tracks?.realistic?.averageWeeklyChange ?? 0);
 
   return [
     {

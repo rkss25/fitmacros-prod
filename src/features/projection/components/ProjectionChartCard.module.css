@@ -1,8 +1,8 @@
 .card {
   --shared-chart-frame-height: 236px;
-  --projection-chart-worst: color-mix(in srgb, var(--danger) 72%, var(--text-soft) 28%);
-  --projection-chart-realistic: var(--premium);
-  --projection-chart-best: color-mix(in srgb, var(--success) 74%, var(--accent) 26%);
+  --projection-chart-baseline: color-mix(in srgb, var(--danger) 72%, var(--text-soft) 28%);
+  --projection-chart-sustainable: var(--premium);
+  --projection-chart-adaptive: color-mix(in srgb, var(--success) 74%, var(--accent) 26%);
   --projection-chart-target: var(--accent);
   min-height: 0;
   gap: 8px;
@@ -48,15 +48,15 @@
   font-weight: 700;
   white-space: nowrap;
   border: 0;
-  color: #fff;
+  color: #111827;
 }
 
 .legendWarning {
-  background: var(--projection-chart-worst);
+  background: var(--projection-chart-baseline);
 }
 
 .legendSuccess {
-  background: var(--projection-chart-best);
+  background: var(--projection-chart-adaptive);
 }
 
 .legendAccent {
@@ -65,7 +65,7 @@
 }
 
 .legendPremium {
-  background: var(--projection-chart-realistic);
+  background: var(--projection-chart-sustainable);
 }
 
 .summaryGrid {

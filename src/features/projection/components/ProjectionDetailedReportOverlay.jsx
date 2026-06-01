@@ -47,6 +47,8 @@ export default function ProjectionDetailedReportOverlay({
     sensitivities,
   });
 
+  const pathComparison = Array.isArray(metrics?.pathComparison) ? metrics.pathComparison : [];
+
   function handleDragStart(event) {
     if (!onClose || (event.pointerType === 'mouse' && event.button !== 0)) {
       return;
@@ -212,6 +214,18 @@ export default function ProjectionDetailedReportOverlay({
               referenceMetrics={referenceMetrics}
               metrics={metrics}
             />
+          </section>
+
+          <section className={styles.reportSection}>
+            <CompactSectionHeader
+              title="Path comparison"
+              description="Baseline follows the entered setup, Sustainable uses a safer target-focused adjustment, and Adaptive is the strongest practical route for this horizon."
+            />
+            <div className={styles.pathComparisonGrid}>
+              {pathComparison.map((path) => (
+                <PathComparisonCard key={path.id} path={path} />
+              ))}
+            </div>
           </section>
 
           <ProjectionReferenceSection
@@ -380,8 +394,11 @@ function ProjectionReferenceSection({ scenario, inputScenario, referenceMetrics,
     ['Protein', `${formatNumber(macroPlan?.proteinG)} g`],
     ['Carbs', `${formatNumber(macroPlan?.carbsG)} g`],
     ['Fat', `${formatNumber(macroPlan?.fatG)} g`],
-    ['Consistency', `${Math.round(Number(inputScenario?.consistency || 0))}%`],
-    ['Protein adherence', `${Math.round(Number(inputScenario?.proteinAdherence || 0))}%`],
+    ['Execution', `${Math.round(Number(inputScenario?.consistency || 0))}%`],
+    ['Calorie bias', `${formatSigned(inputScenario?.calorieBias)}%`],
+    ['Activity bias', `${formatSigned(inputScenario?.activityBias)}%`],
+    ['Protein bias', `${formatSigned(inputScenario?.proteinBias)}%`],
+    ['Recovery quality', `${getRecoveryQualityLabel(inputScenario?.recoveryQuality)} · ${Math.round(Number(inputScenario?.recoveryQuality || 0))}%`],
   ];
 
   return (
@@ -395,6 +412,19 @@ function ProjectionReferenceSection({ scenario, inputScenario, referenceMetrics,
         <ReferenceGroup title="Targets" items={targetItems} />
       </div>
     </section>
+  );
+}
+
+
+function PathComparisonCard({ path }) {
+  return (
+    <div className={styles.pathComparisonCard} data-path={path.id}>
+      <div className={styles.pathComparisonLabel}>{path.label}</div>
+      <div className={styles.pathComparisonValue}>{formatNumber(path.projectedWeight)} kg</div>
+      <div className={styles.pathComparisonMeta}>{formatNumber(path.gapToTarget)} kg from target</div>
+      <div className={styles.pathComparisonMeta}>{formatSigned(path.averageWeeklyChange)} kg/wk · {path.feasibility}</div>
+      <div className={styles.pathComparisonMeta}>{path.averageIntake ?? '—'} kcal avg · {formatSigned(path.averageBalance)} kcal balance</div>
+    </div>
   );
 }
 
@@ -458,6 +488,16 @@ function InsightCard({ title, body, tone = 'default' }) {
       <div className={styles.insightBody}>{body}</div>
     </div>
   );
+}
+
+
+function getRecoveryQualityLabel(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 'Solid';
+  if (number < 25) return 'Poor';
+  if (number < 50) return 'Limited';
+  if (number < 75) return 'Solid';
+  return 'Strong';
 }
 
 function formatSigned(value) {

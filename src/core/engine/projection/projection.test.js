@@ -320,8 +320,8 @@ describe('engine projection deterministic setup', () => {
           detail: 'Original consistency detail',
         },
         {
-          id: 'plus-10-protein-adherence',
-          label: '+10% protein adherence',
+          id: 'plus-10-protein-bias',
+          label: '+10% protein bias',
           impact: 'Improves plan quality',
           detail: 'Original protein detail',
         },
@@ -391,8 +391,8 @@ describe('engine projection deterministic setup', () => {
       },
       sensitivities: [
         {
-          id: 'plus-10-protein-adherence',
-          label: '+10% protein adherence',
+          id: 'plus-10-protein-bias',
+          label: '+10% protein bias',
           impact: 'Improves plan quality',
           detail: 'Original detail',
         },
@@ -429,9 +429,9 @@ describe('engine projection deterministic setup', () => {
     expect(result.methodology.length).toBeGreaterThanOrEqual(4);
     expect(result.methodology[0].title).toBe('Starting point');
     expect(result.feasibility.plateau.reasons[0]).toContain(
-      'Protein adherence is low enough to weaken recovery'
+      'Protein bias is low enough to weaken recovery'
     );
-    expect(result.coachInsights[0].body).toContain('+10% protein adherence');
+    expect(result.coachInsights[0].body).toContain('+10% protein bias');
     expect(result.checkpoints[0].weeklyChange).toBe('-0.6');
   });
 
@@ -690,7 +690,7 @@ describe('engine projection deterministic setup', () => {
     expect(sensitivities[0]).toMatchObject({ id: 'plus-100', label: '+100 kcal' });
     expect(sensitivities[1]).toMatchObject({ id: 'minus-100', label: '−100 kcal' });
     expect(sensitivities[2]).toMatchObject({ id: 'plus-10-consistency' });
-    expect(sensitivities[3]).toMatchObject({ id: 'plus-10-protein-adherence' });
+    expect(sensitivities[3]).toMatchObject({ id: 'plus-10-protein-bias' });
     expect(sensitivities[4]).toMatchObject({ id: 'bias-correction' });
   });
 

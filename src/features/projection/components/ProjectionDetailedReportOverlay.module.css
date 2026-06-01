@@ -452,3 +452,39 @@
 .weeklyScrollIndicatorRight[data-direction='right'] {
   transform: translateY(-50%);
 }
+
+.pathComparisonGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
+  gap: 8px;
+}
+
+.pathComparisonCard {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--divider) 76%, transparent);
+  min-width: 0;
+}
+
+.pathComparisonLabel {
+  font-size: var(--type-size-micro);
+  font-weight: 700;
+  color: var(--text-soft);
+  line-height: 1.2;
+}
+
+.pathComparisonValue {
+  font-size: var(--type-size-meta);
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.pathComparisonMeta {
+  font-size: var(--type-size-caption);
+  line-height: 1.35;
+  color: var(--text-muted);
+}
