@@ -12,6 +12,7 @@ export function exportProjectionReportToPdf({
   sensitivities,
   insights,
   checkpoints,
+  chart,
 }) {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return;
@@ -71,12 +72,21 @@ export function exportProjectionReportToPdf({
           .title { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
           .subtitle { color: #4b5563; }
           .meta { color: #6b7280; display: flex; flex-wrap: wrap; gap: 8px; }
-          .card {
+          .card, .chart-card {
             border-radius: 14px;
             padding: 12px;
             background: #f8fafc;
             break-inside: avoid;
           }
+          .chart-card { display: grid; gap: 10px; }
+          .chart-title { text-align: center; font-size: 16px; font-weight: 800; }
+          .chart-svg { width: 100%; height: auto; display: block; background: #ffffff; border-radius: 12px; }
+          .legend { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+          .legend-pill { border-radius: 999px; color: #ffffff; font-size: 10px; font-weight: 800; padding: 5px 8px; line-height: 1; }
+          .legend-worst { background: #dc2626; }
+          .legend-realistic { background: #d59a18; }
+          .legend-best { background: #45b29d; }
+          .legend-target { background: #ec4bd8; color: #111827; }
           .grid {
             display: grid;
             gap: 8px;
@@ -122,11 +132,7 @@ export function exportProjectionReportToPdf({
             </div>
           </div>
 
-          <div class="card">
-            <div class="grid">
-              ${documentModel.summaryTiles.map((tile) => renderMetricTile(tile.label, tile.value)).join('')}
-            </div>
-          </div>
+          ${renderProjectionChart({ chart, summaryTiles: documentModel.summaryTiles, goal: scenario?.goal })}
 
           ${renderSection({
             title: 'Methodology',
@@ -274,6 +280,107 @@ export function exportProjectionReportToPdf({
   iframeDocument.open();
   iframeDocument.write(html);
   iframeDocument.close();
+}
+
+
+function renderProjectionChart({ chart, summaryTiles = [], goal } = {}) {
+  if (!chart?.points?.length) {
+    return `
+      <div class="card">
+        <div class="grid">
+          ${summaryTiles.map((tile) => renderMetricTile(tile.label, tile.value)).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  const svg = renderProjectionChartSvg(chart);
+  const targetLabel = goal === 'maintain' ? 'Maintenance target' : 'Target line';
+
+  return `
+    <div class="chart-card">
+      <div class="chart-title">Projection</div>
+      ${svg}
+      <div class="legend">
+        <span class="legend-pill legend-worst">Worst case</span>
+        <span class="legend-pill legend-realistic">Realistic</span>
+        <span class="legend-pill legend-best">Best case</span>
+        <span class="legend-pill legend-target">${escapeHtml(targetLabel)}</span>
+      </div>
+      <div class="grid">
+        ${summaryTiles.map((tile) => renderMetricTile(tile.label, tile.value)).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderProjectionChartSvg(chart) {
+  const points = Array.isArray(chart?.points) ? chart.points : [];
+  const width = 720;
+  const height = 280;
+  const margin = { top: 16, right: 18, bottom: 34, left: 48 };
+  const plotWidth = width - margin.left - margin.right;
+  const plotHeight = height - margin.top - margin.bottom;
+  const maxWeek = Math.max(...points.map((point) => Number(point?.week || 0)), 1);
+  const yMin = Number.isFinite(Number(chart?.yMin)) ? Number(chart.yMin) : Math.min(...points.map((point) => Number(point?.bestWeight || point?.realisticWeight || 0)));
+  const yMax = Number.isFinite(Number(chart?.yMax)) ? Number(chart.yMax) : Math.max(...points.map((point) => Number(point?.worstWeight || point?.realisticWeight || 0)));
+  const safeYMin = Number.isFinite(yMin) ? yMin : 0;
+  const safeYMax = Number.isFinite(yMax) && yMax > safeYMin ? yMax : safeYMin + 1;
+  const x = (week) => margin.left + (Number(week || 0) / maxWeek) * plotWidth;
+  const y = (value) => margin.top + ((safeYMax - Number(value || 0)) / (safeYMax - safeYMin)) * plotHeight;
+  const yTicks = buildPdfYAxisTicks(safeYMin, safeYMax, 5);
+  const xTicks = buildPdfXAxisTicks(maxWeek, 7);
+  const firstTarget = Number(points[0]?.targetWeight || 0);
+
+  const line = (key) => points
+    .map((point) => `${roundSvg(x(point.week))},${roundSvg(y(point[key]))}`)
+    .join(' ');
+
+  return `
+    <svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Projection chart">
+      <rect x="0" y="0" width="${width}" height="${height}" rx="12" fill="#ffffff" />
+      ${yTicks.map((tick) => `
+        <line x1="${margin.left}" y1="${roundSvg(y(tick))}" x2="${width - margin.right}" y2="${roundSvg(y(tick))}" stroke="#e5e7eb" stroke-width="1" />
+        <text x="${margin.left - 10}" y="${roundSvg(y(tick) + 4)}" text-anchor="end" font-size="11" fill="#4b5563">${escapeHtml(formatPdfNumber(tick))}</text>
+      `).join('')}
+      ${xTicks.map((tick) => `
+        <text x="${roundSvg(x(tick))}" y="${height - 10}" text-anchor="middle" font-size="11" fill="#4b5563">${tick}</text>
+      `).join('')}
+      ${Number.isFinite(firstTarget) && firstTarget > 0 ? `<line x1="${margin.left}" y1="${roundSvg(y(firstTarget))}" x2="${width - margin.right}" y2="${roundSvg(y(firstTarget))}" stroke="#ec4bd8" stroke-width="1.3" stroke-dasharray="7 7" />` : ''}
+      <polyline points="${line('worstWeight')}" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      <polyline points="${line('realisticWeight')}" fill="none" stroke="#d59a18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      <polyline points="${line('bestWeight')}" fill="none" stroke="#45b29d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  `;
+}
+
+function buildPdfYAxisTicks(min, max, count) {
+  const step = (max - min) / Math.max(count - 1, 1);
+  return Array.from({ length: count }, (_, index) => roundNumber(min + step * index, 1));
+}
+
+function buildPdfXAxisTicks(maxWeek, targetCount) {
+  const safeMax = Math.max(1, Number(maxWeek || 1));
+  const safeTarget = Math.max(2, Math.min(Number(targetCount || 7), safeMax + 1));
+  const ticks = [];
+  for (let index = 0; index < safeTarget; index += 1) {
+    ticks.push(Math.round((safeMax * index) / (safeTarget - 1)));
+  }
+  return Array.from(new Set([0, ...ticks, safeMax])).sort((a, b) => a - b);
+}
+
+function roundSvg(value) {
+  return roundNumber(value, 2);
+}
+
+function roundNumber(value, decimals = 0) {
+  const factor = 10 ** decimals;
+  return Math.round(Number(value || 0) * factor) / factor;
+}
+
+function formatPdfNumber(value) {
+  const rounded = roundNumber(value, 1);
+  return Number.isInteger(rounded) ? String(rounded) : String(rounded);
 }
 
 function renderSection({ title, description, items }) {

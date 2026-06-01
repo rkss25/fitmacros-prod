@@ -18,13 +18,13 @@
   align-items: flex-end;
   justify-content: center;
   overflow: hidden;
-  padding: max(10px, var(--safe-area-top)) max(10px, var(--safe-area-right)) max(10px, var(--safe-area-bottom)) max(10px, var(--safe-area-left));
+  padding: max(14px, var(--safe-area-top)) max(14px, var(--safe-area-right)) calc(max(14px, var(--safe-area-bottom)) + 10px) max(14px, var(--safe-area-left));
   overscroll-behavior: contain;
 }
 
 .overlayCard {
-  width: min(var(--content-max-width), 100%);
-  max-height: min(88dvh, 860px);
+  width: min(var(--content-max-width), calc(100vw - max(28px, calc(var(--safe-area-left) + var(--safe-area-right) + 28px))));
+  max-height: min(86dvh, 860px);
   min-height: min(72dvh, 720px);
   margin: 0 auto;
   display: grid;
@@ -34,6 +34,20 @@
   border-radius: var(--radius-lg);
   background: var(--surface-elevated-solid, var(--surface-elevated));
   box-shadow: var(--shadow-md);
+}
+
+@media (max-width: 640px) {
+  .overlayPanelWrap {
+    padding-inline: max(12px, var(--safe-area-left)) max(12px, var(--safe-area-right));
+    padding-bottom: calc(max(12px, var(--safe-area-bottom)) + 14px);
+  }
+
+  .overlayCard {
+    width: calc(100vw - max(24px, calc(var(--safe-area-left) + var(--safe-area-right) + 24px)));
+    max-height: calc(100dvh - max(96px, calc(var(--safe-area-top) + var(--safe-area-bottom) + 96px)));
+    min-height: min(70dvh, 680px);
+    border-radius: var(--radius-lg);
+  }
 }
 
 .dragHandleWrap {

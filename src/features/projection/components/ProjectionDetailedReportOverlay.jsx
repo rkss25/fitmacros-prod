@@ -109,6 +109,7 @@ export default function ProjectionDetailedReportOverlay({
     sensitivities: displaySensitivities,
     insights: displayInsights,
     checkpoints,
+    chart,
   };
 
   return (

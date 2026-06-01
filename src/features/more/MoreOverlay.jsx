@@ -300,6 +300,7 @@ export default function MoreOverlay() {
 
   function handleAccentDragStart(event) {
     if (event.button !== undefined && event.button !== 0) return;
+    if (event.pointerType === 'mouse') return;
     const node = accentOptionsRef.current;
     if (!node) return;
 

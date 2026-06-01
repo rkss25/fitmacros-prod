@@ -2628,3 +2628,22 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Simulator chart axis display and Projection report presentation only.
 - No projection formulas, scenario calculations, report export mechanics, Firebase/auth, Profile behavior, food logging, billing, ads, analytics, routing, or persistence behavior changed.
+
+## SIMULATOR-DESIGN-15 — report sheet margins, PDF chart, and web accent selection fix
+**Date:** 2026-06-01
+**Type:** simulator report polish / settings interaction fix
+
+### Changed
+- Added side and bottom breathing room to the Projection report sheet so it no longer sits flush against the viewport edge on mobile.
+- Added the Projection chart, legend, and summary metric cards to the printable/PDF report output.
+- Kept the report sheet dismissible by drag, backdrop, and Escape while preserving the icon-only PDF action.
+- Fixed web/desktop accent color selection by preventing the accent rail drag handler from capturing mouse clicks. Touch/pen drag scrolling remains available.
+
+### Why
+- The Projection report should visually align with the composer-style sheet spacing while still keeping its simplified report-only header/body.
+- The exported PDF should include the same Projection chart context users see in the app.
+- Accent color buttons on web should behave like normal clickable settings controls instead of being intercepted by the horizontal drag handler.
+
+### Scope
+- Projection report sheet spacing, printable/PDF report content, and More overlay accent-control interaction only.
+- No projection formulas, simulator configuration behavior, food logging, Firebase/auth, Profile behavior, billing, ads, analytics, routing, or persistence behavior changed.
