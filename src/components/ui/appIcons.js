@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpDown,
+  Ban,
   BarChart3,
   BadgeDollarSign,
   Beef,
@@ -242,6 +243,7 @@ export const appIcons = {
     arrow: ArrowRight,
     camera: Camera,
     image: Image,
+    remove: Ban,
   },
   projection: {
     arrow: ArrowRight,

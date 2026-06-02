@@ -1,3 +1,23 @@
+## UI-CLEANUP-26 — subtle surface consolidation and profile picture picker correction
+**Date:** 2026-06-02
+**Type:** focused UI consistency / profile picture composer correction
+
+### Changed
+- Added `--surface-subtle-card` as the shared nested-card subtle surface alias and aligned History date rows plus chart metric cards to it.
+- Removed the extra dark fill from History hero gauge cards so the gauges no longer sit inside another dark wrapper.
+- Reworked the Profile Picture composer option grid so reset, camera, image picker, and avatar options are the same circular size and live in one group.
+- Added the Lucide Ban/reset option as the first Profile Picture choice to remove the selected picture and return to the default avatar.
+- Replaced the previous logo-tile avatar set with 9 self-hosted circular profile-style avatars and removed the tenth unused option.
+- Kept the existing custom photo save path: selected/captured photos still use the profile photo upload flow, while self-hosted avatars save as local `/avatars/` paths.
+
+### Why
+- Nested card surfaces should not drift across History, charts, and list rows. The darker fill should stay reserved for empty-state/state-icon style treatments, not normal nested content cards.
+- Profile picture options should behave like one avatar picker, not separate labeled action cards followed by logo tiles.
+
+### Scope
+- Shared surface token, History nested surfaces, chart metric cards, shared EditableAvatar composer, self-hosted profile avatar assets, and icon mapping only.
+- No simulator logic, report modal drag behavior, mobile/PWA implementation, Firebase rules, billing, ads, analytics, routing, onboarding, or food logging behavior changed.
+
 ## BRAND-PROFILE-25 — brand casing audit, report sheet anchoring, history surface, and profile picture composer
 **Date:** 2026-06-02
 **Type:** focused branding/profile/report interaction cleanup

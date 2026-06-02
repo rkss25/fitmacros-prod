@@ -28,7 +28,7 @@
 }
 
 .chartItem {
-  background: color-mix(in srgb, var(--surface-alt) 88%, var(--surface-elevated));
+  background: var(--surface-subtle-card, var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated))));
 }
 
 .overviewItem {

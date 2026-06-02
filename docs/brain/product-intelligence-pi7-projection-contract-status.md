@@ -253,3 +253,21 @@ This follow-up stayed outside simulator math and focused on user-facing polish f
 
 - No simulator logic or target-seeking behavior was changed.
 - No Firebase rules, billing, ads, analytics, onboarding, food logging, routing, or full PWA implementation was changed.
+
+
+## UI cleanup before PWA implementation — 2026-06-02
+
+This follow-up stayed outside simulator math and focused on UI consistency raised during validation.
+
+### Implemented
+
+- Added `--surface-subtle-card` as the shared nested-card subtle surface alias.
+- Aligned History date-level result cards and chart metric mini cards to the same shared subtle surface.
+- Removed the additional dark fill from History hero gauge cards so the gauges are no longer wrapped in their own darker mini-card surface.
+- Updated the Profile Picture composer to use a single circular option grid with reset, camera, image picker, and avatar choices sharing the same size and hover/focus accent border behavior.
+- Replaced the previous fitmacros logo avatar tiles with 9 circular profile-style self-hosted avatar SVGs.
+- Kept actual profile photo saving on the existing upload path; avatars remain local `/avatars/` paths and uploaded photos remain stored through the profile photo repo.
+
+### Not changed
+
+- No Projection logic, report modal drag behavior, Firebase rules, billing, ads, analytics, onboarding, food logging, routing, or full mobile/PWA implementation changed in this pass.

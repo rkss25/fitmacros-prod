@@ -17,6 +17,7 @@ export default function EditableAvatar({
   disabled = false,
   onFileSelected,
   onAvatarSelected,
+  onRemovePhoto,
 }) {
   const libraryInputRef = useRef(null);
   const cameraInputRef = useRef(null);
@@ -32,6 +33,7 @@ export default function EditableAvatar({
   const [focus, setFocus] = useState(DEFAULT_FOCUS);
   const CameraIcon = appIcons.profile.camera;
   const ImageIcon = appIcons.profile.image;
+  const RemoveIcon = appIcons.profile.remove;
 
   useEffect(() => {
     if (mode !== 'camera') {
@@ -181,6 +183,12 @@ export default function EditableAvatar({
     closeComposer();
   }
 
+  function handleRemoveSelect() {
+    if (disabled) return;
+    onRemovePhoto?.();
+    closeComposer();
+  }
+
   function saveFocusedPhoto() {
     if (!pendingFile) return;
     onFileSelected?.(pendingFile, { focusX: focus.x, focusY: focus.y });
@@ -245,29 +253,31 @@ export default function EditableAvatar({
           />
         ) : (
           <div className={styles.picturePanel}>
-            <div className={styles.sourceGrid} aria-label="Profile picture sources">
-              <PictureSourceButton icon={CameraIcon} label="Take Photo" onClick={takePhoto} disabled={disabled} />
-              <PictureSourceButton icon={ImageIcon} label="Choose Image" onClick={choosePhoto} disabled={disabled} />
-            </div>
-
-            <div className={styles.avatarSection}>
-              <div className={styles.avatarSectionTitle}>fitmacros Avatars</div>
-              <div className={styles.avatarGrid} role="list">
-                {PROFILE_AVATAR_OPTIONS.map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    className={styles.avatarOption}
-                    onClick={() => handleAvatarSelect(option)}
-                    disabled={disabled}
-                    aria-label={`Use ${option.label}`}
-                    title={option.label}
-                    role="listitem"
-                  >
-                    <img src={option.src} alt="" className={styles.avatarOptionImage} loading="lazy" />
-                  </button>
-                ))}
-              </div>
+            <div className={styles.avatarGrid} role="list" aria-label="Profile picture options">
+              <PictureActionButton
+                icon={RemoveIcon}
+                label="Use Default Avatar"
+                onClick={handleRemoveSelect}
+                disabled={disabled}
+                selected={!imageSrc}
+              />
+              <PictureActionButton icon={CameraIcon} label="Take Photo" onClick={takePhoto} disabled={disabled} />
+              <PictureActionButton icon={ImageIcon} label="Choose Image" onClick={choosePhoto} disabled={disabled} />
+              {PROFILE_AVATAR_OPTIONS.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  className={styles.pictureOption}
+                  onClick={() => handleAvatarSelect(option)}
+                  disabled={disabled}
+                  aria-label={`Use ${option.label}`}
+                  title={option.label}
+                  role="listitem"
+                  data-selected={imageSrc === option.src ? 'true' : 'false'}
+                >
+                  <img src={option.src} alt="" className={styles.avatarOptionImage} loading="lazy" />
+                </button>
+              ))}
             </div>
           </div>
         )}
@@ -294,13 +304,21 @@ export default function EditableAvatar({
   );
 }
 
-function PictureSourceButton({ icon: Icon, label, onClick, disabled }) {
+function PictureActionButton({ icon: Icon, label, onClick, disabled, selected = false }) {
   return (
-    <button type="button" className={styles.sourceButton} onClick={onClick} disabled={disabled}>
-      <span className={styles.sourceIcon} aria-hidden="true">
-        <Icon size={26} strokeWidth={2.15} />
+    <button
+      type="button"
+      className={styles.pictureOption}
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      title={label}
+      role="listitem"
+      data-selected={selected ? 'true' : 'false'}
+    >
+      <span className={styles.pictureActionIcon} aria-hidden="true">
+        <Icon size={32} strokeWidth={2.05} />
       </span>
-      <span className={styles.sourceLabel}>{label}</span>
     </button>
   );
 }

@@ -2,7 +2,7 @@
   overflow: hidden;
   border: 1px solid transparent;
   border-radius: var(--radius-app-row, var(--radius-lg));
-  background: var(--surface);
+  background: var(--surface-subtle-card, var(--today-food-entry-surface, var(--surface)));
   box-shadow: none;
 }
 
