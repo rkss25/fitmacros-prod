@@ -37,6 +37,8 @@ export default function ProjectionDetailedReportOverlay({
     displayPlateau,
     displayInsights,
     methodology,
+    pathComparison,
+    pathComparisonRead,
   } = buildEngineProjectionReportViewModel({
     scenario,
     referenceMetrics,
@@ -222,6 +224,11 @@ export default function ProjectionDetailedReportOverlay({
             metrics={metrics}
           />
 
+          <ProjectionPathComparisonSection
+            pathComparison={pathComparison}
+            pathComparisonRead={pathComparisonRead}
+          />
+
           <section className={styles.reportSection}>
             <CompactSectionHeader
               title="Methodology"
@@ -366,6 +373,52 @@ export default function ProjectionDetailedReportOverlay({
   );
 }
 
+
+function ProjectionPathComparisonSection({ pathComparison = [], pathComparisonRead = '' }) {
+  if (!Array.isArray(pathComparison) || pathComparison.length === 0) {
+    return null;
+  }
+
+  return (
+    <section className={styles.reportSection}>
+      <CompactSectionHeader
+        title="Path comparison"
+        description="Baseline, Sustainable, and Adaptive compared with the same target reference."
+      />
+      {pathComparisonRead ? (
+        <div className={styles.pathComparisonRead}>{pathComparisonRead}</div>
+      ) : null}
+      <div className={styles.pathComparisonGrid}>
+        {pathComparison.map((path) => (
+          <div key={path.id} className={styles.pathComparisonCard} data-path={path.id}>
+            <div className={styles.pathComparisonHeader}>
+              <div className={styles.pathComparisonTitle}>{path.label}</div>
+              <div className={styles.pathComparisonFeasibility}>{path.feasibility}</div>
+            </div>
+            <div className={styles.pathComparisonDescription}>{path.description}</div>
+            <div className={styles.pathMetricGrid}>
+              <PathMetric label="Ending" value={`${formatNumber(path.endingWeight)} kg`} />
+              <PathMetric label="Gap" value={`${formatNumber(path.gapToTarget)} kg`} />
+              <PathMetric label="Avg. intake" value={`${formatWholeNumber(path.averageIntake)} kcal`} />
+              <PathMetric label="Avg. balance" value={`${formatSigned(path.averageBalance)} kcal`} />
+              <PathMetric label="Weekly" value={`${formatSigned(path.averageWeeklyChange)} kg/wk`} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function PathMetric({ label, value }) {
+  return (
+    <div className={styles.pathMetricItem}>
+      <span className={styles.pathMetricLabel}>{label}</span>
+      <span className={styles.pathMetricValue}>{value}</span>
+    </div>
+  );
+}
+
 function ProjectionReferenceSection({ scenario, inputScenario, referenceMetrics, macroPlan, metrics }) {
   const profileItems = [
     ['Current Weight', `${formatNumber(inputScenario?.currentWeightKg)} kg`],
@@ -380,8 +433,11 @@ function ProjectionReferenceSection({ scenario, inputScenario, referenceMetrics,
     ['Protein', `${formatNumber(macroPlan?.proteinG)} g`],
     ['Carbs', `${formatNumber(macroPlan?.carbsG)} g`],
     ['Fat', `${formatNumber(macroPlan?.fatG)} g`],
-    ['Consistency', `${Math.round(Number(inputScenario?.consistency || 0))}%`],
-    ['Protein adherence', `${Math.round(Number(inputScenario?.proteinAdherence || 0))}%`],
+    ['Execution', `${Math.round(Number(inputScenario?.execution ?? inputScenario?.consistency ?? 0))}%`],
+    ['Calorie Bias', formatPercent(inputScenario?.calorieBias)],
+    ['Activity Bias', formatPercent(inputScenario?.activityBias)],
+    ['Protein Bias', formatPercent(inputScenario?.proteinBias)],
+    ['Recovery Quality', formatRecovery(inputScenario?.recoveryQuality)],
   ];
 
   return (
@@ -424,6 +480,24 @@ function formatNumber(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return '—';
   return String(Math.round(number * 10) / 10);
+}
+
+function formatWholeNumber(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '—';
+  return String(Math.round(number));
+}
+
+function formatPercent(value) {
+  const number = Number(value || 0);
+  return `${number > 0 ? '+' : ''}${Math.round(number)}%`;
+}
+
+function formatRecovery(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '—';
+  const label = number < 25 ? 'Poor' : number < 50 ? 'Limited' : number < 75 ? 'Solid' : 'Strong';
+  return `${Math.round(number)}% (${label})`;
 }
 
 function CompactSectionHeader({ title, description }) {

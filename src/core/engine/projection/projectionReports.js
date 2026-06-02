@@ -5,4 +5,5 @@ export {
   buildEngineProjectionInsights,
   buildEngineProjectionChartPayload,
   buildEngineProjectionGuidanceInput,
+  buildEngineProjectionPathComparison,
 } from './projectionCore';

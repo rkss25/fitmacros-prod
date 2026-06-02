@@ -87,7 +87,7 @@ export function exportProjectionReportToPdf({
           .chart-title { text-align: center; font-size: 16px; font-weight: 800; }
           .chart-svg { width: 100%; height: auto; display: block; background: #ffffff; border-radius: 12px; }
           .legend { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
-          .legend-pill { border-radius: 999px; color: #ffffff; font-size: 10px; font-weight: 800; padding: 5px 8px; line-height: 1; }
+          .legend-pill { border-radius: 999px; color: #111827; font-size: 10px; font-weight: 800; padding: 5px 8px; line-height: 1; }
           .legend-baseline { background: #ff1744; }
           .legend-sustainable { background: #ffca28; }
           .legend-adaptive { background: #00e676; }
@@ -120,6 +120,16 @@ export function exportProjectionReportToPdf({
           table { width: 100%; border-collapse: collapse; background: #ffffff; }
           th, td { border: 1px solid #e5e7eb; padding: 7px 8px; text-align: left; vertical-align: top; }
           th { background: #f3f4f6; font-size: 11px; color: #4b5563; }
+          .comparison-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+          .comparison-card { border-radius: 10px; padding: 9px 10px; background: #ffffff; border: 1px solid #e5e7eb; display: grid; gap: 6px; break-inside: avoid; }
+          .comparison-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+          .comparison-title { font-weight: 800; }
+          .comparison-status { font-size: 10px; font-weight: 800; padding: 4px 7px; border-radius: 999px; background: #eef2ff; color: #111827; white-space: nowrap; }
+          .comparison-desc { color: #4b5563; font-size: 11px; }
+          .comparison-metrics { display: grid; gap: 3px; }
+          .comparison-row { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; }
+          .comparison-row span:first-child { color: #6b7280; }
+          .comparison-row span:last-child { font-weight: 800; text-align: right; }
         </style>
       </head>
       <body>
@@ -140,6 +150,8 @@ export function exportProjectionReportToPdf({
           ${renderProjectionChart({ chart, summaryTiles: documentModel.summaryTiles, goal: scenario?.goal })}
 
           ${renderReferenceSection({ scenario, referenceMetrics, macroPlan, documentModel })}
+
+          ${renderPathComparisonSection(documentModel)}
 
           ${renderSection({
             title: 'Methodology',
@@ -393,6 +405,44 @@ function formatPdfNumber(value) {
 }
 
 
+
+function renderPathComparisonSection(documentModel = {}) {
+  const paths = Array.isArray(documentModel?.pathComparison) ? documentModel.pathComparison : [];
+  if (!paths.length) return '';
+
+  return `
+    <div class="section">
+      <div>
+        <div class="section-title">Path comparison</div>
+        <div class="section-desc">Baseline, Sustainable, and Adaptive compared with the same target reference.</div>
+      </div>
+      ${documentModel.pathComparisonRead ? `<div class="item"><p>${escapeHtml(documentModel.pathComparisonRead)}</p></div>` : ''}
+      <div class="comparison-grid">
+        ${paths.map((path) => `
+          <div class="comparison-card">
+            <div class="comparison-head">
+              <div class="comparison-title">${escapeHtml(path.label)}</div>
+              <div class="comparison-status">${escapeHtml(path.feasibility)}</div>
+            </div>
+            <div class="comparison-desc">${escapeHtml(path.description)}</div>
+            <div class="comparison-metrics">
+              ${renderComparisonRow('Ending', `${formatPdfValue(path.endingWeight)} kg`)}
+              ${renderComparisonRow('Gap', `${formatPdfValue(path.gapToTarget)} kg`)}
+              ${renderComparisonRow('Avg. intake', `${formatPdfWholeValue(path.averageIntake)} kcal`)}
+              ${renderComparisonRow('Avg. balance', `${formatSignedPdfValue(path.averageBalance)} kcal`)}
+              ${renderComparisonRow('Weekly', `${formatSignedDecimalValue(path.averageWeeklyChange)} kg/wk`)}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderComparisonRow(label, value) {
+  return `<div class="comparison-row"><span>${escapeHtml(label)}</span><span>${escapeHtml(value)}</span></div>`;
+}
+
 function renderReferenceSection({ scenario, referenceMetrics, macroPlan, documentModel }) {
   const profileItems = [
     ['Current Weight', `${formatPdfValue(scenario?.currentWeightKg)} kg`],
@@ -407,8 +457,11 @@ function renderReferenceSection({ scenario, referenceMetrics, macroPlan, documen
     ['Protein', `${formatPdfValue(macroPlan?.proteinG)} g`],
     ['Carbs', `${formatPdfValue(macroPlan?.carbsG)} g`],
     ['Fat', `${formatPdfValue(macroPlan?.fatG)} g`],
-    ['Consistency', `${Math.round(Number(scenario?.consistency || 0))}%`],
-    ['Protein adherence', `${Math.round(Number(scenario?.proteinAdherence || 0))}%`],
+    ['Execution', `${Math.round(Number(scenario?.execution ?? scenario?.consistency ?? 0))}%`],
+    ['Calorie Bias', formatSignedPdfPercent(scenario?.calorieBias)],
+    ['Activity Bias', formatSignedPdfPercent(scenario?.activityBias)],
+    ['Protein Bias', formatSignedPdfPercent(scenario?.proteinBias)],
+    ['Recovery Quality', formatPdfRecovery(scenario?.recoveryQuality)],
   ];
 
   return `
@@ -438,6 +491,31 @@ function formatPdfValue(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return '—';
   return String(Math.round(number * 10) / 10);
+}
+
+function formatPdfWholeValue(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '—';
+  return String(Math.round(number));
+}
+
+function formatSignedDecimalValue(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '—';
+  const rounded = Math.round(number * 100) / 100;
+  return rounded > 0 ? `+${rounded}` : String(rounded);
+}
+
+function formatSignedPdfPercent(value) {
+  const number = Number(value || 0);
+  return `${number > 0 ? '+' : ''}${Math.round(number)}%`;
+}
+
+function formatPdfRecovery(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '—';
+  const label = number < 25 ? 'Poor' : number < 50 ? 'Limited' : number < 75 ? 'Solid' : 'Strong';
+  return `${Math.round(number)}% (${label})`;
 }
 
 function renderSection({ title, description, items }) {

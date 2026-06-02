@@ -1,3 +1,23 @@
+## SIMULATOR-BRAIN-18 — path comparison contract and final influence model
+
+**Date:** 2026-06-02
+**Type:** Focused Simulator/brain hardening pass
+
+### Changed
+- Added a first-class Projection path comparison contract for Baseline, Sustainable, and Adaptive, including ending weight, gap to target, average intake, average balance, weekly change, and feasibility status.
+- Surfaced the path comparison contract in the in-app detailed report and PDF export so coaches/users can compare the entered setup against safer and stronger target-seeking routes.
+- Replaced the user-facing influence controls with Execution, Calorie Bias, Activity Bias, Protein Bias, and Recovery Quality.
+- Added named Projection constants for bias ranges, default execution/recovery values, recovery labels, path definitions, and model influence guidance.
+- Restricted calorie, activity, and protein bias controls to the practical -25% to +25% range.
+- Added Activity Bias as a burn/TDEE-side scenario influence and Recovery Quality as a plan-tolerance/aggression modifier.
+- Kept migration-compatible aliases for legacy `consistency`, `proteinAdherence`, and realistic/best/worst path fields while moving user-facing language to the new contract.
+- Updated Projection report methodology, scenario read, sensitivity analysis, plateau context, and PDF reference tiles to match the new influence model.
+- Updated Projection-focused tests to cover the new influence normalization, path comparison contract, report output, and detailed report rendering.
+
+### Preserved
+- No onboarding changes, food logging changes, Profile behavior changes, Firebase/auth/rules changes, billing changes, ads changes, analytics changes, routing changes, or unrelated shared UI changes were made.
+
+
 ## SIMULATOR-DESIGN-17 — path model labels and report/menu polish correction
 
 **Date:** 2026-06-01

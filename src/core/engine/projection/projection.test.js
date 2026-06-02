@@ -102,19 +102,44 @@ describe('engine projection deterministic setup', () => {
       proteinInput: 35,
       carbsInput: 40,
       fatInput: 25,
-      consistency: 90,
+      execution: 90,
       calorieBias: -5,
-      proteinAdherence: 92,
+      activityBias: -12,
+      proteinBias: -8,
+      recoveryQuality: 45,
     });
 
     expect(result.sex).toBe('female');
     expect(result.planningMode).toBe('targetDate');
     expect(result.horizonWeeks).toBeGreaterThan(0);
     expect(result.macroMode).toBe('percent');
+    expect(result.execution).toBe(0.9);
+    expect(result.executionPercent).toBe(90);
     expect(result.consistency).toBe(0.9);
     expect(result.consistencyPercent).toBe(90);
+    expect(result.calorieBias).toBe(-5);
+    expect(result.activityBias).toBe(-12);
+    expect(result.proteinBias).toBe(-8);
     expect(result.proteinAdherence).toBe(0.92);
     expect(result.proteinAdherencePercent).toBe(92);
+    expect(result.recoveryQuality).toBe(0.45);
+    expect(result.recoveryQualityPercent).toBe(45);
+    expect(result.recoveryQualityLabel).toBe('Limited');
+  });
+
+  it('clamps projection influence inputs to the named practical ranges', () => {
+    const result = normalizeEngineProjectionScenarioInput({
+      calorieBias: 80,
+      activityBias: -80,
+      proteinBias: 80,
+      recoveryQuality: 120,
+    });
+
+    expect(result.calorieBias).toBe(25);
+    expect(result.activityBias).toBe(-25);
+    expect(result.proteinBias).toBe(25);
+    expect(result.recoveryQualityPercent).toBe(100);
+    expect(result.recoveryQualityLabel).toBe('Strong');
   });
 
   it('resolves a gram-based macro plan with adequacy and risk signals', () => {
@@ -296,8 +321,11 @@ describe('engine projection deterministic setup', () => {
   it('builds engine-owned projection report view models', () => {
     const result = buildEngineProjectionReportViewModel({
       scenario: {
-        consistency: 100,
-        proteinAdherence: 100,
+        execution: 100,
+        calorieBias: 0,
+        activityBias: 0,
+        proteinBias: 25,
+        recoveryQuality: 100,
       },
       macroPlan: {
         proteinAdequacyLabel: 'optimal',
@@ -314,14 +342,14 @@ describe('engine projection deterministic setup', () => {
       ],
       sensitivities: [
         {
-          id: 'plus-10-consistency',
-          label: '+10% consistency',
+          id: 'plus-10-execution',
+          label: '+10% execution',
           impact: 'Cuts about 2 weeks from goal',
           detail: 'Original consistency detail',
         },
         {
-          id: 'plus-10-protein-adherence',
-          label: '+10% protein adherence',
+          id: 'plus-5-protein-bias',
+          label: '+5% protein bias',
           impact: 'Improves plan quality',
           detail: 'Original protein detail',
         },
@@ -342,7 +370,7 @@ describe('engine projection deterministic setup', () => {
     );
     expect(result.displayPlateau.label).toBe('Moderate risk');
     expect(result.displayPlateau.reasons).toContain(
-      'Execution quality is very strong, so plateau risk is being driven more by calories and adaptation than by behaviour.'
+      'Execution and recovery quality are strong, so plateau risk is being driven more by calories and adaptation than by behaviour.'
     );
     expect(result.displayInsights[0].body).toContain('Bias correction');
   });
@@ -354,8 +382,11 @@ describe('engine projection deterministic setup', () => {
         planningMode: 'targetDate',
         targetDate: '2026-08-01',
         calories: 1850,
-        consistency: 96,
-        proteinAdherence: 72,
+        execution: 96,
+        calorieBias: 0,
+        activityBias: -6,
+        proteinBias: -20,
+        recoveryQuality: 45,
       },
       referenceMetrics: {
         currentWeightKg: 84,
@@ -376,6 +407,41 @@ describe('engine projection deterministic setup', () => {
         projectedWeightAtHorizon: 78.4,
         distanceFromGoal: 2.4,
         adaptiveCalories: 1920,
+        pathComparison: [
+          {
+            id: 'baseline',
+            label: 'Baseline',
+            description: 'Follows the entered setup without target-seeking correction.',
+            endingWeightKg: 79.6,
+            gapToTargetKg: 3.6,
+            averageIntake: 1850,
+            averageBalance: -240,
+            averageWeeklyChangeKg: -0.35,
+            feasibility: { label: 'Partial', tone: 'warning' },
+          },
+          {
+            id: 'sustainable',
+            label: 'Sustainable',
+            description: 'Uses a gentler target-focused path.',
+            endingWeightKg: 78.8,
+            gapToTargetKg: 2.8,
+            averageIntake: 1900,
+            averageBalance: -310,
+            averageWeeklyChangeKg: -0.42,
+            feasibility: { label: 'Manageable', tone: 'success' },
+          },
+          {
+            id: 'adaptive',
+            label: 'Adaptive',
+            description: 'Uses the strongest practical weekly target-seeking path.',
+            endingWeightKg: 78.4,
+            gapToTargetKg: 2.4,
+            averageIntake: 1920,
+            averageBalance: -340,
+            averageWeeklyChangeKg: -0.47,
+            feasibility: { label: 'Aggressive', tone: 'warning' },
+          },
+        ],
       },
       adaptiveRecommendation: {
         recommendedCalories: 1920,
@@ -391,8 +457,8 @@ describe('engine projection deterministic setup', () => {
       },
       sensitivities: [
         {
-          id: 'plus-10-protein-adherence',
-          label: '+10% protein adherence',
+          id: 'plus-5-protein-bias',
+          label: '+5% protein bias',
           impact: 'Improves plan quality',
           detail: 'Original detail',
         },
@@ -428,10 +494,12 @@ describe('engine projection deterministic setup', () => {
     expect(result.summaryTiles[1].label).toBe('Balance');
     expect(result.methodology.length).toBeGreaterThanOrEqual(4);
     expect(result.methodology[0].title).toBe('Starting point');
-    expect(result.feasibility.plateau.reasons[0]).toContain(
-      'Protein adherence is low enough to weaken recovery'
+    expect(result.feasibility.plateau.reasons).toContain(
+      'Protein bias is low enough to weaken lean-mass support and recovery quality even if scale weight keeps moving.'
     );
-    expect(result.coachInsights[0].body).toContain('+10% protein adherence');
+    expect(result.pathComparison).toHaveLength(3);
+    expect(result.pathComparison[0]).toMatchObject({ id: 'baseline', label: 'Baseline' });
+    expect(result.coachInsights[0].body).toContain('+5% protein bias');
     expect(result.checkpoints[0].weeklyChange).toBe('-0.6');
   });
 
@@ -451,9 +519,11 @@ describe('engine projection deterministic setup', () => {
       proteinInput: 180,
       carbsInput: 210,
       fatInput: 65,
-      consistency: 86,
+      execution: 86,
       calorieBias: -2,
-      proteinAdherence: 90,
+      activityBias: -4,
+      proteinBias: -10,
+      recoveryQuality: 70,
     });
 
     expect(result.inputs.goal).toBe('cut');
@@ -463,6 +533,18 @@ describe('engine projection deterministic setup', () => {
     expect(Array.isArray(result.chart.points)).toBe(true);
     expect(result.chart.points.length).toBeGreaterThan(0);
     expect(result.scenarios.realistic.points.length).toBe(result.checkpoints.length);
+    expect(result.pathComparison).toHaveLength(3);
+    expect(result.pathComparison.map((path) => path.id)).toEqual([
+      'baseline',
+      'sustainable',
+      'adaptive',
+    ]);
+    expect(result.pathComparison[0]).toMatchObject({
+      id: 'baseline',
+      label: 'Baseline',
+    });
+    expect(result.pathComparison[0].averageIntake).toBeGreaterThan(0);
+    expect(result.pathComparison[0].feasibility).toBeTruthy();
     expect(result.referenceMetrics.tdee).toBeGreaterThan(0);
   });
 
@@ -509,7 +591,7 @@ describe('engine projection deterministic setup', () => {
       sensitivities: [
         {},
         {},
-        { label: 'Adding 10% more consistency', impact: 'Cuts about 2 weeks from goal' },
+        { label: 'Adding 10% more execution', impact: 'Cuts about 2 weeks from goal' },
       ],
     });
 
@@ -595,7 +677,7 @@ describe('engine projection deterministic setup', () => {
       sensitivities: [
         {},
         {},
-        { label: 'Adding 10% more consistency', impact: 'Cuts about 2 weeks from goal' },
+        { label: 'Adding 10% more execution', impact: 'Cuts about 2 weeks from goal' },
       ],
     });
 
@@ -613,7 +695,7 @@ describe('engine projection deterministic setup', () => {
     expect(insights[2].body).toContain('Fat is running low');
     expect(insights[2].body).toContain('Carbs are relatively low');
     expect(insights[3].body).toContain('Recovery is slipping');
-    expect(insights[3].body).toContain('Adding 10% more consistency');
+    expect(insights[3].body).toContain('Adding 10% more execution');
   });
 
   it('builds deterministic projection analysis helpers in engine', () => {
@@ -686,12 +768,14 @@ describe('engine projection deterministic setup', () => {
       }),
     });
 
-    expect(sensitivities).toHaveLength(5);
+    expect(sensitivities).toHaveLength(7);
     expect(sensitivities[0]).toMatchObject({ id: 'plus-100', label: '+100 kcal' });
     expect(sensitivities[1]).toMatchObject({ id: 'minus-100', label: '−100 kcal' });
-    expect(sensitivities[2]).toMatchObject({ id: 'plus-10-consistency' });
-    expect(sensitivities[3]).toMatchObject({ id: 'plus-10-protein-adherence' });
-    expect(sensitivities[4]).toMatchObject({ id: 'bias-correction' });
+    expect(sensitivities[2]).toMatchObject({ id: 'plus-10-execution' });
+    expect(sensitivities[3]).toMatchObject({ id: 'activity-bias-correction' });
+    expect(sensitivities[4]).toMatchObject({ id: 'plus-5-protein-bias' });
+    expect(sensitivities[5]).toMatchObject({ id: 'plus-10-recovery-quality' });
+    expect(sensitivities[6]).toMatchObject({ id: 'bias-correction' });
   });
 
 

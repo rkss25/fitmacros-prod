@@ -39,3 +39,16 @@
     padding: 12px 14px 14px;
   }
 }
+
+.recoveryControl {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.recoveryLabel {
+  color: var(--text-muted);
+  font-size: var(--type-size-caption);
+  line-height: 1.35;
+  text-align: right;
+}

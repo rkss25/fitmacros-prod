@@ -1,4 +1,15 @@
 export {
+  PROJECTION_BIAS_MAX_PERCENT,
+  PROJECTION_BIAS_MIN_PERCENT,
+  PROJECTION_EXECUTION_DEFAULT_PERCENT,
+  PROJECTION_PATH_DEFINITIONS,
+  PROJECTION_PLAN_QUALITY_WEIGHTS,
+  PROJECTION_RECOVERY_DEFAULT_PERCENT,
+  PROJECTION_RECOVERY_LEVELS,
+  PROJECTION_SCALE_INFLUENCE_WEIGHTS,
+} from './projection/projectionConstants';
+
+export {
   computeEnginePhysiology,
   computeEngineBmr,
   computeEngineTdee,
@@ -61,6 +72,7 @@ export {
   getEngineProjectionDirectionalBiasShift,
   runEngineProjectionScenarioTrack,
   getEngineProjectionScenarioRead,
+  getEngineProjectionRecoveryQualityLabel,
   describeEngineProjectionTimelineImpact,
   getEngineProjectionTargetDateRealism,
   buildEngineProjectionTargetDateDetail,
@@ -68,6 +80,7 @@ export {
   evaluateEngineProjectionPlateauRisk,
   buildEngineProjectionSensitivityAnalysis,
   buildEngineProjectionDeterministicPayload,
+  buildEngineProjectionPathComparison,
 } from './projection/projection';
 export {
   buildEngineAdaptiveInsightCards,

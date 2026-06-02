@@ -452,3 +452,87 @@
 .weeklyScrollIndicatorRight[data-direction='right'] {
   transform: translateY(-50%);
 }
+
+.pathComparisonRead {
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--divider));
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface) 95%);
+  color: var(--text-muted);
+  font-size: var(--type-size-caption);
+  line-height: 1.45;
+}
+
+.pathComparisonGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+}
+
+.pathComparisonCard {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--divider) 76%, transparent);
+  background: var(--surface);
+  min-width: 0;
+}
+
+.pathComparisonHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pathComparisonTitle {
+  color: var(--text);
+  font-size: var(--type-size-caption);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.pathComparisonFeasibility {
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 3px 7px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface) 88%);
+  color: var(--text);
+  font-size: var(--type-size-micro);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pathComparisonDescription {
+  color: var(--text-muted);
+  font-size: var(--type-size-caption);
+  line-height: 1.4;
+}
+
+.pathMetricGrid {
+  display: grid;
+  gap: 5px;
+}
+
+.pathMetricItem {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pathMetricLabel {
+  color: var(--text-muted);
+  font-size: var(--type-size-micro);
+  line-height: 1.2;
+}
+
+.pathMetricValue {
+  color: var(--text);
+  font-size: var(--type-size-caption);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: right;
+}

@@ -6,4 +6,5 @@ export {
   buildEngineProjectionTargetDateScenarioState,
   normalizeEngineProjectionScenarioInput,
   getEngineProjectionScenarioRead,
+  getEngineProjectionRecoveryQualityLabel,
 } from './projectionCore';

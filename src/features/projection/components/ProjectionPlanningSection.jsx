@@ -1,5 +1,11 @@
 import { useState } from 'react';
 
+import {
+  PROJECTION_BIAS_MAX_PERCENT,
+  PROJECTION_BIAS_MIN_PERCENT,
+  PROJECTION_RECOVERY_DEFAULT_PERCENT,
+  getEngineProjectionRecoveryQualityLabel,
+} from '../../../core/engine/indexPublic';
 import LogSectionCard from '../../../components/ui/LogSectionCard';
 import RangeSlider from '../../../components/ui/RangeSlider';
 import { appIcons } from '../../../components/ui/appIcons';
@@ -12,6 +18,13 @@ export default function ProjectionPlanningSection({
 }) {
   const [expanded, setExpanded] = useState(true);
   const weekValue = clampDisplayValue(referenceMetrics?.horizonWeeks || scenario.customWeeks || 12, 1, 52);
+  const executionValue = clampDisplayValue(scenario.execution ?? scenario.consistency ?? 100, 0, 100);
+  const recoveryValue = clampDisplayValue(
+    scenario.recoveryQuality ?? PROJECTION_RECOVERY_DEFAULT_PERCENT,
+    0,
+    100
+  );
+  const recoveryLabel = getEngineProjectionRecoveryQualityLabel(recoveryValue);
 
   function updateWeeks(value) {
     onUpdateField('planningMode', 'horizon');
@@ -23,7 +36,7 @@ export default function ProjectionPlanningSection({
     <LogSectionCard
       icon={appIcons.projection.influences}
       title="Influences"
-      metaText="Timeline and execution assumptions that shape the outcome."
+      metaText="Timeline, execution, intake, burn, protein, and recovery assumptions."
       expanded={expanded}
       onToggle={() => setExpanded((current) => !current)}
       toggleTitle="Toggle projection influences"
@@ -42,34 +55,59 @@ export default function ProjectionPlanningSection({
         />
 
         <RangeSlider
-          label="Consistency"
-          value={scenario.consistency}
+          label="Execution"
+          value={executionValue}
           min={0}
           max={100}
           step={1}
           suffix="%"
-          onChange={(value) => onUpdateField('consistency', value)}
+          onChange={(value) => onUpdateField('execution', value)}
         />
 
         <RangeSlider
-          label="Calorie bias"
+          label="Calorie Bias"
           value={scenario.calorieBias}
-          min={-100}
-          max={100}
+          min={PROJECTION_BIAS_MIN_PERCENT}
+          max={PROJECTION_BIAS_MAX_PERCENT}
           step={1}
           suffix="%"
           onChange={(value) => onUpdateField('calorieBias', value)}
         />
 
         <RangeSlider
-          label="Protein adherence"
-          value={scenario.proteinAdherence}
-          min={0}
-          max={100}
+          label="Activity Bias"
+          value={scenario.activityBias ?? 0}
+          min={PROJECTION_BIAS_MIN_PERCENT}
+          max={PROJECTION_BIAS_MAX_PERCENT}
           step={1}
           suffix="%"
-          onChange={(value) => onUpdateField('proteinAdherence', value)}
+          onChange={(value) => onUpdateField('activityBias', value)}
         />
+
+        <RangeSlider
+          label="Protein Bias"
+          value={scenario.proteinBias ?? 0}
+          min={PROJECTION_BIAS_MIN_PERCENT}
+          max={PROJECTION_BIAS_MAX_PERCENT}
+          step={1}
+          suffix="%"
+          onChange={(value) => onUpdateField('proteinBias', value)}
+        />
+
+        <div className={styles.recoveryControl}>
+          <RangeSlider
+            label="Recovery Quality"
+            value={recoveryValue}
+            min={0}
+            max={100}
+            step={1}
+            suffix="%"
+            onChange={(value) => onUpdateField('recoveryQuality', value)}
+          />
+          <div className={styles.recoveryLabel}>
+            {recoveryLabel} recovery
+          </div>
+        </div>
       </div>
     </LogSectionCard>
   );

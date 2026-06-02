@@ -26,6 +26,16 @@ import {
   KCAL_PER_KG,
   PROJECTION_MAX_CALORIES,
   PROJECTION_MIN_CALORIES,
+  PROJECTION_BIAS_MAX_PERCENT,
+  PROJECTION_BIAS_MIN_PERCENT,
+  PROJECTION_EXECUTION_DEFAULT_PERCENT,
+  PROJECTION_PATH_DEFINITIONS,
+  PROJECTION_PLAN_QUALITY_WEIGHTS,
+  PROJECTION_PROTEIN_BIAS_MAX_PERCENT,
+  PROJECTION_PROTEIN_BIAS_MIN_PERCENT,
+  PROJECTION_RECOVERY_DEFAULT_PERCENT,
+  PROJECTION_RECOVERY_LEVELS,
+  PROJECTION_SCALE_INFLUENCE_WEIGHTS,
 } from './projectionConstants';
 import {
   addDaysToIsoDate,
@@ -43,6 +53,158 @@ import {
   round,
 } from './projectionUtils';
 
+
+
+
+export function getEngineProjectionRecoveryQualityLabel(value) {
+  const percent = clampNumber(value, 0, 100, PROJECTION_RECOVERY_DEFAULT_PERCENT);
+  const level = PROJECTION_RECOVERY_LEVELS.find(
+    (item) => percent >= item.min && percent <= item.max
+  );
+  return level?.label || 'Solid';
+}
+
+function normalizeExecutionPercent(input = {}) {
+  return clampNumber(
+    input?.execution ?? input?.consistency,
+    0,
+    100,
+    PROJECTION_EXECUTION_DEFAULT_PERCENT
+  );
+}
+
+function normalizeProteinBiasPercent(input = {}) {
+  if (input?.proteinBias !== undefined) {
+    return clampNumber(
+      input.proteinBias,
+      PROJECTION_PROTEIN_BIAS_MIN_PERCENT,
+      PROJECTION_PROTEIN_BIAS_MAX_PERCENT,
+      0
+    );
+  }
+
+  if (input?.proteinAdherence !== undefined) {
+    return clampNumber(
+      Number(input.proteinAdherence) - 100,
+      PROJECTION_PROTEIN_BIAS_MIN_PERCENT,
+      PROJECTION_PROTEIN_BIAS_MAX_PERCENT,
+      0
+    );
+  }
+
+  return 0;
+}
+
+function proteinBiasToSupportRatio(proteinBias = 0) {
+  const bias = clampNumber(
+    proteinBias,
+    PROJECTION_PROTEIN_BIAS_MIN_PERCENT,
+    PROJECTION_PROTEIN_BIAS_MAX_PERCENT,
+    0
+  );
+  return clampRatio(1 + bias / 100, 0.75, 1.05);
+}
+
+function proteinBiasToLegacyPercent(proteinBias = 0) {
+  return Math.round(proteinBiasToSupportRatio(proteinBias) * 100);
+}
+
+function formatBiasPercent(value) {
+  return `${formatSignedNumber(value)}%`;
+}
+
+function formatRecoveryQuality(value) {
+  const percent = clampNumber(value, 0, 100, PROJECTION_RECOVERY_DEFAULT_PERCENT);
+  return `${Math.round(percent)}% (${getEngineProjectionRecoveryQualityLabel(percent)})`;
+}
+
+function getPathDefinition(pathId) {
+  return PROJECTION_PATH_DEFINITIONS.find((path) => path.id === pathId) || PROJECTION_PATH_DEFINITIONS[0];
+}
+
+function getGoalGapKg(track = {}, targetWeightKg = 0) {
+  const projectedWeight = Number(track?.projectedWeight);
+  const targetWeight = Number(targetWeightKg);
+  if (!Number.isFinite(projectedWeight) || !Number.isFinite(targetWeight)) return null;
+  return round(Math.abs(projectedWeight - targetWeight), 1);
+}
+
+function getPathFeasibility({ track = {}, targetWeightKg = 0 } = {}) {
+  const gapToTarget = getGoalGapKg(track, targetWeightKg);
+  if (track?.goalLikelyReached) return 'On target';
+  if (!Number.isFinite(Number(gapToTarget))) return 'Unknown';
+  if (gapToTarget <= 0.5) return 'Very close';
+  if (gapToTarget <= 1.5) return 'Manageable gap';
+  return 'Off pace';
+}
+
+function buildProjectionPathMetric({ id, track = {}, targetWeightKg } = {}) {
+  const definition = getPathDefinition(id);
+  const averageIntake = getAveragePointValue(track?.points, 'adaptiveIntake');
+  const averageBalance = getAveragePointValue(track?.points, 'dailyBalance');
+  const endingWeight = Number.isFinite(Number(track?.projectedWeight))
+    ? round(track.projectedWeight, 1)
+    : null;
+  const gapToTarget = getGoalGapKg(track, targetWeightKg);
+  const averageWeeklyChange = Number.isFinite(Number(track?.averageWeeklyChange))
+    ? round(track.averageWeeklyChange, 2)
+    : 0;
+
+  return {
+    id: definition.id,
+    label: definition.label,
+    description: definition.description,
+    tone: definition.tone,
+    chartKey: definition.chartKey,
+    endingWeight,
+    gapToTarget,
+    averageIntake,
+    averageBalance,
+    averageWeeklyChange,
+    feasibility: getPathFeasibility({ track, targetWeightKg }),
+    weeksToGoal: track?.weeksToGoal ?? null,
+    targetLikelyReached: Boolean(track?.goalLikelyReached),
+  };
+}
+
+export function buildEngineProjectionPathComparison({ inputs = {}, scenarios = {} } = {}) {
+  return PROJECTION_PATH_DEFINITIONS.map((definition) => buildProjectionPathMetric({
+    id: definition.id,
+    track: scenarios?.[definition.id],
+    targetWeightKg: inputs?.targetWeightKg,
+  }));
+}
+
+function getPathComparisonCoachRead(pathComparison = []) {
+  const baseline = pathComparison.find((path) => path.id === 'baseline');
+  const sustainable = pathComparison.find((path) => path.id === 'sustainable');
+  const adaptive = pathComparison.find((path) => path.id === 'adaptive');
+
+  if (!baseline || !sustainable || !adaptive) {
+    return 'Baseline, Sustainable, and Adaptive compare the entered setup against safer and stronger target-seeking routes.';
+  }
+
+  const baselineGap = Number(baseline.gapToTarget);
+  const sustainableGap = Number(sustainable.gapToTarget);
+  const adaptiveGap = Number(adaptive.gapToTarget);
+  const adaptiveClosest = Number.isFinite(adaptiveGap) && adaptiveGap <= Math.min(
+    Number.isFinite(baselineGap) ? baselineGap : Number.POSITIVE_INFINITY,
+    Number.isFinite(sustainableGap) ? sustainableGap : Number.POSITIVE_INFINITY
+  );
+
+  if (adaptiveClosest) {
+    return `Baseline ends ${formatPathGap(baseline)} from target, Sustainable ends ${formatPathGap(sustainable)} from target, and Adaptive is the closest practical route at ${formatPathGap(adaptive)}.`;
+  }
+
+  return `Baseline ends ${formatPathGap(baseline)} from target, Sustainable ends ${formatPathGap(sustainable)} from target, and Adaptive ends ${formatPathGap(adaptive)} from target under the current guard rails.`;
+}
+
+function formatPathGap(path = {}) {
+  const gap = Number(path?.gapToTarget);
+  if (!Number.isFinite(gap)) return 'an unknown gap';
+  if (gap <= 0.05) return 'on target';
+  return `${round(gap, 1)} kg`;
+}
 
 
 function deriveProjectionGoalFromWeights(currentWeightKg, targetWeightKg, fallback = 'maintain') {
@@ -145,10 +307,14 @@ export function buildEngineProjectionScenarioState({
     proteinInput: Math.round(normalizedTarget?.proteinG || recommendedMacros.proteinG),
     carbsInput: Math.round(normalizedTarget?.carbsG || recommendedMacros.carbsG),
     fatInput: Math.round(normalizedTarget?.fatG || recommendedMacros.fatG),
-    consistency: 100,
+    execution: PROJECTION_EXECUTION_DEFAULT_PERCENT,
+    consistency: PROJECTION_EXECUTION_DEFAULT_PERCENT,
     calorieBias: 0,
+    activityBias: 0,
+    proteinBias: 0,
+    recoveryQuality: PROJECTION_RECOVERY_DEFAULT_PERCENT,
     advancedMode: false,
-    proteinAdherence: 88,
+    proteinAdherence: proteinBiasToLegacyPercent(0),
   };
 }
 
@@ -168,6 +334,52 @@ export function buildEngineProjectionScenarioFieldUpdate({
       ...previousScenario,
       birthDate: value,
       age: computedAge || previousScenario.age,
+    };
+  }
+
+  if (key === 'execution' || key === 'consistency') {
+    const execution = clampNumber(value, 0, 100, PROJECTION_EXECUTION_DEFAULT_PERCENT);
+    return {
+      ...previousScenario,
+      execution,
+      consistency: execution,
+    };
+  }
+
+  if (key === 'calorieBias' || key === 'activityBias') {
+    return {
+      ...previousScenario,
+      [key]: clampNumber(value, PROJECTION_BIAS_MIN_PERCENT, PROJECTION_BIAS_MAX_PERCENT, 0),
+    };
+  }
+
+  if (key === 'proteinBias') {
+    const proteinBias = clampNumber(
+      value,
+      PROJECTION_PROTEIN_BIAS_MIN_PERCENT,
+      PROJECTION_PROTEIN_BIAS_MAX_PERCENT,
+      0
+    );
+    return {
+      ...previousScenario,
+      proteinBias,
+      proteinAdherence: proteinBiasToLegacyPercent(proteinBias),
+    };
+  }
+
+  if (key === 'proteinAdherence') {
+    const proteinBias = normalizeProteinBiasPercent({ proteinAdherence: value });
+    return {
+      ...previousScenario,
+      proteinBias,
+      proteinAdherence: clampNumber(value, 0, 125, proteinBiasToLegacyPercent(proteinBias)),
+    };
+  }
+
+  if (key === 'recoveryQuality') {
+    return {
+      ...previousScenario,
+      recoveryQuality: clampNumber(value, 0, 100, PROJECTION_RECOVERY_DEFAULT_PERCENT),
     };
   }
 
@@ -247,6 +459,15 @@ export function normalizeEngineProjectionScenarioInput(input = {}) {
   const horizonFromMode = parseWeeksMode(input?.horizonMode);
   const horizonFromDate = getWeeksUntilTargetDate(input?.targetDate);
 
+  const executionPercent = normalizeExecutionPercent(input);
+  const proteinBiasPercent = normalizeProteinBiasPercent(input);
+  const recoveryQualityPercent = clampNumber(
+    input?.recoveryQuality,
+    0,
+    100,
+    PROJECTION_RECOVERY_DEFAULT_PERCENT
+  );
+
   return {
     sex: normalizeEngineSexValue(input?.sex || 'male'),
     age: clampNumber(input?.age, 13, 100, DEFAULT_AGE),
@@ -283,12 +504,20 @@ export function normalizeEngineProjectionScenarioInput(input = {}) {
     proteinInput: clampNumber(input?.proteinInput, 0, 1000, 160),
     carbsInput: clampNumber(input?.carbsInput, 0, 1000, 180),
     fatInput: clampNumber(input?.fatInput, 0, 1000, 60),
-    consistency: percentToRatio(input?.consistency, 100),
-    consistencyPercent: clampNumber(input?.consistency, 0, 100, 100),
-    calorieBias: clampNumber(input?.calorieBias, -100, 100, 0),
+    execution: executionPercent / 100,
+    executionPercent,
+    consistency: executionPercent / 100,
+    consistencyPercent: executionPercent,
+    calorieBias: clampNumber(input?.calorieBias, PROJECTION_BIAS_MIN_PERCENT, PROJECTION_BIAS_MAX_PERCENT, 0),
+    activityBias: clampNumber(input?.activityBias, PROJECTION_BIAS_MIN_PERCENT, PROJECTION_BIAS_MAX_PERCENT, 0),
+    proteinBias: proteinBiasPercent,
+    proteinBiasPercent,
+    recoveryQuality: recoveryQualityPercent / 100,
+    recoveryQualityPercent,
+    recoveryQualityLabel: getEngineProjectionRecoveryQualityLabel(recoveryQualityPercent),
     advancedMode: Boolean(input?.advancedMode),
-    proteinAdherence: percentToRatio(input?.proteinAdherence, 88),
-    proteinAdherencePercent: clampNumber(input?.proteinAdherence, 0, 100, 88),
+    proteinAdherence: proteinBiasToSupportRatio(proteinBiasPercent),
+    proteinAdherencePercent: proteinBiasToLegacyPercent(proteinBiasPercent),
   };
 }
 
@@ -444,28 +673,44 @@ export function buildEngineProjectionReportViewModel({
   insights = [],
   sensitivities = [],
 } = {}) {
+  const scenarioExecution = Number(scenario?.execution ?? scenario?.consistency ?? 0);
+  const scenarioProteinBias = Number(scenario?.proteinBias ?? 0);
+  const scenarioRecoveryQuality = Number(scenario?.recoveryQuality ?? PROJECTION_RECOVERY_DEFAULT_PERCENT);
+  const pathComparison = Array.isArray(metrics?.pathComparison) ? metrics.pathComparison : [];
   const displaySensitivities = sensitivities.map((item) => {
     if (
-      item?.id === 'plus-10-consistency' &&
-      Number(scenario?.consistency) >= 100
+      item?.id === 'plus-10-execution' &&
+      scenarioExecution >= 100
     ) {
       return {
         ...item,
         impact: 'already maxed in this scenario',
         detail:
-          'Consistency is already at 100%, so the stronger levers are calories, bias, or target pacing.',
+          'Execution is already at 100%, so the stronger levers are calorie bias, activity bias, recovery quality, or target pacing.',
       };
     }
 
     if (
-      item?.id === 'plus-10-protein-adherence' &&
-      Number(scenario?.proteinAdherence) >= 100
+      item?.id === 'plus-10-recovery-quality' &&
+      scenarioRecoveryQuality >= 100
     ) {
       return {
         ...item,
         impact: 'already maxed in this scenario',
         detail:
-          'Protein adherence is already at 100%, so plan quality now depends more on total calories and execution consistency.',
+          'Recovery quality is already at 100%, so plan tolerance now depends more on calories, activity, and execution.',
+      };
+    }
+
+    if (
+      item?.id === 'plus-5-protein-bias' &&
+      scenarioProteinBias >= PROJECTION_PROTEIN_BIAS_MAX_PERCENT
+    ) {
+      return {
+        ...item,
+        impact: 'already maxed in this scenario',
+        detail:
+          'Protein bias is already at the practical upper range, so plan quality now depends more on total calories, recovery, and execution.',
       };
     }
 
@@ -476,8 +721,8 @@ export function buildEngineProjectionReportViewModel({
   let nextLabel = plateau?.label || 'Not likely yet';
 
   if (
-    Number(scenario?.consistency) >= 95 &&
-    Number(scenario?.proteinAdherence) >= 95 &&
+    scenarioExecution >= 95 &&
+    scenarioRecoveryQuality >= 75 &&
     macroPlan?.proteinAdequacyLabel !== 'low'
   ) {
     nextLabel =
@@ -485,14 +730,20 @@ export function buildEngineProjectionReportViewModel({
 
     if (!nextReasons.length) {
       nextReasons.push(
-        'Execution quality is very strong, so plateau risk is being driven more by calories and adaptation than by behaviour.'
+        'Execution and recovery quality are strong, so plateau risk is being driven more by calories and adaptation than by behaviour.'
       );
     }
   }
 
-  if (Number(scenario?.proteinAdherence) < 75) {
+  if (scenarioProteinBias <= -15) {
     nextReasons.unshift(
-      'Protein adherence is low enough to weaken recovery and lean-mass retention even if scale weight keeps moving.'
+      'Protein bias is low enough to weaken lean-mass support and recovery quality even if scale weight keeps moving.'
+    );
+  }
+
+  if (scenarioRecoveryQuality < 50) {
+    nextReasons.unshift(
+      `Recovery quality is ${getEngineProjectionRecoveryQualityLabel(scenarioRecoveryQuality).toLowerCase()}, so aggressive target pressure should be treated cautiously.`
     );
   }
 
@@ -502,11 +753,11 @@ export function buildEngineProjectionReportViewModel({
     reasons: Array.from(new Set(nextReasons)),
   };
 
-  const consistencySensitivity = displaySensitivities.find(
-    (item) => item?.id === 'plus-10-consistency'
+  const executionSensitivity = displaySensitivities.find(
+    (item) => item?.id === 'plus-10-execution'
   );
   const proteinSensitivity = displaySensitivities.find(
-    (item) => item?.id === 'plus-10-protein-adherence'
+    (item) => item?.id === 'plus-5-protein-bias'
   );
   const biasSensitivity = displaySensitivities.find(
     (item) => item?.id === 'bias-correction'
@@ -518,22 +769,22 @@ export function buildEngineProjectionReportViewModel({
     }
 
     if (
-      Number(scenario?.consistency) >= 100 &&
-      Number(scenario?.proteinAdherence) >= 100
+      scenarioExecution >= 100 &&
+      scenarioProteinBias >= PROJECTION_PROTEIN_BIAS_MAX_PERCENT
     ) {
       return {
         ...item,
         body: `${
           biasSensitivity?.label || 'Bias correction'
-        } now matters more because execution quality is already near max.`,
+        } now matters more because execution and protein support are already near the practical ceiling.`,
       };
     }
 
-    if (Number(scenario?.consistency) <= Number(scenario?.proteinAdherence)) {
+    if (scenarioExecution <= 90) {
       return {
         ...item,
-        body: `${consistencySensitivity?.label || '+10% consistency'} ${String(
-          consistencySensitivity?.impact ||
+        body: `${executionSensitivity?.label || '+10% execution'} ${String(
+          executionSensitivity?.impact ||
             'changes the projection meaningfully'
         ).toLowerCase()}. In many cases, better execution beats a harsher calorie target.`,
       };
@@ -541,9 +792,9 @@ export function buildEngineProjectionReportViewModel({
 
     return {
       ...item,
-      body: `${proteinSensitivity?.label || '+10% protein adherence'} ${String(
+      body: `${proteinSensitivity?.label || '+5% protein bias'} ${String(
         proteinSensitivity?.impact || 'changes plan quality meaningfully'
-      ).toLowerCase()}. When scale speed is close, protein execution often improves plan quality more than pushing calories lower.`,
+      ).toLowerCase()}. When scale speed is close, protein support often improves plan quality more than pushing calories lower.`,
     };
   });
 
@@ -551,6 +802,8 @@ export function buildEngineProjectionReportViewModel({
     displaySensitivities,
     displayPlateau,
     displayInsights,
+    pathComparison,
+    pathComparisonRead: getPathComparisonCoachRead(pathComparison),
     methodology: buildEngineProjectionMethodologyItems({
       scenario,
       referenceMetrics,
@@ -571,8 +824,6 @@ function buildEngineProjectionMethodologyItems({
   const calories = Math.round(Number(metrics?.averageAdaptiveIntake || scenario?.calories || 0));
   const balance = Number(metrics?.averageDailyBalance ?? (calories - tdee));
   const weeklyChange = Number(metrics?.expectedWeeklyChange || 0);
-  const horizonWeeks = Number(referenceMetrics?.horizonWeeks || scenario?.horizonWeeks || 0);
-  const planType = formatGoalLabel(scenario?.goal) || 'Plan';
   const balanceLabel = Math.abs(balance) < 5
     ? 'near maintenance'
     : balance < 0
@@ -583,27 +834,35 @@ function buildEngineProjectionMethodologyItems({
     : weeklyChange < 0
       ? `${Math.abs(round(weeklyChange, 2))} kg/week average loss`
       : `${round(weeklyChange, 2)} kg/week average gain`;
+  const executionPercent = Math.round(Number(scenario?.execution ?? scenario?.consistency ?? 0));
+  const activityBias = Number(scenario?.activityBias || 0);
+  const proteinBias = Number(scenario?.proteinBias || 0);
+  const recoveryQuality = Number(scenario?.recoveryQuality ?? PROJECTION_RECOVERY_DEFAULT_PERCENT);
 
   return [
     {
       title: 'Starting point',
-      body: `The path starts at ${referenceMetrics?.currentWeightKg ?? '—'} kg and compares it with a ${referenceMetrics?.targetWeightKg ?? '—'} kg target. Your profile gives the model an estimated ${tdee || '—'} kcal TDEE to work from.`,
+      body: `The path starts at ${referenceMetrics?.currentWeightKg ?? '—'} kg and compares it with a ${referenceMetrics?.targetWeightKg ?? '—'} kg target. The profile gives the model an estimated ${tdee || '—'} kcal TDEE before activity-bias and adaptation adjustments.`,
+    },
+    {
+      title: 'Path comparison',
+      body: `${getPathComparisonCoachRead(metrics?.pathComparison || [])} Baseline follows the entered setup, Sustainable uses a safer target-focused adjustment, and Adaptive recalculates weekly intake to get as close as practical within the selected horizon.`,
     },
     {
       title: 'Adaptive intake path',
       body: `The weekly path recalculates intake as projected TDEE changes. The average adaptive intake is about ${calories || '—'} kcal/day, with an average balance that is ${balanceLabel}.`,
     },
     {
-      title: 'Execution settings',
-      body: `Consistency (${Math.round(Number(scenario?.consistency || 0))}%), calorie bias (${formatSignedNumber(Number(scenario?.calorieBias || 0))}%), and protein adherence (${Math.round(Number(scenario?.proteinAdherence || 0))}%) shape how cleanly the adaptive path is likely to translate into scale movement.`,
+      title: 'Influence settings',
+      body: `Execution (${executionPercent}%), calorie bias (${formatBiasPercent(Number(scenario?.calorieBias || 0))}), activity bias (${formatBiasPercent(activityBias)}), protein bias (${formatBiasPercent(proteinBias)}), and recovery quality (${formatRecoveryQuality(recoveryQuality)}) shape reliability, burn-side uncertainty, plan quality, and sustainable pressure.`,
     },
     {
-      title: 'Path comparison',
-      body: `Baseline follows the entered setup without adaptive correction. Sustainable applies a safer target-focused adjustment. Adaptive is the strongest practical route toward the selected target within the chosen horizon.`,
+      title: 'Science guard rails',
+      body: `Calories drive the primary scale trend, activity bias adjusts estimated burn, protein mainly supports lean-mass retention and confidence, and recovery quality caps how aggressive the target-seeking path should become. The average weight trend in this setup is ${weightDirection}.`,
     },
     {
       title: 'Macro support',
-      body: `Protein is ${macroPlan?.proteinPerKg ?? '—'} g/kg with a ${String(macroPlan?.proteinAdequacyLabel || 'baseline')} support signal. At this setup, the average weight trend is ${weightDirection}.`,
+      body: `Protein is ${macroPlan?.proteinPerKg ?? '—'} g/kg with a ${String(macroPlan?.proteinAdequacyLabel || 'baseline')} support signal. Fat and carbohydrate flags are treated as plan-quality guard rails rather than direct promises about scale weight.`,
     },
   ];
 }
@@ -646,6 +905,7 @@ export function buildEngineProjectionReportDocumentModel({
     metrics: {
       averageAdaptiveIntake: metrics?.averageAdaptiveIntake ?? null,
       averageDailyBalance: metrics?.averageDailyBalance ?? null,
+      pathComparison: reportViewModel.pathComparison,
     },
     summaryTiles: [
       {
@@ -673,12 +933,9 @@ export function buildEngineProjectionReportDocumentModel({
         value: `${metrics?.projectedWeightAtHorizon} kg`,
       },
     ],
-    methodology: buildEngineProjectionMethodologyItems({
-      scenario,
-      referenceMetrics,
-      macroPlan,
-      metrics,
-    }),
+    pathComparison: reportViewModel.pathComparison,
+    pathComparisonRead: reportViewModel.pathComparisonRead,
+    methodology: reportViewModel.methodology,
     referenceTiles: [
       {
         label: 'Current → target',
@@ -697,12 +954,24 @@ export function buildEngineProjectionReportDocumentModel({
         value: `${macroPlan?.proteinG} g / ${macroPlan?.carbsG} g / ${macroPlan?.fatG} g`,
       },
       {
-        label: 'Consistency',
-        value: `${Math.round(Number(scenario?.consistency || 0))}%`,
+        label: 'Execution',
+        value: `${Math.round(Number(scenario?.execution ?? scenario?.consistency ?? 0))}%`,
       },
       {
-        label: 'Protein adherence',
-        value: `${Math.round(Number(scenario?.proteinAdherence || 0))}%`,
+        label: 'Calorie Bias',
+        value: formatBiasPercent(Number(scenario?.calorieBias || 0)),
+      },
+      {
+        label: 'Activity Bias',
+        value: formatBiasPercent(Number(scenario?.activityBias || 0)),
+      },
+      {
+        label: 'Protein Bias',
+        value: formatBiasPercent(Number(scenario?.proteinBias || 0)),
+      },
+      {
+        label: 'Recovery Quality',
+        value: formatRecoveryQuality(Number(scenario?.recoveryQuality ?? PROJECTION_RECOVERY_DEFAULT_PERCENT)),
       },
     ],
     coachInsights: reportViewModel.displayInsights,
@@ -762,6 +1031,7 @@ export function buildEngineProjectionCoreResult({
   bmr,
   tdee,
   realisticTrack,
+  scenarioBundle = null,
   adaptiveRecommendation,
   plateau,
   targetDatePlan,
@@ -770,6 +1040,10 @@ export function buildEngineProjectionCoreResult({
     Math.abs((realisticTrack?.projectedWeight ?? 0) - (inputs?.targetWeightKg ?? 0)),
     1
   );
+  const pathComparison = buildEngineProjectionPathComparison({
+    inputs,
+    scenarios: scenarioBundle || { adaptive: realisticTrack },
+  });
 
   return {
     referenceMetrics: {
@@ -784,6 +1058,7 @@ export function buildEngineProjectionCoreResult({
       bmr,
       tdee,
     },
+    pathComparison,
     metrics: {
       expectedWeeklyChange: realisticTrack.averageWeeklyChange,
       projectedWeightAtHorizon: realisticTrack.projectedWeight,
@@ -796,6 +1071,7 @@ export function buildEngineProjectionCoreResult({
       targetLikelyReached: realisticTrack.goalLikelyReached,
       requiredCaloriesForTargetDate: targetDatePlan?.requiredCalories ?? null,
       targetDateRealism: targetDatePlan?.realismLabel ?? null,
+      pathComparison,
     },
   };
 }
@@ -834,9 +1110,11 @@ export function buildEngineProjectionInsights({
     body: getEngineProjectionScenarioRead({
       goal: inputs.goal,
       weeklyChange: realisticTrack.averageWeeklyChange,
-      consistency: realisticTrack.effectiveConsistency,
+      execution: realisticTrack.effectiveConsistency,
       calorieBias: inputs.calorieBias,
-      proteinAdherence: inputs.proteinAdherence,
+      activityBias: inputs.activityBias,
+      proteinBias: inputs.proteinBias,
+      recoveryQuality: inputs.recoveryQuality,
     }),
   });
 
@@ -1217,15 +1495,24 @@ export function buildEngineProjectionAdaptiveRecommendation({
 export function getEngineProjectionScenarioRead({
   goal,
   weeklyChange,
+  execution,
   consistency,
   calorieBias,
+  activityBias = 0,
+  proteinBias = 0,
+  recoveryQuality = 0.7,
   proteinAdherence,
 }) {
   const magnitude = Math.abs(weeklyChange);
-  const consistencyText =
-    consistency >= 0.9
+  const executionRatio = Number.isFinite(Number(execution))
+    ? Number(execution)
+    : Number.isFinite(Number(consistency))
+    ? Number(consistency)
+    : 1;
+  const executionText =
+    executionRatio >= 0.9
       ? 'strong execution'
-      : consistency >= 0.78
+      : executionRatio >= 0.78
       ? 'workable execution'
       : 'fragile execution';
 
@@ -1235,41 +1522,51 @@ export function getEngineProjectionScenarioRead({
       : calorieBias < -3
       ? 'with an undereating bias'
       : 'with neutral intake drift';
-  const proteinAdherenceRatio = Number.isFinite(Number(proteinAdherence))
-    ? Number(proteinAdherence)
-    : 0.88;
-  const proteinAdherenceText =
-    proteinAdherenceRatio >= 0.9
-      ? 'Protein execution is supportive.'
-      : proteinAdherenceRatio >= 0.75
-      ? 'Protein execution is workable but still worth watching.'
-      : 'Protein execution is a weak point and can reduce recovery quality.';
+  const activityText =
+    activityBias > 3
+      ? 'and above-estimate activity burn'
+      : activityBias < -3
+      ? 'and below-estimate activity burn'
+      : 'and neutral activity drift';
+  const effectiveProteinBias = Number.isFinite(Number(proteinBias))
+    ? Number(proteinBias)
+    : Number.isFinite(Number(proteinAdherence))
+    ? normalizeProteinBiasPercent({ proteinAdherence: Number(proteinAdherence) * 100 })
+    : 0;
+  const proteinBiasText =
+    effectiveProteinBias >= 8
+      ? 'Protein support is strong for plan quality.'
+      : effectiveProteinBias >= -8
+      ? 'Protein support is neutral and should mainly affect quality, not scale speed.'
+      : 'Protein support is a weak point and can reduce recovery quality.';
+  const recoveryPercent = Math.round(clampRatio(recoveryQuality, 0, 1) * 100);
+  const recoveryText = `Recovery quality is ${getEngineProjectionRecoveryQualityLabel(recoveryPercent).toLowerCase()}, so target pressure should match that tolerance.`;
 
   if (goal === 'maintain') {
-    return `This looks like a maintenance path with ${consistencyText} ${biasText}. The setup is mostly about keeping intake steady and watching for drift rather than chasing speed. ${proteinAdherenceText}`;
+    return `This looks like a maintenance path with ${executionText} ${biasText} ${activityText}. The setup is mostly about keeping intake steady and watching for drift rather than chasing speed. ${proteinBiasText} ${recoveryText}`;
   }
 
   if (goal === 'cut') {
     if (magnitude < 0.2) {
-      return `This is a light cut with ${consistencyText} ${biasText}. It should feel manageable, but the scale may move slowly enough that patience matters. ${proteinAdherenceText}`;
+      return `This is a light cut with ${executionText} ${biasText} ${activityText}. It should feel manageable, but the scale may move slowly enough that patience matters. ${proteinBiasText} ${recoveryText}`;
     }
 
     if (magnitude < 0.5) {
-      return `This is a balanced cut with ${consistencyText} ${biasText}. It gives the plan enough pressure to move while still leaving room for recovery. ${proteinAdherenceText}`;
+      return `This is a balanced cut with ${executionText} ${biasText} ${activityText}. It gives the plan enough pressure to move while still leaving room for recovery. ${proteinBiasText} ${recoveryText}`;
     }
 
-    return `This is an aggressive cut with ${consistencyText} ${biasText}. It can move quickly, but the margin for low recovery or missed days is smaller. ${proteinAdherenceText}`;
+    return `This is an aggressive cut with ${executionText} ${biasText} ${activityText}. It can move quickly, but the margin for low recovery or missed days is smaller. ${proteinBiasText} ${recoveryText}`;
   }
 
   if (magnitude < 0.15) {
-    return `This is a lean-gain path with ${consistencyText} ${biasText}. It favours control and cleaner weight gain over speed. ${proteinAdherenceText}`;
+    return `This is a lean-gain path with ${executionText} ${biasText} ${activityText}. It favours control and cleaner weight gain over speed. ${proteinBiasText} ${recoveryText}`;
   }
 
   if (magnitude < 0.3) {
-    return `This is a controlled gain with ${consistencyText} ${biasText}. It is assertive enough to progress without pushing the surplus too hard. ${proteinAdherenceText}`;
+    return `This is a controlled gain with ${executionText} ${biasText} ${activityText}. It is assertive enough to progress without pushing the surplus too hard. ${proteinBiasText} ${recoveryText}`;
   }
 
-  return `This is a fast gain path with ${consistencyText} ${biasText}. It may reach the scale target sooner, but the risk of gaining faster than intended is higher. ${proteinAdherenceText}`;
+  return `This is a fast gain path with ${executionText} ${biasText} ${activityText}. It may reach the scale target sooner, but the risk of gaining faster than intended is higher. ${proteinBiasText} ${recoveryText}`;
 }
 
 export function describeEngineProjectionTimelineImpact({ base, variant }) {
@@ -1517,6 +1814,16 @@ export function evaluateEngineProjectionPlateauRisk({
     score += 1;
   }
 
+  if (Number(inputs?.proteinBias || 0) <= -15) {
+    reasons.push('Protein bias is low enough to weaken lean-support confidence.');
+    score += 1;
+  }
+
+  if (Number(inputs?.recoveryQuality || 1) < 0.5) {
+    reasons.push('Recovery quality is limited enough to reduce tolerance for aggressive weekly pressure.');
+    score += 2;
+  }
+
   const label =
     score >= 5
       ? 'High plateau risk'
@@ -1564,11 +1871,12 @@ export function buildEngineProjectionSensitivityAnalysis({
     adaptationMultiplier: 1,
   });
 
-  const plusConsistency = trackBuilder({
+  const plusExecution = trackBuilder({
     ...inputs,
     baseTdee,
     macroPlan,
     consistency: Math.min(1, inputs.consistency + 0.1),
+    execution: Math.min(1, (inputs.execution || inputs.consistency) + 0.1),
     consistencyShift: 0,
     biasShift: 0,
     proteinAdherenceShift: 0,
@@ -1585,8 +1893,8 @@ export function buildEngineProjectionSensitivityAnalysis({
         : inputs.goal === 'gain'
         ? inputs.calorieBias + 5
         : 0,
-      -100,
-      100,
+      PROJECTION_BIAS_MIN_PERCENT,
+      PROJECTION_BIAS_MAX_PERCENT,
       0
     ),
     consistencyShift: 0,
@@ -1595,14 +1903,52 @@ export function buildEngineProjectionSensitivityAnalysis({
     adaptationMultiplier: 1,
   });
 
-  const plusProteinAdherence = trackBuilder({
+  const improveActivityBias = trackBuilder({
     ...inputs,
     baseTdee,
     macroPlan,
-    proteinAdherence: Math.min(1, inputs.proteinAdherence + 0.1),
+    activityBias: clampNumber(
+      inputs.goal === 'cut'
+        ? inputs.activityBias + 5
+        : inputs.goal === 'gain'
+        ? inputs.activityBias - 5
+        : 0,
+      PROJECTION_BIAS_MIN_PERCENT,
+      PROJECTION_BIAS_MAX_PERCENT,
+      0
+    ),
     consistencyShift: 0,
     biasShift: 0,
     proteinAdherenceShift: 0,
+    adaptationMultiplier: 1,
+  });
+
+  const plusProteinBias = trackBuilder({
+    ...inputs,
+    baseTdee,
+    macroPlan,
+    proteinBias: clampNumber(
+      inputs.proteinBias + 5,
+      PROJECTION_PROTEIN_BIAS_MIN_PERCENT,
+      PROJECTION_PROTEIN_BIAS_MAX_PERCENT,
+      0
+    ),
+    proteinAdherence: proteinBiasToSupportRatio(inputs.proteinBias + 5),
+    consistencyShift: 0,
+    biasShift: 0,
+    proteinAdherenceShift: 0,
+    adaptationMultiplier: 0.98,
+  });
+
+  const plusRecoveryQuality = trackBuilder({
+    ...inputs,
+    baseTdee,
+    macroPlan,
+    recoveryQuality: Math.min(1, inputs.recoveryQuality + 0.1),
+    consistencyShift: 0,
+    biasShift: 0,
+    proteinAdherenceShift: 0,
+    recoveryQualityShift: 0,
     adaptationMultiplier: 0.98,
   });
 
@@ -1636,24 +1982,49 @@ export function buildEngineProjectionSensitivityAnalysis({
           : 'Pulls the plan slightly below maintenance.',
     },
     {
-      id: 'plus-10-consistency',
-      label: '+10% consistency',
+      id: 'plus-10-execution',
+      label: '+10% execution',
       impact: describeEngineProjectionTimelineImpact({
         base: realisticTrack,
-        variant: plusConsistency,
+        variant: plusExecution,
       }),
       detail:
-        'Often improves outcomes more safely than forcing a harsher intake.',
+        'Often improves reliability and outcomes more safely than forcing a harsher intake.',
     },
     {
-      id: 'plus-10-protein-adherence',
-      label: '+10% protein adherence',
+      id: 'activity-bias-correction',
+      label:
+        inputs.goal === 'cut'
+          ? 'Increase activity support'
+          : inputs.goal === 'gain'
+          ? 'Reduce burn-side drag'
+          : 'Neutralise activity drift',
       impact: describeEngineProjectionTimelineImpact({
         base: realisticTrack,
-        variant: plusProteinAdherence,
+        variant: improveActivityBias,
       }),
       detail:
-        'Improves the quality of the projection by supporting recovery, lean-mass retention, and scale reliability.',
+        'Activity bias changes estimated burn and helps explain why real-world outcomes can drift from the calorie target.',
+    },
+    {
+      id: 'plus-5-protein-bias',
+      label: '+5% protein bias',
+      impact: describeEngineProjectionTimelineImpact({
+        base: realisticTrack,
+        variant: plusProteinBias,
+      }),
+      detail:
+        'Improves plan quality by supporting recovery and lean-mass retention without treating protein like direct calorie math.',
+    },
+    {
+      id: 'plus-10-recovery-quality',
+      label: '+10% recovery quality',
+      impact: describeEngineProjectionTimelineImpact({
+        base: realisticTrack,
+        variant: plusRecoveryQuality,
+      }),
+      detail:
+        'Improves sustainability confidence and allows target-seeking pressure to remain more practical.',
     },
     {
       id: 'bias-correction',
@@ -1662,13 +2033,13 @@ export function buildEngineProjectionSensitivityAnalysis({
           ? 'Reduce overeating bias'
           : inputs.goal === 'gain'
           ? 'Reduce under-eating bias'
-          : 'Neutralise bias',
+          : 'Neutralise calorie bias',
       impact: describeEngineProjectionTimelineImpact({
         base: realisticTrack,
         variant: improveBias,
       }),
       detail:
-        'Correcting directional bias can matter more than changing target calories.',
+        'Correcting directional calorie bias can matter more than changing target calories.',
     },
   ];
 }
@@ -1693,7 +2064,10 @@ export function runEngineProjectionScenarioTrack({
   calories,
   consistency,
   calorieBias,
+  activityBias = 0,
   proteinAdherence,
+  proteinBias = 0,
+  recoveryQuality = 0.7,
   horizonWeeks,
   baseTdee,
   macroPlan,
@@ -1701,6 +2075,7 @@ export function runEngineProjectionScenarioTrack({
   biasShift = 0,
   proteinAdherenceShift = 0,
   adaptationMultiplier = 1,
+  recoveryQualityShift = 0,
   pathMode = 'adaptive',
 }) {
   const effectiveConsistency = clampRatio(
@@ -1715,13 +2090,34 @@ export function runEngineProjectionScenarioTrack({
   );
   const effectiveBias = clampNumber(
     calorieBias + biasShift,
-    -100,
-    100,
+    PROJECTION_BIAS_MIN_PERCENT,
+    PROJECTION_BIAS_MAX_PERCENT,
     calorieBias
   );
+  const effectiveActivityBias = clampNumber(
+    activityBias,
+    PROJECTION_BIAS_MIN_PERCENT,
+    PROJECTION_BIAS_MAX_PERCENT,
+    0
+  );
+  const effectiveProteinBias = clampNumber(
+    proteinBias,
+    PROJECTION_PROTEIN_BIAS_MIN_PERCENT,
+    PROJECTION_PROTEIN_BIAS_MAX_PERCENT,
+    0
+  );
+  const effectiveRecoveryQuality = clampRatio(
+    recoveryQuality + recoveryQualityShift,
+    0,
+    1
+  );
   const biasRatio = effectiveBias / 100;
+  const activityRatio = (effectiveActivityBias / 100) * effectiveConsistency;
+  const proteinBiasSupport = proteinBiasToSupportRatio(effectiveProteinBias);
   const proteinProtection = clampRatio(
-    macroPlan.proteinAdequacyScore * 0.72 + effectiveProteinAdherence * 0.28,
+    macroPlan.proteinAdequacyScore * 0.76 +
+      effectiveProteinAdherence * 0.14 +
+      proteinBiasSupport * 0.1,
     0.45,
     1.02
   );
@@ -1745,7 +2141,7 @@ export function runEngineProjectionScenarioTrack({
     });
 
     if (week > 0) {
-      currentTdee = baseTdee + adaptationKcal + (weight - currentWeightKg) * 19;
+      currentTdee = (baseTdee + adaptationKcal + (weight - currentWeightKg) * 19) * (1 + activityRatio);
     }
 
     const consistencyFriction = 0.9 + effectiveConsistency * 0.1;
@@ -1768,6 +2164,7 @@ export function runEngineProjectionScenarioTrack({
       baseTdee,
       adaptationMultiplier,
       pathMode,
+      recoveryQuality: effectiveRecoveryQuality,
     });
     const effectiveIntake = getEffectiveIntake({
       calories: adaptiveIntake,
@@ -1797,6 +2194,8 @@ export function runEngineProjectionScenarioTrack({
       adaptationPct: round(adaptationPct * 100, 1),
       distanceFromGoal: round(Math.abs(targetWeightKg - weight), 2),
       calorieBiasPct: round(effectiveBias, 1),
+      activityBiasPct: round(effectiveActivityBias, 1),
+      recoveryQualityPct: round(effectiveRecoveryQuality * 100, 0),
     });
 
     if (
@@ -1832,6 +2231,9 @@ export function runEngineProjectionScenarioTrack({
     horizonWeeks,
     effectiveConsistency,
     effectiveProteinAdherence,
+    effectiveProteinBias,
+    effectiveActivityBias,
+    effectiveRecoveryQuality,
     proteinProtection,
     endingAdaptationPct: round(
       (Math.abs(baseTdee - (finalPoint?.tdee || baseTdee)) / baseTdee || 0) *
@@ -1862,6 +2264,7 @@ function getAdaptiveWeeklyIntake({
   baseTdee,
   adaptationMultiplier = 1,
   pathMode = 'adaptive',
+  recoveryQuality = 0.7,
 }) {
   const preferredCalories = clampNumber(
     calories,
@@ -1891,7 +2294,14 @@ function getAdaptiveWeeklyIntake({
   }
 
   const modePressure = pathMode === 'sustainable' ? 0.72 : 1;
-  const scenarioPressure = clampNumber((1 + (1 - Number(adaptationMultiplier || 1)) * 0.55) * modePressure, 0.56, 1.16);
+  const recoveryPressure = pathMode === 'sustainable'
+    ? 0.78 + clampRatio(recoveryQuality, 0, 1) * 0.14
+    : 0.84 + clampRatio(recoveryQuality, 0, 1) * 0.16;
+  const scenarioPressure = clampNumber(
+    (1 + (1 - Number(adaptationMultiplier || 1)) * 0.55) * modePressure * recoveryPressure,
+    0.5,
+    1.16
+  );
   const desiredWeeklyChange = getBoundedAdaptiveWeeklyChange({
     goal,
     currentWeightKg: Number(weight),
@@ -2050,10 +2460,20 @@ export function buildEngineProjectionScenarioBundle({
     pathMode: 'adaptive',
   });
 
+  const pathComparison = buildEngineProjectionPathComparison({
+    inputs,
+    scenarios: {
+      baseline,
+      sustainable,
+      adaptive,
+    },
+  });
+
   return {
     baseline,
     sustainable,
     adaptive,
+    pathComparison,
     realistic: adaptive,
     best: sustainable,
     worst: baseline,
@@ -2133,6 +2553,7 @@ export function buildEngineProjectionDeterministicPayload(rawInput = {}) {
     bmr,
     tdee,
     realisticTrack,
+    scenarioBundle,
     adaptiveRecommendation,
     plateau,
     targetDatePlan,

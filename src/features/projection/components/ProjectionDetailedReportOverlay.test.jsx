@@ -18,9 +18,11 @@ const scenario = {
   proteinInput: 170,
   carbsInput: 200,
   fatInput: 60,
-  consistency: 85,
+  execution: 85,
   calorieBias: 0,
-  proteinAdherence: 90,
+  activityBias: -4,
+  proteinBias: -10,
+  recoveryQuality: 70,
   planningMode: 'horizon',
   horizonMode: '12w',
 };
@@ -59,7 +61,12 @@ describe('ProjectionDetailedReportOverlay', () => {
     expect(screen.getByRole('dialog', { name: /projection report/i })).toBeInTheDocument();
     expect(screen.getByText('Projection report')).toBeInTheDocument();
     expect(screen.getAllByText('Projection').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Path comparison').length).toBeGreaterThan(0);
     expect(screen.getByText('Methodology')).toBeInTheDocument();
+    expect(screen.getByText('Execution')).toBeInTheDocument();
+    expect(screen.getByText('Activity Bias')).toBeInTheDocument();
+    expect(screen.getByText('Protein Bias')).toBeInTheDocument();
+    expect(screen.getByText('Recovery Quality')).toBeInTheDocument();
     expect(screen.queryByLabelText('Close projection report')).not.toBeInTheDocument();
   });
 
