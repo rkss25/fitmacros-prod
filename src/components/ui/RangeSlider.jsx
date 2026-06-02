@@ -9,7 +9,13 @@ function clampNumber(value, min, max, fallback = min) {
 }
 
 function formatValue(value, suffix) {
-  return `${value}${suffix ? ` ${suffix}` : ''}`;
+  if (!suffix) return String(value);
+  if (suffix === '%') return `${value}%`;
+  return `${value} ${suffix}`;
+}
+
+function joinClassNames(...values) {
+  return values.filter(Boolean).join(' ');
 }
 
 export default function RangeSlider({
@@ -20,6 +26,8 @@ export default function RangeSlider({
   step = 1,
   suffix = '',
   onChange,
+  density = 'default',
+  className = '',
 }) {
   const controlId = `range-slider-${useId().replace(/:/g, '')}`;
   const safeValue = clampNumber(value, min, max, min);
@@ -27,7 +35,11 @@ export default function RangeSlider({
   const progress = ((safeValue - min) / denominator) * 100;
 
   return (
-    <div className={styles.shell} style={{ '--range-slider-progress': `${progress}%` }}>
+    <div
+      className={joinClassNames(styles.shell, className)}
+      data-density={density}
+      style={{ '--range-slider-progress': `${progress}%` }}
+    >
       <div className={styles.topRow}>
         {label ? <label className={styles.label} htmlFor={controlId}>{label}</label> : null}
         <div className={styles.value}>{formatValue(safeValue, suffix)}</div>

@@ -435,7 +435,8 @@
   position: absolute;
   top: 50%;
   z-index: 2;
-  transform: translateY(-50%);
+  transform: translateY(-50%) !important;
+  animation: none !important;
   --scroll-down-indicator-hit-size: 34px;
   --scroll-down-indicator-visual-size: 28px;
 }
@@ -450,7 +451,8 @@
 
 .weeklyScrollIndicatorLeft[data-direction='left'],
 .weeklyScrollIndicatorRight[data-direction='right'] {
-  transform: translateY(-50%);
+  transform: translateY(-50%) !important;
+  animation: none !important;
 }
 
 .pathComparisonRead {

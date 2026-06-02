@@ -1,3 +1,26 @@
+## SIMULATOR-DESIGN-19 — projection slider stability, outlook wording, weekly arrows, and accent rail drag fix
+**Date:** 2026-06-02
+**Type:** small simulator UI/wording correction / settings interaction fix
+
+### Changed
+- Made the shared `RangeSlider` support a compact density with stable tabular value widths, then applied it only to the Projection Influences sliders.
+- Tightened the Projection Influences section spacing while keeping touch-friendly slider hit areas on mobile/coarse pointers.
+- Removed the extra Recovery Quality word label from the slider UI; the control now displays the percentage only.
+- Strengthened Projection outlook wording so near-zero target gaps read as “very close” instead of awkward statements such as “within about 0 kg.”
+- Centered the detailed report Weekly path left/right scroll buttons by disabling the shared pulse transform for that horizontal use case.
+- Restored desktop/laptop mouse-drag and wheel/trackpad scrolling for the More menu Accent rail without changing the compact three-color visual design.
+- Kept report/PDF Recovery Quality reference values percentage-only and softened zero-gap comparison display to “On target.”
+
+### Why
+- Slider values with changing text width and the extra recovery label made the Influences block feel unstable and taller than necessary while dragging.
+- The simulator should avoid robotic or nonsensical copy when a rounded gap is effectively zero.
+- The weekly path controls use a horizontal placement, so the shared down-indicator animation should not override vertical centering.
+- Accent color selection needs to remain compact but still be scrollable/draggable on desktop and mobile.
+
+### Scope
+- Projection Influences UI, Projection outlook/report/PDF wording display, detailed report weekly-scroll indicator alignment, shared RangeSlider density support, and More overlay Accent rail interaction only.
+- No onboarding, food logging, Firebase/auth/rules, Profile behavior, billing, ads, analytics, routing, persistence, or unrelated simulator math changed.
+
 ## SIMULATOR-BRAIN-18 — path comparison contract and final influence model
 
 **Date:** 2026-06-02

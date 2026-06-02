@@ -121,3 +121,22 @@ PI7 does not finish every long-term coaching-intelligence idea. The next safe st
 2. Add more recommendation candidates to the deterministic brain using existing evidence signals.
 3. Consider using weight logs and program phases more directly in Projection scenarios.
 4. Avoid persisting simulator reports/scenarios until the path and influence contract has been stable across a release cycle.
+
+
+## Follow-up UI and wording correction — 2026-06-02
+
+A small follow-up pass tightened the accepted Projection contract without changing the core simulator math.
+
+### Implemented in the follow-up
+
+- Projection Influences now use the shared `RangeSlider` compact density so the slider rows are shorter, stable, and still touch-friendly.
+- Slider values use tabular fixed-width formatting to reduce visible layout movement while dragging.
+- Recovery Quality is shown as a percentage-only value in the slider and report/PDF reference fields. The engine can still classify recovery internally for scenario wording and guard rails.
+- Projection outlook wording now treats tiny target gaps as effectively very close instead of printing a rounded zero-gap phrase.
+- Weekly path left/right report indicators are vertically centered by preventing the shared pulse transform from overriding the report placement.
+- The More overlay Accent rail supports mouse drag and wheel/trackpad horizontal scrolling on desktop/laptop while keeping the existing compact three-swatch UI.
+
+### Not changed
+
+- No projection formulas or path engine behavior were redesigned.
+- No Firebase schema, auth, billing, ads, analytics, onboarding, food logging, or routing behavior changed.

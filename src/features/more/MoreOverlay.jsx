@@ -69,6 +69,8 @@ export default function MoreOverlay() {
   const dragOffsetRef = useRef(0);
   const dragStateRef = useRef(null);
   const accentDragStateRef = useRef(null);
+  const accentClickSuppressedRef = useRef(false);
+  const accentClickSuppressTimerRef = useRef(null);
   const open = useMoreOverlayOpen();
   const closeMoreOverlay = useCloseMoreOverlayAction();
   const setActiveTab = useSetActiveTabAction();
@@ -219,6 +221,12 @@ export default function MoreOverlay() {
     };
   }, [accent, open, updateAccentHiddenCounts]);
 
+  useEffect(() => () => {
+    if (accentClickSuppressTimerRef.current) {
+      window.clearTimeout(accentClickSuppressTimerRef.current);
+    }
+  }, []);
+
   useEffect(() => {
     if (!open) return undefined;
 
@@ -345,13 +353,16 @@ export default function MoreOverlay() {
     const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
     if (!delta) return;
 
+    const canMoveLeft = delta < 0 && node.scrollLeft > 1;
+    const canMoveRight = delta > 0 && node.scrollLeft < maxScrollLeft - 1;
+    if (!canMoveLeft && !canMoveRight) return;
+
     event.preventDefault();
-    node.scrollBy({ left: delta, behavior: 'smooth' });
+    node.scrollBy({ left: delta, behavior: 'auto' });
   }
 
   function handleAccentDragStart(event) {
     if (event.button !== undefined && event.button !== 0) return;
-    if (event.pointerType === 'mouse') return;
     const node = accentOptionsRef.current;
     if (!node) return;
 
@@ -359,6 +370,7 @@ export default function MoreOverlay() {
       pointerId: event.pointerId,
       startX: event.clientX,
       scrollLeft: node.scrollLeft,
+      didDrag: false,
     };
 
     event.currentTarget.setPointerCapture?.(event.pointerId);
@@ -370,6 +382,11 @@ export default function MoreOverlay() {
     if (!state || !node || state.pointerId !== event.pointerId) return;
 
     const deltaX = event.clientX - state.startX;
+    if (Math.abs(deltaX) > 3) {
+      state.didDrag = true;
+      suppressAccentClick();
+      event.preventDefault();
+    }
     node.scrollLeft = state.scrollLeft - deltaX;
   }
 
@@ -377,8 +394,32 @@ export default function MoreOverlay() {
     const state = accentDragStateRef.current;
     if (!state || state.pointerId !== event.pointerId) return;
 
+    if (state.didDrag) {
+      suppressAccentClick();
+    }
     event.currentTarget.releasePointerCapture?.(event.pointerId);
     accentDragStateRef.current = null;
+  }
+
+  function suppressAccentClick() {
+    accentClickSuppressedRef.current = true;
+    if (accentClickSuppressTimerRef.current) {
+      window.clearTimeout(accentClickSuppressTimerRef.current);
+    }
+    accentClickSuppressTimerRef.current = window.setTimeout(() => {
+      accentClickSuppressedRef.current = false;
+      accentClickSuppressTimerRef.current = null;
+    }, 250);
+  }
+
+  function handleAccentOptionClick(event, accentKey) {
+    if (accentClickSuppressedRef.current) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+
+    setAccent(accentKey);
   }
 
   return (
@@ -507,7 +548,7 @@ export default function MoreOverlay() {
                         aria-pressed={selected}
                         aria-label={`${option.label} accent`}
                         title={`${option.label} accent`}
-                        onClick={() => setAccent(option.key)}
+                        onClick={(event) => handleAccentOptionClick(event, option.key)}
                         data-no-press="true"
                       >
                         <span className={styles.accentSwatch} aria-hidden="true" />

@@ -427,7 +427,7 @@ function renderPathComparisonSection(documentModel = {}) {
             <div class="comparison-desc">${escapeHtml(path.description)}</div>
             <div class="comparison-metrics">
               ${renderComparisonRow('Ending', `${formatPdfValue(path.endingWeight)} kg`)}
-              ${renderComparisonRow('Gap', `${formatPdfValue(path.gapToTarget)} kg`)}
+              ${renderComparisonRow('Gap', formatPdfGap(path.gapToTarget))}
               ${renderComparisonRow('Avg. intake', `${formatPdfWholeValue(path.averageIntake)} kcal`)}
               ${renderComparisonRow('Avg. balance', `${formatSignedPdfValue(path.averageBalance)} kcal`)}
               ${renderComparisonRow('Weekly', `${formatSignedDecimalValue(path.averageWeeklyChange)} kg/wk`)}
@@ -514,8 +514,14 @@ function formatSignedPdfPercent(value) {
 function formatPdfRecovery(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return '—';
-  const label = number < 25 ? 'Poor' : number < 50 ? 'Limited' : number < 75 ? 'Solid' : 'Strong';
-  return `${Math.round(number)}% (${label})`;
+  return `${Math.round(number)}%`;
+}
+
+function formatPdfGap(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '—';
+  if (number <= 0.05) return 'On target';
+  return `${formatPdfValue(number)} kg`;
 }
 
 function renderSection({ title, description, items }) {

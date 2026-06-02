@@ -398,7 +398,7 @@ function ProjectionPathComparisonSection({ pathComparison = [], pathComparisonRe
             <div className={styles.pathComparisonDescription}>{path.description}</div>
             <div className={styles.pathMetricGrid}>
               <PathMetric label="Ending" value={`${formatNumber(path.endingWeight)} kg`} />
-              <PathMetric label="Gap" value={`${formatNumber(path.gapToTarget)} kg`} />
+              <PathMetric label="Gap" value={formatGapMetric(path.gapToTarget)} />
               <PathMetric label="Avg. intake" value={`${formatWholeNumber(path.averageIntake)} kcal`} />
               <PathMetric label="Avg. balance" value={`${formatSigned(path.averageBalance)} kcal`} />
               <PathMetric label="Weekly" value={`${formatSigned(path.averageWeeklyChange)} kg/wk`} />
@@ -496,8 +496,14 @@ function formatPercent(value) {
 function formatRecovery(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return '—';
-  const label = number < 25 ? 'Poor' : number < 50 ? 'Limited' : number < 75 ? 'Solid' : 'Strong';
-  return `${Math.round(number)}% (${label})`;
+  return `${Math.round(number)}%`;
+}
+
+function formatGapMetric(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '—';
+  if (number <= 0.05) return 'On target';
+  return `${formatNumber(number)} kg`;
 }
 
 function CompactSectionHeader({ title, description }) {

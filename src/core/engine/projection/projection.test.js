@@ -688,7 +688,7 @@ describe('engine projection deterministic setup', () => {
       'Trade-off',
     ]);
     expect(insights[1].body).toContain('2050 kcal/day');
-    expect(insights[1].body).toContain('adaptive weekly path');
+    expect(insights[1].body).toContain('Adaptive path');
     expect(insights[1].body).toContain('selected timeline is tight');
     expect(insights[1].body).toMatch(/supports this direction|highly certain|directionally useful/i);
     expect(insights[2].body).toContain('Protein is below the preferred range');
@@ -696,6 +696,54 @@ describe('engine projection deterministic setup', () => {
     expect(insights[2].body).toContain('Carbs are relatively low');
     expect(insights[3].body).toContain('Recovery is slipping');
     expect(insights[3].body).toContain('Adding 10% more execution');
+  });
+
+
+  it('avoids nonsensical zero-gap projection outlook wording', () => {
+    const insights = buildEngineProjectionInsights({
+      inputs: {
+        goal: 'cut',
+        calories: 2100,
+        targetWeightKg: 63,
+        planningMode: 'horizon',
+        horizonWeeks: 12,
+        calorieBias: 0,
+        activityBias: 0,
+        proteinBias: 0,
+        recoveryQuality: 0.7,
+      },
+      macroPlan: {
+        proteinAdequacyScore: 0.9,
+        proteinPerKg: 2,
+        fatLowRisk: false,
+        fatG: 55,
+        fatPct: 24,
+        carbLowRisk: false,
+      },
+      realisticTrack: {
+        projectedWeight: 63.04,
+        averageWeeklyChange: -0.58,
+        effectiveConsistency: 0.82,
+        goalLikelyReached: false,
+        weeksToGoal: null,
+        points: [
+          { week: 0, adaptiveIntake: 2100, dailyBalance: -600 },
+          { week: 12, adaptiveIntake: 2100, dailyBalance: -580 },
+        ],
+      },
+      plateau: { label: 'Low plateau risk', reasons: [] },
+      adaptiveRecommendation: {
+        projectedMissKg: 0,
+        deltaFromCurrent: 0,
+        timelineLabel: 'on-target',
+        recommendedCalories: 2100,
+        macroAdjustmentSummary: 'Macro support is workable.',
+      },
+    });
+
+    const outlook = insights.find((item) => item.title === 'Projection outlook');
+    expect(outlook.body).toContain('lands very close');
+    expect(outlook.body).not.toContain('within about 0 kg');
   });
 
   it('builds deterministic projection analysis helpers in engine', () => {

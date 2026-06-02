@@ -4,7 +4,6 @@ import {
   PROJECTION_BIAS_MAX_PERCENT,
   PROJECTION_BIAS_MIN_PERCENT,
   PROJECTION_RECOVERY_DEFAULT_PERCENT,
-  getEngineProjectionRecoveryQualityLabel,
 } from '../../../core/engine/indexPublic';
 import LogSectionCard from '../../../components/ui/LogSectionCard';
 import RangeSlider from '../../../components/ui/RangeSlider';
@@ -24,11 +23,7 @@ export default function ProjectionPlanningSection({
     0,
     100
   );
-  const recoveryLabel = getEngineProjectionRecoveryQualityLabel(recoveryValue);
-
   function updateWeeks(value) {
-    onUpdateField('planningMode', 'horizon');
-    onUpdateField('horizonMode', 'custom');
     onUpdateField('customWeeks', value);
   }
 
@@ -51,6 +46,7 @@ export default function ProjectionPlanningSection({
           max={52}
           step={1}
           suffix="weeks"
+          density="compact"
           onChange={updateWeeks}
         />
 
@@ -61,6 +57,7 @@ export default function ProjectionPlanningSection({
           max={100}
           step={1}
           suffix="%"
+          density="compact"
           onChange={(value) => onUpdateField('execution', value)}
         />
 
@@ -71,6 +68,7 @@ export default function ProjectionPlanningSection({
           max={PROJECTION_BIAS_MAX_PERCENT}
           step={1}
           suffix="%"
+          density="compact"
           onChange={(value) => onUpdateField('calorieBias', value)}
         />
 
@@ -81,6 +79,7 @@ export default function ProjectionPlanningSection({
           max={PROJECTION_BIAS_MAX_PERCENT}
           step={1}
           suffix="%"
+          density="compact"
           onChange={(value) => onUpdateField('activityBias', value)}
         />
 
@@ -91,23 +90,20 @@ export default function ProjectionPlanningSection({
           max={PROJECTION_BIAS_MAX_PERCENT}
           step={1}
           suffix="%"
+          density="compact"
           onChange={(value) => onUpdateField('proteinBias', value)}
         />
 
-        <div className={styles.recoveryControl}>
-          <RangeSlider
-            label="Recovery Quality"
-            value={recoveryValue}
-            min={0}
-            max={100}
-            step={1}
-            suffix="%"
-            onChange={(value) => onUpdateField('recoveryQuality', value)}
-          />
-          <div className={styles.recoveryLabel}>
-            {recoveryLabel} recovery
-          </div>
-        </div>
+        <RangeSlider
+          label="Recovery Quality"
+          value={recoveryValue}
+          min={0}
+          max={100}
+          step={1}
+          suffix="%"
+          density="compact"
+          onChange={(value) => onUpdateField('recoveryQuality', value)}
+        />
       </div>
     </LogSectionCard>
   );

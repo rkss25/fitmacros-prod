@@ -115,7 +115,7 @@ function formatBiasPercent(value) {
 
 function formatRecoveryQuality(value) {
   const percent = clampNumber(value, 0, 100, PROJECTION_RECOVERY_DEFAULT_PERCENT);
-  return `${Math.round(percent)}% (${getEngineProjectionRecoveryQualityLabel(percent)})`;
+  return `${Math.round(percent)}%`;
 }
 
 function getPathDefinition(pathId) {
@@ -175,6 +175,83 @@ export function buildEngineProjectionPathComparison({ inputs = {}, scenarios = {
   }));
 }
 
+function getProjectionTrackGoalGapKg({ track = {}, targetWeightKg, fallbackGapKg } = {}) {
+  const projectedWeight = Number(track?.projectedWeight);
+  const targetWeight = Number(targetWeightKg);
+  if (Number.isFinite(projectedWeight) && Number.isFinite(targetWeight)) {
+    return Math.abs(projectedWeight - targetWeight);
+  }
+
+  const fallback = Number(fallbackGapKg);
+  return Number.isFinite(fallback) ? Math.abs(fallback) : null;
+}
+
+function formatProjectionGapText(gapKg) {
+  const gap = Number(gapKg);
+  if (!Number.isFinite(gap)) return null;
+  if (gap <= 0.15) return 'very close to the target';
+  if (gap <= 0.45) return `within about ${round(gap, 1)} kg of the target`;
+  return `about ${round(gap, 1)} kg from the target`;
+}
+
+function getProjectionOutlookTargetRead({ inputs = {}, realisticTrack = {}, adaptiveRecommendation = {} } = {}) {
+  const horizonWeeks = Number(inputs?.horizonWeeks || DEFAULT_WEEKS);
+  const gapKg = getProjectionTrackGoalGapKg({
+    track: realisticTrack,
+    targetWeightKg: inputs?.targetWeightKg,
+    fallbackGapKg: adaptiveRecommendation?.projectedMissKg,
+  });
+  const targetLabel = Number.isFinite(Number(inputs?.targetWeightKg))
+    ? `${round(inputs.targetWeightKg, 1)} kg target`
+    : 'target';
+
+  if (!realisticTrack?.goalLikelyReached) {
+    if (Number.isFinite(gapKg) && gapKg <= 0.15) {
+      return {
+        tone: 'success',
+        sentence: `The Adaptive path lands very close to the ${targetLabel} over ${horizonWeeks} weeks, so the remaining gap is negligible and does not need extra pressure.`,
+      };
+    }
+
+    if (Number.isFinite(gapKg) && gapKg <= 0.75) {
+      return {
+        tone: 'default',
+        sentence: `The Adaptive path finishes ${formatProjectionGapText(gapKg)} over ${horizonWeeks} weeks. That is a small margin, so keep execution steady before adding more pressure.`,
+      };
+    }
+
+    const goal = normalizeGoalValue(inputs?.goal);
+    const adjustmentText = goal === 'gain'
+      ? 'extending the horizon is safer than forcing a larger surplus.'
+      : goal === 'maintain'
+        ? 'review intake and activity assumptions before treating the drift as real progress.'
+        : 'extending the horizon is safer than forcing a more aggressive calorie target.';
+    const gapText = formatProjectionGapText(gapKg) || 'off the selected target';
+
+    return {
+      tone: 'warning',
+      sentence: `The Adaptive path finishes ${gapText} over ${horizonWeeks} weeks. The selected timeline is tight; ${adjustmentText}`,
+    };
+  }
+
+  if (realisticTrack.weeksToGoal !== null && realisticTrack.weeksToGoal !== undefined) {
+    const weeksToGoal = Number(realisticTrack.weeksToGoal);
+    const timingText = Number.isFinite(weeksToGoal) && weeksToGoal <= 1
+      ? 'within the first week'
+      : `around week ${Math.round(weeksToGoal)}`;
+
+    return {
+      tone: 'success',
+      sentence: `The Adaptive path reaches the ${targetLabel} ${timingText} if execution stays close to this scenario.`,
+    };
+  }
+
+  return {
+    tone: 'success',
+    sentence: `The Adaptive path reaches the ${targetLabel} within the selected horizon if execution stays close to this scenario.`,
+  };
+}
+
 function getPathComparisonCoachRead(pathComparison = []) {
   const baseline = pathComparison.find((path) => path.id === 'baseline');
   const sustainable = pathComparison.find((path) => path.id === 'sustainable');
@@ -193,17 +270,17 @@ function getPathComparisonCoachRead(pathComparison = []) {
   );
 
   if (adaptiveClosest) {
-    return `Baseline ends ${formatPathGap(baseline)} from target, Sustainable ends ${formatPathGap(sustainable)} from target, and Adaptive is the closest practical route at ${formatPathGap(adaptive)}.`;
+    return `Baseline ${formatPathGapRead(baseline)}, Sustainable ${formatPathGapRead(sustainable)}, and Adaptive is the closest practical route because it ${formatPathGapRead(adaptive)}.`;
   }
 
-  return `Baseline ends ${formatPathGap(baseline)} from target, Sustainable ends ${formatPathGap(sustainable)} from target, and Adaptive ends ${formatPathGap(adaptive)} from target under the current guard rails.`;
+  return `Baseline ${formatPathGapRead(baseline)}, Sustainable ${formatPathGapRead(sustainable)}, and Adaptive ${formatPathGapRead(adaptive)} under the current guard rails.`;
 }
 
-function formatPathGap(path = {}) {
+function formatPathGapRead(path = {}) {
   const gap = Number(path?.gapToTarget);
-  if (!Number.isFinite(gap)) return 'an unknown gap';
-  if (gap <= 0.05) return 'on target';
-  return `${round(gap, 1)} kg`;
+  if (!Number.isFinite(gap)) return 'has an unknown gap';
+  if (gap <= 0.05) return 'lands on target';
+  return `ends about ${round(gap, 1)} kg from target`;
 }
 
 
@@ -380,6 +457,15 @@ export function buildEngineProjectionScenarioFieldUpdate({
     return {
       ...previousScenario,
       recoveryQuality: clampNumber(value, 0, 100, PROJECTION_RECOVERY_DEFAULT_PERCENT),
+    };
+  }
+
+  if (key === 'customWeeks') {
+    return {
+      ...previousScenario,
+      planningMode: 'horizon',
+      horizonMode: 'custom',
+      customWeeks: clampNumber(value, 1, 52, previousScenario.customWeeks || DEFAULT_WEEKS),
     };
   }
 
@@ -1144,17 +1230,17 @@ export function buildEngineProjectionInsights({
     ? `${formatSignedNumber(averageDailyBalance)} kcal/day average balance`
     : 'an adaptive energy balance';
 
-  if (!realisticTrack.goalLikelyReached) {
-    projectionOutlookParts.push(
-      `The adaptive weekly path gets the projection within about ${adaptiveRecommendation.projectedMissKg} kg of the target over ${inputs.horizonWeeks} weeks. The remaining gap suggests the selected timeline is tight unless the horizon is extended or the plan becomes more aggressive.`
-    );
-    projectionOutlookTone = 'warning';
-  } else if (realisticTrack.weeksToGoal !== null) {
-    projectionOutlookParts.push(
-      `The adaptive weekly path is likely to reach the target in about ${realisticTrack.weeksToGoal} weeks if execution stays close to this scenario.`
-    );
-    if (projectionOutlookTone !== 'warning') {
-      projectionOutlookTone = 'success';
+  const targetRead = getProjectionOutlookTargetRead({
+    inputs,
+    realisticTrack,
+    adaptiveRecommendation,
+  });
+  if (targetRead?.sentence) {
+    projectionOutlookParts.push(targetRead.sentence);
+    if (targetRead.tone === 'warning') {
+      projectionOutlookTone = 'warning';
+    } else if (projectionOutlookTone !== 'warning') {
+      projectionOutlookTone = targetRead.tone || projectionOutlookTone;
     }
   }
 
