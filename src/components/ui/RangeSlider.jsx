@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import styles from './RangeSlider.module.css';
 
@@ -27,12 +27,66 @@ export default function RangeSlider({
   suffix = '',
   onChange,
   density = 'default',
+  commitMode = 'live',
   className = '',
 }) {
   const controlId = `range-slider-${useId().replace(/:/g, '')}`;
   const safeValue = clampNumber(value, min, max, min);
+  const [draftValue, setDraftValue] = useState(safeValue);
+  const draftValueRef = useRef(safeValue);
+  const isInteractingRef = useRef(false);
+  const lastCommittedRef = useRef(safeValue);
   const denominator = max - min || 1;
-  const progress = ((safeValue - min) / denominator) * 100;
+  const displayValue = clampNumber(draftValue, min, max, min);
+  const progress = ((displayValue - min) / denominator) * 100;
+  const shouldCommitOnRelease = commitMode === 'release';
+
+  useEffect(() => {
+    if (isInteractingRef.current) return;
+    setDraftValue(safeValue);
+    draftValueRef.current = safeValue;
+    lastCommittedRef.current = safeValue;
+  }, [safeValue]);
+
+  function commitValue(nextValue = draftValueRef.current) {
+    const normalizedValue = clampNumber(nextValue, min, max, min);
+    if (normalizedValue === lastCommittedRef.current) return;
+    lastCommittedRef.current = normalizedValue;
+    onChange?.(normalizedValue);
+  }
+
+  function handleValueChange(event) {
+    const nextValue = clampNumber(event.target.value, min, max, min);
+    draftValueRef.current = nextValue;
+    setDraftValue(nextValue);
+
+    if (!shouldCommitOnRelease) {
+      commitValue(nextValue);
+    }
+  }
+
+  function handlePointerDown(event) {
+    isInteractingRef.current = true;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }
+
+  function handleCommitEnd() {
+    if (!isInteractingRef.current && shouldCommitOnRelease) {
+      commitValue();
+      return;
+    }
+
+    isInteractingRef.current = false;
+    if (shouldCommitOnRelease) {
+      commitValue();
+    }
+  }
+
+  function handleKeyUp() {
+    if (shouldCommitOnRelease) {
+      commitValue();
+    }
+  }
 
   return (
     <div
@@ -42,7 +96,7 @@ export default function RangeSlider({
     >
       <div className={styles.topRow}>
         {label ? <label className={styles.label} htmlFor={controlId}>{label}</label> : null}
-        <div className={styles.value}>{formatValue(safeValue, suffix)}</div>
+        <div className={styles.value}>{formatValue(displayValue, suffix)}</div>
       </div>
 
       <input
@@ -53,8 +107,13 @@ export default function RangeSlider({
         min={min}
         max={max}
         step={step}
-        value={safeValue}
-        onChange={(event) => onChange?.(Number(event.target.value))}
+        value={displayValue}
+        onChange={handleValueChange}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handleCommitEnd}
+        onPointerCancel={handleCommitEnd}
+        onBlur={handleCommitEnd}
+        onKeyUp={handleKeyUp}
         aria-label={label ? `Adjust ${label}` : 'Adjust value'}
       />
     </div>

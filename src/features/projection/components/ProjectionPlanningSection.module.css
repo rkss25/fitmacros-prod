@@ -4,8 +4,11 @@
 
 .influenceStack {
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 22px;
+  row-gap: 9px;
   min-width: 0;
+  align-items: start;
 }
 
 .modeButtonGrid {
@@ -28,6 +31,14 @@
 }
 
 
+
+@media (max-width: 760px) {
+  .influenceStack {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+}
+
 @media (max-width: 640px) {
   .dateGrid {
     grid-template-columns: 1fr;
@@ -40,6 +51,7 @@
   }
 
   .influenceStack {
+    grid-template-columns: 1fr;
     gap: 9px;
   }
 }

@@ -1,3 +1,24 @@
+## SIMULATOR-DESIGN-20 — gain-path aggressiveness and smoother influence sliders
+**Date:** 2026-06-02
+**Type:** focused simulator logic correction / Projection UI interaction fix
+
+### Changed
+- Adjusted gain-path weekly change bounds so Adaptive can use a stronger practical surplus path than Sustainable when the selected gain target and horizon require it.
+- Kept Sustainable intentionally gentler so it can miss aggressive gain timelines by design instead of converging with Adaptive.
+- Added a regression test for a 63 kg to 70 kg, 12-week gain scenario where Adaptive reaches the target while Sustainable remains slower.
+- Added release-commit support to the shared `RangeSlider` so Projection sliders move locally and smoothly while expensive chart/outlook recalculation happens after the user releases the control.
+- Changed Projection Influences to use a responsive two-column slider grid on wider screens and a one-column layout on smaller/mobile viewports.
+- Tightened compact slider dimensions while preserving larger touch targets for coarse-pointer/mobile devices.
+
+### Why
+- The previous gain cap made Sustainable and Adaptive converge in assertive surplus scenarios, which contradicted the intended path contract.
+- Updating Projection output on every tiny slider movement caused the chart/outlook text to recalculate while dragging, making the UI feel jumpy and causing visible layout shifts.
+- Larger screens have enough width for two Influence controls per row, which makes the section more compact without hurting mobile usability.
+
+### Scope
+- Projection gain-path bounds, Projection Influence slider interaction/layout, shared `RangeSlider` commit behavior, and Projection tests only.
+- No onboarding, food logging, Firebase/auth/rules, Profile behavior, billing, ads, analytics, routing, persistence, or unrelated screens changed.
+
 ## SIMULATOR-DESIGN-19 — projection slider stability, outlook wording, weekly arrows, and accent rail drag fix
 **Date:** 2026-06-02
 **Type:** small simulator UI/wording correction / settings interaction fix

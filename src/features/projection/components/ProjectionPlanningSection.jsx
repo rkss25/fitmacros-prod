@@ -47,6 +47,7 @@ export default function ProjectionPlanningSection({
           step={1}
           suffix="weeks"
           density="compact"
+          commitMode="release"
           onChange={updateWeeks}
         />
 
@@ -58,6 +59,7 @@ export default function ProjectionPlanningSection({
           step={1}
           suffix="%"
           density="compact"
+          commitMode="release"
           onChange={(value) => onUpdateField('execution', value)}
         />
 
@@ -69,6 +71,7 @@ export default function ProjectionPlanningSection({
           step={1}
           suffix="%"
           density="compact"
+          commitMode="release"
           onChange={(value) => onUpdateField('calorieBias', value)}
         />
 
@@ -80,6 +83,7 @@ export default function ProjectionPlanningSection({
           step={1}
           suffix="%"
           density="compact"
+          commitMode="release"
           onChange={(value) => onUpdateField('activityBias', value)}
         />
 
@@ -91,6 +95,7 @@ export default function ProjectionPlanningSection({
           step={1}
           suffix="%"
           density="compact"
+          commitMode="release"
           onChange={(value) => onUpdateField('proteinBias', value)}
         />
 
@@ -102,6 +107,7 @@ export default function ProjectionPlanningSection({
           step={1}
           suffix="%"
           density="compact"
+          commitMode="release"
           onChange={(value) => onUpdateField('recoveryQuality', value)}
         />
       </div>

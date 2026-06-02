@@ -2250,7 +2250,7 @@ export function runEngineProjectionScenarioTrack({
       baseTdee,
       adaptationMultiplier,
       pathMode,
-      recoveryQuality: effectiveRecoveryQuality,
+      recoveryQuality,
     });
     const effectiveIntake = getEffectiveIntake({
       calories: adaptiveIntake,
@@ -2382,7 +2382,7 @@ function getAdaptiveWeeklyIntake({
   const modePressure = pathMode === 'sustainable' ? 0.72 : 1;
   const recoveryPressure = pathMode === 'sustainable'
     ? 0.78 + clampRatio(recoveryQuality, 0, 1) * 0.14
-    : 0.84 + clampRatio(recoveryQuality, 0, 1) * 0.16;
+    : 0.94 + clampRatio(recoveryQuality, 0, 1) * 0.1;
   const scenarioPressure = clampNumber(
     (1 + (1 - Number(adaptationMultiplier || 1)) * 0.55) * modePressure * recoveryPressure,
     0.5,
@@ -2392,6 +2392,8 @@ function getAdaptiveWeeklyIntake({
     goal,
     currentWeightKg: Number(weight),
     requiredWeeklyChange: (remainingKg / remainingWeeks) * scenarioPressure,
+    pathMode,
+    recoveryQuality,
   });
   const effectiveScaleEfficiency = Math.max(0.35, Number(scaleEfficiency) || 1);
   const effectiveConsistencyFriction = Math.max(0.45, Number(consistencyFriction) || 1);
@@ -2411,16 +2413,33 @@ function getAdaptiveWeeklyIntake({
   );
 }
 
-function getBoundedAdaptiveWeeklyChange({ goal, currentWeightKg, requiredWeeklyChange }) {
+function getBoundedAdaptiveWeeklyChange({
+  goal,
+  currentWeightKg,
+  requiredWeeklyChange,
+  pathMode = 'adaptive',
+  recoveryQuality = 0.7,
+}) {
   const weight = Math.max(1, Number(currentWeightKg) || DEFAULT_START_WEIGHT);
+  const recoveryRatio = clampRatio(recoveryQuality, 0, 1);
 
   if (goal === 'cut') {
-    const maxLoss = Math.min(1.05, Math.max(0.28, weight * 0.012));
+    const sustainableMaxLoss = Math.min(0.72, Math.max(0.22, weight * 0.008));
+    const adaptiveMaxLoss = Math.min(1.05, Math.max(0.32, weight * 0.012));
+    const recoveryAdjustedLoss = adaptiveMaxLoss * (0.88 + recoveryRatio * 0.12);
+    const maxLoss = pathMode === 'sustainable'
+      ? sustainableMaxLoss
+      : Math.min(1.05, Math.max(0.32, recoveryAdjustedLoss));
     return clampNumber(requiredWeeklyChange, -maxLoss, -0.03, -0.35);
   }
 
   if (goal === 'gain') {
-    const maxGain = Math.min(0.5, Math.max(0.12, weight * 0.006));
+    const sustainableMaxGain = Math.min(0.42, Math.max(0.12, weight * 0.006));
+    const adaptiveMaxGain = Math.min(0.75, Math.max(0.2, weight * 0.011));
+    const recoveryAdjustedGain = adaptiveMaxGain * (0.86 + recoveryRatio * 0.14);
+    const maxGain = pathMode === 'sustainable'
+      ? sustainableMaxGain
+      : Math.min(0.75, Math.max(0.2, recoveryAdjustedGain));
     return clampNumber(requiredWeeklyChange, 0.03, maxGain, 0.2);
   }
 
@@ -2435,10 +2454,11 @@ function getPracticalMinCalories({ goal, currentTdee, baseTdee }) {
   return PROJECTION_MIN_CALORIES;
 }
 
-function getPracticalMaxCalories({ goal, currentTdee, baseTdee }) {
+function getPracticalMaxCalories({ goal, currentTdee, baseTdee, pathMode = 'adaptive' }) {
   const tdee = Math.max(Number(currentTdee) || 0, Number(baseTdee) || 0, 2000);
   if (goal === 'gain') {
-    return Math.round(Math.min(PROJECTION_MAX_CALORIES, tdee + 950));
+    const surplusCap = pathMode === 'sustainable' ? 750 : pathMode === 'adaptive' ? 1350 : 950;
+    return Math.round(Math.min(PROJECTION_MAX_CALORIES, tdee + surplusCap));
   }
   if (goal === 'maintain') {
     return Math.round(Math.min(PROJECTION_MAX_CALORIES, tdee + 450));

@@ -140,3 +140,21 @@ A small follow-up pass tightened the accepted Projection contract without changi
 
 - No projection formulas or path engine behavior were redesigned.
 - No Firebase schema, auth, billing, ads, analytics, onboarding, food logging, or routing behavior changed.
+
+
+## Follow-up gain-path and slider interaction correction — 2026-06-02
+
+A second focused follow-up corrected two issues found during manual surplus-scenario testing.
+
+### Implemented
+
+- Adaptive gain planning now has a stronger practical weekly gain ceiling than Sustainable, so assertive gain timelines do not collapse both paths onto the same result.
+- Sustainable remains intentionally conservative and may miss aggressive surplus timelines by design.
+- A regression test now covers a 63 kg to 70 kg, 12-week gain scenario where Adaptive reaches the target while Sustainable remains slower.
+- Projection Influence sliders now use release-commit behavior: the thumb/value move immediately, but the heavier Projection recalculation commits after release. This removes the visible jumpiness caused by chart and outlook text recalculating on every drag tick.
+- The Influences section uses a two-column slider grid on larger screens and returns to one column on smaller/mobile viewports.
+
+### Not changed
+
+- No Firebase schema, auth, billing, ads, analytics, onboarding, food logging, routing, or persistence behavior changed.
+- No broad simulator rewrite was performed.

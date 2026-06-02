@@ -872,11 +872,47 @@ describe('engine projection deterministic setup', () => {
       macroPlan: { proteinAdequacyScore: 0.9 },
     });
 
-    expect(result.realistic.points).toHaveLength(13);
-    expect(result.best.points).toHaveLength(13);
-    expect(result.worst.points).toHaveLength(13);
-    expect(result.best.projectedWeight).toBeLessThan(result.worst.projectedWeight);
-    expect(result.checkpoints).toEqual(result.realistic.points);
+    expect(result.adaptive.points).toHaveLength(13);
+    expect(result.sustainable.points).toHaveLength(13);
+    expect(result.baseline.points).toHaveLength(13);
+    expect(result.realistic).toBe(result.adaptive);
+    expect(result.best).toBe(result.sustainable);
+    expect(result.worst).toBe(result.baseline);
+    expect(result.checkpoints).toEqual(result.adaptive.points);
+  });
+
+  it('keeps adaptive gain paths stronger than sustainable when the selected gain timeline is assertive', () => {
+    const result = buildEngineProjectionDeterministicPayload({
+      sex: 'male',
+      age: 36,
+      heightCm: 170,
+      currentWeightKg: 63,
+      targetWeightKg: 70,
+      activityLevel: 'moderate',
+      goal: 'gain',
+      planningMode: 'horizon',
+      horizonWeeks: 12,
+      calories: 2541,
+      macroMode: 'grams',
+      proteinInput: 126,
+      carbsInput: 381,
+      fatInput: 57,
+      execution: 100,
+      calorieBias: 0,
+      activityBias: 10,
+      proteinBias: 0,
+      recoveryQuality: 60,
+    });
+
+    const sustainable = result.pathComparison.find((path) => path.id === 'sustainable');
+    const adaptive = result.pathComparison.find((path) => path.id === 'adaptive');
+
+    expect(sustainable).toBeTruthy();
+    expect(adaptive).toBeTruthy();
+    expect(adaptive.endingWeight).toBeGreaterThan(sustainable.endingWeight);
+    expect(adaptive.gapToTarget).toBeLessThan(sustainable.gapToTarget);
+    expect(adaptive.gapToTarget).toBeLessThanOrEqual(0.1);
+    expect(adaptive.targetLikelyReached).toBe(true);
   });
 
   it('builds deterministic projection core result payload in engine', () => {
