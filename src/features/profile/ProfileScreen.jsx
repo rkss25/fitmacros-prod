@@ -56,6 +56,7 @@ import { optimizeProfileImage } from '../../lib/images/optimizeProfileImage';
 import {
   deleteProfilePhoto,
   getProfilePhotoDownloadUrl,
+  isFirebaseStoragePath,
   uploadProfilePhoto,
 } from '../../lib/firebase/profilePhotoRepo';
 import { getInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
@@ -268,7 +269,7 @@ export default function ProfileScreen({ mode = 'update' }) {
   }
 
 
-  async function handleProfilePhotoSelected(file) {
+  async function handleProfilePhotoSelected(file, focusOptions = {}) {
     if (!user?.uid || !file) {
       return;
     }
@@ -287,7 +288,7 @@ export default function ProfileScreen({ mode = 'update' }) {
     setProfilePhotoUploading(true);
 
     try {
-      const optimizedPhoto = await optimizeProfileImage(file);
+      const optimizedPhoto = await optimizeProfileImage(file, focusOptions);
       const storagePath = await uploadProfilePhoto(user.uid, optimizedPhoto);
       const saved = await saveProfilePhoto(user.uid, storagePath);
 
@@ -311,6 +312,45 @@ export default function ProfileScreen({ mode = 'update' }) {
       showFeedbackToast({
         variant: 'error',
         message: 'Unable to save your profile photo right now.',
+      });
+    } finally {
+      setProfilePhotoUploading(false);
+    }
+  }
+
+
+  async function handleProfileAvatarSelected(avatarSrc) {
+    if (!user?.uid || !avatarSrc) {
+      return;
+    }
+
+    clearFeedback();
+    const previousPhotoSrc = profilePhotoSrc;
+    const previousPhotoReference = profileRecord?.photoURL || '';
+
+    if (localPhotoPreviewRef.current) {
+      URL.revokeObjectURL(localPhotoPreviewRef.current);
+      localPhotoPreviewRef.current = '';
+    }
+
+    setProfilePhotoSrc(avatarSrc);
+    setProfilePhotoUploading(true);
+
+    try {
+      if (isFirebaseStoragePath(previousPhotoReference)) {
+        await deleteProfilePhoto(user.uid);
+      }
+
+      const saved = await saveProfilePhoto(user.uid, avatarSrc);
+
+      if (!saved) {
+        throw new Error('Profile avatar save failed.');
+      }
+    } catch {
+      setProfilePhotoSrc(previousPhotoSrc || '');
+      showFeedbackToast({
+        variant: 'error',
+        message: 'Unable to save your profile picture right now.',
       });
     } finally {
       setProfilePhotoUploading(false);
@@ -851,7 +891,8 @@ export default function ProfileScreen({ mode = 'update' }) {
               isBusy={isBusy}
               onEditWorkspace={() => setActiveComposer('workspace')}
               onPhotoFileSelected={handleProfilePhotoSelected}
-          onRemovePhoto={handleRemoveProfilePhoto}
+              onAvatarSelected={handleProfileAvatarSelected}
+              onRemovePhoto={handleRemoveProfilePhoto}
             />
 
             <ProfileWorkspaceComposer

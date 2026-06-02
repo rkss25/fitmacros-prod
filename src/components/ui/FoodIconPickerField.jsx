@@ -145,7 +145,7 @@ export default function FoodIconPickerField({ value = '', category = '', onChang
       <BottomComposer
         open={pickerOpen}
         onClose={() => setPickerOpen(false)}
-        title="Set icon"
+        title="Set Icon"
         subtitle="Choose a simple icon for this meal."
         width="460px"
         variant="config"

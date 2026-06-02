@@ -2,7 +2,7 @@
   overflow: hidden;
   border: 1px solid transparent;
   border-radius: var(--radius-app-row, var(--radius-lg));
-  background: color-mix(in srgb, var(--surface-alt) 78%, var(--surface-elevated));
+  background: var(--surface);
   box-shadow: none;
 }
 

@@ -288,7 +288,7 @@ export default function ProjectionDetailedReportOverlay({
       className={styles.overlayWrap}
       backdropClassName={styles.overlayBackdrop}
       panelLayerClassName={styles.overlayPanelWrap}
-      ariaLabel="Projection report"
+      ariaLabel="Projection Report"
       backdropAs="div"
       closeOnBackdrop
       closeOnEscape
@@ -302,6 +302,7 @@ export default function ProjectionDetailedReportOverlay({
           '--projection-report-sheet-height': `${resolvedSheetHeight}px`,
           '--projection-report-sheet-min-height': `${reportGeometry.min}px`,
           '--projection-report-sheet-max-height': `${reportGeometry.max}px`,
+          '--projection-report-sheet-bottom-offset': `${reportGeometry.bottomOffset}px`,
         }}
       >
         <div className={styles.dragHandleWrap}
@@ -318,7 +319,7 @@ export default function ProjectionDetailedReportOverlay({
 
         <div ref={contentScrollRef} className={styles.overlayContent}>
           <div className={styles.reportTopBar}>
-            <div className={styles.overlayTitle}>Projection report</div>
+            <div className={styles.overlayTitle}>Projection Report</div>
             <ProjectionReportPdfButton {...pdfPayload} iconOnly />
           </div>
 
@@ -362,7 +363,7 @@ export default function ProjectionDetailedReportOverlay({
 
           <section className={styles.reportSection}>
             <CompactSectionHeader
-              title="Coach view"
+              title="Coach View"
               description="The main takeaways from this setup."
             />
 
@@ -434,7 +435,7 @@ export default function ProjectionDetailedReportOverlay({
 
           <section className={styles.reportSection}>
             <CompactSectionHeader
-              title="Weekly path"
+              title="Weekly Path"
               description="Swipe sideways to review each adaptive checkpoint."
             />
 
@@ -511,7 +512,7 @@ function ProjectionPathComparisonSection({ pathComparison = [], pathComparisonRe
   return (
     <section className={styles.reportSection}>
       <CompactSectionHeader
-        title="Path comparison"
+        title="Path Comparison"
         description="Baseline, Sustainable, and Adaptive compared with the same target reference."
       />
       {pathComparisonRead ? (
@@ -582,7 +583,7 @@ function ProjectionReferenceSection({ scenario, inputScenario, referenceMetrics,
   return (
     <section className={styles.reportSection}>
       <CompactSectionHeader
-        title="Projection inputs"
+        title="Projection Inputs"
         description="Quick reference for the profile, target, and execution settings behind this path."
       />
       <div className={styles.referenceGrid}>
@@ -627,7 +628,7 @@ function getReportSheetGeometry() {
     Math.max(320, maxHeight - 80)
   );
   const defaultHeight = clampReportSheetHeight(targetDefaultHeight, { min: minHeight, max: maxHeight });
-  return { min: minHeight, max: maxHeight, defaultHeight };
+  return { min: minHeight, max: maxHeight, defaultHeight, bottomOffset };
 }
 
 function clampReportSheetHeight(height, bounds) {

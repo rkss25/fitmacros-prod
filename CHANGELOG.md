@@ -1,3 +1,26 @@
+## BRAND-PROFILE-25 — brand casing audit, report sheet anchoring, history surface, and profile picture composer
+**Date:** 2026-06-02
+**Type:** focused branding/profile/report interaction cleanup
+
+### Changed
+- Added a dark-background fitmacros favicon asset so the browser tab uses the approved mark with better small-size contrast.
+- Updated Projection report/PDF section titles to title case and replaced the old simulator-style PDF eyebrow with a simple inline fitmacros logo mark plus lowercase wordmark.
+- Reworked the Projection detailed report sheet anchoring so drag resizing keeps the bottom edge fixed like the shared BottomComposer pattern.
+- Updated the History date-level result card to use the shared subtle surface instead of the heavier darker local background.
+- Replaced the profile photo action menu with a shared `BottomComposer` titled `Profile Picture`, including Take Photo, Choose Image, and 10 self-hosted fitmacros avatar choices.
+- Added self-hosted fitmacros avatar SVGs under `public/avatars/` and allowed profile records to persist those local avatar paths.
+- Added focus controls for chosen/captured profile photos before saving, using a square crop in the profile image optimizer.
+- Updated the food icon composer title to `Set Icon` for title-case consistency.
+
+### Why
+- Branding should remain lowercase `fitmacros` everywhere while still using the new logo mark in reports and browser surfaces.
+- The report modal should reuse the composer mental model: the bottom stays anchored while the sheet height changes and snaps back below threshold.
+- Profile picture selection should use the shared composer pattern and self-hosted visual assets instead of a small action menu.
+
+### Scope
+- Branding strings/assets, Projection report/PDF headings/header, report sheet anchoring, History date-card background, shared profile picture composer, local avatar support, and profile photo focus crop only.
+- No simulator path math, food logging behavior, onboarding flow, Firebase rules, billing, ads, analytics, routing, or PWA implementation changed.
+
 ## BRAND-24 — self-hosted fitmacros logo mark and lowercase brand lockup
 **Date:** 2026-06-02
 **Type:** focused branding implementation / self-hosted asset setup

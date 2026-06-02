@@ -60,9 +60,9 @@ describe('ProjectionDetailedReportOverlay', () => {
     render(<ProjectionDetailedReportOverlay {...props} />);
 
     expect(screen.getByRole('dialog', { name: /projection report/i })).toBeInTheDocument();
-    expect(screen.getByText('Projection report')).toBeInTheDocument();
+    expect(screen.getByText('Projection Report')).toBeInTheDocument();
     expect(screen.getAllByText('Projection').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Path comparison').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Path Comparison').length).toBeGreaterThan(0);
     expect(screen.getByText('Methodology')).toBeInTheDocument();
     expect(screen.getByText('Execution')).toBeInTheDocument();
     expect(screen.getByText('Birth Date')).toBeInTheDocument();

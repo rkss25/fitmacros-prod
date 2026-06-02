@@ -11,28 +11,30 @@
 }
 
 .overlayPanelWrap {
+  position: relative;
   height: 100dvh;
   min-height: 100dvh;
   box-sizing: border-box;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
   overflow: hidden;
-  padding: max(14px, var(--safe-area-top)) max(14px, var(--safe-area-right)) calc(max(14px, var(--safe-area-bottom)) + 10px) max(14px, var(--safe-area-left));
+  padding: 0;
   overscroll-behavior: contain;
+  pointer-events: none;
 }
 
 .overlayCard {
-  position: relative;
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--projection-report-sheet-bottom-offset, 14px) + max(var(--safe-area-bottom), 10px));
+  transform: translateX(-50%);
+  pointer-events: auto;
   width: min(var(--content-max-width), calc(100vw - max(28px, calc(var(--safe-area-left) + var(--safe-area-right) + 28px))));
   height: clamp(
     var(--projection-report-sheet-min-height, 320px),
     var(--projection-report-sheet-height, min(86dvh, 860px)),
-    var(--projection-report-sheet-max-height, 860px)
+    min(var(--projection-report-sheet-max-height, 860px), calc(100% - var(--projection-report-sheet-bottom-offset, 14px) - max(var(--safe-area-bottom), 10px) - max(var(--safe-area-top), 14px)))
   );
-  max-height: var(--projection-report-sheet-max-height, min(86dvh, 860px));
+  max-height: min(var(--projection-report-sheet-max-height, min(86dvh, 860px)), calc(100% - var(--projection-report-sheet-bottom-offset, 14px) - max(var(--safe-area-bottom), 10px) - max(var(--safe-area-top), 14px)));
   min-height: min(var(--projection-report-sheet-min-height, 320px), var(--projection-report-sheet-max-height, 860px));
-  margin: 0 auto;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: 0;
@@ -44,11 +46,6 @@
 }
 
 @media (max-width: 640px) {
-  .overlayPanelWrap {
-    padding-inline: max(12px, var(--safe-area-left)) max(12px, var(--safe-area-right));
-    padding-bottom: calc(max(12px, var(--safe-area-bottom)) + 14px);
-  }
-
   .overlayCard {
     width: calc(100vw - max(24px, calc(var(--safe-area-left) + var(--safe-area-right) + 24px)));
     border-radius: var(--radius-lg);

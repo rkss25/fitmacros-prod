@@ -15,11 +15,19 @@ export async function getProfilePhotoDownloadUrl(photoReference = '') {
     return '';
   }
 
+  if (isSelfHostedProfileAvatar(value)) {
+    return value;
+  }
+
   if (!isFirebaseStoragePath(value)) {
     return '';
   }
 
   return getDownloadURL(ref(storage, value));
+}
+
+export function isSelfHostedProfileAvatar(value = '') {
+  return String(value || '').startsWith('/avatars/');
 }
 
 export async function uploadProfilePhoto(uid, optimizedImageBlob) {

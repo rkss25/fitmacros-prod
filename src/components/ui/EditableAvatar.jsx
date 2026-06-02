@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 
-import ActionMenu from './ActionMenu';
-import DialogOverlay from './overlays/DialogOverlay';
+import BottomComposer from './BottomComposer';
 import Button from './Button';
+import RangeSlider from './RangeSlider';
 import UserAvatar from './UserAvatar';
 import { appIcons } from './appIcons';
+import { PROFILE_AVATAR_OPTIONS } from './profileAvatarOptions';
 import styles from './EditableAvatar.module.css';
+
+const DEFAULT_FOCUS = { x: 50, y: 50 };
 
 export default function EditableAvatar({
   imageSrc = '',
@@ -13,21 +16,25 @@ export default function EditableAvatar({
   label = 'Profile photo',
   disabled = false,
   onFileSelected,
-  onRemovePhoto,
+  onAvatarSelected,
 }) {
   const libraryInputRef = useRef(null);
   const cameraInputRef = useRef(null);
   const videoRef = useRef(null);
   const streamRef = useRef(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [mobileMenu, setMobileMenu] = useState(false);
-  const [cameraOpen, setCameraOpen] = useState(false);
+  const previewUrlRef = useRef('');
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [mode, setMode] = useState('options');
   const [cameraError, setCameraError] = useState('');
   const [cameraReady, setCameraReady] = useState(false);
+  const [pendingFile, setPendingFile] = useState(null);
+  const [pendingPreviewUrl, setPendingPreviewUrl] = useState('');
+  const [focus, setFocus] = useState(DEFAULT_FOCUS);
   const CameraIcon = appIcons.profile.camera;
+  const ImageIcon = appIcons.profile.image;
 
   useEffect(() => {
-    if (!cameraOpen) {
+    if (mode !== 'camera') {
       stopCameraStream(streamRef.current);
       streamRef.current = null;
       setCameraReady(false);
@@ -39,7 +46,7 @@ export default function EditableAvatar({
 
     async function startCamera() {
       if (!navigator?.mediaDevices?.getUserMedia) {
-        setCameraOpen(false);
+        setMode('options');
         cameraInputRef.current?.click();
         return;
       }
@@ -75,46 +82,68 @@ export default function EditableAvatar({
       stopCameraStream(streamRef.current);
       streamRef.current = null;
     };
-  }, [cameraOpen]);
+  }, [mode]);
 
-  function handleFileInputChange(event) {
-    const file = event.target.files?.[0] || null;
-    event.target.value = '';
-    if (file && typeof onFileSelected === 'function') {
-      onFileSelected(file);
+  useEffect(() => () => {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = '';
     }
-    setMenuOpen(false);
+  }, []);
+
+  function revokePreviewUrl() {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = '';
+    }
   }
 
-  function openPhotoMenu() {
-    if (disabled) {
-      return;
-    }
+  function openComposer() {
+    if (disabled) return;
+    setComposerOpen(true);
+    setMode('options');
+    setCameraError('');
+    setCameraReady(false);
+  }
 
-    const coarsePointer = typeof window !== 'undefined'
-      ? window.matchMedia?.('(pointer: coarse)')?.matches
-      : false;
-    const narrowViewport = typeof window !== 'undefined'
-      ? window.matchMedia?.('(max-width: 640px)')?.matches
-      : false;
-
-    setMobileMenu(Boolean(coarsePointer || narrowViewport));
-    setMenuOpen(true);
+  function closeComposer() {
+    stopCameraStream(streamRef.current);
+    streamRef.current = null;
+    revokePreviewUrl();
+    setComposerOpen(false);
+    setMode('options');
+    setPendingFile(null);
+    setPendingPreviewUrl('');
+    setFocus(DEFAULT_FOCUS);
+    setCameraError('');
+    setCameraReady(false);
   }
 
   function choosePhoto() {
-    setMenuOpen(false);
     libraryInputRef.current?.click();
   }
 
   function takePhoto() {
-    setMenuOpen(false);
-    setCameraOpen(true);
+    setMode('camera');
   }
 
-  function removePhoto() {
-    setMenuOpen(false);
-    onRemovePhoto?.();
+  function handleFileInputChange(event) {
+    const file = event.target.files?.[0] || null;
+    event.target.value = '';
+    if (!file) return;
+    prepareFocusPreview(file);
+  }
+
+  function prepareFocusPreview(file) {
+    revokePreviewUrl();
+    const previewUrl = URL.createObjectURL(file);
+    previewUrlRef.current = previewUrl;
+    stopCameraStream(streamRef.current);
+    streamRef.current = null;
+    setPendingFile(file);
+    setPendingPreviewUrl(previewUrl);
+    setFocus(DEFAULT_FOCUS);
+    setMode('focus');
   }
 
   async function captureCameraPhoto() {
@@ -143,98 +172,106 @@ export default function EditableAvatar({
       return;
     }
 
-    const file = new File([blob], 'profile-camera-photo.webp', { type: 'image/webp' });
-    setCameraOpen(false);
-    onFileSelected?.(file);
+    prepareFocusPreview(new File([blob], 'profile-camera-photo.webp', { type: 'image/webp' }));
   }
 
-  const baseMenuItems = mobileMenu
-    ? [
-        { key: 'camera', label: 'Take photo', icon: CameraIcon, onSelect: takePhoto },
-        { key: 'library', label: 'Choose photo', icon: appIcons.profile.image, onSelect: choosePhoto },
-      ]
-    : [
-        { key: 'library', label: 'Choose photo', icon: appIcons.profile.image, onSelect: choosePhoto },
-        { key: 'camera', label: 'Take photo', icon: CameraIcon, onSelect: takePhoto },
-      ];
+  function handleAvatarSelect(option) {
+    if (!option?.src || disabled) return;
+    onAvatarSelected?.(option.src);
+    closeComposer();
+  }
 
-  const menuItems = typeof onRemovePhoto === 'function'
-    ? [
-        ...baseMenuItems,
-        {
-          key: 'remove',
-          label: 'Remove photo',
-          icon: appIcons.actions.delete,
-          tone: 'danger',
-          disabled: !imageSrc,
-          onSelect: removePhoto,
-        },
-      ]
-    : baseMenuItems;
+  function saveFocusedPhoto() {
+    if (!pendingFile) return;
+    onFileSelected?.(pendingFile, { focusX: focus.x, focusY: focus.y });
+    closeComposer();
+  }
 
   return (
     <div className={styles.avatarEditor}>
-      <ActionMenu
-        open={menuOpen}
-        onOpenChange={setMenuOpen}
-        items={menuItems}
-        panelWidth={188}
-        align="center"
-        triggerTitle="Edit profile photo"
+      <button
+        type="button"
+        className={styles.avatarTrigger}
+        onClick={openComposer}
         disabled={disabled}
-        renderTrigger={({ open, title }) => (
-          <button
-            type="button"
-            className={styles.avatarTrigger}
-            data-open={open ? 'true' : 'false'}
-            onClick={openPhotoMenu}
-            disabled={disabled}
-            title={title}
-            aria-label={title}
-            aria-haspopup="menu"
-            aria-expanded={open ? 'true' : 'false'}
-          >
-            <UserAvatar
-              imageSrc={imageSrc}
-              fallbackGender={fallbackGender}
-              label={label}
-              className={styles.avatarFrame}
-              iconSize={46}
-            />
-          </button>
-        )}
-      />
-
-      <DialogOverlay
-        open={cameraOpen}
-        onClose={() => setCameraOpen(false)}
-        className={styles.cameraOverlayRoot}
-        panelClassName={styles.cameraPanel}
-        ariaLabel="Take profile photo"
-        closeOnBackdrop
-        closeOnEscape
-        lockBodyScroll
-        trapFocus
+        title="Edit profile picture"
+        aria-label="Edit profile picture"
       >
-        <div className={styles.cameraHeader}>
-          <h3 className={styles.cameraTitle}>Take photo</h3>
-        </div>
-        <div className={styles.cameraPreviewWrap}>
-          {cameraError ? (
-            <div className={styles.cameraError}>{cameraError}</div>
-          ) : (
-            <video ref={videoRef} className={styles.cameraPreview} playsInline muted />
-          )}
-        </div>
-        <div className={styles.cameraActions}>
-          <Button variant="ghost" compact onClick={() => setCameraOpen(false)}>Cancel</Button>
-          {cameraError ? (
-            <Button variant="secondary" compact onClick={choosePhoto}>Choose photo</Button>
-          ) : (
-            <Button compact onClick={captureCameraPhoto} disabled={!cameraReady}>Capture</Button>
-          )}
-        </div>
-      </DialogOverlay>
+        <UserAvatar
+          imageSrc={imageSrc}
+          fallbackGender={fallbackGender}
+          label={label}
+          className={styles.avatarFrame}
+          iconSize={46}
+        />
+      </button>
+
+      <BottomComposer
+        open={composerOpen}
+        onClose={closeComposer}
+        title="Profile Picture"
+        subtitle="Choose an avatar or add a photo for your profile."
+        width="460px"
+        variant="config"
+        surface="card"
+        showCloseButton={false}
+        dismissOnBackdrop
+        headerAlign="center"
+        zIndex={1320}
+        initialFocusTarget="container"
+      >
+        {mode === 'camera' ? (
+          <CameraPanel
+            videoRef={videoRef}
+            cameraReady={cameraReady}
+            cameraError={cameraError}
+            onCancel={() => setMode('options')}
+            onChoosePhoto={choosePhoto}
+            onCapture={captureCameraPhoto}
+          />
+        ) : mode === 'focus' ? (
+          <FocusPanel
+            previewUrl={pendingPreviewUrl}
+            focus={focus}
+            onFocusChange={setFocus}
+            onCancel={() => {
+              revokePreviewUrl();
+              setPendingFile(null);
+              setPendingPreviewUrl('');
+              setFocus(DEFAULT_FOCUS);
+              setMode('options');
+            }}
+            onSave={saveFocusedPhoto}
+          />
+        ) : (
+          <div className={styles.picturePanel}>
+            <div className={styles.sourceGrid} aria-label="Profile picture sources">
+              <PictureSourceButton icon={CameraIcon} label="Take Photo" onClick={takePhoto} disabled={disabled} />
+              <PictureSourceButton icon={ImageIcon} label="Choose Image" onClick={choosePhoto} disabled={disabled} />
+            </div>
+
+            <div className={styles.avatarSection}>
+              <div className={styles.avatarSectionTitle}>fitmacros Avatars</div>
+              <div className={styles.avatarGrid} role="list">
+                {PROFILE_AVATAR_OPTIONS.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    className={styles.avatarOption}
+                    onClick={() => handleAvatarSelect(option)}
+                    disabled={disabled}
+                    aria-label={`Use ${option.label}`}
+                    title={option.label}
+                    role="listitem"
+                  >
+                    <img src={option.src} alt="" className={styles.avatarOptionImage} loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </BottomComposer>
 
       <input
         ref={libraryInputRef}
@@ -253,6 +290,76 @@ export default function EditableAvatar({
         onChange={handleFileInputChange}
         disabled={disabled}
       />
+    </div>
+  );
+}
+
+function PictureSourceButton({ icon: Icon, label, onClick, disabled }) {
+  return (
+    <button type="button" className={styles.sourceButton} onClick={onClick} disabled={disabled}>
+      <span className={styles.sourceIcon} aria-hidden="true">
+        <Icon size={26} strokeWidth={2.15} />
+      </span>
+      <span className={styles.sourceLabel}>{label}</span>
+    </button>
+  );
+}
+
+function CameraPanel({ videoRef, cameraReady, cameraError, onCancel, onChoosePhoto, onCapture }) {
+  return (
+    <div className={styles.cameraPanelComposer}>
+      <div className={styles.cameraPreviewWrap}>
+        {cameraError ? (
+          <div className={styles.cameraError}>{cameraError}</div>
+        ) : (
+          <video ref={videoRef} className={styles.cameraPreview} playsInline muted />
+        )}
+      </div>
+      <div className={styles.cameraActions}>
+        <Button variant="ghost" compact onClick={onCancel}>Cancel</Button>
+        {cameraError ? (
+          <Button variant="secondary" compact onClick={onChoosePhoto}>Choose Photo</Button>
+        ) : (
+          <Button compact onClick={onCapture} disabled={!cameraReady}>Capture</Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function FocusPanel({ previewUrl, focus, onFocusChange, onCancel, onSave }) {
+  const objectPosition = `${focus.x}% ${focus.y}%`;
+  return (
+    <div className={styles.focusPanel}>
+      <div className={styles.focusPreviewShell}>
+        <img src={previewUrl} alt="" className={styles.focusPreviewImage} style={{ objectPosition }} />
+      </div>
+      <div className={styles.focusControls}>
+        <RangeSlider
+          label="Horizontal Focus"
+          min={0}
+          max={100}
+          step={1}
+          value={focus.x}
+          onChange={(value) => onFocusChange((current) => ({ ...current, x: value }))}
+          suffix="%"
+          density="compact"
+        />
+        <RangeSlider
+          label="Vertical Focus"
+          min={0}
+          max={100}
+          step={1}
+          value={focus.y}
+          onChange={(value) => onFocusChange((current) => ({ ...current, y: value }))}
+          suffix="%"
+          density="compact"
+        />
+      </div>
+      <div className={styles.focusActions}>
+        <Button variant="ghost" compact onClick={onCancel}>Cancel</Button>
+        <Button compact onClick={onSave}>Save Photo</Button>
+      </div>
     </div>
   );
 }

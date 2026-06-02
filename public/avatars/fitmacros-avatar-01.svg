@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="avatar-title-1">
+  <title id="avatar-title-1">fitmacros avatar 1</title>
+  <defs>
+    <radialGradient id="bg-1" cx="50%" cy="0%" r="90%">
+      <stop offset="0" stop-color="#00D1FF" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#0F172A"/>
+    </radialGradient>
+    <linearGradient id="mark-1" x1="52" y1="0" x2="204" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6BFF72"/>
+      <stop offset="0.52" stop-color="#00D1FF"/>
+      <stop offset="1" stop-color="#007AFF"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="72" fill="url(#bg-1)"/>
+  <g fill="url(#mark-1)">
+    <rect x="52" y="78" width="152" height="22" rx="11"/>
+    <rect x="52" y="120" width="128" height="22" rx="11"/>
+    <rect x="52" y="162" width="58" height="22" rx="11"/>
+  </g>
+</svg>

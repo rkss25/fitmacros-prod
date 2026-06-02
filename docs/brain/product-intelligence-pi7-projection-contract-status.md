@@ -233,3 +233,23 @@ This pass corrected remaining gaps found after manual report and macro review.
 - No simulator path rewrite was performed.
 - Sustainable and Adaptive retain the approved target-seeking roles.
 - No Firebase schema, auth, billing, ads, analytics, onboarding, food logging, routing, or persistence behavior changed.
+
+
+## Brand/Profile cleanup and report sheet anchoring — 2026-06-02
+
+This follow-up stayed outside simulator math and focused on user-facing polish found during validation.
+
+### Implemented
+
+- Projection report and PDF section headings now use title case for main sections such as Projection Report, Projection Inputs, Path Comparison, Coach View, and Weekly Path.
+- The PDF header now uses an inline fitmacros logo mark plus lowercase `fitmacros` instead of uppercase simulator branding.
+- The browser favicon now uses a dark-background version of the approved fitmacros mark for better tab visibility.
+- The Projection report sheet now uses fixed-bottom anchoring while height changes during drag, aligning the behavior with shared BottomComposer expectations.
+- History date-level dropdown cards use the shared subtle surface instead of the darker local background.
+- Profile picture editing now opens a shared BottomComposer with Take Photo, Choose Image, and 10 self-hosted fitmacros avatars.
+- Selected/captured photos can be focus-adjusted before saving through the profile image optimizer square crop.
+
+### Not changed
+
+- No simulator logic or target-seeking behavior was changed.
+- No Firebase rules, billing, ads, analytics, onboarding, food logging, routing, or full PWA implementation was changed.

@@ -17,6 +17,7 @@ export default function ProfileOverviewPanel({
   isBusy = false,
   onEditWorkspace,
   onPhotoFileSelected,
+  onAvatarSelected,
   onRemovePhoto,
 }) {
   const resolvedName = displayName || 'Your profile';
@@ -46,6 +47,7 @@ export default function ProfileOverviewPanel({
           uploading={photoUploading}
           disabled={photoUploading}
           onFileSelected={onPhotoFileSelected}
+          onAvatarSelected={onAvatarSelected}
           onRemovePhoto={onRemovePhoto}
         />
 

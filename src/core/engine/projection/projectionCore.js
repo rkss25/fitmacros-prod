@@ -995,7 +995,7 @@ function buildEngineProjectionMethodologyItems({
       body: `The path starts at ${referenceMetrics?.currentWeightKg ?? '—'} kg and compares it with a ${referenceMetrics?.targetWeightKg ?? '—'} kg target. The profile gives the model an estimated ${tdee || '—'} kcal TDEE before activity-bias and adaptation adjustments.`,
     },
     {
-      title: 'Path comparison',
+      title: 'Path Comparison',
       body: `${getPathComparisonCoachRead(metrics?.pathComparison || [])} Baseline keeps the entered calories and macros fixed while body weight and TDEE still adapt, Sustainable uses a safer target-focused adjustment, and Adaptive recalculates weekly intake to get as close as practical within the selected horizon.`,
     },
     {

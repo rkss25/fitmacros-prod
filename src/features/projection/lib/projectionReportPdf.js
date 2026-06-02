@@ -69,13 +69,16 @@ export function exportProjectionReportToPdf({
             gap: 6px;
             padding: 0 0 10px;
           }
-          .eyebrow {
-            font-size: 10px;
-            letter-spacing: .08em;
-            text-transform: uppercase;
-            color: #374151;
-            font-weight: 700;
+          .brand-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #111827;
+            font-size: 13px;
+            line-height: 1;
+            font-weight: 800;
           }
+          .brand-mark { width: 22px; height: 22px; display: block; }
           .title { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
           .subtitle { color: #374151; max-width: 78ch; }
           .meta { color: #374151; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -148,8 +151,24 @@ export function exportProjectionReportToPdf({
       <body>
         <div class="page">
           <div class="header">
-            <div class="eyebrow">fitmacros simulator</div>
-            <div class="title">Projection report</div>
+            <div class="brand-row">
+              <svg class="brand-mark" viewBox="0 0 256 256" role="img" aria-label="fitmacros">
+                <defs>
+                  <linearGradient id="pdf-fitmacros-mark" x1="40" y1="0" x2="218" y2="0" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#6BFF72"/>
+                    <stop offset="0.5" stop-color="#00D1FF"/>
+                    <stop offset="1" stop-color="#007AFF"/>
+                  </linearGradient>
+                </defs>
+                <g fill="url(#pdf-fitmacros-mark)">
+                  <rect x="40" y="56" width="176" height="30" rx="15"/>
+                  <rect x="40" y="113" width="150" height="30" rx="15"/>
+                  <rect x="40" y="170" width="72" height="30" rx="15"/>
+                </g>
+              </svg>
+              <span>fitmacros</span>
+            </div>
+            <div class="title">Projection Report</div>
             <div class="subtitle">Expected weight path based on the selected target, adaptive weekly intake, macro setup, and execution assumptions.</div>
             <div class="meta">
               <span>${escapeHtml(documentModel.planLabel)}</span>
@@ -173,7 +192,7 @@ export function exportProjectionReportToPdf({
           })}
 
           ${renderSection({
-            title: 'Coach view',
+            title: 'Coach View',
             description: 'The main takeaways from this setup.',
             items: documentModel.coachInsights.map((item) => ({ title: item.title, body: item.body, tone: item.tone })),
           })}
@@ -194,21 +213,21 @@ export function exportProjectionReportToPdf({
             </div>
             <div class="list">
               <div class="item">
-                <div class="item-title">Plateau watch — ${escapeHtml(documentModel.feasibility.plateau.label)}</div>
+                <div class="item-title">Plateau Watch — ${escapeHtml(documentModel.feasibility.plateau.label)}</div>
                 ${(documentModel.feasibility.plateau.reasons.length
                   ? documentModel.feasibility.plateau.reasons
                   : ['No major plateau signal stands out yet.']
                 ).map((reason) => `<p>${escapeHtml(reason)}</p>`).join('')}
               </div>
               ${documentModel.feasibility.targetDatePlan
-                ? `<div class="item"><div class="item-title">Target date — ${escapeHtml(documentModel.feasibility.targetDatePlan.realismLabel)}</div><p>${escapeHtml(documentModel.feasibility.targetDatePlan.detail)}</p></div>`
+                ? `<div class="item"><div class="item-title">Target Date — ${escapeHtml(documentModel.feasibility.targetDatePlan.realismLabel)}</div><p>${escapeHtml(documentModel.feasibility.targetDatePlan.detail)}</p></div>`
                 : ''}
             </div>
           </div>
 
           <div class="section">
             <div>
-              <div class="section-title">Weekly path</div>
+              <div class="section-title">Weekly Path</div>
               <div class="section-desc">Checkpoint view of the adaptive projected trend across the selected timeline.</div>
             </div>
             <table>
@@ -428,7 +447,7 @@ function renderPathComparisonSection(documentModel = {}) {
   return `
     <div class="section">
       <div>
-        <div class="section-title">Path comparison</div>
+        <div class="section-title">Path Comparison</div>
         <div class="section-desc">Baseline, Sustainable, and Adaptive compared with the same target reference.</div>
       </div>
       ${documentModel.pathComparisonRead ? `<div class="item path-read"><p>${escapeHtml(documentModel.pathComparisonRead)}</p></div>` : ''}
@@ -486,7 +505,7 @@ function renderReferenceSection({ scenario, referenceMetrics, macroPlan, documen
   return `
     <div class="section">
       <div>
-        <div class="section-title">Projection inputs</div>
+        <div class="section-title">Projection Inputs</div>
         <div class="section-desc">Quick reference for the values used to calculate this projection.</div>
       </div>
       <div class="reference-grid">
