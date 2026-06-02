@@ -11,6 +11,7 @@ import {
   buildEngineProjectionSimulationOutput,
   buildEngineProjectionDeterministicPayload,
   buildEngineProjectionScenarioBundle,
+  buildEngineProjectionAdaptiveMacroTargets,
   getEngineProjectionDirectionalBiasShift,
   runEngineProjectionScenarioTrack,
   buildEngineProjectionMacroAdjustmentSummary,
@@ -278,6 +279,45 @@ describe('engine projection deterministic setup', () => {
         realismLabel: 'Realistic',
       })
     ).toContain('target date looks workable');
+  });
+
+
+
+
+  it('allocates adaptive macros by protecting protein and fat before carbs', () => {
+    const macros = buildEngineProjectionAdaptiveMacroTargets({
+      adaptiveIntake: 1706,
+      macroPlan: {
+        proteinG: 154,
+        carbsG: 277,
+        fatG: 49,
+        macroCalories: 2165,
+      },
+    });
+
+    expect(macros).toMatchObject({
+      proteinG: 154,
+      fatG: 49,
+      carbsG: 162,
+      constrained: false,
+    });
+  });
+
+  it('does not silently reduce protected protein when adaptive calories are too low', () => {
+    const macros = buildEngineProjectionAdaptiveMacroTargets({
+      adaptiveIntake: 900,
+      macroPlan: {
+        proteinG: 180,
+        carbsG: 120,
+        fatG: 45,
+      },
+    });
+
+    expect(macros.proteinG).toBe(180);
+    expect(macros.fatG).toBe(45);
+    expect(macros.carbsG).toBe(0);
+    expect(macros.constrained).toBe(true);
+    expect(macros.caloriesShortfall).toBeGreaterThan(0);
   });
 
 
@@ -854,6 +894,55 @@ describe('engine projection deterministic setup', () => {
     expect(getEngineProjectionDirectionalBiasShift('gain', 'worst')).toBe(-6);
   });
 
+
+
+
+
+  it('keeps baseline intake fixed while body weight and TDEE adapt during a cut', () => {
+    const track = runEngineProjectionScenarioTrack({
+      currentWeightKg: 90,
+      targetWeightKg: 80,
+      goal: 'cut',
+      calories: 1900,
+      consistency: 1,
+      calorieBias: 0,
+      activityBias: 0,
+      proteinAdherence: 1,
+      proteinBias: 0,
+      recoveryQuality: 0.7,
+      horizonWeeks: 12,
+      baseTdee: 2600,
+      macroPlan: { proteinAdequacyScore: 1, proteinG: 180, fatG: 60 },
+      pathMode: 'baseline',
+    });
+
+    expect(new Set(track.points.map((point) => point.adaptiveIntake))).toEqual(new Set([1900]));
+    expect(track.points.at(-1).tdee).toBeLessThan(track.points[0].tdee);
+    expect(Math.abs(track.points.at(-1).dailyBalance)).toBeLessThan(Math.abs(track.points[1].dailyBalance));
+  });
+
+  it('keeps baseline intake fixed while body weight and TDEE adapt during a gain', () => {
+    const track = runEngineProjectionScenarioTrack({
+      currentWeightKg: 63,
+      targetWeightKg: 70,
+      goal: 'gain',
+      calories: 2850,
+      consistency: 1,
+      calorieBias: 0,
+      activityBias: 0,
+      proteinAdherence: 1,
+      proteinBias: 0,
+      recoveryQuality: 0.7,
+      horizonWeeks: 12,
+      baseTdee: 2350,
+      macroPlan: { proteinAdequacyScore: 1, proteinG: 126, fatG: 57 },
+      pathMode: 'baseline',
+    });
+
+    expect(new Set(track.points.map((point) => point.adaptiveIntake))).toEqual(new Set([2850]));
+    expect(track.points.at(-1).tdee).toBeGreaterThan(track.points[0].tdee);
+    expect(track.points.at(-1).dailyBalance).toBeLessThan(track.points[1].dailyBalance);
+  });
 
 
   it('builds deterministic projection scenario bundles in engine', () => {

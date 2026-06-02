@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { formatDisplayDate } from '../../../lib/utils/date';
 import {
@@ -15,8 +15,9 @@ import ProjectionChartCard from './ProjectionChartCard';
 import ProjectionReportPdfButton from './ProjectionReportPdfButton';
 import styles from './ProjectionDetailedReportOverlay.module.css';
 
-const REPORT_DRAG_CLOSE_DISTANCE_PX = 110;
-const REPORT_DRAG_CLOSE_VELOCITY_PX_PER_MS = 0.7;
+const REPORT_DRAG_CLOSE_DISTANCE_PX = 132;
+const REPORT_DRAG_CLOSE_VELOCITY_PX_PER_MS = 0.72;
+const REPORT_DRAG_HANDLE_RESIZE_STEP_PX = 1;
 
 export default function ProjectionDetailedReportOverlay({
   onClose,
@@ -36,7 +37,8 @@ export default function ProjectionDetailedReportOverlay({
   const dragStateRef = useRef(null);
   const contentScrollRef = useRef(null);
   const weeklyScrollRef = useRef(null);
-  const [dragOffset, setDragOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [sheetHeight, setSheetHeight] = useState(null);
   const [canScrollContentDown, setCanScrollContentDown] = useState(false);
   const [weeklyScrollState, setWeeklyScrollState] = useState({ canScrollLeft: false, canScrollRight: false });
   const {
@@ -57,19 +59,46 @@ export default function ProjectionDetailedReportOverlay({
     sensitivities,
   });
 
+  useLayoutEffect(() => {
+    if (typeof window === 'undefined') {
+      return undefined;
+    }
+
+    function syncReportSheetHeight() {
+      const geometry = getReportSheetGeometry();
+      setSheetHeight((currentHeight) => clampReportSheetHeight(currentHeight || geometry.defaultHeight, geometry));
+    }
+
+    syncReportSheetHeight();
+    window.addEventListener('resize', syncReportSheetHeight);
+
+    return () => {
+      dragStateRef.current = null;
+      setDragging(false);
+      window.removeEventListener('resize', syncReportSheetHeight);
+    };
+  }, []);
+
   function handleDragStart(event) {
     if (!onClose || (event.pointerType === 'mouse' && event.button !== 0)) {
       return;
     }
 
     event.preventDefault();
+    const geometry = getReportSheetGeometry();
+    const startingHeight = clampReportSheetHeight(sheetHeight || geometry.defaultHeight, geometry);
+
     dragStateRef.current = {
       pointerId: event.pointerId,
       startY: event.clientY,
       lastY: event.clientY,
       lastTime: typeof performance !== 'undefined' ? performance.now() : Date.now(),
       velocity: 0,
+      startHeight: startingHeight,
+      currentHeight: startingHeight,
     };
+    setDragging(true);
+    setSheetHeight(startingHeight);
     event.currentTarget.setPointerCapture?.(event.pointerId);
   }
 
@@ -79,13 +108,21 @@ export default function ProjectionDetailedReportOverlay({
       return;
     }
 
+    event.preventDefault();
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const elapsed = Math.max(1, now - dragState.lastTime);
-    const distance = Math.max(0, event.clientY - dragState.startY);
+    const signedDeltaY = event.clientY - dragState.startY;
+    const geometry = getReportSheetGeometry();
+    const nextHeight = clampReportSheetHeight(
+      dragState.startHeight - signedDeltaY * REPORT_DRAG_HANDLE_RESIZE_STEP_PX,
+      geometry
+    );
+
     dragState.velocity = (event.clientY - dragState.lastY) / elapsed;
+    dragState.currentHeight = nextHeight;
     dragState.lastY = event.clientY;
     dragState.lastTime = now;
-    setDragOffset(Math.min(distance, 180));
+    setSheetHeight(nextHeight);
   }
 
   function handleDragEnd(event) {
@@ -96,15 +133,18 @@ export default function ProjectionDetailedReportOverlay({
 
     const finalY = Number.isFinite(event.clientY) ? event.clientY : dragState.lastY;
     const distance = finalY - dragState.startY;
-    dragStateRef.current = null;
-    setDragOffset(0);
-
-    if (
+    const shouldClose =
       distance >= REPORT_DRAG_CLOSE_DISTANCE_PX ||
-      (distance > 44 && dragState.velocity >= REPORT_DRAG_CLOSE_VELOCITY_PX_PER_MS)
-    ) {
+      (distance > 48 && dragState.velocity >= REPORT_DRAG_CLOSE_VELOCITY_PX_PER_MS);
+    dragStateRef.current = null;
+    setDragging(false);
+
+    if (shouldClose) {
       onClose?.();
+      return;
     }
+
+    setSheetHeight(getReportSheetGeometry().defaultHeight);
   }
 
   function handleDragCancel(event) {
@@ -114,7 +154,8 @@ export default function ProjectionDetailedReportOverlay({
     }
 
     dragStateRef.current = null;
-    setDragOffset(0);
+    setDragging(false);
+    setSheetHeight(getReportSheetGeometry().defaultHeight);
   }
 
   function scrollWeeklyPath(direction) {
@@ -237,7 +278,8 @@ export default function ProjectionDetailedReportOverlay({
     }),
   }));
 
-  const dragHandleStyle = dragOffset ? { transform: `translateY(${Math.min(dragOffset, 72)}px)` } : undefined;
+  const reportGeometry = getReportSheetGeometry();
+  const resolvedSheetHeight = sheetHeight || reportGeometry.defaultHeight;
 
   return (
     <DialogOverlay
@@ -253,12 +295,19 @@ export default function ProjectionDetailedReportOverlay({
       lockBodyScroll
       scrollable
     >
-      <Card className={styles.overlayCard} padding="0">
+      <Card
+        className={[styles.overlayCard, dragging ? styles.overlayCardDragging : ''].filter(Boolean).join(' ')}
+        padding="0"
+        style={{
+          '--projection-report-sheet-height': `${resolvedSheetHeight}px`,
+          '--projection-report-sheet-min-height': `${reportGeometry.min}px`,
+          '--projection-report-sheet-max-height': `${reportGeometry.max}px`,
+        }}
+      >
         <div className={styles.dragHandleWrap}
           data-testid="projection-report-drag-handle"
           role="presentation"
-          style={dragHandleStyle}
-          data-dragging={dragOffset > 0 ? 'true' : 'false'}
+          data-dragging={dragging ? 'true' : 'false'}
           onPointerDown={handleDragStart}
           onPointerMove={handleDragMove}
           onPointerUp={handleDragEnd}
@@ -566,6 +615,32 @@ function formatGoalLabel(goal) {
   return 'Maintain Weight';
 }
 
+
+function getReportSheetGeometry() {
+  const viewportHeight = getReportViewportHeight();
+  const targetDefaultHeight = Math.round(Math.min(viewportHeight * 0.86, 860));
+  const bottomOffset = Math.max(14, Math.round(viewportHeight * 0.015));
+  const topLimit = Math.max(14, Math.round(viewportHeight * 0.03));
+  const maxHeight = Math.max(360, viewportHeight - bottomOffset - topLimit);
+  const minHeight = Math.min(
+    Math.max(320, Math.round(viewportHeight * 0.46)),
+    Math.max(320, maxHeight - 80)
+  );
+  const defaultHeight = clampReportSheetHeight(targetDefaultHeight, { min: minHeight, max: maxHeight });
+  return { min: minHeight, max: maxHeight, defaultHeight };
+}
+
+function clampReportSheetHeight(height, bounds) {
+  return Math.min(bounds.max, Math.max(bounds.min, Math.round(height)));
+}
+
+function getReportViewportHeight() {
+  if (typeof window === 'undefined') {
+    return 720;
+  }
+  return Math.round(window.innerHeight || window.visualViewport?.height || 720);
+}
+
 function formatNumber(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return '—';
@@ -593,7 +668,8 @@ function formatMacroTargets(macros = {}) {
   const carbs = Number(macros?.carbsG);
   const fat = Number(macros?.fatG);
   if (![protein, carbs, fat].every(Number.isFinite)) return '—';
-  return `${Math.round(protein)}g P / ${Math.round(carbs)}g C / ${Math.round(fat)}g F`;
+  const suffix = macros?.constrained ? ' (constrained)' : '';
+  return `${Math.round(protein)}g P / ${Math.round(carbs)}g C / ${Math.round(fat)}g F${suffix}`;
 }
 
 function formatRecovery(value) {

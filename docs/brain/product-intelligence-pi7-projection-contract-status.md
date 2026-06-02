@@ -211,3 +211,25 @@ A fourth focused follow-up corrected remaining report/PDF semantic drift without
 - The influence model remains Execution, Calorie Bias, Activity Bias, Protein Bias, and Recovery Quality.
 - Adaptive macro targets are derived deterministically from the active macro split and the adaptive intake value for the relevant average/week.
 - No Firebase persistence, onboarding, food logging, billing, ads, analytics, or routing behavior changed.
+
+
+## Follow-up P0 trust correction — 2026-06-02
+
+This pass corrected remaining gaps found after manual report and macro review.
+
+### Implemented
+
+- Adaptive macro targets now use the fitmacros allocation order: protein first, fat second, carbs last.
+- Protein is no longer reduced merely because adaptive calories decrease.
+- Fat is protected at the user target or the product minimum, then remaining calories are assigned to carbs.
+- If adaptive calories cannot support protected protein and fat, the macro result is marked constrained instead of silently lowering protein.
+- Baseline is now documented and tested as fixed entered calories/macros with dynamic body-weight and TDEE response, not target-seeking correction.
+- Projection report drag behavior now follows the shared composer pattern by resizing the sheet while dragging and snapping back below threshold.
+- More menu Accent selection remains scrollable/draggable while allowing normal laptop clicks to select colors.
+- The profile avatar edit ring uses the shared avatar editor styling with a lighter accent ring.
+
+### Not changed
+
+- No simulator path rewrite was performed.
+- Sustainable and Adaptive retain the approved target-seeking roles.
+- No Firebase schema, auth, billing, ads, analytics, onboarding, food logging, routing, or persistence behavior changed.

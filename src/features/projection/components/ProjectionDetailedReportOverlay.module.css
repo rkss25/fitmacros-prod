@@ -25,8 +25,13 @@
 .overlayCard {
   position: relative;
   width: min(var(--content-max-width), calc(100vw - max(28px, calc(var(--safe-area-left) + var(--safe-area-right) + 28px))));
-  max-height: min(86dvh, 860px);
-  min-height: min(72dvh, 720px);
+  height: clamp(
+    var(--projection-report-sheet-min-height, 320px),
+    var(--projection-report-sheet-height, min(86dvh, 860px)),
+    var(--projection-report-sheet-max-height, 860px)
+  );
+  max-height: var(--projection-report-sheet-max-height, min(86dvh, 860px));
+  min-height: min(var(--projection-report-sheet-min-height, 320px), var(--projection-report-sheet-max-height, 860px));
   margin: 0 auto;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -35,6 +40,7 @@
   border-radius: var(--radius-lg);
   background: var(--surface-elevated-solid, var(--surface-elevated));
   box-shadow: var(--shadow-md);
+  transition: height 120ms ease;
 }
 
 @media (max-width: 640px) {
@@ -45,8 +51,6 @@
 
   .overlayCard {
     width: calc(100vw - max(24px, calc(var(--safe-area-left) + var(--safe-area-right) + 24px)));
-    max-height: calc(100dvh - max(96px, calc(var(--safe-area-top) + var(--safe-area-bottom) + 96px)));
-    min-height: min(70dvh, 680px);
     border-radius: var(--radius-lg);
   }
 }
@@ -61,6 +65,10 @@
   transition: transform 180ms ease;
   will-change: transform;
   -webkit-tap-highlight-color: transparent;
+}
+
+.overlayCardDragging {
+  transition: none;
 }
 
 .dragHandleWrap[data-dragging='true'] {

@@ -123,46 +123,44 @@ function formatRecoveryQuality(value) {
 export function buildEngineProjectionAdaptiveMacroTargets({ adaptiveIntake, macroPlan = {} } = {}) {
   const intake = Number(adaptiveIntake);
   if (!Number.isFinite(intake) || intake <= 0) {
-    return { proteinG: null, carbsG: null, fatG: null };
+    return { proteinG: null, carbsG: null, fatG: null, constrained: false };
   }
 
-  const proteinPct = Number(macroPlan?.proteinPct);
-  const carbsPct = Number(macroPlan?.carbsPct);
-  const fatPct = Number(macroPlan?.fatPct);
-  const percentTotal = [proteinPct, carbsPct, fatPct]
-    .filter((value) => Number.isFinite(value) && value > 0)
-    .reduce((total, value) => total + value, 0);
+  const proteinTarget = Number(macroPlan?.proteinG);
+  const fatTarget = Number(macroPlan?.fatG);
+  const protectedProteinG = Number.isFinite(proteinTarget) && proteinTarget > 0
+    ? round(proteinTarget, 0)
+    : null;
+  const protectedFatG = Number.isFinite(fatTarget) && fatTarget > 0
+    ? round(Math.max(fatTarget, FAT_MIN_ABSOLUTE_G), 0)
+    : FAT_MIN_ABSOLUTE_G;
 
-  const macroCalories = Number(macroPlan?.macroCalories);
-  const proteinCalories = Number(macroPlan?.proteinG) * 4;
-  const carbsCalories = Number(macroPlan?.carbsG) * 4;
-  const fatCalories = Number(macroPlan?.fatG) * 9;
-  const calorieTotal = Number.isFinite(macroCalories) && macroCalories > 0
-    ? macroCalories
-    : [proteinCalories, carbsCalories, fatCalories]
-      .filter((value) => Number.isFinite(value) && value > 0)
-      .reduce((total, value) => total + value, 0);
+  if (!Number.isFinite(protectedProteinG) || protectedProteinG <= 0) {
+    const fallbackFatCalories = protectedFatG * 9;
+    const fallbackCarbs = Math.max(0, round((intake - fallbackFatCalories) / 4, 0));
+    return {
+      proteinG: null,
+      carbsG: fallbackCarbs,
+      fatG: protectedFatG,
+      constrained: intake < fallbackFatCalories,
+      caloriesShortfall: Math.max(0, round(fallbackFatCalories - intake, 0)),
+    };
+  }
 
-  const proteinRatio = percentTotal > 0
-    ? proteinPct / percentTotal
-    : calorieTotal > 0
-      ? proteinCalories / calorieTotal
-      : 0;
-  const carbsRatio = percentTotal > 0
-    ? carbsPct / percentTotal
-    : calorieTotal > 0
-      ? carbsCalories / calorieTotal
-      : 0;
-  const fatRatio = percentTotal > 0
-    ? fatPct / percentTotal
-    : calorieTotal > 0
-      ? fatCalories / calorieTotal
-      : 0;
+  const protectedProteinCalories = protectedProteinG * 4;
+  const protectedFatCalories = protectedFatG * 9;
+  const protectedFloorCalories = protectedProteinCalories + protectedFatCalories;
+  const remainingCalories = intake - protectedFloorCalories;
+  const carbsG = Math.max(0, round(remainingCalories / 4, 0));
+  const totalMacroCalories = protectedFloorCalories + carbsG * 4;
 
   return {
-    proteinG: Number.isFinite(proteinRatio) && proteinRatio > 0 ? round((intake * proteinRatio) / 4, 0) : null,
-    carbsG: Number.isFinite(carbsRatio) && carbsRatio > 0 ? round((intake * carbsRatio) / 4, 0) : null,
-    fatG: Number.isFinite(fatRatio) && fatRatio > 0 ? round((intake * fatRatio) / 9, 0) : null,
+    proteinG: protectedProteinG,
+    carbsG,
+    fatG: protectedFatG,
+    constrained: remainingCalories < 0,
+    caloriesShortfall: Math.max(0, round(protectedFloorCalories - intake, 0)),
+    totalMacroCalories: round(totalMacroCalories, 0),
   };
 }
 
@@ -171,7 +169,8 @@ function formatAdaptiveMacroTargets(macros = {}) {
   const carbs = Number(macros?.carbsG);
   const fat = Number(macros?.fatG);
   if (![protein, carbs, fat].every(Number.isFinite)) return '—';
-  return `${Math.round(protein)}g protein / ${Math.round(carbs)}g carbs / ${Math.round(fat)}g fat`;
+  const suffix = macros?.constrained ? ' (constrained)' : '';
+  return `${Math.round(protein)}g protein / ${Math.round(carbs)}g carbs / ${Math.round(fat)}g fat${suffix}`;
 }
 
 function getPathDefinition(pathId) {
@@ -997,7 +996,7 @@ function buildEngineProjectionMethodologyItems({
     },
     {
       title: 'Path comparison',
-      body: `${getPathComparisonCoachRead(metrics?.pathComparison || [])} Baseline follows the entered setup, Sustainable uses a safer target-focused adjustment, and Adaptive recalculates weekly intake to get as close as practical within the selected horizon.`,
+      body: `${getPathComparisonCoachRead(metrics?.pathComparison || [])} Baseline keeps the entered calories and macros fixed while body weight and TDEE still adapt, Sustainable uses a safer target-focused adjustment, and Adaptive recalculates weekly intake to get as close as practical within the selected horizon.`,
     },
     {
       title: 'Adaptive intake path',
@@ -2433,12 +2432,7 @@ function getAdaptiveWeeklyIntake({
   const remainingKg = Number(targetWeightKg) - Number(weight);
 
   if (pathMode === 'baseline') {
-    return clampNumber(
-      preferredCalories,
-      getPracticalMinCalories({ goal, currentTdee, baseTdee, pathMode }),
-      getPracticalMaxCalories({ goal, currentTdee, baseTdee, pathMode }),
-      preferredCalories
-    );
+    return preferredCalories;
   }
 
   if (!Number.isFinite(remainingKg) || Math.abs(remainingKg) < 0.03 || goal === 'maintain') {

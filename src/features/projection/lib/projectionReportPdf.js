@@ -539,7 +539,8 @@ function formatPdfMacroTargets(macros = {}) {
   const carbs = Number(macros?.carbsG);
   const fat = Number(macros?.fatG);
   if (![protein, carbs, fat].every(Number.isFinite)) return '—';
-  return `${Math.round(protein)}g P / ${Math.round(carbs)}g C / ${Math.round(fat)}g F`;
+  const suffix = macros?.constrained ? ' (constrained)' : '';
+  return `${Math.round(protein)}g P / ${Math.round(carbs)}g C / ${Math.round(fat)}g F${suffix}`;
 }
 
 function getPdfAnalysisState(statusLabel, tone) {

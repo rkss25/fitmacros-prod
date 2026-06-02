@@ -1,3 +1,26 @@
+## SIMULATOR-REPORT-23 — projection macro protection, baseline contract, composer-style drag, and final interaction fixes
+**Date:** 2026-06-02
+**Type:** P0 simulator trust correction / shared interaction alignment
+
+### Changed
+- Corrected adaptive macro allocation so protein is protected first, fat is protected second, and carbs absorb remaining adaptive calorie changes.
+- Added constrained adaptive macro output when calories are too low to support protected protein and fat targets instead of silently lowering protein.
+- Clarified and enforced the Baseline contract: Baseline keeps entered calories/macros fixed while body weight and TDEE still adapt over time, with no target-seeking intake correction.
+- Updated Baseline path wording in the shared path contract and report methodology.
+- Changed Projection report drag behavior to match the shared composer pattern: dragging starts from the top handle, resizes the sheet, snaps back below threshold, and closes above threshold.
+- Made More menu Accent selection more tolerant of small laptop pointer movement while preserving drag/wheel scrolling.
+- Reduced the editable profile avatar accent focus/hover ring through the shared avatar editor styling instead of adding a Profile-only override.
+- Added projection tests for protected adaptive macros and Baseline dynamic TDEE behavior.
+
+### Why
+- The previous adaptive macro helper incorrectly scaled protein down with calories, which violates the product model that protein should be treated as the primary protected target.
+- Baseline should answer what happens if the user keeps the same kcal/macros, not a static-body model or another target-seeking path.
+- The report sheet interaction should reuse the same mental model as shared composers rather than introducing a Projection-only drag pattern.
+
+### Scope
+- Projection macro/report model, Baseline path contract, Projection report drag behavior, More Accent selection, shared avatar editor ring styling, and targeted tests only.
+- No onboarding, food logging, Firebase/auth/rules, billing, ads, analytics, routing, persistence, or unrelated recommendation systems changed.
+
 ## SIMULATOR-REPORT-22 — projection report shared status chips, PDF parity, adaptive macros, and accent selection correction
 **Date:** 2026-06-02
 **Type:** focused report/PDF semantic parity / shared UI reuse / interaction correction

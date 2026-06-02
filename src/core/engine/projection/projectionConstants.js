@@ -26,7 +26,7 @@ export const PROJECTION_PATH_DEFINITIONS = [
     label: 'Baseline',
     chartKey: 'baselineWeight',
     tone: 'neutral',
-    description: 'Uses the entered calorie and macro setup without target-seeking weekly correction.',
+    description: 'Keeps the entered calories and macros fixed while body weight and TDEE still adapt over time.',
   },
   {
     id: 'sustainable',

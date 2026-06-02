@@ -28,7 +28,7 @@ import styles from './MoreOverlay.module.css';
 
 const rowIconProps = { size: 15, strokeWidth: 2.1 };
 const preferenceIconProps = { size: 16, strokeWidth: 2.15 };
-const ACCENT_DRAG_CLICK_THRESHOLD_PX = 14;
+const ACCENT_DRAG_CLICK_THRESHOLD_PX = 24;
 
 const themeOptions = Object.freeze([
   { key: 'system', label: 'System', icon: appIcons.more.themeSystem },
@@ -397,8 +397,17 @@ export default function MoreOverlay() {
 
     if (state.didDrag) {
       suppressAccentClick();
-    } else if (state.accentKey) {
-      setAccent(state.accentKey);
+    } else {
+      const releaseTarget = typeof document !== 'undefined'
+        ? document.elementFromPoint(event.clientX, event.clientY)
+        : null;
+      const releasedAccentKey = releaseTarget
+        ?.closest?.('button[data-accent-option]')
+        ?.dataset?.accentOption;
+      const nextAccentKey = releasedAccentKey || state.accentKey;
+      if (nextAccentKey) {
+        setAccent(nextAccentKey);
+      }
     }
     event.currentTarget.releasePointerCapture?.(event.pointerId);
     accentDragStateRef.current = null;
