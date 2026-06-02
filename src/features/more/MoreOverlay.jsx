@@ -28,6 +28,7 @@ import styles from './MoreOverlay.module.css';
 
 const rowIconProps = { size: 15, strokeWidth: 2.1 };
 const preferenceIconProps = { size: 16, strokeWidth: 2.15 };
+const ACCENT_DRAG_CLICK_THRESHOLD_PX = 10;
 
 const themeOptions = Object.freeze([
   { key: 'system', label: 'System', icon: appIcons.more.themeSystem },
@@ -382,12 +383,11 @@ export default function MoreOverlay() {
     if (!state || !node || state.pointerId !== event.pointerId) return;
 
     const deltaX = event.clientX - state.startX;
-    if (Math.abs(deltaX) > 3) {
+    if (Math.abs(deltaX) > ACCENT_DRAG_CLICK_THRESHOLD_PX) {
       state.didDrag = true;
-      suppressAccentClick();
       event.preventDefault();
+      node.scrollLeft = state.scrollLeft - deltaX;
     }
-    node.scrollLeft = state.scrollLeft - deltaX;
   }
 
   function handleAccentDragEnd(event) {

@@ -7,6 +7,7 @@ import ProjectionDetailedReportOverlay from './ProjectionDetailedReportOverlay';
 
 const scenario = {
   sex: 'male',
+  birthDate: '1990-01-01',
   age: 35,
   heightCm: 180,
   currentWeightKg: 90,
@@ -64,6 +65,8 @@ describe('ProjectionDetailedReportOverlay', () => {
     expect(screen.getAllByText('Path comparison').length).toBeGreaterThan(0);
     expect(screen.getByText('Methodology')).toBeInTheDocument();
     expect(screen.getByText('Execution')).toBeInTheDocument();
+    expect(screen.getByText('Birth Date')).toBeInTheDocument();
+    expect(screen.getByText('Height')).toBeInTheDocument();
     expect(screen.getByText('Activity Bias')).toBeInTheDocument();
     expect(screen.getByText('Protein Bias')).toBeInTheDocument();
     expect(screen.getByText('Recovery Quality')).toBeInTheDocument();

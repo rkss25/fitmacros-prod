@@ -29,8 +29,10 @@ export default function ProjectionDetailedReportOverlay({
   targetDatePlan,
 }) {
   const dragStateRef = useRef(null);
+  const contentScrollRef = useRef(null);
   const weeklyScrollRef = useRef(null);
   const [dragOffset, setDragOffset] = useState(0);
+  const [canScrollContentDown, setCanScrollContentDown] = useState(false);
   const [weeklyScrollState, setWeeklyScrollState] = useState({ canScrollLeft: false, canScrollRight: false });
   const {
     displaySensitivities,
@@ -116,6 +118,24 @@ export default function ProjectionDetailedReportOverlay({
     node.scrollBy({ left: direction === 'left' ? -distance : distance, behavior: 'smooth' });
   }
 
+  function scrollReportContentDown() {
+    const node = contentScrollRef.current;
+    if (!node) return;
+    node.scrollBy({ top: Math.max(180, Math.round(node.clientHeight * 0.72)), behavior: 'smooth' });
+  }
+
+  const updateContentScrollIndicator = useCallback(() => {
+    const node = contentScrollRef.current;
+    if (!node) {
+      setCanScrollContentDown(false);
+      return;
+    }
+
+    const maxScrollTop = Math.max(0, node.scrollHeight - node.clientHeight);
+    const nextCanScrollDown = node.scrollTop < maxScrollTop - 4;
+    setCanScrollContentDown((current) => (current === nextCanScrollDown ? current : nextCanScrollDown));
+  }, []);
+
   const updateWeeklyScrollIndicators = useCallback(() => {
     const node = weeklyScrollRef.current;
     if (!node) {
@@ -159,6 +179,36 @@ export default function ProjectionDetailedReportOverlay({
     };
   }, [checkpoints, updateWeeklyScrollIndicators]);
 
+  useEffect(() => {
+    const node = contentScrollRef.current;
+    if (!node) return undefined;
+
+    const frame = window.requestAnimationFrame(updateContentScrollIndicator);
+    node.addEventListener('scroll', updateContentScrollIndicator, { passive: true });
+    window.addEventListener('resize', updateContentScrollIndicator);
+    const resizeObserver = typeof ResizeObserver === 'function'
+      ? new ResizeObserver(updateContentScrollIndicator)
+      : null;
+    resizeObserver?.observe(node);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      node.removeEventListener('scroll', updateContentScrollIndicator);
+      window.removeEventListener('resize', updateContentScrollIndicator);
+      resizeObserver?.disconnect();
+    };
+  }, [
+    chart,
+    checkpoints,
+    displayInsights,
+    displayPlateau,
+    displaySensitivities,
+    methodology,
+    pathComparison,
+    targetDatePlan,
+    updateContentScrollIndicator,
+  ]);
+
   const pdfPayload = {
     scenario,
     referenceMetrics,
@@ -199,7 +249,7 @@ export default function ProjectionDetailedReportOverlay({
           <span className={styles.dragHandle} />
         </div>
 
-        <div className={styles.overlayContent}>
+        <div ref={contentScrollRef} className={styles.overlayContent}>
           <div className={styles.reportTopBar}>
             <div className={styles.overlayTitle}>Projection report</div>
             <ProjectionReportPdfButton {...pdfPayload} iconOnly />
@@ -368,6 +418,14 @@ export default function ProjectionDetailedReportOverlay({
             </div>
           </section>
         </div>
+
+        {canScrollContentDown ? (
+          <ScrollDownIndicator
+            className={styles.reportScrollIndicator}
+            onClick={scrollReportContentDown}
+            label="Scroll report content down"
+          />
+        ) : null}
       </Card>
     </DialogOverlay>
   );
@@ -421,12 +479,15 @@ function PathMetric({ label, value }) {
 
 function ProjectionReferenceSection({ scenario, inputScenario, referenceMetrics, macroPlan, metrics }) {
   const profileItems = [
+    ['Birth Date', formatDateValue(inputScenario?.birthDate || inputScenario?.dateOfBirth)],
     ['Current Weight', `${formatNumber(inputScenario?.currentWeightKg)} kg`],
     ['Target Weight', `${formatNumber(inputScenario?.targetWeightKg)} kg`],
     ['Goal', formatGoalLabel(scenario?.goal)],
     ['Age', String(inputScenario?.age || '—')],
+    ['Height', `${formatNumber(inputScenario?.heightCm)} cm`],
     ['BMR', `${Math.round(Number(referenceMetrics?.bmr || 0)) || '—'} kcal`],
     ['TDEE', `${Math.round(Number(referenceMetrics?.tdee || 0)) || '—'} kcal`],
+    ['Activity', String(inputScenario?.activityLevel || '—')],
   ];
   const targetItems = [
     ['Adaptive intake', `${Math.round(Number(metrics?.averageAdaptiveIntake || inputScenario?.calories || 0)) || '—'} kcal avg`],
@@ -491,6 +552,12 @@ function formatWholeNumber(value) {
 function formatPercent(value) {
   const number = Number(value || 0);
   return `${number > 0 ? '+' : ''}${Math.round(number)}%`;
+}
+
+function formatDateValue(value) {
+  const rawValue = String(value || '').trim();
+  if (!rawValue) return '—';
+  return rawValue;
 }
 
 function formatRecovery(value) {

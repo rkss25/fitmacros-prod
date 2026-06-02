@@ -71,12 +71,12 @@ export function exportProjectionReportToPdf({
             font-size: 10px;
             letter-spacing: .08em;
             text-transform: uppercase;
-            color: #6b7280;
+            color: #374151;
             font-weight: 700;
           }
           .title { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
-          .subtitle { color: #4b5563; max-width: 78ch; }
-          .meta { color: #6b7280; display: flex; flex-wrap: wrap; gap: 8px; }
+          .subtitle { color: #374151; max-width: 78ch; }
+          .meta { color: #374151; display: flex; flex-wrap: wrap; gap: 8px; }
           .card, .chart-card {
             border-radius: 14px;
             padding: 12px;
@@ -103,11 +103,11 @@ export function exportProjectionReportToPdf({
             background: #ffffff;
             box-sizing: border-box;
           }
-          .label { font-size: 11px; color: #64748b; font-weight: 650; }
+          .label { font-size: 11px; color: #374151; font-weight: 650; }
           .value { margin-top: 3px; font-size: 18px; line-height: 1.1; font-weight: 800; }
           .section { display: grid; gap: 8px; break-inside: avoid; }
           .section-title { font-size: 15px; font-weight: 800; }
-          .section-desc { color: #4b5563; }
+          .section-desc { color: #374151; }
           .list { display: grid; gap: 7px; }
           .item {
             border-radius: 10px;
@@ -116,7 +116,8 @@ export function exportProjectionReportToPdf({
             border: 1px solid #e5e7eb;
           }
           .item-title { font-weight: 800; margin-bottom: 2px; }
-          .muted { color: #6b7280; }
+          .muted { color: #374151; }
+          .reference-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
           table { width: 100%; border-collapse: collapse; background: #ffffff; }
           th, td { border: 1px solid #e5e7eb; padding: 7px 8px; text-align: left; vertical-align: top; }
           th { background: #f3f4f6; font-size: 11px; color: #4b5563; }
@@ -124,12 +125,16 @@ export function exportProjectionReportToPdf({
           .comparison-card { border-radius: 10px; padding: 9px 10px; background: #ffffff; border: 1px solid #e5e7eb; display: grid; gap: 6px; break-inside: avoid; }
           .comparison-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
           .comparison-title { font-weight: 800; }
-          .comparison-status { font-size: 10px; font-weight: 800; padding: 4px 7px; border-radius: 999px; background: #eef2ff; color: #111827; white-space: nowrap; }
-          .comparison-desc { color: #4b5563; font-size: 11px; }
+          .comparison-status { font-size: 10px; font-weight: 800; padding: 4px 7px; border-radius: 999px; border: 1px solid #38bdf8; background: transparent; color: #111827; white-space: nowrap; }
+          .comparison-desc { color: #374151; font-size: 11px; }
           .comparison-metrics { display: grid; gap: 3px; }
           .comparison-row { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; }
-          .comparison-row span:first-child { color: #6b7280; }
+          .comparison-row span:first-child { color: #374151; }
           .comparison-row span:last-child { font-weight: 800; text-align: right; }
+          .path-read { border-color: #38bdf8; background: #ffffff; }
+          @media print {
+            .reference-grid, .comparison-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          }
         </style>
       </head>
       <body>
@@ -416,7 +421,7 @@ function renderPathComparisonSection(documentModel = {}) {
         <div class="section-title">Path comparison</div>
         <div class="section-desc">Baseline, Sustainable, and Adaptive compared with the same target reference.</div>
       </div>
-      ${documentModel.pathComparisonRead ? `<div class="item"><p>${escapeHtml(documentModel.pathComparisonRead)}</p></div>` : ''}
+      ${documentModel.pathComparisonRead ? `<div class="item path-read"><p>${escapeHtml(documentModel.pathComparisonRead)}</p></div>` : ''}
       <div class="comparison-grid">
         ${paths.map((path) => `
           <div class="comparison-card">
@@ -445,9 +450,12 @@ function renderComparisonRow(label, value) {
 
 function renderReferenceSection({ scenario, referenceMetrics, macroPlan, documentModel }) {
   const profileItems = [
+    ['Birth Date', formatPdfDate(scenario?.birthDate || scenario?.dateOfBirth)],
     ['Current Weight', `${formatPdfValue(scenario?.currentWeightKg)} kg`],
     ['Target Weight', `${formatPdfValue(scenario?.targetWeightKg)} kg`],
     ['Goal', documentModel?.planLabel || 'Plan'],
+    ['Age', String(scenario?.age || '—')],
+    ['Height', `${formatPdfValue(scenario?.heightCm)} cm`],
     ['BMR', `${Math.round(Number(referenceMetrics?.bmr || 0)) || '—'} kcal`],
     ['TDEE', `${Math.round(Number(referenceMetrics?.tdee || 0)) || '—'} kcal`],
     ['Activity', String(scenario?.activityLevel || '—')],
@@ -470,7 +478,7 @@ function renderReferenceSection({ scenario, referenceMetrics, macroPlan, documen
         <div class="section-title">Projection inputs</div>
         <div class="section-desc">Quick reference for the values used to calculate this projection.</div>
       </div>
-      <div class="grid">
+      <div class="reference-grid">
         ${renderReferenceGroup('Profile', profileItems)}
         ${renderReferenceGroup('Targets', targetItems)}
       </div>
@@ -509,6 +517,11 @@ function formatSignedDecimalValue(value) {
 function formatSignedPdfPercent(value) {
   const number = Number(value || 0);
   return `${number > 0 ? '+' : ''}${Math.round(number)}%`;
+}
+
+function formatPdfDate(value) {
+  const rawValue = String(value || '').trim();
+  return rawValue || '—';
 }
 
 function formatPdfRecovery(value) {

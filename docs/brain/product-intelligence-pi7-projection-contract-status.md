@@ -158,3 +158,32 @@ A second focused follow-up corrected two issues found during manual surplus-scen
 
 - No Firebase schema, auth, billing, ads, analytics, onboarding, food logging, routing, or persistence behavior changed.
 - No broad simulator rewrite was performed.
+
+## Follow-up report/PDF parity and final logic audit — 2026-06-02
+
+A third focused follow-up addressed report readability, information parity, and a More menu Accent selection regression without changing the approved simulator math.
+
+### Implemented
+
+- Projection report body copy, labels, descriptions, and helper text now use stronger guidance-style contrast instead of muted helper text in dense report sections.
+- Highlighted report elements now use border-only emphasis rather than tinted blue/green/red backgrounds.
+- PDF export styling mirrors the border-only emphasis and stronger text contrast used in the in-app report.
+- Projection inputs now expose the same Profile information in the report and PDF: Birth Date, Current Weight, Target Weight, Goal, Age, Height, BMR, TDEE, and Activity.
+- The detailed report sheet now uses the shared down-arrow scroll indicator when more content is available below the current viewport.
+- The More menu Accent rail keeps desktop drag/wheel scrolling, but normal click selection is no longer suppressed by tiny pointer movement.
+- The shared RangeSlider no longer applies a glow shadow to slider thumbs.
+
+### Final logic audit notes
+
+- User-facing Projection paths remain Baseline, Sustainable, Adaptive, and Target line.
+- Legacy realistic/best/worst aliases remain compatibility-only and are not reintroduced as user-facing path labels.
+- Baseline still runs the entered setup without target-seeking weekly correction.
+- Sustainable remains the gentler target-focused route.
+- Adaptive remains the strongest practical target-seeking route and remains separated from Sustainable in the 63 kg to 70 kg, 12-week regression scenario.
+- The influence model remains Execution, Calorie Bias, Activity Bias, Protein Bias, and Recovery Quality with practical bias ranges.
+- No additional persistence or broad brain refactor was added in this pass.
+
+### Not changed
+
+- No Firebase schema, auth, billing, ads, analytics, onboarding, food logging, routing, or persistence behavior changed.
+- No broad simulator rewrite was performed.

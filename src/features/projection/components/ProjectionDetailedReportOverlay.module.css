@@ -23,6 +23,7 @@
 }
 
 .overlayCard {
+  position: relative;
   width: min(var(--content-max-width), calc(100vw - max(28px, calc(var(--safe-area-left) + var(--safe-area-right) + 28px))));
   max-height: min(86dvh, 860px);
   min-height: min(72dvh, 720px);
@@ -169,7 +170,7 @@
 .sectionDescription {
   font-size: var(--type-size-caption);
   line-height: 1.35;
-  color: var(--text-muted);
+  color: var(--guidance-type-body-color, var(--text-secondary, var(--text)));
 }
 
 .methodologyGrid,
@@ -218,7 +219,7 @@
 .insightBody {
   font-size: var(--type-size-caption);
   line-height: 1.45;
-  color: var(--text-muted);
+  color: var(--guidance-type-body-color, var(--text-secondary, var(--text)));
 }
 
 .reportInsightGrid {
@@ -228,12 +229,12 @@
 
 .insightWarning {
   border-color: color-mix(in srgb, var(--danger) 18%, var(--divider));
-  background: color-mix(in srgb, var(--danger) 6%, var(--surface) 94%);
+  background: var(--surface);
 }
 
 .insightSuccess {
   border-color: color-mix(in srgb, var(--success) 18%, var(--divider));
-  background: color-mix(in srgb, var(--success) 6%, var(--surface) 94%);
+  background: var(--surface);
 }
 
 .reportSensitivityGrid {
@@ -265,7 +266,7 @@
 .weeklyCarouselMeta {
   font-size: var(--type-size-caption);
   line-height: 1.4;
-  color: var(--text-muted);
+  color: var(--guidance-type-body-color, var(--text-secondary, var(--text)));
 }
 
 .reportDualColumn {
@@ -395,7 +396,7 @@
 }
 
 .referenceLabel {
-  color: var(--text-muted);
+  color: var(--guidance-type-body-color, var(--text-secondary, var(--text)));
   font-size: var(--type-size-caption);
   line-height: 1.25;
 }
@@ -458,9 +459,9 @@
 .pathComparisonRead {
   padding: 10px;
   border-radius: var(--radius-md);
-  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--divider));
-  background: color-mix(in srgb, var(--accent) 5%, var(--surface) 95%);
-  color: var(--text-muted);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--divider));
+  background: var(--surface);
+  color: var(--guidance-type-body-color, var(--text-secondary, var(--text)));
   font-size: var(--type-size-caption);
   line-height: 1.45;
 }
@@ -500,7 +501,8 @@
   flex-shrink: 0;
   border-radius: 999px;
   padding: 3px 7px;
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface) 88%);
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--divider));
+  background: transparent;
   color: var(--text);
   font-size: var(--type-size-micro);
   font-weight: 700;
@@ -508,7 +510,7 @@
 }
 
 .pathComparisonDescription {
-  color: var(--text-muted);
+  color: var(--guidance-type-body-color, var(--text-secondary, var(--text)));
   font-size: var(--type-size-caption);
   line-height: 1.4;
 }
@@ -526,9 +528,23 @@
 }
 
 .pathMetricLabel {
-  color: var(--text-muted);
+  color: var(--guidance-type-body-color, var(--text-secondary, var(--text)));
   font-size: var(--type-size-micro);
   line-height: 1.2;
+}
+
+.reportScrollIndicator {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  z-index: 4;
+  pointer-events: auto;
+}
+
+@media (max-width: 520px) {
+  .reportScrollIndicator {
+    bottom: calc(max(8px, var(--safe-area-bottom)) + 8px);
+  }
 }
 
 .pathMetricValue {

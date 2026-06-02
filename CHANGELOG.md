@@ -1,3 +1,27 @@
+## SIMULATOR-REPORT-21 — projection report parity, contrast, and accent selection fix
+**Date:** 2026-06-02
+**Type:** focused report/PDF polish / settings interaction correction / simulator consistency audit
+
+### Changed
+- Increased Projection report text contrast by aligning report body, labels, descriptions, and helper text closer to the shared guidance typography used by Today recommendations and Insights analysis.
+- Changed highlighted report elements to use border-only emphasis instead of tinted blue/green/red backgrounds.
+- Matched the PDF export highlight treatment with the in-app report by using border emphasis and stronger PDF text contrast.
+- Added Birth Date, Height, Age, and Activity parity across the Projection inputs section so the in-app report and PDF export expose the same profile information.
+- Added the shared scroll-down indicator to the report sheet when more report content is available below the current viewport.
+- Fixed the More menu Accent rail so normal clicks select colors again while keeping desktop/laptop drag and wheel scrolling.
+- Removed the slider thumb glow effect from the shared RangeSlider while preserving the existing accent-colored track and focus outline.
+- Added report coverage in the targeted overlay test for the Profile fields newly surfaced in the Projection inputs section.
+
+### Why
+- The report/PDF text was too muted for dense coach-style reading, and highlighted sections were relying on tinted surfaces instead of the app's preferred border-only emphasis.
+- The in-app report and PDF should not drift in the information they present.
+- The previous Accent rail drag threshold was too sensitive, so small pointer movement during a normal click could suppress selection.
+- Slider glow was visually distracting and did not match the requested calmer control style.
+
+### Scope
+- Projection report/PDF presentation, shared RangeSlider visual polish, More Accent rail click/drag handling, and targeted Projection report tests only.
+- No onboarding, food logging, Firebase/auth/rules, billing, ads, analytics, routing, persistence, or unrelated simulator math changed.
+
 ## SIMULATOR-DESIGN-20 — gain-path aggressiveness and smoother influence sliders
 **Date:** 2026-06-02
 **Type:** focused simulator logic correction / Projection UI interaction fix
