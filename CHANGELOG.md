@@ -1,3 +1,28 @@
+## SIMULATOR-REPORT-22 — projection report shared status chips, PDF parity, adaptive macros, and accent selection correction
+**Date:** 2026-06-02
+**Type:** focused report/PDF semantic parity / shared UI reuse / interaction correction
+
+### Changed
+- Reused the shared `AnalysisStateChip` mapping for Projection path feasibility pills instead of keeping a Projection-only pill style.
+- Added shared feasibility labels such as Very close, Manageable gap, Off pace, Partial, and Aggressive to the shared chip state mapper so Today, Insights, and Projection use one status-chip semantic path.
+- Matched PDF path feasibility pills to the same shared state mapping used by the in-app report.
+- Preserved border-only highlighting in the PDF for coach insight items, including Projection outlook and Macro support, so highlighted in-app report sections have the same highlighted meaning in export.
+- Formatted Birth Date with the app's shared display-date formatter instead of raw ISO text.
+- Restored the report typography split: field/metric labels use muted meta color, while descriptions and sentences use body/guidance color.
+- Added Adaptive macro targets beside Adaptive intake in the report inputs, methodology, weekly path cards, and PDF weekly path table.
+- Changed report drag-to-close feedback so only the top drag handle moves during pull-down feedback; the full report card no longer slides with the pointer unless the close threshold is met.
+- Made More menu Accent color selection robust on laptop/desktop by selecting the tapped accent on pointer release when no drag occurred, while preserving drag/wheel scrolling.
+
+### Why
+- Projection was drifting into screen-specific pill, typography, and PDF semantics instead of using the same shared status/contrast language as Today and Insights.
+- Adaptive calorie targets are incomplete without the macro targets that make the weekly plan actionable.
+- The previous report drag feedback moved the whole sheet, which felt heavier than the intended top-handle affordance.
+- Accent rail scrolling was working, but pointer capture made laptop click selection unreliable.
+
+### Scope
+- Projection report/PDF parity, adaptive macro display, shared status-chip mapping, More Accent selection, and report drag feedback only.
+- No onboarding, food logging, Firebase/auth/rules, billing, ads, analytics, routing, persistence, or unrelated simulator math changed.
+
 ## SIMULATOR-REPORT-21 — projection report parity, contrast, and accent selection fix
 **Date:** 2026-06-02
 **Type:** focused report/PDF polish / settings interaction correction / simulator consistency audit

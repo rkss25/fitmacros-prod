@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { buildEngineProjectionReportViewModel } from '../../../core/engine/indexPublic';
+import { formatDisplayDate } from '../../../lib/utils/date';
+import {
+  buildEngineProjectionAdaptiveMacroTargets,
+  buildEngineProjectionReportViewModel,
+} from '../../../core/engine/indexPublic';
 
 import DialogOverlay from '../../../components/ui/overlays/DialogOverlay';
 import Card from '../../../components/ui/Card';
 import DragScrollRegion from '../../../components/ui/DragScrollRegion';
+import AnalysisStateChip from '../../../components/ui/AnalysisStateChip';
 import ScrollDownIndicator from '../../../components/ui/ScrollDownIndicator';
 import ProjectionChartCard from './ProjectionChartCard';
 import ProjectionReportPdfButton from './ProjectionReportPdfButton';
@@ -41,6 +46,7 @@ export default function ProjectionDetailedReportOverlay({
     methodology,
     pathComparison,
     pathComparisonRead,
+    adaptiveMacroTargets,
   } = buildEngineProjectionReportViewModel({
     scenario,
     referenceMetrics,
@@ -223,6 +229,16 @@ export default function ProjectionDetailedReportOverlay({
     chart,
   };
 
+  const displayCheckpoints = checkpoints.map((point) => ({
+    ...point,
+    adaptiveMacros: buildEngineProjectionAdaptiveMacroTargets({
+      adaptiveIntake: point?.adaptiveIntake ?? point?.effectiveIntake,
+      macroPlan,
+    }),
+  }));
+
+  const dragHandleStyle = dragOffset ? { transform: `translateY(${Math.min(dragOffset, 72)}px)` } : undefined;
+
   return (
     <DialogOverlay
       open
@@ -237,10 +253,12 @@ export default function ProjectionDetailedReportOverlay({
       lockBodyScroll
       scrollable
     >
-      <Card className={styles.overlayCard} padding="0" style={dragOffset ? { transform: `translateY(${dragOffset}px)` } : undefined} data-dragging={dragOffset > 0 ? 'true' : 'false'}>
+      <Card className={styles.overlayCard} padding="0">
         <div className={styles.dragHandleWrap}
           data-testid="projection-report-drag-handle"
           role="presentation"
+          style={dragHandleStyle}
+          data-dragging={dragOffset > 0 ? 'true' : 'false'}
           onPointerDown={handleDragStart}
           onPointerMove={handleDragMove}
           onPointerUp={handleDragEnd}
@@ -272,6 +290,7 @@ export default function ProjectionDetailedReportOverlay({
             referenceMetrics={referenceMetrics}
             macroPlan={macroPlan}
             metrics={metrics}
+            adaptiveMacroTargets={adaptiveMacroTargets}
           />
 
           <ProjectionPathComparisonSection
@@ -384,7 +403,7 @@ export default function ProjectionDetailedReportOverlay({
                 contentClassName={styles.weeklyScrollContent}
                 onRegionRef={(node) => { weeklyScrollRef.current = node; if (node) updateWeeklyScrollIndicators(); }}
               >
-                {checkpoints.map((point) => (
+                {displayCheckpoints.map((point) => (
                   <div key={point.week} className={styles.weeklyCarouselCard}>
                     <div className={styles.weeklyCarouselLabel}>{point.label}</div>
                     <div className={styles.weeklyCarouselValue}>
@@ -397,6 +416,9 @@ export default function ProjectionDetailedReportOverlay({
                     </div>
                     <div className={styles.weeklyCarouselMeta}>
                       {point.tdee} TDEE · {point.adaptiveIntake ?? point.effectiveIntake} adaptive intake
+                    </div>
+                    <div className={styles.weeklyCarouselMeta}>
+                      {formatMacroTargets(point.adaptiveMacros)} adaptive macros
                     </div>
                     <div className={styles.weeklyCarouselMeta}>
                       {formatSigned(point.dailyBalance)} kcal balance
@@ -451,7 +473,13 @@ function ProjectionPathComparisonSection({ pathComparison = [], pathComparisonRe
           <div key={path.id} className={styles.pathComparisonCard} data-path={path.id}>
             <div className={styles.pathComparisonHeader}>
               <div className={styles.pathComparisonTitle}>{path.label}</div>
-              <div className={styles.pathComparisonFeasibility}>{path.feasibility}</div>
+              <AnalysisStateChip
+                label={path.feasibility}
+                statusLabel={path.feasibility}
+                tone={path.tone === 'primary' ? 'positive' : 'neutral'}
+                borderless
+                className={styles.pathComparisonFeasibility}
+              />
             </div>
             <div className={styles.pathComparisonDescription}>{path.description}</div>
             <div className={styles.pathMetricGrid}>
@@ -477,7 +505,7 @@ function PathMetric({ label, value }) {
   );
 }
 
-function ProjectionReferenceSection({ scenario, inputScenario, referenceMetrics, macroPlan, metrics }) {
+function ProjectionReferenceSection({ scenario, inputScenario, referenceMetrics, macroPlan, metrics, adaptiveMacroTargets }) {
   const profileItems = [
     ['Birth Date', formatDateValue(inputScenario?.birthDate || inputScenario?.dateOfBirth)],
     ['Current Weight', `${formatNumber(inputScenario?.currentWeightKg)} kg`],
@@ -491,6 +519,7 @@ function ProjectionReferenceSection({ scenario, inputScenario, referenceMetrics,
   ];
   const targetItems = [
     ['Adaptive intake', `${Math.round(Number(metrics?.averageAdaptiveIntake || inputScenario?.calories || 0)) || '—'} kcal avg`],
+    ['Adaptive macros', formatMacroTargets(adaptiveMacroTargets)],
     ['Protein', `${formatNumber(macroPlan?.proteinG)} g`],
     ['Carbs', `${formatNumber(macroPlan?.carbsG)} g`],
     ['Fat', `${formatNumber(macroPlan?.fatG)} g`],
@@ -555,9 +584,16 @@ function formatPercent(value) {
 }
 
 function formatDateValue(value) {
-  const rawValue = String(value || '').trim();
-  if (!rawValue) return '—';
-  return rawValue;
+  const formatted = formatDisplayDate(value);
+  return formatted || '—';
+}
+
+function formatMacroTargets(macros = {}) {
+  const protein = Number(macros?.proteinG);
+  const carbs = Number(macros?.carbsG);
+  const fat = Number(macros?.fatG);
+  if (![protein, carbs, fat].every(Number.isFinite)) return '—';
+  return `${Math.round(protein)}g P / ${Math.round(carbs)}g C / ${Math.round(fat)}g F`;
 }
 
 function formatRecovery(value) {

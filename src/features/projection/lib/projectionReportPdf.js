@@ -1,4 +1,6 @@
 import { buildEngineProjectionReportDocumentModel } from '../../../core/engine/indexPublic';
+import { getAnalysisState } from '../../../components/ui/AnalysisStateChip.utils';
+import { formatDisplayDate } from '../../../lib/utils/date';
 import { formatDateRangeDisplay } from '../../../lib/utils/dateRange';
 
 export function exportProjectionReportToPdf({
@@ -125,13 +127,19 @@ export function exportProjectionReportToPdf({
           .comparison-card { border-radius: 10px; padding: 9px 10px; background: #ffffff; border: 1px solid #e5e7eb; display: grid; gap: 6px; break-inside: avoid; }
           .comparison-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
           .comparison-title { font-weight: 800; }
-          .comparison-status { font-size: 10px; font-weight: 800; padding: 4px 7px; border-radius: 999px; border: 1px solid #38bdf8; background: transparent; color: #111827; white-space: nowrap; }
+          .comparison-status { font-size: 10px; font-weight: 800; padding: 4px 7px; border-radius: 999px; border: 1px solid #d1d5db; background: #ffffff; color: #374151; white-space: nowrap; }
+          .comparison-status[data-state='onTrack'] { color: #166534; border-color: #86efac; }
+          .comparison-status[data-state='watch'], .comparison-status[data-state='over'] { color: #92400e; border-color: #fcd34d; }
+          .comparison-status[data-state='info'], .comparison-status[data-state='neutral'] { color: #374151; border-color: #d1d5db; }
           .comparison-desc { color: #374151; font-size: 11px; }
           .comparison-metrics { display: grid; gap: 3px; }
           .comparison-row { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; }
           .comparison-row span:first-child { color: #374151; }
           .comparison-row span:last-child { font-weight: 800; text-align: right; }
           .path-read { border-color: #38bdf8; background: #ffffff; }
+          .item-success { border-color: #86efac; }
+          .item-warning { border-color: #fcd34d; }
+          .item-info { border-color: #d1d5db; }
           @media print {
             .reference-grid, .comparison-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
           }
@@ -167,7 +175,7 @@ export function exportProjectionReportToPdf({
           ${renderSection({
             title: 'Coach view',
             description: 'The main takeaways from this setup.',
-            items: documentModel.coachInsights.map((item) => ({ title: item.title, body: item.body })),
+            items: documentModel.coachInsights.map((item) => ({ title: item.title, body: item.body, tone: item.tone })),
           })}
 
           ${renderSection({
@@ -211,6 +219,7 @@ export function exportProjectionReportToPdf({
                   <th>Weekly change</th>
                   <th>TDEE</th>
                   <th>Adaptive intake</th>
+                  <th>Adaptive macros</th>
                   <th>Balance</th>
                   <th>Goal gap</th>
                 </tr>
@@ -225,6 +234,7 @@ export function exportProjectionReportToPdf({
                         <td>${point.weeklyChange} kg</td>
                         <td>${point.tdee} kcal</td>
                         <td>${point.adaptiveIntake ?? point.effectiveIntake} kcal</td>
+                        <td>${escapeHtml(formatPdfMacroTargets(point.adaptiveMacros))}</td>
                         <td>${formatSignedPdfValue(point.dailyBalance)} kcal</td>
                         <td>${point.distanceFromGoal} kg</td>
                       </tr>
@@ -427,7 +437,7 @@ function renderPathComparisonSection(documentModel = {}) {
           <div class="comparison-card">
             <div class="comparison-head">
               <div class="comparison-title">${escapeHtml(path.label)}</div>
-              <div class="comparison-status">${escapeHtml(path.feasibility)}</div>
+              <div class="comparison-status" data-state="${escapeHtml(getPdfAnalysisState(path.feasibility, path.tone))}">${escapeHtml(path.feasibility)}</div>
             </div>
             <div class="comparison-desc">${escapeHtml(path.description)}</div>
             <div class="comparison-metrics">
@@ -462,6 +472,7 @@ function renderReferenceSection({ scenario, referenceMetrics, macroPlan, documen
   ];
   const targetItems = [
     ['Adaptive intake', `${Math.round(Number(documentModel?.metrics?.averageAdaptiveIntake || scenario?.calories || 0)) || '—'} kcal avg`],
+    ['Adaptive macros', formatPdfMacroTargets(documentModel?.adaptiveMacroTargets || documentModel?.metrics?.adaptiveMacroTargets)],
     ['Protein', `${formatPdfValue(macroPlan?.proteinG)} g`],
     ['Carbs', `${formatPdfValue(macroPlan?.carbsG)} g`],
     ['Fat', `${formatPdfValue(macroPlan?.fatG)} g`],
@@ -520,8 +531,22 @@ function formatSignedPdfPercent(value) {
 }
 
 function formatPdfDate(value) {
-  const rawValue = String(value || '').trim();
-  return rawValue || '—';
+  return formatDisplayDate(value) || '—';
+}
+
+function formatPdfMacroTargets(macros = {}) {
+  const protein = Number(macros?.proteinG);
+  const carbs = Number(macros?.carbsG);
+  const fat = Number(macros?.fatG);
+  if (![protein, carbs, fat].every(Number.isFinite)) return '—';
+  return `${Math.round(protein)}g P / ${Math.round(carbs)}g C / ${Math.round(fat)}g F`;
+}
+
+function getPdfAnalysisState(statusLabel, tone) {
+  return getAnalysisState({
+    statusLabel,
+    tone: tone === 'primary' ? 'positive' : tone,
+  });
 }
 
 function formatPdfRecovery(value) {
@@ -547,12 +572,19 @@ function renderSection({ title, description, items }) {
       <div class="list">
         ${items
           .map(
-            (item) => `<div class="item"><div class="item-title">${escapeHtml(item.title)}</div><p>${escapeHtml(item.body)}</p></div>`
+            (item) => `<div class="item ${escapeHtml(getPdfToneClass(item.tone))}"><div class="item-title">${escapeHtml(item.title)}</div><p>${escapeHtml(item.body)}</p></div>`
           )
           .join('')}
       </div>
     </div>
   `;
+}
+
+function getPdfToneClass(tone) {
+  if (tone === 'success' || tone === 'positive') return 'item-success';
+  if (tone === 'warning' || tone === 'danger') return 'item-warning';
+  if (tone === 'info') return 'item-info';
+  return '';
 }
 
 function renderMetricTile(label, value) {

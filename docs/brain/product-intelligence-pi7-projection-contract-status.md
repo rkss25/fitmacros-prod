@@ -187,3 +187,27 @@ A third focused follow-up addressed report readability, information parity, and 
 
 - No Firebase schema, auth, billing, ads, analytics, onboarding, food logging, routing, or persistence behavior changed.
 - No broad simulator rewrite was performed.
+
+
+## Follow-up report semantic parity and adaptive macros — 2026-06-02
+
+A fourth focused follow-up corrected remaining report/PDF semantic drift without changing the approved Projection math.
+
+### Implemented
+
+- Projection path feasibility pills now reuse `AnalysisStateChip` in the in-app report instead of a Projection-only pill style.
+- Shared chip state mapping now recognizes Projection feasibility labels so Today, Insights, and Projection share status semantics.
+- PDF feasibility pills use the same shared state mapping for equivalent status styling.
+- Coach-view highlights in the PDF now preserve the same border-only emphasis used in the in-app report, including Projection outlook and Macro support.
+- Report and PDF Birth Date values use the shared app display-date format.
+- Dense report field labels returned to the muted meta color role while sentences/descriptions stay on the stronger guidance body color role.
+- Adaptive macro targets are now paired with adaptive calorie intake in the report inputs, methodology copy, weekly path cards, and PDF weekly path table.
+- Report pull-to-close feedback now moves only the top drag handle and snaps it back if the close threshold is not met.
+- More menu Accent selection now commits on pointer release when the user did not drag, preserving desktop drag/wheel scrolling while making laptop clicks reliable.
+
+### Final consistency notes
+
+- The Projection path contract remains Baseline, Sustainable, Adaptive, and Target line.
+- The influence model remains Execution, Calorie Bias, Activity Bias, Protein Bias, and Recovery Quality.
+- Adaptive macro targets are derived deterministically from the active macro split and the adaptive intake value for the relevant average/week.
+- No Firebase persistence, onboarding, food logging, billing, ads, analytics, or routing behavior changed.

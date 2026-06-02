@@ -6,4 +6,5 @@ export {
   buildEngineProjectionChartPayload,
   buildEngineProjectionGuidanceInput,
   buildEngineProjectionPathComparison,
+  buildEngineProjectionAdaptiveMacroTargets,
 } from './projectionCore';

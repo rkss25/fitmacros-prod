@@ -58,7 +58,13 @@
   padding: 10px 0 4px;
   cursor: grab;
   touch-action: none;
+  transition: transform 180ms ease;
+  will-change: transform;
   -webkit-tap-highlight-color: transparent;
+}
+
+.dragHandleWrap[data-dragging='true'] {
+  transition: none;
 }
 
 .dragHandleWrap::before {
@@ -248,7 +254,7 @@
 .weeklyCarouselLabel {
   font-size: var(--type-size-micro);
   font-weight: 700;
-  color: var(--text-soft);
+  color: var(--guidance-type-meta-color, var(--text-muted-ui));
   line-height: 1.2;
 }
 
@@ -350,15 +356,6 @@
   }
 }
 
-.overlayCard {
-  transition: transform 180ms ease;
-  will-change: transform;
-}
-
-.overlayCard[data-dragging='true'] {
-  transition: none;
-}
-
 .referenceGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -396,7 +393,7 @@
 }
 
 .referenceLabel {
-  color: var(--guidance-type-body-color, var(--text-secondary, var(--text)));
+  color: var(--guidance-type-meta-color, var(--text-muted-ui));
   font-size: var(--type-size-caption);
   line-height: 1.25;
 }
@@ -499,14 +496,6 @@
 
 .pathComparisonFeasibility {
   flex-shrink: 0;
-  border-radius: 999px;
-  padding: 3px 7px;
-  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--divider));
-  background: transparent;
-  color: var(--text);
-  font-size: var(--type-size-micro);
-  font-weight: 700;
-  line-height: 1;
 }
 
 .pathComparisonDescription {
@@ -528,7 +517,7 @@
 }
 
 .pathMetricLabel {
-  color: var(--guidance-type-body-color, var(--text-secondary, var(--text)));
+  color: var(--guidance-type-meta-color, var(--text-muted-ui));
   font-size: var(--type-size-micro);
   line-height: 1.2;
 }

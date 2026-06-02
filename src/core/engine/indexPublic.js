@@ -81,6 +81,7 @@ export {
   buildEngineProjectionSensitivityAnalysis,
   buildEngineProjectionDeterministicPayload,
   buildEngineProjectionPathComparison,
+  buildEngineProjectionAdaptiveMacroTargets,
 } from './projection/projection';
 export {
   buildEngineAdaptiveInsightCards,

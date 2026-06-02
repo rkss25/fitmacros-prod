@@ -118,6 +118,62 @@ function formatRecoveryQuality(value) {
   return `${Math.round(percent)}%`;
 }
 
+
+
+export function buildEngineProjectionAdaptiveMacroTargets({ adaptiveIntake, macroPlan = {} } = {}) {
+  const intake = Number(adaptiveIntake);
+  if (!Number.isFinite(intake) || intake <= 0) {
+    return { proteinG: null, carbsG: null, fatG: null };
+  }
+
+  const proteinPct = Number(macroPlan?.proteinPct);
+  const carbsPct = Number(macroPlan?.carbsPct);
+  const fatPct = Number(macroPlan?.fatPct);
+  const percentTotal = [proteinPct, carbsPct, fatPct]
+    .filter((value) => Number.isFinite(value) && value > 0)
+    .reduce((total, value) => total + value, 0);
+
+  const macroCalories = Number(macroPlan?.macroCalories);
+  const proteinCalories = Number(macroPlan?.proteinG) * 4;
+  const carbsCalories = Number(macroPlan?.carbsG) * 4;
+  const fatCalories = Number(macroPlan?.fatG) * 9;
+  const calorieTotal = Number.isFinite(macroCalories) && macroCalories > 0
+    ? macroCalories
+    : [proteinCalories, carbsCalories, fatCalories]
+      .filter((value) => Number.isFinite(value) && value > 0)
+      .reduce((total, value) => total + value, 0);
+
+  const proteinRatio = percentTotal > 0
+    ? proteinPct / percentTotal
+    : calorieTotal > 0
+      ? proteinCalories / calorieTotal
+      : 0;
+  const carbsRatio = percentTotal > 0
+    ? carbsPct / percentTotal
+    : calorieTotal > 0
+      ? carbsCalories / calorieTotal
+      : 0;
+  const fatRatio = percentTotal > 0
+    ? fatPct / percentTotal
+    : calorieTotal > 0
+      ? fatCalories / calorieTotal
+      : 0;
+
+  return {
+    proteinG: Number.isFinite(proteinRatio) && proteinRatio > 0 ? round((intake * proteinRatio) / 4, 0) : null,
+    carbsG: Number.isFinite(carbsRatio) && carbsRatio > 0 ? round((intake * carbsRatio) / 4, 0) : null,
+    fatG: Number.isFinite(fatRatio) && fatRatio > 0 ? round((intake * fatRatio) / 9, 0) : null,
+  };
+}
+
+function formatAdaptiveMacroTargets(macros = {}) {
+  const protein = Number(macros?.proteinG);
+  const carbs = Number(macros?.carbsG);
+  const fat = Number(macros?.fatG);
+  if (![protein, carbs, fat].every(Number.isFinite)) return '—';
+  return `${Math.round(protein)}g protein / ${Math.round(carbs)}g carbs / ${Math.round(fat)}g fat`;
+}
+
 function getPathDefinition(pathId) {
   return PROJECTION_PATH_DEFINITIONS.find((path) => path.id === pathId) || PROJECTION_PATH_DEFINITIONS[0];
 }
@@ -884,17 +940,24 @@ export function buildEngineProjectionReportViewModel({
     };
   });
 
+  const adaptiveMacroTargets = buildEngineProjectionAdaptiveMacroTargets({
+    adaptiveIntake: metrics?.averageAdaptiveIntake ?? scenario?.calories,
+    macroPlan,
+  });
+
   return {
     displaySensitivities,
     displayPlateau,
     displayInsights,
     pathComparison,
     pathComparisonRead: getPathComparisonCoachRead(pathComparison),
+    adaptiveMacroTargets,
     methodology: buildEngineProjectionMethodologyItems({
       scenario,
       referenceMetrics,
       macroPlan,
       metrics,
+      adaptiveMacroTargets,
     }),
   };
 }
@@ -905,6 +968,7 @@ function buildEngineProjectionMethodologyItems({
   referenceMetrics = {},
   macroPlan = {},
   metrics = {},
+  adaptiveMacroTargets = {},
 } = {}) {
   const tdee = Math.round(Number(referenceMetrics?.tdee || 0));
   const calories = Math.round(Number(metrics?.averageAdaptiveIntake || scenario?.calories || 0));
@@ -924,6 +988,7 @@ function buildEngineProjectionMethodologyItems({
   const activityBias = Number(scenario?.activityBias || 0);
   const proteinBias = Number(scenario?.proteinBias || 0);
   const recoveryQuality = Number(scenario?.recoveryQuality ?? PROJECTION_RECOVERY_DEFAULT_PERCENT);
+  const adaptiveMacroText = formatAdaptiveMacroTargets(adaptiveMacroTargets);
 
   return [
     {
@@ -936,7 +1001,7 @@ function buildEngineProjectionMethodologyItems({
     },
     {
       title: 'Adaptive intake path',
-      body: `The weekly path recalculates intake as projected TDEE changes. The average adaptive intake is about ${calories || '—'} kcal/day, with an average balance that is ${balanceLabel}.`,
+      body: `The weekly path recalculates intake as projected TDEE changes. The average adaptive intake is about ${calories || '—'} kcal/day, with adaptive macros around ${adaptiveMacroText}/day and an average balance that is ${balanceLabel}.`,
     },
     {
       title: 'Influence settings',
@@ -991,6 +1056,7 @@ export function buildEngineProjectionReportDocumentModel({
     metrics: {
       averageAdaptiveIntake: metrics?.averageAdaptiveIntake ?? null,
       averageDailyBalance: metrics?.averageDailyBalance ?? null,
+      adaptiveMacroTargets: reportViewModel.adaptiveMacroTargets,
       pathComparison: reportViewModel.pathComparison,
     },
     summaryTiles: [
@@ -1021,6 +1087,7 @@ export function buildEngineProjectionReportDocumentModel({
     ],
     pathComparison: reportViewModel.pathComparison,
     pathComparisonRead: reportViewModel.pathComparisonRead,
+    adaptiveMacroTargets: reportViewModel.adaptiveMacroTargets,
     methodology: reportViewModel.methodology,
     referenceTiles: [
       {
@@ -1036,8 +1103,8 @@ export function buildEngineProjectionReportDocumentModel({
         value: `${metrics?.averageAdaptiveIntake ?? scenario?.calories} kcal avg`,
       },
       {
-        label: 'Protein / carbs / fat',
-        value: `${macroPlan?.proteinG} g / ${macroPlan?.carbsG} g / ${macroPlan?.fatG} g`,
+        label: 'Adaptive macros',
+        value: formatAdaptiveMacroTargets(reportViewModel.adaptiveMacroTargets),
       },
       {
         label: 'Execution',
@@ -1079,6 +1146,10 @@ export function buildEngineProjectionReportDocumentModel({
       effectiveIntake: point?.effectiveIntake,
       dailyBalance: point?.dailyBalance,
       distanceFromGoal: point?.distanceFromGoal,
+      adaptiveMacros: buildEngineProjectionAdaptiveMacroTargets({
+        adaptiveIntake: point?.adaptiveIntake ?? point?.effectiveIntake,
+        macroPlan,
+      }),
     })),
   };
 }

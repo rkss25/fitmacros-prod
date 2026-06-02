@@ -34,7 +34,7 @@ export function getAnalysisState({ statusLabel = '', tone = 'neutral', insightId
   }
 
   if (normalizedStatus) {
-    if (['on track', 'on target', 'good', 'stable'].includes(normalizedStatus)) {
+    if (['on track', 'on target', 'good', 'stable', 'very close', 'manageable gap', 'manageable'].includes(normalizedStatus)) {
       return 'onTrack';
     }
 
@@ -54,7 +54,7 @@ export function getAnalysisState({ statusLabel = '', tone = 'neutral', insightId
       return 'under';
     }
 
-    if (['watch', 'close', 'caution', 'up', 'warning'].includes(normalizedStatus)) {
+    if (['watch', 'close', 'caution', 'up', 'warning', 'off pace', 'partial', 'aggressive', 'review'].includes(normalizedStatus)) {
       return 'watch';
     }
 
