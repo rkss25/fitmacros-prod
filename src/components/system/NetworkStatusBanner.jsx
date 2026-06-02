@@ -30,7 +30,7 @@ export default function NetworkStatusBanner() {
       tone: 'danger',
       title: 'You are offline',
       message:
-        'FitMacros will continue save actions automatically when your connection returns.',
+        'fitmacros will continue save actions automatically when your connection returns.',
       dismissible: true,
       onDismiss: () => setOfflineDismissed(true),
     });

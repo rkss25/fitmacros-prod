@@ -112,7 +112,7 @@ export function captureObservabilityRecord(record) {
 
   if (record.type === 'error') {
     const payload = record.payload || {};
-    const nextError = new Error(payload.message || 'FitMacros error');
+    const nextError = new Error(payload.message || 'fitmacros error');
     nextError.name = payload.name || 'Error';
 
     if (payload.stack) {

@@ -4,6 +4,7 @@ import {
   getBlockedGoogleAuthBrowserGuidance,
   shouldBlockGoogleAuthInCurrentBrowser,
 } from '../../lib/firebase/googleAuthFlow';
+import FitmacrosBrand from '../../components/brand/FitmacrosBrand';
 import PublicAuthShell from '../../components/layout/public/PublicAuthShell';
 import PublicButton from '../../components/layout/public/PublicButton';
 
@@ -24,7 +25,7 @@ export default function LoginScreen({ loading, onLogin, onNavigate, authError = 
 
   return (
     <PublicAuthShell>
-      <div className={styles.brand}>fitmacros</div>
+      <FitmacrosBrand className={styles.brand} size="lg" />
       <div className={styles.headingStack}>
         <h1 className={styles.title}>Welcome back</h1>
         <p className={styles.description}>Sign in to continue your targets, history, templates, and insights.</p>

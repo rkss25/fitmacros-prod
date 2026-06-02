@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import FitmacrosBrand from '../brand/FitmacrosBrand';
 import { useAuthStore } from '../../stores/authStore';
 import { footerColumns, mobileNavLinks, topNavLinks } from '../../features/public/publicNavConfig';
 
@@ -142,7 +143,7 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
 
       <header className="fm-public-header">
         <div className="fm-public-header__inner">
-          <a href="/" className="fm-public-brand" onClick={(event) => handleLink(event, '/')}>fitmacros</a>
+          <FitmacrosBrand as="a" href="/" className="fm-public-brand" onClick={(event) => handleLink(event, '/')} size="md" />
 
           <nav className="fm-public-desktop-nav" aria-label="Main navigation">
             {topNavLinks.map((link) => (
@@ -192,7 +193,7 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
             <div className="fm-public-inner">
               <div className="fm-public-footer__grid">
                 <div className="fm-public-footer__brand">
-                  <a href="/" className="fm-public-brand" onClick={(event) => handleLink(event, '/')}>fitmacros</a>
+                  <FitmacrosBrand as="a" href="/" className="fm-public-brand" onClick={(event) => handleLink(event, '/')} size="md" />
                   <p className="fm-public-footer__body">Macro tracking built for how you actually eat.</p>
                 </div>
 

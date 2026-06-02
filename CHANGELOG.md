@@ -1,3 +1,22 @@
+## BRAND-24 — self-hosted fitmacros logo mark and lowercase brand lockup
+**Date:** 2026-06-02
+**Type:** focused branding implementation / self-hosted asset setup
+
+### Changed
+- Added the approved Option 1 fitmacros logo mark as self-hosted SVG assets under `public/brand/`.
+- Added a shared `FitmacrosBrand` component so the logo mark and lowercase `fitmacros` wordmark render consistently across app surfaces.
+- Updated authenticated top navigation, public header/footer, login, and full-screen loader branding to use the shared brand component.
+- Updated the favicon link to use the self-hosted fitmacros mark instead of the temporary inline SVG favicon.
+- Preserved lowercase `fitmacros` as the only user-facing brand casing.
+
+### Why
+- The brand mark should be self-hosted like the app's food icon assets and reused from a shared component instead of duplicated text or one-off SVGs.
+- Keeping `fitmacros` lowercase everywhere protects brand consistency while allowing the new mark to become the visual identity.
+
+### Scope
+- Branding assets, shared brand component, header/login/loader/public chrome usage, favicon link, and casing cleanup only.
+- No simulator logic, mobile/PWA implementation, Firebase/auth/rules, billing, ads, analytics, routing behavior, or food logging behavior changed.
+
 ## SIMULATOR-REPORT-23 — projection macro protection, baseline contract, composer-style drag, and final interaction fixes
 **Date:** 2026-06-02
 **Type:** P0 simulator trust correction / shared interaction alignment

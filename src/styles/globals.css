@@ -1226,12 +1226,11 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .fm-public-brand {
+  --fitmacros-brand-color: var(--text);
+  --fitmacros-brand-font-size: var(--type-size-title-lg);
+  --fitmacros-brand-font-weight: 700;
+  --fitmacros-brand-letter-spacing: -0.03em;
   flex-shrink: 0;
-  color: var(--text);
-  font-size: var(--type-size-title-lg);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1;
   text-decoration: none;
 }
 

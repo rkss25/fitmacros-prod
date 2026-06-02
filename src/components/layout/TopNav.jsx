@@ -1,3 +1,4 @@
+import FitmacrosBrand from '../brand/FitmacrosBrand';
 import { appIcons } from '../ui/appIcons';
 
 import IconButton from '../ui/IconButton';
@@ -32,7 +33,7 @@ export default function TopNav() {
           className={styles.profileButton}
         />
 
-        <div className={styles.brandTitle}>fitmacros</div>
+        <FitmacrosBrand className={styles.brandTitle} size="sm" />
 
         <IconButton
           icon={appIcons.layout.notifications}

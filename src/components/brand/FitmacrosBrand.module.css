@@ -1,0 +1,71 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fitmacros-brand-gap, 8px);
+  min-width: 0;
+  color: var(--fitmacros-brand-color, var(--type-color-page-title, var(--text)));
+  line-height: 1;
+  text-decoration: none;
+  vertical-align: middle;
+}
+
+.mark {
+  display: block;
+  flex: 0 0 auto;
+  width: var(--fitmacros-brand-mark-size, 22px);
+  height: var(--fitmacros-brand-mark-size, 22px);
+  object-fit: contain;
+}
+
+.wordmark {
+  min-width: 0;
+  color: currentColor;
+  font-size: var(--fitmacros-brand-font-size, var(--type-size-body));
+  line-height: 1;
+  font-weight: var(--fitmacros-brand-font-weight, 700);
+  letter-spacing: var(--fitmacros-brand-letter-spacing, -0.03em);
+  text-transform: lowercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brandSizeSm {
+  --fitmacros-brand-gap: 6px;
+  --fitmacros-brand-mark-size: 18px;
+  --fitmacros-brand-font-size: var(--type-size-label);
+}
+
+.brandSizeMd {
+  --fitmacros-brand-gap: 8px;
+  --fitmacros-brand-mark-size: 22px;
+  --fitmacros-brand-font-size: var(--type-size-body);
+}
+
+.brandSizeLg {
+  --fitmacros-brand-gap: 10px;
+  --fitmacros-brand-mark-size: 34px;
+  --fitmacros-brand-font-size: var(--type-size-title-lg);
+}
+
+.brandSizeHero {
+  --fitmacros-brand-gap: 12px;
+  --fitmacros-brand-mark-size: 42px;
+  --fitmacros-brand-font-size: clamp(30px, 5vw, 52px);
+}
+
+.brandMarkOnly {
+  --fitmacros-brand-gap: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

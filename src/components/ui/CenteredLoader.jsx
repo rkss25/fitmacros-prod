@@ -1,3 +1,5 @@
+import FitmacrosBrand from '../brand/FitmacrosBrand';
+
 import styles from './CenteredLoader.module.css';
 
 const DEFAULT_STATUS_MESSAGE = 'Preparing fitmacros...';
@@ -46,7 +48,7 @@ export default function CenteredLoader({
   return (
     <div className={styles.fullScreenWrap} aria-label="Loading" role="status">
       <div className={styles.brandedStack}>
-        <div className={styles.brandTitle}>fitmacros</div>
+        <FitmacrosBrand className={styles.brandTitle} size="lg" />
 
         <LoadingDots />
 

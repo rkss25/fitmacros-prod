@@ -26,7 +26,7 @@ function assertCacheableScope(scope) {
 
   if (FORBIDDEN_CACHE_SCOPES.has(normalizedScope)) {
     throw new Error(
-      `Cache scope "${normalizedScope}" is forbidden because FitMacros does not trust cached auth, onboarding, premium, billing, or protected-route state as a source of truth.`
+      `Cache scope "${normalizedScope}" is forbidden because fitmacros does not trust cached auth, onboarding, premium, billing, or protected-route state as a source of truth.`
     );
   }
 
