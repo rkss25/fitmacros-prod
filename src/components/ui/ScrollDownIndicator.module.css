@@ -1,7 +1,7 @@
 .root {
   --scroll-down-indicator-hit-size: var(--icon-button-size, 38px);
   --scroll-down-indicator-visual-size: 30px;
-  --scroll-down-indicator-surface: var(--icon-button-background);
+  --scroll-down-indicator-surface: var(--button-background);
   --scroll-down-indicator-shadow: 0 8px 18px color-mix(in srgb, var(--shadow-color, #000) 12%, transparent);
 
   width: var(--scroll-down-indicator-hit-size);

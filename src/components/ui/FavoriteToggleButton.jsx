@@ -63,14 +63,14 @@ export default function FavoriteToggleButton({
         '--icon-button-icon-size': `${size}px`,
         '--icon-button-color': active
           ? 'var(--favorite-toggle-color)'
-          : 'var(--icon-button-foreground)',
+          : 'var(--text-secondary)',
         '--icon-button-hover-color': active
           ? 'var(--favorite-toggle-color)'
-          : 'var(--icon-button-foreground)',
+          : 'var(--button-foreground)',
         '--icon-button-hover-background':
-          'var(--icon-button-background)',
+          'var(--button-background)',
         '--icon-button-pressed-background':
-          'var(--icon-button-background)',
+          'var(--button-background)',
       }}
     />
   );

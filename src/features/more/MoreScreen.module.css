@@ -16,7 +16,7 @@
 .backdrop {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--color-app-background, var(--bg)) 48%, transparent);
+  background: color-mix(in srgb, var(--system-background) 48%, transparent);
   backdrop-filter: blur(14px) saturate(118%);
   -webkit-backdrop-filter: blur(14px) saturate(118%);
   pointer-events: none;
@@ -142,13 +142,15 @@
 }
 
 .row:focus-visible {
-  background: var(--subtle-darker-background);
+  background: var(--button-background);
+  color: var(--button-foreground);
   outline: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .row:hover {
-    background: var(--subtle-darker-background);
+    background: var(--button-background);
+    color: var(--button-foreground);
     outline: none;
   }
 }

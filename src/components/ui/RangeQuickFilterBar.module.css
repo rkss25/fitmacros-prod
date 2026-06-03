@@ -35,26 +35,28 @@
 }
 
 .filterButton:focus-visible {
-  background: var(--subtle-darker-background);
+  background: var(--button-background);
+  color: var(--button-foreground);
   outline: none;
 }
 
 .filterButtonActive,
 .filterButtonActive:focus-visible {
-  background: var(--button-bg);
-  color: var(--button-text);
+  background: var(--primary-button-background);
+  color: var(--primary-button-foreground);
   box-shadow: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .filterButton:hover {
-    background: var(--subtle-darker-background);
+    background: var(--button-background);
+    color: var(--button-foreground);
     outline: none;
   }
 
   .filterButtonActive:hover {
-    background: var(--button-bg);
-    color: var(--button-text);
+    background: var(--primary-button-background);
+    color: var(--primary-button-foreground);
     box-shadow: none;
   }
 }

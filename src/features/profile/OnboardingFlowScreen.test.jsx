@@ -95,7 +95,7 @@ describe('OnboardingFlowScreen', () => {
     });
   });
 
-  it('shows Opening fitmacros only after Enter fitmacros is clicked inside onboarding', async () => {
+  it('shows the branded text-free loader after Enter fitmacros is clicked inside onboarding', async () => {
     window.localStorage.setItem(
       'fitmacros:onboarding-draft:user-1',
       JSON.stringify({
@@ -115,6 +115,8 @@ describe('OnboardingFlowScreen', () => {
 
     fireEvent.click(await screen.findByText('Enter fitmacros'));
 
-    expect(await screen.findByText('Opening fitmacros...')).toBeInTheDocument();
+    expect(await screen.findByRole('status', { name: 'Loading' })).toBeInTheDocument();
+
+    expect(screen.queryByText('Opening fitmacros...')).not.toBeInTheDocument();
   });
 });

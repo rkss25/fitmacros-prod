@@ -79,7 +79,7 @@ function MacroDonut({ kcal, metrics }) {
 function buildMacroDonutGradient(metrics) {
   const filledMetrics = metrics.filter((metric) => Number(metric.percentage || 0) > 0);
   if (!filledMetrics.length) {
-    return 'conic-gradient(var(--macro-split-empty-ring-surface, var(--subtle-darker-background)) 0 100%)';
+    return 'conic-gradient(var(--subtle-darker-background) 0 100%)';
   }
 
   let current = 0;

@@ -261,7 +261,7 @@ This follow-up stayed outside simulator math and focused on UI consistency raise
 
 ### Implemented
 
-- Added `--surface-subtle-card` as the shared nested-card subtle surface alias.
+- Added a shared nested-card subtle surface mapping; this has since been folded into the canonical neutral background ladder.
 - Aligned History date-level result cards and chart metric mini cards to the same shared subtle surface.
 - Removed the additional dark fill from History hero gauge cards so the gauges are no longer wrapped in their own darker mini-card surface.
 - Updated the Profile Picture composer to use a single circular option grid with reset, camera, image picker, and avatar choices sharing the same size and hover/focus accent border behavior.

@@ -31,7 +31,7 @@
   padding: 7px 10px 7px 8px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--bottom-nav-border);
-  background: var(--bottom-nav-surface);
+  background: var(--main-background);
   box-shadow: var(--bottom-nav-shadow);
   color: var(--text);
 }

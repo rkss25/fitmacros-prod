@@ -1,17 +1,17 @@
 # fitmacros surface background system
 
-fitmacros uses one small app-wide background ladder. Background names describe the shared visual level, not the feature that happens to use the color. Do not add composer-specific, chart-specific, food-row-specific, or screen-specific background color tokens when one of these roles applies.
+fitmacros uses one small app-wide neutral background ladder. Background names describe the shared visual level, not the feature that happens to use the color. Do not add composer-specific, chart-specific, food-row-specific, input-specific, or screen-specific neutral background tokens when one of these roles applies.
 
-## Canonical background roles
+## Canonical neutral background roles
 
 1. `--system-background`
    - Outer page/app-shell backdrop only.
-   - Used behind the centered authenticated app content and public shells.
+   - Used behind the authenticated app content and public shells.
    - Not used for app cards, composer bodies, rows, inputs, gauges, or empty states.
 
 2. `--main-background`
    - Base app design surface.
-   - Main card/screen surfaces inside the app.
+   - Main screen/card surfaces inside the app.
    - Composer body/background.
    - Enabled input field background.
    - Deep nested rows when a multi-level component intentionally returns to the base surface, such as History `main > subtle-dark > main` log rows.
@@ -30,22 +30,25 @@ fitmacros uses one small app-wide background ladder. Background names describe t
    - Disabled/read-only input fields.
    - Empty or inactive visual fills.
 
-5. `--icon-button-background`
-   - Circular action-control fill.
-   - X, check, plus/minus, expand/collapse, menu, and similar icon buttons.
-   - This is separate from card/row surfaces so action controls do not drift.
+5. `--button-background`
+   - Neutral shared control/highlight fill.
+   - Circular action controls such as X, check, plus/minus, expand/collapse, menu, and similar icon buttons.
+   - Hover/focus/press highlight for reusable controls such as bottom nav items, More rows, and quick filters.
+   - The background value is the same in light and dark themes; foreground/icon/text color must be handled separately with `--button-foreground` when this background is visible.
 
 ## Theme contract
 
-Both light and dark themes must define the same five token names. The values are theme-specific, but the usage hierarchy is identical. Light theme surfaces stay in the same muted green-gray family as the app shell; the circular icon-button fill intentionally remains the same neutral dark control surface in both themes.
+Both light and dark themes must define the same five neutral background token names. The values are theme-specific, but the usage hierarchy is identical. Light theme surfaces must stay in clean neutral light-grey shades, not cream/green/dirty-white shades.
 
 | Role | Dark theme | Light theme |
 | --- | --- | --- |
-| `--system-background` | `#151515` | `#f4f6f3` |
-| `--main-background` | `#1d1d1f` | `#f8faf7` |
-| `--subtle-dark-background` | `#19191b` | `#eef2ec` |
-| `--subtle-darker-background` | `#151517` | `#e4eae2` |
-| `--icon-button-background` | `#2f2f32` | `#2f2f32` |
+| `--system-background` | `#151515` | `#f1f2f4` |
+| `--main-background` | `#1d1d1f` | `#f8f9fb` |
+| `--subtle-dark-background` | `#19191b` | `#eef0f3` |
+| `--subtle-darker-background` | `#151517` | `#e1e4e8` |
+| `--button-background` | `#2f2f32` | `#2f2f32` |
+
+`--primary-button-background` and `--primary-button-foreground` are reserved for accent/CTA buttons only. They are not neutral surface roles and must not be used for normal hover/card/input/placeholder surfaces.
 
 ## Hierarchy examples
 
@@ -55,7 +58,7 @@ Most app screens should follow:
 system-background
   > main-background
       > subtle-dark-background
-      > icon-button-background
+      > button-background for hover/action controls
 ```
 
 History logs and other intentionally multi-level dropdowns may follow:
@@ -65,7 +68,7 @@ system-background
   > main-background
       > subtle-dark-background
           > main-background
-          > icon-button-background
+          > button-background for hover/action controls
 ```
 
 Empty, placeholder, disabled, and inactive fills should not use normal row/card colors:
@@ -76,6 +79,6 @@ main-background
       > subtle-darker-background
 ```
 
-## Legacy aliases
+## No legacy background aliases
 
-Older aliases such as `--surface`, `--surface-strong`, `--surface-alt`, `--surface-soft`, `--surface-elevated`, `--surface-subtle-card`, `--surface-empty-fill`, `--surface-icon-button`, `--today-food-entry-surface`, `--bottom-composer-surface`, and composer summary surface aliases are compatibility mappings only. New code should use the five canonical roles above.
+Do not keep or add neutral background aliases such as `--surface-*`, `--today-food-entry-surface`, composer summary surfaces, chart-track surfaces, `--bg`, or `--color-app-surface`. Existing components should consume the five canonical neutral roles directly so future work does not drift into feature-owned shades again.

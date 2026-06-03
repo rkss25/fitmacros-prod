@@ -26,18 +26,18 @@ export default function FitmacrosBrand({
 
 function FitmacrosMark({ className = '' }) {
   return (
-    <svg className={className} viewBox="0 0 256 256" aria-hidden="true" focusable="false">
+    <svg className={className} viewBox="28 48 200 160" aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id="fitmacros-brand-gradient" x1="40" y1="0" x2="218" y2="0" gradientUnits="userSpaceOnUse">
+        <linearGradient id="fitmacros-brand-gradient" x1="36" y1="48" x2="218" y2="48" gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#6BFF72" />
           <stop offset="0.5" stopColor="#00D1FF" />
           <stop offset="1" stopColor="#007AFF" />
         </linearGradient>
       </defs>
       <g fill="url(#fitmacros-brand-gradient)">
-        <rect x="40" y="56" width="176" height="30" rx="15" />
-        <rect x="40" y="113" width="150" height="30" rx="15" />
-        <rect x="40" y="170" width="72" height="30" rx="15" />
+        <rect x="36" y="54" width="184" height="34" rx="17" />
+        <rect x="36" y="111" width="158" height="34" rx="17" />
+        <rect x="36" y="168" width="82" height="34" rx="17" />
       </g>
     </svg>
   );

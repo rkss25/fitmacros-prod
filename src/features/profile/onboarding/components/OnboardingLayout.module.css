@@ -7,7 +7,7 @@
     max(16px, var(--safe-area-right))
     max(calc(var(--safe-area-bottom) + 16px), 16px)
     max(16px, var(--safe-area-left));
-  background: var(--color-app-background, var(--bg));
+  background: var(--system-background);
   color: var(--color-app-text, var(--text));
   box-sizing: border-box;
 }
@@ -108,8 +108,8 @@
 }
 
 .primaryActionButton {
-  --button-bg: var(--color-brand-accent);
-  --button-text: var(--color-brand-accent-contrast);
+  --primary-button-background: var(--color-brand-accent);
+  --primary-button-foreground: var(--color-brand-accent-contrast);
   min-height: 52px;
   border-radius: 999px;
   border: none;

@@ -8,19 +8,24 @@ import {
 } from './authLoaderMessages';
 
 describe('authLoaderMessages', () => {
-  it('uses neutral startup copy for normal auth/session restore', () => {
-    expect(AUTH_LOADER_MESSAGES.preparing).toBe('Preparing fitmacros...');
+  it('keeps app-level loading copy empty for the branded loader', () => {
+    expect(AUTH_LOADER_MESSAGES.preparing).toBe('');
+    expect(AUTH_LOADER_MESSAGES.preparingOnboarding).toBe('');
+    expect(AUTH_LOADER_MESSAGES.signingIn).toBe('');
+    expect(AUTH_LOADER_MESSAGES.openingApp).toBe('');
+  });
+
+  it('returns an empty message for normal auth/session restore', () => {
     expect(
       getAuthLoadingMessage({
         authReady: false,
         userId: '',
         profileKnown: false,
       })
-    ).toBe(AUTH_LOADER_MESSAGES.preparing);
+    ).toBe('');
   });
 
-  it('uses onboarding preparation copy when refreshing the onboarding route', () => {
-    expect(AUTH_LOADER_MESSAGES.preparingOnboarding).toBe('Preparing onboarding...');
+  it('returns an empty message when refreshing the onboarding route', () => {
     expect(
       getAuthLoadingMessage({
         authReady: false,
@@ -28,11 +33,10 @@ describe('authLoaderMessages', () => {
         userId: '',
         profileKnown: false,
       })
-    ).toBe(AUTH_LOADER_MESSAGES.preparingOnboarding);
+    ).toBe('');
   });
 
-  it('uses sign-in copy only during a real Google handoff while profile status is unknown', () => {
-    expect(AUTH_LOADER_MESSAGES.signingIn).toBe('Signing you in...');
+  it('keeps sign-in handoff branded and text-free while profile status is unknown', () => {
     expect(
       getAuthLoadingMessage({
         authLoginHandoffActive: true,
@@ -41,7 +45,7 @@ describe('authLoaderMessages', () => {
         profileKnown: false,
         onboardingStatus: ONBOARDING_STATUS.unknown,
       })
-    ).toBe(AUTH_LOADER_MESSAGES.signingIn);
+    ).toBe('');
 
     expect(
       getAuthLoadingMessage({
@@ -51,7 +55,7 @@ describe('authLoaderMessages', () => {
         profileKnown: true,
         onboardingStatus: ONBOARDING_STATUS.complete,
       })
-    ).toBe(AUTH_LOADER_MESSAGES.preparing);
+    ).toBe('');
   });
 
   it('resolves confirmed onboarding status from confirmed profile/bootstrap data only', () => {
@@ -74,7 +78,7 @@ describe('authLoaderMessages', () => {
     expect(getConfirmedOnboardingStatus()).toBe(ONBOARDING_STATUS.unknown);
   });
 
-  it('does not use onboarding copy for onboarded app refreshes', () => {
+  it('does not show onboarding copy for onboarded app refreshes', () => {
     expect(
       getAuthLoadingMessage({
         authReady: true,
@@ -83,6 +87,6 @@ describe('authLoaderMessages', () => {
         profileKnown: true,
         userId: 'user_123',
       })
-    ).toBe(AUTH_LOADER_MESSAGES.preparing);
+    ).toBe('');
   });
 });

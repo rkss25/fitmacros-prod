@@ -1,3 +1,25 @@
+## UI-CLEANUP-30 — neutral button background, light grey ladder, and text-free brand loader
+**Date:** 2026-06-03
+**Type:** focused regression fix / surface governance / brand loading polish
+
+### Changed
+- Replaced the former icon-button background role with the broader `--button-background` neutral highlight role and removed old neutral background aliases instead of keeping compatibility mappings.
+- Retuned the light theme surface ladder to clean neutral greys: `#f1f2f4`, `#f8f9fb`, `#eef0f3`, and `#e1e4e8`, while keeping `--button-background: #2f2f32` shared across both themes.
+- Kept transparent icon buttons readable in light theme by using normal text color before hover and switching to `--button-foreground` only when `--button-background` is visible.
+- Applied the shared `--button-background` hover/focus highlight to bottom nav items, More menu rows/options, quick filter buttons, and circular action controls.
+- Reworked the full-screen loader into the centered stack `[logo] / fitmacros / dots` and removed all visible app-level loader copy such as `Preparing fitmacros...`, `Signing you in...`, and `Opening fitmacros...`.
+- Removed the global in-app feedback loader overlay so normal app screens do not show full-screen or card loaders during saves/background work. Toast feedback remains unchanged.
+- Enlarged and strengthened the shared brand mark, kept it balanced beside the top-nav wordmark, and made the top-nav brand button navigate back to Today.
+
+### Why
+- The previous pass still had alias-based background names and a light theme that drifted into a dirty-white/greenish family instead of a clean grey counterpart to the dark theme.
+- `icon-button-background` was too narrow because the same neutral highlight is also used for hover/click treatment on reusable app controls.
+- Visible loading text across auth, refresh, and in-app screens made the app feel slower and less polished.
+
+### Scope
+- Surface tokens, shared button/highlight usage, light theme neutral background values, brand/loader rendering, top-nav brand navigation, documentation, and tests only.
+- No PWA implementation, simulator math, food logging behavior, Firebase/auth/rules, billing, ads, analytics event semantics, or feature business logic changed.
+
 
 ## UI-CLEANUP-29 — background ladder correction, brand mark reliability, and avatar grid restore
 **Date:** 2026-06-03
@@ -8,9 +30,9 @@
 - Aligned the brand mark height to the wordmark font size so the logo mark stays visually as tall as the `f` in `fitmacros`.
 - Restored the Profile Picture composer to a strict three-items-per-row avatar/action grid on both large and small viewports.
 - Added bundled profile-avatar display URLs while preserving saved `/avatars/...` profile values, preventing avatar options and existing selected avatars from disappearing if public avatar paths fail.
-- Set `--icon-button-background` to the same `#2f2f32` value in both light and dark themes and kept icon controls using the shared icon-button foreground.
+- Set `--button-background` to the same `#2f2f32` value in both light and dark themes and kept icon controls using the shared icon-button foreground.
 - Retuned the light background ladder into the same muted green-gray family: `#f4f6f3`, `#f8faf7`, `#eef2ec`, and `#e4eae2`.
-- Moved non-circular row/menu/filter hover fills away from `--icon-button-background` and back onto the normal surface ladder.
+- Moved non-circular row/menu/filter hover fills away from `--button-background` and back onto the normal surface ladder.
 
 ### Why
 - The previous surface pass correctly reduced background drift, but it also exposed regressions where asset-backed brand/avatar images could render broken and where icon-button background was reused for non-icon row hover states.
@@ -25,7 +47,7 @@
 **Type:** app-wide UI surface cleanup / background token governance
 
 ### Changed
-- Replaced feature-owned background thinking with the five canonical app-wide background roles: `--system-background`, `--main-background`, `--subtle-dark-background`, `--subtle-darker-background`, and `--icon-button-background`.
+- Replaced feature-owned background thinking with the five canonical app-wide background roles: `--system-background`, `--main-background`, `--subtle-dark-background`, `--subtle-darker-background`, and `--button-background`.
 - Preserved the approved dark system, main, subtle-dark, and icon-button colors while adding a distinct dark `--subtle-darker-background` for inactive/recessed fills.
 - Added matching light-theme values for the same five roles so both themes share the same hierarchy.
 - Remapped legacy surface aliases to the canonical roles for compatibility, while moving touched shared/components CSS to the new role names.

@@ -8,7 +8,6 @@
   overflow: hidden;
   padding: 16px;
   border-radius: var(--radius-md);
-  --macro-split-donut-center-surface: var(--subtle-dark-background);
   background: var(--subtle-dark-background);
   border: none;
   box-shadow: none;

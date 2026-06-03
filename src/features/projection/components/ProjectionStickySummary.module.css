@@ -5,7 +5,7 @@
   display: grid;
   gap: 8px;
   padding: 0 0 8px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 97%, transparent) 0%, color-mix(in srgb, var(--bg) 94%, transparent) 82%, transparent 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--system-background) 97%, transparent) 0%, color-mix(in srgb, var(--system-background) 94%, transparent) 82%, transparent 100%);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }

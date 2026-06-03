@@ -1,8 +1,8 @@
 export const AUTH_LOADER_MESSAGES = {
-  preparing: 'Preparing fitmacros...',
-  signingIn: 'Signing you in...',
-  preparingOnboarding: 'Preparing onboarding...',
-  openingApp: 'Opening fitmacros...',
+  preparing: '',
+  signingIn: '',
+  preparingOnboarding: '',
+  openingApp: '',
 };
 
 export const ONBOARDING_STATUS = {

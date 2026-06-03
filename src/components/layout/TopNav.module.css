@@ -19,6 +19,7 @@
   --fitmacros-brand-font-size: var(--app-type-nav-brand-size);
   --fitmacros-brand-font-weight: var(--app-type-nav-brand-weight);
   --fitmacros-brand-letter-spacing: var(--app-type-nav-brand-letter-spacing);
+  --fitmacros-brand-mark-size: 1.22em;
   line-height: var(--app-type-nav-brand-line-height);
   color: var(--type-color-page-title);
   text-transform: lowercase;

@@ -3,18 +3,37 @@
   align-items: center;
   gap: var(--fitmacros-brand-gap, 8px);
   min-width: 0;
-  font-size: var(--fitmacros-brand-font-size, var(--type-size-body));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--fitmacros-brand-color, var(--type-color-page-title, var(--text)));
+  font: inherit;
+  font-size: var(--fitmacros-brand-font-size, var(--type-size-body));
   line-height: 1;
   text-decoration: none;
+  text-transform: none;
   vertical-align: middle;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+button.brand {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.brand:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--interactive-press-ring);
 }
 
 .mark {
   display: block;
   flex: 0 0 auto;
-  width: var(--fitmacros-brand-mark-size, 1em);
-  height: var(--fitmacros-brand-mark-size, 1em);
+  width: var(--fitmacros-brand-mark-size, 1.15em);
+  height: var(--fitmacros-brand-mark-size, 1.15em);
 }
 
 .wordmark {
@@ -32,25 +51,25 @@
 
 .brandSizeSm {
   --fitmacros-brand-gap: 6px;
-  --fitmacros-brand-mark-size: 1em;
+  --fitmacros-brand-mark-size: 1.16em;
   --fitmacros-brand-font-size: var(--type-size-label);
 }
 
 .brandSizeMd {
   --fitmacros-brand-gap: 8px;
-  --fitmacros-brand-mark-size: 1em;
+  --fitmacros-brand-mark-size: 1.16em;
   --fitmacros-brand-font-size: var(--type-size-body);
 }
 
 .brandSizeLg {
   --fitmacros-brand-gap: 10px;
-  --fitmacros-brand-mark-size: 1em;
+  --fitmacros-brand-mark-size: 1.18em;
   --fitmacros-brand-font-size: var(--type-size-title-lg);
 }
 
 .brandSizeHero {
   --fitmacros-brand-gap: 12px;
-  --fitmacros-brand-mark-size: 1em;
+  --fitmacros-brand-mark-size: 1.35em;
   --fitmacros-brand-font-size: clamp(30px, 5vw, 52px);
 }
 

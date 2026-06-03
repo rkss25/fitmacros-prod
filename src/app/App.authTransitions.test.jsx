@@ -141,8 +141,8 @@ vi.mock('../features/profile/OnboardingFlowScreen', () => ({
 vi.mock('../components/ui/CenteredLoader', () => ({
   default: ({ message, messages }) => React.createElement(
     'div',
-    { role: 'status' },
-    message || messages?.[0] || 'Preparing fitmacros...'
+    { role: 'status', 'data-testid': 'centered-loader' },
+    message || messages?.[0] || ''
   ),
 }));
 
@@ -348,7 +348,7 @@ describe('App auth loading and onboarding routing', () => {
     expect(await screen.findByText('App shell ready')).toBeInTheDocument();
   });
 
-  it('uses sign-in copy only during the real Google popup handoff', async () => {
+  it('uses the branded text-free loader during the real Google popup handoff', async () => {
     const googleDeferred = createDeferred();
     const bootstrapDeferred = createDeferred();
     const completeProfile = {
@@ -371,7 +371,8 @@ describe('App auth loading and onboarding routing', () => {
       await Promise.resolve();
     });
 
-    expect(await screen.findByText('Signing you in...')).toBeInTheDocument();
+    expect(await screen.findByTestId('centered-loader')).toBeInTheDocument();
+    expect(screen.queryByText('Signing you in...')).not.toBeInTheDocument();
 
     await act(async () => {
       bootstrapDeferred.resolve({ profile: completeProfile, wasCreated: false });

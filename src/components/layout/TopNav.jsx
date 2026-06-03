@@ -33,7 +33,15 @@ export default function TopNav() {
           className={styles.profileButton}
         />
 
-        <FitmacrosBrand className={styles.brandTitle} size="sm" />
+        <FitmacrosBrand
+          as="button"
+          type="button"
+          className={styles.brandTitle}
+          size="sm"
+          onClick={() => setActiveTab('dashboard')}
+          aria-label="Go to Today"
+          title="Go to Today"
+        />
 
         <IconButton
           icon={appIcons.layout.notifications}

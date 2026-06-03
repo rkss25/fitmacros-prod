@@ -25,7 +25,7 @@
   box-sizing: border-box;
   border-radius: 24px;
   border: 1px solid var(--bottom-nav-border);
-  background: var(--bottom-nav-surface);
+  background: var(--main-background);
   box-shadow: var(--bottom-nav-shadow);
   pointer-events: auto;
 }
@@ -48,8 +48,12 @@
 
 @media (hover: hover) and (pointer: fine) {
   .item:hover {
-    color: var(--text-primary);
-    background: var(--bottom-nav-hover-surface);
+    color: var(--button-foreground);
+    background: var(--button-background);
+  }
+
+  .item:hover .label {
+    color: var(--button-foreground);
   }
 }
 

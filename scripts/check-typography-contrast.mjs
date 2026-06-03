@@ -12,47 +12,47 @@ const themeSelectors = {
 const rolePairs = {
   pageLabel: {
     foreground: '--type-color-page-label',
-    background: '--type-surface-page-bg',
+    background: '--system-background',
     minimum: 4.5,
   },
   pageTitle: {
     foreground: '--type-color-page-title',
-    background: '--type-surface-page-bg',
+    background: '--system-background',
     minimum: 7,
   },
   pageDescription: {
     foreground: '--type-color-page-description',
-    background: '--type-surface-page-bg',
+    background: '--system-background',
     minimum: 7,
   },
   cardTitle: {
     foreground: '--type-color-card-title',
-    background: '--type-surface-card-bg',
+    background: '--main-background',
     minimum: 7,
   },
   cardBody: {
     foreground: '--type-color-card-body',
-    background: '--type-surface-card-bg',
+    background: '--main-background',
     minimum: 7,
   },
   miniCardLabel: {
     foreground: '--type-color-mini-card-label',
-    background: '--type-surface-card-bg',
+    background: '--main-background',
     minimum: 4.5,
   },
   miniCardBody: {
     foreground: '--type-color-mini-card-body',
-    background: '--type-surface-card-bg',
+    background: '--main-background',
     minimum: 7,
   },
   listPrimary: {
     foreground: '--type-color-list-primary',
-    background: '--type-surface-card-bg',
+    background: '--main-background',
     minimum: 7,
   },
   listSecondary: {
     foreground: '--type-color-list-secondary',
-    background: '--type-surface-card-bg',
+    background: '--main-background',
     minimum: 4.5,
   },
 };

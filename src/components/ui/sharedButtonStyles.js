@@ -213,7 +213,7 @@ export const optionButtonStyle = {
   padding: '0 10px',
   borderWidth: 1,
   borderStyle: 'solid',
-  borderColor: 'var(--border-option-button)',
+  borderColor: 'color-mix(in srgb, var(--divider) 88%, transparent)',
   borderRadius: 'var(--radius-md)',
   background: 'var(--subtle-darker-background)',
   color: 'var(--type-color-option-button)',
@@ -229,10 +229,10 @@ export const optionButtonStyle = {
 };
 
 export const optionButtonActiveStyle = {
-  background: 'var(--button-bg)',
+  background: 'var(--primary-button-background)',
   borderColor: 'transparent',
-  color: 'var(--button-text)',
-  WebkitTextFillColor: 'var(--button-text)',
+  color: 'var(--primary-button-foreground)',
+  WebkitTextFillColor: 'var(--primary-button-foreground)',
 };
 
 export const optionButtonDisabledStyle = {

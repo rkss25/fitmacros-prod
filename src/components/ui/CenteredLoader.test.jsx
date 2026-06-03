@@ -9,21 +9,23 @@ describe('CenteredLoader', () => {
     expect(screen.getByRole('status')).toBeInTheDocument();
   });
 
-  it('renders full-screen loader with branded title and neutral default copy', () => {
+  it('renders full-screen loader with the stacked brand only', () => {
     render(<CenteredLoader fullScreen />);
 
-    expect(screen.getByText('fitmacros')).toBeInTheDocument();
-    expect(screen.getByText('Preparing fitmacros...')).toBeInTheDocument();
-  });
-
-  it('renders one fixed full-screen message passed by the owner', () => {
-    render(<CenteredLoader fullScreen message="Logging in..." />);
-
-    expect(screen.getByText('Logging in...')).toBeInTheDocument();
+    expect(screen.getAllByText('fitmacros').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Preparing fitmacros...')).not.toBeInTheDocument();
+    expect(screen.queryByText('Signing you in...')).not.toBeInTheDocument();
     expect(screen.queryByText('Opening fitmacros...')).not.toBeInTheDocument();
   });
 
-  it('uses the first legacy messages entry without rotating through later entries', () => {
+  it('ignores owner-provided loading copy so app-level loaders stay text-free', () => {
+    render(<CenteredLoader fullScreen message="Logging in..." />);
+
+    expect(screen.getAllByText('fitmacros').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Logging in...')).not.toBeInTheDocument();
+  });
+
+  it('does not render legacy rotating message entries', () => {
     render(
       <CenteredLoader
         fullScreen
@@ -31,7 +33,8 @@ describe('CenteredLoader', () => {
       />
     );
 
-    expect(screen.getByText('Logging in...')).toBeInTheDocument();
+    expect(screen.getAllByText('fitmacros').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Logging in...')).not.toBeInTheDocument();
     expect(screen.queryByText('Opening fitmacros...')).not.toBeInTheDocument();
   });
 });

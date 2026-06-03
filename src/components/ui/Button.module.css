@@ -31,17 +31,17 @@
 }
 
 .primary {
-  background: var(--button-bg);
-  color: var(--button-text);
-  -webkit-text-fill-color: var(--button-text);
+  background: var(--primary-button-background);
+  color: var(--primary-button-foreground);
+  -webkit-text-fill-color: var(--primary-button-foreground);
   border-color: transparent;
 }
 
 .premium {
   background:
     linear-gradient(180deg, var(--premium) 0%, color-mix(in srgb, var(--premium) 72%, #111827) 100%);
-  color: var(--button-text);
-  -webkit-text-fill-color: var(--button-text);
+  color: var(--primary-button-foreground);
+  -webkit-text-fill-color: var(--primary-button-foreground);
   border-color: transparent;
 }
 

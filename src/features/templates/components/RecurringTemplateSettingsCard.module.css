@@ -63,24 +63,24 @@
 }
 
 .modeButtonActive {
-  color: var(--button-text);
-  -webkit-text-fill-color: var(--button-text);
-  background: var(--button-bg);
+  color: var(--primary-button-foreground);
+  -webkit-text-fill-color: var(--primary-button-foreground);
+  background: var(--primary-button-background);
   border-color: transparent;
 }
 
 .modeButtonActive:focus-visible {
-  color: var(--button-text);
-  -webkit-text-fill-color: var(--button-text);
-  background: var(--button-bg);
+  color: var(--primary-button-foreground);
+  -webkit-text-fill-color: var(--primary-button-foreground);
+  background: var(--primary-button-background);
   border-color: transparent;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .modeButtonActive:hover {
-    color: var(--button-text);
-    -webkit-text-fill-color: var(--button-text);
-    background: var(--button-bg);
+    color: var(--primary-button-foreground);
+    -webkit-text-fill-color: var(--primary-button-foreground);
+    background: var(--primary-button-background);
     border-color: transparent;
   }
 }
@@ -106,18 +106,18 @@
 
 .modeButtonDisabled.modeButtonActive,
 .modeButtonDisabled.modeButtonActive:focus-visible {
-  color: var(--button-text);
-  -webkit-text-fill-color: var(--button-text);
-  background: var(--button-bg);
+  color: var(--primary-button-foreground);
+  -webkit-text-fill-color: var(--primary-button-foreground);
+  background: var(--primary-button-background);
   border-color: transparent;
   opacity: 1;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .modeButtonDisabled.modeButtonActive:hover {
-    color: var(--button-text);
-    -webkit-text-fill-color: var(--button-text);
-    background: var(--button-bg);
+    color: var(--primary-button-foreground);
+    -webkit-text-fill-color: var(--primary-button-foreground);
+    background: var(--primary-button-background);
     border-color: transparent;
     opacity: 1;
   }

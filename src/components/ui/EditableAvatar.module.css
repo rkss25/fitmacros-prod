@@ -86,8 +86,8 @@
   min-height: var(--profile-picture-option-size);
   border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--icon-button-background);
-  color: var(--icon-button-foreground);
+  background: var(--button-background);
+  color: var(--button-foreground);
   display: grid;
   place-items: center;
   padding: 0;
@@ -156,7 +156,7 @@
 
 .cameraError {
   padding: 16px;
-  color: var(--icon-button-foreground);
+  color: var(--button-foreground);
   font-size: 13px;
   line-height: var(--line-height-body);
   text-align: center;

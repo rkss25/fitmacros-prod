@@ -5,7 +5,7 @@
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   overflow-x: hidden;
-  background: var(--color-app-background, var(--bg));
+  background: var(--system-background);
 }
 
 .inner {
