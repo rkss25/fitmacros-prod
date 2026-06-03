@@ -3,7 +3,7 @@
   padding: 12px 14px;
   border-radius: var(--radius-lg);
   border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--divider));
-  background: color-mix(in srgb, var(--accent-soft) 58%, var(--surface-strong) 42%);
+  background: color-mix(in srgb, var(--accent-soft) 58%, var(--main-background) 42%);
   color: var(--text-primary);
   font-size: var(--text-sm);
   font-weight: 700;
@@ -11,10 +11,10 @@
 
 .warning {
   border: 1px solid color-mix(in srgb, var(--warning) 22%, var(--divider));
-  background: color-mix(in srgb, var(--warning) 10%, var(--surface-strong) 90%);
+  background: color-mix(in srgb, var(--warning) 10%, var(--main-background) 90%);
 }
 
 .error {
   border: 1px solid color-mix(in srgb, var(--danger) 22%, var(--divider));
-  background: color-mix(in srgb, var(--danger) 10%, var(--surface-strong) 90%);
+  background: color-mix(in srgb, var(--danger) 10%, var(--main-background) 90%);
 }

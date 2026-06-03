@@ -19,7 +19,7 @@
   padding: 8px;
   border-radius: var(--radius-app-card, var(--radius-lg));
   border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
-  background: var(--bottom-composer-surface, var(--surface-elevated-solid, var(--surface-elevated)));
+  background: var(--main-background);
   box-shadow: 0 16px 28px rgba(0, 0, 0, 0.28);
   z-index: 999;
 }
@@ -46,13 +46,13 @@
 }
 
 .item:focus-visible {
-  background: color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 10%);
+  background: var(--icon-button-background);
   outline: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .item:hover {
-    background: color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 10%);
+    background: var(--icon-button-background);
     outline: none;
   }
 }

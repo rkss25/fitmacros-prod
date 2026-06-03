@@ -13,7 +13,7 @@
   display: grid;
   gap: var(--space-3);
   background:
-    linear-gradient(180deg, color-mix(in srgb, #f5d67a 14%, var(--surface-elevated)) 0%, color-mix(in srgb, #fff4d2 10%, var(--surface)) 100%);
+    linear-gradient(180deg, color-mix(in srgb, #f5d67a 14%, var(--main-background)) 0%, color-mix(in srgb, #fff4d2 10%, var(--main-background)) 100%);
   border-color: color-mix(in srgb, #c99217 24%, var(--border-strong) 76%);
   box-shadow: 0 10px 22px rgba(201, 146, 23, 0.08);
 }
@@ -81,7 +81,7 @@
 .planCardHighlighted {
   border-color: color-mix(in srgb, var(--premium) 40%, var(--border-strong) 60%);
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--premium) 10%, var(--surface-elevated)) 0%, var(--surface) 100%);
+    linear-gradient(180deg, color-mix(in srgb, var(--premium) 10%, var(--main-background)) 0%, var(--main-background) 100%);
 }
 
 .planTopRow {
@@ -102,7 +102,7 @@
   letter-spacing: 0.02em;
   padding: 3px 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--premium) 18%, var(--surface-strong) 82%);
+  background: color-mix(in srgb, var(--premium) 18%, var(--main-background) 82%);
   color: var(--text);
 }
 
@@ -138,13 +138,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--premium) 16%, var(--surface-strong) 84%);
+  background: color-mix(in srgb, var(--premium) 16%, var(--main-background) 84%);
   color: var(--premium);
   flex-shrink: 0;
 }
 
 .benefitIconWrapSubtle {
-  background: var(--surface-strong);
+  background: var(--main-background);
   color: var(--text-muted);
 }
 

@@ -4,7 +4,7 @@ export const DASHBOARD_CHART_COLORS = Object.freeze({
   carbs: 'var(--macro-carbs)',
   fat: 'var(--macro-fat)',
   adherence: 'var(--success, #16a34a)',
-  emptyTrack: 'color-mix(in srgb, var(--text) 10%, transparent)',
+  emptyTrack: 'var(--subtle-darker-background)',
   overage: 'var(--dashboard-overage, #f87171)',
 });
 

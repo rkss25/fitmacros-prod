@@ -1,7 +1,7 @@
 .card {
   overflow: hidden;
   border: none !important;
-  background: var(--surface-elevated);
+  background: var(--main-background);
   box-shadow: none;
 }
 
@@ -35,7 +35,7 @@
 }
 
 .filterButton:focus-visible {
-  background: color-mix(in srgb, var(--surface-elevated) 82%, var(--text) 7%);
+  background: var(--icon-button-background);
   outline: none;
 }
 
@@ -48,7 +48,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .filterButton:hover {
-    background: color-mix(in srgb, var(--surface-elevated) 82%, var(--text) 7%);
+    background: var(--icon-button-background);
     outline: none;
   }
 

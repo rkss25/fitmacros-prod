@@ -122,13 +122,13 @@ function getResultStyle({ resultStatus, solidResultFeedback, style }) {
 }
 
 const successButtonStyle = {
-  background: 'color-mix(in srgb, var(--success) 10%, var(--surface-elevated))',
+  background: 'color-mix(in srgb, var(--success) 10%, var(--main-background))',
   '--icon-button-base-shadow':
     '0 0 0 1px color-mix(in srgb, var(--success) 9%, transparent) inset, var(--shadow-sm)',
 };
 
 const errorButtonStyle = {
-  background: 'color-mix(in srgb, var(--color-feedback-error-neon) 10%, var(--surface-elevated))',
+  background: 'color-mix(in srgb, var(--color-feedback-error-neon) 10%, var(--main-background))',
   '--icon-button-base-shadow':
     '0 0 0 1px color-mix(in srgb, var(--color-feedback-error-neon) 12%, transparent) inset, var(--shadow-sm)',
 };

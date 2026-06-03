@@ -271,7 +271,7 @@ export function createMacroSplitHighlightWidget(widget, totals = {}) {
     badge: {
       label: 'Split',
       color: 'var(--text-muted)',
-      background: 'color-mix(in srgb, var(--surface-strong) 72%, var(--surface))',
+      background: 'var(--subtle-dark-background)',
       borderColor: 'color-mix(in srgb, var(--text-muted-ui) 14%, var(--divider))',
     },
     chartSegments,

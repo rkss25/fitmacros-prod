@@ -47,7 +47,7 @@
 
 .secondary,
 .compactUtility {
-  background: var(--surface-elevated);
+  background: var(--main-background);
   color: var(--type-color-button);
   -webkit-text-fill-color: var(--type-color-button);
   border-color: var(--border);
@@ -55,13 +55,13 @@
 }
 
 .secondaryHovered {
-  background: color-mix(in srgb, var(--surface-elevated) 92%, var(--text) 5%);
+  background: color-mix(in srgb, var(--main-background) 92%, var(--text) 5%);
   border-color: color-mix(in srgb, var(--border) 84%, var(--text) 8%);
   box-shadow: var(--shadow-sm);
 }
 
 .secondaryPressed {
-  background: color-mix(in srgb, var(--surface-elevated) 88%, var(--text) 8%);
+  background: color-mix(in srgb, var(--main-background) 88%, var(--text) 8%);
   border-color: color-mix(in srgb, var(--border) 80%, var(--text) 10%);
   box-shadow: var(--shadow-sm);
 }
@@ -88,25 +88,25 @@
   border-radius: var(--radius-sm);
   font-size: var(--type-size-app-button-compact);
   gap: 6px;
-  background: var(--surface-strong);
+  background: var(--main-background);
   border-color: var(--divider);
 }
 
 .compactUtilityHovered {
-  background: color-mix(in srgb, var(--surface-strong) 92%, var(--text) 5%);
+  background: color-mix(in srgb, var(--main-background) 92%, var(--text) 5%);
   border-color: color-mix(in srgb, var(--divider) 82%, var(--text) 8%);
   box-shadow: var(--shadow-sm);
 }
 
 .compactUtilityPressed {
-  background: color-mix(in srgb, var(--surface-strong) 88%, var(--text) 8%);
+  background: color-mix(in srgb, var(--main-background) 88%, var(--text) 8%);
   border-color: color-mix(in srgb, var(--divider) 78%, var(--text) 10%);
   box-shadow: var(--shadow-sm);
 }
 
 .disabled {
   cursor: not-allowed;
-  background: var(--surface-alt);
+  background: var(--subtle-darker-background);
   color: var(--text-disabled);
   -webkit-text-fill-color: var(--text-disabled);
   border-color: var(--divider);

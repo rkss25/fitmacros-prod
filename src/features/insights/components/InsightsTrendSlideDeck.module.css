@@ -70,7 +70,7 @@
   width: 100%;
   min-height: 200px;
   border-radius: var(--radius-lg);
-  background: var(--surface-soft);
+  background: var(--subtle-darker-background);
 }
 
 .bulletRow {
@@ -103,5 +103,5 @@
 .carouselCardFrame > * {
   border: none !important;
   box-shadow: none !important;
-  background: var(--surface-elevated) !important;
+  background: var(--main-background) !important;
 }

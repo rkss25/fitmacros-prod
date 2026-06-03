@@ -2,7 +2,7 @@
   overflow: hidden;
   border: 1px solid transparent;
   border-radius: var(--radius-app-row, var(--radius-lg));
-  background: var(--surface-subtle-card, var(--today-food-entry-surface, var(--surface)));
+  background: var(--subtle-dark-background);
   box-shadow: none;
 }
 
@@ -68,7 +68,7 @@
   padding: 0 8px;
   border-radius: var(--radius-pill);
   color: var(--text-muted-ui);
-  background: color-mix(in srgb, var(--surface-alt) 82%, transparent);
+  background: color-mix(in srgb, var(--subtle-dark-background) 82%, transparent);
   font-size: var(--type-size-micro);
   line-height: var(--type-line-height-app-guidance-badge);
   font-weight: var(--type-weight-app-guidance-badge);

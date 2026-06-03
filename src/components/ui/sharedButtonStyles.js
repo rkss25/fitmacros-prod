@@ -131,7 +131,7 @@ export const sharedSurfaceButtonStyle = {
   borderWidth: 1,
   borderStyle: 'solid',
   borderColor: 'var(--border)',
-  background: 'var(--surface-elevated)',
+  background: 'var(--main-background)',
   color: 'var(--type-color-button)',
   ...typography.buttonMuted,
   boxShadow: 'var(--shadow-sm)',
@@ -144,7 +144,7 @@ export const sharedCompactUtilitySurfaceButtonStyle = {
   borderWidth: 1,
   borderStyle: 'solid',
   borderColor: 'color-mix(in srgb, var(--divider) 92%, transparent)',
-  background: 'var(--surface-strong)',
+  background: 'var(--subtle-dark-background)',
   color: 'var(--type-color-button)',
   ...typography.controlMuted,
   fontWeight: 'var(--font-weight-regular)',
@@ -152,12 +152,10 @@ export const sharedCompactUtilitySurfaceButtonStyle = {
 };
 
 export const interactiveIconButtonStateStyles = {
-  hoverBackground:
-    'color-mix(in srgb, var(--surface-elevated) 82%, var(--text) 12%)',
+  hoverBackground: 'var(--icon-button-background)',
   hoverBorderColor: 'transparent',
   hoverBoxShadow: 'none',
-  pressedBackground:
-    'color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 18%)',
+  pressedBackground: 'var(--icon-button-background)',
   pressedBorderColor: 'transparent',
   pressedBoxShadow: 'none',
 };
@@ -186,7 +184,7 @@ export const compactSegmentedOptionStyles = {
   borderStyle: 'solid',
   borderColor: 'color-mix(in srgb, var(--divider) 88%, transparent)',
   borderRadius: 'var(--radius-md)',
-  background: 'var(--surface-strong)',
+  background: 'var(--main-background)',
   color: 'var(--type-color-control-muted)',
   ...compactControlTypographyStyle,
   cursor: 'pointer',
@@ -217,7 +215,7 @@ export const optionButtonStyle = {
   borderStyle: 'solid',
   borderColor: 'var(--border-option-button)',
   borderRadius: 'var(--radius-md)',
-  background: 'var(--surface-option-button)',
+  background: 'var(--icon-button-background)',
   color: 'var(--type-color-option-button)',
   ...typography.optionButton,
   cursor: 'pointer',

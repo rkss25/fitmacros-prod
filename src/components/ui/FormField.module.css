@@ -43,7 +43,7 @@
   padding: 0 14px;
   border-radius: var(--radius-md);
   border: 1px solid var(--divider);
-  background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
+  background: var(--main-background);
   color: var(--type-color-control);
   outline: none;
   box-sizing: border-box;
@@ -63,7 +63,7 @@
 
 .readOnlyControl {
   cursor: default;
-  background: var(--composer-summary-empty-surface, color-mix(in srgb, var(--surface-strong) 72%, #000 14%));
+  background: var(--subtle-darker-background);
   border-color: color-mix(in srgb, var(--divider) 78%, transparent);
   box-shadow: none;
   opacity: 1;

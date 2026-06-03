@@ -2,7 +2,7 @@
   overflow: hidden;
   border: none !important;
   border-radius: var(--radius-app-card, var(--radius-lg));
-  background: var(--surface-elevated);
+  background: var(--main-background);
   box-shadow: var(--shadow-sm);
 }
 
@@ -46,7 +46,7 @@
   border-radius: var(--radius-pill);
   padding: 0 8px;
   color: var(--guidance-type-meta-color);
-  background: color-mix(in srgb, var(--surface-alt) 82%, transparent);
+  background: color-mix(in srgb, var(--subtle-dark-background) 82%, transparent);
   font-size: var(--type-size-app-guidance-badge);
   line-height: var(--type-line-height-app-guidance-badge);
   font-weight: var(--type-weight-app-guidance-badge);

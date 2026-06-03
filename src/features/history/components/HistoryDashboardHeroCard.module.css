@@ -11,7 +11,7 @@
   overflow: hidden;
   border: none !important;
   border-radius: var(--radius-app-card, var(--radius-lg));
-  background: var(--surface-elevated);
+  background: var(--main-background);
   box-shadow: var(--shadow-md);
 }
 

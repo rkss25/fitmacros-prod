@@ -15,7 +15,7 @@
   overflow: auto;
   border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
   border-radius: var(--radius-app-card, var(--radius-lg));
-  background: var(--bottom-composer-surface, var(--surface-elevated-solid, var(--surface-elevated)));
+  background: var(--main-background);
   box-shadow: var(--shadow-lg);
   padding: 12px;
 }

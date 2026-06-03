@@ -20,7 +20,7 @@
 }
 
 .toast {
-  --toast-icon-background: var(--surface-alt);
+  --toast-icon-background: var(--subtle-dark-background);
   --toast-icon-color: var(--text-primary, var(--text));
   display: inline-flex;
   align-items: center;
@@ -52,7 +52,7 @@
 }
 
 .info {
-  --toast-icon-background: var(--surface-alt);
+  --toast-icon-background: var(--subtle-dark-background);
   --toast-icon-color: var(--text-primary, var(--text));
 }
 

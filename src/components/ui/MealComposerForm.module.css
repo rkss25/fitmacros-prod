@@ -65,7 +65,7 @@
   border-radius: var(--radius-md);
   outline: none;
   box-shadow: none !important;
-  background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
+  background: var(--main-background);
   color: var(--type-color-control);
   font-size: var(--type-size-control-input);
   line-height: 1;
@@ -75,7 +75,7 @@
 .control:global(.fm-readonly-control),
 .control:global(.fm-readonly-control):disabled {
   cursor: default;
-  background: var(--composer-summary-empty-surface, color-mix(in srgb, var(--surface-strong) 72%, #000 14%));
+  background: var(--subtle-darker-background);
   border-color: color-mix(in srgb, var(--divider) 78%, transparent);
   color: var(--form-type-muted-color);
   -webkit-text-fill-color: var(--form-type-muted-color);

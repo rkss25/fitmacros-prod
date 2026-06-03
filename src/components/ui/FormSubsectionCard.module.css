@@ -4,7 +4,7 @@
   padding: 10px;
   border-radius: var(--radius-md);
   border: 1px solid var(--divider);
-  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  background: var(--subtle-dark-background);
 }
 
 .header {

@@ -34,12 +34,12 @@
   padding: 12px 14px;
   border-radius: 10px;
   border: 1px solid var(--border);
-  background: var(--surface-soft);
+  background: var(--subtle-darker-background);
 }
 
 .noticeWarn {
   border-color: color-mix(in srgb, var(--warning, #f59e0b) 32%, var(--divider));
-  background: color-mix(in srgb, var(--warning, #f59e0b) 8%, var(--surface-soft));
+  background: color-mix(in srgb, var(--warning, #f59e0b) 8%, var(--subtle-darker-background));
 }
 
 .noticeIcon {
@@ -63,7 +63,7 @@
   padding: 13px 20px;
   border-radius: 10px;
   border: 1px solid var(--border-strong);
-  background: var(--surface-strong);
+  background: var(--main-background);
   color: var(--text);
   font-size: var(--type-size-body);
   font-weight: 600;

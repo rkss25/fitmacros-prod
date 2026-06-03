@@ -1,12 +1,36 @@
 :root {
-  --bg: #f4f6f3;
+  /* App-wide background ladder. Keep background naming visual-level based so
+   * feature-specific surfaces do not drift into new one-off shades.
+   */
+  --system-background: #f4f6f3;
+  --main-background: #ffffff;
+  --subtle-dark-background: #eef1ed;
+  --subtle-darker-background: #e5e7eb;
+  --icon-button-background: #e5e7eb;
+
+  /* Legacy compatibility aliases. New surface work should consume the five
+   * canonical background tokens above instead of adding feature-owned variants.
+   */
+  --surface-main-background: var(--main-background);
+  --surface-card-background: var(--main-background);
+  --surface-subtle-card: var(--subtle-dark-background);
+  --surface-empty-fill: var(--subtle-darker-background);
+  --surface-icon-button: var(--icon-button-background);
+  --today-food-entry-surface: var(--subtle-dark-background);
+  --bottom-composer-surface: var(--main-background);
+  --composer-summary-card-surface: var(--subtle-dark-background);
+  --composer-summary-empty-surface: var(--subtle-darker-background);
+  --macro-split-empty-ring-surface: var(--subtle-darker-background);
+  --macro-split-donut-center-surface: var(--subtle-dark-background);
+
+  --bg: var(--system-background);
   --bg-accent: none;
-  --surface: rgba(255, 255, 255, 0.96);
-  --surface-strong: #eef1ed;
-  --surface-alt: #eef1ed;
-  --surface-soft: #eef1ed;
-  --surface-elevated: rgba(255, 255, 255, 0.94);
-  --surface-elevated-solid: #ffffff;
+  --surface: var(--main-background);
+  --surface-strong: var(--main-background);
+  --surface-alt: var(--subtle-dark-background);
+  --surface-soft: var(--subtle-darker-background);
+  --surface-elevated: var(--main-background);
+  --surface-elevated-solid: var(--main-background);
   --chrome-surface: rgba(255, 255, 255, 0.72);
   --text: #111827;
   --text-muted: #4b5563;
@@ -17,19 +41,14 @@
   --accent: var(--color-brand-accent);
   --accent-strong: var(--color-brand-accent-strong);
   --accent-soft: rgba(0, 230, 118, 0.12);
-  --color-app-background: #f4f6f3;
-  --color-app-surface: #ffffff;
-  --color-app-surface-soft: #eef1ed;
-  --color-app-input-background: #f5f6f8;
+  --color-app-background: var(--system-background);
+  --color-app-surface: var(--main-background);
+  --color-app-surface-soft: var(--subtle-dark-background);
+  --color-app-input-background: var(--main-background);
   --color-app-text: #15181c;
   --color-app-text-muted: #6b7280;
   --color-app-border: rgba(21, 24, 28, 0.14);
   --color-app-border-soft: rgba(21, 24, 28, 0.08);
-  --surface-main-background: var(--color-app-background);
-  --surface-card-background: var(--color-app-surface);
-  --surface-subtle-card: var(--color-app-surface-soft);
-  --surface-empty-fill: #e5e7eb;
-  --surface-icon-button: #e5e7eb;
   --color-brand-accent: #00e676;
   --color-brand-accent-strong: #00c853;
   --color-brand-accent-contrast: #06110a;
@@ -652,8 +671,8 @@
   --type-color-tab: var(--text-primary);
   --type-color-option-button: #37404a;
   --surface-option-button: #f7f7f9;
-  --surface-highlight-subtle: color-mix(in srgb, var(--accent) 4%, var(--surface-elevated));
-  --surface-highlight-subtle-hover: color-mix(in srgb, var(--accent) 6%, var(--surface-elevated));
+  --surface-highlight-subtle: color-mix(in srgb, var(--accent) 4%, var(--main-background));
+  --surface-highlight-subtle-hover: color-mix(in srgb, var(--accent) 6%, var(--main-background));
   --border-highlight-subtle: color-mix(in srgb, var(--accent) 14%, var(--divider));
   --border-highlight-subtle-hover: color-mix(in srgb, var(--accent) 20%, var(--divider));
   --shadow-highlight-subtle: 0 0 0 1px color-mix(in srgb, var(--accent) 4%, transparent) inset;
@@ -679,8 +698,7 @@
   --radius-pill: 999px;
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
 
-  --today-food-entry-surface: color-mix(in srgb, var(--surface-elevated) 64%, var(--surface-alt) 36%);
-  --surface-subtle-card: var(--today-food-entry-surface);
+  --today-food-entry-surface: var(--subtle-dark-background);
   --interactive-control-hover-surface: rgba(15, 23, 42, 0.055);
   --interactive-control-pressed-surface: rgba(15, 23, 42, 0.085);
   --bottom-nav-surface: var(--color-app-surface);
@@ -707,6 +725,24 @@
 
 [data-theme='dark'] {
 
+  --system-background: #151515;
+  --main-background: #1d1d1f;
+  --subtle-dark-background: #19191b;
+  --subtle-darker-background: #151517;
+  --icon-button-background: #2f2f32;
+
+  --surface-main-background: var(--main-background);
+  --surface-card-background: var(--main-background);
+  --surface-subtle-card: var(--subtle-dark-background);
+  --surface-empty-fill: var(--subtle-darker-background);
+  --surface-icon-button: var(--icon-button-background);
+  --today-food-entry-surface: var(--subtle-dark-background);
+  --bottom-composer-surface: var(--main-background);
+  --composer-summary-card-surface: var(--subtle-dark-background);
+  --composer-summary-empty-surface: var(--subtle-darker-background);
+  --macro-split-empty-ring-surface: var(--subtle-darker-background);
+  --macro-split-donut-center-surface: var(--subtle-dark-background);
+
   --text-primary: #f5f5f5;
   --text-secondary: #d7d7d9;
   --text-muted-ui: #a8a8ad;
@@ -715,20 +751,14 @@
   --text-accent: var(--color-brand-accent);
   --text-on-accent: #111111;
 
-  --surface-main-background: #151515;
-  --surface-card-background: #1d1d1f;
-  --surface-subtle-card: #19191b;
-  --surface-empty-fill: #242426;
-  --surface-icon-button: #2f2f32;
-
-  --bg: var(--surface-main-background);
+  --bg: var(--system-background);
   --bg-accent: none;
-  --surface: var(--surface-card-background);
-  --surface-strong: var(--surface-card-background);
-  --surface-alt: var(--surface-subtle-card);
-  --surface-soft: var(--surface-empty-fill);
-  --surface-elevated: var(--surface-card-background);
-  --surface-elevated-solid: var(--surface-card-background);
+  --surface: var(--main-background);
+  --surface-strong: var(--main-background);
+  --surface-alt: var(--subtle-dark-background);
+  --surface-soft: var(--subtle-darker-background);
+  --surface-elevated: var(--main-background);
+  --surface-elevated-solid: var(--main-background);
   --chrome-surface: rgba(21, 21, 21, 0.78);
   --text: #f5f5f5;
   --text-muted: #a8a8ad;
@@ -751,10 +781,10 @@
   --success-border: rgba(0, 247, 127, 0.22);
   --button-bg: linear-gradient(180deg, var(--color-brand-accent) 0%, var(--color-brand-accent-strong) 100%);
   --button-text: var(--color-brand-accent-contrast);
-  --color-app-background: var(--surface-main-background);
-  --color-app-surface: var(--surface-card-background);
-  --color-app-surface-soft: var(--surface-subtle-card);
-  --color-app-input-background: var(--surface-main-background);
+  --color-app-background: var(--system-background);
+  --color-app-surface: var(--main-background);
+  --color-app-surface-soft: var(--subtle-dark-background);
+  --color-app-input-background: var(--main-background);
   --color-app-text: #f5f5f5;
   --color-app-text-muted: #a8a8ad;
   --color-app-border: rgba(255, 255, 255, 0.13);
@@ -784,9 +814,9 @@
   --type-color-helper-soft: var(--type-color-helper);
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.08);
   --type-color-option-button: #d6d9e2;
-  --surface-option-button: var(--surface-icon-button);
-  --surface-highlight-subtle: color-mix(in srgb, var(--accent) 7%, var(--surface-elevated));
-  --surface-highlight-subtle-hover: color-mix(in srgb, var(--accent) 10%, var(--surface-elevated));
+  --surface-option-button: var(--icon-button-background);
+  --surface-highlight-subtle: color-mix(in srgb, var(--accent) 7%, var(--main-background));
+  --surface-highlight-subtle-hover: color-mix(in srgb, var(--accent) 10%, var(--main-background));
   --border-highlight-subtle: color-mix(in srgb, var(--accent) 16%, var(--divider));
   --border-highlight-subtle-hover: color-mix(in srgb, var(--accent) 24%, var(--divider));
   --shadow-highlight-subtle: 0 0 0 1px color-mix(in srgb, var(--accent) 6%, transparent) inset;
@@ -794,7 +824,7 @@
   --border-option-button: color-mix(in srgb, var(--divider) 88%, transparent);
   --border-option-button-active: var(--border-highlight-subtle);
 
-  --today-food-entry-surface: var(--surface-subtle-card);
+  --today-food-entry-surface: var(--subtle-dark-background);
   --interactive-control-hover-surface: color-mix(in srgb, var(--text) 5%, transparent);
   --interactive-control-pressed-surface: color-mix(in srgb, var(--text) 8%, transparent);
   --bottom-nav-surface: var(--color-app-surface);

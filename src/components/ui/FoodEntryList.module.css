@@ -38,7 +38,7 @@
 }
 
 .entryCardMultiDropdown {
-  --today-food-entry-surface: var(--surface-elevated);
+  --food-entry-row-background: var(--main-background);
 }
 
 @keyframes logSectionFoodEntryIn {

@@ -103,7 +103,7 @@ export const inlineErrorStyle = {
   marginBottom: 10,
   padding: '10px 12px',
   borderRadius: 'var(--radius-md)',
-  background: 'color-mix(in srgb, var(--danger) 14%, var(--surface-elevated))',
+  background: 'color-mix(in srgb, var(--danger) 14%, var(--main-background))',
   border: '1px solid color-mix(in srgb, var(--danger) 22%, transparent)',
   color: 'var(--text)',
   fontSize: 'var(--font-caption)',

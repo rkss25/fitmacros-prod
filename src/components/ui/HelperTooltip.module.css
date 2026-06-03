@@ -81,7 +81,7 @@
   padding: 8px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--divider);
-  background: var(--surface);
+  background: var(--main-background);
   color: var(--type-color-helper);
   box-shadow: var(--tooltip-shadow);
   z-index: 120;

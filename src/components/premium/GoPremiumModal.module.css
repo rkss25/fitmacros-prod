@@ -22,8 +22,8 @@
   border-color: color-mix(in srgb, var(--warning) 28%, var(--border));
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--warning) 10%, var(--surface-elevated)) 0%,
-    var(--surface) 100%
+    color-mix(in srgb, var(--warning) 10%, var(--main-background)) 0%,
+    var(--main-background) 100%
   );
 }
 
@@ -35,7 +35,7 @@
   height: 44px;
   border-radius: 999px;
   border: 1px solid var(--divider);
-  background: var(--surface);
+  background: var(--main-background);
   color: var(--text-muted);
   display: inline-flex;
   align-items: center;

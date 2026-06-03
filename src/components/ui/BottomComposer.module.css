@@ -47,7 +47,7 @@
   overflow: hidden;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
-  background: var(--bottom-composer-surface, var(--surface-elevated-solid, var(--surface-elevated)));
+  background: var(--main-background);
   width: var(--bottom-composer-sheet-width);
   height: clamp(
     var(--bottom-composer-sheet-min-height),
@@ -75,12 +75,9 @@
 }
 
 
-.sheetFoodEntry {
-  --bottom-composer-surface: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-elevated-solid, var(--surface-elevated)) 88%, #000 10%));
-}
-
+.sheetFoodEntry,
 .sheetCard {
-  --bottom-composer-surface: var(--surface-elevated-solid, var(--surface-elevated));
+  background: var(--main-background);
 }
 
 .sheetCentered {
@@ -187,7 +184,7 @@
   justify-content: flex-end;
   gap: 10px;
   padding: 12px 14px calc(max(var(--safe-area-bottom), 8px) + 6px);
-  background: var(--bottom-composer-surface, var(--surface-elevated-solid, var(--surface-elevated)));
+  background: var(--main-background);
   border-top: 1px solid var(--divider);
 }
 

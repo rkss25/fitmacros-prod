@@ -5,7 +5,7 @@
   padding: 16px;
   border-radius: 20px;
   border: 1px solid var(--color-app-border-soft, var(--border));
-  background: var(--color-app-surface, var(--surface-strong));
+  background: var(--main-background);
   text-align: center;
 }
 
@@ -52,7 +52,7 @@
   padding: 14px 12px;
   border-radius: 18px;
   border: 1px solid var(--color-app-border-soft, var(--border));
-  background: var(--color-app-surface, var(--surface-strong));
+  background: var(--main-background);
   text-align: center;
 }
 

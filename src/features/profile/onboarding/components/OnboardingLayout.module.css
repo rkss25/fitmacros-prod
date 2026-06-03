@@ -123,7 +123,7 @@
   min-height: 50px;
   border-radius: 999px;
   color: var(--color-app-text, var(--text));
-  background: var(--color-app-surface, var(--surface-strong));
+  background: var(--main-background);
   border-color: var(--color-app-border, var(--border));
   box-shadow: none;
   font-size: var(--app-type-primary-action-size);

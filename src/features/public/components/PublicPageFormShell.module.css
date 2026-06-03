@@ -4,7 +4,7 @@
   padding: 24px 26px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: var(--surface);
+  background: var(--main-background);
 }
 
 .header {

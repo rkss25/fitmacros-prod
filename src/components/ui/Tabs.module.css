@@ -55,7 +55,7 @@
 }
 
 .active {
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface-elevated));
+  background: color-mix(in srgb, var(--accent) 10%, var(--main-background));
   border-color: color-mix(in srgb, var(--accent) 26%, var(--border));
   color: var(--type-color-tab);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent) inset, var(--shadow-xs);

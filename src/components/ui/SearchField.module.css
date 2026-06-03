@@ -30,7 +30,7 @@
   font-size: var(--type-size-control-input);
   font-weight: var(--font-weight-regular);
   color: var(--type-color-control);
-  background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
+  background: var(--main-background);
   box-shadow: none !important;
   -webkit-appearance: none;
   appearance: none;
@@ -54,7 +54,7 @@
   --icon-button-size: 28px;
   --icon-button-color: var(--text-muted-ui);
   --icon-button-hover-color: var(--text-primary);
-  --icon-button-surface-background: color-mix(in srgb, var(--surface-elevated) 82%, var(--text) 12%);
+  --icon-button-surface-background: var(--icon-button-background);
   --icon-button-hover-background: var(--icon-button-surface-background);
   --icon-button-highlight-color: var(--color-brand-accent);
   position: absolute;

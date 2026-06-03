@@ -18,7 +18,7 @@
   margin: 0;
   border: 1.5px solid color-mix(in srgb, var(--divider) 82%, transparent);
   border-radius: 5px;
-  background: var(--surface-strong);
+  background: var(--main-background);
   display: grid;
   place-content: center;
   cursor: inherit;

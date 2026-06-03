@@ -22,7 +22,7 @@
   padding: 10px;
   border-radius: var(--radius-md);
   border: 1px solid var(--divider);
-  background: var(--surface);
+  background: var(--main-background);
 }
 
 .customFieldsRow {
@@ -61,7 +61,7 @@
   min-height: 30px;
   border-radius: var(--radius-md);
   border: 1px solid var(--divider);
-  background: var(--surface);
+  background: var(--main-background);
   white-space: nowrap;
   overflow: hidden;
 }

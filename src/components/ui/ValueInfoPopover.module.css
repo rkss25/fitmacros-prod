@@ -16,7 +16,7 @@
 .trigger:hover,
 .trigger:focus,
 .trigger:active {
-  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+  background: var(--subtle-dark-background);
   box-shadow: none;
   transform: none;
 }
@@ -43,7 +43,7 @@
   padding: 10px 12px;
   border-radius: var(--radius-app-row, var(--radius-lg));
   border: 1px solid color-mix(in srgb, var(--divider) 84%, transparent);
-  background: var(--surface-elevated-solid, var(--surface-elevated));
+  background: var(--main-background);
   box-shadow: 0 14px 24px rgba(0, 0, 0, 0.24);
   z-index: 1000;
   visibility: hidden;

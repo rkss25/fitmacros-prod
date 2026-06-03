@@ -18,7 +18,7 @@
   border-radius: var(--radius-md);
   outline: none;
   box-shadow: none;
-  background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
+  background: var(--main-background);
   color: var(--type-color-control);
   font-size: var(--type-size-control-input);
   line-height: 1;
@@ -42,7 +42,7 @@
 .fm-select-control[aria-readonly='true'],
 .fm-readonly-control {
   cursor: default;
-  background: var(--composer-summary-empty-surface, color-mix(in srgb, var(--surface-strong) 72%, #000 14%));
+  background: var(--subtle-darker-background);
   border-color: color-mix(in srgb, var(--divider) 78%, transparent);
   color: var(--form-type-muted-color);
   -webkit-text-fill-color: var(--form-type-muted-color);
@@ -309,7 +309,7 @@ input[type='number']::-webkit-inner-spin-button {
   padding: 32px 34px;
   border: 1px solid var(--border);
   border-radius: 18px;
-  background: var(--surface);
+  background: var(--main-background);
 }
 
 .fm-public-article__read-time {
@@ -346,7 +346,7 @@ input[type='number']::-webkit-inner-spin-button {
   padding: 18px 20px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--surface) 86%, var(--bg));
+  background: color-mix(in srgb, var(--main-background) 86%, var(--bg));
 }
 
 .fm-public-article__coverage-eyebrow {
@@ -634,7 +634,7 @@ input[type='number']::-webkit-inner-spin-button {
   padding: 6px 9px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--surface-elevated);
+  background: var(--main-background);
   color: var(--text-muted);
   font-family: inherit;
   font-size: var(--type-size-caption);
@@ -713,7 +713,7 @@ input[type='number']::-webkit-inner-spin-button {
   padding: 22px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--main-background);
 }
 
 .fm-public-document__number {
@@ -723,7 +723,7 @@ input[type='number']::-webkit-inner-spin-button {
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  background: color-mix(in srgb, var(--accent) 10%, var(--main-background));
   color: var(--accent);
   font-size: var(--type-size-caption);
   font-weight: var(--font-weight-bold);
@@ -866,7 +866,7 @@ input[type='number']::-webkit-inner-spin-button {
   padding: 32px;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: var(--surface);
+  background: var(--main-background);
   box-sizing: border-box;
 }
 
@@ -941,7 +941,7 @@ input[type='number']::-webkit-inner-spin-button {
   padding: 20px 22px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--main-background);
 }
 
 .fm-public-card--value {
@@ -986,7 +986,7 @@ input[type='number']::-webkit-inner-spin-button {
   padding: 20px 22px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--main-background);
 }
 
 .fm-public-card--roadmap-item {
@@ -1076,7 +1076,7 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .fm-public-section--soft {
-  background: color-mix(in srgb, var(--surface) 42%, transparent);
+  background: color-mix(in srgb, var(--main-background) 42%, transparent);
 }
 
 .fm-public-section__content {
@@ -1253,7 +1253,7 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .fm-public-nav-link--active {
-  background: color-mix(in srgb, var(--accent) 6%, var(--surface-elevated));
+  background: color-mix(in srgb, var(--accent) 6%, var(--main-background));
   color: var(--text);
   font-weight: var(--font-weight-medium);
 }
@@ -1781,7 +1781,7 @@ input[type='number']::-webkit-inner-spin-button {
   display: grid;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: var(--surface);
+  background: var(--main-background);
 }
 
 .fm-landing-card--simple,
@@ -2015,7 +2015,7 @@ input[type='number']::-webkit-inner-spin-button {
   padding: 20px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: var(--surface);
+  background: var(--main-background);
 }
 
 .fm-about-trust-card__check {
@@ -2075,7 +2075,7 @@ input[type='number']::-webkit-inner-spin-button {
   padding: 24px 26px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: var(--surface);
+  background: var(--main-background);
 }
 
 .fm-features-row__intro,
@@ -2127,7 +2127,7 @@ input[type='number']::-webkit-inner-spin-button {
   padding: 5px 10px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--main-background);
   color: var(--text);
   font-size: var(--type-size-meta);
   font-weight: 600;
@@ -2169,7 +2169,7 @@ input[type='number']::-webkit-inner-spin-button {
   padding: 24px 26px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: var(--surface);
+  background: var(--main-background);
 }
 
 .fm-features-compare-card__title {
@@ -2203,7 +2203,7 @@ input[type='number']::-webkit-inner-spin-button {
   padding: 28px 30px;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: var(--surface);
+  background: var(--main-background);
 }
 
 .fm-pricing-plan--premium {
@@ -2330,7 +2330,7 @@ input[type='number']::-webkit-inner-spin-button {
   padding: 22px 24px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: var(--surface);
+  background: var(--main-background);
 }
 
 .fm-pricing-faq-card__title {
@@ -2363,7 +2363,7 @@ input[type='number']::-webkit-inner-spin-button {
   padding: 24px 26px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: var(--surface);
+  background: var(--main-background);
   color: inherit;
   font-family: inherit;
   text-align: left;
@@ -2439,7 +2439,7 @@ input[type='number']::-webkit-inner-spin-button {
   padding: 26px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: var(--surface);
+  background: var(--main-background);
 }
 
 .fm-info-consent-status {
@@ -2480,7 +2480,7 @@ input[type='number']::-webkit-inner-spin-button {
   padding: 20px 22px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: var(--surface);
+  background: var(--main-background);
 }
 
 .fm-roadmap-card__number {

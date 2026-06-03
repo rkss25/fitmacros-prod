@@ -36,7 +36,7 @@
   padding: 10px 12px;
   border-radius: var(--radius-md);
   border: 1px solid color-mix(in srgb, var(--danger) 28%, var(--divider));
-  background: color-mix(in srgb, var(--danger) 7%, var(--surface) 93%);
+  background: color-mix(in srgb, var(--danger) 7%, var(--main-background) 93%);
 }
 
 .validationTitle {

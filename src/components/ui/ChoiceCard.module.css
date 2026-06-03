@@ -2,7 +2,7 @@
 .gridCard {
   width: 100%;
   border: 1px solid var(--color-app-border-soft, var(--border));
-  background: var(--color-app-surface, var(--surface-strong));
+  background: var(--main-background);
   color: var(--color-app-text, var(--text));
   box-shadow: none;
   cursor: pointer;
@@ -36,7 +36,7 @@
 
 .active {
   border-color: var(--color-brand-accent);
-  background: var(--color-app-surface, var(--surface-strong));
+  background: var(--main-background);
   box-shadow: none;
 }
 

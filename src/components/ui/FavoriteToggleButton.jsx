@@ -68,9 +68,9 @@ export default function FavoriteToggleButton({
           ? 'var(--favorite-toggle-color)'
           : 'var(--text-primary)',
         '--icon-button-hover-background':
-          'color-mix(in srgb, var(--surface-elevated) 82%, var(--text) 12%)',
+          'var(--icon-button-background)',
         '--icon-button-pressed-background':
-          'color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 18%)',
+          'var(--icon-button-background)',
       }}
     />
   );

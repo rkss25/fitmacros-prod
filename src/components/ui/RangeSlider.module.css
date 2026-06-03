@@ -57,8 +57,8 @@
     90deg,
     var(--accent) 0%,
     var(--accent) var(--range-slider-progress, 0%),
-    color-mix(in srgb, var(--surface-alt) 76%, var(--text-soft) 24%) var(--range-slider-progress, 0%),
-    color-mix(in srgb, var(--surface-alt) 76%, var(--text-soft) 24%) 100%
+    color-mix(in srgb, var(--subtle-dark-background) 76%, var(--text-soft) 24%) var(--range-slider-progress, 0%),
+    color-mix(in srgb, var(--subtle-dark-background) 76%, var(--text-soft) 24%) 100%
   );
 }
 
@@ -66,7 +66,7 @@
   width: 24px;
   height: 24px;
   margin-top: -8.5px;
-  border: 2px solid color-mix(in srgb, var(--surface-elevated) 88%, #000 12%);
+  border: 2px solid color-mix(in srgb, var(--main-background) 88%, #000 12%);
   border-radius: 999px;
   background: var(--accent);
   box-shadow: none;
@@ -76,7 +76,7 @@
 .input::-moz-range-track {
   height: 7px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-alt) 76%, var(--text-soft) 24%);
+  background: color-mix(in srgb, var(--subtle-dark-background) 76%, var(--text-soft) 24%);
 }
 
 .input::-moz-range-progress {
@@ -88,7 +88,7 @@
 .input::-moz-range-thumb {
   width: 24px;
   height: 24px;
-  border: 2px solid color-mix(in srgb, var(--surface-elevated) 88%, #000 12%);
+  border: 2px solid color-mix(in srgb, var(--main-background) 88%, #000 12%);
   border-radius: 999px;
   background: var(--accent);
   box-shadow: none;

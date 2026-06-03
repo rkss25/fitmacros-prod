@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: var(--surface-alt);
+  background: var(--subtle-dark-background);
   color: var(--accent);
   box-shadow: none;
 }

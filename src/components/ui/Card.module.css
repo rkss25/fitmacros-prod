@@ -8,13 +8,13 @@
 }
 
 .default {
-  background: var(--surface-elevated);
+  background: var(--main-background);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
 }
 
 .subtle {
-  background: var(--surface);
+  background: var(--main-background);
   border: 1px solid var(--divider);
   box-shadow: none;
 }
@@ -26,20 +26,19 @@
 }
 
 .hero {
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--surface-strong) 90%, transparent) 0%, var(--surface) 100%);
+  background: var(--main-background);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-md);
 }
 
 .soft {
-  background: var(--surface-soft);
+  background: var(--subtle-darker-background);
   border: 1px solid var(--divider);
   box-shadow: none;
 }
 
 .dashed {
-  background: var(--surface);
+  background: var(--main-background);
   border: 1px dashed var(--border);
   box-shadow: none;
 }

@@ -23,16 +23,16 @@
   min-height: var(--chart-metric-card-min-height, 45px);
   padding: var(--chart-metric-card-padding, 7px 8px);
   border-radius: var(--radius-app-row, var(--radius-lg));
-  background: var(--surface-subtle-card);
+  background: var(--subtle-dark-background);
   box-sizing: border-box;
 }
 
 .chartItem {
-  background: var(--surface-subtle-card);
+  background: var(--subtle-dark-background);
 }
 
 .overviewItem {
-  background: var(--surface-subtle-card);
+  background: var(--subtle-dark-background);
 }
 
 .itemInner {

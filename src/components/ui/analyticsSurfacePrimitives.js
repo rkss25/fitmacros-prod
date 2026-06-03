@@ -106,7 +106,7 @@ export function getAnalyticsWidgetPlaceholderStyle(columns) {
     appearance: 'none',
     borderRadius: 'var(--radius-lg)',
     border: '1px dashed color-mix(in srgb, var(--divider) 72%, transparent)',
-    background: 'color-mix(in srgb, var(--surface) 92%, transparent)',
+    background: 'color-mix(in srgb, var(--main-background) 92%, transparent)',
     color: 'var(--text-soft-ui)',
     alignItems: 'center',
     justifyItems: 'center',
@@ -138,7 +138,7 @@ export function getAnalyticsPlaceholderCardStyle(minHeight = ANALYTICS_HERO_CARD
     height: '100%',
     borderStyle: 'dashed',
     borderColor: 'color-mix(in srgb, var(--divider) 76%, transparent)',
-    background: 'color-mix(in srgb, var(--surface) 60%, transparent)',
+    background: 'color-mix(in srgb, var(--main-background) 60%, transparent)',
   };
 }
 

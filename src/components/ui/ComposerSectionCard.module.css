@@ -8,9 +8,8 @@
   overflow: hidden;
   padding: 16px;
   border-radius: var(--radius-md);
-  --composer-summary-card-surface: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
-  --macro-split-donut-center-surface: var(--composer-summary-card-surface);
-  background: var(--composer-summary-card-surface);
+  --macro-split-donut-center-surface: var(--subtle-dark-background);
+  background: var(--subtle-dark-background);
   border: none;
   box-shadow: none;
 }

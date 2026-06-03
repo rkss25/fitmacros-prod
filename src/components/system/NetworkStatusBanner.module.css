@@ -22,12 +22,12 @@
 
 .danger {
   border: 1px solid color-mix(in srgb, var(--danger) 34%, var(--border-strong) 66%);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 90%, var(--danger) 10%) 0%, color-mix(in srgb, var(--surface) 94%, var(--danger) 6%) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--main-background) 90%, var(--danger) 10%) 0%, color-mix(in srgb, var(--main-background) 94%, var(--danger) 6%) 100%);
 }
 
 .warning {
   border: 1px solid color-mix(in srgb, var(--warning) 34%, var(--border-strong) 66%);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-elevated) 92%, var(--warning) 8%) 0%, color-mix(in srgb, var(--surface) 96%, var(--warning) 4%) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--main-background) 92%, var(--warning) 8%) 0%, color-mix(in srgb, var(--main-background) 96%, var(--warning) 4%) 100%);
 }
 
 .header {
@@ -57,7 +57,7 @@
   padding: 6px 10px;
   border-radius: 999px;
   border: 1px solid var(--border-strong);
-  background: var(--surface);
+  background: var(--main-background);
   color: var(--text);
   cursor: pointer;
   font-size: var(--type-size-body);

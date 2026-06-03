@@ -13,7 +13,7 @@
   padding: 22px 16px 18px;
   border: none;
   border-radius: var(--radius-app-card, var(--radius-lg));
-  background: var(--surface-elevated);
+  background: var(--main-background);
   box-shadow: var(--shadow-sm);
 }
 

@@ -86,7 +86,7 @@
   min-height: var(--profile-picture-option-size);
   border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--surface-icon-button, var(--surface-option-button));
+  background: var(--icon-button-background);
   color: var(--text-secondary);
   display: grid;
   place-items: center;
@@ -141,7 +141,7 @@
   min-height: 260px;
   border-radius: var(--radius-app-row, var(--radius-lg));
   overflow: hidden;
-  background: var(--surface-alt);
+  background: var(--subtle-dark-background);
   display: grid;
   place-items: center;
 }

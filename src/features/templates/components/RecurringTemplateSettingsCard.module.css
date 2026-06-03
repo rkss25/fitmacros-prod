@@ -1,5 +1,4 @@
 .card {
-  --composer-summary-empty-surface: color-mix(in srgb, var(--surface-strong) 72%, #000 14%);
   display: grid;
   gap: 10px;
 }
@@ -24,7 +23,7 @@
   min-height: 40px;
   border-radius: var(--radius-md);
   border: 1px solid color-mix(in srgb, var(--divider) 78%, transparent);
-  background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
+  background: var(--main-background);
   color: var(--type-color-control-muted);
   padding: 0 12px;
   display: inline-flex;
@@ -93,14 +92,14 @@
 
 .modeButtonDisabled:focus-visible {
   color: var(--type-color-control-muted);
-  background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
+  background: var(--main-background);
   border-color: color-mix(in srgb, var(--divider) 78%, transparent);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .modeButtonDisabled:hover {
     color: var(--type-color-control-muted);
-    background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
+    background: var(--main-background);
     border-color: color-mix(in srgb, var(--divider) 78%, transparent);
   }
 }

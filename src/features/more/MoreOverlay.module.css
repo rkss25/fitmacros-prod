@@ -35,7 +35,7 @@
   max-height: calc(100dvh - var(--more-overlay-top) - var(--more-overlay-bottom-gap));
   border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
   border-radius: var(--radius-app-card, var(--radius-lg));
-  background: var(--bottom-composer-surface, var(--surface-elevated-solid, var(--surface-elevated)));
+  background: var(--main-background);
   background-clip: padding-box;
   box-shadow: 0 16px 28px rgba(0, 0, 0, 0.28);
   overflow: visible;
@@ -97,7 +97,7 @@
 
 .profileCard {
   border-radius: var(--more-overlay-inner-radius);
-  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+  background: var(--subtle-dark-background);
   background-clip: padding-box;
   width: 100%;
   min-height: 58px;
@@ -118,7 +118,7 @@
 
 .profileCard:focus-visible,
 .row:focus-visible {
-  background: color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 10%);
+  background: var(--icon-button-background);
   outline: none;
 }
 
@@ -126,7 +126,7 @@
   .profileCard:hover,
   .row:hover,
   .preferenceMenuRow:hover {
-    background: color-mix(in srgb, var(--surface-elevated) 74%, var(--text) 10%);
+    background: var(--icon-button-background);
     outline: none;
   }
 }
@@ -139,7 +139,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: var(--surface-alt);
+  background: var(--subtle-dark-background);
   color: var(--accent);
   font-size: 13px;
   line-height: 1;

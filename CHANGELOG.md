@@ -1,4 +1,25 @@
 
+## UI-CLEANUP-28 — app-wide background surface ladder revamp
+**Date:** 2026-06-03
+**Type:** app-wide UI surface cleanup / background token governance
+
+### Changed
+- Replaced feature-owned background thinking with the five canonical app-wide background roles: `--system-background`, `--main-background`, `--subtle-dark-background`, `--subtle-darker-background`, and `--icon-button-background`.
+- Preserved the approved dark system, main, subtle-dark, and icon-button colors while adding a distinct dark `--subtle-darker-background` for inactive/recessed fills.
+- Added matching light-theme values for the same five roles so both themes share the same hierarchy.
+- Remapped legacy surface aliases to the canonical roles for compatibility, while moving touched shared/components CSS to the new role names.
+- Aligned composer bodies, composer wrappers, enabled fields, disabled/read-only fields, shared icon buttons, food rows, chart metric footers, empty ring/gauge tracks, mini cards, History rows, and shared cards to the simplified surface ladder.
+- Updated the surface background system documentation to make `system-background` separate from the actual app design surfaces.
+
+### Why
+- Background colors were drifting because feature-specific tokens and local color mixes allowed composer, chart, food row, card, and input surfaces to evolve separately.
+- The app needs one shared hierarchy that can be reused across every completed screen without inventing new subtle background variants.
+
+### Scope
+- Background/surface color tokens, shared UI CSS, selected feature CSS surface usage, chart empty-track color, documentation, and this changelog only.
+- No PWA implementation, simulator math, food logging behavior, Firebase/auth/rules, billing, ads, analytics, routing, onboarding flow, or business logic changed.
+
+
 ## UI-CLEANUP-27 — Profile Picture Reliability and Surface Background Roles
 
 - Expanded Profile Picture composer avatar choices from 9 to 15 self-hosted circular fitness avatars.

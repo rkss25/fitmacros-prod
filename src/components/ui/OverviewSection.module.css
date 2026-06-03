@@ -26,7 +26,7 @@
   --mini-stat-icon-stroke-width: 2.85;
   border: none !important;
   border-radius: var(--radius-app-row, var(--radius-lg));
-  background: var(--today-food-entry-surface, color-mix(in srgb, var(--surface-alt) 86%, var(--surface-elevated)));
+  background: var(--subtle-dark-background);
 }
 
 @media (max-width: 760px) {
