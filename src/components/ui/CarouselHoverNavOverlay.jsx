@@ -82,7 +82,7 @@ export default function CarouselHoverNavOverlay({ carouselRef, activeIndex, tota
   }, [carouselRef]);
 
   return (
-    <div className="analytics-carousel-nav-overlay" aria-hidden="true">
+    <div className="analytics-carousel-nav-overlay">
       <ScrollDownIndicator
         className="analytics-carousel-nav-btn analytics-carousel-nav-btn--prev"
         direction="left"

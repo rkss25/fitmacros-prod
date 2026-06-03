@@ -113,7 +113,7 @@ function expectStaticNeutralTrack(ring) {
     {
       name: 'Track',
       value: 1,
-      fill: 'color-mix(in srgb, var(--text) 10%, transparent)',
+      fill: 'var(--subtle-darker-background)',
       opacity: 1,
     },
   ]);
@@ -352,7 +352,7 @@ describe('DashboardScreen', () => {
         {
           name: 'Track',
           value: 1,
-          fill: 'color-mix(in srgb, var(--text) 10%, transparent)',
+          fill: 'var(--subtle-darker-background)',
           opacity: 1,
         },
       ]);
@@ -411,7 +411,7 @@ describe('DashboardScreen', () => {
       expect(overageData).not.toContainEqual(
         expect.objectContaining({
           name: 'Remaining',
-          fill: 'color-mix(in srgb, var(--text) 10%, transparent)',
+          fill: 'var(--subtle-darker-background)',
         })
       );
     });

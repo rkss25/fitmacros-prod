@@ -1,17 +1,39 @@
-import EngineSmartInsightsList from '../../../components/ui/EngineSmartInsightsList';
+import styles from './ProjectionAnalysisSection.module.css';
 
 export default function ProjectionAnalysisSection({ insights = [], scenario = {}, metrics = {} }) {
   const analysisItems = normalizeProjectionInsights(insights, { scenario, metrics });
 
+  if (analysisItems.length === 0) {
+    return (
+      <section className={styles.section} aria-label="Projection analysis">
+        <div className={styles.empty}>
+          <div className={styles.emptyTitle}>No projection read yet</div>
+          <div className={styles.emptyDescription}>
+            Adjust the configuration to generate a clearer read on timeline, macro support, and risk.
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <EngineSmartInsightsList
-      insights={analysisItems}
-      emptyTitle="No projection read yet"
-      emptyDescription="Adjust the configuration to generate a clearer read on timeline, macro support, and risk."
-      hideWhenEmpty={false}
-      grouped
-      defaultExpanded
-    />
+    <section className={styles.section} aria-label="Projection analysis">
+      <div className={styles.group}>
+        {analysisItems.map((item) => (
+          <article key={item.id} className={styles.card} data-tone={item.tone}>
+            <div className={styles.titleRow}>
+              {item.title ? <h3 className={styles.title}>{item.title}</h3> : null}
+              {item.statusLabel ? (
+                <span className={styles.status} data-tone={item.tone}>
+                  {item.statusLabel}
+                </span>
+              ) : null}
+            </div>
+            {item.description ? <p className={styles.description}>{item.description}</p> : null}
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
 

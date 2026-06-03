@@ -40,9 +40,14 @@ describe('googleAuthFlow', () => {
               : false,
         }),
         sessionStorage: {
-          getItem: (key) => storage.get(key) ?? null,
-          setItem: (key, value) => storage.set(key, value),
-          removeItem: (key) => storage.delete(key),
+          getItem: (key) => storage.get(`session:${key}`) ?? null,
+          setItem: (key, value) => storage.set(`session:${key}`, value),
+          removeItem: (key) => storage.delete(`session:${key}`),
+        },
+        localStorage: {
+          getItem: (key) => storage.get(`local:${key}`) ?? null,
+          setItem: (key, value) => storage.set(`local:${key}`, value),
+          removeItem: (key) => storage.delete(`local:${key}`),
         },
       },
     };
@@ -178,6 +183,19 @@ describe('googleAuthFlow', () => {
     expect(hasPendingGoogleRedirect(environment)).toBe(false);
 
     markPendingGoogleRedirect(environment);
+    expect(hasPendingGoogleRedirect(environment)).toBe(true);
+
+    clearPendingGoogleRedirect(environment);
+    expect(hasPendingGoogleRedirect(environment)).toBe(false);
+  });
+
+
+  it('keeps redirect pending state available through local storage for installed PWA returns', () => {
+    const environment = createEnvironment();
+
+    markPendingGoogleRedirect(environment);
+    environment.window.sessionStorage.removeItem('fitmacros.googleAuthRedirectPending');
+
     expect(hasPendingGoogleRedirect(environment)).toBe(true);
 
     clearPendingGoogleRedirect(environment);

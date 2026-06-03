@@ -1020,7 +1020,7 @@ function buildEngineProjectionMethodologyItems({
     },
     {
       title: 'Adaptive intake path',
-      body: `The weekly path recalculates intake as projected TDEE changes. The average adaptive intake is about ${calories || '—'} kcal/day, with adaptive macros around ${adaptiveMacroText}/day and an average balance that is ${balanceLabel}. Protein is scaled from the displayed checkpoint weight instead of being frozen at starting weight.`,
+      body: `The Adaptive path recalculates intake as projected TDEE and the remaining goal gap change. The average adaptive intake is about ${calories || '—'} kcal/day, with macros around ${adaptiveMacroText}/day and an average balance that is ${balanceLabel}. Protein is weight-anchored at each checkpoint, so the gram target falls as body weight falls instead of wasting calories on a starting-weight protein target.`,
     },
     {
       title: 'Influence settings',
@@ -1032,7 +1032,7 @@ function buildEngineProjectionMethodologyItems({
     },
     {
       title: 'Macro support',
-      body: `Protein is ${macroPlan?.proteinPerKg ?? '—'} g/kg with a ${String(macroPlan?.proteinAdequacyLabel || 'baseline')} support signal. Fat and carbohydrate flags are treated as plan-quality guard rails rather than direct promises about scale weight.`,
+      body: `Protein is anchored around ${macroPlan?.proteinPerKg ?? '—'} g/kg, which is already a high-support target. In the Adaptive and Sustainable paths, protein follows projected body weight while fat stays protected and carbs absorb most calorie changes. Protein improves satiety, recovery, and lean-mass retention; it is not treated as a shortcut that directly speeds scale loss.`,
     },
   ];
 }
@@ -1459,7 +1459,7 @@ export function buildEngineProjectionInsights({
     macroSupportTone = 'warning';
   } else {
     macroSupportParts.push(
-      `Protein is in a workable range at ${macroPlan.proteinPerKg} g/kg, which supports better plan quality and lean-mass retention.`
+      `Protein is anchored at ${macroPlan.proteinPerKg} g/kg, which is already a high-support target for this path. It should protect plan quality, satiety, recovery, and lean-mass retention; it should not be interpreted as a direct scale-speed lever.`
     );
   }
 
@@ -2293,7 +2293,7 @@ export function buildEngineProjectionSensitivityAnalysis({
         variant: plusProteinBias,
       }),
       detail:
-        'Improves plan quality by supporting recovery and lean-mass retention without treating protein like direct calorie math.',
+        'Improves plan quality by supporting satiety, recovery, and lean-mass retention. It does not work like extra calorie deficit, especially when protein is already high per kilogram.',
     },
     {
       id: 'plus-10-recovery-quality',

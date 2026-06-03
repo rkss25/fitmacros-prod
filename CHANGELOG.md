@@ -1,3 +1,27 @@
+## PWA-36 — PWA auth hardening and projection report QA fix
+**Date:** 2026-06-03
+**Type:** PWA hardening / projection report polish / validation fix
+
+### Changed
+- Hardened the service worker so Firebase helper paths such as `/__/auth` remain network-only and same-origin runtime caching is limited to built/static assets instead of arbitrary source-module requests.
+- Added development cleanup that unregisters stale fitmacros service workers and deletes fitmacros service-worker caches so Vite module requests are not served cached HTML during local/preview testing.
+- Added modern `mobile-web-app-capable` metadata alongside the existing Apple mobile-web-app metadata.
+- Made Google redirect pending state survive installed-PWA returns by writing the redirect marker to both session storage and local storage, then clearing both after redirect resolution.
+- Replaced Projection's direct `EngineSmartInsightsList` import with a Projection-owned analysis card list so the guidance surface architecture boundary remains intact.
+- Updated Today hero Recharts tests to expect the approved `--subtle-darker-background` neutral track token.
+- Removed the `aria-hidden` wrapper from carousel hover navigation so focused carousel buttons are not hidden from assistive technology.
+- Stabilized the Projection Report export-PDF icon so pressing it does not shift the header action position.
+- Improved PDF Weekly Path formatting with compact columns for protein, carbs, and fat instead of a wide wrapped macro string.
+- Strengthened Projection report protein copy to explain that high protein is weight-anchored, protects plan quality, and should not be treated as a direct scale-speed lever.
+
+### Why
+- User QA found test failures, console noise when navigating to Insights, a blank installed-iPhone Google sign-in return, a moving PDF export icon, wrapped Sustainable Path PDF rows, and weak protein explanation copy.
+- The fixes keep the PWA/service-worker layer conservative while preserving Firebase/Auth network correctness and the existing food logging/UI behavior.
+
+### Scope
+- PWA hardening, Projection report presentation/copy, architecture/test alignment, and accessibility cleanup only.
+- No simulator math, food logging writes, Firebase rules, billing, ads, analytics semantics, onboarding flow, or PWA install-prompt CTA was changed.
+
 ## PWA-35 — installability foundation, offline shell, and projection report path tables
 **Date:** 2026-06-03
 **Type:** PWA foundation / projection trust presentation / overlay layout fix

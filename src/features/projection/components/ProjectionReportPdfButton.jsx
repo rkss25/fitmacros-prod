@@ -21,6 +21,7 @@ export default function ProjectionReportPdfButton({ iconOnly = false, ...props }
         highlight="hover"
         highlightSurface="none"
         className={styles.iconButton}
+        noPressEffect
       />
     );
   }

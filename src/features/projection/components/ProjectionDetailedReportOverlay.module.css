@@ -588,3 +588,8 @@
 .weeklyPathTable td {
   background: var(--main-background);
 }
+
+
+.reportTopBar :global(button[data-pressed='true']) {
+  transform: translateY(-50%);
+}

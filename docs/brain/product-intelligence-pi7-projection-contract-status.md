@@ -302,3 +302,14 @@ The detailed Projection Report now exposes the Weekly Path as three separate mod
 This avoids hiding the model layering behind one adaptive-only checkpoint list. Baseline keeps the entered macro plan fixed as the raw reference; Sustainable and Adaptive generate weight-aware weekly macro rows from each path's own intake and displayed checkpoint weight.
 
 The report header was also corrected so the title remains centered independently from the PDF export action, and larger viewports now receive a taller report sheet so the overlay does not look artificially compressed.
+
+
+## Follow-up presentation hardening — PDF weekly paths and protein explanation — 2026-06-03
+
+- The PDF Weekly Path output now uses compact weekly path columns with protein, carbs, and fat split into separate numeric cells. This prevents Sustainable and Adaptive macro strings from wrapping awkwardly inside narrow PDF columns.
+- Projection report protein copy now explains that high protein targets are weight-anchored in adaptive paths, protect satiety/recovery/lean-mass retention, and should not be treated as a direct scale-speed lever.
+- Projection's in-app analysis list no longer imports the Today/Insights `EngineSmartInsightsList` surface directly. Projection owns its local analysis presentation so guidance surface boundaries stay clear.
+
+### Not changed
+
+- No simulator math or target-seeking calculations changed in this presentation pass.

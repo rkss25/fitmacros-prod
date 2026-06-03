@@ -25,6 +25,23 @@ function getGlobalSessionStorage(environment = globalThis) {
   return environment?.sessionStorage || null;
 }
 
+function getGlobalLocalStorage(environment = globalThis) {
+  const rootWindow = getGlobalWindow(environment);
+
+  if (rootWindow?.localStorage) {
+    return rootWindow.localStorage;
+  }
+
+  return environment?.localStorage || null;
+}
+
+function getRedirectStateStores(environment = globalThis) {
+  return [
+    getGlobalSessionStorage(environment),
+    getGlobalLocalStorage(environment),
+  ].filter(Boolean);
+}
+
 function readUserAgent(environment = globalThis) {
   const navigatorObject = getGlobalNavigator(environment);
   return String(navigatorObject?.userAgent || '').toLowerCase();
@@ -194,32 +211,32 @@ export function shouldRetryGoogleSignInWithRedirect(error) {
 }
 
 export function markPendingGoogleRedirect(environment = globalThis) {
-  const storage = getGlobalSessionStorage(environment);
-
-  try {
-    storage?.setItem(GOOGLE_REDIRECT_PENDING_STORAGE_KEY, '1');
-  } catch {
-    // Ignore storage write failures so auth can still continue.
+  for (const storage of getRedirectStateStores(environment)) {
+    try {
+      storage.setItem(GOOGLE_REDIRECT_PENDING_STORAGE_KEY, '1');
+    } catch {
+      // Ignore storage write failures so auth can still continue.
+    }
   }
 }
 
 export function hasPendingGoogleRedirect(environment = globalThis) {
-  const storage = getGlobalSessionStorage(environment);
-
-  try {
-    return storage?.getItem(GOOGLE_REDIRECT_PENDING_STORAGE_KEY) === '1';
-  } catch {
-    return false;
-  }
+  return getRedirectStateStores(environment).some((storage) => {
+    try {
+      return storage.getItem(GOOGLE_REDIRECT_PENDING_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
 }
 
 export function clearPendingGoogleRedirect(environment = globalThis) {
-  const storage = getGlobalSessionStorage(environment);
-
-  try {
-    storage?.removeItem(GOOGLE_REDIRECT_PENDING_STORAGE_KEY);
-  } catch {
-    // Ignore storage cleanup failures so auth state is not blocked.
+  for (const storage of getRedirectStateStores(environment)) {
+    try {
+      storage.removeItem(GOOGLE_REDIRECT_PENDING_STORAGE_KEY);
+    } catch {
+      // Ignore storage cleanup failures so auth state is not blocked.
+    }
   }
 }
 

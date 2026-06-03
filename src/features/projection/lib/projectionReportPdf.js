@@ -128,6 +128,16 @@ export function exportProjectionReportToPdf({
           table { width: 100%; border-collapse: collapse; background: #ffffff; }
           th, td { border: 1px solid #e5e7eb; padding: 7px 8px; text-align: left; vertical-align: top; }
           th { background: #f3f4f6; font-size: 11px; color: #4b5563; }
+          .weekly-table { table-layout: fixed; font-size: 10px; line-height: 1.25; }
+          .weekly-table th, .weekly-table td { padding: 6px 6px; white-space: nowrap; }
+          .weekly-table th { font-size: 9.5px; }
+          .weekly-table .col-week { width: 12%; }
+          .weekly-table .col-weight { width: 11%; }
+          .weekly-table .col-change { width: 10%; }
+          .weekly-table .col-energy { width: 10%; }
+          .weekly-table .col-macro { width: 7.5%; text-align: right; }
+          .weekly-table .col-balance { width: 10%; }
+          .weekly-table .col-gap { width: 10%; }
           .comparison-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
           .comparison-card { border-radius: 10px; padding: 9px 10px; background: #ffffff; border: 1px solid #e5e7eb; display: grid; gap: 6px; break-inside: avoid; }
           .comparison-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
@@ -424,36 +434,51 @@ function renderWeeklyPathTables(tables = []) {
         <div class="path-table-title">${escapeHtml(table.label)}</div>
         <div class="path-table-desc">${escapeHtml(table.description)}</div>
       </div>
-      <table>
+      <table class="weekly-table">
         <thead>
           <tr>
-            <th>Week</th>
-            <th>Weight</th>
-            <th>Weekly change</th>
-            <th>TDEE</th>
-            <th>${escapeHtml(table.intakeLabel || 'Intake')}</th>
-            <th>Macros</th>
-            <th>Balance</th>
-            <th>Goal gap</th>
+            <th class="col-week">Week</th>
+            <th class="col-weight">Weight</th>
+            <th class="col-change">Δ/wk</th>
+            <th class="col-energy">TDEE</th>
+            <th class="col-energy">Intake</th>
+            <th class="col-macro">P</th>
+            <th class="col-macro">C</th>
+            <th class="col-macro">F</th>
+            <th class="col-balance">Balance</th>
+            <th class="col-gap">Gap</th>
           </tr>
         </thead>
         <tbody>
           ${table.rows.map((point) => `
             <tr>
-              <td>${escapeHtml(point.label)}</td>
-              <td>${point.weight} kg</td>
-              <td>${point.week === 0 ? '—' : `${escapeHtml(point.weeklyChangeText)} kg`}</td>
-              <td>${point.tdee} kcal</td>
-              <td>${point.intake} kcal</td>
-              <td>${escapeHtml(formatPdfMacroTargets(point.macros))}</td>
-              <td>${formatSignedPdfValue(point.dailyBalance)} kcal</td>
-              <td>${point.distanceFromGoal} kg</td>
+              <td class="col-week">${escapeHtml(compactPdfWeekLabel(point.label))}</td>
+              <td class="col-weight">${point.weight} kg</td>
+              <td class="col-change">${point.week === 0 ? '—' : `${escapeHtml(point.weeklyChangeText)} kg`}</td>
+              <td class="col-energy">${point.tdee} kcal</td>
+              <td class="col-energy">${point.intake} kcal</td>
+              <td class="col-macro">${formatPdfMacroGram(point.macros?.proteinG)}g</td>
+              <td class="col-macro">${formatPdfMacroGram(point.macros?.carbsG)}g</td>
+              <td class="col-macro">${formatPdfMacroGram(point.macros?.fatG)}g</td>
+              <td class="col-balance">${formatSignedPdfValue(point.dailyBalance)} kcal</td>
+              <td class="col-gap">${point.distanceFromGoal} kg</td>
             </tr>
           `).join('')}
         </tbody>
       </table>
     </div>
   `).join('');
+}
+
+
+function compactPdfWeekLabel(label) {
+  const text = String(label || '');
+  return text.replace(/^Week\s+/, 'W');
+}
+
+function formatPdfMacroGram(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? String(Math.round(number)) : '—';
 }
 
 function renderPathComparisonSection(documentModel = {}) {

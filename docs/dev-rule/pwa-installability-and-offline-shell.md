@@ -73,3 +73,12 @@ npm run pwa:validate
 ```
 
 This fails if the manifest, platform metadata, icons, service worker, offline fallback, or conservative network-only markers are missing.
+
+
+## 2026-06-03 hardening notes
+
+- Development builds now unregister stale fitmacros service workers and delete fitmacros service-worker caches. This prevents old PWA caches from serving HTML for Vite source-module requests during local or WebContainer preview testing.
+- The service worker treats Firebase helper paths such as `/__/auth`, `/__/firebase`, `/__/functions`, `/__/analytics`, and `/__/stripe` as network-only.
+- The service worker cache strategy is limited to app-shell/static assets and same-origin navigations. It should not cache arbitrary source modules, authenticated API responses, Firebase/Auth responses, or payment/analytics/ads endpoints.
+- Google redirect sign-in stores its pending marker in both session storage and local storage so installed-PWA returns, especially iOS standalone flows, do not lose redirect context before Firebase resolves auth state.
+- `index.html` includes both `mobile-web-app-capable` and Apple mobile web app metadata for broader install-shell compatibility.

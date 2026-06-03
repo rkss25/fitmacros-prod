@@ -1,4 +1,4 @@
-const FITMACROS_SW_VERSION = 'fitmacros-sw-v1';
+const FITMACROS_SW_VERSION = 'fitmacros-sw-v2';
 const STATIC_CACHE = `${FITMACROS_SW_VERSION}-static`;
 const RUNTIME_CACHE = `${FITMACROS_SW_VERSION}-runtime`;
 const OFFLINE_URL = '/offline.html';
@@ -28,15 +28,33 @@ const NETWORK_ONLY_HOSTS = [
   'tpc.googlesyndication.com',
 ];
 
+const NETWORK_ONLY_PATH_PREFIXES = [
+  '/__/auth',
+  '/__/firebase',
+  '/__/functions',
+  '/__/analytics',
+  '/__/stripe',
+];
+
 function isNetworkOnlyRequest(url) {
   return (
     NETWORK_ONLY_HOSTS.includes(url.hostname) ||
+    NETWORK_ONLY_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix)) ||
     url.hostname.endsWith('.googleapis.com') ||
     url.hostname.endsWith('.firebaseio.com') ||
     url.hostname.endsWith('.cloudfunctions.net') ||
     url.hostname.endsWith('.firebaseapp.com') ||
     url.hostname.endsWith('.sentry.io') ||
     url.hostname.endsWith('.ingest.sentry.io')
+  );
+}
+
+function isBuildAsset(url) {
+  return (
+    url.pathname.startsWith('/assets/') ||
+    url.pathname.startsWith('/icons/') ||
+    url.pathname.startsWith('/brand/') ||
+    url.pathname === '/manifest.webmanifest'
   );
 }
 
@@ -65,7 +83,7 @@ self.addEventListener('activate', (event) => {
 async function networkFirstNavigation(request) {
   try {
     const response = await fetch(request);
-    if (response && response.ok) {
+    if (response && response.ok && response.type === 'basic') {
       const cache = await caches.open(RUNTIME_CACHE);
       cache.put(request, response.clone());
     }
@@ -81,7 +99,7 @@ async function cacheFirstAsset(request) {
   if (cached) return cached;
 
   const response = await fetch(request);
-  if (response && response.ok) {
+  if (response && response.ok && response.type === 'basic') {
     const cache = await caches.open(RUNTIME_CACHE);
     cache.put(request, response.clone());
   }
@@ -106,7 +124,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (['script', 'style', 'font', 'image'].includes(request.destination) || url.pathname === '/manifest.webmanifest') {
+  if (isBuildAsset(url) || ['style', 'font', 'image'].includes(request.destination)) {
     event.respondWith(cacheFirstAsset(request));
   }
 });
