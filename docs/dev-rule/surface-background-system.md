@@ -37,15 +37,15 @@ fitmacros uses one small app-wide background ladder. Background names describe t
 
 ## Theme contract
 
-Both light and dark themes must define the same five token names. The values are theme-specific, but the usage hierarchy is identical.
+Both light and dark themes must define the same five token names. The values are theme-specific, but the usage hierarchy is identical. Light theme surfaces stay in the same muted green-gray family as the app shell; the circular icon-button fill intentionally remains the same neutral dark control surface in both themes.
 
 | Role | Dark theme | Light theme |
 | --- | --- | --- |
 | `--system-background` | `#151515` | `#f4f6f3` |
-| `--main-background` | `#1d1d1f` | `#ffffff` |
-| `--subtle-dark-background` | `#19191b` | `#eef1ed` |
-| `--subtle-darker-background` | `#151517` | `#e5e7eb` |
-| `--icon-button-background` | `#2f2f32` | `#e5e7eb` |
+| `--main-background` | `#1d1d1f` | `#f8faf7` |
+| `--subtle-dark-background` | `#19191b` | `#eef2ec` |
+| `--subtle-darker-background` | `#151517` | `#e4eae2` |
+| `--icon-button-background` | `#2f2f32` | `#2f2f32` |
 
 ## Hierarchy examples
 

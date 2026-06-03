@@ -142,13 +142,13 @@
 }
 
 .row:focus-visible {
-  background: var(--icon-button-background);
+  background: var(--subtle-darker-background);
   outline: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .row:hover {
-    background: var(--icon-button-background);
+    background: var(--subtle-darker-background);
     outline: none;
   }
 }

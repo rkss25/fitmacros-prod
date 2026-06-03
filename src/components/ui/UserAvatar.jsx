@@ -1,4 +1,5 @@
 import { appIcons } from './appIcons';
+import { resolveProfileAvatarDisplaySrc } from './profileAvatarOptions';
 import styles from './UserAvatar.module.css';
 
 function joinClassNames(...values) {
@@ -14,7 +15,7 @@ export default function UserAvatar({
   iconSize = 38,
 }) {
   const normalizedGender = String(fallbackGender || '').trim().toLowerCase();
-  const safeImageSrc = String(imageSrc || '').trim();
+  const safeImageSrc = resolveProfileAvatarDisplaySrc(imageSrc);
 
   return (
     <div className={joinClassNames(styles.avatarFrame, className)} aria-label={label} role="img">

@@ -118,7 +118,7 @@
 
 .profileCard:focus-visible,
 .row:focus-visible {
-  background: var(--icon-button-background);
+  background: var(--subtle-darker-background);
   outline: none;
 }
 
@@ -126,7 +126,7 @@
   .profileCard:hover,
   .row:hover,
   .preferenceMenuRow:hover {
-    background: var(--icon-button-background);
+    background: var(--subtle-darker-background);
     outline: none;
   }
 }

@@ -3,10 +3,11 @@
    * feature-specific surfaces do not drift into new one-off shades.
    */
   --system-background: #f4f6f3;
-  --main-background: #ffffff;
-  --subtle-dark-background: #eef1ed;
-  --subtle-darker-background: #e5e7eb;
-  --icon-button-background: #e5e7eb;
+  --main-background: #f8faf7;
+  --subtle-dark-background: #eef2ec;
+  --subtle-darker-background: #e4eae2;
+  --icon-button-background: #2f2f32;
+  --icon-button-foreground: #f5f5f5;
 
   /* Legacy compatibility aliases. New surface work should consume the five
    * canonical background tokens above instead of adding feature-owned variants.
@@ -670,7 +671,7 @@
   --type-color-button-muted: var(--text-muted-ui);
   --type-color-tab: var(--text-primary);
   --type-color-option-button: #37404a;
-  --surface-option-button: #f7f7f9;
+  --surface-option-button: var(--subtle-darker-background);
   --surface-highlight-subtle: color-mix(in srgb, var(--accent) 4%, var(--main-background));
   --surface-highlight-subtle-hover: color-mix(in srgb, var(--accent) 6%, var(--main-background));
   --border-highlight-subtle: color-mix(in srgb, var(--accent) 14%, var(--divider));
@@ -730,6 +731,7 @@
   --subtle-dark-background: #19191b;
   --subtle-darker-background: #151517;
   --icon-button-background: #2f2f32;
+  --icon-button-foreground: #f5f5f5;
 
   --surface-main-background: var(--main-background);
   --surface-card-background: var(--main-background);
@@ -814,7 +816,7 @@
   --type-color-helper-soft: var(--type-color-helper);
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.08);
   --type-color-option-button: #d6d9e2;
-  --surface-option-button: var(--icon-button-background);
+  --surface-option-button: var(--subtle-darker-background);
   --surface-highlight-subtle: color-mix(in srgb, var(--accent) 7%, var(--main-background));
   --surface-highlight-subtle-hover: color-mix(in srgb, var(--accent) 10%, var(--main-background));
   --border-highlight-subtle: color-mix(in srgb, var(--accent) 16%, var(--divider));

@@ -87,7 +87,7 @@
   border: 1px solid transparent;
   border-radius: 999px;
   background: var(--icon-button-background);
-  color: var(--text-secondary);
+  color: var(--icon-button-foreground);
   display: grid;
   place-items: center;
   padding: 0;
@@ -156,7 +156,7 @@
 
 .cameraError {
   padding: 16px;
-  color: var(--text-secondary);
+  color: var(--icon-button-foreground);
   font-size: 13px;
   line-height: var(--line-height-body);
   text-align: center;
@@ -191,14 +191,15 @@
 
 @media (max-width: 520px) {
   .avatarGrid {
-    --profile-picture-option-size: min(132px, calc((100vw - 98px) / 2));
-    grid-template-columns: repeat(2, var(--profile-picture-option-size));
-    gap: 12px;
+    --profile-picture-option-size: clamp(72px, calc((100vw - 96px) / 3), 112px);
+    grid-template-columns: repeat(3, var(--profile-picture-option-size));
+    gap: 10px;
   }
 }
 
 @media (max-width: 360px) {
   .avatarGrid {
-    --profile-picture-option-size: min(112px, calc((100vw - 82px) / 2));
+    --profile-picture-option-size: clamp(68px, calc((100vw - 88px) / 3), 96px);
+    gap: 8px;
   }
 }

@@ -1,4 +1,25 @@
 
+## UI-CLEANUP-29 — background ladder correction, brand mark reliability, and avatar grid restore
+**Date:** 2026-06-03
+**Type:** focused regression fix / surface background governance
+
+### Changed
+- Replaced the shared brand mark `<img>` rendering with an inline shared SVG mark so the top navigation and full-screen loader cannot show a broken image when public SVG paths fail in the dev/runtime shell.
+- Aligned the brand mark height to the wordmark font size so the logo mark stays visually as tall as the `f` in `fitmacros`.
+- Restored the Profile Picture composer to a strict three-items-per-row avatar/action grid on both large and small viewports.
+- Added bundled profile-avatar display URLs while preserving saved `/avatars/...` profile values, preventing avatar options and existing selected avatars from disappearing if public avatar paths fail.
+- Set `--icon-button-background` to the same `#2f2f32` value in both light and dark themes and kept icon controls using the shared icon-button foreground.
+- Retuned the light background ladder into the same muted green-gray family: `#f4f6f3`, `#f8faf7`, `#eef2ec`, and `#e4eae2`.
+- Moved non-circular row/menu/filter hover fills away from `--icon-button-background` and back onto the normal surface ladder.
+
+### Why
+- The previous surface pass correctly reduced background drift, but it also exposed regressions where asset-backed brand/avatar images could render broken and where icon-button background was reused for non-icon row hover states.
+- Circular icon buttons should be the only consumers of the icon-button background; normal rows and filters must stay in the app surface family.
+
+### Scope
+- Brand component rendering, profile avatar display/grid CSS, background token values, non-icon hover background usage, surface documentation, and this changelog only.
+- No PWA implementation, business logic, simulator math, food logging behavior, Firebase/auth/rules, billing, ads, analytics, routing, or onboarding flow changed.
+
 ## UI-CLEANUP-28 — app-wide background surface ladder revamp
 **Date:** 2026-06-03
 **Type:** app-wide UI surface cleanup / background token governance

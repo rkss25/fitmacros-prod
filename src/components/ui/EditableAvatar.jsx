@@ -275,7 +275,7 @@ export default function EditableAvatar({
                   role="listitem"
                   data-selected={imageSrc === option.src ? 'true' : 'false'}
                 >
-                  <img src={option.src} alt="" className={styles.avatarOptionImage} loading="lazy" />
+                  <img src={option.displaySrc} alt="" className={styles.avatarOptionImage} loading="lazy" />
                 </button>
               ))}
             </div>

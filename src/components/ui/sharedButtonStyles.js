@@ -152,10 +152,10 @@ export const sharedCompactUtilitySurfaceButtonStyle = {
 };
 
 export const interactiveIconButtonStateStyles = {
-  hoverBackground: 'var(--icon-button-background)',
+  hoverBackground: 'var(--subtle-darker-background)',
   hoverBorderColor: 'transparent',
   hoverBoxShadow: 'none',
-  pressedBackground: 'var(--icon-button-background)',
+  pressedBackground: 'var(--subtle-darker-background)',
   pressedBorderColor: 'transparent',
   pressedBoxShadow: 'none',
 };
@@ -215,7 +215,7 @@ export const optionButtonStyle = {
   borderStyle: 'solid',
   borderColor: 'var(--border-option-button)',
   borderRadius: 'var(--radius-md)',
-  background: 'var(--icon-button-background)',
+  background: 'var(--subtle-darker-background)',
   color: 'var(--type-color-option-button)',
   ...typography.optionButton,
   cursor: 'pointer',
