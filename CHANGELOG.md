@@ -1,3 +1,23 @@
+## UI-CLEANUP-31 — light highlight correction and silent history entry prefetch
+**Date:** 2026-06-03
+**Type:** focused UI regression fix / perceived-speed cleanup
+
+### Changed
+- Retuned light-theme `--button-background` from the heavy dark pill fill to the same clean grey highlight family as the rest of the light surface ladder.
+- Kept dark-theme `--button-background` unchanged so dark circular controls and hover/focus highlights retain the approved neutral grey treatment.
+- Removed visible in-screen loading copy from shared section loading states and loading section metadata so app screens do not show `Loading ...` text while data catches up.
+- Added idle prefetching for the first visible History day-entry rows after history summaries load, so expanding recent History days is usually instant instead of showing an intermediate loading state.
+- Treated freshly fetched empty History entry arrays as cacheable so days with no visible rows do not repeatedly re-request and re-show a loading gap.
+
+### Why
+- The previous light theme used the same dark button fill value as dark theme, which made light-theme hover/active highlights look like black pills instead of the matching neutral highlight surface.
+- Removing loaders without removing loading text still made History feel slow and visually unfinished. Prefetching recent visible days keeps the multi-level History dropdown feeling responsive without changing the logging data model.
+
+### Scope
+- Neutral button/highlight token value for light theme, shared loading-state presentation, History entry prefetch/cache behavior, documentation, and this changelog only.
+- No PWA implementation, simulator math, food logging writes, Firebase rules, billing, ads, analytics event semantics, routing, or feature UI layout redesign changed.
+
+
 ## UI-CLEANUP-30 — neutral button background, light grey ladder, and text-free brand loader
 **Date:** 2026-06-03
 **Type:** focused regression fix / surface governance / brand loading polish

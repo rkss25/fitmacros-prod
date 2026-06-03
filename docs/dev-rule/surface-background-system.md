@@ -34,7 +34,7 @@ fitmacros uses one small app-wide neutral background ladder. Background names de
    - Neutral shared control/highlight fill.
    - Circular action controls such as X, check, plus/minus, expand/collapse, menu, and similar icon buttons.
    - Hover/focus/press highlight for reusable controls such as bottom nav items, More rows, and quick filters.
-   - The background value is the same in light and dark themes; foreground/icon/text color must be handled separately with `--button-foreground` when this background is visible.
+   - The role is shared across light and dark themes; each theme owns the theme-appropriate neutral highlight value, while foreground/icon/text color must be handled separately with `--button-foreground` when this background is visible.
 
 ## Theme contract
 
@@ -46,7 +46,7 @@ Both light and dark themes must define the same five neutral background token na
 | `--main-background` | `#1d1d1f` | `#f8f9fb` |
 | `--subtle-dark-background` | `#19191b` | `#eef0f3` |
 | `--subtle-darker-background` | `#151517` | `#e1e4e8` |
-| `--button-background` | `#2f2f32` | `#2f2f32` |
+| `--button-background` | `#2f2f32` | `#e1e4e8` |
 
 `--primary-button-background` and `--primary-button-foreground` are reserved for accent/CTA buttons only. They are not neutral surface roles and must not be used for normal hover/card/input/placeholder surfaces.
 

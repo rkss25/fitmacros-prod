@@ -200,7 +200,7 @@ export default function HistoryScreen() {
         >
           {(controller.historyLoading || !controller.historyLoadAttempted) &&
           !controller.visibleHistoryDays.length ? (
-            <SectionLoadingState label="Loading history..." />
+            <SectionLoadingState />
           ) : controller.visibleHistoryDays.length === 0 ? (
             <EmptyState
               title="No history yet"

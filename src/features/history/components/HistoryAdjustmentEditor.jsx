@@ -56,7 +56,7 @@ export default function HistoryAdjustmentEditor({
 
             <div className={styles.fieldBlock}>
               <p className={styles.fieldInstruction}>
-                {loading ? 'Loading this day…' : 'Only days inside the selected range are available.'}
+                Only days inside the selected range are available.
               </p>
               <select
                 className={[sharedSelectControlClassName, styles.control, styles.selectControl].filter(Boolean).join(' ')}

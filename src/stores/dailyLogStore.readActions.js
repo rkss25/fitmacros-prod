@@ -919,8 +919,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
     const force = Boolean(options?.force);
     const existingEntries = get().historyEntriesByDay[dayId] || [];
     const cacheTimestamp = get().historyEntriesLastFetchedAtByDay[dayId];
-    const shouldUseCache =
-      !force && existingEntries.length > 0 && isFresh(cacheTimestamp);
+    const shouldUseCache = !force && Boolean(cacheTimestamp) && isFresh(cacheTimestamp);
 
     if (shouldUseCache) {
       return existingEntries;

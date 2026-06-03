@@ -1,6 +1,6 @@
 export function getLogSectionItemCountStatus(count, {
   loading = false,
-  loadingLabel = 'Loading',
+  loadingLabel = '',
   emptyLabel = 'Empty',
   singularLabel = 'item',
   pluralLabel = 'items',

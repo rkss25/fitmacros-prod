@@ -86,7 +86,7 @@ export default function HistoryResultsDayCard({
       {isExpanded ? (
         <div className={styles.expanded}>
           {expandedEntriesLoading ? (
-            <SectionLoadingState label="Loading entries..." />
+            <SectionLoadingState />
           ) : expandedEntries.length === 0 ? (
             <SectionEmptyState
               title="No visible entries"

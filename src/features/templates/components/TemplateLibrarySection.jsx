@@ -43,7 +43,7 @@ export default function TemplateLibrarySection({
       iconClassName={styles.templateIcon}
       title="Templates"
       statusText={templatesStatusText}
-      metaText={templates.length ? 'Saved foods ready to manage or log again' : loading ? 'Loading templates…' : 'No matching templates'}
+      metaText={templates.length || loading ? 'Saved foods ready to manage or log again' : 'No matching templates'}
       expanded={templatesExpanded}
       onToggle={onToggleExpanded}
       disabled={disabled}
@@ -51,7 +51,7 @@ export default function TemplateLibrarySection({
       emptyText={loading ? '' : 'Create templates here and reuse them anywhere in the app.'}
     >
       {loading ? (
-        <SectionLoadingState label="Loading templates..." />
+        <SectionLoadingState />
       ) : templates.length ? (
         templates.map((template, index) => {
           const menuOpen = activeMenuTemplateId === template.id;

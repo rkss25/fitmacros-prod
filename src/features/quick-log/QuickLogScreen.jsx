@@ -431,7 +431,7 @@ export default function QuickLogScreen() {
           iconClassName={styles.recentIcon}
           title="Recent"
           statusText={recentStatusText}
-          metaText={recentEntries.length ? 'Recently logged reusable foods' : recentLoading ? 'Loading meals…' : 'No matching recent meals'}
+          metaText={recentEntries.length || recentLoading ? 'Recently logged reusable foods' : 'No matching recent meals'}
           expanded={recentExpanded}
           onToggle={() => setRecentExpanded((current) => !current)}
           disabled={disableSections}
@@ -439,7 +439,7 @@ export default function QuickLogScreen() {
           emptyText={recentLoading ? '' : 'Only reusable recent foods appear here.'}
         >
           {recentLoading ? (
-            <SectionLoadingState label="Loading recent meals..." />
+            <SectionLoadingState />
           ) : recentEntries.length ? (
             recentEntries.map((entry) => {
               const template = templates.find(
@@ -522,7 +522,7 @@ export default function QuickLogScreen() {
           iconClassName={styles.favoriteIcon}
           title="Favorites"
           statusText={favoritesStatusText}
-          metaText={filteredFavoriteTemplates.length ? 'Starred saved foods ready to log again' : favoritesLoadingState ? 'Loading favorites…' : 'No matching favorites'}
+          metaText={filteredFavoriteTemplates.length || favoritesLoadingState ? 'Starred saved foods ready to log again' : 'No matching favorites'}
           expanded={favoritesExpanded}
           onToggle={() => setFavoritesExpanded((current) => !current)}
           disabled={disableSections}
@@ -530,7 +530,7 @@ export default function QuickLogScreen() {
           emptyText={favoritesLoadingState ? '' : 'Favorite saved foods from Meals to keep them here.'}
         >
           {favoritesLoadingState ? (
-            <SectionLoadingState label="Loading favorites..." />
+            <SectionLoadingState />
           ) : filteredFavoriteTemplates.length ? (
             filteredFavoriteTemplates.map((template) => {
               return (
@@ -660,7 +660,7 @@ export default function QuickLogScreen() {
           iconClassName={styles.templateIcon}
           title="Templates"
           statusText={templatesStatusText}
-          metaText={filteredTemplates.length ? 'Saved foods ready to log again' : templatesLoadingState ? 'Loading templates…' : 'No matching templates'}
+          metaText={filteredTemplates.length || templatesLoadingState ? 'Saved foods ready to log again' : 'No matching templates'}
           expanded={templatesExpanded}
           onToggle={() => setTemplatesExpanded((current) => !current)}
           disabled={disableSections}
@@ -668,7 +668,7 @@ export default function QuickLogScreen() {
           emptyText={templatesLoadingState ? '' : 'Save quick-add meals as templates to reuse them.'}
         >
           {templatesLoadingState ? (
-            <SectionLoadingState label="Loading templates..." />
+            <SectionLoadingState />
           ) : filteredTemplates.length ? (
             filteredTemplates.map((template) => {
               return (

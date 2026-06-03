@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { featureKeys } from '../../../domain/features';
 import {
   computeAdjustmentDeltaTotals,
+  getDayEntryCount,
   isAdjustmentEntry,
   normalizeDayEntry,
   sortDaySummaries,
@@ -28,6 +29,8 @@ import {
   getHistoryResultsExpandedEntriesMaxHeight,
   getHistoryResultsScrollClassName,
 } from './historyScreen.utils';
+
+const HISTORY_ENTRY_PREFETCH_LIMIT = 14;
 
 export function useHistoryScreenController({
   user,
@@ -88,6 +91,7 @@ export function useHistoryScreenController({
   });
   const [historyLoadAttempted, setHistoryLoadAttempted] = useState(false);
   const adjustmentDraftHydrationKeyRef = useRef('');
+  const historyEntriesPrefetchingRef = useRef(new Set());
 
   const primaryRangeOptions = useMemo(() => {
     return HISTORY_PRIMARY_RANGE_OPTIONS.map((option) => {
@@ -233,6 +237,71 @@ export function useHistoryScreenController({
       setExpandedDayId(null);
     }
   }, [expandedDayId, visibleHistoryDays]);
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      !user?.uid ||
+      historyLoading ||
+      !historyLoadAttempted ||
+      !visibleHistoryDays.length
+    ) {
+      return undefined;
+    }
+
+    const dayIdsToPrefetch = visibleHistoryDays
+      .filter((day) => getDayEntryCount(day) > 0)
+      .slice(0, HISTORY_ENTRY_PREFETCH_LIMIT)
+      .map((day) => day.dayId)
+      .filter((dayId) => {
+        return (
+          dayId &&
+          !Object.prototype.hasOwnProperty.call(historyEntriesByDay, dayId) &&
+          !historyEntriesLoadingByDay[dayId] &&
+          !historyEntriesPrefetchingRef.current.has(dayId)
+        );
+      });
+
+    if (!dayIdsToPrefetch.length) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    const runPrefetch = () => {
+      if (cancelled) {
+        return;
+      }
+
+      dayIdsToPrefetch.forEach((dayId) => {
+        historyEntriesPrefetchingRef.current.add(dayId);
+        Promise.resolve(loadHistoryEntries(user.uid, dayId)).finally(() => {
+          historyEntriesPrefetchingRef.current.delete(dayId);
+        });
+      });
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(runPrefetch, { timeout: 600 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback?.(idleId);
+      };
+    }
+
+    const timeoutId = window.setTimeout(runPrefetch, 120);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeoutId);
+    };
+  }, [
+    historyEntriesByDay,
+    historyEntriesLoadingByDay,
+    historyLoadAttempted,
+    historyLoading,
+    loadHistoryEntries,
+    user?.uid,
+    visibleHistoryDays,
+  ]);
 
   useEffect(() => {
     setActiveAdjustmentMenuDayId('');

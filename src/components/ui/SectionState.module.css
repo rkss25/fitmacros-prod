@@ -2,10 +2,3 @@
   display: block;
 }
 
-.text {
-  margin-top: var(--space-2);
-  font-size: var(--type-size-app-state-text);
-  line-height: var(--type-line-height-app-state-text);
-  color: var(--type-color-helper);
-  text-align: center;
-}

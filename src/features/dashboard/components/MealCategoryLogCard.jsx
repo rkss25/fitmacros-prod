@@ -42,16 +42,10 @@ export default function MealCategoryLogCard({
       iconClassName={styles[`${mealGroup.key}Icon`]}
       title={mealGroup.label}
       statusText={itemText}
-      metaText={
-        hasEntries
-          ? `${calorieTotal.toLocaleString('en-US')} kcal`
-          : loading
-            ? 'Loading foods…'
-            : 'No foods yet'
-      }
+      metaText={hasEntries ? `${calorieTotal.toLocaleString('en-US')} kcal` : 'No foods yet'}
       expanded={expanded}
       onToggle={() => setExpanded((current) => !current)}
-      emptyText={loading ? 'Loading foods…' : 'No foods yet'}
+      emptyText={loading ? '' : 'No foods yet'}
       bodyClassName={logSectionFoodEntryListBodyClassName}
     >
       {hasEntries
