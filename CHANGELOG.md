@@ -1,3 +1,24 @@
+## BRAIN-34 — Projection trust correction for weekly path and adaptive protein
+**Date:** 2026-06-03
+**Type:** simulator brain correctness / trust hardening
+
+### Changed
+- Corrected Projection Weekly Path checkpoint semantics so each week row now reports the calorie balance/intake used to produce that row's displayed weight change, preventing final-row contradictions such as a weekly loss paired with a positive balance.
+- Anchored adaptive projection protein to the displayed checkpoint weight when the macro plan has a protein-per-kg target, so high protein targets such as 2.2 g/kg do not stay frozen at starting weight as the user gets lighter.
+- Passed checkpoint weight into in-app and PDF adaptive macro generation so weekly path cards/tables show weight-aware adaptive protein.
+- Improved sensitivity wording so a lever that changes projected end weight but not the rounded goal week is no longer described as only “barely changes the projected timeline.”
+- Added regression coverage for final weekly-row energy consistency and weight-anchored adaptive protein.
+- Updated the Projection PI7 status document with the trust correction details.
+
+### Why
+- The prior report could show internally inconsistent data that would damage user trust: Week 12 could show continued loss while the same row showed a positive or maintenance balance.
+- The prior adaptive macro output kept protein fixed at starting weight, causing the effective g/kg target to silently rise during a cut even though the report called the macros adaptive.
+
+### Scope
+- Projection engine/report macro generation, sensitivity wording, documentation, and tests only.
+- No UI redesign, PWA implementation, Firebase schema/auth/rules, billing, ads, analytics, onboarding, food logging, routing, or persistence behavior changed.
+
+
 ## PERF-33 — cost-aware Firebase session warm-up
 **Date:** 2026-06-03
 **Type:** performance readiness / Firebase cost guardrail

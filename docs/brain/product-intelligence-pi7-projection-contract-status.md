@@ -271,3 +271,22 @@ This follow-up stayed outside simulator math and focused on UI consistency raise
 ### Not changed
 
 - No Projection logic, report modal drag behavior, Firebase rules, billing, ads, analytics, onboarding, food logging, routing, or full mobile/PWA implementation changed in this pass.
+
+## Follow-up trust correction — weekly path consistency and weight-anchored adaptive protein — 2026-06-03
+
+This focused follow-up addresses the trust issues found during manual Projection Report review before any live release.
+
+### Implemented
+
+- Weekly Path checkpoint rows now describe the completed interval that produced the displayed checkpoint weight. This prevents a final row from showing a previous-week loss while also showing a near-maintenance or positive balance for a future interval.
+- Adaptive protein targets in weekly path/report output are now anchored to the checkpoint weight when the macro plan has a protein-per-kg value.
+- The average/report adaptive macro target also receives a weight reference so the report no longer implies that starting-weight protein stays fixed through the whole projection.
+- Sensitivity wording now reports meaningful horizon-weight differences when the weeks-to-goal value is unchanged but the projected end weight still moves.
+- Methodology copy clarifies that weekly adaptive protein scales from the displayed checkpoint weight instead of being frozen at starting weight.
+- Regression tests cover the final-row energy consistency issue and weight-anchored adaptive protein output.
+
+### Not changed
+
+- No Firebase schema, auth, billing, ads, analytics, onboarding, food logging, routing, PWA implementation, or persistence behavior changed.
+- No visual redesign was performed.
+- The path contract remains Baseline, Sustainable, Adaptive, and Target line.

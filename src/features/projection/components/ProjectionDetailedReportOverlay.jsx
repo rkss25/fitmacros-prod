@@ -275,6 +275,7 @@ export default function ProjectionDetailedReportOverlay({
     adaptiveMacros: buildEngineProjectionAdaptiveMacroTargets({
       adaptiveIntake: point?.adaptiveIntake ?? point?.effectiveIntake,
       macroPlan,
+      projectedWeightKg: point?.weight,
     }),
   }));
 

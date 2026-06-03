@@ -120,17 +120,29 @@ function formatRecoveryQuality(value) {
 
 
 
-export function buildEngineProjectionAdaptiveMacroTargets({ adaptiveIntake, macroPlan = {} } = {}) {
+export function buildEngineProjectionAdaptiveMacroTargets({
+  adaptiveIntake,
+  macroPlan = {},
+  projectedWeightKg = null,
+} = {}) {
   const intake = Number(adaptiveIntake);
   if (!Number.isFinite(intake) || intake <= 0) {
     return { proteinG: null, carbsG: null, fatG: null, constrained: false };
   }
 
   const proteinTarget = Number(macroPlan?.proteinG);
-  const fatTarget = Number(macroPlan?.fatG);
-  const protectedProteinG = Number.isFinite(proteinTarget) && proteinTarget > 0
-    ? round(proteinTarget, 0)
+  const proteinPerKg = Number(macroPlan?.proteinPerKg);
+  const projectedWeight = Number(projectedWeightKg);
+  const weightAnchoredProteinG = Number.isFinite(projectedWeight) && projectedWeight > 0 && Number.isFinite(proteinPerKg) && proteinPerKg > 0
+    ? round(projectedWeight * proteinPerKg, 0)
     : null;
+  const protectedProteinG = Number.isFinite(weightAnchoredProteinG) && weightAnchoredProteinG > 0
+    ? weightAnchoredProteinG
+    : Number.isFinite(proteinTarget) && proteinTarget > 0
+      ? round(proteinTarget, 0)
+      : null;
+
+  const fatTarget = Number(macroPlan?.fatG);
   const protectedFatG = Number.isFinite(fatTarget) && fatTarget > 0
     ? round(Math.max(fatTarget, FAT_MIN_ABSOLUTE_G), 0)
     : FAT_MIN_ABSOLUTE_G;
@@ -161,6 +173,10 @@ export function buildEngineProjectionAdaptiveMacroTargets({ adaptiveIntake, macr
     constrained: remainingCalories < 0,
     caloriesShortfall: Math.max(0, round(protectedFloorCalories - intake, 0)),
     totalMacroCalories: round(totalMacroCalories, 0),
+    proteinPerKg: Number.isFinite(projectedWeight) && projectedWeight > 0
+      ? round(protectedProteinG / projectedWeight, 2)
+      : null,
+    proteinAnchoredToWeight: Number.isFinite(weightAnchoredProteinG),
   };
 }
 
@@ -942,6 +958,10 @@ export function buildEngineProjectionReportViewModel({
   const adaptiveMacroTargets = buildEngineProjectionAdaptiveMacroTargets({
     adaptiveIntake: metrics?.averageAdaptiveIntake ?? scenario?.calories,
     macroPlan,
+    projectedWeightKg:
+      referenceMetrics?.targetWeightKg ??
+      scenario?.targetWeightKg ??
+      scenario?.currentWeightKg,
   });
 
   return {
@@ -1000,7 +1020,7 @@ function buildEngineProjectionMethodologyItems({
     },
     {
       title: 'Adaptive intake path',
-      body: `The weekly path recalculates intake as projected TDEE changes. The average adaptive intake is about ${calories || '—'} kcal/day, with adaptive macros around ${adaptiveMacroText}/day and an average balance that is ${balanceLabel}.`,
+      body: `The weekly path recalculates intake as projected TDEE changes. The average adaptive intake is about ${calories || '—'} kcal/day, with adaptive macros around ${adaptiveMacroText}/day and an average balance that is ${balanceLabel}. Protein is scaled from the displayed checkpoint weight instead of being frozen at starting weight.`,
     },
     {
       title: 'Influence settings',
@@ -1148,6 +1168,7 @@ export function buildEngineProjectionReportDocumentModel({
       adaptiveMacros: buildEngineProjectionAdaptiveMacroTargets({
         adaptiveIntake: point?.adaptiveIntake ?? point?.effectiveIntake,
         macroPlan,
+        projectedWeightKg: point?.weight,
       }),
     })),
   };
@@ -1743,9 +1764,15 @@ export function describeEngineProjectionTimelineImpact({ base, variant }) {
   }
 
   const deltaWeeks = (variant.weeksToGoal || 0) - (base.weeksToGoal || 0);
+  const horizonWeightDelta = round(
+    Math.abs(Number(base.projectedWeight) - Number(variant.projectedWeight)),
+    1
+  );
 
   if (deltaWeeks === 0) {
-    return 'barely changes the projected timeline';
+    return Number.isFinite(horizonWeightDelta) && horizonWeightDelta >= 0.1
+      ? `changes the horizon outcome by about ${horizonWeightDelta} kg`
+      : 'barely changes the projected timeline';
   }
 
   if (deltaWeeks > 0) {
@@ -2281,24 +2308,57 @@ export function runEngineProjectionScenarioTrack({
   let weight = currentWeightKg;
   let cumulativeEnergyGap = 0;
   let currentTdee = baseTdee;
-  let previousWeight = currentWeightKg;
   let reachedWeek = null;
+  let previousInterval = null;
 
   const points = [];
 
   for (let week = 0; week <= horizonWeeks; week += 1) {
+    points.push({
+      week,
+      label: week === 0 ? 'Now' : `Week ${week}`,
+      weight: round(weight, 2),
+      weeklyChange: round(week === 0 ? 0 : previousInterval?.weeklyChange ?? 0, 2),
+      projectedNextChange: round(previousInterval?.weeklyChange ?? 0, 2),
+      tdee: Math.round(previousInterval?.tdee ?? currentTdee),
+      effectiveIntake: Math.round(previousInterval?.effectiveIntake ?? calories),
+      adaptiveIntake: Math.round(previousInterval?.adaptiveIntake ?? calories),
+      dailyBalance: Math.round(previousInterval?.dailyBalance ?? (calories - currentTdee)),
+      adaptationPct: round((previousInterval?.adaptationPct ?? 0) * 100, 1),
+      distanceFromGoal: round(Math.abs(targetWeightKg - weight), 2),
+      calorieBiasPct: round(effectiveBias, 1),
+      activityBiasPct: round(effectiveActivityBias, 1),
+      recoveryQualityPct: round(effectiveRecoveryQuality * 100, 0),
+    });
+
+    if (
+      week > 0 &&
+      reachedWeek === null &&
+      isGoalReached({
+        goal,
+        weight,
+        targetWeightKg,
+      })
+    ) {
+      reachedWeek = week;
+    }
+
+    if (week >= horizonWeeks) {
+      break;
+    }
+
     const adaptationKcal = calculateAdaptiveTdeeOffset({
       goal,
-      week,
+      week: week + 1,
       cumulativeEnergyGap,
       startWeightKg: currentWeightKg,
       currentWeightKg: weight,
       adaptationMultiplier,
     });
 
-    if (week > 0) {
-      currentTdee = (baseTdee + adaptationKcal + (weight - currentWeightKg) * 19) * (1 + activityRatio);
-    }
+    currentTdee = week > 0
+      ? (baseTdee + adaptationKcal + (weight - currentWeightKg) * 19) * (1 + activityRatio)
+      : baseTdee * (1 + activityRatio);
 
     const consistencyFriction = 0.9 + effectiveConsistency * 0.1;
     const scaleEfficiency = getScaleEfficiency({
@@ -2330,44 +2390,21 @@ export function runEngineProjectionScenarioTrack({
 
     const rawDailyGap = effectiveIntake - currentTdee;
     const dailyEnergyGap = rawDailyGap * consistencyFriction;
-
     const weeklyChange = ((dailyEnergyGap * 7) / KCAL_PER_KG) * scaleEfficiency;
-
     const nextWeight = weight + weeklyChange;
     const adaptationPct =
       baseTdee > 0 ? Math.abs(baseTdee - currentTdee) / baseTdee : 0;
 
-    points.push({
-      week,
-      label: week === 0 ? 'Now' : `Week ${week}`,
-      weight: round(weight, 2),
-      weeklyChange: round(week === 0 ? 0 : weight - previousWeight, 2),
-      projectedNextChange: round(weeklyChange, 2),
-      tdee: Math.round(currentTdee),
-      effectiveIntake: Math.round(effectiveIntake),
-      adaptiveIntake: Math.round(adaptiveIntake),
-      dailyBalance: Math.round(effectiveIntake - currentTdee),
-      adaptationPct: round(adaptationPct * 100, 1),
-      distanceFromGoal: round(Math.abs(targetWeightKg - weight), 2),
-      calorieBiasPct: round(effectiveBias, 1),
-      activityBiasPct: round(effectiveActivityBias, 1),
-      recoveryQualityPct: round(effectiveRecoveryQuality * 100, 0),
-    });
-
-    if (
-      week > 0 &&
-      reachedWeek === null &&
-      isGoalReached({
-        goal,
-        weight,
-        targetWeightKg,
-      })
-    ) {
-      reachedWeek = week;
-    }
+    previousInterval = {
+      weeklyChange,
+      tdee: currentTdee,
+      effectiveIntake,
+      adaptiveIntake,
+      dailyBalance: effectiveIntake - currentTdee,
+      adaptationPct,
+    };
 
     cumulativeEnergyGap += dailyEnergyGap * 7;
-    previousWeight = weight;
     weight = nextWeight;
   }
 
@@ -2403,7 +2440,6 @@ export function runEngineProjectionScenarioTrack({
     ),
   };
 }
-
 
 function getAdaptiveWeeklyIntake({
   goal,

@@ -898,6 +898,60 @@ describe('engine projection deterministic setup', () => {
 
 
 
+  it('keeps final weekly checkpoint energy math internally consistent near the goal', () => {
+    const track = runEngineProjectionScenarioTrack({
+      currentWeightKg: 70,
+      targetWeightKg: 63,
+      goal: 'cut',
+      calories: 2165,
+      consistency: 1,
+      calorieBias: 0,
+      activityBias: 0,
+      proteinAdherence: 1,
+      proteinBias: 0,
+      recoveryQuality: 0.7,
+      horizonWeeks: 12,
+      baseTdee: 2461,
+      macroPlan: { proteinAdequacyScore: 1, proteinG: 154, proteinPerKg: 2.2, fatG: 49 },
+      pathMode: 'adaptive',
+    });
+
+    const finalPoint = track.points.at(-1);
+
+    expect(finalPoint.weight).toBeLessThan(70);
+    expect(finalPoint.weeklyChange).toBeLessThan(0);
+    expect(finalPoint.dailyBalance).toBeLessThan(0);
+    expect(finalPoint.adaptiveIntake).toBeLessThan(finalPoint.tdee);
+  });
+
+  it('anchors adaptive projection protein to checkpoint weight when a protein-per-kg plan exists', () => {
+    const startMacros = buildEngineProjectionAdaptiveMacroTargets({
+      adaptiveIntake: 2165,
+      projectedWeightKg: 70,
+      macroPlan: {
+        proteinG: 154,
+        proteinPerKg: 2.2,
+        carbsG: 277,
+        fatG: 49,
+      },
+    });
+    const goalMacros = buildEngineProjectionAdaptiveMacroTargets({
+      adaptiveIntake: 2165,
+      projectedWeightKg: 63,
+      macroPlan: {
+        proteinG: 154,
+        proteinPerKg: 2.2,
+        carbsG: 277,
+        fatG: 49,
+      },
+    });
+
+    expect(startMacros.proteinG).toBe(154);
+    expect(goalMacros.proteinG).toBe(139);
+    expect(goalMacros.carbsG).toBeGreaterThan(startMacros.carbsG);
+    expect(goalMacros.proteinAnchoredToWeight).toBe(true);
+  });
+
   it('keeps baseline intake fixed while body weight and TDEE adapt during a cut', () => {
     const track = runEngineProjectionScenarioTrack({
       currentWeightKg: 90,
