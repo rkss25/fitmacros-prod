@@ -9,13 +9,17 @@ export function isFirebaseStoragePath(value = '') {
   return String(value || '').startsWith('profile_photos/');
 }
 
+export function isEmbeddedProfilePhoto(value = '') {
+  return String(value || '').startsWith('data:image/');
+}
+
 export async function getProfilePhotoDownloadUrl(photoReference = '') {
   const value = String(photoReference || '').trim();
   if (!value) {
     return '';
   }
 
-  if (isSelfHostedProfileAvatar(value)) {
+  if (isSelfHostedProfileAvatar(value) || isEmbeddedProfilePhoto(value)) {
     return value;
   }
 
@@ -69,4 +73,17 @@ export async function deleteProfilePhoto(uid) {
     }
     throw error;
   }
+}
+
+export async function profilePhotoBlobToDataUrl(blob) {
+  if (!blob) {
+    throw new Error('Select a valid profile photo.');
+  }
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.addEventListener('load', () => resolve(String(reader.result || '')));
+    reader.addEventListener('error', () => reject(new Error('Unable to prepare this profile photo.')));
+    reader.readAsDataURL(blob);
+  });
 }

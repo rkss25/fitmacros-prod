@@ -307,7 +307,7 @@ export async function saveUserAutoLogState(uid, autoLogInput) {
 
 
 export async function updateUserPhotoURL(uid, photoURL = '') {
-  const safePhotoURL = String(photoURL || '').trim().slice(0, 500);
+  const safePhotoURL = String(photoURL || '').trim().slice(0, 800000);
 
   if (!uid) {
     return null;

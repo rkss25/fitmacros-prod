@@ -1,3 +1,14 @@
+
+## UI-CLEANUP-27 — Profile Picture Reliability and Surface Background Roles
+
+- Expanded Profile Picture composer avatar choices from 9 to 15 self-hosted circular fitness avatars.
+- Kept reset, take photo, choose image, and avatar choices in one shared circular option grid.
+- Added Firestore-embedded profile photo fallback when Firebase Storage upload is unavailable, so selected/taken photos can still sync across devices through the existing profile document path.
+- Increased profile photo URL/reference limits in client security helpers and Firestore rules to support embedded optimized photo data.
+- Consolidated dark-theme surface aliases around the approved main, card, subtle, empty-fill, and icon-button background roles.
+- Updated chart mini cards to use the shared subtle card surface.
+- Added documentation for the fitmacros surface background system.
+
 ## UI-CLEANUP-26 — subtle surface consolidation and profile picture picker correction
 **Date:** 2026-06-02
 **Type:** focused UI consistency / profile picture composer correction

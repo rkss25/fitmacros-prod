@@ -35,7 +35,7 @@ describe('buildCanonicalUserDocument', () => {
       existingUser: {
         email: `${'a'.repeat(330)}@test.com`,
         displayName: 'x'.repeat(150),
-        photoURL: 'h'.repeat(550),
+        photoURL: 'h'.repeat(800050),
         onboardingCompleted: false,
         preferences: {
           unitSystem: 'metric',
@@ -48,7 +48,7 @@ describe('buildCanonicalUserDocument', () => {
 
     expect(document.email).toHaveLength(320);
     expect(document.displayName).toHaveLength(120);
-    expect(document.photoURL).toHaveLength(500);
+    expect(document.photoURL).toHaveLength(800000);
   });
 
   it('does not write optional autoLog during clean user bootstrap or fresh profile create', () => {

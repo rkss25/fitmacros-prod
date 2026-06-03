@@ -57,6 +57,7 @@ import {
   deleteProfilePhoto,
   getProfilePhotoDownloadUrl,
   isFirebaseStoragePath,
+  profilePhotoBlobToDataUrl,
   uploadProfilePhoto,
 } from '../../lib/firebase/profilePhotoRepo';
 import { getInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
@@ -289,15 +290,14 @@ export default function ProfileScreen({ mode = 'update' }) {
 
     try {
       const optimizedPhoto = await optimizeProfileImage(file, focusOptions);
-      const storagePath = await uploadProfilePhoto(user.uid, optimizedPhoto);
-      const saved = await saveProfilePhoto(user.uid, storagePath);
+      const { reference: savedReference, displayUrl } = await saveProfilePhotoReference({
+        uid: user.uid,
+        optimizedPhoto,
+        previewUrl,
+        saveProfilePhoto,
+      });
 
-      if (!saved) {
-        throw new Error('Profile photo save failed.');
-      }
-
-      const downloadUrl = await getProfilePhotoDownloadUrl(storagePath);
-      setProfilePhotoSrc(downloadUrl || previewUrl);
+      setProfilePhotoSrc(displayUrl || savedReference || previewUrl);
 
       if (localPhotoPreviewRef.current) {
         URL.revokeObjectURL(localPhotoPreviewRef.current);
@@ -920,6 +920,41 @@ export default function ProfileScreen({ mode = 'update' }) {
   );
 }
 
+
+
+async function saveProfilePhotoReference({
+  uid,
+  optimizedPhoto,
+  previewUrl = '',
+  saveProfilePhoto,
+}) {
+  try {
+    const storagePath = await uploadProfilePhoto(uid, optimizedPhoto);
+    const saved = await saveProfilePhoto(uid, storagePath);
+
+    if (!saved) {
+      throw new Error('Profile photo save failed.');
+    }
+
+    const downloadUrl = await getProfilePhotoDownloadUrl(storagePath);
+    return {
+      reference: storagePath,
+      displayUrl: downloadUrl || previewUrl,
+    };
+  } catch (storageError) {
+    const embeddedPhoto = await profilePhotoBlobToDataUrl(optimizedPhoto);
+    const saved = await saveProfilePhoto(uid, embeddedPhoto);
+
+    if (!saved) {
+      throw storageError;
+    }
+
+    return {
+      reference: embeddedPhoto,
+      displayUrl: embeddedPhoto,
+    };
+  }
+}
 
 function getProfileGoalDisplayLabel(value = '') {
   const normalized = String(value || '').trim().toLowerCase();

@@ -196,7 +196,7 @@ export function buildCanonicalUserDocument({
     uid: normalizeValidRootText(uid),
     email: normalizeValidRootText(existing.email || authUser?.email, '', 320),
     displayName: normalizeValidRootText(existing.displayName || authUser?.displayName, '', 120),
-    photoURL: normalizeValidRootText(existing.photoURL || authUser?.photoURL, '', 500),
+    photoURL: normalizeValidRootText(existing.photoURL || authUser?.photoURL, '', 800000),
     onboardingCompleted:
       typeof onboardingCompleted === 'boolean'
         ? onboardingCompleted
