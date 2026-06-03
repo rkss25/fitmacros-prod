@@ -34,7 +34,7 @@ fitmacros uses one small app-wide neutral background ladder. Background names de
    - Neutral shared control/highlight fill.
    - Circular action controls such as X, check, plus/minus, expand/collapse, menu, and similar icon buttons.
    - Hover/focus/press highlight for reusable controls such as bottom nav items, More rows, and quick filters.
-   - The role is shared across light and dark themes; each theme owns the theme-appropriate neutral highlight value, while foreground/icon/text color must be handled separately with `--button-foreground` when this background is visible.
+   - This token controls the background only. Hover/focus states must not overwrite semantic foreground colors such as accent, danger, active, muted, or body text unless the component has a separate product-approved reason.
 
 ## Theme contract
 
@@ -82,3 +82,10 @@ main-background
 ## No legacy background aliases
 
 Do not keep or add neutral background aliases such as `--surface-*`, `--today-food-entry-surface`, composer summary surfaces, chart-track surfaces, `--bg`, or `--color-app-surface`. Existing components should consume the five canonical neutral roles directly so future work does not drift into feature-owned shades again.
+
+
+## Highlight foreground rule
+
+`--button-background` is a shared neutral background/highlight surface. It must not be paired with a blanket foreground override on generic hover/focus states. For example, bottom-nav active labels stay accent-colored when hovered, and danger rows such as Sign out stay danger-colored when highlighted.
+
+Only true filled icon/action controls may define their own foreground token for readability against an always-visible filled control background. Do not use that exception for menu rows, nav items, quick filters, or other text-bearing rows where the existing semantic color should remain intact.

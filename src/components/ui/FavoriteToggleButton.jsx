@@ -66,7 +66,7 @@ export default function FavoriteToggleButton({
           : 'var(--text-secondary)',
         '--icon-button-hover-color': active
           ? 'var(--favorite-toggle-color)'
-          : 'var(--button-foreground)',
+          : 'var(--text-secondary)',
         '--icon-button-hover-background':
           'var(--button-background)',
         '--icon-button-pressed-background':

@@ -91,11 +91,15 @@ function decorateTrendCard(card) {
     return card;
   }
 
+  const shouldShowFooterMarkers = card.id !== 'weight-analysis-chart';
+
   return {
     ...card,
     color: getTrendCardColor(card.id),
     footerItems: Array.isArray(card.footerItems)
-      ? card.footerItems.map(decorateFooterItem)
+      ? card.footerItems.map((item) => (
+        shouldShowFooterMarkers ? decorateFooterItem(item) : { ...item, dotColor: '' }
+      ))
       : [],
   };
 }

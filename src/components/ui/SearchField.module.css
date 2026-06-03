@@ -53,7 +53,7 @@
 .clearButton {
   --icon-button-size: 28px;
   --icon-button-color: var(--text-secondary);
-  --icon-button-hover-color: var(--button-foreground);
+  --icon-button-hover-color: var(--text-secondary);
   --icon-button-surface-background: var(--button-background);
   --icon-button-hover-background: var(--icon-button-surface-background);
   --icon-button-highlight-color: var(--color-brand-accent);

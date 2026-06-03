@@ -36,7 +36,6 @@
 
 .filterButton:focus-visible {
   background: var(--button-background);
-  color: var(--button-foreground);
   outline: none;
 }
 
@@ -50,7 +49,6 @@
 @media (hover: hover) and (pointer: fine) {
   .filterButton:hover {
     background: var(--button-background);
-    color: var(--button-foreground);
     outline: none;
   }
 

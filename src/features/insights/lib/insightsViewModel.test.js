@@ -81,9 +81,9 @@ describe('insightsViewModel', () => {
         { key: 'fat', dotColor: 'var(--macro-fat)' },
       ]);
       expect(cards[2]?.footerItems).toMatchObject([
-        { key: 'balance', dotColor: 'var(--accent)' },
-        { key: 'projected', dotColor: 'var(--macro-kcal)' },
-        { key: 'status', dotColor: 'var(--text-muted)' },
+        { key: 'balance', dotColor: '' },
+        { key: 'projected', dotColor: '' },
+        { key: 'status', dotColor: '' },
       ]);
     } finally {
       spy.mockRestore();

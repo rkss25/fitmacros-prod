@@ -48,12 +48,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .item:hover {
-    color: var(--button-foreground);
     background: var(--button-background);
-  }
-
-  .item:hover .label {
-    color: var(--button-foreground);
   }
 }
 

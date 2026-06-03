@@ -1,3 +1,21 @@
+## UI-CLEANUP-32 — shared highlight background foreground regression fix
+**Date:** 2026-06-03
+**Type:** focused UI regression fix / shared surface behavior cleanup
+
+### Changed
+- Corrected shared hover/focus highlight behavior so `--button-background` changes only the background surface and does not overwrite semantic text/icon colors.
+- Restored bottom-nav accent coloring on active items during hover and preserved danger coloring for More menu destructive rows such as Sign out.
+- Kept More menu rows, preference controls, quick filters, bottom nav items, and icon-button hover surfaces aligned to the same shared `--button-background` treatment without creating new highlight variants.
+- Removed non-macro color bullets from the Insights Weight Analysis metric footer while keeping protein/carbs/fat bullets on macro-related chart cards.
+
+### Why
+- The previous highlight cleanup correctly unified the background role, but it overreached by changing foreground colors on hover/focus. Background-surface cleanup should not alter semantic meaning conveyed by accent, danger, muted, or active text/icon colors.
+- Weight Analysis footer bullets did not carry useful macro-category meaning and created visual noise compared with true macro metric footers.
+
+### Scope
+- Shared control highlight CSS and Insights Weight Analysis footer decoration only. No data prefetching, Firebase write behavior, food logging logic, PWA implementation, routing, billing, ads, analytics, or layout changes were made.
+
+
 ## UI-CLEANUP-31 — light highlight correction and silent history entry prefetch
 **Date:** 2026-06-03
 **Type:** focused UI regression fix / perceived-speed cleanup

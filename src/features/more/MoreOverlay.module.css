@@ -119,7 +119,6 @@
 .profileCard:focus-visible,
 .row:focus-visible {
   background: var(--button-background);
-  color: var(--button-foreground);
   outline: none;
 }
 
@@ -128,29 +127,11 @@
   .row:hover,
   .preferenceMenuRow:hover {
     background: var(--button-background);
-    color: var(--button-foreground);
     outline: none;
   }
 }
 
 
-.profileCard:focus-visible .profileName,
-.profileCard:focus-visible .profileHint,
-.row:focus-visible .label,
-.row:focus-visible .hint,
-.preferenceMenuRow:focus-within .preferenceMenuLabel {
-  color: var(--button-foreground);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .profileCard:hover .profileName,
-  .profileCard:hover .profileHint,
-  .row:hover .label,
-  .row:hover .hint,
-  .preferenceMenuRow:hover .preferenceMenuLabel {
-    color: var(--button-foreground);
-  }
-}
 
 .avatar {
   width: 38px;
@@ -265,7 +246,6 @@
 
 .preferenceOption:focus-visible,
 .accentOption:focus-visible {
-  color: var(--button-foreground);
   background: var(--button-background);
   outline: none;
 }
@@ -273,7 +253,6 @@
 @media (hover: hover) and (pointer: fine) {
   .preferenceOption:hover,
   .accentOption:hover {
-    color: var(--button-foreground);
     background: var(--button-background);
     outline: none;
   }
