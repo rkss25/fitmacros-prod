@@ -32,6 +32,7 @@ function buildInitialTemplateState() {
     templateSaving: false,
     templateDeleting: false,
     templateError: '',
+    templatesLastFetchedAt: 0,
   };
 }
 

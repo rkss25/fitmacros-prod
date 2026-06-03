@@ -66,6 +66,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
     if (!uid) return null;
 
     const force = Boolean(options?.force);
+    const quiet = Boolean(options?.quiet || options?.prefetch);
     const cacheTimestamp = get().daySummaryLastFetchedAtByDay[dayId];
     const cachedSummary = readCachedSummary(get(), dayId);
 
@@ -76,7 +77,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
     const isSelectedDayContext = dayId === get().selectedDayId;
     const isTodayContext = dayId === getTodayKey();
 
-    if (isSelectedDayContext) {
+    if (isSelectedDayContext && !quiet) {
       safeSetStoreState(
         set,
         {
@@ -90,7 +91,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
       );
     }
 
-    if (isTodayContext) {
+    if (isTodayContext && !quiet) {
       safeSetStoreState(
         set,
         {
@@ -113,8 +114,8 @@ export function createDailyLogReadActions({ set, get, deps }) {
         (state) => ({
           daySummary: isSelectedDayContext ? summary : state.daySummary,
           todaySummary: isTodayContext ? summary : state.todaySummary,
-          summaryLoading: isSelectedDayContext ? false : state.summaryLoading,
-          todaySummaryLoading: isTodayContext
+          summaryLoading: isSelectedDayContext && !quiet ? false : state.summaryLoading,
+          todaySummaryLoading: isTodayContext && !quiet
             ? false
             : state.todaySummaryLoading,
           daySummaryLastFetchedAtByDay: {
@@ -139,7 +140,9 @@ export function createDailyLogReadActions({ set, get, deps }) {
         }),
         {
           storeName: 'dailyLogStore',
-          actionName: 'load_day_summary_success',
+          actionName: quiet
+            ? 'load_day_summary_background_success'
+            : 'load_day_summary_success',
         }
       );
 
@@ -147,19 +150,19 @@ export function createDailyLogReadActions({ set, get, deps }) {
     } catch (error) {
       reportError(error, {
         area: 'daily_log',
-        action: 'load_day_summary',
+        action: quiet ? 'load_day_summary_background' : 'load_day_summary',
         dayId,
       });
 
       safeSetStoreState(
         set,
         (state) => ({
-          summaryLoading: isSelectedDayContext ? false : state.summaryLoading,
-          todaySummaryLoading: isTodayContext
+          summaryLoading: isSelectedDayContext && !quiet ? false : state.summaryLoading,
+          todaySummaryLoading: isTodayContext && !quiet
             ? false
             : state.todaySummaryLoading,
           todayError:
-            isSelectedDayContext || isTodayContext
+            !quiet && (isSelectedDayContext || isTodayContext)
               ? getUserFacingNetworkMessage(
                   error,
                   'Unable to load the day summary.'
@@ -168,7 +171,9 @@ export function createDailyLogReadActions({ set, get, deps }) {
         }),
         {
           storeName: 'dailyLogStore',
-          actionName: 'load_day_summary_failure',
+          actionName: quiet
+            ? 'load_day_summary_background_failure'
+            : 'load_day_summary_failure',
         }
       );
 
@@ -180,6 +185,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
     if (!uid) return [];
 
     const force = Boolean(options?.force);
+    const quiet = Boolean(options?.quiet || options?.prefetch);
     const cacheTimestamp = get().dayEntriesLastFetchedAtByDay[dayId];
 
     if (!force) {
@@ -203,7 +209,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
     const isSelectedDayContext = dayId === get().selectedDayId;
     const isTodayContext = dayId === getTodayKey();
 
-    if (isSelectedDayContext) {
+    if (isSelectedDayContext && !quiet) {
       safeSetStoreState(
         set,
         {
@@ -217,7 +223,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
       );
     }
 
-    if (isTodayContext) {
+    if (isTodayContext && !quiet) {
       safeSetStoreState(
         set,
         {
@@ -240,8 +246,8 @@ export function createDailyLogReadActions({ set, get, deps }) {
         (state) => ({
           dayEntries: isSelectedDayContext ? entries : state.dayEntries,
           todayEntries: isTodayContext ? entries : state.todayEntries,
-          entriesLoading: isSelectedDayContext ? false : state.entriesLoading,
-          todayEntriesLoading: isTodayContext
+          entriesLoading: isSelectedDayContext && !quiet ? false : state.entriesLoading,
+          todayEntriesLoading: isTodayContext && !quiet
             ? false
             : state.todayEntriesLoading,
           dayEntriesLastFetchedAtByDay: {
@@ -259,7 +265,9 @@ export function createDailyLogReadActions({ set, get, deps }) {
         }),
         {
           storeName: 'dailyLogStore',
-          actionName: 'load_day_entries_success',
+          actionName: quiet
+            ? 'load_day_entries_background_success'
+            : 'load_day_entries_success',
         }
       );
 
@@ -267,19 +275,19 @@ export function createDailyLogReadActions({ set, get, deps }) {
     } catch (error) {
       reportError(error, {
         area: 'daily_log',
-        action: 'load_day_entries',
+        action: quiet ? 'load_day_entries_background' : 'load_day_entries',
         dayId,
       });
 
       safeSetStoreState(
         set,
         (state) => ({
-          entriesLoading: isSelectedDayContext ? false : state.entriesLoading,
-          todayEntriesLoading: isTodayContext
+          entriesLoading: isSelectedDayContext && !quiet ? false : state.entriesLoading,
+          todayEntriesLoading: isTodayContext && !quiet
             ? false
             : state.todayEntriesLoading,
           todayError:
-            isSelectedDayContext || isTodayContext
+            !quiet && (isSelectedDayContext || isTodayContext)
               ? getUserFacingNetworkMessage(
                   error,
                   'Unable to load day entries.'
@@ -288,7 +296,9 @@ export function createDailyLogReadActions({ set, get, deps }) {
         }),
         {
           storeName: 'dailyLogStore',
-          actionName: 'load_day_entries_failure',
+          actionName: quiet
+            ? 'load_day_entries_background_failure'
+            : 'load_day_entries_failure',
         }
       );
 
@@ -624,6 +634,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
     if (!uid) return [];
 
     const force = Boolean(options?.force);
+    const prefetch = Boolean(options?.prefetch || options?.quiet);
     const normalizedLimit = limit == null ? null : limit;
     const requestKey = getHistoryCacheRequestKey(uid, normalizedLimit);
     const cachedHistoryDays = readCachedHistoryDays(get(), requestKey);
@@ -639,15 +650,15 @@ export function createDailyLogReadActions({ set, get, deps }) {
       safeSetStoreState(
         set,
         {
-          historyDays: cachedHistoryDays,
-          historyLoading: false,
-          historyLoadingMore: false,
-          historyError: '',
-          historyRequestKey: requestKey,
-          historyLastFetchedAt: cacheTimestamp,
-          historyHasMore: cachedHasMore,
-          historyNextCursor: cachedNextCursor,
-          historyPageSize: cachedPageSize,
+          historyDays: prefetch && get().historyRequestKey !== requestKey ? get().historyDays : cachedHistoryDays,
+          historyLoading: prefetch ? get().historyLoading : false,
+          historyLoadingMore: prefetch ? get().historyLoadingMore : false,
+          historyError: prefetch ? get().historyError : '',
+          historyRequestKey: prefetch && get().historyRequestKey !== requestKey ? get().historyRequestKey : requestKey,
+          historyLastFetchedAt: prefetch && get().historyRequestKey !== requestKey ? get().historyLastFetchedAt : cacheTimestamp,
+          historyHasMore: prefetch && get().historyRequestKey !== requestKey ? get().historyHasMore : cachedHasMore,
+          historyNextCursor: prefetch && get().historyRequestKey !== requestKey ? get().historyNextCursor : cachedNextCursor,
+          historyPageSize: prefetch && get().historyRequestKey !== requestKey ? get().historyPageSize : cachedPageSize,
         },
         {
           storeName: 'dailyLogStore',
@@ -658,18 +669,20 @@ export function createDailyLogReadActions({ set, get, deps }) {
       return cachedHistoryDays;
     }
 
-    safeSetStoreState(
-      set,
-      {
-        historyLoading: true,
+    if (!prefetch) {
+      safeSetStoreState(
+        set,
+        {
+          historyLoading: true,
         historyLoadingMore: false,
         historyError: '',
       },
       {
         storeName: 'dailyLogStore',
         actionName: 'load_history_days_start',
-      }
-    );
+        }
+      );
+    }
 
     try {
       let normalizedDays = [];
@@ -709,15 +722,15 @@ export function createDailyLogReadActions({ set, get, deps }) {
       safeSetStoreState(
         set,
         (state) => ({
-          historyDays: normalizedDays,
-          historyLoading: false,
-          historyLoadingMore: false,
-          historyError: '',
-          historyRequestKey: requestKey,
-          historyLastFetchedAt: fetchedAt,
-          historyHasMore: hasMore,
-          historyNextCursor: nextCursor,
-          historyPageSize: pageSize,
+          historyDays: prefetch && state.historyRequestKey !== requestKey ? state.historyDays : normalizedDays,
+          historyLoading: prefetch ? state.historyLoading : false,
+          historyLoadingMore: prefetch ? state.historyLoadingMore : false,
+          historyError: prefetch ? state.historyError : '',
+          historyRequestKey: prefetch && state.historyRequestKey !== requestKey ? state.historyRequestKey : requestKey,
+          historyLastFetchedAt: prefetch && state.historyRequestKey !== requestKey ? state.historyLastFetchedAt : fetchedAt,
+          historyHasMore: prefetch && state.historyRequestKey !== requestKey ? state.historyHasMore : hasMore,
+          historyNextCursor: prefetch && state.historyRequestKey !== requestKey ? state.historyNextCursor : nextCursor,
+          historyPageSize: prefetch && state.historyRequestKey !== requestKey ? state.historyPageSize : pageSize,
           historyDaysByRequestKey: writeHistoryDaysToCache(
             state.historyDaysByRequestKey,
             requestKey,
@@ -742,41 +755,49 @@ export function createDailyLogReadActions({ set, get, deps }) {
         }),
         {
           storeName: 'dailyLogStore',
-          actionName: 'load_history_days_success',
+          actionName: prefetch ? 'load_history_days_prefetch_success' : 'load_history_days_success',
         }
       );
 
-      trackEvent(analyticsEvents.historyLoaded, {
-        daysLoaded: normalizedDays.length,
-        limit: normalizedLimit,
-        hasMore,
-      });
+      if (!prefetch) {
+        trackEvent(analyticsEvents.historyLoaded, {
+          daysLoaded: normalizedDays.length,
+          limit: normalizedLimit,
+          hasMore,
+        });
+      }
 
       return normalizedDays;
     } catch (error) {
       reportError(error, {
         area: 'history',
-        action: 'load_history_days',
+        action: prefetch ? 'load_history_days_prefetch' : 'load_history_days',
         limit: normalizedLimit,
       });
 
-      trackEvent(analyticsEvents.historyLoadFailed, {
-        limit: normalizedLimit,
-      });
+      if (!prefetch) {
+        trackEvent(analyticsEvents.historyLoadFailed, {
+          limit: normalizedLimit,
+        });
+      }
 
       safeSetStoreState(
         set,
         {
-          historyLoading: false,
-          historyLoadingMore: false,
-          historyError: getUserFacingNetworkMessage(
-            error,
-            'Unable to load history.'
-          ),
+          historyLoading: prefetch ? get().historyLoading : false,
+          historyLoadingMore: prefetch ? get().historyLoadingMore : false,
+          historyError: prefetch
+            ? get().historyError
+            : getUserFacingNetworkMessage(
+                error,
+                'Unable to load history.'
+              ),
         },
         {
           storeName: 'dailyLogStore',
-          actionName: 'load_history_days_failure',
+          actionName: prefetch
+            ? 'load_history_days_prefetch_failure'
+            : 'load_history_days_failure',
         }
       );
 
@@ -917,6 +938,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
     if (!uid || !dayId) return [];
 
     const force = Boolean(options?.force);
+    const prefetch = Boolean(options?.prefetch || options?.quiet);
     const existingEntries = get().historyEntriesByDay[dayId] || [];
     const cacheTimestamp = get().historyEntriesLastFetchedAtByDay[dayId];
     const shouldUseCache = !force && Boolean(cacheTimestamp) && isFresh(cacheTimestamp);
@@ -925,20 +947,22 @@ export function createDailyLogReadActions({ set, get, deps }) {
       return existingEntries;
     }
 
-    safeSetStoreState(
-      set,
-      (state) => ({
-        historyError: '',
-        historyEntriesLoadingByDay: {
-          ...state.historyEntriesLoadingByDay,
-          [dayId]: true,
-        },
-      }),
+    if (!prefetch) {
+      safeSetStoreState(
+        set,
+        (state) => ({
+          historyError: '',
+          historyEntriesLoadingByDay: {
+            ...state.historyEntriesLoadingByDay,
+            [dayId]: true,
+          },
+        }),
       {
         storeName: 'dailyLogStore',
-        actionName: 'load_history_entries_start',
-      }
-    );
+          actionName: 'load_history_entries_start',
+        }
+      );
+    }
 
     try {
       const entries = await listDayEntries(uid, dayId);
@@ -951,10 +975,12 @@ export function createDailyLogReadActions({ set, get, deps }) {
             ...state.historyEntriesByDay,
             [dayId]: entries,
           },
-          historyEntriesLoadingByDay: {
-            ...state.historyEntriesLoadingByDay,
-            [dayId]: false,
-          },
+          historyEntriesLoadingByDay: prefetch
+            ? state.historyEntriesLoadingByDay
+            : {
+                ...state.historyEntriesLoadingByDay,
+                [dayId]: false,
+              },
           historyEntriesLastFetchedAtByDay: {
             ...state.historyEntriesLastFetchedAtByDay,
             [dayId]: fetchedAt,
@@ -962,7 +988,9 @@ export function createDailyLogReadActions({ set, get, deps }) {
         }),
         {
           storeName: 'dailyLogStore',
-          actionName: 'load_history_entries_success',
+          actionName: prefetch
+            ? 'load_history_entries_prefetch_success'
+            : 'load_history_entries_success',
         }
       );
 
@@ -970,25 +998,31 @@ export function createDailyLogReadActions({ set, get, deps }) {
     } catch (error) {
       reportError(error, {
         area: 'history',
-        action: 'load_history_entries',
+        action: prefetch ? 'load_history_entries_prefetch' : 'load_history_entries',
         dayId,
       });
 
       safeSetStoreState(
         set,
         (state) => ({
-          historyError: getUserFacingNetworkMessage(
-            error,
-            'Unable to load entries for the selected day.'
-          ),
-          historyEntriesLoadingByDay: {
-            ...state.historyEntriesLoadingByDay,
-            [dayId]: false,
-          },
+          historyError: prefetch
+            ? state.historyError
+            : getUserFacingNetworkMessage(
+                error,
+                'Unable to load entries for the selected day.'
+              ),
+          historyEntriesLoadingByDay: prefetch
+            ? state.historyEntriesLoadingByDay
+            : {
+                ...state.historyEntriesLoadingByDay,
+                [dayId]: false,
+              },
         }),
         {
           storeName: 'dailyLogStore',
-          actionName: 'load_history_entries_failure',
+          actionName: prefetch
+            ? 'load_history_entries_prefetch_failure'
+            : 'load_history_entries_failure',
         }
       );
 

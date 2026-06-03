@@ -83,6 +83,7 @@ import useStripeSuccessPoller from '../lib/hooks/useStripeSuccessPoller';
 import useAnalyticsContext from '../lib/hooks/useAnalyticsContext';
 import useDocumentMetadata from '../lib/hooks/useDocumentMetadata';
 import useAppBootstrap from '../lib/hooks/useAppBootstrap';
+import useSessionDataWarmup from '../lib/hooks/useSessionDataWarmup';
 import useAccountDeletionGuard from '../lib/hooks/useAccountDeletionGuard';
 import AccountDeletionRestorePrompt from '../features/account/AccountDeletionRestorePrompt';
 import { ONBOARDING_ROUTE } from './routes.config';
@@ -279,6 +280,21 @@ export default function App() {
     canBootstrapUserState,
     isOnboardingComplete: resolvedIsOnboardingComplete,
   });
+
+  useSessionDataWarmup({
+    enabled: Boolean(
+      authReady &&
+        userId &&
+        !appBootstrapping &&
+        profileKnown &&
+        resolvedIsOnboardingComplete &&
+        canBootstrapUserState
+    ),
+    userId,
+    activeTab,
+    historyDaysLimit,
+  });
+
 
   const profileStillPending = Boolean(userId && authReady && !profileKnown);
   const shouldBlockForAppBootstrap = Boolean(

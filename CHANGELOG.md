@@ -1,3 +1,23 @@
+## PERF-33 — cost-aware Firebase session warm-up
+**Date:** 2026-06-03
+**Type:** performance readiness / Firebase cost guardrail
+
+### Changed
+- Added a shared session data warm-up layer that starts only after auth, profile resolution, onboarding completion, and app bootstrap are complete.
+- Warmed Firebase/Auth/network readiness through a lightweight session warm-up helper without changing the existing food logging UI sequence.
+- Added quiet/prefetch read options so background warm-up can hydrate Today, template, History, and Insights-support caches without showing route loaders or loading copy.
+- Made warm-up cost-aware with idle scheduling, a 10-minute session freshness guard, slow/save-data connection skips, bounded History/Insights ranges, and no broad realtime listeners.
+- Documented the Firebase session warm-up contract and cost guardrails in `docs/dev-rule/firebase-session-warmup.md`.
+
+### Why
+- The first food log can feel slower because Firebase/Auth/Firestore are cold, while subsequent writes are much faster once the session is warm.
+- The correct fix is readiness underneath the existing `+ -> loader -> check -> toast` interaction, not optimistic UI, pending labels, fake loaders, or broad listeners that increase Firestore cost.
+
+### Scope
+- Shared warm-up orchestration, quiet store-read support, documentation, and this changelog only.
+- No food logging write behavior, simulator math, PWA implementation, Firebase rules, billing, ads, analytics semantics, routing, or UI interaction redesign changed.
+
+
 ## UI-CLEANUP-32 — shared highlight background foreground regression fix
 **Date:** 2026-06-03
 **Type:** focused UI regression fix / shared surface behavior cleanup

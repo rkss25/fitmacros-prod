@@ -31,6 +31,7 @@ export const useProgramPhaseStore = create((set, get) => ({
     if (!uid) return [];
 
     const force = Boolean(options?.force);
+    const quiet = Boolean(options?.quiet || options?.prefetch);
     const limit = Number(options?.limit || DEFAULT_PROGRAM_PHASE_LIMIT);
     const hasCachedPhases = get().programPhases.length > 0;
 
@@ -38,14 +39,16 @@ export const useProgramPhaseStore = create((set, get) => ({
       return get().programPhases;
     }
 
-    safeSetStoreState(
-      set,
-      { programPhasesLoading: true, programPhaseError: '' },
+    if (!quiet) {
+      safeSetStoreState(
+        set,
+        { programPhasesLoading: true, programPhaseError: '' },
       {
         storeName: 'programPhaseStore',
-        actionName: 'load_program_phases_start',
-      }
-    );
+          actionName: 'load_program_phases_start',
+        }
+      );
+    }
 
     try {
       const { listProgramPhases } = await import('../lib/firebase/programPhaseRepo');
@@ -55,13 +58,15 @@ export const useProgramPhaseStore = create((set, get) => ({
         set,
         {
           programPhases: phases,
-          programPhasesLoading: false,
+          programPhasesLoading: quiet ? get().programPhasesLoading : false,
           programPhaseError: '',
           programPhasesLastFetchedAt: Date.now(),
         },
         {
           storeName: 'programPhaseStore',
-          actionName: 'load_program_phases_success',
+          actionName: quiet
+            ? 'load_program_phases_background_success'
+            : 'load_program_phases_success',
         }
       );
 
@@ -69,21 +74,27 @@ export const useProgramPhaseStore = create((set, get) => ({
     } catch (error) {
       reportError(error, {
         area: 'program_phases',
-        action: 'load_program_phases',
+        action: quiet
+          ? 'load_program_phases_background'
+          : 'load_program_phases',
       });
 
       safeSetStoreState(
         set,
         {
-          programPhasesLoading: false,
-          programPhaseError: getUserFacingNetworkMessage(
-            error,
-            'Unable to load your program phases right now.'
-          ),
+          programPhasesLoading: quiet ? get().programPhasesLoading : false,
+          programPhaseError: quiet
+            ? get().programPhaseError
+            : getUserFacingNetworkMessage(
+                error,
+                'Unable to load your program phases right now.'
+              ),
         },
         {
           storeName: 'programPhaseStore',
-          actionName: 'load_program_phases_failure',
+          actionName: quiet
+            ? 'load_program_phases_background_failure'
+            : 'load_program_phases_failure',
         }
       );
 

@@ -28,6 +28,7 @@ export const useWeightLogStore = create((set, get) => ({
     if (!uid) return [];
 
     const force = Boolean(options?.force);
+    const quiet = Boolean(options?.quiet || options?.prefetch);
     const limit = Number(options?.limit || DEFAULT_WEIGHT_LOG_LIMIT);
     const hasCachedLogs = get().weightLogs.length > 0;
 
@@ -35,14 +36,16 @@ export const useWeightLogStore = create((set, get) => ({
       return get().weightLogs;
     }
 
-    safeSetStoreState(
-      set,
-      { weightLogsLoading: true, weightLogError: '' },
+    if (!quiet) {
+      safeSetStoreState(
+        set,
+        { weightLogsLoading: true, weightLogError: '' },
       {
         storeName: 'weightLogStore',
-        actionName: 'load_weight_logs_start',
-      }
-    );
+          actionName: 'load_weight_logs_start',
+        }
+      );
+    }
 
     try {
       const { listWeightLogs } = await import('../lib/firebase/weightLogRepo');
@@ -52,13 +55,15 @@ export const useWeightLogStore = create((set, get) => ({
         set,
         {
           weightLogs: logs,
-          weightLogsLoading: false,
+          weightLogsLoading: quiet ? get().weightLogsLoading : false,
           weightLogError: '',
           weightLogsLastFetchedAt: Date.now(),
         },
         {
           storeName: 'weightLogStore',
-          actionName: 'load_weight_logs_success',
+          actionName: quiet
+            ? 'load_weight_logs_background_success'
+            : 'load_weight_logs_success',
         }
       );
 
@@ -66,21 +71,25 @@ export const useWeightLogStore = create((set, get) => ({
     } catch (error) {
       reportError(error, {
         area: 'weight_logs',
-        action: 'load_weight_logs',
+        action: quiet ? 'load_weight_logs_background' : 'load_weight_logs',
       });
 
       safeSetStoreState(
         set,
         {
-          weightLogsLoading: false,
-          weightLogError: getUserFacingNetworkMessage(
-            error,
-            'Unable to load your weight history right now.'
-          ),
+          weightLogsLoading: quiet ? get().weightLogsLoading : false,
+          weightLogError: quiet
+            ? get().weightLogError
+            : getUserFacingNetworkMessage(
+                error,
+                'Unable to load your weight history right now.'
+              ),
         },
         {
           storeName: 'weightLogStore',
-          actionName: 'load_weight_logs_failure',
+          actionName: quiet
+            ? 'load_weight_logs_background_failure'
+            : 'load_weight_logs_failure',
         }
       );
 
