@@ -12,6 +12,7 @@ import {
   buildEngineProjectionDeterministicPayload,
   buildEngineProjectionScenarioBundle,
   buildEngineProjectionAdaptiveMacroTargets,
+  buildEngineProjectionWeeklyPathTables,
   getEngineProjectionDirectionalBiasShift,
   runEngineProjectionScenarioTrack,
   buildEngineProjectionMacroAdjustmentSummary,
@@ -1129,6 +1130,38 @@ describe('engine projection deterministic setup', () => {
     expect(result.adaptiveRecommendation.recommendedCalories).toBeGreaterThan(0);
     expect(result.referenceMetrics.tdee).toBeGreaterThan(0);
     expect(result.metrics.projectedWeightAtHorizon).toBeLessThan(80);
+  });
+
+  it('builds separate weekly path tables for adaptive, sustainable, and baseline report review', () => {
+    const result = buildEngineProjectionDeterministicPayload({
+      sex: 'female',
+      age: 31,
+      heightCm: 165,
+      currentWeightKg: 80,
+      targetWeightKg: 74,
+      activityLevel: 'moderate',
+      goal: 'cut',
+      planningMode: 'horizon',
+      horizonWeeks: 12,
+      calories: 1800,
+      macroMode: 'grams',
+      proteinInput: 160,
+      carbsInput: 150,
+      fatInput: 60,
+      consistency: 85,
+      calorieBias: 0,
+      proteinAdherence: 90,
+    });
+
+    const tables = buildEngineProjectionWeeklyPathTables({
+      scenarios: result.scenarios,
+      macroPlan: result.macroPlan,
+    });
+
+    expect(tables.map((table) => table.id)).toEqual(['adaptive', 'sustainable', 'baseline']);
+    expect(tables.every((table) => table.rows.length === result.checkpoints.length)).toBe(true);
+    expect(tables[0].rows[1].macros.proteinAnchoredToWeight).toBe(true);
+    expect(tables[2].rows[1].macros.proteinAnchoredToWeight).toBe(false);
   });
 
   it('builds a deterministic adaptive recommendation in engine', () => {

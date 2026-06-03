@@ -15,6 +15,7 @@ import {
 } from './lib/runtime/recovery';
 import { recoveryReasonCodes } from './lib/runtime/recoveryReasonCodes';
 import { useRuntimeStore } from './stores/runtimeStore';
+import { registerFitmacrosServiceWorker } from './lib/pwa/registerServiceWorker';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 
@@ -88,5 +89,7 @@ async function bootstrapApplication() {
     bootstrapInFlight = false;
   }
 }
+
+registerFitmacrosServiceWorker();
 
 void bootstrapApplication();

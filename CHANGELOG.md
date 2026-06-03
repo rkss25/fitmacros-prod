@@ -1,3 +1,25 @@
+## PWA-35 — installability foundation, offline shell, and projection report path tables
+**Date:** 2026-06-03
+**Type:** PWA foundation / projection trust presentation / overlay layout fix
+
+### Changed
+- Added the PWA installability foundation: `public/manifest.webmanifest`, app icons, maskable icon, Apple touch icon, manifest link, theme-color metadata, and iOS mobile web app metadata.
+- Added a conservative production-only service worker registration and `public/sw.js` offline shell strategy that caches only app shell/static assets while keeping Firebase, Auth, Stripe, analytics, ads, Sentry, and Cloud Functions network-only.
+- Added `public/offline.html` as a branded offline fallback and `scripts/validate-pwa-assets.mjs` with `npm run pwa:validate` to guard required PWA assets.
+- Updated the Projection Report Weekly Path to show separate Adaptive, Sustainable, and Baseline tables instead of one opaque adaptive-only checkpoint list.
+- Kept Baseline macros fixed to the entered macro plan while Sustainable and Adaptive rows use weight-aware macro targets.
+- Centered the Projection Report title independently of the export-PDF icon and increased the report sheet height on larger viewports.
+- Updated PWA documentation in `docs/dev-rule/pwa-installability-and-offline-shell.md`.
+
+### Why
+- The mobile/PWA readiness audit identified missing manifest, icons, service worker, offline fallback, and install metadata as P0 PWA blockers.
+- The Projection Report needed to expose the three model layers separately so the simulator brain is easier to inspect and trust.
+- The report header was visually off-center because the export-PDF action participated in the title layout.
+
+### Scope
+- PWA infrastructure, Projection Report presentation, documentation, and validation only.
+- No food logging writes, Firebase schema/rules, billing, ads, analytics semantics, onboarding, routing behavior, simulator input controls, or PWA install prompt CTA were changed.
+
 ## BRAIN-34 — Projection trust correction for weekly path and adaptive protein
 **Date:** 2026-06-03
 **Type:** simulator brain correctness / trust hardening

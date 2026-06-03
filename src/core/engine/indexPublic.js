@@ -82,6 +82,7 @@ export {
   buildEngineProjectionDeterministicPayload,
   buildEngineProjectionPathComparison,
   buildEngineProjectionAdaptiveMacroTargets,
+  buildEngineProjectionWeeklyPathTables,
 } from './projection/projection';
 export {
   buildEngineAdaptiveInsightCards,

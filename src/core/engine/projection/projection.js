@@ -36,6 +36,7 @@ export {
   buildEngineProjectionGuidanceInput,
   buildEngineProjectionPathComparison,
   buildEngineProjectionAdaptiveMacroTargets,
+  buildEngineProjectionWeeklyPathTables,
 } from './projectionReports';
 
 export {

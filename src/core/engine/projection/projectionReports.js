@@ -7,4 +7,5 @@ export {
   buildEngineProjectionGuidanceInput,
   buildEngineProjectionPathComparison,
   buildEngineProjectionAdaptiveMacroTargets,
+  buildEngineProjectionWeeklyPathTables,
 } from './projectionCore';

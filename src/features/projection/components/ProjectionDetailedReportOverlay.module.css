@@ -113,6 +113,13 @@
   gap: 6px;
 }
 
+.reportTopBar :global(button) {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
 .overlayTitle {
   color: var(--type-color-card-title);
   font-size: 15px;
@@ -138,12 +145,13 @@
 
 
 .reportTopBar {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  justify-items: center;
   align-items: center;
-  gap: 12px;
   min-width: 0;
-  padding: 2px 2px 4px;
+  min-height: 36px;
+  padding: 2px 44px 4px;
 }
 
 .overlayContent {
@@ -201,8 +209,7 @@
 .methodologyCard,
 .insightCard,
 .reportSensitivityCard,
-.feasibilityPanel,
-.weeklyCarouselCard {
+.feasibilityPanel {
   display: grid;
   gap: 4px;
   padding: 10px;
@@ -255,8 +262,7 @@
 }
 
 .reportSensitivityLabel,
-.feasibilityTitle,
-.weeklyCarouselLabel {
+.feasibilityTitle {
   font-size: var(--type-size-micro);
   font-weight: 700;
   color: var(--guidance-type-meta-color, var(--text-muted-ui));
@@ -264,8 +270,7 @@
 }
 
 .reportSensitivityImpact,
-.feasibilityLabel,
-.weeklyCarouselValue {
+.feasibilityLabel {
   font-size: var(--type-size-meta);
   font-weight: 700;
   color: var(--text);
@@ -273,8 +278,7 @@
 }
 
 .reportSensitivityDetail,
-.reportPlateauItem,
-.weeklyCarouselMeta {
+.reportPlateauItem {
   font-size: var(--type-size-caption);
   line-height: 1.4;
   color: var(--guidance-type-body-color, var(--text-secondary, var(--text)));
@@ -291,21 +295,8 @@
   gap: 4px;
 }
 
-.weeklyScrollWrap {
-  padding-bottom: 10px;
-  padding-right: 2px;
-}
 
-.weeklyScrollContent {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(148px, 1fr);
-  gap: 8px;
-}
 
-.weeklyCarouselCard {
-  border: 1px solid color-mix(in srgb, var(--divider) 76%, transparent);
-}
 
 @media (min-width: 768px) {
   .overlayPanelWrap {
@@ -315,8 +306,8 @@
   }
 
   .overlayCard {
-    max-height: min(84dvh, 880px);
-    min-height: min(72dvh, 760px);
+    max-height: min(92dvh, 980px);
+    min-height: min(80dvh, 860px);
   }
 
 
@@ -348,12 +339,13 @@
 
   
 .reportTopBar {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  justify-items: center;
   align-items: center;
-  gap: 12px;
   min-width: 0;
-  padding: 2px 2px 4px;
+  min-height: 36px;
+  padding: 2px 44px 4px;
 }
 
 .overlayContent {
@@ -427,36 +419,10 @@
   }
 }
 
-.weeklyScrollShell {
-  position: relative;
-  min-width: 0;
-  display: grid;
-  align-items: center;
-}
 
-.weeklyScrollIndicator {
-  position: absolute;
-  top: 50%;
-  z-index: 2;
-  transform: translateY(-50%) !important;
-  animation: none !important;
-  --scroll-down-indicator-hit-size: 34px;
-  --scroll-down-indicator-visual-size: 28px;
-}
 
-.weeklyScrollIndicatorLeft {
-  left: -6px;
-}
 
-.weeklyScrollIndicatorRight {
-  right: -6px;
-}
 
-.weeklyScrollIndicatorLeft[data-direction='left'],
-.weeklyScrollIndicatorRight[data-direction='right'] {
-  transform: translateY(-50%) !important;
-  animation: none !important;
-}
 
 .pathComparisonRead {
   padding: 10px;
@@ -547,4 +513,78 @@
   font-weight: 700;
   line-height: 1.2;
   text-align: right;
+}
+
+.weeklyPathStack {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.weeklyPathTableCard {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--divider) 76%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--main-background);
+}
+
+.weeklyPathTableHeader {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.weeklyPathTableTitle {
+  color: var(--text);
+  font-size: var(--type-size-caption);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.weeklyPathTableDescription {
+  margin-top: 3px;
+  color: var(--guidance-type-body-color, var(--text-secondary, var(--text)));
+  font-size: var(--type-size-caption);
+  line-height: 1.4;
+}
+
+.weeklyPathTableScroll {
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-sm);
+}
+
+.weeklyPathTable {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  color: var(--text);
+  font-size: var(--type-size-caption);
+  line-height: 1.25;
+}
+
+.weeklyPathTable th,
+.weeklyPathTable td {
+  padding: 8px 9px;
+  border: 1px solid color-mix(in srgb, var(--divider) 72%, transparent);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.weeklyPathTable th {
+  color: var(--guidance-type-meta-color, var(--text-muted-ui));
+  background: var(--subtle-dark-background);
+  font-size: var(--type-size-micro);
+  font-weight: 800;
+  text-transform: none;
+}
+
+.weeklyPathTable td {
+  background: var(--main-background);
 }

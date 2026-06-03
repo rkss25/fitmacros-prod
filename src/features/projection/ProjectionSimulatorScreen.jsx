@@ -33,6 +33,7 @@ export default function ProjectionSimulatorScreen() {
     sensitivities,
     chart,
     checkpoints,
+    scenarios,
   } = simulation;
 
   return (
@@ -72,6 +73,7 @@ export default function ProjectionSimulatorScreen() {
             insights={insights}
             sensitivities={sensitivities}
             checkpoints={checkpoints}
+            scenarios={scenarios}
             plateau={plateau}
             targetDatePlan={targetDatePlan}
           />

@@ -19,7 +19,8 @@
     "seo:generate": "node ./scripts/generate-seo-assets.mjs",
     "seo:prerender": "node ./scripts/prerender-public-pages.mjs",
     "seo:validate": "node ./scripts/validate-seo.mjs",
-    "readiness:style-ownership": "node ./scripts/check-style-ownership.mjs"
+    "readiness:style-ownership": "node ./scripts/check-style-ownership.mjs",
+    "pwa:validate": "node ./scripts/validate-pwa-assets.mjs"
   },
   "dependencies": {
     "firebase": "^12.10.0",

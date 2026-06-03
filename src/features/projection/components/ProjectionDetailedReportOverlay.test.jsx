@@ -42,6 +42,7 @@ function buildOverlayProps(overrides = {}) {
     insights: simulation.insights,
     sensitivities: simulation.sensitivities,
     checkpoints: simulation.checkpoints,
+    scenarios: simulation.scenarios,
     plateau: simulation.plateau,
     targetDatePlan: simulation.targetDatePlan,
     ...overrides,
@@ -64,6 +65,9 @@ describe('ProjectionDetailedReportOverlay', () => {
     expect(screen.getAllByText('Projection').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Path Comparison').length).toBeGreaterThan(0);
     expect(screen.getByText('Methodology')).toBeInTheDocument();
+    expect(screen.getByText('Adaptive Path')).toBeInTheDocument();
+    expect(screen.getByText('Sustainable Path')).toBeInTheDocument();
+    expect(screen.getByText('Baseline Path')).toBeInTheDocument();
     expect(screen.getByText('Execution')).toBeInTheDocument();
     expect(screen.getByText('Birth Date')).toBeInTheDocument();
     expect(screen.getByText('Height')).toBeInTheDocument();

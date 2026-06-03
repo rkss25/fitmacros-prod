@@ -14,6 +14,7 @@ export function exportProjectionReportToPdf({
   sensitivities,
   insights,
   checkpoints,
+  scenarios,
   chart,
 }) {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
@@ -31,6 +32,7 @@ export function exportProjectionReportToPdf({
     sensitivities,
     insights,
     checkpoints,
+    scenarios,
   });
   const targetDateDisplay = formatDateRangeDisplay(
     documentModel.planningMeta?.value
@@ -139,6 +141,9 @@ export function exportProjectionReportToPdf({
           .comparison-row { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; }
           .comparison-row span:first-child { color: #374151; }
           .comparison-row span:last-child { font-weight: 800; text-align: right; }
+          .path-table-block { display: grid; gap: 7px; break-inside: avoid; }
+          .path-table-title { font-weight: 800; font-size: 13px; }
+          .path-table-desc { color: #374151; font-size: 11px; }
           .path-read { border-color: #38bdf8; background: #ffffff; }
           .item-success { border-color: #86efac; }
           .item-warning { border-color: #fcd34d; }
@@ -228,40 +233,9 @@ export function exportProjectionReportToPdf({
           <div class="section">
             <div>
               <div class="section-title">Weekly Path</div>
-              <div class="section-desc">Checkpoint view of the adaptive projected trend across the selected timeline.</div>
+              <div class="section-desc">Adaptive, Sustainable, and Baseline paths are separated so each model layer can be checked independently.</div>
             </div>
-            <table>
-              <thead>
-                <tr>
-                  <th>Week</th>
-                  <th>Weight</th>
-                  <th>Weekly change</th>
-                  <th>TDEE</th>
-                  <th>Adaptive intake</th>
-                  <th>Adaptive macros</th>
-                  <th>Balance</th>
-                  <th>Goal gap</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${documentModel.checkpoints
-                  .map(
-                    (point) => `
-                      <tr>
-                        <td>${escapeHtml(point.label)}</td>
-                        <td>${point.weight} kg</td>
-                        <td>${point.weeklyChange} kg</td>
-                        <td>${point.tdee} kcal</td>
-                        <td>${point.adaptiveIntake ?? point.effectiveIntake} kcal</td>
-                        <td>${escapeHtml(formatPdfMacroTargets(point.adaptiveMacros))}</td>
-                        <td>${formatSignedPdfValue(point.dailyBalance)} kcal</td>
-                        <td>${point.distanceFromGoal} kg</td>
-                      </tr>
-                    `
-                  )
-                  .join('')}
-              </tbody>
-            </table>
+            ${renderWeeklyPathTables(documentModel.weeklyPathTables)}
           </div>
         </div>
       </body>
@@ -439,6 +413,48 @@ function formatPdfNumber(value) {
 }
 
 
+
+
+function renderWeeklyPathTables(tables = []) {
+  if (!Array.isArray(tables) || tables.length === 0) return '';
+
+  return tables.map((table) => `
+    <div class="path-table-block">
+      <div>
+        <div class="path-table-title">${escapeHtml(table.label)}</div>
+        <div class="path-table-desc">${escapeHtml(table.description)}</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Week</th>
+            <th>Weight</th>
+            <th>Weekly change</th>
+            <th>TDEE</th>
+            <th>${escapeHtml(table.intakeLabel || 'Intake')}</th>
+            <th>Macros</th>
+            <th>Balance</th>
+            <th>Goal gap</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${table.rows.map((point) => `
+            <tr>
+              <td>${escapeHtml(point.label)}</td>
+              <td>${point.weight} kg</td>
+              <td>${point.week === 0 ? '—' : `${escapeHtml(point.weeklyChangeText)} kg`}</td>
+              <td>${point.tdee} kcal</td>
+              <td>${point.intake} kcal</td>
+              <td>${escapeHtml(formatPdfMacroTargets(point.macros))}</td>
+              <td>${formatSignedPdfValue(point.dailyBalance)} kcal</td>
+              <td>${point.distanceFromGoal} kg</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `).join('');
+}
 
 function renderPathComparisonSection(documentModel = {}) {
   const paths = Array.isArray(documentModel?.pathComparison) ? documentModel.pathComparison : [];

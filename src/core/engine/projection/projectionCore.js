@@ -1037,6 +1037,95 @@ function buildEngineProjectionMethodologyItems({
   ];
 }
 
+
+const PROJECTION_WEEKLY_PATH_TABLE_DEFINITIONS = [
+  {
+    id: 'adaptive',
+    label: 'Adaptive Path',
+    description: 'Recalculates weekly intake as TDEE, remaining goal gap, execution, recovery, and adaptation assumptions change.',
+    intakeLabel: 'Adaptive intake',
+  },
+  {
+    id: 'sustainable',
+    label: 'Sustainable Path',
+    description: 'Applies a more conservative target-seeking path so the weekly pressure stays easier to sustain.',
+    intakeLabel: 'Sustainable intake',
+  },
+  {
+    id: 'baseline',
+    label: 'Baseline Path',
+    description: 'Keeps the entered calorie target and macro setup as the reference path while body weight and TDEE still adapt.',
+    intakeLabel: 'Target intake',
+  },
+];
+
+function buildBaselineProjectionMacroTargets({ macroPlan = {} } = {}) {
+  const protein = Number(macroPlan?.proteinG);
+  const carbs = Number(macroPlan?.carbsG);
+  const fat = Number(macroPlan?.fatG);
+
+  if (![protein, carbs, fat].every(Number.isFinite)) {
+    return { proteinG: null, carbsG: null, fatG: null, constrained: false };
+  }
+
+  return {
+    proteinG: round(protein, 0),
+    carbsG: round(carbs, 0),
+    fatG: round(fat, 0),
+    constrained: false,
+    proteinAnchoredToWeight: false,
+    totalMacroCalories: calculateCaloriesFromMacros({ proteinG: protein, carbsG: carbs, fatG: fat }),
+  };
+}
+
+function buildProjectionWeeklyPathRows({ points = [], macroPlan = {}, mode = 'adaptive' } = {}) {
+  if (!Array.isArray(points)) return [];
+
+  return points.map((point) => {
+    const intake = point?.adaptiveIntake ?? point?.effectiveIntake;
+    const macros = mode === 'baseline'
+      ? buildBaselineProjectionMacroTargets({ macroPlan })
+      : buildEngineProjectionAdaptiveMacroTargets({
+          adaptiveIntake: intake,
+          macroPlan,
+          projectedWeightKg: point?.weight,
+        });
+
+    return {
+      week: point?.week,
+      label: point?.label,
+      weight: point?.weight,
+      weeklyChange: point?.weeklyChange,
+      weeklyChangeText: formatSignedNumber(point?.weeklyChange),
+      tdee: point?.tdee,
+      intake,
+      effectiveIntake: point?.effectiveIntake,
+      dailyBalance: point?.dailyBalance,
+      dailyBalanceText: formatSignedNumber(point?.dailyBalance),
+      distanceFromGoal: point?.distanceFromGoal,
+      macros,
+    };
+  });
+}
+
+export function buildEngineProjectionWeeklyPathTables({ scenarios = {}, macroPlan = {} } = {}) {
+  return PROJECTION_WEEKLY_PATH_TABLE_DEFINITIONS
+    .map((definition) => {
+      const track = scenarios?.[definition.id];
+      const rows = buildProjectionWeeklyPathRows({
+        points: track?.points,
+        macroPlan,
+        mode: definition.id,
+      });
+
+      return {
+        ...definition,
+        rows,
+      };
+    })
+    .filter((table) => table.rows.length > 0);
+}
+
 export function buildEngineProjectionReportDocumentModel({
   scenario = {},
   referenceMetrics = {},
@@ -1048,6 +1137,7 @@ export function buildEngineProjectionReportDocumentModel({
   sensitivities = [],
   insights = [],
   checkpoints = [],
+  scenarios = null,
 } = {}) {
   const reportViewModel = buildEngineProjectionReportViewModel({
     scenario,
@@ -1057,6 +1147,11 @@ export function buildEngineProjectionReportDocumentModel({
     plateau,
     insights,
     sensitivities,
+  });
+
+  const weeklyPathTables = buildEngineProjectionWeeklyPathTables({
+    scenarios: scenarios || { adaptive: { points: checkpoints } },
+    macroPlan,
   });
 
   return {
@@ -1156,6 +1251,7 @@ export function buildEngineProjectionReportDocumentModel({
         macroAdjustmentSummary: adaptiveRecommendation?.macroAdjustmentSummary || '',
       },
     },
+    weeklyPathTables,
     checkpoints: checkpoints.map((point) => ({
       label: point?.label,
       weight: point?.weight,

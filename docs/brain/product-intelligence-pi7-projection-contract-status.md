@@ -290,3 +290,15 @@ This focused follow-up addresses the trust issues found during manual Projection
 - No Firebase schema, auth, billing, ads, analytics, onboarding, food logging, routing, PWA implementation, or persistence behavior changed.
 - No visual redesign was performed.
 - The path contract remains Baseline, Sustainable, Adaptive, and Target line.
+
+## 2026-06-03 trust presentation update
+
+The detailed Projection Report now exposes the Weekly Path as three separate model tables:
+
+- Adaptive Path
+- Sustainable Path
+- Baseline Path
+
+This avoids hiding the model layering behind one adaptive-only checkpoint list. Baseline keeps the entered macro plan fixed as the raw reference; Sustainable and Adaptive generate weight-aware weekly macro rows from each path's own intake and displayed checkpoint weight.
+
+The report header was also corrected so the title remains centered independently from the PDF export action, and larger viewports now receive a taller report sheet so the overlay does not look artificially compressed.

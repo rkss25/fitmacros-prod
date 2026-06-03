@@ -2,13 +2,12 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 
 import { formatDisplayDate } from '../../../lib/utils/date';
 import {
-  buildEngineProjectionAdaptiveMacroTargets,
   buildEngineProjectionReportViewModel,
+  buildEngineProjectionWeeklyPathTables,
 } from '../../../core/engine/indexPublic';
 
 import DialogOverlay from '../../../components/ui/overlays/DialogOverlay';
 import Card from '../../../components/ui/Card';
-import DragScrollRegion from '../../../components/ui/DragScrollRegion';
 import AnalysisStateChip from '../../../components/ui/AnalysisStateChip';
 import ScrollDownIndicator from '../../../components/ui/ScrollDownIndicator';
 import ProjectionChartCard from './ProjectionChartCard';
@@ -31,16 +30,15 @@ export default function ProjectionDetailedReportOverlay({
   insights,
   sensitivities,
   checkpoints,
+  scenarios,
   plateau,
   targetDatePlan,
 }) {
   const dragStateRef = useRef(null);
   const contentScrollRef = useRef(null);
-  const weeklyScrollRef = useRef(null);
   const [dragging, setDragging] = useState(false);
   const [sheetHeight, setSheetHeight] = useState(null);
   const [canScrollContentDown, setCanScrollContentDown] = useState(false);
-  const [weeklyScrollState, setWeeklyScrollState] = useState({ canScrollLeft: false, canScrollRight: false });
   const {
     displaySensitivities,
     displayPlateau,
@@ -158,13 +156,6 @@ export default function ProjectionDetailedReportOverlay({
     setSheetHeight(getReportSheetGeometry().defaultHeight);
   }
 
-  function scrollWeeklyPath(direction) {
-    const node = weeklyScrollRef.current;
-    if (!node) return;
-    const distance = Math.max(160, Math.round(node.clientWidth * 0.72));
-    node.scrollBy({ left: direction === 'left' ? -distance : distance, behavior: 'smooth' });
-  }
-
   function scrollReportContentDown() {
     const node = contentScrollRef.current;
     if (!node) return;
@@ -182,49 +173,6 @@ export default function ProjectionDetailedReportOverlay({
     const nextCanScrollDown = node.scrollTop < maxScrollTop - 4;
     setCanScrollContentDown((current) => (current === nextCanScrollDown ? current : nextCanScrollDown));
   }, []);
-
-  const updateWeeklyScrollIndicators = useCallback(() => {
-    const node = weeklyScrollRef.current;
-    if (!node) {
-      setWeeklyScrollState((current) => (
-        current.canScrollLeft || current.canScrollRight
-          ? { canScrollLeft: false, canScrollRight: false }
-          : current
-      ));
-      return;
-    }
-
-    const maxScrollLeft = Math.max(0, node.scrollWidth - node.clientWidth);
-    const nextState = {
-      canScrollLeft: node.scrollLeft > 2,
-      canScrollRight: node.scrollLeft < maxScrollLeft - 2,
-    };
-    setWeeklyScrollState((current) => (
-      current.canScrollLeft === nextState.canScrollLeft && current.canScrollRight === nextState.canScrollRight
-        ? current
-        : nextState
-    ));
-  }, []);
-
-  useEffect(() => {
-    const node = weeklyScrollRef.current;
-    if (!node) return undefined;
-
-    const frame = window.requestAnimationFrame(updateWeeklyScrollIndicators);
-    node.addEventListener('scroll', updateWeeklyScrollIndicators, { passive: true });
-    window.addEventListener('resize', updateWeeklyScrollIndicators);
-    const resizeObserver = typeof ResizeObserver === 'function'
-      ? new ResizeObserver(updateWeeklyScrollIndicators)
-      : null;
-    resizeObserver?.observe(node);
-
-    return () => {
-      window.cancelAnimationFrame(frame);
-      node.removeEventListener('scroll', updateWeeklyScrollIndicators);
-      window.removeEventListener('resize', updateWeeklyScrollIndicators);
-      resizeObserver?.disconnect();
-    };
-  }, [checkpoints, updateWeeklyScrollIndicators]);
 
   useEffect(() => {
     const node = contentScrollRef.current;
@@ -267,17 +215,14 @@ export default function ProjectionDetailedReportOverlay({
     sensitivities: displaySensitivities,
     insights: displayInsights,
     checkpoints,
+    scenarios,
     chart,
   };
 
-  const displayCheckpoints = checkpoints.map((point) => ({
-    ...point,
-    adaptiveMacros: buildEngineProjectionAdaptiveMacroTargets({
-      adaptiveIntake: point?.adaptiveIntake ?? point?.effectiveIntake,
-      macroPlan,
-      projectedWeightKg: point?.weight,
-    }),
-  }));
+  const weeklyPathTables = buildEngineProjectionWeeklyPathTables({
+    scenarios: scenarios || { adaptive: { points: checkpoints } },
+    macroPlan,
+  });
 
   const reportGeometry = getReportSheetGeometry();
   const resolvedSheetHeight = sheetHeight || reportGeometry.defaultHeight;
@@ -437,57 +382,13 @@ export default function ProjectionDetailedReportOverlay({
           <section className={styles.reportSection}>
             <CompactSectionHeader
               title="Weekly Path"
-              description="Swipe sideways to review each adaptive checkpoint."
+              description="Adaptive, Sustainable, and Baseline paths are separated so each model layer can be checked independently."
             />
 
-            <div className={styles.weeklyScrollShell}>
-              {weeklyScrollState.canScrollLeft ? (
-                <ScrollDownIndicator
-                  direction="left"
-                  className={[styles.weeklyScrollIndicator, styles.weeklyScrollIndicatorLeft].join(' ')}
-                  onClick={() => scrollWeeklyPath('left')}
-                  label="Previous weekly checkpoint"
-                />
-              ) : null}
-              <DragScrollRegion
-                className={styles.weeklyScrollWrap}
-                contentClassName={styles.weeklyScrollContent}
-                onRegionRef={(node) => { weeklyScrollRef.current = node; if (node) updateWeeklyScrollIndicators(); }}
-              >
-                {displayCheckpoints.map((point) => (
-                  <div key={point.week} className={styles.weeklyCarouselCard}>
-                    <div className={styles.weeklyCarouselLabel}>{point.label}</div>
-                    <div className={styles.weeklyCarouselValue}>
-                      {point.weight} kg
-                    </div>
-                    <div className={styles.weeklyCarouselMeta}>
-                      {point.week === 0
-                        ? 'Starting point'
-                        : `${formatSigned(point.weeklyChange)} kg this week`}
-                    </div>
-                    <div className={styles.weeklyCarouselMeta}>
-                      {point.tdee} TDEE · {point.adaptiveIntake ?? point.effectiveIntake} adaptive intake
-                    </div>
-                    <div className={styles.weeklyCarouselMeta}>
-                      {formatMacroTargets(point.adaptiveMacros)} adaptive macros
-                    </div>
-                    <div className={styles.weeklyCarouselMeta}>
-                      {formatSigned(point.dailyBalance)} kcal balance
-                    </div>
-                    <div className={styles.weeklyCarouselMeta}>
-                      {point.distanceFromGoal} kg from goal
-                    </div>
-                  </div>
-                ))}
-              </DragScrollRegion>
-              {weeklyScrollState.canScrollRight ? (
-                <ScrollDownIndicator
-                  direction="right"
-                  className={[styles.weeklyScrollIndicator, styles.weeklyScrollIndicatorRight].join(' ')}
-                  onClick={() => scrollWeeklyPath('right')}
-                  label="Next weekly checkpoint"
-                />
-              ) : null}
+            <div className={styles.weeklyPathStack}>
+              {weeklyPathTables.map((table) => (
+                <WeeklyPathTable key={table.id} table={table} />
+              ))}
             </div>
           </section>
         </div>
@@ -504,6 +405,53 @@ export default function ProjectionDetailedReportOverlay({
   );
 }
 
+
+
+function WeeklyPathTable({ table = {} }) {
+  const rows = Array.isArray(table.rows) ? table.rows : [];
+  if (rows.length === 0) return null;
+
+  return (
+    <div className={styles.weeklyPathTableCard} data-path={table.id}>
+      <div className={styles.weeklyPathTableHeader}>
+        <div>
+          <div className={styles.weeklyPathTableTitle}>{table.label}</div>
+          <div className={styles.weeklyPathTableDescription}>{table.description}</div>
+        </div>
+      </div>
+      <div className={styles.weeklyPathTableScroll}>
+        <table className={styles.weeklyPathTable}>
+          <thead>
+            <tr>
+              <th>Week</th>
+              <th>Weight</th>
+              <th>Weekly change</th>
+              <th>TDEE</th>
+              <th>{table.intakeLabel || 'Intake'}</th>
+              <th>Macros</th>
+              <th>Balance</th>
+              <th>Goal gap</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((point) => (
+              <tr key={point.week ?? point.label}>
+                <td>{point.label}</td>
+                <td>{formatNumber(point.weight)} kg</td>
+                <td>{point.week === 0 ? '—' : `${formatSigned(point.weeklyChange)} kg`}</td>
+                <td>{formatWholeNumber(point.tdee)} kcal</td>
+                <td>{formatWholeNumber(point.intake)} kcal</td>
+                <td>{formatMacroTargets(point.macros)}</td>
+                <td>{formatSigned(point.dailyBalance)} kcal</td>
+                <td>{formatNumber(point.distanceFromGoal)} kg</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
 
 function ProjectionPathComparisonSection({ pathComparison = [], pathComparisonRead = '' }) {
   if (!Array.isArray(pathComparison) || pathComparison.length === 0) {
@@ -620,12 +568,12 @@ function formatGoalLabel(goal) {
 
 function getReportSheetGeometry() {
   const viewportHeight = getReportViewportHeight();
-  const targetDefaultHeight = Math.round(Math.min(viewportHeight * 0.86, 860));
+  const targetDefaultHeight = Math.round(Math.min(viewportHeight * 0.92, 980));
   const bottomOffset = Math.max(14, Math.round(viewportHeight * 0.015));
-  const topLimit = Math.max(14, Math.round(viewportHeight * 0.03));
+  const topLimit = Math.max(10, Math.round(viewportHeight * 0.018));
   const maxHeight = Math.max(360, viewportHeight - bottomOffset - topLimit);
   const minHeight = Math.min(
-    Math.max(320, Math.round(viewportHeight * 0.46)),
+    Math.max(360, Math.round(viewportHeight * 0.58)),
     Math.max(320, maxHeight - 80)
   );
   const defaultHeight = clampReportSheetHeight(targetDefaultHeight, { min: minHeight, max: maxHeight });
