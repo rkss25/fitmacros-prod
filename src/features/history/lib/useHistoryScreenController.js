@@ -274,7 +274,7 @@ export function useHistoryScreenController({
 
       dayIdsToPrefetch.forEach((dayId) => {
         historyEntriesPrefetchingRef.current.add(dayId);
-        Promise.resolve(loadHistoryEntries(user.uid, dayId)).finally(() => {
+        Promise.resolve(loadHistoryEntries(user.uid, dayId, { prefetch: true })).finally(() => {
           historyEntriesPrefetchingRef.current.delete(dayId);
         });
       });

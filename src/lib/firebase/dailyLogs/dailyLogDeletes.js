@@ -28,6 +28,7 @@ import {
   buildLoggedEntryResult,
   buildSummaryWritePayload,
   getAutoLogSlotRef,
+  getMutableCreatedAtForWrite,
   getDayRef,
 } from './dailyLogShared';
 
@@ -123,6 +124,7 @@ export async function deleteDayEntry(uid, entry, dayId = getTodayKey()) {
               nextEntryCount,
               currentSummary?.contextSnapshot || null
             ),
+            createdAt: getMutableCreatedAtForWrite(daySnap),
             updatedAt: serverTimestamp(),
           },
           { merge: true }

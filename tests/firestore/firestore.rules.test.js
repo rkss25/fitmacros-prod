@@ -607,6 +607,7 @@ describe('firestore rules - onboarding and target persistence security', () => {
     await assertSucceeds(
       setDoc(doc(db, 'users/user1/onboarding_records/initial_profile'), {
         startDate: '2026-03-20',
+        displayName: 'Ronel',
         sex: 'male',
         dateOfBirth: '1990-05-15',
         heightCm: 180,
@@ -803,6 +804,7 @@ describe('firestore rules - daily log security', () => {
         templateId: null,
         templateName: 'Test Food',
         category: 'meal',
+        foodIconId: '',
         servings: 1,
         proteinG: 20,
         carbsG: 30,
@@ -821,6 +823,91 @@ describe('firestore rules - daily log security', () => {
     );
   });
 
+
+  it('allows a signed adjustment entry so day totals can be reduced safely', async () => {
+    const db = authedDb('user1');
+
+    await assertSucceeds(
+      setDoc(doc(db, 'users/user1/daily_logs/2026-03-11/entries/daily-adjustment'), {
+        templateId: null,
+        templateName: 'Adjustment',
+        category: '',
+        foodIconId: '',
+        servings: 1,
+        proteinG: -10,
+        carbsG: -15,
+        fatG: -5,
+        kcal: -150,
+        source: 'adjustment',
+        autoLogSlotKey: '',
+        autoLoggedForDayKey: '',
+        templateSnapshot: null,
+        adjustmentMeta: {
+          targetTotals: {
+            proteinG: 90,
+            carbsG: 120,
+            fatG: 40,
+            kcal: 1400,
+          },
+          baseTotals: {
+            proteinG: 100,
+            carbsG: 135,
+            fatG: 45,
+            kcal: 1550,
+          },
+        },
+        schemaVersion: 1,
+        writeScope: 'daily_log_entry',
+        loggedAt: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+  });
+
+  it('allows strict summary updates to repair legacy missing createdAt timestamps', async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const adminDb = context.firestore();
+
+      await setDoc(doc(adminDb, 'users/user1/daily_logs/2026-03-11'), {
+        dayId: '2026-03-11',
+        totals: {
+          proteinG: 20,
+          carbsG: 30,
+          fatG: 10,
+          kcal: 250,
+        },
+        entryCount: 1,
+        schemaVersion: 1,
+        writeScope: 'daily_log_summary',
+        updatedAt: new Date(),
+      });
+    });
+
+    const db = authedDb('user1');
+
+    await assertSucceeds(
+      setDoc(
+        doc(db, 'users/user1/daily_logs/2026-03-11'),
+        {
+          dayId: '2026-03-11',
+          totals: {
+            proteinG: 30,
+            carbsG: 45,
+            fatG: 15,
+            kcal: 375,
+          },
+          entryCount: 2,
+          schemaVersion: 1,
+          writeScope: 'daily_log_summary',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+        { merge: true }
+      )
+    );
+  });
+
   it('denies creating a log entry in another user account', async () => {
     const intruderDb = authedDb('user2');
 
@@ -831,6 +918,7 @@ describe('firestore rules - daily log security', () => {
           templateId: null,
           templateName: 'Intruder Food',
           category: 'meal',
+          foodIconId: '',
           servings: 1,
           proteinG: 20,
           carbsG: 30,

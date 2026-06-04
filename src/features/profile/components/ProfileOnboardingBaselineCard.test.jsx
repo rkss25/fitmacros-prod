@@ -2,6 +2,7 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
+import { ONBOARDING_RECORD_READ_STATUS } from '../../../domain/onboardingRecordStatus';
 import ProfileOnboardingBaselineCard from './ProfileOnboardingBaselineCard';
 
 describe('ProfileOnboardingBaselineCard', () => {
@@ -13,10 +14,30 @@ describe('ProfileOnboardingBaselineCard', () => {
   });
 
   it('keeps the onboarding reference section visible when the Firestore snapshot is missing', () => {
-    render(<ProfileOnboardingBaselineCard onboardingRecordLoading={false} fields={[]} />);
+    render(
+      <ProfileOnboardingBaselineCard
+        onboardingRecordLoading={false}
+        onboardingRecordStatus={ONBOARDING_RECORD_READ_STATUS.MISSING}
+        fields={[]}
+      />
+    );
 
     expect(screen.getByText('Onboarding')).toBeInTheDocument();
     expect(screen.getByText('Not saved yet')).toBeInTheDocument();
+  });
+
+  it('does not claim the onboarding reference is missing when the read failed', () => {
+    render(
+      <ProfileOnboardingBaselineCard
+        onboardingRecordLoading={false}
+        onboardingRecordStatus={ONBOARDING_RECORD_READ_STATUS.FAILED}
+        fields={[]}
+      />
+    );
+
+    expect(screen.getByText('Onboarding')).toBeInTheDocument();
+    expect(screen.getByText('Unavailable right now')).toBeInTheDocument();
+    expect(screen.queryByText('Not saved yet')).not.toBeInTheDocument();
   });
 
   it('renders saved onboarding fields when a snapshot exists', () => {
@@ -24,6 +45,7 @@ describe('ProfileOnboardingBaselineCard', () => {
       <ProfileOnboardingBaselineCard
         fields={[{ key: 'goal', label: 'Goal', value: 'Lose weight' }]}
         onboardingRecordLoading={false}
+        onboardingRecordStatus={ONBOARDING_RECORD_READ_STATUS.LOADED}
       />
     );
 

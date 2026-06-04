@@ -1,3 +1,42 @@
+## PASSIVE-44 — passive read UI cleanup
+**Date:** 2026-06-04
+**Type:** passive-read UX hardening / data-load fallback refinement
+
+### Changed
+- Stopped Today day-summary and day-entry read failures from writing loud inline error copy into the primary dashboard UI.
+- Stopped History day/range and selected-day entry read failures from writing inline error copy such as selected-day load failures into History cards.
+- Marked History visible-row prefetch and Quick Log recent-day hydration as quiet prefetch reads so background hydration cannot pollute shared error state.
+- Stopped meal-template library read failures from writing inline composer/library errors while preserving mutation errors for save/update/delete actions.
+- Preserved cached summaries, entries, history days, selected-day entries, and templates on read failure where available; otherwise the existing normal empty state remains visible.
+- Added focused passive-read tests and source guards proving noisy passive-read copy is absent from the touched read surfaces and that passive hydration calls use quiet prefetch options.
+
+### Why
+- User QA rejected passive Firestore read messages such as “Unable to load entries for the selected day” because they make the app feel broken. Read failures should be logged internally and should preserve usable UI whenever possible; user-facing errors should stay focused on user-triggered mutations.
+
+### Scope
+- Passive read actions and passive hydration callers for Today, History, Quick Log, and Meals/templates only.
+- No Firebase rules, onboarding write contract, runtime recovery, simulator math, billing, ads, analytics, top nav behavior, bottom-nav mask behavior, or food macro calculation logic changed.
+
+## FIREBASE-43 — onboarding baseline contract and daily transaction rules repair
+**Date:** 2026-06-04
+**Type:** Firebase data contract fix / onboarding persistence hardening
+
+### Changed
+- Added a status-aware onboarding baseline read contract so Profile can distinguish loaded, missing, failed, and invalid initial onboarding records.
+- Updated the Profile Onboarding reference card so a failed baseline read shows a calm unavailable state instead of claiming the snapshot is not saved.
+- Made the initial onboarding baseline snapshot write required before onboarding completion can be marked true.
+- Repaired daily-log transaction compatibility with the strict deployed Firestore rules by allowing signed adjustment entries and by allowing legacy missing `createdAt` fields to be repaired safely during owner updates.
+- Updated daily summary write helpers so transaction/batch writes preserve valid `createdAt` timestamps and repair missing legacy timestamps when needed.
+- Changed adjustment removal to write a valid zero-entry day summary instead of deleting the day summary document, preserving the rule contract that day summaries are not client-deleted.
+- Added targeted tests for onboarding baseline read status, required onboarding snapshot writes, Profile baseline fallback rendering, daily summary timestamp repair helpers, and Firestore rule coverage for signed adjustment entries / legacy summary timestamp repair.
+
+### Why
+- User QA showed Profile could fail to display an existing `users/{uid}/onboarding_records/initial_profile` document and that strict Firebase rules were now rejecting current write flows. The root issue was a mixed read contract that collapsed failed reads into missing records, a non-fatal onboarding snapshot write, and daily-log transaction shapes that were stricter than the app’s adjustment and legacy-summary behavior.
+
+### Scope
+- Firebase rules, onboarding baseline persistence/read contract, Profile baseline rendering, daily-log summary transaction write helpers, adjustment summary cleanup, tests, and documentation only.
+- No simulator math, billing, ads, analytics, onboarding visual design, shared nav layout, bottom-nav mask behavior, or food macro calculation logic changed.
+
 ## NAV-42 — shared bottom-nav mask and top-nav reveal refinement
 **Date:** 2026-06-04
 **Type:** authenticated shell layout refinement / accessibility fix

@@ -352,27 +352,26 @@ export default function OnboardingFlowScreen() {
 
       const completedAt = new Date().toISOString();
 
-      try {
-        await saveInitialOnboardingRecord(user.uid, {
-          startDate: completedAt.slice(0, 10),
-          displayName: name,
-          sex: infoForm.sex,
-          dateOfBirth: infoForm.dateOfBirth,
-          heightCm: infoForm.heightCm,
-          currentWeightKg: infoForm.currentWeightKg,
-          targetWeightKg: infoForm.targetWeightKg,
-          activityLevel: infoForm.activityLevel,
-          goal: infoForm.goal,
-          age: derived.age,
-          bmr: derived.bmr,
-          tdee: derived.tdee,
-          kcal: targetDraft.kcal,
-          proteinG: targetDraft.proteinG,
-          carbsG: targetDraft.carbsG,
-          fatG: targetDraft.fatG,
-        });
-      } catch {
-        // Non-fatal. Onboarding should still complete.
+      const savedOnboardingRecord = await saveInitialOnboardingRecord(user.uid, {
+        startDate: completedAt.slice(0, 10),
+        displayName: name,
+        sex: infoForm.sex,
+        dateOfBirth: infoForm.dateOfBirth,
+        heightCm: infoForm.heightCm,
+        currentWeightKg: infoForm.currentWeightKg,
+        targetWeightKg: infoForm.targetWeightKg,
+        activityLevel: infoForm.activityLevel,
+        goal: infoForm.goal,
+        age: derived.age,
+        bmr: derived.bmr,
+        tdee: derived.tdee,
+        kcal: targetDraft.kcal,
+        proteinG: targetDraft.proteinG,
+        carbsG: targetDraft.carbsG,
+        fatG: targetDraft.fatG,
+      });
+      if (!savedOnboardingRecord) {
+        throw new Error('Your setup reference could not be saved. Please try again.');
       }
 
       const completedProfile = await completeOnboarding(

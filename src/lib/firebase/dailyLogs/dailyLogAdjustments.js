@@ -30,6 +30,7 @@ import {
   buildLoggedEntryResult,
   buildSummaryWritePayload,
   getDayRef,
+  getMutableCreatedAtForWrite,
   getEntriesCollectionRef,
   resolveDailyContextSnapshot,
 } from './dailyLogShared';
@@ -118,28 +119,29 @@ export async function upsertDayAdjustment(
             removedEntryId = existingAdjustment.id || DAILY_ADJUSTMENT_ENTRY_ID;
           }
 
-          if (baseEntryCount === 0) {
-            if (daySnap.exists()) {
-              transaction.delete(dayRef);
-            }
-            nextSummary = null;
-            persistedResultEntry = null;
-            return;
-          }
-
           transaction.set(
             dayRef,
             {
               ...buildSummaryWritePayload(
                 safeDayId,
-                baseTotals,
+                baseEntryCount === 0 ? normalizeDayTotals() : baseTotals,
                 baseEntryCount,
                 resolveDailyContextSnapshot(contextSnapshot, currentSummary)
               ),
+              createdAt: getMutableCreatedAtForWrite(daySnap),
               updatedAt: serverTimestamp(),
             },
             { merge: true }
           );
+
+          if (baseEntryCount === 0) {
+            nextSummary = buildDaySummary(safeDayId, normalizeDayTotals(), 0, {
+              id: safeDayId,
+              contextSnapshot: resolveDailyContextSnapshot(contextSnapshot, currentSummary),
+            });
+            persistedResultEntry = null;
+            return;
+          }
 
           nextSummary = buildDaySummary(safeDayId, baseTotals, baseEntryCount, {
             id: safeDayId,
@@ -176,8 +178,8 @@ export async function upsertDayAdjustment(
               nextEntryCount,
               resolveDailyContextSnapshot(contextSnapshot, currentSummary)
             ),
+            createdAt: getMutableCreatedAtForWrite(daySnap),
             updatedAt: serverTimestamp(),
-            ...(daySnap.exists() ? {} : { createdAt: serverTimestamp() }),
           },
           { merge: true }
         );

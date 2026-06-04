@@ -153,7 +153,7 @@ export default function QuickLogScreen() {
 
     const visibleDays = historyDays.slice(0, QUICK_LOG_HISTORY_LIMIT);
     Promise.all(
-      visibleDays.map((day) => loadHistoryEntries(user.uid, day.dayId))
+      visibleDays.map((day) => loadHistoryEntries(user.uid, day.dayId, { prefetch: true }))
     ).catch(() => {});
   }, [historyDays, loadHistoryEntries, user?.uid]);
 

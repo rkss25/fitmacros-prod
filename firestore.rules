@@ -150,10 +150,14 @@ service cloud.firestore {
         && validSchemaMetadata(activeTarget, 'active_target');
     }
 
-    function validUserCreatedAtAfterUpdate() {
+    function validCreatedAtAfterUpdate() {
       return ('createdAt' in resource.data && isTimestamp(resource.data.createdAt))
         ? request.resource.data.createdAt == resource.data.createdAt
         : isTimestamp(request.resource.data.createdAt);
+    }
+
+    function validUserCreatedAtAfterUpdate() {
+      return validCreatedAtAfterUpdate();
     }
 
     function changedUserKeys() {
@@ -593,6 +597,22 @@ service cloud.firestore {
         && validAdjustmentTotals(data.baseTotals);
     }
 
+    function validDailyLogEntryMacroTotals(data) {
+      return data.source == 'adjustment'
+        ? (
+          isFiniteNumber(data.proteinG, -5000, 5000)
+          && isFiniteNumber(data.carbsG, -5000, 5000)
+          && isFiniteNumber(data.fatG, -5000, 5000)
+          && isFiniteNumber(data.kcal, -50000, 50000)
+        )
+        : (
+          isFiniteNumber(data.proteinG, 0, 5000)
+          && isFiniteNumber(data.carbsG, 0, 5000)
+          && isFiniteNumber(data.fatG, 0, 5000)
+          && isFiniteNumber(data.kcal, 0, 50000)
+        );
+    }
+
     function validDailyLogEntry(data) {
       return hasOnlyKeys(
           data,
@@ -623,11 +643,8 @@ service cloud.firestore {
         && isStringWithMaxLength(data.category, 40)
         && isStringWithMaxLength(data.foodIconId, 80)
         && isFiniteNumber(data.servings, 0.01, 100)
-        && isFiniteNumber(data.proteinG, 0, 5000)
-        && isFiniteNumber(data.carbsG, 0, 5000)
-        && isFiniteNumber(data.fatG, 0, 5000)
-        && isFiniteNumber(data.kcal, 0, 50000)
         && data.source in ['manual', 'quick_log', 'quick_add', 'auto_log', 'adjustment']
+        && validDailyLogEntryMacroTotals(data)
         && data.autoLogSlotKey is string
         && data.autoLoggedForDayKey is string
         && (data.templateSnapshot == null ||
@@ -705,7 +722,7 @@ service cloud.firestore {
         allow create: if isOwner(uid) && validProgramPhaseDocument(request.resource.data);
         allow update: if isOwner(uid)
           && validProgramPhaseDocument(request.resource.data)
-          && request.resource.data.createdAt == resource.data.createdAt;
+          && validCreatedAtAfterUpdate();
         allow delete: if isOwner(uid);
       }
 
@@ -714,7 +731,7 @@ service cloud.firestore {
         allow create: if isOwner(uid) && validWeightLogDocument(request.resource.data, dayId);
         allow update: if isOwner(uid)
           && validWeightLogDocument(request.resource.data, dayId)
-          && request.resource.data.createdAt == resource.data.createdAt;
+          && validCreatedAtAfterUpdate();
         allow delete: if isOwner(uid);
       }
 
@@ -723,7 +740,7 @@ service cloud.firestore {
         allow create: if isOwner(uid) && validTemplateDocument(request.resource.data);
         allow update: if isOwner(uid)
           && validTemplateDocument(request.resource.data)
-          && request.resource.data.createdAt == resource.data.createdAt;
+          && validCreatedAtAfterUpdate();
         allow delete: if isOwner(uid);
       }
 
@@ -732,7 +749,7 @@ service cloud.firestore {
         allow create: if isOwner(uid) && validDailyLogSummary(request.resource.data, dayId);
         allow update: if isOwner(uid)
           && validDailyLogSummary(request.resource.data, dayId)
-          && request.resource.data.createdAt == resource.data.createdAt;
+          && validCreatedAtAfterUpdate();
         allow delete: if false;
 
         match /entries/{entryId} {

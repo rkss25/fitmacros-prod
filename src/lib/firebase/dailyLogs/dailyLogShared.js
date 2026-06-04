@@ -64,6 +64,19 @@ export function buildSummaryWritePayload(dayId, totals, entryCount, contextSnaps
   );
 }
 
+function isFirestoreTimestamp(value) {
+  return Boolean(value && typeof value === 'object' && typeof value.toDate === 'function');
+}
+
+export function getMutableCreatedAtForWrite(snapshot) {
+  if (!snapshot?.exists?.()) {
+    return serverTimestamp();
+  }
+
+  const existingCreatedAt = snapshot.data?.()?.createdAt;
+  return isFirestoreTimestamp(existingCreatedAt) ? existingCreatedAt : serverTimestamp();
+}
+
 export function buildLoggedEntryResult(entryRefId, createdEntry, optimisticLoggedAt) {
   return normalizeDailyLogEntryForRead({
     id: entryRefId,
@@ -102,7 +115,7 @@ export function buildNextSummaryPayload(
     updatedAt: serverTimestamp(),
   };
 
-  if (!dayRef.exists()) {
+  if (!dayRef.exists() || !isFirestoreTimestamp(dayRef.data?.()?.createdAt)) {
     nextSummaryPayload.createdAt = serverTimestamp();
   }
 

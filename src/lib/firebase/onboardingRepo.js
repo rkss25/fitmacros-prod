@@ -1,5 +1,6 @@
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { sanitizeOnboardingRecordForWrite } from '../../domain/onboardingRecord';
+import { ONBOARDING_RECORD_READ_STATUS } from '../../domain/onboardingRecordStatus';
 import { runResilientRead } from '../network/resilientReads';
 import { runResilientWrite } from '../network/resilientFirestore';
 import { db } from './client';
@@ -12,30 +13,62 @@ function buildOnboardingRecordRef(uid, recordId = INITIAL_ONBOARDING_RECORD_ID) 
   return doc(db, 'users', uid, 'onboarding_records', recordId);
 }
 
-export async function getInitialOnboardingRecord(uid) {
+function getReadErrorCode(error) {
+  return String(error?.code || error?.reason || error?.name || 'read_failed').trim() || 'read_failed';
+}
+
+function buildOnboardingRecordReadResult(status, overrides = {}) {
+  return {
+    status,
+    record: null,
+    errorCode: '',
+    ...overrides,
+  };
+}
+
+export async function getInitialOnboardingRecordResult(uid) {
   if (!uid) {
-    return null;
+    return buildOnboardingRecordReadResult(ONBOARDING_RECORD_READ_STATUS.MISSING);
   }
 
-  return runResilientRead({
-    operationName: 'get_initial_onboarding_record',
-    dedupeKeyParts: [uid],
-    fallbackMessage: 'Unable to load your onboarding record right now.',
-    allowFallbackOnNetworkError: true,
-    fallbackValue: null,
-    action: async () => {
-      const snap = await getDoc(buildOnboardingRecordRef(uid));
+  try {
+    const snap = await runResilientRead({
+      operationName: 'get_initial_onboarding_record',
+      dedupeKeyParts: [uid],
+      fallbackMessage: 'Unable to load your onboarding record right now.',
+      allowFallbackOnNetworkError: false,
+      fallbackValue: null,
+      action: async () => getDoc(buildOnboardingRecordRef(uid)),
+    });
 
-      if (!snap.exists()) {
-        return null;
-      }
+    if (!snap.exists()) {
+      return buildOnboardingRecordReadResult(ONBOARDING_RECORD_READ_STATUS.MISSING);
+    }
 
-      return normalizeOnboardingRecordForRead({
-        id: snap.id,
-        ...snap.data(),
+    const record = normalizeOnboardingRecordForRead({
+      id: snap.id,
+      ...snap.data(),
+    });
+
+    if (!record) {
+      return buildOnboardingRecordReadResult(ONBOARDING_RECORD_READ_STATUS.INVALID, {
+        errorCode: 'invalid_shape',
       });
-    },
-  });
+    }
+
+    return buildOnboardingRecordReadResult(ONBOARDING_RECORD_READ_STATUS.LOADED, {
+      record,
+    });
+  } catch (error) {
+    return buildOnboardingRecordReadResult(ONBOARDING_RECORD_READ_STATUS.FAILED, {
+      errorCode: getReadErrorCode(error),
+    });
+  }
+}
+
+export async function getInitialOnboardingRecord(uid) {
+  const result = await getInitialOnboardingRecordResult(uid);
+  return result.status === ONBOARDING_RECORD_READ_STATUS.LOADED ? result.record : null;
 }
 
 export async function saveInitialOnboardingRecord(uid, recordInput) {
@@ -104,3 +137,5 @@ export async function getOnboardingReport(uid, reportId = INITIAL_ONBOARDING_REC
 export async function getLatestOnboardingReport(uid) {
   return getOnboardingReport(uid, INITIAL_ONBOARDING_RECORD_ID);
 }
+
+export { ONBOARDING_RECORD_READ_STATUS } from '../../domain/onboardingRecordStatus';

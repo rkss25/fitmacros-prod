@@ -50,6 +50,7 @@ import {
   getAutoLogSlotsCollectionRef,
   getDayRef,
   getEntriesCollectionRef,
+  getMutableCreatedAtForWrite,
   resolveDailyContextSnapshot,
 } from './dailyLogShared';
 
@@ -283,8 +284,8 @@ async function createAutoLogEntryForSlot(uid, slotPlan, existingSlot = null, opt
             nextEntryCount,
             resolveDailyContextSnapshot(contextSnapshot, currentSummary)
           ),
+          createdAt: getMutableCreatedAtForWrite(daySnap),
           updatedAt: serverTimestamp(),
-          ...(daySnap.exists() ? {} : { createdAt: serverTimestamp() }),
         };
 
         transaction.set(entryRef, {
@@ -470,8 +471,8 @@ async function createAutoLogEntriesForDayBatch(uid, dayId, slotPlans = [], exist
         nextEntryCount,
         resolveDailyContextSnapshot(contextSnapshot, currentSummary)
       ),
+      createdAt: getMutableCreatedAtForWrite(daySnap),
       updatedAt: serverTimestamp(),
-      ...(daySnap.exists() ? {} : { createdAt: serverTimestamp() }),
     },
     { merge: true }
   );

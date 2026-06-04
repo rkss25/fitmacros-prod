@@ -4,7 +4,6 @@ export function createTemplateReadActions({ set, get, deps }) {
     trackEvent,
     analyticsEvents,
     reportError,
-    getUserFacingNetworkMessage,
     safeSetStoreState,
   } = deps;
 
@@ -81,12 +80,7 @@ export function createTemplateReadActions({ set, get, deps }) {
           set,
           {
             templatesLoading: false,
-            templateError: quiet
-              ? get().templateError
-              : getUserFacingNetworkMessage(
-                  error,
-                  'Unable to load your meal library right now.'
-                ),
+            templateError: get().templateError,
           },
           {
             storeName: 'templateStore',

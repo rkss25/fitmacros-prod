@@ -161,13 +161,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
           todaySummaryLoading: isTodayContext && !quiet
             ? false
             : state.todaySummaryLoading,
-          todayError:
-            !quiet && (isSelectedDayContext || isTodayContext)
-              ? getUserFacingNetworkMessage(
-                  error,
-                  'Unable to load the day summary.'
-                )
-              : state.todayError,
+          todayError: state.todayError,
         }),
         {
           storeName: 'dailyLogStore',
@@ -177,7 +171,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
         }
       );
 
-      return null;
+      return cachedSummary || null;
     }
   },
 
@@ -286,13 +280,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
           todayEntriesLoading: isTodayContext && !quiet
             ? false
             : state.todayEntriesLoading,
-          todayError:
-            !quiet && (isSelectedDayContext || isTodayContext)
-              ? getUserFacingNetworkMessage(
-                  error,
-                  'Unable to load day entries.'
-                )
-              : state.todayError,
+          todayError: state.todayError,
         }),
         {
           storeName: 'dailyLogStore',
@@ -302,7 +290,15 @@ export function createDailyLogReadActions({ set, get, deps }) {
         }
       );
 
-      return [];
+      if (dayId === getTodayKey() && Array.isArray(get().todayEntries)) {
+        return get().todayEntries;
+      }
+
+      if (dayId === get().selectedDayId && Array.isArray(get().dayEntries)) {
+        return get().dayEntries;
+      }
+
+      return get().historyEntriesByDay[dayId] || [];
     }
   },
 
@@ -786,12 +782,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
         {
           historyLoading: prefetch ? get().historyLoading : false,
           historyLoadingMore: prefetch ? get().historyLoadingMore : false,
-          historyError: prefetch
-            ? get().historyError
-            : getUserFacingNetworkMessage(
-                error,
-                'Unable to load history.'
-              ),
+          historyError: get().historyError,
         },
         {
           storeName: 'dailyLogStore',
@@ -801,7 +792,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
         }
       );
 
-      return [];
+      return cachedHistoryDays;
     }
   },
 
@@ -919,10 +910,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
         set,
         {
           historyLoadingMore: false,
-          historyError: getUserFacingNetworkMessage(
-            error,
-            'Unable to load more history.'
-          ),
+          historyError: get().historyError,
         },
         {
           storeName: 'dailyLogStore',
@@ -1005,12 +993,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
       safeSetStoreState(
         set,
         (state) => ({
-          historyError: prefetch
-            ? state.historyError
-            : getUserFacingNetworkMessage(
-                error,
-                'Unable to load entries for the selected day.'
-              ),
+          historyError: state.historyError,
           historyEntriesLoadingByDay: prefetch
             ? state.historyEntriesLoadingByDay
             : {
@@ -1026,7 +1009,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
         }
       );
 
-      return [];
+      return existingEntries;
     }
   },
 

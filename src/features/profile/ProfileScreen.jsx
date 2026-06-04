@@ -60,7 +60,8 @@ import {
   profilePhotoBlobToDataUrl,
   uploadProfilePhoto,
 } from '../../lib/firebase/profilePhotoRepo';
-import { getInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
+import { ONBOARDING_RECORD_READ_STATUS } from '../../domain/onboardingRecordStatus';
+import { getInitialOnboardingRecordResult } from '../../lib/firebase/onboardingRepo';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './ProfileScreen.module.css';
 
@@ -87,6 +88,9 @@ export default function ProfileScreen({ mode = 'update' }) {
   const activeTarget = useActiveTarget();
   const [macroForm, setMacroForm] = useState(() => buildMacroForm(activeTarget || profileRecord?.activeTarget));
   const [onboardingRecord, setOnboardingRecord] = useState(null);
+  const [onboardingRecordStatus, setOnboardingRecordStatus] = useState(
+    ONBOARDING_RECORD_READ_STATUS.MISSING
+  );
   const [onboardingRecordLoading, setOnboardingRecordLoading] = useState(false);
   const [profilePhotoSrc, setProfilePhotoSrc] = useState('');
   const [profilePhotoUploading, setProfilePhotoUploading] = useState(false);
@@ -133,15 +137,17 @@ export default function ProfileScreen({ mode = 'update' }) {
     let cancelled = false;
     setOnboardingRecordLoading(true);
 
-    getInitialOnboardingRecord(user.uid)
-      .then((record) => {
+    getInitialOnboardingRecordResult(user.uid)
+      .then((result) => {
         if (!cancelled) {
-          setOnboardingRecord(record);
+          setOnboardingRecord(result.record || null);
+          setOnboardingRecordStatus(result.status);
         }
       })
       .catch(() => {
         if (!cancelled) {
           setOnboardingRecord(null);
+          setOnboardingRecordStatus(ONBOARDING_RECORD_READ_STATUS.FAILED);
         }
       })
       .finally(() => {
@@ -910,6 +916,7 @@ export default function ProfileScreen({ mode = 'update' }) {
             <ProfileOnboardingBaselineCard
               fields={onboardingBaselineFields}
               onboardingRecordLoading={onboardingRecordLoading}
+              onboardingRecordStatus={onboardingRecordStatus}
             />
 
             <AdSlot placementKey="profileMain" />

@@ -19,6 +19,7 @@ const setActiveTabMock = vi.fn();
 const clearFeedbackMock = vi.fn();
 const showFeedbackToastMock = vi.fn();
 const resolveFeedbackMock = vi.fn();
+const saveInitialOnboardingRecordMock = vi.fn(() => Promise.resolve({ id: 'initial_profile' }));
 
 vi.mock('../../stores/authStore.selectors', () => ({
   useAuthUser: () => mockValues.user,
@@ -67,7 +68,7 @@ vi.mock('./onboarding/renderStepContent', () => ({
 }));
 
 vi.mock('../../lib/firebase/onboardingRepo', () => ({
-  saveInitialOnboardingRecord: vi.fn(() => Promise.resolve()),
+  saveInitialOnboardingRecord: saveInitialOnboardingRecordMock,
 }));
 
 vi.mock('../../lib/firebase/profileRepo', () => ({
@@ -92,6 +93,34 @@ describe('OnboardingFlowScreen', () => {
     await waitFor(() => {
       expect(screen.getByText('mock-onboarding-step')).toBeInTheDocument();
       expect(screen.queryByText('TARGET GUIDANCE')).not.toBeInTheDocument();
+    });
+  });
+
+  it('does not complete onboarding when the required baseline snapshot write fails', async () => {
+    saveInitialOnboardingRecordMock.mockRejectedValueOnce(new Error('permission denied'));
+    window.localStorage.setItem(
+      'fitmacros:onboarding-draft:user-1',
+      JSON.stringify({
+        version: 13,
+        currentStepIndex: 11,
+        planSaved: false,
+        name: 'Ronel',
+        infoForm: {},
+        macroForm: {},
+        calorieTarget: '2200',
+      })
+    );
+
+    render(<OnboardingFlowScreen />);
+
+    fireEvent.click(await screen.findByText('Enter fitmacros'));
+
+    await waitFor(() => {
+      expect(saveInitialOnboardingRecordMock).toHaveBeenCalledTimes(1);
+      expect(completeOnboardingMock).not.toHaveBeenCalled();
+      expect(showFeedbackToastMock).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: 'error' })
+      );
     });
   });
 
