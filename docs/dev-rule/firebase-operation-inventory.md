@@ -189,3 +189,8 @@ The guard is intentionally permissive for ARCH-01: it fails only when a new prod
 ## Next phase
 
 Proceed to **ARCH-02 — Session controller foundation** only after ARCH-01 is accepted.
+
+
+## ARCH-02 follow-up status
+
+ARCH-02 completed the session-controller foundation recommended by this inventory. The source guard now allows `src/lib/firebase/sessionController.js` as the central client session-readiness module. Existing repo operation surfaces remain migration targets for ARCH-04 through ARCH-09; they were not migrated in ARCH-02.

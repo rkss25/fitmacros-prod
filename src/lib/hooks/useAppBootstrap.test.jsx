@@ -21,6 +21,12 @@ const { recoverAuthenticatedFirebaseSessionMock } = vi.hoisted(() => ({
   recoverAuthenticatedFirebaseSessionMock: vi.fn(() => Promise.resolve({ recovered: true })),
 }));
 vi.mock('../firebase/sessionWarmupRepo', () => ({ recoverAuthenticatedFirebaseSession: recoverAuthenticatedFirebaseSessionMock }));
+vi.mock('../firebase/sessionController', () => ({
+  markFirebaseAuthReady: vi.fn(),
+  markFirebaseSessionDegraded: vi.fn(),
+  markFirebaseSessionStarting: vi.fn(),
+  startFirebaseSessionController: vi.fn(() => () => {}),
+}));
 const hydrateFromPreferencesMock = vi.fn();
 vi.mock('../../stores/uiStore', () => ({ useUiStore: { getState: () => ({ hydrateFromPreferences: hydrateFromPreferencesMock }) } }));
 const setBlockingRuntimeIssueMock = vi.fn();

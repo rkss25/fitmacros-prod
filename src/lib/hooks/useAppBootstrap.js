@@ -15,6 +15,12 @@ import { useUiStore } from '../../stores/uiStore';
 import { buildAutoLogTemplateStateSignature } from '../../domain/autoLog';
 import { getDataLayerReasonCode, isDataLayerError } from '../runtime/dataLayerErrors';
 import { recoverAuthenticatedFirebaseSession } from '../firebase/sessionWarmupRepo';
+import {
+  markFirebaseAuthReady,
+  markFirebaseSessionDegraded,
+  markFirebaseSessionStarting,
+  startFirebaseSessionController,
+} from '../firebase/sessionController';
 
 const DATA_RECOVERY_RETRY_DELAYS_MS = [1500, 5000, 15000, 30000];
 
@@ -46,6 +52,17 @@ export default function useAppBootstrap({
 }) {
   const [appBootstrapping, setAppBootstrapping] = useState(true);
   const [dataRecoveryRetryToken, setDataRecoveryRetryToken] = useState(0);
+
+  useEffect(() => startFirebaseSessionController(), []);
+
+  useEffect(() => {
+    if (!authReady) {
+      markFirebaseSessionStarting('auth_pending');
+      return;
+    }
+
+    markFirebaseAuthReady(userId, { source: 'app_bootstrap_auth_state' });
+  }, [authReady, userId]);
   const dataRecoveryTimerRef = useRef(null);
   const dataRecoveryAttemptRef = useRef(0);
   const dataRecoveryNeededRef = useRef(false);
@@ -224,10 +241,17 @@ export default function useAppBootstrap({
         }
 
         if (isDataLayerError(error)) {
+          const reasonCode = getDataLayerReasonCode(error);
+
           reportError(error, {
             area: 'app',
             action: 'bootstrap_data_degraded',
-            reasonCode: getDataLayerReasonCode(error),
+            reasonCode,
+          });
+
+          markFirebaseSessionDegraded(reasonCode, {
+            uid: userId,
+            source: 'app_bootstrap_data_degraded',
           });
 
           markRecoveryResolved({

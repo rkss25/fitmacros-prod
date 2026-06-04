@@ -1,3 +1,24 @@
+## ARCH-02 — Session controller foundation
+**Date:** 2026-06-04
+**Type:** Firebase architecture foundation phase
+
+### Changed
+- Added `src/lib/firebase/sessionController.js` as the first-class Firebase session state foundation required by the ARCH roadmap.
+- Added shared session statuses: `starting`, `auth-ready`, `firestore-ready`, `degraded`, `recovering`, and `offline`.
+- Centralized authenticated token warmup, Firestore `enableNetwork(db)` warmup, warmup success/failure TTL behavior, retry budget state, session diagnostics, and subscription support in the session controller.
+- Added online/offline and visibility-resume lifecycle recovery hooks for degraded authenticated sessions.
+- Updated `sessionWarmupRepo` to delegate to the new controller while preserving the existing public warmup/recovery API used by emergency stabilization code.
+- Updated `useAppBootstrap` to start the controller lifecycle, mirror auth readiness into the controller, and mark bootstrap data-layer failures as degraded session state.
+- Added controller tests for status transitions, warmup success, failed warmup retry behavior, shared retry budget, and online lifecycle recovery.
+- Added ARCH-02 documentation and updated the Firebase entry-point source guard to approve the new controller file.
+
+### Why
+- The ARCH roadmap requires Firebase readiness to become a first-class application state before operation runner work starts. This creates the central session foundation without prematurely migrating repositories or deleting existing emergency fixes.
+
+### Scope
+- Session-controller foundation, compatibility wiring, tests, source guard, and docs only.
+- No operation runner implementation, no Profile/onboarding migration, no Quick Log migration, no daily read migration, no UI changes, no Firestore rules changes, no simulator/billing/ads/analytics changes, and no macro calculation changes.
+
 ## ARCH-01 — Firebase operation inventory
 **Date:** 2026-06-04
 **Type:** Firebase architecture roadmap / inventory-only phase
