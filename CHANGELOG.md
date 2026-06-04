@@ -1,3 +1,22 @@
+## ARCH-03 — Operation runner foundation
+**Date:** 2026-06-04
+**Type:** Firebase architecture foundation phase
+
+### Changed
+- Added `src/lib/firebase/operationRunner.js` with shared `readWithFirebaseSession()` and `writeWithFirebaseSession()` foundations.
+- Added typed product-safe operation result helpers in `src/lib/firebase/operationResult.js`.
+- Added central read/write policy modules for priority, stale-data behavior, retry budgets, idempotency guardrails, and recovery settings.
+- Connected the runner foundation to the ARCH-02 session controller so operations can ensure session readiness, mark degraded state, recover before retry, and return clean `success`, `missing`, `unavailable`, `rejected`, and `already-applied` results.
+- Added tests proving read/write success contracts, missing reads, unavailable stale-data fallback, durable rejection behavior, session recovery before retry, idempotent already-applied writes, and non-idempotent retry limiting.
+- Added ARCH-03 documentation while preserving existing repo behavior; no Firebase repository was migrated in this phase.
+
+### Why
+- The ARCH roadmap requires a single operation runner contract before migrating Profile, Quick Log, Today/History, Meals, Targets, and remaining Firebase surfaces. This foundation gives later phases a typed shared policy layer without mixing migration work into ARCH-03.
+
+### Scope
+- Operation-runner foundation, read/write policy/result contracts, tests, and documentation only.
+- No Profile/onboarding migration, no Quick Log migration, no Today/History read migration, no UI changes, no Firestore rules changes, no simulator/billing/ads/analytics changes, and no macro calculation changes.
+
 ## ARCH-02 — Session controller foundation
 **Date:** 2026-06-04
 **Type:** Firebase architecture foundation phase
