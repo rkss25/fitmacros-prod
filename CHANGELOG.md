@@ -1,3 +1,18 @@
+## AUTH-39 — Google auth helper domain regression fix
+**Date:** 2026-06-04
+**Type:** auth / PWA service-worker regression fix
+
+### Changed
+- Restored normal Chrome/Edge/Firefox popup sign-in to the configured Firebase helper domain instead of forcing all deployed fitmacros domains through same-site `/__/auth` helper rewrites.
+- Kept same-site deployed fitmacros auth helpers only for Safari-style privacy restrictions and installed standalone PWA windows where redirect auth benefits from app-origin helper pages.
+- Added runtime config coverage for normal browser popup auth, Safari redirect auth, standalone PWA auth, and preview-domain behavior.
+
+### Why
+- Forcing every deployed browser session to use the app hostname as `authDomain` could route standard Google popup helper traffic through the service-worker/Vercel helper path unnecessarily. That raised the risk of blank auth screens after the recent PWA/update hardening.
+
+### Scope
+- Firebase auth-domain resolution, tests, and auth-domain documentation only. No auth store flow, profile bootstrap, service-worker caching, simulator, food logging, billing, ads, analytics, onboarding, or profile behavior changed.
+
 ## RUNTIME-38 — website-wide deployment update recovery hardening
 **Date:** 2026-06-04
 **Type:** runtime deployment recovery / PWA service-worker safety

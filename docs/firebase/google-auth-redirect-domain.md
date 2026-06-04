@@ -18,13 +18,16 @@ This is an auth-domain/redirect-domain setup issue, not a Profile, Firestore, St
 
 The app now resolves `authDomain` as follows:
 
-- deployed fitmacros domains use the current browser hostname:
+- normal desktop/mobile browser popup sign-in keeps `VITE_FIREBASE_AUTH_DOMAIN`, usually the Firebase helper domain (`fitmacros-219b1.firebaseapp.com`)
+- deployed fitmacros domains use the current browser hostname only when the browser is likely to need same-site redirect auth helpers, such as Safari privacy modes or installed standalone PWA windows:
   - `fitmacros.app`
   - `staging.fitmacros.app`
   - any other `*.fitmacros.app` host
-- preview/local hosts keep `VITE_FIREBASE_AUTH_DOMAIN`, usually the Firebase helper domain, because temporary preview domains are not guaranteed to be authorized OAuth redirect domains
+- preview/local hosts keep `VITE_FIREBASE_AUTH_DOMAIN`, because temporary preview domains are not guaranteed to be authorized OAuth redirect domains
 
-The Vercel config already proxies Firebase auth helper routes:
+This split keeps Chrome/Edge/Firefox popup auth away from the app service worker and Vercel auth-helper rewrite while preserving the same-site redirect path needed by Safari/PWA scenarios.
+
+The Vercel config already proxies Firebase auth helper routes for the same-site redirect path:
 
 ```text
 /__/auth/* -> https://fitmacros-219b1.firebaseapp.com/__/auth/*

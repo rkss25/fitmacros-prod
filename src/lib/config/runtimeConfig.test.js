@@ -1,5 +1,26 @@
 import { buildRuntimeConfig, resolveFirebaseAuthDomain } from './runtimeConfig';
 
+function createBrowserEnvironment({
+  hostname = 'staging.fitmacros.app',
+  userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36',
+  standalone = false,
+} = {}) {
+  return {
+    window: {
+      location: {
+        hostname,
+      },
+      navigator: {
+        userAgent,
+        standalone,
+      },
+      matchMedia: (query) => ({
+        matches: query === '(display-mode: standalone)' ? standalone : false,
+      }),
+    },
+  };
+}
+
 describe('runtimeConfig', () => {
   const baseEnv = {
     VITE_APP_ENV: 'staging',
@@ -20,25 +41,44 @@ describe('runtimeConfig', () => {
     );
   });
 
-  it('uses the current deployed fitmacros domain as the Firebase auth domain', () => {
+  it('keeps normal desktop browser popup sign-in on the Firebase helper domain', () => {
     expect(
-      resolveFirebaseAuthDomain(baseEnv, {
-        window: {
-          location: {
-            hostname: 'staging.fitmacros.app',
-          },
-        },
-      })
-    ).toBe('staging.fitmacros.app');
+      resolveFirebaseAuthDomain(
+        baseEnv,
+        createBrowserEnvironment({ hostname: 'staging.fitmacros.app' })
+      )
+    ).toBe('fitmacros-219b1.firebaseapp.com');
 
     expect(
-      resolveFirebaseAuthDomain(baseEnv, {
-        window: {
-          location: {
-            hostname: 'fitmacros.app',
-          },
-        },
-      })
+      resolveFirebaseAuthDomain(
+        baseEnv,
+        createBrowserEnvironment({ hostname: 'fitmacros.app' })
+      )
+    ).toBe('fitmacros-219b1.firebaseapp.com');
+  });
+
+  it('uses the current deployed fitmacros domain for Safari redirect auth helpers', () => {
+    expect(
+      resolveFirebaseAuthDomain(
+        baseEnv,
+        createBrowserEnvironment({
+          hostname: 'staging.fitmacros.app',
+          userAgent:
+            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15',
+        })
+      )
+    ).toBe('staging.fitmacros.app');
+  });
+
+  it('uses the current deployed fitmacros domain for installed standalone PWA auth helpers', () => {
+    expect(
+      resolveFirebaseAuthDomain(
+        baseEnv,
+        createBrowserEnvironment({
+          hostname: 'fitmacros.app',
+          standalone: true,
+        })
+      )
     ).toBe('fitmacros.app');
   });
 

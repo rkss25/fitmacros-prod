@@ -106,8 +106,47 @@ function readBrowserHostname(environment = globalThis) {
   ).toLowerCase();
 }
 
+function readBrowserUserAgent(environment = globalThis) {
+  return normalizeText(
+    environment?.window?.navigator?.userAgent || environment?.navigator?.userAgent
+  ).toLowerCase();
+}
+
 function isFitmacrosAppHostname(hostname) {
   return hostname === 'fitmacros.app' || hostname.endsWith('.fitmacros.app');
+}
+
+function isStandaloneDisplayMode(environment = globalThis) {
+  const rootWindow = environment?.window || null;
+  const navigatorObject = rootWindow?.navigator || environment?.navigator || null;
+
+  if (navigatorObject?.standalone === true) {
+    return true;
+  }
+
+  if (typeof rootWindow?.matchMedia === 'function') {
+    return Boolean(rootWindow.matchMedia('(display-mode: standalone)').matches);
+  }
+
+  if (typeof environment?.matchMedia === 'function') {
+    return Boolean(environment.matchMedia('(display-mode: standalone)').matches);
+  }
+
+  return false;
+}
+
+function isLikelySafariBrowser(environment = globalThis) {
+  const userAgent = readBrowserUserAgent(environment);
+
+  return Boolean(
+    userAgent &&
+      /safari/.test(userAgent) &&
+      !/chrome|chromium|crios|fxios|firefox|edg|opr|opera/.test(userAgent)
+  );
+}
+
+function shouldUseSameSiteFirebaseAuthDomain(environment = globalThis) {
+  return isStandaloneDisplayMode(environment) || isLikelySafariBrowser(environment);
 }
 
 export function resolveFirebaseAuthDomain(env, environment = globalThis) {
@@ -116,15 +155,18 @@ export function resolveFirebaseAuthDomain(env, environment = globalThis) {
   ).toLowerCase();
   const browserHostname = readBrowserHostname(environment);
 
-  // Safari and other browsers with third-party storage restrictions can drop
-  // Firebase redirect auth state when the app is served from fitmacros.app but
-  // the auth helper runs on the default firebaseapp.com domain. For deployed
-  // fitmacros domains, use the same-site app hostname as authDomain so the
-  // existing /__/auth/* Vercel rewrite can proxy Firebase's helper pages under
-  // the app domain. Keep preview/local hosts on the configured Firebase helper
-  // domain because those ephemeral domains are not guaranteed to be authorized
-  // OAuth redirect domains.
-  if (isFitmacrosAppHostname(browserHostname)) {
+  // Keep the default Firebase helper domain for normal browser popup sign-in.
+  // That path is the most stable option for desktop Chrome/Edge/Firefox and
+  // avoids routing popup helper traffic through the app service worker and
+  // Vercel auth-helper rewrite. Only use same-site /__/auth helpers on deployed
+  // fitmacros domains when the browser is likely to need redirect auth support
+  // under the app origin, such as Safari privacy modes or installed standalone
+  // PWA windows. Preview/local hosts stay on the configured Firebase helper
+  // domain because temporary domains may not be authorized OAuth redirects.
+  if (
+    isFitmacrosAppHostname(browserHostname) &&
+    shouldUseSameSiteFirebaseAuthDomain(environment)
+  ) {
     return browserHostname;
   }
 
