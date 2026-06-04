@@ -2,7 +2,7 @@ import { reportError } from '../observability/errorReporter';
 import { useRuntimeStore } from '../../stores/runtimeStore';
 import { buildRecoveryIssue } from './recovery';
 import { recoveryReasonCodes } from './recoveryReasonCodes';
-import { handleDeploymentUpdateError } from './deploymentUpdateRecovery';
+import { handleDeploymentUpdateError, isDeploymentUpdateError } from './deploymentUpdateRecovery';
 
 let installed = false;
 
@@ -12,7 +12,35 @@ function publishRuntimeIssue(issue) {
   runtimeStore.setBlockingRuntimeIssue(issue);
 }
 
+function isAppBooted() {
+  return typeof document !== 'undefined' && document.documentElement.getAttribute('data-app-ready') === 'true';
+}
+
+function reportNonBlockingRuntimeError(runtimeError, metadata) {
+  reportError(runtimeError, {
+    area: 'runtime',
+    blocking: false,
+    ...metadata,
+  });
+}
+
 function handleRuntimeDeploymentUpdate(runtimeError, event, source) {
+  if (!isDeploymentUpdateError(runtimeError, event)) {
+    return false;
+  }
+
+  const appBooted = isAppBooted();
+
+  if (appBooted) {
+    event?.preventDefault?.();
+    reportNonBlockingRuntimeError(runtimeError, {
+      action: 'deployment_update_like_background_error',
+      reasonCode: recoveryReasonCodes.deploymentUpdateMismatch,
+      source,
+    });
+    return true;
+  }
+
   const result = handleDeploymentUpdateError(runtimeError, {
     event,
     source,
@@ -50,6 +78,17 @@ export function installGlobalRuntimeGuards() {
       return;
     }
 
+    if (isAppBooted()) {
+      reportNonBlockingRuntimeError(runtimeError, {
+        action: 'window_error_after_boot',
+        filename: event?.filename || '',
+        lineno: event?.lineno || 0,
+        colno: event?.colno || 0,
+        reasonCode: recoveryReasonCodes.runtimeGuardTriggered,
+      });
+      return;
+    }
+
     reportError(runtimeError, {
       area: 'runtime',
       action: 'window_error',
@@ -78,6 +117,14 @@ export function installGlobalRuntimeGuards() {
         : new Error(String(rejectionReason || 'Unhandled promise rejection'));
 
     if (handleRuntimeDeploymentUpdate(runtimeError, event, 'unhandled_rejection')) {
+      return;
+    }
+
+    if (isAppBooted()) {
+      reportNonBlockingRuntimeError(runtimeError, {
+        action: 'unhandled_rejection_after_boot',
+        reasonCode: recoveryReasonCodes.runtimeGuardTriggered,
+      });
       return;
     }
 

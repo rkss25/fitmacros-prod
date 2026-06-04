@@ -71,6 +71,8 @@
   --bottom-nav-height: 70px;
   --app-safe-area-top: var(--safe-area-top);
   --app-safe-area-bottom: var(--safe-area-bottom);
+  --content-frame-top-inset: 0px;
+  --top-nav-safe-padding-top: max(var(--app-safe-area-top), 0px);
   --bottom-nav-visual-bottom-inset: max(10px, min(var(--app-safe-area-bottom), 34px));
   --content-max-width: 960px;
   --public-content-max-width: 960px;
@@ -687,8 +689,11 @@
 
 
 html[data-ios-standalone-pwa='true'] {
-  --app-safe-area-top: max(var(--safe-area-top), 44px);
-  --app-safe-area-bottom: min(max(var(--safe-area-bottom), 20px), 34px);
+  --app-safe-area-top: max(var(--safe-area-top), 54px);
+  --app-safe-area-bottom: max(var(--safe-area-bottom), 20px);
+  --content-frame-top-inset: var(--app-safe-area-top);
+  --top-nav-safe-padding-top: 0px;
+  --bottom-nav-visual-bottom-inset: 10px;
 }
 
 [data-theme='dark'] {

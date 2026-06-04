@@ -1,6 +1,6 @@
 .header {
   position: relative;
-  padding-top: max(var(--app-safe-area-top), 0px);
+  padding-top: var(--top-nav-safe-padding-top);
   background: transparent;
   z-index: 2;
 }

@@ -126,3 +126,11 @@ Layout contract:
 - `src/lib/hooks/useMobileViewportHardening.js` marks the root with `data-ios-standalone-pwa="true"` when the installed iOS PWA shell is detected. This enables a conservative top/bottom fallback if WebKit reports missing or unstable safe-area values.
 - The bottom nav fixed shell remains anchored to `bottom: 0`, while the visible nav rail is aligned to the bottom of that shell and padded above the home-indicator area.
 - Do not solve PWA safe-area issues with screen-specific margins. Use the shared tokens and layout primitives so Today, History, Quick Log, Insights, and Meals remain synchronized.
+
+### 2026-06-04 follow-up: workable viewport and post-boot runtime guard sensitivity
+
+Installed PWA fullscreen layout must treat the iOS status/camera area as outside the authenticated app workspace. The shared `ContentFrame` owns this by using `--content-frame-top-inset`, and `tokens.css` raises that inset only when `data-ios-standalone-pwa="true"` is present. Do not add screen-specific top margins to Today, History, Quick Log, Insights, or Meals.
+
+The visible bottom navigation should sit near the bottom usable area, not float high above the content. For installed iOS PWA mode, keep this controlled by `--bottom-nav-visual-bottom-inset` in shared tokens rather than per-tab CSS.
+
+Runtime recovery must remain calm after the app has reached the stable boot milestone (`data-app-ready="true"`). Global `error` and `unhandledrejection` handlers may report background failures, but they must not replace the running app with App Recovery or auto-reload for update-like background/preload failures. Startup import failures and render-boundary failures remain the places where blocking recovery/update handling is allowed.

@@ -1,6 +1,6 @@
 .scrollArea {
   position: fixed;
-  inset: 0;
+  inset: var(--content-frame-top-inset, 0px) 0 0 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;

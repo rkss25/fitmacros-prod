@@ -5,26 +5,33 @@ import { resolve } from 'node:path';
 const tokenCss = readFileSync(resolve(process.cwd(), 'src/styles/tokens.css'), 'utf8');
 const topNavCss = readFileSync(resolve(process.cwd(), 'src/components/layout/TopNav.module.css'), 'utf8');
 const bottomNavCss = readFileSync(resolve(process.cwd(), 'src/components/layout/BottomNav.module.css'), 'utf8');
+const contentFrameCss = readFileSync(resolve(process.cwd(), 'src/components/layout/ContentFrame.module.css'), 'utf8');
 const viewportHook = readFileSync(resolve(process.cwd(), 'src/lib/hooks/useMobileViewportHardening.js'), 'utf8');
 
 describe('PWA safe-area layout contract', () => {
   it('derives app chrome insets from shared safe-area tokens', () => {
     expect(tokenCss).toContain('--app-safe-area-top: var(--safe-area-top);');
     expect(tokenCss).toContain('--app-safe-area-bottom: var(--safe-area-bottom);');
+    expect(tokenCss).toContain('--content-frame-top-inset: 0px;');
+    expect(tokenCss).toContain('--top-nav-safe-padding-top: max(var(--app-safe-area-top), 0px);');
     expect(tokenCss).toContain('--header-offset-height: calc(var(--header-height) + var(--app-safe-area-top));');
     expect(tokenCss).toContain('--bottom-nav-visual-bottom-inset:');
   });
 
   it('adds an iOS standalone PWA fallback when env safe-area values are missing or unstable', () => {
     expect(tokenCss).toContain("html[data-ios-standalone-pwa='true']");
-    expect(tokenCss).toContain('--app-safe-area-top: max(var(--safe-area-top), 44px);');
-    expect(tokenCss).toContain('--app-safe-area-bottom: min(max(var(--safe-area-bottom), 20px), 34px);');
+    expect(tokenCss).toContain('--app-safe-area-top: max(var(--safe-area-top), 54px);');
+    expect(tokenCss).toContain('--app-safe-area-bottom: max(var(--safe-area-bottom), 20px);');
+    expect(tokenCss).toContain('--content-frame-top-inset: var(--app-safe-area-top);');
+    expect(tokenCss).toContain('--top-nav-safe-padding-top: 0px;');
+    expect(tokenCss).toContain('--bottom-nav-visual-bottom-inset: 10px;');
     expect(viewportHook).toContain("data-ios-standalone-pwa");
     expect(viewportHook).toContain("matchMedia('(display-mode: standalone)')");
   });
 
   it('keeps the visible top and bottom nav inside the workable viewport', () => {
-    expect(topNavCss).toContain('padding-top: max(var(--app-safe-area-top), 0px);');
+    expect(topNavCss).toContain('padding-top: var(--top-nav-safe-padding-top);');
+    expect(contentFrameCss).toContain('inset: var(--content-frame-top-inset, 0px) 0 0 0;');
     expect(bottomNavCss).toContain('position: fixed;');
     expect(bottomNavCss).toContain('bottom: 0;');
     expect(bottomNavCss).toContain('align-items: flex-end;');

@@ -3221,3 +3221,22 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Projection simulator controls, report weekly-scroll indicator visibility, and More overlay Accent selector only.
 - No projection formulas, report layout redesign, navigation, global styling, food logging, Firebase/auth, Profile behavior, billing, ads, analytics, routing, or persistence behavior changed.
+
+## PWA-RUNTIME-41 — installed PWA workable viewport and calmer background runtime guard
+**Date:** 2026-06-04
+**Type:** installed PWA layout correction / runtime recovery sensitivity fix
+
+### Changed
+- Moved the authenticated scroll frame below the iOS installed-PWA status/camera area instead of allowing scrolled content to pass underneath it.
+- Kept the top nav padding controlled by shared viewport tokens so the header is not double-padded when the PWA workspace already starts below the safe area.
+- Reduced the installed iOS PWA bottom-nav visual inset so the rail sits closer to the bottom usable area instead of floating high above it.
+- Changed global post-boot runtime guards to report background errors without replacing the running app with recovery UI.
+- Changed update-like background errors after successful boot to be non-blocking and non-reloading; startup/import failures and render-boundary failures still use the deployment-update recovery path.
+
+### Why
+- Installed iOS PWA fullscreen mode exposes camera/status and bottom home-indicator regions differently from Safari tabs. The app should maximize the workable viewport without letting app content sit under system chrome.
+- The previous runtime guard was still too aggressive after successful boot: ordinary background errors or update-like preload failures could flicker into an error/reloading flow even when the app itself was usable.
+
+### Scope
+- Shared authenticated layout tokens, ContentFrame top inset, TopNav padding token, and global runtime guard sensitivity only.
+- No Google auth flow, service-worker auth proxy, food logging, simulator math, Firebase rules, billing, ads, analytics, onboarding, profile behavior, or PWA install prompt behavior changed.
