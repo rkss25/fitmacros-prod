@@ -24,7 +24,7 @@ The highest-risk client flows are:
 1. `profile.initialOnboardingRecord` read/write: currently status-aware, but still uses `runResilientRead`/`runResilientWrite` directly and has local retry in Profile.
 2. `dailyLog.quickLog` / manual logging: currently has write recovery, but the idempotency key is still not stable across independent UI retries.
 3. `profile`, `target`, `template`, `weight`, and `program phase` writes: most use `runResilientWrite`, but do not pass central Firebase session recovery.
-4. `billing.entitlement` reads/listeners: direct `getDoc`/`onSnapshot`, outside shared read policy.
+4. `billing.entitlement` reads: direct `getDoc`, outside shared read policy. The former entitlement `onSnapshot` listener was replaced by safe polling in FIRESTORE-48 after Firestore watch-stream assertions (`ca9`/`b815`) poisoned the client in StackBlitz/browser QA.
 5. Function/API token helpers: direct `getIdToken`, outside shared token readiness/recovery policy.
 
 ARCH-02 should not migrate repositories yet. It should create the first-class Firebase session controller and preserve current behavior while making session state observable and testable.
@@ -87,7 +87,7 @@ Test files were excluded from migration priority, but the source guard added in 
 | Weight save/list | `src/lib/firebase/weightLogRepo.js` | `setDoc(weight_logs/{dayId})`, `getDocs(weight_logs)` | `runResilientWrite` / `runResilientRead` | User mutation + insights read | Generic retry; no session recovery hook. | Profile/Insights feedback. | Save is naturally idempotent by day id. | Medium | ARCH-08. |
 | Program phase save/list | `src/lib/firebase/programPhaseRepo.js` | `getDoc`, `setDoc`, `getDocs` | `runResilientWrite` / `runResilientRead` | Profile/simulator mutation + insights read | Generic retry; no session recovery hook. | Profile/Simulator feedback. | Phase id deterministic from start/type/target unless overridden. | Medium | ARCH-08. |
 | Billing entitlement read | `src/lib/firebase/billingRepo.js` → `getPremiumEntitlement` | direct `getDoc(entitlements/premium)` | No resilient wrapper | Premium/entitlement read | No shared retry/recovery/fallback. | Billing/premium gating may react differently from other reads. | Not applicable. | High | ARCH-09. |
-| Billing entitlement listener | `src/lib/firebase/billingRepo.js` → `observePremiumEntitlement` | direct `onSnapshot` | No listener policy wrapper | Premium/entitlement listener | Listener error goes to caller; not centrally classified. | Premium UI/gating. | Not applicable. | High | ARCH-09. |
+| Billing entitlement polling | `src/lib/firebase/billingRepo.js` → `observePremiumEntitlement` | direct `getDoc` on a timed poll | Temporary polling compatibility wrapper | Premium/entitlement read polling | Avoids Firestore watch stream/listen transport after `ca9`/`b815` assertion loops; poll failures go to caller and retry on a short recovery delay. | Premium UI/gating keeps previous entitlement state. | Not applicable. | Medium-high | ARCH-09. Migrate to runner read policy later. |
 | Stripe function calls | `src/lib/firebase/stripeBilling.js` | `auth.currentUser.getIdToken`, `fetch` | Direct token + HTTP helper | User-triggered API mutation | No session controller/token policy. | Human error strings returned to premium UI. | Server creates sessions. | Medium | ARCH-09 token/API policy. |
 | Account deletion Functions API | `src/features/account/lib/accountDeletionApi.js` | dynamic Firebase client import, `getIdToken`, `fetch` | Direct token + HTTP helper | User-triggered account API + passive status | Handles preview-origin transport messages; no central token policy. | Human error strings returned to UI. | Server authoritative. | Medium | ARCH-09 token/API policy. |
 | Public feedback API | `src/features/public/lib/publicSubmissionApi.js` | optional `getIdToken`, `fetch` | Direct token + HTTP helper | Public/user API mutation | No central token policy; contact does not require auth, feedback does. | Human error strings returned to UI. | Server rate-limit authoritative. | Medium | ARCH-09 token/API policy. |
@@ -105,7 +105,7 @@ These files are allowed to keep direct Firebase/Auth SDK calls until their assig
 | `src/lib/firebase/sessionWarmupRepo.js` | Existing emergency warmup/recovery helper must remain until folded into the session controller. | ARCH-02. |
 | `src/lib/hooks/useAppBootstrap.js` | Existing degraded bootstrap recovery remains until the session controller owns lifecycle retry. | ARCH-02. |
 | `src/lib/firebase/*Repo.js` and `src/lib/firebase/dailyLogs/*.js` | Existing repos are the migration targets. They may keep direct SDK calls while wrapped by current resilient helpers until their assigned phase. | ARCH-04 through ARCH-09. |
-| `src/lib/firebase/billingRepo.js` | Entitlement read/listener is currently outside the wrapper and is explicitly identified as a migration target. | ARCH-09. |
+| `src/lib/firebase/billingRepo.js` | Entitlement read/polling is currently outside the wrapper and is explicitly identified as a migration target. Realtime `onSnapshot` is temporarily prohibited after FIRESTORE-48. | ARCH-09. |
 | `src/lib/firebase/stripeBilling.js`, `src/features/account/lib/accountDeletionApi.js`, `src/features/public/lib/publicSubmissionApi.js` | Function/API helpers need a token policy wrapper, but should not be changed before session/runner foundation exists. | ARCH-09. |
 | `functions/index.js` | Backend Admin SDK operations run in Cloud Functions and are not client Firebase session operations. | Permanent backend exception, but keep documented. |
 | Test files | Tests may mock direct Firebase SDK APIs. | Permanent test exception. |
@@ -133,7 +133,7 @@ These files are allowed to keep direct Firebase/Auth SDK calls until their assig
 | Write recovery inconsistency | Only manual daily log writes currently pass a recover hook. | Other user mutations can still fail from stale session. | ARCH-03 then ARCH-07/08/09. |
 | Durable idempotency gap | Manual logging now uses stable `clientActionId` and deterministic `fm_log_` entry ids after ARCH-05. Adjustment/delete/template writes still need already-applied policy review in later phases. | Manual Quick Log/custom logging duplicate risk is reduced; remaining write surfaces are tracked by their assigned phases. | ARCH-07 to ARCH-09 follow-up for non-manual writes. |
 | Delete already-applied gap | Deletes throw when entry/template is already gone. | Retry after uncertain commit can report failure even when desired state exists. | ARCH-05/07. |
-| Entitlement/listener bypass | Billing repo uses direct `getDoc` and `onSnapshot`. | Premium gating may fail outside central policy. | ARCH-09. |
+| Entitlement polling bypass | Billing repo uses direct `getDoc` polling after FIRESTORE-48 removed the realtime watch listener. | Premium gating is safer than watch-stream listener transport but still outside central runner policy. | ARCH-09. |
 | Token API bypass | Function helpers call `getIdToken` directly. | API calls do not share token refresh/readiness semantics. | ARCH-09. |
 | Over-retrying real rules errors | Current write classifier can treat `permission-denied` as recoverable. | Real schema/rules bugs can be delayed by retry. | ARCH-03. |
 
@@ -164,7 +164,7 @@ ARCH-02 should create the session controller foundation only. It should not migr
 
 ### ARCH-02 out of scope
 
-- Do not migrate `dailyLogManualWrites`, `profileRepo`, `targetRepo`, `templateRepo`, `billingRepo`, API helpers, or other remaining Firebase surfaces until their assigned ARCH phase. `onboardingRepo` baseline read/write migration is now completed by ARCH-04.
+- Do not migrate `dailyLogManualWrites`, `profileRepo`, `targetRepo`, `templateRepo`, API helpers, or other remaining Firebase surfaces until their assigned ARCH phase. `onboardingRepo` baseline read/write migration is now completed by ARCH-04. `billingRepo` has a narrow FIRESTORE-48 emergency stabilization only: remove Firestore realtime listener/watch transport and keep entitlement polling until ARCH-09.
 - Do not remove existing emergency recovery code yet.
 - Do not change UI behavior except for invisible diagnostics/state plumbing required by the controller tests.
 - Do not change Firestore rules.

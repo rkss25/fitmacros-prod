@@ -1,16 +1,19 @@
-## EMERGENCY-FIRESTORE-48 — Firebase SDK ca9/b815 blocker stabilization
+## FIRESTORE-48 — Disable Firestore entitlement watch listener
 **Date:** 2026-06-04
-**Type:** Emergency stabilization / Firebase SDK runtime blocker fix
+**Type:** Emergency Firebase watch-stream stabilization before ARCH-06
 
 ### Changed
-- Pinned the root `firebase` dependency to exact `12.13.0` and refreshed `package-lock.json` so installs no longer resolve to Firestore `12.11.0`.
-- Moved the app onto Firebase JavaScript SDK `12.13.0`, which includes `@firebase/firestore` `4.14.1` and the Cloud Firestore fix for the `ca9: pendingResponses less than 0` internal assertion race.
+- Replaced the premium entitlement `onSnapshot` listener in `billingRepo` with a safe `getDoc` polling compatibility wrapper.
+- Kept the existing `observePremiumEntitlement()` public API so billing store wiring does not change.
+- Added retry polling after failed entitlement reads and immediate retry on `online` / visible-tab lifecycle signals.
+- Matched the StackBlitz-safe package setup provided during QA: Firebase pinned to `12.13.0`, Vite held to the install-safe `6.3.x` line, and no `package-lock.json` included in this validation ZIP.
+- Added billing repo tests proving entitlement reads/polling use `getDoc` and do not open a Firestore watch listener.
 
 ### Why
-- QA showed that Firestore `12.11.0` could enter an internal assertion failure loop with `Unexpected state (ID: ca9)` followed by repeated `Unexpected state (ID: b815)`. Once that SDK-level watch-stream race fired, normal Firestore reads/writes/transactions stopped working until refresh. This is a live blocker and is handled as an explicitly labelled emergency stabilization before continuing ARCH-06.
+- Browser QA still showed Firestore `12.13.0` internal assertion loops with `ca9` followed by repeated `b815`. The stack trace points to `PersistentListenStream` / watch-stream handling, not normal `getDoc` or transaction code. Since `billingRepo` was the only production client file using `onSnapshot`, removing that listener is the smallest safe stabilization before continuing ARCH-06.
 
 ### Scope
-- Dependency stabilization only. No Firebase rules, operation architecture, Quick Log logic, Profile baseline logic, Today/History reads, UI, simulator, billing, ads, analytics, nav, PWA viewport, or macro calculation changes.
+- Emergency watch-stream stabilization only. No ARCH-06 Today/History migration, no Firestore rules change, no billing product logic change, no simulator, no ads/analytics, no navigation, and no macro calculation changes.
 
 ## ARCH-05 — Migrate Quick Log/manual writes
 **Date:** 2026-06-04

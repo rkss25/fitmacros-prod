@@ -7,7 +7,7 @@ const ALLOWED_PRODUCTION_FILES = new Map([
   ['src/features/account/lib/accountDeletionApi.js', 'Function API token helper; migrate under ARCH-09 token policy.'],
   ['src/features/public/lib/publicSubmissionApi.js', 'Public/feedback Function API helper; migrate under ARCH-09 token policy.'],
   ['src/lib/firebase/auth.js', 'Firebase Auth boundary wrapper; review under ARCH-09.'],
-  ['src/lib/firebase/billingRepo.js', 'Entitlement read/listener migration target for ARCH-09.'],
+  ['src/lib/firebase/billingRepo.js', 'Entitlement read/polling migration target for ARCH-09; realtime onSnapshot is intentionally avoided after FIRESTORE-48.'],
   ['src/lib/firebase/client.js', 'Firebase client initialization/emulator setup; permanent infrastructure exception.'],
   ['src/lib/firebase/dailyLogs/dailyLogAdjustments.js', 'Daily adjustment write migration target.'],
   ['src/lib/firebase/dailyLogs/dailyLogAutoLog.js', 'Auto-log migration target for ARCH-09.'],
