@@ -1,3 +1,20 @@
+## ARCH-01 — Firebase operation inventory
+**Date:** 2026-06-04
+**Type:** Firebase architecture roadmap / inventory-only phase
+
+### Changed
+- Added a repo-local Firebase/Auth operation inventory for the ARCH roadmap.
+- Classified current Firebase/Auth entry points by operation type, wrapper usage, retry/recovery behavior, UI behavior, idempotency risk, migration priority, and assigned ARCH phase.
+- Documented approved temporary exceptions so existing emergency fixes are preserved until the central session/operation architecture replaces them safely.
+- Added a permissive ARCH-01 source guard for new production Firebase/Auth entry-point files. The guard prevents new direct SDK surfaces from being added silently before the inventory is updated.
+
+### Why
+- The roadmap requires ARCH-01 to create the safety map before ARCH-02 introduces the Firebase session controller. This prevents further drift and makes later migrations traceable.
+
+### Scope
+- Documentation and source-guard tooling only.
+- No runtime code migration, no UI changes, no Firestore rules changes, no simulator/billing product changes, no analytics/ads changes, and no macro calculation changes.
+
 ## FIRESTORE-47 — user-triggered write recovery hardening
 **Date:** 2026-06-04
 **Type:** Firebase write recovery hardening / Quick Log blocker fix
