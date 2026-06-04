@@ -3,8 +3,8 @@
 **Type:** Emergency stabilization / Firebase SDK runtime blocker fix
 
 ### Changed
-- Pinned the root `firebase` dependency to exact `12.12.1` and refreshed `package-lock.json` so installs no longer resolve to Firestore `12.11.0`.
-- Moved the app onto the Firebase JavaScript SDK release that includes the Cloud Firestore fix for the `ca9: pendingResponses less than 0` internal assertion race.
+- Pinned the root `firebase` dependency to exact `12.13.0` and refreshed `package-lock.json` so installs no longer resolve to Firestore `12.11.0`.
+- Moved the app onto Firebase JavaScript SDK `12.13.0`, which includes `@firebase/firestore` `4.14.1` and the Cloud Firestore fix for the `ca9: pendingResponses less than 0` internal assertion race.
 
 ### Why
 - QA showed that Firestore `12.11.0` could enter an internal assertion failure loop with `Unexpected state (ID: ca9)` followed by repeated `Unexpected state (ID: b815)`. Once that SDK-level watch-stream race fired, normal Firestore reads/writes/transactions stopped working until refresh. This is a live blocker and is handled as an explicitly labelled emergency stabilization before continuing ARCH-06.
