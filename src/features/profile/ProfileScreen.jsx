@@ -62,6 +62,10 @@ import {
 } from '../../lib/firebase/profilePhotoRepo';
 import { ONBOARDING_RECORD_READ_STATUS } from '../../domain/onboardingRecordStatus';
 import { getInitialOnboardingRecordResult } from '../../lib/firebase/onboardingRepo';
+import {
+  FIREBASE_SESSION_STATUS,
+  subscribeFirebaseSession,
+} from '../../lib/firebase/sessionController';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './ProfileScreen.module.css';
 
@@ -193,34 +197,22 @@ export default function ProfileScreen({ mode = 'update' }) {
   }, [isOnboarding, onboardingRecordStatus, user?.uid]);
 
   useEffect(() => {
-    if (isOnboarding || !user?.uid || typeof window === 'undefined') {
+    if (
+      isOnboarding ||
+      !user?.uid ||
+      onboardingRecordStatus !== ONBOARDING_RECORD_READ_STATUS.FAILED
+    ) {
       return undefined;
     }
 
-    const requestImmediateRetry = () => {
-      if (onboardingRecordStatus === ONBOARDING_RECORD_READ_STATUS.FAILED) {
+    return subscribeFirebaseSession((sessionState) => {
+      if (
+        sessionState.uid === user.uid &&
+        sessionState.status === FIREBASE_SESSION_STATUS.firestoreReady
+      ) {
         setOnboardingRecordRetryToken((value) => value + 1);
       }
-    };
-    const handleVisibilityChange = () => {
-      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
-        requestImmediateRetry();
-      }
-    };
-
-    window.addEventListener('online', requestImmediateRetry);
-
-    if (typeof document !== 'undefined') {
-      document.addEventListener('visibilitychange', handleVisibilityChange);
-    }
-
-    return () => {
-      window.removeEventListener('online', requestImmediateRetry);
-
-      if (typeof document !== 'undefined') {
-        document.removeEventListener('visibilitychange', handleVisibilityChange);
-      }
-    };
+    });
   }, [isOnboarding, onboardingRecordStatus, user?.uid]);
 
 

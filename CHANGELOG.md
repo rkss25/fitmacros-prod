@@ -1,3 +1,22 @@
+## ARCH-04 — Migrate Profile/onboarding baseline
+**Date:** 2026-06-04
+**Type:** Firebase architecture migration phase
+
+### Changed
+- Migrated `getInitialOnboardingRecordResult()` to `readWithFirebaseSession()` so the `initial_profile` read now uses the shared ARCH-03 operation runner contract.
+- Migrated `saveInitialOnboardingRecord()` to `writeWithFirebaseSession()` with a stable `initial_profile` idempotency key and already-applied handling for existing baseline documents.
+- Added stricter onboarding baseline read-shape validation before normalization so invalid snapshots do not get fabricated into default values.
+- Kept loaded, missing, unavailable/failed, and invalid Profile baseline states distinct and product-safe.
+- Connected the Profile baseline retry trigger to the ARCH-02 Firebase session controller readiness signal while preserving the existing timed retry fallback until broader migrations remove local compatibility paths safely.
+- Updated tests for loaded, missing, failed, invalid, save success, already-applied, and required-write-failure behavior.
+
+### Why
+- ARCH-04 is the first real migration onto the session/operation architecture. The Profile onboarding baseline is the highest-risk proof path because existing users may already have `users/{uid}/onboarding_records/initial_profile`, and the app must not falsely display it as missing or require refresh after recoverable Firebase session issues.
+
+### Scope
+- Profile/onboarding baseline read/write migration only.
+- No Quick Log migration, Today/History migration, Meals/templates, target/profile write migration, Firestore rules changes, simulator math, billing, ads, analytics, bottom nav, PWA viewport, or macro calculation changes.
+
 ## ARCH-03 — Operation runner foundation
 **Date:** 2026-06-04
 **Type:** Firebase architecture foundation phase

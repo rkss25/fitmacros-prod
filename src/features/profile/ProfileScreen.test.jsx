@@ -25,8 +25,8 @@ describe('ProfileScreen guidance surface', () => {
 
     expect(sourceText).toContain('ONBOARDING_RECORD_RECOVERY_RETRY_DELAYS_MS');
     expect(sourceText).toContain('onboardingRecordRetryToken');
-    expect(sourceText).toContain('window.addEventListener(\'online\', requestImmediateRetry)');
-    expect(sourceText).toContain('document.addEventListener(\'visibilitychange\', handleVisibilityChange)');
+    expect(sourceText).toContain('subscribeFirebaseSession');
+    expect(sourceText).toContain('FIREBASE_SESSION_STATUS.firestoreReady');
     expect(sourceText).toContain('ONBOARDING_RECORD_READ_STATUS.FAILED');
   });
 });
