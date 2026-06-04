@@ -1,3 +1,20 @@
+## PWA-41 — installed PWA safe-area viewport fix
+**Date:** 2026-06-04
+**Type:** PWA layout regression fix / safe-area hardening
+
+### Changed
+- Added shared app safe-area tokens for top and bottom chrome so installed PWA layout is constrained to the workable viewport instead of drifting into the iOS status bar or away from the bottom edge.
+- Added an iOS standalone PWA fallback for cases where WebKit reports unstable or missing `env(safe-area-inset-*)` values in fullscreen/standalone mode.
+- Anchored the visible bottom nav rail to the bottom of its fixed shell and capped the visual bottom inset so the nav does not float too high on installed PWA screens.
+- Updated the authenticated top nav to use the shared app top safe-area token.
+- Added a layout contract test covering top safe-area padding, bottom nav anchoring, and iOS standalone PWA fallback tokens.
+
+### Why
+- After installed PWA auth started working, the authenticated shell was visible in fullscreen/standalone mode and exposed safe-area issues: the app could consume the status-bar/camera area and the bottom nav could sit too high instead of staying in the usable bottom section.
+
+### Scope
+- PWA/mobile viewport chrome layout only. No auth flow, service-worker route handling, simulator, food logging, Firebase rules, billing, ads, analytics, onboarding, profile behavior, or PWA install prompt behavior changed.
+
 ## AUTH-40 — installed PWA Google auth helper route hardening
 **Date:** 2026-06-04
 **Type:** auth / PWA redirect helper regression fix

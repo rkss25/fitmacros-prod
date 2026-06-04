@@ -7,7 +7,52 @@ import {
 } from '../ui/mobileViewport';
 
 const ROOT_KEYBOARD_OPEN_ATTRIBUTE = 'data-virtual-keyboard-open';
+const ROOT_STANDALONE_PWA_ATTRIBUTE = 'data-standalone-pwa';
+const ROOT_IOS_STANDALONE_PWA_ATTRIBUTE = 'data-ios-standalone-pwa';
 const FALLBACK_APP_HEIGHT = '100dvh';
+
+
+function readUserAgent() {
+  return String(window.navigator?.userAgent || '').toLowerCase();
+}
+
+function isIosDevice() {
+  return /iphone|ipad|ipod/.test(readUserAgent());
+}
+
+function isStandaloneDisplayMode() {
+  if (window.navigator?.standalone === true) {
+    return true;
+  }
+
+  if (typeof window.matchMedia === 'function') {
+    return Boolean(window.matchMedia('(display-mode: standalone)').matches);
+  }
+
+  return false;
+}
+
+function setRootPwaViewportAttributes(root) {
+  const standalone = isStandaloneDisplayMode();
+  const iosStandalone = standalone && isIosDevice();
+
+  if (standalone) {
+    root.setAttribute(ROOT_STANDALONE_PWA_ATTRIBUTE, 'true');
+  } else {
+    root.removeAttribute(ROOT_STANDALONE_PWA_ATTRIBUTE);
+  }
+
+  if (iosStandalone) {
+    root.setAttribute(ROOT_IOS_STANDALONE_PWA_ATTRIBUTE, 'true');
+  } else {
+    root.removeAttribute(ROOT_IOS_STANDALONE_PWA_ATTRIBUTE);
+  }
+}
+
+function resetRootPwaViewportAttributes(root) {
+  root.removeAttribute(ROOT_STANDALONE_PWA_ATTRIBUTE);
+  root.removeAttribute(ROOT_IOS_STANDALONE_PWA_ATTRIBUTE);
+}
 
 function setRootViewportVariables(root, state) {
   root.style.setProperty('--app-height', `${state.appHeight}px`);
@@ -32,11 +77,11 @@ function setRootViewportVariables(root, state) {
     '--composer-rail-bottom-padding',
     state.keyboardOpen
       ? '4px'
-      : 'calc(max(var(--safe-area-bottom), 6px) + var(--bottom-nav-total-height) + 6px)'
+      : 'calc(max(var(--app-safe-area-bottom), 6px) + var(--bottom-nav-total-height) + 6px)'
   );
   root.style.setProperty(
     '--composer-footer-bottom-padding',
-    state.keyboardOpen ? '6px' : 'calc(max(var(--safe-area-bottom), 8px) + 6px)'
+    state.keyboardOpen ? '6px' : 'calc(max(var(--app-safe-area-bottom), 8px) + 6px)'
   );
 
   if (state.keyboardOpen) {
@@ -62,11 +107,11 @@ function resetRootViewportVariables(root) {
   );
   root.style.setProperty(
     '--composer-rail-bottom-padding',
-    'calc(max(var(--safe-area-bottom), 6px) + var(--bottom-nav-total-height) + 6px)'
+    'calc(max(var(--app-safe-area-bottom), 6px) + var(--bottom-nav-total-height) + 6px)'
   );
   root.style.setProperty(
     '--composer-footer-bottom-padding',
-    'calc(max(var(--safe-area-bottom), 8px) + 6px)'
+    'calc(max(var(--app-safe-area-bottom), 8px) + 6px)'
   );
   root.removeAttribute(ROOT_KEYBOARD_OPEN_ATTRIBUTE);
 }
@@ -83,6 +128,7 @@ export default function useMobileViewportHardening() {
 
     const root = document.documentElement;
     const viewport = supportsVisualViewport() ? window.visualViewport : null;
+    setRootPwaViewportAttributes(root);
     let scrollTimeoutId = 0;
     let frameId = 0;
     let lastKeyboardOpen = false;
@@ -132,6 +178,7 @@ export default function useMobileViewportHardening() {
     updateViewportVariables();
 
     const handleViewportResize = () => {
+      setRootPwaViewportAttributes(root);
       scheduleViewportUpdate();
     };
 
@@ -168,6 +215,7 @@ export default function useMobileViewportHardening() {
       window.removeEventListener('orientationchange', handleViewportResize);
       document.removeEventListener('focusin', handleFocusIn);
       document.removeEventListener('focusout', handleFocusOut);
+      resetRootPwaViewportAttributes(root);
       resetRootViewportVariables(root);
     };
   }, []);

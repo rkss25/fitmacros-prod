@@ -113,3 +113,16 @@ Service-worker contract:
 - Script/module assets must never be answered with an HTML fallback by the service worker.
 - Cached/fetched JS, MJS, Worker, Wasm, and CSS assets must pass content-type checks before being served from the service-worker asset path.
 - Firebase/Auth/Firestore/Cloud Functions/Stripe/analytics/ads/Sentry endpoints remain network-only.
+
+## 2026-06-04 installed PWA safe-area viewport contract
+
+Installed PWA chrome must stay inside the workable viewport on phones with status bars, camera cutouts, and home indicators.
+
+Layout contract:
+
+- `src/styles/tokens.css` owns the shared safe-area tokens for authenticated app chrome.
+- Top chrome uses `--app-safe-area-top`, not raw one-off `env(safe-area-inset-top)` values in component CSS.
+- Bottom chrome uses `--bottom-nav-visual-bottom-inset`, which caps unstable iOS bottom inset values so the visible bottom nav does not float too high.
+- `src/lib/hooks/useMobileViewportHardening.js` marks the root with `data-ios-standalone-pwa="true"` when the installed iOS PWA shell is detected. This enables a conservative top/bottom fallback if WebKit reports missing or unstable safe-area values.
+- The bottom nav fixed shell remains anchored to `bottom: 0`, while the visible nav rail is aligned to the bottom of that shell and padded above the home-indicator area.
+- Do not solve PWA safe-area issues with screen-specific margins. Use the shared tokens and layout primitives so Today, History, Quick Log, Insights, and Meals remain synchronized.

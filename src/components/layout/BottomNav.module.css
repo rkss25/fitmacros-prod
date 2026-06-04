@@ -5,7 +5,10 @@
   right: 0;
   bottom: 0;
   height: var(--bottom-nav-total-height);
-  padding: 0 max(14px, var(--safe-area-right)) max(10px, var(--safe-area-bottom)) max(14px, var(--safe-area-left));
+  padding: 0 max(14px, var(--safe-area-right)) var(--bottom-nav-visual-bottom-inset) max(14px, var(--safe-area-left));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
   background: transparent;
   border-top: none;
   z-index: 40;
