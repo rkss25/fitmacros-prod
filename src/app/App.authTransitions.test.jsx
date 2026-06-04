@@ -237,14 +237,16 @@ function resetAllStores() {
     authLoginHandoffActive: false,
     authBootstrapProfile: null,
     authBootstrapWasCreated: false,
+    authBootstrapStatus: 'idle',
   });
   useProfileStore.setState({
     profile: null,
     profileLoading: false,
     profileSaving: false,
     profileError: '',
+    profileLoadStatus: 'idle',
   });
-  useTargetStore.setState({ activeTarget: null, targetLoading: false, targetSaving: false, targetError: '' });
+  useTargetStore.setState({ activeTarget: null, targetLoading: false, targetSaving: false, targetError: '', targetLoadStatus: 'idle' });
   useTemplateStore.setState({ templates: [], templatesLoading: false, templateSaving: false, templateDeleting: false, templateError: '' });
   useDailyLogStore.getState().clearDailyLog();
   useBillingStore.getState().resetBilling();
@@ -346,6 +348,26 @@ describe('App auth loading and onboarding routing', () => {
     });
 
     expect(await screen.findByText('App shell ready')).toBeInTheDocument();
+  });
+
+
+
+  it('renders the authenticated shell instead of staying on the startup loader when profile reads fail after auth', async () => {
+    const readError = Object.assign(new Error('Missing or insufficient permissions.'), {
+      code: 'permission-denied',
+    });
+
+    window.history.replaceState({}, '', '/today');
+    mockSession.user = loginUser;
+    mockSession.profile = null;
+    ensureUserProfileBootstrapMock.mockRejectedValue(readError);
+    getUserProfileMock.mockRejectedValue(readError);
+
+    render(React.createElement(App));
+
+    expect(await screen.findByText('App shell ready')).toBeInTheDocument();
+    expect(screen.queryByTestId('centered-loader')).not.toBeInTheDocument();
+    expect(screen.queryByText('Onboarding flow ready')).not.toBeInTheDocument();
   });
 
   it('uses the branded text-free loader during the real Google popup handoff', async () => {

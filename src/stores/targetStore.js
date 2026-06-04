@@ -45,6 +45,7 @@ export const useTargetStore = create((set) => ({
   targetLoading: false,
   targetSaving: false,
   targetError: '',
+  targetLoadStatus: 'idle',
 
   clearTargetError: () =>
     safeSetStoreState(
@@ -61,7 +62,7 @@ export const useTargetStore = create((set) => ({
 
     safeSetStoreState(
       set,
-      { targetLoading: true, targetError: '' },
+      { targetLoading: true, targetError: '', targetLoadStatus: 'loading' },
       {
         storeName: 'targetStore',
         actionName: 'load_active_target_start',
@@ -77,6 +78,7 @@ export const useTargetStore = create((set) => ({
           activeTarget,
           targetLoading: false,
           targetError: '',
+          targetLoadStatus: activeTarget ? 'loaded' : 'missing',
         },
         {
           storeName: 'targetStore',
@@ -102,10 +104,8 @@ export const useTargetStore = create((set) => ({
         set,
         {
           targetLoading: false,
-          targetError: getUserFacingNetworkMessage(
-            error,
-            'Unable to load your macro target right now.'
-          ),
+          targetError: '',
+          targetLoadStatus: 'failed',
         },
         {
           storeName: 'targetStore',
@@ -149,6 +149,7 @@ export const useTargetStore = create((set) => ({
           activeTarget: normalizedTarget,
           targetSaving: false,
           targetError: '',
+          targetLoadStatus: 'loaded',
         },
         {
           storeName: 'targetStore',
@@ -204,6 +205,7 @@ export const useTargetStore = create((set) => ({
         targetLoading: false,
         targetSaving: false,
         targetError: '',
+        targetLoadStatus: 'idle',
       },
       {
         storeName: 'targetStore',

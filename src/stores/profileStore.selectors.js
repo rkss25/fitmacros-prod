@@ -24,6 +24,10 @@ export function selectProfileError() {
   return useProfileStore.getState().profileError || '';
 }
 
+export function selectProfileLoadStatus() {
+  return useProfileStore.getState().profileLoadStatus || 'idle';
+}
+
 export function useProfileRecord() {
   return useProfileStore((state) => state.profile);
 }
@@ -50,6 +54,10 @@ export function useProfileSaving() {
 
 export function useProfileError() {
   return useProfileStore((state) => state.profileError || '');
+}
+
+export function useProfileLoadStatus() {
+  return useProfileStore((state) => state.profileLoadStatus || 'idle');
 }
 
 export function useLoadProfileAction() {

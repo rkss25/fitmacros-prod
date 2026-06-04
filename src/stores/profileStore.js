@@ -60,6 +60,7 @@ export const useProfileStore = create((set, get) => ({
   profileLoading: false,
   profileSaving: false,
   profileError: '',
+  profileLoadStatus: 'idle',
 
   clearProfileError: () =>
     safeSetStoreState(
@@ -76,7 +77,7 @@ export const useProfileStore = create((set, get) => ({
 
     safeSetStoreState(
       set,
-      { profileLoading: true, profileError: '' },
+      { profileLoading: true, profileError: '', profileLoadStatus: 'loading' },
       {
         storeName: 'profileStore',
         actionName: 'load_profile_start',
@@ -93,6 +94,7 @@ export const useProfileStore = create((set, get) => ({
           profile: resolvedProfile,
           profileLoading: false,
           profileError: '',
+          profileLoadStatus: profile ? 'loaded' : 'missing',
         },
         {
           storeName: 'profileStore',
@@ -116,10 +118,8 @@ export const useProfileStore = create((set, get) => ({
         set,
         {
           profileLoading: false,
-          profileError: getUserFacingNetworkMessage(
-            error,
-            'Unable to load your profile right now.'
-          ),
+          profileError: '',
+          profileLoadStatus: 'failed',
         },
         {
           storeName: 'profileStore',
@@ -153,6 +153,7 @@ export const useProfileStore = create((set, get) => ({
           profile: savedProfile,
           profileSaving: false,
           profileError: '',
+          profileLoadStatus: 'loaded',
         },
         {
           storeName: 'profileStore',
@@ -219,6 +220,7 @@ export const useProfileStore = create((set, get) => ({
         {
           profile: resolveProfileSnapshot(get().profile, savedProfile),
           profileError: '',
+          profileLoadStatus: 'loaded',
         },
         {
           storeName: 'profileStore',
@@ -284,6 +286,7 @@ export const useProfileStore = create((set, get) => ({
               profile: savedProfile,
               profileSaving: false,
               profileError: '',
+              profileLoadStatus: 'loaded',
             }
           : {
               profileSaving: false,
@@ -347,6 +350,7 @@ export const useProfileStore = create((set, get) => ({
         profileLoading: false,
         profileSaving: false,
         profileError: '',
+        profileLoadStatus: 'idle',
       },
       {
         storeName: 'profileStore',

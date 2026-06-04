@@ -13,6 +13,7 @@ import { recoveryReasonCodes } from '../runtime/recoveryReasonCodes';
 import { validateBootstrapPayload } from '../runtime/stateValidation';
 import { useUiStore } from '../../stores/uiStore';
 import { buildAutoLogTemplateStateSignature } from '../../domain/autoLog';
+import { getDataLayerReasonCode, isDataLayerError } from '../runtime/dataLayerErrors';
 
 export default function useAppBootstrap({
   authReady,
@@ -156,6 +157,21 @@ export default function useAppBootstrap({
         void templatesPromise;
       } catch (error) {
         if (!guard.isActive()) {
+          return;
+        }
+
+        if (isDataLayerError(error)) {
+          reportError(error, {
+            area: 'app',
+            action: 'bootstrap_data_degraded',
+            reasonCode: getDataLayerReasonCode(error),
+          });
+
+          markRecoveryResolved({
+            reasonCode: recoveryReasonCodes.recoveryRetryRequested,
+            source: 'app_bootstrap_data_degraded',
+            authenticated: true,
+          });
           return;
         }
 

@@ -22,6 +22,10 @@ export function selectTargetError() {
   return useTargetStore.getState().targetError || '';
 }
 
+export function selectTargetLoadStatus() {
+  return useTargetStore.getState().targetLoadStatus || 'idle';
+}
+
 export function selectEngineTargetState(profile = null) {
   return buildSelectedEngineTargetState(profile, selectActiveTarget());
 }
@@ -49,6 +53,10 @@ export function useTargetSaving() {
 
 export function useTargetError() {
   return useTargetStore((state) => state.targetError || '');
+}
+
+export function useTargetLoadStatus() {
+  return useTargetStore((state) => state.targetLoadStatus || 'idle');
 }
 
 export function useLoadActiveTargetAction() {

@@ -26,6 +26,7 @@ export const useAuthStore = create((set, get) => ({
   authLoginHandoffActive: false,
   authBootstrapProfile: null,
   authBootstrapWasCreated: false,
+  authBootstrapStatus: 'idle',
 
   clearAuthError: () =>
     safeSetStoreState(
@@ -78,6 +79,7 @@ export const useAuthStore = create((set, get) => ({
                 get().authLoginHandoffActive || isPopupLoginHandoff,
               authBootstrapProfile: null,
               authBootstrapWasCreated: false,
+              authBootstrapStatus: 'loading',
             },
             {
               storeName: 'authStore',
@@ -110,6 +112,7 @@ export const useAuthStore = create((set, get) => ({
               googleLoginInProgress: false,
               authBootstrapProfile: profile || null,
               authBootstrapWasCreated: Boolean(wasCreated),
+              authBootstrapStatus: 'loaded',
             },
             {
               storeName: 'authStore',
@@ -134,6 +137,7 @@ export const useAuthStore = create((set, get) => ({
               authLoginHandoffActive: false,
               authBootstrapProfile: null,
               authBootstrapWasCreated: false,
+              authBootstrapStatus: 'idle',
             },
             {
               storeName: 'authStore',
@@ -166,6 +170,7 @@ export const useAuthStore = create((set, get) => ({
             authLoginHandoffActive: false,
             authBootstrapProfile: null,
             authBootstrapWasCreated: false,
+            authBootstrapStatus: user ? 'failed' : 'idle',
           },
           {
             storeName: 'authStore',
@@ -291,6 +296,7 @@ export const useAuthStore = create((set, get) => ({
         authLoginHandoffActive: false,
         authBootstrapProfile: null,
         authBootstrapWasCreated: false,
+        authBootstrapStatus: 'idle',
       },
       {
         storeName: 'authStore',
@@ -387,6 +393,7 @@ export const useAuthStore = create((set, get) => ({
           authLoginHandoffActive: false,
           authBootstrapProfile: null,
           authBootstrapWasCreated: false,
+          authBootstrapStatus: 'idle',
         },
         {
           storeName: 'authStore',

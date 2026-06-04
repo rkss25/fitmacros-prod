@@ -1,3 +1,22 @@
+## RUNTIME-45 — data-layer-safe startup recovery
+**Date:** 2026-06-04
+**Type:** runtime recovery hardening / startup gating refinement
+
+### Changed
+- Added an explicit data-layer error classifier for Firestore/network/permission/offline failures so startup reads can degrade locally without entering App Recovery.
+- Changed app bootstrap so Firestore-style bootstrap failures are logged internally and resolved as degraded data state instead of creating a blocking runtime issue.
+- Added profile and target read-status fields so failed passive startup reads are distinguishable from still-loading reads.
+- Added auth bootstrap status tracking so failed profile bootstrap after Firebase Auth no longer traps the app on the full-screen startup loader.
+- Updated app startup gating so a degraded profile read renders the authenticated shell instead of redirecting to onboarding or showing App Recovery.
+- Added focused tests proving Firestore bootstrap failures do not create blocking runtime issues and that profile read failures after auth do not leave the app stuck on the startup loader.
+
+### Why
+- The audit found that Firebase/data-layer failures could still create full-screen loading or recovery-style instability even when there was no deployment update. Runtime recovery must stay reserved for actual boot/render failures, while Firestore read failures should be handled as degraded data state and logged internally.
+
+### Scope
+- Runtime startup classification, auth/profile/target read-status state, app startup gating, tests, and documentation only.
+- No Firebase rules, passive-read UX cleanup, onboarding write contract, simulator math, billing, ads, analytics, shared top/bottom nav layout, or food macro calculation logic changed.
+
 ## PASSIVE-44 — passive read UI cleanup
 **Date:** 2026-06-04
 **Type:** passive-read UX hardening / data-load fallback refinement

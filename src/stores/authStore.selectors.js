@@ -28,6 +28,10 @@ export function selectAuthBootstrapWasCreated() {
   return Boolean(useAuthStore.getState().authBootstrapWasCreated);
 }
 
+export function selectAuthBootstrapStatus() {
+  return useAuthStore.getState().authBootstrapStatus || 'idle';
+}
+
 export function useAuthUser() {
   return useAuthStore((state) => state.user || null);
 }
@@ -54,6 +58,10 @@ export function useAuthBootstrapProfile() {
 
 export function useAuthBootstrapWasCreated() {
   return useAuthStore((state) => Boolean(state.authBootstrapWasCreated));
+}
+
+export function useAuthBootstrapStatus() {
+  return useAuthStore((state) => state.authBootstrapStatus || 'idle');
 }
 
 export function useInitAuthAction() {

@@ -11,6 +11,7 @@ import ConsentBanner from '../components/consent/ConsentBanner';
 import {
   useAuthBootstrapProfile,
   useAuthBootstrapWasCreated,
+  useAuthBootstrapStatus,
   useAuthError,
   useAuthLoading,
   useAuthLoginHandoffActive,
@@ -25,6 +26,7 @@ import {
   useClearProfileAction,
   useIsOnboardingComplete,
   useLoadProfileAction,
+  useProfileLoadStatus,
   useProfileRecord,
   useSetProfileLocalAction,
 } from '../stores/profileStore.selectors';
@@ -115,6 +117,7 @@ export default function App() {
   const authLoginHandoffActive = useAuthLoginHandoffActive();
   const authBootstrapProfile = useAuthBootstrapProfile();
   const authBootstrapWasCreated = useAuthBootstrapWasCreated();
+  const authBootstrapStatus = useAuthBootstrapStatus();
   const clearAuthLoginHandoff = useClearAuthLoginHandoffAction();
   const initAuth = useInitAuthAction();
   const loginWithGoogle = useLoginWithGoogleAction();
@@ -123,6 +126,7 @@ export default function App() {
 
   // ── Profile ──
   const profile = useProfileRecord();
+  const profileLoadStatus = useProfileLoadStatus();
   const loadProfile = useLoadProfileAction();
   const clearProfile = useClearProfileAction();
   const setProfileLocal = useSetProfileLocalAction();
@@ -181,12 +185,19 @@ export default function App() {
     profile: confirmedProfile,
     wasCreated: authBootstrapWasCreated,
   });
+  const profileReadDegraded = Boolean(
+    userId &&
+      onboardingStatus === ONBOARDING_STATUS.unknown &&
+      (profileLoadStatus === 'failed' || authBootstrapStatus === 'failed')
+  );
   const profileKnown = Boolean(
-    userId && onboardingStatus !== ONBOARDING_STATUS.unknown
+    userId &&
+      (onboardingStatus !== ONBOARDING_STATUS.unknown || profileReadDegraded)
   );
   const resolvedIsOnboardingComplete = profileKnown
     ? onboardingStatus === ONBOARDING_STATUS.complete ||
-      Boolean(isOnboardingComplete && confirmedProfile?.onboardingCompleted)
+      Boolean(isOnboardingComplete && confirmedProfile?.onboardingCompleted) ||
+      profileReadDegraded
     : false;
   const resolvedIsOnboardingIncomplete = Boolean(
     profileKnown && onboardingStatus === ONBOARDING_STATUS.incomplete
