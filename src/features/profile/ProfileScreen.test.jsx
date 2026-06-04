@@ -19,4 +19,14 @@ describe('ProfileScreen guidance surface', () => {
     expect(sourceText).not.toContain('EngineGuidanceSection');
     expect(sourceText).not.toContain('useCoreEngineInsights');
   });
+
+  it('keeps failed onboarding baseline reads self-healing without a full refresh', () => {
+    const sourceText = fs.readFileSync(profileScreenPath, 'utf8');
+
+    expect(sourceText).toContain('ONBOARDING_RECORD_RECOVERY_RETRY_DELAYS_MS');
+    expect(sourceText).toContain('onboardingRecordRetryToken');
+    expect(sourceText).toContain('window.addEventListener(\'online\', requestImmediateRetry)');
+    expect(sourceText).toContain('document.addEventListener(\'visibilitychange\', handleVisibilityChange)');
+    expect(sourceText).toContain('ONBOARDING_RECORD_READ_STATUS.FAILED');
+  });
 });

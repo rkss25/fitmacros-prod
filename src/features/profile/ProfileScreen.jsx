@@ -65,6 +65,8 @@ import { getInitialOnboardingRecordResult } from '../../lib/firebase/onboardingR
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './ProfileScreen.module.css';
 
+const ONBOARDING_RECORD_RECOVERY_RETRY_DELAYS_MS = [2000, 5000, 15000, 30000];
+
 export default function ProfileScreen({ mode = 'update' }) {
   const isOnboarding = mode === 'onboarding';
 
@@ -92,10 +94,12 @@ export default function ProfileScreen({ mode = 'update' }) {
     ONBOARDING_RECORD_READ_STATUS.MISSING
   );
   const [onboardingRecordLoading, setOnboardingRecordLoading] = useState(false);
+  const [onboardingRecordRetryToken, setOnboardingRecordRetryToken] = useState(0);
   const [profilePhotoSrc, setProfilePhotoSrc] = useState('');
   const [profilePhotoUploading, setProfilePhotoUploading] = useState(false);
   const [activeComposer, setActiveComposer] = useState('');
   const localPhotoPreviewRef = useRef('');
+  const onboardingRecordRetryAttemptRef = useRef(0);
 
   // Engine insights are read-only — they do not feed into persistence.
 
@@ -142,6 +146,10 @@ export default function ProfileScreen({ mode = 'update' }) {
         if (!cancelled) {
           setOnboardingRecord(result.record || null);
           setOnboardingRecordStatus(result.status);
+
+          if (result.status !== ONBOARDING_RECORD_READ_STATUS.FAILED) {
+            onboardingRecordRetryAttemptRef.current = 0;
+          }
         }
       })
       .catch(() => {
@@ -159,7 +167,61 @@ export default function ProfileScreen({ mode = 'update' }) {
     return () => {
       cancelled = true;
     };
-  }, [isOnboarding, user?.uid]);
+  }, [isOnboarding, onboardingRecordRetryToken, user?.uid]);
+
+  useEffect(() => {
+    if (
+      isOnboarding ||
+      !user?.uid ||
+      onboardingRecordStatus !== ONBOARDING_RECORD_READ_STATUS.FAILED
+    ) {
+      return undefined;
+    }
+
+    const attemptIndex = Math.min(
+      onboardingRecordRetryAttemptRef.current,
+      ONBOARDING_RECORD_RECOVERY_RETRY_DELAYS_MS.length - 1
+    );
+    const timeoutId = window.setTimeout(() => {
+      onboardingRecordRetryAttemptRef.current += 1;
+      setOnboardingRecordRetryToken((value) => value + 1);
+    }, ONBOARDING_RECORD_RECOVERY_RETRY_DELAYS_MS[attemptIndex]);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [isOnboarding, onboardingRecordStatus, user?.uid]);
+
+  useEffect(() => {
+    if (isOnboarding || !user?.uid || typeof window === 'undefined') {
+      return undefined;
+    }
+
+    const requestImmediateRetry = () => {
+      if (onboardingRecordStatus === ONBOARDING_RECORD_READ_STATUS.FAILED) {
+        setOnboardingRecordRetryToken((value) => value + 1);
+      }
+    };
+    const handleVisibilityChange = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        requestImmediateRetry();
+      }
+    };
+
+    window.addEventListener('online', requestImmediateRetry);
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
+
+    return () => {
+      window.removeEventListener('online', requestImmediateRetry);
+
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
+    };
+  }, [isOnboarding, onboardingRecordStatus, user?.uid]);
 
 
   useEffect(() => {

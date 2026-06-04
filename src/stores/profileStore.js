@@ -72,7 +72,7 @@ export const useProfileStore = create((set, get) => ({
       }
     ),
 
-  loadProfile: async (uid) => {
+  loadProfile: async (uid, options = {}) => {
     if (!uid) return null;
 
     safeSetStoreState(
@@ -126,6 +126,10 @@ export const useProfileStore = create((set, get) => ({
           actionName: 'load_profile_failure',
         }
       );
+
+      if (options?.throwOnError) {
+        throw error;
+      }
 
       return null;
     }

@@ -1,3 +1,41 @@
+## FIRESTORE-47 — user-triggered write recovery hardening
+**Date:** 2026-06-04
+**Type:** Firebase write recovery hardening / Quick Log blocker fix
+
+### Changed
+- Added a recovery hook to resilient Firestore writes so recoverable write failures can force authenticated Firebase session recovery before retrying.
+- Treated transient Firestore write failures such as unavailable, unauthenticated, permission-denied, failed-precondition, aborted, internal, and unknown as recoverable for retry purposes, while keeping invalid payload/rule-shape failures non-retryable.
+- Connected Quick Log/manual daily-log writes to `recoverAuthenticatedFirebaseSession(uid)` so a temporary Firestore/auth/network session issue can self-heal during the same user-triggered log action.
+- Made manual daily-log transaction retries idempotent for the generated entry document id by checking whether the entry already exists before incrementing the day summary.
+- Added focused tests proving write recovery runs before retrying recoverable Firestore failures and does not retry non-recoverable validation failures.
+
+### Why
+- User QA still showed a blocking `Log failed` toast on Quick Log after the read/startup recovery pass. Startup reads could self-heal, but user-triggered Firestore writes still did not force session recovery before retrying. A temporary Firestore session failure should not require a full refresh before logging food works again.
+
+### Scope
+- Resilient Firestore write retry behavior and manual daily-log write transactions only.
+- No Firebase rules, onboarding contract, passive-read UI, simulator math, billing, ads, analytics, shared top/bottom nav layout, or food macro calculations changed.
+
+## FIRESTORE-46 — Firestore session self-healing recovery
+**Date:** 2026-06-04
+**Type:** Firebase session recovery hardening / degraded-read retry refinement
+
+### Changed
+- Changed authenticated Firebase session warmup so successful warmup TTL is recorded only after token warmup and `enableNetwork(db)` succeed.
+- Added a short retry window for failed warmups instead of poisoning the normal 10-minute warmup TTL after a failed attempt.
+- Updated session data warmup so core/route warmup timestamps are written only after the warmup queue succeeds.
+- Added forced Firestore session recovery for degraded bootstrap retries and lifecycle recovery on online/visible events when a degraded bootstrap retry is pending.
+- Updated bootstrap reads to use explicit throw-on-error mode so failed profile/target/day reads can schedule quiet recovery instead of settling permanently as degraded state.
+- Added Profile onboarding baseline self-retry after failed reads, including scheduled retry and online/visibility retry, so a temporary Firestore read failure can resolve without a full page refresh.
+- Added targeted tests for warmup TTL behavior, bootstrap recovery retry, and onboarding baseline read self-retry.
+
+### Why
+- User QA showed Profile could temporarily show “Baseline — Unavailable right now” after login, then load correctly only after a full browser refresh. The app was preventing fatal recovery, but it was not actively healing a failed Firestore session/read lifecycle. A failed warmup could also suppress later warmup attempts for the full TTL window.
+
+### Scope
+- Firestore session warmup, app bootstrap degraded-read retry, profile onboarding baseline retry, tests, and documentation only.
+- No Firebase rules, simulator math, billing, ads, analytics, shared top/bottom nav layout, food macro calculations, or product UI redesign changed.
+
 ## RUNTIME-45 — data-layer-safe startup recovery
 **Date:** 2026-06-04
 **Type:** runtime recovery hardening / startup gating refinement

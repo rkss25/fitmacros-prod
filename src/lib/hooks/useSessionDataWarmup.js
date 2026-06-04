@@ -112,12 +112,19 @@ async function warmFirebaseSession(uid) {
 
 async function runWarmupStep(step, metadata) {
   try {
-    await step();
+    const result = await step();
+
+    if (result?.error) {
+      return false;
+    }
+
+    return true;
   } catch (error) {
     reportError(error, {
       area: 'session_warmup',
       ...metadata,
     });
+    return false;
   }
 }
 
@@ -219,14 +226,20 @@ function runWarmupQueue(uid, scope, steps) {
     return;
   }
 
-  writeSessionTimestamp(uid, scope);
-
-  steps.reduce((chain, step) => {
-    return chain.then(() => runWarmupStep(step.run, {
+  steps.reduce(async (chain, step) => {
+    const previousSucceeded = await chain;
+    const stepSucceeded = await runWarmupStep(step.run, {
       action: step.name,
       scope,
-    }));
-  }, Promise.resolve());
+    });
+
+    return previousSucceeded && stepSucceeded;
+  }, Promise.resolve(true))
+    .then((allSucceeded) => {
+      if (allSucceeded) {
+        writeSessionTimestamp(uid, scope);
+      }
+    });
 }
 
 export default function useSessionDataWarmup({

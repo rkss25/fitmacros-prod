@@ -25,6 +25,7 @@ import {
   normalizeDailyLogSummaryForRead,
 } from '../schemaCompatibility';
 import { db } from '../client';
+import { recoverAuthenticatedFirebaseSession } from '../sessionWarmupRepo';
 import { buildAutoLogEntryWritePayload } from './dailyLogAutoLog';
 import {
   buildLoggedEntryResult,
@@ -77,7 +78,9 @@ export async function logEntryFromTemplate(
       dayId: safeDayId,
       source: options?.source || 'manual',
       templateId: template?.id || null,
+      uid,
     },
+    recover: () => recoverAuthenticatedFirebaseSession(uid),
     action: async () => {
       if (cachedSummary?.dayId === safeDayId) {
         const nextTotals = mergeDayTotals(
@@ -112,12 +115,18 @@ export async function logEntryFromTemplate(
 
       await runTransaction(db, async (transaction) => {
         const daySnap = await transaction.get(dayRef);
+        const existingEntrySnap = await transaction.get(entryRef);
         const currentSummary = daySnap.exists()
           ? normalizeDailyLogSummaryForRead({
               id: daySnap.id,
               ...daySnap.data(),
             })
           : buildDaySummary(safeDayId);
+
+        if (existingEntrySnap.exists()) {
+          nextSummary = currentSummary;
+          return;
+        }
 
         const { nextTotals, nextEntryCount, nextSummaryPayload } =
           buildNextSummaryPayload(
@@ -187,16 +196,24 @@ export async function logCustomDayEntry(
       dayId: safeDayId,
       entryName: createdEntry.templateName || 'Meal',
       source: createdEntry.source || 'manual',
+      uid,
     },
+    recover: () => recoverAuthenticatedFirebaseSession(uid),
     action: () =>
       runTransaction(db, async (transaction) => {
         const daySnap = await transaction.get(dayRef);
+        const existingEntrySnap = await transaction.get(entryRef);
         const currentSummary = daySnap.exists()
           ? normalizeDailyLogSummaryForRead({
               id: daySnap.id,
               ...daySnap.data(),
             })
           : buildDaySummary(safeDayId);
+
+        if (existingEntrySnap.exists()) {
+          nextSummary = currentSummary;
+          return;
+        }
 
         const { nextTotals, nextEntryCount, nextSummaryPayload } =
           buildNextSummaryPayload(

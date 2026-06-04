@@ -171,6 +171,10 @@ export function createDailyLogReadActions({ set, get, deps }) {
         }
       );
 
+      if (options?.throwOnError) {
+        throw error;
+      }
+
       return cachedSummary || null;
     }
   },
@@ -296,6 +300,10 @@ export function createDailyLogReadActions({ set, get, deps }) {
 
       if (dayId === get().selectedDayId && Array.isArray(get().dayEntries)) {
         return get().dayEntries;
+      }
+
+      if (options?.throwOnError) {
+        throw error;
       }
 
       return get().historyEntriesByDay[dayId] || [];

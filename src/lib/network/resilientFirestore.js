@@ -1,5 +1,6 @@
 import { logInfo, logWarn } from '../observability/logger';
 import { trackPerformanceEvent } from '../observability/performanceMetrics';
+import { isDataLayerError } from '../runtime/dataLayerErrors';
 import { buildNetworkFailure } from './networkErrors';
 import { isOnline, waitForOnline } from './networkStatus';
 import { guardWrite } from './writeThrottle';
@@ -22,11 +23,66 @@ function buildRequestKey(operationName, dedupeKeyParts) {
   return `${operationName || 'write'}::${JSON.stringify(dedupeKeyParts || [])}`;
 }
 
+function getRecoverableWriteErrorCode(error) {
+  return String(error?.code || '')
+    .replace(/^firestore\//, '')
+    .trim()
+    .toLowerCase();
+}
+
+function isRecoverableWriteError(error) {
+  if (error?.isNetworkError || error?.isOfflineError) {
+    return true;
+  }
+
+  const code = getRecoverableWriteErrorCode(error);
+  if (
+    [
+      'aborted',
+      'cancelled',
+      'deadline-exceeded',
+      'failed-precondition',
+      'internal',
+      'permission-denied',
+      'resource-exhausted',
+      'unauthenticated',
+      'unavailable',
+      'unknown',
+    ].includes(code)
+  ) {
+    return true;
+  }
+
+  return (
+    isDataLayerError(error) &&
+    !['already-exists', 'invalid-argument', 'not-found', 'out-of-range'].includes(code)
+  );
+}
+
+async function runRecoveryHook(recover, operationName, attempt, error) {
+  if (typeof recover !== 'function') {
+    return;
+  }
+
+  try {
+    await recover({ operationName, attempt, error });
+  } catch (recoveryError) {
+    logWarn('Firestore write recovery hook failed before retry.', {
+      area: 'network',
+      action: 'recover_write_session_failed',
+      operationName,
+      attempt,
+      errorCode: recoveryError?.code || '',
+    });
+  }
+}
+
 async function executeResilientAction({
   operationName,
   action,
   maxRetries,
   retryDelayMs,
+  recover,
 }) {
   let attempt = 0;
 
@@ -53,15 +109,17 @@ async function executeResilientAction({
     } catch (error) {
       const normalizedError = buildNetworkFailure(error);
       const shouldRetry =
-        normalizedError.isNetworkError && attempt < maxRetries;
+        isRecoverableWriteError(normalizedError) && attempt < maxRetries;
 
       if (!shouldRetry) {
         throw normalizedError;
       }
 
+      await runRecoveryHook(recover, operationName, attempt, normalizedError);
+
       const retryDelay = buildRetryDelay(attempt, retryDelayMs);
 
-      logWarn('Retrying resilient Firestore write after network failure.', {
+      logWarn('Retrying resilient Firestore write after recoverable data-layer failure.', {
         area: 'network',
         action: 'retry_write',
         operationName,
@@ -86,6 +144,7 @@ export async function runResilientWrite({
   maxRetries = DEFAULT_MAX_RETRIES,
   retryDelayMs = DEFAULT_RETRY_DELAY_MS,
   observabilityContext = {},
+  recover = null,
 }) {
   if (typeof action !== 'function') {
     throw new Error('runResilientWrite requires an action function.');
@@ -115,6 +174,7 @@ export async function runResilientWrite({
     action,
     maxRetries,
     retryDelayMs,
+    recover,
   });
 
   inFlightWrites.set(requestKey, pendingRequest);

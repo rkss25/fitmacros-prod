@@ -17,6 +17,10 @@ vi.mock('../observability/errorReporter', () => ({ reportError: vi.fn() }));
 vi.mock('../runtime/recovery', () => ({ buildRecoveryIssue: vi.fn((payload) => payload), markRecoveryResolved: vi.fn() }));
 vi.mock('../runtime/recoveryReasonCodes', () => ({ recoveryReasonCodes: { recoveryRetryRequested: 'recoveryRetryRequested', bootstrapPayloadInvalid: 'bootstrapPayloadInvalid', unrecoverableStartupError: 'unrecoverableStartupError' } }));
 vi.mock('../runtime/stateValidation', () => ({ validateBootstrapPayload: vi.fn(() => ({ valid: true })) }));
+const { recoverAuthenticatedFirebaseSessionMock } = vi.hoisted(() => ({
+  recoverAuthenticatedFirebaseSessionMock: vi.fn(() => Promise.resolve({ recovered: true })),
+}));
+vi.mock('../firebase/sessionWarmupRepo', () => ({ recoverAuthenticatedFirebaseSession: recoverAuthenticatedFirebaseSessionMock }));
 const hydrateFromPreferencesMock = vi.fn();
 vi.mock('../../stores/uiStore', () => ({ useUiStore: { getState: () => ({ hydrateFromPreferences: hydrateFromPreferencesMock }) } }));
 const setBlockingRuntimeIssueMock = vi.fn();
@@ -28,7 +32,11 @@ function buildProps(overrides = {}) {
 }
 
 describe('useAppBootstrap', () => {
-  beforeEach(() => { vi.clearAllMocks(); });
+  beforeEach(() => {
+    vi.useRealTimers();
+    vi.clearAllMocks();
+    recoverAuthenticatedFirebaseSessionMock.mockResolvedValue({ recovered: true });
+  });
   it('does not reconcile auto logs while onboarding is incomplete', async () => {
     const props = buildProps({ isOnboardingComplete: false, profile: { onboardingCompleted: false, autoLog: {} } });
     renderHook((nextProps) => useAppBootstrap(nextProps), { initialProps: props });
@@ -56,6 +64,23 @@ describe('useAppBootstrap', () => {
     rerender({ ...props, templates: expandedTemplates, autoLogReconciling: false });
     await waitFor(() => { expect(props.reconcileAutoLogs).toHaveBeenCalledTimes(3); });
     expect(props.reconcileAutoLogs.mock.calls[2][1]).toMatchObject({ templates: expandedTemplates, isPremium: true, effectiveHistoryDays: 14 });
+  });
+
+  it('quietly retries bootstrap data after a recoverable Firestore startup failure', async () => {
+    const dataLayerError = Object.assign(new Error('client is offline'), { code: 'unavailable' });
+    const loadProfile = vi.fn()
+      .mockRejectedValueOnce(dataLayerError)
+      .mockResolvedValue({ onboardingCompleted: true, preferences: null });
+    const props = buildProps({ loadProfile });
+
+    renderHook((nextProps) => useAppBootstrap(nextProps), { initialProps: props });
+
+    await waitFor(() => { expect(loadProfile).toHaveBeenCalledTimes(1); });
+    expect(setBlockingRuntimeIssueMock).not.toHaveBeenCalled();
+
+    await waitFor(() => { expect(loadProfile).toHaveBeenCalledTimes(2); }, { timeout: 2500 });
+    expect(recoverAuthenticatedFirebaseSessionMock).toHaveBeenCalledWith('user_123');
+    expect(setBlockingRuntimeIssueMock).not.toHaveBeenCalled();
   });
   it('does not create a blocking runtime issue when bootstrap data throws a Firestore data-layer error', async () => {
     const dataLayerError = Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });

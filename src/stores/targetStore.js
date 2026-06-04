@@ -57,7 +57,7 @@ export const useTargetStore = create((set) => ({
       }
     ),
 
-  loadActiveTarget: async (uid) => {
+  loadActiveTarget: async (uid, options = {}) => {
     if (!uid) return null;
 
     safeSetStoreState(
@@ -112,6 +112,10 @@ export const useTargetStore = create((set) => ({
           actionName: 'load_active_target_failure',
         }
       );
+
+      if (options?.throwOnError) {
+        throw error;
+      }
 
       return null;
     }
