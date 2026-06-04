@@ -42,8 +42,8 @@ export default function NetworkStatusBanner() {
     banners.push({
       id: 'pwa-update',
       tone: 'neutral',
-      title: 'Update ready',
-      message: 'A newer fitmacros version is ready. Reload when you are not logging or editing.',
+      title: 'fitmacros was updated',
+      message: 'Reload to continue with the latest version when you are not logging or editing.',
       actionLabel: 'Reload',
       onAction: applyPwaUpdate,
       dismissible: false,

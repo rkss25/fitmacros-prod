@@ -1,6 +1,11 @@
 import React from 'react';
 import AppCrashScreen from './AppCrashScreen';
 import { reportError } from '../../lib/observability/errorReporter';
+import {
+  handleDeploymentUpdateError,
+  isDeploymentUpdateError,
+} from '../../lib/runtime/deploymentUpdateRecovery';
+import { recoveryReasonCodes } from '../../lib/runtime/recoveryReasonCodes';
 
 function areResetKeysDifferent(prevKeys = [], nextKeys = []) {
   if (prevKeys.length !== nextKeys.length) {
@@ -16,12 +21,19 @@ function areResetKeysDifferent(prevKeys = [], nextKeys = []) {
   return false;
 }
 
+function reloadPage() {
+  if (typeof window !== 'undefined') {
+    window.location.reload();
+  }
+}
+
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
       hasError: false,
       error: null,
+      deploymentUpdateIssue: null,
     };
 
     this.handleRetry = this.handleRetry.bind(this);
@@ -35,6 +47,31 @@ export default class ErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, errorInfo) {
+    const deploymentUpdateResult = handleDeploymentUpdateError(error, {
+      source: `${this.props.boundaryName || 'unknown'}_error_boundary`,
+    });
+
+    if (deploymentUpdateResult.handled) {
+      reportError(error, {
+        area: this.props.scope === 'screen' ? 'screen_render' : 'render',
+        action: deploymentUpdateResult.reloading
+          ? 'error_boundary_deployment_update_safe_reload'
+          : 'error_boundary_deployment_update_reload_prompt',
+        boundaryName: this.props.boundaryName || 'unknown',
+        componentStack: errorInfo?.componentStack || '',
+        reasonCode: recoveryReasonCodes.deploymentUpdateMismatch,
+        attempts: deploymentUpdateResult.attempts,
+      });
+
+      if (deploymentUpdateResult.issue) {
+        this.setState({
+          deploymentUpdateIssue: deploymentUpdateResult.issue,
+        });
+      }
+
+      return;
+    }
+
     reportError(error, {
       area: this.props.scope === 'screen' ? 'screen_render' : 'render',
       action: 'error_boundary',
@@ -58,6 +95,7 @@ export default class ErrorBoundary extends React.Component {
       this.setState({
         hasError: false,
         error: null,
+        deploymentUpdateIssue: null,
       });
     }
   }
@@ -66,6 +104,7 @@ export default class ErrorBoundary extends React.Component {
     this.setState({
       hasError: false,
       error: null,
+      deploymentUpdateIssue: null,
     });
 
     if (typeof this.props.onRetry === 'function') {
@@ -74,6 +113,25 @@ export default class ErrorBoundary extends React.Component {
   }
 
   render() {
+    if (this.state.hasError && isDeploymentUpdateError(this.state.error)) {
+      const deploymentUpdateIssue = this.state.deploymentUpdateIssue;
+
+      return (
+        <AppCrashScreen
+          scope={this.props.scope || 'app'}
+          eyebrow="Update needed"
+          title={deploymentUpdateIssue?.title || 'fitmacros was updated'}
+          description={
+            deploymentUpdateIssue?.description ||
+            'Reload fitmacros to continue with the latest version. Your saved data is safe.'
+          }
+          supportingText="This usually happens when a deployment finishes while the app is already open. Reloading reconnects this tab to the current app files."
+          onRetry={reloadPage}
+          primaryActionLabel="Reload fitmacros"
+        />
+      );
+    }
+
     if (this.state.hasError) {
       return (
         <AppCrashScreen

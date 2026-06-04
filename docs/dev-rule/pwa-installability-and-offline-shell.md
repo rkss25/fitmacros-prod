@@ -92,3 +92,24 @@ This fails if the manifest, platform metadata, icons, service worker, offline fa
 - Auth, Firebase, Stripe, analytics, ads, Sentry, Cloud Functions, and Firebase helper paths remain network-only. Do not expand caching to authenticated data without a dedicated offline sync design.
 - `AppShell` route/chunk preloading is connection-aware. Heavy routes such as Insights and Projection are skipped or deferred on `saveData`, `slow-2g`, `2g`, and `3g` connections.
 - `npm run pwa:validate` now runs both static asset validation and runtime contract validation through `scripts/validate-pwa-runtime.mjs`.
+
+
+## 2026-06-04 runtime deployment recovery contract
+
+This issue is website-wide, not PWA-only. The installed PWA can expose it through an old app shell and new chunks, but the normal website can also hit it when a deployment finishes while a tab is already open.
+
+Runtime contract:
+
+- Stale chunk, dynamic import, module-script, JS/Wasm MIME, and CSS/JS preload failures are deployment-update mismatches.
+- Deployment-update mismatches may reload once automatically per tab/session window.
+- If the mismatch repeats after that safe reload, fitmacros shows calm reload copy: `fitmacros was updated` / `Reload fitmacros`.
+- Deployment-update mismatches must not increment fatal recovery counters and must not clear local/server-backed user data.
+- Fatal App Recovery remains reserved for non-update runtime corruption or startup failures.
+- Successful app bootstrap resets both fatal recovery tracking and deployment-update retry tracking.
+
+Service-worker contract:
+
+- Navigation requests can use the offline/app-shell fallback strategy.
+- Script/module assets must never be answered with an HTML fallback by the service worker.
+- Cached/fetched JS, MJS, Worker, Wasm, and CSS assets must pass content-type checks before being served from the service-worker asset path.
+- Firebase/Auth/Firestore/Cloud Functions/Stripe/analytics/ads/Sentry endpoints remain network-only.

@@ -22,6 +22,9 @@ const [swSource, registerSource, updateSource, installSource, appShellSource, mo
 ]);
 
 assert(swSource.includes("type: 'SKIP_WAITING'") || swSource.includes('type === \'SKIP_WAITING\''), 'Service worker must support explicit SKIP_WAITING update activation.');
+assert(swSource.includes('hasExpectedAssetContentType'), 'Service worker must validate cached asset content types before serving them.');
+assert(swSource.includes('Response.error()'), 'Service worker must fail script-like HTML fallbacks instead of serving HTML as JS.');
+assert(swSource.includes('isScriptLikeRequest'), 'Service worker must explicitly guard script/module asset requests.');
 assert(swSource.includes('/__/auth'), 'Service worker must keep Firebase auth helper paths network-only.');
 assert(swSource.includes('firestore.googleapis.com'), 'Service worker must keep Firestore network-only.');
 assert(swSource.includes('identitytoolkit.googleapis.com'), 'Service worker must keep Firebase Auth network-only.');

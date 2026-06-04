@@ -14,6 +14,7 @@ import {
   markRecoveryRetryRequested,
 } from './lib/runtime/recovery';
 import { recoveryReasonCodes } from './lib/runtime/recoveryReasonCodes';
+import { handleDeploymentUpdateError } from './lib/runtime/deploymentUpdateRecovery';
 import { useRuntimeStore } from './stores/runtimeStore';
 import { registerFitmacrosServiceWorker } from './lib/pwa/registerServiceWorker';
 
@@ -69,6 +70,28 @@ async function bootstrapApplication() {
       document.documentElement.setAttribute('data-app-ready', 'true');
     }
   } catch (error) {
+    const deploymentUpdateResult = handleDeploymentUpdateError(error, {
+      source: 'startup_import_failure',
+    });
+
+    if (deploymentUpdateResult.handled) {
+      reportError(error, {
+        area: 'app',
+        action: deploymentUpdateResult.reloading
+          ? 'startup_deployment_update_safe_reload'
+          : 'startup_deployment_update_reload_prompt',
+        reasonCode: recoveryReasonCodes.deploymentUpdateMismatch,
+        attempts: deploymentUpdateResult.attempts,
+      });
+
+      if (deploymentUpdateResult.issue) {
+        useRuntimeStore.getState().setBlockingRuntimeIssue(deploymentUpdateResult.issue);
+        renderStartupFallback(deploymentUpdateResult.issue);
+      }
+
+      return;
+    }
+
     reportError(error, {
       area: 'app',
       action: 'startup_import_failure',

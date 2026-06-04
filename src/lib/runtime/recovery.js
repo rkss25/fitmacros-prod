@@ -5,6 +5,7 @@ import {
   normalizeRecoveryReasonCode,
   recoveryReasonCodes,
 } from './recoveryReasonCodes';
+import { resetDeploymentUpdateRetryTracking } from './deploymentUpdateRecovery';
 
 const RECOVERY_SESSION_STORAGE_KEY = 'fitmacros.runtimeRecoveryState';
 const MAX_RECOVERY_ATTEMPTS_BEFORE_ESCALATION = 3;
@@ -132,6 +133,7 @@ export function registerRecoveryFailure(reasonCode, options = {}) {
 
 export function resetRecoveryTracking(options = {}) {
   removeRecoveryState(options.storage);
+  resetDeploymentUpdateRetryTracking({ storage: options.storage });
 }
 
 export function getRecoveryEscalationMeta(reasonCode, options = {}) {

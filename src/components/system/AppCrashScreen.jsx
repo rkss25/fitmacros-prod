@@ -4,6 +4,7 @@ export default function AppCrashScreen({
   title = 'Something went wrong',
   description = 'fitmacros hit an unexpected problem. You can try again without losing the whole session, or reload the page if the issue keeps happening.',
   scope = 'app',
+  eyebrow = '',
   onRetry,
   primaryActionLabel = 'Try again',
   onSecondaryAction,
@@ -18,7 +19,7 @@ export default function AppCrashScreen({
         className={`${styles.card}${scope === 'screen' ? ` ${styles.screenCard}` : ''}`}
       >
         <div className={styles.eyebrow}>
-          {scope === 'screen' ? 'Screen recovery' : 'App recovery'}
+          {eyebrow || (scope === 'screen' ? 'Screen recovery' : 'App recovery')}
         </div>
 
         <div className={styles.title}>{title}</div>

@@ -1,4 +1,9 @@
 import AppCrashScreen from './AppCrashScreen';
+import { recoveryReasonCodes } from '../../lib/runtime/recoveryReasonCodes';
+
+function isDeploymentUpdateIssue(issue) {
+  return issue?.reasonCode === recoveryReasonCodes.deploymentUpdateMismatch;
+}
 
 export default function RuntimeFallbackScreen({
   issue,
@@ -6,6 +11,23 @@ export default function RuntimeFallbackScreen({
   onResetLocalState,
   onReload,
 }) {
+  if (isDeploymentUpdateIssue(issue)) {
+    return (
+      <AppCrashScreen
+        scope="app"
+        eyebrow="Update needed"
+        title={issue?.title || 'fitmacros was updated'}
+        description={
+          issue?.description ||
+          'Reload fitmacros to continue with the latest version. Your saved data is safe.'
+        }
+        supportingText="This usually happens when a deployment finishes while the app is already open. Reloading is the safest way to reconnect to the current app files."
+        onRetry={onReload}
+        primaryActionLabel="Reload fitmacros"
+      />
+    );
+  }
+
   const attempts = Math.max(Number(issue?.recoveryAttempts || 0), 0);
   const supportingText =
     attempts > 0

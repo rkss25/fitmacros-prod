@@ -2,17 +2,9 @@ import { reportError } from '../observability/errorReporter';
 import { useRuntimeStore } from '../../stores/runtimeStore';
 import { buildRecoveryIssue } from './recovery';
 import { recoveryReasonCodes } from './recoveryReasonCodes';
+import { handleDeploymentUpdateError } from './deploymentUpdateRecovery';
 
 let installed = false;
-const CHUNK_RECOVERY_STORAGE_KEY = 'fitmacros.runtime.chunk-reload';
-const TRANSIENT_IMPORT_FAILURE_PATTERNS = [
-  'failed to fetch dynamically imported module',
-  'importing a module script failed',
-  'failed to load module script',
-  'loading chunk',
-  'chunkloaderror',
-  'dynamically imported module',
-];
 
 function publishRuntimeIssue(issue) {
   const runtimeStore = useRuntimeStore.getState();
@@ -20,65 +12,30 @@ function publishRuntimeIssue(issue) {
   runtimeStore.setBlockingRuntimeIssue(issue);
 }
 
-function isChunkLikeImportFailure(error) {
-  const message = String(error?.message || error || '').toLowerCase();
-  return TRANSIENT_IMPORT_FAILURE_PATTERNS.some((pattern) => message.includes(pattern));
-}
+function handleRuntimeDeploymentUpdate(runtimeError, event, source) {
+  const result = handleDeploymentUpdateError(runtimeError, {
+    event,
+    source,
+  });
 
-function buildChunkRecoveryKey() {
-  if (typeof window === 'undefined') {
-    return CHUNK_RECOVERY_STORAGE_KEY;
-  }
-
-  return `${CHUNK_RECOVERY_STORAGE_KEY}:${window.location.pathname}`;
-}
-
-function shouldAttemptChunkReloadRecovery() {
-  if (typeof window === 'undefined' || typeof window.sessionStorage === 'undefined') {
+  if (!result.handled) {
     return false;
   }
 
-  const recoveryKey = buildChunkRecoveryKey();
-  return window.sessionStorage.getItem(recoveryKey) !== '1';
-}
-
-function markChunkReloadRecoveryAttempt() {
-  if (typeof window === 'undefined' || typeof window.sessionStorage === 'undefined') {
-    return;
-  }
-
-  window.sessionStorage.setItem(buildChunkRecoveryKey(), '1');
-}
-
-function clearChunkReloadRecoveryAttempt() {
-  if (typeof window === 'undefined' || typeof window.sessionStorage === 'undefined') {
-    return;
-  }
-
-  window.sessionStorage.removeItem(buildChunkRecoveryKey());
-}
-
-function handleChunkImportFailure(runtimeError, event) {
   reportError(runtimeError, {
     area: 'runtime',
-    action: 'chunk_import_failure',
-    reasonCode: recoveryReasonCodes.runtimeGuardTriggered,
+    action: result.reloading
+      ? 'deployment_update_safe_reload'
+      : 'deployment_update_reload_prompt',
+    reasonCode: recoveryReasonCodes.deploymentUpdateMismatch,
+    attempts: result.attempts,
   });
 
-  if (import.meta.env.DEV) {
-    event?.preventDefault?.();
-    return true;
+  if (result.issue) {
+    publishRuntimeIssue(result.issue);
   }
 
-  if (shouldAttemptChunkReloadRecovery()) {
-    markChunkReloadRecoveryAttempt();
-    event?.preventDefault?.();
-    window.location.reload();
-    return true;
-  }
-
-  clearChunkReloadRecoveryAttempt();
-  return false;
+  return true;
 }
 
 export function installGlobalRuntimeGuards() {
@@ -89,7 +46,7 @@ export function installGlobalRuntimeGuards() {
   window.addEventListener('error', (event) => {
     const runtimeError = event?.error || new Error(event?.message || 'Unhandled runtime error');
 
-    if (isChunkLikeImportFailure(runtimeError) && handleChunkImportFailure(runtimeError, event)) {
+    if (handleRuntimeDeploymentUpdate(runtimeError, event, 'window_error')) {
       return;
     }
 
@@ -120,7 +77,7 @@ export function installGlobalRuntimeGuards() {
         ? rejectionReason
         : new Error(String(rejectionReason || 'Unhandled promise rejection'));
 
-    if (isChunkLikeImportFailure(runtimeError) && handleChunkImportFailure(runtimeError, event)) {
+    if (handleRuntimeDeploymentUpdate(runtimeError, event, 'unhandled_rejection')) {
       return;
     }
 

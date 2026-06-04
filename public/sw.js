@@ -1,4 +1,4 @@
-const FITMACROS_SW_VERSION = 'fitmacros-sw-v3';
+const FITMACROS_SW_VERSION = 'fitmacros-sw-v4';
 const STATIC_CACHE = `${FITMACROS_SW_VERSION}-static`;
 const RUNTIME_CACHE = `${FITMACROS_SW_VERSION}-runtime`;
 const OFFLINE_URL = '/offline.html';
@@ -58,6 +58,46 @@ function isBuildAsset(url) {
   );
 }
 
+function isScriptLikeRequest(request, url) {
+  return (
+    request.destination === 'script' ||
+    request.destination === 'worker' ||
+    /\.(js|mjs|wasm)(\?|$)/.test(url.pathname)
+  );
+}
+
+function isStyleLikeRequest(request, url) {
+  return request.destination === 'style' || /\.css(\?|$)/.test(url.pathname);
+}
+
+function isHtmlResponse(response) {
+  return String(response?.headers?.get('content-type') || '')
+    .toLowerCase()
+    .includes('text/html');
+}
+
+function hasExpectedAssetContentType(request, response, url) {
+  if (!response || !response.ok) {
+    return false;
+  }
+
+  const contentType = String(response.headers.get('content-type') || '').toLowerCase();
+
+  if (isScriptLikeRequest(request, url)) {
+    return (
+      contentType.includes('javascript') ||
+      contentType.includes('ecmascript') ||
+      contentType.includes('application/wasm')
+    );
+  }
+
+  if (isStyleLikeRequest(request, url)) {
+    return contentType.includes('text/css');
+  }
+
+  return !isHtmlResponse(response);
+}
+
 async function cacheStaticAssets() {
   const cache = await caches.open(STATIC_CACHE);
   await cache.addAll(STATIC_ASSETS);
@@ -94,15 +134,27 @@ async function networkFirstNavigation(request) {
   }
 }
 
-async function cacheFirstAsset(request) {
+async function cacheFirstAsset(request, url) {
   const cached = await caches.match(request);
-  if (cached) return cached;
+  if (cached && hasExpectedAssetContentType(request, cached, url)) {
+    return cached;
+  }
 
   const response = await fetch(request);
-  if (response && response.ok && response.type === 'basic') {
+
+  if (!hasExpectedAssetContentType(request, response, url)) {
+    if (isScriptLikeRequest(request, url) && isHtmlResponse(response)) {
+      return Response.error();
+    }
+
+    return response;
+  }
+
+  if (response.type === 'basic') {
     const cache = await caches.open(RUNTIME_CACHE);
     cache.put(request, response.clone());
   }
+
   return response;
 }
 
@@ -131,6 +183,6 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (isBuildAsset(url) || ['style', 'font', 'image'].includes(request.destination)) {
-    event.respondWith(cacheFirstAsset(request));
+    event.respondWith(cacheFirstAsset(request, url));
   }
 });

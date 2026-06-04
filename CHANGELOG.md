@@ -1,3 +1,23 @@
+## RUNTIME-38 — website-wide deployment update recovery hardening
+**Date:** 2026-06-04
+**Type:** runtime deployment recovery / PWA service-worker safety
+
+### Changed
+- Added a shared deployment-update error classifier for stale dynamic imports, chunk-load failures, module-script failures, and JS/Wasm MIME mismatches.
+- Routed global runtime guards, startup import failures, and render boundaries through a one-time safe reload path before any fatal recovery screen can appear.
+- Added a calm `fitmacros was updated` reload prompt after the one safe update reload is already used, without incrementing fatal recovery attempts or clearing user state.
+- Reset deployment-update retry tracking together with runtime recovery tracking after successful app bootstrap.
+- Hardened the service worker so script/module asset requests are served only when cached or fetched responses have valid JS/Wasm content types; HTML fallbacks now fail as network errors instead of becoming MIME crashes.
+- Kept service-worker cache versioning and stale cache cleanup aligned with the runtime recovery contract.
+- Added targeted runtime deployment recovery and service-worker safety tests, and expanded PWA runtime validation checks.
+
+### Why
+- Normal website deployments and installed-PWA service-worker/app-shell mismatches can leave an already-open tab pointing at stale hashed assets. Those update mismatches should reload once or ask for a calm reload, not show the scary App Recovery flow.
+
+### Scope
+- Runtime recovery classification, deployment update retry tracking, service-worker module safety, update/reload copy, tests, validation script, and documentation only.
+- No simulator math, food logging behavior, Firebase rules/schema, billing, ads, analytics semantics, onboarding, profile behavior, or PWA install prompt behavior changed.
+
 ## PWA-37 — install prompt lifecycle, update UX, and connection-aware preloading
 **Date:** 2026-06-03
 **Type:** PWA product hardening / mobile performance guardrail

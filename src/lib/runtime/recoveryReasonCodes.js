@@ -3,6 +3,7 @@ export const recoveryReasonCodes = Object.freeze({
   storageSchemaInvalid: 'storage_schema_invalid',
   bootstrapPayloadInvalid: 'bootstrap_payload_invalid',
   runtimeGuardTriggered: 'runtime_guard_triggered',
+  deploymentUpdateMismatch: 'deployment_update_mismatch',
   unrecoverableStartupError: 'unrecoverable_startup_error',
   recoveryResetExecuted: 'recovery_reset_executed',
   recoveryRetryRequested: 'recovery_retry_requested',
