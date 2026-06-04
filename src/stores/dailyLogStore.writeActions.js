@@ -1,3 +1,109 @@
+
+const PENDING_LOG_ACTION_IDS_STORAGE_KEY = 'fitmacros.dailyLog.pendingLogActionIds.v1';
+const PENDING_LOG_ACTION_ID_TTL_MS = 24 * 60 * 60 * 1000;
+
+function nowMs() {
+  return Date.now();
+}
+
+function createClientActionId() {
+  if (
+    typeof globalThis !== 'undefined' &&
+    globalThis.crypto &&
+    typeof globalThis.crypto.randomUUID === 'function'
+  ) {
+    return globalThis.crypto.randomUUID();
+  }
+
+  return `manual-log-${nowMs().toString(36)}-${Math.random()
+    .toString(36)
+    .slice(2, 10)}`;
+}
+
+function readPendingLogActionIds() {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return {};
+  }
+
+  try {
+    const parsed = JSON.parse(
+      window.localStorage.getItem(PENDING_LOG_ACTION_IDS_STORAGE_KEY) || '{}'
+    );
+
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writePendingLogActionIds(nextMap) {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return;
+  }
+
+  try {
+    window.localStorage.setItem(
+      PENDING_LOG_ACTION_IDS_STORAGE_KEY,
+      JSON.stringify(nextMap)
+    );
+  } catch {
+    // Ignore storage failures. In-memory request de-duping still protects in-flight submits.
+  }
+}
+
+function prunePendingLogActionIds(pendingMap, timestamp = nowMs()) {
+  return Object.fromEntries(
+    Object.entries(pendingMap || {}).filter(([, value]) => {
+      const createdAt = Number(value?.createdAt || 0);
+      return value?.clientActionId && timestamp - createdAt <= PENDING_LOG_ACTION_ID_TTL_MS;
+    })
+  );
+}
+
+function getOrCreatePendingLogActionId(requestKey) {
+  const safeRequestKey = String(requestKey || '').trim();
+  if (!safeRequestKey) {
+    return createClientActionId();
+  }
+
+  const timestamp = nowMs();
+  const pendingMap = prunePendingLogActionIds(readPendingLogActionIds(), timestamp);
+  const existing = pendingMap[safeRequestKey]?.clientActionId;
+
+  if (existing) {
+    pendingMap[safeRequestKey] = {
+      ...pendingMap[safeRequestKey],
+      lastUsedAt: timestamp,
+    };
+    writePendingLogActionIds(pendingMap);
+    return existing;
+  }
+
+  const clientActionId = createClientActionId();
+  pendingMap[safeRequestKey] = {
+    clientActionId,
+    createdAt: timestamp,
+    lastUsedAt: timestamp,
+  };
+  writePendingLogActionIds(pendingMap);
+  return clientActionId;
+}
+
+function clearPendingLogActionId(requestKey) {
+  const safeRequestKey = String(requestKey || '').trim();
+  if (!safeRequestKey) {
+    return;
+  }
+
+  const pendingMap = readPendingLogActionIds();
+  if (!pendingMap[safeRequestKey]) {
+    return;
+  }
+
+  delete pendingMap[safeRequestKey];
+  writePendingLogActionIds(prunePendingLogActionIds(pendingMap));
+}
+
 export function createDailyLogWriteActions({ set, get, deps }) {
   const {
     logEntryFromTemplate,
@@ -147,12 +253,15 @@ export function createDailyLogWriteActions({ set, get, deps }) {
     if (!uid || !template) return null;
 
     const targetDayId = String(dayId || getTodayKey()).trim() || getTodayKey();
+    const source = options?.source || ENTRY_SOURCE_TYPES.MANUAL;
     const requestKey = [
       uid,
       targetDayId,
       template.id || template.name || 'meal',
       servings,
+      source,
     ].join('::');
+    const clientActionId = options?.clientActionId || getOrCreatePendingLogActionId(requestKey);
 
     if (get().entryLogging && get().activeLogRequestKey === requestKey) {
       return null;
@@ -178,7 +287,8 @@ export function createDailyLogWriteActions({ set, get, deps }) {
         servings,
         targetDayId,
         {
-          source: options?.source || ENTRY_SOURCE_TYPES.MANUAL,
+          source,
+          clientActionId,
           contextSnapshot: getDailyContextSnapshot(targetDayId),
         }
       );
@@ -266,6 +376,7 @@ export function createDailyLogWriteActions({ set, get, deps }) {
         templateId: template.id || null,
         templateName: template.name || 'Meal',
       });
+      clearPendingLogActionId(requestKey);
 
       return createdEntry;
     } catch (error) {
@@ -308,7 +419,9 @@ export function createDailyLogWriteActions({ set, get, deps }) {
     const normalizedName = String(
       entryInput.templateName || entryInput.name || 'Meal'
     ).trim();
-    const requestKey = [uid, targetDayId, normalizedName, 'manual'].join('::');
+    const source = entryInput.source || ENTRY_SOURCE_TYPES.MANUAL;
+    const requestKey = [uid, targetDayId, normalizedName, source].join('::');
+    const clientActionId = getOrCreatePendingLogActionId(requestKey);
 
     if (get().entryLogging && get().activeLogRequestKey === requestKey) {
       return null;
@@ -328,7 +441,10 @@ export function createDailyLogWriteActions({ set, get, deps }) {
     );
 
     try {
-      const result = await logCustomDayEntry(uid, entryInput, targetDayId, { contextSnapshot: getDailyContextSnapshot(targetDayId) });
+      const result = await logCustomDayEntry(uid, entryInput, targetDayId, {
+        clientActionId,
+        contextSnapshot: getDailyContextSnapshot(targetDayId),
+      });
       const createdEntry = normalizeDayEntry(result?.entry);
       const nextSummary = normalizeDaySummary(result?.summary);
 
@@ -413,6 +529,7 @@ export function createDailyLogWriteActions({ set, get, deps }) {
         templateId: null,
         templateName: createdEntry.templateName || normalizedName,
       });
+      clearPendingLogActionId(requestKey);
 
       return createdEntry;
     } catch (error) {

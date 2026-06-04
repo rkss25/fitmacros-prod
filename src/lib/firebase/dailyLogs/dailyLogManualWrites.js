@@ -2,39 +2,133 @@ import {
   doc,
   runTransaction,
   serverTimestamp,
-  writeBatch,
 } from 'firebase/firestore';
 
 import {
   buildDaySummary,
   buildLoggedEntryFromTemplate,
-  getEntryTotals,
-  mergeDayTotals,
   normalizeDailyContextSnapshot,
   normalizeDayEntry,
   sanitizeDayEntryForWrite,
 } from '../../../domain/dailyLogs';
-import { runResilientWrite } from '../../network/resilientFirestore';
+import {
+  FIREBASE_WRITE_RESULT_STATUS,
+} from '../operationResult';
+import { writeWithFirebaseSession } from '../operationRunner';
 import { getTodayKey } from '../../utils/date';
 import {
   buildDailyLogEntryPayload,
-  buildSchemaMetadata,
-  CLIENT_MUTATION_SCOPES,
 } from '../securityContract';
 import {
+  normalizeDailyLogEntryForRead,
   normalizeDailyLogSummaryForRead,
 } from '../schemaCompatibility';
 import { db } from '../client';
-import { recoverAuthenticatedFirebaseSession } from '../sessionWarmupRepo';
-import { buildAutoLogEntryWritePayload } from './dailyLogAutoLog';
 import {
   buildLoggedEntryResult,
   buildNextSummaryPayload,
-  buildSummaryIncrementPatch,
   getDayRef,
   getEntriesCollectionRef,
   resolveDailyContextSnapshot,
 } from './dailyLogShared';
+
+const MANUAL_LOG_ENTRY_ID_PREFIX = 'fm_log_';
+
+function normalizeText(value) {
+  return String(value || '').trim();
+}
+
+function normalizeClientActionId(value) {
+  return normalizeText(value).replace(/[^a-zA-Z0-9:_-]+/g, '_').slice(0, 160);
+}
+
+function hashString(value) {
+  const input = String(value || '');
+  let hash = 0x811c9dc5;
+
+  for (let index = 0; index < input.length; index += 1) {
+    hash ^= input.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+
+  return hash.toString(36);
+}
+
+function buildManualLogIdempotencyKey({ uid, dayId, source, clientActionId }) {
+  const safeClientActionId = normalizeClientActionId(clientActionId);
+
+  if (!safeClientActionId) {
+    return '';
+  }
+
+  return [
+    'daily-log-manual-write',
+    normalizeText(uid),
+    normalizeText(dayId),
+    normalizeText(source || 'manual'),
+    safeClientActionId,
+  ].join('::');
+}
+
+function buildManualLogEntryId(idempotencyKey) {
+  const safeKey = normalizeText(idempotencyKey);
+
+  if (!safeKey) {
+    return '';
+  }
+
+  return `${MANUAL_LOG_ENTRY_ID_PREFIX}${hashString(safeKey)}`;
+}
+
+function getManualLogEntryRef(uid, dayId, idempotencyKey) {
+  const entriesCollectionRef = getEntriesCollectionRef(uid, dayId);
+  const stableEntryId = buildManualLogEntryId(idempotencyKey);
+
+  return stableEntryId
+    ? doc(entriesCollectionRef, stableEntryId)
+    : doc(entriesCollectionRef);
+}
+
+function buildStoredEntryResult(entrySnap, fallbackEntry, optimisticLoggedAt) {
+  const storedEntry = entrySnap?.exists?.()
+    ? normalizeDailyLogEntryForRead({
+        id: entrySnap.id,
+        ...entrySnap.data?.(),
+      })
+    : null;
+
+  return storedEntry || buildLoggedEntryResult(
+    fallbackEntry.id,
+    fallbackEntry,
+    optimisticLoggedAt
+  );
+}
+
+function buildManualWriteFailure(result, fallbackMessage) {
+  const reasonCode = normalizeText(result?.reasonCode || result?.status || 'write_failed')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  const error = new Error(fallbackMessage || 'Unable to log this food right now.');
+
+  error.code = reasonCode || 'write_failed';
+  error.reasonCode = reasonCode || 'write_failed';
+  return error;
+}
+
+function isSuccessfulWriteResult(result) {
+  return result?.status === FIREBASE_WRITE_RESULT_STATUS.success
+    || result?.status === FIREBASE_WRITE_RESULT_STATUS.alreadyApplied;
+}
+
+function buildEntryWritePayload(entry) {
+  return {
+    ...buildDailyLogEntryPayload(entry),
+    loggedAt: serverTimestamp(),
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+}
 
 export async function logEntryFromTemplate(
   uid,
@@ -45,161 +139,41 @@ export async function logEntryFromTemplate(
 ) {
   const safeDayId = String(dayId || getTodayKey()).trim() || getTodayKey();
   const optimisticLoggedAt = new Date();
+  const source = options?.source || 'manual';
+  const idempotencyKey = buildManualLogIdempotencyKey({
+    uid,
+    dayId: safeDayId,
+    source,
+    clientActionId: options?.clientActionId || options?.idempotencyKey,
+  });
   const dayRef = getDayRef(uid, safeDayId);
-  const entryRef = doc(getEntriesCollectionRef(uid, safeDayId));
+  const entryRef = getManualLogEntryRef(uid, safeDayId, idempotencyKey);
   const createdEntry = sanitizeDayEntryForWrite(
     buildLoggedEntryFromTemplate(template, servings, {
       id: entryRef.id,
-      source: options?.source,
+      source,
       loggedAt: optimisticLoggedAt,
       createdAt: optimisticLoggedAt,
       updatedAt: optimisticLoggedAt,
     })
   );
-  const cachedSummary = normalizeDailyLogSummaryForRead(
-    options?.currentSummary || null
-  );
   const contextSnapshot = normalizeDailyContextSnapshot(options?.contextSnapshot || null);
 
-  let nextSummary = null;
-
-  await runResilientWrite({
-    operationName: 'log_entry_from_template',
+  const writeResult = await writeWithFirebaseSession({
+    uid,
+    operationName: 'dailyLog.manual.templateLog',
+    priority: 'user-action',
+    userAction: true,
+    idempotencyKey,
+    requireIdempotencyForRetry: true,
     dedupeKeyParts: [
-      uid,
       safeDayId,
       template?.id || template?.name || 'meal',
       servings,
+      source,
     ],
-    observabilityContext: {
-      area: 'daily_log_repo',
-      action: 'log_entry_from_template',
-      metricName: 'daily_log_transaction_duration',
-      dayId: safeDayId,
-      source: options?.source || 'manual',
-      templateId: template?.id || null,
-      uid,
-    },
-    recover: () => recoverAuthenticatedFirebaseSession(uid),
-    action: async () => {
-      if (cachedSummary?.dayId === safeDayId) {
-        const nextTotals = mergeDayTotals(
-          cachedSummary.totals,
-          getEntryTotals(createdEntry),
-          'add'
-        );
-        const nextEntryCount = Number(cachedSummary.entryCount || 0) + 1;
-        const batch = writeBatch(db);
-
-        batch.set(entryRef, {
-          ...buildDailyLogEntryPayload(createdEntry),
-          loggedAt: serverTimestamp(),
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-        batch.set(dayRef, buildSummaryIncrementPatch(safeDayId, createdEntry, contextSnapshot), {
-          merge: true,
-        });
-
-        await batch.commit();
-
-        nextSummary = buildDaySummary(safeDayId, nextTotals, nextEntryCount, {
-          id: safeDayId,
-          updatedAt: optimisticLoggedAt,
-          createdAt: cachedSummary.createdAt || null,
-          contextSnapshot: resolveDailyContextSnapshot(contextSnapshot, cachedSummary),
-        });
-
-        return;
-      }
-
-      await runTransaction(db, async (transaction) => {
-        const daySnap = await transaction.get(dayRef);
-        const existingEntrySnap = await transaction.get(entryRef);
-        const currentSummary = daySnap.exists()
-          ? normalizeDailyLogSummaryForRead({
-              id: daySnap.id,
-              ...daySnap.data(),
-            })
-          : buildDaySummary(safeDayId);
-
-        if (existingEntrySnap.exists()) {
-          nextSummary = currentSummary;
-          return;
-        }
-
-        const { nextTotals, nextEntryCount, nextSummaryPayload } =
-          buildNextSummaryPayload(
-            daySnap,
-            safeDayId,
-            currentSummary,
-            createdEntry,
-            contextSnapshot
-          );
-
-        transaction.set(entryRef, buildAutoLogEntryWritePayload(createdEntry));
-
-        transaction.set(dayRef, nextSummaryPayload, { merge: true });
-
-        nextSummary = buildDaySummary(safeDayId, nextTotals, nextEntryCount, {
-          id: safeDayId,
-          contextSnapshot: resolveDailyContextSnapshot(contextSnapshot, currentSummary),
-        });
-      });
-    },
-  });
-
-  return {
-    entry: buildLoggedEntryResult(
-      entryRef.id,
-      createdEntry,
-      optimisticLoggedAt
-    ),
-    summary: nextSummary,
-  };
-}
-
-export async function logCustomDayEntry(
-  uid,
-  entryInput,
-  dayId = getTodayKey(),
-  options = {}
-) {
-  const safeDayId = String(dayId || getTodayKey()).trim() || getTodayKey();
-  const optimisticLoggedAt = new Date();
-  const dayRef = getDayRef(uid, safeDayId);
-  const entryRef = doc(getEntriesCollectionRef(uid, safeDayId));
-  const contextSnapshot = normalizeDailyContextSnapshot(options?.contextSnapshot || null);
-  const createdEntry = sanitizeDayEntryForWrite({
-    ...normalizeDayEntry(entryInput),
-    id: entryRef.id,
-    templateId: null,
-    loggedAt: optimisticLoggedAt,
-    createdAt: optimisticLoggedAt,
-    updatedAt: optimisticLoggedAt,
-  });
-
-  let nextSummary = null;
-
-  await runResilientWrite({
-    operationName: 'log_custom_day_entry',
-    dedupeKeyParts: [
-      uid,
-      safeDayId,
-      createdEntry.templateName || 'meal',
-      createdEntry.loggedAt?.valueOf?.() || optimisticLoggedAt.valueOf(),
-    ],
-    observabilityContext: {
-      area: 'daily_log_repo',
-      action: 'log_custom_day_entry',
-      metricName: 'daily_log_transaction_duration',
-      dayId: safeDayId,
-      entryName: createdEntry.templateName || 'Meal',
-      source: createdEntry.source || 'manual',
-      uid,
-    },
-    recover: () => recoverAuthenticatedFirebaseSession(uid),
-    action: () =>
+    isAlreadyApplied: (result) => Boolean(result?.alreadyApplied),
+    run: () =>
       runTransaction(db, async (transaction) => {
         const daySnap = await transaction.get(dayRef);
         const existingEntrySnap = await transaction.get(entryRef);
@@ -211,8 +185,15 @@ export async function logCustomDayEntry(
           : buildDaySummary(safeDayId);
 
         if (existingEntrySnap.exists()) {
-          nextSummary = currentSummary;
-          return;
+          return {
+            alreadyApplied: true,
+            entry: buildStoredEntryResult(
+              existingEntrySnap,
+              createdEntry,
+              optimisticLoggedAt
+            ),
+            summary: currentSummary,
+          };
         }
 
         const { nextTotals, nextEntryCount, nextSummaryPayload } =
@@ -224,28 +205,123 @@ export async function logCustomDayEntry(
             contextSnapshot
           );
 
-        transaction.set(entryRef, {
-          ...buildDailyLogEntryPayload(createdEntry),
-          loggedAt: serverTimestamp(),
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-
+        transaction.set(entryRef, buildEntryWritePayload(createdEntry));
         transaction.set(dayRef, nextSummaryPayload, { merge: true });
 
-        nextSummary = buildDaySummary(safeDayId, nextTotals, nextEntryCount, {
-          id: safeDayId,
-          contextSnapshot: resolveDailyContextSnapshot(contextSnapshot, currentSummary),
-        });
+        return {
+          entry: buildLoggedEntryResult(
+            entryRef.id,
+            createdEntry,
+            optimisticLoggedAt
+          ),
+          summary: buildDaySummary(safeDayId, nextTotals, nextEntryCount, {
+            id: safeDayId,
+            contextSnapshot: resolveDailyContextSnapshot(contextSnapshot, currentSummary),
+          }),
+        };
       }),
   });
 
-  return {
-    entry: buildLoggedEntryResult(
-      entryRef.id,
-      createdEntry,
-      optimisticLoggedAt
-    ),
-    summary: nextSummary,
-  };
+  if (isSuccessfulWriteResult(writeResult)) {
+    return writeResult.data;
+  }
+
+  throw buildManualWriteFailure(writeResult, 'Unable to log template entry.');
+}
+
+export async function logCustomDayEntry(
+  uid,
+  entryInput,
+  dayId = getTodayKey(),
+  options = {}
+) {
+  const safeDayId = String(dayId || getTodayKey()).trim() || getTodayKey();
+  const optimisticLoggedAt = new Date();
+  const source = entryInput?.source || options?.source || 'manual';
+  const idempotencyKey = buildManualLogIdempotencyKey({
+    uid,
+    dayId: safeDayId,
+    source,
+    clientActionId: options?.clientActionId || options?.idempotencyKey,
+  });
+  const dayRef = getDayRef(uid, safeDayId);
+  const entryRef = getManualLogEntryRef(uid, safeDayId, idempotencyKey);
+  const contextSnapshot = normalizeDailyContextSnapshot(options?.contextSnapshot || null);
+  const createdEntry = sanitizeDayEntryForWrite({
+    ...normalizeDayEntry(entryInput),
+    id: entryRef.id,
+    templateId: null,
+    source,
+    loggedAt: optimisticLoggedAt,
+    createdAt: optimisticLoggedAt,
+    updatedAt: optimisticLoggedAt,
+  });
+
+  const writeResult = await writeWithFirebaseSession({
+    uid,
+    operationName: 'dailyLog.manual.customLog',
+    priority: 'user-action',
+    userAction: true,
+    idempotencyKey,
+    requireIdempotencyForRetry: true,
+    dedupeKeyParts: [
+      safeDayId,
+      createdEntry.templateName || 'meal',
+      source,
+    ],
+    isAlreadyApplied: (result) => Boolean(result?.alreadyApplied),
+    run: () =>
+      runTransaction(db, async (transaction) => {
+        const daySnap = await transaction.get(dayRef);
+        const existingEntrySnap = await transaction.get(entryRef);
+        const currentSummary = daySnap.exists()
+          ? normalizeDailyLogSummaryForRead({
+              id: daySnap.id,
+              ...daySnap.data(),
+            })
+          : buildDaySummary(safeDayId);
+
+        if (existingEntrySnap.exists()) {
+          return {
+            alreadyApplied: true,
+            entry: buildStoredEntryResult(
+              existingEntrySnap,
+              createdEntry,
+              optimisticLoggedAt
+            ),
+            summary: currentSummary,
+          };
+        }
+
+        const { nextTotals, nextEntryCount, nextSummaryPayload } =
+          buildNextSummaryPayload(
+            daySnap,
+            safeDayId,
+            currentSummary,
+            createdEntry,
+            contextSnapshot
+          );
+
+        transaction.set(entryRef, buildEntryWritePayload(createdEntry));
+        transaction.set(dayRef, nextSummaryPayload, { merge: true });
+
+        return {
+          entry: buildLoggedEntryResult(
+            entryRef.id,
+            createdEntry,
+            optimisticLoggedAt
+          ),
+          summary: buildDaySummary(safeDayId, nextTotals, nextEntryCount, {
+            id: safeDayId,
+            contextSnapshot: resolveDailyContextSnapshot(contextSnapshot, currentSummary),
+          }),
+        };
+      }),
+  });
+
+  if (isSuccessfulWriteResult(writeResult)) {
+    return writeResult.data;
+  }
+
+  throw buildManualWriteFailure(writeResult, 'Unable to log this food entry.');
 }

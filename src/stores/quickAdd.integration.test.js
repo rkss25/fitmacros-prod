@@ -55,6 +55,11 @@ vi.mock('../lib/observability/eventCatalog', () => ({
   analyticsEvents: {
     foodLogCreated: 'food_log_created',
     foodLogCreateFailed: 'food_log_create_failed',
+    firstMacroLogged: 'first_macro_logged',
+    quickAddUsed: 'quick_add_used',
+    templateUsed: 'template_used',
+    dailyLogCompleted: 'daily_log_completed',
+    streakProgressed: 'streak_progressed',
   },
 }));
 
@@ -72,6 +77,7 @@ function resetStore() {
 describe('quickAdd.integration', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.localStorage.clear();
     resetStore();
   });
 
@@ -192,5 +198,85 @@ describe('quickAdd.integration', () => {
       dayId: todayKey,
       totals: { proteinG: 35, carbsG: 45, fatG: 12, kcal: 428 },
     });
+  });
+
+  it('reuses the same clientActionId for a failed manual log retry until the write succeeds', async () => {
+    const todayKey = '2026-03-28';
+    const quickAddPayload = {
+      name: 'Chicken Rice',
+      category: 'lunch',
+      servings: 1,
+      proteinG: 35,
+      carbsG: 45,
+      fatG: 12,
+      kcal: 428,
+      source: 'quick_log',
+    };
+
+    logCustomDayEntryMock
+      .mockRejectedValueOnce(new Error('network unavailable'))
+      .mockResolvedValueOnce({
+        entry: {
+          id: 'entry_quick_add_retry',
+          dayId: todayKey,
+          templateName: 'Chicken Rice',
+          category: 'lunch',
+          servings: 1,
+          proteinG: 35,
+          carbsG: 45,
+          fatG: 12,
+          kcal: 428,
+          createdAt: 200,
+          source: 'quick_log',
+        },
+        summary: {
+          dayId: todayKey,
+          totals: { proteinG: 35, carbsG: 45, fatG: 12, kcal: 428 },
+        },
+      });
+
+    const failedRequest = await useDailyLogStore
+      .getState()
+      .logCustomEntry('user_123', quickAddPayload, todayKey);
+
+    expect(failedRequest).toBeNull();
+    const firstClientActionId = logCustomDayEntryMock.mock.calls[0][3].clientActionId;
+    expect(firstClientActionId).toBeTruthy();
+
+    const successfulRetry = await useDailyLogStore
+      .getState()
+      .logCustomEntry('user_123', quickAddPayload, todayKey);
+
+    const secondClientActionId = logCustomDayEntryMock.mock.calls[1][3].clientActionId;
+    expect(successfulRetry).toMatchObject({ id: 'entry_quick_add_retry' });
+    expect(secondClientActionId).toBe(firstClientActionId);
+
+    logCustomDayEntryMock.mockResolvedValueOnce({
+      entry: {
+        id: 'entry_quick_add_new_action',
+        dayId: todayKey,
+        templateName: 'Chicken Rice',
+        category: 'lunch',
+        servings: 1,
+        proteinG: 35,
+        carbsG: 45,
+        fatG: 12,
+        kcal: 428,
+        createdAt: 300,
+        source: 'quick_log',
+      },
+      summary: {
+        dayId: todayKey,
+        totals: { proteinG: 70, carbsG: 90, fatG: 24, kcal: 856 },
+      },
+    });
+
+    await useDailyLogStore
+      .getState()
+      .logCustomEntry('user_123', quickAddPayload, todayKey);
+
+    const thirdClientActionId = logCustomDayEntryMock.mock.calls[2][3].clientActionId;
+    expect(thirdClientActionId).toBeTruthy();
+    expect(thirdClientActionId).not.toBe(firstClientActionId);
   });
 });

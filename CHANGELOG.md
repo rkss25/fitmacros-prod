@@ -1,3 +1,22 @@
+## ARCH-05 — Migrate Quick Log/manual writes
+**Date:** 2026-06-04
+**Type:** Firebase architecture migration phase
+
+### Changed
+- Migrated manual daily-log template and custom entry writes to `writeWithFirebaseSession()` so Quick Log/manual writes now use the shared ARCH-03 operation runner contract.
+- Added stable `clientActionId` handling in the daily log store for user-triggered manual logging retries.
+- Persisted pending failed manual-log action IDs briefly so a user retry after a recoverable failure can target the same durable operation instead of creating a separate entry.
+- Derived deterministic `fm_log_` entry document IDs from manual write idempotency keys.
+- Changed manual write transactions to check the target entry document before writing or incrementing summary totals, returning already-applied data when the intended entry already exists.
+- Added tests for operation-runner migration, deterministic idempotent entry IDs, already-applied/no-double-count behavior, and retry reuse of `clientActionId`.
+
+### Why
+- ARCH-05 stabilizes the highest-frequency user-triggered mutation surface. A temporary Firestore/auth/session failure or uncertain commit must not require a refresh, duplicate food entries, or double-count daily summary totals.
+
+### Scope
+- Quick Log/manual daily-log write migration only.
+- No Today/History read migration, Meals/templates migration, target/profile write migration, Firestore rules changes, simulator math, billing, ads, analytics, bottom nav, PWA viewport, or macro calculation changes.
+
 ## ARCH-04 — Migrate Profile/onboarding baseline
 **Date:** 2026-06-04
 **Type:** Firebase architecture migration phase
