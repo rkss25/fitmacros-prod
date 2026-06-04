@@ -6,6 +6,7 @@ import ContentFrame from './ContentFrame';
 import MoreOverlay from '../../features/more/MoreOverlay';
 import styles from './AppShell.module.css';
 import { reportError } from '../../lib/observability/errorReporter';
+import { getConnectionProfile, shouldRunPwaHeavyPreload } from '../../lib/pwa/pwaRuntime';
 import {
   useActiveTab,
 } from '../../stores/uiStore.selectors';
@@ -60,6 +61,8 @@ const screenByTab = {
   projectionSimulator: ProjectionSimulatorScreen,
 };
 
+const heavyPreloadTabs = new Set(['insights', 'projectionSimulator']);
+
 const contextualPreloadTabsByTab = {
   dashboard: ['quickLog', 'history'],
   history: ['dashboard', 'quickLog'],
@@ -72,6 +75,12 @@ const contextualPreloadTabsByTab = {
   notifications: ['more', 'dashboard'],
   projectionSimulator: ['insights', 'dashboard'],
 };
+
+function shouldPreloadTab(tabKey, { allowHeavy = true } = {}) {
+  if (!tabKey) return false;
+  if (allowHeavy) return true;
+  return !heavyPreloadTabs.has(tabKey);
+}
 
 function preloadScreenSafely(tabKey) {
   const preload = screenByTab[tabKey]?.preload;
@@ -118,7 +127,11 @@ export default function AppShell({ forcedTab = null, pathname = null }) {
   }, [resolvedTab]);
 
   useEffect(() => {
-    const preloadTargets = contextualPreloadTabsByTab[resolvedTab] || [];
+    const connectionProfile = getConnectionProfile();
+    const allowHeavyPreload = shouldRunPwaHeavyPreload();
+    const preloadTargets = (contextualPreloadTabsByTab[resolvedTab] || []).filter((tabKey) =>
+      shouldPreloadTab(tabKey, { allowHeavy: allowHeavyPreload && !connectionProfile.constrained })
+    );
 
     if (!preloadTargets.length) {
       return undefined;
@@ -132,13 +145,22 @@ export default function AppShell({ forcedTab = null, pathname = null }) {
   }, [resolvedTab]);
 
   useEffect(() => {
-    const allTabs = Object.keys(screenByTab);
+    const connectionProfile = getConnectionProfile();
+
+    if (connectionProfile.constrained) {
+      return undefined;
+    }
+
+    const allowHeavyPreload = shouldRunPwaHeavyPreload();
+    const allTabs = Object.keys(screenByTab).filter((tabKey) =>
+      shouldPreloadTab(tabKey, { allowHeavy: allowHeavyPreload })
+    );
 
     return scheduleBackgroundPreload(() => {
       allTabs.forEach((tabKey) => {
         preloadScreenSafely(tabKey);
       });
-    }, 0);
+    }, allowHeavyPreload ? 400 : 900);
   }, []);
 
   return (

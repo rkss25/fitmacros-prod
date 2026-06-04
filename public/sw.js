@@ -1,4 +1,4 @@
-const FITMACROS_SW_VERSION = 'fitmacros-sw-v2';
+const FITMACROS_SW_VERSION = 'fitmacros-sw-v3';
 const STATIC_CACHE = `${FITMACROS_SW_VERSION}-static`;
 const RUNTIME_CACHE = `${FITMACROS_SW_VERSION}-runtime`;
 const OFFLINE_URL = '/offline.html';
@@ -105,6 +105,12 @@ async function cacheFirstAsset(request) {
   }
   return response;
 }
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;

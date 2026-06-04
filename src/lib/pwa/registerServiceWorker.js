@@ -1,3 +1,5 @@
+import { notifyPwaUpdateAvailable } from './pwaUpdateEvents';
+
 const SERVICE_WORKER_URL = '/sw.js';
 const FITMACROS_CACHE_PREFIX = 'fitmacros-sw-';
 
@@ -36,6 +38,30 @@ async function unregisterExistingFitmacrosServiceWorkers() {
   }
 }
 
+function watchForServiceWorkerUpdates(registration) {
+  if (!registration) {
+    return;
+  }
+
+  if (registration.waiting && navigator.serviceWorker.controller) {
+    notifyPwaUpdateAvailable(registration);
+  }
+
+  registration.addEventListener('updatefound', () => {
+    const installingWorker = registration.installing;
+
+    if (!installingWorker) {
+      return;
+    }
+
+    installingWorker.addEventListener('statechange', () => {
+      if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
+        notifyPwaUpdateAvailable(registration);
+      }
+    });
+  });
+}
+
 export function registerFitmacrosServiceWorker() {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
     return;
@@ -47,8 +73,14 @@ export function registerFitmacrosServiceWorker() {
   }
 
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register(SERVICE_WORKER_URL).catch(() => {
-      // Service worker registration should never block app startup.
-    });
+    navigator.serviceWorker
+      .register(SERVICE_WORKER_URL)
+      .then((registration) => {
+        watchForServiceWorkerUpdates(registration);
+        void registration.update?.();
+      })
+      .catch(() => {
+        // Service worker registration should never block app startup.
+      });
   }, { once: true });
 }

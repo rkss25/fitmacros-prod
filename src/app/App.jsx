@@ -84,6 +84,7 @@ import useAnalyticsContext from '../lib/hooks/useAnalyticsContext';
 import useDocumentMetadata from '../lib/hooks/useDocumentMetadata';
 import useAppBootstrap from '../lib/hooks/useAppBootstrap';
 import useSessionDataWarmup from '../lib/hooks/useSessionDataWarmup';
+import usePwaInstallPrompt from '../lib/hooks/usePwaInstallPrompt';
 import useAccountDeletionGuard from '../lib/hooks/useAccountDeletionGuard';
 import AccountDeletionRestorePrompt from '../features/account/AccountDeletionRestorePrompt';
 import { ONBOARDING_ROUTE } from './routes.config';
@@ -103,6 +104,7 @@ function isProfileForUser(profile, userId) {
 
 export default function App() {
   useMobileViewportHardening();
+  usePwaInstallPrompt();
 
   const [loginBusy, setLoginBusy] = useState(false);
 

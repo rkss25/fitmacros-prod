@@ -82,3 +82,13 @@ This fails if the manifest, platform metadata, icons, service worker, offline fa
 - The service worker cache strategy is limited to app-shell/static assets and same-origin navigations. It should not cache arbitrary source modules, authenticated API responses, Firebase/Auth responses, or payment/analytics/ads endpoints.
 - Google redirect sign-in stores its pending marker in both session storage and local storage so installed-PWA returns, especially iOS standalone flows, do not lose redirect context before Firebase resolves auth state.
 - `index.html` includes both `mobile-web-app-capable` and Apple mobile web app metadata for broader install-shell compatibility.
+
+## 2026-06-03 install UX and update lifecycle notes
+
+- `src/lib/pwa/installPromptStore.js` captures `beforeinstallprompt` once at app startup and exposes a controlled install action for product UI. The prompt state records accepted/dismissed outcomes locally so users are not repeatedly interrupted.
+- The More menu owns the install entry point. Desktop/Android browsers use the native prompt when available; iOS Safari opens the `Install app` guidance screen because iOS does not expose the same prompt event.
+- `src/lib/pwa/pwaUpdateEvents.js` centralizes service-worker update events. A waiting service worker surfaces a small update banner through `NetworkStatusBanner`; the user chooses when to reload so food logging/composer edits are not interrupted.
+- `public/sw.js` supports explicit `SKIP_WAITING`, but activation is user-initiated through the update banner instead of silently reloading the app.
+- Auth, Firebase, Stripe, analytics, ads, Sentry, Cloud Functions, and Firebase helper paths remain network-only. Do not expand caching to authenticated data without a dedicated offline sync design.
+- `AppShell` route/chunk preloading is connection-aware. Heavy routes such as Insights and Projection are skipped or deferred on `saveData`, `slow-2g`, `2g`, and `3g` connections.
+- `npm run pwa:validate` now runs both static asset validation and runtime contract validation through `scripts/validate-pwa-runtime.mjs`.

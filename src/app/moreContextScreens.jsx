@@ -6,6 +6,7 @@ import FeaturesScreen from '../features/public/FeaturesScreen';
 import InfoPageScreen from '../features/public/InfoPageScreen';
 import PricingScreen from '../features/public/PricingScreen';
 import RoadmapScreen from '../features/public/RoadmapScreen';
+import PwaInstallHelpScreen from '../features/more/PwaInstallHelpScreen';
 import DeleteAccountScreen from '../features/account/DeleteAccountScreen';
 import PrivacyScreen from '../features/legal/PrivacyScreen';
 import TermsScreen from '../features/legal/TermsScreen';
@@ -72,6 +73,7 @@ const moreScreens = {
   troubleshooting: { render: (props) => renderMoreInfoPage('troubleshooting', props) },
   'delete-account': { render: () => <DeleteAccountScreen /> },
   status: { render: (props) => renderMoreInfoPage('status', props) },
+  'install-app': { render: (props) => <PwaInstallHelpScreen {...props} /> },
   feedback: { render: (props) => renderMoreInfoPage('feedback', props) },
   cookies: { render: (props) => renderMoreInfoPage('cookies', props) },
   articles: {

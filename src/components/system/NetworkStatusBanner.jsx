@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import useNetworkStatus from '../../lib/hooks/useNetworkStatus';
+import usePwaUpdateAvailable from '../../lib/hooks/usePwaUpdateAvailable';
 import {
   useBillingConnectionState,
   useBillingStatusNotice,
@@ -10,6 +11,7 @@ import styles from './NetworkStatusBanner.module.css';
 
 export default function NetworkStatusBanner() {
   const { offline } = useNetworkStatus();
+  const { available: pwaUpdateAvailable, applyUpdate: applyPwaUpdate } = usePwaUpdateAvailable();
   const billingStatusNotice = useBillingStatusNotice();
   const billingConnectionState = useBillingConnectionState();
   const dismissBillingStatusNotice = useDismissBillingStatusNoticeAction();
@@ -33,6 +35,18 @@ export default function NetworkStatusBanner() {
         'fitmacros will continue save actions automatically when your connection returns.',
       dismissible: true,
       onDismiss: () => setOfflineDismissed(true),
+    });
+  }
+
+  if (pwaUpdateAvailable) {
+    banners.push({
+      id: 'pwa-update',
+      tone: 'neutral',
+      title: 'Update ready',
+      message: 'A newer fitmacros version is ready. Reload when you are not logging or editing.',
+      actionLabel: 'Reload',
+      onAction: applyPwaUpdate,
+      dismissible: false,
     });
   }
 
@@ -60,6 +74,15 @@ export default function NetworkStatusBanner() {
           <div key={banner.id} className={[styles.banner, toneClassName].join(' ')} role="status">
             <div className={styles.header}>
               <div className={styles.title}>{banner.title}</div>
+              {banner.actionLabel ? (
+                <button
+                  type="button"
+                  onClick={banner.onAction}
+                  className={styles.dismissButton}
+                >
+                  {banner.actionLabel}
+                </button>
+              ) : null}
               {banner.dismissible ? (
                 <button
                   type="button"

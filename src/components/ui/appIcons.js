@@ -270,6 +270,7 @@ export const appIcons = {
     faq: CircleHelp,
     troubleshooting: Wrench,
     status: CheckCircle2,
+    install: Package,
     about: Info,
     contact: Mail,
     feedback: MessageSquare,

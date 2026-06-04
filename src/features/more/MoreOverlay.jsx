@@ -6,6 +6,7 @@ import DialogOverlay from '../../components/ui/overlays/DialogOverlay';
 import ScrollDownIndicator from '../../components/ui/ScrollDownIndicator';
 import UserAvatar from '../../components/ui/UserAvatar';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
+import usePwaInstallPrompt from '../../lib/hooks/usePwaInstallPrompt';
 import { featureKeys } from '../../domain/features';
 import { getInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
 import { getProfilePhotoDownloadUrl } from '../../lib/firebase/profilePhotoRepo';
@@ -86,6 +87,7 @@ export default function MoreOverlay() {
   const savedProfile = useSavedProfile();
   const hasSimulatorAccess = useFeatureAllowed(featureKeys.simulator);
   const { openPremiumPrompt, premiumPromptModal } = usePremiumPrompt('more');
+  const { available: pwaInstallAvailable, iosGuidance: pwaIosGuidance, installed: pwaInstalled, promptInstall } = usePwaInstallPrompt();
 
   const profileName = useMemo(() => {
     return String(
@@ -274,6 +276,16 @@ export default function MoreOverlay() {
     } catch (error) {
       reportError(error, { area: 'auth', action: 'more_sign_out' });
     }
+  }
+
+  async function handleInstallApp() {
+    if (pwaInstallAvailable) {
+      closeMoreOverlay();
+      await promptInstall();
+      return;
+    }
+
+    navigateToMoreScreen('install-app');
   }
 
   function handleSimulator() {
@@ -497,6 +509,9 @@ export default function MoreOverlay() {
             <MenuRow icon={<appIcons.more.faq {...rowIconProps} />} label="FAQ" onClick={() => navigateToMoreScreen('faq')} />
             <MenuRow icon={<appIcons.more.troubleshooting {...rowIconProps} />} label="Troubleshooting" onClick={() => navigateToMoreScreen('troubleshooting')} />
             <MenuRow icon={<appIcons.more.status {...rowIconProps} />} label="Status" onClick={() => navigateToMoreScreen('status')} />
+            {(pwaInstallAvailable || pwaIosGuidance) && !pwaInstalled ? (
+              <MenuRow icon={<appIcons.more.install {...rowIconProps} />} label="Install app" onClick={handleInstallApp} />
+            ) : null}
             <MenuRow icon={<appIcons.more.about {...rowIconProps} />} label="About" onClick={() => navigateToMoreScreen('about')} />
             <MenuRow icon={<appIcons.more.contact {...rowIconProps} />} label="Contact" onClick={() => navigateToMoreScreen('contact')} />
             <MenuRow icon={<appIcons.more.feedback {...rowIconProps} />} label="Feedback" onClick={() => navigateToMoreScreen('feedback')} />

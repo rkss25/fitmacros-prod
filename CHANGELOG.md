@@ -1,3 +1,23 @@
+## PWA-37 — install prompt lifecycle, update UX, and connection-aware preloading
+**Date:** 2026-06-03
+**Type:** PWA product hardening / mobile performance guardrail
+
+### Changed
+- Added a centralized PWA install prompt lifecycle that captures `beforeinstallprompt`, stores accepted/dismissed outcomes, and exposes controlled install state to product UI.
+- Added an `Install app` entry in the More menu when the native prompt is available or when iOS Safari needs Add-to-Home-Screen guidance.
+- Added an authenticated/public More context screen with concise iPhone/iPad and Android/desktop install instructions.
+- Added a service-worker update lifecycle: waiting service workers now surface an `Update ready` banner and apply `SKIP_WAITING` only after the user chooses to reload.
+- Made AppShell route preloading connection-aware so heavy routes are skipped/deferred on save-data and constrained mobile networks.
+- Added `scripts/validate-pwa-runtime.mjs` and expanded `npm run pwa:validate` to cover install lifecycle, update lifecycle, service-worker network-only markers, and connection-aware preload guardrails.
+- Updated PWA documentation with install UX, update UX, cache-safety, and mobile performance rules.
+
+### Why
+- The PWA foundation was installable/offline-capable, but product-level PWA readiness still needed install CTA behavior, update handling, runtime validation, and safer preloading before user QA.
+
+### Scope
+- PWA install/update lifecycle, More-menu install guidance, route preload guardrails, validation, and documentation only.
+- No Firebase rules/schema, food logging writes, billing, ads, analytics semantics, simulator math, onboarding flow, or visual redesign changed.
+
 ## PWA-36 — PWA auth hardening and projection report QA fix
 **Date:** 2026-06-03
 **Type:** PWA hardening / projection report polish / validation fix
