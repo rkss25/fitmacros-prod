@@ -1,6 +1,6 @@
 # Google auth redirect domain setup
 
-**Status:** required for Safari/staging validation
+**Status:** required for Safari, installed PWA, staging, and production validation
 
 ## Current issue
 
@@ -34,6 +34,20 @@ The Vercel config already proxies Firebase auth helper routes for the same-site 
 ```
 
 This lets deployed fitmacros domains host the Firebase redirect helper under the same site as the app.
+
+
+## PWA auth helper route guardrail
+
+Installed standalone PWA windows use redirect auth because popup flows are more fragile there. That means the same-site helper route must stay healthy:
+
+```text
+https://<app-domain>/__/auth/iframe
+https://<app-domain>/__/auth/handler
+```
+
+The repo keeps these helper paths outside the service-worker cache and outside the broad app-shell CSP. The `/__/auth/*` header rule has its own Firebase-helper CSP because the helper pages can need Google/Firebase scripts, frames, and API connections that the normal app shell intentionally does not allow.
+
+Do not let the catch-all app CSP match `/__/auth/*`. If both CSP policies apply to the same helper response, browsers can enforce the stricter combined result and the Google auth helper may render as a blank page in the installed PWA.
 
 ## External Firebase / Google Cloud setup required
 
@@ -69,7 +83,10 @@ https://fitmacros-219b1.firebaseapp.com/__/auth/handler
 4. Tap **Continue with Google**.
 5. Complete Google sign-in.
 6. Confirm Safari returns to staging and the user is authenticated.
-7. Repeat on production before launch.
+7. Install the PWA from the deployed domain.
+8. Open the installed PWA and repeat Google sign-in.
+9. Confirm the auth helper does not blank-screen and the user returns authenticated.
+10. Repeat on production before launch.
 
 ## Do not change
 

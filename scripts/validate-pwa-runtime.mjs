@@ -12,14 +12,33 @@ function assert(condition, message) {
   }
 }
 
-const [swSource, registerSource, updateSource, installSource, appShellSource, moreOverlaySource] = await Promise.all([
+const [
+  swSource,
+  registerSource,
+  updateSource,
+  installSource,
+  appShellSource,
+  moreOverlaySource,
+  vercelConfigSource,
+] = await Promise.all([
   read('public/sw.js'),
   read('src/lib/pwa/registerServiceWorker.js'),
   read('src/lib/pwa/pwaUpdateEvents.js'),
   read('src/lib/pwa/installPromptStore.js'),
   read('src/components/layout/AppShell.jsx'),
   read('src/features/more/MoreOverlay.jsx'),
+  read('vercel.json'),
 ]);
+const vercelConfig = JSON.parse(vercelConfigSource);
+const authHelperHeader = vercelConfig.headers?.find((rule) => rule.source === '/__/auth/(.*)');
+const authHelperCsp = authHelperHeader?.headers?.find((header) => header.key === 'Content-Security-Policy')?.value || '';
+const broadAppCspHeader = vercelConfig.headers?.find((rule) =>
+  rule.headers?.some((header) =>
+    header.key === 'Content-Security-Policy' &&
+    header.value.includes('https://www.googletagmanager.com')
+  )
+);
+const authHelperRewrite = vercelConfig.rewrites?.[0];
 
 assert(swSource.includes("type: 'SKIP_WAITING'") || swSource.includes('type === \'SKIP_WAITING\''), 'Service worker must support explicit SKIP_WAITING update activation.');
 assert(swSource.includes('hasExpectedAssetContentType'), 'Service worker must validate cached asset content types before serving them.');
@@ -36,6 +55,12 @@ assert(installSource.includes('appinstalled'), 'Install prompt lifecycle must st
 assert(moreOverlaySource.includes('Install app'), 'More menu must expose app install entry when install is available.');
 assert(appShellSource.includes('getConnectionProfile'), 'AppShell preloading must be connection-aware.');
 assert(appShellSource.includes('heavyPreloadTabs'), 'AppShell must avoid eager heavy route preload on constrained connections.');
+assert(authHelperCsp.includes("script-src 'self' 'unsafe-inline' 'unsafe-eval'"), 'Firebase auth helper CSP must allow Firebase helper inline/eval scripts.');
+assert(authHelperCsp.includes('https://accounts.google.com'), 'Firebase auth helper CSP must allow Google account frames/scripts.');
+assert(authHelperCsp.includes('https://*.gstatic.com') && authHelperCsp.includes('https://www.gstatic.com'), 'Firebase auth helper CSP must allow Google static helper scripts.');
+assert(authHelperCsp.includes('https://*.firebaseapp.com'), 'Firebase auth helper CSP must allow Firebase helper origin scripts.');
+assert(broadAppCspHeader?.source === '/((?!__/auth).*)', 'Broad app CSP must exclude /__/auth helper pages so redirect auth does not blank-screen.');
+assert(authHelperRewrite?.source === '/__/auth/(.*)' && authHelperRewrite?.destination === 'https://fitmacros-219b1.firebaseapp.com/__/auth/$1', 'Vercel must transparently reverse-proxy Firebase auth helpers before the SPA fallback.');
 
 if (process.exitCode) {
   process.exit(process.exitCode);

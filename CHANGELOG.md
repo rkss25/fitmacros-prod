@@ -1,3 +1,19 @@
+## AUTH-40 — installed PWA Google auth helper route hardening
+**Date:** 2026-06-04
+**Type:** auth / PWA redirect helper regression fix
+
+### Changed
+- Kept installed standalone PWA and Safari redirect sign-in on the same-site Firebase auth helper path, but hardened the Vercel `/__/auth/*` route so the Firebase helper page is not constrained by the broad app CSP.
+- Expanded the Firebase helper CSP to allow the Google/Firebase scripts, frames, and API connections required by the proxied `/__/auth/iframe` and `/__/auth/handler` pages.
+- Changed the broad app CSP route from a full catch-all to a route that excludes `/__/auth`, preventing the app-shell security policy from stacking onto Firebase helper responses.
+- Expanded PWA runtime validation and added a targeted Vercel auth-helper config test so future PWA auth work cannot accidentally reintroduce a blank helper page.
+
+### Why
+- Installed PWA sign-in uses redirect auth and same-site helper pages to avoid third-party storage issues. If the proxied Firebase helper route receives the normal app CSP, helper scripts/frames can be blocked and the user can see a blank auth screen instead of completing Google sign-in.
+
+### Scope
+- Vercel auth-helper headers, PWA runtime validation, targeted config tests, and auth-domain documentation only. No auth store flow, profile bootstrap, service-worker caching strategy, simulator, food logging, billing, ads, analytics, onboarding, or profile behavior changed.
+
 ## AUTH-39 — Google auth helper domain regression fix
 **Date:** 2026-06-04
 **Type:** auth / PWA service-worker regression fix
