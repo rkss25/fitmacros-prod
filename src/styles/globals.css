@@ -102,6 +102,31 @@
   }
 }
 
+
+.fitmacros-skip-nav {
+  position: fixed;
+  top: max(8px, var(--safe-area-top));
+  left: max(8px, var(--safe-area-left));
+  z-index: 1000;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--main-background);
+  color: var(--text-accent);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(calc(-100% - 16px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fitmacros-skip-nav:focus,
+.fitmacros-skip-nav:focus-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+  outline: none;
+  box-shadow: var(--interactive-press-ring);
+}
+
 * {
   box-sizing: border-box;
   scrollbar-width: none;

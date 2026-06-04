@@ -1,3 +1,20 @@
+## NAV-42 — shared bottom-nav mask and top-nav reveal refinement
+**Date:** 2026-06-04
+**Type:** authenticated shell layout refinement / accessibility fix
+
+### Changed
+- Added a bottom-nav-owned solid mask using the system background so scrolling content no longer visibly passes beneath the floating bottom navigation rail.
+- Kept the bottom nav visually floating while lowering the usable bottom inset to a compact app-wide gap that applies to both web and installed PWA shells.
+- Added shared top-nav reveal behavior: the top nav hides on deliberate downward scrolling, reappears on upward scrolling, and reappears after 5 seconds of scroll idle time.
+- Restored the `Skip to main content` link to proper focus-only visibility so it remains available for accessibility without appearing during normal touch use.
+- Added layout and scroll-behavior tests covering the bottom mask, skip link, and top-nav reveal contract.
+
+### Why
+- User QA confirmed PWA auth and top safe-area behavior were improving, but the bottom nav still floated too high and content was visible beneath it. The desired behavior is app-wide, not PWA-only: the bottom nav should own a solid lower mask while preserving the floating pill design.
+
+### Scope
+- Shared authenticated app-shell layout, bottom nav CSS, top nav scroll visibility, skip-link accessibility CSS, tests, and documentation only. No auth, service-worker, runtime recovery, food logging, simulator, Firebase rules, billing, ads, analytics, onboarding, profile, or PWA install prompt behavior changed.
+
 ## PWA-41 — installed PWA safe-area viewport fix
 **Date:** 2026-06-04
 **Type:** PWA layout regression fix / safe-area hardening

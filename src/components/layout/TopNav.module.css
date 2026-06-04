@@ -1,8 +1,18 @@
 .header {
-  position: relative;
+  position: sticky;
+  top: 0;
   padding-top: var(--top-nav-safe-padding-top);
-  background: transparent;
-  z-index: 2;
+  background: var(--system-background);
+  z-index: 35;
+  transition: transform var(--motion-duration-standard) var(--motion-easing-soft),
+    opacity var(--motion-duration-standard) var(--motion-easing-standard);
+  will-change: transform;
+}
+
+:global(.fitmacros-content-frame[data-top-nav-visible='false']) .header {
+  transform: translateY(calc(-100% - 8px));
+  opacity: 0;
+  pointer-events: none;
 }
 
 .inner {

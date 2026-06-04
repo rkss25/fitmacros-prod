@@ -134,3 +134,18 @@ Installed PWA fullscreen layout must treat the iOS status/camera area as outside
 The visible bottom navigation should sit near the bottom usable area, not float high above the content. For installed iOS PWA mode, keep this controlled by `--bottom-nav-visual-bottom-inset` in shared tokens rather than per-tab CSS.
 
 Runtime recovery must remain calm after the app has reached the stable boot milestone (`data-app-ready="true"`). Global `error` and `unhandledrejection` handlers may report background failures, but they must not replace the running app with App Recovery or auto-reload for update-like background/preload failures. Startup import failures and render-boundary failures remain the places where blocking recovery/update handling is allowed.
+
+## 2026-06-04 shared authenticated chrome refinement
+
+The bottom navigation mask is a shared authenticated app-shell behavior, not a PWA-only workaround.
+
+Layout contract:
+
+- `BottomNav` owns both the floating pill and the solid lower mask behind it.
+- The lower mask uses `--system-background` and extends from the bottom edge to approximately half of the bottom nav pill height plus the compact bottom inset.
+- The mask must hide together with the bottom nav because composers and other focused flows hide the nav chrome as one unit.
+- Do not add screen-specific footer blocks to Today, History, Quick Log, Insights, or Meals to cover content behind the nav.
+- The scroll container still needs enough bottom padding so final content can scroll above the nav instead of being trapped behind it.
+- `TopNav` visibility is controlled by the shared `ContentFrame` scroll state: show near the top, show on upward scroll, hide on deliberate downward scroll, and reveal again after 5 seconds of idle time.
+- `Skip to main content` remains part of the app shell for accessibility, but it must be visually hidden until keyboard focus.
+

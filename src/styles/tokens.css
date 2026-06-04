@@ -68,12 +68,17 @@
   --meal-icon-snack: #8b7dff;
 
   --header-height: 60px;
-  --bottom-nav-height: 70px;
+  --bottom-nav-pill-height: 60px;
+  --bottom-nav-height: var(--bottom-nav-pill-height);
+  --bottom-nav-edge-gap: 8px;
   --app-safe-area-top: var(--safe-area-top);
   --app-safe-area-bottom: var(--safe-area-bottom);
   --content-frame-top-inset: 0px;
   --top-nav-safe-padding-top: max(var(--app-safe-area-top), 0px);
-  --bottom-nav-visual-bottom-inset: max(10px, min(var(--app-safe-area-bottom), 34px));
+  --bottom-nav-visual-bottom-inset: max(var(--bottom-nav-edge-gap), min(var(--app-safe-area-bottom), 14px));
+  --bottom-nav-mask-height: calc(
+    var(--bottom-nav-visual-bottom-inset) + (var(--bottom-nav-pill-height) / 2)
+  );
   --content-max-width: 960px;
   --public-content-max-width: 960px;
   --public-footer-height: 70px;
@@ -93,7 +98,7 @@
   --header-offset-height: calc(var(--header-height) + var(--app-safe-area-top));
   --header-effective-height: var(--header-offset-height);
   --bottom-nav-total-height: calc(
-    var(--bottom-nav-height) + var(--bottom-nav-visual-bottom-inset)
+    var(--bottom-nav-pill-height) + var(--bottom-nav-visual-bottom-inset)
   );
   --bottom-nav-effective-height: var(--bottom-nav-total-height);
   --composer-rail-bottom-padding: calc(max(var(--safe-area-bottom), 6px) + var(--bottom-nav-effective-height) + 6px);
@@ -693,7 +698,7 @@ html[data-ios-standalone-pwa='true'] {
   --app-safe-area-bottom: max(var(--safe-area-bottom), 20px);
   --content-frame-top-inset: var(--app-safe-area-top);
   --top-nav-safe-padding-top: 0px;
-  --bottom-nav-visual-bottom-inset: 10px;
+  --bottom-nav-visual-bottom-inset: max(var(--bottom-nav-edge-gap), min(var(--app-safe-area-bottom), 14px));
 }
 
 [data-theme='dark'] {
