@@ -14,7 +14,7 @@ import {
   connectFirestoreEmulator,
   initializeFirestore,
   setLogLevel,
-} from 'firebase/firestore';
+} from 'firebase/firestore/lite';
 import { assertRuntimeConfig } from '../config/runtimeConfig';
 
 const config = assertRuntimeConfig();

@@ -1,4 +1,4 @@
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore/lite';
 import { db } from './client';
 
 const DEFAULT_ENTITLEMENT_POLL_INTERVAL_MS = 5 * 60 * 1000;

@@ -1,3 +1,20 @@
+## FIRESTORE-49 — Move client Firestore operations to Firestore Lite
+**Date:** 2026-06-04
+**Type:** Emergency Firebase client stabilization before ARCH-06
+
+### Changed
+- Moved production client Firestore imports under `src/` from the full Firestore SDK to `firebase/firestore/lite` to avoid the watch/listen transport path that continued producing `ca9` / `b815` internal assertion loops on staging.
+- Removed the `enableNetwork(db)` dependency from `sessionController`; Firestore Lite does not expose the full SDK network toggle, so the session controller now warms Auth token readiness while operation-level reads/writes prove transport readiness.
+- Kept billing entitlement polling, but made entitlement polling failures quiet: preserve the last known subscription state, mark the connection degraded internally, and do not show the top-page “Subscription status needs attention” banner.
+- Skipped the passive account-deletion status check in staging/development so Cloud Functions CORS allowlist issues do not spam the console during normal app QA. User-triggered delete/restore actions still call the Functions endpoint.
+- Added `docs/dev-rule/firestore-lite-emergency-stabilization.md` to document the emergency decision and ARCH-06 resume criteria.
+
+### Why
+- The earlier entitlement listener removal was not enough. Staging logs showed Firestore `12.13.0` internal assertion failures during profile/onboarding/history reads as well, which means ordinary full-SDK reads were still entering the listen/watch stream path. Once that client state is poisoned, logging, meal creation, reads, and writes can all fail until refresh.
+
+### Scope
+- Emergency stabilization only. No ARCH-06 migration, no Firestore rules change, no simulator change, no billing product-rule redesign, no ads/analytics, no navigation chrome, and no macro calculation changes.
+
 ## FIRESTORE-48 — Disable Firestore entitlement watch listener
 **Date:** 2026-06-04
 **Type:** Emergency Firebase watch-stream stabilization before ARCH-06

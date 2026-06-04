@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 const serverTimestampMock = vi.fn(() => ({ __serverTimestamp: true }));
 
-vi.mock('firebase/firestore', () => ({
+vi.mock('firebase/firestore/lite', () => ({
   collection: vi.fn(),
   doc: vi.fn(),
   getDoc: vi.fn(),

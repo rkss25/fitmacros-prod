@@ -8,7 +8,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
-} from 'firebase/firestore';
+} from 'firebase/firestore/lite';
 
 import {
   buildProgramPhaseFromTarget,

@@ -1,4 +1,4 @@
-import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore/lite';
 import { sanitizeProfileForWrite } from '../../domain/profile';
 import { runResilientWrite } from '../network/resilientFirestore';
 import { runResilientRead } from '../network/resilientReads';

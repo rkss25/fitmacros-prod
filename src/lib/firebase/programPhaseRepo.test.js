@@ -4,7 +4,7 @@ const setDocMock = vi.fn();
 const getDocsMock = vi.fn();
 const getDocMock = vi.fn(() => Promise.resolve({ exists: () => false }));
 
-vi.mock('firebase/firestore', () => ({
+vi.mock('firebase/firestore/lite', () => ({
   collection: vi.fn((...parts) => ({ path: parts.join('/') })),
   doc: vi.fn((...parts) => ({ path: parts.join('/') })),
   getDoc: getDocMock,

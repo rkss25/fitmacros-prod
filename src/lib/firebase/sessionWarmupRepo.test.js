@@ -1,11 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const enableNetworkMock = vi.fn();
 const getIdTokenMock = vi.fn();
-
-vi.mock('firebase/firestore', () => ({
-  enableNetwork: enableNetworkMock,
-}));
 
 vi.mock('./client', () => ({
   auth: {
@@ -32,10 +27,9 @@ describe('sessionWarmupRepo', () => {
     vi.clearAllMocks();
     clearFirebaseSessionWarmupForTests();
     getIdTokenMock.mockResolvedValue('token');
-    enableNetworkMock.mockResolvedValue(undefined);
   });
 
-  it('records the warmup TTL only after token and network warmup succeed', async () => {
+  it('records the warmup TTL only after token warmup succeeds', async () => {
     await expect(warmAuthenticatedFirebaseSession('user_123')).resolves.toMatchObject({
       skipped: false,
       recovered: true,
@@ -45,13 +39,12 @@ describe('sessionWarmupRepo', () => {
     });
 
     expect(getIdTokenMock).toHaveBeenCalledTimes(1);
-    expect(enableNetworkMock).toHaveBeenCalledTimes(1);
   });
 
-  it('does not poison the full warmup TTL after a failed attempt', async () => {
-    enableNetworkMock
+  it('does not poison the full warmup TTL after a failed token attempt', async () => {
+    getIdTokenMock
       .mockRejectedValueOnce(Object.assign(new Error('client is offline'), { code: 'unavailable' }))
-      .mockResolvedValueOnce(undefined);
+      .mockResolvedValueOnce('token');
 
     await expect(warmAuthenticatedFirebaseSession('user_123')).resolves.toMatchObject({
       skipped: false,
@@ -72,6 +65,6 @@ describe('sessionWarmupRepo', () => {
       recovered: true,
     });
 
-    expect(enableNetworkMock).toHaveBeenCalledTimes(2);
+    expect(getIdTokenMock).toHaveBeenCalledTimes(2);
   });
 });

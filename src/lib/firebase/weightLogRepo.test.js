@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 const setDocMock = vi.fn();
 const getDocsMock = vi.fn();
 
-vi.mock('firebase/firestore', () => ({
+vi.mock('firebase/firestore/lite', () => ({
   collection: vi.fn((...parts) => ({ path: parts.join('/') })),
   doc: vi.fn((...parts) => ({ path: parts.join('/') })),
   getDocs: getDocsMock,

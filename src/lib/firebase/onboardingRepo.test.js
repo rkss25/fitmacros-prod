@@ -5,7 +5,7 @@ const setDocMock = vi.fn();
 const ensureFirebaseSessionMock = vi.fn();
 const markFirebaseSessionDegradedMock = vi.fn();
 
-vi.mock('firebase/firestore', () => ({
+vi.mock('firebase/firestore/lite', () => ({
   doc: vi.fn((...parts) => ({ path: parts.join('/') })),
   getDoc: getDocMock,
   serverTimestamp: vi.fn(() => ({ __serverTimestamp: true })),

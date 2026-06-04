@@ -1,11 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const enableNetworkMock = vi.fn();
 const getIdTokenMock = vi.fn();
-
-vi.mock('firebase/firestore', () => ({
-  enableNetwork: enableNetworkMock,
-}));
 
 vi.mock('./client', () => ({
   auth: {
@@ -47,7 +42,6 @@ describe('sessionController', () => {
     setNavigatorOnline(true);
     resetFirebaseSessionControllerForTests();
     getIdTokenMock.mockResolvedValue('token');
-    enableNetworkMock.mockResolvedValue(undefined);
   });
 
   it('publishes first-class auth-ready state to subscribers', () => {
@@ -66,14 +60,13 @@ describe('sessionController', () => {
     });
   });
 
-  it('warms token and Firestore network before marking firestore-ready', async () => {
+  it('warms the auth token before marking firestore-ready', async () => {
     await expect(ensureFirebaseSession({ uid: 'user_123', reason: 'unit_test' })).resolves.toMatchObject({
       status: FIREBASE_SESSION_STATUS.firestoreReady,
       recovered: true,
     });
 
     expect(getIdTokenMock).toHaveBeenCalledWith(false);
-    expect(enableNetworkMock).toHaveBeenCalledTimes(1);
     expect(getFirebaseSessionState()).toMatchObject({
       status: FIREBASE_SESSION_STATUS.firestoreReady,
       uid: 'user_123',
@@ -89,13 +82,12 @@ describe('sessionController', () => {
     });
 
     expect(getIdTokenMock).toHaveBeenCalledTimes(1);
-    expect(enableNetworkMock).toHaveBeenCalledTimes(1);
   });
 
-  it('marks degraded on failed warmup without poisoning the success TTL', async () => {
-    enableNetworkMock
+  it('marks degraded on failed token warmup without poisoning the success TTL', async () => {
+    getIdTokenMock
       .mockRejectedValueOnce(Object.assign(new Error('client is offline'), { code: 'unavailable' }))
-      .mockResolvedValueOnce(undefined);
+      .mockResolvedValueOnce('token');
 
     await expect(ensureFirebaseSession({ uid: 'user_123', reason: 'first' })).resolves.toMatchObject({
       status: FIREBASE_SESSION_STATUS.degraded,
@@ -120,7 +112,7 @@ describe('sessionController', () => {
       status: FIREBASE_SESSION_STATUS.firestoreReady,
       recovered: true,
     });
-    expect(enableNetworkMock).toHaveBeenCalledTimes(2);
+    expect(getIdTokenMock).toHaveBeenCalledTimes(2);
   });
 
   it('schedules recovery requests using the shared retry budget', () => {
@@ -158,6 +150,5 @@ describe('sessionController', () => {
     expect(getFirebaseSessionState()).toMatchObject({
       status: FIREBASE_SESSION_STATUS.firestoreReady,
     });
-    expect(enableNetworkMock).toHaveBeenCalledTimes(1);
   });
 });

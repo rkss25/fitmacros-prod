@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const doc = vi.fn((_db, ...segments) => ({ path: segments.join('/') }));
 const getDoc = vi.fn();
 
-vi.mock('firebase/firestore', () => ({
+vi.mock('firebase/firestore/lite', () => ({
   doc,
   getDoc,
 }));

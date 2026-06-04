@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   serverTimestamp: vi.fn(() => ({ __serverTimestamp: true })),
 }));
 
-vi.mock('firebase/firestore', () => ({
+vi.mock('firebase/firestore/lite', () => ({
   collection: mocks.collection,
   doc: mocks.doc,
   runTransaction: mocks.runTransaction,

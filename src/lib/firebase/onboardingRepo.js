@@ -1,4 +1,4 @@
-import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore/lite';
 import { sanitizeOnboardingRecordForWrite } from '../../domain/onboardingRecord';
 import { ONBOARDING_RECORD_READ_STATUS } from '../../domain/onboardingRecordStatus';
 import { db } from './client';

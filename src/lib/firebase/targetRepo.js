@@ -8,7 +8,7 @@ import {
   query,
   serverTimestamp,
   writeBatch,
-} from 'firebase/firestore';
+} from 'firebase/firestore/lite';
 import { sanitizeTargetForWrite } from '../../domain/targets';
 import { runResilientWrite } from '../network/resilientFirestore';
 import { runResilientRead } from '../network/resilientReads';

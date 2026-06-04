@@ -46,6 +46,14 @@ function shouldSkipPassiveStatusCheck(config) {
     return false;
   }
 
+  // The account-deletion status check is a passive guard. It must not spam
+  // staging/dev consoles or block the app when the Cloud Function CORS allowlist
+  // is being adjusted. User-triggered delete/restore actions still call the
+  // Functions endpoint directly.
+  if (config?.app?.isStaging || config?.app?.isDevelopment) {
+    return true;
+  }
+
   const currentOrigin = typeof window !== 'undefined' ? String(window.location?.origin || '') : '';
   return isDevelopmentPreviewOrigin(currentOrigin);
 }

@@ -7,7 +7,7 @@ import {
   query,
   startAfter,
   where,
-} from 'firebase/firestore';
+} from 'firebase/firestore/lite';
 
 import { sortDaySummaries } from '../../../domain/dailyLogs';
 import { runResilientRead } from '../../network/resilientReads';

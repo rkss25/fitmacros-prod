@@ -1,4 +1,4 @@
-import { collection, doc, increment, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, increment, serverTimestamp } from 'firebase/firestore/lite';
 
 import {
   buildDaySummary,

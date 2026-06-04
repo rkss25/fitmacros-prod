@@ -1,20 +1,11 @@
 import { useEffect, useState } from 'react';
 import useNetworkStatus from '../../lib/hooks/useNetworkStatus';
 import usePwaUpdateAvailable from '../../lib/hooks/usePwaUpdateAvailable';
-import {
-  useBillingConnectionState,
-  useBillingStatusNotice,
-  useDismissBillingStatusNoticeAction,
-} from '../../stores/billingStore.selectors';
-
 import styles from './NetworkStatusBanner.module.css';
 
 export default function NetworkStatusBanner() {
   const { offline } = useNetworkStatus();
   const { available: pwaUpdateAvailable, applyUpdate: applyPwaUpdate } = usePwaUpdateAvailable();
-  const billingStatusNotice = useBillingStatusNotice();
-  const billingConnectionState = useBillingConnectionState();
-  const dismissBillingStatusNotice = useDismissBillingStatusNoticeAction();
   const [offlineDismissed, setOfflineDismissed] = useState(false);
 
   // Reset dismissed state when connection is restored and goes offline again
@@ -47,17 +38,6 @@ export default function NetworkStatusBanner() {
       actionLabel: 'Reload',
       onAction: applyPwaUpdate,
       dismissible: false,
-    });
-  }
-
-  if (billingStatusNotice) {
-    banners.push({
-      id: 'billing',
-      tone: billingConnectionState === 'degraded' ? 'warning' : 'neutral',
-      title: 'Subscription status needs attention',
-      message: billingStatusNotice,
-      dismissible: true,
-      onDismiss: dismissBillingStatusNotice,
     });
   }
 

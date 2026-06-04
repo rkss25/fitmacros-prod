@@ -9,7 +9,7 @@ import {
   query,
   serverTimestamp,
   updateDoc,
-} from 'firebase/firestore';
+} from 'firebase/firestore/lite';
 import { sanitizeTemplateForWrite } from '../../domain/templates';
 import { runResilientWrite } from '../network/resilientFirestore';
 import { runResilientRead } from '../network/resilientReads';

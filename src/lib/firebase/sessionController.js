@@ -1,5 +1,3 @@
-import { enableNetwork } from 'firebase/firestore';
-
 import { auth, db } from './client';
 import { reportError } from '../observability/errorReporter';
 import { getDataLayerReasonCode } from '../runtime/dataLayerErrors';
@@ -258,7 +256,10 @@ export async function ensureFirebaseSession(options = {}) {
       await currentUser.getIdToken(forceRefreshToken);
     }
 
-    await enableNetwork(db);
+    // Firestore Lite does not expose the watch/offline network toggle used by
+    // the full SDK. Session readiness now verifies Auth token readiness only;
+    // per-operation reads/writes perform the actual transport check through
+    // the operation runner.
 
     const successAt = now();
     lastSuccessfulWarmupByUid.set(uid, successAt);

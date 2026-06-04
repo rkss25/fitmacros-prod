@@ -143,18 +143,14 @@ export function createBillingActions(set, get) {
           });
 
           const previousSubscription = get().subscription;
-          const statusNotice = getUserFacingNetworkMessage(
-            error,
-            'Your subscription status could not be verified right now. Please check your connection.'
-          );
 
           safeSetStoreState(
             set,
             buildBillingState(previousSubscription, {
               billingLoading: false,
               billingReady: true,
-              billingError: statusNotice,
-              billingStatusNotice: statusNotice,
+              billingError: '',
+              billingStatusNotice: '',
               billingConnectionState: 'degraded',
               billingUnsubscribe: get().billingUnsubscribe,
             }),

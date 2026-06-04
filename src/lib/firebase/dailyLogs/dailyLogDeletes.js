@@ -2,7 +2,7 @@ import {
   doc,
   runTransaction,
   serverTimestamp,
-} from 'firebase/firestore';
+} from 'firebase/firestore/lite';
 
 import {
   AUTO_LOG_SLOT_STATUS,

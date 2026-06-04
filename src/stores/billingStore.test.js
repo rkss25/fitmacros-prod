@@ -88,7 +88,7 @@ describe('billingStore', () => {
     expect(useBillingStore.getState().lastSyncedAt).toBe(syncedAt);
   });
 
-  it('keeps the last known subscription and surfaces a billing status notice when the listener disconnects', async () => {
+  it('keeps the last known subscription quietly when the listener disconnects', async () => {
     let onError;
     const unsubscribe = vi.fn();
     observePremiumEntitlement.mockImplementation((_uid, _onNext, callback) => {
@@ -117,12 +117,8 @@ describe('billingStore', () => {
     expect(useBillingStore.getState().plan).toBe('premium');
     expect(useBillingStore.getState().billingLoading).toBe(false);
     expect(useBillingStore.getState().billingReady).toBe(true);
-    expect(useBillingStore.getState().billingError).toBe(
-      'Your subscription status could not be verified right now. Please check your connection.'
-    );
-    expect(useBillingStore.getState().billingStatusNotice).toBe(
-      'Your subscription status could not be verified right now. Please check your connection.'
-    );
+    expect(useBillingStore.getState().billingError).toBe('');
+    expect(useBillingStore.getState().billingStatusNotice).toBe('');
     expect(useBillingStore.getState().billingConnectionState).toBe('degraded');
   });
 });

@@ -202,3 +202,7 @@ ARCH-03 completed the operation-runner foundation. `readWithFirebaseSession()` a
 ## ARCH-04 follow-up status
 
 ARCH-04 migrated the onboarding baseline read/write path in `src/lib/firebase/onboardingRepo.js` onto the operation runner. ARCH-05 migrated Quick Log/manual daily-log template and custom writes. Remaining profile root writes, target writes, daily reads, template operations, adjustment/delete/auto-log writes, entitlements, listeners, APIs, and background maintenance remain assigned to ARCH-06 through ARCH-09.
+
+## FIRESTORE-49 client SDK stabilization note
+
+As of FIRESTORE-49, production client Firestore imports under `src/` use `firebase/firestore/lite` instead of the full Firestore SDK. This is an emergency stabilization layer to avoid full-SDK watch/listen transport assertion loops (`ca9` / `b815`) seen during staging QA. The inventory classification and migration phases still apply; the transport boundary is now Lite for client reads/writes unless a future phase deliberately reintroduces a realtime listener with tests and a product reason.
