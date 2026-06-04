@@ -14,6 +14,7 @@ const allowedImportFiles = new Set([
   path.join(projectRoot, 'src', 'components', 'ui', 'EngineSmartInsightsList.test.jsx'),
   path.join(projectRoot, 'src', 'features', 'dashboard', 'DashboardScreen.jsx'),
   path.join(projectRoot, 'src', 'features', 'insights', 'components', 'InsightsSmartSection.jsx'),
+  path.join(projectRoot, 'src', 'features', 'projection', 'components', 'ProjectionAnalysisSection.jsx'),
 ]);
 
 function collectFiles(dir) {
@@ -29,7 +30,7 @@ function collectFiles(dir) {
 }
 
 describe('guidance surface architecture boundary', () => {
-  it('restricts EngineSmartInsightsList imports to Today, Insights, and shared UI wrappers', () => {
+  it('restricts EngineSmartInsightsList imports to approved guidance surfaces and shared UI wrappers', () => {
     const violations = [];
 
     for (const root of scanRoots) {

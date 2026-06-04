@@ -6,27 +6,25 @@ export default function ProfileOnboardingBaselineCard({
   fields = [],
   onboardingRecordLoading = false,
 }) {
-  if (!onboardingRecordLoading && fields.length === 0) {
-    return null;
-  }
+  const baselineFields = fields.length > 0
+    ? fields
+    : [
+        {
+          key: onboardingRecordLoading ? 'loading' : 'missing',
+          label: 'Baseline',
+          value: onboardingRecordLoading ? 'Loading…' : 'Not saved yet',
+          muted: true,
+        },
+      ];
 
   return (
     <div className={styles.baselineSection}>
-      {fields.length > 0 ? (
-        <SummaryFieldSection
-          icon={appIcons.onboarding.welcome.highlights.start}
-          title="Onboarding"
-          description="Original setup snapshot for reference."
-          fields={fields}
-        />
-      ) : (
-        <SummaryFieldSection
-          icon={appIcons.onboarding.welcome.highlights.start}
-          title="Onboarding"
-          description="Original setup snapshot for reference."
-          fields={[{ key: 'loading', label: 'Baseline', value: 'Loading…', muted: true }]}
-        />
-      )}
+      <SummaryFieldSection
+        icon={appIcons.onboarding.welcome.highlights.start}
+        title="Onboarding"
+        description="Original setup snapshot for reference."
+        fields={baselineFields}
+      />
     </div>
   );
 }

@@ -149,3 +149,9 @@ Layout contract:
 - `TopNav` visibility is controlled by the shared `ContentFrame` scroll state: show near the top, show on upward scroll, hide on deliberate downward scroll, and reveal again after 5 seconds of idle time.
 - `Skip to main content` remains part of the app shell for accessibility, but it must be visually hidden until keyboard focus.
 
+
+## Shared analysis and onboarding reference preservation
+
+Simulator analysis must use the same approved shared expandable analysis surface as Insights. Do not replace simulator guidance with screen-specific free-floating cards unless the shared analysis component is intentionally changed for every guidance surface.
+
+The Profile Onboarding reference section should remain visible even if the initial onboarding Firestore snapshot is unavailable. Missing onboarding snapshot data is a data/write-read condition and should not silently remove the user-facing reference area.
