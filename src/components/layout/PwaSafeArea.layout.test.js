@@ -27,9 +27,11 @@ describe('PWA safe-area layout contract', () => {
     expect(tokenCss).toContain('--app-safe-area-bottom: max(var(--safe-area-bottom), 20px);');
     expect(tokenCss).toContain('--content-frame-top-inset: var(--app-safe-area-top);');
     expect(tokenCss).toContain('--top-nav-safe-padding-top: 0px;');
-    expect(tokenCss).toContain('--bottom-nav-visual-bottom-inset: max(var(--bottom-nav-edge-gap), min(var(--app-safe-area-bottom), 14px));');
+    expect(tokenCss).toContain('--bottom-nav-visual-bottom-inset: max(var(--bottom-nav-edge-gap), min(var(--safe-area-bottom), 10px));');
     expect(viewportHook).toContain('data-ios-standalone-pwa');
     expect(viewportHook).toContain("matchMedia('(display-mode: standalone)')");
+    expect(viewportHook).toContain('IOS_STANDALONE_VIEWPORT_SETTLE_DELAYS_MS');
+    expect(viewportHook).toContain('isIosStandalonePwaRoot(root)');
   });
 
   it('keeps the visible top and bottom nav inside the workable viewport', () => {

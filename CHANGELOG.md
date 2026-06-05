@@ -1,3 +1,12 @@
+## M-PWA-03B — iOS Installed PWA Bottom Nav Initial Position Fix
+
+- Fixed the shared iOS installed-PWA shell behavior where the bottom navigation could initially sit too high until the user dragged/scrolls the viewport.
+- Kept the conservative iOS top/content safe-area fallback, but changed the visible bottom nav inset to use the raw bottom safe-area value capped to a compact amount so the nav starts closer to the actual bottom.
+- Added delayed installed-iOS-PWA viewport refreshes in `useMobileViewportHardening.js` so WebKit launch-time viewport settling is applied automatically instead of waiting for a manual drag.
+- Updated the shared PWA safe-area layout test and implementation docs to lock in the shared-layer contract.
+- Scope was limited to shared PWA safe-area/viewport shell behavior and documentation; no BottomNav markup, screen-specific margins, service-worker caching, offline writes, package files, Firebase, logging logic, macro math, simulator, billing, ads, analytics, onboarding, profile, nav redesign, or toast visual design was changed.
+
+
 ## M-PWA-03 — Service-Worker Lifecycle and Cache Hardening
 
 - Completed a scoped service-worker lifecycle/cache hardening pass after the M-PWA-02 installability audit baseline.

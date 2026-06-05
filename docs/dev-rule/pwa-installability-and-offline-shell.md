@@ -157,8 +157,8 @@ Layout contract:
 
 - `src/styles/tokens.css` owns the shared safe-area tokens for authenticated app chrome.
 - Top chrome uses `--app-safe-area-top`, not raw one-off `env(safe-area-inset-top)` values in component CSS.
-- Bottom chrome uses `--bottom-nav-visual-bottom-inset`, which caps unstable iOS bottom inset values so the visible bottom nav does not float too high.
-- `src/lib/hooks/useMobileViewportHardening.js` marks the root with `data-ios-standalone-pwa="true"` when the installed iOS PWA shell is detected. This enables a conservative top/bottom fallback if WebKit reports missing or unstable safe-area values.
+- Bottom chrome uses `--bottom-nav-visual-bottom-inset`, which keeps the visible bottom nav close to the actual bottom while still protecting content/composer rails with the app bottom safe-area token.
+- `src/lib/hooks/useMobileViewportHardening.js` marks the root with `data-ios-standalone-pwa="true"` when the installed iOS PWA shell is detected. This enables a conservative top/content fallback if WebKit reports missing or unstable safe-area values, while the visible bottom nav uses the raw bottom safe-area value so it does not float high on first launch.
 - The bottom nav fixed shell remains anchored to `bottom: 0`, while the visible nav rail is aligned to the bottom of that shell and padded above the home-indicator area.
 - Do not solve PWA safe-area issues with screen-specific margins. Use the shared tokens and layout primitives so Today, History, Quick Log, Insights, and Meals remain synchronized.
 
@@ -167,6 +167,13 @@ Layout contract:
 Installed PWA fullscreen layout must treat the iOS status/camera area as outside the authenticated app workspace. The shared `ContentFrame` owns this by using `--content-frame-top-inset`, and `tokens.css` raises that inset only when `data-ios-standalone-pwa="true"` is present. Do not add screen-specific top margins to Today, History, Quick Log, Insights, or Meals.
 
 The visible bottom navigation should sit near the bottom usable area, not float high above the content. For installed iOS PWA mode, keep this controlled by `--bottom-nav-visual-bottom-inset` in shared tokens rather than per-tab CSS.
+
+
+### 2026-06-05 follow-up: iOS installed PWA bottom nav initial settle
+
+M-PWA-03B records the live-device issue where the installed iOS PWA opened with the bottom nav sitting high until the user dragged/scrolls the viewport. The fix keeps the conservative iOS top/content fallback but changes the visible bottom nav inset to use the raw `--safe-area-bottom` value capped to a compact amount, and adds delayed iOS standalone viewport refreshes in `useMobileViewportHardening.js`.
+
+See `docs/dev-rule/mobile-pwa-ios-bottom-nav-initial-position-fix.md` for the implementation record and manual QA expectations.
 
 Runtime recovery must remain calm after the app has reached the stable boot milestone (`data-app-ready="true"`). Global `error` and `unhandledrejection` handlers may report background failures, but they must not replace the running app with App Recovery or auto-reload for update-like background/preload failures. Startup import failures and render-boundary failures remain the places where blocking recovery/update handling is allowed.
 

@@ -700,7 +700,14 @@ html[data-ios-standalone-pwa='true'] {
   --app-safe-area-bottom: max(var(--safe-area-bottom), 20px);
   --content-frame-top-inset: var(--app-safe-area-top);
   --top-nav-safe-padding-top: 0px;
-  --bottom-nav-visual-bottom-inset: max(var(--bottom-nav-edge-gap), min(var(--app-safe-area-bottom), 14px));
+  /*
+   * Keep the iOS installed-PWA top fallback conservative, but do not use the
+   * fallback bottom safe-area value to lift the visible bottom nav. WebKit can
+   * report an unstable zero bottom inset on first standalone launch; using the
+   * raw env inset here keeps the nav close to the actual bottom while the
+   * content/composer rails still reserve the safer app bottom inset.
+   */
+  --bottom-nav-visual-bottom-inset: max(var(--bottom-nav-edge-gap), min(var(--safe-area-bottom), 10px));
 }
 
 [data-theme='dark'] {

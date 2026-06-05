@@ -10,7 +10,7 @@ const ROOT_KEYBOARD_OPEN_ATTRIBUTE = 'data-virtual-keyboard-open';
 const ROOT_STANDALONE_PWA_ATTRIBUTE = 'data-standalone-pwa';
 const ROOT_IOS_STANDALONE_PWA_ATTRIBUTE = 'data-ios-standalone-pwa';
 const FALLBACK_APP_HEIGHT = '100dvh';
-
+const IOS_STANDALONE_VIEWPORT_SETTLE_DELAYS_MS = [60, 180, 420];
 
 function readUserAgent() {
   return String(window.navigator?.userAgent || '').toLowerCase();
@@ -52,6 +52,10 @@ function setRootPwaViewportAttributes(root) {
 function resetRootPwaViewportAttributes(root) {
   root.removeAttribute(ROOT_STANDALONE_PWA_ATTRIBUTE);
   root.removeAttribute(ROOT_IOS_STANDALONE_PWA_ATTRIBUTE);
+}
+
+function isIosStandalonePwaRoot(root) {
+  return root.getAttribute(ROOT_IOS_STANDALONE_PWA_ATTRIBUTE) === 'true';
 }
 
 function setRootViewportVariables(root, state) {
@@ -131,6 +135,7 @@ export default function useMobileViewportHardening() {
     setRootPwaViewportAttributes(root);
     let scrollTimeoutId = 0;
     let frameId = 0;
+    const viewportSettleTimeoutIds = [];
     let lastKeyboardOpen = false;
 
     const updateViewportVariables = () => {
@@ -177,13 +182,24 @@ export default function useMobileViewportHardening() {
 
     updateViewportVariables();
 
+    if (isIosStandalonePwaRoot(root)) {
+      IOS_STANDALONE_VIEWPORT_SETTLE_DELAYS_MS.forEach((delay) => {
+        viewportSettleTimeoutIds.push(
+          window.setTimeout(() => {
+            setRootPwaViewportAttributes(root);
+            updateViewportVariables();
+          }, delay)
+        );
+      });
+    }
+
     const handleViewportResize = () => {
       setRootPwaViewportAttributes(root);
       scheduleViewportUpdate();
     };
 
     const handleViewportScroll = () => {
-      if (!lastKeyboardOpen) {
+      if (!lastKeyboardOpen && !isIosStandalonePwaRoot(root)) {
         return;
       }
       scheduleViewportUpdate();
@@ -208,6 +224,9 @@ export default function useMobileViewportHardening() {
 
     return () => {
       window.clearTimeout(scrollTimeoutId);
+      viewportSettleTimeoutIds.forEach((timeoutId) => {
+        window.clearTimeout(timeoutId);
+      });
       window.cancelAnimationFrame(frameId);
       viewport?.removeEventListener('resize', handleViewportResize);
       viewport?.removeEventListener('scroll', handleViewportScroll);
