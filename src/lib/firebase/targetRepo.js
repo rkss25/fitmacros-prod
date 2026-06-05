@@ -10,9 +10,10 @@ import {
   writeBatch,
 } from 'firebase/firestore/lite';
 import { sanitizeTargetForWrite } from '../../domain/targets';
-import { runResilientWrite } from '../network/resilientFirestore';
-import { runResilientRead } from '../network/resilientReads';
-import { criticalReadPolicies } from '../network/readPolicy';
+import { readWithFirebaseSession, writeWithFirebaseSession } from './operationRunner';
+import { FIREBASE_READ_PRIORITY, FIREBASE_STALE_DATA_POLICY } from './readPolicy';
+import { FIREBASE_WRITE_PRIORITY } from './writePolicy';
+import { assertFirebaseWriteSucceeded, unwrapFirebaseReadResult } from './operationResultHelpers';
 import {
   assertNoProtectedUserFields,
   buildActiveTargetPatch,
@@ -86,12 +87,14 @@ function hasUsableActiveTargetProjection(activeTarget) {
 }
 
 export async function getActiveTarget(uid) {
-  return runResilientRead({
+  const result = await readWithFirebaseSession({
     operationName: 'get_active_target',
+    uid,
     dedupeKeyParts: [uid],
-    fallbackMessage: 'Unable to load your macro target right now.',
-    ...criticalReadPolicies.getActiveTarget,
-    action: async () => {
+    priority: FIREBASE_READ_PRIORITY.critical,
+    staleDataPolicy: FIREBASE_STALE_DATA_POLICY.none,
+    maxRetries: 2,
+    run: async () => {
       const userRef = doc(db, 'users', uid);
       const userSnap = await getDoc(userRef);
 
@@ -111,6 +114,8 @@ export async function getActiveTarget(uid) {
       return getLatestHistoricalTarget(uid);
     },
   });
+
+  return unwrapFirebaseReadResult(result, null);
 }
 
 export async function saveMacroTarget(uid, targetInput) {
@@ -134,10 +139,13 @@ export async function saveMacroTarget(uid, targetInput) {
   const userRef = doc(db, 'users', uid);
   const newTargetRef = doc(targetsRef);
 
-  await runResilientWrite({
+  assertFirebaseWriteSucceeded(await writeWithFirebaseSession({
     operationName: 'save_macro_target',
+    uid,
     dedupeKeyParts: [uid, safeTarget],
-    action: async () => {
+    priority: FIREBASE_WRITE_PRIORITY.userAction,
+    idempotencyKey: `target:save:${uid}:${newTargetRef.id}`,
+    run: async () => {
       const userSnap = await getDoc(userRef);
       const existingUser = userSnap.exists() ? userSnap.data() : null;
       const activeTargetPatch = buildActiveTargetPatch(newTargetRef.id, safeTarget);
@@ -168,7 +176,7 @@ export async function saveMacroTarget(uid, targetInput) {
         await fallbackBatch.commit();
       }
     },
-  });
+  }), 'Unable to save your macro target right now.');
 
   return {
     id: newTargetRef.id,

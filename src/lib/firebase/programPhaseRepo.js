@@ -16,9 +16,10 @@ import {
   sortProgramPhases,
 } from '../../domain/programPhases';
 import { getTodayKey } from '../utils/date';
-import { runResilientRead } from '../network/resilientReads';
-import { runResilientWrite } from '../network/resilientFirestore';
-import { criticalReadPolicies } from '../network/readPolicy';
+import { readWithFirebaseSession, writeWithFirebaseSession } from './operationRunner';
+import { FIREBASE_READ_PRIORITY, FIREBASE_STALE_DATA_POLICY } from './readPolicy';
+import { FIREBASE_WRITE_PRIORITY } from './writePolicy';
+import { assertFirebaseWriteSucceeded, unwrapFirebaseReadResult } from './operationResultHelpers';
 import {
   assertNoProtectedUserFields,
   buildProgramPhaseDocumentPayload,
@@ -63,10 +64,13 @@ export async function saveProgramPhase(uid, phaseInput = {}) {
   const phaseId = String(phaseInput.phaseId || phaseInput.id || buildProgramPhaseId(safePhase));
   const now = new Date();
 
-  await runResilientWrite({
+  assertFirebaseWriteSucceeded(await writeWithFirebaseSession({
     operationName: 'save_program_phase',
+    uid,
     dedupeKeyParts: [uid, phaseId, safePhase.phaseType, safePhase.startDayKey],
-    action: async () => {
+    priority: FIREBASE_WRITE_PRIORITY.userAction,
+    idempotencyKey: `program_phase:${uid}:${phaseId}`,
+    run: async () => {
       const ref = getProgramPhaseRef(uid, phaseId);
       const existingSnap = await getDoc(ref);
 
@@ -80,7 +84,7 @@ export async function saveProgramPhase(uid, phaseInput = {}) {
         { merge: true }
       );
     },
-  });
+  }), 'Unable to save your program phase right now.');
 
   return normalizeProgramPhaseDocumentForRead({
     id: phaseId,
@@ -99,12 +103,15 @@ export async function saveProgramPhaseFromTarget(uid, target = {}, options = {})
 export async function listProgramPhases(uid, options = {}) {
   const maxResults = Math.max(Math.min(Number(options?.limit || 24), 120), 1);
 
-  return runResilientRead({
+  const result = await readWithFirebaseSession({
     operationName: 'list_program_phases',
+    uid,
     dedupeKeyParts: [uid, maxResults],
-    fallbackMessage: 'Unable to load your program phases right now.',
-    ...criticalReadPolicies.listDailySummaries,
-    action: async () => {
+    priority: FIREBASE_READ_PRIORITY.passive,
+    staleDataPolicy: FIREBASE_STALE_DATA_POLICY.fallback,
+    fallbackData: [],
+    maxRetries: 2,
+    run: async () => {
       const ref = getProgramPhaseCollectionRef(uid);
       const q = query(ref, orderBy('startDayKey', 'desc'), limit(maxResults));
       const snap = await getDocs(q);
@@ -122,4 +129,6 @@ export async function listProgramPhases(uid, options = {}) {
       );
     },
   });
+
+  return unwrapFirebaseReadResult(result, []);
 }

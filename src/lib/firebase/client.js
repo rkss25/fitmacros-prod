@@ -21,9 +21,7 @@ const config = assertRuntimeConfig();
 const firebaseConfig = config.firebase.config;
 const app = initializeApp(firebaseConfig);
 
-if (config.firebase.logLevel === 'debug') {
-  setLogLevel('debug');
-}
+setLogLevel(config.firebase.logLevel === 'debug' ? 'debug' : 'silent');
 
 function createAuthClient(firebaseApp) {
   if (typeof window === 'undefined') {

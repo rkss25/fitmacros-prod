@@ -1,5 +1,8 @@
 import { doc, getDoc } from 'firebase/firestore/lite';
 import { db } from './client';
+import { readWithFirebaseSession } from './operationRunner';
+import { FIREBASE_READ_PRIORITY, FIREBASE_STALE_DATA_POLICY } from './readPolicy';
+import { unwrapFirebaseReadResult } from './operationResultHelpers';
 
 const DEFAULT_ENTITLEMENT_POLL_INTERVAL_MS = 5 * 60 * 1000;
 const RECOVERY_ENTITLEMENT_POLL_DELAY_MS = 30 * 1000;
@@ -31,8 +34,18 @@ export async function getPremiumEntitlement(uid) {
   }
 
   const entitlementRef = doc(db, 'users', uid, 'entitlements', 'premium');
-  const snapshot = await getDoc(entitlementRef);
-  return normalizeEntitlementSnapshot(snapshot);
+  const result = await readWithFirebaseSession({
+    operationName: 'get_premium_entitlement',
+    uid,
+    dedupeKeyParts: [uid, 'premium'],
+    priority: FIREBASE_READ_PRIORITY.passive,
+    staleDataPolicy: FIREBASE_STALE_DATA_POLICY.fallback,
+    fallbackData: null,
+    maxRetries: 1,
+    run: async () => normalizeEntitlementSnapshot(await getDoc(entitlementRef)),
+  });
+
+  return unwrapFirebaseReadResult(result, null);
 }
 
 export function observePremiumEntitlement(uid, onValue, onError, options = {}) {

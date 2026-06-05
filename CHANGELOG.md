@@ -1,3 +1,15 @@
+
+## ARCH-06 through ARCH-10 — Firebase operation migration and console-noise stabilization
+
+- Migrated Today/History daily-log reads to the centralized Firebase operation runner while preserving existing store-facing return shapes.
+- Migrated Meals/template reads and writes to the centralized operation runner.
+- Migrated profile, target, program phase, and weight-log operations to the centralized operation runner where safe.
+- Migrated daily adjustment, delete, auto-log slot/batch maintenance, and billing entitlement polling through the centralized operation runner.
+- Moved passive auto-log checkpoint persistence out of Firestore user-root writes and into client-local maintenance state to stop permission-denied Firestore commit noise during passive startup reconciliation.
+- Set Firestore Lite SDK logging to silent unless explicit Firebase debug logging is requested.
+- Added test-safe Firebase runtime env defaults in `vitest.setup.js` so app/auth transition tests do not fail when importing the Firebase session controller without local `.env` files.
+- Added documentation for the combined ARCH-06 through ARCH-10 stabilization pass.
+
 ## FIRESTORE-49 — Move client Firestore operations to Firestore Lite
 **Date:** 2026-06-04
 **Type:** Emergency Firebase client stabilization before ARCH-06

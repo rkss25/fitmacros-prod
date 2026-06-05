@@ -11,9 +11,10 @@ import {
   updateDoc,
 } from 'firebase/firestore/lite';
 import { sanitizeTemplateForWrite } from '../../domain/templates';
-import { runResilientWrite } from '../network/resilientFirestore';
-import { runResilientRead } from '../network/resilientReads';
-import { criticalReadPolicies } from '../network/readPolicy';
+import { readWithFirebaseSession, writeWithFirebaseSession } from './operationRunner';
+import { FIREBASE_READ_PRIORITY, FIREBASE_STALE_DATA_POLICY } from './readPolicy';
+import { FIREBASE_WRITE_PRIORITY } from './writePolicy';
+import { assertFirebaseWriteSucceeded, unwrapFirebaseReadResult } from './operationResultHelpers';
 import {
   assertNoProtectedUserFields,
   buildTemplateDocumentPayload,
@@ -22,12 +23,15 @@ import { normalizeTemplateDocumentForRead } from './schemaCompatibility';
 import { db } from './client';
 
 export async function listTemplates(uid) {
-  return runResilientRead({
+  const result = await readWithFirebaseSession({
     operationName: 'list_templates',
+    uid,
     dedupeKeyParts: [uid],
-    fallbackMessage: 'Unable to load your meal library right now.',
-    ...criticalReadPolicies.listTemplates,
-    action: async () => {
+    priority: FIREBASE_READ_PRIORITY.passive,
+    staleDataPolicy: FIREBASE_STALE_DATA_POLICY.fallback,
+    fallbackData: [],
+    maxRetries: 2,
+    run: async () => {
       const ref = collection(db, 'users', uid, 'templates');
       const q = query(ref, orderBy('createdAt', 'desc'));
       const snap = await getDocs(q);
@@ -42,6 +46,8 @@ export async function listTemplates(uid) {
         .filter(Boolean);
     },
   });
+
+  return unwrapFirebaseReadResult(result, []);
 }
 
 export async function createTemplate(uid, templateInput) {
@@ -57,11 +63,16 @@ export async function createTemplate(uid, templateInput) {
     updatedAt: serverTimestamp(),
   };
 
-  const newRef = await runResilientWrite({
+  const writeResult = await writeWithFirebaseSession({
     operationName: 'create_template',
+    uid,
     dedupeKeyParts: [uid, safeTemplate],
-    action: () => addDoc(ref, payload),
+    priority: FIREBASE_WRITE_PRIORITY.userAction,
+    idempotencyKey: `template:create:${uid}:${safeTemplate.name}:${safeTemplate.category}:${safeTemplate.kcal}:${safeTemplate.proteinG}:${safeTemplate.carbsG}:${safeTemplate.fatG}`,
+    requireIdempotencyForRetry: false,
+    run: () => addDoc(ref, payload),
   });
+  const newRef = assertFirebaseWriteSucceeded(writeResult, 'Unable to create the saved meal right now.');
 
   return normalizeTemplateDocumentForRead({
     id: newRef.id,
@@ -99,15 +110,19 @@ export async function updateTemplate(
   let fallbackExistingTemplate = resolvedExistingTemplate;
 
   if (!fallbackExistingTemplate) {
-    const existingSnapshot = await runResilientRead({
+    const existingResult = await readWithFirebaseSession({
       operationName: 'get_template_before_update',
+      uid,
       dedupeKeyParts: [uid, templateId],
-      fallbackMessage: 'Unable to load the saved meal for editing right now.',
-      ...criticalReadPolicies.listTemplates,
-      action: async () => getDoc(ref),
+      priority: FIREBASE_READ_PRIORITY.critical,
+      staleDataPolicy: FIREBASE_STALE_DATA_POLICY.none,
+      maxRetries: 2,
+      missingAsNull: false,
+      run: async () => getDoc(ref),
     });
+    const existingSnapshot = unwrapFirebaseReadResult(existingResult, null);
 
-    if (!existingSnapshot.exists()) {
+    if (!existingSnapshot?.exists?.()) {
       throw new Error('This saved meal no longer exists.');
     }
 
@@ -121,11 +136,14 @@ export async function updateTemplate(
     throw new Error('Unable to read the existing saved meal.');
   }
 
-  await runResilientWrite({
+  assertFirebaseWriteSucceeded(await writeWithFirebaseSession({
     operationName: 'update_template',
+    uid,
     dedupeKeyParts: [uid, templateId, safeTemplate],
-    action: () => updateDoc(ref, patch),
-  });
+    priority: FIREBASE_WRITE_PRIORITY.userAction,
+    idempotencyKey: `template:update:${uid}:${templateId}`,
+    run: () => updateDoc(ref, patch),
+  }), 'Unable to update the saved meal right now.');
 
   return normalizeTemplateDocumentForRead({
     ...fallbackExistingTemplate,
@@ -139,11 +157,14 @@ export async function updateTemplate(
 export async function deleteTemplate(uid, templateId) {
   const ref = doc(db, 'users', uid, 'templates', templateId);
 
-  await runResilientWrite({
+  assertFirebaseWriteSucceeded(await writeWithFirebaseSession({
     operationName: 'delete_template',
+    uid,
     dedupeKeyParts: [uid, templateId],
-    action: () => deleteDoc(ref),
-  });
+    priority: FIREBASE_WRITE_PRIORITY.userAction,
+    idempotencyKey: `template:delete:${uid}:${templateId}`,
+    run: () => deleteDoc(ref),
+  }), 'Unable to delete the saved meal right now.');
 
   return templateId;
 }

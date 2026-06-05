@@ -16,7 +16,9 @@ import {
   normalizeDayTotals,
   sanitizeDayEntryForWrite,
 } from '../../../domain/dailyLogs';
-import { runResilientWrite } from '../../network/resilientFirestore';
+import { writeWithFirebaseSession } from '../operationRunner';
+import { FIREBASE_WRITE_PRIORITY } from '../writePolicy';
+import { assertFirebaseWriteSucceeded } from '../operationResultHelpers';
 import { getTodayKey } from '../../utils/date';
 import {
   buildDailyLogEntryPayload,
@@ -60,8 +62,9 @@ export async function upsertDayAdjustment(
   let persistedResultEntry = null;
   let removedEntryId = '';
 
-  await runResilientWrite({
+  assertFirebaseWriteSucceeded(await writeWithFirebaseSession({
     operationName: 'upsert_day_adjustment',
+    uid,
     dedupeKeyParts: [
       uid,
       safeDayId,
@@ -70,6 +73,8 @@ export async function upsertDayAdjustment(
       normalizedTargetTotals.carbsG,
       normalizedTargetTotals.fatG,
     ],
+    priority: FIREBASE_WRITE_PRIORITY.userAction,
+    idempotencyKey: `upsert_day_adjustment:${uid}:${safeDayId}`,
     observabilityContext: {
       area: 'daily_log_repo',
       action: 'upsert_day_adjustment',
@@ -77,7 +82,7 @@ export async function upsertDayAdjustment(
       dayId: safeDayId,
       source: 'adjustment',
     },
-    action: () =>
+    run: () =>
       runTransaction(db, async (transaction) => {
         const [daySnap, adjustmentSnap] = await Promise.all([
           transaction.get(dayRef),
@@ -201,7 +206,7 @@ export async function upsertDayAdjustment(
           updatedAt: optimisticLoggedAt,
         });
       }),
-  });
+  }), 'Unable to update the day adjustment right now.');
 
   return {
     entry: persistedResultEntry,

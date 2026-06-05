@@ -14,7 +14,9 @@ import {
   normalizeDayEntry,
   normalizeDayTotals,
 } from '../../../domain/dailyLogs';
-import { runResilientWrite } from '../../network/resilientFirestore';
+import { writeWithFirebaseSession } from '../operationRunner';
+import { FIREBASE_WRITE_PRIORITY } from '../writePolicy';
+import { assertFirebaseWriteSucceeded } from '../operationResultHelpers';
 import { getTodayKey } from '../../utils/date';
 import {
   buildAutoLogSlotPayload,
@@ -55,9 +57,12 @@ export async function deleteDayEntry(uid, entry, dayId = getTodayKey()) {
     : null;
   let nextSummary = null;
 
-  await runResilientWrite({
+  assertFirebaseWriteSucceeded(await writeWithFirebaseSession({
     operationName: 'delete_day_entry',
+    uid,
     dedupeKeyParts: [uid, safeDayId, normalizedEntry.id],
+    priority: FIREBASE_WRITE_PRIORITY.userAction,
+    idempotencyKey: `delete_day_entry:${uid}:${safeDayId}:${normalizedEntry.id}`,
     observabilityContext: {
       area: 'daily_log_repo',
       action: 'delete_day_entry',
@@ -66,7 +71,7 @@ export async function deleteDayEntry(uid, entry, dayId = getTodayKey()) {
       entryId: normalizedEntry.id,
       source: normalizedEntry.source || 'manual',
     },
-    action: () =>
+    run: () =>
       runTransaction(db, async (transaction) => {
         const entrySnap = await transaction.get(entryRef);
         const daySnap = await transaction.get(dayRef);
@@ -140,7 +145,7 @@ export async function deleteDayEntry(uid, entry, dayId = getTodayKey()) {
           }
         );
       }),
-  });
+  }), 'Unable to delete this logged item right now.');
 
   return {
     entryId: normalizedEntry.id,

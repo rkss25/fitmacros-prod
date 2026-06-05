@@ -13,9 +13,10 @@ import {
   sanitizeWeightLogForWrite,
 } from '../../domain/weightLogs';
 import { getTodayKey } from '../utils/date';
-import { runResilientRead } from '../network/resilientReads';
-import { runResilientWrite } from '../network/resilientFirestore';
-import { criticalReadPolicies } from '../network/readPolicy';
+import { readWithFirebaseSession, writeWithFirebaseSession } from './operationRunner';
+import { FIREBASE_READ_PRIORITY, FIREBASE_STALE_DATA_POLICY } from './readPolicy';
+import { FIREBASE_WRITE_PRIORITY } from './writePolicy';
+import { assertFirebaseWriteSucceeded, unwrapFirebaseReadResult } from './operationResultHelpers';
 import {
   assertNoProtectedUserFields,
   buildWeightLogDocumentPayload,
@@ -37,10 +38,13 @@ export async function saveWeightLog(uid, logInput = {}) {
   const ref = getWeightLogRef(uid, safeLog.dayId);
   const now = new Date();
 
-  await runResilientWrite({
+  assertFirebaseWriteSucceeded(await writeWithFirebaseSession({
     operationName: 'save_weight_log',
+    uid,
     dedupeKeyParts: [uid, safeLog.dayId, safeLog.weightKg],
-    action: () =>
+    priority: FIREBASE_WRITE_PRIORITY.userAction,
+    idempotencyKey: `weight:${uid}:${safeLog.dayId}`,
+    run: () =>
       setDoc(
         ref,
         {
@@ -50,7 +54,7 @@ export async function saveWeightLog(uid, logInput = {}) {
         },
         { merge: true }
       ),
-  });
+  }), 'Unable to save your weight log right now.');
 
   return normalizeWeightLogDocumentForRead({
     id: safeLog.dayId,
@@ -63,12 +67,15 @@ export async function saveWeightLog(uid, logInput = {}) {
 export async function listWeightLogs(uid, options = {}) {
   const maxResults = Math.max(Math.min(Number(options?.limit || 90), 366), 1);
 
-  return runResilientRead({
+  const result = await readWithFirebaseSession({
     operationName: 'list_weight_logs',
+    uid,
     dedupeKeyParts: [uid, maxResults],
-    fallbackMessage: 'Unable to load your weight history right now.',
-    ...criticalReadPolicies.listDailySummaries,
-    action: async () => {
+    priority: FIREBASE_READ_PRIORITY.passive,
+    staleDataPolicy: FIREBASE_STALE_DATA_POLICY.fallback,
+    fallbackData: [],
+    maxRetries: 2,
+    run: async () => {
       const ref = collection(db, 'users', uid, 'weight_logs');
       const q = query(ref, orderBy('dayId', 'desc'), limit(maxResults));
       const snap = await getDocs(q);
@@ -83,4 +90,6 @@ export async function listWeightLogs(uid, options = {}) {
         .filter(Boolean);
     },
   });
+
+  return unwrapFirebaseReadResult(result, []);
 }

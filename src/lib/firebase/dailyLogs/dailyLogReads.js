@@ -10,12 +10,9 @@ import {
 } from 'firebase/firestore/lite';
 
 import { sortDaySummaries } from '../../../domain/dailyLogs';
-import { runResilientRead } from '../../network/resilientReads';
-import { criticalReadPolicies } from '../../network/readPolicy';
-import {
-  createPerformanceTimer,
-  trackPerformanceEvent,
-} from '../../observability/performanceMetrics';
+import { readWithFirebaseSession } from '../operationRunner';
+import { FIREBASE_READ_PRIORITY, FIREBASE_STALE_DATA_POLICY } from '../readPolicy';
+import { unwrapFirebaseReadResult } from '../operationResultHelpers';
 import { getTodayKey } from '../../utils/date';
 import {
   normalizeDailyLogEntryForRead,
@@ -30,12 +27,15 @@ import {
 } from './dailyLogShared';
 
 export async function getDaySummary(uid, dayId = getTodayKey()) {
-  return runResilientRead({
+  const result = await readWithFirebaseSession({
     operationName: 'get_day_summary',
+    uid,
     dedupeKeyParts: [uid, dayId],
-    fallbackMessage: 'Unable to load the day summary.',
-    ...criticalReadPolicies.getDaySummary,
-    action: async () => {
+    priority: FIREBASE_READ_PRIORITY.passive,
+    staleDataPolicy: FIREBASE_STALE_DATA_POLICY.fallback,
+    fallbackData: null,
+    maxRetries: 2,
+    run: async () => {
       const ref = getDayRef(uid, dayId);
       const snap = await getDoc(ref);
 
@@ -49,15 +49,20 @@ export async function getDaySummary(uid, dayId = getTodayKey()) {
       });
     },
   });
+
+  return unwrapFirebaseReadResult(result, null);
 }
 
 export async function listDayEntries(uid, dayId = getTodayKey()) {
-  return runResilientRead({
+  const result = await readWithFirebaseSession({
     operationName: 'list_day_entries',
+    uid,
     dedupeKeyParts: [uid, dayId],
-    fallbackMessage: 'Unable to load day entries.',
-    ...criticalReadPolicies.listDayEntries,
-    action: async () => {
+    priority: FIREBASE_READ_PRIORITY.passive,
+    staleDataPolicy: FIREBASE_STALE_DATA_POLICY.fallback,
+    fallbackData: [],
+    maxRetries: 2,
+    run: async () => {
       const ref = getEntriesCollectionRef(uid, dayId);
       const q = query(ref, orderBy('loggedAt', 'desc'));
       const snap = await getDocs(q);
@@ -72,6 +77,8 @@ export async function listDayEntries(uid, dayId = getTodayKey()) {
         .filter(Boolean);
     },
   });
+
+  return unwrapFirebaseReadResult(result, []);
 }
 
 export async function listDailySummariesPage(uid, options = {}) {
@@ -80,18 +87,20 @@ export async function listDailySummariesPage(uid, options = {}) {
   const startDayKey = String(options.startDayKey || '').trim() || null;
   const endDayKey = String(options.endDayKey || '').trim() || null;
 
-  return runResilientRead({
+  const result = await readWithFirebaseSession({
     operationName: 'list_daily_summaries_page',
+    uid,
     dedupeKeyParts: [uid, pageSize, cursor, startDayKey, endDayKey],
-    fallbackMessage: 'Unable to load history.',
-    allowFallbackOnNetworkError: true,
-    fallbackValue: {
+    priority: FIREBASE_READ_PRIORITY.passive,
+    staleDataPolicy: FIREBASE_STALE_DATA_POLICY.fallback,
+    fallbackData: {
       days: [],
       nextCursor: null,
       hasMore: false,
       pageSize,
     },
-    action: async () => {
+    maxRetries: 2,
+    run: async () => {
       const ref = collection(db, 'users', uid, 'daily_logs');
       const queryParts = [ref, orderBy('dayId', 'desc')];
 
@@ -138,6 +147,13 @@ export async function listDailySummariesPage(uid, options = {}) {
         pageSize,
       };
     },
+  });
+
+  return unwrapFirebaseReadResult(result, {
+    days: [],
+    nextCursor: null,
+    hasMore: false,
+    pageSize,
   });
 }
 

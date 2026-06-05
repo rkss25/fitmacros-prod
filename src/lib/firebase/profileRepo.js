@@ -1,8 +1,9 @@
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore/lite';
 import { sanitizeProfileForWrite } from '../../domain/profile';
-import { runResilientWrite } from '../network/resilientFirestore';
-import { runResilientRead } from '../network/resilientReads';
-import { criticalReadPolicies } from '../network/readPolicy';
+import { readWithFirebaseSession, writeWithFirebaseSession } from './operationRunner';
+import { FIREBASE_READ_PRIORITY, FIREBASE_STALE_DATA_POLICY } from './readPolicy';
+import { FIREBASE_WRITE_PRIORITY } from './writePolicy';
+import { assertFirebaseWriteSucceeded, unwrapFirebaseReadResult } from './operationResultHelpers';
 import {
   assertNoProtectedUserFields,
   buildUserBootstrapDocument,
@@ -115,13 +116,61 @@ function buildLocallyMergedUserDocument(uid, existingProfile, patch) {
   return normalizeUserDocumentForRead(uid, mergedDocument);
 }
 
+function getAutoLogCacheKey(uid) {
+  return `fitmacros.autoLogState.${String(uid || '').trim()}`;
+}
+
+function readCachedAutoLogState(uid) {
+  if (!uid || typeof window === 'undefined') {
+    return null;
+  }
+
+  try {
+    const raw = window.localStorage?.getItem(getAutoLogCacheKey(uid));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedAutoLogState(uid, autoLog) {
+  if (!uid || typeof window === 'undefined') {
+    return;
+  }
+
+  try {
+    window.localStorage?.setItem(getAutoLogCacheKey(uid), JSON.stringify(autoLog || {}));
+  } catch {
+    // Passive auto-log maintenance state must never block app actions.
+  }
+}
+
+function mergeCachedAutoLogState(uid, profile) {
+  if (!profile) return profile;
+
+  const cachedAutoLog = readCachedAutoLogState(uid);
+  if (!cachedAutoLog) return profile;
+
+  return {
+    ...profile,
+    autoLog: {
+      ...(profile.autoLog || {}),
+      ...cachedAutoLog,
+    },
+  };
+}
+
 export async function getUserProfile(uid) {
-  return runResilientRead({
+  const result = await readWithFirebaseSession({
     operationName: 'get_user_profile',
+    uid,
     dedupeKeyParts: [uid],
-    fallbackMessage: 'Unable to load your profile right now.',
-    ...criticalReadPolicies.getUserProfile,
-    action: async () => {
+    priority: FIREBASE_READ_PRIORITY.critical,
+    staleDataPolicy: FIREBASE_STALE_DATA_POLICY.none,
+    maxRetries: 2,
+    run: async () => {
       const ref = doc(db, 'users', uid);
       let snap;
       try {
@@ -139,9 +188,11 @@ export async function getUserProfile(uid) {
         return null;
       }
 
-      return normalizeUserDocumentForRead(snap.id, snap.data());
+      return mergeCachedAutoLogState(uid, normalizeUserDocumentForRead(snap.id, snap.data()));
     },
   });
+
+  return unwrapFirebaseReadResult(result, null);
 }
 
 export async function createUserProfile(user) {
@@ -153,10 +204,13 @@ export async function createUserProfile(user) {
     updatedAt: serverTimestamp(),
   };
 
-  await runResilientWrite({
+  assertFirebaseWriteSucceeded(await writeWithFirebaseSession({
     operationName: 'create_user_profile',
+    uid: user.uid,
     dedupeKeyParts: [user.uid],
-    action: async () => {
+    priority: FIREBASE_WRITE_PRIORITY.userAction,
+    idempotencyKey: `profile:create:${user.uid}`,
+    run: async () => {
       logUserWriteDiagnostic('create_user_profile_attempt', {
         pathUid: user.uid,
         docExists: false,
@@ -180,7 +234,7 @@ export async function createUserProfile(user) {
         throw error;
       }
     },
-  });
+  }), 'Unable to create your profile right now.');
 
   return normalizeUserDocumentForRead(user.uid, profile);
 }
@@ -214,10 +268,13 @@ export async function saveUserProfile(uid, profileInput, existingProfile = null)
   const safeProfile = sanitizeProfileForWrite(profileInput);
   const patch = buildUserProfilePatch(safeProfile);
 
-  await runResilientWrite({
+  assertFirebaseWriteSucceeded(await writeWithFirebaseSession({
     operationName: 'save_user_profile',
+    uid,
     dedupeKeyParts: [uid, safeProfile],
-    action: async () => {
+    priority: FIREBASE_WRITE_PRIORITY.userAction,
+    idempotencyKey: `profile:save:${uid}`,
+    run: async () => {
       const { ref, snap, data } = await getRawUserSnapshot(uid);
       const payload = buildCanonicalUserDocument({
         uid,
@@ -278,7 +335,7 @@ export async function saveUserProfile(uid, profileInput, existingProfile = null)
         }
       }
     },
-  });
+  }), 'Unable to save your profile right now.');
 
   if (existingProfile) {
     return buildLocallyMergedUserDocument(uid, existingProfile, patch);
@@ -290,20 +347,11 @@ export async function saveUserProfile(uid, profileInput, existingProfile = null)
 export async function saveUserAutoLogState(uid, autoLogInput) {
   assertNoProtectedUserFields(autoLogInput, 'Auto-log save');
 
-  const ref = doc(db, 'users', uid);
-  const payload = {
-    ...buildUserAutoLogPatch(autoLogInput),
-    updatedAt: serverTimestamp(),
-  };
-
-  await runResilientWrite({
-    operationName: 'save_user_auto_log_state',
-    dedupeKeyParts: [uid, payload.autoLog],
-    action: () => setDoc(ref, payload, { merge: true }),
-  });
-
-  return payload.autoLog;
+  const autoLog = buildUserAutoLogPatch(autoLogInput).autoLog;
+  writeCachedAutoLogState(uid, autoLog);
+  return autoLog;
 }
+
 
 
 export async function updateUserPhotoURL(uid, photoURL = '') {
@@ -313,10 +361,13 @@ export async function updateUserPhotoURL(uid, photoURL = '') {
     return null;
   }
 
-  await runResilientWrite({
+  assertFirebaseWriteSucceeded(await writeWithFirebaseSession({
     operationName: 'update_user_profile_photo',
+    uid,
     dedupeKeyParts: [uid, safePhotoURL],
-    action: async () => {
+    priority: FIREBASE_WRITE_PRIORITY.userAction,
+    idempotencyKey: `profile:photo:${uid}`,
+    run: async () => {
       const ref = doc(db, 'users', uid);
       await setDoc(ref, {
         photoURL: safePhotoURL,
@@ -325,7 +376,7 @@ export async function updateUserPhotoURL(uid, photoURL = '') {
         updatedAt: serverTimestamp(),
       }, { merge: true });
     },
-  });
+  }), 'Unable to update your profile photo right now.');
 
   const latestProfile = await getUserProfile(uid);
   return latestProfile;
@@ -339,10 +390,13 @@ export async function setUserOnboardingCompleted(
 ) {
   const onboardingPatch = buildUserOnboardingPatch(completed, metadata);
 
-  await runResilientWrite({
+  assertFirebaseWriteSucceeded(await writeWithFirebaseSession({
     operationName: 'set_user_onboarding_completed',
+    uid,
     dedupeKeyParts: [uid, Boolean(completed)],
-    action: async () => {
+    priority: FIREBASE_WRITE_PRIORITY.userAction,
+    idempotencyKey: `profile:onboarding:${uid}:${Boolean(completed)}`,
+    run: async () => {
       const { ref, snap, data } = await getRawUserSnapshot(uid);
       const payload = buildCanonicalUserDocument({
         uid,
@@ -403,7 +457,7 @@ export async function setUserOnboardingCompleted(
         }
       }
     },
-  });
+  }), 'Unable to update onboarding status right now.');
 
   if (existingProfile) {
     return buildLocallyMergedUserDocument(uid, existingProfile, onboardingPatch);
@@ -424,11 +478,14 @@ export async function saveUserPreferences(uid, preferences = {}) {
   // updateDoc (not setDoc) is required here — dot-notation keys in the payload
   // are only resolved into nested field paths by updateDoc. setDoc treats them
   // as literal top-level field names, which would silently write the wrong data.
-  await runResilientWrite({
+  assertFirebaseWriteSucceeded(await writeWithFirebaseSession({
     operationName: 'save_user_preferences',
+    uid,
     dedupeKeyParts: [uid, JSON.stringify(preferences)],
-    action: () => updateDoc(ref, payload),
-  });
+    priority: FIREBASE_WRITE_PRIORITY.userAction,
+    idempotencyKey: `profile:preferences:${uid}`,
+    run: () => updateDoc(ref, payload),
+  }), 'Unable to save your preferences right now.');
 }
 
 // FILE: /src/lib/firebase/profileRepo.js

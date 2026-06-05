@@ -206,3 +206,8 @@ ARCH-04 migrated the onboarding baseline read/write path in `src/lib/firebase/on
 ## FIRESTORE-49 client SDK stabilization note
 
 As of FIRESTORE-49, production client Firestore imports under `src/` use `firebase/firestore/lite` instead of the full Firestore SDK. This is an emergency stabilization layer to avoid full-SDK watch/listen transport assertion loops (`ca9` / `b815`) seen during staging QA. The inventory classification and migration phases still apply; the transport boundary is now Lite for client reads/writes unless a future phase deliberately reintroduces a realtime listener with tests and a product reason.
+
+
+## 2026-06-04 update — ARCH-06 through ARCH-10 combined pass
+
+After Firestore Lite stabilization restored core app behavior, the remaining Firebase client operation roadmap was completed in one controlled pass. Today/History reads, Meals/templates, targets/profile writes, auto-log maintenance, billing entitlement polling, and cleanup documentation now use or preserve the centralized Firebase session/operation architecture where safe. Passive auto-log checkpoint persistence was intentionally moved to client-local maintenance state because the deployed user-root Firestore rules rejected the passive checkpoint write and produced noisy 403 console output.

@@ -26,8 +26,10 @@ import {
   normalizeDayTotals,
   sanitizeDayEntryForWrite,
 } from '../../../domain/dailyLogs';
-import { runResilientRead } from '../../network/resilientReads';
-import { runResilientWrite } from '../../network/resilientFirestore';
+import { readWithFirebaseSession, writeWithFirebaseSession } from '../operationRunner';
+import { FIREBASE_READ_PRIORITY, FIREBASE_STALE_DATA_POLICY } from '../readPolicy';
+import { FIREBASE_WRITE_PRIORITY } from '../writePolicy';
+import { assertFirebaseWriteSucceeded, unwrapFirebaseReadResult } from '../operationResultHelpers';
 import {
   createPerformanceTimer,
   trackPerformanceEvent,
@@ -71,11 +73,15 @@ export async function listAutoLogSlotsForDayRange(uid, startDayId, endDayId) {
     return [];
   }
 
-  return runResilientRead({
+  const result = await readWithFirebaseSession({
     operationName: 'list_auto_log_slots_for_day_range',
+    uid,
     dedupeKeyParts: [uid, startDayId, endDayId],
-    fallbackMessage: 'Unable to reconcile recurring logs right now.',
-    action: async () => {
+    priority: FIREBASE_READ_PRIORITY.passive,
+    staleDataPolicy: FIREBASE_STALE_DATA_POLICY.fallback,
+    fallbackData: [],
+    maxRetries: 2,
+    run: async () => {
       const ref = getAutoLogSlotsCollectionRef(uid);
       const q = query(
         ref,
@@ -91,6 +97,8 @@ export async function listAutoLogSlotsForDayRange(uid, startDayId, endDayId) {
       }));
     },
   });
+
+  return unwrapFirebaseReadResult(result, []);
 }
 
 function doesAutoLogEntryMatchTemplate(entry, template, dayId, slotKey) {
@@ -172,9 +180,12 @@ async function createAutoLogEntryForSlot(uid, slotPlan, existingSlot = null, opt
   let nextSummary = null;
   let created = false;
 
-  await runResilientWrite({
+  assertFirebaseWriteSucceeded(await writeWithFirebaseSession({
     operationName: 'create_auto_log_entry_for_slot',
+    uid,
     dedupeKeyParts: [uid, slotKey],
+    priority: FIREBASE_WRITE_PRIORITY.maintenance,
+    idempotencyKey: `auto_log_slot:${uid}:${slotKey}`,
     observabilityContext: {
       area: 'daily_log_repo',
       action: 'create_auto_log_entry_for_slot',
@@ -183,7 +194,7 @@ async function createAutoLogEntryForSlot(uid, slotPlan, existingSlot = null, opt
       slotKey,
       templateId: template?.id || null,
     },
-    action: () =>
+    run: () =>
       runTransaction(db, async (transaction) => {
         const slotSnap = await transaction.get(slotRef);
         const resolvedSlot = slotSnap.exists()
@@ -318,7 +329,7 @@ async function createAutoLogEntryForSlot(uid, slotPlan, existingSlot = null, opt
         });
         created = true;
       }),
-  });
+  }), 'Unable to reconcile recurring log right now.');
 
   if (!created) {
     return null;
@@ -477,7 +488,15 @@ async function createAutoLogEntriesForDayBatch(uid, dayId, slotPlans = [], exist
     { merge: true }
   );
 
-  await batch.commit();
+  assertFirebaseWriteSucceeded(await writeWithFirebaseSession({
+    operationName: 'create_auto_log_entries_for_day_batch',
+    uid,
+    dedupeKeyParts: [uid, dayId, plansForWrite.map((plan) => plan.slotKey)],
+    priority: FIREBASE_WRITE_PRIORITY.maintenance,
+    idempotencyKey: `auto_log_day:${uid}:${dayId}`,
+    maxRetries: 2,
+    run: () => batch.commit(),
+  }), 'Unable to reconcile recurring logs right now.');
 
   const nextSummary = buildDaySummary(dayId, nextTotals, nextEntryCount, {
     id: dayId,
