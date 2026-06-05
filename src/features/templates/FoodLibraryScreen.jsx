@@ -11,6 +11,7 @@ import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
 import { ENTRY_SOURCE_TYPES } from '../../domain/dailyLogs';
 import { feedbackMessages } from '../../stores/uiStore.helpers';
 import { buildTemplateMutationInput } from '../../domain/templates';
+import { hasRequiredMealComposerDetails } from '../../lib/forms/mealComposerValidation';
 import { featureKeys } from '../../domain/features';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import {
@@ -302,16 +303,8 @@ export default function FoodLibraryScreen() {
       return;
     }
 
-    if (
-      !form.name.trim() ||
-      form.proteinG === '' ||
-      form.carbsG === '' ||
-      form.fatG === '' ||
-      form.kcal === ''
-    ) {
-      showError(
-        feedbackMessages.mealDetailsRequired
-      );
+    if (!hasRequiredMealComposerDetails(form)) {
+      showError(feedbackMessages.mealDetailsRequired);
       return;
     }
 

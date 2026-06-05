@@ -1,3 +1,11 @@
+## POST-ARCH-05E — Meal Composer Required Nutrition Guard and Adaptive Toast Width
+
+- Updated the shared meal composer validation path so Quick Add and Meals template creation/editing require complete nutrition inputs before save/log actions can run.
+- Prevented blank macro/calorie fields from being silently coerced into zero-calorie logged meals. Individual zero macros are still allowed when the meal has positive calories, so foods like mostly-fat items remain valid.
+- Refined the shared toast mobile width behavior so short messages stay compact while longer dismissible messages expand up to the available safe viewport width instead of being forced into either a tiny column or a full-width bar.
+- Scope was limited to shared meal composer validation, Quick Add/Meals validation call sites, shared toast CSS, tests, and changelog only; no Firestore transport, package, billing, ads, analytics, simulator, macro math, nav, or PWA logic was changed.
+
+
 ## POST-ARCH-05D — Toast Mobile Width and Wrapping Polish
 
 - Updated the shared `ToastNotice` mobile layout so top toasts use the available viewport width while still respecting 16px side margins.

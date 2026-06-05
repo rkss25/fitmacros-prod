@@ -7,6 +7,7 @@ import { ENTRY_SOURCE_TYPES } from '../../../domain/dailyLogs';
 import { featureKeys } from '../../../domain/features';
 import { feedbackMessages } from '../../../stores/uiStore.helpers';
 import { getTodayKey } from '../../../lib/utils/date';
+import { hasRequiredMealComposerDetails } from '../../../lib/forms/mealComposerValidation';
 import {
   getTemplateLibraryLimitPromptCopy,
   getTemplateLibraryUsageHelperText,
@@ -128,11 +129,7 @@ export default function QuickAddComposer({
   }
 
   function validateForm() {
-    if (!form.name.trim()) {
-      return feedbackMessages.mealDetailsRequired;
-    }
-
-    if (!form.category) {
+    if (!hasRequiredMealComposerDetails(form)) {
       return feedbackMessages.mealDetailsRequired;
     }
 

@@ -26,7 +26,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 8px;
-  width: fit-content;
+  width: max-content;
   max-width: min(calc(100vw - 24px), 520px);
   min-height: 36px;
   padding: 6px 8px;
@@ -86,7 +86,7 @@
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 
 .actions {
@@ -148,8 +148,8 @@
   }
 
   .toast {
-    width: 100%;
-    max-width: none;
+    width: max-content;
+    max-width: 100%;
     box-sizing: border-box;
   }
 
