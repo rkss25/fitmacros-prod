@@ -1,3 +1,12 @@
+## M-PWA-02 — Installability Presentation Audit and Validation Hardening
+
+- Completed an audit-first installability presentation pass against the current M-PWA-01 source-of-truth repo.
+- Added `docs/dev-rule/mobile-pwa-installability-presentation-audit.md` to record the verified manifest, icon, Apple metadata, shortcut, screenshot, and manual QA status for installed-app presentation.
+- Hardened `scripts/validate-pwa-assets.mjs` so `npm run pwa:validate` now verifies PNG signatures, icon dimensions, Apple touch icon dimensions, manifest identity/launch/display metadata, theme color shape, categories, and core route shortcut metadata.
+- Linked the M-PWA-02 audit from the existing PWA installability/offline shell contract.
+- Confirmed no manifest field replacement, icon redraw, screenshot asset addition, install prompt productization, service-worker lifecycle change, runtime behavior change, package change, Firebase change, logging/macro logic change, nav change, toast visual change, or offline write behavior was made.
+
+
 ## M-PWA-01 — Evidence Baseline and Live-Device QA Matrix
 
 - Added `docs/dev-rule/mobile-pwa-qa-matrix.md` as the dedicated manual/browser/device evidence checklist for the current mobile + PWA readiness phase.

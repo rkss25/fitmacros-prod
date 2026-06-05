@@ -84,6 +84,16 @@ Manual QA evidence is tracked in:
 
 Use that matrix to separate source-code verified status, manual QA required items, deployed/browser-cache issues, and real implementation blockers before changing service-worker, install prompt, offline UX, overlay, automation, or performance code.
 
+## 2026-06-05 M-PWA-02 installability presentation audit
+
+M-PWA-02 was handled as an audit-first installability presentation pass. The current source already has the expected manifest identity, launch URL, standalone display mode, dark/light browser theme-color metadata, Apple mobile metadata, required icon files, maskable icon, Apple touch icon, and core route shortcuts.
+
+The source-level audit and validation hardening are recorded in:
+
+- `docs/dev-rule/mobile-pwa-installability-presentation-audit.md`
+
+No manifest field replacement, icon redraw, screenshot addition, install prompt productization, service-worker lifecycle change, runtime behavior change, or package change was made in this phase. Manifest screenshots and richer app-store-like media remain deferred until actual product-approved capture assets are available.
+
 
 ## 2026-06-03 hardening notes
 

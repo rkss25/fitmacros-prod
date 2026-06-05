@@ -21,42 +21,154 @@ async function fileExists(relativePath) {
   }
 }
 
+async function readPngDimensions(relativePath) {
+  const fullPath = path.join(repoRoot, relativePath);
+  const file = await fs.readFile(fullPath);
+  const pngSignature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+  assert(file.length >= 24, `${relativePath} must be a valid PNG file.`);
+
+  for (let index = 0; index < pngSignature.length; index += 1) {
+    assert(file[index] === pngSignature[index], `${relativePath} must have a valid PNG signature.`);
+  }
+
+  assert(file.toString('ascii', 12, 16) === 'IHDR', `${relativePath} must include a PNG IHDR chunk.`);
+
+  return {
+    width: file.readUInt32BE(16),
+    height: file.readUInt32BE(20),
+  };
+}
+
+async function assertPngDimensions(relativePath, expectedWidth, expectedHeight) {
+  assert(await fileExists(relativePath), `${relativePath} must exist.`);
+
+  const { width, height } = await readPngDimensions(relativePath);
+  assert(
+    width === expectedWidth && height === expectedHeight,
+    `${relativePath} must be ${expectedWidth}x${expectedHeight}; found ${width}x${height}.`
+  );
+}
+
+function assertHexColor(value, fieldName) {
+  assert(/^#[0-9a-f]{6}$/i.test(value), `Manifest ${fieldName} must be a 6-digit hex color.`);
+}
+
+function hasManifestIcon(manifest, expectedIcon) {
+  return manifest.icons.some((icon) => {
+    const purpose = String(icon.purpose || '');
+
+    return (
+      icon.src === expectedIcon.src &&
+      icon.sizes === expectedIcon.sizes &&
+      icon.type === 'image/png' &&
+      purpose.split(/\s+/).includes(expectedIcon.purpose)
+    );
+  });
+}
+
+function assertShortcut(shortcut, expectedName, expectedUrl) {
+  assert(shortcut, `Manifest shortcut ${expectedName} must exist.`);
+  assert(shortcut.name === expectedName, `Manifest shortcut name must be ${expectedName}.`);
+  assert(shortcut.short_name === expectedName, `Manifest shortcut short_name must be ${expectedName}.`);
+  assert(shortcut.description, `Manifest shortcut ${expectedName} must include a description.`);
+  assert(shortcut.url === expectedUrl, `Manifest shortcut ${expectedName} must point to ${expectedUrl}.`);
+  assert(Array.isArray(shortcut.icons) && shortcut.icons.length >= 1, `Manifest shortcut ${expectedName} must include an icon.`);
+  assert(
+    shortcut.icons.some(
+      (icon) =>
+        icon.src === '/icons/fitmacros-icon-192.png' && icon.sizes === '192x192' && icon.type === 'image/png'
+    ),
+    `Manifest shortcut ${expectedName} must use the 192x192 fitmacros icon.`
+  );
+}
+
 const indexHtml = await fs.readFile(path.join(repoRoot, 'index.html'), 'utf8');
 const manifest = JSON.parse(await fs.readFile(path.join(publicDir, 'manifest.webmanifest'), 'utf8'));
 
 assert(indexHtml.includes('<link rel="manifest" href="/manifest.webmanifest"'), 'index.html must link public/manifest.webmanifest.');
 assert(indexHtml.includes('name="theme-color"'), 'index.html must include theme-color metadata.');
+assert(indexHtml.includes('media="(prefers-color-scheme: light)"'), 'index.html must include light theme-color metadata.');
 assert(indexHtml.includes('apple-mobile-web-app-capable'), 'index.html must include iOS mobile web app metadata.');
+assert(indexHtml.includes('apple-mobile-web-app-status-bar-style'), 'index.html must include iOS status bar metadata.');
+assert(indexHtml.includes('apple-mobile-web-app-title" content="fitmacros"'), 'index.html Apple app title must be fitmacros.');
 assert(indexHtml.includes('rel="apple-touch-icon"'), 'index.html must include apple-touch-icon.');
+assert(indexHtml.includes('/icons/apple-touch-icon.png'), 'index.html must reference the apple touch icon.');
 
+assert(manifest.id === '/', 'Manifest id must be /.');
 assert(manifest.name === 'fitmacros', 'Manifest name must be fitmacros.');
 assert(manifest.short_name === 'fitmacros', 'Manifest short_name must be fitmacros.');
-assert(manifest.start_url, 'Manifest must include start_url.');
+assert(manifest.description, 'Manifest must include a description.');
+assert(manifest.start_url === '/today?source=pwa', 'Manifest start_url must open the app dashboard through the PWA source marker.');
 assert(manifest.scope === '/', 'Manifest scope must be /.');
 assert(manifest.display === 'standalone', 'Manifest display must be standalone.');
-assert(manifest.theme_color, 'Manifest must include theme_color.');
-assert(manifest.background_color, 'Manifest must include background_color.');
+assert(
+  Array.isArray(manifest.display_override) && manifest.display_override.includes('standalone'),
+  'Manifest display_override must preserve standalone display.'
+);
+assert(manifest.orientation === 'portrait-primary', 'Manifest orientation must be portrait-primary.');
+assertHexColor(manifest.theme_color, 'theme_color');
+assertHexColor(manifest.background_color, 'background_color');
+assert(manifest.lang === 'en', 'Manifest lang must be en.');
+assert(manifest.dir === 'ltr', 'Manifest dir must be ltr.');
+assert(Array.isArray(manifest.categories) && manifest.categories.includes('health'), 'Manifest categories must include health.');
+assert(Array.isArray(manifest.categories) && manifest.categories.includes('fitness'), 'Manifest categories must include fitness.');
 assert(Array.isArray(manifest.icons) && manifest.icons.length >= 3, 'Manifest must include icon entries.');
 
-const requiredIcons = [
-  '/icons/fitmacros-icon-192.png',
-  '/icons/fitmacros-icon-512.png',
-  '/icons/fitmacros-maskable-512.png',
+const requiredManifestIcons = [
+  {
+    src: '/icons/fitmacros-icon-192.png',
+    sizes: '192x192',
+    purpose: 'any',
+    relativePath: 'public/icons/fitmacros-icon-192.png',
+    width: 192,
+    height: 192,
+  },
+  {
+    src: '/icons/fitmacros-icon-512.png',
+    sizes: '512x512',
+    purpose: 'any',
+    relativePath: 'public/icons/fitmacros-icon-512.png',
+    width: 512,
+    height: 512,
+  },
+  {
+    src: '/icons/fitmacros-maskable-512.png',
+    sizes: '512x512',
+    purpose: 'maskable',
+    relativePath: 'public/icons/fitmacros-maskable-512.png',
+    width: 512,
+    height: 512,
+  },
 ];
 
-for (const src of requiredIcons) {
-  assert(manifest.icons.some((icon) => icon.src === src), `Manifest must reference ${src}.`);
-  assert(await fileExists(path.join('public', src)), `${src} must exist.`);
+for (const icon of requiredManifestIcons) {
+  assert(hasManifestIcon(manifest, icon), `Manifest must reference ${icon.src} as a ${icon.sizes} ${icon.purpose} PNG icon.`);
+  await assertPngDimensions(icon.relativePath, icon.width, icon.height);
 }
 
-assert(
-  manifest.icons.some((icon) => String(icon.purpose || '').includes('maskable')),
-  'Manifest must include a maskable icon.'
-);
 assert(await fileExists('public/icons/apple-touch-icon.png'), 'Apple touch icon must exist.');
+await assertPngDimensions('public/icons/apple-touch-icon.png', 180, 180);
+
+assert(Array.isArray(manifest.shortcuts) && manifest.shortcuts.length >= 3, 'Manifest must include core route shortcuts.');
+assertShortcut(
+  manifest.shortcuts.find((shortcut) => shortcut.name === 'Today'),
+  'Today',
+  '/today?source=pwa_shortcut'
+);
+assertShortcut(
+  manifest.shortcuts.find((shortcut) => shortcut.name === 'Quick Log'),
+  'Quick Log',
+  '/quick-log?source=pwa_shortcut'
+);
+assertShortcut(
+  manifest.shortcuts.find((shortcut) => shortcut.name === 'Meals'),
+  'Meals',
+  '/meals?source=pwa_shortcut'
+);
+
 assert(await fileExists('public/sw.js'), 'Service worker source must exist at public/sw.js.');
 assert(await fileExists('public/offline.html'), 'Offline fallback must exist at public/offline.html.');
-assert(indexHtml.includes('/icons/apple-touch-icon.png'), 'index.html must reference the apple touch icon.');
 
 const swSource = await fs.readFile(path.join(publicDir, 'sw.js'), 'utf8');
 assert(swSource.includes('firestore.googleapis.com'), 'Service worker must keep Firestore network-only.');
