@@ -1,0 +1,109 @@
+.menuWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.triggerWrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.panel {
+  position: fixed;
+  width: var(--action-menu-panel-width, 216px);
+  top: var(--action-menu-top, -9999px);
+  left: var(--action-menu-left, -9999px);
+  visibility: var(--action-menu-visibility, hidden);
+  transform-origin: var(--action-menu-transform-origin, top right);
+  padding: 8px;
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
+  background: var(--main-background);
+  box-shadow: 0 16px 28px rgba(0, 0, 0, 0.28);
+  z-index: 999;
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+}
+
+.item {
+  width: 100%;
+  padding: 9px 8px;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--type-color-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:focus-visible {
+  background: var(--subtle-darker-background);
+  outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover {
+    background: var(--subtle-darker-background);
+    outline: none;
+  }
+}
+
+.itemDivided {
+  margin-top: 0;
+}
+
+.itemDanger {
+  color: var(--danger);
+}
+
+.itemDisabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.itemDisabled:focus-visible {
+  background: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .itemDisabled:hover {
+    background: transparent;
+  }
+}
+
+.itemIcon {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  color: currentColor;
+}
+
+.itemCopy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.itemLabel {
+  font-size: 14px;
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-control);
+  color: currentColor;
+}
+
+.itemDescription {
+  font-size: 12px;
+  line-height: var(--line-height-body);
+  font-weight: var(--type-weight-helper);
+  color: var(--type-color-helper);
+}

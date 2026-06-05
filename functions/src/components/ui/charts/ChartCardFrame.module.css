@@ -1,0 +1,124 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 232px;
+  height: 100%;
+}
+
+.headerRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.titleRow {
+  grid-column: 2;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  min-width: 0;
+  text-align: center;
+}
+
+.actions {
+  grid-column: 3;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--chart-type-title-size);
+  line-height: var(--line-height-tight);
+  font-weight: var(--chart-type-title-weight);
+  letter-spacing: -0.01em;
+  color: var(--chart-type-title-color);
+}
+
+.description {
+  max-width: min(58ch, 100%);
+  color: var(--chart-type-muted-color);
+  font-size: var(--chart-type-badge-size);
+  line-height: 1.35;
+  font-weight: var(--font-weight-medium);
+}
+
+.chartWrap {
+  height: var(--shared-chart-frame-height, 150px);
+  min-height: 0;
+}
+
+.tooltip {
+  background: var(--main-background);
+  border: 1px solid color-mix(in srgb, var(--divider) 80%, transparent);
+  border-radius: var(--radius-md);
+  padding: 7px 10px;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.tooltipLabel {
+  font-size: var(--chart-type-tooltip-label-size);
+  font-weight: var(--font-weight-medium);
+  color: var(--chart-type-muted-color);
+}
+
+.tooltipValue {
+  font-size: var(--chart-type-badge-size);
+  font-weight: var(--chart-type-value-weight);
+  color: var(--chart-type-title-color);
+  margin-top: 2px;
+}
+
+.tooltipTag {
+  font-size: var(--chart-type-badge-size);
+  font-weight: var(--font-weight-medium);
+  color: var(--hero-tooltip-tag-color, var(--chart-type-muted-color));
+  margin-top: 4px;
+}
+
+.tooltipRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.tooltipSmallLabel {
+  font-size: var(--chart-type-badge-size);
+  color: var(--chart-type-muted-color);
+  min-width: 46px;
+}
+
+.tooltipValueRow {
+  font-size: var(--chart-type-badge-size);
+  font-weight: var(--font-weight-medium);
+  color: var(--chart-type-title-color);
+}
+
+.tooltipDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: var(--chart-tooltip-dot-color, var(--text-muted));
+}
+
+.tooltipTotal {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid color-mix(in srgb, var(--divider) 70%, transparent);
+  font-size: var(--chart-type-badge-size);
+  font-weight: var(--font-weight-medium);
+  color: var(--chart-type-title-color);
+}
+
+.tooltipNoData {
+  font-size: var(--chart-type-badge-size);
+  font-weight: var(--font-weight-medium);
+  color: var(--chart-type-muted-color);
+  margin-top: 3px;
+}

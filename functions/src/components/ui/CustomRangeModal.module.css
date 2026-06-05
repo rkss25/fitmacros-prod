@@ -1,0 +1,93 @@
+.overlayRoot {
+  z-index: 1250;
+}
+
+.backdrop {
+  background: transparent;
+}
+
+.panel {
+  position: fixed;
+  top: var(--custom-range-modal-top, max(10px, env(safe-area-inset-top, 0px)));
+  left: var(--custom-range-modal-left, max(10px, env(safe-area-inset-left, 0px)));
+  width: min(392px, calc(100vw - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  max-height: calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow: auto;
+  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  background: var(--main-background);
+  box-shadow: var(--shadow-lg);
+  padding: 12px;
+}
+
+.header {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.titleWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
+}
+
+.titleWrap svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.helperText {
+  margin: 0;
+  font-size: var(--form-type-helper-size);
+  line-height: var(--form-type-helper-line-height);
+  font-weight: var(--form-type-helper-weight);
+  color: var(--form-type-helper-color);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(var(--shared-date-field-min-width, 164px), 1fr));
+  gap: 14px;
+}
+
+.fieldBlock {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  align-content: start;
+}
+
+.fieldLabel {
+  font-size: var(--type-size-mini-card-label);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-mini-card-label);
+  letter-spacing: var(--type-tracking-mini-card-label);
+  color: var(--type-color-mini-card-label);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+@media (max-width: 520px) {
+  .panel {
+    right: max(10px, env(safe-area-inset-right, 0px));
+    left: max(10px, env(safe-area-inset-left, 0px));
+    width: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .fields {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}

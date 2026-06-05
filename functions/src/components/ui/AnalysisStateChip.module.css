@@ -1,0 +1,68 @@
+.chip {
+  --analysis-state-chip-color: var(--text-muted);
+  --analysis-state-chip-background: color-mix(in srgb, var(--text) 6%, transparent);
+  --analysis-state-chip-border: var(--divider);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--analysis-state-chip-border);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--analysis-state-chip-background);
+  color: var(--analysis-state-chip-color);
+  font-size: var(--guidance-type-badge-size, var(--type-size-caption));
+  line-height: var(--line-height-tight);
+  font-weight: var(--app-type-badge-weight, var(--font-weight-semibold));
+  white-space: nowrap;
+}
+
+.chip[data-borderless='true'] {
+  border-color: transparent;
+}
+
+.consistency {
+  --analysis-state-chip-color: var(--insight-consistency, #14b8a6);
+  --analysis-state-chip-background: color-mix(in srgb, var(--insight-consistency, #14b8a6) 12%, transparent);
+  --analysis-state-chip-border: color-mix(in srgb, var(--insight-consistency, #14b8a6) 24%, var(--divider));
+}
+
+.adherence {
+  --analysis-state-chip-color: var(--insight-adherence, #8b5cf6);
+  --analysis-state-chip-background: color-mix(in srgb, var(--insight-adherence, #8b5cf6) 12%, transparent);
+  --analysis-state-chip-border: color-mix(in srgb, var(--insight-adherence, #8b5cf6) 24%, var(--divider));
+}
+
+.onTrack {
+  --analysis-state-chip-color: var(--success, #16a34a);
+  --analysis-state-chip-background: color-mix(in srgb, var(--success, #16a34a) 10%, transparent);
+  --analysis-state-chip-border: color-mix(in srgb, var(--success, #16a34a) 22%, var(--divider));
+}
+
+.open,
+.closed,
+.info,
+.neutral {
+  --analysis-state-chip-color: var(--text-secondary);
+  --analysis-state-chip-background: color-mix(in srgb, var(--text-secondary) 8%, transparent);
+  --analysis-state-chip-border: color-mix(in srgb, var(--text-secondary) 18%, var(--divider));
+}
+
+.closed {
+  --analysis-state-chip-background: color-mix(in srgb, var(--text-secondary) 10%, transparent);
+  --analysis-state-chip-border: color-mix(in srgb, var(--text-secondary) 22%, var(--divider));
+}
+
+.over {
+  --analysis-state-chip-color: var(--danger, #dc2626);
+  --analysis-state-chip-background: color-mix(in srgb, var(--danger, #dc2626) 10%, transparent);
+  --analysis-state-chip-border: color-mix(in srgb, var(--danger, #dc2626) 22%, var(--divider));
+}
+
+.under,
+.watch {
+  --analysis-state-chip-color: var(--warning, #ca8a04);
+  --analysis-state-chip-background: color-mix(in srgb, var(--warning, #ca8a04) 10%, transparent);
+  --analysis-state-chip-border: color-mix(in srgb, var(--warning, #ca8a04) 22%, var(--divider));
+}

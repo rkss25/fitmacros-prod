@@ -1,0 +1,15 @@
+.recentIcon {
+  --log-section-icon-color: var(--accent);
+}
+
+.favoriteIcon {
+  --log-section-icon-color: var(--accent);
+}
+
+.systemIcon {
+  --log-section-icon-color: var(--accent);
+}
+
+.templateIcon {
+  --log-section-icon-color: var(--accent);
+}

@@ -1,0 +1,55 @@
+# Deleted files
+
+- `src/features/history/components/HistoryOverviewCard.module.css` — replaced by shared `src/components/ui/OverviewSection.module.css`.
+- `src/features/insights/components/InsightsTrendMetricCards.module.css` — replaced by shared chart/footer primitives and shared dashboard chart card styling.
+- `src/features/dashboard/components/TodayGuidanceCard.module.css` — stale duplicate guidance-card stylesheet; Today guidance renders through shared `GuidanceSummaryCard`.
+- `src/components/layout/screenLayout.js` — replaced by shared `src/components/layout/ScreenScaffold.module.css` CSS ownership classes.
+- `src/features/insights/InsightsScreen.module.css` — became empty after Insights migrated to shared screen scaffold classes.
+- `src/features/projection/components/ProjectionBodyGoalSection.module.css` — removed after Projection reference metrics migrated to the shared locked-field/read-only control contract.
+- `src/features/projection/components/ProjectionResultSection.jsx` — removed after Simulator moved to a chart-first layout.
+- `src/features/projection/components/ProjectionResultSection.module.css` — stale stylesheet for the removed Simulator result hero.
+- `src/features/projection/components/ProjectionQuickActionsSection.jsx` — replaced by compact Profile/Adaptive actions inside `ProjectionPlanningSection`.
+- `src/features/projection/components/ProjectionQuickActionsSection.module.css` — stale stylesheet for the removed quick-actions wrapper.
+
+## Simulator configuration correction cleanup — 2026-05-31
+
+The following shared compact ruler files were removed after the Simulator influence controls were corrected to normal range sliders:
+
+- `src/components/ui/CompactRulerSlider.jsx`
+- `src/components/ui/CompactRulerSlider.module.css`
+
+Reason:
+
+- The compact ruler treatment was rejected for Simulator configuration because it did not match the completed Profile-style form language.
+- Simulator influences now use the shared `src/components/ui/RangeSlider.jsx` control instead.
+
+## POST-ARCH-04 — audit remediation cleanup — 2026-06-05
+
+The following files were removed after POST-ARCH-03 import/search verification confirmed they were unused or obsolete:
+
+- `src/components/ui/GlobalFeedbackLayer.module.css`
+- `src/components/system/NetworkStatusBanner.module.css`
+- `src/components/ui/DragScrollRegion.jsx`
+- `src/components/ui/DropdownSectionHeader.jsx`
+- `src/components/ui/DropdownSectionHeader.module.css`
+- `src/components/ui/IconActionGroup.jsx`
+- `src/components/ui/IconActionGroup.module.css`
+- `src/components/ui/InlineActionGroup.jsx`
+- `src/components/ui/DateRangeControls.jsx`
+- `src/components/ui/DateRangeControls.module.css`
+- `src/components/ui/FieldGrid.jsx`
+- `src/components/ui/Tabs.jsx`
+- `src/components/ui/Tabs.module.css`
+- `src/components/ui/SummaryStatCard.jsx`
+- `src/components/ui/SummaryStatCard.module.css`
+- `src/features/projection/components/ProjectionStickySummary.jsx`
+- `src/features/projection/components/ProjectionStickySummary.module.css`
+- `src/components/ui/analyticsSurfacePrimitives.js`
+- `src/lib/firebase/dailyLogs/dailyLogRepoCore.js`
+
+Preserved intentionally:
+
+- `src/components/ui/InlineNotice.jsx` — still valid for non-system/form-adjacent notices.
+- `src/lib/firebase/privateContract.js` — used by Firestore rules tests.
+- `src/styles/screenTypography.js` — used by typography guardrails.
+- `src/app/routes.config.js` — used by app routing and SEO validation.

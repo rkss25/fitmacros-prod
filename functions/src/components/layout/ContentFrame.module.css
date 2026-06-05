@@ -1,0 +1,22 @@
+.scrollArea {
+  position: fixed;
+  inset: var(--content-frame-top-inset, 0px) 0 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  overflow-x: hidden;
+  background: var(--system-background);
+}
+
+.inner {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding-top: 0;
+  padding-right: max(14px, var(--safe-area-right));
+  padding-bottom: max(
+    calc(var(--bottom-nav-effective-height, var(--bottom-nav-total-height)) + 20px),
+    calc(var(--keyboard-inset-height) + 20px)
+  );
+  padding-left: max(14px, var(--safe-area-left));
+  box-sizing: border-box;
+}

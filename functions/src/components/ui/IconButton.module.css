@@ -1,0 +1,134 @@
+.button {
+  --icon-button-size: 38px;
+  --icon-button-radius: var(--radius-icon-button, var(--radius-pill));
+  --icon-button-color-resolved: var(--icon-button-color, var(--text-secondary, var(--text)));
+  --icon-button-hover-color-resolved: var(--icon-button-hover-color, var(--icon-button-color-resolved));
+  --icon-button-active-color-resolved: var(--icon-button-active-color, var(--color-brand-accent));
+  --icon-button-surface-background: var(--button-background);
+  --icon-button-hover-background: var(--button-background);
+  --icon-button-pressed-background: var(--button-background);
+  --icon-button-highlight-color: var(--color-brand-accent);
+  --icon-button-result-accent-background: var(--color-brand-accent);
+  --icon-button-result-accent-color: var(--color-brand-accent-contrast);
+  --icon-button-result-danger-background: var(--color-feedback-error-neon);
+  --icon-button-result-danger-color: var(--color-feedback-error-neon-contrast);
+  --icon-button-base-shadow: 0 0 0 0 transparent;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
+  min-width: var(--icon-button-size);
+  min-height: var(--icon-button-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--icon-button-radius);
+  background: transparent;
+  color: var(--icon-button-color-resolved);
+  box-shadow: var(--icon-button-base-shadow);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.button[data-surface='always'] {
+  background: var(--icon-button-surface-background);
+  color: var(--icon-button-color-resolved);
+}
+
+.button[data-interactive='true'] {
+  color: var(--icon-button-hover-color-resolved);
+}
+
+.button[data-surface='hover'][data-interactive='true'],
+.button[data-surface='always'][data-interactive='true'] {
+  background: var(--icon-button-hover-background);
+}
+
+.button[data-surface='none'][data-interactive='true'] {
+  background: transparent;
+}
+
+.button[data-highlighted='true'] {
+  box-shadow:
+    var(--icon-button-base-shadow),
+    inset 0 0 0 1px var(--icon-button-highlight-color);
+}
+
+.button[data-highlighted='true'][data-highlight-surface='accent'] {
+  background: var(--icon-button-result-accent-background);
+  color: var(--icon-button-result-accent-color);
+}
+
+.button[data-highlighted='true'][data-highlight-surface='danger'] {
+  background: var(--icon-button-result-danger-background);
+  color: var(--icon-button-result-danger-color);
+  --icon-button-highlight-color: var(--icon-button-result-danger-background);
+}
+
+.button[data-surface='hover'][data-pressed='true']:not([data-highlighted='true']):not([data-no-press='true']),
+.button[data-surface='always'][data-pressed='true']:not([data-highlighted='true']):not([data-no-press='true']) {
+  background: var(--icon-button-pressed-background);
+}
+
+.button[data-surface='none'][data-pressed='true']:not([data-no-press='true']) {
+  background: transparent;
+}
+
+
+.button[data-highlighted='true'][data-highlight-surface='accent'][data-pressed='true'] {
+  background: var(--icon-button-result-accent-background);
+  color: var(--icon-button-result-accent-color);
+}
+
+.button[data-highlighted='true'][data-highlight-surface='none'][data-pressed='true'] {
+  box-shadow:
+    var(--icon-button-base-shadow),
+    inset 0 0 0 1px var(--icon-button-highlight-color);
+}
+
+.button[data-pressed='true']:not([data-no-press='true']) {
+  transform: translateY(0.5px);
+}
+
+.button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.button:disabled[data-preserve-disabled-visual='true'] {
+  opacity: 1;
+  cursor: default;
+}
+
+.centeringShell {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  align-items: center;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.iconWrap {
+  width: var(--icon-button-resolved-icon-size, var(--icon-button-icon-size, 18px));
+  height: var(--icon-button-resolved-icon-size, var(--icon-button-icon-size, 18px));
+  min-width: var(--icon-button-resolved-icon-size, var(--icon-button-icon-size, 18px));
+  min-height: var(--icon-button-resolved-icon-size, var(--icon-button-icon-size, 18px));
+  display: grid;
+  place-items: center;
+  align-self: center;
+  justify-self: center;
+  line-height: 0;
+  flex-shrink: 0;
+  pointer-events: none;
+}

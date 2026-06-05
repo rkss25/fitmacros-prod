@@ -1,0 +1,79 @@
+.field {
+  display: grid;
+  align-content: start;
+  gap: var(--form-space-field-gap);
+  min-height: auto;
+}
+
+.labelRow {
+  min-height: 14px;
+  display: flex;
+  align-items: center;
+}
+
+.labelElement {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+.labelText {
+  min-width: 0;
+  color: var(--form-type-label-color);
+  font-size: var(--form-type-label-size);
+  font-weight: var(--form-type-label-weight);
+  line-height: var(--form-type-label-line-height);
+  letter-spacing: var(--form-type-label-tracking);
+  text-transform: uppercase;
+}
+
+.controlWrap {
+  display: grid;
+}
+
+.inlineControlWrap {
+  display: flex;
+  align-items: center;
+}
+
+.control {
+  width: 100%;
+  min-height: var(--shared-control-height, 46px);
+  height: var(--shared-control-height, 46px);
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--divider);
+  background: var(--main-background);
+  color: var(--type-color-control);
+  outline: none;
+  box-sizing: border-box;
+  font-size: var(--form-type-control-size);
+  font-weight: var(--form-type-control-weight);
+  line-height: var(--form-type-control-line-height);
+  box-shadow: none;
+}
+
+.helperText {
+  margin: 0;
+  color: var(--form-type-helper-color);
+  font-size: var(--form-type-helper-size);
+  font-weight: var(--form-type-helper-weight);
+  line-height: var(--form-type-helper-line-height);
+}
+
+.readOnlyControl {
+  cursor: default;
+  background: var(--subtle-darker-background);
+  border-color: color-mix(in srgb, var(--divider) 78%, transparent);
+  box-shadow: none;
+  opacity: 1;
+  -webkit-text-fill-color: var(--form-type-muted-color);
+  color: var(--form-type-muted-color);
+  pointer-events: none;
+}
+
+.readOnlyControl:disabled {
+  cursor: default;
+  opacity: 1;
+  pointer-events: none;
+}

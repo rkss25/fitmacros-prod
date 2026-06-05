@@ -1,23 +1,51 @@
 {
-  "name": "fitmacros-functions",
+  "name": "fitmacros",
   "private": true,
-  "engines": {
-    "node": "20"
-  },
-  "main": "index.js",
+  "version": "0.0.0",
+  "type": "module",
   "scripts": {
-    "serve": "firebase emulators:start --only functions",
-    "shell": "firebase functions:shell",
-    "deploy": "firebase deploy --only functions",
-    "logs": "firebase functions:log",
-    "test": "node --test"
+    "dev": "vite",
+    "build": "npm run seo:generate && vite build && npm run seo:prerender && npm run seo:validate",
+    "lint": "node ./scripts/run-eslint.mjs .",
+    "lint:typography": "node ./scripts/check-typography-guardrails.mjs",
+    "ci:validate": "npm run lint && npm run lint:typography && npm run lint:typography:contrast && npm run test && npm run build",
+    "preview": "vite preview",
+    "test": "vitest run --exclude tests/firestore/**",
+    "test:run": "vitest run --exclude tests/firestore/**",
+    "test:watch": "vitest --exclude tests/firestore/**",
+    "test:ui": "vitest --ui --exclude tests/firestore/**",
+    "test:rules": "firebase emulators:exec --only firestore \"vitest run tests/firestore --environment node\"",
+    "lint:typography:contrast": "node ./scripts/check-typography-contrast.mjs",
+    "seo:generate": "node ./scripts/generate-seo-assets.mjs",
+    "seo:prerender": "node ./scripts/prerender-public-pages.mjs",
+    "seo:validate": "node ./scripts/validate-seo.mjs",
+    "readiness:style-ownership": "node ./scripts/check-style-ownership.mjs",
+    "pwa:validate": "node ./scripts/validate-pwa-assets.mjs && node ./scripts/validate-pwa-runtime.mjs",
+    "pwa:runtime": "node ./scripts/validate-pwa-runtime.mjs",
+    "readiness:firebase-entrypoints": "node ./scripts/check-firebase-entrypoints.mjs"
   },
   "dependencies": {
-    "firebase-admin": "^13.5.0",
-    "firebase-functions": "^6.0.1",
-    "stripe": "^18.4.0"
+    "firebase": "12.13.0",
+    "lucide-react": "^0.577.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "recharts": "^3.8.1",
+    "zustand": "^5.0.11"
   },
   "devDependencies": {
-    "firebase-tools": "^15.11.0"
+    "@eslint/js": "^9.39.3",
+    "@firebase/rules-unit-testing": "5.0.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.39.3",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.4.0",
+    "jsdom": "^28.1.0",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.4",
+    "@vitejs/plugin-react": "^4.5.2"
   }
 }

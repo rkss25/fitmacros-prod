@@ -1,0 +1,205 @@
+.avatarEditor {
+  --user-avatar-size: 118px;
+  display: inline-grid;
+  place-items: center;
+  min-width: 0;
+}
+
+.avatarTrigger {
+  width: var(--user-avatar-size);
+  height: var(--user-avatar-size);
+  min-width: var(--user-avatar-size);
+  min-height: var(--user-avatar-size);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.avatarTrigger:disabled {
+  cursor: default;
+}
+
+.avatarFrame {
+  width: var(--user-avatar-size);
+  height: var(--user-avatar-size);
+  transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.avatarTrigger:focus-visible .avatarFrame {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .avatarTrigger:not(:disabled):hover .avatarFrame {
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+}
+
+.avatarTrigger:not(:disabled):active .avatarFrame {
+  transform: translateY(0.5px);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.fileInput {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.picturePanel,
+.cameraPanelComposer,
+.focusPanel {
+  display: grid;
+  gap: 16px;
+  min-height: min(420px, calc(var(--visual-viewport-height) - 180px));
+  align-content: start;
+}
+
+.picturePanel {
+  justify-items: center;
+}
+
+.avatarGrid {
+  --profile-picture-option-size: 124px;
+  display: grid;
+  grid-template-columns: repeat(3, var(--profile-picture-option-size));
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.pictureOption {
+  width: var(--profile-picture-option-size);
+  height: var(--profile-picture-option-size);
+  min-width: var(--profile-picture-option-size);
+  min-height: var(--profile-picture-option-size);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--button-background);
+  color: var(--button-foreground);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 160ms ease, transform 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+
+.pictureOption[data-selected='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pictureOption:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pictureOption:not(:disabled):hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
+  }
+}
+
+.pictureOption:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.pictureActionIcon {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  line-height: 0;
+}
+
+.avatarOptionImage {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.cameraPreviewWrap,
+.focusPreviewShell {
+  min-height: 260px;
+  border-radius: var(--radius-app-row, var(--radius-lg));
+  overflow: hidden;
+  background: var(--subtle-dark-background);
+  display: grid;
+  place-items: center;
+}
+
+.cameraPreview {
+  width: 100%;
+  height: 100%;
+  min-height: 260px;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.cameraError {
+  padding: 16px;
+  color: var(--button-foreground);
+  font-size: 13px;
+  line-height: var(--line-height-body);
+  text-align: center;
+}
+
+.cameraActions,
+.focusActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.focusPreviewShell {
+  width: min(260px, 100%);
+  min-height: auto;
+  aspect-ratio: 1;
+  justify-self: center;
+  border-radius: 999px;
+}
+
+.focusPreviewImage {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.focusControls {
+  display: grid;
+  gap: 12px;
+}
+
+@media (max-width: 520px) {
+  .avatarGrid {
+    --profile-picture-option-size: clamp(72px, calc((100vw - 96px) / 3), 112px);
+    grid-template-columns: repeat(3, var(--profile-picture-option-size));
+    gap: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .avatarGrid {
+    --profile-picture-option-size: clamp(68px, calc((100vw - 88px) / 3), 96px);
+    gap: 8px;
+  }
+}

@@ -1,0 +1,46 @@
+.root {
+  --favorite-toggle-color: var(--macro-fat);
+  line-height: 0;
+  color: var(--text-muted-ui);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    opacity 160ms ease;
+}
+
+.root svg {
+  fill: transparent;
+  transition: fill 160ms ease;
+}
+
+.root[data-active='true'] {
+  color: var(--favorite-toggle-color);
+}
+
+.root[data-active='true'] svg {
+  fill: currentColor;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.indicator {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  pointer-events: none;
+}
+
+.compactIndicator {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  min-height: 22px;
+}

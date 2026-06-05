@@ -1,0 +1,146 @@
+import { buildEmptyEngineOutput, validateEngineInput } from './contracts';
+
+describe('core engine contracts', () => {
+  it('builds the empty engine output structure', () => {
+    const output = buildEmptyEngineOutput();
+
+    expect(output.engineVersion).toBeTruthy();
+    expect(output.targets.recommended).toEqual({
+      kcal: null,
+      proteinG: null,
+      carbsG: null,
+      fatG: null,
+      goal: null,
+      referenceWeightKg: null,
+      macroDistributionMode: null,
+      distributionStatus: null,
+    });
+    expect(output.targets.active).toEqual({
+      kcal: null,
+      proteinG: null,
+      carbsG: null,
+      fatG: null,
+      goal: null,
+      source: null,
+      effectiveDate: null,
+    });
+    expect(output.targets.alignment).toEqual({
+      calories: null,
+      protein: null,
+      carbs: null,
+      fat: null,
+      overall: null,
+      warnings: [],
+    });
+    expect(output.context.range).toEqual({
+      startDate: '',
+      endDate: '',
+      requestedStartDate: '',
+      requestedEndDate: '',
+      totalDays: 0,
+      loggedDays: 0,
+      skippedDays: 0,
+      coverage: 0,
+      confidence: 'none',
+      rangeLabel: '',
+      isTrimmedToFirstLoggedDay: false,
+      firstLoggedDayId: '',
+      targetSnapshotCoveragePercent: 0,
+      physiologySnapshotCoveragePercent: 0,
+    });
+    expect(output.context.target).toMatchObject({
+      active: null,
+      recommended: null,
+      hasActiveTarget: false,
+      hasRecommendedTarget: false,
+      hasHistoricalSnapshots: false,
+      resolutionStrategy: 'active_target_fallback',
+    });
+    expect(output.context.programPhase).toMatchObject({
+      active: null,
+      hasActivePhase: false,
+      confidence: 'none',
+    });
+    expect(output.behavior.loggingCoverage).toEqual({
+      score: null,
+      loggedDays: 0,
+      totalDays: 0,
+      label: null,
+    });
+    expect(output.behavior.calorieConsistency).toEqual({
+      score: null,
+      evaluatedDays: 0,
+      skippedDays: 0,
+      targetKcal: null,
+      label: null,
+    });
+    expect(output.coachingReadiness).toMatchObject({
+      status: 'not_ready',
+      readinessScore: 0,
+      cadence: {
+        mode: 'not_ready',
+        recommendedCadenceDays: 0,
+        confidence: 'none',
+        reasons: [],
+      },
+      signals: {
+        recurringIssues: [],
+        improvementSignals: [],
+      },
+      dataReadiness: {
+        hasRangeContext: false,
+        hasTargetContext: false,
+        hasProgramPhaseContext: false,
+        hasWeightTrend: false,
+        hasEnoughLoggedDays: false,
+        hasEnoughCoverage: false,
+        missingCapabilities: [],
+      },
+      persistence: {
+        newFieldsRequired: false,
+        schemaChangeRequired: false,
+        notes: [],
+      },
+    });
+  });
+
+  it('returns validation errors for incomplete input', () => {
+    const result = validateEngineInput({});
+
+    expect(result.isValid).toBe(false);
+    expect(result.errors.profile).toBeTruthy();
+    expect(result.errors.dateRange).toBeTruthy();
+    expect(result.errors.dailyLogs).toBeTruthy();
+    expect(result.errors.weightHistory).toBeTruthy();
+    expect(result.errors.todayKey).toBeTruthy();
+  });
+
+  it('accepts the shell contract shape for valid input', () => {
+    const result = validateEngineInput({
+      profile: {
+        dateOfBirth: '1990-01-01',
+        sex: 'male',
+        heightCm: 180,
+        currentWeightKg: 80,
+        targetWeightKg: 75,
+        activityLevel: 'moderate',
+        goal: 'cut',
+      },
+      activeTarget: null,
+      dailyLogs: [],
+      weightHistory: [],
+      dateRange: {
+        startDate: '2026-04-01',
+        endDate: '2026-04-03',
+      },
+      todayKey: '2026-04-03',
+      options: {
+        includeProjection: false,
+        projectionInputs: null,
+      },
+    });
+
+    expect(result.isValid).toBe(true);
+    expect(result.errors).toEqual({});
+  });
+});

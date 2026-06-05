@@ -1,0 +1,79 @@
+.entryList {
+  display: block;
+  padding: 6px 18px 18px;
+}
+
+.entryListMultiDropdown {
+  padding: 4px 14px 10px;
+}
+
+.entryShell {
+  min-width: 0;
+  max-height: 96px;
+  overflow: hidden;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    max-height 320ms var(--motion-easing-soft, cubic-bezier(0.16, 1, 0.3, 1)),
+    margin-top 320ms var(--motion-easing-soft, cubic-bezier(0.16, 1, 0.3, 1)),
+    opacity 220ms ease-out,
+    transform 320ms var(--motion-easing-soft, cubic-bezier(0.16, 1, 0.3, 1));
+  will-change: max-height, margin-top, opacity, transform;
+}
+
+.entryShell + .entryShell {
+  margin-top: 14px;
+}
+
+.entryShellRemoving {
+  max-height: 0;
+  margin-top: 0 !important;
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+
+.entryCard {
+  animation: logSectionFoodEntryIn 240ms var(--motion-easing-soft, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+.entryCardMultiDropdown {
+  --food-entry-row-background: var(--main-background);
+}
+
+@keyframes logSectionFoodEntryIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entryShell,
+  .entryCard {
+    animation: none;
+    transition: none;
+    will-change: auto;
+  }
+
+  .entryShellRemoving {
+    transform: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .entryList {
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .entryList {
+    padding-inline: 14px;
+  }
+}

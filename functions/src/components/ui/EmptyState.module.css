@@ -1,0 +1,30 @@
+.wrap {
+  text-align: center;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.left {
+  text-align: left;
+}
+
+.title {
+  font-size: var(--type-size-app-card-title);
+  line-height: var(--type-line-height-app-card-title);
+  font-weight: var(--type-weight-app-card-title);
+  color: var(--type-color-body);
+}
+
+.description {
+  font-size: var(--type-size-app-card-body);
+  line-height: var(--type-line-height-app-card-body);
+  color: var(--type-color-card-body);
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.actionWrap {
+  margin-top: var(--space-2);
+  display: flex;
+  justify-content: center;
+}

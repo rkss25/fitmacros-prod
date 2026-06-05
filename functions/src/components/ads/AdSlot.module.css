@@ -1,0 +1,88 @@
+.shell {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  align-items: center;
+  justify-items: start;
+  padding: 14px 16px;
+  border-radius: var(--radius-ad-slot, var(--radius-lg));
+  border: 1px dashed rgba(148, 163, 184, 0.34);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.02), rgba(15, 23, 42, 0.04));
+  color: var(--text);
+  min-height: var(--ad-slot-min-height, 132px);
+  height: var(--ad-slot-reserved-height, var(--ad-slot-min-height, 132px));
+  max-height: var(--ad-slot-max-height, var(--ad-slot-reserved-height, var(--ad-slot-min-height, 132px)));
+  overflow: hidden;
+  contain: layout paint;
+}
+
+.compact {
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-ad-slot, var(--radius-lg));
+  height: var(--ad-slot-compact-height, var(--ad-slot-reserved-height, auto));
+  max-height: var(--ad-slot-compact-height, var(--ad-slot-max-height, none));
+  overflow: hidden;
+}
+
+.placeholderLayer {
+  width: 100%;
+  display: grid;
+  gap: inherit;
+  align-items: center;
+  justify-items: start;
+}
+
+.placeholderLayerHidden {
+  visibility: hidden;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.10);
+  color: var(--text-muted);
+  font-size: var(--type-size-micro);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: var(--type-size-body);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.description {
+  font-size: var(--type-size-label);
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.adSense {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  min-height: var(--adsense-min-height, 132px) !important;
+  height: var(--adsense-height, var(--adsense-min-height, 132px)) !important;
+  max-height: var(--adsense-max-height, var(--adsense-min-height, 132px)) !important;
+  overflow: hidden !important;
+  opacity: 0;
+  pointer-events: none;
+  background: transparent !important;
+  transition: opacity 120ms ease;
+}
+
+.adSenseVisible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.adSense iframe {
+  max-height: var(--adsense-max-height, var(--adsense-min-height, 132px)) !important;
+}

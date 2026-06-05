@@ -1,0 +1,147 @@
+.card {
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--radius-app-row, var(--radius-lg));
+  background: var(--subtle-dark-background);
+  box-shadow: none;
+}
+
+.header {
+  width: 100%;
+  min-height: 66px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 12px 14px;
+  cursor: pointer;
+}
+
+.header:focus-visible {
+  background: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .header:hover {
+    background: transparent;
+  }
+}
+
+.header:focus-visible {
+  outline: none;
+}
+
+.headerContent {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.titleRow {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dateText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--food-type-title-color);
+  font-size: var(--food-type-title-size);
+  line-height: var(--food-type-line-height);
+  font-weight: var(--food-type-title-weight);
+}
+
+.countPill {
+  min-height: 20px;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  color: var(--text-muted-ui);
+  background: color-mix(in srgb, var(--subtle-dark-background) 82%, transparent);
+  font-size: var(--type-size-micro);
+  line-height: var(--type-line-height-app-guidance-badge);
+  font-weight: var(--type-weight-app-guidance-badge);
+}
+
+.macroSummary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.macroSummary::-webkit-scrollbar {
+  display: none;
+}
+
+.macroItem {
+  flex-shrink: 0;
+  color: var(--food-type-detail-color);
+  font-size: var(--food-type-detail-size);
+  line-height: var(--food-type-line-height);
+  font-weight: var(--food-type-detail-weight);
+}
+
+.expandIcon {
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.expanded {
+  display: grid;
+  gap: 8px;
+  padding: 0 0 6px;
+}
+
+.entries {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.entriesScrollable {
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: 4px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.menuTrigger {
+  --icon-button-size: 38px;
+  --icon-button-icon-size: 18px;
+}
+
+@media (max-width: 520px) {
+  .header {
+    min-height: 64px;
+    padding: 12px 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .header {
+    padding-inline: 11px;
+  }
+}

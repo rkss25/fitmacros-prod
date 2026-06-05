@@ -1,0 +1,111 @@
+.card {
+  overflow: hidden;
+  border: none !important;
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  background: var(--main-background);
+  box-shadow: var(--shadow-sm);
+}
+
+.header {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px;
+  padding: 18px;
+}
+
+.iconWrap {
+  width: 42px;
+  height: 42px;
+  display: inline-grid;
+  place-items: center;
+  align-self: start;
+  color: var(--color-brand-accent);
+}
+
+.copyColumn {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.statusRow {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.countPill {
+  min-height: 20px;
+  display: inline-flex;
+  align-items: center;
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 0 8px;
+  color: var(--guidance-type-meta-color);
+  background: color-mix(in srgb, var(--subtle-dark-background) 82%, transparent);
+  font-size: var(--type-size-app-guidance-badge);
+  line-height: var(--type-line-height-app-guidance-badge);
+  font-weight: var(--type-weight-app-guidance-badge);
+}
+
+.title {
+  color: var(--guidance-type-title-color);
+  font-size: var(--guidance-type-title-size);
+  line-height: var(--type-line-height-app-guidance-title);
+  font-weight: var(--guidance-type-title-weight);
+}
+
+.detailText {
+  color: var(--guidance-type-body-color);
+  font-size: var(--guidance-type-body-size);
+  line-height: var(--type-line-height-app-guidance-body);
+  font-weight: var(--guidance-type-body-weight);
+}
+
+.toggleButton {
+  --icon-button-size: 38px;
+  --icon-button-icon-size: 18px;
+  color: var(--text-secondary);
+  align-self: start;
+  justify-self: end;
+  margin-top: -1px;
+}
+
+.toggleSpacer {
+  width: 38px;
+  height: 38px;
+  align-self: start;
+  justify-self: end;
+}
+
+.body {
+  display: grid;
+  padding: 0 18px 18px;
+}
+
+.detailRow {
+  display: grid;
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid color-mix(in srgb, var(--divider) 64%, transparent);
+}
+
+@media (max-width: 520px) {
+  .header {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .iconWrap {
+    width: 38px;
+    height: 38px;
+  }
+
+  .body {
+    padding: 0 16px 16px;
+  }
+}

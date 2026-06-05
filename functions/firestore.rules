@@ -1,0 +1,778 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function hasOnlyKeys(data, allowedKeys) {
+      return data.keys().hasOnly(allowedKeys);
+    }
+
+    function isTimestamp(value) {
+      return value is timestamp;
+    }
+
+    function isStringWithMaxLength(value, maxLength) {
+      return value is string && value.size() <= maxLength;
+    }
+
+    function isFiniteNumber(value, min, max) {
+      return value is int || value is float
+        ? value >= min && value <= max
+        : false;
+    }
+
+    function validSchemaMetadata(data, expectedScope) {
+      return data.schemaVersion is int
+        && data.schemaVersion == 1
+        && data.writeScope is string
+        && data.writeScope == expectedScope;
+    }
+
+    function validWidgetIdList(values) {
+      return values is list
+        && values.size() <= 12;
+    }
+
+    function validConsentPreferences(consent) {
+      return consent is map
+        && hasOnlyKeys(consent, ['analytics', 'marketing', 'hasInteracted', 'updatedAt'])
+        && consent.analytics is bool
+        && consent.marketing is bool
+        && consent.hasInteracted is bool
+        && (!('updatedAt' in consent) || consent.updatedAt == null || consent.updatedAt is int);
+    }
+
+    function validPreferences(preferences) {
+      return preferences is map
+        && hasOnlyKeys(preferences, ['unitSystem', 'heroWidgets', 'highlightWidgets', 'consent'])
+        && preferences.unitSystem is string
+        && preferences.unitSystem in ['metric', 'imperial']
+        && (!('heroWidgets' in preferences) || validWidgetIdList(preferences.heroWidgets))
+        && (!('highlightWidgets' in preferences) || validWidgetIdList(preferences.highlightWidgets))
+        && (!('consent' in preferences) || validConsentPreferences(preferences.consent));
+    }
+
+    function validProfile(profile) {
+      return profile is map
+        && hasOnlyKeys(
+          profile,
+          [
+            'preferredName',
+            'displayName',
+            'sex',
+            'dateOfBirth',
+            'heightCm',
+            'weightKg',
+            'currentWeightKg',
+            'targetWeightKg',
+            'goalWeightKg',
+            'activityLevel',
+            'goal'
+          ]
+        )
+        && (!('preferredName' in profile) || isStringWithMaxLength(profile.preferredName, 120))
+        && (!('displayName' in profile) || isStringWithMaxLength(profile.displayName, 120))
+        && profile.sex is string
+        && profile.dateOfBirth is string
+        && isFiniteNumber(profile.heightCm, 50, 300)
+        && isFiniteNumber(profile.weightKg, 10, 700)
+        && isFiniteNumber(profile.currentWeightKg, 10, 700)
+        && isFiniteNumber(profile.targetWeightKg, 10, 700)
+        && isFiniteNumber(profile.goalWeightKg, 10, 700)
+        && profile.activityLevel is string
+        && profile.goal is string;
+    }
+
+    function validDayKeyList(values) {
+      return values is list
+        && values.size() <= 366
+        && values.all(dayKey, dayKey is string);
+    }
+
+    function validAutoLogState(autoLog) {
+      return autoLog is map
+        && hasOnlyKeys(
+          autoLog,
+          [
+            'lastAutoLogCheckDayKey',
+            'lastEntitlementSyncDayKey',
+            'lastPremiumState',
+            'lastTemplateStateSignature',
+            'lastActiveDayKey',
+            'pendingDayKeys',
+            'unresolvedDayKeys'
+          ]
+        )
+        && autoLog.lastAutoLogCheckDayKey is string
+        && autoLog.lastEntitlementSyncDayKey is string
+        && autoLog.lastPremiumState is string
+        && autoLog.lastPremiumState in ['free', 'premium']
+        && autoLog.lastTemplateStateSignature is string
+        && (!('lastActiveDayKey' in autoLog) || autoLog.lastActiveDayKey is string)
+        && (!('pendingDayKeys' in autoLog) || validDayKeyList(autoLog.pendingDayKeys))
+        && (!('unresolvedDayKeys' in autoLog) || validDayKeyList(autoLog.unresolvedDayKeys));
+    }
+
+    function validActiveTarget(activeTarget) {
+      return activeTarget is map
+        && hasOnlyKeys(
+          activeTarget,
+          [
+            'targetId',
+            'goal',
+            'proteinG',
+            'carbsG',
+            'fatG',
+            'kcal',
+            'currentWeightKg',
+            'targetWeightKg',
+            'effectiveFromDayKey',
+            'schemaVersion',
+            'writeScope'
+          ]
+        )
+        && isStringWithMaxLength(activeTarget.targetId, 128)
+        && activeTarget.goal is string
+        && isFiniteNumber(activeTarget.proteinG, 0, 1000)
+        && isFiniteNumber(activeTarget.carbsG, 0, 2000)
+        && isFiniteNumber(activeTarget.fatG, 0, 1000)
+        && isFiniteNumber(activeTarget.kcal, 0, 15000)
+        && isFiniteNumber(activeTarget.currentWeightKg, 10, 700)
+        && isFiniteNumber(activeTarget.targetWeightKg, 10, 700)
+        && (!('effectiveFromDayKey' in activeTarget) || activeTarget.effectiveFromDayKey is string)
+        && validSchemaMetadata(activeTarget, 'active_target');
+    }
+
+    function validCreatedAtAfterUpdate() {
+      return ('createdAt' in resource.data && isTimestamp(resource.data.createdAt))
+        ? request.resource.data.createdAt == resource.data.createdAt
+        : isTimestamp(request.resource.data.createdAt);
+    }
+
+    function validUserCreatedAtAfterUpdate() {
+      return validCreatedAtAfterUpdate();
+    }
+
+    function changedUserKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function validUserPatchMetadata(expectedScope) {
+      return validSchemaMetadata(request.resource.data, expectedScope)
+        && isTimestamp(request.resource.data.updatedAt)
+        && !changedUserKeys().hasAny(['uid', 'createdAt']);
+    }
+
+    function validUserProfilePatch(uid) {
+      return changedUserKeys().hasOnly(['profile', 'photoURL', 'schemaVersion', 'writeScope', 'updatedAt'])
+        && (!changedUserKeys().hasAny(['profile']) || validProfile(request.resource.data.profile))
+        && (!changedUserKeys().hasAny(['photoURL']) || isStringWithMaxLength(request.resource.data.photoURL, 800000))
+        && validUserPatchMetadata('user_profile');
+    }
+
+    function validUserActiveTargetPatch(uid) {
+      return changedUserKeys().hasOnly(['activeTarget', 'schemaVersion', 'writeScope', 'updatedAt'])
+        && validActiveTarget(request.resource.data.activeTarget)
+        && validUserPatchMetadata('user_profile');
+    }
+
+    function validUserAutoLogPatch(uid) {
+      return changedUserKeys().hasOnly(['autoLog', 'schemaVersion', 'writeScope', 'updatedAt'])
+        && validAutoLogState(request.resource.data.autoLog)
+        && validUserPatchMetadata('user_auto_log');
+    }
+
+    function validUserOnboardingCompletionPatch(uid) {
+      return changedUserKeys().hasOnly(['onboardingCompleted', 'schemaVersion', 'writeScope', 'updatedAt'])
+        && request.resource.data.onboardingCompleted is bool
+        && validUserPatchMetadata('user_onboarding');
+    }
+
+    function validUserDocument(data, uid) {
+      return hasOnlyKeys(
+          data,
+          [
+            'uid',
+            'email',
+            'displayName',
+            'photoURL',
+            'onboardingCompleted',
+            'preferences',
+            'autoLog',
+            'profile',
+            'activeTarget',
+            'schemaVersion',
+            'writeScope',
+            'createdAt',
+            'updatedAt'
+          ]
+        )
+        && data.uid is string
+        && data.uid == uid
+        && isStringWithMaxLength(data.email, 320)
+        && isStringWithMaxLength(data.displayName, 120)
+        && isStringWithMaxLength(data.photoURL, 800000)
+        && data.onboardingCompleted is bool
+        && validPreferences(data.preferences)
+        && (!('autoLog' in data) || validAutoLogState(data.autoLog))
+        && (!('profile' in data) || validProfile(data.profile))
+        && (!('activeTarget' in data) || validActiveTarget(data.activeTarget))
+        && validSchemaMetadata(
+          data,
+          data.writeScope == 'user_onboarding'
+            ? 'user_onboarding'
+            : (data.writeScope == 'user_auto_log'
+              ? 'user_auto_log'
+              : (data.writeScope == 'user_preferences'
+                ? 'user_preferences'
+                : 'user_profile'))
+        )
+        && isTimestamp(data.createdAt)
+        && isTimestamp(data.updatedAt);
+    }
+
+    function validTargetDocument(data) {
+      return hasOnlyKeys(
+          data,
+          [
+            'goal',
+            'proteinG',
+            'carbsG',
+            'fatG',
+            'kcal',
+            'currentWeightKg',
+            'targetWeightKg',
+            'effectiveFromDayKey',
+            'schemaVersion',
+            'writeScope',
+            'createdAt',
+            'updatedAt'
+          ]
+        )
+        && data.goal is string
+        && isFiniteNumber(data.proteinG, 0, 1000)
+        && isFiniteNumber(data.carbsG, 0, 2000)
+        && isFiniteNumber(data.fatG, 0, 1000)
+        && isFiniteNumber(data.kcal, 0, 15000)
+        && isFiniteNumber(data.currentWeightKg, 10, 700)
+        && isFiniteNumber(data.targetWeightKg, 10, 700)
+        && (!('effectiveFromDayKey' in data) || data.effectiveFromDayKey is string)
+        && validSchemaMetadata(data, 'target_history')
+        && isTimestamp(data.createdAt)
+        && isTimestamp(data.updatedAt);
+    }
+
+
+    function validOnboardingRecordDocument(data) {
+      return hasOnlyKeys(
+          data,
+          [
+            'startDate',
+            'preferredName',
+            'displayName',
+            'sex',
+            'dateOfBirth',
+            'heightCm',
+            'currentWeightKg',
+            'targetWeightKg',
+            'activityLevel',
+            'goal',
+            'age',
+            'bmr',
+            'tdee',
+            'kcal',
+            'proteinG',
+            'carbsG',
+            'fatG',
+            'schemaVersion',
+            'writeScope',
+            'createdAt',
+            'updatedAt'
+          ]
+        )
+        && data.startDate is string
+        && data.sex is string
+        && data.dateOfBirth is string
+        && isFiniteNumber(data.heightCm, 50, 300)
+        && isFiniteNumber(data.currentWeightKg, 10, 700)
+        && isFiniteNumber(data.targetWeightKg, 10, 700)
+        && data.activityLevel is string
+        && data.goal is string
+        && isFiniteNumber(data.age, 0, 120)
+        && isFiniteNumber(data.bmr, 0, 10000)
+        && isFiniteNumber(data.tdee, 0, 15000)
+        && isFiniteNumber(data.kcal, 0, 15000)
+        && isFiniteNumber(data.proteinG, 0, 1000)
+        && isFiniteNumber(data.carbsG, 0, 2000)
+        && isFiniteNumber(data.fatG, 0, 1000)
+        && validSchemaMetadata(data, 'onboarding_record')
+        && isTimestamp(data.createdAt)
+        && isTimestamp(data.updatedAt);
+    }
+
+    function validRecurringTimingMode(value) {
+      return value in ['category_default', 'custom_time'];
+    }
+
+    function validScheduledMinuteOfDay(value) {
+      return value == null
+        || (value is int && value >= 0 && value <= 1439);
+    }
+
+    function validTemplateRecurringLog(data) {
+      return data is map
+        && hasOnlyKeys(
+          data,
+          [
+            'enabled',
+            'isInfinite',
+            'startDate',
+            'endDate',
+            'daysOfWeek',
+            'timingMode',
+            'scheduledMinuteOfDay'
+          ]
+        )
+        && data.enabled is bool
+        && data.isInfinite is bool
+        && data.startDate is string
+        && data.endDate is string
+        && data.daysOfWeek is list
+        && data.daysOfWeek.size() >= 0
+        && data.daysOfWeek.size() <= 7
+        && (!('timingMode' in data) || validRecurringTimingMode(data.timingMode))
+        && (!('scheduledMinuteOfDay' in data) || validScheduledMinuteOfDay(data.scheduledMinuteOfDay));
+    }
+
+
+    function validProgramPhaseDocument(data) {
+      return data is map
+        && hasOnlyKeys(
+          data,
+          [
+            'phaseType',
+            'status',
+            'startDayKey',
+            'endDayKey',
+            'targetWeightKg',
+            'targetRateKgPerWeek',
+            'calorieStrategy',
+            'notes',
+            'targetId',
+            'schemaVersion',
+            'writeScope',
+            'createdAt',
+            'updatedAt'
+          ]
+        )
+        && data.phaseType is string
+        && data.phaseType in ['cut', 'maintenance', 'gain', 'recomp']
+        && data.status is string
+        && data.status in ['active', 'completed', 'archived']
+        && data.startDayKey is string
+        && data.startDayKey.size() == 10
+        && data.endDayKey is string
+        && data.endDayKey.size() <= 10
+        && isFiniteNumber(data.targetWeightKg, 0, 400)
+        && isFiniteNumber(data.targetRateKgPerWeek, -2.5, 2.5)
+        && isStringWithMaxLength(data.calorieStrategy, 80)
+        && isStringWithMaxLength(data.notes, 240)
+        && isStringWithMaxLength(data.targetId, 120)
+        && validSchemaMetadata(data, 'program_phase')
+        && isTimestamp(data.createdAt)
+        && isTimestamp(data.updatedAt);
+    }
+
+    function validWeightLogDocument(data, dayId) {
+      return data is map
+        && hasOnlyKeys(
+          data,
+          [
+            'dayId',
+            'weightKg',
+            'source',
+            'note',
+            'schemaVersion',
+            'writeScope',
+            'createdAt',
+            'updatedAt'
+          ]
+        )
+        && data.dayId is string
+        && data.dayId == dayId
+        && isFiniteNumber(data.weightKg, 10, 700)
+        && isStringWithMaxLength(data.source, 40)
+        && isStringWithMaxLength(data.note, 240)
+        && validSchemaMetadata(data, 'weight_log')
+        && isTimestamp(data.createdAt)
+        && isTimestamp(data.updatedAt);
+    }
+
+    function validTemplateDocument(data) {
+      return hasOnlyKeys(
+          data,
+          [
+            'name',
+            'category',
+            'foodIconId',
+            'favorite',
+            'defaultServings',
+            'proteinG',
+            'carbsG',
+            'fatG',
+            'kcal',
+            'recurringLog',
+            'schemaVersion',
+            'writeScope',
+            'createdAt',
+            'updatedAt'
+          ]
+        )
+        && isStringWithMaxLength(data.name, 80)
+        && isStringWithMaxLength(data.category, 40)
+        && isStringWithMaxLength(data.foodIconId, 80)
+        && data.favorite is bool
+        && isFiniteNumber(data.defaultServings, 0.25, 100)
+        && isFiniteNumber(data.proteinG, 0, 5000)
+        && isFiniteNumber(data.carbsG, 0, 5000)
+        && isFiniteNumber(data.fatG, 0, 5000)
+        && isFiniteNumber(data.kcal, 0, 50000)
+        && validTemplateRecurringLog(data.recurringLog)
+        && validSchemaMetadata(data, 'template_library')
+        && isTimestamp(data.createdAt)
+        && isTimestamp(data.updatedAt);
+    }
+
+
+    function validTargetSnapshot(data) {
+      return data is map
+        && hasOnlyKeys(
+          data,
+          [
+            'targetId',
+            'goal',
+            'proteinG',
+            'carbsG',
+            'fatG',
+            'kcal',
+            'currentWeightKg',
+            'targetWeightKg',
+            'effectiveFromDayKey'
+          ]
+        )
+        && isStringWithMaxLength(data.targetId, 128)
+        && data.goal is string
+        && isFiniteNumber(data.proteinG, 0, 1000)
+        && isFiniteNumber(data.carbsG, 0, 2000)
+        && isFiniteNumber(data.fatG, 0, 1000)
+        && isFiniteNumber(data.kcal, 0, 15000)
+        && isFiniteNumber(data.currentWeightKg, 0, 700)
+        && isFiniteNumber(data.targetWeightKg, 0, 700)
+        && (!('effectiveFromDayKey' in data) || data.effectiveFromDayKey is string);
+    }
+
+    function validPhysiologySnapshot(data) {
+      return data is map
+        && hasOnlyKeys(
+          data,
+          ['bmr', 'tdee', 'currentWeightKg', 'activityLevel', 'goal']
+        )
+        && isFiniteNumber(data.bmr, 0, 10000)
+        && isFiniteNumber(data.tdee, 0, 15000)
+        && isFiniteNumber(data.currentWeightKg, 0, 700)
+        && data.activityLevel is string
+        && data.goal is string;
+    }
+
+    function validDailyContextSnapshot(data) {
+      return data is map
+        && hasOnlyKeys(data, ['targetSnapshot', 'physiologySnapshot'])
+        && (!('targetSnapshot' in data) || validTargetSnapshot(data.targetSnapshot))
+        && (!('physiologySnapshot' in data) || validPhysiologySnapshot(data.physiologySnapshot));
+    }
+
+    function validDailyLogSummary(data, dayId) {
+      return hasOnlyKeys(
+          data,
+          [
+            'dayId',
+            'totals',
+            'entryCount',
+            'contextSnapshot',
+            'schemaVersion',
+            'writeScope',
+            'createdAt',
+            'updatedAt'
+          ]
+        )
+        && data.dayId == dayId
+        && data.totals is map
+        && hasOnlyKeys(data.totals, ['proteinG', 'carbsG', 'fatG', 'kcal'])
+        && isFiniteNumber(data.totals.proteinG, 0, 500000)
+        && isFiniteNumber(data.totals.carbsG, 0, 500000)
+        && isFiniteNumber(data.totals.fatG, 0, 500000)
+        && isFiniteNumber(data.totals.kcal, 0, 5000000)
+        && data.entryCount is int
+        && data.entryCount >= 0
+        && (!('contextSnapshot' in data) || validDailyContextSnapshot(data.contextSnapshot))
+        && validSchemaMetadata(data, 'daily_log_summary')
+        && isTimestamp(data.createdAt)
+        && isTimestamp(data.updatedAt);
+    }
+
+    function validRecurringLogSnapshot(data) {
+      return data is map
+        && hasOnlyKeys(
+          data,
+          [
+            'enabled',
+            'isInfinite',
+            'startDate',
+            'endDate',
+            'daysOfWeek',
+            'timingMode',
+            'scheduledMinuteOfDay'
+          ]
+        )
+        && data.enabled is bool
+        && data.isInfinite is bool
+        && data.startDate is string
+        && data.endDate is string
+        && data.daysOfWeek is list
+        && data.daysOfWeek.size() >= 0
+        && data.daysOfWeek.size() <= 7
+        && (!('timingMode' in data) || validRecurringTimingMode(data.timingMode))
+        && (!('scheduledMinuteOfDay' in data) || validScheduledMinuteOfDay(data.scheduledMinuteOfDay));
+    }
+
+    function validTemplateSnapshot(data) {
+      return data is map
+        && hasOnlyKeys(
+          data,
+          [
+            'name',
+            'category',
+            'foodIconId',
+            'favorite',
+            'defaultServings',
+            'proteinG',
+            'carbsG',
+            'fatG',
+            'kcal',
+            'recurringLog'
+          ]
+        )
+        && isStringWithMaxLength(data.name, 80)
+        && isStringWithMaxLength(data.category, 40)
+        && isStringWithMaxLength(data.foodIconId, 80)
+        && data.favorite is bool
+        && isFiniteNumber(data.defaultServings, 0.25, 100)
+        && isFiniteNumber(data.proteinG, 0, 5000)
+        && isFiniteNumber(data.carbsG, 0, 5000)
+        && isFiniteNumber(data.fatG, 0, 5000)
+        && isFiniteNumber(data.kcal, 0, 50000)
+        && validRecurringLogSnapshot(data.recurringLog);
+    }
+
+    function validAdjustmentTotals(data) {
+      return data is map
+        && hasOnlyKeys(data, ['proteinG', 'carbsG', 'fatG', 'kcal'])
+        && isFiniteNumber(data.proteinG, -500000, 500000)
+        && isFiniteNumber(data.carbsG, -500000, 500000)
+        && isFiniteNumber(data.fatG, -500000, 500000)
+        && isFiniteNumber(data.kcal, -5000000, 5000000);
+    }
+
+    function validAdjustmentMeta(data) {
+      return data is map
+        && hasOnlyKeys(data, ['targetTotals', 'baseTotals'])
+        && validAdjustmentTotals(data.targetTotals)
+        && validAdjustmentTotals(data.baseTotals);
+    }
+
+    function validDailyLogEntryMacroTotals(data) {
+      return data.source == 'adjustment'
+        ? (
+          isFiniteNumber(data.proteinG, -5000, 5000)
+          && isFiniteNumber(data.carbsG, -5000, 5000)
+          && isFiniteNumber(data.fatG, -5000, 5000)
+          && isFiniteNumber(data.kcal, -50000, 50000)
+        )
+        : (
+          isFiniteNumber(data.proteinG, 0, 5000)
+          && isFiniteNumber(data.carbsG, 0, 5000)
+          && isFiniteNumber(data.fatG, 0, 5000)
+          && isFiniteNumber(data.kcal, 0, 50000)
+        );
+    }
+
+    function validDailyLogEntry(data) {
+      return hasOnlyKeys(
+          data,
+          [
+            'templateId',
+            'templateName',
+            'category',
+            'foodIconId',
+            'servings',
+            'proteinG',
+            'carbsG',
+            'fatG',
+            'kcal',
+            'source',
+            'autoLogSlotKey',
+            'autoLoggedForDayKey',
+            'templateSnapshot',
+            'adjustmentMeta',
+            'schemaVersion',
+            'writeScope',
+            'loggedAt',
+            'createdAt',
+            'updatedAt'
+          ]
+        )
+        && (data.templateId == null || data.templateId is string)
+        && isStringWithMaxLength(data.templateName, 80)
+        && isStringWithMaxLength(data.category, 40)
+        && isStringWithMaxLength(data.foodIconId, 80)
+        && isFiniteNumber(data.servings, 0.01, 100)
+        && data.source in ['manual', 'quick_log', 'quick_add', 'auto_log', 'adjustment']
+        && validDailyLogEntryMacroTotals(data)
+        && data.autoLogSlotKey is string
+        && data.autoLoggedForDayKey is string
+        && (data.templateSnapshot == null ||
+          validTemplateSnapshot(data.templateSnapshot))
+        && (!('adjustmentMeta' in data) || validAdjustmentMeta(data.adjustmentMeta))
+        && validSchemaMetadata(data, 'daily_log_entry')
+        && isTimestamp(data.loggedAt)
+        && isTimestamp(data.createdAt)
+        && isTimestamp(data.updatedAt);
+    }
+
+
+    function validAutoLogSlot(data) {
+      return hasOnlyKeys(
+          data,
+          [
+            'templateId',
+            'dayId',
+            'status',
+            'entryId',
+            'schemaVersion',
+            'writeScope',
+            'createdAt',
+            'updatedAt',
+            'deletedAt'
+          ]
+        )
+        && isStringWithMaxLength(data.templateId, 128)
+        && isStringWithMaxLength(data.dayId, 20)
+        && data.status in ['logged', 'deleted']
+        && isStringWithMaxLength(data.entryId, 160)
+        && validSchemaMetadata(data, 'auto_log_slot')
+        && isTimestamp(data.updatedAt)
+        && (!('createdAt' in data) || isTimestamp(data.createdAt))
+        && (!('deletedAt' in data) || isTimestamp(data.deletedAt));
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && validUserDocument(request.resource.data, uid);
+      allow update: if isOwner(uid)
+        && (
+          (validUserDocument(request.resource.data, uid)
+            && validUserCreatedAtAfterUpdate())
+          || validUserProfilePatch(uid)
+          || validUserActiveTargetPatch(uid)
+          || validUserAutoLogPatch(uid)
+          || validUserOnboardingCompletionPatch(uid)
+        );
+      allow delete: if false;
+
+      match /private/{documentId} {
+        allow read: if false;
+        allow create: if false;
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      match /onboarding_records/{recordId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validOnboardingRecordDocument(request.resource.data);
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      match /targets/{targetId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validTargetDocument(request.resource.data);
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      match /program_phases/{phaseId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validProgramPhaseDocument(request.resource.data);
+        allow update: if isOwner(uid)
+          && validProgramPhaseDocument(request.resource.data)
+          && validCreatedAtAfterUpdate();
+        allow delete: if isOwner(uid);
+      }
+
+      match /weight_logs/{dayId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validWeightLogDocument(request.resource.data, dayId);
+        allow update: if isOwner(uid)
+          && validWeightLogDocument(request.resource.data, dayId)
+          && validCreatedAtAfterUpdate();
+        allow delete: if isOwner(uid);
+      }
+
+      match /templates/{templateId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validTemplateDocument(request.resource.data);
+        allow update: if isOwner(uid)
+          && validTemplateDocument(request.resource.data)
+          && validCreatedAtAfterUpdate();
+        allow delete: if isOwner(uid);
+      }
+
+      match /daily_logs/{dayId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validDailyLogSummary(request.resource.data, dayId);
+        allow update: if isOwner(uid)
+          && validDailyLogSummary(request.resource.data, dayId)
+          && validCreatedAtAfterUpdate();
+        allow delete: if false;
+
+        match /entries/{entryId} {
+          allow read: if isOwner(uid);
+          allow create: if isOwner(uid) && validDailyLogEntry(request.resource.data);
+          allow update: if false;
+          allow delete: if isOwner(uid);
+        }
+      }
+
+      match /auto_log_slots/{slotKey} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validAutoLogSlot(request.resource.data);
+        allow update: if isOwner(uid) && validAutoLogSlot(request.resource.data);
+        allow delete: if false;
+      }
+
+      match /entitlements/{entitlementId} {
+        allow read: if isOwner(uid);
+        allow create: if false;
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}

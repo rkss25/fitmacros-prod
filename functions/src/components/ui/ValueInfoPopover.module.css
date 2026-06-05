@@ -1,0 +1,71 @@
+.trigger {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.trigger,
+.trigger:hover,
+.trigger:focus,
+.trigger:active {
+  background: var(--subtle-dark-background);
+  box-shadow: none;
+  transform: none;
+}
+
+.trigger:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.panel {
+  --value-info-popover-top: -9999px;
+  --value-info-popover-left: -9999px;
+  --value-info-popover-width: 220px;
+  --value-info-popover-max-width: 260px;
+  --value-info-popover-origin: top center;
+  position: fixed;
+  top: var(--value-info-popover-top);
+  left: var(--value-info-popover-left);
+  transform-origin: var(--value-info-popover-origin);
+  width: var(--value-info-popover-width);
+  max-width: min(calc(100vw - 20px), var(--value-info-popover-max-width));
+  display: grid;
+  gap: 5px;
+  padding: 10px 12px;
+  border-radius: var(--radius-app-row, var(--radius-lg));
+  border: 1px solid color-mix(in srgb, var(--divider) 84%, transparent);
+  background: var(--main-background);
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.24);
+  z-index: 1000;
+  visibility: hidden;
+}
+
+.panelVisible {
+  visibility: visible;
+}
+
+.label {
+  min-width: 0;
+  font-size: var(--chart-type-label-size);
+  line-height: 1.2;
+  font-weight: var(--font-weight-medium);
+  color: var(--chart-type-muted-color);
+}
+
+.value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--chart-type-footer-value-size);
+  line-height: 1.15;
+  font-weight: var(--chart-type-value-weight);
+  color: var(--chart-type-title-color);
+}

@@ -1,0 +1,31 @@
+/* Shared modal/dialog overlay structure.
+   Visual styling remains owned by caller-specific CSS modules during migration. */
+
+.root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+}
+
+.panelLayer {
+  position: relative;
+  z-index: 1;
+  min-height: 100%;
+}
+
+.centered {
+  display: grid;
+  place-items: center;
+}
+
+.scrollable {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

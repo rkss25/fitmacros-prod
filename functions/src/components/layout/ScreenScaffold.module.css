@@ -1,0 +1,54 @@
+.page,
+.pageNoTop {
+  display: grid;
+  gap: var(--section-gap);
+  padding-bottom: max(var(--space-2), env(safe-area-inset-bottom, 0px));
+}
+
+.page {
+  padding-top: var(--content-top-gap);
+}
+
+.pageNoTop {
+  padding-top: 0;
+}
+
+.sections {
+  display: grid;
+  gap: var(--section-gap);
+}
+
+.stickyRegion {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  margin-top: 0;
+}
+
+.stickyRegionOffsetTight {
+  margin-top: -2px;
+}
+
+.stickyPanel {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0 0 8px;
+  background: var(--system-background);
+}
+
+.stickyStack {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  gap: var(--space-2);
+  margin-top: 0;
+  padding-bottom: var(--space-2);
+  background: var(--system-background);
+}
+
+@media (max-width: 640px) {
+  .stickyPanel {
+    padding-bottom: 6px;
+  }
+}

@@ -1,0 +1,22 @@
+.avatarFrame {
+  width: var(--user-avatar-size, 96px);
+  height: var(--user-avatar-size, 96px);
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--subtle-dark-background);
+  color: var(--accent);
+  box-shadow: none;
+}
+
+.avatarImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatarFallbackIcon {
+  display: block;
+}

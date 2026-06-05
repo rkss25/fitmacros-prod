@@ -1,0 +1,110 @@
+.labelWrap {
+  --helper-tooltip-label-gap: 4px;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--helper-tooltip-label-gap);
+}
+
+.wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  flex: 0 0 auto;
+  line-height: 1;
+  vertical-align: middle;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.trigger {
+  --helper-tooltip-trigger-size: 15px;
+  width: var(--helper-tooltip-trigger-size);
+  height: var(--helper-tooltip-trigger-size);
+  min-width: var(--helper-tooltip-trigger-size);
+  min-height: var(--helper-tooltip-trigger-size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--type-color-helper) 12%, transparent);
+  color: var(--type-color-helper);
+  opacity: 0.88;
+  cursor: help;
+  align-self: center;
+  transform: translateY(-0.5px);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  text-transform: none;
+  letter-spacing: normal;
+  line-height: 1;
+  font-weight: var(--font-weight-regular);
+}
+
+.trigger:focus-visible {
+  opacity: 1;
+  background: color-mix(in srgb, var(--type-color-helper) 16%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trigger:hover {
+    opacity: 1;
+    background: color-mix(in srgb, var(--type-color-helper) 16%, transparent);
+  }
+}
+
+.iconWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.icon {
+  display: block;
+}
+
+.tooltip {
+  --helper-tooltip-top: 0px;
+  --helper-tooltip-left: 0px;
+  --helper-tooltip-max-width: 220px;
+  --helper-tooltip-max-height: 240px;
+  position: fixed;
+  top: var(--helper-tooltip-top);
+  left: var(--helper-tooltip-left);
+  min-width: 160px;
+  max-width: var(--helper-tooltip-max-width);
+  max-height: var(--helper-tooltip-max-height);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--divider);
+  background: var(--main-background);
+  color: var(--type-color-helper);
+  box-shadow: var(--tooltip-shadow);
+  z-index: 120;
+  text-transform: none;
+  letter-spacing: normal;
+  font-family: inherit;
+  font-weight: var(--font-weight-regular);
+  overflow-y: auto;
+  opacity: 1;
+}
+
+.tooltipHidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.plainText {
+  display: block;
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-regular);
+  color: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+}

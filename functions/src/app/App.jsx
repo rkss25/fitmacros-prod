@@ -1,0 +1,469 @@
+import { useEffect, useState } from 'react';
+
+import PublicRouter from './PublicRouter';
+import AuthenticatedShell from './AuthenticatedShell';
+import CenteredLoader from '../components/ui/CenteredLoader';
+import GlobalFeedbackLayer from '../components/ui/GlobalFeedbackLayer';
+import NetworkStatusBanner from '../components/system/NetworkStatusBanner';
+import RuntimeFallbackScreen from '../components/system/RuntimeFallbackScreen';
+import ConsentBanner from '../components/consent/ConsentBanner';
+
+import {
+  useAuthBootstrapProfile,
+  useAuthBootstrapWasCreated,
+  useAuthBootstrapStatus,
+  useAuthError,
+  useAuthLoading,
+  useAuthLoginHandoffActive,
+  useAuthReady,
+  useAuthUser,
+  useClearAuthLoginHandoffAction,
+  useInitAuthAction,
+  useLoginWithGoogleAction,
+  useLogoutAction,
+} from '../stores/authStore.selectors';
+import {
+  useClearProfileAction,
+  useIsOnboardingComplete,
+  useLoadProfileAction,
+  useProfileLoadStatus,
+  useProfileRecord,
+  useSetProfileLocalAction,
+} from '../stores/profileStore.selectors';
+import {
+  useActiveTab,
+  useMoreContextScreen,
+  useOpenMoreContextScreenAction,
+  useResetMoreContextScreenAction,
+  useResetPublicScreenAction,
+  useResetUiAction,
+  useAccent,
+  useSetActiveTabAction,
+  useSetPublicScreenAction,
+  useTheme,
+} from '../stores/uiStore.selectors';
+import {
+  useBillingReady,
+  useFeatureAllowed,
+  usePlanKey,
+  useUsageLimit,
+  useRefreshBillingSnapshotAction,
+  useResetBillingAction,
+} from '../stores/billingStore.selectors';
+import {
+  useClearTargetAction,
+  useLoadActiveTargetAction,
+} from '../stores/targetStore.selectors';
+import {
+  useBlockingRuntimeIssue,
+  useBootstrapRetryToken,
+  useClearBlockingRuntimeIssueAction,
+  useRequestBootstrapRetryAction,
+} from '../stores/runtimeStore.selectors';
+import {
+  useClearTemplatesAction,
+  useLoadTemplatesAction,
+  useTemplates,
+} from '../stores/templateStore.selectors';
+import {
+  useAutoLogReconciling,
+  useClearDailyLogAction,
+  useLoadDayEntriesAction,
+  useLoadDaySummaryAction,
+  useReconcileAutoLogsAction,
+} from '../stores/dailyLogStore.selectors';
+import { featureKeys } from '../domain/features';
+import { reportError } from '../lib/observability/errorReporter';
+import {
+  executeSafeLocalRecoveryReset,
+  markRecoveryReloadRequested,
+  markRecoveryRetryRequested,
+} from '../lib/runtime/recovery';
+import useMobileViewportHardening from '../lib/hooks/useMobileViewportHardening';
+import useRouteResolution from '../lib/hooks/useRouteResolution';
+import useStripeSuccessPoller from '../lib/hooks/useStripeSuccessPoller';
+import useAnalyticsContext from '../lib/hooks/useAnalyticsContext';
+import useDocumentMetadata from '../lib/hooks/useDocumentMetadata';
+import useAppBootstrap from '../lib/hooks/useAppBootstrap';
+import useSessionDataWarmup from '../lib/hooks/useSessionDataWarmup';
+import usePwaInstallPrompt from '../lib/hooks/usePwaInstallPrompt';
+import useAccountDeletionGuard from '../lib/hooks/useAccountDeletionGuard';
+import AccountDeletionRestorePrompt from '../features/account/AccountDeletionRestorePrompt';
+import { ONBOARDING_ROUTE } from './routes.config';
+import {
+  getAuthLoadingMessage,
+  getConfirmedOnboardingStatus,
+  ONBOARDING_STATUS,
+} from './authLoaderMessages';
+
+function isProfileForUser(profile, userId) {
+  if (!profile || !userId) {
+    return false;
+  }
+
+  return !profile.uid || profile.uid === userId;
+}
+
+export default function App() {
+  useMobileViewportHardening();
+  usePwaInstallPrompt();
+
+  const [loginBusy, setLoginBusy] = useState(false);
+
+  // ── Auth ──
+  const user = useAuthUser();
+  const authLoading = useAuthLoading();
+  const authReady = useAuthReady();
+  const authLoginHandoffActive = useAuthLoginHandoffActive();
+  const authBootstrapProfile = useAuthBootstrapProfile();
+  const authBootstrapWasCreated = useAuthBootstrapWasCreated();
+  const authBootstrapStatus = useAuthBootstrapStatus();
+  const clearAuthLoginHandoff = useClearAuthLoginHandoffAction();
+  const initAuth = useInitAuthAction();
+  const loginWithGoogle = useLoginWithGoogleAction();
+  const logout = useLogoutAction();
+  const authError = useAuthError();
+
+  // ── Profile ──
+  const profile = useProfileRecord();
+  const profileLoadStatus = useProfileLoadStatus();
+  const loadProfile = useLoadProfileAction();
+  const clearProfile = useClearProfileAction();
+  const setProfileLocal = useSetProfileLocalAction();
+
+  // ── Targets ──
+  const loadActiveTarget = useLoadActiveTargetAction();
+  const clearTarget = useClearTargetAction();
+
+  // ── Templates ──
+  const templates = useTemplates();
+  const loadTemplates = useLoadTemplatesAction();
+  const clearTemplates = useClearTemplatesAction();
+
+  // ── Daily log ──
+  const loadDaySummary = useLoadDaySummaryAction();
+  const loadDayEntries = useLoadDayEntriesAction();
+  const reconcileAutoLogs = useReconcileAutoLogsAction();
+  const autoLogReconciling = useAutoLogReconciling();
+  const clearDailyLog = useClearDailyLogAction();
+
+  // ── UI ──
+  const activeTab = useActiveTab();
+  const moreContextScreen = useMoreContextScreen();
+  const setActiveTab = useSetActiveTabAction();
+  const theme = useTheme();
+  const accent = useAccent();
+  const openMoreContextScreen = useOpenMoreContextScreenAction();
+  const resetMoreContextScreen = useResetMoreContextScreenAction();
+  const setPublicScreen = useSetPublicScreenAction();
+  const resetPublicScreen = useResetPublicScreenAction();
+  const resetUi = useResetUiAction();
+
+  // ── Billing ──
+  const plan = usePlanKey();
+  const billingReady = useBillingReady();
+  const resetBilling = useResetBillingAction();
+  const refreshBillingSnapshot = useRefreshBillingSnapshotAction();
+  const autoLogEnabled = useFeatureAllowed(featureKeys.autoLog);
+  const historyDaysLimit = useUsageLimit(featureKeys.unlimitedHistory);
+
+  // ── Runtime ──
+  const blockingRuntimeIssue = useBlockingRuntimeIssue();
+  const bootstrapRetryToken = useBootstrapRetryToken();
+  const clearBlockingRuntimeIssue = useClearBlockingRuntimeIssueAction();
+  const requestBootstrapRetry = useRequestBootstrapRetryAction();
+
+  // ── Derived ──
+  const userId = user?.uid || '';
+  const isOnboardingComplete = useIsOnboardingComplete();
+  const profileForCurrentUser = isProfileForUser(profile, userId) ? profile : null;
+  const bootstrapProfileForCurrentUser = isProfileForUser(authBootstrapProfile, userId)
+    ? authBootstrapProfile
+    : null;
+  const confirmedProfile = profileForCurrentUser || bootstrapProfileForCurrentUser;
+  const onboardingStatus = getConfirmedOnboardingStatus({
+    profile: confirmedProfile,
+    wasCreated: authBootstrapWasCreated,
+  });
+  const profileReadDegraded = Boolean(
+    userId &&
+      onboardingStatus === ONBOARDING_STATUS.unknown &&
+      (profileLoadStatus === 'failed' || authBootstrapStatus === 'failed')
+  );
+  const profileKnown = Boolean(
+    userId &&
+      (onboardingStatus !== ONBOARDING_STATUS.unknown || profileReadDegraded)
+  );
+  const resolvedIsOnboardingComplete = profileKnown
+    ? onboardingStatus === ONBOARDING_STATUS.complete ||
+      Boolean(isOnboardingComplete && confirmedProfile?.onboardingCompleted) ||
+      profileReadDegraded
+    : false;
+  const resolvedIsOnboardingIncomplete = Boolean(
+    profileKnown && onboardingStatus === ONBOARDING_STATUS.incomplete
+  );
+  const isOnboardingRoute = Boolean(
+    typeof window !== 'undefined' && window.location.pathname === ONBOARDING_ROUTE
+  );
+
+  useEffect(() => {
+    if (!bootstrapProfileForCurrentUser || profileForCurrentUser) {
+      return;
+    }
+
+    setProfileLocal(bootstrapProfileForCurrentUser);
+  }, [bootstrapProfileForCurrentUser, profileForCurrentUser, setProfileLocal]);
+
+  // ── Routing ──
+  const {
+    pathname,
+    search,
+    pathnamePublicScreen,
+    navigatePublicScreen,
+    syncBrowserLocation,
+  } = useRouteResolution({
+    authReady,
+    userId,
+    isOnboardingComplete: resolvedIsOnboardingComplete,
+    profileKnown,
+    activeTab,
+    moreContextScreen,
+    setActiveTab,
+    openMoreContextScreen,
+    resetMoreContextScreen,
+    setPublicScreen,
+    resetPublicScreen,
+  });
+
+  // ── Stripe poller ──
+  const premiumUpgradeStatus = useStripeSuccessPoller({
+    authReady,
+    search,
+    userId,
+    refreshBillingSnapshot,
+    syncBrowserLocation,
+  });
+
+  const {
+    accountDeletionPending,
+    accountDeleted,
+    accountDeletionExpiresAtMs,
+    accountDeletionError,
+    canBootstrapUserState,
+    restorePendingDeletion,
+    restorePendingDeletionBusy,
+  } = useAccountDeletionGuard({ authReady, user });
+
+  // ── Analytics + SEO ──
+  useAnalyticsContext({
+    pathname,
+    theme,
+    accent,
+    userId,
+    plan,
+    authReady,
+  });
+
+  useDocumentMetadata(pathname);
+
+  // ── Bootstrap ──
+  const appBootstrapping = useAppBootstrap({
+    authReady,
+    userId,
+    initAuth,
+    loadProfile,
+    loadActiveTarget,
+    loadTemplates,
+    loadDaySummary,
+    loadDayEntries,
+    clearProfile,
+    clearTarget,
+    clearTemplates,
+    clearDailyLog,
+    resetUi,
+    resetBilling,
+    profile: confirmedProfile,
+    templates,
+    billingReady,
+    autoLogEnabled,
+    autoLogHistoryDaysLimit: historyDaysLimit,
+    reconcileAutoLogs,
+    autoLogReconciling,
+    bootstrapRetryToken,
+    canBootstrapUserState,
+    isOnboardingComplete: resolvedIsOnboardingComplete,
+  });
+
+  useSessionDataWarmup({
+    enabled: Boolean(
+      authReady &&
+        userId &&
+        !appBootstrapping &&
+        profileKnown &&
+        resolvedIsOnboardingComplete &&
+        canBootstrapUserState
+    ),
+    userId,
+    activeTab,
+    historyDaysLimit,
+  });
+
+
+  const profileStillPending = Boolean(userId && authReady && !profileKnown);
+  const shouldBlockForAppBootstrap = Boolean(
+    appBootstrapping && userId && !profileKnown
+  );
+  const startupLoading = Boolean(
+    !authReady ||
+      authLoading ||
+      shouldBlockForAppBootstrap ||
+      profileStillPending ||
+      authLoginHandoffActive
+  );
+  const startupLoaderMessage = getAuthLoadingMessage({
+    authLoading,
+    authLoginHandoffActive,
+    authReady,
+    isOnboardingRoute,
+    onboardingStatus,
+    profileKnown,
+    userId,
+  });
+
+  useEffect(() => {
+    if (accountDeleted) {
+      void logout();
+    }
+  }, [accountDeleted, logout]);
+
+  useEffect(() => {
+    if (
+      !authLoginHandoffActive ||
+      !user ||
+      !authReady ||
+      authLoading ||
+      shouldBlockForAppBootstrap ||
+      !profileKnown
+    ) {
+      return;
+    }
+
+    clearAuthLoginHandoff();
+  }, [
+    authLoading,
+    authLoginHandoffActive,
+    authReady,
+    clearAuthLoginHandoff,
+    profileKnown,
+    shouldBlockForAppBootstrap,
+    user,
+  ]);
+
+  // ── Login handler ──
+  async function handleLogin() {
+    try {
+      setLoginBusy(true);
+      await loginWithGoogle();
+    } catch (error) {
+      reportError(error, { area: 'auth', action: 'login_with_google' });
+    } finally {
+      setLoginBusy(false);
+    }
+  }
+
+  // ═══════════════════════════════════════════
+  // RENDER
+  // ═══════════════════════════════════════════
+
+  // Runtime fallback — blocking issue detected by safeguards
+  if (blockingRuntimeIssue) {
+    return (
+      <>
+        <RuntimeFallbackScreen
+          issue={blockingRuntimeIssue}
+          onRetry={() => {
+            markRecoveryRetryRequested(blockingRuntimeIssue?.reasonCode);
+            clearBlockingRuntimeIssue();
+            requestBootstrapRetry();
+          }}
+          onResetLocalState={async () => {
+            await executeSafeLocalRecoveryReset({ userId });
+            requestBootstrapRetry();
+          }}
+          onReload={() => {
+            markRecoveryReloadRequested(blockingRuntimeIssue?.reasonCode);
+            window.location.reload();
+          }}
+        />
+        <NetworkStatusBanner />
+        <GlobalFeedbackLayer />
+        <ConsentBanner />
+      </>
+    );
+  }
+
+  // Startup/auth loader. The copy comes from confirmed auth/profile state only;
+  // route state is never used to decide whether onboarding is required.
+  if (startupLoading) {
+    return (
+      <>
+        <CenteredLoader fullScreen message={startupLoaderMessage} />
+        <NetworkStatusBanner />
+        <GlobalFeedbackLayer />
+      </>
+    );
+  }
+
+  // Public — unauthenticated visitor
+  if (!user) {
+    return (
+      <>
+        <PublicRouter
+          activePublicScreen={pathnamePublicScreen}
+          pathname={pathname}
+          loginBusy={loginBusy}
+          authError={authError}
+          navigatePublicScreen={navigatePublicScreen}
+          onLogin={handleLogin}
+        />
+        <NetworkStatusBanner />
+        <GlobalFeedbackLayer />
+        <ConsentBanner />
+      </>
+    );
+  }
+
+  if (user && accountDeletionPending) {
+    return (
+      <>
+        <AccountDeletionRestorePrompt
+          expiresAtMs={accountDeletionExpiresAtMs}
+          error={accountDeletionError}
+          restoring={restorePendingDeletionBusy}
+          onRestore={restorePendingDeletion}
+          onLogout={() => logout()}
+        />
+        <NetworkStatusBanner />
+        <GlobalFeedbackLayer />
+        <ConsentBanner />
+      </>
+    );
+  }
+
+  // Authenticated — onboarding or app shell
+  return (
+    <>
+      <AuthenticatedShell
+        key={resolvedIsOnboardingComplete ? 'authenticated-app-shell' : 'authenticated-onboarding-flow'}
+        isOnboardingComplete={resolvedIsOnboardingComplete}
+        pathname={pathname}
+        userId={userId}
+        activeTab={activeTab}
+        premiumUpgradeStatus={premiumUpgradeStatus}
+      />
+      <NetworkStatusBanner />
+      <GlobalFeedbackLayer suppressLoading={!resolvedIsOnboardingComplete} />
+      <ConsentBanner />
+    </>
+  );
+}

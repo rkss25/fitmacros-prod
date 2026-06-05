@@ -1,0 +1,65 @@
+.section {
+  min-width: 0;
+}
+
+.body {
+  padding: 0 18px 18px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.fieldCard {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  padding: 11px 12px;
+  border: none;
+  border-radius: var(--radius-app-row, var(--radius-lg));
+  background: var(--subtle-dark-background);
+}
+
+.fieldLabel {
+  min-width: 0;
+  color: var(--type-color-control-muted);
+  font-size: var(--type-size-app-metric-label);
+  line-height: var(--type-line-height-app-metric-label);
+  font-weight: var(--type-weight-app-metric-label);
+  letter-spacing: 0.01em;
+}
+
+.fieldValue {
+  min-width: 0;
+  color: var(--text);
+  font-size: var(--type-size-app-metric-value);
+  line-height: var(--type-line-height-app-metric-value);
+  font-weight: var(--type-weight-app-metric-value);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.muted .fieldValue {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .body {
+    padding: 0 16px 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .body {
+    padding: 0 14px 14px;
+  }
+}

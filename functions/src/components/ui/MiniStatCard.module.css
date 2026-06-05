@@ -1,0 +1,118 @@
+.card {
+  --mini-stat-icon-size: 13px;
+  --mini-stat-icon-stroke-width: 2.85;
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 9px;
+  border: none;
+  border-radius: var(--radius-app-row, var(--radius-lg));
+  background: var(--subtle-dark-background);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.labelRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.iconWrap {
+  width: var(--mini-stat-icon-size, 13px);
+  height: var(--mini-stat-icon-size, 13px);
+  min-width: var(--mini-stat-icon-size, 13px);
+  min-height: var(--mini-stat-icon-size, 13px);
+  display: inline-grid;
+  place-items: center;
+  color: var(--mini-stat-icon-color, var(--accent));
+  background: transparent;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.iconWrap svg {
+  width: var(--mini-stat-icon-size, 13px);
+  height: var(--mini-stat-icon-size, 13px);
+  stroke-width: var(--mini-stat-icon-stroke-width, 2.85);
+}
+
+.label {
+  font-size: var(--type-size-app-metric-label);
+  line-height: var(--type-line-height-app-metric-label);
+  font-weight: var(--type-weight-app-metric-label);
+  color: var(--type-color-control-muted);
+  letter-spacing: 0.01em;
+  min-width: 0;
+}
+
+.value {
+  --mini-stat-value-offset: 0;
+  font-size: var(--type-size-app-metric-value);
+  line-height: var(--type-line-height-app-metric-value);
+  font-weight: var(--type-weight-app-metric-value);
+  color: var(--text);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.valueText {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.valueDragging {
+  cursor: grabbing;
+}
+
+.valueDragging .valueText,
+.valueReturning .valueText {
+  display: inline-block;
+  width: max-content;
+  max-width: none;
+  min-width: 100%;
+  overflow: visible;
+  text-overflow: clip;
+  transform: translate3d(calc(var(--mini-stat-value-offset) * -1px), 0, 0);
+  will-change: transform;
+}
+
+.valueReturning .valueText {
+  transition: transform 180ms ease;
+}
+
+
+.valueFirst {
+  min-height: 68px;
+  place-items: center;
+  align-content: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.valueFirst .labelRow {
+  justify-content: center;
+}
+
+.valueFirst .label {
+  text-align: center;
+}
+
+.valueFirst .value {
+  width: 100%;
+  text-align: center;
+  font-size: 14px;
+}

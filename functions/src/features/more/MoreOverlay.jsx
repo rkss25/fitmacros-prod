@@ -1,0 +1,640 @@
+import { appIcons } from '../../components/ui/appIcons';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import ConsentPreferencesSheet from '../../components/consent/ConsentPreferencesSheet';
+import DialogOverlay from '../../components/ui/overlays/DialogOverlay';
+import ScrollDownIndicator from '../../components/ui/ScrollDownIndicator';
+import UserAvatar from '../../components/ui/UserAvatar';
+import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
+import usePwaInstallPrompt from '../../lib/hooks/usePwaInstallPrompt';
+import { featureKeys } from '../../domain/features';
+import { getInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
+import { getProfilePhotoDownloadUrl } from '../../lib/firebase/profilePhotoRepo';
+import { reportError } from '../../lib/observability/errorReporter';
+import { useAuthStore } from '../../stores/authStore';
+import { useFeatureAllowed } from '../../stores/billingStore.selectors';
+import { useProfileRecord, useSavedProfile } from '../../stores/profileStore.selectors';
+import {
+  useAccent,
+  useCloseMoreOverlayAction,
+  useMoreOverlayOpen,
+  useOpenMoreContextScreenAction,
+  useSetAccentAction,
+  useSetActiveTabAction,
+  useSetThemeAction,
+  useTheme,
+} from '../../stores/uiStore.selectors';
+
+import styles from './MoreOverlay.module.css';
+
+const rowIconProps = { size: 15, strokeWidth: 2.1 };
+const preferenceIconProps = { size: 16, strokeWidth: 2.15 };
+const ACCENT_DRAG_CLICK_THRESHOLD_PX = 24;
+
+const themeOptions = Object.freeze([
+  { key: 'system', label: 'System', icon: appIcons.more.themeSystem },
+  { key: 'dark', label: 'Dark', icon: appIcons.more.themeDark },
+  { key: 'light', label: 'Light', icon: appIcons.more.themeLight },
+]);
+
+const accentOptions = Object.freeze([
+  { key: 'green', label: 'Green' },
+  { key: 'blue', label: 'Blue' },
+  { key: 'pink', label: 'Pink' },
+  { key: 'breakfast', label: 'Violet' },
+  { key: 'dinner', label: 'Orange' },
+  { key: 'lunch', label: 'Sky blue' },
+]);
+
+function getSelectedAccentWindowStart(options, selectedAccent, visibleCount = 3) {
+  const safeOptions = Array.isArray(options) ? options : [];
+  const selectedIndex = safeOptions.findIndex((option) => option.key === selectedAccent);
+  if (selectedIndex < 0) return 0;
+  return Math.min(Math.max(selectedIndex - visibleCount + 1, 0), Math.max(safeOptions.length - visibleCount, 0));
+}
+
+function isScrollable(node) {
+  if (!node) return false;
+  return node.scrollHeight - node.clientHeight > 4;
+}
+
+export default function MoreOverlay() {
+  const [consentPreferencesOpen, setConsentPreferencesOpen] = useState(false);
+  const [canScrollDown, setCanScrollDown] = useState(false);
+  const [onboardingDisplayName, setOnboardingDisplayName] = useState('');
+  const [dragOffset, setDragOffset] = useState(0);
+  const [profilePhotoSrc, setProfilePhotoSrc] = useState('');
+  const [accentHiddenCounts, setAccentHiddenCounts] = useState({ left: 0, right: Math.max(0, accentOptions.length - 3) });
+  const scrollBodyRef = useRef(null);
+  const panelRef = useRef(null);
+  const accentOptionsRef = useRef(null);
+  const dragOffsetRef = useRef(0);
+  const dragStateRef = useRef(null);
+  const accentDragStateRef = useRef(null);
+  const accentClickSuppressedRef = useRef(false);
+  const accentClickSuppressTimerRef = useRef(null);
+  const open = useMoreOverlayOpen();
+  const closeMoreOverlay = useCloseMoreOverlayAction();
+  const setActiveTab = useSetActiveTabAction();
+  const openMoreContextScreen = useOpenMoreContextScreenAction();
+  const theme = useTheme();
+  const accent = useAccent();
+  const setTheme = useSetThemeAction();
+  const setAccent = useSetAccentAction();
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
+  const profileRecord = useProfileRecord();
+  const savedProfile = useSavedProfile();
+  const hasSimulatorAccess = useFeatureAllowed(featureKeys.simulator);
+  const { openPremiumPrompt, premiumPromptModal } = usePremiumPrompt('more');
+  const { available: pwaInstallAvailable, iosGuidance: pwaIosGuidance, installed: pwaInstalled, promptInstall } = usePwaInstallPrompt();
+
+  const profileName = useMemo(() => {
+    return String(
+      savedProfile?.preferredName ||
+        profileRecord?.profile?.preferredName ||
+        savedProfile?.displayName ||
+        profileRecord?.profile?.displayName ||
+        onboardingDisplayName ||
+        ''
+    ).trim();
+  }, [
+    onboardingDisplayName,
+    profileRecord?.profile?.displayName,
+    profileRecord?.profile?.preferredName,
+    savedProfile?.displayName,
+    savedProfile?.preferredName,
+  ]);
+
+  const greeting = profileName ? `Hi ${profileName}!` : 'Hi!';
+
+  const updateScrollHint = useCallback(() => {
+    const node = scrollBodyRef.current;
+    if (!node) {
+      setCanScrollDown(false);
+      return;
+    }
+
+    const atBottom = node.scrollTop + node.clientHeight >= node.scrollHeight - 8;
+    setCanScrollDown(isScrollable(node) && !atBottom);
+  }, []);
+
+
+
+  useEffect(() => {
+    if (!open) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    const photoReference = profileRecord?.photoURL || savedProfile?.photoURL || '';
+
+    if (!photoReference) {
+      setProfilePhotoSrc('');
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    getProfilePhotoDownloadUrl(photoReference)
+      .then((url) => {
+        if (!cancelled) {
+          setProfilePhotoSrc(url || '');
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setProfilePhotoSrc('');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, profileRecord?.photoURL, savedProfile?.photoURL]);
+
+  useEffect(() => {
+    if (!open || profileName || !user?.uid) return undefined;
+
+    let cancelled = false;
+
+    getInitialOnboardingRecord(user.uid)
+      .then((record) => {
+        if (!cancelled) {
+          setOnboardingDisplayName(String(record?.displayName || '').trim());
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setOnboardingDisplayName('');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, profileName, user?.uid]);
+
+  const updateAccentHiddenCounts = useCallback(() => {
+    const node = accentOptionsRef.current;
+    if (!node) {
+      setAccentHiddenCounts({ left: 0, right: Math.max(0, accentOptions.length - 3) });
+      return;
+    }
+
+    const optionWidth = Number.parseFloat(
+      window.getComputedStyle(node).getPropertyValue('--more-preference-option-size')
+    ) || 28;
+    const gap = Number.parseFloat(window.getComputedStyle(node).columnGap || window.getComputedStyle(node).gap) || 8;
+    const step = optionWidth + gap;
+    const left = Math.max(0, Math.round(node.scrollLeft / step));
+    const visibleCount = Math.max(1, Math.round((node.clientWidth + gap) / step));
+    const maxLeft = Math.max(0, accentOptions.length - visibleCount);
+    const clampedLeft = Math.min(left, maxLeft);
+    setAccentHiddenCounts({
+      left: clampedLeft,
+      right: Math.max(0, accentOptions.length - visibleCount - clampedLeft),
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const node = accentOptionsRef.current;
+    if (!node) return;
+
+    const startIndex = getSelectedAccentWindowStart(accentOptions, accent, 3);
+    const optionWidth = Number.parseFloat(
+      window.getComputedStyle(node).getPropertyValue('--more-preference-option-size')
+    ) || 28;
+    const gap = Number.parseFloat(window.getComputedStyle(node).columnGap || window.getComputedStyle(node).gap) || 8;
+    node.scrollTo({ left: startIndex * (optionWidth + gap), behavior: 'smooth' });
+    const frame = window.requestAnimationFrame(updateAccentHiddenCounts);
+    node.addEventListener('scroll', updateAccentHiddenCounts, { passive: true });
+    window.addEventListener('resize', updateAccentHiddenCounts);
+    const resizeObserver = typeof ResizeObserver === 'function'
+      ? new ResizeObserver(updateAccentHiddenCounts)
+      : null;
+    resizeObserver?.observe(node);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      node.removeEventListener('scroll', updateAccentHiddenCounts);
+      window.removeEventListener('resize', updateAccentHiddenCounts);
+      resizeObserver?.disconnect();
+    };
+  }, [accent, open, updateAccentHiddenCounts]);
+
+  useEffect(() => () => {
+    if (accentClickSuppressTimerRef.current) {
+      window.clearTimeout(accentClickSuppressTimerRef.current);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const node = scrollBodyRef.current;
+    if (!node) return undefined;
+
+    const frame = window.requestAnimationFrame(updateScrollHint);
+    node.addEventListener('scroll', updateScrollHint, { passive: true });
+    window.addEventListener('resize', updateScrollHint);
+
+    const resizeObserver =
+      typeof ResizeObserver === 'function'
+        ? new ResizeObserver(updateScrollHint)
+        : null;
+
+    resizeObserver?.observe(node);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      node.removeEventListener('scroll', updateScrollHint);
+      window.removeEventListener('resize', updateScrollHint);
+      resizeObserver?.disconnect();
+    };
+  }, [open, updateScrollHint]);
+
+  if (!open) {
+    return null;
+  }
+
+  function navigateToTab(tabKey) {
+    closeMoreOverlay();
+    setActiveTab(tabKey);
+  }
+
+  function navigateToMoreScreen(screenKey) {
+    closeMoreOverlay();
+    openMoreContextScreen(screenKey);
+  }
+
+  async function handleSignOut() {
+    closeMoreOverlay();
+    try {
+      await logout();
+    } catch (error) {
+      reportError(error, { area: 'auth', action: 'more_sign_out' });
+    }
+  }
+
+  async function handleInstallApp() {
+    if (pwaInstallAvailable) {
+      closeMoreOverlay();
+      await promptInstall();
+      return;
+    }
+
+    navigateToMoreScreen('install-app');
+  }
+
+  function handleSimulator() {
+    if (hasSimulatorAccess) {
+      navigateToTab('projectionSimulator');
+      return;
+    }
+
+    closeMoreOverlay();
+    openPremiumPrompt(featureKeys.simulator);
+  }
+
+  function scrollToBottom() {
+    const node = scrollBodyRef.current;
+    if (!node) return;
+    node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
+  }
+
+  function handleDragStart(event) {
+    if (event.button !== undefined && event.button !== 0) return;
+
+    const panel = panelRef.current;
+    const panelWidth = panel?.getBoundingClientRect().width || 0;
+
+    dragStateRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      panelWidth,
+      startedAt: Date.now(),
+    };
+
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    dragOffsetRef.current = 0;
+    setDragOffset(0);
+  }
+
+  function handleDragMove(event) {
+    const state = dragStateRef.current;
+    if (!state || state.pointerId !== event.pointerId) return;
+
+    const deltaX = Math.min(0, event.clientX - state.startX);
+    const nextOffset = Math.abs(deltaX);
+    dragOffsetRef.current = nextOffset;
+    setDragOffset(nextOffset);
+  }
+
+  function handleDragEnd(event) {
+    const state = dragStateRef.current;
+    if (!state || state.pointerId !== event.pointerId) return;
+
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+    dragStateRef.current = null;
+
+    const elapsedMs = Math.max(Date.now() - state.startedAt, 1);
+    const finalOffset = dragOffsetRef.current;
+    const velocity = finalOffset / elapsedMs;
+    const threshold = Math.min(Math.max(state.panelWidth * 0.34, 96), 150);
+
+    if (finalOffset >= threshold || velocity > 0.75) {
+      closeMoreOverlay();
+      dragOffsetRef.current = 0;
+      setDragOffset(0);
+      return;
+    }
+
+    dragOffsetRef.current = 0;
+    setDragOffset(0);
+  }
+
+
+
+  function handleAccentWheel(event) {
+    const node = accentOptionsRef.current;
+    if (!node) return;
+    const maxScrollLeft = Math.max(0, node.scrollWidth - node.clientWidth);
+    if (maxScrollLeft <= 2) return;
+
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    if (!delta) return;
+
+    const canMoveLeft = delta < 0 && node.scrollLeft > 1;
+    const canMoveRight = delta > 0 && node.scrollLeft < maxScrollLeft - 1;
+    if (!canMoveLeft && !canMoveRight) return;
+
+    event.preventDefault();
+    node.scrollBy({ left: delta, behavior: 'auto' });
+  }
+
+  function handleAccentDragStart(event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    const node = accentOptionsRef.current;
+    if (!node) return;
+
+    accentDragStateRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      scrollLeft: node.scrollLeft,
+      accentKey: event.target?.closest?.('button[data-accent-option]')?.dataset?.accentOption || '',
+      didDrag: false,
+    };
+
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }
+
+  function handleAccentDragMove(event) {
+    const state = accentDragStateRef.current;
+    const node = accentOptionsRef.current;
+    if (!state || !node || state.pointerId !== event.pointerId) return;
+
+    const deltaX = event.clientX - state.startX;
+    if (Math.abs(deltaX) > ACCENT_DRAG_CLICK_THRESHOLD_PX) {
+      state.didDrag = true;
+      event.preventDefault();
+      node.scrollLeft = state.scrollLeft - deltaX;
+    }
+  }
+
+  function handleAccentDragEnd(event) {
+    const state = accentDragStateRef.current;
+    if (!state || state.pointerId !== event.pointerId) return;
+
+    if (state.didDrag) {
+      suppressAccentClick();
+    } else {
+      const releaseTarget = typeof document !== 'undefined'
+        ? document.elementFromPoint(event.clientX, event.clientY)
+        : null;
+      const releasedAccentKey = releaseTarget
+        ?.closest?.('button[data-accent-option]')
+        ?.dataset?.accentOption;
+      const nextAccentKey = releasedAccentKey || state.accentKey;
+      if (nextAccentKey) {
+        setAccent(nextAccentKey);
+      }
+    }
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+    accentDragStateRef.current = null;
+  }
+
+  function suppressAccentClick() {
+    accentClickSuppressedRef.current = true;
+    if (accentClickSuppressTimerRef.current) {
+      window.clearTimeout(accentClickSuppressTimerRef.current);
+    }
+    accentClickSuppressTimerRef.current = window.setTimeout(() => {
+      accentClickSuppressedRef.current = false;
+      accentClickSuppressTimerRef.current = null;
+    }, 120);
+  }
+
+  function handleAccentOptionClick(event, accentKey) {
+    if (accentClickSuppressedRef.current) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+
+    setAccent(accentKey);
+  }
+
+  return (
+    <DialogOverlay
+      open={open}
+      onClose={closeMoreOverlay}
+      className={styles.root}
+      backdropClassName={styles.backdrop}
+      panelClassName={[styles.panel, dragOffset > 0 ? styles.panelDragging : ''].filter(Boolean).join(' ')}
+      panelStyle={dragOffset > 0 ? { transform: `translateX(-${dragOffset}px)` } : undefined}
+      panelRef={panelRef}
+      panelAs="aside"
+      panelRole="dialog"
+      panelAriaLabel="More navigation menu"
+      role={undefined}
+      ariaLabel="More navigation"
+      ariaModal={false}
+      backdropAriaLabel="Close more menu"
+      closeOnBackdrop
+      closeOnEscape
+    >
+        <div
+          className={styles.dragHandle}
+          aria-label="Drag left to close more menu"
+          onPointerDown={handleDragStart}
+          onPointerMove={handleDragMove}
+          onPointerUp={handleDragEnd}
+          onPointerCancel={handleDragEnd}
+        />
+
+        <div ref={scrollBodyRef} className={styles.scrollBody}>
+          <button
+            type="button"
+            data-no-press="true"
+            className={styles.profileCard}
+            onClick={() => navigateToTab('profile')}
+          >
+            <UserAvatar
+              imageSrc={profilePhotoSrc}
+              fallbackGender={savedProfile?.sex || profileRecord?.sex || profileRecord?.profile?.sex}
+              label="Profile photo"
+              className={styles.avatar}
+              iconSize={18}
+            />
+            <span className={styles.profileCopy}>
+              <span className={styles.profileName}>{greeting}</span>
+              <span className={styles.profileHint}>View profile</span>
+            </span>
+          </button>
+
+          <div className={styles.list}>
+            <MenuRow
+              icon={hasSimulatorAccess ? <appIcons.more.simulator {...rowIconProps} /> : <appIcons.more.premium {...rowIconProps} color="#D4AF37" />}
+              label="Simulator"
+              premium={!hasSimulatorAccess}
+              onClick={handleSimulator}
+            />
+            <MenuRow icon={<appIcons.more.features {...rowIconProps} />} label="Features" onClick={() => navigateToMoreScreen('features')} />
+            <MenuRow icon={<appIcons.more.pricing {...rowIconProps} />} label="Pricing" onClick={() => navigateToMoreScreen('pricing')} />
+            <MenuRow icon={<appIcons.more.articles {...rowIconProps} />} label="Articles" onClick={() => navigateToMoreScreen('articles')} />
+            <MenuRow icon={<appIcons.more.roadmap {...rowIconProps} />} label="Roadmap" onClick={() => navigateToMoreScreen('roadmap')} />
+            <MenuRow icon={<appIcons.more.support {...rowIconProps} />} label="Support Center" onClick={() => navigateToMoreScreen('support')} />
+            <MenuRow icon={<appIcons.more.faq {...rowIconProps} />} label="FAQ" onClick={() => navigateToMoreScreen('faq')} />
+            <MenuRow icon={<appIcons.more.troubleshooting {...rowIconProps} />} label="Troubleshooting" onClick={() => navigateToMoreScreen('troubleshooting')} />
+            <MenuRow icon={<appIcons.more.status {...rowIconProps} />} label="Status" onClick={() => navigateToMoreScreen('status')} />
+            {(pwaInstallAvailable || pwaIosGuidance) && !pwaInstalled ? (
+              <MenuRow icon={<appIcons.more.install {...rowIconProps} />} label="Install app" onClick={handleInstallApp} />
+            ) : null}
+            <MenuRow icon={<appIcons.more.about {...rowIconProps} />} label="About" onClick={() => navigateToMoreScreen('about')} />
+            <MenuRow icon={<appIcons.more.contact {...rowIconProps} />} label="Contact" onClick={() => navigateToMoreScreen('contact')} />
+            <MenuRow icon={<appIcons.more.feedback {...rowIconProps} />} label="Feedback" onClick={() => navigateToMoreScreen('feedback')} />
+            <MenuRow icon={<appIcons.more.careers {...rowIconProps} />} label="Careers" onClick={() => navigateToMoreScreen('careers')} />
+            <MenuRow icon={<appIcons.more.terms {...rowIconProps} />} label="Terms of Service" onClick={() => navigateToMoreScreen('terms')} />
+            <MenuRow icon={<appIcons.more.privacy {...rowIconProps} />} label="Privacy Policy" onClick={() => navigateToMoreScreen('privacy')} />
+            <MenuRow icon={<appIcons.more.cookies {...rowIconProps} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
+            <MenuRow icon={<appIcons.more.deleteAccount {...rowIconProps} />} label="Delete Account" onClick={() => navigateToMoreScreen('delete-account')} />
+            <PreferenceMenuRow icon={<appIcons.more.theme {...rowIconProps} />} label="Theme">
+              {themeOptions.map((option) => {
+                const Icon = option.icon;
+                const selected = theme === option.key;
+
+                return (
+                  <button
+                    key={option.key}
+                    type="button"
+                    className={styles.preferenceOption}
+                    data-selected={selected ? 'true' : 'false'}
+                    aria-pressed={selected}
+                    aria-label={`${option.label} theme`}
+                    title={`${option.label} theme`}
+                    onClick={() => setTheme(option.key)}
+                    data-no-press="true"
+                  >
+                    <Icon {...preferenceIconProps} aria-hidden="true" />
+                  </button>
+                );
+              })}
+            </PreferenceMenuRow>
+            <div className={styles.preferenceMenuRow}>
+              <span className={styles.iconWrap} aria-hidden="true"><appIcons.more.accent {...rowIconProps} /></span>
+              <span className={styles.preferenceMenuLabel}>Accent</span>
+              <div className={styles.accentRailShell} aria-label="Accent color options">
+                <span
+                  className={styles.accentHiddenCount}
+                  data-empty={accentHiddenCounts.left > 0 ? 'false' : 'true'}
+                  aria-hidden="true"
+                >
+                  {accentHiddenCounts.left > 0 ? `${accentHiddenCounts.left}+` : '0+'}
+                </span>
+                <div
+                  ref={accentOptionsRef}
+                  className={[styles.preferenceControls, styles.accentControls].filter(Boolean).join(' ')}
+                  onPointerDown={handleAccentDragStart}
+                  onPointerMove={handleAccentDragMove}
+                  onPointerUp={handleAccentDragEnd}
+                  onPointerCancel={handleAccentDragEnd}
+                  onWheel={handleAccentWheel}
+                >
+                  {accentOptions.map((option) => {
+                    const selected = accent === option.key;
+
+                    return (
+                      <button
+                        key={option.key}
+                        type="button"
+                        className={styles.accentOption}
+                        data-accent-option={option.key}
+                        data-selected={selected ? 'true' : 'false'}
+                        aria-pressed={selected}
+                        aria-label={`${option.label} accent`}
+                        title={`${option.label} accent`}
+                        onClick={(event) => handleAccentOptionClick(event, option.key)}
+                        data-no-press="true"
+                      >
+                        <span className={styles.accentSwatch} aria-hidden="true" />
+                      </button>
+                    );
+                  })}
+                </div>
+                <span
+                  className={styles.accentHiddenCount}
+                  data-empty={accentHiddenCounts.right > 0 ? 'false' : 'true'}
+                  aria-hidden="true"
+                >
+                  {accentHiddenCounts.right > 0 ? `+${accentHiddenCounts.right}` : '+0'}
+                </span>
+              </div>
+            </div>
+            <MenuRow icon={<appIcons.more.signOut {...rowIconProps} />} label="Sign out" onClick={handleSignOut} danger />
+          </div>
+        </div>
+
+        {canScrollDown ? (
+          <ScrollDownIndicator
+            className={styles.scrollHint}
+            onClick={scrollToBottom}
+            label="Scroll to bottom of more menu"
+          />
+        ) : null}
+      {premiumPromptModal}
+      <ConsentPreferencesSheet
+        open={consentPreferencesOpen}
+        onClose={() => setConsentPreferencesOpen(false)}
+      />
+    </DialogOverlay>
+  );
+}
+
+function MenuRow({ icon, label, onClick, premium = false, danger = false }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      data-no-press="true"
+      className={[styles.row, danger ? styles.rowDanger : ''].filter(Boolean).join(' ')}
+    >
+      <span className={styles.iconWrap}>{icon}</span>
+      <span className={styles.labelWrap}>
+        <span className={styles.label}>{label}</span>
+        {premium ? <span className={styles.premiumTag}>Premium</span> : null}
+      </span>
+    </button>
+  );
+}
+
+function PreferenceMenuRow({ icon, label, children, valueRef = null, controlsClassName = '', controlsProps = {} }) {
+  return (
+    <div className={styles.preferenceMenuRow} aria-label={`${label} setting`}>
+      <span className={styles.iconWrap}>{icon}</span>
+      <span className={styles.preferenceMenuLabel}>{label}</span>
+      <div ref={valueRef} className={[styles.preferenceControls, controlsClassName].filter(Boolean).join(' ')} {...controlsProps}>{children}</div>
+    </div>
+  );
+}
