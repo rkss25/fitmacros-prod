@@ -1,3 +1,12 @@
+## POST-ARCH-05I — Toast Badge Glyph Consistency Experiment
+
+- Restored the warning toast badge to the brighter neon yellow feedback surface after the amber warning surface felt visually off-brand.
+- Replaced the warning Lucide triangle with a centered `!` badge glyph so the tiny warning badge reads cleanly at toast size.
+- Standardized success, error, and warning toast badge glyphs to the same dark/black foreground treatment for this design trial.
+- Preserved the approved centered adaptive mobile toast layout, compact dismissible height, and `Dismiss` default-background/accent-border interaction behavior.
+- Scope was limited to shared toast badge styling, warning glyph rendering, feedback tokens, tests, and changelog only; no Firestore, retry logic, logging, composer behavior, simulator, billing, ads, analytics, nav, PWA, package, or dependency changes were made.
+
+
 ## POST-ARCH-05H — Warning Toast Badge and Compact Dismissible Height Polish
 
 - Updated the warning toast icon badge to use an amber warning surface with a white warning triangle so success, error, and warning notifications share the same solid-badge/white-glyph language.

@@ -60,7 +60,7 @@ describe('ToastNotice', () => {
     expect(container.querySelector('[data-toast-layer="global"]')).not.toBeInTheDocument();
   });
 
-  it('uses the warning variant for calm connection/system notices', () => {
+  it('uses a compact warning badge for calm connection/system notices', () => {
     render(
       <ToastNotice
         open
@@ -75,6 +75,7 @@ describe('ToastNotice', () => {
     const toast = screen.getByRole('status');
     expect(toast).toHaveTextContent('The connection is unstable.');
     expect(toast).toHaveAttribute('data-variant', 'warning');
+    expect(within(toast).getByText('!')).toBeInTheDocument();
   });
 
   it('calls dismiss callbacks for persistent dismissible toasts', () => {

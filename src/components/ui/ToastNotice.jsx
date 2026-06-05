@@ -108,7 +108,7 @@ function getIcon(variant) {
   }
 
   if (variant === 'warning') {
-    return <appIcons.feedback.warning size={15} strokeWidth={2.85} />;
+    return <span className={styles.warningBang} aria-hidden="true">!</span>;
   }
 
   return <appIcons.feedback.info size={14} strokeWidth={2.25} />;

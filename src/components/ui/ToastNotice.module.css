@@ -41,17 +41,17 @@
 
 .success {
   --toast-icon-background: var(--color-brand-accent);
-  --toast-icon-color: var(--color-brand-accent-contrast);
+  --toast-icon-color: var(--color-feedback-badge-glyph, #06110a);
 }
 
 .error {
   --toast-icon-background: var(--color-feedback-error-neon);
-  --toast-icon-color: var(--color-feedback-error-neon-contrast);
+  --toast-icon-color: var(--color-feedback-badge-glyph, #06110a);
 }
 
 .warning {
-  --toast-icon-background: var(--color-feedback-warning, #ffb000);
-  --toast-icon-color: #ffffff;
+  --toast-icon-background: var(--color-feedback-warning, #ffed00);
+  --toast-icon-color: var(--color-feedback-badge-glyph, #06110a);
 }
 
 .info {
@@ -72,6 +72,19 @@
   background: var(--toast-icon-background);
   color: var(--toast-icon-color);
   line-height: 0;
+}
+
+.warningBang {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  color: currentColor;
+  font-size: 16px;
+  line-height: 1;
+  font-weight: var(--font-weight-bold);
+  font-family: var(--font-family-body, inherit);
+  transform: translateY(-0.5px);
 }
 
 .message {
