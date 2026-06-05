@@ -1,4 +1,11 @@
 
+## POST-ARCH-05 — Final Validation and Release Package
+
+- Ran final release validation against the uploaded POST-ARCH-04C source-of-truth repo without changing dependency versions or regenerating the root lockfile.
+- Fixed the Profile onboarding baseline card test cleanup so targeted validation remains reliable when Vitest runs files in a shared fork.
+- Added test-local Firebase session controller mocks to App auth transition and onboarding gate tests so targeted runs do not initialize the real Firebase Auth client or emit mock-runtime stderr.
+- Preserved the existing Firebase Lite, operation-runner, shared toast, input-bounds, PWA, nav, billing, ads, analytics, and simulator behavior.
+
 ## POST-ARCH-04C — Package Restore and Notification Catalog Consolidation
 
 - Restored the validated root `package.json` and `package-lock.json` files supplied during StackBlitz validation without changing dependency versions.
