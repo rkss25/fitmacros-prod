@@ -32,6 +32,8 @@ describe('PWA safe-area layout contract', () => {
     expect(viewportHook).toContain("matchMedia('(display-mode: standalone)')");
     expect(viewportHook).toContain('IOS_STANDALONE_VIEWPORT_SETTLE_DELAYS_MS');
     expect(viewportHook).toContain('isIosStandalonePwaRoot(root)');
+    expect(viewportHook).toContain('function readViewportHeightBasis(root, viewport)');
+    expect(viewportHook).toContain('window.screen?.height || 0');
   });
 
   it('keeps the visible top and bottom nav inside the workable viewport', () => {

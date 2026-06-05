@@ -18,9 +18,9 @@ This points to an iOS standalone viewport/safe-area settling issue rather than a
 
 ## Root cause
 
-The existing iOS installed-PWA fallback protected both top and bottom chrome by raising `--app-safe-area-bottom` to at least `20px`, then reused that fallback value for the visible bottom nav inset.
+The first stabilization pass correctly reduced the visual bottom-nav safe-area fallback, but live screenshots confirmed the issue could still occur. That means the visible gap was not only caused by the bottom inset token.
 
-That was safe for avoiding the home indicator, but on real iOS PWA launch it could make the visible bottom nav float higher than necessary while WebKit was still settling the viewport. A user drag/scroll caused WebKit to refresh the visual viewport values, which made the layout appear correct afterward.
+The more precise shared-layer issue is that installed iOS PWAs can report a launch-time `window.innerHeight` that is shorter than the actual standalone screen. The app shell consumes `--app-height`, so the fixed bottom nav can initially anchor to that shorter app height. A drag/scroll forces WebKit to settle the viewport dimensions, after which the shell height and nav position become correct for the rest of the session.
 
 ## Implementation
 
@@ -38,7 +38,9 @@ This keeps the nav near the actual bottom while allowing content/composer rails 
 
 ### Viewport settling change
 
-`src/lib/hooks/useMobileViewportHardening.js` now schedules a small set of delayed viewport refreshes for installed iOS PWA launch. This mirrors the correction that previously happened only after the user manually dragged/scrolls the viewport.
+`src/lib/hooks/useMobileViewportHardening.js` schedules a small set of delayed viewport refreshes for installed iOS PWA launch and now bases the app-height calculation on the largest reliable installed-PWA viewport signal: `window.innerHeight`, `visualViewport.height`, `documentElement.clientHeight`, or `screen.height`.
+
+This prevents the app shell from locking to an initially short iOS standalone viewport before the user drags the page. The hook still uses the normal `window.innerHeight` path for Android and non-standalone contexts, so Android should remain unchanged.
 
 The hook also allows visual viewport scroll updates in installed iOS PWA mode even when the virtual keyboard is not open, so iOS viewport settling events can update the root CSS variables.
 
@@ -60,6 +62,7 @@ Source validation should confirm:
 - iOS installed PWA keeps the top fallback.
 - iOS installed PWA visible bottom nav uses raw safe-area bottom, not the fallback app bottom safe area.
 - The viewport hook performs delayed iOS standalone viewport settling.
+- The viewport hook uses `screen.height` only as an installed-iOS-PWA app-height fallback, not for Android or normal browser mode.
 - Bottom nav still remains fixed to `bottom: 0` with the shared lower mask intact.
 
 Manual QA should confirm after deployment:

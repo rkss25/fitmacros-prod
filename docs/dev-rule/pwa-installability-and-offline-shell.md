@@ -175,6 +175,12 @@ M-PWA-03B records the live-device issue where the installed iOS PWA opened with 
 
 See `docs/dev-rule/mobile-pwa-ios-bottom-nav-initial-position-fix.md` for the implementation record and manual QA expectations.
 
+### 2026-06-05 follow-up: iOS installed PWA app-height launch correction
+
+Live screenshots after M-PWA-03B confirmed the bottom nav could still sit high until a drag/scroll. The corrected root cause is not only the bottom safe-area inset; installed iOS PWA launch can initially report a short app height. `useMobileViewportHardening.js` now uses the largest reliable installed-iOS-PWA viewport signal for `--app-height` during launch: `window.innerHeight`, `visualViewport.height`, `documentElement.clientHeight`, or `screen.height`. Android and normal browser modes keep the original `window.innerHeight` path.
+
+Keep future fixes in the shared viewport/safe-area layer. Do not add per-screen footer spacing or BottomNav-only hacks for this issue.
+
 Runtime recovery must remain calm after the app has reached the stable boot milestone (`data-app-ready="true"`). Global `error` and `unhandledrejection` handlers may report background failures, but they must not replace the running app with App Recovery or auto-reload for update-like background/preload failures. Startup import failures and render-boundary failures remain the places where blocking recovery/update handling is allowed.
 
 ## 2026-06-04 shared authenticated chrome refinement

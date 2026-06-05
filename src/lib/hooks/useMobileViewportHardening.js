@@ -58,6 +58,21 @@ function isIosStandalonePwaRoot(root) {
   return root.getAttribute(ROOT_IOS_STANDALONE_PWA_ATTRIBUTE) === 'true';
 }
 
+function readViewportHeightBasis(root, viewport) {
+  const innerHeight = window.innerHeight || 0;
+
+  if (!isIosStandalonePwaRoot(root)) {
+    return innerHeight;
+  }
+
+  return Math.max(
+    innerHeight,
+    viewport?.height || 0,
+    document.documentElement?.clientHeight || 0,
+    window.screen?.height || 0
+  );
+}
+
 function setRootViewportVariables(root, state) {
   root.style.setProperty('--app-height', `${state.appHeight}px`);
   root.style.setProperty('--visual-viewport-height', `${state.viewportHeight}px`);
@@ -140,7 +155,7 @@ export default function useMobileViewportHardening() {
 
     const updateViewportVariables = () => {
       const nextState = calculateMobileViewportState({
-        innerHeight: window.innerHeight,
+        innerHeight: readViewportHeightBasis(root, viewport),
         viewportHeight: viewport?.height ?? window.innerHeight,
         viewportOffsetTop: viewport?.offsetTop ?? 0,
       });

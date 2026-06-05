@@ -1,3 +1,12 @@
+## M-PWA-03C — iOS Installed PWA App-Height Launch Correction
+
+- Followed up on the M-PWA-03B live-device result after screenshots confirmed the bottom nav still opened too high on iOS installed PWA until the user dragged/scrolls the viewport.
+- Tightened the shared `useMobileViewportHardening.js` launch calculation so installed iOS PWA app height uses the largest reliable viewport signal available at startup: `window.innerHeight`, `visualViewport.height`, `documentElement.clientHeight`, or `screen.height`.
+- Preserved the Android/non-standalone path so Android installed PWA behavior is not changed by the iOS fallback.
+- Updated the shared PWA safe-area layout contract test and implementation doc to reflect the more precise root cause: iOS standalone can initially report a short app height, not just an excessive bottom inset.
+- Scope was limited to shared PWA viewport-height stabilization and documentation; no BottomNav markup, screen-specific margins, service-worker caching, offline writes, package files, Firebase, logging logic, macro math, simulator, billing, ads, analytics, onboarding, profile, nav redesign, or toast visual design was changed.
+
+
 ## M-PWA-03B — iOS Installed PWA Bottom Nav Initial Position Fix
 
 - Fixed the shared iOS installed-PWA shell behavior where the bottom navigation could initially sit too high until the user dragged/scrolls the viewport.
