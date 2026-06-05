@@ -39,7 +39,8 @@ describe('NetworkStatusBanner', () => {
     await waitFor(() => {
       const toast = useUiStore.getState().feedback.toast;
       expect(toast.open).toBe(true);
-      expect(toast.message).toBe('You are offline. We’ll keep trying.');
+      expect(toast.variant).toBe('warning');
+      expect(toast.message).toBe('You are offline.');
       expect(toast.persistent).toBe(true);
       expect(toast.dismissible).toBe(true);
     });

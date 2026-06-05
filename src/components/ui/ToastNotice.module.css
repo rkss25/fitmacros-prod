@@ -50,7 +50,7 @@
 }
 
 .warning {
-  --toast-icon-background: var(--premium);
+  --toast-icon-background: var(--warning);
   --toast-icon-color: #111111;
 }
 
@@ -118,8 +118,8 @@
 }
 
 .dismissButton {
-  border: 1px solid var(--button-background);
-  background: transparent;
+  border: 1px solid transparent;
+  background: var(--button-background);
   color: var(--text);
 }
 
@@ -132,7 +132,7 @@
 .dismissButton:hover,
 .dismissButton:focus-visible,
 .dismissButton:active {
-  border-color: var(--button-background);
+  border-color: var(--color-brand-accent);
   background: var(--button-background);
   box-shadow: none;
   outline: none;

@@ -19,8 +19,8 @@ export default function NetworkStatusBanner() {
     if (offlineDismissed) return;
 
     showFeedbackToast({
-      variant: 'error',
-      message: 'You are offline. We’ll keep trying.',
+      variant: 'warning',
+      message: 'You are offline.',
       persistent: true,
       dismissible: true,
       onDismiss: () => setOfflineDismissed(true),

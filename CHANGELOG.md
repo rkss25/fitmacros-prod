@@ -1,3 +1,13 @@
+## POST-ARCH-05G — Toast Copy, Warning Tone, and Dismiss State Polish
+
+- Changed connection/system warning toast copy to concise one-sentence wording: `The connection is unstable.`
+- Updated offline/system connectivity feedback to use the warning toast tone instead of error tone, because the app continues silent recovery in the background.
+- Swapped warning toast iconography to the shared Lucide warning triangle via `appIcons.feedback.warning` and the yellow warning token.
+- Refined the dismiss action so it has the shared background surface by default with no visible border, then shows a 1px accent border only on hover, focus, or active press.
+- Added feedback message aliases so older long connection copy normalizes to the approved shorter toast copy.
+- Scope was limited to shared toast UI/copy behavior, network toast routing, tests, and changelog only; no Firestore, retry logic, logging, simulator, billing, ads, analytics, nav, PWA, package, or dependency changes were made.
+
+
 ## POST-ARCH-05F — Centered Adaptive Mobile Toast Layout
 
 - Corrected the shared `ToastNotice` mobile host so top toasts remain horizontally centered within the available safe viewport instead of drifting to the left edge.

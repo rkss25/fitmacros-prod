@@ -24,7 +24,7 @@ describe('uiStore', () => {
     const onDismiss = vi.fn();
 
     useUiStore.getState().showFeedbackToast({
-      variant: 'error',
+      variant: 'warning',
       message: 'Connection is unstable. We’ll keep trying.',
       persistent: true,
       dismissible: true,
@@ -36,6 +36,8 @@ describe('uiStore', () => {
     expect(toast.duration).toBe(0);
     expect(toast.persistent).toBe(true);
     expect(toast.dismissible).toBe(true);
+    expect(toast.variant).toBe('warning');
+    expect(toast.message).toBe('The connection is unstable.');
     expect(toast.onDismiss).toBe(onDismiss);
   });
 

@@ -60,6 +60,23 @@ describe('ToastNotice', () => {
     expect(container.querySelector('[data-toast-layer="global"]')).not.toBeInTheDocument();
   });
 
+  it('uses the warning variant for calm connection/system notices', () => {
+    render(
+      <ToastNotice
+        open
+        variant="warning"
+        message="The connection is unstable."
+        persistent
+        dismissible
+        onClose={vi.fn()}
+      />
+    );
+
+    const toast = screen.getByRole('status');
+    expect(toast).toHaveTextContent('The connection is unstable.');
+    expect(toast).toHaveAttribute('data-variant', 'warning');
+  });
+
   it('calls dismiss callbacks for persistent dismissible toasts', () => {
     const onClose = vi.fn();
     const onDismiss = vi.fn();
@@ -67,8 +84,8 @@ describe('ToastNotice', () => {
     render(
       <ToastNotice
         open
-        variant="error"
-        message="Connection is unstable. We’ll keep trying."
+        variant="warning"
+        message="The connection is unstable."
         persistent
         dismissible
         onClose={onClose}

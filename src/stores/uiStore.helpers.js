@@ -15,7 +15,7 @@ export const feedbackMessages = Object.freeze({
   templateDeleteFailed: 'Couldn’t delete template.',
   favoriteUpdateFailed: 'Couldn’t update favorite.',
   recurringSetupSaveFailed: 'Couldn’t save auto-log setup.',
-  connectionUnstable: 'Connection is unstable. We’ll keep trying.',
+  connectionUnstable: 'The connection is unstable.',
 });
 
 const FEEDBACK_MESSAGE_ALIASES = new Map([
@@ -24,6 +24,11 @@ const FEEDBACK_MESSAGE_ALIASES = new Map([
   ['unable to remove this template right now. please try again.', feedbackMessages.templateDeleteFailed],
   ['unable to update this favorite right now. please try again.', feedbackMessages.favoriteUpdateFailed],
   ['unable to save recurring setup right now. please try again.', feedbackMessages.recurringSetupSaveFailed],
+  ['connection is unstable. we’ll keep trying.', feedbackMessages.connectionUnstable],
+  ['connection is unstable. we will keep trying.', feedbackMessages.connectionUnstable],
+  ['the connection is unstable.', feedbackMessages.connectionUnstable],
+  ['you are offline. we’ll keep trying.', 'You are offline.'],
+  ['you are offline. we will keep trying.', 'You are offline.'],
   ['unable to save this meal right now.', feedbackMessages.mealSaveFailed],
   ['unable to save this meal as a template right now.', feedbackMessages.templateSaveFailed],
 ]);

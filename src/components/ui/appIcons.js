@@ -130,6 +130,7 @@ export const appIcons = {
     error: AlertCircle,
     info: Info,
     success: Check,
+    warning: AlertTriangle,
     close: X,
   },
   navigation: {
