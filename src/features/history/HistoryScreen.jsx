@@ -21,6 +21,7 @@ import {
   useResolveFeedbackAction,
   useShowFeedbackToastAction,
 } from '../../stores/uiStore.selectors';
+import { feedbackMessages } from '../../stores/uiStore.helpers';
 import {
   useClearHistoryErrorAction,
   useHistoryDays,
@@ -106,9 +107,9 @@ export default function HistoryScreen() {
       variant: updated ? 'success' : 'error',
       message: updated
         ? nextFavorite
-          ? 'Added to Favorites'
-          : 'Removed from Favorites'
-        : 'Favorite update failed',
+          ? feedbackMessages.favoriteAdded
+          : feedbackMessages.favoriteRemoved
+        : feedbackMessages.favoriteUpdateFailed,
     });
   }
 

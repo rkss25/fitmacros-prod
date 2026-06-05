@@ -20,6 +20,7 @@ import {
   getHistoryRecommendedCalories,
   normalizeHistoryAdjustmentDraft,
 } from './historyViewModel';
+import { feedbackMessages } from '../../../stores/uiStore.helpers';
 import {
   HISTORY_EXPANDED_DAY_STORAGE_KEY,
   HISTORY_MORE_RANGE_OPTIONS,
@@ -597,7 +598,7 @@ export function useHistoryScreenController({
     if (adjustmentEditorEntriesLoading) {
       resolveFeedback({
         variant: 'error',
-        message: 'Still loading this day. Please try again.',
+        message: feedbackMessages.adjustmentLoading,
       });
       return;
     }
@@ -622,9 +623,7 @@ export function useHistoryScreenController({
           setAdjustmentSubmitState('idle');
           resolveFeedback({
             variant: 'success',
-            message: isEditingAdjustment
-              ? 'Adjustment updated.'
-              : 'Adjustment added.',
+            message: feedbackMessages.adjustmentSaved,
           });
         }, 340);
         return;
@@ -633,9 +632,7 @@ export function useHistoryScreenController({
       setAdjustmentSubmitState('idle');
       resolveFeedback({
         variant: 'error',
-        message: isEditingAdjustment
-          ? 'Unable to update this adjustment right now. Please try again.'
-          : 'Unable to save this adjustment right now. Please try again.',
+        message: feedbackMessages.saveFailed,
       });
     } finally {
       setAdjustmentSubmitting(false);
@@ -664,7 +661,7 @@ export function useHistoryScreenController({
       adjustmentDeleteAction.succeed(() => {
         resolveFeedback({
           variant: 'success',
-          message: 'Adjustment removed.',
+          message: feedbackMessages.adjustmentDeleted,
         });
       });
       return;
@@ -673,7 +670,7 @@ export function useHistoryScreenController({
     adjustmentDeleteAction.fail();
     resolveFeedback({
       variant: 'error',
-      message: 'Unable to remove this adjustment right now. Please try again.',
+      message: feedbackMessages.adjustmentDeleteFailed,
     });
   }
 
@@ -693,7 +690,7 @@ export function useHistoryScreenController({
       mealDeleteAction.succeed(() => {
         resolveFeedback({
           variant: 'success',
-          message: 'Entry deleted',
+          message: feedbackMessages.entryDeleted,
         });
       });
       return;
@@ -702,7 +699,7 @@ export function useHistoryScreenController({
     mealDeleteAction.fail();
     resolveFeedback({
       variant: 'error',
-      message: 'Unable to remove this entry right now. Please try again.',
+      message: feedbackMessages.entryDeleteFailed,
     });
   }
 

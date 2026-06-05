@@ -197,7 +197,7 @@ export function createTemplateWriteActions({ set, get, deps }) {
             templateSaving: false,
             templateError: getUserFacingNetworkMessage(
               error,
-              'Unable to save this meal right now. Please try again.'
+              'Couldn’t save template.'
             ),
           },
           {
@@ -271,7 +271,7 @@ export function createTemplateWriteActions({ set, get, deps }) {
             templateSaving: false,
             templateError: getUserFacingNetworkMessage(
               error,
-              'Unable to save your meal changes right now. Please try again.'
+              'Couldn’t save template.'
             ),
           },
           {
@@ -353,7 +353,7 @@ export function createTemplateWriteActions({ set, get, deps }) {
             templateDeleting: false,
             templateError: getUserFacingNetworkMessage(
               error,
-              'Unable to remove this meal right now. Please try again.'
+              'Couldn’t delete template.'
             ),
           },
           {

@@ -10,6 +10,7 @@ import {
   useResolveFeedbackAction,
   useShowFeedbackLoaderAction,
 } from '../../stores/uiStore.selectors';
+import { feedbackMessages } from '../../stores/uiStore.helpers';
 import { trackEvent } from '../../lib/observability/analytics';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
 
@@ -54,7 +55,7 @@ export default function PremiumPlansScreen() {
       setActionBusy(false);
       resolveFeedback({
         variant: 'error',
-        message: result.error || 'Unable to start premium checkout right now.',
+        message: feedbackMessages.checkoutFailed,
       });
       return;
     }
@@ -77,8 +78,7 @@ export default function PremiumPlansScreen() {
       setActionBusy(false);
       resolveFeedback({
         variant: 'error',
-        message:
-          result.error || 'Unable to open subscription settings right now.',
+        message: feedbackMessages.subscriptionSettingsFailed,
       });
       return;
     }

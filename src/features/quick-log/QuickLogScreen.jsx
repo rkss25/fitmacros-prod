@@ -51,6 +51,7 @@ import {
   useTemplatesLoading,
 } from '../../stores/templateStore.selectors';
 import { useResolveFeedbackAction } from '../../stores/uiStore.selectors';
+import { feedbackMessages } from '../../stores/uiStore.helpers';
 import { getTodayKey } from '../../lib/utils/date';
 
 const QUICK_LOG_HISTORY_LIMIT = 14;
@@ -302,14 +303,14 @@ export default function QuickLogScreen() {
     if (!updated) {
       resolveFeedback({
         variant: 'error',
-        message: 'Favorite update failed',
+        message: feedbackMessages.favoriteUpdateFailed,
       });
       return;
     }
 
     resolveFeedback({
       variant: 'success',
-      message: nextFavorite ? 'Added to Favorites' : 'Removed from Favorites',
+      message: nextFavorite ? feedbackMessages.favoriteAdded : feedbackMessages.favoriteRemoved,
     });
   }
 
@@ -334,7 +335,7 @@ export default function QuickLogScreen() {
       setInlineLogActionState('idle');
       resolveFeedback({
         variant: 'error',
-        message: 'Log failed',
+        message: feedbackMessages.logFailed,
       });
       return;
     }
@@ -345,7 +346,7 @@ export default function QuickLogScreen() {
       setInlineLogActionState('idle');
       resolveFeedback({
         variant: 'success',
-        message: 'Food logged',
+        message: feedbackMessages.foodLogged,
       });
     }, 320);
   }
@@ -375,7 +376,7 @@ export default function QuickLogScreen() {
       setInlineLogActionState('idle');
       resolveFeedback({
         variant: 'error',
-        message: 'Log failed',
+        message: feedbackMessages.logFailed,
       });
       return;
     }
@@ -386,7 +387,7 @@ export default function QuickLogScreen() {
       setInlineLogActionState('idle');
       resolveFeedback({
         variant: 'success',
-        message: 'Food logged',
+        message: feedbackMessages.foodLogged,
       });
     }, 320);
   }

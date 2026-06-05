@@ -1,3 +1,14 @@
+## POST-ARCH-05J — Toast Message Copy Consistency Cleanup
+
+- Audited the shared toast/message pathways after the POST-ARCH-05I badge experiment and standardized toast copy to short sentence-style messages with terminal punctuation.
+- Expanded the shared `feedbackMessages` catalog so common toast outcomes now have one reusable source, including food logging, favorites, auto-log, profile/onboarding, premium checkout, delete, and connectivity messages.
+- Added a defensive formatter in the shared feedback helper so toast strings that still arrive without punctuation are normalized before display.
+- Shortened the long recurring meal success toast to `Auto-log updated.` / `Auto-log disabled.` and added aliases so older long recurring copy resolves to the compact approved message.
+- Replaced several direct screen-level toast strings with shared catalog messages across Quick Log, Meals, Today, History, Profile, Premium, and system/PWA notifications.
+- Updated targeted toast/store tests to lock in short copy normalization and punctuation consistency.
+- Scope was limited to toast copy/catalog normalization and message call sites only; no Firestore, retry logic, logging math, composer UI, simulator, billing rules, ads, analytics, nav, PWA behavior, package, or dependency changes were made.
+
+
 ## POST-ARCH-05I — Toast Badge Glyph Consistency Experiment
 
 - Restored the warning toast badge to the brighter neon yellow feedback surface after the amber warning surface felt visually off-brand.

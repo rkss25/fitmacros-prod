@@ -186,7 +186,7 @@ describe('templateStore', () => {
     expect(reportErrorMock).toHaveBeenCalledTimes(1);
     expect(useTemplateStore.getState().templateSaving).toBe(false);
     expect(useTemplateStore.getState().templateError).toBe(
-      'Unable to save this meal right now. Please try again.'
+      'Couldn’t save template.'
     );
   });
 });

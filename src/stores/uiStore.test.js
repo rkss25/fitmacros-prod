@@ -14,7 +14,7 @@ describe('uiStore', () => {
       .resolveFeedback({ variant: 'success', message: 'Meal saved to today.' });
 
     expect(useUiStore.getState().feedback.toast.open).toBe(true);
-    expect(useUiStore.getState().feedback.toast.message).toBe('Food logged');
+    expect(useUiStore.getState().feedback.toast.message).toBe('Food logged.');
   });
 
 
@@ -39,6 +39,32 @@ describe('uiStore', () => {
     expect(toast.variant).toBe('warning');
     expect(toast.message).toBe('The connection is unstable.');
     expect(toast.onDismiss).toBe(onDismiss);
+  });
+
+
+  it('keeps toast copy short and consistently punctuated', async () => {
+    const { useUiStore } = await import('./uiStore');
+
+    useUiStore.getState().resolveFeedback({
+      variant: 'success',
+      message: 'Recurring setup saved. fitmacros will include this meal in auto-log whenever the saved schedule is due.',
+    });
+
+    expect(useUiStore.getState().feedback.toast.message).toBe('Auto-log updated.');
+
+    useUiStore.getState().resolveFeedback({
+      variant: 'success',
+      message: 'Added to Favorites',
+    });
+
+    expect(useUiStore.getState().feedback.toast.message).toBe('Added to favorites.');
+
+    useUiStore.getState().resolveFeedback({
+      variant: 'error',
+      message: 'Unable to save your meal changes right now. Please try again.',
+    });
+
+    expect(useUiStore.getState().feedback.toast.message).toBe('Save failed.');
   });
 
   it('keeps More context only while the more tab stays active', async () => {

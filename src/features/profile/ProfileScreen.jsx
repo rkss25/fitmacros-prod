@@ -24,6 +24,7 @@ import {
   useShowFeedbackLoaderAction,
   useShowFeedbackToastAction,
 } from '../../stores/uiStore.selectors';
+import { feedbackMessages } from '../../stores/uiStore.helpers';
 import { useUiStore } from '../../stores/uiStore';
 
 import ProfileInformationSection from './components/ProfileInformationSection';
@@ -371,7 +372,7 @@ export default function ProfileScreen({ mode = 'update' }) {
       setProfilePhotoSrc(previousPhotoSrc || '');
       showFeedbackToast({
         variant: 'error',
-        message: 'Unable to save your profile photo right now.',
+        message: feedbackMessages.profilePhotoSaveFailed,
       });
     } finally {
       setProfilePhotoUploading(false);
@@ -410,7 +411,7 @@ export default function ProfileScreen({ mode = 'update' }) {
       setProfilePhotoSrc(previousPhotoSrc || '');
       showFeedbackToast({
         variant: 'error',
-        message: 'Unable to save your profile picture right now.',
+        message: feedbackMessages.profilePhotoSaveFailed,
       });
     } finally {
       setProfilePhotoUploading(false);
@@ -445,7 +446,7 @@ export default function ProfileScreen({ mode = 'update' }) {
       setProfilePhotoSrc(previousPhotoSrc || '');
       showFeedbackToast({
         variant: 'error',
-        message: 'Unable to remove your profile photo right now.',
+        message: feedbackMessages.profilePhotoRemoveFailed,
       });
     } finally {
       setProfilePhotoUploading(false);
@@ -480,7 +481,7 @@ export default function ProfileScreen({ mode = 'update' }) {
       if (!savedProfileResult) {
         resolveFeedback({
           variant: 'error',
-          message: 'Unable to save your profile information right now.',
+          message: feedbackMessages.profileSaveFailed,
         });
         return;
       }
@@ -495,7 +496,7 @@ export default function ProfileScreen({ mode = 'update' }) {
       if (!savedTargetResult) {
         resolveFeedback({
           variant: 'error',
-          message: 'Unable to save your daily targets right now.',
+          message: feedbackMessages.targetSaveFailed,
         });
         return;
       }
@@ -504,7 +505,7 @@ export default function ProfileScreen({ mode = 'update' }) {
     setEditing(false);
     resolveFeedback({
       variant: 'success',
-      message: 'Profile and daily targets updated successfully.',
+      message: feedbackMessages.profileSaved,
     });
   }
 
@@ -529,7 +530,7 @@ export default function ProfileScreen({ mode = 'update' }) {
     if (!savedProfileResult) {
       resolveFeedback({
         variant: 'error',
-        message: 'Unable to save your profile information right now.',
+        message: feedbackMessages.profileSaveFailed,
       });
       return;
     }
@@ -542,7 +543,7 @@ export default function ProfileScreen({ mode = 'update' }) {
     if (!savedTarget) {
       resolveFeedback({
         variant: 'error',
-        message: 'Unable to save your daily targets right now.',
+        message: feedbackMessages.targetSaveFailed,
       });
       return;
     }
@@ -552,14 +553,14 @@ export default function ProfileScreen({ mode = 'update' }) {
     if (!completed) {
       resolveFeedback({
         variant: 'error',
-        message: 'Unable to complete setup right now.',
+        message: feedbackMessages.onboardingFinishFailed,
       });
       return;
     }
 
     resolveFeedback({
       variant: 'success',
-      message: 'Your profile is ready and your plan is in place.',
+      message: feedbackMessages.profileReady,
     });
   }
 
@@ -612,7 +613,7 @@ export default function ProfileScreen({ mode = 'update' }) {
       if (!savedProfileResult) {
         resolveFeedback({
           variant: 'error',
-          message: 'Unable to save your profile information right now.',
+          message: feedbackMessages.profileSaveFailed,
         });
         return;
       }
@@ -627,7 +628,7 @@ export default function ProfileScreen({ mode = 'update' }) {
       if (!savedTargetResult) {
         resolveFeedback({
           variant: 'error',
-          message: 'Unable to save your daily targets right now.',
+          message: feedbackMessages.targetSaveFailed,
         });
         return;
       }
@@ -636,7 +637,7 @@ export default function ProfileScreen({ mode = 'update' }) {
     setActiveComposer('');
     resolveFeedback({
       variant: 'success',
-      message: 'Profile and daily targets updated.',
+      message: feedbackMessages.profileSaved,
     });
   }
 

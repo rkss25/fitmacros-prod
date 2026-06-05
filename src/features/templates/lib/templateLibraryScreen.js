@@ -94,9 +94,9 @@ export function calculateTemplateFormCalories(form) {
 
 export function getTemplateSaveSuccessMessage({ isEditing, logNowChecked }) {
   if (logNowChecked) {
-    return isEditing ? 'Template updated and logged successfully.' : 'Template saved and logged successfully.';
+    return isEditing ? 'Template updated and logged.' : 'Template saved and logged.';
   }
-  return isEditing ? 'Template updated successfully.' : 'Template saved successfully.';
+  return isEditing ? 'Template updated.' : 'Template saved.';
 }
 
 export const inlineErrorStyle = {

@@ -18,6 +18,7 @@ import {
   useResolveFeedbackAction,
   useShowFeedbackToastAction,
 } from '../../stores/uiStore.selectors';
+import { feedbackMessages } from '../../stores/uiStore.helpers';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import {
   buildInfoForm,
@@ -259,49 +260,49 @@ export default function OnboardingFlowScreen() {
     switch (activeStep?.key) {
       case 'name':
         if (!String(name || '').trim()) {
-          showFeedbackToast({ variant: 'error', message: 'Enter the name you want fitmacros to use.' });
+          showFeedbackToast({ variant: 'error', message: 'Enter your name.' });
           return false;
         }
         return true;
       case 'gender':
         if (!infoForm.sex) {
-          showFeedbackToast({ variant: 'error', message: 'Select your gender before continuing.' });
+          showFeedbackToast({ variant: 'error', message: 'Select your gender.' });
           return false;
         }
         return true;
       case 'dateOfBirth':
         if (!infoForm.dateOfBirth) {
-          showFeedbackToast({ variant: 'error', message: 'Set your birth date before continuing.' });
+          showFeedbackToast({ variant: 'error', message: 'Set your birth date.' });
           return false;
         }
         return true;
       case 'heightCm':
         if (!parseNumber(infoForm.heightCm)) {
-          showFeedbackToast({ variant: 'error', message: 'Set your height before continuing.' });
+          showFeedbackToast({ variant: 'error', message: 'Set your height.' });
           return false;
         }
         return true;
       case 'currentWeightKg':
         if (!parseNumber(infoForm.currentWeightKg)) {
-          showFeedbackToast({ variant: 'error', message: 'Set your current weight before continuing.' });
+          showFeedbackToast({ variant: 'error', message: 'Set your current weight.' });
           return false;
         }
         return true;
       case 'targetWeightKg':
         if (!parseNumber(infoForm.targetWeightKg)) {
-          showFeedbackToast({ variant: 'error', message: 'Set your target weight before continuing.' });
+          showFeedbackToast({ variant: 'error', message: 'Set your target weight.' });
           return false;
         }
         return true;
       case 'goal':
         if (!infoForm.goal) {
-          showFeedbackToast({ variant: 'error', message: 'Select the direction you want to follow.' });
+          showFeedbackToast({ variant: 'error', message: 'Select your goal.' });
           return false;
         }
         return true;
       case 'activityLevel':
         if (!infoForm.activityLevel) {
-          showFeedbackToast({ variant: 'error', message: 'Choose your activity level before continuing.' });
+          showFeedbackToast({ variant: 'error', message: 'Choose your activity level.' });
           return false;
         }
         return true;
@@ -389,7 +390,7 @@ export default function OnboardingFlowScreen() {
     } catch (error) {
       showFeedbackToast({
         variant: 'error',
-        message: error?.message || 'Unable to save onboarding right now.',
+        message: error?.message || feedbackMessages.onboardingSaveFailed,
       });
       return false;
     } finally {
@@ -435,11 +436,11 @@ export default function OnboardingFlowScreen() {
         window.localStorage.removeItem(buildStorageKey(user?.uid));
       }
 
-      resolveFeedback({ variant: 'success', message: 'Your starting system is ready.' });
+      resolveFeedback({ variant: 'success', message: feedbackMessages.onboardingReady });
     } catch (error) {
       resolveFeedback({
         variant: 'error',
-        message: error?.message || 'Unable to finish onboarding right now.',
+        message: error?.message || feedbackMessages.onboardingFinishFailed,
       });
       setEnteringApp(false);
     }

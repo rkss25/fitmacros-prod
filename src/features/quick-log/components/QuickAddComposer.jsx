@@ -184,7 +184,7 @@ export default function QuickAddComposer({
       setSubmitState('idle');
       resolveFeedback?.({
         variant: 'info',
-        message: 'Template saving is capped on the free plan.',
+        message: feedbackMessages.upgradeToSaveTemplates,
       });
       return;
     }
@@ -224,7 +224,7 @@ export default function QuickAddComposer({
       window.setTimeout(() => {
         resolveFeedback?.({
           variant: 'success',
-          message: 'Meal saved and added to templates.',
+          message: feedbackMessages.mealSavedAndLogged,
         });
         onClose?.();
       }, 340);

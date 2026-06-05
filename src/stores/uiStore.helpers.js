@@ -5,17 +5,51 @@ import { isValidAccent, isValidTheme } from '../lib/runtime/stateValidation';
 export const feedbackMessages = Object.freeze({
   mealDetailsRequired: 'Complete the required meal details.',
   mealDetailsInvalid: 'Check the meal details.',
+  foodLogged: 'Food logged.',
   mealSaved: 'Meal saved.',
+  mealSavedAndLogged: 'Meal saved and logged.',
   mealSaveFailed: 'Couldn’t save meal.',
   mealLogFailed: 'Couldn’t log meal.',
   templateSaved: 'Template saved.',
   templateUpdated: 'Template updated.',
   templateDeleted: 'Template deleted.',
+  templateSavedAndLogged: 'Template saved and logged.',
   templateSaveFailed: 'Couldn’t save template.',
   templateDeleteFailed: 'Couldn’t delete template.',
+  favoriteAdded: 'Added to favorites.',
+  favoriteRemoved: 'Removed from favorites.',
   favoriteUpdateFailed: 'Couldn’t update favorite.',
+  recurringSetupSaved: 'Auto-log updated.',
+  recurringSetupDisabled: 'Auto-log disabled.',
   recurringSetupSaveFailed: 'Couldn’t save auto-log setup.',
   connectionUnstable: 'The connection is unstable.',
+  offline: 'You are offline.',
+  updateAvailable: 'A newer version is available.',
+  deleteFailed: 'Delete failed.',
+  logFailed: 'Log failed.',
+  saveFailed: 'Save failed.',
+  actionFailed: 'Action failed.',
+  unexpectedError: 'Something went wrong.',
+  done: 'Done.',
+  upgradeToSaveTemplates: 'Upgrade to save templates.',
+  checkoutFailed: 'Couldn’t open checkout.',
+  subscriptionSettingsFailed: 'Couldn’t open subscription settings.',
+  profilePhotoSaveFailed: 'Couldn’t save profile photo.',
+  profilePhotoRemoveFailed: 'Couldn’t remove profile photo.',
+  profileSaveFailed: 'Couldn’t save profile.',
+  profileAlreadyUpdated: 'Profile already up to date.',
+  profileReady: 'Profile setup complete.',
+  profileSaved: 'Profile saved.',
+  targetSaveFailed: 'Couldn’t save daily targets.',
+  onboardingSaveFailed: 'Couldn’t save onboarding.',
+  onboardingFinishFailed: 'Couldn’t finish onboarding.',
+  onboardingReady: 'Your starting system is ready.',
+  adjustmentLoading: 'Still loading this day.',
+  adjustmentSaved: 'Adjustment saved.',
+  adjustmentDeleted: 'Adjustment deleted.',
+  adjustmentDeleteFailed: 'Couldn’t delete adjustment.',
+  entryDeleted: 'Entry deleted.',
+  entryDeleteFailed: 'Couldn’t delete entry.',
 });
 
 const FEEDBACK_MESSAGE_ALIASES = new Map([
@@ -27,16 +61,41 @@ const FEEDBACK_MESSAGE_ALIASES = new Map([
   ['connection is unstable. we’ll keep trying.', feedbackMessages.connectionUnstable],
   ['connection is unstable. we will keep trying.', feedbackMessages.connectionUnstable],
   ['the connection is unstable.', feedbackMessages.connectionUnstable],
-  ['you are offline. we’ll keep trying.', 'You are offline.'],
-  ['you are offline. we will keep trying.', 'You are offline.'],
+  ['you are offline. we’ll keep trying.', feedbackMessages.offline],
+  ['you are offline. we will keep trying.', feedbackMessages.offline],
+  ['you are offline.', feedbackMessages.offline],
+  ['a newer version is available.', feedbackMessages.updateAvailable],
+  ['favorite update failed.', feedbackMessages.favoriteUpdateFailed],
+  ['added to favorites', feedbackMessages.favoriteAdded],
+  ['added to favorites.', feedbackMessages.favoriteAdded],
+  ['removed from favorites', feedbackMessages.favoriteRemoved],
+  ['removed from favorites.', feedbackMessages.favoriteRemoved],
+  ['template saving is capped on the free plan.', feedbackMessages.upgradeToSaveTemplates],
+  ['recurring setup saved. fitmacros will include this meal in auto-log whenever the saved schedule is due.', feedbackMessages.recurringSetupSaved],
+  ['recurring setup disabled for this template.', feedbackMessages.recurringSetupDisabled],
   ['unable to save this meal right now.', feedbackMessages.mealSaveFailed],
   ['unable to save this meal as a template right now.', feedbackMessages.templateSaveFailed],
+  ['unable to save your meal changes right now. please try again.', feedbackMessages.templateSaveFailed],
+  ['unable to remove this meal right now. please try again.', feedbackMessages.templateDeleteFailed],
+  ['your setup reference could not be saved. please try again.', feedbackMessages.onboardingSaveFailed],
+  ['profile could not be saved.', feedbackMessages.profileSaveFailed],
+  ['macro target could not be saved.', feedbackMessages.targetSaveFailed],
+  ['onboarding could not be completed.', feedbackMessages.onboardingFinishFailed],
+  ['sign in again before saving onboarding.', 'Sign in again.'],
 ]);
+
+function formatFeedbackSentence(message) {
+  const normalized = String(message ?? '').trim();
+  if (!normalized) return '';
+  if (/[.!?…]$/.test(normalized)) return normalized;
+  return `${normalized}.`;
+}
 
 export function resolveFeedbackMessage(message, fallback = '') {
   const normalized = String(message ?? '').trim();
-  if (!normalized) return fallback;
-  return FEEDBACK_MESSAGE_ALIASES.get(normalized.toLowerCase()) || normalized;
+  if (!normalized) return formatFeedbackSentence(fallback);
+  const aliasedMessage = FEEDBACK_MESSAGE_ALIASES.get(normalized.toLowerCase()) || normalized;
+  return formatFeedbackSentence(aliasedMessage);
 }
 
 
@@ -223,50 +282,50 @@ export function normalizeResolvedMessage(variant, message) {
         lower.includes('logged to today') ||
         (!lower.includes('unable to log') && lower.includes('logged'))
       ) {
-        return 'Food logged';
+        return feedbackMessages.foodLogged;
       }
 
       if (
         lower.includes('adjustment updated') ||
         lower.includes('adjustment added')
       ) {
-        return 'Adjustment saved';
+        return feedbackMessages.adjustmentSaved;
       }
 
       if (lower.includes('adjustment removed')) {
-        return 'Adjustment deleted';
+        return feedbackMessages.adjustmentDeleted;
       }
 
       if (
         lower.includes('food entry removed') ||
         lower.includes('entry removed')
       ) {
-        return 'Entry deleted';
+        return feedbackMessages.entryDeleted;
       }
 
       if (lower.includes('template removed')) {
-        return 'Template deleted';
+        return feedbackMessages.templateDeleted;
       }
 
       if (
         lower.includes('template updated and logged') ||
         lower.includes('template saved and logged')
       ) {
-        return 'Template saved and logged';
+        return feedbackMessages.templateSavedAndLogged;
       }
 
       if (
         lower.includes('template updated') ||
         lower.includes('template saved')
       ) {
-        return 'Template saved';
+        return feedbackMessages.templateSaved;
       }
 
       if (
         lower.includes('recurring setup saved') ||
         lower.includes('recurring setup disabled')
       ) {
-        return 'Auto-log updated';
+        return feedbackMessages.recurringSetupSaved;
       }
 
       if (
@@ -274,7 +333,7 @@ export function normalizeResolvedMessage(variant, message) {
         lower.includes('targets updated') ||
         lower.includes('setup right')
       ) {
-        return 'Changes saved';
+        return feedbackMessages.profileSaved;
       }
     }
 
@@ -287,15 +346,15 @@ export function normalizeResolvedMessage(variant, message) {
       }
 
       if (lower.includes('remove') || lower.includes('delete')) {
-        return 'Delete failed';
+        return feedbackMessages.deleteFailed;
       }
 
       if (lower.includes('log')) {
-        return 'Log failed';
+        return feedbackMessages.logFailed;
       }
 
       if (lower.includes('recurring')) {
-        return 'Auto-log update failed';
+        return feedbackMessages.recurringSetupSaveFailed;
       }
 
       if (
@@ -304,21 +363,21 @@ export function normalizeResolvedMessage(variant, message) {
         lower.includes('profile') ||
         lower.includes('target')
       ) {
-        return 'Save failed';
+        return feedbackMessages.saveFailed;
       }
 
-      return 'Action failed';
+      return feedbackMessages.actionFailed;
     }
 
     if (variant === 'info' && lower.includes('template saving is capped')) {
-      return 'Upgrade to save templates';
+      return feedbackMessages.upgradeToSaveTemplates;
     }
 
     return normalized;
   }
 
-  if (variant === 'success') return 'Done';
-  if (variant === 'error') return 'Something went wrong';
+  if (variant === 'success') return feedbackMessages.done;
+  if (variant === 'error') return feedbackMessages.unexpectedError;
   return '';
 }
 

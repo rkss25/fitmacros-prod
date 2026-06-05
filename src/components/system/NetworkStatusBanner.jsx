@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import useNetworkStatus from '../../lib/hooks/useNetworkStatus';
 import usePwaUpdateAvailable from '../../lib/hooks/usePwaUpdateAvailable';
 import { useUiStore } from '../../stores/uiStore';
+import { feedbackMessages } from '../../stores/uiStore.helpers';
 
 export default function NetworkStatusBanner() {
   const { offline } = useNetworkStatus();
@@ -20,7 +21,7 @@ export default function NetworkStatusBanner() {
 
     showFeedbackToast({
       variant: 'warning',
-      message: 'You are offline.',
+      message: feedbackMessages.offline,
       persistent: true,
       dismissible: true,
       onDismiss: () => setOfflineDismissed(true),
@@ -33,7 +34,7 @@ export default function NetworkStatusBanner() {
     pwaUpdateShownRef.current = true;
     showFeedbackToast({
       variant: 'info',
-      message: 'A newer version is available.',
+      message: feedbackMessages.updateAvailable,
       persistent: true,
       dismissible: true,
       actionLabel: 'Reload',

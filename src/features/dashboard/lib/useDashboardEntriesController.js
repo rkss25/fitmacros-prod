@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 
 import useDeferredRemovalAction from '../../../lib/hooks/useDeferredRemovalAction';
+import { feedbackMessages } from '../../../stores/uiStore.helpers';
 import { addDaysToDayKey, getTodayKey } from '../../../lib/utils/date';
 import { getDateTime } from './dashboardScreen.utils';
 
@@ -69,13 +70,13 @@ export default function useDashboardEntriesController({
 
     if (removedEntryId) {
       deleteAction.succeed(() => {
-        resolveFeedback({ variant: 'success', message: 'Entry deleted' });
+        resolveFeedback({ variant: 'success', message: feedbackMessages.entryDeleted });
       });
       return;
     }
 
     deleteAction.fail(() => {
-      resolveFeedback({ variant: 'error', message: 'Delete failed' });
+      resolveFeedback({ variant: 'error', message: feedbackMessages.deleteFailed });
     });
     clearTodayError();
   }

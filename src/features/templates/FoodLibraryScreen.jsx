@@ -354,9 +354,7 @@ export default function FoodLibraryScreen() {
         setBuilderSubmitState('idle');
         resolveFeedback({
           variant: 'error',
-          message: isEditing
-            ? 'Template updated, but logging failed.'
-            : 'Template saved, but logging failed.',
+          message: feedbackMessages.mealLogFailed,
         });
         return;
       }
@@ -402,7 +400,7 @@ export default function FoodLibraryScreen() {
       finishMenuAction({
         state: 'success',
         variant: 'success',
-        message: 'Food logged',
+        message: feedbackMessages.foodLogged,
       });
       return;
     }
@@ -464,7 +462,7 @@ export default function FoodLibraryScreen() {
       finishMenuAction({
         state: 'success',
         variant: 'success',
-        message: nextFavorite ? 'Added to Favorites' : 'Removed from Favorites',
+        message: nextFavorite ? feedbackMessages.favoriteAdded : feedbackMessages.favoriteRemoved,
         delay: 260,
       });
       return;
@@ -472,7 +470,7 @@ export default function FoodLibraryScreen() {
 
     resolveFeedback({
       variant: 'success',
-      message: nextFavorite ? 'Added to Favorites' : 'Removed from Favorites',
+      message: nextFavorite ? feedbackMessages.favoriteAdded : feedbackMessages.favoriteRemoved,
     });
   }
 
@@ -531,7 +529,7 @@ export default function FoodLibraryScreen() {
       resetMenuActionState();
       resolveFeedback({
         variant: 'success',
-        message: 'Template deleted',
+        message: feedbackMessages.templateDeleted,
       });
     });
   }
@@ -591,10 +589,10 @@ export default function FoodLibraryScreen() {
     window.setTimeout(() => {
       closeRecurringSettings();
       resolveFeedback({
-      variant: 'success',
-      message: recurringLog.enabled
-        ? 'Recurring setup saved. fitmacros will include this meal in auto-log whenever the saved schedule is due.'
-        : 'Recurring setup disabled for this template.',
+        variant: 'success',
+        message: recurringLog.enabled
+          ? feedbackMessages.recurringSetupSaved
+          : feedbackMessages.recurringSetupDisabled,
       });
     }, 340);
   }
