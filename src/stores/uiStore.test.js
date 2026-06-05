@@ -17,6 +17,28 @@ describe('uiStore', () => {
     expect(useUiStore.getState().feedback.toast.message).toBe('Food logged');
   });
 
+
+
+  it('supports one shared persistent dismissible toast contract', async () => {
+    const { useUiStore } = await import('./uiStore');
+    const onDismiss = vi.fn();
+
+    useUiStore.getState().showFeedbackToast({
+      variant: 'error',
+      message: 'Connection is unstable. We’ll keep trying.',
+      persistent: true,
+      dismissible: true,
+      onDismiss,
+    });
+
+    const toast = useUiStore.getState().feedback.toast;
+    expect(toast.open).toBe(true);
+    expect(toast.duration).toBe(0);
+    expect(toast.persistent).toBe(true);
+    expect(toast.dismissible).toBe(true);
+    expect(toast.onDismiss).toBe(onDismiss);
+  });
+
   it('keeps More context only while the more tab stays active', async () => {
     const { useUiStore } = await import('./uiStore');
 

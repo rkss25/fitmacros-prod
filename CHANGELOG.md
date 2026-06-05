@@ -1,3 +1,23 @@
+## POST-ARCH-01 — Toast layering and error surface cleanup
+**Date:** 2026-06-05
+**Type:** UI feedback architecture hardening
+
+### Changed
+- Kept one shared toast notification family and extended the existing `ToastNotice` to support persistent dismissible messages and optional action buttons.
+- Moved toast rendering through a document-level portal with a higher global z-index so transaction and system feedback appear above composers, dialogs, bottom sheets, modal backdrops, and blurred app content.
+- Converted `NetworkStatusBanner` into a non-visual bridge that routes offline and PWA-update states through the shared toast system instead of rendering a separate banner surface.
+- Removed Today/Dashboard and History inline passive-read error notices from the page content and routed those errors through the shared toast system with Dismiss support.
+- Added a dev/staging QA helper at `window.fitmacrosQa.showToast(...)` and `window.fitmacrosQa.clearToast()` for testing toast behavior above composers without forcing Firebase failures.
+- Added tests and source guards for dismissible toasts, portal layering, offline/update routing, and keeping passive system errors out of inline app-card notice surfaces.
+
+### Why
+- Toasts were appearing behind composer overlays and were blurred with the background, making user-triggered save/log/delete failures hard to see or dismiss.
+- Non-form system/data errors should not live inside primary app cards. Form validation remains inline inside forms, but transaction and system feedback now share one consistent toast surface.
+
+### Scope
+- Shared feedback/toast layer, invisible network/update bridge, Dashboard/History passive-error surface, QA trigger, tests, and documentation only.
+- No Firebase data contract changes, no Firestore rules changes, no food logging math, no simulator changes, no billing product-rule changes, no nav redesign, and no cleanup/dead-code deletion.
+
 
 ## ARCH-06 through ARCH-10 — Firebase operation migration and console-noise stabilization
 

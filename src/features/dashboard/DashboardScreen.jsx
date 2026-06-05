@@ -1,5 +1,4 @@
-import { useMemo } from 'react';
-import InlineNotice from '../../components/ui/InlineNotice';
+import { useEffect, useMemo } from 'react';
 import AdSlot from '../../components/ads/AdSlot';
 import MealCategoryLogCard from './components/MealCategoryLogCard';
 import TodayGuidanceCard from './components/TodayGuidanceCard';
@@ -24,6 +23,7 @@ import {
 } from '../../stores/dailyLogStore.selectors';
 import {
   useResolveFeedbackAction,
+  useShowFeedbackToastAction,
 } from '../../stores/uiStore.selectors';
 import { getTodayKey } from '../../lib/utils/date';
 import {
@@ -40,6 +40,7 @@ export default function DashboardScreen() {
   const profileRecord = useProfileRecord();
   const targetState = useEngineTargetState(profileRecord?.profile || null);
   const resolveFeedback = useResolveFeedbackAction();
+  const showFeedbackToast = useShowFeedbackToastAction();
 
   const todayTotals = useTodayTotals();
   const todayEntries = useTodayEntries();
@@ -93,6 +94,18 @@ export default function DashboardScreen() {
     loadHistoryDays,
   });
 
+  useEffect(() => {
+    if (!todayError) return;
+
+    showFeedbackToast({
+      variant: 'error',
+      message: todayError,
+      persistent: true,
+      dismissible: true,
+      onDismiss: clearTodayError,
+    });
+  }, [clearTodayError, showFeedbackToast, todayError]);
+
   const mealCategoryGroups = useMemo(
     () => buildDashboardMealCategoryGroups(deleteAction.visibleItems),
     [deleteAction.visibleItems]
@@ -129,25 +142,6 @@ export default function DashboardScreen() {
 
   return (
     <section className={screenStyles.page}>
-      {todayError ? (
-        <InlineNotice
-          variant="error"
-          className={styles.errorNotice}
-          actions={
-            <button
-              type="button"
-              onClick={clearTodayError}
-              data-no-press="true"
-              className={styles.dismissButton}
-            >
-              Dismiss
-            </button>
-          }
-        >
-          {todayError}
-        </InlineNotice>
-      ) : null}
-
       <div className={styles.sections}>
         <TodaySummaryHeroCard
           loggedCalories={totals.kcal}

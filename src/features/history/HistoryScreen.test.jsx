@@ -60,6 +60,7 @@ vi.mock('../../stores/billingStore.selectors', () => ({
 
 vi.mock('../../stores/uiStore.selectors', () => ({
   useResolveFeedbackAction: () => vi.fn(),
+  useShowFeedbackToastAction: () => vi.fn(),
 }));
 
 vi.mock('../../components/premium/usePremiumPrompt', () => ({

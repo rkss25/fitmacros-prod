@@ -3,6 +3,49 @@ import {
   normalizeResolvedMessage,
 } from './uiStore.helpers';
 
+function buildClosedToast(toast) {
+  return {
+    ...toast,
+    open: false,
+    message: '',
+    dismissible: false,
+    persistent: false,
+    actionLabel: '',
+    actionAriaLabel: '',
+    onAction: null,
+    onDismiss: null,
+  };
+}
+
+function buildToastState({
+  currentToast,
+  variant,
+  message,
+  duration,
+  dismissible = false,
+  persistent = false,
+  actionLabel = '',
+  actionAriaLabel = '',
+  onAction = null,
+  onDismiss = null,
+}) {
+  const normalizedMessage = normalizeFeedbackMessage(message);
+
+  return {
+    open: Boolean(normalizedMessage),
+    variant,
+    message: normalizedMessage,
+    duration: persistent ? 0 : duration,
+    id: currentToast.id + 1,
+    dismissible: Boolean(dismissible),
+    persistent: Boolean(persistent),
+    actionLabel: actionLabel || '',
+    actionAriaLabel: actionAriaLabel || '',
+    onAction: typeof onAction === 'function' ? onAction : null,
+    onDismiss: typeof onDismiss === 'function' ? onDismiss : null,
+  };
+}
+
 export function createUiFeedbackActions(set) {
   return {
     showFeedbackLoader: (message = 'Saving changes...') =>
@@ -10,7 +53,7 @@ export function createUiFeedbackActions(set) {
         feedback: {
           ...state.feedback,
           loading: { open: true, message: normalizeFeedbackMessage(message) },
-          toast: { ...state.feedback.toast, open: false, message: '' },
+          toast: buildClosedToast(state.feedback.toast),
         },
       })),
 
@@ -19,37 +62,47 @@ export function createUiFeedbackActions(set) {
         feedback: { ...state.feedback, loading: { open: false, message: '' } },
       })),
 
-    showFeedbackToast: ({ variant = 'info', message = '', duration = 2200 }) =>
-      set((state) => {
-        const normalizedMessage = normalizeFeedbackMessage(message);
-
-        return {
-          feedback: {
-            ...state.feedback,
-            loading: { open: false, message: '' },
-            toast: {
-              open: Boolean(normalizedMessage),
-              variant,
-              message: normalizedMessage,
-              duration,
-              id: state.feedback.toast.id + 1,
-            },
-          },
-        };
-      }),
+    showFeedbackToast: ({
+      variant = 'info',
+      message = '',
+      duration = 2200,
+      dismissible = false,
+      persistent = false,
+      actionLabel = '',
+      actionAriaLabel = '',
+      onAction = null,
+      onDismiss = null,
+    }) =>
+      set((state) => ({
+        feedback: {
+          ...state.feedback,
+          loading: { open: false, message: '' },
+          toast: buildToastState({
+            currentToast: state.feedback.toast,
+            variant,
+            message,
+            duration,
+            dismissible,
+            persistent,
+            actionLabel,
+            actionAriaLabel,
+            onAction,
+            onDismiss,
+          }),
+        },
+      })),
 
     resolveFeedback: ({ variant = 'success', message = '', duration = 2200 }) =>
       set((state) => ({
         feedback: {
           ...state.feedback,
           loading: { open: false, message: '' },
-          toast: {
-            open: Boolean(message),
+          toast: buildToastState({
+            currentToast: state.feedback.toast,
             variant,
             message: normalizeResolvedMessage(variant, message),
             duration,
-            id: state.feedback.toast.id + 1,
-          },
+          }),
         },
       })),
 
@@ -57,7 +110,7 @@ export function createUiFeedbackActions(set) {
       set((state) => ({
         feedback: {
           ...state.feedback,
-          toast: { ...state.feedback.toast, open: false, message: '' },
+          toast: buildClosedToast(state.feedback.toast),
         },
       })),
 
@@ -66,7 +119,7 @@ export function createUiFeedbackActions(set) {
         feedback: {
           ...state.feedback,
           loading: { open: false, message: '' },
-          toast: { ...state.feedback.toast, open: false, message: '' },
+          toast: buildClosedToast(state.feedback.toast),
         },
       })),
   };

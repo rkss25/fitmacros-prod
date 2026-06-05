@@ -46,4 +46,24 @@ describe('passive read UX source guards', () => {
       'loadHistoryEntries(user.uid, day.dayId, { prefetch: true })'
     );
   });
+
+  it('keeps passive screen errors out of inline app-card notice surfaces', () => {
+    const dashboardScreen = fs.readFileSync(
+      'src/features/dashboard/DashboardScreen.jsx',
+      'utf8'
+    );
+    const historyScreen = fs.readFileSync(
+      'src/features/history/HistoryScreen.jsx',
+      'utf8'
+    );
+    const networkBanner = fs.readFileSync(
+      'src/components/system/NetworkStatusBanner.jsx',
+      'utf8'
+    );
+
+    expect(dashboardScreen).not.toContain('InlineNotice');
+    expect(historyScreen).not.toContain('InlineNotice');
+    expect(networkBanner).not.toContain('NetworkStatusBanner.module.css');
+    expect(networkBanner).toContain('showFeedbackToast');
+  });
 });

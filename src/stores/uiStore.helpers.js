@@ -279,7 +279,19 @@ export function normalizeResolvedMessage(variant, message) {
 
 export const initialFeedbackState = {
   loading: { open: false, message: '' },
-  toast: { open: false, variant: 'info', message: '', duration: 2200, id: 0 },
+  toast: {
+    open: false,
+    variant: 'info',
+    message: '',
+    duration: 2200,
+    id: 0,
+    dismissible: false,
+    persistent: false,
+    actionLabel: '',
+    actionAriaLabel: '',
+    onAction: null,
+    onDismiss: null,
+  },
 };
 
 export function resolveMoreContextForTab(tab, currentMoreContextScreen) {

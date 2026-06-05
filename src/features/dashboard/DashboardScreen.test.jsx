@@ -199,6 +199,7 @@ vi.mock('../../stores/uiStore.selectors', async (importActual) => {
     useDashboardLogExpanded: () => mockStoreValues.dashboardLogExpanded,
     useSetDashboardLogExpandedAction: () => vi.fn(),
     useResolveFeedbackAction: () => vi.fn(),
+    useShowFeedbackToastAction: () => vi.fn(),
     useSetActiveTabAction: () => vi.fn(),
   };
 });

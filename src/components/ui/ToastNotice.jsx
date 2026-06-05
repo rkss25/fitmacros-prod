@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { appIcons } from './appIcons';
 
@@ -11,26 +12,36 @@ export default function ToastNotice({
   onClose,
   duration = 2000,
   placement = 'top',
+  dismissible = false,
+  persistent = false,
+  actionLabel = '',
+  actionAriaLabel = '',
+  onAction,
+  onDismiss,
+  toastKey = 0,
 }) {
   useEffect(() => {
-    if (!open || !message) return undefined;
+    if (!open || !message || persistent || duration == null || duration <= 0) return undefined;
 
     const timer = window.setTimeout(() => {
       onClose?.();
     }, duration);
 
     return () => window.clearTimeout(timer);
-  }, [open, message, onClose, duration]);
+  }, [open, message, onClose, duration, persistent, toastKey]);
 
   if (!open || !message) return null;
 
   const icon = getIcon(variant);
+  const hasAction = Boolean(actionLabel && onAction);
+  const shouldShowDismiss = Boolean(dismissible);
 
-  return (
+  const toast = (
     <div
       className={placement === 'center' ? styles.viewportCenter : styles.viewportTop}
-      aria-live="polite"
+      aria-live={variant === 'error' ? 'assertive' : 'polite'}
       aria-atomic="true"
+      data-toast-layer="global"
     >
       <div
         role="status"
@@ -48,9 +59,43 @@ export default function ToastNotice({
       >
         <span className={styles.iconWrap}>{icon}</span>
         <span className={styles.message}>{message}</span>
+        {(hasAction || shouldShowDismiss) ? (
+          <span className={styles.actions}>
+            {hasAction ? (
+              <button
+                type="button"
+                className={styles.actionButton}
+                aria-label={actionAriaLabel || actionLabel}
+                onClick={() => {
+                  onAction?.();
+                }}
+              >
+                {actionLabel}
+              </button>
+            ) : null}
+            {shouldShowDismiss ? (
+              <button
+                type="button"
+                className={styles.dismissButton}
+                onClick={() => {
+                  onDismiss?.();
+                  onClose?.();
+                }}
+              >
+                Dismiss
+              </button>
+            ) : null}
+          </span>
+        ) : null}
       </div>
     </div>
   );
+
+  if (typeof document === 'undefined') {
+    return toast;
+  }
+
+  return createPortal(toast, document.body);
 }
 
 function getIcon(variant) {

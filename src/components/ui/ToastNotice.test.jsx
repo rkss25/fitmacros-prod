@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 
 import ToastNotice from './ToastNotice';
 
@@ -36,5 +36,49 @@ describe('ToastNotice', () => {
     const toast = screen.getByRole('status');
     expect(toast).toHaveTextContent('Delete failed');
     expect(toast).toHaveAttribute('data-variant', 'error');
+  });
+
+  it('renders through the global toast layer portal so composer blur cannot trap it', () => {
+    const { container } = render(
+      <div data-testid="composer-shell">
+        <ToastNotice
+          open
+          variant="error"
+          message="Couldn’t save. Try again."
+          persistent
+          dismissible
+          onClose={vi.fn()}
+        />
+      </div>
+    );
+
+    const toastLayer = document.body.querySelector('[data-toast-layer="global"]');
+    const toast = screen.getByRole('status');
+
+    expect(toastLayer).toBeInTheDocument();
+    expect(toast).toHaveTextContent('Couldn’t save. Try again.');
+    expect(container.querySelector('[data-toast-layer="global"]')).not.toBeInTheDocument();
+  });
+
+  it('calls dismiss callbacks for persistent dismissible toasts', () => {
+    const onClose = vi.fn();
+    const onDismiss = vi.fn();
+
+    render(
+      <ToastNotice
+        open
+        variant="error"
+        message="Connection is unstable. We’ll keep trying."
+        persistent
+        dismissible
+        onClose={onClose}
+        onDismiss={onDismiss}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

@@ -7,7 +7,6 @@ import { appIcons } from '../../components/ui/appIcons';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './HistoryScreen.module.css';
 import EmptyState from '../../components/ui/EmptyState';
-import InlineNotice from '../../components/ui/InlineNotice';
 import LogSectionCard from '../../components/ui/LogSectionCard';
 import AdSlot from '../../components/ads/AdSlot';
 import { SectionLoadingState } from '../../components/ui/SectionState';
@@ -18,7 +17,10 @@ import {
   useFeatureAccess,
   useFeatureAllowed,
 } from '../../stores/billingStore.selectors';
-import { useResolveFeedbackAction } from '../../stores/uiStore.selectors';
+import {
+  useResolveFeedbackAction,
+  useShowFeedbackToastAction,
+} from '../../stores/uiStore.selectors';
 import {
   useClearHistoryErrorAction,
   useHistoryDays,
@@ -76,6 +78,7 @@ export default function HistoryScreen() {
   const removeDayEntry = useRemoveDayEntryAction();
   const saveDayAdjustment = useSaveDayAdjustmentAction();
   const resolveFeedback = useResolveFeedbackAction();
+  const showFeedbackToast = useShowFeedbackToastAction();
   const templates = useTemplates();
   const setTemplateFavorite = useSetTemplateFavoriteAction();
 
@@ -128,27 +131,20 @@ export default function HistoryScreen() {
     openPremiumPrompt,
   });
 
+  useEffect(() => {
+    if (!controller.historyError) return;
+
+    showFeedbackToast({
+      variant: 'error',
+      message: controller.historyError,
+      persistent: true,
+      dismissible: true,
+      onDismiss: controller.clearHistoryError,
+    });
+  }, [controller.clearHistoryError, controller.historyError, showFeedbackToast]);
+
   return (
     <section className={screenStyles.page}>
-      {controller.historyError ? (
-        <InlineNotice
-          variant="error"
-          className={styles.inlineNoticeInset}
-          actions={
-            <button
-              type="button"
-              onClick={controller.clearHistoryError}
-              data-no-press="true"
-              className={styles.dismissButton}
-            >
-              Dismiss
-            </button>
-          }
-        >
-          {controller.historyError}
-        </InlineNotice>
-      ) : null}
-
       <div className={screenStyles.stickyRegion}>
         <div className={screenStyles.stickyPanel}>
           <HistoryQuickFilterCard
