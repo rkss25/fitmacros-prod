@@ -5,6 +5,7 @@ import LogSectionCard from '../../../components/ui/LogSectionCard';
 import { appIcons } from '../../../components/ui/appIcons';
 import { lockedFieldControlClassName, sharedTextEntryControlClassName } from '../../../components/ui/sharedFieldStyles';
 import { formatGoalLabel } from '../../../domain/goals';
+import { getInputLimitAttributes, parseBoundedOptionalNumber } from '../../../lib/forms/inputBounds';
 import styles from './ProjectionMacroSection.module.css';
 
 export default function ProjectionMacroSection({
@@ -32,11 +33,9 @@ export default function ProjectionMacroSection({
             <input
               className={sharedTextEntryControlClassName}
               type="number"
-              min="25"
-              max="400"
-              step="0.1"
+              {...getInputLimitAttributes('weightKg')}
               value={scenario.targetWeightKg}
-              onChange={(event) => onUpdateField('targetWeightKg', parseOptionalNumber(event.target.value))}
+              onChange={(event) => onUpdateField('targetWeightKg', parseBoundedOptionalNumber(event.target.value, 'weightKg'))}
             />
           </FormFieldCard>
 
@@ -54,36 +53,28 @@ export default function ProjectionMacroSection({
           <MacroInputField
             label="Calories"
             value={scenario.calories}
-            min="800"
-            max="8000"
-            step="10"
+            limitKey="targetCalories"
             onChange={(value) => onUpdateField('calories', value)}
           />
 
           <MacroInputField
             label="Protein"
             value={scenario.proteinInput}
-            min="0"
-            max="1000"
-            step="1"
+            limitKey="targetProteinG"
             onChange={(value) => onUpdateField('proteinInput', value)}
           />
 
           <MacroInputField
             label="Carbs"
             value={scenario.carbsInput}
-            min="0"
-            max="1000"
-            step="1"
+            limitKey="targetCarbsG"
             onChange={(value) => onUpdateField('carbsInput', value)}
           />
 
           <MacroInputField
             label="Fat"
             value={scenario.fatInput}
-            min="0"
-            max="1000"
-            step="1"
+            limitKey="targetFatG"
             onChange={(value) => onUpdateField('fatInput', value)}
           />
         </FormFieldCardGrid>
@@ -102,22 +93,17 @@ export default function ProjectionMacroSection({
   );
 }
 
-function MacroInputField({ label, value, min, max, step, onChange }) {
+function MacroInputField({ label, value, limitKey, onChange }) {
   return (
     <FormFieldCard label={label}>
       <input
         className={sharedTextEntryControlClassName}
         type="number"
-        min={min}
-        max={max}
-        step={step}
+        {...getInputLimitAttributes(limitKey)}
         value={value}
-        onChange={(event) => onChange(parseOptionalNumber(event.target.value))}
+        onChange={(event) => onChange(parseBoundedOptionalNumber(event.target.value, limitKey))}
       />
     </FormFieldCard>
   );
 }
 
-function parseOptionalNumber(value) {
-  return value === '' ? '' : Number(value);
-}

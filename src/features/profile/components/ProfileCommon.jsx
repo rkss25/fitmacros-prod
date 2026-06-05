@@ -7,6 +7,7 @@ import {
   sharedTextEntryControlClassName,
 } from '../../../components/ui/sharedFieldStyles';
 import CompactFeatureSection from '../../../components/layout/CompactFeatureSection';
+import { getInputLimitAttributes, limitNumericInput } from '../../../lib/forms/inputBounds';
 import styles from './ProfileCommon.module.css';
 
 export function ProfileFieldCard({ label, children, helper = null }) {
@@ -44,6 +45,7 @@ export function ProfileControl({
   as = 'input',
   disabled = false,
   style = {},
+  limitKey = '',
   ...props
 }) {
   const generatedFieldId = `profile-control-${useId().replace(/:/g, '')}`;
@@ -54,9 +56,16 @@ export function ProfileControl({
     ? sharedSelectControlClassName
     : sharedTextEntryControlClassName;
 
+  const boundedProps = limitKey ? getInputLimitAttributes(limitKey) : {};
+  const boundedOnChange = limitKey && typeof props.onChange === 'function'
+    ? (event) => props.onChange({ ...event, target: { ...event.target, value: limitNumericInput(event.target.value, limitKey) } })
+    : props.onChange;
+
   return (
     <Component
       {...props}
+      {...boundedProps}
+      onChange={boundedOnChange}
       id={props.id || generatedFieldId}
       name={props.name || props.id || generatedFieldId}
       className={[
@@ -106,13 +115,15 @@ export function ProfileMacroInput({
   onChange,
   recommendationText,
   disabled = false,
+  limitKey = 'targetCalories',
 }) {
   return (
     <div className={styles.macroInputWrap}>
       <ProfileControl
         type="number"
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => onChange(limitNumericInput(event.target.value, limitKey))}
+        {...getInputLimitAttributes(limitKey)}
         disabled={disabled}
       />
       <div className={styles.recommendation}>{recommendationText}</div>

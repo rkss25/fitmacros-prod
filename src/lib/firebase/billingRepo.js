@@ -1,5 +1,6 @@
 import { doc, getDoc } from 'firebase/firestore/lite';
 import { db } from './client';
+import { FIREBASE_READ_RESULT_STATUS } from './operationResult';
 import { readWithFirebaseSession } from './operationRunner';
 import { FIREBASE_READ_PRIORITY, FIREBASE_STALE_DATA_POLICY } from './readPolicy';
 import { unwrapFirebaseReadResult } from './operationResultHelpers';
@@ -28,13 +29,13 @@ function normalizeEntitlementSnapshot(snapshot) {
   };
 }
 
-export async function getPremiumEntitlement(uid) {
+async function readPremiumEntitlement(uid) {
   if (!uid) {
-    return null;
+    return { status: FIREBASE_READ_RESULT_STATUS.missing, data: null, reasonCode: '' };
   }
 
   const entitlementRef = doc(db, 'users', uid, 'entitlements', 'premium');
-  const result = await readWithFirebaseSession({
+  return readWithFirebaseSession({
     operationName: 'get_premium_entitlement',
     uid,
     dedupeKeyParts: [uid, 'premium'],
@@ -44,7 +45,10 @@ export async function getPremiumEntitlement(uid) {
     maxRetries: 1,
     run: async () => normalizeEntitlementSnapshot(await getDoc(entitlementRef)),
   });
+}
 
+export async function getPremiumEntitlement(uid) {
+  const result = await readPremiumEntitlement(uid);
   return unwrapFirebaseReadResult(result, null);
 }
 
@@ -93,7 +97,18 @@ export function observePremiumEntitlement(uid, onValue, onError, options = {}) {
     activeRequestId = requestId;
 
     try {
-      const entitlement = await getPremiumEntitlement(uid);
+      const entitlementResult = await readPremiumEntitlement(uid);
+
+      if (
+        entitlementResult.status === FIREBASE_READ_RESULT_STATUS.unavailable ||
+        entitlementResult.status === FIREBASE_READ_RESULT_STATUS.rejected
+      ) {
+        const error = new Error(entitlementResult.reasonCode || 'premium_entitlement_unavailable');
+        error.reasonCode = entitlementResult.reasonCode || 'premium_entitlement_unavailable';
+        throw error;
+      }
+
+      const entitlement = unwrapFirebaseReadResult(entitlementResult, null);
 
       if (stopped || requestId !== activeRequestId) {
         return;

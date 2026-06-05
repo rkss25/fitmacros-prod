@@ -1,3 +1,4 @@
+import { getInputLimitAttributes, limitNumericInput, limitTextInput } from '../../lib/forms/inputBounds';
 import { appIcons } from './appIcons';
 
 import CheckboxField from './CheckboxField';
@@ -63,7 +64,8 @@ export default function MealComposerForm({
             <input
               className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
               value={form.name}
-              onChange={(event) => onFieldChange('name', event.target.value)}
+              onChange={(event) => onFieldChange('name', limitTextInput(event.target.value, 'foodName'))}
+              {...getInputLimitAttributes('foodName')}
               placeholder={namePlaceholder}
               disabled={disabled}
               name="meal-name"
@@ -94,7 +96,8 @@ export default function MealComposerForm({
                 className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
                 type="number"
                 value={form[servingsFieldKey] ?? ''}
-                onChange={(event) => onFieldChange(servingsFieldKey, event.target.value)}
+                onChange={(event) => onFieldChange(servingsFieldKey, limitNumericInput(event.target.value, 'mealServings'))}
+                {...getInputLimitAttributes('mealServings')}
                 disabled={disabled}
                 name="meal-servings"
                 id="meal-servings"
@@ -111,7 +114,8 @@ export default function MealComposerForm({
                 className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
                 type="number"
                 value={form.proteinG}
-                onChange={(event) => onFieldChange('proteinG', event.target.value)}
+                onChange={(event) => onFieldChange('proteinG', limitNumericInput(event.target.value, 'mealProteinG'))}
+                {...getInputLimitAttributes('mealProteinG')}
                 disabled={disabled}
                 name="meal-protein"
                 id="meal-protein"
@@ -123,7 +127,8 @@ export default function MealComposerForm({
                 className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
                 type="number"
                 value={form.carbsG}
-                onChange={(event) => onFieldChange('carbsG', event.target.value)}
+                onChange={(event) => onFieldChange('carbsG', limitNumericInput(event.target.value, 'mealCarbsG'))}
+                {...getInputLimitAttributes('mealCarbsG')}
                 disabled={disabled}
                 name="meal-carbs"
                 id="meal-carbs"
@@ -137,7 +142,8 @@ export default function MealComposerForm({
                 className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
                 type="number"
                 value={form.fatG}
-                onChange={(event) => onFieldChange('fatG', event.target.value)}
+                onChange={(event) => onFieldChange('fatG', limitNumericInput(event.target.value, 'mealFatG'))}
+                {...getInputLimitAttributes('mealFatG')}
                 disabled={disabled}
                 name="meal-fat"
                 id="meal-fat"
@@ -149,7 +155,8 @@ export default function MealComposerForm({
                 className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
                 type="number"
                 value={form.kcal}
-                onChange={(event) => onFieldChange('kcal', event.target.value)}
+                onChange={(event) => onFieldChange('kcal', limitNumericInput(event.target.value, 'mealCalories'))}
+                {...getInputLimitAttributes('mealCalories')}
                 disabled={disabled}
                 name="meal-calories"
                 id="meal-calories"

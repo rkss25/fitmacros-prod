@@ -10,6 +10,7 @@ import {
   sharedTextEntryControlClassName,
 } from '../../../components/ui/sharedFieldStyles';
 import { activityOptions, sexOptions } from '../../../domain/profileOptions';
+import { getInputLimitAttributes, parseBoundedOptionalNumber } from '../../../lib/forms/inputBounds';
 import { formatValueWithUnit } from '../../../lib/utils/format';
 import styles from './ProjectionBodyGoalSection.module.css';
 
@@ -66,10 +67,9 @@ export default function ProjectionBodyGoalSection({
           <input
             className={sharedTextEntryControlClassName}
             type="number"
-            min="100"
-            max="260"
+            {...getInputLimitAttributes('heightCm')}
             value={scenario.heightCm}
-            onChange={(event) => onUpdateField('heightCm', parseOptionalNumber(event.target.value))}
+            onChange={(event) => onUpdateField('heightCm', parseBoundedOptionalNumber(event.target.value, 'heightCm'))}
           />
         </FormFieldCard>
 
@@ -77,11 +77,9 @@ export default function ProjectionBodyGoalSection({
           <input
             className={sharedTextEntryControlClassName}
             type="number"
-            min="25"
-            max="400"
-            step="0.1"
+            {...getInputLimitAttributes('weightKg')}
             value={scenario.currentWeightKg}
-            onChange={(event) => onUpdateField('currentWeightKg', parseOptionalNumber(event.target.value))}
+            onChange={(event) => onUpdateField('currentWeightKg', parseBoundedOptionalNumber(event.target.value, 'weightKg'))}
           />
         </FormFieldCard>
 
@@ -124,9 +122,6 @@ function ReadOnlyValue({ value }) {
   );
 }
 
-function parseOptionalNumber(value) {
-  return value === '' ? '' : Number(value);
-}
 
 function getTodayDateIso() {
   return new Date().toISOString().slice(0, 10);

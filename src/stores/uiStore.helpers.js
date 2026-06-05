@@ -1,3 +1,4 @@
+import { resolveNotificationMessage } from '../lib/notifications/notificationMessages';
 import { safeReadStoredValue, safeWriteStoredValue } from '../lib/runtime/storageGuards';
 import { isValidAccent, isValidTheme } from '../lib/runtime/stateValidation';
 
@@ -160,7 +161,7 @@ export function syncUserPreferences(preferences) {
 
 export function normalizeFeedbackMessage(message) {
   if (message == null) return '';
-  if (typeof message === 'string') return message.trim();
+  if (typeof message === 'string') return resolveNotificationMessage(message);
   if (typeof message === 'number' || typeof message === 'boolean') return String(message).trim();
   if (typeof message === 'object') {
     const candidate =
@@ -169,7 +170,7 @@ export function normalizeFeedbackMessage(message) {
       message.label ??
       message.toString?.() ??
       '';
-    return typeof candidate === 'string' ? candidate.trim() : '';
+    return typeof candidate === 'string' ? resolveNotificationMessage(candidate) : '';
   }
   return '';
 }
@@ -241,6 +242,13 @@ export function normalizeResolvedMessage(variant, message) {
     }
 
     if (variant === 'error') {
+      if (
+        lower.includes('complete the required meal details') ||
+        lower.includes('check the meal details')
+      ) {
+        return normalized;
+      }
+
       if (lower.includes('remove') || lower.includes('delete')) {
         return 'Delete failed';
       }

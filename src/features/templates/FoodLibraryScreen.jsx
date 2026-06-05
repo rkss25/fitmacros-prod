@@ -9,6 +9,7 @@ import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
 import { ENTRY_SOURCE_TYPES } from '../../domain/dailyLogs';
+import { notificationMessages } from '../../lib/notifications/notificationMessages';
 import { buildTemplateMutationInput } from '../../domain/templates';
 import { featureKeys } from '../../domain/features';
 import { useAuthUser } from '../../stores/authStore.selectors';
@@ -309,7 +310,7 @@ export default function FoodLibraryScreen() {
       form.kcal === ''
     ) {
       showError(
-        'Complete the meal name, calories, protein, carbs, and fats before saving this template.'
+        notificationMessages.mealDetailsRequired
       );
       return;
     }
@@ -340,7 +341,7 @@ export default function FoodLibraryScreen() {
         variant: 'error',
         message:
           selectTemplateError() ||
-          'Unable to save this template right now. Please try again.',
+          notificationMessages.templateSaveFailed,
       });
       return;
     }
@@ -361,8 +362,8 @@ export default function FoodLibraryScreen() {
         resolveFeedback({
           variant: 'error',
           message: isEditing
-            ? 'Template saved, but logging it now failed.'
-            : 'Template created, but logging it now failed.',
+            ? 'Template updated, but logging failed.'
+            : 'Template saved, but logging failed.',
         });
         return;
       }
@@ -416,7 +417,7 @@ export default function FoodLibraryScreen() {
     finishMenuAction({
       state: 'error',
       variant: 'error',
-      message: 'Log failed',
+      message: notificationMessages.mealLogFailed,
     });
   }
 
@@ -451,7 +452,7 @@ export default function FoodLibraryScreen() {
     if (!updated) {
       const message =
         selectTemplateError() ||
-        'Unable to update this favorite right now. Please try again.';
+        notificationMessages.favoriteUpdateFailed;
 
       if (animateMenu) {
         finishMenuAction({
@@ -522,7 +523,7 @@ export default function FoodLibraryScreen() {
         variant: 'error',
         message:
           selectTemplateError() ||
-          'Unable to remove this template right now. Please try again.',
+          notificationMessages.templateDeleteFailed,
         afterReset: deleteAction.fail,
       });
       return;
@@ -588,7 +589,7 @@ export default function FoodLibraryScreen() {
         variant: 'error',
         message:
           selectTemplateError() ||
-          'Unable to save recurring setup right now. Please try again.',
+          notificationMessages.recurringSetupSaveFailed,
       });
       return;
     }

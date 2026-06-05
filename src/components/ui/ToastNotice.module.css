@@ -23,10 +23,10 @@
   --toast-icon-background: var(--subtle-dark-background);
   --toast-icon-color: var(--text-primary, var(--text));
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   width: fit-content;
-  max-width: min(calc(100vw - 24px), 420px);
+  max-width: min(calc(100vw - 24px), 520px);
   min-height: 36px;
   padding: 7px 10px 7px 8px;
   border-radius: var(--radius-pill);
@@ -76,9 +76,10 @@
   font-weight: var(--font-weight-medium);
   font-size: var(--type-size-meta);
   line-height: var(--line-height-body);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 
 .actions {

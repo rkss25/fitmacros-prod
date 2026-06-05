@@ -10,6 +10,7 @@ vi.mock('firebase/firestore/lite', () => ({
 
 vi.mock('./client', () => ({
   db: { app: 'mock-db' },
+  auth: { currentUser: { getIdToken: vi.fn(() => Promise.resolve('token')) } },
 }));
 
 describe('billingRepo', () => {
@@ -56,7 +57,7 @@ describe('billingRepo', () => {
     });
   });
 
-  it('polls entitlement with getDoc and retries after a failed poll without using onSnapshot', async () => {
+  it('polls entitlement with getDoc and lets the operation runner recover without using onSnapshot', async () => {
     vi.useFakeTimers();
     const onValue = vi.fn();
     const onError = vi.fn();
@@ -75,10 +76,9 @@ describe('billingRepo', () => {
     });
 
     await vi.advanceTimersByTimeAsync(0);
-    expect(onError).toHaveBeenCalledTimes(1);
-    expect(onValue).not.toHaveBeenCalled();
+    await Promise.resolve();
 
-    await vi.advanceTimersByTimeAsync(5_000);
+    expect(onError).not.toHaveBeenCalled();
     expect(onValue).toHaveBeenCalledWith(
       expect.objectContaining({ active: true, plan: 'premium' })
     );

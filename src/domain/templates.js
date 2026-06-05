@@ -1,15 +1,18 @@
+import { INPUT_LIMITS } from './inputLimits';
 import { calculateCaloriesFromMacros } from './macros';
 import { normalizeFoodIconId } from './foodIcons';
 
 const TEMPLATE_LIMITS = {
-  maxNameLength: 80,
+  maxNameLength: INPUT_LIMITS.foodName.maxLength,
   maxCategoryLength: 40,
-  minDefaultServings: 0.25,
-  maxDefaultServings: 100,
+  minDefaultServings: INPUT_LIMITS.mealServings.min,
+  maxDefaultServings: INPUT_LIMITS.mealServings.max,
   minMacroGrams: 0,
-  maxMacroGrams: 5000,
-  minCalories: 0,
-  maxCalories: 50000,
+  maxProteinGrams: INPUT_LIMITS.mealProteinG.max,
+  maxCarbsGrams: INPUT_LIMITS.mealCarbsG.max,
+  maxFatGrams: INPUT_LIMITS.mealFatG.max,
+  minCalories: INPUT_LIMITS.mealCalories.min,
+  maxCalories: INPUT_LIMITS.mealCalories.max,
 };
 
 const DEFAULT_RECURRING_DAYS_OF_WEEK = [0, 1, 2, 3, 4, 5, 6];
@@ -218,16 +221,16 @@ export function validateTemplateInput(template = {}) {
     errors.defaultServings = `Serving must be between ${TEMPLATE_LIMITS.minDefaultServings} and ${TEMPLATE_LIMITS.maxDefaultServings}.`;
   }
 
-  if (normalizedTemplate.proteinG > TEMPLATE_LIMITS.maxMacroGrams) {
-    errors.proteinG = `Protein cannot exceed ${TEMPLATE_LIMITS.maxMacroGrams} g.`;
+  if (normalizedTemplate.proteinG > TEMPLATE_LIMITS.maxProteinGrams) {
+    errors.proteinG = `Protein cannot exceed ${TEMPLATE_LIMITS.maxProteinGrams} g.`;
   }
 
-  if (normalizedTemplate.carbsG > TEMPLATE_LIMITS.maxMacroGrams) {
-    errors.carbsG = `Carbs cannot exceed ${TEMPLATE_LIMITS.maxMacroGrams} g.`;
+  if (normalizedTemplate.carbsG > TEMPLATE_LIMITS.maxCarbsGrams) {
+    errors.carbsG = `Carbs cannot exceed ${TEMPLATE_LIMITS.maxCarbsGrams} g.`;
   }
 
-  if (normalizedTemplate.fatG > TEMPLATE_LIMITS.maxMacroGrams) {
-    errors.fatG = `Fat cannot exceed ${TEMPLATE_LIMITS.maxMacroGrams} g.`;
+  if (normalizedTemplate.fatG > TEMPLATE_LIMITS.maxFatGrams) {
+    errors.fatG = `Fat cannot exceed ${TEMPLATE_LIMITS.maxFatGrams} g.`;
   }
 
   if (
@@ -330,17 +333,17 @@ export function sanitizeTemplateForWrite(template = {}) {
     proteinG: clampNumber(
       normalizedTemplate.proteinG,
       TEMPLATE_LIMITS.minMacroGrams,
-      TEMPLATE_LIMITS.maxMacroGrams
+      TEMPLATE_LIMITS.maxProteinGrams
     ),
     carbsG: clampNumber(
       normalizedTemplate.carbsG,
       TEMPLATE_LIMITS.minMacroGrams,
-      TEMPLATE_LIMITS.maxMacroGrams
+      TEMPLATE_LIMITS.maxCarbsGrams
     ),
     fatG: clampNumber(
       normalizedTemplate.fatG,
       TEMPLATE_LIMITS.minMacroGrams,
-      TEMPLATE_LIMITS.maxMacroGrams
+      TEMPLATE_LIMITS.maxFatGrams
     ),
     kcal: clampNumber(
       normalizedTemplate.kcal || suggestedCalories,

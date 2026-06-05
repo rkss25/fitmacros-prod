@@ -7,6 +7,7 @@ import {
   sharedSelectControlClassName,
   sharedTextEntryControlClassName,
 } from '../../../components/ui/sharedFieldStyles';
+import { getInputLimitAttributes, limitNumericInput } from '../../../lib/forms/inputBounds';
 import styles from './HistoryAdjustmentEditor.module.css';
 import { formatDateRangeDisplay } from '../../../lib/utils/dateRange';
 import { formatValueWithUnit } from '../../../lib/utils/format';
@@ -168,7 +169,8 @@ function AdjustmentField({
         type="number"
         inputMode="decimal"
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => onChange(limitNumericInput(event.target.value, fieldName === 'kcal' ? 'adjustmentCalories' : 'adjustmentMacroG'))}
+        {...getInputLimitAttributes(fieldName === 'kcal' ? 'adjustmentCalories' : 'adjustmentMacroG')}
         disabled={disabled}
         placeholder="0"
         name={fieldName}

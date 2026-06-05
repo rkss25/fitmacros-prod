@@ -9,6 +9,7 @@ import {
 } from '../../../components/ui/sharedFieldStyles';
 import { appIcons } from '../../../components/ui/appIcons';
 import mealComposerStyles from '../../../components/ui/MealComposerForm.module.css';
+import { getInputLimitAttributes, limitNumericInput } from '../../../lib/forms/inputBounds';
 import { formatValueWithUnit } from '../../../lib/utils/format';
 import { activityOptions, goalOptions, sexOptions } from '../lib/profileOptions';
 
@@ -25,10 +26,15 @@ function FieldBlock({ label, children }) {
   );
 }
 
-function TextControl({ className = '', ...props }) {
+function TextControl({ className = '', limitKey = '', onChange, ...props }) {
+  const boundedProps = limitKey ? getInputLimitAttributes(limitKey) : {};
   return (
     <input
       {...props}
+      {...boundedProps}
+      onChange={limitKey && typeof onChange === 'function'
+        ? (event) => onChange({ ...event, target: { ...event.target, value: limitNumericInput(event.target.value, limitKey) } })
+        : onChange}
       className={joinClassNames(sharedTextEntryControlClassName, mealComposerStyles.control, className)}
     />
   );
@@ -144,6 +150,7 @@ export function ProfileWorkspaceComposer({
                   disabled={isBusy}
                   name="profile-height"
                   id="profile-height"
+                  limitKey="heightCm"
                 />
               </FieldBlock>
             </div>
@@ -171,6 +178,7 @@ export function ProfileWorkspaceComposer({
                   disabled={isBusy}
                   name="profile-current-weight"
                   id="profile-current-weight"
+                  limitKey="weightKg"
                 />
               </FieldBlock>
             </div>
@@ -196,6 +204,7 @@ export function ProfileWorkspaceComposer({
                   disabled={isBusy}
                   name="target-weight"
                   id="target-weight"
+                  limitKey="weightKg"
                 />
               </FieldBlock>
 
@@ -223,6 +232,7 @@ export function ProfileWorkspaceComposer({
                   disabled={isBusy}
                   name="target-protein"
                   id="target-protein"
+                  limitKey="targetProteinG"
                 />
               </FieldBlock>
 
@@ -234,6 +244,7 @@ export function ProfileWorkspaceComposer({
                   disabled={isBusy}
                   name="target-carbs"
                   id="target-carbs"
+                  limitKey="targetCarbsG"
                 />
               </FieldBlock>
             </div>
@@ -247,6 +258,7 @@ export function ProfileWorkspaceComposer({
                   disabled={isBusy}
                   name="target-fat"
                   id="target-fat"
+                  limitKey="targetFatG"
                 />
               </FieldBlock>
 
@@ -258,6 +270,7 @@ export function ProfileWorkspaceComposer({
                   disabled={isBusy}
                   name="target-calories"
                   id="target-calories"
+                  limitKey="targetCalories"
                 />
               </FieldBlock>
             </div>

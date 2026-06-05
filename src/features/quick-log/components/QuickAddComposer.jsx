@@ -5,6 +5,7 @@ import MealComposerForm from '../../../components/ui/MealComposerForm';
 import ComposerActionBar from '../../../components/ui/ComposerActionBar';
 import { ENTRY_SOURCE_TYPES } from '../../../domain/dailyLogs';
 import { featureKeys } from '../../../domain/features';
+import { notificationMessages } from '../../../lib/notifications/notificationMessages';
 import { getTodayKey } from '../../../lib/utils/date';
 import {
   getTemplateLibraryLimitPromptCopy,
@@ -128,11 +129,11 @@ export default function QuickAddComposer({
 
   function validateForm() {
     if (!form.name.trim()) {
-      return 'Add a meal name.';
+      return notificationMessages.mealDetailsRequired;
     }
 
     if (!form.category) {
-      return 'Choose a category.';
+      return notificationMessages.mealDetailsRequired;
     }
 
     return '';
@@ -198,7 +199,7 @@ export default function QuickAddComposer({
         setSubmitState('idle');
         resolveFeedback?.({
           variant: 'error',
-          message: 'Unable to save this meal as a template right now.',
+          message: notificationMessages.templateSaveFailed,
         });
         return;
       }
@@ -217,7 +218,7 @@ export default function QuickAddComposer({
         setSubmitState('idle');
         resolveFeedback?.({
           variant: 'error',
-          message: 'Unable to save this meal right now.',
+          message: notificationMessages.mealSaveFailed,
         });
         return;
       }
@@ -251,7 +252,7 @@ export default function QuickAddComposer({
       setSubmitState('idle');
       resolveFeedback?.({
         variant: 'error',
-        message: 'Unable to save this meal right now.',
+        message: notificationMessages.mealSaveFailed,
       });
       return;
     }
@@ -260,7 +261,7 @@ export default function QuickAddComposer({
     window.setTimeout(() => {
       resolveFeedback?.({
         variant: 'success',
-        message: 'Meal saved.',
+        message: notificationMessages.mealSaved,
       });
       onClose?.();
     }, 340);

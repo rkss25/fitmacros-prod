@@ -84,6 +84,7 @@ export default function ProfileMacrosSection({
                 'kcal'
               )}`}
               disabled={!editing}
+              limitKey="targetCalories"
             />
           </ProfileFieldCard>
 
@@ -96,6 +97,7 @@ export default function ProfileMacrosSection({
                 'g'
               )}`}
               disabled={!editing}
+              limitKey="targetProteinG"
             />
           </ProfileFieldCard>
 
@@ -108,6 +110,7 @@ export default function ProfileMacrosSection({
                 'g'
               )}`}
               disabled={!editing}
+              limitKey="targetCarbsG"
             />
           </ProfileFieldCard>
 
@@ -120,6 +123,7 @@ export default function ProfileMacrosSection({
                 'g'
               )}`}
               disabled={!editing}
+              limitKey="targetFatG"
             />
           </ProfileFieldCard>
         </div>

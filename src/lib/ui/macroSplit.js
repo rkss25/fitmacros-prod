@@ -1,3 +1,5 @@
+import { INPUT_LIMITS } from '../../domain/inputLimits';
+
 export const MACRO_SPLIT_COLORS = {
   protein: 'var(--macro-protein)',
   carbs: 'var(--macro-carbs)',
@@ -31,12 +33,14 @@ export const MACRO_SPLIT_CONFIG = [
   },
 ];
 
-export function normalizeMacroNumericInput(value) {
+export function normalizeMacroNumericInput(value, limitKey = '') {
   const numericValue = Number(value ?? 0);
   if (!Number.isFinite(numericValue) || numericValue < 0) {
     return 0;
   }
-  return numericValue;
+
+  const max = INPUT_LIMITS[limitKey]?.max;
+  return Number.isFinite(max) ? Math.min(numericValue, max) : numericValue;
 }
 
 export function formatMacroSplitValue(value) {
@@ -48,7 +52,8 @@ export function formatMacroSplitValue(value) {
 
 export function getMacroSplitMetrics(form = {}) {
   const metrics = MACRO_SPLIT_CONFIG.map((macro) => {
-    const grams = normalizeMacroNumericInput(form[macro.key]);
+    const limitKey = macro.key === 'proteinG' ? 'mealProteinG' : macro.key === 'carbsG' ? 'mealCarbsG' : 'mealFatG';
+    const grams = normalizeMacroNumericInput(form[macro.key], limitKey);
     const calories = grams * macro.caloriesPerGram;
     return {
       ...macro,
@@ -70,7 +75,7 @@ export function buildMacroSummaryLineParts({ kcal, proteinG, carbsG, fatG }) {
   const metrics = getMacroSplitMetrics({ proteinG, carbsG, fatG });
 
   return {
-    kcalText: `${formatMacroSplitValue(normalizeMacroNumericInput(kcal))}kcal`,
+    kcalText: `${formatMacroSplitValue(normalizeMacroNumericInput(kcal, 'mealCalories'))}kcal`,
     metrics: metrics.map((metric) => ({
       key: metric.key,
       color: metric.color,

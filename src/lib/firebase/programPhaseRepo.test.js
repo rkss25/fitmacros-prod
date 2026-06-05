@@ -18,6 +18,7 @@ vi.mock('firebase/firestore/lite', () => ({
 
 vi.mock('./client', () => ({
   db: {},
+  auth: { currentUser: { getIdToken: vi.fn(() => Promise.resolve('token')) } },
 }));
 
 const { saveProgramPhase, listProgramPhases } = await import('./programPhaseRepo');

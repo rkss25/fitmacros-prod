@@ -1,3 +1,27 @@
+## POST-ARCH-04B — Notification catalog and shared input bounds revamp
+**Date:** 2026-06-05
+**Type:** validation / toast copy / shared input guardrails
+
+### Changed
+- Added a shared notification message catalog so common toast copy is short, clear, and centralized instead of scattered as long ad-hoc strings.
+- Updated the shared toast surface so notification messages wrap and display in full instead of being clipped with ellipses.
+- Added shared input bounds for food names, meal macros/calories, servings, adjustment entries, profile body fields, daily targets, and simulator target inputs.
+- Set the shared food/meal name maximum length to 100 characters.
+- Applied shared bounds to meal composers used by Meals and Quick Log, History adjustments, Profile edit controls, daily target controls, and Projection simulator inputs.
+- Clamped macro preview values so extreme typed input cannot break the composer preview chart or labels.
+- Updated template domain write validation to use the shared product limits for food names, servings, calories, protein, carbs, and fat.
+- Cleaned Firebase repo tests that were emitting session mock stderr and updated billing entitlement polling tests to match operation-runner recovery behavior.
+
+### Why
+- Toasts must always display the full message while still using compact, user-safe copy.
+- Macro/calorie/name inputs should not accept absurd values that break the composer preview or create unusable saved meals.
+- Input bounds belong in shared domain/form utilities, not in one-off screen patches.
+
+### Scope
+- Notification copy/display and shared form input bounds only.
+- No Firebase rules, food logging math, simulator math, billing product rules, ads, analytics, top nav, bottom nav mask, or PWA viewport behavior changed.
+
+
 ## POST-ARCH-01 — Toast layering and error surface cleanup
 **Date:** 2026-06-05
 **Type:** UI feedback architecture hardening

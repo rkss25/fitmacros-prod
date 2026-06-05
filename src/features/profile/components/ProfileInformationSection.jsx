@@ -110,6 +110,7 @@ export default function ProfileInformationSection({
               onChange={(event) =>
                 onFieldChange('heightCm', event.target.value)
               }
+              limitKey="heightCm"
               disabled={!editing}
             />
           </ProfileFieldCard>
@@ -121,6 +122,7 @@ export default function ProfileInformationSection({
               onChange={(event) =>
                 onFieldChange('currentWeightKg', event.target.value)
               }
+              limitKey="weightKg"
               disabled={!editing}
             />
           </ProfileFieldCard>
@@ -132,6 +134,7 @@ export default function ProfileInformationSection({
               onChange={(event) =>
                 onFieldChange('targetWeightKg', event.target.value)
               }
+              limitKey="weightKg"
               disabled={!editing}
             />
           </ProfileFieldCard>
