@@ -1,3 +1,11 @@
+## POST-ARCH-05H — Warning Toast Badge and Compact Dismissible Height Polish
+
+- Updated the warning toast icon badge to use an amber warning surface with a white warning triangle so success, error, and warning notifications share the same solid-badge/white-glyph language.
+- Increased the warning glyph weight slightly so the triangle reads as a deliberate badge icon instead of a thin outline.
+- Reduced dismiss/action button vertical sizing so one-line dismissible toasts stay visually aligned with normal compact toasts instead of becoming noticeably taller.
+- Scope was limited to shared toast UI styling, toast icon sizing, shared warning feedback token, and changelog only; no Firestore, retry logic, logging, composer behavior, simulator, billing, ads, analytics, nav, PWA, package, or dependency changes were made.
+
+
 ## POST-ARCH-05G — Toast Copy, Warning Tone, and Dismiss State Polish
 
 - Changed connection/system warning toast copy to concise one-sentence wording: `The connection is unstable.`

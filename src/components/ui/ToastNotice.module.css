@@ -50,8 +50,8 @@
 }
 
 .warning {
-  --toast-icon-background: var(--warning);
-  --toast-icon-color: #111111;
+  --toast-icon-background: var(--color-feedback-warning, #ffb000);
+  --toast-icon-color: #ffffff;
 }
 
 .info {
@@ -100,8 +100,8 @@
 
 .actionButton,
 .dismissButton {
-  min-height: 28px;
-  padding: 4px 9px;
+  min-height: 24px;
+  padding: 2px 9px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--bottom-nav-border);
   font: inherit;

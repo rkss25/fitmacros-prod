@@ -632,6 +632,7 @@
   --tracking-mini-card-label: var(--type-tracking-mini-card-label);
   --warning: #ffb000;
   --warning-text: #9a5b00;
+  --color-feedback-warning: #f59e0b;
   --orange: #ff8c00;
 
   --type-weight-body: var(--font-weight-regular);
@@ -751,6 +752,7 @@ html[data-ios-standalone-pwa='true'] {
   --color-ruler-mark: #78787f;
   --warning: #ffed00;
   --warning-text: #fff5a3;
+  --color-feedback-warning: #f59e0b;
   --orange: #ff8c00;
 
   --type-color-page-label: #a8a8ad;
