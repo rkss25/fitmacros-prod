@@ -1,6 +1,6 @@
 # fitmacros PWA installability and offline shell contract
 
-Updated: 2026-06-03
+Updated: 2026-06-05
 
 ## Purpose
 
@@ -73,6 +73,16 @@ npm run pwa:validate
 ```
 
 This fails if the manifest, platform metadata, icons, service worker, offline fallback, or conservative network-only markers are missing.
+
+## 2026-06-05 M-PWA-01 evidence baseline
+
+M-PWA-01 does not change PWA runtime behavior. It adds a live-device/browser QA evidence baseline so future mobile/PWA phases start from verified results instead of assumptions.
+
+Manual QA evidence is tracked in:
+
+- `docs/dev-rule/mobile-pwa-qa-matrix.md`
+
+Use that matrix to separate source-code verified status, manual QA required items, deployed/browser-cache issues, and real implementation blockers before changing service-worker, install prompt, offline UX, overlay, automation, or performance code.
 
 
 ## 2026-06-03 hardening notes

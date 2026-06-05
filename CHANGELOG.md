@@ -1,3 +1,12 @@
+## M-PWA-01 — Evidence Baseline and Live-Device QA Matrix
+
+- Added `docs/dev-rule/mobile-pwa-qa-matrix.md` as the dedicated manual/browser/device evidence checklist for the current mobile + PWA readiness phase.
+- Captured source-code verified PWA/mobile status separately from live browser, deployed environment, and cache-sensitive verification requirements.
+- Added manual QA rows for Chrome DevTools manifest validation, Android install and launch, iOS install guidance and launch, update prompt behavior, offline fallback, offline logged-in behavior, mobile keyboard/composer behavior, safe-area behavior, toast layering, slow/SaveData behavior, protected route SEO headers, and Google auth `/__/auth` helper behavior.
+- Linked the QA matrix from the existing PWA installability/offline shell contract so future PWA work starts from recorded evidence before runtime changes.
+- Scope was limited to documentation and changelog only; no runtime code, service-worker behavior, package files, Firebase rules, logging logic, macro math, nav behavior, toast visual design, offline writes, billing, ads, analytics, onboarding, or profile behavior was changed.
+
+
 ## POST-ARCH-05J — Toast Message Copy Consistency Cleanup
 
 - Audited the shared toast/message pathways after the POST-ARCH-05I badge experiment and standardized toast copy to short sentence-style messages with terminal punctuation.
