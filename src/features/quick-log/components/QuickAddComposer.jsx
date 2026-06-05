@@ -5,7 +5,7 @@ import MealComposerForm from '../../../components/ui/MealComposerForm';
 import ComposerActionBar from '../../../components/ui/ComposerActionBar';
 import { ENTRY_SOURCE_TYPES } from '../../../domain/dailyLogs';
 import { featureKeys } from '../../../domain/features';
-import { notificationMessages } from '../../../lib/notifications/notificationMessages';
+import { feedbackMessages } from '../../../stores/uiStore.helpers';
 import { getTodayKey } from '../../../lib/utils/date';
 import {
   getTemplateLibraryLimitPromptCopy,
@@ -129,11 +129,11 @@ export default function QuickAddComposer({
 
   function validateForm() {
     if (!form.name.trim()) {
-      return notificationMessages.mealDetailsRequired;
+      return feedbackMessages.mealDetailsRequired;
     }
 
     if (!form.category) {
-      return notificationMessages.mealDetailsRequired;
+      return feedbackMessages.mealDetailsRequired;
     }
 
     return '';
@@ -199,7 +199,7 @@ export default function QuickAddComposer({
         setSubmitState('idle');
         resolveFeedback?.({
           variant: 'error',
-          message: notificationMessages.templateSaveFailed,
+          message: feedbackMessages.templateSaveFailed,
         });
         return;
       }
@@ -218,7 +218,7 @@ export default function QuickAddComposer({
         setSubmitState('idle');
         resolveFeedback?.({
           variant: 'error',
-          message: notificationMessages.mealSaveFailed,
+          message: feedbackMessages.mealSaveFailed,
         });
         return;
       }
@@ -252,7 +252,7 @@ export default function QuickAddComposer({
       setSubmitState('idle');
       resolveFeedback?.({
         variant: 'error',
-        message: notificationMessages.mealSaveFailed,
+        message: feedbackMessages.mealSaveFailed,
       });
       return;
     }
@@ -261,7 +261,7 @@ export default function QuickAddComposer({
     window.setTimeout(() => {
       resolveFeedback?.({
         variant: 'success',
-        message: notificationMessages.mealSaved,
+        message: feedbackMessages.mealSaved,
       });
       onClose?.();
     }, 340);

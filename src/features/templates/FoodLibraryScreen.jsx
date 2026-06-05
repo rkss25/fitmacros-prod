@@ -9,7 +9,7 @@ import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
 import { ENTRY_SOURCE_TYPES } from '../../domain/dailyLogs';
-import { notificationMessages } from '../../lib/notifications/notificationMessages';
+import { feedbackMessages } from '../../stores/uiStore.helpers';
 import { buildTemplateMutationInput } from '../../domain/templates';
 import { featureKeys } from '../../domain/features';
 import { useAuthUser } from '../../stores/authStore.selectors';
@@ -310,7 +310,7 @@ export default function FoodLibraryScreen() {
       form.kcal === ''
     ) {
       showError(
-        notificationMessages.mealDetailsRequired
+        feedbackMessages.mealDetailsRequired
       );
       return;
     }
@@ -341,7 +341,7 @@ export default function FoodLibraryScreen() {
         variant: 'error',
         message:
           selectTemplateError() ||
-          notificationMessages.templateSaveFailed,
+          feedbackMessages.templateSaveFailed,
       });
       return;
     }
@@ -417,7 +417,7 @@ export default function FoodLibraryScreen() {
     finishMenuAction({
       state: 'error',
       variant: 'error',
-      message: notificationMessages.mealLogFailed,
+      message: feedbackMessages.mealLogFailed,
     });
   }
 
@@ -452,7 +452,7 @@ export default function FoodLibraryScreen() {
     if (!updated) {
       const message =
         selectTemplateError() ||
-        notificationMessages.favoriteUpdateFailed;
+        feedbackMessages.favoriteUpdateFailed;
 
       if (animateMenu) {
         finishMenuAction({
@@ -523,7 +523,7 @@ export default function FoodLibraryScreen() {
         variant: 'error',
         message:
           selectTemplateError() ||
-          notificationMessages.templateDeleteFailed,
+          feedbackMessages.templateDeleteFailed,
         afterReset: deleteAction.fail,
       });
       return;
@@ -589,7 +589,7 @@ export default function FoodLibraryScreen() {
         variant: 'error',
         message:
           selectTemplateError() ||
-          notificationMessages.recurringSetupSaveFailed,
+          feedbackMessages.recurringSetupSaveFailed,
       });
       return;
     }

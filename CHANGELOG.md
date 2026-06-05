@@ -1,3 +1,26 @@
+## POST-ARCH-05A — Toast Alignment and Dismiss Action Polish
+
+- Refined the shared `ToastNotice` layout so the icon, message, and action controls use a stable left-to-right grid with vertically centered content.
+- Kept toast message text left-aligned and allowed it to wrap without clipping.
+- Updated the dismissible toast action to use the shared `--button-background` surface in both light and dark themes instead of a one-off/undefined highlight background.
+- Kept true toast action buttons visually distinct from the quiet `Dismiss` utility action.
+- Scope was limited to the shared toast CSS and changelog only; no Firestore, logging, simulator, billing, ads, analytics, nav, or package changes were made.
+
+
+## POST-ARCH-05 — Final Validation and Release Package
+
+- Ran final release validation against the uploaded POST-ARCH-04C source-of-truth repo without changing dependency versions or regenerating the root lockfile.
+- Fixed the Profile onboarding baseline card test cleanup so targeted validation remains reliable when Vitest runs files in a shared fork.
+- Added test-local Firebase session controller mocks to App auth transition and onboarding gate tests so targeted runs do not initialize the real Firebase Auth client or emit mock-runtime stderr.
+- Preserved the existing Firebase Lite, operation-runner, shared toast, input-bounds, PWA, nav, billing, ads, analytics, and simulator behavior.
+
+## POST-ARCH-04C — Package Restore and Notification Catalog Consolidation
+
+- Restored the validated root `package.json` and `package-lock.json` files supplied during StackBlitz validation without changing dependency versions.
+- Removed the separate `src/lib/notifications/notificationMessages.js` catalog and moved shared notification copy into the existing UI feedback helper layer.
+- Kept persistent dismissible system notices on the same shared toast pathway with the existing `Dismiss` button behavior.
+- Adjusted toast alignment so messages are vertically centered, action controls align to the right, and full messages wrap instead of clipping.
+
 ## POST-ARCH-04B — Notification catalog and shared input bounds revamp
 **Date:** 2026-06-05
 **Type:** validation / toast copy / shared input guardrails

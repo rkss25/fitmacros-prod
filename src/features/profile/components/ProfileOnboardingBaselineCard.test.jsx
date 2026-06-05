@@ -1,11 +1,15 @@
 import React from 'react';
-import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
 
 import { ONBOARDING_RECORD_READ_STATUS } from '../../../domain/onboardingRecordStatus';
 import ProfileOnboardingBaselineCard from './ProfileOnboardingBaselineCard';
 
 describe('ProfileOnboardingBaselineCard', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
   it('keeps the onboarding reference section visible while the snapshot loads', () => {
     render(<ProfileOnboardingBaselineCard onboardingRecordLoading fields={[]} />);
 

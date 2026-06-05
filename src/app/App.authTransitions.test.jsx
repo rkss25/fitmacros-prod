@@ -100,6 +100,34 @@ vi.mock('../lib/network/networkErrors', () => ({
   getUserFacingNetworkMessage: vi.fn((_error, fallback) => fallback),
 }));
 
+
+vi.mock('../lib/firebase/sessionController', () => ({
+  FIREBASE_SESSION_STATUS: {
+    starting: 'starting',
+    authReady: 'auth-ready',
+    firestoreReady: 'firestore-ready',
+    degraded: 'degraded',
+    recovering: 'recovering',
+    offline: 'offline',
+  },
+  ensureFirebaseSession: vi.fn(() => Promise.resolve({ status: 'firestore-ready', reasonCode: 'session_ready' })),
+  getFirebaseSessionState: vi.fn(() => ({ status: 'firestore-ready', uid: 'user_123', reasonCode: 'session_ready' })),
+  markFirebaseAuthReady: vi.fn(),
+  markFirebaseSessionDegraded: vi.fn(),
+  markFirebaseSessionStarting: vi.fn(),
+  requestFirebaseSessionRecovery: vi.fn(() => Promise.resolve({ status: 'firestore-ready', reasonCode: 'session_ready' })),
+  resetFirebaseSessionControllerForTests: vi.fn(),
+  startFirebaseSessionController: vi.fn(() => () => {}),
+  stopFirebaseSessionController: vi.fn(),
+  subscribeFirebaseSession: vi.fn((listener) => {
+    if (typeof listener === 'function') {
+      listener({ status: 'firestore-ready', uid: 'user_123', reasonCode: 'session_ready' });
+    }
+    return () => {};
+  }),
+  firebaseSessionControllerConfig: {},
+}));
+
 vi.mock('../lib/observability/analytics', () => ({
   clearAnalyticsUserContext: vi.fn(),
   setAnalyticsUserContext: vi.fn(),

@@ -12,7 +12,7 @@ This pass corrected two issues found during QA after POST-ARCH-04:
 ## Notification rules
 - Use one shared toast system.
 - Do not create a second banner/system-notice family.
-- Toast messages should come from `src/lib/notifications/notificationMessages.js` when the message is shared/common.
+- Toast messages should come from `src/stores/uiStore.helpers.js` when the message is shared/common.
 - Toast messages must wrap and remain readable; important feedback must not be clipped or ellipsized.
 - Form field validation can remain inside forms, but transaction/system feedback should use the toast path.
 

@@ -1,5 +1,0 @@
-.foodDetailHero { position: relative; display: grid; justify-items: center; gap: 6px; padding: 0 34px 2px; border-bottom: none; }
-.foodDetailHeroAction { position: absolute; top: -6px; right: -4px; display: inline-flex; align-items: center; justify-content: center; }
-.foodDetailHeroIcon { background: transparent; box-shadow: none; }
-.foodDetailTitle { display: -webkit-box; max-width: 100%; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; text-align: center; color: var(--text-primary); font-size: 12px; line-height: 1.35; font-weight: var(--font-weight-bold); }
-@media (max-width: 520px) { .foodDetailHero { gap: 4px; padding-inline: 30px; } .foodDetailHeroAction { top: -5px; right: -5px; } }

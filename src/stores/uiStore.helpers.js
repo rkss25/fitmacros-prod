@@ -1,6 +1,38 @@
-import { resolveNotificationMessage } from '../lib/notifications/notificationMessages';
 import { safeReadStoredValue, safeWriteStoredValue } from '../lib/runtime/storageGuards';
 import { isValidAccent, isValidTheme } from '../lib/runtime/stateValidation';
+
+
+export const feedbackMessages = Object.freeze({
+  mealDetailsRequired: 'Complete the required meal details.',
+  mealDetailsInvalid: 'Check the meal details.',
+  mealSaved: 'Meal saved.',
+  mealSaveFailed: 'Couldn’t save meal.',
+  mealLogFailed: 'Couldn’t log meal.',
+  templateSaved: 'Template saved.',
+  templateUpdated: 'Template updated.',
+  templateDeleted: 'Template deleted.',
+  templateSaveFailed: 'Couldn’t save template.',
+  templateDeleteFailed: 'Couldn’t delete template.',
+  favoriteUpdateFailed: 'Couldn’t update favorite.',
+  recurringSetupSaveFailed: 'Couldn’t save auto-log setup.',
+  connectionUnstable: 'Connection is unstable. We’ll keep trying.',
+});
+
+const FEEDBACK_MESSAGE_ALIASES = new Map([
+  ['complete the meal name, calories, protein, carbs, and fats before saving this template.', feedbackMessages.mealDetailsRequired],
+  ['unable to save this template right now. please try again.', feedbackMessages.templateSaveFailed],
+  ['unable to remove this template right now. please try again.', feedbackMessages.templateDeleteFailed],
+  ['unable to update this favorite right now. please try again.', feedbackMessages.favoriteUpdateFailed],
+  ['unable to save recurring setup right now. please try again.', feedbackMessages.recurringSetupSaveFailed],
+  ['unable to save this meal right now.', feedbackMessages.mealSaveFailed],
+  ['unable to save this meal as a template right now.', feedbackMessages.templateSaveFailed],
+]);
+
+export function resolveFeedbackMessage(message, fallback = '') {
+  const normalized = String(message ?? '').trim();
+  if (!normalized) return fallback;
+  return FEEDBACK_MESSAGE_ALIASES.get(normalized.toLowerCase()) || normalized;
+}
 
 
 const DEFAULT_ACTIVE_HIGHLIGHT_WIDGET_IDS = Object.freeze([
@@ -161,7 +193,7 @@ export function syncUserPreferences(preferences) {
 
 export function normalizeFeedbackMessage(message) {
   if (message == null) return '';
-  if (typeof message === 'string') return resolveNotificationMessage(message);
+  if (typeof message === 'string') return resolveFeedbackMessage(message);
   if (typeof message === 'number' || typeof message === 'boolean') return String(message).trim();
   if (typeof message === 'object') {
     const candidate =
@@ -170,7 +202,7 @@ export function normalizeFeedbackMessage(message) {
       message.label ??
       message.toString?.() ??
       '';
-    return typeof candidate === 'string' ? resolveNotificationMessage(candidate) : '';
+    return typeof candidate === 'string' ? resolveFeedbackMessage(candidate) : '';
   }
   return '';
 }
