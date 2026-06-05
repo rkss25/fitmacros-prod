@@ -143,12 +143,16 @@
     left: 0;
     right: 0;
     transform: none;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    box-sizing: border-box;
     max-width: none;
     padding-inline: 16px;
   }
 
   .toast {
-    width: max-content;
+    width: fit-content;
     max-width: 100%;
     box-sizing: border-box;
   }

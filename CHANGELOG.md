@@ -1,3 +1,11 @@
+## POST-ARCH-05F — Centered Adaptive Mobile Toast Layout
+
+- Corrected the shared `ToastNotice` mobile host so top toasts remain horizontally centered within the available safe viewport instead of drifting to the left edge.
+- Preserved adaptive toast sizing: short messages stay compact while longer messages can expand up to the available mobile width and wrap naturally.
+- Kept the dismiss action right-aligned, with its existing 1px border and shared background-fill hover/focus/active states.
+- Scope was limited to shared toast CSS and changelog only; no Firestore, logging, meal composer validation, simulator, billing, ads, analytics, nav, PWA, package, or dependency changes were made.
+
+
 ## POST-ARCH-05E — Meal Composer Required Nutrition Guard and Adaptive Toast Width
 
 - Updated the shared meal composer validation path so Quick Add and Meals template creation/editing require complete nutrition inputs before save/log actions can run.
