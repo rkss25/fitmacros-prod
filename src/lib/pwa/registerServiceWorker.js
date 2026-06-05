@@ -2,6 +2,58 @@ import { notifyPwaUpdateAvailable } from './pwaUpdateEvents';
 
 const SERVICE_WORKER_URL = '/sw.js';
 const FITMACROS_CACHE_PREFIX = 'fitmacros-sw-';
+const UPDATE_CHECK_THROTTLE_MS = 15 * 60 * 1000;
+const PERIODIC_UPDATE_CHECK_MS = 4 * 60 * 60 * 1000;
+
+let lastUpdateCheckAt = 0;
+
+function hasControlledPage() {
+  return Boolean(navigator.serviceWorker?.controller);
+}
+
+async function checkForServiceWorkerUpdate(registration) {
+  if (!registration?.update) {
+    return;
+  }
+
+  const now = Date.now();
+
+  if (now - lastUpdateCheckAt < UPDATE_CHECK_THROTTLE_MS) {
+    return;
+  }
+
+  lastUpdateCheckAt = now;
+
+  try {
+    await registration.update();
+
+    if (registration.waiting && hasControlledPage()) {
+      notifyPwaUpdateAvailable(registration);
+    }
+  } catch {
+    // Update checks are best-effort and should never interrupt app usage.
+  }
+}
+
+function scheduleServiceWorkerUpdateChecks(registration) {
+  if (!registration) {
+    return;
+  }
+
+  const check = () => {
+    void checkForServiceWorkerUpdate(registration);
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      check();
+    }
+  });
+
+  window.addEventListener('focus', check);
+  window.addEventListener('online', check);
+  window.setInterval(check, PERIODIC_UPDATE_CHECK_MS);
+}
 
 async function unregisterExistingFitmacrosServiceWorkers() {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
@@ -43,7 +95,7 @@ function watchForServiceWorkerUpdates(registration) {
     return;
   }
 
-  if (registration.waiting && navigator.serviceWorker.controller) {
+  if (registration.waiting && hasControlledPage()) {
     notifyPwaUpdateAvailable(registration);
   }
 
@@ -55,7 +107,7 @@ function watchForServiceWorkerUpdates(registration) {
     }
 
     installingWorker.addEventListener('statechange', () => {
-      if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
+      if (installingWorker.state === 'installed' && hasControlledPage()) {
         notifyPwaUpdateAvailable(registration);
       }
     });
@@ -77,7 +129,8 @@ export function registerFitmacrosServiceWorker() {
       .register(SERVICE_WORKER_URL)
       .then((registration) => {
         watchForServiceWorkerUpdates(registration);
-        void registration.update?.();
+        scheduleServiceWorkerUpdateChecks(registration);
+        void checkForServiceWorkerUpdate(registration);
       })
       .catch(() => {
         // Service worker registration should never block app startup.

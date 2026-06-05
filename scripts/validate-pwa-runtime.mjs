@@ -39,8 +39,13 @@ const broadAppCspHeader = vercelConfig.headers?.find((rule) =>
   )
 );
 const authHelperRewrite = vercelConfig.rewrites?.[0];
+const packageSource = JSON.parse(await read('package.json'));
+const stampScriptSource = await read('scripts/stamp-service-worker-build.mjs');
 
 assert(swSource.includes("type: 'SKIP_WAITING'") || swSource.includes('type === \'SKIP_WAITING\''), 'Service worker must support explicit SKIP_WAITING update activation.');
+assert(swSource.includes('fitmacros-sw-__FITMACROS_BUILD_ID__'), 'Service worker source must use the build-stamped cache version placeholder.');
+assert(swSource.includes('MAX_RUNTIME_CACHE_ENTRIES'), 'Service worker must define a runtime cache size limit.');
+assert(swSource.includes('trimRuntimeCache'), 'Service worker must trim runtime cached entries after cache writes.');
 assert(swSource.includes('hasExpectedAssetContentType'), 'Service worker must validate cached asset content types before serving them.');
 assert(swSource.includes('Response.error()'), 'Service worker must fail script-like HTML fallbacks instead of serving HTML as JS.');
 assert(swSource.includes('isScriptLikeRequest'), 'Service worker must explicitly guard script/module asset requests.');
@@ -49,6 +54,11 @@ assert(swSource.includes('firestore.googleapis.com'), 'Service worker must keep 
 assert(swSource.includes('identitytoolkit.googleapis.com'), 'Service worker must keep Firebase Auth network-only.');
 assert(swSource.includes('api.stripe.com'), 'Service worker must keep Stripe network-only.');
 assert(registerSource.includes('notifyPwaUpdateAvailable'), 'Service worker registration must surface update-available events.');
+assert(registerSource.includes('UPDATE_CHECK_THROTTLE_MS'), 'Service worker registration must throttle proactive update checks.');
+assert(registerSource.includes('PERIODIC_UPDATE_CHECK_MS'), 'Service worker registration must schedule periodic update checks for long-lived tabs.');
+assert(registerSource.includes("document.addEventListener('visibilitychange'"), 'Service worker registration must check for updates when a tab becomes visible.');
+assert(registerSource.includes("window.addEventListener('focus'"), 'Service worker registration must check for updates when the app regains focus.');
+assert(registerSource.includes("window.addEventListener('online'"), 'Service worker registration must check for updates after reconnecting.');
 assert(updateSource.includes('controllerchange'), 'PWA update application must reload after controllerchange.');
 assert(installSource.includes('beforeinstallprompt'), 'Install prompt lifecycle must capture beforeinstallprompt.');
 assert(installSource.includes('appinstalled'), 'Install prompt lifecycle must store appinstalled acceptance.');
@@ -61,6 +71,12 @@ assert(authHelperCsp.includes('https://*.gstatic.com') && authHelperCsp.includes
 assert(authHelperCsp.includes('https://*.firebaseapp.com'), 'Firebase auth helper CSP must allow Firebase helper origin scripts.');
 assert(broadAppCspHeader?.source === '/((?!__/auth).*)', 'Broad app CSP must exclude /__/auth helper pages so redirect auth does not blank-screen.');
 assert(authHelperRewrite?.source === '/__/auth/(.*)' && authHelperRewrite?.destination === 'https://fitmacros-219b1.firebaseapp.com/__/auth/$1', 'Vercel must transparently reverse-proxy Firebase auth helpers before the SPA fallback.');
+assert(
+  packageSource.scripts?.build?.includes('node ./scripts/stamp-service-worker-build.mjs'),
+  'Build script must stamp dist/sw.js with a deployment-specific service-worker cache version.'
+);
+assert(stampScriptSource.includes('__FITMACROS_BUILD_ID__'), 'Service-worker stamp script must replace the build id placeholder.');
+assert(stampScriptSource.includes('dist') && stampScriptSource.includes('sw.js'), 'Service-worker stamp script must target dist/sw.js, not mutate public/sw.js.');
 
 if (process.exitCode) {
   process.exit(process.exitCode);

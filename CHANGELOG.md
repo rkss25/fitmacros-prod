@@ -1,3 +1,13 @@
+## M-PWA-03 — Service-Worker Lifecycle and Cache Hardening
+
+- Completed a scoped service-worker lifecycle/cache hardening pass after the M-PWA-02 installability audit baseline.
+- Replaced the manually maintained deployed cache-version requirement with a build-stamped `dist/sw.js` version placeholder flow through `scripts/stamp-service-worker-build.mjs` and the root build script.
+- Added throttled service-worker update checks on initial registration, tab visibility return, window focus, reconnect, and a periodic long-lived-tab interval so stale deployments are discovered more reliably without silent reloads.
+- Added runtime cache trimming after navigation/static asset cache writes so the service worker does not grow same-origin runtime cache entries indefinitely.
+- Extended PWA runtime validation and targeted tests to lock in build stamping, cache trimming, proactive update checks, and the existing network-only Firebase/Auth/Stripe/product endpoint boundary.
+- Preserved the existing shared update toast flow and user-initiated reload behavior; no offline writes, queued sync, Firebase rules/data contract, package dependency versions, food logging, macro math, simulator, billing, ads, analytics semantics, nav behavior, toast visual design, onboarding, or profile behavior was changed.
+
+
 ## M-PWA-02 — Installability Presentation Audit and Validation Hardening
 
 - Completed an audit-first installability presentation pass against the current M-PWA-01 source-of-truth repo.

@@ -20,9 +20,15 @@ describe('service worker runtime deployment safety', () => {
     expect(swSource).toContain('Response.error()');
   });
 
-  it('versions and cleans fitmacros service-worker caches on activation', () => {
-    expect(swSource).toContain("'fitmacros-sw-v4'");
+  it('uses a build-stamped cache version and cleans old fitmacros caches on activation', () => {
+    expect(swSource).toContain("'fitmacros-sw-__FITMACROS_BUILD_ID__'");
     expect(swSource).toContain("name.startsWith('fitmacros-sw-')");
     expect(swSource).toContain('caches.delete(name)');
+  });
+
+  it('limits runtime cache growth for navigations and static assets', () => {
+    expect(swSource).toContain('MAX_RUNTIME_CACHE_ENTRIES');
+    expect(swSource).toContain('trimRuntimeCache');
+    expect(swSource).toContain('await trimRuntimeCache(cache)');
   });
 });

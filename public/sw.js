@@ -1,7 +1,8 @@
-const FITMACROS_SW_VERSION = 'fitmacros-sw-v4';
+const FITMACROS_SW_VERSION = 'fitmacros-sw-__FITMACROS_BUILD_ID__';
 const STATIC_CACHE = `${FITMACROS_SW_VERSION}-static`;
 const RUNTIME_CACHE = `${FITMACROS_SW_VERSION}-runtime`;
 const OFFLINE_URL = '/offline.html';
+const MAX_RUNTIME_CACHE_ENTRIES = 72;
 
 const STATIC_ASSETS = [
   OFFLINE_URL,
@@ -103,6 +104,16 @@ async function cacheStaticAssets() {
   await cache.addAll(STATIC_ASSETS);
 }
 
+async function trimRuntimeCache(cache, maxEntries = MAX_RUNTIME_CACHE_ENTRIES) {
+  const keys = await cache.keys();
+
+  if (keys.length <= maxEntries) {
+    return;
+  }
+
+  await Promise.all(keys.slice(0, keys.length - maxEntries).map((request) => cache.delete(request)));
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(cacheStaticAssets().then(() => self.skipWaiting()));
 });
@@ -125,7 +136,8 @@ async function networkFirstNavigation(request) {
     const response = await fetch(request);
     if (response && response.ok && response.type === 'basic') {
       const cache = await caches.open(RUNTIME_CACHE);
-      cache.put(request, response.clone());
+      await cache.put(request, response.clone());
+      await trimRuntimeCache(cache);
     }
     return response;
   } catch {
@@ -152,7 +164,8 @@ async function cacheFirstAsset(request, url) {
 
   if (response.type === 'basic') {
     const cache = await caches.open(RUNTIME_CACHE);
-    cache.put(request, response.clone());
+    await cache.put(request, response.clone());
+    await trimRuntimeCache(cache);
   }
 
   return response;

@@ -95,6 +95,21 @@ The source-level audit and validation hardening are recorded in:
 No manifest field replacement, icon redraw, screenshot addition, install prompt productization, service-worker lifecycle change, runtime behavior change, or package change was made in this phase. Manifest screenshots and richer app-store-like media remain deferred until actual product-approved capture assets are available.
 
 
+
+## 2026-06-05 M-PWA-03 service-worker lifecycle and cache hardening
+
+M-PWA-03 keeps the existing conservative service-worker strategy but makes release lifecycle behavior safer for long-lived tabs and future deployments.
+
+The implementation record is tracked in:
+
+- `docs/dev-rule/mobile-pwa-service-worker-lifecycle-cache-hardening.md`
+
+The production build now stamps `dist/sw.js` with a deployment/build-specific service-worker cache version through `scripts/stamp-service-worker-build.mjs`, so cache names no longer rely on manually changing a hard-coded version for every release. The source `public/sw.js` keeps a placeholder, while deployed build output receives the concrete version.
+
+`registerFitmacrosServiceWorker()` now runs throttled update checks after initial registration, on tab visibility return, on window focus, on reconnect, and periodically for long-lived tabs. Waiting workers still surface through the existing shared PWA update toast path and remain user-applied.
+
+`public/sw.js` now trims runtime cache entries after navigation/static asset cache writes. Firebase/Auth/Firestore/Cloud Functions/Stripe/analytics/ads/Sentry and auth helper paths remain network-only. Offline writes and queued mutation sync remain explicitly out of scope.
+
 ## 2026-06-03 hardening notes
 
 - Development builds now unregister stale fitmacros service workers and delete fitmacros service-worker caches. This prevents old PWA caches from serving HTML for Vite source-module requests during local or WebContainer preview testing.
