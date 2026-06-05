@@ -118,7 +118,8 @@
 }
 
 .dismissButton {
-  background: var(--button-background);
+  border: 1px solid var(--button-background);
+  background: transparent;
   color: var(--text);
 }
 
@@ -129,18 +130,36 @@
 }
 
 .dismissButton:hover,
-.dismissButton:focus-visible {
+.dismissButton:focus-visible,
+.dismissButton:active {
+  border-color: var(--button-background);
   background: var(--button-background);
-  box-shadow: inset 0 0 0 1px var(--border-strong);
+  box-shadow: none;
   outline: none;
 }
 
 @media (max-width: 520px) {
+  .viewportTop {
+    left: 0;
+    right: 0;
+    transform: none;
+    max-width: none;
+    padding-inline: 16px;
+  }
+
   .toast {
-    max-width: min(calc(100vw - 18px), 420px);
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
   }
 
   .message {
     white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  .actionButton,
+  .dismissButton {
+    white-space: nowrap;
   }
 }

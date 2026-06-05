@@ -1,3 +1,26 @@
+## POST-ARCH-05D — Toast Mobile Width and Wrapping Polish
+
+- Updated the shared `ToastNotice` mobile layout so top toasts use the available viewport width while still respecting 16px side margins.
+- Prevented dismissible toast copy from collapsing into a narrow column on mobile by making the mobile toast fill its safe viewport container.
+- Preserved the existing desktop fit-content toast behavior, shared dismiss border/background states, portal layering, and quiet secondary dismiss treatment.
+- Scope was limited to shared toast CSS and changelog only; no Firestore, logging, simulator, billing, ads, analytics, nav, PWA, package, or dependency changes were made.
+
+
+## POST-ARCH-05C — Toast Dismiss Border and Background State Polish
+
+- Updated the shared `ToastNotice` dismiss control so it keeps a 1px default border using the same shared `--button-background` surface color that fills the button on hover, focus, or active press.
+- Preserved the quiet secondary dismiss treatment while making the state change read as a background fill instead of a border/ring highlight.
+- Scope was limited to shared toast CSS and changelog only; no Firestore, logging, simulator, billing, ads, analytics, nav, PWA, package, or dependency changes were made.
+
+
+## POST-ARCH-05B — Toast Dismiss Background Hover Polish
+
+- Updated the shared `ToastNotice` dismiss control so hover/focus feedback changes the button background instead of emphasizing the border.
+- Kept the dismiss action quiet and secondary by using the shared `--button-background` hover surface rather than the primary CTA/accent fill.
+- Removed the inset border highlight from the dismiss hover/focus state so dark and light themes follow the same shared background-surface behavior.
+- Scope was limited to the shared toast CSS and changelog only; no Firestore, logging, simulator, billing, ads, analytics, nav, PWA, package, or dependency changes were made.
+
+
 ## POST-ARCH-05A — Toast Alignment and Dismiss Action Polish
 
 - Refined the shared `ToastNotice` layout so the icon, message, and action controls use a stable left-to-right grid with vertically centered content.
