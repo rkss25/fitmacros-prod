@@ -3514,3 +3514,26 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Shared authenticated layout tokens, ContentFrame top inset, TopNav padding token, and global runtime guard sensitivity only.
 - No Google auth flow, service-worker auth proxy, food logging, simulator math, Firebase rules, billing, ads, analytics, onboarding, profile behavior, or PWA install prompt behavior changed.
+
+## POST-ARCH-04 — Audit remediation and safe cleanup implementation
+**Date:** 2026-06-05
+**Type:** architecture remediation / repo cleanup / Firebase guard hardening
+
+### Changed
+- Changed saved meal/template creation from `addDoc()` to deterministic `fm_template_...` document ids driven by a stable store-level `clientActionId`.
+- Added retry-safe template create behavior that checks for an already-created template before writing, preventing duplicate saved meals after uncertain create failures.
+- Removed the inline template transaction error block from the meal builder composer; template transaction failures continue through the shared toast feedback layer.
+- Gated profile Firestore write diagnostics behind explicit debug configuration instead of writing `console.warn` during normal development/staging use.
+- Reclassified completed Firebase migrations in the source guard as approved migrated Firebase boundaries.
+- Tightened the Firebase entry-point guard to block production client imports from the full Firestore SDK and production `onSnapshot()` usage.
+- Added the official root `package-lock.json` back to the full repo for deterministic installs.
+- Removed verified obsolete UI/CSS/compatibility files after import/search checks.
+
+### Why
+- POST-ARCH-02 found the remaining high-risk idempotency gap in template creation and one remaining transaction error living inside composer UI.
+- POST-ARCH-03 identified safe cleanup candidates and stale Firebase guard/docs wording.
+- The official full repo should be deterministic and clean after the emergency StackBlitz-only no-lock packaging workaround.
+
+### Scope
+- Template creation idempotency, template composer transaction error routing, Firebase guard/docs cleanup, debug-gated diagnostics, root lockfile restoration, and verified dead-file cleanup only.
+- No Firebase rules, food logging math, simulator math, billing product rules, ads, analytics, top nav, bottom nav mask, or PWA viewport behavior changed.

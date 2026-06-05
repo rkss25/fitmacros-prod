@@ -1,5 +1,133 @@
 import { buildTemplateMutationInput } from '../domain/templates';
 
+
+const PENDING_TEMPLATE_CREATE_ACTION_IDS_STORAGE_KEY = 'fitmacros.templates.pendingCreateActionIds.v1';
+const PENDING_TEMPLATE_CREATE_ACTION_ID_TTL_MS = 24 * 60 * 60 * 1000;
+
+function nowMs() {
+  return Date.now();
+}
+
+function createClientActionId() {
+  if (
+    typeof globalThis !== 'undefined' &&
+    globalThis.crypto &&
+    typeof globalThis.crypto.randomUUID === 'function'
+  ) {
+    return globalThis.crypto.randomUUID();
+  }
+
+  return `template-${nowMs().toString(36)}-${Math.random()
+    .toString(36)
+    .slice(2, 10)}`;
+}
+
+function readPendingTemplateCreateActionIds() {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return {};
+  }
+
+  try {
+    const parsed = JSON.parse(
+      window.localStorage.getItem(PENDING_TEMPLATE_CREATE_ACTION_IDS_STORAGE_KEY) || '{}'
+    );
+
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writePendingTemplateCreateActionIds(nextMap) {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return;
+  }
+
+  try {
+    window.localStorage.setItem(
+      PENDING_TEMPLATE_CREATE_ACTION_IDS_STORAGE_KEY,
+      JSON.stringify(nextMap)
+    );
+  } catch {
+    // Ignore storage failures. In-flight operation de-duping still protects immediate retries.
+  }
+}
+
+function prunePendingTemplateCreateActionIds(pendingMap, timestamp = nowMs()) {
+  return Object.fromEntries(
+    Object.entries(pendingMap || {}).filter(([, value]) => {
+      const createdAt = Number(value?.createdAt || 0);
+      return (
+        value?.clientActionId &&
+        timestamp - createdAt <= PENDING_TEMPLATE_CREATE_ACTION_ID_TTL_MS
+      );
+    })
+  );
+}
+
+function buildTemplateCreateRequestKey(uid, templateInput = {}) {
+  return JSON.stringify({
+    uid: String(uid || '').trim(),
+    name: String(templateInput?.name || '').trim(),
+    category: String(templateInput?.category || '').trim(),
+    defaultServings: Number(templateInput?.defaultServings || 1),
+    proteinG: Number(templateInput?.proteinG || 0),
+    carbsG: Number(templateInput?.carbsG || 0),
+    fatG: Number(templateInput?.fatG || 0),
+    kcal: Number(templateInput?.kcal || 0),
+    recurringLog: templateInput?.recurringLog || null,
+  });
+}
+
+function getOrCreatePendingTemplateCreateActionId(requestKey) {
+  const safeRequestKey = String(requestKey || '').trim();
+  if (!safeRequestKey) {
+    return createClientActionId();
+  }
+
+  const timestamp = nowMs();
+  const pendingMap = prunePendingTemplateCreateActionIds(
+    readPendingTemplateCreateActionIds(),
+    timestamp
+  );
+  const existing = pendingMap[safeRequestKey]?.clientActionId;
+
+  if (existing) {
+    pendingMap[safeRequestKey] = {
+      ...pendingMap[safeRequestKey],
+      lastUsedAt: timestamp,
+    };
+    writePendingTemplateCreateActionIds(pendingMap);
+    return existing;
+  }
+
+  const clientActionId = createClientActionId();
+  pendingMap[safeRequestKey] = {
+    clientActionId,
+    createdAt: timestamp,
+    lastUsedAt: timestamp,
+  };
+  writePendingTemplateCreateActionIds(pendingMap);
+  return clientActionId;
+}
+
+function clearPendingTemplateCreateActionId(requestKey) {
+  const safeRequestKey = String(requestKey || '').trim();
+  if (!safeRequestKey) {
+    return;
+  }
+
+  const pendingMap = readPendingTemplateCreateActionIds();
+  if (!pendingMap[safeRequestKey]) {
+    return;
+  }
+
+  delete pendingMap[safeRequestKey];
+  writePendingTemplateCreateActionIds(
+    prunePendingTemplateCreateActionIds(pendingMap)
+  );
+}
+
 export function createTemplateWriteActions({ set, get, deps }) {
   const {
     createTemplate,
@@ -26,7 +154,11 @@ export function createTemplateWriteActions({ set, get, deps }) {
       );
 
       try {
-        const created = await createTemplate(uid, templateInput);
+        const createRequestKey = buildTemplateCreateRequestKey(uid, templateInput);
+        const clientActionId = getOrCreatePendingTemplateCreateActionId(createRequestKey);
+        const created = await createTemplate(uid, templateInput, { clientActionId });
+        clearPendingTemplateCreateActionId(createRequestKey);
+
         const current = get().templates;
 
         safeSetStoreState(

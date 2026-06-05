@@ -1,5 +1,4 @@
 import {
-  addDoc,
   collection,
   deleteDoc,
   doc,
@@ -8,6 +7,7 @@ import {
   orderBy,
   query,
   serverTimestamp,
+  setDoc,
   updateDoc,
 } from 'firebase/firestore/lite';
 import { sanitizeTemplateForWrite } from '../../domain/templates';
@@ -50,11 +50,44 @@ export async function listTemplates(uid) {
   return unwrapFirebaseReadResult(result, []);
 }
 
-export async function createTemplate(uid, templateInput) {
+
+function normalizeCreateActionId(value) {
+  const normalized = String(value || '')
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 96);
+
+  if (normalized) {
+    return normalized;
+  }
+
+  if (
+    typeof globalThis !== 'undefined' &&
+    globalThis.crypto &&
+    typeof globalThis.crypto.randomUUID === 'function'
+  ) {
+    return globalThis.crypto.randomUUID();
+  }
+
+  return `template-${Date.now().toString(36)}-${Math.random()
+    .toString(36)
+    .slice(2, 10)}`;
+}
+
+function buildTemplateCreateDocumentId(clientActionId) {
+  return `fm_template_${normalizeCreateActionId(clientActionId)}`.slice(0, 140);
+}
+
+export async function createTemplate(uid, templateInput, options = {}) {
   assertNoProtectedUserFields(templateInput, 'Template save');
 
-  const ref = collection(db, 'users', uid, 'templates');
   const safeTemplate = sanitizeTemplateForWrite(templateInput);
+  const clientActionId = normalizeCreateActionId(
+    options?.clientActionId || options?.idempotencyKey
+  );
+  const templateId = buildTemplateCreateDocumentId(clientActionId);
+  const ref = doc(db, 'users', uid, 'templates', templateId);
   const now = new Date();
 
   const payload = {
@@ -63,23 +96,48 @@ export async function createTemplate(uid, templateInput) {
     updatedAt: serverTimestamp(),
   };
 
-  const writeResult = await writeWithFirebaseSession({
-    operationName: 'create_template',
-    uid,
-    dedupeKeyParts: [uid, safeTemplate],
-    priority: FIREBASE_WRITE_PRIORITY.userAction,
-    idempotencyKey: `template:create:${uid}:${safeTemplate.name}:${safeTemplate.category}:${safeTemplate.kcal}:${safeTemplate.proteinG}:${safeTemplate.carbsG}:${safeTemplate.fatG}`,
-    requireIdempotencyForRetry: false,
-    run: () => addDoc(ref, payload),
-  });
-  const newRef = assertFirebaseWriteSucceeded(writeResult, 'Unable to create the saved meal right now.');
-
-  return normalizeTemplateDocumentForRead({
-    id: newRef.id,
+  const optimisticTemplate = normalizeTemplateDocumentForRead({
+    id: templateId,
     ...buildTemplateDocumentPayload(safeTemplate),
     createdAt: now,
     updatedAt: now,
   });
+
+  const writeResult = await writeWithFirebaseSession({
+    operationName: 'create_template',
+    uid,
+    dedupeKeyParts: [uid, clientActionId],
+    priority: FIREBASE_WRITE_PRIORITY.userAction,
+    idempotencyKey: `template:create:${uid}:${clientActionId}`,
+    requireIdempotencyForRetry: true,
+    isAlreadyApplied: (result) => Boolean(result?.alreadyApplied),
+    run: async () => {
+      const existingSnapshot = await getDoc(ref);
+
+      if (existingSnapshot.exists()) {
+        return {
+          alreadyApplied: true,
+          template:
+            normalizeTemplateDocumentForRead({
+              id: existingSnapshot.id,
+              ...existingSnapshot.data(),
+            }) || optimisticTemplate,
+        };
+      }
+
+      await setDoc(ref, payload);
+
+      return {
+        template: optimisticTemplate,
+      };
+    },
+  });
+  const writePayload = assertFirebaseWriteSucceeded(
+    writeResult,
+    'Unable to create the saved meal right now.'
+  );
+
+  return writePayload?.template || optimisticTemplate;
 }
 
 export async function updateTemplate(

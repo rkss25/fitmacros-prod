@@ -469,7 +469,7 @@ History must not introduce a new visual card language, row density, typography s
 
 History was reworked after the rejected attempt by mapping its product needs back to approved patterns:
 
-- Date range selection remains on shared `DateRangeControls`.
+- Date range selection now uses the active History range toolbar implementation; the old `DateRangeControls` primitive was removed during POST-ARCH-04 cleanup after import checks confirmed it was unused.
 - Summary statistics remain on shared `OverviewCard` and `MiniStatCard`.
 - The results shell uses `LogSectionCard` instead of a custom admin/table frame.
 - Each logged day now uses a row-like local composition that follows the density and neutral macro treatment of completed food/log sections.

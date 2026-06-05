@@ -124,3 +124,27 @@ Reason:
 
 - `src/components/ui/CompactRulerSlider.jsx` — removed after Simulator influences switched to the shared normal range slider control.
 - `src/components/ui/CompactRulerSlider.module.css` — stale stylesheet for the removed compact ruler control.
+
+## POST-ARCH-04 — audit remediation cleanup — 2026-06-05
+
+Removed after verified import/search cleanup:
+
+- `src/components/ui/GlobalFeedbackLayer.module.css`
+- `src/components/system/NetworkStatusBanner.module.css`
+- `src/components/ui/DragScrollRegion.jsx`
+- `src/components/ui/DropdownSectionHeader.jsx`
+- `src/components/ui/DropdownSectionHeader.module.css`
+- `src/components/ui/IconActionGroup.jsx`
+- `src/components/ui/IconActionGroup.module.css`
+- `src/components/ui/InlineActionGroup.jsx`
+- `src/components/ui/DateRangeControls.jsx`
+- `src/components/ui/DateRangeControls.module.css`
+- `src/components/ui/FieldGrid.jsx`
+- `src/components/ui/Tabs.jsx`
+- `src/components/ui/Tabs.module.css`
+- `src/components/ui/SummaryStatCard.jsx`
+- `src/components/ui/SummaryStatCard.module.css`
+- `src/features/projection/components/ProjectionStickySummary.jsx`
+- `src/features/projection/components/ProjectionStickySummary.module.css`
+- `src/components/ui/analyticsSurfacePrimitives.js`
+- `src/lib/firebase/dailyLogs/dailyLogRepoCore.js`

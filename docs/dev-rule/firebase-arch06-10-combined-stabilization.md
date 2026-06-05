@@ -99,3 +99,8 @@ Documentation and changelog were updated. Guard commands that do not require dep
 - If deployed rules are later updated to allow a dedicated private auto-log checkpoint document, auto-log checkpoint state can be moved from local storage to `users/{uid}/private/auto_log_state` or a similarly scoped path.
 - The remaining Functions token helpers are intentionally left as direct HTTP/Auth boundaries; they are not Firestore client operations.
 - If `manifest.webmanifest` syntax warnings continue after a fresh browser profile or service-worker reset, inspect the actual network response body for `/manifest.webmanifest` to confirm whether an old HTML shell is being served by cache or hosting.
+
+
+## POST-ARCH-04 follow-up
+
+POST-ARCH-04 completed the cleanup items found after the combined ARCH-06 through ARCH-10 pass. Template creation now uses deterministic document ids for retry-safe idempotency, template transaction failures route through the shared toast layer instead of inline composer error UI, passive profile diagnostics are gated behind explicit debug configuration, obsolete compatibility/dead UI files were removed, and the Firebase entry-point guard now blocks full Firestore SDK imports and production `onSnapshot` usage.

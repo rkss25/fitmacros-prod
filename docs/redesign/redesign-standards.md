@@ -422,7 +422,7 @@ The `Macro Split Trend` chart is the stacked macro calorie-contribution chart an
 ## 2026-05-28 P2.1B split continuation
 - The current split work was completed before starting the next PDF phase.
 - Daily log Firebase implementations now live in responsibility-owned modules instead of a single large core file.
-- `dailyLogRepoCore.js` remains only as a compatibility facade.
+- The obsolete `dailyLogRepoCore.js` compatibility facade was removed during POST-ARCH-04 after the split daily-log repositories became the only active import paths.
 - Projection constants and utility helpers were extracted from `projectionCore.js` into shared projection modules.
 - The approved food icon asset set is preserved from the latest verified package.
 

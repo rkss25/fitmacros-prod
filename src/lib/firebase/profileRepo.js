@@ -76,7 +76,12 @@ function logUserWriteDiagnostic(eventName, details = {}) {
     error: details.error ? getSafeError(details.error) : undefined,
   };
 
-  if (!details.error && !import.meta.env.DEV) {
+  const diagnosticsEnabled = Boolean(
+    appRuntimeConfig?.firebase?.logLevel === 'debug' ||
+      appRuntimeConfig?.observability?.analyticsDebug
+  );
+
+  if (!diagnosticsEnabled) {
     return;
   }
 

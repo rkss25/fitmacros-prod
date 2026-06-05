@@ -58,6 +58,7 @@ function resetStore() {
 describe('templateStore', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.localStorage.clear();
     resetStore();
   });
 
@@ -83,7 +84,11 @@ describe('templateStore', () => {
     const created = await useTemplateStore.getState().addTemplate('user_123', templateInput);
 
     expect(created).toEqual(createdTemplate);
-    expect(createTemplateMock).toHaveBeenCalledWith('user_123', templateInput);
+    expect(createTemplateMock).toHaveBeenCalledWith(
+      'user_123',
+      templateInput,
+      expect.objectContaining({ clientActionId: expect.any(String) })
+    );
     expect(useTemplateStore.getState().templates).toEqual([createdTemplate]);
     expect(useTemplateStore.getState().templateSaving).toBe(false);
 
@@ -141,6 +146,33 @@ describe('templateStore', () => {
       existingTemplate
     );
     expect(useTemplateStore.getState().templates).toEqual([updatedTemplate]);
+  });
+
+
+
+  it('reuses a pending clientActionId for a failed template create retry until success', async () => {
+    const templateInput = { name: 'Retry Bowl', category: 'lunch', proteinG: 30, carbsG: 40, fatG: 10, kcal: 370 };
+    const createdTemplate = { id: 'tpl_retry', ...templateInput };
+
+    createTemplateMock
+      .mockRejectedValueOnce(new Error('network unavailable'))
+      .mockResolvedValueOnce(createdTemplate)
+      .mockResolvedValueOnce({ id: 'tpl_retry_new', ...templateInput });
+
+    const first = await useTemplateStore.getState().addTemplate('user_123', templateInput);
+    const second = await useTemplateStore.getState().addTemplate('user_123', templateInput);
+    const third = await useTemplateStore.getState().addTemplate('user_123', templateInput);
+
+    expect(first).toBeNull();
+    expect(second).toEqual(createdTemplate);
+    expect(third).toEqual(expect.objectContaining({ id: 'tpl_retry_new' }));
+
+    const firstClientActionId = createTemplateMock.mock.calls[0][2].clientActionId;
+    const secondClientActionId = createTemplateMock.mock.calls[1][2].clientActionId;
+    const thirdClientActionId = createTemplateMock.mock.calls[2][2].clientActionId;
+
+    expect(secondClientActionId).toBe(firstClientActionId);
+    expect(thirdClientActionId).not.toBe(firstClientActionId);
   });
 
   it('surfaces a user-facing error when adding fails', async () => {

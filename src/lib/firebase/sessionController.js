@@ -1,4 +1,4 @@
-import { auth, db } from './client';
+import { auth } from './client';
 import { reportError } from '../observability/errorReporter';
 import { getDataLayerReasonCode } from '../runtime/dataLayerErrors';
 

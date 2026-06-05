@@ -23,9 +23,9 @@ The highest-risk client flows are:
 
 1. `profile.initialOnboardingRecord` read/write: currently status-aware, but still uses `runResilientRead`/`runResilientWrite` directly and has local retry in Profile.
 2. `dailyLog.quickLog` / manual logging: currently has write recovery, but the idempotency key is still not stable across independent UI retries.
-3. `profile`, `target`, `template`, `weight`, and `program phase` writes: most use `runResilientWrite`, but do not pass central Firebase session recovery.
-4. `billing.entitlement` reads: direct `getDoc`, outside shared read policy. The former entitlement `onSnapshot` listener was replaced by safe polling in FIRESTORE-48 after Firestore watch-stream assertions (`ca9`/`b815`) poisoned the client in StackBlitz/browser QA.
-5. Function/API token helpers: direct `getIdToken`, outside shared token readiness/recovery policy.
+3. `profile`, `target`, `template`, `weight`, and `program phase` writes have been migrated to the operation runner where safe. POST-ARCH-04 closes the remaining template create idempotency gap by replacing `addDoc()` with a deterministic template document id.
+4. `billing.entitlement` reads use safe polling and remain an approved Firebase boundary. Realtime `onSnapshot` is prohibited after Firestore watch-stream assertions (`ca9`/`b815`) poisoned the client in StackBlitz/browser QA.
+5. Function/API token helpers are documented as approved HTTP boundary exceptions. They may call `getIdToken` directly until a later token-policy refactor is explicitly approved.
 
 ARCH-02 should not migrate repositories yet. It should create the first-class Firebase session controller and preserve current behavior while making session state observable and testable.
 
@@ -173,7 +173,7 @@ ARCH-02 should create the session controller foundation only. It should not migr
 
 Added `scripts/check-firebase-entrypoints.mjs` and package script `readiness:firebase-entrypoints`.
 
-The guard is intentionally permissive for ARCH-01: it fails only when a new production file introduces direct Firebase/Auth operation calls outside the currently inventoried/approved files. ARCH-10 should tighten the guard after migrations remove obsolete direct calls.
+The guard is intentionally permissive for ARCH-01: it fails only when a new production file introduces direct Firebase/Auth operation calls outside the currently inventoried/approved files. POST-ARCH-04 tightened the guard so production client code cannot import the full Firestore SDK or use `onSnapshot`; approved repo/service boundary files are listed explicitly.
 
 ## ARCH-01 exit criteria
 
@@ -211,3 +211,10 @@ As of FIRESTORE-49, production client Firestore imports under `src/` use `fireba
 ## 2026-06-04 update — ARCH-06 through ARCH-10 combined pass
 
 After Firestore Lite stabilization restored core app behavior, the remaining Firebase client operation roadmap was completed in one controlled pass. Today/History reads, Meals/templates, targets/profile writes, auto-log maintenance, billing entitlement polling, and cleanup documentation now use or preserve the centralized Firebase session/operation architecture where safe. Passive auto-log checkpoint persistence was intentionally moved to client-local maintenance state because the deployed user-root Firestore rules rejected the passive checkpoint write and produced noisy 403 console output.
+
+
+## POST-ARCH-04 audit remediation update
+
+POST-ARCH-04 reclassified completed repository migrations as approved migrated Firebase boundaries rather than pending migration targets. The source guard now also blocks production client imports from `firebase/firestore` and blocks production `onSnapshot` usage. Client reads and writes must stay on `firebase/firestore/lite` unless a future approved phase deliberately reintroduces realtime listeners with tests and a product reason.
+
+POST-ARCH-04 also fixed the remaining ARCH-07 gap: template creation now uses a stable client action id and deterministic `fm_template_...` document id instead of `addDoc()`, so retrying an uncertain saved-meal create operation does not create duplicate template documents.

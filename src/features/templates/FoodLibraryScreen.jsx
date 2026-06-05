@@ -28,7 +28,6 @@ import {
   useRemoveTemplateAction,
   useSetTemplateFavoriteAction,
   useTemplateDeleting,
-  useTemplateError,
   useTemplateSaving,
   useTemplates,
   useTemplatesLoading,
@@ -64,7 +63,6 @@ import {
   getTemplateCreatedAtTime,
   getTemplateSaveSuccessMessage,
   initialTemplateForm,
-  inlineErrorStyle,
   templateCategoryOptions,
 } from './lib/templateLibraryScreen';
 
@@ -81,7 +79,6 @@ export default function FoodLibraryScreen() {
   const entryLogging = useEntryLogging();
   const templateSaving = useTemplateSaving();
   const templateDeleting = useTemplateDeleting();
-  const templateError = useTemplateError();
   const clearTemplateError = useClearTemplateErrorAction();
 
   const resolveFeedback = useResolveFeedbackAction();
@@ -715,10 +712,6 @@ export default function FoodLibraryScreen() {
             />
           }
         >
-          {templateError ? (
-            <div style={inlineErrorStyle}>{templateError}</div>
-          ) : null}
-
           <MealComposerForm
             form={form}
             onFieldChange={updateField}

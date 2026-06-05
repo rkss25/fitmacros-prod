@@ -22,3 +22,34 @@ Reason:
 
 - The compact ruler treatment was rejected for Simulator configuration because it did not match the completed Profile-style form language.
 - Simulator influences now use the shared `src/components/ui/RangeSlider.jsx` control instead.
+
+## POST-ARCH-04 — audit remediation cleanup — 2026-06-05
+
+The following files were removed after POST-ARCH-03 import/search verification confirmed they were unused or obsolete:
+
+- `src/components/ui/GlobalFeedbackLayer.module.css`
+- `src/components/system/NetworkStatusBanner.module.css`
+- `src/components/ui/DragScrollRegion.jsx`
+- `src/components/ui/DropdownSectionHeader.jsx`
+- `src/components/ui/DropdownSectionHeader.module.css`
+- `src/components/ui/IconActionGroup.jsx`
+- `src/components/ui/IconActionGroup.module.css`
+- `src/components/ui/InlineActionGroup.jsx`
+- `src/components/ui/DateRangeControls.jsx`
+- `src/components/ui/DateRangeControls.module.css`
+- `src/components/ui/FieldGrid.jsx`
+- `src/components/ui/Tabs.jsx`
+- `src/components/ui/Tabs.module.css`
+- `src/components/ui/SummaryStatCard.jsx`
+- `src/components/ui/SummaryStatCard.module.css`
+- `src/features/projection/components/ProjectionStickySummary.jsx`
+- `src/features/projection/components/ProjectionStickySummary.module.css`
+- `src/components/ui/analyticsSurfacePrimitives.js`
+- `src/lib/firebase/dailyLogs/dailyLogRepoCore.js`
+
+Preserved intentionally:
+
+- `src/components/ui/InlineNotice.jsx` — still valid for non-system/form-adjacent notices.
+- `src/lib/firebase/privateContract.js` — used by Firestore rules tests.
+- `src/styles/screenTypography.js` — used by typography guardrails.
+- `src/app/routes.config.js` — used by app routing and SEO validation.

@@ -71,7 +71,6 @@ vi.mock('../../components/premium/usePremiumPrompt', () => ({
 }));
 
 vi.mock('../../components/ads/AdSlot', () => ({ default: () => null }));
-vi.mock('../../components/ui/DateRangeControls', () => ({ default: () => <div>date-range-controls</div> }));
 vi.mock('../../components/ui/ActionMenu', () => ({ default: () => null }));
 vi.mock('../../components/ui/BottomComposer', () => ({ default: ({ children }) => <div>{children}</div> }));
 

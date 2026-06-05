@@ -73,7 +73,7 @@ A no-redesign cleanup pass moved repeated completed-screen UI primitives out of 
 - Overview mini-card icons use the current accent color from the shared overview/mini-card layer; screen-level data-color overrides are blocked for overview items.
 - Chart footer mini-label cards are owned by shared `ChartMetricFooter`.
 - Shared chart-axis rhythm/config lives in `chartMetricConfig`.
-- Shared `CountPill`, `ComposerSectionCard`, `FormSubsectionCard`, and `SummaryStatCard` now own repeated UI primitives that previously existed in feature CSS.
+- Shared `CountPill`, `ComposerSectionCard`, and `FormSubsectionCard` own repeated UI primitives that previously existed in feature CSS; the unused `SummaryStatCard`/projection sticky-summary prototype was removed during POST-ARCH-04 cleanup.
 - More > Accent keeps fixed option order while shifting only the local accent strip so the selected color is visible.
 
 This was a cleanup/refactor pass, not a new visual redesign pass.
@@ -159,7 +159,7 @@ This was a cleanup/refactor pass, not a new visual redesign pass.
 ## 2026-05-28 P2.1B split continuation
 - The current split work was completed before starting the next PDF phase.
 - Daily log Firebase implementations now live in responsibility-owned modules instead of a single large core file.
-- `dailyLogRepoCore.js` remains only as a compatibility facade.
+- The obsolete `dailyLogRepoCore.js` compatibility facade was removed during POST-ARCH-04 after the split daily-log repositories became the only active import paths.
 - Projection constants and utility helpers were extracted from `projectionCore.js` into shared projection modules.
 - The approved food icon asset set is preserved from the latest verified package.
 
