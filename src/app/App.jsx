@@ -393,10 +393,9 @@ export default function App() {
           }}
           onReload={() => {
             markRecoveryReloadRequested(blockingRuntimeIssue?.reasonCode);
-            requestDeploymentUpdateReload();
+            return requestDeploymentUpdateReload();
           }}
         />
-        <GlobalFeedbackLayer />
         <ConsentBanner />
       </>
     );
@@ -408,8 +407,6 @@ export default function App() {
     return (
       <>
         <CenteredLoader fullScreen message={startupLoaderMessage} />
-        <NetworkStatusBanner />
-        <GlobalFeedbackLayer />
       </>
     );
   }
@@ -426,7 +423,6 @@ export default function App() {
           navigatePublicScreen={navigatePublicScreen}
           onLogin={handleLogin}
         />
-        <NetworkStatusBanner />
         <GlobalFeedbackLayer />
         <ConsentBanner />
       </>
@@ -443,7 +439,6 @@ export default function App() {
           onRestore={restorePendingDeletion}
           onLogout={() => logout()}
         />
-        <NetworkStatusBanner />
         <GlobalFeedbackLayer />
         <ConsentBanner />
       </>
@@ -461,7 +456,7 @@ export default function App() {
         activeTab={activeTab}
         premiumUpgradeStatus={premiumUpgradeStatus}
       />
-      <NetworkStatusBanner />
+      {resolvedIsOnboardingComplete ? <NetworkStatusBanner /> : null}
       <GlobalFeedbackLayer suppressLoading={!resolvedIsOnboardingComplete} />
       <ConsentBanner />
     </>

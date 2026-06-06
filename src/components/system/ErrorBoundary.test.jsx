@@ -41,7 +41,7 @@ describe('ErrorBoundary', () => {
 
     expect(await screen.findByText('Update needed')).toBeInTheDocument();
     expect(screen.getByText('fitmacros was updated')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Reload fitmacros' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
     expect(screen.queryByText('App recovery')).not.toBeInTheDocument();
   });
 

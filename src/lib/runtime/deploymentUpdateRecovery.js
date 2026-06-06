@@ -202,7 +202,29 @@ export function getDeploymentUpdateRetryStorageKey() {
   return DEPLOYMENT_UPDATE_RETRY_STORAGE_KEY;
 }
 
+function buildRecoveryReloadUrl(rootWindow) {
+  try {
+    const currentUrl = new URL(rootWindow.location.href);
+    currentUrl.searchParams.set('fitmacros_recovery_reload', String(Date.now()));
+    return currentUrl.toString();
+  } catch {
+    return rootWindow?.location?.href || '/';
+  }
+}
+
 function callReload(rootWindow) {
+  const nextUrl = buildRecoveryReloadUrl(rootWindow);
+
+  if (typeof rootWindow?.location?.replace === 'function') {
+    rootWindow.location.replace(nextUrl);
+    return;
+  }
+
+  if (typeof rootWindow?.location?.assign === 'function') {
+    rootWindow.location.assign(nextUrl);
+    return;
+  }
+
   rootWindow?.location?.reload?.();
 }
 
@@ -244,7 +266,7 @@ function requestReloadThroughWaitingServiceWorker({ rootWindow, serviceWorker })
 export function requestDeploymentUpdateReload(environment = globalThis) {
   const rootWindow = getWindow(environment);
 
-  if (!rootWindow?.location || typeof rootWindow.location.reload !== 'function') {
+  if (!rootWindow?.location) {
     return false;
   }
 

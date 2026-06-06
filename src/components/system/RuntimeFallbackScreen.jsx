@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import AppCrashScreen from './AppCrashScreen';
 import useNetworkStatus from '../../lib/hooks/useNetworkStatus';
 import { recoveryReasonCodes } from '../../lib/runtime/recoveryReasonCodes';
@@ -13,27 +14,41 @@ export default function RuntimeFallbackScreen({
   onReload,
 }) {
   const { offline } = useNetworkStatus();
+  const [reloadBlockedOffline, setReloadBlockedOffline] = useState(false);
+
+  useEffect(() => {
+    if (!offline) {
+      setReloadBlockedOffline(false);
+    }
+  }, [offline]);
 
   if (isDeploymentUpdateIssue(issue)) {
-    const title = offline ? 'You’re offline' : issue?.title || 'fitmacros was updated';
-    const description = offline
+    const reloadUnavailable = offline || reloadBlockedOffline;
+    const title = reloadUnavailable ? 'You’re offline' : issue?.title || 'fitmacros was updated';
+    const description = reloadUnavailable
       ? 'Reconnect to finish loading the latest fitmacros files. Nothing is queued while offline.'
       : issue?.description ||
         'Reload fitmacros to continue with the latest version. Your saved data is safe.';
-    const supportingText = offline
-      ? 'This can happen when a deployment finishes while the installed app is offline. Reloading is available after your connection returns.'
+    const supportingText = reloadUnavailable
+      ? 'Reload is available after your connection returns.'
       : 'This usually happens when a deployment finishes while the app is already open. Reloading is the safest way to reconnect to the current app files.';
 
     return (
       <AppCrashScreen
         scope="app"
-        eyebrow={offline ? 'Offline recovery' : 'Update needed'}
+        eyebrow={reloadUnavailable ? 'Offline recovery' : 'Update needed'}
         title={title}
         description={description}
         supportingText={supportingText}
-        onRetry={onReload}
-        primaryActionLabel={offline ? 'Reconnect to reload' : 'Reload fitmacros'}
-        primaryActionDisabled={offline}
+        onRetry={() => {
+          const didReload = typeof onReload === 'function' ? onReload() : false;
+          if (didReload === false) {
+            setReloadBlockedOffline(true);
+          }
+        }}
+        primaryActionLabel="Reload"
+        primaryActionDisabled={reloadUnavailable}
+        actionsAlign="end"
       />
     );
   }

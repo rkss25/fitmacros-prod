@@ -1,10 +1,14 @@
 .shell {
-  min-height: 100%;
+  min-height: 100dvh;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 16px;
+  padding:
+    max(24px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
   box-sizing: border-box;
   background: var(--system-background);
 }
@@ -18,7 +22,7 @@
   border: 1px solid var(--border-strong);
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--main-background) 96%, white 4%) 0%, color-mix(in srgb, var(--main-background) 96%, white 4%) 100%);
-  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16);
 }
 
 .screenCard {
@@ -62,6 +66,10 @@
   margin-top: 4px;
 }
 
+.actionsEnd {
+  justify-content: flex-end;
+}
+
 .button {
   min-height: 44px;
   padding: 0 16px;
@@ -72,14 +80,14 @@
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-bold);
   letter-spacing: 0.01em;
-  transition: transform 140ms ease, box-shadow 140ms ease;
+  transition: transform 140ms ease, background-color 140ms ease;
 }
 
 .primaryButton {
   background: var(--accent);
   color: var(--text-on-accent);
   -webkit-text-fill-color: var(--text-on-accent);
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 28%, transparent);
+  box-shadow: none;
 }
 
 .secondaryButton {

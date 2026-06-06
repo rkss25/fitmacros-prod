@@ -13,6 +13,7 @@ export default function AppCrashScreen({
   tertiaryActionLabel = '',
   supportingText = '',
   primaryActionDisabled = false,
+  actionsAlign = 'start',
 }) {
   return (
     <div className={styles.shell} role="alert" aria-live="assertive">
@@ -29,7 +30,7 @@ export default function AppCrashScreen({
 
         {supportingText ? <div className={styles.supportingText}>{supportingText}</div> : null}
 
-        <div className={styles.actions}>
+        <div className={`${styles.actions}${actionsAlign === 'end' ? ` ${styles.actionsEnd}` : ''}`}>
           {typeof onRetry === 'function' ? (
             <button
               type="button"

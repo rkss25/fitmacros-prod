@@ -24,8 +24,10 @@ function areResetKeysDifferent(prevKeys = [], nextKeys = []) {
 
 function reloadPage() {
   if (typeof window !== 'undefined') {
-    requestDeploymentUpdateReload();
+    return requestDeploymentUpdateReload();
   }
+
+  return false;
 }
 
 export default class ErrorBoundary extends React.Component {
@@ -128,7 +130,8 @@ export default class ErrorBoundary extends React.Component {
           }
           supportingText="This usually happens when a deployment finishes while the app is already open. Reloading reconnects this tab to the current app files."
           onRetry={reloadPage}
-          primaryActionLabel="Reload fitmacros"
+          primaryActionLabel="Reload"
+          actionsAlign="end"
         />
       );
     }

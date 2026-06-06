@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 const networkStatusMock = vi.fn(() => ({ online: true, offline: false }));
@@ -30,7 +30,7 @@ describe('RuntimeFallbackScreen', () => {
 
     expect(screen.getByText('Update needed')).toBeInTheDocument();
     expect(screen.getByText('fitmacros was updated')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Reload fitmacros' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
     expect(screen.queryByText('App recovery')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Reset unstable local state' })).not.toBeInTheDocument();
   });
@@ -55,7 +55,34 @@ describe('RuntimeFallbackScreen', () => {
     expect(screen.getByText('Offline recovery')).toBeInTheDocument();
     expect(screen.getByText('You’re offline')).toBeInTheDocument();
     expect(screen.getByText('Reconnect to finish loading the latest fitmacros files. Nothing is queued while offline.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Reconnect to reload' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeDisabled();
+  });
+
+
+
+  it('turns the deployment reload action into offline recovery copy when the reload helper reports unavailable', () => {
+    networkStatusMock.mockReturnValue({ online: true, offline: false });
+    const onReload = vi.fn(() => false);
+
+    render(
+      <RuntimeFallbackScreen
+        issue={{
+          title: 'fitmacros was updated',
+          description: 'Reload fitmacros to continue with the latest version.',
+          reasonCode: recoveryReasonCodes.deploymentUpdateMismatch,
+          recoveryAttempts: 0,
+        }}
+        onReload={onReload}
+        onRetry={vi.fn()}
+        onResetLocalState={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
+
+    expect(onReload).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Offline recovery')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeDisabled();
   });
 
   it('keeps App Recovery actions for non-update runtime issues', () => {

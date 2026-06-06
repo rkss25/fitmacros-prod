@@ -1,3 +1,12 @@
+# M-PWA-04D — Offline update recovery layout stabilization
+
+- Centered the blocking deployment-update recovery screen and removed the glowing primary button treatment.
+- Changed the recovery primary action to a simple right-aligned `Reload` button.
+- Prevented queued/offline toasts from stacking over blocking runtime recovery screens.
+- Delayed offline/update toast mounting until the authenticated app shell is entered.
+- Made deployment recovery reload use a cache-busting navigation path so the web button does not silently do nothing.
+- Updated runtime validation, targeted tests, and PWA docs.
+
 ## M-PWA-04B — Offline Fallback Centered Retry Alignment
 
 - Refined the static `public/offline.html` fallback after live iOS installed-PWA QA showed it looked too large and too close to the top of the screen.

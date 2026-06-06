@@ -241,3 +241,9 @@ The Profile Onboarding reference section should remain visible even if the initi
 
 M-PWA-03E consolidates toast copy/default behavior into the single `feedbackToastMaster` source and removes the transparent padding from the Apple touch icon so iOS installed PWA icons do not show a light border. See `docs/dev-rule/mobile-pwa-toast-master-and-ios-icon-polish.md`.
 
+
+
+## M-PWA-04D offline update recovery layout stabilization
+
+M-PWA-04D keeps blocking update/offline recovery visually aligned with the app shell: the recovery card is centered, the primary action is a simple right-aligned `Reload` button with no glow, queued toasts are not stacked over blocking recovery screens, and offline/update toast mounting waits until the authenticated app shell is entered. See `docs/dev-rule/mobile-pwa-offline-update-recovery-layout-stabilization.md`.
+

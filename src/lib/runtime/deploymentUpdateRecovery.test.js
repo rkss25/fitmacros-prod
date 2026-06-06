@@ -35,8 +35,11 @@ function createReloadEnvironment() {
   return {
     window: {
       location: {
+        href: 'https://fitmacros.app/today',
         pathname: '/today',
         search: '',
+        replace: vi.fn(),
+        assign: vi.fn(),
         reload: vi.fn(),
       },
     },
@@ -175,6 +178,8 @@ describe('deployment update recovery', () => {
 
     requestDeploymentUpdateReload({ ...environment, navigator: { onLine: true } });
 
+    expect(environment.window.location.replace).toHaveBeenCalledTimes(1);
+    expect(environment.window.location.replace.mock.calls[0][0]).toContain('fitmacros_recovery_reload=');
     expect(getDeploymentUpdateRetryCount({ storage })).toBe(0);
 
     resetDeploymentUpdateRetryTracking({ storage });

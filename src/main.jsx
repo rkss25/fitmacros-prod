@@ -38,7 +38,7 @@ function renderStartupFallback(issue) {
         }}
         onReload={() => {
           markRecoveryReloadRequested(issue?.reasonCode);
-          requestDeploymentUpdateReload();
+          return requestDeploymentUpdateReload();
         }}
       />
     </React.StrictMode>
