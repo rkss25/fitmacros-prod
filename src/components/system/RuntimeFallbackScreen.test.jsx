@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const networkStatusMock = vi.fn(() => ({ online: true, offline: false }));
 
@@ -11,6 +11,11 @@ import RuntimeFallbackScreen from './RuntimeFallbackScreen';
 import { recoveryReasonCodes } from '../../lib/runtime/recoveryReasonCodes';
 
 describe('RuntimeFallbackScreen', () => {
+  afterEach(() => {
+    cleanup();
+    networkStatusMock.mockReset();
+  });
+
   it('uses calm update copy for deployment update mismatch issues', () => {
     networkStatusMock.mockReturnValue({ online: true, offline: false });
 

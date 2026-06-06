@@ -22,7 +22,9 @@
     "readiness:style-ownership": "node ./scripts/check-style-ownership.mjs",
     "pwa:validate": "node ./scripts/validate-pwa-assets.mjs && node ./scripts/validate-pwa-runtime.mjs",
     "pwa:runtime": "node ./scripts/validate-pwa-runtime.mjs",
-    "readiness:firebase-entrypoints": "node ./scripts/check-firebase-entrypoints.mjs"
+    "readiness:firebase-entrypoints": "node ./scripts/check-firebase-entrypoints.mjs",
+    "mobile:validate": "node ./scripts/validate-mobile-browser-smoke.mjs",
+    "test:mobile": "npm run mobile:validate && vitest run src/components/layout/MobileBrowserSmoke.test.jsx src/components/ui/BottomComposer.mobileSmoke.test.jsx src/lib/ui/mobileViewport.test.js src/components/layout/PwaSafeArea.layout.test.js src/components/system/RuntimeFallbackScreen.test.jsx --pool=forks --poolOptions.forks.singleFork=true"
   },
   "dependencies": {
     "firebase": "12.13.0",

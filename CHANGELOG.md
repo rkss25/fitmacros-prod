@@ -1,3 +1,12 @@
+# M-PWA-05 — Mobile/browser automation foundation
+
+- Added dependency-free mobile/browser smoke automation using the existing Node/Vitest toolchain, keeping package dependency versions unchanged.
+- Added `npm run mobile:validate` to statically guard the shared mobile shell, bottom nav mask, ContentFrame overflow/padding, BottomComposer viewport/safe-area contract, ToastNotice layering, runtime recovery viewport usage, and mobile viewport hardening hooks.
+- Added `npm run test:mobile` to run the mobile validation script plus targeted Vitest smoke coverage for the shared app shell, bottom composer, viewport hardening, safe-area layout, and runtime recovery screen.
+- Added mobile/browser smoke tests for `390x844`, `430x932`, `768x1024`, and desktop narrow `1024x768`, with the core route set documented for `/today`, `/quick-log`, `/meals`, `/history`, `/insights`, and `/more`.
+- Added the M-PWA-05 implementation record in `docs/dev-rule/mobile-pwa-browser-automation.md` and linked it from the PWA shell contract.
+- Scope was limited to automation/validation/docs/changelog; no Playwright/Lighthouse dependency, service-worker behavior, offline writes, Firebase rules/data contract, package dependency versions, food logging, macro math, simulator, billing, ads, analytics, onboarding, profile, nav redesign, or toast visual redesign was changed.
+
 # M-PWA-04D — Offline update recovery layout stabilization
 
 - Centered the blocking deployment-update recovery screen and removed the glowing primary button treatment.

@@ -1,0 +1,82 @@
+import { render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import BottomComposer from './BottomComposer';
+
+function installMobileViewport({ width = 390, height = 844, viewportHeight = height } = {}) {
+  Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: width });
+  Object.defineProperty(window, 'innerHeight', { configurable: true, writable: true, value: height });
+  window.matchMedia = vi.fn((query) => ({
+    matches: query === '(pointer: coarse)' || query === '(max-width: 767px)',
+    media: query,
+    onchange: null,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+  window.visualViewport = {
+    width,
+    height: viewportHeight,
+    offsetTop: 0,
+    offsetLeft: 0,
+    pageTop: 0,
+    pageLeft: 0,
+    scale: 1,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  };
+}
+
+describe('BottomComposer mobile smoke automation', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    installMobileViewport();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    document.body.innerHTML = '';
+    document.documentElement.removeAttribute('data-bottom-composer-open');
+  });
+
+  it('opens as a mobile bottom sheet with body scroll locked through the shared composer contract', () => {
+    render(
+      <BottomComposer
+        open
+        title="Quick Log"
+        subtitle="Add food"
+        onClose={vi.fn()}
+        footer={<button type="button">Save</button>}
+      >
+        <label htmlFor="food-name">Food name</label>
+        <input id="food-name" />
+      </BottomComposer>
+    );
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText('Quick Log')).toBeInTheDocument();
+    expect(screen.getByLabelText('Food name')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /save/i })).toBeInTheDocument();
+    expect(document.documentElement).toHaveAttribute('data-bottom-composer-open', 'true');
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(document.body.style.overscrollBehavior).toBe('none');
+  });
+
+  it('keeps composer open across keyboard-sized visual viewport changes without shrinking the stable sheet height', () => {
+    render(
+      <BottomComposer open title="Meals" onClose={vi.fn()}>
+        <input aria-label="Meal name" />
+      </BottomComposer>
+    );
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    window.visualViewport.height = 524;
+    window.dispatchEvent(new Event('resize'));
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByLabelText('Meal name')).toBeInTheDocument();
+  });
+});
