@@ -20,6 +20,9 @@ const [
   appShellSource,
   moreOverlaySource,
   vercelConfigSource,
+  deploymentRecoverySource,
+  runtimeFallbackSource,
+  appSource,
 ] = await Promise.all([
   read('public/sw.js'),
   read('src/lib/pwa/registerServiceWorker.js'),
@@ -28,6 +31,9 @@ const [
   read('src/components/layout/AppShell.jsx'),
   read('src/features/more/MoreOverlay.jsx'),
   read('vercel.json'),
+  read('src/lib/runtime/deploymentUpdateRecovery.js'),
+  read('src/components/system/RuntimeFallbackScreen.jsx'),
+  read('src/app/App.jsx'),
 ]);
 const vercelConfig = JSON.parse(vercelConfigSource);
 const authHelperHeader = vercelConfig.headers?.find((rule) => rule.source === '/__/auth/(.*)');
@@ -60,6 +66,17 @@ assert(registerSource.includes("document.addEventListener('visibilitychange'"), 
 assert(registerSource.includes("window.addEventListener('focus'"), 'Service worker registration must check for updates when the app regains focus.');
 assert(registerSource.includes("window.addEventListener('online'"), 'Service worker registration must check for updates after reconnecting.');
 assert(updateSource.includes('controllerchange'), 'PWA update application must reload after controllerchange.');
+
+assert(deploymentRecoverySource.includes('handleDeploymentUpdateError') && deploymentRecoverySource.includes('issue: buildDeploymentUpdateIssue'), 'Deployment update recovery must render a manual recovery issue instead of forcing automatic reload.');
+assert(!deploymentRecoverySource.includes('canAttemptDeploymentUpdateReload'), 'Deployment update recovery must not keep the old automatic reload gate.');
+assert(deploymentRecoverySource.includes('getNavigator(environment)?.onLine !== false') && deploymentRecoverySource.includes('return false;'), 'Deployment update reload requests must be blocked while the browser is offline.');
+assert(runtimeFallbackSource.includes('Offline recovery') && runtimeFallbackSource.includes('primaryActionDisabled={offline}'), 'Runtime fallback must use offline recovery copy and disable reload while offline.');
+const blockingRuntimeBranch = appSource.slice(
+  appSource.indexOf('if (blockingRuntimeIssue)'),
+  appSource.indexOf('// Startup/auth loader')
+);
+assert(blockingRuntimeBranch.includes('<GlobalFeedbackLayer />'), 'Blocking runtime recovery must still render the shared feedback layer if a queued toast exists.');
+assert(!blockingRuntimeBranch.includes('<NetworkStatusBanner />'), 'Blocking runtime recovery must not stack NetworkStatusBanner over the recovery screen.');
 assert(installSource.includes('beforeinstallprompt'), 'Install prompt lifecycle must capture beforeinstallprompt.');
 assert(installSource.includes('appinstalled'), 'Install prompt lifecycle must store appinstalled acceptance.');
 assert(moreOverlaySource.includes('Install app'), 'More menu must expose app install entry when install is available.');

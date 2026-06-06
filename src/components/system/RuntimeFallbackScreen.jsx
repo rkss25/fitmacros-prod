@@ -1,4 +1,5 @@
 import AppCrashScreen from './AppCrashScreen';
+import useNetworkStatus from '../../lib/hooks/useNetworkStatus';
 import { recoveryReasonCodes } from '../../lib/runtime/recoveryReasonCodes';
 
 function isDeploymentUpdateIssue(issue) {
@@ -11,19 +12,28 @@ export default function RuntimeFallbackScreen({
   onResetLocalState,
   onReload,
 }) {
+  const { offline } = useNetworkStatus();
+
   if (isDeploymentUpdateIssue(issue)) {
+    const title = offline ? 'You’re offline' : issue?.title || 'fitmacros was updated';
+    const description = offline
+      ? 'Reconnect to finish loading the latest fitmacros files. Nothing is queued while offline.'
+      : issue?.description ||
+        'Reload fitmacros to continue with the latest version. Your saved data is safe.';
+    const supportingText = offline
+      ? 'This can happen when a deployment finishes while the installed app is offline. Reloading is available after your connection returns.'
+      : 'This usually happens when a deployment finishes while the app is already open. Reloading is the safest way to reconnect to the current app files.';
+
     return (
       <AppCrashScreen
         scope="app"
-        eyebrow="Update needed"
-        title={issue?.title || 'fitmacros was updated'}
-        description={
-          issue?.description ||
-          'Reload fitmacros to continue with the latest version. Your saved data is safe.'
-        }
-        supportingText="This usually happens when a deployment finishes while the app is already open. Reloading is the safest way to reconnect to the current app files."
+        eyebrow={offline ? 'Offline recovery' : 'Update needed'}
+        title={title}
+        description={description}
+        supportingText={supportingText}
         onRetry={onReload}
-        primaryActionLabel="Reload fitmacros"
+        primaryActionLabel={offline ? 'Reconnect to reload' : 'Reload fitmacros'}
+        primaryActionDisabled={offline}
       />
     );
   }

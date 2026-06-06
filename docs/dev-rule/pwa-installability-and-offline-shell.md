@@ -154,8 +154,8 @@ This issue is website-wide, not PWA-only. The installed PWA can expose it throug
 Runtime contract:
 
 - Stale chunk, dynamic import, module-script, JS/Wasm MIME, and CSS/JS preload failures are deployment-update mismatches.
-- Deployment-update mismatches may reload once automatically per tab/session window.
-- If the mismatch repeats after that safe reload, fitmacros shows calm reload copy: `fitmacros was updated` / `Reload fitmacros`.
+- Deployment-update mismatches must not auto-reload. They show calm manual recovery copy and wait for an explicit user action.
+- If the browser is offline during deployment recovery, fitmacros shows offline recovery copy and disables reload until the connection returns.
 - Deployment-update mismatches must not increment fatal recovery counters and must not clear local/server-backed user data.
 - Fatal App Recovery remains reserved for non-update runtime corruption or startup failures.
 - Successful app bootstrap resets both fatal recovery tracking and deployment-update retry tracking.
@@ -207,6 +207,14 @@ Runtime recovery must remain calm after the app has reached the stable boot mile
 M-PWA-03D keeps deployed-update feedback inside the one shared toast system. The update notice uses the shared warning/system attention format (`!`) and the shared toast action order: neutral `Dismiss` first, positive `Reload` last. M-PWA-03E superseded the temporary preset split by consolidating offline/update defaults into `feedbackToastMaster`, so call sites do not assemble their own variant/copy/action defaults.
 
 See `docs/dev-rule/mobile-pwa-update-toast-presentation-alignment.md` for the implementation record and QA console command.
+
+
+
+### 2026-06-06 follow-up: offline deployment recovery stabilization
+
+M-PWA-04C stopped deployment-update recovery from automatically reloading stale chunk/module/preload failures. Live installed-PWA QA showed that an offline deployment mismatch could flicker/retry without a tap. Runtime deployment recovery is now manual-only, reload requests are blocked while offline, and the blocking recovery screen owns the offline copy so the global offline toast does not stack on top of it.
+
+See `docs/dev-rule/mobile-pwa-offline-deployment-recovery-stabilization.md` for the implementation record and manual QA expectations.
 
 ## 2026-06-04 shared authenticated chrome refinement
 

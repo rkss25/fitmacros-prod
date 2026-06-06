@@ -4,6 +4,7 @@ import { reportError } from '../../lib/observability/errorReporter';
 import {
   handleDeploymentUpdateError,
   isDeploymentUpdateError,
+  requestDeploymentUpdateReload,
 } from '../../lib/runtime/deploymentUpdateRecovery';
 import { recoveryReasonCodes } from '../../lib/runtime/recoveryReasonCodes';
 
@@ -23,7 +24,7 @@ function areResetKeysDifferent(prevKeys = [], nextKeys = []) {
 
 function reloadPage() {
   if (typeof window !== 'undefined') {
-    window.location.reload();
+    requestDeploymentUpdateReload();
   }
 }
 

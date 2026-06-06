@@ -1,7 +1,6 @@
 import { recoveryReasonCodes } from './recoveryReasonCodes';
 
 const DEPLOYMENT_UPDATE_RETRY_STORAGE_KEY = 'fitmacros.runtimeDeploymentUpdateRecovery';
-const MAX_DEPLOYMENT_UPDATE_AUTO_RELOADS = 1;
 const DEPLOYMENT_UPDATE_RETRY_TTL_MS = 1000 * 60 * 10;
 
 const DEPLOYMENT_UPDATE_ERROR_PATTERNS = Object.freeze([
@@ -181,17 +180,13 @@ export function getDeploymentUpdateRetryCount(options = {}) {
   return readDeploymentUpdateRetryState(options.storage).autoReloadAttempts;
 }
 
-export function canAttemptDeploymentUpdateReload(options = {}) {
-  return getDeploymentUpdateRetryCount(options) < MAX_DEPLOYMENT_UPDATE_AUTO_RELOADS;
-}
-
 export function registerDeploymentUpdateReloadAttempt(options = {}) {
   const state = readDeploymentUpdateRetryState(options.storage);
   const nextCount = state.autoReloadAttempts + 1;
   const nextState = {
     autoReloadAttempts: nextCount,
     lastPath: readLocationPath(options.environment),
-    lastSource: String(options.source || state.lastSource || 'runtime').trim() || 'runtime',
+    lastSource: String(options.source || state.lastSource || 'manual').trim() || 'manual',
     updatedAtMs: Date.now(),
   };
 
@@ -253,6 +248,14 @@ export function requestDeploymentUpdateReload(environment = globalThis) {
     return false;
   }
 
+  const online = getNavigator(environment)?.onLine !== false;
+
+  if (!online) {
+    return false;
+  }
+
+  registerDeploymentUpdateReloadAttempt({ environment, source: 'manual_reload' });
+
   const serviceWorker = getNavigator(environment)?.serviceWorker;
 
   if (serviceWorker && typeof serviceWorker.getRegistration === 'function') {
@@ -288,18 +291,6 @@ export function handleDeploymentUpdateError(error, options = {}) {
   }
 
   options.event?.preventDefault?.();
-
-  if (options.reload !== false && canAttemptDeploymentUpdateReload(options)) {
-    const attempts = registerDeploymentUpdateReloadAttempt(options);
-    requestDeploymentUpdateReload(options.environment);
-
-    return {
-      handled: true,
-      reloading: true,
-      issue: null,
-      attempts,
-    };
-  }
 
   const attempts = getDeploymentUpdateRetryCount(options);
 

@@ -88,3 +88,11 @@
   -webkit-text-fill-color: var(--text);
   border-color: var(--divider);
 }
+
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+  box-shadow: none;
+  transform: none;
+}

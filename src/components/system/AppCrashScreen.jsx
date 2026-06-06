@@ -12,6 +12,7 @@ export default function AppCrashScreen({
   onTertiaryAction,
   tertiaryActionLabel = '',
   supportingText = '',
+  primaryActionDisabled = false,
 }) {
   return (
     <div className={styles.shell} role="alert" aria-live="assertive">
@@ -34,6 +35,8 @@ export default function AppCrashScreen({
               type="button"
               onClick={onRetry}
               className={`${styles.button} ${styles.primaryButton}`}
+              disabled={primaryActionDisabled}
+              aria-disabled={primaryActionDisabled ? 'true' : undefined}
             >
               {primaryActionLabel}
             </button>

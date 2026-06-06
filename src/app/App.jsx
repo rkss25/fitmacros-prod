@@ -79,6 +79,7 @@ import {
   markRecoveryReloadRequested,
   markRecoveryRetryRequested,
 } from '../lib/runtime/recovery';
+import { requestDeploymentUpdateReload } from '../lib/runtime/deploymentUpdateRecovery';
 import useMobileViewportHardening from '../lib/hooks/useMobileViewportHardening';
 import useRouteResolution from '../lib/hooks/useRouteResolution';
 import useStripeSuccessPoller from '../lib/hooks/useStripeSuccessPoller';
@@ -392,10 +393,9 @@ export default function App() {
           }}
           onReload={() => {
             markRecoveryReloadRequested(blockingRuntimeIssue?.reasonCode);
-            window.location.reload();
+            requestDeploymentUpdateReload();
           }}
         />
-        <NetworkStatusBanner />
         <GlobalFeedbackLayer />
         <ConsentBanner />
       </>

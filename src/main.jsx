@@ -14,7 +14,7 @@ import {
   markRecoveryRetryRequested,
 } from './lib/runtime/recovery';
 import { recoveryReasonCodes } from './lib/runtime/recoveryReasonCodes';
-import { handleDeploymentUpdateError } from './lib/runtime/deploymentUpdateRecovery';
+import { handleDeploymentUpdateError, requestDeploymentUpdateReload } from './lib/runtime/deploymentUpdateRecovery';
 import { useRuntimeStore } from './stores/runtimeStore';
 import { registerFitmacrosServiceWorker } from './lib/pwa/registerServiceWorker';
 
@@ -38,7 +38,7 @@ function renderStartupFallback(issue) {
         }}
         onReload={() => {
           markRecoveryReloadRequested(issue?.reasonCode);
-          window.location.reload();
+          requestDeploymentUpdateReload();
         }}
       />
     </React.StrictMode>

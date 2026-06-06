@@ -67,7 +67,7 @@ describe('deployment update recovery', () => {
     expect(isDeploymentUpdateError(new Error('Missing or insufficient permissions.'))).toBe(false);
   });
 
-  it('reloads once for update-like errors without incrementing fatal recovery attempts', () => {
+  it('shows a manual update recovery issue for update-like errors without auto-reloading', () => {
     const storage = createMockStorage();
     const environment = createReloadEnvironment();
     const event = { preventDefault: vi.fn() };
@@ -83,18 +83,21 @@ describe('deployment update recovery', () => {
     );
 
     expect(result.handled).toBe(true);
-    expect(result.reloading).toBe(true);
-    expect(result.issue).toBeNull();
-    expect(result.attempts).toBe(1);
+    expect(result.reloading).toBe(false);
+    expect(result.issue).toMatchObject({
+      title: 'fitmacros was updated',
+      reasonCode: recoveryReasonCodes.deploymentUpdateMismatch,
+    });
+    expect(result.attempts).toBe(0);
     expect(event.preventDefault).toHaveBeenCalledTimes(1);
-    expect(environment.window.location.reload).toHaveBeenCalledTimes(1);
-    expect(getDeploymentUpdateRetryCount({ storage })).toBe(1);
+    expect(environment.window.location.reload).not.toHaveBeenCalled();
+    expect(getDeploymentUpdateRetryCount({ storage })).toBe(0);
     expect(
       getRecoveryAttemptCount(recoveryReasonCodes.runtimeGuardTriggered, { storage })
     ).toBe(0);
   });
 
-  it('shows a calm update issue instead of fatal recovery after the one safe reload is used', () => {
+  it('keeps showing a calm manual update issue for repeated deployment errors', () => {
     const storage = createMockStorage();
     const environment = createReloadEnvironment();
 
@@ -118,7 +121,7 @@ describe('deployment update recovery', () => {
       recoveryAttempts: 0,
       recoveryEscalated: false,
     });
-    expect(environment.window.location.reload).toHaveBeenCalledTimes(1);
+    expect(environment.window.location.reload).not.toHaveBeenCalled();
     expect(
       getRecoveryAttemptCount(recoveryReasonCodes.runtimeGuardTriggered, { storage })
     ).toBe(0);
@@ -134,10 +137,8 @@ describe('deployment update recovery', () => {
     });
     registerRecoveryFailure(recoveryReasonCodes.unrecoverableStartupError, { storage });
 
-    expect(storage.getItem(getDeploymentUpdateRetryStorageKey())).toContain(
-      'autoReloadAttempts'
-    );
-    expect(getDeploymentUpdateRetryCount({ storage })).toBe(1);
+    expect(storage.getItem(getDeploymentUpdateRetryStorageKey())).toBeNull();
+    expect(getDeploymentUpdateRetryCount({ storage })).toBe(0);
     expect(
       getRecoveryAttemptCount(recoveryReasonCodes.unrecoverableStartupError, { storage })
     ).toBe(1);
@@ -166,14 +167,15 @@ describe('deployment update recovery', () => {
     );
   });
 
-  it('can reset only deployment update retry tracking', () => {
+  it('can reset only deployment update retry tracking', async () => {
     const storage = createMockStorage();
     const environment = createReloadEnvironment();
 
-    handleDeploymentUpdateError(new Error('Unable to preload CSS for /assets/app.css'), {
-      storage,
-      environment,
-    });
+    const { requestDeploymentUpdateReload } = await import('./deploymentUpdateRecovery');
+
+    requestDeploymentUpdateReload({ ...environment, navigator: { onLine: true } });
+
+    expect(getDeploymentUpdateRetryCount({ storage })).toBe(0);
 
     resetDeploymentUpdateRetryTracking({ storage });
 
