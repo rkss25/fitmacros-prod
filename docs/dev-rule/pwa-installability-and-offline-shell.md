@@ -1,6 +1,6 @@
 # fitmacros PWA installability and offline shell contract
 
-Updated: 2026-06-05
+Updated: 2026-06-06
 
 ## Purpose
 
@@ -52,7 +52,7 @@ Network-only by design:
 - Sentry
 - Google account/Firebase auth helper domains
 
-Do not cache authenticated API responses or food logging writes in this layer. Offline food logging requires a separate sync-queue design and is out of scope.
+Do not cache authenticated API responses or food logging writes in this layer. Offline food logging requires a separate sync-queue design and is out of scope. Current v1 offline UX must not queue or replay food logging writes.
 
 ## Registration rules
 
@@ -109,6 +109,18 @@ The production build now stamps `dist/sw.js` with a deployment/build-specific se
 `registerFitmacrosServiceWorker()` now runs throttled update checks after initial registration, on tab visibility return, on window focus, on reconnect, and periodically for long-lived tabs. Waiting workers still surface through the existing shared PWA update toast path and remain user-applied.
 
 `public/sw.js` now trims runtime cache entries after navigation/static asset cache writes. Firebase/Auth/Firestore/Cloud Functions/Stripe/analytics/ads/Sentry and auth helper paths remain network-only. Offline writes and queued mutation sync remain explicitly out of scope.
+
+## 2026-06-06 M-PWA-04 offline UX v1 — read-only clarity, no queued writes
+
+M-PWA-04 clarifies the current offline contract without adding offline food logging or queued write sync. The app can reopen cached shell assets or the branded offline fallback, but live food logging and account data still require a connection.
+
+The implementation record is tracked in:
+
+- `docs/dev-rule/mobile-pwa-offline-ux-read-only-clarity.md`
+
+Offline state remains routed through the single shared toast system using `feedbackToastMaster.offline`: `You’re offline. Live changes need connection.` User-triggered writes fail fast while the browser is known offline instead of waiting for an online event and replaying automatically. `public/offline.html` also states that nothing is queued while offline, and `npm run pwa:validate` guards that copy.
+
+Do not add offline writes, background sync, IndexedDB mutation queues, or authenticated Firebase response caching without a separately approved M-PWA-09 architecture phase.
 
 ## 2026-06-03 hardening notes
 
@@ -186,7 +198,7 @@ Runtime recovery must remain calm after the app has reached the stable boot mile
 
 ### 2026-06-05 follow-up: PWA update toast presentation alignment
 
-M-PWA-03D keeps deployed-update feedback inside the one shared toast system. The update notice uses the shared warning/system attention format (`!`) and the shared toast action order: neutral `Dismiss` first, positive `Reload` last. Offline and update PWA notifications use centralized `feedbackToastPresets` from the UI feedback helper so call sites do not assemble their own variant/copy/action defaults.
+M-PWA-03D keeps deployed-update feedback inside the one shared toast system. The update notice uses the shared warning/system attention format (`!`) and the shared toast action order: neutral `Dismiss` first, positive `Reload` last. M-PWA-03E superseded the temporary preset split by consolidating offline/update defaults into `feedbackToastMaster`, so call sites do not assemble their own variant/copy/action defaults.
 
 See `docs/dev-rule/mobile-pwa-update-toast-presentation-alignment.md` for the implementation record and QA console command.
 

@@ -2,7 +2,7 @@ import { logInfo, logWarn } from '../observability/logger';
 import { trackPerformanceEvent } from '../observability/performanceMetrics';
 import { isDataLayerError } from '../runtime/dataLayerErrors';
 import { buildNetworkFailure } from './networkErrors';
-import { isOnline, waitForOnline } from './networkStatus';
+import { isOnline } from './networkStatus';
 import { guardWrite } from './writeThrottle';
 
 const DEFAULT_MAX_RETRIES = 3;
@@ -90,14 +90,19 @@ async function executeResilientAction({
     attempt += 1;
 
     if (!isOnline()) {
-      logWarn('Write paused while device is offline.', {
+      logWarn('Write blocked while device is offline.', {
         area: 'network',
-        action: 'wait_for_online',
+        action: 'block_offline_write',
         operationName,
         attempt,
       });
 
-      await waitForOnline();
+      const offlineError = new Error('client is offline');
+      offlineError.code = 'unavailable';
+      throw buildNetworkFailure(
+        offlineError,
+        'You’re offline. Connect and try again.'
+      );
     }
 
     try {

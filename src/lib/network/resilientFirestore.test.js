@@ -9,15 +9,19 @@ vi.mock('../observability/performanceMetrics', () => ({
   trackPerformanceEvent: vi.fn(),
 }));
 
+const { isOnlineMock } = vi.hoisted(() => ({
+  isOnlineMock: vi.fn(() => true),
+}));
+
 vi.mock('./networkStatus', () => ({
-  isOnline: vi.fn(() => true),
-  waitForOnline: vi.fn(() => Promise.resolve({ online: true, offline: false })),
+  isOnline: isOnlineMock,
 }));
 
 describe('runResilientWrite', () => {
   beforeEach(() => {
     vi.resetModules();
     vi.clearAllMocks();
+    isOnlineMock.mockReturnValue(true);
   });
 
   it('runs the recovery hook before retrying recoverable Firestore write failures', async () => {
@@ -52,6 +56,26 @@ describe('runResilientWrite', () => {
         attempt: 1,
       })
     );
+  });
+
+  it('fails offline writes immediately instead of waiting for online replay', async () => {
+    isOnlineMock.mockReturnValue(false);
+    const { runResilientWrite } = await import('./resilientFirestore');
+    const action = vi.fn(async () => ({ entryId: 'entry_offline' }));
+
+    await expect(
+      runResilientWrite({
+        operationName: 'log_custom_day_entry',
+        dedupeKeyParts: ['user_1', '2026-06-04', 'meal'],
+        retryDelayMs: 1,
+        action,
+      })
+    ).rejects.toMatchObject({
+      isOfflineError: true,
+      userMessage: 'You’re offline. Connect and try again.',
+    });
+
+    expect(action).not.toHaveBeenCalled();
   });
 
   it('does not retry non-recoverable validation failures', async () => {

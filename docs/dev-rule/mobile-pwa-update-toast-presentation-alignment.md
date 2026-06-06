@@ -16,7 +16,7 @@ This patch aligns the deployed-update toast with the existing shared toast contr
 
 - `ToastNotice` now renders `Dismiss` before the positive action when both are present.
 - `NetworkStatusBanner` now uses the centralized toast preset for update availability, which sets the update notice to `warning` and keeps the approved copy/action labels together.
-- Offline and update system notices now use `feedbackToastPresets` from the UI feedback helper so the system notification configuration has one shared source instead of per-call-site variant/copy assembly.
+- Offline and update system notices now use the shared toast master from the UI feedback helper so the system notification configuration has one shared source instead of per-call-site variant/copy assembly. M-PWA-03E later consolidated this into `feedbackToastMaster`.
 
 ## Architecture boundary
 

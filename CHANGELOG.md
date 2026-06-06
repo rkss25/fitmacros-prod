@@ -1,3 +1,14 @@
+## M-PWA-04 — Offline UX v1, Read-Only Clarity, No Queued Writes
+
+- Clarified the v1 offline product contract: fitmacros can reopen cached shell/offline fallback surfaces, but live food logging and account data require a connection.
+- Updated the single shared toast master offline copy to `You’re offline. Live changes need connection.` so offline state remains calm and centralized.
+- Updated shared network error copy so offline failures say `You’re offline. Connect and try again.` instead of implying actions will continue automatically after reconnect.
+- Changed `runResilientWrite` to fail fast while the browser is known offline rather than waiting for online and replaying the write action. This keeps M-PWA-04 explicitly read-only with no queued writes.
+- Updated the branded offline fallback to state that nothing is queued while offline, and hardened `npm run pwa:validate` to guard that contract.
+- Added the M-PWA-04 implementation record in `docs/dev-rule/mobile-pwa-offline-ux-read-only-clarity.md` and linked it from the PWA shell contract.
+- Scope was limited to offline UX/read-only clarity, shared network/write guards, validation, docs, and changelog; no service-worker caching expansion, offline write queue, Firebase rules/data contract, package files, food logging logic, macro math, simulator, billing, ads, analytics, onboarding, profile, nav behavior, bottom-nav behavior, or toast visual redesign was changed.
+
+
 ## M-PWA-03E — Toast Master Consolidation and iOS Icon Polish
 
 - Consolidated the toast copy/configuration source into `feedbackToastMaster` so app code no longer imports separate `feedbackMessages` or `feedbackToastPresets` exports.

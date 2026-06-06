@@ -39,6 +39,17 @@ describe('uiStore', () => {
     expect(toast.variant).toBe('warning');
     expect(toast.message).toBe('The connection is unstable.');
     expect(toast.onDismiss).toBe(onDismiss);
+
+    useUiStore.getState().showFeedbackToast({
+      variant: 'warning',
+      message: 'You are offline. Your action will continue when the connection returns.',
+      persistent: true,
+      dismissible: true,
+    });
+
+    expect(useUiStore.getState().feedback.toast.message).toBe(
+      'You’re offline. Live changes need connection.'
+    );
   });
 
 

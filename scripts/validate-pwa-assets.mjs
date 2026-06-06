@@ -188,4 +188,14 @@ assert(swSource.includes('identitytoolkit.googleapis.com'), 'Service worker must
 assert(swSource.includes('api.stripe.com'), 'Service worker must keep Stripe network-only.');
 assert(swSource.includes('offline.html'), 'Service worker must reference the offline fallback.');
 
+const offlineSource = await fs.readFile(path.join(publicDir, 'offline.html'), 'utf8');
+assert(
+  offlineSource.includes('live food logging and account data need a connection'),
+  'Offline fallback must clearly say live food logging/account data need a connection.'
+);
+assert(
+  offlineSource.includes('Nothing is queued while offline.'),
+  'Offline fallback must not imply offline writes or queued food logging.'
+);
+
 console.log('PWA asset validation passed.');
