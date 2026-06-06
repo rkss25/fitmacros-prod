@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 import useFocusTrap from '../../../lib/hooks/useFocusTrap';
+import useOverlayScrollLock from '../../../lib/hooks/useOverlayScrollLock';
 
 import styles from './DialogOverlay.module.css';
 
@@ -62,18 +63,7 @@ export default function DialogOverlay({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [closeOnEscape, onClose, open]);
 
-  useEffect(() => {
-    if (!open || !lockBodyScroll || typeof document === 'undefined') {
-      return undefined;
-    }
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [lockBodyScroll, open]);
+  useOverlayScrollLock(Boolean(open && lockBodyScroll));
 
   if (!open || typeof document === 'undefined') {
     return null;

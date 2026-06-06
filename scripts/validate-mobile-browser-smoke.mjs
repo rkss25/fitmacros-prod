@@ -19,7 +19,8 @@ function includes(file, fragment, message = `${file} contains ${fragment}`) {
 
 const packageJson = JSON.parse(read('package.json'));
 assert(packageJson.scripts?.['test:mobile'], 'package.json exposes test:mobile');
-assert(packageJson.scripts?.['mobile:validate'] === 'node ./scripts/validate-mobile-browser-smoke.mjs', 'package.json exposes mobile:validate without new dependencies');
+assert(packageJson.scripts?.['mobile:validate']?.includes('validate-mobile-browser-smoke.mjs'), 'package.json exposes mobile:validate without new dependencies');
+assert(packageJson.scripts?.['overlay:validate'] === 'node ./scripts/validate-overlay-sheet-contract.mjs', 'package.json exposes overlay:validate without new dependencies');
 assert(!packageJson.dependencies?.['@playwright/test'] && !packageJson.devDependencies?.['@playwright/test'], 'M-PWA-05 does not add Playwright without explicit package approval');
 
 assert(existsSync(resolve(root, 'src/components/layout/MobileBrowserSmoke.test.jsx')), 'mobile browser shell smoke test exists');

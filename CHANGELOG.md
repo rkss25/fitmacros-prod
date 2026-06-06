@@ -1,3 +1,11 @@
+# M-PWA-06 — Shared overlay and sheet behavior contract
+
+- Added the shared mobile/PWA overlay and sheet behavior contract in `docs/dev-rule/mobile-pwa-shared-overlay-sheet-contract.md`.
+- Added `useOverlayScrollLock` as the shared reference-counted body/root scroll lock used by `DialogOverlay` and `BottomComposer`, preventing touch-scroll leakage and nested-overlay premature unlocks.
+- Added `npm run overlay:validate` and included it in `npm run mobile:validate` so shared overlay/sheet guardrails run with mobile validation.
+- Added targeted tests for `DialogOverlay` scroll locking and the shared overlay scroll lock hook.
+- Scope was limited to shared overlay contract, scroll-lock consolidation, validation, tests, docs, and changelog; no overlay redesign, screen-specific PWA safe-area hacks, package dependency changes, food logging, macro math, simulator, Firebase rules/data contract, billing, ads, analytics, onboarding, profile, nav behavior, bottom-nav behavior, or toast visual redesign was changed.
+
 # M-PWA-05D — Offline recovery reload consistency
 
 - Fixed Android installed PWA offline recovery so restoring connection enables `Reload` but does not automatically leave the recovery screen or proceed into update/app flow.

@@ -23,8 +23,9 @@
     "pwa:validate": "node ./scripts/validate-pwa-assets.mjs && node ./scripts/validate-pwa-runtime.mjs",
     "pwa:runtime": "node ./scripts/validate-pwa-runtime.mjs",
     "readiness:firebase-entrypoints": "node ./scripts/check-firebase-entrypoints.mjs",
-    "mobile:validate": "node ./scripts/validate-mobile-browser-smoke.mjs",
-    "test:mobile": "npm run mobile:validate && vitest run src/components/layout/MobileBrowserSmoke.test.jsx src/components/ui/BottomComposer.mobileSmoke.test.jsx src/lib/ui/mobileViewport.test.js src/components/layout/PwaSafeArea.layout.test.js src/components/system/RuntimeFallbackScreen.test.jsx --pool=forks --poolOptions.forks.singleFork=true"
+    "mobile:validate": "node ./scripts/validate-mobile-browser-smoke.mjs && npm run overlay:validate",
+    "test:mobile": "npm run mobile:validate && vitest run src/components/layout/MobileBrowserSmoke.test.jsx src/components/ui/BottomComposer.mobileSmoke.test.jsx src/components/ui/overlays/DialogOverlay.test.jsx src/lib/hooks/useOverlayScrollLock.test.jsx src/lib/ui/mobileViewport.test.js src/components/layout/PwaSafeArea.layout.test.js src/components/system/RuntimeFallbackScreen.test.jsx --pool=forks --poolOptions.forks.singleFork=true",
+    "overlay:validate": "node ./scripts/validate-overlay-sheet-contract.mjs"
   },
   "dependencies": {
     "firebase": "12.13.0",

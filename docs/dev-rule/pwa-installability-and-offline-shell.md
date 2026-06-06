@@ -271,3 +271,8 @@ Implementation record: `docs/dev-rule/mobile-pwa-offline-recovery-ui-unification
 ## M-PWA-05D reload consistency follow-up
 
 See `docs/dev-rule/mobile-pwa-offline-recovery-reload-consistency.md` for the offline recovery reload consistency contract. Android may reach React recovery while iOS may reach the static fallback, but both paths must keep the same product behavior: no auto-reload on reconnect, Reload disabled until connection is verified, and user-controlled recovery only.
+
+## M-PWA-06 overlay/sheet contract
+
+M-PWA-06 records the shared mobile overlay and sheet contract in `docs/dev-rule/mobile-pwa-shared-overlay-sheet-contract.md`. The phase keeps overlay behavior shared-component-first by moving repeated body/root scroll locking into `useOverlayScrollLock`, connecting it to `DialogOverlay` and `BottomComposer`, and adding `npm run overlay:validate` guardrails. No broad overlay redesign, screen-specific PWA safe-area hacks, package dependency changes, or business logic changes were made.
+

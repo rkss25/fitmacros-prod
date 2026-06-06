@@ -4,6 +4,7 @@ import SheetOverlay from './overlays/SheetOverlay';
 import Card from './Card';
 import Button from './Button';
 import useFocusTrap from '../../lib/hooks/useFocusTrap';
+import useOverlayScrollLock from '../../lib/hooks/useOverlayScrollLock';
 import ScrollDownIndicator from './ScrollDownIndicator';
 import styles from './BottomComposer.module.css';
 
@@ -337,29 +338,7 @@ export default function BottomComposer({
     };
   }, [open]);
 
-  useEffect(() => {
-    if (!open || typeof document === 'undefined') {
-      return undefined;
-    }
-
-    const { body, documentElement } = document;
-    const previousBodyOverflow = body.style.overflow;
-    const previousBodyTouchAction = body.style.touchAction;
-    const previousBodyOverscrollBehavior = body.style.overscrollBehavior;
-    const previousRootOverscrollBehavior = documentElement.style.overscrollBehavior;
-
-    body.style.overflow = 'hidden';
-    body.style.touchAction = 'none';
-    body.style.overscrollBehavior = 'none';
-    documentElement.style.overscrollBehavior = 'none';
-
-    return () => {
-      body.style.overflow = previousBodyOverflow;
-      body.style.touchAction = previousBodyTouchAction;
-      body.style.overscrollBehavior = previousBodyOverscrollBehavior;
-      documentElement.style.overscrollBehavior = previousRootOverscrollBehavior;
-    };
-  }, [open]);
+  useOverlayScrollLock(open);
 
   if (!open) return null;
 
