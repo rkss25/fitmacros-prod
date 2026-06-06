@@ -197,5 +197,17 @@ assert(
   offlineSource.includes('Nothing is queued while offline.'),
   'Offline fallback must not imply offline writes or queued food logging.'
 );
+assert(
+  offlineSource.includes('min-height: 100dvh'),
+  'Offline fallback must use dynamic viewport height so the card stays centered on installed mobile PWAs.'
+);
+assert(
+  offlineSource.includes('env(safe-area-inset-top)') && offlineSource.includes('env(safe-area-inset-bottom)'),
+  'Offline fallback must respect mobile safe-area insets.'
+);
+assert(
+  offlineSource.includes('id="offline-retry"') && offlineSource.includes('Checking connection') && offlineSource.includes('/today?source=offline_retry'),
+  'Offline fallback retry button must run a connection check and reopen fitmacros when connection returns.'
+);
 
 console.log('PWA asset validation passed.');

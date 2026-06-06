@@ -120,6 +120,12 @@ The implementation record is tracked in:
 
 Offline state remains routed through the single shared toast system using `feedbackToastMaster.offline`: `You’re offline. Live changes need connection.` User-triggered writes fail fast while the browser is known offline instead of waiting for an online event and replaying automatically. `public/offline.html` also states that nothing is queued while offline, and `npm run pwa:validate` guards that copy.
 
+## M-PWA-04B — Offline fallback centered retry alignment
+
+M-PWA-04B refines the static offline fallback page after live iOS installed-PWA QA showed it looked too large and too close to the top of the screen. The React app may not be loaded when `public/offline.html` appears, so it cannot use `ToastNotice` directly. The fallback now follows the same compact product direction while staying a static service-worker fallback.
+
+`public/offline.html` is now centered with `100dvh`, safe-area-aware padding, a more compact card, and a Retry action that checks connection state before reopening `/today?source=offline_retry`. The in-app offline state remains owned by `feedbackToastMaster`; this patch does not add a new React notification surface or queued-write behavior. The implementation record lives in `docs/dev-rule/mobile-pwa-offline-fallback-centered-retry.md`.
+
 Do not add offline writes, background sync, IndexedDB mutation queues, or authenticated Firebase response caching without a separately approved M-PWA-09 architecture phase.
 
 ## 2026-06-03 hardening notes

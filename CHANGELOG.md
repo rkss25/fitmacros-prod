@@ -1,3 +1,13 @@
+## M-PWA-04B — Offline Fallback Centered Retry Alignment
+
+- Refined the static `public/offline.html` fallback after live iOS installed-PWA QA showed it looked too large and too close to the top of the screen.
+- Kept the in-app offline state on the single shared toast master while aligning the pre-React static fallback with the same compact product direction.
+- Centered the fallback with `100dvh` and safe-area-aware padding so it respects installed mobile PWA viewport edges.
+- Made the Retry button perform a real connection check, show status feedback while still offline, and reopen fitmacros on Today once the app origin is reachable again.
+- Hardened `npm run pwa:validate` so the offline fallback keeps the no-queued-writes copy, dynamic viewport centering, safe-area padding, and functional retry flow.
+- Scope was limited to the static offline fallback, PWA validation, docs, and changelog; no React notification family, service-worker caching expansion, offline writes, Firebase rules/data contract, package files, food logging, macro math, simulator, billing, ads, analytics, onboarding, profile, nav behavior, bottom-nav behavior, or toast visual design was changed.
+
+
 ## M-PWA-04 — Offline UX v1, Read-Only Clarity, No Queued Writes
 
 - Clarified the v1 offline product contract: fitmacros can reopen cached shell/offline fallback surfaces, but live food logging and account data require a connection.
