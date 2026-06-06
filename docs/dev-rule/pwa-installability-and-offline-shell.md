@@ -183,6 +183,13 @@ Keep future fixes in the shared viewport/safe-area layer. Do not add per-screen 
 
 Runtime recovery must remain calm after the app has reached the stable boot milestone (`data-app-ready="true"`). Global `error` and `unhandledrejection` handlers may report background failures, but they must not replace the running app with App Recovery or auto-reload for update-like background/preload failures. Startup import failures and render-boundary failures remain the places where blocking recovery/update handling is allowed.
 
+
+### 2026-06-05 follow-up: PWA update toast presentation alignment
+
+M-PWA-03D keeps deployed-update feedback inside the one shared toast system. The update notice uses the shared warning/system attention format (`!`) and the shared toast action order: neutral `Dismiss` first, positive `Reload` last. Offline and update PWA notifications use centralized `feedbackToastPresets` from the UI feedback helper so call sites do not assemble their own variant/copy/action defaults.
+
+See `docs/dev-rule/mobile-pwa-update-toast-presentation-alignment.md` for the implementation record and QA console command.
+
 ## 2026-06-04 shared authenticated chrome refinement
 
 The bottom navigation mask is a shared authenticated app-shell behavior, not a PWA-only workaround.
@@ -203,3 +210,8 @@ Layout contract:
 Simulator analysis must use the same approved shared expandable analysis surface as Insights. Do not replace simulator guidance with screen-specific free-floating cards unless the shared analysis component is intentionally changed for every guidance surface.
 
 The Profile Onboarding reference section should remain visible even if the initial onboarding Firestore snapshot is unavailable. Missing onboarding snapshot data is a data/write-read condition and should not silently remove the user-facing reference area.
+
+## M-PWA-03E toast master and iOS icon polish
+
+M-PWA-03E consolidates toast copy/default behavior into the single `feedbackToastMaster` source and removes the transparent padding from the Apple touch icon so iOS installed PWA icons do not show a light border. See `docs/dev-rule/mobile-pwa-toast-master-and-ios-icon-polish.md`.
+

@@ -61,18 +61,6 @@ export default function ToastNotice({
         <span className={styles.message}>{message}</span>
         {(hasAction || shouldShowDismiss) ? (
           <span className={styles.actions}>
-            {hasAction ? (
-              <button
-                type="button"
-                className={styles.actionButton}
-                aria-label={actionAriaLabel || actionLabel}
-                onClick={() => {
-                  onAction?.();
-                }}
-              >
-                {actionLabel}
-              </button>
-            ) : null}
             {shouldShowDismiss ? (
               <button
                 type="button"
@@ -83,6 +71,18 @@ export default function ToastNotice({
                 }}
               >
                 Dismiss
+              </button>
+            ) : null}
+            {hasAction ? (
+              <button
+                type="button"
+                className={styles.actionButton}
+                aria-label={actionAriaLabel || actionLabel}
+                onClick={() => {
+                  onAction?.();
+                }}
+              >
+                {actionLabel}
               </button>
             ) : null}
           </span>

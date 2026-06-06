@@ -1,3 +1,22 @@
+## M-PWA-03E — Toast Master Consolidation and iOS Icon Polish
+
+- Consolidated the toast copy/configuration source into `feedbackToastMaster` so app code no longer imports separate `feedbackMessages` or `feedbackToastPresets` exports.
+- Preserved the approved toast messages while allowing system notices such as offline and update available to use the full master entry for variant, persistence, dismissibility, and action defaults.
+- Migrated existing `feedbackMessages` call sites to `feedbackToastMaster.<key>.message` to avoid maintaining two public toast catalogs.
+- Regenerated `public/icons/apple-touch-icon.png` as an opaque full-bleed iOS home-screen icon so iOS does not render the previous transparent padding as a light border/halo.
+- Hardened `scripts/validate-pwa-assets.mjs` so the Apple touch icon must remain opaque.
+- Scope was limited to shared toast master consolidation, Apple install icon polish, validation, docs, and changelog; no service-worker behavior, package files, Firebase, logging logic, macro math, simulator, billing, ads, analytics, onboarding, profile, nav behavior, bottom-nav behavior, or toast visual redesign was changed.
+
+
+## M-PWA-03D — Update Toast Presentation Alignment
+
+- Aligned the PWA update toast with the approved shared warning/system notice format so `A newer version is available.` now uses the compact warning `!` badge instead of the neutral info icon.
+- Updated the shared `ToastNotice` action order so neutral/dismissive actions render before positive actions; the update toast now reads `Dismiss` then `Reload`.
+- Added centralized `feedbackToastPresets` for system/PWA notices so offline and update toast variant/copy/action defaults are defined in the UI feedback helper instead of being assembled per notification call site.
+- Updated targeted toast and network-status tests to lock in the warning variant, persistent action contract, and dismiss-before-positive ordering.
+- Scope was limited to shared toast presentation/configuration, system PWA update routing, tests, docs, and changelog; no service-worker activation behavior, package files, Firebase, logging logic, macro math, simulator, billing, ads, analytics, onboarding, profile, or nav behavior was changed.
+
+
 ## M-PWA-03C — iOS Installed PWA App-Height Launch Correction
 
 - Followed up on the M-PWA-03B live-device result after screenshots confirmed the bottom nav still opened too high on iOS installed PWA until the user dragged/scrolls the viewport.

@@ -10,7 +10,7 @@ import {
   useResolveFeedbackAction,
   useShowFeedbackLoaderAction,
 } from '../../stores/uiStore.selectors';
-import { feedbackMessages } from '../../stores/uiStore.helpers';
+import { feedbackToastMaster } from '../../stores/uiStore.helpers';
 import { trackEvent } from '../../lib/observability/analytics';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
 
@@ -55,7 +55,7 @@ export default function PremiumPlansScreen() {
       setActionBusy(false);
       resolveFeedback({
         variant: 'error',
-        message: feedbackMessages.checkoutFailed,
+        message: feedbackToastMaster.checkoutFailed.message,
       });
       return;
     }
@@ -78,7 +78,7 @@ export default function PremiumPlansScreen() {
       setActionBusy(false);
       resolveFeedback({
         variant: 'error',
-        message: feedbackMessages.subscriptionSettingsFailed,
+        message: feedbackToastMaster.subscriptionSettingsFailed.message,
       });
       return;
     }

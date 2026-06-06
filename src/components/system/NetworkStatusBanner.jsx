@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import useNetworkStatus from '../../lib/hooks/useNetworkStatus';
 import usePwaUpdateAvailable from '../../lib/hooks/usePwaUpdateAvailable';
 import { useUiStore } from '../../stores/uiStore';
-import { feedbackMessages } from '../../stores/uiStore.helpers';
+import { feedbackToastMaster } from '../../stores/uiStore.helpers';
 
 export default function NetworkStatusBanner() {
   const { offline } = useNetworkStatus();
@@ -20,10 +20,7 @@ export default function NetworkStatusBanner() {
     if (offlineDismissed) return;
 
     showFeedbackToast({
-      variant: 'warning',
-      message: feedbackMessages.offline,
-      persistent: true,
-      dismissible: true,
+      ...feedbackToastMaster.offline,
       onDismiss: () => setOfflineDismissed(true),
     });
   }, [offline, offlineDismissed, showFeedbackToast]);
@@ -33,12 +30,7 @@ export default function NetworkStatusBanner() {
 
     pwaUpdateShownRef.current = true;
     showFeedbackToast({
-      variant: 'info',
-      message: feedbackMessages.updateAvailable,
-      persistent: true,
-      dismissible: true,
-      actionLabel: 'Reload',
-      actionAriaLabel: 'Reload fitmacros to use the latest version',
+      ...feedbackToastMaster.updateAvailable,
       onAction: applyPwaUpdate,
     });
   }, [applyPwaUpdate, pwaUpdateAvailable, showFeedbackToast]);

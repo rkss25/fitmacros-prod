@@ -53,7 +53,10 @@ describe('NetworkStatusBanner', () => {
     await waitFor(() => {
       const toast = useUiStore.getState().feedback.toast;
       expect(toast.open).toBe(true);
+      expect(toast.variant).toBe('warning');
       expect(toast.message).toBe('A newer version is available.');
+      expect(toast.persistent).toBe(true);
+      expect(toast.dismissible).toBe(true);
       expect(toast.actionLabel).toBe('Reload');
       expect(toast.onAction).toBe(applyUpdate);
     });

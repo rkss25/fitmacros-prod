@@ -99,4 +99,31 @@ describe('ToastNotice', () => {
     expect(onDismiss).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('keeps dismiss before the positive action for persistent action toasts', () => {
+    const onAction = vi.fn();
+    const onClose = vi.fn();
+
+    render(
+      <ToastNotice
+        open
+        variant="warning"
+        message="A newer version is available."
+        persistent
+        dismissible
+        actionLabel="Reload"
+        actionAriaLabel="Reload fitmacros to use the latest version"
+        onAction={onAction}
+        onClose={onClose}
+      />
+    );
+
+    const buttons = screen.getAllByRole('button').map((button) => button.textContent);
+    expect(buttons).toEqual(['Dismiss', 'Reload']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reload fitmacros to use the latest version' }));
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
 });

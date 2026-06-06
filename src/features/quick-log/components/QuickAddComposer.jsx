@@ -5,7 +5,7 @@ import MealComposerForm from '../../../components/ui/MealComposerForm';
 import ComposerActionBar from '../../../components/ui/ComposerActionBar';
 import { ENTRY_SOURCE_TYPES } from '../../../domain/dailyLogs';
 import { featureKeys } from '../../../domain/features';
-import { feedbackMessages } from '../../../stores/uiStore.helpers';
+import { feedbackToastMaster } from '../../../stores/uiStore.helpers';
 import { getTodayKey } from '../../../lib/utils/date';
 import { hasRequiredMealComposerDetails } from '../../../lib/forms/mealComposerValidation';
 import {
@@ -130,7 +130,7 @@ export default function QuickAddComposer({
 
   function validateForm() {
     if (!hasRequiredMealComposerDetails(form)) {
-      return feedbackMessages.mealDetailsRequired;
+      return feedbackToastMaster.mealDetailsRequired.message;
     }
 
     return '';
@@ -184,7 +184,7 @@ export default function QuickAddComposer({
       setSubmitState('idle');
       resolveFeedback?.({
         variant: 'info',
-        message: feedbackMessages.upgradeToSaveTemplates,
+        message: feedbackToastMaster.upgradeToSaveTemplates.message,
       });
       return;
     }
@@ -196,7 +196,7 @@ export default function QuickAddComposer({
         setSubmitState('idle');
         resolveFeedback?.({
           variant: 'error',
-          message: feedbackMessages.templateSaveFailed,
+          message: feedbackToastMaster.templateSaveFailed.message,
         });
         return;
       }
@@ -215,7 +215,7 @@ export default function QuickAddComposer({
         setSubmitState('idle');
         resolveFeedback?.({
           variant: 'error',
-          message: feedbackMessages.mealSaveFailed,
+          message: feedbackToastMaster.mealSaveFailed.message,
         });
         return;
       }
@@ -224,7 +224,7 @@ export default function QuickAddComposer({
       window.setTimeout(() => {
         resolveFeedback?.({
           variant: 'success',
-          message: feedbackMessages.mealSavedAndLogged,
+          message: feedbackToastMaster.mealSavedAndLogged.message,
         });
         onClose?.();
       }, 340);
@@ -249,7 +249,7 @@ export default function QuickAddComposer({
       setSubmitState('idle');
       resolveFeedback?.({
         variant: 'error',
-        message: feedbackMessages.mealSaveFailed,
+        message: feedbackToastMaster.mealSaveFailed.message,
       });
       return;
     }
@@ -258,7 +258,7 @@ export default function QuickAddComposer({
     window.setTimeout(() => {
       resolveFeedback?.({
         variant: 'success',
-        message: feedbackMessages.mealSaved,
+        message: feedbackToastMaster.mealSaved.message,
       });
       onClose?.();
     }, 340);

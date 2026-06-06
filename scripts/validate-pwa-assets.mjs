@@ -50,6 +50,17 @@ async function assertPngDimensions(relativePath, expectedWidth, expectedHeight) 
   );
 }
 
+async function assertPngHasNoAlpha(relativePath) {
+  const fullPath = path.join(repoRoot, relativePath);
+  const file = await fs.readFile(fullPath);
+  const colorType = file[25];
+
+  assert(
+    colorType !== 4 && colorType !== 6,
+    `${relativePath} must be opaque with no alpha channel so iOS does not render a light icon border.`
+  );
+}
+
 function assertHexColor(value, fieldName) {
   assert(/^#[0-9a-f]{6}$/i.test(value), `Manifest ${fieldName} must be a 6-digit hex color.`);
 }
@@ -149,6 +160,7 @@ for (const icon of requiredManifestIcons) {
 
 assert(await fileExists('public/icons/apple-touch-icon.png'), 'Apple touch icon must exist.');
 await assertPngDimensions('public/icons/apple-touch-icon.png', 180, 180);
+await assertPngHasNoAlpha('public/icons/apple-touch-icon.png');
 
 assert(Array.isArray(manifest.shortcuts) && manifest.shortcuts.length >= 3, 'Manifest must include core route shortcuts.');
 assertShortcut(

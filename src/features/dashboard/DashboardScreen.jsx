@@ -25,7 +25,7 @@ import {
   useResolveFeedbackAction,
   useShowFeedbackToastAction,
 } from '../../stores/uiStore.selectors';
-import { feedbackMessages } from '../../stores/uiStore.helpers';
+import { feedbackToastMaster } from '../../stores/uiStore.helpers';
 import { getTodayKey } from '../../lib/utils/date';
 import {
   buildDashboardMealCategoryGroups,
@@ -135,9 +135,9 @@ export default function DashboardScreen() {
       variant: updated ? 'success' : 'error',
       message: updated
         ? nextFavorite
-          ? feedbackMessages.favoriteAdded
-          : feedbackMessages.favoriteRemoved
-        : feedbackMessages.favoriteUpdateFailed,
+          ? feedbackToastMaster.favoriteAdded.message
+          : feedbackToastMaster.favoriteRemoved.message
+        : feedbackToastMaster.favoriteUpdateFailed.message,
     });
   }
 

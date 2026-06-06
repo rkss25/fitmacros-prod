@@ -9,7 +9,7 @@ import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
 import { ENTRY_SOURCE_TYPES } from '../../domain/dailyLogs';
-import { feedbackMessages } from '../../stores/uiStore.helpers';
+import { feedbackToastMaster } from '../../stores/uiStore.helpers';
 import { buildTemplateMutationInput } from '../../domain/templates';
 import { hasRequiredMealComposerDetails } from '../../lib/forms/mealComposerValidation';
 import { featureKeys } from '../../domain/features';
@@ -304,7 +304,7 @@ export default function FoodLibraryScreen() {
     }
 
     if (!hasRequiredMealComposerDetails(form)) {
-      showError(feedbackMessages.mealDetailsRequired);
+      showError(feedbackToastMaster.mealDetailsRequired.message);
       return;
     }
 
@@ -334,7 +334,7 @@ export default function FoodLibraryScreen() {
         variant: 'error',
         message:
           selectTemplateError() ||
-          feedbackMessages.templateSaveFailed,
+          feedbackToastMaster.templateSaveFailed.message,
       });
       return;
     }
@@ -354,7 +354,7 @@ export default function FoodLibraryScreen() {
         setBuilderSubmitState('idle');
         resolveFeedback({
           variant: 'error',
-          message: feedbackMessages.mealLogFailed,
+          message: feedbackToastMaster.mealLogFailed.message,
         });
         return;
       }
@@ -400,7 +400,7 @@ export default function FoodLibraryScreen() {
       finishMenuAction({
         state: 'success',
         variant: 'success',
-        message: feedbackMessages.foodLogged,
+        message: feedbackToastMaster.foodLogged.message,
       });
       return;
     }
@@ -408,7 +408,7 @@ export default function FoodLibraryScreen() {
     finishMenuAction({
       state: 'error',
       variant: 'error',
-      message: feedbackMessages.mealLogFailed,
+      message: feedbackToastMaster.mealLogFailed.message,
     });
   }
 
@@ -443,7 +443,7 @@ export default function FoodLibraryScreen() {
     if (!updated) {
       const message =
         selectTemplateError() ||
-        feedbackMessages.favoriteUpdateFailed;
+        feedbackToastMaster.favoriteUpdateFailed.message;
 
       if (animateMenu) {
         finishMenuAction({
@@ -462,7 +462,7 @@ export default function FoodLibraryScreen() {
       finishMenuAction({
         state: 'success',
         variant: 'success',
-        message: nextFavorite ? feedbackMessages.favoriteAdded : feedbackMessages.favoriteRemoved,
+        message: nextFavorite ? feedbackToastMaster.favoriteAdded.message : feedbackToastMaster.favoriteRemoved.message,
         delay: 260,
       });
       return;
@@ -470,7 +470,7 @@ export default function FoodLibraryScreen() {
 
     resolveFeedback({
       variant: 'success',
-      message: nextFavorite ? feedbackMessages.favoriteAdded : feedbackMessages.favoriteRemoved,
+      message: nextFavorite ? feedbackToastMaster.favoriteAdded.message : feedbackToastMaster.favoriteRemoved.message,
     });
   }
 
@@ -514,7 +514,7 @@ export default function FoodLibraryScreen() {
         variant: 'error',
         message:
           selectTemplateError() ||
-          feedbackMessages.templateDeleteFailed,
+          feedbackToastMaster.templateDeleteFailed.message,
         afterReset: deleteAction.fail,
       });
       return;
@@ -529,7 +529,7 @@ export default function FoodLibraryScreen() {
       resetMenuActionState();
       resolveFeedback({
         variant: 'success',
-        message: feedbackMessages.templateDeleted,
+        message: feedbackToastMaster.templateDeleted.message,
       });
     });
   }
@@ -580,7 +580,7 @@ export default function FoodLibraryScreen() {
         variant: 'error',
         message:
           selectTemplateError() ||
-          feedbackMessages.recurringSetupSaveFailed,
+          feedbackToastMaster.recurringSetupSaveFailed.message,
       });
       return;
     }
@@ -591,8 +591,8 @@ export default function FoodLibraryScreen() {
       resolveFeedback({
         variant: 'success',
         message: recurringLog.enabled
-          ? feedbackMessages.recurringSetupSaved
-          : feedbackMessages.recurringSetupDisabled,
+          ? feedbackToastMaster.recurringSetupSaved.message
+          : feedbackToastMaster.recurringSetupDisabled.message,
       });
     }, 340);
   }

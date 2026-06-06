@@ -18,7 +18,7 @@ import {
   useResolveFeedbackAction,
   useShowFeedbackToastAction,
 } from '../../stores/uiStore.selectors';
-import { feedbackMessages } from '../../stores/uiStore.helpers';
+import { feedbackToastMaster } from '../../stores/uiStore.helpers';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import {
   buildInfoForm,
@@ -390,7 +390,7 @@ export default function OnboardingFlowScreen() {
     } catch (error) {
       showFeedbackToast({
         variant: 'error',
-        message: error?.message || feedbackMessages.onboardingSaveFailed,
+        message: error?.message || feedbackToastMaster.onboardingSaveFailed.message,
       });
       return false;
     } finally {
@@ -436,11 +436,11 @@ export default function OnboardingFlowScreen() {
         window.localStorage.removeItem(buildStorageKey(user?.uid));
       }
 
-      resolveFeedback({ variant: 'success', message: feedbackMessages.onboardingReady });
+      resolveFeedback({ variant: 'success', message: feedbackToastMaster.onboardingReady.message });
     } catch (error) {
       resolveFeedback({
         variant: 'error',
-        message: error?.message || feedbackMessages.onboardingFinishFailed,
+        message: error?.message || feedbackToastMaster.onboardingFinishFailed.message,
       });
       setEnteringApp(false);
     }

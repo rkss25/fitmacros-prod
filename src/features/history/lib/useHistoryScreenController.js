@@ -20,7 +20,7 @@ import {
   getHistoryRecommendedCalories,
   normalizeHistoryAdjustmentDraft,
 } from './historyViewModel';
-import { feedbackMessages } from '../../../stores/uiStore.helpers';
+import { feedbackToastMaster } from '../../../stores/uiStore.helpers';
 import {
   HISTORY_EXPANDED_DAY_STORAGE_KEY,
   HISTORY_MORE_RANGE_OPTIONS,
@@ -598,7 +598,7 @@ export function useHistoryScreenController({
     if (adjustmentEditorEntriesLoading) {
       resolveFeedback({
         variant: 'error',
-        message: feedbackMessages.adjustmentLoading,
+        message: feedbackToastMaster.adjustmentLoading.message,
       });
       return;
     }
@@ -623,7 +623,7 @@ export function useHistoryScreenController({
           setAdjustmentSubmitState('idle');
           resolveFeedback({
             variant: 'success',
-            message: feedbackMessages.adjustmentSaved,
+            message: feedbackToastMaster.adjustmentSaved.message,
           });
         }, 340);
         return;
@@ -632,7 +632,7 @@ export function useHistoryScreenController({
       setAdjustmentSubmitState('idle');
       resolveFeedback({
         variant: 'error',
-        message: feedbackMessages.saveFailed,
+        message: feedbackToastMaster.saveFailed.message,
       });
     } finally {
       setAdjustmentSubmitting(false);
@@ -661,7 +661,7 @@ export function useHistoryScreenController({
       adjustmentDeleteAction.succeed(() => {
         resolveFeedback({
           variant: 'success',
-          message: feedbackMessages.adjustmentDeleted,
+          message: feedbackToastMaster.adjustmentDeleted.message,
         });
       });
       return;
@@ -670,7 +670,7 @@ export function useHistoryScreenController({
     adjustmentDeleteAction.fail();
     resolveFeedback({
       variant: 'error',
-      message: feedbackMessages.adjustmentDeleteFailed,
+      message: feedbackToastMaster.adjustmentDeleteFailed.message,
     });
   }
 
@@ -690,7 +690,7 @@ export function useHistoryScreenController({
       mealDeleteAction.succeed(() => {
         resolveFeedback({
           variant: 'success',
-          message: feedbackMessages.entryDeleted,
+          message: feedbackToastMaster.entryDeleted.message,
         });
       });
       return;
@@ -699,7 +699,7 @@ export function useHistoryScreenController({
     mealDeleteAction.fail();
     resolveFeedback({
       variant: 'error',
-      message: feedbackMessages.entryDeleteFailed,
+      message: feedbackToastMaster.entryDeleteFailed.message,
     });
   }
 

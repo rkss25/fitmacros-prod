@@ -24,7 +24,7 @@ import {
   useShowFeedbackLoaderAction,
   useShowFeedbackToastAction,
 } from '../../stores/uiStore.selectors';
-import { feedbackMessages } from '../../stores/uiStore.helpers';
+import { feedbackToastMaster } from '../../stores/uiStore.helpers';
 import { useUiStore } from '../../stores/uiStore';
 
 import ProfileInformationSection from './components/ProfileInformationSection';
@@ -372,7 +372,7 @@ export default function ProfileScreen({ mode = 'update' }) {
       setProfilePhotoSrc(previousPhotoSrc || '');
       showFeedbackToast({
         variant: 'error',
-        message: feedbackMessages.profilePhotoSaveFailed,
+        message: feedbackToastMaster.profilePhotoSaveFailed.message,
       });
     } finally {
       setProfilePhotoUploading(false);
@@ -411,7 +411,7 @@ export default function ProfileScreen({ mode = 'update' }) {
       setProfilePhotoSrc(previousPhotoSrc || '');
       showFeedbackToast({
         variant: 'error',
-        message: feedbackMessages.profilePhotoSaveFailed,
+        message: feedbackToastMaster.profilePhotoSaveFailed.message,
       });
     } finally {
       setProfilePhotoUploading(false);
@@ -446,7 +446,7 @@ export default function ProfileScreen({ mode = 'update' }) {
       setProfilePhotoSrc(previousPhotoSrc || '');
       showFeedbackToast({
         variant: 'error',
-        message: feedbackMessages.profilePhotoRemoveFailed,
+        message: feedbackToastMaster.profilePhotoRemoveFailed.message,
       });
     } finally {
       setProfilePhotoUploading(false);
@@ -481,7 +481,7 @@ export default function ProfileScreen({ mode = 'update' }) {
       if (!savedProfileResult) {
         resolveFeedback({
           variant: 'error',
-          message: feedbackMessages.profileSaveFailed,
+          message: feedbackToastMaster.profileSaveFailed.message,
         });
         return;
       }
@@ -496,7 +496,7 @@ export default function ProfileScreen({ mode = 'update' }) {
       if (!savedTargetResult) {
         resolveFeedback({
           variant: 'error',
-          message: feedbackMessages.targetSaveFailed,
+          message: feedbackToastMaster.targetSaveFailed.message,
         });
         return;
       }
@@ -505,7 +505,7 @@ export default function ProfileScreen({ mode = 'update' }) {
     setEditing(false);
     resolveFeedback({
       variant: 'success',
-      message: feedbackMessages.profileSaved,
+      message: feedbackToastMaster.profileSaved.message,
     });
   }
 
@@ -530,7 +530,7 @@ export default function ProfileScreen({ mode = 'update' }) {
     if (!savedProfileResult) {
       resolveFeedback({
         variant: 'error',
-        message: feedbackMessages.profileSaveFailed,
+        message: feedbackToastMaster.profileSaveFailed.message,
       });
       return;
     }
@@ -543,7 +543,7 @@ export default function ProfileScreen({ mode = 'update' }) {
     if (!savedTarget) {
       resolveFeedback({
         variant: 'error',
-        message: feedbackMessages.targetSaveFailed,
+        message: feedbackToastMaster.targetSaveFailed.message,
       });
       return;
     }
@@ -553,14 +553,14 @@ export default function ProfileScreen({ mode = 'update' }) {
     if (!completed) {
       resolveFeedback({
         variant: 'error',
-        message: feedbackMessages.onboardingFinishFailed,
+        message: feedbackToastMaster.onboardingFinishFailed.message,
       });
       return;
     }
 
     resolveFeedback({
       variant: 'success',
-      message: feedbackMessages.profileReady,
+      message: feedbackToastMaster.profileReady.message,
     });
   }
 
@@ -613,7 +613,7 @@ export default function ProfileScreen({ mode = 'update' }) {
       if (!savedProfileResult) {
         resolveFeedback({
           variant: 'error',
-          message: feedbackMessages.profileSaveFailed,
+          message: feedbackToastMaster.profileSaveFailed.message,
         });
         return;
       }
@@ -628,7 +628,7 @@ export default function ProfileScreen({ mode = 'update' }) {
       if (!savedTargetResult) {
         resolveFeedback({
           variant: 'error',
-          message: feedbackMessages.targetSaveFailed,
+          message: feedbackToastMaster.targetSaveFailed.message,
         });
         return;
       }
@@ -637,7 +637,7 @@ export default function ProfileScreen({ mode = 'update' }) {
     setActiveComposer('');
     resolveFeedback({
       variant: 'success',
-      message: feedbackMessages.profileSaved,
+      message: feedbackToastMaster.profileSaved.message,
     });
   }
 

@@ -51,7 +51,7 @@ import {
   useTemplatesLoading,
 } from '../../stores/templateStore.selectors';
 import { useResolveFeedbackAction } from '../../stores/uiStore.selectors';
-import { feedbackMessages } from '../../stores/uiStore.helpers';
+import { feedbackToastMaster } from '../../stores/uiStore.helpers';
 import { getTodayKey } from '../../lib/utils/date';
 
 const QUICK_LOG_HISTORY_LIMIT = 14;
@@ -303,14 +303,14 @@ export default function QuickLogScreen() {
     if (!updated) {
       resolveFeedback({
         variant: 'error',
-        message: feedbackMessages.favoriteUpdateFailed,
+        message: feedbackToastMaster.favoriteUpdateFailed.message,
       });
       return;
     }
 
     resolveFeedback({
       variant: 'success',
-      message: nextFavorite ? feedbackMessages.favoriteAdded : feedbackMessages.favoriteRemoved,
+      message: nextFavorite ? feedbackToastMaster.favoriteAdded.message : feedbackToastMaster.favoriteRemoved.message,
     });
   }
 
@@ -335,7 +335,7 @@ export default function QuickLogScreen() {
       setInlineLogActionState('idle');
       resolveFeedback({
         variant: 'error',
-        message: feedbackMessages.logFailed,
+        message: feedbackToastMaster.logFailed.message,
       });
       return;
     }
@@ -346,7 +346,7 @@ export default function QuickLogScreen() {
       setInlineLogActionState('idle');
       resolveFeedback({
         variant: 'success',
-        message: feedbackMessages.foodLogged,
+        message: feedbackToastMaster.foodLogged.message,
       });
     }, 320);
   }
@@ -376,7 +376,7 @@ export default function QuickLogScreen() {
       setInlineLogActionState('idle');
       resolveFeedback({
         variant: 'error',
-        message: feedbackMessages.logFailed,
+        message: feedbackToastMaster.logFailed.message,
       });
       return;
     }
@@ -387,7 +387,7 @@ export default function QuickLogScreen() {
       setInlineLogActionState('idle');
       resolveFeedback({
         variant: 'success',
-        message: feedbackMessages.foodLogged,
+        message: feedbackToastMaster.foodLogged.message,
       });
     }, 320);
   }

@@ -2,85 +2,99 @@ import { safeReadStoredValue, safeWriteStoredValue } from '../lib/runtime/storag
 import { isValidAccent, isValidTheme } from '../lib/runtime/stateValidation';
 
 
-export const feedbackMessages = Object.freeze({
-  mealDetailsRequired: 'Complete the required meal details.',
-  mealDetailsInvalid: 'Check the meal details.',
-  foodLogged: 'Food logged.',
-  mealSaved: 'Meal saved.',
-  mealSavedAndLogged: 'Meal saved and logged.',
-  mealSaveFailed: 'Couldn’t save meal.',
-  mealLogFailed: 'Couldn’t log meal.',
-  templateSaved: 'Template saved.',
-  templateUpdated: 'Template updated.',
-  templateDeleted: 'Template deleted.',
-  templateSavedAndLogged: 'Template saved and logged.',
-  templateSaveFailed: 'Couldn’t save template.',
-  templateDeleteFailed: 'Couldn’t delete template.',
-  favoriteAdded: 'Added to favorites.',
-  favoriteRemoved: 'Removed from favorites.',
-  favoriteUpdateFailed: 'Couldn’t update favorite.',
-  recurringSetupSaved: 'Auto-log updated.',
-  recurringSetupDisabled: 'Auto-log disabled.',
-  recurringSetupSaveFailed: 'Couldn’t save auto-log setup.',
-  connectionUnstable: 'The connection is unstable.',
-  offline: 'You are offline.',
-  updateAvailable: 'A newer version is available.',
-  deleteFailed: 'Delete failed.',
-  logFailed: 'Log failed.',
-  saveFailed: 'Save failed.',
-  actionFailed: 'Action failed.',
-  unexpectedError: 'Something went wrong.',
-  done: 'Done.',
-  upgradeToSaveTemplates: 'Upgrade to save templates.',
-  checkoutFailed: 'Couldn’t open checkout.',
-  subscriptionSettingsFailed: 'Couldn’t open subscription settings.',
-  profilePhotoSaveFailed: 'Couldn’t save profile photo.',
-  profilePhotoRemoveFailed: 'Couldn’t remove profile photo.',
-  profileSaveFailed: 'Couldn’t save profile.',
-  profileAlreadyUpdated: 'Profile already up to date.',
-  profileReady: 'Profile setup complete.',
-  profileSaved: 'Profile saved.',
-  targetSaveFailed: 'Couldn’t save daily targets.',
-  onboardingSaveFailed: 'Couldn’t save onboarding.',
-  onboardingFinishFailed: 'Couldn’t finish onboarding.',
-  onboardingReady: 'Your starting system is ready.',
-  adjustmentLoading: 'Still loading this day.',
-  adjustmentSaved: 'Adjustment saved.',
-  adjustmentDeleted: 'Adjustment deleted.',
-  adjustmentDeleteFailed: 'Couldn’t delete adjustment.',
-  entryDeleted: 'Entry deleted.',
-  entryDeleteFailed: 'Couldn’t delete entry.',
+function createFeedbackToastMasterEntry(message, options = {}) {
+  return Object.freeze({
+    variant: 'info',
+    message,
+    duration: 2200,
+    dismissible: false,
+    persistent: false,
+    actionLabel: '',
+    actionAriaLabel: '',
+    ...options,
+  });
+}
+
+export const feedbackToastMaster = Object.freeze({
+  mealDetailsRequired: createFeedbackToastMasterEntry('Complete the required meal details.', { variant: 'error' }),
+  mealDetailsInvalid: createFeedbackToastMasterEntry('Check the meal details.', { variant: 'error' }),
+  foodLogged: createFeedbackToastMasterEntry('Food logged.', { variant: 'success' }),
+  mealSaved: createFeedbackToastMasterEntry('Meal saved.', { variant: 'success' }),
+  mealSavedAndLogged: createFeedbackToastMasterEntry('Meal saved and logged.', { variant: 'success' }),
+  mealSaveFailed: createFeedbackToastMasterEntry('Couldn’t save meal.', { variant: 'error' }),
+  mealLogFailed: createFeedbackToastMasterEntry('Couldn’t log meal.', { variant: 'error' }),
+  templateSaved: createFeedbackToastMasterEntry('Template saved.', { variant: 'success' }),
+  templateUpdated: createFeedbackToastMasterEntry('Template updated.', { variant: 'success' }),
+  templateDeleted: createFeedbackToastMasterEntry('Template deleted.', { variant: 'success' }),
+  templateSavedAndLogged: createFeedbackToastMasterEntry('Template saved and logged.', { variant: 'success' }),
+  templateSaveFailed: createFeedbackToastMasterEntry('Couldn’t save template.', { variant: 'error' }),
+  templateDeleteFailed: createFeedbackToastMasterEntry('Couldn’t delete template.', { variant: 'error' }),
+  favoriteAdded: createFeedbackToastMasterEntry('Added to favorites.', { variant: 'success' }),
+  favoriteRemoved: createFeedbackToastMasterEntry('Removed from favorites.', { variant: 'success' }),
+  favoriteUpdateFailed: createFeedbackToastMasterEntry('Couldn’t update favorite.', { variant: 'error' }),
+  recurringSetupSaved: createFeedbackToastMasterEntry('Auto-log updated.', { variant: 'success' }),
+  recurringSetupDisabled: createFeedbackToastMasterEntry('Auto-log disabled.', { variant: 'success' }),
+  recurringSetupSaveFailed: createFeedbackToastMasterEntry('Couldn’t save auto-log setup.', { variant: 'error' }),
+  connectionUnstable: createFeedbackToastMasterEntry('The connection is unstable.', { variant: 'warning' }),
+  offline: createFeedbackToastMasterEntry('You are offline.', { variant: 'warning', persistent: true, dismissible: true }),
+  updateAvailable: createFeedbackToastMasterEntry('A newer version is available.', { variant: 'warning', persistent: true, dismissible: true, actionLabel: 'Reload', actionAriaLabel: 'Reload fitmacros to use the latest version' }),
+  deleteFailed: createFeedbackToastMasterEntry('Delete failed.', { variant: 'error' }),
+  logFailed: createFeedbackToastMasterEntry('Log failed.', { variant: 'error' }),
+  saveFailed: createFeedbackToastMasterEntry('Save failed.', { variant: 'error' }),
+  actionFailed: createFeedbackToastMasterEntry('Action failed.', { variant: 'error' }),
+  unexpectedError: createFeedbackToastMasterEntry('Something went wrong.', { variant: 'error' }),
+  done: createFeedbackToastMasterEntry('Done.', { variant: 'success' }),
+  upgradeToSaveTemplates: createFeedbackToastMasterEntry('Upgrade to save templates.', { variant: 'info' }),
+  checkoutFailed: createFeedbackToastMasterEntry('Couldn’t open checkout.', { variant: 'error' }),
+  subscriptionSettingsFailed: createFeedbackToastMasterEntry('Couldn’t open subscription settings.', { variant: 'error' }),
+  profilePhotoSaveFailed: createFeedbackToastMasterEntry('Couldn’t save profile photo.', { variant: 'error' }),
+  profilePhotoRemoveFailed: createFeedbackToastMasterEntry('Couldn’t remove profile photo.', { variant: 'error' }),
+  profileSaveFailed: createFeedbackToastMasterEntry('Couldn’t save profile.', { variant: 'error' }),
+  profileAlreadyUpdated: createFeedbackToastMasterEntry('Profile already up to date.'),
+  profileReady: createFeedbackToastMasterEntry('Profile setup complete.', { variant: 'success' }),
+  profileSaved: createFeedbackToastMasterEntry('Profile saved.', { variant: 'success' }),
+  targetSaveFailed: createFeedbackToastMasterEntry('Couldn’t save daily targets.', { variant: 'error' }),
+  onboardingSaveFailed: createFeedbackToastMasterEntry('Couldn’t save onboarding.', { variant: 'error' }),
+  onboardingFinishFailed: createFeedbackToastMasterEntry('Couldn’t finish onboarding.', { variant: 'error' }),
+  onboardingReady: createFeedbackToastMasterEntry('Your starting system is ready.', { variant: 'success' }),
+  adjustmentLoading: createFeedbackToastMasterEntry('Still loading this day.', { variant: 'warning' }),
+  adjustmentSaved: createFeedbackToastMasterEntry('Adjustment saved.', { variant: 'success' }),
+  adjustmentDeleted: createFeedbackToastMasterEntry('Adjustment deleted.', { variant: 'success' }),
+  adjustmentDeleteFailed: createFeedbackToastMasterEntry('Couldn’t delete adjustment.', { variant: 'error' }),
+  entryDeleted: createFeedbackToastMasterEntry('Entry deleted.', { variant: 'success' }),
+  entryDeleteFailed: createFeedbackToastMasterEntry('Couldn’t delete entry.', { variant: 'error' }),
 });
 
+
 const FEEDBACK_MESSAGE_ALIASES = new Map([
-  ['complete the meal name, calories, protein, carbs, and fats before saving this template.', feedbackMessages.mealDetailsRequired],
-  ['unable to save this template right now. please try again.', feedbackMessages.templateSaveFailed],
-  ['unable to remove this template right now. please try again.', feedbackMessages.templateDeleteFailed],
-  ['unable to update this favorite right now. please try again.', feedbackMessages.favoriteUpdateFailed],
-  ['unable to save recurring setup right now. please try again.', feedbackMessages.recurringSetupSaveFailed],
-  ['connection is unstable. we’ll keep trying.', feedbackMessages.connectionUnstable],
-  ['connection is unstable. we will keep trying.', feedbackMessages.connectionUnstable],
-  ['the connection is unstable.', feedbackMessages.connectionUnstable],
-  ['you are offline. we’ll keep trying.', feedbackMessages.offline],
-  ['you are offline. we will keep trying.', feedbackMessages.offline],
-  ['you are offline.', feedbackMessages.offline],
-  ['a newer version is available.', feedbackMessages.updateAvailable],
-  ['favorite update failed.', feedbackMessages.favoriteUpdateFailed],
-  ['added to favorites', feedbackMessages.favoriteAdded],
-  ['added to favorites.', feedbackMessages.favoriteAdded],
-  ['removed from favorites', feedbackMessages.favoriteRemoved],
-  ['removed from favorites.', feedbackMessages.favoriteRemoved],
-  ['template saving is capped on the free plan.', feedbackMessages.upgradeToSaveTemplates],
-  ['recurring setup saved. fitmacros will include this meal in auto-log whenever the saved schedule is due.', feedbackMessages.recurringSetupSaved],
-  ['recurring setup disabled for this template.', feedbackMessages.recurringSetupDisabled],
-  ['unable to save this meal right now.', feedbackMessages.mealSaveFailed],
-  ['unable to save this meal as a template right now.', feedbackMessages.templateSaveFailed],
-  ['unable to save your meal changes right now. please try again.', feedbackMessages.templateSaveFailed],
-  ['unable to remove this meal right now. please try again.', feedbackMessages.templateDeleteFailed],
-  ['your setup reference could not be saved. please try again.', feedbackMessages.onboardingSaveFailed],
-  ['profile could not be saved.', feedbackMessages.profileSaveFailed],
-  ['macro target could not be saved.', feedbackMessages.targetSaveFailed],
-  ['onboarding could not be completed.', feedbackMessages.onboardingFinishFailed],
+  ['complete the meal name, calories, protein, carbs, and fats before saving this template.', feedbackToastMaster.mealDetailsRequired.message],
+  ['unable to save this template right now. please try again.', feedbackToastMaster.templateSaveFailed.message],
+  ['unable to remove this template right now. please try again.', feedbackToastMaster.templateDeleteFailed.message],
+  ['unable to update this favorite right now. please try again.', feedbackToastMaster.favoriteUpdateFailed.message],
+  ['unable to save recurring setup right now. please try again.', feedbackToastMaster.recurringSetupSaveFailed.message],
+  ['connection is unstable. we’ll keep trying.', feedbackToastMaster.connectionUnstable.message],
+  ['connection is unstable. we will keep trying.', feedbackToastMaster.connectionUnstable.message],
+  ['the connection is unstable.', feedbackToastMaster.connectionUnstable.message],
+  ['you are offline. we’ll keep trying.', feedbackToastMaster.offline.message],
+  ['you are offline. we will keep trying.', feedbackToastMaster.offline.message],
+  ['you are offline.', feedbackToastMaster.offline.message],
+  ['a newer version is available.', feedbackToastMaster.updateAvailable.message],
+  ['favorite update failed.', feedbackToastMaster.favoriteUpdateFailed.message],
+  ['added to favorites', feedbackToastMaster.favoriteAdded.message],
+  ['added to favorites.', feedbackToastMaster.favoriteAdded.message],
+  ['removed from favorites', feedbackToastMaster.favoriteRemoved.message],
+  ['removed from favorites.', feedbackToastMaster.favoriteRemoved.message],
+  ['template saving is capped on the free plan.', feedbackToastMaster.upgradeToSaveTemplates.message],
+  ['recurring setup saved. fitmacros will include this meal in auto-log whenever the saved schedule is due.', feedbackToastMaster.recurringSetupSaved.message],
+  ['recurring setup disabled for this template.', feedbackToastMaster.recurringSetupDisabled.message],
+  ['unable to save this meal right now.', feedbackToastMaster.mealSaveFailed.message],
+  ['unable to save this meal as a template right now.', feedbackToastMaster.templateSaveFailed.message],
+  ['unable to save your meal changes right now. please try again.', feedbackToastMaster.templateSaveFailed.message],
+  ['unable to remove this meal right now. please try again.', feedbackToastMaster.templateDeleteFailed.message],
+  ['your setup reference could not be saved. please try again.', feedbackToastMaster.onboardingSaveFailed.message],
+  ['profile could not be saved.', feedbackToastMaster.profileSaveFailed.message],
+  ['macro target could not be saved.', feedbackToastMaster.targetSaveFailed.message],
+  ['onboarding could not be completed.', feedbackToastMaster.onboardingFinishFailed.message],
   ['sign in again before saving onboarding.', 'Sign in again.'],
 ]);
 
@@ -282,50 +296,50 @@ export function normalizeResolvedMessage(variant, message) {
         lower.includes('logged to today') ||
         (!lower.includes('unable to log') && lower.includes('logged'))
       ) {
-        return feedbackMessages.foodLogged;
+        return feedbackToastMaster.foodLogged.message;
       }
 
       if (
         lower.includes('adjustment updated') ||
         lower.includes('adjustment added')
       ) {
-        return feedbackMessages.adjustmentSaved;
+        return feedbackToastMaster.adjustmentSaved.message;
       }
 
       if (lower.includes('adjustment removed')) {
-        return feedbackMessages.adjustmentDeleted;
+        return feedbackToastMaster.adjustmentDeleted.message;
       }
 
       if (
         lower.includes('food entry removed') ||
         lower.includes('entry removed')
       ) {
-        return feedbackMessages.entryDeleted;
+        return feedbackToastMaster.entryDeleted.message;
       }
 
       if (lower.includes('template removed')) {
-        return feedbackMessages.templateDeleted;
+        return feedbackToastMaster.templateDeleted.message;
       }
 
       if (
         lower.includes('template updated and logged') ||
         lower.includes('template saved and logged')
       ) {
-        return feedbackMessages.templateSavedAndLogged;
+        return feedbackToastMaster.templateSavedAndLogged.message;
       }
 
       if (
         lower.includes('template updated') ||
         lower.includes('template saved')
       ) {
-        return feedbackMessages.templateSaved;
+        return feedbackToastMaster.templateSaved.message;
       }
 
       if (
         lower.includes('recurring setup saved') ||
         lower.includes('recurring setup disabled')
       ) {
-        return feedbackMessages.recurringSetupSaved;
+        return feedbackToastMaster.recurringSetupSaved.message;
       }
 
       if (
@@ -333,7 +347,7 @@ export function normalizeResolvedMessage(variant, message) {
         lower.includes('targets updated') ||
         lower.includes('setup right')
       ) {
-        return feedbackMessages.profileSaved;
+        return feedbackToastMaster.profileSaved.message;
       }
     }
 
@@ -346,15 +360,15 @@ export function normalizeResolvedMessage(variant, message) {
       }
 
       if (lower.includes('remove') || lower.includes('delete')) {
-        return feedbackMessages.deleteFailed;
+        return feedbackToastMaster.deleteFailed.message;
       }
 
       if (lower.includes('log')) {
-        return feedbackMessages.logFailed;
+        return feedbackToastMaster.logFailed.message;
       }
 
       if (lower.includes('recurring')) {
-        return feedbackMessages.recurringSetupSaveFailed;
+        return feedbackToastMaster.recurringSetupSaveFailed.message;
       }
 
       if (
@@ -363,21 +377,21 @@ export function normalizeResolvedMessage(variant, message) {
         lower.includes('profile') ||
         lower.includes('target')
       ) {
-        return feedbackMessages.saveFailed;
+        return feedbackToastMaster.saveFailed.message;
       }
 
-      return feedbackMessages.actionFailed;
+      return feedbackToastMaster.actionFailed.message;
     }
 
     if (variant === 'info' && lower.includes('template saving is capped')) {
-      return feedbackMessages.upgradeToSaveTemplates;
+      return feedbackToastMaster.upgradeToSaveTemplates.message;
     }
 
     return normalized;
   }
 
-  if (variant === 'success') return feedbackMessages.done;
-  if (variant === 'error') return feedbackMessages.unexpectedError;
+  if (variant === 'success') return feedbackToastMaster.done.message;
+  if (variant === 'error') return feedbackToastMaster.unexpectedError.message;
   return '';
 }
 
