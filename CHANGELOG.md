@@ -1,3 +1,11 @@
+# M-PWA-05D — Offline recovery reload consistency
+
+- Fixed Android installed PWA offline recovery so restoring connection enables `Reload` but does not automatically leave the recovery screen or proceed into update/app flow.
+- Fixed the static iOS offline fallback so `Reload` is disabled until a real app-origin connection probe succeeds, then performs a cache-busted `/today` recovery navigation when tapped.
+- Kept Android and iOS on the same product flow: offline recovery first, user-controlled reload only, no passive toast over recovery, and no auto-reload on reconnect.
+- Documented why Android can reach React recovery while iOS can hit `public/offline.html`: Android often restores the cached React navigation shell, while iOS installed PWA can fail to restore the app shell after cache/update lifecycle changes and therefore falls back before React mounts.
+- Scope was limited to offline recovery state latching, fallback reload readiness, tests, validation, docs, and changelog; no offline writes, service-worker cache expansion, Firebase rules/data contract, package dependency versions, food logging logic, macro math, simulator, billing, ads, analytics, onboarding, profile, nav, or bottom-nav behavior was changed.
+
 # M-PWA-05C — Offline recovery UI unification and icon centering
 
 - Unified the static service-worker offline fallback with the approved React offline recovery design so Android and iOS installed PWAs no longer show two different offline UI variants.

@@ -91,6 +91,35 @@ describe('RuntimeFallbackScreen', () => {
     expect(screen.getByRole('button', { name: 'Reload' })).toBeDisabled();
   });
 
+  it('keeps startup offline recovery on the offline card after connection returns until reload is tapped', () => {
+    networkStatusMock.mockReturnValue({ online: true, offline: false });
+    const onReload = vi.fn(() => true);
+
+    render(
+      <RuntimeFallbackScreen
+        issue={{
+          title: 'You are currently offline.',
+          description: 'Reconnect, then reload fitmacros.',
+          reasonCode: 'startup_offline',
+          source: 'startup_offline',
+        }}
+        onReload={onReload}
+        onRetry={vi.fn()}
+        onResetLocalState={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('Offline')).toBeInTheDocument();
+    expect(screen.getByText('You are currently offline.')).toBeInTheDocument();
+    const reloadButton = screen.getByRole('button', { name: 'Reload' });
+    expect(reloadButton).not.toBeDisabled();
+
+    fireEvent.click(reloadButton);
+    expect(onReload).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Update needed')).not.toBeInTheDocument();
+  });
+
+
   it('keeps App Recovery actions for non-update runtime issues', () => {
     networkStatusMock.mockReturnValue({ online: true, offline: false });
 

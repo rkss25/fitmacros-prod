@@ -267,3 +267,7 @@ See `docs/dev-rule/mobile-pwa-browser-automation.md` for the implementation reco
 Live Android/iOS installed-PWA QA confirmed that Android can load the React runtime recovery screen while iOS may fall back to the static service-worker offline page. Both paths now share one approved offline recovery design contract: `OFFLINE`, `You are currently offline.`, `Reconnect, then reload fitmacros.`, `Nothing is queued while offline.`, and a right-aligned `Reload` action. Passive toasts must not appear on blocking startup/recovery screens. Install icons were regenerated so the visible logo mark is centered across Android and iOS assets.
 
 Implementation record: `docs/dev-rule/mobile-pwa-offline-recovery-ui-unification.md`.
+
+## M-PWA-05D reload consistency follow-up
+
+See `docs/dev-rule/mobile-pwa-offline-recovery-reload-consistency.md` for the offline recovery reload consistency contract. Android may reach React recovery while iOS may reach the static fallback, but both paths must keep the same product behavior: no auto-reload on reconnect, Reload disabled until connection is verified, and user-controlled recovery only.

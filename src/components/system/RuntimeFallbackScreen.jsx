@@ -7,6 +7,10 @@ function isDeploymentUpdateIssue(issue) {
   return issue?.reasonCode === recoveryReasonCodes.deploymentUpdateMismatch;
 }
 
+function isStartupOfflineIssue(issue) {
+  return issue?.reasonCode === 'startup_offline' || issue?.source === 'startup_offline';
+}
+
 export default function RuntimeFallbackScreen({
   issue,
   onRetry,
@@ -22,7 +26,9 @@ export default function RuntimeFallbackScreen({
     }
   }, [offline]);
 
-  if (offline || reloadBlockedOffline) {
+  const shouldShowOfflineRecovery = offline || reloadBlockedOffline || isStartupOfflineIssue(issue);
+
+  if (shouldShowOfflineRecovery) {
     return (
       <AppCrashScreen
         scope="app"

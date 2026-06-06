@@ -137,31 +137,30 @@
       (() => {
         const button = document.getElementById('offline-reload');
         const status = document.getElementById('offline-status');
+        let connectionReady = false;
+        let checkingConnection = false;
 
         const setStatus = (message) => {
           status.textContent = message;
         };
 
-        const setChecking = (isChecking) => {
-          button.disabled = isChecking;
-          button.textContent = isChecking ? 'Checking…' : 'Reload';
+        const setReloadReady = (isReady) => {
+          connectionReady = Boolean(isReady);
+          button.disabled = !connectionReady || checkingConnection;
+          button.textContent = checkingConnection ? 'Checking…' : 'Reload';
         };
 
-        const reloadApp = () => {
+        const buildReloadUrl = () => {
           const nextUrl = new URL('/today', window.location.origin);
           nextUrl.searchParams.set('source', 'offline_reload');
           nextUrl.searchParams.set('fitmacros_recovery_reload', String(Date.now()));
-          window.location.assign(nextUrl.toString());
+          return nextUrl.toString();
         };
 
-        const checkConnectionAndReload = async () => {
+        const probeConnection = async () => {
           if (!navigator.onLine) {
-            setStatus('Reconnect, then reload fitmacros.');
-            return;
+            return false;
           }
-
-          setChecking(true);
-          setStatus('Checking connection…');
 
           try {
             const probeUrl = new URL('/manifest.webmanifest', window.location.origin);
@@ -171,27 +170,43 @@
               credentials: 'same-origin',
             });
 
-            if (!response.ok) {
-              throw new Error('Connection probe failed.');
-            }
-
-            setStatus('Connection restored.');
-            reloadApp();
+            return Boolean(response && response.ok);
           } catch {
-            setChecking(false);
-            setStatus('Reconnect, then reload fitmacros.');
+            return false;
           }
         };
 
-        button.addEventListener('click', checkConnectionAndReload);
+        const refreshConnectionState = async () => {
+          checkingConnection = true;
+          setReloadReady(false);
+          setStatus('Checking connection…');
+
+          const isReady = await probeConnection();
+          checkingConnection = false;
+          setReloadReady(isReady);
+          setStatus(isReady ? 'Connection restored. Reload fitmacros.' : 'Reconnect, then reload fitmacros.');
+        };
+
+        button.addEventListener('click', () => {
+          if (!connectionReady) {
+            void refreshConnectionState();
+            return;
+          }
+
+          window.location.replace(buildReloadUrl());
+        });
 
         window.addEventListener('online', () => {
-          setStatus('Connection restored.');
+          void refreshConnectionState();
         });
 
         window.addEventListener('offline', () => {
+          checkingConnection = false;
+          setReloadReady(false);
           setStatus('Reconnect, then reload fitmacros.');
         });
+
+        void refreshConnectionState();
       })();
     </script>
   </body>

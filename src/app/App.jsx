@@ -114,6 +114,7 @@ export default function App() {
 
   const [loginBusy, setLoginBusy] = useState(false);
   const [authenticatedShellEntered, setAuthenticatedShellEntered] = useState(false);
+  const [startupOfflineRecoveryActive, setStartupOfflineRecoveryActive] = useState(false);
 
   // ── Auth ──
   const user = useAuthUser();
@@ -337,28 +338,36 @@ export default function App() {
   });
 
   const startupOfflineBlocked = Boolean(startupLoading && offline);
+  const blockingStartupRecovery = Boolean(startupOfflineRecoveryActive || startupOfflineBlocked);
   const shouldMountSystemNotifications = Boolean(
     authenticatedShellEntered &&
       user &&
       resolvedIsOnboardingComplete &&
       !startupLoading &&
-      !blockingRuntimeIssue
+      !blockingRuntimeIssue &&
+      !blockingStartupRecovery
   );
 
   useEffect(() => {
-    if (blockingRuntimeIssue || startupOfflineBlocked) {
-      clearFeedback();
+    if (startupOfflineBlocked) {
+      setStartupOfflineRecoveryActive(true);
     }
-  }, [blockingRuntimeIssue, clearFeedback, startupOfflineBlocked]);
+  }, [startupOfflineBlocked]);
 
   useEffect(() => {
-    if (user && resolvedIsOnboardingComplete && !startupLoading && !blockingRuntimeIssue) {
+    if (blockingRuntimeIssue || blockingStartupRecovery) {
+      clearFeedback();
+    }
+  }, [blockingRuntimeIssue, blockingStartupRecovery, clearFeedback]);
+
+  useEffect(() => {
+    if (user && resolvedIsOnboardingComplete && !startupLoading && !blockingRuntimeIssue && !blockingStartupRecovery) {
       setAuthenticatedShellEntered(true);
       return;
     }
 
     setAuthenticatedShellEntered(false);
-  }, [blockingRuntimeIssue, resolvedIsOnboardingComplete, startupLoading, user]);
+  }, [blockingRuntimeIssue, blockingStartupRecovery, resolvedIsOnboardingComplete, startupLoading, user]);
 
   useEffect(() => {
     if (accountDeleted) {
@@ -406,7 +415,7 @@ export default function App() {
   // ═══════════════════════════════════════════
 
   // Runtime fallback — blocking issue detected by safeguards
-  if (blockingRuntimeIssue || startupOfflineBlocked) {
+  if (blockingRuntimeIssue || blockingStartupRecovery) {
     const runtimeIssue = blockingRuntimeIssue || {
       title: 'You are currently offline.',
       description: 'Reconnect, then reload fitmacros.',
@@ -429,7 +438,11 @@ export default function App() {
           }}
           onReload={() => {
             markRecoveryReloadRequested(runtimeIssue?.reasonCode);
-            return requestDeploymentUpdateReload();
+            const didReload = requestDeploymentUpdateReload();
+            if (didReload) {
+              setStartupOfflineRecoveryActive(false);
+            }
+            return didReload;
           }}
         />
         <ConsentBanner />
