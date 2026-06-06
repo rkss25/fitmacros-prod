@@ -14,13 +14,18 @@ import { validateBootstrapPayload } from '../runtime/stateValidation';
 import { useUiStore } from '../../stores/uiStore';
 import { buildAutoLogTemplateStateSignature } from '../../domain/autoLog';
 import { getDataLayerReasonCode, isDataLayerError } from '../runtime/dataLayerErrors';
-import { recoverAuthenticatedFirebaseSession } from '../firebase/sessionWarmupRepo';
 import {
   markFirebaseAuthReady,
   markFirebaseSessionDegraded,
   markFirebaseSessionStarting,
   startFirebaseSessionController,
 } from '../firebase/sessionController';
+
+
+async function recoverFirebaseSessionForBootstrap(userId) {
+  const { recoverAuthenticatedFirebaseSession } = await import('../firebase/sessionWarmupRepo');
+  return recoverAuthenticatedFirebaseSession(userId);
+}
 
 const DATA_RECOVERY_RETRY_DELAYS_MS = [1500, 5000, 15000, 30000];
 
@@ -154,7 +159,7 @@ export default function useAppBootstrap({
 
       try {
         if (dataRecoveryRetryToken > 0) {
-          const recoveryResult = await recoverAuthenticatedFirebaseSession(userId);
+          const recoveryResult = await recoverFirebaseSessionForBootstrap(userId);
 
           if (recoveryResult?.error) {
             const recoveryError = new Error('Firestore session recovery warmup failed.');
@@ -324,7 +329,7 @@ export default function useAppBootstrap({
         return;
       }
 
-      void recoverAuthenticatedFirebaseSession(userId)
+      void recoverFirebaseSessionForBootstrap(userId)
         .then((result) => {
           if (disposed || result?.error) {
             return;

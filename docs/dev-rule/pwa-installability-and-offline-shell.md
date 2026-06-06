@@ -1,5 +1,11 @@
 # fitmacros PWA installability and offline shell contract
 
+
+
+## M-PWA-07 mobile performance and bundle ownership
+
+M-PWA-07 added a dependency-free mobile performance validation baseline in `docs/dev-rule/mobile-pwa-mobile-performance-bundle-ownership.md` and `scripts/validate-mobile-performance-budget.mjs`. The phase protects current mobile bundle ownership, route lazy boundaries, connection-aware heavy preload behavior, and key gzip budgets without adding Playwright, Lighthouse, a bundle analyzer, or package dependencies.
+
 Updated: 2026-06-06
 
 ## Purpose

@@ -1,3 +1,10 @@
+# M-PWA-07 — Mobile performance and bundle ownership
+
+- Added `npm run performance:validate` and `scripts/validate-mobile-performance-budget.mjs` to protect current mobile bundle owners, gzip budgets, lazy route boundaries, and connection-aware heavy preload behavior using existing Node tooling only.
+- Documented the mobile bundle ownership baseline in `docs/dev-rule/mobile-pwa-mobile-performance-bundle-ownership.md`, including App shell, React, Firebase Lite, charts, Projection, Insights, History, Quick Log, Today, and CSS budgets.
+- Lazy-loaded the bootstrap Firebase session recovery repo so normal startup no longer statically imports `sessionWarmupRepo` through `useAppBootstrap`.
+- Scope was limited to performance validation, a tiny lazy-loading optimization, docs, and changelog; no package dependencies, Firebase transport decisions, service-worker behavior, offline writes, food logging logic, macro math, simulator, billing, ads, analytics, onboarding, profile, nav, bottom-nav, or toast behavior was changed.
+
 # M-PWA-06 — Shared overlay and sheet behavior contract
 
 - Added the shared mobile/PWA overlay and sheet behavior contract in `docs/dev-rule/mobile-pwa-shared-overlay-sheet-contract.md`.
