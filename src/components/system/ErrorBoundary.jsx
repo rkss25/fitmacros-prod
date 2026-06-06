@@ -1,5 +1,6 @@
 import React from 'react';
 import AppCrashScreen from './AppCrashScreen';
+import RuntimeFallbackScreen from './RuntimeFallbackScreen';
 import { reportError } from '../../lib/observability/errorReporter';
 import {
   handleDeploymentUpdateError,
@@ -117,21 +118,10 @@ export default class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError && isDeploymentUpdateError(this.state.error)) {
-      const deploymentUpdateIssue = this.state.deploymentUpdateIssue;
-
       return (
-        <AppCrashScreen
-          scope={this.props.scope || 'app'}
-          eyebrow="Update needed"
-          title={deploymentUpdateIssue?.title || 'fitmacros was updated'}
-          description={
-            deploymentUpdateIssue?.description ||
-            'Reload fitmacros to continue with the latest version. Your saved data is safe.'
-          }
-          supportingText="This usually happens when a deployment finishes while the app is already open. Reloading reconnects this tab to the current app files."
-          onRetry={reloadPage}
-          primaryActionLabel="Reload"
-          actionsAlign="end"
+        <RuntimeFallbackScreen
+          issue={this.state.deploymentUpdateIssue}
+          onReload={reloadPage}
         />
       );
     }

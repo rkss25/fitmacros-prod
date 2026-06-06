@@ -21,7 +21,7 @@ import {
   useResolveFeedbackAction,
   useShowFeedbackToastAction,
 } from '../../stores/uiStore.selectors';
-import { feedbackToastMaster } from '../../stores/uiStore.helpers';
+import { feedbackToastMaster, resolveFeedbackMessage } from '../../stores/uiStore.helpers';
 import {
   useClearHistoryErrorAction,
   useHistoryDays,
@@ -131,18 +131,28 @@ export default function HistoryScreen() {
     resolveFeedback,
     openPremiumPrompt,
   });
+  const {
+    historyError: controllerHistoryError,
+    clearHistoryError: clearControllerHistoryError,
+  } = controller;
 
   useEffect(() => {
-    if (!controller.historyError) return;
+    if (!controllerHistoryError) return;
+
+    const normalizedHistoryError = resolveFeedbackMessage(controllerHistoryError);
+    if (normalizedHistoryError === feedbackToastMaster.offline.message) {
+      clearControllerHistoryError();
+      return;
+    }
 
     showFeedbackToast({
       variant: 'error',
-      message: controller.historyError,
+      message: normalizedHistoryError,
       persistent: true,
       dismissible: true,
-      onDismiss: controller.clearHistoryError,
+      onDismiss: clearControllerHistoryError,
     });
-  }, [controller.clearHistoryError, controller.historyError, showFeedbackToast]);
+  }, [clearControllerHistoryError, controllerHistoryError, showFeedbackToast]);
 
   return (
     <section className={screenStyles.page}>

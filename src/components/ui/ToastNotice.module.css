@@ -10,7 +10,7 @@
 
 .viewportTop {
   position: fixed;
-  top: calc(var(--header-offset-height, 0px) + max(8px, env(safe-area-inset-top, 0px) + 8px));
+  top: calc(var(--header-offset-height, 0px) + 8px);
   left: 50%;
   transform: translateX(-50%);
   max-width: calc(100vw - 24px);

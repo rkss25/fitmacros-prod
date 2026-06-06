@@ -47,7 +47,7 @@ export function getUserFacingNetworkMessage(
   fallbackMessage = 'Something went wrong. Please try again.'
 ) {
   if (isOfflineError(error)) {
-    return 'You’re offline. Connect and try again.';
+    return 'You are currently offline.';
   }
 
   if (isRetryableNetworkError(error)) {

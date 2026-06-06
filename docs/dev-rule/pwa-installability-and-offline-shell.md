@@ -247,6 +247,13 @@ M-PWA-03E consolidates toast copy/default behavior into the single `feedbackToas
 
 M-PWA-04D keeps blocking update/offline recovery visually aligned with the app shell: the recovery card is centered, the primary action is a simple right-aligned `Reload` button with no glow, queued toasts are not stacked over blocking recovery screens, and offline/update toast mounting waits until the authenticated app shell is entered. See `docs/dev-rule/mobile-pwa-offline-update-recovery-layout-stabilization.md`.
 
+
+## M-PWA-05B startup offline / update recovery hierarchy
+
+Live installed-PWA QA showed that startup offline state, deployment update recovery, and global toasts could still compete. The recovery hierarchy is now explicit: offline startup/recovery wins before update-needed copy, blocking recovery screens do not stack toasts, and passive system toasts mount only after the authenticated app shell is entered.
+
+Implementation record: `docs/dev-rule/mobile-pwa-startup-offline-update-recovery-hierarchy.md`.
+
 ## M-PWA-05 mobile/browser automation foundation
 
 M-PWA-05 adds repo-local mobile/browser smoke automation without new package dependencies. `npm run mobile:validate` checks the shared shell/composer/toast/recovery contracts statically, and `npm run test:mobile` runs the mobile smoke Vitest suite against the approved viewport matrix. Playwright/Lighthouse remains deferred until package changes are explicitly approved.

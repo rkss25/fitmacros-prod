@@ -8,7 +8,7 @@ function getNavigatorOnlineValue() {
   return navigator.onLine !== false;
 }
 
-let currentOnline = true; // Default to online — verify before showing offline
+let currentOnline = getNavigatorOnlineValue();
 let hasBoundWindowEvents = false;
 let hasVerifiedInitialState = false;
 

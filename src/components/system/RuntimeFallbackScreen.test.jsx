@@ -57,9 +57,10 @@ describe('RuntimeFallbackScreen', () => {
       />
     );
 
-    expect(screen.getByText('Offline recovery')).toBeInTheDocument();
-    expect(screen.getByText('You’re offline')).toBeInTheDocument();
-    expect(screen.getByText('Reconnect to finish loading the latest fitmacros files. Nothing is queued while offline.')).toBeInTheDocument();
+    expect(screen.getByText('Offline')).toBeInTheDocument();
+    expect(screen.getByText('You are currently offline.')).toBeInTheDocument();
+    expect(screen.getByText('Reconnect, then reload fitmacros.')).toBeInTheDocument();
+    expect(screen.getByText('Nothing is queued while offline.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reload' })).toBeDisabled();
   });
 
@@ -86,7 +87,7 @@ describe('RuntimeFallbackScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
 
     expect(onReload).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Offline recovery')).toBeInTheDocument();
+    expect(screen.getByText('Offline')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reload' })).toBeDisabled();
   });
 

@@ -48,7 +48,7 @@ describe('uiStore', () => {
     });
 
     expect(useUiStore.getState().feedback.toast.message).toBe(
-      'You’re offline. Live changes need connection.'
+      'You are currently offline.'
     );
   });
 

@@ -26,14 +26,14 @@ export default function NetworkStatusBanner() {
   }, [offline, offlineDismissed, showFeedbackToast]);
 
   useEffect(() => {
-    if (!pwaUpdateAvailable || pwaUpdateShownRef.current) return;
+    if (offline || !pwaUpdateAvailable || pwaUpdateShownRef.current) return;
 
     pwaUpdateShownRef.current = true;
     showFeedbackToast({
       ...feedbackToastMaster.updateAvailable,
       onAction: applyPwaUpdate,
     });
-  }, [applyPwaUpdate, pwaUpdateAvailable, showFeedbackToast]);
+  }, [applyPwaUpdate, offline, pwaUpdateAvailable, showFeedbackToast]);
 
   return null;
 }

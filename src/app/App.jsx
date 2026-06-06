@@ -37,6 +37,7 @@ import {
   useResetMoreContextScreenAction,
   useResetPublicScreenAction,
   useResetUiAction,
+  useClearFeedbackAction,
   useAccent,
   useSetActiveTabAction,
   useSetPublicScreenAction,
@@ -88,6 +89,7 @@ import useDocumentMetadata from '../lib/hooks/useDocumentMetadata';
 import useAppBootstrap from '../lib/hooks/useAppBootstrap';
 import useSessionDataWarmup from '../lib/hooks/useSessionDataWarmup';
 import usePwaInstallPrompt from '../lib/hooks/usePwaInstallPrompt';
+import useNetworkStatus from '../lib/hooks/useNetworkStatus';
 import useAccountDeletionGuard from '../lib/hooks/useAccountDeletionGuard';
 import AccountDeletionRestorePrompt from '../features/account/AccountDeletionRestorePrompt';
 import { ONBOARDING_ROUTE } from './routes.config';
@@ -108,8 +110,10 @@ function isProfileForUser(profile, userId) {
 export default function App() {
   useMobileViewportHardening();
   usePwaInstallPrompt();
+  const { offline } = useNetworkStatus();
 
   const [loginBusy, setLoginBusy] = useState(false);
+  const [authenticatedShellEntered, setAuthenticatedShellEntered] = useState(false);
 
   // ── Auth ──
   const user = useAuthUser();
@@ -159,6 +163,7 @@ export default function App() {
   const setPublicScreen = useSetPublicScreenAction();
   const resetPublicScreen = useResetPublicScreenAction();
   const resetUi = useResetUiAction();
+  const clearFeedback = useClearFeedbackAction();
 
   // ── Billing ──
   const plan = usePlanKey();
@@ -331,6 +336,30 @@ export default function App() {
     userId,
   });
 
+  const startupOfflineBlocked = Boolean(startupLoading && offline);
+  const shouldMountSystemNotifications = Boolean(
+    authenticatedShellEntered &&
+      user &&
+      resolvedIsOnboardingComplete &&
+      !startupLoading &&
+      !blockingRuntimeIssue
+  );
+
+  useEffect(() => {
+    if (blockingRuntimeIssue || startupOfflineBlocked) {
+      clearFeedback();
+    }
+  }, [blockingRuntimeIssue, clearFeedback, startupOfflineBlocked]);
+
+  useEffect(() => {
+    if (user && resolvedIsOnboardingComplete && !startupLoading && !blockingRuntimeIssue) {
+      setAuthenticatedShellEntered(true);
+      return;
+    }
+
+    setAuthenticatedShellEntered(false);
+  }, [blockingRuntimeIssue, resolvedIsOnboardingComplete, startupLoading, user]);
+
   useEffect(() => {
     if (accountDeleted) {
       void logout();
@@ -377,13 +406,20 @@ export default function App() {
   // ═══════════════════════════════════════════
 
   // Runtime fallback — blocking issue detected by safeguards
-  if (blockingRuntimeIssue) {
+  if (blockingRuntimeIssue || startupOfflineBlocked) {
+    const runtimeIssue = blockingRuntimeIssue || {
+      title: 'You are currently offline.',
+      description: 'Reconnect, then reload fitmacros.',
+      reasonCode: 'startup_offline',
+      source: 'startup_offline',
+    };
+
     return (
       <>
         <RuntimeFallbackScreen
-          issue={blockingRuntimeIssue}
+          issue={runtimeIssue}
           onRetry={() => {
-            markRecoveryRetryRequested(blockingRuntimeIssue?.reasonCode);
+            markRecoveryRetryRequested(runtimeIssue?.reasonCode);
             clearBlockingRuntimeIssue();
             requestBootstrapRetry();
           }}
@@ -392,7 +428,7 @@ export default function App() {
             requestBootstrapRetry();
           }}
           onReload={() => {
-            markRecoveryReloadRequested(blockingRuntimeIssue?.reasonCode);
+            markRecoveryReloadRequested(runtimeIssue?.reasonCode);
             return requestDeploymentUpdateReload();
           }}
         />
@@ -456,8 +492,8 @@ export default function App() {
         activeTab={activeTab}
         premiumUpgradeStatus={premiumUpgradeStatus}
       />
-      {resolvedIsOnboardingComplete ? <NetworkStatusBanner /> : null}
-      <GlobalFeedbackLayer suppressLoading={!resolvedIsOnboardingComplete} />
+      {shouldMountSystemNotifications ? <NetworkStatusBanner /> : null}
+      <GlobalFeedbackLayer suppressLoading={!shouldMountSystemNotifications} />
       <ConsentBanner />
     </>
   );

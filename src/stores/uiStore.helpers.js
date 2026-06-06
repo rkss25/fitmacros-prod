@@ -36,7 +36,7 @@ export const feedbackToastMaster = Object.freeze({
   recurringSetupDisabled: createFeedbackToastMasterEntry('Auto-log disabled.', { variant: 'success' }),
   recurringSetupSaveFailed: createFeedbackToastMasterEntry('Couldn’t save auto-log setup.', { variant: 'error' }),
   connectionUnstable: createFeedbackToastMasterEntry('The connection is unstable.', { variant: 'warning' }),
-  offline: createFeedbackToastMasterEntry('You’re offline. Live changes need connection.', { variant: 'warning', persistent: true, dismissible: true }),
+  offline: createFeedbackToastMasterEntry('You are currently offline.', { variant: 'warning', persistent: true, dismissible: true }),
   updateAvailable: createFeedbackToastMasterEntry('A newer version is available.', { variant: 'warning', persistent: true, dismissible: true, actionLabel: 'Reload', actionAriaLabel: 'Reload fitmacros to use the latest version' }),
   deleteFailed: createFeedbackToastMasterEntry('Delete failed.', { variant: 'error' }),
   logFailed: createFeedbackToastMasterEntry('Log failed.', { variant: 'error' }),

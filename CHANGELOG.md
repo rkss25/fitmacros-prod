@@ -1,3 +1,14 @@
+# M-PWA-05B — Startup offline / update recovery hierarchy
+
+- Fixed the installed-PWA startup hierarchy so an offline launch shows one centered offline recovery screen instead of playing the startup loader first.
+- Made offline recovery take priority over update-needed copy while the browser is offline.
+- Kept update-needed recovery for online deployment mismatch states only, with concise `Reload` copy.
+- Gated passive offline/update toasts until after the authenticated app shell is entered.
+- Shortened the passive offline toast to `You are currently offline.` and kept update toast as `A newer version is available.`.
+- Prevented passive Today/History offline read errors from creating duplicate error toasts over the high-level offline state.
+- Adjusted global toast top placement so it sits directly below the shared top-nav offset instead of double-counting iOS safe-area spacing.
+- Scope was limited to startup/runtime recovery hierarchy, shared notification gating, concise toast copy, tests, validation, docs, and changelog; no offline writes, service-worker cache expansion, Firebase rules/data contract, package dependency versions, food logging logic, macro math, simulator, billing, ads, analytics, onboarding, profile, nav redesign, bottom-nav behavior, or toast visual redesign was changed.
+
 # M-PWA-05 — Mobile/browser automation foundation
 
 - Added dependency-free mobile/browser smoke automation using the existing Node/Vitest toolchain, keeping package dependency versions unchanged.

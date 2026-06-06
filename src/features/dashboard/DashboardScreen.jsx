@@ -25,7 +25,7 @@ import {
   useResolveFeedbackAction,
   useShowFeedbackToastAction,
 } from '../../stores/uiStore.selectors';
-import { feedbackToastMaster } from '../../stores/uiStore.helpers';
+import { feedbackToastMaster, resolveFeedbackMessage } from '../../stores/uiStore.helpers';
 import { getTodayKey } from '../../lib/utils/date';
 import {
   buildDashboardMealCategoryGroups,
@@ -98,9 +98,15 @@ export default function DashboardScreen() {
   useEffect(() => {
     if (!todayError) return;
 
+    const normalizedTodayError = resolveFeedbackMessage(todayError);
+    if (normalizedTodayError === feedbackToastMaster.offline.message) {
+      clearTodayError();
+      return;
+    }
+
     showFeedbackToast({
       variant: 'error',
-      message: todayError,
+      message: normalizedTodayError,
       persistent: true,
       dismissible: true,
       onDismiss: clearTodayError,
