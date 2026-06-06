@@ -190,8 +190,8 @@ assert(swSource.includes('offline.html'), 'Service worker must reference the off
 
 const offlineSource = await fs.readFile(path.join(publicDir, 'offline.html'), 'utf8');
 assert(
-  offlineSource.includes('live food logging and account data need a connection'),
-  'Offline fallback must clearly say live food logging/account data need a connection.'
+  offlineSource.includes('You are currently offline.'),
+  'Offline fallback must use the approved offline recovery title.'
 );
 assert(
   offlineSource.includes('Nothing is queued while offline.'),
@@ -206,8 +206,8 @@ assert(
   'Offline fallback must respect mobile safe-area insets.'
 );
 assert(
-  offlineSource.includes('id="offline-retry"') && offlineSource.includes('Checking connection') && offlineSource.includes('/today?source=offline_retry'),
-  'Offline fallback retry button must run a connection check and reopen fitmacros when connection returns.'
+  offlineSource.includes('id="offline-reload"') && offlineSource.includes('Checking connection') && offlineSource.includes('fitmacros_recovery_reload') && offlineSource.includes("source', 'offline_reload'"),
+  'Offline fallback reload button must check connection and reopen fitmacros with a recovery reload marker.'
 );
 
 console.log('PWA asset validation passed.');

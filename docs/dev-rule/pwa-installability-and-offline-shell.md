@@ -260,3 +260,10 @@ M-PWA-05 adds repo-local mobile/browser smoke automation without new package dep
 
 See `docs/dev-rule/mobile-pwa-browser-automation.md` for the implementation record and coverage boundaries.
 
+
+
+## M-PWA-05C offline recovery UI unification and icon centering
+
+Live Android/iOS installed-PWA QA confirmed that Android can load the React runtime recovery screen while iOS may fall back to the static service-worker offline page. Both paths now share one approved offline recovery design contract: `OFFLINE`, `You are currently offline.`, `Reconnect, then reload fitmacros.`, `Nothing is queued while offline.`, and a right-aligned `Reload` action. Passive toasts must not appear on blocking startup/recovery screens. Install icons were regenerated so the visible logo mark is centered across Android and iOS assets.
+
+Implementation record: `docs/dev-rule/mobile-pwa-offline-recovery-ui-unification.md`.

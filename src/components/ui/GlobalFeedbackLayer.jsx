@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import ToastNotice from './ToastNotice';
 import { useUiStore } from '../../stores/uiStore';
 
-export default function GlobalFeedbackLayer() {
+export default function GlobalFeedbackLayer({ suppressLoading = false } = {}) {
   const feedback = useUiStore((state) => state.feedback);
   const showFeedbackToast = useUiStore((state) => state.showFeedbackToast);
   const clearFeedbackToast = useUiStore((state) => state.clearFeedbackToast);
@@ -27,6 +27,16 @@ export default function GlobalFeedbackLayer() {
       }
     };
   }, [clearFeedbackToast, showFeedbackToast]);
+
+  useEffect(() => {
+    if (suppressLoading) {
+      clearFeedbackToast();
+    }
+  }, [clearFeedbackToast, suppressLoading]);
+
+  if (suppressLoading) {
+    return null;
+  }
 
   return (
     <ToastNotice

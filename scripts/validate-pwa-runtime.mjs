@@ -23,6 +23,7 @@ const [
   deploymentRecoverySource,
   runtimeFallbackSource,
   appSource,
+  globalFeedbackLayerSource,
 ] = await Promise.all([
   read('public/sw.js'),
   read('src/lib/pwa/registerServiceWorker.js'),
@@ -34,6 +35,7 @@ const [
   read('src/lib/runtime/deploymentUpdateRecovery.js'),
   read('src/components/system/RuntimeFallbackScreen.jsx'),
   read('src/app/App.jsx'),
+  read('src/components/ui/GlobalFeedbackLayer.jsx'),
 ]);
 const vercelConfig = JSON.parse(vercelConfigSource);
 const authHelperHeader = vercelConfig.headers?.find((rule) => rule.source === '/__/auth/(.*)');
@@ -87,6 +89,7 @@ assert(!startupBranch.includes('<NetworkStatusBanner />'), 'Startup/auth loading
 assert(!startupBranch.includes('<GlobalFeedbackLayer />'), 'Startup/auth loading must not render queued toast notifications before the user enters the app.');
 assert(appSource.includes('startupOfflineBlocked') && appSource.includes('clearFeedback();'), 'Startup offline recovery must bypass loader/toasts and clear queued feedback.');
 assert(appSource.includes('authenticatedShellEntered'), 'System toasts must be gated until the authenticated shell has entered.');
+assert(globalFeedbackLayerSource.includes('suppressLoading = false') && globalFeedbackLayerSource.includes('if (suppressLoading)') && globalFeedbackLayerSource.includes('return null;'), 'Global feedback layer must honor suppressLoading so passive toasts are hidden while startup/recovery blocks app entry.');
 const authenticatedBranch = appSource.slice(
   appSource.indexOf('// Authenticated'),
   appSource.length

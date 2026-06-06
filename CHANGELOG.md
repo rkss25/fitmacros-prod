@@ -1,3 +1,12 @@
+# M-PWA-05C — Offline recovery UI unification and icon centering
+
+- Unified the static service-worker offline fallback with the approved React offline recovery design so Android and iOS installed PWAs no longer show two different offline UI variants.
+- Replaced the static fallback logo/marketing layout, long paragraph, and `Retry` wording with the approved recovery contract: `OFFLINE`, `You are currently offline.`, `Reconnect, then reload fitmacros.`, `Nothing is queued while offline.`, and a right-aligned `Reload` action.
+- Kept the fallback functional by checking connection and reopening `/today` with a cache-busted recovery reload marker once the app origin is reachable.
+- Made `GlobalFeedbackLayer` honor `suppressLoading` so passive toasts are cleared and hidden while startup/recovery screens are blocking app entry.
+- Regenerated Android/iOS install icons so the visible logo mark is centered with equal measured margins, while keeping the Apple touch icon opaque to avoid the iOS light border.
+- Scope was limited to offline recovery presentation, passive toast suppression during loading/recovery, icon asset centering, validation, docs, and changelog; no offline writes, service-worker cache expansion, Firebase rules/data contract, package dependency versions, food logging logic, macro math, simulator, billing, ads, analytics, onboarding, profile, nav, or bottom-nav behavior was changed.
+
 # M-PWA-05B — Startup offline / update recovery hierarchy
 
 - Fixed the installed-PWA startup hierarchy so an offline launch shows one centered offline recovery screen instead of playing the startup loader first.
