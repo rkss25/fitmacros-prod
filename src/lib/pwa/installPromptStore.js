@@ -1,5 +1,4 @@
 import {
-  hasAcceptedPwaInstall,
   isPwaInstallDismissed,
   isStandalonePwa,
   markPwaInstallAccepted,
@@ -19,13 +18,14 @@ const listeners = new Set();
 function getPromptState() {
   const standalone = isStandalonePwa();
   const dismissed = isPwaInstallDismissed();
-  const accepted = hasAcceptedPwaInstall();
   const iosGuidance = shouldShowIosInstallGuidance();
 
+  // Prior native-install acceptance is kept as measurement only. It must not
+  // hide More > Install app after the user removes the installed PWA.
   return {
-    available: Boolean(deferredPrompt) && !standalone && !dismissed && !accepted,
-    iosGuidance: iosGuidance && !dismissed && !accepted,
-    installed: standalone || accepted,
+    available: Boolean(deferredPrompt) && !standalone && !dismissed,
+    iosGuidance: iosGuidance && !dismissed,
+    installed: standalone,
     dismissed,
     measurement: readPwaInstallMeasurement(),
   };

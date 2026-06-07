@@ -90,7 +90,6 @@ export default function MoreOverlay() {
   const { openPremiumPrompt, premiumPromptModal } = usePremiumPrompt('more');
   const {
     available: pwaInstallAvailable,
-    iosGuidance: pwaIosGuidance,
     installed: pwaInstalled,
     promptInstall,
     recordSurfaceShown: recordPwaInstallSurfaceShown,
@@ -115,7 +114,10 @@ export default function MoreOverlay() {
 
   const greeting = profileName ? `Hi ${profileName}!` : 'Hi!';
 
-  const installEntryVisible = (pwaInstallAvailable || pwaIosGuidance) && !pwaInstalled;
+  // Keep install discoverable from More whenever the app is not already running
+  // in installed/standalone mode. Native prompts are opportunistic; when the
+  // browser has not exposed one yet, the row opens the approved install guide.
+  const installEntryVisible = !pwaInstalled;
 
   useEffect(() => {
     if (!open || !installEntryVisible || installSurfaceRecordedRef.current) {
@@ -297,7 +299,7 @@ export default function MoreOverlay() {
   }
 
   async function handleInstallApp() {
-    recordPwaInstallSurfaceShown(pwaInstallAvailable ? 'more_menu_native_prompt' : 'more_menu_ios_guidance');
+    recordPwaInstallSurfaceShown(pwaInstallAvailable ? 'more_menu_native_prompt' : 'more_menu_manual_guidance');
 
     if (pwaInstallAvailable) {
       closeMoreOverlay();

@@ -1,6 +1,10 @@
 # fitmacros PWA installability and offline shell contract
 
 
+## M-PWA-08B install entry and iOS fallback reload fix
+
+Live QA showed that `More > Install app` must remain discoverable after a user removes an installed PWA, and that the static iOS fallback reload must verify the app navigation shell instead of probing a service-worker-managed asset. The follow-up record is in `docs/dev-rule/mobile-pwa-install-entry-and-ios-fallback-reload-fix.md`.
+
 
 ## M-PWA-07 mobile performance and bundle ownership
 

@@ -1,3 +1,10 @@
+# M-PWA-08B — Install entry discoverability and iOS fallback reload fix
+
+- Kept `More > Install app` visible whenever fitmacros is not already running in installed/standalone mode, so uninstalling the PWA no longer leaves the install entry hidden by prior accepted-install measurement.
+- Preserved the native Android/Chrome prompt when `beforeinstallprompt` is available, while falling back to the approved install guidance screen when the native prompt is unavailable.
+- Hardened the static iOS offline fallback reload by starting `Reload` disabled, probing the app root instead of a service-worker-managed manifest asset, avoiding automatic reload on reconnect, and using a user-tapped cache-busted navigation to re-enter fitmacros.
+- Scope was limited to install entry visibility, static fallback reload reliability, validation, docs, and changelog; no offline writes, service-worker cache expansion, package dependency changes, Firebase rules/data contract, food logging, macro math, simulator, billing, ads, analytics, onboarding, profile, nav, bottom-nav, or toast visual behavior was changed.
+
 # M-PWA-08 — Install prompt productization and measurement
 
 - Added local-only install prompt productization measurement around the approved More > Install app entry point, recording install surface impressions and prompt outcomes without adding analytics, dependencies, or a new notification surface.

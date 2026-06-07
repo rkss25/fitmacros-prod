@@ -30,7 +30,8 @@ assert(storeSource.includes('measurement: readPwaInstallMeasurement()'), 'Instal
 assert(hookSource.includes('recordSurfaceShown'), 'Install hook must expose install surface recording.');
 assert(moreSource.includes('recordPwaInstallSurfaceShown(\'more_menu_install_row\')'), 'More install row visibility must be measured locally.');
 assert(moreSource.includes('more_menu_native_prompt'), 'Native install prompt action must be tied to the More install surface.');
-assert(moreSource.includes('more_menu_ios_guidance'), 'iOS install guidance action must be tied to the More install surface.');
+assert(moreSource.includes('more_menu_manual_guidance'), 'Manual install guidance action must be tied to the More install surface when the native prompt is unavailable.');
+assert(moreSource.includes('const installEntryVisible = !pwaInstalled'), 'More install entry must stay discoverable whenever the app is not already installed.');
 assert(helpSource.includes('Add fitmacros to your home screen'), 'iOS install guidance must remain available and product-facing.');
 assert(!packageSource.includes('playwright'), 'M-PWA-08 must not add browser automation dependencies.');
 assert(!packageSource.includes('lighthouse'), 'M-PWA-08 must not add Lighthouse dependencies.');

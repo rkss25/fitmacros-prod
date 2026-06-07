@@ -130,7 +130,7 @@
       <p>Reconnect, then reload fitmacros.</p>
       <p class="status" id="offline-status" role="status" aria-live="polite">Nothing is queued while offline.</p>
       <div class="actions">
-        <button type="button" id="offline-reload">Reload</button>
+        <button type="button" id="offline-reload" disabled>Reload</button>
       </div>
     </main>
     <script>
@@ -139,6 +139,7 @@
         const status = document.getElementById('offline-status');
         let connectionReady = false;
         let checkingConnection = false;
+        let navigating = false;
 
         const setStatus = (message) => {
           status.textContent = message;
@@ -146,12 +147,12 @@
 
         const setReloadReady = (isReady) => {
           connectionReady = Boolean(isReady);
-          button.disabled = !connectionReady || checkingConnection;
-          button.textContent = checkingConnection ? 'Checking…' : 'Reload';
+          button.disabled = navigating || checkingConnection || !connectionReady;
+          button.textContent = navigating ? 'Reloading…' : checkingConnection ? 'Checking…' : 'Reload';
         };
 
-        const buildReloadUrl = () => {
-          const nextUrl = new URL('/today', window.location.origin);
+        const buildReloadUrl = (path = '/today') => {
+          const nextUrl = new URL(path, window.location.origin);
           nextUrl.searchParams.set('source', 'offline_reload');
           nextUrl.searchParams.set('fitmacros_recovery_reload', String(Date.now()));
           return nextUrl.toString();
@@ -163,11 +164,12 @@
           }
 
           try {
-            const probeUrl = new URL('/manifest.webmanifest', window.location.origin);
+            const probeUrl = new URL('/', window.location.origin);
             probeUrl.searchParams.set('fitmacros_probe', String(Date.now()));
             const response = await fetch(probeUrl.toString(), {
               cache: 'no-store',
               credentials: 'same-origin',
+              headers: { Accept: 'text/html' },
             });
 
             return Boolean(response && response.ok);
@@ -177,6 +179,7 @@
         };
 
         const refreshConnectionState = async () => {
+          if (navigating) return;
           checkingConnection = true;
           setReloadReady(false);
           setStatus('Checking connection…');
@@ -187,13 +190,31 @@
           setStatus(isReady ? 'Connection restored. Reload fitmacros.' : 'Reconnect, then reload fitmacros.');
         };
 
-        button.addEventListener('click', () => {
+        const navigateToApp = () => {
+          navigating = true;
+          setReloadReady(false);
+          setStatus('Reloading fitmacros…');
+          const todayUrl = buildReloadUrl('/today');
+          const rootUrl = buildReloadUrl('/');
+
+          window.location.assign(todayUrl);
+
+          window.setTimeout(() => {
+            if (document.visibilityState !== 'hidden') {
+              window.location.href = rootUrl;
+            }
+          }, 1200);
+        };
+
+        button.addEventListener('click', async () => {
+          if (navigating) return;
+
           if (!connectionReady) {
-            void refreshConnectionState();
-            return;
+            await refreshConnectionState();
+            if (!connectionReady) return;
           }
 
-          window.location.replace(buildReloadUrl());
+          navigateToApp();
         });
 
         window.addEventListener('online', () => {
@@ -202,6 +223,7 @@
 
         window.addEventListener('offline', () => {
           checkingConnection = false;
+          navigating = false;
           setReloadReady(false);
           setStatus('Reconnect, then reload fitmacros.');
         });
