@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const networkStatusMock = vi.fn(() => ({ online: true, offline: false }));
@@ -16,7 +16,7 @@ describe('RuntimeFallbackScreen', () => {
     networkStatusMock.mockReset();
   });
 
-  it('uses calm update copy for deployment update mismatch issues', () => {
+  it('uses calm update copy for deployment update mismatch issues after app entry', () => {
     networkStatusMock.mockReturnValue({ online: true, offline: false });
 
     render(
@@ -40,7 +40,31 @@ describe('RuntimeFallbackScreen', () => {
     expect(screen.queryByRole('button', { name: 'Reset unstable local state' })).not.toBeInTheDocument();
   });
 
-  it('uses offline recovery copy and disables reload while offline', () => {
+  it('auto-applies deployment update recovery during startup instead of asking for reload', async () => {
+    networkStatusMock.mockReturnValue({ online: true, offline: false });
+    const onReload = vi.fn(() => true);
+
+    render(
+      <RuntimeFallbackScreen
+        issue={{
+          title: 'fitmacros was updated',
+          description: 'Reload fitmacros to continue with the latest version.',
+          reasonCode: recoveryReasonCodes.deploymentUpdateMismatch,
+          recoveryAttempts: 0,
+        }}
+        onReload={onReload}
+        onRetry={vi.fn()}
+        onResetLocalState={vi.fn()}
+        autoReloadOnUpdate
+      />
+    );
+
+    await waitFor(() => {
+      expect(onReload).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('uses offline auto-recovery copy and removes the manual reload button while offline', () => {
     networkStatusMock.mockReturnValue({ online: false, offline: true });
 
     render(
@@ -59,39 +83,12 @@ describe('RuntimeFallbackScreen', () => {
 
     expect(screen.getByText('Offline')).toBeInTheDocument();
     expect(screen.getByText('You are currently offline.')).toBeInTheDocument();
-    expect(screen.getByText('Reconnect, then reload fitmacros.')).toBeInTheDocument();
+    expect(screen.getByText('Reconnect and fitmacros will reload automatically.')).toBeInTheDocument();
     expect(screen.getByText('Nothing is queued while offline.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Reload' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Reload' })).not.toBeInTheDocument();
   });
 
-
-
-  it('turns the deployment reload action into offline recovery copy when the reload helper reports unavailable', () => {
-    networkStatusMock.mockReturnValue({ online: true, offline: false });
-    const onReload = vi.fn(() => false);
-
-    render(
-      <RuntimeFallbackScreen
-        issue={{
-          title: 'fitmacros was updated',
-          description: 'Reload fitmacros to continue with the latest version.',
-          reasonCode: recoveryReasonCodes.deploymentUpdateMismatch,
-          recoveryAttempts: 0,
-        }}
-        onReload={onReload}
-        onRetry={vi.fn()}
-        onResetLocalState={vi.fn()}
-      />
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
-
-    expect(onReload).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Offline')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Reload' })).toBeDisabled();
-  });
-
-  it('keeps startup offline recovery on the offline card after connection returns until reload is tapped', () => {
+  it('automatically retries startup offline recovery after connection returns', async () => {
     networkStatusMock.mockReturnValue({ online: true, offline: false });
     const onReload = vi.fn(() => true);
 
@@ -99,7 +96,7 @@ describe('RuntimeFallbackScreen', () => {
       <RuntimeFallbackScreen
         issue={{
           title: 'You are currently offline.',
-          description: 'Reconnect, then reload fitmacros.',
+          description: 'Reconnect and fitmacros will reload automatically.',
           reasonCode: 'startup_offline',
           source: 'startup_offline',
         }}
@@ -111,14 +108,12 @@ describe('RuntimeFallbackScreen', () => {
 
     expect(screen.getByText('Offline')).toBeInTheDocument();
     expect(screen.getByText('You are currently offline.')).toBeInTheDocument();
-    const reloadButton = screen.getByRole('button', { name: 'Reload' });
-    expect(reloadButton).not.toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Reload' })).not.toBeInTheDocument();
 
-    fireEvent.click(reloadButton);
-    expect(onReload).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText('Update needed')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(onReload).toHaveBeenCalledTimes(1);
+    });
   });
-
 
   it('keeps App Recovery actions for non-update runtime issues', () => {
     networkStatusMock.mockReturnValue({ online: true, offline: false });

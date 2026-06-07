@@ -1,9 +1,16 @@
 # fitmacros PWA installability and offline shell contract
 
 
+
+## M-PWA-08C install app and startup recovery simplification
+
+M-PWA-08C keeps `More > Install App` always visible as a stable help/product page, removes the manual reload button from offline startup recovery, and aligns the static service-worker fallback with the React recovery contract. Startup updates may auto-apply before the user enters the app shell; in-app update notices still use the shared toast system.
+
+Implementation record: `docs/dev-rule/mobile-pwa-install-app-startup-recovery-simplification.md`
+
 ## M-PWA-08B install entry and iOS fallback reload fix
 
-Live QA showed that `More > Install app` must remain discoverable after a user removes an installed PWA, and that the static iOS fallback reload must verify the app navigation shell instead of probing a service-worker-managed asset. The follow-up record is in `docs/dev-rule/mobile-pwa-install-entry-and-ios-fallback-reload-fix.md`.
+Live QA showed that `More > Install App` must remain discoverable after a user removes an installed PWA, and that the static iOS fallback reload must verify the app navigation shell instead of probing a service-worker-managed asset. The follow-up record is in `docs/dev-rule/mobile-pwa-install-entry-and-ios-fallback-reload-fix.md`.
 
 
 ## M-PWA-07 mobile performance and bundle ownership
@@ -149,7 +156,7 @@ Do not add offline writes, background sync, IndexedDB mutation queues, or authen
 ## 2026-06-03 install UX and update lifecycle notes
 
 - `src/lib/pwa/installPromptStore.js` captures `beforeinstallprompt` once at app startup and exposes a controlled install action for product UI. The prompt state records accepted/dismissed outcomes locally so users are not repeatedly interrupted.
-- The More menu owns the install entry point. Desktop/Android browsers use the native prompt when available; iOS Safari opens the `Install app` guidance screen because iOS does not expose the same prompt event.
+- The More menu owns the install entry point. Desktop/Android browsers use the native prompt when available; iOS Safari opens the `Install App` guidance screen because iOS does not expose the same prompt event.
 - `src/lib/pwa/pwaUpdateEvents.js` centralizes service-worker update events. A waiting service worker surfaces a small update banner through `NetworkStatusBanner`; the user chooses when to reload so food logging/composer edits are not interrupted.
 - `public/sw.js` supports explicit `SKIP_WAITING`, but activation is user-initiated through the update banner instead of silently reloading the app.
 - Auth, Firebase, Stripe, analytics, ads, Sentry, Cloud Functions, and Firebase helper paths remain network-only. Do not expand caching to authenticated data without a dedicated offline sync design.
@@ -288,5 +295,5 @@ M-PWA-06 records the shared mobile overlay and sheet contract in `docs/dev-rule/
 
 ## M-PWA-08 install prompt productization
 
-M-PWA-08 keeps install productization calm and user-controlled through the approved More > Install app entry point. Local install surface/outcome measurement is recorded for QA/debugging only; analytics/product event semantics remain unchanged. See `docs/dev-rule/mobile-pwa-install-prompt-productization.md`.
+M-PWA-08 keeps install productization calm and user-controlled through the approved More > Install App entry point. Local install surface/outcome measurement is recorded for QA/debugging only; analytics/product event semantics remain unchanged. See `docs/dev-rule/mobile-pwa-install-prompt-productization.md`.
 

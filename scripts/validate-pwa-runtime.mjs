@@ -72,11 +72,12 @@ assert(updateSource.includes('controllerchange'), 'PWA update application must r
 assert(deploymentRecoverySource.includes('handleDeploymentUpdateError') && deploymentRecoverySource.includes('issue: buildDeploymentUpdateIssue'), 'Deployment update recovery must render a manual recovery issue instead of forcing automatic reload.');
 assert(!deploymentRecoverySource.includes('canAttemptDeploymentUpdateReload'), 'Deployment update recovery must not keep the old automatic reload gate.');
 assert(deploymentRecoverySource.includes('getNavigator(environment)?.onLine !== false') && deploymentRecoverySource.includes('return false;'), 'Deployment update reload requests must be blocked while the browser is offline.');
-assert(runtimeFallbackSource.includes('You are currently offline.') && runtimeFallbackSource.includes('primaryActionDisabled={offline || reloadBlockedOffline}'), 'Runtime fallback must prioritize concise offline recovery copy and disable reload while offline.');
-assert(runtimeFallbackSource.includes('primaryActionLabel="Reload"') && runtimeFallbackSource.includes('actionsAlign="end"'), 'Runtime fallback deployment recovery must use a simple right-aligned Reload action.');
+assert(runtimeFallbackSource.includes('You are currently offline.') && runtimeFallbackSource.includes('fitmacros will reload automatically'), 'Runtime fallback must prioritize concise offline auto-recovery copy.');
+assert(runtimeFallbackSource.includes('autoReloadOnUpdate') && runtimeFallbackSource.includes('onReload()'), 'Runtime fallback must support startup update auto-reload without asking for a button tap.');
+assert(runtimeFallbackSource.includes('primaryActionLabel="Reload"') && runtimeFallbackSource.includes('actionsAlign="end"'), 'Runtime fallback deployment recovery must keep a simple right-aligned Reload action for non-startup update recovery.');
 assert(deploymentRecoverySource.includes('fitmacros_recovery_reload'), 'Deployment update reload must use a cache-busting recovery navigation instead of a weak no-op reload.');
 const blockingRuntimeBranch = appSource.slice(
-  appSource.indexOf('if (blockingRuntimeIssue || startupOfflineBlocked)'),
+  appSource.indexOf('if (blockingRuntimeIssue || blockingStartupRecovery)'),
   appSource.indexOf('// Startup/auth loader')
 );
 assert(!blockingRuntimeBranch.includes('<GlobalFeedbackLayer />'), 'Blocking runtime recovery must not stack queued toasts over the recovery screen.');
@@ -89,6 +90,7 @@ assert(!startupBranch.includes('<NetworkStatusBanner />'), 'Startup/auth loading
 assert(!startupBranch.includes('<GlobalFeedbackLayer />'), 'Startup/auth loading must not render queued toast notifications before the user enters the app.');
 assert(appSource.includes('startupOfflineBlocked') && appSource.includes('clearFeedback();'), 'Startup offline recovery must bypass loader/toasts and clear queued feedback.');
 assert(appSource.includes('authenticatedShellEntered'), 'System toasts must be gated until the authenticated shell has entered.');
+assert(appSource.includes('startupPwaUpdateAvailable') && appSource.includes('applyStartupPwaUpdate'), 'Startup PWA updates must be applied automatically before the user enters the app shell.');
 assert(globalFeedbackLayerSource.includes('suppressLoading = false') && globalFeedbackLayerSource.includes('if (suppressLoading)') && globalFeedbackLayerSource.includes('return null;'), 'Global feedback layer must honor suppressLoading so passive toasts are hidden while startup/recovery blocks app entry.');
 const authenticatedBranch = appSource.slice(
   appSource.indexOf('// Authenticated'),
@@ -97,7 +99,7 @@ const authenticatedBranch = appSource.slice(
 assert(authenticatedBranch.includes('shouldMountSystemNotifications ? <NetworkStatusBanner /> : null'), 'Offline/update toast bridge must mount only after the authenticated app shell is entered.');
 assert(installSource.includes('beforeinstallprompt'), 'Install prompt lifecycle must capture beforeinstallprompt.');
 assert(installSource.includes('appinstalled'), 'Install prompt lifecycle must store appinstalled acceptance.');
-assert(moreOverlaySource.includes('Install app'), 'More menu must expose app install entry when install is available.');
+assert(moreOverlaySource.includes('Install App') && moreOverlaySource.includes('const installEntryVisible = true'), 'More menu must always expose the stable Install App entry.');
 assert(appShellSource.includes('getConnectionProfile'), 'AppShell preloading must be connection-aware.');
 assert(appShellSource.includes('heavyPreloadTabs'), 'AppShell must avoid eager heavy route preload on constrained connections.');
 assert(authHelperCsp.includes("script-src 'self' 'unsafe-inline' 'unsafe-eval'"), 'Firebase auth helper CSP must allow Firebase helper inline/eval scripts.');

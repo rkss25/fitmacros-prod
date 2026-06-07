@@ -29,10 +29,12 @@ assert(storeSource.includes('recordPwaInstallOutcome'), 'Install store must reco
 assert(storeSource.includes('measurement: readPwaInstallMeasurement()'), 'Install prompt state must expose measurement for QA/debugging.');
 assert(hookSource.includes('recordSurfaceShown'), 'Install hook must expose install surface recording.');
 assert(moreSource.includes('recordPwaInstallSurfaceShown(\'more_menu_install_row\')'), 'More install row visibility must be measured locally.');
-assert(moreSource.includes('more_menu_native_prompt'), 'Native install prompt action must be tied to the More install surface.');
-assert(moreSource.includes('more_menu_manual_guidance'), 'Manual install guidance action must be tied to the More install surface when the native prompt is unavailable.');
-assert(moreSource.includes('const installEntryVisible = !pwaInstalled'), 'More install entry must stay discoverable whenever the app is not already installed.');
-assert(helpSource.includes('Add fitmacros to your home screen'), 'iOS install guidance must remain available and product-facing.');
+assert(moreSource.includes("recordPwaInstallSurfaceShown('more_menu_install_page')"), 'More Install App page navigation must be measured locally.');
+assert(moreSource.includes('const installEntryVisible = true'), 'More Install App entry must remain stable instead of conditional on browser prompt state.');
+assert(moreSource.includes('label="Install App"'), 'More menu install entry must be titled Install App.');
+assert(helpSource.includes('<h1 id="pwa-install-title" className={styles.title}>Install App</h1>'), 'Install page title must be Install App.');
+assert(helpSource.includes('App Store and Google Play'), 'Install page must mention App Store and Google Play availability.');
+assert(helpSource.includes('Native App Store and Google Play versions are coming soon'), 'Install page must not imply native store apps are already available.');
 assert(!packageSource.includes('playwright'), 'M-PWA-08 must not add browser automation dependencies.');
 assert(!packageSource.includes('lighthouse'), 'M-PWA-08 must not add Lighthouse dependencies.');
 

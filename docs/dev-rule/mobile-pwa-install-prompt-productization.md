@@ -6,7 +6,7 @@ Date: 2026-06-06
 
 Implemented as a conservative, non-intrusive productization pass.
 
-M-PWA-08 keeps the current approved entry point: the user chooses install from **More > Install app**. It does not add an automatic pop-up, onboarding interruption, global banner, analytics event, package dependency, or new notification family.
+M-PWA-08 keeps the current approved entry point: the user chooses install from **More > Install App**. It does not add an automatic pop-up, onboarding interruption, global banner, analytics event, package dependency, or new notification family.
 
 ## Product contract
 

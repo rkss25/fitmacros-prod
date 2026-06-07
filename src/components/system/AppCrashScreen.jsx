@@ -15,6 +15,11 @@ export default function AppCrashScreen({
   primaryActionDisabled = false,
   actionsAlign = 'start',
 }) {
+  const hasActions =
+    typeof onRetry === 'function' ||
+    (typeof onSecondaryAction === 'function' && secondaryActionLabel) ||
+    (typeof onTertiaryAction === 'function' && tertiaryActionLabel);
+
   return (
     <div className={styles.shell} role="alert" aria-live="assertive">
       <div
@@ -30,39 +35,41 @@ export default function AppCrashScreen({
 
         {supportingText ? <div className={styles.supportingText}>{supportingText}</div> : null}
 
-        <div className={`${styles.actions}${actionsAlign === 'end' ? ` ${styles.actionsEnd}` : ''}`}>
-          {typeof onRetry === 'function' ? (
-            <button
-              type="button"
-              onClick={onRetry}
-              className={`${styles.button} ${styles.primaryButton}`}
-              disabled={primaryActionDisabled}
-              aria-disabled={primaryActionDisabled ? 'true' : undefined}
-            >
-              {primaryActionLabel}
-            </button>
-          ) : null}
+        {hasActions ? (
+          <div className={`${styles.actions}${actionsAlign === 'end' ? ` ${styles.actionsEnd}` : ''}`}>
+            {typeof onRetry === 'function' ? (
+              <button
+                type="button"
+                onClick={onRetry}
+                className={`${styles.button} ${styles.primaryButton}`}
+                disabled={primaryActionDisabled}
+                aria-disabled={primaryActionDisabled ? 'true' : undefined}
+              >
+                {primaryActionLabel}
+              </button>
+            ) : null}
 
-          {typeof onSecondaryAction === 'function' && secondaryActionLabel ? (
-            <button
-              type="button"
-              onClick={onSecondaryAction}
-              className={`${styles.button} ${styles.secondaryButton}`}
-            >
-              {secondaryActionLabel}
-            </button>
-          ) : null}
+            {typeof onSecondaryAction === 'function' && secondaryActionLabel ? (
+              <button
+                type="button"
+                onClick={onSecondaryAction}
+                className={`${styles.button} ${styles.secondaryButton}`}
+              >
+                {secondaryActionLabel}
+              </button>
+            ) : null}
 
-          {typeof onTertiaryAction === 'function' && tertiaryActionLabel ? (
-            <button
-              type="button"
-              onClick={onTertiaryAction}
-              className={`${styles.button} ${styles.secondaryButton}`}
-            >
-              {tertiaryActionLabel}
-            </button>
-          ) : null}
-        </div>
+            {typeof onTertiaryAction === 'function' && tertiaryActionLabel ? (
+              <button
+                type="button"
+                onClick={onTertiaryAction}
+                className={`${styles.button} ${styles.secondaryButton}`}
+              >
+                {tertiaryActionLabel}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
       </div>
     </div>
   );

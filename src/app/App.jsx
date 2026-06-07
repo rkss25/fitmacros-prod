@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import PublicRouter from './PublicRouter';
 import AuthenticatedShell from './AuthenticatedShell';
@@ -89,6 +89,7 @@ import useDocumentMetadata from '../lib/hooks/useDocumentMetadata';
 import useAppBootstrap from '../lib/hooks/useAppBootstrap';
 import useSessionDataWarmup from '../lib/hooks/useSessionDataWarmup';
 import usePwaInstallPrompt from '../lib/hooks/usePwaInstallPrompt';
+import usePwaUpdateAvailable from '../lib/hooks/usePwaUpdateAvailable';
 import useNetworkStatus from '../lib/hooks/useNetworkStatus';
 import useAccountDeletionGuard from '../lib/hooks/useAccountDeletionGuard';
 import AccountDeletionRestorePrompt from '../features/account/AccountDeletionRestorePrompt';
@@ -111,10 +112,12 @@ export default function App() {
   useMobileViewportHardening();
   usePwaInstallPrompt();
   const { offline } = useNetworkStatus();
+  const { available: startupPwaUpdateAvailable, applyUpdate: applyStartupPwaUpdate } = usePwaUpdateAvailable();
 
   const [loginBusy, setLoginBusy] = useState(false);
   const [authenticatedShellEntered, setAuthenticatedShellEntered] = useState(false);
   const [startupOfflineRecoveryActive, setStartupOfflineRecoveryActive] = useState(false);
+  const startupPwaUpdateAppliedRef = useRef(false);
 
   // ── Auth ──
   const user = useAuthUser();
@@ -349,6 +352,20 @@ export default function App() {
   );
 
   useEffect(() => {
+    if (
+      !startupLoading ||
+      offline ||
+      !startupPwaUpdateAvailable ||
+      startupPwaUpdateAppliedRef.current
+    ) {
+      return;
+    }
+
+    startupPwaUpdateAppliedRef.current = true;
+    void applyStartupPwaUpdate();
+  }, [applyStartupPwaUpdate, offline, startupLoading, startupPwaUpdateAvailable]);
+
+  useEffect(() => {
     if (startupOfflineBlocked) {
       setStartupOfflineRecoveryActive(true);
     }
@@ -444,6 +461,7 @@ export default function App() {
             }
             return didReload;
           }}
+          autoReloadOnUpdate={!authenticatedShellEntered}
         />
         <ConsentBanner />
       </>

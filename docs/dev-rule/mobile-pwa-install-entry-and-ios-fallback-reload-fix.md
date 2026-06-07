@@ -6,7 +6,7 @@ Date: 2026-06-05
 
 Live Android/iOS QA showed two remaining PWA product issues:
 
-1. `More > Install app` could disappear after the user removed an installed PWA because the previous accepted-install measurement was treated as installed state.
+1. `More > Install App` could disappear after the user removed an installed PWA because the previous accepted-install measurement was treated as installed state.
 2. The iOS static offline fallback could enable `Reload` but fail to leave the fallback reliably after connection returned.
 
 This patch keeps the approved PWA scope intact: no offline writes, no new notification family, no package changes, and no service-worker caching expansion.
@@ -27,7 +27,7 @@ The static fallback was probing `manifest.webmanifest`, which is a service-worke
 
 ## Contract after fix
 
-- `More > Install app` is visible whenever fitmacros is not already running in installed/standalone mode.
+- `More > Install App` is visible whenever fitmacros is not already running in installed/standalone mode.
 - If a native Android/Chrome install prompt is available, tapping the row opens it.
 - If the native prompt is not available, tapping the row opens the approved install guidance screen.
 - Prior accepted-install measurement does not hide the install row after uninstall.
@@ -50,7 +50,7 @@ The static fallback was probing `manifest.webmanifest`, which is a service-worke
 1. Remove the installed PWA from Android/iOS.
 2. Open fitmacros in the browser.
 3. Enter the app and open More.
-4. Confirm `Install app` is visible.
+4. Confirm `Install App` is visible.
 5. On Android/Chrome, tap it.
    - Expected: native prompt opens when available; otherwise the install guide opens.
 6. On iOS/Safari, tap it.

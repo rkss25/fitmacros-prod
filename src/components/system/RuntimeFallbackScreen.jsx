@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AppCrashScreen from './AppCrashScreen';
 import useNetworkStatus from '../../lib/hooks/useNetworkStatus';
 import { recoveryReasonCodes } from '../../lib/runtime/recoveryReasonCodes';
@@ -16,9 +16,11 @@ export default function RuntimeFallbackScreen({
   onRetry,
   onResetLocalState,
   onReload,
+  autoReloadOnUpdate = false,
 }) {
   const { offline } = useNetworkStatus();
   const [reloadBlockedOffline, setReloadBlockedOffline] = useState(false);
+  const autoRecoveryRequestedRef = useRef(false);
 
   useEffect(() => {
     if (!offline) {
@@ -27,6 +29,44 @@ export default function RuntimeFallbackScreen({
   }, [offline]);
 
   const shouldShowOfflineRecovery = offline || reloadBlockedOffline || isStartupOfflineIssue(issue);
+  const deploymentUpdateIssue = isDeploymentUpdateIssue(issue);
+
+  useEffect(() => {
+    if (
+      !shouldShowOfflineRecovery ||
+      offline ||
+      autoRecoveryRequestedRef.current ||
+      typeof onReload !== 'function'
+    ) {
+      return;
+    }
+
+    autoRecoveryRequestedRef.current = true;
+    const didReload = onReload();
+    if (didReload === false) {
+      autoRecoveryRequestedRef.current = false;
+      setReloadBlockedOffline(true);
+    }
+  }, [offline, onReload, shouldShowOfflineRecovery]);
+
+  useEffect(() => {
+    if (
+      !deploymentUpdateIssue ||
+      !autoReloadOnUpdate ||
+      offline ||
+      autoRecoveryRequestedRef.current ||
+      typeof onReload !== 'function'
+    ) {
+      return;
+    }
+
+    autoRecoveryRequestedRef.current = true;
+    const didReload = onReload();
+    if (didReload === false) {
+      autoRecoveryRequestedRef.current = false;
+      setReloadBlockedOffline(true);
+    }
+  }, [autoReloadOnUpdate, deploymentUpdateIssue, offline, onReload]);
 
   if (shouldShowOfflineRecovery) {
     return (
@@ -34,22 +74,14 @@ export default function RuntimeFallbackScreen({
         scope="app"
         eyebrow="Offline"
         title="You are currently offline."
-        description="Reconnect, then reload fitmacros."
+        description="Reconnect and fitmacros will reload automatically."
         supportingText="Nothing is queued while offline."
-        onRetry={() => {
-          const didReload = typeof onReload === 'function' ? onReload() : false;
-          if (didReload === false) {
-            setReloadBlockedOffline(true);
-          }
-        }}
-        primaryActionLabel="Reload"
-        primaryActionDisabled={offline || reloadBlockedOffline}
         actionsAlign="end"
       />
     );
   }
 
-  if (isDeploymentUpdateIssue(issue)) {
+  if (deploymentUpdateIssue) {
     return (
       <AppCrashScreen
         scope="app"

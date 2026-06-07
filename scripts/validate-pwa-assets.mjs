@@ -206,8 +206,8 @@ assert(
   'Offline fallback must respect mobile safe-area insets.'
 );
 assert(
-  offlineSource.includes('id="offline-reload"') && offlineSource.includes('Checking connection') && offlineSource.includes('fitmacros_recovery_reload') && offlineSource.includes("source', 'offline_reload'"),
-  'Offline fallback reload button must check connection and reopen fitmacros with a recovery reload marker.'
+  !offlineSource.includes('id="offline-reload"') && offlineSource.includes('setInterval') && offlineSource.includes('probeConnection') && offlineSource.includes('fitmacros_recovery_reload') && offlineSource.includes("source', 'offline_reconnect'"),
+  'Offline fallback must auto-recover after reconnect without exposing a manual reload button.'
 );
 
 console.log('PWA asset validation passed.');

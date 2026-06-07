@@ -1,3 +1,12 @@
+# M-PWA-08C — Install App and Startup Recovery Simplification
+
+- Kept `More > Install App` always visible and routed it to a stable install help page.
+- Updated the Install App page to mention browser install support plus App Store and Google Play native app availability status.
+- Removed the manual reload button from offline startup recovery and made reconnect recovery automatic.
+- Aligned the static iOS offline fallback with the React offline recovery copy and automatic reconnect behavior.
+- Added startup auto-apply behavior for PWA updates detected before the app shell is entered.
+- Preserved package versions, service-worker cache boundaries, Firebase rules/data contracts, and food logging behavior.
+
 # M-PWA-08B — Install entry discoverability and iOS fallback reload fix
 
 - Kept `More > Install app` visible whenever fitmacros is not already running in installed/standalone mode, so uninstalling the PWA no longer leaves the install entry hidden by prior accepted-install measurement.

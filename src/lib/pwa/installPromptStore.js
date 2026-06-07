@@ -21,7 +21,7 @@ function getPromptState() {
   const iosGuidance = shouldShowIosInstallGuidance();
 
   // Prior native-install acceptance is kept as measurement only. It must not
-  // hide More > Install app after the user removes the installed PWA.
+  // hide More > Install App after the user removes the installed PWA.
   return {
     available: Boolean(deferredPrompt) && !standalone && !dismissed,
     iosGuidance: iosGuidance && !dismissed,

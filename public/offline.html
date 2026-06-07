@@ -15,7 +15,6 @@
         --text-muted: #a7a7ad;
         --text-soft: rgba(248, 250, 252, 0.52);
         --accent: #00d86d;
-        --accent-text: #06110a;
       }
 
       * {
@@ -91,69 +90,28 @@
         font-size: 13px;
         line-height: 1.45;
       }
-
-      .actions {
-        display: flex;
-        justify-content: flex-end;
-        margin-top: 4px;
-      }
-
-      button {
-        min-height: 44px;
-        min-width: 112px;
-        border: 1px solid transparent;
-        border-radius: 999px;
-        padding: 0 16px;
-        background: var(--accent);
-        color: var(--accent-text);
-        -webkit-text-fill-color: var(--accent-text);
-        font: inherit;
-        font-size: 16px;
-        line-height: 1.1;
-        font-weight: 800;
-        letter-spacing: 0.01em;
-        cursor: pointer;
-        box-shadow: none;
-      }
-
-      button:disabled {
-        cursor: wait;
-        opacity: 0.72;
-        box-shadow: none;
-      }
     </style>
   </head>
   <body>
     <main aria-labelledby="offline-title">
       <div class="eyebrow">Offline</div>
       <h1 id="offline-title">You are currently offline.</h1>
-      <p>Reconnect, then reload fitmacros.</p>
+      <p>Reconnect and fitmacros will reload automatically.</p>
       <p class="status" id="offline-status" role="status" aria-live="polite">Nothing is queued while offline.</p>
-      <div class="actions">
-        <button type="button" id="offline-reload" disabled>Reload</button>
-      </div>
     </main>
     <script>
       (() => {
-        const button = document.getElementById('offline-reload');
         const status = document.getElementById('offline-status');
-        let connectionReady = false;
-        let checkingConnection = false;
         let navigating = false;
+        let probeTimer = 0;
 
         const setStatus = (message) => {
           status.textContent = message;
         };
 
-        const setReloadReady = (isReady) => {
-          connectionReady = Boolean(isReady);
-          button.disabled = navigating || checkingConnection || !connectionReady;
-          button.textContent = navigating ? 'Reloading…' : checkingConnection ? 'Checking…' : 'Reload';
-        };
-
         const buildReloadUrl = (path = '/today') => {
           const nextUrl = new URL(path, window.location.origin);
-          nextUrl.searchParams.set('source', 'offline_reload');
+          nextUrl.searchParams.set('source', 'offline_reconnect');
           nextUrl.searchParams.set('fitmacros_recovery_reload', String(Date.now()));
           return nextUrl.toString();
         };
@@ -178,57 +136,45 @@
           }
         };
 
-        const refreshConnectionState = async () => {
-          if (navigating) return;
-          checkingConnection = true;
-          setReloadReady(false);
-          setStatus('Checking connection…');
-
-          const isReady = await probeConnection();
-          checkingConnection = false;
-          setReloadReady(isReady);
-          setStatus(isReady ? 'Connection restored. Reload fitmacros.' : 'Reconnect, then reload fitmacros.');
-        };
-
         const navigateToApp = () => {
+          if (navigating) return;
           navigating = true;
-          setReloadReady(false);
-          setStatus('Reloading fitmacros…');
-          const todayUrl = buildReloadUrl('/today');
-          const rootUrl = buildReloadUrl('/');
-
-          window.location.assign(todayUrl);
+          window.clearInterval(probeTimer);
+          setStatus('Connection restored. Opening fitmacros...');
+          window.location.replace(buildReloadUrl('/today'));
 
           window.setTimeout(() => {
             if (document.visibilityState !== 'hidden') {
-              window.location.href = rootUrl;
+              window.location.href = buildReloadUrl('/');
             }
           }, 1200);
         };
 
-        button.addEventListener('click', async () => {
+        const checkAndRecover = async () => {
           if (navigating) return;
-
-          if (!connectionReady) {
-            await refreshConnectionState();
-            if (!connectionReady) return;
+          const isReady = await probeConnection();
+          if (isReady) {
+            navigateToApp();
+            return;
           }
-
-          navigateToApp();
-        });
+          setStatus('Nothing is queued while offline.');
+        };
 
         window.addEventListener('online', () => {
-          void refreshConnectionState();
+          setStatus('Connection restored. Opening fitmacros...');
+          void checkAndRecover();
         });
 
         window.addEventListener('offline', () => {
-          checkingConnection = false;
           navigating = false;
-          setReloadReady(false);
-          setStatus('Reconnect, then reload fitmacros.');
+          setStatus('Nothing is queued while offline.');
         });
 
-        void refreshConnectionState();
+        probeTimer = window.setInterval(() => {
+          void checkAndRecover();
+        }, 1800);
+
+        void checkAndRecover();
       })();
     </script>
   </body>

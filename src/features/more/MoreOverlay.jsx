@@ -88,12 +88,7 @@ export default function MoreOverlay() {
   const savedProfile = useSavedProfile();
   const hasSimulatorAccess = useFeatureAllowed(featureKeys.simulator);
   const { openPremiumPrompt, premiumPromptModal } = usePremiumPrompt('more');
-  const {
-    available: pwaInstallAvailable,
-    installed: pwaInstalled,
-    promptInstall,
-    recordSurfaceShown: recordPwaInstallSurfaceShown,
-  } = usePwaInstallPrompt();
+  const { recordSurfaceShown: recordPwaInstallSurfaceShown } = usePwaInstallPrompt();
 
   const profileName = useMemo(() => {
     return String(
@@ -114,10 +109,10 @@ export default function MoreOverlay() {
 
   const greeting = profileName ? `Hi ${profileName}!` : 'Hi!';
 
-  // Keep install discoverable from More whenever the app is not already running
-  // in installed/standalone mode. Native prompts are opportunistic; when the
-  // browser has not exposed one yet, the row opens the approved install guide.
-  const installEntryVisible = !pwaInstalled;
+  // Keep Install App discoverable as a stable help/product page. The page
+  // explains browser install support and native store availability without
+  // hiding itself behind browser prompt state.
+  const installEntryVisible = true;
 
   useEffect(() => {
     if (!open || !installEntryVisible || installSurfaceRecordedRef.current) {
@@ -298,15 +293,8 @@ export default function MoreOverlay() {
     }
   }
 
-  async function handleInstallApp() {
-    recordPwaInstallSurfaceShown(pwaInstallAvailable ? 'more_menu_native_prompt' : 'more_menu_manual_guidance');
-
-    if (pwaInstallAvailable) {
-      closeMoreOverlay();
-      await promptInstall();
-      return;
-    }
-
+  function handleInstallApp() {
+    recordPwaInstallSurfaceShown('more_menu_install_page');
     navigateToMoreScreen('install-app');
   }
 
@@ -532,7 +520,7 @@ export default function MoreOverlay() {
             <MenuRow icon={<appIcons.more.troubleshooting {...rowIconProps} />} label="Troubleshooting" onClick={() => navigateToMoreScreen('troubleshooting')} />
             <MenuRow icon={<appIcons.more.status {...rowIconProps} />} label="Status" onClick={() => navigateToMoreScreen('status')} />
             {installEntryVisible ? (
-              <MenuRow icon={<appIcons.more.install {...rowIconProps} />} label="Install app" onClick={handleInstallApp} />
+              <MenuRow icon={<appIcons.more.install {...rowIconProps} />} label="Install App" onClick={handleInstallApp} />
             ) : null}
             <MenuRow icon={<appIcons.more.about {...rowIconProps} />} label="About" onClick={() => navigateToMoreScreen('about')} />
             <MenuRow icon={<appIcons.more.contact {...rowIconProps} />} label="Contact" onClick={() => navigateToMoreScreen('contact')} />
