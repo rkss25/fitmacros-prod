@@ -4,6 +4,9 @@ import {
   isStandalonePwa,
   markPwaInstallAccepted,
   markPwaInstallDismissed,
+  readPwaInstallMeasurement,
+  recordPwaInstallOutcome,
+  recordPwaInstallSurfaceShown,
   shouldShowIosInstallGuidance,
 } from './pwaRuntime';
 
@@ -24,6 +27,7 @@ function getPromptState() {
     iosGuidance: iosGuidance && !dismissed && !accepted,
     installed: standalone || accepted,
     dismissed,
+    measurement: readPwaInstallMeasurement(),
   };
 }
 
@@ -52,6 +56,7 @@ export function initializePwaInstallPromptCapture() {
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
     markPwaInstallAccepted();
+    recordPwaInstallOutcome('accepted', 'appinstalled');
     notify();
   });
 }
@@ -87,21 +92,30 @@ export async function promptPwaInstall() {
 
     if (outcome === 'accepted') {
       markPwaInstallAccepted();
+      recordPwaInstallOutcome('accepted', 'native_prompt');
     } else {
       markPwaInstallDismissed();
+      recordPwaInstallOutcome('dismissed', 'native_prompt');
     }
 
     notify();
     return { outcome };
   } catch {
+    recordPwaInstallOutcome('error', 'native_prompt');
     notify();
     return { outcome: 'error' };
   }
 }
 
-export function dismissPwaInstallPrompt() {
+export function dismissPwaInstallPrompt(surface = 'manual') {
   deferredPrompt = null;
   markPwaInstallDismissed();
+  recordPwaInstallOutcome('dismissed', surface);
+  notify();
+}
+
+export function recordPwaInstallSurface(surface = 'unknown') {
+  recordPwaInstallSurfaceShown(surface);
   notify();
 }
 

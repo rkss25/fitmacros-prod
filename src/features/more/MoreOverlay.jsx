@@ -72,6 +72,7 @@ export default function MoreOverlay() {
   const dragStateRef = useRef(null);
   const accentDragStateRef = useRef(null);
   const accentClickSuppressedRef = useRef(false);
+  const installSurfaceRecordedRef = useRef(false);
   const accentClickSuppressTimerRef = useRef(null);
   const open = useMoreOverlayOpen();
   const closeMoreOverlay = useCloseMoreOverlayAction();
@@ -87,7 +88,13 @@ export default function MoreOverlay() {
   const savedProfile = useSavedProfile();
   const hasSimulatorAccess = useFeatureAllowed(featureKeys.simulator);
   const { openPremiumPrompt, premiumPromptModal } = usePremiumPrompt('more');
-  const { available: pwaInstallAvailable, iosGuidance: pwaIosGuidance, installed: pwaInstalled, promptInstall } = usePwaInstallPrompt();
+  const {
+    available: pwaInstallAvailable,
+    iosGuidance: pwaIosGuidance,
+    installed: pwaInstalled,
+    promptInstall,
+    recordSurfaceShown: recordPwaInstallSurfaceShown,
+  } = usePwaInstallPrompt();
 
   const profileName = useMemo(() => {
     return String(
@@ -107,6 +114,17 @@ export default function MoreOverlay() {
   ]);
 
   const greeting = profileName ? `Hi ${profileName}!` : 'Hi!';
+
+  const installEntryVisible = (pwaInstallAvailable || pwaIosGuidance) && !pwaInstalled;
+
+  useEffect(() => {
+    if (!open || !installEntryVisible || installSurfaceRecordedRef.current) {
+      return;
+    }
+
+    installSurfaceRecordedRef.current = true;
+    recordPwaInstallSurfaceShown('more_menu_install_row');
+  }, [installEntryVisible, open, recordPwaInstallSurfaceShown]);
 
   const updateScrollHint = useCallback(() => {
     const node = scrollBodyRef.current;
@@ -279,6 +297,8 @@ export default function MoreOverlay() {
   }
 
   async function handleInstallApp() {
+    recordPwaInstallSurfaceShown(pwaInstallAvailable ? 'more_menu_native_prompt' : 'more_menu_ios_guidance');
+
     if (pwaInstallAvailable) {
       closeMoreOverlay();
       await promptInstall();
@@ -509,7 +529,7 @@ export default function MoreOverlay() {
             <MenuRow icon={<appIcons.more.faq {...rowIconProps} />} label="FAQ" onClick={() => navigateToMoreScreen('faq')} />
             <MenuRow icon={<appIcons.more.troubleshooting {...rowIconProps} />} label="Troubleshooting" onClick={() => navigateToMoreScreen('troubleshooting')} />
             <MenuRow icon={<appIcons.more.status {...rowIconProps} />} label="Status" onClick={() => navigateToMoreScreen('status')} />
-            {(pwaInstallAvailable || pwaIosGuidance) && !pwaInstalled ? (
+            {installEntryVisible ? (
               <MenuRow icon={<appIcons.more.install {...rowIconProps} />} label="Install app" onClick={handleInstallApp} />
             ) : null}
             <MenuRow icon={<appIcons.more.about {...rowIconProps} />} label="About" onClick={() => navigateToMoreScreen('about')} />

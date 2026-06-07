@@ -1,3 +1,11 @@
+# M-PWA-08 — Install prompt productization and measurement
+
+- Added local-only install prompt productization measurement around the approved More > Install app entry point, recording install surface impressions and prompt outcomes without adding analytics, dependencies, or a new notification surface.
+- Kept the install flow user-controlled: native prompt where `beforeinstallprompt` is available, iOS guidance where native prompt is unavailable, and no automatic onboarding/app-shell interruption.
+- Added `npm run install:validate` and included it in `npm run pwa:validate` to guard the install prompt productization contract.
+- Documented the M-PWA-08 install prompt contract in `docs/dev-rule/mobile-pwa-install-prompt-productization.md`.
+- Scope was limited to install prompt lifecycle state, local QA measurement, validation, docs, and changelog; no package dependencies, analytics semantics, service-worker behavior, offline writes, Firebase rules/data contract, food logging logic, macro math, simulator, billing, ads, onboarding, profile, nav, bottom-nav, or toast behavior was changed.
+
 # M-PWA-07 — Mobile performance and bundle ownership
 
 - Added `npm run performance:validate` and `scripts/validate-mobile-performance-budget.mjs` to protect current mobile bundle owners, gzip budgets, lazy route boundaries, and connection-aware heavy preload behavior using existing Node tooling only.

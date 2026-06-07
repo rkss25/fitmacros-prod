@@ -1,9 +1,21 @@
 import {
   getConnectionProfile,
   isStandalonePwa,
+  readPwaInstallMeasurement,
+  recordPwaInstallOutcome,
+  recordPwaInstallSurfaceShown,
   shouldRunPwaHeavyPreload,
   shouldShowIosInstallGuidance,
 } from './pwaRuntime';
+
+function createMemoryStorage() {
+  const values = new Map();
+  return {
+    getItem: (key) => values.get(key) || null,
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: (key) => values.delete(key),
+  };
+}
 
 function createEnvironment({
   userAgent = '',
@@ -11,6 +23,8 @@ function createEnvironment({
   displayStandalone = false,
   connection = null,
 } = {}) {
+  const localStorage = createMemoryStorage();
+
   return {
     navigator: {
       userAgent,
@@ -21,11 +35,7 @@ function createEnvironment({
       matchMedia: (query) => ({
         matches: query === '(display-mode: standalone)' ? displayStandalone : false,
       }),
-      localStorage: {
-        getItem: () => null,
-        setItem: () => {},
-        removeItem: () => {},
-      },
+      localStorage,
     },
   };
 }
@@ -50,6 +60,21 @@ describe('pwaRuntime', () => {
 
     expect(shouldShowIosInstallGuidance(iosSafari)).toBe(true);
     expect(shouldShowIosInstallGuidance(installedIosSafari)).toBe(false);
+  });
+
+
+
+  it('records install surface and local outcome measurement without external analytics', () => {
+    const environment = createEnvironment();
+
+    recordPwaInstallSurfaceShown('more_menu_install_row', environment);
+    recordPwaInstallOutcome('dismissed', 'native_prompt', environment);
+
+    expect(readPwaInstallMeasurement(environment)).toEqual(expect.objectContaining({
+      surfaceShownCount: 1,
+      lastSurface: 'native_prompt',
+      lastOutcome: 'dismissed',
+    }));
   });
 
   it('treats save-data and 2g as constrained for heavy preloads', () => {

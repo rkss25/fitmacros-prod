@@ -4,6 +4,7 @@ import {
   dismissPwaInstallPrompt,
   promptPwaInstall,
   readPwaInstallPromptState,
+  recordPwaInstallSurface,
   subscribePwaInstallPrompt,
 } from '../pwa/installPromptStore';
 
@@ -16,5 +17,7 @@ export default function usePwaInstallPrompt() {
     ...state,
     promptInstall: promptPwaInstall,
     dismissInstall: dismissPwaInstallPrompt,
+    recordSurfaceShown: recordPwaInstallSurface,
+    measurement: state.measurement,
   };
 }

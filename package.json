@@ -20,13 +20,14 @@
     "seo:prerender": "node ./scripts/prerender-public-pages.mjs",
     "seo:validate": "node ./scripts/validate-seo.mjs",
     "readiness:style-ownership": "node ./scripts/check-style-ownership.mjs",
-    "pwa:validate": "node ./scripts/validate-pwa-assets.mjs && node ./scripts/validate-pwa-runtime.mjs",
+    "pwa:validate": "node ./scripts/validate-pwa-assets.mjs && node ./scripts/validate-pwa-runtime.mjs && npm run install:validate",
     "pwa:runtime": "node ./scripts/validate-pwa-runtime.mjs",
     "readiness:firebase-entrypoints": "node ./scripts/check-firebase-entrypoints.mjs",
     "mobile:validate": "node ./scripts/validate-mobile-browser-smoke.mjs && npm run overlay:validate",
     "test:mobile": "npm run mobile:validate && vitest run src/components/layout/MobileBrowserSmoke.test.jsx src/components/ui/BottomComposer.mobileSmoke.test.jsx src/components/ui/overlays/DialogOverlay.test.jsx src/lib/hooks/useOverlayScrollLock.test.jsx src/lib/ui/mobileViewport.test.js src/components/layout/PwaSafeArea.layout.test.js src/components/system/RuntimeFallbackScreen.test.jsx --pool=forks --poolOptions.forks.singleFork=true",
     "overlay:validate": "node ./scripts/validate-overlay-sheet-contract.mjs",
-    "performance:validate": "node ./scripts/validate-mobile-performance-budget.mjs"
+    "performance:validate": "node ./scripts/validate-mobile-performance-budget.mjs",
+    "install:validate": "node ./scripts/validate-pwa-install-productization.mjs"
   },
   "dependencies": {
     "firebase": "12.13.0",

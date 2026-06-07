@@ -282,3 +282,7 @@ See `docs/dev-rule/mobile-pwa-offline-recovery-reload-consistency.md` for the of
 
 M-PWA-06 records the shared mobile overlay and sheet contract in `docs/dev-rule/mobile-pwa-shared-overlay-sheet-contract.md`. The phase keeps overlay behavior shared-component-first by moving repeated body/root scroll locking into `useOverlayScrollLock`, connecting it to `DialogOverlay` and `BottomComposer`, and adding `npm run overlay:validate` guardrails. No broad overlay redesign, screen-specific PWA safe-area hacks, package dependency changes, or business logic changes were made.
 
+## M-PWA-08 install prompt productization
+
+M-PWA-08 keeps install productization calm and user-controlled through the approved More > Install app entry point. Local install surface/outcome measurement is recorded for QA/debugging only; analytics/product event semantics remain unchanged. See `docs/dev-rule/mobile-pwa-install-prompt-productization.md`.
+
