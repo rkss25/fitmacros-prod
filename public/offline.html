@@ -44,7 +44,7 @@
       }
 
       main {
-        width: min(100%, 460px);
+        width: min(100%, 520px);
         display: grid;
         gap: 12px;
         padding: 24px 22px;
@@ -103,78 +103,82 @@
       (() => {
         const status = document.getElementById('offline-status');
         let navigating = false;
-        let probeTimer = 0;
+        let reconnectTimer = 0;
 
         const setStatus = (message) => {
           status.textContent = message;
         };
 
-        const buildReloadUrl = (path = '/today') => {
+        const buildRecoveryUrl = (path = '/today') => {
           const nextUrl = new URL(path, window.location.origin);
           nextUrl.searchParams.set('source', 'offline_reconnect');
           nextUrl.searchParams.set('fitmacros_recovery_reload', String(Date.now()));
           return nextUrl.toString();
         };
 
-        const probeConnection = async () => {
-          if (!navigator.onLine) {
-            return false;
+        const resetServiceWorkerShell = async () => {
+          const tasks = [];
+
+          if ('serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistrations === 'function') {
+            tasks.push(
+              navigator.serviceWorker
+                .getRegistrations()
+                .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
+                .catch(() => undefined)
+            );
           }
 
-          try {
-            const probeUrl = new URL('/', window.location.origin);
-            probeUrl.searchParams.set('fitmacros_probe', String(Date.now()));
-            const response = await fetch(probeUrl.toString(), {
-              cache: 'no-store',
-              credentials: 'same-origin',
-              headers: { Accept: 'text/html' },
-            });
-
-            return Boolean(response && response.ok);
-          } catch {
-            return false;
+          if ('caches' in window && typeof window.caches.keys === 'function') {
+            tasks.push(
+              window.caches
+                .keys()
+                .then((names) => Promise.all(
+                  names
+                    .filter((name) => name.startsWith('fitmacros-sw-'))
+                    .map((name) => window.caches.delete(name))
+                ))
+                .catch(() => undefined)
+            );
           }
+
+          await Promise.all(tasks);
         };
 
-        const navigateToApp = () => {
-          if (navigating) return;
+        const openFitmacros = async () => {
+          if (navigating || !navigator.onLine) return;
+
           navigating = true;
-          window.clearInterval(probeTimer);
+          window.clearInterval(reconnectTimer);
           setStatus('Connection restored. Opening fitmacros...');
-          window.location.replace(buildReloadUrl('/today'));
+          await resetServiceWorkerShell();
+
+          const todayUrl = buildRecoveryUrl('/today');
+          window.location.replace(todayUrl);
 
           window.setTimeout(() => {
             if (document.visibilityState !== 'hidden') {
-              window.location.href = buildReloadUrl('/');
+              window.location.assign(buildRecoveryUrl('/'));
             }
-          }, 1200);
+          }, 900);
         };
 
-        const checkAndRecover = async () => {
-          if (navigating) return;
-          const isReady = await probeConnection();
-          if (isReady) {
-            navigateToApp();
+        const recoverWhenOnline = () => {
+          if (navigator.onLine) {
+            void openFitmacros();
             return;
           }
+
           setStatus('Nothing is queued while offline.');
         };
 
-        window.addEventListener('online', () => {
-          setStatus('Connection restored. Opening fitmacros...');
-          void checkAndRecover();
-        });
-
+        window.addEventListener('online', recoverWhenOnline);
         window.addEventListener('offline', () => {
           navigating = false;
           setStatus('Nothing is queued while offline.');
         });
 
-        probeTimer = window.setInterval(() => {
-          void checkAndRecover();
-        }, 1800);
-
-        void checkAndRecover();
+        reconnectTimer = window.setInterval(recoverWhenOnline, 1600);
+        window.setTimeout(recoverWhenOnline, 400);
       })();
     </script>
   </body>

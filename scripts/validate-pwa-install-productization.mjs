@@ -32,9 +32,12 @@ assert(moreSource.includes('recordPwaInstallSurfaceShown(\'more_menu_install_row
 assert(moreSource.includes("recordPwaInstallSurfaceShown('more_menu_install_page')"), 'More Install App page navigation must be measured locally.');
 assert(moreSource.includes('const installEntryVisible = true'), 'More Install App entry must remain stable instead of conditional on browser prompt state.');
 assert(moreSource.includes('label="Install App"'), 'More menu install entry must be titled Install App.');
-assert(helpSource.includes('<h1 id="pwa-install-title" className={styles.title}>Install App</h1>'), 'Install page title must be Install App.');
+assert(helpSource.includes('PublicDocumentShell'), 'Install App page must use the shared public document shell.');
+assert(!helpSource.includes('PwaInstallHelpScreen.module.css') && !helpSource.includes('Card from'), 'Install App page must not use More-specific card/module styling.');
+assert(helpSource.includes('title="Install App"'), 'Install page title must be Install App.');
 assert(helpSource.includes('App Store and Google Play'), 'Install page must mention App Store and Google Play availability.');
-assert(helpSource.includes('Native App Store and Google Play versions are coming soon'), 'Install page must not imply native store apps are already available.');
+assert(helpSource.includes('The native iOS App Store version is coming soon'), 'Install page must clearly state App Store availability.');
+assert(helpSource.includes('The native Android Google Play version is coming soon'), 'Install page must clearly state Google Play availability.');
 assert(!packageSource.includes('playwright'), 'M-PWA-08 must not add browser automation dependencies.');
 assert(!packageSource.includes('lighthouse'), 'M-PWA-08 must not add Lighthouse dependencies.');
 

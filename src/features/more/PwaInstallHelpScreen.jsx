@@ -1,44 +1,41 @@
-import Card from '../../components/ui/Card';
-import styles from './PwaInstallHelpScreen.module.css';
+import PublicDocumentShell from '../../components/layout/public/PublicDocumentShell';
+
+const installSections = [
+  {
+    title: 'Install from your browser',
+    body: 'fitmacros is available now as an installable web app. Install it from your browser to open fitmacros from your home screen or app launcher.',
+    bullets: [
+      'iPhone and iPad: open fitmacros in Safari, tap Share, then choose Add to Home Screen.',
+      'Android and desktop Chrome: open fitmacros in Chrome, then choose Install App from the browser menu or install icon.',
+      'Installed mode keeps the same secure Google sign-in and online Firebase data.',
+    ],
+  },
+  {
+    title: 'App Store',
+    body: 'The native iOS App Store version is coming soon. Use the browser install option for now.',
+  },
+  {
+    title: 'Google Play',
+    body: 'The native Android Google Play version is coming soon. Use the browser install option for now.',
+  },
+  {
+    title: 'Offline status',
+    body: 'fitmacros can reopen the app shell when supported by your browser cache, but live account data and food logging need connection.',
+    bullets: [
+      'Nothing is queued while offline.',
+      'Reconnect before saving logs, templates, or account changes.',
+    ],
+  },
+];
 
 export default function PwaInstallHelpScreen({ action = null }) {
   return (
-    <section className={styles.page} aria-labelledby="pwa-install-title">
-      <div className={styles.headerRow}>
-        {action ? <div className={styles.actionSlot}>{action}</div> : null}
-        <div className={styles.headingGroup}>
-          <p className={styles.eyebrow}>Install</p>
-          <h1 id="pwa-install-title" className={styles.title}>Install App</h1>
-          <p className={styles.subtitle}>Install fitmacros from your browser for a cleaner app-like launch.</p>
-        </div>
-      </div>
-
-      <Card className={styles.card} variant="section">
-        <h2 className={styles.cardTitle}>iPhone or iPad</h2>
-        <ol className={styles.steps}>
-          <li>Open fitmacros in Safari.</li>
-          <li>Tap the Share button.</li>
-          <li>Choose Add to Home Screen.</li>
-          <li>Open fitmacros from the new home-screen icon.</li>
-        </ol>
-      </Card>
-
-      <Card className={styles.card} variant="section">
-        <h2 className={styles.cardTitle}>Android or desktop Chrome</h2>
-        <ol className={styles.steps}>
-          <li>Open fitmacros in Chrome.</li>
-          <li>Open the browser menu or install icon.</li>
-          <li>Choose Install App.</li>
-          <li>Launch fitmacros from the installed app shortcut.</li>
-        </ol>
-      </Card>
-
-      <Card className={styles.card} variant="section">
-        <h2 className={styles.cardTitle}>App Store and Google Play</h2>
-        <p className={styles.cardCopy}>Native App Store and Google Play versions are coming soon. For now, install fitmacros from your browser.</p>
-      </Card>
-
-      <p className={styles.note}>Installed mode still uses your secure Google sign-in and online Firebase data. Offline food logging is not available yet.</p>
-    </section>
+    <PublicDocumentShell
+      eyebrow="Install"
+      title="Install App"
+      description="Install fitmacros from your browser today. Native App Store and Google Play versions are coming soon."
+      sections={installSections}
+      utility={action}
+    />
   );
 }

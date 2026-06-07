@@ -24,6 +24,7 @@ const [
   runtimeFallbackSource,
   appSource,
   globalFeedbackLayerSource,
+  mainSource,
 ] = await Promise.all([
   read('public/sw.js'),
   read('src/lib/pwa/registerServiceWorker.js'),
@@ -36,6 +37,7 @@ const [
   read('src/components/system/RuntimeFallbackScreen.jsx'),
   read('src/app/App.jsx'),
   read('src/components/ui/GlobalFeedbackLayer.jsx'),
+  read('src/main.jsx'),
 ]);
 const vercelConfig = JSON.parse(vercelConfigSource);
 const authHelperHeader = vercelConfig.headers?.find((rule) => rule.source === '/__/auth/(.*)');
@@ -73,7 +75,7 @@ assert(deploymentRecoverySource.includes('handleDeploymentUpdateError') && deplo
 assert(!deploymentRecoverySource.includes('canAttemptDeploymentUpdateReload'), 'Deployment update recovery must not keep the old automatic reload gate.');
 assert(deploymentRecoverySource.includes('getNavigator(environment)?.onLine !== false') && deploymentRecoverySource.includes('return false;'), 'Deployment update reload requests must be blocked while the browser is offline.');
 assert(runtimeFallbackSource.includes('You are currently offline.') && runtimeFallbackSource.includes('fitmacros will reload automatically'), 'Runtime fallback must prioritize concise offline auto-recovery copy.');
-assert(runtimeFallbackSource.includes('autoReloadOnUpdate') && runtimeFallbackSource.includes('onReload()'), 'Runtime fallback must support startup update auto-reload without asking for a button tap.');
+assert(runtimeFallbackSource.includes('autoReloadOnUpdate') && runtimeFallbackSource.includes('onReload()') && runtimeFallbackSource.includes('Updating fitmacros.'), 'Runtime fallback must auto-apply startup updates without rendering the manual update-needed button flow.');
 assert(runtimeFallbackSource.includes('primaryActionLabel="Reload"') && runtimeFallbackSource.includes('actionsAlign="end"'), 'Runtime fallback deployment recovery must keep a simple right-aligned Reload action for non-startup update recovery.');
 assert(deploymentRecoverySource.includes('fitmacros_recovery_reload'), 'Deployment update reload must use a cache-busting recovery navigation instead of a weak no-op reload.');
 const blockingRuntimeBranch = appSource.slice(
@@ -89,8 +91,9 @@ const startupBranch = appSource.slice(
 assert(!startupBranch.includes('<NetworkStatusBanner />'), 'Startup/auth loading must not show offline/update toasts before the user enters the app.');
 assert(!startupBranch.includes('<GlobalFeedbackLayer />'), 'Startup/auth loading must not render queued toast notifications before the user enters the app.');
 assert(appSource.includes('startupOfflineBlocked') && appSource.includes('clearFeedback();'), 'Startup offline recovery must bypass loader/toasts and clear queued feedback.');
-assert(appSource.includes('authenticatedShellEntered'), 'System toasts must be gated until the authenticated shell has entered.');
+assert(appSource.includes('authenticatedShellEntered') && appSource.includes('data-app-shell-entered'), 'System toasts and manual deployment update prompts must be gated until the authenticated shell has entered.');
 assert(appSource.includes('startupPwaUpdateAvailable') && appSource.includes('applyStartupPwaUpdate'), 'Startup PWA updates must be applied automatically before the user enters the app shell.');
+assert(mainSource.includes('const didReload = requestDeploymentUpdateReload();') && mainSource.includes('if (didReload)') && mainSource.includes('renderStartupFallback(deploymentUpdateResult.issue)'), 'Startup import deployment update failures must try automatic recovery before showing a fallback screen.');
 assert(globalFeedbackLayerSource.includes('suppressLoading = false') && globalFeedbackLayerSource.includes('if (suppressLoading)') && globalFeedbackLayerSource.includes('return null;'), 'Global feedback layer must honor suppressLoading so passive toasts are hidden while startup/recovery blocks app entry.');
 const authenticatedBranch = appSource.slice(
   appSource.indexOf('// Authenticated'),

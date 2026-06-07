@@ -30,6 +30,7 @@ export default function RuntimeFallbackScreen({
 
   const shouldShowOfflineRecovery = offline || reloadBlockedOffline || isStartupOfflineIssue(issue);
   const deploymentUpdateIssue = isDeploymentUpdateIssue(issue);
+  const startupUpdateAutoApplying = Boolean(deploymentUpdateIssue && autoReloadOnUpdate && !shouldShowOfflineRecovery);
 
   useEffect(() => {
     if (
@@ -67,6 +68,19 @@ export default function RuntimeFallbackScreen({
       setReloadBlockedOffline(true);
     }
   }, [autoReloadOnUpdate, deploymentUpdateIssue, offline, onReload]);
+
+  if (startupUpdateAutoApplying) {
+    return (
+      <AppCrashScreen
+        scope="app"
+        eyebrow="Updating"
+        title="Updating fitmacros."
+        description="One moment."
+        supportingText=""
+        actionsAlign="end"
+      />
+    );
+  }
 
   if (shouldShowOfflineRecovery) {
     return (

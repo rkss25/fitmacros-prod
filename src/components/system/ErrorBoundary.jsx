@@ -23,6 +23,15 @@ function areResetKeysDifferent(prevKeys = [], nextKeys = []) {
   return false;
 }
 
+
+function hasEnteredAppShell() {
+  if (typeof document === 'undefined') {
+    return false;
+  }
+
+  return document.documentElement.getAttribute('data-app-shell-entered') === 'true';
+}
+
 function reloadPage() {
   if (typeof window !== 'undefined') {
     return requestDeploymentUpdateReload();
@@ -122,6 +131,7 @@ export default class ErrorBoundary extends React.Component {
         <RuntimeFallbackScreen
           issue={this.state.deploymentUpdateIssue}
           onReload={reloadPage}
+          autoReloadOnUpdate={!hasEnteredAppShell()}
         />
       );
     }

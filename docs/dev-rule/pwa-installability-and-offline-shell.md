@@ -2,6 +2,10 @@
 
 
 
+## M-PWA-08D — Install App public page and iOS fallback reset
+
+M-PWA-08D corrects the remaining Install App and iOS fallback drift. The stable `More > Install App` page now uses the shared public document shell, and the static fallback can reset stale service-worker/cache state before navigating back into fitmacros after reconnect. See `docs/dev-rule/mobile-pwa-install-app-public-page-and-ios-fallback-reset.md`.
+
 ## M-PWA-08C install app and startup recovery simplification
 
 M-PWA-08C keeps `More > Install App` always visible as a stable help/product page, removes the manual reload button from offline startup recovery, and aligns the static service-worker fallback with the React recovery contract. Startup updates may auto-apply before the user enters the app shell; in-app update notices still use the shared toast system.

@@ -387,6 +387,19 @@ export default function App() {
   }, [blockingRuntimeIssue, blockingStartupRecovery, resolvedIsOnboardingComplete, startupLoading, user]);
 
   useEffect(() => {
+    if (typeof document === 'undefined') {
+      return;
+    }
+
+    if (authenticatedShellEntered) {
+      document.documentElement.setAttribute('data-app-shell-entered', 'true');
+      return;
+    }
+
+    document.documentElement.removeAttribute('data-app-shell-entered');
+  }, [authenticatedShellEntered]);
+
+  useEffect(() => {
     if (accountDeleted) {
       void logout();
     }

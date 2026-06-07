@@ -1,3 +1,12 @@
+# M-PWA-08D — Install App public page and iOS fallback reset
+
+- Rebuilt the stable `More > Install App` destination with the shared public document shell so it follows the same design language as public/help pages instead of More-specific card styling.
+- Kept `More > Install App` always visible and clarified that browser install is available now while native App Store and Google Play versions are coming soon.
+- Added app-shell entry tracking so manual deployment-update recovery prompts are reserved for after the authenticated shell is actually entered.
+- Changed startup deployment-update failures to attempt automatic recovery first and show `Updating fitmacros.` instead of the manual `Update needed` reload card during startup.
+- Hardened the static iOS offline fallback by unregistering current service workers, clearing `fitmacros-sw-*` caches, and navigating back into fitmacros after reconnect so the fallback can escape stale service-worker loops.
+- Scope was limited to Install App public-page alignment, startup update recovery, static fallback recovery, validation, tests, docs, and changelog; no package dependency versions, offline writes, service-worker authenticated caching, Firebase rules/data contract, food logging, macro math, simulator, billing, ads, analytics, onboarding, profile, nav, or bottom-nav behavior was changed.
+
 # M-PWA-08C — Install App and Startup Recovery Simplification
 
 - Kept `More > Install App` always visible and routed it to a stable install help page.

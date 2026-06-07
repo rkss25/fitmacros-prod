@@ -59,6 +59,11 @@ describe('RuntimeFallbackScreen', () => {
       />
     );
 
+    expect(screen.getByText('Updating')).toBeInTheDocument();
+    expect(screen.getByText('Updating fitmacros.')).toBeInTheDocument();
+    expect(screen.queryByText('Update needed')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reload' })).not.toBeInTheDocument();
+
     await waitFor(() => {
       expect(onReload).toHaveBeenCalledTimes(1);
     });

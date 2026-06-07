@@ -27,6 +27,7 @@ function renderStartupFallback(issue) {
     <React.StrictMode>
       <RuntimeFallbackScreen
         issue={issue}
+        autoReloadOnUpdate={issue?.reasonCode === recoveryReasonCodes.deploymentUpdateMismatch}
         onRetry={() => {
           markRecoveryRetryRequested(issue?.reasonCode);
           useRuntimeStore.getState().clearBlockingRuntimeIssue();
@@ -83,6 +84,12 @@ async function bootstrapApplication() {
         reasonCode: recoveryReasonCodes.deploymentUpdateMismatch,
         attempts: deploymentUpdateResult.attempts,
       });
+
+      const didReload = requestDeploymentUpdateReload();
+
+      if (didReload) {
+        return;
+      }
 
       if (deploymentUpdateResult.issue) {
         useRuntimeStore.getState().setBlockingRuntimeIssue(deploymentUpdateResult.issue);

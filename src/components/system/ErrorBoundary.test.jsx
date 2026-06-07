@@ -15,14 +15,17 @@ function BrokenRenderScreen() {
 describe('ErrorBoundary', () => {
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
+    document.documentElement.removeAttribute('data-app-shell-entered');
   });
 
   afterEach(() => {
+    document.documentElement.removeAttribute('data-app-shell-entered');
     window.sessionStorage.clear();
     vi.restoreAllMocks();
   });
 
-  it('shows calm update reload copy for repeated chunk render failures', async () => {
+  it('shows calm update reload copy for repeated chunk render failures after app shell entry', async () => {
+    document.documentElement.setAttribute('data-app-shell-entered', 'true');
     window.sessionStorage.setItem(
       getDeploymentUpdateRetryStorageKey(),
       JSON.stringify({
