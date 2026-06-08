@@ -2,9 +2,18 @@
 
 
 
+## M-PWA-10 — Final mobile/PWA release QA closure
+
+M-PWA-10 defines the final release QA gate for the mobile/PWA readiness track. It is documentation/checklist only: source validation must pass and live Android, iOS, and desktop browser evidence must be captured before mobile/PWA readiness is considered closed. See `docs/dev-rule/mobile-pwa-final-release-qa-closure.md`.
+
+## M-PWA-09 — Offline write sync architecture
+
+M-PWA-09 is architecture documentation only. The current app remains read-only while offline, with no queued writes, background sync, authenticated service-worker data caching, or mutation replay. Future offline write sync requires operation IDs, idempotency, replay guards, auth/account checks, duplicate prevention, and explicit pending/synced/failed UI states before implementation. See `docs/dev-rule/mobile-pwa-offline-write-sync-architecture.md`.
+
+
 ## M-PWA-08D — Install App public page and iOS fallback reset
 
-M-PWA-08D corrects the remaining Install App and iOS fallback drift. The stable `More > Install App` page now uses the shared public document shell, and the static fallback can reset stale service-worker/cache state before navigating back into fitmacros after reconnect. See `docs/dev-rule/mobile-pwa-install-app-public-page-and-ios-fallback-reset.md`.
+M-PWA-10B corrects the remaining Install App and offline recovery drift. The stable `More > Install App` page now uses the shared public document shell without a More-context Back action, and the static fallback auto-recovers with a non-destructive network probe plus cache-busted navigation after reconnect. See `docs/dev-rule/mobile-pwa-offline-recovery-reliability-install-app-shell-alignment.md`.
 
 ## M-PWA-08C install app and startup recovery simplification
 

@@ -1,3 +1,24 @@
+# M-PWA-10B — Offline recovery reliability and Install App shell alignment
+
+- Removed the destructive iOS static fallback recovery that unregistered service workers and cleared `fitmacros-sw-*` caches; the fallback now uses a non-destructive network probe and cache-busted navigation after reconnect.
+- Added a dedicated offline recovery reload path for React startup offline recovery so Android and React-mounted recovery screens auto-navigate after reconnect without using the deployment-update service-worker reload path.
+- Kept offline startup recovery buttonless and toast-free: the user sees one centered offline recovery screen and fitmacros recovers automatically after the app origin is reachable.
+- Updated the Install App page so it ignores the More-context Back action and follows the public document page pattern without a back button.
+- Scope was limited to offline recovery reliability, Install App shell alignment, validation, tests, docs, and changelog; no offline writes, Firebase rules/data contract, package dependency versions, food logging logic, macro math, simulator, billing, ads, analytics semantics, onboarding, profile, nav, bottom-nav, or toast visual behavior was changed.
+
+# M-PWA-10 — Final mobile/PWA release QA closure
+
+- Added the final mobile/PWA release closure checklist in `docs/dev-rule/mobile-pwa-final-release-qa-closure.md`, defining source validation, live device/browser evidence, go/no-go rules, toast-message boundaries, and release-stop conditions.
+- Linked M-PWA-10 from the PWA shell contract and QA matrix so mobile/PWA readiness cannot be called complete from source validation alone.
+- Scope was documentation/checklist only; no runtime behavior, package files, Firebase rules/data contract, food logging, macro math, simulator, billing, ads, analytics, onboarding, profile, nav, bottom-nav, or toast visual behavior was changed.
+
+# M-PWA-09 — Offline write sync architecture
+
+- Added the offline write sync architecture record in `docs/dev-rule/mobile-pwa-offline-write-sync-architecture.md` while keeping offline writes explicitly unimplemented.
+- Documented the future operation-envelope model, idempotency requirements, replay guards, auth/account checks, duplicate-prevention rules, failure handling, and UI state requirements for any later offline write-sync project.
+- Confirmed the current app remains read-only while offline: no queued writes, no background sync, no authenticated service-worker data caching, no mutation replay, and no Firebase rules/data-contract changes.
+- Scope was architecture documentation only; no package files, runtime code, food logging logic, Firebase rules, macro math, simulator, billing, ads, analytics, onboarding, profile, nav, bottom-nav, or toast visual behavior was changed.
+
 # M-PWA-08D — Install App public page and iOS fallback reset
 
 - Rebuilt the stable `More > Install App` destination with the shared public document shell so it follows the same design language as public/help pages instead of More-specific card styling.

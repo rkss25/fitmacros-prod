@@ -35,7 +35,7 @@ That static fallback cannot use React. It must still follow the same approved re
 - Added a startup app-shell marker so manual deployment update prompts are reserved for after the app shell has actually been entered.
 - Changed startup import deployment-update failures to request automatic recovery before rendering a fallback.
 - Changed startup deployment recovery UI to show `Updating fitmacros.` instead of the manual `Update needed` reload card.
-- Hardened `public/offline.html` so reconnect recovery unregisters current service workers, clears `fitmacros-sw-*` caches, then performs a cache-busted navigation back into fitmacros.
+- Superseded by M-PWA-10B: `public/offline.html` no longer unregisters service workers or clears `fitmacros-sw-*` caches because that proved unsafe on iOS installed PWA recovery. The fallback now uses a non-destructive network probe and cache-busted navigation.
 
 ## Explicit non-goals
 
@@ -64,7 +64,7 @@ That static fallback cannot use React. It must still follow the same approved re
 4. Launch the installed PWA.
 5. Confirm the centered offline fallback appears with no button and no toast.
 6. Restore connection.
-7. Confirm the fallback automatically clears the stale SW/cache shell and opens fitmacros.
+7. Confirm the fallback automatically opens fitmacros after reconnect without unregistering service workers or clearing caches.
 
 ### Startup update
 

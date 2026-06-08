@@ -263,6 +263,46 @@ function requestReloadThroughWaitingServiceWorker({ rootWindow, serviceWorker })
     });
 }
 
+export function buildOfflineRecoveryReloadUrl(rootWindow, targetPath = '/today') {
+  try {
+    const nextUrl = new URL(targetPath, rootWindow?.location?.origin || 'https://fitmacros.app');
+    nextUrl.searchParams.set('source', 'offline_reconnect');
+    nextUrl.searchParams.set('fitmacros_recovery_reload', String(Date.now()));
+    return nextUrl.toString();
+  } catch {
+    return `/today?source=offline_reconnect&fitmacros_recovery_reload=${Date.now()}`;
+  }
+}
+
+export function requestOfflineRecoveryReload(environment = globalThis) {
+  const rootWindow = getWindow(environment);
+
+  if (!rootWindow?.location) {
+    return false;
+  }
+
+  const online = getNavigator(environment)?.onLine !== false;
+
+  if (!online) {
+    return false;
+  }
+
+  const nextUrl = buildOfflineRecoveryReloadUrl(rootWindow);
+
+  if (typeof rootWindow.location.replace === 'function') {
+    rootWindow.location.replace(nextUrl);
+    return true;
+  }
+
+  if (typeof rootWindow.location.assign === 'function') {
+    rootWindow.location.assign(nextUrl);
+    return true;
+  }
+
+  rootWindow.location.href = nextUrl;
+  return true;
+}
+
 export function requestDeploymentUpdateReload(environment = globalThis) {
   const rootWindow = getWindow(environment);
 

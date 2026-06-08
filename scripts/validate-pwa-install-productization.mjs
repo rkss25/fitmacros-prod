@@ -35,6 +35,7 @@ assert(moreSource.includes('label="Install App"'), 'More menu install entry must
 assert(helpSource.includes('PublicDocumentShell'), 'Install App page must use the shared public document shell.');
 assert(!helpSource.includes('PwaInstallHelpScreen.module.css') && !helpSource.includes('Card from'), 'Install App page must not use More-specific card/module styling.');
 assert(helpSource.includes('title="Install App"'), 'Install page title must be Install App.');
+assert(!helpSource.includes('utility={action}'), 'Install App page must not render the More-context Back action.');
 assert(helpSource.includes('App Store and Google Play'), 'Install page must mention App Store and Google Play availability.');
 assert(helpSource.includes('The native iOS App Store version is coming soon'), 'Install page must clearly state App Store availability.');
 assert(helpSource.includes('The native Android Google Play version is coming soon'), 'Install page must clearly state Google Play availability.');

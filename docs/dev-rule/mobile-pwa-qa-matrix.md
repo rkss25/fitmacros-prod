@@ -151,7 +151,8 @@ When a row fails, classify it before changing code.
 | Shared overlay/sheet behavior contract | M-PWA-06 |
 | Bundle ownership, import graph, route lazy-boundary protection | M-PWA-07 |
 | Usage-gated install prompt productization and measurement | M-PWA-08 |
-| Offline write sync with idempotency, replay, conflict handling, and observability | M-PWA-09 |
+| Offline write sync architecture with idempotency, replay, conflict handling, and observability | M-PWA-09 architecture only |
+| Final mobile/PWA release closure, go/no-go evidence, and rollout checklist | M-PWA-10 |
 
 ## M-PWA-01 acceptance criteria
 
@@ -163,3 +164,10 @@ M-PWA-01 is complete when:
 - Deployment/browser-cache issues are explicitly separated from real implementation blockers.
 - Later-phase findings are documented without implementation.
 - No runtime behavior, package dependency, Firebase, food logging, macro, nav, onboarding, billing, ads, analytics, or service-worker behavior is changed.
+
+
+## M-PWA-10 final closure use
+
+M-PWA-10 uses this matrix as the live-device evidence tracker. A source-level pass is not enough for release closure. Android installed PWA, iOS installed PWA/static fallback, desktop Chrome manifest validation, update recovery, offline startup, Install App page design, safe-area behavior, keyboard composers, and deployed auth/helper headers must be manually verified before mobile/PWA readiness is considered closed.
+
+If a final QA row fails, classify it before coding. Do not mix release closure with new offline-write implementation, Firebase rules changes, package dependencies, food logging logic, or unrelated UI redesign.

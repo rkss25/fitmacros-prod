@@ -80,7 +80,10 @@ import {
   markRecoveryReloadRequested,
   markRecoveryRetryRequested,
 } from '../lib/runtime/recovery';
-import { requestDeploymentUpdateReload } from '../lib/runtime/deploymentUpdateRecovery';
+import {
+  requestDeploymentUpdateReload,
+  requestOfflineRecoveryReload,
+} from '../lib/runtime/deploymentUpdateRecovery';
 import useMobileViewportHardening from '../lib/hooks/useMobileViewportHardening';
 import useRouteResolution from '../lib/hooks/useRouteResolution';
 import useStripeSuccessPoller from '../lib/hooks/useStripeSuccessPoller';
@@ -468,10 +471,9 @@ export default function App() {
           }}
           onReload={() => {
             markRecoveryReloadRequested(runtimeIssue?.reasonCode);
-            const didReload = requestDeploymentUpdateReload();
-            if (didReload) {
-              setStartupOfflineRecoveryActive(false);
-            }
+            const didReload = runtimeIssue?.reasonCode === 'startup_offline'
+              ? requestOfflineRecoveryReload()
+              : requestDeploymentUpdateReload();
             return didReload;
           }}
           autoReloadOnUpdate={!authenticatedShellEntered}

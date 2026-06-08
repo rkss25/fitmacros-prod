@@ -104,6 +104,7 @@
         const status = document.getElementById('offline-status');
         let navigating = false;
         let reconnectTimer = 0;
+        let probeInFlight = false;
 
         const setStatus = (message) => {
           status.textContent = message;
@@ -116,50 +117,50 @@
           return nextUrl.toString();
         };
 
-        const resetServiceWorkerShell = async () => {
-          const tasks = [];
+        const probeConnection = async () => {
+          if (!navigator.onLine || probeInFlight) return false;
 
-          if ('serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistrations === 'function') {
-            tasks.push(
-              navigator.serviceWorker
-                .getRegistrations()
-                .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
-                .catch(() => undefined)
-            );
+          probeInFlight = true;
+          try {
+            const controller = new AbortController();
+            const timeout = window.setTimeout(() => controller.abort(), 4500);
+            const probeUrl = new URL('/', window.location.origin);
+            probeUrl.searchParams.set('fitmacros_probe', String(Date.now()));
+            const response = await fetch(probeUrl.toString(), {
+              method: 'GET',
+              cache: 'no-store',
+              credentials: 'same-origin',
+              redirect: 'follow',
+              signal: controller.signal,
+            });
+            window.clearTimeout(timeout);
+            return Boolean(response && (response.ok || response.type === 'opaqueredirect'));
+          } catch {
+            return false;
+          } finally {
+            probeInFlight = false;
           }
-
-          if ('caches' in window && typeof window.caches.keys === 'function') {
-            tasks.push(
-              window.caches
-                .keys()
-                .then((names) => Promise.all(
-                  names
-                    .filter((name) => name.startsWith('fitmacros-sw-'))
-                    .map((name) => window.caches.delete(name))
-                ))
-                .catch(() => undefined)
-            );
-          }
-
-          await Promise.all(tasks);
         };
 
         const openFitmacros = async () => {
           if (navigating || !navigator.onLine) return;
 
+          const connected = await probeConnection();
+          if (!connected || navigating) {
+            setStatus('Nothing is queued while offline.');
+            return;
+          }
+
           navigating = true;
           window.clearInterval(reconnectTimer);
           setStatus('Connection restored. Opening fitmacros...');
-          await resetServiceWorkerShell();
-
-          const todayUrl = buildRecoveryUrl('/today');
-          window.location.replace(todayUrl);
+          window.location.replace(buildRecoveryUrl('/today'));
 
           window.setTimeout(() => {
             if (document.visibilityState !== 'hidden') {
-              window.location.assign(buildRecoveryUrl('/'));
+              window.location.href = buildRecoveryUrl('/');
             }
-          }, 900);
+          }, 1200);
         };
 
         const recoverWhenOnline = () => {
@@ -177,8 +178,8 @@
           setStatus('Nothing is queued while offline.');
         });
 
-        reconnectTimer = window.setInterval(recoverWhenOnline, 1600);
-        window.setTimeout(recoverWhenOnline, 400);
+        reconnectTimer = window.setInterval(recoverWhenOnline, 2000);
+        window.setTimeout(recoverWhenOnline, 500);
       })();
     </script>
   </body>

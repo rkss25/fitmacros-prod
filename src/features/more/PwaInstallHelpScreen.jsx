@@ -28,14 +28,13 @@ const installSections = [
   },
 ];
 
-export default function PwaInstallHelpScreen({ action = null }) {
+export default function PwaInstallHelpScreen() {
   return (
     <PublicDocumentShell
       eyebrow="Install"
       title="Install App"
       description="Install fitmacros from your browser today. Native App Store and Google Play versions are coming soon."
       sections={installSections}
-      utility={action}
     />
   );
 }

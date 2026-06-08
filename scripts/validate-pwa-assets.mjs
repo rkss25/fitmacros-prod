@@ -208,12 +208,14 @@ assert(
 assert(
   !offlineSource.includes('id="offline-reload"') &&
     offlineSource.includes('setInterval') &&
-    offlineSource.includes('resetServiceWorkerShell') &&
-    offlineSource.includes('registration.unregister()') &&
-    offlineSource.includes('window.caches.delete') &&
+    offlineSource.includes('probeConnection') &&
+    offlineSource.includes("fetch(probeUrl.toString()") &&
     offlineSource.includes('fitmacros_recovery_reload') &&
-    offlineSource.includes("source', 'offline_reconnect'"),
-  'Offline fallback must auto-recover after reconnect with a service-worker/cache reset escape hatch and without a manual reload button.'
+    offlineSource.includes("source', 'offline_reconnect'") &&
+    !offlineSource.includes('resetServiceWorkerShell') &&
+    !offlineSource.includes('registration.unregister()') &&
+    !offlineSource.includes('window.caches.delete'),
+  'Offline fallback must auto-recover after reconnect with a network probe and without a manual reload button, service-worker unregister, or cache deletion.'
 );
 
 console.log('PWA asset validation passed.');
