@@ -1,3 +1,10 @@
+# M-PWA-10C — Final PWA documentation consolidation and stale-doc cleanup
+
+- Consolidated mobile/PWA implementation guidance into `docs/dev-rule/pwa-installability-and-offline-shell.md` as the single current source of truth for installability, offline fallback, update handling, toast ownership, mobile shell behavior, validation, manual QA, and lightweight future enhancements.
+- Removed stale `docs/dev-rule/mobile-pwa-*.md` phase documents so superseded Retry/Reload/static-fallback/service-worker-reset guidance no longer lives in the repo.
+- Updated mobile and overlay validation scripts to validate against the single current PWA implementation document instead of deleted phase-specific docs.
+- Scope was documentation and validation-script cleanup only; no runtime behavior, package dependency versions, service-worker behavior, offline writes, Firebase rules/data contract, food logging logic, macro math, simulator, billing, ads, analytics semantics, onboarding, profile, nav, bottom-nav, or toast visual behavior was changed.
+
 # M-PWA-10B — Offline recovery reliability and Install App shell alignment
 
 - Removed the destructive iOS static fallback recovery that unregistered service workers and cleared `fitmacros-sw-*` caches; the fallback now uses a non-destructive network probe and cache-busted navigation after reconnect.

@@ -47,17 +47,16 @@ includes('src/components/ui/ToastNotice.module.css', 'z-index', 'ToastNotice own
 includes('src/components/system/AppCrashScreen.module.css', '100dvh', 'Runtime fallback/recovery uses dynamic viewport height');
 includes('src/lib/hooks/useMobileViewportHardening.js', 'visualViewport', 'mobile viewport hardening observes visualViewport');
 
-const doc = read('docs/dev-rule/mobile-pwa-browser-automation.md');
+const doc = read('docs/dev-rule/pwa-installability-and-offline-shell.md');
 for (const phrase of [
-  'M-PWA-05',
-  'No package dependency was added',
+  'Mobile shell',
   'Playwright/Lighthouse',
   '390x844',
   '430x932',
   '768x1024',
   'desktop narrow',
 ]) {
-  assert(doc.includes(phrase), `M-PWA-05 doc records ${phrase}`);
+  assert(doc.includes(phrase), `Current PWA doc records ${phrase}`);
 }
 
 const failures = checks.filter((check) => !check.ok);

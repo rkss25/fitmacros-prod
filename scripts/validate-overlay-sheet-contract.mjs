@@ -20,7 +20,7 @@ function includes(file, fragment, message = `${file} contains ${fragment}`) {
 assert(existsSync(resolve(root, 'src/components/ui/overlays/DialogOverlay.jsx')), 'DialogOverlay shared primitive exists');
 assert(existsSync(resolve(root, 'src/components/ui/overlays/SheetOverlay.jsx')), 'SheetOverlay shared primitive exists');
 assert(existsSync(resolve(root, 'src/lib/hooks/useOverlayScrollLock.js')), 'shared overlay scroll lock hook exists');
-assert(existsSync(resolve(root, 'docs/dev-rule/mobile-pwa-shared-overlay-sheet-contract.md')), 'M-PWA-06 overlay contract doc exists');
+assert(existsSync(resolve(root, 'docs/dev-rule/pwa-installability-and-offline-shell.md')), 'current PWA implementation doc exists');
 
 includes('src/components/ui/overlays/DialogOverlay.jsx', 'useOverlayScrollLock(Boolean(open && lockBodyScroll))', 'DialogOverlay uses shared scroll lock hook');
 includes('src/components/ui/BottomComposer.jsx', 'useOverlayScrollLock(open)', 'BottomComposer uses shared scroll lock hook');
@@ -46,9 +46,9 @@ for (const [file, primitive] of [
   includes(file, primitive, `${file} uses shared ${primitive}`);
 }
 
-const doc = read('docs/dev-rule/mobile-pwa-shared-overlay-sheet-contract.md');
+const doc = read('docs/dev-rule/pwa-installability-and-offline-shell.md');
 for (const phrase of [
-  'M-PWA-06',
+  'Shared overlay/sheet behavior',
   'DialogOverlay',
   'SheetOverlay',
   'BottomComposer',
@@ -58,7 +58,7 @@ for (const phrase of [
   'focus trap',
   'No screen-specific PWA safe-area hacks',
 ]) {
-  assert(doc.includes(phrase), `M-PWA-06 contract doc records ${phrase}`);
+  assert(doc.includes(phrase), `Current PWA doc records ${phrase}`);
 }
 
 const failures = checks.filter((check) => !check.ok);
