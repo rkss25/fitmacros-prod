@@ -325,7 +325,8 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.rowLocked {
+.rowLocked,
+.rowPremium {
   color: var(--premium);
 }
 

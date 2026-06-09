@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
-import SectionHeaderBlock from '../../components/layout/SectionHeaderBlock';
 import * as stripeBillingApi from '../../lib/firebase/stripeBilling';
 import { usePlanSummary } from '../../stores/billingStore.selectors';
 import {
@@ -19,7 +18,7 @@ import styles from './PremiumPlansScreen.module.css';
 
 const PREMIUM_TRIAL_LABEL = '14-day free trial';
 const MONTHLY_PRICE = '$3.99';
-const ANNUAL_PRICE = '$39.99';
+const ANNUAL_PRICE = '$29.99';
 
 const PREMIUM_BENEFITS = [
   'Full history and insight ranges',
@@ -43,18 +42,12 @@ const PLAN_OPTIONS = [
     title: 'Monthly',
     price: MONTHLY_PRICE,
     cadence: '/ month',
-    detail: `${PREMIUM_TRIAL_LABEL}, then monthly billing.`,
-    helper: 'Best when you want to try Premium with flexibility.',
-    badge: 'Flexible',
   },
   {
     key: 'annual',
     title: 'Annual',
     price: ANNUAL_PRICE,
     cadence: '/ year',
-    detail: `${PREMIUM_TRIAL_LABEL}, then yearly billing.`,
-    helper: 'About two months free compared with monthly.',
-    badge: 'Best value',
     highlighted: true,
   },
 ];
@@ -126,26 +119,20 @@ export default function PremiumPlansScreen() {
   return (
     <section className={screenStyles.pageNoTop}>
       <div className={styles.screen}>
-        <Card padding="14px" variant="subtle" className={styles.summaryCard}>
-          <div className={styles.summaryHeader}>
-            <div className={styles.crownBadge} aria-hidden="true">
-              <appIcons.premium.crown size={19} strokeWidth={3} />
-            </div>
-            <div className={styles.summaryCopy}>
-              <div className={styles.eyebrow}>Premium</div>
-              <h1 className={styles.title}>
-                {isPremium ? 'Your Premium plan is active' : 'Upgrade when you need more range'}
-              </h1>
-              <p className={styles.description}>
-                {isPremium
-                  ? 'You have access to full ranges, automation, planning tools, exports, and an ad-free tracker.'
-                  : 'Keep the free tracker for daily logging. Premium adds full ranges, deeper planning, automation, and exports.'}
-              </p>
-            </div>
-          </div>
+        <Card padding="0" variant="subtle" className={styles.sectionCard}>
+          <SectionIntro
+            icon={appIcons.premium.crown}
+            title={isPremium ? 'Your Premium plan is active' : 'Go Premium'}
+            titleAs="h1"
+            description={
+              isPremium
+                ? 'You have full ranges, automation, planning tools, exports, and an ad-free tracker.'
+                : 'Keep daily tracking free. Upgrade when you need deeper ranges, planning tools, automation, and exports.'
+            }
+          />
 
           {isPremium ? (
-            <div className={styles.manageRow}>
+            <div className={styles.activePlanActions}>
               <Button
                 variant="secondary"
                 onClick={handleManageSubscription}
@@ -155,7 +142,7 @@ export default function PremiumPlansScreen() {
                 <appIcons.premium.settings size={15} strokeWidth={2.35} />
                 <span>Manage subscription</span>
               </Button>
-              <p className={styles.smallNote}>
+              <p className={styles.inlineNote}>
                 Billing changes are handled securely and reflected back in fitmacros.
               </p>
             </div>
@@ -163,11 +150,12 @@ export default function PremiumPlansScreen() {
         </Card>
 
         {!isPremium ? (
-          <section className={styles.sectionBlock}>
-            <SectionHeaderBlock
-              eyebrow="Plans"
-              title="Start with 14 days free"
-              description="Choose monthly or annual access. You can review the plan in checkout before subscribing."
+          <Card padding="0" variant="subtle" className={styles.sectionCard}>
+            <SectionIntro
+              icon={appIcons.more.pricing}
+              titleAs="h2"
+              title="Pricing"
+              description={`${PREMIUM_TRIAL_LABEL}, then choose the plan that fits you.`}
             />
 
             <div className={styles.pricingGrid}>
@@ -181,60 +169,79 @@ export default function PremiumPlansScreen() {
                 />
               ))}
             </div>
-          </section>
+          </Card>
         ) : null}
 
-        <section className={styles.sectionBlock}>
-          <SectionHeaderBlock
-            eyebrow="Access"
-            title="What Premium unlocks"
-            description="The same fitmacros tracker, with fewer limits and more planning depth."
+        <Card padding="0" variant="subtle" className={styles.sectionCard}>
+          <SectionIntro
+            icon={appIcons.premium.check}
+            titleAs="h2"
+            title="What you get"
+            description="Free tracking stays useful. Premium removes the limits when you want more depth."
           />
 
-          <Card padding="14px" variant="subtle" className={styles.accessCard}>
-            <div className={styles.listHeader}>Premium includes</div>
-            <div className={styles.list}>
-              {PREMIUM_BENEFITS.map((label) => (
-                <BenefitRow key={label} label={label} />
-              ))}
+          <div className={styles.benefitGroups}>
+            <BenefitGroup title="Premium" items={PREMIUM_BENEFITS} premium />
+            <BenefitGroup title="Free" items={FREE_BENEFITS} />
+          </div>
+        </Card>
+
+        {!isPremium ? (
+          <Card padding="0" variant="subtle" className={styles.sectionCard}>
+            <SectionIntro
+              icon={appIcons.premium.crown}
+              titleAs="h2"
+              title="Start your 14-day free trial"
+              description="Try Premium first. Checkout shows the plan before billing starts."
+            />
+
+            <div className={styles.trialActions}>
+              <Button
+                variant="premium"
+                onClick={() => handleStartCheckout('annual')}
+                disabled={Boolean(busyPlan)}
+                fullWidth
+                className={styles.premiumButton}
+              >
+                <appIcons.premium.crown size={15} strokeWidth={2.75} />
+                <span>{busyPlan === 'annual' ? 'Opening checkout...' : 'Start free trial'}</span>
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => handleStartCheckout('monthly')}
+                disabled={Boolean(busyPlan)}
+                fullWidth
+              >
+                <span>{busyPlan === 'monthly' ? 'Opening checkout...' : 'Use monthly instead'}</span>
+              </Button>
             </div>
           </Card>
-        </section>
-
-        <section className={styles.sectionBlock}>
-          <SectionHeaderBlock
-            eyebrow="Free plan"
-            title="The core tracker stays free"
-            description="Free users can keep logging and reviewing the current 1W range."
-          />
-
-          <Card padding="14px" variant="subtle" className={styles.accessCard}>
-            <div className={styles.listHeader}>Free includes</div>
-            <div className={styles.list}>
-              {FREE_BENEFITS.map((label) => (
-                <BenefitRow key={label} label={label} subtle />
-              ))}
-            </div>
-          </Card>
-        </section>
+        ) : null}
       </div>
     </section>
   );
 }
 
+function SectionIntro({ icon: Icon, title, description, titleAs: TitleTag = 'h2' }) {
+  return (
+    <div className={styles.sectionIntro}>
+      <span className={styles.sectionIcon} aria-hidden="true">
+        <Icon size={30} strokeWidth={2.65} />
+      </span>
+      <div className={styles.sectionCopy}>
+        <TitleTag className={styles.sectionTitle}>{title}</TitleTag>
+        {description ? <p className={styles.sectionDescription}>{description}</p> : null}
+      </div>
+    </div>
+  );
+}
+
 function PlanCard({ plan, busy, disabled, onStart }) {
   return (
-    <Card
-      padding="14px"
-      variant="subtle"
-      className={`${styles.planCard}${plan.highlighted ? ` ${styles.planCardHighlighted}` : ''}`}
-    >
-      <div className={styles.planTopRow}>
-        <div className={styles.planTitleWrap}>
-          <div className={styles.planTitle}>{plan.title}</div>
-          <div className={styles.planDetail}>{plan.detail}</div>
-        </div>
-        <span className={styles.planBadge}>{plan.badge}</span>
+    <div className={`${styles.planCard}${plan.highlighted ? ` ${styles.planCardRecommended}` : ''}`}>
+      <div className={styles.planHeader}>
+        <div className={styles.planTitle}>{plan.title}</div>
+        {plan.highlighted ? <div className={styles.recommendedLabel}>Recommended</div> : null}
       </div>
 
       <div className={styles.priceRow}>
@@ -242,34 +249,46 @@ function PlanCard({ plan, busy, disabled, onStart }) {
         <span className={styles.planCadence}>{plan.cadence}</span>
       </div>
 
-      <p className={styles.planHelper}>{plan.helper}</p>
-
       <Button
         variant={plan.highlighted ? 'premium' : 'secondary'}
         onClick={onStart}
         disabled={disabled}
         fullWidth
+        className={plan.highlighted ? styles.premiumButton : ''}
       >
-        <appIcons.premium.externalLink size={15} strokeWidth={2.35} />
-        <span>{busy ? 'Opening checkout...' : `Start ${plan.title.toLowerCase()}`}</span>
+        <span>{busy ? 'Opening checkout...' : `Choose ${plan.title}`}</span>
       </Button>
-    </Card>
+    </div>
   );
 }
 
-function BenefitRow({ label, subtle = false }) {
+function BenefitGroup({ title, items, premium = false }) {
+  const Icon = premium ? appIcons.premium.crown : appIcons.premium.check;
+
+  return (
+    <div className={styles.benefitGroup}>
+      <div className={styles.benefitGroupHeader}>
+        <span className={premium ? styles.benefitGroupIconPremium : styles.benefitGroupIcon} aria-hidden="true">
+          <Icon size={16} strokeWidth={premium ? 2.8 : 2.55} />
+        </span>
+        <span>{title}</span>
+      </div>
+      <div className={styles.benefitList}>
+        {items.map((label) => (
+          <BenefitRow key={label} label={label} premium={premium} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function BenefitRow({ label, premium = false }) {
   return (
     <div className={styles.benefitRow}>
-      <span
-        className={`${styles.benefitIconWrap}${subtle ? ` ${styles.benefitIconWrapSubtle}` : ''}`}
-      >
+      <span className={premium ? styles.benefitIconPremium : styles.benefitIcon} aria-hidden="true">
         <appIcons.premium.check size={13} strokeWidth={2.8} />
       </span>
-      <span
-        className={`${styles.benefitLabel}${subtle ? ` ${styles.benefitLabelSubtle}` : ''}`}
-      >
-        {label}
-      </span>
+      <span className={styles.benefitLabel}>{label}</span>
     </div>
   );
 }

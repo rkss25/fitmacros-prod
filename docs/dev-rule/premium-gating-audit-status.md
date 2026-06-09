@@ -63,9 +63,18 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 - Updated the frontend feature catalog so `featureKeys.historyAdjustment` resolves as free access for both free and Premium users.
 - Updated Stripe entitlement constants so backend-synced free and Premium entitlement payloads also keep `historyAdjustment` available.
 - Reworked the authenticated Premium screen again to follow the same app-page/card/list design language used by authenticated pages, without a sticky CTA or separate premium background treatment.
-- Updated Premium pricing presentation to show a 14-day free trial, then `$3.99 / month` or `$39.99 / year`.
+- Updated Premium pricing presentation to show a 14-day free trial, then `$3.99 / month` or `$29.99 / year`.
 - Added checkout support for monthly vs annual billing intervals while preserving the existing Stripe Checkout and customer portal boundaries.
 - Added a configurable `STRIPE_PREMIUM_TRIAL_DAYS` runtime value that defaults to `14` and passes the trial duration into Checkout subscription data.
+
+
+## Implemented in PREMIUM-07C
+
+- Updated the annual Premium display price to `$29.99 / year` while keeping the existing environment-based Stripe price id boundary unchanged.
+- Added a conditional More menu row directly below the profile card for non-Premium users: crown icon plus `Go Premium` in the premium accent. Premium users do not see this row.
+- Rebuilt the authenticated Premium screen around the same app-card language used by authenticated screens: no floating descriptions outside wrappers, no all-caps section labels, no icon backgrounds/borders, no main-card borderlines, and no sticky CTA.
+- Kept the crown as the Premium identity badge and the golden padlock as the locked menu/button/range indicator.
+- Simplified pricing to side-by-side Monthly and Annual cards, moved benefit comparison into one seamless card section, and added a concise bottom trial CTA section.
 
 ## Current premium architecture map
 
@@ -88,7 +97,7 @@ These were verified but intentionally not changed in these small slices:
 - Backend entitlement constants still need coverage alignment with the frontend feature catalog.
 - Mutation-level premium guards for template writes still need a separate, careful phase. History adjustment is now a free feature and no longer needs premium guards.
 - Ads/ad-free readiness behavior was not changed.
-- Public pricing still needs a separate alignment decision if the public `/pricing` page should display the same `$3.99` monthly / `$39.99` annual pricing.
+- Public pricing still needs a separate alignment decision if the public `/pricing` page should display the same `$3.99` monthly / `$29.99` annual pricing.
 
 ## Guardrails preserved
 

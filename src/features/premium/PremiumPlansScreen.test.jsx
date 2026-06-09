@@ -46,23 +46,24 @@ describe('PremiumPlansScreen', () => {
     mockCreatePremiumPortalSession.mockResolvedValue({ url: '', error: 'not ready' });
   });
 
-  it('shows authenticated-page premium copy and the new trial pricing for free users', () => {
+  it('shows authenticated-page premium copy and the updated trial pricing for free users', () => {
     renderScreen();
 
-    expect(screen.getByRole('heading', { name: 'Upgrade when you need more range' })).toBeInTheDocument();
-    expect(screen.getByText('Keep the free tracker for daily logging. Premium adds full ranges, deeper planning, automation, and exports.')).toBeInTheDocument();
-    expect(screen.getByText('14-day free trial, then monthly billing.')).toBeInTheDocument();
-    expect(screen.getByText('14-day free trial, then yearly billing.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Go Premium', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText('Keep daily tracking free. Upgrade when you need deeper ranges, planning tools, automation, and exports.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Pricing', level: 2 })).toBeInTheDocument();
+    expect(screen.getByText('14-day free trial, then choose the plan that fits you.')).toBeInTheDocument();
     expect(screen.getByText('$3.99')).toBeInTheDocument();
-    expect(screen.getByText('$39.99')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /start monthly/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /start annual/i })).toBeInTheDocument();
+    expect(screen.getByText('$29.99')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /choose monthly/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /choose annual/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Start your 14-day free trial', level: 2 })).toBeInTheDocument();
   });
 
   it('starts checkout with the selected billing interval', async () => {
     renderScreen();
 
-    fireEvent.click(screen.getByRole('button', { name: /start annual/i }));
+    fireEvent.click(screen.getByRole('button', { name: /choose annual/i }));
 
     await waitFor(() => {
       expect(mockCreatePremiumCheckoutSession).toHaveBeenCalledWith({
@@ -72,7 +73,7 @@ describe('PremiumPlansScreen', () => {
     });
   });
 
-  it('does not expose sandbox or webhook implementation wording', () => {
+  it('does not expose sandbox, webhook, sticky, or all-caps implementation wording', () => {
     renderScreen();
 
     const screenText = document.body.textContent || '';
@@ -82,6 +83,7 @@ describe('PremiumPlansScreen', () => {
     expect(screenText).not.toMatch(/source of truth/i);
     expect(screenText).not.toMatch(/test mode/i);
     expect(screenText).not.toMatch(/sticky/i);
+    expect(screenText).not.toContain('PREMIUM');
   });
 
   it('shows manage-subscription copy for premium users', () => {
@@ -91,9 +93,9 @@ describe('PremiumPlansScreen', () => {
 
     renderScreen();
 
-    expect(screen.getByRole('heading', { name: 'Your Premium plan is active' })).toBeInTheDocument();
-    expect(screen.getByText('You have access to full ranges, automation, planning tools, exports, and an ad-free tracker.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Your Premium plan is active', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText('You have full ranges, automation, planning tools, exports, and an ad-free tracker.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /manage subscription/i })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /start monthly/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /choose monthly/i })).not.toBeInTheDocument();
   });
 });

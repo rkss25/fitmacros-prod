@@ -12,7 +12,7 @@ import { getInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
 import { getProfilePhotoDownloadUrl } from '../../lib/firebase/profilePhotoRepo';
 import { reportError } from '../../lib/observability/errorReporter';
 import { useAuthStore } from '../../stores/authStore';
-import { useFeatureAllowed } from '../../stores/billingStore.selectors';
+import { useBillingReady, useFeatureAllowed, usePlanSummary } from '../../stores/billingStore.selectors';
 import { useProfileRecord, useSavedProfile } from '../../stores/profileStore.selectors';
 import {
   useAccent,
@@ -29,6 +29,7 @@ import styles from './MoreOverlay.module.css';
 
 const rowIconProps = { size: 15, strokeWidth: 2.1 };
 const premiumLockIconProps = { size: 16, strokeWidth: 3 };
+const premiumCrownIconProps = { size: 16, strokeWidth: 3 };
 const preferenceIconProps = { size: 16, strokeWidth: 2.15 };
 const ACCENT_DRAG_CLICK_THRESHOLD_PX = 24;
 
@@ -88,6 +89,9 @@ export default function MoreOverlay() {
   const profileRecord = useProfileRecord();
   const savedProfile = useSavedProfile();
   const hasSimulatorAccess = useFeatureAllowed(featureKeys.simulator);
+  const billingReady = useBillingReady();
+  const planSummary = usePlanSummary();
+  const showGoPremium = billingReady && !planSummary?.isPremium;
   const { openPremiumPrompt } = usePremiumPrompt('more');
   const { recordSurfaceShown: recordPwaInstallSurfaceShown } = usePwaInstallPrompt();
 
@@ -299,6 +303,10 @@ export default function MoreOverlay() {
     navigateToMoreScreen('install-app');
   }
 
+  function handleGoPremium() {
+    navigateToTab('premium');
+  }
+
   function handleSimulator() {
     if (hasSimulatorAccess) {
       navigateToTab('projectionSimulator');
@@ -506,6 +514,14 @@ export default function MoreOverlay() {
           </button>
 
           <div className={styles.list}>
+            {showGoPremium ? (
+              <MenuRow
+                icon={<appIcons.more.premium {...premiumCrownIconProps} />}
+                label="Go Premium"
+                onClick={handleGoPremium}
+                premium
+              />
+            ) : null}
             <MenuRow
               icon={hasSimulatorAccess ? <appIcons.more.simulator {...rowIconProps} /> : <appIcons.more.lock {...premiumLockIconProps} />}
               label="Simulator"
@@ -622,13 +638,13 @@ export default function MoreOverlay() {
   );
 }
 
-function MenuRow({ icon, label, onClick, locked = false, danger = false }) {
+function MenuRow({ icon, label, onClick, locked = false, danger = false, premium = false }) {
   return (
     <button
       type="button"
       onClick={onClick}
       data-no-press="true"
-      className={[styles.row, locked ? styles.rowLocked : '', danger ? styles.rowDanger : ''].filter(Boolean).join(' ')}
+      className={[styles.row, locked ? styles.rowLocked : '', premium ? styles.rowPremium : '', danger ? styles.rowDanger : ''].filter(Boolean).join(' ')}
     >
       <span className={styles.iconWrap}>{icon}</span>
       <span className={styles.labelWrap}>
