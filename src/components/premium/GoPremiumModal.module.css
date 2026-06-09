@@ -24,22 +24,6 @@
   box-shadow: var(--shadow-floating);
 }
 
-.closeButton {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
-  border: 1px solid var(--divider);
-  background: var(--main-background);
-  color: var(--text-muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
 .badge {
   display: inline-flex;
   align-items: center;
@@ -50,7 +34,7 @@
   border-radius: 999px;
   background: var(--subtle-dark-background);
   color: var(--premium);
-  border: 1px solid var(--divider);
+  border: none;
   font-size: var(--type-size-caption);
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-semibold);
@@ -60,7 +44,6 @@
 .content {
   display: grid;
   gap: 8px;
-  padding-right: 34px;
 }
 
 .title {

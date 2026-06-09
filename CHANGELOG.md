@@ -3925,3 +3925,22 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Template creation idempotency, template composer transaction error routing, Firebase guard/docs cleanup, debug-gated diagnostics, root lockfile restoration, and verified dead-file cleanup only.
 - No Firebase rules, food logging math, simulator math, billing product rules, ads, analytics, top nav, bottom nav mask, or PWA viewport behavior changed.
+
+## PREMIUM-07E — Premium pricing balance, benefit icons, and shared accent outline button
+**Date:** 2026-06-09
+**Type:** premium authenticated UI correction
+
+### Changed
+- Balanced the Monthly and Annual pricing cards by giving Monthly a matching `Flexible` tagline while Annual keeps `Recommended`.
+- Kept pricing cards side by side on small screens and preserved Annual as the emphasized CTA.
+- Corrected pricing copy so both plans clearly include the 14-day free trial and then bill according to the selected plan, with cancellation available anytime.
+- Changed the `What you get` section icon to the Lucide list-todo icon.
+- Kept Premium item bullets as golden checks while retaining the crown only for the Premium subsection icon.
+- Changed the Free subsection icon and bullets to accent-colored check icons.
+- Removed the Premium popup close `X` action and removed the premium chip border.
+- Added a shared `accentOutline` button variant for neutral buttons that keep the normal background interaction while switching the border to the theme accent on hover, press, and focus.
+- Reused the shared `accentOutline` button for the Premium popup `Maybe Later` action and the Monthly checkout button.
+
+### Scope
+- Premium screen pricing/benefit presentation, Premium popup presentation, shared Button variant, docs, and targeted tests only.
+- No billing rules, Stripe price ids, package files, Firebase rules, simulator math, food logging, onboarding, PWA behavior, nav design, or toast visual design changed.

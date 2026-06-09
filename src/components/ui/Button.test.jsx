@@ -54,6 +54,17 @@ describe('Button', () => {
     expect(button).toBeDisabled();
   });
 
+
+
+  it('supports the shared accent outline variant', () => {
+    render(
+      React.createElement(Button, { onClick: vi.fn(), variant: 'accentOutline' }, 'Maybe Later')
+    );
+
+    const button = screen.getByText('Maybe Later').closest('button');
+    expect(button.className).toContain('accentOutline');
+  });
+
   it('renders with title attribute when provided', () => {
     render(
       React.createElement(Button, { onClick: vi.fn(), title: 'Save entry' }, 'Save')

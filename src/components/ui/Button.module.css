@@ -46,12 +46,32 @@
 }
 
 .secondary,
+.accentOutline,
 .compactUtility {
   background: var(--main-background);
   color: var(--type-color-button);
   -webkit-text-fill-color: var(--type-color-button);
   border-color: var(--border);
   box-shadow: var(--shadow-xs);
+}
+
+.accentOutlineHovered,
+.accentOutlinePressed {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.accentOutlineHovered {
+  background: color-mix(in srgb, var(--main-background) 92%, var(--text) 5%);
+}
+
+.accentOutlinePressed {
+  background: color-mix(in srgb, var(--main-background) 88%, var(--text) 8%);
+}
+
+.accentOutline:focus-visible {
+  border-color: var(--accent);
+  box-shadow: var(--interactive-press-ring);
 }
 
 .secondaryHovered {

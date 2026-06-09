@@ -101,12 +101,18 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.planTagline,
 .recommendedLabel {
-  color: var(--premium);
+  min-height: 1em;
+  color: var(--text-muted-ui);
   font-size: var(--type-size-micro);
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-semibold);
   white-space: nowrap;
+}
+
+.recommendedLabel {
+  color: var(--premium);
 }
 
 .priceRow {
@@ -180,6 +186,11 @@
 .benefitGroupIconPremium,
 .benefitIconPremium {
   color: var(--premium);
+}
+
+.benefitGroupIcon,
+.benefitIcon {
+  color: var(--accent);
 }
 
 .benefitList {

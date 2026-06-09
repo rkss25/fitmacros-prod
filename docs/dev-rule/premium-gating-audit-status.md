@@ -84,6 +84,14 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 - Simplified the bottom trial CTA so it defaults to Monthly after the 14-day trial and removed the secondary `Use monthly instead` action.
 - Refined the `What you get` section to make Premium benefits more compelling while keeping Free clearly useful. Premium rows use crown icons; Free rows use check icons.
 
+## Implemented in PREMIUM-07E
+
+- Balanced the side-by-side pricing cards by adding a matching Monthly tagline while Annual keeps the Recommended tagline.
+- Clarified that both Monthly and Annual include the 14-day free trial and then bill according to the selected plan, with cancellation available anytime.
+- Updated the What you get section to use the list-todo section icon, Premium crown subsection icon, golden check bullets for Premium, and accent-colored check icons for Free.
+- Removed the Premium popup close X and removed the premium chip border.
+- Added the shared `accentOutline` button variant and reused it for the Premium popup Maybe Later action and the Monthly checkout button.
+
 ## Current premium architecture map
 
 - Feature definitions and upgrade copy live in `src/domain/features.js`.

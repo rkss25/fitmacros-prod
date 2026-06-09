@@ -8,6 +8,7 @@ const VARIANT_CLASSES = {
   secondary: styles.secondary,
   ghost: styles.ghost,
   compactUtility: styles.compactUtility,
+  accentOutline: styles.accentOutline,
 };
 
 export default function Button({
@@ -62,6 +63,11 @@ function getStateClassName({ disabled, hovered, pressed, variant }) {
   if (variant === 'secondary') {
     if (pressed) return styles.secondaryPressed;
     if (hovered) return styles.secondaryHovered;
+  }
+
+  if (variant === 'accentOutline') {
+    if (pressed) return styles.accentOutlinePressed;
+    if (hovered) return styles.accentOutlineHovered;
   }
 
   if (variant === 'compactUtility') {

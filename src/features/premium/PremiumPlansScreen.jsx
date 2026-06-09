@@ -42,12 +42,14 @@ const PLAN_OPTIONS = [
     title: 'Monthly',
     price: MONTHLY_PRICE,
     cadence: '/ month',
+    tagline: 'Flexible',
   },
   {
     key: 'annual',
     title: 'Annual',
     price: ANNUAL_PRICE,
     cadence: '/ year',
+    tagline: 'Recommended',
     highlighted: true,
   },
 ];
@@ -155,7 +157,7 @@ export default function PremiumPlansScreen() {
               icon={appIcons.more.pricing}
               titleAs="h2"
               title="Pricing"
-              description={`Both plans include a ${PREMIUM_TRIAL_LABEL}. Cancel anytime.`}
+              description={`Both plans include a ${PREMIUM_TRIAL_LABEL}. Monthly bills at ${MONTHLY_PRICE}/month after trial. Annual bills at ${ANNUAL_PRICE}/year after trial. Cancel anytime.`}
             />
 
             <div className={styles.pricingGrid}>
@@ -174,7 +176,7 @@ export default function PremiumPlansScreen() {
 
         <Card padding="0" variant="subtle" className={styles.sectionCard}>
           <SectionIntro
-            icon={appIcons.premium.crown}
+            icon={appIcons.premium.checklist}
             titleAs="h2"
             title="What you get"
             description="Free stays useful for daily tracking. Premium unlocks the tools that make fitmacros faster, deeper, and easier to keep using."
@@ -233,7 +235,7 @@ function PlanCard({ plan, busy, disabled, onStart }) {
     <div className={`${styles.planCard}${plan.highlighted ? ` ${styles.planCardRecommended}` : ''}`}>
       <div className={styles.planHeader}>
         <div className={styles.planTitle}>{plan.title}</div>
-        {plan.highlighted ? <div className={styles.recommendedLabel}>Recommended</div> : null}
+        <div className={plan.highlighted ? styles.recommendedLabel : styles.planTagline}>{plan.tagline}</div>
       </div>
 
       <div className={styles.priceRow}>
@@ -242,7 +244,7 @@ function PlanCard({ plan, busy, disabled, onStart }) {
       </div>
 
       <Button
-        variant={plan.highlighted ? 'premium' : 'secondary'}
+        variant={plan.highlighted ? 'premium' : 'accentOutline'}
         onClick={onStart}
         disabled={disabled}
         fullWidth
@@ -257,7 +259,7 @@ function PlanCard({ plan, busy, disabled, onStart }) {
 }
 
 function BenefitGroup({ title, items, premium = false }) {
-  const GroupIcon = premium ? appIcons.premium.crown : appIcons.dashboard.eaten;
+  const GroupIcon = premium ? appIcons.premium.crown : appIcons.premium.free;
 
   return (
     <div className={styles.benefitGroup}>
@@ -277,12 +279,12 @@ function BenefitGroup({ title, items, premium = false }) {
 }
 
 function BenefitRow({ label, premium = false }) {
-  const Icon = premium ? appIcons.premium.crown : appIcons.premium.check;
+  const Icon = appIcons.premium.check;
 
   return (
     <div className={styles.benefitRow}>
       <span className={premium ? styles.benefitIconPremium : styles.benefitIcon} aria-hidden="true">
-        <Icon size={13} strokeWidth={premium ? 2.8 : 2.8} />
+        <Icon size={13} strokeWidth={2.8} />
       </span>
       <span className={styles.benefitLabel}>{label}</span>
     </div>

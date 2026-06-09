@@ -32,17 +32,6 @@ export default function GoPremiumModal({
       centered
     >
       <Card className={styles.card} padding="18px">
-          <button
-            type="button"
-            data-no-press="true"
-            onClick={onClose}
-            className={styles.closeButton}
-            aria-label="Close premium prompt"
-            title="Close"
-          >
-            <appIcons.premium.close size={18} strokeWidth={2.2} />
-          </button>
-
           <div className={styles.badge}>
             <appIcons.premium.crown size={15} strokeWidth={2.9} />
             <span>Premium</span>
@@ -54,7 +43,7 @@ export default function GoPremiumModal({
           </div>
 
           <div className={styles.actions}>
-            <Button variant="secondary" onClick={onClose} noPressEffect>
+            <Button variant="accentOutline" onClick={onClose} noPressEffect>
               Maybe Later
             </Button>
             <Button variant="premium" onClick={onConfirm} noPressEffect>
