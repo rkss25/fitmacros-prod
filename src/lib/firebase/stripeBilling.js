@@ -25,7 +25,7 @@ function getFunctionsHttpUrl(functionName) {
   return `https://${region}-${projectId}.cloudfunctions.net/${functionName}`;
 }
 
-async function postToStripeFunction(functionName, fallbackMessage) {
+async function postToStripeFunction(functionName, fallbackMessage, payload = {}) {
   const user = auth.currentUser;
 
   if (!user) {
@@ -45,20 +45,21 @@ async function postToStripeFunction(functionName, fallbackMessage) {
       },
       body: JSON.stringify({
         returnUrl: resolveReturnUrl(),
+        ...payload,
       }),
     });
 
-    const payload = await response.json().catch(() => ({}));
+    const responsePayload = await response.json().catch(() => ({}));
 
     if (!response.ok) {
       return {
         url: '',
-        error: normalizeErrorMessage(payload?.error, fallbackMessage),
+        error: normalizeErrorMessage(responsePayload?.error, fallbackMessage),
       };
     }
 
     return {
-      url: String(payload?.url || '').trim(),
+      url: String(responsePayload?.url || '').trim(),
       error: '',
     };
   } catch (error) {
@@ -69,10 +70,11 @@ async function postToStripeFunction(functionName, fallbackMessage) {
   }
 }
 
-export async function createPremiumCheckoutSession() {
+export async function createPremiumCheckoutSession({ billingInterval = 'monthly' } = {}) {
   return postToStripeFunction(
     'createStripeCheckoutSession',
-    'Unable to start premium checkout right now.'
+    'Unable to start premium checkout right now.',
+    { billingInterval }
   );
 }
 

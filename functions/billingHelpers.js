@@ -78,7 +78,13 @@ function buildCheckoutSessionParams({
   returnOrigin,
   priceId,
   uid,
+  billingInterval = 'monthly',
+  trialPeriodDays = 14,
 }) {
+  const normalizedTrialDays = Number.isFinite(Number(trialPeriodDays))
+    ? Math.max(Math.floor(Number(trialPeriodDays)), 0)
+    : 0;
+
   return {
     mode: 'subscription',
     customer: customerId,
@@ -92,12 +98,15 @@ function buildCheckoutSessionParams({
     ],
     allow_promotion_codes: true,
     subscription_data: {
+      ...(normalizedTrialDays > 0 ? { trial_period_days: normalizedTrialDays } : {}),
       metadata: {
         firebaseUid: uid,
+        billingInterval,
       },
     },
     metadata: {
       firebaseUid: uid,
+      billingInterval,
     },
   };
 }

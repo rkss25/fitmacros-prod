@@ -17,24 +17,50 @@ import { analyticsEvents } from '../../lib/observability/eventCatalog';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './PremiumPlansScreen.module.css';
 
+const PREMIUM_TRIAL_LABEL = '14-day free trial';
+const MONTHLY_PRICE = '$3.99';
+const ANNUAL_PRICE = '$39.99';
+
 const PREMIUM_BENEFITS = [
-  'Ad-free tracking',
   'Full history and insight ranges',
   'Advanced charts and trend analysis',
   'Unlimited saved meals',
   'Recurring auto-log',
   'Simulator and PDF exports',
+  'Ad-free tracking',
 ];
 
 const FREE_BENEFITS = [
   'Food logging and macro tracking',
   'Quick Log',
   '1W history and insights',
-  'Core nutrition tracking',
+  'History adjustments for filtered dates',
+];
+
+const PLAN_OPTIONS = [
+  {
+    key: 'monthly',
+    title: 'Monthly',
+    price: MONTHLY_PRICE,
+    cadence: '/ month',
+    detail: `${PREMIUM_TRIAL_LABEL}, then monthly billing.`,
+    helper: 'Best when you want to try Premium with flexibility.',
+    badge: 'Flexible',
+  },
+  {
+    key: 'annual',
+    title: 'Annual',
+    price: ANNUAL_PRICE,
+    cadence: '/ year',
+    detail: `${PREMIUM_TRIAL_LABEL}, then yearly billing.`,
+    helper: 'About two months free compared with monthly.',
+    badge: 'Best value',
+    highlighted: true,
+  },
 ];
 
 export default function PremiumPlansScreen() {
-  const [actionBusy, setActionBusy] = useState(false);
+  const [busyPlan, setBusyPlan] = useState('');
 
   useEffect(() => {
     trackEvent(analyticsEvents.premiumViewed, {
@@ -46,14 +72,16 @@ export default function PremiumPlansScreen() {
   const showFeedbackLoader = useShowFeedbackLoaderAction();
   const resolveFeedback = useResolveFeedbackAction();
 
-  async function handleStartCheckout() {
-    setActionBusy(true);
+  async function handleStartCheckout(billingInterval) {
+    setBusyPlan(billingInterval);
     showFeedbackLoader('Opening checkout...');
 
-    const result = await (stripeBillingApi.createPremiumCheckoutSession?.() ?? Promise.resolve({ url: '', error: 'Premium checkout is not ready yet.' }));
+    const result = await (stripeBillingApi.createPremiumCheckoutSession?.({
+      billingInterval,
+    }) ?? Promise.resolve({ url: '', error: 'Premium checkout is not ready yet.' }));
 
     if (!result.url) {
-      setActionBusy(false);
+      setBusyPlan('');
       resolveFeedback({
         variant: 'error',
         message: feedbackToastMaster.checkoutFailed.message,
@@ -64,19 +92,20 @@ export default function PremiumPlansScreen() {
     trackEvent(analyticsEvents.checkoutStarted, {
       source: 'premium_plans',
       destination: 'stripe_checkout',
+      billingInterval,
     });
 
     window.location.assign(result.url);
   }
 
   async function handleManageSubscription() {
-    setActionBusy(true);
+    setBusyPlan('manage');
     showFeedbackLoader('Opening subscription settings...');
 
     const result = await (stripeBillingApi.createPremiumPortalSession?.() ?? Promise.resolve({ url: '', error: 'Subscription settings are not ready yet.' }));
 
     if (!result.url) {
-      setActionBusy(false);
+      setBusyPlan('');
       resolveFeedback({
         variant: 'error',
         message: feedbackToastMaster.subscriptionSettingsFailed.message,
@@ -97,128 +126,133 @@ export default function PremiumPlansScreen() {
   return (
     <section className={screenStyles.pageNoTop}>
       <div className={styles.screen}>
-        <Card padding="16px" className={styles.heroCard}>
-          <div className={styles.heroTopRow}>
+        <Card padding="14px" variant="subtle" className={styles.summaryCard}>
+          <div className={styles.summaryHeader}>
             <div className={styles.crownBadge} aria-hidden="true">
-              <appIcons.premium.crown size={18} strokeWidth={2.9} />
+              <appIcons.premium.crown size={19} strokeWidth={3} />
             </div>
-            <div className={styles.heroCopy}>
-              <div className={styles.heroMetaRow}>
-                <span className={styles.heroEyebrow}>Premium</span>
-                <span className={styles.planPill}>{isPremium ? 'Active' : 'Optional upgrade'}</span>
-              </div>
-              <h1 className={styles.heroTitle}>
-                {isPremium ? 'Your Premium plan is active' : 'Unlock more when you need it'}
+            <div className={styles.summaryCopy}>
+              <div className={styles.eyebrow}>Premium</div>
+              <h1 className={styles.title}>
+                {isPremium ? 'Your Premium plan is active' : 'Upgrade when you need more range'}
               </h1>
-              <p className={styles.heroBody}>
+              <p className={styles.description}>
                 {isPremium
-                  ? 'You have access to automation, full ranges, advanced insights, exports, and a cleaner tracking experience.'
-                  : 'Keep free tracking as long as you want. Premium adds deeper ranges, automation, planning, and exports.'}
+                  ? 'You have access to full ranges, automation, planning tools, exports, and an ad-free tracker.'
+                  : 'Keep the free tracker for daily logging. Premium adds full ranges, deeper planning, automation, and exports.'}
               </p>
             </div>
           </div>
 
-          <div className={styles.heroActionRow}>
-            <Button
-              variant={isPremium ? 'secondary' : 'premium'}
-              onClick={isPremium ? handleManageSubscription : handleStartCheckout}
-              disabled={actionBusy}
-              fullWidth
-            >
-              {isPremium ? (
-                <>
-                  <appIcons.premium.settings size={15} strokeWidth={2.35} />
-                  <span>Manage subscription</span>
-                </>
-              ) : (
-                <>
-                  <appIcons.premium.externalLink size={15} strokeWidth={2.35} />
-                  <span>Continue to checkout</span>
-                </>
-              )}
-            </Button>
-            <p className={styles.billingNote}>
-              {isPremium
-                ? 'Billing changes are handled securely and reflected back in fitmacros.'
-                : 'Checkout opens outside fitmacros so you can review everything before subscribing.'}
-            </p>
-          </div>
+          {isPremium ? (
+            <div className={styles.manageRow}>
+              <Button
+                variant="secondary"
+                onClick={handleManageSubscription}
+                disabled={busyPlan === 'manage'}
+                fullWidth
+              >
+                <appIcons.premium.settings size={15} strokeWidth={2.35} />
+                <span>Manage subscription</span>
+              </Button>
+              <p className={styles.smallNote}>
+                Billing changes are handled securely and reflected back in fitmacros.
+              </p>
+            </div>
+          ) : null}
         </Card>
 
-        <div className={styles.sectionBlock}>
-          <SectionHeaderBlock
-            eyebrow="Plans"
-            title="Choose your access"
-            description="Start monthly now, or keep using the free core tracker until Premium is useful for your routine."
-          />
-
-          <div className={styles.pricingGrid}>
-            <PlanCard
-              title="Monthly"
-              price="$5.99"
-              detail="Flexible monthly access"
-              badge="Available now"
-              highlighted
+        {!isPremium ? (
+          <section className={styles.sectionBlock}>
+            <SectionHeaderBlock
+              eyebrow="Plans"
+              title="Start with 14 days free"
+              description="Choose monthly or annual access. You can review the plan in checkout before subscribing."
             />
-            <PlanCard
-              title="Annual"
-              price="Soon"
-              detail="A yearly option can be added later."
-            />
-          </div>
-        </div>
 
-        <div className={styles.sectionBlock}>
+            <div className={styles.pricingGrid}>
+              {PLAN_OPTIONS.map((plan) => (
+                <PlanCard
+                  key={plan.key}
+                  plan={plan}
+                  busy={busyPlan === plan.key}
+                  disabled={Boolean(busyPlan)}
+                  onStart={() => handleStartCheckout(plan.key)}
+                />
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        <section className={styles.sectionBlock}>
           <SectionHeaderBlock
-            eyebrow="Benefits"
+            eyebrow="Access"
             title="What Premium unlocks"
-            description="The same fitmacros experience, with fewer limits and deeper planning tools."
+            description="The same fitmacros tracker, with fewer limits and more planning depth."
           />
 
-          <Card padding="14px" className={styles.benefitsCard}>
-            <div className={styles.sectionTitle}>Premium benefits</div>
-
+          <Card padding="14px" variant="subtle" className={styles.accessCard}>
+            <div className={styles.listHeader}>Premium includes</div>
             <div className={styles.list}>
               {PREMIUM_BENEFITS.map((label) => (
                 <BenefitRow key={label} label={label} />
               ))}
             </div>
+          </Card>
+        </section>
 
-            <div className={styles.divider} />
+        <section className={styles.sectionBlock}>
+          <SectionHeaderBlock
+            eyebrow="Free plan"
+            title="The core tracker stays free"
+            description="Free users can keep logging and reviewing the current 1W range."
+          />
 
-            <div className={styles.freeTitle}>The free tracker still includes</div>
-
+          <Card padding="14px" variant="subtle" className={styles.accessCard}>
+            <div className={styles.listHeader}>Free includes</div>
             <div className={styles.list}>
               {FREE_BENEFITS.map((label) => (
                 <BenefitRow key={label} label={label} subtle />
               ))}
             </div>
           </Card>
-        </div>
+        </section>
       </div>
     </section>
   );
 }
 
-function PlanCard({ title, price, detail, badge = '', highlighted = false }) {
+function PlanCard({ plan, busy, disabled, onStart }) {
   return (
     <Card
       padding="14px"
-      className={`${styles.planCard}${highlighted ? ` ${styles.planCardHighlighted}` : ''}`}
+      variant="subtle"
+      className={`${styles.planCard}${plan.highlighted ? ` ${styles.planCardHighlighted}` : ''}`}
     >
       <div className={styles.planTopRow}>
-        <div className={styles.planTitle}>
-          {title}
+        <div className={styles.planTitleWrap}>
+          <div className={styles.planTitle}>{plan.title}</div>
+          <div className={styles.planDetail}>{plan.detail}</div>
         </div>
-        {badge ? <span className={styles.planBadge}>{badge}</span> : null}
+        <span className={styles.planBadge}>{plan.badge}</span>
       </div>
 
-      <div className={styles.planPrice}>
-        {price}
+      <div className={styles.priceRow}>
+        <span className={styles.planPrice}>{plan.price}</span>
+        <span className={styles.planCadence}>{plan.cadence}</span>
       </div>
-      <div className={styles.planDetail}>
-        {detail}
-      </div>
+
+      <p className={styles.planHelper}>{plan.helper}</p>
+
+      <Button
+        variant={plan.highlighted ? 'premium' : 'secondary'}
+        onClick={onStart}
+        disabled={disabled}
+        fullWidth
+      >
+        <appIcons.premium.externalLink size={15} strokeWidth={2.35} />
+        <span>{busy ? 'Opening checkout...' : `Start ${plan.title.toLowerCase()}`}</span>
+      </Button>
     </Card>
   );
 }

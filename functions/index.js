@@ -45,6 +45,7 @@ const stripeWebhookSecretSecret = defineSecret('STRIPE_WEBHOOK_SECRET');
 const ENTITLEMENTS = Object.freeze({
   advancedInsights: true,
   unlimitedHistory: true,
+  historyAdjustment: true,
   unlimitedTemplates: true,
   exports: true,
   aiCoaching: true,
@@ -54,6 +55,7 @@ const ENTITLEMENTS = Object.freeze({
 const FREE_ENTITLEMENTS = Object.freeze({
   advancedInsights: false,
   unlimitedHistory: false,
+  historyAdjustment: true,
   unlimitedTemplates: false,
   exports: false,
   aiCoaching: false,
@@ -87,6 +89,13 @@ function readStripeConfig() {
     stripeMonthlyPriceId: String(
       process.env.STRIPE_PREMIUM_MONTHLY_PRICE_ID || ''
     ).trim(),
+    stripeAnnualPriceId: String(
+      process.env.STRIPE_PREMIUM_ANNUAL_PRICE_ID || ''
+    ).trim(),
+    premiumTrialDays: Number.parseInt(
+      process.env.STRIPE_PREMIUM_TRIAL_DAYS || '14',
+      10
+    ),
     portalConfigurationId: String(
       process.env.STRIPE_PORTAL_CONFIGURATION_ID || ''
     ).trim(),
@@ -535,14 +544,12 @@ exports.createStripeCheckoutSession = onRequest(
       return;
     }
 
-    const { stripeMonthlyPriceId, allowedOrigins } = readStripeConfig();
-
-    if (!stripeMonthlyPriceId) {
-      res
-        .status(500)
-        .json({ error: 'Stripe monthly premium price id is not configured.' });
-      return;
-    }
+    const {
+      stripeMonthlyPriceId,
+      stripeAnnualPriceId,
+      premiumTrialDays,
+      allowedOrigins,
+    } = readStripeConfig();
 
     const authToken = await authenticateHttpRequest(req);
 
@@ -553,6 +560,28 @@ exports.createStripeCheckoutSession = onRequest(
 
     const body = await readJsonBody(req);
     const requestOrigin = normalizeOrigin(req.headers.origin || '');
+    const billingInterval = String(body?.billingInterval || 'monthly')
+      .trim()
+      .toLowerCase();
+
+    if (!['monthly', 'annual'].includes(billingInterval)) {
+      res.status(400).json({ error: 'A valid billing interval is required.' });
+      return;
+    }
+
+    const selectedPriceId =
+      billingInterval === 'annual' ? stripeAnnualPriceId : stripeMonthlyPriceId;
+
+    if (!selectedPriceId) {
+      res.status(500).json({
+        error:
+          billingInterval === 'annual'
+            ? 'Stripe annual premium price id is not configured.'
+            : 'Stripe monthly premium price id is not configured.',
+      });
+      return;
+    }
+
     const returnOrigin = validateReturnOrigin(
       body?.returnUrl,
       requestOrigin,
@@ -579,8 +608,10 @@ exports.createStripeCheckoutSession = onRequest(
         buildCheckoutSessionParams({
           customerId,
           returnOrigin,
-          priceId: stripeMonthlyPriceId,
+          priceId: selectedPriceId,
           uid,
+          billingInterval,
+          trialPeriodDays: premiumTrialDays,
         })
       );
 
@@ -588,6 +619,7 @@ exports.createStripeCheckoutSession = onRequest(
         stripeCustomerId: customerId,
         checkoutSessionId: session.id,
         checkoutSessionStatus: 'created',
+        checkoutBillingInterval: billingInterval,
         lastCheckoutCreatedAt: admin.firestore.FieldValue.serverTimestamp(),
       });
 

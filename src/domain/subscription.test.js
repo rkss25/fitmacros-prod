@@ -3,8 +3,10 @@ import {
   buildBackendSubscription,
   buildClientPreviewSubscription,
   getPlanPresentation,
+  getFeatureAccessState,
   normalizeSubscription,
 } from './subscription';
+import { featureKeys } from './features';
 
 describe('subscription domain', () => {
   it('normalizes to a free default subscription', () => {
@@ -14,6 +16,15 @@ describe('subscription domain', () => {
     expect(result.status).toBe('free');
     expect(result.source).toBe(ENTITLEMENT_SOURCES.DEFAULT);
     expect(result.isVerified).toBe(false);
+  });
+
+
+  it('keeps history adjustment available on the free plan', () => {
+    const result = normalizeSubscription();
+    const access = getFeatureAccessState(result, featureKeys.historyAdjustment);
+
+    expect(access.allowed).toBe(true);
+    expect(access.requiredPlan).toBe('free');
   });
 
   it('builds a verified backend subscription from an active entitlement', () => {

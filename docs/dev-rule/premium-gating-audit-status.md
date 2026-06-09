@@ -57,6 +57,16 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 - Kept the crown as the Premium badge icon in popups and the Premium screen, with heavier stroke weight for better visual balance.
 - Set the premium token to a golden color in both light and dark themes.
 
+## Implemented in PREMIUM-07B
+
+- Made History adjustment available on the free plan because it is already constrained by the selected/filtered History dates.
+- Updated the frontend feature catalog so `featureKeys.historyAdjustment` resolves as free access for both free and Premium users.
+- Updated Stripe entitlement constants so backend-synced free and Premium entitlement payloads also keep `historyAdjustment` available.
+- Reworked the authenticated Premium screen again to follow the same app-page/card/list design language used by authenticated pages, without a sticky CTA or separate premium background treatment.
+- Updated Premium pricing presentation to show a 14-day free trial, then `$3.99 / month` or `$39.99 / year`.
+- Added checkout support for monthly vs annual billing intervals while preserving the existing Stripe Checkout and customer portal boundaries.
+- Added a configurable `STRIPE_PREMIUM_TRIAL_DAYS` runtime value that defaults to `14` and passes the trial duration into Checkout subscription data.
+
 ## Current premium architecture map
 
 - Feature definitions and upgrade copy live in `src/domain/features.js`.
@@ -76,14 +86,14 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 These were verified but intentionally not changed in these small slices:
 
 - Backend entitlement constants still need coverage alignment with the frontend feature catalog.
-- Mutation-level premium guards for history adjustments and template writes still need a separate, careful phase.
+- Mutation-level premium guards for template writes still need a separate, careful phase. History adjustment is now a free feature and no longer needs premium guards.
 - Ads/ad-free readiness behavior was not changed.
-- Public pricing and authenticated premium pricing still need a product decision before alignment.
+- Public pricing still needs a separate alignment decision if the public `/pricing` page should display the same `$3.99` monthly / `$39.99` annual pricing.
 
 ## Guardrails preserved
 
 - No package dependency versions were changed.
 - `package-lock.json` was not intentionally modified.
 - Firebase rules/data contract were not changed.
-- Stripe product/price IDs and billing product rules were not changed.
+- Stripe product/price IDs were not changed. Billing product rules were updated only for the approved 14-day trial, monthly, and annual plan structure.
 - Simulator math, macro calculations, food logging, Quick Log, Meals/templates business logic, onboarding, PWA/service-worker behavior, top nav, bottom nav, and toast visuals were not changed.

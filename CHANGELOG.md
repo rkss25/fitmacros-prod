@@ -1,3 +1,13 @@
+# PREMIUM-07B — Premium pricing, adjustment access, and authenticated screen alignment
+
+- Made History adjustment free because adjustment is already constrained by the selected/filtered History dates.
+- Updated the premium entitlement catalog so free users receive `historyAdjustment` access while longer History/Insights ranges, simulator, auto-log, exports, and unlimited templates remain premium-gated.
+- Updated Stripe entitlement payload constants so backend-synced free and Premium states also keep History adjustment available.
+- Reworked the authenticated Premium screen to follow the current app-page design language with normal cards, section headers, list rows, and no sticky bottom CTA or special premium background wash.
+- Updated Premium pricing to a 14-day free trial, then `$3.99 / month` or `$39.99 / year`, with monthly and annual checkout buttons.
+- Added monthly/annual checkout interval support through the existing Stripe Checkout function and a configurable `STRIPE_PREMIUM_TRIAL_DAYS` value that defaults to 14.
+- Scope was limited to Premium pricing/access presentation, Stripe checkout interval/trial configuration, tests, docs, and changelog; no package dependency versions, package-lock, Firebase rules/data contract, Stripe price ids, analytics event names, ads behavior, simulator math, macro calculations, food logging, Quick Log, Meals/templates business logic, onboarding, profile baseline behavior, PWA/service-worker behavior, top nav, bottom nav, or toast visual design was changed.
+
 # PREMIUM-07A — Premium visual language and screen revamp
 
 - Standardized locked premium menu/button indicators on a golden padlock icon instead of text labels or tiny range dots.

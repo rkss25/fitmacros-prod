@@ -53,6 +53,8 @@ test('buildCheckoutSessionParams creates subscription session payload', () => {
       returnOrigin: 'https://fitmacros.app',
       priceId: 'price_123',
       uid: 'user_123',
+      billingInterval: 'annual',
+      trialPeriodDays: 14,
     }),
     {
       mode: 'subscription',
@@ -61,11 +63,32 @@ test('buildCheckoutSessionParams creates subscription session payload', () => {
       cancel_url: 'https://fitmacros.app?stripe=checkout-cancelled',
       line_items: [{ price: 'price_123', quantity: 1 }],
       allow_promotion_codes: true,
-      subscription_data: { metadata: { firebaseUid: 'user_123' } },
-      metadata: { firebaseUid: 'user_123' },
+      subscription_data: {
+        trial_period_days: 14,
+        metadata: { firebaseUid: 'user_123', billingInterval: 'annual' },
+      },
+      metadata: { firebaseUid: 'user_123', billingInterval: 'annual' },
     }
   );
 });
+
+test('buildCheckoutSessionParams omits trial days when disabled', () => {
+  const params = buildCheckoutSessionParams({
+    customerId: 'cus_123',
+    returnOrigin: 'https://fitmacros.app',
+    priceId: 'price_123',
+    uid: 'user_123',
+    billingInterval: 'monthly',
+    trialPeriodDays: 0,
+  });
+
+  assert.equal(params.subscription_data.trial_period_days, undefined);
+  assert.deepEqual(params.metadata, {
+    firebaseUid: 'user_123',
+    billingInterval: 'monthly',
+  });
+});
+
 
 test('buildPortalSessionParams includes optional portal configuration when provided', () => {
   assert.deepEqual(

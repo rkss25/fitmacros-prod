@@ -51,7 +51,7 @@ const FEATURE_DEFINITIONS = {
     key: featureKeys.historyAdjustment,
     title: 'History adjustment',
     shortLabel: 'Adjustment',
-    requiredPlan: PLAN_VALUES.PREMIUM,
+    requiredPlan: PLAN_VALUES.FREE,
     description:
       'Correct previous days accurately with adjustment totals and day rebalancing.',
   },
@@ -146,7 +146,7 @@ export function getPlanEntitlements(plan = PLAN_VALUES.FREE) {
     [featureKeys.advancedInsights]: false,
     [featureKeys.charts]: false,
     [featureKeys.unlimitedHistory]: false,
-    [featureKeys.historyAdjustment]: false,
+    [featureKeys.historyAdjustment]: true,
     [featureKeys.unlimitedTemplates]: false,
     [featureKeys.exports]: false,
     [featureKeys.aiCoaching]: false,
