@@ -1,3 +1,12 @@
+# PREMIUM-06 — Billing return boundary and offline write message contract
+
+- Routed Stripe checkout success, checkout cancellation, delayed entitlement sync, and entitlement verification failure through the centralized toast master instead of the custom authenticated-shell upgrade banner family.
+- Added handling for `?stripe=checkout-cancelled` so cancelled Stripe returns show one calm shared toast and clean the URL.
+- Preserved the existing Stripe checkout, customer portal, billing snapshot refresh, and purchase-completed analytics event boundaries without changing Stripe product/price ids or billing product rules.
+- Fixed the stale offline write test/message mismatch by aligning `runResilientWrite` and its test with the current centralized offline copy: `You are currently offline.`
+- Added focused billing-boundary tests for cancellation, successful entitlement verification, verification failure, and offline write blocking.
+- Scope was limited to billing return handling, shared toast message ownership, the attached offline-write test failure, validation, docs, and changelog; no package dependency versions, package-lock, Firebase rules/data contract, Stripe product/price IDs, billing product rules, ads behavior, simulator math, macro calculations, food logging, Quick Log, Meals/templates business behavior, onboarding, profile baseline behavior, PWA/service-worker behavior, top nav, bottom nav, or toast visual design was changed.
+
 # PREMIUM-05 — Premium screen and upgrade prompt consistency
 
 - Updated the authenticated Premium screen to use calm customer-facing copy while preserving the existing checkout and subscription-management function boundaries.

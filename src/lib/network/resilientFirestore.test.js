@@ -72,7 +72,7 @@ describe('runResilientWrite', () => {
       })
     ).rejects.toMatchObject({
       isOfflineError: true,
-      userMessage: 'You’re offline. Connect and try again.',
+      userMessage: 'You are currently offline.',
     });
 
     expect(action).not.toHaveBeenCalled();

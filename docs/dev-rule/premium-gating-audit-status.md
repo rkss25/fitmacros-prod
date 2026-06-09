@@ -4,7 +4,7 @@ Status date: 2026-06-09
 
 ## Source of truth
 
-This document reflects the current uploaded repo after the approved PREMIUM-02, PREMIUM-03, PREMIUM-04, and PREMIUM-05 hardening slices. The repo remains the source of truth for implementation details.
+This document reflects the current uploaded repo after the approved PREMIUM-02, PREMIUM-03, PREMIUM-04, PREMIUM-05, and PREMIUM-06 hardening slices. The repo remains the source of truth for implementation details.
 
 ## Implemented in PREMIUM-02 / PREMIUM-03
 
@@ -35,6 +35,15 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 - Updated `src/components/premium/GoPremiumModal.jsx` and `GoPremiumModal.module.css` so upgrade prompts use the premium token instead of warning/orange styling and continue to use the shared `DialogOverlay`, `Card`, and `Button` primitives.
 - Added focused Premium screen tests to guard customer-facing copy and prevent sandbox/webhook implementation wording from returning.
 
+## Implemented in PREMIUM-06
+
+- Moved Stripe checkout success, checkout cancellation, entitlement-sync delay, and entitlement-refresh failure messaging into the centralized toast master instead of the custom `AuthenticatedShell` upgrade banner family.
+- Added handling for `?stripe=checkout-cancelled` so cancelled Stripe returns show one calm shared toast and remove the return query parameter.
+- Kept successful Stripe checkout entitlement polling intact, including billing snapshot refresh and the existing purchase-completed analytics event.
+- Cleaned the Stripe return query parameter after success, timeout, cancellation, or verification failure so billing return messages do not repeat on refresh.
+- Fixed the stale offline write test/message contract by aligning `runResilientWrite` and its test with the current centralized offline copy: `You are currently offline.`
+- Added focused tests for checkout cancellation, successful checkout verification, verification failure, and offline write blocking.
+
 ## Current premium architecture map
 
 - Feature definitions and upgrade copy live in `src/domain/features.js`.
@@ -46,12 +55,12 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 - Direct screen access to the Projection Simulator is protected by `PremiumFeatureGate`.
 - Projection PDF export uses the shared export gate and premium prompt.
 - Insights keeps highlights free and gates charts/advanced analysis through shared premium gates.
+- Stripe checkout return handling lives in `useStripeSuccessPoller` and routes user-facing billing status through `feedbackToastMaster`.
 
 ## Still pending from the audit
 
 These were verified but intentionally not changed in these small slices:
 
-- Billing return state for `?stripe=checkout-cancelled` is still not handled.
 - Backend entitlement constants still need coverage alignment with the frontend feature catalog.
 - Mutation-level premium guards for history adjustments and template writes still need a separate, careful phase.
 - Ads/ad-free readiness behavior was not changed.

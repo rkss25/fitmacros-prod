@@ -38,6 +38,7 @@ import {
   useResetPublicScreenAction,
   useResetUiAction,
   useClearFeedbackAction,
+  useShowFeedbackToastAction,
   useAccent,
   useSetActiveTabAction,
   useSetPublicScreenAction,
@@ -116,6 +117,7 @@ export default function App() {
   usePwaInstallPrompt();
   const { offline } = useNetworkStatus();
   const { available: startupPwaUpdateAvailable, applyUpdate: applyStartupPwaUpdate } = usePwaUpdateAvailable();
+  const showFeedbackToast = useShowFeedbackToastAction();
 
   const [loginBusy, setLoginBusy] = useState(false);
   const [authenticatedShellEntered, setAuthenticatedShellEntered] = useState(false);
@@ -249,12 +251,13 @@ export default function App() {
   });
 
   // ── Stripe poller ──
-  const premiumUpgradeStatus = useStripeSuccessPoller({
+  useStripeSuccessPoller({
     authReady,
     search,
     userId,
     refreshBillingSnapshot,
     syncBrowserLocation,
+    showFeedbackToast,
   });
 
   const {
@@ -536,7 +539,6 @@ export default function App() {
         pathname={pathname}
         userId={userId}
         activeTab={activeTab}
-        premiumUpgradeStatus={premiumUpgradeStatus}
       />
       {shouldMountSystemNotifications ? <NetworkStatusBanner /> : null}
       <GlobalFeedbackLayer suppressLoading={!shouldMountSystemNotifications} />

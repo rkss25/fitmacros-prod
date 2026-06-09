@@ -1,10 +1,37 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { feedbackToastMaster } from '../../stores/uiStore.helpers';
 import { trackEvent } from '../observability/analytics';
 import { analyticsEvents } from '../observability/eventCatalog';
 
 const POLL_DELAY_MS = 2500;
 const MAX_ATTEMPTS = 12;
+const STRIPE_CHECKOUT_SUCCESS = 'checkout-success';
+const STRIPE_CHECKOUT_CANCELLED = 'checkout-cancelled';
+
+function getStripeReturnState(search) {
+  return new URLSearchParams(search || '').get('stripe') || '';
+}
+
+function removeStripeReturnParam(syncBrowserLocation) {
+  if (typeof window === 'undefined' || typeof syncBrowserLocation !== 'function') {
+    return;
+  }
+
+  const nextUrl = new URL(window.location.href);
+  nextUrl.searchParams.delete('stripe');
+  syncBrowserLocation(`${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`, {
+    replace: true,
+  });
+}
+
+function notifyBillingStatus(showFeedbackToast, toast) {
+  if (typeof showFeedbackToast !== 'function' || !toast) {
+    return;
+  }
+
+  showFeedbackToast(toast);
+}
 
 export default function useStripeSuccessPoller({
   authReady,
@@ -12,13 +39,33 @@ export default function useStripeSuccessPoller({
   userId,
   refreshBillingSnapshot,
   syncBrowserLocation,
+  showFeedbackToast,
 }) {
   const [premiumUpgradeStatus, setPremiumUpgradeStatus] = useState('idle');
   const timeoutRef = useRef(null);
+  const handledCancelledSearchRef = useRef('');
 
-  const stripeCheckoutSuccess = useMemo(() => {
-    return new URLSearchParams(search).get('stripe') === 'checkout-success';
-  }, [search]);
+  const stripeReturnState = useMemo(() => getStripeReturnState(search), [search]);
+  const stripeCheckoutSuccess = stripeReturnState === STRIPE_CHECKOUT_SUCCESS;
+  const stripeCheckoutCancelled = stripeReturnState === STRIPE_CHECKOUT_CANCELLED;
+
+  useEffect(() => {
+    if (!stripeCheckoutCancelled) {
+      handledCancelledSearchRef.current = '';
+      return undefined;
+    }
+
+    if (handledCancelledSearchRef.current === search) {
+      return undefined;
+    }
+
+    handledCancelledSearchRef.current = search;
+    setPremiumUpgradeStatus('cancelled');
+    notifyBillingStatus(showFeedbackToast, feedbackToastMaster.checkoutCancelled);
+    removeStripeReturnParam(syncBrowserLocation);
+
+    return undefined;
+  }, [search, showFeedbackToast, stripeCheckoutCancelled, syncBrowserLocation]);
 
   useEffect(() => {
     if (!stripeCheckoutSuccess || !authReady || !userId) {
@@ -27,7 +74,9 @@ export default function useStripeSuccessPoller({
         timeoutRef.current = null;
       }
 
-      setPremiumUpgradeStatus('idle');
+      if (!stripeCheckoutCancelled) {
+        setPremiumUpgradeStatus('idle');
+      }
       return undefined;
     }
 
@@ -35,6 +84,7 @@ export default function useStripeSuccessPoller({
     let attempts = 0;
 
     setPremiumUpgradeStatus('polling');
+    notifyBillingStatus(showFeedbackToast, feedbackToastMaster.premiumUpgradeSyncing);
 
     async function verifyPremiumUpgrade() {
       attempts += 1;
@@ -48,23 +98,21 @@ export default function useStripeSuccessPoller({
 
         if (nextSubscription?.plan === 'premium') {
           setPremiumUpgradeStatus('success');
+          notifyBillingStatus(showFeedbackToast, feedbackToastMaster.premiumUpgradeActivated);
 
           trackEvent(analyticsEvents.purchaseCompleted, {
             source: 'stripe_checkout',
             plan: 'premium',
           });
 
-          const nextUrl = new URL(window.location.href);
-          nextUrl.searchParams.delete('stripe');
-          syncBrowserLocation(
-            `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`,
-            { replace: true }
-          );
+          removeStripeReturnParam(syncBrowserLocation);
           return;
         }
 
         if (attempts >= MAX_ATTEMPTS) {
           setPremiumUpgradeStatus('timeout');
+          notifyBillingStatus(showFeedbackToast, feedbackToastMaster.premiumUpgradeDelayed);
+          removeStripeReturnParam(syncBrowserLocation);
           return;
         }
 
@@ -74,6 +122,8 @@ export default function useStripeSuccessPoller({
       } catch {
         if (!disposed) {
           setPremiumUpgradeStatus('error');
+          notifyBillingStatus(showFeedbackToast, feedbackToastMaster.premiumUpgradeVerifyFailed);
+          removeStripeReturnParam(syncBrowserLocation);
         }
       }
     }
@@ -90,6 +140,8 @@ export default function useStripeSuccessPoller({
     };
   }, [
     authReady,
+    showFeedbackToast,
+    stripeCheckoutCancelled,
     stripeCheckoutSuccess,
     userId,
     refreshBillingSnapshot,

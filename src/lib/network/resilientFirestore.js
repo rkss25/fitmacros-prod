@@ -101,7 +101,7 @@ async function executeResilientAction({
       offlineError.code = 'unavailable';
       throw buildNetworkFailure(
         offlineError,
-        'You’re offline. Connect and try again.'
+        'You are currently offline.'
       );
     }
 
