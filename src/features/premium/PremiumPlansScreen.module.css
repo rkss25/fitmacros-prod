@@ -104,7 +104,7 @@
 .planTagline,
 .recommendedLabel {
   min-height: 1em;
-  color: var(--text-muted-ui);
+  color: var(--accent);
   font-size: var(--type-size-micro);
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-semibold);

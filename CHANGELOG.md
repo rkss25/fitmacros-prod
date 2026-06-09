@@ -1,3 +1,8 @@
+# PREMIUM-07F — Monthly pricing accent polish
+
+- Updated the Monthly plan tagline from muted text to the app accent color so it still feels like a Premium service option while Annual keeps the stronger gold Recommended cue.
+- Kept pricing layout, billing behavior, Stripe price ID handling, and Premium CTA logic unchanged.
+
 # PREMIUM-07D — Premium pricing and benefits copy correction
 
 - Kept Monthly and Annual pricing cards side by side on smaller screens so the plan comparison remains compact and consistent.

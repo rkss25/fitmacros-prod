@@ -4,7 +4,7 @@ Status date: 2026-06-09
 
 ## Source of truth
 
-This document reflects the current uploaded repo after the approved PREMIUM-02, PREMIUM-03, PREMIUM-04, PREMIUM-05, PREMIUM-06, and PREMIUM-07A hardening slices. The repo remains the source of truth for implementation details.
+This document reflects the current uploaded repo after the approved PREMIUM-02, PREMIUM-03, PREMIUM-04, PREMIUM-05, PREMIUM-06, and PREMIUM-07A, PREMIUM-07B, PREMIUM-07C, PREMIUM-07D, PREMIUM-07E, and PREMIUM-07F hardening slices. The repo remains the source of truth for implementation details.
 
 ## Implemented in PREMIUM-02 / PREMIUM-03
 
@@ -91,6 +91,11 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 - Updated the What you get section to use the list-todo section icon, Premium crown subsection icon, golden check bullets for Premium, and accent-colored check icons for Free.
 - Removed the Premium popup close X and removed the premium chip border.
 - Added the shared `accentOutline` button variant and reused it for the Premium popup Maybe Later action and the Monthly checkout button.
+
+## Implemented in PREMIUM-07F
+
+- Changed the Monthly plan tagline on the authenticated Premium screen to use the app accent color instead of muted text.
+- Preserved the Annual plan's premium gold Recommended emphasis, keeping Monthly and Annual visually balanced while making Monthly feel like a proper Premium option.
 
 ## Current premium architecture map
 
