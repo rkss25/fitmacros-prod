@@ -9,15 +9,27 @@ const {
   buildPortalSessionParams,
   buildSubscriptionSyncPayload,
 } = require('./billingHelpers');
+const {
+  BILLING_ENTITLEMENT_KEYS,
+  PREMIUM_ENTITLEMENTS,
+  FREE_ENTITLEMENTS,
+} = require('./billingEntitlements');
 
-const PREMIUM_ENTITLEMENTS = Object.freeze({
-  advancedInsights: true,
-  unlimitedHistory: true,
+
+
+test('billing entitlement payloads cover every premium feature key', () => {
+  assert.deepEqual(Object.keys(PREMIUM_ENTITLEMENTS), BILLING_ENTITLEMENT_KEYS);
+  assert.deepEqual(Object.keys(FREE_ENTITLEMENTS), BILLING_ENTITLEMENT_KEYS);
 });
 
-const FREE_ENTITLEMENTS = Object.freeze({
-  advancedInsights: false,
-  unlimitedHistory: false,
+test('free billing entitlements keep history adjustment available only with other premium features locked', () => {
+  assert.equal(FREE_ENTITLEMENTS.historyAdjustment, true);
+
+  for (const entitlementKey of BILLING_ENTITLEMENT_KEYS) {
+    if (entitlementKey !== 'historyAdjustment') {
+      assert.equal(FREE_ENTITLEMENTS[entitlementKey], false);
+    }
+  }
 });
 
 test('parseAllowedOrigins normalizes and de-duplicates origins', () => {

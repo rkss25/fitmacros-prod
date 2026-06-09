@@ -17,6 +17,10 @@ const { validateContactPayload, deliverContactSubmission } = require('./contactS
 const { validateFeedbackPayload, deliverFeedbackSubmission } = require('./feedbackSubmissionHelpers');
 const { turnstileSecretKeySecret, readTurnstileConfig, isTurnstileConfigured, verifyTurnstileToken } = require('./submissionBotProtectionHelpers');
 const { ACCOUNT_DELETION_MODES, buildAccountDeletionState, deriveAccountDeletionStatus, normalizeDeletionMode } = require('./accountDeletionHelpers');
+const {
+  PREMIUM_ENTITLEMENTS,
+  FREE_ENTITLEMENTS,
+} = require('./billingEntitlements');
 
 const {
   normalizeOrigin,
@@ -41,26 +45,6 @@ const db = admin.firestore();
 const REGION = process.env.STRIPE_FUNCTIONS_REGION || 'us-central1';
 const stripeSecretKeySecret = defineSecret('STRIPE_SECRET_KEY');
 const stripeWebhookSecretSecret = defineSecret('STRIPE_WEBHOOK_SECRET');
-
-const ENTITLEMENTS = Object.freeze({
-  advancedInsights: true,
-  unlimitedHistory: true,
-  historyAdjustment: true,
-  unlimitedTemplates: true,
-  exports: true,
-  aiCoaching: true,
-  adFree: true,
-});
-
-const FREE_ENTITLEMENTS = Object.freeze({
-  advancedInsights: false,
-  unlimitedHistory: false,
-  historyAdjustment: true,
-  unlimitedTemplates: false,
-  exports: false,
-  aiCoaching: false,
-  adFree: false,
-});
 
 let cachedStripeClient = null;
 let cachedStripeClientKey = '';
@@ -253,7 +237,7 @@ async function syncSubscriptionToFirestore(subscription) {
 
   const payload = buildSubscriptionSyncPayload(
     subscription,
-    ENTITLEMENTS,
+    PREMIUM_ENTITLEMENTS,
     FREE_ENTITLEMENTS
   );
 

@@ -1,3 +1,11 @@
+# PREMIUM-08A — Backend entitlement coverage alignment and premium neon gold polish
+
+- Moved backend billing entitlement payload constants into a dedicated `functions/billingEntitlements.js` module so checkout/webhook subscription sync and tests share the same contract source.
+- Aligned backend free and Premium entitlement payloads with the frontend feature catalog, including `charts`, `autoLog`, and `simulator`, while keeping `historyAdjustment` free.
+- Added cross-boundary entitlement coverage tests that compare backend billing entitlement keys and values against `src/domain/features.js` plan defaults.
+- Brightened the shared premium accent token to neon gold so premium buttons, crowns, locks, and related accents do not look faded.
+- Scope was limited to backend entitlement contract coverage, tests, docs, changelog, and the shared premium color token; no Stripe product/price IDs, package files, Firebase rules/data contract, billing product rules, analytics event names, ads behavior, simulator math, food logging, Quick Log, Meals/templates business logic, onboarding, profile, PWA/service-worker behavior, nav design, or toast visual design was changed.
+
 # PREMIUM-07F — Monthly pricing accent polish
 
 - Updated the Monthly plan tagline from muted text to the app accent color so it still feels like a Premium service option while Annual keeps the stronger gold Recommended cue.

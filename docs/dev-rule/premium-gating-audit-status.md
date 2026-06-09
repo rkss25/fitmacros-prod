@@ -97,6 +97,14 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 - Changed the Monthly plan tagline on the authenticated Premium screen to use the app accent color instead of muted text.
 - Preserved the Annual plan's premium gold Recommended emphasis, keeping Monthly and Annual visually balanced while making Monthly feel like a proper Premium option.
 
+## Implemented in PREMIUM-08A
+
+- Moved backend billing entitlement payload constants into `functions/billingEntitlements.js` so the Stripe webhook sync path and backend tests use one local entitlement contract source.
+- Aligned backend free and Premium entitlement keys with the frontend feature catalog, including `charts`, `autoLog`, and `simulator`.
+- Kept `historyAdjustment` available for free and Premium users in both frontend plan defaults and backend entitlement payloads.
+- Added a frontend/domain cross-boundary test that compares backend billing entitlement keys and values against `src/domain/features.js` plan defaults.
+- Brightened the shared Premium token to neon gold for stronger premium lock/crown/button visibility.
+
 ## Current premium architecture map
 
 - Feature definitions and upgrade copy live in `src/domain/features.js`.
@@ -115,7 +123,6 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 
 These were verified but intentionally not changed in these small slices:
 
-- Backend entitlement constants still need coverage alignment with the frontend feature catalog.
 - Mutation-level premium guards for template writes still need a separate, careful phase. History adjustment is now a free feature and no longer needs premium guards.
 - Ads/ad-free readiness behavior was not changed.
 - Public pricing still needs a separate alignment decision if the public `/pricing` page should display the same `$3.99` monthly / `$29.99` annual pricing.
