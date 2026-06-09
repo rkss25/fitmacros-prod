@@ -234,21 +234,21 @@ export const growthPageContent = {
   pricing: {
     // Page header
     headline: 'Honest pricing. Free that actually works.',
-    subhead: 'The free plan is not a demo. It\'s the full core workflow — log your meals, hit your targets, review your history. Premium exists for the people who want to go deeper, not for everyone who just wants to track their food.',
+    subhead: 'Track the core workflow for free, or start Premium with a 14-day free trial when you want full history, deeper insights, planning tools, and automation.',
 
     // Plan details
     freePlan: {
       badge: 'Free',
       price: '$0',
-      cadence: 'No credit card · No expiry · No catch',
-      headline: 'The full core workflow, free forever.',
-      body: 'You can log every meal, set your targets, review your history, and understand your pattern with the free plan. It\'s a real product experience, not a stripped-down trial.',
+      cadence: 'No credit card · No expiry',
+      headline: 'Core tracking, free forever.',
+      body: 'A real macro-tracking workflow for daily logging, targets, 1W history, and 1W insights.',
       features: [
         { text: 'Daily macro dashboard — calories, protein, carbs, fat', included: true },
         { text: 'Quick-add and everyday logging tools', included: true },
         { text: 'Saved meal templates (up to free limit)', included: true },
-        { text: 'Core history and consistency view', included: true },
-        { text: 'Basic insights and adherence tracking', included: true },
+        { text: '1W history and consistency view', included: true },
+        { text: '1W insights and adherence tracking', included: true },
         { text: 'Full onboarding and target setup', included: true },
         { text: 'Projection simulator', included: false },
         { text: 'Extended history depth', included: false },
@@ -256,27 +256,28 @@ export const growthPageContent = {
         { text: 'Advanced insights and pattern analysis', included: false },
       ],
       cta: 'Start for free',
-      note: 'No card needed. Upgrade anytime.',
+      note: 'No card needed. Upgrade only when Premium earns it.',
     },
     premiumPlan: {
       badge: 'Premium',
-      price: '$X',
-      cadence: 'per month · Cancel anytime',
-      headline: 'For people who want to go deeper.',
-      body: 'Premium is for users who are already using fitmacros and want more: more history, more insight depth, projection planning, and no workflow limits. It\'s added depth on top of something that already works.',
+      price: '$3.99',
+      annualPrice: '$29.99',
+      cadence: 'Monthly or annual · 14-day free trial',
+      headline: 'More depth when you want it.',
+      body: 'Premium adds the higher-leverage tools: full ranges, advanced insights, projection planning, exports, auto-log, and unlimited templates.',
       features: [
         { text: 'Everything in Free', included: true },
+        { text: 'Full history and insights ranges', included: true },
         { text: 'Projection simulator and scenario planning', included: true },
-        { text: 'Extended history — no date cutoff', included: true },
         { text: 'Unlimited templates and auto-log support', included: true },
-        { text: 'Advanced insights and pattern analysis', included: true },
+        { text: 'Advanced insights, charts, and exports', included: true },
         { text: 'Ad-free experience', included: true },
         { text: 'Priority access to new features', included: true },
       ],
       // bullets: legacy alias — kept for backwards compatibility
       get bullets() { return this.features.map((f) => f.text); },
       cta: 'Start tracking free',
-      note: 'Try free first. Upgrade when it earns it.',
+      note: '14 days free, then $3.99/month or $29.99/year. Cancel anytime.',
       highlighted: true,
     },
 
@@ -292,18 +293,18 @@ export const growthPageContent = {
       },
       {
         q: 'Is there a free trial of Premium?',
-        a: 'Not currently. The free plan gives you a genuine sense of whether fitmacros is for you before you pay anything. Premium is for people who already know they want more depth.',
+        a: 'Yes. Premium starts with a 14-day free trial on monthly or annual billing. After the trial, you are billed for the plan you selected unless you cancel first.',
       },
       {
         q: 'Can I change or cancel any time?',
-        a: 'Yes. Premium is billed monthly. You can cancel at any time from your account settings and you\'ll retain Premium access until the end of the billing period.',
+        a: 'Yes. Premium can be billed monthly or annually. You can cancel at any time from your account settings and keep Premium until the end of the paid period.',
       },
     ],
 
     // Legacy fields
     eyebrow: 'Pricing',
     title: 'Honest pricing. Free that actually works.',
-    description: 'The free plan is not a demo. Track your macros properly at no cost. Premium adds depth for people who want to go further.',
+    description: 'Track your macros properly at no cost. Premium adds a 14-day free trial, full ranges, automation, and deeper planning tools.',
     sections: [],
   },
 };

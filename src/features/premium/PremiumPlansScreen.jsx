@@ -203,7 +203,6 @@ export default function PremiumPlansScreen() {
                 onClick={() => handleStartCheckout('monthly')}
                 disabled={Boolean(busyPlan)}
                 fullWidth
-                className={styles.premiumButton}
               >
                 <appIcons.premium.checkout size={15} strokeWidth={2.55} />
                 <span>{busyPlan === 'monthly' ? 'Opening checkout...' : 'Start free trial'}</span>
@@ -244,11 +243,11 @@ function PlanCard({ plan, busy, disabled, onStart }) {
       </div>
 
       <Button
-        variant={plan.highlighted ? 'premium' : 'accentOutline'}
+        variant={plan.highlighted ? 'premium' : 'secondary'}
+        accentBorderOnInteraction={!plan.highlighted}
         onClick={onStart}
         disabled={disabled}
         fullWidth
-        className={plan.highlighted ? styles.premiumButton : ''}
         aria-label={`Checkout ${plan.title}`}
       >
         <appIcons.premium.checkout size={15} strokeWidth={2.55} />

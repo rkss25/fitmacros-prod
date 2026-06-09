@@ -39,10 +39,26 @@ export default function PricingScreen({ onNavigateToLogin = null, onNavigateToFe
                     <span className="fm-pricing-badge">{plan.badge}</span>
                     {isPremium ? <span className="fm-pricing-badge fm-pricing-badge--success">Most value</span> : null}
                   </div>
-                  <div className="fm-pricing-price">
-                    {plan.price}
-                    {isPremium ? <span className="fm-pricing-price__suffix">/mo</span> : null}
-                  </div>
+                  {isPremium ? (
+                    <div className="fm-pricing-price-pair" aria-label="Premium monthly and annual prices">
+                      <div className="fm-pricing-price-option">
+                        <span className="fm-pricing-price-option__label">Monthly</span>
+                        <span className="fm-pricing-price">
+                          {plan.price}
+                          <span className="fm-pricing-price__suffix">/mo</span>
+                        </span>
+                      </div>
+                      <div className="fm-pricing-price-option fm-pricing-price-option--annual">
+                        <span className="fm-pricing-price-option__label">Annual</span>
+                        <span className="fm-pricing-price">
+                          {plan.annualPrice}
+                          <span className="fm-pricing-price__suffix">/yr</span>
+                        </span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="fm-pricing-price">{plan.price}</div>
+                  )}
                   <div className="fm-pricing-cadence">{plan.cadence}</div>
                 </div>
                 <div className="fm-pricing-plan__copy">

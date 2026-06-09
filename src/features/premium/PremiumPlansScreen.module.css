@@ -136,12 +136,6 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.premiumButton {
-  background: var(--premium);
-  color: var(--primary-button-foreground);
-  -webkit-text-fill-color: var(--primary-button-foreground);
-}
-
 .benefitGroups {
   display: grid;
   gap: 12px;

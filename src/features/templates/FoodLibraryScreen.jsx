@@ -42,7 +42,6 @@ import {
 } from '../../stores/uiStore.selectors';
 import { FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT } from '../../domain/features';
 import {
-  consumeTemplateManagementUsage,
   getTemplateLibraryLimitPromptCopy,
   getTemplateManagementLimitPromptCopy,
   getTemplateManagementUsageState,
@@ -361,7 +360,7 @@ export default function FoodLibraryScreen() {
     }
 
     if (isEditing && !hasUnlimitedTemplates) {
-      setTemplateManagementUsage(consumeTemplateManagementUsage());
+      setTemplateManagementUsage(getTemplateManagementUsageState());
     }
 
     setBuilderSubmitState('success');
@@ -521,7 +520,7 @@ export default function FoodLibraryScreen() {
     }
 
     if (!hasUnlimitedTemplates) {
-      setTemplateManagementUsage(consumeTemplateManagementUsage());
+      setTemplateManagementUsage(getTemplateManagementUsageState());
     }
 
     setMenuActionState('success');

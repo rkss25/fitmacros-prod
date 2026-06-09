@@ -1,3 +1,52 @@
+## PREMIUM-08D — Shared dismissive button accent behavior
+**Date:** 2026-06-09
+**Type:** shared UI / button system correction
+
+### Changed
+- Removed the dedicated `accentOutline` Button variant from active usage and replaced it with the existing shared `secondary` Button plus `accentBorderOnInteraction`.
+- Updated the Premium popup `Maybe Later` action and Monthly checkout action to use the same secondary Button family with configurable accent-border interaction.
+- Kept Premium CTAs on the shared `premium` Button variant, so normal CTA and Premium CTA behavior stay centralized in `src/components/ui/Button.*`.
+
+### Why
+- Dismissive and secondary actions should not become a separate button family just because they need accent-border hover/focus behavior.
+- The button system now handles normal secondary, accent-interactive secondary, and Premium CTA styling from one shared component.
+
+### Scope
+- Shared Button API, Premium popup, Monthly checkout button, tests, docs, and changelog only.
+- No pricing, billing, Stripe, Firebase, package, ads, simulator, logging, onboarding, PWA, nav, or toast behavior changed.
+
+## PREMIUM-08C — Shared premium CTA polish
+**Date:** 2026-06-09
+**Type:** shared UI / premium CTA correction
+
+### Changed
+- Removed the embossed gradient treatment from the shared `premium` Button variant and made it a flat Premium token button.
+- Added shared hover and pressed states for the Premium button variant without adding shadows or local CTA overrides.
+- Removed authenticated Premium screen local `premiumButton` overrides so Premium CTAs use the same shared Button height and behavior as other app buttons.
+
+### Why
+- Premium needs a distinct color, not a separate button family.
+- CTA height, spacing, and interaction behavior should stay centralized in `src/components/ui/Button.*` so Premium popups, Premium screen checkout, and future Premium actions remain consistent.
+
+### Scope
+- Shared Button premium variant and Premium screen Button usage only.
+- No pricing, billing, Stripe, Firebase, package, ads, simulator, logging, onboarding, PWA, nav, or toast behavior changed.
+
+## PREMIUM-08B — Template mutation guards and public pricing alignment
+**Date:** 2026-06-09
+**Type:** premium contract hardening / public pricing UI correction
+
+### Changed
+- Added store-level template mutation guards so free users cannot bypass the saved-template library limit by calling template create actions directly.
+- Added store-level edit/delete guards for the free weekly template management limit, while preserving favorite toggles as lightweight non-counted changes.
+- Moved successful free edit/delete usage consumption into the template store mutation boundary so UI and direct calls share the same limit contract.
+- Synced the public Pricing page with the approved Premium pricing: 14-day free trial, `$3.99/month`, and `$29.99/year`.
+- Kept public plan cards balanced and compact, with Free and Premium side by side on larger screens and a horizontal carousel on smaller viewports.
+
+### Scope
+- Template store mutation guards, public pricing content/layout, docs, and targeted tests only.
+- No Stripe price IDs, Firebase rules/data contract, package files, simulator math, food logging, onboarding, PWA behavior, nav design, or toast visual design changed.
+
 # PREMIUM-08A — Backend entitlement coverage alignment and premium neon gold polish
 
 - Moved backend billing entitlement payload constants into a dedicated `functions/billingEntitlements.js` module so checkout/webhook subscription sync and tests share the same contract source.

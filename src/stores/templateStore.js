@@ -10,10 +10,50 @@ import { reportError } from '../lib/observability/errorReporter';
 import { trackEvent } from '../lib/observability/analytics';
 import { analyticsEvents } from '../lib/observability/eventCatalog';
 import { safeSetStoreState } from '../lib/stores/storeSafety';
+import { featureKeys } from '../domain/features';
+import { getTemplateManagementUsageState } from '../domain/templateUsageLimits';
 import { createTemplateReadActions } from './templateStore.readActions';
 import { createTemplateWriteActions } from './templateStore.writeActions';
+import { useBillingStore } from './billingStore';
+
+function getTemplateMutationAccess({ action, currentTemplateCount = 0 } = {}) {
+  const billingState = useBillingStore.getState();
+  const hasUnlimitedTemplates = billingState.hasAccess(featureKeys.unlimitedTemplates);
+
+  if (hasUnlimitedTemplates) {
+    return { allowed: true, hasUnlimitedTemplates: true, reason: '' };
+  }
+
+  if (action === 'create') {
+    const usageState = billingState.getUsageState(
+      featureKeys.unlimitedTemplates,
+      currentTemplateCount
+    );
+
+    return {
+      allowed: Boolean(usageState.hasCapacity),
+      hasUnlimitedTemplates: false,
+      reason: usageState.hasCapacity ? '' : 'library_limit',
+      usageState,
+    };
+  }
+
+  if (action === 'manage') {
+    const usageState = getTemplateManagementUsageState();
+
+    return {
+      allowed: Boolean(usageState.hasCapacity),
+      hasUnlimitedTemplates: false,
+      reason: usageState.hasCapacity ? '' : 'management_limit',
+      usageState,
+    };
+  }
+
+  return { allowed: true, hasUnlimitedTemplates: false, reason: '' };
+}
 
 const templateStoreDeps = {
+  getTemplateMutationAccess,
   listTemplates,
   createTemplate,
   updateTemplate,

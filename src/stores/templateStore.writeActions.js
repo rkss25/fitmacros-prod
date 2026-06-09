@@ -1,5 +1,9 @@
 import { buildTemplateMutationInput } from '../domain/templates';
+import { consumeTemplateManagementUsage } from '../domain/templateUsageLimits';
 
+
+const TEMPLATE_LIBRARY_LIMIT_ERROR = 'Free template limit reached. Premium unlocks more saved templates.';
+const TEMPLATE_MANAGEMENT_LIMIT_ERROR = 'Free template edits used. Premium unlocks more template changes.';
 
 const PENDING_TEMPLATE_CREATE_ACTION_IDS_STORAGE_KEY = 'fitmacros.templates.pendingCreateActionIds.v1';
 const PENDING_TEMPLATE_CREATE_ACTION_ID_TTL_MS = 24 * 60 * 60 * 1000;
@@ -138,11 +142,39 @@ export function createTemplateWriteActions({ set, get, deps }) {
     reportError,
     getUserFacingNetworkMessage,
     safeSetStoreState,
+    getTemplateMutationAccess,
   } = deps;
+
+  function setTemplateLimitError(message, actionName) {
+    safeSetStoreState(
+      set,
+      {
+        templateSaving: false,
+        templateDeleting: false,
+        templateError: message,
+      },
+      {
+        storeName: 'templateStore',
+        actionName,
+      }
+    );
+  }
 
   return {
     addTemplate: async (uid, templateInput) => {
       if (!uid) return null;
+
+      const createAccess = typeof getTemplateMutationAccess === 'function'
+        ? getTemplateMutationAccess({
+          action: 'create',
+          currentTemplateCount: get().templates.length,
+        })
+        : { allowed: true };
+
+      if (!createAccess.allowed) {
+        setTemplateLimitError(TEMPLATE_LIBRARY_LIMIT_ERROR, 'add_template_limit_blocked');
+        return null;
+      }
 
       safeSetStoreState(
         set,
@@ -210,8 +242,18 @@ export function createTemplateWriteActions({ set, get, deps }) {
       }
     },
 
-    updateTemplate: async (uid, templateId, templateInput) => {
+    updateTemplate: async (uid, templateId, templateInput, options = {}) => {
       if (!uid || !templateId) return null;
+
+      const shouldEnforceManagementLimit = options.enforceManagementLimit !== false;
+      const manageAccess = shouldEnforceManagementLimit && typeof getTemplateMutationAccess === 'function'
+        ? getTemplateMutationAccess({ action: 'manage' })
+        : { allowed: true, hasUnlimitedTemplates: true };
+
+      if (!manageAccess.allowed) {
+        setTemplateLimitError(TEMPLATE_MANAGEMENT_LIMIT_ERROR, 'update_template_limit_blocked');
+        return null;
+      }
 
       safeSetStoreState(
         set,
@@ -246,6 +288,10 @@ export function createTemplateWriteActions({ set, get, deps }) {
             actionName: 'update_template_success',
           }
         );
+
+        if (shouldEnforceManagementLimit && !manageAccess.hasUnlimitedTemplates) {
+          consumeTemplateManagementUsage();
+        }
 
         trackEvent(analyticsEvents.templateUpdated, {
           templateId: updated.id,
@@ -296,12 +342,22 @@ export function createTemplateWriteActions({ set, get, deps }) {
       return get().updateTemplate(
         uid,
         templateId,
-        buildTemplateMutationInput(existingTemplate, { favorite: Boolean(favorite) })
+        buildTemplateMutationInput(existingTemplate, { favorite: Boolean(favorite) }),
+        { enforceManagementLimit: false }
       );
     },
 
     removeTemplate: async (uid, templateId) => {
       if (!uid || !templateId) return null;
+
+      const manageAccess = typeof getTemplateMutationAccess === 'function'
+        ? getTemplateMutationAccess({ action: 'manage' })
+        : { allowed: true, hasUnlimitedTemplates: true };
+
+      if (!manageAccess.allowed) {
+        setTemplateLimitError(TEMPLATE_MANAGEMENT_LIMIT_ERROR, 'remove_template_limit_blocked');
+        return null;
+      }
 
       safeSetStoreState(
         set,
@@ -329,6 +385,10 @@ export function createTemplateWriteActions({ set, get, deps }) {
             actionName: 'remove_template_success',
           }
         );
+
+        if (!manageAccess.hasUnlimitedTemplates) {
+          consumeTemplateManagementUsage();
+        }
 
         trackEvent(analyticsEvents.templateDeleted, {
           templateId,

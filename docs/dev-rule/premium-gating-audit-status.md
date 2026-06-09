@@ -105,6 +105,27 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 - Added a frontend/domain cross-boundary test that compares backend billing entitlement keys and values against `src/domain/features.js` plan defaults.
 - Brightened the shared Premium token to neon gold for stronger premium lock/crown/button visibility.
 
+## Implemented in PREMIUM-08B
+
+- Added template store mutation guards for free-plan saved-template creation and weekly edit/delete management limits.
+- Kept favorite toggles outside the weekly management counter so lightweight organization remains unchanged.
+- Moved free edit/delete usage consumption into the template store mutation boundary so direct calls and UI flows share the same guard.
+- Updated the public Pricing page to show the approved 14-day trial, `$3.99/month`, and `$29.99/year`.
+- Changed smaller public pricing viewports to a compact horizontal carousel while keeping larger viewports side by side.
+
+## Implemented in PREMIUM-08C
+
+- Removed the embossed gradient from the shared `premium` Button variant.
+- Kept Premium CTAs inside the shared Button system with the same base height, padding, radius, and interaction model as normal app buttons.
+- Added flat Premium hover/pressed states in `src/components/ui/Button.module.css` instead of screen-specific Premium CTA overrides.
+- Removed Premium screen local `premiumButton` class usage so Premium popup, Annual checkout, and trial CTA share the same Button variant behavior.
+
+## Implemented in PREMIUM-08D
+
+- Consolidated the Premium popup `Maybe Later` action and Monthly checkout action into the existing shared `secondary` Button family.
+- Replaced active `accentOutline` usage with the configurable `accentBorderOnInteraction` Button prop so accent-border hover/focus/press behavior is reusable without creating another button variant.
+- Kept Premium CTAs on the shared `premium` Button variant, preserving one shared button system for normal CTA, Premium CTA, and dismissive/secondary actions.
+
 ## Current premium architecture map
 
 - Feature definitions and upgrade copy live in `src/domain/features.js`.
@@ -123,9 +144,7 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 
 These were verified but intentionally not changed in these small slices:
 
-- Mutation-level premium guards for template writes still need a separate, careful phase. History adjustment is now a free feature and no longer needs premium guards.
 - Ads/ad-free readiness behavior was not changed.
-- Public pricing still needs a separate alignment decision if the public `/pricing` page should display the same `$3.99` monthly / `$29.99` annual pricing.
 
 ## Guardrails preserved
 

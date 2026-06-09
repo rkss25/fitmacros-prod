@@ -38,15 +38,24 @@
 }
 
 .premium {
-  background:
-    linear-gradient(180deg, var(--premium) 0%, color-mix(in srgb, var(--premium) 72%, #111827) 100%);
+  background: var(--premium);
   color: var(--primary-button-foreground);
   -webkit-text-fill-color: var(--primary-button-foreground);
   border-color: transparent;
+  box-shadow: none;
+}
+
+.premiumHovered {
+  background: color-mix(in srgb, var(--premium) 88%, var(--text) 8%);
+  box-shadow: none;
+}
+
+.premiumPressed {
+  background: color-mix(in srgb, var(--premium) 80%, var(--text) 14%);
+  box-shadow: none;
 }
 
 .secondary,
-.accentOutline,
 .compactUtility {
   background: var(--main-background);
   color: var(--type-color-button);
@@ -55,21 +64,25 @@
   box-shadow: var(--shadow-xs);
 }
 
-.accentOutlineHovered,
-.accentOutlinePressed {
-  border-color: var(--accent);
-  box-shadow: var(--shadow-sm);
+.accentInteractiveBorder {
+  border-color: var(--border);
 }
 
-.accentOutlineHovered {
+.accentInteractiveHovered,
+.accentInteractivePressed {
+  border-color: var(--accent);
+  box-shadow: none;
+}
+
+.accentInteractiveHovered {
   background: color-mix(in srgb, var(--main-background) 92%, var(--text) 5%);
 }
 
-.accentOutlinePressed {
+.accentInteractivePressed {
   background: color-mix(in srgb, var(--main-background) 88%, var(--text) 8%);
 }
 
-.accentOutline:focus-visible {
+.accentInteractiveBorder:focus-visible {
   border-color: var(--accent);
   box-shadow: var(--interactive-press-ring);
 }

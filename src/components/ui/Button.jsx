@@ -8,7 +8,6 @@ const VARIANT_CLASSES = {
   secondary: styles.secondary,
   ghost: styles.ghost,
   compactUtility: styles.compactUtility,
-  accentOutline: styles.accentOutline,
 };
 
 export default function Button({
@@ -20,6 +19,7 @@ export default function Button({
   variant = 'primary',
   noPressEffect = false,
   compact = false,
+  accentBorderOnInteraction = false,
   style = {},
   title,
   className = '',
@@ -27,12 +27,13 @@ export default function Button({
 }) {
   const { hovered, pressed, interactionHandlers } = useInteractiveSurfaceState({ disabled });
 
-  const stateClassName = getStateClassName({ disabled, hovered, pressed, variant });
+  const stateClassName = getStateClassName({ disabled, hovered, pressed, variant, accentBorderOnInteraction });
   const buttonClassName = [
     styles.button,
     VARIANT_CLASSES[variant] || styles.primary,
     fullWidth ? styles.fullWidth : '',
     compact ? styles.compact : '',
+    accentBorderOnInteraction ? styles.accentInteractiveBorder : '',
     stateClassName,
     disabled ? styles.disabled : '',
     className,
@@ -55,20 +56,26 @@ export default function Button({
   );
 }
 
-function getStateClassName({ disabled, hovered, pressed, variant }) {
+function getStateClassName({ disabled, hovered, pressed, variant, accentBorderOnInteraction }) {
   if (disabled) {
     return '';
   }
 
   if (variant === 'secondary') {
+    if (accentBorderOnInteraction) {
+      if (pressed) return styles.accentInteractivePressed;
+      if (hovered) return styles.accentInteractiveHovered;
+    }
+
     if (pressed) return styles.secondaryPressed;
     if (hovered) return styles.secondaryHovered;
   }
 
-  if (variant === 'accentOutline') {
-    if (pressed) return styles.accentOutlinePressed;
-    if (hovered) return styles.accentOutlineHovered;
+  if (variant === 'premium') {
+    if (pressed) return styles.premiumPressed;
+    if (hovered) return styles.premiumHovered;
   }
+
 
   if (variant === 'compactUtility') {
     if (pressed) return styles.compactUtilityPressed;

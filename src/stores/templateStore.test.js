@@ -15,6 +15,11 @@ vi.mock('../lib/firebase/templateRepo', () => ({
   deleteTemplate: deleteTemplateRepoMock,
 }));
 
+vi.mock('../lib/firebase/billingRepo', () => ({
+  getPremiumEntitlement: vi.fn(),
+  observePremiumEntitlement: vi.fn(() => () => {}),
+}));
+
 vi.mock('../lib/network/networkErrors', () => ({
   getUserFacingNetworkMessage: getUserFacingNetworkMessageMock,
 }));
@@ -36,6 +41,9 @@ vi.mock('../lib/observability/eventCatalog', () => ({
     templateUpdateFailed: 'template_update_failed',
     templateDeleted: 'template_deleted',
     templateDeleteFailed: 'template_delete_failed',
+    premiumStateChanged: 'premium_state_changed',
+    premiumGateViewed: 'premium_gate_viewed',
+    premiumUpgradeClicked: 'premium_upgrade_clicked',
   },
 }));
 
@@ -44,6 +52,9 @@ vi.mock('../lib/stores/storeSafety', () => ({
 }));
 
 const { useTemplateStore } = await import('./templateStore');
+const { useBillingStore } = await import('./billingStore');
+const { consumeTemplateManagementUsage } = await import('../domain/templateUsageLimits');
+const { FREE_TEMPLATE_LIMIT, FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT } = await import('../domain/features');
 
 function resetStore() {
   useTemplateStore.setState({
@@ -53,6 +64,7 @@ function resetStore() {
     templateDeleting: false,
     templateError: '',
   });
+  useBillingStore.getState().resetBilling();
 }
 
 describe('templateStore', () => {
@@ -187,6 +199,57 @@ describe('templateStore', () => {
     expect(useTemplateStore.getState().templateSaving).toBe(false);
     expect(useTemplateStore.getState().templateError).toBe(
       'Couldn’t save template.'
+    );
+  });
+
+
+  it('blocks direct free-plan template creates after the library limit', async () => {
+    const templates = Array.from({ length: FREE_TEMPLATE_LIMIT }, (_, index) => ({
+      id: `tpl_${index + 1}`,
+      name: `Template ${index + 1}`,
+      category: 'lunch',
+    }));
+
+    useTemplateStore.setState({ templates });
+
+    const result = await useTemplateStore.getState().addTemplate('user_123', {
+      name: 'Blocked Template',
+      category: 'dinner',
+    });
+
+    expect(result).toBeNull();
+    expect(createTemplateMock).not.toHaveBeenCalled();
+    expect(useTemplateStore.getState().templates).toHaveLength(FREE_TEMPLATE_LIMIT);
+    expect(useTemplateStore.getState().templateError).toBe(
+      'Free template limit reached. Premium unlocks more saved templates.'
+    );
+  });
+
+  it('blocks direct free-plan template edits and deletes after the weekly management limit', async () => {
+    const templates = [
+      { id: 'tpl_1', name: 'Template 1', category: 'lunch' },
+      { id: 'tpl_2', name: 'Template 2', category: 'dinner' },
+    ];
+
+    useTemplateStore.setState({ templates });
+
+    for (let index = 0; index < FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT; index += 1) {
+      consumeTemplateManagementUsage(new Date('2026-06-09T00:00:00.000Z'));
+    }
+
+    const updated = await useTemplateStore.getState().updateTemplate('user_123', 'tpl_1', {
+      name: 'Blocked Edit',
+      category: 'lunch',
+    });
+    const removed = await useTemplateStore.getState().removeTemplate('user_123', 'tpl_2');
+
+    expect(updated).toBeNull();
+    expect(removed).toBeNull();
+    expect(updateTemplateRepoMock).not.toHaveBeenCalled();
+    expect(deleteTemplateRepoMock).not.toHaveBeenCalled();
+    expect(useTemplateStore.getState().templates).toEqual(templates);
+    expect(useTemplateStore.getState().templateError).toBe(
+      'Free template edits used. Premium unlocks more template changes.'
     );
   });
 });

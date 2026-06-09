@@ -55,14 +55,23 @@ describe('Button', () => {
   });
 
 
-
-  it('supports the shared accent outline variant', () => {
+  it('supports the shared secondary button with accent interaction border', () => {
     render(
-      React.createElement(Button, { onClick: vi.fn(), variant: 'accentOutline' }, 'Maybe Later')
+      React.createElement(Button, { onClick: vi.fn(), variant: 'secondary', accentBorderOnInteraction: true }, 'Maybe Later')
     );
 
     const button = screen.getByText('Maybe Later').closest('button');
-    expect(button.className).toContain('accentOutline');
+    expect(button.className).toContain('secondary');
+    expect(button.className).toContain('accentInteractiveBorder');
+  });
+
+  it('supports the shared premium variant', () => {
+    render(
+      React.createElement(Button, { onClick: vi.fn(), variant: 'premium' }, 'Go Premium')
+    );
+
+    const button = screen.getByText('Go Premium').closest('button');
+    expect(button.className).toContain('premium');
   });
 
   it('renders with title attribute when provided', () => {
