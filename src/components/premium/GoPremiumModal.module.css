@@ -11,11 +11,17 @@
 }
 
 .panelWrap {
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
   padding: 18px 14px max(18px, env(safe-area-inset-bottom, 0px));
 }
 
 .card {
-  width: min(100%, 360px);
+  width: min(100%, 380px);
+  margin: auto;
   display: grid;
   gap: 14px;
   position: relative;

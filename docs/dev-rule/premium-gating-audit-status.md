@@ -216,3 +216,30 @@ These were verified but intentionally not changed in these small slices:
 - No ad provider, publisher id, or slot id changes were made.
 - No ads were added to new screens.
 - No billing, Stripe, Firebase, package, simulator, food logging, onboarding, nav, PWA, or toast behavior changed.
+
+## Implemented in ADS-03
+
+- Added staging/local-only ad QA helpers at `window.fitmacrosQa.ads` so ad visibility issues can be diagnosed without changing production ad behavior.
+- Added QA helper methods for ad status inspection, placeholder preview, consent bypass, Premium gate bypass, marketing consent toggling, live-ad mode restore, and QA reset.
+- Updated `AdSlot` to support QA placeholder preview while preserving the normal consent and Premium ad-free gates in production runtime.
+- Improved Premium prompt feature copy so upgrade prompts explain clear user value instead of repeating plain feature descriptions.
+- Changed the Premium prompt confirmation action to `View Plans` and kept navigation to the Premium tab unchanged.
+- Strengthened the Premium modal centering wrapper for larger viewports so the prompt stays centered in the viewport.
+
+## ADS-03 QA helper map
+
+Available only in local/dev/staging environments:
+
+```js
+window.fitmacrosQa.ads.status();
+window.fitmacrosQa.ads.previewPlaceholders();
+window.fitmacrosQa.ads.forcePlaceholders();
+window.fitmacrosQa.ads.useLiveAds();
+window.fitmacrosQa.ads.bypassConsent(true);
+window.fitmacrosQa.ads.bypassPremiumGate(true);
+window.fitmacrosQa.ads.enableMarketingConsent();
+window.fitmacrosQa.ads.disableMarketingConsent();
+window.fitmacrosQa.ads.reset();
+```
+
+Normal runtime behavior remains unchanged: ads require marketing consent, stay hidden while Premium ad-free entitlement is pending, and do not render for ad-free Premium users.

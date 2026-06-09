@@ -14,6 +14,7 @@ import {
   shouldFallbackFromAdSenseSlotStatus,
 } from '../../lib/ads/adsense';
 import useConsentPreferences from '../../lib/hooks/useConsentPreferences';
+import { useAdsQaState } from '../../lib/ads/adsQaRuntime';
 import { featureKeys } from '../../domain/features';
 import { usePremiumGateState } from '../../stores/billingStore.selectors';
 
@@ -22,7 +23,11 @@ import styles from './AdSlot.module.css';
 export default function AdSlot({ placementKey = '' }) {
   const adFreeGate = usePremiumGateState(featureKeys.adFree);
   const { consent, hasDecision } = useConsentPreferences();
-  const hasMarketingConsent = hasDecision && Boolean(consent?.marketing);
+  const adsQa = useAdsQaState();
+  const bypassConsent = Boolean(adsQa.bypassConsent);
+  const bypassPremiumGate = Boolean(adsQa.bypassPremiumGate);
+  const forcePlaceholder = Boolean(adsQa.forcePlaceholder);
+  const hasMarketingConsent = bypassConsent || (hasDecision && Boolean(consent?.marketing));
 
   if (!placementKey || !hasMarketingConsent) {
     return null;
@@ -30,11 +35,12 @@ export default function AdSlot({ placementKey = '' }) {
 
   const placementConfig = getAdPlacementConfig(placementKey);
 
-  if (!placementConfig.ignorePremiumGate && adFreeGate.pending) {
+  if (!bypassPremiumGate && !placementConfig.ignorePremiumGate && adFreeGate.pending) {
     return null;
   }
 
   if (
+    !bypassPremiumGate &&
     !shouldRenderAdPlacementForViewer(placementKey, {
       hasAdFreeAccess: adFreeGate.allowed,
     })
@@ -44,10 +50,11 @@ export default function AdSlot({ placementKey = '' }) {
 
   const provider = getResolvedWebAdProvider();
   const canRenderAdSense =
+    !forcePlaceholder &&
     provider === 'adsense' && isAdSenseConfiguredForPlacement(placementKey);
 
   return (
-    <AdShell placementConfig={placementConfig}>
+    <AdShell placementConfig={placementConfig} qaPreview={forcePlaceholder || bypassConsent || bypassPremiumGate}>
       {canRenderAdSense ? (
         <AdSenseDisplayAd
           placementKey={placementKey}
@@ -60,7 +67,7 @@ export default function AdSlot({ placementKey = '' }) {
   );
 }
 
-function AdShell({ placementConfig, children }) {
+function AdShell({ placementConfig, children, qaPreview = false }) {
   const minHeight = placementConfig.minHeight || 132;
   const reservedHeight = placementConfig.maxHeight || minHeight;
   const compact = Boolean(placementConfig.compact);
@@ -72,6 +79,7 @@ function AdShell({ placementConfig, children }) {
         .filter(Boolean)
         .join(' ')}
       data-ad-placement={placementConfig.screen || 'app'}
+      data-ad-qa-preview={qaPreview ? 'true' : undefined}
       style={{
         '--ad-slot-min-height': `${minHeight}px`,
         '--ad-slot-reserved-height': `${reservedHeight}px`,

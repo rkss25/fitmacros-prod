@@ -4081,3 +4081,19 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Ads config, shared AdSlot layout metadata, targeted ads tests, docs, and changelog only.
 - No ad provider ids, Stripe product/price ids, billing rules, Firebase rules, package files, simulator math, logging behavior, onboarding, PWA/service-worker behavior, nav design, or toast behavior changed.
+
+## ADS-03 — Ad QA controls and Premium prompt polish
+**Date:** 2026-06-09
+**Type:** ads QA / premium popup correction
+
+### Changed
+- Added staging/local-only ad QA helpers under `window.fitmacrosQa.ads` so ad visibility issues can be inspected without changing production behavior.
+- Added QA controls to preview layout-safe ad placeholders, bypass consent for layout testing, bypass Premium ad-free gating for layout testing, enable marketing consent locally, and reset QA state.
+- Updated `AdSlot` to respect the new QA preview state while keeping normal runtime behavior gated by marketing consent and Premium ad-free readiness.
+- Improved Premium prompt copy so feature locks explain the value more clearly and align better with the Premium pricing page language.
+- Changed the Premium prompt confirm action to `View Plans` to better match what the action does.
+- Tightened the Premium modal centering on larger viewports by making the shared panel wrapper fill and center within the viewport.
+
+### Scope
+- Ads QA tooling, Premium prompt copy/centering, targeted tests, docs, and changelog only.
+- No ad placement locations, AdSense publisher/slot ids, Stripe product rules, Firebase rules, package files, simulator math, food logging, onboarding, PWA/service-worker behavior, nav design, or toast visual design changed.

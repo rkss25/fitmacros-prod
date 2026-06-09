@@ -56,7 +56,7 @@ describe('usePremiumPrompt', () => {
 
     expect(screen.queryByRole('button', { name: 'Open simulator prompt' })).not.toBeInTheDocument();
     expect(screen.getByText('Simulator')).toBeInTheDocument();
-    expect(screen.getByText('Plan and simulate your macro strategy before you commit to it.')).toBeInTheDocument();
+    expect(screen.getByText('Test target changes and see projected outcomes before adjusting your plan.')).toBeInTheDocument();
     expect(mockTrackGateView).toHaveBeenCalledWith('simulator', 'more');
   });
 
@@ -64,7 +64,7 @@ describe('usePremiumPrompt', () => {
     render(<PromptHarness />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Open simulator prompt' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Go Premium' }));
+    fireEvent.click(screen.getByRole('button', { name: 'View Plans' }));
 
     expect(mockTrackUpgradeClick).toHaveBeenCalledWith('simulator', 'more');
     expect(mockSetActiveTab).toHaveBeenCalledWith('premium');

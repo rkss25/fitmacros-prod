@@ -12,6 +12,11 @@ const mockUseConsentPreferences = vi.fn(() => ({
   hasDecision: false,
   consent: { marketing: false },
 }));
+const mockUseAdsQaState = vi.fn(() => ({
+  forcePlaceholder: false,
+  bypassConsent: false,
+  bypassPremiumGate: false,
+}));
 const mockShouldRenderAdPlacementForViewer = vi.fn(() => true);
 
 vi.mock('../../stores/billingStore.selectors', () => ({
@@ -20,6 +25,10 @@ vi.mock('../../stores/billingStore.selectors', () => ({
 
 vi.mock('../../lib/hooks/useConsentPreferences', () => ({
   default: () => mockUseConsentPreferences(),
+}));
+
+vi.mock('../../lib/ads/adsQaRuntime', () => ({
+  useAdsQaState: () => mockUseAdsQaState(),
 }));
 
 vi.mock('../../lib/config/adsConfig', () => ({
@@ -49,6 +58,7 @@ const { default: AdSlot } = await import('./AdSlot');
 
 describe('AdSlot', () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     mockUsePremiumGateState.mockReturnValue({
       allowed: false,
       pending: false,
@@ -60,6 +70,11 @@ describe('AdSlot', () => {
       consent: { marketing: false },
     });
     mockShouldRenderAdPlacementForViewer.mockReturnValue(true);
+    mockUseAdsQaState.mockReturnValue({
+      forcePlaceholder: false,
+      bypassConsent: false,
+      bypassPremiumGate: false,
+    });
   });
 
   it('does not render before consent exists', () => {
@@ -112,6 +127,46 @@ describe('AdSlot', () => {
       'dashboard-inline',
       { hasAdFreeAccess: true }
     );
+  });
+
+
+
+  it('can preview a layout-contained placeholder through QA controls without consent', () => {
+    mockUseAdsQaState.mockReturnValue({
+      forcePlaceholder: true,
+      bypassConsent: true,
+      bypassPremiumGate: true,
+    });
+
+    render(<AdSlot placementKey="dashboard-inline" />);
+
+    const adSlot = screen.getByLabelText('Sponsored for Today');
+    expect(adSlot).toHaveAttribute('data-ad-qa-preview', 'true');
+    expect(screen.getByText('Sponsored space')).toBeInTheDocument();
+  });
+
+  it('can bypass a Premium ad-free state only in QA preview mode', () => {
+    mockUseConsentPreferences.mockReturnValue({
+      hasDecision: true,
+      consent: { marketing: true },
+    });
+    mockUsePremiumGateState.mockReturnValue({
+      allowed: true,
+      pending: false,
+      ready: true,
+      loading: false,
+    });
+    mockShouldRenderAdPlacementForViewer.mockReturnValue(false);
+    mockUseAdsQaState.mockReturnValue({
+      forcePlaceholder: true,
+      bypassConsent: true,
+      bypassPremiumGate: true,
+    });
+
+    render(<AdSlot placementKey="dashboard-inline" />);
+
+    expect(screen.getByLabelText('Sponsored for Today')).toBeInTheDocument();
+    expect(mockShouldRenderAdPlacementForViewer).not.toHaveBeenCalled();
   });
 
   it('renders a layout-contained placeholder when marketing consent is granted for a free user', () => {

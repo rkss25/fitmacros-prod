@@ -1,6 +1,15 @@
 import { useEffect } from 'react';
 import ToastNotice from './ToastNotice';
 import { useUiStore } from '../../stores/uiStore';
+import {
+  canUseAdsQaControls,
+  clearAdsQaState,
+  disableMarketingConsentForAdsQa,
+  enableAdsPlaceholderPreview,
+  enableMarketingConsentForAdsQa,
+  getAdsQaStatus,
+  setAdsQaState,
+} from '../../lib/ads/adsQaRuntime';
 
 export default function GlobalFeedbackLayer({ suppressLoading = false } = {}) {
   const feedback = useUiStore((state) => state.feedback);
@@ -17,6 +26,17 @@ export default function GlobalFeedbackLayer({ suppressLoading = false } = {}) {
       ...previousQa,
       showToast: (options = {}) => showFeedbackToast(options),
       clearToast: () => clearFeedbackToast(),
+      ads: canUseAdsQaControls() ? {
+        status: () => getAdsQaStatus(),
+        previewPlaceholders: () => enableAdsPlaceholderPreview(),
+        forcePlaceholders: () => setAdsQaState({ forcePlaceholder: true }),
+        useLiveAds: () => setAdsQaState({ forcePlaceholder: false }),
+        bypassConsent: (enabled = true) => setAdsQaState({ bypassConsent: Boolean(enabled) }),
+        bypassPremiumGate: (enabled = true) => setAdsQaState({ bypassPremiumGate: Boolean(enabled) }),
+        enableMarketingConsent: () => enableMarketingConsentForAdsQa(),
+        disableMarketingConsent: () => disableMarketingConsentForAdsQa(),
+        reset: () => clearAdsQaState(),
+      } : previousQa.ads,
     };
 
     window.fitmacrosQa = helpers;

@@ -27,7 +27,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'Insights',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Unlock deeper nutrition trends, adherence patterns, and consistency signals.',
+      'Unlock longer insight ranges and clearer trend views so you can spot patterns faster.',
   },
   [featureKeys.charts]: {
     key: featureKeys.charts,
@@ -35,7 +35,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'Charts',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'See deeper chart views, trend movement, and consistency patterns with Premium.',
+      'Open the full insight range to compare trends, consistency, and macro movement over time.',
   },
   [featureKeys.unlimitedHistory]: {
     key: featureKeys.unlimitedHistory,
@@ -43,7 +43,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'History',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Review your full logging timeline instead of the free-plan 14 day window.',
+      'Keep your full logging timeline available so you can review progress beyond the free 1W view.',
     freeLimit: FREE_HISTORY_DAYS,
     limitUnit: 'days',
   },
@@ -61,7 +61,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'Templates',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Save more reusable meal templates without hitting the free-plan library cap.',
+      'Save more reusable meals so repeat logging stays fast as your routine grows.',
     freeLimit: FREE_TEMPLATE_LIMIT,
     limitUnit: 'templates',
   },
@@ -71,7 +71,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'Auto-log',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Schedule repeat meals automatically so your recurring routine logs itself.',
+      'Let recurring meals log automatically so routine days take less effort.',
   },
   [featureKeys.simulator]: {
     key: featureKeys.simulator,
@@ -79,7 +79,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'Simulator',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Plan and simulate your macro strategy before you commit to it.',
+      'Test target changes and see projected outcomes before adjusting your plan.',
   },
   [featureKeys.exports]: {
     key: featureKeys.exports,
@@ -87,7 +87,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'Exports',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Export your nutrition history for deeper review outside the app.',
+      'Download clean reports when you want to review or share your nutrition progress.',
   },
   [featureKeys.aiCoaching]: {
     key: featureKeys.aiCoaching,
@@ -95,14 +95,14 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'AI coaching',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Receive more advanced coaching guidance based on your nutrition data.',
+      'Get deeper guidance that connects your targets, habits, and progress patterns.',
   },
   [featureKeys.adFree]: {
     key: featureKeys.adFree,
     title: 'Ad-free experience',
     shortLabel: 'Ad-free',
     requiredPlan: PLAN_VALUES.PREMIUM,
-    description: 'Remove ads across the app for a cleaner premium experience.',
+    description: 'Keep the app focused with an ad-free Premium workspace.',
   },
 };
 

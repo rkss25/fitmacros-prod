@@ -66,7 +66,7 @@ export default function PremiumFeatureGate({
             })}
             noPressEffect
           >
-            Go Premium
+            View Plans
           </Button>
         </div>
       </Card>

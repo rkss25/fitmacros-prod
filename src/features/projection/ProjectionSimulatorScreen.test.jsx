@@ -11,7 +11,7 @@ let mockPremiumGateState = {
   pending: false,
   locked: false,
   title: 'Simulator',
-  description: 'Plan and simulate your macro strategy before you commit to it.',
+  description: 'Test target changes and see projected outcomes before adjusting your plan.',
 };
 
 vi.mock('../../stores/profileStore.selectors', () => ({
@@ -73,7 +73,7 @@ describe('ProjectionSimulatorScreen', () => {
       pending: false,
       locked: false,
       title: 'Simulator',
-      description: 'Plan and simulate your macro strategy before you commit to it.',
+      description: 'Test target changes and see projected outcomes before adjusting your plan.',
     };
   });
 
@@ -105,14 +105,14 @@ describe('ProjectionSimulatorScreen', () => {
       pending: false,
       locked: true,
       title: 'Simulator',
-      description: 'Plan and simulate your macro strategy before you commit to it.',
+      description: 'Test target changes and see projected outcomes before adjusting your plan.',
     };
 
     render(<ProjectionSimulatorScreen />);
 
     expect(screen.queryByText('projection-chart')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Simulator' })).toBeInTheDocument();
-    expect(screen.getByText('Plan and simulate your macro strategy before you commit to it.')).toBeInTheDocument();
+    expect(screen.getByText('Test target changes and see projected outcomes before adjusting your plan.')).toBeInTheDocument();
   });
 
   it('routes the locked simulator call to the shared premium prompt', () => {
@@ -123,16 +123,16 @@ describe('ProjectionSimulatorScreen', () => {
       pending: false,
       locked: true,
       title: 'Simulator',
-      description: 'Plan and simulate your macro strategy before you commit to it.',
+      description: 'Test target changes and see projected outcomes before adjusting your plan.',
     };
 
     render(<ProjectionSimulatorScreen />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Go Premium' }));
+    fireEvent.click(screen.getByRole('button', { name: 'View Plans' }));
 
     expect(mockOpenPremiumPrompt).toHaveBeenCalledWith('simulator', {
       title: 'Simulator',
-      description: 'Plan and simulate your macro strategy before you commit to it.',
+      description: 'Test target changes and see projected outcomes before adjusting your plan.',
     });
   });
 
@@ -144,13 +144,13 @@ describe('ProjectionSimulatorScreen', () => {
       pending: true,
       locked: false,
       title: 'Simulator',
-      description: 'Plan and simulate your macro strategy before you commit to it.',
+      description: 'Test target changes and see projected outcomes before adjusting your plan.',
     };
 
     render(<ProjectionSimulatorScreen />);
 
     expect(screen.queryByText('projection-chart')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Go Premium' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'View Plans' })).not.toBeInTheDocument();
     expect(screen.getByText('Checking access…')).toBeInTheDocument();
   });
 });
