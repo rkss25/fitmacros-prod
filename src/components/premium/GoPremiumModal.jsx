@@ -9,7 +9,7 @@ import styles from './GoPremiumModal.module.css';
 export default function GoPremiumModal({
   open = false,
   title = 'Unlock Premium',
-  description = 'Start with a 14-day free trial, then keep full ranges, automation, planning tools, exports, and an ad-free workspace.',
+  description = 'Try Premium free for 14 days. Get full ranges, faster repeat logging, planning tools, exports, and an ad-free workspace.',
   onClose,
   onConfirm,
 }) {
@@ -47,7 +47,7 @@ export default function GoPremiumModal({
               Maybe Later
             </Button>
             <Button variant="premium" onClick={onConfirm} noPressEffect>
-              View Plans
+              Start free trial
             </Button>
           </div>
       </Card>

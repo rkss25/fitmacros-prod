@@ -27,7 +27,10 @@ vi.mock('../../lib/hooks/useConsentPreferences', () => ({
   default: () => mockUseConsentPreferences(),
 }));
 
+const mockShouldUseDefaultAdsPlaceholderPreview = vi.fn(() => false);
+
 vi.mock('../../lib/ads/adsQaRuntime', () => ({
+  shouldUseDefaultAdsPlaceholderPreview: () => mockShouldUseDefaultAdsPlaceholderPreview(),
   useAdsQaState: () => mockUseAdsQaState(),
 }));
 
@@ -70,10 +73,12 @@ describe('AdSlot', () => {
       consent: { marketing: false },
     });
     mockShouldRenderAdPlacementForViewer.mockReturnValue(true);
+    mockShouldUseDefaultAdsPlaceholderPreview.mockReturnValue(false);
     mockUseAdsQaState.mockReturnValue({
       forcePlaceholder: false,
       bypassConsent: false,
       bypassPremiumGate: false,
+      disableDefaultPreview: false,
     });
   });
 
@@ -130,6 +135,18 @@ describe('AdSlot', () => {
   });
 
 
+
+
+
+  it('shows a layout-safe staging placeholder when default QA preview is enabled', () => {
+    mockShouldUseDefaultAdsPlaceholderPreview.mockReturnValue(true);
+
+    render(<AdSlot placementKey="dashboard-inline" />);
+
+    const adSlot = screen.getByLabelText('Sponsored for Today');
+    expect(adSlot).toHaveAttribute('data-ad-qa-preview', 'true');
+    expect(screen.getByText('Sponsored space')).toBeInTheDocument();
+  });
 
   it('can preview a layout-contained placeholder through QA controls without consent', () => {
     mockUseAdsQaState.mockReturnValue({

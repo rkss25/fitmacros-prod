@@ -14,7 +14,7 @@ function buildPromptState(featureKey, overrides = {}, source = 'unknown') {
   return {
     source,
     featureKey,
-    title: overrides.title || copy.title || 'Premium Feature',
+    title: overrides.title || (copy.title ? `Unlock ${copy.title} with Premium` : 'Unlock Premium'),
     description:
       overrides.description ||
       copy.description ||
@@ -53,7 +53,7 @@ export default function usePremiumPromptController(defaultSource = 'unknown') {
   const premiumPromptModal = (
     <GoPremiumModal
       open={Boolean(promptState)}
-      title={promptState?.title || 'Premium Feature'}
+      title={promptState?.title || 'Unlock Premium'}
       description={
         promptState?.description ||
         'This feature is available for Premium users.'

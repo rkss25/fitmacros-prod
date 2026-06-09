@@ -159,13 +159,13 @@ export default function DashboardScreen() {
           loading={todaySummaryLoading}
         />
 
+        <AdSlot placementKey="dashboardMain" />
+
         <div className={styles.followUpContent}>
           <TodayGuidanceCard
             insights={dashboardInsights}
             emptyTitle="No today guidance yet"
           />
-
-          <AdSlot placementKey="dashboardMain" />
 
           <section className={styles.mealSection} aria-label="Logged foods by meal">
             <div className={styles.mealGrid} aria-busy={todayEntriesLoading && !todaySummaryLoading}>

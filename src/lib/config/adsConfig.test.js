@@ -13,6 +13,7 @@ describe('adsConfig placement contract', () => {
     expect(placementKeys).toEqual([
       'dashboardMain',
       'historyMain',
+      'insightsMain',
       'quickLogAfterSticky',
       'templatesMain',
       'profileMain',

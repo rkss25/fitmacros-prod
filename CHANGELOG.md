@@ -4097,3 +4097,18 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Ads QA tooling, Premium prompt copy/centering, targeted tests, docs, and changelog only.
 - No ad placement locations, AdSense publisher/slot ids, Stripe product rules, Firebase rules, package files, simulator math, food logging, onboarding, PWA/service-worker behavior, nav design, or toast visual design changed.
+
+## ADS-04 — Ad visibility placement correction and Premium prompt strengthening
+**Date:** 2026-06-09
+**Type:** ads placement / premium prompt correction
+
+### Changed
+- Moved authenticated ad placements to the requested second-element position for Today, History, and Meals while preserving compact 84px layout-safe slots.
+- Added the missing Insights ad placement so Today, History, Quick Log, Insights, and Meals now all have authenticated ad slots.
+- Added staging/local default placeholder preview so QA builds visibly show layout-safe ad placements without requiring live AdSense or marketing-consent setup.
+- Kept production live ad behavior protected by marketing consent and Premium ad-free entitlement readiness.
+- Strengthened Premium prompt copy to better match the Pricing page value proposition and changed modal confirmation copy to `Start free trial`.
+
+### Scope
+- Ads placement visibility, ad QA preview behavior, Premium prompt copy, targeted tests, docs, and changelog only.
+- No ad provider ids, Stripe product rules, Firebase rules, package files, simulator math, food logging, onboarding, PWA/service-worker behavior, nav design, or toast behavior changed.

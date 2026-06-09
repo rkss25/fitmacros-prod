@@ -14,7 +14,10 @@ import {
   shouldFallbackFromAdSenseSlotStatus,
 } from '../../lib/ads/adsense';
 import useConsentPreferences from '../../lib/hooks/useConsentPreferences';
-import { useAdsQaState } from '../../lib/ads/adsQaRuntime';
+import {
+  shouldUseDefaultAdsPlaceholderPreview,
+  useAdsQaState,
+} from '../../lib/ads/adsQaRuntime';
 import { featureKeys } from '../../domain/features';
 import { usePremiumGateState } from '../../stores/billingStore.selectors';
 
@@ -24,9 +27,10 @@ export default function AdSlot({ placementKey = '' }) {
   const adFreeGate = usePremiumGateState(featureKeys.adFree);
   const { consent, hasDecision } = useConsentPreferences();
   const adsQa = useAdsQaState();
-  const bypassConsent = Boolean(adsQa.bypassConsent);
+  const defaultPlaceholderPreview = shouldUseDefaultAdsPlaceholderPreview();
+  const bypassConsent = Boolean(adsQa.bypassConsent || defaultPlaceholderPreview);
   const bypassPremiumGate = Boolean(adsQa.bypassPremiumGate);
-  const forcePlaceholder = Boolean(adsQa.forcePlaceholder);
+  const forcePlaceholder = Boolean(adsQa.forcePlaceholder || defaultPlaceholderPreview);
   const hasMarketingConsent = bypassConsent || (hasDecision && Boolean(consent?.marketing));
 
   if (!placementKey || !hasMarketingConsent) {

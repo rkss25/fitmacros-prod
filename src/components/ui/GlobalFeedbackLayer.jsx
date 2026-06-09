@@ -29,8 +29,8 @@ export default function GlobalFeedbackLayer({ suppressLoading = false } = {}) {
       ads: canUseAdsQaControls() ? {
         status: () => getAdsQaStatus(),
         previewPlaceholders: () => enableAdsPlaceholderPreview(),
-        forcePlaceholders: () => setAdsQaState({ forcePlaceholder: true }),
-        useLiveAds: () => setAdsQaState({ forcePlaceholder: false }),
+        forcePlaceholders: () => setAdsQaState({ forcePlaceholder: true, disableDefaultPreview: false }),
+        useLiveAds: () => setAdsQaState({ forcePlaceholder: false, bypassConsent: false, disableDefaultPreview: true }),
         bypassConsent: (enabled = true) => setAdsQaState({ bypassConsent: Boolean(enabled) }),
         bypassPremiumGate: (enabled = true) => setAdsQaState({ bypassPremiumGate: Boolean(enabled) }),
         enableMarketingConsent: () => enableMarketingConsentForAdsQa(),

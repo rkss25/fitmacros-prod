@@ -28,6 +28,9 @@ function normalizePlacementConfig(config = {}) {
 export const adsConfig = {
   enabled: true,
   webProvider: 'adsense',
+  qa: {
+    previewPlaceholdersByDefault: true,
+  },
   placements: {
     dashboardMain: normalizePlacementConfig({
       enabled: true,
@@ -42,6 +45,16 @@ export const adsConfig = {
     historyMain: normalizePlacementConfig({
       enabled: true,
       screen: 'History',
+      compact: true,
+      minHeight: AD_SLOT_HEIGHTS.compact,
+      maxHeight: AD_SLOT_HEIGHTS.compact,
+      title: 'Sponsored',
+      description: 'Reserved space',
+      adsenseSlotId: '8332511736',
+    }),
+    insightsMain: normalizePlacementConfig({
+      enabled: true,
+      screen: 'Insights',
       compact: true,
       minHeight: AD_SLOT_HEIGHTS.compact,
       maxHeight: AD_SLOT_HEIGHTS.compact,

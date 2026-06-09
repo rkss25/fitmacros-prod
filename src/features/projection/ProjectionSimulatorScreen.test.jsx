@@ -11,7 +11,7 @@ let mockPremiumGateState = {
   pending: false,
   locked: false,
   title: 'Simulator',
-  description: 'Test target changes and see projected outcomes before adjusting your plan.',
+  description: 'Try Premium free for 14 days to plan target changes with Simulator, unlock full ranges, exports, and an ad-free workspace.',
 };
 
 vi.mock('../../stores/profileStore.selectors', () => ({
@@ -73,7 +73,7 @@ describe('ProjectionSimulatorScreen', () => {
       pending: false,
       locked: false,
       title: 'Simulator',
-      description: 'Test target changes and see projected outcomes before adjusting your plan.',
+      description: 'Try Premium free for 14 days to plan target changes with Simulator, unlock full ranges, exports, and an ad-free workspace.',
     };
   });
 
@@ -105,14 +105,14 @@ describe('ProjectionSimulatorScreen', () => {
       pending: false,
       locked: true,
       title: 'Simulator',
-      description: 'Test target changes and see projected outcomes before adjusting your plan.',
+      description: 'Try Premium free for 14 days to plan target changes with Simulator, unlock full ranges, exports, and an ad-free workspace.',
     };
 
     render(<ProjectionSimulatorScreen />);
 
     expect(screen.queryByText('projection-chart')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Simulator' })).toBeInTheDocument();
-    expect(screen.getByText('Test target changes and see projected outcomes before adjusting your plan.')).toBeInTheDocument();
+    expect(screen.getByText('Try Premium free for 14 days to plan target changes with Simulator, unlock full ranges, exports, and an ad-free workspace.')).toBeInTheDocument();
   });
 
   it('routes the locked simulator call to the shared premium prompt', () => {
@@ -123,7 +123,7 @@ describe('ProjectionSimulatorScreen', () => {
       pending: false,
       locked: true,
       title: 'Simulator',
-      description: 'Test target changes and see projected outcomes before adjusting your plan.',
+      description: 'Try Premium free for 14 days to plan target changes with Simulator, unlock full ranges, exports, and an ad-free workspace.',
     };
 
     render(<ProjectionSimulatorScreen />);
@@ -132,7 +132,7 @@ describe('ProjectionSimulatorScreen', () => {
 
     expect(mockOpenPremiumPrompt).toHaveBeenCalledWith('simulator', {
       title: 'Simulator',
-      description: 'Test target changes and see projected outcomes before adjusting your plan.',
+      description: 'Try Premium free for 14 days to plan target changes with Simulator, unlock full ranges, exports, and an ad-free workspace.',
     });
   });
 
@@ -144,7 +144,7 @@ describe('ProjectionSimulatorScreen', () => {
       pending: true,
       locked: false,
       title: 'Simulator',
-      description: 'Test target changes and see projected outcomes before adjusting your plan.',
+      description: 'Try Premium free for 14 days to plan target changes with Simulator, unlock full ranges, exports, and an ad-free workspace.',
     };
 
     render(<ProjectionSimulatorScreen />);

@@ -15,6 +15,7 @@ import InsightsHighlightsSection from './components/InsightsHighlightsSection';
 import InsightsRangeToolbar from './components/InsightsRangeToolbar';
 import InsightsTrendsSection from './components/InsightsTrendsSection';
 import InsightsSmartSection from './components/InsightsSmartSection';
+import AdSlot from '../../components/ads/AdSlot';
 
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 
@@ -64,6 +65,8 @@ export default function InsightsScreen() {
       </div>
 
       <div className={screenStyles.sections}>
+        <AdSlot placementKey="insightsMain" />
+
         <InsightsHighlightsSection
           historyDays={historyDays}
           activeTarget={targetState.active}

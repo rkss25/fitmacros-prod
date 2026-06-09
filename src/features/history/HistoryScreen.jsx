@@ -173,6 +173,8 @@ export default function HistoryScreen() {
       </div>
 
       <div className={screenStyles.sections}>
+        <AdSlot placementKey="historyMain" />
+
         <HistoryDashboardHeroCard
           title={getHistoryHeroTitle({
             selectedDayId: controller.selectedDayId,
@@ -276,8 +278,6 @@ export default function HistoryScreen() {
             </div>
           )}
         </LogSectionCard>
-
-        <AdSlot placementKey="historyMain" />
       </div>
 
       <HistoryCustomRangeModal

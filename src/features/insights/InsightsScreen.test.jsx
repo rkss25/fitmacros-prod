@@ -55,6 +55,10 @@ vi.mock('./components/InsightsSmartSection', () => ({
   default: () => <div>insights-smart-section</div>,
 }));
 
+vi.mock('../../components/ads/AdSlot', () => ({
+  default: ({ placementKey }) => <div>ad-slot:{placementKey}</div>,
+}));
+
 const { default: InsightsScreen } = await import('./InsightsScreen');
 
 describe('InsightsScreen', () => {
@@ -70,6 +74,7 @@ describe('InsightsScreen', () => {
     render(<InsightsScreen />);
 
     expect(screen.getByText('insights-range-toolbar')).toBeInTheDocument();
+    expect(screen.getByText('ad-slot:insightsMain')).toBeInTheDocument();
     expect(screen.getByText('insights-highlights-section')).toBeInTheDocument();
     expect(screen.getByText('insights-trends-section')).toBeInTheDocument();
     expect(screen.getByText('insights-smart-section')).toBeInTheDocument();

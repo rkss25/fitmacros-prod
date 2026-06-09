@@ -243,3 +243,22 @@ window.fitmacrosQa.ads.reset();
 ```
 
 Normal runtime behavior remains unchanged: ads require marketing consent, stay hidden while Premium ad-free entitlement is pending, and do not render for ad-free Premium users.
+
+## Implemented in ADS-04
+
+- Corrected authenticated ad placement order so ad slots now appear as the second content element on Today, History, Quick Log, Insights, and Meals.
+- Added the missing `insightsMain` placement and test coverage so Insights is included in the authenticated ad placement contract.
+- Kept all authenticated placements compact at the existing 84px layout-safe height.
+- Added staging/local default placeholder preview so ad placement QA is visible immediately in development/staging without requiring live AdSense fills or marketing-consent setup.
+- Preserved production consent and Premium ad-free protections: live ads still require marketing consent, Premium/ad-free users do not see ads, and ad slots stay hidden while ad-free entitlement is pending unless an explicit QA bypass is enabled.
+- Strengthened Premium prompt copy so feature-lock modals sell the broader Premium value proposition instead of repeating weak feature-only descriptions.
+- Changed the Premium modal confirmation action to `Start free trial` while preserving navigation to the Premium tab.
+
+## Current ads placement map after ADS-04
+
+- `dashboardMain` renders on Today immediately after the hero summary card.
+- `historyMain` renders on History immediately after the range toolbar region and before the history hero/results content.
+- `quickLogAfterSticky` renders on Quick Log immediately after the sticky search/filter/add header.
+- `insightsMain` renders on Insights immediately after the range toolbar region and before Insights content.
+- `templatesMain` renders on Meals immediately after the sticky search/filter/add header and before the overview/template content.
+- `profileMain` remains after the active Profile content branch.

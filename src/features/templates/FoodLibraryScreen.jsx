@@ -612,6 +612,8 @@ export default function FoodLibraryScreen() {
       </div>
 
       <div className={screenStyles.sections}>
+        <AdSlot placementKey="templatesMain" />
+
         <TemplateLibraryOverviewCard
           templateCount={allSortedTemplates.length}
           templateLimit={templateLimit}
@@ -621,8 +623,6 @@ export default function FoodLibraryScreen() {
           expanded={overviewExpanded}
           onToggle={() => setOverviewExpanded((current) => !current)}
         />
-
-        <AdSlot placementKey="templatesMain" />
 
         <TemplateLibrarySection
           templates={deleteAction.visibleItems}

@@ -27,7 +27,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'Insights',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Unlock longer insight ranges and clearer trend views so you can spot patterns faster.',
+      'Try Premium free for 14 days to unlock full insight ranges, trend charts, planning tools, exports, and an ad-free workspace.',
   },
   [featureKeys.charts]: {
     key: featureKeys.charts,
@@ -35,7 +35,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'Charts',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Open the full insight range to compare trends, consistency, and macro movement over time.',
+      'Try Premium free for 14 days to compare full trends, spot macro patterns faster, and keep an ad-free workspace.',
   },
   [featureKeys.unlimitedHistory]: {
     key: featureKeys.unlimitedHistory,
@@ -43,7 +43,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'History',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Keep your full logging timeline available so you can review progress beyond the free 1W view.',
+      'Try Premium free for 14 days to review every logged day, unlock full insights, and keep long-term progress easy to track.',
     freeLimit: FREE_HISTORY_DAYS,
     limitUnit: 'days',
   },
@@ -61,7 +61,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'Templates',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Save more reusable meals so repeat logging stays fast as your routine grows.',
+      'Try Premium free for 14 days to save unlimited repeat meals, speed up logging, and keep routine days effortless.',
     freeLimit: FREE_TEMPLATE_LIMIT,
     limitUnit: 'templates',
   },
@@ -71,7 +71,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'Auto-log',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Let recurring meals log automatically so routine days take less effort.',
+      'Try Premium free for 14 days to auto-log recurring meals, save time, and keep repeat days consistent.',
   },
   [featureKeys.simulator]: {
     key: featureKeys.simulator,
@@ -79,7 +79,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'Simulator',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Test target changes and see projected outcomes before adjusting your plan.',
+      'Try Premium free for 14 days to plan target changes with Simulator, unlock full ranges, exports, and an ad-free workspace.',
   },
   [featureKeys.exports]: {
     key: featureKeys.exports,
@@ -87,7 +87,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'Exports',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Download clean reports when you want to review or share your nutrition progress.',
+      'Try Premium free for 14 days to export clean progress reports, review full ranges, and keep your workspace ad-free.',
   },
   [featureKeys.aiCoaching]: {
     key: featureKeys.aiCoaching,
@@ -95,14 +95,14 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'AI coaching',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Get deeper guidance that connects your targets, habits, and progress patterns.',
+      'Try Premium free for 14 days to unlock deeper guidance across targets, habits, trends, and planning tools.',
   },
   [featureKeys.adFree]: {
     key: featureKeys.adFree,
     title: 'Ad-free experience',
     shortLabel: 'Ad-free',
     requiredPlan: PLAN_VALUES.PREMIUM,
-    description: 'Keep the app focused with an ad-free Premium workspace.',
+    description: 'Try Premium free for 14 days to keep fitmacros focused, ad-free, and easier to use every day.',
   },
 };
 

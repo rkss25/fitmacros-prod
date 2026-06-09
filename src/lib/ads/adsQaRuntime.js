@@ -40,6 +40,7 @@ function normalizeQaState(state = {}) {
     forcePlaceholder: Boolean(state.forcePlaceholder),
     bypassConsent: Boolean(state.bypassConsent),
     bypassPremiumGate: Boolean(state.bypassPremiumGate),
+    disableDefaultPreview: Boolean(state.disableDefaultPreview),
   };
 }
 
@@ -48,6 +49,7 @@ function createDefaultAdsQaState() {
     forcePlaceholder: false,
     bypassConsent: false,
     bypassPremiumGate: false,
+    disableDefaultPreview: false,
   };
 }
 
@@ -87,7 +89,8 @@ function writeAdsQaState(nextState) {
     try {
       const isDefault = !adsQaState.forcePlaceholder &&
         !adsQaState.bypassConsent &&
-        !adsQaState.bypassPremiumGate;
+        !adsQaState.bypassPremiumGate &&
+        !adsQaState.disableDefaultPreview;
 
       if (isDefault) {
         window.localStorage.removeItem(ADS_QA_STORAGE_KEY);
@@ -105,6 +108,12 @@ function writeAdsQaState(nextState) {
 
 export function getAdsQaState() {
   return adsQaState;
+}
+
+export function shouldUseDefaultAdsPlaceholderPreview() {
+  return canUseAdsQaControls() &&
+    adsConfig.qa?.previewPlaceholdersByDefault !== false &&
+    !adsQaState.disableDefaultPreview;
 }
 
 export function subscribeAdsQaState(listener) {
@@ -176,6 +185,7 @@ export function getAdsQaStatus() {
 
   return {
     qaControlsAvailable: canUseAdsQaControls(),
+    defaultPlaceholderPreview: shouldUseDefaultAdsPlaceholderPreview(),
     configEnabled: Boolean(adsConfig.enabled),
     provider: adsConfig.webProvider,
     publisherConfigured: Boolean(String(adsConfig.adsense?.publisherId || '').trim()),
