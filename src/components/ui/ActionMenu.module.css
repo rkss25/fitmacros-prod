@@ -65,6 +65,10 @@
   color: var(--danger);
 }
 
+.itemPremium {
+  color: var(--premium);
+}
+
 .itemDisabled {
   opacity: 0.5;
   cursor: not-allowed;

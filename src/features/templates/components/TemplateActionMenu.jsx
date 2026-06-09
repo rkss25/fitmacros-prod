@@ -86,8 +86,10 @@ export default function TemplateActionMenu({
         },
         {
           key: 'settings',
-          icon: hasAutoLogAccess ? appIcons.actions.autoLog : appIcons.templates.premium,
+          icon: hasAutoLogAccess ? appIcons.actions.autoLog : appIcons.templates.lock,
           label: 'Auto-log',
+          tone: hasAutoLogAccess ? undefined : 'premium',
+          strokeWidth: hasAutoLogAccess ? undefined : 3,
           onSelect: onSettings,
         },
         {

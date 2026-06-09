@@ -9,48 +9,46 @@
   gap: var(--space-2);
 }
 
-.bannerCard {
+.heroCard {
   display: grid;
   gap: var(--space-3);
-  border-color: color-mix(in srgb, var(--premium) 24%, var(--border-strong) 76%);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--premium) 10%, var(--main-background)) 0%, var(--main-background) 100%);
-  box-shadow: var(--shadow-md);
+  background: var(--main-background);
+  box-shadow: var(--shadow-sm);
 }
 
-.bannerTopRow {
+.heroTopRow {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
 }
 
-.bannerIconWrap {
+.crownBadge {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-md);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--premium) 18%, var(--main-background) 82%);
+  background: var(--subtle-dark-background);
   color: var(--premium);
-  border: 1px solid color-mix(in srgb, var(--premium) 24%, var(--divider));
+  border: 1px solid var(--divider);
   flex-shrink: 0;
 }
 
-.bannerCopy {
+.heroCopy {
   display: grid;
   gap: 5px;
   min-width: 0;
 }
 
-.bannerMetaRow {
+.heroMetaRow {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 7px;
 }
 
-.bannerEyebrow {
+.heroEyebrow {
   color: var(--premium);
   font-size: var(--type-size-caption);
   line-height: var(--line-height-tight);
@@ -59,7 +57,8 @@
   text-transform: uppercase;
 }
 
-.planPill {
+.planPill,
+.planBadge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -75,7 +74,7 @@
 }
 
 .sectionTitle,
-.bannerTitle,
+.heroTitle,
 .planTitle {
   color: var(--text-primary);
   font-size: var(--type-size-body);
@@ -83,28 +82,39 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.bannerTitle {
+.heroTitle {
   margin: 0;
   letter-spacing: -0.01em;
 }
 
-.bannerBody,
+.heroBody,
 .planDetail,
-.fixedTrialBody,
 .benefitLabel {
   font-size: var(--type-size-label);
   line-height: var(--line-height-body);
   font-weight: var(--font-weight-regular);
 }
 
-.bannerBody,
-.planDetail,
-.fixedTrialBody {
+.heroBody,
+.planDetail {
   color: var(--text-muted);
 }
 
-.bannerBody {
+.heroBody {
   margin: 0;
+}
+
+.heroActionRow {
+  display: grid;
+  gap: 8px;
+}
+
+.billingNote {
+  margin: 0;
+  font-size: var(--type-size-micro);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-regular);
+  color: var(--text-muted-ui);
 }
 
 .pricingGrid {
@@ -121,9 +131,7 @@
 }
 
 .planCardHighlighted {
-  border-color: color-mix(in srgb, var(--premium) 34%, var(--border-strong) 66%);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--premium) 8%, var(--main-background)) 0%, var(--main-background) 100%);
+  border-color: var(--border-strong);
 }
 
 .planTopRow {
@@ -131,22 +139,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-}
-
-.planBadge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 20px;
-  font-size: var(--type-size-micro);
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.02em;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--premium) 16%, var(--main-background) 84%);
-  color: var(--premium);
-  border: 1px solid color-mix(in srgb, var(--premium) 20%, var(--divider));
 }
 
 .planPrice {
@@ -160,6 +152,7 @@
 .benefitsCard {
   display: grid;
   gap: 12px;
+  background: var(--main-background);
 }
 
 .list {
@@ -181,13 +174,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--premium) 16%, var(--main-background) 84%);
+  background: var(--subtle-dark-background);
   color: var(--premium);
   flex-shrink: 0;
 }
 
 .benefitIconWrapSubtle {
-  background: var(--subtle-dark-background);
   color: var(--text-muted);
 }
 
@@ -211,64 +203,9 @@
   color: var(--text-muted);
 }
 
-.fixedTrialWrap {
-  position: sticky;
-  bottom: calc(var(--bottom-nav-total-height) + 12px);
-  z-index: 2;
-}
-
-.fixedTrialInner {
-  display: flex;
-  justify-content: center;
-}
-
-.fixedTrialCard {
-  width: 100%;
-  display: grid;
-  gap: 12px;
-  border-color: color-mix(in srgb, var(--premium) 24%, var(--border-strong) 76%);
-  background: color-mix(in srgb, var(--main-background) 94%, var(--system-background) 6%);
-  box-shadow: var(--shadow-floating);
-}
-
-.fixedTrialTop {
-  display: grid;
-  gap: 4px;
-}
-
-.fixedTrialTitle {
-  font-size: var(--type-size-body);
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-primary);
-}
-
-.ctaRow {
-  display: grid;
-}
-
-.billingNote {
-  font-size: var(--type-size-micro);
-  line-height: var(--line-height-body);
-  font-weight: var(--font-weight-regular);
-  color: var(--text-muted-ui);
-}
-
-.contentBottomSpacer {
-  height: 96px;
-}
-
 @media (max-width: 640px) {
   .pricingGrid {
     grid-template-columns: 1fr;
     gap: var(--space-2);
-  }
-
-  .bannerTopRow {
-    align-items: flex-start;
-  }
-
-  .fixedTrialWrap {
-    bottom: calc(var(--bottom-nav-total-height) + 10px);
   }
 }

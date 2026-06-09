@@ -11,8 +11,6 @@ import { getTodayKey } from '../../lib/utils/date';
 import { getInclusiveDayCount } from '../../lib/utils/dateRange';
 import { useEngineTargetState } from '../../stores/targetStore.selectors';
 import { useCoreEngineOutput } from '../../stores/coreEngine.selectors';
-import { featureKeys } from '../../domain/features';
-import PremiumFeatureGate from '../../components/premium/PremiumFeatureGate';
 import InsightsHighlightsSection from './components/InsightsHighlightsSection';
 import InsightsRangeToolbar from './components/InsightsRangeToolbar';
 import InsightsTrendsSection from './components/InsightsTrendsSection';
@@ -72,35 +70,19 @@ export default function InsightsScreen() {
           range={activeRange}
         />
 
-        <PremiumFeatureGate
-          featureKey={featureKeys.charts}
-          source="insights-charts"
-          title="Charts"
-          description="Unlock deeper chart views, trend movement, and consistency patterns with Premium."
-          fallbackTab="dashboard"
-        >
-          <InsightsTrendsSection
-            historyDays={historyDays}
-            activeTarget={targetState.active}
-            range={activeRange}
-            physiology={engineOutput?.physiology}
-          />
-        </PremiumFeatureGate>
+        <InsightsTrendsSection
+          historyDays={historyDays}
+          activeTarget={targetState.active}
+          range={activeRange}
+          physiology={engineOutput?.physiology}
+        />
 
-        <PremiumFeatureGate
-          featureKey={featureKeys.advancedInsights}
-          source="insights-analysis"
-          title="Advanced insights"
-          description="Unlock deeper nutrition trends, adherence patterns, and consistency signals with Premium."
-          fallbackTab="dashboard"
-        >
-          <InsightsSmartSection
-            historyDays={historyDays}
-            activeTarget={targetState.active}
-            range={activeRange}
-            engineOutput={engineOutput}
-          />
-        </PremiumFeatureGate>
+        <InsightsSmartSection
+          historyDays={historyDays}
+          activeTarget={targetState.active}
+          range={activeRange}
+          engineOutput={engineOutput}
+        />
       </div>
     </section>
   );

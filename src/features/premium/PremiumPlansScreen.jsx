@@ -19,8 +19,8 @@ import styles from './PremiumPlansScreen.module.css';
 
 const PREMIUM_BENEFITS = [
   'Ad-free tracking',
-  'Full history access',
-  'Charts and advanced insights',
+  'Full history and insight ranges',
+  'Advanced charts and trend analysis',
   'Unlimited saved meals',
   'Recurring auto-log',
   'Simulator and PDF exports',
@@ -29,7 +29,7 @@ const PREMIUM_BENEFITS = [
 const FREE_BENEFITS = [
   'Food logging and macro tracking',
   'Quick Log',
-  'Basic history access',
+  '1W history and insights',
   'Core nutrition tracking',
 ];
 
@@ -97,126 +97,103 @@ export default function PremiumPlansScreen() {
   return (
     <section className={screenStyles.pageNoTop}>
       <div className={styles.screen}>
-        <div className={screenStyles.sections}>
-          <Card variant="hero" padding="14px" className={styles.bannerCard}>
-            <div className={styles.bannerTopRow}>
-              <div className={styles.bannerIconWrap}>
-                <appIcons.premium.crown size={16} strokeWidth={2.2} />
-              </div>
-
-              <div className={styles.bannerCopy}>
-                <div className={styles.bannerMetaRow}>
-                  <span className={styles.bannerEyebrow}>Premium</span>
-                  <span className={styles.planPill}>{isPremium ? 'Active' : 'Optional upgrade'}</span>
-                </div>
-                <h1 className={styles.bannerTitle}>
-                  {isPremium ? 'Your Premium plan is active' : 'Unlock deeper planning when you need it'}
-                </h1>
-                <p className={styles.bannerBody}>
-                  {isPremium
-                    ? 'You have access to automation, deeper insights, exports, and a cleaner tracking experience.'
-                    : 'Free tracking stays available. Premium adds automation, full history, advanced insights, and planning tools.'}
-                </p>
-              </div>
+        <Card padding="16px" className={styles.heroCard}>
+          <div className={styles.heroTopRow}>
+            <div className={styles.crownBadge} aria-hidden="true">
+              <appIcons.premium.crown size={18} strokeWidth={2.9} />
             </div>
-          </Card>
-
-          <div className={styles.sectionBlock}>
-            <SectionHeaderBlock
-              eyebrow="Plans"
-              title="Choose your access"
-              description="Start monthly now, or keep using the free core tracker until Premium is useful for your routine."
-            />
-
-            <div className={styles.pricingGrid}>
-              <PlanCard
-                title="Monthly"
-                price="$5.99"
-                detail="Flexible monthly access"
-                badge="Available now"
-                highlighted
-              />
-              <PlanCard
-                title="Annual"
-                price="Soon"
-                detail="A yearly option can be added later."
-              />
+            <div className={styles.heroCopy}>
+              <div className={styles.heroMetaRow}>
+                <span className={styles.heroEyebrow}>Premium</span>
+                <span className={styles.planPill}>{isPremium ? 'Active' : 'Optional upgrade'}</span>
+              </div>
+              <h1 className={styles.heroTitle}>
+                {isPremium ? 'Your Premium plan is active' : 'Unlock more when you need it'}
+              </h1>
+              <p className={styles.heroBody}>
+                {isPremium
+                  ? 'You have access to automation, full ranges, advanced insights, exports, and a cleaner tracking experience.'
+                  : 'Keep free tracking as long as you want. Premium adds deeper ranges, automation, planning, and exports.'}
+              </p>
             </div>
           </div>
 
-          <div className={styles.sectionBlock}>
-            <SectionHeaderBlock
-              eyebrow="Benefits"
-              title="What Premium unlocks"
-              description="Premium keeps the same fitmacros experience, then removes limits and adds deeper planning tools."
-            />
-
-            <Card padding="14px" className={styles.benefitsCard}>
-              <div className={styles.sectionTitle}>Premium benefits</div>
-
-              <div className={styles.list}>
-                {PREMIUM_BENEFITS.map((label) => (
-                  <BenefitRow key={label} label={label} />
-                ))}
-              </div>
-
-              <div className={styles.divider} />
-
-              <div className={styles.freeTitle}>Includes the free core tracker</div>
-
-              <div className={styles.list}>
-                {FREE_BENEFITS.map((label) => (
-                  <BenefitRow key={label} label={label} subtle />
-                ))}
-              </div>
-            </Card>
+          <div className={styles.heroActionRow}>
+            <Button
+              variant={isPremium ? 'secondary' : 'premium'}
+              onClick={isPremium ? handleManageSubscription : handleStartCheckout}
+              disabled={actionBusy}
+              fullWidth
+            >
+              {isPremium ? (
+                <>
+                  <appIcons.premium.settings size={15} strokeWidth={2.35} />
+                  <span>Manage subscription</span>
+                </>
+              ) : (
+                <>
+                  <appIcons.premium.externalLink size={15} strokeWidth={2.35} />
+                  <span>Continue to checkout</span>
+                </>
+              )}
+            </Button>
+            <p className={styles.billingNote}>
+              {isPremium
+                ? 'Billing changes are handled securely and reflected back in fitmacros.'
+                : 'Checkout opens outside fitmacros so you can review everything before subscribing.'}
+            </p>
           </div>
+        </Card>
 
-          <div className={styles.contentBottomSpacer} />
+        <div className={styles.sectionBlock}>
+          <SectionHeaderBlock
+            eyebrow="Plans"
+            title="Choose your access"
+            description="Start monthly now, or keep using the free core tracker until Premium is useful for your routine."
+          />
+
+          <div className={styles.pricingGrid}>
+            <PlanCard
+              title="Monthly"
+              price="$5.99"
+              detail="Flexible monthly access"
+              badge="Available now"
+              highlighted
+            />
+            <PlanCard
+              title="Annual"
+              price="Soon"
+              detail="A yearly option can be added later."
+            />
+          </div>
         </div>
 
-        <div className={styles.fixedTrialWrap}>
-          <div className={styles.fixedTrialInner}>
-            <Card padding="14px" className={styles.fixedTrialCard}>
-              <div className={styles.fixedTrialTop}>
-                <div className={styles.fixedTrialTitle}>
-                  {isPremium ? 'Manage Premium' : 'Ready when you are'}
-                </div>
-                <div className={styles.fixedTrialBody}>
-                  {isPremium
-                    ? 'Update billing details or manage your subscription from the secure customer portal.'
-                    : 'Checkout opens outside fitmacros so you can review everything before subscribing.'}
-                </div>
-              </div>
+        <div className={styles.sectionBlock}>
+          <SectionHeaderBlock
+            eyebrow="Benefits"
+            title="What Premium unlocks"
+            description="The same fitmacros experience, with fewer limits and deeper planning tools."
+          />
 
-              <div className={styles.ctaRow}>
-                <Button
-                  variant={isPremium ? 'secondary' : 'premium'}
-                  onClick={isPremium ? handleManageSubscription : handleStartCheckout}
-                  disabled={actionBusy}
-                  fullWidth
-                >
-                  {isPremium ? (
-                    <>
-                      <appIcons.premium.settings size={15} strokeWidth={2.2} />
-                      <span>Manage subscription</span>
-                    </>
-                  ) : (
-                    <>
-                      <appIcons.premium.externalLink size={15} strokeWidth={2.2} />
-                      <span>Continue to checkout</span>
-                    </>
-                  )}
-                </Button>
-              </div>
+          <Card padding="14px" className={styles.benefitsCard}>
+            <div className={styles.sectionTitle}>Premium benefits</div>
 
-              <div className={styles.billingNote}>
-                {isPremium
-                  ? 'Any changes are handled securely by the billing portal and reflected back in fitmacros.'
-                  : 'After checkout, Premium unlocks when billing confirms your plan.'}
-              </div>
-            </Card>
-          </div>
+            <div className={styles.list}>
+              {PREMIUM_BENEFITS.map((label) => (
+                <BenefitRow key={label} label={label} />
+              ))}
+            </div>
+
+            <div className={styles.divider} />
+
+            <div className={styles.freeTitle}>The free tracker still includes</div>
+
+            <div className={styles.list}>
+              {FREE_BENEFITS.map((label) => (
+                <BenefitRow key={label} label={label} subtle />
+              ))}
+            </div>
+          </Card>
         </div>
       </div>
     </section>

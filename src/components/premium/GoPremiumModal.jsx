@@ -44,7 +44,7 @@ export default function GoPremiumModal({
           </button>
 
           <div className={styles.badge}>
-            <appIcons.premium.crown size={14} strokeWidth={2.2} />
+            <appIcons.premium.crown size={15} strokeWidth={2.9} />
             <span>Premium</span>
           </div>
 

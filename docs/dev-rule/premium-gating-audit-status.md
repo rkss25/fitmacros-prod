@@ -4,7 +4,7 @@ Status date: 2026-06-09
 
 ## Source of truth
 
-This document reflects the current uploaded repo after the approved PREMIUM-02, PREMIUM-03, PREMIUM-04, PREMIUM-05, and PREMIUM-06 hardening slices. The repo remains the source of truth for implementation details.
+This document reflects the current uploaded repo after the approved PREMIUM-02, PREMIUM-03, PREMIUM-04, PREMIUM-05, PREMIUM-06, and PREMIUM-07A hardening slices. The repo remains the source of truth for implementation details.
 
 ## Implemented in PREMIUM-02 / PREMIUM-03
 
@@ -44,6 +44,19 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 - Fixed the stale offline write test/message contract by aligning `runResilientWrite` and its test with the current centralized offline copy: `You are currently offline.`
 - Added focused tests for checkout cancellation, successful checkout verification, verification failure, and offline write blocking.
 
+
+## Implemented in PREMIUM-07A
+
+- Standardized locked premium menu/button indicators on the shared golden padlock icon instead of text labels or tiny dots.
+- Updated `RangeQuickFilterBar` so locked History and Insights ranges render a golden padlock in the upper-right corner of the range button.
+- Changed More > Simulator so locked users see the golden padlock as the row icon with no extra Premium text.
+- Changed Meals template Auto-log action menu rows so locked users see the golden padlock icon with no extra Premium label.
+- Added a shared `LogSectionCard` header-action lock adornment and applied it to the History adjustment action.
+- Updated Insights range access so free users can use the 1W Insights surface, while longer ranges open the shared premium prompt.
+- Removed the Premium screen sticky bottom CTA and special premium background washes; the page now uses the normal fitmacros card/background hierarchy with gold reserved for Premium buttons/icons.
+- Kept the crown as the Premium badge icon in popups and the Premium screen, with heavier stroke weight for better visual balance.
+- Set the premium token to a golden color in both light and dark themes.
+
 ## Current premium architecture map
 
 - Feature definitions and upgrade copy live in `src/domain/features.js`.
@@ -54,7 +67,8 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 - Shared locked-feature UI lives in `PremiumFeatureGate`.
 - Direct screen access to the Projection Simulator is protected by `PremiumFeatureGate`.
 - Projection PDF export uses the shared export gate and premium prompt.
-- Insights keeps highlights free and gates charts/advanced analysis through shared premium gates.
+- Insights uses 1W as the free range and routes longer ranges through the shared premium prompt.
+- Locked menu and button surfaces use the shared golden padlock visual language.
 - Stripe checkout return handling lives in `useStripeSuccessPoller` and routes user-facing billing status through `feedbackToastMaster`.
 
 ## Still pending from the audit

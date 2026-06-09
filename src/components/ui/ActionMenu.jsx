@@ -275,13 +275,14 @@ export default function ActionMenu({
                       styles.item,
                       index > 0 ? styles.itemDivided : '',
                       item.tone === 'danger' ? styles.itemDanger : '',
+                      item.tone === 'premium' ? styles.itemPremium : '',
                       disabled || item.disabled ? styles.itemDisabled : '',
                     ].filter(Boolean).join(' ')}
                   >
                     <div className={styles.itemIcon} aria-hidden="true">
                       <Icon
                         size={compactActionMenuConfig.itemIconSize}
-                        strokeWidth={2.05}
+                        strokeWidth={item.strokeWidth || 2.05}
                       />
                     </div>
 

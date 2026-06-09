@@ -1,3 +1,15 @@
+# PREMIUM-07A — Premium visual language and screen revamp
+
+- Standardized locked premium menu/button indicators on a golden padlock icon instead of text labels or tiny range dots.
+- Updated shared range filters so locked History and Insights ranges show the golden padlock in the button corner.
+- Changed More > Simulator and Meals template Auto-log locked entries to use the golden padlock icon while removing extra Premium wording from menu rows.
+- Added a shared header-action lock adornment so the History adjustment action can keep its normal action icon and show the golden padlock in the upper-right corner.
+- Updated Insights so free users can use the 1W Insights surface, while longer Insights ranges route to the shared premium prompt.
+- Revamped the authenticated Premium screen to remove the sticky bottom CTA and special premium background washes while preserving shared cards, spacing, typography, and secure Stripe checkout/manage boundaries.
+- Kept the crown as the Premium badge icon for popups and the Premium screen, with a heavier stroke for better visual weight.
+- Set the premium token to a golden color in both light and dark themes so premium buttons/icons stay consistent.
+- Scope was limited to premium visual language, range/button/menu indicators, Insights range access presentation, Premium screen layout/copy, tests, docs, and changelog; no package dependency versions, package-lock, Firebase rules/data contract, Stripe product/price IDs, billing product rules, analytics semantics, ads behavior, simulator math, macro calculations, food logging, Quick Log, Meals/templates business logic, onboarding, profile baseline behavior, PWA/service-worker behavior, top nav, bottom nav, or toast visual design was changed.
+
 # PREMIUM-06 — Billing return boundary and offline write message contract
 
 - Routed Stripe checkout success, checkout cancellation, delayed entitlement sync, and entitlement verification failure through the centralized toast master instead of the custom authenticated-shell upgrade banner family.

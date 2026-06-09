@@ -4,6 +4,7 @@ import { appIcons } from './appIcons';
 import styles from './RangeQuickFilterBar.module.css';
 
 const DefaultCustomIcon = appIcons.controls.calendar;
+const PremiumLockIcon = appIcons.premium.lock;
 
 export default function RangeQuickFilterBar({
   options = [],
@@ -67,7 +68,11 @@ export default function RangeQuickFilterBar({
               ) : (
                 <span>{option.label}</span>
               )}
-              {locked ? <span className={styles.lockedDot} aria-hidden="true" /> : null}
+              {locked ? (
+                <span className={styles.lockedIcon} aria-hidden="true">
+                  <PremiumLockIcon size={10} strokeWidth={3} />
+                </span>
+              ) : null}
             </button>
           );
         })}

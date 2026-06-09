@@ -45,10 +45,10 @@ describe('PremiumPlansScreen', () => {
   it('shows calm customer-facing premium copy for free users', () => {
     renderScreen();
 
-    expect(screen.getByRole('heading', { name: 'Unlock deeper planning when you need it' })).toBeInTheDocument();
-    expect(screen.getByText('Free tracking stays available. Premium adds automation, full history, advanced insights, and planning tools.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Unlock more when you need it' })).toBeInTheDocument();
+    expect(screen.getByText('Keep free tracking as long as you want. Premium adds deeper ranges, automation, planning, and exports.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /continue to checkout/i })).toBeInTheDocument();
-    expect(screen.getByText('After checkout, Premium unlocks when billing confirms your plan.')).toBeInTheDocument();
+    expect(screen.getByText('Checkout opens outside fitmacros so you can review everything before subscribing.')).toBeInTheDocument();
   });
 
   it('does not expose sandbox or webhook implementation wording', () => {
@@ -70,7 +70,7 @@ describe('PremiumPlansScreen', () => {
     renderScreen();
 
     expect(screen.getByRole('heading', { name: 'Your Premium plan is active' })).toBeInTheDocument();
-    expect(screen.getByText('You have access to automation, deeper insights, exports, and a cleaner tracking experience.')).toBeInTheDocument();
+    expect(screen.getByText('You have access to automation, full ranges, advanced insights, exports, and a cleaner tracking experience.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /manage subscription/i })).toBeInTheDocument();
   });
 });

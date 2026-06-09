@@ -200,6 +200,7 @@ export default function HistoryScreen() {
               title: 'Open history adjustment',
               'aria-label': 'Open history adjustment',
               disabled: controller.adjustmentDayOptions.length === 0,
+              locked: !controller.hasAdjustmentAccess,
               onClick: () => controller.openAdjustmentEditor('', featureKeys.historyAdjustment),
             },
           ]}

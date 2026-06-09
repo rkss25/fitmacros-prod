@@ -28,6 +28,7 @@ import {
 import styles from './MoreOverlay.module.css';
 
 const rowIconProps = { size: 15, strokeWidth: 2.1 };
+const premiumLockIconProps = { size: 16, strokeWidth: 3 };
 const preferenceIconProps = { size: 16, strokeWidth: 2.15 };
 const ACCENT_DRAG_CLICK_THRESHOLD_PX = 24;
 
@@ -506,9 +507,9 @@ export default function MoreOverlay() {
 
           <div className={styles.list}>
             <MenuRow
-              icon={hasSimulatorAccess ? <appIcons.more.simulator {...rowIconProps} /> : <appIcons.more.premium {...rowIconProps} color="#D4AF37" />}
+              icon={hasSimulatorAccess ? <appIcons.more.simulator {...rowIconProps} /> : <appIcons.more.lock {...premiumLockIconProps} />}
               label="Simulator"
-              premium={!hasSimulatorAccess}
+              locked={!hasSimulatorAccess}
               onClick={handleSimulator}
             />
             <MenuRow icon={<appIcons.more.features {...rowIconProps} />} label="Features" onClick={() => navigateToMoreScreen('features')} />
@@ -621,18 +622,17 @@ export default function MoreOverlay() {
   );
 }
 
-function MenuRow({ icon, label, onClick, premium = false, danger = false }) {
+function MenuRow({ icon, label, onClick, locked = false, danger = false }) {
   return (
     <button
       type="button"
       onClick={onClick}
       data-no-press="true"
-      className={[styles.row, danger ? styles.rowDanger : ''].filter(Boolean).join(' ')}
+      className={[styles.row, locked ? styles.rowLocked : '', danger ? styles.rowDanger : ''].filter(Boolean).join(' ')}
     >
       <span className={styles.iconWrap}>{icon}</span>
       <span className={styles.labelWrap}>
         <span className={styles.label}>{label}</span>
-        {premium ? <span className={styles.premiumTag}>Premium</span> : null}
       </span>
     </button>
   );

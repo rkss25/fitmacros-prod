@@ -62,10 +62,14 @@ export default function LogSectionCard({
           {headerExtras}
           {headerActions.map((action) => {
             const ActionIcon = action.icon;
+            const ActionLockIcon = appIcons.premium.lock;
 
             return (
-              <IconButton
+              <span
                 key={action.key || action.title}
+                className={joinClassNames(styles.headerActionWrap, action.locked ? styles.headerActionLocked : '')}
+              >
+              <IconButton
                 icon={ActionIcon}
                 onClick={action.onClick}
                 title={action.title}
@@ -77,6 +81,12 @@ export default function LogSectionCard({
                 variant="plain"
                 className={joinClassNames(styles.headerButton, action.className)}
               />
+              {action.locked ? (
+                <span className={styles.headerActionLock} aria-hidden="true">
+                  <ActionLockIcon size={10} strokeWidth={3} />
+                </span>
+              ) : null}
+              </span>
             );
           })}
 

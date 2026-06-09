@@ -325,6 +325,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.rowLocked {
+  color: var(--premium);
+}
+
 .rowDanger {
   color: var(--danger);
 }
@@ -351,14 +355,6 @@
   font-weight: var(--type-weight-control);
 }
 
-.premiumTag {
-  color: var(--premium);
-  font-size: var(--type-size-caption);
-  line-height: var(--line-height-tight);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-}
 
 .scrollHint {
   position: absolute;

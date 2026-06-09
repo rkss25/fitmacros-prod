@@ -469,7 +469,7 @@ export function useHistoryScreenController({
     openPremiumPrompt(featureKeys.unlimitedHistory, {
       title: `${option.label} history`,
       description:
-        'Free users can review 7D and 14D only. Go Premium to unlock the full history range.',
+        'Free users can review 1W. Go Premium to unlock longer history ranges.',
     });
   }
 

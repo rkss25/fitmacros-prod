@@ -51,6 +51,7 @@ import {
   LifeBuoy,
   LoaderCircle,
   LogOut,
+  LockKeyhole,
   Mail,
   Map,
   Megaphone,
@@ -157,6 +158,7 @@ export const appIcons = {
   premium: {
     check: Check,
     crown: Crown,
+    lock: LockKeyhole,
     externalLink: ExternalLink,
     settings: Settings,
     close: X,
@@ -209,6 +211,7 @@ export const appIcons = {
     favorite: Star,
     delete: Trash2,
     premium: Crown,
+    lock: LockKeyhole,
   },
   composer: {
     close: X,
@@ -263,6 +266,7 @@ export const appIcons = {
   more: {
     simulator: Gauge,
     premium: Crown,
+    lock: LockKeyhole,
     features: Zap,
     pricing: BadgeDollarSign,
     articles: BookOpen,

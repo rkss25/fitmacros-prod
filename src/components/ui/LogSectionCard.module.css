@@ -113,10 +113,37 @@
   min-width: 0;
 }
 
+.headerActionWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .headerButton {
   --icon-button-size: 38px;
   --icon-button-icon-size: 18px;
   color: var(--text-secondary);
+}
+
+.headerActionLocked .headerButton {
+  color: var(--text-secondary);
+}
+
+.headerActionLock {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 12px;
+  height: 12px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--premium);
+  pointer-events: none;
+}
+
+.headerActionLock svg {
+  display: block;
 }
 
 .body {

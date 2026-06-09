@@ -19,12 +19,8 @@
   display: grid;
   gap: 14px;
   position: relative;
-  border-color: color-mix(in srgb, var(--premium) 26%, var(--border));
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--premium) 9%, var(--main-background)) 0%,
-    var(--main-background) 100%
-  );
+  border-color: var(--border);
+  background: var(--main-background);
   box-shadow: var(--shadow-floating);
 }
 
@@ -52,9 +48,9 @@
   min-height: 28px;
   padding: 0 10px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--premium) 14%, var(--main-background) 86%);
+  background: var(--subtle-dark-background);
   color: var(--premium);
-  border: 1px solid color-mix(in srgb, var(--premium) 22%, var(--divider));
+  border: 1px solid var(--divider);
   font-size: var(--type-size-caption);
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-semibold);
