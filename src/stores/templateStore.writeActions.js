@@ -4,6 +4,7 @@ import { consumeTemplateManagementUsage } from '../domain/templateUsageLimits';
 
 const TEMPLATE_LIBRARY_LIMIT_ERROR = 'Free template limit reached. Premium unlocks more saved templates.';
 const TEMPLATE_MANAGEMENT_LIMIT_ERROR = 'Free template edits used. Premium unlocks more template changes.';
+const TEMPLATE_AUTO_LOG_LIMIT_ERROR = 'Auto-log is a Premium feature.';
 
 const PENDING_TEMPLATE_CREATE_ACTION_IDS_STORAGE_KEY = 'fitmacros.templates.pendingCreateActionIds.v1';
 const PENDING_TEMPLATE_CREATE_ACTION_ID_TTL_MS = 24 * 60 * 60 * 1000;
@@ -83,6 +84,10 @@ function buildTemplateCreateRequestKey(uid, templateInput = {}) {
   });
 }
 
+function templateInputEnablesAutoLog(templateInput = {}) {
+  return Boolean(templateInput?.recurringLog?.enabled);
+}
+
 function getOrCreatePendingTemplateCreateActionId(requestKey) {
   const safeRequestKey = String(requestKey || '').trim();
   if (!safeRequestKey) {
@@ -160,6 +165,16 @@ export function createTemplateWriteActions({ set, get, deps }) {
     );
   }
 
+  function canMutateAutoLog(templateInput = {}, options = {}) {
+    if (options.enforceAutoLog !== false && templateInputEnablesAutoLog(templateInput)) {
+      return typeof getTemplateMutationAccess === 'function'
+        ? getTemplateMutationAccess({ action: 'autoLog' })
+        : { allowed: true };
+    }
+
+    return { allowed: true };
+  }
+
   return {
     addTemplate: async (uid, templateInput) => {
       if (!uid) return null;
@@ -173,6 +188,13 @@ export function createTemplateWriteActions({ set, get, deps }) {
 
       if (!createAccess.allowed) {
         setTemplateLimitError(TEMPLATE_LIBRARY_LIMIT_ERROR, 'add_template_limit_blocked');
+        return null;
+      }
+
+      const autoLogAccess = canMutateAutoLog(templateInput);
+
+      if (!autoLogAccess.allowed) {
+        setTemplateLimitError(TEMPLATE_AUTO_LOG_LIMIT_ERROR, 'add_template_auto_log_blocked');
         return null;
       }
 
@@ -252,6 +274,13 @@ export function createTemplateWriteActions({ set, get, deps }) {
 
       if (!manageAccess.allowed) {
         setTemplateLimitError(TEMPLATE_MANAGEMENT_LIMIT_ERROR, 'update_template_limit_blocked');
+        return null;
+      }
+
+      const autoLogAccess = canMutateAutoLog(templateInput, options);
+
+      if (!autoLogAccess.allowed) {
+        setTemplateLimitError(TEMPLATE_AUTO_LOG_LIMIT_ERROR, 'update_template_auto_log_blocked');
         return null;
       }
 
@@ -343,7 +372,7 @@ export function createTemplateWriteActions({ set, get, deps }) {
         uid,
         templateId,
         buildTemplateMutationInput(existingTemplate, { favorite: Boolean(favorite) }),
-        { enforceManagementLimit: false }
+        { enforceManagementLimit: false, enforceAutoLog: false }
       );
     },
 

@@ -155,16 +155,39 @@ export function getUsageAllowance(subscription, featureKey, currentUsage = 0) {
   };
 }
 
+function getPremiumPresentationLabel(status = '') {
+  const normalizedStatus = String(status || '').trim().toLowerCase();
+
+  if (normalizedStatus === 'trialing') {
+    return 'Premium trial active';
+  }
+
+  if (normalizedStatus === 'past_due' || normalizedStatus === 'unpaid') {
+    return 'Premium billing needs attention';
+  }
+
+  if (normalizedStatus === 'canceled' || normalizedStatus === 'cancelled') {
+    return 'Premium ending soon';
+  }
+
+  if (normalizedStatus === 'incomplete' || normalizedStatus === 'incomplete_expired') {
+    return 'Premium setup incomplete';
+  }
+
+  return 'Premium active';
+}
+
 export function getPlanPresentation(subscription = {}) {
   const normalizedSubscription = normalizeSubscription(subscription);
+  const isPremium = normalizedSubscription.plan === PLAN_VALUES.PREMIUM;
 
   return {
     plan: normalizedSubscription.plan,
-    isPremium: normalizedSubscription.plan === PLAN_VALUES.PREMIUM,
-    label:
-      normalizedSubscription.plan === PLAN_VALUES.PREMIUM
-        ? 'Premium active'
-        : 'Free plan',
+    status: normalizedSubscription.status,
+    isPremium,
+    label: isPremium
+      ? getPremiumPresentationLabel(normalizedSubscription.status)
+      : 'Free plan',
     source: normalizedSubscription.source,
     isVerified: normalizedSubscription.isVerified,
     accessMode: normalizedSubscription.accessMode,

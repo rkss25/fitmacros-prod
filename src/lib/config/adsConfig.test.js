@@ -16,7 +16,6 @@ describe('adsConfig placement contract', () => {
       'insightsMain',
       'quickLogAfterSticky',
       'templatesMain',
-      'profileMain',
     ]);
 
     placementKeys.forEach((placementKey) => {

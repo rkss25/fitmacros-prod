@@ -1,3 +1,20 @@
+## PREMIUM-ADS-10 — Premium and ads audit implementation pass
+**Date:** 2026-06-09
+**Type:** premium contract hardening / ads placement cleanup / copy correction
+
+### Changed
+- Added store-level Auto-log mutation protection so free users cannot directly create or update templates with enabled recurring Auto-log setup.
+- Removed the Profile ad placement from config and Profile rendering, leaving ads only on Today, History, Quick Log, Insights, and Meals.
+- Updated the ad placement contract test to lock the approved five-placement map.
+- Refined Premium plan presentation labels for trialing, billing-attention, canceled, and incomplete states without changing billing rules.
+- Replaced internal-sounding public Pricing FAQ/CTA copy with customer-facing copy.
+- Preserved sanitized checkout and subscription-settings failure messages through the existing feedback toast contract.
+- Updated premium/ads status documentation to reflect the current 1W-free Insights decision and approved ads map.
+
+### Scope
+- Premium/ads guards, docs, public pricing copy, feedback message handling, and targeted tests only.
+- No dependency versions, package-lock, Firebase rules/data contract, Stripe product/price IDs, billing product rules, analytics event semantics, simulator math, food logging logic, Quick Log business behavior, onboarding, PWA/service-worker behavior, top nav, bottom nav, or toast visual design changed.
+
 ## PREMIUM-08G — Balanced compact pricing cards
 **Date:** 2026-06-09
 **Type:** premium/public pricing UI correction

@@ -78,4 +78,16 @@ describe('subscription domain', () => {
     expect(presentation.label).toBe('Premium active');
     expect(presentation.isVerified).toBe(true);
   });
+
+  it('separates premium presentation labels for trial and billing attention states', () => {
+    expect(
+      getPlanPresentation({ plan: 'premium', status: 'trialing' }).label
+    ).toBe('Premium trial active');
+    expect(
+      getPlanPresentation({ plan: 'premium', status: 'past_due' }).label
+    ).toBe('Premium billing needs attention');
+    expect(
+      getPlanPresentation({ plan: 'premium', status: 'canceled' }).label
+    ).toBe('Premium ending soon');
+  });
 });

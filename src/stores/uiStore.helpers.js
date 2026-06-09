@@ -367,6 +367,10 @@ export function normalizeResolvedMessage(variant, message) {
         return normalized;
       }
 
+      if (lower.includes('checkout') || lower.includes('subscription settings')) {
+        return normalized;
+      }
+
       if (lower.includes('remove') || lower.includes('delete')) {
         return feedbackToastMaster.deleteFailed.message;
       }

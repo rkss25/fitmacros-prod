@@ -225,6 +225,84 @@ describe('templateStore', () => {
     );
   });
 
+  it('blocks direct free-plan template creates with enabled auto-log', async () => {
+    const result = await useTemplateStore.getState().addTemplate('user_123', {
+      name: 'Recurring Breakfast',
+      category: 'breakfast',
+      recurringLog: {
+        enabled: true,
+        startDate: '2026-06-09',
+        isInfinite: true,
+        daysOfWeek: [1, 2, 3],
+      },
+    });
+
+    expect(result).toBeNull();
+    expect(createTemplateMock).not.toHaveBeenCalled();
+    expect(useTemplateStore.getState().templateError).toBe(
+      'Auto-log is a Premium feature.'
+    );
+  });
+
+  it('blocks direct free-plan template updates that enable auto-log', async () => {
+    const templates = [
+      { id: 'tpl_1', name: 'Template 1', category: 'breakfast' },
+    ];
+
+    useTemplateStore.setState({ templates });
+
+    const result = await useTemplateStore.getState().updateTemplate('user_123', 'tpl_1', {
+      name: 'Template 1',
+      category: 'breakfast',
+      recurringLog: {
+        enabled: true,
+        startDate: '2026-06-09',
+        isInfinite: true,
+        daysOfWeek: [1, 2, 3],
+      },
+    });
+
+    expect(result).toBeNull();
+    expect(updateTemplateRepoMock).not.toHaveBeenCalled();
+    expect(useTemplateStore.getState().templates).toEqual(templates);
+    expect(useTemplateStore.getState().templateError).toBe(
+      'Auto-log is a Premium feature.'
+    );
+  });
+
+  it('allows premium template updates that enable auto-log', async () => {
+    const templates = [
+      { id: 'tpl_1', name: 'Template 1', category: 'breakfast' },
+    ];
+    const payload = {
+      name: 'Template 1',
+      category: 'breakfast',
+      recurringLog: {
+        enabled: true,
+        startDate: '2026-06-09',
+        isInfinite: true,
+        daysOfWeek: [1, 2, 3],
+      },
+    };
+
+    useTemplateStore.setState({ templates });
+    useBillingStore.getState().setPreviewSubscription({
+      plan: 'premium',
+      status: 'active',
+      entitlements: { autoLog: true, unlimitedTemplates: true },
+    });
+    updateTemplateRepoMock.mockResolvedValue({ id: 'tpl_1', ...payload });
+
+    const result = await useTemplateStore.getState().updateTemplate(
+      'user_123',
+      'tpl_1',
+      payload
+    );
+
+    expect(result).toMatchObject({ id: 'tpl_1', recurringLog: payload.recurringLog });
+    expect(updateTemplateRepoMock).toHaveBeenCalledTimes(1);
+  });
+
   it('blocks direct free-plan template edits and deletes after the weekly management limit', async () => {
     const templates = [
       { id: 'tpl_1', name: 'Template 1', category: 'lunch' },

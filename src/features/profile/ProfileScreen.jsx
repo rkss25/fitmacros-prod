@@ -2,8 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { appIcons } from '../../components/ui/appIcons';
 
 import Card from '../../components/ui/Card';
-import AdSlot from '../../components/ads/AdSlot';
-
 import { useAuthUser } from '../../stores/authStore.selectors';
 import {
   useCompleteOnboardingAction,
@@ -899,8 +897,7 @@ export default function ProfileScreen({ mode = 'update' }) {
             <div className={styles.onboardingFooter}>{onboardingActions}</div>
           </Card>
         ) : editing ? (
-          <>
-            <Card variant="subtle" className={styles.workspaceCard} padding="12px">
+          <Card variant="subtle" className={styles.workspaceCard} padding="12px">
               <div className={styles.workspaceBody}>
                 <div className={styles.headerRow}>
                   <div className={styles.headerCopy}>
@@ -936,8 +933,6 @@ export default function ProfileScreen({ mode = 'update' }) {
                     />
               </div>
             </Card>
-            <AdSlot placementKey="profileMain" />
-          </>
         ) : (
           <>
             <ProfileOverviewPanel
@@ -973,8 +968,6 @@ export default function ProfileScreen({ mode = 'update' }) {
               onboardingRecordLoading={onboardingRecordLoading}
               onboardingRecordStatus={onboardingRecordStatus}
             />
-
-            <AdSlot placementKey="profileMain" />
           </>
         )}
       </div>

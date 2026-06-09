@@ -77,6 +77,24 @@ describe('PremiumPlansScreen', () => {
     });
   });
 
+  it('surfaces sanitized checkout errors through the shared feedback contract', async () => {
+    mockCreatePremiumCheckoutSession.mockResolvedValue({
+      url: '',
+      error: 'Checkout is temporarily unavailable.',
+    });
+
+    renderScreen();
+
+    fireEvent.click(screen.getByRole('button', { name: /checkout monthly/i }));
+
+    await waitFor(() => {
+      expect(mockResolveFeedback).toHaveBeenCalledWith({
+        variant: 'error',
+        message: 'Checkout is temporarily unavailable.',
+      });
+    });
+  });
+
   it('does not expose sandbox, webhook, sticky, or all-caps implementation wording', () => {
     renderScreen();
 

@@ -79,7 +79,7 @@ export default function PremiumPlansScreen() {
       setBusyPlan('');
       resolveFeedback({
         variant: 'error',
-        message: feedbackToastMaster.checkoutFailed.message,
+        message: result.error || feedbackToastMaster.checkoutFailed.message,
       });
       return;
     }
@@ -103,7 +103,7 @@ export default function PremiumPlansScreen() {
       setBusyPlan('');
       resolveFeedback({
         variant: 'error',
-        message: feedbackToastMaster.subscriptionSettingsFailed.message,
+        message: result.error || feedbackToastMaster.subscriptionSettingsFailed.message,
       });
       return;
     }

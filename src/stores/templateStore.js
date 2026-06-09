@@ -20,6 +20,16 @@ function getTemplateMutationAccess({ action, currentTemplateCount = 0 } = {}) {
   const billingState = useBillingStore.getState();
   const hasUnlimitedTemplates = billingState.hasAccess(featureKeys.unlimitedTemplates);
 
+  if (action === 'autoLog') {
+    const hasAutoLogAccess = billingState.hasAccess(featureKeys.autoLog);
+
+    return {
+      allowed: hasAutoLogAccess,
+      hasAutoLogAccess,
+      reason: hasAutoLogAccess ? '' : 'auto_log_locked',
+    };
+  }
+
   if (hasUnlimitedTemplates) {
     return { allowed: true, hasUnlimitedTemplates: true, reason: '' };
   }

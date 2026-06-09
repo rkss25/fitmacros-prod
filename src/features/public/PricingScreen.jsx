@@ -34,7 +34,7 @@ export default function PricingScreen({ onNavigateToLogin = null, onNavigateToFe
       </PublicSection>
 
       <PublicSection divider tone="soft" density="tight">
-        <PublicSectionIntro eyebrow="FAQ" title="Common questions" description="Pricing gets noisy when every surface tries to sell the same decision twice. Keep the plan comparison clean, then answer the obvious follow-up questions once." />
+        <PublicSectionIntro eyebrow="FAQ" title="Common questions" description="Clear answers before you decide whether Free or Premium fits how you want to track." />
         <div className="fm-pricing-section-spacer" />
         <div className="fm-pricing-faq-grid">
           {content.faq.map((item) => (
@@ -48,7 +48,7 @@ export default function PricingScreen({ onNavigateToLogin = null, onNavigateToFe
 
       <PublicCtaBand
         title="Start with the real free product"
-        description="The free plan should stand on its own. Premium should feel like added depth, not access to the basics."
+        description="Use the core tracker for free, then upgrade only when deeper ranges, automation, and planning tools are worth it for you."
         primaryLabel="Start tracking free"
         onPrimary={() => go('/login', onNavigateToLogin)}
         secondaryLabel="See features"

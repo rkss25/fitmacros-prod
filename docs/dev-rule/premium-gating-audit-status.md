@@ -4,7 +4,7 @@ Status date: 2026-06-09
 
 ## Source of truth
 
-This document reflects the current uploaded repo after the approved PREMIUM-02, PREMIUM-03, PREMIUM-04, PREMIUM-05, PREMIUM-06, and PREMIUM-07A, PREMIUM-07B, PREMIUM-07C, PREMIUM-07D, PREMIUM-07E, and PREMIUM-07F hardening slices. The repo remains the source of truth for implementation details.
+This document reflects the current uploaded repo after the approved premium gating, ads placement, and follow-up hardening slices through PREMIUM-ADS-10. The repo remains the source of truth for implementation details.
 
 ## Implemented in PREMIUM-02 / PREMIUM-03
 
@@ -22,10 +22,9 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 - Gated Projection report PDF export through `featureKeys.exports` in `ProjectionReportPdfButton`.
 - Kept the export button visible but disabled while billing access is still restoring, avoiding a locked-state flash.
 - Routed locked PDF export attempts to the shared premium prompt instead of generating a PDF.
-- Gated Insights chart/trend sections through `featureKeys.charts`.
-- Gated Insights smart analysis through `featureKeys.advancedInsights`.
-- Kept Insights highlights visible for free users as the basic/free Insights surface.
-- Added focused tests for PDF export gating and Insights premium section gating.
+- Kept the 1W Insights range available for free users and gated longer Insights ranges through the shared premium prompt.
+- Preserved the Insights highlights, trends, and smart analysis layout for the selected allowed range.
+- Added focused tests for PDF export gating and Insights range gating.
 
 ## Implemented in PREMIUM-05
 
@@ -147,11 +146,11 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 - Locked menu and button surfaces use the shared golden padlock visual language.
 - Stripe checkout return handling lives in `useStripeSuccessPoller` and routes user-facing billing status through `feedbackToastMaster`.
 
-## Still pending from the audit
+## Current remaining audit status
 
-These were verified but intentionally not changed in these small slices:
-
-- Ads/ad-free readiness behavior was not changed.
+- No high-severity premium or ads findings remain from the verified PREMIUM/ADS follow-up pass.
+- Future billing presentation work should remain copy/presentation only unless Stripe product rules are explicitly approved for change.
+- Future ad placement work must preserve the current product decision: one compact ad only on Today, History, Quick Log, Insights, and Meals.
 
 ## Guardrails preserved
 
@@ -184,7 +183,6 @@ These were verified but intentionally not changed in these small slices:
 - Reworked ad slot layout containment so each placement reserves a fixed, clipped box and live AdSense content cannot expand the page layout.
 - Replaced the dashed placeholder surface with the app's shared subtle background hierarchy.
 - Constrained AdSense `ins` and injected iframe dimensions to the configured slot box.
-- Normalized the profile ad placement to the compact 84px layout-safe slot.
 
 ## Current ads architecture map
 
@@ -198,7 +196,7 @@ These were verified but intentionally not changed in these small slices:
 ## Implemented in ADS-02
 
 - Tuned all enabled authenticated web ad placements to the compact fixed 84px reserved slot.
-- Kept Today, History, Quick Log, Meals, and Profile ads behind marketing consent and the Premium ad-free gate.
+- Kept Today, History, Quick Log, Insights, and Meals ads behind marketing consent and the Premium ad-free gate.
 - Added screen metadata to ad placement config so rendered slots can be inspected through `data-ad-placement` and screen-specific sponsored labels.
 - Forced live AdSense display requests to the horizontal, non-full-width-responsive mode for these compact placements so provider content stays inside the reserved app layout box.
 - Added placement contract tests to prevent future drift back to oversized or premium-gate-bypassing ad slots.
@@ -209,7 +207,6 @@ These were verified but intentionally not changed in these small slices:
 - `historyMain` renders after the history results card; compact 84px fixed slot.
 - `quickLogAfterSticky` renders below the Quick Log sticky search/filter/add header; compact 84px fixed slot.
 - `templatesMain` renders after the Meals overview card and before the template library; compact 84px fixed slot.
-- `profileMain` renders after the active Profile content branch; compact 84px fixed slot.
 
 ## ADS-02 guardrails preserved
 
@@ -261,7 +258,6 @@ Normal runtime behavior remains unchanged: ads require marketing consent, stay h
 - `quickLogAfterSticky` renders on Quick Log immediately after the sticky search/filter/add header.
 - `insightsMain` renders on Insights immediately after the range toolbar region and before Insights content.
 - `templatesMain` renders on Meals immediately after the sticky search/filter/add header and before the overview/template content.
-- `profileMain` remains after the active Profile content branch.
 
 ## Implemented in ADS-05
 
@@ -280,12 +276,40 @@ Normal runtime behavior remains unchanged: ads require marketing consent, stay h
 - `quickLogAfterSticky` renders on Quick Log after the Recent section.
 - `insightsMain` renders on Insights after the Highlights section.
 - `templatesMain` renders on Meals after the Overview card.
-- `profileMain` remains after the active Profile content branch.
 
 ## ADS-05 guardrails preserved
 
-- One ad per primary authenticated screen remains the product rule.
+- One ad per approved primary authenticated screen remains the product rule: Today, History, Quick Log, Insights, and Meals only.
 - No end-of-page ads were added.
 - No new ad placements were added.
 - No ad provider, publisher id, or slot id changes were made.
 - No billing, Stripe, Firebase, package, simulator, food logging, onboarding, nav, PWA, or toast behavior changed.
+
+## Implemented in PREMIUM-ADS-10
+
+- Added a store-level Auto-log mutation guard so free users cannot bypass the UI by directly creating or updating templates with `recurringLog.enabled: true`.
+- Kept favorite toggles outside the Auto-log guard because they do not intentionally change Auto-log setup.
+- Removed the Profile ad placement from `adsConfig` and from `ProfileScreen`, leaving ads only on Today, History, Quick Log, Insights, and Meals.
+- Kept the five approved placements compact, consent-gated, and protected by the Premium ad-free gate.
+- Updated subscription presentation labels for trialing, billing-attention, canceled, and incomplete Premium states without changing billing rules.
+- Replaced the remaining internal-sounding public Pricing FAQ/CTA copy with customer-facing wording.
+- Allowed sanitized checkout and subscription-settings errors to surface through the existing feedback toast contract instead of collapsing them to a generic action failure.
+
+## Current ads placement map after PREMIUM-ADS-10
+
+- `dashboardMain` renders on Today after the hero summary card.
+- `historyMain` renders on History after the History hero/card.
+- `quickLogAfterSticky` renders on Quick Log after the Recent section.
+- `insightsMain` renders on Insights after the Highlights section.
+- `templatesMain` renders on Meals after the Overview card.
+- No Profile ad placement remains enabled or rendered.
+- No end-of-page ads were added.
+
+## PREMIUM-ADS-10 guardrails preserved
+
+- No package dependency versions were changed.
+- `package-lock.json` was not intentionally modified.
+- Firebase rules/data contract were not changed.
+- Stripe product/price IDs and billing product rules were not changed.
+- Analytics event semantics were not changed.
+- Simulator math, macro calculations, food logging, Quick Log behavior, onboarding logic, profile baseline behavior, PWA/service-worker behavior, top nav, bottom nav, and toast visual design were not changed.

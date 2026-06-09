@@ -82,16 +82,6 @@ export const adsConfig = {
       description: 'Reserved space',
       adsenseSlotId: '8332511736',
     }),
-    profileMain: normalizePlacementConfig({
-      enabled: true,
-      screen: 'Profile',
-      compact: true,
-      minHeight: AD_SLOT_HEIGHTS.compact,
-      maxHeight: AD_SLOT_HEIGHTS.compact,
-      title: 'Sponsored',
-      description: 'Reserved space',
-      adsenseSlotId: '8332511736',
-    }),
   },
   premiumGating: {
     enabled: true,
@@ -115,7 +105,6 @@ export const adsConfig = {
       dashboardMain: '',
       historyMain: '',
       templatesMain: '',
-      profileMain: '',
     },
     testBannerUnitIds: {
       android: 'ca-app-pub-3940256099942544/6300978111',
