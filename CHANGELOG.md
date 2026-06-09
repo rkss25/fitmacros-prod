@@ -4112,3 +4112,19 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Ads placement visibility, ad QA preview behavior, Premium prompt copy, targeted tests, docs, and changelog only.
 - No ad provider ids, Stripe product rules, Firebase rules, package files, simulator math, food logging, onboarding, PWA/service-worker behavior, nav design, or toast behavior changed.
+
+## ADS-05 — Final authenticated ad placement tuning
+**Date:** 2026-06-09
+**Type:** ads placement correction / session handoff
+
+### Changed
+- Kept one ad slot per primary authenticated screen and moved placements after the first meaningful content block instead of forcing ads into the second element on every page.
+- Moved History ads after the History hero/card.
+- Moved Quick Log ads after the Recent section.
+- Moved Insights ads after the Highlights section.
+- Moved Meals ads after the Overview card.
+- Left Today as-is with the ad after the main Today summary hero card.
+
+### Scope
+- Authenticated ad placement ordering, docs, changelog, and validation only.
+- No AdSense provider ids, Stripe setup, billing product rules, Firebase rules, package files, simulator math, food logging, onboarding, PWA/service-worker behavior, nav design, or toast behavior changed.

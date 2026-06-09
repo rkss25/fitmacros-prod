@@ -65,13 +65,13 @@ export default function InsightsScreen() {
       </div>
 
       <div className={screenStyles.sections}>
-        <AdSlot placementKey="insightsMain" />
-
         <InsightsHighlightsSection
           historyDays={historyDays}
           activeTarget={targetState.active}
           range={activeRange}
         />
+
+        <AdSlot placementKey="insightsMain" />
 
         <InsightsTrendsSection
           historyDays={historyDays}

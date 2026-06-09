@@ -262,3 +262,30 @@ Normal runtime behavior remains unchanged: ads require marketing consent, stay h
 - `insightsMain` renders on Insights immediately after the range toolbar region and before Insights content.
 - `templatesMain` renders on Meals immediately after the sticky search/filter/add header and before the overview/template content.
 - `profileMain` remains after the active Profile content branch.
+
+## Implemented in ADS-05
+
+- Finalized one ad slot per primary authenticated screen based on the product rule: show the screen's primary value first, then place the ad after that first meaningful content block.
+- Left Today as `hero summary -> ad -> guidance -> meals`.
+- Moved History to `range toolbar -> history hero/card -> ad -> overview/logs`.
+- Moved Quick Log to `search/filter/add -> Recent -> ad -> Favorites/Curated/Templates`.
+- Moved Insights to `range toolbar -> Highlights -> ad -> Trends/Smart insights`.
+- Moved Meals to `search/filter/add -> Overview -> ad -> Templates`.
+- Preserved compact 84px layout-safe ad slots and existing staging/local placeholder preview behavior from ADS-04.
+
+## Current ads placement map after ADS-05
+
+- `dashboardMain` renders on Today after the hero summary card.
+- `historyMain` renders on History after the History hero/card.
+- `quickLogAfterSticky` renders on Quick Log after the Recent section.
+- `insightsMain` renders on Insights after the Highlights section.
+- `templatesMain` renders on Meals after the Overview card.
+- `profileMain` remains after the active Profile content branch.
+
+## ADS-05 guardrails preserved
+
+- One ad per primary authenticated screen remains the product rule.
+- No end-of-page ads were added.
+- No new ad placements were added.
+- No ad provider, publisher id, or slot id changes were made.
+- No billing, Stripe, Firebase, package, simulator, food logging, onboarding, nav, PWA, or toast behavior changed.

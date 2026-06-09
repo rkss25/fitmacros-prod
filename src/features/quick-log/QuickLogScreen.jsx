@@ -424,8 +424,6 @@ export default function QuickLogScreen() {
         />
       </div>
 
-      <AdSlot placementKey="quickLogAfterSticky" />
-
       <div className={screenStyles.sections}>
         <LogSectionCard
           icon={appIcons.quickLog.recent}
@@ -517,6 +515,8 @@ export default function QuickLogScreen() {
             })
           ) : null}
         </LogSectionCard>
+
+        <AdSlot placementKey="quickLogAfterSticky" />
 
         <LogSectionCard
           icon={appIcons.quickLog.favorites}
