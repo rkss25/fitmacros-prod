@@ -1,12 +1,12 @@
 # Premium gating audit status
 
-Status date: 2026-06-08
+Status date: 2026-06-09
 
 ## Source of truth
 
-This document reflects the current uploaded repo after the first approved premium hardening slice. The repo remains the source of truth for implementation details.
+This document reflects the current uploaded repo after the approved PREMIUM-02, PREMIUM-03, and PREMIUM-04 hardening slices. The repo remains the source of truth for implementation details.
 
-## Implemented in this slice
+## Implemented in PREMIUM-02 / PREMIUM-03
 
 - Added a shared premium gate state selector/hook in `src/stores/billingStore.selectors.js`.
 - Added reusable locked-feature UI in `src/components/premium/PremiumFeatureGate.jsx`.
@@ -17,6 +17,16 @@ This document reflects the current uploaded repo after the first approved premiu
 - Protected the Projection Simulator screen itself with `featureKeys.simulator`, so direct route access no longer bypasses the More menu gate.
 - Added focused tests for direct simulator gating and app-level prompt persistence.
 
+## Implemented in PREMIUM-04
+
+- Gated Projection report PDF export through `featureKeys.exports` in `ProjectionReportPdfButton`.
+- Kept the export button visible but disabled while billing access is still restoring, avoiding a locked-state flash.
+- Routed locked PDF export attempts to the shared premium prompt instead of generating a PDF.
+- Gated Insights chart/trend sections through `featureKeys.charts`.
+- Gated Insights smart analysis through `featureKeys.advancedInsights`.
+- Kept Insights highlights visible for free users as the basic/free Insights surface.
+- Added focused tests for PDF export gating and Insights premium section gating.
+
 ## Current premium architecture map
 
 - Feature definitions and upgrade copy live in `src/domain/features.js`.
@@ -25,18 +35,20 @@ This document reflects the current uploaded repo after the first approved premiu
 - Premium prompt UI is rendered once at app-shell level by `PremiumPromptProvider`.
 - Screen/components request premium prompts through `usePremiumPrompt(source)`.
 - Shared locked-feature UI lives in `PremiumFeatureGate`.
+- Direct screen access to the Projection Simulator is protected by `PremiumFeatureGate`.
+- Projection PDF export uses the shared export gate and premium prompt.
+- Insights keeps highlights free and gates charts/advanced analysis through shared premium gates.
 
 ## Still pending from the audit
 
-These were verified but intentionally not changed in this small slice:
+These were verified but intentionally not changed in these small slices:
 
-- Insights advanced/charts premium split is still not enforced.
-- Projection PDF export is still not gated by `featureKeys.exports`.
 - Billing return state for `?stripe=checkout-cancelled` is still not handled.
 - Premium screen copy still contains Stripe/sandbox implementation wording.
 - Backend entitlement constants still need coverage alignment with the frontend feature catalog.
 - Mutation-level premium guards for history adjustments and template writes still need a separate, careful phase.
 - Ads/ad-free readiness behavior was not changed.
+- Public pricing and authenticated premium pricing still need a product decision before alignment.
 
 ## Guardrails preserved
 
