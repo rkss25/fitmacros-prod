@@ -1,76 +1,101 @@
 .shell {
   position: relative;
   display: grid;
-  gap: 10px;
   align-items: center;
   justify-items: start;
-  padding: 14px 16px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 0;
   border-radius: var(--radius-ad-slot, var(--radius-lg));
-  border: 1px dashed rgba(148, 163, 184, 0.34);
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.02), rgba(15, 23, 42, 0.04));
+  background: var(--subtle-dark-background);
   color: var(--text);
   min-height: var(--ad-slot-min-height, 132px);
   height: var(--ad-slot-reserved-height, var(--ad-slot-min-height, 132px));
   max-height: var(--ad-slot-max-height, var(--ad-slot-reserved-height, var(--ad-slot-min-height, 132px)));
   overflow: hidden;
-  contain: layout paint;
+  contain: layout paint size;
+  isolation: isolate;
 }
 
 .compact {
-  gap: 8px;
   padding: 10px 12px;
-  border-radius: var(--radius-ad-slot, var(--radius-lg));
-  height: var(--ad-slot-compact-height, var(--ad-slot-reserved-height, auto));
-  max-height: var(--ad-slot-compact-height, var(--ad-slot-max-height, none));
+}
+
+.placeholderContent,
+.placeholderLayer {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  align-content: center;
+  justify-items: start;
   overflow: hidden;
 }
 
 .placeholderLayer {
-  width: 100%;
-  display: grid;
-  gap: inherit;
-  align-items: center;
-  justify-items: start;
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  box-sizing: border-box;
 }
 
 .placeholderLayerHidden {
   visibility: hidden;
 }
 
-.pill {
+.sponsoredLabel {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(99, 102, 241, 0.10);
   color: var(--text-muted);
   font-size: var(--type-size-micro);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .title {
-  font-size: var(--type-size-body);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--type-size-label);
   font-weight: 700;
   color: var(--text);
 }
 
 .description {
-  font-size: var(--type-size-label);
-  line-height: 1.6;
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--type-size-micro);
+  line-height: 1.45;
   color: var(--text-muted);
 }
 
-.adSense {
+.adSenseClip {
   position: absolute;
   inset: 0;
-  display: block;
   width: 100%;
-  min-height: var(--adsense-min-height, 132px) !important;
-  height: var(--adsense-height, var(--adsense-min-height, 132px)) !important;
-  max-height: var(--adsense-max-height, var(--adsense-min-height, 132px)) !important;
+  height: var(--ad-slot-reserved-height, var(--ad-slot-min-height, 132px));
+  max-width: 100%;
+  max-height: var(--ad-slot-max-height, var(--ad-slot-reserved-height, var(--ad-slot-min-height, 132px)));
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.adSense {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: var(--adsense-height, var(--ad-slot-reserved-height, 132px)) !important;
+  min-height: 0 !important;
+  max-height: var(--adsense-height, var(--ad-slot-reserved-height, 132px)) !important;
   overflow: hidden !important;
   opacity: 0;
   pointer-events: none;
@@ -84,5 +109,11 @@
 }
 
 .adSense iframe {
-  max-height: var(--adsense-max-height, var(--adsense-min-height, 132px)) !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: var(--adsense-height, var(--ad-slot-reserved-height, 132px)) !important;
+  max-height: var(--adsense-height, var(--ad-slot-reserved-height, 132px)) !important;
+  overflow: hidden !important;
 }

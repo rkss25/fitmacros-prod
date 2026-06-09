@@ -1,3 +1,18 @@
+## PREMIUM-08G — Balanced compact pricing cards
+**Date:** 2026-06-09
+**Type:** premium/public pricing UI correction
+
+### Changed
+- Rebalanced public Pricing cards so Free and Premium use the same section order: inline icon/title row, compact price box row, plan copy, Included label, feature list, and note.
+- Wrapped the Free `$0` price inside the same compact price-box pattern used for Premium pricing, avoiding the previous loose/free-vs-boxed imbalance.
+- Kept Premium Monthly and Annual prices side by side and restored the Annual label to `Recommended`; Monthly uses the muted section-description tone.
+- Kept plan identity icons inline with labels: CircleCheckBig + Free and Crown + Premium.
+- Reduced public pricing spacing and typography so the cards are compact but still readable, while preserving the smaller-viewport carousel.
+
+### Scope
+- Public pricing layout/content, authenticated Premium annual label, tests, docs, and changelog only.
+- No billing logic, Stripe IDs, Firebase rules, package files, ads behavior, simulator math, logging, onboarding, PWA behavior, nav, or toast behavior changed.
+
 ## PREMIUM-08D — Shared dismissive button accent behavior
 **Date:** 2026-06-09
 **Type:** shared UI / button system correction
@@ -4037,3 +4052,32 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Premium screen pricing layout/copy, public Pricing layout/copy, docs, and targeted tests only.
 - No billing logic, Stripe price ids, Firebase rules, package files, food logging, simulator math, ads behavior, onboarding, PWA behavior, nav design, or toast behavior changed.
+
+## ADS-01 — Layout-safe ad rendering and Premium ad-free readiness
+**Date:** 2026-06-09
+**Type:** ads hardening / premium readiness
+
+### Changed
+- Updated `AdSlot` to wait for billing ad-free entitlement readiness before rendering ad inventory so Premium users do not see temporary ad flashes during billing restore.
+- Reworked the ad slot shell to reserve a fixed, clipped layout box so AdSense content cannot expand or break authenticated screen layout.
+- Replaced the older dashed placeholder treatment with a calmer app-surface placeholder using the shared background hierarchy.
+- Constrained live AdSense `ins` and injected iframe sizing to the configured placement height/width inside a clipped layer.
+- Normalized the profile ad placement to the same compact 84px slot used by other compact placements.
+
+### Scope
+- Ads rendering, ad slot layout containment, Premium ad-free readiness, targeted tests, docs, and changelog only.
+- No Stripe product/price IDs, billing product rules, Firebase rules, package files, simulator math, food logging, onboarding, PWA/service-worker behavior, nav design, or toast behavior changed.
+
+## ADS-02 — Ad placement QA and tuning
+**Date:** 2026-06-09
+**Type:** ads layout tuning
+
+### Changed
+- Tuned all enabled authenticated ad placements to a compact fixed 84px reserved slot so ads take less vertical space and cannot expand the screen layout.
+- Added screen metadata to placement config and rendered ad shells for easier QA of Today, History, Quick Log, Meals, and Profile placements.
+- Forced compact AdSense placements to horizontal, non-full-width-responsive rendering inside the clipped slot box.
+- Added placement contract tests so enabled authenticated ad slots remain compact, fixed-height, and protected by the Premium ad-free gate.
+
+### Scope
+- Ads config, shared AdSlot layout metadata, targeted ads tests, docs, and changelog only.
+- No ad provider ids, Stripe product/price ids, billing rules, Firebase rules, package files, simulator math, logging behavior, onboarding, PWA/service-worker behavior, nav design, or toast behavior changed.

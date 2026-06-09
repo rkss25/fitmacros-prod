@@ -242,7 +242,7 @@ export const growthPageContent = {
       price: '$0',
       cadence: 'No credit card · No expiry',
       headline: 'Core tracking, free forever.',
-      body: 'A real macro-tracking workflow for daily logging, targets, 1W history, and 1W insights.',
+      body: 'A real macro-tracking workflow for daily logging, targets, and everyday progress checks.',
       features: [
         { text: 'Daily macro dashboard — calories, protein, carbs, fat', included: true },
         { text: 'Quick-add and everyday logging tools', included: true },
@@ -264,7 +264,7 @@ export const growthPageContent = {
       annualPrice: '$29.99',
       cadence: 'Monthly or annual · 14-day free trial',
       monthlyLabel: 'Flexible',
-      annualLabel: 'Save 37%',
+      annualLabel: 'Recommended',
       headline: 'More depth when you want it.',
       body: 'Premium adds the higher-leverage tools: full ranges, advanced insights, projection planning, exports, auto-log, and unlimited templates.',
       features: [

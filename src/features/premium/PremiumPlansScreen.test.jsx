@@ -56,7 +56,7 @@ describe('PremiumPlansScreen', () => {
     expect(screen.getByText('$3.99')).toBeInTheDocument();
     expect(screen.getByText('$29.99')).toBeInTheDocument();
     expect(screen.getByText('Flexible')).toBeInTheDocument();
-    expect(screen.getByText('Save 37%')).toBeInTheDocument();
+    expect(screen.getByText('Recommended')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /checkout monthly/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /checkout annual/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Start your 14-day free trial', level: 2 })).toBeInTheDocument();

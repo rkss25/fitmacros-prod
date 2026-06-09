@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { appIcons } from '../../components/ui/appIcons';
 import { trackEvent } from '../../lib/observability/analytics';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
 import { getGrowthPageContent } from './publicContentRuntime';
@@ -21,63 +22,14 @@ export default function PricingScreen({ onNavigateToLogin = null, onNavigateToFe
 
   if (!content) return null;
 
-  const normalizeFeatures = (plan) => (plan.features || plan.bullets || []).map((item) => typeof item === 'string' ? { text: item, included: true } : item);
-
   return (
     <div>
       <PublicPageHeader eyebrow="Pricing" title={content.headline} description={content.subhead} />
 
       <PublicSection divider>
         <div className="fm-pricing-grid">
-          {[content.freePlan, content.premiumPlan].map((plan, index) => {
-            const isPremium = index === 1;
-            const features = normalizeFeatures(plan);
-            return (
-              <article key={plan.badge || plan.headline} className={isPremium ? 'fm-pricing-plan fm-pricing-plan--premium' : 'fm-pricing-plan'}>
-                <div className="fm-pricing-plan__header">
-                  <div className="fm-pricing-label-row">
-                    <span className={isPremium ? 'fm-pricing-plan-label fm-pricing-plan-label--premium' : 'fm-pricing-plan-label'}>{plan.badge}</span>
-                  </div>
-                  {isPremium ? (
-                    <div className="fm-pricing-price-pair" aria-label="Premium monthly and annual prices">
-                      <div className="fm-pricing-price-option">
-                        <span className="fm-pricing-price-option__label">Monthly</span>
-                        <span className="fm-pricing-price-option__value">{plan.monthlyLabel}</span>
-                        <span className="fm-pricing-price">
-                          {plan.price}
-                          <span className="fm-pricing-price__suffix">/mo</span>
-                        </span>
-                      </div>
-                      <div className="fm-pricing-price-option fm-pricing-price-option--annual">
-                        <span className="fm-pricing-price-option__label">Annual</span>
-                        <span className="fm-pricing-price-option__value fm-pricing-price-option__value--annual">{plan.annualLabel}</span>
-                        <span className="fm-pricing-price">
-                          {plan.annualPrice}
-                          <span className="fm-pricing-price__suffix">/yr</span>
-                        </span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="fm-pricing-price">{plan.price}</div>
-                  )}
-                  <div className="fm-pricing-cadence">{plan.cadence}</div>
-                </div>
-                <div className="fm-pricing-plan__copy">
-                  <h2 className="fm-pricing-plan__title">{plan.headline}</h2>
-                  <p className="fm-pricing-body">{plan.body}</p>
-                </div>
-                <ul className="fm-pricing-list">
-                  {features.map((feature) => (
-                    <li key={feature.text} className={feature.included === false ? 'fm-pricing-list__item fm-pricing-list__item--muted' : 'fm-pricing-list__item'}>
-                      <span className={feature.included === false ? 'fm-pricing-list__marker fm-pricing-list__marker--muted' : 'fm-pricing-list__marker'}>{feature.included === false ? '–' : '✓'}</span>
-                      <span>{feature.text}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="fm-pricing-note">{plan.note}</p>
-              </article>
-            );
-          })}
+          <PricingPlanCard plan={content.freePlan} kind="free" />
+          <PricingPlanCard plan={content.premiumPlan} kind="premium" />
         </div>
       </PublicSection>
 
@@ -104,4 +56,80 @@ export default function PricingScreen({ onNavigateToLogin = null, onNavigateToFe
       />
     </div>
   );
+}
+
+function PricingPlanCard({ plan, kind }) {
+  const isPremium = kind === 'premium';
+  const PlanIcon = isPremium ? appIcons.premium.crown : appIcons.premium.free;
+  const features = normalizeFeatures(plan);
+
+  return (
+    <article className={isPremium ? 'fm-pricing-plan fm-pricing-plan--premium' : 'fm-pricing-plan'}>
+      <div className="fm-pricing-plan__header">
+        <div className={isPremium ? 'fm-pricing-title-row fm-pricing-title-row--premium' : 'fm-pricing-title-row'}>
+          <PlanIcon size={18} strokeWidth={isPremium ? 2.8 : 2.55} aria-hidden="true" />
+          <span>{plan.badge}</span>
+        </div>
+
+        {isPremium ? (
+          <div className="fm-pricing-price-pair" aria-label="Premium monthly and annual prices">
+            <PriceBox title="Monthly" value={plan.price} suffix="/mo" label={plan.monthlyLabel} />
+            <PriceBox title="Annual" value={plan.annualPrice} suffix="/yr" label={plan.annualLabel} premium />
+          </div>
+        ) : (
+          <div className="fm-pricing-price-pair fm-pricing-price-pair--free" aria-label="Free plan price">
+            <PriceBox title="Free" value={plan.price} label="Always available" />
+          </div>
+        )}
+      </div>
+
+      <div className="fm-pricing-plan__copy">
+        <h2 className="fm-pricing-plan__title">{plan.headline}</h2>
+        <p className="fm-pricing-body">{plan.body}</p>
+      </div>
+
+      <div className="fm-pricing-included-label">Included:</div>
+      <ul className="fm-pricing-list">
+        {features.map((feature) => (
+          <li key={feature.text} className={feature.included === false ? 'fm-pricing-list__item fm-pricing-list__item--muted' : 'fm-pricing-list__item'}>
+            <FeatureMarker included={feature.included !== false} premium={isPremium} />
+            <span>{feature.text}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="fm-pricing-note">{plan.note}</p>
+    </article>
+  );
+}
+
+function PriceBox({ title, value, suffix = '', label, premium = false }) {
+  return (
+    <div className={premium ? 'fm-pricing-price-option fm-pricing-price-option--annual' : 'fm-pricing-price-option'}>
+      <span className="fm-pricing-price-option__label">{title}</span>
+      <span className="fm-pricing-price">
+        {value}
+        {suffix ? <span className="fm-pricing-price__suffix">{suffix}</span> : null}
+      </span>
+      <span className={premium ? 'fm-pricing-price-option__value fm-pricing-price-option__value--annual' : 'fm-pricing-price-option__value'}>{label}</span>
+    </div>
+  );
+}
+
+function FeatureMarker({ included, premium }) {
+  const Icon = included ? appIcons.premium.check : appIcons.actions.remove;
+  const className = included
+    ? premium
+      ? 'fm-pricing-list__marker fm-pricing-list__marker--premium'
+      : 'fm-pricing-list__marker'
+    : 'fm-pricing-list__marker fm-pricing-list__marker--muted';
+
+  return (
+    <span className={className} aria-hidden="true">
+      <Icon size={13} strokeWidth={included ? 2.8 : 2.4} />
+    </span>
+  );
+}
+
+function normalizeFeatures(plan) {
+  return (plan.features || plan.bullets || []).map((item) => (typeof item === 'string' ? { text: item, included: true } : item));
 }

@@ -168,3 +168,51 @@ These were verified but intentionally not changed in these small slices:
 - Kept Monthly and Annual labels as proper text labels instead of pill badges, with consistent reserved label space for balanced card reading.
 - Removed public Pricing page pill-style `Free`, `Premium`, and `Most value` badges and replaced them with proper plan labels.
 - Reduced public Pricing card spacing and price sizing so the side-by-side comparison feels balanced and compact while retaining the smaller-viewport carousel.
+
+## Implemented in PREMIUM-08G
+
+- Rebalanced the public Pricing comparison so Free and Premium cards use the same row order and compact internal structure.
+- Moved Free `$0` into a compact price box, matching the Premium monthly/annual price-box pattern and removing the prior section imbalance.
+- Restored Annual to `Recommended` and kept Monthly `Flexible` muted to match section-description tone.
+- Kept icon/title labels inline (`CircleCheckBig Free` and `Crown Premium`) instead of stacking labels under icons.
+- Preserved the smaller-viewport public pricing carousel while keeping Premium monthly and annual prices side by side.
+
+## Implemented in ADS-01 / PREMIUM-09
+
+- Changed `AdSlot` to use the shared premium gate state for `adFree` instead of a raw boolean entitlement check.
+- Prevented ad slots from rendering while billing/ad-free entitlement is still pending so Premium users do not see a temporary ad flash during restore.
+- Reworked ad slot layout containment so each placement reserves a fixed, clipped box and live AdSense content cannot expand the page layout.
+- Replaced the dashed placeholder surface with the app's shared subtle background hierarchy.
+- Constrained AdSense `ins` and injected iframe dimensions to the configured slot box.
+- Normalized the profile ad placement to the compact 84px layout-safe slot.
+
+## Current ads architecture map
+
+- Ad placement configuration lives in `src/lib/config/adsConfig.js`.
+- Ad rendering lives in `src/components/ads/AdSlot.jsx`.
+- AdSense script/loading helpers live in `src/lib/ads/adsense.js`.
+- Marketing consent is read through `useConsentPreferences` before any ad slot renders.
+- Premium ad-free protection uses `usePremiumGateState(featureKeys.adFree)` and does not render ad slots while entitlement is pending.
+- Each ad placement reserves a fixed layout box from its configured min/max height and clips provider content inside that box.
+
+## Implemented in ADS-02
+
+- Tuned all enabled authenticated web ad placements to the compact fixed 84px reserved slot.
+- Kept Today, History, Quick Log, Meals, and Profile ads behind marketing consent and the Premium ad-free gate.
+- Added screen metadata to ad placement config so rendered slots can be inspected through `data-ad-placement` and screen-specific sponsored labels.
+- Forced live AdSense display requests to the horizontal, non-full-width-responsive mode for these compact placements so provider content stays inside the reserved app layout box.
+- Added placement contract tests to prevent future drift back to oversized or premium-gate-bypassing ad slots.
+
+## Current ads placement map after ADS-02
+
+- `dashboardMain` renders on Today after guidance and before meal cards; compact 84px fixed slot.
+- `historyMain` renders after the history results card; compact 84px fixed slot.
+- `quickLogAfterSticky` renders below the Quick Log sticky search/filter/add header; compact 84px fixed slot.
+- `templatesMain` renders after the Meals overview card and before the template library; compact 84px fixed slot.
+- `profileMain` renders after the active Profile content branch; compact 84px fixed slot.
+
+## ADS-02 guardrails preserved
+
+- No ad provider, publisher id, or slot id changes were made.
+- No ads were added to new screens.
+- No billing, Stripe, Firebase, package, simulator, food logging, onboarding, nav, PWA, or toast behavior changed.

@@ -15,34 +15,39 @@ import {
 } from '../../lib/ads/adsense';
 import useConsentPreferences from '../../lib/hooks/useConsentPreferences';
 import { featureKeys } from '../../domain/features';
-import { useFeatureAllowed } from '../../stores/billingStore.selectors';
+import { usePremiumGateState } from '../../stores/billingStore.selectors';
 
 import styles from './AdSlot.module.css';
 
 export default function AdSlot({ placementKey = '' }) {
-  const hasAdFreeAccess = useFeatureAllowed(featureKeys.adFree);
+  const adFreeGate = usePremiumGateState(featureKeys.adFree);
   const { consent, hasDecision } = useConsentPreferences();
   const hasMarketingConsent = hasDecision && Boolean(consent?.marketing);
 
-  if (
-    !placementKey ||
-    !hasMarketingConsent ||
-    !shouldRenderAdPlacementForViewer(placementKey, { hasAdFreeAccess })
-  ) {
+  if (!placementKey || !hasMarketingConsent) {
     return null;
   }
 
   const placementConfig = getAdPlacementConfig(placementKey);
+
+  if (!placementConfig.ignorePremiumGate && adFreeGate.pending) {
+    return null;
+  }
+
+  if (
+    !shouldRenderAdPlacementForViewer(placementKey, {
+      hasAdFreeAccess: adFreeGate.allowed,
+    })
+  ) {
+    return null;
+  }
+
   const provider = getResolvedWebAdProvider();
   const canRenderAdSense =
     provider === 'adsense' && isAdSenseConfiguredForPlacement(placementKey);
 
   return (
-    <AdShell
-      compact={placementConfig.compact}
-      minHeight={placementConfig.minHeight}
-      maxHeight={placementConfig.maxHeight}
-    >
+    <AdShell placementConfig={placementConfig}>
       {canRenderAdSense ? (
         <AdSenseDisplayAd
           placementKey={placementKey}
@@ -55,21 +60,22 @@ export default function AdSlot({ placementKey = '' }) {
   );
 }
 
-function AdShell({ compact = false, minHeight = 132, maxHeight = null, children }) {
-  const reservedHeight = maxHeight || minHeight;
-  const resolvedCompactHeight = compact
-    ? reservedHeight
-    : null;
+function AdShell({ placementConfig, children }) {
+  const minHeight = placementConfig.minHeight || 132;
+  const reservedHeight = placementConfig.maxHeight || minHeight;
+  const compact = Boolean(placementConfig.compact);
 
   return (
     <section
-      aria-label="Sponsored"
-      className={[styles.shell, compact ? styles.compact : ''].filter(Boolean).join(' ')}
+      aria-label={`Sponsored${placementConfig.screen ? ` for ${placementConfig.screen}` : ''}`}
+      className={[styles.shell, compact ? styles.compact : '']
+        .filter(Boolean)
+        .join(' ')}
+      data-ad-placement={placementConfig.screen || 'app'}
       style={{
         '--ad-slot-min-height': `${minHeight}px`,
         '--ad-slot-reserved-height': `${reservedHeight}px`,
         '--ad-slot-max-height': `${reservedHeight}px`,
-        '--ad-slot-compact-height': resolvedCompactHeight ? `${resolvedCompactHeight}px` : 'auto',
       }}
     >
       {children}
@@ -92,14 +98,14 @@ function AdPlaceholder({ placementConfig, provider }) {
   }
 
   return (
-    <>
-      <div className={styles.pill}>
-        <appIcons.ads.sponsored size={13} strokeWidth={2.1} />
+    <div className={styles.placeholderContent}>
+      <div className={styles.sponsoredLabel}>
+        <appIcons.ads.sponsored size={13} strokeWidth={2.2} />
         <span>Sponsored</span>
       </div>
       <div className={styles.title}>{placementConfig.title || 'Sponsored space'}</div>
       <div className={styles.description}>{description}</div>
-    </>
+    </div>
   );
 }
 
@@ -227,25 +233,25 @@ function AdSenseDisplayAd({ placementKey, placementConfig }) {
       >
         <AdPlaceholder placementConfig={placementConfig} provider="adsense" />
       </div>
-      {scriptReady ? (
-        <ins
-          ref={adRef}
-          className={[
-            'adsbygoogle',
-            styles.adSense,
-            showLiveAd ? styles.adSenseVisible : '',
-          ].filter(Boolean).join(' ')}
-          style={{
-            '--adsense-min-height': `${placementConfig.minHeight || 132}px`,
-            '--adsense-height': `${placementConfig.maxHeight || placementConfig.minHeight || 132}px`,
-            '--adsense-max-height': `${placementConfig.maxHeight || placementConfig.minHeight || 132}px`,
-          }}
-          data-ad-client={publisherId}
-          data-ad-slot={slotId}
-          data-ad-format={placementConfig.compact ? 'horizontal' : 'auto'}
-          data-full-width-responsive={placementConfig.compact ? 'false' : 'true'}
-        />
-      ) : null}
+      <div className={styles.adSenseClip} aria-hidden={!showLiveAd ? 'true' : undefined}>
+        {scriptReady ? (
+          <ins
+            ref={adRef}
+            className={[
+              'adsbygoogle',
+              styles.adSense,
+              showLiveAd ? styles.adSenseVisible : '',
+            ].filter(Boolean).join(' ')}
+            style={{
+              '--adsense-height': `${placementConfig.maxHeight || placementConfig.minHeight || 132}px`,
+            }}
+            data-ad-client={publisherId}
+            data-ad-slot={slotId}
+            data-ad-format="horizontal"
+            data-full-width-responsive="false"
+          />
+        ) : null}
+      </div>
     </>
   );
 }

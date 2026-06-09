@@ -51,7 +51,8 @@ describe('publicContentRuntime', () => {
     expect(growthPage?.premiumPlan?.price).toBe('$3.99');
     expect(growthPage?.premiumPlan?.annualPrice).toBe('$29.99');
     expect(growthPage?.premiumPlan?.monthlyLabel).toBe('Flexible');
-    expect(growthPage?.premiumPlan?.annualLabel).toBe('Save 37%');
+    expect(growthPage?.premiumPlan?.annualLabel).toBe('Recommended');
     expect(growthPage?.premiumPlan?.note).toContain('14 days free');
+    expect(growthPage?.freePlan?.body).not.toContain('1W history');
   });
 });

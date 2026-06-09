@@ -1,15 +1,25 @@
+const AD_SLOT_HEIGHTS = {
+  compact: 84,
+};
+
 function normalizePlacementConfig(config = {}) {
+  const compact = config.compact !== false;
+  const fallbackHeight = compact ? AD_SLOT_HEIGHTS.compact : 132;
+  const minHeight = Number.isFinite(config.minHeight)
+    ? Number(config.minHeight)
+    : fallbackHeight;
+  const maxHeight = Number.isFinite(config.maxHeight)
+    ? Number(config.maxHeight)
+    : minHeight;
+
   return {
     enabled: Boolean(config.enabled),
+    screen: String(config.screen || '').trim(),
     title: String(config.title || '').trim(),
     description: String(config.description || '').trim(),
-    compact: Boolean(config.compact),
-    minHeight: Number.isFinite(config.minHeight)
-      ? Number(config.minHeight)
-      : 132,
-    maxHeight: Number.isFinite(config.maxHeight)
-      ? Number(config.maxHeight)
-      : null,
+    compact,
+    minHeight,
+    maxHeight,
     adsenseSlotId: String(config.adsenseSlotId || '').trim(),
     ignorePremiumGate: Boolean(config.ignorePremiumGate),
   };
@@ -21,37 +31,52 @@ export const adsConfig = {
   placements: {
     dashboardMain: normalizePlacementConfig({
       enabled: true,
+      screen: 'Today',
+      compact: true,
+      minHeight: AD_SLOT_HEIGHTS.compact,
+      maxHeight: AD_SLOT_HEIGHTS.compact,
       title: 'Sponsored',
       description: 'Reserved space',
       adsenseSlotId: '8332511736',
     }),
     historyMain: normalizePlacementConfig({
       enabled: true,
+      screen: 'History',
       compact: true,
-      minHeight: 84,
-      maxHeight: 84,
+      minHeight: AD_SLOT_HEIGHTS.compact,
+      maxHeight: AD_SLOT_HEIGHTS.compact,
       title: 'Sponsored',
       description: 'Reserved space',
       adsenseSlotId: '8332511736',
     }),
     quickLogAfterSticky: normalizePlacementConfig({
       enabled: true,
+      screen: 'Quick Log',
+      compact: true,
+      minHeight: AD_SLOT_HEIGHTS.compact,
+      maxHeight: AD_SLOT_HEIGHTS.compact,
       title: 'Sponsored',
       description: 'Reserved space',
       adsenseSlotId: '8332511736',
     }),
     templatesMain: normalizePlacementConfig({
       enabled: true,
+      screen: 'Meals',
+      compact: true,
+      minHeight: AD_SLOT_HEIGHTS.compact,
+      maxHeight: AD_SLOT_HEIGHTS.compact,
       title: 'Sponsored',
       description: 'Reserved space',
       adsenseSlotId: '8332511736',
     }),
     profileMain: normalizePlacementConfig({
       enabled: true,
+      screen: 'Profile',
       compact: true,
-      title: 'Reserved space for profile-aware coaching or premium prompts',
-      description:
-        'A compact slot for upgrade prompts, coaching guidance, or partner messaging without interrupting the main workflow.',
+      minHeight: AD_SLOT_HEIGHTS.compact,
+      maxHeight: AD_SLOT_HEIGHTS.compact,
+      title: 'Sponsored',
+      description: 'Reserved space',
       adsenseSlotId: '8332511736',
     }),
   },
@@ -88,6 +113,12 @@ export const adsConfig = {
 
 export function getAdPlacementConfig(placementKey) {
   return normalizePlacementConfig(adsConfig.placements?.[placementKey]);
+}
+
+export function getEnabledAdPlacementKeys() {
+  return Object.keys(adsConfig.placements || {}).filter((placementKey) => (
+    getAdPlacementConfig(placementKey).enabled
+  ));
 }
 
 export function shouldRenderAdPlacement(placementKey) {

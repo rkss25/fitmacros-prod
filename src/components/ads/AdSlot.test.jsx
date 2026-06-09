@@ -1,15 +1,21 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
-const mockUseFeatureAllowed = vi.fn(() => false);
+const mockUsePremiumGateState = vi.fn(() => ({
+  allowed: false,
+  pending: false,
+  ready: true,
+  loading: false,
+}));
 const mockUseConsentPreferences = vi.fn(() => ({
   hasDecision: false,
   consent: { marketing: false },
 }));
+const mockShouldRenderAdPlacementForViewer = vi.fn(() => true);
 
 vi.mock('../../stores/billingStore.selectors', () => ({
-  useFeatureAllowed: (...args) => mockUseFeatureAllowed(...args),
+  usePremiumGateState: (...args) => mockUsePremiumGateState(...args),
 }));
 
 vi.mock('../../lib/hooks/useConsentPreferences', () => ({
@@ -19,16 +25,18 @@ vi.mock('../../lib/hooks/useConsentPreferences', () => ({
 vi.mock('../../lib/config/adsConfig', () => ({
   adsConfig: { adsense: { publisherId: '', fallbackToPlaceholderWhenUnconfigured: true } },
   getAdPlacementConfig: () => ({
+    screen: 'Today',
     title: 'Sponsored space',
     description: 'Reserved space',
-    compact: false,
-    minHeight: 132,
-    maxHeight: null,
+    compact: true,
+    minHeight: 84,
+    maxHeight: 84,
     adsenseSlotId: '',
+    ignorePremiumGate: false,
   }),
   getResolvedWebAdProvider: () => 'adsense',
   isAdSenseConfiguredForPlacement: () => false,
-  shouldRenderAdPlacementForViewer: () => true,
+  shouldRenderAdPlacementForViewer: (...args) => mockShouldRenderAdPlacementForViewer(...args),
 }));
 
 vi.mock('../../lib/ads/adsense', () => ({
@@ -40,12 +48,21 @@ vi.mock('../../lib/ads/adsense', () => ({
 const { default: AdSlot } = await import('./AdSlot');
 
 describe('AdSlot', () => {
-  it('does not render before consent exists', () => {
+  beforeEach(() => {
+    mockUsePremiumGateState.mockReturnValue({
+      allowed: false,
+      pending: false,
+      ready: true,
+      loading: false,
+    });
     mockUseConsentPreferences.mockReturnValue({
       hasDecision: false,
       consent: { marketing: false },
     });
+    mockShouldRenderAdPlacementForViewer.mockReturnValue(true);
+  });
 
+  it('does not render before consent exists', () => {
     const { container } = render(<AdSlot placementKey="dashboard-inline" />);
     expect(container.firstChild).toBeNull();
   });
@@ -60,13 +77,58 @@ describe('AdSlot', () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it('renders when marketing consent is granted', () => {
+  it('does not render while billing ad-free access is restoring', () => {
+    mockUseConsentPreferences.mockReturnValue({
+      hasDecision: true,
+      consent: { marketing: true },
+    });
+    mockUsePremiumGateState.mockReturnValue({
+      allowed: false,
+      pending: true,
+      ready: false,
+      loading: true,
+    });
+
+    const { container } = render(<AdSlot placementKey="dashboard-inline" />);
+    expect(container.firstChild).toBeNull();
+  });
+
+  it('does not render for ad-free Premium users', () => {
+    mockUseConsentPreferences.mockReturnValue({
+      hasDecision: true,
+      consent: { marketing: true },
+    });
+    mockUsePremiumGateState.mockReturnValue({
+      allowed: true,
+      pending: false,
+      ready: true,
+      loading: false,
+    });
+    mockShouldRenderAdPlacementForViewer.mockReturnValue(false);
+
+    const { container } = render(<AdSlot placementKey="dashboard-inline" />);
+    expect(container.firstChild).toBeNull();
+    expect(mockShouldRenderAdPlacementForViewer).toHaveBeenCalledWith(
+      'dashboard-inline',
+      { hasAdFreeAccess: true }
+    );
+  });
+
+  it('renders a layout-contained placeholder when marketing consent is granted for a free user', () => {
     mockUseConsentPreferences.mockReturnValue({
       hasDecision: true,
       consent: { marketing: true },
     });
 
     render(<AdSlot placementKey="dashboard-inline" />);
+    const adSlot = screen.getByLabelText('Sponsored for Today');
+    expect(adSlot).toHaveStyle({
+      '--ad-slot-min-height': '84px',
+      '--ad-slot-reserved-height': '84px',
+      '--ad-slot-max-height': '84px',
+    });
+    expect(adSlot).toHaveAttribute('data-ad-placement', 'Today');
     expect(screen.getByText('Sponsored')).toBeInTheDocument();
+    expect(screen.getByText('Sponsored space')).toBeInTheDocument();
   });
 });

@@ -49,7 +49,7 @@ const PLAN_OPTIONS = [
     title: 'Annual',
     price: ANNUAL_PRICE,
     cadence: '/ year',
-    tagline: 'Save 37%',
+    tagline: 'Recommended',
     highlighted: true,
   },
 ];
