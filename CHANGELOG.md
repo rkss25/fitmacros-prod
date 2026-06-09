@@ -1,3 +1,12 @@
+# PREMIUM-07D — Premium pricing and benefits copy correction
+
+- Kept Monthly and Annual pricing cards side by side on smaller screens so the plan comparison remains compact and consistent.
+- Changed both plan buttons to the same visible `Checkout` label with the checkout icon; Annual remains the emphasized CTA through the premium button variant.
+- Corrected the trial framing so both plans clearly include a 14-day free trial and can be cancelled anytime before the selected monthly or annual billing starts.
+- Simplified the bottom trial section to default to the monthly plan after the 14-day trial and removed the extra `Use monthly instead` action.
+- Refined `What you get` so Premium benefits are more enticing while Free remains useful, with crown icons for Premium rows and check icons for Free rows.
+- Scope was limited to Premium screen copy/layout/icons, app icon export, tests, docs, and changelog; no package dependency versions, package-lock, Firebase rules/data contract, Stripe product/price IDs, billing product rules, analytics event names, ads behavior, simulator math, macro calculations, food logging, Quick Log, Meals/templates business logic, onboarding, profile baseline behavior, PWA/service-worker behavior, top nav, bottom nav, or toast visual design was changed.
+
 # PREMIUM-07C — Premium authenticated design alignment
 
 - Updated the annual Premium display price from `$39.99 / year` to `$29.99 / year` while preserving environment-based Stripe price IDs and checkout boundaries.

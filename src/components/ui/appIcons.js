@@ -33,6 +33,7 @@ import {
   Coffee,
   CookingPot,
   Crown,
+  CreditCard,
   ExternalLink,
   Droplet,
   Dumbbell,
@@ -157,6 +158,7 @@ export const appIcons = {
   },
   premium: {
     check: Check,
+    checkout: CreditCard,
     crown: Crown,
     lock: LockKeyhole,
     externalLink: ExternalLink,

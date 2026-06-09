@@ -76,6 +76,14 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 - Kept the crown as the Premium identity badge and the golden padlock as the locked menu/button/range indicator.
 - Simplified pricing to side-by-side Monthly and Annual cards, moved benefit comparison into one seamless card section, and added a concise bottom trial CTA section.
 
+## Implemented in PREMIUM-07D
+
+- Kept Monthly and Annual pricing cards side by side on small screens instead of stacking them.
+- Changed both plan CTAs to the same visible `Checkout` label with the checkout icon, while keeping Annual as the emphasized premium CTA.
+- Corrected the pricing/trial copy so both plans include a 14-day free trial and can be cancelled anytime before monthly or annual billing starts.
+- Simplified the bottom trial CTA so it defaults to Monthly after the 14-day trial and removed the secondary `Use monthly instead` action.
+- Refined the `What you get` section to make Premium benefits more compelling while keeping Free clearly useful. Premium rows use crown icons; Free rows use check icons.
+
 ## Current premium architecture map
 
 - Feature definitions and upgrade copy live in `src/domain/features.js`.

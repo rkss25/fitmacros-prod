@@ -50,20 +50,22 @@ describe('PremiumPlansScreen', () => {
     renderScreen();
 
     expect(screen.getByRole('heading', { name: 'Go Premium', level: 1 })).toBeInTheDocument();
-    expect(screen.getByText('Keep daily tracking free. Upgrade when you need deeper ranges, planning tools, automation, and exports.')).toBeInTheDocument();
+    expect(screen.getByText('Keep daily tracking free. Upgrade when you want deeper ranges, faster repeat logging, planning tools, and exports.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Pricing', level: 2 })).toBeInTheDocument();
-    expect(screen.getByText('14-day free trial, then choose the plan that fits you.')).toBeInTheDocument();
+    expect(screen.getByText('Both plans include a 14-day free trial. Cancel anytime.')).toBeInTheDocument();
     expect(screen.getByText('$3.99')).toBeInTheDocument();
     expect(screen.getByText('$29.99')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /choose monthly/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /choose annual/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /checkout monthly/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /checkout annual/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Start your 14-day free trial', level: 2 })).toBeInTheDocument();
+    expect(screen.getByText('Try Premium free for 14 days, then $3.99/month. Cancel anytime.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /use monthly instead/i })).not.toBeInTheDocument();
   });
 
   it('starts checkout with the selected billing interval', async () => {
     renderScreen();
 
-    fireEvent.click(screen.getByRole('button', { name: /choose annual/i }));
+    fireEvent.click(screen.getByRole('button', { name: /checkout annual/i }));
 
     await waitFor(() => {
       expect(mockCreatePremiumCheckoutSession).toHaveBeenCalledWith({
@@ -96,6 +98,6 @@ describe('PremiumPlansScreen', () => {
     expect(screen.getByRole('heading', { name: 'Your Premium plan is active', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('You have full ranges, automation, planning tools, exports, and an ad-free tracker.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /manage subscription/i })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /choose monthly/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /checkout monthly/i })).not.toBeInTheDocument();
   });
 });

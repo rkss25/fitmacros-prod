@@ -21,17 +21,17 @@ const MONTHLY_PRICE = '$3.99';
 const ANNUAL_PRICE = '$29.99';
 
 const PREMIUM_BENEFITS = [
-  'Full history and insight ranges',
-  'Advanced charts and trend analysis',
-  'Unlimited saved meals',
-  'Recurring auto-log',
-  'Simulator and PDF exports',
-  'Ad-free tracking',
+  'Full history and insights beyond 1W',
+  'Advanced charts that reveal patterns faster',
+  'Unlimited saved meals for repeat logging',
+  'Auto-log recurring meals to save time',
+  'Simulator planning and PDF exports',
+  'Ad-free tracking with fewer distractions',
 ];
 
 const FREE_BENEFITS = [
-  'Food logging and macro tracking',
-  'Quick Log',
+  'Daily food logging and macro tracking',
+  'Quick Log for fast entries',
   '1W history and insights',
   'History adjustments for filtered dates',
 ];
@@ -127,7 +127,7 @@ export default function PremiumPlansScreen() {
             description={
               isPremium
                 ? 'You have full ranges, automation, planning tools, exports, and an ad-free tracker.'
-                : 'Keep daily tracking free. Upgrade when you need deeper ranges, planning tools, automation, and exports.'
+                : 'Keep daily tracking free. Upgrade when you want deeper ranges, faster repeat logging, planning tools, and exports.'
             }
           />
 
@@ -155,7 +155,7 @@ export default function PremiumPlansScreen() {
               icon={appIcons.more.pricing}
               titleAs="h2"
               title="Pricing"
-              description={`${PREMIUM_TRIAL_LABEL}, then choose the plan that fits you.`}
+              description={`Both plans include a ${PREMIUM_TRIAL_LABEL}. Cancel anytime.`}
             />
 
             <div className={styles.pricingGrid}>
@@ -174,10 +174,10 @@ export default function PremiumPlansScreen() {
 
         <Card padding="0" variant="subtle" className={styles.sectionCard}>
           <SectionIntro
-            icon={appIcons.premium.check}
+            icon={appIcons.premium.crown}
             titleAs="h2"
             title="What you get"
-            description="Free tracking stays useful. Premium removes the limits when you want more depth."
+            description="Free stays useful for daily tracking. Premium unlocks the tools that make fitmacros faster, deeper, and easier to keep using."
           />
 
           <div className={styles.benefitGroups}>
@@ -192,27 +192,19 @@ export default function PremiumPlansScreen() {
               icon={appIcons.premium.crown}
               titleAs="h2"
               title="Start your 14-day free trial"
-              description="Try Premium first. Checkout shows the plan before billing starts."
+              description={`Try Premium free for 14 days, then ${MONTHLY_PRICE}/month. Cancel anytime.`}
             />
 
             <div className={styles.trialActions}>
               <Button
                 variant="premium"
-                onClick={() => handleStartCheckout('annual')}
+                onClick={() => handleStartCheckout('monthly')}
                 disabled={Boolean(busyPlan)}
                 fullWidth
                 className={styles.premiumButton}
               >
-                <appIcons.premium.crown size={15} strokeWidth={2.75} />
-                <span>{busyPlan === 'annual' ? 'Opening checkout...' : 'Start free trial'}</span>
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() => handleStartCheckout('monthly')}
-                disabled={Boolean(busyPlan)}
-                fullWidth
-              >
-                <span>{busyPlan === 'monthly' ? 'Opening checkout...' : 'Use monthly instead'}</span>
+                <appIcons.premium.checkout size={15} strokeWidth={2.55} />
+                <span>{busyPlan === 'monthly' ? 'Opening checkout...' : 'Start free trial'}</span>
               </Button>
             </div>
           </Card>
@@ -255,21 +247,23 @@ function PlanCard({ plan, busy, disabled, onStart }) {
         disabled={disabled}
         fullWidth
         className={plan.highlighted ? styles.premiumButton : ''}
+        aria-label={`Checkout ${plan.title}`}
       >
-        <span>{busy ? 'Opening checkout...' : `Choose ${plan.title}`}</span>
+        <appIcons.premium.checkout size={15} strokeWidth={2.55} />
+        <span>{busy ? 'Opening...' : 'Checkout'}</span>
       </Button>
     </div>
   );
 }
 
 function BenefitGroup({ title, items, premium = false }) {
-  const Icon = premium ? appIcons.premium.crown : appIcons.premium.check;
+  const GroupIcon = premium ? appIcons.premium.crown : appIcons.dashboard.eaten;
 
   return (
     <div className={styles.benefitGroup}>
       <div className={styles.benefitGroupHeader}>
         <span className={premium ? styles.benefitGroupIconPremium : styles.benefitGroupIcon} aria-hidden="true">
-          <Icon size={16} strokeWidth={premium ? 2.8 : 2.55} />
+          <GroupIcon size={16} strokeWidth={premium ? 2.8 : 2.55} />
         </span>
         <span>{title}</span>
       </div>
@@ -283,10 +277,12 @@ function BenefitGroup({ title, items, premium = false }) {
 }
 
 function BenefitRow({ label, premium = false }) {
+  const Icon = premium ? appIcons.premium.crown : appIcons.premium.check;
+
   return (
     <div className={styles.benefitRow}>
       <span className={premium ? styles.benefitIconPremium : styles.benefitIcon} aria-hidden="true">
-        <appIcons.premium.check size={13} strokeWidth={2.8} />
+        <Icon size={13} strokeWidth={premium ? 2.8 : 2.8} />
       </span>
       <span className={styles.benefitLabel}>{label}</span>
     </div>
