@@ -87,7 +87,7 @@ export default function MoreOverlay() {
   const profileRecord = useProfileRecord();
   const savedProfile = useSavedProfile();
   const hasSimulatorAccess = useFeatureAllowed(featureKeys.simulator);
-  const { openPremiumPrompt, premiumPromptModal } = usePremiumPrompt('more');
+  const { openPremiumPrompt } = usePremiumPrompt('more');
   const { recordSurfaceShown: recordPwaInstallSurfaceShown } = usePwaInstallPrompt();
 
   const profileName = useMemo(() => {
@@ -613,7 +613,6 @@ export default function MoreOverlay() {
             label="Scroll to bottom of more menu"
           />
         ) : null}
-      {premiumPromptModal}
       <ConsentPreferencesSheet
         open={consentPreferencesOpen}
         onClose={() => setConsentPreferencesOpen(false)}

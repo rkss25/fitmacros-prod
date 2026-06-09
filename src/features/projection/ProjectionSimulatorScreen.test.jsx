@@ -1,6 +1,18 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+
+const mockOpenPremiumPrompt = vi.fn();
+const mockSetActiveTab = vi.fn();
+let mockPremiumGateState = {
+  allowed: true,
+  ready: true,
+  loading: false,
+  pending: false,
+  locked: false,
+  title: 'Simulator',
+  description: 'Plan and simulate your macro strategy before you commit to it.',
+};
 
 vi.mock('../../stores/profileStore.selectors', () => ({
   useSavedProfile: () => ({
@@ -16,6 +28,21 @@ vi.mock('../../stores/profileStore.selectors', () => ({
 
 vi.mock('../../stores/dailyLogStore.selectors', () => ({
   useHistoryDays: () => [],
+}));
+
+vi.mock('../../stores/billingStore.selectors', () => ({
+  usePremiumGateState: () => mockPremiumGateState,
+}));
+
+vi.mock('../../stores/uiStore.selectors', () => ({
+  useSetActiveTabAction: () => mockSetActiveTab,
+}));
+
+vi.mock('../../components/premium/usePremiumPrompt', () => ({
+  default: () => ({
+    openPremiumPrompt: mockOpenPremiumPrompt,
+    premiumPromptModal: null,
+  }),
 }));
 
 vi.mock('./components/ProjectionInputsPanel', () => ({
@@ -37,7 +64,20 @@ vi.mock('./components/ProjectionDetailedReportOverlay', () => ({
 import ProjectionSimulatorScreen from './ProjectionSimulatorScreen';
 
 describe('ProjectionSimulatorScreen', () => {
-  it('renders the simulator chart, analysis, and configuration sections in order', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockPremiumGateState = {
+      allowed: true,
+      ready: true,
+      loading: false,
+      pending: false,
+      locked: false,
+      title: 'Simulator',
+      description: 'Plan and simulate your macro strategy before you commit to it.',
+    };
+  });
+
+  it('renders the simulator chart, analysis, and configuration sections in order for Premium users', () => {
     render(<ProjectionSimulatorScreen />);
 
     const page = screen.getByText('projection-chart').closest('section');
@@ -55,5 +95,62 @@ describe('ProjectionSimulatorScreen', () => {
 
     expect(Boolean(chart.compareDocumentPosition(analysis) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
     expect(Boolean(analysis.compareDocumentPosition(inputs) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+  });
+
+  it('blocks direct simulator access for free users', () => {
+    mockPremiumGateState = {
+      allowed: false,
+      ready: true,
+      loading: false,
+      pending: false,
+      locked: true,
+      title: 'Simulator',
+      description: 'Plan and simulate your macro strategy before you commit to it.',
+    };
+
+    render(<ProjectionSimulatorScreen />);
+
+    expect(screen.queryByText('projection-chart')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Simulator' })).toBeInTheDocument();
+    expect(screen.getByText('Plan and simulate your macro strategy before you commit to it.')).toBeInTheDocument();
+  });
+
+  it('routes the locked simulator call to the shared premium prompt', () => {
+    mockPremiumGateState = {
+      allowed: false,
+      ready: true,
+      loading: false,
+      pending: false,
+      locked: true,
+      title: 'Simulator',
+      description: 'Plan and simulate your macro strategy before you commit to it.',
+    };
+
+    render(<ProjectionSimulatorScreen />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go Premium' }));
+
+    expect(mockOpenPremiumPrompt).toHaveBeenCalledWith('simulator', {
+      title: 'Simulator',
+      description: 'Plan and simulate your macro strategy before you commit to it.',
+    });
+  });
+
+  it('does not flash a locked simulator state while billing access is restoring', () => {
+    mockPremiumGateState = {
+      allowed: false,
+      ready: false,
+      loading: true,
+      pending: true,
+      locked: false,
+      title: 'Simulator',
+      description: 'Plan and simulate your macro strategy before you commit to it.',
+    };
+
+    render(<ProjectionSimulatorScreen />);
+
+    expect(screen.queryByText('projection-chart')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Go Premium' })).not.toBeInTheDocument();
+    expect(screen.getByText('Checking access…')).toBeInTheDocument();
   });
 });

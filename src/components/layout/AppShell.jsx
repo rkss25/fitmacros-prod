@@ -4,6 +4,7 @@ import TopNav from './TopNav';
 import BottomNav from './BottomNav';
 import ContentFrame from './ContentFrame';
 import MoreOverlay from '../../features/more/MoreOverlay';
+import PremiumPromptProvider from '../premium/PremiumPromptProvider';
 import styles from './AppShell.module.css';
 import { reportError } from '../../lib/observability/errorReporter';
 import { getConnectionProfile, shouldRunPwaHeavyPreload } from '../../lib/pwa/pwaRuntime';
@@ -164,20 +165,22 @@ export default function AppShell({ forcedTab = null, pathname = null }) {
   }, []);
 
   return (
-    <div className={styles.shell}>
-      <a href="#main-content" className="fitmacros-skip-nav">
-        Skip to main content
-      </a>
-      <ContentFrame routeKey={pathname || resolvedTab}>
-        <TopNav />
-        <Suspense fallback={null}>
-          <ActiveScreen key={resolvedTab} />
-        </Suspense>
-      </ContentFrame>
+    <PremiumPromptProvider>
+      <div className={styles.shell}>
+        <a href="#main-content" className="fitmacros-skip-nav">
+          Skip to main content
+        </a>
+        <ContentFrame routeKey={pathname || resolvedTab}>
+          <TopNav />
+          <Suspense fallback={null}>
+            <ActiveScreen key={resolvedTab} />
+          </Suspense>
+        </ContentFrame>
 
-      <MoreOverlay />
+        <MoreOverlay />
 
-      <BottomNav />
-    </div>
+        <BottomNav />
+      </div>
+    </PremiumPromptProvider>
   );
 }

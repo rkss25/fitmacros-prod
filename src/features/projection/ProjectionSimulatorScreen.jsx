@@ -1,3 +1,5 @@
+import PremiumFeatureGate from '../../components/premium/PremiumFeatureGate';
+import { featureKeys } from '../../domain/features';
 import { useSavedProfile } from '../../stores/profileStore.selectors';
 import { useHistoryDays } from '../../stores/dailyLogStore.selectors';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
@@ -38,47 +40,53 @@ export default function ProjectionSimulatorScreen() {
 
   return (
     <section className={screenStyles.page}>
-      <div className={screenStyles.sections}>
-        <ProjectionChartCard
-          chart={chart}
-          goal={projectionScenario.goal}
-          title="Projection"
-          scenario={projectionScenario}
-          referenceMetrics={referenceMetrics}
-          metrics={metrics}
-          onOpenDetailedReport={() => setShowDetailedReport(true)}
-        />
-
-        <ProjectionAnalysisSection insights={insights} scenario={projectionScenario} metrics={metrics} />
-
-        <ProjectionInputsPanel
-          scenario={scenario}
-          referenceMetrics={referenceMetrics}
-          adaptiveRecommendation={adaptiveRecommendation}
-          targetValidation={targetValidation}
-          onUpdateField={updateField}
-          onResetToProfile={() => setScenario(baselineScenario)}
-        />
-
-        {showDetailedReport ? (
-          <ProjectionDetailedReportOverlay
-            onClose={() => setShowDetailedReport(false)}
-            scenario={projectionScenario}
-            inputScenario={scenario}
-            referenceMetrics={referenceMetrics}
-            macroPlan={macroPlan}
-            metrics={metrics}
-            adaptiveRecommendation={adaptiveRecommendation}
+      <PremiumFeatureGate
+        featureKey={featureKeys.simulator}
+        source="projection-simulator"
+        fallbackTab="more"
+      >
+        <div className={screenStyles.sections}>
+          <ProjectionChartCard
             chart={chart}
-            insights={insights}
-            sensitivities={sensitivities}
-            checkpoints={checkpoints}
-            scenarios={scenarios}
-            plateau={plateau}
-            targetDatePlan={targetDatePlan}
+            goal={projectionScenario.goal}
+            title="Projection"
+            scenario={projectionScenario}
+            referenceMetrics={referenceMetrics}
+            metrics={metrics}
+            onOpenDetailedReport={() => setShowDetailedReport(true)}
           />
-        ) : null}
-      </div>
+
+          <ProjectionAnalysisSection insights={insights} scenario={projectionScenario} metrics={metrics} />
+
+          <ProjectionInputsPanel
+            scenario={scenario}
+            referenceMetrics={referenceMetrics}
+            adaptiveRecommendation={adaptiveRecommendation}
+            targetValidation={targetValidation}
+            onUpdateField={updateField}
+            onResetToProfile={() => setScenario(baselineScenario)}
+          />
+
+          {showDetailedReport ? (
+            <ProjectionDetailedReportOverlay
+              onClose={() => setShowDetailedReport(false)}
+              scenario={projectionScenario}
+              inputScenario={scenario}
+              referenceMetrics={referenceMetrics}
+              macroPlan={macroPlan}
+              metrics={metrics}
+              adaptiveRecommendation={adaptiveRecommendation}
+              chart={chart}
+              insights={insights}
+              sensitivities={sensitivities}
+              checkpoints={checkpoints}
+              scenarios={scenarios}
+              plateau={plateau}
+              targetDatePlan={targetDatePlan}
+            />
+          ) : null}
+        </div>
+      </PremiumFeatureGate>
     </section>
   );
 }

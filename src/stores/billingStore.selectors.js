@@ -47,6 +47,22 @@ export function selectFeatureAllowed(featureKey) {
   return hasFeatureAccess(useBillingStore.getState().subscription, featureKey);
 }
 
+export function selectPremiumGateState(featureKey) {
+  const state = useBillingStore.getState();
+  const access = getFeatureAccessState(state.subscription, featureKey);
+  const ready = Boolean(state.billingReady);
+  const loading = Boolean(state.billingLoading);
+
+  return {
+    ...access,
+    ready,
+    loading,
+    pending: !ready || loading,
+    locked: ready && !access.allowed,
+    error: state.billingError || '',
+  };
+}
+
 export function selectUsageLimit(featureKey) {
   return getUsageLimit(useBillingStore.getState().subscription, featureKey);
 }
@@ -105,6 +121,26 @@ export function useFeatureAllowed(featureKey) {
     () => hasFeatureAccess(subscription, featureKey),
     [subscription, featureKey]
   );
+}
+
+export function usePremiumGateState(featureKey) {
+  const subscription = useBillingSubscription();
+  const ready = useBillingReady();
+  const loading = useBillingLoading();
+  const error = useBillingError();
+
+  return useMemo(() => {
+    const access = getFeatureAccessState(subscription, featureKey);
+
+    return {
+      ...access,
+      ready,
+      loading,
+      pending: !ready || loading,
+      locked: ready && !access.allowed,
+      error,
+    };
+  }, [error, featureKey, loading, ready, subscription]);
 }
 
 export function useUsageLimit(featureKey) {
