@@ -126,6 +126,13 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 - Replaced active `accentOutline` usage with the configurable `accentBorderOnInteraction` Button prop so accent-border hover/focus/press behavior is reusable without creating another button variant.
 - Kept Premium CTAs on the shared `premium` Button variant, preserving one shared button system for normal CTA, Premium CTA, and dismissive/secondary actions.
 
+## Implemented in PREMIUM-08E
+
+- Extended the shared Button primitive with explicit `size` and `shape` props for standard, large/pill, compact, and toast-sized rectangle buttons.
+- Kept Premium CTA, normal CTA, secondary/dismissive, and accent-border secondary behavior inside the shared Button component.
+- Migrated onboarding bottom actions, toast action/dismiss controls, Quick Log/Meals inline Add sizing, and auto-log duration mode controls onto the shared Button primitive.
+- Preserved existing business behavior and only removed local rectangle-button sizing/styling where it duplicated the shared primitive.
+
 ## Current premium architecture map
 
 - Feature definitions and upgrade copy live in `src/domain/features.js`.

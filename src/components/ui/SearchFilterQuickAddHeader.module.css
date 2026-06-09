@@ -54,11 +54,10 @@
 }
 
 .quickAddButton.quickAddButton {
-  min-height: 38px;
+  --button-height-compact: 38px;
+  --button-padding-x-compact: 14px;
   min-width: fit-content;
-  padding: 0 14px;
   gap: 7px;
-  border-radius: var(--radius-md);
   font-size: var(--type-size-meta);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0;

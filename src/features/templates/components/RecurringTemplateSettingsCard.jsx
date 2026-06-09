@@ -1,4 +1,5 @@
 
+import Button from '../../../components/ui/Button';
 import CheckboxField from '../../../components/ui/CheckboxField';
 import CompactDayOfWeekSelector from '../../../components/ui/CompactDayOfWeekSelector';
 import ComposerFoodSummary from '../../../components/ui/ComposerFoodSummary';
@@ -60,8 +61,10 @@ export default function RecurringTemplateSettingsCard({
           />
 
           <div className={styles.modeGroup} aria-label="Auto-log duration">
-            <button
-              type="button"
+            <Button
+              variant={form.enabled && form.isInfinite ? 'primary' : 'secondary'}
+              size="compact"
+              fullWidth
               data-no-press="true"
               onMouseDown={handleModePointerDown}
               onPointerDown={handleModePointerDown}
@@ -70,15 +73,16 @@ export default function RecurringTemplateSettingsCard({
               className={[
                 styles.modeButton,
                 form.enabled && form.isInfinite ? styles.modeButtonActive : '',
-                disabled || !form.enabled ? styles.modeButtonDisabled : '',
               ].filter(Boolean).join(' ')}
             >
               <appIcons.templates.unlimited size={14} strokeWidth={2.1} />
               <span>Infinity</span>
-            </button>
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              variant={form.enabled && !form.isInfinite ? 'primary' : 'secondary'}
+              size="compact"
+              fullWidth
               data-no-press="true"
               onMouseDown={handleModePointerDown}
               onPointerDown={handleModePointerDown}
@@ -87,12 +91,11 @@ export default function RecurringTemplateSettingsCard({
               className={[
                 styles.modeButton,
                 form.enabled && !form.isInfinite ? styles.modeButtonActive : '',
-                disabled || !form.enabled ? styles.modeButtonDisabled : '',
               ].filter(Boolean).join(' ')}
             >
               <appIcons.controls.calendar size={14} strokeWidth={2.1} />
               <span>Custom</span>
-            </button>
+            </Button>
           </div>
         </div>
       </ComposerSectionCard>

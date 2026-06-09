@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import Button from './Button';
 import { appIcons } from './appIcons';
 
 import styles from './ToastNotice.module.css';
@@ -62,8 +63,10 @@ export default function ToastNotice({
         {(hasAction || shouldShowDismiss) ? (
           <span className={styles.actions}>
             {shouldShowDismiss ? (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="toast"
+                accentBorderOnInteraction
                 className={styles.dismissButton}
                 onClick={() => {
                   onDismiss?.();
@@ -71,11 +74,12 @@ export default function ToastNotice({
                 }}
               >
                 Dismiss
-              </button>
+              </Button>
             ) : null}
             {hasAction ? (
-              <button
-                type="button"
+              <Button
+                variant="primary"
+                size="toast"
                 className={styles.actionButton}
                 aria-label={actionAriaLabel || actionLabel}
                 onClick={() => {
@@ -83,7 +87,7 @@ export default function ToastNotice({
                 }}
               >
                 {actionLabel}
-              </button>
+              </Button>
             ) : null}
           </span>
         ) : null}

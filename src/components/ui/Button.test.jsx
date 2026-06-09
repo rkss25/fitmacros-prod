@@ -74,6 +74,26 @@ describe('Button', () => {
     expect(button.className).toContain('premium');
   });
 
+
+  it('supports shared rectangle button sizes and shapes', () => {
+    render(
+      React.createElement(Button, { onClick: vi.fn(), size: 'large', shape: 'pill' }, 'Continue')
+    );
+
+    const button = screen.getByText('Continue').closest('button');
+    expect(button).toHaveAttribute('data-button-size', 'large');
+    expect(button).toHaveAttribute('data-button-shape', 'pill');
+  });
+
+  it('supports the shared toast button size', () => {
+    render(
+      React.createElement(Button, { onClick: vi.fn(), size: 'toast' }, 'Reload')
+    );
+
+    const button = screen.getByText('Reload').closest('button');
+    expect(button).toHaveAttribute('data-button-size', 'toast');
+  });
+
   it('renders with title attribute when provided', () => {
     render(
       React.createElement(Button, { onClick: vi.fn(), title: 'Save entry' }, 'Save')

@@ -110,25 +110,15 @@
 .primaryActionButton {
   --primary-button-background: var(--color-brand-accent);
   --primary-button-foreground: var(--color-brand-accent-contrast);
-  min-height: 52px;
-  border-radius: 999px;
   border: none;
   box-shadow: none;
-  font-size: var(--app-type-primary-action-size);
-  line-height: var(--app-type-primary-action-line-height);
-  font-weight: var(--app-type-primary-action-weight);
 }
 
 .secondaryActionButton {
-  min-height: 50px;
-  border-radius: 999px;
   color: var(--color-app-text, var(--text));
   background: var(--main-background);
   border-color: var(--color-app-border, var(--border));
   box-shadow: none;
-  font-size: var(--app-type-primary-action-size);
-  line-height: var(--app-type-primary-action-line-height);
-  font-weight: var(--app-type-primary-action-weight);
 }
 
 
@@ -156,6 +146,6 @@
 
   .primaryActionButton,
   .secondaryActionButton {
-    min-height: 48px;
+    --button-height-large: 48px;
   }
 }

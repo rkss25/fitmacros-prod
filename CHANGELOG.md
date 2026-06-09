@@ -4006,3 +4006,19 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Premium screen pricing/benefit presentation, Premium popup presentation, shared Button variant, docs, and targeted tests only.
 - No billing rules, Stripe price ids, package files, Firebase rules, simulator math, food logging, onboarding, PWA behavior, nav design, or toast visual design changed.
+
+## PREMIUM-08E — Shared rectangle button consolidation
+**Date:** 2026-06-09
+**Type:** shared UI hardening
+
+### Changed
+- Extended the shared `Button` primitive with reusable `size` and `shape` props so standard, large/pill, compact, and toast-sized rectangle buttons come from one component.
+- Kept normal CTA, Premium CTA, secondary/dismissive, and accent-border secondary behavior inside the shared Button system instead of screen-specific button families.
+- Migrated onboarding bottom actions to the shared large/pill Button sizing while preserving onboarding accent colors.
+- Migrated toast `Dismiss` and action buttons to the shared Button primitive with the toast size.
+- Migrated Quick Log/Meals inline Add button sizing to the shared compact Button sizing.
+- Migrated the auto-log duration mode controls to the shared Button primitive while preserving the two-option active/inactive behavior.
+
+### Scope
+- Shared Button primitive and rectangle button usages only.
+- No billing, pricing, Firebase rules, package files, ads behavior, simulator math, logging behavior, onboarding flow logic, service-worker behavior, nav design, or toast message copy changed.

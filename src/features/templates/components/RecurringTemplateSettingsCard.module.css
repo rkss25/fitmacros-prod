@@ -19,108 +19,18 @@
   gap: 10px;
 }
 
-.modeButton {
-  min-height: 40px;
-  border-radius: var(--radius-md);
-  border: 1px solid color-mix(in srgb, var(--divider) 78%, transparent);
-  background: var(--main-background);
-  color: var(--type-color-control-muted);
-  padding: 0 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.modeButton.modeButton {
+  --button-height-compact: 40px;
+  --button-padding-x-compact: 12px;
   gap: 7px;
-  font-size: var(--type-size-app-button-compact);
-  line-height: var(--type-line-height-app-control);
-  font-weight: var(--type-weight-app-button);
-  cursor: pointer;
-  outline: none;
-  -webkit-appearance: none;
-  appearance: none;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    border-color 160ms ease,
-    opacity 160ms ease,
-    transform 160ms ease;
 }
 
-.modeButton:focus-visible {
-  color: var(--type-color-control);
-  border-color: color-mix(in srgb, var(--accent) 38%, var(--divider));
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .modeButton:hover {
-    color: var(--type-color-control);
-    border-color: color-mix(in srgb, var(--accent) 38%, var(--divider));
-  }
-}
-
-.modeButton:active:not(:disabled) {
-  transform: translateY(0.5px);
-}
-
-.modeButtonActive {
-  color: var(--primary-button-foreground);
-  -webkit-text-fill-color: var(--primary-button-foreground);
-  background: var(--primary-button-background);
-  border-color: transparent;
-}
-
-.modeButtonActive:focus-visible {
-  color: var(--primary-button-foreground);
-  -webkit-text-fill-color: var(--primary-button-foreground);
-  background: var(--primary-button-background);
-  border-color: transparent;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .modeButtonActive:hover {
-    color: var(--primary-button-foreground);
-    -webkit-text-fill-color: var(--primary-button-foreground);
-    background: var(--primary-button-background);
-    border-color: transparent;
-  }
-}
-
-.modeButtonDisabled {
-  opacity: 0.56;
-  cursor: not-allowed;
-}
-
-.modeButtonDisabled:focus-visible {
-  color: var(--type-color-control-muted);
-  background: var(--main-background);
-  border-color: color-mix(in srgb, var(--divider) 78%, transparent);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .modeButtonDisabled:hover {
-    color: var(--type-color-control-muted);
-    background: var(--main-background);
-    border-color: color-mix(in srgb, var(--divider) 78%, transparent);
-  }
-}
-
-.modeButtonDisabled.modeButtonActive,
-.modeButtonDisabled.modeButtonActive:focus-visible {
+.modeButtonActive.modeButtonActive:disabled {
   color: var(--primary-button-foreground);
   -webkit-text-fill-color: var(--primary-button-foreground);
   background: var(--primary-button-background);
   border-color: transparent;
   opacity: 1;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .modeButtonDisabled.modeButtonActive:hover {
-    color: var(--primary-button-foreground);
-    -webkit-text-fill-color: var(--primary-button-foreground);
-    background: var(--primary-button-background);
-    border-color: transparent;
-    opacity: 1;
-  }
 }
 
 .fieldBlock {

@@ -10,6 +10,18 @@ const VARIANT_CLASSES = {
   compactUtility: styles.compactUtility,
 };
 
+const SIZE_CLASSES = {
+  md: '',
+  compact: styles.compact,
+  large: styles.large,
+  toast: styles.toast,
+};
+
+const SHAPE_CLASSES = {
+  rounded: '',
+  pill: styles.pill,
+};
+
 export default function Button({
   children,
   onClick,
@@ -17,6 +29,8 @@ export default function Button({
   disabled = false,
   fullWidth = false,
   variant = 'primary',
+  size = 'md',
+  shape = 'rounded',
   noPressEffect = false,
   compact = false,
   accentBorderOnInteraction = false,
@@ -25,14 +39,16 @@ export default function Button({
   className = '',
   ...restProps
 }) {
+  const resolvedSize = compact ? 'compact' : size;
   const { hovered, pressed, interactionHandlers } = useInteractiveSurfaceState({ disabled });
 
   const stateClassName = getStateClassName({ disabled, hovered, pressed, variant, accentBorderOnInteraction });
   const buttonClassName = [
     styles.button,
     VARIANT_CLASSES[variant] || styles.primary,
+    SIZE_CLASSES[resolvedSize] || '',
+    SHAPE_CLASSES[shape] || '',
     fullWidth ? styles.fullWidth : '',
-    compact ? styles.compact : '',
     accentBorderOnInteraction ? styles.accentInteractiveBorder : '',
     stateClassName,
     disabled ? styles.disabled : '',
@@ -45,6 +61,8 @@ export default function Button({
       onClick={onClick}
       disabled={disabled}
       data-no-press={noPressEffect ? 'true' : 'false'}
+      data-button-size={resolvedSize}
+      data-button-shape={shape}
       {...interactionHandlers}
       {...restProps}
       title={title}
@@ -75,7 +93,6 @@ function getStateClassName({ disabled, hovered, pressed, variant, accentBorderOn
     if (pressed) return styles.premiumPressed;
     if (hovered) return styles.premiumHovered;
   }
-
 
   if (variant === 'compactUtility') {
     if (pressed) return styles.compactUtilityPressed;

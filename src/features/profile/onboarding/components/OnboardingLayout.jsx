@@ -113,6 +113,8 @@ export default function OnboardingLayout({
             {secondaryLabel ? (
               <Button
                 variant="secondary"
+                size="large"
+                shape="pill"
                 fullWidth
                 onClick={onSecondary}
                 disabled={isBusy}
@@ -124,6 +126,8 @@ export default function OnboardingLayout({
             {showPrimary ? (
               <Button
                 variant="primary"
+                size="large"
+                shape="pill"
                 fullWidth
                 onClick={onPrimary}
                 disabled={isBusy}
