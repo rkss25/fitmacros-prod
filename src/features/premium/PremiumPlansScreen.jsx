@@ -49,7 +49,7 @@ const PLAN_OPTIONS = [
     title: 'Annual',
     price: ANNUAL_PRICE,
     cadence: '/ year',
-    tagline: 'Recommended',
+    tagline: 'Save 37%',
     highlighted: true,
   },
 ];
@@ -157,7 +157,7 @@ export default function PremiumPlansScreen() {
               icon={appIcons.more.pricing}
               titleAs="h2"
               title="Pricing"
-              description={`Both plans include a ${PREMIUM_TRIAL_LABEL}. Monthly bills at ${MONTHLY_PRICE}/month after trial. Annual bills at ${ANNUAL_PRICE}/year after trial. Cancel anytime.`}
+              description={`Both plans include a ${PREMIUM_TRIAL_LABEL}. Choose monthly or annual before checkout. Billing starts after the trial, and you can cancel anytime.`}
             />
 
             <div className={styles.pricingGrid}>

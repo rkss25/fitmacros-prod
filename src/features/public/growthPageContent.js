@@ -263,6 +263,8 @@ export const growthPageContent = {
       price: '$3.99',
       annualPrice: '$29.99',
       cadence: 'Monthly or annual · 14-day free trial',
+      monthlyLabel: 'Flexible',
+      annualLabel: 'Save 37%',
       headline: 'More depth when you want it.',
       body: 'Premium adds the higher-leverage tools: full ranges, advanced insights, projection planning, exports, auto-log, and unlimited templates.',
       features: [

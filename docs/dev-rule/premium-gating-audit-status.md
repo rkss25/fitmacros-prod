@@ -160,3 +160,11 @@ These were verified but intentionally not changed in these small slices:
 - Firebase rules/data contract were not changed.
 - Stripe product/price IDs were not changed. Billing product rules were updated only for the approved 14-day trial, monthly, and annual plan structure.
 - Simulator math, macro calculations, food logging, Quick Log, Meals/templates business logic, onboarding, PWA/service-worker behavior, top nav, bottom nav, and toast visuals were not changed.
+
+## Implemented in PREMIUM-08F
+
+- Made authenticated Premium pricing cards more compact while preserving side-by-side Monthly and Annual presentation.
+- Changed the Annual label from `Recommended` to the value-focused `Save 37%` label.
+- Kept Monthly and Annual labels as proper text labels instead of pill badges, with consistent reserved label space for balanced card reading.
+- Removed public Pricing page pill-style `Free`, `Premium`, and `Most value` badges and replaced them with proper plan labels.
+- Reduced public Pricing card spacing and price sizing so the side-by-side comparison feels balanced and compact while retaining the smaller-viewport carousel.

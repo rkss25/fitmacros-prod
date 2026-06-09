@@ -67,14 +67,16 @@
 .pricingGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .planCard {
   display: grid;
-  gap: 11px;
+  grid-template-rows: auto auto auto;
+  gap: 8px;
   min-width: 0;
-  padding: 14px;
+  height: 100%;
+  padding: 10px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: var(--subtle-dark-background);
@@ -85,10 +87,8 @@
 }
 
 .planHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  display: grid;
+  gap: 3px;
   min-width: 0;
 }
 
@@ -118,12 +118,12 @@
 .priceRow {
   display: flex;
   align-items: baseline;
-  gap: 5px;
+  gap: 4px;
 }
 
 .planPrice {
   color: var(--text-primary);
-  font-size: var(--type-size-title-lg);
+  font-size: clamp(1.45rem, 4vw, var(--type-size-title-lg));
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-bold);
   letter-spacing: -0.03em;
@@ -131,7 +131,7 @@
 
 .planCadence {
   color: var(--text-secondary);
-  font-size: var(--type-size-caption);
+  font-size: var(--type-size-micro);
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-semibold);
 }
@@ -220,22 +220,16 @@
   }
 
   .planCard {
-    gap: 10px;
-    padding: 12px 10px;
-  }
-
-  .planHeader {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 4px;
+    gap: 8px;
+    padding: 9px;
   }
 
   .planPrice {
-    font-size: clamp(1.35rem, 8vw, var(--type-size-title-lg));
+    font-size: clamp(1.18rem, 6.6vw, 1.55rem);
   }
 
   .planCadence {
-    font-size: 0.68rem;
+    font-size: 0.63rem;
   }
 
   .sectionIntro {

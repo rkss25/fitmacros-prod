@@ -4022,3 +4022,18 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Shared Button primitive and rectangle button usages only.
 - No billing, pricing, Firebase rules, package files, ads behavior, simulator math, logging behavior, onboarding flow logic, service-worker behavior, nav design, or toast message copy changed.
+
+## PREMIUM-08F — Compact pricing card balance
+**Date:** 2026-06-09
+**Type:** premium/public pricing UI correction
+
+### Changed
+- Made authenticated Premium pricing cards more compact while keeping Monthly and Annual side by side.
+- Replaced the Annual `Recommended` wording with a value-focused `Save 37%` label and kept the Monthly label balanced as `Flexible`.
+- Kept pricing labels as proper text labels rather than pill badges.
+- Removed public Pricing page pill badges such as `Free`, `Premium`, and `Most value` from the comparison header and replaced them with proper labels.
+- Compactly balanced the public Free/Premium comparison cards and retained the mobile carousel behavior.
+
+### Scope
+- Premium screen pricing layout/copy, public Pricing layout/copy, docs, and targeted tests only.
+- No billing logic, Stripe price ids, Firebase rules, package files, food logging, simulator math, ads behavior, onboarding, PWA behavior, nav design, or toast behavior changed.

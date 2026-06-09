@@ -52,9 +52,11 @@ describe('PremiumPlansScreen', () => {
     expect(screen.getByRole('heading', { name: 'Go Premium', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('Keep daily tracking free. Upgrade when you want deeper ranges, faster repeat logging, planning tools, and exports.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Pricing', level: 2 })).toBeInTheDocument();
-    expect(screen.getByText('Both plans include a 14-day free trial. Monthly bills at $3.99/month after trial. Annual bills at $29.99/year after trial. Cancel anytime.')).toBeInTheDocument();
+    expect(screen.getByText('Both plans include a 14-day free trial. Choose monthly or annual before checkout. Billing starts after the trial, and you can cancel anytime.')).toBeInTheDocument();
     expect(screen.getByText('$3.99')).toBeInTheDocument();
     expect(screen.getByText('$29.99')).toBeInTheDocument();
+    expect(screen.getByText('Flexible')).toBeInTheDocument();
+    expect(screen.getByText('Save 37%')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /checkout monthly/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /checkout annual/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Start your 14-day free trial', level: 2 })).toBeInTheDocument();

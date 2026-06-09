@@ -396,7 +396,7 @@ input[type='number']::-webkit-inner-spin-button {
 .fm-public-article__coverage-item {
   color: var(--type-color-card-body);
   font-size: var(--type-size-body);
-  line-height: 1.75;
+  line-height: 1.6;
 }
 
 .fm-public-article__content {
@@ -823,7 +823,7 @@ input[type='number']::-webkit-inner-spin-button {
   margin: 0;
   color: var(--type-color-page-description);
   font-size: var(--type-size-body);
-  line-height: 1.75;
+  line-height: 1.6;
 }
 
 /* Shared public CTA band primitive */
@@ -1015,7 +1015,7 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .fm-public-card--roadmap-item {
-  padding: 20px;
+  padding: 16px;
 }
 
 .fm-public-card--auth-panel {
@@ -1707,7 +1707,7 @@ input[type='number']::-webkit-inner-spin-button {
   margin: 0;
   color: var(--type-color-page-description);
   font-size: var(--type-size-title-md);
-  line-height: 1.75;
+  line-height: 1.6;
   text-align: center;
 }
 
@@ -1856,7 +1856,7 @@ input[type='number']::-webkit-inner-spin-button {
   margin: 0;
   color: var(--type-color-card-body);
   font-size: var(--type-size-body);
-  line-height: 1.75;
+  line-height: 1.6;
 }
 
 .fm-landing-list {
@@ -1980,7 +1980,7 @@ input[type='number']::-webkit-inner-spin-button {
   margin: 0;
   color: var(--type-color-page-description);
   font-size: var(--type-size-body);
-  line-height: 1.75;
+  line-height: 1.6;
 }
 
 .fm-about-section-spacer {
@@ -2024,7 +2024,7 @@ input[type='number']::-webkit-inner-spin-button {
   margin: 0;
   color: var(--type-color-card-body);
   font-size: var(--type-size-body);
-  line-height: 1.75;
+  line-height: 1.6;
 }
 
 .fm-about-never-grid {
@@ -2037,7 +2037,7 @@ input[type='number']::-webkit-inner-spin-button {
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  padding: 20px;
+  padding: 16px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--main-background);
@@ -2062,7 +2062,7 @@ input[type='number']::-webkit-inner-spin-button {
   margin: 0;
   color: var(--type-color-card-body);
   font-size: var(--type-size-label);
-  line-height: 1.75;
+  line-height: 1.6;
 }
 
 .fm-about-roadmap-link {
@@ -2162,7 +2162,7 @@ input[type='number']::-webkit-inner-spin-button {
   margin: 0;
   color: var(--type-color-card-body);
   font-size: var(--type-size-body);
-  line-height: 1.75;
+  line-height: 1.6;
 }
 
 .fm-features-list {
@@ -2224,8 +2224,8 @@ input[type='number']::-webkit-inner-spin-button {
 .fm-pricing-plan {
   display: grid;
   align-content: start;
-  gap: 18px;
-  padding: 22px 24px;
+  gap: 14px;
+  padding: 18px 20px;
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--main-background);
@@ -2241,39 +2241,32 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .fm-pricing-plan__header {
-  gap: 12px;
+  gap: 9px;
 }
 
 .fm-pricing-plan__copy {
-  gap: 10px;
+  gap: 7px;
 }
 
-.fm-pricing-badge-row {
+.fm-pricing-label-row {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
 }
 
-.fm-pricing-badge {
-  width: fit-content;
-  padding: 5px 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--text);
+.fm-pricing-plan-label {
+  color: var(--accent);
   font-size: var(--type-size-meta);
   font-weight: 700;
+  line-height: 1.2;
 }
 
-.fm-pricing-badge--success {
-  border-color: var(--success-border);
-  background: var(--success-soft);
-  color: var(--success);
+.fm-pricing-plan-label--premium {
+  color: var(--premium);
 }
 
 .fm-pricing-price {
   color: var(--type-color-page-title);
-  font-size: clamp(32px, 4vw, 44px);
+  font-size: clamp(26px, 3.2vw, 34px);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.05em;
@@ -2289,15 +2282,16 @@ input[type='number']::-webkit-inner-spin-button {
 .fm-pricing-price-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .fm-pricing-price-option {
   display: grid;
-  gap: 6px;
+  grid-template-rows: auto auto auto;
+  gap: 4px;
   min-width: 0;
-  padding: 12px;
-  border-radius: 14px;
+  padding: 10px;
+  border-radius: 12px;
   background: var(--subtle-dark-background);
 }
 
@@ -2306,9 +2300,20 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .fm-pricing-price-option__label {
-  color: var(--text-muted);
+  color: var(--type-color-card-title);
   font-size: var(--type-size-meta);
   font-weight: 700;
+}
+
+.fm-pricing-price-option__value {
+  color: var(--accent);
+  font-size: var(--type-size-micro);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.fm-pricing-price-option__value--annual {
+  color: var(--premium);
 }
 
 .fm-pricing-cadence,
@@ -2320,7 +2325,7 @@ input[type='number']::-webkit-inner-spin-button {
 .fm-pricing-plan__title {
   margin: 0;
   color: var(--type-color-card-title);
-  font-size: clamp(20px, 2.5vw, 24px);
+  font-size: clamp(18px, 2vw, 22px);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -2330,12 +2335,12 @@ input[type='number']::-webkit-inner-spin-button {
   margin: 0;
   color: var(--type-color-card-body);
   font-size: var(--type-size-body);
-  line-height: 1.75;
+  line-height: 1.6;
 }
 
 .fm-pricing-list {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   margin: 0;
   padding-left: 0;
   list-style: none;
@@ -2347,7 +2352,7 @@ input[type='number']::-webkit-inner-spin-button {
   gap: 10px;
   color: var(--type-color-card-body);
   font-size: var(--type-size-body);
-  line-height: 1.65;
+  line-height: 1.5;
 }
 
 .fm-pricing-list__item--muted {
@@ -2413,7 +2418,7 @@ input[type='number']::-webkit-inner-spin-button {
 
   .fm-pricing-plan {
     scroll-snap-align: center;
-    padding: 20px;
+    padding: 16px;
   }
 
   .fm-pricing-price-pair {
@@ -2421,7 +2426,7 @@ input[type='number']::-webkit-inner-spin-button {
   }
 
   .fm-pricing-price-option {
-    padding: 10px;
+    padding: 9px;
   }
 
   .fm-pricing-faq-grid {
@@ -2484,7 +2489,7 @@ input[type='number']::-webkit-inner-spin-button {
   margin: 0;
   color: var(--type-color-card-body);
   font-size: var(--type-size-body);
-  line-height: 1.75;
+  line-height: 1.6;
 }
 
 .fm-articles-card__link {

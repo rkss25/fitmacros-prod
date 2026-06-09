@@ -35,14 +35,14 @@ export default function PricingScreen({ onNavigateToLogin = null, onNavigateToFe
             return (
               <article key={plan.badge || plan.headline} className={isPremium ? 'fm-pricing-plan fm-pricing-plan--premium' : 'fm-pricing-plan'}>
                 <div className="fm-pricing-plan__header">
-                  <div className="fm-pricing-badge-row">
-                    <span className="fm-pricing-badge">{plan.badge}</span>
-                    {isPremium ? <span className="fm-pricing-badge fm-pricing-badge--success">Most value</span> : null}
+                  <div className="fm-pricing-label-row">
+                    <span className={isPremium ? 'fm-pricing-plan-label fm-pricing-plan-label--premium' : 'fm-pricing-plan-label'}>{plan.badge}</span>
                   </div>
                   {isPremium ? (
                     <div className="fm-pricing-price-pair" aria-label="Premium monthly and annual prices">
                       <div className="fm-pricing-price-option">
                         <span className="fm-pricing-price-option__label">Monthly</span>
+                        <span className="fm-pricing-price-option__value">{plan.monthlyLabel}</span>
                         <span className="fm-pricing-price">
                           {plan.price}
                           <span className="fm-pricing-price__suffix">/mo</span>
@@ -50,6 +50,7 @@ export default function PricingScreen({ onNavigateToLogin = null, onNavigateToFe
                       </div>
                       <div className="fm-pricing-price-option fm-pricing-price-option--annual">
                         <span className="fm-pricing-price-option__label">Annual</span>
+                        <span className="fm-pricing-price-option__value fm-pricing-price-option__value--annual">{plan.annualLabel}</span>
                         <span className="fm-pricing-price">
                           {plan.annualPrice}
                           <span className="fm-pricing-price__suffix">/yr</span>
