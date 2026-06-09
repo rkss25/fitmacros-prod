@@ -1,3 +1,11 @@
+# PREMIUM-05 — Premium screen and upgrade prompt consistency
+
+- Updated the authenticated Premium screen to use calm customer-facing copy while preserving the existing checkout and subscription-management function boundaries.
+- Removed sandbox, webhook, and implementation-source wording from the Premium page so billing internals do not appear in the product UI.
+- Aligned the Premium page and upgrade modal with the current fitmacros design language by keeping shared cards, buttons, overlays, spacing tokens, shadows, and responsive patterns while using the existing premium color token for the Premium accent.
+- Added focused Premium screen tests to guard the customer-facing copy and prevent implementation wording from returning.
+- Scope was limited to Premium screen/prompt copy, tokenized styling, validation, tests, docs, and changelog; no package dependency versions, package-lock, Firebase rules/data contract, Stripe product/price IDs, billing product rules, analytics semantics, ads behavior, simulator math, macro calculations, food logging, Quick Log, Meals/templates business behavior, onboarding, profile baseline behavior, PWA/service-worker behavior, top nav, bottom nav, or toast visual design was changed.
+
 # M-PWA-10C — Final PWA documentation consolidation and stale-doc cleanup
 
 - Consolidated mobile/PWA implementation guidance into `docs/dev-rule/pwa-installability-and-offline-shell.md` as the single current source of truth for installability, offline fallback, update handling, toast ownership, mobile shell behavior, validation, manual QA, and lightweight future enhancements.

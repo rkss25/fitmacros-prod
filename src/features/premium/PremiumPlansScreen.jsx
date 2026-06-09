@@ -20,9 +20,10 @@ import styles from './PremiumPlansScreen.module.css';
 const PREMIUM_BENEFITS = [
   'Ad-free tracking',
   'Full history access',
-  'Premium insights',
+  'Charts and advanced insights',
   'Unlimited saved meals',
   'Recurring auto-log',
+  'Simulator and PDF exports',
 ];
 
 const FREE_BENEFITS = [
@@ -47,7 +48,7 @@ export default function PremiumPlansScreen() {
 
   async function handleStartCheckout() {
     setActionBusy(true);
-    showFeedbackLoader('Opening Stripe checkout...');
+    showFeedbackLoader('Opening checkout...');
 
     const result = await (stripeBillingApi.createPremiumCheckoutSession?.() ?? Promise.resolve({ url: '', error: 'Premium checkout is not ready yet.' }));
 
@@ -104,14 +105,18 @@ export default function PremiumPlansScreen() {
               </div>
 
               <div className={styles.bannerCopy}>
-                <div className={styles.bannerTitle}>
-                  {isPremium ? 'Premium active' : 'Go Premium'}
+                <div className={styles.bannerMetaRow}>
+                  <span className={styles.bannerEyebrow}>Premium</span>
+                  <span className={styles.planPill}>{isPremium ? 'Active' : 'Optional upgrade'}</span>
                 </div>
-                <div className={styles.bannerBody}>
+                <h1 className={styles.bannerTitle}>
+                  {isPremium ? 'Your Premium plan is active' : 'Unlock deeper planning when you need it'}
+                </h1>
+                <p className={styles.bannerBody}>
                   {isPremium
-                    ? 'Your Stripe subscription is connected. Manage billing any time from the customer portal.'
-                    : 'Upgrade with Stripe to unlock recurring auto-log, unlimited templates, full history, and a cleaner premium experience.'}
-                </div>
+                    ? 'You have access to automation, deeper insights, exports, and a cleaner tracking experience.'
+                    : 'Free tracking stays available. Premium adds automation, full history, advanced insights, and planning tools.'}
+                </p>
               </div>
             </div>
           </Card>
@@ -120,21 +125,21 @@ export default function PremiumPlansScreen() {
             <SectionHeaderBlock
               eyebrow="Plans"
               title="Choose your access"
-              description="Stripe is now wired as the source of truth for Premium. Start with the live monthly sandbox plan you created."
+              description="Start monthly now, or keep using the free core tracker until Premium is useful for your routine."
             />
 
             <div className={styles.pricingGrid}>
               <PlanCard
                 title="Monthly"
                 price="$5.99"
-                detail="Billed monthly through Stripe"
-                badge="Live now"
+                detail="Flexible monthly access"
+                badge="Available now"
                 highlighted
               />
               <PlanCard
                 title="Annual"
                 price="Soon"
-                detail="We can add a discounted yearly Stripe price next."
+                detail="A yearly option can be added later."
               />
             </div>
           </div>
@@ -143,7 +148,7 @@ export default function PremiumPlansScreen() {
             <SectionHeaderBlock
               eyebrow="Benefits"
               title="What Premium unlocks"
-              description="Core free features stay available, while Premium removes friction and opens deeper access."
+              description="Premium keeps the same fitmacros experience, then removes limits and adds deeper planning tools."
             />
 
             <Card padding="14px" className={styles.benefitsCard}>
@@ -157,7 +162,7 @@ export default function PremiumPlansScreen() {
 
               <div className={styles.divider} />
 
-              <div className={styles.freeTitle}>+ all the benefits from free</div>
+              <div className={styles.freeTitle}>Includes the free core tracker</div>
 
               <div className={styles.list}>
                 {FREE_BENEFITS.map((label) => (
@@ -175,12 +180,12 @@ export default function PremiumPlansScreen() {
             <Card padding="14px" className={styles.fixedTrialCard}>
               <div className={styles.fixedTrialTop}>
                 <div className={styles.fixedTrialTitle}>
-                  {isPremium ? 'Manage your Stripe subscription' : 'Start Premium with Stripe'}
+                  {isPremium ? 'Manage Premium' : 'Ready when you are'}
                 </div>
                 <div className={styles.fixedTrialBody}>
                   {isPremium
-                    ? 'Open the Stripe customer portal to update payment details or cancel at the end of your billing period.'
-                    : 'You created a $5.99 monthly Stripe sandbox price. This button now opens the real Stripe checkout flow instead of a placeholder.'}
+                    ? 'Update billing details or manage your subscription from the secure customer portal.'
+                    : 'Checkout opens outside fitmacros so you can review everything before subscribing.'}
                 </div>
               </div>
 
@@ -199,7 +204,7 @@ export default function PremiumPlansScreen() {
                   ) : (
                     <>
                       <appIcons.premium.externalLink size={15} strokeWidth={2.2} />
-                      <span>Continue to Stripe checkout</span>
+                      <span>Continue to checkout</span>
                     </>
                   )}
                 </Button>
@@ -207,8 +212,8 @@ export default function PremiumPlansScreen() {
 
               <div className={styles.billingNote}>
                 {isPremium
-                  ? 'Stripe remains the billing source of truth. Any subscription change syncs back into Firestore through the webhook layer.'
-                  : 'Sandbox payments use Stripe test mode. After checkout, the webhook sync will activate Premium in Firestore and the app will refresh on the next billing snapshot.'}
+                  ? 'Any changes are handled securely by the billing portal and reflected back in fitmacros.'
+                  : 'After checkout, Premium unlocks when billing confirms your plan.'}
               </div>
             </Card>
           </div>

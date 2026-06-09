@@ -12,10 +12,10 @@
 .bannerCard {
   display: grid;
   gap: var(--space-3);
+  border-color: color-mix(in srgb, var(--premium) 24%, var(--border-strong) 76%);
   background:
-    linear-gradient(180deg, color-mix(in srgb, #f5d67a 14%, var(--main-background)) 0%, color-mix(in srgb, #fff4d2 10%, var(--main-background)) 100%);
-  border-color: color-mix(in srgb, #c99217 24%, var(--border-strong) 76%);
-  box-shadow: 0 10px 22px rgba(201, 146, 23, 0.08);
+    linear-gradient(180deg, color-mix(in srgb, var(--premium) 10%, var(--main-background)) 0%, var(--main-background) 100%);
+  box-shadow: var(--shadow-md);
 }
 
 .bannerTopRow {
@@ -27,28 +27,65 @@
 .bannerIconWrap {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #fff4c7 0%, #f1d06b 48%, #cf9614 100%);
-  color: #5a3900;
+  background: color-mix(in srgb, var(--premium) 18%, var(--main-background) 82%);
+  color: var(--premium);
+  border: 1px solid color-mix(in srgb, var(--premium) 24%, var(--divider));
   flex-shrink: 0;
 }
 
 .bannerCopy {
   display: grid;
-  gap: 2px;
+  gap: 5px;
   min-width: 0;
+}
+
+.bannerMetaRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.bannerEyebrow {
+  color: var(--premium);
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.planPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 20px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--subtle-dark-background);
+  color: var(--text-muted);
+  border: 1px solid var(--divider);
+  font-size: var(--type-size-micro);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
 }
 
 .sectionTitle,
 .bannerTitle,
 .planTitle {
+  color: var(--text-primary);
   font-size: var(--type-size-body);
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-semibold);
-  color: var(--text);
+}
+
+.bannerTitle {
+  margin: 0;
+  letter-spacing: -0.01em;
 }
 
 .bannerBody,
@@ -66,6 +103,10 @@
   color: var(--text-muted);
 }
 
+.bannerBody {
+  margin: 0;
+}
+
 .pricingGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -76,12 +117,13 @@
   display: grid;
   gap: 8px;
   min-width: 0;
+  background: var(--main-background);
 }
 
 .planCardHighlighted {
-  border-color: color-mix(in srgb, var(--premium) 40%, var(--border-strong) 60%);
+  border-color: color-mix(in srgb, var(--premium) 34%, var(--border-strong) 66%);
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--premium) 10%, var(--main-background)) 0%, var(--main-background) 100%);
+    linear-gradient(180deg, color-mix(in srgb, var(--premium) 8%, var(--main-background)) 0%, var(--main-background) 100%);
 }
 
 .planTopRow {
@@ -102,8 +144,9 @@
   letter-spacing: 0.02em;
   padding: 3px 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--premium) 18%, var(--main-background) 82%);
-  color: var(--text);
+  background: color-mix(in srgb, var(--premium) 16%, var(--main-background) 84%);
+  color: var(--premium);
+  border: 1px solid color-mix(in srgb, var(--premium) 20%, var(--divider));
 }
 
 .planPrice {
@@ -111,7 +154,7 @@
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-bold);
   letter-spacing: -0.03em;
-  color: var(--text);
+  color: var(--text-primary);
 }
 
 .benefitsCard {
@@ -144,12 +187,12 @@
 }
 
 .benefitIconWrapSubtle {
-  background: var(--main-background);
+  background: var(--subtle-dark-background);
   color: var(--text-muted);
 }
 
 .benefitLabel {
-  color: var(--text);
+  color: var(--text-primary);
 }
 
 .benefitLabelSubtle {
@@ -183,8 +226,9 @@
   width: 100%;
   display: grid;
   gap: 12px;
-  border-color: color-mix(in srgb, var(--premium) 26%, var(--border-strong) 74%);
-  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.16);
+  border-color: color-mix(in srgb, var(--premium) 24%, var(--border-strong) 76%);
+  background: color-mix(in srgb, var(--main-background) 94%, var(--system-background) 6%);
+  box-shadow: var(--shadow-floating);
 }
 
 .fixedTrialTop {
@@ -196,7 +240,7 @@
   font-size: var(--type-size-body);
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-semibold);
-  color: var(--text);
+  color: var(--text-primary);
 }
 
 .ctaRow {
@@ -212,4 +256,19 @@
 
 .contentBottomSpacer {
   height: 96px;
+}
+
+@media (max-width: 640px) {
+  .pricingGrid {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+
+  .bannerTopRow {
+    align-items: flex-start;
+  }
+
+  .fixedTrialWrap {
+    bottom: calc(var(--bottom-nav-total-height) + 10px);
+  }
 }

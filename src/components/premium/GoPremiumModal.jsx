@@ -8,8 +8,8 @@ import styles from './GoPremiumModal.module.css';
 
 export default function GoPremiumModal({
   open = false,
-  title = 'Premium Feature',
-  description = 'This feature is available for Premium users.',
+  title = 'Premium feature',
+  description = 'This feature is available with Premium.',
   onClose,
   onConfirm,
 }) {
@@ -45,7 +45,7 @@ export default function GoPremiumModal({
 
           <div className={styles.badge}>
             <appIcons.premium.crown size={14} strokeWidth={2.2} />
-            <span>Premium Feature</span>
+            <span>Premium</span>
           </div>
 
           <div className={styles.content}>

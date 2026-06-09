@@ -4,7 +4,7 @@ Status date: 2026-06-09
 
 ## Source of truth
 
-This document reflects the current uploaded repo after the approved PREMIUM-02, PREMIUM-03, and PREMIUM-04 hardening slices. The repo remains the source of truth for implementation details.
+This document reflects the current uploaded repo after the approved PREMIUM-02, PREMIUM-03, PREMIUM-04, and PREMIUM-05 hardening slices. The repo remains the source of truth for implementation details.
 
 ## Implemented in PREMIUM-02 / PREMIUM-03
 
@@ -27,6 +27,14 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 - Kept Insights highlights visible for free users as the basic/free Insights surface.
 - Added focused tests for PDF export gating and Insights premium section gating.
 
+## Implemented in PREMIUM-05
+
+- Updated `src/features/premium/PremiumPlansScreen.jsx` so the Premium page uses calm customer-facing copy instead of Stripe sandbox, webhook, or implementation-source wording.
+- Kept the existing checkout and customer-portal function boundaries unchanged; only the user-facing labels and explanatory text were refined.
+- Updated `src/features/premium/PremiumPlansScreen.module.css` so Premium can retain a distinct accent while using fitmacros shared tokens, cards, buttons, spacing, shadows, and responsive behavior.
+- Updated `src/components/premium/GoPremiumModal.jsx` and `GoPremiumModal.module.css` so upgrade prompts use the premium token instead of warning/orange styling and continue to use the shared `DialogOverlay`, `Card`, and `Button` primitives.
+- Added focused Premium screen tests to guard customer-facing copy and prevent sandbox/webhook implementation wording from returning.
+
 ## Current premium architecture map
 
 - Feature definitions and upgrade copy live in `src/domain/features.js`.
@@ -44,7 +52,6 @@ This document reflects the current uploaded repo after the approved PREMIUM-02, 
 These were verified but intentionally not changed in these small slices:
 
 - Billing return state for `?stripe=checkout-cancelled` is still not handled.
-- Premium screen copy still contains Stripe/sandbox implementation wording.
 - Backend entitlement constants still need coverage alignment with the frontend feature catalog.
 - Mutation-level premium guards for history adjustments and template writes still need a separate, careful phase.
 - Ads/ad-free readiness behavior was not changed.

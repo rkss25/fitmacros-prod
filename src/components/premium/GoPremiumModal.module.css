@@ -11,7 +11,7 @@
 }
 
 .panelWrap {
-  padding: 18px 14px;
+  padding: 18px 14px max(18px, env(safe-area-inset-bottom, 0px));
 }
 
 .card {
@@ -19,12 +19,13 @@
   display: grid;
   gap: 14px;
   position: relative;
-  border-color: color-mix(in srgb, var(--warning) 28%, var(--border));
+  border-color: color-mix(in srgb, var(--premium) 26%, var(--border));
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--warning) 10%, var(--main-background)) 0%,
+    color-mix(in srgb, var(--premium) 9%, var(--main-background)) 0%,
     var(--main-background) 100%
   );
+  box-shadow: var(--shadow-floating);
 }
 
 .closeButton {
@@ -51,9 +52,9 @@
   min-height: 28px;
   padding: 0 10px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--warning) 16%, transparent);
-  color: var(--orange);
-  border: 1px solid color-mix(in srgb, var(--warning) 24%, transparent);
+  background: color-mix(in srgb, var(--premium) 14%, var(--main-background) 86%);
+  color: var(--premium);
+  border: 1px solid color-mix(in srgb, var(--premium) 22%, var(--divider));
   font-size: var(--type-size-caption);
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-semibold);
@@ -63,13 +64,14 @@
 .content {
   display: grid;
   gap: 8px;
+  padding-right: 34px;
 }
 
 .title {
   font-size: var(--type-size-title-sm);
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-semibold);
-  color: var(--text);
+  color: var(--text-primary);
 }
 
 .description {
@@ -84,4 +86,11 @@
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+@media (max-width: 420px) {
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
 }
