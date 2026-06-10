@@ -26,6 +26,17 @@
   box-sizing: border-box;
 }
 
+
+.fm-text-entry-control--onboarding {
+  min-height: var(--onboarding-input-height, 62px);
+  height: var(--onboarding-input-height, 62px);
+  font-size: var(--app-type-onboarding-input-size);
+  line-height: var(--app-type-onboarding-input-line-height);
+  font-weight: var(--app-type-onboarding-input-weight);
+  letter-spacing: var(--app-type-onboarding-input-letter-spacing);
+  text-align: center;
+}
+
 .fm-text-entry-control:focus,
 .fm-text-entry-control:focus-visible,
 .fm-select-control:focus,

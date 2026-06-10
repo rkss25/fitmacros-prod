@@ -9,6 +9,16 @@ import {
 import mealComposerStyles from './MealComposerForm.module.css';
 import { getControlA11yProps, joinClassNames } from './sharedInputA11y';
 
+const CONTROL_VARIANT_CLASS_NAMES = {
+  default: '',
+  onboarding: 'fm-text-entry-control--onboarding',
+};
+
+function getControlVariantClassName(variant) {
+  return CONTROL_VARIANT_CLASS_NAMES[variant] || CONTROL_VARIANT_CLASS_NAMES.default;
+}
+
+
 export function SharedFieldBlock({
   label,
   htmlFor,
@@ -39,6 +49,7 @@ export function SharedFieldBlock({
 export function TextEntryControl({
   className = '',
   controlClassName = '',
+  variant = 'default',
   limitKey = '',
   onChange,
   onValueChange,
@@ -74,7 +85,7 @@ export function TextEntryControl({
         errorId,
         invalid,
       })}
-      className={joinClassNames(sharedTextEntryControlClassName, controlClassName, className)}
+      className={joinClassNames(sharedTextEntryControlClassName, getControlVariantClassName(variant), controlClassName, className)}
     />
   );
 }
@@ -82,6 +93,7 @@ export function TextEntryControl({
 export function NumberEntryControl({
   className = '',
   controlClassName = '',
+  variant = 'default',
   limitKey,
   integer = false,
   value,
@@ -124,7 +136,7 @@ export function NumberEntryControl({
         errorId,
         invalid,
       })}
-      className={joinClassNames(sharedTextEntryControlClassName, controlClassName, className)}
+      className={joinClassNames(sharedTextEntryControlClassName, getControlVariantClassName(variant), controlClassName, className)}
     />
   );
 }

@@ -20,6 +20,7 @@ export default function NameStep({ name, setName }) {
           onValueChange={setName}
           placeholder="Your name"
           autoFocus
+          variant="onboarding"
           className={styles.nameInput}
         />
       </div>

@@ -429,7 +429,7 @@
   --app-type-onboarding-control-size: var(--type-size-13);
   --app-type-onboarding-control-weight: var(--font-weight-extrabold);
   --app-type-onboarding-control-line-height: 1;
-  --app-type-onboarding-input-size: 26px;
+  --app-type-onboarding-input-size: clamp(30px, 8vw, 34px);
   --app-type-onboarding-input-weight: var(--font-weight-extrabold);
   --app-type-onboarding-input-line-height: 1;
   --app-type-onboarding-input-letter-spacing: -0.04em;

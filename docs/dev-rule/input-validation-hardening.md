@@ -16,6 +16,13 @@ Older prompts and reports are reference only and must not override the current c
 - Specialized input-like controls now share the same accessibility contract through `src/components/ui/sharedInputA11y.js` without changing their visual design.
 - Meal composer, History adjustment composer, Profile edit composer, Profile common controls, Projection profile/target fields, public forms, custom range date wrappers, recurring template date wrappers, and onboarding name input now use the shared input primitives where they are normal form fields.
 
+## INPUT-11 onboarding input variant
+
+- Onboarding now uses an explicit `variant="onboarding"` on the shared text entry control for the name step.
+- The variant keeps onboarding inside the shared input architecture while allowing the larger onboarding input typography needed by the oversized rounded field shell.
+- Do not replace onboarding normal text/number fields with local raw inputs for typography changes. Add or reuse a shared input variant instead.
+- The variant is visual-size only; it does not change validation rules, limit keys, mobile keyboard behavior, or onboarding flow logic.
+
 ## Architecture notes
 
 - Numeric field limits remain centralized in `src/domain/inputLimits.js` and applied through `src/lib/forms/inputBounds.js`.

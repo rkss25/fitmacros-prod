@@ -1,3 +1,17 @@
+## INPUT-11 — Onboarding input size variant
+**Date:** 2026-06-10
+**Type:** shared UI / onboarding input polish
+
+### Changed
+- Added an explicit `onboarding` variant to shared text/number entry controls so onboarding can use larger input typography without creating a screen-specific input implementation.
+- Applied the onboarding variant to the onboarding name field and increased the onboarding input font token to better match the large rounded input shell.
+- Added targeted coverage to ensure the onboarding variant stays on the shared input primitive instead of drifting into a local raw input.
+
+### Scope
+- Shared input variant and onboarding name input typography only.
+- No onboarding flow order, validation rules, profile display formatting, business logic, Firebase rules/data contract, billing, ads, analytics, PWA/service-worker, nav, or toast behavior changed.
+
+
 ## INPUT-10 — Final shared input contract polish
 **Date:** 2026-06-10
 **Type:** shared UI / accessibility / mobile input contract

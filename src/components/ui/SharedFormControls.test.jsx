@@ -34,6 +34,14 @@ describe('SharedFormControls', () => {
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ target: expect.objectContaining({ value: 'x'.repeat(100) }) }));
   });
 
+  it('supports the onboarding-sized text input variant without changing shared defaults', () => {
+    render(<TextEntryControl id="onboarding-name" value="rkss25" variant="onboarding" />);
+
+    const input = screen.getByRole('textbox');
+    expect(input).toHaveClass('fm-text-entry-control');
+    expect(input).toHaveClass('fm-text-entry-control--onboarding');
+  });
+
   it('applies numeric bounds and mobile keyboard intent', () => {
     const onChange = vi.fn();
     render(<NumberEntryControl id="calories" value="" limitKey="mealCalories" onChange={onChange} />);
