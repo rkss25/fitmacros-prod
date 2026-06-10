@@ -54,3 +54,10 @@ Older prompts and reports are reference only and must not override the current c
 - Profile display-value formatting and read-only field construction only.
 - No CSS, visual redesign, input behavior, validation limits, domain math, onboarding flow order, Firebase rules/data contract, billing, ads, analytics, PWA/service-worker, nav, or toast behavior changed.
 
+
+## AUTH-01 account switching note
+
+- The INPUT-11 onboarding input variant remains present and should not be removed during auth or publishing fixes.
+- Google sign-in now asks Google for account selection through the shared provider custom parameter (`prompt: select_account`).
+- Logout clears pending Google redirect handoff state before and after Firebase sign-out, then resets local auth/bootstrap state so installed PWA sessions do not keep stale app-side account state.
+- This is an auth hardening change only; it does not change shared input styling, onboarding input typography, validation limits, PWA/service-worker behavior, or visual design.

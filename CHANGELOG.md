@@ -1,3 +1,19 @@
+## AUTH-01 — Google account picker and logout session cleanup
+**Date:** 2026-06-10
+**Type:** authentication / PWA account switching hardening
+
+### Changed
+- Configured the shared Google auth provider with `prompt: select_account` so a user who signs out can choose a different Google account instead of being silently returned to the previous Google session.
+- Cleared pending Google redirect handoff state before and after Firebase sign-out to prevent stale PWA redirect state from being reprocessed after logout.
+- Explicitly reset auth store user/bootstrap state after successful logout so the local app shell does not keep the previous account in memory while Firebase auth state settles.
+- Preserved the approved onboarding input variant from INPUT-11.
+- Added targeted auth helper coverage for account-picker configuration, popup/redirect provider usage, and logout redirect cleanup.
+
+### Scope
+- Google sign-in and logout session cleanup only.
+- No visual design, onboarding flow, shared input variant, package dependency versions, Firebase rules/data contract, billing, ads, analytics event semantics, PWA/service-worker, nav, or toast behavior changed.
+
+
 ## INPUT-11 — Onboarding input size variant
 **Date:** 2026-06-10
 **Type:** shared UI / onboarding input polish

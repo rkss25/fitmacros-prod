@@ -388,6 +388,9 @@ export const useAuthStore = create((set, get) => ({
       safeSetStoreState(
         set,
         {
+          user: null,
+          authLoading: false,
+          authReady: true,
           authError: '',
           googleLoginInProgress: false,
           authLoginHandoffActive: false,

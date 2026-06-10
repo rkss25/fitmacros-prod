@@ -16,6 +16,11 @@ import {
 } from './googleAuthFlow';
 
 const provider = new GoogleAuthProvider();
+
+provider.setCustomParameters({
+  prompt: 'select_account',
+});
+
 const AUTH_STATE_READY_TIMEOUT_MS = 4000;
 
 function waitForMilliseconds(durationMs) {
@@ -130,8 +135,14 @@ export function observeAuthState(callback) {
   return onAuthStateChanged(auth, callback);
 }
 
-export function signOutUser() {
-  return signOut(auth);
+export async function signOutUser() {
+  clearPendingGoogleRedirect();
+
+  try {
+    await signOut(auth);
+  } finally {
+    clearPendingGoogleRedirect();
+  }
 }
 
 // FILE: /src/lib/firebase/auth.js
