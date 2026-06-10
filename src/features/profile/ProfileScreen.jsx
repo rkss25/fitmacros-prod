@@ -48,9 +48,7 @@ import {
   hasMacroChanges,
 } from './lib/profileForm';
 import { inferGoalFromWeights } from './onboarding/utils';
-import { formatActivityLevelLabel } from '../../lib/utils/text';
-import { formatValueWithUnit } from '../../lib/utils/format';
-import { formatDisplayDate } from '../../lib/utils/date';
+import { buildProfileDisplayModel } from './lib/profileDisplay';
 import { optimizeProfileImage } from '../../lib/images/optimizeProfileImage';
 import {
   deleteProfilePhoto,
@@ -644,189 +642,26 @@ export default function ProfileScreen({ mode = 'update' }) {
     });
   }
 
-  const currentWeightValue =
-    infoForm.currentWeightKg ||
-    savedProfile.currentWeightKg ||
-    savedProfile.weightKg ||
-    '';
-  const targetWeightValue =
-    infoForm.targetWeightKg ||
-    savedProfile.targetWeightKg ||
-    savedProfile.goalWeightKg ||
-    savedProfile.targetKg ||
-    '';
+  const profileDisplay = useMemo(
+    () =>
+      buildProfileDisplayModel({
+        infoForm,
+        savedProfile,
+        macroForm,
+        derived,
+        onboardingRecord,
+      }),
+    [infoForm, savedProfile, macroForm, derived, onboardingRecord]
+  );
 
-  const displayName = String(
-    savedProfile?.preferredName ||
-      savedProfile?.displayName ||
-      savedProfile?.name ||
-      ''
-  ).trim();
-
-  const goalLabel = getProfileGoalDisplayLabel(infoForm.goal);
-  const currentWeightLabel = currentWeightValue ? formatValueWithUnit(currentWeightValue, 'kg') : '—';
-  const targetWeightLabel = targetWeightValue ? formatValueWithUnit(targetWeightValue, 'kg') : '—';
-  const heightLabel = infoForm.heightCm ? formatValueWithUnit(infoForm.heightCm, 'cm') : '—';
-  const goalSummary = `${goalLabel} · ${currentWeightLabel} → ${targetWeightLabel}`;
-
-  const miniStats = [
-    {
-      key: 'tdee',
-      label: 'TDEE',
-      value: derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : '—',
-    },
-    {
-      key: 'weight',
-      label: 'Weight',
-      value: currentWeightLabel,
-    },
-    {
-      key: 'age',
-      label: 'Age',
-      value: derived.age ? `${derived.age}` : '—',
-    },
-  ];
-
-  const profileFields = [
-    {
-      key: 'name',
-      label: 'Name',
-      value: displayName || '—',
-    },
-    {
-      key: 'birthDate',
-      label: 'Birth Date',
-      value: infoForm.dateOfBirth ? formatDisplayDate(infoForm.dateOfBirth) : '—',
-    },
-    {
-      key: 'sex',
-      label: 'Gender',
-      value: formatGenderLabel(infoForm.sex),
-    },
-    {
-      key: 'height',
-      label: 'Height',
-      value: heightLabel,
-    },
-    {
-      key: 'weight',
-      label: 'Weight',
-      value: currentWeightLabel,
-    },
-    {
-      key: 'activity',
-      label: 'Activity',
-      value: formatActivityLevelLabel(infoForm.activityLevel) || '—',
-    },
-    {
-      key: 'bmr',
-      label: 'BMR',
-      value: derived.bmr ? formatValueWithUnit(derived.bmr, 'kcal') : '—',
-    },
-    {
-      key: 'tdee',
-      label: 'TDEE',
-      value: derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : '—',
-    },
-  ];
-
-  const targetFields = [
-    {
-      key: 'currentWeight',
-      label: 'Current Weight',
-      value: currentWeightLabel,
-    },
-    {
-      key: 'targetWeight',
-      label: 'Target Weight',
-      value: targetWeightLabel,
-    },
-    {
-      key: 'goal',
-      label: 'Goal',
-      value: goalLabel,
-    },
-    {
-      key: 'tdee',
-      label: 'TDEE',
-      value: derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : '—',
-    },
-    {
-      key: 'kcal',
-      label: 'Calories',
-      value: macroForm.kcal ? formatValueWithUnit(macroForm.kcal, 'kcal') : '—',
-    },
-    {
-      key: 'protein',
-      label: 'Protein',
-      value: macroForm.proteinG ? formatValueWithUnit(macroForm.proteinG, 'g') : '—',
-    },
-    {
-      key: 'carbs',
-      label: 'Carbs',
-      value: macroForm.carbsG ? formatValueWithUnit(macroForm.carbsG, 'g') : '—',
-    },
-    {
-      key: 'fat',
-      label: 'Fat',
-      value: macroForm.fatG ? formatValueWithUnit(macroForm.fatG, 'g') : '—',
-    },
-  ];
-
-  const onboardingBaselineFields = onboardingRecord
-    ? [
-        {
-          key: 'currentWeight',
-          label: 'Current Weight',
-          value: formatValueWithUnit(onboardingRecord.currentWeightKg, 'kg'),
-        },
-        {
-          key: 'targetWeight',
-          label: 'Target Weight',
-          value: formatValueWithUnit(onboardingRecord.targetWeightKg, 'kg'),
-        },
-        {
-          key: 'goal',
-          label: 'Goal',
-          value: getProfileGoalDisplayLabel(onboardingRecord.goal),
-        },
-        {
-          key: 'activity',
-          label: 'Activity',
-          value: formatActivityLevelLabel(onboardingRecord.activityLevel),
-        },
-        {
-          key: 'bmr',
-          label: 'BMR',
-          value: formatValueWithUnit(onboardingRecord.bmr, 'kcal'),
-        },
-        {
-          key: 'tdee',
-          label: 'TDEE',
-          value: formatValueWithUnit(onboardingRecord.tdee, 'kcal'),
-        },
-        {
-          key: 'kcal',
-          label: 'Calories',
-          value: formatValueWithUnit(onboardingRecord.kcal, 'kcal'),
-        },
-        {
-          key: 'protein',
-          label: 'Protein',
-          value: formatValueWithUnit(onboardingRecord.proteinG, 'g'),
-        },
-        {
-          key: 'carbs',
-          label: 'Carbs',
-          value: formatValueWithUnit(onboardingRecord.carbsG, 'g'),
-        },
-        {
-          key: 'fat',
-          label: 'Fat',
-          value: formatValueWithUnit(onboardingRecord.fatG, 'g'),
-        },
-      ]
-    : [];
+  const {
+    displayName,
+    goalSummary,
+    miniStats,
+    profileFields,
+    targetFields,
+    onboardingBaselineFields,
+  } = profileDisplay;
 
   const onboardingActions = (
     <ProfileOnboardingActions
@@ -1014,22 +849,4 @@ async function saveProfilePhotoReference({
       displayUrl: embeddedPhoto,
     };
   }
-}
-
-function getProfileGoalDisplayLabel(value = '') {
-  const normalized = String(value || '').trim().toLowerCase();
-  if (normalized === 'cut' || normalized === 'lose') {
-    return 'Lose Weight';
-  }
-  if (normalized === 'gain' || normalized === 'bulk') {
-    return 'Gain Weight';
-  }
-  return 'Maintain Weight';
-}
-
-function formatGenderLabel(value = '') {
-  const normalized = String(value || '').trim().toLowerCase();
-  if (normalized === 'male') return 'Male';
-  if (normalized === 'female') return 'Female';
-  return '—';
 }

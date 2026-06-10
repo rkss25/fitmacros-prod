@@ -31,3 +31,19 @@ Older prompts and reports are reference only and must not override the current c
 - Do not collapse specialized controls into `SharedFormControls` unless their behavior is truly the same as a standard text/number/select/textarea/read-only/checkbox/file field. Keep unique visual controls specialized, but route their labels, helper/error IDs, invalid state, and mobile input intent through the shared contract.
 - Simulator/projection math was not changed; only the repeated field primitives around projection inputs were standardized.
 - Future input changes should add validation intent through `limitKey` and should not infer domain meaning from DOM `id` or `name`.
+
+## PROFILE-DISPLAY-01 — Profile display-value standardization
+**Date:** 2026-06-10
+**Type:** profile display architecture / formatting consistency
+
+### Changed
+- Added `src/features/profile/lib/profileDisplay.js` as the single formatter/model layer for Profile read-only display values.
+- Centralized Profile display name, Birth Date, Gender, Height, Weight, Activity, BMR, TDEE, Target, macro, mini-stat, and onboarding baseline field construction.
+- Aligned Profile Birth Date display with the shared date-field display format (`dd-Mmm-yyyy`) without changing the visual layout.
+- Preserved the existing Profile visual shell (`SummaryFieldSection`, `SummaryFieldCard`, `ProfileOverviewPanel`, and `ProfileOnboardingBaselineCard`).
+- Added targeted tests for the Profile display model so date/unit/empty-value/goal/gender/activity formatting does not drift back into screen-local logic.
+
+### Scope
+- Profile display-value formatting and read-only field construction only.
+- No CSS, visual redesign, input behavior, validation limits, domain math, onboarding flow order, Firebase rules/data contract, billing, ads, analytics, PWA/service-worker, nav, or toast behavior changed.
+
