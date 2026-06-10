@@ -22,8 +22,11 @@ const NETWORK_ONLY_HOSTS = [
   'www.googleapis.com',
   'www.google-analytics.com',
   'www.googletagmanager.com',
-  'api.stripe.com',
-  'js.stripe.com',
+  'api.paddle.com',
+  'sandbox-api.paddle.com',
+  'cdn.paddle.com',
+  'checkout.paddle.com',
+  'sandbox-checkout.paddle.com',
   'pagead2.googlesyndication.com',
   'googleads.g.doubleclick.net',
   'tpc.googlesyndication.com',
@@ -34,7 +37,7 @@ const NETWORK_ONLY_PATH_PREFIXES = [
   '/__/firebase',
   '/__/functions',
   '/__/analytics',
-  '/__/stripe',
+  '/__/paddle',
 ];
 
 function isNetworkOnlyRequest(url) {

@@ -8,7 +8,7 @@ const MAX_STRING_LENGTH = 1000;
 const MAX_STACK_LENGTH = 4000;
 const MAX_ARRAY_LENGTH = 25;
 const MAX_OBJECT_KEYS = 50;
-const SENSITIVE_FIELD_PATTERN = /(authorization|token|secret|password|cookie|set-cookie|rawbody|stripe_secret|webhook_secret)/i;
+const SENSITIVE_FIELD_PATTERN = /(authorization|token|secret|password|cookie|set-cookie|rawbody|provider_secret|webhook_secret)/i;
 
 function isPlainObject(value) {
   return Object.prototype.toString.call(value) === '[object Object]';
@@ -80,7 +80,7 @@ function sanitizeObservabilityRecord(record = {}) {
 function buildObservabilityConfig(env = process.env) {
   return {
     allowedOrigins: parseAllowedOrigins(
-      env.OBSERVABILITY_ALLOWED_ORIGINS || env.PADDLE_ALLOWED_ORIGINS || env.STRIPE_ALLOWED_ORIGINS || ''
+      env.OBSERVABILITY_ALLOWED_ORIGINS || env.PADDLE_ALLOWED_ORIGINS || ''
     ),
   };
 }

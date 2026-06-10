@@ -145,12 +145,12 @@ Network-only by design:
 - Firestore;
 - Firebase Realtime Database hosts;
 - Cloud Functions;
-- Stripe;
+- Paddle checkout/API hosts;
 - Google Analytics / GTM;
 - Ads;
 - Sentry;
 - Google account and Firebase auth helper domains;
-- `/__/auth`, `/__/firebase`, `/__/functions`, `/__/analytics`, and `/__/stripe` helper paths.
+- `/__/auth`, `/__/firebase`, `/__/functions`, `/__/analytics`, and `/__/paddle` helper paths.
 
 Never cache authenticated API responses or mutation payloads in the service worker.
 

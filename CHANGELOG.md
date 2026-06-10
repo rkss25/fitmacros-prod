@@ -1,9 +1,21 @@
+## BILLING-02 — Paddle-only billing cleanup
+**Date:** 2026-06-10
+**Type:** billing provider cleanup / legacy removal
+
+### Changed
+- Removed legacy card-processor checkout, portal, return-poller, webhook, dependency, CSP, and service-worker allowlist code paths so Paddle is the only active Premium billing provider.
+- Added provider-aware entitlement normalization so stale non-Paddle backend premium records no longer keep test users tagged as Premium.
+- Kept the existing Paddle sandbox checkout, customer portal, webhook, Premium screen, and entitlement document architecture.
+
+### Scope
+- Billing provider cleanup only. No visual redesign, onboarding input variant rollback, simulator math, food logging logic, ads placement logic, Firebase rules changes, nav redesign, or toast visual design changed.
+
 ## BILLING-01 — Paddle sandbox billing foundation
 **Date:** 2026-06-10
 **Type:** billing provider / sandbox subscription integration
 
 ### Changed
-- Added Paddle Billing as the active Premium checkout provider for the web/PWA flow while preserving the existing Stripe code paths for reference/fallback.
+- Added Paddle Billing as the active Premium checkout provider for the web/PWA flow.
 - Added frontend Paddle.js checkout support for the monthly and annual Premium prices using environment-driven client token and price IDs.
 - Added Firebase Functions support for creating Paddle customer profiles, opening Paddle Customer Portal sessions, and receiving verified Paddle webhooks.
 - Synced Paddle subscription lifecycle events into the existing premium entitlement document so Premium gates, ads gating, and billing store behavior continue to read from the same entitlement source.

@@ -53,3 +53,17 @@ Preserved intentionally:
 - `src/lib/firebase/privateContract.js` — used by Firestore rules tests.
 - `src/styles/screenTypography.js` — used by typography guardrails.
 - `src/app/routes.config.js` — used by app routing and SEO validation.
+
+## BILLING-02 — Paddle-only billing cleanup — 2026-06-10
+
+The following legacy billing files were removed after the billing provider decision moved fitmacros to Paddle-only web/PWA billing:
+
+- `src/lib/firebase/stripeBilling.js`
+- `src/lib/hooks/useStripeSuccessPoller.js`
+- `src/lib/hooks/useStripeSuccessPoller.test.jsx`
+
+Reason:
+
+- Stripe is no longer a viable live payment path for the current business setup.
+- Keeping old checkout, portal, return-poller, and webhook code made entitlement behavior ambiguous and allowed stale non-Paddle premium records to keep test users tagged as Premium.
+- Paddle now owns checkout, customer portal, webhooks, and active premium entitlement sync.

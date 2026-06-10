@@ -71,6 +71,7 @@ describe('billingStore', () => {
       active: true,
       plan: 'premium',
       status: 'active',
+      provider: 'paddle',
       entitlements: { unlimitedHistory: true, advancedInsights: true },
       updatedAt: syncedAt,
     });
@@ -101,6 +102,7 @@ describe('billingStore', () => {
     useBillingStore.getState().setSubscription({
       plan: 'premium',
       status: 'active',
+      provider: 'paddle',
       entitlements: { unlimitedHistory: true },
       source: 'backend',
       isVerified: true,

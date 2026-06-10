@@ -147,11 +147,11 @@ describe('analytics tracking', () => {
 
     analytics.trackEvent('checkout_started', {
       source: 'premium_screen',
-      destination: 'stripe_checkout',
+      destination: 'paddle_checkout',
     });
     analytics.trackEvent('checkout_started', {
       source: 'premium_screen',
-      destination: 'stripe_checkout',
+      destination: 'paddle_checkout',
     });
 
     expect(globalThis.window.gtag).toHaveBeenCalledTimes(2);

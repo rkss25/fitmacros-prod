@@ -30,6 +30,7 @@ describe('subscription domain', () => {
   it('builds a verified backend subscription from an active entitlement', () => {
     const result = buildBackendSubscription({
       active: true,
+      provider: 'paddle',
       updatedAt: '2026-03-11T00:00:00.000Z',
     });
 
@@ -43,6 +44,7 @@ describe('subscription domain', () => {
   it('preserves backend entitlements when supplied explicitly', () => {
     const result = buildBackendSubscription({
       plan: 'premium',
+      provider: 'paddle',
       entitlements: {
         advancedInsights: true,
         unlimitedHistory: true,
@@ -58,6 +60,29 @@ describe('subscription domain', () => {
     expect(result.entitlements.adFree).toBe(true);
   });
 
+
+  it('ignores stale non-Paddle backend premium entitlements', () => {
+    const result = buildBackendSubscription({
+      active: true,
+      plan: 'premium',
+      provider: 'legacy_provider',
+    });
+
+    expect(result.plan).toBe('free');
+    expect(result.status).toBe('free');
+    expect(result.isVerified).toBe(true);
+  });
+
+  it('ignores legacy backend entitlements that have no Paddle provider marker', () => {
+    const result = buildBackendSubscription({
+      active: true,
+      plan: 'premium',
+    });
+
+    expect(result.plan).toBe('free');
+    expect(result.status).toBe('free');
+  });
+
   it('builds an unverified client preview subscription', () => {
     const result = buildClientPreviewSubscription({
       plan: 'premium',
@@ -71,7 +96,7 @@ describe('subscription domain', () => {
 
   it('returns a premium plan presentation for verified premium subscriptions', () => {
     const presentation = getPlanPresentation(
-      buildBackendSubscription({ active: true })
+      buildBackendSubscription({ active: true, provider: 'paddle' })
     );
 
     expect(presentation.isPremium).toBe(true);

@@ -185,7 +185,7 @@ assert(await fileExists('public/offline.html'), 'Offline fallback must exist at 
 const swSource = await fs.readFile(path.join(publicDir, 'sw.js'), 'utf8');
 assert(swSource.includes('firestore.googleapis.com'), 'Service worker must keep Firestore network-only.');
 assert(swSource.includes('identitytoolkit.googleapis.com'), 'Service worker must keep Firebase auth network-only.');
-assert(swSource.includes('api.stripe.com'), 'Service worker must keep Stripe network-only.');
+assert(swSource.includes('api.paddle.com'), 'Service worker must keep Paddle API network-only.');
 assert(swSource.includes('offline.html'), 'Service worker must reference the offline fallback.');
 
 const offlineSource = await fs.readFile(path.join(publicDir, 'offline.html'), 'utf8');

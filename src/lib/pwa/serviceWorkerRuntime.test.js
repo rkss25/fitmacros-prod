@@ -8,7 +8,8 @@ describe('service worker runtime deployment safety', () => {
   it('keeps authenticated and external product endpoints network-only', () => {
     expect(swSource).toContain('firestore.googleapis.com');
     expect(swSource).toContain('identitytoolkit.googleapis.com');
-    expect(swSource).toContain('api.stripe.com');
+    expect(swSource).toContain('api.paddle.com');
+    expect(swSource).toContain('sandbox-api.paddle.com');
     expect(swSource).toContain('/__/auth');
     expect(swSource).toContain('.cloudfunctions.net');
   });

@@ -148,3 +148,16 @@ Removed after verified import/search cleanup:
 - `src/features/projection/components/ProjectionStickySummary.module.css`
 - `src/components/ui/analyticsSurfacePrimitives.js`
 - `src/lib/firebase/dailyLogs/dailyLogRepoCore.js`
+
+## BILLING-02 — Paddle-only billing cleanup — 2026-06-10
+
+Removed legacy card-processor client files after Paddle became the only active web/PWA billing provider:
+
+- `src/lib/firebase/stripeBilling.js`
+- `src/lib/hooks/useStripeSuccessPoller.js`
+- `src/lib/hooks/useStripeSuccessPoller.test.jsx`
+
+Search/verification notes:
+
+- Active source, functions, scripts, service worker, package manifests, and Vercel config no longer reference the removed provider.
+- Historical changelog/audit references may remain as history only and must not be treated as current implementation.

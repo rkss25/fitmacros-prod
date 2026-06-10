@@ -20,7 +20,7 @@ const ALLOWED_PRODUCTION_FILES = new Map([
   ['src/lib/firebase/programPhaseRepo.js', 'Approved migrated program phase write boundary.'],
   ['src/lib/firebase/sessionController.js', 'ARCH-02 Firebase session controller; owns client session readiness and lifecycle recovery.'],
   ['src/lib/firebase/sessionWarmupRepo.js', 'Compatibility wrapper over ARCH-02 session controller until later migrations remove old imports.'],
-  ['src/lib/firebase/stripeBilling.js', 'Approved Stripe Function token boundary.'],
+  ['src/lib/firebase/paddleBilling.js', 'Approved Paddle Function token boundary.'],
   ['src/lib/firebase/targetRepo.js', 'Approved migrated target write/read boundary.'],
   ['src/lib/firebase/templateRepo.js', 'Approved migrated template read/write boundary.'],
   ['src/lib/firebase/weightLogRepo.js', 'Approved migrated weight-log write/read boundary.'],

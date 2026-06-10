@@ -38,7 +38,7 @@ test('sanitizeObservabilityRecord redacts sensitive fields and keeps useful cont
       message: 'Checkout failed',
       authorization: 'Bearer secret-token',
       nested: {
-        stripe_secret_key: 'sk_test_123',
+        provider_secret_key: 'secret_123',
       },
     },
     context: {
@@ -49,7 +49,7 @@ test('sanitizeObservabilityRecord redacts sensitive fields and keeps useful cont
   });
 
   assert.equal(record.payload.authorization, '[redacted]');
-  assert.equal(record.payload.nested.stripe_secret_key, '[redacted]');
+  assert.equal(record.payload.nested.provider_secret_key, '[redacted]');
   assert.equal(record.context.area, 'billing');
   assert.equal(record.type, 'error');
 });

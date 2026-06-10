@@ -18,6 +18,7 @@ function normalizeOrigin(value) {
   }
 }
 
+
 function parseAllowedOrigins(value) {
   return Array.from(
     new Set(
@@ -65,98 +66,9 @@ function validateReturnOrigin(returnUrl, requestOrigin = '', allowedOrigins = []
   return normalizedReturnOrigin;
 }
 
-function isSubscriptionActive(status = '') {
-  return ['active', 'trialing', 'past_due'].includes(
-    String(status || '')
-      .trim()
-      .toLowerCase()
-  );
-}
-
-function buildCheckoutSessionParams({
-  customerId,
-  returnOrigin,
-  priceId,
-  uid,
-  billingInterval = 'monthly',
-  trialPeriodDays = 14,
-}) {
-  const normalizedTrialDays = Number.isFinite(Number(trialPeriodDays))
-    ? Math.max(Math.floor(Number(trialPeriodDays)), 0)
-    : 0;
-
-  return {
-    mode: 'subscription',
-    customer: customerId,
-    success_url: `${returnOrigin}?stripe=checkout-success`,
-    cancel_url: `${returnOrigin}?stripe=checkout-cancelled`,
-    line_items: [
-      {
-        price: priceId,
-        quantity: 1,
-      },
-    ],
-    allow_promotion_codes: true,
-    subscription_data: {
-      ...(normalizedTrialDays > 0 ? { trial_period_days: normalizedTrialDays } : {}),
-      metadata: {
-        firebaseUid: uid,
-        billingInterval,
-      },
-    },
-    metadata: {
-      firebaseUid: uid,
-      billingInterval,
-    },
-  };
-}
-
-function buildPortalSessionParams({
-  customerId,
-  returnOrigin,
-  portalConfigurationId,
-}) {
-  return {
-    customer: customerId,
-    return_url: returnOrigin,
-    configuration: portalConfigurationId || undefined,
-  };
-}
-
-function buildSubscriptionSyncPayload(subscription, premiumEntitlements, freeEntitlements) {
-  const active = isSubscriptionActive(subscription?.status);
-  const customerId = String(subscription?.customer || '').trim();
-  const subscriptionId = String(subscription?.id || '').trim();
-  const status = String(subscription?.status || (active ? 'active' : 'inactive'));
-
-  return {
-    entitlement: {
-      active,
-      plan: active ? 'premium' : 'free',
-      status,
-      source: 'stripe',
-      stripeCustomerId: customerId,
-      stripeSubscriptionId: subscriptionId,
-      cancelAtPeriodEnd: Boolean(subscription?.cancel_at_period_end),
-      entitlements: active ? premiumEntitlements : freeEntitlements,
-    },
-    subscriptionState: {
-      stripeCustomerId: customerId,
-      stripeSubscriptionId: subscriptionId,
-      status: String(subscription?.status || ''),
-      plan: active ? 'premium' : 'free',
-      cancelAtPeriodEnd: Boolean(subscription?.cancel_at_period_end),
-    },
-  };
-}
-
 module.exports = {
   normalizeOrigin,
   parseAllowedOrigins,
   isAllowedOrigin,
   validateReturnOrigin,
-  isSubscriptionActive,
-  buildCheckoutSessionParams,
-  buildPortalSessionParams,
-  buildSubscriptionSyncPayload,
 };

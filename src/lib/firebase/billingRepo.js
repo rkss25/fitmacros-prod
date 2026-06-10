@@ -24,6 +24,12 @@ function normalizeEntitlementSnapshot(snapshot) {
         ? data.entitlements
         : {},
     source: data.source || 'backend',
+    provider: data.provider || data.billingProvider || null,
+    billingProvider: data.billingProvider || data.provider || null,
+    paddleCustomerId: data.paddleCustomerId || null,
+    paddleSubscriptionId: data.paddleSubscriptionId || null,
+    paddlePriceId: data.paddlePriceId || null,
+    billingInterval: data.billingInterval || null,
     updatedAt: data.updatedAt || null,
     lastSyncedAt: data.lastSyncedAt || data.updatedAt || null,
   };

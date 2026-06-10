@@ -29,6 +29,12 @@ describe('billingRepo', () => {
         status: 'active',
         entitlements: { unlimitedHistory: true },
         source: 'backend',
+        provider: 'paddle',
+        billingProvider: 'paddle',
+        paddleCustomerId: 'ctm_123',
+        paddleSubscriptionId: 'sub_123',
+        paddlePriceId: 'pri_monthly',
+        billingInterval: 'monthly',
         updatedAt: '2026-06-04T10:00:00.000Z',
       }),
     });
@@ -52,6 +58,12 @@ describe('billingRepo', () => {
       status: 'active',
       entitlements: { unlimitedHistory: true },
       source: 'backend',
+      provider: 'paddle',
+      billingProvider: 'paddle',
+      paddleCustomerId: 'ctm_123',
+      paddleSubscriptionId: 'sub_123',
+      paddlePriceId: 'pri_monthly',
+      billingInterval: 'monthly',
       updatedAt: '2026-06-04T10:00:00.000Z',
       lastSyncedAt: '2026-06-04T10:00:00.000Z',
     });
@@ -66,7 +78,7 @@ describe('billingRepo', () => {
       .mockRejectedValueOnce(new Error('watch stream unavailable'))
       .mockResolvedValueOnce({
         exists: () => true,
-        data: () => ({ active: true, plan: 'premium', status: 'active' }),
+        data: () => ({ active: true, plan: 'premium', status: 'active', provider: 'paddle' }),
       });
 
     const { observePremiumEntitlement } = await import('./billingRepo');

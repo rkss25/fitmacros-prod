@@ -1,11 +1,11 @@
 # Paddle Sandbox Billing Implementation Notes
 
-Source of truth: the latest approved repository package in this session. Older Stripe planning documents are reference/history only and must not override this implementation.
+Source of truth: the latest approved repository package in this session. Older billing planning documents are reference/history only and must not override this implementation.
 
 ## Current decision
 
-- Stripe implementation is paused for launch planning because Stripe UAE requires business verification that is not currently practical for the project stage.
-- Paddle Billing is the active web/PWA Premium checkout provider for sandbox implementation.
+- Paddle Billing is the only active web/PWA Premium checkout provider for sandbox implementation.
+- Legacy card-processor code paths have been removed from the app and Firebase Functions so stale non-Paddle entitlement records do not keep test users premium.
 - Paddle is used as Merchant of Record. fitmacros only mirrors subscription status into its own premium entitlement document.
 
 ## Product catalog to create in Paddle sandbox

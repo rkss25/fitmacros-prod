@@ -66,8 +66,8 @@ Older prompts and reports are reference only and must not override the current c
 
 ## BILLING-01 Paddle sandbox billing foundation
 
-- Stripe live implementation is paused because the current business setup makes Stripe UAE/Philippines a poor immediate launch fit.
-- Paddle is now the active Premium checkout provider for the web/PWA sandbox path.
+- Paddle is now the only active Premium checkout provider for the web/PWA sandbox path.
+- Legacy card-processor code paths were removed from client and Firebase Functions; only Paddle-marked backend entitlements activate Premium.
 - Paddle checkout configuration is environment-driven and must not hardcode secrets or price IDs in source code.
 - Frontend public values belong in Vite env variables: `VITE_PADDLE_ENV`, `VITE_PADDLE_CLIENT_TOKEN`, `VITE_PADDLE_PREMIUM_MONTHLY_PRICE_ID`, and `VITE_PADDLE_PREMIUM_ANNUAL_PRICE_ID`.
 - Backend private values belong in Firebase Functions secrets/env: `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `PADDLE_ENV`, `PADDLE_ALLOWED_ORIGINS`, `PADDLE_PREMIUM_MONTHLY_PRICE_ID`, and `PADDLE_PREMIUM_ANNUAL_PRICE_ID`.

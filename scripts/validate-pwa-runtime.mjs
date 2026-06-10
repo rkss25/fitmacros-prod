@@ -62,7 +62,7 @@ assert(swSource.includes('isScriptLikeRequest'), 'Service worker must explicitly
 assert(swSource.includes('/__/auth'), 'Service worker must keep Firebase auth helper paths network-only.');
 assert(swSource.includes('firestore.googleapis.com'), 'Service worker must keep Firestore network-only.');
 assert(swSource.includes('identitytoolkit.googleapis.com'), 'Service worker must keep Firebase Auth network-only.');
-assert(swSource.includes('api.stripe.com'), 'Service worker must keep Stripe network-only.');
+assert(swSource.includes('api.paddle.com'), 'Service worker must keep Paddle API network-only.');
 assert(registerSource.includes('notifyPwaUpdateAvailable'), 'Service worker registration must surface update-available events.');
 assert(registerSource.includes('UPDATE_CHECK_THROTTLE_MS'), 'Service worker registration must throttle proactive update checks.');
 assert(registerSource.includes('PERIODIC_UPDATE_CHECK_MS'), 'Service worker registration must schedule periodic update checks for long-lived tabs.');

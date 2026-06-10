@@ -13,6 +13,17 @@ export const ENTITLEMENT_SOURCES = {
   BACKEND: 'backend',
 };
 
+const ACTIVE_BILLING_PROVIDER = 'paddle';
+
+function normalizeProviderValue(value = '') {
+  return String(value || '').trim().toLowerCase();
+}
+
+function isActiveBillingProvider(input = {}) {
+  const provider = normalizeProviderValue(input.provider || input.billingProvider);
+  return provider === ACTIVE_BILLING_PROVIDER;
+}
+
 function normalizeSourceValue(source = ENTITLEMENT_SOURCES.DEFAULT) {
   if (source === ENTITLEMENT_SOURCES.BACKEND) {
     return ENTITLEMENT_SOURCES.BACKEND;
@@ -49,6 +60,10 @@ function normalizeEntitlements(plan, entitlements = {}) {
 }
 
 function resolveBackendPlan(input = {}) {
+  if (!isActiveBillingProvider(input)) {
+    return PLAN_VALUES.FREE;
+  }
+
   if (input.plan) {
     return normalizePlanValue(input.plan);
   }
@@ -61,7 +76,9 @@ function resolveBackendPlan(input = {}) {
     .trim()
     .toLowerCase();
 
-  return normalizedStatus === 'active' ? PLAN_VALUES.PREMIUM : PLAN_VALUES.FREE;
+  return ['active', 'trialing', 'past_due'].includes(normalizedStatus)
+    ? PLAN_VALUES.PREMIUM
+    : PLAN_VALUES.FREE;
 }
 
 export function normalizeSubscription(input = {}) {

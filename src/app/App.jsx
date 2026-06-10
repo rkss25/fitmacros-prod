@@ -87,7 +87,6 @@ import {
 } from '../lib/runtime/deploymentUpdateRecovery';
 import useMobileViewportHardening from '../lib/hooks/useMobileViewportHardening';
 import useRouteResolution from '../lib/hooks/useRouteResolution';
-import useStripeSuccessPoller from '../lib/hooks/useStripeSuccessPoller';
 import useAnalyticsContext from '../lib/hooks/useAnalyticsContext';
 import useDocumentMetadata from '../lib/hooks/useDocumentMetadata';
 import useAppBootstrap from '../lib/hooks/useAppBootstrap';
@@ -250,15 +249,6 @@ export default function App() {
     resetPublicScreen,
   });
 
-  // ── Stripe poller ──
-  useStripeSuccessPoller({
-    authReady,
-    search,
-    userId,
-    refreshBillingSnapshot,
-    syncBrowserLocation,
-    showFeedbackToast,
-  });
 
   const {
     accountDeletionPending,
