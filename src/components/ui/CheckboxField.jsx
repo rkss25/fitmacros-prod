@@ -1,3 +1,4 @@
+import { CheckboxEntryControl } from './SharedFormControls';
 import styles from './CheckboxField.module.css';
 
 export default function CheckboxField({
@@ -11,10 +12,9 @@ export default function CheckboxField({
 }) {
   return (
     <label className={[styles.root, className].filter(Boolean).join(' ')} htmlFor={id}>
-      <input
+      <CheckboxEntryControl
         id={id}
         name={name || id}
-        type="checkbox"
         checked={checked}
         disabled={disabled}
         onChange={(event) => onChange?.(event.target.checked)}

@@ -12,21 +12,22 @@ Older prompts and reports are reference only and must not override the current c
 - Onboarding goal choices show only the weight-aligned goal as selectable and explain that the target weight should be changed first if the goal changed.
 - Profile edit surfaces disable contradictory goal options and show the same explanation.
 - Public form fields honor `as="select"` and `as="textarea"`, support disabled/error accessibility attributes, and support the attachment setter contract used by Contact and Feedback forms.
-- Shared input creation is now centralized for the repeated text, number, select, textarea, read-only, and composer field-block patterns through `src/components/ui/SharedFormControls.jsx`.
+- Shared input creation is now centralized for the repeated text, number, select, textarea, read-only, checkbox, file, honeypot, and composer field-block patterns through `src/components/ui/SharedFormControls.jsx`.
+- Specialized input-like controls now share the same accessibility contract through `src/components/ui/sharedInputA11y.js` without changing their visual design.
 - Meal composer, History adjustment composer, Profile edit composer, Profile common controls, Projection profile/target fields, public forms, custom range date wrappers, recurring template date wrappers, and onboarding name input now use the shared input primitives where they are normal form fields.
 
 ## Architecture notes
 
 - Numeric field limits remain centralized in `src/domain/inputLimits.js` and applied through `src/lib/forms/inputBounds.js`.
 - Repeated field construction belongs in `src/components/ui/SharedFormControls.jsx`, not inside screen-specific composers.
-- Screen-specific layout remains in the screen/component CSS modules; the shared controls own repeated control semantics, limit forwarding, mobile input mode, disabled/read-only states, and accessibility wiring.
+- Screen-specific layout remains in the screen/component CSS modules; the shared controls own repeated control semantics, limit forwarding, mobile input mode, disabled/read-only states, checkbox/file/honeypot construction, and accessibility wiring.
 - Domain-level profile consistency belongs in `src/domain/profile.js` because profile and target writes depend on that relationship.
 - Screen-level UI affordances may disable contradictory goal options, but write protection must remain in the domain layer.
-- Specialized controls remain intentionally separate when they are not normal form fields: date picker internals, checkbox internals, range slider internals, avatar file inputs, consent checkboxes, onboarding precision/ruler slider internals, search fields, and hidden honeypot/file inputs.
+- Specialized controls remain intentionally separate when they are not normal form fields: date picker internals, range slider internals, onboarding precision/ruler slider internals, and search field composition. These controls now consume the shared input accessibility helper so labeling, described-by wiring, invalid state, disabled state, and mobile input intent remain consistent without forcing a visual redesign.
 - The History adjustment fix intentionally avoids changing adjustment math, daily log storage, or Firebase contracts.
 
 ## Follow-up caution
 
-- Do not collapse specialized controls into `SharedFormControls` unless their behavior is truly the same as a standard text/number/select/textarea/read-only field.
+- Do not collapse specialized controls into `SharedFormControls` unless their behavior is truly the same as a standard text/number/select/textarea/read-only/checkbox/file field. Keep unique visual controls specialized, but route their labels, helper/error IDs, invalid state, and mobile input intent through the shared contract.
 - Simulator/projection math was not changed; only the repeated field primitives around projection inputs were standardized.
 - Future input changes should add validation intent through `limitKey` and should not infer domain meaning from DOM `id` or `name`.

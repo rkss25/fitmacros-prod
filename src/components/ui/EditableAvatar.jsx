@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import BottomComposer from './BottomComposer';
+import { FileEntryControl } from './SharedFormControls';
 import Button from './Button';
 import RangeSlider from './RangeSlider';
 import UserAvatar from './UserAvatar';
@@ -283,22 +284,22 @@ export default function EditableAvatar({
         )}
       </BottomComposer>
 
-      <input
+      <FileEntryControl
         ref={libraryInputRef}
         className={styles.fileInput}
-        type="file"
         accept="image/*"
         onChange={handleFileInputChange}
         disabled={disabled}
+        ariaLabel="Choose profile image"
       />
-      <input
+      <FileEntryControl
         ref={cameraInputRef}
         className={styles.fileInput}
-        type="file"
         accept="image/*"
         capture="user"
         onChange={handleFileInputChange}
         disabled={disabled}
+        ariaLabel="Take profile photo"
       />
     </div>
   );

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import Button from '../../../components/ui/Button';
 import { useAuthUser } from '../../../stores/authStore.selectors';
+import { HoneypotInputControl } from '../../../components/ui/SharedFormControls';
 import PublicFormField from './PublicFormField';
 import PublicFormSubmitState from './PublicFormSubmitState';
 import PublicPageFormShell from './PublicPageFormShell';
@@ -87,7 +88,7 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
     <PublicPageFormShell title="Send product feedback" description="Use Feedback for bugs, product suggestions, UX friction, and feature requests. Business or billing inquiries belong in Contact.">
       <form onSubmit={handleSubmit} className={styles.form}>
         <div className={styles.hiddenField} aria-hidden="true">
-          <input name="honeypot" value={values.honeypot} onChange={handleChange} tabIndex={-1} autoComplete="off" />
+          <HoneypotInputControl value={values.honeypot} onChange={handleChange} />
         </div>
         <div className={styles.authInfo}>
           <span className={styles.authLabel}>Signed in as</span>

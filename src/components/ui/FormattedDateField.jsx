@@ -3,6 +3,7 @@ import { appIcons } from './appIcons';
 
 import FormField from './FormField';
 import { formatDateRangeDisplay } from '../../lib/utils/dateRange';
+import { getControlA11yProps } from './sharedInputA11y';
 import { sharedTextEntryControlClassName } from './sharedFieldStyles';
 
 import styles from './FormattedDateField.module.css';
@@ -20,6 +21,9 @@ export default function FormattedDateField({
   id,
   name,
   className = '',
+  invalid = false,
+  helperId,
+  errorId,
 }) {
   const formattedValue = useMemo(() => formatDateRangeDisplay(value), [value]);
   const generatedId = useId();
@@ -52,7 +56,13 @@ export default function FormattedDateField({
           if (disabled) return;
           onChange?.(clampDateToBounds(event.target.value, min, max));
         }}
-        aria-label={ariaLabel || label || 'Select date'}
+        {...getControlA11yProps({
+          describedBy: undefined,
+          helperId,
+          errorId,
+          invalid,
+          ariaLabel: ariaLabel || label || 'Select date',
+        })}
         disabled={disabled}
         onClick={(event) => event.stopPropagation()}
         onFocus={(event) => {

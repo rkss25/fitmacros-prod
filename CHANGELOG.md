@@ -1,3 +1,20 @@
+## INPUT-10 — Final shared input contract polish
+**Date:** 2026-06-10
+**Type:** shared UI / accessibility / mobile input contract
+
+### Changed
+- Added `sharedInputA11y` as the non-visual helper layer for consistent `aria-invalid`, `aria-describedby`, and accessible labels across normal and specialized input-like controls.
+- Expanded `SharedFormControls` to cover checkbox, file upload, and honeypot inputs while preserving existing styling.
+- Migrated consent checkboxes, reusable checkbox fields, profile avatar file inputs, public form attachment inputs, and public form honeypot fields to the shared input controls.
+- Standardized the contract for specialized date, search, range slider, and onboarding precision slider controls without changing visual design.
+- Added targeted tests for shared form controls and specialized input-contract behavior.
+- Rounded onboarding precision slider step output to avoid floating-point artifacts such as `70.10000000000001`.
+
+### Scope
+- Input construction, accessibility attributes, disabled/read-only contract, file/checkbox/honeypot wiring, mobile keyboard intent, and targeted tests only.
+- No visual redesign, dependency versions, package-lock intent, Firebase rules/data contract, Stripe IDs, billing rules, analytics event semantics, simulator math, food logging logic, Quick Log behavior, Meals/templates business behavior, onboarding flow order, PWA/service-worker behavior, nav, or toast visual design changed.
+
+
 ## INPUT-02-09 — Shared input primitive consolidation and validation hardening completion
 **Date:** 2026-06-10
 **Type:** shared UI / input validation architecture

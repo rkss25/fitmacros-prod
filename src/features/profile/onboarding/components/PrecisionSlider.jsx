@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
+import { getControlA11yProps } from '../../../../components/ui/sharedInputA11y';
 import { clampNumber, parseNumber, roundToStep } from '../utils';
 
 import styles from './PrecisionSlider.module.css';
@@ -23,6 +24,10 @@ export default function PrecisionSlider({
   minorStep,
   majorStep,
   pixelsPerUnit,
+  helperId,
+  errorId,
+  invalid = false,
+  disabled = false,
 }) {
   const controlId = `precision-slider-${useId().replace(/:/g, '')}`;
   const safeFallback = clampNumber(parseNumber(center, min), min, max);
@@ -59,11 +64,13 @@ export default function PrecisionSlider({
 
   function commitDraft(nextRawValue) {
     const numeric = clampNumber(roundToStep(parseNumber(nextRawValue, safeFallback), step), min, max);
+    if (disabled) return;
     onChange(numeric);
     setDraftValue(String(numeric));
   }
 
   function handleDraftChange(nextRawValue) {
+    if (disabled) return;
     const sanitized = nextRawValue.replace(/[^\d.-]/g, '');
     setDraftValue(sanitized);
     if (!sanitized || sanitized === '-' || sanitized === '.') return;
@@ -74,7 +81,7 @@ export default function PrecisionSlider({
   }
 
   function updateFromClientX(clientX) {
-    if (!dragRef.current.active) return;
+    if (disabled || !dragRef.current.active) return;
     const deltaX = clientX - dragRef.current.startX;
     const nextValue = clampNumber(
       roundToStep(dragRef.current.startValue - deltaX / resolvedPixelsPerUnit, step),
@@ -85,6 +92,7 @@ export default function PrecisionSlider({
   }
 
   function beginDrag(clientX) {
+    if (disabled) return;
     dragRef.current = { active: true, startX: clientX, startValue: safeValue };
     setIsDragging(true);
   }
@@ -115,6 +123,7 @@ export default function PrecisionSlider({
   });
 
   function nudgeValue(direction) {
+    if (disabled) return;
     onChange(clampNumber(roundToStep(safeValue + direction * step, step), min, max));
   }
 
@@ -140,7 +149,15 @@ export default function PrecisionSlider({
             }
           }}
           className={styles.valueInput}
-          aria-label={`Adjust ${suffix || 'value'}`}
+          disabled={disabled}
+          autoComplete="off"
+          spellCheck="false"
+          {...getControlA11yProps({
+            helperId,
+            errorId,
+            invalid,
+            ariaLabel: `Enter ${suffix || 'value'} value`,
+          })}
         />
         <span className={styles.valueSuffix}>{suffix}</span>
       </label>
@@ -148,8 +165,11 @@ export default function PrecisionSlider({
       <div
         className={[styles.trackShell, isDragging ? styles.trackShellDragging : ''].filter(Boolean).join(' ')}
         role="slider"
-        tabIndex={0}
+        tabIndex={disabled ? -1 : 0}
+        aria-disabled={disabled ? 'true' : undefined}
         aria-label={`Adjust ${suffix || 'value'}`}
+        aria-describedby={helperId}
+        aria-invalid={invalid ? 'true' : undefined}
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={safeValue}

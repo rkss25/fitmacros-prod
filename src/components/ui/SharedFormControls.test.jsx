@@ -1,0 +1,70 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+
+import {
+  CheckboxEntryControl,
+  FileEntryControl,
+  HoneypotInputControl,
+  NumberEntryControl,
+  TextareaEntryControl,
+  TextEntryControl,
+} from './SharedFormControls';
+
+describe('SharedFormControls', () => {
+  it('applies shared text limits and accessibility metadata', () => {
+    const onChange = vi.fn();
+    render(
+      <TextEntryControl
+        id="food-name"
+        value=""
+        limitKey="foodName"
+        helperId="food-name-helper"
+        errorId="food-name-error"
+        invalid
+        onChange={onChange}
+      />
+    );
+
+    const input = screen.getByRole('textbox');
+    expect(input).toHaveAttribute('maxLength', '100');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAttribute('aria-describedby', 'food-name-helper food-name-error');
+
+    fireEvent.change(input, { target: { value: 'x'.repeat(120) } });
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ target: expect.objectContaining({ value: 'x'.repeat(100) }) }));
+  });
+
+  it('applies numeric bounds and mobile keyboard intent', () => {
+    const onChange = vi.fn();
+    render(<NumberEntryControl id="calories" value="" limitKey="mealCalories" onChange={onChange} />);
+
+    const input = screen.getByRole('spinbutton');
+    expect(input).toHaveAttribute('min', '0');
+    expect(input).toHaveAttribute('max', '5000');
+    expect(input).toHaveAttribute('step', '1');
+    expect(input).toHaveAttribute('inputMode', 'decimal');
+
+    fireEvent.change(input, { target: { value: '99999' } });
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ target: expect.objectContaining({ value: '5000' }) }));
+  });
+
+  it('keeps textarea, checkbox, file, and honeypot controls on the shared contract', () => {
+    const onCheckboxChange = vi.fn();
+    const onFileChange = vi.fn();
+    const onHoneypotChange = vi.fn();
+    render(
+      <>
+        <TextareaEntryControl id="message" value="" helperId="message-help" />
+        <CheckboxEntryControl id="terms" checked={false} onChange={onCheckboxChange} ariaLabel="Accept terms" />
+        <FileEntryControl id="attachment" onChange={onFileChange} ariaLabel="Add attachment" />
+        <HoneypotInputControl value="" onChange={onHoneypotChange} />
+      </>
+    );
+
+    expect(screen.getByRole('textbox')).toHaveAttribute('aria-describedby', 'message-help');
+    expect(screen.getByLabelText('Accept terms')).toHaveAttribute('type', 'checkbox');
+    expect(screen.getByLabelText('Add attachment')).toHaveAttribute('type', 'file');
+    expect(document.querySelector('input[name="honeypot"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(document.querySelector('input[name="honeypot"]')).toHaveAttribute('tabIndex', '-1');
+  });
+});

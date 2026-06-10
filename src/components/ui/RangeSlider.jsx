@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { getControlA11yProps } from './sharedInputA11y';
 import styles from './RangeSlider.module.css';
 
 function clampNumber(value, min, max, fallback = min) {
@@ -29,6 +30,10 @@ export default function RangeSlider({
   density = 'default',
   commitMode = 'live',
   className = '',
+  helperId,
+  errorId,
+  invalid = false,
+  disabled = false,
 }) {
   const controlId = `range-slider-${useId().replace(/:/g, '')}`;
   const safeValue = clampNumber(value, min, max, min);
@@ -114,7 +119,13 @@ export default function RangeSlider({
         onPointerCancel={handleCommitEnd}
         onBlur={handleCommitEnd}
         onKeyUp={handleKeyUp}
-        aria-label={label ? `Adjust ${label}` : 'Adjust value'}
+        disabled={disabled}
+        {...getControlA11yProps({
+          helperId,
+          errorId,
+          invalid,
+          ariaLabel: label ? `Adjust ${label}` : 'Adjust value',
+        })}
       />
     </div>
   );

@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { forwardRef, useId } from 'react';
 
 import { getInputLimitAttributes, limitNumericInput, limitTextInput } from '../../lib/forms/inputBounds';
 import {
@@ -7,14 +7,7 @@ import {
   sharedTextEntryControlClassName,
 } from './sharedFieldStyles';
 import mealComposerStyles from './MealComposerForm.module.css';
-
-function joinClassNames(...values) {
-  return values.filter(Boolean).join(' ');
-}
-
-function buildDescribedBy(...ids) {
-  return ids.filter(Boolean).join(' ') || undefined;
-}
+import { getControlA11yProps, joinClassNames } from './sharedInputA11y';
 
 export function SharedFieldBlock({
   label,
@@ -75,8 +68,12 @@ export function TextEntryControl({
       name={props.name || id}
       value={value}
       onChange={handleChange}
-      aria-invalid={invalid || undefined}
-      aria-describedby={buildDescribedBy(props['aria-describedby'], helperId, errorId)}
+      {...getControlA11yProps({
+        describedBy: props['aria-describedby'],
+        helperId,
+        errorId,
+        invalid,
+      })}
       className={joinClassNames(sharedTextEntryControlClassName, controlClassName, className)}
     />
   );
@@ -121,8 +118,12 @@ export function NumberEntryControl({
       inputMode={integer ? 'numeric' : 'decimal'}
       value={value}
       onChange={handleChange}
-      aria-invalid={invalid || undefined}
-      aria-describedby={buildDescribedBy(props['aria-describedby'], helperId, errorId)}
+      {...getControlA11yProps({
+        describedBy: props['aria-describedby'],
+        helperId,
+        errorId,
+        invalid,
+      })}
       className={joinClassNames(sharedTextEntryControlClassName, controlClassName, className)}
     />
   );
@@ -145,8 +146,12 @@ export function SelectEntryControl({
       {...props}
       id={id}
       name={props.name || id}
-      aria-invalid={invalid || undefined}
-      aria-describedby={buildDescribedBy(props['aria-describedby'], helperId, errorId)}
+      {...getControlA11yProps({
+        describedBy: props['aria-describedby'],
+        helperId,
+        errorId,
+        invalid,
+      })}
       className={joinClassNames(sharedSelectControlClassName, controlClassName, className)}
     >
       {children}
@@ -186,8 +191,12 @@ export function TextareaEntryControl({
       name={props.name || id}
       value={value}
       onChange={handleChange}
-      aria-invalid={invalid || undefined}
-      aria-describedby={buildDescribedBy(props['aria-describedby'], helperId, errorId)}
+      {...getControlA11yProps({
+        describedBy: props['aria-describedby'],
+        helperId,
+        errorId,
+        invalid,
+      })}
       className={joinClassNames(sharedTextEntryControlClassName, controlClassName, className)}
     />
   );
@@ -217,3 +226,80 @@ export function ReadOnlyEntryControl({
   );
 }
 
+
+
+export function CheckboxEntryControl({
+  className = '',
+  helperId,
+  errorId,
+  invalid = false,
+  ariaLabel,
+  ...props
+}) {
+  const generatedId = `checkbox-entry-${useId().replace(/:/g, '')}`;
+  const id = props.id || props.name || generatedId;
+
+  return (
+    <input
+      {...props}
+      id={id}
+      name={props.name || id}
+      type="checkbox"
+      {...getControlA11yProps({
+        describedBy: props['aria-describedby'],
+        helperId,
+        errorId,
+        invalid,
+        ariaLabel,
+      })}
+      className={className}
+    />
+  );
+}
+
+export const FileEntryControl = forwardRef(function FileEntryControl({
+  className = '',
+  helperId,
+  errorId,
+  invalid = false,
+  ariaLabel,
+  ...props
+}, ref) {
+  const generatedId = `file-entry-${useId().replace(/:/g, '')}`;
+  const id = props.id || props.name || generatedId;
+
+  return (
+    <input
+      {...props}
+      ref={ref}
+      id={id}
+      name={props.name || id}
+      type="file"
+      {...getControlA11yProps({
+        describedBy: props['aria-describedby'],
+        helperId,
+        errorId,
+        invalid,
+        ariaLabel,
+      })}
+      className={className}
+    />
+  );
+});
+
+export function HoneypotInputControl({
+  name = 'honeypot',
+  value = '',
+  onChange,
+}) {
+  return (
+    <input
+      name={name}
+      value={value}
+      onChange={onChange}
+      tabIndex={-1}
+      autoComplete="off"
+      aria-hidden="true"
+    />
+  );
+}

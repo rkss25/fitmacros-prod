@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import Button from '../../../components/ui/Button';
 import { useAuthUser } from '../../../stores/authStore.selectors';
+import { HoneypotInputControl } from '../../../components/ui/SharedFormControls';
 import PublicFormField from './PublicFormField';
 import PublicFormSubmitState from './PublicFormSubmitState';
 import PublicPageFormShell from './PublicPageFormShell';
@@ -77,7 +78,7 @@ export default function ContactForm() {
     <PublicPageFormShell title="Contact fitmacros" description="Use this for billing, account, business, partnership, press, or general company inquiries. Product ideas belong in Feedback.">
       <form onSubmit={handleSubmit} className={styles.form}>
         <div className={styles.hiddenField} aria-hidden="true">
-          <input name="honeypot" value={values.honeypot} onChange={handleChange} tabIndex={-1} autoComplete="off" />
+          <HoneypotInputControl value={values.honeypot} onChange={handleChange} />
         </div>
         {isLoggedIn ? (
           <div className={styles.authInfo}>

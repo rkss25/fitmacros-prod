@@ -2,6 +2,7 @@ import { forwardRef } from 'react';
 
 import IconButton from './IconButton';
 import { appIcons } from './appIcons';
+import { getControlA11yProps } from './sharedInputA11y';
 import { sharedTextEntryControlClassName } from './sharedFieldStyles';
 import styles from './SearchField.module.css';
 
@@ -23,6 +24,10 @@ const SearchField = forwardRef(function SearchField({
   ariaLabel,
   className = '',
   inputClassName = '',
+  helperId,
+  errorId,
+  invalid = false,
+  'aria-describedby': describedBy,
 }, ref) {
   const hasValue = Boolean(value);
 
@@ -53,7 +58,13 @@ const SearchField = forwardRef(function SearchField({
           inputClassName,
         )}
         disabled={disabled}
-        aria-label={ariaLabel || placeholder}
+        {...getControlA11yProps({
+          describedBy,
+          helperId,
+          errorId,
+          invalid,
+          ariaLabel: ariaLabel || placeholder,
+        })}
         autoComplete="off"
         spellCheck="false"
       />

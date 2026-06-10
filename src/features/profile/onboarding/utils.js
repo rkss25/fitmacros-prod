@@ -71,7 +71,8 @@ export function clampNumber(value, min, max) {
 
 export function roundToStep(value, step) {
   if (!step) return value;
-  return Math.round(value / step) * step;
+  const rounded = Math.round(value / step) * step;
+  return Number(rounded.toFixed(6));
 }
 
 export function kgToLb(value) {

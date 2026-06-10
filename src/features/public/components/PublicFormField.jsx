@@ -1,4 +1,4 @@
-import { SelectEntryControl, TextareaEntryControl, TextEntryControl } from '../../../components/ui/SharedFormControls';
+import { FileEntryControl, SelectEntryControl, TextareaEntryControl, TextEntryControl } from '../../../components/ui/SharedFormControls';
 
 export default function PublicFormField({
   label,
@@ -111,13 +111,13 @@ export default function PublicFormField({
         <div className="fm-public-form-field__attachments">
           <label className="fm-public-form-field__attachment-button">
             {attachmentLabel}
-            <input
+            <FileEntryControl
               className="fm-public-form-field__file-input"
-              type="file"
               multiple={maxFiles !== 1}
               accept={accept}
               onChange={effectiveOnAttachmentChange}
               disabled={disabled}
+              ariaLabel={attachmentLabel}
             />
           </label>
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import BottomComposer from '../ui/BottomComposer';
+import { CheckboxEntryControl } from '../ui/SharedFormControls';
 import Button from '../ui/Button';
 import useConsentPreferences from '../../lib/hooks/useConsentPreferences';
 import styles from './ConsentPreferencesSheet.module.css';
@@ -103,12 +104,11 @@ function ConsentRow({
         <span className={styles.rowDescription}>{description}</span>
       </span>
       <span className={styles.toggleWrap}>
-        <input
-          type="checkbox"
+        <CheckboxEntryControl
           checked={checked}
           disabled={disabled}
           onChange={onChange}
-          aria-label={`${title} consent`}
+          ariaLabel={`${title} consent`}
           className={styles.checkbox}
         />
       </span>
