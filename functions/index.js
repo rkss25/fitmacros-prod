@@ -32,6 +32,18 @@ const {
   buildSubscriptionSyncPayload,
 } = require('./billingHelpers');
 const {
+  normalizePaddleEnvironment,
+  resolvePaddleBaseUrl,
+  buildPaddleCustomerPayload,
+  buildPaddlePortalSessionPayload,
+  getPaddleCurrentPeriodEnd,
+  getPaddleSubscriptionUid,
+  getPaddleTransactionUid,
+  getPaddleTrialEndsAt,
+  buildPaddleSubscriptionSyncPayload,
+  verifyPaddleWebhookSignature,
+} = require('./paddleBillingHelpers');
+const {
   buildAccountDeletionOpsContext,
   buildPublicSubmissionOpsContext,
   isObservabilityOriginAllowed,
@@ -42,9 +54,11 @@ const {
 admin.initializeApp();
 
 const db = admin.firestore();
-const REGION = process.env.STRIPE_FUNCTIONS_REGION || 'us-central1';
+const REGION = process.env.STRIPE_FUNCTIONS_REGION || process.env.PADDLE_FUNCTIONS_REGION || 'us-central1';
 const stripeSecretKeySecret = defineSecret('STRIPE_SECRET_KEY');
 const stripeWebhookSecretSecret = defineSecret('STRIPE_WEBHOOK_SECRET');
+const paddleApiKeySecret = defineSecret('PADDLE_API_KEY');
+const paddleWebhookSecretSecret = defineSecret('PADDLE_WEBHOOK_SECRET');
 
 let cachedStripeClient = null;
 let cachedStripeClientKey = '';
@@ -85,6 +99,82 @@ function readStripeConfig() {
     ).trim(),
     allowedOrigins: parseAllowedOrigins(process.env.STRIPE_ALLOWED_ORIGINS),
   };
+}
+
+function readPaddleConfig() {
+  return {
+    paddleApiKey: readSecretValue(paddleApiKeySecret, 'PADDLE_API_KEY'),
+    paddleWebhookSecret: readSecretValue(
+      paddleWebhookSecretSecret,
+      'PADDLE_WEBHOOK_SECRET'
+    ),
+    paddleEnvironment: normalizePaddleEnvironment(process.env.PADDLE_ENV || 'sandbox'),
+    paddleMonthlyPriceId: String(
+      process.env.PADDLE_PREMIUM_MONTHLY_PRICE_ID || ''
+    ).trim(),
+    paddleAnnualPriceId: String(
+      process.env.PADDLE_PREMIUM_ANNUAL_PRICE_ID || ''
+    ).trim(),
+    allowedOrigins: parseAllowedOrigins(
+      process.env.PADDLE_ALLOWED_ORIGINS || process.env.STRIPE_ALLOWED_ORIGINS
+    ),
+    webhookToleranceSeconds: Number.parseInt(
+      process.env.PADDLE_WEBHOOK_TOLERANCE_SECONDS || '300',
+      10
+    ),
+  };
+}
+
+function getPaddleBaseUrl() {
+  const { paddleEnvironment } = readPaddleConfig();
+  return resolvePaddleBaseUrl(paddleEnvironment);
+}
+
+async function callPaddleApi(path, { method = 'GET', body } = {}) {
+  const { paddleApiKey } = readPaddleConfig();
+
+  if (!paddleApiKey) {
+    throw new Error('Paddle API key is not configured in Firebase Functions.');
+  }
+
+  const response = await fetch(`${getPaddleBaseUrl()}${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${paddleApiKey}`,
+      'Content-Type': 'application/json',
+      'Paddle-Version': '1',
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+
+  const payload = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const message =
+      payload?.error?.detail ||
+      payload?.error?.message ||
+      payload?.error?.type ||
+      `Paddle API request failed with ${response.status}.`;
+    const error = new Error(message);
+    error.status = response.status;
+    error.payload = payload;
+    throw error;
+  }
+
+  return payload?.data || payload;
+}
+
+function assertPaddleReady(res) {
+  const { paddleApiKey } = readPaddleConfig();
+
+  if (!paddleApiKey) {
+    res.status(500).json({
+      error: 'Paddle API key is not configured in Firebase Functions.',
+    });
+    return false;
+  }
+
+  return true;
 }
 
 function getStripeClient() {
@@ -134,6 +224,10 @@ function webhookEventDocRef(eventId) {
   return db.doc(`stripe_webhook_events/${eventId}`);
 }
 
+function paddleWebhookEventDocRef(eventId) {
+  return db.doc(`paddle_webhook_events/${eventId}`);
+}
+
 async function getOrCreateStripeCustomer(uid, email = '', displayName = '') {
   const stripe = getStripeClient();
   const profileRef = billingProfileDocRef(uid);
@@ -168,6 +262,40 @@ async function getOrCreateStripeCustomer(uid, email = '', displayName = '') {
   return customer.id;
 }
 
+async function getOrCreatePaddleCustomer(uid, email = '', displayName = '') {
+  const profileRef = billingProfileDocRef(uid);
+  const profileSnap = await profileRef.get();
+  const existingCustomerId = profileSnap.get('paddleCustomerId');
+
+  if (existingCustomerId) {
+    return existingCustomerId;
+  }
+
+  const customer = await callPaddleApi('/customers', {
+    method: 'POST',
+    body: buildPaddleCustomerPayload({
+      uid,
+      email: email || `${uid}@users.fitmacros.local`,
+      displayName,
+    }),
+  });
+
+  await profileRef.set(
+    {
+      ownerUid: uid,
+      paddleCustomerId: customer.id,
+      email: email || '',
+      displayName: displayName || '',
+      schemaVersion: 1,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    },
+    { merge: true }
+  );
+
+  return customer.id;
+}
+
 function toTimestampOrNull(value) {
   if (!value) {
     return null;
@@ -178,6 +306,22 @@ function toTimestampOrNull(value) {
   }
 
   return null;
+}
+
+function toTimestampFromIsoOrNull(value) {
+  const text = String(value || '').trim();
+
+  if (!text) {
+    return null;
+  }
+
+  const millis = Date.parse(text);
+
+  if (!Number.isFinite(millis)) {
+    return null;
+  }
+
+  return admin.firestore.Timestamp.fromMillis(millis);
 }
 
 async function writePremiumEntitlement(uid, payload) {
@@ -252,6 +396,55 @@ async function syncSubscriptionToFirestore(subscription) {
   });
 }
 
+async function syncPaddleSubscriptionToFirestore(subscription) {
+  let resolvedUid = getPaddleSubscriptionUid(subscription);
+  const customerId = String(subscription?.customer_id || '').trim();
+
+  if (!resolvedUid && customerId) {
+    const billingProfileSnapshot = await db
+      .collectionGroup('private')
+      .where('paddleCustomerId', '==', customerId)
+      .limit(1)
+      .get();
+
+    if (!billingProfileSnapshot.empty) {
+      resolvedUid = String(
+        billingProfileSnapshot.docs[0].get('ownerUid') || ''
+      ).trim();
+    }
+  }
+
+  if (!resolvedUid) {
+    logger.warn('paddle_subscription_sync_missing_uid', {
+      subscriptionId: subscription?.id || '',
+      customerId,
+    });
+    return;
+  }
+
+  const payload = buildPaddleSubscriptionSyncPayload(
+    subscription,
+    PREMIUM_ENTITLEMENTS,
+    FREE_ENTITLEMENTS
+  );
+  const currentPeriodEnd = toTimestampFromIsoOrNull(
+    getPaddleCurrentPeriodEnd(subscription)
+  );
+  const trialEndsAt = toTimestampFromIsoOrNull(getPaddleTrialEndsAt(subscription));
+
+  await writePremiumEntitlement(resolvedUid, {
+    ...payload.entitlement,
+    currentPeriodEnd,
+    trialEndsAt,
+  });
+
+  await writeSubscriptionState(resolvedUid, {
+    ...payload.subscriptionState,
+    currentPeriodEnd,
+    trialEndsAt,
+  });
+}
+
 function applyCors(req, res) {
   const requestOrigin = normalizeOrigin(req.headers.origin || '');
 
@@ -295,6 +488,23 @@ function assertAllowedObservabilityOrigin(req, res) {
 function assertAllowedRequestOrigin(req, res) {
   const requestOrigin = normalizeOrigin(req.headers.origin || '');
   const { allowedOrigins } = readStripeConfig();
+
+  if (
+    requestOrigin &&
+    Array.isArray(allowedOrigins) &&
+    allowedOrigins.length > 0 &&
+    !isBillingOriginAllowed(requestOrigin, allowedOrigins)
+  ) {
+    res.status(403).json({ error: 'This origin is not allowed for billing.' });
+    return false;
+  }
+
+  return true;
+}
+
+function assertAllowedPaddleRequestOrigin(req, res) {
+  const requestOrigin = normalizeOrigin(req.headers.origin || '');
+  const { allowedOrigins } = readPaddleConfig();
 
   if (
     requestOrigin &&
@@ -421,6 +631,85 @@ async function markWebhookEventFailed(eventId, error) {
   );
 }
 
+async function markPaddleWebhookEventProcessingStarted(event) {
+  const eventId = String(event?.event_id || event?.id || '').trim();
+
+  if (!eventId) {
+    return { shouldProcess: true, duplicate: false };
+  }
+
+  const eventRef = paddleWebhookEventDocRef(eventId);
+
+  return db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(eventRef);
+
+    if (!snapshot.exists) {
+      transaction.set(eventRef, {
+        eventId,
+        type: String(event?.event_type || event?.type || '').trim(),
+        status: 'processing',
+        attempts: 1,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+
+      return { shouldProcess: true, duplicate: false };
+    }
+
+    const status = String(snapshot.get('status') || '').trim();
+    const attempts = Number(snapshot.get('attempts') || 0);
+
+    if (status === 'processed') {
+      return { shouldProcess: false, duplicate: true };
+    }
+
+    transaction.set(
+      eventRef,
+      {
+        type: String(event?.event_type || event?.type || '').trim(),
+        status: 'processing',
+        attempts: attempts + 1,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      },
+      { merge: true }
+    );
+
+    return { shouldProcess: true, duplicate: false };
+  });
+}
+
+async function markPaddleWebhookEventProcessed(eventId, payload = {}) {
+  if (!eventId) {
+    return;
+  }
+
+  await paddleWebhookEventDocRef(eventId).set(
+    {
+      status: 'processed',
+      processedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      ...payload,
+    },
+    { merge: true }
+  );
+}
+
+async function markPaddleWebhookEventFailed(eventId, error) {
+  if (!eventId) {
+    return;
+  }
+
+  await paddleWebhookEventDocRef(eventId).set(
+    {
+      status: 'failed',
+      errorMessage: String(error?.message || 'Webhook processing failed.'),
+      failedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    },
+    { merge: true }
+  );
+}
+
 async function handleWebhookEvent(event) {
   switch (event.type) {
     case 'checkout.session.completed': {
@@ -444,6 +733,42 @@ async function handleWebhookEvent(event) {
     }
     default:
       logger.info('stripe_webhook_ignored_event', { type: event.type });
+  }
+}
+
+
+async function handlePaddleWebhookEvent(event) {
+  const eventType = String(event?.event_type || event?.type || '').trim();
+  const data = event?.data || {};
+
+  switch (eventType) {
+    case 'transaction.completed': {
+      const firebaseUid = getPaddleTransactionUid(data);
+
+      if (firebaseUid) {
+        await writeSubscriptionState(firebaseUid, {
+          paddleCustomerId: String(data?.customer_id || '').trim(),
+          paddleTransactionId: String(data?.id || '').trim(),
+          checkoutSessionStatus: 'completed',
+          provider: 'paddle',
+          billingProvider: 'paddle',
+        });
+      }
+      return;
+    }
+    case 'subscription.created':
+    case 'subscription.trialing':
+    case 'subscription.activated':
+    case 'subscription.updated':
+    case 'subscription.past_due':
+    case 'subscription.paused':
+    case 'subscription.resumed':
+    case 'subscription.canceled': {
+      await syncPaddleSubscriptionToFirestore(data);
+      return;
+    }
+    default:
+      logger.info('paddle_webhook_ignored_event', { type: eventType });
   }
 }
 
@@ -495,6 +820,219 @@ exports.ingestObservabilityRecord = onRequest(
     }
 
     res.status(202).json({ accepted: true });
+  }
+);
+
+exports.createPaddlePortalSession = onRequest(
+  {
+    region: REGION,
+    secrets: [paddleApiKeySecret],
+  },
+  async (req, res) => {
+    applyCors(req, res);
+
+    if (req.method === 'OPTIONS') {
+      if (!assertAllowedPaddleRequestOrigin(req, res)) {
+        return;
+      }
+
+      res.status(204).send('');
+      return;
+    }
+
+    if (req.method !== 'POST') {
+      res.status(405).json({ error: 'Method not allowed.' });
+      return;
+    }
+
+    if (!assertAllowedPaddleRequestOrigin(req, res)) {
+      return;
+    }
+
+    if (!assertPaddleReady(res)) {
+      return;
+    }
+
+    const authToken = await authenticateHttpRequest(req);
+
+    if (!authToken?.uid) {
+      res
+        .status(401)
+        .json({ error: 'You must be signed in to manage billing.' });
+      return;
+    }
+
+    try {
+      const billingProfileSnapshot = await billingProfileDocRef(
+        authToken.uid
+      ).get();
+      const paddleCustomerId = String(
+        billingProfileSnapshot.get('paddleCustomerId') || ''
+      ).trim();
+      const subscriptionSnapshot = await subscriptionStateDocRef(authToken.uid).get();
+      const paddleSubscriptionId = String(
+        subscriptionSnapshot.get('paddleSubscriptionId') || ''
+      ).trim();
+
+      if (!paddleCustomerId) {
+        res.status(412).json({
+          error: 'No Paddle customer profile exists for this user yet.',
+        });
+        return;
+      }
+
+      const session = await callPaddleApi(
+        `/customers/${paddleCustomerId}/portal-sessions`,
+        {
+          method: 'POST',
+          body: buildPaddlePortalSessionPayload(paddleSubscriptionId),
+        }
+      );
+
+      res.status(200).json({ url: session?.urls?.general?.overview || '' });
+    } catch (error) {
+      logger.error('paddle_portal_session_create_failed', {
+        message: error?.message || '',
+      });
+      res
+        .status(500)
+        .json({ error: 'Unable to open subscription settings right now.' });
+    }
+  }
+);
+
+exports.createPaddleCustomerProfile = onRequest(
+  {
+    region: REGION,
+    secrets: [paddleApiKeySecret],
+  },
+  async (req, res) => {
+    applyCors(req, res);
+
+    if (req.method === 'OPTIONS') {
+      if (!assertAllowedPaddleRequestOrigin(req, res)) {
+        return;
+      }
+
+      res.status(204).send('');
+      return;
+    }
+
+    if (req.method !== 'POST') {
+      res.status(405).json({ error: 'Method not allowed.' });
+      return;
+    }
+
+    if (!assertAllowedPaddleRequestOrigin(req, res)) {
+      return;
+    }
+
+    if (!assertPaddleReady(res)) {
+      return;
+    }
+
+    const authToken = await authenticateHttpRequest(req);
+
+    if (!authToken?.uid) {
+      res.status(401).json({ error: 'You must be signed in to upgrade.' });
+      return;
+    }
+
+    try {
+      const customerId = await getOrCreatePaddleCustomer(
+        authToken.uid,
+        String(authToken.email || '').trim(),
+        String(authToken.name || '').trim()
+      );
+
+      res.status(200).json({ customerId });
+    } catch (error) {
+      logger.error('paddle_customer_profile_create_failed', {
+        message: error?.message || '',
+      });
+      res
+        .status(500)
+        .json({ error: 'Unable to prepare premium checkout right now.' });
+    }
+  }
+);
+
+exports.paddleWebhook = onRequest(
+  {
+    region: REGION,
+    secrets: [paddleWebhookSecretSecret],
+  },
+  async (req, res) => {
+    const { paddleWebhookSecret, webhookToleranceSeconds } = readPaddleConfig();
+
+    if (!paddleWebhookSecret) {
+      logger.error('paddle_webhook_not_configured');
+      res.status(500).send('Paddle webhook is not configured.');
+      return;
+    }
+
+    if (req.method !== 'POST') {
+      res.status(405).send('Method not allowed');
+      return;
+    }
+
+    const signature = req.headers['paddle-signature'];
+
+    if (!signature) {
+      res.status(400).send('Missing Paddle signature header.');
+      return;
+    }
+
+    if (!verifyPaddleWebhookSignature({
+      rawBody: req.rawBody,
+      signatureHeader: signature,
+      secretKey: paddleWebhookSecret,
+      toleranceSeconds: webhookToleranceSeconds,
+    })) {
+      logger.error('paddle_webhook_signature_failed');
+      res.status(400).send('Webhook signature verification failed.');
+      return;
+    }
+
+    let event;
+
+    try {
+      event = JSON.parse(req.rawBody.toString('utf8'));
+    } catch (error) {
+      res.status(400).send('Invalid webhook payload.');
+      return;
+    }
+
+    const eventId = String(event?.event_id || event?.id || '').trim();
+    const eventType = String(event?.event_type || event?.type || '').trim();
+
+    try {
+      const processingDecision = await markPaddleWebhookEventProcessingStarted(event);
+
+      if (!processingDecision.shouldProcess) {
+        logger.info('paddle_webhook_duplicate_ignored', {
+          eventId,
+          type: eventType,
+        });
+        res.json({ received: true, duplicate: true });
+        return;
+      }
+
+      await handlePaddleWebhookEvent(event);
+      await markPaddleWebhookEventProcessed(eventId, {
+        type: eventType,
+      });
+
+      res.json({ received: true });
+    } catch (error) {
+      await markPaddleWebhookEventFailed(eventId, error);
+      logger.error('paddle_webhook_processing_failed', {
+        eventId,
+        type: eventType,
+        message: error?.message || '',
+      });
+      res.status(500).send('Webhook processing failed.');
+    }
   }
 );
 

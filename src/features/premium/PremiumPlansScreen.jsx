@@ -3,8 +3,12 @@ import { useEffect, useState } from 'react';
 
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
-import * as stripeBillingApi from '../../lib/firebase/stripeBilling';
-import { usePlanSummary } from '../../stores/billingStore.selectors';
+import * as paddleBillingApi from '../../lib/firebase/paddleBilling';
+import { auth } from '../../lib/firebase/client';
+import {
+  usePlanSummary,
+  useRefreshBillingSnapshotAction,
+} from '../../stores/billingStore.selectors';
 import {
   useResolveFeedbackAction,
   useShowFeedbackLoaderAction,
@@ -19,6 +23,8 @@ import styles from './PremiumPlansScreen.module.css';
 const PREMIUM_TRIAL_LABEL = '14-day free trial';
 const MONTHLY_PRICE = '$3.99';
 const ANNUAL_PRICE = '$29.99';
+const PREMIUM_SYNC_DELAY_MS = 2500;
+const PREMIUM_SYNC_MAX_ATTEMPTS = 12;
 
 const PREMIUM_BENEFITS = [
   'Full history and insights ranges for deeper progress review',
@@ -65,18 +71,67 @@ export default function PremiumPlansScreen() {
   }, []);
 
   const planSummary = usePlanSummary();
+  const refreshBillingSnapshot = useRefreshBillingSnapshotAction();
   const showFeedbackLoader = useShowFeedbackLoaderAction();
   const resolveFeedback = useResolveFeedbackAction();
+
+  async function pollPremiumEntitlement() {
+    const uid = auth.currentUser?.uid || '';
+
+    if (!uid) {
+      return false;
+    }
+
+    for (let attempt = 0; attempt < PREMIUM_SYNC_MAX_ATTEMPTS; attempt += 1) {
+      const nextSubscription = await refreshBillingSnapshot(uid);
+
+      if (nextSubscription?.plan === 'premium') {
+        return true;
+      }
+
+      await new Promise((resolve) => {
+        window.setTimeout(resolve, PREMIUM_SYNC_DELAY_MS);
+      });
+    }
+
+    return false;
+  }
 
   async function handleStartCheckout(billingInterval) {
     setBusyPlan(billingInterval);
     showFeedbackLoader('Opening checkout...');
 
-    const result = await (stripeBillingApi.createPremiumCheckoutSession?.({
+    const result = await (paddleBillingApi.openPremiumCheckout?.({
       billingInterval,
-    }) ?? Promise.resolve({ url: '', error: 'Premium checkout is not ready yet.' }));
+      onCompleted: async () => {
+        showFeedbackLoader('Syncing premium access...');
 
-    if (!result.url) {
+        trackEvent(analyticsEvents.purchaseCompleted, {
+          source: 'paddle_checkout',
+          plan: 'premium',
+        });
+
+        const activated = await pollPremiumEntitlement();
+
+        setBusyPlan('');
+        resolveFeedback(
+          activated
+            ? feedbackToastMaster.premiumUpgradeActivated
+            : feedbackToastMaster.premiumUpgradeDelayed
+        );
+      },
+      onClosed: () => {
+        setBusyPlan('');
+      },
+      onError: () => {
+        resolveFeedback({
+          variant: 'error',
+          message: feedbackToastMaster.checkoutFailed.message,
+        });
+      },
+    }) ?? Promise.resolve({ opened: false, error: 'Premium checkout is not ready yet.' }));
+
+    if (!result.opened) {
       setBusyPlan('');
       resolveFeedback({
         variant: 'error',
@@ -87,18 +142,16 @@ export default function PremiumPlansScreen() {
 
     trackEvent(analyticsEvents.checkoutStarted, {
       source: 'premium_plans',
-      destination: 'stripe_checkout',
+      destination: 'paddle_checkout',
       billingInterval,
     });
-
-    window.location.assign(result.url);
   }
 
   async function handleManageSubscription() {
     setBusyPlan('manage');
     showFeedbackLoader('Opening subscription settings...');
 
-    const result = await (stripeBillingApi.createPremiumPortalSession?.() ?? Promise.resolve({ url: '', error: 'Subscription settings are not ready yet.' }));
+    const result = await (paddleBillingApi.createPremiumPortalSession?.() ?? Promise.resolve({ url: '', error: 'Subscription settings are not ready yet.' }));
 
     if (!result.url) {
       setBusyPlan('');
@@ -111,7 +164,7 @@ export default function PremiumPlansScreen() {
 
     trackEvent(analyticsEvents.billingPortalOpened, {
       source: 'premium_plans',
-      destination: 'stripe_billing_portal',
+      destination: 'paddle_customer_portal',
     });
 
     window.location.assign(result.url);

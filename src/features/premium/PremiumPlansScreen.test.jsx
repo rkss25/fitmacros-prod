@@ -9,11 +9,13 @@ let mockPlanSummary = {
 const mockShowFeedbackLoader = vi.fn();
 const mockResolveFeedback = vi.fn();
 const mockTrackEvent = vi.fn();
-const mockCreatePremiumCheckoutSession = vi.fn();
+const mockOpenPremiumCheckout = vi.fn();
 const mockCreatePremiumPortalSession = vi.fn();
+const mockRefreshBillingSnapshot = vi.fn();
 
 vi.mock('../../stores/billingStore.selectors', () => ({
   usePlanSummary: () => mockPlanSummary,
+  useRefreshBillingSnapshotAction: () => mockRefreshBillingSnapshot,
 }));
 
 vi.mock('../../stores/uiStore.selectors', () => ({
@@ -21,9 +23,13 @@ vi.mock('../../stores/uiStore.selectors', () => ({
   useResolveFeedbackAction: () => mockResolveFeedback,
 }));
 
-vi.mock('../../lib/firebase/stripeBilling', () => ({
-  createPremiumCheckoutSession: (...args) => mockCreatePremiumCheckoutSession(...args),
+vi.mock('../../lib/firebase/paddleBilling', () => ({
+  openPremiumCheckout: (...args) => mockOpenPremiumCheckout(...args),
   createPremiumPortalSession: (...args) => mockCreatePremiumPortalSession(...args),
+}));
+
+vi.mock('../../lib/firebase/client', () => ({
+  auth: { currentUser: { uid: 'user-1' } },
 }));
 
 vi.mock('../../lib/observability/analytics', () => ({
@@ -42,8 +48,9 @@ describe('PremiumPlansScreen', () => {
     mockPlanSummary = {
       isPremium: false,
     };
-    mockCreatePremiumCheckoutSession.mockResolvedValue({ url: '', error: 'not ready' });
+    mockOpenPremiumCheckout.mockResolvedValue({ opened: false, error: 'not ready' });
     mockCreatePremiumPortalSession.mockResolvedValue({ url: '', error: 'not ready' });
+    mockRefreshBillingSnapshot.mockResolvedValue({ plan: 'free' });
   });
 
   it('shows authenticated-page premium copy and the updated trial pricing for free users', () => {
@@ -74,16 +81,16 @@ describe('PremiumPlansScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: /checkout annual/i }));
 
     await waitFor(() => {
-      expect(mockCreatePremiumCheckoutSession).toHaveBeenCalledWith({
+      expect(mockOpenPremiumCheckout).toHaveBeenCalledWith(expect.objectContaining({
         billingInterval: 'annual',
-      });
+      }));
       expect(mockResolveFeedback).toHaveBeenCalled();
     });
   });
 
   it('surfaces sanitized checkout errors through the shared feedback contract', async () => {
-    mockCreatePremiumCheckoutSession.mockResolvedValue({
-      url: '',
+    mockOpenPremiumCheckout.mockResolvedValue({
+      opened: false,
       error: 'Checkout is temporarily unavailable.',
     });
 

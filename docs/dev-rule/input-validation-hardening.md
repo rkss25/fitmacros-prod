@@ -62,3 +62,15 @@ Older prompts and reports are reference only and must not override the current c
 - Google sign-in now asks Google for account selection through the shared provider custom parameter (`prompt: select_account`).
 - Logout clears pending Google redirect handoff state before and after Firebase sign-out, then resets local auth/bootstrap state so installed PWA sessions do not keep stale app-side account state.
 - This is an auth hardening change only; it does not change shared input styling, onboarding input typography, validation limits, PWA/service-worker behavior, or visual design.
+
+
+## BILLING-01 Paddle sandbox billing foundation
+
+- Stripe live implementation is paused because the current business setup makes Stripe UAE/Philippines a poor immediate launch fit.
+- Paddle is now the active Premium checkout provider for the web/PWA sandbox path.
+- Paddle checkout configuration is environment-driven and must not hardcode secrets or price IDs in source code.
+- Frontend public values belong in Vite env variables: `VITE_PADDLE_ENV`, `VITE_PADDLE_CLIENT_TOKEN`, `VITE_PADDLE_PREMIUM_MONTHLY_PRICE_ID`, and `VITE_PADDLE_PREMIUM_ANNUAL_PRICE_ID`.
+- Backend private values belong in Firebase Functions secrets/env: `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `PADDLE_ENV`, `PADDLE_ALLOWED_ORIGINS`, `PADDLE_PREMIUM_MONTHLY_PRICE_ID`, and `PADDLE_PREMIUM_ANNUAL_PRICE_ID`.
+- Paddle webhook events must be signature verified before any entitlement write.
+- Premium entitlement remains the app source of truth for feature gates and ad-free behavior. Billing-provider-specific IDs are mirrored into private billing/profile state, but UI gates must continue reading the normalized entitlement model.
+- The approved onboarding input variant and profile display standardization remain part of the current source of truth and must not be rolled back during billing work.

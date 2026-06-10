@@ -1,3 +1,19 @@
+## BILLING-01 — Paddle sandbox billing foundation
+**Date:** 2026-06-10
+**Type:** billing provider / sandbox subscription integration
+
+### Changed
+- Added Paddle Billing as the active Premium checkout provider for the web/PWA flow while preserving the existing Stripe code paths for reference/fallback.
+- Added frontend Paddle.js checkout support for the monthly and annual Premium prices using environment-driven client token and price IDs.
+- Added Firebase Functions support for creating Paddle customer profiles, opening Paddle Customer Portal sessions, and receiving verified Paddle webhooks.
+- Synced Paddle subscription lifecycle events into the existing premium entitlement document so Premium gates, ads gating, and billing store behavior continue to read from the same entitlement source.
+- Added Paddle webhook signature verification without adding new package dependencies.
+- Added targeted Paddle helper, client, and Premium screen tests.
+
+### Scope
+- Paddle sandbox billing foundation only.
+- No visual redesign, input-field rollback, onboarding flow changes, simulator math, food logging logic, ads placement logic, Firebase rules/data contract, PWA/service-worker behavior, nav redesign, or toast visual design changed.
+
 ## INPUT-11B — Onboarding input typography override fix
 **Date:** 2026-06-10
 **Type:** shared UI / onboarding input polish

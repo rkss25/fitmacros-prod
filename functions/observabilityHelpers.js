@@ -80,7 +80,7 @@ function sanitizeObservabilityRecord(record = {}) {
 function buildObservabilityConfig(env = process.env) {
   return {
     allowedOrigins: parseAllowedOrigins(
-      env.OBSERVABILITY_ALLOWED_ORIGINS || env.STRIPE_ALLOWED_ORIGINS || ''
+      env.OBSERVABILITY_ALLOWED_ORIGINS || env.PADDLE_ALLOWED_ORIGINS || env.STRIPE_ALLOWED_ORIGINS || ''
     ),
   };
 }
