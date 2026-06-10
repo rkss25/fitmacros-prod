@@ -3,6 +3,7 @@ import {
   calculateTdee,
   getActivityMultiplier,
   getAgeFromDateOfBirth,
+  getExpectedGoalForWeights,
   normalizeProfileInput,
   sanitizeProfileForWrite,
   validateProfileInput,
@@ -14,6 +15,28 @@ import {
 } from '../core/engine/indexPublic';
 
 describe('profile domain', () => {
+
+  it('derives the expected goal from current and target weight', () => {
+    expect(getExpectedGoalForWeights(70, 60)).toBe('cut');
+    expect(getExpectedGoalForWeights(70, 80)).toBe('gain');
+    expect(getExpectedGoalForWeights(70, 70.2)).toBe('maintain');
+  });
+
+  it('blocks a goal that contradicts current and target weight', () => {
+    const result = validateProfileInput({
+      dateOfBirth: '1990-05-15',
+      sex: 'male',
+      heightCm: 180,
+      currentWeightKg: 70,
+      targetWeightKg: 60,
+      activityLevel: 'moderate',
+      goal: 'gain',
+    });
+
+    expect(result.isValid).toBe(false);
+    expect(result.errors.goal).toContain('Lose weight');
+  });
+
   it('normalizes a valid profile input', () => {
     const result = normalizeProfileInput({
       dateOfBirth: '1990-05-15',

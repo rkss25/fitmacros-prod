@@ -1,29 +1,52 @@
+import { SelectEntryControl, TextareaEntryControl, TextEntryControl } from '../../../components/ui/SharedFormControls';
+
 export default function PublicFormField({
   label,
   id,
   name,
   type = 'text',
+  as = '',
   value,
   onChange,
   placeholder,
   required = false,
+  disabled = false,
   rows = 5,
   options = [],
   error = '',
   expanded = false,
   onToggleExpanded = null,
-  attachmentLabel = '',
+  allowAttachments = false,
+  attachmentLabel = 'Add attachment',
   attachments = [],
   onAttachmentChange = null,
+  onAttachmentsChange = null,
   onAttachmentRemove = null,
   attachmentError = '',
-  maxFiles = 0,
+  onAttachmentErrorChange = null,
+  maxFiles = 3,
   accept = '',
 }) {
-  const isTextarea = type === 'textarea';
-  const isSelect = type === 'select';
+  const resolvedType = as || type;
+  const isTextarea = resolvedType === 'textarea';
+  const isSelect = resolvedType === 'select';
   const fieldId = id || name;
-  const describedBy = error ? `${fieldId}-error` : undefined;
+  const errorId = error ? `${fieldId}-error` : '';
+  const attachmentErrorId = attachmentError ? `${fieldId}-attachment-error` : '';
+  const describedBy = [errorId, attachmentErrorId].filter(Boolean).join(' ') || undefined;
+  const effectiveOnAttachmentChange = onAttachmentChange || ((event) => {
+    const files = Array.from(event.target.files || []).slice(0, maxFiles);
+    onAttachmentsChange?.(files);
+    onAttachmentErrorChange?.('');
+    event.target.value = '';
+  });
+  const effectiveOnAttachmentRemove = onAttachmentRemove || ((index) => {
+    onAttachmentsChange?.(attachments.filter((_, attachmentIndex) => attachmentIndex !== index));
+    onAttachmentErrorChange?.('');
+  });
+  const shouldRenderAttachments = Boolean(
+    allowAttachments && (onAttachmentChange || onAttachmentsChange)
+  );
 
   return (
     <label className="fm-public-form-field" htmlFor={fieldId}>
@@ -31,30 +54,34 @@ export default function PublicFormField({
 
       {isTextarea ? (
         <div className={expanded ? 'fm-public-form-field__textarea-wrap fm-public-form-field__textarea-wrap--expanded' : 'fm-public-form-field__textarea-wrap'}>
-          <textarea
+          <TextareaEntryControl
             id={fieldId}
             name={name}
             value={value}
             onChange={onChange}
             placeholder={placeholder}
             required={required}
+            disabled={disabled}
             rows={expanded ? Math.max(rows, 10) : rows}
+            invalid={Boolean(error)}
             aria-describedby={describedBy}
             className="input-control fm-public-form-field__control fm-public-form-field__textarea"
           />
           {onToggleExpanded ? (
-            <button type="button" className="fm-public-form-field__expand" onClick={onToggleExpanded}>
+            <button type="button" className="fm-public-form-field__expand" onClick={onToggleExpanded} disabled={disabled}>
               {expanded ? 'Collapse' : 'Expand'}
             </button>
           ) : null}
         </div>
       ) : isSelect ? (
-        <select
+        <SelectEntryControl
           id={fieldId}
           name={name}
           value={value}
           onChange={onChange}
           required={required}
+          disabled={disabled}
+          invalid={Boolean(error)}
           aria-describedby={describedBy}
           className="input-control fm-public-form-field__control"
         >
@@ -63,9 +90,9 @@ export default function PublicFormField({
               {option.label}
             </option>
           ))}
-        </select>
+        </SelectEntryControl>
       ) : (
-        <input
+        <TextEntryControl
           id={fieldId}
           name={name}
           type={type}
@@ -73,12 +100,14 @@ export default function PublicFormField({
           onChange={onChange}
           placeholder={placeholder}
           required={required}
+          disabled={disabled}
+          invalid={Boolean(error)}
           aria-describedby={describedBy}
           className="input-control fm-public-form-field__control"
         />
       )}
 
-      {attachmentLabel && onAttachmentChange ? (
+      {shouldRenderAttachments ? (
         <div className="fm-public-form-field__attachments">
           <label className="fm-public-form-field__attachment-button">
             {attachmentLabel}
@@ -87,7 +116,8 @@ export default function PublicFormField({
               type="file"
               multiple={maxFiles !== 1}
               accept={accept}
-              onChange={onAttachmentChange}
+              onChange={effectiveOnAttachmentChange}
+              disabled={disabled}
             />
           </label>
 
@@ -96,26 +126,25 @@ export default function PublicFormField({
               {attachments.map((file, index) => (
                 <span key={`${file.name}-${index}`} className="fm-public-form-field__attachment-chip">
                   <span>{file.name}</span>
-                  {onAttachmentRemove ? (
-                    <button
-                      type="button"
-                      className="fm-public-form-field__attachment-remove"
-                      onClick={() => onAttachmentRemove(index)}
-                      aria-label={`Remove ${file.name}`}
-                    >
-                      ×
-                    </button>
-                  ) : null}
+                  <button
+                    type="button"
+                    className="fm-public-form-field__attachment-remove"
+                    onClick={() => effectiveOnAttachmentRemove(index)}
+                    aria-label={`Remove ${file.name}`}
+                    disabled={disabled}
+                  >
+                    ×
+                  </button>
                 </span>
               ))}
             </div>
           ) : null}
 
-          {attachmentError ? <span className="fm-public-form-field__attachment-error">{attachmentError}</span> : null}
+          {attachmentError ? <span id={attachmentErrorId} className="fm-public-form-field__attachment-error">{attachmentError}</span> : null}
         </div>
       ) : null}
 
-      {error ? <span id={`${fieldId}-error`} className="fm-public-form-field__error">{error}</span> : null}
+      {error ? <span id={errorId} className="fm-public-form-field__error">{error}</span> : null}
     </label>
   );
 }

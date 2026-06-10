@@ -20,6 +20,7 @@ import {
   sexOptions,
 } from '../lib/profileOptions';
 import { formatValueWithUnit } from '../../../lib/utils/format';
+import { getGoalOptionLockState } from '../onboarding/utils';
 
 export default function ProfileInformationSection({
   isOnboarding = false,
@@ -35,6 +36,7 @@ export default function ProfileInformationSection({
   onSave,
   onCancel,
 }) {
+  const goalLockState = getGoalOptionLockState(infoForm);
   const actions = customActions ?? (isOnboarding ? null : !editing ? (
     <ProfileActionBar>
       <ProfileActionButton
@@ -156,7 +158,7 @@ export default function ProfileInformationSection({
             </ProfileControl>
           </ProfileFieldCard>
 
-          <ProfileFieldCard label="Goal">
+          <ProfileFieldCard label="Goal" helper={editing ? goalLockState.helper : null}>
             <ProfileControl
               as="select"
               value={infoForm.goal}
@@ -164,7 +166,11 @@ export default function ProfileInformationSection({
               disabled={!editing}
             >
               {goalOptions.map((option) => (
-                <option key={option.value} value={option.value}>
+                <option
+                  key={option.value}
+                  value={option.value}
+                  disabled={option.value !== goalLockState.expectedGoal}
+                >
                   {option.label}
                 </option>
               ))}

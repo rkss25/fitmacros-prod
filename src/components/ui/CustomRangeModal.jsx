@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import DialogOverlay from './overlays/DialogOverlay';
 import ComposerActionBar from './ComposerActionBar';
 import FormattedDateField from './FormattedDateField';
+import { SharedFieldBlock } from './SharedFormControls';
 import { appIcons } from './appIcons';
 
 import styles from './CustomRangeModal.module.css';
@@ -102,7 +103,7 @@ export default function CustomRangeModal({
         </div>
 
         <div className={styles.fields}>
-          <FieldBlock label="From">
+          <SharedFieldBlock label="From" htmlFor={startDateId} className={styles.fieldBlock} labelClassName={styles.fieldLabel}>
             <FormattedDateField
               value={draft.startDate}
               onChange={handleStartDateChange}
@@ -112,8 +113,8 @@ export default function CustomRangeModal({
               name={startDateId}
               placeholder=""
             />
-          </FieldBlock>
-          <FieldBlock label="To">
+          </SharedFieldBlock>
+          <SharedFieldBlock label="To" htmlFor={endDateId} className={styles.fieldBlock} labelClassName={styles.fieldLabel}>
             <FormattedDateField
               value={draft.endDate}
               onChange={handleEndDateChange}
@@ -123,7 +124,7 @@ export default function CustomRangeModal({
               name={endDateId}
               placeholder=""
             />
-          </FieldBlock>
+          </SharedFieldBlock>
         </div>
 
         <div className={styles.footer}>
@@ -138,15 +139,6 @@ export default function CustomRangeModal({
           />
         </div>
     </DialogOverlay>
-  );
-}
-
-function FieldBlock({ label, children }) {
-  return (
-    <div className={styles.fieldBlock}>
-      <label className={styles.fieldLabel}>{label}</label>
-      {children}
-    </div>
   );
 }
 

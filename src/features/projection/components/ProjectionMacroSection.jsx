@@ -2,10 +2,12 @@ import { useState } from 'react';
 
 import FormFieldCard, { FormFieldCardGrid } from '../../../components/ui/FormFieldCard';
 import LogSectionCard from '../../../components/ui/LogSectionCard';
+import {
+  NumberEntryControl,
+  ReadOnlyEntryControl,
+} from '../../../components/ui/SharedFormControls';
 import { appIcons } from '../../../components/ui/appIcons';
-import { lockedFieldControlClassName, sharedTextEntryControlClassName } from '../../../components/ui/sharedFieldStyles';
 import { formatGoalLabel } from '../../../domain/goals';
-import { getInputLimitAttributes, parseBoundedOptionalNumber } from '../../../lib/forms/inputBounds';
 import styles from './ProjectionMacroSection.module.css';
 
 export default function ProjectionMacroSection({
@@ -30,24 +32,15 @@ export default function ProjectionMacroSection({
       <div className={styles.targetsStack}>
         <FormFieldCardGrid className={styles.sectionGrid}>
           <FormFieldCard label="Target Weight">
-            <input
-              className={sharedTextEntryControlClassName}
-              type="number"
-              {...getInputLimitAttributes('weightKg')}
+            <NumberEntryControl
+              limitKey="weightKg"
               value={scenario.targetWeightKg}
-              onChange={(event) => onUpdateField('targetWeightKg', parseBoundedOptionalNumber(event.target.value, 'weightKg'))}
+              onValueChange={(value) => onUpdateField('targetWeightKg', value === '' ? '' : Number(value))}
             />
           </FormFieldCard>
 
           <FormFieldCard label="Goal">
-            <input
-              className={[sharedTextEntryControlClassName, lockedFieldControlClassName].filter(Boolean).join(' ')}
-              value={formatGoalLabel(scenario.goal)}
-              readOnly
-              disabled
-              aria-readonly="true"
-              tabIndex={-1}
-            />
+            <ReadOnlyEntryControl value={formatGoalLabel(scenario.goal)} />
           </FormFieldCard>
 
           <MacroInputField
@@ -96,14 +89,11 @@ export default function ProjectionMacroSection({
 function MacroInputField({ label, value, limitKey, onChange }) {
   return (
     <FormFieldCard label={label}>
-      <input
-        className={sharedTextEntryControlClassName}
-        type="number"
-        {...getInputLimitAttributes(limitKey)}
+      <NumberEntryControl
+        limitKey={limitKey}
         value={value}
-        onChange={(event) => onChange(parseBoundedOptionalNumber(event.target.value, limitKey))}
+        onValueChange={(nextValue) => onChange(nextValue === '' ? '' : Number(nextValue))}
       />
     </FormFieldCard>
   );
 }
-

@@ -1,13 +1,12 @@
-import { useId } from 'react';
-
 import FormattedDateField from '../../../components/ui/FormattedDateField';
 import {
-  lockedFieldControlClassName,
-  sharedSelectControlClassName,
-  sharedTextEntryControlClassName,
-} from '../../../components/ui/sharedFieldStyles';
+  NumberEntryControl,
+  ReadOnlyEntryControl,
+  SelectEntryControl,
+  TextEntryControl,
+} from '../../../components/ui/SharedFormControls';
 import CompactFeatureSection from '../../../components/layout/CompactFeatureSection';
-import { getInputLimitAttributes, limitNumericInput } from '../../../lib/forms/inputBounds';
+import { limitNumericInput } from '../../../lib/forms/inputBounds';
 import styles from './ProfileCommon.module.css';
 
 export function ProfileFieldCard({ label, children, helper = null }) {
@@ -46,37 +45,25 @@ export function ProfileControl({
   disabled = false,
   style = {},
   limitKey = '',
+  type = undefined,
   ...props
 }) {
-  const generatedFieldId = `profile-control-${useId().replace(/:/g, '')}`;
-  const Component = as;
-  const isSelect = as === 'select';
+  const sharedProps = {
+    ...props,
+    disabled,
+    style,
+    className: [styles.controlCompact, props.className].filter(Boolean).join(' '),
+  };
 
-  const sharedClassName = isSelect
-    ? sharedSelectControlClassName
-    : sharedTextEntryControlClassName;
+  if (as === 'select') {
+    return <SelectEntryControl {...sharedProps} />;
+  }
 
-  const boundedProps = limitKey ? getInputLimitAttributes(limitKey) : {};
-  const boundedOnChange = limitKey && typeof props.onChange === 'function'
-    ? (event) => props.onChange({ ...event, target: { ...event.target, value: limitNumericInput(event.target.value, limitKey) } })
-    : props.onChange;
+  if (type === 'number' || limitKey) {
+    return <NumberEntryControl {...sharedProps} type={type} limitKey={limitKey} />;
+  }
 
-  return (
-    <Component
-      {...props}
-      {...boundedProps}
-      onChange={boundedOnChange}
-      id={props.id || generatedFieldId}
-      name={props.name || props.id || generatedFieldId}
-      className={[
-        sharedClassName,
-        styles.controlCompact,
-        props.className,
-      ].filter(Boolean).join(' ')}
-      disabled={disabled}
-      style={style}
-    />
-  );
+  return <TextEntryControl {...sharedProps} type={type} limitKey={limitKey} />;
 }
 
 export function ProfileDateControl({ value, onChange, disabled = false }) {
@@ -92,20 +79,10 @@ export function ProfileDateControl({ value, onChange, disabled = false }) {
 }
 
 export function ProfileReadOnlyControl(props) {
-  const generatedFieldId = `profile-readonly-${useId().replace(/:/g, '')}`;
-
   return (
-    <input
+    <ReadOnlyEntryControl
       {...props}
-      id={props.id || generatedFieldId}
-      name={props.name || props.id || generatedFieldId}
-      className={[sharedTextEntryControlClassName, styles.controlCompact, lockedFieldControlClassName, props.className]
-        .filter(Boolean)
-        .join(' ')}
-      readOnly
-      disabled
-      aria-readonly="true"
-      tabIndex={-1}
+      className={[styles.controlCompact, props.className].filter(Boolean).join(' ')}
     />
   );
 }
@@ -123,7 +100,6 @@ export function ProfileMacroInput({
         type="number"
         value={value}
         onChange={(event) => onChange(limitNumericInput(event.target.value, limitKey))}
-        {...getInputLimitAttributes(limitKey)}
         disabled={disabled}
       />
       <div className={styles.recommendation}>{recommendationText}</div>

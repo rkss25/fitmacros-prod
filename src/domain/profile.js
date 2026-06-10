@@ -44,6 +44,36 @@ function clampNumber(value, min, max) {
   return Math.min(Math.max(value, min), max);
 }
 
+export function getExpectedGoalForWeights(currentWeightKg, targetWeightKg) {
+  const current = toFiniteNumber(currentWeightKg, 0);
+  const target = toFiniteNumber(targetWeightKg, current);
+  const thresholdKg = 0.5;
+
+  if (target < current - thresholdKg) return 'cut';
+  if (target > current + thresholdKg) return 'gain';
+  return 'maintain';
+}
+
+export function getGoalWeightAlignmentMessage(profile = {}) {
+  const normalizedProfile = normalizeProfileInput(profile);
+  const expectedGoal = getExpectedGoalForWeights(
+    normalizedProfile.currentWeightKg,
+    normalizedProfile.targetWeightKg
+  );
+
+  if (normalizedProfile.goal === expectedGoal) return '';
+
+  if (expectedGoal === 'cut') {
+    return 'Your target weight is lower than your current weight, so the goal must stay Lose weight.';
+  }
+
+  if (expectedGoal === 'gain') {
+    return 'Your target weight is higher than your current weight, so the goal must stay Gain weight.';
+  }
+
+  return 'Your target weight is close to your current weight, so the goal must stay Maintain weight.';
+}
+
 export function normalizeSexValue(value, fallback = 'male') {
   const normalizedValue = normalizeText(value, fallback).toLowerCase();
 
@@ -189,6 +219,12 @@ export function validateProfileInput(profile = {}) {
 
   if (!PROFILE_LIMITS.allowedGoalValues.includes(normalizedProfile.goal)) {
     errors.goal = 'Select a valid goal.';
+  } else {
+    const goalAlignmentMessage = getGoalWeightAlignmentMessage(normalizedProfile);
+
+    if (goalAlignmentMessage) {
+      errors.goal = goalAlignmentMessage;
+    }
   }
 
   return {

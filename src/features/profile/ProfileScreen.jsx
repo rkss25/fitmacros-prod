@@ -277,9 +277,14 @@ export default function ProfileScreen({ mode = 'update' }) {
   function updateInfoField(key, value) {
     setInfoForm((previous) => {
       const nextForm = { ...previous, [key]: value };
+      const expectedGoal = inferGoalFromWeights(nextForm.currentWeightKg, nextForm.targetWeightKg);
 
       if (key === 'currentWeightKg' || key === 'targetWeightKg') {
-        nextForm.goal = inferGoalFromWeights(nextForm.currentWeightKg, nextForm.targetWeightKg);
+        nextForm.goal = expectedGoal;
+      }
+
+      if (key === 'goal' && value !== expectedGoal) {
+        nextForm.goal = expectedGoal;
       }
 
       return nextForm;

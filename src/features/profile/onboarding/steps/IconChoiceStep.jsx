@@ -21,6 +21,8 @@ export default function IconChoiceStep({ title, helper, icon, fieldKey, options,
               iconColor={option.color || 'var(--color-brand-accent)'}
               label={option.label}
               onClick={() => updateInfoField(fieldKey, option.value)}
+              disabled={Boolean(option.disabled)}
+              disabledReason={option.disabledReason || ''}
             />
           );
         })}

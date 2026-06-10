@@ -4,10 +4,10 @@ import ComposerSectionCard from '../../../components/ui/ComposerSectionCard';
 import MacroSplitPreview from '../../../components/ui/MacroSplitPreview';
 import { appIcons } from '../../../components/ui/appIcons';
 import {
-  sharedSelectControlClassName,
-  sharedTextEntryControlClassName,
-} from '../../../components/ui/sharedFieldStyles';
-import { getInputLimitAttributes, limitNumericInput } from '../../../lib/forms/inputBounds';
+  NumberEntryControl,
+  SelectEntryControl,
+  SharedFieldBlock,
+} from '../../../components/ui/SharedFormControls';
 import styles from './HistoryAdjustmentEditor.module.css';
 import { formatDateRangeDisplay } from '../../../lib/utils/dateRange';
 import { formatValueWithUnit } from '../../../lib/utils/format';
@@ -55,12 +55,14 @@ export default function HistoryAdjustmentEditor({
         <div className={styles.fields}>
           <ComposerSectionCard icon={appIcons.controls.calendar} title="Logged Day">
 
-            <div className={styles.fieldBlock}>
-              <p className={styles.fieldInstruction}>
-                Only days inside the selected range are available.
-              </p>
-              <select
-                className={[sharedSelectControlClassName, styles.control, styles.selectControl].filter(Boolean).join(' ')}
+            <SharedFieldBlock
+              label="Logged day"
+              htmlFor="history-adjustment-day"
+              className={styles.fieldBlock}
+              helper="Only days inside the selected range are available."
+            >
+              <SelectEntryControl
+                controlClassName={[styles.control, styles.selectControl].filter(Boolean).join(' ')}
                 value={dayId}
                 onChange={(event) => onDateChange?.(event.target.value)}
                 disabled={disabled || loading || dayOptions.length === 0}
@@ -73,8 +75,8 @@ export default function HistoryAdjustmentEditor({
                     {formatDateRangeDisplay(option.value)}
                   </option>
                 ))}
-              </select>
-            </div>
+              </SelectEntryControl>
+            </SharedFieldBlock>
           </ComposerSectionCard>
 
           <ComposerSectionCard icon={appIcons.composer.macroSplit} title="Macros">
@@ -86,6 +88,7 @@ export default function HistoryAdjustmentEditor({
               <AdjustmentField
                 label="Protein"
                 fieldName="history-adjustment-protein"
+                limitKey="adjustmentMacroG"
                 value={form.proteinG}
                 onChange={(value) => onFieldChange('proteinG', value)}
                 disabled={disabled}
@@ -93,6 +96,7 @@ export default function HistoryAdjustmentEditor({
               <AdjustmentField
                 label="Carbs"
                 fieldName="history-adjustment-carbs"
+                limitKey="adjustmentMacroG"
                 value={form.carbsG}
                 onChange={(value) => onFieldChange('carbsG', value)}
                 disabled={disabled}
@@ -103,6 +107,7 @@ export default function HistoryAdjustmentEditor({
               <AdjustmentField
                 label="Fat"
                 fieldName="history-adjustment-fat"
+                limitKey="adjustmentMacroG"
                 value={form.fatG}
                 onChange={(value) => onFieldChange('fatG', value)}
                 disabled={disabled}
@@ -110,6 +115,7 @@ export default function HistoryAdjustmentEditor({
               <AdjustmentField
                 label="Calories"
                 fieldName="history-adjustment-calories"
+                limitKey="adjustmentCalories"
                 value={form.kcal}
                 onChange={(value) => onFieldChange('kcal', value)}
                 disabled={disabled}
@@ -145,38 +151,27 @@ export default function HistoryAdjustmentEditor({
   );
 }
 
-function FieldBlock({ label, fieldId, helper = '', children }) {
-  return (
-    <div className={styles.fieldBlock}>
-      <label className={styles.fieldLabel} htmlFor={fieldId}>{label}</label>
-      {children}
-      {helper ? <p className={styles.helperText}>{helper}</p> : null}
-    </div>
-  );
-}
-
 function AdjustmentField({
   label,
   fieldName,
+  limitKey,
   value,
   onChange,
   disabled,
 }) {
   return (
-    <FieldBlock label={label} fieldId={fieldName}>
-      <input
-        className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
-        type="number"
-        inputMode="decimal"
+    <SharedFieldBlock label={label} htmlFor={fieldName} className={styles.fieldBlock}>
+      <NumberEntryControl
+        controlClassName={styles.control}
         value={value}
-        onChange={(event) => onChange(limitNumericInput(event.target.value, fieldName === 'kcal' ? 'adjustmentCalories' : 'adjustmentMacroG'))}
-        {...getInputLimitAttributes(fieldName === 'kcal' ? 'adjustmentCalories' : 'adjustmentMacroG')}
+        onValueChange={onChange}
+        limitKey={limitKey}
         disabled={disabled}
         placeholder="0"
         name={fieldName}
         id={fieldName}
       />
-    </FieldBlock>
+    </SharedFieldBlock>
   );
 }
 

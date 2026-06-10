@@ -214,6 +214,29 @@ export function buildPlanEvaluation(goal, tdee, kcal) {
   };
 }
 
+
+export function getGoalLabel(goal) {
+  switch (goal) {
+    case 'gain':
+      return 'Gain weight';
+    case 'cut':
+      return 'Lose weight';
+    default:
+      return 'Maintain weight';
+  }
+}
+
+export function getGoalOptionLockState(infoForm = {}) {
+  const expectedGoal = inferGoalFromWeights(infoForm.currentWeightKg, infoForm.targetWeightKg);
+  const helper = `${getGoalLabel(expectedGoal)} is selected from your current and target weight. Change your target weight first if your goal changed.`;
+
+  return {
+    expectedGoal,
+    helper,
+    disabledReason: helper,
+  };
+}
+
 export function getGoalStory(goal) {
   switch (goal) {
     case 'gain':

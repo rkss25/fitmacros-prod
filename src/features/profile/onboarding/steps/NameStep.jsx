@@ -1,5 +1,6 @@
 import { useId } from 'react';
 
+import { TextEntryControl } from '../../../../components/ui/SharedFormControls';
 import QuestionFrame from '../components/QuestionFrame';
 import styles from '../components/OnboardingShared.module.css';
 
@@ -12,11 +13,11 @@ export default function NameStep({ name, setName }) {
       description="Tell us what to call you first, then we’ll build your starting plan."
     >
       <div className={styles.nameInputShell}>
-        <input
+        <TextEntryControl
           id={inputId}
           name={inputId}
           value={name}
-          onChange={(event) => setName(event.target.value)}
+          onValueChange={setName}
           placeholder="Your name"
           autoFocus
           className={styles.nameInput}

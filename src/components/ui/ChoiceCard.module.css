@@ -70,3 +70,11 @@
   line-height: var(--app-type-onboarding-choice-line-height);
   font-weight: var(--app-type-onboarding-choice-weight);
 }
+
+
+.disabled,
+.disabled:hover {
+  cursor: not-allowed;
+  opacity: 0.48;
+  transform: none;
+}

@@ -1,3 +1,25 @@
+## INPUT-02-09 — Shared input primitive consolidation and validation hardening completion
+**Date:** 2026-06-10
+**Type:** shared UI / input validation architecture
+
+### Changed
+- Added `SharedFormControls` as the shared primitive layer for repeated text, number, select, textarea, read-only, and composer-style field-block controls.
+- Migrated repeated screen/composer inputs in Meal Composer, History Adjustment, Profile Edit, Profile common controls, Projection profile/targets, public form fields, recurring template date wrappers, custom range date wrappers, and onboarding name input to the shared primitives.
+- Preserved specialized input controls where they own unique behavior, including date picker internals, sliders/rulers, checkboxes, avatar file inputs, search fields, consent controls, honeypot fields, and upload file inputs.
+- Kept validation intent explicit through `limitKey` instead of using DOM field names to infer calorie/macro behavior.
+
+### Scope
+- Shared input creation, validation forwarding, accessibility wiring, and mobile numeric input behavior only.
+- No dependency versions, package-lock, Firebase rules/data contract, Stripe IDs, billing rules, analytics event semantics, simulator math, food logging logic, Quick Log business behavior, Meals/templates business behavior, onboarding flow order, PWA/service-worker behavior, nav, or toast visual design changed.
+
+
+## INPUT-01 — Input Validation Hardening Pass
+
+- Fixed History adjustment calories so they use the shared calorie adjustment bounds instead of the macro gram bounds.
+- Added profile/onboarding goal consistency protection for current weight versus target weight.
+- Locked contradictory goal choices in onboarding/profile UI and added helper copy explaining how to change the goal safely.
+- Fixed public form field variants so Contact/Feedback select, textarea, disabled, error, and attachment behavior match their call sites.
+- Added targeted coverage for History adjustment limits, profile goal consistency, and public form field variants.
 ## PREMIUM-ADS-10B — Premium and pricing copy strengthening
 **Date:** 2026-06-09
 **Type:** premium/public pricing copy polish

@@ -1,7 +1,7 @@
 import { appIcons } from '../../../components/ui/appIcons';
 import { activityOptions, sexOptions } from '../lib/profileOptions';
 
-import { getGoalStory } from './utils';
+import { getGoalStory, getGoalOptionLockState } from './utils';
 import NameStep from './steps/NameStep';
 import IconChoiceStep from './steps/IconChoiceStep';
 import DateStep from './steps/DateStep';
@@ -78,16 +78,22 @@ export default function renderStepContent(props) {
           unitKey="target"
         />
       );
-    case 'goal':
+    case 'goal': {
+      const goalLockState = getGoalOptionLockState(props.infoForm);
       return (
         <IconChoiceStep
           {...props}
           title="What's your main goal?"
-          helper={getGoalStory(props.infoForm.goal)}
+          helper={goalLockState.helper || getGoalStory(props.infoForm.goal)}
           fieldKey="goal"
-          options={GOAL_OPTIONS}
+          options={GOAL_OPTIONS.map((option) => ({
+            ...option,
+            disabled: option.value !== goalLockState.expectedGoal,
+            disabledReason: goalLockState.disabledReason,
+          }))}
         />
       );
+    }
     case 'activityLevel':
       return (
         <IconChoiceStep

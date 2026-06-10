@@ -1,4 +1,3 @@
-import { getInputLimitAttributes, limitNumericInput, limitTextInput } from '../../lib/forms/inputBounds';
 import { appIcons } from './appIcons';
 
 import CheckboxField from './CheckboxField';
@@ -6,9 +5,11 @@ import ComposerActionBar from './ComposerActionBar';
 import ComposerSectionCard from './ComposerSectionCard';
 import ComposerFoodSummary from './ComposerFoodSummary';
 import {
-  sharedSelectControlClassName,
-  sharedTextEntryControlClassName,
-} from './sharedFieldStyles';
+  NumberEntryControl,
+  SelectEntryControl,
+  SharedFieldBlock,
+  TextEntryControl,
+} from './SharedFormControls';
 
 import styles from './MealComposerForm.module.css';
 
@@ -59,24 +60,23 @@ export default function MealComposerForm({
         />
 
         <ComposerSectionCard icon={appIcons.composer.foodSummary} title="Details">
-
-          <FieldBlock label="Name">
-            <input
-              className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
+          <SharedFieldBlock label="Name" htmlFor="meal-name">
+            <TextEntryControl
+              controlClassName={styles.control}
               value={form.name}
-              onChange={(event) => onFieldChange('name', limitTextInput(event.target.value, 'foodName'))}
-              {...getInputLimitAttributes('foodName')}
+              onValueChange={(value) => onFieldChange('name', value)}
+              limitKey="foodName"
               placeholder={namePlaceholder}
               disabled={disabled}
               name="meal-name"
               id="meal-name"
             />
-          </FieldBlock>
+          </SharedFieldBlock>
 
           <div className={styles.twoColumn}>
-            <FieldBlock label="Category">
-              <select
-                className={[sharedSelectControlClassName, styles.control].filter(Boolean).join(' ')}
+            <SharedFieldBlock label="Category" htmlFor="meal-category">
+              <SelectEntryControl
+                controlClassName={styles.control}
                 value={form.category}
                 onChange={(event) => onFieldChange('category', event.target.value)}
                 disabled={disabled}
@@ -88,80 +88,62 @@ export default function MealComposerForm({
                     {option.label}
                   </option>
                 ))}
-              </select>
-            </FieldBlock>
+              </SelectEntryControl>
+            </SharedFieldBlock>
 
-            <FieldBlock label="Servings">
-              <input
-                className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
-                type="number"
+            <SharedFieldBlock label="Servings" htmlFor="meal-servings">
+              <NumberEntryControl
+                controlClassName={styles.control}
                 value={form[servingsFieldKey] ?? ''}
-                onChange={(event) => onFieldChange(servingsFieldKey, limitNumericInput(event.target.value, 'mealServings'))}
-                {...getInputLimitAttributes('mealServings')}
+                onValueChange={(value) => onFieldChange(servingsFieldKey, value)}
+                limitKey="mealServings"
                 disabled={disabled}
                 name="meal-servings"
                 id="meal-servings"
               />
-            </FieldBlock>
+            </SharedFieldBlock>
           </div>
         </ComposerSectionCard>
 
         <ComposerSectionCard icon={appIcons.composer.macroSplit} title="Macros">
-
           <div className={styles.twoColumn}>
-            <FieldBlock label="Protein">
-              <input
-                className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
-                type="number"
-                value={form.proteinG}
-                onChange={(event) => onFieldChange('proteinG', limitNumericInput(event.target.value, 'mealProteinG'))}
-                {...getInputLimitAttributes('mealProteinG')}
-                disabled={disabled}
-                name="meal-protein"
-                id="meal-protein"
-              />
-            </FieldBlock>
+            <MacroField
+              label="Protein"
+              fieldId="meal-protein"
+              value={form.proteinG}
+              limitKey="mealProteinG"
+              disabled={disabled}
+              onChange={(value) => onFieldChange('proteinG', value)}
+            />
 
-            <FieldBlock label="Carbs">
-              <input
-                className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
-                type="number"
-                value={form.carbsG}
-                onChange={(event) => onFieldChange('carbsG', limitNumericInput(event.target.value, 'mealCarbsG'))}
-                {...getInputLimitAttributes('mealCarbsG')}
-                disabled={disabled}
-                name="meal-carbs"
-                id="meal-carbs"
-              />
-            </FieldBlock>
+            <MacroField
+              label="Carbs"
+              fieldId="meal-carbs"
+              value={form.carbsG}
+              limitKey="mealCarbsG"
+              disabled={disabled}
+              onChange={(value) => onFieldChange('carbsG', value)}
+            />
           </div>
 
           <div className={styles.twoColumn}>
-            <FieldBlock label="Fat">
-              <input
-                className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
-                type="number"
-                value={form.fatG}
-                onChange={(event) => onFieldChange('fatG', limitNumericInput(event.target.value, 'mealFatG'))}
-                {...getInputLimitAttributes('mealFatG')}
-                disabled={disabled}
-                name="meal-fat"
-                id="meal-fat"
-              />
-            </FieldBlock>
+            <MacroField
+              label="Fat"
+              fieldId="meal-fat"
+              value={form.fatG}
+              limitKey="mealFatG"
+              disabled={disabled}
+              onChange={(value) => onFieldChange('fatG', value)}
+            />
 
-            <FieldBlock label="Calories">
-              <input
-                className={[sharedTextEntryControlClassName, styles.control].filter(Boolean).join(' ')}
-                type="number"
-                value={form.kcal}
-                onChange={(event) => onFieldChange('kcal', limitNumericInput(event.target.value, 'mealCalories'))}
-                {...getInputLimitAttributes('mealCalories')}
-                disabled={disabled}
-                name="meal-calories"
-                id="meal-calories"
-              />
-            </FieldBlock>
+            <MacroField
+              label="Calories"
+              fieldId="meal-calories"
+              value={form.kcal}
+              limitKey="mealCalories"
+              disabled={disabled}
+              onChange={(value) => onFieldChange('kcal', value)}
+            />
           </div>
         </ComposerSectionCard>
 
@@ -212,13 +194,19 @@ export default function MealComposerForm({
   );
 }
 
-
-function FieldBlock({ label, children }) {
+function MacroField({ label, fieldId, value, limitKey, disabled, onChange }) {
   return (
-    <div className={styles.fieldBlock}>
-      <label className={styles.fieldLabel}>{label}</label>
-      {children}
-    </div>
+    <SharedFieldBlock label={label} htmlFor={fieldId}>
+      <NumberEntryControl
+        controlClassName={styles.control}
+        value={value}
+        onValueChange={onChange}
+        limitKey={limitKey}
+        disabled={disabled}
+        name={fieldId}
+        id={fieldId}
+      />
+    </SharedFieldBlock>
   );
 }
 

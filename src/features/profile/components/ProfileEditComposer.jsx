@@ -3,66 +3,17 @@ import ComposerActionBar from '../../../components/ui/ComposerActionBar';
 import ComposerSectionCard from '../../../components/ui/ComposerSectionCard';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
 import {
-  lockedFieldControlClassName,
-  sharedSelectControlClassName,
-  sharedTextEntryControlClassName,
-} from '../../../components/ui/sharedFieldStyles';
+  NumberEntryControl,
+  ReadOnlyEntryControl,
+  SelectEntryControl,
+  SharedFieldBlock,
+  TextEntryControl,
+} from '../../../components/ui/SharedFormControls';
 import { appIcons } from '../../../components/ui/appIcons';
 import mealComposerStyles from '../../../components/ui/MealComposerForm.module.css';
-import { getInputLimitAttributes, limitNumericInput } from '../../../lib/forms/inputBounds';
 import { formatValueWithUnit } from '../../../lib/utils/format';
 import { activityOptions, goalOptions, sexOptions } from '../lib/profileOptions';
-
-function joinClassNames(...values) {
-  return values.filter(Boolean).join(' ');
-}
-
-function FieldBlock({ label, children }) {
-  return (
-    <div className={mealComposerStyles.fieldBlock}>
-      <label className={mealComposerStyles.fieldLabel}>{label}</label>
-      {children}
-    </div>
-  );
-}
-
-function TextControl({ className = '', limitKey = '', onChange, ...props }) {
-  const boundedProps = limitKey ? getInputLimitAttributes(limitKey) : {};
-  return (
-    <input
-      {...props}
-      {...boundedProps}
-      onChange={limitKey && typeof onChange === 'function'
-        ? (event) => onChange({ ...event, target: { ...event.target, value: limitNumericInput(event.target.value, limitKey) } })
-        : onChange}
-      className={joinClassNames(sharedTextEntryControlClassName, mealComposerStyles.control, className)}
-    />
-  );
-}
-
-function SelectControl({ className = '', children, ...props }) {
-  return (
-    <select
-      {...props}
-      className={joinClassNames(sharedSelectControlClassName, mealComposerStyles.control, className)}
-    >
-      {children}
-    </select>
-  );
-}
-
-function ReadOnlyControl({ value = '' }) {
-  return (
-    <input
-      className={joinClassNames(sharedTextEntryControlClassName, mealComposerStyles.control, lockedFieldControlClassName)}
-      value={value}
-      readOnly
-      disabled
-      aria-readonly="true"
-      tabIndex={-1}
-    />
-  );
-}
+import { getGoalOptionLockState } from '../onboarding/utils';
 
 export function ProfileWorkspaceComposer({
   open = false,
@@ -75,6 +26,8 @@ export function ProfileWorkspaceComposer({
   onClose,
   onSave,
 }) {
+  const goalLockState = getGoalOptionLockState(infoForm);
+
   return (
     <BottomComposer
       open={open}
@@ -103,17 +56,17 @@ export function ProfileWorkspaceComposer({
         <div className={mealComposerStyles.fields}>
           <ComposerSectionCard icon={appIcons.profile.current} title="Profile">
             <div className={mealComposerStyles.twoColumn}>
-              <FieldBlock label="Name">
-                <TextControl
+              <SharedFieldBlock label="Name" htmlFor="profile-display-name">
+                <TextEntryControl controlClassName={mealComposerStyles.control}
                   value={infoForm.displayName}
                   onChange={(event) => onInfoFieldChange('displayName', event.target.value)}
                   disabled={isBusy}
                   name="profile-display-name"
                   id="profile-display-name"
                 />
-              </FieldBlock>
+              </SharedFieldBlock>
 
-              <FieldBlock label="Birth date">
+              <SharedFieldBlock label="Birth date" htmlFor="profile-birth-date">
                 <FormattedDateField
                   label={null}
                   value={infoForm.dateOfBirth}
@@ -124,12 +77,12 @@ export function ProfileWorkspaceComposer({
                   name="profile-birth-date"
                   className={mealComposerStyles.control}
                 />
-              </FieldBlock>
+              </SharedFieldBlock>
             </div>
 
             <div className={mealComposerStyles.twoColumn}>
-              <FieldBlock label="Gender">
-                <SelectControl
+              <SharedFieldBlock label="Gender" htmlFor="profile-gender">
+                <SelectEntryControl controlClassName={mealComposerStyles.control}
                   value={infoForm.sex}
                   onChange={(event) => onInfoFieldChange('sex', event.target.value)}
                   disabled={isBusy}
@@ -139,25 +92,24 @@ export function ProfileWorkspaceComposer({
                   {sexOptions.map((option) => (
                     <option key={option.value} value={option.value}>{option.label}</option>
                   ))}
-                </SelectControl>
-              </FieldBlock>
+                </SelectEntryControl>
+              </SharedFieldBlock>
 
-              <FieldBlock label="Height">
-                <TextControl
-                  type="number"
+              <SharedFieldBlock label="Height" htmlFor="profile-height">
+                <NumberEntryControl controlClassName={mealComposerStyles.control}
                   value={infoForm.heightCm}
-                  onChange={(event) => onInfoFieldChange('heightCm', event.target.value)}
+                  onValueChange={(value) => onInfoFieldChange('heightCm', value)}
                   disabled={isBusy}
                   name="profile-height"
                   id="profile-height"
                   limitKey="heightCm"
                 />
-              </FieldBlock>
+              </SharedFieldBlock>
             </div>
 
             <div className={mealComposerStyles.twoColumn}>
-              <FieldBlock label="Activity">
-                <SelectControl
+              <SharedFieldBlock label="Activity" htmlFor="profile-activity">
+                <SelectEntryControl controlClassName={mealComposerStyles.control}
                   value={infoForm.activityLevel}
                   onChange={(event) => onInfoFieldChange('activityLevel', event.target.value)}
                   disabled={isBusy}
@@ -167,49 +119,47 @@ export function ProfileWorkspaceComposer({
                   {activityOptions.map((option) => (
                     <option key={option.value} value={option.value}>{option.label}</option>
                   ))}
-                </SelectControl>
-              </FieldBlock>
+                </SelectEntryControl>
+              </SharedFieldBlock>
 
-              <FieldBlock label="Current weight">
-                <TextControl
-                  type="number"
+              <SharedFieldBlock label="Current weight" htmlFor="profile-current-weight">
+                <NumberEntryControl controlClassName={mealComposerStyles.control}
                   value={infoForm.currentWeightKg}
-                  onChange={(event) => onInfoFieldChange('currentWeightKg', event.target.value)}
+                  onValueChange={(value) => onInfoFieldChange('currentWeightKg', value)}
                   disabled={isBusy}
                   name="profile-current-weight"
                   id="profile-current-weight"
                   limitKey="weightKg"
                 />
-              </FieldBlock>
+              </SharedFieldBlock>
             </div>
 
             <div className={mealComposerStyles.twoColumn}>
-              <FieldBlock label="BMR">
-                <ReadOnlyControl value={derived.bmr ? formatValueWithUnit(derived.bmr, 'kcal') : ''} />
-              </FieldBlock>
+              <SharedFieldBlock label="BMR">
+                <ReadOnlyEntryControl controlClassName={mealComposerStyles.control} value={derived.bmr ? formatValueWithUnit(derived.bmr, 'kcal') : ''} />
+              </SharedFieldBlock>
 
-              <FieldBlock label="TDEE">
-                <ReadOnlyControl value={derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : ''} />
-              </FieldBlock>
+              <SharedFieldBlock label="TDEE">
+                <ReadOnlyEntryControl controlClassName={mealComposerStyles.control} value={derived.tdee ? formatValueWithUnit(derived.tdee, 'kcal') : ''} />
+              </SharedFieldBlock>
             </div>
           </ComposerSectionCard>
 
           <ComposerSectionCard icon={appIcons.profile.target} title="Targets">
             <div className={mealComposerStyles.twoColumn}>
-              <FieldBlock label="Target weight">
-                <TextControl
-                  type="number"
+              <SharedFieldBlock label="Target weight" htmlFor="target-weight">
+                <NumberEntryControl controlClassName={mealComposerStyles.control}
                   value={infoForm.targetWeightKg}
-                  onChange={(event) => onInfoFieldChange('targetWeightKg', event.target.value)}
+                  onValueChange={(value) => onInfoFieldChange('targetWeightKg', value)}
                   disabled={isBusy}
                   name="target-weight"
                   id="target-weight"
                   limitKey="weightKg"
                 />
-              </FieldBlock>
+              </SharedFieldBlock>
 
-              <FieldBlock label="Goal">
-                <SelectControl
+              <SharedFieldBlock label="Goal" htmlFor="target-goal" helper={goalLockState.helper}>
+                <SelectEntryControl controlClassName={mealComposerStyles.control}
                   value={infoForm.goal}
                   onChange={(event) => onInfoFieldChange('goal', event.target.value)}
                   disabled={isBusy}
@@ -217,62 +167,64 @@ export function ProfileWorkspaceComposer({
                   id="target-goal"
                 >
                   {goalOptions.map((option) => (
-                    <option key={option.value} value={option.value}>{option.label}</option>
+                    <option
+                      key={option.value}
+                      value={option.value}
+                      disabled={option.value !== goalLockState.expectedGoal}
+                    >
+                      {option.label}
+                    </option>
                   ))}
-                </SelectControl>
-              </FieldBlock>
+                </SelectEntryControl>
+              </SharedFieldBlock>
             </div>
 
             <div className={mealComposerStyles.twoColumn}>
-              <FieldBlock label="Protein">
-                <TextControl
-                  type="number"
+              <SharedFieldBlock label="Protein" htmlFor="target-protein">
+                <NumberEntryControl controlClassName={mealComposerStyles.control}
                   value={macroForm.proteinG}
-                  onChange={(event) => onMacroFieldChange('proteinG', event.target.value)}
+                  onValueChange={(value) => onMacroFieldChange('proteinG', value)}
                   disabled={isBusy}
                   name="target-protein"
                   id="target-protein"
                   limitKey="targetProteinG"
                 />
-              </FieldBlock>
+              </SharedFieldBlock>
 
-              <FieldBlock label="Carbs">
-                <TextControl
-                  type="number"
+              <SharedFieldBlock label="Carbs" htmlFor="target-carbs">
+                <NumberEntryControl controlClassName={mealComposerStyles.control}
                   value={macroForm.carbsG}
-                  onChange={(event) => onMacroFieldChange('carbsG', event.target.value)}
+                  onValueChange={(value) => onMacroFieldChange('carbsG', value)}
                   disabled={isBusy}
                   name="target-carbs"
                   id="target-carbs"
                   limitKey="targetCarbsG"
                 />
-              </FieldBlock>
+              </SharedFieldBlock>
             </div>
 
             <div className={mealComposerStyles.twoColumn}>
-              <FieldBlock label="Fat">
-                <TextControl
-                  type="number"
+              <SharedFieldBlock label="Fat" htmlFor="target-fat">
+                <NumberEntryControl controlClassName={mealComposerStyles.control}
                   value={macroForm.fatG}
-                  onChange={(event) => onMacroFieldChange('fatG', event.target.value)}
+                  onValueChange={(value) => onMacroFieldChange('fatG', value)}
                   disabled={isBusy}
                   name="target-fat"
                   id="target-fat"
                   limitKey="targetFatG"
                 />
-              </FieldBlock>
+              </SharedFieldBlock>
 
-              <FieldBlock label="Calories">
-                <TextControl
-                  type="number"
+              <SharedFieldBlock label="Calories" htmlFor="target-calories">
+                <NumberEntryControl controlClassName={mealComposerStyles.control}
                   value={macroForm.kcal}
-                  onChange={(event) => onMacroFieldChange('kcal', event.target.value)}
+                  onValueChange={(value) => onMacroFieldChange('kcal', value)}
                   disabled={isBusy}
                   name="target-calories"
                   id="target-calories"
                   limitKey="targetCalories"
                 />
-              </FieldBlock>
+              </SharedFieldBlock>
             </div>
           </ComposerSectionCard>
 

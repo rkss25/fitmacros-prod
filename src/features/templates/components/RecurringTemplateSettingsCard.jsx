@@ -5,6 +5,7 @@ import CompactDayOfWeekSelector from '../../../components/ui/CompactDayOfWeekSel
 import ComposerFoodSummary from '../../../components/ui/ComposerFoodSummary';
 import ComposerSectionCard from '../../../components/ui/ComposerSectionCard';
 import FormattedDateField from '../../../components/ui/FormattedDateField';
+import { SharedFieldBlock } from '../../../components/ui/SharedFormControls';
 import { appIcons } from '../../../components/ui/appIcons';
 import { getTodayKey } from '../../../lib/utils/date';
 import { RECURRING_DAY_OPTIONS } from '../lib/recurringTemplateConfig';
@@ -113,7 +114,7 @@ export default function RecurringTemplateSettingsCard({
         </div>
 
         <div className={styles.fieldsRow}>
-          <FieldBlock label="From">
+          <SharedFieldBlock label="From" htmlFor="recurring-start-date" className={styles.fieldBlock} labelClassName={styles.fieldLabel}>
             <FormattedDateField
               value={form.startDate}
               onChange={(value) => onFieldChange('startDate', value)}
@@ -123,9 +124,9 @@ export default function RecurringTemplateSettingsCard({
               name="recurring-start-date"
               disabled={disabled || !form.enabled}
             />
-          </FieldBlock>
+          </SharedFieldBlock>
 
-          <FieldBlock label="To">
+          <SharedFieldBlock label="To" htmlFor="recurring-end-date" className={styles.fieldBlock} labelClassName={styles.fieldLabel}>
             <FormattedDateField
               value={form.endDate}
               onChange={(value) => onFieldChange('endDate', value)}
@@ -136,18 +137,9 @@ export default function RecurringTemplateSettingsCard({
               placeholder=""
               disabled={disabled || !form.enabled || form.isInfinite}
             />
-          </FieldBlock>
+          </SharedFieldBlock>
         </div>
       </ComposerSectionCard>
-    </div>
-  );
-}
-
-function FieldBlock({ label, children }) {
-  return (
-    <div className={styles.fieldBlock}>
-      <label className={styles.fieldLabel}>{label}</label>
-      {children}
     </div>
   );
 }

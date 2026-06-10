@@ -12,6 +12,8 @@ export default function ChoiceCard({
   label,
   onClick,
   value,
+  disabled = false,
+  disabledReason = '',
 }) {
   const isGrid = variant === 'grid';
 
@@ -20,10 +22,14 @@ export default function ChoiceCard({
       type="button"
       className={joinClassNames(
         isGrid ? styles.gridCard : styles.listCard,
-        active ? styles.active : ''
+        active ? styles.active : '',
+        disabled ? styles.disabled : ''
       )}
       onClick={onClick}
       aria-pressed={active}
+      aria-disabled={disabled}
+      disabled={disabled}
+      title={disabledReason || undefined}
       style={{ '--icon-color': iconColor }}
       data-value={value}
     >

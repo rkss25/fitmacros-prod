@@ -174,3 +174,11 @@ select.control {
 
   
 }
+
+.helperText {
+  margin: 0;
+  font-size: var(--form-type-helper-size);
+  line-height: var(--form-type-helper-line-height);
+  font-weight: var(--form-type-helper-weight);
+  color: var(--form-type-helper-color);
+}
