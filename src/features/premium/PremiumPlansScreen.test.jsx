@@ -50,7 +50,7 @@ describe('PremiumPlansScreen', () => {
     renderScreen();
 
     expect(screen.getByRole('heading', { name: 'Go Premium', level: 1 })).toBeInTheDocument();
-    expect(screen.getByText('Keep daily tracking free. Upgrade when you want deeper ranges, faster repeat logging, planning tools, and exports.')).toBeInTheDocument();
+    expect(screen.getByText('Keep the core tracker free. Upgrade when you want deeper history, stronger insights, repeat-meal automation, planning tools, and exports.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Pricing', level: 2 })).toBeInTheDocument();
     expect(screen.getByText('Both plans include a 14-day free trial. Choose monthly or annual before checkout. Billing starts after the trial, and you can cancel anytime.')).toBeInTheDocument();
     expect(screen.getByText('$3.99')).toBeInTheDocument();
@@ -61,6 +61,10 @@ describe('PremiumPlansScreen', () => {
     expect(screen.getByRole('button', { name: /checkout annual/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Start your 14-day free trial', level: 2 })).toBeInTheDocument();
     expect(screen.getByText('Try Premium free for 14 days, then $3.99/month. Cancel anytime.')).toBeInTheDocument();
+    expect(screen.getByText('Full history and insights ranges for deeper progress review')).toBeInTheDocument();
+    expect(screen.getByText('Advanced charts and pattern analysis for smarter decisions')).toBeInTheDocument();
+    expect(screen.getByText('One week of history, insights, and adherence tracking')).toBeInTheDocument();
+    expect(document.body.textContent || '').not.toContain('1W');
     expect(screen.queryByRole('button', { name: /use monthly instead/i })).not.toBeInTheDocument();
   });
 

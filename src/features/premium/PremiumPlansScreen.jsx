@@ -21,18 +21,19 @@ const MONTHLY_PRICE = '$3.99';
 const ANNUAL_PRICE = '$29.99';
 
 const PREMIUM_BENEFITS = [
-  'Full history and insights beyond 1W',
-  'Advanced charts that reveal patterns faster',
-  'Unlimited saved meals for repeat logging',
-  'Auto-log recurring meals to save time',
-  'Simulator planning and PDF exports',
+  'Full history and insights ranges for deeper progress review',
+  'Advanced charts and pattern analysis for smarter decisions',
+  'Projection simulator and PDF reports for plan testing',
+  'Unlimited saved meals for faster repeat logging',
+  'Auto-log recurring meals when your routine repeats',
   'Ad-free tracking with fewer distractions',
 ];
 
 const FREE_BENEFITS = [
-  'Daily food logging and macro tracking',
-  'Quick Log for fast entries',
-  '1W history and insights',
+  'Daily macro dashboard for calories, protein, carbs, and fat',
+  'Quick Log and everyday logging tools for fast entries',
+  'One week of history, insights, and adherence tracking',
+  'Saved meal templates up to the free limit',
   'History adjustments for filtered dates',
 ];
 
@@ -129,7 +130,7 @@ export default function PremiumPlansScreen() {
             description={
               isPremium
                 ? 'You have full ranges, automation, planning tools, exports, and an ad-free tracker.'
-                : 'Keep daily tracking free. Upgrade when you want deeper ranges, faster repeat logging, planning tools, and exports.'
+                : 'Keep the core tracker free. Upgrade when you want deeper history, stronger insights, repeat-meal automation, planning tools, and exports.'
             }
           />
 
@@ -179,7 +180,7 @@ export default function PremiumPlansScreen() {
             icon={appIcons.premium.checklist}
             titleAs="h2"
             title="What you get"
-            description="Free stays useful for daily tracking. Premium unlocks the tools that make fitmacros faster, deeper, and easier to keep using."
+            description="Free covers the real daily workflow. Premium adds depth, automation, planning, and fewer limits when fitmacros becomes part of your routine."
           />
 
           <div className={styles.benefitGroups}>

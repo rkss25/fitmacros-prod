@@ -4,7 +4,15 @@ Status date: 2026-06-09
 
 ## Source of truth
 
-This document reflects the current uploaded repo after the approved premium gating, ads placement, and follow-up hardening slices through PREMIUM-ADS-10. The repo remains the source of truth for implementation details.
+This document reflects the current uploaded repo after the approved premium gating, ads placement, and follow-up hardening slices through PREMIUM-ADS-10B. The repo remains the source of truth for implementation details.
+
+
+## Implemented in PREMIUM-ADS-10B
+
+- Strengthened the authenticated Go Premium `What you get` Free and Premium benefit wording so the value framing matches the public Pricing page more closely.
+- Replaced customer-facing `1W` shorthand in Premium/Pricing plan copy with `one week` wording.
+- Clarified Premium benefit language around full history and insights ranges, advanced chart pattern analysis, projection PDF reports, unlimited templates, auto-log, and ad-free tracking.
+- Kept the change copy-only: no entitlement, billing, Stripe, ads placement, route, simulator, food logging, onboarding, PWA, nav, or toast behavior was changed.
 
 ## Implemented in PREMIUM-02 / PREMIUM-03
 

@@ -234,7 +234,7 @@ export const growthPageContent = {
   pricing: {
     // Page header
     headline: 'Honest pricing. Free that actually works.',
-    subhead: 'Track the core workflow for free, or start Premium with a 14-day free trial when you want full history, deeper insights, planning tools, and automation.',
+    subhead: 'Track the core workflow for free, or start Premium with a 14-day free trial when you want deeper history, stronger insights, planning tools, automation, and an ad-free app.',
 
     // Plan details
     freePlan: {
@@ -242,16 +242,16 @@ export const growthPageContent = {
       price: '$0',
       cadence: 'No credit card · No expiry',
       headline: 'Core tracking, free forever.',
-      body: 'A real macro-tracking workflow for daily logging, targets, and everyday progress checks.',
+      body: 'A real macro-tracking workflow for daily logging, targets, saved meals, and everyday progress checks.',
       features: [
         { text: 'Daily macro dashboard — calories, protein, carbs, fat', included: true },
-        { text: 'Quick-add and everyday logging tools', included: true },
-        { text: 'Saved meal templates (up to free limit)', included: true },
-        { text: '1W history and consistency view', included: true },
-        { text: '1W insights and adherence tracking', included: true },
+        { text: 'Quick Log and everyday logging tools', included: true },
+        { text: 'Saved meal templates up to the free limit', included: true },
+        { text: 'One week of history and consistency review', included: true },
+        { text: 'One week of insights and adherence tracking', included: true },
         { text: 'Full onboarding and target setup', included: true },
         { text: 'Projection simulator', included: false },
-        { text: 'Extended history depth', included: false },
+        { text: 'Full history and insights ranges', included: false },
         { text: 'Unlimited templates and auto-log', included: false },
         { text: 'Advanced insights and pattern analysis', included: false },
       ],
@@ -266,13 +266,13 @@ export const growthPageContent = {
       monthlyLabel: 'Flexible',
       annualLabel: 'Recommended',
       headline: 'More depth when you want it.',
-      body: 'Premium adds the higher-leverage tools: full ranges, advanced insights, projection planning, exports, auto-log, and unlimited templates.',
+      body: 'Premium adds the higher-leverage tools for serious tracking: full ranges, advanced insights, projection planning, PDF reports, auto-log, unlimited templates, and an ad-free app.',
       features: [
         { text: 'Everything in Free', included: true },
-        { text: 'Full history and insights ranges', included: true },
-        { text: 'Projection simulator and scenario planning', included: true },
-        { text: 'Unlimited templates and auto-log support', included: true },
-        { text: 'Advanced insights, charts, and exports', included: true },
+        { text: 'Full history and insights ranges for deeper progress review', included: true },
+        { text: 'Advanced charts and pattern analysis for smarter decisions', included: true },
+        { text: 'Projection simulator and PDF reports for plan testing', included: true },
+        { text: 'Unlimited templates and auto-log for repeat routines', included: true },
         { text: 'Ad-free experience', included: true },
         { text: 'Priority access to new features', included: true },
       ],
@@ -291,7 +291,7 @@ export const growthPageContent = {
       },
       {
         q: 'What happens if I cancel Premium?',
-        a: 'You drop back to the free plan. Your data stays intact. You keep everything you logged — you just lose access to Premium features like projection tools and extended history until you resubscribe.',
+        a: 'You drop back to the free plan. Your data stays intact. You keep everything you logged — you just lose access to Premium features like projection tools, full history ranges, advanced insights, auto-log, and ad-free tracking until you resubscribe.',
       },
       {
         q: 'Is there a free trial of Premium?',
@@ -306,7 +306,7 @@ export const growthPageContent = {
     // Legacy fields
     eyebrow: 'Pricing',
     title: 'Honest pricing. Free that actually works.',
-    description: 'Track your macros properly at no cost. Premium adds a 14-day free trial, full ranges, automation, and deeper planning tools.',
+    description: 'Track your macros properly at no cost. Premium adds a 14-day free trial, full ranges, automation, planning tools, PDF reports, and an ad-free app.',
     sections: [],
   },
 };

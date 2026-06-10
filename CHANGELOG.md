@@ -1,3 +1,17 @@
+## PREMIUM-ADS-10B — Premium and pricing copy strengthening
+**Date:** 2026-06-09
+**Type:** premium/public pricing copy polish
+
+### Changed
+- Strengthened the authenticated Go Premium `What you get` Free and Premium benefit wording so it matches the clearer value framing used on the public Pricing page.
+- Updated public Pricing plan feature copy to avoid `1W` shorthand and use customer-facing `one week` wording instead.
+- Clarified Premium value language around full ranges, advanced charts, projection PDF reports, auto-log, unlimited templates, and ad-free tracking.
+- Added targeted copy assertions so `1W` shorthand does not return to the Premium/Pricing plan copy.
+
+### Scope
+- Premium page copy, public Pricing page content, targeted tests, docs, and changelog only.
+- No billing logic, Stripe IDs, Firebase rules/data contract, package files, ads behavior, premium gates, simulator math, logging, onboarding, PWA behavior, nav, or toast behavior changed.
+
 ## PREMIUM-ADS-10 — Premium and ads audit implementation pass
 **Date:** 2026-06-09
 **Type:** premium contract hardening / ads placement cleanup / copy correction
