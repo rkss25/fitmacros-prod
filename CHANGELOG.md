@@ -1,3 +1,17 @@
+## INPUT-11B — Onboarding input typography override fix
+**Date:** 2026-06-10
+**Type:** shared UI / onboarding input polish
+
+### Changed
+- Fixed the real CSS cascade issue where the iOS/mobile zoom guard could override the approved onboarding input variant back to the normal 16px control size.
+- Added a more specific onboarding variant override inside the iOS zoom guard so the onboarding name input keeps the larger shared onboarding typography while normal app inputs still avoid mobile zoom.
+- Added targeted coverage that checks the onboarding typography override remains present in the global stylesheet.
+
+### Scope
+- Onboarding shared input typography cascade only.
+- No onboarding flow order, validation logic, auth behavior, profile display formatting, Firebase rules/data contract, billing, ads, analytics, PWA/service-worker, nav, or toast behavior changed.
+
+
 ## AUTH-01 — Google account picker and logout session cleanup
 **Date:** 2026-06-10
 **Type:** authentication / PWA account switching hardening

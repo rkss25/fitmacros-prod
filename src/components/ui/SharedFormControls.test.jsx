@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -43,6 +46,15 @@ describe('SharedFormControls', () => {
     const input = screen.getByRole('textbox');
     expect(input).toHaveClass('fm-text-entry-control');
     expect(input).toHaveClass('fm-text-entry-control--onboarding');
+  });
+
+
+
+  it('keeps the onboarding typography override above the iOS zoom guard', () => {
+    const globalsCss = readFileSync(resolve(process.cwd(), 'src/styles/globals.css'), 'utf8');
+    expect(globalsCss).toContain('.fm-text-entry-control.fm-text-entry-control--onboarding');
+    expect(globalsCss).toContain('font-size: var(--app-type-onboarding-input-size) !important;');
+    expect(globalsCss).toContain('line-height: var(--app-type-onboarding-input-line-height) !important;');
   });
 
   it('applies numeric bounds and mobile keyboard intent', () => {

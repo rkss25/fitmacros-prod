@@ -20,6 +20,7 @@ Older prompts and reports are reference only and must not override the current c
 
 - Onboarding now uses an explicit `variant="onboarding"` on the shared text entry control for the name step.
 - The variant keeps onboarding inside the shared input architecture while allowing the larger onboarding input typography needed by the oversized rounded field shell.
+- The onboarding variant must also win inside the iOS/mobile zoom guard in `src/styles/globals.css`; normal controls keep the 16px zoom-safe fallback, but `.fm-text-entry-control.fm-text-entry-control--onboarding` keeps `--app-type-onboarding-input-size`.
 - Do not replace onboarding normal text/number fields with local raw inputs for typography changes. Add or reuse a shared input variant instead.
 - The variant is visual-size only; it does not change validation rules, limit keys, mobile keyboard behavior, or onboarding flow logic.
 

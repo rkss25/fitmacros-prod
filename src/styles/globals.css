@@ -110,6 +110,11 @@
       font-size: var(--form-type-control-size) !important;
       line-height: var(--form-type-control-line-height) !important;
     }
+
+    .fm-text-entry-control.fm-text-entry-control--onboarding {
+      font-size: var(--app-type-onboarding-input-size) !important;
+      line-height: var(--app-type-onboarding-input-line-height) !important;
+    }
   }
 }
 
