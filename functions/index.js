@@ -71,10 +71,6 @@ function readSecretValue(secretDefinition, fallbackEnvName) {
 function readPaddleConfig() {
   return {
     paddleApiKey: readSecretValue(paddleApiKeySecret, 'PADDLE_API_KEY'),
-    paddleWebhookSecret: readSecretValue(
-      paddleWebhookSecretSecret,
-      'PADDLE_WEBHOOK_SECRET'
-    ),
     paddleEnvironment: normalizePaddleEnvironment(process.env.PADDLE_ENV || 'sandbox'),
     paddleMonthlyPriceId: String(
       process.env.PADDLE_PREMIUM_MONTHLY_PRICE_ID || ''
@@ -83,6 +79,15 @@ function readPaddleConfig() {
       process.env.PADDLE_PREMIUM_ANNUAL_PRICE_ID || ''
     ).trim(),
     allowedOrigins: parseAllowedOrigins(process.env.PADDLE_ALLOWED_ORIGINS),
+  };
+}
+
+function readPaddleWebhookConfig() {
+  return {
+    paddleWebhookSecret: readSecretValue(
+      paddleWebhookSecretSecret,
+      'PADDLE_WEBHOOK_SECRET'
+    ),
     webhookToleranceSeconds: Number.parseInt(
       process.env.PADDLE_WEBHOOK_TOLERANCE_SECONDS || '300',
       10
@@ -680,7 +685,8 @@ exports.paddleWebhook = onRequest(
     secrets: [paddleWebhookSecretSecret],
   },
   async (req, res) => {
-    const { paddleWebhookSecret, webhookToleranceSeconds } = readPaddleConfig();
+    const { paddleWebhookSecret, webhookToleranceSeconds } =
+      readPaddleWebhookConfig();
 
     if (!paddleWebhookSecret) {
       logger.error('paddle_webhook_not_configured');

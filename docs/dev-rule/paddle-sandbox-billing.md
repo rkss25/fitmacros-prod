@@ -35,16 +35,29 @@ VITE_PADDLE_PREMIUM_ANNUAL_PRICE_ID=pri_...
 
 ## Required Firebase Functions values
 
-These must not be committed to the repo:
+These must not be committed to the repo.
+
+`functions/.env` should contain only non-secret runtime values plus backend-only values that are intentionally loaded as environment variables for the deployed Functions code:
 
 ```text
 PADDLE_ENV=sandbox
-PADDLE_API_KEY=pdl_sdbx_apikey_...
-PADDLE_WEBHOOK_SECRET=pdl_ntfset_...
 PADDLE_ALLOWED_ORIGINS=https://staging.fitmacros.app,https://fitmacros.app
 PADDLE_PREMIUM_MONTHLY_PRICE_ID=pri_...
 PADDLE_PREMIUM_ANNUAL_PRICE_ID=pri_...
 ```
+
+Firebase Secret Manager should hold private secret values:
+
+```text
+PADDLE_API_KEY=pdl_sdbx_apikey_...
+PADDLE_WEBHOOK_SECRET=<Paddle notification destination secret key>
+```
+
+Secret access must stay scoped by function:
+
+- `createPaddleCustomerProfile` and `createPaddlePortalSession` bind only `PADDLE_API_KEY` because they call the Paddle API.
+- `paddleWebhook` binds only `PADDLE_WEBHOOK_SECRET` because it verifies signed Paddle webhook payloads.
+- Do not read `PADDLE_WEBHOOK_SECRET` from customer or portal functions; Firebase v2 blocks secret access unless the function explicitly lists that secret in its dependency array.
 
 ## Required Paddle webhook events
 

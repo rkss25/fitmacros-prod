@@ -1,3 +1,15 @@
+## BILLING-03 — Paddle secret scope fix
+**Date:** 2026-06-10
+**Type:** billing backend / Firebase Functions secret binding
+
+### Changed
+- Split Paddle runtime config from Paddle webhook config so customer-profile and customer-portal functions no longer read `PADDLE_WEBHOOK_SECRET`.
+- Kept `PADDLE_WEBHOOK_SECRET` scoped only to the `paddleWebhook` function, where it is needed for Paddle signature verification.
+- Updated Paddle sandbox billing notes to document the required Firebase Secret Manager boundary and prevent future secret-scope regressions.
+
+### Scope
+- Backend Paddle secret access only. No UI, pricing, Paddle product/price IDs, Resend setup, Turnstile setup, Firebase rules, entitlement document shape, simulator math, food logging, onboarding, PWA, nav, or toast visual design changed.
+
 ## BILLING-02 — Paddle-only billing cleanup
 **Date:** 2026-06-10
 **Type:** billing provider cleanup / legacy removal
