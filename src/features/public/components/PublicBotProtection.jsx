@@ -12,6 +12,7 @@ export default function PublicBotProtection({ action = 'public_submit', onTokenC
   const containerRef = useRef(null);
   const widgetIdRef = useRef(null);
   const [loadError, setLoadError] = useState('');
+  const [ready, setReady] = useState(false);
   const siteKey = getTurnstileSiteKey();
   const isConfigured = isTurnstileConfiguredOnClient();
 
@@ -20,6 +21,9 @@ export default function PublicBotProtection({ action = 'public_submit', onTokenC
 
     async function mountWidget() {
       if (!isConfigured || !containerRef.current) return;
+
+      setLoadError('');
+      setReady(false);
 
       const loaded = await ensureTurnstileScriptLoaded();
       if (cancelled || !loaded || !window.turnstile || !containerRef.current) {
@@ -32,9 +36,18 @@ export default function PublicBotProtection({ action = 'public_submit', onTokenC
       widgetIdRef.current = window.turnstile.render(containerRef.current, {
         sitekey: siteKey,
         action,
-        callback: (token) => { onTokenChange?.(String(token || '')); },
-        'expired-callback': () => { onTokenChange?.(''); },
+        appearance: 'always',
+        theme: 'auto',
+        callback: (token) => {
+          setReady(true);
+          onTokenChange?.(String(token || ''));
+        },
+        'expired-callback': () => {
+          setReady(false);
+          onTokenChange?.('');
+        },
         'error-callback': () => {
+          setReady(false);
           onTokenChange?.('');
           setLoadError('Bot protection needs to be retried. Please refresh and try again.');
         },
@@ -55,6 +68,7 @@ export default function PublicBotProtection({ action = 'public_submit', onTokenC
   useEffect(() => {
     if (widgetIdRef.current !== null && typeof window !== 'undefined' && window.turnstile?.reset) {
       window.turnstile.reset(widgetIdRef.current);
+      setReady(false);
       onTokenChange?.('');
     }
   }, [resetSignal, onTokenChange]);
@@ -65,8 +79,12 @@ export default function PublicBotProtection({ action = 'public_submit', onTokenC
 
   return (
     <div className={styles.shell}>
-      <div ref={containerRef} />
-      {loadError ? <p className={styles.error}>{loadError}</p> : null}
+      <div className={styles.header}>
+        <span className={styles.label}>Bot protection</span>
+        <span className={ready ? styles.ready : styles.pending}>{ready ? 'Verified' : 'Required'}</span>
+      </div>
+      <div className={styles.widget} ref={containerRef} />
+      {loadError ? <p className={styles.error}>{loadError}</p> : <p className={styles.message}>Protected by Cloudflare Turnstile.</p>}
     </div>
   );
 }

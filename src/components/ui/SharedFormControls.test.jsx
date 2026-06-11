@@ -36,8 +36,26 @@ describe('SharedFormControls', () => {
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(input).toHaveAttribute('aria-describedby', 'food-name-helper food-name-error');
 
-    fireEvent.change(input, { target: { value: 'x'.repeat(120) } });
-    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ target: expect.objectContaining({ value: 'x'.repeat(100) }) }));
+    fireEvent.change(input, { target: { name: 'foodName', value: 'x'.repeat(120) } });
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ target: expect.objectContaining({ name: 'foodName', value: 'x'.repeat(100) }) }));
+  });
+
+  it('preserves input and textarea names when emitting bounded change events', () => {
+    const onTextChange = vi.fn();
+    const onTextareaChange = vi.fn();
+    render(
+      <>
+        <TextEntryControl name="contactName" value="" onChange={onTextChange} />
+        <TextareaEntryControl name="message" value="" onChange={onTextareaChange} />
+      </>
+    );
+
+    const [input, textarea] = screen.getAllByRole('textbox');
+    fireEvent.change(input, { target: { value: 'Alias' } });
+    fireEvent.change(textarea, { target: { value: 'Hello fitmacros' } });
+
+    expect(onTextChange).toHaveBeenCalledWith(expect.objectContaining({ target: expect.objectContaining({ name: 'contactName', value: 'Alias' }) }));
+    expect(onTextareaChange).toHaveBeenCalledWith(expect.objectContaining({ target: expect.objectContaining({ name: 'message', value: 'Hello fitmacros' }) }));
   });
 
   it('supports the onboarding-sized text input variant without changing shared defaults', () => {

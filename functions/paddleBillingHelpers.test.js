@@ -33,10 +33,9 @@ test('resolves Paddle price ids by billing interval', () => {
 
 test('builds customer and portal session payloads safely', () => {
   assert.deepEqual(
-    buildPaddleCustomerPayload({ email: 'user@example.com', displayName: 'Ronel', uid: 'uid-1' }),
+    buildPaddleCustomerPayload({ email: 'user@example.com', uid: 'uid-1' }),
     {
       email: 'user@example.com',
-      name: 'Ronel',
       custom_data: {
         firebaseUid: 'uid-1',
         billingProvider: 'paddle',

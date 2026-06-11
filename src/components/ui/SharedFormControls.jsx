@@ -9,6 +9,29 @@ import {
 import mealComposerStyles from './MealComposerForm.module.css';
 import { getControlA11yProps, joinClassNames } from './sharedInputA11y';
 
+
+function buildSyntheticChangeEvent(event, value) {
+  const target = event?.target || {};
+
+  return {
+    ...event,
+    target: {
+      ...target,
+      id: target.id,
+      name: target.name,
+      type: target.type,
+      value,
+    },
+    currentTarget: {
+      ...(event?.currentTarget || target),
+      id: (event?.currentTarget || target).id,
+      name: (event?.currentTarget || target).name,
+      type: (event?.currentTarget || target).type,
+      value,
+    },
+  };
+}
+
 const CONTROL_VARIANT_CLASS_NAMES = {
   default: '',
   onboarding: 'fm-text-entry-control--onboarding',
@@ -67,7 +90,7 @@ export function TextEntryControl({
     const nextValue = limitKey ? limitTextInput(event.target.value, limitKey) : event.target.value;
     onValueChange?.(nextValue, event);
     if (typeof onChange === 'function') {
-      onChange({ ...event, target: { ...event.target, value: nextValue } });
+      onChange(buildSyntheticChangeEvent(event, nextValue));
     }
   }
 
@@ -116,7 +139,7 @@ export function NumberEntryControl({
     const payload = valueAsNumber && nextValue !== '' ? Number(nextValue) : nextValue;
     onValueChange?.(payload, event);
     if (typeof onChange === 'function') {
-      onChange({ ...event, target: { ...event.target, value: payload } });
+      onChange(buildSyntheticChangeEvent(event, payload));
     }
   }
 
@@ -191,7 +214,7 @@ export function TextareaEntryControl({
     const nextValue = limitKey ? limitTextInput(event.target.value, limitKey) : event.target.value;
     onValueChange?.(nextValue, event);
     if (typeof onChange === 'function') {
-      onChange({ ...event, target: { ...event.target, value: nextValue } });
+      onChange(buildSyntheticChangeEvent(event, nextValue));
     }
   }
 

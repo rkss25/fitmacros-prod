@@ -55,10 +55,9 @@ function buildPaddleCustomData({ uid, billingInterval = 'monthly' } = {}) {
   };
 }
 
-function buildPaddleCustomerPayload({ email = '', displayName = '', uid = '' } = {}) {
+function buildPaddleCustomerPayload({ email = '', uid = '' } = {}) {
   return {
     email: String(email || '').trim(),
-    ...(displayName ? { name: String(displayName || '').trim() } : {}),
     custom_data: {
       firebaseUid: String(uid || '').trim(),
       billingProvider: PADDLE_PROVIDER,

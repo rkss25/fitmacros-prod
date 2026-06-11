@@ -1,5 +1,20 @@
 import { FileEntryControl, SelectEntryControl, TextareaEntryControl, TextEntryControl } from '../../../components/ui/SharedFormControls';
 
+function normalizePublicFormOption(option) {
+  if (typeof option === 'string') {
+    return { value: option, label: option, disabled: false };
+  }
+
+  const value = String(option?.value ?? option?.label ?? '').trim();
+  const label = String(option?.label ?? option?.value ?? '').trim();
+
+  return {
+    value,
+    label,
+    disabled: Boolean(option?.disabled),
+  };
+}
+
 export default function PublicFormField({
   label,
   id,
@@ -44,6 +59,9 @@ export default function PublicFormField({
     onAttachmentsChange?.(attachments.filter((_, attachmentIndex) => attachmentIndex !== index));
     onAttachmentErrorChange?.('');
   });
+  const normalizedOptions = options.map(normalizePublicFormOption).filter((option) => option.value || option.label);
+  const hasEmptyOption = normalizedOptions.some((option) => option.value === '');
+  const selectPlaceholder = placeholder || (required ? `Choose ${String(label || 'an option').toLowerCase()}` : '');
   const shouldRenderAttachments = Boolean(
     allowAttachments && (onAttachmentChange || onAttachmentsChange)
   );
@@ -85,8 +103,13 @@ export default function PublicFormField({
           aria-describedby={describedBy}
           className="input-control fm-public-form-field__control"
         >
-          {options.map((option) => (
-            <option key={option.value || option.label} value={option.value}>
+          {selectPlaceholder && !hasEmptyOption ? (
+            <option value="" disabled>
+              {selectPlaceholder}
+            </option>
+          ) : null}
+          {normalizedOptions.map((option) => (
+            <option key={option.value || option.label} value={option.value} disabled={option.disabled}>
               {option.label}
             </option>
           ))}

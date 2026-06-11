@@ -14,6 +14,7 @@ const {
 } = require('./submissionSecurityHelpers');
 const { validateContactPayload, deliverContactSubmission } = require('./contactSubmissionHelpers');
 const { validateFeedbackPayload, deliverFeedbackSubmission } = require('./feedbackSubmissionHelpers');
+const { deliverWelcomeEmail, getProfileAlias } = require('./welcomeEmailHelpers');
 const { turnstileSecretKeySecret, readTurnstileConfig, isTurnstileConfigured, verifyTurnstileToken } = require('./submissionBotProtectionHelpers');
 const { ACCOUNT_DELETION_MODES, buildAccountDeletionState, deriveAccountDeletionStatus, normalizeDeletionMode } = require('./accountDeletionHelpers');
 const {
@@ -147,6 +148,10 @@ function assertPaddleReady(res) {
   return true;
 }
 
+function userDocRef(uid) {
+  return db.doc(`users/${uid}`);
+}
+
 function entitlementDocRef(uid) {
   return db.doc(`users/${uid}/entitlements/premium`);
 }
@@ -167,7 +172,39 @@ function paddleWebhookEventDocRef(eventId) {
   return db.doc(`paddle_webhook_events/${eventId}`);
 }
 
-async function getOrCreatePaddleCustomer(uid, email = '', displayName = '') {
+async function findPaddleCustomerByEmail(email = '') {
+  const normalizedEmail = String(email || '').trim();
+
+  if (!normalizedEmail || normalizedEmail.endsWith('@users.fitmacros.local')) {
+    return null;
+  }
+
+  const customers = await callPaddleApi(
+    `/customers?email=${encodeURIComponent(normalizedEmail)}`
+  );
+
+  if (!Array.isArray(customers)) {
+    return null;
+  }
+
+  return customers.find((customer) => String(customer?.id || '').startsWith('ctm_')) || null;
+}
+
+async function persistPaddleCustomerProfile(uid, profileRef, customer, email = '') {
+  await profileRef.set(
+    {
+      ownerUid: uid,
+      paddleCustomerId: String(customer?.id || '').trim(),
+      email: email || '',
+      schemaVersion: 1,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    },
+    { merge: true }
+  );
+}
+
+async function getOrCreatePaddleCustomer(uid, email = '') {
   const profileRef = billingProfileDocRef(uid);
   const profileSnap = await profileRef.get();
   const existingCustomerId = profileSnap.get('paddleCustomerId');
@@ -176,29 +213,36 @@ async function getOrCreatePaddleCustomer(uid, email = '', displayName = '') {
     return existingCustomerId;
   }
 
-  const customer = await callPaddleApi('/customers', {
-    method: 'POST',
-    body: buildPaddleCustomerPayload({
-      uid,
-      email: email || `${uid}@users.fitmacros.local`,
-      displayName,
-    }),
-  });
+  const customerEmail = email || `${uid}@users.fitmacros.local`;
+  const existingCustomer = await findPaddleCustomerByEmail(customerEmail);
 
-  await profileRef.set(
-    {
-      ownerUid: uid,
-      paddleCustomerId: customer.id,
-      email: email || '',
-      displayName: displayName || '',
-      schemaVersion: 1,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-    },
-    { merge: true }
-  );
+  if (existingCustomer?.id) {
+    await persistPaddleCustomerProfile(uid, profileRef, existingCustomer, email || '');
+    return existingCustomer.id;
+  }
 
-  return customer.id;
+  try {
+    const customer = await callPaddleApi('/customers', {
+      method: 'POST',
+      body: buildPaddleCustomerPayload({
+        uid,
+        email: customerEmail,
+      }),
+    });
+
+    await persistPaddleCustomerProfile(uid, profileRef, customer, email || '');
+    return customer.id;
+  } catch (error) {
+    if (error?.status === 409 && email) {
+      const duplicateCustomer = await findPaddleCustomerByEmail(email);
+      if (duplicateCustomer?.id) {
+        await persistPaddleCustomerProfile(uid, profileRef, duplicateCustomer, email || '');
+        return duplicateCustomer.id;
+      }
+    }
+
+    throw error;
+  }
 }
 
 function toTimestampFromIsoOrNull(value) {
@@ -663,8 +707,7 @@ exports.createPaddleCustomerProfile = onRequest(
     try {
       const customerId = await getOrCreatePaddleCustomer(
         authToken.uid,
-        String(authToken.email || '').trim(),
-        String(authToken.name || '').trim()
+        String(authToken.email || '').trim()
       );
 
       res.status(200).json({ customerId });
@@ -771,7 +814,7 @@ function clampInteger(rawValue, fallbackValue, minimum, maximum) {
 
 function readPublicSubmissionConfig() {
   return {
-    allowedOrigins: parseAllowedOrigins(process.env.PUBLIC_ALLOWED_ORIGINS),
+    allowedOrigins: parseAllowedOrigins(process.env.PUBLIC_ALLOWED_ORIGINS || process.env.PADDLE_ALLOWED_ORIGINS),
     allowedOriginPatterns: parseAllowedOriginPatterns(process.env.PUBLIC_ALLOWED_ORIGIN_PATTERNS),
     rateLimitCollection: String(process.env.PUBLIC_SUBMISSION_RATE_LIMIT_COLLECTION || '_publicSubmissionRateLimits').trim() || '_publicSubmissionRateLimits',
     rateLimitWindowMs: clampInteger(process.env.PUBLIC_SUBMISSION_RATE_LIMIT_WINDOW_MS, 10_000, 1_000, 300_000),
@@ -960,6 +1003,163 @@ async function resolveAccountDeletionLifecycle(authToken) {
 
   return buildDeletionStatusResponse({ ...data, status: derivedStatus });
 }
+
+
+async function reserveWelcomeEmailDelivery(uid) {
+  const userRef = userDocRef(uid);
+
+  return db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(userRef);
+    if (!snapshot.exists) {
+      throw new Error('User profile was not found.');
+    }
+
+    const userRecord = snapshot.data() || {};
+    if (userRecord.onboardingCompleted !== true) {
+      throw new Error('Complete onboarding before sending the welcome email.');
+    }
+
+    const welcomeEmailStatus = String(userRecord.welcomeEmailStatus || '').trim();
+    if (userRecord.welcomeEmailSentAt || ['sending', 'sent', 'failed'].includes(welcomeEmailStatus)) {
+      return { shouldSend: false, userRecord };
+    }
+
+    transaction.set(
+      userRef,
+      {
+        welcomeEmailStatus: 'sending',
+        welcomeEmailLastAttemptAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      },
+      { merge: true }
+    );
+
+    return { shouldSend: true, userRecord };
+  });
+}
+
+async function markWelcomeEmailSent(uid) {
+  await userDocRef(uid).set(
+    {
+      welcomeEmailStatus: 'sent',
+      welcomeEmailSentAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    },
+    { merge: true }
+  );
+}
+
+async function markWelcomeEmailFailed(uid, error) {
+  await userDocRef(uid).set(
+    {
+      welcomeEmailStatus: 'failed',
+      welcomeEmailError: String(error?.message || 'welcome_email_failed').slice(0, 240),
+      welcomeEmailLastAttemptAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    },
+    { merge: true }
+  );
+}
+
+exports.sendWelcomeEmail = onRequest(
+  { region: REGION, secrets: [resendApiKeySecret] },
+  async (req, res) => {
+    const submissionConfig = readPublicSubmissionConfig();
+    if (!assertProtectedRequestOrigin(req, res, submissionConfig)) return;
+
+    let authToken;
+    try {
+      authToken = await verifyBearerToken(req);
+    } catch {
+      logger.warn('welcome_email_auth_failed', buildPublicSubmissionOpsContext({
+        req,
+        submissionType: 'welcome_email',
+        payload: {},
+        stage: 'auth',
+        outcome: 'rejected',
+        reason: 'missing_or_invalid_bearer_token',
+      }));
+      res.status(401).json({ error: 'You must be signed in to finish setup.' });
+      return;
+    }
+
+    const uid = String(authToken.uid || '').trim();
+    const email = String(authToken.email || '').trim();
+
+    if (!uid || !email) {
+      res.status(400).json({ error: 'A signed-in account email is required.' });
+      return;
+    }
+
+    if (!isResendConfigured(readResendConfig())) {
+      logger.warn('welcome_email_delivery_not_ready', buildPublicSubmissionOpsContext({
+        req,
+        submissionType: 'welcome_email',
+        payload: { email },
+        authToken,
+        stage: 'delivery_readiness',
+        outcome: 'blocked',
+        reason: 'resend_not_configured',
+      }));
+      res.status(503).json({ error: 'Welcome email delivery is not configured yet.' });
+      return;
+    }
+
+    let reservation;
+    try {
+      reservation = await reserveWelcomeEmailDelivery(uid);
+    } catch (error) {
+      logger.warn('welcome_email_reservation_failed', buildPublicSubmissionOpsContext({
+        req,
+        submissionType: 'welcome_email',
+        payload: { email },
+        authToken,
+        stage: 'reservation',
+        outcome: 'rejected',
+        reason: error?.message || 'reservation_failed',
+      }));
+      res.status(409).json({ error: error?.message || 'Welcome email cannot be sent yet.' });
+      return;
+    }
+
+    if (!reservation.shouldSend) {
+      res.status(200).json({ message: 'Welcome email was already sent.' });
+      return;
+    }
+
+    try {
+      await deliverWelcomeEmail({
+        email,
+        alias: getProfileAlias(reservation.userRecord),
+      });
+      await markWelcomeEmailSent(uid);
+      logger.info('welcome_email_sent', buildPublicSubmissionOpsContext({
+        req,
+        submissionType: 'welcome_email',
+        payload: { email },
+        authToken,
+        stage: 'delivery',
+        outcome: 'succeeded',
+      }));
+      res.status(200).json({ message: 'Welcome email sent.' });
+    } catch (error) {
+      await markWelcomeEmailFailed(uid, error);
+      logger.error('welcome_email_failed', {
+        ...buildPublicSubmissionOpsContext({
+          req,
+          submissionType: 'welcome_email',
+          payload: { email },
+          authToken,
+          stage: 'delivery',
+          outcome: 'failed',
+          reason: error?.message || 'delivery_failed',
+        }),
+        message: error?.message || '',
+      });
+      res.status(500).json({ error: 'Unable to send the welcome email right now.' });
+    }
+  }
+);
 
 exports.submitContactInquiry = onRequest(
   { region: REGION, secrets: [resendApiKeySecret, turnstileSecretKeySecret] },

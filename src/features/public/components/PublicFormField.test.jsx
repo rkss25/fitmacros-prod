@@ -30,6 +30,26 @@ describe('PublicFormField', () => {
     expect(screen.getByLabelText('Message').tagName).toBe('TEXTAREA');
   });
 
+
+  it('renders readable select labels from shared string option arrays', () => {
+    render(
+      <PublicFormField
+        label="Topic"
+        name="topic"
+        as="select"
+        value=""
+        onChange={vi.fn()}
+        options={["Billing / Account", "General Inquiry"]}
+        placeholder="Choose a topic"
+        required
+      />
+    );
+
+    expect(screen.getByRole('option', { name: 'Choose a topic' })).toBeDisabled();
+    expect(screen.getByRole('option', { name: 'Billing / Account' })).toHaveValue('Billing / Account');
+    expect(screen.getByRole('option', { name: 'General Inquiry' })).toHaveValue('General Inquiry');
+  });
+
   it('supports the attachment setter used by contact and feedback forms', () => {
     const onAttachmentsChange = vi.fn();
     const file = new File(['demo'], 'demo.txt', { type: 'text/plain' });

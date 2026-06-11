@@ -195,7 +195,7 @@ export function buildCanonicalUserDocument({
     // match `/users/{uid}` and onboarding must be able to repair that mismatch.
     uid: normalizeValidRootText(uid),
     email: normalizeValidRootText(existing.email || authUser?.email, '', 320),
-    displayName: normalizeValidRootText(existing.displayName || authUser?.displayName, '', 120),
+    displayName: normalizeValidRootText(existing.displayName, '', 120),
     photoURL: normalizeValidRootText(existing.photoURL || authUser?.photoURL, '', 800000),
     onboardingCompleted:
       typeof onboardingCompleted === 'boolean'
@@ -360,7 +360,7 @@ export function buildUserBootstrapDocument(user) {
   return {
     uid: normalizeText(user?.uid),
     email: normalizeText(user?.email),
-    displayName: normalizeText(user?.displayName),
+    displayName: '',
     photoURL: normalizeText(user?.photoURL),
     onboardingCompleted: false,
     preferences: {

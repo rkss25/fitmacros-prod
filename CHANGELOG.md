@@ -1,3 +1,21 @@
+## PROVIDER-01 — Paddle, Turnstile, Resend, and welcome-email hardening
+**Date:** 2026-06-11
+**Type:** provider integration / public form recovery / privacy hardening
+
+### Changed
+- Fixed the shared public select field so Contact and Feedback subject dropdowns render string-based option labels instead of blank entries.
+- Fixed shared bounded text and textarea change events so public form fields preserve their `name` values and remain typeable.
+- Made Contact and Feedback display signed-in email only, while submission names use the fitmacros-collected alias when available and never the Google account display name.
+- Added a visible Turnstile protection shell with clear required/verified/error states for public Contact and Feedback submissions.
+- Hardened public submission origin config by falling back to the existing Paddle allowed-origin list when a dedicated public-origin list is not set.
+- Hardened Paddle customer creation by reusing existing Paddle customers by email before creating a new one and by not sending display names to Paddle.
+- Added a Resend-backed `sendWelcomeEmail` Firebase Function that runs after onboarding completion, sends once per user, records durable delivery status, and does not block onboarding if delivery fails.
+- Added safe env example files for frontend and Firebase Functions provider configuration without committing private secrets.
+
+### Scope
+- Scoped to Paddle checkout preparation, public Contact/Feedback forms, Turnstile rendering/verification readiness, Resend delivery helpers, welcome email delivery, and Google-display-name privacy handling.
+- No simulator math, food logging, profile calculations, ads, analytics, Firebase rules, navigation, meals, dashboard, insights, PWA recovery, or broad visual redesign changed.
+
 ## BILLING-03 — Paddle secret scope fix
 **Date:** 2026-06-10
 **Type:** billing backend / Firebase Functions secret binding

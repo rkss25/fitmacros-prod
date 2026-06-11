@@ -22,15 +22,29 @@ function isResendConfigured(config = readResendConfig()) {
   return Boolean(config.apiKey && config.fromEmail && config.toEmail);
 }
 
-async function sendStructuredEmail({ subject, replyTo = '', text, attachments = [] }) {
+function resolveRecipients(to, fallbackToEmail) {
+  if (Array.isArray(to)) {
+    return to.map((entry) => String(entry || '').trim()).filter(Boolean);
+  }
+
+  const normalizedTo = String(to || '').trim();
+  return normalizedTo ? [normalizedTo] : [fallbackToEmail].filter(Boolean);
+}
+
+async function sendStructuredEmail({ to = '', subject, replyTo = '', text, attachments = [] }) {
   const config = readResendConfig();
   if (!isResendConfigured(config)) {
     throw new Error('Resend email delivery is not configured yet.');
   }
 
+  const recipients = resolveRecipients(to, config.toEmail);
+  if (!recipients.length) {
+    throw new Error('Resend recipient is not configured yet.');
+  }
+
   const payload = {
     from: `fitmacros <${config.fromEmail}>`,
-    to: [config.toEmail],
+    to: recipients,
     subject,
     text,
   };

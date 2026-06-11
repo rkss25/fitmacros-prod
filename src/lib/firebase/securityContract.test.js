@@ -3,6 +3,7 @@ import {
   buildCanonicalUserDocument,
   buildWeightLogDocumentPayload,
   buildProgramPhaseDocumentPayload,
+  buildUserBootstrapDocument,
   CLIENT_MUTATION_SCOPES,
 } from './securityContract';
 
@@ -49,6 +50,36 @@ describe('buildCanonicalUserDocument', () => {
     expect(document.email).toHaveLength(320);
     expect(document.displayName).toHaveLength(120);
     expect(document.photoURL).toHaveLength(800000);
+  });
+
+
+  it('does not copy the Google auth display name into canonical root user identity', () => {
+    const document = buildCanonicalUserDocument({
+      uid: 'current-auth-uid',
+      existingUser: null,
+      authUser: {
+        email: 'user@test.com',
+        displayName: 'Google Account Name',
+        photoURL: 'https://example.com/photo.png',
+      },
+      writeScope: CLIENT_MUTATION_SCOPES.USER_PROFILE,
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-01-02T00:00:00.000Z'),
+    });
+
+    expect(document.email).toBe('user@test.com');
+    expect(document.displayName).toBe('');
+  });
+
+  it('does not copy the Google auth display name during clean user bootstrap', () => {
+    const document = buildUserBootstrapDocument({
+      uid: 'current-auth-uid',
+      email: 'user@test.com',
+      displayName: 'Google Account Name',
+      photoURL: 'https://example.com/photo.png',
+    });
+
+    expect(document.displayName).toBe('');
   });
 
   it('does not write optional autoLog during clean user bootstrap or fresh profile create', () => {

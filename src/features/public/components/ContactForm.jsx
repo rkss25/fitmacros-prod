@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import Button from '../../../components/ui/Button';
 import { useAuthUser } from '../../../stores/authStore.selectors';
+import { useSavedProfile } from '../../../stores/profileStore.selectors';
 import { HoneypotInputControl } from '../../../components/ui/SharedFormControls';
 import PublicFormField from './PublicFormField';
 import PublicFormSubmitState from './PublicFormSubmitState';
@@ -14,11 +15,25 @@ import { contactTopicOptions } from '../lib/publicSubmissionSubjects';
 
 import styles from './PublicSubmissionForm.module.css';
 
+function getProfileAlias(profile = {}) {
+  return String(profile?.preferredName || profile?.displayName || '').trim();
+}
+
+function getSignedInSubmissionName({ alias = '', email = '' } = {}) {
+  return alias || email || 'Signed-in user';
+}
+
 export default function ContactForm() {
   const user = useAuthUser();
+  const savedProfile = useSavedProfile();
   const isLoggedIn = Boolean(user);
   const turnstileConfigured = isTurnstileConfiguredOnClient();
-  const initialState = useMemo(() => ({ name: user?.displayName || '', email: user?.email || '', topic: '', message: '', accountContext: '', honeypot: '' }), [user?.displayName, user?.email]);
+  const signedInEmail = String(user?.email || '').trim();
+  const profileAlias = getProfileAlias(savedProfile);
+  const initialState = useMemo(
+    () => ({ name: '', email: signedInEmail, topic: '', message: '', accountContext: '', honeypot: '' }),
+    [signedInEmail]
+  );
   const [values, setValues] = useState(initialState);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -31,12 +46,19 @@ export default function ContactForm() {
 
   function handleChange(event) {
     const { name, value } = event.target;
+    if (!name) return;
     setValues((current) => ({ ...current, [name]: value }));
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
-    const submission = { ...values, name: isLoggedIn ? (user.displayName || 'Signed-in user') : values.name, email: isLoggedIn ? (user.email || '') : values.email };
+    const submission = {
+      ...values,
+      name: isLoggedIn
+        ? getSignedInSubmissionName({ alias: profileAlias, email: signedInEmail })
+        : values.name,
+      email: isLoggedIn ? signedInEmail : values.email,
+    };
     const nextErrors = validateContactSubmission(submission);
     if (isLoggedIn) { delete nextErrors.name; delete nextErrors.email; }
     setErrors(nextErrors);
@@ -82,17 +104,16 @@ export default function ContactForm() {
         </div>
         {isLoggedIn ? (
           <div className={styles.authInfo}>
-            <span className={styles.authLabel}>Signed in as</span>
-            <span className={styles.authValue}>{user.displayName || user.email}</span>
-            {user.displayName && user.email ? <span className={styles.authEmail}>{user.email}</span> : null}
+            <span className={styles.authLabel}>Signed in email</span>
+            <span className={styles.authValue}>{signedInEmail || 'Email unavailable'}</span>
           </div>
         ) : (
           <>
-            <PublicFormField label="Name" name="name" value={values.name} onChange={handleChange} error={errors.name} required disabled={submitting} />
+            <PublicFormField label="Name or alias" name="name" value={values.name} onChange={handleChange} error={errors.name} required disabled={submitting} />
             <PublicFormField label="Email" name="email" type="email" value={values.email} onChange={handleChange} error={errors.email} required disabled={submitting} />
           </>
         )}
-        <PublicFormField label="Topic" name="topic" as="select" options={contactTopicOptions} value={values.topic} onChange={handleChange} error={errors.topic} required disabled={submitting} />
+        <PublicFormField label="Topic" name="topic" as="select" options={contactTopicOptions} value={values.topic} onChange={handleChange} error={errors.topic} required disabled={submitting} placeholder="Choose a topic" />
         {!isLoggedIn ? <PublicFormField label="Existing account context (optional)" name="accountContext" value={values.accountContext} onChange={handleChange} placeholder="Account email or a short note" disabled={submitting} /> : null}
         <PublicFormField label="Message" name="message" as="textarea" rows={7} value={values.message} onChange={handleChange} error={errors.message} required allowAttachments attachments={attachments} onAttachmentsChange={setAttachments} attachmentError={attachmentError} onAttachmentErrorChange={setAttachmentError} disabled={submitting} />
         <PublicBotProtection action="contact_submit" onTokenChange={setTurnstileToken} resetSignal={turnstileResetSignal} />

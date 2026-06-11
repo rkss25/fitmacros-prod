@@ -290,6 +290,16 @@ textarea::placeholder {
   color-scheme: light;
 }
 
+
+select option {
+  background: var(--main-background);
+  color: var(--form-type-control-color);
+}
+
+select option:disabled {
+  color: var(--text-muted);
+}
+
 input[type='date']::-webkit-calendar-picker-indicator {
   opacity: 0;
   pointer-events: none;

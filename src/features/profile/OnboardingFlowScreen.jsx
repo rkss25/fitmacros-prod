@@ -30,6 +30,7 @@ import {
 } from './lib/profileForm';
 import { saveInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
 import { ensureUserProfile } from '../../lib/firebase/profileRepo';
+import { requestWelcomeEmailAfterOnboarding } from '../../lib/firebase/welcomeEmail';
 import CenteredLoader from '../../components/ui/CenteredLoader';
 import { AUTH_LOADER_MESSAGES } from '../../app/authLoaderMessages';
 import OnboardingLayout from './onboarding/components/OnboardingLayout';
@@ -388,6 +389,8 @@ export default function OnboardingFlowScreen() {
       );
       if (!completedProfile) throw new Error('Onboarding could not be completed.');
 
+      void requestWelcomeEmailAfterOnboarding();
+
       setCompletedProfileRecord(completedProfile);
       setPlanSaved(true);
       clearFeedback();
@@ -432,6 +435,7 @@ export default function OnboardingFlowScreen() {
           completedAt: new Date().toISOString(),
         });
         if (!completed) throw new Error('Onboarding could not be completed.');
+        void requestWelcomeEmailAfterOnboarding();
         setProfileLocal(completed);
       }
 

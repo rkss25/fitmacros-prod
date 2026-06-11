@@ -94,3 +94,22 @@ https://<region>-<firebase-project-id>.cloudfunctions.net/paddleWebhook
 - Do not revert Profile display-value standardization.
 - Do not hardcode Paddle API keys, webhook secrets, client tokens, or price IDs.
 - Do not move entitlement decisions into UI. Webhook-backed entitlement remains the verified source of Premium access.
+
+## 2026-06-11 provider hardening update
+
+The Paddle customer-profile function now reuses an existing Paddle customer by email before trying to create a new customer. This prevents repeated checkout attempts from failing when the signed-in email already exists in Paddle but `users/{uid}/private/billing_profile` does not yet contain a `paddleCustomerId`.
+
+Paddle customer creation does not send a `name` field. fitmacros must not use the Google account `displayName` as a customer-facing alias or billing identity. If an alias is needed in product UI, use the fitmacros-collected profile alias/preferred name only.
+
+Public Contact/Feedback submissions now share the same origin-protection fallback as billing:
+
+```text
+PUBLIC_ALLOWED_ORIGINS=https://staging.fitmacros.app,https://fitmacros.app
+PUBLIC_ALLOWED_ORIGIN_PATTERNS=http://localhost:*,http://127.0.0.1:*
+```
+
+If `PUBLIC_ALLOWED_ORIGINS` is not set, the Functions code falls back to `PADDLE_ALLOWED_ORIGINS` so staging does not fail with a missing public origin policy after billing-only env setup.
+
+Resend remains the only email provider for Contact, Feedback, and onboarding welcome email delivery. The welcome email is triggered after onboarding completion through the `sendWelcomeEmail` function, records `welcomeEmailStatus`, `welcomeEmailSentAt`, `welcomeEmailLastAttemptAt`, and `welcomeEmailError` where applicable, and is intentionally non-blocking for onboarding completion.
+
+Turnstile remains the bot-protection provider for public Contact and Feedback submissions. The frontend must render a visible protection shell and send the token to the backend. The backend must bind and read only `TURNSTILE_SECRET_KEY` for Contact/Feedback verification.
