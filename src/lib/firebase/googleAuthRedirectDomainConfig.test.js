@@ -52,6 +52,8 @@ describe('Google auth redirect domain hosting config', () => {
     const appCsp = readCspFromRule(broadAppRule);
 
     expect(appCsp).toContain('https://cdn.paddle.com');
+    expect(appCsp).toContain('https://sandbox-cdn.paddle.com');
+    expect(appCsp).toContain('style-src-elem');
     expect(appCsp).toContain('https://challenges.cloudflare.com');
     expect(appCsp).toContain('https://*.run.app');
     expect(appCsp).toContain('https://*.cloudfunctions.net');

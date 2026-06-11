@@ -1,3 +1,16 @@
+## PROVIDER-03 — Paddle sandbox stylesheet CSP correction
+**Date:** 2026-06-11
+**Type:** provider integration CSP hotfix
+
+### Changed
+- Added Paddle CDN stylesheet hosts to the deployed Vercel app CSP so Paddle.js can load `paddle.css` during sandbox checkout initialization.
+- Added an explicit `style-src-elem` policy for Paddle and Google Fonts stylesheet loading instead of relying only on `style-src` fallback behavior.
+- Extended CSP regression coverage so Paddle sandbox stylesheet hosts remain allowed.
+
+### Scope
+- Scoped to Vercel CSP and CSP regression coverage only.
+- No Firebase Functions code, secrets, simulator math, food logging, onboarding calculations, ads, analytics, Firebase rules, navigation, meals, dashboard, insights, or UI redesign changed.
+
 ## PROVIDER-02 — Runtime CSP and welcome-email retry hotfix
 **Date:** 2026-06-11
 **Type:** provider integration runtime hotfix

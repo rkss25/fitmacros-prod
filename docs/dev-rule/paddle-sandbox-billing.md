@@ -134,3 +134,16 @@ PUBLIC_SUBMISSION_ALLOWED_ORIGIN_PATTERNS=http://localhost:*,http://127.0.0.1:*
 ```
 
 Welcome email retries must remain possible after a failed Resend attempt. `welcomeEmailStatus: sent` and `welcomeEmailSentAt` are the duplicate-prevention markers; `welcomeEmailStatus: failed` is a retryable state.
+
+## 2026-06-11 Paddle stylesheet CSP correction
+
+Paddle.js loads checkout styling from Paddle CDN stylesheet hosts during runtime. The deployed Vercel CSP must allow these hosts in `style-src` and `style-src-elem`; otherwise checkout can get past the backend customer-profile function but fail in the browser while trying to load Paddle CSS.
+
+Required app CSP additions:
+
+```text
+style-src: https://cdn.paddle.com https://sandbox-cdn.paddle.com
+style-src-elem: https://cdn.paddle.com https://sandbox-cdn.paddle.com
+```
+
+This is a frontend/Vercel configuration requirement. It does not require a Firebase Functions redeploy unless backend Function code or secrets also changed.
