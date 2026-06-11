@@ -1,3 +1,19 @@
+## PROVIDER-05 — HTML email templates and attachment restrictions
+**Date:** 2026-06-11
+**Type:** provider email polish / public form attachment hardening
+
+### Changed
+- Added branded HTML email bodies for onboarding welcome email, Contact submissions, and Feedback submissions while preserving plain-text fallbacks.
+- Added BCC visibility for welcome emails using the configured support inbox (`RESEND_TO_EMAIL`).
+- Improved Contact/Feedback internal support email subjects and structured metadata layout for faster triage.
+- Restricted public form attachments to PNG, JPG, WEBP, PDF, and TXT files only across frontend and backend validation.
+- Added visible attachment helper text and clearer unsupported-file messages so files like `.md` are rejected before submission with an actionable explanation.
+- Added email-template and Resend payload tests covering HTML, BCC, attachment payloads, and escaping.
+
+### Scope
+- Scoped to Resend email rendering and Contact/Feedback attachment handling only.
+- No Paddle checkout, webhook entitlement logic, simulator math, food logging, onboarding calculations, ads, analytics, Firebase rules, navigation, meals, dashboard, insights, or broad UI redesign changed.
+
 
 ## PROVIDER-04 — Paddle checkout customer payload fix
 

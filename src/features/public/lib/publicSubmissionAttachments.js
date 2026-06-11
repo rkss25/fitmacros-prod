@@ -2,33 +2,24 @@ export const MAX_PUBLIC_SUBMISSION_ATTACHMENTS = 3;
 export const MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES = 2 * 1024 * 1024;
 export const MAX_PUBLIC_SUBMISSION_TOTAL_ATTACHMENT_BYTES = 5 * 1024 * 1024;
 
-export const PUBLIC_SUBMISSION_ATTACHMENT_ACCEPT = 'image/*,.pdf,.txt,.doc,.docx,.csv,.json,.log,.zip';
+export const PUBLIC_SUBMISSION_ATTACHMENT_ACCEPT = '.jpg,.jpeg,.png,.webp,.pdf,.txt,image/jpeg,image/png,image/webp,application/pdf,text/plain';
+export const PUBLIC_SUBMISSION_ATTACHMENT_ALLOWED_LABEL = 'PNG, JPG, WEBP, PDF, or TXT';
 
 const allowedExtensions = new Set([
   '.jpg',
   '.jpeg',
   '.png',
-  '.gif',
   '.webp',
   '.pdf',
   '.txt',
-  '.doc',
-  '.docx',
-  '.csv',
-  '.json',
-  '.log',
-  '.zip',
 ]);
 
 const allowedMimeTypes = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
   'application/pdf',
   'text/plain',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'text/csv',
-  'application/json',
-  'application/zip',
-  'application/x-zip-compressed',
 ]);
 
 function getFilenameExtension(filename = '') {
@@ -46,10 +37,6 @@ function isAllowedAttachmentType(file) {
   const filename = String(file?.name || '').trim();
   const contentType = String(file?.type || '').trim().toLowerCase();
   const extension = getFilenameExtension(filename);
-
-  if (contentType.startsWith('image/')) {
-    return true;
-  }
 
   if (allowedMimeTypes.has(contentType)) {
     return true;
@@ -76,8 +63,12 @@ function getAttachmentTotalBytes(attachments = []) {
   return attachments.reduce((sum, item) => sum + Number(item?.size || 0), 0);
 }
 
+function unsupportedTypeMessage(filename = 'This file') {
+  return `${filename} is not supported. Please attach ${PUBLIC_SUBMISSION_ATTACHMENT_ALLOWED_LABEL} files only.`;
+}
+
 export function getPublicSubmissionAttachmentHelpText() {
-  return `Up to ${MAX_PUBLIC_SUBMISSION_ATTACHMENTS} files • ${formatFileSize(MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES)} each • ${formatFileSize(MAX_PUBLIC_SUBMISSION_TOTAL_ATTACHMENT_BYTES)} total`;
+  return `Supported: ${PUBLIC_SUBMISSION_ATTACHMENT_ALLOWED_LABEL} • Up to ${MAX_PUBLIC_SUBMISSION_ATTACHMENTS} files • ${formatFileSize(MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES)} each • ${formatFileSize(MAX_PUBLIC_SUBMISSION_TOTAL_ATTACHMENT_BYTES)} total`;
 }
 
 export function buildPublicSubmissionAttachmentDrafts({
@@ -115,14 +106,14 @@ export function buildPublicSubmissionAttachmentDrafts({
     if (!isAllowedAttachmentType(file)) {
       return {
         attachments: currentAttachments,
-        error: `${filename} is not a supported file type.`,
+        error: unsupportedTypeMessage(filename),
       };
     }
 
     if (!Number.isFinite(size) || size <= 0) {
       return {
         attachments: currentAttachments,
-        error: `${filename} appears to be empty or unreadable.`,
+        error: `${filename} appears to be empty or unreadable. Please try a different file.`,
       };
     }
 
@@ -185,7 +176,7 @@ export async function serializePublicSubmissionAttachments(attachments = []) {
     }
 
     if (!isAllowedAttachmentType(file)) {
-      throw new Error(`${attachment?.name || 'Attachment'} is not a supported file type.`);
+      throw new Error(unsupportedTypeMessage(attachment?.name || 'Attachment'));
     }
 
     if (Number(file.size || 0) > MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES) {

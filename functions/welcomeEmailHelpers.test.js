@@ -21,7 +21,7 @@ test('getProfileAlias reads only the fitmacros profile alias', () => {
   assert.equal(getProfileAlias({ displayName: 'Google Name', profile: {} }), '');
 });
 
-test('deliverWelcomeEmail sends directly to the onboarded user', async () => {
+test('deliverWelcomeEmail sends html to the onboarded user and bccs support', async () => {
   let capturedBody = null;
   global.fetch = async (_url, options = {}) => {
     capturedBody = JSON.parse(options.body);
@@ -31,7 +31,9 @@ test('deliverWelcomeEmail sends directly to the onboarded user', async () => {
   await deliverWelcomeEmail({ email: 'user@example.com', alias: 'Alias' });
 
   assert.deepEqual(capturedBody.to, ['user@example.com']);
+  assert.deepEqual(capturedBody.bcc, ['support@example.com']);
   assert.equal(capturedBody.subject, 'Welcome to fitmacros');
+  assert.match(capturedBody.html, /Welcome to fitmacros/);
   assert.equal(capturedBody.reply_to, undefined);
 });
 

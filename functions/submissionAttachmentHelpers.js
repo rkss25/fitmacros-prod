@@ -9,27 +9,17 @@ const allowedExtensions = new Set([
   '.jpg',
   '.jpeg',
   '.png',
-  '.gif',
   '.webp',
   '.pdf',
   '.txt',
-  '.doc',
-  '.docx',
-  '.csv',
-  '.json',
-  '.log',
-  '.zip',
 ]);
 
 const allowedMimeTypes = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
   'application/pdf',
   'text/plain',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'text/csv',
-  'application/json',
-  'application/zip',
-  'application/x-zip-compressed',
 ]);
 
 function sanitizeAttachmentFilename(filename = '') {
@@ -45,10 +35,6 @@ function getFilenameExtension(filename = '') {
 
 function isAllowedAttachmentType({ filename = '', contentType = '' } = {}) {
   const normalizedType = String(contentType || '').trim().toLowerCase();
-
-  if (normalizedType.startsWith('image/')) {
-    return true;
-  }
 
   if (allowedMimeTypes.has(normalizedType)) {
     return true;
@@ -116,7 +102,7 @@ function normalizeSubmittedAttachments(rawAttachments = []) {
     }
 
     if (!isAllowedAttachmentType({ filename, contentType })) {
-      return { error: `${filename} is not a supported file type.` };
+      return { error: `${filename} is not supported. Please attach PNG, JPG, WEBP, PDF, or TXT files only.` };
     }
 
     const buffer = decodeBase64Attachment(contentBase64);

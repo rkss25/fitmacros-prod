@@ -24,7 +24,7 @@ describe('publicSubmissionAttachments', () => {
     const result = buildPublicSubmissionAttachmentDrafts({ files: [file] });
 
     expect(result.attachments).toHaveLength(0);
-    expect(result.error).toContain('not a supported file type');
+    expect(result.error).toContain('not supported');
   });
 
   it('rejects files over the per-file size limit', () => {
@@ -37,14 +37,14 @@ describe('publicSubmissionAttachments', () => {
   });
 
   it('serializes attachments into base64 submission payloads', async () => {
-    const file = new File(['hello world'], 'debug.log', { type: 'text/plain' });
+    const file = new File(['hello world'], 'debug.txt', { type: 'text/plain' });
     const draft = buildPublicSubmissionAttachmentDrafts({ files: [file] }).attachments;
 
     const payload = await serializePublicSubmissionAttachments(draft);
 
     expect(payload).toEqual([
       expect.objectContaining({
-        filename: 'debug.log',
+        filename: 'debug.txt',
         contentType: 'text/plain',
         size: 11,
       }),

@@ -1,4 +1,5 @@
-const { sendStructuredEmail } = require('./resendHelpers');
+const { sendStructuredEmail, readResendConfig } = require('./resendHelpers');
+const { buildWelcomeHtml } = require('./emailTemplateHelpers');
 
 function trimText(value = '', maxLength = 320) {
   return String(value || '').trim().slice(0, maxLength);
@@ -31,10 +32,14 @@ async function deliverWelcomeEmail({ email = '', alias = '' } = {}) {
     throw new Error('A user email is required for the welcome email.');
   }
 
+  const config = readResendConfig();
+
   await sendStructuredEmail({
     to: recipient,
+    bcc: config.toEmail,
     subject: 'Welcome to fitmacros',
     text: buildWelcomeEmailText({ alias }),
+    html: buildWelcomeHtml({ alias }),
   });
 }
 

@@ -153,3 +153,17 @@ This is a frontend/Vercel configuration requirement. It does not require a Fireb
 
 Paddle Checkout must receive either an existing `customer.id` or customer details such as `email`, but not both in the same checkout payload. When `createPaddleCustomerProfile` returns a Paddle customer ID, the frontend checkout payload now sends `{ customer: { id } }` only. Email is used only as a fallback when no customer ID exists.
 
+
+## 2026-06-11 email template and attachment hardening
+
+Contact, Feedback, and onboarding welcome emails are now sent with branded HTML bodies plus plain-text fallbacks. The HTML rendering is handled server-side in Firebase Functions so private provider keys remain backend-only and email presentation stays centralized with Resend delivery.
+
+Welcome emails BCC the configured support inbox (`RESEND_TO_EMAIL`) to provide quick operational visibility that onboarding-triggered email delivery fired. Contact and Feedback submissions still send directly to the support inbox and use the submitted email as `reply_to`.
+
+Public Contact/Feedback attachments are intentionally limited to a small support-safe set:
+
+```text
+PNG, JPG, WEBP, PDF, TXT
+```
+
+The frontend file picker advertises only those supported types and the backend enforces the same allowlist. Unsupported files such as `.md`, `.csv`, `.docx`, `.json`, `.log`, and `.zip` should be rejected with a clear user-facing error rather than producing a generic unreadable attachment failure.

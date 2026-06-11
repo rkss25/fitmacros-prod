@@ -9,7 +9,11 @@ import PublicPageFormShell from './PublicPageFormShell';
 import PublicBotProtection from './PublicBotProtection';
 import { submitFeedback } from '../lib/publicSubmissionApi';
 import { isTurnstileConfiguredOnClient } from '../lib/publicBotProtection';
-import { serializePublicSubmissionAttachments } from '../lib/publicSubmissionAttachments';
+import {
+  getPublicSubmissionAttachmentHelpText,
+  PUBLIC_SUBMISSION_ATTACHMENT_ACCEPT,
+  serializePublicSubmissionAttachments,
+} from '../lib/publicSubmissionAttachments';
 import { validateFeedbackSubmission } from '../lib/publicSubmissionValidation';
 import { feedbackTypeOptions } from '../lib/publicSubmissionSubjects';
 
@@ -116,7 +120,7 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
           <span className={styles.authValue}>{signedInEmail || 'Email unavailable'}</span>
         </div>
         <PublicFormField label="Feedback type" name="feedbackType" as="select" options={feedbackTypeOptions} value={values.feedbackType} onChange={handleChange} error={errors.feedbackType} required disabled={submitting} placeholder="Choose a feedback type" />
-        <PublicFormField label="Message" name="message" as="textarea" rows={7} value={values.message} onChange={handleChange} error={errors.message} required allowAttachments attachments={attachments} onAttachmentsChange={setAttachments} attachmentError={attachmentError} onAttachmentErrorChange={setAttachmentError} disabled={submitting} />
+        <PublicFormField label="Message" name="message" as="textarea" rows={7} value={values.message} onChange={handleChange} error={errors.message} required allowAttachments attachments={attachments} onAttachmentsChange={setAttachments} attachmentError={attachmentError} onAttachmentErrorChange={setAttachmentError} attachmentHelp={getPublicSubmissionAttachmentHelpText()} accept={PUBLIC_SUBMISSION_ATTACHMENT_ACCEPT} disabled={submitting} />
         <PublicBotProtection action="feedback_submit" onTokenChange={setTurnstileToken} resetSignal={turnstileResetSignal} />
         <PublicFormSubmitState error={error} success={success} />
         <div className={styles.actionRow}>

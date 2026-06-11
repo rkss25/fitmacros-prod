@@ -38,6 +38,7 @@ export default function PublicFormField({
   onAttachmentsChange = null,
   onAttachmentRemove = null,
   attachmentError = '',
+  attachmentHelp = '',
   onAttachmentErrorChange = null,
   maxFiles = 3,
   accept = '',
@@ -143,6 +144,8 @@ export default function PublicFormField({
               ariaLabel={attachmentLabel}
             />
           </label>
+
+          {attachmentHelp ? <span className="fm-public-form-field__attachment-help">{attachmentHelp}</span> : null}
 
           {attachments.length > 0 ? (
             <div className="fm-public-form-field__attachment-list">

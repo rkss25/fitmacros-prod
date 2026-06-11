@@ -744,6 +744,12 @@ input[type='number']::-webkit-inner-spin-button {
   cursor: pointer;
 }
 
+.fm-public-form-field__attachment-help {
+  color: var(--text-muted);
+  font-size: var(--type-size-caption);
+  line-height: var(--line-height-normal);
+}
+
 .fm-public-form-field__attachment-error,
 .fm-public-form-field__error {
   color: var(--danger);

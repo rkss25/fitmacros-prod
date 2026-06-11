@@ -9,7 +9,11 @@ import PublicPageFormShell from './PublicPageFormShell';
 import PublicBotProtection from './PublicBotProtection';
 import { submitContactInquiry } from '../lib/publicSubmissionApi';
 import { isTurnstileConfiguredOnClient } from '../lib/publicBotProtection';
-import { serializePublicSubmissionAttachments } from '../lib/publicSubmissionAttachments';
+import {
+  getPublicSubmissionAttachmentHelpText,
+  PUBLIC_SUBMISSION_ATTACHMENT_ACCEPT,
+  serializePublicSubmissionAttachments,
+} from '../lib/publicSubmissionAttachments';
 import { validateContactSubmission } from '../lib/publicSubmissionValidation';
 import { contactTopicOptions } from '../lib/publicSubmissionSubjects';
 
@@ -115,7 +119,7 @@ export default function ContactForm() {
         )}
         <PublicFormField label="Topic" name="topic" as="select" options={contactTopicOptions} value={values.topic} onChange={handleChange} error={errors.topic} required disabled={submitting} placeholder="Choose a topic" />
         {!isLoggedIn ? <PublicFormField label="Existing account context (optional)" name="accountContext" value={values.accountContext} onChange={handleChange} placeholder="Account email or a short note" disabled={submitting} /> : null}
-        <PublicFormField label="Message" name="message" as="textarea" rows={7} value={values.message} onChange={handleChange} error={errors.message} required allowAttachments attachments={attachments} onAttachmentsChange={setAttachments} attachmentError={attachmentError} onAttachmentErrorChange={setAttachmentError} disabled={submitting} />
+        <PublicFormField label="Message" name="message" as="textarea" rows={7} value={values.message} onChange={handleChange} error={errors.message} required allowAttachments attachments={attachments} onAttachmentsChange={setAttachments} attachmentError={attachmentError} onAttachmentErrorChange={setAttachmentError} attachmentHelp={getPublicSubmissionAttachmentHelpText()} accept={PUBLIC_SUBMISSION_ATTACHMENT_ACCEPT} disabled={submitting} />
         <PublicBotProtection action="contact_submit" onTokenChange={setTurnstileToken} resetSignal={turnstileResetSignal} />
         <PublicFormSubmitState error={error} success={success} />
         <div className={styles.actionRow}>
