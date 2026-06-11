@@ -1,6 +1,6 @@
 export const MAX_PUBLIC_SUBMISSION_ATTACHMENTS = 3;
-export const MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES = 2 * 1024 * 1024;
-export const MAX_PUBLIC_SUBMISSION_TOTAL_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+export const MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+export const MAX_PUBLIC_SUBMISSION_TOTAL_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
 export const PUBLIC_SUBMISSION_ATTACHMENT_ACCEPT = '.jpg,.jpeg,.png,.webp,.pdf,.txt,image/jpeg,image/png,image/webp,application/pdf,text/plain';
 export const PUBLIC_SUBMISSION_ATTACHMENT_ALLOWED_LABEL = 'PNG, JPG, WEBP, PDF, or TXT';

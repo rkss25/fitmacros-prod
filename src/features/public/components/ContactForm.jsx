@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Button from '../../../components/ui/Button';
 import { useAuthUser } from '../../../stores/authStore.selectors';
 import { useSavedProfile } from '../../../stores/profileStore.selectors';
@@ -27,9 +27,10 @@ export default function ContactForm() {
   const turnstileConfigured = isTurnstileConfiguredOnClient();
   const signedInEmail = String(user?.email || '').trim();
   const profileAlias = getPublicSubmissionProfileAlias(savedProfile);
+  const signedInName = getSignedInPublicSubmissionName({ alias: profileAlias, email: signedInEmail });
   const initialState = useMemo(
-    () => ({ name: '', email: signedInEmail, topic: '', message: '', accountContext: '', honeypot: '' }),
-    [signedInEmail]
+    () => ({ name: isLoggedIn ? signedInName : '', email: signedInEmail, topic: '', message: '', accountContext: '', honeypot: '' }),
+    [isLoggedIn, signedInEmail, signedInName]
   );
   const [values, setValues] = useState(initialState);
   const [errors, setErrors] = useState({});
@@ -42,6 +43,15 @@ export default function ContactForm() {
   const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
   const botProtectionRef = useRef(null);
 
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    setValues((current) => ({
+      ...current,
+      name: current.name || signedInName,
+      email: signedInEmail,
+    }));
+  }, [isLoggedIn, signedInEmail, signedInName]);
+
   function handleChange(event) {
     const { name, value } = event.target;
     if (!name) return;
@@ -52,13 +62,10 @@ export default function ContactForm() {
     event.preventDefault();
     const submission = {
       ...values,
-      name: isLoggedIn
-        ? getSignedInPublicSubmissionName({ alias: profileAlias, email: signedInEmail })
-        : values.name,
+      name: String(values.name || '').trim(),
       email: isLoggedIn ? signedInEmail : values.email,
     };
     const nextErrors = validateContactSubmission(submission);
-    if (isLoggedIn) { delete nextErrors.name; delete nextErrors.email; }
     setErrors(nextErrors);
     setError('');
     setSuccess('');
@@ -102,37 +109,31 @@ export default function ContactForm() {
       setTurnstileResetSignal((value) => value + 1);
       return;
     }
-    setSuccess(serializedAttachments.length > 0 ? 'Your message and attachments have been sent. Use Support Center for self-serve help while you wait.' : 'Your message has been sent. Use Support Center for self-serve help while you wait.');
-    setValues((current) => ({ ...initialState, name: current.name, email: current.email }));
+    setSuccess(serializedAttachments.length > 0 ? 'Sent. Your message and attachments are with us.' : 'Sent. Your message is with us.');
+    setValues((current) => ({ ...initialState, name: isLoggedIn ? current.name : '', email: isLoggedIn ? signedInEmail : current.email }));
     setAttachments([]);
     setTurnstileToken('');
     setTurnstileResetSignal((value) => value + 1);
   }
 
   return (
-    <PublicPageFormShell eyebrow="Support route" title="Contact fitmacros" description="Use this for billing, account, business, partnership, press, or general company inquiries. Product ideas belong in Feedback.">
+    <PublicPageFormShell eyebrow="Contact" title="Contact fitmacros" description="Billing, account, business, or company inquiries.">
       <form onSubmit={handleSubmit} className={styles.form}>
         <div className={styles.hiddenField} aria-hidden="true">
           <HoneypotInputControl value={values.honeypot} onChange={handleChange} />
         </div>
-        {isLoggedIn ? (
-          <div className={styles.authInfo}>
-            <span className={styles.authLabel}>Signed in email</span>
-            <span className={styles.authValue}>{signedInEmail || 'Email unavailable'}</span>
-          </div>
-        ) : (
-          <>
-            <PublicFormField label="Name or alias" name="name" value={values.name} onChange={handleChange} error={errors.name} required disabled={submitting} />
-            <PublicFormField label="Email" name="email" type="email" value={values.email} onChange={handleChange} error={errors.email} required disabled={submitting} />
-          </>
-        )}
-        <PublicFormField label="Topic" name="topic" as="select" options={contactTopicOptions} value={values.topic} onChange={handleChange} error={errors.topic} required disabled={submitting} placeholder="Choose a topic" />
-        {!isLoggedIn ? <PublicFormField label="Existing account context (optional)" name="accountContext" value={values.accountContext} onChange={handleChange} placeholder="Account email or a short note" disabled={submitting} /> : null}
-        <PublicFormField label="Message" name="message" as="textarea" rows={7} value={values.message} onChange={handleChange} error={errors.message} required allowAttachments attachments={attachments} onAttachmentsChange={setAttachments} attachmentError={attachmentError} onAttachmentErrorChange={setAttachmentError} attachmentHelp={getPublicSubmissionAttachmentHelpText()} accept={PUBLIC_SUBMISSION_ATTACHMENT_ACCEPT} disabled={submitting} />
-        <PublicBotProtection action="contact_submit" onTokenChange={setTurnstileToken} resetSignal={turnstileResetSignal} />
+        <div className={styles.fieldGrid}>
+          <PublicFormField label="Name" name="name" value={values.name} onChange={handleChange} error={errors.name} required disabled={submitting} placeholder="Your name or alias" />
+          <PublicFormField label="Email" name="email" type="email" value={isLoggedIn ? signedInEmail : values.email} onChange={handleChange} error={errors.email} required disabled={submitting || isLoggedIn} placeholder="you@example.com" />
+        </div>
+        <PublicFormField label="Category" name="topic" as="select" options={contactTopicOptions} value={values.topic} onChange={handleChange} error={errors.topic} required disabled={submitting} placeholder="Choose a category" />
+        {!isLoggedIn ? <PublicFormField label="Account context" name="accountContext" value={values.accountContext} onChange={handleChange} placeholder="Optional" disabled={submitting} /> : null}
+        <PublicFormField label="Message" name="message" as="textarea" rows={6} value={values.message} onChange={handleChange} error={errors.message} required disabled={submitting} placeholder="How can we help?" />
+        <PublicFormField label="Attachment" name="attachments" as="attachments" allowAttachments attachments={attachments} onAttachmentsChange={setAttachments} attachmentError={attachmentError} onAttachmentErrorChange={setAttachmentError} attachmentHelp={getPublicSubmissionAttachmentHelpText()} accept={PUBLIC_SUBMISSION_ATTACHMENT_ACCEPT} disabled={submitting} attachmentLabel="Choose files" />
+        <PublicBotProtection ref={botProtectionRef} action="contact_submit" onTokenChange={setTurnstileToken} resetSignal={turnstileResetSignal} />
         <PublicFormSubmitState error={error} success={success} />
         <div className={styles.actionRow}>
-          <Button type="submit" disabled={submitting} fullWidth>{submitting && turnstileConfigured && !turnstileToken ? 'Checking…' : submitting ? 'Sending…' : 'Send message'}</Button>
+          <Button type="submit" disabled={submitting}>{submitting && turnstileConfigured && !turnstileToken ? 'Checking…' : submitting ? 'Sending…' : 'Submit'}</Button>
         </div>
       </form>
     </PublicPageFormShell>

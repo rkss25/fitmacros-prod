@@ -47,6 +47,7 @@ export default function PublicFormField({
   const resolvedType = as || type;
   const isTextarea = resolvedType === 'textarea';
   const isSelect = resolvedType === 'select';
+  const isAttachmentsOnly = resolvedType === 'attachments';
   const fieldId = id || name;
   const errorId = error ? `${fieldId}-error` : '';
   const attachmentErrorId = attachmentError ? `${fieldId}-attachment-error` : '';
@@ -72,14 +73,14 @@ export default function PublicFormField({
   const hasEmptyOption = normalizedOptions.some((option) => option.value === '');
   const selectPlaceholder = placeholder || (required ? `Choose ${String(label || 'an option').toLowerCase()}` : '');
   const shouldRenderAttachments = Boolean(
-    allowAttachments && (onAttachmentChange || onAttachmentsChange)
+    (isAttachmentsOnly || allowAttachments) && (onAttachmentChange || onAttachmentsChange)
   );
 
   return (
     <label className="fm-public-form-field" htmlFor={fieldId}>
       <span className="fm-public-form-field__label">{label}</span>
 
-      {isTextarea ? (
+      {isAttachmentsOnly ? null : isTextarea ? (
         <div className={expanded ? 'fm-public-form-field__textarea-wrap fm-public-form-field__textarea-wrap--expanded' : 'fm-public-form-field__textarea-wrap'}>
           <TextareaEntryControl
             id={fieldId}

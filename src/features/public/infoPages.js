@@ -38,27 +38,8 @@ export const infoPages = {
     eyebrow: 'Company',
     title: 'Contact fitmacros',
     description:
-      'Contact is for structured business, account, billing, or company inquiries. It is not meant to be a catch-all inbox for every type of product request.',
-    sections: [
-      {
-        title: 'Use Contact for the right kinds of requests',
-        body: 'Contact is the right place for business inquiries, partnership discussions, press or media requests, general company questions, and account or billing matters that need a human response. Keeping Contact structured helps fitmacros respond more cleanly and keeps the inbox useful instead of turning it into a noisy support pile.',
-        bullets: [
-          'Billing or account questions that need review',
-          'Business or partnership outreach',
-          'Press or media requests',
-          'General company inquiries',
-        ],
-      },
-      {
-        title: 'What does not belong here',
-        body: 'Feature ideas, product suggestions, UX opinions, and general app improvement feedback should go through Feedback, not Contact. Troubleshooting should start in the Support Center and Troubleshooting pages first so the issue can be narrowed down properly before escalation.',
-      },
-      {
-        title: 'How to get a faster, better response',
-        body: 'The more specific your message, the more useful the response can be. Include the core topic, the account email if you are an existing user, what happened, and what outcome you are trying to resolve. Good support starts with good context.',
-      },
-    ],
+      'Billing, account, business, partnership, press, or general company inquiries.',
+    sections: [],
   },
   support: {
     eyebrow: 'Help',
@@ -272,33 +253,11 @@ export const infoPages = {
   },
   feedback: {
     key: 'feedback',
-    eyebrow: 'Company',
+    eyebrow: 'Product',
     title: 'Feedback',
     description:
-      'Feedback is for product improvement: feature requests, UX observations, bug reports, and suggestions that can help fitmacros become better over time.',
-    sections: [
-      {
-        title: 'Why Feedback is separate from Contact',
-        body: 'fitmacros treats product feedback differently from account, billing, and business inquiries. That separation keeps Feedback focused on product signal instead of burying it inside a mixed inbox. It also makes it easier to distinguish a genuine product issue from a general company request.',
-      },
-      {
-        title: 'Why account-linked feedback is preferred',
-        body: 'Authenticated feedback is more useful. It provides stronger trust, better context, and makes it easier to understand what part of the product the user is actually talking about. That is why fitmacros prefers signed-in feedback for feature requests, bug reports, and UX feedback instead of defaulting to anonymous submissions.',
-      },
-      {
-        title: 'What belongs here',
-        bullets: [
-          'Feature requests',
-          'Bug reports tied to real product use',
-          'UX feedback about friction, confusion, or workflow problems',
-          'Product suggestions that improve the macro-tracking experience',
-        ],
-      },
-      {
-        title: 'What does not belong here',
-        body: 'Billing problems, partnership outreach, press requests, and general account handling should go through Contact. Feedback is for improving the product itself, not for replacing the rest of the support structure.',
-      },
-    ],
+      'Bugs, UX friction, feature requests, and product suggestions.',
+    sections: [],
   },
   cookies: {
     key: 'cookies',

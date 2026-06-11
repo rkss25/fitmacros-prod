@@ -1,113 +1,20 @@
-.shell {
-  min-width: 0;
-  max-width: 100%;
-  display: grid;
-  gap: 8px;
-  padding: 12px 14px;
-  border: 1px solid var(--divider);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--main-background) 78%, var(--system-background));
+.invisible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
   overflow: hidden;
-}
-
-.shellVerified {
-  border-color: color-mix(in srgb, var(--accent) 34%, var(--divider));
-  background: color-mix(in srgb, var(--accent) 6%, var(--main-background));
-}
-
-.shellChecking {
-  border-color: color-mix(in srgb, var(--accent) 42%, var(--divider));
-}
-
-.shellError,
-.shellWarning {
-  border-color: color-mix(in srgb, var(--danger) 28%, var(--divider));
-}
-
-.statusRow {
-  min-width: 0;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-}
-
-.statusDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
-}
-
-.label {
-  min-width: 0;
-  color: var(--type-color-card-title);
-  font-size: var(--type-size-app-card-title);
-  font-weight: var(--type-weight-app-card-title);
-  line-height: var(--line-height-tight);
-}
-
-.statusPill {
-  max-width: 100%;
-  padding: 4px 8px;
-  border: 1px solid var(--divider);
-  border-radius: 999px;
-  background: var(--main-background);
-  color: var(--type-color-helper);
-  font-size: var(--type-size-app-button-compact);
-  font-weight: var(--type-weight-app-button);
-  line-height: var(--line-height-tight);
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
-.message,
 .error {
   min-width: 0;
   margin: 0;
-  font-size: var(--type-size-app-card-body);
-  line-height: var(--line-height-body);
-}
-
-.message {
-  color: var(--type-color-card-body);
-}
-
-.error {
   color: var(--danger);
-}
-
-.widgetWrap {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  max-height: 0;
-  overflow: hidden;
-}
-
-.shellChecking .widgetWrap {
-  max-height: 96px;
-  padding-top: 2px;
-}
-
-.widget {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  overflow: hidden;
-}
-
-@media (max-width: 420px) {
-  .shell {
-    padding: 11px 12px;
-  }
-
-  .statusRow {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .statusPill {
-    grid-column: 2;
-    width: fit-content;
-  }
+  font-size: var(--type-size-helper);
+  line-height: var(--line-height-body);
 }

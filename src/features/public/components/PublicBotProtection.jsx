@@ -8,33 +8,6 @@ import {
 
 import styles from './PublicBotProtection.module.css';
 
-const STATUS_COPY = {
-  idle: {
-    label: 'Ready on send',
-    message: 'We’ll run a quick check when you send. Nothing to tap right now.',
-  },
-  loading: {
-    label: 'Preparing',
-    message: 'Preparing bot protection for this form.',
-  },
-  checking: {
-    label: 'Checking',
-    message: 'Checking this submission before it is sent.',
-  },
-  verified: {
-    label: 'Verified',
-    message: 'Bot protection passed for this submission.',
-  },
-  error: {
-    label: 'Retry needed',
-    message: 'Bot protection needs to be retried before sending.',
-  },
-  unsupported: {
-    label: 'Unsupported',
-    message: 'This browser could not run bot protection. Please try another browser or refresh.',
-  },
-};
-
 function getBotProtectionErrorMessage(error) {
   const message = String(error?.message || '').trim();
   return message || 'Bot protection could not be completed. Please try again.';
@@ -49,7 +22,6 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
   const mountedRef = useRef(false);
   const pendingChallengeRef = useRef(null);
   const [loadError, setLoadError] = useState('');
-  const [status, setStatus] = useState('idle');
   const siteKey = getTurnstileSiteKey();
   const isConfigured = isTurnstileConfiguredOnClient();
 
@@ -60,8 +32,7 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
     reject(new Error(message));
   }, []);
 
-  const clearToken = useCallback((nextStatus = 'idle') => {
-    setStatus(nextStatus);
+  const clearToken = useCallback(() => {
     onTokenChange?.('');
   }, [onTokenChange]);
 
@@ -84,13 +55,11 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
     }
 
     setLoadError('');
-    setStatus('loading');
 
     const loaded = await ensureTurnstileScriptLoaded();
     if (!mountedRef.current) return false;
 
     if (!loaded || typeof window === 'undefined' || !window.turnstile || !containerRef.current) {
-      setStatus('error');
       setLoadError('Bot protection could not be loaded. Please refresh and try again.');
       return false;
     }
@@ -100,12 +69,11 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
       action,
       appearance: 'execute',
       execution: 'execute',
-      size: 'flexible',
+      size: 'invisible',
       theme: 'auto',
       callback: (token) => {
         const normalizedToken = String(token || '').trim();
         setLoadError('');
-        setStatus(normalizedToken ? 'verified' : 'error');
         onTokenChange?.(normalizedToken);
 
         if (pendingChallengeRef.current) {
@@ -116,27 +84,26 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
         }
       },
       'expired-callback': () => {
-        clearToken('idle');
+        clearToken();
         rejectPendingChallenge('Bot protection expired. Please send again.');
       },
       'error-callback': () => {
-        clearToken('error');
+        clearToken();
         setLoadError('Bot protection needs to be retried. Please send again.');
         rejectPendingChallenge('Bot protection needs to be retried. Please send again.');
       },
       'timeout-callback': () => {
-        clearToken('error');
+        clearToken();
         setLoadError('Bot protection timed out. Please send again.');
         rejectPendingChallenge('Bot protection timed out. Please send again.');
       },
       'unsupported-callback': () => {
-        clearToken('unsupported');
+        clearToken();
         setLoadError('This browser could not run bot protection. Please try another browser or refresh.');
         rejectPendingChallenge('This browser could not run bot protection. Please try another browser or refresh.');
       },
     });
 
-    setStatus('idle');
     return widgetIdRef.current !== null;
   }, [action, clearToken, isConfigured, onTokenChange, rejectPendingChallenge, siteKey]);
 
@@ -146,7 +113,7 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
       window.turnstile.reset(widgetIdRef.current);
     }
     setLoadError('');
-    clearToken('idle');
+    clearToken();
   }, [clearToken, rejectPendingChallenge]);
 
   useImperativeHandle(ref, () => ({
@@ -159,21 +126,18 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
       const ready = await renderWidget();
       if (!ready || widgetIdRef.current === null || typeof window === 'undefined' || !window.turnstile?.execute) {
         const message = 'Bot protection could not be started. Please refresh and try again.';
-        setStatus('error');
         setLoadError(message);
         throw new Error(message);
       }
 
       return new Promise((resolve, reject) => {
         pendingChallengeRef.current = { resolve, reject };
-        setStatus('checking');
 
         try {
           window.turnstile.execute(widgetIdRef.current);
         } catch (error) {
           pendingChallengeRef.current = null;
           const message = getBotProtectionErrorMessage(error);
-          setStatus('error');
           setLoadError(message);
           reject(new Error(message));
         }
@@ -199,36 +163,14 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
 
   if (!isConfigured) {
     return (
-      <div className={`${styles.shell} ${styles.shellWarning}`}>
-        <div className={styles.statusRow}>
-          <span className={styles.statusDot} aria-hidden="true" />
-          <span className={styles.label}>Bot protection</span>
-          <span className={styles.statusPill}>Not configured</span>
-        </div>
-        <p className={styles.message}>Set VITE_TURNSTILE_SITE_KEY before using public submissions.</p>
-      </div>
+      <p className={styles.error}>Bot protection is not configured. Please try again later.</p>
     );
   }
 
-  const statusCopy = STATUS_COPY[status] || STATUS_COPY.idle;
-  const shellClassName = [
-    styles.shell,
-    status === 'checking' ? styles.shellChecking : '',
-    status === 'verified' ? styles.shellVerified : '',
-    status === 'error' || status === 'unsupported' ? styles.shellError : '',
-  ].filter(Boolean).join(' ');
-
   return (
-    <div className={shellClassName}>
-      <div className={styles.statusRow}>
-        <span className={styles.statusDot} aria-hidden="true" />
-        <span className={styles.label}>Bot protection</span>
-        <span className={styles.statusPill}>{statusCopy.label}</span>
-      </div>
-      <p className={loadError ? styles.error : styles.message}>{loadError || statusCopy.message}</p>
-      <div className={styles.widgetWrap} aria-hidden={status !== 'checking'}>
-        <div className={styles.widget} ref={containerRef} />
-      </div>
+    <div className={styles.invisible} aria-hidden="true">
+      <div ref={containerRef} />
+      {loadError ? <span>{loadError}</span> : null}
     </div>
   );
 });

@@ -60,21 +60,24 @@ function getFitmacrosAppUrl() {
   ).trim().replace(/\/$/, '');
 }
 
-function buildBrandMark() {
-  return `<svg width="26" height="22" viewBox="28 48 200 160" role="img" aria-label="fitmacros" style="display:inline-block;vertical-align:middle;margin:0 8px 0 0;">
-    <defs>
-      <linearGradient id="fitmacros-email-brand-gradient" x1="36" y1="48" x2="218" y2="48" gradientUnits="userSpaceOnUse">
-        <stop offset="0" stop-color="${BRAND_GRADIENT_START}" />
-        <stop offset="0.5" stop-color="${BRAND_GRADIENT_MID}" />
-        <stop offset="1" stop-color="${BRAND_GRADIENT_END}" />
-      </linearGradient>
-    </defs>
-    <g fill="url(#fitmacros-email-brand-gradient)">
-      <rect x="36" y="54" width="184" height="34" rx="17" />
-      <rect x="36" y="111" width="158" height="34" rx="17" />
-      <rect x="36" y="168" width="82" height="34" rx="17" />
-    </g>
-  </svg>`;
+function getFitmacrosLogoUrl(appUrl = getFitmacrosAppUrl()) {
+  const baseUrl = String(appUrl || getFitmacrosAppUrl()).trim().replace(/\/$/, '');
+  return `${baseUrl}/icons/fitmacros-icon-192.png`;
+}
+
+function buildBrandHeader() {
+  const logoUrl = escapeHtml(getFitmacrosLogoUrl());
+
+  return `<table role="presentation" cellspacing="0" cellpadding="0" align="center" style="margin:0 auto;border-collapse:collapse;">
+    <tr>
+      <td style="width:28px;padding:0 8px 0 0;vertical-align:middle;">
+        <img src="${logoUrl}" width="28" height="28" alt="" style="display:block;width:28px;height:28px;border:0;outline:none;text-decoration:none;border-radius:7px;">
+      </td>
+      <td style="vertical-align:middle;color:#ffffff;font-size:20px;line-height:1;font-weight:650;letter-spacing:-0.03em;text-align:left;">
+        ${BRAND_NAME}
+      </td>
+    </tr>
+  </table>`;
 }
 
 function buildEmailShell({ preview = '', title = '', children = '', footer = `© 2026 ${BRAND_NAME}. All Rights Reserved.` } = {}) {
@@ -96,8 +99,8 @@ function buildEmailShell({ preview = '', title = '', children = '', footer = `©
         <td align="center" style="background:${DARK_SURFACE};padding:20px 18px;">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:640px;border-collapse:collapse;">
             <tr>
-              <td align="center" style="text-align:center;color:#ffffff;font-size:20px;line-height:1;font-weight:700;letter-spacing:-0.03em;">
-                ${buildBrandMark()}<span style="display:inline-block;vertical-align:middle;color:#ffffff;">${BRAND_NAME}</span>
+              <td align="center" style="text-align:center;color:#ffffff;">
+                ${buildBrandHeader()}
               </td>
             </tr>
           </table>
@@ -249,6 +252,7 @@ module.exports = {
   nl2br,
   formatBytes,
   getFitmacrosAppUrl,
+  getFitmacrosLogoUrl,
   buildAttachmentListHtml,
   buildInfoGrid,
   buildMessageBox,

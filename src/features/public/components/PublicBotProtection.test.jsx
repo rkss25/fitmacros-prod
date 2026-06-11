@@ -1,5 +1,5 @@
 import React, { createRef } from 'react';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import PublicBotProtection from './PublicBotProtection';
@@ -33,7 +33,7 @@ describe('PublicBotProtection', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders Turnstile in deferred execution mode so it does not verify on load', async () => {
+  it('renders Turnstile invisibly in deferred execution mode so it does not verify on load', async () => {
     const turnstile = installTurnstileMock();
     const onTokenChange = vi.fn();
 
@@ -49,11 +49,10 @@ describe('PublicBotProtection', () => {
       action: 'contact_submit',
       appearance: 'execute',
       execution: 'execute',
-      size: 'flexible',
+      size: 'invisible',
     });
     expect(turnstile.execute).not.toHaveBeenCalled();
     expect(onTokenChange).not.toHaveBeenCalledWith(expect.any(String));
-    expect(screen.getByText('Ready on send')).toBeInTheDocument();
   });
 
   it('executes on demand and resolves with the callback token', async () => {
@@ -74,7 +73,6 @@ describe('PublicBotProtection', () => {
     });
 
     expect(turnstile.execute).toHaveBeenCalledWith('widget-1');
-    expect(screen.getByText('Checking')).toBeInTheDocument();
 
     await act(async () => {
       turnstile.getOptions().callback('turnstile-token');
@@ -82,7 +80,6 @@ describe('PublicBotProtection', () => {
 
     await expect(tokenPromise).resolves.toBe('turnstile-token');
     expect(onTokenChange).toHaveBeenLastCalledWith('turnstile-token');
-    expect(screen.getByText('Verified')).toBeInTheDocument();
   });
 
   it('resets token state when reset is requested', async () => {
@@ -102,6 +99,5 @@ describe('PublicBotProtection', () => {
 
     expect(turnstile.reset).toHaveBeenCalledWith('widget-1');
     expect(onTokenChange).toHaveBeenLastCalledWith('');
-    expect(screen.getByText('Ready on send')).toBeInTheDocument();
   });
 });

@@ -1,3 +1,21 @@
+## PROVIDER-08 — Gmail-safe email logo, invisible Turnstile, and simplified public forms
+**Date:** 2026-06-11
+**Type:** provider UX refinement / public form simplification
+
+### Changed
+- Updated transactional email branding to use the hosted public PNG app icon (`/icons/fitmacros-icon-192.png`) instead of inline SVG/CSS logo markup so Gmail mobile renders the fitmacros mark reliably.
+- Kept the approved email layout, spacing, white body, dark header/footer, neon accent, and restrained typography; this is a Gmail compatibility fix, not an email redesign.
+- Changed the Contact/Feedback Turnstile widget to invisible deferred execution (`execution: execute`, `appearance: execute`, `size: invisible`) so there is no visible bot-protection panel on the form while server-side Siteverify remains mandatory.
+- Simplified the Contact and Feedback pages to short page copy and a cleaner form-only experience instead of magazine/newspaper-style explanatory sections.
+- Refreshed Contact and Feedback forms to use the requested field order: Name, Email, Category, Message, Attachment, and a lower-right Submit button.
+- Separated Attachment from Message as its own form row and kept supported files limited to PNG, JPG, WEBP, PDF, and TXT.
+- Raised attachment limits to a more practical support-form standard: 3 files, 5 MB each, 10 MB total, enforced in both frontend and Firebase Functions.
+- Preserved the alias privacy rule: Contact/Feedback never use Google `displayName`; signed-in users use the fitmacros alias or email fallback only.
+
+### Scope
+- Scoped to Gmail email-logo compatibility, invisible Turnstile UX, public Contact/Feedback form simplification, attachment-size limits, tests, and docs.
+- No Paddle checkout/webhook entitlement logic, Paddle origin/CORS backend hardening, Resend secrets, Firebase rules, simulator math, food logging, onboarding calculations, ads, analytics, dashboard, meals, or insights changed.
+
 ## PROVIDER-07 — Turnstile Phase 1 UX and public submission screen refresh
 **Date:** 2026-06-11
 **Type:** provider UX hardening / public form redesign

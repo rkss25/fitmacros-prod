@@ -185,30 +185,54 @@ Welcome emails must not encourage replies. Support routing should point users to
 
 Contact/Feedback attachment handling must read supported files immediately on selection and store base64-backed draft objects for submission. The frontend should not depend on raw browser/mobile `File` handles remaining readable later at submit time. Supported files should continue to be attached as real Resend email attachments; the HTML body should only list attachment filenames and sizes for visibility.
 
+
+## 2026-06-11 Gmail-safe transactional email logo
+
+Transactional emails must use the public PNG app icon from the app's public folder for the header logo:
+
+```text
+/icons/fitmacros-icon-192.png
+```
+
+Do not rely on inline SVG, CSS-shaped bars, gradients, or complex logo markup inside email HTML. Outlook may render those, but Gmail mobile can strip or ignore them. The approved email layout should stay unchanged: dark header/footer, seamless white body, centered content column, neon green accent, and restrained app-like typography.
+
+The logo URL should be generated from the configured app origin (`FITMACROS_APP_URL` preferred) so staging email uses the staging asset and production email uses the production asset.
+
 ## 2026-06-11 Turnstile Phase 1 UX and Contact/Feedback form refresh
 
-Phase 1 of the provider audit remediation is intentionally frontend-first. The public Contact and Feedback forms now render Turnstile with deferred execution instead of render-time verification:
+Phase 1 of the provider audit remediation is intentionally frontend-first. Public Contact and Feedback forms must use invisible, submit-triggered Turnstile. Render the widget in deferred invisible mode:
 
 ```text
 execution: execute
 appearance: execute
+size: invisible
 ```
 
-The form validates user input first, prepares attachments, then calls the Turnstile execute path during submit and sends the returned token to Firebase Functions immediately. This prevents mobile browsers from showing bot protection as verified before the user sends the form while preserving mandatory backend Siteverify validation.
-
-The visible bot-protection UI should remain a small app-like status panel, not a large checkbox-style block. Expected states are:
-
-```text
-Ready on send
-Checking
-Verified
-Retry needed
-Unsupported
-```
+The form validates user input first, prepares attachments, then calls the Turnstile execute path during submit and sends the returned token to Firebase Functions immediately. The user should not see a checkbox, verified badge, or bot-protection panel during normal form use. If Turnstile fails, show a short form-level retry error. Backend Siteverify remains mandatory.
 
 Contact and Feedback submissions must never use a Google account `displayName` as a user-facing alias. The only allowed signed-in name source for these public submissions is the fitmacros-collected `preferredName`; when it is missing, use the signed-in email as the fallback.
 
-The Contact/Feedback screen refresh is scoped to the shared public form primitives. Keep the centered max-width form shell, app card surface, app typography tokens, and responsive containment. Do not add screen-specific width hacks unless the shared primitive cannot solve the issue.
+The Contact/Feedback screen refresh is scoped to shared public form primitives. Keep the centered max-width app-card shell, app typography tokens, and responsive containment. Forms should be concise and use this order:
+
+```text
+Name
+Email
+Category
+Message
+Attachment
+Submit
+```
+
+Avoid long explanatory page sections on Contact/Feedback. The form should feel modern and close to the authenticated app design rather than like a newspaper or magazine page.
+
+Attachment limits are enforced consistently in frontend and Functions:
+
+```text
+Allowed: PNG, JPG, WEBP, PDF, TXT
+Count: up to 3 files
+Per file: 5 MB
+Total: 10 MB
+```
 
 The delivery ZIP now includes non-secret runtime files:
 

@@ -6,6 +6,7 @@ const {
   buildWelcomeHtml,
   escapeHtml,
   getFitmacrosAppUrl,
+  getFitmacrosLogoUrl,
 } = require('./emailTemplateHelpers');
 
 test('escapeHtml prevents markup injection in email templates', () => {
@@ -31,9 +32,7 @@ test('buildPublicSubmissionHtml renders restrained branded support email html', 
   assert.match(html, /© 2026 fitmacros\. All Rights Reserved\./);
   assert.match(html, /#1d1d1f/);
   assert.match(html, /#00e676/);
-  assert.match(html, /width="184" height="34"/);
-  assert.match(html, /width="158" height="34"/);
-  assert.match(html, /width="82" height="34"/);
+  assert.match(html, /<img src="https:\/\/fitmacros\.app\/icons\/fitmacros-icon-192\.png"/);
   assert.doesNotMatch(html, /font-weight:8/);
   assert.doesNotMatch(html, /font-weight:9/);
   assert.doesNotMatch(html, /#14b8a6/);
@@ -64,6 +63,10 @@ test('buildWelcomeHtml renders compact welcome email with app CTA and no reply e
 test('email html stays lightweight enough for simple transactional messages', () => {
   const html = buildWelcomeHtml({ alias: 'Alias', appUrl: 'https://staging.fitmacros.app' });
   assert.ok(Buffer.byteLength(html, 'utf8') < 20000);
+});
+
+test('getFitmacrosLogoUrl points email clients to the public PNG app icon', () => {
+  assert.equal(getFitmacrosLogoUrl('https://staging.fitmacros.app/'), 'https://staging.fitmacros.app/icons/fitmacros-icon-192.png');
 });
 
 test('getFitmacrosAppUrl prefers explicit app url then public submission origins', () => {
