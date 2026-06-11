@@ -38,7 +38,7 @@ function isAllowedOrigin(origin, allowedOrigins = []) {
   }
 
   if (!Array.isArray(allowedOrigins) || allowedOrigins.length === 0) {
-    return true;
+    return false;
   }
 
   return allowedOrigins.includes(normalizedOrigin);

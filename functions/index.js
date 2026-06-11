@@ -333,10 +333,10 @@ async function syncPaddleSubscriptionToFirestore(subscription) {
   });
 }
 
-function applyCors(req, res) {
+function applyCors(req, res, allowedOrigins = readPaddleConfig().allowedOrigins) {
   const requestOrigin = normalizeOrigin(req.headers.origin || '');
 
-  if (requestOrigin) {
+  if (isBillingOriginAllowed(requestOrigin, allowedOrigins)) {
     res.set('Access-Control-Allow-Origin', requestOrigin);
     res.set('Vary', 'Origin');
   }
@@ -377,12 +377,12 @@ function assertAllowedPaddleRequestOrigin(req, res) {
   const requestOrigin = normalizeOrigin(req.headers.origin || '');
   const { allowedOrigins } = readPaddleConfig();
 
-  if (
-    requestOrigin &&
-    Array.isArray(allowedOrigins) &&
-    allowedOrigins.length > 0 &&
-    !isBillingOriginAllowed(requestOrigin, allowedOrigins)
-  ) {
+  if (!Array.isArray(allowedOrigins) || allowedOrigins.length === 0) {
+    res.status(503).json({ error: 'Billing origin policy is not configured yet.' });
+    return false;
+  }
+
+  if (!requestOrigin || !isBillingOriginAllowed(requestOrigin, allowedOrigins)) {
     res.status(403).json({ error: 'This origin is not allowed for billing.' });
     return false;
   }
@@ -1225,14 +1225,18 @@ exports.submitContactInquiry = onRequest(
     }
 
     try {
-      await deliverContactSubmission(validated.value, { route: '/contact', userAgent: String(req.headers['user-agent'] || '').trim() });
-      logger.info('contact_submission_succeeded', buildPublicSubmissionOpsContext({
-        req,
-        submissionType: 'contact',
-        payload: { ...validated.value, route: '/contact' },
-        stage: 'delivery',
-        outcome: 'succeeded',
-      }));
+      const deliveryResult = await deliverContactSubmission(validated.value, { route: '/contact', userAgent: String(req.headers['user-agent'] || '').trim() });
+      logger.info('contact_submission_succeeded', {
+        ...buildPublicSubmissionOpsContext({
+          req,
+          submissionType: 'contact',
+          payload: { ...validated.value, route: '/contact' },
+          stage: 'delivery',
+          outcome: 'succeeded',
+        }),
+        supportEmailId: deliveryResult?.supportEmailId || '',
+        confirmationEmailId: deliveryResult?.confirmationEmailId || '',
+      });
       res.status(200).json({ message: 'Contact inquiry sent.' });
     } catch (error) {
       logger.error('contact_submission_failed', {
@@ -1325,15 +1329,19 @@ exports.submitFeedback = onRequest(
     }
 
     try {
-      await deliverFeedbackSubmission(validated.value, { uid: authToken.uid, email: authToken.email || '' });
-      logger.info('feedback_submission_succeeded', buildPublicSubmissionOpsContext({
-        req,
-        submissionType: 'feedback',
-        payload: validated.value,
-        authToken,
-        stage: 'delivery',
-        outcome: 'succeeded',
-      }));
+      const deliveryResult = await deliverFeedbackSubmission(validated.value, { uid: authToken.uid, email: authToken.email || '' });
+      logger.info('feedback_submission_succeeded', {
+        ...buildPublicSubmissionOpsContext({
+          req,
+          submissionType: 'feedback',
+          payload: validated.value,
+          authToken,
+          stage: 'delivery',
+          outcome: 'succeeded',
+        }),
+        supportEmailId: deliveryResult?.supportEmailId || '',
+        confirmationEmailId: deliveryResult?.confirmationEmailId || '',
+      });
       res.status(200).json({ message: 'Feedback sent.' });
     } catch (error) {
       logger.error('feedback_submission_failed', {

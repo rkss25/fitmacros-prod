@@ -1,4 +1,5 @@
 const { defineSecret } = require('firebase-functions/params');
+const { normalizeOrigin, parseAllowedOrigins, parseAllowedOriginPatterns } = require('./submissionSecurityHelpers');
 
 const turnstileSecretKeySecret = defineSecret('TURNSTILE_SECRET_KEY');
 
@@ -12,12 +13,67 @@ function readSecretValue(secretDefinition, fallbackEnvName) {
   return String(process.env[fallbackEnvName] || '').trim();
 }
 
+function hostnameFromOrigin(origin = '') {
+  const normalizedOrigin = normalizeOrigin(origin);
+  if (!normalizedOrigin) return '';
+  try {
+    return new URL(normalizedOrigin).hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
+function parseAllowedHostnames(value = '') {
+  return Array.from(new Set(
+    String(value || '')
+      .split(',')
+      .map((entry) => String(entry || '').trim().toLowerCase())
+      .filter(Boolean)
+  ));
+}
+
+function deriveHostnamesFromOrigins(origins = []) {
+  return origins.map(hostnameFromOrigin).filter(Boolean);
+}
+
+function deriveHostnamesFromPatterns(patterns = []) {
+  return patterns
+    .map((pattern) => String(pattern || '').trim())
+    .map((pattern) => pattern.replace(/^https?:\/\//i, '').replace(/:\*$/, '').replace(/\*.*$/, ''))
+    .map((hostname) => hostname.toLowerCase().replace(/\/$/, ''))
+    .filter(Boolean);
+}
+
 function readTurnstileConfig() {
-  return { secretKey: readSecretValue(turnstileSecretKeySecret, 'TURNSTILE_SECRET_KEY') };
+  const allowedOrigins = parseAllowedOrigins(
+    process.env.PUBLIC_SUBMISSION_ALLOWED_ORIGINS ||
+      process.env.PUBLIC_ALLOWED_ORIGINS ||
+      process.env.PADDLE_ALLOWED_ORIGINS
+  );
+  const allowedOriginPatterns = parseAllowedOriginPatterns(
+    process.env.PUBLIC_SUBMISSION_ALLOWED_ORIGIN_PATTERNS ||
+      process.env.PUBLIC_ALLOWED_ORIGIN_PATTERNS
+  );
+  const configuredHostnames = parseAllowedHostnames(process.env.TURNSTILE_ALLOWED_HOSTNAMES);
+  const derivedHostnames = [
+    ...deriveHostnamesFromOrigins(allowedOrigins),
+    ...deriveHostnamesFromPatterns(allowedOriginPatterns),
+  ];
+
+  return {
+    secretKey: readSecretValue(turnstileSecretKeySecret, 'TURNSTILE_SECRET_KEY'),
+    allowedHostnames: Array.from(new Set([...configuredHostnames, ...derivedHostnames])),
+  };
 }
 
 function isTurnstileConfigured(config = readTurnstileConfig()) {
   return Boolean(config.secretKey);
+}
+
+function isAllowedTurnstileHostname(hostname = '', allowedHostnames = []) {
+  const normalizedHostname = String(hostname || '').trim().toLowerCase();
+  if (!normalizedHostname || !Array.isArray(allowedHostnames) || allowedHostnames.length === 0) return false;
+  return allowedHostnames.includes(normalizedHostname);
 }
 
 async function verifyTurnstileToken({ token = '', remoteIp = '', expectedAction = '' } = {}) {
@@ -43,15 +99,21 @@ async function verifyTurnstileToken({ token = '', remoteIp = '', expectedAction 
     const errorCodes = Array.isArray(payload?.['error-codes']) ? payload['error-codes'].join(', ') : '';
     throw new Error(errorCodes ? `Bot protection failed: ${errorCodes}` : 'Bot protection failed.');
   }
-  if (expectedAction && payload?.action && payload.action !== expectedAction) {
+  if (expectedAction && payload?.action !== expectedAction) {
     throw new Error('Bot protection verification could not be confirmed.');
+  }
+  if (!isAllowedTurnstileHostname(payload?.hostname, config.allowedHostnames)) {
+    throw new Error('Bot protection host could not be confirmed.');
   }
   return payload;
 }
 
 module.exports = {
   turnstileSecretKeySecret,
+  hostnameFromOrigin,
+  parseAllowedHostnames,
   readTurnstileConfig,
   isTurnstileConfigured,
+  isAllowedTurnstileHostname,
   verifyTurnstileToken,
 };

@@ -251,3 +251,28 @@ RESEND_API_KEY
 TURNSTILE_SECRET_KEY
 ```
 
+
+
+## Provider Phase 2 hardening — 2026-06-11
+
+Implemented against `fitmacros_gmail_logo_invisible_turnstile_contact_feedback_final_repo.zip` as the latest source of truth.
+
+### Turnstile
+- Siteverify now fails closed unless Cloudflare returns `success: true`, the exact expected action, and a hostname in the configured/derived allowlist.
+- `functions/.env` now includes `TURNSTILE_ALLOWED_HOSTNAMES=staging.fitmacros.app,fitmacros.app,localhost,127.0.0.1`.
+- The hostname allowlist is also derived from `PUBLIC_SUBMISSION_ALLOWED_ORIGINS` and local development origin patterns.
+
+### Paddle
+- Browser billing endpoints now fail closed when `PADDLE_ALLOWED_ORIGINS` is missing or the request has no valid allowlisted Origin.
+- Billing CORS no longer echoes arbitrary request origins before the allowlist check. Accepted origins are echoed only after validation.
+- Webhooks remain separate from browser-origin checks because Paddle webhook signature validation is the security boundary there.
+
+### Resend
+- Contact and Feedback support notifications now parse and return the Resend email id.
+- Contact and Feedback user confirmation emails are sent after the internal support notification is accepted.
+- User confirmations BCC `RESEND_TO_EMAIL`, use the same shared fitmacros transactional shell, and do not include attachments or technical context.
+- Email header branding uses a normal `<img>` tag with `/brand/fitmacros-mark-email.png`; it does not use a CSS background image.
+
+### Deploy notes
+- Firebase deploy required for `submitContactInquiry`, `submitFeedback`, and `sendWelcomeEmail`.
+- Vercel deploy required because `/brand/fitmacros-mark-email.png` is a public frontend asset referenced by the hosted email template URL.

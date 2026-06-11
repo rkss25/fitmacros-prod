@@ -14,12 +14,12 @@ test('normalizes allowed billing origins safely', () => {
   assert.equal(normalizeOrigin('not a url'), '');
 });
 
-test('allows only configured billing origins when a list is present', () => {
+test('allows only configured billing origins and fails closed without a list', () => {
   const allowed = ['https://fitmacros.app', 'https://staging.fitmacros.app'];
 
   assert.equal(isAllowedOrigin('https://fitmacros.app/premium', allowed), true);
   assert.equal(isAllowedOrigin('https://example.com/premium', allowed), false);
-  assert.equal(isAllowedOrigin('https://example.com/premium', []), true);
+  assert.equal(isAllowedOrigin('https://example.com/premium', []), false);
 });
 
 test('validates return origin against request origin and allowlist', () => {

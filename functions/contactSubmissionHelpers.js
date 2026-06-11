@@ -1,7 +1,8 @@
-const { sendStructuredEmail } = require('./resendHelpers');
+const logger = require('firebase-functions/logger');
+const { sendStructuredEmail, readResendConfig } = require('./resendHelpers');
 const { requireAllowedValue, requireValidEmail, trimText } = require('./submissionSecurityHelpers');
 const { normalizeSubmittedAttachments, buildAttachmentSummaryLines } = require('./submissionAttachmentHelpers');
-const { buildPublicSubmissionHtml } = require('./emailTemplateHelpers');
+const { buildPublicSubmissionConfirmationHtml, buildPublicSubmissionHtml } = require('./emailTemplateHelpers');
 
 const allowedTopics = ['Billing / Account', 'Business Inquiry', 'Partnership', 'Press / Media', 'General Inquiry'];
 
@@ -29,6 +30,42 @@ function validateContactPayload(body = {}) {
   if (message.length < 10) return { error: 'Message is too short.' };
   if (attachmentResult.error) return { error: attachmentResult.error };
   return { value: { name, email, topic, message, accountContext, attachments: attachmentResult.value } };
+}
+
+function buildContactConfirmationText(payload = {}) {
+  return [
+    'We received your fitmacros inquiry',
+    '',
+    payload.name ? `Hi ${payload.name},` : 'Hi,',
+    '',
+    'Thanks for contacting fitmacros. We received your message and will review it.',
+    '',
+    `Category: ${payload.topic || 'General Inquiry'}`,
+    '',
+    'For follow-ups, please use Contact inside fitmacros so your request stays routed properly.',
+  ].join('\n');
+}
+
+async function sendContactConfirmation(payload, supportEmail = '') {
+  const html = buildPublicSubmissionConfirmationHtml({
+    type: 'Contact',
+    topicLabel: 'Category',
+    topic: payload.topic,
+    alias: payload.name,
+  });
+
+  return sendStructuredEmail({
+    to: payload.email,
+    bcc: supportEmail,
+    subject: 'We received your fitmacros inquiry',
+    text: buildContactConfirmationText(payload),
+    html,
+    tags: {
+      provider: 'fitmacros',
+      channel: 'contact',
+      type: 'confirmation',
+    },
+  });
 }
 
 async function deliverContactSubmission(payload, extra = {}) {
@@ -62,8 +99,39 @@ async function deliverContactSubmission(payload, extra = {}) {
     message: payload.message,
     submittedAt,
   });
-  await sendStructuredEmail({ subject, replyTo: payload.email, text, html, attachments: payload.attachments });
-  return subject;
+  const supportEmailResult = await sendStructuredEmail({
+    subject,
+    replyTo: payload.email,
+    text,
+    html,
+    attachments: payload.attachments,
+    tags: {
+      provider: 'fitmacros',
+      channel: 'contact',
+      type: 'internal',
+    },
+  });
+
+  let confirmationEmailResult = null;
+  const supportEmail = readResendConfig().toEmail;
+  try {
+    confirmationEmailResult = await sendContactConfirmation(payload, supportEmail);
+  } catch (error) {
+    logger.warn('contact_confirmation_email_failed', {
+      email: payload.email,
+      topic: payload.topic,
+      message: error?.message || '',
+    });
+  }
+
+  return { subject, supportEmailId: supportEmailResult?.id || '', confirmationEmailId: confirmationEmailResult?.id || '' };
 }
 
-module.exports = { allowedTopics, getContactSubject, validateContactPayload, deliverContactSubmission };
+module.exports = {
+  allowedTopics,
+  buildContactConfirmationText,
+  getContactSubject,
+  validateContactPayload,
+  deliverContactSubmission,
+  sendContactConfirmation,
+};

@@ -7,7 +7,7 @@ function trimText(value = '', maxLength = 320) {
 
 function getProfileAlias(userRecord = {}) {
   const profile = userRecord?.profile && typeof userRecord.profile === 'object' ? userRecord.profile : {};
-  return trimText(profile.preferredName || profile.displayName || '', 120);
+  return trimText(profile.preferredName || '', 120);
 }
 
 function buildWelcomeEmailText({ alias = '' } = {}) {

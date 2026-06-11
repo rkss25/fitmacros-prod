@@ -1,3 +1,22 @@
+## PROVIDER-09 — Phase 2 provider hardening and public submission confirmations
+**Date:** 2026-06-11
+**Type:** provider backend hardening / transactional email delivery
+
+### Changed
+- Replaced the email header mark URL with a normal email-safe `<img>` pointing to `/brand/fitmacros-mark-email.png`, a transparent PNG generated from the existing public SVG mark. No CSS background image, inline SVG, or generated CSS logo is used in the email header.
+- Added Contact confirmation emails to the submitted user email after the internal support notification is accepted. The confirmation uses the same shared transactional email shell and BCCs the fitmacros support inbox.
+- Added Feedback confirmation emails to the submitted/signed-in user email after the internal support notification is accepted. The confirmation uses the same shared transactional email shell and BCCs the fitmacros support inbox.
+- Confirmation emails do not include attachments, technical context, or reply encouragement; they only confirm receipt, show the category, and route follow-ups through Contact or Feedback inside fitmacros.
+- Added Resend response ID parsing and safe provider tags so Contact/Feedback internal and confirmation deliveries can be traced in logs without exposing message content.
+- Tightened Turnstile Siteverify enforcement so success now requires the expected action and an allowed hostname, not just a successful token response.
+- Added `TURNSTILE_ALLOWED_HOSTNAMES` to `functions/.env` and still derives hostnames from public submission origins/patterns.
+- Hardened Paddle browser billing CORS/origin behavior so configured billing endpoints fail closed when `PADDLE_ALLOWED_ORIGINS` is missing, the request has no valid Origin, or the Origin is not allowlisted. CORS now echoes only accepted origins.
+- Kept welcome alias handling privacy-safe by using only the fitmacros profile alias, not Google account display names.
+
+### Scope
+- Scoped to Phase 2 provider hardening: email logo safety, Contact/Feedback user confirmations, Resend ID/tags, Turnstile backend action/hostname checks, Paddle origin/CORS hardening, tests, env, and docs.
+- No Paddle webhook entitlement model, Paddle post-checkout reconciliation, simulator math, food logging, onboarding calculations, ads, analytics, dashboard, meals, or insights changed.
+
 ## PROVIDER-08 — Gmail-safe email logo, invisible Turnstile, and simplified public forms
 **Date:** 2026-06-11
 **Type:** provider UX refinement / public form simplification

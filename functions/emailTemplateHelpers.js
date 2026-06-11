@@ -10,9 +10,6 @@ const SOFT_SURFACE = '#f8f9fb';
 const ACCENT = '#00e676';
 const ACCENT_STRONG = '#00c853';
 const ACCENT_CONTRAST = '#06110a';
-const BRAND_GRADIENT_START = '#6BFF72';
-const BRAND_GRADIENT_MID = '#00D1FF';
-const BRAND_GRADIENT_END = '#007AFF';
 
 function escapeHtml(value = '') {
   return String(value || '')
@@ -62,7 +59,7 @@ function getFitmacrosAppUrl() {
 
 function getFitmacrosLogoUrl(appUrl = getFitmacrosAppUrl()) {
   const baseUrl = String(appUrl || getFitmacrosAppUrl()).trim().replace(/\/$/, '');
-  return `${baseUrl}/icons/fitmacros-icon-192.png`;
+  return `${baseUrl}/brand/fitmacros-mark-email.png`;
 }
 
 function buildBrandHeader() {
@@ -71,7 +68,7 @@ function buildBrandHeader() {
   return `<table role="presentation" cellspacing="0" cellpadding="0" align="center" style="margin:0 auto;border-collapse:collapse;">
     <tr>
       <td style="width:28px;padding:0 8px 0 0;vertical-align:middle;">
-        <img src="${logoUrl}" width="28" height="28" alt="" style="display:block;width:28px;height:28px;border:0;outline:none;text-decoration:none;border-radius:7px;">
+        <img src="${logoUrl}" width="30" height="30" alt="fitmacros" style="display:block;width:30px;height:30px;border:0;outline:none;text-decoration:none;">
       </td>
       <td style="vertical-align:middle;color:#ffffff;font-size:20px;line-height:1;font-weight:650;letter-spacing:-0.03em;text-align:left;">
         ${BRAND_NAME}
@@ -211,6 +208,39 @@ function buildPublicSubmissionHtml({ type = 'Contact', title = '', topicLabel = 
   });
 }
 
+
+function buildPublicSubmissionConfirmationHtml({ type = 'Contact', topicLabel = 'Category', topic = '', alias = '' } = {}) {
+  const safeType = String(type || 'Contact');
+  const lowerType = safeType.toLowerCase();
+  const isFeedback = lowerType === 'feedback';
+  const title = isFeedback ? 'Thanks for your feedback' : 'We received your inquiry';
+  const preview = isFeedback
+    ? 'Thanks for sharing feedback with fitmacros.'
+    : 'Your fitmacros inquiry has been received.';
+  const greeting = alias ? `Hi ${escapeHtml(alias)},` : 'Hi,';
+  const categoryLabel = topicLabel || (isFeedback ? 'Feedback type' : 'Category');
+  const bodyCopy = isFeedback
+    ? 'Thanks for sharing feedback with fitmacros. We received your message and will review it as we improve the product.'
+    : 'Thanks for contacting fitmacros. We received your message and will review it.';
+  const followUpCopy = isFeedback
+    ? 'For follow-ups, please use Feedback inside fitmacros so your request stays routed properly.'
+    : 'For follow-ups, please use Contact inside fitmacros so your request stays routed properly.';
+
+  const children = [
+    buildTitle(title),
+    `<p style="margin:0 0 18px;color:${TEXT_COLOR};font-size:16px;line-height:1.65;">${greeting}</p>`,
+    `<p style="margin:0 0 22px;color:${TEXT_COLOR};font-size:16px;line-height:1.65;">${escapeHtml(bodyCopy)}</p>`,
+    buildInfoGrid([{ label: categoryLabel, value: topic }]),
+    `<p style="margin:0;color:${TEXT_COLOR};font-size:15px;line-height:1.65;">${escapeHtml(followUpCopy)}</p>`,
+  ].join('');
+
+  return buildEmailShell({
+    title,
+    preview,
+    children,
+  });
+}
+
 function buildWelcomeHtml({ alias = '', appUrl = getFitmacrosAppUrl() } = {}) {
   const greeting = alias ? `Hi ${escapeHtml(alias)},` : 'Hi,';
   const safeAppUrl = escapeHtml(appUrl || getFitmacrosAppUrl());
@@ -257,5 +287,6 @@ module.exports = {
   buildInfoGrid,
   buildMessageBox,
   buildPublicSubmissionHtml,
+  buildPublicSubmissionConfirmationHtml,
   buildWelcomeHtml,
 };

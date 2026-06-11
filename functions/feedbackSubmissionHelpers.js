@@ -1,7 +1,8 @@
-const { sendStructuredEmail } = require('./resendHelpers');
+const logger = require('firebase-functions/logger');
+const { sendStructuredEmail, readResendConfig } = require('./resendHelpers');
 const { requireAllowedValue, requireValidEmail, trimText } = require('./submissionSecurityHelpers');
 const { normalizeSubmittedAttachments, buildAttachmentSummaryLines } = require('./submissionAttachmentHelpers');
-const { buildPublicSubmissionHtml } = require('./emailTemplateHelpers');
+const { buildPublicSubmissionConfirmationHtml, buildPublicSubmissionHtml } = require('./emailTemplateHelpers');
 
 const allowedFeedbackTypes = ['Feature Request', 'Bug Report', 'UX Feedback', 'General Suggestion'];
 
@@ -31,6 +32,42 @@ function validateFeedbackPayload(body = {}) {
   return { value: { name, email, feedbackType, message, route, userAgent, attachments: attachmentResult.value } };
 }
 
+function buildFeedbackConfirmationText(payload = {}) {
+  return [
+    'Thanks for your fitmacros feedback',
+    '',
+    payload.name ? `Hi ${payload.name},` : 'Hi,',
+    '',
+    'Thanks for sharing feedback with fitmacros. We received your message and will review it as we improve the product.',
+    '',
+    `Category: ${payload.feedbackType || 'General Suggestion'}`,
+    '',
+    'For follow-ups, please use Feedback inside fitmacros so your request stays routed properly.',
+  ].join('\n');
+}
+
+async function sendFeedbackConfirmation(payload, supportEmail = '') {
+  const html = buildPublicSubmissionConfirmationHtml({
+    type: 'Feedback',
+    topicLabel: 'Category',
+    topic: payload.feedbackType,
+    alias: payload.name,
+  });
+
+  return sendStructuredEmail({
+    to: payload.email,
+    bcc: supportEmail,
+    subject: 'Thanks for your fitmacros feedback',
+    text: buildFeedbackConfirmationText(payload),
+    html,
+    tags: {
+      provider: 'fitmacros',
+      channel: 'feedback',
+      type: 'confirmation',
+    },
+  });
+}
+
 async function deliverFeedbackSubmission(payload, authContext = {}) {
   const subject = getFeedbackSubject(payload.feedbackType, payload.email);
   const submittedAt = new Date();
@@ -56,14 +93,46 @@ async function deliverFeedbackSubmission(payload, authContext = {}) {
     name: payload.name,
     email: payload.email,
     uid: authContext.uid || 'Unknown',
+    signedInEmail: authContext.email || '',
     route: payload.route || '/feedback',
     userAgent: payload.userAgent || 'Not captured',
     attachments: payload.attachments,
     message: payload.message,
     submittedAt,
   });
-  await sendStructuredEmail({ subject, replyTo: payload.email, text, html, attachments: payload.attachments });
-  return subject;
+  const supportEmailResult = await sendStructuredEmail({
+    subject,
+    replyTo: payload.email,
+    text,
+    html,
+    attachments: payload.attachments,
+    tags: {
+      provider: 'fitmacros',
+      channel: 'feedback',
+      type: 'internal',
+    },
+  });
+
+  let confirmationEmailResult = null;
+  const supportEmail = readResendConfig().toEmail;
+  try {
+    confirmationEmailResult = await sendFeedbackConfirmation(payload, supportEmail);
+  } catch (error) {
+    logger.warn('feedback_confirmation_email_failed', {
+      email: payload.email,
+      feedbackType: payload.feedbackType,
+      message: error?.message || '',
+    });
+  }
+
+  return { subject, supportEmailId: supportEmailResult?.id || '', confirmationEmailId: confirmationEmailResult?.id || '' };
 }
 
-module.exports = { allowedFeedbackTypes, getFeedbackSubject, validateFeedbackPayload, deliverFeedbackSubmission };
+module.exports = {
+  allowedFeedbackTypes,
+  buildFeedbackConfirmationText,
+  getFeedbackSubject,
+  validateFeedbackPayload,
+  deliverFeedbackSubmission,
+  sendFeedbackConfirmation,
+};
