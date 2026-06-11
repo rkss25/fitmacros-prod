@@ -1,14 +1,20 @@
 .form,
 .signInPrompt {
+  min-width: 0;
+  max-width: 100%;
   display: grid;
-  gap: 16px;
+  gap: 15px;
+}
+
+.signInPrompt {
+  padding: 2px 0;
 }
 
 .signInCopy {
   margin: 0;
-  color: var(--text-muted);
-  font-size: var(--type-size-body);
-  line-height: 1.7;
+  color: var(--type-color-card-body);
+  font-size: var(--type-size-app-card-body);
+  line-height: var(--line-height-body);
 }
 
 .hiddenField {
@@ -16,26 +22,32 @@
 }
 
 .authInfo {
+  min-width: 0;
   display: grid;
-  gap: 2px;
-  padding: 12px 16px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--system-background);
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--divider);
+  background: color-mix(in srgb, var(--main-background) 76%, var(--system-background));
 }
 
 .authLabel {
-  font-size: var(--type-size-meta);
-  font-weight: 600;
-  color: var(--text-muted);
-  letter-spacing: 0.04em;
+  min-width: 0;
+  font-size: var(--type-size-app-metric-label);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-app-metric-label);
+  color: var(--type-color-helper);
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
 }
 
 .authValue {
-  font-size: var(--type-size-body);
-  font-weight: 600;
-  color: var(--text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--type-size-app-card-title);
+  line-height: var(--line-height-body);
+  font-weight: var(--type-weight-app-card-title);
+  color: var(--type-color-card-title);
 }
 
 .authEmail {
@@ -44,6 +56,22 @@
 }
 
 .actionRow {
+  min-width: 0;
   display: flex;
-  justify-content: flex-start;
+  justify-content: stretch;
+}
+
+.actionRow > button {
+  width: 100%;
+}
+
+@media (min-width: 620px) {
+  .actionRow {
+    justify-content: flex-start;
+  }
+
+  .actionRow > button {
+    width: auto;
+    min-width: 164px;
+  }
 }

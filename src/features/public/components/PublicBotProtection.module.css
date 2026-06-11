@@ -1,54 +1,113 @@
 .shell {
+  min-width: 0;
+  max-width: 100%;
   display: grid;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--system-background);
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--main-background) 78%, var(--system-background));
+  overflow: hidden;
 }
 
-.header {
-  display: flex;
+.shellVerified {
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--divider));
+  background: color-mix(in srgb, var(--accent) 6%, var(--main-background));
+}
+
+.shellChecking {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--divider));
+}
+
+.shellError,
+.shellWarning {
+  border-color: color-mix(in srgb, var(--danger) 28%, var(--divider));
+}
+
+.statusRow {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .label {
+  min-width: 0;
   color: var(--type-color-card-title);
-  font-size: var(--type-size-label);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--type-size-app-card-title);
+  font-weight: var(--type-weight-app-card-title);
+  line-height: var(--line-height-tight);
 }
 
-.pending,
-.ready {
-  font-size: var(--type-size-meta);
-  font-weight: var(--font-weight-semibold);
-}
-
-.pending {
-  color: var(--text-muted);
-}
-
-.ready {
-  color: var(--accent);
-}
-
-.widget {
-  min-height: 65px;
+.statusPill {
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--divider);
+  border-radius: 999px;
+  background: var(--main-background);
+  color: var(--type-color-helper);
+  font-size: var(--type-size-app-button-compact);
+  font-weight: var(--type-weight-app-button);
+  line-height: var(--line-height-tight);
+  white-space: nowrap;
 }
 
 .message,
 .error {
+  min-width: 0;
   margin: 0;
-  font-size: var(--type-size-meta);
-  line-height: 1.6;
+  font-size: var(--type-size-app-card-body);
+  line-height: var(--line-height-body);
 }
 
 .message {
-  color: var(--text-muted);
+  color: var(--type-color-card-body);
 }
 
 .error {
   color: var(--danger);
+}
+
+.widgetWrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  max-height: 0;
+  overflow: hidden;
+}
+
+.shellChecking .widgetWrap {
+  max-height: 96px;
+  padding-top: 2px;
+}
+
+.widget {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 420px) {
+  .shell {
+    padding: 11px 12px;
+  }
+
+  .statusRow {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .statusPill {
+    grid-column: 2;
+    width: fit-content;
+  }
 }

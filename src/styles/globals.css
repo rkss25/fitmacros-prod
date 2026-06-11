@@ -651,25 +651,37 @@ input[type='number']::-webkit-inner-spin-button {
 
 /* Shared public form field primitive */
 .fm-public-form-field {
+  min-width: 0;
+  max-width: 100%;
   display: grid;
   gap: 8px;
 }
 
 .fm-public-form-field__label {
+  min-width: 0;
   color: var(--type-color-card-title);
-  font-size: var(--type-size-label);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--type-size-app-card-title);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-app-card-title);
 }
 
 .fm-public-form-field__control {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-lg);
+  background: var(--main-background);
 }
 
 .fm-public-form-field__textarea-wrap {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .fm-public-form-field__textarea {
+  width: 100%;
+  max-width: 100%;
   min-height: 128px;
   resize: vertical;
 }
@@ -693,22 +705,27 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .fm-public-form-field__attachments {
+  min-width: 0;
+  max-width: 100%;
   display: grid;
   gap: 8px;
 }
 
 .fm-public-form-field__attachment-button {
   width: fit-content;
+  max-width: 100%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 38px;
-  padding: 9px 13px;
-  border: 1px solid var(--border-strong);
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid var(--divider);
   border-radius: var(--radius-md);
-  color: var(--text);
-  font-size: var(--type-size-caption);
-  font-weight: var(--font-weight-semibold);
+  background: color-mix(in srgb, var(--main-background) 84%, var(--system-background));
+  color: var(--type-color-button);
+  font-size: var(--type-size-app-button-compact);
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-app-button);
   cursor: pointer;
 }
 
@@ -717,24 +734,37 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .fm-public-form-field__attachment-list {
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
 .fm-public-form-field__attachment-chip {
+  min-width: 0;
+  max-width: 100%;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  max-width: 100%;
   padding: 6px 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--divider);
   border-radius: 999px;
-  color: var(--text-muted);
+  background: var(--main-background);
+  color: var(--type-color-card-body);
   font-size: var(--type-size-caption);
+  line-height: var(--line-height-tight);
+}
+
+.fm-public-form-field__attachment-chip span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .fm-public-form-field__attachment-remove {
+  flex: 0 0 auto;
   border: none;
   background: transparent;
   color: var(--text-muted);
@@ -745,16 +775,23 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .fm-public-form-field__attachment-help {
-  color: var(--text-muted);
-  font-size: var(--type-size-caption);
-  line-height: var(--line-height-normal);
+  max-width: 100%;
+  color: var(--type-color-helper);
+  font-size: var(--type-size-helper);
+  line-height: var(--line-height-body);
 }
 
 .fm-public-form-field__attachment-error,
 .fm-public-form-field__error {
   color: var(--danger);
-  font-size: var(--type-size-caption);
-  line-height: var(--line-height-normal);
+  font-size: var(--type-size-helper);
+  line-height: var(--line-height-body);
+}
+
+@media (max-width: 480px) {
+  .fm-public-form-field__attachment-button {
+    width: 100%;
+  }
 }
 
 /* Shared public document shell primitive */

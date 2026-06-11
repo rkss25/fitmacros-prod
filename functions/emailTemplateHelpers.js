@@ -1,13 +1,18 @@
 const BRAND_NAME = 'fitmacros';
-const DARK_SURFACE = '#0f172a';
-const PAGE_BACKGROUND = '#f8fafc';
+const DARK_SURFACE = '#1d1d1f';
+const PAGE_BACKGROUND = '#ffffff';
 const BODY_BACKGROUND = '#ffffff';
-const TEXT_COLOR = '#111827';
-const MUTED_TEXT_COLOR = '#64748b';
-const BORDER_COLOR = '#dbe3ee';
-const SOFT_SURFACE = '#f8fafc';
-const ACCENT = '#14b8a6';
-const ACCENT_BLUE = '#00d1ff';
+const TEXT_COLOR = '#15181c';
+const MUTED_TEXT_COLOR = '#6b7280';
+const BORDER_COLOR = 'rgba(21, 24, 28, 0.14)';
+const BORDER_SOFT_COLOR = 'rgba(21, 24, 28, 0.08)';
+const SOFT_SURFACE = '#f8f9fb';
+const ACCENT = '#00e676';
+const ACCENT_STRONG = '#00c853';
+const ACCENT_CONTRAST = '#06110a';
+const BRAND_GRADIENT_START = '#6BFF72';
+const BRAND_GRADIENT_MID = '#00D1FF';
+const BRAND_GRADIENT_END = '#007AFF';
 
 function escapeHtml(value = '') {
   return String(value || '')
@@ -56,13 +61,20 @@ function getFitmacrosAppUrl() {
 }
 
 function buildBrandMark() {
-  return `<table role="presentation" cellspacing="0" cellpadding="0" style="display:inline-block;vertical-align:middle;margin:0 8px 0 0;">
-    <tr><td style="width:22px;height:4px;background:${ACCENT_BLUE};border-radius:99px;font-size:1px;line-height:1px;">&nbsp;</td></tr>
-    <tr><td style="height:4px;font-size:1px;line-height:1px;">&nbsp;</td></tr>
-    <tr><td style="width:18px;height:4px;background:${ACCENT};border-radius:99px;font-size:1px;line-height:1px;">&nbsp;</td></tr>
-    <tr><td style="height:4px;font-size:1px;line-height:1px;">&nbsp;</td></tr>
-    <tr><td style="width:10px;height:4px;background:#6BFF72;border-radius:99px;font-size:1px;line-height:1px;">&nbsp;</td></tr>
-  </table>`;
+  return `<svg width="26" height="22" viewBox="28 48 200 160" role="img" aria-label="fitmacros" style="display:inline-block;vertical-align:middle;margin:0 8px 0 0;">
+    <defs>
+      <linearGradient id="fitmacros-email-brand-gradient" x1="36" y1="48" x2="218" y2="48" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="${BRAND_GRADIENT_START}" />
+        <stop offset="0.5" stop-color="${BRAND_GRADIENT_MID}" />
+        <stop offset="1" stop-color="${BRAND_GRADIENT_END}" />
+      </linearGradient>
+    </defs>
+    <g fill="url(#fitmacros-email-brand-gradient)">
+      <rect x="36" y="54" width="184" height="34" rx="17" />
+      <rect x="36" y="111" width="158" height="34" rx="17" />
+      <rect x="36" y="168" width="82" height="34" rx="17" />
+    </g>
+  </svg>`;
 }
 
 function buildEmailShell({ preview = '', title = '', children = '', footer = `© 2026 ${BRAND_NAME}. All Rights Reserved.` } = {}) {
@@ -77,14 +89,14 @@ function buildEmailShell({ preview = '', title = '', children = '', footer = `©
     <meta name="color-scheme" content="light">
     <title>${escapedTitle}</title>
   </head>
-  <body style="margin:0;padding:0;background:${PAGE_BACKGROUND};color:${TEXT_COLOR};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;">
+  <body style="margin:0;padding:0;background:${PAGE_BACKGROUND};color:${TEXT_COLOR};font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${escapedPreview}</div>
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;margin:0;background:${PAGE_BACKGROUND};border-collapse:collapse;">
       <tr>
-        <td align="center" style="background:${DARK_SURFACE};padding:22px 18px;">
+        <td align="center" style="background:${DARK_SURFACE};padding:20px 18px;">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:640px;border-collapse:collapse;">
             <tr>
-              <td align="center" style="text-align:center;color:#ffffff;font-size:22px;line-height:1;font-weight:800;letter-spacing:-0.03em;">
+              <td align="center" style="text-align:center;color:#ffffff;font-size:20px;line-height:1;font-weight:700;letter-spacing:-0.03em;">
                 ${buildBrandMark()}<span style="display:inline-block;vertical-align:middle;color:#ffffff;">${BRAND_NAME}</span>
               </td>
             </tr>
@@ -106,7 +118,7 @@ function buildEmailShell({ preview = '', title = '', children = '', footer = `©
         <td align="center" style="background:${DARK_SURFACE};padding:18px;color:#ffffff;">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:640px;border-collapse:collapse;">
             <tr>
-              <td align="center" style="color:#dbeafe;font-size:12px;line-height:1.5;text-align:center;">
+              <td align="center" style="color:#f5f5f5;font-size:12px;line-height:1.5;text-align:center;font-weight:400;">
                 ${footer}
               </td>
             </tr>
@@ -119,8 +131,8 @@ function buildEmailShell({ preview = '', title = '', children = '', footer = `©
 }
 
 function buildTitle(title = '') {
-  return `<h1 style="margin:0;color:${DARK_SURFACE};font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-0.02em;">${escapeHtml(title)}</h1>
-  <div style="width:48px;height:4px;background:${ACCENT};border-radius:999px;margin:14px 0 24px;font-size:1px;line-height:1px;">&nbsp;</div>`;
+  return `<h1 style="margin:0;color:${TEXT_COLOR};font-size:26px;line-height:1.22;font-weight:700;letter-spacing:-0.02em;">${escapeHtml(title)}</h1>
+  <div style="width:48px;height:3px;background:${ACCENT};border-radius:999px;margin:12px 0 24px;font-size:1px;line-height:1px;">&nbsp;</div>`;
 }
 
 function buildInfoGrid(rows = []) {
@@ -130,8 +142,8 @@ function buildInfoGrid(rows = []) {
   return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin:0 0 24px;border:1px solid ${BORDER_COLOR};">
     ${visibleRows.map((row, index) => `
       <tr>
-        <td style="width:34%;padding:12px 14px;border-bottom:${index === visibleRows.length - 1 ? '0' : `1px solid ${BORDER_COLOR}`};color:${TEXT_COLOR};font-size:14px;font-weight:700;line-height:1.45;vertical-align:top;">${escapeHtml(row.label)}</td>
-        <td style="padding:12px 14px;border-bottom:${index === visibleRows.length - 1 ? '0' : `1px solid ${BORDER_COLOR}`};color:${TEXT_COLOR};font-size:14px;line-height:1.45;vertical-align:top;word-break:break-word;">${escapeHtml(row.value)}</td>
+        <td style="width:34%;padding:12px 14px;border-bottom:${index === visibleRows.length - 1 ? '0' : `1px solid ${BORDER_SOFT_COLOR}`};color:${TEXT_COLOR};font-size:14px;font-weight:600;line-height:1.45;vertical-align:top;">${escapeHtml(row.label)}</td>
+        <td style="padding:12px 14px;border-bottom:${index === visibleRows.length - 1 ? '0' : `1px solid ${BORDER_SOFT_COLOR}`};color:${TEXT_COLOR};font-size:14px;font-weight:400;line-height:1.45;vertical-align:top;word-break:break-word;">${escapeHtml(row.value)}</td>
       </tr>`).join('')}
   </table>`;
 }
@@ -149,7 +161,7 @@ function buildAttachmentListHtml(attachments = []) {
 
 function buildSection({ title = '', body = '' } = {}) {
   return `<div style="margin:0 0 24px;">
-    <h2 style="margin:0 0 10px;color:${TEXT_COLOR};font-size:18px;line-height:1.35;font-weight:800;">${escapeHtml(title)}</h2>
+    <h2 style="margin:0 0 10px;color:${TEXT_COLOR};font-size:17px;line-height:1.35;font-weight:700;">${escapeHtml(title)}</h2>
     ${body}
   </div>`;
 }
@@ -182,7 +194,7 @@ function buildPublicSubmissionHtml({ type = 'Contact', title = '', topicLabel = 
 
   const children = [
     buildTitle(submissionTitle),
-    `<p style="margin:0 0 20px;color:${TEXT_COLOR};font-size:15px;line-height:1.6;">A new ${escapeHtml(lowerType)} form has been submitted through <strong>${BRAND_NAME}</strong>.</p>`,
+    `<p style="margin:0 0 20px;color:${TEXT_COLOR};font-size:15px;line-height:1.6;">A new ${escapeHtml(lowerType)} form has been submitted through <strong style="font-weight:600;">${BRAND_NAME}</strong>.</p>`,
     buildInfoGrid(metadataRows),
     buildSection({ title: 'Message', body: buildMessageBox(message) }),
     buildSection({ title: 'Attachments', body: buildAttachmentListHtml(attachments) }),
@@ -204,22 +216,22 @@ function buildWelcomeHtml({ alias = '', appUrl = getFitmacrosAppUrl() } = {}) {
     <p style="margin:0 0 18px;color:${TEXT_COLOR};font-size:16px;line-height:1.65;">${greeting}</p>
     <p style="margin:0 0 24px;color:${TEXT_COLOR};font-size:16px;line-height:1.65;">Your setup is complete. You can now start logging meals, reviewing your daily targets, and tracking your nutrition routine.</p>
     <div style="margin:0 0 28px;padding:18px;border:1px solid ${BORDER_COLOR};background:${BODY_BACKGROUND};">
-      <h2 style="margin:0 0 14px;color:${TEXT_COLOR};font-size:18px;line-height:1.35;font-weight:800;">What you can do now</h2>
+      <h2 style="margin:0 0 14px;color:${TEXT_COLOR};font-size:17px;line-height:1.35;font-weight:700;">What you can do now</h2>
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;">
         ${[
           'Log meals and keep your daily nutrition visible.',
           'Review your calorie, protein, carb, and fat targets.',
           'Build a clearer picture of your routine over time.',
         ].map((item, index) => `<tr>
-          <td style="width:18px;padding:10px 10px 10px 0;color:${ACCENT};font-size:20px;line-height:1;vertical-align:top;">•</td>
-          <td style="padding:10px 0;color:${TEXT_COLOR};font-size:15px;line-height:1.6;border-bottom:${index === 2 ? '0' : `1px solid ${BORDER_COLOR}`};">${escapeHtml(item)}</td>
+          <td style="width:18px;padding:10px 10px 10px 0;color:${ACCENT};font-size:18px;line-height:1;vertical-align:top;">•</td>
+          <td style="padding:10px 0;color:${TEXT_COLOR};font-size:15px;line-height:1.6;border-bottom:${index === 2 ? '0' : `1px solid ${BORDER_SOFT_COLOR}`};">${escapeHtml(item)}</td>
         </tr>`).join('')}
       </table>
     </div>
     <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 26px;border-collapse:collapse;">
       <tr>
         <td bgcolor="${ACCENT}" style="background:${ACCENT};border-radius:0;text-align:center;">
-          <a href="${safeAppUrl}" style="display:inline-block;padding:13px 24px;color:#ffffff;text-decoration:none;font-size:15px;line-height:1.3;font-weight:800;">Open fitmacros</a>
+          <a href="${safeAppUrl}" style="display:inline-block;padding:13px 24px;color:${ACCENT_CONTRAST};text-decoration:none;font-size:15px;line-height:1.3;font-weight:700;">Open fitmacros</a>
         </td>
       </tr>
     </table>

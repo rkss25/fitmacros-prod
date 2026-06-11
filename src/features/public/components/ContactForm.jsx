@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Button from '../../../components/ui/Button';
 import { useAuthUser } from '../../../stores/authStore.selectors';
 import { useSavedProfile } from '../../../stores/profileStore.selectors';
 import { HoneypotInputControl } from '../../../components/ui/SharedFormControls';
 import PublicFormField from './PublicFormField';
 import PublicFormSubmitState from './PublicFormSubmitState';
+import { getPublicSubmissionProfileAlias, getSignedInPublicSubmissionName } from '../lib/publicSubmissionIdentity';
 import PublicPageFormShell from './PublicPageFormShell';
 import PublicBotProtection from './PublicBotProtection';
 import { submitContactInquiry } from '../lib/publicSubmissionApi';
@@ -19,21 +20,13 @@ import { contactTopicOptions } from '../lib/publicSubmissionSubjects';
 
 import styles from './PublicSubmissionForm.module.css';
 
-function getProfileAlias(profile = {}) {
-  return String(profile?.preferredName || profile?.displayName || '').trim();
-}
-
-function getSignedInSubmissionName({ alias = '', email = '' } = {}) {
-  return alias || email || 'Signed-in user';
-}
-
 export default function ContactForm() {
   const user = useAuthUser();
   const savedProfile = useSavedProfile();
   const isLoggedIn = Boolean(user);
   const turnstileConfigured = isTurnstileConfiguredOnClient();
   const signedInEmail = String(user?.email || '').trim();
-  const profileAlias = getProfileAlias(savedProfile);
+  const profileAlias = getPublicSubmissionProfileAlias(savedProfile);
   const initialState = useMemo(
     () => ({ name: '', email: signedInEmail, topic: '', message: '', accountContext: '', honeypot: '' }),
     [signedInEmail]
@@ -47,6 +40,7 @@ export default function ContactForm() {
   const [attachmentError, setAttachmentError] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
   const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
+  const botProtectionRef = useRef(null);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -59,7 +53,7 @@ export default function ContactForm() {
     const submission = {
       ...values,
       name: isLoggedIn
-        ? getSignedInSubmissionName({ alias: profileAlias, email: signedInEmail })
+        ? getSignedInPublicSubmissionName({ alias: profileAlias, email: signedInEmail })
         : values.name,
       email: isLoggedIn ? signedInEmail : values.email,
     };
@@ -70,10 +64,6 @@ export default function ContactForm() {
     setSuccess('');
     setAttachmentError('');
     if (Object.keys(nextErrors).length) return;
-    if (turnstileConfigured && !turnstileToken) {
-      setError('Please complete the bot protection check before sending your message.');
-      return;
-    }
     setSubmitting(true);
 
     let serializedAttachments = [];
@@ -85,7 +75,26 @@ export default function ContactForm() {
       return;
     }
 
-    const result = await submitContactInquiry({ ...submission, attachments: serializedAttachments, turnstileToken });
+    let resolvedTurnstileToken = '';
+    if (turnstileConfigured) {
+      try {
+        resolvedTurnstileToken = await botProtectionRef.current?.execute();
+      } catch (botIssue) {
+        setSubmitting(false);
+        setTurnstileToken('');
+        setError(String(botIssue?.message || 'Bot protection could not be completed. Please try again.'));
+        return;
+      }
+
+      if (!resolvedTurnstileToken) {
+        setSubmitting(false);
+        setTurnstileToken('');
+        setError('Bot protection could not be completed. Please try again.');
+        return;
+      }
+    }
+
+    const result = await submitContactInquiry({ ...submission, attachments: serializedAttachments, turnstileToken: resolvedTurnstileToken });
     setSubmitting(false);
     if (!result.ok) {
       setError(result.error);
@@ -101,7 +110,7 @@ export default function ContactForm() {
   }
 
   return (
-    <PublicPageFormShell title="Contact fitmacros" description="Use this for billing, account, business, partnership, press, or general company inquiries. Product ideas belong in Feedback.">
+    <PublicPageFormShell eyebrow="Support route" title="Contact fitmacros" description="Use this for billing, account, business, partnership, press, or general company inquiries. Product ideas belong in Feedback.">
       <form onSubmit={handleSubmit} className={styles.form}>
         <div className={styles.hiddenField} aria-hidden="true">
           <HoneypotInputControl value={values.honeypot} onChange={handleChange} />
@@ -123,7 +132,7 @@ export default function ContactForm() {
         <PublicBotProtection action="contact_submit" onTokenChange={setTurnstileToken} resetSignal={turnstileResetSignal} />
         <PublicFormSubmitState error={error} success={success} />
         <div className={styles.actionRow}>
-          <Button type="submit" disabled={submitting}>{submitting ? 'Sending…' : 'Send message'}</Button>
+          <Button type="submit" disabled={submitting} fullWidth>{submitting && turnstileConfigured && !turnstileToken ? 'Checking…' : submitting ? 'Sending…' : 'Send message'}</Button>
         </div>
       </form>
     </PublicPageFormShell>

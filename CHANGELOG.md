@@ -1,13 +1,33 @@
+## PROVIDER-07 — Turnstile Phase 1 UX and public submission screen refresh
+**Date:** 2026-06-11
+**Type:** provider UX hardening / public form redesign
+
+### Changed
+- Changed the public Contact/Feedback Turnstile flow from render-time verification to submit-triggered verification so mobile does not show bot protection as checked just because the page loaded.
+- Replaced the older visible Turnstile checkbox-style panel with a compact app-like status panel that says protection runs when the user sends the form, then shows checking/verified/retry states during submit.
+- Added timeout and unsupported-browser callback handling so non-success Turnstile lifecycle states clear the token and show a retry message.
+- Removed `displayName` as a Contact/Feedback alias fallback. Signed-in submissions now use only the fitmacros-collected `preferredName` alias when present, otherwise the signed-in email.
+- Refreshed the shared Contact/Feedback form shell to align more closely with authenticated app cards: centered max-width panel, app typography tokens, subtle app surface, accent dot, and safer responsive containment.
+- Tightened public form field, attachment chip, and Turnstile container sizing so narrow/mobile viewports cannot push inputs or provider UI out of bounds.
+- Included non-secret `.env`, `.env.development`, and `functions/.env` files in the delivery ZIP so Cloud Shell replacement does not require recreating runtime config by hand.
+- Added regression coverage for deferred Turnstile execution and public submission alias handling.
+
+### Scope
+- Scoped to Phase 1 provider UX: public Contact/Feedback frontend Turnstile behavior, alias privacy, shared public form styling, tests, docs, and non-secret env files only.
+- No Paddle checkout/webhook entitlement logic, Paddle origin/CORS backend hardening, Resend delivery logic, Firebase rules, simulator math, food logging, onboarding calculations, ads, analytics, dashboard, meals, or insights changed.
+
 ## PROVIDER-06 — Transactional email shell and attachment preparation fix
 **Date:** 2026-06-11
 **Type:** provider email polish / public form attachment bug fix
 
 ### Changed
-- Replaced the heavier card-style email rendering with a restrained shared transactional email shell: dark header, centered fitmacros branding, centered max-width white body content, and dark copyright footer.
+- Replaced the heavier card-style email rendering with a restrained shared transactional email shell: dark header, centered max-width white body content, and dark copyright footer.
+- Corrected email branding to reuse the actual fitmacros three-bar brand mark geometry and app tokens (`#1d1d1f` dark surface, `#00e676` default accent) instead of invented marks/colors.
+- Reduced heavy email typography so the wordmark, headings, labels, and CTA use app-like 600–700 weights instead of overly thick display weights.
 - Removed reply encouragement from welcome emails and kept support routing through Contact or Feedback inside fitmacros.
 - Added a simple `Open fitmacros` CTA in the welcome email without showing a raw URL below the button.
 - Simplified Contact/Feedback attachment summaries so the email body lists filenames only while files remain real Resend attachments.
-- Fixed Contact/Feedback attachment selection so supported files such as PNG are converted into public submission attachment drafts instead of being stored as raw `File` objects that later appeared unreadable.
+- Fixed Contact/Feedback attachment selection so supported files such as PNG are read and prepared immediately on selection into base64-backed public submission attachment drafts, avoiding stale browser/mobile `File` handles at submit time.
 - Added regression coverage for frontend attachment draft preparation and unsupported attachment errors.
 
 ### Scope

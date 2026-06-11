@@ -3,6 +3,7 @@ import {
   getPublicSubmissionAttachmentHelpText,
   MAX_PUBLIC_SUBMISSION_ATTACHMENTS,
   MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES,
+  preparePublicSubmissionAttachmentDrafts,
   serializePublicSubmissionAttachments,
 } from './publicSubmissionAttachments';
 
@@ -36,7 +37,48 @@ describe('publicSubmissionAttachments', () => {
     expect(result.error).toContain('larger than');
   });
 
-  it('serializes attachments into base64 submission payloads', async () => {
+  it('prepares selected png attachments immediately so submit does not depend on stale file handles', async () => {
+    const file = new File([new Uint8Array([137, 80, 78, 71])], 'screenshot.png', { type: 'image/png' });
+
+    const result = await preparePublicSubmissionAttachmentDrafts({ files: [file] });
+
+    expect(result.error).toBe('');
+    expect(result.attachments).toEqual([
+      expect.objectContaining({
+        name: 'screenshot.png',
+        filename: 'screenshot.png',
+        type: 'image/png',
+        contentType: 'image/png',
+        size: 4,
+        contentBase64: 'iVBORw==',
+      }),
+    ]);
+    expect(result.attachments[0].file).toBeUndefined();
+  });
+
+  it('serializes prepared attachments without requiring the original file object', async () => {
+    const payload = await serializePublicSubmissionAttachments([
+      {
+        name: 'screenshot.png',
+        filename: 'screenshot.png',
+        type: 'image/png',
+        contentType: 'image/png',
+        size: 4,
+        contentBase64: 'iVBORw==',
+      },
+    ]);
+
+    expect(payload).toEqual([
+      expect.objectContaining({
+        filename: 'screenshot.png',
+        contentType: 'image/png',
+        size: 4,
+        contentBase64: 'iVBORw==',
+      }),
+    ]);
+  });
+
+  it('serializes legacy file-backed attachments into base64 submission payloads', async () => {
     const file = new File(['hello world'], 'debug.txt', { type: 'text/plain' });
     const draft = buildPublicSubmissionAttachmentDrafts({ files: [file] }).attachments;
 

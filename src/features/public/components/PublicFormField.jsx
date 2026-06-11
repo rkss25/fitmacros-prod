@@ -1,5 +1,5 @@
 import { FileEntryControl, SelectEntryControl, TextareaEntryControl, TextEntryControl } from '../../../components/ui/SharedFormControls';
-import { buildPublicSubmissionAttachmentDrafts } from '../lib/publicSubmissionAttachments';
+import { preparePublicSubmissionAttachmentDrafts } from '../lib/publicSubmissionAttachments';
 
 function normalizePublicFormOption(option) {
   if (typeof option === 'string') {
@@ -51,16 +51,18 @@ export default function PublicFormField({
   const errorId = error ? `${fieldId}-error` : '';
   const attachmentErrorId = attachmentError ? `${fieldId}-attachment-error` : '';
   const describedBy = [errorId, attachmentErrorId].filter(Boolean).join(' ') || undefined;
-  const effectiveOnAttachmentChange = onAttachmentChange || ((event) => {
+  const effectiveOnAttachmentChange = onAttachmentChange || (async (event) => {
     const files = Array.from(event.target.files || []);
-    const result = buildPublicSubmissionAttachmentDrafts({
+    event.target.value = '';
+
+    const result = await preparePublicSubmissionAttachmentDrafts({
       currentAttachments: attachments,
       files,
       maxFiles,
     });
+
     onAttachmentsChange?.(result.attachments);
     onAttachmentErrorChange?.(result.error || '');
-    event.target.value = '';
   });
   const effectiveOnAttachmentRemove = onAttachmentRemove || ((index) => {
     onAttachmentsChange?.(attachments.filter((_, attachmentIndex) => attachmentIndex !== index));

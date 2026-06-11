@@ -33,9 +33,17 @@ function getFilenameExtension(filename = '') {
   return value.slice(index).toLowerCase();
 }
 
+function getAttachmentName(attachment = {}) {
+  return String(attachment?.name || attachment?.filename || attachment?.file?.name || '').trim();
+}
+
+function getAttachmentType(attachment = {}) {
+  return String(attachment?.type || attachment?.contentType || attachment?.file?.type || '').trim();
+}
+
 function isAllowedAttachmentType(file) {
-  const filename = String(file?.name || '').trim();
-  const contentType = String(file?.type || '').trim().toLowerCase();
+  const filename = getAttachmentName(file);
+  const contentType = getAttachmentType(file).toLowerCase();
   const extension = getFilenameExtension(filename);
 
   if (allowedMimeTypes.has(contentType)) {
@@ -60,7 +68,7 @@ function createAttachmentId() {
 }
 
 function getAttachmentTotalBytes(attachments = []) {
-  return attachments.reduce((sum, item) => sum + Number(item?.size || 0), 0);
+  return attachments.reduce((sum, item) => sum + Number(item?.size || item?.file?.size || 0), 0);
 }
 
 function unsupportedTypeMessage(filename = 'This file') {
@@ -94,7 +102,7 @@ export function buildPublicSubmissionAttachmentDrafts({
   const newAttachments = [];
 
   for (const file of nextFiles) {
-    const filename = String(file?.name || '').trim();
+    const filename = getAttachmentName(file);
     const size = Number(file?.size || 0);
 
     if (!filename) {
@@ -130,7 +138,7 @@ export function buildPublicSubmissionAttachmentDrafts({
       file,
       name: filename,
       size,
-      type: String(file?.type || '').trim(),
+      type: getAttachmentType(file),
     });
   }
 
@@ -158,40 +166,135 @@ function bytesToBase64(bytes) {
   return btoa(binary);
 }
 
+function normalizeBase64Content(value = '') {
+  return String(value || '').trim().replace(/\s+/g, '');
+}
+
+function isPreparedAttachment(attachment = {}) {
+  return Boolean(attachment?.contentBase64 || attachment?.content);
+}
+
+async function readFileAsBase64Attachment(attachment = {}) {
+  const file = attachment?.file;
+
+  if (!file || typeof file.arrayBuffer !== 'function') {
+    throw new Error('One of the selected attachments can no longer be read. Please remove it and try again.');
+  }
+
+  const filename = getAttachmentName(attachment) || getAttachmentName(file) || 'attachment';
+  const contentType = getAttachmentType(attachment) || getAttachmentType(file);
+
+  if (!isAllowedAttachmentType({ name: filename, type: contentType })) {
+    throw new Error(unsupportedTypeMessage(filename));
+  }
+
+  if (Number(file.size || 0) > MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES) {
+    throw new Error(`${filename} is larger than ${formatFileSize(MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES)}.`);
+  }
+
+  const arrayBuffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(arrayBuffer);
+
+  return {
+    id: attachment?.id || createAttachmentId(),
+    name: filename,
+    filename,
+    type: contentType,
+    contentType,
+    size: bytes.byteLength,
+    contentBase64: bytesToBase64(bytes),
+  };
+}
+
+function normalizePreparedAttachment(attachment = {}) {
+  const filename = getAttachmentName(attachment) || 'attachment';
+  const contentType = getAttachmentType(attachment);
+  const contentBase64 = normalizeBase64Content(attachment?.contentBase64 || attachment?.content || '');
+  const size = Number(attachment?.size || 0);
+
+  if (!filename) {
+    throw new Error('One of the selected files is missing a filename.');
+  }
+
+  if (!isAllowedAttachmentType({ name: filename, type: contentType })) {
+    throw new Error(unsupportedTypeMessage(filename));
+  }
+
+  if (!contentBase64) {
+    throw new Error(`${filename} could not be prepared. Please remove it and try again.`);
+  }
+
+  if (!Number.isFinite(size) || size <= 0) {
+    throw new Error(`${filename} appears to be empty or unreadable. Please try a different file.`);
+  }
+
+  if (size > MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES) {
+    throw new Error(`${filename} is larger than ${formatFileSize(MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES)}.`);
+  }
+
+  return {
+    id: attachment?.id || createAttachmentId(),
+    name: filename,
+    filename,
+    type: contentType,
+    contentType,
+    size,
+    contentBase64,
+  };
+}
+
+export async function preparePublicSubmissionAttachmentDrafts({
+  currentAttachments = [],
+  files = [],
+  maxFiles = MAX_PUBLIC_SUBMISSION_ATTACHMENTS,
+} = {}) {
+  const result = buildPublicSubmissionAttachmentDrafts({ currentAttachments, files, maxFiles });
+
+  if (result.error) {
+    return result;
+  }
+
+  try {
+    const attachments = await Promise.all(result.attachments.map(async (attachment) => {
+      if (isPreparedAttachment(attachment)) {
+        return normalizePreparedAttachment(attachment);
+      }
+
+      return readFileAsBase64Attachment(attachment);
+    }));
+
+    return { attachments, error: '' };
+  } catch (error) {
+    return {
+      attachments: currentAttachments,
+      error: String(error?.message || 'One of the selected attachments could not be prepared.'),
+    };
+  }
+}
+
 export async function serializePublicSubmissionAttachments(attachments = []) {
   if (!attachments.length) {
     return [];
   }
 
-  const totalBytes = getAttachmentTotalBytes(attachments);
+  const prepared = await Promise.all(attachments.map(async (attachment) => {
+    if (isPreparedAttachment(attachment)) {
+      return normalizePreparedAttachment(attachment);
+    }
+
+    return readFileAsBase64Attachment(attachment);
+  }));
+
+  const totalBytes = getAttachmentTotalBytes(prepared);
 
   if (totalBytes > MAX_PUBLIC_SUBMISSION_TOTAL_ATTACHMENT_BYTES) {
     throw new Error(`Attachments cannot exceed ${formatFileSize(MAX_PUBLIC_SUBMISSION_TOTAL_ATTACHMENT_BYTES)} total.`);
   }
 
-  return Promise.all(attachments.map(async (attachment) => {
-    const file = attachment?.file;
-
-    if (!file || typeof file.arrayBuffer !== 'function') {
-      throw new Error('One of the selected attachments can no longer be read. Please remove it and try again.');
-    }
-
-    if (!isAllowedAttachmentType(file)) {
-      throw new Error(unsupportedTypeMessage(attachment?.name || 'Attachment'));
-    }
-
-    if (Number(file.size || 0) > MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES) {
-      throw new Error(`${attachment?.name || 'Attachment'} is larger than ${formatFileSize(MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES)}.`);
-    }
-
-    const arrayBuffer = await file.arrayBuffer();
-    const bytes = new Uint8Array(arrayBuffer);
-
-    return {
-      filename: String(attachment?.name || file.name || 'attachment').trim(),
-      contentType: String(attachment?.type || file.type || '').trim(),
-      size: bytes.byteLength,
-      contentBase64: bytesToBase64(bytes),
-    };
+  return prepared.map((attachment) => ({
+    filename: attachment.filename,
+    contentType: attachment.contentType,
+    size: attachment.size,
+    contentBase64: attachment.contentBase64,
   }));
 }

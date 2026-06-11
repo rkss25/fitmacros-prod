@@ -174,13 +174,56 @@ The frontend file picker advertises only those supported types and the backend e
 Contact, Feedback, and welcome email HTML must use the shared restrained transactional shell:
 
 ```text
-Dark header with centered fitmacros branding
+Dark header with centered actual fitmacros brand mark + wordmark
 Centered max-width white body content
 Dark footer with: © 2026 fitmacros. All Rights Reserved.
 ```
 
-Email bodies should be professional and lightweight, not marketing-style pages. Do not add a full bordered outer card around the whole email. Keep text left-aligned inside the centered content column. Use the default fitmacros accent only for important details such as the short title accent or the welcome CTA.
+Email bodies should be professional and lightweight, not marketing-style pages. Do not add a full bordered outer card around the whole email. Keep text left-aligned inside the centered content column. Use the dark theme main background (`#1d1d1f`) for header/footer and the default fitmacros accent (`#00e676`) only for important details such as the short title accent or the welcome CTA. The email wordmark and headings should use app-like bold/semibold weights, not extra-heavy display weights.
 
 Welcome emails must not encourage replies. Support routing should point users to Contact or Feedback inside fitmacros. The `Open fitmacros` CTA should link to the configured app origin without showing a raw URL below the button.
 
-Contact/Feedback attachment handling must prepare supported files into attachment draft objects on selection. The frontend must not keep raw `File` objects as the submitted attachment state because submission serialization expects `{ file, name, size, type }` draft objects. Supported files should continue to be attached as real Resend email attachments; the HTML body should only list attachment filenames and sizes for visibility.
+Contact/Feedback attachment handling must read supported files immediately on selection and store base64-backed draft objects for submission. The frontend should not depend on raw browser/mobile `File` handles remaining readable later at submit time. Supported files should continue to be attached as real Resend email attachments; the HTML body should only list attachment filenames and sizes for visibility.
+
+## 2026-06-11 Turnstile Phase 1 UX and Contact/Feedback form refresh
+
+Phase 1 of the provider audit remediation is intentionally frontend-first. The public Contact and Feedback forms now render Turnstile with deferred execution instead of render-time verification:
+
+```text
+execution: execute
+appearance: execute
+```
+
+The form validates user input first, prepares attachments, then calls the Turnstile execute path during submit and sends the returned token to Firebase Functions immediately. This prevents mobile browsers from showing bot protection as verified before the user sends the form while preserving mandatory backend Siteverify validation.
+
+The visible bot-protection UI should remain a small app-like status panel, not a large checkbox-style block. Expected states are:
+
+```text
+Ready on send
+Checking
+Verified
+Retry needed
+Unsupported
+```
+
+Contact and Feedback submissions must never use a Google account `displayName` as a user-facing alias. The only allowed signed-in name source for these public submissions is the fitmacros-collected `preferredName`; when it is missing, use the signed-in email as the fallback.
+
+The Contact/Feedback screen refresh is scoped to the shared public form primitives. Keep the centered max-width form shell, app card surface, app typography tokens, and responsive containment. Do not add screen-specific width hacks unless the shared primitive cannot solve the issue.
+
+The delivery ZIP now includes non-secret runtime files:
+
+```text
+.env
+.env.development
+functions/.env
+```
+
+Private provider values must still stay out of the ZIP and remain in Firebase/Vercel secrets:
+
+```text
+PADDLE_API_KEY
+PADDLE_WEBHOOK_SECRET
+RESEND_API_KEY
+TURNSTILE_SECRET_KEY
+```
+

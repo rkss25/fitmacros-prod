@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import PublicFormField from './PublicFormField';
 
@@ -49,7 +49,7 @@ describe('PublicFormField', () => {
     expect(screen.getByRole('option', { name: 'General Inquiry' })).toHaveValue('General Inquiry');
   });
 
-  it('prepares attachment drafts used by contact and feedback forms', () => {
+  it('prepares attachment drafts used by contact and feedback forms', async () => {
     const onAttachmentsChange = vi.fn();
     const file = new File(['demo'], 'demo.txt', { type: 'text/plain' });
 
@@ -69,10 +69,17 @@ describe('PublicFormField', () => {
       target: { files: [file] },
     });
 
-    expect(onAttachmentsChange).toHaveBeenCalledWith([expect.objectContaining({ name: 'demo.txt', file })]);
+    await waitFor(() => {
+      expect(onAttachmentsChange).toHaveBeenCalledWith([expect.objectContaining({
+        name: 'demo.txt',
+        filename: 'demo.txt',
+        type: 'text/plain',
+        contentBase64: expect.any(String),
+      })]);
+    });
   });
 
-  it('surfaces unsupported attachment errors before submission', () => {
+  it('surfaces unsupported attachment errors before submission', async () => {
     const onAttachmentsChange = vi.fn();
     const onAttachmentErrorChange = vi.fn();
     const file = new File(['demo'], 'debug.md', { type: 'text/markdown' });
@@ -95,7 +102,9 @@ describe('PublicFormField', () => {
       target: { files: [file] },
     });
 
-    expect(onAttachmentsChange).toHaveBeenCalledWith([]);
-    expect(onAttachmentErrorChange).toHaveBeenCalledWith(expect.stringContaining('not supported'));
+    await waitFor(() => {
+      expect(onAttachmentsChange).toHaveBeenCalledWith([]);
+      expect(onAttachmentErrorChange).toHaveBeenCalledWith(expect.stringContaining('not supported'));
+    });
   });
 });

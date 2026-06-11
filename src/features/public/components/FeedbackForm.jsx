@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Button from '../../../components/ui/Button';
 import { useAuthUser } from '../../../stores/authStore.selectors';
 import { useSavedProfile } from '../../../stores/profileStore.selectors';
 import { HoneypotInputControl } from '../../../components/ui/SharedFormControls';
 import PublicFormField from './PublicFormField';
 import PublicFormSubmitState from './PublicFormSubmitState';
+import { getPublicSubmissionProfileAlias, getSignedInPublicSubmissionName } from '../lib/publicSubmissionIdentity';
 import PublicPageFormShell from './PublicPageFormShell';
 import PublicBotProtection from './PublicBotProtection';
 import { submitFeedback } from '../lib/publicSubmissionApi';
@@ -19,22 +20,14 @@ import { feedbackTypeOptions } from '../lib/publicSubmissionSubjects';
 
 import styles from './PublicSubmissionForm.module.css';
 
-function getProfileAlias(profile = {}) {
-  return String(profile?.preferredName || profile?.displayName || '').trim();
-}
-
-function getSignedInSubmissionName({ alias = '', email = '' } = {}) {
-  return alias || email || 'Signed-in user';
-}
-
 export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }) {
   const user = useAuthUser();
   const savedProfile = useSavedProfile();
   const turnstileConfigured = isTurnstileConfiguredOnClient();
   const signedInEmail = String(user?.email || '').trim();
-  const profileAlias = getProfileAlias(savedProfile);
+  const profileAlias = getPublicSubmissionProfileAlias(savedProfile);
   const initialState = useMemo(
-    () => ({ name: getSignedInSubmissionName({ alias: profileAlias, email: signedInEmail }), email: signedInEmail, feedbackType: '', message: '', honeypot: '' }),
+    () => ({ name: getSignedInPublicSubmissionName({ alias: profileAlias, email: signedInEmail }), email: signedInEmail, feedbackType: '', message: '', honeypot: '' }),
     [profileAlias, signedInEmail]
   );
   const [values, setValues] = useState(initialState);
@@ -46,6 +39,7 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
   const [attachmentError, setAttachmentError] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
   const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
+  const botProtectionRef = useRef(null);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -57,7 +51,7 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
     event.preventDefault();
     const submission = {
       ...values,
-      name: getSignedInSubmissionName({ alias: profileAlias, email: signedInEmail }),
+      name: getSignedInPublicSubmissionName({ alias: profileAlias, email: signedInEmail }),
       email: signedInEmail,
     };
     const nextErrors = validateFeedbackSubmission(submission);
@@ -66,10 +60,6 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
     setSuccess('');
     setAttachmentError('');
     if (Object.keys(nextErrors).length) return;
-    if (turnstileConfigured && !turnstileToken) {
-      setError('Please complete the bot protection check before sending feedback.');
-      return;
-    }
     setSubmitting(true);
 
     let serializedAttachments = [];
@@ -81,7 +71,26 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
       return;
     }
 
-    const result = await submitFeedback({ ...submission, route: pathname, userAgent: typeof navigator === 'undefined' ? '' : navigator.userAgent, attachments: serializedAttachments, turnstileToken });
+    let resolvedTurnstileToken = '';
+    if (turnstileConfigured) {
+      try {
+        resolvedTurnstileToken = await botProtectionRef.current?.execute();
+      } catch (botIssue) {
+        setSubmitting(false);
+        setTurnstileToken('');
+        setError(String(botIssue?.message || 'Bot protection could not be completed. Please try again.'));
+        return;
+      }
+
+      if (!resolvedTurnstileToken) {
+        setSubmitting(false);
+        setTurnstileToken('');
+        setError('Bot protection could not be completed. Please try again.');
+        return;
+      }
+    }
+
+    const result = await submitFeedback({ ...submission, route: pathname, userAgent: typeof navigator === 'undefined' ? '' : navigator.userAgent, attachments: serializedAttachments, turnstileToken: resolvedTurnstileToken });
     setSubmitting(false);
     if (!result.ok) {
       setError(result.error);
@@ -98,7 +107,7 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
 
   if (!user) {
     return (
-      <PublicPageFormShell title="Feedback works best with account context" description="fitmacros prefers product feedback from signed-in users so bug reports and feature requests arrive with enough context to be useful.">
+      <PublicPageFormShell eyebrow="Product feedback" title="Feedback works best with account context" description="fitmacros prefers product feedback from signed-in users so bug reports and feature requests arrive with enough context to be useful.">
         <div className={styles.signInPrompt}>
           <p className={styles.signInCopy}>Sign in first, then come back here to send a bug report, feature request, UX note, or general product suggestion.</p>
           <div>
@@ -110,7 +119,7 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
   }
 
   return (
-    <PublicPageFormShell title="Send product feedback" description="Use Feedback for bugs, product suggestions, UX friction, and feature requests. Business or billing inquiries belong in Contact.">
+    <PublicPageFormShell eyebrow="Product feedback" title="Send product feedback" description="Use Feedback for bugs, product suggestions, UX friction, and feature requests. Business or billing inquiries belong in Contact.">
       <form onSubmit={handleSubmit} className={styles.form}>
         <div className={styles.hiddenField} aria-hidden="true">
           <HoneypotInputControl value={values.honeypot} onChange={handleChange} />
@@ -121,10 +130,10 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
         </div>
         <PublicFormField label="Feedback type" name="feedbackType" as="select" options={feedbackTypeOptions} value={values.feedbackType} onChange={handleChange} error={errors.feedbackType} required disabled={submitting} placeholder="Choose a feedback type" />
         <PublicFormField label="Message" name="message" as="textarea" rows={7} value={values.message} onChange={handleChange} error={errors.message} required allowAttachments attachments={attachments} onAttachmentsChange={setAttachments} attachmentError={attachmentError} onAttachmentErrorChange={setAttachmentError} attachmentHelp={getPublicSubmissionAttachmentHelpText()} accept={PUBLIC_SUBMISSION_ATTACHMENT_ACCEPT} disabled={submitting} />
-        <PublicBotProtection action="feedback_submit" onTokenChange={setTurnstileToken} resetSignal={turnstileResetSignal} />
+        <PublicBotProtection ref={botProtectionRef} action="feedback_submit" onTokenChange={setTurnstileToken} resetSignal={turnstileResetSignal} />
         <PublicFormSubmitState error={error} success={success} />
         <div className={styles.actionRow}>
-          <Button type="submit" disabled={submitting}>{submitting ? 'Sending…' : 'Send feedback'}</Button>
+          <Button type="submit" disabled={submitting} fullWidth>{submitting && turnstileConfigured && !turnstileToken ? 'Checking…' : submitting ? 'Sending…' : 'Send feedback'}</Button>
         </div>
       </form>
     </PublicPageFormShell>

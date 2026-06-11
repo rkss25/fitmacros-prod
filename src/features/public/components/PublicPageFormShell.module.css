@@ -1,29 +1,87 @@
-.card {
+.shell {
+  width: min(100%, 760px);
+  max-width: 100%;
+  min-width: 0;
+  margin: 0 auto;
   display: grid;
-  gap: 18px;
-  padding: 24px 26px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--main-background);
+  gap: 14px;
+}
+
+.header,
+.panel {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .header {
   display: grid;
-  gap: 6px;
+  gap: 8px;
+  padding: 4px 2px 0;
+}
+
+.eyebrowRow {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--type-color-eyebrow);
+}
+
+.eyebrowDot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.eyebrow {
+  min-width: 0;
+  font-size: var(--type-size-app-screen-label);
+  line-height: var(--type-line-height-app-screen-label);
+  font-weight: var(--type-weight-app-screen-label);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
 }
 
 .title {
   margin: 0;
-  font-size: clamp(18px, 2vw, 24px);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  font-weight: 700;
+  color: var(--type-color-card-title);
+  font-size: var(--type-size-app-screen-title);
+  line-height: var(--type-line-height-app-screen-title);
+  font-weight: var(--type-weight-app-screen-title);
+  letter-spacing: var(--tracking-tight);
 }
 
 .description {
+  max-width: 620px;
   margin: 0;
-  color: var(--text-muted);
-  font-size: var(--type-size-body);
-  line-height: var(--line-height-loose);
+  color: var(--type-color-card-body);
+  font-size: var(--type-size-app-screen-description);
+  line-height: var(--type-line-height-app-screen-description);
+  font-weight: var(--type-weight-body);
+}
+
+.panel {
+  display: grid;
+  gap: 16px;
+  padding: clamp(16px, 3vw, 22px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--main-background);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+@media (max-width: 560px) {
+  .shell {
+    width: 100%;
+    gap: 12px;
+  }
+
+  .panel {
+    padding: 15px;
+    border-radius: var(--radius-lg);
+  }
 }

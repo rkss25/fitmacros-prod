@@ -29,6 +29,15 @@ test('buildPublicSubmissionHtml renders restrained branded support email html', 
   assert.match(html, /proof\.pdf/);
   assert.match(html, /Files are attached to this email/);
   assert.match(html, /© 2026 fitmacros\. All Rights Reserved\./);
+  assert.match(html, /#1d1d1f/);
+  assert.match(html, /#00e676/);
+  assert.match(html, /width="184" height="34"/);
+  assert.match(html, /width="158" height="34"/);
+  assert.match(html, /width="82" height="34"/);
+  assert.doesNotMatch(html, /font-weight:8/);
+  assert.doesNotMatch(html, /font-weight:9/);
+  assert.doesNotMatch(html, /#14b8a6/);
+  assert.doesNotMatch(html, /#0f172a/);
   assert.doesNotMatch(html, /Reply goes to/);
   assert.doesNotMatch(html, /<script>/);
   assert.doesNotMatch(html, /FitMacros/);
@@ -40,11 +49,21 @@ test('buildWelcomeHtml renders compact welcome email with app CTA and no reply e
   assert.match(html, /Welcome to fitmacros/);
   assert.match(html, /Hi Alias/);
   assert.match(html, /Open fitmacros/);
-  assert.match(html, /https:\/\/staging\.fitmacros\.app/);
+  assert.match(html, /href="https:\/\/staging\.fitmacros\.app"/);
   assert.match(html, /Contact or Feedback inside fitmacros/);
   assert.match(html, /© 2026 fitmacros\. All Rights Reserved\./);
+  assert.match(html, /#1d1d1f/);
+  assert.match(html, /#00e676/);
+  assert.doesNotMatch(html, />https:\/\/staging\.fitmacros\.app</);
+  assert.doesNotMatch(html, /font-weight:8/);
+  assert.doesNotMatch(html, /font-weight:9/);
   assert.doesNotMatch(html, /Reply to this email/i);
   assert.doesNotMatch(html, /FitMacros/);
+});
+
+test('email html stays lightweight enough for simple transactional messages', () => {
+  const html = buildWelcomeHtml({ alias: 'Alias', appUrl: 'https://staging.fitmacros.app' });
+  assert.ok(Buffer.byteLength(html, 'utf8') < 20000);
 });
 
 test('getFitmacrosAppUrl prefers explicit app url then public submission origins', () => {
