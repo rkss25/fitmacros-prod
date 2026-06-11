@@ -1,3 +1,18 @@
+## PROVIDER-02 — Runtime CSP and welcome-email retry hotfix
+**Date:** 2026-06-11
+**Type:** provider integration runtime hotfix
+
+### Changed
+- Added Cloudflare Turnstile script/frame/connect allowances to the deployed Vercel app CSP so the public bot-protection widget can load on staging and production.
+- Added `https://*.run.app` to the app CSP connect policy so Firebase Functions 2nd Gen redirect targets remain reachable from the browser.
+- Updated public submission runtime config to read `PUBLIC_SUBMISSION_ALLOWED_ORIGINS` / `PUBLIC_SUBMISSION_ALLOWED_ORIGIN_PATTERNS` before falling back to the older public/Paddle origin variables.
+- Allowed welcome email delivery to retry after a failed send instead of treating `welcomeEmailStatus: failed` as permanently complete.
+- Re-requested the welcome email when the user taps `Enter fitmacros`; backend duplicate protection still prevents duplicate sends when the email was already sent.
+
+### Scope
+- Scoped to provider runtime configuration, Vercel CSP, and welcome-email delivery reliability only.
+- No simulator math, food logging, onboarding calculations, ads, analytics, Firebase rules, navigation, meals, dashboard, insights, or broad UI redesign changed.
+
 ## PROVIDER-01 — Paddle, Turnstile, Resend, and welcome-email hardening
 **Date:** 2026-06-11
 **Type:** provider integration / public form recovery / privacy hardening

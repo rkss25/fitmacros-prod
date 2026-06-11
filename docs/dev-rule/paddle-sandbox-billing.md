@@ -113,3 +113,24 @@ If `PUBLIC_ALLOWED_ORIGINS` is not set, the Functions code falls back to `PADDLE
 Resend remains the only email provider for Contact, Feedback, and onboarding welcome email delivery. The welcome email is triggered after onboarding completion through the `sendWelcomeEmail` function, records `welcomeEmailStatus`, `welcomeEmailSentAt`, `welcomeEmailLastAttemptAt`, and `welcomeEmailError` where applicable, and is intentionally non-blocking for onboarding completion.
 
 Turnstile remains the bot-protection provider for public Contact and Feedback submissions. The frontend must render a visible protection shell and send the token to the backend. The backend must bind and read only `TURNSTILE_SECRET_KEY` for Contact/Feedback verification.
+
+## 2026-06-11 runtime hotfix note
+
+The Vercel app CSP must allow every browser-loaded provider host used by this integration layer:
+
+```text
+script-src: https://cdn.paddle.com https://challenges.cloudflare.com
+connect-src: https://*.cloudfunctions.net https://*.run.app https://api.paddle.com https://sandbox-api.paddle.com https://*.paddle.com https://challenges.cloudflare.com
+frame-src: https://checkout.paddle.com https://sandbox-checkout.paddle.com https://*.paddle.com https://challenges.cloudflare.com
+```
+
+Turnstile will fail to render if `https://challenges.cloudflare.com` is missing from the app CSP. Firebase Functions 2nd Gen HTTP calls may fail from the browser if Cloud Run redirect targets are blocked, so `https://*.run.app` must stay in `connect-src`.
+
+Public submission Functions now read `PUBLIC_SUBMISSION_ALLOWED_ORIGINS` and `PUBLIC_SUBMISSION_ALLOWED_ORIGIN_PATTERNS` first, then fall back to the older public-origin variables and `PADDLE_ALLOWED_ORIGINS`. The preferred runtime keys are:
+
+```text
+PUBLIC_SUBMISSION_ALLOWED_ORIGINS=https://staging.fitmacros.app,https://fitmacros.app
+PUBLIC_SUBMISSION_ALLOWED_ORIGIN_PATTERNS=http://localhost:*,http://127.0.0.1:*
+```
+
+Welcome email retries must remain possible after a failed Resend attempt. `welcomeEmailStatus: sent` and `welcomeEmailSentAt` are the duplicate-prevention markers; `welcomeEmailStatus: failed` is a retryable state.

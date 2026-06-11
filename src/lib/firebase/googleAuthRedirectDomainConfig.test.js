@@ -43,6 +43,22 @@ describe('Google auth redirect domain hosting config', () => {
     expect(broadAppRule?.source).not.toBe('/(.*)');
   });
 
+
+
+  it('allows provider scripts, challenge frames, and function redirects needed by runtime integrations', () => {
+    const broadAppRule = vercelConfig.headers.find((rule) =>
+      readCspFromRule(rule)?.includes('https://www.googletagmanager.com')
+    );
+    const appCsp = readCspFromRule(broadAppRule);
+
+    expect(appCsp).toContain('https://cdn.paddle.com');
+    expect(appCsp).toContain('https://challenges.cloudflare.com');
+    expect(appCsp).toContain('https://*.run.app');
+    expect(appCsp).toContain('https://*.cloudfunctions.net');
+    expect(appCsp).toContain('frame-src');
+    expect(appCsp).toContain('https://sandbox-checkout.paddle.com');
+  });
+
   it('reverse-proxies Firebase auth helper requests transparently before the SPA fallback', () => {
     expect(vercelConfig.rewrites[0]).toEqual({
       source: '/__/auth/(.*)',

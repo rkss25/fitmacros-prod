@@ -435,9 +435,10 @@ export default function OnboardingFlowScreen() {
           completedAt: new Date().toISOString(),
         });
         if (!completed) throw new Error('Onboarding could not be completed.');
-        void requestWelcomeEmailAfterOnboarding();
         setProfileLocal(completed);
       }
+
+      void requestWelcomeEmailAfterOnboarding();
 
       setActiveTab('dashboard');
 

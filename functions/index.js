@@ -814,8 +814,15 @@ function clampInteger(rawValue, fallbackValue, minimum, maximum) {
 
 function readPublicSubmissionConfig() {
   return {
-    allowedOrigins: parseAllowedOrigins(process.env.PUBLIC_ALLOWED_ORIGINS || process.env.PADDLE_ALLOWED_ORIGINS),
-    allowedOriginPatterns: parseAllowedOriginPatterns(process.env.PUBLIC_ALLOWED_ORIGIN_PATTERNS),
+    allowedOrigins: parseAllowedOrigins(
+      process.env.PUBLIC_SUBMISSION_ALLOWED_ORIGINS ||
+        process.env.PUBLIC_ALLOWED_ORIGINS ||
+        process.env.PADDLE_ALLOWED_ORIGINS
+    ),
+    allowedOriginPatterns: parseAllowedOriginPatterns(
+      process.env.PUBLIC_SUBMISSION_ALLOWED_ORIGIN_PATTERNS ||
+        process.env.PUBLIC_ALLOWED_ORIGIN_PATTERNS
+    ),
     rateLimitCollection: String(process.env.PUBLIC_SUBMISSION_RATE_LIMIT_COLLECTION || '_publicSubmissionRateLimits').trim() || '_publicSubmissionRateLimits',
     rateLimitWindowMs: clampInteger(process.env.PUBLIC_SUBMISSION_RATE_LIMIT_WINDOW_MS, 10_000, 1_000, 300_000),
   };
@@ -1020,7 +1027,7 @@ async function reserveWelcomeEmailDelivery(uid) {
     }
 
     const welcomeEmailStatus = String(userRecord.welcomeEmailStatus || '').trim();
-    if (userRecord.welcomeEmailSentAt || ['sending', 'sent', 'failed'].includes(welcomeEmailStatus)) {
+    if (userRecord.welcomeEmailSentAt || ['sending', 'sent'].includes(welcomeEmailStatus)) {
       return { shouldSend: false, userRecord };
     }
 
