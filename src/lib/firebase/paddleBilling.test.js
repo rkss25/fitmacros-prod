@@ -115,6 +115,36 @@ describe('paddleBilling', () => {
     expect(result.error).toContain('annual premium price id');
   });
 
+
+
+  it('syncs Paddle billing state through the Firebase function', async () => {
+    const paddleBilling = await importPaddleBilling();
+
+    const result = await paddleBilling.syncPaddleBillingState();
+
+    expect(result.error).toBe('');
+    expect(fetch).toHaveBeenCalledWith(
+      'http://localhost:5001/fitmacros-test/us-central1/syncPaddleBillingState',
+      expect.objectContaining({ method: 'POST' })
+    );
+  });
+
+  it('removes checkout callbacks if Paddle checkout open fails', async () => {
+    const onCompleted = vi.fn();
+    window.Paddle.Checkout.open.mockImplementation(() => {
+      throw new Error('checkout failed');
+    });
+    const paddleBilling = await importPaddleBilling();
+
+    const result = await paddleBilling.openPremiumCheckout({ onCompleted });
+    const initPayload = window.Paddle.Initialize.mock.calls[0][0];
+
+    initPayload.eventCallback({ name: 'checkout.completed' });
+
+    expect(result.opened).toBe(false);
+    expect(onCompleted).not.toHaveBeenCalled();
+  });
+
   it('creates a Paddle customer portal session through the Firebase function', async () => {
     const paddleBilling = await importPaddleBilling();
 

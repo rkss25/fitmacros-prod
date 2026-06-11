@@ -49,7 +49,6 @@ describe('PublicBotProtection', () => {
       action: 'contact_submit',
       appearance: 'execute',
       execution: 'execute',
-      size: 'invisible',
     });
     expect(turnstile.execute).not.toHaveBeenCalled();
     expect(onTokenChange).not.toHaveBeenCalledWith(expect.any(String));

@@ -117,7 +117,15 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
 
   if (!user) {
     return (
-      <PublicPageFormShell eyebrow="Feedback" title="Send feedback" description="Sign in so feedback can be tied to the right account context.">
+      <PublicPageFormShell
+        eyebrow="Feedback"
+        title="Help improve fitmacros"
+        description="Sign in so feedback can be tied to the right account context."
+        infoTitle="Feedback route"
+        infoDescription="Signed-in feedback helps us understand which account and workflow the issue belongs to."
+        infoItems={[{ icon: '↳', title: 'Account linked', body: 'Feedback is attached to your signed-in fitmacros account.' }]}
+        formTitle="Sign in to continue"
+      >
         <div className={styles.signInPrompt}>
           <p className={styles.signInCopy}>Feedback is available after sign-in.</p>
           <div className={styles.actionRow}>
@@ -128,14 +136,29 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
     );
   }
 
+  const feedbackInfoItems = [
+    { icon: '⌁', title: 'Product feedback', body: 'Share bugs, UX friction, or feature ideas.' },
+    { icon: '◎', title: 'Account context', body: 'Name and email are locked from your signed-in profile.' },
+    { icon: '⎙', title: 'Screenshots', body: 'Attach screenshots when the issue is visual.' },
+  ];
+
   return (
-    <PublicPageFormShell eyebrow="Feedback" title="Send feedback" description="Bugs, UX friction, feature requests, or product suggestions.">
+    <PublicPageFormShell
+      eyebrow="Feedback"
+      title="Help improve fitmacros"
+      description="Share bugs, UX friction, feature requests, or product suggestions."
+      infoTitle="Feedback route"
+      infoDescription="Use this for product feedback. Billing and company inquiries should go through Contact."
+      infoItems={feedbackInfoItems}
+      formTitle="Send us feedback"
+      formDescription="Tell us what happened, what you expected, and where you saw it."
+    >
       <form onSubmit={handleSubmit} className={styles.form}>
         <div className={styles.hiddenField} aria-hidden="true">
           <HoneypotInputControl value={values.honeypot} onChange={handleChange} />
         </div>
         <div className={styles.fieldGrid}>
-          <PublicFormField label="Name" name="name" value={values.name} onChange={handleChange} error={errors.name} required disabled={submitting} placeholder="Your name or alias" />
+          <PublicFormField label="Name" name="name" value={values.name} onChange={handleChange} error={errors.name} required disabled placeholder="Your name or alias" />
           <PublicFormField label="Email" name="email" type="email" value={signedInEmail} onChange={handleChange} error={errors.email} required disabled placeholder="you@example.com" />
         </div>
         <PublicFormField label="Category" name="feedbackType" as="select" options={feedbackTypeOptions} value={values.feedbackType} onChange={handleChange} error={errors.feedbackType} required disabled={submitting} placeholder="Choose a category" />

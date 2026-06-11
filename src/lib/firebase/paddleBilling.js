@@ -257,9 +257,11 @@ export async function openPremiumCheckout({
     };
   }
 
+  let unregisterCheckoutCallbacks = null;
+
   try {
     const Paddle = await initializePaddle();
-    registerCheckoutCallbacks({ onCompleted, onClosed, onError });
+    unregisterCheckoutCallbacks = registerCheckoutCallbacks({ onCompleted, onClosed, onError });
 
     const checkoutCustomer = customerResult.customerId
       ? { id: customerResult.customerId }
@@ -286,11 +288,22 @@ export async function openPremiumCheckout({
       error: '',
     };
   } catch (error) {
+    if (typeof unregisterCheckoutCallbacks === 'function') {
+      unregisterCheckoutCallbacks();
+    }
+
     return {
       opened: false,
       error: normalizeErrorMessage(error?.message, 'Unable to start premium checkout right now.'),
     };
   }
+}
+
+export async function syncPaddleBillingState() {
+  return postToPaddleFunction(
+    'syncPaddleBillingState',
+    'Unable to sync premium access right now.'
+  );
 }
 
 export async function createPremiumPortalSession() {
@@ -303,6 +316,7 @@ export async function createPremiumPortalSession() {
 export default {
   ensurePaddleCustomerProfile,
   openPremiumCheckout,
+  syncPaddleBillingState,
   createPremiumPortalSession,
 };
 

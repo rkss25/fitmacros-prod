@@ -116,19 +116,34 @@ export default function ContactForm() {
     setTurnstileResetSignal((value) => value + 1);
   }
 
+  const contactInfoItems = [
+    { icon: '✉', title: 'Support email', body: 'hello@fitmacros.app' },
+    { icon: '↩', title: 'Reply path', body: 'We send a receipt to the email on this form.' },
+    { icon: '⎙', title: 'Attachments', body: 'Screenshots or PDFs help when something needs review.' },
+  ];
+
   return (
-    <PublicPageFormShell eyebrow="Contact" title="Contact fitmacros" description="Billing, account, business, or company inquiries.">
+    <PublicPageFormShell
+      eyebrow="Company"
+      title="Let’s connect"
+      description="Questions about billing, accounts, partnerships, press, or fitmacros as a company."
+      infoTitle="Get in touch"
+      infoDescription="Use this route for account and company inquiries. Product bugs and suggestions are better sent through Feedback."
+      infoItems={contactInfoItems}
+      formTitle="Send us a message"
+      formDescription="Keep it clear and include a screenshot when it helps."
+    >
       <form onSubmit={handleSubmit} className={styles.form}>
         <div className={styles.hiddenField} aria-hidden="true">
           <HoneypotInputControl value={values.honeypot} onChange={handleChange} />
         </div>
         <div className={styles.fieldGrid}>
-          <PublicFormField label="Name" name="name" value={values.name} onChange={handleChange} error={errors.name} required disabled={submitting} placeholder="Your name or alias" />
+          <PublicFormField label="Name" name="name" value={values.name} onChange={handleChange} error={errors.name} required disabled={submitting || isLoggedIn} placeholder="Your name or alias" />
           <PublicFormField label="Email" name="email" type="email" value={isLoggedIn ? signedInEmail : values.email} onChange={handleChange} error={errors.email} required disabled={submitting || isLoggedIn} placeholder="you@example.com" />
         </div>
         <PublicFormField label="Category" name="topic" as="select" options={contactTopicOptions} value={values.topic} onChange={handleChange} error={errors.topic} required disabled={submitting} placeholder="Choose a category" />
         {!isLoggedIn ? <PublicFormField label="Account context" name="accountContext" value={values.accountContext} onChange={handleChange} placeholder="Optional" disabled={submitting} /> : null}
-        <PublicFormField label="Message" name="message" as="textarea" rows={6} value={values.message} onChange={handleChange} error={errors.message} required disabled={submitting} placeholder="How can we help?" />
+        <PublicFormField label="Message" name="message" as="textarea" rows={6} value={values.message} onChange={handleChange} error={errors.message} required disabled={submitting} placeholder="Tell us how we can help." />
         <PublicFormField label="Attachment" name="attachments" as="attachments" allowAttachments attachments={attachments} onAttachmentsChange={setAttachments} attachmentError={attachmentError} onAttachmentErrorChange={setAttachmentError} attachmentHelp={getPublicSubmissionAttachmentHelpText()} accept={PUBLIC_SUBMISSION_ATTACHMENT_ACCEPT} disabled={submitting} attachmentLabel="Choose files" />
         <PublicBotProtection ref={botProtectionRef} action="contact_submit" onTokenChange={setTurnstileToken} resetSignal={turnstileResetSignal} />
         <PublicFormSubmitState error={error} success={success} />

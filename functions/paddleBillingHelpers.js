@@ -38,12 +38,49 @@ function resolvePaddlePriceId(billingInterval, config = {}) {
     : String(config.paddleMonthlyPriceId || '').trim();
 }
 
-function isPaddleSubscriptionActive(status = '') {
-  return ['active', 'trialing', 'past_due'].includes(
-    String(status || '')
-      .trim()
-      .toLowerCase()
-  );
+function normalizePastDueGraceDays(value = 14) {
+  const parsed = Number.parseInt(String(value || ''), 10);
+
+  if (!Number.isFinite(parsed)) {
+    return 14;
+  }
+
+  return Math.min(Math.max(parsed, 0), 90);
+}
+
+function isPaddleSubscriptionActive(status = '', options = {}) {
+  const normalizedStatus = String(status || '')
+    .trim()
+    .toLowerCase();
+
+  if (['active', 'trialing'].includes(normalizedStatus)) {
+    return true;
+  }
+
+  if (normalizedStatus !== 'past_due') {
+    return false;
+  }
+
+  const graceDays = normalizePastDueGraceDays(options.pastDueGraceDays);
+
+  if (graceDays <= 0) {
+    return false;
+  }
+
+  const periodEnd = String(options.currentPeriodEnd || '').trim();
+
+  if (!periodEnd) {
+    return true;
+  }
+
+  const periodEndMs = Date.parse(periodEnd);
+
+  if (!Number.isFinite(periodEndMs)) {
+    return true;
+  }
+
+  const nowMs = Number.isFinite(options.nowMs) ? options.nowMs : Date.now();
+  return nowMs <= periodEndMs + graceDays * 24 * 60 * 60 * 1000;
 }
 
 function buildPaddleCustomData({ uid, billingInterval = 'monthly' } = {}) {
@@ -120,8 +157,12 @@ function getPaddleTransactionUid(transaction = {}) {
   ).trim();
 }
 
-function buildPaddleSubscriptionSyncPayload(subscription, premiumEntitlements, freeEntitlements) {
-  const active = isPaddleSubscriptionActive(subscription?.status);
+function buildPaddleSubscriptionSyncPayload(subscription, premiumEntitlements, freeEntitlements, options = {}) {
+  const currentPeriodEndText = getPaddleCurrentPeriodEnd(subscription);
+  const active = isPaddleSubscriptionActive(subscription?.status, {
+    ...options,
+    currentPeriodEnd: currentPeriodEndText,
+  });
   const customerId = String(subscription?.customer_id || '').trim();
   const subscriptionId = String(subscription?.id || '').trim();
   const status = String(subscription?.status || (active ? 'active' : 'inactive'));
@@ -147,6 +188,9 @@ function buildPaddleSubscriptionSyncPayload(subscription, premiumEntitlements, f
       billingInterval,
       cancelAtPeriodEnd,
       entitlements: active ? premiumEntitlements : freeEntitlements,
+      pastDueGraceDays: String(subscription?.status || '').trim().toLowerCase() === 'past_due'
+        ? normalizePastDueGraceDays(options.pastDueGraceDays)
+        : null,
     },
     subscriptionState: {
       paddleCustomerId: customerId,
@@ -158,8 +202,43 @@ function buildPaddleSubscriptionSyncPayload(subscription, premiumEntitlements, f
       billingProvider: PADDLE_PROVIDER,
       billingInterval,
       cancelAtPeriodEnd,
+      pastDueGraceDays: String(subscription?.status || '').trim().toLowerCase() === 'past_due'
+        ? normalizePastDueGraceDays(options.pastDueGraceDays)
+        : null,
     },
   };
+}
+
+function selectBestPaddleSubscription(subscriptions = [], options = {}) {
+  if (!Array.isArray(subscriptions) || subscriptions.length === 0) {
+    return null;
+  }
+
+  const scored = subscriptions
+    .filter((subscription) => subscription && String(subscription.id || '').trim())
+    .map((subscription) => {
+      const status = String(subscription.status || '').trim().toLowerCase();
+      const active = isPaddleSubscriptionActive(status, {
+        ...options,
+        currentPeriodEnd: getPaddleCurrentPeriodEnd(subscription),
+      });
+      const statusScore = active ? 3 : ['paused', 'canceled', 'cancelled'].includes(status) ? 1 : 2;
+      const time = Date.parse(
+        getPaddleCurrentPeriodEnd(subscription) ||
+          subscription.updated_at ||
+          subscription.created_at ||
+          ''
+      );
+
+      return {
+        subscription,
+        score: statusScore,
+        time: Number.isFinite(time) ? time : 0,
+      };
+    })
+    .sort((a, b) => b.score - a.score || b.time - a.time);
+
+  return scored[0]?.subscription || null;
 }
 
 function parsePaddleSignatureHeader(signatureHeader = '') {
@@ -232,6 +311,7 @@ module.exports = {
   resolvePaddleBaseUrl,
   normalizeBillingInterval,
   resolvePaddlePriceId,
+  normalizePastDueGraceDays,
   isPaddleSubscriptionActive,
   buildPaddleCustomData,
   buildPaddleCustomerPayload,
@@ -243,6 +323,7 @@ module.exports = {
   getPaddleSubscriptionUid,
   getPaddleTransactionUid,
   buildPaddleSubscriptionSyncPayload,
+  selectBestPaddleSubscription,
   parsePaddleSignatureHeader,
   verifyPaddleWebhookSignature,
 };

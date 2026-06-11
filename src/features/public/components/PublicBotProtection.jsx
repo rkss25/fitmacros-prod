@@ -13,6 +13,8 @@ function getBotProtectionErrorMessage(error) {
   return message || 'Bot protection could not be completed. Please try again.';
 }
 
+const TURNSTILE_EXECUTE_TIMEOUT_MS = 15000;
+
 const PublicBotProtection = forwardRef(function PublicBotProtection(
   { action = 'public_submit', onTokenChange = null, resetSignal = 0 },
   ref
@@ -69,7 +71,6 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
       action,
       appearance: 'execute',
       execution: 'execute',
-      size: 'invisible',
       theme: 'auto',
       callback: (token) => {
         const normalizedToken = String(token || '').trim();
@@ -131,12 +132,31 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
       }
 
       return new Promise((resolve, reject) => {
-        pendingChallengeRef.current = { resolve, reject };
+        let timeoutId = null;
+        const settle = (callback, value) => {
+          if (timeoutId) window.clearTimeout(timeoutId);
+          callback(value);
+        };
+
+        pendingChallengeRef.current = {
+          resolve: (token) => settle(resolve, token),
+          reject: (challengeError) => settle(reject, challengeError),
+        };
+
+        timeoutId = window.setTimeout(() => {
+          if (!pendingChallengeRef.current) return;
+          pendingChallengeRef.current = null;
+          const message = 'Bot protection took too long. Please send again.';
+          setLoadError(message);
+          clearToken();
+          reject(new Error(message));
+        }, TURNSTILE_EXECUTE_TIMEOUT_MS);
 
         try {
           window.turnstile.execute(widgetIdRef.current);
         } catch (error) {
           pendingChallengeRef.current = null;
+          if (timeoutId) window.clearTimeout(timeoutId);
           const message = getBotProtectionErrorMessage(error);
           setLoadError(message);
           reject(new Error(message));
@@ -144,7 +164,7 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
       });
     },
     reset: resetWidget,
-  }), [isConfigured, onTokenChange, renderWidget, resetWidget]);
+  }), [clearToken, isConfigured, onTokenChange, renderWidget, resetWidget]);
 
   useEffect(() => {
     mountedRef.current = true;

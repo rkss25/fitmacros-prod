@@ -38,6 +38,8 @@ const {
   getPaddleTrialEndsAt,
   buildPaddleSubscriptionSyncPayload,
   isPaddleSubscriptionActive,
+  normalizePastDueGraceDays,
+  selectBestPaddleSubscription,
   verifyPaddleWebhookSignature,
 } = require('./paddleBillingHelpers');
 const {
@@ -80,6 +82,9 @@ function readPaddleConfig() {
       process.env.PADDLE_PREMIUM_ANNUAL_PRICE_ID || ''
     ).trim(),
     allowedOrigins: parseAllowedOrigins(process.env.PADDLE_ALLOWED_ORIGINS),
+    paddlePastDueGraceDays: normalizePastDueGraceDays(
+      process.env.PADDLE_PAST_DUE_GRACE_DAYS || '14'
+    ),
   };
 }
 
@@ -204,6 +209,12 @@ async function persistPaddleCustomerProfile(uid, profileRef, customer, email = '
   );
 }
 
+function isUsableBillingEmail(email = '') {
+  const normalized = String(email || '').trim().toLowerCase();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) &&
+    !normalized.endsWith('@users.fitmacros.local');
+}
+
 async function getOrCreatePaddleCustomer(uid, email = '') {
   const profileRef = billingProfileDocRef(uid);
   const profileSnap = await profileRef.get();
@@ -213,7 +224,14 @@ async function getOrCreatePaddleCustomer(uid, email = '') {
     return existingCustomerId;
   }
 
-  const customerEmail = email || `${uid}@users.fitmacros.local`;
+  const customerEmail = String(email || '').trim();
+
+  if (!isUsableBillingEmail(customerEmail)) {
+    const error = new Error('A verified email address is required before starting checkout.');
+    error.status = 412;
+    throw error;
+  }
+
   const existingCustomer = await findPaddleCustomerByEmail(customerEmail);
 
   if (existingCustomer?.id) {
@@ -230,13 +248,13 @@ async function getOrCreatePaddleCustomer(uid, email = '') {
       }),
     });
 
-    await persistPaddleCustomerProfile(uid, profileRef, customer, email || '');
+    await persistPaddleCustomerProfile(uid, profileRef, customer, customerEmail);
     return customer.id;
   } catch (error) {
     if (error?.status === 409 && email) {
       const duplicateCustomer = await findPaddleCustomerByEmail(email);
       if (duplicateCustomer?.id) {
-        await persistPaddleCustomerProfile(uid, profileRef, duplicateCustomer, email || '');
+        await persistPaddleCustomerProfile(uid, profileRef, duplicateCustomer, customerEmail);
         return duplicateCustomer.id;
       }
     }
@@ -310,10 +328,12 @@ async function syncPaddleSubscriptionToFirestore(subscription) {
     return;
   }
 
+  const { paddlePastDueGraceDays } = readPaddleConfig();
   const payload = buildPaddleSubscriptionSyncPayload(
     subscription,
     PREMIUM_ENTITLEMENTS,
-    FREE_ENTITLEMENTS
+    FREE_ENTITLEMENTS,
+    { pastDueGraceDays: paddlePastDueGraceDays }
   );
   const currentPeriodEnd = toTimestampFromIsoOrNull(
     getPaddleCurrentPeriodEnd(subscription)
@@ -331,6 +351,73 @@ async function syncPaddleSubscriptionToFirestore(subscription) {
     currentPeriodEnd,
     trialEndsAt,
   });
+}
+
+
+async function fetchPaddleSubscriptionsForCustomer(customerId = '') {
+  const normalizedCustomerId = String(customerId || '').trim();
+
+  if (!normalizedCustomerId) {
+    return [];
+  }
+
+  const subscriptions = await callPaddleApi(
+    `/subscriptions?customer_id=${encodeURIComponent(normalizedCustomerId)}`
+  );
+
+  return Array.isArray(subscriptions) ? subscriptions : [];
+}
+
+async function reconcilePaddleBillingForUser(uid) {
+  const billingProfileSnapshot = await billingProfileDocRef(uid).get();
+  const paddleCustomerId = String(
+    billingProfileSnapshot.get('paddleCustomerId') || ''
+  ).trim();
+  const { paddlePastDueGraceDays } = readPaddleConfig();
+
+  if (!paddleCustomerId) {
+    await writeSubscriptionState(uid, {
+      provider: 'paddle',
+      billingProvider: 'paddle',
+      billingSyncStatus: 'missing_customer',
+    });
+
+    return { status: 'missing_customer', subscription: null };
+  }
+
+  const subscriptions = await fetchPaddleSubscriptionsForCustomer(paddleCustomerId);
+  const subscription = selectBestPaddleSubscription(subscriptions, {
+    pastDueGraceDays: paddlePastDueGraceDays,
+  });
+
+  if (!subscription) {
+    await writeSubscriptionState(uid, {
+      paddleCustomerId,
+      provider: 'paddle',
+      billingProvider: 'paddle',
+      billingSyncStatus: 'no_subscription',
+      checkoutSessionStatus: 'pending_subscription',
+    });
+
+    return { status: 'no_subscription', subscription: null };
+  }
+
+  const subscriptionWithUid = {
+    ...subscription,
+    custom_data: {
+      ...(subscription.custom_data || {}),
+      firebaseUid: getPaddleSubscriptionUid(subscription) || uid,
+    },
+  };
+
+  await syncPaddleSubscriptionToFirestore(subscriptionWithUid);
+  await writeSubscriptionState(uid, {
+    billingSyncStatus: 'synced',
+    checkoutSessionStatus: 'subscription_synced',
+    lastManualSyncAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
+
+  return { status: 'synced', subscription: subscriptionWithUid };
 }
 
 function applyCors(req, res, allowedOrigins = readPaddleConfig().allowedOrigins) {
@@ -515,7 +602,8 @@ async function handlePaddleWebhookEvent(event) {
         await writeSubscriptionState(firebaseUid, {
           paddleCustomerId: String(data?.customer_id || '').trim(),
           paddleTransactionId: String(data?.id || '').trim(),
-          checkoutSessionStatus: 'completed',
+          checkoutSessionStatus: 'pending_subscription',
+          billingSyncStatus: 'waiting_for_subscription_webhook',
           provider: 'paddle',
           billingProvider: 'paddle',
         });
@@ -705,9 +793,18 @@ exports.createPaddleCustomerProfile = onRequest(
     }
 
     try {
+      const billingEmail = String(authToken.email || '').trim();
+
+      if (!isUsableBillingEmail(billingEmail) || authToken.email_verified !== true) {
+        res.status(412).json({
+          error: 'A verified email address is required before starting checkout.',
+        });
+        return;
+      }
+
       const customerId = await getOrCreatePaddleCustomer(
         authToken.uid,
-        String(authToken.email || '').trim()
+        billingEmail
       );
 
       res.status(200).json({ customerId });
@@ -718,6 +815,64 @@ exports.createPaddleCustomerProfile = onRequest(
       res
         .status(500)
         .json({ error: 'Unable to prepare premium checkout right now.' });
+    }
+  }
+);
+
+
+exports.syncPaddleBillingState = onRequest(
+  {
+    region: REGION,
+    secrets: [paddleApiKeySecret],
+  },
+  async (req, res) => {
+    applyCors(req, res);
+
+    if (req.method === 'OPTIONS') {
+      if (!assertAllowedPaddleRequestOrigin(req, res)) {
+        return;
+      }
+
+      res.status(204).send('');
+      return;
+    }
+
+    if (req.method !== 'POST') {
+      res.status(405).json({ error: 'Method not allowed.' });
+      return;
+    }
+
+    if (!assertAllowedPaddleRequestOrigin(req, res)) {
+      return;
+    }
+
+    if (!assertPaddleReady(res)) {
+      return;
+    }
+
+    const authToken = await authenticateHttpRequest(req);
+
+    if (!authToken?.uid) {
+      res.status(401).json({ error: 'You must be signed in to sync billing.' });
+      return;
+    }
+
+    try {
+      const result = await reconcilePaddleBillingForUser(authToken.uid);
+      const entitlementSnapshot = await entitlementDocRef(authToken.uid).get();
+      const entitlement = entitlementSnapshot.exists ? entitlementSnapshot.data() || null : null;
+
+      res.status(200).json({
+        status: result.status,
+        subscriptionId: String(result.subscription?.id || ''),
+        entitlement,
+      });
+    } catch (error) {
+      logger.error('paddle_billing_sync_failed', {
+        uid: authToken.uid,
+        message: error?.message || '',
+      });
+      res.status(500).json({ error: 'Unable to sync premium access right now.' });
     }
   }
 );

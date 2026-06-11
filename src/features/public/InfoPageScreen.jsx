@@ -33,12 +33,14 @@ export default function InfoPageScreen({ page, onNavigate, pathname = '/' }) {
 
   return (
     <div>
-      <PublicDocumentShell
-        eyebrow={page.eyebrow}
-        title={page.title}
-        description={page.description}
-        sections={page.sections ?? []}
-      />
+      {!showContactForm && !showFeedbackForm ? (
+        <PublicDocumentShell
+          eyebrow={page.eyebrow}
+          title={page.title}
+          description={page.description}
+          sections={page.sections ?? []}
+        />
+      ) : null}
 
       {supportLinks.length ? (
         <PublicSection divider density="tight">
@@ -60,13 +62,13 @@ export default function InfoPageScreen({ page, onNavigate, pathname = '/' }) {
       ) : null}
 
       {showContactForm ? (
-        <PublicSection divider density="tight" tone="soft">
+        <PublicSection density="tight" tone="soft">
           <ContactForm />
         </PublicSection>
       ) : null}
 
       {showFeedbackForm ? (
-        <PublicSection divider density="tight" tone="soft">
+        <PublicSection density="tight" tone="soft">
           <FeedbackForm pathname={pathname} onSignIn={onNavigate} />
         </PublicSection>
       ) : null}

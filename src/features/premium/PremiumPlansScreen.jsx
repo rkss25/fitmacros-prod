@@ -111,6 +111,7 @@ export default function PremiumPlansScreen() {
           plan: 'premium',
         });
 
+        await paddleBillingApi.syncPaddleBillingState?.();
         const activated = await pollPremiumEntitlement();
 
         setBusyPlan('');

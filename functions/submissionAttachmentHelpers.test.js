@@ -36,6 +36,34 @@ test('normalizeSubmittedAttachments accepts supported base64 attachments', () =>
   });
 });
 
+
+test('normalizeSubmittedAttachments accepts a real PNG signature', () => {
+  const pngBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]);
+  const result = normalizeSubmittedAttachments([
+    {
+      filename: 'screenshot.png',
+      contentType: 'image/png',
+      size: pngBytes.length,
+      contentBase64: pngBytes.toString('base64'),
+    },
+  ]);
+
+  assert.equal(result.value[0].filename, 'screenshot.png');
+});
+
+test('normalizeSubmittedAttachments rejects renamed binary attachments', () => {
+  const result = normalizeSubmittedAttachments([
+    {
+      filename: 'screenshot.png',
+      contentType: 'image/png',
+      size: 11,
+      contentBase64: 'aGVsbG8gd29ybGQ=',
+    },
+  ]);
+
+  assert.equal(result.error, 'screenshot.png does not match the selected file type.');
+});
+
 test('normalizeSubmittedAttachments rejects unsupported file types', () => {
   const result = normalizeSubmittedAttachments([
     {

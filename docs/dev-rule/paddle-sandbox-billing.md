@@ -205,7 +205,6 @@ Phase 1 of the provider audit remediation is intentionally frontend-first. Publi
 ```text
 execution: execute
 appearance: execute
-size: invisible
 ```
 
 The form validates user input first, prepares attachments, then calls the Turnstile execute path during submit and sends the returned token to Firebase Functions immediately. The user should not see a checkbox, verified badge, or bot-protection panel during normal form use. If Turnstile fails, show a short form-level retry error. Backend Siteverify remains mandatory.
@@ -276,3 +275,55 @@ Implemented against `fitmacros_gmail_logo_invisible_turnstile_contact_feedback_f
 ### Deploy notes
 - Firebase deploy required for `submitContactInquiry`, `submitFeedback`, and `sendWelcomeEmail`.
 - Vercel deploy required because `/brand/fitmacros-mark-email.png` is a public frontend asset referenced by the hosted email template URL.
+
+
+## 2026-06-11 Turnstile option hotfix and Contact/Feedback revamp correction
+
+The public Contact/Feedback Turnstile widget must not pass `size: invisible`. Cloudflare accepts `normal`, `compact`, or `flexible` for `size`; invisible behavior is handled by the widget mode plus deferred execution. The frontend should render with:
+
+```text
+execution: execute
+appearance: execute
+```
+
+The app should keep the widget hidden from the normal form UI and execute it only after validation when the user submits the form. Submit execution must also have a timeout so the button cannot remain stuck on `Checking…` if Cloudflare never returns a token callback.
+
+Contact and Feedback pages now use a concise two-column support layout: left information panel, right form panel, Name/Email/Category/Message/Attachment fields, and a lower-right Submit button. Signed-in name and email fields are auto-populated and locked, with neutral disabled field styling.
+
+## 2026-06-11 final provider readiness pass
+
+Paddle billing resilience is now handled through a signed-in reconciliation endpoint:
+
+```text
+syncPaddleBillingState
+```
+
+The frontend calls this endpoint after checkout completion before polling the entitlement document. This gives fitmacros a safe recovery path when Paddle subscription webhooks are delayed or arrive out of order. The webhook remains the normal source of truth, but a signed-in user can now trigger a backend sync against Paddle using the stored `paddleCustomerId`.
+
+Past-due access is explicitly treated as a short grace state. `PADDLE_PAST_DUE_GRACE_DAYS` defaults to `14`; during that window, Premium remains active while Paddle dunning can resolve the payment issue. After the grace window, the backend mirrors the subscription as free until Paddle sends an active/trialing/resumed state again.
+
+Checkout customer creation now requires a real verified Firebase auth email. fitmacros must not create Paddle customers with local pseudo-email addresses such as `uid@users.fitmacros.local`.
+
+The frontend Paddle checkout listener is unregistered if `Paddle.Checkout.open` throws, preventing stale checkout-completed callbacks from firing after a failed open attempt.
+
+Public submission attachments now receive lightweight backend content checks in addition to type, extension, size, and base64 validation:
+
+```text
+PNG: PNG signature
+JPG/JPEG: JPEG signature
+WEBP: RIFF/WEBP signature
+PDF: %PDF- signature
+TXT: UTF-8/plain-text control check
+```
+
+## Provider staging smoke checklist
+
+1. Deploy the same ZIP to Vercel/StackBlitz and Firebase Functions.
+2. Submit Contact with no attachment, then with PNG/PDF/TXT.
+3. Confirm internal support email, user confirmation email, BCC copy, and Gmail logo rendering.
+4. Submit Feedback while signed in and confirm no Google display name is exposed.
+5. Open Paddle monthly and annual checkout from staging.
+6. Complete sandbox payment and confirm entitlement becomes Premium.
+7. If entitlement is delayed, keep the app open and confirm the post-checkout sync path resolves access after Paddle state is available.
+8. Open the customer portal from Premium settings.
+9. Review Functions logs for `paddle_billing_sync_failed`, `paddle_webhook_processing_failed`, and Resend delivery errors.

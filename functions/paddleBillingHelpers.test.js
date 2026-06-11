@@ -6,9 +6,11 @@ const {
   buildPaddleCustomerPayload,
   buildPaddlePortalSessionPayload,
   buildPaddleSubscriptionSyncPayload,
+  isPaddleSubscriptionActive,
   normalizeBillingInterval,
   resolvePaddleBaseUrl,
   resolvePaddlePriceId,
+  selectBestPaddleSubscription,
   verifyPaddleWebhookSignature,
 } = require('./paddleBillingHelpers');
 
@@ -76,6 +78,39 @@ test('builds Paddle subscription sync payloads using backend entitlement source'
   assert.equal(payload.entitlement.paddleSubscriptionId, 'sub_123');
   assert.equal(payload.entitlement.paddlePriceId, 'pri_monthly');
   assert.equal(payload.entitlement.cancelAtPeriodEnd, true);
+});
+
+
+
+test('applies an explicit past_due grace policy', () => {
+  const nowMs = Date.parse('2026-01-20T00:00:00Z');
+
+  assert.equal(
+    isPaddleSubscriptionActive('past_due', {
+      currentPeriodEnd: '2026-01-15T00:00:00Z',
+      pastDueGraceDays: 14,
+      nowMs,
+    }),
+    true
+  );
+
+  assert.equal(
+    isPaddleSubscriptionActive('past_due', {
+      currentPeriodEnd: '2026-01-01T00:00:00Z',
+      pastDueGraceDays: 14,
+      nowMs,
+    }),
+    false
+  );
+});
+
+test('selects the best Paddle subscription for reconciliation', () => {
+  const selected = selectBestPaddleSubscription([
+    { id: 'sub_old', status: 'canceled', canceled_at: '2026-01-01T00:00:00Z' },
+    { id: 'sub_active', status: 'active', current_billing_period: { ends_at: '2026-02-01T00:00:00Z' } },
+  ]);
+
+  assert.equal(selected.id, 'sub_active');
 });
 
 test('verifies Paddle webhook signatures with the raw body', () => {

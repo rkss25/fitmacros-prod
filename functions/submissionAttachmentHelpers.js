@@ -75,6 +75,67 @@ function decodeBase64Attachment(value = '') {
   }
 }
 
+
+function hasMagicPrefix(buffer, bytes = []) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < bytes.length) {
+    return false;
+  }
+
+  return bytes.every((byte, index) => buffer[index] === byte);
+}
+
+function isLikelyPlainText(buffer) {
+  if (!Buffer.isBuffer(buffer)) {
+    return false;
+  }
+
+  if (buffer.includes(0)) {
+    return false;
+  }
+
+  const text = buffer.toString('utf8');
+  const roundTrip = Buffer.from(text, 'utf8');
+
+  if (!roundTrip.equals(buffer)) {
+    return false;
+  }
+
+  return Array.from(buffer).every((byte) => {
+    if (byte === 9 || byte === 10 || byte === 13) return true;
+    return byte >= 32;
+  });
+}
+
+function validateAttachmentSignature({ filename = '', contentType = '', buffer } = {}) {
+  const extension = getFilenameExtension(filename);
+  const type = String(contentType || '').trim().toLowerCase();
+  const expected = type || extension;
+
+  if (type === 'image/png' || extension === '.png') {
+    return hasMagicPrefix(buffer, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  }
+
+  if (type === 'image/jpeg' || extension === '.jpg' || extension === '.jpeg') {
+    return hasMagicPrefix(buffer, [0xff, 0xd8, 0xff]);
+  }
+
+  if (type === 'image/webp' || extension === '.webp') {
+    return buffer.length >= 12 &&
+      buffer.slice(0, 4).toString('ascii') === 'RIFF' &&
+      buffer.slice(8, 12).toString('ascii') === 'WEBP';
+  }
+
+  if (type === 'application/pdf' || extension === '.pdf') {
+    return buffer.slice(0, 5).toString('ascii') === '%PDF-';
+  }
+
+  if (type === 'text/plain' || extension === '.txt') {
+    return isLikelyPlainText(buffer);
+  }
+
+  return Boolean(expected);
+}
+
 function normalizeSubmittedAttachments(rawAttachments = []) {
   if (rawAttachments === undefined || rawAttachments === null) {
     return { value: [] };
@@ -115,6 +176,10 @@ function normalizeSubmittedAttachments(rawAttachments = []) {
       return { error: `${filename} could not be verified.` };
     }
 
+    if (!validateAttachmentSignature({ filename, contentType, buffer })) {
+      return { error: `${filename} does not match the selected file type.` };
+    }
+
     if (buffer.length > MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES) {
       return { error: `${filename} exceeds the per-file size limit.` };
     }
@@ -153,6 +218,7 @@ module.exports = {
   MAX_PUBLIC_SUBMISSION_JSON_BYTES,
   sanitizeAttachmentFilename,
   isAllowedAttachmentType,
+  validateAttachmentSignature,
   normalizeSubmittedAttachments,
   buildAttachmentSummaryLines,
 };

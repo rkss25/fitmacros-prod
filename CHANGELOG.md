@@ -1,3 +1,35 @@
+## PROVIDER-05 — Final provider readiness and billing resilience
+**Date:** 2026-06-11
+**Type:** provider hardening / billing resilience
+
+### Changed
+- Added signed-in Paddle billing reconciliation through `syncPaddleBillingState` so checkout completion can recover when subscription webhooks are delayed.
+- Added an explicit 14-day default `past_due` grace policy through `PADDLE_PAST_DUE_GRACE_DAYS`.
+- Required a real verified Firebase auth email before creating Paddle customers, avoiding local pseudo-email billing identities.
+- Cleaned up Paddle checkout event listeners if `Paddle.Checkout.open` fails.
+- Added backend attachment signature checks for PNG, JPG/JPEG, WEBP, PDF, and TXT files.
+- Updated provider readiness documentation with smoke checks and operational notes.
+
+### Scope
+- Paddle billing resilience, public submission attachment hardening, docs, tests, and env examples only.
+- No Contact/Feedback visual redesign, email template redesign, food logging, onboarding calculations, ads, analytics, dashboard, meals, insights, simulator, or Firebase rules changed.
+
+## PROVIDER-10 — Turnstile option fix and Contact/Feedback full form revamp
+**Date:** 2026-06-11
+**Type:** provider UX hotfix / public form redesign correction
+
+### Changed
+- Removed the invalid Turnstile `size: invisible` option that caused Cloudflare to reject the widget and left Contact/Feedback stuck on `Checking…`. Invisible behavior now uses deferred execution (`execution: execute`, `appearance: execute`) with the widget hidden by the app UI.
+- Added a submit-time Turnstile timeout so failed/challenged token generation cannot leave the submit button stuck indefinitely.
+- Rebuilt Contact and Feedback as a modern two-column support layout inspired by the approved reference: concise intro, left info panel, right form panel, and a lower-right Submit button.
+- Locked signed-in Contact/Feedback name and email fields while keeping their disabled background neutral and app-like.
+- Removed the duplicate large document-style Contact/Feedback header sections so these pages no longer feel overly sparse or newspaper-like.
+- Tightened the transactional email header mark spacing so the logo and `fitmacros` wordmark sit closer together like the in-app brand positioning.
+
+### Scope
+- Scoped to Contact/Feedback page UI, Turnstile frontend option/timeout behavior, shared public form shell styling, email logo spacing, docs, and tests.
+- No Paddle webhook entitlement model, Paddle checkout flow, Resend delivery behavior, Firebase rules, simulator math, food logging, onboarding calculations, ads, analytics, dashboard, meals, or insights changed.
+
 ## PROVIDER-09 — Phase 2 provider hardening and public submission confirmations
 **Date:** 2026-06-11
 **Type:** provider backend hardening / transactional email delivery
@@ -24,7 +56,7 @@
 ### Changed
 - Updated transactional email branding to use the hosted public PNG app icon (`/icons/fitmacros-icon-192.png`) instead of inline SVG/CSS logo markup so Gmail mobile renders the fitmacros mark reliably.
 - Kept the approved email layout, spacing, white body, dark header/footer, neon accent, and restrained typography; this is a Gmail compatibility fix, not an email redesign.
-- Changed the Contact/Feedback Turnstile widget to invisible deferred execution (`execution: execute`, `appearance: execute`, `size: invisible`) so there is no visible bot-protection panel on the form while server-side Siteverify remains mandatory.
+- Changed the Contact/Feedback Turnstile widget to invisible deferred execution (`execution: execute`, `appearance: execute`) so there is no visible bot-protection panel on the form while server-side Siteverify remains mandatory.
 - Simplified the Contact and Feedback pages to short page copy and a cleaner form-only experience instead of magazine/newspaper-style explanatory sections.
 - Refreshed Contact and Feedback forms to use the requested field order: Name, Email, Category, Message, Attachment, and a lower-right Submit button.
 - Separated Attachment from Message as its own form row and kept supported files limited to PNG, JPG, WEBP, PDF, and TXT.

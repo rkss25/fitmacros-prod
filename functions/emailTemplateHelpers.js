@@ -67,10 +67,10 @@ function buildBrandHeader() {
 
   return `<table role="presentation" cellspacing="0" cellpadding="0" align="center" style="margin:0 auto;border-collapse:collapse;">
     <tr>
-      <td style="width:28px;padding:0 8px 0 0;vertical-align:middle;">
-        <img src="${logoUrl}" width="30" height="30" alt="fitmacros" style="display:block;width:30px;height:30px;border:0;outline:none;text-decoration:none;">
+      <td style="width:24px;padding:0 5px 0 0;vertical-align:middle;">
+        <img src="${logoUrl}" width="24" height="24" alt="fitmacros" style="display:block;width:24px;height:24px;border:0;outline:none;text-decoration:none;">
       </td>
-      <td style="vertical-align:middle;color:#ffffff;font-size:20px;line-height:1;font-weight:650;letter-spacing:-0.03em;text-align:left;">
+      <td style="vertical-align:middle;color:#ffffff;font-size:18px;line-height:1;font-weight:650;letter-spacing:-0.03em;text-align:left;">
         ${BRAND_NAME}
       </td>
     </tr>
