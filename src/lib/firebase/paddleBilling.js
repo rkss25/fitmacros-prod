@@ -261,12 +261,15 @@ export async function openPremiumCheckout({
     const Paddle = await initializePaddle();
     registerCheckoutCallbacks({ onCompleted, onClosed, onError });
 
+    const checkoutCustomer = customerResult.customerId
+      ? { id: customerResult.customerId }
+      : user.email
+        ? { email: user.email }
+        : {};
+
     Paddle.Checkout.open({
       items: [{ priceId, quantity: 1 }],
-      customer: {
-        ...(customerResult.customerId ? { id: customerResult.customerId } : {}),
-        ...(user.email ? { email: user.email } : {}),
-      },
+      ...(Object.keys(checkoutCustomer).length ? { customer: checkoutCustomer } : {}),
       customData: {
         firebaseUid: user.uid,
         billingInterval: normalizedInterval,

@@ -1,3 +1,10 @@
+
+## PROVIDER-04 — Paddle checkout customer payload fix
+
+- Fixed Paddle checkout startup so the client passes only the Paddle customer ID when one exists, instead of sending both `customer.id` and `customer.email`.
+- Added regression coverage for customer-ID checkout and email-only checkout fallback.
+- Scope: Paddle checkout frontend only; no Firebase Functions changes required.
+
 ## PROVIDER-03 — Paddle sandbox stylesheet CSP correction
 **Date:** 2026-06-11
 **Type:** provider integration CSP hotfix

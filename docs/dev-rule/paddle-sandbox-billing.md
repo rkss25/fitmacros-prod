@@ -147,3 +147,9 @@ style-src-elem: https://cdn.paddle.com https://sandbox-cdn.paddle.com
 ```
 
 This is a frontend/Vercel configuration requirement. It does not require a Firebase Functions redeploy unless backend Function code or secrets also changed.
+
+
+### PROVIDER-04 note — checkout customer payload
+
+Paddle Checkout must receive either an existing `customer.id` or customer details such as `email`, but not both in the same checkout payload. When `createPaddleCustomerProfile` returns a Paddle customer ID, the frontend checkout payload now sends `{ customer: { id } }` only. Email is used only as a fallback when no customer ID exists.
+

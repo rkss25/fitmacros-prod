@@ -79,12 +79,29 @@ describe('paddleBilling', () => {
     }));
     expect(window.Paddle.Checkout.open).toHaveBeenCalledWith(expect.objectContaining({
       items: [{ priceId: 'pri_annual', quantity: 1 }],
-      customer: expect.objectContaining({ id: 'ctm_123', email: 'user@example.com' }),
+      customer: { id: 'ctm_123' },
       customData: expect.objectContaining({
         firebaseUid: 'user-1',
         billingInterval: 'annual',
         billingProvider: 'paddle',
       }),
+    }));
+  });
+
+
+  it('opens Paddle checkout with email only when no customer id exists yet', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ customerId: '', url: 'https://portal.test' }),
+    });
+    const paddleBilling = await importPaddleBilling();
+
+    const result = await paddleBilling.openPremiumCheckout({ billingInterval: 'monthly' });
+
+    expect(result.opened).toBe(true);
+    expect(window.Paddle.Checkout.open).toHaveBeenCalledWith(expect.objectContaining({
+      items: [{ priceId: 'pri_monthly', quantity: 1 }],
+      customer: { email: 'user@example.com' },
     }));
   });
 
