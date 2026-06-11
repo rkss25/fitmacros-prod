@@ -27,6 +27,7 @@ export default function PublicFormField({
   placeholder,
   required = false,
   disabled = false,
+  locked = false,
   rows = 5,
   options = [],
   error = '',
@@ -90,10 +91,12 @@ export default function PublicFormField({
             placeholder={placeholder}
             required={required}
             disabled={disabled}
+            readOnly={locked}
+            data-locked={locked ? 'true' : undefined}
             rows={expanded ? Math.max(rows, 10) : rows}
             invalid={Boolean(error)}
             aria-describedby={describedBy}
-            className="input-control fm-public-form-field__control fm-public-form-field__textarea"
+            className={locked ? 'input-control fm-public-form-field__control fm-public-form-field__control--locked fm-public-form-field__textarea' : 'input-control fm-public-form-field__control fm-public-form-field__textarea'}
           />
           {onToggleExpanded ? (
             <button type="button" className="fm-public-form-field__expand" onClick={onToggleExpanded} disabled={disabled}>
@@ -136,7 +139,9 @@ export default function PublicFormField({
           disabled={disabled}
           invalid={Boolean(error)}
           aria-describedby={describedBy}
-          className="input-control fm-public-form-field__control"
+          className={locked ? 'input-control fm-public-form-field__control fm-public-form-field__control--locked' : 'input-control fm-public-form-field__control'}
+          readOnly={locked}
+          data-locked={locked ? 'true' : undefined}
         />
       )}
 

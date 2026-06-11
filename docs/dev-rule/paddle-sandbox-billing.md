@@ -327,3 +327,13 @@ TXT: UTF-8/plain-text control check
 7. If entitlement is delayed, keep the app open and confirm the post-checkout sync path resolves access after Paddle state is available.
 8. Open the customer portal from Premium settings.
 9. Review Functions logs for `paddle_billing_sync_failed`, `paddle_webhook_processing_failed`, and Resend delivery errors.
+
+## 2026-06-11 Contact/Feedback shared form refinement
+
+Contact and Feedback now share a single form presentation component so future UI changes do not drift between the two submission routes. The shared form uses existing `PublicFormField` controls, which are backed by the same shared text/select/textarea/file input primitives used elsewhere in the app.
+
+The Contact/Feedback information side panel and public support email disclosure were removed. The public Contact route should collect controlled submissions without exposing `hello@fitmacros.app`. Feedback is no longer exposed as a public route or footer link; it remains available for signed-in users from the More menu so account-linked product feedback can be trusted and routed properly.
+
+Turnstile is no longer rendered on page load. The widget is created only when the user submits a valid form, then executed with deferred execution. This keeps the page visually clean and prevents early verification while preserving server-side Siteverify enforcement.
+
+Form-level errors should remain compact helper text in the accent error color. Successful Contact/Feedback submission should use the global toast layer instead of a large inline success card.

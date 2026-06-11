@@ -27,7 +27,6 @@ export default function InfoPageScreen({ page, onNavigate, pathname = '/' }) {
         { title: 'Troubleshooting', body: 'Step-by-step recovery for sign-in, stale billing state, and session issues.', href: '/troubleshooting' },
         { title: 'Status', body: 'Current service health and incident communication.', href: '/status' },
         { title: 'Contact', body: 'Billing, account, business, and company inquiries.', href: '/contact' },
-        { title: 'Feedback', body: 'Signed-in bug reports, workflow friction, and feature requests.', href: '/feedback' },
       ]
     : [];
 
@@ -62,13 +61,13 @@ export default function InfoPageScreen({ page, onNavigate, pathname = '/' }) {
       ) : null}
 
       {showContactForm ? (
-        <PublicSection density="tight" tone="soft">
+        <PublicSection density="tight">
           <ContactForm />
         </PublicSection>
       ) : null}
 
       {showFeedbackForm ? (
-        <PublicSection density="tight" tone="soft">
+        <PublicSection density="tight">
           <FeedbackForm pathname={pathname} onSignIn={onNavigate} />
         </PublicSection>
       ) : null}

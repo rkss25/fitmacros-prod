@@ -33,28 +33,20 @@ describe('PublicBotProtection', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders Turnstile invisibly in deferred execution mode so it does not verify on load', async () => {
+  it('does not render or verify Turnstile on page load', async () => {
     const turnstile = installTurnstileMock();
     const onTokenChange = vi.fn();
 
     render(<PublicBotProtection action="contact_submit" onTokenChange={onTokenChange} />);
 
-    await waitFor(() => {
-      expect(turnstile.render).toHaveBeenCalledTimes(1);
-    });
+    await act(async () => {});
 
-    const options = turnstile.getOptions();
-    expect(options).toMatchObject({
-      sitekey: 'test-site-key',
-      action: 'contact_submit',
-      appearance: 'execute',
-      execution: 'execute',
-    });
+    expect(turnstile.render).not.toHaveBeenCalled();
     expect(turnstile.execute).not.toHaveBeenCalled();
     expect(onTokenChange).not.toHaveBeenCalledWith(expect.any(String));
   });
 
-  it('executes on demand and resolves with the callback token', async () => {
+  it('renders deferred Turnstile only when execute is requested', async () => {
     const turnstile = installTurnstileMock();
     const onTokenChange = vi.fn();
     const ref = createRef();
@@ -63,7 +55,6 @@ describe('PublicBotProtection', () => {
 
     await waitFor(() => {
       expect(ref.current).toBeTruthy();
-      expect(turnstile.render).toHaveBeenCalledTimes(1);
     });
 
     let tokenPromise;
@@ -71,6 +62,13 @@ describe('PublicBotProtection', () => {
       tokenPromise = ref.current.execute();
     });
 
+    expect(turnstile.render).toHaveBeenCalledTimes(1);
+    expect(turnstile.getOptions()).toMatchObject({
+      sitekey: 'test-site-key',
+      action: 'feedback_submit',
+      appearance: 'execute',
+      execution: 'execute',
+    });
     expect(turnstile.execute).toHaveBeenCalledWith('widget-1');
 
     await act(async () => {
@@ -81,16 +79,25 @@ describe('PublicBotProtection', () => {
     expect(onTokenChange).toHaveBeenLastCalledWith('turnstile-token');
   });
 
-  it('resets token state when reset is requested', async () => {
+  it('resets token state when reset is requested after rendering', async () => {
     const turnstile = installTurnstileMock();
     const onTokenChange = vi.fn();
     const ref = createRef();
 
     render(<PublicBotProtection ref={ref} action="contact_submit" onTokenChange={onTokenChange} />);
 
+    const promise = ref.current.execute();
+
     await waitFor(() => {
       expect(turnstile.render).toHaveBeenCalledTimes(1);
+      expect(turnstile.getOptions()).toBeTruthy();
     });
+
+    await act(async () => {
+      turnstile.getOptions().callback('turnstile-token');
+    });
+
+    await promise;
 
     await act(async () => {
       ref.current.reset();

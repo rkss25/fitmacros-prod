@@ -202,15 +202,6 @@ export const seoRouteManifest = [
     publicScreen: 'careers',
   }),
   createPublicRoute({
-    path: '/feedback',
-    title: 'Feedback',
-    description:
-      'Share product feedback, improvement requests, and practical workflow ideas that can help fitmacros improve over time.',
-    changefreq: 'monthly',
-    priority: '0.5',
-    publicScreen: 'feedback',
-  }),
-  createPublicRoute({
     path: '/terms',
     title: 'Terms of Service',
     description:

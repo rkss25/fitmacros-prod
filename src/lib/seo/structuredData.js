@@ -150,7 +150,6 @@ const STRUCTURED_DATA_BY_PATH = {
   '/contact': () => buildGenericPageStructuredData('/contact', 'Contact'),
   '/support': () => buildGenericPageStructuredData('/support', 'Support'),
   '/careers': () => buildGenericPageStructuredData('/careers', 'Careers'),
-  '/feedback': () => buildGenericPageStructuredData('/feedback', 'Feedback'),
   '/terms': () => buildGenericPageStructuredData('/terms', 'Terms of Service'),
   '/privacy': () => buildGenericPageStructuredData('/privacy', 'Privacy Policy'),
   '/cookies': () => buildGenericPageStructuredData('/cookies', 'Cookies'),

@@ -7,7 +7,6 @@ export const companyLinks = [
 ];
 
 export const legalLinks = [
-  { label: 'Feedback', href: '/feedback' },
   { label: 'Terms of Service', href: '/terms' },
   { label: 'Privacy Policy', href: '/privacy' },
   { label: 'Cookie Preferences', href: '/privacy#cookies' },
@@ -16,10 +15,8 @@ export const legalLinks = [
 export const socialLinks = [
   { label: 'Instagram' },
   { label: 'Facebook' },
-  { label: 'YouTube' },
-  { label: 'LinkedIn' },
-  { label: 'X' },
   { label: 'TikTok' },
+  { label: 'YouTube' },
 ];
 
 export const faqItems = [
@@ -51,6 +48,6 @@ export const faqItems = [
   {
     question: 'How can I get help?',
     answer:
-      'Use Support Center first. It routes you to FAQ for quick answers, Troubleshooting for known issue recovery, Status for current service health, Contact for account or business matters, and Feedback for signed-in product suggestions and bug reports.',
+      'Use Support Center first. It routes you to FAQ for quick answers, Troubleshooting for known issue recovery, Status for current service health, Contact for account or business matters, and signed-in Feedback from More for product suggestions and bug reports.',
   },
 ];

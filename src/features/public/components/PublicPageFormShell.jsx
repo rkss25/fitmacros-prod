@@ -1,59 +1,55 @@
 import styles from './PublicPageFormShell.module.css';
 
-function SupportInfoItem({ icon, title, body }) {
+const socialLinks = [
+  { label: 'Instagram' },
+  { label: 'Facebook' },
+  { label: 'TikTok' },
+  { label: 'YouTube' },
+];
+
+function SocialLinkPill({ label }) {
   return (
-    <div className={styles.infoItem}>
-      <span className={styles.infoIcon} aria-hidden="true">{icon}</span>
-      <span className={styles.infoText}>
-        <strong>{title}</strong>
-        <span>{body}</span>
-      </span>
-    </div>
+    <span className={styles.socialPill} aria-label={`${label} profile coming soon`} title={`${label} coming soon`}>
+      {label}
+    </span>
   );
 }
 
 export default function PublicPageFormShell({
-  eyebrow = 'Support',
+  eyebrow = 'Contact us',
   title,
   description,
-  formTitle = 'Send us a message',
+  formTitle = 'How can we help?',
   formDescription = '',
-  infoTitle = 'Get in touch',
-  infoDescription = '',
-  infoItems = [],
   children,
+  showSocials = true,
 }) {
   return (
     <section className={styles.shell}>
-      <div className={styles.intro}>
+      <div className={styles.hero}>
         {eyebrow ? <span className={styles.eyebrow}>{eyebrow}</span> : null}
         <h1 className={styles.title}>{title}</h1>
         {description ? <p className={styles.description}>{description}</p> : null}
       </div>
 
-      <div className={styles.layout}>
-        <aside className={styles.infoPanel} aria-label={`${title} details`}>
-          <div className={styles.infoHeader}>
-            <span className={styles.infoBadge} aria-hidden="true">?</span>
-            <h2>{infoTitle}</h2>
-          </div>
-          {infoDescription ? <p className={styles.infoDescription}>{infoDescription}</p> : null}
-          {infoItems.length ? (
-            <div className={styles.infoList}>
-              {infoItems.map((item) => (
-                <SupportInfoItem key={`${item.title}-${item.body}`} {...item} />
+      <div className={styles.formCard}>
+        <div className={styles.formHeader}>
+          <h2>{formTitle}</h2>
+          {formDescription ? <p>{formDescription}</p> : null}
+        </div>
+
+        {children}
+
+        {showSocials ? (
+          <div className={styles.socialSection} aria-label="fitmacros social channels">
+            <span className={styles.socialTitle}>Connect with us</span>
+            <div className={styles.socialList}>
+              {socialLinks.map((item) => (
+                <SocialLinkPill key={item.label} label={item.label} />
               ))}
             </div>
-          ) : null}
-        </aside>
-
-        <div className={styles.formPanel}>
-          <div className={styles.formHeader}>
-            <h2>{formTitle}</h2>
-            {formDescription ? <p>{formDescription}</p> : null}
           </div>
-          {children}
-        </div>
+        ) : null}
       </div>
     </section>
   );

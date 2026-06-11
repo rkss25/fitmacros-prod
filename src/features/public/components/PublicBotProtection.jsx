@@ -168,14 +168,13 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
 
   useEffect(() => {
     mountedRef.current = true;
-    void renderWidget();
 
     return () => {
       mountedRef.current = false;
       rejectPendingChallenge('Bot protection was closed before it finished.');
       removeWidget();
     };
-  }, [rejectPendingChallenge, removeWidget, renderWidget]);
+  }, [rejectPendingChallenge, removeWidget]);
 
   useEffect(() => {
     if (resetSignal > 0) resetWidget();

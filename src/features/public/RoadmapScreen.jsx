@@ -58,7 +58,7 @@ export default function RoadmapScreen({ onNavigate = null }) {
         </PublicSection>
       ))}
 
-      <PublicCtaBand title="Have a feature idea with a real workflow case behind it?" description="Feedback is most useful when it explains the repeated problem, the current workaround, and why it matters in day-to-day tracking." primaryLabel="Send feedback" onPrimary={() => onNavigate?.('/feedback')} />
+      <PublicCtaBand title="Have a feature idea with a real workflow case behind it?" description="Feedback works best from inside fitmacros where it stays tied to the right account and workflow." primaryLabel="Open fitmacros" onPrimary={() => onNavigate?.('/login')} />
     </div>
   );
 }

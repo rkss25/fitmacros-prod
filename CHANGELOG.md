@@ -3,7 +3,6 @@
 **Type:** provider hardening / billing resilience
 
 ### Changed
-- nonthing this is just a test
 - Added signed-in Paddle billing reconciliation through `syncPaddleBillingState` so checkout completion can recover when subscription webhooks are delayed.
 - Added an explicit 14-day default `past_due` grace policy through `PADDLE_PAST_DUE_GRACE_DAYS`.
 - Required a real verified Firebase auth email before creating Paddle customers, avoiding local pseudo-email billing identities.
@@ -4457,3 +4456,22 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Authenticated ad placement ordering, docs, changelog, and validation only.
 - No AdSense provider ids, Stripe setup, billing product rules, Firebase rules, package files, simulator math, food logging, onboarding, PWA/service-worker behavior, nav design, or toast behavior changed.
+
+## PUBLIC-06 — Contact/Feedback shared form revamp and Turnstile submit hotfix
+**Date:** 2026-06-11
+**Type:** public/authenticated support form refinement
+
+### Changed
+- Rebuilt Contact and Feedback around a shared `PublicSupportSubmissionForm` so both pages use the same Name, Email, Category, Message, Attachment, and Submit structure.
+- Removed the Contact/Feedback information side panel and public support email disclosure.
+- Removed the extra soft page background from Contact and Feedback; only the form card now owns a visible surface.
+- Updated Contact and Feedback copy to a concise page intro and centered composer-style form card using existing public/shared form controls.
+- Kept signed-in Name and Email fields locked while preserving the same neutral input background as editable fields.
+- Fixed textarea padding and changed the message placeholder to `Type here..`.
+- Changed submit feedback from inline success cards to shared toast notifications while keeping errors as compact helper text.
+- Changed Turnstile to render only when Submit requests verification, preventing page-load checks and reducing stuck `Checking…` states.
+- Removed Feedback from public routing/footer exposure; Feedback remains available for signed-in users through More.
+
+### Scope
+- Contact/Feedback public form components, shared public form styles, route exposure, targeted tests, docs, and changelog only.
+- No Paddle entitlement logic, Resend delivery behavior, Firebase rules, simulator math, food logging, onboarding, dashboard, meals, insights, ads, or analytics were modified.

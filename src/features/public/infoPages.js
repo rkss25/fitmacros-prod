@@ -38,7 +38,7 @@ export const infoPages = {
     eyebrow: 'Company',
     title: 'Contact fitmacros',
     description:
-      'Billing, account, business, partnership, press, or general company inquiries.',
+      'Send billing, account, business, partnership, or company questions through a controlled fitmacros request.',
     sections: [],
   },
   support: {
@@ -55,7 +55,7 @@ export const infoPages = {
           'Troubleshooting for step-by-step known issue recovery',
           'Status for current service health and incident notes',
           'Contact for billing, account, business, and company inquiries',
-          'Feedback for product ideas, UX comments, and bug reports from signed-in users',
+          'Feedback from More for signed-in product ideas, UX comments, and bug reports',
         ],
       },
       {
@@ -140,7 +140,7 @@ export const infoPages = {
       },
       {
         title: 'Where should I send product ideas or bug feedback?',
-        body: 'Use Feedback. fitmacros prefers product feedback from signed-in users because account-linked feedback is easier to trust, interpret, and act on than anonymous inbox noise.',
+        body: 'Signed-in users can use Feedback from the More menu. fitmacros prefers account-linked product feedback because it is easier to trust, interpret, and act on than anonymous inbox noise.',
       },
       {
         title: 'Where should I get help if I am not sure where to start?',
@@ -256,7 +256,7 @@ export const infoPages = {
     eyebrow: 'Product',
     title: 'Feedback',
     description:
-      'Bugs, UX friction, feature requests, and product suggestions.',
+      'Share bugs, UX friction, and product ideas from inside your signed-in fitmacros account.',
     sections: [],
   },
   cookies: {
@@ -310,6 +310,5 @@ export const publicPathToInfoPageKey = {
   '/troubleshooting': 'troubleshooting',
   '/delete-account': 'deleteAccount',
   '/status': 'status',
-  '/feedback': 'feedback',
   '/cookies': 'cookies',
 };

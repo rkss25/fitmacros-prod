@@ -55,12 +55,6 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://fitmacros.app/feedback</loc>
-    <lastmod>2026-06-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://fitmacros.app/terms</loc>
     <lastmod>2026-06-11</lastmod>
     <changefreq>yearly</changefreq>

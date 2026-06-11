@@ -61,7 +61,7 @@ export const pageContent = {
       },
       {
         title: 'What does not belong here',
-        body: 'Feature ideas, product suggestions, UX opinions, and general app improvement feedback should go through Feedback, not Contact. Troubleshooting should start in the Support Center and Troubleshooting pages first so the issue can be narrowed down properly before escalation.',
+        body: 'Feature ideas, product suggestions, UX opinions, and general app improvement feedback should go through signed-in Feedback from More, not Contact. Troubleshooting should start in the Support Center and Troubleshooting pages first so the issue can be narrowed down properly before escalation.',
       },
       {
         title: 'How to get a faster, better response',
@@ -93,7 +93,7 @@ export const pageContent = {
       },
       {
         title: 'Where should I send product ideas or bug feedback?',
-        body: 'Use Feedback. fitmacros prefers product feedback from signed-in users because account-linked feedback is easier to trust, interpret, and act on than anonymous inbox noise.',
+        body: 'Use Feedback from the More menu. fitmacros prefers product feedback from signed-in users because account-linked feedback is easier to trust, interpret, and act on than anonymous inbox noise.',
       },
     ],
   },
@@ -105,7 +105,7 @@ export const pageContent = {
     sections: [
       {
         title: 'Start with the fastest path',
-        body: 'Support Center is here to route you correctly before you lose time. Some questions belong in FAQ, some problems belong in Troubleshooting, and some cases need Contact or Feedback. The goal is better routing, not more noise.',
+        body: 'Support Center is here to route you correctly before you lose time. Some questions belong in FAQ, some problems belong in Troubleshooting, and some cases need Contact or signed-in Feedback. The goal is better routing, not more noise.',
       },
       {
         title: 'When to use FAQ first',

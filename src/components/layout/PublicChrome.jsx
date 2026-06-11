@@ -8,7 +8,7 @@ const MAX_PUBLIC_HISTORY_ITEMS = 24;
 
 const internalPaths = new Set([
   '/', '/login', '/features', '/pricing', '/about', '/contact', '/support',
-  '/careers', '/feedback', '/terms', '/privacy', '/cookies', '/faq',
+  '/careers', '/terms', '/privacy', '/cookies', '/faq',
   '/troubleshooting', '/delete-account', '/status', '/articles', '/roadmap',
 ]);
 
