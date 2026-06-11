@@ -30,7 +30,6 @@ describe('PublicFormField', () => {
     expect(screen.getByLabelText('Message').tagName).toBe('TEXTAREA');
   });
 
-
   it('renders readable select labels from shared string option arrays', () => {
     render(
       <PublicFormField
@@ -50,7 +49,7 @@ describe('PublicFormField', () => {
     expect(screen.getByRole('option', { name: 'General Inquiry' })).toHaveValue('General Inquiry');
   });
 
-  it('supports the attachment setter used by contact and feedback forms', () => {
+  it('prepares attachment drafts used by contact and feedback forms', () => {
     const onAttachmentsChange = vi.fn();
     const file = new File(['demo'], 'demo.txt', { type: 'text/plain' });
 
@@ -70,6 +69,33 @@ describe('PublicFormField', () => {
       target: { files: [file] },
     });
 
-    expect(onAttachmentsChange).toHaveBeenCalledWith([file]);
+    expect(onAttachmentsChange).toHaveBeenCalledWith([expect.objectContaining({ name: 'demo.txt', file })]);
+  });
+
+  it('surfaces unsupported attachment errors before submission', () => {
+    const onAttachmentsChange = vi.fn();
+    const onAttachmentErrorChange = vi.fn();
+    const file = new File(['demo'], 'debug.md', { type: 'text/markdown' });
+
+    render(
+      <PublicFormField
+        label="Message"
+        name="message"
+        as="textarea"
+        value="Hello"
+        onChange={vi.fn()}
+        allowAttachments
+        attachments={[]}
+        onAttachmentsChange={onAttachmentsChange}
+        onAttachmentErrorChange={onAttachmentErrorChange}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText('Add attachment'), {
+      target: { files: [file] },
+    });
+
+    expect(onAttachmentsChange).toHaveBeenCalledWith([]);
+    expect(onAttachmentErrorChange).toHaveBeenCalledWith(expect.stringContaining('not supported'));
   });
 });

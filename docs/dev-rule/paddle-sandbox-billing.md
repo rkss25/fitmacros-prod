@@ -167,3 +167,20 @@ PNG, JPG, WEBP, PDF, TXT
 ```
 
 The frontend file picker advertises only those supported types and the backend enforces the same allowlist. Unsupported files such as `.md`, `.csv`, `.docx`, `.json`, `.log`, and `.zip` should be rejected with a clear user-facing error rather than producing a generic unreadable attachment failure.
+
+
+## 2026-06-11 transactional email shell and attachment preparation correction
+
+Contact, Feedback, and welcome email HTML must use the shared restrained transactional shell:
+
+```text
+Dark header with centered fitmacros branding
+Centered max-width white body content
+Dark footer with: © 2026 fitmacros. All Rights Reserved.
+```
+
+Email bodies should be professional and lightweight, not marketing-style pages. Do not add a full bordered outer card around the whole email. Keep text left-aligned inside the centered content column. Use the default fitmacros accent only for important details such as the short title accent or the welcome CTA.
+
+Welcome emails must not encourage replies. Support routing should point users to Contact or Feedback inside fitmacros. The `Open fitmacros` CTA should link to the configured app origin without showing a raw URL below the button.
+
+Contact/Feedback attachment handling must prepare supported files into attachment draft objects on selection. The frontend must not keep raw `File` objects as the submitted attachment state because submission serialization expects `{ file, name, size, type }` draft objects. Supported files should continue to be attached as real Resend email attachments; the HTML body should only list attachment filenames and sizes for visibility.

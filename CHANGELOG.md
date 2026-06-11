@@ -1,3 +1,19 @@
+## PROVIDER-06 — Transactional email shell and attachment preparation fix
+**Date:** 2026-06-11
+**Type:** provider email polish / public form attachment bug fix
+
+### Changed
+- Replaced the heavier card-style email rendering with a restrained shared transactional email shell: dark header, centered fitmacros branding, centered max-width white body content, and dark copyright footer.
+- Removed reply encouragement from welcome emails and kept support routing through Contact or Feedback inside fitmacros.
+- Added a simple `Open fitmacros` CTA in the welcome email without showing a raw URL below the button.
+- Simplified Contact/Feedback attachment summaries so the email body lists filenames only while files remain real Resend attachments.
+- Fixed Contact/Feedback attachment selection so supported files such as PNG are converted into public submission attachment drafts instead of being stored as raw `File` objects that later appeared unreadable.
+- Added regression coverage for frontend attachment draft preparation and unsupported attachment errors.
+
+### Scope
+- Scoped to Resend email HTML/text rendering and Contact/Feedback frontend attachment preparation only.
+- No Paddle checkout/webhook entitlement logic, billing secrets, simulator math, food logging, onboarding calculations, ads, analytics, Firebase rules, navigation, meals, dashboard, insights, or broad UI redesign changed.
+
 ## PROVIDER-05 — HTML email templates and attachment restrictions
 **Date:** 2026-06-11
 **Type:** provider email polish / public form attachment hardening

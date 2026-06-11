@@ -13,6 +13,7 @@ test('buildWelcomeEmailText uses lowercase fitmacros branding and optional alias
 
   assert.match(text, /Hi Macro Mate,/);
   assert.match(text, /Welcome to fitmacros/);
+  assert.match(text, /Contact or Feedback inside fitmacros/);
   assert.doesNotMatch(text, /FitMacros/);
 });
 
@@ -34,6 +35,8 @@ test('deliverWelcomeEmail sends html to the onboarded user and bccs support', as
   assert.deepEqual(capturedBody.bcc, ['support@example.com']);
   assert.equal(capturedBody.subject, 'Welcome to fitmacros');
   assert.match(capturedBody.html, /Welcome to fitmacros/);
+  assert.match(capturedBody.html, /Contact or Feedback inside fitmacros/);
+  assert.doesNotMatch(capturedBody.html, /Reply to this email/i);
   assert.equal(capturedBody.reply_to, undefined);
 });
 

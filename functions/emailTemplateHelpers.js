@@ -1,3 +1,14 @@
+const BRAND_NAME = 'fitmacros';
+const DARK_SURFACE = '#0f172a';
+const PAGE_BACKGROUND = '#f8fafc';
+const BODY_BACKGROUND = '#ffffff';
+const TEXT_COLOR = '#111827';
+const MUTED_TEXT_COLOR = '#64748b';
+const BORDER_COLOR = '#dbe3ee';
+const SOFT_SURFACE = '#f8fafc';
+const ACCENT = '#14b8a6';
+const ACCENT_BLUE = '#00d1ff';
+
 function escapeHtml(value = '') {
   return String(value || '')
     .replace(/&/g, '&amp;')
@@ -25,10 +36,38 @@ function formatBytes(bytes = 0) {
   return `${(value / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function buildEmailShell({ preview = '', title = '', eyebrow = '', children = '', footer = '' } = {}) {
-  const escapedPreview = escapeHtml(preview || title || 'fitmacros message');
-  const escapedTitle = escapeHtml(title || 'fitmacros');
-  const escapedEyebrow = escapeHtml(eyebrow || 'fitmacros');
+function firstConfiguredOrigin(value = '') {
+  return String(value || '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .find((entry) => /^https:\/\//i.test(entry)) || '';
+}
+
+function getFitmacrosAppUrl() {
+  return String(
+    process.env.FITMACROS_APP_URL ||
+    process.env.APP_BASE_URL ||
+    process.env.PUBLIC_APP_ORIGIN ||
+    firstConfiguredOrigin(process.env.PUBLIC_SUBMISSION_ALLOWED_ORIGINS) ||
+    firstConfiguredOrigin(process.env.PUBLIC_ALLOWED_ORIGINS) ||
+    'https://fitmacros.app'
+  ).trim().replace(/\/$/, '');
+}
+
+function buildBrandMark() {
+  return `<table role="presentation" cellspacing="0" cellpadding="0" style="display:inline-block;vertical-align:middle;margin:0 8px 0 0;">
+    <tr><td style="width:22px;height:4px;background:${ACCENT_BLUE};border-radius:99px;font-size:1px;line-height:1px;">&nbsp;</td></tr>
+    <tr><td style="height:4px;font-size:1px;line-height:1px;">&nbsp;</td></tr>
+    <tr><td style="width:18px;height:4px;background:${ACCENT};border-radius:99px;font-size:1px;line-height:1px;">&nbsp;</td></tr>
+    <tr><td style="height:4px;font-size:1px;line-height:1px;">&nbsp;</td></tr>
+    <tr><td style="width:10px;height:4px;background:#6BFF72;border-radius:99px;font-size:1px;line-height:1px;">&nbsp;</td></tr>
+  </table>`;
+}
+
+function buildEmailShell({ preview = '', title = '', children = '', footer = `© 2026 ${BRAND_NAME}. All Rights Reserved.` } = {}) {
+  const escapedPreview = escapeHtml(preview || title || `${BRAND_NAME} message`);
+  const escapedTitle = escapeHtml(title || BRAND_NAME);
 
   return `<!doctype html>
 <html lang="en">
@@ -38,26 +77,37 @@ function buildEmailShell({ preview = '', title = '', eyebrow = '', children = ''
     <meta name="color-scheme" content="light">
     <title>${escapedTitle}</title>
   </head>
-  <body style="margin:0;padding:0;background:#f5f7fb;color:#111827;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
+  <body style="margin:0;padding:0;background:${PAGE_BACKGROUND};color:${TEXT_COLOR};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${escapedPreview}</div>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f5f7fb;margin:0;padding:28px 14px;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;margin:0;background:${PAGE_BACKGROUND};border-collapse:collapse;">
       <tr>
-        <td align="center">
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;background:#ffffff;border:1px solid #e5e7eb;border-radius:24px;overflow:hidden;box-shadow:0 18px 45px rgba(15,23,42,0.08);">
+        <td align="center" style="background:${DARK_SURFACE};padding:22px 18px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:640px;border-collapse:collapse;">
             <tr>
-              <td style="padding:26px 28px 22px;background:#0f172a;color:#ffffff;">
-                <div style="font-size:12px;line-height:1.4;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#5eead4;">${escapedEyebrow}</div>
-                <h1 style="margin:8px 0 0;font-size:28px;line-height:1.18;font-weight:800;color:#ffffff;">${escapedTitle}</h1>
+              <td align="center" style="text-align:center;color:#ffffff;font-size:22px;line-height:1;font-weight:800;letter-spacing:-0.03em;">
+                ${buildBrandMark()}<span style="display:inline-block;vertical-align:middle;color:#ffffff;">${BRAND_NAME}</span>
               </td>
             </tr>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td align="center" style="padding:30px 18px;background:${BODY_BACKGROUND};">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:640px;border-collapse:collapse;text-align:left;">
             <tr>
-              <td style="padding:28px;">
+              <td style="padding:0;color:${TEXT_COLOR};font-size:15px;line-height:1.6;text-align:left;">
                 ${children}
               </td>
             </tr>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td align="center" style="background:${DARK_SURFACE};padding:18px;color:#ffffff;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:640px;border-collapse:collapse;">
             <tr>
-              <td style="padding:20px 28px;background:#f8fafc;border-top:1px solid #e5e7eb;color:#64748b;font-size:13px;line-height:1.6;">
-                ${footer || 'Sent by <strong style="color:#0f172a;">fitmacros</strong>. You can reply to this email if you need help.'}
+              <td align="center" style="color:#dbeafe;font-size:12px;line-height:1.5;text-align:center;">
+                ${footer}
               </td>
             </tr>
           </table>
@@ -68,97 +118,117 @@ function buildEmailShell({ preview = '', title = '', eyebrow = '', children = ''
 </html>`;
 }
 
+function buildTitle(title = '') {
+  return `<h1 style="margin:0;color:${DARK_SURFACE};font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-0.02em;">${escapeHtml(title)}</h1>
+  <div style="width:48px;height:4px;background:${ACCENT};border-radius:999px;margin:14px 0 24px;font-size:1px;line-height:1px;">&nbsp;</div>`;
+}
+
 function buildInfoGrid(rows = []) {
   const visibleRows = rows.filter((row) => row && row.label && row.value !== undefined && row.value !== null && String(row.value).trim() !== '');
   if (!visibleRows.length) return '';
 
-  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:separate;border-spacing:0;margin:0 0 22px;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;">
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin:0 0 24px;border:1px solid ${BORDER_COLOR};">
     ${visibleRows.map((row, index) => `
       <tr>
-        <td style="width:38%;padding:12px 14px;background:${index % 2 === 0 ? '#f8fafc' : '#ffffff'};border-bottom:${index === visibleRows.length - 1 ? '0' : '1px solid #e5e7eb'};color:#64748b;font-size:13px;font-weight:700;vertical-align:top;">${escapeHtml(row.label)}</td>
-        <td style="padding:12px 14px;background:${index % 2 === 0 ? '#f8fafc' : '#ffffff'};border-bottom:${index === visibleRows.length - 1 ? '0' : '1px solid #e5e7eb'};color:#111827;font-size:14px;line-height:1.5;vertical-align:top;">${escapeHtml(row.value)}</td>
+        <td style="width:34%;padding:12px 14px;border-bottom:${index === visibleRows.length - 1 ? '0' : `1px solid ${BORDER_COLOR}`};color:${TEXT_COLOR};font-size:14px;font-weight:700;line-height:1.45;vertical-align:top;">${escapeHtml(row.label)}</td>
+        <td style="padding:12px 14px;border-bottom:${index === visibleRows.length - 1 ? '0' : `1px solid ${BORDER_COLOR}`};color:${TEXT_COLOR};font-size:14px;line-height:1.45;vertical-align:top;word-break:break-word;">${escapeHtml(row.value)}</td>
       </tr>`).join('')}
   </table>`;
 }
 
 function buildAttachmentListHtml(attachments = []) {
   if (!attachments.length) {
-    return '<p style="margin:0;color:#64748b;font-size:14px;line-height:1.6;">No attachments included.</p>';
+    return `<p style="margin:0;color:${MUTED_TEXT_COLOR};font-size:14px;line-height:1.6;">No attachments included.</p>`;
   }
 
-  return `<ul style="margin:0;padding:0;list-style:none;display:block;">
-    ${attachments.map((attachment) => `
-      <li style="margin:0 0 8px;padding:10px 12px;border:1px solid #dbe3ee;border-radius:12px;background:#f8fafc;color:#111827;font-size:14px;line-height:1.4;">
-        <strong>${escapeHtml(attachment.filename || 'attachment')}</strong>
-        <span style="color:#64748b;"> • ${escapeHtml(formatBytes(attachment.size))}</span>
-      </li>`).join('')}
-  </ul>`;
+  return `<div style="margin:0;color:${TEXT_COLOR};font-size:14px;line-height:1.65;">
+    ${attachments.map((attachment) => `<div style="margin:0 0 4px;">${escapeHtml(attachment.filename || 'attachment')} — ${escapeHtml(formatBytes(attachment.size))}</div>`).join('')}
+    <p style="margin:8px 0 0;color:${MUTED_TEXT_COLOR};font-size:13px;line-height:1.6;">Files are attached to this email.</p>
+  </div>`;
 }
 
 function buildSection({ title = '', body = '' } = {}) {
-  return `<div style="margin:0 0 22px;">
-    <h2 style="margin:0 0 10px;color:#0f172a;font-size:16px;line-height:1.35;font-weight:800;">${escapeHtml(title)}</h2>
+  return `<div style="margin:0 0 24px;">
+    <h2 style="margin:0 0 10px;color:${TEXT_COLOR};font-size:18px;line-height:1.35;font-weight:800;">${escapeHtml(title)}</h2>
     ${body}
   </div>`;
 }
 
 function buildMessageBox(message = '') {
-  return `<div style="padding:16px;border:1px solid #dbe3ee;border-radius:16px;background:#f8fafc;color:#111827;font-size:15px;line-height:1.65;">${nl2br(message)}</div>`;
+  return `<div style="padding:16px;border:1px solid ${BORDER_COLOR};background:${SOFT_SURFACE};color:${TEXT_COLOR};font-size:15px;line-height:1.65;word-break:break-word;">${nl2br(message)}</div>`;
 }
 
-function buildPublicSubmissionHtml({ type = 'Contact', title = '', topicLabel = 'Topic', topic = '', name = '', email = '', accountContext = '', route = '', userAgent = '', attachments = [], message = '', submittedAt = new Date(), uid = '' } = {}) {
-  const submissionTitle = title || `${type} submission`;
+function buildTechnicalContext(userAgent = '') {
+  return buildInfoGrid([
+    { label: 'Browser / Device', value: userAgent || 'Not captured' },
+  ]);
+}
+
+function buildPublicSubmissionHtml({ type = 'Contact', title = '', topicLabel = 'Topic', topic = '', name = '', email = '', accountContext = '', route = '', userAgent = '', attachments = [], message = '', submittedAt = new Date(), uid = '', signedInEmail = '' } = {}) {
   const safeType = String(type || 'Submission');
-  const rows = [
-    { label: 'Submission type', value: safeType },
-    { label: topicLabel, value: topic },
-    { label: 'Name / alias', value: name },
-    { label: 'Email', value: email },
-    { label: 'Existing user context', value: accountContext || 'Not provided' },
+  const lowerType = safeType.toLowerCase();
+  const submissionTitle = title || `${lowerType} submission`;
+  const isFeedback = lowerType === 'feedback';
+  const metadataRows = [
+    { label: isFeedback ? 'Feedback type' : topicLabel, value: topic },
+    { label: 'Submitted by', value: email },
+    { label: 'Alias', value: name },
+    { label: 'Signed-in email', value: signedInEmail || (isFeedback ? email : '') },
+    { label: 'Existing user', value: accountContext ? 'Yes' : (isFeedback || uid ? 'Yes' : '') },
     { label: 'UID', value: uid || '' },
-    { label: 'Route', value: route || '' },
     { label: 'Submitted at', value: formatEmailDate(submittedAt) },
+    { label: 'Route', value: route || (isFeedback ? '/feedback' : '/contact') },
   ];
 
   const children = [
-    `<p style="margin:0 0 20px;color:#334155;font-size:15px;line-height:1.6;">A new ${escapeHtml(safeType.toLowerCase())} message was submitted through fitmacros.</p>`,
-    buildInfoGrid(rows),
+    buildTitle(submissionTitle),
+    `<p style="margin:0 0 20px;color:${TEXT_COLOR};font-size:15px;line-height:1.6;">A new ${escapeHtml(lowerType)} form has been submitted through <strong>${BRAND_NAME}</strong>.</p>`,
+    buildInfoGrid(metadataRows),
     buildSection({ title: 'Message', body: buildMessageBox(message) }),
     buildSection({ title: 'Attachments', body: buildAttachmentListHtml(attachments) }),
-    buildSection({ title: 'Technical context', body: `<p style="margin:0;color:#64748b;font-size:12px;line-height:1.6;word-break:break-word;">${escapeHtml(userAgent || 'Not captured')}</p>` }),
+    buildSection({ title: 'Technical context', body: buildTechnicalContext(userAgent) }),
   ].join('');
 
   return buildEmailShell({
-    eyebrow: 'fitmacros support',
     title: submissionTitle,
     preview: `${safeType}: ${topic || email || 'new message'}`,
     children,
-    footer: 'This internal support email was generated by <strong style="color:#0f172a;">fitmacros</strong>. Reply goes to the submitted email address when available.',
   });
 }
 
-function buildWelcomeHtml({ alias = '' } = {}) {
+function buildWelcomeHtml({ alias = '', appUrl = getFitmacrosAppUrl() } = {}) {
   const greeting = alias ? `Hi ${escapeHtml(alias)},` : 'Hi,';
+  const safeAppUrl = escapeHtml(appUrl || getFitmacrosAppUrl());
   const children = `
-    <p style="margin:0 0 18px;color:#111827;font-size:17px;line-height:1.65;">${greeting}</p>
-    <p style="margin:0 0 18px;color:#111827;font-size:17px;line-height:1.65;">Welcome to <strong>fitmacros</strong> — your setup is complete.</p>
-    <div style="margin:24px 0;padding:18px;border:1px solid #ccfbf1;border-radius:18px;background:#f0fdfa;">
-      <h2 style="margin:0 0 12px;color:#0f172a;font-size:18px;line-height:1.35;">What you can do now</h2>
-      <ul style="margin:0;padding:0 0 0 20px;color:#334155;font-size:15px;line-height:1.75;">
-        <li>Log meals and keep your daily nutrition visible.</li>
-        <li>Review your calorie, protein, carb, and fat targets.</li>
-        <li>Build a clearer picture of your routine over time.</li>
-      </ul>
+    ${buildTitle('Welcome to fitmacros')}
+    <p style="margin:0 0 18px;color:${TEXT_COLOR};font-size:16px;line-height:1.65;">${greeting}</p>
+    <p style="margin:0 0 24px;color:${TEXT_COLOR};font-size:16px;line-height:1.65;">Your setup is complete. You can now start logging meals, reviewing your daily targets, and tracking your nutrition routine.</p>
+    <div style="margin:0 0 28px;padding:18px;border:1px solid ${BORDER_COLOR};background:${BODY_BACKGROUND};">
+      <h2 style="margin:0 0 14px;color:${TEXT_COLOR};font-size:18px;line-height:1.35;font-weight:800;">What you can do now</h2>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;">
+        ${[
+          'Log meals and keep your daily nutrition visible.',
+          'Review your calorie, protein, carb, and fat targets.',
+          'Build a clearer picture of your routine over time.',
+        ].map((item, index) => `<tr>
+          <td style="width:18px;padding:10px 10px 10px 0;color:${ACCENT};font-size:20px;line-height:1;vertical-align:top;">•</td>
+          <td style="padding:10px 0;color:${TEXT_COLOR};font-size:15px;line-height:1.6;border-bottom:${index === 2 ? '0' : `1px solid ${BORDER_COLOR}`};">${escapeHtml(item)}</td>
+        </tr>`).join('')}
+      </table>
     </div>
-    <p style="margin:0 0 18px;color:#334155;font-size:15px;line-height:1.65;">Thanks for joining fitmacros. We’re glad you’re here.</p>
-    <p style="margin:26px 0 0;color:#0f172a;font-size:15px;line-height:1.6;font-weight:700;">— fitmacros</p>`;
+    <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 26px;border-collapse:collapse;">
+      <tr>
+        <td bgcolor="${ACCENT}" style="background:${ACCENT};border-radius:0;text-align:center;">
+          <a href="${safeAppUrl}" style="display:inline-block;padding:13px 24px;color:#ffffff;text-decoration:none;font-size:15px;line-height:1.3;font-weight:800;">Open fitmacros</a>
+        </td>
+      </tr>
+    </table>
+    <p style="margin:0;color:${TEXT_COLOR};font-size:15px;line-height:1.65;">Need help? Please use Contact or Feedback inside fitmacros so your request is routed properly.</p>`;
 
   return buildEmailShell({
-    eyebrow: 'fitmacros',
     title: 'Welcome to fitmacros',
     preview: 'Your fitmacros setup is complete.',
     children,
-    footer: 'You received this email because your fitmacros onboarding was completed. Need help? Reply to this email or contact hello@fitmacros.app.',
   });
 }
 
@@ -166,6 +236,7 @@ module.exports = {
   escapeHtml,
   nl2br,
   formatBytes,
+  getFitmacrosAppUrl,
   buildAttachmentListHtml,
   buildInfoGrid,
   buildMessageBox,

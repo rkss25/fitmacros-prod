@@ -14,15 +14,15 @@ function buildWelcomeEmailText({ alias = '' } = {}) {
   const greeting = alias ? `Hi ${alias},` : 'Hi,';
 
   return [
+    'Welcome to fitmacros',
+    '',
     greeting,
     '',
-    'Welcome to fitmacros — your setup is complete.',
+    'Your setup is complete. You can now start logging meals, reviewing your daily targets, and tracking your nutrition routine.',
     '',
-    'You can now log meals, review your daily macro targets, and start building a clearer picture of your nutrition routine.',
+    'Open fitmacros from the app to continue.',
     '',
-    'Thanks for joining fitmacros.',
-    '',
-    '— fitmacros',
+    'Need help? Please use Contact or Feedback inside fitmacros so your request is routed properly.',
   ].join('\n');
 }
 

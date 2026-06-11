@@ -74,6 +74,7 @@ export function getPublicSubmissionAttachmentHelpText() {
 export function buildPublicSubmissionAttachmentDrafts({
   currentAttachments = [],
   files = [],
+  maxFiles = MAX_PUBLIC_SUBMISSION_ATTACHMENTS,
 } = {}) {
   const nextFiles = Array.from(files || []);
 
@@ -83,10 +84,10 @@ export function buildPublicSubmissionAttachmentDrafts({
 
   const nextCount = currentAttachments.length + nextFiles.length;
 
-  if (nextCount > MAX_PUBLIC_SUBMISSION_ATTACHMENTS) {
+  if (nextCount > maxFiles) {
     return {
       attachments: currentAttachments,
-      error: `You can attach up to ${MAX_PUBLIC_SUBMISSION_ATTACHMENTS} files per message.`,
+      error: `You can attach up to ${maxFiles} files per message.`,
     };
   }
 
