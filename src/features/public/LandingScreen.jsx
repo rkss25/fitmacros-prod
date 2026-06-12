@@ -6,14 +6,14 @@ import { getGrowthPageContent } from './publicContentRuntime';
 import PublicSection from './components/layout/PublicSection';
 import PublicPageShell from './components/layout/PublicPageShell';
 import PublicButton from './components/layout/PublicButton';
-import PublicCtaBand from './components/layout/PublicCtaBand';
 
 const landingIcons = {
   log: appIcons.actions.quickAdd,
   learn: appIcons.navigation.insights,
   repeat: appIcons.quickLog.templates,
-  dashboard: appIcons.navigation.dashboard,
-  templates: appIcons.actions.autoLog,
+  meals: appIcons.navigation.meals,
+  history: appIcons.navigation.history,
+  adjust: appIcons.quickLog.templates,
   premium: appIcons.premium.crown,
 };
 
@@ -37,12 +37,12 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
     <div className="fm-landing-page">
       <section className="fm-landing-section fm-landing-section--hero">
         <PublicPageShell spacing="publicHero">
-          <div className="fm-landing-hero-card">
-            <div className="fm-landing-hero-card__copy">
+          <div className="fm-landing-hero-panel">
+            <div className="fm-landing-hero-panel__copy">
               <div className="fm-landing-pill">{content.heroTag}</div>
-              <h1 className="fm-landing-hero-card__title">{content.heroHeadline}</h1>
-              <p className="fm-landing-hero-card__subtitle">{content.heroSub}</p>
-              <div className="fm-landing-hero-card__ctas">
+              <h1 className="fm-landing-hero-panel__title">{content.heroHeadline}</h1>
+              <p className="fm-landing-hero-panel__subtitle">{content.heroSub}</p>
+              <div className="fm-landing-hero-panel__ctas">
                 <PublicButton onClick={() => go('/login', onNavigateToLogin)}>
                   {content.heroCtas?.[0]?.label || 'Start tracking'}
                 </PublicButton>
@@ -50,18 +50,17 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
                   {content.heroCtas?.[1]?.label || 'Explore features'}
                 </PublicButton>
               </div>
-              <p className="fm-landing-hero-card__note">{content.heroNote}</p>
             </div>
 
-            <div className="fm-landing-hero-card__visual" aria-label="fitmacros app with real meals and workout equipment">
+            <div className="fm-landing-hero-panel__visual" aria-label="fitmacros app beside real food and workout equipment">
               <picture>
                 <source media="(max-width: 720px)" srcSet="/brand/fitmacros-landing-hero-mobile.webp" />
                 <img
                   src="/brand/fitmacros-landing-hero.webp"
-                  alt="fitmacros app shown beside balanced meals and simple workout equipment"
-                  className="fm-landing-hero-card__image"
-                  width="1400"
-                  height="900"
+                  alt="fitmacros app shown beside balanced food and simple workout equipment"
+                  className="fm-landing-hero-panel__image"
+                  width="1170"
+                  height="1060"
                   decoding="async"
                   fetchPriority="high"
                 />
@@ -72,97 +71,90 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
       </section>
 
       <PublicSection density="tight">
-        <div className="fm-landing-value-grid" aria-label="What fitmacros helps you do">
+        <div className="fm-landing-value-row" aria-label="What fitmacros helps you do">
           {content.valueStrip.map((item) => (
-            <LandingValueCard key={item.title} item={item} />
+            <LandingValueItem key={item.title} item={item} />
           ))}
         </div>
       </PublicSection>
 
-      <PublicSection divider density="tight">
-        <div className="fm-landing-flow-card">
-          <div className="fm-landing-flow-card__intro">
+      <PublicSection density="tight">
+        <div className="fm-landing-workflow-panel">
+          <div className="fm-landing-workflow-panel__copy">
             <div className="fm-landing-pill">{content.workflow.eyebrow}</div>
             <h2 className="fm-landing-section-title">{content.workflow.title}</h2>
             <p className="fm-landing-card__body">{content.workflow.body}</p>
+            <div className="fm-landing-workflow-steps" aria-label="fitmacros workflow">
+              {content.workflow.steps.map((step) => (
+                <div key={step.title} className="fm-landing-workflow-step">
+                  <span className="fm-landing-workflow-step__icon" aria-hidden="true">
+                    <LandingStepIcon icon={step.icon} />
+                  </span>
+                  <span>
+                    <strong>{step.title}</strong>
+                    <span>{step.body}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="fm-landing-flow-card__steps" aria-label="fitmacros workflow">
-            {content.workflow.steps.map((step) => (
-              <div key={step.title} className="fm-landing-flow-step">
-                <span className="fm-landing-flow-step__index">{step.index}</span>
-                <span className="fm-landing-flow-step__title">{step.title}</span>
-                <span className="fm-landing-flow-step__body">{step.body}</span>
-              </div>
-            ))}
+          <div className="fm-landing-workflow-panel__visual" aria-hidden="true">
+            <img
+              src="/brand/fitmacros-landing-workflow.webp"
+              alt=""
+              className="fm-landing-workflow-panel__image"
+              width="980"
+              height="820"
+              loading="lazy"
+              decoding="async"
+            />
           </div>
         </div>
       </PublicSection>
 
-      <PublicSection divider density="tight">
-        <div className="fm-landing-product-grid">
-          {content.featureCards.map((item) => (
-            <LandingProductCard key={item.title} item={item} />
-          ))}
-        </div>
-      </PublicSection>
-
-      <PublicSection divider density="tight">
-        <div className="fm-landing-premium-card">
-          <div className="fm-landing-premium-card__copy">
-            <div className="fm-landing-premium-card__icon" aria-hidden="true">
-              <PremiumIcon size={22} strokeWidth={2.2} />
-            </div>
-            <div>
-              <div className="fm-landing-pill">{content.premium.eyebrow}</div>
-              <h2 className="fm-landing-section-title">{content.premium.title}</h2>
-              <p className="fm-landing-card__body">{content.premium.body}</p>
-            </div>
+      <PublicSection density="tight">
+        <div className="fm-landing-premium-panel">
+          <div className="fm-landing-premium-panel__icon" aria-hidden="true">
+            <PremiumIcon size={32} strokeWidth={2.1} />
           </div>
-          <div className="fm-landing-premium-card__list" aria-label="Premium highlights">
-            {content.premium.items.map((item) => (
-              <span key={item}>{item}</span>
-            ))}
+          <div className="fm-landing-premium-panel__copy">
+            <h2 className="fm-landing-premium-panel__title">{content.premium.title}</h2>
+            <p>{content.premium.body}</p>
           </div>
           <PublicButton variant="secondary" onClick={() => go('/pricing')}>{content.premium.cta}</PublicButton>
         </div>
       </PublicSection>
 
-      <PublicCtaBand
-        title={content.finalCta.title}
-        description={content.finalCta.body}
-        primaryLabel={content.finalCta.cta}
-        onPrimary={() => go('/login', onNavigateToLogin)}
-      />
+      <section className="fm-landing-final" aria-labelledby="landing-final-title">
+        <PublicPageShell>
+          <div className="fm-landing-final__inner">
+            <h2 id="landing-final-title">{content.finalCta.title}</h2>
+            <p>{content.finalCta.body}</p>
+            <PublicButton onClick={() => go('/login', onNavigateToLogin)}>{content.finalCta.cta}</PublicButton>
+          </div>
+        </PublicPageShell>
+      </section>
     </div>
   );
 }
 
-function LandingValueCard({ item }) {
-  const Icon = landingIcons[item.icon] || landingIcons.dashboard;
+function LandingValueItem({ item }) {
+  const Icon = landingIcons[item.icon] || landingIcons.log;
 
   return (
-    <article className="fm-landing-card fm-landing-card--value">
-      <div className="fm-landing-card__icon" aria-hidden="true">
+    <article className="fm-landing-value-item">
+      <span className="fm-landing-value-item__icon" aria-hidden="true">
         <Icon size={22} strokeWidth={2.2} />
-      </div>
-      <h2 className="fm-landing-card__title">{item.title}</h2>
-      <p className="fm-landing-card__body">{item.body}</p>
+      </span>
+      <span className="fm-landing-value-item__copy">
+        <h2>{item.title}</h2>
+        <p>{item.body}</p>
+      </span>
     </article>
   );
 }
 
-function LandingProductCard({ item }) {
-  const Icon = landingIcons[item.icon] || landingIcons.dashboard;
-
-  return (
-    <article className="fm-landing-card fm-landing-card--product">
-      <div className="fm-landing-card__icon" aria-hidden="true">
-        <Icon size={22} strokeWidth={2.2} />
-      </div>
-      <div>
-        <h2 className="fm-landing-card__title">{item.title}</h2>
-        <p className="fm-landing-card__body">{item.body}</p>
-      </div>
-    </article>
-  );
+function LandingStepIcon({ icon }) {
+  const Icon = landingIcons[icon] || landingIcons.log;
+  return <Icon size={20} strokeWidth={2.1} />;
 }

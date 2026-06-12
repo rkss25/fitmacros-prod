@@ -1,4 +1,11 @@
 ## PUBLIC-02 — Landing page and footer visual revamp
+## PUBLIC-03 — Landing page image-led correction
+
+- Reworked the landing page toward the approved calmer reference: contained layout, natural hero image placement, fewer sections, and no gradient-heavy page background.
+- Replaced the previous cramped hero crop with optimized self-hosted WebP assets under `public/brand/` for desktop, mobile, and workflow imagery.
+- Kept accent-color usage in UI elements only while keeping the hero imagery neutral so it blends with light/dark theme treatment.
+- Preserved authenticated screen spacing and avoided changes to Contact/Feedback, auth, billing, Firebase, PWA, or app product logic.
+
 **Date:** 2026-06-12
 **Type:** public landing page UI refinement / self-hosted brand asset
 

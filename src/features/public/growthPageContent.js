@@ -3,7 +3,7 @@ export const growthPageContent = {
     heroTag: 'Calorie & macro tracking',
     heroHeadline: 'Track your food. Understand your progress. Stay consistent.',
     heroSub:
-      'fitmacros helps you log meals, monitor calories and macros, spot trends, and build repeatable habits.',
+      'fitmacros helps you log meals, monitor calories and macros, and build repeatable habits.',
     heroCtas: [
       { label: 'Start tracking', variant: 'primary' },
       { label: 'Explore features', variant: 'secondary', href: '/features' },
@@ -14,17 +14,17 @@ export const growthPageContent = {
       {
         icon: 'log',
         title: 'Log meals quickly',
-        body: 'Search, save, and reuse meals so daily tracking feels lighter over time.',
+        body: 'Fast logging and saved meals keep everyday tracking simple.',
       },
       {
         icon: 'learn',
         title: 'See useful trends',
-        body: 'Review calories, macros, adherence, and patterns without digging through clutter.',
+        body: 'Calories, macros, and patterns stay readable over time.',
       },
       {
         icon: 'repeat',
         title: 'Repeat what works',
-        body: 'Templates and auto-log help routine meals become simple habits.',
+        body: 'Templates and auto-log support meals you already eat often.',
       },
     ],
 
@@ -32,11 +32,11 @@ export const growthPageContent = {
       eyebrow: 'The workflow',
       title: 'Log. Learn. Adjust.',
       body:
-        'The product is built around a simple loop: capture what you eat, understand the pattern, and make the next choice easier.',
+        'A simple loop for real meals: log what happened, learn from the pattern, and adjust the next choice.',
       steps: [
-        { index: '01', title: 'Log', body: 'Track meals and macros with a daily view that stays readable.' },
-        { index: '02', title: 'Learn', body: 'Use history and insights to see what is actually happening.' },
-        { index: '03', title: 'Adjust', body: 'Save meals, repeat better choices, and refine your plan over time.' },
+        { index: '01', icon: 'meals', title: 'Log with ease', body: 'Quickly add meals and keep your day on track.' },
+        { index: '02', icon: 'history', title: 'Learn from your data', body: 'Understand what is helping or holding you back.' },
+        { index: '03', icon: 'adjust', title: 'Adjust with confidence', body: 'Make small changes that create real progress.' },
       ],
     },
 
@@ -60,16 +60,16 @@ export const growthPageContent = {
 
     premium: {
       eyebrow: 'Premium',
-      title: 'More automation when you need it.',
+      title: 'Premium insights. Automatic tracking.',
       body:
-        'Upgrade only when deeper history, projections, auto-log, and an ad-free workflow are useful to you.',
+        'Unlock smarter insights and automation to save time and stay consistent.',
       items: ['Auto-log templates', 'Projection simulator', 'Advanced insights', 'Ad-free experience'],
       cta: 'View plans',
     },
 
     finalCta: {
-      title: 'Ready to make tracking easier?',
-      body: 'Start with the core workflow. Upgrade later if the extra tools earn their place.',
+      title: 'Ready to take control of your nutrition?',
+      body: 'Start tracking meals, trends, and habits with a calmer workflow.',
       cta: 'Start tracking',
     },
 
