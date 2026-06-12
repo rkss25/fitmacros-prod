@@ -55,7 +55,7 @@ export default function ContactForm() {
     if (!canPrepareTurnstile || turnstileToken || submitting) return undefined;
     let cancelled = false;
 
-    botProtectionRef.current?.execute()
+    botProtectionRef.current?.prepare()
       .then((token) => {
         if (!cancelled && token) setTurnstileToken(token);
       })
@@ -136,6 +136,7 @@ export default function ContactForm() {
     <PublicPageFormShell
       eyebrow="Contact"
       title="Let’s connect"
+      titleAccent="connect"
       description="For billing, account, partnership, press, or company questions."
       formTitle="Send us a message"
       formDescription="Keep it clear and include a screenshot when it helps."

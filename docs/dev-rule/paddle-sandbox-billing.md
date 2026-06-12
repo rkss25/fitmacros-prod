@@ -319,7 +319,7 @@ TXT: UTF-8/plain-text control check
 ## Provider staging smoke checklist
 
 1. Deploy the same ZIP to Vercel/StackBlitz and Firebase Functions.
-2. Submit Contact with no attachment, then with PNG/PDF/TXT.
+2. Submit Contact with no attachment, then with PNG/PDF/JPG.
 3. Confirm internal support email, user confirmation email, BCC copy, and Gmail logo rendering.
 4. Submit Feedback while signed in and confirm no Google display name is exposed.
 5. Open Paddle monthly and annual checkout from staging.
@@ -372,3 +372,49 @@ PNG
 Frontend and Firebase Functions validation must stay matched. Do not re-enable WEBP, TXT, DOCX, ZIP, CSV, JSON, LOG, or markdown attachments unless the product explicitly expands support intake requirements.
 
 Turnstile should remain invisible to the user and must not feel like a separate submit step. The frontend may silently prepare a token once required fields are valid, but backend Siteverify remains mandatory.
+
+
+## 2026-06-12 Contact/Feedback visual correction and quiet Turnstile token flow
+
+The approved Contact and Feedback layout uses a full-width hero image layer with constrained text content and a wide overlapping form card. Do not place the hero image inside a narrow bordered panel. The background image should span the viewport while the copy stays aligned with the app content width.
+
+Approved hero headings use a single highlighted word only:
+
+```text
+Contact: Let’s connect
+Highlight: connect
+
+Feedback: Help us improve
+Highlight: improve
+```
+
+The form card remains shared between Contact and Feedback. Route-specific differences should be passed as props: eyebrow, heading, highlighted word, description, form heading, categories, and hero image path.
+
+The category field must use the shared select control and show a dropdown icon. Public form focus states should remain simple: 1px accent border only, no glow, no blurry shadow, and no extra focus halo.
+
+Attachment presentation rules:
+
+```text
+Default dashed border: same family as normal field border
+Hover/focus dashed border: accent green
+No background wash or glow
+Upload icon, text, file limits, and selected file chips stay inside the dashed box
+Allowed files: PDF, JPG/JPEG, PNG only
+```
+
+Turnstile should feel invisible to the user but must remain server-verified. The client should use a quiet managed token flow rather than fragile invisible execute assumptions. The widget is created only when a token is needed, can prepare silently after required fields are valid, and submit should show normal `Sending…` behavior instead of a separate bot-protection step.
+
+## 2026-06-12 Contact/Feedback visible hero asset correction
+
+The Contact and Feedback hero backgrounds must be visibly readable in the browser, not merely present in `public/brand`. The previous generated assets were too close to black after export/overlay, so the page looked like it had no image.
+
+Current self-hosted hero assets:
+
+```text
+public/brand/fitmacros-contact-hero.webp
+public/brand/fitmacros-feedback-hero.webp
+```
+
+These assets should stay based on the approved fitmacros contact/feedback mockup direction: dark premium app/nutrition scene, visible app/dashboard detail, green accent lighting, and enough image texture to remain visible under the dark overlay. The hero image spans the full viewport width while the copy remains constrained to the app content width and the form card overlaps the lower hero area.
+
+Do not replace these with near-black exports or generic stock/gym imagery. If the image appears as a plain black block on mobile or desktop, the asset/overlay combination is considered incomplete even if the file path is technically valid.

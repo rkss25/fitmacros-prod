@@ -1,3 +1,22 @@
+## PROVIDER-12 — Contact/Feedback hero alignment and quiet Turnstile correction
+**Date:** 2026-06-12
+**Type:** public form UI correction / bot protection reliability
+
+### Changed
+- Corrected the shared Contact/Feedback hero layout so the self-hosted background image spans the full viewport width while the text remains constrained inside the app content width.
+- Added route-specific one-word accent highlighting: Contact highlights only `connect`; Feedback highlights only `improve`.
+- Widened the shared form card and kept the overlap against the hero image so the page matches the approved reference without looking cramped on laptop or wide screens.
+- Replaced the Contact/Feedback category field with the shared select control plus an explicit dropdown icon so it no longer looks like a plain field.
+- Removed blurry focus glow/shadow from public form controls. Focus now uses a normal 1px accent border only.
+- Reworked the attachment drop zone so upload details and selected file chips live inside the dashed box. The dashed border uses the same border color as other fields by default and turns accent green on hover/focus only.
+- Replaced random colored social icons with the same footer-style social icon treatment used elsewhere in the public shell, centered under `CONNECT WITH US`.
+- Changed Turnstile from fragile invisible execute mode to a quiet Managed token flow: the widget renders only when a token is needed, prepares silently when the form is valid, and submit uses the prepared token without a separate visible checking step.
+- Regenerated the self-hosted Contact/Feedback hero WebP assets from actual fitmacros app screenshots so the background better reflects the product.
+
+### Scope
+- Scoped to Contact/Feedback public form presentation, shared public form controls, attachment drop-zone presentation, Turnstile client flow, docs, and tests.
+- No Paddle billing entitlement logic, Resend email behavior, Firebase rules, simulator math, food logging, onboarding calculations, ads, analytics, dashboard, meals, or insights changed.
+
 ## PROVIDER-05 — Final provider readiness and billing resilience
 **Date:** 2026-06-11
 **Type:** provider hardening / billing resilience
@@ -4495,3 +4514,17 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Contact/Feedback shared UI, hero assets, attachment validation, Turnstile timing, targeted tests, docs, and changelog only.
 - No Paddle entitlement logic, Resend email delivery behavior, Firebase rules, simulator math, food logging, onboarding, dashboard, meals, insights, ads, or analytics were modified.
+
+## PUBLIC-08 — Contact/Feedback visible hero asset correction
+**Date:** 2026-06-12
+**Type:** public/authenticated support form visual correction
+
+### Changed
+- Replaced the too-dark Contact and Feedback hero WebP assets with visibly readable self-hosted hero backgrounds derived from the approved fitmacros contact/feedback mockup direction.
+- Kept the hero background full-width while preserving constrained left-aligned copy and the wide overlapping form card.
+- Reduced the hero overlay strength so the app/nutrition image remains visible instead of reading as a plain black block.
+- Tightened mobile hero typography so the heading remains strong without becoming oversized.
+
+### Scope
+- Contact/Feedback hero assets and hero presentation CSS only.
+- No Turnstile logic, Paddle billing, Resend delivery, Firebase rules, simulator math, food logging, onboarding, dashboard, meals, insights, ads, or analytics were modified.

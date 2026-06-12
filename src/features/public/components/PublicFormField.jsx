@@ -1,4 +1,4 @@
-import { UploadCloud } from 'lucide-react';
+import { ChevronDown, UploadCloud } from 'lucide-react';
 import { FileEntryControl, SelectEntryControl, TextareaEntryControl, TextEntryControl } from '../../../components/ui/SharedFormControls';
 import { preparePublicSubmissionAttachmentDrafts } from '../lib/publicSubmissionAttachments';
 
@@ -106,28 +106,31 @@ export default function PublicFormField({
           ) : null}
         </div>
       ) : isSelect ? (
-        <SelectEntryControl
-          id={fieldId}
-          name={name}
-          value={value}
-          onChange={onChange}
-          required={required}
-          disabled={disabled}
-          invalid={Boolean(error)}
-          aria-describedby={describedBy}
-          className="input-control fm-public-form-field__control"
-        >
-          {selectPlaceholder && !hasEmptyOption ? (
-            <option value="" disabled>
-              {selectPlaceholder}
-            </option>
-          ) : null}
-          {normalizedOptions.map((option) => (
-            <option key={option.value || option.label} value={option.value} disabled={option.disabled}>
-              {option.label}
-            </option>
-          ))}
-        </SelectEntryControl>
+        <span className="fm-public-form-field__select-wrap">
+          <SelectEntryControl
+            id={fieldId}
+            name={name}
+            value={value}
+            onChange={onChange}
+            required={required}
+            disabled={disabled}
+            invalid={Boolean(error)}
+            aria-describedby={describedBy}
+            className="input-control fm-public-form-field__control fm-public-form-field__select"
+          >
+            {selectPlaceholder && !hasEmptyOption ? (
+              <option value="" disabled>
+                {selectPlaceholder}
+              </option>
+            ) : null}
+            {normalizedOptions.map((option) => (
+              <option key={option.value || option.label} value={option.value} disabled={option.disabled}>
+                {option.label}
+              </option>
+            ))}
+          </SelectEntryControl>
+          <ChevronDown className="fm-public-form-field__select-icon" size={18} strokeWidth={2} aria-hidden="true" />
+        </span>
       ) : (
         <TextEntryControl
           id={fieldId}
@@ -148,40 +151,42 @@ export default function PublicFormField({
 
       {shouldRenderAttachments ? (
         <div className="fm-public-form-field__attachments">
-          <label className="fm-public-form-field__attachment-button">
-            <UploadCloud className="fm-public-form-field__attachment-icon" size={28} strokeWidth={2} aria-hidden="true" />
-            <span className="fm-public-form-field__attachment-copy">
-              <strong>{attachmentLabel}</strong>
-              {attachmentHelp ? <span>{attachmentHelp}</span> : null}
-            </span>
-            <FileEntryControl
-              className="fm-public-form-field__file-input"
-              multiple={maxFiles !== 1}
-              accept={accept}
-              onChange={effectiveOnAttachmentChange}
-              disabled={disabled}
-              ariaLabel={attachmentLabel}
-            />
-          </label>
+          <div className="fm-public-form-field__attachment-box">
+            <label className="fm-public-form-field__attachment-button">
+              <UploadCloud className="fm-public-form-field__attachment-icon" size={30} strokeWidth={2} aria-hidden="true" />
+              <span className="fm-public-form-field__attachment-copy">
+                <strong>{attachmentLabel}</strong>
+                {attachmentHelp ? <span>{attachmentHelp}</span> : null}
+              </span>
+              <FileEntryControl
+                className="fm-public-form-field__file-input"
+                multiple={maxFiles !== 1}
+                accept={accept}
+                onChange={effectiveOnAttachmentChange}
+                disabled={disabled}
+                ariaLabel={attachmentLabel}
+              />
+            </label>
 
-          {attachments.length > 0 ? (
-            <div className="fm-public-form-field__attachment-list">
-              {attachments.map((file, index) => (
-                <span key={`${file.name}-${index}`} className="fm-public-form-field__attachment-chip">
-                  <span>{file.name}</span>
-                  <button
-                    type="button"
-                    className="fm-public-form-field__attachment-remove"
-                    onClick={() => effectiveOnAttachmentRemove(index)}
-                    aria-label={`Remove ${file.name}`}
-                    disabled={disabled}
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-            </div>
-          ) : null}
+            {attachments.length > 0 ? (
+              <div className="fm-public-form-field__attachment-list">
+                {attachments.map((file, index) => (
+                  <span key={`${file.name}-${index}`} className="fm-public-form-field__attachment-chip">
+                    <span>{file.name}</span>
+                    <button
+                      type="button"
+                      className="fm-public-form-field__attachment-remove"
+                      onClick={() => effectiveOnAttachmentRemove(index)}
+                      aria-label={`Remove ${file.name}`}
+                      disabled={disabled}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            ) : null}
+          </div>
 
           {attachmentError ? <span id={attachmentErrorId} className="fm-public-form-field__attachment-error">{attachmentError}</span> : null}
         </div>

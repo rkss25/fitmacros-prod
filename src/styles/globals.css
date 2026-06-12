@@ -41,7 +41,7 @@
 .fm-text-entry-control:focus-visible,
 .fm-select-control:focus,
 .fm-select-control:focus-visible {
-  border-color: color-mix(in srgb, var(--accent) 58%, var(--divider));
+  border-color: var(--accent);
   outline: none;
   box-shadow: none;
 }
@@ -53,10 +53,10 @@
 .fm-select-control[aria-readonly='true'],
 .fm-readonly-control {
   cursor: default;
-  background: var(--subtle-darker-background);
+  background: var(--main-background);
   border-color: color-mix(in srgb, var(--divider) 78%, transparent);
-  color: var(--form-type-muted-color);
-  -webkit-text-fill-color: var(--form-type-muted-color);
+  color: var(--type-color-control);
+  -webkit-text-fill-color: var(--type-color-control);
   opacity: 1;
   box-shadow: none;
 }
@@ -660,9 +660,9 @@ input[type='number']::-webkit-inner-spin-button {
 .fm-public-form-field__label {
   min-width: 0;
   color: var(--type-color-card-title);
-  font-size: var(--type-size-app-card-title);
-  line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-app-card-title);
+  font-size: var(--form-type-label-size);
+  line-height: var(--form-type-label-line-height);
+  font-weight: var(--form-type-label-weight);
 }
 
 .fm-public-form-field__control {
@@ -673,6 +673,33 @@ input[type='number']::-webkit-inner-spin-button {
   background: var(--main-background);
 }
 
+.fm-public-form-field__control:focus,
+.fm-public-form-field__control:focus-visible {
+  border-color: var(--accent);
+  box-shadow: none !important;
+  outline: none;
+}
+
+.fm-public-form-field__select-wrap {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+.fm-public-form-field__select {
+  background-image: none !important;
+  padding-right: 42px;
+}
+
+.fm-public-form-field__select-icon {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
 .fm-public-form-field__control--locked,
 .fm-public-form-field__control--locked:read-only {
   cursor: default;
@@ -680,7 +707,7 @@ input[type='number']::-webkit-inner-spin-button {
   color: var(--type-color-control);
   -webkit-text-fill-color: var(--type-color-control);
   opacity: 1;
-  box-shadow: none;
+  box-shadow: none !important;
 }
 
 .fm-public-form-field__textarea-wrap {
@@ -724,27 +751,42 @@ input[type='number']::-webkit-inner-spin-button {
   gap: 8px;
 }
 
+.fm-public-form-field__attachment-box {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 112px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 20px;
+  border: 1px dashed color-mix(in srgb, var(--divider) 84%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--main-background);
+  color: var(--type-color-card-body);
+  text-align: left;
+  transition: border-color 160ms ease;
+}
+
+.fm-public-form-field__attachment-box:hover,
+.fm-public-form-field__attachment-box:focus-within {
+  border-color: var(--accent);
+}
+
 .fm-public-form-field__attachment-button {
   width: 100%;
   max-width: 100%;
-  min-height: 104px;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 14px;
-  padding: 20px;
-  border: 1px dashed color-mix(in srgb, var(--accent) 42%, var(--divider));
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--main-background) 88%, var(--system-background));
+  border: 0;
+  background: transparent;
   color: var(--type-color-card-body);
   cursor: pointer;
   text-align: left;
-}
-
-.fm-public-form-field__attachment-button:hover,
-.fm-public-form-field__attachment-button:focus-within {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 6%, var(--main-background));
 }
 
 .fm-public-form-field__attachment-icon {
@@ -779,6 +821,7 @@ input[type='number']::-webkit-inner-spin-button {
   min-width: 0;
   max-width: 100%;
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
 }

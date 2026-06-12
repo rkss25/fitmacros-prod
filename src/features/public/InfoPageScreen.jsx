@@ -60,17 +60,9 @@ export default function InfoPageScreen({ page, onNavigate, pathname = '/' }) {
         </PublicSection>
       ) : null}
 
-      {showContactForm ? (
-        <PublicSection density="tight">
-          <ContactForm />
-        </PublicSection>
-      ) : null}
+      {showContactForm ? <ContactForm /> : null}
 
-      {showFeedbackForm ? (
-        <PublicSection density="tight">
-          <FeedbackForm pathname={pathname} onSignIn={onNavigate} />
-        </PublicSection>
-      ) : null}
+      {showFeedbackForm ? <FeedbackForm pathname={pathname} onSignIn={onNavigate} /> : null}
 
       {showCookieControls ? (
         <PublicSection divider density="tight" tone="soft">

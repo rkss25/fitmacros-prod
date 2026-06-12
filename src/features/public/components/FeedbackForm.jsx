@@ -57,7 +57,7 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
     if (!canPrepareTurnstile || turnstileToken || submitting) return undefined;
     let cancelled = false;
 
-    botProtectionRef.current?.execute()
+    botProtectionRef.current?.prepare()
       .then((token) => {
         if (!cancelled && token) setTurnstileToken(token);
       })
@@ -157,7 +157,8 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
   return (
     <PublicPageFormShell
       eyebrow="Feedback"
-      title="Help improve fitmacros"
+      title="Help us improve"
+      titleAccent="improve"
       description="Tell us what felt unclear, broken, or worth improving."
       formTitle="Share your feedback"
       formDescription="Spot something confusing, broken, or worth improving? Send it here."

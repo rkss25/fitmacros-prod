@@ -46,7 +46,7 @@ describe('PublicBotProtection', () => {
     expect(onTokenChange).not.toHaveBeenCalledWith(expect.any(String));
   });
 
-  it('renders deferred Turnstile only when execute is requested', async () => {
+  it('renders quiet managed Turnstile only when a token is requested', async () => {
     const turnstile = installTurnstileMock();
     const onTokenChange = vi.fn();
     const ref = createRef();
@@ -59,17 +59,17 @@ describe('PublicBotProtection', () => {
 
     let tokenPromise;
     await act(async () => {
-      tokenPromise = ref.current.execute();
+      tokenPromise = ref.current.prepare();
     });
 
     expect(turnstile.render).toHaveBeenCalledTimes(1);
     expect(turnstile.getOptions()).toMatchObject({
       sitekey: 'test-site-key',
       action: 'feedback_submit',
-      appearance: 'execute',
-      execution: 'execute',
+      appearance: 'interaction-only',
     });
-    expect(turnstile.execute).toHaveBeenCalledWith('widget-1');
+    expect(turnstile.getOptions().execution).toBeUndefined();
+    expect(turnstile.execute).not.toHaveBeenCalled();
 
     await act(async () => {
       turnstile.getOptions().callback('turnstile-token');
@@ -79,7 +79,7 @@ describe('PublicBotProtection', () => {
     expect(onTokenChange).toHaveBeenLastCalledWith('turnstile-token');
   });
 
-  it('resets token state when reset is requested after rendering', async () => {
+  it('removes the widget and clears token state when reset is requested', async () => {
     const turnstile = installTurnstileMock();
     const onTokenChange = vi.fn();
     const ref = createRef();
@@ -103,7 +103,7 @@ describe('PublicBotProtection', () => {
       ref.current.reset();
     });
 
-    expect(turnstile.reset).toHaveBeenCalledWith('widget-1');
+    expect(turnstile.remove).toHaveBeenCalledWith('widget-1');
     expect(onTokenChange).toHaveBeenLastCalledWith('');
   });
 });
