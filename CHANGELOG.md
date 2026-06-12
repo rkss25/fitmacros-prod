@@ -4528,3 +4528,19 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Contact/Feedback hero assets and hero presentation CSS only.
 - No Turnstile logic, Paddle billing, Resend delivery, Firebase rules, simulator math, food logging, onboarding, dashboard, meals, insights, ads, or analytics were modified.
+
+## PUBLIC-09 — Contact/Feedback theme width and Turnstile reliability correction
+**Date:** 2026-06-12
+**Type:** public/authenticated support form hotfix
+
+### Changed
+- Reworked the quiet Turnstile client flow to use a managed widget token path with a real off-screen widget instance instead of fragile invisible execution assumptions.
+- Extended the Turnstile timeout and preserved normal `Sending…` submit behavior so users do not see a separate bot-protection step.
+- Added explicit webcontainer hostname suffix support for preview testing while keeping staging/production host verification intact.
+- Added webcontainer origins to the non-secret public submission origin pattern list used in Functions `.env`.
+- Constrained the Contact/Feedback form card to the existing public content width while keeping the hero image layer full viewport width.
+- Reduced hero and form heading scale and kept styles tied to existing light/dark theme tokens.
+
+### Scope
+- Contact/Feedback hero width/theme CSS, Turnstile client flow, Turnstile hostname preview support, targeted tests, docs, and changelog only.
+- No Paddle entitlement logic, Resend delivery templates, Firebase rules, simulator math, food logging, onboarding, dashboard, meals, insights, ads, or analytics were modified.

@@ -66,7 +66,8 @@ describe('PublicBotProtection', () => {
     expect(turnstile.getOptions()).toMatchObject({
       sitekey: 'test-site-key',
       action: 'feedback_submit',
-      appearance: 'interaction-only',
+      appearance: 'always',
+      size: 'normal',
     });
     expect(turnstile.getOptions().execution).toBeUndefined();
     expect(turnstile.execute).not.toHaveBeenCalled();

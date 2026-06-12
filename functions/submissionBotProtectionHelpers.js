@@ -32,6 +32,16 @@ function parseAllowedHostnames(value = '') {
   ));
 }
 
+function parseAllowedHostnameSuffixes(value = '') {
+  return Array.from(new Set(
+    String(value || '')
+      .split(',')
+      .map((entry) => String(entry || '').trim().toLowerCase())
+      .map((entry) => entry.replace(/^\*\./, '').replace(/^\./, ''))
+      .filter(Boolean)
+  ));
+}
+
 function deriveHostnamesFromOrigins(origins = []) {
   return origins.map(hostnameFromOrigin).filter(Boolean);
 }
@@ -63,6 +73,7 @@ function readTurnstileConfig() {
   return {
     secretKey: readSecretValue(turnstileSecretKeySecret, 'TURNSTILE_SECRET_KEY'),
     allowedHostnames: Array.from(new Set([...configuredHostnames, ...derivedHostnames])),
+    allowedHostnameSuffixes: parseAllowedHostnameSuffixes(process.env.TURNSTILE_ALLOWED_HOSTNAME_SUFFIXES),
   };
 }
 
@@ -70,10 +81,13 @@ function isTurnstileConfigured(config = readTurnstileConfig()) {
   return Boolean(config.secretKey);
 }
 
-function isAllowedTurnstileHostname(hostname = '', allowedHostnames = []) {
+function isAllowedTurnstileHostname(hostname = '', allowedHostnames = [], allowedHostnameSuffixes = []) {
   const normalizedHostname = String(hostname || '').trim().toLowerCase();
-  if (!normalizedHostname || !Array.isArray(allowedHostnames) || allowedHostnames.length === 0) return false;
-  return allowedHostnames.includes(normalizedHostname);
+  if (!normalizedHostname) return false;
+  if (Array.isArray(allowedHostnames) && allowedHostnames.includes(normalizedHostname)) return true;
+  return Array.isArray(allowedHostnameSuffixes) && allowedHostnameSuffixes.some((suffix) => (
+    normalizedHostname === suffix || normalizedHostname.endsWith(`.${suffix}`)
+  ));
 }
 
 async function verifyTurnstileToken({ token = '', remoteIp = '', expectedAction = '' } = {}) {
@@ -102,7 +116,7 @@ async function verifyTurnstileToken({ token = '', remoteIp = '', expectedAction 
   if (expectedAction && payload?.action !== expectedAction) {
     throw new Error('Bot protection verification could not be confirmed.');
   }
-  if (!isAllowedTurnstileHostname(payload?.hostname, config.allowedHostnames)) {
+  if (!isAllowedTurnstileHostname(payload?.hostname, config.allowedHostnames, config.allowedHostnameSuffixes)) {
     throw new Error('Bot protection host could not be confirmed.');
   }
   return payload;
@@ -112,6 +126,7 @@ module.exports = {
   turnstileSecretKeySecret,
   hostnameFromOrigin,
   parseAllowedHostnames,
+  parseAllowedHostnameSuffixes,
   readTurnstileConfig,
   isTurnstileConfigured,
   isAllowedTurnstileHostname,

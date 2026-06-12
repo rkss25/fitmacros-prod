@@ -13,7 +13,7 @@ function getBotProtectionErrorMessage(error) {
   return message || 'Bot protection could not be completed. Please try again.';
 }
 
-const TURNSTILE_TOKEN_TIMEOUT_MS = 12000;
+const TURNSTILE_TOKEN_TIMEOUT_MS = 30000;
 
 const PublicBotProtection = forwardRef(function PublicBotProtection(
   { action = 'public_submit', onTokenChange = null, resetSignal = 0 },
@@ -86,7 +86,8 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
     widgetIdRef.current = window.turnstile.render(containerRef.current, {
       sitekey: siteKey,
       action,
-      appearance: 'interaction-only',
+      appearance: 'always',
+      size: 'normal',
       theme: 'auto',
       callback: handleToken,
       'expired-callback': () => {
@@ -141,7 +142,7 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
       const timeoutId = window.setTimeout(() => {
         if (!pendingChallengeRef.current) return;
         pendingChallengeRef.current = null;
-        const message = 'Bot protection took too long. Please send again.';
+        const message = 'Bot protection is taking longer than expected. Please send again.';
         setLoadError(message);
         clearToken();
         removeWidget();

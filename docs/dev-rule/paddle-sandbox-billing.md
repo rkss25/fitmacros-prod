@@ -418,3 +418,17 @@ public/brand/fitmacros-feedback-hero.webp
 These assets should stay based on the approved fitmacros contact/feedback mockup direction: dark premium app/nutrition scene, visible app/dashboard detail, green accent lighting, and enough image texture to remain visible under the dark overlay. The hero image spans the full viewport width while the copy remains constrained to the app content width and the form card overlaps the lower hero area.
 
 Do not replace these with near-black exports or generic stock/gym imagery. If the image appears as a plain black block on mobile or desktop, the asset/overlay combination is considered incomplete even if the file path is technically valid.
+
+## 2026-06-12 Contact/Feedback theme width and Turnstile reliability correction
+
+Contact and Feedback support pages must keep the hero background image full-width, but all readable content and the form card must stay constrained to the app/public content rail. Do not let the form card exceed `--public-content-max-width`; only the background image layer is allowed to span the viewport.
+
+The support form card and fields must remain theme-token based so light and dark themes resolve through the existing palette. Do not hardcode a light or dark form surface for these pages.
+
+Turnstile now uses a quiet managed-token flow. The client creates a real Turnstile widget instance off-screen when a token is needed, rather than relying on fragile invisible execution settings. The server still verifies the token with Siteverify, expected action, and hostname checks. Preview testing can use explicit hostname suffix support through:
+
+```text
+TURNSTILE_ALLOWED_HOSTNAME_SUFFIXES=webcontainer.io
+```
+
+Keep this configuration non-secret and explicit. Do not remove staging/production exact hostname checks.

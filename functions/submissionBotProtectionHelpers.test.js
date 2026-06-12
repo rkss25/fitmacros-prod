@@ -8,6 +8,7 @@ process.env.TURNSTILE_ALLOWED_HOSTNAMES = 'staging.fitmacros.app,fitmacros.app,l
 const {
   hostnameFromOrigin,
   isAllowedTurnstileHostname,
+  parseAllowedHostnameSuffixes,
   isTurnstileConfigured,
   verifyTurnstileToken,
 } = require('./submissionBotProtectionHelpers');
@@ -26,6 +27,13 @@ test('isAllowedTurnstileHostname fails closed when hostname policy is missing', 
   assert.equal(isAllowedTurnstileHostname('fitmacros.app', []), false);
   assert.equal(isAllowedTurnstileHostname('fitmacros.app', ['fitmacros.app']), true);
   assert.equal(isAllowedTurnstileHostname('evil.example', ['fitmacros.app']), false);
+});
+
+test('isAllowedTurnstileHostname supports explicit development suffixes', () => {
+  assert.deepEqual(parseAllowedHostnameSuffixes('*.webcontainer.io,.preview.test'), ['webcontainer.io', 'preview.test']);
+  assert.equal(isAllowedTurnstileHostname('fitmacrosbeta-123.local-credentialless.webcontainer.io', [], ['webcontainer.io']), true);
+  assert.equal(isAllowedTurnstileHostname('webcontainer.io', [], ['webcontainer.io']), true);
+  assert.equal(isAllowedTurnstileHostname('evilwebcontainer.io', [], ['webcontainer.io']), false);
 });
 
 test('verifyTurnstileToken accepts successful validation responses with expected action and hostname', async () => {
