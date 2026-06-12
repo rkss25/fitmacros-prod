@@ -1,20 +1,38 @@
 .shell {
-  width: min(100%, 1040px);
+  width: min(100%, 1180px);
   max-width: 100%;
   min-width: 0;
   margin: 0 auto;
   display: grid;
   justify-items: center;
-  gap: clamp(24px, 4.4vw, 40px);
+  padding-bottom: clamp(20px, 4vw, 44px);
 }
 
 .hero {
-  width: min(100%, 820px);
+  width: 100%;
+  min-height: clamp(330px, 38vw, 470px);
+  display: flex;
+  align-items: flex-start;
+  border: 1px solid color-mix(in srgb, var(--divider) 58%, transparent);
+  border-radius: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, rgba(18, 18, 20, 0.98) 0%, rgba(18, 18, 20, 0.84) 34%, rgba(18, 18, 20, 0.42) 100%),
+    linear-gradient(180deg, rgba(0, 230, 118, 0.14), rgba(18, 18, 20, 0.74)),
+    var(--public-form-hero-image, none),
+    var(--app-background);
+  background-size: cover;
+  background-position: center;
+}
+
+.heroInner {
+  width: min(100%, 600px);
   min-width: 0;
   display: grid;
-  justify-items: center;
-  gap: 10px;
-  text-align: center;
+  justify-items: start;
+  gap: 14px;
+  padding: clamp(58px, 8vw, 94px) clamp(22px, 7vw, 84px) clamp(92px, 13vw, 142px);
+  text-align: left;
 }
 
 .eyebrow {
@@ -22,66 +40,74 @@
   align-items: center;
   min-height: 24px;
   padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 68%, transparent);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
   color: var(--accent);
   font-size: var(--type-size-micro);
   line-height: var(--line-height-tight);
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .title {
-  max-width: 760px;
+  max-width: 620px;
   margin: 0;
-  color: var(--type-color-page-title);
-  font-size: clamp(34px, 5vw, 56px);
-  line-height: 1.02;
+  color: #fff;
+  font-size: clamp(40px, 6vw, 72px);
+  line-height: 0.98;
   font-weight: var(--type-weight-app-screen-title);
   letter-spacing: var(--tracking-tight);
 }
 
 .description {
-  max-width: 620px;
+  max-width: 560px;
   margin: 0;
-  color: var(--type-color-page-description);
-  font-size: clamp(15px, 1.45vw, 17px);
-  line-height: 1.65;
+  color: color-mix(in srgb, #fff 82%, transparent);
+  font-size: clamp(15px, 1.5vw, 18px);
+  line-height: 1.58;
   font-weight: var(--type-weight-body);
 }
 
 .formCard {
-  width: min(100%, 760px);
+  width: min(100% - clamp(28px, 8vw, 96px), 860px);
   min-width: 0;
-  display: grid;
-  gap: clamp(22px, 3vw, 30px);
-  padding: clamp(24px, 4.4vw, 44px);
-  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
-  border-radius: clamp(24px, 4vw, 34px);
+  margin-top: clamp(-86px, -7vw, -58px);
+  border: 1px solid color-mix(in srgb, var(--divider) 80%, transparent);
+  border-radius: clamp(26px, 3vw, 34px);
   background: var(--main-background);
   box-shadow: var(--shadow-md);
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+.formInner {
+  display: grid;
+  gap: clamp(20px, 3vw, 28px);
+  padding: clamp(26px, 5vw, 52px);
 }
 
 .formHeader {
   min-width: 0;
   display: grid;
-  justify-items: center;
+  justify-items: start;
   gap: 8px;
-  text-align: center;
+  text-align: left;
 }
 
 .formHeader h2 {
   margin: 0;
   color: var(--type-color-card-title);
-  font-size: clamp(26px, 3vw, 34px);
-  line-height: 1.08;
+  font-size: clamp(24px, 2.4vw, 31px);
+  line-height: 1.1;
   font-weight: 700;
   letter-spacing: var(--tracking-tight);
 }
 
 .formHeader p {
-  max-width: 540px;
+  max-width: 560px;
   margin: 0;
   color: var(--type-color-card-body);
   font-size: var(--type-size-body);
@@ -91,9 +117,9 @@
 .socialSection {
   min-width: 0;
   display: grid;
-  justify-items: center;
-  gap: 14px;
-  padding-top: clamp(18px, 3vw, 26px);
+  justify-items: start;
+  gap: 16px;
+  padding-top: clamp(20px, 3vw, 28px);
   border-top: 1px solid color-mix(in srgb, var(--divider) 76%, transparent);
 }
 
@@ -109,37 +135,78 @@
 .socialList {
   min-width: 0;
   display: flex;
-  justify-content: center;
-  gap: 10px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 18px;
   flex-wrap: wrap;
 }
 
-.socialPill {
+.socialIconLink {
+  width: 28px;
+  height: 28px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 34px;
-  padding: 0 12px;
-  border: 1px solid color-mix(in srgb, var(--divider) 78%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--system-background) 58%, transparent);
-  color: var(--type-color-card-body);
-  font-size: var(--type-size-helper);
-  line-height: var(--line-height-tight);
-  font-weight: 650;
+  border-radius: 9px;
+  color: currentColor;
+  text-decoration: none;
+  transition: transform 160ms ease, opacity 160ms ease;
 }
 
-@media (max-width: 640px) {
+.socialIconLink:hover,
+.socialIconLink:focus-visible {
+  transform: translateY(-1px);
+  opacity: 0.86;
+  outline: none;
+}
+
+.instagram {
+  color: #e4405f;
+}
+
+.facebook {
+  color: #1877f2;
+}
+
+.tiktok {
+  color: #25f4ee;
+}
+
+.youtube {
+  color: #ff0000;
+}
+
+@media (max-width: 760px) {
   .shell {
-    gap: 22px;
+    width: 100%;
+    padding-bottom: 18px;
+  }
+
+  .hero {
+    min-height: 360px;
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .heroInner {
+    padding: 54px 22px 122px;
   }
 
   .title {
-    font-size: clamp(32px, 12vw, 42px);
+    font-size: clamp(38px, 12vw, 50px);
+  }
+
+  .description {
+    font-size: 16px;
   }
 
   .formCard {
-    padding: 22px;
-    border-radius: 24px;
+    width: calc(100% - 28px);
+    margin-top: -80px;
+    border-radius: 28px;
+  }
+
+  .formInner {
+    padding: 24px;
   }
 }

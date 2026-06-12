@@ -337,3 +337,38 @@ The Contact/Feedback information side panel and public support email disclosure 
 Turnstile is no longer rendered on page load. The widget is created only when the user submits a valid form, then executed with deferred execution. This keeps the page visually clean and prevents early verification while preserving server-side Siteverify enforcement.
 
 Form-level errors should remain compact helper text in the accent error color. Successful Contact/Feedback submission should use the global toast layer instead of a large inline success card.
+
+## 2026-06-12 Contact/Feedback hero polish and attachment simplification
+
+Contact and Feedback now share the same support form structure with route-specific hero copy and route-specific self-hosted hero backgrounds:
+
+```text
+public/brand/fitmacros-contact-hero.webp
+public/brand/fitmacros-feedback-hero.webp
+```
+
+The hero imagery is derived from actual fitmacros app screenshots and is optimized as WebP so the page feels connected to the authenticated product design instead of a generic contact template.
+
+Approved route copy:
+
+```text
+Contact
+Let’s connect
+For billing, account, partnership, press, or company questions.
+
+Feedback
+Help improve fitmacros
+Tell us what felt unclear, broken, or worth improving.
+```
+
+The Contact/Feedback attachment policy is intentionally basic now:
+
+```text
+PDF
+JPG / JPEG
+PNG
+```
+
+Frontend and Firebase Functions validation must stay matched. Do not re-enable WEBP, TXT, DOCX, ZIP, CSV, JSON, LOG, or markdown attachments unless the product explicitly expands support intake requirements.
+
+Turnstile should remain invisible to the user and must not feel like a separate submit step. The frontend may silently prepare a token once required fields are valid, but backend Siteverify remains mandatory.

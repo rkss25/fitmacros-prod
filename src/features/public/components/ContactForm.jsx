@@ -27,7 +27,6 @@ export default function ContactForm() {
   const [values, setValues] = useState(initialState);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
-  const [checkingBot, setCheckingBot] = useState(false);
   const [error, setError] = useState('');
   const [attachments, setAttachments] = useState([]);
   const [attachmentError, setAttachmentError] = useState('');
@@ -43,6 +42,31 @@ export default function ContactForm() {
       email: signedInEmail,
     }));
   }, [isLoggedIn, signedInEmail, signedInName]);
+
+  const canPrepareTurnstile = Boolean(
+    turnstileConfigured &&
+    String(isLoggedIn ? signedInName : values.name || '').trim() &&
+    String(isLoggedIn ? signedInEmail : values.email || '').trim() &&
+    String(values.topic || '').trim() &&
+    String(values.message || '').trim()
+  );
+
+  useEffect(() => {
+    if (!canPrepareTurnstile || turnstileToken || submitting) return undefined;
+    let cancelled = false;
+
+    botProtectionRef.current?.execute()
+      .then((token) => {
+        if (!cancelled && token) setTurnstileToken(token);
+      })
+      .catch(() => {
+        if (!cancelled) setTurnstileToken('');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [canPrepareTurnstile, submitting, turnstileToken]);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -73,24 +97,21 @@ export default function ContactForm() {
       return;
     }
 
-    let resolvedTurnstileToken = '';
-    if (turnstileConfigured) {
+    let resolvedTurnstileToken = turnstileToken;
+    if (turnstileConfigured && !resolvedTurnstileToken) {
       try {
-        setCheckingBot(true);
         resolvedTurnstileToken = await botProtectionRef.current?.execute();
       } catch (botIssue) {
         setSubmitting(false);
-        setCheckingBot(false);
         setTurnstileToken('');
-        setError(String(botIssue?.message || 'Bot protection could not be completed. Please try again.'));
+        setError(String(botIssue?.message || 'We could not submit securely. Please try again.'));
         return;
       }
-      setCheckingBot(false);
 
       if (!resolvedTurnstileToken) {
         setSubmitting(false);
         setTurnstileToken('');
-        setError('Bot protection could not be completed. Please try again.');
+        setError('We could not submit securely. Please try again.');
         return;
       }
     }
@@ -113,11 +134,12 @@ export default function ContactForm() {
 
   return (
     <PublicPageFormShell
-      eyebrow="Contact us"
-      title="How can we help?"
-      description="For billing, account, business, and company questions. Keep it clear and attach a screenshot when it helps."
+      eyebrow="Contact"
+      title="Let’s connect"
+      description="For billing, account, partnership, press, or company questions."
       formTitle="Send us a message"
-      formDescription="We’ll send a confirmation to the email on this form."
+      formDescription="Keep it clear and include a screenshot when it helps."
+      heroImage="/brand/fitmacros-contact-hero.webp"
     >
       <PublicSupportSubmissionForm
         values={values}
@@ -138,7 +160,6 @@ export default function ContactForm() {
         onTurnstileTokenChange={setTurnstileToken}
         turnstileResetSignal={turnstileResetSignal}
         submitError={error}
-        isTurnstileChecking={checkingBot && !turnstileToken}
         isIdentityLocked={isLoggedIn}
       />
     </PublicPageFormShell>

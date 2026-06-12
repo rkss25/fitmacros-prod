@@ -2,24 +2,20 @@ export const MAX_PUBLIC_SUBMISSION_ATTACHMENTS = 3;
 export const MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES = 5 * 1024 * 1024;
 export const MAX_PUBLIC_SUBMISSION_TOTAL_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
-export const PUBLIC_SUBMISSION_ATTACHMENT_ACCEPT = '.jpg,.jpeg,.png,.webp,.pdf,.txt,image/jpeg,image/png,image/webp,application/pdf,text/plain';
-export const PUBLIC_SUBMISSION_ATTACHMENT_ALLOWED_LABEL = 'PNG, JPG, WEBP, PDF, or TXT';
+export const PUBLIC_SUBMISSION_ATTACHMENT_ACCEPT = '.jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf';
+export const PUBLIC_SUBMISSION_ATTACHMENT_ALLOWED_LABEL = 'PDF, JPG, or PNG';
 
 const allowedExtensions = new Set([
   '.jpg',
   '.jpeg',
   '.png',
-  '.webp',
   '.pdf',
-  '.txt',
 ]);
 
 const allowedMimeTypes = new Set([
   'image/jpeg',
   'image/png',
-  'image/webp',
   'application/pdf',
-  'text/plain',
 ]);
 
 function getFilenameExtension(filename = '') {
@@ -76,7 +72,7 @@ function unsupportedTypeMessage(filename = 'This file') {
 }
 
 export function getPublicSubmissionAttachmentHelpText() {
-  return `Supported: ${PUBLIC_SUBMISSION_ATTACHMENT_ALLOWED_LABEL} • Up to ${MAX_PUBLIC_SUBMISSION_ATTACHMENTS} files • ${formatFileSize(MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES)} each • ${formatFileSize(MAX_PUBLIC_SUBMISSION_TOTAL_ATTACHMENT_BYTES)} total`;
+  return `${PUBLIC_SUBMISSION_ATTACHMENT_ALLOWED_LABEL} • Max ${formatFileSize(MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES)} each • Up to ${MAX_PUBLIC_SUBMISSION_ATTACHMENTS} files`;
 }
 
 export function buildPublicSubmissionAttachmentDrafts({

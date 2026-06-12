@@ -4475,3 +4475,23 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Contact/Feedback public form components, shared public form styles, route exposure, targeted tests, docs, and changelog only.
 - No Paddle entitlement logic, Resend delivery behavior, Firebase rules, simulator math, food logging, onboarding, dashboard, meals, insights, ads, or analytics were modified.
+
+## PUBLIC-07 — Contact/Feedback hero polish and attachment simplification
+**Date:** 2026-06-12
+**Type:** public/authenticated support form refinement
+
+### Changed
+- Updated Contact and Feedback to keep the same shared form structure while using route-specific hero copy and self-hosted hero backgrounds.
+- Added optimized hero background assets under `public/brand/fitmacros-contact-hero.webp` and `public/brand/fitmacros-feedback-hero.webp`, generated from actual fitmacros app screenshots so the page stays closer to the product design language.
+- Changed Contact copy to `Let’s connect` with the shorter billing/account/company description approved in-session.
+- Changed Feedback copy to `Help improve fitmacros` with the approved concise feedback description.
+- Kept form content left-aligned and tightened the form heading scale.
+- Reworked the attachment area to keep the upload icon, upload instruction, file type copy, and size details inside the dashed upload box.
+- Reduced allowed Contact/Feedback attachment types to basic support files only: PDF, JPG/JPEG, and PNG.
+- Matched frontend and Firebase Functions attachment validation to the same PDF/JPG/PNG-only policy.
+- Changed social links to colored Instagram, Facebook, TikTok, and YouTube icon links pointing to the default fitmacros site until final social URLs exist.
+- Updated invisible Turnstile timing so it silently prepares after required fields are valid and submit no longer exposes a separate `Checking…` button state.
+
+### Scope
+- Contact/Feedback shared UI, hero assets, attachment validation, Turnstile timing, targeted tests, docs, and changelog only.
+- No Paddle entitlement logic, Resend email delivery behavior, Firebase rules, simulator math, food logging, onboarding, dashboard, meals, insights, ads, or analytics were modified.

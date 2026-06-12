@@ -51,7 +51,7 @@ describe('PublicFormField', () => {
 
   it('prepares attachment drafts used by contact and feedback forms', async () => {
     const onAttachmentsChange = vi.fn();
-    const file = new File(['demo'], 'demo.txt', { type: 'text/plain' });
+    const file = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xdb])], 'demo.jpg', { type: 'image/jpeg' });
 
     render(
       <PublicFormField
@@ -71,9 +71,9 @@ describe('PublicFormField', () => {
 
     await waitFor(() => {
       expect(onAttachmentsChange).toHaveBeenCalledWith([expect.objectContaining({
-        name: 'demo.txt',
-        filename: 'demo.txt',
-        type: 'text/plain',
+        name: 'demo.jpg',
+        filename: 'demo.jpg',
+        type: 'image/jpeg',
         contentBase64: expect.any(String),
       })]);
     });

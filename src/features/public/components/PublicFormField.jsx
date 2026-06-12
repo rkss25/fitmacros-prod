@@ -1,3 +1,4 @@
+import { UploadCloud } from 'lucide-react';
 import { FileEntryControl, SelectEntryControl, TextareaEntryControl, TextEntryControl } from '../../../components/ui/SharedFormControls';
 import { preparePublicSubmissionAttachmentDrafts } from '../lib/publicSubmissionAttachments';
 
@@ -148,7 +149,11 @@ export default function PublicFormField({
       {shouldRenderAttachments ? (
         <div className="fm-public-form-field__attachments">
           <label className="fm-public-form-field__attachment-button">
-            {attachmentLabel}
+            <UploadCloud className="fm-public-form-field__attachment-icon" size={28} strokeWidth={2} aria-hidden="true" />
+            <span className="fm-public-form-field__attachment-copy">
+              <strong>{attachmentLabel}</strong>
+              {attachmentHelp ? <span>{attachmentHelp}</span> : null}
+            </span>
             <FileEntryControl
               className="fm-public-form-field__file-input"
               multiple={maxFiles !== 1}
@@ -158,8 +163,6 @@ export default function PublicFormField({
               ariaLabel={attachmentLabel}
             />
           </label>
-
-          {attachmentHelp ? <span className="fm-public-form-field__attachment-help">{attachmentHelp}</span> : null}
 
           {attachments.length > 0 ? (
             <div className="fm-public-form-field__attachment-list">

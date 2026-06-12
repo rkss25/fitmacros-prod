@@ -9,13 +9,13 @@ import {
 
 describe('publicSubmissionAttachments', () => {
   it('accepts supported attachments within configured limits', () => {
-    const file = new File(['hello'], 'note.txt', { type: 'text/plain' });
+    const file = new File([new Uint8Array([0xff, 0xd8, 0xff, 0x00])], 'note.jpg', { type: 'image/jpeg' });
 
     const result = buildPublicSubmissionAttachmentDrafts({ files: [file] });
 
     expect(result.error).toBe('');
     expect(result.attachments).toHaveLength(1);
-    expect(result.attachments[0].name).toBe('note.txt');
+    expect(result.attachments[0].name).toBe('note.jpg');
     expect(getPublicSubmissionAttachmentHelpText()).toContain(String(MAX_PUBLIC_SUBMISSION_ATTACHMENTS));
   });
 
@@ -29,7 +29,7 @@ describe('publicSubmissionAttachments', () => {
   });
 
   it('rejects files over the per-file size limit', () => {
-    const file = new File([new Uint8Array(MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES + 1)], 'big.txt', { type: 'text/plain' });
+    const file = new File([new Uint8Array(MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES + 1)], 'big.pdf', { type: 'application/pdf' });
 
     const result = buildPublicSubmissionAttachmentDrafts({ files: [file] });
 
@@ -79,18 +79,18 @@ describe('publicSubmissionAttachments', () => {
   });
 
   it('serializes legacy file-backed attachments into base64 submission payloads', async () => {
-    const file = new File(['hello world'], 'debug.txt', { type: 'text/plain' });
+    const file = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xdb])], 'photo.jpg', { type: 'image/jpeg' });
     const draft = buildPublicSubmissionAttachmentDrafts({ files: [file] }).attachments;
 
     const payload = await serializePublicSubmissionAttachments(draft);
 
     expect(payload).toEqual([
       expect.objectContaining({
-        filename: 'debug.txt',
-        contentType: 'text/plain',
-        size: 11,
+        filename: 'photo.jpg',
+        contentType: 'image/jpeg',
+        size: 4,
       }),
     ]);
-    expect(payload[0].contentBase64).toBe('aGVsbG8gd29ybGQ=');
+    expect(payload[0].contentBase64).toBe('/9j/2w==');
   });
 });

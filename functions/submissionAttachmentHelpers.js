@@ -9,17 +9,13 @@ const allowedExtensions = new Set([
   '.jpg',
   '.jpeg',
   '.png',
-  '.webp',
   '.pdf',
-  '.txt',
 ]);
 
 const allowedMimeTypes = new Set([
   'image/jpeg',
   'image/png',
-  'image/webp',
   'application/pdf',
-  'text/plain',
 ]);
 
 function sanitizeAttachmentFilename(filename = '') {
@@ -84,33 +80,10 @@ function hasMagicPrefix(buffer, bytes = []) {
   return bytes.every((byte, index) => buffer[index] === byte);
 }
 
-function isLikelyPlainText(buffer) {
-  if (!Buffer.isBuffer(buffer)) {
-    return false;
-  }
-
-  if (buffer.includes(0)) {
-    return false;
-  }
-
-  const text = buffer.toString('utf8');
-  const roundTrip = Buffer.from(text, 'utf8');
-
-  if (!roundTrip.equals(buffer)) {
-    return false;
-  }
-
-  return Array.from(buffer).every((byte) => {
-    if (byte === 9 || byte === 10 || byte === 13) return true;
-    return byte >= 32;
-  });
-}
 
 function validateAttachmentSignature({ filename = '', contentType = '', buffer } = {}) {
   const extension = getFilenameExtension(filename);
   const type = String(contentType || '').trim().toLowerCase();
-  const expected = type || extension;
-
   if (type === 'image/png' || extension === '.png') {
     return hasMagicPrefix(buffer, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   }
@@ -119,21 +92,11 @@ function validateAttachmentSignature({ filename = '', contentType = '', buffer }
     return hasMagicPrefix(buffer, [0xff, 0xd8, 0xff]);
   }
 
-  if (type === 'image/webp' || extension === '.webp') {
-    return buffer.length >= 12 &&
-      buffer.slice(0, 4).toString('ascii') === 'RIFF' &&
-      buffer.slice(8, 12).toString('ascii') === 'WEBP';
-  }
-
   if (type === 'application/pdf' || extension === '.pdf') {
     return buffer.slice(0, 5).toString('ascii') === '%PDF-';
   }
 
-  if (type === 'text/plain' || extension === '.txt') {
-    return isLikelyPlainText(buffer);
-  }
-
-  return Boolean(expected);
+  return false;
 }
 
 function normalizeSubmittedAttachments(rawAttachments = []) {
@@ -163,7 +126,7 @@ function normalizeSubmittedAttachments(rawAttachments = []) {
     }
 
     if (!isAllowedAttachmentType({ filename, contentType })) {
-      return { error: `${filename} is not supported. Please attach PNG, JPG, WEBP, PDF, or TXT files only.` };
+      return { error: `${filename} is not supported. Please attach PDF, JPG, or PNG files only.` };
     }
 
     const buffer = decodeBase64Attachment(contentBase64);

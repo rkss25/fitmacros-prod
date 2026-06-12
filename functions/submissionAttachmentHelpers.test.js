@@ -10,27 +10,28 @@ const {
 
 test('sanitizeAttachmentFilename strips path traversal and unsupported characters', () => {
   assert.equal(
-    sanitizeAttachmentFilename('../support/debug?.txt'),
-    'debug_.txt'
+    sanitizeAttachmentFilename('../support/report?.pdf'),
+    'report_.pdf'
   );
 });
 
 test('normalizeSubmittedAttachments accepts supported base64 attachments', () => {
+  const pdfBytes = Buffer.from('%PDF- demo');
   const result = normalizeSubmittedAttachments([
     {
-      filename: 'debug.txt',
-      contentType: 'text/plain',
-      size: 11,
-      contentBase64: 'aGVsbG8gd29ybGQ=',
+      filename: 'report.pdf',
+      contentType: 'application/pdf',
+      size: pdfBytes.length,
+      contentBase64: pdfBytes.toString('base64'),
     },
   ]);
 
   assert.deepEqual(result, {
     value: [
       {
-        filename: 'debug.txt',
-        content: 'aGVsbG8gd29ybGQ=',
-        size: 11,
+        filename: 'report.pdf',
+        content: pdfBytes.toString('base64'),
+        size: pdfBytes.length,
       },
     ],
   });
@@ -74,28 +75,28 @@ test('normalizeSubmittedAttachments rejects unsupported file types', () => {
     },
   ]);
 
-  assert.equal(result.error, 'payload.exe is not supported. Please attach PNG, JPG, WEBP, PDF, or TXT files only.');
+  assert.equal(result.error, 'payload.exe is not supported. Please attach PDF, JPG, or PNG files only.');
 });
 
 test('normalizeSubmittedAttachments rejects forged size declarations', () => {
   const result = normalizeSubmittedAttachments([
     {
-      filename: 'debug.txt',
-      contentType: 'text/plain',
-      size: 10,
-      contentBase64: 'aGVsbG8gd29ybGQ=',
+      filename: 'report.pdf',
+      contentType: 'application/pdf',
+      size: 9,
+      contentBase64: Buffer.from('%PDF- demo').toString('base64'),
     },
   ]);
 
-  assert.equal(result.error, 'debug.txt could not be verified.');
+  assert.equal(result.error, 'report.pdf could not be verified.');
 });
 
 test('normalizeSubmittedAttachments rejects too many attachments', () => {
   const attachments = Array.from({ length: MAX_PUBLIC_SUBMISSION_ATTACHMENTS + 1 }, (_, index) => ({
-    filename: `debug-${index}.txt`,
-    contentType: 'text/plain',
-    size: 1,
-    contentBase64: 'YQ==',
+    filename: `report-${index}.pdf`,
+    contentType: 'application/pdf',
+    size: 5,
+    contentBase64: Buffer.from('%PDF-').toString('base64'),
   }));
 
   const result = normalizeSubmittedAttachments(attachments);
@@ -105,11 +106,11 @@ test('normalizeSubmittedAttachments rejects too many attachments', () => {
 
 test('buildAttachmentSummaryLines describes attached filenames', () => {
   assert.deepEqual(buildAttachmentSummaryLines([
-    { filename: 'debug.txt', size: 11 },
+    { filename: 'report.pdf', size: 11 },
     { filename: 'report.pdf', size: 21 },
   ]), [
     'Attachments (2):',
-    '- debug.txt (11 bytes)',
+    '- report.pdf (11 bytes)',
     '- report.pdf (21 bytes)',
   ]);
 });

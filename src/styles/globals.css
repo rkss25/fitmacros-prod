@@ -674,14 +674,11 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .fm-public-form-field__control--locked,
-.fm-public-form-field__control--locked:read-only,
-.fm-public-form-field__control--locked:focus,
-.fm-public-form-field__control--locked:focus-visible {
+.fm-public-form-field__control--locked:read-only {
   cursor: default;
   background: var(--main-background);
   color: var(--type-color-control);
   -webkit-text-fill-color: var(--type-color-control);
-  border-color: color-mix(in srgb, var(--divider) 78%, transparent);
   opacity: 1;
   box-shadow: none;
 }
@@ -697,7 +694,7 @@ input[type='number']::-webkit-inner-spin-button {
   max-width: 100%;
   min-height: 148px;
   height: auto;
-  padding: 14px;
+  padding: 16px;
   line-height: var(--line-height-body);
   resize: vertical;
 }
@@ -734,21 +731,44 @@ input[type='number']::-webkit-inner-spin-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;
-  border: 1px dashed color-mix(in srgb, var(--divider) 84%, transparent);
+  gap: 14px;
+  padding: 20px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 42%, var(--divider));
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--main-background) 84%, var(--system-background));
+  background: color-mix(in srgb, var(--main-background) 88%, var(--system-background));
   color: var(--type-color-card-body);
-  font-size: var(--type-size-app-button-compact);
-  line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-app-button);
   cursor: pointer;
-  text-align: center;
+  text-align: left;
 }
 
-.fm-public-form-field__attachment-button:hover {
-  border-color: color-mix(in srgb, var(--accent) 42%, var(--divider));
-  background: color-mix(in srgb, var(--accent) 7%, var(--main-background));
+.fm-public-form-field__attachment-button:hover,
+.fm-public-form-field__attachment-button:focus-within {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--main-background));
+}
+
+.fm-public-form-field__attachment-icon {
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+.fm-public-form-field__attachment-copy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.fm-public-form-field__attachment-copy strong {
+  color: var(--type-color-card-title);
+  font-size: var(--type-size-app-card-title);
+  line-height: var(--line-height-tight);
+  font-weight: 700;
+}
+
+.fm-public-form-field__attachment-copy span {
+  color: var(--type-color-helper);
+  font-size: var(--type-size-helper);
+  line-height: var(--line-height-body);
 }
 
 .fm-public-form-field__file-input {

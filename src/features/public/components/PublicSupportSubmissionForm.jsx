@@ -29,7 +29,6 @@ export default function PublicSupportSubmissionForm({
   onTurnstileTokenChange,
   turnstileResetSignal,
   submitError = '',
-  isTurnstileChecking = false,
   isIdentityLocked = false,
 }) {
   return (
@@ -102,7 +101,7 @@ export default function PublicSupportSubmissionForm({
         attachmentHelp={getPublicSubmissionAttachmentHelpText()}
         accept={PUBLIC_SUBMISSION_ATTACHMENT_ACCEPT}
         disabled={submitting}
-        attachmentLabel="Click to upload"
+        attachmentLabel="Click to upload or drag and drop"
       />
 
       <PublicBotProtection
@@ -115,7 +114,7 @@ export default function PublicSupportSubmissionForm({
       <PublicFormSubmitState error={submitError} />
 
       <div className={styles.actionRow}>
-        <Button type="submit" disabled={submitting}>{isTurnstileChecking ? 'Checking…' : submitting ? 'Sending…' : submitLabel}</Button>
+        <Button type="submit" disabled={submitting}>{submitting ? 'Sending…' : submitLabel}</Button>
       </div>
     </form>
   );

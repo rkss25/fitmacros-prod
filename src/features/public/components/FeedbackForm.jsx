@@ -29,7 +29,6 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
   const [values, setValues] = useState(initialState);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
-  const [checkingBot, setCheckingBot] = useState(false);
   const [error, setError] = useState('');
   const [attachments, setAttachments] = useState([]);
   const [attachmentError, setAttachmentError] = useState('');
@@ -45,6 +44,31 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
       email: signedInEmail,
     }));
   }, [signedInEmail, signedInName, user]);
+
+  const canPrepareTurnstile = Boolean(
+    turnstileConfigured &&
+    signedInName &&
+    signedInEmail &&
+    String(values.feedbackType || '').trim() &&
+    String(values.message || '').trim()
+  );
+
+  useEffect(() => {
+    if (!canPrepareTurnstile || turnstileToken || submitting) return undefined;
+    let cancelled = false;
+
+    botProtectionRef.current?.execute()
+      .then((token) => {
+        if (!cancelled && token) setTurnstileToken(token);
+      })
+      .catch(() => {
+        if (!cancelled) setTurnstileToken('');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [canPrepareTurnstile, submitting, turnstileToken]);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -75,24 +99,21 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
       return;
     }
 
-    let resolvedTurnstileToken = '';
-    if (turnstileConfigured) {
+    let resolvedTurnstileToken = turnstileToken;
+    if (turnstileConfigured && !resolvedTurnstileToken) {
       try {
-        setCheckingBot(true);
         resolvedTurnstileToken = await botProtectionRef.current?.execute();
       } catch (botIssue) {
         setSubmitting(false);
-        setCheckingBot(false);
         setTurnstileToken('');
-        setError(String(botIssue?.message || 'Bot protection could not be completed. Please try again.'));
+        setError(String(botIssue?.message || 'We could not submit securely. Please try again.'));
         return;
       }
-      setCheckingBot(false);
 
       if (!resolvedTurnstileToken) {
         setSubmitting(false);
         setTurnstileToken('');
-        setError('Bot protection could not be completed. Please try again.');
+        setError('We could not submit securely. Please try again.');
         return;
       }
     }
@@ -137,9 +158,10 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
     <PublicPageFormShell
       eyebrow="Feedback"
       title="Help improve fitmacros"
-      description="Share bugs, UX friction, and product ideas from your signed-in account. Screenshots help when something is visual."
-      formTitle="Send feedback"
-      formDescription="Tell us what happened, what you expected, and where you saw it."
+      description="Tell us what felt unclear, broken, or worth improving."
+      formTitle="Share your feedback"
+      formDescription="Spot something confusing, broken, or worth improving? Send it here."
+      heroImage="/brand/fitmacros-feedback-hero.webp"
     >
       <PublicSupportSubmissionForm
         values={values}
@@ -160,7 +182,6 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
         onTurnstileTokenChange={setTurnstileToken}
         turnstileResetSignal={turnstileResetSignal}
         submitError={error}
-        isTurnstileChecking={checkingBot && !turnstileToken}
         isIdentityLocked
       />
     </PublicPageFormShell>
