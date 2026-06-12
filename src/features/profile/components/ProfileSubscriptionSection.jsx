@@ -128,7 +128,7 @@ function buildSubscriptionFields({
   return [
     {
       key: 'plan',
-      label: 'Current plan',
+      label: 'Current Plan',
       value: formatPlanLabel(planSummary),
     },
     {
@@ -139,7 +139,7 @@ function buildSubscriptionFields({
     },
     {
       key: 'billing',
-      label: 'Billing cycle',
+      label: 'Billing Cycle',
       value: formatBillingInterval(planSummary),
       muted: !isPremium,
     },
@@ -151,13 +151,13 @@ function buildSubscriptionFields({
     },
     {
       key: 'synced',
-      label: 'Paddle sync',
-      value: isPremium ? formatDate(planSummary?.lastSyncedAt) : 'Not connected',
+      label: 'Updated On',
+      value: isPremium ? formatDate(planSummary?.lastSyncedAt) : 'Not Connected',
       muted: !isPremium || !planSummary?.lastSyncedAt,
     },
     {
       key: 'manage',
-      label: 'Manage subscription',
+      label: 'Manage Subscription',
       value: isPremium ? (
         <button
           type="button"
@@ -165,7 +165,7 @@ function buildSubscriptionFields({
           onClick={onManageSubscription}
           disabled={busy || billingLoading}
         >
-          Open Paddle portal
+          Open Subscription Settings
         </button>
       ) : (
         <button
@@ -174,7 +174,7 @@ function buildSubscriptionFields({
           onClick={onGoPremium}
           disabled={billingLoading}
         >
-          View plans
+          View Plans
         </button>
       ),
     },
@@ -249,9 +249,9 @@ export default function ProfileSubscriptionSection() {
   return (
     <LogSectionCard
       icon={isPremium ? appIcons.premium.crown : appIcons.premium.free}
-      iconColor={isPremium ? 'var(--premium)' : 'var(--accent)'}
+      iconColor="var(--accent)"
       title="Subscription"
-      metaText={isPremium ? 'Billing and access details synced from Paddle.' : 'Upgrade when you want premium planning tools.'}
+      metaText={isPremium ? 'Billing and access details for your premium plan.' : 'Upgrade when you want premium planning tools.'}
       expanded={expanded}
       onToggle={() => setExpanded((current) => !current)}
       className={styles.section}

@@ -5,8 +5,19 @@ import { readWithFirebaseSession } from './operationRunner';
 import { FIREBASE_READ_PRIORITY, FIREBASE_STALE_DATA_POLICY } from './readPolicy';
 import { unwrapFirebaseReadResult } from './operationResultHelpers';
 
-const DEFAULT_ENTITLEMENT_POLL_INTERVAL_MS = 5 * 60 * 1000;
 const RECOVERY_ENTITLEMENT_POLL_DELAY_MS = 30 * 1000;
+
+function resolveContinuousPollIntervalMs(options = {}) {
+  if (options.pollIntervalMs === false || options.pollIntervalMs === null) {
+    return 0;
+  }
+
+  const pollIntervalMs = Number(options.pollIntervalMs);
+
+  return Number.isFinite(pollIntervalMs) && pollIntervalMs > 0
+    ? Math.max(pollIntervalMs, 10_000)
+    : 0;
+}
 
 function normalizeEntitlementSnapshot(snapshot) {
   if (!snapshot.exists()) {
@@ -74,10 +85,7 @@ export function observePremiumEntitlement(uid, onValue, onError, options = {}) {
   let stopped = false;
   let timeoutId = null;
   let activeRequestId = 0;
-  const pollIntervalMs = Math.max(
-    Number(options.pollIntervalMs) || DEFAULT_ENTITLEMENT_POLL_INTERVAL_MS,
-    10_000
-  );
+  const pollIntervalMs = resolveContinuousPollIntervalMs(options);
   const recoveryDelayMs = Math.max(
     Number(options.recoveryDelayMs) || RECOVERY_ENTITLEMENT_POLL_DELAY_MS,
     5_000
@@ -132,7 +140,9 @@ export function observePremiumEntitlement(uid, onValue, onError, options = {}) {
         onValue(entitlement);
       }
 
-      schedulePoll(pollIntervalMs);
+      if (pollIntervalMs > 0) {
+        schedulePoll(pollIntervalMs);
+      }
     } catch (error) {
       if (stopped || requestId !== activeRequestId) {
         return;

@@ -166,6 +166,7 @@ export function getFeatureAccessState(subscription, featureKey) {
     trialEndsAt: normalizedSubscription.trialEndsAt,
     startedAt: normalizedSubscription.startedAt,
     cancelAtPeriodEnd: normalizedSubscription.cancelAtPeriodEnd,
+    lastSyncedAt: normalizedSubscription.lastSyncedAt,
     paddleSubscriptionId: normalizedSubscription.paddleSubscriptionId,
     paddleCustomerId: normalizedSubscription.paddleCustomerId,
   };
@@ -229,6 +230,7 @@ export function getPlanPresentation(subscription = {}) {
     trialEndsAt: normalizedSubscription.trialEndsAt,
     startedAt: normalizedSubscription.startedAt,
     cancelAtPeriodEnd: normalizedSubscription.cancelAtPeriodEnd,
+    lastSyncedAt: normalizedSubscription.lastSyncedAt,
     paddleSubscriptionId: normalizedSubscription.paddleSubscriptionId,
     paddleCustomerId: normalizedSubscription.paddleCustomerId,
   };

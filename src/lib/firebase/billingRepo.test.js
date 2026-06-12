@@ -99,4 +99,67 @@ describe('billingRepo', () => {
     unsubscribe();
     vi.clearAllTimers();
   });
+
+  it('does not keep polling entitlement after a successful default read', async () => {
+    vi.useFakeTimers();
+    const onValue = vi.fn();
+    const onError = vi.fn();
+
+    getDoc.mockResolvedValue({
+      exists: () => true,
+      data: () => ({ active: true, plan: 'premium', status: 'active', provider: 'paddle' }),
+    });
+
+    const { observePremiumEntitlement } = await import('./billingRepo');
+    const unsubscribe = observePremiumEntitlement('user_123', onValue, onError);
+
+    await vi.advanceTimersByTimeAsync(0);
+    await Promise.resolve();
+
+    expect(onError).not.toHaveBeenCalled();
+    expect(onValue).toHaveBeenCalledTimes(1);
+    expect(getDoc).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
+    await Promise.resolve();
+
+    expect(onValue).toHaveBeenCalledTimes(1);
+    expect(getDoc).toHaveBeenCalledTimes(1);
+
+    unsubscribe();
+    vi.clearAllTimers();
+  });
+
+  it('keeps optional polling available when an interval is explicitly provided', async () => {
+    vi.useFakeTimers();
+    const onValue = vi.fn();
+    const onError = vi.fn();
+
+    getDoc.mockResolvedValue({
+      exists: () => true,
+      data: () => ({ active: true, plan: 'premium', status: 'active', provider: 'paddle' }),
+    });
+
+    const { observePremiumEntitlement } = await import('./billingRepo');
+    const unsubscribe = observePremiumEntitlement('user_123', onValue, onError, {
+      pollIntervalMs: 10_000,
+    });
+
+    await vi.advanceTimersByTimeAsync(0);
+    await Promise.resolve();
+
+    expect(onError).not.toHaveBeenCalled();
+    expect(onValue).toHaveBeenCalledTimes(1);
+    expect(getDoc).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(10_000);
+    await Promise.resolve();
+
+    expect(onValue).toHaveBeenCalledTimes(2);
+    expect(getDoc).toHaveBeenCalledTimes(2);
+
+    unsubscribe();
+    vi.clearAllTimers();
+  });
+
 });

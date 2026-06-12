@@ -95,13 +95,15 @@ describe('subscription domain', () => {
   });
 
   it('returns a premium plan presentation for verified premium subscriptions', () => {
+    const syncedAt = '2026-06-04T10:00:00.000Z';
     const presentation = getPlanPresentation(
-      buildBackendSubscription({ active: true, provider: 'paddle' })
+      buildBackendSubscription({ active: true, provider: 'paddle', updatedAt: syncedAt })
     );
 
     expect(presentation.isPremium).toBe(true);
     expect(presentation.label).toBe('Premium active');
     expect(presentation.isVerified).toBe(true);
+    expect(presentation.lastSyncedAt).toBe(syncedAt);
   });
 
   it('separates premium presentation labels for trial and billing attention states', () => {

@@ -1,3 +1,17 @@
+## PROFILE-02 — Subscription polish and entitlement polling reduction
+**Date:** 2026-06-12
+**Type:** authenticated profile UI polish / billing read hardening
+
+### Changed
+- Updated Profile Subscription field labels to title case and replaced the user-facing `Paddle sync` label with `Updated On`.
+- Kept the Profile Subscription crown icon on the normal accent color instead of using the premium/gold treatment in this informational section.
+- Exposed `lastSyncedAt` through the subscription presentation selector so `Updated On` uses the stored entitlement update timestamp without adding a new sync call.
+- Changed the entitlement observer so the default signed-in billing flow performs the initial Firestore entitlement read and refreshes on recovery signals, but no longer schedules continuous 5-minute reads after successful snapshots. Explicit polling remains available only when a caller provides a poll interval.
+
+### Scope
+- Scoped to Profile subscription copy/styling, subscription presentation data, Firestore entitlement observer scheduling, and targeted tests.
+- No Paddle backend Functions, checkout flow, entitlement writes, Firebase rules, premium gates, auth/onboarding, food logging, simulator math, ads, analytics, PWA behavior, or public pages changed.
+
 ## PROFILE-01 — Profile subscription section revamp
 **Date:** 2026-06-12
 **Type:** authenticated profile UI refinement / Paddle billing presentation
