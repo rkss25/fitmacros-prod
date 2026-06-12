@@ -29,7 +29,6 @@ import {
 import styles from './MoreOverlay.module.css';
 
 const rowIconProps = { size: 15, strokeWidth: 2.1 };
-const premiumCrownIconProps = { size: 16, strokeWidth: 3 };
 const preferenceIconProps = { size: 16, strokeWidth: 2.15 };
 const ACCENT_DRAG_CLICK_THRESHOLD_PX = 24;
 
@@ -517,127 +516,134 @@ export default function MoreOverlay() {
             </span>
           </button>
 
-          <div className={styles.list}>
-            {showGoPremium ? (
-              <MenuRow
-                icon={<appIcons.more.premium {...premiumCrownIconProps} />}
-                label="Go Premium"
-                onClick={handleGoPremium}
-                premium
-              />
-            ) : null}
-            <MenuRow
-              icon={<appIcons.more.simulator {...rowIconProps} />}
-              label="Simulator"
-              locked={!hasSimulatorAccess}
-              onClick={handleSimulator}
-            />
+          {showGoPremium ? (
+            <button
+              type="button"
+              data-no-press="true"
+              className={[styles.profileCard, styles.premiumCard].filter(Boolean).join(' ')}
+              onClick={handleGoPremium}
+            >
+              <span className={styles.profileCopy}>
+                <span className={styles.profileName}>Go Premium</span>
+                <span className={styles.profileHint}>Unlock premium tools</span>
+              </span>
+            </button>
+          ) : null}
 
-            <MenuSection label="Explore">
+          <div className={styles.list}>
+            <MenuSection label="APP">
+              <MenuRow
+                icon={<appIcons.more.simulator {...rowIconProps} />}
+                label="Simulator"
+                locked={!hasSimulatorAccess}
+                onClick={handleSimulator}
+              />
+              <PreferenceMenuRow icon={<appIcons.more.theme {...rowIconProps} />} label="Theme">
+                {themeOptions.map((option) => {
+                  const Icon = option.icon;
+                  const selected = theme === option.key;
+
+                  return (
+                    <button
+                      key={option.key}
+                      type="button"
+                      className={styles.preferenceOption}
+                      data-selected={selected ? 'true' : 'false'}
+                      aria-pressed={selected}
+                      aria-label={`${option.label} theme`}
+                      title={`${option.label} theme`}
+                      onClick={() => setTheme(option.key)}
+                      data-no-press="true"
+                    >
+                      <Icon {...preferenceIconProps} aria-hidden="true" />
+                    </button>
+                  );
+                })}
+              </PreferenceMenuRow>
+              <div className={styles.preferenceMenuRow}>
+                <span className={styles.iconWrap} aria-hidden="true"><appIcons.more.accent {...rowIconProps} /></span>
+                <span className={styles.preferenceMenuLabel}>Accent</span>
+                <div className={styles.accentRailShell} aria-label="Accent color options">
+                  <span
+                    className={styles.accentHiddenCount}
+                    data-empty={accentHiddenCounts.left > 0 ? 'false' : 'true'}
+                    aria-hidden="true"
+                  >
+                    {accentHiddenCounts.left > 0 ? `${accentHiddenCounts.left}+` : '0+'}
+                  </span>
+                  <div
+                    ref={accentOptionsRef}
+                    className={[styles.preferenceControls, styles.accentControls].filter(Boolean).join(' ')}
+                    onPointerDown={handleAccentDragStart}
+                    onPointerMove={handleAccentDragMove}
+                    onPointerUp={handleAccentDragEnd}
+                    onPointerCancel={handleAccentDragEnd}
+                    onWheel={handleAccentWheel}
+                  >
+                    {accentOptions.map((option) => {
+                      const selected = accent === option.key;
+
+                      return (
+                        <button
+                          key={option.key}
+                          type="button"
+                          className={styles.accentOption}
+                          data-accent-option={option.key}
+                          data-selected={selected ? 'true' : 'false'}
+                          aria-pressed={selected}
+                          aria-label={`${option.label} accent`}
+                          title={`${option.label} accent`}
+                          onClick={(event) => handleAccentOptionClick(event, option.key)}
+                          data-no-press="true"
+                        >
+                          <span className={styles.accentSwatch} aria-hidden="true" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <span
+                    className={styles.accentHiddenCount}
+                    data-empty={accentHiddenCounts.right > 0 ? 'false' : 'true'}
+                    aria-hidden="true"
+                  >
+                    {accentHiddenCounts.right > 0 ? `+${accentHiddenCounts.right}` : '+0'}
+                  </span>
+                </div>
+              </div>
+            </MenuSection>
+
+            <MenuSection label="COMPANY">
               <MenuRow icon={<appIcons.more.home {...rowIconProps} />} label="Home" onClick={handleHome} />
+              <MenuRow icon={<appIcons.more.about {...rowIconProps} />} label="About" onClick={() => navigateToMoreScreen('about')} />
               <MenuRow icon={<appIcons.more.features {...rowIconProps} />} label="Features" onClick={() => navigateToMoreScreen('features')} />
               <MenuRow icon={<appIcons.more.pricing {...rowIconProps} />} label="Pricing" onClick={() => navigateToMoreScreen('pricing')} />
               <MenuRow icon={<appIcons.more.articles {...rowIconProps} />} label="Articles" onClick={() => navigateToMoreScreen('articles')} />
               <MenuRow icon={<appIcons.more.roadmap {...rowIconProps} />} label="Roadmap" onClick={() => navigateToMoreScreen('roadmap')} />
+              <MenuRow icon={<appIcons.more.careers {...rowIconProps} />} label="Careers" onClick={() => navigateToMoreScreen('careers')} />
+            </MenuSection>
+
+            <MenuSection label="HELP & SUPPORT">
               {installEntryVisible ? (
                 <MenuRow icon={<appIcons.more.install {...rowIconProps} />} label="Install App" onClick={handleInstallApp} />
               ) : null}
+              <MenuRow icon={<appIcons.more.support {...rowIconProps} />} label="Support Center" onClick={() => navigateToMoreScreen('support')} />
+              <MenuRow icon={<appIcons.more.troubleshooting {...rowIconProps} />} label="Troubleshooting" onClick={() => navigateToMoreScreen('troubleshooting')} />
+              <MenuRow icon={<appIcons.more.faq {...rowIconProps} />} label="FAQ" onClick={() => navigateToMoreScreen('faq')} />
+              <MenuRow icon={<appIcons.more.status {...rowIconProps} />} label="Status" onClick={() => navigateToMoreScreen('status')} />
             </MenuSection>
 
-            <MenuSection label="Help">
-              <MenuRow icon={<appIcons.more.support {...rowIconProps} />} label="Support Center" onClick={() => navigateToMoreScreen('support')} />
-              <MenuRow icon={<appIcons.more.faq {...rowIconProps} />} label="FAQ" onClick={() => navigateToMoreScreen('faq')} />
-              <MenuRow icon={<appIcons.more.troubleshooting {...rowIconProps} />} label="Troubleshooting" onClick={() => navigateToMoreScreen('troubleshooting')} />
-              <MenuRow icon={<appIcons.more.status {...rowIconProps} />} label="Status" onClick={() => navigateToMoreScreen('status')} />
+            <MenuSection label="CONTACT">
               <MenuRow icon={<appIcons.more.contact {...rowIconProps} />} label="Contact" onClick={() => navigateToMoreScreen('contact')} />
               <MenuRow icon={<appIcons.more.feedback {...rowIconProps} />} label="Feedback" onClick={() => navigateToMoreScreen('feedback')} />
             </MenuSection>
 
-            <MenuSection label="Company">
-              <MenuRow icon={<appIcons.more.about {...rowIconProps} />} label="About" onClick={() => navigateToMoreScreen('about')} />
-              <MenuRow icon={<appIcons.more.careers {...rowIconProps} />} label="Careers" onClick={() => navigateToMoreScreen('careers')} />
-            </MenuSection>
-
-            <MenuSection label="Legal & account">
+            <MenuSection label="LEGAL & ACCOUNT">
               <MenuRow icon={<appIcons.more.terms {...rowIconProps} />} label="Terms of Service" onClick={() => navigateToMoreScreen('terms')} />
               <MenuRow icon={<appIcons.more.privacy {...rowIconProps} />} label="Privacy Policy" onClick={() => navigateToMoreScreen('privacy')} />
               <MenuRow icon={<appIcons.more.cookies {...rowIconProps} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
               <MenuRow icon={<appIcons.more.deleteAccount {...rowIconProps} />} label="Delete Account" onClick={() => navigateToMoreScreen('delete-account')} />
+              <MenuRow icon={<appIcons.more.signOut {...rowIconProps} />} label="Sign out" onClick={handleSignOut} danger />
             </MenuSection>
-
-            <PreferenceMenuRow icon={<appIcons.more.theme {...rowIconProps} />} label="Theme">
-              {themeOptions.map((option) => {
-                const Icon = option.icon;
-                const selected = theme === option.key;
-
-                return (
-                  <button
-                    key={option.key}
-                    type="button"
-                    className={styles.preferenceOption}
-                    data-selected={selected ? 'true' : 'false'}
-                    aria-pressed={selected}
-                    aria-label={`${option.label} theme`}
-                    title={`${option.label} theme`}
-                    onClick={() => setTheme(option.key)}
-                    data-no-press="true"
-                  >
-                    <Icon {...preferenceIconProps} aria-hidden="true" />
-                  </button>
-                );
-              })}
-            </PreferenceMenuRow>
-            <div className={styles.preferenceMenuRow}>
-              <span className={styles.iconWrap} aria-hidden="true"><appIcons.more.accent {...rowIconProps} /></span>
-              <span className={styles.preferenceMenuLabel}>Accent</span>
-              <div className={styles.accentRailShell} aria-label="Accent color options">
-                <span
-                  className={styles.accentHiddenCount}
-                  data-empty={accentHiddenCounts.left > 0 ? 'false' : 'true'}
-                  aria-hidden="true"
-                >
-                  {accentHiddenCounts.left > 0 ? `${accentHiddenCounts.left}+` : '0+'}
-                </span>
-                <div
-                  ref={accentOptionsRef}
-                  className={[styles.preferenceControls, styles.accentControls].filter(Boolean).join(' ')}
-                  onPointerDown={handleAccentDragStart}
-                  onPointerMove={handleAccentDragMove}
-                  onPointerUp={handleAccentDragEnd}
-                  onPointerCancel={handleAccentDragEnd}
-                  onWheel={handleAccentWheel}
-                >
-                  {accentOptions.map((option) => {
-                    const selected = accent === option.key;
-
-                    return (
-                      <button
-                        key={option.key}
-                        type="button"
-                        className={styles.accentOption}
-                        data-accent-option={option.key}
-                        data-selected={selected ? 'true' : 'false'}
-                        aria-pressed={selected}
-                        aria-label={`${option.label} accent`}
-                        title={`${option.label} accent`}
-                        onClick={(event) => handleAccentOptionClick(event, option.key)}
-                        data-no-press="true"
-                      >
-                        <span className={styles.accentSwatch} aria-hidden="true" />
-                      </button>
-                    );
-                  })}
-                </div>
-                <span
-                  className={styles.accentHiddenCount}
-                  data-empty={accentHiddenCounts.right > 0 ? 'false' : 'true'}
-                  aria-hidden="true"
-                >
-                  {accentHiddenCounts.right > 0 ? `+${accentHiddenCounts.right}` : '+0'}
-                </span>
-              </div>
-            </div>
-            <MenuRow icon={<appIcons.more.signOut {...rowIconProps} />} label="Sign out" onClick={handleSignOut} danger />
           </div>
         </div>
 

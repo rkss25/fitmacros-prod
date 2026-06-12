@@ -1,3 +1,18 @@
+## MORE-01 — More Menu category refinement and premium card alignment
+**Date:** 2026-06-12
+**Type:** authenticated navigation UI refinement
+
+### Changed
+- Reorganized the categorized More overlay into APP, COMPANY, HELP & SUPPORT, CONTACT, and LEGAL & ACCOUNT sections using the latest approved grouping.
+- Moved Simulator, Theme, and Accent into APP while preserving the existing premium lock marker behavior for locked premium entries.
+- Changed Go Premium into a profile-style premium summary card without a photo/avatar so it visually aligns with the special Profile row while remaining distinct.
+- Renamed EXPLORE to COMPANY and HELP to HELP & SUPPORT, and separated Contact and Feedback into their own CONTACT section.
+- Kept Sign out under LEGAL & ACCOUNT with account/legal actions.
+
+### Scope
+- Scoped to the authenticated More overlay organization, More overlay styling, and session changelog only.
+- No profile data model, Paddle entitlement logic, Firebase rules, public page routing, auth/onboarding, billing functions, contact/feedback forms, simulator math, food logging, ads, analytics, or PWA behavior changed.
+
 ## PROVIDER-12 — Contact/Feedback hero alignment and quiet Turnstile correction
 **Date:** 2026-06-12
 **Type:** public form UI correction / bot protection reliability
