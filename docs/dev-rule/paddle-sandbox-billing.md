@@ -478,3 +478,36 @@ Success/failure: shared toast feedback
 ```
 
 The Turnstile client should not hide or scale the Cloudflare widget in a way that prevents token completion. Use managed widget rendering with Cloudflare-supported options and keep server-side Siteverify mandatory. The user should not see a separate bot-protection step, but the widget must still be able to complete when Cloudflare needs it.
+
+## 2026-06-12 Contact/Feedback quality validation and confirmation receipt refinement
+
+Contact and Feedback now include a shared message-quality validation layer in both frontend and Firebase Functions. The old minimum-length-only check was not enough because random strings longer than the minimum could still submit. Current validation rejects obvious repeated/random strings and messages without enough readable word-like content using the shared user-facing error:
+
+```text
+Please enter a clear message so we can understand your request.
+```
+
+This is not intended to be AI moderation. It is a lightweight anti-junk guard that complements Turnstile. Turnstile remains bot protection; message-quality validation handles obvious human or bot junk content.
+
+Submit behavior rules:
+
+```text
+Idle: Submit + send icon
+Submitting: Submit + animated spinner icon
+Field-specific validation: inline helper text
+Network / bot protection / delivery failures: shared toast
+```
+
+Turnstile should use the stable managed-widget path. Do not reintroduce long invisible-token waits that make the button look stuck. If no token is available, show a toast asking the user to complete bot protection.
+
+User confirmation emails should act as a basic receipt while fitmacros does not have a ticketing system. Confirmation emails may include:
+
+```text
+Category
+Submitted message
+Attachment filenames
+```
+
+Confirmation emails must not include technical context, browser/device metadata, internal routing details, or actual attachment files copied back to the user. BCC to fitmacros support remains expected.
+
+Repeated social-link UI should continue using the shared public social component so mobile touch/focus states do not linger after taps.

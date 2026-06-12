@@ -2,6 +2,7 @@ const logger = require('firebase-functions/logger');
 const { sendStructuredEmail, readResendConfig } = require('./resendHelpers');
 const { requireAllowedValue, requireValidEmail, trimText } = require('./submissionSecurityHelpers');
 const { normalizeSubmittedAttachments, buildAttachmentSummaryLines } = require('./submissionAttachmentHelpers');
+const { validatePublicSubmissionMessageQuality } = require('./submissionMessageQualityHelpers');
 const { buildPublicSubmissionConfirmationHtml, buildPublicSubmissionHtml } = require('./emailTemplateHelpers');
 
 const allowedFeedbackTypes = ['Feature Request', 'Bug Report', 'UX Feedback', 'General Suggestion'];
@@ -27,7 +28,8 @@ function validateFeedbackPayload(body = {}) {
   if (!name) return { error: 'Name is required.' };
   if (!requireValidEmail(email)) return { error: 'A valid email is required.' };
   if (!requireAllowedValue(feedbackType, allowedFeedbackTypes)) return { error: 'A valid feedback type is required.' };
-  if (message.length < 10) return { error: 'Message is too short.' };
+  const messageIssue = validatePublicSubmissionMessageQuality(message);
+  if (messageIssue) return { error: messageIssue };
   if (attachmentResult.error) return { error: attachmentResult.error };
   return { value: { name, email, feedbackType, message, route, userAgent, attachments: attachmentResult.value } };
 }
@@ -42,6 +44,11 @@ function buildFeedbackConfirmationText(payload = {}) {
     '',
     `Category: ${payload.feedbackType || 'General Suggestion'}`,
     '',
+    'Message:',
+    payload.message || '',
+    '',
+    ...buildAttachmentSummaryLines(payload.attachments || []),
+    '',
     'For follow-ups, please use Feedback inside fitmacros so your request stays routed properly.',
   ].join('\n');
 }
@@ -52,6 +59,8 @@ async function sendFeedbackConfirmation(payload, supportEmail = '') {
     topicLabel: 'Category',
     topic: payload.feedbackType,
     alias: payload.name,
+    message: payload.message,
+    attachments: payload.attachments,
   });
 
   return sendStructuredEmail({

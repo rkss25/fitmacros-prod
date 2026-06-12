@@ -25,7 +25,7 @@ const socialLinks = [
 
 function PublicSocialLink({ item, className = '' }) {
   const Icon = item.icon;
-  const { interactionHandlers } = useInteractiveSurfaceState({ preventPointerFocus: true });
+  const { hovered, focused, pressed, interactionHandlers } = useInteractiveSurfaceState({ preventPointerFocus: true });
 
   function clearTouchFocus(event) {
     interactionHandlers.onPointerUp?.(event);
@@ -44,6 +44,9 @@ function PublicSocialLink({ item, className = '' }) {
       className={['fm-public-social-link', className].filter(Boolean).join(' ')}
       aria-label={item.label}
       title={item.label}
+      data-hovered={hovered ? 'true' : 'false'}
+      data-focused={focused ? 'true' : 'false'}
+      data-pressed={pressed ? 'true' : 'false'}
       data-no-press="true"
       {...interactionHandlers}
       onPointerUp={clearTouchFocus}

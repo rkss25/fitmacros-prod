@@ -1,4 +1,5 @@
 import { contactTopicOptions, feedbackTypeOptions } from './publicSubmissionSubjects';
+import { validatePublicSubmissionMessageQuality } from './publicSubmissionMessageQuality';
 
 export function validateContactSubmission(values) {
   const errors = {};
@@ -6,8 +7,8 @@ export function validateContactSubmission(values) {
   if (!/^.+@.+\..+$/.test(String(values.email || '').trim())) errors.email = 'Please enter a valid email.';
   if (!contactTopicOptions.includes(values.topic)) errors.topic = 'Please choose a topic.';
   const message = String(values.message || '').trim();
-  if (message.length < 10) errors.message = 'Please add a little more detail.';
-  if (message.length > 3000) errors.message = 'Please keep the message under 3000 characters.';
+  const messageIssue = validatePublicSubmissionMessageQuality(message);
+  if (messageIssue) errors.message = messageIssue;
   return errors;
 }
 
@@ -17,7 +18,7 @@ export function validateFeedbackSubmission(values) {
   if (!/^.+@.+\..+$/.test(String(values.email || '').trim())) errors.email = 'Please enter a valid email.';
   if (!feedbackTypeOptions.includes(values.feedbackType)) errors.feedbackType = 'Please choose a feedback type.';
   const message = String(values.message || '').trim();
-  if (message.length < 10) errors.message = 'Please add a little more detail.';
-  if (message.length > 3000) errors.message = 'Please keep the message under 3000 characters.';
+  const messageIssue = validatePublicSubmissionMessageQuality(message);
+  if (messageIssue) errors.message = messageIssue;
   return errors;
 }

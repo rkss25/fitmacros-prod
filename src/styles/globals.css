@@ -2840,3 +2840,38 @@ input[type='number']::-webkit-inner-spin-button {
     padding: 0 16px 16px;
   }
 }
+
+.fm-public-social-link[data-hovered='true'],
+.fm-public-social-link[data-focused='true'] {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fm-public-social-link[data-hovered='true'],
+  .fm-public-social-link[data-focused='true'] {
+    border-color: color-mix(in srgb, var(--border) 82%, var(--text) 10%);
+    color: var(--type-color-button);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .fm-public-social-link,
+  .fm-public-social-link:hover,
+  .fm-public-social-link:focus,
+  .fm-public-social-link:focus-visible,
+  .fm-public-social-link:active,
+  .fm-public-social-link[data-hovered='true'],
+  .fm-public-social-link[data-focused='true'],
+  .fm-public-social-link[data-pressed='true'] {
+    border-color: var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    box-shadow: none;
+    outline: none;
+    transform: none;
+    filter: none;
+  }
+}

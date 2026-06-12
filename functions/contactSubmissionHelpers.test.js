@@ -21,6 +21,19 @@ test('validateContactPayload accepts the simplified contact form fields', () => 
   assert.equal(result.value.name, 'Alias');
 });
 
+
+
+test('validateContactPayload rejects obvious junk messages', () => {
+  const result = validateContactPayload({
+    name: 'Alias',
+    email: 'user@example.com',
+    topic: 'General Inquiry',
+    message: 'shahahhsbdbdbbdbddbbdbddbdbbd',
+  });
+
+  assert.equal(result.error, 'Please enter a clear message so we can understand your request.');
+});
+
 test('deliverContactSubmission sends support email then user confirmation with support bcc', async () => {
   const captured = [];
   global.fetch = async (_url, options = {}) => {
@@ -34,7 +47,7 @@ test('deliverContactSubmission sends support email then user confirmation with s
     topic: 'Billing / Account',
     message: 'I need help with billing.',
     accountContext: '',
-    attachments: [],
+    attachments: [{ filename: 'billing-screenshot.png', size: 123, content: 'abc' }],
   }, { route: '/contact', userAgent: 'test agent' });
 
   assert.equal(result.supportEmailId, 'email_1');
@@ -46,6 +59,10 @@ test('deliverContactSubmission sends support email then user confirmation with s
   assert.equal(captured[1].attachments, undefined);
   assert.match(captured[1].html, /We received your inquiry/);
   assert.match(captured[1].html, /fitmacros-mark-email\.png/);
+  assert.match(captured[1].html, /I need help with billing\./);
+  assert.match(captured[1].html, /billing-screenshot\.png/);
+  assert.match(captured[1].text, /Message:/);
+  assert.match(captured[1].text, /billing-screenshot\.png/);
 });
 
 test.after(() => {

@@ -13,6 +13,22 @@ import styles from './PublicSubmissionForm.module.css';
 const LoadingIcon = appIcons.actions.loading;
 const SendIcon = appIcons.actions.send;
 
+function SubmitSpinnerIcon(props) {
+  const { style, ...rest } = props;
+
+  return (
+    <LoadingIcon
+      {...rest}
+      style={{
+        display: 'block',
+        transformOrigin: 'center',
+        animation: 'fitmacros-spinner-rotate 0.9s linear infinite',
+        ...(style || {}),
+      }}
+    />
+  );
+}
+
 export default function PublicSupportSubmissionForm({
   values,
   errors = {},
@@ -115,7 +131,7 @@ export default function PublicSupportSubmissionForm({
           <span>{submitLabel}</span>
           <span className={styles.submitIconSlot} aria-hidden="true">
             {submitting ? (
-              <LoadingIcon className={styles.submitSpinner} size={16} strokeWidth={2.2} />
+              <SubmitSpinnerIcon className={styles.submitSpinner} size={16} strokeWidth={2.2} />
             ) : (
               <SendIcon className={styles.submitSendIcon} size={16} strokeWidth={2.2} />
             )}

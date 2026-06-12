@@ -72,7 +72,7 @@ test('getFitmacrosLogoUrl points email clients to the public transparent PNG mar
 });
 
 test('buildPublicSubmissionConfirmationHtml uses shared shell without attachments or reply language', () => {
-  const html = buildPublicSubmissionConfirmationHtml({ type: 'Contact', topic: 'Billing / Account', alias: 'Alias' });
+  const html = buildPublicSubmissionConfirmationHtml({ type: 'Contact', topic: 'Billing / Account', alias: 'Alias', message: 'Please review my billing issue.', attachments: [{ filename: 'receipt.png' }] });
 
   assert.match(html, /We received your inquiry/);
   assert.match(html, /Hi Alias/);

@@ -44,31 +44,6 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
     }));
   }, [signedInEmail, signedInName, user]);
 
-  const canPrepareTurnstile = Boolean(
-    turnstileConfigured &&
-    signedInName &&
-    signedInEmail &&
-    String(values.feedbackType || '').trim() &&
-    String(values.message || '').trim()
-  );
-
-  useEffect(() => {
-    if (!canPrepareTurnstile || turnstileToken || submitting) return undefined;
-    let cancelled = false;
-
-    botProtectionRef.current?.prepare()
-      .then((token) => {
-        if (!cancelled && token) setTurnstileToken(token);
-      })
-      .catch(() => {
-        if (!cancelled) setTurnstileToken('');
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [canPrepareTurnstile, submitting, turnstileToken]);
-
   function handleChange(event) {
     const { name, value } = event.target;
     if (!name) return;
@@ -86,13 +61,10 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
     setErrors(nextErrors);
     setAttachmentError('');
     if (Object.keys(nextErrors).length) return;
-    setSubmitting(true);
-
     let serializedAttachments = [];
     try {
       serializedAttachments = await serializePublicSubmissionAttachments(attachments);
     } catch (attachmentIssue) {
-      setSubmitting(false);
       setAttachmentError(String(attachmentIssue?.message || 'One of the attachments could not be prepared.'));
       return;
     }
@@ -101,21 +73,18 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
     if (turnstileConfigured && !resolvedTurnstileToken) {
       try {
         resolvedTurnstileToken = await botProtectionRef.current?.execute();
-      } catch (botIssue) {
-        setSubmitting(false);
-        setTurnstileToken('');
-        resolveFeedback({ variant: 'error', message: 'Bot protection failed. Please try again.' });
-        return;
+      } catch {
+        resolvedTurnstileToken = '';
       }
 
       if (!resolvedTurnstileToken) {
-        setSubmitting(false);
         setTurnstileToken('');
-        resolveFeedback({ variant: 'error', message: 'Bot protection failed. Please try again.' });
+        resolveFeedback({ variant: 'error', message: 'Please complete bot protection before submitting.' });
         return;
       }
     }
 
+    setSubmitting(true);
     const result = await submitFeedback({ ...submission, route: pathname, userAgent: typeof navigator === 'undefined' ? '' : navigator.userAgent, attachments: serializedAttachments, turnstileToken: resolvedTurnstileToken });
     setSubmitting(false);
     if (!result.ok) {

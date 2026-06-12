@@ -209,7 +209,7 @@ function buildPublicSubmissionHtml({ type = 'Contact', title = '', topicLabel = 
 }
 
 
-function buildPublicSubmissionConfirmationHtml({ type = 'Contact', topicLabel = 'Category', topic = '', alias = '' } = {}) {
+function buildPublicSubmissionConfirmationHtml({ type = 'Contact', topicLabel = 'Category', topic = '', alias = '', message = '', attachments = [] } = {}) {
   const safeType = String(type || 'Contact');
   const lowerType = safeType.toLowerCase();
   const isFeedback = lowerType === 'feedback';
@@ -226,11 +226,23 @@ function buildPublicSubmissionConfirmationHtml({ type = 'Contact', topicLabel = 
     ? 'For follow-ups, please use Feedback inside fitmacros so your request stays routed properly.'
     : 'For follow-ups, please use Contact inside fitmacros so your request stays routed properly.';
 
+  const confirmationRows = [{ label: categoryLabel, value: topic }];
+  const attachmentNames = Array.isArray(attachments)
+    ? attachments.map((attachment) => attachment?.filename || attachment?.name || '').filter(Boolean)
+    : [];
+
   const children = [
     buildTitle(title),
     `<p style="margin:0 0 18px;color:${TEXT_COLOR};font-size:16px;line-height:1.65;">${greeting}</p>`,
     `<p style="margin:0 0 22px;color:${TEXT_COLOR};font-size:16px;line-height:1.65;">${escapeHtml(bodyCopy)}</p>`,
-    buildInfoGrid([{ label: categoryLabel, value: topic }]),
+    buildInfoGrid(confirmationRows),
+    message ? buildSection({ title: 'Message', body: buildMessageBox(message) }) : '',
+    buildSection({
+      title: 'Attachments',
+      body: attachmentNames.length
+        ? `<div style="margin:0;color:${TEXT_COLOR};font-size:14px;line-height:1.65;">${attachmentNames.map((filename) => `<div style="margin:0 0 4px;">${escapeHtml(filename)}</div>`).join('')}</div>`
+        : `<p style="margin:0;color:${MUTED_TEXT_COLOR};font-size:14px;line-height:1.6;">No attachments included.</p>`,
+    }),
     `<p style="margin:0;color:${TEXT_COLOR};font-size:15px;line-height:1.65;">${escapeHtml(followUpCopy)}</p>`,
   ].join('');
 

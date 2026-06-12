@@ -13,8 +13,6 @@ function getBotProtectionErrorMessage(error) {
   return message || 'Bot protection could not be completed. Please try again.';
 }
 
-const TURNSTILE_TOKEN_TIMEOUT_MS = 45000;
-
 const TURNSTILE_OPTIONS = {
   appearance: 'interaction-only',
   execution: 'render',
@@ -30,19 +28,9 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
   const widgetIdRef = useRef(null);
   const tokenRef = useRef('');
   const mountedRef = useRef(false);
-  const pendingChallengeRef = useRef(null);
   const [loadError, setLoadError] = useState('');
   const siteKey = getTurnstileSiteKey();
   const isConfigured = isTurnstileConfiguredOnClient();
-
-  const settlePendingChallenge = useCallback((type, value) => {
-    if (!pendingChallengeRef.current) return;
-    const { resolve, reject, timeoutId } = pendingChallengeRef.current;
-    if (timeoutId && typeof window !== 'undefined') window.clearTimeout(timeoutId);
-    pendingChallengeRef.current = null;
-    if (type === 'resolve') resolve(value);
-    else reject(value instanceof Error ? value : new Error(String(value || 'Bot protection failed.')));
-  }, []);
 
   const clearToken = useCallback(() => {
     tokenRef.current = '';
@@ -54,13 +42,7 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
     tokenRef.current = normalizedToken;
     setLoadError('');
     onTokenChange?.(normalizedToken);
-
-    if (normalizedToken) {
-      settlePendingChallenge('resolve', normalizedToken);
-    } else {
-      settlePendingChallenge('reject', new Error('Bot protection did not return a verification token. Please try again.'));
-    }
-  }, [onTokenChange, settlePendingChallenge]);
+  }, [onTokenChange]);
 
   const removeWidget = useCallback(() => {
     if (
@@ -124,32 +106,25 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
       callback: handleToken,
       'expired-callback': () => {
         clearToken();
-        settlePendingChallenge('reject', new Error('Bot protection expired. Please send again.'));
       },
       'error-callback': () => {
         clearToken();
-        const message = 'Bot protection needs to be retried. Please send again.';
-        setLoadError(message);
-        settlePendingChallenge('reject', new Error(message));
+        setLoadError('Bot protection needs to be retried. Please send again.');
       },
       'timeout-callback': () => {
         clearToken();
-        const message = 'Bot protection timed out. Please send again.';
-        setLoadError(message);
-        settlePendingChallenge('reject', new Error(message));
+        setLoadError('Bot protection timed out. Please send again.');
       },
       'unsupported-callback': () => {
         clearToken();
-        const message = 'This browser could not run bot protection. Please try another browser or refresh.';
-        setLoadError(message);
-        settlePendingChallenge('reject', new Error(message));
+        setLoadError('This browser could not run bot protection. Please try another browser or refresh.');
       },
     });
 
     return widgetIdRef.current !== null;
-  }, [action, clearToken, handleToken, isConfigured, settlePendingChallenge, siteKey]);
+  }, [action, clearToken, handleToken, isConfigured, siteKey]);
 
-  const waitForToken = useCallback(async () => {
+  const readToken = useCallback(async () => {
     if (!isConfigured) return '';
 
     const cachedToken = tokenRef.current || readCurrentResponse();
@@ -161,9 +136,7 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
 
     const ready = await renderWidget();
     if (!ready) {
-      const message = 'Bot protection could not be started. Please refresh and try again.';
-      setLoadError(message);
-      throw new Error(message);
+      throw new Error('Bot protection could not be started. Please refresh and try again.');
     }
 
     const renderedToken = tokenRef.current || readCurrentResponse();
@@ -173,35 +146,19 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
       return renderedToken;
     }
 
-    return new Promise((resolve, reject) => {
-      if (pendingChallengeRef.current?.timeoutId && typeof window !== 'undefined') {
-        window.clearTimeout(pendingChallengeRef.current.timeoutId);
-      }
-
-      const timeoutId = window.setTimeout(() => {
-        if (!pendingChallengeRef.current) return;
-        pendingChallengeRef.current = null;
-        const message = 'Bot protection took too long. Please try again.';
-        setLoadError(message);
-        resetChallenge();
-        reject(new Error(message));
-      }, TURNSTILE_TOKEN_TIMEOUT_MS);
-
-      pendingChallengeRef.current = { resolve, reject, timeoutId };
-    });
-  }, [isConfigured, onTokenChange, readCurrentResponse, renderWidget, resetChallenge]);
+    throw new Error('Please complete bot protection before submitting.');
+  }, [isConfigured, onTokenChange, readCurrentResponse, renderWidget]);
 
   const resetWidget = useCallback(() => {
-    settlePendingChallenge('reject', new Error('Bot protection was reset. Please send again.'));
     resetChallenge();
     setLoadError('');
-  }, [resetChallenge, settlePendingChallenge]);
+  }, [resetChallenge]);
 
   useImperativeHandle(ref, () => ({
-    prepare: waitForToken,
-    execute: waitForToken,
+    prepare: readToken,
+    execute: readToken,
     reset: resetWidget,
-  }), [resetWidget, waitForToken]);
+  }), [readToken, resetWidget]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -216,10 +173,9 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
 
     return () => {
       mountedRef.current = false;
-      settlePendingChallenge('reject', new Error('Bot protection was closed before it finished.'));
       removeWidget();
     };
-  }, [isConfigured, removeWidget, renderWidget, settlePendingChallenge]);
+  }, [isConfigured, removeWidget, renderWidget]);
 
   useEffect(() => {
     if (resetSignal > 0) resetWidget();

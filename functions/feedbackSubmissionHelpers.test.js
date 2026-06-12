@@ -21,6 +21,19 @@ test('validateFeedbackPayload accepts the simplified feedback form fields', () =
   assert.equal(result.value.name, 'Alias');
 });
 
+
+
+test('validateFeedbackPayload rejects obvious junk messages', () => {
+  const result = validateFeedbackPayload({
+    name: 'Alias',
+    email: 'user@example.com',
+    feedbackType: 'UX Feedback',
+    message: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+  });
+
+  assert.equal(result.error, 'Please enter a clear message so we can understand your request.');
+});
+
 test('deliverFeedbackSubmission sends support email then user confirmation with support bcc', async () => {
   const captured = [];
   global.fetch = async (_url, options = {}) => {
@@ -35,7 +48,7 @@ test('deliverFeedbackSubmission sends support email then user confirmation with 
     message: 'The mobile form needs less copy.',
     route: '/feedback',
     userAgent: 'test agent',
-    attachments: [],
+    attachments: [{ filename: 'feedback-screenshot.png', size: 456, content: 'abc' }],
   }, { uid: 'uid-1', email: 'user@example.com' });
 
   assert.equal(result.supportEmailId, 'email_1');
@@ -47,6 +60,10 @@ test('deliverFeedbackSubmission sends support email then user confirmation with 
   assert.equal(captured[1].attachments, undefined);
   assert.match(captured[1].html, /Thanks for your feedback/);
   assert.match(captured[1].html, /fitmacros-mark-email\.png/);
+  assert.match(captured[1].html, /The mobile form needs less copy\./);
+  assert.match(captured[1].html, /feedback-screenshot\.png/);
+  assert.match(captured[1].text, /Message:/);
+  assert.match(captured[1].text, /feedback-screenshot\.png/);
 });
 
 test.after(() => {

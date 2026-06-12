@@ -2,6 +2,7 @@ const logger = require('firebase-functions/logger');
 const { sendStructuredEmail, readResendConfig } = require('./resendHelpers');
 const { requireAllowedValue, requireValidEmail, trimText } = require('./submissionSecurityHelpers');
 const { normalizeSubmittedAttachments, buildAttachmentSummaryLines } = require('./submissionAttachmentHelpers');
+const { validatePublicSubmissionMessageQuality } = require('./submissionMessageQualityHelpers');
 const { buildPublicSubmissionConfirmationHtml, buildPublicSubmissionHtml } = require('./emailTemplateHelpers');
 
 const allowedTopics = ['Billing / Account', 'Business Inquiry', 'Partnership', 'Press / Media', 'General Inquiry'];
@@ -27,7 +28,8 @@ function validateContactPayload(body = {}) {
   if (!name) return { error: 'Name is required.' };
   if (!requireValidEmail(email)) return { error: 'A valid email is required.' };
   if (!requireAllowedValue(topic, allowedTopics)) return { error: 'A valid topic is required.' };
-  if (message.length < 10) return { error: 'Message is too short.' };
+  const messageIssue = validatePublicSubmissionMessageQuality(message);
+  if (messageIssue) return { error: messageIssue };
   if (attachmentResult.error) return { error: attachmentResult.error };
   return { value: { name, email, topic, message, accountContext, attachments: attachmentResult.value } };
 }
@@ -42,6 +44,11 @@ function buildContactConfirmationText(payload = {}) {
     '',
     `Category: ${payload.topic || 'General Inquiry'}`,
     '',
+    'Message:',
+    payload.message || '',
+    '',
+    ...buildAttachmentSummaryLines(payload.attachments || []),
+    '',
     'For follow-ups, please use Contact inside fitmacros so your request stays routed properly.',
   ].join('\n');
 }
@@ -52,6 +59,8 @@ async function sendContactConfirmation(payload, supportEmail = '') {
     topicLabel: 'Category',
     topic: payload.topic,
     alias: payload.name,
+    message: payload.message,
+    attachments: payload.attachments,
   });
 
   return sendStructuredEmail({

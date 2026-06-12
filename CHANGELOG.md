@@ -4580,3 +4580,19 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Contact/Feedback shared UI spacing, submit CTA icon state, social touch behavior, Turnstile client behavior, targeted tests, docs, and changelog only.
 - No Paddle entitlement logic, Resend delivery templates, Firebase rules, simulator math, food logging, onboarding, dashboard, meals, insights, ads, or analytics were modified.
+
+## PUBLIC-12 — Contact/Feedback quality validation and confirmation receipt refinement
+**Date:** 2026-06-12
+**Type:** public/authenticated support form hardening
+
+### Changed
+- Added shared frontend message-quality validation for Contact and Feedback so obvious random/repeated-character messages are rejected before submit.
+- Added matching Firebase Functions message-quality validation so bypassed frontend checks still fail before email delivery.
+- Simplified the managed Turnstile submit path so submit no longer waits on a long token timeout; users are prompted to complete bot protection if no token is available.
+- Kept the submit CTA as `Submit` and made the spinner icon animation inline so it visibly animates beside the label while the API request is sending.
+- Updated user confirmation emails to include the submitted message and attachment filenames, while still not echoing attachment files or technical/internal context back to users.
+- Tightened shared public social links by exposing shared interaction state to CSS and clearing hover/focus/pressed visuals on touch devices.
+
+### Scope
+- Contact/Feedback validation, Turnstile submit handling, confirmation receipt content, submit icon animation, social touch behavior, targeted tests, docs, and changelog only.
+- No Paddle entitlement logic, Resend support-notification templates, Firebase rules, simulator math, food logging, onboarding, dashboard, meals, insights, ads, or analytics were modified.

@@ -42,31 +42,6 @@ export default function ContactForm() {
     }));
   }, [isLoggedIn, signedInEmail, signedInName]);
 
-  const canPrepareTurnstile = Boolean(
-    turnstileConfigured &&
-    String(isLoggedIn ? signedInName : values.name || '').trim() &&
-    String(isLoggedIn ? signedInEmail : values.email || '').trim() &&
-    String(values.topic || '').trim() &&
-    String(values.message || '').trim()
-  );
-
-  useEffect(() => {
-    if (!canPrepareTurnstile || turnstileToken || submitting) return undefined;
-    let cancelled = false;
-
-    botProtectionRef.current?.prepare()
-      .then((token) => {
-        if (!cancelled && token) setTurnstileToken(token);
-      })
-      .catch(() => {
-        if (!cancelled) setTurnstileToken('');
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [canPrepareTurnstile, submitting, turnstileToken]);
-
   function handleChange(event) {
     const { name, value } = event.target;
     if (!name) return;
@@ -84,13 +59,10 @@ export default function ContactForm() {
     setErrors(nextErrors);
     setAttachmentError('');
     if (Object.keys(nextErrors).length) return;
-    setSubmitting(true);
-
     let serializedAttachments = [];
     try {
       serializedAttachments = await serializePublicSubmissionAttachments(attachments);
     } catch (attachmentIssue) {
-      setSubmitting(false);
       setAttachmentError(String(attachmentIssue?.message || 'One of the attachments could not be prepared.'));
       return;
     }
@@ -99,21 +71,18 @@ export default function ContactForm() {
     if (turnstileConfigured && !resolvedTurnstileToken) {
       try {
         resolvedTurnstileToken = await botProtectionRef.current?.execute();
-      } catch (botIssue) {
-        setSubmitting(false);
-        setTurnstileToken('');
-        resolveFeedback({ variant: 'error', message: 'Bot protection failed. Please try again.' });
-        return;
+      } catch {
+        resolvedTurnstileToken = '';
       }
 
       if (!resolvedTurnstileToken) {
-        setSubmitting(false);
         setTurnstileToken('');
-        resolveFeedback({ variant: 'error', message: 'Bot protection failed. Please try again.' });
+        resolveFeedback({ variant: 'error', message: 'Please complete bot protection before submitting.' });
         return;
       }
     }
 
+    setSubmitting(true);
     const result = await submitContactInquiry({ ...submission, attachments: serializedAttachments, turnstileToken: resolvedTurnstileToken });
     setSubmitting(false);
     if (!result.ok) {
