@@ -1,13 +1,17 @@
 .invisible {
-  position: fixed;
-  top: 0;
-  left: -10000px;
-  width: 320px;
-  height: 90px;
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
-  pointer-events: auto;
-  opacity: 1;
-  z-index: 0;
+  pointer-events: none;
+  opacity: 0.01;
+}
+
+.invisible > div {
+  width: 300px;
+  height: 72px;
+  transform: scale(0.01);
+  transform-origin: top left;
 }
 
 .error {

@@ -87,7 +87,7 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
       sitekey: siteKey,
       action,
       appearance: 'always',
-      size: 'normal',
+      size: 'compact',
       theme: 'auto',
       callback: handleToken,
       'expired-callback': () => {
@@ -169,12 +169,20 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
   useEffect(() => {
     mountedRef.current = true;
 
+    if (isConfigured) {
+      renderWidget().catch(() => {
+        if (mountedRef.current) {
+          setLoadError('Bot protection could not be loaded. Please refresh and try again.');
+        }
+      });
+    }
+
     return () => {
       mountedRef.current = false;
       settlePendingChallenge('reject', new Error('Bot protection was closed before it finished.'));
       removeWidget();
     };
-  }, [removeWidget, settlePendingChallenge]);
+  }, [isConfigured, removeWidget, renderWidget, settlePendingChallenge]);
 
   useEffect(() => {
     if (resetSignal > 0) resetWidget();

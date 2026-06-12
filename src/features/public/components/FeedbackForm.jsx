@@ -162,7 +162,6 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
       description="Tell us what felt unclear, broken, or worth improving."
       formTitle="Share your feedback"
       formDescription="Spot something confusing, broken, or worth improving? Send it here."
-      heroImage="/brand/fitmacros-feedback-hero.webp"
     >
       <PublicSupportSubmissionForm
         values={values}

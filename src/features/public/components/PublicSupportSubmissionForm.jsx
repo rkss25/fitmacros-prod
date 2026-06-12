@@ -1,4 +1,5 @@
 import Button from '../../../components/ui/Button';
+import { appIcons } from '../../../components/ui/appIcons';
 import { HoneypotInputControl } from '../../../components/ui/SharedFormControls';
 import PublicBotProtection from './PublicBotProtection';
 import PublicFormField from './PublicFormField';
@@ -9,6 +10,8 @@ import {
 } from '../lib/publicSubmissionAttachments';
 
 import styles from './PublicSubmissionForm.module.css';
+
+const LoadingIcon = appIcons.actions.loading;
 
 export default function PublicSupportSubmissionForm({
   values,
@@ -47,7 +50,6 @@ export default function PublicSupportSubmissionForm({
           required
           disabled={submitting && !isIdentityLocked}
           locked={isIdentityLocked}
-          placeholder="Your name or alias"
         />
         <PublicFormField
           label="Email"
@@ -59,7 +61,6 @@ export default function PublicSupportSubmissionForm({
           required
           disabled={submitting && !isIdentityLocked}
           locked={isIdentityLocked}
-          placeholder="you@example.com"
         />
       </div>
 
@@ -73,7 +74,7 @@ export default function PublicSupportSubmissionForm({
         error={categoryError}
         required
         disabled={submitting}
-        placeholder="Choose a category"
+        placeholder=""
       />
 
       <PublicFormField
@@ -86,7 +87,6 @@ export default function PublicSupportSubmissionForm({
         error={errors.message}
         required
         disabled={submitting}
-        placeholder="Type here.."
       />
 
       <PublicFormField
@@ -114,7 +114,10 @@ export default function PublicSupportSubmissionForm({
       <PublicFormSubmitState error={submitError} />
 
       <div className={styles.actionRow}>
-        <Button type="submit" disabled={submitting}>{submitting ? 'Sending…' : submitLabel}</Button>
+        <Button type="submit" disabled={submitting} className={styles.submitButton} aria-busy={submitting ? 'true' : undefined}>
+          <span>{submitLabel}</span>
+          {submitting ? <LoadingIcon className={styles.submitSpinner} size={16} strokeWidth={2.2} aria-hidden="true" /> : null}
+        </Button>
       </div>
     </form>
   );

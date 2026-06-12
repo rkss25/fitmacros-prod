@@ -1,6 +1,8 @@
 .header {
   position: sticky;
   top: 0;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
   padding-top: var(--top-nav-safe-padding-top);
   background: var(--system-background);
   z-index: 35;
@@ -16,6 +18,10 @@
 }
 
 .inner {
+  width: min(100%, var(--content-max-width));
+  margin: 0 auto;
+  padding-right: max(14px, var(--safe-area-right));
+  padding-left: max(14px, var(--safe-area-left));
   min-height: 56px;
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) 44px;

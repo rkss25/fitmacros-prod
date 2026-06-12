@@ -73,7 +73,7 @@ export default function PublicFormField({
   });
   const normalizedOptions = options.map(normalizePublicFormOption).filter((option) => option.value || option.label);
   const hasEmptyOption = normalizedOptions.some((option) => option.value === '');
-  const selectPlaceholder = placeholder || (required ? `Choose ${String(label || 'an option').toLowerCase()}` : '');
+  const selectPlaceholder = placeholder ?? '';
   const shouldRenderAttachments = Boolean(
     (isAttachmentsOnly || allowAttachments) && (onAttachmentChange || onAttachmentsChange)
   );
@@ -118,8 +118,8 @@ export default function PublicFormField({
             aria-describedby={describedBy}
             className="input-control fm-public-form-field__control fm-public-form-field__select"
           >
-            {selectPlaceholder && !hasEmptyOption ? (
-              <option value="" disabled>
+            {required && !hasEmptyOption ? (
+              <option value="" disabled aria-label={selectPlaceholder || `${label || 'Option'} not selected`}>
                 {selectPlaceholder}
               </option>
             ) : null}

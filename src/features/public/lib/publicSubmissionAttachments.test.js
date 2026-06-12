@@ -1,7 +1,6 @@
 import {
   buildPublicSubmissionAttachmentDrafts,
   getPublicSubmissionAttachmentHelpText,
-  MAX_PUBLIC_SUBMISSION_ATTACHMENTS,
   MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES,
   preparePublicSubmissionAttachmentDrafts,
   serializePublicSubmissionAttachments,
@@ -16,7 +15,7 @@ describe('publicSubmissionAttachments', () => {
     expect(result.error).toBe('');
     expect(result.attachments).toHaveLength(1);
     expect(result.attachments[0].name).toBe('note.jpg');
-    expect(getPublicSubmissionAttachmentHelpText()).toContain(String(MAX_PUBLIC_SUBMISSION_ATTACHMENTS));
+    expect(getPublicSubmissionAttachmentHelpText()).toBe('PDF, JPG, or PNG • Max 3 Files • Max 10.0 MB');
   });
 
   it('rejects unsupported file types', () => {

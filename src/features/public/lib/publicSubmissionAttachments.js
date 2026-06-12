@@ -72,7 +72,7 @@ function unsupportedTypeMessage(filename = 'This file') {
 }
 
 export function getPublicSubmissionAttachmentHelpText() {
-  return `${PUBLIC_SUBMISSION_ATTACHMENT_ALLOWED_LABEL} • Max ${formatFileSize(MAX_PUBLIC_SUBMISSION_ATTACHMENT_BYTES)} each • Up to ${MAX_PUBLIC_SUBMISSION_ATTACHMENTS} files`;
+  return 'PDF, JPG, or PNG • Max 3 Files • Max 10.0 MB';
 }
 
 export function buildPublicSubmissionAttachmentDrafts({

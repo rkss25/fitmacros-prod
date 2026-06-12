@@ -4544,3 +4544,23 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Contact/Feedback hero width/theme CSS, Turnstile client flow, Turnstile hostname preview support, targeted tests, docs, and changelog only.
 - No Paddle entitlement logic, Resend delivery templates, Firebase rules, simulator math, food logging, onboarding, dashboard, meals, insights, ads, or analytics were modified.
+
+## PUBLIC-10 — Contact/Feedback app-rail cleanup and managed Turnstile stabilization
+**Date:** 2026-06-12
+**Type:** public/authenticated support form hotfix
+
+### Changed
+- Removed Contact/Feedback hero image usage after visual review; the intro is now a smaller app-native hero block with the form pulled closer underneath it.
+- Kept Contact/Feedback readable content and form card inside the existing central content rail, with internal margins so the card no longer touches the rail edges.
+- Updated the authenticated top nav to render a full-width bar while keeping menu, brand, and notification content constrained to the app content width.
+- Reused the shared app card radius for the Contact/Feedback form instead of the oversized rounded treatment.
+- Removed noisy placeholders from Name, Email, Category, and Message fields.
+- Extracted shared public social links so Contact/Feedback and the public footer use one icon/touch behavior path.
+- Updated social links to use the existing footer-style visual treatment with non-lingering mobile touch handling.
+- Updated attachment helper copy to `PDF, JPG, or PNG • Max 3 Files • Max 10.0 MB` while keeping PDF/JPG/PNG-only validation.
+- Changed the submit CTA to keep the `Submit` label and show a small inline spinner while sending instead of replacing the CTA with `Sending…`.
+- Changed Turnstile to quietly render a managed widget on mount and reuse its token on submit, avoiding the fragile delayed invisible execution path.
+
+### Scope
+- Contact/Feedback shared UI, public social links, authenticated top-nav width behavior, Turnstile client behavior, targeted tests, docs, and changelog only.
+- No Paddle entitlement logic, Resend delivery templates, Firebase rules, simulator math, food logging, onboarding, dashboard, meals, insights, ads, or analytics were modified.

@@ -140,7 +140,6 @@ export default function ContactForm() {
       description="For billing, account, partnership, press, or company questions."
       formTitle="Send us a message"
       formDescription="Keep it clear and include a screenshot when it helps."
-      heroImage="/brand/fitmacros-contact-hero.webp"
     >
       <PublicSupportSubmissionForm
         values={values}

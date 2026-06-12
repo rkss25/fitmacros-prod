@@ -43,6 +43,21 @@
   min-width: 146px;
 }
 
+.submitButton:disabled {
+  cursor: wait;
+  background: var(--primary-button-background);
+  color: var(--primary-button-foreground);
+  -webkit-text-fill-color: var(--primary-button-foreground);
+  border-color: transparent;
+  opacity: 0.92;
+}
+
+.submitSpinner {
+  display: block;
+  flex: 0 0 auto;
+  animation: fitmacros-spinner-rotate 0.9s linear infinite;
+}
+
 .submitMessage {
   min-width: 0;
   margin: -2px 0 0;

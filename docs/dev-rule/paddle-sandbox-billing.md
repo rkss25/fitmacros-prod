@@ -432,3 +432,35 @@ TURNSTILE_ALLOWED_HOSTNAME_SUFFIXES=webcontainer.io
 ```
 
 Keep this configuration non-secret and explicit. Do not remove staging/production exact hostname checks.
+
+## 2026-06-12 Contact/Feedback app-rail cleanup and managed Turnstile stabilization
+
+Contact and Feedback should now follow the actual fitmacros app rail rather than a landing-page image experiment. The hero image idea is paused. The intro section should be compact, left-aligned, and close to the form card. The top navigation bar may span the full viewport, but its contents must remain constrained to `--content-max-width`.
+
+Support form content rules:
+
+```text
+Contact: Let’s connect
+Highlight: connect
+Description: For billing, account, partnership, press, or company questions.
+
+Feedback: Help us improve
+Highlight: improve
+Description: Tell us what felt unclear, broken, or worth improving.
+```
+
+Do not add placeholder noise to labeled fields. Name, Email, Category, and Message should stay blank until there is an actual value. Category must still use the shared select control and icon.
+
+Attachment helper copy is locked to:
+
+```text
+PDF, JPG, or PNG • Max 3 Files • Max 10.0 MB
+```
+
+The attachment box keeps selected files inside the dashed box. Frontend and backend validation remain limited to PDF, JPG/JPEG, and PNG.
+
+Submit CTAs should keep the `Submit` label while showing an inline spinner/icon during sending. Do not replace the CTA with a plain `Sending…` text-only state.
+
+The public social links are shared through a reusable component so footer and Contact/Feedback links use the same non-lingering touch behavior on mobile. Any future repeated social-link UI should use the shared component rather than reimplementing anchor/icon behavior.
+
+Turnstile now renders a quiet managed widget on mount so a token can be ready before submit. The widget remains visually hidden from users, but it is a real Cloudflare widget instance and the backend Siteverify check remains mandatory. Do not return to invalid invisible size settings or fragile delayed execute-only flows.

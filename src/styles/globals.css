@@ -1634,6 +1634,13 @@ input[type='number']::-webkit-inner-spin-button {
   border-radius: var(--radius-md);
   color: var(--text-muted);
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.fm-public-social-link:active {
+  transform: none;
+  filter: none;
 }
 
 @media (max-width: 900px) {
