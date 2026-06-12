@@ -29,8 +29,8 @@
   --color-brand-accent-contrast: #06110a;
   --primary-button-background: linear-gradient(180deg, var(--color-brand-accent) 0%, var(--color-brand-accent-strong) 100%);
   --primary-button-foreground: var(--color-brand-accent-contrast);
-  --premium: #ffe600;
-  --premium-soft: rgba(255, 230, 0, 0.16);
+  --premium: #d79a16;
+  --premium-soft: rgba(215, 154, 22, 0.16);
   --danger: #ff0000;
   --danger-soft: rgba(255, 0, 0, 0.1);
   --danger-border: rgba(255, 0, 0, 0.2);
@@ -738,8 +738,8 @@ html[data-ios-standalone-pwa='true'] {
   --accent: var(--color-brand-accent);
   --accent-strong: var(--color-brand-accent-strong);
   --accent-soft: rgba(0, 230, 118, 0.12);
-  --premium: #ffe600;
-  --premium-soft: rgba(255, 230, 0, 0.18);
+  --premium: #ffd35a;
+  --premium-soft: rgba(255, 211, 90, 0.18);
   --danger: #ff4d5e;
   --danger-soft: rgba(255, 77, 94, 0.12);
   --danger-border: rgba(255, 77, 94, 0.22);

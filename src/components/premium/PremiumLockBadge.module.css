@@ -1,0 +1,13 @@
+.badge {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--premium);
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--premium) 26%, transparent));
+  flex: 0 0 auto;
+}
+
+.badge svg {
+  display: block;
+}

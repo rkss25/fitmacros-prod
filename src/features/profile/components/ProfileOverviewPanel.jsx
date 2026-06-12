@@ -74,6 +74,7 @@ export default function ProfileOverviewPanel({
         title="Profile"
         description="Personal details used for recommendations."
         fields={profileFields}
+        defaultExpanded={false}
       />
 
       <SummaryFieldSection
@@ -81,6 +82,7 @@ export default function ProfileOverviewPanel({
         title="Targets"
         description="Daily numbers your logs compare against."
         fields={targetFields}
+        defaultExpanded={false}
       />
     </div>
   );

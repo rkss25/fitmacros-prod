@@ -339,17 +339,22 @@ async function syncPaddleSubscriptionToFirestore(subscription) {
     getPaddleCurrentPeriodEnd(subscription)
   );
   const trialEndsAt = toTimestampFromIsoOrNull(getPaddleTrialEndsAt(subscription));
+  const startedAt = toTimestampFromIsoOrNull(
+    subscription?.started_at || subscription?.created_at || subscription?.createdAt
+  );
 
   await writePremiumEntitlement(resolvedUid, {
     ...payload.entitlement,
     currentPeriodEnd,
     trialEndsAt,
+    startedAt,
   });
 
   await writeSubscriptionState(resolvedUid, {
     ...payload.subscriptionState,
     currentPeriodEnd,
     trialEndsAt,
+    startedAt,
   });
 }
 

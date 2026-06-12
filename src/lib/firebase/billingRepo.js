@@ -15,7 +15,7 @@ function normalizeEntitlementSnapshot(snapshot) {
 
   const data = snapshot.data() || {};
 
-  return {
+  const normalized = {
     active: Boolean(data.active),
     plan: data.plan || null,
     status: data.status || null,
@@ -33,6 +33,14 @@ function normalizeEntitlementSnapshot(snapshot) {
     updatedAt: data.updatedAt || null,
     lastSyncedAt: data.lastSyncedAt || data.updatedAt || null,
   };
+
+  ['currentPeriodEnd', 'trialEndsAt', 'startedAt', 'cancelAtPeriodEnd', 'pastDueGraceDays'].forEach((key) => {
+    if (Object.prototype.hasOwnProperty.call(data, key)) {
+      normalized[key] = data[key] ?? null;
+    }
+  });
+
+  return normalized;
 }
 
 async function readPremiumEntitlement(uid) {

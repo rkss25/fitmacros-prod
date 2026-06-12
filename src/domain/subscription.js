@@ -96,6 +96,15 @@ export function normalizeSubscription(input = {}) {
     status: normalizeStatusValue(input.status, plan),
     entitlements,
     lastSyncedAt: input.lastSyncedAt || null,
+    billingInterval: input.billingInterval || null,
+    currentPeriodEnd: input.currentPeriodEnd || null,
+    trialEndsAt: input.trialEndsAt || null,
+    startedAt: input.startedAt || null,
+    cancelAtPeriodEnd: input.cancelAtPeriodEnd ?? null,
+    paddleCustomerId: input.paddleCustomerId || null,
+    paddleSubscriptionId: input.paddleSubscriptionId || null,
+    paddlePriceId: input.paddlePriceId || null,
+    pastDueGraceDays: input.pastDueGraceDays ?? null,
     source,
     isVerified,
     accessMode: isVerified ? 'verified' : 'client_preview',
@@ -152,6 +161,13 @@ export function getFeatureAccessState(subscription, featureKey) {
     source: normalizedSubscription.source,
     isVerified: normalizedSubscription.isVerified,
     accessMode: normalizedSubscription.accessMode,
+    billingInterval: normalizedSubscription.billingInterval,
+    currentPeriodEnd: normalizedSubscription.currentPeriodEnd,
+    trialEndsAt: normalizedSubscription.trialEndsAt,
+    startedAt: normalizedSubscription.startedAt,
+    cancelAtPeriodEnd: normalizedSubscription.cancelAtPeriodEnd,
+    paddleSubscriptionId: normalizedSubscription.paddleSubscriptionId,
+    paddleCustomerId: normalizedSubscription.paddleCustomerId,
   };
 }
 
@@ -208,6 +224,13 @@ export function getPlanPresentation(subscription = {}) {
     source: normalizedSubscription.source,
     isVerified: normalizedSubscription.isVerified,
     accessMode: normalizedSubscription.accessMode,
+    billingInterval: normalizedSubscription.billingInterval,
+    currentPeriodEnd: normalizedSubscription.currentPeriodEnd,
+    trialEndsAt: normalizedSubscription.trialEndsAt,
+    startedAt: normalizedSubscription.startedAt,
+    cancelAtPeriodEnd: normalizedSubscription.cancelAtPeriodEnd,
+    paddleSubscriptionId: normalizedSubscription.paddleSubscriptionId,
+    paddleCustomerId: normalizedSubscription.paddleCustomerId,
   };
 }
 

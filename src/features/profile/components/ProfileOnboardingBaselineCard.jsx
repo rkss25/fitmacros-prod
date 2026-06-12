@@ -55,6 +55,7 @@ export default function ProfileOnboardingBaselineCard({
         title="Onboarding"
         description="Original setup snapshot for reference."
         fields={baselineFields}
+        defaultExpanded={false}
       />
     </div>
   );

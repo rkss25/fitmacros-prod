@@ -3,6 +3,7 @@ import AboutScreen from '../features/public/AboutScreen';
 import ArticleDetailScreen from '../features/public/ArticleDetailScreen';
 import ArticlesScreen from '../features/public/ArticlesScreen';
 import FeaturesScreen from '../features/public/FeaturesScreen';
+import LandingScreen from '../features/public/LandingScreen';
 import InfoPageScreen from '../features/public/InfoPageScreen';
 import PricingScreen from '../features/public/PricingScreen';
 import RoadmapScreen from '../features/public/RoadmapScreen';
@@ -25,6 +26,18 @@ const renderMoreInfoPage = (pageKey, props) => {
 };
 
 const moreScreens = {
+  home: {
+    render: (props) => (
+      <LandingScreen
+        {...props}
+        onNavigateToLogin={() => {
+          props.resetMoreContextScreen();
+          props.setActiveTab('dashboard');
+        }}
+        onNavigateToFeatures={() => props.openMoreContextScreen('features')}
+      />
+    ),
+  },
   about: {
     render: (props) => (
       <AboutScreen

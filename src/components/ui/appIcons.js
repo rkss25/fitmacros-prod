@@ -45,6 +45,7 @@ import {
   Footprints,
   Gauge,
   History,
+  House,
   Image,
   Infinity as InfinityIcon,
   Info,
@@ -272,6 +273,7 @@ export const appIcons = {
     close: X,
   },
   more: {
+    home: House,
     simulator: Gauge,
     premium: Crown,
     lock: LockKeyhole,

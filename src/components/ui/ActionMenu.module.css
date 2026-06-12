@@ -34,7 +34,7 @@
   width: 100%;
   padding: 9px 8px;
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
+  grid-template-columns: 18px minmax(0, 1fr) 18px;
   gap: 10px;
   align-items: center;
   border: none;
@@ -63,10 +63,6 @@
 
 .itemDanger {
   color: var(--danger);
-}
-
-.itemPremium {
-  color: var(--premium);
 }
 
 .itemDisabled {
@@ -110,4 +106,15 @@
   line-height: var(--line-height-body);
   font-weight: var(--type-weight-helper);
   color: var(--type-color-helper);
+}
+
+.itemLockBadge {
+  justify-self: end;
+  align-self: start;
+  margin-top: 1px;
+}
+
+.itemMetaPlaceholder {
+  width: 18px;
+  height: 1px;
 }

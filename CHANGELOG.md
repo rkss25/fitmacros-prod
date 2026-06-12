@@ -4596,3 +4596,21 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Contact/Feedback validation, Turnstile submit handling, confirmation receipt content, submit icon animation, social touch behavior, targeted tests, docs, and changelog only.
 - No Paddle entitlement logic, Resend support-notification templates, Firebase rules, simulator math, food logging, onboarding, dashboard, meals, insights, ads, or analytics were modified.
+
+## NAV-01 — More menu premium marker and Profile subscription section
+**Date:** 2026-06-12
+**Type:** authenticated navigation/profile refinement
+
+### Changed
+- Updated premium-gated menu rows so the original feature icon remains visible and a small shared gold lock badge appears at the far right instead of replacing the original icon or tinting the whole row.
+- Applied the same shared premium lock badge pattern to the main More menu Simulator row and the meal template Auto-log action menu row.
+- Refined the premium accent token from harsh neon yellow to a richer gold that remains more readable across light and dark themes.
+- Grouped secondary More menu entries under lightweight category labels without divider lines, while preserving the special Profile card and keeping Theme, Accent, and Sign out in their bottom placement area.
+- Added a Home entry in the More menu to open the landing page from the authenticated app context.
+- Added a Subscription section to Profile immediately after the profile summary card, with Free users seeing their plan and a Go Premium action, and subscribed users seeing their plan, start date, next billing date, and a Manage subscription action through the existing Paddle portal flow.
+- Changed Profile, Targets, Onboarding, and Subscription sections so they are collapsed by default instead of expanding automatically.
+- Preserved Paddle entitlement normalization while carrying subscription metadata needed by the Profile subscription section.
+
+### Scope
+- More menu organization, shared premium badge display, meal action premium marker, profile subscription presentation, subscription metadata plumbing, targeted tests, docs, and changelog only.
+- No Contact/Feedback submit flow, Resend templates, Firebase rules, simulator math, food logging, onboarding flow, dashboard, meals logging logic, insights, ads, or analytics behavior was modified.

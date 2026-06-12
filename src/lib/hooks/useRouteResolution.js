@@ -9,6 +9,7 @@ import {
 import { getNormalizedPath } from '../../app/seo/routeManifest';
 
 const morePathByScreen = {
+  home: '/',
   about: '/about',
   features: '/features',
   pricing: '/pricing',

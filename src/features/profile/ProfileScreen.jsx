@@ -29,6 +29,7 @@ import ProfileInformationSection from './components/ProfileInformationSection';
 import ProfileMacrosSection from './components/ProfileMacrosSection';
 import ProfileOnboardingBaselineCard from './components/ProfileOnboardingBaselineCard';
 import ProfileOverviewPanel from './components/ProfileOverviewPanel';
+import ProfileSubscriptionSection from './components/ProfileSubscriptionSection';
 import { ProfileWorkspaceComposer } from './components/ProfileEditComposer';
 import {
   ProfileActionBar,
@@ -790,6 +791,8 @@ export default function ProfileScreen({ mode = 'update' }) {
               onAvatarSelected={handleProfileAvatarSelected}
               onRemovePhoto={handleRemoveProfilePhoto}
             />
+
+            <ProfileSubscriptionSection />
 
             <ProfileWorkspaceComposer
               open={activeComposer === 'workspace'}

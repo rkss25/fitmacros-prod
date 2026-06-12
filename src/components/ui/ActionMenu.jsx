@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { appIcons } from './appIcons';
+import PremiumLockBadge from '../premium/PremiumLockBadge';
 import IconButton from './IconButton';
 import { compactActionMenuConfig } from './sharedButtonStyles';
 import styles from './ActionMenu.module.css';
@@ -275,7 +276,6 @@ export default function ActionMenu({
                       styles.item,
                       index > 0 ? styles.itemDivided : '',
                       item.tone === 'danger' ? styles.itemDanger : '',
-                      item.tone === 'premium' ? styles.itemPremium : '',
                       disabled || item.disabled ? styles.itemDisabled : '',
                     ].filter(Boolean).join(' ')}
                   >
@@ -294,6 +294,7 @@ export default function ActionMenu({
                         </div>
                       ) : null}
                     </div>
+                    {item.premiumLocked ? <PremiumLockBadge className={styles.itemLockBadge} /> : <span className={styles.itemMetaPlaceholder} aria-hidden="true" />}
                   </button>
                 );
               })}

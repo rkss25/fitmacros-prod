@@ -511,3 +511,21 @@ Attachment filenames
 Confirmation emails must not include technical context, browser/device metadata, internal routing details, or actual attachment files copied back to the user. BCC to fitmacros support remains expected.
 
 Repeated social-link UI should continue using the shared public social component so mobile touch/focus states do not linger after taps.
+
+## 2026-06-12 More menu premium marker and Profile subscription section
+
+Premium-gated navigation rows should keep their original feature icon. Do not replace the original feature icon with a lock and do not tint the entire icon/text row as premium. Instead, use the shared `PremiumLockBadge` at the far right of the row.
+
+Expected pattern:
+
+```text
+[feature icon] Feature label        [gold lock]
+```
+
+This applies to shared menu/action surfaces, including the main More menu Simulator row and the meal template Auto-log action row.
+
+The premium accent should remain a gold token, but not the harsh neon yellow that becomes hard to read in light theme. Use the shared `--premium` token for premium badges and premium CTAs rather than one-off colors.
+
+The main More menu should preserve its special Profile card and bottom placement for Theme, Accent, and Sign out. Secondary links may be grouped under lightweight category labels, but do not introduce divider lines.
+
+Profile should include a Subscription section immediately after the profile summary card. The section should be collapsed by default, use the same collapsible section language as the rest of Profile, and use the existing Paddle portal session flow for Manage subscription. Free users should see Free plus Go Premium. Premium users should see plan, start date, next billing date, and Manage subscription.
