@@ -1,3 +1,36 @@
+## PROFILE-01 — Profile subscription section revamp
+**Date:** 2026-06-12
+**Type:** authenticated profile UI refinement / Paddle billing presentation
+
+### Changed
+- Moved the Profile Subscription section to the end of the Profile screen after the Onboarding baseline card.
+- Reworked the Subscription section into an even six-field summary using the same compact field-card rhythm as other profile summary sections.
+- Replaced the previous action button with an inline text link field for Manage subscription. Premium users open the Paddle portal in a new tab/window; free users see a simple View plans link that keeps routing through the existing Premium tab.
+- Expanded the visible subscription details to use the Paddle-backed billing summary already exposed by the billing store: plan, status, billing cycle, renewal/access date, Paddle sync date, and management action.
+
+### Scope
+- Scoped to Profile screen ordering, Profile subscription presentation, and session changelog only.
+- No Paddle backend, entitlement sync, Firebase rules, checkout flow, premium gates, auth/onboarding, food logging, simulator math, ads, analytics, PWA behavior, or public pages changed.
+
+## MORE-02 — More Menu special item and settings refinement
+**Date:** 2026-06-12
+**Type:** authenticated navigation UI refinement
+
+### Changed
+- Added a reusable `SpecialMenuItem` presentation inside the More overlay so Profile and Go Premium share the same special-item height and structure.
+- Updated Profile helper text to `View Profile`.
+- Updated Go Premium to use a crown icon, premium accent title styling, and `View Plans` helper text.
+- Moved Theme, Accent, and Sign out into a new SETTINGS category placed at the end of the More menu.
+- Kept APP focused on Simulator while preserving the existing premium lock marker behavior for locked simulator access.
+
+### Verified
+- Reviewed current route coverage in `src/app/routes.config.js`, `src/app/navigation.js`, `src/app/moreContextScreens.jsx`, `src/app/seo/routeManifest.js`, and public info page registration before changing the menu.
+- Did not add new menu routes blindly: core app tabs remain in primary navigation, Premium/Profile remain special items, Notifications remains a top action, onboarding/login are not relevant signed-in More menu destinations, and Feedback remains an authenticated More context screen even though it is not a canonical public SEO route.
+
+### Scope
+- Scoped to the authenticated More overlay presentation, More overlay styling, and changelog only.
+- No Firebase rules, auth/onboarding gates, Paddle entitlement logic, public page routing, contact/feedback form behavior, simulator math, food logging, ads, analytics, PWA behavior, or backend functions changed.
+
 ## MORE-01 — More Menu category refinement and premium card alignment
 **Date:** 2026-06-12
 **Type:** authenticated navigation UI refinement

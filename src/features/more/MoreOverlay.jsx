@@ -497,37 +497,29 @@ export default function MoreOverlay() {
         />
 
         <div ref={scrollBodyRef} className={styles.scrollBody}>
-          <button
-            type="button"
-            data-no-press="true"
-            className={styles.profileCard}
+          <SpecialMenuItem
+            title={greeting}
+            subtitle="View Profile"
             onClick={() => navigateToTab('profile')}
-          >
-            <UserAvatar
-              imageSrc={profilePhotoSrc}
-              fallbackGender={savedProfile?.sex || profileRecord?.sex || profileRecord?.profile?.sex}
-              label="Profile photo"
-              className={styles.avatar}
-              iconSize={18}
-            />
-            <span className={styles.profileCopy}>
-              <span className={styles.profileName}>{greeting}</span>
-              <span className={styles.profileHint}>View profile</span>
-            </span>
-          </button>
+            visual={(
+              <UserAvatar
+                imageSrc={profilePhotoSrc}
+                fallbackGender={savedProfile?.sex || profileRecord?.sex || profileRecord?.profile?.sex}
+                label="Profile photo"
+                className={styles.avatar}
+                iconSize={18}
+              />
+            )}
+          />
 
           {showGoPremium ? (
-            <button
-              type="button"
-              data-no-press="true"
-              className={[styles.profileCard, styles.premiumCard].filter(Boolean).join(' ')}
+            <SpecialMenuItem
+              title="Go Premium"
+              subtitle="View Plans"
               onClick={handleGoPremium}
-            >
-              <span className={styles.profileCopy}>
-                <span className={styles.profileName}>Go Premium</span>
-                <span className={styles.profileHint}>Unlock premium tools</span>
-              </span>
-            </button>
+              premium
+              titleIcon={<appIcons.more.premium size={16} strokeWidth={2.2} aria-hidden="true" />}
+            />
           ) : null}
 
           <div className={styles.list}>
@@ -538,6 +530,41 @@ export default function MoreOverlay() {
                 locked={!hasSimulatorAccess}
                 onClick={handleSimulator}
               />
+            </MenuSection>
+
+            <MenuSection label="COMPANY">
+              <MenuRow icon={<appIcons.more.home {...rowIconProps} />} label="Home" onClick={handleHome} />
+              <MenuRow icon={<appIcons.more.about {...rowIconProps} />} label="About" onClick={() => navigateToMoreScreen('about')} />
+              <MenuRow icon={<appIcons.more.features {...rowIconProps} />} label="Features" onClick={() => navigateToMoreScreen('features')} />
+              <MenuRow icon={<appIcons.more.pricing {...rowIconProps} />} label="Pricing" onClick={() => navigateToMoreScreen('pricing')} />
+              <MenuRow icon={<appIcons.more.articles {...rowIconProps} />} label="Articles" onClick={() => navigateToMoreScreen('articles')} />
+              <MenuRow icon={<appIcons.more.roadmap {...rowIconProps} />} label="Roadmap" onClick={() => navigateToMoreScreen('roadmap')} />
+              <MenuRow icon={<appIcons.more.careers {...rowIconProps} />} label="Careers" onClick={() => navigateToMoreScreen('careers')} />
+            </MenuSection>
+
+            <MenuSection label="HELP & SUPPORT">
+              {installEntryVisible ? (
+                <MenuRow icon={<appIcons.more.install {...rowIconProps} />} label="Install App" onClick={handleInstallApp} />
+              ) : null}
+              <MenuRow icon={<appIcons.more.support {...rowIconProps} />} label="Support Center" onClick={() => navigateToMoreScreen('support')} />
+              <MenuRow icon={<appIcons.more.troubleshooting {...rowIconProps} />} label="Troubleshooting" onClick={() => navigateToMoreScreen('troubleshooting')} />
+              <MenuRow icon={<appIcons.more.faq {...rowIconProps} />} label="FAQ" onClick={() => navigateToMoreScreen('faq')} />
+              <MenuRow icon={<appIcons.more.status {...rowIconProps} />} label="Status" onClick={() => navigateToMoreScreen('status')} />
+            </MenuSection>
+
+            <MenuSection label="CONTACT">
+              <MenuRow icon={<appIcons.more.contact {...rowIconProps} />} label="Contact" onClick={() => navigateToMoreScreen('contact')} />
+              <MenuRow icon={<appIcons.more.feedback {...rowIconProps} />} label="Feedback" onClick={() => navigateToMoreScreen('feedback')} />
+            </MenuSection>
+
+            <MenuSection label="LEGAL & ACCOUNT">
+              <MenuRow icon={<appIcons.more.terms {...rowIconProps} />} label="Terms of Service" onClick={() => navigateToMoreScreen('terms')} />
+              <MenuRow icon={<appIcons.more.privacy {...rowIconProps} />} label="Privacy Policy" onClick={() => navigateToMoreScreen('privacy')} />
+              <MenuRow icon={<appIcons.more.cookies {...rowIconProps} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
+              <MenuRow icon={<appIcons.more.deleteAccount {...rowIconProps} />} label="Delete Account" onClick={() => navigateToMoreScreen('delete-account')} />
+            </MenuSection>
+
+            <MenuSection label="SETTINGS">
               <PreferenceMenuRow icon={<appIcons.more.theme {...rowIconProps} />} label="Theme">
                 {themeOptions.map((option) => {
                   const Icon = option.icon;
@@ -610,38 +637,6 @@ export default function MoreOverlay() {
                   </span>
                 </div>
               </div>
-            </MenuSection>
-
-            <MenuSection label="COMPANY">
-              <MenuRow icon={<appIcons.more.home {...rowIconProps} />} label="Home" onClick={handleHome} />
-              <MenuRow icon={<appIcons.more.about {...rowIconProps} />} label="About" onClick={() => navigateToMoreScreen('about')} />
-              <MenuRow icon={<appIcons.more.features {...rowIconProps} />} label="Features" onClick={() => navigateToMoreScreen('features')} />
-              <MenuRow icon={<appIcons.more.pricing {...rowIconProps} />} label="Pricing" onClick={() => navigateToMoreScreen('pricing')} />
-              <MenuRow icon={<appIcons.more.articles {...rowIconProps} />} label="Articles" onClick={() => navigateToMoreScreen('articles')} />
-              <MenuRow icon={<appIcons.more.roadmap {...rowIconProps} />} label="Roadmap" onClick={() => navigateToMoreScreen('roadmap')} />
-              <MenuRow icon={<appIcons.more.careers {...rowIconProps} />} label="Careers" onClick={() => navigateToMoreScreen('careers')} />
-            </MenuSection>
-
-            <MenuSection label="HELP & SUPPORT">
-              {installEntryVisible ? (
-                <MenuRow icon={<appIcons.more.install {...rowIconProps} />} label="Install App" onClick={handleInstallApp} />
-              ) : null}
-              <MenuRow icon={<appIcons.more.support {...rowIconProps} />} label="Support Center" onClick={() => navigateToMoreScreen('support')} />
-              <MenuRow icon={<appIcons.more.troubleshooting {...rowIconProps} />} label="Troubleshooting" onClick={() => navigateToMoreScreen('troubleshooting')} />
-              <MenuRow icon={<appIcons.more.faq {...rowIconProps} />} label="FAQ" onClick={() => navigateToMoreScreen('faq')} />
-              <MenuRow icon={<appIcons.more.status {...rowIconProps} />} label="Status" onClick={() => navigateToMoreScreen('status')} />
-            </MenuSection>
-
-            <MenuSection label="CONTACT">
-              <MenuRow icon={<appIcons.more.contact {...rowIconProps} />} label="Contact" onClick={() => navigateToMoreScreen('contact')} />
-              <MenuRow icon={<appIcons.more.feedback {...rowIconProps} />} label="Feedback" onClick={() => navigateToMoreScreen('feedback')} />
-            </MenuSection>
-
-            <MenuSection label="LEGAL & ACCOUNT">
-              <MenuRow icon={<appIcons.more.terms {...rowIconProps} />} label="Terms of Service" onClick={() => navigateToMoreScreen('terms')} />
-              <MenuRow icon={<appIcons.more.privacy {...rowIconProps} />} label="Privacy Policy" onClick={() => navigateToMoreScreen('privacy')} />
-              <MenuRow icon={<appIcons.more.cookies {...rowIconProps} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
-              <MenuRow icon={<appIcons.more.deleteAccount {...rowIconProps} />} label="Delete Account" onClick={() => navigateToMoreScreen('delete-account')} />
               <MenuRow icon={<appIcons.more.signOut {...rowIconProps} />} label="Sign out" onClick={handleSignOut} danger />
             </MenuSection>
           </div>
@@ -659,6 +654,30 @@ export default function MoreOverlay() {
         onClose={() => setConsentPreferencesOpen(false)}
       />
     </DialogOverlay>
+  );
+}
+
+function SpecialMenuItem({ title, subtitle, onClick, visual = null, titleIcon = null, premium = false }) {
+  const hasVisual = Boolean(visual);
+
+  return (
+    <button
+      type="button"
+      data-no-press="true"
+      data-has-visual={hasVisual ? 'true' : 'false'}
+      data-premium={premium ? 'true' : 'false'}
+      className={styles.specialMenuItem}
+      onClick={onClick}
+    >
+      {hasVisual ? <span className={styles.specialMenuVisual}>{visual}</span> : null}
+      <span className={styles.specialMenuCopy}>
+        <span className={styles.specialMenuTitleRow}>
+          {titleIcon ? <span className={styles.specialMenuTitleIcon}>{titleIcon}</span> : null}
+          <span className={styles.specialMenuTitle}>{title}</span>
+        </span>
+        <span className={styles.specialMenuHint}>{subtitle}</span>
+      </span>
+    </button>
   );
 }
 

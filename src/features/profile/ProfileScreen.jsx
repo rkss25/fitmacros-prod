@@ -792,8 +792,6 @@ export default function ProfileScreen({ mode = 'update' }) {
               onRemovePhoto={handleRemoveProfilePhoto}
             />
 
-            <ProfileSubscriptionSection />
-
             <ProfileWorkspaceComposer
               open={activeComposer === 'workspace'}
               infoForm={infoForm}
@@ -811,6 +809,8 @@ export default function ProfileScreen({ mode = 'update' }) {
               onboardingRecordLoading={onboardingRecordLoading}
               onboardingRecordStatus={onboardingRecordStatus}
             />
+
+            <ProfileSubscriptionSection />
           </>
         )}
       </div>

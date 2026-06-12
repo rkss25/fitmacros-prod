@@ -1,6 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
-import Button from '../../../components/ui/Button';
 import LogSectionCard from '../../../components/ui/LogSectionCard';
 import { SummaryFieldCard } from '../../../components/ui/SummaryFieldSection';
 import { appIcons } from '../../../components/ui/appIcons';
@@ -75,6 +74,113 @@ function formatPlanLabel(planSummary = {}) {
   return ['Premium', suffix].filter(Boolean).join(' ');
 }
 
+function formatBillingInterval(planSummary = {}) {
+  if (!planSummary?.isPremium) {
+    return 'Not billed';
+  }
+
+  const interval = String(planSummary.billingInterval || '').trim().toLowerCase();
+
+  if (interval === 'annual' || interval === 'yearly') {
+    return 'Annual';
+  }
+
+  if (interval === 'monthly') {
+    return 'Monthly';
+  }
+
+  return 'Synced from Paddle';
+}
+
+function formatStatus(planSummary = {}) {
+  if (!planSummary?.isPremium) {
+    return 'Standard access';
+  }
+
+  return planSummary.label || 'Premium active';
+}
+
+function formatAccessDate(planSummary = {}) {
+  if (!planSummary?.isPremium) {
+    return 'Always available';
+  }
+
+  if (planSummary.trialEndsAt) {
+    return `Trial ends ${formatDate(planSummary.trialEndsAt)}`;
+  }
+
+  if (planSummary.cancelAtPeriodEnd) {
+    return `Access until ${formatDate(planSummary.currentPeriodEnd)}`;
+  }
+
+  return `Renews ${formatDate(planSummary.currentPeriodEnd)}`;
+}
+
+function buildSubscriptionFields({
+  planSummary,
+  busy,
+  billingLoading,
+  onGoPremium,
+  onManageSubscription,
+}) {
+  const isPremium = Boolean(planSummary?.isPremium);
+
+  return [
+    {
+      key: 'plan',
+      label: 'Current plan',
+      value: formatPlanLabel(planSummary),
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      value: formatStatus(planSummary),
+      muted: !isPremium,
+    },
+    {
+      key: 'billing',
+      label: 'Billing cycle',
+      value: formatBillingInterval(planSummary),
+      muted: !isPremium,
+    },
+    {
+      key: 'access',
+      label: isPremium && planSummary?.cancelAtPeriodEnd ? 'Access' : 'Renewal',
+      value: formatAccessDate(planSummary),
+      muted: !isPremium,
+    },
+    {
+      key: 'synced',
+      label: 'Paddle sync',
+      value: isPremium ? formatDate(planSummary?.lastSyncedAt) : 'Not connected',
+      muted: !isPremium || !planSummary?.lastSyncedAt,
+    },
+    {
+      key: 'manage',
+      label: 'Manage subscription',
+      value: isPremium ? (
+        <button
+          type="button"
+          className={styles.inlineLink}
+          onClick={onManageSubscription}
+          disabled={busy || billingLoading}
+        >
+          Open Paddle portal
+        </button>
+      ) : (
+        <button
+          type="button"
+          className={styles.inlineLink}
+          onClick={onGoPremium}
+          disabled={billingLoading}
+        >
+          View plans
+        </button>
+      ),
+    },
+  ];
+}
+
 export default function ProfileSubscriptionSection() {
   const [expanded, setExpanded] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -85,25 +191,22 @@ export default function ProfileSubscriptionSection() {
   const resolveFeedback = useResolveFeedbackAction();
   const isPremium = Boolean(planSummary?.isPremium);
 
-  const fields = useMemo(() => {
-    if (!isPremium) {
-      return [
-        { key: 'plan', label: 'Current plan', value: 'Free' },
-      ];
-    }
-
-    return [
-      { key: 'plan', label: 'Current plan', value: formatPlanLabel(planSummary) },
-      { key: 'start', label: 'Start date', value: formatDate(planSummary.startedAt || planSummary.lastSyncedAt) },
-      { key: 'billing', label: 'Next billing date', value: formatDate(planSummary.currentPeriodEnd) },
-    ];
-  }, [isPremium, planSummary]);
-
   function handleGoPremium() {
     setActiveTab('premium');
   }
 
   async function handleManageSubscription() {
+    const portalWindow = window.open('about:blank', '_blank');
+
+    if (!portalWindow) {
+      resolveFeedback({
+        variant: 'error',
+        message: 'Allow pop-ups to open subscription settings.',
+      });
+      return;
+    }
+
+    portalWindow.opener = null;
     setBusy(true);
     showFeedbackLoader('Opening subscription settings...');
 
@@ -113,6 +216,7 @@ export default function ProfileSubscriptionSection() {
     }));
 
     if (!result.url) {
+      portalWindow.close();
       setBusy(false);
       resolveFeedback({
         variant: 'error',
@@ -126,15 +230,28 @@ export default function ProfileSubscriptionSection() {
       destination: 'paddle_customer_portal',
     });
 
-    window.location.assign(result.url);
+    portalWindow.location.href = result.url;
+    setBusy(false);
+    resolveFeedback({
+      variant: 'success',
+      message: 'Subscription settings opened.',
+    });
   }
+
+  const fields = buildSubscriptionFields({
+    planSummary,
+    busy,
+    billingLoading,
+    onGoPremium: handleGoPremium,
+    onManageSubscription: handleManageSubscription,
+  });
 
   return (
     <LogSectionCard
       icon={isPremium ? appIcons.premium.crown : appIcons.premium.free}
       iconColor={isPremium ? 'var(--premium)' : 'var(--accent)'}
       title="Subscription"
-      metaText={isPremium ? 'Billing is managed securely through Paddle.' : 'Upgrade when you want premium planning tools.'}
+      metaText={isPremium ? 'Billing and access details synced from Paddle.' : 'Upgrade when you want premium planning tools.'}
       expanded={expanded}
       onToggle={() => setExpanded((current) => !current)}
       className={styles.section}
@@ -142,32 +259,14 @@ export default function ProfileSubscriptionSection() {
     >
       <div className={styles.grid}>
         {fields.map((field) => (
-          <SummaryFieldCard key={field.key} label={field.label} value={field.value} />
+          <SummaryFieldCard
+            key={field.key}
+            label={field.label}
+            value={field.value}
+            muted={field.muted}
+            className={field.key === 'manage' ? styles.manageField : ''}
+          />
         ))}
-      </div>
-
-      <div className={styles.actions}>
-        {isPremium ? (
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={handleManageSubscription}
-            disabled={busy || billingLoading}
-          >
-            <appIcons.premium.settings size={15} strokeWidth={2.35} />
-            <span>Manage subscription</span>
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            variant="premium"
-            onClick={handleGoPremium}
-            disabled={billingLoading}
-          >
-            <appIcons.premium.crown size={15} strokeWidth={2.65} />
-            <span>Go Premium</span>
-          </Button>
-        )}
       </div>
     </LogSectionCard>
   );
