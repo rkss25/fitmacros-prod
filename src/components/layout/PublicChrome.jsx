@@ -195,7 +195,7 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
               <div className="fm-public-footer__grid">
                 <div className="fm-public-footer__brand">
                   <FitmacrosBrand as="a" href="/" className="fm-public-brand" onClick={(event) => handleLink(event, '/')} size="md" />
-                  <p className="fm-public-footer__body">Macro tracking built for how you actually eat.</p>
+                  <p className="fm-public-footer__body">Track meals, trends, and repeatable habits.</p>
                 </div>
 
                 <div className="fm-public-footer__mobile-divider" />

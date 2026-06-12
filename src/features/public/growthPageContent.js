@@ -1,81 +1,79 @@
 export const growthPageContent = {
   home: {
-    // ── Hero section ──────────────────────────────────────────────────
-    heroTag: 'iOS & Android coming soon',
-    heroHeadline: 'Macro tracking built for how you actually eat',
+    heroTag: 'Calorie & macro tracking',
+    heroHeadline: 'Track your food. Understand your progress. Stay consistent.',
     heroSub:
-      'Log your meals, reuse what works, stay close to your targets, and understand your nutrition with a workflow that stays clean — not one that turns into a second job.',
+      'fitmacros helps you log meals, monitor calories and macros, spot trends, and build repeatable habits.',
     heroCtas: [
-      { label: 'Start tracking free', variant: 'primary' },
-      { label: 'See what\'s inside', variant: 'secondary', href: '/features' },
+      { label: 'Start tracking', variant: 'primary' },
+      { label: 'Explore features', variant: 'secondary', href: '/features' },
     ],
-    heroNote: 'Free plan available · No credit card required · Web now · Mobile apps soon',
+    heroNote: 'Web app available now · Mobile apps coming soon',
 
-    // ── Value strip (3 columns) ───────────────────────────────────────
     valueStrip: [
       {
-        eyebrow: 'Macro-first',
-        title: 'Protein, carbs, fat — front and center',
-        body: 'Not buried behind a calorie number. Your macro breakdown is always visible, always readable, never hidden behind extra taps.',
+        icon: 'log',
+        title: 'Log meals quickly',
+        body: 'Search, save, and reuse meals so daily tracking feels lighter over time.',
       },
       {
-        eyebrow: 'Repeatability',
-        title: 'Save once, log in seconds',
-        body: 'Templates and saved meals mean your most common foods stop being admin work and start being one tap.',
+        icon: 'learn',
+        title: 'See useful trends',
+        body: 'Review calories, macros, adherence, and patterns without digging through clutter.',
       },
       {
-        eyebrow: 'Intelligence',
-        title: 'Insights that actually tell you something',
-        body: 'Pattern recognition, adherence trends, and projection tools that help you think — not just count.',
+        icon: 'repeat',
+        title: 'Repeat what works',
+        body: 'Templates and auto-log help routine meals become simple habits.',
       },
     ],
 
-    // ── Philosophy columns ────────────────────────────────────────────
-    philosophyLeft: {
-      eyebrow: 'Philosophy',
-      title: 'A deliberate alternative to the everything app',
-      body: [
-        'Most nutrition apps try to do everything at once: giant food databases, recipe feeds, coaching flows, social features, barcode-first everything. fitmacros is taking a narrower, more disciplined route.',
-        'The product is for people who want a dependable daily macro workflow — not the noisiest one, not the biggest one, but the one that still feels right after 90 days of real use.',
-      ],
-    },
-    philosophyRight: {
-      eyebrow: 'Best fit',
-      title: 'Who fitmacros is built for',
-      bullets: [
-        'Meal preppers and repeat eaters who want logging to get faster over time',
-        'Gym-focused users tracking protein, cuts, bulks, and maintenance phases',
-        'People done with cluttered apps who want a cleaner, faster workflow',
-        'Users who want useful intelligence, not dashboard theater',
-        'Anyone who values consistency and repeatability over novelty features',
+    workflow: {
+      eyebrow: 'The workflow',
+      title: 'Log. Learn. Adjust.',
+      body:
+        'The product is built around a simple loop: capture what you eat, understand the pattern, and make the next choice easier.',
+      steps: [
+        { index: '01', title: 'Log', body: 'Track meals and macros with a daily view that stays readable.' },
+        { index: '02', title: 'Learn', body: 'Use history and insights to see what is actually happening.' },
+        { index: '03', title: 'Adjust', body: 'Save meals, repeat better choices, and refine your plan over time.' },
       ],
     },
 
-    // ── Feature grid (2×2) ────────────────────────────────────────────
     featureCards: [
       {
-        num: '01',
-        title: 'Daily macro dashboard',
-        body: 'Your calories, protein, carbs, and fat targets always visible. Log quickly, review clearly, and move on — no hunting through irrelevant screens.',
+        icon: 'dashboard',
+        title: 'Today stays clear',
+        body: 'Calories, protein, carbs, and fat stay visible so you always know where the day stands.',
       },
       {
-        num: '02',
-        title: 'Saved meals and templates',
-        body: 'Build a personal meal library. The more you use it, the faster logging becomes — no repeated searching for the same foods.',
+        icon: 'learn',
+        title: 'Insights stay practical',
+        body: 'Trends and guidance focus on patterns you can act on, not dashboard noise.',
       },
       {
-        num: '03',
-        title: 'Adherence history',
-        body: 'See how consistent you\'ve actually been — your real pattern over days and weeks, not just yesterday\'s numbers.',
-      },
-      {
-        num: '04',
-        title: 'Smart insights and projection',
-        body: 'Premium tools that surface recurring patterns, flag tradeoffs, and let you model your plan before you\'re three weeks into something that won\'t hold.',
+        icon: 'templates',
+        title: 'Meals get faster',
+        body: 'Saved foods and templates reduce repeated logging for meals you eat often.',
       },
     ],
 
-    // ── Legacy fields (kept for any existing consumers) ───────────────
+    premium: {
+      eyebrow: 'Premium',
+      title: 'More automation when you need it.',
+      body:
+        'Upgrade only when deeper history, projections, auto-log, and an ad-free workflow are useful to you.',
+      items: ['Auto-log templates', 'Projection simulator', 'Advanced insights', 'Ad-free experience'],
+      cta: 'View plans',
+    },
+
+    finalCta: {
+      title: 'Ready to make tracking easier?',
+      body: 'Start with the core workflow. Upgrade later if the extra tools earn their place.',
+      cta: 'Start tracking',
+    },
+
+    // Legacy fields kept for any existing consumers
     eyebrow: 'Macro tracking with a cleaner product philosophy',
     title: 'A focused macro tracker for people who want accuracy, repeatability, and less daily friction.',
     description:

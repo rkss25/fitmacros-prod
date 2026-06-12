@@ -1,3 +1,17 @@
+## PUBLIC-02 — Landing page and footer visual revamp
+**Date:** 2026-06-12
+**Type:** public landing page UI refinement / self-hosted brand asset
+
+### Changed
+- Reworked the landing page into a calmer, less wordy public layout with a contained hero card, three value cards, a simple Log/Learn/Adjust workflow section, a compact product summary, a restrained Premium teaser, and the existing final CTA band.
+- Added optimized self-hosted landing hero assets under `public/brand/` using the actual fitmacros app screenshot, neutral food/equipment context, and theme-friendly dark imagery rather than fake partner/testimonial sections.
+- Kept the landing page accent usage token-driven through `var(--accent)` so buttons, pills, icons, and highlights follow the selected theme accent without baking accent color into the hero image.
+- Refined the public footer spacing and copy so it feels calmer and aligned with the same contained public/authenticated width discipline.
+
+### Scope
+- Scoped to the landing page component, public home content, public/footer styling, and self-hosted brand image assets only.
+- No authenticated app screens, auth/onboarding, billing, Firebase, contact/feedback submission behavior, More menu, simulator math, ads, analytics event definitions, or PWA service worker behavior changed.
+
 ## PUBLIC-01 — Public page spacing variants
 **Date:** 2026-06-12
 **Type:** public layout spacing refinement
