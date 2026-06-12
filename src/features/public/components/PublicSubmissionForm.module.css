@@ -3,7 +3,7 @@
   min-width: 0;
   max-width: 100%;
   display: grid;
-  gap: 16px;
+  gap: var(--screen-gap);
 }
 
 .signInPrompt {
@@ -28,7 +28,7 @@
   min-width: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--screen-gap);
 }
 
 .actionRow {
@@ -36,7 +36,7 @@
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  padding-top: 4px;
+  padding-top: 2px;
 }
 
 .actionRow > button {
@@ -50,6 +50,21 @@
   -webkit-text-fill-color: var(--primary-button-foreground);
   border-color: transparent;
   opacity: 0.92;
+}
+
+
+.submitIconSlot {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.submitSendIcon {
+  display: block;
+  flex: 0 0 auto;
 }
 
 .submitSpinner {

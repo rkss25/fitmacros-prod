@@ -3,7 +3,6 @@ import { appIcons } from '../../../components/ui/appIcons';
 import { HoneypotInputControl } from '../../../components/ui/SharedFormControls';
 import PublicBotProtection from './PublicBotProtection';
 import PublicFormField from './PublicFormField';
-import PublicFormSubmitState from './PublicFormSubmitState';
 import {
   getPublicSubmissionAttachmentHelpText,
   PUBLIC_SUBMISSION_ATTACHMENT_ACCEPT,
@@ -12,6 +11,7 @@ import {
 import styles from './PublicSubmissionForm.module.css';
 
 const LoadingIcon = appIcons.actions.loading;
+const SendIcon = appIcons.actions.send;
 
 export default function PublicSupportSubmissionForm({
   values,
@@ -31,7 +31,6 @@ export default function PublicSupportSubmissionForm({
   botAction,
   onTurnstileTokenChange,
   turnstileResetSignal,
-  submitError = '',
   isIdentityLocked = false,
 }) {
   return (
@@ -111,12 +110,16 @@ export default function PublicSupportSubmissionForm({
         resetSignal={turnstileResetSignal}
       />
 
-      <PublicFormSubmitState error={submitError} />
-
       <div className={styles.actionRow}>
         <Button type="submit" disabled={submitting} className={styles.submitButton} aria-busy={submitting ? 'true' : undefined}>
           <span>{submitLabel}</span>
-          {submitting ? <LoadingIcon className={styles.submitSpinner} size={16} strokeWidth={2.2} aria-hidden="true" /> : null}
+          <span className={styles.submitIconSlot} aria-hidden="true">
+            {submitting ? (
+              <LoadingIcon className={styles.submitSpinner} size={16} strokeWidth={2.2} />
+            ) : (
+              <SendIcon className={styles.submitSendIcon} size={16} strokeWidth={2.2} />
+            )}
+          </span>
         </Button>
       </div>
     </form>

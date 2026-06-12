@@ -14,6 +14,7 @@ function installTurnstileMock() {
     execute: vi.fn(),
     reset: vi.fn(),
     remove: vi.fn(),
+    getResponse: vi.fn(() => ''),
     getOptions(widgetId = 'widget-1') {
       return optionsByWidget.get(widgetId);
     },
@@ -46,10 +47,10 @@ describe('PublicBotProtection', () => {
     expect(turnstile.getOptions()).toMatchObject({
       sitekey: 'test-site-key',
       action: 'contact_submit',
-      appearance: 'always',
-      size: 'compact',
+      appearance: 'interaction-only',
+      execution: 'render',
+      size: 'flexible',
     });
-    expect(turnstile.getOptions().execution).toBeUndefined();
     expect(turnstile.execute).not.toHaveBeenCalled();
     expect(onTokenChange).not.toHaveBeenCalledWith(expect.any(String));
   });
@@ -106,7 +107,7 @@ describe('PublicBotProtection', () => {
       ref.current.reset();
     });
 
-    expect(turnstile.remove).toHaveBeenCalledWith('widget-1');
+    expect(turnstile.reset).toHaveBeenCalledWith('widget-1');
     expect(onTokenChange).toHaveBeenLastCalledWith('');
   });
 });

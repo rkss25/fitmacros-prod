@@ -4564,3 +4564,19 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Contact/Feedback shared UI, public social links, authenticated top-nav width behavior, Turnstile client behavior, targeted tests, docs, and changelog only.
 - No Paddle entitlement logic, Resend delivery templates, Firebase rules, simulator math, food logging, onboarding, dashboard, meals, insights, ads, or analytics were modified.
+
+## PUBLIC-11 — Contact/Feedback submit feedback and Turnstile token reliability correction
+**Date:** 2026-06-12
+**Type:** public/authenticated support form hotfix
+
+### Changed
+- Reworked Contact/Feedback Turnstile again to use Cloudflare's documented managed widget options with `appearance: interaction-only`, `execution: render`, and `size: flexible`, so the widget can generate a token without being scaled or hidden in a way that blocks completion.
+- Moved non-field submission failures, including bot-protection and API delivery failures, to the shared toast feedback layer instead of showing large or inline form-level error messages.
+- Kept field-specific validation errors inline for only the fields they belong to.
+- Updated the submit CTA to always keep the `Submit` label and show a Lucide send icon in the idle state, switching that icon slot to the shared spinner while sending.
+- Tightened Contact/Feedback spacing to use the app content rail more closely, reducing the doubled mobile margins and using the shared app card radius.
+- Strengthened shared social link touch cleanup so taps do not leave a lingering focused/pressed state on mobile.
+
+### Scope
+- Contact/Feedback shared UI spacing, submit CTA icon state, social touch behavior, Turnstile client behavior, targeted tests, docs, and changelog only.
+- No Paddle entitlement logic, Resend delivery templates, Firebase rules, simulator math, food logging, onboarding, dashboard, meals, insights, ads, or analytics were modified.

@@ -464,3 +464,17 @@ Submit CTAs should keep the `Submit` label while showing an inline spinner/icon 
 The public social links are shared through a reusable component so footer and Contact/Feedback links use the same non-lingering touch behavior on mobile. Any future repeated social-link UI should use the shared component rather than reimplementing anchor/icon behavior.
 
 Turnstile now renders a quiet managed widget on mount so a token can be ready before submit. The widget remains visually hidden from users, but it is a real Cloudflare widget instance and the backend Siteverify check remains mandatory. Do not return to invalid invisible size settings or fragile delayed execute-only flows.
+
+## 2026-06-12 Contact/Feedback submit feedback and Turnstile token reliability correction
+
+Contact and Feedback submission errors that are not field-specific should route through the shared toast feedback layer. Inline helper errors are reserved for actual form-specific problems such as a missing required field or invalid attachment.
+
+Submit buttons on Contact and Feedback should keep the CTA label `Submit` and use an inline icon state:
+
+```text
+Idle: Submit + send icon
+Submitting: Submit + spinner icon
+Success/failure: shared toast feedback
+```
+
+The Turnstile client should not hide or scale the Cloudflare widget in a way that prevents token completion. Use managed widget rendering with Cloudflare-supported options and keep server-side Siteverify mandatory. The user should not see a separate bot-protection step, but the widget must still be able to complete when Cloudflare needs it.

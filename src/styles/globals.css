@@ -227,6 +227,15 @@ textarea {
 button {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  user-select: none;
+}
+
+.fm-public-social-link:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.fm-public-social-link[data-touch-active='false'] {
+  background: transparent;
 }
 
 
@@ -669,7 +678,7 @@ input[type='number']::-webkit-inner-spin-button {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--main-background);
 }
 
@@ -755,14 +764,14 @@ input[type='number']::-webkit-inner-spin-button {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  min-height: 116px;
+  min-height: 112px;
   display: grid;
   align-content: center;
   justify-items: center;
   gap: 12px;
   padding: 20px;
   border: 1px dashed color-mix(in srgb, var(--divider) 84%, transparent);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--main-background);
   color: var(--type-color-card-body);
   text-align: left;
@@ -772,7 +781,7 @@ input[type='number']::-webkit-inner-spin-button {
 .fm-public-form-field__attachment-box:hover,
 .fm-public-form-field__attachment-box:focus-within {
   border-color: var(--accent);
-  box-shadow: none;
+  box-shadow: none !important;
 }
 
 .fm-public-form-field__attachment-button {
@@ -835,7 +844,7 @@ input[type='number']::-webkit-inner-spin-button {
   gap: 8px;
   padding: 6px 8px;
   border: 1px solid var(--divider);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--main-background);
   color: var(--type-color-card-body);
   font-size: var(--type-size-caption);
@@ -1636,6 +1645,11 @@ input[type='number']::-webkit-inner-spin-button {
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  user-select: none;
+}
+
+.fm-public-social-link:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .fm-public-social-link:active {
@@ -2307,7 +2321,7 @@ input[type='number']::-webkit-inner-spin-button {
   width: fit-content;
   padding: 5px 10px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--main-background);
   color: var(--text);
   font-size: var(--type-size-meta);

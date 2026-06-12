@@ -29,7 +29,6 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
   const [values, setValues] = useState(initialState);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
   const [attachments, setAttachments] = useState([]);
   const [attachmentError, setAttachmentError] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
@@ -85,7 +84,6 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
     };
     const nextErrors = validateFeedbackSubmission(submission);
     setErrors(nextErrors);
-    setError('');
     setAttachmentError('');
     if (Object.keys(nextErrors).length) return;
     setSubmitting(true);
@@ -106,14 +104,14 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
       } catch (botIssue) {
         setSubmitting(false);
         setTurnstileToken('');
-        setError(String(botIssue?.message || 'We could not submit securely. Please try again.'));
+        resolveFeedback({ variant: 'error', message: 'Bot protection failed. Please try again.' });
         return;
       }
 
       if (!resolvedTurnstileToken) {
         setSubmitting(false);
         setTurnstileToken('');
-        setError('We could not submit securely. Please try again.');
+        resolveFeedback({ variant: 'error', message: 'Bot protection failed. Please try again.' });
         return;
       }
     }
@@ -121,7 +119,7 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
     const result = await submitFeedback({ ...submission, route: pathname, userAgent: typeof navigator === 'undefined' ? '' : navigator.userAgent, attachments: serializedAttachments, turnstileToken: resolvedTurnstileToken });
     setSubmitting(false);
     if (!result.ok) {
-      setError(result.error);
+      resolveFeedback({ variant: 'error', message: result.error || 'Unable to send feedback right now.' });
       setTurnstileToken('');
       setTurnstileResetSignal((value) => value + 1);
       return;
@@ -181,7 +179,6 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
         botAction="feedback_submit"
         onTurnstileTokenChange={setTurnstileToken}
         turnstileResetSignal={turnstileResetSignal}
-        submitError={error}
         isIdentityLocked
       />
     </PublicPageFormShell>

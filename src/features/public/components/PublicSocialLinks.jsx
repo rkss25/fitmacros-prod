@@ -27,6 +27,15 @@ function PublicSocialLink({ item, className = '' }) {
   const Icon = item.icon;
   const { interactionHandlers } = useInteractiveSurfaceState({ preventPointerFocus: true });
 
+  function clearTouchFocus(event) {
+    interactionHandlers.onPointerUp?.(event);
+    event.currentTarget?.blur?.();
+  }
+
+  function handleClick(event) {
+    event.currentTarget?.blur?.();
+  }
+
   return (
     <a
       href={item.href}
@@ -37,6 +46,9 @@ function PublicSocialLink({ item, className = '' }) {
       title={item.label}
       data-no-press="true"
       {...interactionHandlers}
+      onPointerUp={clearTouchFocus}
+      onTouchEnd={clearTouchFocus}
+      onClick={handleClick}
     >
       <Icon />
     </a>

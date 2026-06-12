@@ -1,23 +1,25 @@
-.invisible {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  pointer-events: none;
-  opacity: 0.01;
+.quiet {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 0;
+  display: grid;
+  justify-items: start;
+  overflow: visible;
 }
 
-.invisible > div {
-  width: 300px;
-  height: 72px;
-  transform: scale(0.01);
-  transform-origin: top left;
+.quiet > div {
+  max-width: 100%;
 }
 
+.status,
 .error {
   min-width: 0;
   margin: 0;
   color: var(--danger);
   font-size: var(--type-size-helper);
   line-height: var(--line-height-body);
+}
+
+.status {
+  display: none;
 }
