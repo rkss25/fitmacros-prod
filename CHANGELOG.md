@@ -1,3 +1,16 @@
+## MORE-03 — More Menu premium special item alignment
+**Date:** 2026-06-12
+**Type:** authenticated navigation UI polish
+
+### Changed
+- Updated the More Menu Go Premium special item so its crown icon occupies the same visual slot as the Profile avatar instead of sitting inline before the label.
+- Kept Go Premium on the shared `SpecialMenuItem` structure so Profile and Go Premium align to the same two-column layout and height behavior.
+- Added a lightweight premium visual style for the crown without adding a border or separate badge frame.
+
+### Scope
+- Scoped to the More overlay special-item markup and CSS only.
+- No routing, premium entitlement logic, Paddle billing, Firebase, auth/onboarding, profile, public pages, or other menu categories changed.
+
 ## PROFILE-02 — Subscription polish and entitlement polling reduction
 **Date:** 2026-06-12
 **Type:** authenticated profile UI polish / billing read hardening

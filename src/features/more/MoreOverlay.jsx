@@ -518,7 +518,11 @@ export default function MoreOverlay() {
               subtitle="View Plans"
               onClick={handleGoPremium}
               premium
-              titleIcon={<appIcons.more.premium size={16} strokeWidth={2.2} aria-hidden="true" />}
+              visual={(
+                <span className={styles.specialMenuPremiumVisual} aria-hidden="true">
+                  <appIcons.more.premium size={24} strokeWidth={2.05} />
+                </span>
+              )}
             />
           ) : null}
 
