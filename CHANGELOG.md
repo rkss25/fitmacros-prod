@@ -1,4 +1,20 @@
+## PUBLIC-01 — Public page spacing variants
+**Date:** 2026-06-12
+**Type:** public layout spacing refinement
+
+### Changed
+- Added shared public spacing variants so authenticated app screen spacing remains unchanged while public surfaces can opt into stronger hero spacing.
+- Applied the `publicNonHero` form spacing to Contact and Feedback to create more breathing room below the top navigation and between the intro copy and form card.
+- Added a `publicHero` page shell variant and applied it to the landing page hero so the home page has a proper public hero spacing primitive.
+- Kept the change scoped to shared public shells and avoided one-off Contact/Feedback spacing overrides.
+
+### Scope
+- Scoped to public page/form shells, Contact/Feedback form shell usage, landing hero shell usage, and global public page spacing variables only.
+- No authenticated screen spacing, contact/feedback submission behavior, Turnstile, Resend, auth/onboarding, premium gates, Firebase, billing, simulator math, ads, analytics, or PWA behavior changed.
+
 ## MORE-03 — More Menu premium special item alignment
+
+
 **Date:** 2026-06-12
 **Type:** authenticated navigation UI polish
 

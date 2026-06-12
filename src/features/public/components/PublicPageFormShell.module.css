@@ -1,10 +1,14 @@
 .shell {
+  --public-form-shell-top-space: var(--content-top-gap);
+  --public-form-shell-content-gap: var(--screen-gap);
+  --public-form-hero-gap: 8px;
+
   width: min(100%, var(--public-content-max-width));
   min-width: 0;
   display: grid;
-  gap: var(--screen-gap);
+  gap: var(--public-form-shell-content-gap);
   margin: 0 auto;
-  padding: var(--content-top-gap) max(16px, var(--safe-area-right)) clamp(24px, 4vw, 42px) max(16px, var(--safe-area-left));
+  padding: var(--public-form-shell-top-space) max(16px, var(--safe-area-right)) clamp(24px, 4vw, 42px) max(16px, var(--safe-area-left));
   box-sizing: border-box;
   background: transparent;
 }
@@ -14,6 +18,13 @@
   max-width: none;
   padding-right: 0;
   padding-left: 0;
+}
+
+
+.publicNonHero {
+  --public-form-shell-top-space: clamp(28px, 5vw, 52px);
+  --public-form-shell-content-gap: clamp(24px, 4vw, 34px);
+  --public-form-hero-gap: 10px;
 }
 
 .hero {
@@ -29,7 +40,7 @@
   min-width: 0;
   display: grid;
   justify-items: start;
-  gap: 8px;
+  gap: var(--public-form-hero-gap);
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -163,9 +174,15 @@
 
 @media (max-width: 760px) {
   .shell {
-    gap: var(--screen-gap);
-    padding-top: var(--content-top-gap);
+    gap: var(--public-form-shell-content-gap);
+    padding-top: var(--public-form-shell-top-space);
     padding-bottom: calc(var(--bottom-nav-effective-height, var(--bottom-nav-total-height)) + 18px);
+  }
+
+  .publicNonHero {
+    --public-form-shell-top-space: clamp(22px, 7vw, 36px);
+    --public-form-shell-content-gap: clamp(20px, 6vw, 28px);
+    --public-form-hero-gap: 9px;
   }
 
   .title {

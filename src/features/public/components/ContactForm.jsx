@@ -101,6 +101,7 @@ export default function ContactForm() {
 
   return (
     <PublicPageFormShell
+      spacing="publicNonHero"
       eyebrow="Contact"
       title="Let’s connect"
       titleAccent="connect"

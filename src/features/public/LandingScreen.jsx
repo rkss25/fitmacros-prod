@@ -25,7 +25,7 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
   return (
     <div>
       <section className="fm-landing-section">
-        <PublicPageShell>
+        <PublicPageShell spacing="publicHero">
           <div className="fm-landing-hero">
             <div className="fm-landing-hero__content">
               <div className="fm-landing-store-cards" aria-label="Mobile app availability">

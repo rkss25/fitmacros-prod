@@ -104,6 +104,7 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
   if (!user) {
     return (
       <PublicPageFormShell
+        spacing="publicNonHero"
         eyebrow="Feedback"
         title="Sign in to send feedback"
         description="Feedback is available inside fitmacros so it stays tied to the right account and workflow."
@@ -123,6 +124,7 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
 
   return (
     <PublicPageFormShell
+      spacing="publicNonHero"
       eyebrow="Feedback"
       title="Help us improve"
       titleAccent="improve"

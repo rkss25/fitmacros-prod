@@ -1,6 +1,12 @@
 import PublicSocialLinks from './PublicSocialLinks';
 import styles from './PublicPageFormShell.module.css';
 
+const SPACING_CLASS_NAMES = {
+  default: '',
+  publicNonHero: styles.publicNonHero,
+};
+
+
 function renderHighlightedTitle(title, highlight = '') {
   const titleText = String(title || '');
   const highlightText = String(highlight || '').trim();
@@ -32,11 +38,15 @@ export default function PublicPageFormShell({
   heroImage = '',
   children,
   showSocials = true,
+  spacing = 'default',
 }) {
   const shellStyle = heroImage ? { '--public-form-hero-image': `url(${heroImage})` } : undefined;
 
+  const spacingClassName = SPACING_CLASS_NAMES[spacing] || SPACING_CLASS_NAMES.default;
+  const shellClassName = [styles.shell, spacingClassName].filter(Boolean).join(' ');
+
   return (
-    <section className={styles.shell} style={shellStyle}>
+    <section className={shellClassName} style={shellStyle}>
       <div className={styles.hero}>
         <div className={styles.heroInner}>
           {eyebrow ? <span className={styles.eyebrow}>{eyebrow}</span> : null}
