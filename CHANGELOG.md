@@ -1,3 +1,17 @@
+## PUBLIC-04 — Landing hero full-image section correction
+**Date:** 2026-06-12
+**Type:** public landing page visual correction
+
+### Changed
+- Reworked the landing hero from a bordered card with a cropped visual panel into a full-width image section so the hero image itself creates the page division.
+- Replaced the desktop and mobile hero WebP assets with wider optimized versions that preserve the app/food/equipment composition instead of relying on page-level image cropping.
+- Kept the hero copy constrained to the existing public content width while letting the image span the available page width behind it.
+- Preserved accent-token usage for the CTA, pill, and UI highlights while keeping the hero image neutral and theme-friendly.
+
+### Scope
+- Scoped to the landing hero markup, landing CSS, self-hosted hero assets, and changelog only.
+- No authenticated app screens, Contact/Feedback, More menu, Profile, billing, Firebase, auth/onboarding, ads, analytics, simulator, or PWA behavior changed.
+
 ## PUBLIC-02 — Landing page and footer visual revamp
 ## PUBLIC-03 — Landing page image-led correction
 

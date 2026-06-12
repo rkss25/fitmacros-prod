@@ -35,39 +35,35 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
 
   return (
     <div className="fm-landing-page">
-      <section className="fm-landing-section fm-landing-section--hero">
-        <PublicPageShell spacing="publicHero">
-          <div className="fm-landing-hero-panel">
-            <div className="fm-landing-hero-panel__copy">
-              <div className="fm-landing-pill">{content.heroTag}</div>
-              <h1 className="fm-landing-hero-panel__title">{content.heroHeadline}</h1>
-              <p className="fm-landing-hero-panel__subtitle">{content.heroSub}</p>
-              <div className="fm-landing-hero-panel__ctas">
-                <PublicButton onClick={() => go('/login', onNavigateToLogin)}>
-                  {content.heroCtas?.[0]?.label || 'Start tracking'}
-                </PublicButton>
-                <PublicButton variant="secondary" onClick={() => go('/features', onNavigateToFeatures)}>
-                  {content.heroCtas?.[1]?.label || 'Explore features'}
-                </PublicButton>
-              </div>
-            </div>
+      <section className="fm-landing-hero" aria-labelledby="landing-hero-title">
+        <picture className="fm-landing-hero__media" aria-hidden="true">
+          <source media="(max-width: 720px)" srcSet="/brand/fitmacros-landing-hero-mobile.webp" />
+          <img
+            src="/brand/fitmacros-landing-hero.webp"
+            alt=""
+            className="fm-landing-hero__image"
+            width="1920"
+            height="900"
+            decoding="async"
+            fetchPriority="high"
+          />
+        </picture>
 
-            <div className="fm-landing-hero-panel__visual" aria-label="fitmacros app beside real food and workout equipment">
-              <picture>
-                <source media="(max-width: 720px)" srcSet="/brand/fitmacros-landing-hero-mobile.webp" />
-                <img
-                  src="/brand/fitmacros-landing-hero.webp"
-                  alt="fitmacros app shown beside balanced food and simple workout equipment"
-                  className="fm-landing-hero-panel__image"
-                  width="1170"
-                  height="1060"
-                  decoding="async"
-                  fetchPriority="high"
-                />
-              </picture>
+        <div className="fm-landing-hero__content">
+          <div className="fm-landing-hero__copy">
+            <div className="fm-landing-pill">{content.heroTag}</div>
+            <h1 id="landing-hero-title" className="fm-landing-hero__title">{content.heroHeadline}</h1>
+            <p className="fm-landing-hero__subtitle">{content.heroSub}</p>
+            <div className="fm-landing-hero__ctas">
+              <PublicButton onClick={() => go('/login', onNavigateToLogin)}>
+                {content.heroCtas?.[0]?.label || 'Start tracking'}
+              </PublicButton>
+              <PublicButton variant="secondary" onClick={() => go('/features', onNavigateToFeatures)}>
+                {content.heroCtas?.[1]?.label || 'Explore features'}
+              </PublicButton>
             </div>
           </div>
-        </PublicPageShell>
+        </div>
       </section>
 
       <PublicSection density="tight">
