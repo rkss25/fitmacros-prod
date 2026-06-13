@@ -124,7 +124,7 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
 
   const headerCta = isAuthenticated
     ? { label: 'Open app', href: '/today', onClick: handleAppLink }
-    : { label: 'Sign in', href: '/login', onClick: (event) => handleLink(event, '/login') };
+    : { label: 'Sign In', href: '/login', onClick: (event) => handleLink(event, '/login') };
   const showHeaderCta = isAuthenticated || currentPath !== '/login';
 
   return (
@@ -180,7 +180,7 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
             {showHeaderCta ? (
               <Button
                 href={headerCta.href}
-                variant="publicSecondary"
+                variant="publicPrimary"
                 size="compact"
                 className="fm-public-header-cta"
                 onClick={headerCta.onClick}

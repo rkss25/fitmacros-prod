@@ -1,3 +1,26 @@
+## PUBLIC-11 — Public CTA and normal button behavior correction
+**Date:** 2026-06-13
+**Type:** public button variant correction
+
+### Changed
+- Kept the fix scoped to the existing shared `src/components/ui/Button.jsx` / `Button.module.css` system.
+- Standardized public `CTA` (`publicPrimary`) and public `NORMAL` (`publicSecondary`) variants to share the same public button minimum width and height.
+- Updated `publicPrimary` hover behavior so filled accent CTAs do not change background on hover; they retain only pressed-state feedback from the shared button interaction state.
+- Preserved `publicSecondary` as the normal outlined public button that changes border/background on hover and press.
+- Changed the public header unauthenticated CTA label to `Sign In` and switched it to the filled accent CTA variant.
+- Updated visible landing CTA labels to title case.
+
+### Validation
+- Passed `npm install`; the existing npm audit output still reports 6 high-severity advisories.
+- Passed `npm run lint`.
+- Passed `npm run build`, including SEO generation, public-page prerendering, service-worker stamping, and SEO validation.
+- `npm run test` was attempted but did not complete within the sandbox time window.
+- Passed targeted `npx vitest run src/components/ui/Button.test.jsx src/features/auth/LoginScreen.test.jsx`.
+
+### Scope
+- Scoped only to public button variants, public header CTA label/variant, landing CTA labels, and changelog documentation.
+- Did not touch authenticated More, public menu structure, footer, landing imagery, premium imagery, Firebase, billing, stores, onboarding, simulator/engine, ads/analytics, or PWA/service-worker logic.
+
 ## PUBLIC-10 — Public shared-button alignment and landing visual correction
 **Date:** 2026-06-13
 **Type:** public shell and landing correction
