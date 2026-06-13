@@ -43,8 +43,8 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
             src="/brand/fitmacros-landing-hero-desktop.webp"
             alt=""
             className="fm-landing-hero__image"
-            width="1323"
-                height="1085"
+            width="2560"
+            height="1120"
             decoding="async"
             fetchPriority="high"
           />
@@ -103,8 +103,8 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
                 src="/brand/fitmacros-landing-workflow.webp"
                 alt=""
                 className="fm-landing-workflow__image"
-                width="1323"
-                height="1085"
+                width="1522"
+                height="1215"
                 loading="lazy"
                 decoding="async"
               />

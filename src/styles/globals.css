@@ -2190,11 +2190,6 @@ input[type='number']::-webkit-inner-spin-button {
     width: min(100%, 920px);
   }
 
-  .fm-landing-workflow__image {
-    width: min(148%, 780px);
-    margin-inline: -24%;
-  }
-
   .fm-landing-premium {
     justify-items: start;
   }
@@ -2275,8 +2270,8 @@ input[type='number']::-webkit-inner-spin-button {
   }
 
   .fm-landing-workflow__visual {
-    width: min(126%, 700px);
-    margin-inline: -13%;
+    width: min(142%, 760px);
+    margin-inline: -21%;
   }
 
   .fm-landing-final__inner {
