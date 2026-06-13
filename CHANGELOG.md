@@ -1,3 +1,17 @@
+## PUBLIC-08 — Landing hero photo reset and cutout workflow image
+**Date:** 2026-06-13
+**Type:** public landing page visual correction
+
+### Changed
+- Restored the hero to a cleaner professional photo treatment by replacing the heavily processed hero asset with the approved realistic wide photograph and using CSS overlays only for text readability.
+- Replaced the workflow section image with a transparent cutout-style three-phone asset built from the actual History, Quick Log, and Insights screenshots, without a background photo or boxed image panel.
+- Kept the two-asset hero model: one wide desktop hero and one vertical mobile hero.
+- Preserved shared `PublicButton` usage for all landing CTAs.
+
+### Scope
+- Scoped to landing hero/workflow assets, landing image metadata, landing CSS, and changelog only.
+- No authenticated app screens, Contact/Feedback, More menu, Profile, billing, Firebase, auth/onboarding, ads, analytics, simulator, or PWA behavior changed.
+
 ## PUBLIC-07 — Landing hero mobile responsiveness correction
 **Date:** 2026-06-13
 **Type:** public landing page responsive UI correction

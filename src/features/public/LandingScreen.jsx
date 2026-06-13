@@ -41,8 +41,8 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
             src="/brand/fitmacros-landing-hero.webp"
             alt=""
             className="fm-landing-hero__image"
-            width="2560"
-            height="1060"
+            width="1920"
+            height="1081"
             decoding="async"
             fetchPriority="high"
           />
@@ -101,8 +101,8 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
                 src="/brand/fitmacros-landing-workflow.webp"
                 alt=""
                 className="fm-landing-workflow__image"
-                width="1440"
-                height="820"
+                width="1320"
+                height="760"
                 loading="lazy"
                 decoding="async"
               />
