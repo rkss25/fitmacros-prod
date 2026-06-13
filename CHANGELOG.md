@@ -1,3 +1,24 @@
+## PUBLIC-09 — Landing hero responsive composition hardening
+**Date:** 2026-06-13
+**Type:** public landing page responsive visual refinement
+
+### Changed
+- Added viewport-specific landing hero assets for desktop, tablet/medium, and mobile so the hero no longer depends on one landscape crop across every viewport.
+- Updated the landing hero `<picture>` sources, image dimensions, object positioning, section heights, and font clamps to deliberately support narrow mobile, tablet, laptop, desktop, and full-width desktop layouts.
+- Reworked the Log/Learn/Adjust workflow copy around History, Quick Log, and Insights, and refreshed the transparent phone cutout asset without adding a boxed background panel.
+- Kept all landing copy rendered in React/HTML/CSS and kept accent treatment token-driven through shared CSS variables.
+- Added subtle shared public button hover/focus states through the existing public button primitive instead of creating landing-only button hacks.
+
+### Validation
+- Passed `npm run lint`.
+- Passed `npm run build`, including SEO generation, public-page prerendering, and SEO validation.
+- Attempted `npm run test`; the sandbox returned a container client/runtime error during the run and reset the working directory, so the full test suite could not be completed in this environment.
+- Manual code review targets: hero image variants load from `public/brand/`, mobile copy/CTA sizing is constrained, desktop hero remains seamless/full-width, and no fake proof sections were added.
+
+### Scope
+- Scoped to landing page markup, public home copy, public landing/shared-public-button CSS, self-hosted landing brand assets, and changelog only.
+- No authenticated app screens, Contact/Feedback form logic, auth/onboarding, billing, Firebase, More/Profile, ads/analytics, simulator/engine, or PWA/service worker behavior changed.
+
 ## PUBLIC-08 — Landing hero photo reset and cutout workflow image
 **Date:** 2026-06-13
 **Type:** public landing page visual correction

@@ -9,6 +9,7 @@ import PublicButton from './components/layout/PublicButton';
 const landingIcons = {
   log: appIcons.actions.quickAdd,
   learn: appIcons.navigation.insights,
+  quickLog: appIcons.navigation.quickLog,
   repeat: appIcons.quickLog.templates,
   meals: appIcons.navigation.meals,
   history: appIcons.navigation.history,
@@ -36,13 +37,14 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
     <div className="fm-landing-page">
       <section className="fm-landing-hero" aria-labelledby="landing-hero-title">
         <picture className="fm-landing-hero__media" aria-hidden="true">
-          <source media="(max-width: 720px)" srcSet="/brand/fitmacros-landing-hero-mobile.webp" />
+          <source media="(max-width: 760px)" srcSet="/brand/fitmacros-landing-hero-mobile.webp" />
+          <source media="(max-width: 1080px)" srcSet="/brand/fitmacros-landing-hero-tablet.webp" />
           <img
-            src="/brand/fitmacros-landing-hero.webp"
+            src="/brand/fitmacros-landing-hero-desktop.webp"
             alt=""
             className="fm-landing-hero__image"
-            width="1920"
-            height="1081"
+            width="2560"
+            height="1120"
             decoding="async"
             fetchPriority="high"
           />
@@ -101,8 +103,8 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
                 src="/brand/fitmacros-landing-workflow.webp"
                 alt=""
                 className="fm-landing-workflow__image"
-                width="1320"
-                height="760"
+                width="1600"
+                height="880"
                 loading="lazy"
                 decoding="async"
               />

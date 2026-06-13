@@ -3,7 +3,7 @@ export const growthPageContent = {
     heroTag: 'Calorie & macro tracking',
     heroHeadline: 'Track your food. Understand your progress. Stay consistent.',
     heroSub:
-      'fitmacros helps you log meals, monitor calories and macros, and build repeatable habits.',
+      'Log meals, monitor calories and macros, spot trends, and build repeatable habits.',
     heroCtas: [
       { label: 'Start tracking', variant: 'primary' },
       { label: 'Explore features', variant: 'secondary', href: '/features' },
@@ -14,17 +14,17 @@ export const growthPageContent = {
       {
         icon: 'log',
         title: 'Log meals quickly',
-        body: 'Fast logging and saved meals keep everyday tracking simple.',
+        body: 'Quick entries and saved meals keep everyday tracking simple.',
       },
       {
         icon: 'learn',
-        title: 'See useful trends',
-        body: 'Calories, macros, and patterns stay readable over time.',
+        title: 'Understand trends',
+        body: 'Calories, macros, and patterns stay clear over time.',
       },
       {
         icon: 'repeat',
-        title: 'Repeat what works',
-        body: 'Templates and auto-log support meals you already eat often.',
+        title: 'Build repeatable habits',
+        body: 'Templates support meals you already eat often.',
       },
     ],
 
@@ -32,11 +32,11 @@ export const growthPageContent = {
       eyebrow: 'The workflow',
       title: 'Log. Learn. Adjust.',
       body:
-        'A simple loop for real meals: log what happened, learn from the pattern, and adjust the next choice.',
+        'Review your history, log faster, and use trends to make the next choice simpler.',
       steps: [
-        { index: '01', icon: 'meals', title: 'Log with ease', body: 'Quickly add meals and keep your day on track.' },
-        { index: '02', icon: 'history', title: 'Learn from your data', body: 'Understand what is helping or holding you back.' },
-        { index: '03', icon: 'adjust', title: 'Adjust with confidence', body: 'Make small changes that create real progress.' },
+        { index: '01', icon: 'history', title: 'Review history', body: 'See calories and macros without digging.' },
+        { index: '02', icon: 'quickLog', title: 'Log faster', body: 'Reuse saved meals instead of starting over.' },
+        { index: '03', icon: 'learn', title: 'Adjust from trends', body: 'Spot patterns and keep the next choice simple.' },
       ],
     },
 
