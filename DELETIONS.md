@@ -67,3 +67,12 @@ Reason:
 - Stripe is no longer a viable live payment path for the current business setup.
 - Keeping old checkout, portal, return-poller, and webhook code made entitlement behavior ambiguous and allowed stale non-Paddle premium records to keep test users tagged as Premium.
 - Paddle now owns checkout, customer portal, webhooks, and active premium entitlement sync.
+## PUBLIC-14 — public button duplicate removal — 2026-06-13
+
+- `src/components/layout/public/PublicButton.jsx`
+- `src/features/public/components/layout/PublicButton.jsx`
+
+Reason:
+
+- Public pages now use `src/components/ui/Button.jsx` directly with public variants, so the separate public button wrapper no longer owns behavior or styling.
+

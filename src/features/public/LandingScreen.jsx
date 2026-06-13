@@ -4,7 +4,7 @@ import { trackEvent } from '../../lib/observability/analytics';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
 import { getGrowthPageContent } from './publicContentRuntime';
 import PublicPageShell from './components/layout/PublicPageShell';
-import PublicButton from './components/layout/PublicButton';
+import Button from '../../components/ui/Button';
 
 const landingIcons = {
   log: appIcons.actions.quickAdd,
@@ -56,12 +56,12 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
             <h1 id="landing-hero-title" className="fm-landing-hero__title">{content.heroHeadline}</h1>
             <p className="fm-landing-hero__subtitle">{content.heroSub}</p>
             <div className="fm-landing-hero__ctas">
-              <PublicButton onClick={() => go('/login', onNavigateToLogin)}>
+              <Button variant="publicPrimary" className="fm-landing-cta" onClick={() => go('/login', onNavigateToLogin)}>
                 {content.heroCtas?.[0]?.label || 'Start tracking'}
-              </PublicButton>
-              <PublicButton variant="secondary" onClick={() => go('/features', onNavigateToFeatures)}>
+              </Button>
+              <Button variant="publicSecondary" className="fm-landing-cta" onClick={() => go('/features', onNavigateToFeatures)}>
                 {content.heroCtas?.[1]?.label || 'Explore features'}
-              </PublicButton>
+              </Button>
             </div>
           </div>
         </PublicPageShell>
@@ -103,8 +103,8 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
                 src="/brand/fitmacros-landing-workflow.webp"
                 alt=""
                 className="fm-landing-workflow__image"
-                width="1600"
-                height="760"
+                width="2200"
+                height="1340"
                 loading="lazy"
                 decoding="async"
               />
@@ -114,39 +114,28 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
       </section>
 
       <section className="fm-landing-band fm-landing-band--premium" aria-labelledby="landing-premium-title">
-        <img
-          src="/brand/fitmacros-landing-premium.webp"
-          alt=""
-          className="fm-landing-premium__media"
-          width="1920"
-          height="620"
-          loading="lazy"
-          decoding="async"
-          aria-hidden="true"
-        />
-        <div className="fm-landing-premium__shade" aria-hidden="true" />
         <PublicPageShell>
-          <div className="fm-landing-action-row fm-landing-premium">
+          <div className="fm-landing-premium">
             <div className="fm-landing-premium__icon" aria-hidden="true">
               <PremiumIcon size={34} strokeWidth={2.1} />
             </div>
-            <div className="fm-landing-action-row__copy fm-landing-premium__copy">
+            <div className="fm-landing-premium__copy">
               <h2 id="landing-premium-title" className="fm-landing-premium__title">{content.premium.title}</h2>
               <p>{content.premium.body}</p>
             </div>
-            <PublicButton variant="secondary" onClick={() => go('/pricing')}>{content.premium.cta}</PublicButton>
+            <Button variant="publicSecondary" className="fm-landing-section-action" onClick={() => go('/pricing')}>{content.premium.cta}</Button>
           </div>
         </PublicPageShell>
       </section>
 
       <section className="fm-landing-band fm-landing-final" aria-labelledby="landing-final-title">
         <PublicPageShell>
-          <div className="fm-landing-action-row fm-landing-final__inner">
-            <div className="fm-landing-action-row__copy">
+          <div className="fm-landing-final__inner">
+            <div>
               <h2 id="landing-final-title">{content.finalCta.title}</h2>
               <p>{content.finalCta.body}</p>
             </div>
-            <PublicButton onClick={() => go('/login', onNavigateToLogin)}>{content.finalCta.cta}</PublicButton>
+            <Button variant="publicPrimary" className="fm-landing-section-action" onClick={() => go('/login', onNavigateToLogin)}>{content.finalCta.cta}</Button>
           </div>
         </PublicPageShell>
       </section>

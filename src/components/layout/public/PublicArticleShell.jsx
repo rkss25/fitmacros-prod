@@ -1,4 +1,4 @@
-import PublicButton from './PublicButton';
+import Button from '../../ui/Button';
 import PublicPageHeader from './PublicPageHeader';
 import PublicSection from './PublicSection';
 
@@ -74,7 +74,7 @@ export default function PublicArticleShell({ article, onBack = null }) {
 
       <PublicSection density="tight">
         <div className="fm-public-article__actions">
-          <PublicButton variant="secondary" onClick={onBack}>← Back to articles</PublicButton>
+          <Button variant="publicSecondary" onClick={onBack}>← Back to articles</Button>
         </div>
       </PublicSection>
     </div>

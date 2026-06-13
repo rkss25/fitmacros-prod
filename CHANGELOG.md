@@ -1,25 +1,31 @@
-## PUBLIC-13 — Landing mobile hero, public nav, and footer refinement
+## PUBLIC-10 — Public shared-button alignment and landing visual correction
 **Date:** 2026-06-13
-**Type:** public landing refinement
+**Type:** public shell and landing correction
 
 ### Changed
-- Reworked the public top nav so desktop shows only About, Features, and Pricing while mobile follows the app-style rhythm: menu on the left, centered fitmacros brand, and a visible Sign in/Open app CTA on the right.
-- Removed the public top-nav divider line and kept landing/public separators as subtle 1px lines so the public shell feels closer to the authenticated top-nav treatment.
-- Extended the shared public button primitive so header, hero, Premium, and final CTA buttons share the same square-like shape family, height rhythm, hover, and focus behavior.
-- Re-composed the mobile landing hero asset to keep the text and CTA lane clear, with the visual content sitting lower in the mobile frame instead of competing with copy.
-- Tightened and sharpened the Log/Learn/Adjust workflow cutout image, preserving the History, Quick Log, and Insights product story without a boxed backdrop.
-- Added a section-sized Premium background image and aligned the Premium and final CTA rows through one landing action-row layout pattern.
-- Modernized the public footer using the existing shared public social icon component and kept broad public links in the footer instead of the primary nav.
+- Moved public CTA styling into the existing shared `src/components/ui/Button.jsx` system by adding `publicPrimary` and `publicSecondary` variants instead of continuing the separate `PublicButton` behavior path.
+- Replaced former public button imports with the shared `Button` component and removed the duplicate `PublicButton` wrapper files after repository search confirmed no active source imports remained.
+- Updated `PublicChrome` to use shared `Button` for the header CTA and shared `IconButton` for the mobile menu control, aligning public mobile nav behavior with the authenticated top-nav interaction pattern without importing authenticated navigation state.
+- Reduced top navigation to the focused public links and kept broader public navigation in the footer.
+- Removed the public top-nav border and softened public/landing section dividers to subtle 1px lines.
+- Rebuilt the Log/Learn/Adjust workflow asset as a larger, sharper transparent WebP cutout and increased its rendered section footprint instead of shrinking the product visual.
+- Kept the existing footer tagline and shared `PublicSocialLinks` component; no new footer tagline or separate social button system was added.
 
 ### Validation
+- Ran `npm ci`; install completed with the existing npm audit report showing 6 high-severity advisories.
 - Passed `npm run lint`.
-- Passed `npm run build`, including SEO generation, public-page prerendering, and SEO validation.
-- Attempted `npm run test`; the Vitest run started but exceeded the execution timeout twice before reporting suite results.
+- Passed `npm run build`, including SEO generation, public-page prerendering, service-worker stamping, and SEO validation.
+- `npm run test` was attempted and timed out before completing in the sandbox.
+- Passed targeted `npx vitest run src/components/ui/Button.test.jsx` for the shared button change.
+- Passed targeted `npx vitest run src/features/auth/LoginScreen.test.jsx` for the auth-adjacent public button import migration.
+- Passed targeted `npx vitest run src/features/public/components/PublicFormField.test.jsx src/features/public/components/PublicBotProtection.test.jsx` for public form-adjacent coverage.
+- A targeted run including `src/features/public/publicContentRuntime.test.js` still reports an existing footer metadata expectation mismatch: the test expects 4 legal links and 6 social links while the current source data provides 3 legal links and 4 social links. This change did not alter `publicContent.js`.
 
 ### Scope
-- Public chrome, public nav config, shared public button CSS, landing page layout/assets, footer presentation, and changelog only.
-- No authenticated app screens, auth logic, onboarding, billing logic, Firebase, More/Profile behavior, Contact/Feedback submission logic, simulator/engine, ads/analytics, or PWA/service worker behavior was modified.
+- Scoped to public shell composition, shared `Button` variants, public nav config, landing CTA usage, landing workflow asset, public/landing CSS, deletion documentation, and changelog.
+- No authenticated screen layout, Firebase, billing, auth/onboarding flow, stores, simulator/engine, ads/analytics, or PWA/service worker logic was changed.
 
+## PUBLIC-09 — Landing hero responsive composition hardening
 **Date:** 2026-06-13
 **Type:** public landing page responsive visual refinement
 

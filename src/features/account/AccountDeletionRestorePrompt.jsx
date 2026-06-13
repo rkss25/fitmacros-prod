@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 
 import PublicPageHeader from '../../components/layout/public/PublicPageHeader';
 import PublicSection from '../../components/layout/public/PublicSection';
-import PublicButton from '../../components/layout/public/PublicButton';
+import Button from '../../components/ui/Button';
 
 import styles from './AccountDeletionRestorePrompt.module.css';
 
@@ -37,8 +37,8 @@ export default function AccountDeletionRestorePrompt({ expiresAtMs = null, error
           </p>
           {error || localError ? <p className={styles.error}>{error || localError}</p> : null}
           <div className={styles.actions}>
-            <PublicButton onClick={handleRestore} disabled={restoring}>{restoring ? 'Restoring…' : 'Restore account'}</PublicButton>
-            <PublicButton variant="secondary" onClick={onLogout}>Sign out</PublicButton>
+            <Button variant="publicPrimary" onClick={handleRestore} disabled={restoring}>{restoring ? 'Restoring…' : 'Restore account'}</Button>
+            <Button variant="publicSecondary" onClick={onLogout}>Sign out</Button>
           </div>
         </div>
       </PublicSection>

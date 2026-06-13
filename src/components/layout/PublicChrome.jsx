@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import FitmacrosBrand from '../brand/FitmacrosBrand';
-import PublicButton from './public/PublicButton';
+import Button from '../ui/Button';
+import IconButton from '../ui/IconButton';
+import { appIcons } from '../ui/appIcons';
 import { useAuthStore } from '../../stores/authStore';
 import { footerColumns, mobileNavLinks, topNavLinks } from '../../features/public/publicNavConfig';
 import PublicSocialLinks from '../../features/public/components/PublicSocialLinks';
@@ -129,7 +131,6 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
     <div className="fm-public-chrome">
       <div className={menuOpen ? 'fm-public-overlay fm-public-overlay--open' : 'fm-public-overlay'} aria-hidden={!menuOpen}>
         <div className="fm-public-overlay__inner">
-          <div className="fm-public-overlay__label">Menu</div>
           {mobileNavLinks.map((link) => (
             <button
               key={link.href}
@@ -146,16 +147,19 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
 
       <header className="fm-public-header">
         <div className="fm-public-header__inner">
-          <button
-            className={menuOpen ? 'fm-public-hamburger fm-public-hamburger--open' : 'fm-public-hamburger'}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
+          <IconButton
+            icon={appIcons.layout.menu}
             onClick={() => setMenuOpen((value) => !value)}
-          >
-            <span className="fm-public-hamburger__line fm-public-hamburger__line--top" />
-            <span className="fm-public-hamburger__line fm-public-hamburger__line--middle" />
-            <span className="fm-public-hamburger__line fm-public-hamburger__line--bottom" />
-          </button>
+            title={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-pressed={menuOpen}
+            size={22}
+            strokeWidth={2.25}
+            allowCustomSize
+            noPressEffect
+            variant="plain"
+            className="fm-public-menu-button"
+          />
 
           <FitmacrosBrand as="a" href="/" className="fm-public-brand" onClick={(event) => handleLink(event, '/')} size="md" />
 
@@ -174,14 +178,15 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
 
           <div className="fm-public-header__right">
             {showHeaderCta ? (
-              <PublicButton
+              <Button
                 href={headerCta.href}
-                variant="secondary"
-                size="sm"
+                variant="publicSecondary"
+                size="compact"
+                className="fm-public-header-cta"
                 onClick={headerCta.onClick}
               >
                 {headerCta.label}
-              </PublicButton>
+              </Button>
             ) : null}
           </div>
         </div>
@@ -197,12 +202,13 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
 
           <footer className="fm-public-footer">
             <div className="fm-public-inner">
-              <div className="fm-public-footer__top">
+              <div className="fm-public-footer__grid">
                 <div className="fm-public-footer__brand">
                   <FitmacrosBrand as="a" href="/" className="fm-public-brand" onClick={(event) => handleLink(event, '/')} size="md" />
-                  <p className="fm-public-footer__body">Track meals, understand trends, and build repeatable habits.</p>
-                  <PublicSocialLinks className="fm-public-socials fm-public-socials--footer" />
+                  <p className="fm-public-footer__body">Track meals, trends, and repeatable habits.</p>
                 </div>
+
+                <div className="fm-public-footer__mobile-divider" />
 
                 <div className="fm-public-footer__columns">
                   {footerColumns.map((column) => (
@@ -224,12 +230,17 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
                   ))}
                 </div>
               </div>
+
+              <div className="fm-public-footer__mobile-copy">
+                <span className="fm-public-footer__meta">© {currentYear} fitmacros</span>
+                <PublicSocialLinks className="fm-public-socials fm-public-socials--mobile" />
+              </div>
             </div>
 
             <div className="fm-public-footer__bottom">
               <div className="fm-public-inner fm-public-footer__bottom-inner">
                 <span className="fm-public-footer__meta">© {currentYear} fitmacros</span>
-                <span className="fm-public-footer__meta">Built for clear, repeatable nutrition tracking.</span>
+                <PublicSocialLinks className="fm-public-socials" />
               </div>
             </div>
           </footer>

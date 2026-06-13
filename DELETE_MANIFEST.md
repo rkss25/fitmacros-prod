@@ -161,3 +161,12 @@ Search/verification notes:
 
 - Active source, functions, scripts, service worker, package manifests, and Vercel config no longer reference the removed provider.
 - Historical changelog/audit references may remain as history only and must not be treated as current implementation.
+## PUBLIC-14 — public button duplicate removal — 2026-06-13
+
+- `src/components/layout/public/PublicButton.jsx`
+- `src/features/public/components/layout/PublicButton.jsx`
+
+Reason:
+
+- Public pages now use `src/components/ui/Button.jsx` directly with public variants, so the separate public button wrapper no longer owns behavior or styling.
+

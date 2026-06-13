@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import ContactForm from './components/ContactForm';
 import FeedbackForm from './components/FeedbackForm';
-import PublicButton from './components/layout/PublicButton';
+import Button from '../../components/ui/Button';
 import PublicCard from './components/layout/PublicCard';
 import PublicDocumentShell from './components/layout/PublicDocumentShell';
 import PublicSection from './components/layout/PublicSection';
@@ -73,9 +73,9 @@ export default function InfoPageScreen({ page, onNavigate, pathname = '/' }) {
               <span>Marketing: <strong>{consent?.marketing ? 'On' : 'Off'}</strong></span>
             </div>
             <div className="fm-info-cookie-actions">
-              <PublicButton onClick={() => setPreferencesOpen(true)}>Manage preferences</PublicButton>
-              <PublicButton variant="secondary" onClick={acceptAll}>Accept all</PublicButton>
-              <PublicButton variant="secondary" onClick={rejectNonEssential}>Reject non-essential</PublicButton>
+              <Button variant="publicPrimary" onClick={() => setPreferencesOpen(true)}>Manage preferences</Button>
+              <Button variant="publicSecondary" onClick={acceptAll}>Accept all</Button>
+              <Button variant="publicSecondary" onClick={rejectNonEssential}>Reject non-essential</Button>
             </div>
           </div>
           <ConsentPreferencesSheet open={preferencesOpen} onClose={() => setPreferencesOpen(false)} />

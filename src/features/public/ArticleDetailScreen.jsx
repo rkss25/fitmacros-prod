@@ -1,4 +1,4 @@
-import PublicButton from './components/layout/PublicButton';
+import Button from '../../components/ui/Button';
 import PublicDocumentShell from './components/layout/PublicDocumentShell';
 import PublicArticleShell from './components/layout/PublicArticleShell';
 import { articleRegistry } from './articles/articleRegistry';
@@ -18,7 +18,7 @@ export default function ArticleDetailScreen({ slug, onBack = null }) {
             body: 'Return to the articles hub to continue reading practical guides for fitmacros users.',
           },
         ]}
-        footer={<PublicButton variant="secondary" onClick={onBack}>← Back to articles</PublicButton>}
+        footer={<Button variant="publicSecondary" onClick={onBack}>← Back to articles</Button>}
       />
     );
   }

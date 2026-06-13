@@ -8,6 +8,8 @@ const VARIANT_CLASSES = {
   secondary: styles.secondary,
   ghost: styles.ghost,
   compactUtility: styles.compactUtility,
+  publicPrimary: styles.publicPrimary,
+  publicSecondary: styles.publicSecondary,
 };
 
 const SIZE_CLASSES = {
@@ -37,6 +39,10 @@ export default function Button({
   style = {},
   title,
   className = '',
+  href = '',
+  target,
+  rel,
+  tabIndex,
   ...restProps
 }) {
   const resolvedSize = compact ? 'compact' : size;
@@ -55,10 +61,45 @@ export default function Button({
     className,
   ].filter(Boolean).join(' ');
 
+  function handleClick(event) {
+    if (disabled) {
+      event.preventDefault();
+      return;
+    }
+
+    onClick?.(event);
+    event.currentTarget?.blur?.();
+  }
+
+  if (href) {
+    const resolvedRel = target === '_blank' && !rel ? 'noopener noreferrer' : rel;
+
+    return (
+      <a
+        href={disabled ? undefined : href}
+        onClick={handleClick}
+        aria-disabled={disabled ? 'true' : undefined}
+        tabIndex={disabled ? -1 : tabIndex}
+        data-no-press={noPressEffect ? 'true' : 'false'}
+        data-button-size={resolvedSize}
+        data-button-shape={shape}
+        {...interactionHandlers}
+        {...restProps}
+        title={title}
+        target={target}
+        rel={resolvedRel}
+        className={buttonClassName}
+        style={style}
+      >
+        {children}
+      </a>
+    );
+  }
+
   return (
     <button
       type={type}
-      onClick={onClick}
+      onClick={handleClick}
       disabled={disabled}
       data-no-press={noPressEffect ? 'true' : 'false'}
       data-button-size={resolvedSize}
@@ -87,6 +128,16 @@ function getStateClassName({ disabled, hovered, pressed, variant, accentBorderOn
 
     if (pressed) return styles.secondaryPressed;
     if (hovered) return styles.secondaryHovered;
+  }
+
+  if (variant === 'publicPrimary') {
+    if (pressed) return styles.publicPrimaryPressed;
+    if (hovered) return styles.publicPrimaryHovered;
+  }
+
+  if (variant === 'publicSecondary') {
+    if (pressed) return styles.publicSecondaryPressed;
+    if (hovered) return styles.publicSecondaryHovered;
   }
 
   if (variant === 'premium') {

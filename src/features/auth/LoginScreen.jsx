@@ -6,7 +6,7 @@ import {
 } from '../../lib/firebase/googleAuthFlow';
 import FitmacrosBrand from '../../components/brand/FitmacrosBrand';
 import PublicAuthShell from '../../components/layout/public/PublicAuthShell';
-import PublicButton from '../../components/layout/public/PublicButton';
+import Button from '../../components/ui/Button';
 
 import styles from './LoginScreen.module.css';
 
@@ -66,8 +66,8 @@ export default function LoginScreen({ loading, onLogin, onNavigate, authError = 
       </ul>
 
       <div className={styles.actionsRow}>
-        <PublicButton variant="secondary" size="sm" onClick={() => onNavigate?.('/about')}>Why fitmacros</PublicButton>
-        <PublicButton variant="secondary" size="sm" onClick={() => onNavigate?.('/pricing')}>See pricing</PublicButton>
+        <Button variant="publicSecondary" size="compact" onClick={() => onNavigate?.('/about')}>Why fitmacros</Button>
+        <Button variant="publicSecondary" size="compact" onClick={() => onNavigate?.('/pricing')}>See pricing</Button>
       </div>
     </PublicAuthShell>
   );

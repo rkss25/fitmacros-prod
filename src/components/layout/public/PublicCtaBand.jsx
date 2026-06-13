@@ -1,5 +1,5 @@
 import PublicSection from './PublicSection';
-import PublicButton from './PublicButton';
+import Button from '../../ui/Button';
 
 export default function PublicCtaBand({
   title,
@@ -17,8 +17,8 @@ export default function PublicCtaBand({
           {description ? <p className="fm-public-cta-band__description">{description}</p> : null}
         </div>
         <div className="fm-public-cta-band__actions">
-          {secondaryLabel ? <PublicButton variant="secondary" onClick={onSecondary}>{secondaryLabel}</PublicButton> : null}
-          <PublicButton onClick={onPrimary}>{primaryLabel}</PublicButton>
+          {secondaryLabel ? <Button variant="publicSecondary" onClick={onSecondary}>{secondaryLabel}</Button> : null}
+          <Button variant="publicPrimary" onClick={onPrimary}>{primaryLabel}</Button>
         </div>
       </div>
     </PublicSection>

@@ -94,6 +94,26 @@ describe('Button', () => {
     expect(button).toHaveAttribute('data-button-size', 'toast');
   });
 
+  it('supports public button variants inside the shared button system', () => {
+    render(
+      React.createElement(Button, { onClick: vi.fn(), variant: 'publicPrimary' }, 'Start tracking')
+    );
+
+    const button = screen.getByText('Start tracking').closest('button');
+    expect(button.className).toContain('publicPrimary');
+  });
+
+  it('renders a shared button as a link when href is provided', () => {
+    render(
+      React.createElement(Button, { href: '/pricing', variant: 'publicSecondary' }, 'View plans')
+    );
+
+    const link = screen.getByText('View plans').closest('a');
+    expect(link).toHaveAttribute('href', '/pricing');
+    expect(link.className).toContain('publicSecondary');
+  });
+
+
   it('renders with title attribute when provided', () => {
     render(
       React.createElement(Button, { onClick: vi.fn(), title: 'Save entry' }, 'Save')

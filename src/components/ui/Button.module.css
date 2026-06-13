@@ -99,6 +99,54 @@
   box-shadow: var(--shadow-sm);
 }
 
+
+.publicPrimary,
+.publicSecondary {
+  --button-height-md: 44px;
+  --button-padding-x-md: 18px;
+  --button-radius: 10px;
+  --button-height-compact: 36px;
+  --button-padding-x-compact: 12px;
+  --button-radius-compact: 9px;
+  font-size: var(--type-size-compact);
+  letter-spacing: -0.01em;
+}
+
+.publicPrimary {
+  background: var(--primary-button-background);
+  color: var(--primary-button-foreground);
+  -webkit-text-fill-color: var(--primary-button-foreground);
+  border-color: transparent;
+}
+
+.publicPrimaryHovered {
+  background: color-mix(in srgb, var(--primary-button-background) 92%, var(--text) 8%);
+}
+
+.publicPrimaryPressed {
+  background: color-mix(in srgb, var(--primary-button-background) 86%, var(--text) 12%);
+}
+
+.publicSecondary {
+  background: color-mix(in srgb, var(--main-background) 80%, transparent);
+  color: var(--type-color-button);
+  -webkit-text-fill-color: var(--type-color-button);
+  border-color: color-mix(in srgb, var(--border) 86%, transparent);
+  box-shadow: none;
+}
+
+.publicSecondaryHovered {
+  background: color-mix(in srgb, var(--main-background) 92%, var(--text) 5%);
+  border-color: color-mix(in srgb, var(--accent) 44%, var(--border));
+  box-shadow: none;
+}
+
+.publicSecondaryPressed {
+  background: color-mix(in srgb, var(--main-background) 88%, var(--text) 8%);
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--border));
+  box-shadow: none;
+}
+
 .ghost {
   background: transparent;
   color: var(--type-color-button);
