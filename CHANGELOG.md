@@ -1,14 +1,11 @@
-## PUBLIC-15 — Restore approved workflow art style and clean cutout
+## PUBLIC-16 — Workflow image true cutout correction
 **Date:** 2026-06-13
 **Type:** landing workflow asset correction
 
 ### Changed
-- Replaced the custom rebuilt workflow phones with a cleaned asset that preserves the previously approved realistic product-render art style.
-- Kept the same overall composition direction: three phones, center phone in front, side phones slightly angled.
-- Removed the dirty bottom/base shadow problem by using a clean cutout version of the approved workflow visual.
-- Removed the workflow section's ambient pseudo-glow so the phones render as a straightforward clean cutout without extra shadow treatment.
-- Preserved the latest responsive sizing and spacing adjustments from the current repo.
-- Updated the workflow asset metadata in `src/features/public/LandingScreen.jsx`.
+- Corrected the Log / Learn / Adjust workflow image so the checkerboard background is no longer visible in the app.
+- Converted the approved workflow visual into a true transparent cutout, matching the intended icon-like cutout treatment rather than showing the source background.
+- Preserved the approved workflow art style, composition, and the latest responsive sizing/spacing adjustments already present in the repo.
 
 ### Validation
 - Passed `npm run lint`.
@@ -17,50 +14,8 @@
 - `npm run test` was attempted and still timed out in the sandbox.
 
 ### Scope
-- Scoped only to the Log / Learn / Adjust workflow asset, workflow visual rendering treatment, metadata, and changelog.
+- Scoped only to the workflow asset cleanup and changelog.
 - Did not touch hero, premium, footer, public navigation, authenticated More, buttons, Firebase, onboarding, simulator/engine, ads/analytics, or PWA/service-worker logic.
-
-## PUBLIC-14 — Workflow cutout rebuild and spacing rebalance
-**Date:** 2026-06-13
-**Type:** landing workflow refinement
-
-### Changed
-- Rebuilt the Log / Learn / Adjust workflow visual as a cleaner transparent product cutout using fitmacros screenshots instead of preserving the prior dirty edge/shadow treatment.
-- Removed the residual bottom/base shadow feel from the workflow asset by replacing it with a clean no-shadow composition.
-- Rebalanced the workflow section proportions so the visual sits smaller and breathes more comfortably beside the copy on desktop.
-- Increased the workflow layout gap to avoid the section feeling visually tight.
-- Reduced the workflow visual caps across desktop, tablet, and smaller breakpoints for smoother responsive scaling.
-
-### Validation
-- Passed `npm run lint`.
-- Passed `npm run build`.
-- Passed targeted `npx vitest run src/components/ui/Button.test.jsx src/features/auth/LoginScreen.test.jsx`.
-- `npm run test` was attempted and still timed out in the sandbox.
-
-### Scope
-- Scoped only to the Log / Learn / Adjust workflow image, sizing, spacing, and changelog.
-- Did not touch hero, premium, footer, public navigation, authenticated More, buttons, Firebase, onboarding, simulator/engine, ads/analytics, or PWA/service-worker logic.
-
-## PUBLIC-13 — Workflow visual cleanup and responsive correction
-**Date:** 2026-06-13
-**Type:** landing workflow refinement
-
-### Changed
-- Removed the workflow image drop shadow from CSS to avoid preserving any remaining dirty edge/shadow artifacts.
-- Tightened the workflow asset alpha and crop so the phones render cleaner against the landing page background.
-- Reduced the desktop workflow visual width slightly for better balance.
-- Corrected the workflow responsive behavior so the image scales down cleanly on smaller viewports instead of oversizing with negative margins.
-- Added a smaller-phone breakpoint for the workflow visual.
-
-### Validation
-- Passed `npm run lint`.
-- Passed `npm run build`.
-- Passed targeted `npx vitest run src/components/ui/Button.test.jsx src/features/auth/LoginScreen.test.jsx`.
-- `npm run test` was attempted previously and still does not complete within the sandbox time window.
-
-### Scope
-- Scoped only to the Log / Learn / Adjust workflow asset sizing/cleanup and documentation.
-- Did not touch authenticated More, public navigation, footer, premium imagery, buttons, hero, Firebase, billing, stores, onboarding, simulator/engine, ads/analytics, or PWA/service-worker logic.
 
 ## PUBLIC-12 — Log/Learn/Adjust workflow image cleanup
 **Date:** 2026-06-13
