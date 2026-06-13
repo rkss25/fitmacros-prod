@@ -1,3 +1,22 @@
+## PUBLIC-17 — Final workflow edge cleanup pass
+**Date:** 2026-06-13
+**Type:** landing workflow asset-only cleanup
+
+### Changed
+- Performed one final asset-only cleanup pass on the Log / Learn / Adjust workflow visual.
+- Refined the approved workflow render into a cleaner transparent cutout with reduced visible edge imperfections and no checkerboard background showing through in the landing page.
+- Preserved the approved composition, art direction, and the latest responsive layout work already present in the repo.
+
+### Validation
+- Passed `npm run lint`.
+- Passed `npm run build`.
+- Passed targeted `npx vitest run src/components/ui/Button.test.jsx src/features/auth/LoginScreen.test.jsx`.
+- `npm run test` was attempted and still timed out in the sandbox.
+
+### Scope
+- Scoped only to the workflow image asset and changelog.
+- No layout, hero, premium, footer, nav, button, or authenticated-app changes were made in this pass.
+
 ## PUBLIC-16 — Workflow image true cutout correction
 **Date:** 2026-06-13
 **Type:** landing workflow asset correction
