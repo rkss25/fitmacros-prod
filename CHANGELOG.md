@@ -1,23 +1,24 @@
-## PUBLIC-12 — Log/Learn/Adjust workflow image rebuild
+## PUBLIC-12 — Log/Learn/Adjust workflow image cleanup
 **Date:** 2026-06-13
-**Type:** landing workflow visual correction
+**Type:** landing workflow asset correction
 
 ### Changed
-- Rebuilt `public/brand/fitmacros-landing-workflow.webp` from the real fitmacros screenshots instead of using a generated image with background cleanup artifacts.
-- Composed a clean transparent three-phone product visual with subtle device framing, visible phone edges, and the middle Quick Log phone larger and in front.
+- Kept the approved Log / Learn / Adjust three-phone composition and cleaned it instead of redesigning it.
+- Rebuilt `public/brand/fitmacros-landing-workflow.webp` from the approved generated composition by extracting the phones and shadows cleanly from the checkerboard background into a transparent WebP.
+- Preserved the agreed visual direction: upright phones, center Quick Log phone in front, side phones only slightly angled.
 - Updated the workflow image dimensions in `src/features/public/LandingScreen.jsx`.
-- Increased the workflow visual footprint in `src/styles/globals.css` so the image renders larger in the section.
+- Increased the workflow visual footprint in `src/styles/globals.css` so the section image stays larger and more intentional.
 
 ### Validation
-- Passed `npm install`; existing npm audit output still reports 6 high-severity advisories.
+- Passed `npm install`; the existing npm audit output still reports 6 high-severity advisories.
 - Passed `npm run lint`.
 - Passed `npm run build`, including SEO generation, public-page prerendering, service-worker stamping, and SEO validation.
-- `npm run test` was attempted but did not complete within the sandbox time window.
 - Passed targeted `npx vitest run src/components/ui/Button.test.jsx src/features/auth/LoginScreen.test.jsx`.
+- `npm run test` was attempted but did not complete within the sandbox time window.
 
 ### Scope
 - Scoped only to the Log / Learn / Adjust workflow asset, its image metadata, its rendered size, and changelog documentation.
-- Did not touch authenticated More, public navigation, footer, premium imagery, button behavior, Firebase, billing, stores, onboarding, simulator/engine, ads/analytics, or PWA/service-worker logic.
+- Did not touch authenticated More, public navigation, footer, premium imagery, button behavior, hero, Firebase, billing, stores, onboarding, simulator/engine, ads/analytics, or PWA/service-worker logic.
 
 ## PUBLIC-11 — Public CTA and normal button behavior correction
 **Date:** 2026-06-13
@@ -35,7 +36,6 @@
 - Passed `npm install`; the existing npm audit output still reports 6 high-severity advisories.
 - Passed `npm run lint`.
 - Passed `npm run build`, including SEO generation, public-page prerendering, service-worker stamping, and SEO validation.
-- `npm run test` was attempted but did not complete within the sandbox time window.
 - `npm run test` was attempted but did not complete within the sandbox time window.
 - Passed targeted `npx vitest run src/components/ui/Button.test.jsx src/features/auth/LoginScreen.test.jsx`.
 
