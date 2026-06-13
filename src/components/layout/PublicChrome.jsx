@@ -25,7 +25,11 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
   const currentPath = resolvedPath || '/';
   const isAuthenticated = Boolean(useAuthStore((state) => state.user));
   const [menuOpen, setMenuOpen] = useState(false);
+  const [headerVisible, setHeaderVisible] = useState(true);
   const scrollRef = useRef(null);
+  const lastScrollTopRef = useRef(0);
+  const scrollIdleTimerRef = useRef(null);
+  const scrollAnimationFrameRef = useRef(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -55,6 +59,64 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
       scrollRef.current.scrollTop = 0;
     }
   }, [currentPath]);
+
+  useEffect(() => {
+    lastScrollTopRef.current = 0;
+    setHeaderVisible(true);
+  }, [currentPath, menuOpen]);
+
+  useEffect(() => {
+    const scrollElement = scrollRef.current;
+    if (!scrollElement || typeof window === 'undefined') return undefined;
+
+    const clearIdleTimer = () => {
+      if (scrollIdleTimerRef.current) {
+        window.clearTimeout(scrollIdleTimerRef.current);
+        scrollIdleTimerRef.current = null;
+      }
+    };
+
+    const scheduleIdleReveal = () => {
+      clearIdleTimer();
+      scrollIdleTimerRef.current = window.setTimeout(() => {
+        setHeaderVisible(true);
+      }, 5000);
+    };
+
+    const handleScroll = () => {
+      if (scrollAnimationFrameRef.current) return;
+
+      scrollAnimationFrameRef.current = window.requestAnimationFrame(() => {
+        scrollAnimationFrameRef.current = null;
+
+        const currentScrollTop = Math.max(0, scrollElement.scrollTop);
+        const delta = currentScrollTop - lastScrollTopRef.current;
+
+        if (currentScrollTop <= 12 || menuOpen) {
+          setHeaderVisible(true);
+        } else if (delta > 6 && currentScrollTop > 80) {
+          setHeaderVisible(false);
+        } else if (delta < -6) {
+          setHeaderVisible(true);
+        }
+
+        lastScrollTopRef.current = currentScrollTop;
+        scheduleIdleReveal();
+      });
+    };
+
+    scrollElement.addEventListener('scroll', handleScroll, { passive: true });
+
+    return () => {
+      scrollElement.removeEventListener('scroll', handleScroll);
+      clearIdleTimer();
+
+      if (scrollAnimationFrameRef.current) {
+        window.cancelAnimationFrame(scrollAnimationFrameRef.current);
+        scrollAnimationFrameRef.current = null;
+      }
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
@@ -145,7 +207,7 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
         </div>
       </div>
 
-      <header className="fm-public-header">
+      <header className={headerVisible ? 'fm-public-header' : 'fm-public-header fm-public-header--hidden'}>
         <div className="fm-public-header__inner">
           <IconButton
             icon={appIcons.layout.menu}

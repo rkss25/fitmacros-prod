@@ -14,7 +14,6 @@ const landingIcons = {
   meals: appIcons.navigation.meals,
   history: appIcons.navigation.history,
   adjust: appIcons.quickLog.templates,
-  premium: appIcons.premium.crown,
 };
 
 export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFeatures = null }) {
@@ -31,7 +30,6 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
 
   if (!content) return null;
 
-  const PremiumIcon = landingIcons.premium;
 
   return (
     <div className="fm-landing-page">
@@ -116,9 +114,6 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
       <section className="fm-landing-band fm-landing-band--premium" aria-labelledby="landing-premium-title">
         <PublicPageShell>
           <div className="fm-landing-premium">
-            <div className="fm-landing-premium__icon" aria-hidden="true">
-              <PremiumIcon size={34} strokeWidth={2.1} />
-            </div>
             <div className="fm-landing-premium__copy">
               <h2 id="landing-premium-title" className="fm-landing-premium__title">{content.premium.title}</h2>
               <p>{content.premium.body}</p>

@@ -125,7 +125,7 @@
 }
 
 .publicPrimaryPressed {
-  background: color-mix(in srgb, var(--primary-button-background) 86%, var(--text) 12%);
+  background: var(--primary-button-background);
 }
 
 .publicSecondary {

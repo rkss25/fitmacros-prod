@@ -1,3 +1,26 @@
+## PUBLIC-18 — Public nav behavior and Premium section pass
+**Date:** 2026-06-13
+**Type:** public landing refinement
+
+### Changed
+- Updated public filled CTA pressed state so accent-filled public primary buttons no longer darken on click.
+- Updated public desktop nav hover/focus/active states so About, Features, and Pricing change text color to the current accent instead of showing a background fill.
+- Added public-only top navigation auto-hide behavior using the public scroll container: the header hides while scrolling down, reappears on upward scroll, and reveals after 5 seconds of scroll inactivity.
+- Kept authenticated pages, screens, nav, stores, and More menu untouched.
+- Removed the Premium section crown icon from the landing page.
+- Added `public/brand/fitmacros-landing-premium-bg.webp` as a section-optimized full-width Premium background image.
+- Updated the Premium section layout to text/action only, with the background image and readability overlays handled in CSS.
+
+### Validation
+- Passed `npm run lint`.
+- Passed `npm run build`, including SEO generation, public-page prerendering, service-worker stamping, and SEO validation.
+- Passed targeted `npx vitest run src/components/ui/Button.test.jsx src/features/auth/LoginScreen.test.jsx`.
+- `npm run test` was attempted and timed out in the sandbox.
+
+### Scope
+- Public-only pass.
+- Did not touch authenticated screens/pages, authenticated top nav, authenticated stores, authenticated More, workflow image, hero image, Firebase, billing, onboarding, simulator/engine, ads/analytics, or PWA/service-worker logic.
+
 ## PUBLIC-17 — Final workflow edge cleanup pass
 **Date:** 2026-06-13
 **Type:** landing workflow asset-only cleanup
