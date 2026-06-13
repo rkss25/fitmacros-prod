@@ -1,3 +1,25 @@
+## PUBLIC-15 — Restore approved workflow art style and clean cutout
+**Date:** 2026-06-13
+**Type:** landing workflow asset correction
+
+### Changed
+- Replaced the custom rebuilt workflow phones with a cleaned asset that preserves the previously approved realistic product-render art style.
+- Kept the same overall composition direction: three phones, center phone in front, side phones slightly angled.
+- Removed the dirty bottom/base shadow problem by using a clean cutout version of the approved workflow visual.
+- Removed the workflow section's ambient pseudo-glow so the phones render as a straightforward clean cutout without extra shadow treatment.
+- Preserved the latest responsive sizing and spacing adjustments from the current repo.
+- Updated the workflow asset metadata in `src/features/public/LandingScreen.jsx`.
+
+### Validation
+- Passed `npm run lint`.
+- Passed `npm run build`.
+- Passed targeted `npx vitest run src/components/ui/Button.test.jsx src/features/auth/LoginScreen.test.jsx`.
+- `npm run test` was attempted and still timed out in the sandbox.
+
+### Scope
+- Scoped only to the Log / Learn / Adjust workflow asset, workflow visual rendering treatment, metadata, and changelog.
+- Did not touch hero, premium, footer, public navigation, authenticated More, buttons, Firebase, onboarding, simulator/engine, ads/analytics, or PWA/service-worker logic.
+
 ## PUBLIC-14 — Workflow cutout rebuild and spacing rebalance
 **Date:** 2026-06-13
 **Type:** landing workflow refinement

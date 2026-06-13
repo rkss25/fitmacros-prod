@@ -103,8 +103,8 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
                 src="/brand/fitmacros-landing-workflow.webp"
                 alt=""
                 className="fm-landing-workflow__image"
-                width="998"
-                height="913"
+                width="1448"
+                height="1086"
                 loading="lazy"
                 decoding="async"
               />

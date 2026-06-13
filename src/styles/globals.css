@@ -2058,17 +2058,7 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .fm-landing-workflow__visual::before {
-  content: '';
-  position: absolute;
-  inset: 16% 8% 8%;
-  z-index: -1;
-  border-radius: 999px;
-  background:
-    radial-gradient(circle at 44% 48%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 58%),
-    radial-gradient(circle at 58% 54%, color-mix(in srgb, var(--main-background) 54%, transparent), transparent 68%);
-  filter: blur(26px);
-  opacity: 0.68;
-  pointer-events: none;
+  content: none;
 }
 
 .fm-landing-workflow__image {
