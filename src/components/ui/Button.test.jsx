@@ -96,19 +96,19 @@ describe('Button', () => {
 
   it('supports public button variants inside the shared button system', () => {
     render(
-      React.createElement(Button, { onClick: vi.fn(), variant: 'publicPrimary' }, 'Start tracking')
+      React.createElement(Button, { onClick: vi.fn(), variant: 'publicPrimary' }, 'Start Tracking')
     );
 
-    const button = screen.getByText('Start tracking').closest('button');
+    const button = screen.getByText('Start Tracking').closest('button');
     expect(button.className).toContain('publicPrimary');
   });
 
   it('renders a shared button as a link when href is provided', () => {
     render(
-      React.createElement(Button, { href: '/pricing', variant: 'publicSecondary' }, 'View plans')
+      React.createElement(Button, { href: '/pricing', variant: 'publicSecondary' }, 'View Plans')
     );
 
-    const link = screen.getByText('View plans').closest('a');
+    const link = screen.getByText('View Plans').closest('a');
     expect(link).toHaveAttribute('href', '/pricing');
     expect(link.className).toContain('publicSecondary');
   });

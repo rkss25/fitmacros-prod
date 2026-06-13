@@ -57,10 +57,10 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
             <p className="fm-landing-hero__subtitle">{content.heroSub}</p>
             <div className="fm-landing-hero__ctas">
               <Button variant="publicPrimary" className="fm-landing-cta" onClick={() => go('/login', onNavigateToLogin)}>
-                {content.heroCtas?.[0]?.label || 'Start tracking'}
+                {content.heroCtas?.[0]?.label || 'Start Tracking'}
               </Button>
               <Button variant="publicSecondary" className="fm-landing-cta" onClick={() => go('/features', onNavigateToFeatures)}>
-                {content.heroCtas?.[1]?.label || 'Explore features'}
+                {content.heroCtas?.[1]?.label || 'Explore Features'}
               </Button>
             </div>
           </div>
@@ -103,8 +103,8 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
                 src="/brand/fitmacros-landing-workflow.webp"
                 alt=""
                 className="fm-landing-workflow__image"
-                width="2200"
-                height="1340"
+                width="1984"
+                height="1424"
                 loading="lazy"
                 decoding="async"
               />
@@ -114,6 +114,17 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
       </section>
 
       <section className="fm-landing-band fm-landing-band--premium" aria-labelledby="landing-premium-title">
+        <img
+          src="/brand/fitmacros-landing-premium-bg.webp"
+          alt=""
+          className="fm-landing-premium__background"
+          width="1920"
+          height="560"
+          loading="lazy"
+          decoding="async"
+          aria-hidden="true"
+        />
+        <div className="fm-landing-premium__veil" aria-hidden="true" />
         <PublicPageShell>
           <div className="fm-landing-premium">
             <div className="fm-landing-premium__icon" aria-hidden="true">

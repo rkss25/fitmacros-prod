@@ -1,3 +1,27 @@
+## PUBLIC-11 — Landing CTA behavior, public menu, footer, and section asset correction
+**Date:** 2026-06-13
+**Type:** public landing and shared public shell correction
+
+### Changed
+- Updated the shared `Button` public variants so both public primary and secondary CTAs stay filled with the active accent color across default, hover, focus, and pressed states instead of changing to a dark/black background.
+- Kept public CTA sizing inside the shared `Button` system and made landing section CTAs use one consistent public width/height while keeping the header Sign In CTA compact for the top-nav slot.
+- Updated public CTA labels to proper title case for visible public calls to action such as `Start Tracking`, `Explore Features`, `View Plans`, and `Sign In`.
+- Reworked `PublicChrome` mobile menu behavior to reuse the authenticated More overlay visual/interaction styles and shared `IconButton`, keeping the public menu to Home, About, Features, and Pricing.
+- Changed public top navigation hover/focus/active behavior to accent-colored text only, without background fills or bold active states.
+- Rebuilt the Log/Learn/Adjust workflow image as a sharper transparent three-phone product cutout with the Quick Log phone larger and in front, overlapping the History and Insights phones.
+- Added a dedicated optimized premium-section background image in `public/brand/fitmacros-landing-premium-bg.webp` without app screenshots, baked copy, or fake claims.
+- Simplified the footer structure in `PublicChrome` using the existing `FitmacrosBrand` and `PublicSocialLinks`, preserving the existing footer tagline and moving legal links into a cleaner bottom row inspired by lean product footers.
+
+### Validation
+- Passed `npm run lint`.
+- Passed `npm run build`, including SEO generation, public-page prerendering, service-worker stamping, and SEO validation.
+- Attempted `npm run test`; the sandbox returned a container client/runtime error before completing.
+- Passed targeted `npx vitest run src/components/ui/Button.test.jsx src/features/auth/LoginScreen.test.jsx src/features/public/components/PublicFormField.test.jsx src/features/public/components/PublicBotProtection.test.jsx`.
+
+### Scope
+- Scoped to shared `Button` public variants, public shell/menu/footer composition, landing markup/CSS, public nav config, landing/premium assets, visible public CTA labels, and changelog.
+- No Firebase, billing, stores, onboarding flow, simulator/engine, ads/analytics, authenticated app screen layout, or PWA/service-worker logic was changed.
+
 ## PUBLIC-10 — Public shared-button alignment and landing visual correction
 **Date:** 2026-06-13
 **Type:** public shell and landing correction

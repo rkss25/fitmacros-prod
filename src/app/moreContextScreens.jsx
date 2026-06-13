@@ -55,7 +55,7 @@ const moreScreens = {
     render: (props) => (
       <FeaturesScreen
         {...props}
-        primaryLabel="Open app"
+        primaryLabel="Open App"
         onNavigateToLogin={() => {
           props.resetMoreContextScreen();
           props.setActiveTab('dashboard');
@@ -69,7 +69,7 @@ const moreScreens = {
     render: (props) => (
       <PricingScreen
         {...props}
-        primaryLabel="Open app"
+        primaryLabel="Open App"
         onNavigateToLogin={() => {
           props.resetMoreContextScreen();
           props.setActiveTab('dashboard');

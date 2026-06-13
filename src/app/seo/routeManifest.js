@@ -230,9 +230,9 @@ export const seoRouteManifest = [
   }),
   createUtilityRoute({
     path: '/login',
-    title: 'Sign in',
+    title: 'Sign In',
     description:
-      'Sign in to fitmacros to continue tracking calories, logging meals, reviewing history, and staying aligned with your targets.',
+      'Sign In to fitmacros to continue tracking calories, logging meals, reviewing history, and staying aligned with your targets.',
     publicScreen: 'login',
     routeRole: 'resolver',
   }),

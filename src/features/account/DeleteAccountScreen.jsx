@@ -54,7 +54,7 @@ export default function DeleteAccountScreen() {
         <PublicPageHeader eyebrow="Account" title="Delete Account" description="You need to be signed in to request account deletion." />
         <PublicSection divider density="tight">
           <div className={styles.card}>
-            <p className={styles.body}>Sign in first, then return to this page to manage your account deletion.</p>
+            <p className={styles.body}>Sign In first, then return to this page to manage your account deletion.</p>
           </div>
         </PublicSection>
       </div>

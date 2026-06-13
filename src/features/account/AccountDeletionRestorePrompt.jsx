@@ -38,7 +38,7 @@ export default function AccountDeletionRestorePrompt({ expiresAtMs = null, error
           {error || localError ? <p className={styles.error}>{error || localError}</p> : null}
           <div className={styles.actions}>
             <Button variant="publicPrimary" onClick={handleRestore} disabled={restoring}>{restoring ? 'Restoring…' : 'Restore account'}</Button>
-            <Button variant="publicSecondary" onClick={onLogout}>Sign out</Button>
+            <Button variant="publicSecondary" onClick={onLogout}>Sign Out</Button>
           </div>
         </div>
       </PublicSection>

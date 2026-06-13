@@ -5,8 +5,8 @@ export const growthPageContent = {
     heroSub:
       'Log meals, monitor calories and macros, spot trends, and build repeatable habits.',
     heroCtas: [
-      { label: 'Start tracking', variant: 'primary' },
-      { label: 'Explore features', variant: 'secondary', href: '/features' },
+      { label: 'Start Tracking', variant: 'primary' },
+      { label: 'Explore Features', variant: 'secondary', href: '/features' },
     ],
     heroNote: 'Web app available now · Mobile apps coming soon',
 
@@ -64,13 +64,13 @@ export const growthPageContent = {
       body:
         'Unlock smarter insights and automation to save time and stay consistent.',
       items: ['Auto-log templates', 'Projection simulator', 'Advanced insights', 'Ad-free experience'],
-      cta: 'View plans',
+      cta: 'View Plans',
     },
 
     finalCta: {
       title: 'Ready to take control of your nutrition?',
       body: 'Start tracking meals, trends, and habits with a calmer workflow.',
-      cta: 'Start tracking',
+      cta: 'Start Tracking',
     },
 
     // Legacy fields kept for any existing consumers
@@ -276,7 +276,7 @@ export const growthPageContent = {
       ],
       // bullets: legacy alias — kept for backwards compatibility
       get bullets() { return this.features.map((f) => f.text); },
-      cta: 'Start tracking free',
+      cta: 'Start Tracking Free',
       note: '14 days free, then $3.99/month or $29.99/year. Cancel anytime.',
       highlighted: true,
     },
