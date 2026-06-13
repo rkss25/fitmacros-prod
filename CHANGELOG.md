@@ -1,3 +1,31 @@
+## PUBLIC-07 — Landing hero mobile responsiveness correction
+**Date:** 2026-06-13
+**Type:** public landing page responsive UI correction
+
+### Changed
+- Reworked the mobile landing hero so the section height is controlled by the responsive layout instead of the image's natural height, preventing the headline/subtext/buttons from being cut off on phone viewports.
+- Replaced the mobile hero asset with an optimized vertical WebP variant designed for narrow screens while keeping the approved wide hero asset for desktop.
+- Reduced the mobile hero headline clamp and restored the CTA row behavior so the hero remains readable without oversized text on small screens.
+- Preserved the seamless full-width hero model and shared `PublicButton` usage.
+
+### Scope
+- Scoped to landing hero responsive CSS, the mobile hero asset, and changelog only.
+- No authenticated app screens, Contact/Feedback, More menu, Profile, billing, Firebase, auth/onboarding, ads, analytics, simulator, or PWA behavior changed.
+
+## PUBLIC-06 — Landing hero safe-area and workflow image refinement
+**Date:** 2026-06-13
+**Type:** public landing page visual refinement
+
+### Changed
+- Replaced the hero WebP with a wider optimized version of the approved realistic app/food/equipment image so larger desktop viewports have more right-side breathing room instead of forcing an awkward crop.
+- Rebuilt the workflow image from the actual uploaded fitmacros History, Quick Log, and Insights screenshots so the third section tells a different product story from the hero and does not repeat the Today dashboard.
+- Preserved the seamless full-width landing section model and kept the landing copy rendered in HTML rather than baked into the images.
+- Verified the landing CTAs continue to use the shared `PublicButton` component.
+
+### Scope
+- Scoped to landing page markup metadata, landing hero CSS positioning, self-hosted landing brand assets, and changelog only.
+- No authenticated app screens, Contact/Feedback, More menu, Profile, billing, Firebase, auth/onboarding, ads, analytics, simulator, or PWA behavior changed.
+
 ## PUBLIC-05 — Landing page seamless section correction
 **Date:** 2026-06-12
 **Type:** public landing page layout correction

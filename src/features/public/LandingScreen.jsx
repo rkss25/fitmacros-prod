@@ -36,13 +36,13 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
     <div className="fm-landing-page">
       <section className="fm-landing-hero" aria-labelledby="landing-hero-title">
         <picture className="fm-landing-hero__media" aria-hidden="true">
-          <source media="(max-width: 720px)" srcSet="/brand/fitmacros-landing-hero.webp" />
+          <source media="(max-width: 720px)" srcSet="/brand/fitmacros-landing-hero-mobile.webp" />
           <img
             src="/brand/fitmacros-landing-hero.webp"
             alt=""
             className="fm-landing-hero__image"
-            width="1672"
-            height="941"
+            width="2560"
+            height="1060"
             decoding="async"
             fetchPriority="high"
           />
@@ -101,7 +101,7 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
                 src="/brand/fitmacros-landing-workflow.webp"
                 alt=""
                 className="fm-landing-workflow__image"
-                width="980"
+                width="1440"
                 height="820"
                 loading="lazy"
                 decoding="async"
