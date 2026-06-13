@@ -1,3 +1,24 @@
+## PUBLIC-14 — Workflow cutout rebuild and spacing rebalance
+**Date:** 2026-06-13
+**Type:** landing workflow refinement
+
+### Changed
+- Rebuilt the Log / Learn / Adjust workflow visual as a cleaner transparent product cutout using fitmacros screenshots instead of preserving the prior dirty edge/shadow treatment.
+- Removed the residual bottom/base shadow feel from the workflow asset by replacing it with a clean no-shadow composition.
+- Rebalanced the workflow section proportions so the visual sits smaller and breathes more comfortably beside the copy on desktop.
+- Increased the workflow layout gap to avoid the section feeling visually tight.
+- Reduced the workflow visual caps across desktop, tablet, and smaller breakpoints for smoother responsive scaling.
+
+### Validation
+- Passed `npm run lint`.
+- Passed `npm run build`.
+- Passed targeted `npx vitest run src/components/ui/Button.test.jsx src/features/auth/LoginScreen.test.jsx`.
+- `npm run test` was attempted and still timed out in the sandbox.
+
+### Scope
+- Scoped only to the Log / Learn / Adjust workflow image, sizing, spacing, and changelog.
+- Did not touch hero, premium, footer, public navigation, authenticated More, buttons, Firebase, onboarding, simulator/engine, ads/analytics, or PWA/service-worker logic.
+
 ## PUBLIC-13 — Workflow visual cleanup and responsive correction
 **Date:** 2026-06-13
 **Type:** landing workflow refinement
