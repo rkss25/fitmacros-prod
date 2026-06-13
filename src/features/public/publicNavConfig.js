@@ -1,16 +1,17 @@
-const primaryNavLinks = [
+const topNavigationLinks = [
+  { label: 'About', href: '/about' },
   { label: 'Features', href: '/features' },
   { label: 'Pricing', href: '/pricing' },
-  { label: 'About', href: '/about' },
-  { label: 'Articles', href: '/articles' },
-  { label: 'Roadmap', href: '/roadmap' },
 ];
 
-// Keep desktop and mobile navigation in sync.
-export const topNavLinks = primaryNavLinks;
-export const mobileNavLinks = primaryNavLinks;
+export const topNavLinks = topNavigationLinks;
 
-// Footer columns — comprehensive navigation
+export const mobileNavLinks = [
+  { label: 'Home', href: '/' },
+  ...topNavigationLinks,
+];
+
+// Footer columns — comprehensive public navigation kept out of the primary header.
 export const footerColumns = [
   {
     heading: 'Product',

@@ -104,7 +104,7 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
                 alt=""
                 className="fm-landing-workflow__image"
                 width="1600"
-                height="880"
+                height="760"
                 loading="lazy"
                 decoding="async"
               />
@@ -114,12 +114,23 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
       </section>
 
       <section className="fm-landing-band fm-landing-band--premium" aria-labelledby="landing-premium-title">
+        <img
+          src="/brand/fitmacros-landing-premium.webp"
+          alt=""
+          className="fm-landing-premium__media"
+          width="1920"
+          height="620"
+          loading="lazy"
+          decoding="async"
+          aria-hidden="true"
+        />
+        <div className="fm-landing-premium__shade" aria-hidden="true" />
         <PublicPageShell>
-          <div className="fm-landing-premium">
+          <div className="fm-landing-action-row fm-landing-premium">
             <div className="fm-landing-premium__icon" aria-hidden="true">
               <PremiumIcon size={34} strokeWidth={2.1} />
             </div>
-            <div className="fm-landing-premium__copy">
+            <div className="fm-landing-action-row__copy fm-landing-premium__copy">
               <h2 id="landing-premium-title" className="fm-landing-premium__title">{content.premium.title}</h2>
               <p>{content.premium.body}</p>
             </div>
@@ -130,8 +141,8 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
 
       <section className="fm-landing-band fm-landing-final" aria-labelledby="landing-final-title">
         <PublicPageShell>
-          <div className="fm-landing-final__inner">
-            <div>
+          <div className="fm-landing-action-row fm-landing-final__inner">
+            <div className="fm-landing-action-row__copy">
               <h2 id="landing-final-title">{content.finalCta.title}</h2>
               <p>{content.finalCta.body}</p>
             </div>

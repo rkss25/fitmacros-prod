@@ -1,4 +1,25 @@
-## PUBLIC-09 — Landing hero responsive composition hardening
+## PUBLIC-13 — Landing mobile hero, public nav, and footer refinement
+**Date:** 2026-06-13
+**Type:** public landing refinement
+
+### Changed
+- Reworked the public top nav so desktop shows only About, Features, and Pricing while mobile follows the app-style rhythm: menu on the left, centered fitmacros brand, and a visible Sign in/Open app CTA on the right.
+- Removed the public top-nav divider line and kept landing/public separators as subtle 1px lines so the public shell feels closer to the authenticated top-nav treatment.
+- Extended the shared public button primitive so header, hero, Premium, and final CTA buttons share the same square-like shape family, height rhythm, hover, and focus behavior.
+- Re-composed the mobile landing hero asset to keep the text and CTA lane clear, with the visual content sitting lower in the mobile frame instead of competing with copy.
+- Tightened and sharpened the Log/Learn/Adjust workflow cutout image, preserving the History, Quick Log, and Insights product story without a boxed backdrop.
+- Added a section-sized Premium background image and aligned the Premium and final CTA rows through one landing action-row layout pattern.
+- Modernized the public footer using the existing shared public social icon component and kept broad public links in the footer instead of the primary nav.
+
+### Validation
+- Passed `npm run lint`.
+- Passed `npm run build`, including SEO generation, public-page prerendering, and SEO validation.
+- Attempted `npm run test`; the Vitest run started but exceeded the execution timeout twice before reporting suite results.
+
+### Scope
+- Public chrome, public nav config, shared public button CSS, landing page layout/assets, footer presentation, and changelog only.
+- No authenticated app screens, auth logic, onboarding, billing logic, Firebase, More/Profile behavior, Contact/Feedback submission logic, simulator/engine, ads/analytics, or PWA/service worker behavior was modified.
+
 **Date:** 2026-06-13
 **Type:** public landing page responsive visual refinement
 
