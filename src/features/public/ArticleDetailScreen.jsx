@@ -14,11 +14,11 @@ export default function ArticleDetailScreen({ slug, onBack = null }) {
         description="The article you're looking for doesn't exist or may have been moved."
         sections={[
           {
-            title: 'Back to Articles',
+            title: 'Back to articles',
             body: 'Return to the articles hub to continue reading practical guides for fitmacros users.',
           },
         ]}
-        footer={<Button variant="publicSecondary" onClick={onBack}>← Back to Articles</Button>}
+        footer={<Button variant="publicSecondary" onClick={onBack}>← Back to articles</Button>}
       />
     );
   }

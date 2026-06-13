@@ -66,7 +66,7 @@ export default function FeaturesScreen({ onNavigateToLogin = null, onNavigateToP
       <PublicCtaBand
         title="See the workflow in context"
         description="Pricing and features should feel like one system, not disconnected landing fragments. Keep the structure calm and the decisions obvious."
-        primaryLabel="Start Tracking Free"
+        primaryLabel="Start tracking free"
         onPrimary={() => go('/login', onNavigateToLogin)}
         secondaryLabel="See pricing"
         onSecondary={() => go('/pricing', onNavigateToPricing)}

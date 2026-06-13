@@ -134,7 +134,7 @@ export default function AboutScreen({ onNavigateToLogin = null, onNavigateToRoad
       <PublicCtaBand
         title="See what it actually feels like to use."
         description="The free plan is the full core workflow. No card required. Upgrade if and when it earns it."
-        primaryLabel="Start Tracking Free"
+        primaryLabel="Start tracking free"
         onPrimary={goToLogin}
       />
     </div>

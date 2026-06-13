@@ -74,7 +74,7 @@ export default function PublicArticleShell({ article, onBack = null }) {
 
       <PublicSection density="tight">
         <div className="fm-public-article__actions">
-          <Button variant="publicSecondary" onClick={onBack}>← Back to Articles</Button>
+          <Button variant="publicSecondary" onClick={onBack}>← Back to articles</Button>
         </div>
       </PublicSection>
     </div>

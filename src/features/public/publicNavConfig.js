@@ -1,22 +1,21 @@
 const topNavigationLinks = [
-  { label: 'About', href: '/about', icon: 'about' },
-  { label: 'Features', href: '/features', icon: 'features' },
-  { label: 'Pricing', href: '/pricing', icon: 'pricing' },
+  { label: 'About', href: '/about' },
+  { label: 'Features', href: '/features' },
+  { label: 'Pricing', href: '/pricing' },
 ];
 
 export const topNavLinks = topNavigationLinks;
 
 export const mobileNavLinks = [
-  { label: 'Home', href: '/', icon: 'home' },
+  { label: 'Home', href: '/' },
   ...topNavigationLinks,
 ];
 
-// Footer columns — simplified public navigation inspired by lean product footers.
+// Footer columns — comprehensive public navigation kept out of the primary header.
 export const footerColumns = [
   {
-    heading: 'Learn More',
+    heading: 'Product',
     links: [
-      { label: 'Home', href: '/' },
       { label: 'Features', href: '/features' },
       { label: 'Pricing', href: '/pricing' },
       { label: 'Articles', href: '/articles' },
@@ -24,7 +23,7 @@ export const footerColumns = [
     ],
   },
   {
-    heading: 'Resources',
+    heading: 'Help',
     links: [
       { label: 'Support Center', href: '/support' },
       { label: 'FAQ', href: '/faq' },
@@ -40,10 +39,12 @@ export const footerColumns = [
       { label: 'Careers', href: '/careers' },
     ],
   },
-];
-
-export const footerLegalLinks = [
-  { label: 'Terms', href: '/terms' },
-  { label: 'Privacy', href: '/privacy' },
-  { label: 'Cookies', href: '/cookies' },
+  {
+    heading: 'Legal',
+    links: [
+      { label: 'Terms of Service', href: '/terms' },
+      { label: 'Privacy Policy', href: '/privacy' },
+      { label: 'Cookie Preferences', href: '/cookies' },
+    ],
+  },
 ];

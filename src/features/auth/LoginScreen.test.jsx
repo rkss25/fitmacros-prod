@@ -99,6 +99,6 @@ describe('LoginScreen', () => {
     expect(screen.getByText('Daily macro tracking with calories, protein, carbs, and fat visible')).toBeInTheDocument();
     expect(screen.getByText('Projection tools and smarter insights with Premium')).toBeInTheDocument();
     expect(screen.getByText('Why fitmacros')).toBeInTheDocument();
-    expect(screen.getByText('See Pricing')).toBeInTheDocument();
+    expect(screen.getByText('See pricing')).toBeInTheDocument();
   });
 });

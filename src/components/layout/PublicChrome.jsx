@@ -4,13 +4,11 @@ import Button from '../ui/Button';
 import IconButton from '../ui/IconButton';
 import { appIcons } from '../ui/appIcons';
 import { useAuthStore } from '../../stores/authStore';
-import { footerColumns, footerLegalLinks, mobileNavLinks, topNavLinks } from '../../features/public/publicNavConfig';
+import { footerColumns, mobileNavLinks, topNavLinks } from '../../features/public/publicNavConfig';
 import PublicSocialLinks from '../../features/public/components/PublicSocialLinks';
-import moreStyles from '../../features/more/MoreOverlay.module.css';
 
 const PUBLIC_HISTORY_KEY = 'fitmacros.publicHistory';
 const MAX_PUBLIC_HISTORY_ITEMS = 24;
-const rowIconProps = { size: 15, strokeWidth: 2.1 };
 
 const internalPaths = new Set([
   '/', '/login', '/features', '/pricing', '/about', '/contact', '/support',
@@ -20,13 +18,6 @@ const internalPaths = new Set([
 
 function isInternalPath(href) {
   return internalPaths.has(href) || (typeof href === 'string' && href.startsWith('/articles/'));
-}
-
-function PublicMenuIcon({ icon }) {
-  if (icon === 'about') return <appIcons.more.about {...rowIconProps} />;
-  if (icon === 'features') return <appIcons.more.features {...rowIconProps} />;
-  if (icon === 'pricing') return <appIcons.more.pricing {...rowIconProps} />;
-  return <appIcons.more.home {...rowIconProps} />;
 }
 
 export default function PublicChrome({ children, onNavigate, currentPath: resolvedPath = '/' }) {
@@ -132,39 +123,27 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
     href === '/' ? currentPath === '/' : currentPath.startsWith(href);
 
   const headerCta = isAuthenticated
-    ? { label: 'Open App', href: '/today', onClick: handleAppLink }
-    : { label: 'Sign In', href: '/login', onClick: (event) => handleLink(event, '/login') };
+    ? { label: 'Open app', href: '/today', onClick: handleAppLink }
+    : { label: 'Sign in', href: '/login', onClick: (event) => handleLink(event, '/login') };
   const showHeaderCta = isAuthenticated || currentPath !== '/login';
 
   return (
     <div className="fm-public-chrome">
-      {menuOpen ? (
-        <div className={moreStyles.root} role="presentation">
-          <button
-            type="button"
-            className={moreStyles.backdrop}
-            aria-label="Close menu"
-            onClick={() => setMenuOpen(false)}
-          />
-          <div className={moreStyles.panel} role="dialog" aria-modal="true" aria-label="Public menu">
-            <div className={moreStyles.scrollBody}>
-              <div className={moreStyles.list}>
-                <MenuSection label="Navigation">
-                  {mobileNavLinks.map((link) => (
-                    <MenuRow
-                      key={link.href}
-                      icon={link.icon}
-                      label={link.label}
-                      active={isActive(link.href)}
-                      onClick={() => navigate(link.href)}
-                    />
-                  ))}
-                </MenuSection>
-              </div>
-            </div>
-          </div>
+      <div className={menuOpen ? 'fm-public-overlay fm-public-overlay--open' : 'fm-public-overlay'} aria-hidden={!menuOpen}>
+        <div className="fm-public-overlay__inner">
+          {mobileNavLinks.map((link) => (
+            <button
+              key={link.href}
+              className={isActive(link.href) ? 'fm-public-mobile-link fm-public-mobile-link--active' : 'fm-public-mobile-link'}
+              onClick={() => navigate(link.href)}
+              tabIndex={menuOpen ? 0 : -1}
+            >
+              <span>{link.label}</span>
+              <span className="fm-public-mobile-link__arrow">→</span>
+            </button>
+          ))}
         </div>
-      ) : null}
+      </div>
 
       <header className="fm-public-header">
         <div className="fm-public-header__inner">
@@ -201,7 +180,7 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
             {showHeaderCta ? (
               <Button
                 href={headerCta.href}
-                variant="publicPrimary"
+                variant="publicSecondary"
                 size="compact"
                 className="fm-public-header-cta"
                 onClick={headerCta.onClick}
@@ -229,6 +208,8 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
                   <p className="fm-public-footer__body">Track meals, trends, and repeatable habits.</p>
                 </div>
 
+                <div className="fm-public-footer__mobile-divider" />
+
                 <div className="fm-public-footer__columns">
                   {footerColumns.map((column) => (
                     <div key={column.heading} className="fm-public-footer__column">
@@ -241,70 +222,30 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
                             className="fm-public-footer__link"
                             onClick={(event) => handleLink(event, link.href)}
                           >
-                            <span aria-hidden="true">›</span>
-                            <span>{link.label}</span>
+                            {link.label}
                           </a>
                         ))}
                       </div>
                     </div>
                   ))}
                 </div>
+              </div>
 
-                <div className="fm-public-footer__connect">
-                  <div className="fm-public-footer__heading">Connect</div>
-                  <PublicSocialLinks className="fm-public-socials" />
-                </div>
+              <div className="fm-public-footer__mobile-copy">
+                <span className="fm-public-footer__meta">© {currentYear} fitmacros</span>
+                <PublicSocialLinks className="fm-public-socials fm-public-socials--mobile" />
               </div>
             </div>
 
             <div className="fm-public-footer__bottom">
               <div className="fm-public-inner fm-public-footer__bottom-inner">
                 <span className="fm-public-footer__meta">© {currentYear} fitmacros</span>
-                <div className="fm-public-footer__legal-links" aria-label="Legal links">
-                  {footerLegalLinks.map((link) => (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      className="fm-public-footer__legal-link"
-                      onClick={(event) => handleLink(event, link.href)}
-                    >
-                      {link.label}
-                    </a>
-                  ))}
-                </div>
+                <PublicSocialLinks className="fm-public-socials" />
               </div>
             </div>
           </footer>
         </div>
       </div>
     </div>
-  );
-}
-
-function MenuSection({ label, children }) {
-  return (
-    <div className={moreStyles.menuSection} aria-label={label}>
-      <div className={moreStyles.menuSectionLabel}>{label}</div>
-      <div className={moreStyles.menuSectionRows}>{children}</div>
-    </div>
-  );
-}
-
-function MenuRow({ icon, label, active = false, onClick }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      data-no-press="true"
-      data-active={active ? 'true' : 'false'}
-      className={[moreStyles.row, active ? 'fm-public-more-row--active' : ''].filter(Boolean).join(' ')}
-      aria-current={active ? 'page' : undefined}
-    >
-      <span className={moreStyles.iconWrap}><PublicMenuIcon icon={icon} /></span>
-      <span className={moreStyles.labelWrap}>
-        <span className={moreStyles.label}>{label}</span>
-      </span>
-      <span className={moreStyles.rowMetaPlaceholder} aria-hidden="true" />
-    </button>
   );
 }

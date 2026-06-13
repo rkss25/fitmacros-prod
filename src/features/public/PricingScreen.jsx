@@ -49,7 +49,7 @@ export default function PricingScreen({ onNavigateToLogin = null, onNavigateToFe
       <PublicCtaBand
         title="Start with the real free product"
         description="Use the core tracker for free, then upgrade only when deeper ranges, automation, and planning tools are worth it for you."
-        primaryLabel="Start Tracking Free"
+        primaryLabel="Start tracking free"
         onPrimary={() => go('/login', onNavigateToLogin)}
         secondaryLabel="See features"
         onSecondary={() => go('/features', onNavigateToFeatures)}

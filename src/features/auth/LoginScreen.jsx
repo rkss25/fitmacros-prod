@@ -28,7 +28,7 @@ export default function LoginScreen({ loading, onLogin, onNavigate, authError = 
       <FitmacrosBrand className={styles.brand} size="lg" />
       <div className={styles.headingStack}>
         <h1 className={styles.title}>Welcome back</h1>
-        <p className={styles.description}>Sign In to continue your targets, history, templates, and insights.</p>
+        <p className={styles.description}>Sign in to continue your targets, history, templates, and insights.</p>
       </div>
 
       {visibleAuthMessage ? (
@@ -67,7 +67,7 @@ export default function LoginScreen({ loading, onLogin, onNavigate, authError = 
 
       <div className={styles.actionsRow}>
         <Button variant="publicSecondary" size="compact" onClick={() => onNavigate?.('/about')}>Why fitmacros</Button>
-        <Button variant="publicSecondary" size="compact" onClick={() => onNavigate?.('/pricing')}>See Pricing</Button>
+        <Button variant="publicSecondary" size="compact" onClick={() => onNavigate?.('/pricing')}>See pricing</Button>
       </div>
     </PublicAuthShell>
   );
