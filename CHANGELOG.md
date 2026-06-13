@@ -1,3 +1,23 @@
+## PUBLIC-12 — Log/Learn/Adjust workflow image final cutout pass
+**Date:** 2026-06-13
+**Type:** landing workflow visual correction
+
+### Changed
+- Replaced `public/brand/fitmacros-landing-workflow.webp` with the approved three-phone product visual.
+- Converted the approved image into a transparent cutout-style WebP so the workflow section behaves like a clean icon/render instead of a flat boxed image.
+- Updated the workflow image metadata in `LandingScreen.jsx`.
+- Increased the rendered workflow visual size so the section presents the image larger on desktop and mobile.
+
+### Validation
+- Passed `npm run lint`.
+- Passed `npm run build`, including SEO generation, public-page prerendering, service-worker stamping, and SEO validation.
+- Passed targeted `npx vitest run src/components/ui/Button.test.jsx src/features/auth/LoginScreen.test.jsx`.
+- `npm run test` was not rerun in full for this image-only pass.
+
+### Scope
+- Scoped only to the Log / Learn / Adjust workflow asset, its dimensions, its rendered size, and changelog documentation.
+- Did not touch authenticated More, public navigation structure, footer, premium imagery, button behavior, Firebase, billing, stores, onboarding, simulator/engine, ads/analytics, or PWA/service-worker logic.
+
 ## PUBLIC-11 — Public CTA and normal button behavior correction
 **Date:** 2026-06-13
 **Type:** public button variant correction

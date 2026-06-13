@@ -2050,7 +2050,7 @@ input[type='number']::-webkit-inner-spin-button {
   position: relative;
   isolation: isolate;
   justify-self: center;
-  width: min(100%, 760px);
+  width: min(100%, 860px);
   min-width: 0;
 }
 
@@ -2187,7 +2187,12 @@ input[type='number']::-webkit-inner-spin-button {
   }
 
   .fm-landing-workflow__visual {
-    width: min(100%, 820px);
+    width: min(100%, 920px);
+  }
+
+  .fm-landing-workflow__image {
+    width: min(148%, 780px);
+    margin-inline: -24%;
   }
 
   .fm-landing-premium {
