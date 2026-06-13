@@ -1,3 +1,24 @@
+## PUBLIC-13 — Workflow visual cleanup and responsive correction
+**Date:** 2026-06-13
+**Type:** landing workflow refinement
+
+### Changed
+- Removed the workflow image drop shadow from CSS to avoid preserving any remaining dirty edge/shadow artifacts.
+- Tightened the workflow asset alpha and crop so the phones render cleaner against the landing page background.
+- Reduced the desktop workflow visual width slightly for better balance.
+- Corrected the workflow responsive behavior so the image scales down cleanly on smaller viewports instead of oversizing with negative margins.
+- Added a smaller-phone breakpoint for the workflow visual.
+
+### Validation
+- Passed `npm run lint`.
+- Passed `npm run build`.
+- Passed targeted `npx vitest run src/components/ui/Button.test.jsx src/features/auth/LoginScreen.test.jsx`.
+- `npm run test` was attempted previously and still does not complete within the sandbox time window.
+
+### Scope
+- Scoped only to the Log / Learn / Adjust workflow asset sizing/cleanup and documentation.
+- Did not touch authenticated More, public navigation, footer, premium imagery, buttons, hero, Firebase, billing, stores, onboarding, simulator/engine, ads/analytics, or PWA/service-worker logic.
+
 ## PUBLIC-12 — Log/Learn/Adjust workflow image cleanup
 **Date:** 2026-06-13
 **Type:** landing workflow asset correction
