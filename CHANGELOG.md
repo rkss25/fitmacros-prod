@@ -1,3 +1,17 @@
+## PUBLIC-05 — Landing page seamless section correction
+**Date:** 2026-06-12
+**Type:** public landing page layout correction
+
+### Changed
+- Reworked the landing page away from boxed/card-style sections into full-width seamless bands so the hero image creates the top page division instead of being trapped in a card.
+- Saved the approved wide realistic app/food/equipment image as the self-hosted hero asset under `public/brand/` and optimized it as WebP for production loading.
+- Kept landing copy rendered by the app, not baked into the image, with the hero text constrained to the existing public content width over the full-width image.
+- Simplified the value, workflow, premium, and final CTA sections so they use spacing and dividers instead of heavy containers.
+
+### Scope
+- Scoped to the landing page component, landing CSS, self-hosted hero assets, and changelog only.
+- No authenticated app screens, Contact/Feedback, More menu, Profile, billing, Firebase, auth/onboarding, ads, analytics, simulator, or PWA behavior changed.
+
 ## PUBLIC-04 — Landing hero full-image section correction
 **Date:** 2026-06-12
 **Type:** public landing page visual correction

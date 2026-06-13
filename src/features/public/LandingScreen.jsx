@@ -3,7 +3,6 @@ import { appIcons } from '../../components/ui/appIcons';
 import { trackEvent } from '../../lib/observability/analytics';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
 import { getGrowthPageContent } from './publicContentRuntime';
-import PublicSection from './components/layout/PublicSection';
 import PublicPageShell from './components/layout/PublicPageShell';
 import PublicButton from './components/layout/PublicButton';
 
@@ -37,19 +36,19 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
     <div className="fm-landing-page">
       <section className="fm-landing-hero" aria-labelledby="landing-hero-title">
         <picture className="fm-landing-hero__media" aria-hidden="true">
-          <source media="(max-width: 720px)" srcSet="/brand/fitmacros-landing-hero-mobile.webp" />
+          <source media="(max-width: 720px)" srcSet="/brand/fitmacros-landing-hero.webp" />
           <img
             src="/brand/fitmacros-landing-hero.webp"
             alt=""
             className="fm-landing-hero__image"
-            width="1920"
-            height="900"
+            width="1672"
+            height="941"
             decoding="async"
             fetchPriority="high"
           />
         </picture>
-
-        <div className="fm-landing-hero__content">
+        <div className="fm-landing-hero__shade" aria-hidden="true" />
+        <PublicPageShell>
           <div className="fm-landing-hero__copy">
             <div className="fm-landing-pill">{content.heroTag}</div>
             <h1 id="landing-hero-title" className="fm-landing-hero__title">{content.heroHeadline}</h1>
@@ -63,69 +62,77 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
               </PublicButton>
             </div>
           </div>
-        </div>
+        </PublicPageShell>
       </section>
 
-      <PublicSection density="tight">
-        <div className="fm-landing-value-row" aria-label="What fitmacros helps you do">
-          {content.valueStrip.map((item) => (
-            <LandingValueItem key={item.title} item={item} />
-          ))}
-        </div>
-      </PublicSection>
+      <section className="fm-landing-band fm-landing-band--values" aria-label="What fitmacros helps you do">
+        <PublicPageShell>
+          <div className="fm-landing-value-row">
+            {content.valueStrip.map((item) => (
+              <LandingValueItem key={item.title} item={item} />
+            ))}
+          </div>
+        </PublicPageShell>
+      </section>
 
-      <PublicSection density="tight">
-        <div className="fm-landing-workflow-panel">
-          <div className="fm-landing-workflow-panel__copy">
-            <div className="fm-landing-pill">{content.workflow.eyebrow}</div>
-            <h2 className="fm-landing-section-title">{content.workflow.title}</h2>
-            <p className="fm-landing-card__body">{content.workflow.body}</p>
-            <div className="fm-landing-workflow-steps" aria-label="fitmacros workflow">
-              {content.workflow.steps.map((step) => (
-                <div key={step.title} className="fm-landing-workflow-step">
-                  <span className="fm-landing-workflow-step__icon" aria-hidden="true">
-                    <LandingStepIcon icon={step.icon} />
-                  </span>
-                  <span>
-                    <strong>{step.title}</strong>
-                    <span>{step.body}</span>
-                  </span>
-                </div>
-              ))}
+      <section className="fm-landing-band fm-landing-band--workflow" aria-labelledby="landing-workflow-title">
+        <PublicPageShell>
+          <div className="fm-landing-workflow">
+            <div className="fm-landing-workflow__copy">
+              <div className="fm-landing-pill">{content.workflow.eyebrow}</div>
+              <h2 id="landing-workflow-title" className="fm-landing-section-title">{content.workflow.title}</h2>
+              <p className="fm-landing-section-body">{content.workflow.body}</p>
+              <div className="fm-landing-workflow-steps" aria-label="fitmacros workflow">
+                {content.workflow.steps.map((step) => (
+                  <div key={step.title} className="fm-landing-workflow-step">
+                    <span className="fm-landing-workflow-step__icon" aria-hidden="true">
+                      <LandingStepIcon icon={step.icon} />
+                    </span>
+                    <span>
+                      <strong>{step.title}</strong>
+                      <span>{step.body}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="fm-landing-workflow__visual" aria-hidden="true">
+              <img
+                src="/brand/fitmacros-landing-workflow.webp"
+                alt=""
+                className="fm-landing-workflow__image"
+                width="980"
+                height="820"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
           </div>
-          <div className="fm-landing-workflow-panel__visual" aria-hidden="true">
-            <img
-              src="/brand/fitmacros-landing-workflow.webp"
-              alt=""
-              className="fm-landing-workflow-panel__image"
-              width="980"
-              height="820"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-        </div>
-      </PublicSection>
+        </PublicPageShell>
+      </section>
 
-      <PublicSection density="tight">
-        <div className="fm-landing-premium-panel">
-          <div className="fm-landing-premium-panel__icon" aria-hidden="true">
-            <PremiumIcon size={32} strokeWidth={2.1} />
+      <section className="fm-landing-band fm-landing-band--premium" aria-labelledby="landing-premium-title">
+        <PublicPageShell>
+          <div className="fm-landing-premium">
+            <div className="fm-landing-premium__icon" aria-hidden="true">
+              <PremiumIcon size={34} strokeWidth={2.1} />
+            </div>
+            <div className="fm-landing-premium__copy">
+              <h2 id="landing-premium-title" className="fm-landing-premium__title">{content.premium.title}</h2>
+              <p>{content.premium.body}</p>
+            </div>
+            <PublicButton variant="secondary" onClick={() => go('/pricing')}>{content.premium.cta}</PublicButton>
           </div>
-          <div className="fm-landing-premium-panel__copy">
-            <h2 className="fm-landing-premium-panel__title">{content.premium.title}</h2>
-            <p>{content.premium.body}</p>
-          </div>
-          <PublicButton variant="secondary" onClick={() => go('/pricing')}>{content.premium.cta}</PublicButton>
-        </div>
-      </PublicSection>
+        </PublicPageShell>
+      </section>
 
-      <section className="fm-landing-final" aria-labelledby="landing-final-title">
+      <section className="fm-landing-band fm-landing-final" aria-labelledby="landing-final-title">
         <PublicPageShell>
           <div className="fm-landing-final__inner">
-            <h2 id="landing-final-title">{content.finalCta.title}</h2>
-            <p>{content.finalCta.body}</p>
+            <div>
+              <h2 id="landing-final-title">{content.finalCta.title}</h2>
+              <p>{content.finalCta.body}</p>
+            </div>
             <PublicButton onClick={() => go('/login', onNavigateToLogin)}>{content.finalCta.cta}</PublicButton>
           </div>
         </PublicPageShell>
