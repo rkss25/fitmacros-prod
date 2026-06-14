@@ -1,3 +1,24 @@
+## PUBLIC-19 — Public nav collapse and Premium background correction
+**Date:** 2026-06-13
+**Type:** public landing correction
+
+### Changed
+- Corrected public top-nav auto-hide so the header row itself collapses when hidden instead of leaving an empty top bar behind.
+- Replaced the Premium section background with a distinct full-width premium background asset that is not reused from the hero image.
+- Reduced the Premium section vertical padding so the section does not feel oversized.
+- Preserved the previously approved workflow image and all authenticated screens/pages.
+
+### Validation
+- Passed `npm install`; the existing npm audit output still reports 6 high-severity advisories.
+- Passed `npm run lint`.
+- Passed `npm run build`, including SEO generation, public-page prerendering, service-worker stamping, and SEO validation.
+- Passed targeted `npx vitest run src/components/ui/Button.test.jsx src/features/auth/LoginScreen.test.jsx`.
+- `npm run test` was attempted and timed out in the sandbox.
+
+### Scope
+- Public landing correction only.
+- Did not touch authenticated screens/pages, authenticated top nav, authenticated stores, authenticated More, workflow image, hero image, Firebase, billing, onboarding, simulator/engine, ads/analytics, or PWA/service-worker logic.
+
 ## PUBLIC-18 — Public nav behavior and Premium section pass
 **Date:** 2026-06-13
 **Type:** public landing refinement
