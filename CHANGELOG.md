@@ -1,3 +1,30 @@
+## PUBLIC-20 — Premium section background polish
+**Date:** 2026-06-14
+**Type:** public landing visual refinement
+
+### Changed
+- Replaced `public/brand/fitmacros-landing-premium-bg.webp` with a new section-specific dark premium nutrition background asset sized for a shorter full-width landing band.
+- Tuned the Premium section background overlays and positioning so the copy area stays quiet while the visual detail remains on the right side of the band.
+- Switched the Premium `View Plans` CTA to the existing shared `publicPrimary` button variant for stronger readability and alignment with the public CTA system.
+- Preserved the short Premium copy, removed/no crown state, and the approved workflow cutout.
+
+### Responsive strategy
+- Kept a single optimized WebP asset instead of adding unnecessary mobile variants.
+- Used CSS background positioning and overlay adjustments for desktop/tablet/mobile behavior, with mobile breakpoints keeping the copy area darker and quieter.
+- Reviewed the intended crop behavior for 390px, 430px, 768px, 1024px, 1440px, and 1920px widths through code and asset composition: text remains on protected dark space and visual detail stays away from the copy.
+
+### Validation
+- `npm install` initially timed out in the sandbox, then passed on retry; npm still reports the existing 6 high-severity advisories.
+- `npm run lint` was attempted and timed out in the sandbox with no lint output; targeted ESLint on touched/relevant JSX files passed with `node ./scripts/run-eslint.mjs src/features/public/LandingScreen.jsx src/components/layout/PublicChrome.jsx src/components/ui/Button.jsx`.
+- Passed `npm run build`, including SEO generation, public-page prerendering, service-worker stamping, and SEO validation.
+- Passed targeted `npx vitest run src/components/ui/Button.test.jsx src/features/auth/LoginScreen.test.jsx`.
+- Targeted `npx vitest run src/features/public/publicContentRuntime.test.js` still reports the existing footer metadata expectation mismatch: the test expects 4 legal links while current content provides 3.
+- `npm run test` was attempted and timed out in the sandbox.
+
+### Scope
+- Public landing Premium section only.
+- Did not touch authenticated screens/pages, authenticated top nav, authenticated stores, authenticated More, onboarding, billing, Firebase, simulator/engine, ads/analytics, PWA/service-worker logic, hero assets, or the approved workflow image.
+
 ## PUBLIC-19 — Public nav collapse and Premium background correction
 **Date:** 2026-06-13
 **Type:** public landing correction
