@@ -3202,33 +3202,25 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 
-/* PUBLIC-24 — Hero viewport and theme refinement */
+
+/* PUBLIC-25 — Hero smaller-viewport crop and overlay correction */
 .fm-landing-hero__shade {
   background:
     linear-gradient(90deg,
-      rgba(6, 8, 10, 0.90) 0%,
-      rgba(6, 8, 10, 0.80) 24%,
-      rgba(6, 8, 10, 0.56) 46%,
-      rgba(6, 8, 10, 0.24) 68%,
-      rgba(6, 8, 10, 0.10) 100%),
-    linear-gradient(180deg,
-      rgba(6, 8, 10, 0.18) 0%,
-      rgba(6, 8, 10, 0.04) 46%,
-      rgba(6, 8, 10, 0.34) 100%);
+      rgba(6, 8, 10, 0.88) 0%,
+      rgba(6, 8, 10, 0.78) 28%,
+      rgba(6, 8, 10, 0.46) 54%,
+      rgba(6, 8, 10, 0.12) 100%);
 }
 
 @media (max-width: 1180px) {
   .fm-landing-hero__shade {
     background:
       linear-gradient(90deg,
-        rgba(6, 8, 10, 0.88) 0%,
-        rgba(6, 8, 10, 0.78) 34%,
-        rgba(6, 8, 10, 0.48) 62%,
-        rgba(6, 8, 10, 0.18) 100%),
-      linear-gradient(180deg,
-        rgba(6, 8, 10, 0.18) 0%,
-        rgba(6, 8, 10, 0.04) 50%,
-        rgba(6, 8, 10, 0.40) 100%);
+        rgba(6, 8, 10, 0.86) 0%,
+        rgba(6, 8, 10, 0.74) 36%,
+        rgba(6, 8, 10, 0.38) 68%,
+        rgba(6, 8, 10, 0.12) 100%);
   }
 }
 
@@ -3239,21 +3231,19 @@ input[type='number']::-webkit-inner-spin-button {
   }
 
   .fm-landing-hero__image {
-    object-position: center 54%;
+    object-position: center center;
   }
 
   .fm-landing-hero__shade {
     background:
-      linear-gradient(180deg,
-        rgba(6, 8, 10, 0.72) 0%,
-        rgba(6, 8, 10, 0.54) 24%,
-        rgba(6, 8, 10, 0.40) 44%,
-        rgba(6, 8, 10, 0.20) 60%,
-        rgba(6, 8, 10, 0.40) 100%),
       linear-gradient(90deg,
-        rgba(6, 8, 10, 0.68) 0%,
-        rgba(6, 8, 10, 0.48) 48%,
-        rgba(6, 8, 10, 0.22) 100%);
+        rgba(6, 8, 10, 0.76) 0%,
+        rgba(6, 8, 10, 0.58) 48%,
+        rgba(6, 8, 10, 0.24) 100%),
+      linear-gradient(180deg,
+        rgba(6, 8, 10, 0.30) 0%,
+        rgba(6, 8, 10, 0.08) 46%,
+        rgba(6, 8, 10, 0.18) 100%);
   }
 
   .fm-landing-hero__copy {

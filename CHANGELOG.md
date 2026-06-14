@@ -1,3 +1,12 @@
+## PUBLIC-25 — Hero smaller viewport crop correction
+
+- Preserved the approved widescreen hero background direction.
+- Rebuilt tablet and mobile hero assets as direct crops from the same wide hero master instead of adding black/inset-looking top and bottom bands.
+- Kept the mobile hero copy left-aligned and vertically balanced.
+- Simplified hero overlays so smaller viewports keep the same image feel without heavy black blurry borders.
+- Updated `src/styles/globals.css` and the tablet/mobile hero assets under `public/brand/`.
+- Did not touch Premium, workflow, authenticated areas, onboarding, billing, Firebase, simulator/engine, ads/analytics, or PWA/service-worker logic.
+
 ## PUBLIC-24 — Hero viewport framing and theme overlay correction
 
 - Reduced hero subject cropping so the app device no longer gets clipped at desktop widths.
