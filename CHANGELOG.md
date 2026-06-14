@@ -1,3 +1,31 @@
+## PUBLIC-23 — Hero background subtle texture optimization
+**Date:** 2026-06-14
+**Type:** public landing hero asset refinement
+
+### Changed
+- Replaced the landing hero background variants with the approved original-hero direction that preserves the app-first composition while keeping subtle dark texture in the left copy area instead of a fully empty black void.
+- Optimized hero background assets for desktop, tablet, and mobile from one master direction/composition.
+- Updated the hero image intrinsic dimensions in `LandingScreen.jsx` to match the rendered desktop asset.
+- Softened the hero overlay only enough to allow subtle background texture to remain visible behind the copy while preserving readability.
+
+### Responsive strategy
+- Desktop uses `fitmacros-landing-hero-desktop.webp` at `2560x1120`.
+- Tablet uses `fitmacros-landing-hero-tablet.webp` at `1800x1180`.
+- Mobile uses `fitmacros-landing-hero-mobile.webp` at `1080x1920`.
+- `fitmacros-landing-hero.webp` remains the desktop fallback.
+
+### Validation
+- Passed `npm install`; npm still reports the existing 6 high-severity advisories.
+- Passed `npm run lint`.
+- Passed `npm run build`, including SEO generation, public-page prerendering, service-worker stamping, and SEO validation.
+- Passed targeted `npx vitest run src/components/ui/Button.test.jsx src/features/auth/LoginScreen.test.jsx`.
+- Targeted `npx vitest run src/features/public/publicContentRuntime.test.js` still reports the existing footer metadata expectation mismatch: the test expects 4 legal links while current content provides 3.
+- `npm run test` was attempted and timed out in the sandbox.
+
+### Scope
+- Public landing hero background only.
+- Did not touch authenticated screens/pages, authenticated top nav, authenticated stores, authenticated More, onboarding, billing, Firebase, simulator/engine, ads/analytics, PWA/service-worker logic, workflow image, or Premium section assets.
+
 ## PUBLIC-22 — Premium viewport asset optimization
 **Date:** 2026-06-14
 **Type:** public landing responsive refinement

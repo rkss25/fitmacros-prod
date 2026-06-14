@@ -41,8 +41,8 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
             src="/brand/fitmacros-landing-hero-desktop.webp"
             alt=""
             className="fm-landing-hero__image"
-            width="998"
-            height="913"
+            width="2560"
+            height="1120"
             decoding="async"
             fetchPriority="high"
           />

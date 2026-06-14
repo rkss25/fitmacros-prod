@@ -1854,14 +1854,14 @@ input[type='number']::-webkit-inner-spin-button {
   z-index: -1;
   background:
     linear-gradient(90deg,
-      color-mix(in srgb, var(--system-background) 95%, transparent) 0%,
-      color-mix(in srgb, var(--system-background) 84%, transparent) 28%,
-      color-mix(in srgb, var(--system-background) 42%, transparent) 54%,
+      color-mix(in srgb, var(--system-background) 90%, transparent) 0%,
+      color-mix(in srgb, var(--system-background) 78%, transparent) 30%,
+      color-mix(in srgb, var(--system-background) 40%, transparent) 56%,
       color-mix(in srgb, var(--system-background) 10%, transparent) 100%),
     linear-gradient(180deg,
-      color-mix(in srgb, var(--system-background) 18%, transparent) 0%,
+      color-mix(in srgb, var(--system-background) 16%, transparent) 0%,
       transparent 52%,
-      color-mix(in srgb, var(--system-background) 50%, transparent) 100%);
+      color-mix(in srgb, var(--system-background) 48%, transparent) 100%);
 }
 
 .fm-landing-hero .fm-public-page-shell {
@@ -2205,14 +2205,14 @@ input[type='number']::-webkit-inner-spin-button {
   .fm-landing-hero__shade {
     background:
       linear-gradient(90deg,
-        color-mix(in srgb, var(--system-background) 94%, transparent) 0%,
-        color-mix(in srgb, var(--system-background) 82%, transparent) 36%,
-        color-mix(in srgb, var(--system-background) 36%, transparent) 68%,
+        color-mix(in srgb, var(--system-background) 92%, transparent) 0%,
+        color-mix(in srgb, var(--system-background) 78%, transparent) 36%,
+        color-mix(in srgb, var(--system-background) 34%, transparent) 68%,
         color-mix(in srgb, var(--system-background) 8%, transparent) 100%),
       linear-gradient(180deg,
-        color-mix(in srgb, var(--system-background) 18%, transparent) 0%,
+        color-mix(in srgb, var(--system-background) 16%, transparent) 0%,
         transparent 50%,
-        color-mix(in srgb, var(--system-background) 54%, transparent) 100%);
+        color-mix(in srgb, var(--system-background) 52%, transparent) 100%);
   }
 
   .fm-landing-hero__copy {
