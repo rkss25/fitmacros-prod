@@ -2083,22 +2083,24 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .fm-landing-band--premium {
+  --landing-premium-bg-image: url('/brand/fitmacros-landing-premium-bg-desktop.webp');
+
   position: relative;
   overflow: hidden;
-  padding: clamp(42px, 5vw, 62px) 0;
+  padding: clamp(40px, 4.6vw, 58px) 0;
   background-color: #050706;
   background-image:
     linear-gradient(90deg,
-      rgba(5, 7, 6, 0.08) 0%,
-      rgba(5, 7, 6, 0.18) 40%,
-      rgba(5, 7, 6, 0.68) 68%,
-      rgba(5, 7, 6, 0.88) 100%),
+      rgba(5, 7, 6, 0.16) 0%,
+      rgba(5, 7, 6, 0.34) 42%,
+      rgba(5, 7, 6, 0.76) 69%,
+      rgba(5, 7, 6, 0.94) 100%),
     linear-gradient(180deg,
-      rgba(5, 7, 6, 0.42) 0%,
-      rgba(5, 7, 6, 0.03) 44%,
-      rgba(5, 7, 6, 0.52) 100%),
-    url('/brand/fitmacros-landing-premium-bg.webp');
-  background-position: center, center, center left;
+      rgba(5, 7, 6, 0.36) 0%,
+      rgba(5, 7, 6, 0.03) 46%,
+      rgba(5, 7, 6, 0.48) 100%),
+    var(--landing-premium-bg-image);
+  background-position: center, center, left center;
   background-repeat: no-repeat;
   background-size: cover;
 }
@@ -2124,17 +2126,17 @@ input[type='number']::-webkit-inner-spin-button {
 
 .fm-landing-premium {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(310px, 420px);
-  gap: clamp(24px, 5vw, 72px);
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 420px) auto;
+  gap: clamp(16px, 3vw, 28px);
   align-items: center;
-  min-height: clamp(190px, 18vw, 244px);
+  min-height: clamp(184px, 17vw, 236px);
 }
 
 .fm-landing-premium__copy {
   display: grid;
   grid-column: 2;
   justify-items: start;
-  gap: 12px;
+  gap: 8px;
   max-width: 420px;
   min-width: 0;
 }
@@ -2149,8 +2151,9 @@ input[type='number']::-webkit-inner-spin-button {
   color: rgba(244, 247, 245, 0.78);
 }
 
-.fm-landing-premium__copy .fm-landing-section-action {
-  margin-top: 8px;
+.fm-landing-premium .fm-landing-section-action {
+  grid-column: 3;
+  justify-self: end;
 }
 
 .fm-landing-final {
@@ -2244,13 +2247,16 @@ input[type='number']::-webkit-inner-spin-button {
     width: min(100%, 620px);
   }
 
-  .fm-landing-premium {
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 390px);
-    min-height: 218px;
+  .fm-landing-band--premium {
+    --landing-premium-bg-image: url('/brand/fitmacros-landing-premium-bg-tablet.webp');
+
+    background-position: center, center, left center;
   }
 
-  .fm-landing-band--premium {
-    background-position: center, center, 44% center;
+  .fm-landing-premium {
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 360px) auto;
+    gap: 16px;
+    min-height: 214px;
   }
 }
 
@@ -2340,32 +2346,39 @@ input[type='number']::-webkit-inner-spin-button {
   .fm-landing-final__inner .fm-landing-section-action {
     grid-column: 1;
     grid-row: auto;
-    justify-self: start;
+    justify-self: end;
   }
 
   .fm-landing-band--premium {
-    padding: 38px 0;
+    --landing-premium-bg-image: url('/brand/fitmacros-landing-premium-bg-mobile.webp');
+
+    padding: 36px 0;
     background-image:
       linear-gradient(180deg,
-        rgba(5, 7, 6, 0.76) 0%,
-        rgba(5, 7, 6, 0.56) 44%,
-        rgba(5, 7, 6, 0.82) 100%),
+        rgba(5, 7, 6, 0.84) 0%,
+        rgba(5, 7, 6, 0.62) 44%,
+        rgba(5, 7, 6, 0.88) 100%),
       linear-gradient(90deg,
-        rgba(5, 7, 6, 0.34) 0%,
-        rgba(5, 7, 6, 0.76) 72%,
+        rgba(5, 7, 6, 0.46) 0%,
+        rgba(5, 7, 6, 0.72) 62%,
         rgba(5, 7, 6, 0.9) 100%),
-      url('/brand/fitmacros-landing-premium-bg.webp');
-    background-position: center, center, 30% center;
+      var(--landing-premium-bg-image);
+    background-position: center, center, left 64%;
   }
 
   .fm-landing-premium {
     grid-template-columns: 1fr;
-    min-height: 212px;
+    min-height: 208px;
   }
 
   .fm-landing-premium__copy {
     grid-column: 1;
-    max-width: 360px;
+    max-width: 350px;
+  }
+
+  .fm-landing-premium .fm-landing-section-action {
+    grid-column: 1;
+    justify-self: end;
   }
 }
 
@@ -2399,11 +2412,11 @@ input[type='number']::-webkit-inner-spin-button {
 
   .fm-landing-band--premium {
     padding: 34px 0;
-    background-position: center, center, 24% center;
+    background-position: center, center, left 66%;
   }
 
   .fm-landing-premium__copy {
-    max-width: 330px;
+    max-width: 320px;
   }
 }
 

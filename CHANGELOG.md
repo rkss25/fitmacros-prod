@@ -1,3 +1,32 @@
+## PUBLIC-22 — Premium viewport asset optimization
+**Date:** 2026-06-14
+**Type:** public landing responsive refinement
+
+### Changed
+- Replaced the Premium background with the approved salmon/asparagus visual direction, keeping the food distinct from the landing hero while matching the hero's dark premium food-photography theme.
+- Added viewport-optimized Premium background assets for desktop, tablet, and mobile under `public/brand/` while preserving `fitmacros-landing-premium-bg.webp` as the desktop fallback.
+- Restored the Premium `View Plans` action to the right-side button position so it aligns with the final CTA pattern.
+- Kept the Premium button on the existing shared `publicSecondary` variant.
+- Tuned Premium CSS background overlays and positioning so the image fills the section instead of feeling like a separate inset visual.
+
+### Responsive strategy
+- Desktop uses `fitmacros-landing-premium-bg-desktop.webp` for the wide band composition.
+- Tablet uses `fitmacros-landing-premium-bg-tablet.webp` to avoid awkward crop loss around medium widths.
+- Mobile uses `fitmacros-landing-premium-bg-mobile.webp` with stronger dark overlays and right-aligned action placement.
+- Asset files were converted to WebP and compressed to reduce the load cost versus the generated PNG sources.
+
+### Validation
+- Passed `npm install`; npm still reports the existing 6 high-severity advisories.
+- Passed `npm run lint`.
+- Passed `npm run build`, including SEO generation, public-page prerendering, service-worker stamping, and SEO validation.
+- Passed targeted `npx vitest run src/components/ui/Button.test.jsx src/features/auth/LoginScreen.test.jsx`.
+- Targeted `npx vitest run src/features/public/publicContentRuntime.test.js` still reports the existing footer metadata expectation mismatch: the test expects 4 legal links while current content provides 3.
+- `npm run test` was attempted and timed out in the sandbox.
+
+### Scope
+- Public landing Premium section only.
+- Did not touch authenticated screens/pages, authenticated top nav, authenticated stores, authenticated More, onboarding, billing, Firebase, simulator/engine, ads/analytics, PWA/service-worker logic, hero assets, or the approved workflow image.
+
 ## PUBLIC-21 — Premium section mockup-aligned correction
 **Date:** 2026-06-14
 **Type:** public landing corrective refinement
