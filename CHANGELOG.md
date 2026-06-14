@@ -1,3 +1,31 @@
+## PUBLIC-21 — Premium section mockup-aligned correction
+**Date:** 2026-06-14
+**Type:** public landing corrective refinement
+
+### Changed
+- Reworked the Premium section toward the liked mockup direction: photographic dark nutrition scene on the left, quiet copy area on the right, and no boxed card treatment.
+- Replaced the previous procedural-looking Premium background with a cleaner full-width band asset derived into a background-only WebP with no baked copy, buttons, logos, ratings, or app UI.
+- Moved the Premium CTA into the copy stack so the title, body, and `View Plans` action read as one compact section instead of a split text/button row.
+- Kept the Premium CTA on the existing shared `publicSecondary` button variant per preference.
+- Preserved the approved workflow cutout and kept authenticated areas untouched.
+
+### Responsive strategy
+- Kept one optimized `public/brand/fitmacros-landing-premium-bg.webp` asset.
+- Used desktop/tablet/mobile CSS positioning to keep the food-prep visual on the left and maintain a dark readable text zone.
+- Kept the section short with controlled min-height and padding rather than turning it into another hero.
+
+### Validation
+- Passed `npm install`; npm still reports the existing 6 high-severity advisories.
+- Passed `npm run lint`.
+- Passed `npm run build`, including SEO generation, public-page prerendering, service-worker stamping, and SEO validation.
+- Passed targeted `npx vitest run src/components/ui/Button.test.jsx src/features/auth/LoginScreen.test.jsx`.
+- Targeted `npx vitest run src/features/public/publicContentRuntime.test.js` still reports the existing footer metadata expectation mismatch: the test expects 4 legal links while current content provides 3.
+- `npm run test` was attempted and timed out in the sandbox.
+
+### Scope
+- Public landing Premium section only.
+- Did not touch authenticated screens/pages, authenticated top nav, authenticated stores, authenticated More, onboarding, billing, Firebase, simulator/engine, ads/analytics, PWA/service-worker logic, hero assets, or the approved workflow image.
+
 ## PUBLIC-20 — Premium section background polish
 **Date:** 2026-06-14
 **Type:** public landing visual refinement

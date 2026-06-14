@@ -117,8 +117,8 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
             <div className="fm-landing-premium__copy">
               <h2 id="landing-premium-title" className="fm-landing-premium__title">{content.premium.title}</h2>
               <p>{content.premium.body}</p>
+              <Button variant="publicSecondary" className="fm-landing-section-action" onClick={() => go('/pricing')}>{content.premium.cta}</Button>
             </div>
-            <Button variant="publicPrimary" className="fm-landing-section-action" onClick={() => go('/pricing')}>{content.premium.cta}</Button>
           </div>
         </PublicPageShell>
       </section>
