@@ -3200,3 +3200,100 @@ input[type='number']::-webkit-inner-spin-button {
     width: min(100%, 420px);
   }
 }
+
+
+/* PUBLIC-24 — Hero viewport and theme refinement */
+.fm-landing-hero__shade {
+  background:
+    linear-gradient(90deg,
+      rgba(6, 8, 10, 0.90) 0%,
+      rgba(6, 8, 10, 0.80) 24%,
+      rgba(6, 8, 10, 0.56) 46%,
+      rgba(6, 8, 10, 0.24) 68%,
+      rgba(6, 8, 10, 0.10) 100%),
+    linear-gradient(180deg,
+      rgba(6, 8, 10, 0.18) 0%,
+      rgba(6, 8, 10, 0.04) 46%,
+      rgba(6, 8, 10, 0.34) 100%);
+}
+
+@media (max-width: 1180px) {
+  .fm-landing-hero__shade {
+    background:
+      linear-gradient(90deg,
+        rgba(6, 8, 10, 0.88) 0%,
+        rgba(6, 8, 10, 0.78) 34%,
+        rgba(6, 8, 10, 0.48) 62%,
+        rgba(6, 8, 10, 0.18) 100%),
+      linear-gradient(180deg,
+        rgba(6, 8, 10, 0.18) 0%,
+        rgba(6, 8, 10, 0.04) 50%,
+        rgba(6, 8, 10, 0.40) 100%);
+  }
+}
+
+@media (max-width: 760px) {
+  .fm-landing-hero {
+    min-height: clamp(650px, 90svh, 800px);
+    align-items: center;
+  }
+
+  .fm-landing-hero__image {
+    object-position: center 54%;
+  }
+
+  .fm-landing-hero__shade {
+    background:
+      linear-gradient(180deg,
+        rgba(6, 8, 10, 0.72) 0%,
+        rgba(6, 8, 10, 0.54) 24%,
+        rgba(6, 8, 10, 0.40) 44%,
+        rgba(6, 8, 10, 0.20) 60%,
+        rgba(6, 8, 10, 0.40) 100%),
+      linear-gradient(90deg,
+        rgba(6, 8, 10, 0.68) 0%,
+        rgba(6, 8, 10, 0.48) 48%,
+        rgba(6, 8, 10, 0.22) 100%);
+  }
+
+  .fm-landing-hero__copy {
+    justify-items: start;
+    gap: 14px;
+    width: min(100%, 340px);
+    margin: 0;
+    padding: clamp(56px, 10svh, 86px) 0 clamp(74px, 14svh, 118px);
+    text-align: left;
+  }
+
+  .fm-landing-hero__title,
+  .fm-landing-hero__subtitle,
+  .fm-landing-pill {
+    text-align: left;
+  }
+
+  .fm-landing-hero__title {
+    max-width: 332px;
+  }
+
+  .fm-landing-hero__subtitle {
+    max-width: 320px;
+  }
+
+  .fm-landing-hero__ctas {
+    width: min(100%, 360px);
+    justify-content: flex-start;
+    margin: 0;
+  }
+}
+
+@supports not (height: 1svh) {
+  @media (max-width: 760px) {
+    .fm-landing-hero {
+      min-height: clamp(650px, 90vh, 800px);
+    }
+
+    .fm-landing-hero__copy {
+      padding: clamp(56px, 10vh, 86px) 0 clamp(74px, 14vh, 118px);
+    }
+  }
+}

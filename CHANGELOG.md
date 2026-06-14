@@ -1,3 +1,12 @@
+## PUBLIC-24 — Hero viewport framing and theme overlay correction
+
+- Reduced hero subject cropping so the app device no longer gets clipped at desktop widths.
+- Rebuilt desktop, tablet, and mobile hero WebP assets from the same approved direction with smaller right-side subject framing and preserved left-side dark texture.
+- Switched hero overlay gradients to theme-neutral dark overlays so light theme no longer washes the hero into a blurred-out look.
+- Changed mobile hero copy back to a left-aligned layout with more balanced vertical placement and a smaller background subject.
+- Updated `src/features/public/LandingScreen.jsx`, `src/styles/globals.css`, and `public/brand/fitmacros-landing-hero*.webp`.
+- Intentionally did not touch the Premium section, workflow image, authenticated areas, onboarding, billing, Firebase, simulator/engine, ads/analytics, or PWA/service-worker logic.
+
 ## PUBLIC-23 — Hero background subtle texture optimization
 **Date:** 2026-06-14
 **Type:** public landing hero asset refinement
