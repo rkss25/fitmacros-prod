@@ -5186,5 +5186,3 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - More menu organization, shared premium badge display, meal action premium marker, profile subscription presentation, subscription metadata plumbing, targeted tests, docs, and changelog only.
 - No Contact/Feedback submit flow, Resend templates, Firebase rules, simulator math, food logging, onboarding flow, dashboard, meals logging logic, insights, ads, or analytics behavior was modified.
-
-- Landing polish: darkened the phone in the hero WebP assets to better align the hero device treatment with the Premium section while preserving the approved composition and recent CTA/layout work.
