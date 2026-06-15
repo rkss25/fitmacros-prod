@@ -1,3 +1,12 @@
+## PUBLIC-26 — Hero master-crop asset application
+
+- Replaced the hero desktop, tablet, mobile, and fallback background assets with crops from the same approved master image.
+- Preserved identical scene details across all viewport variants by cropping only instead of regenerating separate breakpoint images.
+- Desktop uses the wide crop at `2560x1120`; tablet uses the portrait crop at `1536x2048`; mobile uses the portrait crop at `1080x1920`.
+- Kept existing public hero layout/CSS behavior from the prior pass; this pass only swaps the hero assets and records the change.
+- Validation: `npm install` passed with the existing 6 high-severity advisories; `npm run lint` passed; `npm run build` passed; targeted `Button` and `LoginScreen` tests passed; `publicContentRuntime.test.js` still has the pre-existing footer legal-link count mismatch; full `npm run test` was attempted and timed out in the sandbox.
+- Did not touch Premium, workflow, authenticated areas, onboarding, billing, Firebase, simulator/engine, ads/analytics, or PWA/service-worker logic.
+
 ## PUBLIC-25 — Hero smaller viewport crop correction
 
 - Preserved the approved widescreen hero background direction.
