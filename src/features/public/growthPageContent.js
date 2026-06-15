@@ -2,7 +2,7 @@ export const growthPageContent = {
   home: {
     heroTag: 'Calorie & macro tracking',
     heroHeadline: 'Track.\nReflect.\nStay consistent.',
-    heroSub: 'Clarity for your calories and macros',
+    heroSub: 'Clarity for your calories and macros.',
     heroCtas: [
       { label: 'Start Tracking', variant: 'primary' },
       { label: 'Explore Features', variant: 'secondary', href: '/features' },

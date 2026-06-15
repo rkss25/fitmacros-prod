@@ -49,7 +49,7 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
           <div className="fm-landing-hero__copy">
             <LandingPill>{content.heroTag}</LandingPill>
             <h1 id="landing-hero-title" className="fm-landing-hero__title">{content.heroHeadline}</h1>
-            <p className="fm-landing-hero__subtitle">{content.heroSub}</p>
+            <p className="fm-landing-hero__subtitle">{formatHeroSubtitle(content.heroSub)}</p>
             <div className="fm-landing-hero__ctas">
               <Button variant="publicPrimary" className="fm-landing-cta" onClick={() => navigatePublicPath('/login', onNavigateToLogin)}>
                 {content.heroCtas?.[0]?.label || 'Start Tracking'}
@@ -143,6 +143,20 @@ function formatPremiumTitle(title) {
   }
 
   return title;
+}
+
+
+function formatHeroSubtitle(subtitle) {
+  if (subtitle === 'Clarity for your calories and macros.') {
+    return (
+      <>
+        Clarity for your calories
+        <span className="fm-landing-hero__subtitle-break">and macros.</span>
+      </>
+    );
+  }
+
+  return subtitle;
 }
 
 function LandingValueItem({ item }) {

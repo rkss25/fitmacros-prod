@@ -1971,6 +1971,14 @@ input[type='number']::-webkit-inner-spin-button {
   line-height: 1.58;
 }
 
+.fm-landing-hero__subtitle-break {
+  display: inline;
+}
+
+.fm-landing-hero__subtitle-break::before {
+  content: " ";
+}
+
 .fm-landing-hero__ctas {
   display: flex;
   align-items: center;
@@ -2355,23 +2363,31 @@ input[type='number']::-webkit-inner-spin-button {
   }
 
   .fm-landing-hero__subtitle {
-    max-width: 326px;
+    max-width: 284px;
     font-size: var(--type-size-body);
     line-height: 1.52;
   }
 
+  .fm-landing-hero__subtitle-break {
+    display: block;
+  }
+
+  .fm-landing-hero__subtitle-break::before {
+    content: none;
+  }
+
   .fm-landing-hero__ctas {
-    width: min(100%, 356px);
-    align-items: stretch;
-    justify-content: center;
+    width: auto;
+    align-items: flex-start;
+    justify-content: flex-start;
     flex-direction: column;
     gap: 10px;
-    margin: 0 auto;
+    margin: 0;
   }
 
   .fm-landing-hero__ctas .fm-landing-cta {
-    width: 100%;
-    min-width: 0;
+    width: var(--landing-cta-inline-size);
+    min-width: var(--landing-cta-inline-size);
   }
 
   .fm-landing-hero__ctas .fm-landing-cta:first-child {
@@ -2463,8 +2479,8 @@ input[type='number']::-webkit-inner-spin-button {
   }
 
   .fm-landing-hero__ctas .fm-landing-cta {
-    width: 100%;
-    min-width: 0;
+    width: var(--landing-cta-inline-size);
+    min-width: var(--landing-cta-inline-size);
     padding-right: 12px;
     padding-left: 12px;
   }
@@ -2481,12 +2497,12 @@ input[type='number']::-webkit-inner-spin-button {
 
 @media (max-width: 360px) {
   .fm-landing-hero__ctas {
-    align-items: stretch;
+    align-items: flex-start;
     flex-direction: column;
   }
 
   .fm-landing-hero__ctas .fm-landing-cta {
-    width: 100%;
+    width: var(--landing-cta-inline-size);
   }
 }
 
@@ -3504,7 +3520,7 @@ input[type='number']::-webkit-inner-spin-button {
 
 /* PUBLIC-36 — Landing asset polish and shared CTA dimensions */
 .fm-landing-page {
-  --landing-cta-inline-size: 164px;
+  --landing-cta-inline-size: 156px;
 }
 
 .fm-landing-page .fm-landing-cta,
