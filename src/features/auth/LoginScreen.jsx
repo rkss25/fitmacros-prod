@@ -7,6 +7,7 @@ import {
 import PublicAuthShell from '../../components/layout/public/PublicAuthShell';
 import Button from '../../components/ui/Button';
 import PublicConnectSection from '../public/components/PublicConnectSection';
+import PublicFormField from '../public/components/PublicFormField';
 
 import styles from './LoginScreen.module.css';
 
@@ -36,10 +37,10 @@ export default function LoginScreen({
       ? 'Connecting…'
       : 'Continue with Google';
   const trimmedEmail = email.trim();
-  const canSubmitEmail = trimmedEmail.length > 0;
   const handlePendingProvider = () => {};
-  const handleEmailContinue = () => {
-    if (!canSubmitEmail || loading) return;
+  const handleEmailSubmit = (event) => {
+    event.preventDefault();
+    if (loading) return;
     if (onEmailLogin) onEmailLogin(trimmedEmail);
   };
 
@@ -82,34 +83,32 @@ export default function LoginScreen({
           <span>Continue with Facebook</span>
         </Button>
 
-        <div className={styles.orDivider} aria-hidden="true">
-          <span>or</span>
-        </div>
+        <div className={styles.orDivider} aria-hidden="true">or</div>
 
-        <div className={styles.emailGroup}>
-          <label className={styles.emailLabel} htmlFor="login-email">Email</label>
-          <input
+        <form className={styles.emailGroup} onSubmit={handleEmailSubmit}>
+          <PublicFormField
+            label="Email"
             id="login-email"
-            className={styles.emailInput}
+            name="email"
             type="email"
-            inputMode="email"
-            autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder="you@example.com"
+            required
+            disabled={loading}
           />
           <Button
             variant="publicSecondary"
             size="large"
             fullWidth
-            onClick={handleEmailContinue}
-            disabled={loading || !canSubmitEmail}
+            type="submit"
+            disabled={loading}
             className={styles.providerButton}
           >
             <EmailIcon />
             <span>Continue with email</span>
           </Button>
-        </div>
+        </form>
       </div>
 
       <p className={styles.legal}>

@@ -3368,11 +3368,13 @@ input[type='number']::-webkit-inner-spin-button {
 
 .fm-landing-premium__copy {
   grid-column: 2;
+  justify-self: end;
   display: grid;
-  justify-items: start;
+  justify-items: end;
   gap: 11px;
   max-width: 390px;
   min-width: 0;
+  text-align: right;
 }
 
 .fm-landing-band--premium .fm-landing-premium__title {
@@ -3389,7 +3391,7 @@ input[type='number']::-webkit-inner-spin-button {
 .fm-landing-premium .fm-landing-premium__cta {
   grid-column: auto;
   margin-top: 8px;
-  justify-self: start;
+  justify-self: end;
 }
 
 .fm-landing-final {
@@ -3429,7 +3431,7 @@ input[type='number']::-webkit-inner-spin-button {
   }
 
   .fm-landing-premium {
-    grid-template-columns: minmax(110px, 0.66fr) minmax(0, 1fr);
+    grid-template-columns: minmax(170px, 0.94fr) minmax(0, 0.78fr);
     gap: 14px;
     min-height: 248px;
     align-content: center;
@@ -3438,7 +3440,7 @@ input[type='number']::-webkit-inner-spin-button {
   .fm-landing-premium__copy {
     grid-column: 2;
     gap: 8px;
-    max-width: 280px;
+    max-width: 282px;
   }
 
   .fm-landing-band--premium .fm-landing-premium__title {
@@ -3449,7 +3451,7 @@ input[type='number']::-webkit-inner-spin-button {
   .fm-landing-premium .fm-landing-premium__cta {
     grid-column: auto;
     margin-top: 7px;
-    justify-self: start;
+    justify-self: end;
   }
 }
 
@@ -3459,11 +3461,11 @@ input[type='number']::-webkit-inner-spin-button {
   }
 
   .fm-landing-premium {
-    grid-template-columns: minmax(96px, 0.6fr) minmax(0, 1fr);
+    grid-template-columns: minmax(142px, 0.84fr) minmax(0, 0.78fr);
     gap: 12px;
   }
 
   .fm-landing-premium__copy {
-    max-width: 260px;
+    max-width: 244px;
   }
 }

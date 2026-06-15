@@ -61,62 +61,16 @@
 }
 
 .orDivider {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 12px;
   color: var(--text-muted);
   font-size: var(--type-size-meta);
   line-height: 1;
   text-align: center;
 }
 
-.orDivider::before,
-.orDivider::after {
-  content: '';
-  height: 1px;
-  background: color-mix(in srgb, var(--divider) 72%, transparent);
-}
-
 .emailGroup {
   display: grid;
   gap: 10px;
-}
-
-.emailLabel {
-  width: 1px;
-  height: 1px;
-  position: absolute;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-.emailInput {
-  width: 100%;
-  min-width: 0;
-  height: 54px;
-  padding: 0 16px;
-  border: 1px solid color-mix(in srgb, var(--divider) 86%, transparent);
-  border-radius: var(--radius-md);
-  background: var(--main-background);
-  color: var(--text);
-  font: inherit;
-  font-size: 16px;
-  line-height: 1.2;
-  box-sizing: border-box;
-  outline: none;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
-}
-
-.emailInput::placeholder {
-  color: var(--text-muted);
-  opacity: 0.72;
-}
-
-.emailInput:focus {
-  border-color: color-mix(in srgb, var(--accent) 58%, var(--divider));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
+  margin: 0;
 }
 
 .legal {
