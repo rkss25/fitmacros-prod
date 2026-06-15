@@ -10,7 +10,14 @@ import PublicConnectSection from '../public/components/PublicConnectSection';
 
 import styles from './LoginScreen.module.css';
 
-export default function LoginScreen({ loading, onLogin, onNavigate, authError = '' }) {
+export default function LoginScreen({
+  loading,
+  onLogin,
+  onNavigate,
+  onFacebookLogin = null,
+  onEmailLogin = null,
+  authError = '',
+}) {
   const blockedBrowserGuidance = useMemo(() => {
     if (typeof window === 'undefined') return '';
     return getBlockedGoogleAuthBrowserGuidance(window);
@@ -27,6 +34,7 @@ export default function LoginScreen({ loading, onLogin, onNavigate, authError = 
     : loading
       ? 'Connecting…'
       : 'Continue with Google';
+  const handlePendingProvider = () => {};
 
   return (
     <PublicAuthShell>
@@ -42,17 +50,41 @@ export default function LoginScreen({ loading, onLogin, onNavigate, authError = 
         </div>
       ) : null}
 
-      <div className={styles.actions}>
+      <div className={styles.actions} aria-label="Sign in options">
         <Button
           variant="publicPrimary"
           size="large"
           fullWidth
           onClick={onLogin}
           disabled={loading || shouldBlockGoogleSignIn}
-          className={styles.googleButton}
+          className={styles.providerButton}
         >
           <GoogleIcon />
           <span>{googleButtonLabel}</span>
+        </Button>
+
+        <Button
+          variant="publicSecondary"
+          size="large"
+          fullWidth
+          onClick={onFacebookLogin || handlePendingProvider}
+          disabled={loading}
+          className={styles.providerButton}
+        >
+          <FacebookIcon />
+          <span>Continue with Facebook</span>
+        </Button>
+
+        <Button
+          variant="publicSecondary"
+          size="large"
+          fullWidth
+          onClick={onEmailLogin || handlePendingProvider}
+          disabled={loading}
+          className={styles.providerButton}
+        >
+          <EmailIcon />
+          <span>Continue with email</span>
         </Button>
       </div>
 
@@ -77,11 +109,28 @@ function NavLink({ href, label, onNavigate }) {
 
 function GoogleIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" className={styles.googleIcon}>
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" className={styles.providerIcon}>
       <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.215 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.851 1.154 7.966 3.034l5.657-5.657C34.059 6.053 29.292 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
       <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 16.108 18.961 13 24 13c3.059 0 5.851 1.154 7.966 3.034l5.657-5.657C34.059 6.053 29.292 4 24 4c-7.682 0-14.347 4.337-17.694 10.691z"/>
       <path fill="#4CAF50" d="M24 44c5.19 0 9.877-1.977 13.409-5.192l-6.19-5.238C29.148 35.091 26.685 36 24 36c-5.194 0-9.617-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
       <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.793 2.25-2.238 4.166-4.084 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+    </svg>
+  );
+}
+
+function FacebookIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={styles.providerIcon}>
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+    </svg>
+  );
+}
+
+function EmailIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={styles.providerIcon}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
     </svg>
   );
 }

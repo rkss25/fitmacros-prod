@@ -111,10 +111,11 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
         <PublicPageShell>
           <div className="fm-landing-premium">
             <div className="fm-landing-premium__copy">
+              <div className="fm-landing-pill fm-landing-pill--premium">Premium</div>
               <h2 id="landing-premium-title" className="fm-landing-premium__title">{content.premium.title}</h2>
               <p>{content.premium.body}</p>
+              <Button variant="publicSecondary" className="fm-landing-section-action fm-landing-premium__cta" onClick={() => navigatePublicPath('/pricing', onNavigateToPricing)}>{content.premium.cta}</Button>
             </div>
-            <Button variant="publicSecondary" className="fm-landing-section-action" onClick={() => navigatePublicPath('/pricing', onNavigateToPricing)}>{content.premium.cta}</Button>
           </div>
         </PublicPageShell>
       </section>

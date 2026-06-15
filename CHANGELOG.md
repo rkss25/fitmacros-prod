@@ -1,3 +1,13 @@
+## PUBLIC-32 — Premium two-column UI and login provider-stack finalization
+
+- Corrected the landing Premium band around the approved image direction: the phone/mockup visual remains anchored on the left while the `Premium` pill, `See the full picture.` headline, subtext, and `View Plans` action now stay grouped on the right.
+- Added the Premium pill to the landing Premium section and moved the `View Plans` button inside the Premium copy block so it sits directly after the subtext instead of drifting across the section on smaller viewports.
+- Reduced the Premium section's dark mask intensity, especially on mobile/tablet, so the approved Premium image reads closer to the original asset while preserving enough right-side contrast for the copy group.
+- Rebalanced the public auth shell into a longer, calmer sign-in surface with more relaxed spacing and a smaller heading so it no longer reads as a compact awkward box.
+- Restored the sign-in provider stack in the UI with Google, Facebook, and email options ready for the next auth-provider phase, while intentionally leaving Facebook and magic-link implementation logic untouched in this UI-only pass.
+- Kept the login footer hidden, kept the inner duplicate fitmacros logo removed, and preserved the shared `Connect with us` section reused from Contact/Feedback.
+- Intentionally did not touch authenticated screens/pages, authenticated top nav, authenticated stores, More menu, onboarding, billing, Firebase provider logic, simulator/engine, ads/analytics, PWA/service-worker logic, or Workflow art.
+
 ## PUBLIC-31 — Landing Premium correction and sign-in shell polish
 
 - Rebuilt the active Premium background viewport assets from the approved Premium master image with gentler crops so the desktop asset no longer uses the overly wide crop that removed too much top/bottom context.

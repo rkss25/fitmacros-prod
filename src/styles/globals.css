@@ -1037,22 +1037,22 @@ input[type='number']::-webkit-inner-spin-button {
   display: grid;
   align-items: start;
   justify-items: center;
-  padding: clamp(64px, 11svh, 128px) 0 clamp(54px, 8vw, 90px);
+  padding: clamp(54px, 8svh, 96px) 0 clamp(54px, 8vw, 90px);
   box-sizing: border-box;
 }
 
 @supports not (height: 1svh) {
   .fm-public-auth-shell {
     min-height: calc(100vh - var(--header-offset-height));
-    padding-top: clamp(64px, 11vh, 128px);
+    padding-top: clamp(54px, 8vh, 96px);
   }
 }
 
 .fm-public-auth-shell__card {
-  width: min(100%, 560px);
+  width: min(100%, 640px);
   display: grid;
-  gap: var(--section-gap);
-  padding: var(--card-padding-lg);
+  gap: clamp(22px, 3vw, 30px);
+  padding: clamp(30px, 4vw, 42px);
   border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
   border-radius: var(--radius-app-card);
   background: var(--main-background);
@@ -1066,8 +1066,8 @@ input[type='number']::-webkit-inner-spin-button {
   }
 
   .fm-public-auth-shell__card {
-    gap: 20px;
-    padding: var(--card-padding);
+    gap: 22px;
+    padding: clamp(24px, 6vw, 30px);
   }
 }
 
@@ -3335,32 +3335,63 @@ input[type='number']::-webkit-inner-spin-button {
 .fm-landing-band--premium {
   --landing-premium-bg-image: url('/brand/fitmacros-landing-premium-bg-desktop.webp');
 
-  padding: clamp(48px, 5.8vw, 78px) 0;
+  padding: clamp(46px, 5.6vw, 74px) 0;
   border-bottom: 1px solid var(--landing-seam-border);
   background-color: #050505;
   background-image:
     linear-gradient(90deg,
-      rgba(0, 0, 0, 0.02) 0%,
-      rgba(0, 0, 0, 0.12) 38%,
-      rgba(0, 0, 0, 0.68) 64%,
-      rgba(0, 0, 0, 0.96) 100%),
-    linear-gradient(180deg,
-      rgba(0, 0, 0, 0.18) 0%,
-      rgba(0, 0, 0, 0.02) 46%,
-      rgba(0, 0, 0, 0.22) 100%),
+      rgba(0, 0, 0, 0.00) 0%,
+      rgba(0, 0, 0, 0.03) 42%,
+      rgba(0, 0, 0, 0.32) 64%,
+      rgba(0, 0, 0, 0.78) 100%),
     var(--landing-premium-bg-image);
-  background-position: center, center, left center;
+  background-position: center, left center;
   background-repeat: no-repeat;
-  background-size: cover, cover, auto 104%;
+  background-size: cover, auto 108%;
 }
 
 .fm-landing-band--premium::before {
   content: none;
 }
 
+.fm-landing-pill--premium {
+  border-color: color-mix(in srgb, var(--premium) 56%, var(--border));
+  background: color-mix(in srgb, var(--premium) 8%, transparent);
+  color: var(--premium);
+}
+
 .fm-landing-premium {
-  min-height: clamp(260px, 22vw, 340px);
+  display: grid;
+  grid-template-columns: minmax(180px, 0.9fr) minmax(300px, 420px);
+  gap: clamp(18px, 4vw, 56px);
+  align-items: center;
   align-content: center;
+  min-height: clamp(274px, 23vw, 356px);
+}
+
+.fm-landing-premium__copy {
+  grid-column: 2;
+  display: grid;
+  justify-items: start;
+  gap: 9px;
+  max-width: 420px;
+  min-width: 0;
+}
+
+.fm-landing-band--premium .fm-landing-premium__title {
+  color: #f4f7f5;
+  font-size: clamp(30px, 3.7vw, 46px);
+  text-wrap: balance;
+}
+
+.fm-landing-band--premium .fm-landing-premium__copy p {
+  max-width: 380px;
+  color: rgba(244, 247, 245, 0.82);
+}
+
+.fm-landing-premium__cta {
+  margin-top: 12px;
+  justify-self: start;
 }
 
 .fm-landing-final {
@@ -3372,12 +3403,14 @@ input[type='number']::-webkit-inner-spin-button {
   .fm-landing-band--premium {
     --landing-premium-bg-image: url('/brand/fitmacros-landing-premium-bg-tablet.webp');
 
-    background-size: cover, cover, auto 102%;
-    background-position: center, center, left center;
+    background-position: center, left center;
+    background-size: cover, auto 104%;
   }
 
   .fm-landing-premium {
-    min-height: 246px;
+    grid-template-columns: minmax(150px, 0.76fr) minmax(260px, 1fr);
+    gap: clamp(16px, 4vw, 34px);
+    min-height: 254px;
   }
 }
 
@@ -3388,27 +3421,45 @@ input[type='number']::-webkit-inner-spin-button {
     padding: 34px 0;
     background-image:
       linear-gradient(90deg,
-        rgba(0, 0, 0, 0.42) 0%,
-        rgba(0, 0, 0, 0.62) 54%,
-        rgba(0, 0, 0, 0.90) 100%),
-      linear-gradient(180deg,
-        rgba(0, 0, 0, 0.24) 0%,
-        rgba(0, 0, 0, 0.04) 46%,
-        rgba(0, 0, 0, 0.28) 100%),
+        rgba(0, 0, 0, 0.02) 0%,
+        rgba(0, 0, 0, 0.08) 42%,
+        rgba(0, 0, 0, 0.36) 66%,
+        rgba(0, 0, 0, 0.80) 100%),
       var(--landing-premium-bg-image);
-    background-position: center, center, left center;
-    background-size: cover, cover, auto 104%;
+    background-position: center, left center;
+    background-size: cover, auto 108%;
   }
 
   .fm-landing-premium {
-    min-height: 214px;
+    grid-template-columns: minmax(118px, 0.72fr) minmax(0, 1fr);
+    gap: 16px;
+    min-height: 226px;
     align-content: center;
-    row-gap: 18px;
+  }
+
+  .fm-landing-premium__copy {
+    grid-column: 2;
+    gap: 8px;
+    max-width: 300px;
+  }
+
+  .fm-landing-band--premium .fm-landing-premium__title {
+    font-size: clamp(22px, 6vw, 30px);
+    line-height: 1.08;
+  }
+
+  .fm-landing-premium__cta {
+    margin-top: 9px;
   }
 }
 
 @media (max-width: 420px) {
   .fm-landing-band--premium {
-    background-size: cover, cover, auto 102%;
+    background-size: cover, auto 104%;
+  }
+
+  .fm-landing-premium {
+    grid-template-columns: minmax(98px, 0.62fr) minmax(0, 1fr);
+    gap: 12px;
   }
 }

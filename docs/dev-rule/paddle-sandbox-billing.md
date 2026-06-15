@@ -1,3 +1,9 @@
+## 2026-06-15 Public Premium/login UI correction note
+
+The current approved public UI branch keeps the landing Premium phone/mockup image on the left and groups the `Premium` pill, `See the full picture.` headline, `Auto-logging. Full history. Smarter simulations.` copy, and `View Plans` button on the right. The Premium readability overlay is intentionally neutral and lighter than the earlier mobile/tablet mask so the approved image does not look heavily recolored or disconnected.
+
+The login route remains a public/auth UI surface only in this pass. It displays Google, Facebook, and email provider options so the page shape is ready for the upcoming auth-provider implementation, but the actual Facebook and magic-link Firebase logic is intentionally not implemented in this branch. Authenticated app screens, onboarding routing, Firebase business logic, billing, analytics, ads, PWA logic, and Workflow art remain out of scope.
+
 ## 2026-06-15 Public support image cleanup note
 
 The earlier Contact/Feedback hero image files documented below were removed from `public/brand` during the public landing/sign-in cleanup because the current source code no longer references them. Treat the historical Contact/Feedback hero notes in this document as prior implementation history, not as current required assets.

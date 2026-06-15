@@ -40,6 +40,8 @@ describe('LoginScreen', () => {
 
     expect(screen.getByText('Sign in to continue')).toBeInTheDocument();
     expect(screen.getByText('Continue with Google')).toBeInTheDocument();
+    expect(screen.getByText('Continue with Facebook')).toBeInTheDocument();
+    expect(screen.getByText('Continue with email')).toBeInTheDocument();
   });
 
   it('calls onLogin when the Google button is clicked', () => {
@@ -101,6 +103,8 @@ describe('LoginScreen', () => {
     render(React.createElement(LoginScreen, defaultProps));
 
     expect(screen.getByText('Access your account and keep tracking with fitmacros.')).toBeInTheDocument();
+    expect(screen.getByText('Continue with Facebook')).toBeInTheDocument();
+    expect(screen.getByText('Continue with email')).toBeInTheDocument();
     expect(screen.getByText('Connect with us')).toBeInTheDocument();
     expect(screen.queryByText('Macro tracking, simplified')).not.toBeInTheDocument();
     expect(screen.queryByText('Why fitmacros')).not.toBeInTheDocument();
