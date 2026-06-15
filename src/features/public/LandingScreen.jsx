@@ -113,7 +113,7 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
           <div className="fm-landing-premium">
             <div className="fm-landing-premium__copy">
               <LandingPill>{content.premium.eyebrow}</LandingPill>
-              <h2 id="landing-premium-title" className="fm-landing-premium__title">{content.premium.title}</h2>
+              <h2 id="landing-premium-title" className="fm-landing-premium__title">{formatPremiumTitle(content.premium.title)}</h2>
               <p>{content.premium.body}</p>
               <Button variant="publicSecondary" className="fm-landing-section-action fm-landing-premium__cta" onClick={() => navigatePublicPath('/pricing', onNavigateToPricing)}>{content.premium.cta}</Button>
             </div>
@@ -134,6 +134,15 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
       </section>
     </div>
   );
+}
+
+
+function formatPremiumTitle(title) {
+  if (title === 'See the full picture.') {
+    return 'See the full picture.';
+  }
+
+  return title;
 }
 
 function LandingValueItem({ item }) {

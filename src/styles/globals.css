@@ -3500,3 +3500,43 @@ input[type='number']::-webkit-inner-spin-button {
     max-width: 268px;
   }
 }
+
+
+/* PUBLIC-36 — Landing asset polish and shared CTA dimensions */
+.fm-landing-page {
+  --landing-cta-inline-size: 164px;
+}
+
+.fm-landing-page .fm-landing-cta,
+.fm-landing-page .fm-landing-section-action,
+.fm-landing-page .fm-landing-premium__cta {
+  width: var(--landing-cta-inline-size);
+  min-width: var(--landing-cta-inline-size);
+  max-width: var(--landing-cta-inline-size);
+}
+
+@media (max-width: 980px) {
+  .fm-landing-workflow {
+    gap: clamp(36px, 8vw, 58px);
+  }
+}
+
+@media (max-width: 760px) {
+  .fm-landing-hero__ctas {
+    width: auto;
+    align-items: flex-start;
+  }
+
+  .fm-landing-hero__ctas .fm-landing-cta {
+    flex: 0 0 auto;
+    width: var(--landing-cta-inline-size);
+    min-width: var(--landing-cta-inline-size);
+    max-width: var(--landing-cta-inline-size);
+  }
+}
+
+@media (max-width: 560px) {
+  .fm-landing-workflow {
+    gap: 44px;
+  }
+}

@@ -1,3 +1,13 @@
+## PUBLIC-36 — Landing image neutralization and CTA sizing correction
+
+- Cleaned the active Hero WebP assets directly to reduce the green/blue floor glow beneath the phone and align the Hero image treatment with the neutralized Premium background assets.
+- Darkened `fitmacros-landing-workflow.webp` itself so the Log/Learn/Adjust mockup image reads closer to the darker public landing visual system.
+- Increased smaller-viewport spacing between the Log/Learn/Adjust text stack and its phone image so the visual does not sit too close to the copy.
+- Reined in mobile Hero CTA sizing: `Explore Features`, `Start Tracking`, and `View Plans` now share the same landing CTA width/height instead of the Hero buttons expanding full-width.
+- Kept the smaller-viewport Hero CTA order as requested: `Explore Features` first, then `Start Tracking`.
+- Prevented the Premium headline from breaking as `See the` / `full picture.` by keeping `See the full` together while preserving the displayed copy.
+- Scope intentionally remained public landing UI/assets only; no auth-provider logic, authenticated screens, onboarding, Firebase, billing, simulator/engine, ads/analytics, PWA/service worker, or Workflow layout art direction was changed.
+
 ## PUBLIC-35 — Premium image cleanup and small-viewport auth/hero polish
 
 - Cleaned the active Premium background assets to reduce the bluish/greenish floor glow beneath the phone/mockup so the section reads lighter and more consistent with the hero image treatment.

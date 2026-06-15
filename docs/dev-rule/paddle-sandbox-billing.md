@@ -1,3 +1,7 @@
+# Public landing asset polish note — PUBLIC-36
+
+The landing page now neutralizes the active Hero WebP floor glow at the asset level to better match the cleaned Premium background assets. The Log/Learn/Adjust phone mockup asset is also darker, and smaller-viewport Workflow spacing has been widened so copy and image do not feel compressed. Landing CTAs are standardized so Hero CTAs and the Premium `View Plans` button share the same width and height, with mobile Hero order remaining `Explore Features` then `Start Tracking`.
+
 ## 2026-06-15 Premium asset cleanup and login field note
 
 The active Premium background WebP assets were cleaned to reduce the bluish/greenish floor glow beneath the phone/mockup. Future Premium image edits should preserve the approved phone/mockup composition but avoid adding or retaining a colored floor glow that makes the Premium band read darker than the hero.
