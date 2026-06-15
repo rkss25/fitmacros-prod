@@ -93,7 +93,7 @@ export default function LoginScreen({
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder="you@example.com"
+            hideLabel
             required
             disabled={loading}
           />

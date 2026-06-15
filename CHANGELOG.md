@@ -1,12 +1,11 @@
-## PUBLIC-34 — Shared pill, Premium alignment, and login email-field correction
+## PUBLIC-35 — Premium image cleanup and small-viewport auth/hero polish
 
-- Added a shared `LandingPill` component and replaced the Hero, Workflow, and Premium pill markup with that shared component so Premium no longer uses a one-off pill treatment.
-- Corrected the Premium stack to render in the intended order on the right side of the section: pill, headline, subtext, then `View Plans` directly under the subtext.
-- Right-aligned the Premium right-side copy group and CTA while keeping the approved phone/mockup image anchored on the left with more left-side background breathing room on smaller viewports.
-- Lightened the Premium section readability mask again so the approved image keeps more floor/detail visibility and aligns more closely with the hero image treatment.
-- Updated the sign-in provider layout to match the approved direction: Google and Facebook buttons first, a simple `or` label without divider lines, then a shared public `PublicFormField` email field followed by `Continue with email`.
-- Kept email validation native and consistent with Contact/Feedback by using a required form field instead of disabling the email CTA when empty; the browser handles the `Please fill in this field.` prompt.
-- Intentionally did not implement Facebook Firebase auth or email magic-link logic in this UI correction pass, and did not touch authenticated screens, onboarding routing, billing, simulator/engine, ads/analytics, PWA/service-worker logic, or Workflow art.
+- Cleaned the active Premium background assets to reduce the bluish/greenish floor glow beneath the phone/mockup so the section reads lighter and more consistent with the hero image treatment.
+- Tuned Premium small-viewport copy sizing so the headline prefers a longer first line such as `See the full` instead of breaking after `See the`.
+- Kept Premium right-aligned on the copy side while preserving more visual room for the left-side phone/mockup image on smaller viewports.
+- Updated the mobile landing hero CTA layout to stack buttons vertically with `Explore Features` first and `Start Tracking` second.
+- Removed the visible login email label and placeholder while still using the shared `PublicFormField`; the label remains accessible and browser-native required validation remains active.
+- Intentionally did not implement Facebook Firebase auth or email magic-link logic in this UI/image correction pass, and did not touch authenticated screens, onboarding routing, billing, simulator/engine, ads/analytics, PWA/service-worker logic, or Workflow art.
 
 ## PUBLIC-31 — Landing Premium correction and sign-in shell polish
 

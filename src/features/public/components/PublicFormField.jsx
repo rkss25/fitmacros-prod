@@ -19,6 +19,7 @@ function normalizePublicFormOption(option) {
 
 export default function PublicFormField({
   label,
+  hideLabel = false,
   id,
   name,
   type = 'text',
@@ -80,7 +81,7 @@ export default function PublicFormField({
 
   return (
     <label className="fm-public-form-field" htmlFor={fieldId}>
-      <span className="fm-public-form-field__label">{label}</span>
+      <span className={hideLabel ? 'fm-public-form-field__label fm-public-form-field__label--hidden' : 'fm-public-form-field__label'}>{label}</span>
 
       {isAttachmentsOnly ? null : isTextarea ? (
         <div className={expanded ? 'fm-public-form-field__textarea-wrap fm-public-form-field__textarea-wrap--expanded' : 'fm-public-form-field__textarea-wrap'}>

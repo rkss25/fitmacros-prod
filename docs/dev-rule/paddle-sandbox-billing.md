@@ -1,3 +1,9 @@
+## 2026-06-15 Premium asset cleanup and login field note
+
+The active Premium background WebP assets were cleaned to reduce the bluish/greenish floor glow beneath the phone/mockup. Future Premium image edits should preserve the approved phone/mockup composition but avoid adding or retaining a colored floor glow that makes the Premium band read darker than the hero.
+
+The login email field uses `PublicFormField` with an accessible hidden label and no placeholder. Keep the field visually blank and required so browser-native validation provides the empty-field prompt.
+
 ## 2026-06-15 Login provider layout and Premium mask note
 
 The current login UI presents Google and Facebook provider buttons first, then an `or` divider, then an email field followed by `Continue with email`. The email button is UI-ready for the next magic-link phase but does not implement Firebase email-link logic yet.

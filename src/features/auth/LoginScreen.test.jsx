@@ -57,7 +57,7 @@ describe('LoginScreen', () => {
   it('calls onEmailLogin with the entered email when email continue is clicked', () => {
     render(React.createElement(LoginScreen, defaultProps));
 
-    fireEvent.change(screen.getByPlaceholderText('you@example.com'), {
+    fireEvent.change(screen.getByLabelText('Email'), {
       target: { value: ' user@example.com ' },
     });
     fireEvent.click(screen.getByText('Continue with email'));
@@ -71,6 +71,7 @@ describe('LoginScreen', () => {
     const emailField = screen.getByLabelText('Email');
     expect(emailField).toBeRequired();
     expect(emailField).toHaveAttribute('type', 'email');
+    expect(emailField).not.toHaveAttribute('placeholder');
     expect(screen.getByText('Continue with email').closest('button')).not.toBeDisabled();
   });
 

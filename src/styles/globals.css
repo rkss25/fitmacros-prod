@@ -674,6 +674,15 @@ input[type='number']::-webkit-inner-spin-button {
   font-weight: var(--form-type-label-weight);
 }
 
+.fm-public-form-field__label--hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
 .fm-public-form-field__control {
   width: 100%;
   max-width: 100%;
@@ -2353,16 +2362,24 @@ input[type='number']::-webkit-inner-spin-button {
 
   .fm-landing-hero__ctas {
     width: min(100%, 356px);
-    align-items: center;
+    align-items: stretch;
     justify-content: center;
-    flex-direction: row;
+    flex-direction: column;
     gap: 10px;
     margin: 0 auto;
   }
 
   .fm-landing-hero__ctas .fm-landing-cta {
-    flex: 1 1 calc(50% - 5px);
+    width: 100%;
     min-width: 0;
+  }
+
+  .fm-landing-hero__ctas .fm-landing-cta:first-child {
+    order: 2;
+  }
+
+  .fm-landing-hero__ctas .fm-landing-cta:last-child {
+    order: 1;
   }
 
   .fm-landing-value-row {
@@ -2446,7 +2463,7 @@ input[type='number']::-webkit-inner-spin-button {
   }
 
   .fm-landing-hero__ctas .fm-landing-cta {
-    flex: 1 1 calc(50% - 5px);
+    width: 100%;
     min-width: 0;
     padding-right: 12px;
     padding-left: 12px;
@@ -3313,8 +3330,22 @@ input[type='number']::-webkit-inner-spin-button {
 
   .fm-landing-hero__ctas {
     width: min(100%, 360px);
+    align-items: stretch;
+    flex-direction: column;
     justify-content: flex-start;
     margin: 0;
+  }
+
+  .fm-landing-hero__ctas .fm-landing-cta {
+    width: 100%;
+  }
+
+  .fm-landing-hero__ctas .fm-landing-cta:first-child {
+    order: 2;
+  }
+
+  .fm-landing-hero__ctas .fm-landing-cta:last-child {
+    order: 1;
   }
 }
 
@@ -3444,7 +3475,7 @@ input[type='number']::-webkit-inner-spin-button {
   }
 
   .fm-landing-band--premium .fm-landing-premium__title {
-    font-size: clamp(24px, 6.4vw, 31px);
+    font-size: clamp(22px, 5.8vw, 28px);
     line-height: 1.08;
   }
 
@@ -3466,6 +3497,6 @@ input[type='number']::-webkit-inner-spin-button {
   }
 
   .fm-landing-premium__copy {
-    max-width: 244px;
+    max-width: 268px;
   }
 }
