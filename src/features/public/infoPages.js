@@ -124,7 +124,7 @@ export const infoPages = {
       },
       {
         title: 'How do I sign in?',
-        body: 'fitmacros supports Google, Facebook, and email magic-link sign-in. That keeps account access flexible while keeping your history, templates, and targets attached to one authenticated account rather than a fragile local-only state.',
+        body: 'At launch, fitmacros uses Google sign-in. That helps keep account access simpler and lets your data stay attached to a consistent authenticated account rather than a fragile local-only state.',
       },
       {
         title: 'What if my Premium status or billing state looks wrong?',
@@ -155,11 +155,11 @@ export const infoPages = {
       'Troubleshooting is for known issue patterns and practical recovery steps. Use it before escalating so simple problems can be resolved faster.',
     sections: [
       {
-        title: 'Provider sign-in is not completing',
-        body: 'If a provider sign-in flow opens but does not complete, check whether the browser blocked the popup, whether a previous sign-in tab is still open, and whether you selected the account you expected to use. Retry after closing duplicate login windows and refreshing the page.',
+        title: 'Google sign-in is not completing',
+        body: 'If the Google sign-in flow opens but does not complete, check whether the browser blocked the popup, whether a previous sign-in tab is still open, and whether you are signed into the Google account you expected to use. Retry after closing duplicate login windows and refreshing the page.',
         bullets: [
           'Allow popups for the fitmacros site if your browser blocks them',
-          'Close duplicate auth windows or stale login tabs',
+          'Close duplicate Google auth windows or stale login tabs',
           'Retry after a clean refresh',
           'Escalate if the sign-in repeatedly fails after the popup completes',
         ],
@@ -291,7 +291,7 @@ export const infoPages = {
       },
       {
         title: 'Third-party services',
-        body: 'fitmacros relies on third-party providers for authentication, hosting, and potentially analytics. These services may set their own cookies as part of their normal operation. fitmacros does not control third-party cookie behavior, but aims to use providers that handle data responsibly.',
+        body: 'fitmacros relies on third-party providers for authentication (Google Sign-In), hosting, and potentially analytics. These services may set their own cookies as part of their normal operation. fitmacros does not control third-party cookie behavior, but aims to use providers that handle data responsibly.',
       },
       {
         title: 'Managing your preferences',

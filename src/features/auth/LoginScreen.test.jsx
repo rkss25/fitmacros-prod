@@ -1,6 +1,6 @@
 import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 
 // Mock recharts to avoid SVG rendering issues in jsdom
 vi.mock('recharts', () => ({
@@ -17,21 +17,12 @@ vi.mock('../../lib/firebase/googleAuthFlow', () => ({
   shouldBlockGoogleAuthInCurrentBrowser: vi.fn(() => false),
 }));
 
-vi.mock('../../lib/firebase/auth', () => ({
-  getPendingEmailSignInAddress: vi.fn(() => ''),
-  isEmailSignInLinkInCurrentUrl: vi.fn(() => false),
-}));
-
 const { default: LoginScreen } = await import('./LoginScreen');
 
 describe('LoginScreen', () => {
   const defaultProps = {
     loading: false,
-    loadingProvider: '',
-    onGoogleLogin: vi.fn(),
-    onFacebookLogin: vi.fn(),
-    onSendEmailLoginLink: vi.fn(() => Promise.resolve({ email: 'test@example.com' })),
-    onCompleteEmailLoginLink: vi.fn(() => Promise.resolve({ user: { uid: 'user-1' } })),
+    onLogin: vi.fn(),
     onNavigate: vi.fn(),
     authError: '',
   };
@@ -40,48 +31,35 @@ describe('LoginScreen', () => {
     vi.clearAllMocks();
   });
 
-  it('renders the simplified sign-in heading and provider buttons', () => {
-    render(React.createElement(LoginScreen, defaultProps));
-
-    expect(screen.getByText('Welcome back.')).toBeInTheDocument();
-    expect(screen.getByText('Continue with Google')).toBeInTheDocument();
-    expect(screen.getByText('Continue with Facebook')).toBeInTheDocument();
-    expect(screen.getByText('Continue with email')).toBeInTheDocument();
+  afterEach(() => {
+    cleanup();
   });
 
-  it('calls Google login when the Google button is clicked', () => {
+  it('renders the simplified sign-in heading and Google button', () => {
+    render(React.createElement(LoginScreen, defaultProps));
+
+    expect(screen.getByText('Sign in to continue')).toBeInTheDocument();
+    expect(screen.getByText('Continue with Google')).toBeInTheDocument();
+  });
+
+  it('calls onLogin when the Google button is clicked', () => {
     render(React.createElement(LoginScreen, defaultProps));
 
     fireEvent.click(screen.getByText('Continue with Google'));
-    expect(defaultProps.onGoogleLogin).toHaveBeenCalledTimes(1);
+    expect(defaultProps.onLogin).toHaveBeenCalledTimes(1);
   });
 
-  it('calls Facebook login when the Facebook button is clicked', () => {
-    render(React.createElement(LoginScreen, defaultProps));
-
-    fireEvent.click(screen.getByText('Continue with Facebook'));
-    expect(defaultProps.onFacebookLogin).toHaveBeenCalledTimes(1);
-  });
-
-  it('shows Google loading state when Google sign-in is active', () => {
-    render(React.createElement(LoginScreen, { ...defaultProps, loading: true, loadingProvider: 'google' }));
+  it('shows loading state when loading is true', () => {
+    render(React.createElement(LoginScreen, { ...defaultProps, loading: true }));
 
     expect(screen.getByText('Connecting…')).toBeInTheDocument();
   });
 
-  it('opens email form and sends a magic link', async () => {
-    render(React.createElement(LoginScreen, defaultProps));
+  it('disables button when loading', () => {
+    render(React.createElement(LoginScreen, { ...defaultProps, loading: true }));
 
-    fireEvent.click(screen.getByText('Continue with email'));
-    fireEvent.change(screen.getByLabelText('Email address'), {
-      target: { value: 'test@example.com' },
-    });
-    fireEvent.click(screen.getByText('Send sign-in link'));
-
-    await waitFor(() => {
-      expect(defaultProps.onSendEmailLoginLink).toHaveBeenCalledWith('test@example.com');
-    });
-    expect(await screen.findByText('Check test@example.com for your secure sign-in link.')).toBeInTheDocument();
+    const button = screen.getByText('Connecting…').closest('button');
+    expect(button).toBeDisabled();
   });
 
   it('displays auth error when provided', () => {
@@ -122,7 +100,8 @@ describe('LoginScreen', () => {
   it('keeps the sign-in page minimal without marketing content', () => {
     render(React.createElement(LoginScreen, defaultProps));
 
-    expect(screen.getByText('Sign in to continue tracking with fitmacros.')).toBeInTheDocument();
+    expect(screen.getByText('Access your account and keep tracking with fitmacros.')).toBeInTheDocument();
+    expect(screen.getByText('Connect with us')).toBeInTheDocument();
     expect(screen.queryByText('Macro tracking, simplified')).not.toBeInTheDocument();
     expect(screen.queryByText('Why fitmacros')).not.toBeInTheDocument();
     expect(screen.queryByText('See pricing')).not.toBeInTheDocument();

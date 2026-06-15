@@ -1033,36 +1033,41 @@ input[type='number']::-webkit-inner-spin-button {
 
 /* Shared public auth shell primitive */
 .fm-public-auth-shell {
-  min-height: calc(100vh - 230px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(42px, 7vw, 84px) 0 clamp(64px, 9vw, 104px);
+  min-height: calc(100svh - var(--header-offset-height));
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  padding: clamp(64px, 11svh, 128px) 0 clamp(54px, 8vw, 90px);
   box-sizing: border-box;
 }
 
+@supports not (height: 1svh) {
+  .fm-public-auth-shell {
+    min-height: calc(100vh - var(--header-offset-height));
+    padding-top: clamp(64px, 11vh, 128px);
+  }
+}
+
 .fm-public-auth-shell__card {
-  width: min(100%, 430px);
+  width: min(100%, 560px);
   display: grid;
-  gap: 22px;
-  padding: clamp(28px, 4vw, 38px);
-  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
-  border-radius: 24px;
-  background: color-mix(in srgb, var(--main-background) 94%, transparent);
-  box-shadow: 0 22px 70px color-mix(in srgb, #000 18%, transparent);
+  gap: var(--section-gap);
+  padding: var(--card-padding-lg);
+  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
+  border-radius: var(--radius-app-card);
+  background: var(--main-background);
+  box-shadow: var(--shadow-sm);
   box-sizing: border-box;
 }
 
 @media (max-width: 560px) {
   .fm-public-auth-shell {
-    align-items: flex-start;
-    min-height: calc(100vh - 184px);
-    padding: 28px 0 56px;
+    padding: clamp(34px, 9svh, 58px) 0 48px;
   }
 
   .fm-public-auth-shell__card {
     gap: 20px;
-    border-radius: 20px;
+    padding: var(--card-padding);
   }
 }
 
@@ -1412,6 +1417,27 @@ input[type='number']::-webkit-inner-spin-button {
 .fm-public-header-cta {
   --public-button-min-width: 72px;
   min-width: 72px;
+}
+
+@media (min-width: 901px) {
+  .fm-public-header__inner {
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) auto minmax(150px, 1fr);
+  }
+
+  .fm-public-header__inner > .fm-public-brand {
+    justify-self: start;
+  }
+
+  .fm-public-desktop-nav {
+    justify-self: center;
+    flex: none;
+  }
+
+  .fm-public-header__right {
+    min-width: 72px;
+    justify-self: end;
+  }
 }
 
 .fm-public-menu-button {
@@ -3220,20 +3246,20 @@ input[type='number']::-webkit-inner-spin-button {
 .fm-landing-hero__shade {
   background:
     linear-gradient(90deg,
-      rgba(6, 8, 10, 0.88) 0%,
-      rgba(6, 8, 10, 0.78) 28%,
-      rgba(6, 8, 10, 0.46) 54%,
-      rgba(6, 8, 10, 0.12) 100%);
+      rgba(0, 0, 0, 0.82) 0%,
+      rgba(0, 0, 0, 0.68) 28%,
+      rgba(0, 0, 0, 0.38) 54%,
+      rgba(0, 0, 0, 0.08) 100%);
 }
 
 @media (max-width: 1180px) {
   .fm-landing-hero__shade {
     background:
       linear-gradient(90deg,
-        rgba(6, 8, 10, 0.86) 0%,
-        rgba(6, 8, 10, 0.74) 36%,
-        rgba(6, 8, 10, 0.38) 68%,
-        rgba(6, 8, 10, 0.12) 100%);
+        rgba(0, 0, 0, 0.80) 0%,
+        rgba(0, 0, 0, 0.64) 36%,
+        rgba(0, 0, 0, 0.32) 68%,
+        rgba(0, 0, 0, 0.08) 100%);
   }
 }
 
@@ -3250,13 +3276,13 @@ input[type='number']::-webkit-inner-spin-button {
   .fm-landing-hero__shade {
     background:
       linear-gradient(90deg,
-        rgba(6, 8, 10, 0.76) 0%,
-        rgba(6, 8, 10, 0.58) 48%,
-        rgba(6, 8, 10, 0.24) 100%),
+        rgba(0, 0, 0, 0.68) 0%,
+        rgba(0, 0, 0, 0.48) 48%,
+        rgba(0, 0, 0, 0.18) 100%),
       linear-gradient(180deg,
-        rgba(6, 8, 10, 0.30) 0%,
-        rgba(6, 8, 10, 0.08) 46%,
-        rgba(6, 8, 10, 0.18) 100%);
+        rgba(0, 0, 0, 0.22) 0%,
+        rgba(0, 0, 0, 0.04) 46%,
+        rgba(0, 0, 0, 0.16) 100%);
   }
 
   .fm-landing-hero__copy {
@@ -3309,36 +3335,32 @@ input[type='number']::-webkit-inner-spin-button {
 .fm-landing-band--premium {
   --landing-premium-bg-image: url('/brand/fitmacros-landing-premium-bg-desktop.webp');
 
+  padding: clamp(48px, 5.8vw, 78px) 0;
   border-bottom: 1px solid var(--landing-seam-border);
-  background-color: #050706;
+  background-color: #050505;
   background-image:
     linear-gradient(90deg,
-      rgba(5, 7, 6, 0.04) 0%,
-      rgba(5, 7, 6, 0.18) 36%,
-      rgba(5, 7, 6, 0.72) 62%,
-      rgba(5, 7, 6, 0.96) 100%),
+      rgba(0, 0, 0, 0.02) 0%,
+      rgba(0, 0, 0, 0.12) 38%,
+      rgba(0, 0, 0, 0.68) 64%,
+      rgba(0, 0, 0, 0.96) 100%),
     linear-gradient(180deg,
-      rgba(5, 7, 6, 0.28) 0%,
-      rgba(5, 7, 6, 0.04) 44%,
-      rgba(5, 7, 6, 0.34) 100%),
+      rgba(0, 0, 0, 0.18) 0%,
+      rgba(0, 0, 0, 0.02) 46%,
+      rgba(0, 0, 0, 0.22) 100%),
     var(--landing-premium-bg-image);
   background-position: center, center, left center;
   background-repeat: no-repeat;
-  background-size: cover, cover, auto 124%;
+  background-size: cover, cover, auto 104%;
 }
 
 .fm-landing-band--premium::before {
-  background:
-    radial-gradient(circle at 34% 50%, color-mix(in srgb, var(--accent) 8%, transparent) 0%, transparent 28%),
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.025) 0%,
-      transparent 22%,
-      transparent 78%,
-      rgba(0, 0, 0, 0.26) 100%);
+  content: none;
 }
 
 .fm-landing-premium {
-  min-height: clamp(220px, 20vw, 300px);
+  min-height: clamp(260px, 22vw, 340px);
+  align-content: center;
 }
 
 .fm-landing-final {
@@ -3350,12 +3372,12 @@ input[type='number']::-webkit-inner-spin-button {
   .fm-landing-band--premium {
     --landing-premium-bg-image: url('/brand/fitmacros-landing-premium-bg-tablet.webp');
 
-    background-size: cover, cover, auto 116%;
+    background-size: cover, cover, auto 102%;
     background-position: center, center, left center;
   }
 
   .fm-landing-premium {
-    min-height: 252px;
+    min-height: 246px;
   }
 }
 
@@ -3363,28 +3385,30 @@ input[type='number']::-webkit-inner-spin-button {
   .fm-landing-band--premium {
     --landing-premium-bg-image: url('/brand/fitmacros-landing-premium-bg-mobile.webp');
 
-    padding: 36px 0;
+    padding: 34px 0;
     background-image:
       linear-gradient(90deg,
-        rgba(5, 7, 6, 0.56) 0%,
-        rgba(5, 7, 6, 0.72) 52%,
-        rgba(5, 7, 6, 0.92) 100%),
+        rgba(0, 0, 0, 0.42) 0%,
+        rgba(0, 0, 0, 0.62) 54%,
+        rgba(0, 0, 0, 0.90) 100%),
       linear-gradient(180deg,
-        rgba(5, 7, 6, 0.36) 0%,
-        rgba(5, 7, 6, 0.10) 46%,
-        rgba(5, 7, 6, 0.42) 100%),
+        rgba(0, 0, 0, 0.24) 0%,
+        rgba(0, 0, 0, 0.04) 46%,
+        rgba(0, 0, 0, 0.28) 100%),
       var(--landing-premium-bg-image);
     background-position: center, center, left center;
-    background-size: cover, cover, auto 112%;
+    background-size: cover, cover, auto 104%;
   }
 
   .fm-landing-premium {
-    min-height: 228px;
+    min-height: 214px;
+    align-content: center;
+    row-gap: 18px;
   }
 }
 
 @media (max-width: 420px) {
   .fm-landing-band--premium {
-    background-size: cover, cover, auto 108%;
+    background-size: cover, cover, auto 102%;
   }
 }

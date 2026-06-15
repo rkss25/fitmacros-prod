@@ -5,7 +5,7 @@ const sections = [
     title: 'Information we collect',
     body: 'fitmacros collects information that is necessary to provide, maintain, and improve the service. The types of information collected depend on how you interact with the product and whether you create an account.',
     bullets: [
-      'Account information: When you sign in using an authentication provider such as Google, Facebook, or email magic link, fitmacros receives the account identifiers and contact details required to create and maintain your fitmacros account.',
+      'Account information: When you sign in using Google authentication, fitmacros receives your name, email address, and profile identifier from your Google account. This information is used to create and maintain your fitmacros account.',
       'Product data: Information you enter while using fitmacros, including nutrition targets, daily meal logs, food entries, saved meal templates, custom foods, profile settings, onboarding preferences, and any other data generated through normal product use.',
       'Usage and interaction data: Information about how you interact with the service, such as pages visited, features used, session duration, navigation patterns, and general product interaction metrics — collected only when analytics consent is granted.',
       'Device and technical data: Browser type, operating system, screen resolution, language preference, and similar technical information that helps ensure the product renders and functions correctly across different environments.',
@@ -41,7 +41,7 @@ const sections = [
     title: 'Data sharing and third-party services',
     body: 'fitmacros does not sell your personal data to third parties. fitmacros does not share your data with advertisers or data brokers. However, fitmacros relies on certain third-party service providers to operate the service, and limited data may be shared with these providers as necessary:',
     bullets: [
-      'Authentication providers: Google, Facebook, and Firebase email-link authentication process your sign-in credentials to verify your identity and grant access to your account.',
+      'Authentication providers: Google Sign-In processes your authentication credentials to verify your identity and grant access to your account.',
       'Hosting and infrastructure: Cloud hosting providers store and process your data as part of delivering the service. These providers are selected for their security practices and compliance standards.',
       'Payment processors: If you subscribe to a premium plan, your payment information is processed by authorized third-party payment processors. fitmacros does not store complete payment card details.',
       'Analytics services: If you have opted in to analytics, aggregated usage data may be processed by analytics service providers to help fitmacros understand product usage patterns.',

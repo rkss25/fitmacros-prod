@@ -76,18 +76,6 @@ export function useLogoutAction() {
   return useAuthStore((state) => state.logout);
 }
 
-export function useLoginWithFacebookAction() {
-  return useAuthStore((state) => state.loginWithFacebook);
-}
-
-export function useSendEmailLoginLinkAction() {
-  return useAuthStore((state) => state.sendEmailLoginLink);
-}
-
-export function useCompleteEmailLoginLinkAction() {
-  return useAuthStore((state) => state.completeEmailLoginLink);
-}
-
 export function useClearAuthErrorAction() {
   return useAuthStore((state) => state.clearAuthError);
 }

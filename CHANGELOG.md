@@ -1,10 +1,14 @@
-# 2026-06-15 — Facebook and Email Magic-Link Sign-In
+## PUBLIC-31 — Landing Premium correction and sign-in shell polish
 
-- Added Firebase Facebook provider support through the existing auth store/provider flow, keeping onboarding routing, profile bootstrap, and authenticated shell logic unchanged.
-- Added Firebase email magic-link sign-in for standard email addresses, including same-device automatic completion and cross-device email confirmation fallback.
-- Updated the minimal sign-in page to show Google, Facebook, and email options without reintroducing marketing blocks or a split-panel layout.
-- Updated auth tests, public auth/provider wording, Privacy copy, and `docs/firebase/auth-provider-setup.md` with the actual implementation and setup flow.
-- Validation: `npm install --no-audit --no-fund`, `npm run lint`, `npm run build`, targeted LoginScreen/auth/App auth transition tests passed. Full `npm run test` was attempted separately and remains subject to existing suite/runtime constraints if it times out.
+- Rebuilt the active Premium background viewport assets from the approved Premium master image with gentler crops so the desktop asset no longer uses the overly wide crop that removed too much top/bottom context.
+- Removed the green/accent radial ambient layer from the Premium band and switched the landing hero/Premium readability overlays to neutral black gradients so the approved images are not visually tinted on smaller viewports.
+- Increased Premium desktop breathing room and tightened the mobile/tablet Premium grid alignment so the headline/subtext and `View Plans` button stay proportionate instead of separating awkwardly.
+- Updated the shared public secondary button variant to use medium font weight so secondary CTAs read lighter than primary actions.
+- Corrected the public login route presentation without changing auth logic: the login route no longer renders the full public footer, the inner duplicate fitmacros logo was removed, the heading now uses `Sign in to continue`, and the auth card uses the shared public card edge/radius treatment.
+- Extracted the Contact/Feedback social block into `PublicConnectSection` and reused it on Login so the `Connect with us` area is shared instead of duplicated.
+- Fixed public desktop nav centering when the `/login` route hides the header Sign In CTA by using a shared three-column public header layout at desktop widths.
+- Intentionally did not include the Facebook or magic-link auth-provider implementation in this correction pass; those remain a later auth-provider phase after the public UI corrections are approved.
+- Intentionally did not touch authenticated screens/pages, authenticated top nav, authenticated stores, More menu, onboarding, billing, Firebase, simulator/engine, ads/analytics, PWA/service-worker logic, or Workflow art.
 
 ## PUBLIC-30 — Minimal sign-in correction
 

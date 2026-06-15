@@ -188,6 +188,7 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
     ? { label: 'Open app', href: '/today', onClick: handleAppLink }
     : { label: 'Sign In', href: '/login', onClick: (event) => handleLink(event, '/login') };
   const showHeaderCta = isAuthenticated || currentPath !== '/login';
+  const showFooter = currentPath !== '/login';
 
   return (
     <div className="fm-public-chrome">
@@ -262,50 +263,52 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
             </div>
           </main>
 
-          <footer className="fm-public-footer">
-            <div className="fm-public-inner">
-              <div className="fm-public-footer__grid">
-                <div className="fm-public-footer__brand">
-                  <FitmacrosBrand as="a" href="/" className="fm-public-brand" onClick={(event) => handleLink(event, '/')} size="md" />
-                  <p className="fm-public-footer__body">Track meals, trends, and repeatable habits.</p>
-                </div>
+          {showFooter ? (
+            <footer className="fm-public-footer">
+              <div className="fm-public-inner">
+                <div className="fm-public-footer__grid">
+                  <div className="fm-public-footer__brand">
+                    <FitmacrosBrand as="a" href="/" className="fm-public-brand" onClick={(event) => handleLink(event, '/')} size="md" />
+                    <p className="fm-public-footer__body">Track meals, trends, and repeatable habits.</p>
+                  </div>
 
-                <div className="fm-public-footer__mobile-divider" />
+                  <div className="fm-public-footer__mobile-divider" />
 
-                <div className="fm-public-footer__columns">
-                  {footerColumns.map((column) => (
-                    <div key={column.heading} className="fm-public-footer__column">
-                      <div className="fm-public-footer__heading">{column.heading}</div>
-                      <div className="fm-public-footer__links">
-                        {column.links.map((link) => (
-                          <a
-                            key={link.href}
-                            href={link.href}
-                            className="fm-public-footer__link"
-                            onClick={(event) => handleLink(event, link.href)}
-                          >
-                            {link.label}
-                          </a>
-                        ))}
+                  <div className="fm-public-footer__columns">
+                    {footerColumns.map((column) => (
+                      <div key={column.heading} className="fm-public-footer__column">
+                        <div className="fm-public-footer__heading">{column.heading}</div>
+                        <div className="fm-public-footer__links">
+                          {column.links.map((link) => (
+                            <a
+                              key={link.href}
+                              href={link.href}
+                              className="fm-public-footer__link"
+                              onClick={(event) => handleLink(event, link.href)}
+                            >
+                              {link.label}
+                            </a>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
+                </div>
+
+                <div className="fm-public-footer__mobile-copy">
+                  <span className="fm-public-footer__meta">© {currentYear} fitmacros</span>
+                  <PublicSocialLinks className="fm-public-socials fm-public-socials--mobile" />
                 </div>
               </div>
 
-              <div className="fm-public-footer__mobile-copy">
-                <span className="fm-public-footer__meta">© {currentYear} fitmacros</span>
-                <PublicSocialLinks className="fm-public-socials fm-public-socials--mobile" />
+              <div className="fm-public-footer__bottom">
+                <div className="fm-public-inner fm-public-footer__bottom-inner">
+                  <span className="fm-public-footer__meta">© {currentYear} fitmacros</span>
+                  <PublicSocialLinks className="fm-public-socials" />
+                </div>
               </div>
-            </div>
-
-            <div className="fm-public-footer__bottom">
-              <div className="fm-public-inner fm-public-footer__bottom-inner">
-                <span className="fm-public-footer__meta">© {currentYear} fitmacros</span>
-                <PublicSocialLinks className="fm-public-socials" />
-              </div>
-            </div>
-          </footer>
+            </footer>
+          ) : null}
         </div>
       </div>
     </div>

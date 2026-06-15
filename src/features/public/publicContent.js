@@ -33,7 +33,7 @@ export const faqItems = [
   {
     question: 'How do I sign in?',
     answer:
-      'fitmacros supports Google, Facebook, and email magic-link sign-in. That keeps account access flexible while helping your history, templates, and targets stay tied to one authenticated account.',
+      'At launch, fitmacros uses Google sign-in. That keeps account access straightforward and helps your history, templates, and targets stay tied to one authenticated account.',
   },
   {
     question: 'Who is fitmacros best for?',

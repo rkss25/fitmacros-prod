@@ -568,3 +568,22 @@ public/brand/fitmacros-landing-workflow.webp
 ```
 
 Older notes above are historical implementation notes and should not be treated as the current asset inventory when auditing the repo.
+
+
+## 2026-06-15 Public landing Premium and login correction
+
+The active Premium landing background is based on the approved phone/mockup master image. The desktop asset should not be an extremely wide crop because that removes too much vertical context and makes the Premium band look cramped. Keep the active Premium assets as viewport-specific WebP files derived from the approved master image:
+
+```text
+public/brand/fitmacros-landing-premium-bg-desktop.webp
+public/brand/fitmacros-landing-premium-bg-tablet.webp
+public/brand/fitmacros-landing-premium-bg-mobile.webp
+```
+
+Do not add green, blue, or accent-colored ambient overlays over the approved landing images. Readability overlays may be used, but they should stay neutral black and should not visually recolor the photography/mockup assets.
+
+The public secondary button should remain visually secondary. It uses the shared `publicSecondary` variant, but its font weight should stay lighter than the primary CTA so secondary actions such as `Explore Features` and `View Plans` do not visually overpower primary actions.
+
+The public login route is a public/auth UI surface, not a full marketing page. It should not render the public footer, should not duplicate the top-nav fitmacros brand inside the form, and should reuse shared public form/card edges and shared public social-connect UI.
+
+Facebook and magic-link authentication are intentionally deferred until after this public UI correction pass is approved. Do not mix auth-provider implementation with this landing/login visual correction branch.

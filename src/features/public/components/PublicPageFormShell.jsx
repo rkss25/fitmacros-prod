@@ -1,4 +1,4 @@
-import PublicSocialLinks from './PublicSocialLinks';
+import PublicConnectSection from './PublicConnectSection';
 import styles from './PublicPageFormShell.module.css';
 
 const SPACING_CLASS_NAMES = {
@@ -64,12 +64,7 @@ export default function PublicPageFormShell({
 
           {children}
 
-          {showSocials ? (
-            <div className={styles.socialSection} aria-label="fitmacros social channels">
-              <span className={styles.socialTitle}>Connect with us</span>
-              <PublicSocialLinks className={styles.socialList} linkClassName={styles.socialIconLink} />
-            </div>
-          ) : null}
+          {showSocials ? <PublicConnectSection /> : null}
         </div>
       </div>
     </section>
