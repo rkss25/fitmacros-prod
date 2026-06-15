@@ -1,3 +1,12 @@
+## PUBLIC-37 — Restored hero asset cleanup and staging 403 investigation
+
+- Used the restored approved Hero WebP assets as the source of truth, then cleaned only the active Hero files in `public/brand/` instead of introducing regenerated mockups or swapping in a dulled app screenshot.
+- Neutralized the residual blue/green floor glow below the Hero phone across the desktop, tablet, and mobile Hero images while keeping the screen content crisp and preserving the brighter in-app text/colors.
+- Applied a subtle edge-only sharpening/bezel-darkening pass to the Hero phone so the device reads a little crisper and darker at the frame without broadly dulling the app screenshot itself.
+- Removed stray test overlay images from the repo root: `test_desktop_overlay.webp`, `test_tablet_overlay.webp`, and `test_mobile_overlay.webp`.
+- Investigated the reported mobile `403: Forbidden` issue on `staging.fitmacros.app`: the symptom occurs before the app loads and matches a hosting/platform-level denial page rather than an app-route/runtime error. The repo still uses the expected SPA rewrite in `vercel.json`, so this needs verification in the deployment platform settings/logs (for example deployment protection, firewall/WAF, custom-domain assignment, or preview-domain access rules) rather than a code-path fix inside the app.
+- Did not change authenticated screens, onboarding, billing, Firebase logic, simulator/engine logic, ads/analytics, or add new auth-provider implementation in this pass.
+
 ## PUBLIC-36 — Landing image neutralization and CTA sizing correction
 
 - Cleaned the active Hero WebP assets directly to reduce the green/blue floor glow beneath the phone and align the Hero image treatment with the neutralized Premium background assets.
