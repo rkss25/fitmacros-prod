@@ -5,6 +5,7 @@ import { analyticsEvents } from '../../lib/observability/eventCatalog';
 import { getGrowthPageContent } from './publicContentRuntime';
 import PublicPageShell from './components/layout/PublicPageShell';
 import Button from '../../components/ui/Button';
+import { navigatePublicPath } from './publicNavigation';
 
 const landingIcons = {
   log: appIcons.actions.quickAdd,
@@ -16,17 +17,12 @@ const landingIcons = {
   adjust: appIcons.quickLog.templates,
 };
 
-export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFeatures = null }) {
+export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFeatures = null, onNavigateToPricing = null }) {
   const content = getGrowthPageContent('home');
 
   useEffect(() => {
     trackEvent(analyticsEvents.landingViewed, { pathname: '/' });
   }, []);
-
-  function go(path, handler) {
-    if (typeof handler === 'function') handler(path);
-    else if (typeof window !== 'undefined') window.location.assign(path);
-  }
 
   if (!content) return null;
 
@@ -54,10 +50,10 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
             <h1 id="landing-hero-title" className="fm-landing-hero__title">{content.heroHeadline}</h1>
             <p className="fm-landing-hero__subtitle">{content.heroSub}</p>
             <div className="fm-landing-hero__ctas">
-              <Button variant="publicPrimary" className="fm-landing-cta" onClick={() => go('/login', onNavigateToLogin)}>
+              <Button variant="publicPrimary" className="fm-landing-cta" onClick={() => navigatePublicPath('/login', onNavigateToLogin)}>
                 {content.heroCtas?.[0]?.label || 'Start Tracking'}
               </Button>
-              <Button variant="publicSecondary" className="fm-landing-cta" onClick={() => go('/features', onNavigateToFeatures)}>
+              <Button variant="publicSecondary" className="fm-landing-cta" onClick={() => navigatePublicPath('/features', onNavigateToFeatures)}>
                 {content.heroCtas?.[1]?.label || 'Explore Features'}
               </Button>
             </div>
@@ -118,7 +114,7 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
               <h2 id="landing-premium-title" className="fm-landing-premium__title">{content.premium.title}</h2>
               <p>{content.premium.body}</p>
             </div>
-            <Button variant="publicSecondary" className="fm-landing-section-action" onClick={() => go('/pricing')}>{content.premium.cta}</Button>
+            <Button variant="publicSecondary" className="fm-landing-section-action" onClick={() => navigatePublicPath('/pricing', onNavigateToPricing)}>{content.premium.cta}</Button>
           </div>
         </PublicPageShell>
       </section>
@@ -130,7 +126,7 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
               <h2 id="landing-final-title">{content.finalCta.title}</h2>
               <p>{content.finalCta.body}</p>
             </div>
-            <Button variant="publicPrimary" className="fm-landing-section-action" onClick={() => go('/login', onNavigateToLogin)}>{content.finalCta.cta}</Button>
+            <Button variant="publicPrimary" className="fm-landing-section-action" onClick={() => navigatePublicPath('/login', onNavigateToLogin)}>{content.finalCta.cta}</Button>
           </div>
         </PublicPageShell>
       </section>

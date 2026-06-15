@@ -1,3 +1,56 @@
+# 2026-06-15 — Facebook and Email Magic-Link Sign-In
+
+- Added Firebase Facebook provider support through the existing auth store/provider flow, keeping onboarding routing, profile bootstrap, and authenticated shell logic unchanged.
+- Added Firebase email magic-link sign-in for standard email addresses, including same-device automatic completion and cross-device email confirmation fallback.
+- Updated the minimal sign-in page to show Google, Facebook, and email options without reintroducing marketing blocks or a split-panel layout.
+- Updated auth tests, public auth/provider wording, Privacy copy, and `docs/firebase/auth-provider-setup.md` with the actual implementation and setup flow.
+- Validation: `npm install --no-audit --no-fund`, `npm run lint`, `npm run build`, targeted LoginScreen/auth/App auth transition tests passed. Full `npm run test` was attempted separately and remains subject to existing suite/runtime constraints if it times out.
+
+## PUBLIC-30 — Minimal sign-in correction
+
+- Reworked the sign-in page again after visual review to remove the extra product/reassurance treatment and keep the interface as a simple centered login card.
+- Kept one clear Google sign-in CTA, the fitmacros brand mark, concise page copy, blocked-browser/auth-error messaging, and Terms/Privacy links.
+- Simplified the shared public auth shell card to a narrower, calmer public/auth primitive with no decorative overlay or split-panel treatment.
+- Kept auth behavior unchanged: `onLogin`, `loading`, `authError`, blocked-browser guidance, disabled state, and public legal-link navigation are preserved.
+- Updated the LoginScreen test expectations to reflect the intentionally minimal sign-in page.
+- Documented the actual active public asset inventory in `docs/dev-rule/paddle-sandbox-billing.md` so older Contact/Feedback hero notes are clearly historical and not treated as current source of truth.
+- Validation: `npm install --no-audit --no-fund` passed; `npm run build` passed; targeted `LoginScreen` and `Button` tests passed with a single-fork Vitest run; targeted ESLint on touched JS files passed while CSS files were ignored by ESLint config; `npm run lint` and full `npm run test` were attempted and timed out in the sandbox.
+- Intentionally did not touch authenticated screens/pages, authenticated top nav, authenticated stores, More menu, onboarding, billing, Firebase, simulator/engine, ads/analytics, PWA/service-worker logic, landing Workflow art, or landing business logic.
+
+## PUBLIC-29 — Landing audit cleanup and sign-in page revamp
+
+- Verified the current landing implementation against the actual code before changing public/auth UI: hero copy, Premium copy, viewport-specific hero/Premium WebP assets, shared `publicSecondary` Premium CTA, shared SPA-style public CTA navigation, and 1px landing section seams are present.
+- Confirmed the 3-feature row, Workflow section, and `public/brand/fitmacros-landing-workflow.webp` were intentionally left unchanged.
+- Simplified the sign-in page into a calm public/auth entry panel with shorter copy, one clear Google sign-in CTA, compact legal text, and no feature-list/testimonial/pricing detours.
+- Kept auth behavior unchanged: `onLogin`, `loading`, `authError`, blocked-browser guidance, Google button disabled state, and public Terms/Privacy navigation are preserved.
+- Moved the Google sign-in CTA onto the shared `Button` primitive using the public button system so the sign-in action shares public interaction behavior instead of maintaining a separate custom button state.
+- Updated the shared public auth shell styling to align the login panel with the current dark public/landing visual language while keeping the primitive scoped to public auth layout.
+- Removed unused public brand assets after audit: `fitmacros-contact-hero.webp`, `fitmacros-feedback-hero.webp`, `fitmacros-mark-monochrome.svg`, `fitmacros-landing-hero.webp`, and `fitmacros-landing-premium-bg.webp`.
+- Documentation correction: the active landing implementation now uses only viewport-specific hero/Premium assets: `fitmacros-landing-hero-desktop/tablet/mobile.webp` and `fitmacros-landing-premium-bg-desktop/tablet/mobile.webp`. The older single fallback files were removed because current code does not reference them.
+- Intentionally did not touch authenticated screens/pages, authenticated top nav, authenticated stores, More menu, onboarding, billing, Firebase, simulator/engine, ads/analytics, PWA/service-worker logic, or Workflow art.
+- Validation: `npm install` passed with the existing 6 high-severity advisories; `npm run lint` passed; `npm run build` passed; targeted `Button` and `LoginScreen` tests passed; targeted `publicContentRuntime.test.js` was re-run and still has the pre-existing footer legal-link count mismatch; full `npm run test` was attempted and timed out in the sandbox.
+
+## PUBLIC-28 — Shared public CTA navigation and landing divider audit
+
+- Audited landing-page section divider declarations and found no landing-section border widths above `1px` in the landing CSS region.
+- Added a shared public navigation helper for internal public-route CTAs so public buttons use SPA navigation instead of `window.location.assign` reloads.
+- Routed the landing Premium `View Plans` CTA through the same public navigation path used by the public nav, Features, Pricing, and other internal public CTAs.
+- Updated Landing, Features, Pricing, and About public CTA handlers to use the shared helper and preserve modifier-key/native link behavior where applicable.
+- Validation: `npm install` passed with the existing 6 high-severity advisories; `npm run lint` passed; `npm run build` passed; targeted `Button`, `LoginScreen`, and `useRouteResolution` tests passed; `publicContentRuntime.test.js` still has the pre-existing footer legal-link count mismatch; full `npm run test` was attempted and timed out in the sandbox.
+- Did not touch authenticated pages, authenticated nav, stores, More menu, onboarding, billing, Firebase, simulator/engine, ads/analytics, PWA/service-worker logic, Workflow image, or Premium background assets.
+
+## PUBLIC-27 — Landing copy, Premium mockup background, and divider polish
+
+- Updated landing hero copy to `Track. / Reflect. / Stay consistent.` with the shorter calorie-and-macro clarity subtext.
+- Kept the 3-feature row and Workflow section unchanged.
+- Replaced the Premium food-photo background assets with optimized WebP crops from the approved Premium phone/mockup master image.
+- Updated Premium copy to `See the full picture.` with `Auto-logging. Full history. Smarter simulations.` while keeping the shared `publicSecondary` View Plans button.
+- Updated the final CTA copy to focus on building better nutrition habits with a calmer workflow.
+- Added explicit Premium/final divider polish so section seams remain 1px and the Premium-to-final separator is visible.
+- Responsive strategy: desktop uses `fitmacros-landing-premium-bg-desktop.webp`, tablet uses `fitmacros-landing-premium-bg-tablet.webp`, and mobile uses `fitmacros-landing-premium-bg-mobile.webp`; CSS keeps the mockup anchored left with darker right-side copy space.
+- Validation: `npm install` passed with the existing 6 high-severity advisories; `npm run lint` passed; `npm run build` passed; targeted `Button` and `LoginScreen` tests passed; `publicContentRuntime.test.js` still has the pre-existing footer legal-link count mismatch; full `npm run test` was attempted and timed out in the sandbox.
+- Intentionally did not touch the 3-feature row, Workflow image, authenticated areas, onboarding, billing, Firebase, simulator/engine, ads/analytics, or PWA/service-worker logic.
+
 ## PUBLIC-26 — Hero master-crop asset application
 
 - Replaced the hero desktop, tablet, mobile, and fallback background assets with crops from the same approved master image.

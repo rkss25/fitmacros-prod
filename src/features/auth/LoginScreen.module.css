@@ -1,3 +1,8 @@
+.header {
+  display: flex;
+  justify-content: center;
+}
+
 .brand {
   --fitmacros-brand-font-size: var(--type-size-body);
   --fitmacros-brand-font-weight: 700;
@@ -5,126 +10,136 @@
   --fitmacros-brand-color: var(--text);
 }
 
-.headingStack {
+.copy {
   display: grid;
   gap: 8px;
+  text-align: center;
 }
 
 .title {
   margin: 0;
-  font-size: clamp(28px, 3vw, 40px);
-  line-height: 1.05;
-  letter-spacing: -0.04em;
   color: var(--type-color-page-title);
+  font-size: clamp(30px, 5vw, 40px);
   font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
 }
 
 .description {
   margin: 0;
-  font-size: var(--type-size-body);
-  line-height: 1.75;
   color: var(--type-color-page-description);
+  font-size: var(--type-size-body);
+  line-height: 1.55;
 }
 
 .notice {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
   align-items: start;
+  gap: 10px;
   padding: 12px 14px;
-  border-radius: 10px;
   border: 1px solid var(--border);
-  background: var(--subtle-darker-background);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--main-background) 88%, transparent);
 }
 
 .noticeWarn {
   border-color: color-mix(in srgb, var(--warning, #f59e0b) 32%, var(--divider));
-  background: color-mix(in srgb, var(--warning, #f59e0b) 8%, var(--subtle-darker-background));
+  background: color-mix(in srgb, var(--warning, #f59e0b) 8%, var(--main-background));
 }
 
 .noticeIcon {
-  color: var(--warning, #f59e0b);
-  margin-top: 1px;
   display: block;
+  margin-top: 1px;
+  color: var(--warning, #f59e0b);
 }
 
 .noticeText {
+  color: var(--text);
   font-size: var(--type-size-label);
-  line-height: 1.6;
-  color: var(--text);
+  line-height: 1.55;
 }
 
-.loginButton {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.actions {
+  display: grid;
   gap: 10px;
-  padding: 13px 20px;
-  border-radius: 10px;
-  border: 1px solid var(--border-strong);
-  background: var(--main-background);
-  color: var(--text);
-  font-size: var(--type-size-body);
-  font-weight: 600;
-  font-family: inherit;
-  box-sizing: border-box;
-  cursor: pointer;
 }
 
-.loginButtonBlocked {
-  opacity: 0.6;
+.providerButton {
+  --button-height-large: 52px;
+  --button-padding-x-large: 18px;
+  --public-button-min-width: 0;
+}
+
+.providerIcon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.emailForm {
+  display: grid;
+  gap: 10px;
+}
+
+.emailLabel {
+  color: var(--text-muted);
+  font-size: var(--type-size-label);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.emailInput {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 15px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--main-background) 92%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: max(16px, var(--type-size-body));
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.emailInput::placeholder {
+  color: color-mix(in srgb, var(--text-muted) 70%, transparent);
+}
+
+.emailInput:focus {
+  border-color: color-mix(in srgb, var(--accent) 72%, var(--border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.textButton {
+  justify-self: center;
+  padding: 4px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--type-size-meta);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.textButton:disabled {
   cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .legal {
-  margin: 0;
+  max-width: 340px;
+  margin: 0 auto;
+  color: var(--text-muted);
   font-size: var(--type-size-meta);
   line-height: 1.6;
-  color: var(--text-muted);
+  text-align: center;
 }
 
 .link {
   color: var(--text-muted);
   text-decoration: underline;
   text-underline-offset: 2px;
-}
-
-.divider {
-  height: 1px;
-  background: var(--border);
-}
-
-.featureList {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 10px;
-}
-
-.featureItem {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: var(--type-size-compact);
-  line-height: 1.6;
-  color: var(--type-color-card-body);
-}
-
-.featureCheck {
-  color: var(--success);
-  font-weight: 700;
-  margin-top: 1px;
-}
-
-.actionsRow {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.googleIcon {
-  display: block;
-  flex-shrink: 0;
 }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 // Mock recharts to avoid SVG rendering issues in jsdom
 vi.mock('recharts', () => ({
@@ -17,12 +17,21 @@ vi.mock('../../lib/firebase/googleAuthFlow', () => ({
   shouldBlockGoogleAuthInCurrentBrowser: vi.fn(() => false),
 }));
 
+vi.mock('../../lib/firebase/auth', () => ({
+  getPendingEmailSignInAddress: vi.fn(() => ''),
+  isEmailSignInLinkInCurrentUrl: vi.fn(() => false),
+}));
+
 const { default: LoginScreen } = await import('./LoginScreen');
 
 describe('LoginScreen', () => {
   const defaultProps = {
     loading: false,
-    onLogin: vi.fn(),
+    loadingProvider: '',
+    onGoogleLogin: vi.fn(),
+    onFacebookLogin: vi.fn(),
+    onSendEmailLoginLink: vi.fn(() => Promise.resolve({ email: 'test@example.com' })),
+    onCompleteEmailLoginLink: vi.fn(() => Promise.resolve({ user: { uid: 'user-1' } })),
     onNavigate: vi.fn(),
     authError: '',
   };
@@ -31,31 +40,48 @@ describe('LoginScreen', () => {
     vi.clearAllMocks();
   });
 
-  it('renders the sign-in heading and Google button', () => {
+  it('renders the simplified sign-in heading and provider buttons', () => {
     render(React.createElement(LoginScreen, defaultProps));
 
-    expect(screen.getByText('Welcome back')).toBeInTheDocument();
+    expect(screen.getByText('Welcome back.')).toBeInTheDocument();
     expect(screen.getByText('Continue with Google')).toBeInTheDocument();
+    expect(screen.getByText('Continue with Facebook')).toBeInTheDocument();
+    expect(screen.getByText('Continue with email')).toBeInTheDocument();
   });
 
-  it('calls onLogin when the Google button is clicked', () => {
+  it('calls Google login when the Google button is clicked', () => {
     render(React.createElement(LoginScreen, defaultProps));
 
     fireEvent.click(screen.getByText('Continue with Google'));
-    expect(defaultProps.onLogin).toHaveBeenCalledTimes(1);
+    expect(defaultProps.onGoogleLogin).toHaveBeenCalledTimes(1);
   });
 
-  it('shows loading state when loading is true', () => {
-    render(React.createElement(LoginScreen, { ...defaultProps, loading: true }));
+  it('calls Facebook login when the Facebook button is clicked', () => {
+    render(React.createElement(LoginScreen, defaultProps));
+
+    fireEvent.click(screen.getByText('Continue with Facebook'));
+    expect(defaultProps.onFacebookLogin).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows Google loading state when Google sign-in is active', () => {
+    render(React.createElement(LoginScreen, { ...defaultProps, loading: true, loadingProvider: 'google' }));
 
     expect(screen.getByText('Connecting…')).toBeInTheDocument();
   });
 
-  it('disables button when loading', () => {
-    render(React.createElement(LoginScreen, { ...defaultProps, loading: true }));
+  it('opens email form and sends a magic link', async () => {
+    render(React.createElement(LoginScreen, defaultProps));
 
-    const button = screen.getByText('Connecting…').closest('button');
-    expect(button).toBeDisabled();
+    fireEvent.click(screen.getByText('Continue with email'));
+    fireEvent.change(screen.getByLabelText('Email address'), {
+      target: { value: 'test@example.com' },
+    });
+    fireEvent.click(screen.getByText('Send sign-in link'));
+
+    await waitFor(() => {
+      expect(defaultProps.onSendEmailLoginLink).toHaveBeenCalledWith('test@example.com');
+    });
+    expect(await screen.findByText('Check test@example.com for your secure sign-in link.')).toBeInTheDocument();
   });
 
   it('displays auth error when provided', () => {
@@ -82,23 +108,23 @@ describe('LoginScreen', () => {
   it('renders terms and privacy links', () => {
     render(React.createElement(LoginScreen, defaultProps));
 
-    expect(screen.getByText('Terms of Service')).toBeInTheDocument();
+    expect(screen.getByText('Terms')).toBeInTheDocument();
     expect(screen.getByText('Privacy Policy')).toBeInTheDocument();
   });
 
   it('navigates when terms link is clicked', () => {
     render(React.createElement(LoginScreen, defaultProps));
 
-    fireEvent.click(screen.getByText('Terms of Service'));
+    fireEvent.click(screen.getByText('Terms'));
     expect(defaultProps.onNavigate).toHaveBeenCalledWith('/terms');
   });
 
-  it('renders the value proposition section', () => {
+  it('keeps the sign-in page minimal without marketing content', () => {
     render(React.createElement(LoginScreen, defaultProps));
 
-    expect(screen.getByText('Daily macro tracking with calories, protein, carbs, and fat visible')).toBeInTheDocument();
-    expect(screen.getByText('Projection tools and smarter insights with Premium')).toBeInTheDocument();
-    expect(screen.getByText('Why fitmacros')).toBeInTheDocument();
-    expect(screen.getByText('See pricing')).toBeInTheDocument();
+    expect(screen.getByText('Sign in to continue tracking with fitmacros.')).toBeInTheDocument();
+    expect(screen.queryByText('Macro tracking, simplified')).not.toBeInTheDocument();
+    expect(screen.queryByText('Why fitmacros')).not.toBeInTheDocument();
+    expect(screen.queryByText('See pricing')).not.toBeInTheDocument();
   });
 });

@@ -7,6 +7,7 @@ import PublicPageHeader from './components/layout/PublicPageHeader';
 import PublicSection from './components/layout/PublicSection';
 import PublicSectionIntro from './components/layout/PublicSectionIntro';
 import PublicCtaBand from './components/layout/PublicCtaBand';
+import { navigatePublicPath } from './publicNavigation';
 
 export default function PricingScreen({ onNavigateToLogin = null, onNavigateToFeatures = null }) {
   const content = getGrowthPageContent('pricing');
@@ -14,11 +15,6 @@ export default function PricingScreen({ onNavigateToLogin = null, onNavigateToFe
   useEffect(() => {
     trackEvent(analyticsEvents.pricingViewed, { pathname: '/pricing' });
   }, []);
-
-  function go(path, handler) {
-    if (typeof handler === 'function') handler(path);
-    else if (typeof window !== 'undefined') window.location.assign(path);
-  }
 
   if (!content) return null;
 
@@ -50,9 +46,9 @@ export default function PricingScreen({ onNavigateToLogin = null, onNavigateToFe
         title="Start with the real free product"
         description="Use the core tracker for free, then upgrade only when deeper ranges, automation, and planning tools are worth it for you."
         primaryLabel="Start tracking free"
-        onPrimary={() => go('/login', onNavigateToLogin)}
+        onPrimary={() => navigatePublicPath('/login', onNavigateToLogin)}
         secondaryLabel="See features"
-        onSecondary={() => go('/features', onNavigateToFeatures)}
+        onSecondary={() => navigatePublicPath('/features', onNavigateToFeatures)}
       />
     </div>
   );

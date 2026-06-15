@@ -1,3 +1,19 @@
+## 2026-06-15 Public support image cleanup note
+
+The earlier Contact/Feedback hero image files documented below were removed from `public/brand` during the public landing/sign-in cleanup because the current source code no longer references them. Treat the historical Contact/Feedback hero notes in this document as prior implementation history, not as current required assets.
+
+Current public brand assets used by the landing page are the viewport-specific landing files only:
+
+```text
+public/brand/fitmacros-landing-hero-desktop.webp
+public/brand/fitmacros-landing-hero-tablet.webp
+public/brand/fitmacros-landing-hero-mobile.webp
+public/brand/fitmacros-landing-premium-bg-desktop.webp
+public/brand/fitmacros-landing-premium-bg-tablet.webp
+public/brand/fitmacros-landing-premium-bg-mobile.webp
+public/brand/fitmacros-landing-workflow.webp
+```
+
 # Paddle Sandbox Billing Implementation Notes
 
 Source of truth: the latest approved repository package in this session. Older billing planning documents are reference/history only and must not override this implementation.
@@ -529,3 +545,26 @@ The premium accent should remain a gold token, but not the harsh neon yellow tha
 The main More menu should preserve its special Profile card and bottom placement for Theme, Accent, and Sign out. Secondary links may be grouped under lightweight category labels, but do not introduce divider lines.
 
 Profile should include a Subscription section immediately after the profile summary card. The section should be collapsed by default, use the same collapsible section language as the rest of Profile, and use the existing Paddle portal session flow for Manage subscription. Free users should see Free plus Go Premium. Premium users should see plan, start date, next billing date, and Manage subscription.
+
+## 2026-06-15 Public asset cleanup correction
+
+The current public implementation no longer uses dedicated Contact/Feedback hero image assets. The following files were removed during the public landing/sign-in cleanup because they were not referenced by the active source code:
+
+```text
+public/brand/fitmacros-contact-hero.webp
+public/brand/fitmacros-feedback-hero.webp
+```
+
+The active landing imagery is limited to the viewport-specific landing hero, Premium, and Workflow assets that are referenced by the current public landing code:
+
+```text
+public/brand/fitmacros-landing-hero-desktop.webp
+public/brand/fitmacros-landing-hero-tablet.webp
+public/brand/fitmacros-landing-hero-mobile.webp
+public/brand/fitmacros-landing-premium-bg-desktop.webp
+public/brand/fitmacros-landing-premium-bg-tablet.webp
+public/brand/fitmacros-landing-premium-bg-mobile.webp
+public/brand/fitmacros-landing-workflow.webp
+```
+
+Older notes above are historical implementation notes and should not be treated as the current asset inventory when auditing the repo.

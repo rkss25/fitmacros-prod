@@ -6,6 +6,7 @@ import PublicPageHeader from './components/layout/PublicPageHeader';
 import PublicSection from './components/layout/PublicSection';
 import PublicSectionIntro from './components/layout/PublicSectionIntro';
 import PublicCtaBand from './components/layout/PublicCtaBand';
+import { navigatePublicPath } from './publicNavigation';
 
 export default function FeaturesScreen({ onNavigateToLogin = null, onNavigateToPricing = null }) {
   const content = getGrowthPageContent('features');
@@ -13,11 +14,6 @@ export default function FeaturesScreen({ onNavigateToLogin = null, onNavigateToP
   useEffect(() => {
     trackEvent(analyticsEvents.publicCtaClicked, { page: 'features', pathname: '/features' });
   }, []);
-
-  function go(path, handler) {
-    if (typeof handler === 'function') handler(path);
-    else if (typeof window !== 'undefined') window.location.assign(path);
-  }
 
   if (!content) return null;
 
@@ -67,9 +63,9 @@ export default function FeaturesScreen({ onNavigateToLogin = null, onNavigateToP
         title="See the workflow in context"
         description="Pricing and features should feel like one system, not disconnected landing fragments. Keep the structure calm and the decisions obvious."
         primaryLabel="Start tracking free"
-        onPrimary={() => go('/login', onNavigateToLogin)}
+        onPrimary={() => navigatePublicPath('/login', onNavigateToLogin)}
         secondaryLabel="See pricing"
-        onSecondary={() => go('/pricing', onNavigateToPricing)}
+        onSecondary={() => navigatePublicPath('/pricing', onNavigateToPricing)}
       />
     </div>
   );

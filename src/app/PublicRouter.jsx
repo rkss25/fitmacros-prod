@@ -17,9 +17,13 @@ export default function PublicRouter({
   activePublicScreen,
   pathname,
   loginBusy,
+  loginBusyProvider,
   authError,
   navigatePublicScreen,
-  onLogin,
+  onGoogleLogin,
+  onFacebookLogin,
+  onSendEmailLoginLink,
+  onCompleteEmailLoginLink,
 }) {
   const boundaryName =
     activePublicScreen === 'terms'    ? 'terms_screen'    :
@@ -53,16 +57,31 @@ export default function PublicRouter({
           loginBusy,
           authError,
           navigatePublicScreen,
-          onLogin,
+          loginBusyProvider,
+          onGoogleLogin,
+          onFacebookLogin,
+          onSendEmailLoginLink,
+          onCompleteEmailLoginLink,
         })}
       </PublicChrome>
     </ScreenCrashBoundary>
   );
 }
 
-function renderPublicContent({ screenKey, loginBusy, authError, navigatePublicScreen, onLogin }) {
+function renderPublicContent({ screenKey, loginBusy, loginBusyProvider, authError, navigatePublicScreen, onGoogleLogin, onFacebookLogin, onSendEmailLoginLink, onCompleteEmailLoginLink }) {
   if (screenKey === 'login') {
-    return <LoginScreen loading={loginBusy} authError={authError} onNavigate={navigatePublicScreen} onLogin={onLogin} />;
+    return (
+      <LoginScreen
+        loading={loginBusy}
+        loadingProvider={loginBusyProvider}
+        authError={authError}
+        onNavigate={navigatePublicScreen}
+        onGoogleLogin={onGoogleLogin}
+        onFacebookLogin={onFacebookLogin}
+        onSendEmailLoginLink={onSendEmailLoginLink}
+        onCompleteEmailLoginLink={onCompleteEmailLoginLink}
+      />
+    );
   }
   if (screenKey === 'terms') return <TermsScreen />;
   if (screenKey === 'privacy') return <PrivacyScreen />;
@@ -102,6 +121,7 @@ function renderPublicContent({ screenKey, loginBusy, authError, navigatePublicSc
     <LandingScreen
       onNavigateToLogin={() => navigatePublicScreen('/login')}
       onNavigateToFeatures={() => navigatePublicScreen('/features')}
+      onNavigateToPricing={() => navigatePublicScreen('/pricing')}
     />
   );
 }

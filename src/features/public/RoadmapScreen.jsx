@@ -12,7 +12,7 @@ const shipped = [
   'History and consistency review',
   'Projection simulator for phase modelling',
   'Smart insights built from your own logging pattern',
-  'Google sign-in and public help surfaces',
+  'Google, Facebook, email sign-in, and public help surfaces',
   'Public article hub with practical macro-tracking guides',
 ];
 const building = [

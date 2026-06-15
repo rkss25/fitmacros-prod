@@ -18,9 +18,12 @@ import {
   useAuthReady,
   useAuthUser,
   useClearAuthLoginHandoffAction,
+  useCompleteEmailLoginLinkAction,
   useInitAuthAction,
+  useLoginWithFacebookAction,
   useLoginWithGoogleAction,
   useLogoutAction,
+  useSendEmailLoginLinkAction,
 } from '../stores/authStore.selectors';
 import {
   useClearProfileAction,
@@ -118,7 +121,7 @@ export default function App() {
   const { available: startupPwaUpdateAvailable, applyUpdate: applyStartupPwaUpdate } = usePwaUpdateAvailable();
   const showFeedbackToast = useShowFeedbackToastAction();
 
-  const [loginBusy, setLoginBusy] = useState(false);
+  const [loginBusyProvider, setLoginBusyProvider] = useState('');
   const [authenticatedShellEntered, setAuthenticatedShellEntered] = useState(false);
   const [startupOfflineRecoveryActive, setStartupOfflineRecoveryActive] = useState(false);
   const startupPwaUpdateAppliedRef = useRef(false);
@@ -134,6 +137,9 @@ export default function App() {
   const clearAuthLoginHandoff = useClearAuthLoginHandoffAction();
   const initAuth = useInitAuthAction();
   const loginWithGoogle = useLoginWithGoogleAction();
+  const loginWithFacebook = useLoginWithFacebookAction();
+  const sendEmailLoginLink = useSendEmailLoginLinkAction();
+  const completeEmailLoginLink = useCompleteEmailLoginLinkAction();
   const logout = useLogoutAction();
   const authError = useAuthError();
 
@@ -425,14 +431,49 @@ export default function App() {
   ]);
 
   // ── Login handler ──
-  async function handleLogin() {
+  async function handleGoogleLogin() {
     try {
-      setLoginBusy(true);
+      setLoginBusyProvider('google');
       await loginWithGoogle();
     } catch (error) {
       reportError(error, { area: 'auth', action: 'login_with_google' });
     } finally {
-      setLoginBusy(false);
+      setLoginBusyProvider('');
+    }
+  }
+
+  async function handleFacebookLogin() {
+    try {
+      setLoginBusyProvider('facebook');
+      await loginWithFacebook();
+    } catch (error) {
+      reportError(error, { area: 'auth', action: 'login_with_facebook' });
+    } finally {
+      setLoginBusyProvider('');
+    }
+  }
+
+  async function handleSendEmailLoginLink(email) {
+    try {
+      setLoginBusyProvider('email');
+      return await sendEmailLoginLink(email);
+    } catch (error) {
+      reportError(error, { area: 'auth', action: 'send_email_login_link' });
+      throw error;
+    } finally {
+      setLoginBusyProvider('');
+    }
+  }
+
+  async function handleCompleteEmailLoginLink(email) {
+    try {
+      setLoginBusyProvider('email');
+      return await completeEmailLoginLink(email);
+    } catch (error) {
+      reportError(error, { area: 'auth', action: 'complete_email_login_link' });
+      throw error;
+    } finally {
+      setLoginBusyProvider('');
     }
   }
 
@@ -493,10 +534,14 @@ export default function App() {
         <PublicRouter
           activePublicScreen={pathnamePublicScreen}
           pathname={pathname}
-          loginBusy={loginBusy}
+          loginBusy={Boolean(loginBusyProvider)}
+          loginBusyProvider={loginBusyProvider}
           authError={authError}
           navigatePublicScreen={navigatePublicScreen}
-          onLogin={handleLogin}
+          onGoogleLogin={handleGoogleLogin}
+          onFacebookLogin={handleFacebookLogin}
+          onSendEmailLoginLink={handleSendEmailLoginLink}
+          onCompleteEmailLoginLink={handleCompleteEmailLoginLink}
         />
         <GlobalFeedbackLayer />
         <ConsentBanner />

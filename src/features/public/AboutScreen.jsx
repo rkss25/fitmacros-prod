@@ -5,6 +5,7 @@ import PublicPageHeader from './components/layout/PublicPageHeader';
 import PublicSection from './components/layout/PublicSection';
 import PublicSectionIntro from './components/layout/PublicSectionIntro';
 import PublicCtaBand from './components/layout/PublicCtaBand';
+import { handlePublicNavigationEvent, navigatePublicPath } from './publicNavigation';
 
 export default function AboutScreen({ onNavigateToLogin = null, onNavigateToRoadmap = null }) {
   useEffect(() => {
@@ -12,20 +13,11 @@ export default function AboutScreen({ onNavigateToLogin = null, onNavigateToRoad
   }, []);
 
   function goToLogin() {
-    if (typeof onNavigateToLogin === 'function') onNavigateToLogin('/login');
-    else if (typeof window !== 'undefined') window.location.assign('/login');
+    navigatePublicPath('/login', onNavigateToLogin);
   }
 
   function goToRoadmap(event) {
-    if (typeof onNavigateToRoadmap === 'function') {
-      event?.preventDefault?.();
-      onNavigateToRoadmap('/roadmap');
-      return;
-    }
-
-    if (typeof window !== 'undefined') {
-      window.location.assign('/roadmap');
-    }
+    handlePublicNavigationEvent(event, '/roadmap', onNavigateToRoadmap);
   }
 
   return (

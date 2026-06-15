@@ -1,9 +1,8 @@
 export const growthPageContent = {
   home: {
     heroTag: 'Calorie & macro tracking',
-    heroHeadline: 'Track your food. Understand your progress. Stay consistent.',
-    heroSub:
-      'Log meals, monitor calories and macros, spot trends, and build repeatable habits.',
+    heroHeadline: 'Track.\nReflect.\nStay consistent.',
+    heroSub: 'Clarity for your calories and macros',
     heroCtas: [
       { label: 'Start Tracking', variant: 'primary' },
       { label: 'Explore Features', variant: 'secondary', href: '/features' },
@@ -60,16 +59,15 @@ export const growthPageContent = {
 
     premium: {
       eyebrow: 'Premium',
-      title: 'Premium insights. Automatic tracking.',
-      body:
-        'Unlock smarter insights and automation to save time and stay consistent.',
+      title: 'See the full picture.',
+      body: 'Auto-logging. Full history. Smarter simulations.',
       items: ['Auto-log templates', 'Projection simulator', 'Advanced insights', 'Ad-free experience'],
       cta: 'View Plans',
     },
 
     finalCta: {
-      title: 'Ready to take control of your nutrition?',
-      body: 'Start tracking meals, trends, and habits with a calmer workflow.',
+      title: 'Start building better nutrition habits.',
+      body: 'Track meals, trends, and habits with a calmer workflow.',
       cta: 'Start Tracking',
     },
 
