@@ -1,12 +1,19 @@
-## PUBLIC-32 — Premium two-column UI and login provider-stack finalization
+## PUBLIC-34 — Login email-field layout and lighter Premium image mask
 
-- Corrected the landing Premium band around the approved image direction: the phone/mockup visual remains anchored on the left while the `Premium` pill, `See the full picture.` headline, subtext, and `View Plans` action now stay grouped on the right.
-- Added the Premium pill to the landing Premium section and moved the `View Plans` button inside the Premium copy block so it sits directly after the subtext instead of drifting across the section on smaller viewports.
-- Reduced the Premium section's dark mask intensity, especially on mobile/tablet, so the approved Premium image reads closer to the original asset while preserving enough right-side contrast for the copy group.
-- Rebalanced the public auth shell into a longer, calmer sign-in surface with more relaxed spacing and a smaller heading so it no longer reads as a compact awkward box.
-- Restored the sign-in provider stack in the UI with Google, Facebook, and email options ready for the next auth-provider phase, while intentionally leaving Facebook and magic-link implementation logic untouched in this UI-only pass.
-- Kept the login footer hidden, kept the inner duplicate fitmacros logo removed, and preserved the shared `Connect with us` section reused from Contact/Feedback.
-- Intentionally did not touch authenticated screens/pages, authenticated top nav, authenticated stores, More menu, onboarding, billing, Firebase provider logic, simulator/engine, ads/analytics, PWA/service-worker logic, or Workflow art.
+- Updated the sign-in provider layout to match the approved direction: Google and Facebook buttons first, a centered `or` divider, then an email field followed by `Continue with email` so the email action has a visible input source.
+- Kept the email action UI-only for this pass: the button passes the trimmed email to the optional handler when provided, but no Firebase magic-link provider logic was added yet.
+- Lightened the Premium section readability mask again so the approved phone/mockup image keeps more of its original floor/detail visibility and aligns more closely with the lighter hero image treatment.
+- Preserved the shared `LandingPill` usage for Hero, Workflow, and Premium; Premium still renders as pill, headline, subtext, then button in one right-side stack.
+- Intentionally did not touch authenticated screens, onboarding routing, Firebase provider logic, billing, simulator/engine, ads/analytics, PWA/service-worker logic, or Workflow art.
+
+## PUBLIC-33 — Shared landing pill and Premium/login proportion correction
+
+- Added a shared `LandingPill` component and replaced the Hero, Workflow, and Premium pill markup with that shared component so Premium no longer uses a one-off pill treatment.
+- Corrected the Premium stack to render in the intended order on the right side of the section: pill, headline, subtext, then `View Plans` directly under the subtext.
+- Reset the Premium CTA grid placement so older section-level action rules cannot push the button into a separate implicit column inside the copy block.
+- Kept the Premium approved phone/mockup image anchored on the left and retained a lighter neutral right-side readability gradient instead of adding a special Premium badge or ambient treatment.
+- Rebalanced the login card to be narrower and taller with more vertical spacing, smaller heading scale, and the Google/Facebook/email provider UI preserved for the next provider implementation phase.
+- Intentionally did not implement Facebook Firebase auth or email magic-link logic in this UI correction pass, and did not touch authenticated screens, onboarding routing, billing, simulator/engine, ads/analytics, PWA/service-worker logic, or Workflow art.
 
 ## PUBLIC-31 — Landing Premium correction and sign-in shell polish
 

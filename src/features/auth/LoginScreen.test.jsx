@@ -24,6 +24,8 @@ describe('LoginScreen', () => {
     loading: false,
     onLogin: vi.fn(),
     onNavigate: vi.fn(),
+    onFacebookLogin: vi.fn(),
+    onEmailLogin: vi.fn(),
     authError: '',
   };
 
@@ -41,6 +43,7 @@ describe('LoginScreen', () => {
     expect(screen.getByText('Sign in to continue')).toBeInTheDocument();
     expect(screen.getByText('Continue with Google')).toBeInTheDocument();
     expect(screen.getByText('Continue with Facebook')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('you@example.com')).toBeInTheDocument();
     expect(screen.getByText('Continue with email')).toBeInTheDocument();
   });
 
@@ -49,6 +52,23 @@ describe('LoginScreen', () => {
 
     fireEvent.click(screen.getByText('Continue with Google'));
     expect(defaultProps.onLogin).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls onEmailLogin with the entered email when email continue is clicked', () => {
+    render(React.createElement(LoginScreen, defaultProps));
+
+    fireEvent.change(screen.getByPlaceholderText('you@example.com'), {
+      target: { value: ' user@example.com ' },
+    });
+    fireEvent.click(screen.getByText('Continue with email'));
+
+    expect(defaultProps.onEmailLogin).toHaveBeenCalledWith('user@example.com');
+  });
+
+  it('keeps email continue disabled until an email is entered', () => {
+    render(React.createElement(LoginScreen, defaultProps));
+
+    expect(screen.getByText('Continue with email').closest('button')).toBeDisabled();
   });
 
   it('shows loading state when loading is true', () => {

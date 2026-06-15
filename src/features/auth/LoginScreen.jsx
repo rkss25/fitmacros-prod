@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { appIcons } from '../../components/ui/appIcons';
 import {
   getBlockedGoogleAuthBrowserGuidance,
@@ -18,6 +18,7 @@ export default function LoginScreen({
   onEmailLogin = null,
   authError = '',
 }) {
+  const [email, setEmail] = useState('');
   const blockedBrowserGuidance = useMemo(() => {
     if (typeof window === 'undefined') return '';
     return getBlockedGoogleAuthBrowserGuidance(window);
@@ -34,7 +35,13 @@ export default function LoginScreen({
     : loading
       ? 'Connecting…'
       : 'Continue with Google';
+  const trimmedEmail = email.trim();
+  const canSubmitEmail = trimmedEmail.length > 0;
   const handlePendingProvider = () => {};
+  const handleEmailContinue = () => {
+    if (!canSubmitEmail || loading) return;
+    if (onEmailLogin) onEmailLogin(trimmedEmail);
+  };
 
   return (
     <PublicAuthShell>
@@ -75,24 +82,43 @@ export default function LoginScreen({
           <span>Continue with Facebook</span>
         </Button>
 
-        <Button
-          variant="publicSecondary"
-          size="large"
-          fullWidth
-          onClick={onEmailLogin || handlePendingProvider}
-          disabled={loading}
-          className={styles.providerButton}
-        >
-          <EmailIcon />
-          <span>Continue with email</span>
-        </Button>
+        <div className={styles.orDivider} aria-hidden="true">
+          <span>or</span>
+        </div>
+
+        <div className={styles.emailGroup}>
+          <label className={styles.emailLabel} htmlFor="login-email">Email</label>
+          <input
+            id="login-email"
+            className={styles.emailInput}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="you@example.com"
+          />
+          <Button
+            variant="publicSecondary"
+            size="large"
+            fullWidth
+            onClick={handleEmailContinue}
+            disabled={loading || !canSubmitEmail}
+            className={styles.providerButton}
+          >
+            <EmailIcon />
+            <span>Continue with email</span>
+          </Button>
+        </div>
       </div>
 
       <p className={styles.legal}>
         By continuing, you accept the fitmacros <NavLink href="/terms" label="Terms" onNavigate={onNavigate} /> and <NavLink href="/privacy" label="Privacy Policy" onNavigate={onNavigate} />.
       </p>
 
-      <PublicConnectSection />
+      <div className={styles.connectWrap}>
+        <PublicConnectSection />
+      </div>
     </PublicAuthShell>
   );
 }

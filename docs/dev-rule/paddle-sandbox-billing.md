@@ -1,3 +1,13 @@
+## 2026-06-15 Login provider layout and Premium mask note
+
+The current login UI presents Google and Facebook provider buttons first, then an `or` divider, then an email field followed by `Continue with email`. The email button is UI-ready for the next magic-link phase but does not implement Firebase email-link logic yet.
+
+The Premium image treatment should stay visually consistent with the landing hero: keep the approved phone/mockup image visible with a lighter neutral readability mask, preserving the cooler floor/detail in the asset instead of making the whole section read as a flat dark block.
+
+## 2026-06-15 Shared landing pill correction note
+
+The landing Premium label must use the same shared `LandingPill` component and `.fm-landing-pill` styling used by the Hero and Workflow sections. Do not create a Premium-specific badge, circle, oval, or alternate pill treatment. The Premium content order is fixed as pill, headline, subtext, then `View Plans`, all in one right-side vertical stack while the approved phone/mockup image remains visually anchored on the left.
+
 ## 2026-06-15 Public Premium/login UI correction note
 
 The current approved public UI branch keeps the landing Premium phone/mockup image on the left and groups the `Premium` pill, `See the full picture.` headline, `Auto-logging. Full history. Smarter simulations.` copy, and `View Plans` button on the right. The Premium readability overlay is intentionally neutral and lighter than the earlier mobile/tablet mask so the approved image does not look heavily recolored or disconnected.

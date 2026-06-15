@@ -6,6 +6,7 @@ import { getGrowthPageContent } from './publicContentRuntime';
 import PublicPageShell from './components/layout/PublicPageShell';
 import Button from '../../components/ui/Button';
 import { navigatePublicPath } from './publicNavigation';
+import LandingPill from './components/LandingPill';
 
 const landingIcons = {
   log: appIcons.actions.quickAdd,
@@ -46,7 +47,7 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
         <div className="fm-landing-hero__shade" aria-hidden="true" />
         <PublicPageShell>
           <div className="fm-landing-hero__copy">
-            <div className="fm-landing-pill">{content.heroTag}</div>
+            <LandingPill>{content.heroTag}</LandingPill>
             <h1 id="landing-hero-title" className="fm-landing-hero__title">{content.heroHeadline}</h1>
             <p className="fm-landing-hero__subtitle">{content.heroSub}</p>
             <div className="fm-landing-hero__ctas">
@@ -75,7 +76,7 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
         <PublicPageShell>
           <div className="fm-landing-workflow">
             <div className="fm-landing-workflow__copy">
-              <div className="fm-landing-pill">{content.workflow.eyebrow}</div>
+              <LandingPill>{content.workflow.eyebrow}</LandingPill>
               <h2 id="landing-workflow-title" className="fm-landing-section-title">{content.workflow.title}</h2>
               <p className="fm-landing-section-body">{content.workflow.body}</p>
               <div className="fm-landing-workflow-steps" aria-label="fitmacros workflow">
@@ -111,7 +112,7 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
         <PublicPageShell>
           <div className="fm-landing-premium">
             <div className="fm-landing-premium__copy">
-              <div className="fm-landing-pill fm-landing-pill--premium">Premium</div>
+              <LandingPill>{content.premium.eyebrow}</LandingPill>
               <h2 id="landing-premium-title" className="fm-landing-premium__title">{content.premium.title}</h2>
               <p>{content.premium.body}</p>
               <Button variant="publicSecondary" className="fm-landing-section-action fm-landing-premium__cta" onClick={() => navigatePublicPath('/pricing', onNavigateToPricing)}>{content.premium.cta}</Button>
