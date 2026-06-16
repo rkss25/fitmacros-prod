@@ -18,7 +18,9 @@ import {
   useAuthReady,
   useAuthUser,
   useClearAuthLoginHandoffAction,
+  useFacebookLoginInProgress,
   useInitAuthAction,
+  useLoginWithFacebookAction,
   useLoginWithGoogleAction,
   useLogoutAction,
 } from '../stores/authStore.selectors';
@@ -119,6 +121,7 @@ export default function App() {
   const showFeedbackToast = useShowFeedbackToastAction();
 
   const [loginBusy, setLoginBusy] = useState(false);
+  const [facebookLoginBusy, setFacebookLoginBusy] = useState(false);
   const [authenticatedShellEntered, setAuthenticatedShellEntered] = useState(false);
   const [startupOfflineRecoveryActive, setStartupOfflineRecoveryActive] = useState(false);
   const startupPwaUpdateAppliedRef = useRef(false);
@@ -128,11 +131,13 @@ export default function App() {
   const authLoading = useAuthLoading();
   const authReady = useAuthReady();
   const authLoginHandoffActive = useAuthLoginHandoffActive();
+  const facebookStoreLoginInProgress = useFacebookLoginInProgress();
   const authBootstrapProfile = useAuthBootstrapProfile();
   const authBootstrapWasCreated = useAuthBootstrapWasCreated();
   const authBootstrapStatus = useAuthBootstrapStatus();
   const clearAuthLoginHandoff = useClearAuthLoginHandoffAction();
   const initAuth = useInitAuthAction();
+  const loginWithFacebook = useLoginWithFacebookAction();
   const loginWithGoogle = useLoginWithGoogleAction();
   const logout = useLogoutAction();
   const authError = useAuthError();
@@ -424,7 +429,7 @@ export default function App() {
     user,
   ]);
 
-  // ── Login handler ──
+  // ── Login handlers ──
   async function handleLogin() {
     try {
       setLoginBusy(true);
@@ -433,6 +438,17 @@ export default function App() {
       reportError(error, { area: 'auth', action: 'login_with_google' });
     } finally {
       setLoginBusy(false);
+    }
+  }
+
+  async function handleFacebookLogin() {
+    try {
+      setFacebookLoginBusy(true);
+      await loginWithFacebook();
+    } catch (error) {
+      reportError(error, { area: 'auth', action: 'login_with_facebook' });
+    } finally {
+      setFacebookLoginBusy(false);
     }
   }
 
@@ -494,9 +510,11 @@ export default function App() {
           activePublicScreen={pathnamePublicScreen}
           pathname={pathname}
           loginBusy={loginBusy}
+          facebookLoginBusy={facebookLoginBusy || facebookStoreLoginInProgress}
           authError={authError}
           navigatePublicScreen={navigatePublicScreen}
           onLogin={handleLogin}
+          onFacebookLogin={handleFacebookLogin}
         />
         <GlobalFeedbackLayer />
         <ConsentBanner />

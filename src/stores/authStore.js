@@ -3,6 +3,7 @@ import {
   getPreferredGoogleSignInMethod,
   observeAuthState,
   resolveGoogleRedirectSignInResult,
+  signInWithFacebook,
   signInWithGoogle,
   signOutUser,
 } from '../lib/firebase/auth';
@@ -22,12 +23,39 @@ import { reportError } from '../lib/observability/errorReporter';
 import { safeSetStoreState } from '../lib/stores/storeSafety';
 import { emitStoreEvent, storeEvents } from '../lib/stores/storeEvents';
 
+function getFacebookAuthErrorMessage(error) {
+  const code = String(error?.code || '');
+
+  if (code === 'auth/operation-not-allowed') {
+    return 'Facebook sign-in is not configured yet. Enable Facebook in Firebase and Meta, then try again.';
+  }
+
+  if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request') {
+    return 'Facebook sign-in was blocked. Allow popups for fitmacros, then try again.';
+  }
+
+  if (code === 'auth/popup-closed-by-user') {
+    return 'Facebook sign-in was closed before it finished.';
+  }
+
+  if (code === 'auth/account-exists-with-different-credential') {
+    return 'An account already exists with this email. Sign in with the original method for this account.';
+  }
+
+  if (code === 'auth/network-request-failed') {
+    return 'Network connection failed during Facebook sign-in. Check your connection and try again.';
+  }
+
+  return 'Unable to sign in with Facebook right now.';
+}
+
 export const useAuthStore = create((set, get) => ({
   user: null,
   authLoading: true,
   authReady: false,
   authError: '',
   googleLoginInProgress: false,
+  facebookLoginInProgress: false,
   authProviderInProgress: '',
   authLastProvider: '',
   authLoginHandoffActive: false,
@@ -52,6 +80,7 @@ export const useAuthStore = create((set, get) => ({
       set,
       {
         googleLoginInProgress: false,
+        facebookLoginInProgress: false,
         authProviderInProgress: '',
         authLoginHandoffActive: false,
       },
@@ -86,7 +115,9 @@ export const useAuthStore = create((set, get) => ({
         });
 
         if (user) {
-          const isPopupLoginHandoff = Boolean(get().googleLoginInProgress);
+          const isPopupLoginHandoff = Boolean(
+            get().googleLoginInProgress || get().facebookLoginInProgress
+          );
           const currentProvider = get().resolveCurrentAuthProvider(user);
 
           safeSetStoreState(
@@ -130,6 +161,7 @@ export const useAuthStore = create((set, get) => ({
               authReady: true,
               authError: '',
               googleLoginInProgress: false,
+              facebookLoginInProgress: false,
               authProviderInProgress: '',
               authLastProvider: currentProvider,
               authBootstrapProfile: profile || null,
@@ -156,6 +188,7 @@ export const useAuthStore = create((set, get) => ({
               authReady: true,
               authError: get().authError || '',
               googleLoginInProgress: false,
+              facebookLoginInProgress: false,
               authProviderInProgress: '',
               authLastProvider: '',
               authLoginHandoffActive: false,
@@ -191,6 +224,7 @@ export const useAuthStore = create((set, get) => ({
             authReady: true,
             authError: 'Unable to finish authentication setup right now.',
             googleLoginInProgress: false,
+            facebookLoginInProgress: false,
             authProviderInProgress: '',
             authLoginHandoffActive: false,
             authBootstrapProfile: null,
@@ -277,6 +311,7 @@ export const useAuthStore = create((set, get) => ({
           {
             authError: 'Unable to finish Google sign-in right now.',
             googleLoginInProgress: false,
+            facebookLoginInProgress: false,
             authProviderInProgress: '',
             authLoginHandoffActive: false,
           },
@@ -332,6 +367,7 @@ export const useAuthStore = create((set, get) => ({
       {
         authError: '',
         googleLoginInProgress: preferredMethod === 'popup',
+        facebookLoginInProgress: false,
         authProviderInProgress: AUTH_PROVIDER_IDS.GOOGLE,
         authLastProvider: AUTH_PROVIDER_IDS.GOOGLE,
         authLoginHandoffActive: false,
@@ -381,6 +417,7 @@ export const useAuthStore = create((set, get) => ({
         set,
         {
           googleLoginInProgress: false,
+          facebookLoginInProgress: false,
           authProviderInProgress: '',
         },
         {
@@ -401,6 +438,7 @@ export const useAuthStore = create((set, get) => ({
         {
           authError: 'Unable to sign in with Google right now.',
           googleLoginInProgress: false,
+          facebookLoginInProgress: false,
           authProviderInProgress: '',
           authLoginHandoffActive: false,
         },
@@ -413,6 +451,106 @@ export const useAuthStore = create((set, get) => ({
       trackEvent(analyticsEvents.loginFailed, {
         provider: AUTH_PROVIDER_IDS.GOOGLE,
         method: preferredMethod,
+      });
+
+      throw error;
+    }
+  },
+
+  loginWithFacebook: async () => {
+    trackEvent(analyticsEvents.loginStarted, {
+      provider: AUTH_PROVIDER_IDS.FACEBOOK,
+      method: 'popup',
+    });
+
+    safeSetStoreState(
+      set,
+      {
+        authError: '',
+        facebookLoginInProgress: true,
+        authProviderInProgress: AUTH_PROVIDER_IDS.FACEBOOK,
+        authLastProvider: AUTH_PROVIDER_IDS.FACEBOOK,
+        authLoginHandoffActive: false,
+        authBootstrapProfile: null,
+        authBootstrapWasCreated: false,
+        authBootstrapStatus: 'idle',
+      },
+      {
+        storeName: 'authStore',
+        actionName: 'facebook_login_start_state',
+      }
+    );
+
+    try {
+      const result = await signInWithFacebook();
+
+      if (result?.mode === 'popup') {
+        const currentState = get();
+        const resultUserId = result.user?.uid || '';
+        const bootstrapAlreadyResolved = Boolean(
+          resultUserId &&
+            currentState.user?.uid === resultUserId &&
+            currentState.authReady &&
+            !currentState.authLoading &&
+            currentState.authBootstrapProfile
+        );
+
+        if (resultUserId && !bootstrapAlreadyResolved) {
+          safeSetStoreState(
+            set,
+            {
+              authLoginHandoffActive: true,
+            },
+            {
+              storeName: 'authStore',
+              actionName: 'facebook_login_popup_handoff_state',
+            }
+          );
+        }
+
+        trackEvent(analyticsEvents.loginSucceeded, {
+          provider: AUTH_PROVIDER_IDS.FACEBOOK,
+          method: 'popup',
+        });
+      }
+
+      safeSetStoreState(
+        set,
+        {
+          facebookLoginInProgress: false,
+          authProviderInProgress: '',
+        },
+        {
+          storeName: 'authStore',
+          actionName: 'facebook_login_complete_state',
+        }
+      );
+
+      return result;
+    } catch (error) {
+      reportError(error, {
+        area: 'auth',
+        action: 'login_with_facebook',
+      });
+
+      safeSetStoreState(
+        set,
+        {
+          authError: getFacebookAuthErrorMessage(error),
+          facebookLoginInProgress: false,
+          authProviderInProgress: '',
+          authLoginHandoffActive: false,
+        },
+        {
+          storeName: 'authStore',
+          actionName: 'facebook_login_failure_state',
+        }
+      );
+
+      trackEvent(analyticsEvents.loginFailed, {
+        provider: AUTH_PROVIDER_IDS.FACEBOOK,
+        method: 'popup',
+        reason: error?.code || 'unknown',
       });
 
       throw error;
@@ -436,6 +574,7 @@ export const useAuthStore = create((set, get) => ({
           authReady: true,
           authError: '',
           googleLoginInProgress: false,
+          facebookLoginInProgress: false,
           authProviderInProgress: '',
           authLastProvider: '',
           authLoginHandoffActive: false,

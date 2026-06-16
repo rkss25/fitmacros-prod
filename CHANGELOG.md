@@ -5325,3 +5325,19 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Auth foundation and tests only.
 - No Facebook sign-in implementation, magic-link implementation, Sign In visual behavior, public page UI, onboarding, billing, simulator/engine, ads, analytics configuration, Firebase rules, or authenticated feature screens were modified.
+
+## AUTH-02 — Facebook sign-in repo-side implementation
+**Date:** 2026-06-16
+**Type:** auth provider implementation
+
+### Changed
+- Added Firebase Web Auth Facebook provider support through a popup-based `signInWithFacebook` helper.
+- Added `loginWithFacebook` to the auth store with provider-specific loading state, analytics provider tracking, handoff state, and user-facing error messages.
+- Wired the Sign In page's `Continue with Facebook` button through `App` and `PublicRouter` into the real Facebook auth action.
+- Added Facebook button loading/disabled behavior while preserving the existing Sign In layout and Google behavior.
+- Added targeted tests for the Firebase helper, auth store Facebook flow, and LoginScreen Facebook action/loading behavior.
+- Added a Firebase/Meta setup guide for the external Facebook provider configuration required before production verification.
+
+### Scope
+- Facebook sign-in repo-side implementation, tests, docs, and changelog only.
+- No magic-link implementation, account-linking UI, Facebook redirect fallback, Landing UI, public page migration, onboarding, billing, simulator/engine, ads, Firebase rules, or authenticated feature screens were modified.

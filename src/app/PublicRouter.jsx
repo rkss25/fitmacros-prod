@@ -17,9 +17,11 @@ export default function PublicRouter({
   activePublicScreen,
   pathname,
   loginBusy,
+  facebookLoginBusy,
   authError,
   navigatePublicScreen,
   onLogin,
+  onFacebookLogin,
 }) {
   const boundaryName =
     activePublicScreen === 'terms'    ? 'terms_screen'    :
@@ -43,7 +45,7 @@ export default function PublicRouter({
   return (
     <ScreenCrashBoundary
       boundaryName={boundaryName}
-      resetKeys={[pathname, loginBusy, activePublicScreen]}
+      resetKeys={[pathname, loginBusy, facebookLoginBusy, activePublicScreen]}
       title={boundaryTitle}
       description={boundaryDescription}
     >
@@ -51,18 +53,37 @@ export default function PublicRouter({
         {renderPublicContent({
           screenKey: activePublicScreen,
           loginBusy,
+          facebookLoginBusy,
           authError,
           navigatePublicScreen,
           onLogin,
+          onFacebookLogin,
         })}
       </PublicChrome>
     </ScreenCrashBoundary>
   );
 }
 
-function renderPublicContent({ screenKey, loginBusy, authError, navigatePublicScreen, onLogin }) {
+function renderPublicContent({
+  screenKey,
+  loginBusy,
+  facebookLoginBusy,
+  authError,
+  navigatePublicScreen,
+  onLogin,
+  onFacebookLogin,
+}) {
   if (screenKey === 'login') {
-    return <LoginScreen loading={loginBusy} authError={authError} onNavigate={navigatePublicScreen} onLogin={onLogin} />;
+    return (
+      <LoginScreen
+        loading={loginBusy}
+        facebookLoading={facebookLoginBusy}
+        authError={authError}
+        onNavigate={navigatePublicScreen}
+        onLogin={onLogin}
+        onFacebookLogin={onFacebookLogin}
+      />
+    );
   }
   if (screenKey === 'terms') return <TermsScreen />;
   if (screenKey === 'privacy') return <PrivacyScreen />;

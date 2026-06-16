@@ -13,6 +13,7 @@ import styles from './LoginScreen.module.css';
 
 export default function LoginScreen({
   loading,
+  facebookLoading = false,
   onLogin,
   onNavigate,
   onFacebookLogin = null,
@@ -31,16 +32,23 @@ export default function LoginScreen({
   }, []);
 
   const visibleAuthMessage = blockedBrowserGuidance || authError;
+  const authBusy = Boolean(loading || facebookLoading);
+  const facebookUnavailable = typeof onFacebookLogin !== 'function';
   const googleButtonLabel = shouldBlockGoogleSignIn
     ? 'Open in browser to continue'
     : loading
       ? 'Connecting…'
       : 'Continue with Google';
+  const facebookButtonLabel = facebookUnavailable
+    ? 'Facebook sign-in unavailable'
+    : facebookLoading
+      ? 'Connecting…'
+      : 'Continue with Facebook';
   const trimmedEmail = email.trim();
   const handlePendingProvider = () => {};
   const handleEmailSubmit = (event) => {
     event.preventDefault();
-    if (loading) return;
+    if (authBusy) return;
     if (onEmailLogin) onEmailLogin(trimmedEmail);
   };
 
@@ -64,7 +72,7 @@ export default function LoginScreen({
           size="large"
           fullWidth
           onClick={onLogin}
-          disabled={loading || shouldBlockGoogleSignIn}
+          disabled={authBusy || shouldBlockGoogleSignIn}
           className={styles.providerButton}
         >
           <GoogleIcon />
@@ -76,11 +84,11 @@ export default function LoginScreen({
           size="large"
           fullWidth
           onClick={onFacebookLogin || handlePendingProvider}
-          disabled={loading}
+          disabled={authBusy || facebookUnavailable}
           className={styles.providerButton}
         >
           <FacebookIcon />
-          <span>Continue with Facebook</span>
+          <span>{facebookButtonLabel}</span>
         </Button>
 
         <div className={styles.orDivider} aria-hidden="true">or</div>
@@ -95,14 +103,14 @@ export default function LoginScreen({
             onChange={(event) => setEmail(event.target.value)}
             hideLabel
             required
-            disabled={loading}
+            disabled={authBusy}
           />
           <Button
             variant="publicSecondary"
             size="large"
             fullWidth
             type="submit"
-            disabled={loading}
+            disabled={authBusy}
             className={styles.providerButton}
           >
             <EmailIcon />

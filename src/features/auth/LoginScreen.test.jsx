@@ -55,6 +55,13 @@ describe('LoginScreen', () => {
     expect(defaultProps.onLogin).toHaveBeenCalledTimes(1);
   });
 
+  it('calls onFacebookLogin when the Facebook button is clicked', () => {
+    render(React.createElement(LoginScreen, defaultProps));
+
+    fireEvent.click(screen.getByText('Continue with Facebook'));
+    expect(defaultProps.onFacebookLogin).toHaveBeenCalledTimes(1);
+  });
+
   it('calls onEmailLogin with the entered email when email continue is clicked', () => {
     render(React.createElement(LoginScreen, defaultProps));
 
@@ -87,6 +94,14 @@ describe('LoginScreen', () => {
 
     const button = screen.getByText('Connecting…').closest('button');
     expect(button).toBeDisabled();
+  });
+
+  it('shows Facebook loading state and disables other sign-in actions', () => {
+    render(React.createElement(LoginScreen, { ...defaultProps, facebookLoading: true }));
+
+    expect(screen.getByText('Connecting…')).toBeInTheDocument();
+    expect(screen.getByText('Continue with Google').closest('button')).toBeDisabled();
+    expect(screen.getByText('Continue with email').closest('button')).toBeDisabled();
   });
 
   it('displays auth error when provided', () => {

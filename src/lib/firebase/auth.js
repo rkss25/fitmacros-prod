@@ -1,4 +1,5 @@
 import {
+  FacebookAuthProvider,
   GoogleAuthProvider,
   getRedirectResult,
   onAuthStateChanged,
@@ -15,11 +16,14 @@ import {
   shouldRetryGoogleSignInWithRedirect,
 } from './googleAuthFlow';
 
-const provider = new GoogleAuthProvider();
+const googleProvider = new GoogleAuthProvider();
+const facebookProvider = new FacebookAuthProvider();
 
-provider.setCustomParameters({
+googleProvider.setCustomParameters({
   prompt: 'select_account',
 });
+
+facebookProvider.addScope('email');
 
 const AUTH_STATE_READY_TIMEOUT_MS = 4000;
 
@@ -53,7 +57,7 @@ export async function signInWithGoogle() {
 
   if (preferredMethod === 'redirect') {
     markPendingGoogleRedirect();
-    await signInWithRedirect(auth, provider);
+    await signInWithRedirect(auth, googleProvider);
 
     return {
       mode: 'redirect',
@@ -63,7 +67,7 @@ export async function signInWithGoogle() {
   }
 
   try {
-    const credential = await signInWithPopup(auth, provider);
+    const credential = await signInWithPopup(auth, googleProvider);
     clearPendingGoogleRedirect();
 
     return {
@@ -74,7 +78,7 @@ export async function signInWithGoogle() {
   } catch (error) {
     if (shouldRetryGoogleSignInWithRedirect(error)) {
       markPendingGoogleRedirect();
-      await signInWithRedirect(auth, provider);
+      await signInWithRedirect(auth, googleProvider);
 
       return {
         mode: 'redirect',
@@ -86,6 +90,16 @@ export async function signInWithGoogle() {
 
     throw error;
   }
+}
+
+export async function signInWithFacebook() {
+  const credential = await signInWithPopup(auth, facebookProvider);
+
+  return {
+    mode: 'popup',
+    credential,
+    user: credential?.user || null,
+  };
 }
 
 export async function resolveGoogleRedirectSignInResult() {

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const setCustomParametersMock = vi.fn();
+const addFacebookScopeMock = vi.fn();
 const signInWithPopupMock = vi.fn();
 const signInWithRedirectMock = vi.fn();
 const signOutMock = vi.fn();
@@ -14,6 +15,9 @@ const markPendingGoogleRedirectMock = vi.fn();
 const shouldRetryGoogleSignInWithRedirectMock = vi.fn();
 
 vi.mock('firebase/auth', () => ({
+  FacebookAuthProvider: vi.fn().mockImplementation(() => ({
+    addScope: addFacebookScopeMock,
+  })),
   GoogleAuthProvider: vi.fn().mockImplementation(() => ({
     setCustomParameters: setCustomParametersMock,
   })),
@@ -67,6 +71,10 @@ describe('firebase auth helpers', () => {
     });
   });
 
+  it('configures Facebook sign-in to request email access', () => {
+    expect(addFacebookScopeMock).toHaveBeenCalledWith('email');
+  });
+
   it('uses the account-picker provider for popup sign-in', async () => {
     const user = { uid: 'user-1' };
     signInWithPopupMock.mockResolvedValue({ user });
@@ -103,6 +111,25 @@ describe('firebase auth helpers', () => {
       mode: 'redirect',
       credential: null,
       user: null,
+    });
+  });
+
+  it('uses the Facebook provider for popup sign-in', async () => {
+    const user = { uid: 'facebook-user-1' };
+    signInWithPopupMock.mockResolvedValue({ user });
+
+    const result = await authModule.signInWithFacebook();
+
+    expect(signInWithPopupMock).toHaveBeenCalledWith(
+      expect.any(Object),
+      expect.objectContaining({
+        addScope: addFacebookScopeMock,
+      })
+    );
+    expect(result).toEqual({
+      mode: 'popup',
+      credential: { user },
+      user,
     });
   });
 

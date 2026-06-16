@@ -4,6 +4,7 @@ vi.mock('../lib/firebase/auth', () => ({
   getPreferredGoogleSignInMethod: vi.fn(() => 'popup'),
   observeAuthState: vi.fn(() => () => {}),
   resolveGoogleRedirectSignInResult: vi.fn(() => Promise.resolve(null)),
+  signInWithFacebook: vi.fn(),
   signInWithGoogle: vi.fn(),
   signOutUser: vi.fn(),
 }));
@@ -47,13 +48,18 @@ vi.mock('../lib/stores/storeEvents', () => ({
   },
 }));
 
+const { signInWithFacebook } = await import('../lib/firebase/auth');
+const { trackEvent } = await import('../lib/observability/analytics');
 const { useAuthStore } = await import('./authStore');
 const { AUTH_PROVIDER_IDS } = await import('../lib/firebase/authProviders');
 
 function resetAuthProviderState() {
   useAuthStore.setState({
+    facebookLoginInProgress: false,
     authProviderInProgress: '',
     authLastProvider: '',
+    authError: '',
+    authLoginHandoffActive: false,
   });
 }
 
@@ -93,5 +99,42 @@ describe('authStore provider foundation', () => {
     expect(useAuthStore.getState().resolveCurrentAuthProvider(user)).toBe(
       AUTH_PROVIDER_IDS.EMAIL_LINK
     );
+  });
+
+
+  it('tracks Facebook as the active provider during Facebook sign-in', async () => {
+    signInWithFacebook.mockResolvedValue({
+      mode: 'popup',
+      user: { uid: 'facebook-user-1' },
+    });
+
+    await useAuthStore.getState().loginWithFacebook();
+
+    expect(signInWithFacebook).toHaveBeenCalledTimes(1);
+    expect(trackEvent).toHaveBeenCalledWith('login_started', {
+      provider: AUTH_PROVIDER_IDS.FACEBOOK,
+      method: 'popup',
+    });
+    expect(trackEvent).toHaveBeenCalledWith('login_succeeded', {
+      provider: AUTH_PROVIDER_IDS.FACEBOOK,
+      method: 'popup',
+    });
+    expect(useAuthStore.getState().authLastProvider).toBe(AUTH_PROVIDER_IDS.FACEBOOK);
+    expect(useAuthStore.getState().facebookLoginInProgress).toBe(false);
+    expect(useAuthStore.getState().authProviderInProgress).toBe('');
+  });
+
+  it('surfaces Facebook configuration errors without clearing the last attempted provider', async () => {
+    signInWithFacebook.mockRejectedValue({ code: 'auth/operation-not-allowed' });
+
+    await expect(useAuthStore.getState().loginWithFacebook()).rejects.toEqual({
+      code: 'auth/operation-not-allowed',
+    });
+
+    expect(useAuthStore.getState().authError).toBe(
+      'Facebook sign-in is not configured yet. Enable Facebook in Firebase and Meta, then try again.'
+    );
+    expect(useAuthStore.getState().authLastProvider).toBe(AUTH_PROVIDER_IDS.FACEBOOK);
+    expect(useAuthStore.getState().facebookLoginInProgress).toBe(false);
   });
 });

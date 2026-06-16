@@ -56,3 +56,26 @@ Phase 4B should implement Facebook sign-in repo-side support only after external
 Phase 4C should implement email magic-link sign-in repo-side support with sent/resend/completion/error states and a separate configuration guide.
 
 Both provider phases need a step-by-step setup guide for Firebase Console, Meta App setup, authorized domains, and deployment verification before being treated as production-complete.
+
+## Phase 4B Facebook sign-in implementation
+
+Facebook sign-in is now implemented repo-side through Firebase Web Auth popup sign-in.
+
+Completed changes:
+
+- added `FacebookAuthProvider` support in the Firebase auth helper
+- requested Facebook email scope through the provider helper
+- added `loginWithFacebook` to the auth store
+- added Facebook-specific loading, provider tracking, success tracking, and error messages
+- wired the Sign In page's `Continue with Facebook` button through App and PublicRouter to the auth store action
+- disabled other sign-in actions while Facebook sign-in is running
+- added focused tests for Firebase helper usage, auth store state, LoginScreen button behavior, and App auth transitions
+- added a Firebase/Meta setup checklist in `docs/firebase/facebook-auth-setup.md`
+
+What did not change:
+
+- no magic-link implementation was added
+- no Google sign-in behavior was intentionally changed
+- no account-linking UI was added
+- no redirect fallback was added for Facebook in this phase
+- no Firebase Console or Meta App setup is assumed to be complete

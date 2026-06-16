@@ -20,6 +20,10 @@ export function selectAuthLoginHandoffActive() {
   return Boolean(useAuthStore.getState().authLoginHandoffActive);
 }
 
+export function selectFacebookLoginInProgress() {
+  return Boolean(useAuthStore.getState().facebookLoginInProgress);
+}
+
 export function selectAuthProviderInProgress() {
   return useAuthStore.getState().authProviderInProgress || '';
 }
@@ -60,6 +64,10 @@ export function useAuthLoginHandoffActive() {
   return useAuthStore((state) => Boolean(state.authLoginHandoffActive));
 }
 
+export function useFacebookLoginInProgress() {
+  return useAuthStore((state) => Boolean(state.facebookLoginInProgress));
+}
+
 export function useAuthProviderInProgress() {
   return useAuthStore((state) => state.authProviderInProgress || '');
 }
@@ -86,6 +94,10 @@ export function useInitAuthAction() {
 
 export function useLoginWithGoogleAction() {
   return useAuthStore((state) => state.loginWithGoogle);
+}
+
+export function useLoginWithFacebookAction() {
+  return useAuthStore((state) => state.loginWithFacebook);
 }
 
 export function useLogoutAction() {
