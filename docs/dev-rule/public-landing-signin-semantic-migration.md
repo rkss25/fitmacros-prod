@@ -1,0 +1,56 @@
+# Public Landing / Sign In Semantic Migration
+
+**Date:** 2026-06-16  
+**Scope:** Landing Page, Sign In Page, and shared semantic media color layer  
+**Branding:** `fitmacros`
+
+## Verified audit summary
+
+The current Landing Page and Sign In Page visuals are treated as approved and locked. The issue found during audit was not the visual result; it was color ownership.
+
+The Landing implementation had a mixed semantic state:
+
+- Hero title, subtitle, background fallback, seams, pill, and shared CTA styling already used shared tokens.
+- Hero photographic masks used hardcoded `rgba(0, 0, 0, ...)` values in later override blocks.
+- Premium photographic masks used hardcoded `rgba(5, 7, 6, ...)` and `rgba(0, 0, 0, ...)` values.
+- Premium final title/body treatment used hardcoded `#f4f7f5` and `rgba(244, 247, 245, 0.82)` values.
+- Public page hero tag dot used a hardcoded positive green value.
+- Sign In mostly consumed shared typography/surface tokens, but its warning notice used hardcoded fallback values even though the shared `--warning` token already exists.
+- Google provider SVG path fills remain vendor-owned brand colors and were intentionally not migrated into app theme semantics.
+
+## Semantic approach used
+
+This migration preserves the approved visuals by moving the existing visual values into shared semantic tokens instead of remapping them to unrelated generic app tokens.
+
+New shared tokens were added in `src/styles/tokens.css`:
+
+- `--color-media-ink-rgb`
+- `--color-media-depth-rgb`
+- `--color-media-matte`
+- `--color-media-matte-soft`
+- `--color-on-media-rgb`
+- `--color-on-media-title`
+- `--color-on-media-body`
+- `--color-status-active-dot`
+
+These tokens are intentionally not Hero-specific or Premium-specific. They describe reusable visual roles for photographic/media-backed surfaces and compact status accents.
+
+## What changed
+
+- Hero and Premium mask colors now consume shared media/scrim tokens.
+- Premium on-media title/body colors now consume shared on-media text tokens.
+- Public page status dot now consumes a status token.
+- Sign In warning notice now uses the existing shared `--warning` token directly instead of carrying local fallback colors.
+- A root `.gitignore` was added for generated outputs and logs without ignoring `.env` files.
+
+## What did not change
+
+- No images were regenerated or replaced.
+- No Landing layout, spacing, copy, CTA behavior, public chrome behavior, or navigation behavior was changed.
+- No Sign In layout, provider order, Google sign-in behavior, Facebook placeholder behavior, or email placeholder behavior was changed.
+- No authenticated app screens were changed.
+- No Firebase rules, stores, billing, onboarding, simulator/engine, ads, analytics, food logging, or business logic was changed.
+
+## Remaining semantic cleanup recommendation
+
+The broader app token layer still contains many historical aliases and visual variants. This pass only cleaned the public Landing / Sign In color ownership needed by the audit. A later global token simplification should be handled separately and carefully because authenticated screens are locked and broader token consolidation can affect many screens at once.

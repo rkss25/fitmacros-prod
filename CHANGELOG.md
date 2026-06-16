@@ -5225,3 +5225,18 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 
 - Landing polish: darkened the phone in the hero WebP assets to better align the hero device treatment with the Premium section while preserving the approved composition and recent CTA/layout work.
 - Landing hero correction: reverted the hero background assets to the provided pre-darkening versions and kept only the requested landing polish changes (hero subtext period + mobile line break, and slightly reduced CTA widths).
+
+## PUBLIC-37 — Landing and Sign In semantic color migration
+**Date:** 2026-06-16
+**Type:** public landing/sign-in semantic cleanup
+
+### Changed
+- Added shared media/scrim semantic tokens for photographic public surfaces so approved Hero and Premium mask values no longer live as one-off hardcoded section colors.
+- Added shared on-media text tokens so Premium title/body colors preserve the approved visual treatment while moving color ownership into the semantic layer.
+- Migrated Hero overlay masks, Premium overlay masks, Premium matte surfaces, Premium on-media copy colors, and the public status dot to shared tokens without changing layout, assets, copy, or navigation behavior.
+- Simplified the Sign In warning notice to use the existing shared `--warning` token instead of carrying local hardcoded fallback values.
+- Added a focused semantic migration hardening note and a root `.gitignore` for generated folders/logs without ignoring `.env`, `.env.*`, `functions/.env`, or `functions/.env.*` files.
+
+### Scope
+- Landing/Sign In color ownership, shared semantic tokens, repo hygiene, docs, and changelog only.
+- No images, layout, public chrome behavior, Google sign-in behavior, Facebook placeholder behavior, email placeholder behavior, authenticated screens, onboarding, billing, Firebase rules, simulator/engine, ads, analytics, food logging, or stores were modified.

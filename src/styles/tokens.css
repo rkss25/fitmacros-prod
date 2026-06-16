@@ -27,6 +27,19 @@
   --color-brand-accent: #00e676;
   --color-brand-accent-strong: #00c853;
   --color-brand-accent-contrast: #06110a;
+
+  /* Shared media/scrim palette used by public and authenticated surfaces.
+   * Keep approved photographic treatments here so section CSS consumes roles
+   * instead of owning one-off color values.
+   */
+  --color-media-ink-rgb: 0 0 0;
+  --color-media-depth-rgb: 5 7 6;
+  --color-media-matte: #050505;
+  --color-media-matte-soft: #050706;
+  --color-on-media-rgb: 255 255 255;
+  --color-on-media-title: #f4f7f5;
+  --color-on-media-body: rgb(244 247 245 / 0.82);
+  --color-status-active-dot: #22c55e;
   --primary-button-background: linear-gradient(180deg, var(--color-brand-accent) 0%, var(--color-brand-accent-strong) 100%);
   --primary-button-foreground: var(--color-brand-accent-contrast);
   --premium: #d79a16;
