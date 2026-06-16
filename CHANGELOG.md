@@ -5240,3 +5240,16 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Landing/Sign In color ownership, shared semantic tokens, repo hygiene, docs, and changelog only.
 - No images, layout, public chrome behavior, Google sign-in behavior, Facebook placeholder behavior, email placeholder behavior, authenticated screens, onboarding, billing, Firebase rules, simulator/engine, ads, analytics, food logging, or stores were modified.
+
+## PUBLIC-38 — Public semantic token cleanup
+**Date:** 2026-06-16
+**Type:** semantic layer cleanup
+
+### Changed
+- Audited token usage after the Landing/Sign In semantic migration and removed unused color-related semantic aliases that had no source-code `var(--token)` consumers.
+- Kept the newly introduced shared media/scrim tokens because they are consumed by the Landing Hero and Premium treatments.
+- Left broader typography, spacing, radius, motion, and authenticated-app aliases untouched to avoid expanding this public Phase 1 pass into a risky global token refactor.
+
+### Scope
+- Shared token cleanup, docs, and changelog only.
+- No visual CSS values, images, layout, auth behavior, public chrome behavior, authenticated screens, stores, Firebase, simulator/engine, ads, analytics, or food logging behavior was modified.

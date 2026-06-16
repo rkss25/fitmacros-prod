@@ -54,3 +54,17 @@ These tokens are intentionally not Hero-specific or Premium-specific. They descr
 ## Remaining semantic cleanup recommendation
 
 The broader app token layer still contains many historical aliases and visual variants. This pass only cleaned the public Landing / Sign In color ownership needed by the audit. A later global token simplification should be handled separately and carefully because authenticated screens are locked and broader token consolidation can affect many screens at once.
+
+## Final Phase 1 unused semantic cleanup
+
+A final token inventory was run against the repository. This pass removed only color-related semantic variables that had no `var(--token-name)` usage in source code and were not part of the newly introduced media/scrim layer.
+
+Removed categories:
+
+- unused soft/border status color aliases
+- unused meal icon color aliases
+- unused legacy public/app/analysis/chart/form color aliases
+- unused old helper/section/type color aliases
+- unused warning/orange aliases that were not consumed by code
+
+This cleanup intentionally avoided removing broad typography, spacing, sizing, radius, or motion aliases in this pass because those are outside the Landing/Sign In color-semantics scope and may require a larger authenticated-app regression review.
