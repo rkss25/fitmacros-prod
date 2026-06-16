@@ -147,3 +147,20 @@ Intentionally not changed:
 - No new email design system was created; the existing fitmacros email shell was reused.
 - No Landing, public page, Facebook, Google, onboarding, billing, simulator/engine, ads, analytics, or authenticated app behavior was changed.
 - No custom Firebase Hosting `linkDomain` was reintroduced.
+
+## AUTH-08 — Email-aware magic-link rate-limit handling
+
+Phase 5B kept the two-minute backend protection for magic-link abuse prevention, but scoped the durable rate-limit key to the requested email address as well as the request IP/origin.
+
+Implemented scope:
+
+- The backend rate limit now uses a hashed normalized email value in the rate-limit key, so a repeated request for the same email inside the window is blocked while a different email can request its own link.
+- The backend 429 response now includes structured retry timing metadata.
+- The frontend preserves the user-facing two-minute wait behavior for the same email, shows the remaining time, and avoids the misleading generic email-login failure message.
+- Changing the email address clears the visible same-email retry state in the Sign In UI and allows the user to request a link for the different email.
+
+Intentionally not changed:
+
+- The two-minute backend protection window remains in place.
+- No Firebase Auth completion behavior changed.
+- No Google, Facebook, onboarding, billing, Landing, public page, simulator/engine, ads, analytics, or authenticated screen behavior was changed.

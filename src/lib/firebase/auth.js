@@ -69,7 +69,11 @@ async function requestResendEmailSignInLink(email) {
   const payload = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(String(payload?.error || 'Unable to send the email sign-in link right now.'));
+    const error = new Error(String(payload?.error || 'Unable to send the email sign-in link right now.'));
+    error.code = String(payload?.code || (response.status === 429 ? 'rate_limit_exceeded' : '')).trim();
+    error.retryAfterSeconds = Number(payload?.retryAfterSeconds || 0) || 0;
+    error.retryAfterMs = Number(payload?.retryAfterMs || 0) || error.retryAfterSeconds * 1000;
+    throw error;
   }
 
   return payload;

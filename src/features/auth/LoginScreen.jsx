@@ -18,6 +18,7 @@ export default function LoginScreen({
   facebookLoading = false,
   emailLinkStatus = 'idle',
   emailLinkEmail = '',
+  emailLinkRetryAfterSeconds = 0,
   onLogin,
   onNavigate,
   onFacebookLogin = null,
@@ -26,6 +27,7 @@ export default function LoginScreen({
 }) {
   const [email, setEmail] = useState('');
   const [emailLinkCooldownSeconds, setEmailLinkCooldownSeconds] = useState(0);
+  const [emailLinkBackendRetrySeconds, setEmailLinkBackendRetrySeconds] = useState(0);
   const blockedBrowserGuidance = useMemo(() => {
     if (typeof window === 'undefined') return '';
     return getBlockedGoogleAuthBrowserGuidance(window);
@@ -36,7 +38,7 @@ export default function LoginScreen({
     return shouldBlockGoogleAuthInCurrentBrowser(window);
   }, []);
 
-  const visibleAuthMessage = blockedBrowserGuidance || authError;
+  const emailRetrySecondsFromBackend = Math.max(0, Number(emailLinkRetryAfterSeconds || 0));
   const emailLinkBusy = emailLinkStatus === 'sending' || emailLinkStatus === 'completing';
   const authBusy = Boolean(loading || facebookLoading || emailLinkBusy);
   const facebookUnavailable = typeof onFacebookLogin !== 'function';
@@ -57,16 +59,29 @@ export default function LoginScreen({
       trimmedEmail &&
       trimmedEmail !== emailLinkEmail
   );
-  const effectiveEmailLinkStatus = emailChangedAfterSend ? 'idle' : emailLinkStatus;
+  const emailChangedAfterRetryLimit = Boolean(
+    emailLinkStatus === 'failed' &&
+      emailRetrySecondsFromBackend > 0 &&
+      emailLinkEmail &&
+      trimmedEmail &&
+      trimmedEmail !== emailLinkEmail
+  );
+  const effectiveEmailLinkStatus = emailChangedAfterSend || emailChangedAfterRetryLimit
+    ? 'idle'
+    : emailLinkStatus;
   const emailCooldownActive = effectiveEmailLinkStatus === 'sent' && emailLinkCooldownSeconds > 0;
+  const emailBackendRetryActive = effectiveEmailLinkStatus === 'failed' && emailLinkBackendRetrySeconds > 0;
+  const visibleAuthMessage = blockedBrowserGuidance || (emailBackendRetryActive || emailRetrySecondsFromBackend <= 0 ? authError : '');
   const emailButtonLabel = getEmailButtonLabel(
     effectiveEmailLinkStatus,
-    emailLinkCooldownSeconds
+    emailLinkCooldownSeconds,
+    emailLinkBackendRetrySeconds
   );
   const emailStatusMessage = getEmailStatusMessage(
     effectiveEmailLinkStatus,
     emailLinkEmail,
-    emailLinkCooldownSeconds
+    emailLinkCooldownSeconds,
+    emailLinkBackendRetrySeconds
   );
   useEffect(() => {
     if (emailLinkStatus !== 'sent') {
@@ -76,6 +91,15 @@ export default function LoginScreen({
 
     setEmailLinkCooldownSeconds(EMAIL_LINK_RESEND_COOLDOWN_SECONDS);
   }, [emailLinkEmail, emailLinkStatus]);
+
+  useEffect(() => {
+    if (emailLinkStatus !== 'failed' || emailRetrySecondsFromBackend <= 0) {
+      setEmailLinkBackendRetrySeconds(0);
+      return;
+    }
+
+    setEmailLinkBackendRetrySeconds(emailRetrySecondsFromBackend);
+  }, [emailLinkEmail, emailLinkStatus, emailRetrySecondsFromBackend]);
 
   useEffect(() => {
     if (!emailCooldownActive) {
@@ -91,6 +115,20 @@ export default function LoginScreen({
     };
   }, [emailCooldownActive]);
 
+  useEffect(() => {
+    if (!emailBackendRetryActive) {
+      return undefined;
+    }
+
+    const intervalId = globalThis.setInterval(() => {
+      setEmailLinkBackendRetrySeconds((currentSeconds) => Math.max(0, currentSeconds - 1));
+    }, 1000);
+
+    return () => {
+      globalThis.clearInterval(intervalId);
+    };
+  }, [emailBackendRetryActive]);
+
   function handleEmailChange(event) {
     setEmail(event.target.value);
 
@@ -102,7 +140,7 @@ export default function LoginScreen({
   const handlePendingProvider = () => {};
   const handleEmailSubmit = (event) => {
     event.preventDefault();
-    if (authBusy || emailCooldownActive) return;
+    if (authBusy || emailCooldownActive || emailBackendRetryActive) return;
     if (onEmailLogin) onEmailLogin(trimmedEmail);
   };
 
@@ -164,7 +202,7 @@ export default function LoginScreen({
             size="large"
             fullWidth
             type="submit"
-            disabled={authBusy || emailCooldownActive}
+            disabled={authBusy || emailCooldownActive || emailBackendRetryActive}
             className={styles.providerButton}
           >
             <EmailIcon />
@@ -189,9 +227,12 @@ export default function LoginScreen({
   );
 }
 
-function getEmailButtonLabel(status, cooldownSeconds = 0) {
+function getEmailButtonLabel(status, cooldownSeconds = 0, retryAfterSeconds = 0) {
   if (status === 'sending') return 'Sending…';
   if (status === 'completing') return 'Signing in…';
+  if (status === 'failed' && retryAfterSeconds > 0) {
+    return `Try again in ${formatCooldownSeconds(retryAfterSeconds)}`;
+  }
   if (status === 'sent' && cooldownSeconds > 0) {
     return `Resend email in ${formatCooldownSeconds(cooldownSeconds)}`;
   }
@@ -200,7 +241,7 @@ function getEmailButtonLabel(status, cooldownSeconds = 0) {
   return 'Continue with email';
 }
 
-function getEmailStatusMessage(status, email, cooldownSeconds = 0) {
+function getEmailStatusMessage(status, email, cooldownSeconds = 0, retryAfterSeconds = 0) {
   if (status === 'sent') {
     const baseMessage = email
       ? `Check ${email} for the sign-in link.`
@@ -211,6 +252,11 @@ function getEmailStatusMessage(status, email, cooldownSeconds = 0) {
     }
 
     return baseMessage;
+  }
+
+  if (status === 'failed' && retryAfterSeconds > 0) {
+    const targetCopy = email ? ` for ${email}` : '';
+    return `Please wait ${formatCooldownSeconds(retryAfterSeconds)} before requesting another sign-in link${targetCopy}.`;
   }
 
   if (status === 'needs_email') {

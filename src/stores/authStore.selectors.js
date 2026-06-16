@@ -32,6 +32,10 @@ export function selectEmailLinkEmail() {
   return useAuthStore.getState().emailLinkEmail || '';
 }
 
+export function selectEmailLinkRetryAfterSeconds() {
+  return Math.max(0, Number(useAuthStore.getState().emailLinkRetryAfterSeconds || 0));
+}
+
 export function selectAuthProviderInProgress() {
   return useAuthStore.getState().authProviderInProgress || '';
 }
@@ -82,6 +86,10 @@ export function useEmailLinkStatus() {
 
 export function useEmailLinkEmail() {
   return useAuthStore((state) => state.emailLinkEmail || '');
+}
+
+export function useEmailLinkRetryAfterSeconds() {
+  return useAuthStore((state) => Math.max(0, Number(state.emailLinkRetryAfterSeconds || 0)));
 }
 
 export function useAuthProviderInProgress() {

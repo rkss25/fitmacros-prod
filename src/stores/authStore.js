@@ -54,8 +54,35 @@ function getFacebookAuthErrorMessage(error) {
 }
 
 
+function getRetryAfterSeconds(error) {
+  return Math.max(
+    0,
+    Math.ceil(
+      Number(error?.retryAfterSeconds || 0) ||
+        Number(error?.retryAfterMs || 0) / 1000 ||
+        0
+    )
+  );
+}
+
+function formatRetryAfterCountdown(totalSeconds = 0) {
+  const seconds = Math.max(1, Number(totalSeconds || 0));
+  const minutesPart = Math.floor(seconds / 60);
+  const secondsPart = String(seconds % 60).padStart(2, '0');
+
+  return `${minutesPart}:${secondsPart}`;
+}
+
+
 function getEmailLinkAuthErrorMessage(error) {
   const code = String(error?.code || '');
+
+  if (code === 'rate_limit_exceeded') {
+    const retryAfterSeconds = getRetryAfterSeconds(error);
+    return retryAfterSeconds > 0
+      ? `Please wait ${formatRetryAfterCountdown(retryAfterSeconds)} before requesting another email sign-in link.`
+      : 'Please wait a moment before requesting another email sign-in link.';
+  }
 
   if (code === 'auth/invalid-email') {
     return 'Enter a valid email address to continue.';
@@ -93,6 +120,7 @@ export const useAuthStore = create((set, get) => ({
   facebookLoginInProgress: false,
   emailLinkStatus: 'idle',
   emailLinkEmail: '',
+  emailLinkRetryAfterSeconds: 0,
   authProviderInProgress: '',
   authLastProvider: '',
   authLoginHandoffActive: false,
@@ -204,6 +232,7 @@ export const useAuthStore = create((set, get) => ({
               facebookLoginInProgress: false,
               emailLinkStatus: 'idle',
               emailLinkEmail: '',
+              emailLinkRetryAfterSeconds: 0,
               authProviderInProgress: '',
               authLastProvider: currentProvider,
               authBootstrapProfile: profile || null,
@@ -545,6 +574,7 @@ export const useAuthStore = create((set, get) => ({
           facebookLoginInProgress: false,
           emailLinkStatus: 'idle',
           emailLinkEmail: '',
+          emailLinkRetryAfterSeconds: 0,
           authProviderInProgress: '',
         },
         {
@@ -568,6 +598,7 @@ export const useAuthStore = create((set, get) => ({
           facebookLoginInProgress: false,
           emailLinkStatus: 'idle',
           emailLinkEmail: '',
+          emailLinkRetryAfterSeconds: 0,
           authProviderInProgress: '',
           authLoginHandoffActive: false,
         },
@@ -700,6 +731,7 @@ export const useAuthStore = create((set, get) => ({
           authError: 'Enter a valid email address to continue.',
           emailLinkStatus: 'failed',
           emailLinkEmail: normalizedEmail,
+          emailLinkRetryAfterSeconds: 0,
           authProviderInProgress: '',
           authLastProvider: AUTH_PROVIDER_IDS.EMAIL_LINK,
         },
@@ -723,6 +755,7 @@ export const useAuthStore = create((set, get) => ({
         authError: '',
         emailLinkStatus: isCompletingLink ? 'completing' : 'sending',
         emailLinkEmail: normalizedEmail,
+        emailLinkRetryAfterSeconds: 0,
         authProviderInProgress: AUTH_PROVIDER_IDS.EMAIL_LINK,
         authLastProvider: AUTH_PROVIDER_IDS.EMAIL_LINK,
         authLoginHandoffActive: isCompletingLink,
@@ -749,6 +782,7 @@ export const useAuthStore = create((set, get) => ({
           set,
           {
             emailLinkStatus: 'idle',
+            emailLinkRetryAfterSeconds: 0,
             authProviderInProgress: '',
             authLoginHandoffActive: true,
           },
@@ -768,6 +802,7 @@ export const useAuthStore = create((set, get) => ({
         {
           emailLinkStatus: 'sent',
           emailLinkEmail: normalizedEmail,
+          emailLinkRetryAfterSeconds: 0,
           authProviderInProgress: '',
         },
         {
@@ -791,6 +826,7 @@ export const useAuthStore = create((set, get) => ({
           authError: getEmailLinkAuthErrorMessage(error),
           emailLinkStatus: 'failed',
           emailLinkEmail: normalizedEmail,
+          emailLinkRetryAfterSeconds: getRetryAfterSeconds(error),
           authProviderInProgress: '',
           authLoginHandoffActive: false,
         },
@@ -830,6 +866,7 @@ export const useAuthStore = create((set, get) => ({
           facebookLoginInProgress: false,
           emailLinkStatus: 'idle',
           emailLinkEmail: '',
+          emailLinkRetryAfterSeconds: 0,
           authProviderInProgress: '',
           authLastProvider: '',
           authLoginHandoffActive: false,

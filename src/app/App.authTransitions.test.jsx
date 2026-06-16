@@ -270,6 +270,7 @@ function resetAllStores() {
     facebookLoginInProgress: false,
     emailLinkStatus: 'idle',
     emailLinkEmail: '',
+    emailLinkRetryAfterSeconds: 0,
     authProviderInProgress: '',
     authLastProvider: '',
     authLoginHandoffActive: false,

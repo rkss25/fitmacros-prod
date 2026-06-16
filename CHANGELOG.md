@@ -5351,35 +5351,18 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Added focused tests and Firebase setup documentation.
 - Preserved Google/Facebook behavior and did not change Landing UI.
 
-
-## AUTH-05 — Email magic-link linkDomain configuration
-
-- Added optional `VITE_FIREBASE_EMAIL_LINK_DOMAIN` runtime config support.
-- Passed `ActionCodeSettings.linkDomain` only when a custom Firebase Hosting link domain is configured.
-- Guarded against manually passing default `.firebaseapp.com` and `.web.app` domains as `linkDomain`.
-- Documented that `dynamicLinkDomain` must not be used for the current Firebase email-link setup.
-- Updated email magic-link setup notes to separate the current web/PWA flow from future native Apple/Android handling.
-
-
-## AUTH-06 — Email magic-link default domain guard
-
-- Removed the default Firebase Hosting domain from local email-link env files.
-- Kept `VITE_FIREBASE_EMAIL_LINK_DOMAIN` optional for future custom Firebase Hosting link domains.
-- Guarded email-link action settings so `.firebaseapp.com` and `.web.app` values are not passed as `linkDomain`.
-- Updated tests and setup documentation after Firebase rejected the default domain as `auth/invalid-hosting-link-domain`.
-
-## AUTH-07 — Resend-backed magic-link email templates
+## AUTH-08 — Email-aware magic-link rate-limit feedback
 **Date:** 2026-06-16
-**Type:** auth email delivery hardening
+**Type:** auth UX and backend abuse-protection refinement
 
 ### Changed
-- Added a branded fitmacros magic-link sign-in subject, HTML body, and plain-text fallback using the existing transactional email shell.
-- Added a `requestEmailSignInLink` Cloud Function that validates requests, checks allowed origins, rate-limits email-link sends, generates Firebase Admin sign-in links, and delivers the message through Resend.
-- Updated the frontend email-link sender to call the Cloud Function instead of Firebase's client-side default passwordless email sender.
-- Preserved the existing web completion flow, pending email storage, missing-email fallback, and two-minute resend cooldown.
-- Added focused tests for the magic-link template and Resend delivery helper.
-- Updated Firebase email-link setup documentation with the Resend-backed delivery flow and required Functions configuration.
+- Kept the two-minute backend magic-link rate-limit window, but scoped the limiter to the normalized requested email as well as request IP/origin.
+- Returned structured retry timing from backend rate-limit responses.
+- Updated the frontend email-link send helper to preserve backend retry metadata.
+- Added auth store and Sign In UI handling for same-email retry limits, including countdown copy and a disabled same-email retry button.
+- Allowed a different email address to proceed immediately instead of being blocked by the previous email's rate-limit window.
+- Added focused tests for backend retry metadata propagation, auth store retry state, and Sign In retry UI behavior.
 
 ### Scope
-- Magic-link email content/delivery, tests, docs, and changelog only.
-- No Landing UI, public page migration, Google/Facebook behavior, onboarding, billing, simulator/engine, ads, analytics, Firebase rules, or authenticated feature screens were modified.
+- Magic-link send rate limiting, retry feedback, tests, docs, and changelog only.
+- No Firebase Auth link completion, email template design, Google/Facebook behavior, Landing UI, onboarding, billing, simulator/engine, ads, analytics, Firebase rules, or authenticated feature screens were modified.

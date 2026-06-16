@@ -67,6 +67,7 @@ function resetAuthProviderState() {
     facebookLoginInProgress: false,
     emailLinkStatus: 'idle',
     emailLinkEmail: '',
+    emailLinkRetryAfterSeconds: 0,
     authProviderInProgress: '',
     authLastProvider: '',
     authError: '',
@@ -166,6 +167,25 @@ describe('authStore provider foundation', () => {
     expect(useAuthStore.getState().emailLinkStatus).toBe('sent');
     expect(useAuthStore.getState().emailLinkEmail).toBe('user@example.com');
     expect(useAuthStore.getState().authLastProvider).toBe(AUTH_PROVIDER_IDS.EMAIL_LINK);
+  });
+
+  it('surfaces email-link rate limits with retry timing', async () => {
+    const error = new Error('Please wait 2 minutes before trying again.');
+    error.code = 'rate_limit_exceeded';
+    error.retryAfterSeconds = 120;
+    sendEmailSignInLink.mockRejectedValue(error);
+
+    await expect(useAuthStore.getState().loginWithEmailLink('user@example.com')).rejects.toMatchObject({
+      code: 'rate_limit_exceeded',
+      retryAfterSeconds: 120,
+    });
+
+    expect(useAuthStore.getState().authError).toBe(
+      'Please wait 2:00 before requesting another email sign-in link.'
+    );
+    expect(useAuthStore.getState().emailLinkStatus).toBe('failed');
+    expect(useAuthStore.getState().emailLinkEmail).toBe('user@example.com');
+    expect(useAuthStore.getState().emailLinkRetryAfterSeconds).toBe(120);
   });
 
   it('completes an email sign-in link when the current URL is an email link', async () => {

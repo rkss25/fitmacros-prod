@@ -20,6 +20,7 @@ export default function PublicRouter({
   facebookLoginBusy,
   emailLinkStatus,
   emailLinkEmail,
+  emailLinkRetryAfterSeconds,
   authError,
   navigatePublicScreen,
   onLogin,
@@ -48,7 +49,7 @@ export default function PublicRouter({
   return (
     <ScreenCrashBoundary
       boundaryName={boundaryName}
-      resetKeys={[pathname, loginBusy, facebookLoginBusy, emailLinkStatus, activePublicScreen]}
+      resetKeys={[pathname, loginBusy, facebookLoginBusy, emailLinkStatus, emailLinkRetryAfterSeconds, activePublicScreen]}
       title={boundaryTitle}
       description={boundaryDescription}
     >
@@ -59,6 +60,7 @@ export default function PublicRouter({
           facebookLoginBusy,
           emailLinkStatus,
           emailLinkEmail,
+          emailLinkRetryAfterSeconds,
           authError,
           navigatePublicScreen,
           onLogin,
@@ -76,6 +78,7 @@ function renderPublicContent({
   facebookLoginBusy,
   emailLinkStatus,
   emailLinkEmail,
+  emailLinkRetryAfterSeconds,
   authError,
   navigatePublicScreen,
   onLogin,
@@ -89,6 +92,7 @@ function renderPublicContent({
         facebookLoading={facebookLoginBusy}
         emailLinkStatus={emailLinkStatus}
         emailLinkEmail={emailLinkEmail}
+        emailLinkRetryAfterSeconds={emailLinkRetryAfterSeconds}
         authError={authError}
         onNavigate={navigatePublicScreen}
         onLogin={onLogin}

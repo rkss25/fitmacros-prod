@@ -181,6 +181,27 @@ describe('firebase auth helpers', () => {
     expect(authModule.getPendingEmailLinkEmail()).toBe('user@example.com');
   });
 
+  it('surfaces backend email-link rate limit metadata', async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: false,
+      status: 429,
+      json: async () => ({
+        code: 'rate_limit_exceeded',
+        error: 'Please wait 2 minutes before trying again.',
+        retryAfterSeconds: 120,
+        retryAfterMs: 120000,
+      }),
+    });
+
+    await expect(authModule.sendEmailSignInLink('user@example.com')).rejects.toMatchObject({
+      code: 'rate_limit_exceeded',
+      message: 'Please wait 2 minutes before trying again.',
+      retryAfterSeconds: 120,
+      retryAfterMs: 120000,
+    });
+    expect(authModule.getPendingEmailLinkEmail()).toBe('');
+  });
+
   it('returns a needs-email result when completing an email link without stored email', async () => {
     isSignInWithEmailLinkMock.mockReturnValue(true);
 

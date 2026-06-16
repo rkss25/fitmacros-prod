@@ -71,12 +71,13 @@ Required Functions configuration:
 - `RESEND_FROM_EMAIL` must be a verified Resend sender, for example `hello@fitmacros.app`.
 - `RESEND_TO_EMAIL` should remain configured for existing support/internal delivery helpers.
 - `PUBLIC_ALLOWED_ORIGINS` or `PUBLIC_SUBMISSION_ALLOWED_ORIGINS` must include the domains allowed to request magic links, such as `https://staging.fitmacros.app` and production domains.
-- Optional: `MAGIC_LINK_RATE_LIMIT_WINDOW_MS` can tune the server-side rate-limit window. The default is two minutes.
+- Optional: `MAGIC_LINK_RATE_LIMIT_WINDOW_MS` can tune the server-side rate-limit window. The default remains two minutes. The limiter is email-aware, so a different email can request its own link while the same email waits.
 
 Security notes:
 
 - The Cloud Function never returns the generated sign-in link to the browser.
 - The Cloud Function logs safe metadata only and does not log the raw magic link.
+- Repeated requests for the same email return structured retry timing so the Sign In page can show the remaining wait time.
 - The frontend still stores the pending email locally only to complete same-device sign-in.
 - If local pending email is unavailable, the user must re-enter the same email to complete sign-in.
 

@@ -16,6 +16,7 @@ import {
   useAuthLoading,
   useAuthLoginHandoffActive,
   useEmailLinkEmail,
+  useEmailLinkRetryAfterSeconds,
   useEmailLinkStatus,
   useAuthReady,
   useAuthUser,
@@ -137,6 +138,7 @@ export default function App() {
   const facebookStoreLoginInProgress = useFacebookLoginInProgress();
   const emailLinkStatus = useEmailLinkStatus();
   const emailLinkEmail = useEmailLinkEmail();
+  const emailLinkRetryAfterSeconds = useEmailLinkRetryAfterSeconds();
   const authBootstrapProfile = useAuthBootstrapProfile();
   const authBootstrapWasCreated = useAuthBootstrapWasCreated();
   const authBootstrapStatus = useAuthBootstrapStatus();
@@ -527,6 +529,7 @@ export default function App() {
           facebookLoginBusy={facebookLoginBusy || facebookStoreLoginInProgress}
           emailLinkStatus={emailLinkStatus}
           emailLinkEmail={emailLinkEmail}
+          emailLinkRetryAfterSeconds={emailLinkRetryAfterSeconds}
           authError={authError}
           navigatePublicScreen={navigatePublicScreen}
           onLogin={handleLogin}

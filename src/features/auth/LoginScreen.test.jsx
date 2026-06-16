@@ -154,6 +154,32 @@ describe('LoginScreen', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('shows backend email-link retry countdown for the same email and allows a different email', () => {
+    render(React.createElement(LoginScreen, {
+      ...defaultProps,
+      emailLinkStatus: 'failed',
+      emailLinkEmail: 'user@example.com',
+      emailLinkRetryAfterSeconds: 120,
+      authError: 'Please wait 2:00 before requesting another email sign-in link.',
+    }));
+
+    expect(screen.getByText('Try again in 2:00')).toBeInTheDocument();
+    expect(screen.getByText('Try again in 2:00').closest('button')).toBeDisabled();
+    expect(
+      screen.getByText('Please wait 2:00 before requesting another sign-in link for user@example.com.')
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'other@example.com' },
+    });
+
+    expect(screen.getByText('Continue with email')).toBeInTheDocument();
+    expect(screen.getByText('Continue with email').closest('button')).not.toBeDisabled();
+    expect(
+      screen.queryByText('Please wait 2:00 before requesting another email sign-in link.')
+    ).not.toBeInTheDocument();
+  });
+
   it('shows email-link completion state when the returning link needs the email address', () => {
     render(React.createElement(LoginScreen, {
       ...defaultProps,

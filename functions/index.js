@@ -1025,6 +1025,37 @@ function buildSubmissionRateDocId(req, rateKey) {
   return crypto.createHash('sha256').update(rawKey).digest('hex');
 }
 
+function buildScopedRateKey(scope = '', value = '') {
+  const safeScope = String(scope || 'rate_limit').trim() || 'rate_limit';
+  const valueHash = crypto
+    .createHash('sha256')
+    .update(String(value || '').trim().toLowerCase())
+    .digest('hex');
+
+  return `${safeScope}:${valueHash}`;
+}
+
+function formatRetryAfterSeconds(milliseconds = 0) {
+  return Math.max(1, Math.ceil(Number(milliseconds || 0) / 1000));
+}
+
+function buildRetryAfterMessage(retryAfterSeconds = 0) {
+  const seconds = Math.max(1, Number(retryAfterSeconds || 0));
+  const minutesPart = Math.floor(seconds / 60);
+  const secondsPart = seconds % 60;
+  const parts = [];
+
+  if (minutesPart > 0) {
+    parts.push(`${minutesPart} minute${minutesPart === 1 ? '' : 's'}`);
+  }
+
+  if (secondsPart > 0) {
+    parts.push(`${secondsPart} second${secondsPart === 1 ? '' : 's'}`);
+  }
+
+  return `Please wait ${parts.join(' and ')} before trying again.`;
+}
+
 async function enforceDurableSubmissionRateLimit(req, res, rateKey, submissionConfig) {
   const docId = buildSubmissionRateDocId(req, rateKey);
   const docRef = db.collection(submissionConfig.rateLimitCollection).doc(docId);
@@ -1038,6 +1069,7 @@ async function enforceDurableSubmissionRateLimit(req, res, rateKey, submissionCo
       if (lastRequestAtMs && now - lastRequestAtMs < submissionConfig.rateLimitWindowMs) {
         const error = new Error('rate_limit_exceeded');
         error.code = 'rate_limit_exceeded';
+        error.retryAfterMs = Math.max(0, submissionConfig.rateLimitWindowMs - (now - lastRequestAtMs));
         throw error;
       }
 
@@ -1049,7 +1081,13 @@ async function enforceDurableSubmissionRateLimit(req, res, rateKey, submissionCo
     });
   } catch (error) {
     if (error?.code === 'rate_limit_exceeded') {
-      res.status(429).json({ error: 'Please wait a moment before trying again.' });
+      const retryAfterSeconds = formatRetryAfterSeconds(error.retryAfterMs);
+      res.status(429).json({
+        code: 'rate_limit_exceeded',
+        error: buildRetryAfterMessage(retryAfterSeconds),
+        retryAfterSeconds,
+        retryAfterMs: retryAfterSeconds * 1000,
+      });
       return false;
     }
     throw error;
@@ -1296,7 +1334,12 @@ exports.requestEmailSignInLink = onRequest(
     }
 
     try {
-      const rateLimited = await enforceDurableSubmissionRateLimit(req, res, 'magic_link_email', magicLinkConfig);
+      const rateLimited = await enforceDurableSubmissionRateLimit(
+        req,
+        res,
+        buildScopedRateKey('magic_link_email', validated.value.email),
+        magicLinkConfig
+      );
       if (!rateLimited) return;
     } catch (error) {
       logger.error('magic_link_email_rate_limit_failed', {
