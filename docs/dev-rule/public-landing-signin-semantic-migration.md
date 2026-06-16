@@ -110,3 +110,21 @@ What did not change:
 - no authenticated screens, billing, simulator/engine, ads, analytics, or food logging behavior was changed
 
 This pass is intentionally small: it improves shell/accessibility structure and copy consistency without starting the larger auth-provider implementation phase.
+
+
+## Phase 3 verified shell cleanup follow-up
+
+After the Phase 3 shell alignment pass, the shared Landing shell usage was re-checked against the actual code. Landing was already using the shared `PublicPageShell` through the public layout re-export, so no Landing shell migration was needed.
+
+Verified cleanup completed:
+
+- removed the unused `src/features/public/components/layout/PublicAuthShell.jsx` re-export because Sign In imports the shared auth shell directly from `src/components/layout/public/PublicAuthShell.jsx`
+- removed the unused `publicHero` spacing branch from `PublicPageShell`
+- removed the unused `.fm-public-page-shell--public-hero` CSS block
+
+What stayed:
+
+- the real shared `PublicPageShell` component
+- the Landing imports that use the shared public shell through `src/features/public/components/layout/PublicPageShell.jsx`
+- all used public layout re-exports
+- the Phase 3 `Start Free` copy and accessibility updates

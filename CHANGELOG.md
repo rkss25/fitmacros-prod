@@ -5281,3 +5281,17 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Public Landing CTA copy, Sign In shell semantics, public mobile navigation semantics, targeted tests, docs, and changelog only.
 - No visual redesign, image assets, Landing layout, CTA order, public chrome behavior, provider implementation, Firebase auth flow, stores, authenticated screens, billing, simulator/engine, ads, analytics, or food logging behavior was modified.
 
+## PUBLIC-41 — Public shell dead-code cleanup
+**Date:** 2026-06-16
+**Type:** verified public shell cleanup
+
+### Changed
+- Removed the unused public `PublicAuthShell` re-export under `src/features/public/components/layout` after verifying Sign In imports the shared auth shell directly.
+- Removed the unused `publicHero` spacing branch from the shared `PublicPageShell` primitive.
+- Removed the unused `.fm-public-page-shell--public-hero` CSS block from global public shell styles.
+- Updated the public semantic migration hardening note with the verified deletion scope.
+
+### Scope
+- Public shell dead-code cleanup, docs, and changelog only.
+- No Landing shell migration, visual styling, images, CTA copy beyond the already approved `Start Free` change, public chrome behavior, Sign In provider behavior, authenticated screens, stores, Firebase, billing, simulator/engine, ads, analytics, or food logging behavior was modified.
+

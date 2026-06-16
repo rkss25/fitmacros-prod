@@ -1227,10 +1227,6 @@ input[type='number']::-webkit-inner-spin-button {
   box-sizing: border-box;
 }
 
-.fm-public-page-shell--public-hero {
-  --public-page-hero-top-space: clamp(72px, 9vw, 104px);
-  --public-page-hero-bottom-space: clamp(58px, 7vw, 84px);
-}
 
 .fm-public-section {
   width: 100%;
