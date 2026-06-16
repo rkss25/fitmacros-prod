@@ -1,3 +1,17 @@
+## 2026-06-16 – Landing hero crop source correction
+
+- Replaced the active Hero WebP assets with optimized WebP exports made directly from the exact three approved ChatGPT crop images shared in the review thread.
+- Preserved the approved visual compositions instead of manually re-cropping from the master image again.
+- Kept the output optimized for fast loading while matching the approved desktop, tablet, and mobile crop previews.
+
+## PUBLIC-38 — Hero/Premium visual alignment and landing premium semantics
+
+- Refined the active Hero WebP assets in `public/brand/` so the flooring reads closer to the darker Premium treatment, with the blue/green glow below the phone neutralized across desktop, tablet, and mobile variants.
+- Added a restrained sharpening pass focused on the Hero phone and a subtle darkening pass on the device frame/bezel so the hardware feels crisper while the in-app screen stays bright.
+- Preserved the restored approved Hero compositions instead of swapping screenshots, re-framing the layout, or introducing hard masked seams.
+- Audited the landing Premium section typography semantics and replaced hard-coded Premium text colors with semantic landing variables derived from shared typography tokens so the section responds correctly to theme changes while staying readable over the dark image treatment.
+- No authenticated product screens, onboarding logic, billing/subscription flows, Firebase behavior, analytics, ads, or hosting configuration were changed in this pass.
+
 ## PUBLIC-37 — Restored hero asset cleanup and staging 403 investigation
 
 - Used the restored approved Hero WebP assets as the source of truth, then cleaned only the active Hero files in `public/brand/` instead of introducing regenerated mockups or swapping in a dulled app screenshot.

@@ -2143,6 +2143,8 @@ input[type='number']::-webkit-inner-spin-button {
 
 .fm-landing-band--premium {
   --landing-premium-bg-image: url('/brand/fitmacros-landing-premium-bg-desktop.webp');
+  --landing-premium-title-color: color-mix(in srgb, var(--type-color-card-title) 34%, white);
+  --landing-premium-body-color: color-mix(in srgb, var(--type-color-card-body) 42%, white);
 
   position: relative;
   overflow: hidden;
@@ -2201,13 +2203,13 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .fm-landing-band--premium .fm-landing-premium__title {
-  color: #f4f7f5;
+  color: var(--landing-premium-title-color);
   text-wrap: balance;
 }
 
 .fm-landing-band--premium .fm-landing-premium__copy p {
   max-width: 380px;
-  color: rgba(244, 247, 245, 0.78);
+  color: var(--landing-premium-body-color);
 }
 
 .fm-landing-premium .fm-landing-section-action {
