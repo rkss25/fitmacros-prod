@@ -262,6 +262,8 @@ function resetAllStores() {
     authReady: false,
     authError: '',
     googleLoginInProgress: false,
+    authProviderInProgress: '',
+    authLastProvider: '',
     authLoginHandoffActive: false,
     authBootstrapProfile: null,
     authBootstrapWasCreated: false,

@@ -6,6 +6,11 @@ import {
   signInWithGoogle,
   signOutUser,
 } from '../lib/firebase/auth';
+import {
+  AUTH_PROVIDER_IDS,
+  normalizeAuthProviderId,
+  resolveFirebaseUserPrimaryProvider,
+} from '../lib/firebase/authProviders';
 import { ensureUserProfileBootstrap } from '../lib/firebase/profileRepo';
 import {
   clearAnalyticsUserContext,
@@ -23,6 +28,8 @@ export const useAuthStore = create((set, get) => ({
   authReady: false,
   authError: '',
   googleLoginInProgress: false,
+  authProviderInProgress: '',
+  authLastProvider: '',
   authLoginHandoffActive: false,
   authBootstrapProfile: null,
   authBootstrapWasCreated: false,
@@ -45,6 +52,7 @@ export const useAuthStore = create((set, get) => ({
       set,
       {
         googleLoginInProgress: false,
+        authProviderInProgress: '',
         authLoginHandoffActive: false,
       },
       {
@@ -52,6 +60,17 @@ export const useAuthStore = create((set, get) => ({
         actionName: 'clear_auth_login_handoff',
       }
     ),
+
+  resolveCurrentAuthProvider: (user, fallback = AUTH_PROVIDER_IDS.UNKNOWN) => {
+    const state = get();
+    const stateProviderCandidate = state.authProviderInProgress || state.authLastProvider;
+
+    if (stateProviderCandidate) {
+      return normalizeAuthProviderId(stateProviderCandidate, fallback);
+    }
+
+    return resolveFirebaseUserPrimaryProvider(user, fallback);
+  },
 
   initAuth: () => {
     let disposed = false;
@@ -68,6 +87,7 @@ export const useAuthStore = create((set, get) => ({
 
         if (user) {
           const isPopupLoginHandoff = Boolean(get().googleLoginInProgress);
+          const currentProvider = get().resolveCurrentAuthProvider(user);
 
           safeSetStoreState(
             set,
@@ -94,7 +114,7 @@ export const useAuthStore = create((set, get) => ({
 
           if (wasCreated) {
             trackEvent(analyticsEvents.signupCompleted, {
-              provider: 'google',
+              provider: currentProvider,
             });
           }
 
@@ -110,6 +130,8 @@ export const useAuthStore = create((set, get) => ({
               authReady: true,
               authError: '',
               googleLoginInProgress: false,
+              authProviderInProgress: '',
+              authLastProvider: currentProvider,
               authBootstrapProfile: profile || null,
               authBootstrapWasCreated: Boolean(wasCreated),
               authBootstrapStatus: 'loaded',
@@ -134,6 +156,8 @@ export const useAuthStore = create((set, get) => ({
               authReady: true,
               authError: get().authError || '',
               googleLoginInProgress: false,
+              authProviderInProgress: '',
+              authLastProvider: '',
               authLoginHandoffActive: false,
               authBootstrapProfile: null,
               authBootstrapWasCreated: false,
@@ -167,6 +191,7 @@ export const useAuthStore = create((set, get) => ({
             authReady: true,
             authError: 'Unable to finish authentication setup right now.',
             googleLoginInProgress: false,
+            authProviderInProgress: '',
             authLoginHandoffActive: false,
             authBootstrapProfile: null,
             authBootstrapWasCreated: false,
@@ -196,6 +221,7 @@ export const useAuthStore = create((set, get) => ({
             {
               authError:
                 'Google sign-in did not complete in this browser. Please try again. If it still fails, test another browser or verify the Firebase auth-domain redirect setup.',
+              authProviderInProgress: '',
             },
             {
               storeName: 'authStore',
@@ -204,7 +230,7 @@ export const useAuthStore = create((set, get) => ({
           );
 
           trackEvent(analyticsEvents.loginFailed, {
-            provider: 'google',
+            provider: AUTH_PROVIDER_IDS.GOOGLE,
             method: 'redirect',
             reason: 'redirect_completed_without_user',
           });
@@ -219,8 +245,20 @@ export const useAuthStore = create((set, get) => ({
         latestObservedUser = result.user;
         hasObservedAuthState = true;
 
+        safeSetStoreState(
+          set,
+          {
+            authProviderInProgress: AUTH_PROVIDER_IDS.GOOGLE,
+            authLastProvider: AUTH_PROVIDER_IDS.GOOGLE,
+          },
+          {
+            storeName: 'authStore',
+            actionName: 'redirect_result_provider_state',
+          }
+        );
+
         trackEvent(analyticsEvents.loginSucceeded, {
-          provider: 'google',
+          provider: AUTH_PROVIDER_IDS.GOOGLE,
           method: 'redirect',
         });
       })
@@ -239,6 +277,7 @@ export const useAuthStore = create((set, get) => ({
           {
             authError: 'Unable to finish Google sign-in right now.',
             googleLoginInProgress: false,
+            authProviderInProgress: '',
             authLoginHandoffActive: false,
           },
           {
@@ -248,7 +287,7 @@ export const useAuthStore = create((set, get) => ({
         );
 
         trackEvent(analyticsEvents.loginFailed, {
-          provider: 'google',
+          provider: AUTH_PROVIDER_IDS.GOOGLE,
           method: 'redirect',
         });
       })
@@ -284,7 +323,7 @@ export const useAuthStore = create((set, get) => ({
     const preferredMethod = getPreferredGoogleSignInMethod();
 
     trackEvent(analyticsEvents.loginStarted, {
-      provider: 'google',
+      provider: AUTH_PROVIDER_IDS.GOOGLE,
       method: preferredMethod,
     });
 
@@ -293,6 +332,8 @@ export const useAuthStore = create((set, get) => ({
       {
         authError: '',
         googleLoginInProgress: preferredMethod === 'popup',
+        authProviderInProgress: AUTH_PROVIDER_IDS.GOOGLE,
+        authLastProvider: AUTH_PROVIDER_IDS.GOOGLE,
         authLoginHandoffActive: false,
         authBootstrapProfile: null,
         authBootstrapWasCreated: false,
@@ -331,7 +372,7 @@ export const useAuthStore = create((set, get) => ({
           );
         }
         trackEvent(analyticsEvents.loginSucceeded, {
-          provider: 'google',
+          provider: AUTH_PROVIDER_IDS.GOOGLE,
           method: 'popup',
         });
       }
@@ -340,6 +381,7 @@ export const useAuthStore = create((set, get) => ({
         set,
         {
           googleLoginInProgress: false,
+          authProviderInProgress: '',
         },
         {
           storeName: 'authStore',
@@ -359,6 +401,7 @@ export const useAuthStore = create((set, get) => ({
         {
           authError: 'Unable to sign in with Google right now.',
           googleLoginInProgress: false,
+          authProviderInProgress: '',
           authLoginHandoffActive: false,
         },
         {
@@ -368,7 +411,7 @@ export const useAuthStore = create((set, get) => ({
       );
 
       trackEvent(analyticsEvents.loginFailed, {
-        provider: 'google',
+        provider: AUTH_PROVIDER_IDS.GOOGLE,
         method: preferredMethod,
       });
 
@@ -393,6 +436,8 @@ export const useAuthStore = create((set, get) => ({
           authReady: true,
           authError: '',
           googleLoginInProgress: false,
+          authProviderInProgress: '',
+          authLastProvider: '',
           authLoginHandoffActive: false,
           authBootstrapProfile: null,
           authBootstrapWasCreated: false,

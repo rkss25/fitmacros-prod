@@ -20,6 +20,14 @@ export function selectAuthLoginHandoffActive() {
   return Boolean(useAuthStore.getState().authLoginHandoffActive);
 }
 
+export function selectAuthProviderInProgress() {
+  return useAuthStore.getState().authProviderInProgress || '';
+}
+
+export function selectAuthLastProvider() {
+  return useAuthStore.getState().authLastProvider || '';
+}
+
 export function selectAuthBootstrapProfile() {
   return useAuthStore.getState().authBootstrapProfile || null;
 }
@@ -50,6 +58,14 @@ export function useAuthError() {
 
 export function useAuthLoginHandoffActive() {
   return useAuthStore((state) => Boolean(state.authLoginHandoffActive));
+}
+
+export function useAuthProviderInProgress() {
+  return useAuthStore((state) => state.authProviderInProgress || '');
+}
+
+export function useAuthLastProvider() {
+  return useAuthStore((state) => state.authLastProvider || '');
 }
 
 export function useAuthBootstrapProfile() {

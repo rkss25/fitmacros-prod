@@ -5308,3 +5308,20 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Landing Premium desktop headline layout only.
 - No images, semantic color tokens, Premium masks, CTA behavior, public chrome behavior, Sign In provider behavior, Firebase auth flow, stores, authenticated screens, billing, simulator/engine, ads, analytics, or food logging behavior was modified.
 
+
+## AUTH-01 — Auth provider foundation hardening
+**Date:** 2026-06-16
+**Type:** auth foundation cleanup
+
+### Changed
+- Added shared auth provider ids and Firebase provider-id normalization for future Google, Facebook, and email-link flows.
+- Added provider-in-progress and last-provider state to the auth store so provider handoff and signup analytics no longer assume Google-only auth.
+- Replaced hardcoded Google signup tracking with provider-aware resolution from auth store state or Firebase user provider data.
+- Removed a duplicate redirect finalization call from auth bootstrap.
+- Added provider selectors/hooks for future provider UI wiring.
+- Added targeted tests for auth provider normalization and auth store provider resolution.
+- Added an auth provider foundation hardening note for the upcoming Facebook and magic-link implementation phases.
+
+### Scope
+- Auth foundation and tests only.
+- No Facebook sign-in implementation, magic-link implementation, Sign In visual behavior, public page UI, onboarding, billing, simulator/engine, ads, analytics configuration, Firebase rules, or authenticated feature screens were modified.

@@ -1,0 +1,58 @@
+# Auth Provider Foundation Hardening
+
+**Date:** 2026-06-16  
+**Scope:** Sign In auth foundation only  
+**Branding:** `fitmacros`
+
+## Verified current state
+
+The current Sign In implementation has one fully implemented provider: Google.
+
+Verified code paths:
+
+- `src/lib/firebase/auth.js` configures and runs Google popup/redirect sign-in.
+- `src/stores/authStore.js` exposes `loginWithGoogle`, `logout`, and auth bootstrap state.
+- `src/app/App.jsx` wires the login action into the public router.
+- `src/app/PublicRouter.jsx` passes only the Google login handler into `LoginScreen`.
+- `src/features/auth/LoginScreen.jsx` renders Facebook and email/magic-link UI, but those flows are not wired to real auth actions yet.
+
+## Issue found before provider expansion
+
+The auth foundation was Google-specific in a few places:
+
+- signup analytics used a hardcoded `provider: 'google'`
+- auth state had no neutral place to remember which provider initiated the current handoff
+- redirect finalization called the same function twice in `initAuth`
+
+Those are small issues while Google is the only provider, but they become risky before Facebook and magic-link sign-in are added.
+
+## Phase 4A changes
+
+This hardening pass prepares the auth layer for future providers without implementing those providers yet.
+
+Completed cleanup:
+
+- added shared auth provider ids for `google`, `facebook`, `email_link`, and `unknown`
+- added Firebase provider id normalization so future providers can map from Firebase ids into fitmacros provider ids
+- added auth store state for the provider currently in progress and the last known provider
+- replaced hardcoded Google signup analytics with provider-aware resolution
+- removed the duplicate redirect finalization call from auth bootstrap
+- added provider selectors/hooks for future UI wiring
+- added tests for provider normalization and store provider resolution
+
+## What did not change
+
+- no Facebook sign-in implementation was added
+- no magic-link sign-in implementation was added
+- no LoginScreen provider behavior changed
+- no provider button order, layout, copy, or visual styling changed
+- no Firebase Console, Meta App, or authorized-domain configuration was assumed to be complete
+- no onboarding, billing, simulator, ads, analytics setup, food logging, or authenticated screen behavior was changed
+
+## Next phase recommendation
+
+Phase 4B should implement Facebook sign-in repo-side support only after external setup requirements are documented clearly.
+
+Phase 4C should implement email magic-link sign-in repo-side support with sent/resend/completion/error states and a separate configuration guide.
+
+Both provider phases need a step-by-step setup guide for Firebase Console, Meta App setup, authorized domains, and deployment verification before being treated as production-complete.
