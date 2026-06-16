@@ -4,7 +4,7 @@ export const growthPageContent = {
     heroHeadline: 'Track.\nReflect.\nStay consistent.',
     heroSub: 'Clarity for your calories and macros.',
     heroCtas: [
-      { label: 'Start Tracking', variant: 'primary' },
+      { label: 'Start Free', variant: 'primary' },
       { label: 'Explore Features', variant: 'secondary', href: '/features' },
     ],
     heroNote: 'Web app available now · Mobile apps coming soon',
@@ -68,7 +68,7 @@ export const growthPageContent = {
     finalCta: {
       title: 'Start building better nutrition habits.',
       body: 'Track meals, trends, and habits with a calmer workflow.',
-      cta: 'Start Tracking',
+      cta: 'Start Free',
     },
 
     // Legacy fields kept for any existing consumers

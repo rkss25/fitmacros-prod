@@ -58,4 +58,11 @@ describe('publicContentRuntime', () => {
     expect(growthPage?.freePlan?.features?.map((feature) => feature.text).join(' ')).toContain('One week of history');
     expect(growthPage?.premiumPlan?.features?.map((feature) => feature.text).join(' ')).toContain('PDF reports');
   });
+
+  it('uses the approved free-start landing CTA copy', () => {
+    const growthPage = getGrowthPageContent('home');
+
+    expect(growthPage?.heroCtas?.[0]?.label).toBe('Start Free');
+    expect(growthPage?.finalCta?.cta).toBe('Start Free');
+  });
 });

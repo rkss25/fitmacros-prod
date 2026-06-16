@@ -45,6 +45,7 @@ describe('LoginScreen', () => {
     expect(screen.getByText('Continue with Facebook')).toBeInTheDocument();
     expect(screen.getByLabelText('Email')).toBeRequired();
     expect(screen.getByText('Continue with email')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Sign in to continue' })).toBeInTheDocument();
   });
 
   it('calls onLogin when the Google button is clicked', () => {

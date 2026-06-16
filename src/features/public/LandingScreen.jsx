@@ -52,7 +52,7 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
             <p className="fm-landing-hero__subtitle">{formatHeroSubtitle(content.heroSub)}</p>
             <div className="fm-landing-hero__ctas">
               <Button variant="publicPrimary" className="fm-landing-cta" onClick={() => navigatePublicPath('/login', onNavigateToLogin)}>
-                {content.heroCtas?.[0]?.label || 'Start Tracking'}
+                {content.heroCtas?.[0]?.label || 'Start Free'}
               </Button>
               <Button variant="publicSecondary" className="fm-landing-cta" onClick={() => navigatePublicPath('/features', onNavigateToFeatures)}>
                 {content.heroCtas?.[1]?.label || 'Explore Features'}

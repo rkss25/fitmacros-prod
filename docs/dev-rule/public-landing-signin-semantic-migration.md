@@ -90,3 +90,23 @@ What did not change:
 - no authenticated screens, stores, Firebase, billing, simulator/engine, ads, analytics, or food logging behavior was changed
 
 The purpose of this pass was maintainability only: the same approved values now live closer to the base component rules, which reduces future override confusion without introducing a redesign.
+
+## Phase 3 Public/Auth shell alignment
+
+The third phase kept the approved public visual system intact while tightening public shell semantics and applying the requested Landing CTA copy update.
+
+Completed cleanup:
+
+- changed the primary Landing CTA copy from `Start Tracking` to `Start Free` in the shared public content source and Landing fallback
+- kept the final CTA copy aligned with the same `Start Free` language
+- gave the Sign In shell a named accessible region tied to the existing `Sign in to continue` heading
+- made the public mobile overlay expose its link list as a real `Mobile navigation` landmark instead of a generic container
+- added targeted tests to protect the new CTA copy and Sign In shell landmark
+
+What did not change:
+
+- no Landing layout, Hero/Premium assets, section spacing, mask treatment, CTA order, or public chrome behavior was changed
+- no Facebook, magic-link, Google provider, Firebase, store, or auth business logic was changed
+- no authenticated screens, billing, simulator/engine, ads, analytics, or food logging behavior was changed
+
+This pass is intentionally small: it improves shell/accessibility structure and copy consistency without starting the larger auth-provider implementation phase.

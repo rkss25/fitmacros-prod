@@ -5266,3 +5266,18 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Landing CSS structure and docs only.
 - No images, visual redesign, Landing copy, CTA order, public chrome behavior, Sign In behavior, provider logic, authenticated screens, stores, Firebase, billing, simulator/engine, ads, analytics, or food logging behavior was modified.
 
+## PUBLIC-40 — Public/Auth shell alignment
+**Date:** 2026-06-16
+**Type:** public shell accessibility/copy cleanup
+
+### Changed
+- Updated the Landing primary and final CTA copy from `Start Tracking` to `Start Free` through the shared public content source.
+- Added a named accessible Sign In shell region tied to the existing `Sign in to continue` heading.
+- Exposed the public mobile menu link list as a `Mobile navigation` landmark instead of a generic container.
+- Added targeted tests for the updated CTA copy and Sign In shell landmark.
+- Updated the public semantic migration hardening note with the Phase 3 shell alignment scope.
+
+### Scope
+- Public Landing CTA copy, Sign In shell semantics, public mobile navigation semantics, targeted tests, docs, and changelog only.
+- No visual redesign, image assets, Landing layout, CTA order, public chrome behavior, provider implementation, Firebase auth flow, stores, authenticated screens, billing, simulator/engine, ads, analytics, or food logging behavior was modified.
+

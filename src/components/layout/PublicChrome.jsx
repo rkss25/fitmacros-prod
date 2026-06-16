@@ -216,8 +216,8 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
   return (
     <div className="fm-public-chrome">
       {menuOpen ? (
-        <div className="fm-public-overlay fm-public-overlay--open" aria-hidden={false}>
-          <div className="fm-public-overlay__inner">
+        <div className="fm-public-overlay fm-public-overlay--open">
+          <nav className="fm-public-overlay__inner" aria-label="Mobile navigation">
             {mobileNavLinks.map((link) => (
               <button
                 key={link.href}
@@ -228,7 +228,7 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
                 <span className="fm-public-mobile-link__arrow">→</span>
               </button>
             ))}
-          </div>
+          </nav>
         </div>
       ) : null}
 

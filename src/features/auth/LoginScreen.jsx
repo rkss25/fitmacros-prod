@@ -45,9 +45,9 @@ export default function LoginScreen({
   };
 
   return (
-    <PublicAuthShell>
+    <PublicAuthShell labelledBy="signin-title">
       <div className={styles.copy}>
-        <h1 className={styles.title}>Sign in to continue</h1>
+        <h1 id="signin-title" className={styles.title}>Sign in to continue</h1>
         <p className={styles.description}>Access your account and keep tracking with fitmacros.</p>
       </div>
 
