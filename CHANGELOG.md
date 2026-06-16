@@ -5351,10 +5351,10 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Added focused tests and Firebase setup documentation.
 - Preserved Google/Facebook behavior and did not change Landing UI.
 
-## AUTH-04 — Email magic-link resend cooldown
 
-- Added a two-minute resend cooldown after email magic-link send state.
-- Disabled repeated resend clicks while the cooldown is active.
-- Added countdown copy and status guidance that auth emails may take up to two minutes.
-- Reset the cooldown when the user edits the email address.
-- Added focused Sign In tests for cooldown, expiry, and email-edit reset behavior.
+## AUTH-05 — Email magic-link linkDomain configuration
+
+- Added `VITE_FIREBASE_EMAIL_LINK_DOMAIN` runtime config support.
+- Passed the configured Firebase Hosting link domain to email-link `ActionCodeSettings.linkDomain`.
+- Documented that `dynamicLinkDomain` must not be used for the current Firebase email-link setup.
+- Updated email magic-link setup notes to separate the current web/PWA flow from future native Apple/Android handling.

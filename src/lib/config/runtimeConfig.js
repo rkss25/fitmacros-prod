@@ -18,6 +18,7 @@ export const TRACKED_RUNTIME_ENV_KEYS = [
   'VITE_FIREBASE_LOG_LEVEL',
   'VITE_FIREBASE_FUNCTIONS_REGION',
   'VITE_FIREBASE_FUNCTIONS_EMULATOR_PORT',
+  'VITE_FIREBASE_EMAIL_LINK_DOMAIN',
   'VITE_ENABLE_CLIENT_PREVIEW_BILLING',
   'VITE_ANALYTICS_DEBUG',
   'VITE_SENTRY_DSN',
@@ -223,6 +224,7 @@ export function buildRuntimeConfig(env = import.meta.env, environment = globalTh
         5001
       ),
       logLevel: normalizeLogLevel(env.VITE_FIREBASE_LOG_LEVEL),
+      emailLinkDomain: normalizeText(env.VITE_FIREBASE_EMAIL_LINK_DOMAIN),
       missingConfigKeys: missingFirebaseConfigKeys,
       placeholderConfigKeys: placeholderFirebaseConfigKeys,
     },

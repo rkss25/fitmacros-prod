@@ -18,6 +18,7 @@ import {
   markPendingGoogleRedirect,
   shouldRetryGoogleSignInWithRedirect,
 } from './googleAuthFlow';
+import { runtimeConfig } from '../config/runtimeConfig';
 
 const googleProvider = new GoogleAuthProvider();
 const facebookProvider = new FacebookAuthProvider();
@@ -34,6 +35,25 @@ const EMAIL_LINK_PENDING_EMAIL_KEY = 'fitmacros.auth.emailLink.pendingEmail';
 
 function getCurrentHref() {
   return typeof globalThis.location?.href === 'string' ? globalThis.location.href : '';
+}
+
+function getEmailLinkDomain() {
+  return String(runtimeConfig.firebase.emailLinkDomain || '').trim();
+}
+
+function buildEmailLinkActionCodeSettings() {
+  const actionCodeSettings = {
+    url: getEmailLinkReturnUrl(),
+    handleCodeInApp: true,
+  };
+
+  const linkDomain = getEmailLinkDomain();
+
+  if (linkDomain) {
+    actionCodeSettings.linkDomain = linkDomain;
+  }
+
+  return actionCodeSettings;
 }
 
 function getEmailLinkReturnUrl() {
@@ -114,10 +134,7 @@ export function getPendingEmailLinkEmail() {
 export async function sendEmailSignInLink(email) {
   const normalizedEmail = String(email || '').trim();
 
-  await sendSignInLinkToEmail(auth, normalizedEmail, {
-    url: getEmailLinkReturnUrl(),
-    handleCodeInApp: true,
-  });
+  await sendSignInLinkToEmail(auth, normalizedEmail, buildEmailLinkActionCodeSettings());
 
   persistPendingEmailLinkEmail(normalizedEmail);
 

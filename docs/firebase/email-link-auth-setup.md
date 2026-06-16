@@ -11,6 +11,7 @@ The sign-in page can now:
 - complete sign-in automatically when the user returns with a valid email link and the email is still stored locally
 - ask the user to re-enter the same email when the return link is valid but the local pending email is unavailable
 - track the provider as `email_link`
+- pass an explicit Firebase Hosting email-link domain through `linkDomain` when configured
 
 ## Firebase Console setup checklist
 
@@ -24,8 +25,9 @@ The sign-in page can now:
 8. Go to **Authentication → Settings → Authorized domains**.
 9. Confirm every app domain used for login is authorized, including local/staging/production domains as needed.
 10. Review the email template used for sign-in links.
-11. Deploy the updated repo.
-12. Test with a real email address on the deployed domain.
+11. Confirm the repo/deployment has `VITE_FIREBASE_EMAIL_LINK_DOMAIN` set to the Firebase Hosting link domain for the project, for example `fitmacros-219b1.firebaseapp.com`.
+12. Deploy the updated repo.
+13. Test with a real email address on the deployed domain.
 
 ## Required domains
 
@@ -38,12 +40,25 @@ Examples to verify before production testing:
 - `fitmacros.app`
 - any `www` or Vercel preview domains you intentionally support
 
+
+## Email link domain
+
+Firebase email-link `ActionCodeSettings` now supports an explicit `linkDomain` through:
+
+```txt
+VITE_FIREBASE_EMAIL_LINK_DOMAIN=fitmacros-219b1.firebaseapp.com
+```
+
+Use a Firebase Hosting domain owned by the same Firebase project. Do not use `dynamicLinkDomain`; Firebase marks it as deprecated for email-link action settings.
+
+For the current web/PWA flow, the return URL still points back to the current app origin at `/login`, and that return domain must remain in Firebase Authentication authorized domains. Native Apple/Android link handling is separate and should be configured later only if fitmacros ships native apps.
+
 ## Test checklist
 
 1. Visit `/login`.
 2. Enter a valid email address.
 3. Click **Continue with email**.
-4. Confirm the button changes to **Resend email** and a check-email message appears.
+4. Confirm the button changes to **Resend email in 2:00** and a check-email message appears.
 5. Open the received email on the same browser first.
 6. Confirm the user signs in and continues through the existing auth/onboarding flow.
 7. Open another link test where local storage is unavailable or cleared.
@@ -54,4 +69,4 @@ Examples to verify before production testing:
 
 - No secrets are stored in the repo.
 - The repo does not configure Firebase Console settings automatically.
-- Email link delivery depends on Firebase Auth provider configuration and authorized domains.
+- Email link delivery depends on Firebase Auth provider configuration, authorized domains, and the Firebase Hosting link domain used by `linkDomain`.

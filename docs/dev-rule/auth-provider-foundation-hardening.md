@@ -121,3 +121,10 @@ Intentionally not changed:
 - Google sign-in behavior.
 - Facebook sign-in behavior.
 - Landing UI.
+
+
+## AUTH-05 — Email magic-link linkDomain configuration
+
+The email magic-link flow now exposes `VITE_FIREBASE_EMAIL_LINK_DOMAIN` and passes it to Firebase Auth as `ActionCodeSettings.linkDomain` when configured.
+
+This keeps the web return URL on `/login` while making the Firebase Hosting link domain explicit for the email action link. The implementation does not use the deprecated `dynamicLinkDomain` setting and does not add Apple/Android native app handling in this web-only pass.

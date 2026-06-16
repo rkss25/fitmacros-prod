@@ -41,6 +41,15 @@ vi.mock('./client', () => ({
   },
 }));
 
+
+vi.mock('../config/runtimeConfig', () => ({
+  runtimeConfig: {
+    firebase: {
+      emailLinkDomain: 'fitmacros-219b1.firebaseapp.com',
+    },
+  },
+}));
+
 vi.mock('./googleAuthFlow', () => ({
   clearPendingGoogleRedirect: clearPendingGoogleRedirectMock,
   getGoogleSignInInteractionMode: getGoogleSignInInteractionModeMock,
@@ -156,6 +165,7 @@ describe('firebase auth helpers', () => {
       'user@example.com',
       expect.objectContaining({
         handleCodeInApp: true,
+        linkDomain: 'fitmacros-219b1.firebaseapp.com',
         url: expect.stringContaining('/login'),
       })
     );

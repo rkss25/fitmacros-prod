@@ -82,6 +82,17 @@ describe('runtimeConfig', () => {
     ).toBe('fitmacros.app');
   });
 
+
+
+  it('exposes the optional Firebase email link domain', () => {
+    const config = buildRuntimeConfig({
+      ...baseEnv,
+      VITE_FIREBASE_EMAIL_LINK_DOMAIN: ' fitmacros-219b1.firebaseapp.com ',
+    });
+
+    expect(config.firebase.emailLinkDomain).toBe('fitmacros-219b1.firebaseapp.com');
+  });
+
   it('keeps preview domains on the configured Firebase helper domain', () => {
     expect(
       resolveFirebaseAuthDomain(baseEnv, {
