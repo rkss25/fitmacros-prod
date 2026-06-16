@@ -1852,6 +1852,7 @@ input[type='number']::-webkit-inner-spin-button {
   --landing-section-pad-y: clamp(50px, 7vw, 88px);
   --landing-seam-border: color-mix(in srgb, var(--border) 42%, transparent);
   --landing-cta-inline-size: 156px;
+  --landing-premium-copy-width: 500px;
 
   background: var(--system-background);
 }
@@ -2174,7 +2175,7 @@ input[type='number']::-webkit-inner-spin-button {
 
 .fm-landing-premium {
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(300px, 390px);
+  grid-template-columns: minmax(260px, 1fr) minmax(300px, var(--landing-premium-copy-width));
   gap: clamp(26px, 5vw, 68px);
   align-items: center;
   align-content: center;
@@ -2187,7 +2188,7 @@ input[type='number']::-webkit-inner-spin-button {
   justify-self: end;
   justify-items: end;
   gap: 11px;
-  max-width: 390px;
+  max-width: var(--landing-premium-copy-width);
   min-width: 0;
   text-align: right;
 }
@@ -2196,6 +2197,7 @@ input[type='number']::-webkit-inner-spin-button {
   color: var(--color-on-media-title);
   font-size: clamp(32px, 3.9vw, 48px);
   text-wrap: balance;
+  white-space: nowrap;
 }
 
 .fm-landing-band--premium .fm-landing-premium__copy p {
@@ -2309,6 +2311,10 @@ input[type='number']::-webkit-inner-spin-button {
     grid-template-columns: minmax(180px, 0.88fr) minmax(250px, 1fr);
     gap: clamp(18px, 4vw, 36px);
     min-height: 264px;
+  }
+
+  .fm-landing-band--premium .fm-landing-premium__title {
+    white-space: normal;
   }
 }
 
@@ -2456,6 +2462,7 @@ input[type='number']::-webkit-inner-spin-button {
   .fm-landing-band--premium .fm-landing-premium__title {
     font-size: clamp(22px, 5.8vw, 28px);
     line-height: 1.08;
+    white-space: normal;
   }
 
   .fm-landing-premium .fm-landing-premium__cta {

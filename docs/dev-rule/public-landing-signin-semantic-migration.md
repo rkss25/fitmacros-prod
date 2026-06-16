@@ -128,3 +128,18 @@ What stayed:
 - the Landing imports that use the shared public shell through `src/features/public/components/layout/PublicPageShell.jsx`
 - all used public layout re-exports
 - the Phase 3 `Start Free` copy and accessibility updates
+
+
+## Landing Premium headline polish
+
+A deployment check found that the Premium headline wrapped as `See the full` / `picture.` on a full desktop viewport. The approved copy should read as a single line on desktop while preserving smaller-viewport wrapping.
+
+Completed cleanup:
+
+- added a Landing-local Premium copy-width layout variable
+- widened the desktop Premium text lane so `See the full picture.` fits on one line
+- kept the existing mobile treatment responsive by allowing the title to wrap again at the mobile breakpoint
+
+What did not change:
+
+- no Premium images, masks, semantic color tokens, copy, CTA behavior, public chrome behavior, or auth behavior was changed

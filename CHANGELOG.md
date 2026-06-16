@@ -5295,3 +5295,16 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Public shell dead-code cleanup, docs, and changelog only.
 - No Landing shell migration, visual styling, images, CTA copy beyond the already approved `Start Free` change, public chrome behavior, Sign In provider behavior, authenticated screens, stores, Firebase, billing, simulator/engine, ads, analytics, or food logging behavior was modified.
 
+## PUBLIC-42 — Premium headline desktop polish
+**Date:** 2026-06-16
+**Type:** landing visual regression cleanup
+
+### Changed
+- Adjusted the Landing Premium desktop text lane so the approved `See the full picture.` headline can render on one line at full desktop width.
+- Added a Landing-local Premium copy-width layout variable and kept mobile wrapping behavior intact.
+- Updated the public semantic migration hardening note with the Premium headline polish scope.
+
+### Scope
+- Landing Premium desktop headline layout only.
+- No images, semantic color tokens, Premium masks, CTA behavior, public chrome behavior, Sign In provider behavior, Firebase auth flow, stores, authenticated screens, billing, simulator/engine, ads, analytics, or food logging behavior was modified.
+
