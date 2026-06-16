@@ -1,3 +1,9 @@
+## 2026-06-16 – Public mobile overlay and bottom-scroll stabilization
+
+- Unmounted the public mobile navigation overlay when closed so an invisible fixed layer cannot sit over the page during mobile zoom.
+- Added a near-bottom guard to the public header idle-reveal behavior so the header no longer fights the scroll position when the public page is bottom-clamped.
+- Kept the existing public header hide/reveal pattern and did not touch Hero images, authentication logic, authenticated screens, onboarding, Firebase, billing, analytics, ads, or simulator/engine code.
+
 ## 2026-06-16 – Landing hero crop source correction
 
 - Replaced the active Hero WebP assets with optimized WebP exports made directly from the exact three approved ChatGPT crop images shared in the review thread.

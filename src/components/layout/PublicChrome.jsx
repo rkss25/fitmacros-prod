@@ -76,10 +76,27 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
       }
     };
 
+    const getScrollMetrics = () => {
+      const currentScrollTop = Math.max(0, scrollElement.scrollTop);
+      const bottomDistance = Math.max(
+        0,
+        scrollElement.scrollHeight - scrollElement.clientHeight - currentScrollTop,
+      );
+
+      return {
+        currentScrollTop,
+        isNearBottom: bottomDistance <= 24,
+      };
+    };
+
     const scheduleIdleReveal = () => {
       clearIdleTimer();
       scrollIdleTimerRef.current = window.setTimeout(() => {
-        setHeaderVisible(true);
+        const { currentScrollTop, isNearBottom } = getScrollMetrics();
+
+        if (currentScrollTop <= 12 || menuOpen || !isNearBottom) {
+          setHeaderVisible(true);
+        }
       }, 5000);
     };
 
@@ -89,19 +106,25 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
       scrollAnimationFrameRef.current = window.requestAnimationFrame(() => {
         scrollAnimationFrameRef.current = null;
 
-        const currentScrollTop = Math.max(0, scrollElement.scrollTop);
+        const { currentScrollTop, isNearBottom } = getScrollMetrics();
         const delta = currentScrollTop - lastScrollTopRef.current;
 
         if (currentScrollTop <= 12 || menuOpen) {
           setHeaderVisible(true);
+          scheduleIdleReveal();
+        } else if (isNearBottom) {
+          clearIdleTimer();
         } else if (delta > 6 && currentScrollTop > 80) {
           setHeaderVisible(false);
+          scheduleIdleReveal();
         } else if (delta < -6) {
           setHeaderVisible(true);
+          scheduleIdleReveal();
+        } else {
+          scheduleIdleReveal();
         }
 
         lastScrollTopRef.current = currentScrollTop;
-        scheduleIdleReveal();
       });
     };
 
@@ -192,21 +215,22 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
 
   return (
     <div className="fm-public-chrome">
-      <div className={menuOpen ? 'fm-public-overlay fm-public-overlay--open' : 'fm-public-overlay'} aria-hidden={!menuOpen}>
-        <div className="fm-public-overlay__inner">
-          {mobileNavLinks.map((link) => (
-            <button
-              key={link.href}
-              className={isActive(link.href) ? 'fm-public-mobile-link fm-public-mobile-link--active' : 'fm-public-mobile-link'}
-              onClick={() => navigate(link.href)}
-              tabIndex={menuOpen ? 0 : -1}
-            >
-              <span>{link.label}</span>
-              <span className="fm-public-mobile-link__arrow">→</span>
-            </button>
-          ))}
+      {menuOpen ? (
+        <div className="fm-public-overlay fm-public-overlay--open" aria-hidden={false}>
+          <div className="fm-public-overlay__inner">
+            {mobileNavLinks.map((link) => (
+              <button
+                key={link.href}
+                className={isActive(link.href) ? 'fm-public-mobile-link fm-public-mobile-link--active' : 'fm-public-mobile-link'}
+                onClick={() => navigate(link.href)}
+              >
+                <span>{link.label}</span>
+                <span className="fm-public-mobile-link__arrow">→</span>
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <header className={headerVisible ? 'fm-public-header' : 'fm-public-header fm-public-header--hidden'}>
         <div className="fm-public-header__inner">
