@@ -5225,3 +5225,18 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 
 - Landing polish: darkened the phone in the hero WebP assets to better align the hero device treatment with the Premium section while preserving the approved composition and recent CTA/layout work.
 - Landing hero correction: reverted the hero background assets to the provided pre-darkening versions and kept only the requested landing polish changes (hero subtext period + mobile line break, and slightly reduced CTA widths).
+
+## PUBLIC-37 — Landing and Sign In Phase 1 audit hardening
+**Date:** 2026-06-16
+**Type:** public landing/sign-in production polish
+
+### Changed
+- Restored semantic Premium section color ownership in the later Landing override so Premium title/body colors resolve through shared typography tokens instead of fixed text colors.
+- Routed the Premium matte/scrim treatment through section variables backed by the existing brand contrast token while preserving the approved dark photographic direction.
+- Corrected the Landing Hero desktop image intrinsic dimensions to match the active approved WebP asset.
+- Added a root `.gitignore` for generated folders and logs without ignoring `.env`, `.env.*`, `functions/.env`, or `functions/.env.*` files.
+- Added a focused public Landing/Sign In Phase 1 hardening note documenting the verified audit follow-up and deferred auth-provider work.
+
+### Scope
+- Landing CSS semantics, Landing Hero image metadata, repo hygiene, docs, and changelog only.
+- No Facebook sign-in, magic-link sign-in, Google sign-in behavior, authenticated screens, onboarding, billing, Firebase rules, simulator/engine, ads, analytics, food logging, or store behavior was modified.

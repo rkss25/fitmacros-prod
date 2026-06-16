@@ -2,28 +2,7 @@ node_modules/
 dist/
 coverage/
 .vite/
-.DS_Store
 *.log
-
-# Local environment files
-# Root .env is intentionally not part of the tracked workflow.
-# .env.development is intentionally tracked for StackBlitz dev compatibility.
-.env
-.env.local
-.env.development.local
-.env.staging.local
-.env.production.local
-.env.test.local
-.env.*.local
-
-# Keep templates tracked
-!.env.example
-
-# Functions local-only env files
-functions/.env*
-!functions/.env.example
-
-# Firebase local emulator state and logs
 .firebase/
 firebase-debug.log
 firestore-debug.log
