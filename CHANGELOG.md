@@ -5253,3 +5253,16 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Shared token cleanup, docs, and changelog only.
 - No visual CSS values, images, layout, auth behavior, public chrome behavior, authenticated screens, stores, Firebase, simulator/engine, ads, analytics, or food logging behavior was modified.
+## PUBLIC-39 — Landing CSS structural hardening
+**Date:** 2026-06-16
+**Type:** public landing implementation cleanup
+
+### Changed
+- Consolidated the final approved Hero, Premium, Workflow, and Landing CTA CSS values from later public override blocks into the canonical Landing section rules.
+- Removed superseded `PUBLIC-25`, `PUBLIC-27`, and `PUBLIC-36` override blocks after preserving their final computed values in the main Landing CSS structure.
+- Updated the public semantic migration hardening note with the Phase 2 structural cleanup scope.
+
+### Scope
+- Landing CSS structure and docs only.
+- No images, visual redesign, Landing copy, CTA order, public chrome behavior, Sign In behavior, provider logic, authenticated screens, stores, Firebase, billing, simulator/engine, ads, analytics, or food logging behavior was modified.
+

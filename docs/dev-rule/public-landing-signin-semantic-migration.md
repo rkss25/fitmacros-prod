@@ -68,3 +68,25 @@ Removed categories:
 - unused warning/orange aliases that were not consumed by code
 
 This cleanup intentionally avoided removing broad typography, spacing, sizing, radius, or motion aliases in this pass because those are outside the Landing/Sign In color-semantics scope and may require a larger authenticated-app regression review.
+
+## Phase 2 Landing CSS structural hardening
+
+The second phase kept the approved Landing Page visuals locked while reducing the amount of historical override layering in `src/styles/globals.css`.
+
+Completed cleanup:
+
+- moved the final Hero media mask values into the canonical Hero rules
+- moved the final Hero mobile layout values into the canonical mobile Hero breakpoint
+- moved the final Premium media background, mask, sizing, and copy alignment values into the canonical Premium rules
+- moved the shared Landing CTA sizing rules into the main Landing section structure
+- moved final responsive Workflow spacing into the matching canonical breakpoints
+- removed superseded `PUBLIC-25`, `PUBLIC-27`, and `PUBLIC-36` override blocks after their final values were consolidated
+
+What did not change:
+
+- no Hero, Workflow, or Premium image files were changed
+- no Landing copy, layout intent, CTA order, public navigation, mobile overlay behavior, or header hide/reveal behavior was changed
+- no Sign In page behavior or provider logic was changed
+- no authenticated screens, stores, Firebase, billing, simulator/engine, ads, analytics, or food logging behavior was changed
+
+The purpose of this pass was maintainability only: the same approved values now live closer to the base component rules, which reduces future override confusion without introducing a redesign.

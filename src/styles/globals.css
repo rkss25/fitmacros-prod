@@ -1855,6 +1855,7 @@ input[type='number']::-webkit-inner-spin-button {
 .fm-landing-page {
   --landing-section-pad-y: clamp(50px, 7vw, 88px);
   --landing-seam-border: color-mix(in srgb, var(--border) 42%, transparent);
+  --landing-cta-inline-size: 156px;
 
   background: var(--system-background);
 }
@@ -1905,14 +1906,10 @@ input[type='number']::-webkit-inner-spin-button {
   z-index: -1;
   background:
     linear-gradient(90deg,
-      color-mix(in srgb, var(--system-background) 90%, transparent) 0%,
-      color-mix(in srgb, var(--system-background) 78%, transparent) 30%,
-      color-mix(in srgb, var(--system-background) 40%, transparent) 56%,
-      color-mix(in srgb, var(--system-background) 10%, transparent) 100%),
-    linear-gradient(180deg,
-      color-mix(in srgb, var(--system-background) 16%, transparent) 0%,
-      transparent 52%,
-      color-mix(in srgb, var(--system-background) 48%, transparent) 100%);
+      rgb(var(--color-media-ink-rgb) / 0.82) 0%,
+      rgb(var(--color-media-ink-rgb) / 0.68) 28%,
+      rgb(var(--color-media-ink-rgb) / 0.38) 54%,
+      rgb(var(--color-media-ink-rgb) / 0.08) 100%);
 }
 
 .fm-landing-hero .fm-public-page-shell {
@@ -1961,6 +1958,7 @@ input[type='number']::-webkit-inner-spin-button {
   line-height: 1.03;
   letter-spacing: -0.06em;
   text-wrap: balance;
+  white-space: pre-line;
 }
 
 .fm-landing-hero__subtitle {
@@ -1985,6 +1983,14 @@ input[type='number']::-webkit-inner-spin-button {
   flex-wrap: wrap;
   gap: 12px;
   padding-top: 8px;
+}
+
+.fm-landing-page .fm-landing-cta,
+.fm-landing-page .fm-landing-section-action,
+.fm-landing-page .fm-landing-premium__cta {
+  width: var(--landing-cta-inline-size);
+  min-width: var(--landing-cta-inline-size);
+  max-width: var(--landing-cta-inline-size);
 }
 
 .fm-landing-band {
@@ -2143,41 +2149,26 @@ input[type='number']::-webkit-inner-spin-button {
 
 .fm-landing-band--premium {
   --landing-premium-bg-image: url('/brand/fitmacros-landing-premium-bg-desktop.webp');
-  --landing-premium-title-color: var(--color-on-media-title);
-  --landing-premium-body-color: var(--color-on-media-body);
 
   position: relative;
   overflow: hidden;
-  padding: clamp(40px, 4.6vw, 58px) 0;
-  background-color: var(--color-media-matte-soft);
+  padding: clamp(52px, 6vw, 80px) 0;
+  border-bottom: 1px solid var(--landing-seam-border);
+  background-color: var(--color-media-matte);
   background-image:
     linear-gradient(90deg,
-      rgb(var(--color-media-depth-rgb) / 0.16) 0%,
-      rgb(var(--color-media-depth-rgb) / 0.34) 42%,
-      rgb(var(--color-media-depth-rgb) / 0.76) 69%,
-      rgb(var(--color-media-depth-rgb) / 0.94) 100%),
-    linear-gradient(180deg,
-      rgb(var(--color-media-depth-rgb) / 0.36) 0%,
-      rgb(var(--color-media-depth-rgb) / 0.03) 46%,
-      rgb(var(--color-media-depth-rgb) / 0.48) 100%),
+      rgb(var(--color-media-ink-rgb) / 0) 0%,
+      rgb(var(--color-media-ink-rgb) / 0.02) 52%,
+      rgb(var(--color-media-ink-rgb) / 0.24) 72%,
+      rgb(var(--color-media-ink-rgb) / 0.68) 100%),
     var(--landing-premium-bg-image);
-  background-position: center, center, left center;
+  background-position: center, left center;
   background-repeat: no-repeat;
-  background-size: cover;
+  background-size: cover, auto 108%;
 }
 
 .fm-landing-band--premium::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 44% 44%, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 28%),
-    linear-gradient(180deg,
-      rgb(var(--color-on-media-rgb) / 0.035) 0%,
-      transparent 18%,
-      transparent 78%,
-      rgb(var(--color-media-ink-rgb) / 0.34) 100%);
+  content: none;
 }
 
 .fm-landing-band--premium > * {
@@ -2187,37 +2178,43 @@ input[type='number']::-webkit-inner-spin-button {
 
 .fm-landing-premium {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 420px) auto;
-  gap: clamp(16px, 3vw, 28px);
+  grid-template-columns: minmax(260px, 1fr) minmax(300px, 390px);
+  gap: clamp(26px, 5vw, 68px);
   align-items: center;
-  min-height: clamp(184px, 17vw, 236px);
+  align-content: center;
+  min-height: clamp(286px, 24vw, 366px);
 }
 
 .fm-landing-premium__copy {
   display: grid;
   grid-column: 2;
-  justify-items: start;
-  gap: 8px;
-  max-width: 420px;
+  justify-self: end;
+  justify-items: end;
+  gap: 11px;
+  max-width: 390px;
   min-width: 0;
+  text-align: right;
 }
 
 .fm-landing-band--premium .fm-landing-premium__title {
-  color: var(--landing-premium-title-color);
+  color: var(--color-on-media-title);
+  font-size: clamp(32px, 3.9vw, 48px);
   text-wrap: balance;
 }
 
 .fm-landing-band--premium .fm-landing-premium__copy p {
-  max-width: 380px;
-  color: var(--landing-premium-body-color);
+  max-width: 360px;
+  color: var(--color-on-media-body);
 }
 
-.fm-landing-premium .fm-landing-section-action {
-  grid-column: 3;
+.fm-landing-premium .fm-landing-premium__cta {
+  grid-column: auto;
+  margin-top: 8px;
   justify-self: end;
 }
 
 .fm-landing-final {
+  border-top: 0;
   border-bottom: 1px solid var(--landing-seam-border);
 }
 
@@ -2266,14 +2263,10 @@ input[type='number']::-webkit-inner-spin-button {
   .fm-landing-hero__shade {
     background:
       linear-gradient(90deg,
-        color-mix(in srgb, var(--system-background) 92%, transparent) 0%,
-        color-mix(in srgb, var(--system-background) 78%, transparent) 36%,
-        color-mix(in srgb, var(--system-background) 34%, transparent) 68%,
-        color-mix(in srgb, var(--system-background) 8%, transparent) 100%),
-      linear-gradient(180deg,
-        color-mix(in srgb, var(--system-background) 16%, transparent) 0%,
-        transparent 50%,
-        color-mix(in srgb, var(--system-background) 52%, transparent) 100%);
+        rgb(var(--color-media-ink-rgb) / 0.80) 0%,
+        rgb(var(--color-media-ink-rgb) / 0.64) 36%,
+        rgb(var(--color-media-ink-rgb) / 0.32) 68%,
+        rgb(var(--color-media-ink-rgb) / 0.08) 100%);
   }
 
   .fm-landing-hero__copy {
@@ -2302,6 +2295,7 @@ input[type='number']::-webkit-inner-spin-button {
 @media (max-width: 980px) {
   .fm-landing-workflow {
     grid-template-columns: 1fr;
+    gap: clamp(36px, 8vw, 58px);
   }
 
   .fm-landing-workflow__visual {
@@ -2311,36 +2305,37 @@ input[type='number']::-webkit-inner-spin-button {
   .fm-landing-band--premium {
     --landing-premium-bg-image: url('/brand/fitmacros-landing-premium-bg-tablet.webp');
 
-    background-position: center, center, left center;
+    background-position: center, left center;
+    background-size: cover, auto 104%;
   }
 
   .fm-landing-premium {
-    grid-template-columns: minmax(0, 1fr) minmax(270px, 360px) auto;
-    gap: 16px;
-    min-height: 214px;
+    grid-template-columns: minmax(180px, 0.88fr) minmax(250px, 1fr);
+    gap: clamp(18px, 4vw, 36px);
+    min-height: 264px;
   }
 }
 
 @media (max-width: 760px) {
   .fm-landing-hero {
-    min-height: clamp(650px, 92svh, 820px);
-    align-items: start;
+    min-height: clamp(650px, 90svh, 800px);
+    align-items: center;
   }
 
   .fm-landing-hero__image {
-    object-position: center bottom;
+    object-position: center center;
   }
 
   .fm-landing-hero__shade {
     background:
       linear-gradient(90deg,
-        color-mix(in srgb, var(--system-background) 92%, transparent) 0%,
-        color-mix(in srgb, var(--system-background) 78%, transparent) 55%,
-        color-mix(in srgb, var(--system-background) 28%, transparent) 100%),
+        rgb(var(--color-media-ink-rgb) / 0.68) 0%,
+        rgb(var(--color-media-ink-rgb) / 0.48) 48%,
+        rgb(var(--color-media-ink-rgb) / 0.18) 100%),
       linear-gradient(180deg,
-        color-mix(in srgb, var(--system-background) 20%, transparent) 0%,
-        color-mix(in srgb, var(--system-background) 12%, transparent) 44%,
-        color-mix(in srgb, var(--system-background) 66%, transparent) 100%);
+        rgb(var(--color-media-ink-rgb) / 0.22) 0%,
+        rgb(var(--color-media-ink-rgb) / 0.04) 46%,
+        rgb(var(--color-media-ink-rgb) / 0.16) 100%);
   }
 
   .fm-landing-hero .fm-public-page-shell {
@@ -2349,23 +2344,29 @@ input[type='number']::-webkit-inner-spin-button {
   }
 
   .fm-landing-hero__copy {
-    justify-items: center;
-    gap: 13px;
-    width: min(100%, 360px);
-    margin: 0 auto;
-    padding: clamp(38px, 8svh, 60px) 0 clamp(42px, 9svh, 70px);
-    text-align: center;
+    justify-items: start;
+    gap: 14px;
+    width: min(100%, 340px);
+    margin: 0;
+    padding: clamp(56px, 10svh, 86px) 0 clamp(74px, 14svh, 118px);
+    text-align: left;
+  }
+
+  .fm-landing-hero__title,
+  .fm-landing-hero__subtitle,
+  .fm-landing-pill {
+    text-align: left;
   }
 
   .fm-landing-hero__title {
-    max-width: 350px;
+    max-width: 332px;
     font-size: clamp(32px, 8.7vw, 40px);
     line-height: 1.05;
     letter-spacing: -0.055em;
   }
 
   .fm-landing-hero__subtitle {
-    max-width: 284px;
+    max-width: 320px;
     font-size: var(--type-size-body);
     line-height: 1.52;
   }
@@ -2381,15 +2382,17 @@ input[type='number']::-webkit-inner-spin-button {
   .fm-landing-hero__ctas {
     width: auto;
     align-items: flex-start;
-    justify-content: flex-start;
     flex-direction: column;
+    justify-content: flex-start;
     gap: 10px;
     margin: 0;
   }
 
   .fm-landing-hero__ctas .fm-landing-cta {
+    flex: 0 0 auto;
     width: var(--landing-cta-inline-size);
     min-width: var(--landing-cta-inline-size);
+    max-width: var(--landing-cta-inline-size);
   }
 
   .fm-landing-hero__ctas .fm-landing-cta:first-child {
@@ -2429,32 +2432,39 @@ input[type='number']::-webkit-inner-spin-button {
   .fm-landing-band--premium {
     --landing-premium-bg-image: url('/brand/fitmacros-landing-premium-bg-mobile.webp');
 
-    padding: 36px 0;
+    padding: 34px 0;
     background-image:
-      linear-gradient(180deg,
-        rgb(var(--color-media-depth-rgb) / 0.84) 0%,
-        rgb(var(--color-media-depth-rgb) / 0.62) 44%,
-        rgb(var(--color-media-depth-rgb) / 0.88) 100%),
       linear-gradient(90deg,
-        rgb(var(--color-media-depth-rgb) / 0.46) 0%,
-        rgb(var(--color-media-depth-rgb) / 0.72) 62%,
-        rgb(var(--color-media-depth-rgb) / 0.9) 100%),
+        rgb(var(--color-media-ink-rgb) / 0) 0%,
+        rgb(var(--color-media-ink-rgb) / 0.04) 46%,
+        rgb(var(--color-media-ink-rgb) / 0.28) 70%,
+        rgb(var(--color-media-ink-rgb) / 0.76) 100%),
       var(--landing-premium-bg-image);
-    background-position: center, center, left 64%;
+    background-position: center, left center;
+    background-size: cover, auto 106%;
   }
 
   .fm-landing-premium {
-    grid-template-columns: 1fr;
-    min-height: 208px;
+    grid-template-columns: minmax(170px, 0.94fr) minmax(0, 0.78fr);
+    gap: 14px;
+    min-height: 248px;
+    align-content: center;
   }
 
   .fm-landing-premium__copy {
-    grid-column: 1;
-    max-width: 350px;
+    grid-column: 2;
+    gap: 8px;
+    max-width: 282px;
   }
 
-  .fm-landing-premium .fm-landing-section-action {
-    grid-column: 1;
+  .fm-landing-band--premium .fm-landing-premium__title {
+    font-size: clamp(22px, 5.8vw, 28px);
+    line-height: 1.08;
+  }
+
+  .fm-landing-premium .fm-landing-premium__cta {
+    grid-column: auto;
+    margin-top: 7px;
     justify-self: end;
   }
 }
@@ -2462,11 +2472,11 @@ input[type='number']::-webkit-inner-spin-button {
 @supports not (height: 1svh) {
   @media (max-width: 760px) {
     .fm-landing-hero {
-      min-height: clamp(650px, 92vh, 820px);
+      min-height: clamp(650px, 90vh, 800px);
     }
 
     .fm-landing-hero__copy {
-      padding: clamp(38px, 8vh, 60px) 0 clamp(42px, 9vh, 70px);
+      padding: clamp(56px, 10vh, 86px) 0 clamp(74px, 14vh, 118px);
     }
   }
 }
@@ -2488,12 +2498,16 @@ input[type='number']::-webkit-inner-spin-button {
   }
 
   .fm-landing-band--premium {
-    padding: 34px 0;
-    background-position: center, center, left 66%;
+    background-size: cover, auto 104%;
+  }
+
+  .fm-landing-premium {
+    grid-template-columns: minmax(142px, 0.84fr) minmax(0, 0.78fr);
+    gap: 12px;
   }
 
   .fm-landing-premium__copy {
-    max-width: 320px;
+    max-width: 268px;
   }
 }
 
@@ -3270,291 +3284,10 @@ input[type='number']::-webkit-inner-spin-button {
 
 @media (max-width: 560px) {
   .fm-landing-workflow {
-    gap: 20px;
+    gap: 44px;
   }
 
   .fm-landing-workflow__visual {
     width: min(100%, 420px);
-  }
-}
-
-
-
-/* PUBLIC-25 — Hero smaller-viewport crop and overlay correction */
-.fm-landing-hero__shade {
-  background:
-    linear-gradient(90deg,
-      rgb(var(--color-media-ink-rgb) / 0.82) 0%,
-      rgb(var(--color-media-ink-rgb) / 0.68) 28%,
-      rgb(var(--color-media-ink-rgb) / 0.38) 54%,
-      rgb(var(--color-media-ink-rgb) / 0.08) 100%);
-}
-
-@media (max-width: 1180px) {
-  .fm-landing-hero__shade {
-    background:
-      linear-gradient(90deg,
-        rgb(var(--color-media-ink-rgb) / 0.80) 0%,
-        rgb(var(--color-media-ink-rgb) / 0.64) 36%,
-        rgb(var(--color-media-ink-rgb) / 0.32) 68%,
-        rgb(var(--color-media-ink-rgb) / 0.08) 100%);
-  }
-}
-
-@media (max-width: 760px) {
-  .fm-landing-hero {
-    min-height: clamp(650px, 90svh, 800px);
-    align-items: center;
-  }
-
-  .fm-landing-hero__image {
-    object-position: center center;
-  }
-
-  .fm-landing-hero__shade {
-    background:
-      linear-gradient(90deg,
-        rgb(var(--color-media-ink-rgb) / 0.68) 0%,
-        rgb(var(--color-media-ink-rgb) / 0.48) 48%,
-        rgb(var(--color-media-ink-rgb) / 0.18) 100%),
-      linear-gradient(180deg,
-        rgb(var(--color-media-ink-rgb) / 0.22) 0%,
-        rgb(var(--color-media-ink-rgb) / 0.04) 46%,
-        rgb(var(--color-media-ink-rgb) / 0.16) 100%);
-  }
-
-  .fm-landing-hero__copy {
-    justify-items: start;
-    gap: 14px;
-    width: min(100%, 340px);
-    margin: 0;
-    padding: clamp(56px, 10svh, 86px) 0 clamp(74px, 14svh, 118px);
-    text-align: left;
-  }
-
-  .fm-landing-hero__title,
-  .fm-landing-hero__subtitle,
-  .fm-landing-pill {
-    text-align: left;
-  }
-
-  .fm-landing-hero__title {
-    max-width: 332px;
-  }
-
-  .fm-landing-hero__subtitle {
-    max-width: 320px;
-  }
-
-  .fm-landing-hero__ctas {
-    width: min(100%, 360px);
-    align-items: stretch;
-    flex-direction: column;
-    justify-content: flex-start;
-    margin: 0;
-  }
-
-  .fm-landing-hero__ctas .fm-landing-cta {
-    width: 100%;
-  }
-
-  .fm-landing-hero__ctas .fm-landing-cta:first-child {
-    order: 2;
-  }
-
-  .fm-landing-hero__ctas .fm-landing-cta:last-child {
-    order: 1;
-  }
-}
-
-@supports not (height: 1svh) {
-  @media (max-width: 760px) {
-    .fm-landing-hero {
-      min-height: clamp(650px, 90vh, 800px);
-    }
-
-    .fm-landing-hero__copy {
-      padding: clamp(56px, 10vh, 86px) 0 clamp(74px, 14vh, 118px);
-    }
-  }
-}
-
-/* PUBLIC-27 — Landing copy, Premium mockup band, and section-divider polish */
-.fm-landing-hero__title {
-  white-space: pre-line;
-}
-
-.fm-landing-band--premium {
-  --landing-premium-bg-image: url('/brand/fitmacros-landing-premium-bg-desktop.webp');
-
-  padding: clamp(52px, 6vw, 80px) 0;
-  border-bottom: 1px solid var(--landing-seam-border);
-  background-color: var(--color-media-matte);
-  background-image:
-    linear-gradient(90deg,
-      rgb(var(--color-media-ink-rgb) / 0) 0%,
-      rgb(var(--color-media-ink-rgb) / 0.02) 52%,
-      rgb(var(--color-media-ink-rgb) / 0.24) 72%,
-      rgb(var(--color-media-ink-rgb) / 0.68) 100%),
-    var(--landing-premium-bg-image);
-  background-position: center, left center;
-  background-repeat: no-repeat;
-  background-size: cover, auto 108%;
-}
-
-.fm-landing-band--premium::before {
-  content: none;
-}
-
-.fm-landing-premium {
-  display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(300px, 390px);
-  gap: clamp(26px, 5vw, 68px);
-  align-items: center;
-  align-content: center;
-  min-height: clamp(286px, 24vw, 366px);
-}
-
-.fm-landing-premium__copy {
-  grid-column: 2;
-  justify-self: end;
-  display: grid;
-  justify-items: end;
-  gap: 11px;
-  max-width: 390px;
-  min-width: 0;
-  text-align: right;
-}
-
-.fm-landing-band--premium .fm-landing-premium__title {
-  color: var(--color-on-media-title);
-  font-size: clamp(32px, 3.9vw, 48px);
-  text-wrap: balance;
-}
-
-.fm-landing-band--premium .fm-landing-premium__copy p {
-  max-width: 360px;
-  color: var(--color-on-media-body);
-}
-
-.fm-landing-premium .fm-landing-premium__cta {
-  grid-column: auto;
-  margin-top: 8px;
-  justify-self: end;
-}
-
-.fm-landing-final {
-  border-top: 0;
-  border-bottom: 1px solid var(--landing-seam-border);
-}
-
-@media (max-width: 980px) {
-  .fm-landing-band--premium {
-    --landing-premium-bg-image: url('/brand/fitmacros-landing-premium-bg-tablet.webp');
-
-    background-position: center, left center;
-    background-size: cover, auto 104%;
-  }
-
-  .fm-landing-premium {
-    grid-template-columns: minmax(180px, 0.88fr) minmax(250px, 1fr);
-    gap: clamp(18px, 4vw, 36px);
-    min-height: 264px;
-  }
-}
-
-@media (max-width: 760px) {
-  .fm-landing-band--premium {
-    --landing-premium-bg-image: url('/brand/fitmacros-landing-premium-bg-mobile.webp');
-
-    padding: 34px 0;
-    background-image:
-      linear-gradient(90deg,
-        rgb(var(--color-media-ink-rgb) / 0) 0%,
-        rgb(var(--color-media-ink-rgb) / 0.04) 46%,
-        rgb(var(--color-media-ink-rgb) / 0.28) 70%,
-        rgb(var(--color-media-ink-rgb) / 0.76) 100%),
-      var(--landing-premium-bg-image);
-    background-position: center, left center;
-    background-size: cover, auto 106%;
-  }
-
-  .fm-landing-premium {
-    grid-template-columns: minmax(170px, 0.94fr) minmax(0, 0.78fr);
-    gap: 14px;
-    min-height: 248px;
-    align-content: center;
-  }
-
-  .fm-landing-premium__copy {
-    grid-column: 2;
-    gap: 8px;
-    max-width: 282px;
-  }
-
-  .fm-landing-band--premium .fm-landing-premium__title {
-    font-size: clamp(22px, 5.8vw, 28px);
-    line-height: 1.08;
-  }
-
-  .fm-landing-premium .fm-landing-premium__cta {
-    grid-column: auto;
-    margin-top: 7px;
-    justify-self: end;
-  }
-}
-
-@media (max-width: 420px) {
-  .fm-landing-band--premium {
-    background-size: cover, auto 104%;
-  }
-
-  .fm-landing-premium {
-    grid-template-columns: minmax(142px, 0.84fr) minmax(0, 0.78fr);
-    gap: 12px;
-  }
-
-  .fm-landing-premium__copy {
-    max-width: 268px;
-  }
-}
-
-
-/* PUBLIC-36 — Landing asset polish and shared CTA dimensions */
-.fm-landing-page {
-  --landing-cta-inline-size: 156px;
-}
-
-.fm-landing-page .fm-landing-cta,
-.fm-landing-page .fm-landing-section-action,
-.fm-landing-page .fm-landing-premium__cta {
-  width: var(--landing-cta-inline-size);
-  min-width: var(--landing-cta-inline-size);
-  max-width: var(--landing-cta-inline-size);
-}
-
-@media (max-width: 980px) {
-  .fm-landing-workflow {
-    gap: clamp(36px, 8vw, 58px);
-  }
-}
-
-@media (max-width: 760px) {
-  .fm-landing-hero__ctas {
-    width: auto;
-    align-items: flex-start;
-  }
-
-  .fm-landing-hero__ctas .fm-landing-cta {
-    flex: 0 0 auto;
-    width: var(--landing-cta-inline-size);
-    min-width: var(--landing-cta-inline-size);
-    max-width: var(--landing-cta-inline-size);
-  }
-}
-
-@media (max-width: 560px) {
-  .fm-landing-workflow {
-    gap: 44px;
   }
 }
