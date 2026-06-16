@@ -312,7 +312,7 @@ describe('templateStore', () => {
     useTemplateStore.setState({ templates });
 
     for (let index = 0; index < FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT; index += 1) {
-      consumeTemplateManagementUsage(new Date('2026-06-09T00:00:00.000Z'));
+      consumeTemplateManagementUsage();
     }
 
     const updated = await useTemplateStore.getState().updateTemplate('user_123', 'tpl_1', {

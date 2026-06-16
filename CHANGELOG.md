@@ -1,3 +1,10 @@
+## 2026-06-16 – Test expectation alignment for current product contracts
+
+- Updated public footer content tests to match the current metadata-safe footer contract: 5 company links, 3 legal links, and 4 social labels.
+- Updated the template management-limit test to seed usage in the active runtime week instead of a fixed historical week so the weekly free-plan guard is tested deterministically.
+- Updated `ProfileOnboardingBaselineCard` tests for the approved collapsed-by-default Profile section behavior by expanding the onboarding section before asserting fallback and saved baseline fields.
+- No runtime product behavior, authenticated app UI, landing images, Firebase logic, billing logic, analytics, ads, or simulator/engine code was changed.
+
 ## 2026-06-16 – Public mobile overlay and bottom-scroll stabilization
 
 - Unmounted the public mobile navigation overlay when closed so an invisible fixed layer cannot sit over the page during mobile zoom.

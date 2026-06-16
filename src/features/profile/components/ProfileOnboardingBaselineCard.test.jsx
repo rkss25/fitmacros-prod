@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 import { ONBOARDING_RECORD_READ_STATUS } from '../../../domain/onboardingRecordStatus';
 import ProfileOnboardingBaselineCard from './ProfileOnboardingBaselineCard';
@@ -10,10 +10,17 @@ describe('ProfileOnboardingBaselineCard', () => {
     cleanup();
   });
 
+  function expandOnboardingSection() {
+    fireEvent.click(screen.getByRole('button', { name: /expand onboarding/i }));
+  }
+
   it('keeps the onboarding reference section visible while the snapshot loads', () => {
     render(<ProfileOnboardingBaselineCard onboardingRecordLoading fields={[]} />);
 
     expect(screen.getByText('Onboarding')).toBeInTheDocument();
+
+    expandOnboardingSection();
+
     expect(screen.getByText('Loading…')).toBeInTheDocument();
   });
 
@@ -27,6 +34,9 @@ describe('ProfileOnboardingBaselineCard', () => {
     );
 
     expect(screen.getByText('Onboarding')).toBeInTheDocument();
+
+    expandOnboardingSection();
+
     expect(screen.getByText('Not saved yet')).toBeInTheDocument();
   });
 
@@ -40,6 +50,9 @@ describe('ProfileOnboardingBaselineCard', () => {
     );
 
     expect(screen.getByText('Onboarding')).toBeInTheDocument();
+
+    expandOnboardingSection();
+
     expect(screen.getByText('Unavailable right now')).toBeInTheDocument();
     expect(screen.queryByText('Not saved yet')).not.toBeInTheDocument();
   });
@@ -54,6 +67,9 @@ describe('ProfileOnboardingBaselineCard', () => {
     );
 
     expect(screen.getByText('Onboarding')).toBeInTheDocument();
+
+    expandOnboardingSection();
+
     expect(screen.getByText('Lose weight')).toBeInTheDocument();
   });
 });

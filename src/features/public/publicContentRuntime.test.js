@@ -39,8 +39,8 @@ describe('publicContentRuntime', () => {
     const footerContent = getPublicFooterContent();
 
     expect(footerContent.companyLinks).toHaveLength(5);
-    expect(footerContent.legalLinks).toHaveLength(4);
-    expect(footerContent.socialLinks).toHaveLength(6);
+    expect(footerContent.legalLinks).toHaveLength(3);
+    expect(footerContent.socialLinks).toHaveLength(4);
   });
 
   it('returns growth page content safely', () => {
