@@ -1,9 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../lib/firebase/auth', () => ({
+  completeEmailLinkSignIn: vi.fn(),
+  completePendingEmailLinkSignIn: vi.fn(() => Promise.resolve(null)),
   getPreferredGoogleSignInMethod: vi.fn(() => 'popup'),
+  isCurrentEmailSignInLink: vi.fn(() => false),
   observeAuthState: vi.fn(() => () => {}),
   resolveGoogleRedirectSignInResult: vi.fn(() => Promise.resolve(null)),
+  sendEmailSignInLink: vi.fn(),
   signInWithFacebook: vi.fn(),
   signInWithGoogle: vi.fn(),
   signOutUser: vi.fn(),
@@ -48,7 +52,12 @@ vi.mock('../lib/stores/storeEvents', () => ({
   },
 }));
 
-const { signInWithFacebook } = await import('../lib/firebase/auth');
+const {
+  completeEmailLinkSignIn,
+  isCurrentEmailSignInLink,
+  sendEmailSignInLink,
+  signInWithFacebook,
+} = await import('../lib/firebase/auth');
 const { trackEvent } = await import('../lib/observability/analytics');
 const { useAuthStore } = await import('./authStore');
 const { AUTH_PROVIDER_IDS } = await import('../lib/firebase/authProviders');
@@ -56,6 +65,8 @@ const { AUTH_PROVIDER_IDS } = await import('../lib/firebase/authProviders');
 function resetAuthProviderState() {
   useAuthStore.setState({
     facebookLoginInProgress: false,
+    emailLinkStatus: 'idle',
+    emailLinkEmail: '',
     authProviderInProgress: '',
     authLastProvider: '',
     authError: '',
@@ -66,6 +77,7 @@ function resetAuthProviderState() {
 describe('authStore provider foundation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    isCurrentEmailSignInLink.mockReturnValue(false);
     resetAuthProviderState();
   });
 
@@ -137,4 +149,59 @@ describe('authStore provider foundation', () => {
     expect(useAuthStore.getState().authLastProvider).toBe(AUTH_PROVIDER_IDS.FACEBOOK);
     expect(useAuthStore.getState().facebookLoginInProgress).toBe(false);
   });
+
+  it('sends an email sign-in link and keeps the sent state visible', async () => {
+    sendEmailSignInLink.mockResolvedValue({
+      mode: 'email_link',
+      email: 'user@example.com',
+    });
+
+    await useAuthStore.getState().loginWithEmailLink(' user@example.com ');
+
+    expect(sendEmailSignInLink).toHaveBeenCalledWith('user@example.com');
+    expect(trackEvent).toHaveBeenCalledWith('login_started', {
+      provider: AUTH_PROVIDER_IDS.EMAIL_LINK,
+      method: 'email_link_send',
+    });
+    expect(useAuthStore.getState().emailLinkStatus).toBe('sent');
+    expect(useAuthStore.getState().emailLinkEmail).toBe('user@example.com');
+    expect(useAuthStore.getState().authLastProvider).toBe(AUTH_PROVIDER_IDS.EMAIL_LINK);
+  });
+
+  it('completes an email sign-in link when the current URL is an email link', async () => {
+    const user = { uid: 'email-user-1' };
+    isCurrentEmailSignInLink.mockReturnValue(true);
+    completeEmailLinkSignIn.mockResolvedValue({
+      mode: 'email_link',
+      email: 'user@example.com',
+      user,
+    });
+
+    const result = await useAuthStore.getState().loginWithEmailLink('user@example.com');
+
+    expect(completeEmailLinkSignIn).toHaveBeenCalledWith('user@example.com');
+    expect(result).toEqual({
+      mode: 'email_link',
+      email: 'user@example.com',
+      user,
+    });
+    expect(trackEvent).toHaveBeenCalledWith('login_succeeded', {
+      provider: AUTH_PROVIDER_IDS.EMAIL_LINK,
+      method: 'email_link',
+    });
+    expect(useAuthStore.getState().emailLinkStatus).toBe('idle');
+    expect(useAuthStore.getState().authLoginHandoffActive).toBe(true);
+  });
+
+  it('rejects invalid email link addresses before calling Firebase', async () => {
+    await expect(useAuthStore.getState().loginWithEmailLink('bad-email')).rejects.toThrow(
+      'Invalid email address.'
+    );
+
+    expect(sendEmailSignInLink).not.toHaveBeenCalled();
+    expect(completeEmailLinkSignIn).not.toHaveBeenCalled();
+    expect(useAuthStore.getState().authError).toBe('Enter a valid email address to continue.');
+    expect(useAuthStore.getState().emailLinkStatus).toBe('failed');
+  });
+
 });

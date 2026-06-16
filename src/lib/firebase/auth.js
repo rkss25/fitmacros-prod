@@ -2,7 +2,10 @@ import {
   FacebookAuthProvider,
   GoogleAuthProvider,
   getRedirectResult,
+  isSignInWithEmailLink,
   onAuthStateChanged,
+  sendSignInLinkToEmail,
+  signInWithEmailLink,
   signInWithPopup,
   signInWithRedirect,
   signOut,
@@ -26,6 +29,57 @@ googleProvider.setCustomParameters({
 facebookProvider.addScope('email');
 
 const AUTH_STATE_READY_TIMEOUT_MS = 4000;
+const EMAIL_LINK_PENDING_EMAIL_KEY = 'fitmacros.auth.emailLink.pendingEmail';
+
+
+function getCurrentHref() {
+  return typeof globalThis.location?.href === 'string' ? globalThis.location.href : '';
+}
+
+function getEmailLinkReturnUrl() {
+  if (typeof globalThis.location?.origin !== 'string') {
+    return 'https://fitmacros.app/login';
+  }
+
+  return new URL('/login', globalThis.location.origin).toString();
+}
+
+function persistPendingEmailLinkEmail(email) {
+  try {
+    globalThis.localStorage?.setItem(EMAIL_LINK_PENDING_EMAIL_KEY, email);
+  } catch {
+    // Ignore storage failures. The user can re-enter the same email to complete sign-in.
+  }
+}
+
+function readPendingEmailLinkEmail() {
+  try {
+    return globalThis.localStorage?.getItem(EMAIL_LINK_PENDING_EMAIL_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function clearPendingEmailLinkEmail() {
+  try {
+    globalThis.localStorage?.removeItem(EMAIL_LINK_PENDING_EMAIL_KEY);
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+function clearEmailLinkUrlFromAddressBar(link) {
+  if (typeof globalThis.history?.replaceState !== 'function') {
+    return;
+  }
+
+  try {
+    const url = new URL(link || getCurrentHref());
+    globalThis.history.replaceState(globalThis.history.state, '', url.pathname || '/login');
+  } catch {
+    // Ignore URL cleanup failures; authentication is already complete.
+  }
+}
 
 function waitForMilliseconds(durationMs) {
   return new Promise((resolve) => {
@@ -46,6 +100,63 @@ async function waitForAuthStateRestoration() {
   } catch {
     // Ignore auth-state-ready failures and continue with the best available state.
   }
+}
+
+
+export function isCurrentEmailSignInLink(link = getCurrentHref()) {
+  return Boolean(link && isSignInWithEmailLink(auth, link));
+}
+
+export function getPendingEmailLinkEmail() {
+  return readPendingEmailLinkEmail();
+}
+
+export async function sendEmailSignInLink(email) {
+  const normalizedEmail = String(email || '').trim();
+
+  await sendSignInLinkToEmail(auth, normalizedEmail, {
+    url: getEmailLinkReturnUrl(),
+    handleCodeInApp: true,
+  });
+
+  persistPendingEmailLinkEmail(normalizedEmail);
+
+  return {
+    mode: 'email_link',
+    email: normalizedEmail,
+  };
+}
+
+export async function completeEmailLinkSignIn(email, link = getCurrentHref()) {
+  const normalizedEmail = String(email || '').trim();
+  const credential = await signInWithEmailLink(auth, normalizedEmail, link);
+
+  clearPendingEmailLinkEmail();
+  clearEmailLinkUrlFromAddressBar(link);
+
+  return {
+    mode: 'email_link',
+    credential,
+    user: credential?.user || null,
+    email: normalizedEmail,
+  };
+}
+
+export async function completePendingEmailLinkSignIn(link = getCurrentHref()) {
+  if (!isCurrentEmailSignInLink(link)) {
+    return null;
+  }
+
+  const email = readPendingEmailLinkEmail();
+
+  if (!email) {
+    return {
+      mode: 'email_link',
+      needsEmail: true,
+    };
+  }
+
+  return completeEmailLinkSignIn(email, link);
 }
 
 export function getPreferredGoogleSignInMethod() {

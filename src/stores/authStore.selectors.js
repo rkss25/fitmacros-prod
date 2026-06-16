@@ -24,6 +24,14 @@ export function selectFacebookLoginInProgress() {
   return Boolean(useAuthStore.getState().facebookLoginInProgress);
 }
 
+export function selectEmailLinkStatus() {
+  return useAuthStore.getState().emailLinkStatus || 'idle';
+}
+
+export function selectEmailLinkEmail() {
+  return useAuthStore.getState().emailLinkEmail || '';
+}
+
 export function selectAuthProviderInProgress() {
   return useAuthStore.getState().authProviderInProgress || '';
 }
@@ -68,6 +76,14 @@ export function useFacebookLoginInProgress() {
   return useAuthStore((state) => Boolean(state.facebookLoginInProgress));
 }
 
+export function useEmailLinkStatus() {
+  return useAuthStore((state) => state.emailLinkStatus || 'idle');
+}
+
+export function useEmailLinkEmail() {
+  return useAuthStore((state) => state.emailLinkEmail || '');
+}
+
 export function useAuthProviderInProgress() {
   return useAuthStore((state) => state.authProviderInProgress || '');
 }
@@ -98,6 +114,10 @@ export function useLoginWithGoogleAction() {
 
 export function useLoginWithFacebookAction() {
   return useAuthStore((state) => state.loginWithFacebook);
+}
+
+export function useLoginWithEmailLinkAction() {
+  return useAuthStore((state) => state.loginWithEmailLink);
 }
 
 export function useLogoutAction() {

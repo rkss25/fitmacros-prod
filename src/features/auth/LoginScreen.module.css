@@ -73,6 +73,13 @@
   margin: 0;
 }
 
+.emailStatus {
+  margin: -2px 0 0;
+  color: var(--text-muted);
+  font-size: var(--type-size-meta);
+  line-height: 1.5;
+}
+
 .legal {
   max-width: 360px;
   margin: 0;

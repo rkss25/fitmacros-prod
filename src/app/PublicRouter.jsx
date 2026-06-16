@@ -18,10 +18,13 @@ export default function PublicRouter({
   pathname,
   loginBusy,
   facebookLoginBusy,
+  emailLinkStatus,
+  emailLinkEmail,
   authError,
   navigatePublicScreen,
   onLogin,
   onFacebookLogin,
+  onEmailLogin,
 }) {
   const boundaryName =
     activePublicScreen === 'terms'    ? 'terms_screen'    :
@@ -45,7 +48,7 @@ export default function PublicRouter({
   return (
     <ScreenCrashBoundary
       boundaryName={boundaryName}
-      resetKeys={[pathname, loginBusy, facebookLoginBusy, activePublicScreen]}
+      resetKeys={[pathname, loginBusy, facebookLoginBusy, emailLinkStatus, activePublicScreen]}
       title={boundaryTitle}
       description={boundaryDescription}
     >
@@ -54,10 +57,13 @@ export default function PublicRouter({
           screenKey: activePublicScreen,
           loginBusy,
           facebookLoginBusy,
+          emailLinkStatus,
+          emailLinkEmail,
           authError,
           navigatePublicScreen,
           onLogin,
           onFacebookLogin,
+          onEmailLogin,
         })}
       </PublicChrome>
     </ScreenCrashBoundary>
@@ -68,20 +74,26 @@ function renderPublicContent({
   screenKey,
   loginBusy,
   facebookLoginBusy,
+  emailLinkStatus,
+  emailLinkEmail,
   authError,
   navigatePublicScreen,
   onLogin,
   onFacebookLogin,
+  onEmailLogin,
 }) {
   if (screenKey === 'login') {
     return (
       <LoginScreen
         loading={loginBusy}
         facebookLoading={facebookLoginBusy}
+        emailLinkStatus={emailLinkStatus}
+        emailLinkEmail={emailLinkEmail}
         authError={authError}
         onNavigate={navigatePublicScreen}
         onLogin={onLogin}
         onFacebookLogin={onFacebookLogin}
+        onEmailLogin={onEmailLogin}
       />
     );
   }

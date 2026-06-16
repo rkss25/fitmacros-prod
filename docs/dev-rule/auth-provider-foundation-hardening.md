@@ -79,3 +79,26 @@ What did not change:
 - no account-linking UI was added
 - no redirect fallback was added for Facebook in this phase
 - no Firebase Console or Meta App setup is assumed to be complete
+
+## AUTH-03 — Email magic-link repo-side implementation
+
+Phase 4C added repo-side support for Firebase email magic-link sign-in.
+
+Implemented scope:
+
+- Firebase email-link send and completion helpers.
+- Pending email storage for same-browser return completion.
+- Missing-email fallback when the return link is valid but the pending email is unavailable.
+- Auth store provider tracking with `email_link`.
+- Sign In sent, resend, completion, and needs-email states.
+- App/PublicRouter wiring for the existing Sign In email field.
+- Focused tests for Firebase helpers, auth store behavior, and Sign In UI states.
+- Firebase setup guide in `docs/firebase/email-link-auth-setup.md`.
+
+Intentionally not changed:
+
+- Landing UI.
+- Google sign-in behavior.
+- Facebook sign-in behavior.
+- Authenticated app screens.
+- Firebase Console settings, because those must be configured outside the repo.

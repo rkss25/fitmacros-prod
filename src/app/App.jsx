@@ -15,11 +15,14 @@ import {
   useAuthError,
   useAuthLoading,
   useAuthLoginHandoffActive,
+  useEmailLinkEmail,
+  useEmailLinkStatus,
   useAuthReady,
   useAuthUser,
   useClearAuthLoginHandoffAction,
   useFacebookLoginInProgress,
   useInitAuthAction,
+  useLoginWithEmailLinkAction,
   useLoginWithFacebookAction,
   useLoginWithGoogleAction,
   useLogoutAction,
@@ -132,11 +135,14 @@ export default function App() {
   const authReady = useAuthReady();
   const authLoginHandoffActive = useAuthLoginHandoffActive();
   const facebookStoreLoginInProgress = useFacebookLoginInProgress();
+  const emailLinkStatus = useEmailLinkStatus();
+  const emailLinkEmail = useEmailLinkEmail();
   const authBootstrapProfile = useAuthBootstrapProfile();
   const authBootstrapWasCreated = useAuthBootstrapWasCreated();
   const authBootstrapStatus = useAuthBootstrapStatus();
   const clearAuthLoginHandoff = useClearAuthLoginHandoffAction();
   const initAuth = useInitAuthAction();
+  const loginWithEmailLink = useLoginWithEmailLinkAction();
   const loginWithFacebook = useLoginWithFacebookAction();
   const loginWithGoogle = useLoginWithGoogleAction();
   const logout = useLogoutAction();
@@ -452,6 +458,14 @@ export default function App() {
     }
   }
 
+  async function handleEmailLogin(email) {
+    try {
+      await loginWithEmailLink(email);
+    } catch (error) {
+      reportError(error, { area: 'auth', action: 'login_with_email_link' });
+    }
+  }
+
   // ═══════════════════════════════════════════
   // RENDER
   // ═══════════════════════════════════════════
@@ -511,10 +525,13 @@ export default function App() {
           pathname={pathname}
           loginBusy={loginBusy}
           facebookLoginBusy={facebookLoginBusy || facebookStoreLoginInProgress}
+          emailLinkStatus={emailLinkStatus}
+          emailLinkEmail={emailLinkEmail}
           authError={authError}
           navigatePublicScreen={navigatePublicScreen}
           onLogin={handleLogin}
           onFacebookLogin={handleFacebookLogin}
+          onEmailLogin={handleEmailLogin}
         />
         <GlobalFeedbackLayer />
         <ConsentBanner />

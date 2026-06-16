@@ -14,6 +14,8 @@ import styles from './LoginScreen.module.css';
 export default function LoginScreen({
   loading,
   facebookLoading = false,
+  emailLinkStatus = 'idle',
+  emailLinkEmail = '',
   onLogin,
   onNavigate,
   onFacebookLogin = null,
@@ -32,7 +34,8 @@ export default function LoginScreen({
   }, []);
 
   const visibleAuthMessage = blockedBrowserGuidance || authError;
-  const authBusy = Boolean(loading || facebookLoading);
+  const emailLinkBusy = emailLinkStatus === 'sending' || emailLinkStatus === 'completing';
+  const authBusy = Boolean(loading || facebookLoading || emailLinkBusy);
   const facebookUnavailable = typeof onFacebookLogin !== 'function';
   const googleButtonLabel = shouldBlockGoogleSignIn
     ? 'Open in browser to continue'
@@ -44,6 +47,8 @@ export default function LoginScreen({
     : facebookLoading
       ? 'Connecting…'
       : 'Continue with Facebook';
+  const emailButtonLabel = getEmailButtonLabel(emailLinkStatus);
+  const emailStatusMessage = getEmailStatusMessage(emailLinkStatus, emailLinkEmail);
   const trimmedEmail = email.trim();
   const handlePendingProvider = () => {};
   const handleEmailSubmit = (event) => {
@@ -114,8 +119,13 @@ export default function LoginScreen({
             className={styles.providerButton}
           >
             <EmailIcon />
-            <span>Continue with email</span>
+            <span>{emailButtonLabel}</span>
           </Button>
+          {emailStatusMessage ? (
+            <p className={styles.emailStatus} role="status" aria-live="polite">
+              {emailStatusMessage}
+            </p>
+          ) : null}
         </form>
       </div>
 
@@ -128,6 +138,28 @@ export default function LoginScreen({
       </div>
     </PublicAuthShell>
   );
+}
+
+function getEmailButtonLabel(status) {
+  if (status === 'sending') return 'Sending…';
+  if (status === 'completing') return 'Signing in…';
+  if (status === 'sent') return 'Resend email';
+  if (status === 'needs_email') return 'Finish sign-in';
+  return 'Continue with email';
+}
+
+function getEmailStatusMessage(status, email) {
+  if (status === 'sent') {
+    return email
+      ? `Check ${email} for the sign-in link.`
+      : 'Check your email for the sign-in link.';
+  }
+
+  if (status === 'needs_email') {
+    return 'Enter the same email address to finish sign-in.';
+  }
+
+  return '';
 }
 
 function NavLink({ href, label, onNavigate }) {

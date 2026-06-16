@@ -1,8 +1,12 @@
 import { create } from 'zustand';
 import {
+  completeEmailLinkSignIn,
+  completePendingEmailLinkSignIn,
   getPreferredGoogleSignInMethod,
+  isCurrentEmailSignInLink,
   observeAuthState,
   resolveGoogleRedirectSignInResult,
+  sendEmailSignInLink,
   signInWithFacebook,
   signInWithGoogle,
   signOutUser,
@@ -49,6 +53,37 @@ function getFacebookAuthErrorMessage(error) {
   return 'Unable to sign in with Facebook right now.';
 }
 
+
+function getEmailLinkAuthErrorMessage(error) {
+  const code = String(error?.code || '');
+
+  if (code === 'auth/invalid-email') {
+    return 'Enter a valid email address to continue.';
+  }
+
+  if (code === 'auth/operation-not-allowed') {
+    return 'Email sign-in is not configured yet. Enable email link sign-in in Firebase, then try again.';
+  }
+
+  if (code === 'auth/invalid-action-code' || code === 'auth/expired-action-code') {
+    return 'This email sign-in link has expired. Send yourself a new link to continue.';
+  }
+
+  if (code === 'auth/network-request-failed') {
+    return 'Network connection failed during email sign-in. Check your connection and try again.';
+  }
+
+  return 'Unable to continue with email right now.';
+}
+
+function normalizeEmailInput(email) {
+  return String(email || '').trim();
+}
+
+function isValidEmailInput(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
 export const useAuthStore = create((set, get) => ({
   user: null,
   authLoading: true,
@@ -56,6 +91,8 @@ export const useAuthStore = create((set, get) => ({
   authError: '',
   googleLoginInProgress: false,
   facebookLoginInProgress: false,
+  emailLinkStatus: 'idle',
+  emailLinkEmail: '',
   authProviderInProgress: '',
   authLastProvider: '',
   authLoginHandoffActive: false,
@@ -81,6 +118,7 @@ export const useAuthStore = create((set, get) => ({
       {
         googleLoginInProgress: false,
         facebookLoginInProgress: false,
+        emailLinkStatus: 'idle',
         authProviderInProgress: '',
         authLoginHandoffActive: false,
       },
@@ -116,7 +154,9 @@ export const useAuthStore = create((set, get) => ({
 
         if (user) {
           const isPopupLoginHandoff = Boolean(
-            get().googleLoginInProgress || get().facebookLoginInProgress
+            get().googleLoginInProgress ||
+              get().facebookLoginInProgress ||
+              get().emailLinkStatus === 'completing'
           );
           const currentProvider = get().resolveCurrentAuthProvider(user);
 
@@ -162,6 +202,8 @@ export const useAuthStore = create((set, get) => ({
               authError: '',
               googleLoginInProgress: false,
               facebookLoginInProgress: false,
+              emailLinkStatus: 'idle',
+              emailLinkEmail: '',
               authProviderInProgress: '',
               authLastProvider: currentProvider,
               authBootstrapProfile: profile || null,
@@ -189,8 +231,16 @@ export const useAuthStore = create((set, get) => ({
               authError: get().authError || '',
               googleLoginInProgress: false,
               facebookLoginInProgress: false,
-              authProviderInProgress: '',
-              authLastProvider: '',
+              emailLinkStatus: get().emailLinkStatus === 'needs_email'
+                ? 'needs_email'
+                : 'idle',
+              emailLinkEmail: get().emailLinkEmail || '',
+              authProviderInProgress: get().emailLinkStatus === 'needs_email'
+                ? AUTH_PROVIDER_IDS.EMAIL_LINK
+                : '',
+              authLastProvider: get().emailLinkStatus === 'needs_email'
+                ? AUTH_PROVIDER_IDS.EMAIL_LINK
+                : '',
               authLoginHandoffActive: false,
               authBootstrapProfile: null,
               authBootstrapWasCreated: false,
@@ -225,6 +275,9 @@ export const useAuthStore = create((set, get) => ({
             authError: 'Unable to finish authentication setup right now.',
             googleLoginInProgress: false,
             facebookLoginInProgress: false,
+            emailLinkStatus: get().authProviderInProgress === AUTH_PROVIDER_IDS.EMAIL_LINK
+              ? 'failed'
+              : get().emailLinkStatus,
             authProviderInProgress: '',
             authLoginHandoffActive: false,
             authBootstrapProfile: null,
@@ -247,8 +300,60 @@ export const useAuthStore = create((set, get) => ({
       }
     };
 
-    void resolveGoogleRedirectSignInResult()
+    const resolveInitialAuthIntent = async () => {
+      if (isCurrentEmailSignInLink()) {
+        safeSetStoreState(
+          set,
+          {
+            authError: '',
+            emailLinkStatus: 'completing',
+            authProviderInProgress: AUTH_PROVIDER_IDS.EMAIL_LINK,
+            authLastProvider: AUTH_PROVIDER_IDS.EMAIL_LINK,
+          },
+          {
+            storeName: 'authStore',
+            actionName: 'email_link_initial_complete_state',
+          }
+        );
+      }
+
+      const emailLinkResult = await completePendingEmailLinkSignIn();
+
+      if (emailLinkResult?.needsEmail) {
+        safeSetStoreState(
+          set,
+          {
+            authError: '',
+            emailLinkStatus: 'needs_email',
+            emailLinkEmail: '',
+            authProviderInProgress: AUTH_PROVIDER_IDS.EMAIL_LINK,
+            authLastProvider: AUTH_PROVIDER_IDS.EMAIL_LINK,
+          },
+          {
+            storeName: 'authStore',
+            actionName: 'email_link_needs_email_state',
+          }
+        );
+
+        return emailLinkResult;
+      }
+
+      if (emailLinkResult?.user) {
+        return {
+          ...emailLinkResult,
+          provider: AUTH_PROVIDER_IDS.EMAIL_LINK,
+        };
+      }
+
+      return resolveGoogleRedirectSignInResult();
+    };
+
+    void resolveInitialAuthIntent()
       .then((result) => {
+        if (result?.needsEmail) {
+          return;
+        }
+
         if (result?.completedWithoutUser) {
           safeSetStoreState(
             set,
@@ -279,39 +384,58 @@ export const useAuthStore = create((set, get) => ({
         latestObservedUser = result.user;
         hasObservedAuthState = true;
 
+        const resultProvider = normalizeAuthProviderId(
+          result.provider,
+          AUTH_PROVIDER_IDS.GOOGLE
+        );
+        const resultMethod = result.mode === 'email_link' ? 'email_link' : 'redirect';
+
         safeSetStoreState(
           set,
           {
-            authProviderInProgress: AUTH_PROVIDER_IDS.GOOGLE,
-            authLastProvider: AUTH_PROVIDER_IDS.GOOGLE,
+            emailLinkStatus: resultProvider === AUTH_PROVIDER_IDS.EMAIL_LINK
+              ? 'completing'
+              : get().emailLinkStatus,
+            emailLinkEmail: result.email || get().emailLinkEmail || '',
+            authProviderInProgress: resultProvider,
+            authLastProvider: resultProvider,
           },
           {
             storeName: 'authStore',
-            actionName: 'redirect_result_provider_state',
+            actionName: 'initial_auth_result_provider_state',
           }
         );
 
         trackEvent(analyticsEvents.loginSucceeded, {
-          provider: AUTH_PROVIDER_IDS.GOOGLE,
-          method: 'redirect',
+          provider: resultProvider,
+          method: resultMethod,
         });
       })
       .catch((error) => {
         reportError(error, {
           area: 'auth',
-          action: 'resolve_google_redirect_result',
+          action: 'resolve_initial_auth_result',
         });
 
         if (disposed) {
           return;
         }
 
+        const failedProvider = get().authLastProvider === AUTH_PROVIDER_IDS.EMAIL_LINK
+          ? AUTH_PROVIDER_IDS.EMAIL_LINK
+          : AUTH_PROVIDER_IDS.GOOGLE;
+
         safeSetStoreState(
           set,
           {
-            authError: 'Unable to finish Google sign-in right now.',
+            authError: failedProvider === AUTH_PROVIDER_IDS.EMAIL_LINK
+              ? getEmailLinkAuthErrorMessage(error)
+              : 'Unable to finish sign-in right now.',
             googleLoginInProgress: false,
             facebookLoginInProgress: false,
+            emailLinkStatus: failedProvider === AUTH_PROVIDER_IDS.EMAIL_LINK
+              ? 'failed'
+              : get().emailLinkStatus,
             authProviderInProgress: '',
             authLoginHandoffActive: false,
           },
@@ -322,8 +446,8 @@ export const useAuthStore = create((set, get) => ({
         );
 
         trackEvent(analyticsEvents.loginFailed, {
-          provider: AUTH_PROVIDER_IDS.GOOGLE,
-          method: 'redirect',
+          provider: failedProvider,
+          method: failedProvider === AUTH_PROVIDER_IDS.EMAIL_LINK ? 'email_link' : 'redirect',
         });
       })
       .finally(() => {
@@ -368,6 +492,7 @@ export const useAuthStore = create((set, get) => ({
         authError: '',
         googleLoginInProgress: preferredMethod === 'popup',
         facebookLoginInProgress: false,
+        emailLinkStatus: 'idle',
         authProviderInProgress: AUTH_PROVIDER_IDS.GOOGLE,
         authLastProvider: AUTH_PROVIDER_IDS.GOOGLE,
         authLoginHandoffActive: false,
@@ -418,6 +543,8 @@ export const useAuthStore = create((set, get) => ({
         {
           googleLoginInProgress: false,
           facebookLoginInProgress: false,
+          emailLinkStatus: 'idle',
+          emailLinkEmail: '',
           authProviderInProgress: '',
         },
         {
@@ -439,6 +566,8 @@ export const useAuthStore = create((set, get) => ({
           authError: 'Unable to sign in with Google right now.',
           googleLoginInProgress: false,
           facebookLoginInProgress: false,
+          emailLinkStatus: 'idle',
+          emailLinkEmail: '',
           authProviderInProgress: '',
           authLoginHandoffActive: false,
         },
@@ -468,6 +597,7 @@ export const useAuthStore = create((set, get) => ({
       {
         authError: '',
         facebookLoginInProgress: true,
+        emailLinkStatus: 'idle',
         authProviderInProgress: AUTH_PROVIDER_IDS.FACEBOOK,
         authLastProvider: AUTH_PROVIDER_IDS.FACEBOOK,
         authLoginHandoffActive: false,
@@ -557,6 +687,129 @@ export const useAuthStore = create((set, get) => ({
     }
   },
 
+
+  loginWithEmailLink: async (email) => {
+    const normalizedEmail = normalizeEmailInput(email);
+    const isCompletingLink = isCurrentEmailSignInLink();
+    const method = isCompletingLink ? 'email_link_complete' : 'email_link_send';
+
+    if (!isValidEmailInput(normalizedEmail)) {
+      safeSetStoreState(
+        set,
+        {
+          authError: 'Enter a valid email address to continue.',
+          emailLinkStatus: 'failed',
+          emailLinkEmail: normalizedEmail,
+          authProviderInProgress: '',
+          authLastProvider: AUTH_PROVIDER_IDS.EMAIL_LINK,
+        },
+        {
+          storeName: 'authStore',
+          actionName: 'email_link_invalid_email_state',
+        }
+      );
+
+      throw new Error('Invalid email address.');
+    }
+
+    trackEvent(analyticsEvents.loginStarted, {
+      provider: AUTH_PROVIDER_IDS.EMAIL_LINK,
+      method,
+    });
+
+    safeSetStoreState(
+      set,
+      {
+        authError: '',
+        emailLinkStatus: isCompletingLink ? 'completing' : 'sending',
+        emailLinkEmail: normalizedEmail,
+        authProviderInProgress: AUTH_PROVIDER_IDS.EMAIL_LINK,
+        authLastProvider: AUTH_PROVIDER_IDS.EMAIL_LINK,
+        authLoginHandoffActive: isCompletingLink,
+        authBootstrapProfile: null,
+        authBootstrapWasCreated: false,
+        authBootstrapStatus: 'idle',
+      },
+      {
+        storeName: 'authStore',
+        actionName: 'email_link_start_state',
+      }
+    );
+
+    try {
+      if (isCompletingLink) {
+        const result = await completeEmailLinkSignIn(normalizedEmail);
+
+        trackEvent(analyticsEvents.loginSucceeded, {
+          provider: AUTH_PROVIDER_IDS.EMAIL_LINK,
+          method: 'email_link',
+        });
+
+        safeSetStoreState(
+          set,
+          {
+            emailLinkStatus: 'idle',
+            authProviderInProgress: '',
+            authLoginHandoffActive: true,
+          },
+          {
+            storeName: 'authStore',
+            actionName: 'email_link_complete_state',
+          }
+        );
+
+        return result;
+      }
+
+      const result = await sendEmailSignInLink(normalizedEmail);
+
+      safeSetStoreState(
+        set,
+        {
+          emailLinkStatus: 'sent',
+          emailLinkEmail: normalizedEmail,
+          authProviderInProgress: '',
+        },
+        {
+          storeName: 'authStore',
+          actionName: 'email_link_sent_state',
+        }
+      );
+
+      return result;
+    } catch (error) {
+      reportError(error, {
+        area: 'auth',
+        action: isCompletingLink
+          ? 'complete_email_link_sign_in'
+          : 'send_email_link_sign_in',
+      });
+
+      safeSetStoreState(
+        set,
+        {
+          authError: getEmailLinkAuthErrorMessage(error),
+          emailLinkStatus: 'failed',
+          emailLinkEmail: normalizedEmail,
+          authProviderInProgress: '',
+          authLoginHandoffActive: false,
+        },
+        {
+          storeName: 'authStore',
+          actionName: 'email_link_failure_state',
+        }
+      );
+
+      trackEvent(analyticsEvents.loginFailed, {
+        provider: AUTH_PROVIDER_IDS.EMAIL_LINK,
+        method,
+        reason: error?.code || 'unknown',
+      });
+
+      throw error;
+    }
+  },
+
   logout: async () => {
     trackEvent(analyticsEvents.logoutStarted);
 
@@ -575,6 +828,8 @@ export const useAuthStore = create((set, get) => ({
           authError: '',
           googleLoginInProgress: false,
           facebookLoginInProgress: false,
+          emailLinkStatus: 'idle',
+          emailLinkEmail: '',
           authProviderInProgress: '',
           authLastProvider: '',
           authLoginHandoffActive: false,

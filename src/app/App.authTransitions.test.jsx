@@ -36,9 +36,13 @@ const observeAuthStateMock = vi.fn((callback) => {
 });
 
 vi.mock('../lib/firebase/auth', () => ({
+  completeEmailLinkSignIn: vi.fn(),
+  completePendingEmailLinkSignIn: vi.fn(() => Promise.resolve(null)),
   getPreferredGoogleSignInMethod: vi.fn(() => 'popup'),
+  isCurrentEmailSignInLink: vi.fn(() => false),
   observeAuthState: observeAuthStateMock,
   resolveGoogleRedirectSignInResult: vi.fn(() => Promise.resolve(null)),
+  sendEmailSignInLink: vi.fn(),
   signInWithFacebook: vi.fn(),
   signInWithGoogle: signInWithGoogleMock,
   signOutUser: vi.fn(),
@@ -264,6 +268,8 @@ function resetAllStores() {
     authError: '',
     googleLoginInProgress: false,
     facebookLoginInProgress: false,
+    emailLinkStatus: 'idle',
+    emailLinkEmail: '',
     authProviderInProgress: '',
     authLastProvider: '',
     authLoginHandoffActive: false,

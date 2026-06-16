@@ -6,6 +6,9 @@ const signInWithPopupMock = vi.fn();
 const signInWithRedirectMock = vi.fn();
 const signOutMock = vi.fn();
 const getRedirectResultMock = vi.fn();
+const isSignInWithEmailLinkMock = vi.fn();
+const sendSignInLinkToEmailMock = vi.fn();
+const signInWithEmailLinkMock = vi.fn();
 const onAuthStateChangedMock = vi.fn();
 const authStateReadyMock = vi.fn();
 const clearPendingGoogleRedirectMock = vi.fn();
@@ -22,7 +25,10 @@ vi.mock('firebase/auth', () => ({
     setCustomParameters: setCustomParametersMock,
   })),
   getRedirectResult: getRedirectResultMock,
+  isSignInWithEmailLink: isSignInWithEmailLinkMock,
   onAuthStateChanged: onAuthStateChangedMock,
+  sendSignInLinkToEmail: sendSignInLinkToEmailMock,
+  signInWithEmailLink: signInWithEmailLinkMock,
   signInWithPopup: signInWithPopupMock,
   signInWithRedirect: signInWithRedirectMock,
   signOut: signOutMock,
@@ -53,6 +59,9 @@ describe('firebase auth helpers', () => {
     getRedirectResultMock.mockClear();
     onAuthStateChangedMock.mockClear();
     authStateReadyMock.mockClear();
+    isSignInWithEmailLinkMock.mockClear();
+    sendSignInLinkToEmailMock.mockClear();
+    signInWithEmailLinkMock.mockClear();
     clearPendingGoogleRedirectMock.mockClear();
     getGoogleSignInInteractionModeMock.mockClear();
     hasPendingGoogleRedirectMock.mockClear();
@@ -63,6 +72,11 @@ describe('firebase auth helpers', () => {
     shouldRetryGoogleSignInWithRedirectMock.mockReturnValue(false);
     authStateReadyMock.mockResolvedValue(undefined);
     signOutMock.mockResolvedValue(undefined);
+    isSignInWithEmailLinkMock.mockReturnValue(false);
+    sendSignInLinkToEmailMock.mockResolvedValue(undefined);
+    signInWithEmailLinkMock.mockResolvedValue({ user: { uid: 'email-user-1' } });
+    window.localStorage.clear();
+    window.history.replaceState({}, '', '/login');
   });
 
   it('configures Google sign-in to show the account picker', () => {
@@ -131,6 +145,63 @@ describe('firebase auth helpers', () => {
       credential: { user },
       user,
     });
+  });
+
+
+  it('sends a Firebase email sign-in link and stores the pending email', async () => {
+    const result = await authModule.sendEmailSignInLink(' user@example.com ');
+
+    expect(sendSignInLinkToEmailMock).toHaveBeenCalledWith(
+      expect.any(Object),
+      'user@example.com',
+      expect.objectContaining({
+        handleCodeInApp: true,
+        url: expect.stringContaining('/login'),
+      })
+    );
+    expect(result).toEqual({
+      mode: 'email_link',
+      email: 'user@example.com',
+    });
+    expect(authModule.getPendingEmailLinkEmail()).toBe('user@example.com');
+  });
+
+  it('returns a needs-email result when completing an email link without stored email', async () => {
+    isSignInWithEmailLinkMock.mockReturnValue(true);
+
+    const result = await authModule.completePendingEmailLinkSignIn(
+      'https://fitmacros.app/login?mode=signIn&oobCode=abc'
+    );
+
+    expect(result).toEqual({
+      mode: 'email_link',
+      needsEmail: true,
+    });
+    expect(signInWithEmailLinkMock).not.toHaveBeenCalled();
+  });
+
+  it('completes an email link with the stored pending email', async () => {
+    const user = { uid: 'email-user-1' };
+    isSignInWithEmailLinkMock.mockReturnValue(true);
+    signInWithEmailLinkMock.mockResolvedValue({ user });
+    await authModule.sendEmailSignInLink('user@example.com');
+
+    const result = await authModule.completePendingEmailLinkSignIn(
+      'https://fitmacros.app/login?mode=signIn&oobCode=abc'
+    );
+
+    expect(signInWithEmailLinkMock).toHaveBeenCalledWith(
+      expect.any(Object),
+      'user@example.com',
+      'https://fitmacros.app/login?mode=signIn&oobCode=abc'
+    );
+    expect(result).toEqual({
+      mode: 'email_link',
+      credential: { user },
+      user,
+      email: 'user@example.com',
+    });
+    expect(authModule.getPendingEmailLinkEmail()).toBe('');
   });
 
   it('clears pending redirect state before and after sign-out', async () => {

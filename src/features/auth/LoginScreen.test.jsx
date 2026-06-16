@@ -104,6 +104,40 @@ describe('LoginScreen', () => {
     expect(screen.getByText('Continue with email').closest('button')).toBeDisabled();
   });
 
+
+  it('shows email-link sent state and allows resend', () => {
+    render(React.createElement(LoginScreen, {
+      ...defaultProps,
+      emailLinkStatus: 'sent',
+      emailLinkEmail: 'user@example.com',
+    }));
+
+    expect(screen.getByText('Resend email')).toBeInTheDocument();
+    expect(screen.getByText('Check user@example.com for the sign-in link.')).toBeInTheDocument();
+    expect(screen.getByText('Resend email').closest('button')).not.toBeDisabled();
+  });
+
+  it('shows email-link completion state when the returning link needs the email address', () => {
+    render(React.createElement(LoginScreen, {
+      ...defaultProps,
+      emailLinkStatus: 'needs_email',
+    }));
+
+    expect(screen.getByText('Finish sign-in')).toBeInTheDocument();
+    expect(screen.getByText('Enter the same email address to finish sign-in.')).toBeInTheDocument();
+  });
+
+  it('disables other sign-in actions while email link sign-in is sending', () => {
+    render(React.createElement(LoginScreen, {
+      ...defaultProps,
+      emailLinkStatus: 'sending',
+    }));
+
+    expect(screen.getByText('Sending…')).toBeInTheDocument();
+    expect(screen.getByText('Continue with Google').closest('button')).toBeDisabled();
+    expect(screen.getByText('Continue with Facebook').closest('button')).toBeDisabled();
+  });
+
   it('displays auth error when provided', () => {
     render(
       React.createElement(LoginScreen, {

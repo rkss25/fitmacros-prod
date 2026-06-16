@@ -5341,3 +5341,12 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Facebook sign-in repo-side implementation, tests, docs, and changelog only.
 - No magic-link implementation, account-linking UI, Facebook redirect fallback, Landing UI, public page migration, onboarding, billing, simulator/engine, ads, Firebase rules, or authenticated feature screens were modified.
+
+## AUTH-03 — Email magic-link sign-in repo-side implementation
+
+- Added Firebase email magic-link send and completion helpers.
+- Added pending email storage and missing-email fallback handling.
+- Wired Sign In email flow through App/PublicRouter/auth store.
+- Added sent, resend, completing, and needs-email Sign In states.
+- Added focused tests and Firebase setup documentation.
+- Preserved Google/Facebook behavior and did not change Landing UI.
