@@ -5350,3 +5350,11 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Added sent, resend, completing, and needs-email Sign In states.
 - Added focused tests and Firebase setup documentation.
 - Preserved Google/Facebook behavior and did not change Landing UI.
+
+## AUTH-04 — Email magic-link resend cooldown
+
+- Added a two-minute resend cooldown after email magic-link send state.
+- Disabled repeated resend clicks while the cooldown is active.
+- Added countdown copy and status guidance that auth emails may take up to two minutes.
+- Reset the cooldown when the user edits the email address.
+- Added focused Sign In tests for cooldown, expiry, and email-edit reset behavior.

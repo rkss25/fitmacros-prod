@@ -102,3 +102,22 @@ Intentionally not changed:
 - Facebook sign-in behavior.
 - Authenticated app screens.
 - Firebase Console settings, because those must be configured outside the repo.
+
+## AUTH-04 — Email magic-link resend cooldown
+
+Phase 4C.1 added a two-minute resend cooldown to the email magic-link UI.
+
+Implemented scope:
+
+- `Resend email` is disabled for two minutes after a sent email-link state.
+- The button displays a countdown such as `Resend email in 2:00`.
+- The status message tells the user the email may take up to two minutes to arrive.
+- Editing the email address resets the cooldown and returns the email action to the normal continue flow.
+- Focused LoginScreen tests cover the cooldown, expiry, and email-edit reset behavior.
+
+Intentionally not changed:
+
+- Firebase email-link send/completion logic.
+- Google sign-in behavior.
+- Facebook sign-in behavior.
+- Landing UI.

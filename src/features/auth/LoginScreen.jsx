@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { appIcons } from '../../components/ui/appIcons';
 import {
   getBlockedGoogleAuthBrowserGuidance,
@@ -10,6 +10,8 @@ import PublicConnectSection from '../public/components/PublicConnectSection';
 import PublicFormField from '../public/components/PublicFormField';
 
 import styles from './LoginScreen.module.css';
+
+const EMAIL_LINK_RESEND_COOLDOWN_SECONDS = 120;
 
 export default function LoginScreen({
   loading,
@@ -23,6 +25,7 @@ export default function LoginScreen({
   authError = '',
 }) {
   const [email, setEmail] = useState('');
+  const [emailLinkCooldownSeconds, setEmailLinkCooldownSeconds] = useState(0);
   const blockedBrowserGuidance = useMemo(() => {
     if (typeof window === 'undefined') return '';
     return getBlockedGoogleAuthBrowserGuidance(window);
@@ -47,13 +50,59 @@ export default function LoginScreen({
     : facebookLoading
       ? 'Connecting…'
       : 'Continue with Facebook';
-  const emailButtonLabel = getEmailButtonLabel(emailLinkStatus);
-  const emailStatusMessage = getEmailStatusMessage(emailLinkStatus, emailLinkEmail);
   const trimmedEmail = email.trim();
+  const emailChangedAfterSend = Boolean(
+    emailLinkStatus === 'sent' &&
+      emailLinkEmail &&
+      trimmedEmail &&
+      trimmedEmail !== emailLinkEmail
+  );
+  const effectiveEmailLinkStatus = emailChangedAfterSend ? 'idle' : emailLinkStatus;
+  const emailCooldownActive = effectiveEmailLinkStatus === 'sent' && emailLinkCooldownSeconds > 0;
+  const emailButtonLabel = getEmailButtonLabel(
+    effectiveEmailLinkStatus,
+    emailLinkCooldownSeconds
+  );
+  const emailStatusMessage = getEmailStatusMessage(
+    effectiveEmailLinkStatus,
+    emailLinkEmail,
+    emailLinkCooldownSeconds
+  );
+  useEffect(() => {
+    if (emailLinkStatus !== 'sent') {
+      setEmailLinkCooldownSeconds(0);
+      return;
+    }
+
+    setEmailLinkCooldownSeconds(EMAIL_LINK_RESEND_COOLDOWN_SECONDS);
+  }, [emailLinkEmail, emailLinkStatus]);
+
+  useEffect(() => {
+    if (!emailCooldownActive) {
+      return undefined;
+    }
+
+    const intervalId = globalThis.setInterval(() => {
+      setEmailLinkCooldownSeconds((currentSeconds) => Math.max(0, currentSeconds - 1));
+    }, 1000);
+
+    return () => {
+      globalThis.clearInterval(intervalId);
+    };
+  }, [emailCooldownActive]);
+
+  function handleEmailChange(event) {
+    setEmail(event.target.value);
+
+    if (emailLinkStatus === 'sent') {
+      setEmailLinkCooldownSeconds(0);
+    }
+  }
+
   const handlePendingProvider = () => {};
   const handleEmailSubmit = (event) => {
     event.preventDefault();
-    if (authBusy) return;
+    if (authBusy || emailCooldownActive) return;
     if (onEmailLogin) onEmailLogin(trimmedEmail);
   };
 
@@ -105,7 +154,7 @@ export default function LoginScreen({
             name="email"
             type="email"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={handleEmailChange}
             hideLabel
             required
             disabled={authBusy}
@@ -115,7 +164,7 @@ export default function LoginScreen({
             size="large"
             fullWidth
             type="submit"
-            disabled={authBusy}
+            disabled={authBusy || emailCooldownActive}
             className={styles.providerButton}
           >
             <EmailIcon />
@@ -140,19 +189,28 @@ export default function LoginScreen({
   );
 }
 
-function getEmailButtonLabel(status) {
+function getEmailButtonLabel(status, cooldownSeconds = 0) {
   if (status === 'sending') return 'Sending…';
   if (status === 'completing') return 'Signing in…';
+  if (status === 'sent' && cooldownSeconds > 0) {
+    return `Resend email in ${formatCooldownSeconds(cooldownSeconds)}`;
+  }
   if (status === 'sent') return 'Resend email';
   if (status === 'needs_email') return 'Finish sign-in';
   return 'Continue with email';
 }
 
-function getEmailStatusMessage(status, email) {
+function getEmailStatusMessage(status, email, cooldownSeconds = 0) {
   if (status === 'sent') {
-    return email
+    const baseMessage = email
       ? `Check ${email} for the sign-in link.`
       : 'Check your email for the sign-in link.';
+
+    if (cooldownSeconds > 0) {
+      return `${baseMessage} It may take up to 2 minutes to arrive.`;
+    }
+
+    return baseMessage;
   }
 
   if (status === 'needs_email') {
@@ -160,6 +218,14 @@ function getEmailStatusMessage(status, email) {
   }
 
   return '';
+}
+
+function formatCooldownSeconds(totalSeconds) {
+  const seconds = Math.max(0, Number(totalSeconds) || 0);
+  const minutesPart = Math.floor(seconds / 60);
+  const secondsPart = String(seconds % 60).padStart(2, '0');
+
+  return `${minutesPart}:${secondsPart}`;
 }
 
 function NavLink({ href, label, onNavigate }) {

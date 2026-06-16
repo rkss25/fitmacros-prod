@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 
 // Mock recharts to avoid SVG rendering issues in jsdom
 vi.mock('recharts', () => ({
@@ -34,6 +34,7 @@ describe('LoginScreen', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     cleanup();
   });
 
@@ -105,16 +106,52 @@ describe('LoginScreen', () => {
   });
 
 
-  it('shows email-link sent state and allows resend', () => {
+  it('starts a 2-minute resend cooldown after sending an email link', () => {
     render(React.createElement(LoginScreen, {
       ...defaultProps,
       emailLinkStatus: 'sent',
       emailLinkEmail: 'user@example.com',
     }));
 
+    expect(screen.getByText('Resend email in 2:00')).toBeInTheDocument();
+    expect(
+      screen.getByText('Check user@example.com for the sign-in link. It may take up to 2 minutes to arrive.')
+    ).toBeInTheDocument();
+    expect(screen.getByText('Resend email in 2:00').closest('button')).toBeDisabled();
+  });
+
+  it('allows resend after the 2-minute cooldown expires', () => {
+    vi.useFakeTimers();
+    render(React.createElement(LoginScreen, {
+      ...defaultProps,
+      emailLinkStatus: 'sent',
+      emailLinkEmail: 'user@example.com',
+    }));
+
+    act(() => {
+      vi.advanceTimersByTime(120000);
+    });
+
     expect(screen.getByText('Resend email')).toBeInTheDocument();
-    expect(screen.getByText('Check user@example.com for the sign-in link.')).toBeInTheDocument();
     expect(screen.getByText('Resend email').closest('button')).not.toBeDisabled();
+  });
+
+  it('resets resend cooldown when the email address changes', () => {
+    render(React.createElement(LoginScreen, {
+      ...defaultProps,
+      emailLinkStatus: 'sent',
+      emailLinkEmail: 'user@example.com',
+    }));
+
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'other@example.com' },
+    });
+
+    expect(screen.getByText('Continue with email')).toBeInTheDocument();
+    expect(screen.getByText('Continue with email').closest('button')).not.toBeDisabled();
+    expect(
+      screen.queryByText('Check user@example.com for the sign-in link. It may take up to 2 minutes to arrive.')
+    ).not.toBeInTheDocument();
   });
 
   it('shows email-link completion state when the returning link needs the email address', () => {
