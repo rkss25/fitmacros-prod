@@ -38,7 +38,17 @@ function getCurrentHref() {
 }
 
 function getEmailLinkDomain() {
-  return String(runtimeConfig.firebase.emailLinkDomain || '').trim();
+  const configuredDomain = String(runtimeConfig.firebase.emailLinkDomain || '').trim();
+
+  if (
+    !configuredDomain ||
+    configuredDomain.endsWith('.firebaseapp.com') ||
+    configuredDomain.endsWith('.web.app')
+  ) {
+    return '';
+  }
+
+  return configuredDomain;
 }
 
 function buildEmailLinkActionCodeSettings() {

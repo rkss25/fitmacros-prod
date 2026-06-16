@@ -165,10 +165,11 @@ describe('firebase auth helpers', () => {
       'user@example.com',
       expect.objectContaining({
         handleCodeInApp: true,
-        linkDomain: 'fitmacros-219b1.firebaseapp.com',
         url: expect.stringContaining('/login'),
       })
     );
+    const [, , actionCodeSettings] = sendSignInLinkToEmailMock.mock.calls.at(-1);
+    expect(actionCodeSettings).not.toHaveProperty('linkDomain');
     expect(result).toEqual({
       mode: 'email_link',
       email: 'user@example.com',

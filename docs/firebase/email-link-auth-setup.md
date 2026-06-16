@@ -11,7 +11,7 @@ The sign-in page can now:
 - complete sign-in automatically when the user returns with a valid email link and the email is still stored locally
 - ask the user to re-enter the same email when the return link is valid but the local pending email is unavailable
 - track the provider as `email_link`
-- pass an explicit Firebase Hosting email-link domain through `linkDomain` when configured
+- keep `linkDomain` optional and omit it for Firebase default domains
 
 ## Firebase Console setup checklist
 
@@ -25,7 +25,7 @@ The sign-in page can now:
 8. Go to **Authentication → Settings → Authorized domains**.
 9. Confirm every app domain used for login is authorized, including local/staging/production domains as needed.
 10. Review the email template used for sign-in links.
-11. Confirm the repo/deployment has `VITE_FIREBASE_EMAIL_LINK_DOMAIN` set to the Firebase Hosting link domain for the project, for example `fitmacros-219b1.firebaseapp.com`.
+11. Leave `VITE_FIREBASE_EMAIL_LINK_DOMAIN` empty unless you have configured a custom Firebase Hosting link domain.
 12. Deploy the updated repo.
 13. Test with a real email address on the deployed domain.
 
@@ -43,13 +43,11 @@ Examples to verify before production testing:
 
 ## Email link domain
 
-Firebase email-link `ActionCodeSettings` now supports an explicit `linkDomain` through:
+Firebase email-link `ActionCodeSettings` can support an explicit `linkDomain`, but leave `VITE_FIREBASE_EMAIL_LINK_DOMAIN` empty unless you have configured a custom Firebase Hosting link domain.
 
-```txt
-VITE_FIREBASE_EMAIL_LINK_DOMAIN=fitmacros-219b1.firebaseapp.com
-```
+Do not set `VITE_FIREBASE_EMAIL_LINK_DOMAIN` to default Firebase domains such as `PROJECT_ID.firebaseapp.com` or `PROJECT_ID.web.app`; Firebase rejects those values when they are passed manually as `linkDomain`. The app guards against those default domains and omits `linkDomain` so Firebase can auto-select the default.
 
-Use a Firebase Hosting domain owned by the same Firebase project. Do not use `dynamicLinkDomain`; Firebase marks it as deprecated for email-link action settings.
+Do not use `dynamicLinkDomain`; Firebase marks it as deprecated for email-link action settings.
 
 For the current web/PWA flow, the return URL still points back to the current app origin at `/login`, and that return domain must remain in Firebase Authentication authorized domains. Native Apple/Android link handling is separate and should be configured later only if fitmacros ships native apps.
 
@@ -69,4 +67,4 @@ For the current web/PWA flow, the return URL still points back to the current ap
 
 - No secrets are stored in the repo.
 - The repo does not configure Firebase Console settings automatically.
-- Email link delivery depends on Firebase Auth provider configuration, authorized domains, and the Firebase Hosting link domain used by `linkDomain`.
+- Email link delivery depends on Firebase Auth provider configuration and authorized domains. Only configure `linkDomain` after adding a custom Firebase Hosting link domain.

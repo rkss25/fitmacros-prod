@@ -5354,7 +5354,16 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 
 ## AUTH-05 — Email magic-link linkDomain configuration
 
-- Added `VITE_FIREBASE_EMAIL_LINK_DOMAIN` runtime config support.
-- Passed the configured Firebase Hosting link domain to email-link `ActionCodeSettings.linkDomain`.
+- Added optional `VITE_FIREBASE_EMAIL_LINK_DOMAIN` runtime config support.
+- Passed `ActionCodeSettings.linkDomain` only when a custom Firebase Hosting link domain is configured.
+- Guarded against manually passing default `.firebaseapp.com` and `.web.app` domains as `linkDomain`.
 - Documented that `dynamicLinkDomain` must not be used for the current Firebase email-link setup.
 - Updated email magic-link setup notes to separate the current web/PWA flow from future native Apple/Android handling.
+
+
+## AUTH-06 — Email magic-link default domain guard
+
+- Removed the default Firebase Hosting domain from local email-link env files.
+- Kept `VITE_FIREBASE_EMAIL_LINK_DOMAIN` optional for future custom Firebase Hosting link domains.
+- Guarded email-link action settings so `.firebaseapp.com` and `.web.app` values are not passed as `linkDomain`.
+- Updated tests and setup documentation after Firebase rejected the default domain as `auth/invalid-hosting-link-domain`.

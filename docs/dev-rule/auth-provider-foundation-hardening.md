@@ -125,6 +125,6 @@ Intentionally not changed:
 
 ## AUTH-05 — Email magic-link linkDomain configuration
 
-The email magic-link flow now exposes `VITE_FIREBASE_EMAIL_LINK_DOMAIN` and passes it to Firebase Auth as `ActionCodeSettings.linkDomain` when configured.
+The email magic-link flow keeps `VITE_FIREBASE_EMAIL_LINK_DOMAIN` optional and passes it to Firebase Auth as `ActionCodeSettings.linkDomain` only when it is a custom Firebase Hosting link domain.
 
-This keeps the web return URL on `/login` while making the Firebase Hosting link domain explicit for the email action link. The implementation does not use the deprecated `dynamicLinkDomain` setting and does not add Apple/Android native app handling in this web-only pass.
+Default Firebase domains such as `.firebaseapp.com` and `.web.app` are intentionally omitted from `linkDomain` because Firebase rejects them when manually provided. The implementation does not use the deprecated `dynamicLinkDomain` setting and does not add Apple/Android native app handling in this web-only pass.
