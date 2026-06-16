@@ -7,7 +7,7 @@ const signInWithRedirectMock = vi.fn();
 const signOutMock = vi.fn();
 const getRedirectResultMock = vi.fn();
 const isSignInWithEmailLinkMock = vi.fn();
-const sendSignInLinkToEmailMock = vi.fn();
+const fetchMock = vi.fn();
 const signInWithEmailLinkMock = vi.fn();
 const onAuthStateChangedMock = vi.fn();
 const authStateReadyMock = vi.fn();
@@ -27,7 +27,6 @@ vi.mock('firebase/auth', () => ({
   getRedirectResult: getRedirectResultMock,
   isSignInWithEmailLink: isSignInWithEmailLinkMock,
   onAuthStateChanged: onAuthStateChangedMock,
-  sendSignInLinkToEmail: sendSignInLinkToEmailMock,
   signInWithEmailLink: signInWithEmailLinkMock,
   signInWithPopup: signInWithPopupMock,
   signInWithRedirect: signInWithRedirectMock,
@@ -39,16 +38,17 @@ vi.mock('./client', () => ({
     currentUser: null,
     authStateReady: authStateReadyMock,
   },
-}));
-
-
-vi.mock('../config/runtimeConfig', () => ({
-  runtimeConfig: {
+  appRuntimeConfig: {
     firebase: {
-      emailLinkDomain: 'fitmacros-219b1.firebaseapp.com',
+      config: { projectId: 'fitmacros-219b1' },
+      functionsRegion: 'us-central1',
+      useEmulators: false,
+      emulatorHost: '127.0.0.1',
+      functionsEmulatorPort: 5001,
     },
   },
 }));
+
 
 vi.mock('./googleAuthFlow', () => ({
   clearPendingGoogleRedirect: clearPendingGoogleRedirectMock,
@@ -69,7 +69,7 @@ describe('firebase auth helpers', () => {
     onAuthStateChangedMock.mockClear();
     authStateReadyMock.mockClear();
     isSignInWithEmailLinkMock.mockClear();
-    sendSignInLinkToEmailMock.mockClear();
+    fetchMock.mockClear();
     signInWithEmailLinkMock.mockClear();
     clearPendingGoogleRedirectMock.mockClear();
     getGoogleSignInInteractionModeMock.mockClear();
@@ -82,7 +82,8 @@ describe('firebase auth helpers', () => {
     authStateReadyMock.mockResolvedValue(undefined);
     signOutMock.mockResolvedValue(undefined);
     isSignInWithEmailLinkMock.mockReturnValue(false);
-    sendSignInLinkToEmailMock.mockResolvedValue(undefined);
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ message: 'Email sign-in link sent.' }) });
+    vi.stubGlobal('fetch', fetchMock);
     signInWithEmailLinkMock.mockResolvedValue({ user: { uid: 'email-user-1' } });
     window.localStorage.clear();
     window.history.replaceState({}, '', '/login');
@@ -160,16 +161,19 @@ describe('firebase auth helpers', () => {
   it('sends a Firebase email sign-in link and stores the pending email', async () => {
     const result = await authModule.sendEmailSignInLink(' user@example.com ');
 
-    expect(sendSignInLinkToEmailMock).toHaveBeenCalledWith(
-      expect.any(Object),
-      'user@example.com',
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://us-central1-fitmacros-219b1.cloudfunctions.net/requestEmailSignInLink',
       expect.objectContaining({
-        handleCodeInApp: true,
-        url: expect.stringContaining('/login'),
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: expect.any(String),
       })
     );
-    const [, , actionCodeSettings] = sendSignInLinkToEmailMock.mock.calls.at(-1);
-    expect(actionCodeSettings).not.toHaveProperty('linkDomain');
+    const [, fetchOptions] = fetchMock.mock.calls.at(-1);
+    expect(JSON.parse(fetchOptions.body)).toEqual({
+      email: 'user@example.com',
+      continueUrl: expect.stringContaining('/login'),
+    });
     expect(result).toEqual({
       mode: 'email_link',
       email: 'user@example.com',

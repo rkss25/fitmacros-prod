@@ -5367,3 +5367,19 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Kept `VITE_FIREBASE_EMAIL_LINK_DOMAIN` optional for future custom Firebase Hosting link domains.
 - Guarded email-link action settings so `.firebaseapp.com` and `.web.app` values are not passed as `linkDomain`.
 - Updated tests and setup documentation after Firebase rejected the default domain as `auth/invalid-hosting-link-domain`.
+
+## AUTH-07 — Resend-backed magic-link email templates
+**Date:** 2026-06-16
+**Type:** auth email delivery hardening
+
+### Changed
+- Added a branded fitmacros magic-link sign-in subject, HTML body, and plain-text fallback using the existing transactional email shell.
+- Added a `requestEmailSignInLink` Cloud Function that validates requests, checks allowed origins, rate-limits email-link sends, generates Firebase Admin sign-in links, and delivers the message through Resend.
+- Updated the frontend email-link sender to call the Cloud Function instead of Firebase's client-side default passwordless email sender.
+- Preserved the existing web completion flow, pending email storage, missing-email fallback, and two-minute resend cooldown.
+- Added focused tests for the magic-link template and Resend delivery helper.
+- Updated Firebase email-link setup documentation with the Resend-backed delivery flow and required Functions configuration.
+
+### Scope
+- Magic-link email content/delivery, tests, docs, and changelog only.
+- No Landing UI, public page migration, Google/Facebook behavior, onboarding, billing, simulator/engine, ads, analytics, Firebase rules, or authenticated feature screens were modified.

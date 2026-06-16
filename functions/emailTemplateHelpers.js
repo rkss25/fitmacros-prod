@@ -170,6 +170,100 @@ function buildMessageBox(message = '') {
   return `<div style="padding:16px;border:1px solid ${BORDER_COLOR};background:${SOFT_SURFACE};color:${TEXT_COLOR};font-size:15px;line-height:1.65;word-break:break-word;">${nl2br(message)}</div>`;
 }
 
+
+function buildCtaButton({ href = '', label = 'Open fitmacros' } = {}) {
+  const safeHref = escapeHtml(href);
+  const safeLabel = escapeHtml(label);
+
+  return `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 26px;border-collapse:collapse;">
+    <tr>
+      <td bgcolor="${ACCENT}" style="background:${ACCENT};border-radius:0;text-align:center;">
+        <a href="${safeHref}" style="display:inline-block;padding:13px 24px;color:${ACCENT_CONTRAST};text-decoration:none;font-size:15px;line-height:1.3;font-weight:700;">${safeLabel}</a>
+      </td>
+    </tr>
+  </table>`;
+}
+
+function buildFallbackLinkBox({ href = '', label = 'Copy and paste this link into your browser:' } = {}) {
+  const safeHref = escapeHtml(href);
+
+  return `<div style="margin:0 0 24px;padding:14px;border:1px solid ${BORDER_COLOR};background:${SOFT_SURFACE};">
+    <p style="margin:0 0 8px;color:${MUTED_TEXT_COLOR};font-size:13px;line-height:1.5;">${escapeHtml(label)}</p>
+    <p style="margin:0;color:${TEXT_COLOR};font-size:13px;line-height:1.6;word-break:break-all;"><a href="${safeHref}" style="color:${TEXT_COLOR};text-decoration:underline;">${safeHref}</a></p>
+  </div>`;
+}
+
+function buildSecurityNote(text = '') {
+  return `<p style="margin:0;color:${MUTED_TEXT_COLOR};font-size:13px;line-height:1.6;">${escapeHtml(text)}</p>`;
+}
+
+function formatSubjectTimestamp(value = new Date()) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const month = date.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  const year = date.getUTCFullYear();
+  const hours = String(date.getUTCHours()).padStart(2, '0');
+  const minutes = String(date.getUTCMinutes()).padStart(2, '0');
+  return `${year} ${month} ${day} ${hours}:${minutes} UTC`;
+}
+
+function buildMagicLinkSignInSubject({ requestedAt = new Date() } = {}) {
+  const timestamp = formatSubjectTimestamp(requestedAt);
+  return timestamp
+    ? `Sign in to ${BRAND_NAME} — ${timestamp}`
+    : `Sign in to ${BRAND_NAME}`;
+}
+
+function buildMagicLinkSignInText({ email = '', signInLink = '', requestedAt = new Date() } = {}) {
+  const safeEmail = String(email || '').trim();
+  const safeLink = String(signInLink || '').trim();
+  const timestamp = formatSubjectTimestamp(requestedAt);
+  const requestedCopy = timestamp ? ` requested at ${timestamp}` : '';
+
+  return [
+    `Sign in to ${BRAND_NAME}`,
+    '',
+    `We received a request to sign in to ${BRAND_NAME}${requestedCopy}.`,
+    safeEmail ? `This link is for ${safeEmail}.` : '',
+    '',
+    'Open this link to continue:',
+    safeLink,
+    '',
+    'If you did not request this link, you can safely ignore this email.',
+    '',
+    `Your ${BRAND_NAME} team`,
+  ].filter((line) => line !== '').join('\n');
+}
+
+function buildMagicLinkSignInHtml({ email = '', signInLink = '', requestedAt = new Date() } = {}) {
+  const safeEmail = String(email || '').trim();
+  const timestamp = formatSubjectTimestamp(requestedAt);
+  const requestedCopy = timestamp ? ` requested at ${timestamp}` : '';
+  const title = `Sign in to ${BRAND_NAME}`;
+  const preview = `Open your secure ${BRAND_NAME} sign-in link.`;
+  const greeting = 'Hi,';
+  const emailCopy = safeEmail
+    ? `This secure link is for <strong style="font-weight:600;">${escapeHtml(safeEmail)}</strong>.`
+    : 'This secure link is for your fitmacros account.';
+
+  const children = [
+    buildTitle(title),
+    `<p style="margin:0 0 18px;color:${TEXT_COLOR};font-size:16px;line-height:1.65;">${greeting}</p>`,
+    `<p style="margin:0 0 18px;color:${TEXT_COLOR};font-size:16px;line-height:1.65;">We received a request to sign in to <strong style="font-weight:600;">${BRAND_NAME}</strong>${escapeHtml(requestedCopy)}.</p>`,
+    `<p style="margin:0 0 24px;color:${TEXT_COLOR};font-size:16px;line-height:1.65;">${emailCopy}</p>`,
+    buildCtaButton({ href: signInLink, label: 'Sign in to fitmacros' }),
+    buildFallbackLinkBox({ href: signInLink }),
+    buildSecurityNote('If you did not request this link, you can safely ignore this email.'),
+  ].join('');
+
+  return buildEmailShell({
+    title,
+    preview,
+    children,
+  });
+}
+
 function buildTechnicalContext(userAgent = '') {
   return buildInfoGrid([
     { label: 'Browser / Device', value: userAgent || 'Not captured' },
@@ -273,13 +367,7 @@ function buildWelcomeHtml({ alias = '', appUrl = getFitmacrosAppUrl() } = {}) {
         </tr>`).join('')}
       </table>
     </div>
-    <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 26px;border-collapse:collapse;">
-      <tr>
-        <td bgcolor="${ACCENT}" style="background:${ACCENT};border-radius:0;text-align:center;">
-          <a href="${safeAppUrl}" style="display:inline-block;padding:13px 24px;color:${ACCENT_CONTRAST};text-decoration:none;font-size:15px;line-height:1.3;font-weight:700;">Open fitmacros</a>
-        </td>
-      </tr>
-    </table>
+${buildCtaButton({ href: safeAppUrl, label: 'Open fitmacros' })}
     <p style="margin:0;color:${TEXT_COLOR};font-size:15px;line-height:1.65;">Need help? Please use Contact or Feedback inside fitmacros so your request is routed properly.</p>`;
 
   return buildEmailShell({
@@ -298,6 +386,12 @@ module.exports = {
   buildAttachmentListHtml,
   buildInfoGrid,
   buildMessageBox,
+  buildCtaButton,
+  buildFallbackLinkBox,
+  buildSecurityNote,
+  buildMagicLinkSignInSubject,
+  buildMagicLinkSignInText,
+  buildMagicLinkSignInHtml,
   buildPublicSubmissionHtml,
   buildPublicSubmissionConfirmationHtml,
   buildWelcomeHtml,

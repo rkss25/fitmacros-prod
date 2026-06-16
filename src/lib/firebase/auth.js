@@ -4,13 +4,12 @@ import {
   getRedirectResult,
   isSignInWithEmailLink,
   onAuthStateChanged,
-  sendSignInLinkToEmail,
   signInWithEmailLink,
   signInWithPopup,
   signInWithRedirect,
   signOut,
 } from 'firebase/auth';
-import { auth } from './client';
+import { auth, appRuntimeConfig } from './client';
 import {
   clearPendingGoogleRedirect,
   getGoogleSignInInteractionMode,
@@ -18,7 +17,6 @@ import {
   markPendingGoogleRedirect,
   shouldRetryGoogleSignInWithRedirect,
 } from './googleAuthFlow';
-import { runtimeConfig } from '../config/runtimeConfig';
 
 const googleProvider = new GoogleAuthProvider();
 const facebookProvider = new FacebookAuthProvider();
@@ -37,41 +35,44 @@ function getCurrentHref() {
   return typeof globalThis.location?.href === 'string' ? globalThis.location.href : '';
 }
 
-function getEmailLinkDomain() {
-  const configuredDomain = String(runtimeConfig.firebase.emailLinkDomain || '').trim();
-
-  if (
-    !configuredDomain ||
-    configuredDomain.endsWith('.firebaseapp.com') ||
-    configuredDomain.endsWith('.web.app')
-  ) {
-    return '';
-  }
-
-  return configuredDomain;
-}
-
-function buildEmailLinkActionCodeSettings() {
-  const actionCodeSettings = {
-    url: getEmailLinkReturnUrl(),
-    handleCodeInApp: true,
-  };
-
-  const linkDomain = getEmailLinkDomain();
-
-  if (linkDomain) {
-    actionCodeSettings.linkDomain = linkDomain;
-  }
-
-  return actionCodeSettings;
-}
-
 function getEmailLinkReturnUrl() {
   if (typeof globalThis.location?.origin !== 'string') {
     return 'https://fitmacros.app/login';
   }
 
   return new URL('/login', globalThis.location.origin).toString();
+}
+
+function getFunctionsHttpUrl(functionName) {
+  const { firebase } = appRuntimeConfig;
+  const region = firebase.functionsRegion || 'us-central1';
+  const projectId = firebase.config.projectId;
+
+  if (firebase.useEmulators) {
+    return `http://${firebase.emulatorHost}:${firebase.functionsEmulatorPort}/${projectId}/${region}/${functionName}`;
+  }
+
+  return `https://${region}-${projectId}.cloudfunctions.net/${functionName}`;
+}
+
+async function requestResendEmailSignInLink(email) {
+  const response = await fetch(getFunctionsHttpUrl('requestEmailSignInLink'), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      email,
+      continueUrl: getEmailLinkReturnUrl(),
+    }),
+  });
+  const payload = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(String(payload?.error || 'Unable to send the email sign-in link right now.'));
+  }
+
+  return payload;
 }
 
 function persistPendingEmailLinkEmail(email) {
@@ -144,7 +145,7 @@ export function getPendingEmailLinkEmail() {
 export async function sendEmailSignInLink(email) {
   const normalizedEmail = String(email || '').trim();
 
-  await sendSignInLinkToEmail(auth, normalizedEmail, buildEmailLinkActionCodeSettings());
+  await requestResendEmailSignInLink(normalizedEmail);
 
   persistPendingEmailLinkEmail(normalizedEmail);
 

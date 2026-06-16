@@ -15,6 +15,11 @@ const {
 const { validateContactPayload, deliverContactSubmission } = require('./contactSubmissionHelpers');
 const { validateFeedbackPayload, deliverFeedbackSubmission } = require('./feedbackSubmissionHelpers');
 const { deliverWelcomeEmail, getProfileAlias } = require('./welcomeEmailHelpers');
+const {
+  validateMagicLinkEmailPayload,
+  buildMagicLinkActionCodeSettings,
+  deliverMagicLinkSignInEmail,
+} = require('./magicLinkEmailHelpers');
 const { turnstileSecretKeySecret, readTurnstileConfig, isTurnstileConfigured, verifyTurnstileToken } = require('./submissionBotProtectionHelpers');
 const { ACCOUNT_DELETION_MODES, buildAccountDeletionState, deriveAccountDeletionStatus, normalizeDeletionMode } = require('./accountDeletionHelpers');
 const {
@@ -988,6 +993,26 @@ function readPublicSubmissionConfig() {
   };
 }
 
+
+function readMagicLinkEmailConfig() {
+  const publicConfig = readPublicSubmissionConfig();
+  return {
+    allowedOrigins: publicConfig.allowedOrigins,
+    allowedOriginPatterns: publicConfig.allowedOriginPatterns,
+    rateLimitCollection: String(process.env.MAGIC_LINK_RATE_LIMIT_COLLECTION || '_magicLinkRateLimits').trim() || '_magicLinkRateLimits',
+    rateLimitWindowMs: clampInteger(process.env.MAGIC_LINK_RATE_LIMIT_WINDOW_MS, 120_000, 30_000, 600_000),
+  };
+}
+
+function isAllowedContinueUrl(continueUrl = '', allowedOrigins = [], allowedOriginPatterns = []) {
+  try {
+    const url = new URL(String(continueUrl || ''));
+    return isSubmissionOriginAllowed(url.origin, allowedOrigins, allowedOriginPatterns);
+  } catch {
+    return false;
+  }
+}
+
 function resolveRequestIp(req) {
   const forwardedFor = String(req.headers['x-forwarded-for'] || '').split(',').map((value) => value.trim()).filter(Boolean);
   if (forwardedFor.length > 0) return forwardedFor[0];
@@ -1227,6 +1252,105 @@ async function markWelcomeEmailFailed(uid, error) {
     { merge: true }
   );
 }
+
+
+exports.requestEmailSignInLink = onRequest(
+  { region: REGION, secrets: [resendApiKeySecret] },
+  async (req, res) => {
+    const magicLinkConfig = readMagicLinkEmailConfig();
+    applySubmissionCors(req, res, magicLinkConfig.allowedOrigins, magicLinkConfig.allowedOriginPatterns);
+    if (!enforceSubmissionGuards({
+      req,
+      res,
+      body: req.body,
+      allowedOrigins: magicLinkConfig.allowedOrigins,
+      allowedOriginPatterns: magicLinkConfig.allowedOriginPatterns,
+    })) return;
+
+    const validated = validateMagicLinkEmailPayload(req.body || {});
+    if (validated.error) {
+      res.status(400).json({ error: validated.error });
+      return;
+    }
+
+    if (!isAllowedContinueUrl(
+      validated.value.continueUrl,
+      magicLinkConfig.allowedOrigins,
+      magicLinkConfig.allowedOriginPatterns
+    )) {
+      res.status(400).json({ error: 'Return URL is not allowed.' });
+      return;
+    }
+
+    if (!isResendConfigured(readResendConfig())) {
+      logger.warn('magic_link_email_delivery_not_ready', buildPublicSubmissionOpsContext({
+        req,
+        submissionType: 'magic_link_email',
+        payload: { email: validated.value.email },
+        stage: 'delivery_readiness',
+        outcome: 'blocked',
+        reason: 'resend_not_configured',
+      }));
+      res.status(503).json({ error: 'Email sign-in delivery is not configured yet.' });
+      return;
+    }
+
+    try {
+      const rateLimited = await enforceDurableSubmissionRateLimit(req, res, 'magic_link_email', magicLinkConfig);
+      if (!rateLimited) return;
+    } catch (error) {
+      logger.error('magic_link_email_rate_limit_failed', {
+        ...buildPublicSubmissionOpsContext({
+          req,
+          submissionType: 'magic_link_email',
+          payload: { email: validated.value.email },
+          stage: 'rate_limit',
+          outcome: 'failed',
+          reason: error?.message || 'rate_limit_check_failed',
+        }),
+        message: error?.message || '',
+      });
+      res.status(500).json({ error: 'Unable to verify email sign-in limits right now.' });
+      return;
+    }
+
+    try {
+      const requestedAt = new Date();
+      const signInLink = await admin.auth().generateSignInWithEmailLink(
+        validated.value.email,
+        buildMagicLinkActionCodeSettings({ continueUrl: validated.value.continueUrl })
+      );
+
+      await deliverMagicLinkSignInEmail({
+        email: validated.value.email,
+        signInLink,
+        requestedAt,
+      });
+
+      logger.info('magic_link_email_sent', buildPublicSubmissionOpsContext({
+        req,
+        submissionType: 'magic_link_email',
+        payload: { email: validated.value.email },
+        stage: 'delivery',
+        outcome: 'succeeded',
+      }));
+      res.status(200).json({ message: 'Email sign-in link sent.' });
+    } catch (error) {
+      logger.error('magic_link_email_failed', {
+        ...buildPublicSubmissionOpsContext({
+          req,
+          submissionType: 'magic_link_email',
+          payload: { email: validated.value.email },
+          stage: 'delivery',
+          outcome: 'failed',
+          reason: error?.code || error?.message || 'delivery_failed',
+        }),
+        message: error?.message || '',
+      });
+      res.status(500).json({ error: 'Unable to send the email sign-in link right now.' });
+    }
+  }
+);
 
 exports.sendWelcomeEmail = onRequest(
   { region: REGION, secrets: [resendApiKeySecret] },

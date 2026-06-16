@@ -6,7 +6,7 @@ This guide covers the external Firebase setup required for the repo-side email m
 
 The sign-in page can now:
 
-- send a Firebase email sign-in link from the existing email field
+- request a Firebase email sign-in link from the existing email field and deliver it through the fitmacros Resend template
 - keep a sent/resend state on the Sign In page
 - complete sign-in automatically when the user returns with a valid email link and the email is still stored locally
 - ask the user to re-enter the same email when the return link is valid but the local pending email is unavailable
@@ -24,9 +24,9 @@ The sign-in page can now:
 7. Save the provider settings.
 8. Go to **Authentication → Settings → Authorized domains**.
 9. Confirm every app domain used for login is authorized, including local/staging/production domains as needed.
-10. Review the email template used for sign-in links.
+10. Keep the Firebase email-link provider enabled, but use the Resend-backed Cloud Function for branded delivery.
 11. Leave `VITE_FIREBASE_EMAIL_LINK_DOMAIN` empty unless you have configured a custom Firebase Hosting link domain.
-12. Deploy the updated repo.
+12. Deploy the updated repo and Firebase Function.
 13. Test with a real email address on the deployed domain.
 
 ## Required domains
@@ -51,6 +51,35 @@ Do not use `dynamicLinkDomain`; Firebase marks it as deprecated for email-link a
 
 For the current web/PWA flow, the return URL still points back to the current app origin at `/login`, and that return domain must remain in Firebase Authentication authorized domains. Native Apple/Android link handling is separate and should be configured later only if fitmacros ships native apps.
 
+
+## Resend-backed branded delivery
+
+fitmacros now sends the magic-link email through a Firebase Cloud Function and Resend instead of relying on Firebase's hidden/default passwordless email content. Firebase Auth still owns the one-time sign-in link and completion flow, but Resend owns the delivered email template.
+
+Current send flow:
+
+1. The Sign In page posts the email and current `/login` return URL to `requestEmailSignInLink`.
+2. The Cloud Function validates the email and return URL against the configured allowed origins.
+3. The Cloud Function rate-limits magic-link requests.
+4. Firebase Admin Auth generates the one-time email sign-in link.
+5. Resend sends the existing fitmacros-branded HTML/plain-text email to the user.
+6. The user opens the link and the existing web app completion flow signs the user in.
+
+Required Functions configuration:
+
+- `RESEND_API_KEY` secret must be configured for Firebase Functions.
+- `RESEND_FROM_EMAIL` must be a verified Resend sender, for example `hello@fitmacros.app`.
+- `RESEND_TO_EMAIL` should remain configured for existing support/internal delivery helpers.
+- `PUBLIC_ALLOWED_ORIGINS` or `PUBLIC_SUBMISSION_ALLOWED_ORIGINS` must include the domains allowed to request magic links, such as `https://staging.fitmacros.app` and production domains.
+- Optional: `MAGIC_LINK_RATE_LIMIT_WINDOW_MS` can tune the server-side rate-limit window. The default is two minutes.
+
+Security notes:
+
+- The Cloud Function never returns the generated sign-in link to the browser.
+- The Cloud Function logs safe metadata only and does not log the raw magic link.
+- The frontend still stores the pending email locally only to complete same-device sign-in.
+- If local pending email is unavailable, the user must re-enter the same email to complete sign-in.
+
 ## Test checklist
 
 1. Visit `/login`.
@@ -67,4 +96,5 @@ For the current web/PWA flow, the return URL still points back to the current ap
 
 - No secrets are stored in the repo.
 - The repo does not configure Firebase Console settings automatically.
-- Email link delivery depends on Firebase Auth provider configuration and authorized domains. Only configure `linkDomain` after adding a custom Firebase Hosting link domain.
+- Email link delivery depends on Firebase Auth provider configuration, authorized domains, Firebase Functions deployment, and Resend secrets.
+- Only configure `linkDomain` after adding a custom Firebase Hosting link domain.
