@@ -1,53 +1,152 @@
-.shell {
-  padding-inline: clamp(18px, 4vw, 36px);
+.screen {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  padding: 18px 16px 32px;
+  color: var(--text);
+  display: grid;
+  gap: 14px;
 }
 
-.card {
-  width: min(100%, 980px);
-  min-height: auto;
-  gap: 20px;
-}
-
+.profileStrip,
+.heroCard,
 .accessCard {
-  width: min(100%, 720px);
-  min-height: auto;
-  align-content: start;
-  gap: 18px;
+  border: 1px solid color-mix(in srgb, var(--divider) 88%, transparent);
+  border-radius: var(--radius-app-card);
+  background: color-mix(in srgb, var(--main-background) 94%, transparent);
+  box-shadow: var(--shadow-card-soft);
 }
 
-.accessDenied {
-  border-color: color-mix(in srgb, var(--danger) 28%, var(--divider));
+.profileStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
 }
 
-.accessIcon,
-.heroIcon,
-.summaryCardIcon,
-.calloutIcon {
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
+.profileIdentity {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profileAvatar,
+.accessIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--accent) 14%, var(--subtle-dark-background));
+  background: color-mix(in srgb, var(--accent) 13%, var(--subtle-dark-background));
   color: var(--accent);
   flex-shrink: 0;
 }
 
-.accessCopy,
-.heroCopy,
-.calloutCopy {
+.profileEmail,
+.profileRole {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profileEmail {
+  color: var(--type-color-page-title);
+  font-size: var(--type-size-label);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.35;
+}
+
+.profileRole {
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-meta);
+  line-height: 1.35;
+}
+
+.compactToggle {
+  min-width: 210px;
   display: grid;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid color-mix(in srgb, var(--divider) 88%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--subtle-dark-background) 70%, transparent);
+  text-align: left;
+  cursor: pointer;
+}
+
+.compactToggleTitle,
+.compactToggleMeta {
+  display: block;
+}
+
+.compactToggleTitle {
+  color: var(--type-color-page-title);
+  font-size: var(--type-size-meta);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+}
+
+.compactToggleMeta {
+  margin-top: 2px;
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-caption);
+  line-height: 1.25;
+}
+
+.compactToggleTrack {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--divider) 88%, var(--subtle-dark-background));
+  transition: background-color 180ms ease;
+}
+
+.compactToggleTrackActive {
+  background: color-mix(in srgb, var(--accent) 78%, var(--main-background));
+}
+
+.compactToggleThumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: var(--shadow-xs);
+  transition: transform 180ms ease;
+}
+
+.compactToggleTrackActive .compactToggleThumb {
+  transform: translateX(18px);
+}
+
+.heroCard {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.heroHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .eyebrow {
-  margin: 0;
+  margin: 0 0 6px;
   color: var(--type-color-page-section-eyebrow);
   font-size: var(--type-size-compact-label);
   font-weight: var(--font-weight-semibold);
-  line-height: 1.2;
   letter-spacing: 0.16em;
+  line-height: 1.2;
   text-transform: uppercase;
 }
 
@@ -55,332 +154,215 @@
 .accessCopy h1 {
   margin: 0;
   color: var(--type-color-page-title);
-  font-size: clamp(26px, 3vw, 34px);
+  font-size: clamp(28px, 3.6vw, 42px);
   font-weight: var(--type-weight-app-screen-title);
-  line-height: 1.06;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
+  line-height: 1;
 }
 
 .description,
-.accessCopy p,
-.summaryCardDescription,
-.calloutDescription,
-.sectionDescription {
-  margin: 0;
+.accessCopy p {
+  max-width: 62ch;
+  margin: 8px 0 0;
   color: var(--type-color-page-description);
   font-size: var(--type-size-body);
   line-height: 1.6;
 }
 
-.headerTopRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.headerActionSlot {
-  min-height: 32px;
-  display: flex;
-  align-items: center;
-}
-
-.hero {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-}
-
-.statusRow {
+.metricSelector {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.statusChip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 28px;
-  padding: 0 10px;
+.metricSelectorButton {
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid color-mix(in srgb, var(--divider) 86%, transparent);
   border-radius: 999px;
-  border: 1px solid var(--divider);
-  background: var(--subtle-dark-background);
+  background: color-mix(in srgb, var(--main-background) 92%, transparent);
   color: var(--type-color-button);
   font-size: var(--type-size-meta);
   font-weight: var(--font-weight-medium);
-  line-height: 1;
+  cursor: pointer;
 }
 
-.statusChipAccent {
-  border-color: color-mix(in srgb, var(--accent) 24%, var(--divider));
+.metricSelectorButtonActive {
+  border-color: color-mix(in srgb, var(--accent) 44%, var(--divider));
+  background: color-mix(in srgb, var(--accent) 10%, var(--main-background));
   color: var(--accent);
 }
 
-.statusChipSuccess {
-  border-color: color-mix(in srgb, var(--success) 28%, var(--divider));
-  color: var(--success);
-}
-
-.statusChipWarning {
-  border-color: color-mix(in srgb, var(--warning) 32%, var(--divider));
-  color: var(--warning);
-}
-
-.statusChipNeutral {
-  color: var(--type-color-page-description);
-}
-
-.notice {
-  padding: 14px 16px;
-  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--divider));
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--accent) 5%, var(--main-background));
-  color: var(--text);
-  font-size: var(--type-size-label);
-  line-height: 1.6;
-}
-
-.notice strong {
-  color: var(--type-color-page-title);
-}
-
-.summaryGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.summaryCard,
-.calloutCard,
-.section {
-  border: 1px solid color-mix(in srgb, var(--divider) 88%, transparent);
+.chartPanel {
+  border: 1px solid color-mix(in srgb, var(--divider) 84%, transparent);
   border-radius: var(--radius-app-card);
-  background: color-mix(in srgb, var(--main-background) 92%, transparent);
-}
-
-.summaryCard {
+  background: color-mix(in srgb, var(--subtle-dark-background) 58%, transparent);
+  padding: 14px;
   display: grid;
-  gap: 16px;
-  padding: 18px;
+  gap: 10px;
 }
 
-.summaryCardAccent {
-  border-color: color-mix(in srgb, var(--accent) 28%, var(--divider));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent) inset;
-}
-
-.summaryCardHeader {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+.chartHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
   gap: 12px;
-  align-items: start;
 }
 
-.summaryCardTitle,
-.calloutTitle {
+.chartHeader h2 {
   margin: 0;
   color: var(--type-color-page-title);
   font-size: var(--type-size-section-title);
   font-weight: var(--type-weight-section-title);
-  line-height: var(--type-line-height-section-title);
+  line-height: 1.2;
 }
 
-.summaryRows,
-.sectionBody {
+.chartHeader p {
+  margin: 4px 0 0;
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-label);
+  line-height: 1.45;
+}
+
+.chartStatus {
+  flex-shrink: 0;
+  padding: 5px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--divider) 86%, transparent);
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-caption);
+  font-weight: var(--font-weight-semibold);
+}
+
+.chartFrameWrap {
+  position: relative;
+  min-height: 260px;
+}
+
+.chartOverlay {
+  position: absolute;
+  inset: 0;
   display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.chartOverlay span {
+  padding: 7px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--divider) 86%, transparent);
+  background: color-mix(in srgb, var(--main-background) 84%, transparent);
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-meta);
+  font-weight: var(--font-weight-medium);
+}
+
+.heroMetricGrid,
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
-.summaryRow,
-.metricRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: start;
-  padding-top: 10px;
-  border-top: 1px solid color-mix(in srgb, var(--divider) 88%, transparent);
-}
-
-.summaryRow:first-child,
-.metricRow:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.summaryRow span,
-.metricRow span {
-  color: var(--text-muted);
-  font-size: var(--type-size-label);
-  line-height: 1.55;
-}
-
-.summaryRow strong,
-.metricRow strong {
-  color: var(--text);
-  font-size: var(--type-size-label);
-  line-height: 1.55;
-  font-weight: var(--font-weight-semibold);
-  text-align: right;
-}
-
-.overrideToggle {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: center;
-  width: 100%;
-  padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--divider) 88%, transparent);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--subtle-dark-background) 70%, transparent);
-  cursor: pointer;
-  text-align: left;
-}
-
-.overrideToggleCopy {
-  display: grid;
-  gap: 4px;
-}
-
-.overrideToggleTitle {
-  color: var(--type-color-page-title);
-  font-size: var(--type-size-label);
-  font-weight: var(--font-weight-semibold);
-  line-height: 1.35;
-}
-
-.overrideToggleDescription {
+.heroFooterNote {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
   color: var(--type-color-page-description);
   font-size: var(--type-size-meta);
-  line-height: 1.55;
+  line-height: 1.45;
 }
 
-.overrideToggleTrack {
-  position: relative;
-  width: 52px;
-  height: 30px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--divider) 88%, var(--subtle-dark-background));
-  transition: background-color 180ms ease;
+.errorText {
+  color: var(--danger);
 }
 
-.overrideToggleTrackActive {
-  background: color-mix(in srgb, var(--accent) 76%, var(--main-background));
-}
-
-.overrideToggleThumb {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: var(--shadow-xs);
-  transition: transform 180ms ease;
-}
-
-.overrideToggleTrackActive .overrideToggleThumb {
-  transform: translateX(22px);
-}
-
-.calloutCard {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
-  padding: 16px 18px;
-}
-
-.calloutDanger {
-  border-color: color-mix(in srgb, var(--danger) 24%, var(--divider));
-}
-
-.sections {
-  display: grid;
-  gap: 12px;
-}
-
-.section {
-  overflow: hidden;
-}
-
-.sectionDanger {
-  border-color: color-mix(in srgb, var(--danger) 24%, var(--divider));
-}
-
-.sectionSummary {
-  list-style: none;
-  cursor: pointer;
-  display: block;
-  padding: 16px 18px;
-}
-
-.sectionSummary::-webkit-details-marker {
-  display: none;
-}
-
-.sectionTitle {
-  display: block;
-  color: var(--type-color-page-title);
-  font-size: var(--type-size-label);
-  font-weight: var(--font-weight-semibold);
-  line-height: 1.4;
-  margin-bottom: 4px;
+.sectionCard {
+  box-shadow: var(--shadow-card-soft);
 }
 
 .sectionBody {
-  padding: 0 18px 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.jobActions {
+  display: flex;
+  gap: 8px;
+}
+
+.jobNote {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
+  padding: 11px 12px;
+  border: 1px solid color-mix(in srgb, var(--divider) 86%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--main-background) 88%, transparent);
+  color: var(--type-color-page-description);
+}
+
+.jobNote p {
+  margin: 0;
+  font-size: var(--type-size-label);
+  line-height: 1.55;
+}
+
+.accessCard {
+  width: min(100%, 620px);
+  margin: 0 auto;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.accessDenied {
+  border-color: color-mix(in srgb, var(--danger) 32%, var(--divider));
 }
 
 .accessActions {
+  grid-column: 2;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
-@media (max-width: 940px) {
-  .summaryGrid {
-    grid-template-columns: 1fr;
+@media (max-width: 820px) {
+  .heroMetricGrid,
+  .fieldGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 680px) {
-  .shell {
-    padding-inline: 0;
+@media (max-width: 640px) {
+  .screen {
+    padding: 14px 12px 28px;
   }
 
-  .headerTopRow,
-  .hero,
-  .calloutCard {
-    grid-template-columns: 1fr;
-    display: grid;
+  .profileStrip,
+  .heroHeader,
+  .chartHeader {
+    align-items: stretch;
+    flex-direction: column;
   }
 
-  .headerTopRow {
-    justify-content: stretch;
+  .compactToggle {
+    width: 100%;
   }
 
-  .headerActionSlot {
-    min-height: 0;
-  }
-
-  .summaryRow,
-  .metricRow {
+  .heroMetricGrid,
+  .fieldGrid {
     grid-template-columns: 1fr;
   }
 
-  .summaryRow strong,
-  .metricRow strong {
-    text-align: left;
-  }
-
-  .overrideToggle {
+  .accessCard {
     grid-template-columns: 1fr;
   }
 
-  .overrideToggleTrack {
-    justify-self: start;
+  .accessActions {
+    grid-column: 1;
   }
 }

@@ -1,12 +1,11 @@
-## ADMIN-03 — Admin design refresh, More entry, and premium access override
+## ADMIN-04 — Admin App-menu routing and compact trends/jobs screen
 
-- Redesigned the Admin screen to use the shared auth-shell design language, stronger information hierarchy, clearer status chips, and cleaner summary/accordion sections.
-- Added a local admin-only Premium access override so verified admins can unlock premium-gated app features without a real premium subscription, then disable the override to test the locked experience again.
-- Routed the admin override through shared billing selectors so premium feature gates, plan summaries, and access checks respond consistently across the app while still distinguishing the override from a real paid subscription.
-- Added an Admin entry inside the in-app More menu for verified admins and wired the admin screen into the More context-screen system in addition to the protected /admin route.
-- Updated premium-facing surfaces to distinguish a real premium subscription from the admin testing override instead of pretending a paid billing record exists.
-- Added targeted tests covering the redesigned Admin screen and the admin premium-override selector behavior.
-- No public marketing pages, onboarding flows, food logging flows, simulator calculations, analytics wiring, or destructive admin backend actions were added in this phase.
+- Moved the Admin entry into More → APP as the first admin-only row and changed the click behavior to route through the app tab system to `/admin` instead of opening Admin as a More context screen.
+- Reworked the Admin screen into a compact app-style screen based on the Profile section pattern, with a small email/role/profile strip and premium access toggle above the hero.
+- Added a larger Admin hero with the shared History quick range filter and a Recharts line chart prepared for new-user, premium-user, active-user, and session trends.
+- Simplified Admin content to the requested Trends and Jobs sections, removing the previous placeholder-heavy documentation-style sections.
+- Kept job execution controls disabled until backend dry-run, locking, duplicate prevention, and admin job runner functions are implemented safely.
+- No Firebase Functions or Firestore rules were changed in this frontend/UI correction phase.
 
 ## ADMIN-02 — Admin backend authority, audit logs, and job infrastructure
 

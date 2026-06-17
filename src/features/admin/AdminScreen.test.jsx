@@ -39,6 +39,25 @@ const adminGetOverview = vi.fn(async () => ({
       region: 'us-central1',
       projectId: 'fitmacros-test',
     },
+    metrics: {
+      summary: {
+        totalUsers: 12,
+        activeUsers: 5,
+        newUsers: 3,
+        freeUsers: 10,
+        premiumUsers: 2,
+        conversionRate: 16.7,
+      },
+      trends: {
+        newUsers: {
+          7: [
+            { label: 'Jun 11', value: 1 },
+            { label: 'Jun 12', value: 0 },
+            { label: 'Jun 13', value: 2 },
+          ],
+        },
+      },
+    },
   },
 }));
 const adminGetAuditLogs = vi.fn(async () => ({
@@ -130,14 +149,13 @@ describe('AdminScreen', () => {
 
     render(React.createElement(AdminScreen));
 
-    expect(screen.getByRole('heading', { name: 'Admin' })).toBeInTheDocument();
-    expect(screen.getByText('Premium Access Control')).toBeInTheDocument();
-    expect(screen.getByText('Admin Identity')).toBeInTheDocument();
-    expect(screen.getByText('Backend Snapshot')).toBeInTheDocument();
-    expect(screen.getByText('How premium access behaves for admins')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Trends & Jobs' })).toBeInTheDocument();
+    expect(screen.getByText('Trends')).toBeInTheDocument();
+    expect(screen.getByText('Jobs')).toBeInTheDocument();
+    expect(screen.getByText('Total users')).toBeInTheDocument();
+    expect(screen.getByText('Premium access')).toBeInTheDocument();
     expect(screen.getByText('owner@example.com')).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getAllByText('Admin overview loaded.').length).toBeGreaterThan(0);
       expect(screen.getAllByText('Auto-log reconciliation dry-run.').length).toBeGreaterThan(0);
     });
   });
@@ -152,7 +170,7 @@ describe('AdminScreen', () => {
     });
 
     render(React.createElement(AdminScreen));
-    fireEvent.click(screen.getByRole('button', { name: 'Refresh Access' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
 
     await waitFor(() => {
       expect(refreshAdminClaims).toHaveBeenCalledWith({ forceRefresh: true });
@@ -171,10 +189,10 @@ describe('AdminScreen', () => {
 
     render(React.createElement(AdminScreen));
     await waitFor(() => {
-      expect(screen.getAllByText('Admin overview loaded.').length).toBeGreaterThan(0);
+      expect(screen.getByText('Jobs')).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole('switch', { name: /premium access override/i }));
+    fireEvent.click(screen.getByRole('switch', { name: /premium access/i }));
 
     expect(setAdminPremiumOverrideEnabled).toHaveBeenCalledWith(true);
   });

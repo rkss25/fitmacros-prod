@@ -530,6 +530,9 @@ export default function MoreOverlay() {
 
           <div className={styles.list}>
             <MenuSection label="APP">
+              {isAdmin ? (
+                <MenuRow icon={<appIcons.more.admin {...rowIconProps} />} label="Admin" onClick={() => navigateToTab('admin')} />
+              ) : null}
               <MenuRow
                 icon={<appIcons.more.simulator {...rowIconProps} />}
                 label="Simulator"
@@ -570,11 +573,6 @@ export default function MoreOverlay() {
               <MenuRow icon={<appIcons.more.deleteAccount {...rowIconProps} />} label="Delete Account" onClick={() => navigateToMoreScreen('delete-account')} />
             </MenuSection>
 
-            {isAdmin ? (
-              <MenuSection label="ADMIN">
-                <MenuRow icon={<appIcons.more.admin {...rowIconProps} />} label="Admin" onClick={() => navigateToMoreScreen('admin')} />
-              </MenuSection>
-            ) : null}
 
             <MenuSection label="SETTINGS">
               <PreferenceMenuRow icon={<appIcons.more.theme {...rowIconProps} />} label="Theme">
