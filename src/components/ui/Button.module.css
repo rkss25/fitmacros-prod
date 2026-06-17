@@ -149,6 +149,27 @@
   box-shadow: none;
 }
 
+
+:global(.fm-on-media) .publicSecondary {
+  background: color-mix(in srgb, var(--color-media-matte) 80%, transparent);
+  color: var(--color-on-media-title);
+  -webkit-text-fill-color: var(--color-on-media-title);
+  border-color: rgb(var(--color-on-media-rgb) / 0.14);
+  box-shadow: none;
+}
+
+:global(.fm-on-media) .publicSecondaryHovered {
+  background: color-mix(in srgb, var(--color-media-matte) 88%, rgb(var(--color-on-media-rgb) / 0.08));
+  border-color: color-mix(in srgb, var(--accent) 44%, rgb(var(--color-on-media-rgb) / 0.18));
+  box-shadow: none;
+}
+
+:global(.fm-on-media) .publicSecondaryPressed {
+  background: color-mix(in srgb, var(--color-media-matte) 92%, rgb(var(--color-on-media-rgb) / 0.06));
+  border-color: color-mix(in srgb, var(--accent) 52%, rgb(var(--color-on-media-rgb) / 0.2));
+  box-shadow: none;
+}
+
 .ghost {
   background: transparent;
   color: var(--type-color-button);

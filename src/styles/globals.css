@@ -1966,6 +1966,16 @@ input[type='number']::-webkit-inner-spin-button {
   line-height: 1.58;
 }
 
+.fm-on-media .fm-landing-hero__title,
+.fm-on-media .fm-landing-premium__title {
+  color: var(--color-on-media-title);
+}
+
+.fm-on-media .fm-landing-hero__subtitle,
+.fm-on-media .fm-landing-premium__copy p {
+  color: var(--color-on-media-body);
+}
+
 .fm-landing-hero__subtitle-break {
   display: inline;
 }
@@ -2194,7 +2204,6 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .fm-landing-band--premium .fm-landing-premium__title {
-  color: var(--color-on-media-title);
   font-size: clamp(32px, 3.9vw, 48px);
   text-wrap: balance;
   white-space: nowrap;
@@ -2202,7 +2211,6 @@ input[type='number']::-webkit-inner-spin-button {
 
 .fm-landing-band--premium .fm-landing-premium__copy p {
   max-width: 360px;
-  color: var(--color-on-media-body);
 }
 
 .fm-landing-premium .fm-landing-premium__cta {

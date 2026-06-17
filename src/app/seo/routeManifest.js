@@ -297,6 +297,9 @@ export const PUBLIC_ROUTE_SCREEN_MAP = Object.fromEntries(
     .map((route) => [route.path, route.publicScreen])
 );
 
+export const PUBLIC_ROUTE_PATHS = seoRouteManifest
+  .filter((route) => route.kind === 'public')
+  .map((route) => route.path);
 export const PROTECTED_ROUTE_PATHS = PROTECTED_ROUTES.map((route) => route.path);
 export const INDEXABLE_PUBLIC_PATHS = INDEXABLE_PUBLIC_ROUTES.map((route) => route.path);
 export const SITEMAP_PUBLIC_PATHS = INDEXABLE_PUBLIC_ROUTES.filter(

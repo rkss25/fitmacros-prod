@@ -143,3 +143,44 @@ Completed cleanup:
 What did not change:
 
 - no Premium images, masks, semantic color tokens, copy, CTA behavior, public chrome behavior, or auth behavior was changed
+
+## Landing on-media semantic alignment follow-up
+
+A light-theme check showed that the Landing Hero was visually a media/on-image section but still consumed normal page text color roles. The Premium media band already consumed the shared on-media color roles, which made Premium remain readable while the Hero title and subtitle inherited light-theme text colors over a dark image.
+
+Completed cleanup:
+
+- added the shared `fm-on-media` semantic marker to the Landing Hero
+- added the same `fm-on-media` marker to the Premium media band so both media-backed Landing sections opt into the same treatment
+- moved Hero and Premium on-image text color ownership to shared `fm-on-media` selectors
+- added `publicSecondary` media-safe styling inside `fm-on-media` surfaces through the shared Button CSS module
+- removed duplicate Premium-only text color overrides so future media/on-image sections do not need one-off color semantics
+
+Baseline audit reset:
+
+- Landing and Sign In are the completed public baseline screens for the next public-page revamp work
+- About, Features, and Pricing should be compared against Landing and Sign In rather than treated as baseline screens
+- future About, Features, and Pricing work should reuse the shared public shell, shared public primitives, shared typography roles, and any approved media/on-image semantics from Landing/Sign In
+
+What did not change:
+
+- no Landing images, masks, copy, CTA order, route behavior, or public chrome behavior was changed
+- no Sign In layout, auth provider wiring, magic-link flow, or backend rate limiting was changed
+- no About, Features, Pricing, authenticated app screens, billing, simulator/engine, ads, Firebase rules, or food logging behavior was changed
+
+## Public chrome route manifest alignment follow-up
+
+A follow-up audit found that `PublicChrome` carried its own hardcoded list of internal public routes while the app already had a route manifest and public route map. The duplicate list was not broken, but it created future drift risk for public navigation behavior.
+
+Completed cleanup:
+
+- added `PUBLIC_ROUTE_PATHS`, derived directly from `seoRouteManifest`
+- updated `PublicChrome` internal-link detection to use the manifest-derived path helper
+- preserved the existing dynamic `/articles/:slug` handling because article detail routes are intentionally dynamic
+- added a focused test proving the public path helper is derived from the manifest and includes every public router screen path
+
+What did not change:
+
+- no public navigation labels, order, footer columns, mobile menu structure, or header behavior was changed
+- no route rendering behavior was changed
+- no Landing visual styling, Sign In auth behavior, About/Features/Pricing content, authenticated screens, billing, Firebase, simulator/engine, ads, analytics, or food logging behavior was changed

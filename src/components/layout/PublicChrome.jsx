@@ -6,18 +6,15 @@ import { appIcons } from '../ui/appIcons';
 import { useAuthStore } from '../../stores/authStore';
 import { footerColumns, mobileNavLinks, topNavLinks } from '../../features/public/publicNavConfig';
 import PublicSocialLinks from '../../features/public/components/PublicSocialLinks';
+import { PUBLIC_ROUTE_PATHS } from '../../app/seo/routeManifest.js';
 
 const PUBLIC_HISTORY_KEY = 'fitmacros.publicHistory';
 const MAX_PUBLIC_HISTORY_ITEMS = 24;
 
-const internalPaths = new Set([
-  '/', '/login', '/features', '/pricing', '/about', '/contact', '/support',
-  '/careers', '/terms', '/privacy', '/cookies', '/faq',
-  '/troubleshooting', '/delete-account', '/status', '/articles', '/roadmap',
-]);
+const publicRoutePaths = new Set(PUBLIC_ROUTE_PATHS);
 
 function isInternalPath(href) {
-  return internalPaths.has(href) || (typeof href === 'string' && href.startsWith('/articles/'));
+  return publicRoutePaths.has(href) || (typeof href === 'string' && href.startsWith('/articles/'));
 }
 
 export default function PublicChrome({ children, onNavigate, currentPath: resolvedPath = '/' }) {

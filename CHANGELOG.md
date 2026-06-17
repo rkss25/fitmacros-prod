@@ -5366,3 +5366,17 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Magic-link send rate limiting, retry feedback, tests, docs, and changelog only.
 - No Firebase Auth link completion, email template design, Google/Facebook behavior, Landing UI, onboarding, billing, simulator/engine, ads, analytics, Firebase rules, or authenticated feature screens were modified.
+
+## PUBLIC-44 — Public chrome route manifest alignment
+**Date:** 2026-06-17
+**Type:** public routing cleanup
+
+### Changed
+- Added a `PUBLIC_ROUTE_PATHS` helper derived directly from the SEO route manifest.
+- Replaced the duplicated hardcoded public path set in `PublicChrome` with the manifest-derived public route path helper.
+- Preserved the existing dynamic `/articles/:slug` internal navigation allowance.
+- Added a focused route-manifest test to protect the helper from drifting away from the manifest.
+
+### Scope
+- Public chrome internal-link detection, route manifest helper export, focused tests, docs, and changelog only.
+- No public nav labels/order, route rendering, Landing visuals, Sign In auth behavior, About/Features/Pricing content, authenticated screens, billing, Firebase, simulator/engine, ads, analytics, or food logging behavior was modified.
