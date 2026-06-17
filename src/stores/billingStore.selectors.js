@@ -1,12 +1,67 @@
 import { useMemo } from 'react';
 import {
+  buildClientPreviewSubscription,
   getFeatureAccessState,
   getPlanPresentation,
   getUsageAllowance,
   getUsageLimit,
   hasFeatureAccess,
 } from '../domain/subscription';
+import { PLAN_VALUES } from '../domain/features';
+import { useAuthStore } from './authStore';
 import { useBillingStore } from './billingStore';
+
+const ADMIN_OVERRIDE_SOURCE = 'admin_override';
+const ADMIN_OVERRIDE_LABEL = 'Admin premium override';
+
+function selectAdminPremiumOverrideState() {
+  const authState = useAuthStore.getState();
+  return Boolean(authState?.adminClaims?.admin && authState?.adminPremiumOverrideEnabled);
+}
+
+function buildEffectiveSubscription(subscription) {
+  if (!selectAdminPremiumOverrideState()) {
+    return subscription;
+  }
+
+  return buildClientPreviewSubscription({
+    ...subscription,
+    plan: PLAN_VALUES.PREMIUM,
+  });
+}
+
+function decoratePlanSummary(summary) {
+  if (!selectAdminPremiumOverrideState()) {
+    return {
+      ...summary,
+      isAdminOverride: false,
+    };
+  }
+
+  return {
+    ...summary,
+    label: ADMIN_OVERRIDE_LABEL,
+    source: ADMIN_OVERRIDE_SOURCE,
+    accessMode: ADMIN_OVERRIDE_SOURCE,
+    isAdminOverride: true,
+  };
+}
+
+function decorateFeatureAccess(access) {
+  if (!selectAdminPremiumOverrideState()) {
+    return {
+      ...access,
+      isAdminOverride: false,
+    };
+  }
+
+  return {
+    ...access,
+    source: ADMIN_OVERRIDE_SOURCE,
+    accessMode: ADMIN_OVERRIDE_SOURCE,
+    isAdminOverride: true,
+  };
+}
 
 export function selectBillingSubscription() {
   return useBillingStore.getState().subscription;
@@ -33,25 +88,27 @@ export function selectBillingConnectionState() {
 }
 
 export function selectPlanSummary() {
-  return getPlanPresentation(useBillingStore.getState().subscription);
+  return decoratePlanSummary(getPlanPresentation(buildEffectiveSubscription(useBillingStore.getState().subscription)));
 }
 
 export function selectFeatureAccess(featureKey) {
-  return getFeatureAccessState(
-    useBillingStore.getState().subscription,
-    featureKey
+  return decorateFeatureAccess(
+    getFeatureAccessState(buildEffectiveSubscription(useBillingStore.getState().subscription), featureKey)
   );
 }
 
 export function selectFeatureAllowed(featureKey) {
-  return hasFeatureAccess(useBillingStore.getState().subscription, featureKey);
+  return hasFeatureAccess(buildEffectiveSubscription(useBillingStore.getState().subscription), featureKey);
 }
 
 export function selectPremiumGateState(featureKey) {
   const state = useBillingStore.getState();
-  const access = getFeatureAccessState(state.subscription, featureKey);
-  const ready = Boolean(state.billingReady);
-  const loading = Boolean(state.billingLoading);
+  const access = decorateFeatureAccess(
+    getFeatureAccessState(buildEffectiveSubscription(state.subscription), featureKey)
+  );
+  const overrideActive = selectAdminPremiumOverrideState();
+  const ready = overrideActive ? true : Boolean(state.billingReady);
+  const loading = overrideActive ? false : Boolean(state.billingLoading);
 
   return {
     ...access,
@@ -59,17 +116,17 @@ export function selectPremiumGateState(featureKey) {
     loading,
     pending: !ready || loading,
     locked: ready && !access.allowed,
-    error: state.billingError || '',
+    error: overrideActive ? '' : state.billingError || '',
   };
 }
 
 export function selectUsageLimit(featureKey) {
-  return getUsageLimit(useBillingStore.getState().subscription, featureKey);
+  return getUsageLimit(buildEffectiveSubscription(useBillingStore.getState().subscription), featureKey);
 }
 
 export function selectUsageState(featureKey, currentUsage = 0) {
   return getUsageAllowance(
-    useBillingStore.getState().subscription,
+    buildEffectiveSubscription(useBillingStore.getState().subscription),
     featureKey,
     currentUsage
   );
@@ -101,26 +158,47 @@ export function useBillingConnectionState() {
 
 export function usePlanSummary() {
   const subscription = useBillingSubscription();
+  const adminPremiumOverrideEnabled = useAuthStore(
+    (state) => Boolean(state.adminClaims?.admin && state.adminPremiumOverrideEnabled)
+  );
 
-  return useMemo(() => getPlanPresentation(subscription), [subscription]);
+  return useMemo(() => {
+    const effectiveSubscription = adminPremiumOverrideEnabled
+      ? buildClientPreviewSubscription({ ...subscription, plan: PLAN_VALUES.PREMIUM })
+      : subscription;
+
+    return decoratePlanSummary(getPlanPresentation(effectiveSubscription));
+  }, [adminPremiumOverrideEnabled, subscription]);
 }
 
 export function useFeatureAccess(featureKey) {
   const subscription = useBillingSubscription();
-
-  return useMemo(
-    () => getFeatureAccessState(subscription, featureKey),
-    [subscription, featureKey]
+  const adminPremiumOverrideEnabled = useAuthStore(
+    (state) => Boolean(state.adminClaims?.admin && state.adminPremiumOverrideEnabled)
   );
+
+  return useMemo(() => {
+    const effectiveSubscription = adminPremiumOverrideEnabled
+      ? buildClientPreviewSubscription({ ...subscription, plan: PLAN_VALUES.PREMIUM })
+      : subscription;
+
+    return decorateFeatureAccess(getFeatureAccessState(effectiveSubscription, featureKey));
+  }, [adminPremiumOverrideEnabled, subscription, featureKey]);
 }
 
 export function useFeatureAllowed(featureKey) {
   const subscription = useBillingSubscription();
-
-  return useMemo(
-    () => hasFeatureAccess(subscription, featureKey),
-    [subscription, featureKey]
+  const adminPremiumOverrideEnabled = useAuthStore(
+    (state) => Boolean(state.adminClaims?.admin && state.adminPremiumOverrideEnabled)
   );
+
+  return useMemo(() => {
+    const effectiveSubscription = adminPremiumOverrideEnabled
+      ? buildClientPreviewSubscription({ ...subscription, plan: PLAN_VALUES.PREMIUM })
+      : subscription;
+
+    return hasFeatureAccess(effectiveSubscription, featureKey);
+  }, [adminPremiumOverrideEnabled, subscription, featureKey]);
 }
 
 export function usePremiumGateState(featureKey) {
@@ -128,37 +206,57 @@ export function usePremiumGateState(featureKey) {
   const ready = useBillingReady();
   const loading = useBillingLoading();
   const error = useBillingError();
+  const adminPremiumOverrideEnabled = useAuthStore(
+    (state) => Boolean(state.adminClaims?.admin && state.adminPremiumOverrideEnabled)
+  );
 
   return useMemo(() => {
-    const access = getFeatureAccessState(subscription, featureKey);
+    const effectiveSubscription = adminPremiumOverrideEnabled
+      ? buildClientPreviewSubscription({ ...subscription, plan: PLAN_VALUES.PREMIUM })
+      : subscription;
+    const access = decorateFeatureAccess(getFeatureAccessState(effectiveSubscription, featureKey));
+    const effectiveReady = adminPremiumOverrideEnabled ? true : ready;
+    const effectiveLoading = adminPremiumOverrideEnabled ? false : loading;
 
     return {
       ...access,
-      ready,
-      loading,
-      pending: !ready || loading,
-      locked: ready && !access.allowed,
-      error,
+      ready: effectiveReady,
+      loading: effectiveLoading,
+      pending: !effectiveReady || effectiveLoading,
+      locked: effectiveReady && !access.allowed,
+      error: adminPremiumOverrideEnabled ? '' : error,
     };
-  }, [error, featureKey, loading, ready, subscription]);
+  }, [adminPremiumOverrideEnabled, error, featureKey, loading, ready, subscription]);
 }
 
 export function useUsageLimit(featureKey) {
   const subscription = useBillingSubscription();
-
-  return useMemo(
-    () => getUsageLimit(subscription, featureKey),
-    [subscription, featureKey]
+  const adminPremiumOverrideEnabled = useAuthStore(
+    (state) => Boolean(state.adminClaims?.admin && state.adminPremiumOverrideEnabled)
   );
+
+  return useMemo(() => {
+    const effectiveSubscription = adminPremiumOverrideEnabled
+      ? buildClientPreviewSubscription({ ...subscription, plan: PLAN_VALUES.PREMIUM })
+      : subscription;
+
+    return getUsageLimit(effectiveSubscription, featureKey);
+  }, [adminPremiumOverrideEnabled, subscription, featureKey]);
 }
 
 export function useUsageState(featureKey, currentUsage = 0) {
   const subscription = useBillingSubscription();
-
-  return useMemo(
-    () => getUsageAllowance(subscription, featureKey, currentUsage),
-    [subscription, featureKey, currentUsage]
+  const adminPremiumOverrideEnabled = useAuthStore(
+    (state) => Boolean(state.adminClaims?.admin && state.adminPremiumOverrideEnabled)
   );
+
+  return useMemo(() => {
+    const effectiveSubscription = adminPremiumOverrideEnabled
+      ? buildClientPreviewSubscription({ ...subscription, plan: PLAN_VALUES.PREMIUM })
+      : subscription;
+
+    return getUsageAllowance(effectiveSubscription, featureKey, currentUsage);
+  }, [adminPremiumOverrideEnabled, subscription, featureKey, currentUsage]);
 }
 
 export function useStartBillingListenerAction() {

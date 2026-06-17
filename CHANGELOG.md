@@ -1,3 +1,13 @@
+## ADMIN-03 — Admin design refresh, More entry, and premium access override
+
+- Redesigned the Admin screen to use the shared auth-shell design language, stronger information hierarchy, clearer status chips, and cleaner summary/accordion sections.
+- Added a local admin-only Premium access override so verified admins can unlock premium-gated app features without a real premium subscription, then disable the override to test the locked experience again.
+- Routed the admin override through shared billing selectors so premium feature gates, plan summaries, and access checks respond consistently across the app while still distinguishing the override from a real paid subscription.
+- Added an Admin entry inside the in-app More menu for verified admins and wired the admin screen into the More context-screen system in addition to the protected /admin route.
+- Updated premium-facing surfaces to distinguish a real premium subscription from the admin testing override instead of pretending a paid billing record exists.
+- Added targeted tests covering the redesigned Admin screen and the admin premium-override selector behavior.
+- No public marketing pages, onboarding flows, food logging flows, simulator calculations, analytics wiring, or destructive admin backend actions were added in this phase.
+
 ## ADMIN-02 — Admin backend authority, audit logs, and job infrastructure
 
 - Added backend admin helpers for Firebase ID-token admin claim validation, admin audit payloads, admin job-run payloads, and client-safe serialization.

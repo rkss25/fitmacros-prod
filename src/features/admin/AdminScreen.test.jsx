@@ -29,7 +29,6 @@ vi.mock('../../lib/observability/errorReporter', () => ({
   reportError: vi.fn(),
 }));
 
-
 const adminGetOverview = vi.fn(async () => ({
   ok: true,
   payload: {
@@ -48,7 +47,10 @@ const adminGetAuditLogs = vi.fn(async () => ({
     logs: [{ id: 'audit-1', action: 'admin.system.overview', summary: 'Admin overview loaded.' }],
   },
 }));
-const adminGetJobRuns = vi.fn(async () => ({ ok: true, payload: { jobs: [] } }));
+const adminGetJobRuns = vi.fn(async () => ({
+  ok: true,
+  payload: { jobs: [{ id: 'job-1', summary: 'Auto-log reconciliation dry-run.' }] },
+}));
 
 vi.mock('./adminApi', () => ({
   adminGetOverview: (...args) => adminGetOverview(...args),
@@ -57,6 +59,7 @@ vi.mock('./adminApi', () => ({
 }));
 
 import { useAuthStore } from '../../stores/authStore';
+import { useBillingStore } from '../../stores/billingStore';
 import { useUiStore } from '../../stores/uiStore';
 import AdminScreen from './AdminScreen.jsx';
 
@@ -65,14 +68,28 @@ function resetStores(overrides = {}) {
     user: null,
     adminClaims: { admin: false, adminRole: '', adminScopes: {} },
     adminClaimsStatus: 'idle',
+    adminPremiumOverrideEnabled: false,
     refreshAdminClaims: vi.fn(async () => ({ admin: false, adminRole: '', adminScopes: {} })),
+    setAdminPremiumOverrideEnabled: vi.fn(() => false),
     ...overrides,
+  });
+  useBillingStore.setState({
+    subscription: {
+      plan: 'free',
+      status: 'free',
+      entitlements: {},
+    },
+    billingReady: true,
+    billingLoading: false,
+    billingError: '',
+    billingConnectionState: 'idle',
   });
   useUiStore.setState({
     activeTab: 'dashboard',
     moreContextScreen: null,
     moreReturnTab: null,
     moreOverlayOpen: false,
+    setActiveTab: vi.fn(),
   });
 }
 
@@ -103,23 +120,25 @@ describe('AdminScreen', () => {
     expect(screen.getByText(/server-issued custom claims/i)).toBeInTheDocument();
   });
 
-  it('renders compact admin sections for owner admins', async () => {
+  it('renders the redesigned admin control screen for owner admins', async () => {
     resetStores({
       user: { uid: 'owner-1', email: 'owner@example.com' },
       adminClaims: { admin: true, adminRole: 'owner', adminScopes: {} },
       adminClaimsStatus: 'loaded',
+      adminPremiumOverrideEnabled: true,
     });
 
     render(React.createElement(AdminScreen));
 
     expect(screen.getByRole('heading', { name: 'Admin' })).toBeInTheDocument();
-    expect(screen.getByText('Admin Overview')).toBeInTheDocument();
-    expect(screen.getByText('User Lookup / Support')).toBeInTheDocument();
-    expect(screen.getByText('Auto-log Maintenance')).toBeInTheDocument();
-    expect(screen.getByText('Dangerous Actions')).toBeInTheDocument();
+    expect(screen.getByText('Premium Access Control')).toBeInTheDocument();
+    expect(screen.getByText('Admin Identity')).toBeInTheDocument();
+    expect(screen.getByText('Backend Snapshot')).toBeInTheDocument();
+    expect(screen.getByText('How premium access behaves for admins')).toBeInTheDocument();
     expect(screen.getByText('owner@example.com')).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByText('Admin overview loaded.')).toBeInTheDocument();
+      expect(screen.getAllByText('Admin overview loaded.').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('Auto-log reconciliation dry-run.').length).toBeGreaterThan(0);
     });
   });
 
@@ -138,5 +157,25 @@ describe('AdminScreen', () => {
     await waitFor(() => {
       expect(refreshAdminClaims).toHaveBeenCalledWith({ forceRefresh: true });
     });
+  });
+
+  it('toggles the premium override from the control card', async () => {
+    const setAdminPremiumOverrideEnabled = vi.fn();
+    resetStores({
+      user: { uid: 'owner-1', email: 'owner@example.com' },
+      adminClaims: { admin: true, adminRole: 'owner', adminScopes: {} },
+      adminClaimsStatus: 'loaded',
+      adminPremiumOverrideEnabled: false,
+      setAdminPremiumOverrideEnabled,
+    });
+
+    render(React.createElement(AdminScreen));
+    await waitFor(() => {
+      expect(screen.getAllByText('Admin overview loaded.').length).toBeGreaterThan(0);
+    });
+
+    fireEvent.click(screen.getByRole('switch', { name: /premium access override/i }));
+
+    expect(setAdminPremiumOverrideEnabled).toHaveBeenCalledWith(true);
   });
 });

@@ -171,7 +171,9 @@ export default function PremiumPlansScreen() {
     window.location.assign(result.url);
   }
 
+  const isAdminOverride = Boolean(planSummary?.isAdminOverride);
   const isPremium = Boolean(planSummary?.isPremium);
+  const hasManagedPremiumPlan = Boolean(isPremium && !isAdminOverride);
 
   return (
     <section className={screenStyles.pageNoTop}>
@@ -179,16 +181,18 @@ export default function PremiumPlansScreen() {
         <Card padding="0" variant="subtle" className={styles.sectionCard}>
           <SectionIntro
             icon={appIcons.premium.crown}
-            title={isPremium ? 'Your Premium plan is active' : 'Go Premium'}
+            title={isAdminOverride ? 'Admin premium override is active' : isPremium ? 'Your Premium plan is active' : 'Go Premium'}
             titleAs="h1"
             description={
-              isPremium
-                ? 'You have full ranges, automation, planning tools, exports, and an ad-free tracker.'
-                : 'Keep the core tracker free. Upgrade when you want deeper history, stronger insights, repeat-meal automation, planning tools, and exports.'
+              isAdminOverride
+                ? 'Premium-gated features are unlocked locally for this admin account. This testing override does not change the real billing document.'
+                : isPremium
+                  ? 'You have full ranges, automation, planning tools, exports, and an ad-free tracker.'
+                  : 'Keep the core tracker free. Upgrade when you want deeper history, stronger insights, repeat-meal automation, planning tools, and exports.'
             }
           />
 
-          {isPremium ? (
+          {hasManagedPremiumPlan ? (
             <div className={styles.activePlanActions}>
               <Button
                 variant="secondary"
@@ -206,7 +210,7 @@ export default function PremiumPlansScreen() {
           ) : null}
         </Card>
 
-        {!isPremium ? (
+        {!hasManagedPremiumPlan ? (
           <Card padding="0" variant="subtle" className={styles.sectionCard}>
             <SectionIntro
               icon={appIcons.more.pricing}
@@ -243,7 +247,7 @@ export default function PremiumPlansScreen() {
           </div>
         </Card>
 
-        {!isPremium ? (
+        {!hasManagedPremiumPlan ? (
           <Card padding="0" variant="subtle" className={styles.sectionCard}>
             <SectionIntro
               icon={appIcons.premium.crown}

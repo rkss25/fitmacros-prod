@@ -13,6 +13,7 @@ import { getInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
 import { getProfilePhotoDownloadUrl } from '../../lib/firebase/profilePhotoRepo';
 import { reportError } from '../../lib/observability/errorReporter';
 import { useAuthStore } from '../../stores/authStore';
+import { useIsAdmin } from '../../stores/authStore.selectors';
 import { useBillingReady, useFeatureAllowed, usePlanSummary } from '../../stores/billingStore.selectors';
 import { useProfileRecord, useSavedProfile } from '../../stores/profileStore.selectors';
 import {
@@ -85,12 +86,13 @@ export default function MoreOverlay() {
   const setAccent = useSetAccentAction();
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
+  const isAdmin = useIsAdmin();
   const profileRecord = useProfileRecord();
   const savedProfile = useSavedProfile();
   const hasSimulatorAccess = useFeatureAllowed(featureKeys.simulator);
   const billingReady = useBillingReady();
   const planSummary = usePlanSummary();
-  const showGoPremium = billingReady && !planSummary?.isPremium;
+  const showGoPremium = billingReady && (!planSummary?.isPremium || planSummary?.isAdminOverride);
   const { openPremiumPrompt } = usePremiumPrompt('more');
   const { recordSurfaceShown: recordPwaInstallSurfaceShown } = usePwaInstallPrompt();
 
@@ -567,6 +569,12 @@ export default function MoreOverlay() {
               <MenuRow icon={<appIcons.more.cookies {...rowIconProps} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
               <MenuRow icon={<appIcons.more.deleteAccount {...rowIconProps} />} label="Delete Account" onClick={() => navigateToMoreScreen('delete-account')} />
             </MenuSection>
+
+            {isAdmin ? (
+              <MenuSection label="ADMIN">
+                <MenuRow icon={<appIcons.more.admin {...rowIconProps} />} label="Admin" onClick={() => navigateToMoreScreen('admin')} />
+              </MenuSection>
+            ) : null}
 
             <MenuSection label="SETTINGS">
               <PreferenceMenuRow icon={<appIcons.more.theme {...rowIconProps} />} label="Theme">

@@ -60,6 +60,10 @@ function formatDate(value) {
 }
 
 function formatPlanLabel(planSummary = {}) {
+  if (planSummary?.isAdminOverride) {
+    return 'Admin Override';
+  }
+
   if (!planSummary?.isPremium) {
     return 'Free';
   }
@@ -75,6 +79,10 @@ function formatPlanLabel(planSummary = {}) {
 }
 
 function formatBillingInterval(planSummary = {}) {
+  if (planSummary?.isAdminOverride) {
+    return 'No billing attached';
+  }
+
   if (!planSummary?.isPremium) {
     return 'Not billed';
   }
@@ -93,6 +101,10 @@ function formatBillingInterval(planSummary = {}) {
 }
 
 function formatStatus(planSummary = {}) {
+  if (planSummary?.isAdminOverride) {
+    return planSummary.label || 'Admin premium override';
+  }
+
   if (!planSummary?.isPremium) {
     return 'Standard access';
   }
@@ -101,6 +113,10 @@ function formatStatus(planSummary = {}) {
 }
 
 function formatAccessDate(planSummary = {}) {
+  if (planSummary?.isAdminOverride) {
+    return 'Until the admin disables the override';
+  }
+
   if (!planSummary?.isPremium) {
     return 'Always available';
   }
@@ -124,6 +140,8 @@ function buildSubscriptionFields({
   onManageSubscription,
 }) {
   const isPremium = Boolean(planSummary?.isPremium);
+  const isAdminOverride = Boolean(planSummary?.isAdminOverride);
+  const hasManagedPremiumPlan = Boolean(isPremium && !isAdminOverride);
 
   return [
     {
@@ -135,30 +153,30 @@ function buildSubscriptionFields({
       key: 'status',
       label: 'Status',
       value: formatStatus(planSummary),
-      muted: !isPremium,
+      muted: !isPremium && !isAdminOverride,
     },
     {
       key: 'billing',
       label: 'Billing Cycle',
       value: formatBillingInterval(planSummary),
-      muted: !isPremium,
+      muted: !isPremium && !planSummary?.isAdminOverride,
     },
     {
       key: 'access',
-      label: isPremium && planSummary?.cancelAtPeriodEnd ? 'Access' : 'Renewal',
+      label: hasManagedPremiumPlan && planSummary?.cancelAtPeriodEnd ? 'Access' : 'Renewal',
       value: formatAccessDate(planSummary),
-      muted: !isPremium,
+      muted: !isPremium && !planSummary?.isAdminOverride,
     },
     {
       key: 'synced',
       label: 'Updated On',
-      value: isPremium ? formatDate(planSummary?.lastSyncedAt) : 'Not Connected',
-      muted: !isPremium || !planSummary?.lastSyncedAt,
+      value: hasManagedPremiumPlan ? formatDate(planSummary?.lastSyncedAt) : planSummary?.isAdminOverride ? 'Local admin override' : 'Not Connected',
+      muted: (!hasManagedPremiumPlan && !planSummary?.isAdminOverride) || (hasManagedPremiumPlan && !planSummary?.lastSyncedAt),
     },
     {
       key: 'manage',
       label: 'Manage Subscription',
-      value: isPremium ? (
+      value: hasManagedPremiumPlan ? (
         <button
           type="button"
           className={styles.inlineLink}
@@ -190,6 +208,8 @@ export default function ProfileSubscriptionSection() {
   const showFeedbackLoader = useShowFeedbackLoaderAction();
   const resolveFeedback = useResolveFeedbackAction();
   const isPremium = Boolean(planSummary?.isPremium);
+  const isAdminOverride = Boolean(planSummary?.isAdminOverride);
+  const hasManagedPremiumPlan = Boolean(isPremium && !isAdminOverride);
 
   function handleGoPremium() {
     setActiveTab('premium');
@@ -251,7 +271,7 @@ export default function ProfileSubscriptionSection() {
       icon={isPremium ? appIcons.premium.crown : appIcons.premium.free}
       iconColor="var(--accent)"
       title="Subscription"
-      metaText={isPremium ? 'Billing and access details for your premium plan.' : 'Upgrade when you want premium planning tools.'}
+      metaText={isAdminOverride ? 'Admin testing override is active for premium-gated access.' : isPremium ? 'Billing and access details for your premium plan.' : 'Upgrade when you want premium planning tools.'}
       expanded={expanded}
       onToggle={() => setExpanded((current) => !current)}
       className={styles.section}

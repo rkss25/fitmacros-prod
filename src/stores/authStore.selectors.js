@@ -73,6 +73,10 @@ export function selectAdminClaimsStatus() {
   return useAuthStore.getState().adminClaimsStatus || 'idle';
 }
 
+export function selectAdminPremiumOverrideEnabled() {
+  return Boolean(useAuthStore.getState().adminPremiumOverrideEnabled);
+}
+
 export function useAuthUser() {
   return useAuthStore((state) => state.user || null);
 }
@@ -145,6 +149,10 @@ export function useAdminClaimsStatus() {
   return useAuthStore((state) => state.adminClaimsStatus || 'idle');
 }
 
+export function useAdminPremiumOverrideEnabled() {
+  return useAuthStore((state) => Boolean(state.adminPremiumOverrideEnabled));
+}
+
 export function useInitAuthAction() {
   return useAuthStore((state) => state.initAuth);
 }
@@ -176,4 +184,12 @@ export function useClearAuthLoginHandoffAction() {
 
 export function useRefreshAdminClaimsAction() {
   return useAuthStore((state) => state.refreshAdminClaims);
+}
+
+export function useSetAdminPremiumOverrideEnabledAction() {
+  return useAuthStore((state) => state.setAdminPremiumOverrideEnabled);
+}
+
+export function useToggleAdminPremiumOverrideAction() {
+  return useAuthStore((state) => state.toggleAdminPremiumOverride);
 }

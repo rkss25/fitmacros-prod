@@ -17,6 +17,11 @@ import {
   resolveFirebaseUserPrimaryProvider,
 } from '../lib/firebase/authProviders';
 import { DEFAULT_ADMIN_CLAIMS, resolveAdminClaimsForUser } from '../lib/firebase/adminClaims';
+import {
+  clearStoredAdminPremiumOverride,
+  resolveInitialAdminPremiumOverride,
+  writeStoredAdminPremiumOverride,
+} from '../lib/admin/adminTestingOverrides';
 import { ensureUserProfileBootstrap } from '../lib/firebase/profileRepo';
 import {
   clearAnalyticsUserContext,
@@ -148,6 +153,7 @@ export const useAuthStore = create((set, get) => ({
   authLoginHandoffActive: false,
   adminClaims: { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} },
   adminClaimsStatus: 'idle',
+  adminPremiumOverrideEnabled: false,
   authBootstrapProfile: null,
   authBootstrapWasCreated: false,
   authBootstrapStatus: 'idle',
@@ -222,6 +228,7 @@ export const useAuthStore = create((set, get) => ({
                 get().authLoginHandoffActive || isPopupLoginHandoff,
               adminClaims: { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} },
               adminClaimsStatus: 'loading',
+              adminPremiumOverrideEnabled: false,
               authBootstrapProfile: null,
               authBootstrapWasCreated: false,
               authBootstrapStatus: 'loading',
@@ -266,6 +273,7 @@ export const useAuthStore = create((set, get) => ({
               authLastProvider: currentProvider,
               adminClaims: adminClaimsResult.claims,
               adminClaimsStatus: adminClaimsResult.status,
+              adminPremiumOverrideEnabled: resolveInitialAdminPremiumOverride(adminClaimsResult.claims?.admin),
               authBootstrapProfile: profile || null,
               authBootstrapWasCreated: Boolean(wasCreated),
               authBootstrapStatus: 'loaded',
@@ -304,6 +312,7 @@ export const useAuthStore = create((set, get) => ({
               authLoginHandoffActive: false,
               adminClaims: { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} },
               adminClaimsStatus: 'idle',
+              adminPremiumOverrideEnabled: false,
               authBootstrapProfile: null,
               authBootstrapWasCreated: false,
               authBootstrapStatus: 'idle',
@@ -344,6 +353,7 @@ export const useAuthStore = create((set, get) => ({
             authLoginHandoffActive: false,
             adminClaims: { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} },
             adminClaimsStatus: user ? 'failed' : 'idle',
+            adminPremiumOverrideEnabled: false,
             authBootstrapProfile: null,
             authBootstrapWasCreated: false,
             authBootstrapStatus: user ? 'failed' : 'idle',
@@ -551,6 +561,7 @@ export const useAuthStore = create((set, get) => ({
         {
           adminClaims: { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} },
           adminClaimsStatus: 'idle',
+          adminPremiumOverrideEnabled: false,
         },
         {
           storeName: 'authStore',
@@ -582,6 +593,7 @@ export const useAuthStore = create((set, get) => ({
       {
         adminClaims: result.claims,
         adminClaimsStatus: result.status,
+        adminPremiumOverrideEnabled: result.claims?.admin ? resolveInitialAdminPremiumOverride(true) : false,
       },
       {
         storeName: 'authStore',
@@ -590,6 +602,35 @@ export const useAuthStore = create((set, get) => ({
     );
 
     return result.claims;
+  },
+
+  setAdminPremiumOverrideEnabled: (enabled) => {
+    const adminClaims = get().adminClaims || { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} };
+    const nextEnabled = Boolean(adminClaims?.admin && enabled);
+
+    if (adminClaims?.admin) {
+      writeStoredAdminPremiumOverride(nextEnabled);
+    } else {
+      clearStoredAdminPremiumOverride();
+    }
+
+    safeSetStoreState(
+      set,
+      {
+        adminPremiumOverrideEnabled: nextEnabled,
+      },
+      {
+        storeName: 'authStore',
+        actionName: 'set_admin_premium_override_enabled',
+      }
+    );
+
+    return nextEnabled;
+  },
+
+  toggleAdminPremiumOverride: () => {
+    const currentState = get();
+    return currentState.setAdminPremiumOverrideEnabled(!currentState.adminPremiumOverrideEnabled);
   },
 
   loginWithGoogle: async () => {

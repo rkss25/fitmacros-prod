@@ -8,6 +8,7 @@ import InfoPageScreen from '../features/public/InfoPageScreen';
 import PricingScreen from '../features/public/PricingScreen';
 import RoadmapScreen from '../features/public/RoadmapScreen';
 import PwaInstallHelpScreen from '../features/more/PwaInstallHelpScreen';
+import AdminScreen from '../features/admin/AdminScreen';
 import DeleteAccountScreen from '../features/account/DeleteAccountScreen';
 import PrivacyScreen from '../features/legal/PrivacyScreen';
 import TermsScreen from '../features/legal/TermsScreen';
@@ -88,6 +89,7 @@ const moreScreens = {
   status: { render: (props) => renderMoreInfoPage('status', props) },
   'install-app': { render: (props) => <PwaInstallHelpScreen {...props} /> },
   feedback: { render: (props) => renderMoreInfoPage('feedback', props) },
+  admin: { render: (props) => <AdminScreen {...props} /> },
   cookies: { render: (props) => renderMoreInfoPage('cookies', props) },
   articles: {
     render: (props) => (
