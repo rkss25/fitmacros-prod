@@ -1,0 +1,71 @@
+.metricOrb {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid var(--color-app-border-soft, var(--border));
+  background: var(--main-background);
+  text-align: center;
+}
+
+.metricIconWrap {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+
+.metricIcon,
+.macroMiniIcon {
+  width: 32px;
+  height: 32px;
+  color: var(--icon-color, var(--color-brand-accent));
+}
+
+.metricLabel {
+  font-size: var(--app-type-orb-label-size);
+  font-weight: var(--app-type-orb-label-weight);
+  line-height: var(--app-type-orb-label-line-height);
+  color: var(--color-app-text-muted, var(--text-soft));
+}
+
+.metricValue {
+  font-size: var(--app-type-orb-value-size);
+  font-weight: var(--app-type-orb-value-weight);
+  line-height: var(--app-type-orb-value-line-height);
+  letter-spacing: var(--app-type-orb-value-letter-spacing);
+  color: var(--color-app-text, var(--text));
+}
+
+.metricHelper {
+  font-size: var(--app-type-orb-helper-size);
+  font-weight: var(--app-type-orb-helper-weight);
+  line-height: var(--app-type-orb-helper-line-height);
+  color: var(--color-app-text-muted, var(--text-soft));
+}
+
+.macroMiniStat {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 14px 12px;
+  border-radius: 18px;
+  border: 1px solid var(--color-app-border-soft, var(--border));
+  background: var(--main-background);
+  text-align: center;
+}
+
+.reportLabel {
+  font-size: var(--app-type-orb-label-size);
+  font-weight: var(--app-type-orb-label-weight);
+  line-height: var(--app-type-orb-label-line-height);
+  color: var(--color-app-text-muted, var(--text-soft));
+}
+
+.reportValue {
+  font-size: var(--app-type-orb-report-value-size);
+  font-weight: var(--app-type-orb-report-value-weight);
+  line-height: var(--app-type-orb-report-value-line-height);
+  color: var(--color-app-text, var(--text));
+}
