@@ -1,3 +1,9 @@
+## AUTOLOG-SERVER-02B — Firestore index manifest cleanup
+
+- Removed unnecessary single-field index declarations from `firebase.indexes.json` so Firestore index deployment is not blocked by indexes that should be controlled by Firestore single-field settings.
+- Kept the required `autoLogSchedules` composite index for the due schedule query used by scheduled auto-log backfill.
+- No app logic, Functions code, Firestore rules, or UI behavior was changed in this cleanup.
+
 ## AUTOLOG-SERVER-02 — Due schedule queue and immediate server sync
 
 - Added the `autoLogSchedules` queue/index so scheduled auto-log can query only eligible due records instead of scanning all premium users every 30 minutes.
