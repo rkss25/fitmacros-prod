@@ -292,17 +292,24 @@ function PlanSimulator({ value, onChange }) {
 
   return (
     <div className={styles.planSimulator} role="group" aria-label="Plan simulator">
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          className={styles.planButton}
-          data-active={value === option.value ? 'true' : 'false'}
-          onClick={() => onChange(option.value)}
-        >
-          {option.label}
-        </button>
-      ))}
+      {options.map((option) => {
+        const selected = value === option.value;
+
+        return (
+          <Button
+            key={option.value}
+            type="button"
+            variant={selected ? 'primary' : 'secondary'}
+            size="compact"
+            fullWidth
+            className={styles.planButton}
+            aria-pressed={selected}
+            onClick={() => onChange(option.value)}
+          >
+            {option.label}
+          </Button>
+        );
+      })}
     </div>
   );
 }
@@ -577,6 +584,17 @@ export default function AdminScreen() {
     }
   }
 
+  async function handleResetChartRange() {
+    setChartRange(DEFAULT_CHART_RANGE);
+    setCustomRange({ startDate: '', endDate: '' });
+    setChartRefreshing(true);
+    try {
+      await refreshOverviewData({ rangeKey: DEFAULT_CHART_RANGE, customRange: { startDate: '', endDate: '' }, forceRefresh: true, mergeMode: 'chart' });
+    } finally {
+      setChartRefreshing(false);
+    }
+  }
+
   function handleCustomRangeClick(event) {
     setCustomRangeAnchorRect(event.currentTarget?.getBoundingClientRect?.() || null);
     setCustomRangeOpen(true);
@@ -729,22 +747,35 @@ export default function AdminScreen() {
       />
 
       <ChartCardFrame
-        title="User trends"
+        title="Users Trends"
         description={chartRangeLabel}
         footerItems={chartFooterItems}
         className={styles.chartCard}
         leadingAction={(
-          <IconButton
-            icon={CalendarDays}
-            onClick={handleCustomRangeClick}
-            title="Choose custom range"
-            aria-label="Choose custom range"
-            size={17}
-            strokeWidth={2.2}
-            noPressEffect
-            variant="plain"
-            className={styles.chartRangeButton}
-          />
+          <div className={styles.chartLeadingActions}>
+            <Button
+              type="button"
+              variant="secondary"
+              size="compact"
+              className={styles.chartResetButton}
+              onClick={handleResetChartRange}
+              disabled={chartRefreshing || chartRange === DEFAULT_CHART_RANGE}
+              title="Reset to 7 days"
+            >
+              7D
+            </Button>
+            <IconButton
+              icon={CalendarDays}
+              onClick={handleCustomRangeClick}
+              title="Choose custom range"
+              aria-label="Choose custom range"
+              size={17}
+              strokeWidth={2.2}
+              noPressEffect
+              variant="plain"
+              className={styles.chartRangeButton}
+            />
+          </div>
         )}
         actions={<RefreshIconButton refreshing={chartRefreshing} onClick={handleChartRefresh} title="Refresh user trends" />}
       >
@@ -794,6 +825,7 @@ export default function AdminScreen() {
             <SummaryFieldCard key={stat.key} label={stat.label} value={stat.value} />
           ))}
         </div>
+        <p className={styles.jobHelper}>Dry Run previews missing entries. Run Job creates them.</p>
         <div className={styles.jobActionsInBody}>
           <Button type="button" variant="secondary" size="compact" disabled>Dry Run</Button>
           <Button type="button" variant="primary" size="compact" disabled>Run Job</Button>

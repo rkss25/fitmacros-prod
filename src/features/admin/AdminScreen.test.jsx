@@ -176,7 +176,7 @@ describe('AdminScreen', () => {
     render(React.createElement(AdminScreen));
 
     expect(screen.getByRole('main', { name: 'Admin' })).toBeInTheDocument();
-    expect(screen.getByText('User trends')).toBeInTheDocument();
+    expect(screen.getByText('Users Trends')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Auto-backfill Job' })).toBeInTheDocument();
     expect(screen.getByText('Total Users')).toBeInTheDocument();
     expect(screen.getByText(/System Health/i)).toBeInTheDocument();

@@ -73,7 +73,11 @@ export default function CustomRangeModal({
     const bounds = getAppViewportBounds();
     const availableWidth = Math.max(0, bounds.right - bounds.left);
     const resolvedPanelWidth = Math.min(PANEL_WIDTH, Math.max(availableWidth, 0));
-    const preferredLeft = anchorRect.right - resolvedPanelWidth;
+    const anchorCenter = anchorRect.left + anchorRect.width / 2;
+    const boundsCenter = bounds.left + availableWidth / 2;
+    const preferredLeft = anchorCenter <= boundsCenter
+      ? anchorRect.left
+      : anchorRect.right - resolvedPanelWidth;
     const left = clamp(
       preferredLeft,
       bounds.left,

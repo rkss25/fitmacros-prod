@@ -1,11 +1,11 @@
-## ADMIN-11 — Admin compact copy and metrics refresh correction
+## ADMIN-12 — Admin chart range and action clarity cleanup
 
-- Removed the long Overview and Auto-backfill header descriptions so Admin reads as a compact control surface instead of explanatory documentation.
-- Changed the User trends custom-range control to a calendar-only icon on the left side of the chart header while keeping the chart refresh icon on the right.
-- Added a shared chart-frame leading action slot so chart controls can be balanced without one-off Admin layout hacks.
-- Bumped the Admin session cache key and made the once-per-session Admin refresh force a fresh overview recompute, preventing old placeholder-zero snapshots from persisting after deployment.
-- Adjusted Paddle health to recognize the configured frontend Paddle client/price setup as Online while still preserving backend Paddle health from Admin overview when available.
-- No scheduled auto-log runner, client backfill removal, Firestore rules, billing entitlement writes, or job execution behavior was changed.
+- Renamed the chart title to `Users Trends` as requested.
+- Added a small shared-button `7D` reset control before the chart calendar icon so custom ranges can return to the default seven-day view quickly.
+- Kept the custom range control icon-only and adjusted shared CustomRangeModal positioning so left-side triggers open forward inside the available app viewport instead of extending backward beyond the content area.
+- Reworked Plan Simulator options to use shared Button variants, with the selected plan rendered as the shared CTA/primary button.
+- Kept Dry Run and Run Job using shared Button variants and added a short helper explaining that Dry Run previews missing entries while Run Job creates them.
+- No backend job execution, scheduled auto-log runner, client backfill removal, Firebase rules, or billing entitlement writes were changed.
 
 ## ADMIN-10 — Admin section-scoped refresh controls
 
