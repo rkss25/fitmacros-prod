@@ -1,22 +1,25 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Activity,
   BriefcaseBusiness,
+  CalendarDays,
+  Cloud,
+  CreditCard,
   Crown,
   Percent,
   RefreshCcw,
+  Server,
   ShieldCheck,
-  TrendingUp,
   UserRound,
   Users,
+  Wifi,
 } from 'lucide-react';
-import { Legend } from 'recharts';
 
 import Button from '../../components/ui/Button';
 import IconButton from '../../components/ui/IconButton';
 import LogSectionCard from '../../components/ui/LogSectionCard';
-import OverviewSection from '../../components/ui/OverviewSection';
+import MiniStatCard from '../../components/ui/MiniStatCard';
 import { SummaryFieldCard } from '../../components/ui/SummaryFieldSection';
+import CustomRangeModal from '../../components/ui/CustomRangeModal';
 import ChartCardFrame, {
   ChartTooltip,
   ChartTooltipLabel,
@@ -25,34 +28,31 @@ import ChartCardFrame, {
 import ChartFrame, { ChartSeriesLine } from '../../components/ui/charts/ChartFrame';
 import { buildBalancedChartTicks } from '../../components/ui/chartMetricConfig';
 import { appIcons } from '../../components/ui/appIcons';
+import { ADMIN_PLAN_SIMULATION_MODES } from '../../lib/admin/adminTestingOverrides';
 import {
   useAdminClaims,
   useAdminClaimsStatus,
-  useAdminPremiumOverrideEnabled,
-  useAuthUser,
+  useAdminPlanSimulationMode,
   useRefreshAdminClaimsAction,
-  useSetAdminPremiumOverrideEnabledAction,
+  useSetAdminPlanSimulationModeAction,
 } from '../../stores/authStore.selectors';
 import { useSetActiveTabAction } from '../../stores/uiStore.selectors';
-import HistoryCustomRangeModal from '../history/components/HistoryCustomRangeModal';
-import HistoryQuickFilterCard from '../history/components/HistoryQuickFilterCard';
-import { HISTORY_PRIMARY_RANGE_OPTIONS } from '../history/lib/historyScreen.utils';
 import { adminGetAuditLogs, adminGetJobRuns, adminGetOverview } from './adminApi';
 import styles from './AdminScreen.module.css';
 
-const ADMIN_RANGE_OPTIONS = HISTORY_PRIMARY_RANGE_OPTIONS.map((option) => ({
-  ...option,
-  locked: false,
-}));
+const DEFAULT_CHART_RANGE = '7';
+const CUSTOM_CHART_RANGE = 'custom';
+const MAX_CUSTOM_PLACEHOLDER_DAYS = 31;
 
-const RANGE_POINT_COUNTS = {
-  7: 7,
-  30: 30,
-  90: 90,
-  '6m': 6,
-  '1y': 12,
-  custom: 14,
+const EMPTY_ADMIN_DATA = {
+  overview: null,
+  auditLogs: [],
+  jobRuns: [],
+  error: '',
 };
+
+const ADMIN_SESSION_AUTO_REFRESH_KEY = 'fitmacros.admin.sessionAutoRefreshed.v1';
+const ADMIN_SESSION_CACHE_KEY = 'fitmacros.admin.sessionCache.v1';
 
 const ADMIN_CHART_COLORS = {
   totalUsers: 'var(--accent)',
@@ -61,12 +61,69 @@ const ADMIN_CHART_COLORS = {
   activeUsers: 'var(--success)',
 };
 
-function formatAdminRole(adminClaims) {
-  if (!adminClaims?.admin) {
-    return 'not admin';
+const USER_TREND_SERIES = [
+  { key: 'totalUsers', label: 'Total', color: ADMIN_CHART_COLORS.totalUsers },
+  { key: 'premiumUsers', label: 'Premium', color: ADMIN_CHART_COLORS.premiumUsers },
+  { key: 'freeUsers', label: 'Free', color: ADMIN_CHART_COLORS.freeUsers },
+  { key: 'activeUsers', label: 'Active', color: ADMIN_CHART_COLORS.activeUsers },
+];
+
+function canUseSessionStorage() {
+  return typeof window !== 'undefined' && typeof window.sessionStorage !== 'undefined';
+}
+
+function readStoredAdminData() {
+  if (!canUseSessionStorage()) {
+    return EMPTY_ADMIN_DATA;
   }
 
-  return adminClaims.adminRole || 'owner';
+  try {
+    const parsed = JSON.parse(window.sessionStorage.getItem(ADMIN_SESSION_CACHE_KEY) || 'null');
+    if (!parsed || typeof parsed !== 'object') {
+      return EMPTY_ADMIN_DATA;
+    }
+
+    return {
+      overview: parsed.overview || null,
+      auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [],
+      jobRuns: Array.isArray(parsed.jobRuns) ? parsed.jobRuns : [],
+      error: String(parsed.error || ''),
+    };
+  } catch {
+    return EMPTY_ADMIN_DATA;
+  }
+}
+
+function writeStoredAdminData(data) {
+  if (!canUseSessionStorage()) {
+    return;
+  }
+
+  try {
+    window.sessionStorage.setItem(ADMIN_SESSION_CACHE_KEY, JSON.stringify(data || EMPTY_ADMIN_DATA));
+  } catch {
+    // Session cache is an optional convenience only.
+  }
+}
+
+function hasAutoRefreshedThisSession() {
+  if (!canUseSessionStorage()) {
+    return false;
+  }
+
+  return window.sessionStorage.getItem(ADMIN_SESSION_AUTO_REFRESH_KEY) === 'true';
+}
+
+function markAutoRefreshedThisSession() {
+  if (!canUseSessionStorage()) {
+    return;
+  }
+
+  try {
+    window.sessionStorage.setItem(ADMIN_SESSION_AUTO_REFRESH_KEY, 'true');
+  } catch {
+    // Session flag is an optional convenience only.
+  }
 }
 
 function formatNumber(value, options = {}) {
@@ -90,30 +147,33 @@ function formatShortDate(date) {
   return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(date);
 }
 
-function formatMonthDate(date) {
-  return new Intl.DateTimeFormat(undefined, { month: 'short' }).format(date);
+function parseDateInput(value) {
+  const rawValue = String(value || '').trim();
+  if (!rawValue) return null;
+  const date = new Date(`${rawValue}T12:00:00`);
+  return Number.isNaN(date.getTime()) ? null : date;
 }
 
-function buildEmptyTrendPoints(rangeKey) {
-  const pointCount = RANGE_POINT_COUNTS[rangeKey] || RANGE_POINT_COUNTS[7];
-  const today = new Date();
+function getInclusiveDayCount(startDate, endDate) {
+  if (!startDate || !endDate) return 0;
+  const msPerDay = 24 * 60 * 60 * 1000;
+  const diff = Math.round((endDate.getTime() - startDate.getTime()) / msPerDay);
+  return Math.max(1, diff + 1);
+}
 
-  if (rangeKey === '6m' || rangeKey === '1y') {
-    return Array.from({ length: pointCount }, (_, index) => {
-      const date = new Date(today.getFullYear(), today.getMonth() - (pointCount - 1 - index), 1);
-      return {
-        label: formatMonthDate(date),
-        totalUsers: 0,
-        premiumUsers: 0,
-        freeUsers: 0,
-        activeUsers: 0,
-      };
-    });
-  }
+function buildEmptyTrendPoints(rangeKey, customRange) {
+  const today = new Date();
+  const startDate = parseDateInput(customRange?.startDate);
+  const endDate = parseDateInput(customRange?.endDate);
+  const customDayCount = getInclusiveDayCount(startDate, endDate);
+  const pointCount = rangeKey === CUSTOM_CHART_RANGE && customDayCount
+    ? Math.min(customDayCount, MAX_CUSTOM_PLACEHOLDER_DAYS)
+    : 7;
+  const lastDate = rangeKey === CUSTOM_CHART_RANGE && endDate ? endDate : today;
 
   return Array.from({ length: pointCount }, (_, index) => {
-    const date = new Date(today);
-    date.setDate(today.getDate() - (pointCount - 1 - index));
+    const date = new Date(lastDate);
+    date.setDate(lastDate.getDate() - (pointCount - 1 - index));
     return {
       label: formatShortDate(date),
       totalUsers: 0,
@@ -128,9 +188,14 @@ function getPointLabel(point, fallbackPoint, index) {
   return String(point?.label || point?.date || point?.day || fallbackPoint?.label || `Point ${index + 1}`);
 }
 
-function normalizeTrendPoints(overview, rangeKey) {
+function getTrendValue(point, fallbackValue) {
+  const value = Number(point?.value ?? point?.count ?? fallbackValue ?? 0);
+  return Number.isFinite(value) ? value : 0;
+}
+
+function normalizeTrendPoints(overview, rangeKey, customRange) {
   const metricTrends = overview?.metrics?.trends || {};
-  const fallbackPoints = buildEmptyTrendPoints(rangeKey);
+  const fallbackPoints = buildEmptyTrendPoints(rangeKey, customRange);
   const totalUsersPoints = metricTrends?.totalUsers?.[rangeKey] || metricTrends?.totalUsers || [];
   const premiumUsersPoints = metricTrends?.premiumUsers?.[rangeKey] || metricTrends?.premiumUsers || [];
   const freeUsersPoints = metricTrends?.freeUsers?.[rangeKey] || metricTrends?.freeUsers || [];
@@ -152,38 +217,12 @@ function normalizeTrendPoints(overview, rangeKey) {
 
     return {
       label: getPointLabel(totalUsers, fallback, index),
-      totalUsers: Number(totalUsers.value ?? totalUsers.count ?? fallback.totalUsers ?? 0) || 0,
-      premiumUsers: Number(premiumUsers.value ?? premiumUsers.count ?? fallback.premiumUsers ?? 0) || 0,
-      freeUsers: Number(freeUsers.value ?? freeUsers.count ?? fallback.freeUsers ?? 0) || 0,
-      activeUsers: Number(activeUsers.value ?? activeUsers.count ?? fallback.activeUsers ?? 0) || 0,
+      totalUsers: getTrendValue(totalUsers, fallback.totalUsers),
+      premiumUsers: getTrendValue(premiumUsers, fallback.premiumUsers),
+      freeUsers: getTrendValue(freeUsers, fallback.freeUsers),
+      activeUsers: getTrendValue(activeUsers, fallback.activeUsers),
     };
   });
-}
-
-function chartHasConnectedData(overview) {
-  const trends = overview?.metrics?.trends || {};
-  return Boolean(trends.totalUsers || trends.premiumUsers || trends.freeUsers || trends.activeUsers);
-}
-
-function getSystemHealthState({ overview, loading, error }) {
-  if (error) {
-    return { label: 'Degraded', tone: 'warning' };
-  }
-
-  if (loading || !overview) {
-    return { label: 'Pending', tone: 'neutral' };
-  }
-
-  const system = overview.system || {};
-  const backendEnabled = system.backendAdminApis === 'enabled';
-  const auditEnabled = system.adminAuditLogs === 'enabled';
-  const jobsEnabled = system.adminJobRuns === 'enabled';
-
-  if (backendEnabled && auditEnabled && jobsEnabled) {
-    return { label: 'Operational', tone: 'success' };
-  }
-
-  return { label: 'Degraded', tone: 'warning' };
 }
 
 function getChartTicks(data) {
@@ -200,93 +239,31 @@ function getChartTicks(data) {
   return buildBalancedChartTicks(maxValue * 1.15, step);
 }
 
-function AdminAccessMessage({ title, description, status = 'neutral' }) {
-  const setActiveTab = useSetActiveTabAction();
-  const refreshAdminClaims = useRefreshAdminClaimsAction();
-  const [refreshing, setRefreshing] = useState(false);
-
-  const handleRefresh = async () => {
-    if (typeof refreshAdminClaims !== 'function') {
-      return;
-    }
-
-    setRefreshing(true);
-    try {
-      await refreshAdminClaims({ forceRefresh: true });
-    } finally {
-      setRefreshing(false);
-    }
-  };
-
-  return (
-    <main className={styles.screen} aria-labelledby="admin-access-title">
-      <section className={`${styles.accessCard} ${status === 'denied' ? styles.accessDenied : ''}`}>
-        <span className={styles.accessIcon} aria-hidden="true">
-          <ShieldCheck size={22} strokeWidth={1.95} />
-        </span>
-        <div className={styles.accessCopy}>
-          <p className={styles.eyebrow}>Admin</p>
-          <h1 id="admin-access-title">{title}</h1>
-          <p>{description}</p>
-        </div>
-        <div className={styles.accessActions}>
-          <Button
-            type="button"
-            variant="secondary"
-            size="compact"
-            onClick={handleRefresh}
-            disabled={refreshing}
-          >
-            {refreshing ? 'Refreshing…' : 'Refresh Access'}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="compact"
-            onClick={() => setActiveTab('dashboard')}
-          >
-            Return to Today
-          </Button>
-        </div>
-      </section>
-    </main>
-  );
+function getOnlineLabel(isOnline) {
+  return isOnline ? 'Online' : 'Offline';
 }
 
-function SystemControlCard({ label, value, tone = 'neutral', children = null }) {
-  return (
-    <div className={styles.systemControlCard} data-tone={tone}>
-      <span className={styles.systemControlLabel}>{label}</span>
-      {children || <span className={styles.systemControlValue}>{value}</span>}
-    </div>
-  );
+function getSystemHealthItems({ browserOnline, overview, adminClaimsStatus, adminError }) {
+  const system = overview?.system || {};
+  const firebaseOnline = adminClaimsStatus === 'loaded' && !adminError;
+  const paddleOnline = system.paddleBilling === 'enabled';
+  const adminApiOnline = Boolean(overview && !adminError);
+
+  return [
+    { key: 'internet', icon: Wifi, label: 'Internet', value: getOnlineLabel(browserOnline), online: browserOnline },
+    { key: 'firebase', icon: Cloud, label: 'Firebase', value: getOnlineLabel(firebaseOnline), online: firebaseOnline },
+    { key: 'paddle', icon: CreditCard, label: 'Paddle', value: getOnlineLabel(paddleOnline), online: paddleOnline },
+    { key: 'admin-api', icon: Server, label: 'Admin API', value: getOnlineLabel(adminApiOnline), online: adminApiOnline },
+  ];
 }
 
-function PremiumToggle({ enabled, onChange }) {
-  return (
-    <button
-      type="button"
-      className={styles.premiumToggle}
-      onClick={() => onChange(!enabled)}
-      role="switch"
-      aria-label="Premium"
-      aria-checked={enabled}
-    >
-      <span className={styles.systemControlValue}>{enabled ? 'Override on' : 'Override off'}</span>
-      <span className={`${styles.toggleTrack} ${enabled ? styles.toggleTrackActive : ''}`} aria-hidden="true">
-        <span className={styles.toggleThumb} />
-      </span>
-    </button>
-  );
-}
-
-function RefreshIconButton({ refreshing, onClick }) {
+function RefreshIconButton({ refreshing, onClick, title = 'Refresh' }) {
   return (
     <IconButton
       icon={RefreshCcw}
       onClick={onClick}
-      title="Refresh admin data"
-      aria-label="Refresh admin data"
+      title={title}
+      aria-label={title}
       size={17}
       strokeWidth={2.2}
       noPressEffect
@@ -294,6 +271,30 @@ function RefreshIconButton({ refreshing, onClick }) {
       className={`${styles.refreshButton} ${refreshing ? styles.refreshButtonLoading : ''}`}
       disabled={refreshing}
     />
+  );
+}
+
+function PlanSimulator({ value, onChange }) {
+  const options = [
+    { value: ADMIN_PLAN_SIMULATION_MODES.ACTUAL, label: 'Actual' },
+    { value: ADMIN_PLAN_SIMULATION_MODES.FREE, label: 'Free' },
+    { value: ADMIN_PLAN_SIMULATION_MODES.PREMIUM, label: 'Premium' },
+  ];
+
+  return (
+    <div className={styles.planSimulator} role="group" aria-label="Plan simulator">
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          className={styles.planButton}
+          data-active={value === option.value ? 'true' : 'false'}
+          onClick={() => onChange(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -315,137 +316,267 @@ function AdminUsersTooltip({ active, payload }) {
   );
 }
 
-export default function AdminScreen() {
-  const user = useAuthUser();
-  const adminClaims = useAdminClaims();
-  const adminClaimsStatus = useAdminClaimsStatus();
-  const adminPremiumOverrideEnabled = useAdminPremiumOverrideEnabled();
-  const setAdminPremiumOverrideEnabled = useSetAdminPremiumOverrideEnabledAction();
-  const refreshAdminClaims = useRefreshAdminClaimsAction();
-  const [selectedRange, setSelectedRange] = useState('7');
-  const [customRangeOpen, setCustomRangeOpen] = useState(false);
-  const [customRangeAnchorRect, setCustomRangeAnchorRect] = useState(null);
-  const [customRange, setCustomRange] = useState({ startDate: '', endDate: '' });
-  const [jobsExpanded, setJobsExpanded] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [adminData, setAdminData] = useState({
-    loading: false,
-    error: '',
-    overview: null,
-    auditLogs: [],
-    jobRuns: [],
-  });
-
-  const adminRole = formatAdminRole(adminClaims);
-  const chartData = useMemo(
-    () => normalizeTrendPoints(adminData.overview, selectedRange),
-    [adminData.overview, selectedRange]
+function ChartLegend() {
+  return (
+    <div className={styles.chartLegend} aria-label="User trends legend">
+      {USER_TREND_SERIES.map((item) => (
+        <span key={item.key} className={styles.legendItem}>
+          <span className={styles.legendDot} style={{ '--admin-chart-series-color': item.color }} />
+          {item.label}
+        </span>
+      ))}
+    </div>
   );
-  const chartTicks = useMemo(() => getChartTicks(chartData), [chartData]);
-  const chartMax = chartTicks[chartTicks.length - 1] || 3;
-  const hasMetrics = chartHasConnectedData(adminData.overview);
-  const summary = adminData.overview?.metrics?.summary || {};
-  const jobSummary = adminData.overview?.jobs?.autoLogBackfill || {};
-  const systemHealth = getSystemHealthState({
-    overview: adminData.overview,
-    loading: adminData.loading,
-    error: adminData.error,
-  });
+}
 
-  const loadAdminBackendData = async () => {
-    setAdminData((current) => ({ ...current, loading: true, error: '' }));
-
-    const [overviewResult, auditResult, jobsResult] = await Promise.all([
-      adminGetOverview(),
-      adminGetAuditLogs(8),
-      adminGetJobRuns(8),
-    ]);
-
-    if (!overviewResult.ok) {
-      setAdminData((current) => ({
-        ...current,
-        loading: false,
-        error: overviewResult.error,
-      }));
-      return;
+function renderLatestPointLabel(color, dataLength) {
+  return function LatestPointLabel({ x, y, value, index }) {
+    if (index !== dataLength - 1) {
+      return null;
     }
 
-    setAdminData({
-      loading: false,
-      error: auditResult.error || jobsResult.error || '',
-      overview: overviewResult.payload || null,
-      auditLogs: auditResult.ok ? auditResult.payload?.logs || [] : [],
-      jobRuns: jobsResult.ok ? jobsResult.payload?.jobs || [] : [],
-    });
+    return (
+      <text
+        x={x + 8}
+        y={y + 3}
+        textAnchor="start"
+        fill={color}
+        className={styles.latestValueLabel}
+      >
+        {formatNumber(value)}
+      </text>
+    );
+  };
+}
+
+function buildAdminMetricsRequest(rangeKey, customRange = {}, options = {}) {
+  const request = {
+    range: rangeKey === CUSTOM_CHART_RANGE ? CUSTOM_CHART_RANGE : DEFAULT_CHART_RANGE,
+    forceRefresh: Boolean(options.forceRefresh),
   };
 
-  useEffect(() => {
-    if (!adminClaims?.admin || adminClaimsStatus !== 'loaded') {
-      return undefined;
-    }
+  if (rangeKey === CUSTOM_CHART_RANGE && customRange.startDate && customRange.endDate) {
+    request.startDate = customRange.startDate;
+    request.endDate = customRange.endDate;
+  }
 
-    let cancelled = false;
+  return request;
+}
 
-    async function load() {
-      setAdminData((current) => ({ ...current, loading: true, error: '' }));
+function mergeOverviewPayload(currentOverview, nextOverview, mode = 'all') {
+  if (!nextOverview) {
+    return currentOverview || null;
+  }
 
-      const [overviewResult, auditResult, jobsResult] = await Promise.all([
-        adminGetOverview(),
-        adminGetAuditLogs(8),
-        adminGetJobRuns(8),
-      ]);
+  if (mode === 'all' || !currentOverview) {
+    return nextOverview;
+  }
 
-      if (cancelled) {
-        return;
-      }
+  const currentMetrics = currentOverview.metrics || {};
+  const nextMetrics = nextOverview.metrics || {};
+  const currentSummary = currentMetrics.summary || {};
+  const nextSummary = nextMetrics.summary || {};
 
-      if (!overviewResult.ok) {
-        setAdminData((current) => ({
-          ...current,
-          loading: false,
-          error: overviewResult.error,
-        }));
-        return;
-      }
-
-      setAdminData({
-        loading: false,
-        error: auditResult.error || jobsResult.error || '',
-        overview: overviewResult.payload || null,
-        auditLogs: auditResult.ok ? auditResult.payload?.logs || [] : [],
-        jobRuns: jobsResult.ok ? jobsResult.payload?.jobs || [] : [],
-      });
-    }
-
-    void load();
-
-    return () => {
-      cancelled = true;
+  if (mode === 'chart') {
+    return {
+      ...currentOverview,
+      ...nextOverview,
+      metrics: {
+        ...currentMetrics,
+        ...nextMetrics,
+        summary: {
+          ...nextSummary,
+          totalUsers: currentSummary.totalUsers ?? nextSummary.totalUsers,
+          premiumUsers: currentSummary.premiumUsers ?? nextSummary.premiumUsers,
+          freeUsers: currentSummary.freeUsers ?? nextSummary.freeUsers,
+          conversionRate: currentSummary.conversionRate ?? nextSummary.conversionRate,
+        },
+      },
     };
-  }, [adminClaims?.admin, adminClaimsStatus]);
+  }
 
-  const handleRefresh = async () => {
-    if (typeof refreshAdminClaims !== 'function') {
-      return;
-    }
+  if (mode === 'overview') {
+    return {
+      ...currentOverview,
+      ...nextOverview,
+      metrics: {
+        ...nextMetrics,
+        trends: currentMetrics.trends || nextMetrics.trends,
+        range: currentMetrics.range || nextMetrics.range,
+        summary: {
+          ...currentSummary,
+          ...nextSummary,
+        },
+      },
+    };
+  }
 
+  return nextOverview;
+}
+
+function AdminAccessMessage({ title, description, status = 'neutral' }) {
+  const setActiveTab = useSetActiveTabAction();
+  const refreshAdminClaims = useRefreshAdminClaimsAction();
+  const [refreshing, setRefreshing] = useState(false);
+
+  async function handleRefreshClaims() {
     setRefreshing(true);
     try {
-      await refreshAdminClaims({ forceRefresh: true });
-      await loadAdminBackendData();
+      await refreshAdminClaims();
     } finally {
       setRefreshing(false);
     }
-  };
+  }
 
-  function handleCustomRangeClick(anchor) {
-    setCustomRangeAnchorRect(anchor?.getBoundingClientRect?.() || null);
+  return (
+    <main className={styles.screen} aria-label="Admin">
+      <section className={`${styles.accessCard} ${status === 'denied' ? styles.accessDenied : ''}`}>
+        <div className={styles.accessIcon} aria-hidden="true">
+          <ShieldCheck size={18} strokeWidth={2.35} />
+        </div>
+        <div className={styles.accessCopy}>
+          <p className={styles.eyebrow}>Admin</p>
+          <h1>{title}</h1>
+          <p>{description}</p>
+        </div>
+        <div className={styles.accessActions}>
+          <Button type="button" variant="secondary" size="compact" onClick={() => setActiveTab('dashboard')}>
+            Back to Today
+          </Button>
+          <Button type="button" variant="primary" size="compact" onClick={handleRefreshClaims} disabled={refreshing}>
+            Refresh access
+          </Button>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+export default function AdminScreen() {
+  const adminClaims = useAdminClaims();
+  const adminClaimsStatus = useAdminClaimsStatus();
+  const adminPlanSimulationMode = useAdminPlanSimulationMode();
+  const setAdminPlanSimulationMode = useSetAdminPlanSimulationModeAction();
+  const [adminData, setAdminData] = useState(() => readStoredAdminData());
+  const [browserOnline, setBrowserOnline] = useState(() => (
+    typeof navigator === 'undefined' ? true : navigator.onLine !== false
+  ));
+  const [overviewExpanded, setOverviewExpanded] = useState(true);
+  const [jobsExpanded, setJobsExpanded] = useState(true);
+  const [chartRange, setChartRange] = useState(DEFAULT_CHART_RANGE);
+  const [customRange, setCustomRange] = useState({ startDate: '', endDate: '' });
+  const [customRangeOpen, setCustomRangeOpen] = useState(false);
+  const [customRangeAnchorRect, setCustomRangeAnchorRect] = useState(null);
+  const [overviewRefreshing, setOverviewRefreshing] = useState(false);
+  const [chartRefreshing, setChartRefreshing] = useState(false);
+  const [jobsRefreshing, setJobsRefreshing] = useState(false);
+
+  const updateAdminData = useCallback((updater) => {
+    setAdminData((current) => {
+      const next = typeof updater === 'function' ? updater(current) : { ...current, ...updater };
+      writeStoredAdminData(next);
+      return next;
+    });
+  }, []);
+
+  const refreshOverviewData = useCallback(async (options = {}) => {
+    const overviewResult = await adminGetOverview(buildAdminMetricsRequest(
+      options.rangeKey || DEFAULT_CHART_RANGE,
+      options.customRange || { startDate: '', endDate: '' },
+      { forceRefresh: options.forceRefresh }
+    ));
+
+    updateAdminData((current) => ({
+      ...current,
+      overview: overviewResult.ok
+        ? mergeOverviewPayload(current.overview, overviewResult.payload, options.mergeMode || 'all')
+        : current.overview,
+      error: overviewResult.ok ? '' : overviewResult.error || 'Unable to load admin overview.',
+    }));
+  }, [updateAdminData]);
+
+  const refreshBackfillData = useCallback(async () => {
+    const [auditLogsResult, jobRunsResult] = await Promise.all([
+      adminGetAuditLogs(12),
+      adminGetJobRuns(8),
+    ]);
+
+    updateAdminData((current) => ({
+      ...current,
+      auditLogs: auditLogsResult.ok ? auditLogsResult.payload?.logs || [] : current.auditLogs,
+      jobRuns: jobRunsResult.ok ? jobRunsResult.payload?.jobs || [] : current.jobRuns,
+    }));
+  }, [updateAdminData]);
+
+  const refreshAdminSessionData = useCallback(async () => {
+    await Promise.all([
+      refreshOverviewData({ mergeMode: 'all' }),
+      refreshBackfillData(),
+    ]);
+  }, [refreshBackfillData, refreshOverviewData]);
+
+  useEffect(() => {
+    function syncOnlineState() {
+      setBrowserOnline(typeof navigator === 'undefined' ? true : navigator.onLine !== false);
+    }
+
+    window.addEventListener('online', syncOnlineState);
+    window.addEventListener('offline', syncOnlineState);
+    return () => {
+      window.removeEventListener('online', syncOnlineState);
+      window.removeEventListener('offline', syncOnlineState);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (adminClaimsStatus !== 'loaded' || !adminClaims?.admin) {
+      return;
+    }
+
+    if (hasAutoRefreshedThisSession()) {
+      return;
+    }
+
+    markAutoRefreshedThisSession();
+    refreshAdminSessionData();
+  }, [adminClaims?.admin, adminClaimsStatus, refreshAdminSessionData]);
+
+  async function handleOverviewRefresh() {
+    setOverviewRefreshing(true);
+    try {
+      await refreshOverviewData({ forceRefresh: true, mergeMode: 'overview' });
+    } finally {
+      setOverviewRefreshing(false);
+    }
+  }
+
+  async function handleBackfillRefresh() {
+    setJobsRefreshing(true);
+    try {
+      await refreshBackfillData();
+    } finally {
+      setJobsRefreshing(false);
+    }
+  }
+
+  async function handleChartRefresh() {
+    setChartRefreshing(true);
+    try {
+      await refreshOverviewData({ rangeKey: chartRange, customRange, forceRefresh: true, mergeMode: 'chart' });
+    } finally {
+      setChartRefreshing(false);
+    }
+  }
+
+  function handleCustomRangeClick(event) {
+    setCustomRangeAnchorRect(event.currentTarget?.getBoundingClientRect?.() || null);
     setCustomRangeOpen(true);
   }
 
   function handleApplyCustomRange(range) {
     setCustomRange(range);
-    setSelectedRange('custom');
+    setChartRange(CUSTOM_CHART_RANGE);
+    refreshOverviewData({ rangeKey: CUSTOM_CHART_RANGE, customRange: range, forceRefresh: true, mergeMode: 'chart' });
   }
 
   if (adminClaimsStatus === 'loading') {
@@ -477,7 +608,24 @@ export default function AdminScreen() {
     );
   }
 
-  const overviewItems = [
+  const overview = adminData.overview;
+  const summary = overview?.metrics?.summary || {};
+  const systemHealthItems = getSystemHealthItems({
+    browserOnline,
+    overview,
+    adminClaimsStatus,
+    adminError: adminData.error,
+  });
+  const chartData = normalizeTrendPoints(overview, chartRange, customRange);
+  const chartTicks = getChartTicks(chartData);
+  const chartMax = chartTicks[chartTicks.length - 1] || 1;
+  const latestTick = chartData.length ? [chartData[chartData.length - 1].label] : [];
+  const chartRangeLabel = chartRange === CUSTOM_CHART_RANGE && customRange.startDate && customRange.endDate
+    ? `${customRange.startDate} → ${customRange.endDate}`
+    : 'Last 7 days';
+  const jobSummary = overview?.jobs?.autoBackfill || {};
+
+  const userMetricItems = [
     { key: 'total-users', icon: Users, label: 'Total Users', value: formatNumber(summary.totalUsers) },
     { key: 'total-premium', icon: Crown, label: 'Total Premium', value: formatNumber(summary.premiumUsers) },
     { key: 'total-free', icon: UserRound, label: 'Total Free', value: formatNumber(summary.freeUsers) },
@@ -503,7 +651,7 @@ export default function AdminScreen() {
   ];
 
   const jobStats = [
-    { key: 'backfill-preview', label: 'Backfill Preview', value: jobSummary.previewStatus || 'Needs backend dry run' },
+    { key: 'backfill-preview', label: 'Backfill Preview', value: jobSummary.previewStatus || 'Ready for dry run' },
     { key: 'users-needed', label: 'Users Needing Backfill', value: formatNumber(jobSummary.usersNeedingBackfill) },
     { key: 'entries-needed', label: 'Missing Entries Estimate', value: formatNumber(jobSummary.missingEntries) },
     { key: 'running-lock', label: 'Running Job Lock', value: jobSummary.running ? 'Running' : 'Not running' },
@@ -513,60 +661,101 @@ export default function AdminScreen() {
 
   return (
     <main className={styles.screen} aria-label="Admin">
-      <HistoryQuickFilterCard
-        options={ADMIN_RANGE_OPTIONS}
-        selectedValue={selectedRange}
-        onSelect={setSelectedRange}
-        calendarActive={selectedRange === 'custom'}
-        onCalendarClick={handleCustomRangeClick}
-      />
+      <LogSectionCard
+        icon={appIcons.templates.overview}
+        iconColor="var(--accent)"
+        title="Overview"
+        metaText="Current admin snapshot. User metrics and jobs are not affected by chart range."
+        expanded={overviewExpanded}
+        onToggle={() => setOverviewExpanded((current) => !current)}
+        headerActions={[{
+          key: 'refresh-overview',
+          icon: RefreshCcw,
+          title: 'Refresh overview',
+          onClick: handleOverviewRefresh,
+          disabled: overviewRefreshing,
+          className: overviewRefreshing ? styles.refreshButtonLoading : '',
+        }]}
+        className={styles.overviewSection}
+        bodyClassName={styles.overviewBody}
+      >
+        <section className={styles.overviewSubsection} aria-labelledby="admin-system-health-title">
+          <h2 id="admin-system-health-title" className={styles.subsectionTitle}>System Health</h2>
+          <div className={styles.miniCardGrid}>
+            {systemHealthItems.map((item) => (
+              <MiniStatCard
+                key={item.key}
+                icon={item.icon}
+                label={item.label}
+                value={item.value}
+                className={item.online ? styles.healthOnline : styles.healthOffline}
+              />
+            ))}
+          </div>
+        </section>
 
-      <HistoryCustomRangeModal
+        <section className={styles.overviewSubsection} aria-labelledby="admin-user-metrics-title">
+          <h2 id="admin-user-metrics-title" className={styles.subsectionTitle}>User Metrics</h2>
+          <div className={styles.miniCardGrid}>
+            {userMetricItems.map((item) => (
+              <MiniStatCard key={item.key} icon={item.icon} label={item.label} value={item.value} />
+            ))}
+          </div>
+        </section>
+
+        <section className={styles.overviewSubsection} aria-labelledby="admin-plan-simulator-title">
+          <h2 id="admin-plan-simulator-title" className={styles.subsectionTitle}>Plan Simulator</h2>
+          <PlanSimulator value={adminPlanSimulationMode} onChange={setAdminPlanSimulationMode} />
+        </section>
+      </LogSectionCard>
+
+      <CustomRangeModal
         open={customRangeOpen}
         range={customRange}
         anchorRect={customRangeAnchorRect}
         onApply={handleApplyCustomRange}
         onClose={() => setCustomRangeOpen(false)}
-      />
-
-      <section className={styles.systemControls} aria-label="Admin system controls">
-        <SystemControlCard label="System Health" value={systemHealth.label} tone={systemHealth.tone} />
-        <SystemControlCard label="Premium" tone="accent">
-          <PremiumToggle enabled={adminPremiumOverrideEnabled} onChange={setAdminPremiumOverrideEnabled} />
-        </SystemControlCard>
-        <SystemControlCard label="Refresh" tone={refreshing ? 'accent' : 'neutral'}>
-          <RefreshIconButton refreshing={refreshing} onClick={handleRefresh} />
-        </SystemControlCard>
-      </section>
-
-      <OverviewSection
-        icon={appIcons.templates.overview}
-        title="Overview"
-        metaText="Admin range summary. Backend metrics will replace zero placeholders as aggregation is connected."
-        expanded
-        items={overviewItems}
+        ariaLabel="Choose custom user trend range"
+        startDateId="admin-trends-custom-start-date"
+        endDateId="admin-trends-custom-end-date"
       />
 
       <ChartCardFrame
         title="User trends"
-        description={hasMetrics ? 'Admin user metrics from backend aggregation.' : 'Waiting for backend metrics aggregation.'}
+        description={chartRangeLabel}
         footerItems={chartFooterItems}
         className={styles.chartCard}
+        actions={(
+          <div className={styles.chartActions}>
+            <Button type="button" variant="ghost" size="compact" onClick={handleCustomRangeClick}>
+              <CalendarDays size={14} strokeWidth={2.1} aria-hidden="true" />
+              Custom range
+            </Button>
+            <RefreshIconButton refreshing={chartRefreshing} onClick={handleChartRefresh} title="Refresh user trends" />
+          </div>
+        )}
       >
+        <ChartLegend />
         <ChartFrame
-          animationKey={selectedRange}
+          animationKey={`${chartRange}-${customRange.startDate}-${customRange.endDate}`}
           data={chartData}
           ticks={chartTicks}
           domain={[0, chartMax]}
           tooltip={<AdminUsersTooltip />}
-          height={178}
-          xAxisInterval={Math.max(0, Math.ceil(chartData.length / 5) - 1)}
+          height={184}
+          xAxisInterval={0}
+          xAxisTicks={latestTick}
+          xAxisMinTickGap={0}
+          xAxisTickMargin={6}
         >
-          <Legend verticalAlign="top" align="left" wrapperStyle={{ fontSize: 10, color: 'var(--type-color-page-description)' }} />
-          <ChartSeriesLine dataKey="totalUsers" color={ADMIN_CHART_COLORS.totalUsers} />
-          <ChartSeriesLine dataKey="premiumUsers" color={ADMIN_CHART_COLORS.premiumUsers} />
-          <ChartSeriesLine dataKey="freeUsers" color={ADMIN_CHART_COLORS.freeUsers} />
-          <ChartSeriesLine dataKey="activeUsers" color={ADMIN_CHART_COLORS.activeUsers} />
+          {USER_TREND_SERIES.map((item) => (
+            <ChartSeriesLine
+              key={item.key}
+              dataKey={item.key}
+              color={item.color}
+              label={renderLatestPointLabel(item.color, chartData.length)}
+            />
+          ))}
         </ChartFrame>
       </ChartCardFrame>
 
@@ -574,9 +763,18 @@ export default function AdminScreen() {
         icon={BriefcaseBusiness}
         iconColor="var(--accent)"
         title="Auto-backfill Job"
-        metaText="One admin job for auto-log backfills. The refresh control also refreshes this section."
+        metaText="Current premium auto-log recovery state. Chart date range does not affect this job."
+        statusText="Manual recovery"
         expanded={jobsExpanded}
         onToggle={() => setJobsExpanded((current) => !current)}
+        headerActions={[{
+          key: 'refresh-backfill',
+          icon: RefreshCcw,
+          title: 'Refresh auto-backfill job',
+          onClick: handleBackfillRefresh,
+          disabled: jobsRefreshing,
+          className: jobsRefreshing ? styles.refreshButtonLoading : '',
+        }]}
         className={styles.jobSection}
         bodyClassName={styles.jobBody}
       >
@@ -587,7 +785,7 @@ export default function AdminScreen() {
         </div>
         <div className={styles.jobActionsInBody}>
           <Button type="button" variant="secondary" size="compact" disabled>Dry Run</Button>
-          <Button type="button" variant="secondary" size="compact" disabled>Run Job</Button>
+          <Button type="button" variant="primary" size="compact" disabled>Run Job</Button>
         </div>
       </LogSectionCard>
     </main>

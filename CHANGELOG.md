@@ -1,3 +1,31 @@
+## ADMIN-10 — Admin section-scoped refresh controls
+
+- Changed Admin auto-refresh behavior so Overview, User trends, and Auto-backfill load automatically only once per browser session, then reuse the session cache for later revisits in that same session.
+- Added section-scoped RefreshCcw controls to the Overview and Auto-backfill Job headers beside their expand/collapse controls.
+- Kept User trends on its existing chart-local refresh control so chart refresh remains independent from Overview and Auto-backfill.
+- Decoupled refresh handling so Overview refresh preserves chart data, chart refresh preserves current user totals, and Auto-backfill refresh updates job/audit summaries without forcing the whole Admin page to reload.
+- No Firebase Functions, Firestore rules, metrics aggregation logic, scheduled auto-log job, client backfill behavior, or billing state was changed in this pass.
+
+## ADMIN-09 — Admin metrics snapshot backend wiring
+
+- Wired `adminGetOverview` to return real cached admin metrics instead of only UI-ready placeholder values.
+- Added a five-minute admin dashboard snapshot cache so repeated Admin refreshes do not repeatedly recompute user totals.
+- Added daily admin metric snapshot writes under `adminMetricsDaily` so the User trends chart can build a low-read seven-day/custom-range trend from aggregate documents.
+- Updated the Admin chart refresh/custom-range requests to call `adminGetOverview` with chart-local range parameters and force refresh only from the chart refresh/custom range action.
+- Current totals now derive from Firebase Auth user count plus premium entitlement documents; active users/time-spent remain `0` until a real session/activity source is added.
+- Did not add the scheduled auto-log backfill runner or remove client-side backfill in this phase; that remains a dedicated backend migration with timezone queueing, locks, idempotent writes, and manual recovery controls.
+
+## ADMIN-08 — Admin overview command center and plan simulator alignment
+
+- Removed the Admin-wide quick filter so Overview, user metrics, and auto-backfill jobs remain current-state sections instead of range-filtered sections.
+- Reworked Overview into System Health, User Metrics, and Plan Simulator subsections with shared mini-card and section patterns.
+- Added Online/Offline System Health cards for Internet, Firebase, Paddle, and Admin API without percentages or a combined health score.
+- Added admin plan simulation modes for Actual, Free, and Premium so admins can test free/premium gating without writing Paddle or entitlement state.
+- Moved User trends range controls into the chart, defaulted the chart to seven days, added chart-local custom range and refresh controls, and labeled only the latest data point values.
+- Kept Auto-backfill Job independent from chart range and placed Dry Run/Run Job controls inside the job body with secondary/CTA button styling.
+- Added Paddle billing health to the admin overview API payload.
+- Intentionally left scheduled server-side auto-log backfill and client-backfill removal for a dedicated backend phase because that work needs timezone-aware due queues, idempotent writes, locks, and rollout safety.
+
 ## ADMIN-07 — Admin shared overview, chart, and custom range modal alignment
 
 - Fixed the shared CustomRangeModal positioning so the History/Admin date modal clamps inside the app content viewport on large screens.

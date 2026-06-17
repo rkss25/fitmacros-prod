@@ -622,6 +622,11 @@ async function writeAdminJobRun(adminContext, details = {}) {
   });
 }
 
+function getPaddleBillingHealthState() {
+  const config = readPaddleConfig();
+  return config.paddleMonthlyPriceId && config.paddleAnnualPriceId ? 'enabled' : 'offline';
+}
+
 function getFirebaseProjectId() {
   return String(
     process.env.GCLOUD_PROJECT ||
@@ -629,6 +634,314 @@ function getFirebaseProjectId() {
       process.env.FIREBASE_CONFIG_PROJECT_ID ||
       ''
   ).trim();
+}
+
+
+const ADMIN_METRICS_CACHE_TTL_MS = 5 * 60 * 1000;
+const ADMIN_METRICS_MAX_AUTH_USERS = 10000;
+const ADMIN_METRICS_MAX_TREND_DAYS = 90;
+
+function adminDashboardSnapshotRef() {
+  return db.doc('adminDashboardSnapshots/current');
+}
+
+function adminMetricsDailyCollectionRef() {
+  return db.collection('adminMetricsDaily');
+}
+
+function padDatePart(value) {
+  return String(value).padStart(2, '0');
+}
+
+function formatDayKey(date) {
+  const utcDate = new Date(date);
+  return `${utcDate.getUTCFullYear()}-${padDatePart(utcDate.getUTCMonth() + 1)}-${padDatePart(utcDate.getUTCDate())}`;
+}
+
+function parseDayKey(value) {
+  const rawValue = String(value || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(rawValue)) {
+    return null;
+  }
+
+  const date = new Date(`${rawValue}T00:00:00.000Z`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function addDays(date, days) {
+  const next = new Date(date);
+  next.setUTCDate(next.getUTCDate() + Number(days || 0));
+  return next;
+}
+
+function enumerateDayKeys(startDayKey, endDayKey, maxDays = ADMIN_METRICS_MAX_TREND_DAYS) {
+  const startDate = parseDayKey(startDayKey);
+  const endDate = parseDayKey(endDayKey);
+
+  if (!startDate || !endDate || startDate > endDate) {
+    return [];
+  }
+
+  const days = [];
+  let cursor = startDate;
+
+  while (cursor <= endDate && days.length < maxDays) {
+    days.push(formatDayKey(cursor));
+    cursor = addDays(cursor, 1);
+  }
+
+  return days;
+}
+
+function resolveAdminMetricRange(body = {}) {
+  const todayKey = formatDayKey(new Date());
+  const requestedStart = parseDayKey(body?.startDate);
+  const requestedEnd = parseDayKey(body?.endDate);
+
+  if (requestedStart && requestedEnd && requestedStart <= requestedEnd) {
+    const dayKeys = enumerateDayKeys(formatDayKey(requestedStart), formatDayKey(requestedEnd));
+    return {
+      rangeKey: 'custom',
+      startDate: dayKeys[0] || todayKey,
+      endDate: dayKeys[dayKeys.length - 1] || todayKey,
+      dayKeys: dayKeys.length ? dayKeys : [todayKey],
+    };
+  }
+
+  const endDate = parseDayKey(todayKey);
+  const startDate = addDays(endDate, -6);
+  const dayKeys = enumerateDayKeys(formatDayKey(startDate), todayKey, 7);
+
+  return {
+    rangeKey: '7',
+    startDate: dayKeys[0] || todayKey,
+    endDate: todayKey,
+    dayKeys: dayKeys.length ? dayKeys : [todayKey],
+  };
+}
+
+function timestampToMillis(value) {
+  if (!value) return 0;
+  if (typeof value.toMillis === 'function') return Number(value.toMillis()) || 0;
+  if (value instanceof Date) return value.getTime();
+  if (typeof value === 'number') return value;
+  const parsed = Date.parse(String(value));
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function isSnapshotFresh(snapshot, nowMs = Date.now()) {
+  if (!snapshot.exists) return false;
+  const updatedAtMs = timestampToMillis(snapshot.get('updatedAt'));
+  return updatedAtMs > 0 && nowMs - updatedAtMs < ADMIN_METRICS_CACHE_TTL_MS;
+}
+
+function isPremiumEntitlementData(data = {}) {
+  const status = String(data.status || '').trim().toLowerCase();
+  const plan = String(data.plan || '').trim().toLowerCase();
+  const provider = String(data.provider || data.billingProvider || '').trim().toLowerCase();
+  const hasPremiumPlan = plan === 'premium' || Boolean(data.active);
+  const hasActiveStatus = ['active', 'trialing', 'past_due'].includes(status) || Boolean(data.active);
+  const hasExpectedProvider = !provider || provider === 'paddle';
+
+  return hasPremiumPlan && hasActiveStatus && hasExpectedProvider;
+}
+
+async function listAdminAuthUsersForMetrics() {
+  const users = [];
+  let pageToken = undefined;
+
+  do {
+    const page = await admin.auth().listUsers(1000, pageToken);
+    users.push(...(page.users || []));
+    pageToken = page.pageToken;
+  } while (pageToken && users.length < ADMIN_METRICS_MAX_AUTH_USERS);
+
+  return users.slice(0, ADMIN_METRICS_MAX_AUTH_USERS);
+}
+
+async function listPremiumUserIdsForMetrics() {
+  const premiumUserIds = new Set();
+  const snapshot = await db.collectionGroup('entitlements').get();
+
+  snapshot.docs.forEach((entitlementDoc) => {
+    if (entitlementDoc.id !== 'premium') {
+      return;
+    }
+
+    if (!isPremiumEntitlementData(entitlementDoc.data() || {})) {
+      return;
+    }
+
+    const pathParts = entitlementDoc.ref.path.split('/');
+    const usersIndex = pathParts.indexOf('users');
+    const uid = usersIndex >= 0 ? pathParts[usersIndex + 1] : '';
+
+    if (uid) {
+      premiumUserIds.add(uid);
+    }
+  });
+
+  return premiumUserIds;
+}
+
+function buildAdminMetricsSummary({ totalUsers = 0, premiumUsers = 0, activeUsers = 0 } = {}) {
+  const safeTotalUsers = Math.max(0, Number(totalUsers || 0));
+  const safePremiumUsers = Math.max(0, Math.min(Number(premiumUsers || 0), safeTotalUsers));
+  const safeFreeUsers = Math.max(0, safeTotalUsers - safePremiumUsers);
+  const safeActiveUsers = Math.max(0, Number(activeUsers || 0));
+
+  return {
+    totalUsers: safeTotalUsers,
+    premiumUsers: safePremiumUsers,
+    freeUsers: safeFreeUsers,
+    activeUsers: safeActiveUsers,
+    conversionRate: safeTotalUsers ? Number(((safePremiumUsers / safeTotalUsers) * 100).toFixed(1)) : 0,
+    averageSessionMinutes: 0,
+    averageTimeSpentMinutes: 0,
+    averageActiveUsers: safeActiveUsers,
+    averageConversionRate: safeTotalUsers ? Number(((safePremiumUsers / safeTotalUsers) * 100).toFixed(1)) : 0,
+  };
+}
+
+function normalizeCachedAdminMetrics(data = {}) {
+  return buildAdminMetricsSummary(data.summary || data.metrics?.summary || data);
+}
+
+async function computeAndPersistAdminMetricsSnapshot() {
+  const [authUsers, premiumUserIds] = await Promise.all([
+    listAdminAuthUsersForMetrics(),
+    listPremiumUserIdsForMetrics(),
+  ]);
+  const summary = buildAdminMetricsSummary({
+    totalUsers: authUsers.length,
+    premiumUsers: premiumUserIds.size,
+    activeUsers: 0,
+  });
+  const todayKey = formatDayKey(new Date());
+  const payload = {
+    summary,
+    source: 'admin_overview_snapshot',
+    schemaVersion: 1,
+    generatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+
+  await Promise.all([
+    adminDashboardSnapshotRef().set(payload, { merge: true }),
+    adminMetricsDailyCollectionRef().doc(todayKey).set(
+      {
+        dayKey: todayKey,
+        summary,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      },
+      { merge: true }
+    ),
+  ]);
+
+  return summary;
+}
+
+async function getAdminMetricsSummary(options = {}) {
+  const forceRefresh = Boolean(options.forceRefresh);
+  const snapshot = await adminDashboardSnapshotRef().get();
+
+  if (!forceRefresh && isSnapshotFresh(snapshot)) {
+    return normalizeCachedAdminMetrics(snapshot.data() || {});
+  }
+
+  return computeAndPersistAdminMetricsSnapshot();
+}
+
+function buildTrendPoint(dayKey, summary = {}) {
+  const normalized = buildAdminMetricsSummary(summary);
+  return {
+    label: dayKey,
+    dayKey,
+    totalUsers: normalized.totalUsers,
+    premiumUsers: normalized.premiumUsers,
+    freeUsers: normalized.freeUsers,
+    activeUsers: normalized.activeUsers,
+  };
+}
+
+function buildMetricSeries(points = [], key) {
+  return points.map((point) => ({
+    label: point.label,
+    dayKey: point.dayKey,
+    value: Number(point[key] || 0),
+  }));
+}
+
+async function getAdminMetricsTrends(range = {}, currentSummary = {}) {
+  const dayKeys = Array.isArray(range.dayKeys) && range.dayKeys.length
+    ? range.dayKeys.slice(0, ADMIN_METRICS_MAX_TREND_DAYS)
+    : resolveAdminMetricRange({}).dayKeys;
+  const startDayKey = dayKeys[0];
+  const endDayKey = dayKeys[dayKeys.length - 1];
+  const snapshot = await adminMetricsDailyCollectionRef()
+    .where(admin.firestore.FieldPath.documentId(), '>=', startDayKey)
+    .where(admin.firestore.FieldPath.documentId(), '<=', endDayKey)
+    .get();
+  const docsByDay = new Map(snapshot.docs.map((doc) => [doc.id, doc.data() || {}]));
+  const todayKey = formatDayKey(new Date());
+  const points = dayKeys.map((dayKey) => {
+    const data = docsByDay.get(dayKey) || {};
+    const summary = data.summary || (dayKey === todayKey ? currentSummary : {});
+    return buildTrendPoint(dayKey, summary);
+  });
+  const activePoints = points.filter((point) => point.totalUsers || point.premiumUsers || point.freeUsers || point.activeUsers);
+  const denominator = activePoints.length || points.length || 1;
+  const averageActiveUsers = points.reduce((sum, point) => sum + Number(point.activeUsers || 0), 0) / denominator;
+  const averageConversionRate = points.reduce((sum, point) => {
+    return sum + (point.totalUsers ? (point.premiumUsers / point.totalUsers) * 100 : 0);
+  }, 0) / denominator;
+
+  return {
+    range: {
+      rangeKey: range.rangeKey || '7',
+      startDate: startDayKey,
+      endDate: endDayKey,
+      dayCount: dayKeys.length,
+    },
+    summary: {
+      averageSessionMinutes: 0,
+      averageTimeSpentMinutes: 0,
+      averageActiveUsers: Number(averageActiveUsers.toFixed(1)),
+      averageConversionRate: Number(averageConversionRate.toFixed(1)),
+    },
+    trends: {
+      totalUsers: {
+        [range.rangeKey || '7']: buildMetricSeries(points, 'totalUsers'),
+      },
+      premiumUsers: {
+        [range.rangeKey || '7']: buildMetricSeries(points, 'premiumUsers'),
+      },
+      freeUsers: {
+        [range.rangeKey || '7']: buildMetricSeries(points, 'freeUsers'),
+      },
+      activeUsers: {
+        [range.rangeKey || '7']: buildMetricSeries(points, 'activeUsers'),
+      },
+    },
+  };
+}
+
+async function buildAdminDashboardMetrics(body = {}) {
+  const range = resolveAdminMetricRange(body);
+  const summary = await getAdminMetricsSummary({ forceRefresh: Boolean(body?.forceRefresh) });
+  const trendPayload = await getAdminMetricsTrends(range, summary);
+
+  return {
+    summary: {
+      ...summary,
+      ...trendPayload.summary,
+    },
+    trends: trendPayload.trends,
+    range: trendPayload.range,
+    cache: {
+      ttlSeconds: Math.round(ADMIN_METRICS_CACHE_TTL_MS / 1000),
+    },
+  };
 }
 
 async function runAdminHttpHandler(req, res, action, handler) {
@@ -1455,12 +1768,18 @@ exports.adminGetOverview = onRequest(
     region: REGION,
   },
   async (req, res) => {
-    await runAdminHttpHandler(req, res, 'admin.system.overview', async ({ adminContext }) => {
+    await runAdminHttpHandler(req, res, 'admin.system.overview', async ({ body, adminContext }) => {
+      const metrics = await buildAdminDashboardMetrics(body || {});
+
       await writeAdminAuditLog(adminContext, {
         action: 'admin.system.overview',
         targetType: 'system',
         status: 'success',
         summary: 'Admin overview loaded.',
+        metadata: {
+          rangeKey: metrics?.range?.rangeKey || '7',
+          forceRefresh: Boolean(body?.forceRefresh),
+        },
       });
 
       res.status(200).json({
@@ -1475,11 +1794,13 @@ exports.adminGetOverview = onRequest(
           backendAdminApis: 'enabled',
           adminAuditLogs: 'enabled',
           adminJobRuns: 'enabled',
+          paddleBilling: getPaddleBillingHealthState(),
           roadmapManager: 'not_enabled',
           featureRequestManager: 'not_enabled',
           autoLogMaintenance: 'not_enabled',
           generatedAt: new Date().toISOString(),
         },
+        metrics,
       });
     });
   }

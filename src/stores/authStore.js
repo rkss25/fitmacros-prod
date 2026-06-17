@@ -18,9 +18,12 @@ import {
 } from '../lib/firebase/authProviders';
 import { DEFAULT_ADMIN_CLAIMS, resolveAdminClaimsForUser } from '../lib/firebase/adminClaims';
 import {
-  clearStoredAdminPremiumOverride,
-  resolveInitialAdminPremiumOverride,
-  writeStoredAdminPremiumOverride,
+  ADMIN_PLAN_SIMULATION_MODES,
+  clearStoredAdminPlanSimulationMode,
+  isAdminPremiumSimulationMode,
+  normalizeAdminPlanSimulationMode,
+  resolveInitialAdminPlanSimulationMode,
+  writeStoredAdminPlanSimulationMode,
 } from '../lib/admin/adminTestingOverrides';
 import { ensureUserProfileBootstrap } from '../lib/firebase/profileRepo';
 import {
@@ -153,6 +156,7 @@ export const useAuthStore = create((set, get) => ({
   authLoginHandoffActive: false,
   adminClaims: { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} },
   adminClaimsStatus: 'idle',
+  adminPlanSimulationMode: ADMIN_PLAN_SIMULATION_MODES.ACTUAL,
   adminPremiumOverrideEnabled: false,
   authBootstrapProfile: null,
   authBootstrapWasCreated: false,
@@ -228,7 +232,8 @@ export const useAuthStore = create((set, get) => ({
                 get().authLoginHandoffActive || isPopupLoginHandoff,
               adminClaims: { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} },
               adminClaimsStatus: 'loading',
-              adminPremiumOverrideEnabled: false,
+              adminPlanSimulationMode: ADMIN_PLAN_SIMULATION_MODES.ACTUAL,
+            adminPremiumOverrideEnabled: false,
               authBootstrapProfile: null,
               authBootstrapWasCreated: false,
               authBootstrapStatus: 'loading',
@@ -273,7 +278,8 @@ export const useAuthStore = create((set, get) => ({
               authLastProvider: currentProvider,
               adminClaims: adminClaimsResult.claims,
               adminClaimsStatus: adminClaimsResult.status,
-              adminPremiumOverrideEnabled: resolveInitialAdminPremiumOverride(adminClaimsResult.claims?.admin),
+              adminPlanSimulationMode: resolveInitialAdminPlanSimulationMode(adminClaimsResult.claims?.admin),
+              adminPremiumOverrideEnabled: isAdminPremiumSimulationMode(resolveInitialAdminPlanSimulationMode(adminClaimsResult.claims?.admin)),
               authBootstrapProfile: profile || null,
               authBootstrapWasCreated: Boolean(wasCreated),
               authBootstrapStatus: 'loaded',
@@ -312,7 +318,8 @@ export const useAuthStore = create((set, get) => ({
               authLoginHandoffActive: false,
               adminClaims: { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} },
               adminClaimsStatus: 'idle',
-              adminPremiumOverrideEnabled: false,
+              adminPlanSimulationMode: ADMIN_PLAN_SIMULATION_MODES.ACTUAL,
+            adminPremiumOverrideEnabled: false,
               authBootstrapProfile: null,
               authBootstrapWasCreated: false,
               authBootstrapStatus: 'idle',
@@ -353,6 +360,7 @@ export const useAuthStore = create((set, get) => ({
             authLoginHandoffActive: false,
             adminClaims: { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} },
             adminClaimsStatus: user ? 'failed' : 'idle',
+            adminPlanSimulationMode: ADMIN_PLAN_SIMULATION_MODES.ACTUAL,
             adminPremiumOverrideEnabled: false,
             authBootstrapProfile: null,
             authBootstrapWasCreated: false,
@@ -561,6 +569,7 @@ export const useAuthStore = create((set, get) => ({
         {
           adminClaims: { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} },
           adminClaimsStatus: 'idle',
+          adminPlanSimulationMode: ADMIN_PLAN_SIMULATION_MODES.ACTUAL,
           adminPremiumOverrideEnabled: false,
         },
         {
@@ -593,7 +602,12 @@ export const useAuthStore = create((set, get) => ({
       {
         adminClaims: result.claims,
         adminClaimsStatus: result.status,
-        adminPremiumOverrideEnabled: result.claims?.admin ? resolveInitialAdminPremiumOverride(true) : false,
+        adminPlanSimulationMode: result.claims?.admin
+          ? resolveInitialAdminPlanSimulationMode(true)
+          : ADMIN_PLAN_SIMULATION_MODES.ACTUAL,
+        adminPremiumOverrideEnabled: result.claims?.admin
+          ? isAdminPremiumSimulationMode(resolveInitialAdminPlanSimulationMode(true))
+          : false,
       },
       {
         storeName: 'authStore',
@@ -604,28 +618,41 @@ export const useAuthStore = create((set, get) => ({
     return result.claims;
   },
 
-  setAdminPremiumOverrideEnabled: (enabled) => {
+  setAdminPlanSimulationMode: (mode) => {
     const adminClaims = get().adminClaims || { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} };
-    const nextEnabled = Boolean(adminClaims?.admin && enabled);
+    const nextMode = adminClaims?.admin
+      ? normalizeAdminPlanSimulationMode(mode)
+      : ADMIN_PLAN_SIMULATION_MODES.ACTUAL;
+    const nextPremiumOverrideEnabled = isAdminPremiumSimulationMode(nextMode);
 
     if (adminClaims?.admin) {
-      writeStoredAdminPremiumOverride(nextEnabled);
+      writeStoredAdminPlanSimulationMode(nextMode);
     } else {
-      clearStoredAdminPremiumOverride();
+      clearStoredAdminPlanSimulationMode();
     }
 
     safeSetStoreState(
       set,
       {
-        adminPremiumOverrideEnabled: nextEnabled,
+        adminPlanSimulationMode: nextMode,
+        adminPremiumOverrideEnabled: nextPremiumOverrideEnabled,
       },
       {
         storeName: 'authStore',
-        actionName: 'set_admin_premium_override_enabled',
+        actionName: 'set_admin_plan_simulation_mode',
       }
     );
 
-    return nextEnabled;
+    return nextMode;
+  },
+
+  setAdminPremiumOverrideEnabled: (enabled) => {
+    const currentState = get();
+    const nextMode = enabled
+      ? ADMIN_PLAN_SIMULATION_MODES.PREMIUM
+      : ADMIN_PLAN_SIMULATION_MODES.ACTUAL;
+    currentState.setAdminPlanSimulationMode(nextMode);
+    return Boolean(enabled && currentState.adminClaims?.admin);
   },
 
   toggleAdminPremiumOverride: () => {

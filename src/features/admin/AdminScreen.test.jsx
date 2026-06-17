@@ -37,6 +37,7 @@ const adminGetOverview = vi.fn(async () => ({
       backendAdminApis: 'enabled',
       adminAuditLogs: 'enabled',
       adminJobRuns: 'enabled',
+      paddleBilling: 'enabled',
       region: 'us-central1',
       projectId: 'fitmacros-test',
     },
@@ -71,10 +72,10 @@ const adminGetOverview = vi.fn(async () => ({
             { label: 'Jun 13', value: 10 },
           ],
         },
-        averageSessionMinutes: {
+        activeUsers: {
           7: [
             { label: 'Jun 11', value: 4 },
-            { label: 'Jun 12', value: 6 },
+            { label: 'Jun 12', value: 5 },
             { label: 'Jun 13', value: 5 },
           ],
         },
@@ -111,6 +112,7 @@ function resetStores(overrides = {}) {
     adminClaimsStatus: 'idle',
     adminPremiumOverrideEnabled: false,
     refreshAdminClaims: vi.fn(async () => ({ admin: false, adminRole: '', adminScopes: {} })),
+    setAdminPlanSimulationMode: vi.fn(() => 'actual'),
     setAdminPremiumOverrideEnabled: vi.fn(() => false),
     ...overrides,
   });
@@ -137,6 +139,7 @@ function resetStores(overrides = {}) {
 describe('AdminScreen', () => {
   afterEach(() => {
     cleanup();
+    window.sessionStorage.clear();
     vi.clearAllMocks();
     resetStores();
   });
@@ -166,6 +169,7 @@ describe('AdminScreen', () => {
       user: { uid: 'owner-1', email: 'owner@example.com' },
       adminClaims: { admin: true, adminRole: 'owner', adminScopes: {} },
       adminClaimsStatus: 'loaded',
+      adminPlanSimulationMode: 'premium',
       adminPremiumOverrideEnabled: true,
     });
 
@@ -176,41 +180,45 @@ describe('AdminScreen', () => {
     expect(screen.getByRole('heading', { name: 'Auto-backfill Job' })).toBeInTheDocument();
     expect(screen.getByText('Total Users')).toBeInTheDocument();
     expect(screen.getByText(/System Health/i)).toBeInTheDocument();
-    expect(screen.getByText('Premium')).toBeInTheDocument();
-    expect(screen.getByText('Refresh')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Premium' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Custom range' })).toBeInTheDocument();
     expect(screen.getByText('Avg Time Spent')).toBeInTheDocument();
-    expect(screen.getByRole('switch', { name: /premium/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Actual' })).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByText('Operational')).toBeInTheDocument();
+      expect(screen.getAllByText('Online').length).toBeGreaterThanOrEqual(4);
       expect(screen.getAllByText('Auto-log reconciliation dry-run.').length).toBeGreaterThan(0);
     });
   });
 
-  it('refreshes admin claims from the screen action', async () => {
-    const refreshAdminClaims = vi.fn(async () => ({ admin: true, adminRole: 'owner', adminScopes: {} }));
+  it('refreshes user trends from the chart action', async () => {
     resetStores({
       user: { uid: 'owner-1', email: 'owner@example.com' },
       adminClaims: { admin: true, adminRole: 'owner', adminScopes: {} },
       adminClaimsStatus: 'loaded',
-      refreshAdminClaims,
     });
 
     render(React.createElement(AdminScreen));
-    fireEvent.click(screen.getByRole('button', { name: 'Refresh admin data' }));
+    await waitFor(() => {
+      expect(adminGetOverview).toHaveBeenCalled();
+    });
+    const callCount = adminGetOverview.mock.calls.length;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh user trends' }));
 
     await waitFor(() => {
-      expect(refreshAdminClaims).toHaveBeenCalledWith({ forceRefresh: true });
+      expect(adminGetOverview.mock.calls.length).toBeGreaterThan(callCount);
     });
   });
 
-  it('toggles the premium override from the control card', async () => {
-    const setAdminPremiumOverrideEnabled = vi.fn();
+  it('changes the admin plan simulator from the overview section', async () => {
+    const setAdminPlanSimulationMode = vi.fn();
     resetStores({
       user: { uid: 'owner-1', email: 'owner@example.com' },
       adminClaims: { admin: true, adminRole: 'owner', adminScopes: {} },
       adminClaimsStatus: 'loaded',
+      adminPlanSimulationMode: 'actual',
       adminPremiumOverrideEnabled: false,
-      setAdminPremiumOverrideEnabled,
+      setAdminPlanSimulationMode,
     });
 
     render(React.createElement(AdminScreen));
@@ -218,8 +226,8 @@ describe('AdminScreen', () => {
       expect(screen.getByRole('heading', { name: 'Auto-backfill Job' })).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole('switch', { name: /premium/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Premium' }));
 
-    expect(setAdminPremiumOverrideEnabled).toHaveBeenCalledWith(true);
+    expect(setAdminPlanSimulationMode).toHaveBeenCalledWith('premium');
   });
 });

@@ -55,8 +55,8 @@ async function postAdmin(functionName, body = {}) {
   }
 }
 
-export function adminGetOverview() {
-  return postAdmin('adminGetOverview');
+export function adminGetOverview(options = {}) {
+  return postAdmin('adminGetOverview', options);
 }
 
 export function adminGetAuditLogs(limit = 25) {

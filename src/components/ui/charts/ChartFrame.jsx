@@ -87,6 +87,7 @@ export function ChartSeriesLine({
   strokeWidth = 2,
   animationDuration = 680,
   animationEasing = 'ease-out',
+  label = undefined,
 }) {
   return (
     <Line
@@ -96,6 +97,7 @@ export function ChartSeriesLine({
       strokeWidth={strokeWidth}
       dot={false}
       activeDot={{ r: 3, strokeWidth: 0, fill: color }}
+      label={label}
       isAnimationActive
       animationDuration={animationDuration}
       animationEasing={animationEasing}

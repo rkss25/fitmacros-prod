@@ -8,102 +8,80 @@
   color: var(--text);
 }
 
-.systemControls {
+.overviewSection,
+.jobSection {
+  min-width: 0;
+}
+
+.overviewBody {
+  display: grid;
+  gap: 14px;
+  padding: 0 18px 18px;
+}
+
+.overviewSubsection {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.subsectionTitle {
+  margin: 0;
+  color: var(--type-color-page-section-title);
+  font-size: var(--type-size-label);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-regular);
+}
+
+.miniCardGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.healthOnline {
+  --mini-stat-icon-color: var(--success);
+}
+
+.healthOffline {
+  --mini-stat-icon-color: var(--danger);
+}
+
+
+.planSimulator {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
+  min-width: 0;
 }
 
-.systemControlCard {
+.planButton {
   min-width: 0;
-  min-height: 45px;
-  display: grid;
-  align-content: center;
-  gap: 2px;
-  padding: 7px 8px;
+  min-height: 36px;
+  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
   border-radius: var(--radius-app-row, var(--radius-lg));
   background: var(--subtle-dark-background);
+  color: var(--type-color-button);
+  font-size: var(--type-size-label);
+  line-height: 1;
+  font-weight: var(--font-weight-regular);
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
 }
 
-.systemControlLabel,
-.systemControlValue {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.systemControlLabel {
-  color: var(--type-color-control-muted);
-  font-size: var(--chart-type-label-size);
-  line-height: 1.15;
-  font-weight: var(--font-weight-medium);
-}
-
-.systemControlValue {
-  color: var(--chart-type-title-color);
-  font-size: var(--chart-type-footer-value-size);
-  line-height: 1.1;
-  font-weight: var(--chart-type-value-weight);
-}
-
-.systemControlCard[data-tone='success'] .systemControlValue {
-  color: var(--success);
-}
-
-.systemControlCard[data-tone='warning'] .systemControlValue {
-  color: var(--warning);
-}
-
-.systemControlCard[data-tone='accent'] .systemControlValue {
+.planButton[data-active='true'] {
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--divider));
+  background: color-mix(in srgb, var(--accent) 12%, var(--subtle-dark-background));
   color: var(--accent);
 }
 
-.premiumToggle {
-  min-width: 0;
-  width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
-}
-
-.toggleTrack {
-  position: relative;
-  width: 38px;
-  height: 22px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--divider) 72%, var(--subtle-dark-background));
-  transition: background-color 160ms ease;
-}
-
-.toggleTrackActive {
-  background: color-mix(in srgb, var(--accent) 82%, var(--main-background));
-}
-
-.toggleThumb {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: var(--shadow-xs);
-  transition: transform 160ms ease;
-}
-
-.toggleTrackActive .toggleThumb {
-  transform: translateX(16px);
+.planButton:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 72%, transparent);
+  outline-offset: 2px;
 }
 
 .refreshButton {
-  justify-self: start;
   color: var(--type-color-button);
 }
 
@@ -118,11 +96,57 @@
 }
 
 .chartCard {
-  --shared-chart-frame-height: 178px;
+  --shared-chart-frame-height: 184px;
+  border: none !important;
+  box-shadow: none !important;
 }
 
-.jobSection {
+.chartActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-width: 0;
+}
+
+.chartActions button {
+  white-space: nowrap;
+}
+
+.chartLegend {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, auto));
+  justify-content: center;
+  gap: 5px 12px;
+  min-width: 0;
+  color: var(--type-color-page-description);
+  font-size: var(--chart-type-badge-size);
+  line-height: 1.1;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.legendDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: var(--admin-chart-series-color, var(--accent));
+}
+
+.latestValueLabel {
+  font-size: 9px;
+  font-weight: var(--font-weight-regular);
+  paint-order: stroke;
+  stroke: var(--main-background);
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
 
 .jobBody {
@@ -139,9 +163,15 @@
 }
 
 .jobActionsInBody {
-  display: flex;
-  flex-wrap: wrap;
+  width: min(50%, 360px);
+  justify-self: end;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+
+.jobActionsInBody > button {
+  width: 100%;
 }
 
 .accessCard {
@@ -205,17 +235,32 @@
   gap: 8px;
 }
 
+@media (max-width: 760px) {
+  .miniCardGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chartLegend {
+    grid-template-columns: repeat(2, minmax(0, auto));
+  }
+}
+
 @media (max-width: 640px) {
   .screen {
     padding-bottom: 24px;
+  }
+
+  .overviewBody,
+  .jobBody {
+    padding: 0 16px 16px;
   }
 
   .jobGrid {
     grid-template-columns: 1fr;
   }
 
-  .jobBody {
-    padding: 0 16px 16px;
+  .jobActionsInBody {
+    width: 100%;
   }
 
   .accessCard {
@@ -228,6 +273,7 @@
 }
 
 @media (max-width: 420px) {
+  .overviewBody,
   .jobBody {
     padding: 0 14px 14px;
   }

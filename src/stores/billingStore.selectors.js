@@ -8,58 +8,125 @@ import {
   hasFeatureAccess,
 } from '../domain/subscription';
 import { PLAN_VALUES } from '../domain/features';
+import {
+  ADMIN_PLAN_SIMULATION_MODES,
+  normalizeAdminPlanSimulationMode,
+} from '../lib/admin/adminTestingOverrides';
 import { useAuthStore } from './authStore';
 import { useBillingStore } from './billingStore';
 
-const ADMIN_OVERRIDE_SOURCE = 'admin_override';
-const ADMIN_OVERRIDE_LABEL = 'Admin premium override';
+const ADMIN_SIMULATION_SOURCE = 'admin_plan_simulation';
+const ADMIN_PREMIUM_SIMULATION_LABEL = 'Admin premium simulation';
+const ADMIN_FREE_SIMULATION_LABEL = 'Admin free simulation';
 
-function selectAdminPremiumOverrideState() {
+function selectAdminPlanSimulationMode() {
   const authState = useAuthStore.getState();
-  return Boolean(authState?.adminClaims?.admin && authState?.adminPremiumOverrideEnabled);
+  if (!authState?.adminClaims?.admin) {
+    return ADMIN_PLAN_SIMULATION_MODES.ACTUAL;
+  }
+
+  return normalizeAdminPlanSimulationMode(authState.adminPlanSimulationMode);
+}
+
+function getSimulationPlan(mode) {
+  if (mode === ADMIN_PLAN_SIMULATION_MODES.PREMIUM) {
+    return PLAN_VALUES.PREMIUM;
+  }
+
+  if (mode === ADMIN_PLAN_SIMULATION_MODES.FREE) {
+    return PLAN_VALUES.FREE;
+  }
+
+  return '';
+}
+
+function getAdminSimulationMeta(mode) {
+  if (mode === ADMIN_PLAN_SIMULATION_MODES.PREMIUM) {
+    return {
+      label: ADMIN_PREMIUM_SIMULATION_LABEL,
+      mode,
+      isAdminOverride: true,
+      isAdminPlanSimulation: true,
+    };
+  }
+
+  if (mode === ADMIN_PLAN_SIMULATION_MODES.FREE) {
+    return {
+      label: ADMIN_FREE_SIMULATION_LABEL,
+      mode,
+      isAdminOverride: false,
+      isAdminPlanSimulation: true,
+    };
+  }
+
+  return {
+    label: '',
+    mode: ADMIN_PLAN_SIMULATION_MODES.ACTUAL,
+    isAdminOverride: false,
+    isAdminPlanSimulation: false,
+  };
 }
 
 function buildEffectiveSubscription(subscription) {
-  if (!selectAdminPremiumOverrideState()) {
+  const mode = selectAdminPlanSimulationMode();
+  const simulationPlan = getSimulationPlan(mode);
+
+  if (!simulationPlan) {
     return subscription;
   }
 
   return buildClientPreviewSubscription({
     ...subscription,
-    plan: PLAN_VALUES.PREMIUM,
+    plan: simulationPlan,
+    status: simulationPlan === PLAN_VALUES.PREMIUM ? 'active' : 'free',
+    entitlements: {},
   });
 }
 
 function decoratePlanSummary(summary) {
-  if (!selectAdminPremiumOverrideState()) {
+  const mode = selectAdminPlanSimulationMode();
+  const simulationMeta = getAdminSimulationMeta(mode);
+
+  if (!simulationMeta.isAdminPlanSimulation) {
     return {
       ...summary,
+      adminPlanSimulationMode: mode,
       isAdminOverride: false,
+      isAdminPlanSimulation: false,
     };
   }
 
   return {
     ...summary,
-    label: ADMIN_OVERRIDE_LABEL,
-    source: ADMIN_OVERRIDE_SOURCE,
-    accessMode: ADMIN_OVERRIDE_SOURCE,
-    isAdminOverride: true,
+    label: simulationMeta.label,
+    source: ADMIN_SIMULATION_SOURCE,
+    accessMode: ADMIN_SIMULATION_SOURCE,
+    adminPlanSimulationMode: mode,
+    isAdminOverride: simulationMeta.isAdminOverride,
+    isAdminPlanSimulation: true,
   };
 }
 
 function decorateFeatureAccess(access) {
-  if (!selectAdminPremiumOverrideState()) {
+  const mode = selectAdminPlanSimulationMode();
+  const simulationMeta = getAdminSimulationMeta(mode);
+
+  if (!simulationMeta.isAdminPlanSimulation) {
     return {
       ...access,
+      adminPlanSimulationMode: mode,
       isAdminOverride: false,
+      isAdminPlanSimulation: false,
     };
   }
 
   return {
     ...access,
-    source: ADMIN_OVERRIDE_SOURCE,
-    accessMode: ADMIN_OVERRIDE_SOURCE,
-    isAdminOverride: true,
+    source: ADMIN_SIMULATION_SOURCE,
+    accessMode: ADMIN_SIMULATION_SOURCE,
+    adminPlanSimulationMode: mode,
+    isAdminOverride: simulationMeta.isAdminOverride,
+    isAdminPlanSimulation: true,
   };
 }
 
@@ -106,9 +173,9 @@ export function selectPremiumGateState(featureKey) {
   const access = decorateFeatureAccess(
     getFeatureAccessState(buildEffectiveSubscription(state.subscription), featureKey)
   );
-  const overrideActive = selectAdminPremiumOverrideState();
-  const ready = overrideActive ? true : Boolean(state.billingReady);
-  const loading = overrideActive ? false : Boolean(state.billingLoading);
+  const simulationActive = selectAdminPlanSimulationMode() !== ADMIN_PLAN_SIMULATION_MODES.ACTUAL;
+  const ready = simulationActive ? true : Boolean(state.billingReady);
+  const loading = simulationActive ? false : Boolean(state.billingLoading);
 
   return {
     ...access,
@@ -116,7 +183,7 @@ export function selectPremiumGateState(featureKey) {
     loading,
     pending: !ready || loading,
     locked: ready && !access.allowed,
-    error: overrideActive ? '' : state.billingError || '',
+    error: simulationActive ? '' : state.billingError || '',
   };
 }
 
@@ -158,47 +225,68 @@ export function useBillingConnectionState() {
 
 export function usePlanSummary() {
   const subscription = useBillingSubscription();
-  const adminPremiumOverrideEnabled = useAuthStore(
-    (state) => Boolean(state.adminClaims?.admin && state.adminPremiumOverrideEnabled)
+  const adminPlanSimulationMode = useAuthStore((state) =>
+    state.adminClaims?.admin
+      ? normalizeAdminPlanSimulationMode(state.adminPlanSimulationMode)
+      : ADMIN_PLAN_SIMULATION_MODES.ACTUAL
   );
 
   return useMemo(() => {
-    const effectiveSubscription = adminPremiumOverrideEnabled
-      ? buildClientPreviewSubscription({ ...subscription, plan: PLAN_VALUES.PREMIUM })
+    const effectiveSubscription = getSimulationPlan(adminPlanSimulationMode)
+      ? buildClientPreviewSubscription({
+          ...subscription,
+          plan: getSimulationPlan(adminPlanSimulationMode),
+          status: getSimulationPlan(adminPlanSimulationMode) === PLAN_VALUES.PREMIUM ? 'active' : 'free',
+          entitlements: {},
+        })
       : subscription;
 
     return decoratePlanSummary(getPlanPresentation(effectiveSubscription));
-  }, [adminPremiumOverrideEnabled, subscription]);
+  }, [adminPlanSimulationMode, subscription]);
 }
 
 export function useFeatureAccess(featureKey) {
   const subscription = useBillingSubscription();
-  const adminPremiumOverrideEnabled = useAuthStore(
-    (state) => Boolean(state.adminClaims?.admin && state.adminPremiumOverrideEnabled)
+  const adminPlanSimulationMode = useAuthStore((state) =>
+    state.adminClaims?.admin
+      ? normalizeAdminPlanSimulationMode(state.adminPlanSimulationMode)
+      : ADMIN_PLAN_SIMULATION_MODES.ACTUAL
   );
 
   return useMemo(() => {
-    const effectiveSubscription = adminPremiumOverrideEnabled
-      ? buildClientPreviewSubscription({ ...subscription, plan: PLAN_VALUES.PREMIUM })
+    const effectiveSubscription = getSimulationPlan(adminPlanSimulationMode)
+      ? buildClientPreviewSubscription({
+          ...subscription,
+          plan: getSimulationPlan(adminPlanSimulationMode),
+          status: getSimulationPlan(adminPlanSimulationMode) === PLAN_VALUES.PREMIUM ? 'active' : 'free',
+          entitlements: {},
+        })
       : subscription;
 
     return decorateFeatureAccess(getFeatureAccessState(effectiveSubscription, featureKey));
-  }, [adminPremiumOverrideEnabled, subscription, featureKey]);
+  }, [adminPlanSimulationMode, subscription, featureKey]);
 }
 
 export function useFeatureAllowed(featureKey) {
   const subscription = useBillingSubscription();
-  const adminPremiumOverrideEnabled = useAuthStore(
-    (state) => Boolean(state.adminClaims?.admin && state.adminPremiumOverrideEnabled)
+  const adminPlanSimulationMode = useAuthStore((state) =>
+    state.adminClaims?.admin
+      ? normalizeAdminPlanSimulationMode(state.adminPlanSimulationMode)
+      : ADMIN_PLAN_SIMULATION_MODES.ACTUAL
   );
 
   return useMemo(() => {
-    const effectiveSubscription = adminPremiumOverrideEnabled
-      ? buildClientPreviewSubscription({ ...subscription, plan: PLAN_VALUES.PREMIUM })
+    const effectiveSubscription = getSimulationPlan(adminPlanSimulationMode)
+      ? buildClientPreviewSubscription({
+          ...subscription,
+          plan: getSimulationPlan(adminPlanSimulationMode),
+          status: getSimulationPlan(adminPlanSimulationMode) === PLAN_VALUES.PREMIUM ? 'active' : 'free',
+          entitlements: {},
+        })
       : subscription;
 
     return hasFeatureAccess(effectiveSubscription, featureKey);
-  }, [adminPremiumOverrideEnabled, subscription, featureKey]);
+  }, [adminPlanSimulationMode, subscription, featureKey]);
 }
 
 export function usePremiumGateState(featureKey) {
@@ -206,17 +294,24 @@ export function usePremiumGateState(featureKey) {
   const ready = useBillingReady();
   const loading = useBillingLoading();
   const error = useBillingError();
-  const adminPremiumOverrideEnabled = useAuthStore(
-    (state) => Boolean(state.adminClaims?.admin && state.adminPremiumOverrideEnabled)
+  const adminPlanSimulationMode = useAuthStore((state) =>
+    state.adminClaims?.admin
+      ? normalizeAdminPlanSimulationMode(state.adminPlanSimulationMode)
+      : ADMIN_PLAN_SIMULATION_MODES.ACTUAL
   );
 
   return useMemo(() => {
-    const effectiveSubscription = adminPremiumOverrideEnabled
-      ? buildClientPreviewSubscription({ ...subscription, plan: PLAN_VALUES.PREMIUM })
+    const effectiveSubscription = getSimulationPlan(adminPlanSimulationMode)
+      ? buildClientPreviewSubscription({
+          ...subscription,
+          plan: getSimulationPlan(adminPlanSimulationMode),
+          status: getSimulationPlan(adminPlanSimulationMode) === PLAN_VALUES.PREMIUM ? 'active' : 'free',
+          entitlements: {},
+        })
       : subscription;
     const access = decorateFeatureAccess(getFeatureAccessState(effectiveSubscription, featureKey));
-    const effectiveReady = adminPremiumOverrideEnabled ? true : ready;
-    const effectiveLoading = adminPremiumOverrideEnabled ? false : loading;
+    const effectiveReady = getSimulationPlan(adminPlanSimulationMode) ? true : ready;
+    const effectiveLoading = getSimulationPlan(adminPlanSimulationMode) ? false : loading;
 
     return {
       ...access,
@@ -224,39 +319,53 @@ export function usePremiumGateState(featureKey) {
       loading: effectiveLoading,
       pending: !effectiveReady || effectiveLoading,
       locked: effectiveReady && !access.allowed,
-      error: adminPremiumOverrideEnabled ? '' : error,
+      error: getSimulationPlan(adminPlanSimulationMode) ? '' : error,
     };
-  }, [adminPremiumOverrideEnabled, error, featureKey, loading, ready, subscription]);
+  }, [adminPlanSimulationMode, error, featureKey, loading, ready, subscription]);
 }
 
 export function useUsageLimit(featureKey) {
   const subscription = useBillingSubscription();
-  const adminPremiumOverrideEnabled = useAuthStore(
-    (state) => Boolean(state.adminClaims?.admin && state.adminPremiumOverrideEnabled)
+  const adminPlanSimulationMode = useAuthStore((state) =>
+    state.adminClaims?.admin
+      ? normalizeAdminPlanSimulationMode(state.adminPlanSimulationMode)
+      : ADMIN_PLAN_SIMULATION_MODES.ACTUAL
   );
 
   return useMemo(() => {
-    const effectiveSubscription = adminPremiumOverrideEnabled
-      ? buildClientPreviewSubscription({ ...subscription, plan: PLAN_VALUES.PREMIUM })
+    const effectiveSubscription = getSimulationPlan(adminPlanSimulationMode)
+      ? buildClientPreviewSubscription({
+          ...subscription,
+          plan: getSimulationPlan(adminPlanSimulationMode),
+          status: getSimulationPlan(adminPlanSimulationMode) === PLAN_VALUES.PREMIUM ? 'active' : 'free',
+          entitlements: {},
+        })
       : subscription;
 
     return getUsageLimit(effectiveSubscription, featureKey);
-  }, [adminPremiumOverrideEnabled, subscription, featureKey]);
+  }, [adminPlanSimulationMode, subscription, featureKey]);
 }
 
 export function useUsageState(featureKey, currentUsage = 0) {
   const subscription = useBillingSubscription();
-  const adminPremiumOverrideEnabled = useAuthStore(
-    (state) => Boolean(state.adminClaims?.admin && state.adminPremiumOverrideEnabled)
+  const adminPlanSimulationMode = useAuthStore((state) =>
+    state.adminClaims?.admin
+      ? normalizeAdminPlanSimulationMode(state.adminPlanSimulationMode)
+      : ADMIN_PLAN_SIMULATION_MODES.ACTUAL
   );
 
   return useMemo(() => {
-    const effectiveSubscription = adminPremiumOverrideEnabled
-      ? buildClientPreviewSubscription({ ...subscription, plan: PLAN_VALUES.PREMIUM })
+    const effectiveSubscription = getSimulationPlan(adminPlanSimulationMode)
+      ? buildClientPreviewSubscription({
+          ...subscription,
+          plan: getSimulationPlan(adminPlanSimulationMode),
+          status: getSimulationPlan(adminPlanSimulationMode) === PLAN_VALUES.PREMIUM ? 'active' : 'free',
+          entitlements: {},
+        })
       : subscription;
 
     return getUsageAllowance(effectiveSubscription, featureKey, currentUsage);
-  }, [adminPremiumOverrideEnabled, subscription, featureKey, currentUsage]);
+  }, [adminPlanSimulationMode, subscription, featureKey, currentUsage]);
 }
 
 export function useStartBillingListenerAction() {

@@ -90,7 +90,7 @@
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 340px) {
   .fields {
     grid-template-columns: 1fr;
     gap: 10px;
