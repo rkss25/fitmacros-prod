@@ -1,3 +1,12 @@
+## ADMIN-13 — Admin chart range formatting and job action sizing
+
+- Updated the Users Trends range subtitle and x-axis date labels to use the app date display format instead of raw ISO date text.
+- Changed chart x-axis ticks to show the range boundaries instead of only the latest date, while keeping latest-point value labels on the data lines.
+- Kept the shared CustomRangeModal path in place and preserved the chart-local calendar trigger.
+- Adjusted Auto-backfill Job actions so Dry Run and Run Job occupy half of the available section width together on larger viewports.
+- Moved the Dry Run / Run Job helper directly under the buttons inside the same right-aligned action area.
+- No Firebase Functions, Firestore rules, billing entitlement writes, scheduled auto-log runner, or client backfill behavior was changed in this pass.
+
 ## ADMIN-12 — Admin chart range and action clarity cleanup
 
 - Renamed the chart title to `Users Trends` as requested.

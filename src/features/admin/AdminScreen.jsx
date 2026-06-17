@@ -29,6 +29,7 @@ import ChartFrame, { ChartSeriesLine } from '../../components/ui/charts/ChartFra
 import { buildBalancedChartTicks } from '../../components/ui/chartMetricConfig';
 import { appIcons } from '../../components/ui/appIcons';
 import { ADMIN_PLAN_SIMULATION_MODES } from '../../lib/admin/adminTestingOverrides';
+import { formatDateRangeDisplay } from '../../lib/utils/dateRange';
 import {
   useAdminClaims,
   useAdminClaimsStatus,
@@ -143,8 +144,28 @@ function formatMinutes(value) {
   return `${formatNumber(value, { maximumFractionDigits: 1 })}m`;
 }
 
+function formatIsoDateForDisplay(value) {
+  const formatted = formatDateRangeDisplay(value);
+  return formatted || String(value || '');
+}
+
+function formatRangeLabel(startDate, endDate) {
+  if (!startDate || !endDate) {
+    return 'Custom range';
+  }
+
+  if (startDate === endDate) {
+    return formatIsoDateForDisplay(startDate);
+  }
+
+  return `${formatIsoDateForDisplay(startDate)} — ${formatIsoDateForDisplay(endDate)}`;
+}
+
 function formatShortDate(date) {
-  return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(date);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return formatIsoDateForDisplay(`${year}-${month}-${day}`);
 }
 
 function parseDateInput(value) {
@@ -185,7 +206,8 @@ function buildEmptyTrendPoints(rangeKey, customRange) {
 }
 
 function getPointLabel(point, fallbackPoint, index) {
-  return String(point?.label || point?.date || point?.day || fallbackPoint?.label || `Point ${index + 1}`);
+  const label = point?.label || point?.date || point?.day || point?.dayKey || fallbackPoint?.label || `Point ${index + 1}`;
+  return /^\d{4}-\d{2}-\d{2}$/.test(String(label || '')) ? formatIsoDateForDisplay(label) : String(label || '');
 }
 
 function getTrendValue(point, fallbackValue) {
@@ -646,9 +668,11 @@ export default function AdminScreen() {
   const chartData = normalizeTrendPoints(overview, chartRange, customRange);
   const chartTicks = getChartTicks(chartData);
   const chartMax = chartTicks[chartTicks.length - 1] || 1;
-  const latestTick = chartData.length ? [chartData[chartData.length - 1].label] : [];
+  const xAxisTicks = chartData.length > 1
+    ? [chartData[0].label, chartData[chartData.length - 1].label]
+    : chartData.map((point) => point.label);
   const chartRangeLabel = chartRange === CUSTOM_CHART_RANGE && customRange.startDate && customRange.endDate
-    ? `${customRange.startDate} → ${customRange.endDate}`
+    ? formatRangeLabel(customRange.startDate, customRange.endDate)
     : 'Last 7 days';
   const jobSummary = overview?.jobs?.autoBackfill || {};
 
@@ -788,7 +812,7 @@ export default function AdminScreen() {
           tooltip={<AdminUsersTooltip />}
           height={184}
           xAxisInterval={0}
-          xAxisTicks={latestTick}
+          xAxisTicks={xAxisTicks}
           xAxisMinTickGap={0}
           xAxisTickMargin={6}
         >
@@ -825,10 +849,12 @@ export default function AdminScreen() {
             <SummaryFieldCard key={stat.key} label={stat.label} value={stat.value} />
           ))}
         </div>
-        <p className={styles.jobHelper}>Dry Run previews missing entries. Run Job creates them.</p>
-        <div className={styles.jobActionsInBody}>
-          <Button type="button" variant="secondary" size="compact" disabled>Dry Run</Button>
-          <Button type="button" variant="primary" size="compact" disabled>Run Job</Button>
+        <div className={styles.jobActionGroup}>
+          <div className={styles.jobActionsInBody}>
+            <Button type="button" variant="secondary" size="compact" disabled>Dry Run</Button>
+            <Button type="button" variant="primary" size="compact" disabled>Run Job</Button>
+          </div>
+          <p className={styles.jobHelper}>Dry Run previews missing entries. Run Job creates them.</p>
         </div>
       </LogSectionCard>
     </main>
