@@ -1,150 +1,131 @@
 .screen {
-  width: min(100%, 880px);
+  width: min(100%, 940px);
   margin: 0 auto;
-  padding: 10px 12px 24px;
-  color: var(--text);
+  padding: 12px 14px 28px;
   display: grid;
   gap: 10px;
-}
-
-.heroCard,
-.accessCard {
-  border: 1px solid color-mix(in srgb, var(--divider) 72%, transparent);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--main-background) 96%, transparent);
-  box-shadow: none;
+  color: var(--text);
 }
 
 .heroCard {
   display: grid;
   gap: 10px;
-  padding: 10px;
+  padding: 12px;
+  border: none;
+  border-radius: var(--radius-app-card);
+  background: color-mix(in srgb, var(--main-background) 94%, transparent);
+  box-shadow: var(--shadow-card-soft);
 }
 
-.profileStrip {
-  display: flex;
+.heroTopGrid {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.75fr) minmax(160px, 1.25fr) minmax(150px, 0.85fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 0 8px;
-  border-bottom: 1px solid color-mix(in srgb, var(--divider) 54%, transparent);
+  gap: 9px;
 }
 
-.profileIdentity {
+.heroMetaBlock,
+.premiumToggle {
   min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  gap: 2px;
+  padding: 6px 0;
 }
 
-.profileAvatar,
-.accessIcon {
-  width: 28px;
-  height: 28px;
-  border-radius: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  color: var(--accent);
-  flex-shrink: 0;
-}
-
-.profileEmail,
-.profileRole {
-  margin: 0;
+.heroMetaLabel,
+.heroMetaValue {
+  display: block;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.profileEmail {
+.heroMetaLabel {
+  color: var(--type-color-control-muted);
+  font-size: var(--type-size-caption);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.18;
+}
+
+.heroMetaValue {
   color: var(--type-color-page-title);
   font-size: var(--type-size-label);
-  font-weight: var(--font-weight-semibold);
-  line-height: 1.25;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.2;
 }
 
-.profileRole {
-  color: var(--type-color-page-description);
-  font-size: var(--type-size-caption);
-  line-height: 1.25;
-}
-
-.compactToggle {
-  min-width: 180px;
-  display: grid;
+.premiumToggle {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
-  padding: 6px 8px;
-  border: 1px solid color-mix(in srgb, var(--divider) 64%, transparent);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--subtle-dark-background) 42%, transparent);
-  text-align: left;
+  width: 100%;
+  border: 0;
+  background: transparent;
   cursor: pointer;
+  text-align: left;
 }
 
-.compactToggleTitle,
-.compactToggleMeta {
-  display: block;
-}
-
-.compactToggleTitle {
-  color: var(--type-color-page-title);
-  font-size: var(--type-size-meta);
-  font-weight: var(--font-weight-semibold);
-  line-height: 1.15;
-}
-
-.compactToggleMeta {
-  margin-top: 1px;
-  color: var(--type-color-page-description);
-  font-size: var(--type-size-caption);
-  line-height: 1.15;
-}
-
-.compactToggleTrack {
+.toggleTrack {
   position: relative;
-  width: 36px;
-  height: 20px;
+  width: 38px;
+  height: 22px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--divider) 76%, var(--subtle-dark-background));
-  transition: background-color 180ms ease;
+  background: color-mix(in srgb, var(--divider) 72%, var(--subtle-dark-background));
+  transition: background-color 160ms ease;
 }
 
-.compactToggleTrackActive {
-  background: color-mix(in srgb, var(--accent) 78%, var(--main-background));
+.toggleTrackActive {
+  background: color-mix(in srgb, var(--accent) 82%, var(--main-background));
 }
 
-.compactToggleThumb {
+.toggleThumb {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 999px;
   background: #fff;
   box-shadow: var(--shadow-xs);
-  transition: transform 180ms ease;
+  transition: transform 160ms ease;
 }
 
-.compactToggleTrackActive .compactToggleThumb {
+.toggleTrackActive .toggleThumb {
   transform: translateX(16px);
 }
 
-.heroHeader {
+.refreshSlot {
   display: flex;
-  align-items: start;
+  justify-content: flex-end;
+}
+
+.refreshButton {
+  color: var(--type-color-button);
+}
+
+.refreshButtonLoading svg {
+  animation: adminRefreshSpin 700ms linear infinite;
+}
+
+@keyframes adminRefreshSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.heroTitleRow {
+  display: flex;
+  align-items: end;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .eyebrow {
   margin: 0 0 3px;
   color: var(--type-color-page-section-eyebrow);
   font-size: var(--type-size-caption);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   letter-spacing: 0.1em;
   line-height: 1.1;
   text-transform: uppercase;
@@ -154,65 +135,57 @@
 .accessCopy h1 {
   margin: 0;
   color: var(--type-color-page-title);
-  font-size: clamp(20px, 2vw, 24px);
-  font-weight: var(--type-weight-app-screen-title);
-  letter-spacing: -0.025em;
-  line-height: 1.05;
+  font-size: clamp(18px, 2vw, 22px);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
 }
 
-.description,
-.accessCopy p {
-  max-width: 48ch;
-  margin: 4px 0 0;
-  color: var(--type-color-page-description);
-  font-size: var(--type-size-label);
-  line-height: 1.4;
-}
-
-.metricSelector {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.metricSelectorButton {
-  min-height: 26px;
-  padding: 0 9px;
-  border: 1px solid color-mix(in srgb, var(--divider) 64%, transparent);
+.rangePill,
+.chartHeader span {
+  flex-shrink: 0;
+  padding: 3px 7px;
   border-radius: 999px;
-  background: transparent;
-  color: var(--type-color-button);
+  background: color-mix(in srgb, var(--subtle-dark-background) 78%, transparent);
+  color: var(--type-color-page-description);
   font-size: var(--type-size-caption);
   font-weight: var(--font-weight-medium);
-  cursor: pointer;
+  line-height: 1.25;
 }
 
-.metricSelectorButtonActive {
-  border-color: color-mix(in srgb, var(--accent) 38%, var(--divider));
-  background: color-mix(in srgb, var(--accent) 7%, transparent);
-  color: var(--accent);
+.heroStatGrid,
+.additionalGrid,
+.jobGrid {
+  display: grid;
+  gap: 8px;
 }
 
-.chartPanel {
-  background: color-mix(in srgb, var(--subtle-dark-background) 38%, transparent);
-  border-radius: var(--radius-md);
-  padding: 9px;
+.heroStatGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.additionalGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.chartBlock {
   display: grid;
   gap: 7px;
+  padding: 6px 0 2px;
 }
 
 .chartHeader {
   display: flex;
+  align-items: start;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
 }
 
 .chartHeader h2 {
   margin: 0;
   color: var(--type-color-page-title);
   font-size: var(--type-size-label);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   line-height: 1.2;
 }
 
@@ -223,50 +196,48 @@
   line-height: 1.35;
 }
 
-.chartStatus {
-  flex-shrink: 0;
-  padding: 3px 7px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--divider) 62%, transparent);
-  color: var(--type-color-page-description);
-  font-size: var(--type-size-caption);
-  font-weight: var(--font-weight-semibold);
-}
-
-.chartFrameWrap {
-  position: relative;
+.chartWrap {
+  height: 220px;
   min-height: 220px;
 }
 
-.chartOverlay {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
+.tooltip {
+  min-width: 150px;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--main-background) 96%, transparent);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
 }
 
-.chartOverlay span {
-  padding: 5px 8px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--divider) 62%, transparent);
-  background: color-mix(in srgb, var(--main-background) 78%, transparent);
+.tooltipLabel {
+  margin-bottom: 5px;
   color: var(--type-color-page-description);
   font-size: var(--type-size-caption);
   font-weight: var(--font-weight-medium);
 }
 
-.heroMetricGrid,
-.fieldGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+.tooltipRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--type-size-caption);
+  line-height: 1.45;
+}
+
+.tooltipRow span {
+  color: var(--type-color-page-description);
+}
+
+.tooltipRow strong {
+  color: var(--type-color-page-title);
+  font-weight: var(--font-weight-medium);
 }
 
 .heroFooterNote {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 12px;
+  gap: 5px 12px;
   color: var(--type-color-page-description);
   font-size: var(--type-size-caption);
   line-height: 1.35;
@@ -282,7 +253,7 @@
 
 .sectionBody {
   display: grid;
-  gap: 10px;
+  gap: 9px;
 }
 
 .jobActions {
@@ -290,21 +261,8 @@
   gap: 6px;
 }
 
-.jobNote {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 8px;
-  align-items: start;
-  padding: 9px 10px;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--main-background) 80%, transparent);
-  color: var(--type-color-page-description);
-}
-
-.jobNote p {
-  margin: 0;
-  font-size: var(--type-size-label);
-  line-height: 1.45;
+.jobGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .accessCard {
@@ -315,10 +273,31 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: 12px;
   align-items: start;
+  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
+  border-radius: var(--radius-app-card);
+  background: color-mix(in srgb, var(--main-background) 94%, transparent);
 }
 
 .accessDenied {
   border-color: color-mix(in srgb, var(--danger) 28%, var(--divider));
+}
+
+.accessIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.accessCopy p {
+  margin: 4px 0 0;
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-label);
+  line-height: 1.45;
 }
 
 .accessActions {
@@ -329,31 +308,35 @@
 }
 
 @media (max-width: 820px) {
-  .heroMetricGrid,
-  .fieldGrid {
+  .heroTopGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .heroStatGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
   .screen {
-    padding: 8px 10px 24px;
+    padding: 10px 10px 24px;
   }
 
-  .profileStrip,
-  .heroHeader,
+  .heroTopGrid,
+  .heroStatGrid,
+  .additionalGrid,
+  .jobGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .heroTitleRow,
   .chartHeader {
     align-items: stretch;
     flex-direction: column;
   }
 
-  .compactToggle {
-    width: 100%;
-  }
-
-  .heroMetricGrid,
-  .fieldGrid {
-    grid-template-columns: 1fr;
+  .refreshSlot {
+    justify-content: flex-start;
   }
 
   .accessCard {

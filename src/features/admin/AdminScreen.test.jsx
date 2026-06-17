@@ -149,11 +149,11 @@ describe('AdminScreen', () => {
 
     render(React.createElement(AdminScreen));
 
-    expect(screen.getByRole('heading', { name: 'Admin' })).toBeInTheDocument();
-    expect(screen.getByText('Trends')).toBeInTheDocument();
-    expect(screen.getByText('Jobs')).toBeInTheDocument();
-    expect(screen.getByText('Total users')).toBeInTheDocument();
-    expect(screen.getByText('Premium access')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Trends, premium access, and auto-log jobs' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Trend' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Auto-backfill Job' })).toBeInTheDocument();
+    expect(screen.getByText('Total Users')).toBeInTheDocument();
+    expect(screen.getAllByText('Premium access').length).toBeGreaterThan(0);
     expect(screen.getByText('owner@example.com')).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getAllByText('Auto-log reconciliation dry-run.').length).toBeGreaterThan(0);
@@ -170,7 +170,7 @@ describe('AdminScreen', () => {
     });
 
     render(React.createElement(AdminScreen));
-    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh admin data' }));
 
     await waitFor(() => {
       expect(refreshAdminClaims).toHaveBeenCalledWith({ forceRefresh: true });
@@ -189,7 +189,7 @@ describe('AdminScreen', () => {
 
     render(React.createElement(AdminScreen));
     await waitFor(() => {
-      expect(screen.getByText('Jobs')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Auto-backfill Job' })).toBeInTheDocument();
     });
 
     fireEvent.click(screen.getByRole('switch', { name: /premium access/i }));

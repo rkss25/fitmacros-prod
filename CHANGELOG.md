@@ -1,3 +1,12 @@
+## ADMIN-05 — Admin option-A hero layout alignment
+
+- Reworked Admin around the approved option-A UI shell: shared History quick filter first, compact borderless hero, shared MiniStatCard KPI rows, and one Auto-backfill Job section.
+- Added the History custom range modal so the custom/date control opens real date fields instead of acting like a dead icon.
+- Replaced the single-line placeholder chart with a Recharts composed chart prepared for new/free/premium user lines and average time spent bars, while keeping values at zero until backend metrics are connected.
+- Moved admin email/role, system health, premium access toggle, and refresh-ccw icon into the hero top row; the refresh icon covers both hero metrics and the jobs section.
+- Simplified the job area to the single Auto-backfill job with a two-column MiniStatCard layout and numeric zero defaults instead of dash placeholders.
+- No Firebase Functions or Firestore rules were changed; real metrics/backfill execution remain a separate backend phase.
+
 ## ADMIN-05 — Admin authenticated-shell alignment and compact hero correction
 
 - Changed `/admin` to render through the normal authenticated `AppShell` path with the same top/bottom app chrome as other authenticated pages instead of bypassing the app shell.
