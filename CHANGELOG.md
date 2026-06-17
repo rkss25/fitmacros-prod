@@ -5367,16 +5367,18 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Magic-link send rate limiting, retry feedback, tests, docs, and changelog only.
 - No Firebase Auth link completion, email template design, Google/Facebook behavior, Landing UI, onboarding, billing, simulator/engine, ads, analytics, Firebase rules, or authenticated feature screens were modified.
 
-## PUBLIC-44 — Public chrome route manifest alignment
+## PUBLIC-45 — About, Features, and Pricing baseline revamp
 **Date:** 2026-06-17
-**Type:** public routing cleanup
+**Type:** public marketing page refinement
 
 ### Changed
-- Added a `PUBLIC_ROUTE_PATHS` helper derived directly from the SEO route manifest.
-- Replaced the duplicated hardcoded public path set in `PublicChrome` with the manifest-derived public route path helper.
-- Preserved the existing dynamic `/articles/:slug` internal navigation allowance.
-- Added a focused route-manifest test to protect the helper from drifting away from the manifest.
+- Reworked About around the approved Landing/Sign In baseline: shorter copy, shared public section structure, shared public cards, and corrected page-view analytics.
+- Reworked Features to use the shared public card/grid structure instead of older long row-specific layout, while keeping feature claims sourced from the existing growth content runtime.
+- Reworked Pricing copy for clearer Free/Premium positioning and added plan-level CTAs that route to the existing sign-in entry without changing billing logic.
+- Added shared public marketing layout classes for split sections, copy stacks, card grids, tags, and inline links.
+- Removed the old About/Features-specific global CSS blocks after replacing them with shared public marketing classes.
+- Added focused render tests for About, Features, and Pricing baseline behavior.
 
 ### Scope
-- Public chrome internal-link detection, route manifest helper export, focused tests, docs, and changelog only.
-- No public nav labels/order, route rendering, Landing visuals, Sign In auth behavior, About/Features/Pricing content, authenticated screens, billing, Firebase, simulator/engine, ads, analytics, or food logging behavior was modified.
+- Public About, Features, Pricing UI/copy structure, shared public marketing CSS, analytics event correction for About/Features, tests, docs, and changelog only.
+- No Landing visuals, Sign In auth behavior, auth providers, account linking, Paddle/billing checkout logic, authenticated screens, Firebase rules, simulator/engine, ads, or food logging behavior was modified.

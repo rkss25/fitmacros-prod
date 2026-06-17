@@ -184,3 +184,27 @@ What did not change:
 - no public navigation labels, order, footer columns, mobile menu structure, or header behavior was changed
 - no route rendering behavior was changed
 - no Landing visual styling, Sign In auth behavior, About/Features/Pricing content, authenticated screens, billing, Firebase, simulator/engine, ads, analytics, or food logging behavior was changed
+
+## About, Features, and Pricing baseline revamp follow-up
+
+After Landing and Sign In were confirmed as the completed public baseline screens, the next public pages were aligned to that baseline without restarting the public design system.
+
+Completed cleanup:
+
+- About was simplified into concise sections using shared public page sections, shared public cards, and shared copy/grid classes
+- Features was moved away from older long row-specific layout toward the shared public card/grid pattern
+- Pricing received clearer Free/Premium positioning and plan-level CTAs that route into the existing sign-in entry point
+- About and Features analytics now track page/view events instead of firing `public_cta_clicked` on mount
+- old About/Features-only global CSS blocks were removed after those pages moved to shared public marketing classes
+- focused render tests were added for About, Features, and Pricing baseline behavior
+
+Architecture notes:
+
+- Landing and Sign In remain the baseline for future public page work
+- About, Features, and Pricing now reuse the shared public layout/style direction instead of defining their own older visual language
+- Pricing remains UI-only in this pass; billing/Paddle checkout logic was intentionally not changed
+- Plan CTAs currently enter the existing sign-in/onboarding path rather than introducing a new checkout path
+
+What did not change:
+
+- no Landing visual treatment, Sign In auth behavior, auth provider wiring, account linking, Paddle/billing configuration, authenticated screens, Firebase rules, simulator/engine, ads, or food logging behavior was changed

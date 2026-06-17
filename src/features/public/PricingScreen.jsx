@@ -3,6 +3,7 @@ import { appIcons } from '../../components/ui/appIcons';
 import { trackEvent } from '../../lib/observability/analytics';
 import { analyticsEvents } from '../../lib/observability/eventCatalog';
 import { getGrowthPageContent } from './publicContentRuntime';
+import Button from '../../components/ui/Button';
 import PublicPageHeader from './components/layout/PublicPageHeader';
 import PublicSection from './components/layout/PublicSection';
 import PublicSectionIntro from './components/layout/PublicSectionIntro';
@@ -24,8 +25,8 @@ export default function PricingScreen({ onNavigateToLogin = null, onNavigateToFe
 
       <PublicSection divider>
         <div className="fm-pricing-grid">
-          <PricingPlanCard plan={content.freePlan} kind="free" />
-          <PricingPlanCard plan={content.premiumPlan} kind="premium" />
+          <PricingPlanCard plan={content.freePlan} kind="free" onSelect={() => navigatePublicPath('/login', onNavigateToLogin)} />
+          <PricingPlanCard plan={content.premiumPlan} kind="premium" onSelect={() => navigatePublicPath('/login', onNavigateToLogin)} />
         </div>
       </PublicSection>
 
@@ -45,16 +46,16 @@ export default function PricingScreen({ onNavigateToLogin = null, onNavigateToFe
       <PublicCtaBand
         title="Start with the real free product"
         description="Use the core tracker for free, then upgrade only when deeper ranges, automation, and planning tools are worth it for you."
-        primaryLabel="Start tracking free"
+        primaryLabel="Start Free"
         onPrimary={() => navigatePublicPath('/login', onNavigateToLogin)}
-        secondaryLabel="See features"
+        secondaryLabel="See Features"
         onSecondary={() => navigatePublicPath('/features', onNavigateToFeatures)}
       />
     </div>
   );
 }
 
-function PricingPlanCard({ plan, kind }) {
+function PricingPlanCard({ plan, kind, onSelect }) {
   const isPremium = kind === 'premium';
   const PlanIcon = isPremium ? appIcons.premium.crown : appIcons.premium.free;
   const features = normalizeFeatures(plan);
@@ -93,6 +94,11 @@ function PricingPlanCard({ plan, kind }) {
           </li>
         ))}
       </ul>
+      <div className="fm-pricing-plan__actions">
+        <Button variant={isPremium ? 'publicPrimary' : 'publicSecondary'} onClick={onSelect} fullWidth>
+          {plan.cta}
+        </Button>
+      </div>
       <p className="fm-pricing-note">{plan.note}</p>
     </article>
   );

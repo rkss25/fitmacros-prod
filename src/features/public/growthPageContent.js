@@ -129,16 +129,16 @@ export const growthPageContent = {
   },
   features: {
     // Page header
-    headline: 'Everything you need to track macros seriously. Nothing you don\'t.',
-    subhead: 'fitmacros is built around one idea: the best tracking tool is the one you actually use every day. That means fast logging, smart reuse, and insights that tell you something real — not a bloated feature list designed to justify a subscription.',
+    headline: 'Macro tracking built around the daily workflow.',
+    subhead: 'Log faster, reuse repeat meals, review your patterns, and keep calories, protein, carbs, and fat clear without turning tracking into clutter.',
 
     // Feature deep-dives with numbers and specifics
     deepDives: [
       {
         num: '01',
         eyebrow: 'Daily tracking',
-        title: 'A macro dashboard that tells you exactly where you stand',
-        body: 'Open the app, see your calories, protein, carbs, and fat for the day — remaining, consumed, and percentage hit. No hunting through tabs. No scrolling past content you don\'t need. The dashboard is built around your targets, not around features trying to justify themselves.',
+        title: 'A dashboard that shows where you stand',
+        body: 'See calories, protein, carbs, and fat for the day without hunting through tabs or noisy screens. The daily view is built around targets and remaining macros.',
         bullets: [
           'Calories and all three macros visible at a glance',
           'Per-meal breakdown so you can see where your day went',
@@ -150,8 +150,8 @@ export const growthPageContent = {
       {
         num: '02',
         eyebrow: 'Templates and reuse',
-        title: 'The more you use it, the faster logging gets',
-        body: 'Meal templates let you save any food combination — your usual breakfast, your prep meals, your go-to lunch — and log the whole thing in one tap. The free plan includes templates up to the free limit. Premium removes those limits entirely.',
+        title: 'Repeat meals get faster over time',
+        body: 'Save the meals and combinations you eat often, then log them quickly instead of rebuilding the same entry every day.',
         bullets: [
           'Save any meal or food combination as a reusable template',
           'Log a full prep meal in a single tap',
@@ -163,8 +163,8 @@ export const growthPageContent = {
       {
         num: '03',
         eyebrow: 'History and adherence',
-        title: 'See your real pattern, not just yesterday\'s numbers',
-        body: 'History in fitmacros is not an archive. It\'s a signal. You can see exactly how consistent you\'ve been across days, weeks, and months — which days you hit targets, which you drifted, and what patterns show up in your eating over time.',
+        title: 'Review the pattern behind the day',
+        body: 'History shows how your calories and macros behave across time, so you can see consistency, drift, and repeat habits instead of judging one day alone.',
         bullets: [
           'Day-by-day history with macro and calorie breakdown',
           'Consistency scoring across any range of dates',
@@ -176,8 +176,8 @@ export const growthPageContent = {
       {
         num: '04',
         eyebrow: 'Insights',
-        title: 'Patterns you wouldn\'t notice by looking at a single day',
-        body: 'fitmacros surfaces recurring tendencies across your data — days where you consistently under-eat protein, weeks where carbs spike, patterns in how your weekend eating differs from weekdays. These aren\'t automated coaching scripts. They\'re observations drawn from your actual numbers.',
+        title: 'Insights that surface repeated behavior',
+        body: 'Insights are designed to highlight useful recurring signals in your own data, not fill the page with generic coaching text.',
         bullets: [
           'Recurring pattern detection across macro categories',
           'Adherence trend analysis over time',
@@ -189,8 +189,8 @@ export const growthPageContent = {
       {
         num: '05',
         eyebrow: 'Projection simulator',
-        title: 'Model your plan before committing three weeks to it',
-        body: 'The projection simulator is a Premium tool that lets you pressure-test your current targets. Enter a calorie and macro setup, set a timeframe, and see where the plan realistically takes you — accounting for real-world adherence patterns, not just theoretical math.',
+        title: 'Pressure-test a plan before you commit',
+        body: 'Premium projection tools help you compare calorie and macro setups before spending weeks on a plan that may not fit your goal.',
         bullets: [
           'Scenario modelling for cuts, bulks, and maintenance phases',
           'Tradeoff analysis between different calorie and protein setups',
@@ -222,22 +222,22 @@ export const growthPageContent = {
 
     // Legacy fields kept for any existing consumers
     eyebrow: 'Features',
-    title: 'Everything you need to track macros seriously. Nothing you don\'t.',
+    title: 'Macro tracking built around the daily workflow.',
     description: 'fitmacros concentrates on the daily macro workflow that matters: logging, targets, repeat meals, history, and useful interpretation.',
     sections: [],
   },
 
   pricing: {
     // Page header
-    headline: 'Honest pricing. Free that actually works.',
-    subhead: 'Track the core workflow for free, or start Premium with a 14-day free trial when you want deeper history, stronger insights, planning tools, automation, and an ad-free app.',
+    headline: 'Start free. Upgrade when depth matters.',
+    subhead: 'Use the core macro tracker for free. Premium adds longer ranges, automation, planning tools, richer insights, and an ad-free experience.',
 
     // Plan details
     freePlan: {
       badge: 'Free',
       price: '$0',
       cadence: 'No credit card · No expiry',
-      headline: 'Core tracking, free forever.',
+      headline: 'Core tracking, free.',
       body: 'A real macro-tracking workflow for daily logging, targets, saved meals, and everyday progress checks.',
       features: [
         { text: 'Daily macro dashboard — calories, protein, carbs, fat', included: true },
@@ -261,8 +261,8 @@ export const growthPageContent = {
       cadence: 'Monthly or annual · 14-day free trial',
       monthlyLabel: 'Flexible',
       annualLabel: 'Recommended',
-      headline: 'More depth when you want it.',
-      body: 'Premium adds the higher-leverage tools for serious tracking: full ranges, advanced insights, projection planning, PDF reports, auto-log, unlimited templates, and an ad-free app.',
+      headline: 'More depth when you need it.',
+      body: 'Premium adds the higher-leverage tools for deeper review and repeat routines: full ranges, advanced insights, projections, PDF reports, auto-log, unlimited templates, and no ads.',
       features: [
         { text: 'Everything in Free', included: true },
         { text: 'Full history and insights ranges for deeper progress review', included: true },
@@ -301,7 +301,7 @@ export const growthPageContent = {
 
     // Legacy fields
     eyebrow: 'Pricing',
-    title: 'Honest pricing. Free that actually works.',
+    title: 'pricing that starts free.',
     description: 'Track your macros properly at no cost. Premium adds a 14-day free trial, full ranges, automation, planning tools, PDF reports, and an ad-free app.',
     sections: [],
   },
