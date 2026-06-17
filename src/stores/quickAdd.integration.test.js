@@ -14,12 +14,10 @@ vi.mock('../lib/firebase/dailyLogRepo', () => ({
   deleteDayEntry: vi.fn(),
   listDailySummaries: vi.fn(),
   listDailySummariesPage: vi.fn(),
-  reconcileAutoLogEntries: vi.fn(),
   upsertDayAdjustment: vi.fn(),
 }));
 
 vi.mock('../lib/firebase/profileRepo', () => ({
-  saveUserAutoLogState: vi.fn(),
   getUserProfile: vi.fn(),
   saveUserProfile: vi.fn(),
   setUserOnboardingCompleted: vi.fn(),

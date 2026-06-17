@@ -306,32 +306,6 @@ export function createDailyLogReadActions({ set, get, deps }) {
     ]);
   },
 
-  reconcileAutoLogs: async (uid, options = {}) => {
-    if (!uid) return { createdEntries: [], skipped: true };
-
-    const todayKey = String(options.todayKey || getTodayKey()).trim() || getTodayKey();
-
-    safeSetStoreState(
-      set,
-      {
-        autoLogReconciling: false,
-        autoLogError: '',
-        lastAutoLogReconciledDayKey: todayKey,
-        autoLogMaintenanceQueued: false,
-      },
-      {
-        storeName: 'dailyLogStore',
-        actionName: 'reconcile_auto_logs_server_managed',
-      }
-    );
-
-    return {
-      createdEntries: [],
-      skipped: true,
-      serverManaged: true,
-    };
-  },
-
   loadHistoryDays: async (uid, limit, options = {}) => {
     if (!uid) return [];
 

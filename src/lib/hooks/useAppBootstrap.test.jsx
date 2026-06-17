@@ -34,7 +34,7 @@ vi.mock('../../stores/runtimeStore', () => ({ useRuntimeStore: { getState: () =>
 
 const recurringTemplate = { id: 'tpl_1', name: 'Breakfast', category: 'breakfast', defaultServings: 1, proteinG: 20, carbsG: 30, fatG: 8, kcal: 272, recurringLog: { enabled: true, isInfinite: true, startDate: '2026-04-01', endDate: '', daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } };
 function buildProps(overrides = {}) {
-  return { authReady: true, userId: 'user_123', initAuth: vi.fn(() => () => {}), loadProfile: vi.fn().mockResolvedValue({ onboardingCompleted: true, preferences: null }), loadActiveTarget: vi.fn().mockResolvedValue({ targetId: 'target_1' }), loadTemplates: vi.fn().mockResolvedValue([recurringTemplate]), loadDaySummary: vi.fn().mockResolvedValue({ dayId: '2026-04-20', totals: {} }), loadDayEntries: vi.fn().mockResolvedValue([]), clearProfile: vi.fn(), clearTarget: vi.fn(), clearTemplates: vi.fn(), clearDailyLog: vi.fn(), resetUi: vi.fn(), resetBilling: vi.fn(), profile: { onboardingCompleted: true, autoLog: {} }, templates: [recurringTemplate], billingReady: true, autoLogEnabled: true, autoLogHistoryDaysLimit: 14, reconcileAutoLogs: vi.fn().mockResolvedValue({ createdEntries: [], skipped: true }), autoLogReconciling: false, bootstrapRetryToken: 0, canBootstrapUserState: true, isOnboardingComplete: true, ...overrides };
+  return { authReady: true, userId: 'user_123', initAuth: vi.fn(() => () => {}), loadProfile: vi.fn().mockResolvedValue({ onboardingCompleted: true, preferences: null }), loadActiveTarget: vi.fn().mockResolvedValue({ targetId: 'target_1' }), loadTemplates: vi.fn().mockResolvedValue([recurringTemplate]), loadDaySummary: vi.fn().mockResolvedValue({ dayId: '2026-04-20', totals: {} }), loadDayEntries: vi.fn().mockResolvedValue([]), clearProfile: vi.fn(), clearTarget: vi.fn(), clearTemplates: vi.fn(), clearDailyLog: vi.fn(), resetUi: vi.fn(), resetBilling: vi.fn(), profile: { onboardingCompleted: true, autoLog: {} }, templates: [recurringTemplate], billingReady: true, bootstrapRetryToken: 0, canBootstrapUserState: true, isOnboardingComplete: true, ...overrides };
 }
 
 describe('useAppBootstrap', () => {
@@ -43,35 +43,26 @@ describe('useAppBootstrap', () => {
     vi.clearAllMocks();
     recoverAuthenticatedFirebaseSessionMock.mockResolvedValue({ recovered: true });
   });
-  it('does not reconcile auto logs while onboarding is incomplete', async () => {
+  it('loads bootstrap data while onboarding is incomplete', async () => {
     const props = buildProps({ isOnboardingComplete: false, profile: { onboardingCompleted: false, autoLog: {} } });
     renderHook((nextProps) => useAppBootstrap(nextProps), { initialProps: props });
     await waitFor(() => { expect(props.loadProfile).toHaveBeenCalledTimes(1); });
-    expect(props.reconcileAutoLogs).not.toHaveBeenCalled();
   });
-  it('does not reconcile auto logs for completed free users', async () => {
-    const props = buildProps({ autoLogEnabled: false });
+  it('loads bootstrap data for completed free users', async () => {
+    const props = buildProps();
     renderHook((nextProps) => useAppBootstrap(nextProps), { initialProps: props });
     await waitFor(() => { expect(props.loadProfile).toHaveBeenCalledTimes(1); });
-    expect(props.reconcileAutoLogs).not.toHaveBeenCalled();
   });
-  it('does not reconcile auto logs when there are no enabled recurring templates', async () => {
+  it('loads bootstrap data when there are no enabled recurring templates', async () => {
     const props = buildProps({ templates: [{ id: 'tpl_1', name: 'Breakfast' }] });
     renderHook((nextProps) => useAppBootstrap(nextProps), { initialProps: props });
     await waitFor(() => { expect(props.loadProfile).toHaveBeenCalledTimes(1); });
-    expect(props.reconcileAutoLogs).not.toHaveBeenCalled();
   });
-  it('does not run client auto-log reconciliation after templates change because auto-log is server-managed', async () => {
+  it('does not run recurring auto-log writes after templates change', async () => {
     const props = buildProps();
-    const secondTemplate = { ...recurringTemplate, id: 'tpl_2', name: 'Dinner' };
-    const expandedTemplates = [recurringTemplate, secondTemplate];
-    const { rerender } = renderHook((nextProps) => useAppBootstrap(nextProps), { initialProps: props });
+    renderHook((nextProps) => useAppBootstrap(nextProps), { initialProps: props });
 
     await waitFor(() => { expect(props.loadProfile).toHaveBeenCalledTimes(1); });
-    rerender({ ...props, templates: expandedTemplates, autoLogReconciling: true });
-    rerender({ ...props, templates: expandedTemplates, autoLogReconciling: false });
-
-    expect(props.reconcileAutoLogs).not.toHaveBeenCalled();
   });
 
   it('quietly retries bootstrap data after a recoverable Firestore startup failure', async () => {

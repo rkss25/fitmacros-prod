@@ -31,12 +31,6 @@ vi.mock('../lib/firebase/profileRepo', () => ({
   getUserProfile: getUserProfileMock,
   saveUserProfile: vi.fn(),
   setUserOnboardingCompleted: vi.fn(),
-  saveUserAutoLogState: vi.fn(() => Promise.resolve({
-    lastAutoLogCheckDayKey: '',
-    lastEntitlementSyncDayKey: '2026-03-28',
-    lastPremiumState: 'free',
-    lastTemplateStateSignature: '',
-  })),
 }));
 
 vi.mock('../lib/firebase/billingRepo', () => ({
@@ -69,7 +63,6 @@ vi.mock('../lib/firebase/dailyLogRepo', () => ({
     nextCursor: null,
     pageSize: 14,
   })),
-  reconcileAutoLogEntries: vi.fn(() => Promise.resolve({ createdEntries: [] })),
   upsertDayAdjustment: vi.fn(),
 }));
 

@@ -9,7 +9,6 @@ import {
   buildUserBootstrapDocument,
   buildUserOnboardingPatch,
   buildUserProfilePatch,
-  buildUserAutoLogPatch,
   buildUserPreferencesPatch,
   buildCanonicalUserDocument,
   CLIENT_MUTATION_SCOPES,
@@ -121,52 +120,6 @@ function buildLocallyMergedUserDocument(uid, existingProfile, patch) {
   return normalizeUserDocumentForRead(uid, mergedDocument);
 }
 
-function getAutoLogCacheKey(uid) {
-  return `fitmacros.autoLogState.${String(uid || '').trim()}`;
-}
-
-function readCachedAutoLogState(uid) {
-  if (!uid || typeof window === 'undefined') {
-    return null;
-  }
-
-  try {
-    const raw = window.localStorage?.getItem(getAutoLogCacheKey(uid));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeCachedAutoLogState(uid, autoLog) {
-  if (!uid || typeof window === 'undefined') {
-    return;
-  }
-
-  try {
-    window.localStorage?.setItem(getAutoLogCacheKey(uid), JSON.stringify(autoLog || {}));
-  } catch {
-    // Passive auto-log maintenance state must never block app actions.
-  }
-}
-
-function mergeCachedAutoLogState(uid, profile) {
-  if (!profile) return profile;
-
-  const cachedAutoLog = readCachedAutoLogState(uid);
-  if (!cachedAutoLog) return profile;
-
-  return {
-    ...profile,
-    autoLog: {
-      ...(profile.autoLog || {}),
-      ...cachedAutoLog,
-    },
-  };
-}
-
 export async function getUserProfile(uid) {
   const result = await readWithFirebaseSession({
     operationName: 'get_user_profile',
@@ -193,7 +146,7 @@ export async function getUserProfile(uid) {
         return null;
       }
 
-      return mergeCachedAutoLogState(uid, normalizeUserDocumentForRead(snap.id, snap.data()));
+      return normalizeUserDocumentForRead(snap.id, snap.data());
     },
   });
 
@@ -349,13 +302,6 @@ export async function saveUserProfile(uid, profileInput, existingProfile = null)
   return getUserProfile(uid);
 }
 
-export async function saveUserAutoLogState(uid, autoLogInput) {
-  assertNoProtectedUserFields(autoLogInput, 'Auto-log save');
-
-  const autoLog = buildUserAutoLogPatch(autoLogInput).autoLog;
-  writeCachedAutoLogState(uid, autoLog);
-  return autoLog;
-}
 
 
 

@@ -52,7 +52,6 @@ import {
 } from '../stores/uiStore.selectors';
 import {
   useBillingReady,
-  useFeatureAllowed,
   usePlanKey,
   useUsageLimit,
   useRefreshBillingSnapshotAction,
@@ -74,11 +73,9 @@ import {
   useTemplates,
 } from '../stores/templateStore.selectors';
 import {
-  useAutoLogReconciling,
   useClearDailyLogAction,
   useLoadDayEntriesAction,
   useLoadDaySummaryAction,
-  useReconcileAutoLogsAction,
 } from '../stores/dailyLogStore.selectors';
 import { featureKeys } from '../domain/features';
 import { reportError } from '../lib/observability/errorReporter';
@@ -169,8 +166,6 @@ export default function App() {
   // ── Daily log ──
   const loadDaySummary = useLoadDaySummaryAction();
   const loadDayEntries = useLoadDayEntriesAction();
-  const reconcileAutoLogs = useReconcileAutoLogsAction();
-  const autoLogReconciling = useAutoLogReconciling();
   const clearDailyLog = useClearDailyLogAction();
 
   // ── UI ──
@@ -191,7 +186,6 @@ export default function App() {
   const billingReady = useBillingReady();
   const resetBilling = useResetBillingAction();
   const refreshBillingSnapshot = useRefreshBillingSnapshotAction();
-  const autoLogEnabled = useFeatureAllowed(featureKeys.autoLog);
   const historyDaysLimit = useUsageLimit(featureKeys.unlimitedHistory);
 
   // ── Runtime ──
@@ -304,10 +298,6 @@ export default function App() {
     profile: confirmedProfile,
     templates,
     billingReady,
-    autoLogEnabled,
-    autoLogHistoryDaysLimit: historyDaysLimit,
-    reconcileAutoLogs,
-    autoLogReconciling,
     bootstrapRetryToken,
     canBootstrapUserState,
     isOnboardingComplete: resolvedIsOnboardingComplete,

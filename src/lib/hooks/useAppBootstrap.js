@@ -46,10 +46,6 @@ export default function useAppBootstrap({
   profile,
   templates,
   billingReady,
-  autoLogEnabled,
-  autoLogHistoryDaysLimit,
-  reconcileAutoLogs,
-  autoLogReconciling = false,
   bootstrapRetryToken,
   canBootstrapUserState = true,
   isOnboardingComplete = false,
@@ -374,25 +370,5 @@ export default function useAppBootstrap({
       clearDataRecoveryTimer();
     };
   }, [clearDataRecoveryTimer]);
-  useEffect(() => {
-    // Auto-log creation is server-owned. The client no longer performs recurring
-    // log backfill on bootstrap, avoiding overlap with the scheduled Cloud
-    // Function and admin manual recovery job.
-  }, [
-    authReady,
-    appBootstrapping,
-    billingReady,
-    userId,
-    profile,
-    templates,
-    autoLogEnabled,
-    autoLogHistoryDaysLimit,
-    reconcileAutoLogs,
-    autoLogReconciling,
-    bootstrapRetryToken,
-    canBootstrapUserState,
-    isOnboardingComplete,
-  ]);
-
   return appBootstrapping;
 }

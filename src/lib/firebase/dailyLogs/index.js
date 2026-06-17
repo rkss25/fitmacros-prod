@@ -16,11 +16,5 @@ export {
 } from './dailyLogAdjustments';
 
 export {
-  buildAutoLogEntryWritePayload,
-  listAutoLogSlotsForDayRange,
-  reconcileAutoLogEntries,
-} from './dailyLogAutoLog';
-
-export {
   deleteDayEntry,
 } from './dailyLogDeletes';

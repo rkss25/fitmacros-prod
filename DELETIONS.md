@@ -76,3 +76,16 @@ Reason:
 
 - Public pages now use `src/components/ui/Button.jsx` directly with public variants, so the separate public button wrapper no longer owns behavior or styling.
 
+
+## ADMIN-18 — client auto-log writer cleanup — 2026-06-17
+
+The following client-side recurring auto-log/backfill files were removed after auto-log creation moved to server-owned Firebase Functions:
+
+- `src/lib/firebase/dailyLogs/dailyLogAutoLog.js`
+- `src/stores/autoLog.integration.test.js`
+
+Reason:
+
+- The client should no longer own recurring auto-log reconciliation or backfill writes.
+- Scheduled Firebase Functions and Admin manual dry-run/run endpoints now own premium auto-log maintenance.
+- Keeping the old client writer/no-op compatibility test made ownership ambiguous and increased overlap/regression risk.

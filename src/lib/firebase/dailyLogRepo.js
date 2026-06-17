@@ -7,8 +7,5 @@ export {
   logEntryFromTemplate,
   logCustomDayEntry,
   upsertDayAdjustment,
-  buildAutoLogEntryWritePayload,
-  listAutoLogSlotsForDayRange,
-  reconcileAutoLogEntries,
   deleteDayEntry,
 } from './dailyLogs';

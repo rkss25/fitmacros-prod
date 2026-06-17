@@ -5499,3 +5499,18 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Admin auto-backfill backend job wiring, Firebase Functions scheduled/manual endpoints, client auto-log write-path migration, shared chart metric footer typography, tests, and changelog only.
 - No Stripe function cleanup, Paddle subscription behavior, Firestore rules, public pages, onboarding, simulator, food entry UI, or analytics configuration was modified.
+
+## ADMIN-18 — Client auto-log cleanup after server migration
+**Date:** 2026-06-17
+**Type:** server-owned auto-log cleanup
+
+### Changed
+- Removed the remaining client-side recurring auto-log reconciliation action, selectors, bootstrap props, and no-op compatibility state.
+- Removed the old client Firestore auto-log backfill writer module and stopped exporting client auto-log write helpers from the daily log repository surface.
+- Removed client-side auto-log localStorage profile merge/cache behavior because recurring auto-log maintenance is now owned by Firebase Functions.
+- Simplified the auto-log domain helper surface to legacy read/status normalization used by existing profile compatibility and delete-slot handling.
+- Updated bootstrap, daily log, profile, and auto-log tests so the client no longer references recurring auto-log reconciliation/backfill APIs.
+
+### Scope
+- Client recurring auto-log cleanup, tests, deletion manifest, and changelog only.
+- The scheduled server job, admin dry-run/run endpoints, Admin UI, Paddle/Stripe functions, Firestore rules, food logging manual writes, and billing behavior were not changed in this cleanup pass.

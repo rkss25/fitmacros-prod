@@ -170,3 +170,15 @@ Reason:
 
 - Public pages now use `src/components/ui/Button.jsx` directly with public variants, so the separate public button wrapper no longer owns behavior or styling.
 
+
+## ADMIN-18 — client auto-log writer cleanup — 2026-06-17
+
+Removed after verified import/search cleanup:
+
+- `src/lib/firebase/dailyLogs/dailyLogAutoLog.js`
+- `src/stores/autoLog.integration.test.js`
+
+Search/verification notes:
+
+- Active source no longer references `reconcileAutoLogs`, `reconcileAutoLogEntries`, `buildAutoLogEntryWritePayload`, `listAutoLogSlotsForDayRange`, `saveUserAutoLogState`, `autoLogReconciling`, `autoLogMaintenanceQueued`, or `lastAutoLogReconciled*`.
+- Server-owned auto-log maintenance remains in Firebase Functions through `scheduledAutoLogBackfill`, `adminPreviewAutoBackfill`, and `adminRunAutoBackfill`.

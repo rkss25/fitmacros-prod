@@ -20,13 +20,6 @@ export function buildInitialDailyLogState() {
 
     entryLogging: false,
     entryDeleting: false,
-    autoLogReconciling: false,
-    autoLogMaintenanceQueued: false,
-    autoLogPermissionDeniedForSession: false,
-    lastAutoLogReconciledDayKey: '',
-    lastAutoLogReconciledPremiumState: null,
-    lastAutoLogReconciledTemplateStateSignature: '',
-    autoLogError: '',
     activeLogRequestKey: '',
     activeDeleteEntryId: '',
 

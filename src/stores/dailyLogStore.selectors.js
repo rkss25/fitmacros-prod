@@ -429,14 +429,6 @@ export function useClearDailyLogAction() {
   return useDailyLogStore((state) => state.clearDailyLog);
 }
 
-export function useReconcileAutoLogsAction() {
-  return useDailyLogStore((state) => state.reconcileAutoLogs);
-}
-
-export function useAutoLogReconciling() {
-  return useDailyLogStore((state) => Boolean(state.autoLogReconciling));
-}
-
 export function useRefreshTodayLogAction() {
   return useDailyLogStore((state) => state.refreshTodayLog);
 }
