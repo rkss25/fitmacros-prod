@@ -119,6 +119,16 @@
   background: var(--admin-chart-series-color, var(--accent));
 }
 
+.latestValueMarker {
+  pointer-events: none;
+}
+
+.latestValueLeader {
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+  opacity: 0.72;
+}
+
 .latestValueLabel {
   font-size: 9px;
   font-weight: var(--font-weight-regular);
@@ -142,7 +152,7 @@
 }
 
 .jobActionGroup {
-  width: 50%;
+  width: calc((100% - 8px) / 2);
   justify-self: end;
   display: grid;
   gap: 6px;

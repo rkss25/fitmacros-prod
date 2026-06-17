@@ -56,10 +56,10 @@ const ADMIN_SESSION_AUTO_REFRESH_KEY = 'fitmacros.admin.sessionAutoRefreshed.v2'
 const ADMIN_SESSION_CACHE_KEY = 'fitmacros.admin.sessionCache.v2';
 
 const ADMIN_CHART_COLORS = {
-  totalUsers: 'var(--accent)',
+  totalUsers: 'var(--admin-total-users-color, #38BDF8)',
   premiumUsers: 'var(--premium)',
   freeUsers: 'var(--type-color-page-description)',
-  activeUsers: 'var(--success)',
+  activeUsers: 'var(--accent)',
 };
 
 const USER_TREND_SERIES = [
@@ -386,22 +386,74 @@ function ChartLegend() {
   );
 }
 
-function renderLatestPointLabel(color, dataLength) {
+function buildLatestLabelOffsets(data = [], chartMax = 1) {
+  const latestPoint = data[data.length - 1] || {};
+  const minValueGap = Math.max(1, chartMax * 0.08);
+  const closeGroups = [];
+
+  USER_TREND_SERIES
+    .map((item) => ({
+      key: item.key,
+      value: Number(latestPoint[item.key] || 0),
+    }))
+    .sort((a, b) => b.value - a.value)
+    .forEach((item) => {
+      const group = closeGroups.find((candidate) => Math.abs(candidate.anchor - item.value) <= minValueGap);
+      if (group) {
+        group.items.push(item);
+        return;
+      }
+
+      closeGroups.push({ anchor: item.value, items: [item] });
+    });
+
+  return closeGroups.reduce((offsets, group) => {
+    if (group.items.length === 1) {
+      offsets[group.items[0].key] = 0;
+      return offsets;
+    }
+
+    const center = (group.items.length - 1) / 2;
+    group.items.forEach((item, index) => {
+      offsets[item.key] = (index - center) * 12;
+    });
+
+    return offsets;
+  }, {});
+}
+
+function renderLatestPointLabel(color, dataLength, seriesKey, labelOffsets = {}) {
   return function LatestPointLabel({ x, y, value, index }) {
     if (index !== dataLength - 1) {
       return null;
     }
 
+    const offset = Number(labelOffsets[seriesKey] || 0);
+    const labelY = y + 3 + offset;
+    const labelX = x + 10;
+
     return (
-      <text
-        x={x + 8}
-        y={y + 3}
-        textAnchor="start"
-        fill={color}
-        className={styles.latestValueLabel}
-      >
-        {formatNumber(value)}
-      </text>
+      <g className={styles.latestValueMarker}>
+        {offset ? (
+          <line
+            x1={x + 2}
+            y1={y}
+            x2={labelX - 2}
+            y2={labelY - 3}
+            stroke={color}
+            className={styles.latestValueLeader}
+          />
+        ) : null}
+        <text
+          x={labelX}
+          y={labelY}
+          textAnchor="start"
+          fill={color}
+          className={styles.latestValueLabel}
+        >
+          {formatNumber(value)}
+        </text>
+      </g>
     );
   };
 }
@@ -680,6 +732,7 @@ export default function AdminScreen() {
   const chartData = normalizeTrendPoints(overview, chartRange, customRange);
   const chartTicks = getChartTicks(chartData);
   const chartMax = chartTicks[chartTicks.length - 1] || 1;
+  const latestLabelOffsets = buildLatestLabelOffsets(chartData, chartMax);
   const xAxisTicks = chartData.length > 1
     ? [chartData[0].label, chartData[chartData.length - 1].label]
     : chartData.map((point) => point.label);
@@ -823,7 +876,7 @@ export default function AdminScreen() {
               key={item.key}
               dataKey={item.key}
               color={item.color}
-              label={renderLatestPointLabel(item.color, chartData.length)}
+              label={renderLatestPointLabel(item.color, chartData.length, item.key, latestLabelOffsets)}
             />
           ))}
         </ChartFrame>

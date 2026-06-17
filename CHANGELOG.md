@@ -1,3 +1,11 @@
+## ADMIN-15 — Admin trends final UI polish
+
+- Updated Users Trends colors so Active uses the theme accent, Premium uses the premium accent, Total uses a neon blue, and Free keeps the existing muted/free color.
+- Added lightweight endpoint label separation for close final values, including short leader lines when labels need to be shifted away from overlapping points.
+- Adjusted the Auto-backfill action group to match exactly one two-column field width on larger viewports and expand to full width on smaller viewports.
+- Kept Dry Run and Run Job disabled until the backend dry-run/run job endpoints are implemented safely.
+- No Firebase Functions, Firestore rules, billing entitlement writes, scheduled auto-log runner, or client backfill behavior was changed.
+
 ## ADMIN-14 — Admin chart calendar state simplification
 
 - Removed the separate `7D` chart reset button so the chart header only uses Refresh and Calendar controls.
