@@ -80,17 +80,11 @@
   box-shadow: none !important;
 }
 
-.chartLeadingActions {
+.chartActions {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
-}
-
-.chartResetButton {
-  min-width: 42px;
-  min-height: 30px;
-  padding-inline: 10px;
 }
 
 .chartRangeButton {

@@ -1,3 +1,12 @@
+## ADMIN-14 — Admin chart calendar state simplification
+
+- Removed the separate `7D` chart reset button so the chart header only uses Refresh and Calendar controls.
+- Moved the calendar icon after the chart refresh control, matching the requested control order.
+- Made the chart calendar default to the current last-seven-days range when opened from the default state.
+- Changed chart refresh so it resets the calendar range back to last seven days and fetches fresh seven-day chart data.
+- Preserved automatic chart fetching when a new custom calendar range is applied.
+- No Firebase Functions, Firestore rules, billing entitlement writes, scheduled auto-log runner, or client backfill behavior was changed.
+
 ## ADMIN-13 — Admin chart range formatting and job action sizing
 
 - Updated the Users Trends range subtitle and x-axis date labels to use the app date display format instead of raw ISO date text.

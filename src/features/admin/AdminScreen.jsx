@@ -162,10 +162,7 @@ function formatRangeLabel(startDate, endDate) {
 }
 
 function formatShortDate(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return formatIsoDateForDisplay(`${year}-${month}-${day}`);
+  return formatIsoDateForDisplay(formatIsoDayKey(date));
 }
 
 function parseDateInput(value) {
@@ -173,6 +170,28 @@ function parseDateInput(value) {
   if (!rawValue) return null;
   const date = new Date(`${rawValue}T12:00:00`);
   return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function formatIsoDayKey(date) {
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
+    return '';
+  }
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function getDefaultChartDateRange() {
+  const endDate = new Date();
+  const startDate = new Date(endDate);
+  startDate.setDate(endDate.getDate() - 6);
+
+  return {
+    startDate: formatIsoDayKey(startDate),
+    endDate: formatIsoDayKey(endDate),
+  };
 }
 
 function getInclusiveDayCount(startDate, endDate) {
@@ -502,7 +521,7 @@ export default function AdminScreen() {
   const [overviewExpanded, setOverviewExpanded] = useState(true);
   const [jobsExpanded, setJobsExpanded] = useState(true);
   const [chartRange, setChartRange] = useState(DEFAULT_CHART_RANGE);
-  const [customRange, setCustomRange] = useState({ startDate: '', endDate: '' });
+  const [customRange, setCustomRange] = useState(() => getDefaultChartDateRange());
   const [customRangeOpen, setCustomRangeOpen] = useState(false);
   const [customRangeAnchorRect, setCustomRangeAnchorRect] = useState(null);
   const [overviewRefreshing, setOverviewRefreshing] = useState(false);
@@ -598,20 +617,13 @@ export default function AdminScreen() {
   }
 
   async function handleChartRefresh() {
-    setChartRefreshing(true);
-    try {
-      await refreshOverviewData({ rangeKey: chartRange, customRange, forceRefresh: true, mergeMode: 'chart' });
-    } finally {
-      setChartRefreshing(false);
-    }
-  }
+    const defaultRange = getDefaultChartDateRange();
 
-  async function handleResetChartRange() {
     setChartRange(DEFAULT_CHART_RANGE);
-    setCustomRange({ startDate: '', endDate: '' });
+    setCustomRange(defaultRange);
     setChartRefreshing(true);
     try {
-      await refreshOverviewData({ rangeKey: DEFAULT_CHART_RANGE, customRange: { startDate: '', endDate: '' }, forceRefresh: true, mergeMode: 'chart' });
+      await refreshOverviewData({ rangeKey: DEFAULT_CHART_RANGE, customRange: defaultRange, forceRefresh: true, mergeMode: 'chart' });
     } finally {
       setChartRefreshing(false);
     }
@@ -674,6 +686,7 @@ export default function AdminScreen() {
   const chartRangeLabel = chartRange === CUSTOM_CHART_RANGE && customRange.startDate && customRange.endDate
     ? formatRangeLabel(customRange.startDate, customRange.endDate)
     : 'Last 7 days';
+  const selectedCalendarRange = chartRange === CUSTOM_CHART_RANGE ? customRange : getDefaultChartDateRange();
   const jobSummary = overview?.jobs?.autoBackfill || {};
 
   const userMetricItems = [
@@ -761,7 +774,7 @@ export default function AdminScreen() {
 
       <CustomRangeModal
         open={customRangeOpen}
-        range={customRange}
+        range={selectedCalendarRange}
         anchorRect={customRangeAnchorRect}
         onApply={handleApplyCustomRange}
         onClose={() => setCustomRangeOpen(false)}
@@ -775,19 +788,9 @@ export default function AdminScreen() {
         description={chartRangeLabel}
         footerItems={chartFooterItems}
         className={styles.chartCard}
-        leadingAction={(
-          <div className={styles.chartLeadingActions}>
-            <Button
-              type="button"
-              variant="secondary"
-              size="compact"
-              className={styles.chartResetButton}
-              onClick={handleResetChartRange}
-              disabled={chartRefreshing || chartRange === DEFAULT_CHART_RANGE}
-              title="Reset to 7 days"
-            >
-              7D
-            </Button>
+        actions={(
+          <div className={styles.chartActions}>
+            <RefreshIconButton refreshing={chartRefreshing} onClick={handleChartRefresh} title="Refresh user trends" />
             <IconButton
               icon={CalendarDays}
               onClick={handleCustomRangeClick}
@@ -801,7 +804,6 @@ export default function AdminScreen() {
             />
           </div>
         )}
-        actions={<RefreshIconButton refreshing={chartRefreshing} onClick={handleChartRefresh} title="Refresh user trends" />}
       >
         <ChartLegend />
         <ChartFrame
