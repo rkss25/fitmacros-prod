@@ -1,5 +1,6 @@
 import { buildTemplateMutationInput } from '../domain/templates';
 import { consumeTemplateManagementUsage } from '../domain/templateUsageLimits';
+import { useDailyLogStore } from './dailyLogStore';
 
 
 const TEMPLATE_LIBRARY_LIMIT_ERROR = 'Free template limit reached. Premium unlocks more saved templates.';
@@ -148,7 +149,28 @@ export function createTemplateWriteActions({ set, get, deps }) {
     getUserFacingNetworkMessage,
     safeSetStoreState,
     getTemplateMutationAccess,
+    syncMyAutoLogNow,
   } = deps;
+
+
+  async function syncAutoLogForSavedTemplate(uid, template) {
+    if (!uid || !template?.id || !template?.recurringLog?.enabled || typeof syncMyAutoLogNow !== 'function') {
+      return;
+    }
+
+    try {
+      const result = await syncMyAutoLogNow({ templateId: template.id });
+      if (result?.ok) {
+        await useDailyLogStore.getState().refreshTodayLog(uid);
+      }
+    } catch (error) {
+      reportError(error, {
+        area: 'templates',
+        action: 'sync_saved_auto_log_template',
+        templateId: template.id,
+      });
+    }
+  }
 
   function setTemplateLimitError(message, actionName) {
     safeSetStoreState(
@@ -233,6 +255,8 @@ export function createTemplateWriteActions({ set, get, deps }) {
           category: created.category,
           templateCount: current.length + 1,
         });
+
+        await syncAutoLogForSavedTemplate(uid, created);
 
         return created;
       } catch (error) {
@@ -326,6 +350,8 @@ export function createTemplateWriteActions({ set, get, deps }) {
           templateId: updated.id,
           category: updated.category,
         });
+
+        await syncAutoLogForSavedTemplate(uid, updated);
 
         return updated;
       } catch (error) {

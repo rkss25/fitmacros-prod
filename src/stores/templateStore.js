@@ -5,6 +5,7 @@ import {
   updateTemplate,
   deleteTemplate,
 } from '../lib/firebase/templateRepo';
+import { syncMyAutoLogNow } from '../lib/firebase/autoLogServerSync';
 import { getUserFacingNetworkMessage } from '../lib/network/networkErrors';
 import { reportError } from '../lib/observability/errorReporter';
 import { trackEvent } from '../lib/observability/analytics';
@@ -68,6 +69,7 @@ const templateStoreDeps = {
   createTemplate,
   updateTemplate,
   deleteTemplate,
+  syncMyAutoLogNow,
   getUserFacingNetworkMessage,
   reportError,
   trackEvent,

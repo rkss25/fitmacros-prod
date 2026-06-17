@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const admin = require('firebase-admin');
 const { onRequest } = require('firebase-functions/v2/https');
+const { onDocumentWritten } = require('firebase-functions/v2/firestore');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { defineSecret } = require('firebase-functions/params');
 const logger = require('firebase-functions/logger');
@@ -937,6 +938,9 @@ const AUTO_LOG_JOB_LOCK_TTL_MS = 15 * 60 * 1000;
 const AUTO_LOG_JOB_DEFAULT_USER_LIMIT = 50;
 const AUTO_LOG_JOB_DEFAULT_WRITE_LIMIT = 100;
 const AUTO_LOG_JOB_SCHEDULE = 'every 30 minutes';
+const AUTO_LOG_SCHEDULE_BATCH_LIMIT = 250;
+const AUTO_LOG_SCHEDULE_LOOKAHEAD_DAYS = 45;
+const AUTO_LOG_SCHEDULE_DEFAULT_MINUTE = 15;
 
 function autoLogBackfillStateRef(uid) {
   return db.collection('autoLogBackfillState').doc(String(uid || '').trim());
@@ -948,6 +952,21 @@ function autoLogBackfillLockRef() {
 
 function autoLogBackfillPreviewRef() {
   return db.collection('adminJobPreviews').doc(AUTO_LOG_JOB_LOCK_ID);
+}
+
+
+function autoLogScheduleDocId(uid, templateId) {
+  return `${String(uid || '').trim()}__${String(templateId || '').trim()}`
+    .replace(/[^a-zA-Z0-9_-]+/g, '_')
+    .slice(0, 220);
+}
+
+function autoLogScheduleRef(uid, templateId) {
+  return db.collection('autoLogSchedules').doc(autoLogScheduleDocId(uid, templateId));
+}
+
+function autoLogSchedulesCollectionRef() {
+  return db.collection('autoLogSchedules');
 }
 
 function normalizeText(value = '', fallback = '') {
@@ -1164,6 +1183,308 @@ function getLocalDayKeyForTimeZone(timeZone = 'UTC', now = new Date()) {
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
+
+function addDaysToDayKeyServer(dayKey, offsetDays) {
+  const safeDayKey = normalizeIsoDayKey(dayKey);
+  const offset = Number(offsetDays || 0);
+  if (!safeDayKey || !Number.isFinite(offset)) return '';
+
+  const date = new Date(`${safeDayKey}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + offset);
+  return formatDayKey(date);
+}
+
+function getTimeZoneOffsetMs(timeZone = 'UTC', date = new Date()) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).formatToParts(date).reduce((acc, part) => {
+      acc[part.type] = part.value;
+      return acc;
+    }, {});
+
+    const asUtc = Date.UTC(
+      Number(parts.year),
+      Number(parts.month) - 1,
+      Number(parts.day),
+      Number(parts.hour === '24' ? '0' : parts.hour),
+      Number(parts.minute),
+      Number(parts.second)
+    );
+
+    return asUtc - date.getTime();
+  } catch {
+    return 0;
+  }
+}
+
+function zonedDayMinuteToUtcDate(dayKey, minuteOfDay = AUTO_LOG_SCHEDULE_DEFAULT_MINUTE, timeZone = 'UTC') {
+  const safeDayKey = normalizeIsoDayKey(dayKey);
+  if (!safeDayKey) return new Date();
+
+  const minute = Math.min(Math.max(Number(minuteOfDay || 0), 0), 1439);
+  const hours = Math.floor(minute / 60);
+  const minutes = minute % 60;
+  const localAsUtc = new Date(Date.UTC(
+    Number(safeDayKey.slice(0, 4)),
+    Number(safeDayKey.slice(5, 7)) - 1,
+    Number(safeDayKey.slice(8, 10)),
+    hours,
+    minutes,
+    0,
+    0
+  ));
+  const offsetMs = getTimeZoneOffsetMs(timeZone, localAsUtc);
+  return new Date(localAsUtc.getTime() - offsetMs);
+}
+
+function findNextAutoLogRun(template, timeZone = 'UTC', now = new Date(), options = {}) {
+  const includeToday = options.includeToday !== false;
+  const currentDayKey = getLocalDayKeyForTimeZone(timeZone, now);
+  const startOffset = includeToday ? 0 : 1;
+
+  for (let offset = startOffset; offset <= AUTO_LOG_SCHEDULE_LOOKAHEAD_DAYS; offset += 1) {
+    const dayKey = addDaysToDayKeyServer(currentDayKey, offset);
+    if (!dayKey || !isTemplateDueOnDayServer(template, dayKey)) continue;
+
+    const scheduledMinute = offset === 0
+      ? Math.max(resolveScheduledMinuteOfDayServer(template), AUTO_LOG_SCHEDULE_DEFAULT_MINUTE)
+      : AUTO_LOG_SCHEDULE_DEFAULT_MINUTE;
+    const runDate = offset === 0 ? now : zonedDayMinuteToUtcDate(dayKey, scheduledMinute, timeZone);
+
+    return {
+      dayKey,
+      runDate,
+      nextRunAtUtc: admin.firestore.Timestamp.fromDate(runDate),
+    };
+  }
+
+  return null;
+}
+
+function getScheduleTemplateSnapshot(template = {}) {
+  return {
+    id: template.id,
+    name: template.name || 'Meal',
+    category: template.category || 'uncategorized',
+    favorite: Boolean(template.favorite),
+    foodIconId: template.foodIconId || '',
+    defaultServings: Number(template.defaultServings || 1),
+    proteinG: Number(template.proteinG || 0),
+    carbsG: Number(template.carbsG || 0),
+    fatG: Number(template.fatG || 0),
+    kcal: Number(template.kcal || 0),
+    recurringLog: template.recurringLog || {},
+  };
+}
+
+function normalizeScheduleTemplateSnapshot(templateId, snapshot = {}) {
+  const template = normalizeTemplateForServer(templateId || snapshot.id, snapshot || {});
+  return template || null;
+}
+
+function buildAutoLogSchedulePayload({ uid, profile = {}, premiumActive = false, template, source = 'server_sync', now = new Date(), includeToday = true } = {}) {
+  const timeZone = resolveUserTimeZone(profile);
+  const onboardingCompleted = profile.onboardingCompleted === true;
+  const enabled = Boolean(template?.recurringLog?.enabled);
+  const nextRun = enabled && premiumActive && onboardingCompleted
+    ? findNextAutoLogRun(template, timeZone, now, { includeToday })
+    : null;
+  const eligible = Boolean(enabled && premiumActive && onboardingCompleted && nextRun?.nextRunAtUtc);
+
+  return {
+    uid,
+    templateId: template?.id || '',
+    enabled,
+    eligible,
+    premiumActive: Boolean(premiumActive),
+    onboardingCompleted,
+    timeZone,
+    nextRunAtUtc: nextRun?.nextRunAtUtc || null,
+    nextRunDayKey: nextRun?.dayKey || '',
+    templateSnapshot: template ? getScheduleTemplateSnapshot(template) : null,
+    source,
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+}
+
+async function readPremiumEntitlementForAutoLog(uid) {
+  const snap = await db.doc(`users/${uid}/entitlements/premium`).get();
+  return snap.exists ? snap.data() || {} : null;
+}
+
+async function writeDisabledAutoLogSchedule(uid, templateId, source = 'server_sync') {
+  if (!uid || !templateId) return;
+  await autoLogScheduleRef(uid, templateId).set({
+    uid,
+    templateId,
+    enabled: false,
+    eligible: false,
+    premiumActive: false,
+    onboardingCompleted: false,
+    nextRunAtUtc: null,
+    nextRunDayKey: '',
+    source,
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, { merge: true });
+}
+
+async function updateAutoLogScheduleForTemplate({ uid, templateId, templateData, profile, premiumActive, source = 'server_sync', now = new Date(), includeToday = true } = {}) {
+  const template = normalizeTemplateForServer(templateId, templateData || {});
+
+  if (!template) {
+    await writeDisabledAutoLogSchedule(uid, templateId, source);
+    return { updated: true, enabled: false, eligible: false, createdEntries: 0 };
+  }
+
+  const payload = buildAutoLogSchedulePayload({ uid, profile, premiumActive, template, source, now, includeToday });
+  await autoLogScheduleRef(uid, template.id).set(payload, { merge: true });
+  return { updated: true, enabled: payload.enabled, eligible: payload.eligible, template, schedule: payload };
+}
+
+async function updateScheduleAfterProcessing({ uid, template, timeZone, source = 'scheduled', now = new Date() } = {}) {
+  if (!uid || !template?.id) return null;
+  const nextRun = findNextAutoLogRun(template, timeZone || 'UTC', now, { includeToday: false });
+  const patch = {
+    nextRunAtUtc: nextRun?.nextRunAtUtc || null,
+    nextRunDayKey: nextRun?.dayKey || '',
+    eligible: Boolean(nextRun?.nextRunAtUtc),
+    lastRunAt: admin.firestore.FieldValue.serverTimestamp(),
+    lastRunSource: source,
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+  await autoLogScheduleRef(uid, template.id).set(patch, { merge: true });
+  return patch;
+}
+
+async function syncAutoLogSchedulesForUser(uid, options = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) {
+    return { schedulesChecked: 0, createdEntries: 0, missingEntries: 0, skipped: true };
+  }
+
+  const now = options.now || new Date();
+  const source = options.source || 'user_sync';
+  const templateId = normalizeText(options.templateId || '');
+  const immediate = options.immediate !== false;
+  const [profileSnap, entitlementData] = await Promise.all([
+    userDocRef(safeUid).get(),
+    readPremiumEntitlementForAutoLog(safeUid),
+  ]);
+  const profile = profileSnap.exists ? profileSnap.data() || {} : {};
+  const premiumActive = isPremiumEntitlementData(entitlementData || {});
+  const templateDocs = [];
+
+  if (templateId) {
+    const templateSnap = await db.doc(`users/${safeUid}/templates/${templateId}`).get();
+    if (!templateSnap.exists) {
+      await writeDisabledAutoLogSchedule(safeUid, templateId, source);
+      return { schedulesChecked: 1, createdEntries: 0, missingEntries: 0, disabledSchedules: 1 };
+    }
+    templateDocs.push(templateSnap);
+  } else {
+    const templateSnap = await db.collection(`users/${safeUid}/templates`).get();
+    templateDocs.push(...templateSnap.docs);
+  }
+
+  const summary = {
+    schedulesChecked: 0,
+    schedulesUpdated: 0,
+    eligibleSchedules: 0,
+    missingEntries: 0,
+    createdEntries: 0,
+    skippedDeleted: 0,
+    existingEntries: 0,
+    disabledSchedules: 0,
+  };
+
+  for (const templateDoc of templateDocs) {
+    const update = await updateAutoLogScheduleForTemplate({
+      uid: safeUid,
+      templateId: templateDoc.id,
+      templateData: templateDoc.data() || {},
+      profile,
+      premiumActive,
+      source,
+      now,
+      includeToday: true,
+    });
+
+    summary.schedulesChecked += 1;
+    summary.schedulesUpdated += update.updated ? 1 : 0;
+    if (!update.enabled) {
+      summary.disabledSchedules += 1;
+      continue;
+    }
+    if (update.eligible) summary.eligibleSchedules += 1;
+
+    if (!immediate || !update.template || !premiumActive || profile.onboardingCompleted !== true) continue;
+
+    const timeZone = resolveUserTimeZone(profile);
+    const dayKey = getLocalDayKeyForTimeZone(timeZone, now);
+    if (!isTemplateDueOnDayServer(update.template, dayKey)) continue;
+
+    const inspection = await inspectAutoLogSlot(safeUid, dayKey, update.template);
+    if (inspection.status === 'deleted') {
+      summary.skippedDeleted += 1;
+      await updateScheduleAfterProcessing({ uid: safeUid, template: update.template, timeZone, source, now });
+      continue;
+    }
+    if (!inspection.missing) {
+      summary.existingEntries += 1;
+      await updateScheduleAfterProcessing({ uid: safeUid, template: update.template, timeZone, source, now });
+      continue;
+    }
+
+    summary.missingEntries += 1;
+    const created = await createAutoLogSlotForServer(safeUid, dayKey, update.template, inspection.slotKey);
+    if (created.created) summary.createdEntries += 1;
+    await updateScheduleAfterProcessing({ uid: safeUid, template: update.template, timeZone, source, now });
+  }
+
+  return summary;
+}
+
+async function seedAutoLogSchedulesForPremiumUsers({ limit = AUTO_LOG_JOB_DEFAULT_USER_LIMIT, source = 'admin_seed' } = {}) {
+  const userIds = await listPremiumUserIdsForAutoBackfill(limit);
+  const summary = {
+    usersSeeded: 0,
+    schedulesSeeded: 0,
+    eligibleSchedulesSeeded: 0,
+  };
+
+  for (const uid of userIds) {
+    const result = await syncAutoLogSchedulesForUser(uid, {
+      immediate: false,
+      source,
+    });
+    summary.usersSeeded += 1;
+    summary.schedulesSeeded += Number(result.schedulesUpdated || 0);
+    summary.eligibleSchedulesSeeded += Number(result.eligibleSchedules || 0);
+  }
+
+  return summary;
+}
+
+async function listDueAutoLogSchedules(limit = AUTO_LOG_SCHEDULE_BATCH_LIMIT) {
+  const safeLimit = Math.min(Math.max(Number(limit || AUTO_LOG_SCHEDULE_BATCH_LIMIT), 1), 500);
+  const snapshot = await autoLogSchedulesCollectionRef()
+    .where('eligible', '==', true)
+    .where('nextRunAtUtc', '<=', admin.firestore.Timestamp.now())
+    .orderBy('nextRunAtUtc', 'asc')
+    .limit(safeLimit)
+    .get();
+
+  return snapshot.docs;
+}
+
 async function listPremiumUserIdsForAutoBackfill(limit = AUTO_LOG_JOB_DEFAULT_USER_LIMIT) {
   const premiumUserIds = [];
   const snapshot = await db.collectionGroup('entitlements').get();
@@ -1365,68 +1686,76 @@ async function releaseAutoBackfillLock(status = 'completed') {
 async function runAutoBackfillCore({ mode = 'dry_run', source = 'admin_manual', userLimit = AUTO_LOG_JOB_DEFAULT_USER_LIMIT, writeLimit = AUTO_LOG_JOB_DEFAULT_WRITE_LIMIT, adminContext = null } = {}) {
   const execute = mode === 'execute';
   const startedAtMs = Date.now();
-  const candidateUids = await listPremiumUserIdsForAutoBackfill(userLimit);
+  const dueScheduleDocs = await listDueAutoLogSchedules(userLimit || AUTO_LOG_SCHEDULE_BATCH_LIMIT);
   const summary = {
     mode: execute ? 'execute' : 'dry_run',
     source,
+    schedulesChecked: 0,
     usersChecked: 0,
     usersNeedingBackfill: 0,
     missingEntries: 0,
     createdEntries: 0,
     skippedUsers: 0,
+    skippedDeleted: 0,
+    existingEntries: 0,
+    dueSchedules: dueScheduleDocs.length,
     writeLimitReached: false,
   };
+  const usersWithMissingEntries = new Set();
+  const checkedUsers = new Set();
 
-  for (const uid of candidateUids) {
-    const stateRef = autoLogBackfillStateRef(uid);
-    const stateSnap = await stateRef.get();
-    const inspection = await inspectUserAutoBackfill(uid, { now: new Date(startedAtMs) });
+  for (const scheduleDoc of dueScheduleDocs) {
+    const schedule = scheduleDoc.data() || {};
+    const uid = normalizeText(schedule.uid);
+    const templateId = normalizeText(schedule.templateId);
+    const template = normalizeScheduleTemplateSnapshot(templateId, schedule.templateSnapshot || {});
+    const timeZone = normalizeText(schedule.timeZone || 'UTC', 'UTC') || 'UTC';
+    const dayKey = normalizeIsoDayKey(schedule.nextRunDayKey) || getLocalDayKeyForTimeZone(timeZone, new Date(startedAtMs));
 
-    summary.usersChecked += 1;
+    summary.schedulesChecked += 1;
+    if (uid) checkedUsers.add(uid);
 
-    if (inspection.skipped) {
+    if (!uid || !template || !dayKey) {
       summary.skippedUsers += 1;
-      continue;
-    }
-
-    const lastScheduledDayKey = normalizeIsoDayKey(stateSnap.get('lastScheduledDayKey'));
-
-    if (source === 'scheduled' && lastScheduledDayKey && lastScheduledDayKey >= inspection.dayKey) {
-      continue;
-    }
-
-    if (inspection.missingEntries > 0) {
-      summary.usersNeedingBackfill += 1;
-      summary.missingEntries += inspection.missingEntries;
-    }
-
-    if (execute && inspection.dueEntries.length) {
-      for (const dueEntry of inspection.dueEntries) {
-        if (summary.createdEntries >= writeLimit) {
-          summary.writeLimitReached = true;
-          break;
-        }
-
-        const result = await createAutoLogSlotForServer(dueEntry.uid, dueEntry.dayKey, dueEntry.template, dueEntry.slotKey);
-        if (result.created) {
-          summary.createdEntries += 1;
-        }
+      if (execute && uid && templateId) {
+        await writeDisabledAutoLogSchedule(uid, templateId, source);
       }
+      continue;
     }
+
+    const inspection = await inspectAutoLogSlot(uid, dayKey, template);
+
+    if (inspection.status === 'deleted') {
+      summary.skippedDeleted += 1;
+      if (execute) await updateScheduleAfterProcessing({ uid, template, timeZone, source, now: new Date(startedAtMs) });
+      continue;
+    }
+
+    if (!inspection.missing) {
+      summary.existingEntries += 1;
+      if (execute) await updateScheduleAfterProcessing({ uid, template, timeZone, source, now: new Date(startedAtMs) });
+      continue;
+    }
+
+    summary.missingEntries += 1;
+    usersWithMissingEntries.add(uid);
 
     if (execute) {
-      await stateRef.set({
-        uid,
-        lastScheduledDayKey: inspection.dayKey,
-        lastCheckedDayKey: inspection.dayKey,
-        lastCheckedAt: admin.firestore.FieldValue.serverTimestamp(),
-        lastRunSource: source,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      }, { merge: true });
-    }
+      if (summary.createdEntries >= writeLimit) {
+        summary.writeLimitReached = true;
+        break;
+      }
 
-    if (summary.writeLimitReached) break;
+      const result = await createAutoLogSlotForServer(uid, dayKey, template, inspection.slotKey);
+      if (result.created) {
+        summary.createdEntries += 1;
+      }
+      await updateScheduleAfterProcessing({ uid, template, timeZone, source, now: new Date(startedAtMs) });
+    }
   }
+
+  summary.usersChecked = checkedUsers.size;
+  summary.usersNeedingBackfill = usersWithMissingEntries.size;
 
   const completedAtMs = Date.now();
   const result = {
@@ -1463,15 +1792,24 @@ async function runAutoBackfillJob({ mode = 'dry_run', source = 'admin_manual', a
   }
 
   try {
+    const seedSummary = source === 'admin_manual'
+      ? await seedAutoLogSchedulesForPremiumUsers({ source: execute ? 'admin_run_seed' : 'admin_preview_seed' })
+      : { usersSeeded: 0, schedulesSeeded: 0, eligibleSchedulesSeeded: 0 };
     const result = await runAutoBackfillCore({ mode, source, adminContext });
-    return {
+    const completedResult = {
       ...result,
+      ...seedSummary,
       status: 'completed',
       running: false,
       summary: execute
         ? `Created ${result.createdEntries} auto-log entries.`
         : `Found ${result.missingEntries} missing auto-log entries.`,
     };
+    await autoLogBackfillPreviewRef().set({
+      ...completedResult,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    }, { merge: true });
+    return completedResult;
   } catch (error) {
     logger.error('auto_log_backfill_failed', {
       source,
@@ -1498,19 +1836,30 @@ async function runAutoBackfillJob({ mode = 'dry_run', source = 'admin_manual', a
 }
 
 async function buildAutoBackfillOverview() {
-  const [previewSnap, lockSnap] = await Promise.all([
+  const [previewSnap, lockSnap, dueSchedulesSnap] = await Promise.all([
     autoLogBackfillPreviewRef().get(),
     autoLogBackfillLockRef().get(),
+    autoLogSchedulesCollectionRef()
+      .where('eligible', '==', true)
+      .where('nextRunAtUtc', '<=', admin.firestore.Timestamp.now())
+      .limit(1000)
+      .get(),
   ]);
   const preview = previewSnap.exists ? previewSnap.data() || {} : {};
   const lockActive = lockSnap.exists && timestampToMillis(lockSnap.get('expiresAt')) > Date.now();
   const missingEntries = Number(preview.missingEntries || 0);
+  const dueSchedules = dueSchedulesSnap.size;
 
   return {
-    previewStatus: preview.status === 'completed' || missingEntries > 0 ? 'Ready for run' : 'Ready for dry run',
+    previewStatus: dueSchedules > 0 || preview.status === 'completed' || missingEntries > 0 ? 'Ready for run' : 'Ready for dry run',
     usersNeedingBackfill: Number(preview.usersNeedingBackfill || 0),
     missingEntries,
     createdEntries: Number(preview.createdEntries || 0),
+    dueSchedules,
+    schedulesChecked: Number(preview.schedulesChecked || 0),
+    schedulesSeeded: Number(preview.schedulesSeeded || 0),
+    usersSeeded: Number(preview.usersSeeded || 0),
+    eligibleSchedules: Number(preview.eligibleSchedules || preview.eligibleSchedulesSeeded || dueSchedules || 0),
     running: lockActive,
     lastMode: String(preview.mode || ''),
     lastSource: String(preview.source || ''),
@@ -2361,6 +2710,88 @@ async function markWelcomeEmailFailed(uid, error) {
 
 
 
+
+
+exports.syncAutoLogScheduleOnTemplateWrite = onDocumentWritten(
+  {
+    region: REGION,
+    document: 'users/{uid}/templates/{templateId}',
+    memory: '256MiB',
+    timeoutSeconds: 120,
+  },
+  async (event) => {
+    const uid = String(event.params.uid || '').trim();
+    const templateId = String(event.params.templateId || '').trim();
+
+    if (!uid || !templateId) return;
+
+    try {
+      if (!event.data?.after?.exists) {
+        await writeDisabledAutoLogSchedule(uid, templateId, 'template_deleted');
+        return;
+      }
+
+      await syncAutoLogSchedulesForUser(uid, {
+        templateId,
+        immediate: true,
+        source: 'template_write_trigger',
+      });
+    } catch (error) {
+      logger.error('auto_log_template_schedule_sync_failed', {
+        uid,
+        templateId,
+        message: error?.message || '',
+      });
+    }
+  }
+);
+
+exports.syncMyAutoLogNow = onRequest(
+  {
+    region: REGION,
+    memory: '256MiB',
+    timeoutSeconds: 120,
+  },
+  async (req, res) => {
+    applyCors(req, res);
+
+    if (req.method === 'OPTIONS') {
+      if (!assertAllowedPaddleRequestOrigin(req, res)) return;
+      res.status(204).send('');
+      return;
+    }
+
+    if (req.method !== 'POST') {
+      res.status(405).json({ error: 'Method not allowed.' });
+      return;
+    }
+
+    if (!assertAllowedPaddleRequestOrigin(req, res)) return;
+
+    const authToken = await authenticateHttpRequest(req);
+    if (!authToken?.uid) {
+      res.status(401).json({ error: 'You must be signed in to sync auto-log.' });
+      return;
+    }
+
+    try {
+      const body = await readJsonBody(req);
+      const templateId = normalizeText(body.templateId || '');
+      const result = await syncAutoLogSchedulesForUser(authToken.uid, {
+        templateId,
+        immediate: true,
+        source: 'user_save_sync',
+      });
+      res.status(200).json({ ok: true, autoLogSync: result });
+    } catch (error) {
+      logger.error('sync_my_auto_log_now_failed', {
+        uid: authToken.uid,
+        message: error?.message || '',
+      });
+      res.status(500).json({ error: 'Unable to sync auto-log right now.' });
+    }
+  }
+);
 
 exports.scheduledAutoLogBackfill = onSchedule(
   {

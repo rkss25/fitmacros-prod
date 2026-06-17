@@ -1,3 +1,15 @@
+## AUTOLOG-SERVER-02 — Due schedule queue and immediate server sync
+
+- Added the `autoLogSchedules` queue/index so scheduled auto-log can query only eligible due records instead of scanning all premium users every 30 minutes.
+- Added `syncAutoLogScheduleOnTemplateWrite` so recurring template saves/deletes update the server schedule queue automatically.
+- Added `syncMyAutoLogNow` so saving a recurring auto-log template can immediately ask the server to create today's due entry for that signed-in user only.
+- Updated template save/update actions to call the user-scoped server sync after recurring auto-log templates are saved, then refresh Today when the server sync succeeds.
+- Updated `scheduledAutoLogBackfill` to process due schedule docs and advance `nextRunAtUtc` after each processed schedule.
+- Kept Admin Dry Run / Run Job as recovery tools, with manual runs seeding schedule docs for existing premium templates before checking due schedules.
+- Updated Admin Auto-backfill Job fields so the page shows due schedules and schedules checked instead of implying a broad user scan.
+- Added the Firestore composite index needed for eligible due schedule queries.
+- No client-side recurring auto-log entry writer was reintroduced; the client still only saves configuration, requests server sync, and reads refreshed logs.
+
 ## ADMIN-16 — Admin chart legend and mobile job actions correction
 
 - Kept the Users Trends legend on one row now that labels are short.

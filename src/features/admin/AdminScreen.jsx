@@ -827,10 +827,10 @@ export default function AdminScreen() {
 
   const jobStats = [
     { key: 'backfill-preview', label: 'Backfill Preview', value: jobSummary.previewStatus || 'Ready for dry run' },
-    { key: 'users-needed', label: 'Users Needing Backfill', value: formatNumber(jobSummary.usersNeedingBackfill) },
+    { key: 'due-schedules', label: 'Due Schedules', value: formatNumber(jobSummary.dueSchedules) },
+    { key: 'schedules-checked', label: 'Schedules Checked', value: formatNumber(jobSummary.schedulesChecked) },
     { key: 'entries-needed', label: 'Missing Entries Estimate', value: formatNumber(jobSummary.missingEntries) },
     { key: 'running-lock', label: 'Running Job Lock', value: jobSummary.running ? 'Running' : 'Not running' },
-    { key: 'job-records', label: 'Job Records Loaded', value: formatNumber(adminData.jobRuns.length) },
     { key: 'last-job', label: 'Last Job', value: jobSummary.summary || adminData.jobRuns[0]?.summary || 'None yet' },
   ];
 
@@ -973,7 +973,7 @@ export default function AdminScreen() {
               {jobActionRunning === 'execute' ? 'Running…' : 'Run Job'}
             </Button>
           </div>
-          <p className={styles.jobHelper}>Dry Run previews missing entries. Run Job creates them.</p>
+          <p className={styles.jobHelper}>Dry Run checks due schedules. Run Job creates missing entries.</p>
         </div>
       </LogSectionCard>
     </main>
