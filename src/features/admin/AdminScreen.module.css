@@ -92,10 +92,10 @@
 }
 
 .chartLegend {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, auto));
+  display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 5px 12px;
+  gap: 12px;
   min-width: 0;
   color: var(--type-color-page-description);
   font-size: var(--chart-type-badge-size);
@@ -242,9 +242,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .chartLegend {
-    grid-template-columns: repeat(2, minmax(0, auto));
-  }
 }
 
 @media (max-width: 640px) {
@@ -261,16 +258,9 @@
     grid-template-columns: 1fr;
   }
 
-  .jobHelper {
-  margin: 0;
-  color: var(--type-color-page-description);
-  font-size: var(--type-size-caption);
-  line-height: 1.35;
-  font-weight: var(--font-weight-regular);
-}
-
-.jobActionsInBody {
+  .jobActionGroup {
     width: 100%;
+    justify-self: stretch;
   }
 
   .accessCard {

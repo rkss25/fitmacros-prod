@@ -1,3 +1,11 @@
+## ADMIN-16 — Admin chart legend and mobile job actions correction
+
+- Kept the Users Trends legend on one row now that labels are short.
+- Removed the smaller-viewport legend two-row override.
+- Fixed the Auto-backfill responsive action width so Dry Run and Run Job remain one field-column wide on larger layouts but expand to full width when job fields collapse to one column.
+- Cleaned the Admin CSS media block for the job action helper introduced during the final UI pass.
+- No Firebase Functions, Firestore rules, billing entitlement writes, scheduled auto-log runner, Stripe cleanup, or client backfill behavior was changed.
+
 ## ADMIN-15 — Admin trends final UI polish
 
 - Updated Users Trends colors so Active uses the theme accent, Premium uses the premium accent, Total uses a neon blue, and Free keeps the existing muted/free color.
