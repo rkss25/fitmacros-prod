@@ -1,3 +1,12 @@
+## ADMIN-01 — Admin authority route and compact screen
+
+- Added Firebase custom-claim normalization and auth-store state for server-issued admin access (`admin`, `adminRole`, and optional `adminScopes`).
+- Registered `/admin` as a protected, non-public app route and kept it out of public route maps, sitemap surfaces, and public navigation.
+- Added the first real compact `AdminScreen` with collapsible sections for overview, system health, user lookup/support, auto-log maintenance, admin jobs, audit logs, roadmap/public content, feature requests, auth/email/billing operations, and dangerous actions.
+- Added access-denied, claim-loading, claim-refresh, and claim-failed states so normal users cannot use the admin screen and owner admins can refresh server-issued claims after setup.
+- Documented the admin authority model and intentionally left backend admin APIs, Firestore admin collections, roadmap/feedback CRUD, user lookup, audit/job reads, auto-log execution, billing writes, and impersonation disabled until their own phases.
+- No public marketing pages, authenticated user tabs, billing logic, auth-provider flows, Firebase Functions, Firestore rules, food logging, auto-log execution, simulator/engine, ads, or analytics behavior were changed.
+
 ## 2026-06-16 – Test expectation alignment for current product contracts
 
 - Updated public footer content tests to match the current metadata-safe footer contract: 5 company links, 3 legal links, and 4 social labels.

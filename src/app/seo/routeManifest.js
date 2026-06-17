@@ -275,6 +275,7 @@ export const seoRouteManifest = [
   createProtectedRoute({ path: '/notifications', title: 'Notifications', appTab: 'notifications' }),
   createProtectedRoute({ path: '/projection-simulator', title: 'Projection simulator', appTab: 'projectionSimulator' }),
   createProtectedRoute({ path: '/meals', title: 'Meals', appTab: 'templates' }),
+  createProtectedRoute({ path: '/admin', title: 'Admin', appTab: 'admin' }),
 ];
 
 const routeByPath = new Map(seoRouteManifest.map((route) => [route.path, route]));

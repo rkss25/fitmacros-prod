@@ -1,3 +1,4 @@
+import { DEFAULT_ADMIN_CLAIMS } from '../lib/firebase/adminClaims';
 import { useAuthStore } from './authStore';
 
 export function selectAuthUser() {
@@ -56,6 +57,22 @@ export function selectAuthBootstrapStatus() {
   return useAuthStore.getState().authBootstrapStatus || 'idle';
 }
 
+export function selectAdminClaims() {
+  return useAuthStore.getState().adminClaims || { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} };
+}
+
+export function selectIsAdmin() {
+  return Boolean(selectAdminClaims().admin);
+}
+
+export function selectAdminRole() {
+  return selectAdminClaims().adminRole || '';
+}
+
+export function selectAdminClaimsStatus() {
+  return useAuthStore.getState().adminClaimsStatus || 'idle';
+}
+
 export function useAuthUser() {
   return useAuthStore((state) => state.user || null);
 }
@@ -112,6 +129,22 @@ export function useAuthBootstrapStatus() {
   return useAuthStore((state) => state.authBootstrapStatus || 'idle');
 }
 
+export function useAdminClaims() {
+  return useAuthStore((state) => state.adminClaims || { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} });
+}
+
+export function useIsAdmin() {
+  return useAuthStore((state) => Boolean(state.adminClaims?.admin));
+}
+
+export function useAdminRole() {
+  return useAuthStore((state) => state.adminClaims?.adminRole || '');
+}
+
+export function useAdminClaimsStatus() {
+  return useAuthStore((state) => state.adminClaimsStatus || 'idle');
+}
+
 export function useInitAuthAction() {
   return useAuthStore((state) => state.initAuth);
 }
@@ -138,4 +171,9 @@ export function useClearAuthErrorAction() {
 
 export function useClearAuthLoginHandoffAction() {
   return useAuthStore((state) => state.clearAuthLoginHandoff);
+}
+
+
+export function useRefreshAdminClaimsAction() {
+  return useAuthStore((state) => state.refreshAdminClaims);
 }

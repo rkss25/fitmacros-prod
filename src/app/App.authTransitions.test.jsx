@@ -274,6 +274,8 @@ function resetAllStores() {
     authProviderInProgress: '',
     authLastProvider: '',
     authLoginHandoffActive: false,
+    adminClaims: { admin: false, adminRole: '', adminScopes: {} },
+    adminClaimsStatus: 'idle',
     authBootstrapProfile: null,
     authBootstrapWasCreated: false,
     authBootstrapStatus: 'idle',

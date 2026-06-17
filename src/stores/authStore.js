@@ -16,6 +16,7 @@ import {
   normalizeAuthProviderId,
   resolveFirebaseUserPrimaryProvider,
 } from '../lib/firebase/authProviders';
+import { DEFAULT_ADMIN_CLAIMS, resolveAdminClaimsForUser } from '../lib/firebase/adminClaims';
 import { ensureUserProfileBootstrap } from '../lib/firebase/profileRepo';
 import {
   clearAnalyticsUserContext,
@@ -111,6 +112,27 @@ function isValidEmailInput(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+
+async function resolveAdminClaimsSafely(user, reportContext = {}) {
+  try {
+    return {
+      claims: await resolveAdminClaimsForUser(user, reportContext),
+      status: 'loaded',
+    };
+  } catch (error) {
+    reportError(error, {
+      area: 'auth',
+      action: 'resolve_admin_claims',
+      ...reportContext,
+    });
+
+    return {
+      claims: { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} },
+      status: 'failed',
+    };
+  }
+}
+
 export const useAuthStore = create((set, get) => ({
   user: null,
   authLoading: true,
@@ -124,6 +146,8 @@ export const useAuthStore = create((set, get) => ({
   authProviderInProgress: '',
   authLastProvider: '',
   authLoginHandoffActive: false,
+  adminClaims: { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} },
+  adminClaimsStatus: 'idle',
   authBootstrapProfile: null,
   authBootstrapWasCreated: false,
   authBootstrapStatus: 'idle',
@@ -196,6 +220,8 @@ export const useAuthStore = create((set, get) => ({
               authError: '',
               authLoginHandoffActive:
                 get().authLoginHandoffActive || isPopupLoginHandoff,
+              adminClaims: { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} },
+              adminClaimsStatus: 'loading',
               authBootstrapProfile: null,
               authBootstrapWasCreated: false,
               authBootstrapStatus: 'loading',
@@ -207,6 +233,9 @@ export const useAuthStore = create((set, get) => ({
           );
 
           const { profile, wasCreated } = await ensureUserProfileBootstrap(user);
+          const adminClaimsResult = await resolveAdminClaimsSafely(user, {
+            uid: user.uid,
+          });
           setAnalyticsUserContext({
             userId: user.uid,
           });
@@ -235,6 +264,8 @@ export const useAuthStore = create((set, get) => ({
               emailLinkRetryAfterSeconds: 0,
               authProviderInProgress: '',
               authLastProvider: currentProvider,
+              adminClaims: adminClaimsResult.claims,
+              adminClaimsStatus: adminClaimsResult.status,
               authBootstrapProfile: profile || null,
               authBootstrapWasCreated: Boolean(wasCreated),
               authBootstrapStatus: 'loaded',
@@ -271,6 +302,8 @@ export const useAuthStore = create((set, get) => ({
                 ? AUTH_PROVIDER_IDS.EMAIL_LINK
                 : '',
               authLoginHandoffActive: false,
+              adminClaims: { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} },
+              adminClaimsStatus: 'idle',
               authBootstrapProfile: null,
               authBootstrapWasCreated: false,
               authBootstrapStatus: 'idle',
@@ -309,6 +342,8 @@ export const useAuthStore = create((set, get) => ({
               : get().emailLinkStatus,
             authProviderInProgress: '',
             authLoginHandoffActive: false,
+            adminClaims: { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} },
+            adminClaimsStatus: user ? 'failed' : 'idle',
             authBootstrapProfile: null,
             authBootstrapWasCreated: false,
             authBootstrapStatus: user ? 'failed' : 'idle',
@@ -505,6 +540,56 @@ export const useAuthStore = create((set, get) => ({
         unsubscribe();
       }
     };
+  },
+
+  refreshAdminClaims: async (options = {}) => {
+    const user = get().user;
+
+    if (!user) {
+      safeSetStoreState(
+        set,
+        {
+          adminClaims: { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} },
+          adminClaimsStatus: 'idle',
+        },
+        {
+          storeName: 'authStore',
+          actionName: 'refresh_admin_claims_no_user',
+        }
+      );
+
+      return { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} };
+    }
+
+    safeSetStoreState(
+      set,
+      {
+        adminClaimsStatus: 'loading',
+      },
+      {
+        storeName: 'authStore',
+        actionName: 'refresh_admin_claims_start',
+      }
+    );
+
+    const result = await resolveAdminClaimsSafely(user, {
+      uid: user.uid,
+      forceRefresh: options.forceRefresh !== false,
+    });
+
+    safeSetStoreState(
+      set,
+      {
+        adminClaims: result.claims,
+        adminClaimsStatus: result.status,
+      },
+      {
+        storeName: 'authStore',
+        actionName: 'refresh_admin_claims_complete',
+      }
+    );
+
+    return result.claims;
   },
 
   loginWithGoogle: async () => {

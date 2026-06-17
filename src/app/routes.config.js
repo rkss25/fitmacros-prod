@@ -22,6 +22,7 @@ export const publicRouteMap = new Proxy(staticPublicRouteMap, {
 });
 
 export const ONBOARDING_ROUTE = '/onboarding';
+export const ADMIN_ROUTE = '/admin';
 
 export const appRouteByTab = {
   dashboard: '/today',
@@ -33,6 +34,7 @@ export const appRouteByTab = {
   premium: '/premium',
   notifications: '/notifications',
   projectionSimulator: '/projection-simulator',
+  admin: ADMIN_ROUTE,
 };
 
 export const appTabByRoute = Object.fromEntries(
