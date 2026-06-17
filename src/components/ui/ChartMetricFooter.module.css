@@ -15,7 +15,9 @@
   --chart-metric-card-min-height: 45px;
   --chart-metric-card-padding: 7px 8px;
   --chart-metric-card-label-size: var(--chart-type-label-size);
-  --chart-metric-card-value-size: var(--chart-type-footer-value-size);
+  --chart-metric-card-value-size: var(--type-size-label);
+  --chart-metric-card-unit-size: var(--type-size-micro);
+  --chart-metric-card-unit-color: #A8A8AD;
 }
 
 .item {
@@ -85,10 +87,10 @@
 
 .unit {
   flex-shrink: 0;
-  font-size: max(0.58em, var(--chart-type-badge-size));
+  font-size: var(--chart-metric-card-unit-size, var(--chart-type-unit-size));
   line-height: 1;
   font-weight: var(--font-weight-medium);
-  color: var(--chart-type-muted-color);
+  color: var(--chart-metric-card-unit-color, var(--chart-type-muted-color));
 }
 
 .dot {

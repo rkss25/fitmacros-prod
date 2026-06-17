@@ -93,11 +93,21 @@ const adminGetJobRuns = vi.fn(async () => ({
   ok: true,
   payload: { jobs: [{ id: 'job-1', summary: 'Auto-log reconciliation dry-run.' }] },
 }));
+const adminPreviewAutoBackfill = vi.fn(async () => ({
+  ok: true,
+  payload: { autoBackfill: { previewStatus: 'Ready for run', usersNeedingBackfill: 1, missingEntries: 2 } },
+}));
+const adminRunAutoBackfill = vi.fn(async () => ({
+  ok: true,
+  payload: { autoBackfill: { previewStatus: 'Ready for dry run', usersNeedingBackfill: 0, missingEntries: 0, createdEntries: 2 } },
+}));
 
 vi.mock('./adminApi', () => ({
   adminGetOverview: (...args) => adminGetOverview(...args),
   adminGetAuditLogs: (...args) => adminGetAuditLogs(...args),
   adminGetJobRuns: (...args) => adminGetJobRuns(...args),
+  adminPreviewAutoBackfill: (...args) => adminPreviewAutoBackfill(...args),
+  adminRunAutoBackfill: (...args) => adminRunAutoBackfill(...args),
 }));
 
 import { useAuthStore } from '../../stores/authStore';

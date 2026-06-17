@@ -61,15 +61,17 @@ describe('useAppBootstrap', () => {
     await waitFor(() => { expect(props.loadProfile).toHaveBeenCalledTimes(1); });
     expect(props.reconcileAutoLogs).not.toHaveBeenCalled();
   });
-  it('retries auto-log reconciliation after templates changed during an active reconciliation', async () => {
-    const props = buildProps(); const secondTemplate = { ...recurringTemplate, id: 'tpl_2', name: 'Dinner' }; const expandedTemplates = [recurringTemplate, secondTemplate];
+  it('does not run client auto-log reconciliation after templates change because auto-log is server-managed', async () => {
+    const props = buildProps();
+    const secondTemplate = { ...recurringTemplate, id: 'tpl_2', name: 'Dinner' };
+    const expandedTemplates = [recurringTemplate, secondTemplate];
     const { rerender } = renderHook((nextProps) => useAppBootstrap(nextProps), { initialProps: props });
-    await waitFor(() => { expect(props.reconcileAutoLogs).toHaveBeenCalledTimes(1); });
+
+    await waitFor(() => { expect(props.loadProfile).toHaveBeenCalledTimes(1); });
     rerender({ ...props, templates: expandedTemplates, autoLogReconciling: true });
-    await waitFor(() => { expect(props.reconcileAutoLogs).toHaveBeenCalledTimes(2); });
     rerender({ ...props, templates: expandedTemplates, autoLogReconciling: false });
-    await waitFor(() => { expect(props.reconcileAutoLogs).toHaveBeenCalledTimes(3); });
-    expect(props.reconcileAutoLogs.mock.calls[2][1]).toMatchObject({ templates: expandedTemplates, isPremium: true, effectiveHistoryDays: 14 });
+
+    expect(props.reconcileAutoLogs).not.toHaveBeenCalled();
   });
 
   it('quietly retries bootstrap data after a recoverable Firestore startup failure', async () => {

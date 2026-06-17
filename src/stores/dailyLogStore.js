@@ -6,16 +6,10 @@ import {
   logCustomDayEntry,
   deleteDayEntry,
   listDailySummariesPage,
-  reconcileAutoLogEntries,
   upsertDayAdjustment,
 } from '../lib/firebase/dailyLogRepo';
 import { getTodayKey } from '../lib/utils/date';
 import { computeEnginePhysiology, getEngineLoggingStreak } from '../core/engine/indexPublic';
-import {
-  buildAutoLogTemplateStateSignature,
-  buildNextAutoLogStateAfterPass,
-  resolveAutoLogSessionPlan,
-} from '../domain/autoLog';
 import {
   ENTRY_SOURCE_TYPES,
   buildDailyContextSnapshot,
@@ -46,7 +40,6 @@ import {
   HISTORY_PAGE_SIZE_DEFAULT,
 } from './dailyLogStore.helpers';
 import { buildInitialDailyLogState } from './dailyLogStore.state';
-import { saveUserAutoLogState } from '../lib/firebase/profileRepo';
 import { useProfileStore } from './profileStore';
 import { createDailyLogReadActions } from './dailyLogStore.readActions';
 import { createDailyLogWriteActions } from './dailyLogStore.writeActions';
@@ -58,14 +51,10 @@ const dailyLogStoreDeps = {
   logCustomDayEntry,
   deleteDayEntry,
   listDailySummariesPage,
-  reconcileAutoLogEntries,
   upsertDayAdjustment,
   getTodayKey,
   computeEnginePhysiology,
   getEngineLoggingStreak,
-  buildAutoLogTemplateStateSignature,
-  buildNextAutoLogStateAfterPass,
-  resolveAutoLogSessionPlan,
   ENTRY_SOURCE_TYPES,
   buildDailyContextSnapshot,
   normalizeDayEntry,
@@ -92,7 +81,6 @@ const dailyLogStoreDeps = {
   writeHistoryDaysToCache,
   HISTORY_PAGE_SIZE_DEFAULT,
   buildInitialDailyLogState,
-  saveUserAutoLogState,
   useProfileStore,
 };
 

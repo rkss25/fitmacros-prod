@@ -12,7 +12,6 @@ import {
 import { recoveryReasonCodes } from '../runtime/recoveryReasonCodes';
 import { validateBootstrapPayload } from '../runtime/stateValidation';
 import { useUiStore } from '../../stores/uiStore';
-import { buildAutoLogTemplateStateSignature } from '../../domain/autoLog';
 import { getDataLayerReasonCode, isDataLayerError } from '../runtime/dataLayerErrors';
 import {
   markFirebaseAuthReady,
@@ -376,32 +375,9 @@ export default function useAppBootstrap({
     };
   }, [clearDataRecoveryTimer]);
   useEffect(() => {
-    if (
-      !authReady ||
-      appBootstrapping ||
-      !billingReady ||
-      !userId ||
-      !profile ||
-      !canBootstrapUserState ||
-      !isOnboardingComplete
-    ) {
-      return;
-    }
-
-    const hasEnabledAutoLogTemplate = Boolean(
-      buildAutoLogTemplateStateSignature(Array.isArray(templates) ? templates : [])
-    );
-
-    if (!autoLogEnabled || !hasEnabledAutoLogTemplate) {
-      return;
-    }
-
-    void reconcileAutoLogs(userId, {
-      profile,
-      templates,
-      isPremium: true,
-      effectiveHistoryDays: autoLogHistoryDaysLimit,
-    });
+    // Auto-log creation is server-owned. The client no longer performs recurring
+    // log backfill on bootstrap, avoiding overlap with the scheduled Cloud
+    // Function and admin manual recovery job.
   }, [
     authReady,
     appBootstrapping,

@@ -5481,3 +5481,21 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Public About, Features, Pricing UI/copy structure, shared public marketing CSS, analytics event correction for About/Features, tests, docs, and changelog only.
 - No Landing visuals, Sign In auth behavior, auth providers, account linking, Paddle/billing checkout logic, authenticated screens, Firebase rules, simulator/engine, ads, or food logging behavior was modified.
+
+## ADMIN-17 — Server-owned auto-log backfill and shared chart metric typography
+**Date:** 2026-06-17
+**Type:** admin backend job, client auto-log migration, shared UI refinement
+
+### Changed
+- Added server-owned premium auto-log backfill support through Firebase Functions with a scheduled job, admin dry-run endpoint, and admin run endpoint.
+- Added duplicate-safe auto-log slot/entry creation using deterministic slot keys so scheduled and manual runs do not create repeated entries.
+- Added an auto-backfill job lock, preview summary, job run records, and admin audit logging for manual and scheduled executions.
+- Wired the Admin Auto-backfill Job section to real Dry Run and Run Job actions while keeping the section refresh scoped to job state.
+- Disabled client-side recurring auto-log creation/backfill so the client no longer overlaps with the scheduled Cloud Function path.
+- Updated auto-log integration/bootstrap tests to assert the client is now server-managed for recurring auto-log maintenance.
+- Corrected shared chart metric footer typography so chart footer values use the shared 14px value sizing and units like `m` render separately at the shared micro/unit styling.
+- Kept Auto-backfill helper text aligned with the action button group.
+
+### Scope
+- Admin auto-backfill backend job wiring, Firebase Functions scheduled/manual endpoints, client auto-log write-path migration, shared chart metric footer typography, tests, and changelog only.
+- No Stripe function cleanup, Paddle subscription behavior, Firestore rules, public pages, onboarding, simulator, food entry UI, or analytics configuration was modified.

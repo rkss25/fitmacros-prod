@@ -12,14 +12,9 @@ export function createDailyLogReadActions({ set, get, deps }) {
     getDaySummary,
     listDayEntries,
     listDailySummariesPage,
-    reconcileAutoLogEntries,
     getTodayKey,
     computeEnginePhysiology,
     getEngineLoggingStreak,
-    buildAutoLogTemplateStateSignature,
-    buildNextAutoLogStateAfterPass,
-    resolveAutoLogSessionPlan,
-    buildDailyContextSnapshot,
     normalizeDayEntry,
     normalizeDaySummary,
     sortDaySummaries,
@@ -41,25 +36,8 @@ export function createDailyLogReadActions({ set, get, deps }) {
     upsertHistorySummaryInCaches,
     writeHistoryDaysToCache,
     HISTORY_PAGE_SIZE_DEFAULT,
-    saveUserAutoLogState,
-    useProfileStore,
   } = deps;
 
-
-  function getDailyContextSnapshot(dayId, profileRecord = null) {
-    const resolvedProfileRecord =
-      profileRecord || useProfileStore?.getState?.().profile || {};
-    const profile = resolvedProfileRecord?.profile || {};
-    const activeTarget = resolvedProfileRecord?.activeTarget || null;
-    const physiology = computeEnginePhysiology(profile);
-
-    return buildDailyContextSnapshot({
-      dayId,
-      activeTarget,
-      physiology,
-      profile,
-    });
-  }
 
   return {
   loadDaySummary: async (uid, dayId = get().selectedDayId, options = {}) => {
@@ -331,307 +309,27 @@ export function createDailyLogReadActions({ set, get, deps }) {
   reconcileAutoLogs: async (uid, options = {}) => {
     if (!uid) return { createdEntries: [], skipped: true };
 
-    const todayKey =
-      String(options.todayKey || getTodayKey()).trim() || getTodayKey();
-    const currentState = get();
-    const requestedPremiumState = Boolean(options.isPremium);
-    const templateStateSignature = buildAutoLogTemplateStateSignature(
-      Array.isArray(options.templates) ? options.templates : []
-    );
-    const hasQueuedMaintenance = Boolean(
-      currentState.autoLogMaintenanceQueued ||
-        options?.profile?.autoLog?.pendingDayKeys?.length ||
-        options?.profile?.autoLog?.unresolvedDayKeys?.length
-    );
-    const hasEnabledAutoLogTemplate = Boolean(templateStateSignature);
-
-    if (currentState.autoLogReconciling) {
-      return { createdEntries: [], skipped: true };
-    }
-
-    if (!requestedPremiumState || !hasEnabledAutoLogTemplate) {
-      safeSetStoreState(
-        set,
-        {
-          autoLogReconciling: false,
-          autoLogError: '',
-          lastAutoLogReconciledDayKey: todayKey,
-          lastAutoLogReconciledPremiumState: requestedPremiumState,
-          lastAutoLogReconciledTemplateStateSignature: templateStateSignature,
-          autoLogMaintenanceQueued: false,
-        },
-        {
-          storeName: 'dailyLogStore',
-          actionName: 'reconcile_auto_logs_gate_skipped',
-        }
-      );
-
-      return {
-        createdEntries: [],
-        skipped: true,
-        gated: true,
-      };
-    }
-
-    if (currentState.autoLogPermissionDeniedForSession) {
-      safeSetStoreState(
-        set,
-        {
-          autoLogReconciling: false,
-          autoLogError: '',
-          autoLogMaintenanceQueued: false,
-        },
-        {
-          storeName: 'dailyLogStore',
-          actionName: 'reconcile_auto_logs_permission_skipped',
-        }
-      );
-
-      return {
-        createdEntries: [],
-        skipped: true,
-        permissionDenied: true,
-      };
-    }
-
-    if (
-      !hasQueuedMaintenance &&
-      currentState.lastAutoLogReconciledDayKey === todayKey &&
-      currentState.lastAutoLogReconciledPremiumState ===
-        requestedPremiumState &&
-      currentState.lastAutoLogReconciledTemplateStateSignature ===
-        templateStateSignature
-    ) {
-      return { createdEntries: [], skipped: true };
-    }
+    const todayKey = String(options.todayKey || getTodayKey()).trim() || getTodayKey();
 
     safeSetStoreState(
       set,
       {
-        autoLogReconciling: true,
+        autoLogReconciling: false,
         autoLogError: '',
+        lastAutoLogReconciledDayKey: todayKey,
+        autoLogMaintenanceQueued: false,
       },
       {
         storeName: 'dailyLogStore',
-        actionName: 'reconcile_auto_logs_start',
+        actionName: 'reconcile_auto_logs_server_managed',
       }
     );
 
-    try {
-      const templates = Array.isArray(options.templates)
-        ? options.templates
-        : [];
-      const profileRecord = options.profile || null;
-      const isPremium = requestedPremiumState;
-      const autoLogState = profileRecord?.autoLog || {};
-      const sessionPlan = resolveAutoLogSessionPlan(
-        autoLogState,
-        todayKey,
-        undefined,
-        {
-          isPremium,
-          effectiveHistoryDays: options.effectiveHistoryDays,
-          templateStateSignature,
-        }
-      );
-      const dayKeys = sessionPlan.dayKeysForThisPass;
-      if (!dayKeys.length) {
-        safeSetStoreState(
-          set,
-          {
-            autoLogReconciling: false,
-            autoLogError: '',
-            lastAutoLogReconciledDayKey: todayKey,
-            lastAutoLogReconciledPremiumState: isPremium,
-            lastAutoLogReconciledTemplateStateSignature: templateStateSignature,
-            autoLogMaintenanceQueued: Boolean(sessionPlan.queuedDayKeys?.length),
-          },
-          {
-            storeName: 'dailyLogStore',
-            actionName: 'reconcile_auto_logs_no_due_days',
-          }
-        );
-
-        return {
-          createdEntries: [],
-          skipped: true,
-          hasMore: Boolean(sessionPlan.queuedDayKeys?.length),
-        };
-      }
-
-      const result = await reconcileAutoLogEntries(uid, templates, {
-        autoLog: autoLogState,
-        dayKeys,
-        todayKey,
-        contextSnapshot: getDailyContextSnapshot(todayKey, profileRecord),
-      });
-      const createdEntries = Array.isArray(result?.createdEntries)
-        ? result.createdEntries
-        : [];
-      const nextAutoLogState = buildNextAutoLogStateAfterPass(
-        autoLogState,
-        sessionPlan,
-        {
-          processedDayKeys: dayKeys,
-          unresolvedDayKeys: Array.isArray(result?.unresolvedDayKeys)
-            ? result.unresolvedDayKeys
-            : [],
-        },
-        todayKey,
-        {
-          isPremium,
-          templateStateSignature,
-        }
-      );
-      const savedAutoLogState = await saveUserAutoLogState(uid, nextAutoLogState);
-
-      if (savedAutoLogState) {
-        const profileStore = useProfileStore.getState();
-        profileStore.setProfileLocal({
-          ...(profileRecord || profileStore.profile || {}),
-          autoLog: savedAutoLogState,
-        });
-      }
-
-      const fetchedAt = now();
-
-      safeSetStoreState(
-        set,
-        (state) => {
-          const nextState = {
-            autoLogReconciling: false,
-            autoLogError: '',
-            lastAutoLogReconciledDayKey: todayKey,
-            lastAutoLogReconciledPremiumState: isPremium,
-            lastAutoLogReconciledTemplateStateSignature: templateStateSignature,
-            autoLogMaintenanceQueued: Boolean(savedAutoLogState?.pendingDayKeys?.length),
-          };
-
-          for (const createdResult of createdEntries) {
-            const targetDayId = String(createdResult?.dayId || '').trim();
-            const createdEntry = normalizeDayEntry(createdResult?.entry);
-            const nextSummary = normalizeDaySummary(createdResult?.summary);
-
-            if (!targetDayId || !createdEntry || !nextSummary) {
-              continue;
-            }
-
-            nextState.historyEntriesByDay = {
-              ...(nextState.historyEntriesByDay || state.historyEntriesByDay || {}),
-              [targetDayId]: [
-                createdEntry,
-                ...((nextState.historyEntriesByDay || state.historyEntriesByDay || {})[
-                  targetDayId
-                ] || []).filter((item) => item.id !== createdEntry.id),
-              ],
-            };
-            nextState.historyEntriesLastFetchedAtByDay = {
-              ...(nextState.historyEntriesLastFetchedAtByDay ||
-                state.historyEntriesLastFetchedAtByDay || {}),
-              [targetDayId]: fetchedAt,
-            };
-            nextState.daySummaryLastFetchedAtByDay = {
-              ...(nextState.daySummaryLastFetchedAtByDay ||
-                state.daySummaryLastFetchedAtByDay || {}),
-              [targetDayId]: fetchedAt,
-            };
-            nextState.historyDays = sortDaySummaries(
-              upsertHistorySummary(
-                nextState.historyDays || state.historyDays || [],
-                nextSummary
-              )
-            );
-            nextState.historyDaysByRequestKey = upsertHistorySummaryInCaches(
-              nextState.historyDaysByRequestKey ||
-                state.historyDaysByRequestKey || {},
-              nextSummary
-            );
-            nextState.historyLastFetchedAtByRequestKey =
-              touchHistoryCacheTimestamps(
-                nextState.historyLastFetchedAtByRequestKey ||
-                  state.historyLastFetchedAtByRequestKey || {},
-                fetchedAt
-              );
-
-            if (targetDayId === todayKey) {
-              nextState.todayEntries = [
-                createdEntry,
-                ...(nextState.todayEntries || state.todayEntries || []).filter(
-                  (item) => item.id !== createdEntry.id
-                ),
-              ];
-              nextState.todaySummary = nextSummary;
-            }
-
-            if (shouldSyncSelectedDay(state.selectedDayId, targetDayId)) {
-              nextState.dayEntries = [
-                createdEntry,
-                ...(nextState.dayEntries || state.dayEntries || []).filter(
-                  (item) => item.id !== createdEntry.id
-                ),
-              ];
-              nextState.daySummary = nextSummary;
-            }
-          }
-
-          return nextState;
-        },
-        {
-          storeName: 'dailyLogStore',
-          actionName: 'reconcile_auto_logs_success',
-        }
-      );
-
-      return {
-        createdEntries,
-        skipped: false,
-        hasMore: Boolean(savedAutoLogState?.pendingDayKeys?.length),
-      };
-    } catch (error) {
-      if (isPermissionDeniedError(error)) {
-        safeSetStoreState(
-          set,
-          {
-            autoLogReconciling: false,
-            autoLogError: '',
-            autoLogMaintenanceQueued: false,
-            autoLogPermissionDeniedForSession: true,
-          },
-          {
-            storeName: 'dailyLogStore',
-            actionName: 'reconcile_auto_logs_permission_denied_skipped',
-          }
-        );
-
-        return {
-          createdEntries: [],
-          skipped: true,
-          permissionDenied: true,
-        };
-      }
-
-      reportError(error, {
-        area: 'daily_log',
-        action: 'reconcile_auto_logs',
-      });
-
-      safeSetStoreState(
-        set,
-        {
-          autoLogReconciling: false,
-          autoLogError: getUserFacingNetworkMessage(
-            error,
-            'Unable to reconcile recurring logs right now.'
-          ),
-        },
-        {
-          storeName: 'dailyLogStore',
-          actionName: 'reconcile_auto_logs_failure',
-        }
-      );
-
-      return { createdEntries: [], skipped: false, error: true };
-    }
+    return {
+      createdEntries: [],
+      skipped: true,
+      serverManaged: true,
+    };
   },
 
   loadHistoryDays: async (uid, limit, options = {}) => {

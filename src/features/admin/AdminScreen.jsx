@@ -38,7 +38,13 @@ import {
   useSetAdminPlanSimulationModeAction,
 } from '../../stores/authStore.selectors';
 import { useSetActiveTabAction } from '../../stores/uiStore.selectors';
-import { adminGetAuditLogs, adminGetJobRuns, adminGetOverview } from './adminApi';
+import {
+  adminGetAuditLogs,
+  adminGetJobRuns,
+  adminGetOverview,
+  adminPreviewAutoBackfill,
+  adminRunAutoBackfill,
+} from './adminApi';
 import styles from './AdminScreen.module.css';
 
 const DEFAULT_CHART_RANGE = '7';
@@ -140,8 +146,8 @@ function formatPercent(value) {
   return `${formatNumber(value, { maximumFractionDigits: 1 })}%`;
 }
 
-function formatMinutes(value) {
-  return `${formatNumber(value, { maximumFractionDigits: 1 })}m`;
+function formatMinuteValue(value) {
+  return formatNumber(value, { maximumFractionDigits: 1 });
 }
 
 function formatIsoDateForDisplay(value) {
@@ -579,6 +585,7 @@ export default function AdminScreen() {
   const [overviewRefreshing, setOverviewRefreshing] = useState(false);
   const [chartRefreshing, setChartRefreshing] = useState(false);
   const [jobsRefreshing, setJobsRefreshing] = useState(false);
+  const [jobActionRunning, setJobActionRunning] = useState('');
 
   const updateAdminData = useCallback((updater) => {
     setAdminData((current) => {
@@ -662,9 +669,59 @@ export default function AdminScreen() {
   async function handleBackfillRefresh() {
     setJobsRefreshing(true);
     try {
-      await refreshBackfillData();
+      await Promise.all([
+        refreshBackfillData(),
+        refreshOverviewData({ forceRefresh: true, mergeMode: 'overview' }),
+      ]);
     } finally {
       setJobsRefreshing(false);
+    }
+  }
+
+  function mergeAutoBackfillResult(result) {
+    if (!result?.ok) {
+      updateAdminData((current) => ({
+        ...current,
+        error: result?.error || 'Unable to update auto-backfill job.',
+      }));
+      return;
+    }
+
+    const autoBackfill = result.payload?.autoBackfill || null;
+    if (!autoBackfill) {
+      return;
+    }
+
+    updateAdminData((current) => ({
+      ...current,
+      overview: {
+        ...(current.overview || {}),
+        jobs: {
+          ...(current.overview?.jobs || {}),
+          autoBackfill,
+        },
+      },
+      error: '',
+    }));
+  }
+
+  async function handleDryRunBackfill() {
+    setJobActionRunning('dry_run');
+    try {
+      mergeAutoBackfillResult(await adminPreviewAutoBackfill());
+      await refreshBackfillData();
+    } finally {
+      setJobActionRunning('');
+    }
+  }
+
+  async function handleRunBackfill() {
+    setJobActionRunning('execute');
+    try {
+      mergeAutoBackfillResult(await adminRunAutoBackfill());
+      await refreshBackfillData();
+    } finally {
+      setJobActionRunning('');
     }
   }
 
@@ -753,7 +810,8 @@ export default function AdminScreen() {
     {
       key: 'avg-time-spent',
       label: 'Avg Time Spent',
-      value: formatMinutes(summary.averageSessionMinutes ?? summary.averageTimeSpentMinutes),
+      value: formatMinuteValue(summary.averageSessionMinutes ?? summary.averageTimeSpentMinutes),
+      unit: 'm',
     },
     {
       key: 'avg-active-users',
@@ -773,8 +831,10 @@ export default function AdminScreen() {
     { key: 'entries-needed', label: 'Missing Entries Estimate', value: formatNumber(jobSummary.missingEntries) },
     { key: 'running-lock', label: 'Running Job Lock', value: jobSummary.running ? 'Running' : 'Not running' },
     { key: 'job-records', label: 'Job Records Loaded', value: formatNumber(adminData.jobRuns.length) },
-    { key: 'last-job', label: 'Last Job', value: adminData.jobRuns[0]?.summary || 'None yet' },
+    { key: 'last-job', label: 'Last Job', value: jobSummary.summary || adminData.jobRuns[0]?.summary || 'None yet' },
   ];
+
+  const jobControlsDisabled = jobsRefreshing || Boolean(jobActionRunning) || Boolean(jobSummary.running);
 
   return (
     <main className={styles.screen} aria-label="Admin">
@@ -906,8 +966,12 @@ export default function AdminScreen() {
         </div>
         <div className={styles.jobActionGroup}>
           <div className={styles.jobActionsInBody}>
-            <Button type="button" variant="secondary" size="compact" disabled>Dry Run</Button>
-            <Button type="button" variant="primary" size="compact" disabled>Run Job</Button>
+            <Button type="button" variant="secondary" size="compact" onClick={handleDryRunBackfill} disabled={jobControlsDisabled}>
+              {jobActionRunning === 'dry_run' ? 'Checking…' : 'Dry Run'}
+            </Button>
+            <Button type="button" variant="primary" size="compact" onClick={handleRunBackfill} disabled={jobControlsDisabled}>
+              {jobActionRunning === 'execute' ? 'Running…' : 'Run Job'}
+            </Button>
           </div>
           <p className={styles.jobHelper}>Dry Run previews missing entries. Run Job creates them.</p>
         </div>

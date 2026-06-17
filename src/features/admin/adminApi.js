@@ -67,6 +67,14 @@ export function adminGetJobRuns(limit = 25) {
   return postAdmin('adminGetJobRuns', { limit });
 }
 
+export function adminPreviewAutoBackfill() {
+  return postAdmin('adminPreviewAutoBackfill');
+}
+
+export function adminRunAutoBackfill() {
+  return postAdmin('adminRunAutoBackfill');
+}
+
 export const adminApiInternals = {
   getFunctionsHttpUrl,
 };

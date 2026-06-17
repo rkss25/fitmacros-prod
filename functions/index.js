@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const admin = require('firebase-admin');
 const { onRequest } = require('firebase-functions/v2/https');
+const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { defineSecret } = require('firebase-functions/params');
 const logger = require('firebase-functions/logger');
 
@@ -61,6 +62,7 @@ const {
   normalizeLimit,
   serializeAdminAuditLog,
   serializeAdminJobRun,
+  timestampToIso,
 } = require('./adminHelpers');
 
 admin.initializeApp();
@@ -928,10 +930,601 @@ async function getAdminMetricsTrends(range = {}, currentSummary = {}) {
   };
 }
 
+
+const AUTO_LOG_JOB_TYPE = 'auto_backfill';
+const AUTO_LOG_JOB_LOCK_ID = 'autoBackfill';
+const AUTO_LOG_JOB_LOCK_TTL_MS = 15 * 60 * 1000;
+const AUTO_LOG_JOB_DEFAULT_USER_LIMIT = 50;
+const AUTO_LOG_JOB_DEFAULT_WRITE_LIMIT = 100;
+const AUTO_LOG_JOB_SCHEDULE = 'every 30 minutes';
+
+function autoLogBackfillStateRef(uid) {
+  return db.collection('autoLogBackfillState').doc(String(uid || '').trim());
+}
+
+function autoLogBackfillLockRef() {
+  return db.collection('adminJobLocks').doc(AUTO_LOG_JOB_LOCK_ID);
+}
+
+function autoLogBackfillPreviewRef() {
+  return db.collection('adminJobPreviews').doc(AUTO_LOG_JOB_LOCK_ID);
+}
+
+function normalizeText(value = '', fallback = '') {
+  return String(value ?? fallback).trim();
+}
+
+function roundMacroValue(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.round(number * 100) / 100 : 0;
+}
+
+function clampNonNegativeNumber(value) {
+  return Math.max(roundMacroValue(value), 0);
+}
+
+function normalizeIsoDayKey(value = '') {
+  const normalized = normalizeText(value);
+  return /^\d{4}-\d{2}-\d{2}$/.test(normalized) ? normalized : '';
+}
+
+function normalizeRecurringDaysOfWeek(value) {
+  if (!Array.isArray(value)) {
+    return [0, 1, 2, 3, 4, 5, 6];
+  }
+
+  return Array.from(new Set(value.map(Number).filter((day) => Number.isInteger(day) && day >= 0 && day <= 6))).sort((a, b) => a - b);
+}
+
+function normalizeRecurringLogForServer(value = {}) {
+  const isInfinite = value?.isInfinite !== false;
+  const timingMode = value?.timingMode === 'custom_time' ? 'custom_time' : 'category_default';
+  const scheduledMinute = Number(value?.scheduledMinuteOfDay);
+
+  return {
+    enabled: Boolean(value?.enabled),
+    isInfinite,
+    startDate: normalizeIsoDayKey(value?.startDate),
+    endDate: isInfinite ? '' : normalizeIsoDayKey(value?.endDate),
+    daysOfWeek: normalizeRecurringDaysOfWeek(value?.daysOfWeek),
+    timingMode,
+    scheduledMinuteOfDay: timingMode === 'custom_time' && Number.isInteger(scheduledMinute) && scheduledMinute >= 0 && scheduledMinute <= 1439
+      ? scheduledMinute
+      : null,
+  };
+}
+
+function normalizeTemplateForServer(id, data = {}) {
+  const recurringLog = normalizeRecurringLogForServer(data.recurringLog || {});
+
+  if (!id || !recurringLog.enabled) {
+    return null;
+  }
+
+  return {
+    id,
+    name: normalizeText(data.name || 'Meal', 'Meal').slice(0, 80) || 'Meal',
+    category: normalizeText(data.category || 'uncategorized', 'uncategorized').slice(0, 40) || 'uncategorized',
+    favorite: Boolean(data.favorite),
+    foodIconId: normalizeText(data.foodIconId || '').slice(0, 80),
+    defaultServings: Math.max(roundMacroValue(data.defaultServings || 1), 0),
+    proteinG: clampNonNegativeNumber(data.proteinG),
+    carbsG: clampNonNegativeNumber(data.carbsG),
+    fatG: clampNonNegativeNumber(data.fatG),
+    kcal: clampNonNegativeNumber(data.kcal),
+    recurringLog,
+  };
+}
+
+function getWeekdayFromDayKey(dayKey) {
+  const safeDayKey = normalizeIsoDayKey(dayKey);
+  if (!safeDayKey) return -1;
+  const date = new Date(`${safeDayKey}T00:00:00.000Z`);
+  return Number.isNaN(date.getTime()) ? -1 : date.getUTCDay();
+}
+
+function isTemplateDueOnDayServer(template, dayKey) {
+  const safeDayKey = normalizeIsoDayKey(dayKey);
+  const recurringLog = template?.recurringLog || {};
+
+  if (!template || !safeDayKey || !recurringLog.enabled) return false;
+  if (!recurringLog.startDate || safeDayKey < recurringLog.startDate) return false;
+  if (!recurringLog.isInfinite && recurringLog.endDate && safeDayKey > recurringLog.endDate) return false;
+
+  return Array.isArray(recurringLog.daysOfWeek) && recurringLog.daysOfWeek.includes(getWeekdayFromDayKey(safeDayKey));
+}
+
+function buildAutoLogSlotKeyServer(templateId, dayKey) {
+  const safeTemplateId = normalizeText(templateId);
+  const safeDayKey = normalizeIsoDayKey(dayKey);
+  return safeTemplateId && safeDayKey ? `${safeTemplateId}__${safeDayKey}` : '';
+}
+
+function resolveScheduledMinuteOfDayServer(template = {}) {
+  const recurringLog = template.recurringLog || {};
+  if (recurringLog.timingMode === 'custom_time' && Number.isInteger(recurringLog.scheduledMinuteOfDay)) {
+    return recurringLog.scheduledMinuteOfDay;
+  }
+
+  const category = normalizeText(template.category).toLowerCase();
+  if (category === 'breakfast') return 8 * 60;
+  if (category === 'lunch') return 13 * 60;
+  if (category === 'dinner') return 19 * 60;
+  if (category === 'snack') return 16 * 60;
+  return 12 * 60;
+}
+
+function buildAutoLoggedAtServer(dayKey, template = {}) {
+  const safeDayKey = normalizeIsoDayKey(dayKey) || formatDayKey(new Date());
+  const minuteOfDay = resolveScheduledMinuteOfDayServer(template);
+  const hours = Math.floor(minuteOfDay / 60);
+  const minutes = minuteOfDay % 60;
+  const date = new Date(Date.UTC(
+    Number(safeDayKey.slice(0, 4)),
+    Number(safeDayKey.slice(5, 7)) - 1,
+    Number(safeDayKey.slice(8, 10)),
+    hours,
+    minutes,
+    0,
+    0
+  ));
+  return Number.isNaN(date.getTime()) ? new Date() : admin.firestore.Timestamp.fromDate(date);
+}
+
+function buildTemplateSnapshotForServer(template = {}) {
+  return {
+    name: template.name,
+    category: template.category,
+    favorite: Boolean(template.favorite),
+    foodIconId: template.foodIconId || '',
+    defaultServings: Number(template.defaultServings || 1),
+    proteinG: Number(template.proteinG || 0),
+    carbsG: Number(template.carbsG || 0),
+    fatG: Number(template.fatG || 0),
+    kcal: Number(template.kcal || 0),
+    recurringLog: template.recurringLog || {},
+  };
+}
+
+function buildAutoLogEntryForServer(template, dayKey, slotKey) {
+  const servings = Math.max(Number(template.defaultServings || 1), 0);
+  const loggedAt = buildAutoLoggedAtServer(dayKey, template);
+
+  return {
+    templateId: template.id,
+    templateName: template.name || 'Meal',
+    category: template.category || 'uncategorized',
+    foodIconId: template.foodIconId || '',
+    servings,
+    proteinG: roundMacroValue(Number(template.proteinG || 0) * servings),
+    carbsG: roundMacroValue(Number(template.carbsG || 0) * servings),
+    fatG: roundMacroValue(Number(template.fatG || 0) * servings),
+    kcal: roundMacroValue(Number(template.kcal || 0) * servings),
+    source: 'auto_log',
+    autoLogSlotKey: slotKey,
+    autoLoggedForDayKey: dayKey,
+    loggedAt,
+    templateSnapshot: buildTemplateSnapshotForServer(template),
+    clientMutationScope: 'daily_log_entry',
+    schemaVersion: 1,
+  };
+}
+
+function getEntryTotalsForServer(entry = {}) {
+  return {
+    proteinG: clampNonNegativeNumber(entry.proteinG),
+    carbsG: clampNonNegativeNumber(entry.carbsG),
+    fatG: clampNonNegativeNumber(entry.fatG),
+    kcal: clampNonNegativeNumber(entry.kcal),
+  };
+}
+
+function mergeTotalsForServer(base = {}, delta = {}) {
+  return {
+    proteinG: clampNonNegativeNumber(Number(base.proteinG || 0) + Number(delta.proteinG || 0)),
+    carbsG: clampNonNegativeNumber(Number(base.carbsG || 0) + Number(delta.carbsG || 0)),
+    fatG: clampNonNegativeNumber(Number(base.fatG || 0) + Number(delta.fatG || 0)),
+    kcal: clampNonNegativeNumber(Number(base.kcal || 0) + Number(delta.kcal || 0)),
+  };
+}
+
+function resolveUserTimeZone(profile = {}) {
+  const candidate = normalizeText(
+    profile.timeZone ||
+      profile.timezone ||
+      profile.preferences?.timeZone ||
+      profile.preferences?.timezone ||
+      profile.preferences?.ianaTimeZone ||
+      ''
+  );
+
+  if (candidate) {
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: candidate }).format(new Date());
+      return candidate;
+    } catch {
+      // Fall back below.
+    }
+  }
+
+  return 'UTC';
+}
+
+function getLocalDayKeyForTimeZone(timeZone = 'UTC', now = new Date()) {
+  const formatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  const parts = formatter.formatToParts(now).reduce((acc, part) => {
+    acc[part.type] = part.value;
+    return acc;
+  }, {});
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+async function listPremiumUserIdsForAutoBackfill(limit = AUTO_LOG_JOB_DEFAULT_USER_LIMIT) {
+  const premiumUserIds = [];
+  const snapshot = await db.collectionGroup('entitlements').get();
+
+  for (const entitlementDoc of snapshot.docs) {
+    if (premiumUserIds.length >= limit) break;
+    if (entitlementDoc.id !== 'premium') continue;
+    if (!isPremiumEntitlementData(entitlementDoc.data() || {})) continue;
+
+    const pathParts = entitlementDoc.ref.path.split('/');
+    const usersIndex = pathParts.indexOf('users');
+    const uid = usersIndex >= 0 ? pathParts[usersIndex + 1] : '';
+    if (uid) premiumUserIds.push(uid);
+  }
+
+  return premiumUserIds;
+}
+
+async function listRecurringTemplatesForUser(uid) {
+  const snapshot = await db.collection(`users/${uid}/templates`).get();
+  return snapshot.docs
+    .map((templateDoc) => normalizeTemplateForServer(templateDoc.id, templateDoc.data() || {}))
+    .filter(Boolean);
+}
+
+async function inspectAutoLogSlot(uid, dayKey, template) {
+  const slotKey = buildAutoLogSlotKeyServer(template.id, dayKey);
+  if (!slotKey) return { status: 'invalid', missing: false, slotKey };
+
+  const slotRef = db.doc(`users/${uid}/auto_log_slots/${slotKey}`);
+  const slotSnap = await slotRef.get();
+
+  if (slotSnap.exists && String(slotSnap.get('status') || '') === 'deleted') {
+    return { status: 'deleted', missing: false, slotKey };
+  }
+
+  if (slotSnap.exists && String(slotSnap.get('status') || '') === 'logged') {
+    const entryId = normalizeText(slotSnap.get('entryId') || slotKey) || slotKey;
+    const entrySnap = await db.doc(`users/${uid}/daily_logs/${dayKey}/entries/${entryId}`).get();
+    return {
+      status: entrySnap.exists ? 'existing' : 'missing_entry',
+      missing: !entrySnap.exists,
+      slotKey,
+      entryId,
+    };
+  }
+
+  return { status: 'missing_slot', missing: true, slotKey, entryId: slotKey };
+}
+
+async function createAutoLogSlotForServer(uid, dayKey, template, slotKey) {
+  const dayRef = db.doc(`users/${uid}/daily_logs/${dayKey}`);
+  const slotRef = db.doc(`users/${uid}/auto_log_slots/${slotKey}`);
+  const entryRef = db.doc(`users/${uid}/daily_logs/${dayKey}/entries/${slotKey}`);
+  const createdEntry = buildAutoLogEntryForServer(template, dayKey, slotKey);
+
+  return db.runTransaction(async (transaction) => {
+    const [slotSnap, entrySnap, daySnap] = await Promise.all([
+      transaction.get(slotRef),
+      transaction.get(entryRef),
+      transaction.get(dayRef),
+    ]);
+
+    if (slotSnap.exists && String(slotSnap.get('status') || '') === 'deleted') {
+      return { created: false, skipped: 'deleted_slot' };
+    }
+
+    if (entrySnap.exists) {
+      transaction.set(
+        slotRef,
+        {
+          templateId: template.id,
+          dayId: dayKey,
+          status: 'logged',
+          entryId: entryRef.id,
+          clientMutationScope: 'auto_log_slot',
+          schemaVersion: 1,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          createdAt: slotSnap.exists ? slotSnap.get('createdAt') || admin.firestore.FieldValue.serverTimestamp() : admin.firestore.FieldValue.serverTimestamp(),
+        },
+        { merge: true }
+      );
+      return { created: false, skipped: 'existing_entry' };
+    }
+
+    const currentSummary = daySnap.exists ? daySnap.data() || {} : {};
+    const nextTotals = mergeTotalsForServer(currentSummary.totals || {}, getEntryTotalsForServer(createdEntry));
+    const nextEntryCount = Math.max(0, Number(currentSummary.entryCount || 0)) + 1;
+    const now = admin.firestore.FieldValue.serverTimestamp();
+
+    transaction.set(entryRef, {
+      ...createdEntry,
+      createdAt: now,
+      updatedAt: now,
+    });
+    transaction.set(
+      slotRef,
+      {
+        templateId: template.id,
+        dayId: dayKey,
+        status: 'logged',
+        entryId: entryRef.id,
+        clientMutationScope: 'auto_log_slot',
+        schemaVersion: 1,
+        createdAt: slotSnap.exists ? slotSnap.get('createdAt') || now : now,
+        updatedAt: now,
+      },
+      { merge: true }
+    );
+    transaction.set(
+      dayRef,
+      {
+        dayId: dayKey,
+        totals: nextTotals,
+        entryCount: nextEntryCount,
+        clientMutationScope: 'daily_log_summary',
+        schemaVersion: 1,
+        createdAt: daySnap.exists ? daySnap.get('createdAt') || now : now,
+        updatedAt: now,
+      },
+      { merge: true }
+    );
+
+    return { created: true, slotKey };
+  });
+}
+
+async function inspectUserAutoBackfill(uid, options = {}) {
+  const profileSnap = await userDocRef(uid).get();
+  const profile = profileSnap.exists ? profileSnap.data() || {} : {};
+
+  if (profile.onboardingCompleted !== true) {
+    return { uid, skipped: true, reason: 'not_onboarded', missingEntries: 0, dueEntries: [] };
+  }
+
+  const timeZone = resolveUserTimeZone(profile);
+  const dayKey = normalizeIsoDayKey(options.dayKey) || getLocalDayKeyForTimeZone(timeZone, options.now || new Date());
+  const templates = await listRecurringTemplatesForUser(uid);
+  const dueTemplates = templates.filter((template) => isTemplateDueOnDayServer(template, dayKey));
+  const dueEntries = [];
+
+  for (const template of dueTemplates) {
+    const inspection = await inspectAutoLogSlot(uid, dayKey, template);
+    if (inspection.missing) {
+      dueEntries.push({ uid, dayKey, timeZone, template, slotKey: inspection.slotKey });
+    }
+  }
+
+  return {
+    uid,
+    skipped: false,
+    dayKey,
+    timeZone,
+    templateCount: templates.length,
+    dueTemplateCount: dueTemplates.length,
+    missingEntries: dueEntries.length,
+    dueEntries,
+  };
+}
+
+async function claimAutoBackfillLock(source = 'manual') {
+  const lockRef = autoLogBackfillLockRef();
+  const nowMs = Date.now();
+  const expiresAt = admin.firestore.Timestamp.fromMillis(nowMs + AUTO_LOG_JOB_LOCK_TTL_MS);
+
+  return db.runTransaction(async (transaction) => {
+    const lockSnap = await transaction.get(lockRef);
+    const lockedUntilMs = timestampToMillis(lockSnap.get('expiresAt'));
+
+    if (lockSnap.exists && lockedUntilMs > nowMs) {
+      return {
+        claimed: false,
+        lockedBy: String(lockSnap.get('source') || ''),
+        expiresAt: timestampToIso(lockSnap.get('expiresAt')),
+      };
+    }
+
+    transaction.set(lockRef, {
+      source,
+      status: 'running',
+      startedAt: admin.firestore.FieldValue.serverTimestamp(),
+      expiresAt,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    }, { merge: true });
+
+    return { claimed: true };
+  });
+}
+
+async function releaseAutoBackfillLock(status = 'completed') {
+  await autoLogBackfillLockRef().set({
+    status,
+    releasedAt: admin.firestore.FieldValue.serverTimestamp(),
+    expiresAt: admin.firestore.Timestamp.fromMillis(Date.now() - 1000),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, { merge: true });
+}
+
+async function runAutoBackfillCore({ mode = 'dry_run', source = 'admin_manual', userLimit = AUTO_LOG_JOB_DEFAULT_USER_LIMIT, writeLimit = AUTO_LOG_JOB_DEFAULT_WRITE_LIMIT, adminContext = null } = {}) {
+  const execute = mode === 'execute';
+  const startedAtMs = Date.now();
+  const candidateUids = await listPremiumUserIdsForAutoBackfill(userLimit);
+  const summary = {
+    mode: execute ? 'execute' : 'dry_run',
+    source,
+    usersChecked: 0,
+    usersNeedingBackfill: 0,
+    missingEntries: 0,
+    createdEntries: 0,
+    skippedUsers: 0,
+    writeLimitReached: false,
+  };
+
+  for (const uid of candidateUids) {
+    const stateRef = autoLogBackfillStateRef(uid);
+    const stateSnap = await stateRef.get();
+    const inspection = await inspectUserAutoBackfill(uid, { now: new Date(startedAtMs) });
+
+    summary.usersChecked += 1;
+
+    if (inspection.skipped) {
+      summary.skippedUsers += 1;
+      continue;
+    }
+
+    const lastScheduledDayKey = normalizeIsoDayKey(stateSnap.get('lastScheduledDayKey'));
+
+    if (source === 'scheduled' && lastScheduledDayKey && lastScheduledDayKey >= inspection.dayKey) {
+      continue;
+    }
+
+    if (inspection.missingEntries > 0) {
+      summary.usersNeedingBackfill += 1;
+      summary.missingEntries += inspection.missingEntries;
+    }
+
+    if (execute && inspection.dueEntries.length) {
+      for (const dueEntry of inspection.dueEntries) {
+        if (summary.createdEntries >= writeLimit) {
+          summary.writeLimitReached = true;
+          break;
+        }
+
+        const result = await createAutoLogSlotForServer(dueEntry.uid, dueEntry.dayKey, dueEntry.template, dueEntry.slotKey);
+        if (result.created) {
+          summary.createdEntries += 1;
+        }
+      }
+    }
+
+    if (execute) {
+      await stateRef.set({
+        uid,
+        lastScheduledDayKey: inspection.dayKey,
+        lastCheckedDayKey: inspection.dayKey,
+        lastCheckedAt: admin.firestore.FieldValue.serverTimestamp(),
+        lastRunSource: source,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      }, { merge: true });
+    }
+
+    if (summary.writeLimitReached) break;
+  }
+
+  const completedAtMs = Date.now();
+  const result = {
+    ...summary,
+    durationMs: completedAtMs - startedAtMs,
+    generatedAt: new Date(completedAtMs).toISOString(),
+  };
+
+  await autoLogBackfillPreviewRef().set({
+    ...result,
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, { merge: true });
+
+  return result;
+}
+
+async function runAutoBackfillJob({ mode = 'dry_run', source = 'admin_manual', adminContext = null } = {}) {
+  const execute = mode === 'execute';
+  const lock = execute ? await claimAutoBackfillLock(source) : { claimed: true };
+
+  if (!lock.claimed) {
+    return {
+      mode,
+      source,
+      status: 'locked',
+      running: true,
+      usersChecked: 0,
+      usersNeedingBackfill: 0,
+      missingEntries: 0,
+      createdEntries: 0,
+      summary: 'Auto-backfill is already running.',
+      lock,
+    };
+  }
+
+  try {
+    const result = await runAutoBackfillCore({ mode, source, adminContext });
+    return {
+      ...result,
+      status: 'completed',
+      running: false,
+      summary: execute
+        ? `Created ${result.createdEntries} auto-log entries.`
+        : `Found ${result.missingEntries} missing auto-log entries.`,
+    };
+  } catch (error) {
+    logger.error('auto_log_backfill_failed', {
+      source,
+      mode,
+      message: error?.message || '',
+    });
+    return {
+      mode,
+      source,
+      status: 'failed',
+      running: false,
+      usersChecked: 0,
+      usersNeedingBackfill: 0,
+      missingEntries: 0,
+      createdEntries: 0,
+      summary: 'Auto-backfill failed.',
+      error: String(error?.message || 'auto_backfill_failed').slice(0, 240),
+    };
+  } finally {
+    if (execute) {
+      await releaseAutoBackfillLock('completed');
+    }
+  }
+}
+
+async function buildAutoBackfillOverview() {
+  const [previewSnap, lockSnap] = await Promise.all([
+    autoLogBackfillPreviewRef().get(),
+    autoLogBackfillLockRef().get(),
+  ]);
+  const preview = previewSnap.exists ? previewSnap.data() || {} : {};
+  const lockActive = lockSnap.exists && timestampToMillis(lockSnap.get('expiresAt')) > Date.now();
+  const missingEntries = Number(preview.missingEntries || 0);
+
+  return {
+    previewStatus: preview.status === 'completed' || missingEntries > 0 ? 'Ready for run' : 'Ready for dry run',
+    usersNeedingBackfill: Number(preview.usersNeedingBackfill || 0),
+    missingEntries,
+    createdEntries: Number(preview.createdEntries || 0),
+    running: lockActive,
+    lastMode: String(preview.mode || ''),
+    lastSource: String(preview.source || ''),
+    lastGeneratedAt: String(preview.generatedAt || ''),
+  };
+}
+
 async function buildAdminDashboardMetrics(body = {}) {
   const range = resolveAdminMetricRange(body);
   const summary = await getAdminMetricsSummary({ forceRefresh: Boolean(body?.forceRefresh) });
-  const trendPayload = await getAdminMetricsTrends(range, summary);
+  const [trendPayload, autoBackfill] = await Promise.all([
+    getAdminMetricsTrends(range, summary),
+    buildAutoBackfillOverview(),
+  ]);
 
   return {
     summary: {
@@ -942,6 +1535,9 @@ async function buildAdminDashboardMetrics(body = {}) {
     range: trendPayload.range,
     cache: {
       ttlSeconds: Math.round(ADMIN_METRICS_CACHE_TTL_MS / 1000),
+    },
+    jobs: {
+      autoBackfill,
     },
   };
 }
@@ -1765,6 +2361,134 @@ async function markWelcomeEmailFailed(uid, error) {
 
 
 
+
+exports.scheduledAutoLogBackfill = onSchedule(
+  {
+    region: REGION,
+    schedule: AUTO_LOG_JOB_SCHEDULE,
+    timeZone: 'UTC',
+    memory: '256MiB',
+    timeoutSeconds: 540,
+  },
+  async () => {
+    const result = await runAutoBackfillJob({
+      mode: 'execute',
+      source: 'scheduled',
+      adminContext: {
+        uid: 'system',
+        email: 'system@fitmacros.local',
+        role: 'system',
+      },
+    });
+
+    await writeAdminJobRun(
+      { uid: 'system', email: 'system@fitmacros.local', role: 'system' },
+      {
+        type: AUTO_LOG_JOB_TYPE,
+        mode: 'scheduled',
+        scope: 'premium_auto_log',
+        status: result.status === 'failed' ? 'failed' : 'completed',
+        summary: result.summary || 'Scheduled auto-backfill completed.',
+        resultSummary: {
+          usersChecked: result.usersChecked || 0,
+          usersNeedingBackfill: result.usersNeedingBackfill || 0,
+          missingEntries: result.missingEntries || 0,
+          createdEntries: result.createdEntries || 0,
+        },
+        metadata: { source: 'scheduled' },
+      }
+    );
+  }
+);
+
+exports.adminPreviewAutoBackfill = onRequest(
+  {
+    region: REGION,
+  },
+  async (req, res) => {
+    await runAdminHttpHandler(req, res, 'admin.auto_backfill.preview', async ({ adminContext }) => {
+      const result = await runAutoBackfillJob({
+        mode: 'dry_run',
+        source: 'admin_manual',
+        adminContext,
+      });
+
+      await writeAdminAuditLog(adminContext, {
+        action: 'admin.auto_backfill.preview',
+        targetType: 'job',
+        targetId: AUTO_LOG_JOB_TYPE,
+        status: result.status === 'failed' ? 'failed' : 'success',
+        summary: result.summary || 'Auto-backfill dry run completed.',
+        metadata: {
+          usersChecked: result.usersChecked || 0,
+          usersNeedingBackfill: result.usersNeedingBackfill || 0,
+          missingEntries: result.missingEntries || 0,
+        },
+      });
+      await writeAdminJobRun(adminContext, {
+        type: AUTO_LOG_JOB_TYPE,
+        mode: 'dry_run',
+        scope: 'premium_auto_log',
+        status: result.status === 'failed' ? 'failed' : 'completed',
+        summary: result.summary || 'Auto-backfill dry run completed.',
+        resultSummary: {
+          usersChecked: result.usersChecked || 0,
+          usersNeedingBackfill: result.usersNeedingBackfill || 0,
+          missingEntries: result.missingEntries || 0,
+        },
+        metadata: { source: 'admin_manual' },
+      });
+
+      res.status(200).json({ autoBackfill: result });
+    });
+  }
+);
+
+exports.adminRunAutoBackfill = onRequest(
+  {
+    region: REGION,
+  },
+  async (req, res) => {
+    await runAdminHttpHandler(req, res, 'admin.auto_backfill.run', async ({ adminContext }) => {
+      const result = await runAutoBackfillJob({
+        mode: 'execute',
+        source: 'admin_manual',
+        adminContext,
+      });
+
+      await writeAdminAuditLog(adminContext, {
+        action: 'admin.auto_backfill.run',
+        targetType: 'job',
+        targetId: AUTO_LOG_JOB_TYPE,
+        status: result.status === 'failed' ? 'failed' : 'success',
+        summary: result.summary || 'Auto-backfill run completed.',
+        metadata: {
+          usersChecked: result.usersChecked || 0,
+          usersNeedingBackfill: result.usersNeedingBackfill || 0,
+          missingEntries: result.missingEntries || 0,
+          createdEntries: result.createdEntries || 0,
+        },
+      });
+      await writeAdminJobRun(adminContext, {
+        type: AUTO_LOG_JOB_TYPE,
+        mode: 'execute',
+        scope: 'premium_auto_log',
+        status: result.status === 'failed' ? 'failed' : 'completed',
+        summary: result.summary || 'Auto-backfill run completed.',
+        resultSummary: {
+          usersChecked: result.usersChecked || 0,
+          usersNeedingBackfill: result.usersNeedingBackfill || 0,
+          missingEntries: result.missingEntries || 0,
+          createdEntries: result.createdEntries || 0,
+        },
+        metadata: { source: 'admin_manual' },
+      });
+
+      res.status(200).json({ autoBackfill: result });
+    });
+  }
+);
+
 exports.adminGetOverview = onRequest(
   {
     region: REGION,
@@ -1799,10 +2523,11 @@ exports.adminGetOverview = onRequest(
           paddleBilling: getPaddleBillingHealthState(),
           roadmapManager: 'not_enabled',
           featureRequestManager: 'not_enabled',
-          autoLogMaintenance: 'not_enabled',
+          autoLogMaintenance: 'enabled',
           generatedAt: new Date().toISOString(),
         },
         metrics,
+        jobs: metrics?.jobs || {},
       });
     });
   }
