@@ -2,9 +2,11 @@
 
 ## Current status
 
-Phase 2 adds the first real admin authority and route layer for fitmacros. The admin screen is available at `/admin` as a protected authenticated route and is intentionally excluded from public SEO surfaces and public route handling.
+Phase 3 connects the admin screen to the first real backend authority layer.
 
-The implementation is not a public marketing page and is not a user-facing product screen. It is a compact owner-operations screen that will later host roadmap, feature request, user support, monitoring, and maintenance tools.
+The admin screen is available at `/admin` as a protected authenticated route. It remains excluded from public route maps, public navigation, sitemap surfaces, and public SEO indexing.
+
+The screen is still one compact owner-operations page divided into dropdown sections. It is not a separate admin app and not a customer-facing product screen.
 
 ## Authority model
 
@@ -26,17 +28,58 @@ The frontend reads the current user's ID token claims and normalizes them into:
 - `adminScopes`
 - `adminClaimsStatus`
 
-A normal authenticated user can visit `/admin`, but the screen shows an access denied state unless the server-issued custom claim is present.
+The backend independently verifies the same ID token claim before returning admin data. A normal authenticated user can visit `/admin`, but the screen shows an access denied state unless the server-issued custom claim is present.
 
-## Route behavior
+## Backend functions added
 
-`/admin` is registered as a protected app route and app tab key only for route resolution. It is not added to public navigation, public route maps, sitemap paths, or bottom navigation.
+Phase 3 adds these admin-only HTTP functions:
 
-Admin rendering is owned by `AuthenticatedShell`, outside the normal `AppShell` tab screen map, so the screen does not inherit user-facing bottom navigation or app content tab behavior.
+- `adminGetOverview`
+- `adminGetAuditLogs`
+- `adminGetJobRuns`
 
-## Screen structure
+All use bearer-token authentication and reject requests unless the decoded token has `admin === true`.
 
-The admin page uses one compact screen divided into collapsible sections:
+The admin HTTP functions use the admin origin policy from:
+
+- `ADMIN_ALLOWED_ORIGINS`
+- `ADMIN_ALLOWED_ORIGIN_PATTERNS`
+
+If those are not set, they fall back to:
+
+- `PUBLIC_ALLOWED_ORIGINS`
+- `PUBLIC_ALLOWED_ORIGIN_PATTERNS`
+- `PADDLE_ALLOWED_ORIGINS` as a final origin-list fallback
+
+## Firestore admin collections
+
+Phase 3 introduces admin collection rules for:
+
+- `adminAuditLogs/{logId}`
+- `adminJobRuns/{jobId}`
+
+Rules behavior:
+
+- admins can read
+- normal users cannot read
+- client writes are blocked, even for admins
+- backend/Admin SDK writes are the intended write path
+
+## Audit and job infrastructure
+
+Phase 3 adds backend helpers for:
+
+- `assertAdminToken`
+- `writeAdminAuditLog`
+- `writeAdminJobRun`
+- audit log serialization
+- job run serialization
+
+`adminGetOverview` writes an audit record when the admin screen loads successfully. Admin jobs are readable now and ready for future maintenance actions, but no maintenance jobs are executed in this phase.
+
+## Screen sections
+
+The admin page keeps these sections:
 
 - Admin Overview
 - System Health
@@ -49,24 +92,54 @@ The admin page uses one compact screen divided into collapsible sections:
 - Auth / Email / Billing Operations
 - Dangerous Actions
 
-Only the authority and screen shell are active in Phase 2. Backend admin APIs, audit collections, job runs, user lookup, roadmap/feedback CRUD, and maintenance actions remain disabled until their own implementation phases.
-
-## Safety boundaries
-
-This phase intentionally does not implement:
+Phase 3 connects overview, audit logs, and job runs to backend admin APIs. The following remain intentionally disabled until later phases:
 
 - roadmap CRUD
 - feature request CRUD
 - feedback inbox storage
+- user lookup
 - user impersonation
 - user data editing
 - auto-log execution
 - billing write actions
-- backend admin functions
-- Firestore admin collections
 
-Future admin powers must be backed by Cloud Functions admin checks, Firestore rule protection, audit logs, and job-run records.
+## Bootstrap an admin account
 
-## Bootstrap note
+Use the Firebase Admin SDK script from the `functions` directory.
 
-The first owner account should be promoted using Firebase Admin SDK or Cloud Shell, not a client-editable profile field. After setting the custom claim, the user may need to sign out/in or use Refresh Access on `/admin` to refresh the ID token.
+Install function dependencies first:
+
+```bash
+cd functions
+npm install --no-audit --no-fund
+```
+
+Set an account as owner admin by email:
+
+```bash
+npm run admin:set-claim -- --email YOUR_EMAIL@example.com --role owner
+```
+
+Or by UID:
+
+```bash
+npm run admin:set-claim -- --uid FIREBASE_UID --role owner
+```
+
+Remove admin access:
+
+```bash
+npm run admin:set-claim -- --email YOUR_EMAIL@example.com --remove
+```
+
+After setting the claim, sign out and sign back in, or open `/admin` and use **Refresh Access** to refresh the ID token.
+
+## Deployment note
+
+Because Phase 3 touches Functions and Firestore rules, deploy both before expecting `/admin` backend rows to load:
+
+```bash
+firebase deploy --only functions:adminGetOverview,functions:adminGetAuditLogs,functions:adminGetJobRuns,firestore:rules
+```
+
+If origin checks fail, configure `ADMIN_ALLOWED_ORIGINS` or reuse the existing public allowed origins used by the current backend submission flows.

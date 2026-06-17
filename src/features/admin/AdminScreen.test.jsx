@@ -29,6 +29,33 @@ vi.mock('../../lib/observability/errorReporter', () => ({
   reportError: vi.fn(),
 }));
 
+
+const adminGetOverview = vi.fn(async () => ({
+  ok: true,
+  payload: {
+    admin: { role: 'owner' },
+    system: {
+      backendAdminApis: 'enabled',
+      adminAuditLogs: 'enabled',
+      region: 'us-central1',
+      projectId: 'fitmacros-test',
+    },
+  },
+}));
+const adminGetAuditLogs = vi.fn(async () => ({
+  ok: true,
+  payload: {
+    logs: [{ id: 'audit-1', action: 'admin.system.overview', summary: 'Admin overview loaded.' }],
+  },
+}));
+const adminGetJobRuns = vi.fn(async () => ({ ok: true, payload: { jobs: [] } }));
+
+vi.mock('./adminApi', () => ({
+  adminGetOverview: (...args) => adminGetOverview(...args),
+  adminGetAuditLogs: (...args) => adminGetAuditLogs(...args),
+  adminGetJobRuns: (...args) => adminGetJobRuns(...args),
+}));
+
 import { useAuthStore } from '../../stores/authStore';
 import { useUiStore } from '../../stores/uiStore';
 import AdminScreen from './AdminScreen.jsx';
@@ -76,7 +103,7 @@ describe('AdminScreen', () => {
     expect(screen.getByText(/server-issued custom claims/i)).toBeInTheDocument();
   });
 
-  it('renders compact admin sections for owner admins', () => {
+  it('renders compact admin sections for owner admins', async () => {
     resetStores({
       user: { uid: 'owner-1', email: 'owner@example.com' },
       adminClaims: { admin: true, adminRole: 'owner', adminScopes: {} },
@@ -91,6 +118,9 @@ describe('AdminScreen', () => {
     expect(screen.getByText('Auto-log Maintenance')).toBeInTheDocument();
     expect(screen.getByText('Dangerous Actions')).toBeInTheDocument();
     expect(screen.getByText('owner@example.com')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Admin overview loaded.')).toBeInTheDocument();
+    });
   });
 
   it('refreshes admin claims from the screen action', async () => {

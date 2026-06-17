@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
 
 import Button from '../../components/ui/Button';
@@ -9,6 +9,7 @@ import {
   useRefreshAdminClaimsAction,
 } from '../../stores/authStore.selectors';
 import { useSetActiveTabAction } from '../../stores/uiStore.selectors';
+import { adminGetAuditLogs, adminGetJobRuns, adminGetOverview } from './adminApi';
 import styles from './AdminScreen.module.css';
 
 const ADMIN_SECTIONS = [
@@ -29,8 +30,8 @@ const ADMIN_SECTIONS = [
     rows: [
       ['Auth store', 'Connected'],
       ['Admin claims', 'Read from current ID token'],
-      ['Backend admin APIs', 'Not connected yet'],
-      ['Firestore admin collections', 'Not enabled yet'],
+      ['Backend admin APIs', 'Connected after admin overview loads'],
+      ['Firestore admin collections', 'adminAuditLogs and adminJobRuns'],
     ],
   },
   {
@@ -58,20 +59,20 @@ const ADMIN_SECTIONS = [
   {
     id: 'jobs',
     title: 'Admin Jobs',
-    summary: 'Future job history for maintenance and content operations.',
+    summary: 'Backend job history for maintenance and content operations.',
     rows: [
       ['Collection', 'adminJobRuns'],
-      ['Current state', 'Not enabled yet'],
+      ['Read path', 'Admin backend API'],
       ['Write path', 'Backend only'],
     ],
   },
   {
     id: 'audit-log',
     title: 'Admin Audit Log',
-    summary: 'Future audit trail for admin reads and writes.',
+    summary: 'Backend audit trail for admin reads and writes.',
     rows: [
       ['Collection', 'adminAuditLogs'],
-      ['Current state', 'Not enabled yet'],
+      ['Read path', 'Admin backend API'],
       ['Write path', 'Backend only'],
       ['Normal user access', 'Never allowed'],
     ],
@@ -201,23 +202,123 @@ function AdminSection({ section, defaultOpen = false }) {
   );
 }
 
+
+function formatListCount(items = [], emptyLabel = 'No records yet') {
+  if (!Array.isArray(items) || items.length === 0) {
+    return emptyLabel;
+  }
+
+  return `${items.length} record${items.length === 1 ? '' : 's'}`;
+}
+
+function formatLatestRecord(items = []) {
+  if (!Array.isArray(items) || items.length === 0) {
+    return 'none yet';
+  }
+
+  const latest = items[0] || {};
+  return latest.summary || latest.action || latest.type || latest.status || latest.id || 'latest record available';
+}
+
 export default function AdminScreen() {
   const user = useAuthUser();
   const adminClaims = useAdminClaims();
   const adminClaimsStatus = useAdminClaimsStatus();
   const refreshAdminClaims = useRefreshAdminClaimsAction();
   const [refreshing, setRefreshing] = useState(false);
+  const [adminData, setAdminData] = useState({
+    loading: false,
+    error: '',
+    overview: null,
+    auditLogs: [],
+    jobRuns: [],
+  });
   const adminRole = formatAdminRole(adminClaims);
+
+
+  const loadAdminBackendData = async () => {
+    setAdminData((current) => ({ ...current, loading: true, error: '' }));
+
+    const overviewResult = await adminGetOverview();
+
+    if (!overviewResult.ok) {
+      setAdminData((current) => ({
+        ...current,
+        loading: false,
+        error: overviewResult.error,
+      }));
+      return;
+    }
+
+    const [auditResult, jobsResult] = await Promise.all([
+      adminGetAuditLogs(8),
+      adminGetJobRuns(8),
+    ]);
+
+    setAdminData({
+      loading: false,
+      error: auditResult.error || jobsResult.error || '',
+      overview: overviewResult.payload || null,
+      auditLogs: auditResult.ok ? auditResult.payload?.logs || [] : [],
+      jobRuns: jobsResult.ok ? jobsResult.payload?.jobs || [] : [],
+    });
+  };
+
+  useEffect(() => {
+    if (!adminClaims?.admin || adminClaimsStatus !== 'loaded') {
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    async function load() {
+      setAdminData((current) => ({ ...current, loading: true, error: '' }));
+
+      const [overviewResult, auditResult, jobsResult] = await Promise.all([
+        adminGetOverview(),
+        adminGetAuditLogs(8),
+        adminGetJobRuns(8),
+      ]);
+
+      if (cancelled) {
+        return;
+      }
+
+      if (!overviewResult.ok) {
+        setAdminData((current) => ({
+          ...current,
+          loading: false,
+          error: overviewResult.error,
+        }));
+        return;
+      }
+
+      setAdminData({
+        loading: false,
+        error: auditResult.error || jobsResult.error || '',
+        overview: overviewResult.payload || null,
+        auditLogs: auditResult.ok ? auditResult.payload?.logs || [] : [],
+        jobRuns: jobsResult.ok ? jobsResult.payload?.jobs || [] : [],
+      });
+    }
+
+    void load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [adminClaims?.admin, adminClaimsStatus]);
 
   const overviewRows = useMemo(
     () => [
       ['Admin email', user?.email || 'not available'],
       ['Admin UID', user?.uid || 'not available'],
-      ['Admin role', adminRole],
+      ['Admin role', adminData.overview?.admin?.role || adminRole],
       ['Claim status', adminClaimsStatus || 'idle'],
+      ['Backend verification', adminData.overview?.system?.backendAdminApis || 'loading'],
       ['Access model', 'Firebase custom claims'],
     ],
-    [adminClaimsStatus, adminRole, user?.email, user?.uid]
+    [adminClaimsStatus, adminData.overview, adminRole, user?.email, user?.uid]
   );
 
   const handleRefresh = async () => {
@@ -228,6 +329,7 @@ export default function AdminScreen() {
     setRefreshing(true);
     try {
       await refreshAdminClaims({ forceRefresh: true });
+      await loadAdminBackendData();
     } finally {
       setRefreshing(false);
     }
@@ -262,13 +364,52 @@ export default function AdminScreen() {
     );
   }
 
-  const sections = [
-    {
-      ...ADMIN_SECTIONS[0],
-      rows: overviewRows,
-    },
-    ...ADMIN_SECTIONS.slice(1),
-  ];
+  const sections = ADMIN_SECTIONS.map((section) => {
+    if (section.id === 'overview') {
+      return { ...section, rows: overviewRows };
+    }
+
+    if (section.id === 'system-health') {
+      return {
+        ...section,
+        rows: [
+          ['Auth store', 'Connected'],
+          ['Admin claims', 'Read from current ID token'],
+          ['Backend admin APIs', adminData.overview?.system?.backendAdminApis || 'loading'],
+          ['Firestore admin collections', adminData.overview?.system?.adminAuditLogs === 'enabled' ? 'enabled' : 'loading'],
+          ['Functions region', adminData.overview?.system?.region || 'not available'],
+          ['Project ID', adminData.overview?.system?.projectId || 'not available'],
+        ],
+      };
+    }
+
+    if (section.id === 'jobs') {
+      return {
+        ...section,
+        rows: [
+          ['Collection', 'adminJobRuns'],
+          ['Current records loaded', formatListCount(adminData.jobRuns)],
+          ['Latest job', formatLatestRecord(adminData.jobRuns)],
+          ['Write path', 'Backend only'],
+        ],
+      };
+    }
+
+    if (section.id === 'audit-log') {
+      return {
+        ...section,
+        rows: [
+          ['Collection', 'adminAuditLogs'],
+          ['Current records loaded', formatListCount(adminData.auditLogs)],
+          ['Latest audit', formatLatestRecord(adminData.auditLogs)],
+          ['Write path', 'Backend only'],
+          ['Normal user access', 'Never allowed'],
+        ],
+      };
+    }
+
+    return section;
+  });
 
   return (
     <main className={styles.screen} aria-labelledby="admin-title">
@@ -292,8 +433,9 @@ export default function AdminScreen() {
       </header>
 
       <section className={styles.notice} aria-label="Admin implementation status">
-        <strong>Phase 2 active:</strong> admin authority, protected route, and compact section shell are live.
-        Backend admin APIs, audit collections, jobs, user lookup, and maintenance actions stay disabled until the next phases.
+        <strong>Phase 3 active:</strong> admin backend authority, audit log reads, and job-run reads are connected.
+        {adminData.loading ? ' Loading backend status…' : ''}
+        {adminData.error ? ` ${adminData.error}` : ''}
       </section>
 
       <div className={styles.sections}>

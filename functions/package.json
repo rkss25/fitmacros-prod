@@ -10,7 +10,8 @@
     "shell": "firebase functions:shell",
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log",
-    "test": "node --test"
+    "test": "node --test",
+    "admin:set-claim": "node scripts/set-admin-claim.mjs"
   },
   "dependencies": {
     "firebase-admin": "^13.5.0",

@@ -54,6 +54,14 @@ const {
   resolveObservabilityLogLevel,
   sanitizeObservabilityRecord,
 } = require('./observabilityHelpers');
+const {
+  assertAdminToken,
+  buildAdminAuditPayload,
+  buildAdminJobRunPayload,
+  normalizeLimit,
+  serializeAdminAuditLog,
+  serializeAdminJobRun,
+} = require('./adminHelpers');
 
 admin.initializeApp();
 
@@ -517,6 +525,155 @@ async function authenticateHttpRequest(req) {
   } catch (error) {
     logger.warn('billing_http_auth_failed', { message: error?.message || '' });
     return null;
+  }
+}
+
+function readAdminOriginPolicy() {
+  return {
+    allowedOrigins: parseAllowedOrigins(
+      process.env.ADMIN_ALLOWED_ORIGINS ||
+        process.env.PUBLIC_ALLOWED_ORIGINS ||
+        process.env.PADDLE_ALLOWED_ORIGINS ||
+        ''
+    ),
+    allowedOriginPatterns: parseAllowedOriginPatterns(
+      process.env.ADMIN_ALLOWED_ORIGIN_PATTERNS ||
+        process.env.PUBLIC_ALLOWED_ORIGIN_PATTERNS ||
+        ''
+    ),
+  };
+}
+
+function applyAdminCors(req, res) {
+  const { allowedOrigins, allowedOriginPatterns } = readAdminOriginPolicy();
+  applySubmissionCors(req, res, allowedOrigins, allowedOriginPatterns);
+}
+
+function enforceAdminHttpGuards(req, res) {
+  const { allowedOrigins, allowedOriginPatterns } = readAdminOriginPolicy();
+  const requestOrigin = normalizeOrigin(req.headers.origin || '');
+  const hasOriginPolicy = allowedOrigins.length > 0 || allowedOriginPatterns.length > 0;
+
+  if (req.method === 'OPTIONS') {
+    if (!hasOriginPolicy || !isSubmissionOriginAllowed(requestOrigin, allowedOrigins, allowedOriginPatterns)) {
+      res.status(403).json({ error: 'Origin not allowed.' });
+      return false;
+    }
+
+    res.status(204).send('');
+    return false;
+  }
+
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'Method not allowed.' });
+    return false;
+  }
+
+  if (!hasOriginPolicy) {
+    res.status(503).json({ error: 'Admin origin policy is not configured yet.' });
+    return false;
+  }
+
+  if (!isSubmissionOriginAllowed(requestOrigin, allowedOrigins, allowedOriginPatterns)) {
+    res.status(403).json({ error: 'Origin not allowed.' });
+    return false;
+  }
+
+  return true;
+}
+
+async function authenticateAdminRequest(req) {
+  const authToken = await verifyBearerToken(req);
+  return assertAdminToken(authToken);
+}
+
+function adminAuditCollectionRef() {
+  return db.collection('adminAuditLogs');
+}
+
+function adminJobRunsCollectionRef() {
+  return db.collection('adminJobRuns');
+}
+
+async function writeAdminAuditLog(adminContext, details = {}) {
+  const payload = buildAdminAuditPayload({
+    admin: adminContext,
+    ...details,
+  });
+
+  await adminAuditCollectionRef().add({
+    ...payload,
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
+}
+
+async function writeAdminJobRun(adminContext, details = {}) {
+  const payload = buildAdminJobRunPayload({
+    admin: adminContext,
+    ...details,
+  });
+
+  const now = admin.firestore.FieldValue.serverTimestamp();
+
+  await adminJobRunsCollectionRef().add({
+    ...payload,
+    createdAt: now,
+    completedAt: now,
+  });
+}
+
+function getFirebaseProjectId() {
+  return String(
+    process.env.GCLOUD_PROJECT ||
+      process.env.GCP_PROJECT ||
+      process.env.FIREBASE_CONFIG_PROJECT_ID ||
+      ''
+  ).trim();
+}
+
+async function runAdminHttpHandler(req, res, action, handler) {
+  applyAdminCors(req, res);
+
+  if (!enforceAdminHttpGuards(req, res)) {
+    return;
+  }
+
+  let adminContext;
+
+  try {
+    adminContext = await authenticateAdminRequest(req);
+    const body = await readJsonBody(req);
+    await handler({ body, adminContext });
+  } catch (error) {
+    const status = Number(error?.status || 500);
+    const code = String(error?.code || 'admin_request_failed');
+    const message = status >= 500
+      ? 'Unable to complete this admin request right now.'
+      : String(error?.message || 'Unable to complete this admin request.');
+
+    logger.error('admin_request_failed', {
+      action,
+      status,
+      code,
+      message: error?.message || '',
+      adminUid: adminContext?.uid || '',
+    });
+
+    if (adminContext?.uid) {
+      await writeAdminAuditLog(adminContext, {
+        action,
+        status: 'failed',
+        summary: message,
+        metadata: { code },
+      }).catch((auditError) => {
+        logger.warn('admin_audit_failure_log_failed', {
+          action,
+          message: auditError?.message || '',
+        });
+      });
+    }
+
+    res.status(status).json({ error: message, code });
   }
 }
 
@@ -1291,6 +1448,80 @@ async function markWelcomeEmailFailed(uid, error) {
   );
 }
 
+
+
+exports.adminGetOverview = onRequest(
+  {
+    region: REGION,
+  },
+  async (req, res) => {
+    await runAdminHttpHandler(req, res, 'admin.system.overview', async ({ adminContext }) => {
+      await writeAdminAuditLog(adminContext, {
+        action: 'admin.system.overview',
+        targetType: 'system',
+        status: 'success',
+        summary: 'Admin overview loaded.',
+      });
+
+      res.status(200).json({
+        admin: {
+          uid: adminContext.uid,
+          email: adminContext.email,
+          role: adminContext.role,
+        },
+        system: {
+          region: REGION,
+          projectId: getFirebaseProjectId(),
+          backendAdminApis: 'enabled',
+          adminAuditLogs: 'enabled',
+          adminJobRuns: 'enabled',
+          roadmapManager: 'not_enabled',
+          featureRequestManager: 'not_enabled',
+          autoLogMaintenance: 'not_enabled',
+          generatedAt: new Date().toISOString(),
+        },
+      });
+    });
+  }
+);
+
+exports.adminGetAuditLogs = onRequest(
+  {
+    region: REGION,
+  },
+  async (req, res) => {
+    await runAdminHttpHandler(req, res, 'admin.audit_logs.list', async ({ body }) => {
+      const limit = normalizeLimit(body?.limit, { fallback: 25, min: 1, max: 50 });
+      const snapshot = await adminAuditCollectionRef()
+        .orderBy('createdAt', 'desc')
+        .limit(limit)
+        .get();
+
+      res.status(200).json({
+        logs: snapshot.docs.map((doc) => serializeAdminAuditLog(doc)),
+      });
+    });
+  }
+);
+
+exports.adminGetJobRuns = onRequest(
+  {
+    region: REGION,
+  },
+  async (req, res) => {
+    await runAdminHttpHandler(req, res, 'admin.job_runs.list', async ({ body }) => {
+      const limit = normalizeLimit(body?.limit, { fallback: 25, min: 1, max: 50 });
+      const snapshot = await adminJobRunsCollectionRef()
+        .orderBy('createdAt', 'desc')
+        .limit(limit)
+        .get();
+
+      res.status(200).json({
+        jobs: snapshot.docs.map((doc) => serializeAdminJobRun(doc)),
+      });
+    });
+  }
+);
 
 exports.requestEmailSignInLink = onRequest(
   { region: REGION, secrets: [resendApiKeySecret] },

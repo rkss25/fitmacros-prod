@@ -100,6 +100,10 @@ function authedDb(uid) {
   return testEnv.authenticatedContext(uid).firestore();
 }
 
+function adminDb(uid = 'admin1') {
+  return testEnv.authenticatedContext(uid, { admin: true, adminRole: 'owner' }).firestore();
+}
+
 function buildAutoLogState(overrides = {}) {
   return {
     lastAutoLogCheckDayKey: '',
@@ -109,6 +113,50 @@ function buildAutoLogState(overrides = {}) {
     ...overrides,
   };
 }
+
+
+describe('firestore rules - admin collections', () => {
+  it('allows only admin claims to read admin audit logs and job runs', async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const seededDb = context.firestore();
+      await setDoc(doc(seededDb, 'adminAuditLogs/audit-1'), {
+        action: 'admin.system.overview',
+        status: 'success',
+        createdAt: new Date(),
+      });
+      await setDoc(doc(seededDb, 'adminJobRuns/job-1'), {
+        type: 'admin.system.overview',
+        status: 'completed',
+        createdAt: new Date(),
+      });
+    });
+
+    await assertSucceeds(getDoc(doc(adminDb(), 'adminAuditLogs/audit-1')));
+    await assertSucceeds(getDoc(doc(adminDb(), 'adminJobRuns/job-1')));
+    await assertFails(getDoc(doc(authedDb('user1'), 'adminAuditLogs/audit-1')));
+    await assertFails(getDoc(doc(authedDb('user1'), 'adminJobRuns/job-1')));
+  });
+
+  it('blocks client writes to admin audit logs and job runs even for admins', async () => {
+    const db = adminDb();
+
+    await assertFails(
+      setDoc(doc(db, 'adminAuditLogs/audit-client'), {
+        action: 'admin.client.write',
+        status: 'success',
+        createdAt: new Date(),
+      })
+    );
+
+    await assertFails(
+      setDoc(doc(db, 'adminJobRuns/job-client'), {
+        type: 'admin.client.write',
+        status: 'completed',
+        createdAt: new Date(),
+      })
+    );
+  });
+});
 
 describe('firestore rules - user document security', () => {
   it('allows the owner to create their own user profile', async () => {

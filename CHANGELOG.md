@@ -1,3 +1,13 @@
+## ADMIN-02 — Admin backend authority, audit logs, and job infrastructure
+
+- Added backend admin helpers for Firebase ID-token admin claim validation, admin audit payloads, admin job-run payloads, and client-safe serialization.
+- Added admin-only Cloud Functions: `adminGetOverview`, `adminGetAuditLogs`, and `adminGetJobRuns`.
+- Connected the Admin Screen to the backend overview, audit-log, and job-run APIs while keeping user lookup, roadmap/feature request CRUD, auto-log execution, billing writes, and impersonation disabled.
+- Added Firestore rules for `adminAuditLogs` and `adminJobRuns`: admins can read, normal users cannot read, and all client writes remain blocked so backend/Admin SDK remains the write path.
+- Added a Firebase Admin SDK helper script in `functions/scripts/set-admin-claim.mjs` plus an `npm run admin:set-claim` script to promote or remove admin access by email or UID.
+- Updated admin hardening docs with the Phase 3 authority model, deployment notes, and admin-claim setup commands.
+- No public marketing pages, authenticated user tabs, billing logic, auth-provider flows, roadmap storage, feedback storage, food logging, auto-log execution, simulator/engine, ads, or analytics behavior were changed.
+
 ## ADMIN-01 — Admin authority route and compact screen
 
 - Added Firebase custom-claim normalization and auth-store state for server-issued admin access (`admin`, `adminRole`, and optional `adminScopes`).

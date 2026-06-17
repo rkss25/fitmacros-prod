@@ -10,6 +10,10 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
     function hasOnlyKeys(data, allowedKeys) {
       return data.keys().hasOnly(allowedKeys);
     }
@@ -680,6 +684,20 @@ service cloud.firestore {
         && isTimestamp(data.updatedAt)
         && (!('createdAt' in data) || isTimestamp(data.createdAt))
         && (!('deletedAt' in data) || isTimestamp(data.deletedAt));
+    }
+
+    match /adminAuditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    match /adminJobRuns/{jobId} {
+      allow read: if isAdmin();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
 
     match /users/{uid} {

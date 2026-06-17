@@ -171,6 +171,10 @@ vi.mock('../features/profile/OnboardingFlowScreen', () => ({
   default: () => React.createElement('div', null, 'Onboarding flow ready'),
 }));
 
+vi.mock('../features/admin/AdminScreen', () => ({
+  default: () => React.createElement('div', null, 'Admin screen ready'),
+}));
+
 vi.mock('../components/ui/CenteredLoader', () => ({
   default: ({ message, messages }) => React.createElement(
     'div',
