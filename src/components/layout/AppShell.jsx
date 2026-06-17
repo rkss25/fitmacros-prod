@@ -48,6 +48,9 @@ const NotificationsScreen = lazyWithPreload(() =>
 const PremiumPlansScreen = lazyWithPreload(() =>
   import('../../features/premium/PremiumPlansScreen')
 );
+const AdminScreen = lazyWithPreload(() =>
+  import('../../features/admin/AdminScreen')
+);
 
 const screenByTab = {
   dashboard: DashboardScreen,
@@ -60,6 +63,7 @@ const screenByTab = {
   premium: PremiumPlansScreen,
   notifications: NotificationsScreen,
   projectionSimulator: ProjectionSimulatorScreen,
+  admin: AdminScreen,
 };
 
 const heavyPreloadTabs = new Set(['insights', 'projectionSimulator']);
@@ -75,6 +79,7 @@ const contextualPreloadTabsByTab = {
   premium: ['more', 'dashboard'],
   notifications: ['more', 'dashboard'],
   projectionSimulator: ['insights', 'dashboard'],
+  admin: ['more', 'dashboard'],
 };
 
 function shouldPreloadTab(tabKey, { allowHeavy = true } = {}) {

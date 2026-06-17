@@ -1,3 +1,11 @@
+## ADMIN-05 — Admin authenticated-shell alignment and compact hero correction
+
+- Changed `/admin` to render through the normal authenticated `AppShell` path with the same top/bottom app chrome as other authenticated pages instead of bypassing the app shell.
+- Registered Admin as a hidden app screen in `AppShell` so the More → APP Admin row routes to the real `/admin` app destination.
+- Moved the admin email/role/premium toggle strip inside the Admin hero card instead of rendering it as a separate card.
+- Reduced Admin typography, spacing, chart height, shadows, borders, and internal card borders to keep the screen compact and closer to the existing authenticated app style.
+- No Firebase Functions, Firestore rules, billing documents, or backend job execution behavior were changed.
+
 ## ADMIN-04 — Admin App-menu routing and compact trends/jobs screen
 
 - Moved the Admin entry into More → APP as the first admin-only row and changed the click behavior to route through the app tab system to `/admin` instead of opening Admin as a More context screen.

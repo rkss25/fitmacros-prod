@@ -438,21 +438,18 @@ export default function AdminScreen() {
 
   return (
     <main className={styles.screen} aria-labelledby="admin-title">
-      <AdminProfileStrip
-        email={user?.email || ''}
-        role={adminRole}
-        premiumOverrideEnabled={adminPremiumOverrideEnabled}
-        onPremiumOverrideChange={setAdminPremiumOverrideEnabled}
-      />
-
       <section className={styles.heroCard} aria-label="Admin overview">
+        <AdminProfileStrip
+          email={user?.email || ''}
+          role={adminRole}
+          premiumOverrideEnabled={adminPremiumOverrideEnabled}
+          onPremiumOverrideChange={setAdminPremiumOverrideEnabled}
+        />
+
         <div className={styles.heroHeader}>
           <div>
-            <p className={styles.eyebrow}>Admin</p>
-            <h1 id="admin-title" className={styles.title}>Trends & Jobs</h1>
-            <p className={styles.description}>
-              Compact admin view for growth trends, premium access health, and auto-log maintenance jobs.
-            </p>
+            <h1 id="admin-title" className={styles.title}>Admin</h1>
+            <p className={styles.description}>Trends, premium access, and auto-log jobs.</p>
           </div>
           <Button
             type="button"
@@ -488,7 +485,7 @@ export default function AdminScreen() {
               data={chartPoints}
               ticks={chartTicks}
               domain={[0, Math.max(...chartTicks)]}
-              height={260}
+              height={220}
               xAxisDataKey="label"
               xAxisInterval={Math.max(0, Math.ceil(chartPoints.length / 6) - 1)}
               yAxisWidth={34}

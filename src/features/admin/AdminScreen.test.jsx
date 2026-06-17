@@ -149,7 +149,7 @@ describe('AdminScreen', () => {
 
     render(React.createElement(AdminScreen));
 
-    expect(screen.getByRole('heading', { name: 'Trends & Jobs' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Admin' })).toBeInTheDocument();
     expect(screen.getByText('Trends')).toBeInTheDocument();
     expect(screen.getByText('Jobs')).toBeInTheDocument();
     expect(screen.getByText('Total users')).toBeInTheDocument();
