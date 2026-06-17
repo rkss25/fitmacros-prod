@@ -1,37 +1,11 @@
-## ADMIN-06 — Admin hero refinement and job card cleanup
+## ADMIN-07 — Admin shared overview, chart, and custom range modal alignment
 
-- Simplified the Admin hero top row to `System Health: 100%`, `User: email - role`, `Premium: toggle`, and a refresh-ccw icon action.
-- Removed the redundant Admin title, explanatory hero copy, and selected-range pill from the Admin screen.
-- Kept the shared History quick filter and custom date modal while tightening Admin screen spacing to match the app content frame.
-- Updated the Recharts hero trend so total users, premium users, and free users render as line series with a legend, while average time spent remains a bar series.
-- Replaced the Auto-backfill Job shared section wrapper with a compact two-column job card, no per-field icons, regular-weight text, and numeric zero defaults.
-- No Firebase Functions, Firestore rules, backend job execution, analytics collection, billing documents, food logging, or auto-log write behavior was changed.
-
-## ADMIN-05 — Admin option-A hero layout alignment
-
-- Reworked Admin around the approved option-A UI shell: shared History quick filter first, compact borderless hero, shared MiniStatCard KPI rows, and one Auto-backfill Job section.
-- Added the History custom range modal so the custom/date control opens real date fields instead of acting like a dead icon.
-- Replaced the single-line placeholder chart with a Recharts composed chart prepared for new/free/premium user lines and average time spent bars, while keeping values at zero until backend metrics are connected.
-- Moved admin email/role, system health, premium access toggle, and refresh-ccw icon into the hero top row; the refresh icon covers both hero metrics and the jobs section.
-- Simplified the job area to the single Auto-backfill job with a two-column MiniStatCard layout and numeric zero defaults instead of dash placeholders.
-- No Firebase Functions or Firestore rules were changed; real metrics/backfill execution remain a separate backend phase.
-
-## ADMIN-05 — Admin authenticated-shell alignment and compact hero correction
-
-- Changed `/admin` to render through the normal authenticated `AppShell` path with the same top/bottom app chrome as other authenticated pages instead of bypassing the app shell.
-- Registered Admin as a hidden app screen in `AppShell` so the More → APP Admin row routes to the real `/admin` app destination.
-- Moved the admin email/role/premium toggle strip inside the Admin hero card instead of rendering it as a separate card.
-- Reduced Admin typography, spacing, chart height, shadows, borders, and internal card borders to keep the screen compact and closer to the existing authenticated app style.
-- No Firebase Functions, Firestore rules, billing documents, or backend job execution behavior were changed.
-
-## ADMIN-04 — Admin App-menu routing and compact trends/jobs screen
-
-- Moved the Admin entry into More → APP as the first admin-only row and changed the click behavior to route through the app tab system to `/admin` instead of opening Admin as a More context screen.
-- Reworked the Admin screen into a compact app-style screen based on the Profile section pattern, with a small email/role/profile strip and premium access toggle above the hero.
-- Added a larger Admin hero with the shared History quick range filter and a Recharts line chart prepared for new-user, premium-user, active-user, and session trends.
-- Simplified Admin content to the requested Trends and Jobs sections, removing the previous placeholder-heavy documentation-style sections.
-- Kept job execution controls disabled until backend dry-run, locking, duplicate prevention, and admin job runner functions are implemented safely.
-- No Firebase Functions or Firestore rules were changed in this frontend/UI correction phase.
+- Fixed the shared CustomRangeModal positioning so the History/Admin date modal clamps inside the app content viewport on large screens.
+- Made the shared custom range modal close on outside tap and scroll intent.
+- Reworked Admin into shared patterns: system controls row, History-style Overview section, shared chart frame, and Profile-style Auto-backfill Job section.
+- System Health now reflects loaded backend admin health states instead of a hardcoded percentage.
+- Moved Dry Run and Run Job controls into the Auto-backfill Job body while keeping them disabled until backend job locking/runner support exists.
+- No Firebase Functions, Firestore rules, billing documents, auto-log writes, or backend metrics aggregation was changed.
 
 ## ADMIN-02 — Admin backend authority, audit logs, and job infrastructure
 

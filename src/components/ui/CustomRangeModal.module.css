@@ -6,12 +6,17 @@
   background: transparent;
 }
 
+.panelLayer {
+  pointer-events: none;
+}
+
 .panel {
   position: fixed;
   top: var(--custom-range-modal-top, max(10px, env(safe-area-inset-top, 0px)));
   left: var(--custom-range-modal-left, max(10px, env(safe-area-inset-left, 0px)));
-  width: min(392px, calc(100vw - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
-  max-height: calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  width: min(var(--custom-range-modal-width, 392px), calc(100vw - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  max-height: min(var(--custom-range-modal-max-height, 999px), calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  pointer-events: auto;
   overflow: auto;
   border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
   border-radius: var(--radius-app-card, var(--radius-lg));

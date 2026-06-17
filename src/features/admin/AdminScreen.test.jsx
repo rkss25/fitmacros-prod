@@ -36,6 +36,7 @@ const adminGetOverview = vi.fn(async () => ({
     system: {
       backendAdminApis: 'enabled',
       adminAuditLogs: 'enabled',
+      adminJobRuns: 'enabled',
       region: 'us-central1',
       projectId: 'fitmacros-test',
     },
@@ -171,15 +172,16 @@ describe('AdminScreen', () => {
     render(React.createElement(AdminScreen));
 
     expect(screen.getByRole('main', { name: 'Admin' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Trend' })).toBeInTheDocument();
+    expect(screen.getByText('User trends')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Auto-backfill Job' })).toBeInTheDocument();
     expect(screen.getByText('Total Users')).toBeInTheDocument();
     expect(screen.getByText(/System Health/i)).toBeInTheDocument();
-    expect(screen.getByText('100%')).toBeInTheDocument();
-    expect(screen.getByText(/^User:$/i)).toBeInTheDocument();
-    expect(screen.getByText(/owner@example.com/i)).toBeInTheDocument();
+    expect(screen.getByText('Premium')).toBeInTheDocument();
+    expect(screen.getByText('Refresh')).toBeInTheDocument();
+    expect(screen.getByText('Avg Time Spent')).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: /premium/i })).toBeInTheDocument();
     await waitFor(() => {
+      expect(screen.getByText('Operational')).toBeInTheDocument();
       expect(screen.getAllByText('Auto-log reconciliation dry-run.').length).toBeGreaterThan(0);
     });
   });

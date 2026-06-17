@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
-  ChevronDown,
-  ChevronUp,
+  BriefcaseBusiness,
   Crown,
   Percent,
   RefreshCcw,
@@ -11,21 +10,21 @@ import {
   UserRound,
   Users,
 } from 'lucide-react';
-import {
-  Bar,
-  CartesianGrid,
-  ComposedChart,
-  Legend,
-  Line,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Legend } from 'recharts';
 
 import Button from '../../components/ui/Button';
 import IconButton from '../../components/ui/IconButton';
-import MiniStatCard from '../../components/ui/MiniStatCard';
+import LogSectionCard from '../../components/ui/LogSectionCard';
+import OverviewSection from '../../components/ui/OverviewSection';
+import { SummaryFieldCard } from '../../components/ui/SummaryFieldSection';
+import ChartCardFrame, {
+  ChartTooltip,
+  ChartTooltipLabel,
+  ChartTooltipRow,
+} from '../../components/ui/charts/ChartCardFrame';
+import ChartFrame, { ChartSeriesLine } from '../../components/ui/charts/ChartFrame';
+import { buildBalancedChartTicks } from '../../components/ui/chartMetricConfig';
+import { appIcons } from '../../components/ui/appIcons';
 import {
   useAdminClaims,
   useAdminClaimsStatus,
@@ -55,18 +54,19 @@ const RANGE_POINT_COUNTS = {
   custom: 14,
 };
 
+const ADMIN_CHART_COLORS = {
+  totalUsers: 'var(--accent)',
+  premiumUsers: 'var(--premium)',
+  freeUsers: 'var(--type-color-page-description)',
+  activeUsers: 'var(--success)',
+};
+
 function formatAdminRole(adminClaims) {
   if (!adminClaims?.admin) {
     return 'not admin';
   }
 
   return adminClaims.adminRole || 'owner';
-}
-
-function formatRoleDisplay(role = '') {
-  const normalized = String(role || '').trim();
-  if (!normalized) return 'Owner';
-  return normalized.charAt(0).toUpperCase() + normalized.slice(1);
 }
 
 function formatNumber(value, options = {}) {
@@ -82,14 +82,8 @@ function formatPercent(value) {
   return `${formatNumber(value, { maximumFractionDigits: 1 })}%`;
 }
 
-function formatCurrency(value) {
-  const number = Number(value ?? 0);
-  const safeNumber = Number.isFinite(number) ? number : 0;
-  return new Intl.NumberFormat(undefined, {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-  }).format(safeNumber);
+function formatMinutes(value) {
+  return `${formatNumber(value, { maximumFractionDigits: 1 })}m`;
 }
 
 function formatShortDate(date) {
@@ -112,7 +106,7 @@ function buildEmptyTrendPoints(rangeKey) {
         totalUsers: 0,
         premiumUsers: 0,
         freeUsers: 0,
-        averageSessionMinutes: 0,
+        activeUsers: 0,
       };
     });
   }
@@ -125,7 +119,7 @@ function buildEmptyTrendPoints(rangeKey) {
       totalUsers: 0,
       premiumUsers: 0,
       freeUsers: 0,
-      averageSessionMinutes: 0,
+      activeUsers: 0,
     };
   });
 }
@@ -134,19 +128,19 @@ function getPointLabel(point, fallbackPoint, index) {
   return String(point?.label || point?.date || point?.day || fallbackPoint?.label || `Point ${index + 1}`);
 }
 
-function normalizeCombinedTrendPoints(overview, rangeKey) {
+function normalizeTrendPoints(overview, rangeKey) {
   const metricTrends = overview?.metrics?.trends || {};
   const fallbackPoints = buildEmptyTrendPoints(rangeKey);
   const totalUsersPoints = metricTrends?.totalUsers?.[rangeKey] || metricTrends?.totalUsers || [];
   const premiumUsersPoints = metricTrends?.premiumUsers?.[rangeKey] || metricTrends?.premiumUsers || [];
   const freeUsersPoints = metricTrends?.freeUsers?.[rangeKey] || metricTrends?.freeUsers || [];
-  const averageSessionPoints = metricTrends?.averageSessionMinutes?.[rangeKey] || metricTrends?.averageSessionMinutes || [];
+  const activeUsersPoints = metricTrends?.activeUsers?.[rangeKey] || metricTrends?.activeUsers || [];
   const maxLength = Math.max(
     fallbackPoints.length,
     totalUsersPoints.length,
     premiumUsersPoints.length,
     freeUsersPoints.length,
-    averageSessionPoints.length
+    activeUsersPoints.length
   );
 
   return Array.from({ length: maxLength }, (_, index) => {
@@ -154,21 +148,56 @@ function normalizeCombinedTrendPoints(overview, rangeKey) {
     const totalUsers = totalUsersPoints[index] || {};
     const premiumUsers = premiumUsersPoints[index] || {};
     const freeUsers = freeUsersPoints[index] || {};
-    const averageSession = averageSessionPoints[index] || {};
+    const activeUsers = activeUsersPoints[index] || {};
 
     return {
       label: getPointLabel(totalUsers, fallback, index),
       totalUsers: Number(totalUsers.value ?? totalUsers.count ?? fallback.totalUsers ?? 0) || 0,
       premiumUsers: Number(premiumUsers.value ?? premiumUsers.count ?? fallback.premiumUsers ?? 0) || 0,
       freeUsers: Number(freeUsers.value ?? freeUsers.count ?? fallback.freeUsers ?? 0) || 0,
-      averageSessionMinutes: Number(averageSession.value ?? averageSession.minutes ?? fallback.averageSessionMinutes ?? 0) || 0,
+      activeUsers: Number(activeUsers.value ?? activeUsers.count ?? fallback.activeUsers ?? 0) || 0,
     };
   });
 }
 
 function chartHasConnectedData(overview) {
   const trends = overview?.metrics?.trends || {};
-  return Boolean(trends.totalUsers || trends.premiumUsers || trends.freeUsers || trends.averageSessionMinutes);
+  return Boolean(trends.totalUsers || trends.premiumUsers || trends.freeUsers || trends.activeUsers);
+}
+
+function getSystemHealthState({ overview, loading, error }) {
+  if (error) {
+    return { label: 'Degraded', tone: 'warning' };
+  }
+
+  if (loading || !overview) {
+    return { label: 'Pending', tone: 'neutral' };
+  }
+
+  const system = overview.system || {};
+  const backendEnabled = system.backendAdminApis === 'enabled';
+  const auditEnabled = system.adminAuditLogs === 'enabled';
+  const jobsEnabled = system.adminJobRuns === 'enabled';
+
+  if (backendEnabled && auditEnabled && jobsEnabled) {
+    return { label: 'Operational', tone: 'success' };
+  }
+
+  return { label: 'Degraded', tone: 'warning' };
+}
+
+function getChartTicks(data) {
+  const maxValue = Math.max(
+    ...data.flatMap((point) => [
+      Number(point.totalUsers || 0),
+      Number(point.premiumUsers || 0),
+      Number(point.freeUsers || 0),
+      Number(point.activeUsers || 0),
+    ]),
+    0
+  );
+  const step = maxValue <= 6 ? 1 : maxValue <= 30 ? 10 : 50;
+  return buildBalancedChartTicks(maxValue * 1.15, step);
 }
 
 function AdminAccessMessage({ title, description, status = 'neutral' }) {
@@ -224,11 +253,11 @@ function AdminAccessMessage({ title, description, status = 'neutral' }) {
   );
 }
 
-function HeroInlineMeta({ label, value, tone = 'default' }) {
+function SystemControlCard({ label, value, tone = 'neutral', children = null }) {
   return (
-    <div className={styles.heroInlineMeta} data-tone={tone}>
-      <span className={styles.heroInlineLabel}>{label}:</span>
-      <span className={styles.heroInlineValue}>{value}</span>
+    <div className={styles.systemControlCard} data-tone={tone}>
+      <span className={styles.systemControlLabel}>{label}</span>
+      {children || <span className={styles.systemControlValue}>{value}</span>}
     </div>
   );
 }
@@ -243,7 +272,7 @@ function PremiumToggle({ enabled, onChange }) {
       aria-label="Premium"
       aria-checked={enabled}
     >
-      <span className={styles.heroInlineLabel}>Premium:</span>
+      <span className={styles.systemControlValue}>{enabled ? 'Override on' : 'Override off'}</span>
       <span className={`${styles.toggleTrack} ${enabled ? styles.toggleTrackActive : ''}`} aria-hidden="true">
         <span className={styles.toggleThumb} />
       </span>
@@ -268,30 +297,21 @@ function RefreshIconButton({ refreshing, onClick }) {
   );
 }
 
-function JobFieldCard({ label, value }) {
-  return (
-    <div className={styles.jobFieldCard}>
-      <span className={styles.jobFieldLabel}>{label}</span>
-      <span className={styles.jobFieldValue}>{value}</span>
-    </div>
-  );
-}
-
-function AdminTrendTooltip({ active, payload, label }) {
+function AdminUsersTooltip({ active, payload }) {
   if (!active || !payload?.length) {
     return null;
   }
 
+  const point = payload[0]?.payload;
+
   return (
-    <div className={styles.tooltip}>
-      <div className={styles.tooltipLabel}>{label}</div>
-      {payload.map((item) => (
-        <div className={styles.tooltipRow} key={item.dataKey}>
-          <span>{item.name}</span>
-          <span>{formatNumber(item.value, { maximumFractionDigits: item.dataKey === 'averageSessionMinutes' ? 1 : 0 })}{item.dataKey === 'averageSessionMinutes' ? 'm' : ''}</span>
-        </div>
-      ))}
-    </div>
+    <ChartTooltip>
+      <ChartTooltipLabel>{point?.label || 'Trend'}</ChartTooltipLabel>
+      <ChartTooltipRow color={ADMIN_CHART_COLORS.totalUsers} label="Total" value={formatNumber(point?.totalUsers)} />
+      <ChartTooltipRow color={ADMIN_CHART_COLORS.premiumUsers} label="Premium" value={formatNumber(point?.premiumUsers)} />
+      <ChartTooltipRow color={ADMIN_CHART_COLORS.freeUsers} label="Free" value={formatNumber(point?.freeUsers)} />
+      <ChartTooltipRow color={ADMIN_CHART_COLORS.activeUsers} label="Active" value={formatNumber(point?.activeUsers)} />
+    </ChartTooltip>
   );
 }
 
@@ -317,14 +337,20 @@ export default function AdminScreen() {
   });
 
   const adminRole = formatAdminRole(adminClaims);
-  const roleDisplay = formatRoleDisplay(adminRole);
   const chartData = useMemo(
-    () => normalizeCombinedTrendPoints(adminData.overview, selectedRange),
+    () => normalizeTrendPoints(adminData.overview, selectedRange),
     [adminData.overview, selectedRange]
   );
+  const chartTicks = useMemo(() => getChartTicks(chartData), [chartData]);
+  const chartMax = chartTicks[chartTicks.length - 1] || 3;
   const hasMetrics = chartHasConnectedData(adminData.overview);
   const summary = adminData.overview?.metrics?.summary || {};
   const jobSummary = adminData.overview?.jobs?.autoLogBackfill || {};
+  const systemHealth = getSystemHealthState({
+    overview: adminData.overview,
+    loading: adminData.loading,
+    error: adminData.error,
+  });
 
   const loadAdminBackendData = async () => {
     setAdminData((current) => ({ ...current, loading: true, error: '' }));
@@ -451,16 +477,29 @@ export default function AdminScreen() {
     );
   }
 
-  const heroStats = [
+  const overviewItems = [
     { key: 'total-users', icon: Users, label: 'Total Users', value: formatNumber(summary.totalUsers) },
     { key: 'total-premium', icon: Crown, label: 'Total Premium', value: formatNumber(summary.premiumUsers) },
     { key: 'total-free', icon: UserRound, label: 'Total Free', value: formatNumber(summary.freeUsers) },
     { key: 'conversion-rate', icon: Percent, label: 'Conversion Rate', value: formatPercent(summary.conversionRate) },
   ];
 
-  const additionalStats = [
-    { key: 'active-users', icon: Activity, label: 'Current Active Users', value: formatNumber(summary.activeUsers) },
-    { key: 'profitability', icon: TrendingUp, label: 'Profitability', value: formatCurrency(summary.monthlyRevenueEstimate) },
+  const chartFooterItems = [
+    {
+      key: 'avg-time-spent',
+      label: 'Avg Time Spent',
+      value: formatMinutes(summary.averageSessionMinutes ?? summary.averageTimeSpentMinutes),
+    },
+    {
+      key: 'avg-active-users',
+      label: 'Avg Active Users',
+      value: formatNumber(summary.averageActiveUsers),
+    },
+    {
+      key: 'avg-conversion-rate',
+      label: 'Avg Conversion Rate',
+      value: formatPercent(summary.averageConversionRate ?? summary.conversionRate),
+    },
   ];
 
   const jobStats = [
@@ -490,95 +529,67 @@ export default function AdminScreen() {
         onClose={() => setCustomRangeOpen(false)}
       />
 
-      <section className={styles.heroCard} aria-label="Admin overview">
-        <div className={styles.heroTopBar}>
-          <HeroInlineMeta label="System Health" value="100%" tone="success" />
-          <HeroInlineMeta label="User" value={`${user?.email || 'Admin account'} - ${roleDisplay}`} />
+      <section className={styles.systemControls} aria-label="Admin system controls">
+        <SystemControlCard label="System Health" value={systemHealth.label} tone={systemHealth.tone} />
+        <SystemControlCard label="Premium" tone="accent">
           <PremiumToggle enabled={adminPremiumOverrideEnabled} onChange={setAdminPremiumOverrideEnabled} />
+        </SystemControlCard>
+        <SystemControlCard label="Refresh" tone={refreshing ? 'accent' : 'neutral'}>
           <RefreshIconButton refreshing={refreshing} onClick={handleRefresh} />
-        </div>
-
-        <div className={styles.heroStatGrid}>
-          {heroStats.map((stat) => (
-            <MiniStatCard key={stat.key} icon={stat.icon} label={stat.label} value={stat.value} className={styles.adminMiniStat} />
-          ))}
-        </div>
-
-        <div className={styles.chartBlock}>
-          <div className={styles.chartHeader}>
-            <div>
-              <h2>Trend</h2>
-              <p>Total, premium, and free users as lines; average time spent as bars.</p>
-            </div>
-            <span>{hasMetrics ? 'Live' : 'Waiting for metrics'}</span>
-          </div>
-          <div className={styles.chartWrap}>
-            <ResponsiveContainer width="100%" height={220} minWidth={1} minHeight={1}>
-              <ComposedChart data={chartData} margin={{ top: 10, right: 8, bottom: 0, left: -18 }}>
-                <CartesianGrid vertical={false} stroke="var(--divider)" strokeOpacity={0.28} />
-                <XAxis
-                  dataKey="label"
-                  axisLine={false}
-                  tickLine={false}
-                  interval={Math.max(0, Math.ceil(chartData.length / 5) - 1)}
-                  tick={{ fill: 'var(--text-muted)', fontSize: 10 }}
-                  tickMargin={6}
-                />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: 'var(--text-muted)', fontSize: 10 }}
-                  width={34}
-                  allowDecimals={false}
-                />
-                <Tooltip content={<AdminTrendTooltip />} cursor={{ stroke: 'var(--divider)', strokeWidth: 1 }} />
-                <Legend verticalAlign="top" align="left" wrapperStyle={{ fontSize: 10, color: 'var(--type-color-page-description)' }} />
-                <Bar dataKey="averageSessionMinutes" name="Avg Time" fill="var(--text-muted)" radius={[4, 4, 0, 0]} barSize={10} />
-                <Line type="monotone" dataKey="totalUsers" name="Total Users" stroke="var(--accent)" strokeWidth={2} dot={false} activeDot={{ r: 3 }} />
-                <Line type="monotone" dataKey="premiumUsers" name="Premium Users" stroke="var(--premium)" strokeWidth={2} dot={false} activeDot={{ r: 3 }} />
-                <Line type="monotone" dataKey="freeUsers" name="Free Users" stroke="var(--type-color-page-description)" strokeWidth={1.8} dot={false} activeDot={{ r: 3 }} />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className={styles.additionalGrid}>
-          {additionalStats.map((stat) => (
-            <MiniStatCard key={stat.key} icon={stat.icon} label={stat.label} value={stat.value} className={styles.adminMiniStat} />
-          ))}
-        </div>
+        </SystemControlCard>
       </section>
 
-      <section className={styles.jobCard} aria-label="Auto-backfill Job">
-        <div className={styles.jobHeader}>
-          <div className={styles.jobCopy}>
-            <h2>Auto-backfill Job</h2>
-            <p>One admin job for auto-log backfills. The hero refresh also refreshes this section.</p>
-          </div>
-          <div className={styles.jobHeaderActions}>
-            <Button type="button" variant="secondary" size="compact" disabled>Dry Run</Button>
-            <Button type="button" variant="secondary" size="compact" disabled>Run Job</Button>
-            <IconButton
-              icon={jobsExpanded ? ChevronUp : ChevronDown}
-              onClick={() => setJobsExpanded((current) => !current)}
-              title={jobsExpanded ? 'Collapse auto-backfill job' : 'Expand auto-backfill job'}
-              aria-label={jobsExpanded ? 'Collapse auto-backfill job' : 'Expand auto-backfill job'}
-              size={16}
-              strokeWidth={2.2}
-              noPressEffect
-              variant="plain"
-              className={styles.jobToggleButton}
-            />
-          </div>
+      <OverviewSection
+        icon={appIcons.templates.overview}
+        title="Overview"
+        metaText="Admin range summary. Backend metrics will replace zero placeholders as aggregation is connected."
+        expanded
+        items={overviewItems}
+      />
+
+      <ChartCardFrame
+        title="User trends"
+        description={hasMetrics ? 'Admin user metrics from backend aggregation.' : 'Waiting for backend metrics aggregation.'}
+        footerItems={chartFooterItems}
+        className={styles.chartCard}
+      >
+        <ChartFrame
+          animationKey={selectedRange}
+          data={chartData}
+          ticks={chartTicks}
+          domain={[0, chartMax]}
+          tooltip={<AdminUsersTooltip />}
+          height={178}
+          xAxisInterval={Math.max(0, Math.ceil(chartData.length / 5) - 1)}
+        >
+          <Legend verticalAlign="top" align="left" wrapperStyle={{ fontSize: 10, color: 'var(--type-color-page-description)' }} />
+          <ChartSeriesLine dataKey="totalUsers" color={ADMIN_CHART_COLORS.totalUsers} />
+          <ChartSeriesLine dataKey="premiumUsers" color={ADMIN_CHART_COLORS.premiumUsers} />
+          <ChartSeriesLine dataKey="freeUsers" color={ADMIN_CHART_COLORS.freeUsers} />
+          <ChartSeriesLine dataKey="activeUsers" color={ADMIN_CHART_COLORS.activeUsers} />
+        </ChartFrame>
+      </ChartCardFrame>
+
+      <LogSectionCard
+        icon={BriefcaseBusiness}
+        iconColor="var(--accent)"
+        title="Auto-backfill Job"
+        metaText="One admin job for auto-log backfills. The refresh control also refreshes this section."
+        expanded={jobsExpanded}
+        onToggle={() => setJobsExpanded((current) => !current)}
+        className={styles.jobSection}
+        bodyClassName={styles.jobBody}
+      >
+        <div className={styles.jobGrid}>
+          {jobStats.map((stat) => (
+            <SummaryFieldCard key={stat.key} label={stat.label} value={stat.value} />
+          ))}
         </div>
-        {jobsExpanded ? (
-          <div className={styles.jobGrid}>
-            {jobStats.map((stat) => (
-              <JobFieldCard key={stat.key} label={stat.label} value={stat.value} />
-            ))}
-          </div>
-        ) : null}
-      </section>
+        <div className={styles.jobActionsInBody}>
+          <Button type="button" variant="secondary" size="compact" disabled>Dry Run</Button>
+          <Button type="button" variant="secondary" size="compact" disabled>Run Job</Button>
+        </div>
+      </LogSectionCard>
     </main>
   );
 }
