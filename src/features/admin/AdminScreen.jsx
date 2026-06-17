@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
-  BriefcaseBusiness,
-  Clock3,
+  ChevronDown,
+  ChevronUp,
   Crown,
   Percent,
   RefreshCcw,
@@ -15,6 +15,7 @@ import {
   Bar,
   CartesianGrid,
   ComposedChart,
+  Legend,
   Line,
   ResponsiveContainer,
   Tooltip,
@@ -24,10 +25,7 @@ import {
 
 import Button from '../../components/ui/Button';
 import IconButton from '../../components/ui/IconButton';
-import LogSectionCard from '../../components/ui/LogSectionCard';
 import MiniStatCard from '../../components/ui/MiniStatCard';
-import { getPlanPresentation } from '../../domain/subscription';
-import { useBillingSubscription, usePlanSummary } from '../../stores/billingStore.selectors';
 import {
   useAdminClaims,
   useAdminClaimsStatus,
@@ -57,21 +55,18 @@ const RANGE_POINT_COUNTS = {
   custom: 14,
 };
 
-const RANGE_LABELS = {
-  7: '1W',
-  30: '1M',
-  90: '3M',
-  '6m': '6M',
-  '1y': '1Y',
-  custom: 'Custom',
-};
-
 function formatAdminRole(adminClaims) {
   if (!adminClaims?.admin) {
-    return 'Not admin';
+    return 'not admin';
   }
 
   return adminClaims.adminRole || 'owner';
+}
+
+function formatRoleDisplay(role = '') {
+  const normalized = String(role || '').trim();
+  if (!normalized) return 'Owner';
+  return normalized.charAt(0).toUpperCase() + normalized.slice(1);
 }
 
 function formatNumber(value, options = {}) {
@@ -114,7 +109,7 @@ function buildEmptyTrendPoints(rangeKey) {
       const date = new Date(today.getFullYear(), today.getMonth() - (pointCount - 1 - index), 1);
       return {
         label: formatMonthDate(date),
-        newUsers: 0,
+        totalUsers: 0,
         premiumUsers: 0,
         freeUsers: 0,
         averageSessionMinutes: 0,
@@ -127,7 +122,7 @@ function buildEmptyTrendPoints(rangeKey) {
     date.setDate(today.getDate() - (pointCount - 1 - index));
     return {
       label: formatShortDate(date),
-      newUsers: 0,
+      totalUsers: 0,
       premiumUsers: 0,
       freeUsers: 0,
       averageSessionMinutes: 0,
@@ -135,20 +130,20 @@ function buildEmptyTrendPoints(rangeKey) {
   });
 }
 
-function getPointLabel(point, index) {
-  return String(point?.label || point?.date || point?.day || `Point ${index + 1}`);
+function getPointLabel(point, fallbackPoint, index) {
+  return String(point?.label || point?.date || point?.day || fallbackPoint?.label || `Point ${index + 1}`);
 }
 
 function normalizeCombinedTrendPoints(overview, rangeKey) {
   const metricTrends = overview?.metrics?.trends || {};
   const fallbackPoints = buildEmptyTrendPoints(rangeKey);
-  const newUsersPoints = metricTrends?.newUsers?.[rangeKey] || metricTrends?.newUsers || [];
+  const totalUsersPoints = metricTrends?.totalUsers?.[rangeKey] || metricTrends?.totalUsers || [];
   const premiumUsersPoints = metricTrends?.premiumUsers?.[rangeKey] || metricTrends?.premiumUsers || [];
   const freeUsersPoints = metricTrends?.freeUsers?.[rangeKey] || metricTrends?.freeUsers || [];
   const averageSessionPoints = metricTrends?.averageSessionMinutes?.[rangeKey] || metricTrends?.averageSessionMinutes || [];
   const maxLength = Math.max(
     fallbackPoints.length,
-    newUsersPoints.length,
+    totalUsersPoints.length,
     premiumUsersPoints.length,
     freeUsersPoints.length,
     averageSessionPoints.length
@@ -156,14 +151,14 @@ function normalizeCombinedTrendPoints(overview, rangeKey) {
 
   return Array.from({ length: maxLength }, (_, index) => {
     const fallback = fallbackPoints[index] || fallbackPoints[fallbackPoints.length - 1] || {};
-    const newUsers = newUsersPoints[index] || {};
+    const totalUsers = totalUsersPoints[index] || {};
     const premiumUsers = premiumUsersPoints[index] || {};
     const freeUsers = freeUsersPoints[index] || {};
     const averageSession = averageSessionPoints[index] || {};
 
     return {
-      label: getPointLabel(newUsers, index) || fallback.label,
-      newUsers: Number(newUsers.value ?? newUsers.count ?? fallback.newUsers ?? 0) || 0,
+      label: getPointLabel(totalUsers, fallback, index),
+      totalUsers: Number(totalUsers.value ?? totalUsers.count ?? fallback.totalUsers ?? 0) || 0,
       premiumUsers: Number(premiumUsers.value ?? premiumUsers.count ?? fallback.premiumUsers ?? 0) || 0,
       freeUsers: Number(freeUsers.value ?? freeUsers.count ?? fallback.freeUsers ?? 0) || 0,
       averageSessionMinutes: Number(averageSession.value ?? averageSession.minutes ?? fallback.averageSessionMinutes ?? 0) || 0,
@@ -173,7 +168,7 @@ function normalizeCombinedTrendPoints(overview, rangeKey) {
 
 function chartHasConnectedData(overview) {
   const trends = overview?.metrics?.trends || {};
-  return Boolean(trends.newUsers || trends.premiumUsers || trends.freeUsers || trends.averageSessionMinutes);
+  return Boolean(trends.totalUsers || trends.premiumUsers || trends.freeUsers || trends.averageSessionMinutes);
 }
 
 function AdminAccessMessage({ title, description, status = 'neutral' }) {
@@ -229,6 +224,15 @@ function AdminAccessMessage({ title, description, status = 'neutral' }) {
   );
 }
 
+function HeroInlineMeta({ label, value, tone = 'default' }) {
+  return (
+    <div className={styles.heroInlineMeta} data-tone={tone}>
+      <span className={styles.heroInlineLabel}>{label}:</span>
+      <span className={styles.heroInlineValue}>{value}</span>
+    </div>
+  );
+}
+
 function PremiumToggle({ enabled, onChange }) {
   return (
     <button
@@ -236,12 +240,10 @@ function PremiumToggle({ enabled, onChange }) {
       className={styles.premiumToggle}
       onClick={() => onChange(!enabled)}
       role="switch"
+      aria-label="Premium"
       aria-checked={enabled}
     >
-      <span>
-        <span className={styles.heroMetaLabel}>Premium access</span>
-        <span className={styles.heroMetaValue}>{enabled ? 'Override on' : 'Override off'}</span>
-      </span>
+      <span className={styles.heroInlineLabel}>Premium:</span>
       <span className={`${styles.toggleTrack} ${enabled ? styles.toggleTrackActive : ''}`} aria-hidden="true">
         <span className={styles.toggleThumb} />
       </span>
@@ -266,6 +268,15 @@ function RefreshIconButton({ refreshing, onClick }) {
   );
 }
 
+function JobFieldCard({ label, value }) {
+  return (
+    <div className={styles.jobFieldCard}>
+      <span className={styles.jobFieldLabel}>{label}</span>
+      <span className={styles.jobFieldValue}>{value}</span>
+    </div>
+  );
+}
+
 function AdminTrendTooltip({ active, payload, label }) {
   if (!active || !payload?.length) {
     return null;
@@ -277,7 +288,7 @@ function AdminTrendTooltip({ active, payload, label }) {
       {payload.map((item) => (
         <div className={styles.tooltipRow} key={item.dataKey}>
           <span>{item.name}</span>
-          <strong>{formatNumber(item.value, { maximumFractionDigits: item.dataKey === 'averageSessionMinutes' ? 1 : 0 })}{item.dataKey === 'averageSessionMinutes' ? 'm' : ''}</strong>
+          <span>{formatNumber(item.value, { maximumFractionDigits: item.dataKey === 'averageSessionMinutes' ? 1 : 0 })}{item.dataKey === 'averageSessionMinutes' ? 'm' : ''}</span>
         </div>
       ))}
     </div>
@@ -291,8 +302,6 @@ export default function AdminScreen() {
   const adminPremiumOverrideEnabled = useAdminPremiumOverrideEnabled();
   const setAdminPremiumOverrideEnabled = useSetAdminPremiumOverrideEnabledAction();
   const refreshAdminClaims = useRefreshAdminClaimsAction();
-  const billingSubscription = useBillingSubscription();
-  const planSummary = usePlanSummary();
   const [selectedRange, setSelectedRange] = useState('7');
   const [customRangeOpen, setCustomRangeOpen] = useState(false);
   const [customRangeAnchorRect, setCustomRangeAnchorRect] = useState(null);
@@ -308,7 +317,7 @@ export default function AdminScreen() {
   });
 
   const adminRole = formatAdminRole(adminClaims);
-  const actualPlanSummary = useMemo(() => getPlanPresentation(billingSubscription), [billingSubscription]);
+  const roleDisplay = formatRoleDisplay(adminRole);
   const chartData = useMemo(
     () => normalizeCombinedTrendPoints(adminData.overview, selectedRange),
     [adminData.overview, selectedRange]
@@ -455,16 +464,16 @@ export default function AdminScreen() {
   ];
 
   const jobStats = [
-    { key: 'backfill-preview', icon: BriefcaseBusiness, label: 'Backfill Preview', value: jobSummary.previewStatus || 'Needs backend dry run' },
-    { key: 'users-needed', icon: Users, label: 'Users Needing Backfill', value: formatNumber(jobSummary.usersNeedingBackfill) },
-    { key: 'entries-needed', icon: Activity, label: 'Missing Entries Estimate', value: formatNumber(jobSummary.missingEntries) },
-    { key: 'running-lock', icon: Clock3, label: 'Running Job Lock', value: jobSummary.running ? 'Running' : 'Not running' },
-    { key: 'job-records', icon: BriefcaseBusiness, label: 'Job Records Loaded', value: formatNumber(adminData.jobRuns.length) },
-    { key: 'last-job', icon: Activity, label: 'Last Job', value: adminData.jobRuns[0]?.summary || 'None yet' },
+    { key: 'backfill-preview', label: 'Backfill Preview', value: jobSummary.previewStatus || 'Needs backend dry run' },
+    { key: 'users-needed', label: 'Users Needing Backfill', value: formatNumber(jobSummary.usersNeedingBackfill) },
+    { key: 'entries-needed', label: 'Missing Entries Estimate', value: formatNumber(jobSummary.missingEntries) },
+    { key: 'running-lock', label: 'Running Job Lock', value: jobSummary.running ? 'Running' : 'Not running' },
+    { key: 'job-records', label: 'Job Records Loaded', value: formatNumber(adminData.jobRuns.length) },
+    { key: 'last-job', label: 'Last Job', value: adminData.jobRuns[0]?.summary || 'None yet' },
   ];
 
   return (
-    <main className={styles.screen} aria-labelledby="admin-title">
+    <main className={styles.screen} aria-label="Admin">
       <HistoryQuickFilterCard
         options={ADMIN_RANGE_OPTIONS}
         selectedValue={selectedRange}
@@ -482,32 +491,16 @@ export default function AdminScreen() {
       />
 
       <section className={styles.heroCard} aria-label="Admin overview">
-        <div className={styles.heroTopGrid}>
-          <div className={styles.heroMetaBlock}>
-            <span className={styles.heroMetaLabel}>System Health</span>
-            <span className={styles.heroMetaValue}>{hasMetrics ? 'Metrics connected' : 'Metrics pending'}</span>
-          </div>
-          <div className={styles.heroMetaBlock}>
-            <span className={styles.heroMetaLabel}>{user?.email || 'Admin account'}</span>
-            <span className={styles.heroMetaValue}>Role: {adminRole}</span>
-          </div>
+        <div className={styles.heroTopBar}>
+          <HeroInlineMeta label="System Health" value="100%" tone="success" />
+          <HeroInlineMeta label="User" value={`${user?.email || 'Admin account'} - ${roleDisplay}`} />
           <PremiumToggle enabled={adminPremiumOverrideEnabled} onChange={setAdminPremiumOverrideEnabled} />
-          <div className={styles.refreshSlot}>
-            <RefreshIconButton refreshing={refreshing} onClick={handleRefresh} />
-          </div>
-        </div>
-
-        <div className={styles.heroTitleRow}>
-          <div>
-            <p className={styles.eyebrow}>Admin</p>
-            <h1 id="admin-title" className={styles.title}>Trends, premium access, and auto-log jobs</h1>
-          </div>
-          <span className={styles.rangePill}>{RANGE_LABELS[selectedRange] || 'Custom'}</span>
+          <RefreshIconButton refreshing={refreshing} onClick={handleRefresh} />
         </div>
 
         <div className={styles.heroStatGrid}>
           {heroStats.map((stat) => (
-            <MiniStatCard key={stat.key} icon={stat.icon} label={stat.label} value={stat.value} />
+            <MiniStatCard key={stat.key} icon={stat.icon} label={stat.label} value={stat.value} className={styles.adminMiniStat} />
           ))}
         </div>
 
@@ -515,14 +508,14 @@ export default function AdminScreen() {
           <div className={styles.chartHeader}>
             <div>
               <h2>Trend</h2>
-              <p>New, premium, and free users as lines; average time spent as bars.</p>
+              <p>Total, premium, and free users as lines; average time spent as bars.</p>
             </div>
             <span>{hasMetrics ? 'Live' : 'Waiting for metrics'}</span>
           </div>
           <div className={styles.chartWrap}>
             <ResponsiveContainer width="100%" height={220} minWidth={1} minHeight={1}>
-              <ComposedChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
-                <CartesianGrid vertical={false} stroke="var(--divider)" strokeOpacity={0.35} />
+              <ComposedChart data={chartData} margin={{ top: 10, right: 8, bottom: 0, left: -18 }}>
+                <CartesianGrid vertical={false} stroke="var(--divider)" strokeOpacity={0.28} />
                 <XAxis
                   dataKey="label"
                   axisLine={false}
@@ -539,8 +532,9 @@ export default function AdminScreen() {
                   allowDecimals={false}
                 />
                 <Tooltip content={<AdminTrendTooltip />} cursor={{ stroke: 'var(--divider)', strokeWidth: 1 }} />
+                <Legend verticalAlign="top" align="left" wrapperStyle={{ fontSize: 10, color: 'var(--type-color-page-description)' }} />
                 <Bar dataKey="averageSessionMinutes" name="Avg Time" fill="var(--text-muted)" radius={[4, 4, 0, 0]} barSize={10} />
-                <Line type="monotone" dataKey="newUsers" name="New Users" stroke="var(--accent)" strokeWidth={2} dot={false} activeDot={{ r: 3 }} />
+                <Line type="monotone" dataKey="totalUsers" name="Total Users" stroke="var(--accent)" strokeWidth={2} dot={false} activeDot={{ r: 3 }} />
                 <Line type="monotone" dataKey="premiumUsers" name="Premium Users" stroke="var(--premium)" strokeWidth={2} dot={false} activeDot={{ r: 3 }} />
                 <Line type="monotone" dataKey="freeUsers" name="Free Users" stroke="var(--type-color-page-description)" strokeWidth={1.8} dot={false} activeDot={{ r: 3 }} />
               </ComposedChart>
@@ -550,39 +544,41 @@ export default function AdminScreen() {
 
         <div className={styles.additionalGrid}>
           {additionalStats.map((stat) => (
-            <MiniStatCard key={stat.key} icon={stat.icon} label={stat.label} value={stat.value} />
+            <MiniStatCard key={stat.key} icon={stat.icon} label={stat.label} value={stat.value} className={styles.adminMiniStat} />
           ))}
-        </div>
-
-        <div className={styles.heroFooterNote}>
-          <span>Actual plan: {actualPlanSummary?.isPremium ? actualPlanSummary.label : 'Free plan'}</span>
-          <span>Effective access: {planSummary?.isAdminOverride ? 'Admin premium override' : planSummary?.label || 'Free plan'}</span>
-          {adminData.loading ? <span>Refreshing…</span> : null}
-          {adminData.error ? <span className={styles.errorText}>{adminData.error}</span> : null}
         </div>
       </section>
 
-      <LogSectionCard
-        icon={BriefcaseBusiness}
-        title="Auto-backfill Job"
-        metaText="One admin job for auto-log backfills. Refresh in the hero also refreshes this section."
-        expanded={jobsExpanded}
-        onToggle={() => setJobsExpanded((current) => !current)}
-        className={styles.sectionCard}
-        bodyClassName={styles.sectionBody}
-        headerExtras={(
-          <div className={styles.jobActions}>
+      <section className={styles.jobCard} aria-label="Auto-backfill Job">
+        <div className={styles.jobHeader}>
+          <div className={styles.jobCopy}>
+            <h2>Auto-backfill Job</h2>
+            <p>One admin job for auto-log backfills. The hero refresh also refreshes this section.</p>
+          </div>
+          <div className={styles.jobHeaderActions}>
             <Button type="button" variant="secondary" size="compact" disabled>Dry Run</Button>
             <Button type="button" variant="secondary" size="compact" disabled>Run Job</Button>
+            <IconButton
+              icon={jobsExpanded ? ChevronUp : ChevronDown}
+              onClick={() => setJobsExpanded((current) => !current)}
+              title={jobsExpanded ? 'Collapse auto-backfill job' : 'Expand auto-backfill job'}
+              aria-label={jobsExpanded ? 'Collapse auto-backfill job' : 'Expand auto-backfill job'}
+              size={16}
+              strokeWidth={2.2}
+              noPressEffect
+              variant="plain"
+              className={styles.jobToggleButton}
+            />
           </div>
-        )}
-      >
-        <div className={styles.jobGrid}>
-          {jobStats.map((stat) => (
-            <MiniStatCard key={stat.key} icon={stat.icon} label={stat.label} value={stat.value} />
-          ))}
         </div>
-      </LogSectionCard>
+        {jobsExpanded ? (
+          <div className={styles.jobGrid}>
+            {jobStats.map((stat) => (
+              <JobFieldCard key={stat.key} label={stat.label} value={stat.value} />
+            ))}
+          </div>
+        ) : null}
+      </section>
     </main>
   );
 }

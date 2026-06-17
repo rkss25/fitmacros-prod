@@ -1,3 +1,12 @@
+## ADMIN-06 — Admin hero refinement and job card cleanup
+
+- Simplified the Admin hero top row to `System Health: 100%`, `User: email - role`, `Premium: toggle`, and a refresh-ccw icon action.
+- Removed the redundant Admin title, explanatory hero copy, and selected-range pill from the Admin screen.
+- Kept the shared History quick filter and custom date modal while tightening Admin screen spacing to match the app content frame.
+- Updated the Recharts hero trend so total users, premium users, and free users render as line series with a legend, while average time spent remains a bar series.
+- Replaced the Auto-backfill Job shared section wrapper with a compact two-column job card, no per-field icons, regular-weight text, and numeric zero defaults.
+- No Firebase Functions, Firestore rules, backend job execution, analytics collection, billing documents, food logging, or auto-log write behavior was changed.
+
 ## ADMIN-05 — Admin option-A hero layout alignment
 
 - Reworked Admin around the approved option-A UI shell: shared History quick filter first, compact borderless hero, shared MiniStatCard KPI rows, and one Auto-backfill Job section.

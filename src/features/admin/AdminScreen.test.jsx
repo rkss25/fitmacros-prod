@@ -49,11 +49,32 @@ const adminGetOverview = vi.fn(async () => ({
         conversionRate: 16.7,
       },
       trends: {
-        newUsers: {
+        totalUsers: {
+          7: [
+            { label: 'Jun 11', value: 10 },
+            { label: 'Jun 12', value: 11 },
+            { label: 'Jun 13', value: 12 },
+          ],
+        },
+        premiumUsers: {
           7: [
             { label: 'Jun 11', value: 1 },
-            { label: 'Jun 12', value: 0 },
+            { label: 'Jun 12', value: 1 },
             { label: 'Jun 13', value: 2 },
+          ],
+        },
+        freeUsers: {
+          7: [
+            { label: 'Jun 11', value: 9 },
+            { label: 'Jun 12', value: 10 },
+            { label: 'Jun 13', value: 10 },
+          ],
+        },
+        averageSessionMinutes: {
+          7: [
+            { label: 'Jun 11', value: 4 },
+            { label: 'Jun 12', value: 6 },
+            { label: 'Jun 13', value: 5 },
           ],
         },
       },
@@ -149,12 +170,15 @@ describe('AdminScreen', () => {
 
     render(React.createElement(AdminScreen));
 
-    expect(screen.getByRole('heading', { name: 'Trends, premium access, and auto-log jobs' })).toBeInTheDocument();
+    expect(screen.getByRole('main', { name: 'Admin' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Trend' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Auto-backfill Job' })).toBeInTheDocument();
     expect(screen.getByText('Total Users')).toBeInTheDocument();
-    expect(screen.getAllByText('Premium access').length).toBeGreaterThan(0);
-    expect(screen.getByText('owner@example.com')).toBeInTheDocument();
+    expect(screen.getByText(/System Health/i)).toBeInTheDocument();
+    expect(screen.getByText('100%')).toBeInTheDocument();
+    expect(screen.getByText(/^User:$/i)).toBeInTheDocument();
+    expect(screen.getByText(/owner@example.com/i)).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: /premium/i })).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getAllByText('Auto-log reconciliation dry-run.').length).toBeGreaterThan(0);
     });
@@ -192,7 +216,7 @@ describe('AdminScreen', () => {
       expect(screen.getByRole('heading', { name: 'Auto-backfill Job' })).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole('switch', { name: /premium access/i }));
+    fireEvent.click(screen.getByRole('switch', { name: /premium/i }));
 
     expect(setAdminPremiumOverrideEnabled).toHaveBeenCalledWith(true);
   });
