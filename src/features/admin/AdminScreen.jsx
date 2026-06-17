@@ -51,8 +51,8 @@ const EMPTY_ADMIN_DATA = {
   error: '',
 };
 
-const ADMIN_SESSION_AUTO_REFRESH_KEY = 'fitmacros.admin.sessionAutoRefreshed.v1';
-const ADMIN_SESSION_CACHE_KEY = 'fitmacros.admin.sessionCache.v1';
+const ADMIN_SESSION_AUTO_REFRESH_KEY = 'fitmacros.admin.sessionAutoRefreshed.v2';
+const ADMIN_SESSION_CACHE_KEY = 'fitmacros.admin.sessionCache.v2';
 
 const ADMIN_CHART_COLORS = {
   totalUsers: 'var(--accent)',
@@ -243,10 +243,19 @@ function getOnlineLabel(isOnline) {
   return isOnline ? 'Online' : 'Offline';
 }
 
+function getClientPaddleConfigured() {
+  const env = import.meta.env || {};
+  return Boolean(
+    String(env.VITE_PADDLE_CLIENT_TOKEN || '').trim() &&
+    String(env.VITE_PADDLE_PREMIUM_MONTHLY_PRICE_ID || '').trim() &&
+    String(env.VITE_PADDLE_PREMIUM_ANNUAL_PRICE_ID || '').trim()
+  );
+}
+
 function getSystemHealthItems({ browserOnline, overview, adminClaimsStatus, adminError }) {
   const system = overview?.system || {};
   const firebaseOnline = adminClaimsStatus === 'loaded' && !adminError;
-  const paddleOnline = system.paddleBilling === 'enabled';
+  const paddleOnline = system.paddleBilling === 'enabled' || getClientPaddleConfigured();
   const adminApiOnline = Boolean(overview && !adminError);
 
   return [
@@ -510,7 +519,7 @@ export default function AdminScreen() {
 
   const refreshAdminSessionData = useCallback(async () => {
     await Promise.all([
-      refreshOverviewData({ mergeMode: 'all' }),
+      refreshOverviewData({ forceRefresh: true, mergeMode: 'all' }),
       refreshBackfillData(),
     ]);
   }, [refreshBackfillData, refreshOverviewData]);
@@ -665,7 +674,6 @@ export default function AdminScreen() {
         icon={appIcons.templates.overview}
         iconColor="var(--accent)"
         title="Overview"
-        metaText="Current admin snapshot. User metrics and jobs are not affected by chart range."
         expanded={overviewExpanded}
         onToggle={() => setOverviewExpanded((current) => !current)}
         headerActions={[{
@@ -725,15 +733,20 @@ export default function AdminScreen() {
         description={chartRangeLabel}
         footerItems={chartFooterItems}
         className={styles.chartCard}
-        actions={(
-          <div className={styles.chartActions}>
-            <Button type="button" variant="ghost" size="compact" onClick={handleCustomRangeClick}>
-              <CalendarDays size={14} strokeWidth={2.1} aria-hidden="true" />
-              Custom range
-            </Button>
-            <RefreshIconButton refreshing={chartRefreshing} onClick={handleChartRefresh} title="Refresh user trends" />
-          </div>
+        leadingAction={(
+          <IconButton
+            icon={CalendarDays}
+            onClick={handleCustomRangeClick}
+            title="Choose custom range"
+            aria-label="Choose custom range"
+            size={17}
+            strokeWidth={2.2}
+            noPressEffect
+            variant="plain"
+            className={styles.chartRangeButton}
+          />
         )}
+        actions={<RefreshIconButton refreshing={chartRefreshing} onClick={handleChartRefresh} title="Refresh user trends" />}
       >
         <ChartLegend />
         <ChartFrame
@@ -763,8 +776,6 @@ export default function AdminScreen() {
         icon={BriefcaseBusiness}
         iconColor="var(--accent)"
         title="Auto-backfill Job"
-        metaText="Current premium auto-log recovery state. Chart date range does not affect this job."
-        statusText="Manual recovery"
         expanded={jobsExpanded}
         onToggle={() => setJobsExpanded((current) => !current)}
         headerActions={[{

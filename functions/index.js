@@ -624,7 +624,9 @@ async function writeAdminJobRun(adminContext, details = {}) {
 
 function getPaddleBillingHealthState() {
   const config = readPaddleConfig();
-  return config.paddleMonthlyPriceId && config.paddleAnnualPriceId ? 'enabled' : 'offline';
+  const monthlyPriceId = config.paddleMonthlyPriceId || process.env.VITE_PADDLE_PREMIUM_MONTHLY_PRICE_ID || '';
+  const annualPriceId = config.paddleAnnualPriceId || process.env.VITE_PADDLE_PREMIUM_ANNUAL_PRICE_ID || '';
+  return monthlyPriceId && annualPriceId ? 'enabled' : 'offline';
 }
 
 function getFirebaseProjectId() {

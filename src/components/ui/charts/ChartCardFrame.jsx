@@ -5,6 +5,7 @@ import styles from './ChartCardFrame.module.css';
 export default function ChartCardFrame({
   title = '',
   description = '',
+  leadingAction = null,
   actions = null,
   children,
   footerItems = [],
@@ -16,6 +17,7 @@ export default function ChartCardFrame({
   return (
     <Card variant="hero" className={classNames}>
       <div className={styles.headerRow}>
+        {leadingAction ? <div className={styles.leadingAction}>{leadingAction}</div> : null}
         <div className={styles.titleRow}>
           <div className={styles.title}>{title}</div>
           {description ? <div className={styles.description}>{description}</div> : null}

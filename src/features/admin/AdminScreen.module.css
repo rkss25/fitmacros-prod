@@ -101,15 +101,8 @@
   box-shadow: none !important;
 }
 
-.chartActions {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.chartActions button {
-  white-space: nowrap;
+.chartRangeButton {
+  color: var(--type-color-button);
 }
 
 .chartLegend {

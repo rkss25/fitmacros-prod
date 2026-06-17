@@ -1,3 +1,12 @@
+## ADMIN-11 — Admin compact copy and metrics refresh correction
+
+- Removed the long Overview and Auto-backfill header descriptions so Admin reads as a compact control surface instead of explanatory documentation.
+- Changed the User trends custom-range control to a calendar-only icon on the left side of the chart header while keeping the chart refresh icon on the right.
+- Added a shared chart-frame leading action slot so chart controls can be balanced without one-off Admin layout hacks.
+- Bumped the Admin session cache key and made the once-per-session Admin refresh force a fresh overview recompute, preventing old placeholder-zero snapshots from persisting after deployment.
+- Adjusted Paddle health to recognize the configured frontend Paddle client/price setup as Online while still preserving backend Paddle health from Admin overview when available.
+- No scheduled auto-log runner, client backfill removal, Firestore rules, billing entitlement writes, or job execution behavior was changed.
+
 ## ADMIN-10 — Admin section-scoped refresh controls
 
 - Changed Admin auto-refresh behavior so Overview, User trends, and Auto-backfill load automatically only once per browser session, then reuse the session cache for later revisits in that same session.

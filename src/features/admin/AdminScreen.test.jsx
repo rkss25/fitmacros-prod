@@ -181,7 +181,7 @@ describe('AdminScreen', () => {
     expect(screen.getByText('Total Users')).toBeInTheDocument();
     expect(screen.getByText(/System Health/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Premium' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Custom range' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Choose custom range' })).toBeInTheDocument();
     expect(screen.getByText('Avg Time Spent')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Actual' })).toBeInTheDocument();
     await waitFor(() => {
