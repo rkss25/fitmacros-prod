@@ -38,6 +38,7 @@ const adminGetOverview = vi.fn(async () => ({
       adminAuditLogs: 'enabled',
       adminJobRuns: 'enabled',
       paddleBilling: 'enabled',
+      autoLogMaintenance: 'enabled',
       region: 'us-central1',
       projectId: 'fitmacros-test',
     },
@@ -211,7 +212,7 @@ describe('AdminScreen', () => {
     await waitFor(() => {
       expect(screen.getAllByText('Online').length).toBeGreaterThanOrEqual(4);
       expect(screen.getByRole('heading', { name: 'Job Logs' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /Download CSV/i })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Download job logs CSV/i })).toBeInTheDocument();
       expect(screen.getByText('When (Local)')).toBeInTheDocument();
       expect(screen.getAllByText('dry_run').length).toBeGreaterThan(0);
     });

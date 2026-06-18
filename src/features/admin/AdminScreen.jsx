@@ -14,7 +14,6 @@ import {
   TrendingUp,
   UserRound,
   Users,
-  Wifi,
 } from 'lucide-react';
 
 import Button from '../../components/ui/Button';
@@ -61,11 +60,11 @@ const EMPTY_ADMIN_DATA = {
   error: '',
 };
 
-const ADMIN_SESSION_AUTO_REFRESH_KEY = 'fitmacros.admin.sessionAutoRefreshed.v2';
-const ADMIN_SESSION_CACHE_KEY = 'fitmacros.admin.sessionCache.v2';
+const ADMIN_SESSION_AUTO_REFRESH_KEY = 'fitmacros.admin.sessionAutoRefreshed.v4';
+const ADMIN_SESSION_CACHE_KEY = 'fitmacros.admin.sessionCache.v4';
 
 const ADMIN_CHART_COLORS = {
-  newUsers: 'var(--admin-total-users-color, #38BDF8)',
+  newUsers: 'var(--accent)',
   newFreeUsers: 'var(--type-color-page-description)',
   premiumStarts: 'var(--premium)',
   premiumEnds: 'var(--danger)',
@@ -257,14 +256,44 @@ function buildEmptyTrendPoints(rangeKey, customRange) {
   return Array.from({ length: pointCount }, (_, index) => {
     const date = new Date(lastDate);
     date.setDate(lastDate.getDate() - (pointCount - 1 - index));
+    const dayKey = formatIsoDayKey(date);
+
     return {
+      dayKey,
       label: formatShortDate(date),
+      tooltipLabel: formatIsoDateForDisplay(dayKey),
       newUsers: 0,
       newFreeUsers: 0,
       premiumStarts: 0,
       premiumEnds: 0,
     };
   });
+}
+
+function getPointDayKey(point, fallbackPoint) {
+  const dayKey = String(point?.dayKey || point?.date || point?.day || fallbackPoint?.dayKey || '').trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(dayKey) ? dayKey : '';
+}
+
+function buildAdminAxisTicks(data = []) {
+  const dayKeys = data
+    .map((point) => String(point?.dayKey || '').trim())
+    .filter(Boolean);
+  const uniqueDayKeys = [...new Set(dayKeys)];
+  const totalDays = uniqueDayKeys.length;
+
+  if (totalDays <= 7) {
+    return uniqueDayKeys;
+  }
+
+  return Array.from({ length: 7 }, (_, index) => {
+    const dayIndex = Math.round((index * (totalDays - 1)) / 6);
+    return uniqueDayKeys[dayIndex];
+  }).filter(Boolean);
+}
+
+function formatAdminAxisTick(value) {
+  return formatIsoDateForDisplay(value);
 }
 
 function getPointLabel(point, fallbackPoint, index) {
@@ -298,9 +327,12 @@ function normalizeTrendPoints(overview, rangeKey, customRange) {
     const newFreeUsers = newFreeUsersPoints[index] || {};
     const premiumStarts = premiumStartsPoints[index] || {};
     const premiumEnds = premiumEndsPoints[index] || {};
+    const dayKey = getPointDayKey(newUsers, fallback);
 
     return {
+      dayKey,
       label: getPointLabel(newUsers, fallback, index),
+      tooltipLabel: dayKey ? formatIsoDateForDisplay(dayKey) : getPointLabel(newUsers, fallback, index),
       newUsers: getTrendValue(newUsers, fallback.newUsers),
       newFreeUsers: getTrendValue(newFreeUsers, fallback.newFreeUsers),
       premiumStarts: getTrendValue(premiumStarts, fallback.premiumStarts),
@@ -336,18 +368,36 @@ function getClientPaddleConfigured() {
   );
 }
 
-function getSystemHealthItems({ browserOnline, overview, adminClaimsStatus, adminError }) {
+function getSystemHealthItems({ overview, adminError }) {
   const system = overview?.system || {};
-  const firebaseOnline = adminClaimsStatus === 'loaded' && !adminError;
-  const paddleOnline = system.paddleBilling === 'enabled' || getClientPaddleConfigured();
   const adminApiOnline = Boolean(overview && !adminError);
+  const databaseOnline = adminApiOnline && Boolean(overview?.metrics?.summary);
+  const paddleOnline = system.paddleBilling === 'enabled' || getClientPaddleConfigured();
+  const autoLogOnline = adminApiOnline && system.autoLogMaintenance === 'enabled';
 
   return [
-    { key: 'internet', icon: Wifi, label: 'Internet', value: getOnlineLabel(browserOnline), online: browserOnline },
-    { key: 'firebase', icon: Cloud, label: 'Firebase', value: getOnlineLabel(firebaseOnline), online: firebaseOnline },
-    { key: 'paddle', icon: CreditCard, label: 'Paddle', value: getOnlineLabel(paddleOnline), online: paddleOnline },
+    { key: 'database', icon: Cloud, label: 'Database', value: getOnlineLabel(databaseOnline), online: databaseOnline },
     { key: 'admin-api', icon: Server, label: 'Admin API', value: getOnlineLabel(adminApiOnline), online: adminApiOnline },
+    { key: 'billing', icon: CreditCard, label: 'Billing', value: getOnlineLabel(paddleOnline), online: paddleOnline },
+    { key: 'auto-log', icon: BriefcaseBusiness, label: 'Auto-log', value: getOnlineLabel(autoLogOnline), online: autoLogOnline },
   ];
+}
+
+function formatBackfillPreviewStatus(value) {
+  const status = String(value || '').trim();
+  const normalized = status.toLowerCase();
+
+  if (!status) return 'Ready';
+  if (normalized.includes('run') || normalized.includes('dry')) return 'Ready';
+  if (normalized.includes('lock') || normalized.includes('running')) return 'Running';
+  if (normalized.includes('fail') || normalized.includes('error')) return 'Failed';
+  if (normalized.includes('done') || normalized.includes('complete')) return 'Done';
+
+  return status.split(/\s+/).slice(0, 2).join(' ');
+}
+
+function formatRunningLockStatus(isRunning) {
+  return isRunning ? 'Locked' : 'Clear';
 }
 
 function RefreshIconButton({ refreshing, onClick, title = 'Refresh' }) {
@@ -407,7 +457,7 @@ function AdminUsersTooltip({ active, payload }) {
 
   return (
     <ChartTooltip>
-      <ChartTooltipLabel>{point?.label || 'Trend'}</ChartTooltipLabel>
+      <ChartTooltipLabel>{point?.tooltipLabel || point?.label || 'Trend'}</ChartTooltipLabel>
       <ChartTooltipRow color={ADMIN_CHART_COLORS.newUsers} label="New Users" value={formatNumber(point?.newUsers)} />
       <ChartTooltipRow color={ADMIN_CHART_COLORS.newFreeUsers} label="New Free" value={formatNumber(point?.newFreeUsers)} />
       <ChartTooltipRow color={ADMIN_CHART_COLORS.premiumStarts} label="Premium Starts" value={formatNumber(point?.premiumStarts)} />
@@ -431,26 +481,26 @@ function ChartLegend() {
 
 
 function JobRunsTable({ jobs = [], onDownload }) {
-  if (!jobs.length) {
-    return (
-      <div className={styles.jobLogEmpty}>
-        No auto-backfill job runs yet. Run a dry run or wait for the scheduled job to create the first log.
-      </div>
-    );
-  }
-
   return (
     <section className={styles.jobLogSection} aria-labelledby="admin-auto-backfill-job-log-title">
       <div className={styles.jobLogHeader}>
-        <div>
-          <h2 id="admin-auto-backfill-job-log-title" className={styles.subsectionTitle}>Job Logs</h2>
-          <p className={styles.jobLogHelper}>Last 48 runs. Times use your browser timezone.</p>
-        </div>
-        <Button type="button" variant="secondary" size="compact" onClick={onDownload}>
-          <Download size={14} strokeWidth={2.2} aria-hidden="true" />
-          Download CSV
-        </Button>
+        <h2 id="admin-auto-backfill-job-log-title" className={styles.subsectionTitle}>Job Logs</h2>
+        <IconButton
+          icon={Download}
+          onClick={onDownload}
+          title="Download job logs CSV"
+          aria-label="Download job logs CSV"
+          size={16}
+          strokeWidth={2.2}
+          noPressEffect
+          variant="plain"
+          className={styles.jobLogDownloadButton}
+          disabled={!jobs.length}
+        />
       </div>
+      {!jobs.length ? (
+        <div className={styles.jobLogEmpty}>No job logs yet.</div>
+      ) : (
       <div className={styles.jobLogTableWrap}>
         <table className={styles.jobLogTable}>
           <thead>
@@ -487,6 +537,7 @@ function JobRunsTable({ jobs = [], onDownload }) {
           </tbody>
         </table>
       </div>
+      )}
     </section>
   );
 }
@@ -518,9 +569,8 @@ function buildLatestLabelOffsets(data = [], chartMax = 1) {
       return offsets;
     }
 
-    const center = (group.items.length - 1) / 2;
     group.items.forEach((item, index) => {
-      offsets[item.key] = (index - center) * 12;
+      offsets[item.key] = index * -12;
     });
 
     return offsets;
@@ -534,7 +584,7 @@ function renderLatestPointLabel(color, dataLength, seriesKey, labelOffsets = {})
     }
 
     const offset = Number(labelOffsets[seriesKey] || 0);
-    const labelY = y + 3 + offset;
+    const labelY = Math.max(10, y - 8 + offset);
     const labelX = x + 10;
 
     return (
@@ -672,9 +722,6 @@ export default function AdminScreen() {
   const adminPlanSimulationMode = useAdminPlanSimulationMode();
   const setAdminPlanSimulationMode = useSetAdminPlanSimulationModeAction();
   const [adminData, setAdminData] = useState(() => readStoredAdminData());
-  const [browserOnline, setBrowserOnline] = useState(() => (
-    typeof navigator === 'undefined' ? true : navigator.onLine !== false
-  ));
   const [overviewExpanded, setOverviewExpanded] = useState(true);
   const [jobsExpanded, setJobsExpanded] = useState(true);
   const [chartRange, setChartRange] = useState(DEFAULT_CHART_RANGE);
@@ -729,19 +776,6 @@ export default function AdminScreen() {
       refreshBackfillData(),
     ]);
   }, [refreshBackfillData, refreshOverviewData]);
-
-  useEffect(() => {
-    function syncOnlineState() {
-      setBrowserOnline(typeof navigator === 'undefined' ? true : navigator.onLine !== false);
-    }
-
-    window.addEventListener('online', syncOnlineState);
-    window.addEventListener('offline', syncOnlineState);
-    return () => {
-      window.removeEventListener('online', syncOnlineState);
-      window.removeEventListener('offline', syncOnlineState);
-    };
-  }, []);
 
   useEffect(() => {
     if (adminClaimsStatus !== 'loaded' || !adminClaims?.admin) {
@@ -910,13 +944,12 @@ export default function AdminScreen() {
   const overview = adminData.overview;
   const summary = overview?.metrics?.summary || {};
   const systemHealthItems = getSystemHealthItems({
-    browserOnline,
     overview,
-    adminClaimsStatus,
     adminError: adminData.error,
   });
   const chartData = normalizeTrendPoints(overview, chartRange, customRange);
   const chartTicks = getChartTicks(chartData);
+  const chartAxisTicks = buildAdminAxisTicks(chartData);
   const chartMax = chartTicks[chartTicks.length - 1] || 1;
   const latestLabelOffsets = buildLatestLabelOffsets(chartData, chartMax);
   const chartRangeLabel = chartRange === CUSTOM_CHART_RANGE && customRange.startDate && customRange.endDate
@@ -958,8 +991,8 @@ export default function AdminScreen() {
   ];
 
   const jobStats = [
-    { key: 'backfill-preview', label: 'Backfill Preview', value: jobSummary.previewStatus || 'Ready for dry run' },
-    { key: 'running-lock', label: 'Running Job Lock', value: jobSummary.running ? 'Running' : 'Not running' },
+    { key: 'backfill-preview', label: 'Backfill Preview', value: formatBackfillPreviewStatus(jobSummary.previewStatus) },
+    { key: 'running-lock', label: 'Running Job Lock', value: formatRunningLockStatus(jobSummary.running) },
     { key: 'due-schedules', label: 'Due Schedules', value: formatNumber(jobSummary.dueSchedules) },
     { key: 'schedules-checked', label: 'Schedules Checked', value: formatNumber(jobSummary.schedulesChecked) },
     { key: 'missing-entries', label: 'Missing Entries', value: formatNumber(jobSummary.missingEntries) },
@@ -1017,7 +1050,6 @@ export default function AdminScreen() {
 
         <section className={styles.overviewSubsection} aria-labelledby="admin-growth-kpis-title">
           <h2 id="admin-growth-kpis-title" className={styles.subsectionTitle}>Growth KPIs</h2>
-          <p className={styles.subsectionHelper}>Growth rates use Firestore user profiles and recent daily-log activity.</p>
           <div className={styles.miniCardGrid}>
             {growthKpiItems.map((item) => (
               <MiniStatCard key={item.key} icon={item.icon} label={item.label} value={item.value} />
@@ -1044,7 +1076,7 @@ export default function AdminScreen() {
 
       <ChartCardFrame
         title="Daily User Movement"
-        description={`${chartRangeLabel} · new users, free signups, premium starts and premium ends`}
+        description={chartRangeLabel}
         footerItems={chartFooterItems}
         className={styles.chartCard}
         actions={(
@@ -1072,6 +1104,9 @@ export default function AdminScreen() {
           domain={[0, chartMax]}
           tooltip={<AdminUsersTooltip />}
           height={184}
+          xAxisDataKey="dayKey"
+          xAxisTicks={chartAxisTicks}
+          xAxisTickFormatter={formatAdminAxisTick}
         >
           {USER_TREND_SERIES.map((item) => (
             <ChartSeriesLine
@@ -1106,7 +1141,6 @@ export default function AdminScreen() {
             <SummaryFieldCard key={stat.key} label={stat.label} value={stat.value} />
           ))}
         </div>
-        <JobRunsTable jobs={adminData.jobRuns} onDownload={handleDownloadJobRuns} />
         <div className={styles.jobActionGroup}>
           <div className={styles.jobActionsInBody}>
             <Button type="button" variant="secondary" size="compact" onClick={handleDryRunBackfill} disabled={jobControlsDisabled}>
@@ -1116,8 +1150,8 @@ export default function AdminScreen() {
               {jobActionRunning === 'execute' ? 'Running…' : 'Run Job'}
             </Button>
           </div>
-          <p className={styles.jobHelper}>Dry Run checks due schedules. Run Job creates missing entries.</p>
         </div>
+        <JobRunsTable jobs={adminData.jobRuns} onDownload={handleDownloadJobRuns} />
       </LogSectionCard>
     </main>
   );

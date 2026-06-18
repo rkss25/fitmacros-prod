@@ -33,7 +33,6 @@
   font-weight: var(--font-weight-regular);
 }
 
-
 .subsectionHelper {
   margin: -2px 0 0;
   color: var(--type-color-page-description);
@@ -50,13 +49,13 @@
 }
 
 .healthOnline {
-  --mini-stat-icon-color: var(--success);
+  --mini-stat-icon-color: var(--accent);
 }
 
 .healthOffline {
-  --mini-stat-icon-color: var(--danger);
+  --mini-stat-icon-color: var(--accent);
+  --mini-stat-value-color: var(--danger);
 }
-
 
 .planSimulator {
   display: grid;
@@ -177,14 +176,6 @@
   width: 100%;
 }
 
-.jobHelper {
-  margin: 0;
-  color: var(--type-color-page-description);
-  font-size: var(--type-size-caption);
-  line-height: 1.35;
-  font-weight: var(--font-weight-regular);
-}
-
 .accessCard {
   width: min(100%, 620px);
   margin: 0 auto;
@@ -250,7 +241,6 @@
   .miniCardGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
 }
 
 @media (max-width: 640px) {
@@ -261,10 +251,6 @@
   .overviewBody,
   .jobBody {
     padding: 0 16px 16px;
-  }
-
-  .jobGrid {
-    grid-template-columns: 1fr;
   }
 
   .jobActionGroup {
@@ -304,33 +290,30 @@
 
 .jobLogHeader button {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
 }
 
-.jobLogHelper,
 .jobLogEmpty {
   margin: 3px 0 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--divider) 74%, transparent);
+  border-radius: var(--radius-app-card-inner, 12px);
+  background: color-mix(in srgb, var(--main-background) 88%, transparent);
   color: var(--type-color-page-description);
   font-size: var(--type-size-caption);
   line-height: 1.35;
   font-weight: var(--font-weight-regular);
 }
 
-.jobLogEmpty {
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--divider) 74%, transparent);
-  border-radius: var(--radius-app-card-inner, 12px);
-  background: color-mix(in srgb, var(--main-background) 88%, transparent);
-}
-
 .jobLogTableWrap {
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: auto;
   min-width: 0;
   border: 1px solid color-mix(in srgb, var(--divider) 74%, transparent);
   border-radius: var(--radius-app-card-inner, 12px);
   max-height: 356px;
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .jobLogTable {
@@ -363,14 +346,3 @@
   border-bottom: 0;
 }
 
-@media (max-width: 640px) {
-  .jobLogHeader {
-    display: grid;
-    justify-items: stretch;
-  }
-
-  .jobLogHeader button {
-    width: 100%;
-    justify-content: center;
-  }
-}

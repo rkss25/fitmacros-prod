@@ -11,7 +11,7 @@ The screen is still one compact owner-operations page divided into dropdown sect
 
 ## Current dashboard KPI model
 
-The Admin dashboard separates current-state counts, growth-health rates, and day-by-day movement so the sections do not repeat each other.
+The Admin dashboard separates current-state counts, growth-health rates, and day-by-day movement so the sections do not repeat each other. UI copy should stay compact; source definitions belong here instead of in noisy dashboard helper text.
 
 ### User KPIs
 
@@ -36,7 +36,21 @@ The Admin chart is not a cumulative total chart. It shows daily movement for the
 - `Premium Starts`: premium entitlements that started on that day, whether from new or existing users.
 - `Premium Ends`: premium entitlements that ended, expired, or were cancelled on that day when the entitlement is no longer active.
 
-This keeps KPI cards responsible for current totals while the chart explains what changed each day.
+This keeps KPI cards responsible for current totals while the chart explains what changed each day. The chart uses compact sparse X-axis labels with a maximum of seven visible labels, matching the Insights-style chart behavior.
+
+
+## System Health model
+
+System Health should track product-facing admin signals, not the browser's internet state or raw Auth presence.
+
+Current cards:
+
+- `Database`: Admin overview data was returned with a metrics summary.
+- `Admin API`: the Admin overview request completed successfully.
+- `Billing`: Paddle billing is enabled by backend system metadata or configured in the client environment.
+- `Auto-log`: auto-log maintenance is enabled by backend system metadata.
+
+System Health icons stay on the theme accent. Offline values use the app danger/accent-red token so the problem is visible without turning every icon into status-specific noise.
 
 ## Authority model
 

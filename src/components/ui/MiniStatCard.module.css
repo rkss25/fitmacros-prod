@@ -55,7 +55,7 @@
   font-size: var(--type-size-app-metric-value);
   line-height: var(--type-line-height-app-metric-value);
   font-weight: var(--type-weight-app-metric-value);
-  color: var(--text);
+  color: var(--mini-stat-value-color, var(--text));
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
