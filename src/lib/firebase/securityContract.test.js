@@ -155,6 +155,32 @@ describe('buildCanonicalUserDocument', () => {
   });
 
 
+  it('preserves existing user activity markers on canonical user writes', () => {
+    const lastActiveAt = new Date('2026-06-18T08:00:00.000Z');
+    const document = buildCanonicalUserDocument({
+      uid: 'current-auth-uid',
+      existingUser: {
+        uid: 'current-auth-uid',
+        email: 'user@test.com',
+        displayName: 'User',
+        photoURL: '',
+        onboardingCompleted: true,
+        preferences: {
+          unitSystem: 'metric',
+        },
+        lastActiveAt,
+        lastActiveSource: 'app_bootstrap',
+      },
+      writeScope: CLIENT_MUTATION_SCOPES.USER_PROFILE,
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-01-02T00:00:00.000Z'),
+    });
+
+    expect(document.lastActiveAt).toBe(lastActiveAt);
+    expect(document.lastActiveSource).toBe('app_bootstrap');
+  });
+
+
   it('preserves effectiveFromDayKey on active target canonical writes', () => {
     const document = buildCanonicalUserDocument({
       uid: 'current-auth-uid',

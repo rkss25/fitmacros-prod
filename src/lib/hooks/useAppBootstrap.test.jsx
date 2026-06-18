@@ -3,6 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import useAppBootstrap from './useAppBootstrap';
 
+const { touchUserActivityMock } = vi.hoisted(() => ({
+  touchUserActivityMock: vi.fn(() => Promise.resolve({ touched: true })),
+}));
+
+vi.mock('../firebase/profileRepo', () => ({
+  touchUserActivity: touchUserActivityMock,
+}));
+
 vi.mock('../react/asyncGuards', () => ({
   createAsyncGuard: () => ({
     isActive: () => true,
@@ -42,16 +50,20 @@ describe('useAppBootstrap', () => {
     vi.useRealTimers();
     vi.clearAllMocks();
     recoverAuthenticatedFirebaseSessionMock.mockResolvedValue({ recovered: true });
+    touchUserActivityMock.mockResolvedValue({ touched: true });
   });
   it('loads bootstrap data while onboarding is incomplete', async () => {
     const props = buildProps({ isOnboardingComplete: false, profile: { onboardingCompleted: false, autoLog: {} } });
     renderHook((nextProps) => useAppBootstrap(nextProps), { initialProps: props });
     await waitFor(() => { expect(props.loadProfile).toHaveBeenCalledTimes(1); });
   });
-  it('loads bootstrap data for completed free users', async () => {
+  it('loads bootstrap data for completed free users and records activity', async () => {
     const props = buildProps();
     renderHook((nextProps) => useAppBootstrap(nextProps), { initialProps: props });
     await waitFor(() => { expect(props.loadProfile).toHaveBeenCalledTimes(1); });
+    await waitFor(() => {
+      expect(touchUserActivityMock).toHaveBeenCalledWith('user_123', { source: 'app_bootstrap' });
+    });
   });
   it('loads bootstrap data when there are no enabled recurring templates', async () => {
     const props = buildProps({ templates: [{ id: 'tpl_1', name: 'Breakfast' }] });

@@ -201,6 +201,13 @@ service cloud.firestore {
         && validUserPatchMetadata('user_onboarding');
     }
 
+    function validUserActivityPatch(uid) {
+      return changedUserKeys().hasOnly(['lastActiveAt', 'lastActiveSource', 'schemaVersion', 'writeScope', 'updatedAt'])
+        && isTimestamp(request.resource.data.lastActiveAt)
+        && (!('lastActiveSource' in request.resource.data) || isStringWithMaxLength(request.resource.data.lastActiveSource, 80))
+        && validUserPatchMetadata('user_activity');
+    }
+
     function validUserDocument(data, uid) {
       return hasOnlyKeys(
           data,
@@ -214,6 +221,8 @@ service cloud.firestore {
             'autoLog',
             'profile',
             'activeTarget',
+            'lastActiveAt',
+            'lastActiveSource',
             'schemaVersion',
             'writeScope',
             'createdAt',
@@ -230,6 +239,8 @@ service cloud.firestore {
         && (!('autoLog' in data) || validAutoLogState(data.autoLog))
         && (!('profile' in data) || validProfile(data.profile))
         && (!('activeTarget' in data) || validActiveTarget(data.activeTarget))
+        && (!('lastActiveAt' in data) || isTimestamp(data.lastActiveAt))
+        && (!('lastActiveSource' in data) || isStringWithMaxLength(data.lastActiveSource, 80))
         && validSchemaMetadata(
           data,
           data.writeScope == 'user_onboarding'
@@ -238,7 +249,9 @@ service cloud.firestore {
               ? 'user_auto_log'
               : (data.writeScope == 'user_preferences'
                 ? 'user_preferences'
-                : 'user_profile'))
+                : (data.writeScope == 'user_activity'
+                  ? 'user_activity'
+                  : 'user_profile')))
         )
         && isTimestamp(data.createdAt)
         && isTimestamp(data.updatedAt);
@@ -716,6 +729,7 @@ service cloud.firestore {
           || validUserActiveTargetPatch(uid)
           || validUserAutoLogPatch(uid)
           || validUserOnboardingCompletionPatch(uid)
+          || validUserActivityPatch(uid)
         );
       allow delete: if false;
 

@@ -6,6 +6,7 @@ import { FIREBASE_WRITE_PRIORITY } from './writePolicy';
 import { assertFirebaseWriteSucceeded, unwrapFirebaseReadResult } from './operationResultHelpers';
 import {
   assertNoProtectedUserFields,
+  buildUserActivityPatch,
   buildUserBootstrapDocument,
   buildUserOnboardingPatch,
   buildUserProfilePatch,
@@ -15,6 +16,38 @@ import {
 } from './securityContract';
 import { normalizeUserDocumentForRead } from './schemaCompatibility';
 import { auth, db, appRuntimeConfig } from './client';
+
+const USER_ACTIVITY_TOUCH_THROTTLE_MS = 24 * 60 * 60 * 1000;
+const USER_ACTIVITY_STORAGE_PREFIX = 'fitmacros:last-active-touch';
+
+function getUserActivityStorageKey(uid) {
+  return `${USER_ACTIVITY_STORAGE_PREFIX}:${uid}`;
+}
+
+function getStoredUserActivityTouchMs(uid) {
+  if (!uid || typeof window === 'undefined') return 0;
+
+  const rawValue = window.localStorage?.getItem(getUserActivityStorageKey(uid));
+  const parsedValue = Number(rawValue);
+  return Number.isFinite(parsedValue) ? parsedValue : 0;
+}
+
+function rememberUserActivityTouch(uid, atMs = Date.now()) {
+  if (!uid || typeof window === 'undefined') return;
+
+  try {
+    window.localStorage?.setItem(getUserActivityStorageKey(uid), String(atMs));
+  } catch {
+    // Activity tracking is best-effort and must never block the app.
+  }
+}
+
+function shouldTouchUserActivity(uid, nowMs = Date.now()) {
+  if (!uid) return false;
+
+  const lastTouchMs = getStoredUserActivityTouchMs(uid);
+  return !lastTouchMs || nowMs - lastTouchMs >= USER_ACTIVITY_TOUCH_THROTTLE_MS;
+}
 
 function isValidFirestoreTimestamp(value) {
   return Boolean(value && typeof value === 'object' && typeof value.toDate === 'function');
@@ -158,6 +191,8 @@ export async function createUserProfile(user) {
   const profile = buildUserBootstrapDocument(user);
   const payload = {
     ...profile,
+    lastActiveAt: serverTimestamp(),
+    lastActiveSource: 'profile_create',
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
@@ -218,6 +253,42 @@ export async function ensureUserProfileBootstrap(user) {
 export async function ensureUserProfile(user) {
   const result = await ensureUserProfileBootstrap(user);
   return result.profile;
+}
+
+export async function touchUserActivity(uid, options = {}) {
+  const safeUid = String(uid || '').trim();
+  const source = String(options?.source || 'app_bootstrap').trim() || 'app_bootstrap';
+  const force = Boolean(options?.force);
+
+  if (!safeUid) {
+    return { skipped: true, reason: 'missing_uid' };
+  }
+
+  if (!force && !shouldTouchUserActivity(safeUid)) {
+    return { skipped: true, reason: 'throttled' };
+  }
+
+  const ref = doc(db, 'users', safeUid);
+  const payload = {
+    ...buildUserActivityPatch(source),
+    lastActiveAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    await updateDoc(ref, payload);
+    rememberUserActivityTouch(safeUid);
+    return { touched: true };
+  } catch (error) {
+    logUserWriteDiagnostic('touch_user_activity_failed', {
+      pathUid: safeUid,
+      docExists: undefined,
+      payload,
+      error,
+    });
+
+    throw error;
+  }
 }
 
 export async function saveUserProfile(uid, profileInput, existingProfile = null) {

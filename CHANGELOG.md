@@ -1,3 +1,17 @@
+
+## 2026-06-18 — Daily User Movement footer averages
+
+- Changed the Daily User Movement footer from range totals to four average mini-cards: Avg New, Avg Free, Avg Prem Start, and Avg. Prem End.
+- Added backend average fields for new users, new free users, premium starts, and premium ends over the selected Admin chart range.
+
+
+## 2026-06-18 — Admin Active Users signal hardening
+
+- Replaced the Admin Active Users (7d) source with a throttled `users/{uid}.lastActiveAt` profile activity marker instead of the brittle `daily_logs.updatedAt` collection-group query.
+- Added a client bootstrap activity touch, throttled to once per user per 24 hours, so active usage is captured without excessive writes.
+- Allowed root user activity patches through Firestore rules using `writeScope: user_activity`.
+- Updated `adminGetOverview` to count active users from the existing Firestore profile scan, avoiding extra index requirements and fragile fallback zeros.
+
 ## ADMIN-18 — Daily User Movement chart hardening
 
 - Replaced the Admin cumulative `Users Trends` chart with `Daily User Movement` so the chart shows daily progress instead of repeating total KPI cards.
@@ -6,7 +20,7 @@
 - Kept Growth KPIs as the current health view: Conversion Rate, New Users (7d), Activation Rate, and Active Rate (7d).
 - Updated Admin chart footer totals to summarize movement inside the selected range instead of showing unrelated average active/conversion values.
 - Premium Starts use premium entitlement start timestamps where available; Premium Ends use ended/cancelled/expired/current-period-end metadata only when the entitlement is no longer active.
-- No manual food logging, deletion, auto-log creation flow, Firestore rules, or checkout behavior was changed.
+- No manual food logging, deletion, auto-log creation flow, Firestore rules, Firestore indexes, or checkout behavior was changed.
 
 ## ADMIN-17 — User KPI and Growth KPI metric clarity
 

@@ -194,3 +194,45 @@ firebase deploy --only functions:adminGetOverview,functions:adminGetAuditLogs,fu
 ```
 
 If origin checks fail, configure `ADMIN_ALLOWED_ORIGINS` or reuse the existing public allowed origins used by the current backend submission flows.
+
+## Admin active users metric hardening — 18 Jun 2026
+
+Active Users (7d) must use the product-level user profile activity marker, not a collection-group scan over daily log summaries.
+
+Current definition:
+
+- `users/{uid}.lastActiveAt` is the source for Admin Active Users (7d).
+- The client touches this marker after successful authenticated app bootstrap.
+- The touch is throttled in browser storage to at most once per user per 24 hours.
+- New profile creation also writes `lastActiveAt`, so newly-created users can be counted as active immediately.
+- `adminGetOverview` counts active users from the same Firestore `users` profile scan used for Total Users. This avoids a fragile/read-heavy `daily_logs` collection-group query and does not require a new Firestore index.
+
+Rules requirement:
+
+- Root user documents allow `lastActiveAt` and `lastActiveSource`.
+- Users may patch only those activity fields with `writeScope: user_activity`.
+
+Deployment requirement:
+
+- Deploy `functions:adminGetOverview` because Admin metrics changed.
+- Deploy `firestore:rules` because the client now writes the user activity marker.
+- Deploy the frontend because bootstrap now performs the throttled activity touch.
+- Do not deploy Firestore indexes for this phase.
+
+## Daily User Movement footer metrics — 18 Jun 2026
+
+The Daily User Movement chart footer should summarize averages across the selected range, not duplicate raw totals already visible in the KPI sections.
+
+Footer mini-cards:
+
+- Avg New
+- Avg Free
+- Avg Prem Start
+- Avg. Prem End
+
+Backend summary fields:
+
+- `averageDailyNewUsers`
+- `averageDailyNewFreeUsers`
+- `averageDailyPremiumStarts`
+- `averageDailyPremiumEnds`

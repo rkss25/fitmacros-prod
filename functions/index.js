@@ -672,7 +672,7 @@ function getFirebaseProjectId() {
 
 const ADMIN_METRICS_CACHE_TTL_MS = 5 * 60 * 1000;
 const ADMIN_METRICS_MAX_TREND_DAYS = 90;
-const ADMIN_METRICS_SNAPSHOT_SCHEMA_VERSION = 4;
+const ADMIN_METRICS_SNAPSHOT_SCHEMA_VERSION = 5;
 const ADMIN_ACTIVE_USER_WINDOW_DAYS = 7;
 
 
@@ -819,6 +819,7 @@ async function getAdminUserProfileMetrics() {
   const userIds = new Set();
   const onboardedUserIds = new Set();
   const newUserIds = new Set();
+  const activeUserIds = new Set();
   const recentStartMs = getRecentWindowStartMs(ADMIN_ACTIVE_USER_WINDOW_DAYS);
   const snapshot = await db.collection('users').get();
 
@@ -835,6 +836,10 @@ async function getAdminUserProfileMetrics() {
     if (timestampToMillis(userDoc.get('createdAt')) >= recentStartMs) {
       newUserIds.add(uid);
     }
+
+    if (timestampToMillis(userDoc.get('lastActiveAt')) >= recentStartMs) {
+      activeUserIds.add(uid);
+    }
   });
 
   return {
@@ -842,32 +847,8 @@ async function getAdminUserProfileMetrics() {
     totalUsers: userIds.size,
     onboardedUsers: onboardedUserIds.size,
     newUsers7d: newUserIds.size,
+    activeUsers: activeUserIds.size,
   };
-}
-
-async function listActiveUserIdsForMetrics() {
-  const activeUserIds = new Set();
-  const recentStartAt = admin.firestore.Timestamp.fromMillis(
-    getRecentWindowStartMs(ADMIN_ACTIVE_USER_WINDOW_DAYS)
-  );
-
-  try {
-    const snapshot = await db.collectionGroup('daily_logs')
-      .where('updatedAt', '>=', recentStartAt)
-      .get();
-
-    snapshot.docs.forEach((dailyLogDoc) => {
-      const uid = getUidFromNestedUserPath(dailyLogDoc.ref);
-      if (uid) activeUserIds.add(uid);
-    });
-  } catch (error) {
-    logger.warn('admin_active_user_metric_failed', {
-      message: error?.message || '',
-      code: error?.code || '',
-    });
-  }
-
-  return activeUserIds;
 }
 
 function buildAdminMetricsSummary({
@@ -909,17 +890,15 @@ function normalizeCachedAdminMetrics(data = {}) {
 }
 
 async function computeAndPersistAdminMetricsSnapshot() {
-  const [profileMetrics, premiumUserIds, activeUserIds] = await Promise.all([
+  const [profileMetrics, premiumUserIds] = await Promise.all([
     getAdminUserProfileMetrics(),
     listPremiumUserIdsForMetrics(),
-    listActiveUserIdsForMetrics(),
   ]);
   const premiumProfileCount = [...premiumUserIds].filter((uid) => profileMetrics.userIds.has(uid)).length;
-  const activeProfileCount = [...activeUserIds].filter((uid) => profileMetrics.userIds.has(uid)).length;
   const summary = buildAdminMetricsSummary({
     totalUsers: profileMetrics.totalUsers,
     premiumUsers: premiumProfileCount,
-    activeUsers: activeProfileCount,
+    activeUsers: profileMetrics.activeUsers,
     onboardedUsers: profileMetrics.onboardedUsers,
     newUsers7d: profileMetrics.newUsers7d,
   });
@@ -929,7 +908,7 @@ async function computeAndPersistAdminMetricsSnapshot() {
     sources: {
       totalUsers: 'firestore_users',
       premiumUsers: 'firestore_premium_entitlements',
-      activeUsers: 'daily_logs_updated_last_7_days',
+      activeUsers: 'firestore_users_last_active_at_last_7_days',
       newUsers7d: 'firestore_users_created_last_7_days',
       activationRate: 'onboarding_completed_over_total_users',
       conversionRate: 'premium_users_over_total_users',
@@ -1102,6 +1081,9 @@ async function getAdminMetricsTrends(range = {}) {
       rangePremiumStarts: totalPremiumStarts,
       rangePremiumEnds: totalPremiumEnds,
       averageDailyNewUsers: Number((totalNewUsers / denominator).toFixed(1)),
+      averageDailyNewFreeUsers: Number((totalNewFreeUsers / denominator).toFixed(1)),
+      averageDailyPremiumStarts: Number((totalPremiumStarts / denominator).toFixed(1)),
+      averageDailyPremiumEnds: Number((totalPremiumEnds / denominator).toFixed(1)),
     },
     trends: {
       newUsers: {

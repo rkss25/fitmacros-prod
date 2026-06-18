@@ -13,6 +13,7 @@ import { recoveryReasonCodes } from '../runtime/recoveryReasonCodes';
 import { validateBootstrapPayload } from '../runtime/stateValidation';
 import { useUiStore } from '../../stores/uiStore';
 import { getDataLayerReasonCode, isDataLayerError } from '../runtime/dataLayerErrors';
+import { touchUserActivity } from '../firebase/profileRepo';
 import {
   markFirebaseAuthReady,
   markFirebaseSessionDegraded,
@@ -232,6 +233,13 @@ export default function useAppBootstrap({
         });
         trackEvent(analyticsEvents.appBootstrapped, {
           authenticated: true,
+        });
+
+        void touchUserActivity(userId, { source: 'app_bootstrap' }).catch((error) => {
+          reportError(error, {
+            area: 'app',
+            action: 'touch_user_activity',
+          });
         });
 
         void templatesPromise;

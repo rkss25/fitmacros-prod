@@ -994,19 +994,24 @@ export default function AdminScreen() {
 
   const chartFooterItems = [
     {
-      key: 'range-new-users',
-      label: 'New Users',
-      value: formatNumber(summary.rangeNewUsers),
+      key: 'avg-new-users',
+      label: 'Avg New',
+      value: formatNumber(summary.averageDailyNewUsers, { maximumFractionDigits: 1 }),
     },
     {
-      key: 'range-premium-starts',
-      label: 'Premium Starts',
-      value: formatNumber(summary.rangePremiumStarts),
+      key: 'avg-new-free-users',
+      label: 'Avg Free',
+      value: formatNumber(summary.averageDailyNewFreeUsers, { maximumFractionDigits: 1 }),
     },
     {
-      key: 'range-premium-ends',
-      label: 'Premium Ends',
-      value: formatNumber(summary.rangePremiumEnds),
+      key: 'avg-premium-starts',
+      label: 'Avg Prem Start',
+      value: formatNumber(summary.averageDailyPremiumStarts, { maximumFractionDigits: 1 }),
+    },
+    {
+      key: 'avg-premium-ends',
+      label: 'Avg. Prem End',
+      value: formatNumber(summary.averageDailyPremiumEnds, { maximumFractionDigits: 1 }),
     },
   ];
 

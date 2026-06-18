@@ -56,6 +56,10 @@ const adminGetOverview = vi.fn(async () => ({
         rangeNewFreeUsers: 4,
         rangePremiumStarts: 2,
         rangePremiumEnds: 1,
+        averageDailyNewUsers: 2,
+        averageDailyNewFreeUsers: 1.3,
+        averageDailyPremiumStarts: 0.7,
+        averageDailyPremiumEnds: 0.3,
       },
       trends: {
         newUsers: {
@@ -204,6 +208,10 @@ describe('AdminScreen', () => {
     expect(screen.getByText('Active Rate (7d)')).toBeInTheDocument();
     expect(screen.getAllByText('Premium Starts').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Premium Ends').length).toBeGreaterThan(0);
+    expect(screen.getByText('Avg New')).toBeInTheDocument();
+    expect(screen.getByText('Avg Free')).toBeInTheDocument();
+    expect(screen.getByText('Avg Prem Start')).toBeInTheDocument();
+    expect(screen.getByText('Avg. Prem End')).toBeInTheDocument();
     expect(screen.getByText(/System Health/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Premium' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Choose custom range' })).toBeInTheDocument();

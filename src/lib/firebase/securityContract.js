@@ -22,6 +22,7 @@ export const CLIENT_MUTATION_SCOPES = {
   USER_ONBOARDING: 'user_onboarding',
   USER_AUTO_LOG: 'user_auto_log',
   USER_PREFERENCES: 'user_preferences',
+  USER_ACTIVITY: 'user_activity',
   ACTIVE_TARGET: 'active_target',
   TARGET_HISTORY: 'target_history',
   TEMPLATE_LIBRARY: 'template_library',
@@ -207,6 +208,18 @@ export function buildCanonicalUserDocument({
     updatedAt,
   };
 
+  if (existing.lastActiveAt) {
+    canonicalDocument.lastActiveAt = existing.lastActiveAt;
+  }
+
+  if (typeof existing.lastActiveSource === 'string') {
+    canonicalDocument.lastActiveSource = normalizeValidRootText(
+      existing.lastActiveSource,
+      'app_bootstrap',
+      80
+    );
+  }
+
   if (isValidAutoLogPayload(existing.autoLog)) {
     canonicalDocument.autoLog = normalizeAutoLogStateForWrite(existing.autoLog);
   }
@@ -314,6 +327,13 @@ export function buildUserAutoLogPatch(autoLog = {}) {
 
 // Builds a Firestore patch for user UI preferences (widget selections).
 // Only whitelisted string array fields are accepted — no arbitrary data.
+export function buildUserActivityPatch(source = 'app_bootstrap') {
+  return {
+    lastActiveSource: normalizeValidRootText(source, 'app_bootstrap', 80),
+    ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.USER_ACTIVITY),
+  };
+}
+
 export function buildUserPreferencesPatch(preferences = {}) {
   const sanitizeWidgetIds = (value) =>
     Array.isArray(value) ? value.filter((id) => typeof id === 'string') : null;
