@@ -1,32 +1,3 @@
-
-## 2026-06-18 — Admin metrics aggregate hardening
-
-- Added trigger-maintained Admin metric aggregates for current user totals and daily movement.
-- Added Admin daily movement aggregate reads so normal chart refreshes no longer scan all users and premium entitlements.
-- Added an admin-only `adminRebuildMetricsAggregates` recovery function for manual aggregate rebuilds without adding a recurring full-scan job.
-- Kept Active Users (7d) on the user profile activity marker with a Firestore count aggregation for an accurate rolling 7-day window.
-- Documented the Admin screen operating-cost model so future refresh behavior stays aggregate-first.
-
-
-## 2026-06-18 — Daily User Movement compact footer layout
-
-- Updated the Daily User Movement footer to show four mini-cards in one row on larger viewports and two per row on smaller viewports.
-- Shortened footer labels to Avg New, Avg Free, Avg PremStart, and Avg PremEnd.
-
-
-## 2026-06-18 — Daily User Movement footer averages
-
-- Changed the Daily User Movement footer from range totals to four average mini-cards: Avg New, Avg Free, Avg Prem Start, and Avg. Prem End.
-- Added backend average fields for new users, new free users, premium starts, and premium ends over the selected Admin chart range.
-
-
-## 2026-06-18 — Admin Active Users signal hardening
-
-- Replaced the Admin Active Users (7d) source with a throttled `users/{uid}.lastActiveAt` profile activity marker instead of the brittle `daily_logs.updatedAt` collection-group query.
-- Added a client bootstrap activity touch, throttled to once per user per 24 hours, so active usage is captured without excessive writes.
-- Allowed root user activity patches through Firestore rules using `writeScope: user_activity`.
-- Updated `adminGetOverview` to count active users from the existing Firestore profile scan, avoiding extra index requirements and fragile fallback zeros.
-
 ## ADMIN-18 — Daily User Movement chart hardening
 
 - Replaced the Admin cumulative `Users Trends` chart with `Daily User Movement` so the chart shows daily progress instead of repeating total KPI cards.
@@ -5600,3 +5571,9 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Client recurring auto-log cleanup, tests, deletion manifest, and changelog only.
 - The scheduled server job, admin dry-run/run endpoints, Admin UI, Paddle/Stripe functions, Firestore rules, food logging manual writes, and billing behavior were not changed in this cleanup pass.
+
+## 2026-06-18 — Admin section-scoped refresh closeout
+
+- Split Admin refresh flows into section-scoped API calls for Overview, Daily User Movement, and Auto-backfill Job.
+- Added per-section refreshed timestamps for Overview, Daily User Movement, and Auto-backfill Job.
+- Stopped Auto-backfill refresh from fetching unused audit logs and stopped Overview refresh from refreshing chart/job state.

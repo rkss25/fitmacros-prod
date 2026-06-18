@@ -41,9 +41,10 @@ import {
 } from '../../stores/authStore.selectors';
 import { useSetActiveTabAction } from '../../stores/uiStore.selectors';
 import {
-  adminGetAuditLogs,
+  adminGetAutoBackfillOverview,
+  adminGetDailyUserMovement,
   adminGetJobRuns,
-  adminGetOverview,
+  adminGetOverviewSummary,
   adminPreviewAutoBackfill,
   adminRunAutoBackfill,
 } from './adminApi';
@@ -57,11 +58,16 @@ const EMPTY_ADMIN_DATA = {
   overview: null,
   auditLogs: [],
   jobRuns: [],
+  refreshedAt: {
+    overview: '',
+    chart: '',
+    autoBackfill: '',
+  },
   error: '',
 };
 
-const ADMIN_SESSION_AUTO_REFRESH_KEY = 'fitmacros.admin.sessionAutoRefreshed.v4';
-const ADMIN_SESSION_CACHE_KEY = 'fitmacros.admin.sessionCache.v4';
+const ADMIN_SESSION_AUTO_REFRESH_KEY = 'fitmacros.admin.sessionAutoRefreshed.v5';
+const ADMIN_SESSION_CACHE_KEY = 'fitmacros.admin.sessionCache.v5';
 
 const ADMIN_CHART_COLORS = {
   newUsers: 'var(--accent)',
@@ -96,6 +102,11 @@ function readStoredAdminData() {
       overview: parsed.overview || null,
       auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [],
       jobRuns: Array.isArray(parsed.jobRuns) ? parsed.jobRuns : [],
+      refreshedAt: {
+        overview: String(parsed.refreshedAt?.overview || ''),
+        chart: String(parsed.refreshedAt?.chart || ''),
+        autoBackfill: String(parsed.refreshedAt?.autoBackfill || ''),
+      },
       error: String(parsed.error || ''),
     };
   } catch {
@@ -170,6 +181,42 @@ function formatDateTimeForDisplay(value) {
     hour: '2-digit',
     minute: '2-digit',
   });
+}
+
+const REFRESH_MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function formatRefreshTimestamp(value) {
+  const rawValue = String(value || '').trim();
+  if (!rawValue) return 'Refreshed: —';
+  const date = new Date(rawValue);
+  if (Number.isNaN(date.getTime())) return 'Refreshed: —';
+
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = REFRESH_MONTH_LABELS[date.getMonth()] || 'Jan';
+  const year = date.getFullYear();
+  const hours = date.getHours();
+  const hour12 = hours % 12 || 12;
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const suffix = hours >= 12 ? 'PM' : 'AM';
+
+  return `Refreshed: ${day}-${month}-${year} ${String(hour12).padStart(2, '0')}:${minutes} ${suffix}`;
+}
+
+function getSectionRefreshPatch(sectionKey) {
+  return {
+    refreshedAt: {
+      [sectionKey]: new Date().toISOString(),
+    },
+  };
+}
+
+function mergeRefreshState(current = {}, patch = {}) {
+  return {
+    overview: String(current.overview || ''),
+    chart: String(current.chart || ''),
+    autoBackfill: String(current.autoBackfill || ''),
+    ...(patch || {}),
+  };
 }
 
 function getJobRunMetric(job, key) {
@@ -647,55 +694,61 @@ function buildAdminMetricsRequest(rangeKey, customRange = {}, options = {}) {
   return request;
 }
 
-function mergeOverviewPayload(currentOverview, nextOverview, mode = 'all') {
-  if (!nextOverview) {
-    return currentOverview || null;
-  }
-
-  if (mode === 'all' || !currentOverview) {
-    return nextOverview;
-  }
-
-  const currentMetrics = currentOverview.metrics || {};
+function mergeOverviewSectionPayload(currentOverview, nextOverview) {
+  if (!nextOverview) return currentOverview || null;
+  const currentMetrics = currentOverview?.metrics || {};
   const nextMetrics = nextOverview.metrics || {};
   const currentSummary = currentMetrics.summary || {};
   const nextSummary = nextMetrics.summary || {};
 
-  if (mode === 'chart') {
-    return {
-      ...currentOverview,
-      ...nextOverview,
-      metrics: {
-        ...currentMetrics,
-        ...nextMetrics,
-        summary: {
-          ...nextSummary,
-          totalUsers: currentSummary.totalUsers ?? nextSummary.totalUsers,
-          premiumUsers: currentSummary.premiumUsers ?? nextSummary.premiumUsers,
-          freeUsers: currentSummary.freeUsers ?? nextSummary.freeUsers,
-          conversionRate: currentSummary.conversionRate ?? nextSummary.conversionRate,
-        },
+  return {
+    ...(currentOverview || {}),
+    ...nextOverview,
+    metrics: {
+      ...currentMetrics,
+      ...nextMetrics,
+      trends: currentMetrics.trends,
+      range: currentMetrics.range,
+      summary: {
+        ...currentSummary,
+        ...nextSummary,
       },
-    };
-  }
+    },
+    jobs: currentOverview?.jobs,
+  };
+}
 
-  if (mode === 'overview') {
-    return {
-      ...currentOverview,
-      ...nextOverview,
-      metrics: {
-        ...nextMetrics,
-        trends: currentMetrics.trends || nextMetrics.trends,
-        range: currentMetrics.range || nextMetrics.range,
-        summary: {
-          ...currentSummary,
-          ...nextSummary,
-        },
+function mergeDailyMovementPayload(currentOverview, nextOverview) {
+  if (!nextOverview) return currentOverview || null;
+  const currentMetrics = currentOverview?.metrics || {};
+  const nextMetrics = nextOverview.metrics || {};
+  const currentSummary = currentMetrics.summary || {};
+  const nextSummary = nextMetrics.summary || {};
+
+  return {
+    ...(currentOverview || {}),
+    metrics: {
+      ...currentMetrics,
+      trends: nextMetrics.trends || currentMetrics.trends,
+      range: nextMetrics.range || currentMetrics.range,
+      summary: {
+        ...currentSummary,
+        ...nextSummary,
       },
-    };
-  }
+    },
+  };
+}
 
-  return nextOverview;
+function mergeAutoBackfillPayload(currentOverview, nextPayload) {
+  if (!nextPayload) return currentOverview || null;
+
+  return {
+    ...(currentOverview || {}),
+    jobs: {
+      ...(currentOverview?.jobs || {}),
+      ...(nextPayload.jobs || {}),
+    },
+  };
 }
 
 function AdminAccessMessage({ title, description, status = 'neutral' }) {
@@ -761,8 +814,23 @@ export default function AdminScreen() {
     });
   }, []);
 
-  const refreshOverviewData = useCallback(async (options = {}) => {
-    const overviewResult = await adminGetOverview(buildAdminMetricsRequest(
+  const refreshOverviewData = useCallback(async () => {
+    const overviewResult = await adminGetOverviewSummary();
+
+    updateAdminData((current) => ({
+      ...current,
+      overview: overviewResult.ok
+        ? mergeOverviewSectionPayload(current.overview, overviewResult.payload)
+        : current.overview,
+      refreshedAt: overviewResult.ok
+        ? mergeRefreshState(current.refreshedAt, getSectionRefreshPatch('overview').refreshedAt)
+        : mergeRefreshState(current.refreshedAt),
+      error: overviewResult.ok ? '' : overviewResult.error || 'Unable to load admin overview.',
+    }));
+  }, [updateAdminData]);
+
+  const refreshChartData = useCallback(async (options = {}) => {
+    const chartResult = await adminGetDailyUserMovement(buildAdminMetricsRequest(
       options.rangeKey || DEFAULT_CHART_RANGE,
       options.customRange || { startDate: '', endDate: '' },
       { forceRefresh: options.forceRefresh }
@@ -770,32 +838,43 @@ export default function AdminScreen() {
 
     updateAdminData((current) => ({
       ...current,
-      overview: overviewResult.ok
-        ? mergeOverviewPayload(current.overview, overviewResult.payload, options.mergeMode || 'all')
+      overview: chartResult.ok
+        ? mergeDailyMovementPayload(current.overview, chartResult.payload)
         : current.overview,
-      error: overviewResult.ok ? '' : overviewResult.error || 'Unable to load admin overview.',
+      refreshedAt: chartResult.ok
+        ? mergeRefreshState(current.refreshedAt, getSectionRefreshPatch('chart').refreshedAt)
+        : mergeRefreshState(current.refreshedAt),
+      error: chartResult.ok ? '' : chartResult.error || 'Unable to load daily user movement.',
     }));
   }, [updateAdminData]);
 
   const refreshBackfillData = useCallback(async () => {
-    const [auditLogsResult, jobRunsResult] = await Promise.all([
-      adminGetAuditLogs(12),
+    const [backfillResult, jobRunsResult] = await Promise.all([
+      adminGetAutoBackfillOverview(),
       adminGetJobRuns(48),
     ]);
+    const ok = backfillResult.ok && jobRunsResult.ok;
 
     updateAdminData((current) => ({
       ...current,
-      auditLogs: auditLogsResult.ok ? auditLogsResult.payload?.logs || [] : current.auditLogs,
+      overview: backfillResult.ok
+        ? mergeAutoBackfillPayload(current.overview, backfillResult.payload)
+        : current.overview,
       jobRuns: jobRunsResult.ok ? jobRunsResult.payload?.jobs || [] : current.jobRuns,
+      refreshedAt: ok
+        ? mergeRefreshState(current.refreshedAt, getSectionRefreshPatch('autoBackfill').refreshedAt)
+        : mergeRefreshState(current.refreshedAt),
+      error: ok ? '' : backfillResult.error || jobRunsResult.error || 'Unable to load auto-backfill job.',
     }));
   }, [updateAdminData]);
 
   const refreshAdminSessionData = useCallback(async () => {
     await Promise.all([
-      refreshOverviewData({ forceRefresh: true, mergeMode: 'all' }),
+      refreshOverviewData(),
+      refreshChartData({ rangeKey: chartRange, customRange }),
       refreshBackfillData(),
     ]);
-  }, [refreshBackfillData, refreshOverviewData]);
+  }, [chartRange, customRange, refreshBackfillData, refreshChartData, refreshOverviewData]);
 
   useEffect(() => {
     if (adminClaimsStatus !== 'loaded' || !adminClaims?.admin) {
@@ -813,7 +892,7 @@ export default function AdminScreen() {
   async function handleOverviewRefresh() {
     setOverviewRefreshing(true);
     try {
-      await refreshOverviewData({ forceRefresh: true, mergeMode: 'overview' });
+      await refreshOverviewData();
     } finally {
       setOverviewRefreshing(false);
     }
@@ -822,10 +901,7 @@ export default function AdminScreen() {
   async function handleBackfillRefresh() {
     setJobsRefreshing(true);
     try {
-      await Promise.all([
-        refreshBackfillData(),
-        refreshOverviewData({ forceRefresh: true, mergeMode: 'overview' }),
-      ]);
+      await refreshBackfillData();
     } finally {
       setJobsRefreshing(false);
     }
@@ -862,10 +938,7 @@ export default function AdminScreen() {
     setJobActionRunning('dry_run');
     try {
       mergeAutoBackfillResult(await adminPreviewAutoBackfill());
-      await Promise.all([
-        refreshBackfillData(),
-        refreshOverviewData({ forceRefresh: true, mergeMode: 'overview' }),
-      ]);
+      await refreshBackfillData();
     } finally {
       setJobActionRunning('');
     }
@@ -875,10 +948,7 @@ export default function AdminScreen() {
     setJobActionRunning('execute');
     try {
       mergeAutoBackfillResult(await adminRunAutoBackfill());
-      await Promise.all([
-        refreshBackfillData(),
-        refreshOverviewData({ forceRefresh: true, mergeMode: 'overview' }),
-      ]);
+      await refreshBackfillData();
     } finally {
       setJobActionRunning('');
     }
@@ -891,7 +961,7 @@ export default function AdminScreen() {
     setCustomRange(defaultRange);
     setChartRefreshing(true);
     try {
-      await refreshOverviewData({ rangeKey: DEFAULT_CHART_RANGE, customRange: defaultRange, forceRefresh: true, mergeMode: 'chart' });
+      await refreshChartData({ rangeKey: DEFAULT_CHART_RANGE, customRange: defaultRange, forceRefresh: true });
     } finally {
       setChartRefreshing(false);
     }
@@ -905,7 +975,7 @@ export default function AdminScreen() {
   function handleApplyCustomRange(range) {
     setCustomRange(range);
     setChartRange(CUSTOM_CHART_RANGE);
-    refreshOverviewData({ rangeKey: CUSTOM_CHART_RANGE, customRange: range, forceRefresh: true, mergeMode: 'chart' });
+    refreshChartData({ rangeKey: CUSTOM_CHART_RANGE, customRange: range, forceRefresh: true });
   }
 
   function handleDownloadJobRuns() {
@@ -975,6 +1045,10 @@ export default function AdminScreen() {
   const chartRangeLabel = chartRange === CUSTOM_CHART_RANGE && customRange.startDate && customRange.endDate
     ? formatRangeLabel(customRange.startDate, customRange.endDate)
     : 'Last 7 days';
+  const overviewRefreshText = formatRefreshTimestamp(adminData.refreshedAt?.overview);
+  const chartRefreshText = formatRefreshTimestamp(adminData.refreshedAt?.chart);
+  const autoBackfillRefreshText = formatRefreshTimestamp(adminData.refreshedAt?.autoBackfill);
+  const chartDescription = `${chartRangeLabel} · ${chartRefreshText}`;
   const selectedCalendarRange = chartRange === CUSTOM_CHART_RANGE ? customRange : getDefaultChartDateRange();
   const jobSummary = overview?.jobs?.autoBackfill || {};
 
@@ -1036,6 +1110,7 @@ export default function AdminScreen() {
         icon={appIcons.templates.overview}
         iconColor="var(--accent)"
         title="Overview"
+        metaText={overviewRefreshText}
         expanded={overviewExpanded}
         onToggle={() => setOverviewExpanded((current) => !current)}
         headerActions={[{
@@ -1101,7 +1176,7 @@ export default function AdminScreen() {
 
       <ChartCardFrame
         title="Daily User Movement"
-        description={chartRangeLabel}
+        description={chartDescription}
         footerItems={chartFooterItems}
         footerClassName={styles.dailyMovementFooter}
         className={styles.chartCard}
@@ -1149,6 +1224,7 @@ export default function AdminScreen() {
         icon={BriefcaseBusiness}
         iconColor="var(--accent)"
         title="Auto-backfill Job"
+        metaText={autoBackfillRefreshText}
         expanded={jobsExpanded}
         onToggle={() => setJobsExpanded((current) => !current)}
         headerActions={[{

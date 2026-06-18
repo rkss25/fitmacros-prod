@@ -2169,24 +2169,46 @@ async function buildAutoBackfillOverview() {
   };
 }
 
-async function buildAdminDashboardMetrics(body = {}) {
+function buildAdminMetricsCachePayload() {
+  return {
+    ttlSeconds: Math.round(ADMIN_METRICS_CACHE_TTL_MS / 1000),
+  };
+}
+
+async function buildAdminOverviewMetrics() {
+  return {
+    summary: await getAdminMetricsSummary(),
+    cache: buildAdminMetricsCachePayload(),
+  };
+}
+
+async function buildAdminDailyUserMovementMetrics(body = {}) {
   const range = resolveAdminMetricRange(body);
-  const summary = await getAdminMetricsSummary();
-  const [trendPayload, autoBackfill] = await Promise.all([
-    getAdminMetricsTrends(range),
+  const trendPayload = await getAdminMetricsTrends(range);
+
+  return {
+    summary: trendPayload.summary,
+    trends: trendPayload.trends,
+    range: trendPayload.range,
+    cache: buildAdminMetricsCachePayload(),
+  };
+}
+
+async function buildAdminDashboardMetrics(body = {}) {
+  const [overviewMetrics, movementMetrics, autoBackfill] = await Promise.all([
+    buildAdminOverviewMetrics(),
+    buildAdminDailyUserMovementMetrics(body),
     buildAutoBackfillOverview(),
   ]);
 
   return {
     summary: {
-      ...summary,
-      ...trendPayload.summary,
+      ...overviewMetrics.summary,
+      ...movementMetrics.summary,
     },
-    trends: trendPayload.trends,
-    range: trendPayload.range,
-    cache: {
-      ttlSeconds: Math.round(ADMIN_METRICS_CACHE_TTL_MS / 1000),
-    },
+    trends: movementMetrics.trends,
+    range: movementMetrics.range,
+    cache: buildAdminMetricsCachePayload(),
     jobs: {
       autoBackfill,
     },
@@ -3496,6 +3518,99 @@ exports.adminGetOverview = onRequest(
     });
   }
 );
+
+exports.adminGetOverviewSummary = onRequest(
+  {
+    region: REGION,
+  },
+  async (req, res) => {
+    await runAdminHttpHandler(req, res, 'admin.system.overview_summary', async ({ adminContext }) => {
+      const metrics = await buildAdminOverviewMetrics();
+
+      await writeAdminAuditLog(adminContext, {
+        action: 'admin.system.overview_summary',
+        targetType: 'system',
+        status: 'success',
+        summary: 'Admin overview summary loaded.',
+      });
+
+      res.status(200).json({
+        admin: {
+          uid: adminContext.uid,
+          email: adminContext.email,
+          role: adminContext.role,
+        },
+        system: {
+          region: REGION,
+          projectId: getFirebaseProjectId(),
+          backendAdminApis: 'enabled',
+          adminAuditLogs: 'enabled',
+          adminJobRuns: 'enabled',
+          paddleBilling: getPaddleBillingHealthState(),
+          roadmapManager: 'not_enabled',
+          featureRequestManager: 'not_enabled',
+          autoLogMaintenance: 'enabled',
+          generatedAt: new Date().toISOString(),
+        },
+        metrics,
+      });
+    });
+  }
+);
+
+exports.adminGetDailyUserMovement = onRequest(
+  {
+    region: REGION,
+  },
+  async (req, res) => {
+    await runAdminHttpHandler(req, res, 'admin.metrics.daily_user_movement', async ({ body, adminContext }) => {
+      const metrics = await buildAdminDailyUserMovementMetrics(body || {});
+
+      await writeAdminAuditLog(adminContext, {
+        action: 'admin.metrics.daily_user_movement',
+        targetType: 'system',
+        status: 'success',
+        summary: 'Admin daily user movement loaded.',
+        metadata: {
+          rangeKey: metrics?.range?.rangeKey || '7',
+        },
+      });
+
+      res.status(200).json({
+        metrics,
+      });
+    });
+  }
+);
+
+exports.adminGetAutoBackfillOverview = onRequest(
+  {
+    region: REGION,
+  },
+  async (req, res) => {
+    await runAdminHttpHandler(req, res, 'admin.auto_backfill.overview', async ({ adminContext }) => {
+      const autoBackfill = await buildAutoBackfillOverview();
+
+      await writeAdminAuditLog(adminContext, {
+        action: 'admin.auto_backfill.overview',
+        targetType: 'system',
+        status: 'success',
+        summary: 'Admin auto-backfill overview loaded.',
+        metadata: {
+          dueSchedules: autoBackfill.dueSchedules,
+          running: autoBackfill.running,
+        },
+      });
+
+      res.status(200).json({
+        jobs: {
+          autoBackfill,
+        },
+      });
+    });
+  }
+);
+
 
 exports.adminRebuildMetricsAggregates = onRequest(
   {

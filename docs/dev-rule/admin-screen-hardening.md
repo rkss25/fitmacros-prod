@@ -282,3 +282,19 @@ Full scans:
 
 - `adminRebuildMetricsAggregates` is recovery-only. It reads all root user profiles and premium entitlement docs, then rewrites the current aggregate and recent daily aggregate docs.
 - Normal Admin refresh must not call the rebuild path except for first-run/schema-migration recovery when aggregate docs are missing or stale.
+
+## Admin section-scoped refresh closeout — 18 Jun 2026
+
+Admin refresh actions are section-scoped:
+
+- Overview refresh calls `adminGetOverviewSummary` and updates only System Health, User KPIs, Growth KPIs, and Plan Simulator context.
+- Daily User Movement refresh calls `adminGetDailyUserMovement` and updates only chart series, chart range, and chart footer averages.
+- Auto-backfill Job refresh calls `adminGetAutoBackfillOverview` and `adminGetJobRuns`, updating only job stats and the latest 48 job-log rows.
+
+Each section stores its own successful refresh timestamp:
+
+- Overview uses the `refreshedAt.overview` timestamp under the section title.
+- Daily User Movement uses the `refreshedAt.chart` timestamp in the chart header area.
+- Auto-backfill Job uses the `refreshedAt.autoBackfill` timestamp under the section title.
+
+Timestamps represent when the browser successfully received that section's data and are formatted in the user's local timezone.

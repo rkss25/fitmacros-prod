@@ -59,6 +59,18 @@ export function adminGetOverview(options = {}) {
   return postAdmin('adminGetOverview', options);
 }
 
+export function adminGetOverviewSummary() {
+  return postAdmin('adminGetOverviewSummary');
+}
+
+export function adminGetDailyUserMovement(options = {}) {
+  return postAdmin('adminGetDailyUserMovement', options);
+}
+
+export function adminGetAutoBackfillOverview() {
+  return postAdmin('adminGetAutoBackfillOverview');
+}
+
 export function adminGetAuditLogs(limit = 25) {
   return postAdmin('adminGetAuditLogs', { limit });
 }

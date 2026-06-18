@@ -29,7 +29,7 @@ vi.mock('../../lib/observability/errorReporter', () => ({
   reportError: vi.fn(),
 }));
 
-const adminGetOverview = vi.fn(async () => ({
+const adminGetOverviewSummary = vi.fn(async () => ({
   ok: true,
   payload: {
     admin: { role: 'owner' },
@@ -52,6 +52,15 @@ const adminGetOverview = vi.fn(async () => ({
         conversionRate: 16.7,
         activationRate: 75,
         activeRate: 41.7,
+      },
+    },
+  },
+}));
+const adminGetDailyUserMovement = vi.fn(async () => ({
+  ok: true,
+  payload: {
+    metrics: {
+      summary: {
         rangeNewUsers: 6,
         rangeNewFreeUsers: 4,
         rangePremiumStarts: 2,
@@ -94,10 +103,23 @@ const adminGetOverview = vi.fn(async () => ({
     },
   },
 }));
-const adminGetAuditLogs = vi.fn(async () => ({
+const adminGetAutoBackfillOverview = vi.fn(async () => ({
   ok: true,
   payload: {
-    logs: [{ id: 'audit-1', action: 'admin.system.overview', summary: 'Admin overview loaded.' }],
+    jobs: {
+      autoBackfill: {
+        previewStatus: 'Ready for run',
+        running: false,
+        dueSchedules: 3,
+        schedulesChecked: 3,
+        missingEntries: 2,
+        existingEntries: 1,
+        createdEntries: 0,
+        skippedDeleted: 0,
+        remainingDueSchedules: 3,
+        failures: 0,
+      },
+    },
   },
 }));
 const adminGetJobRuns = vi.fn(async () => ({
@@ -114,8 +136,9 @@ const adminRunAutoBackfill = vi.fn(async () => ({
 }));
 
 vi.mock('./adminApi', () => ({
-  adminGetOverview: (...args) => adminGetOverview(...args),
-  adminGetAuditLogs: (...args) => adminGetAuditLogs(...args),
+  adminGetOverviewSummary: (...args) => adminGetOverviewSummary(...args),
+  adminGetDailyUserMovement: (...args) => adminGetDailyUserMovement(...args),
+  adminGetAutoBackfillOverview: (...args) => adminGetAutoBackfillOverview(...args),
   adminGetJobRuns: (...args) => adminGetJobRuns(...args),
   adminPreviewAutoBackfill: (...args) => adminPreviewAutoBackfill(...args),
   adminRunAutoBackfill: (...args) => adminRunAutoBackfill(...args),
@@ -222,6 +245,7 @@ describe('AdminScreen', () => {
       expect(screen.getByRole('heading', { name: 'Job Logs' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Download job logs CSV/i })).toBeInTheDocument();
       expect(screen.getByText('When (Local)')).toBeInTheDocument();
+      expect(screen.getAllByText(/Refreshed:/).length).toBeGreaterThanOrEqual(3);
       expect(screen.getAllByText('dry_run').length).toBeGreaterThan(0);
     });
   });
@@ -235,14 +259,14 @@ describe('AdminScreen', () => {
 
     render(React.createElement(AdminScreen));
     await waitFor(() => {
-      expect(adminGetOverview).toHaveBeenCalled();
+      expect(adminGetDailyUserMovement).toHaveBeenCalled();
     });
-    const callCount = adminGetOverview.mock.calls.length;
+    const callCount = adminGetDailyUserMovement.mock.calls.length;
 
     fireEvent.click(screen.getByRole('button', { name: 'Refresh daily user movement' }));
 
     await waitFor(() => {
-      expect(adminGetOverview.mock.calls.length).toBeGreaterThan(callCount);
+      expect(adminGetDailyUserMovement.mock.calls.length).toBeGreaterThan(callCount);
     });
   });
 

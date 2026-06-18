@@ -15,7 +15,7 @@ vi.mock('../../lib/firebase/client', () => ({
   },
 }));
 
-const { adminGetOverview, adminGetAuditLogs, adminApiInternals } = await import('./adminApi');
+const { adminGetOverviewSummary, adminGetDailyUserMovement, adminGetAutoBackfillOverview, adminGetAuditLogs, adminApiInternals } = await import('./adminApi');
 
 describe('adminApi', () => {
   afterEach(() => {
@@ -23,8 +23,8 @@ describe('adminApi', () => {
   });
 
   it('builds production function URLs from runtime config', () => {
-    expect(adminApiInternals.getFunctionsHttpUrl('adminGetOverview')).toBe(
-      'https://us-central1-fitmacros-test.cloudfunctions.net/adminGetOverview'
+    expect(adminApiInternals.getFunctionsHttpUrl('adminGetOverviewSummary')).toBe(
+      'https://us-central1-fitmacros-test.cloudfunctions.net/adminGetOverviewSummary'
     );
   });
 
@@ -34,18 +34,40 @@ describe('adminApi', () => {
       json: async () => ({ admin: { role: 'owner' } }),
     }));
 
-    await expect(adminGetOverview()).resolves.toEqual({
+    await expect(adminGetOverviewSummary()).resolves.toEqual({
       ok: true,
       payload: { admin: { role: 'owner' } },
     });
 
     expect(getIdToken).toHaveBeenCalledTimes(1);
     expect(global.fetch).toHaveBeenCalledWith(
-      'https://us-central1-fitmacros-test.cloudfunctions.net/adminGetOverview',
+      'https://us-central1-fitmacros-test.cloudfunctions.net/adminGetOverviewSummary',
       expect.objectContaining({
         method: 'POST',
         headers: expect.objectContaining({ Authorization: 'Bearer token-1' }),
       })
+    );
+  });
+
+
+  it('posts section-scoped admin requests to separate endpoints', async () => {
+    global.fetch = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ ok: true }),
+    }));
+
+    await adminGetDailyUserMovement({ range: '7' });
+    await adminGetAutoBackfillOverview();
+
+    expect(global.fetch).toHaveBeenNthCalledWith(
+      1,
+      'https://us-central1-fitmacros-test.cloudfunctions.net/adminGetDailyUserMovement',
+      expect.objectContaining({ method: 'POST' })
+    );
+    expect(global.fetch).toHaveBeenNthCalledWith(
+      2,
+      'https://us-central1-fitmacros-test.cloudfunctions.net/adminGetAutoBackfillOverview',
+      expect.objectContaining({ method: 'POST' })
     );
   });
 
