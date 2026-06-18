@@ -1,0 +1,80 @@
+import { describe, expect, it, beforeEach } from 'vitest';
+
+import { featureKeys } from '../domain/features';
+import { ADMIN_PLAN_SIMULATION_MODES } from '../lib/admin/adminTestingOverrides';
+import {
+  selectFeatureAllowed,
+  selectPlanSummary,
+  selectPremiumGateState,
+} from './billingStore.selectors';
+import { useAuthStore } from './authStore';
+import { useBillingStore } from './billingStore';
+
+function resetStores({ admin = false, simulationMode = ADMIN_PLAN_SIMULATION_MODES.ACTUAL, subscription = null } = {}) {
+  useAuthStore.setState({
+    adminClaims: { admin, adminRole: admin ? 'owner' : '', adminScopes: {} },
+    adminPlanSimulationMode: simulationMode,
+    adminPremiumOverrideEnabled: simulationMode === ADMIN_PLAN_SIMULATION_MODES.PREMIUM,
+  });
+
+  useBillingStore.setState({
+    subscription: subscription || {
+      plan: 'free',
+      status: 'free',
+      entitlements: {},
+    },
+    billingReady: true,
+    billingLoading: false,
+    billingError: '',
+  });
+}
+
+describe('billingStore selectors admin plan simulation', () => {
+  beforeEach(() => {
+    resetStores();
+  });
+
+  it('keeps premium features locked for normal free accounts', () => {
+    expect(selectFeatureAllowed(featureKeys.simulator)).toBe(false);
+    expect(selectPlanSummary().isPremium).toBe(false);
+    expect(selectPremiumGateState(featureKeys.simulator).locked).toBe(true);
+  });
+
+  it('unlocks premium features when the admin premium simulation is enabled', () => {
+    resetStores({ admin: true, simulationMode: ADMIN_PLAN_SIMULATION_MODES.PREMIUM });
+
+    const planSummary = selectPlanSummary();
+    const gateState = selectPremiumGateState(featureKeys.simulator);
+
+    expect(planSummary.isPremium).toBe(true);
+    expect(planSummary.isAdminOverride).toBe(true);
+    expect(planSummary.isAdminPlanSimulation).toBe(true);
+    expect(planSummary.label).toBe('Admin premium simulation');
+    expect(selectFeatureAllowed(featureKeys.simulator)).toBe(true);
+    expect(gateState.locked).toBe(false);
+    expect(gateState.ready).toBe(true);
+    expect(gateState.isAdminOverride).toBe(true);
+  });
+
+  it('locks premium features when an admin simulates the free plan', () => {
+    resetStores({
+      admin: true,
+      simulationMode: ADMIN_PLAN_SIMULATION_MODES.FREE,
+      subscription: {
+        plan: 'premium',
+        status: 'trialing',
+        entitlements: { [featureKeys.simulator]: true },
+      },
+    });
+
+    const planSummary = selectPlanSummary();
+    const gateState = selectPremiumGateState(featureKeys.simulator);
+
+    expect(planSummary.isPremium).toBe(false);
+    expect(planSummary.isAdminPlanSimulation).toBe(true);
+    expect(planSummary.label).toBe('Admin free simulation');
+    expect(selectFeatureAllowed(featureKeys.simulator)).toBe(false);
+    expect(gateState.locked).toBe(true);
+    expect(gateState.ready).toBe(true);
+  });
+});
