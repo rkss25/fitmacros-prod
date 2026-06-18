@@ -50,7 +50,7 @@ Current cards:
 - `Billing`: Paddle billing is enabled by backend system metadata or configured in the client environment.
 - `Auto-log`: auto-log maintenance is enabled by backend system metadata.
 
-System Health icons stay on the theme accent. Offline values use the app danger/accent-red token so the problem is visible without turning every icon into status-specific noise.
+System Health supports `Checking`, `Online`, and `Offline`. It should show `Checking` while the first overview request is still pending, not false offline. Icons stay on the theme accent. Offline values use the app danger/accent-red token so the problem is visible without turning every icon into status-specific noise.
 
 ## Authority model
 

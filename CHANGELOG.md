@@ -1,16 +1,3 @@
-## ADMIN-19 — Admin minor polish and source hardening
-
-- Replaced the Admin System Health browser/network check with product-facing health cards for Database, Admin API, Billing, and Auto-log.
-- Kept System Health icons on the theme accent and changed only offline values to the danger/accent-red color.
-- Removed noisy Growth KPI and Daily User Movement helper copy while preserving compact range labels.
-- Updated Daily User Movement colors so New Users uses the theme accent, New Free remains neutral, Premium Starts uses the premium accent, and Premium Ends uses danger/accent red.
-- Limited Daily User Movement X-axis labels to seven evenly spaced date labels using the same sparse-label approach as Insights-style charts.
-- Moved latest chart value labels upward with leader lines so they do not overlap the X-axis.
-- Kept Auto-backfill Job fields two per row on mobile, moved Dry Run / Run Job before Job Logs, simplified Backfill Preview and Running Job Lock values, and removed job helper copy.
-- Made the Job Logs table touch-scrollable on mobile, kept it capped to the latest 48 records, and changed Download CSV to an icon-only action.
-- Bumped the Admin session cache and backend metrics snapshot schema so stale Auth-based totals are discarded after deploy.
-- No manual food logging, deletion, auto-log creation flow, Firestore rules, Firestore indexes, or checkout behavior was changed.
-
 ## ADMIN-18 — Daily User Movement chart hardening
 
 - Replaced the Admin cumulative `Users Trends` chart with `Daily User Movement` so the chart shows daily progress instead of repeating total KPI cards.

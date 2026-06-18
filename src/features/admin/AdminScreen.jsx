@@ -355,8 +355,16 @@ function getChartTicks(data) {
   return buildBalancedChartTicks(maxValue * 1.15, step);
 }
 
-function getOnlineLabel(isOnline) {
-  return isOnline ? 'Online' : 'Offline';
+function getHealthStatusLabel(status) {
+  if (status === 'online') return 'Online';
+  if (status === 'offline') return 'Offline';
+  return 'Checking';
+}
+
+function resolveOverviewHealthStatus({ overview, adminError, enabled }) {
+  if (enabled) return 'online';
+  if (adminError) return 'offline';
+  return overview ? 'offline' : 'checking';
 }
 
 function getClientPaddleConfigured() {
@@ -370,16 +378,28 @@ function getClientPaddleConfigured() {
 
 function getSystemHealthItems({ overview, adminError }) {
   const system = overview?.system || {};
-  const adminApiOnline = Boolean(overview && !adminError);
-  const databaseOnline = adminApiOnline && Boolean(overview?.metrics?.summary);
-  const paddleOnline = system.paddleBilling === 'enabled' || getClientPaddleConfigured();
-  const autoLogOnline = adminApiOnline && system.autoLogMaintenance === 'enabled';
+  const adminApiStatus = adminError ? 'offline' : overview ? 'online' : 'checking';
+  const databaseStatus = resolveOverviewHealthStatus({
+    overview,
+    adminError,
+    enabled: Boolean(overview?.metrics?.summary),
+  });
+  const billingStatus = resolveOverviewHealthStatus({
+    overview,
+    adminError,
+    enabled: system.paddleBilling === 'enabled' || getClientPaddleConfigured(),
+  });
+  const autoLogStatus = resolveOverviewHealthStatus({
+    overview,
+    adminError,
+    enabled: system.autoLogMaintenance === 'enabled',
+  });
 
   return [
-    { key: 'database', icon: Cloud, label: 'Database', value: getOnlineLabel(databaseOnline), online: databaseOnline },
-    { key: 'admin-api', icon: Server, label: 'Admin API', value: getOnlineLabel(adminApiOnline), online: adminApiOnline },
-    { key: 'billing', icon: CreditCard, label: 'Billing', value: getOnlineLabel(paddleOnline), online: paddleOnline },
-    { key: 'auto-log', icon: BriefcaseBusiness, label: 'Auto-log', value: getOnlineLabel(autoLogOnline), online: autoLogOnline },
+    { key: 'database', icon: Cloud, label: 'Database', value: getHealthStatusLabel(databaseStatus), status: databaseStatus },
+    { key: 'admin-api', icon: Server, label: 'Admin API', value: getHealthStatusLabel(adminApiStatus), status: adminApiStatus },
+    { key: 'billing', icon: CreditCard, label: 'Billing', value: getHealthStatusLabel(billingStatus), status: billingStatus },
+    { key: 'auto-log', icon: BriefcaseBusiness, label: 'Auto-log', value: getHealthStatusLabel(autoLogStatus), status: autoLogStatus },
   ];
 }
 
@@ -782,13 +802,13 @@ export default function AdminScreen() {
       return;
     }
 
-    if (hasAutoRefreshedThisSession()) {
+    if (hasAutoRefreshedThisSession() && adminData.overview) {
       return;
     }
 
     markAutoRefreshedThisSession();
     refreshAdminSessionData();
-  }, [adminClaims?.admin, adminClaimsStatus, refreshAdminSessionData]);
+  }, [adminClaims?.admin, adminClaimsStatus, adminData.overview, refreshAdminSessionData]);
 
   async function handleOverviewRefresh() {
     setOverviewRefreshing(true);
@@ -1033,7 +1053,7 @@ export default function AdminScreen() {
                 icon={item.icon}
                 label={item.label}
                 value={item.value}
-                className={item.online ? styles.healthOnline : styles.healthOffline}
+                className={item.status === 'offline' ? styles.healthOffline : styles.healthOnline}
               />
             ))}
           </div>
