@@ -236,3 +236,9 @@ Backend summary fields:
 - `averageDailyNewFreeUsers`
 - `averageDailyPremiumStarts`
 - `averageDailyPremiumEnds`
+
+Daily User Movement footer layout:
+
+- 4 mini-cards in one row on larger viewports.
+- 2 mini-cards per row on smaller viewports.
+- Labels stay compact: Avg New, Avg Free, Avg PremStart, Avg PremEnd.

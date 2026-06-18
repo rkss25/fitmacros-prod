@@ -210,8 +210,8 @@ describe('AdminScreen', () => {
     expect(screen.getAllByText('Premium Ends').length).toBeGreaterThan(0);
     expect(screen.getByText('Avg New')).toBeInTheDocument();
     expect(screen.getByText('Avg Free')).toBeInTheDocument();
-    expect(screen.getByText('Avg Prem Start')).toBeInTheDocument();
-    expect(screen.getByText('Avg. Prem End')).toBeInTheDocument();
+    expect(screen.getByText('Avg PremStart')).toBeInTheDocument();
+    expect(screen.getByText('Avg PremEnd')).toBeInTheDocument();
     expect(screen.getByText(/System Health/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Premium' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Choose custom range' })).toBeInTheDocument();

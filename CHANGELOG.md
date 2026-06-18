@@ -1,4 +1,10 @@
 
+## 2026-06-18 — Daily User Movement compact footer layout
+
+- Updated the Daily User Movement footer to show four mini-cards in one row on larger viewports and two per row on smaller viewports.
+- Shortened footer labels to Avg New, Avg Free, Avg PremStart, and Avg PremEnd.
+
+
 ## 2026-06-18 — Daily User Movement footer averages
 
 - Changed the Daily User Movement footer from range totals to four average mini-cards: Avg New, Avg Free, Avg Prem Start, and Avg. Prem End.

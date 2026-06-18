@@ -1005,12 +1005,12 @@ export default function AdminScreen() {
     },
     {
       key: 'avg-premium-starts',
-      label: 'Avg Prem Start',
+      label: 'Avg PremStart',
       value: formatNumber(summary.averageDailyPremiumStarts, { maximumFractionDigits: 1 }),
     },
     {
       key: 'avg-premium-ends',
-      label: 'Avg. Prem End',
+      label: 'Avg PremEnd',
       value: formatNumber(summary.averageDailyPremiumEnds, { maximumFractionDigits: 1 }),
     },
   ];
@@ -1103,6 +1103,7 @@ export default function AdminScreen() {
         title="Daily User Movement"
         description={chartRangeLabel}
         footerItems={chartFooterItems}
+        footerClassName={styles.dailyMovementFooter}
         className={styles.chartCard}
         actions={(
           <div className={styles.chartActions}>
