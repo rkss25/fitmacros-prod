@@ -7,15 +7,17 @@ export default function ChartCardFrame({
   description = '',
   leadingAction = null,
   actions = null,
+  topRightMeta = null,
   children,
   footerItems = [],
   className = '',
   footerClassName = '',
 }) {
-  const classNames = [styles.card, className].filter(Boolean).join(' ');
+  const classNames = [styles.card, topRightMeta ? styles.hasTopRightMeta : '', className].filter(Boolean).join(' ');
 
   return (
     <Card variant="hero" className={classNames}>
+      {topRightMeta ? <div className={styles.topRightMeta}>{topRightMeta}</div> : null}
       <div className={styles.headerRow}>
         {leadingAction ? <div className={styles.leadingAction}>{leadingAction}</div> : null}
         <div className={styles.titleRow}>

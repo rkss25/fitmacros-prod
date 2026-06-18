@@ -5590,3 +5590,10 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Moved Admin section refresh timestamps into reserved upper-right 10px header areas and removed the `Refreshed:` label prefix.
 - Kept Daily User Movement chart copy compact by returning the centered description to range-only text.
 - Corrected Admin Daily User Movement X-axis formatting to use compact month/day labels instead of full fitmacros date strings.
+
+## 2026-06-18 — Admin timestamp placement and rebuild confirmation correction
+
+- Moved Admin refresh timestamps into true top-right card metadata slots instead of title/action-row flow.
+- Added shared top-right metadata support to LogSectionCard and ChartCardFrame for compact card timestamps.
+- Added a guarded Admin metrics rebuild flow: Blocks prompt, X cancel, Check confirm, spinner during rebuild, and completion/error toasts.
+- Added short success/error toast feedback for Overview, Daily User Movement, and Auto-backfill refresh actions.

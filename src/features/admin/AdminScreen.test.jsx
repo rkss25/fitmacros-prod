@@ -291,6 +291,11 @@ describe('AdminScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Rebuild metrics' }));
 
+    expect(screen.getByRole('button', { name: 'Cancel rebuild metrics' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirm rebuild metrics' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm rebuild metrics' }));
+
     await waitFor(() => {
       expect(adminRebuildMetricsAggregates).toHaveBeenCalledTimes(1);
     });

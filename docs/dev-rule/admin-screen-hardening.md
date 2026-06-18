@@ -307,3 +307,17 @@ Refresh timestamps must stay compact and unobtrusive:
 - Overview, Daily User Movement, and Auto-backfill use a reserved upper-right 10px timestamp area.
 - Daily User Movement keeps the selected range as the centered chart description only.
 - Daily User Movement X-axis labels must stay compact month/day labels aligned with Insights chart behavior, not full fitmacros date strings.
+
+
+## Admin timestamp and rebuild confirmation correction — 18 Jun 2026
+
+Refresh timestamps belong in the true top-right corner metadata slot of each Admin section/card, not beside the section title or inside the centered chart title/subtitle flow.
+
+Rules:
+
+- Timestamp text is local date/time only, 10px, no `Refreshed:` prefix.
+- Overview and Auto-backfill use LogSectionCard `topRightMeta`.
+- Daily User Movement uses ChartCardFrame `topRightMeta`.
+- Chart descriptions remain range-only.
+- The Admin rebuild action must be guarded: Blocks icon starts confirmation, X cancels, Check confirms, shared spinner shows while running, and a short toast reports completion/failure.
+- Section refresh buttons should show short, concise toast feedback after completion.

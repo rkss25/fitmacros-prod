@@ -369,7 +369,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  min-width: 132px;
+  min-width: 126px;
   color: var(--text-muted-ui);
   font-size: 10px;
   line-height: 1.2;
@@ -381,7 +381,7 @@
 @media (max-width: 520px) {
   .sectionRefreshStamp,
   .chartRefreshStamp {
-    min-width: 108px;
+    min-width: 126px;
   }
 }
 

@@ -22,6 +22,7 @@ export default function LogSectionCard({
   toggleTitle = '',
   headerActions = [],
   headerExtras = null,
+  topRightMeta = null,
   disabled = false,
   className = '',
   bodyClassName = '',
@@ -38,8 +39,9 @@ export default function LogSectionCard({
     <Card
       variant="subtle"
       padding="0"
-      className={joinClassNames(styles.card, compact ? styles.compact : '', disabled ? styles.disabled : '', className)}
+      className={joinClassNames(styles.card, topRightMeta ? styles.hasTopRightMeta : '', compact ? styles.compact : '', disabled ? styles.disabled : '', className)}
     >
+      {topRightMeta ? <div className={styles.topRightMeta}>{topRightMeta}</div> : null}
       <div className={styles.header}>
         {Icon ? (
           <div

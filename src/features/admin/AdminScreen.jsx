@@ -40,7 +40,7 @@ import {
   useRefreshAdminClaimsAction,
   useSetAdminPlanSimulationModeAction,
 } from '../../stores/authStore.selectors';
-import { useSetActiveTabAction } from '../../stores/uiStore.selectors';
+import { useSetActiveTabAction, useShowFeedbackToastAction } from '../../stores/uiStore.selectors';
 import {
   adminGetAutoBackfillOverview,
   adminGetDailyUserMovement,
@@ -797,6 +797,7 @@ export default function AdminScreen() {
   const adminClaimsStatus = useAdminClaimsStatus();
   const adminPlanSimulationMode = useAdminPlanSimulationMode();
   const setAdminPlanSimulationMode = useSetAdminPlanSimulationModeAction();
+  const showFeedbackToast = useShowFeedbackToastAction();
   const [adminData, setAdminData] = useState(() => readStoredAdminData());
   const [overviewExpanded, setOverviewExpanded] = useState(true);
   const [jobsExpanded, setJobsExpanded] = useState(true);
@@ -806,6 +807,7 @@ export default function AdminScreen() {
   const [customRangeAnchorRect, setCustomRangeAnchorRect] = useState(null);
   const [overviewRefreshing, setOverviewRefreshing] = useState(false);
   const [metricsRebuilding, setMetricsRebuilding] = useState(false);
+  const [metricsRebuildConfirming, setMetricsRebuildConfirming] = useState(false);
   const [chartRefreshing, setChartRefreshing] = useState(false);
   const [jobsRefreshing, setJobsRefreshing] = useState(false);
   const [jobActionRunning, setJobActionRunning] = useState('');
@@ -831,6 +833,8 @@ export default function AdminScreen() {
         : mergeRefreshState(current.refreshedAt),
       error: overviewResult.ok ? '' : overviewResult.error || 'Unable to load admin overview.',
     }));
+
+    return Boolean(overviewResult.ok);
   }, [updateAdminData]);
 
   const refreshChartData = useCallback(async (options = {}) => {
@@ -850,6 +854,8 @@ export default function AdminScreen() {
         : mergeRefreshState(current.refreshedAt),
       error: chartResult.ok ? '' : chartResult.error || 'Unable to load daily user movement.',
     }));
+
+    return Boolean(chartResult.ok);
   }, [updateAdminData]);
 
   const refreshBackfillData = useCallback(async () => {
@@ -870,6 +876,8 @@ export default function AdminScreen() {
         : mergeRefreshState(current.refreshedAt),
       error: ok ? '' : backfillResult.error || jobRunsResult.error || 'Unable to load auto-backfill job.',
     }));
+
+    return Boolean(ok);
   }, [updateAdminData]);
 
   const refreshAdminSessionData = useCallback(async () => {
@@ -896,7 +904,8 @@ export default function AdminScreen() {
   async function handleOverviewRefresh() {
     setOverviewRefreshing(true);
     try {
-      await refreshOverviewData();
+      const ok = await refreshOverviewData();
+      showFeedbackToast({ variant: ok ? 'success' : 'error', message: ok ? 'Overview refreshed.' : 'Overview refresh failed.' });
     } finally {
       setOverviewRefreshing(false);
     }
@@ -905,7 +914,8 @@ export default function AdminScreen() {
   async function handleBackfillRefresh() {
     setJobsRefreshing(true);
     try {
-      await refreshBackfillData();
+      const ok = await refreshBackfillData();
+      showFeedbackToast({ variant: ok ? 'success' : 'error', message: ok ? 'Jobs refreshed.' : 'Job refresh failed.' });
     } finally {
       setJobsRefreshing(false);
     }
@@ -941,8 +951,10 @@ export default function AdminScreen() {
   async function handleDryRunBackfill() {
     setJobActionRunning('dry_run');
     try {
-      mergeAutoBackfillResult(await adminPreviewAutoBackfill());
+      const result = await adminPreviewAutoBackfill();
+      mergeAutoBackfillResult(result);
       await refreshBackfillData();
+      showFeedbackToast({ variant: result?.ok ? 'success' : 'error', message: result?.ok ? 'Dry run complete.' : 'Dry run failed.' });
     } finally {
       setJobActionRunning('');
     }
@@ -951,14 +963,24 @@ export default function AdminScreen() {
   async function handleRunBackfill() {
     setJobActionRunning('execute');
     try {
-      mergeAutoBackfillResult(await adminRunAutoBackfill());
+      const result = await adminRunAutoBackfill();
+      mergeAutoBackfillResult(result);
       await refreshBackfillData();
+      showFeedbackToast({ variant: result?.ok ? 'success' : 'error', message: result?.ok ? 'Run complete.' : 'Run failed.' });
     } finally {
       setJobActionRunning('');
     }
   }
 
-  async function handleRebuildMetrics() {
+  function handleRebuildMetricsPrompt() {
+    setMetricsRebuildConfirming(true);
+  }
+
+  function handleCancelRebuildMetrics() {
+    setMetricsRebuildConfirming(false);
+  }
+
+  async function handleConfirmRebuildMetrics() {
     setMetricsRebuilding(true);
     try {
       const result = await adminRebuildMetricsAggregates();
@@ -967,6 +989,7 @@ export default function AdminScreen() {
           ...current,
           error: result.error || 'Unable to rebuild admin metrics.',
         }));
+        showFeedbackToast({ variant: 'error', message: 'Rebuild failed.' });
         return;
       }
 
@@ -974,8 +997,10 @@ export default function AdminScreen() {
         refreshOverviewData(),
         refreshChartData({ rangeKey: chartRange, customRange, forceRefresh: true }),
       ]);
+      showFeedbackToast({ variant: 'success', message: 'Metrics rebuilt.' });
     } finally {
       setMetricsRebuilding(false);
+      setMetricsRebuildConfirming(false);
     }
   }
 
@@ -986,7 +1011,8 @@ export default function AdminScreen() {
     setCustomRange(defaultRange);
     setChartRefreshing(true);
     try {
-      await refreshChartData({ rangeKey: DEFAULT_CHART_RANGE, customRange: defaultRange, forceRefresh: true });
+      const ok = await refreshChartData({ rangeKey: DEFAULT_CHART_RANGE, customRange: defaultRange, forceRefresh: true });
+      showFeedbackToast({ variant: ok ? 'success' : 'error', message: ok ? 'Movement refreshed.' : 'Movement refresh failed.' });
     } finally {
       setChartRefreshing(false);
     }
@@ -997,10 +1023,11 @@ export default function AdminScreen() {
     setCustomRangeOpen(true);
   }
 
-  function handleApplyCustomRange(range) {
+  async function handleApplyCustomRange(range) {
     setCustomRange(range);
     setChartRange(CUSTOM_CHART_RANGE);
-    refreshChartData({ rangeKey: CUSTOM_CHART_RANGE, customRange: range, forceRefresh: true });
+    const ok = await refreshChartData({ rangeKey: CUSTOM_CHART_RANGE, customRange: range, forceRefresh: true });
+    showFeedbackToast({ variant: ok ? 'success' : 'error', message: ok ? 'Range applied.' : 'Range failed.' });
   }
 
   function handleDownloadJobRuns() {
@@ -1127,6 +1154,48 @@ export default function AdminScreen() {
     { key: 'failures', label: 'Failures', value: formatNumber(jobSummary.failures) },
   ];
 
+  const rebuildMetricsActions = metricsRebuilding
+    ? [{
+        key: 'rebuild-metrics-loading',
+        icon: appIcons.actions.loading,
+        title: 'Rebuilding metrics',
+        disabled: true,
+        className: styles.refreshButtonLoading,
+      }]
+    : metricsRebuildConfirming
+      ? [{
+          key: 'cancel-rebuild-metrics',
+          icon: appIcons.actions.clear,
+          title: 'Cancel rebuild metrics',
+          onClick: handleCancelRebuildMetrics,
+          disabled: overviewRefreshing,
+        }, {
+          key: 'confirm-rebuild-metrics',
+          icon: appIcons.actions.check,
+          title: 'Confirm rebuild metrics',
+          onClick: handleConfirmRebuildMetrics,
+          disabled: overviewRefreshing,
+        }]
+      : [{
+          key: 'rebuild-metrics',
+          icon: Blocks,
+          title: 'Rebuild metrics',
+          onClick: handleRebuildMetricsPrompt,
+          disabled: overviewRefreshing,
+        }];
+
+  const overviewHeaderActions = [
+    ...rebuildMetricsActions,
+    {
+      key: 'refresh-overview',
+      icon: RefreshCcw,
+      title: 'Refresh overview',
+      onClick: handleOverviewRefresh,
+      disabled: overviewRefreshing || metricsRebuilding,
+      className: overviewRefreshing ? styles.refreshButtonLoading : '',
+    },
+  ];
+
   const jobControlsDisabled = jobsRefreshing || Boolean(jobActionRunning) || Boolean(jobSummary.running);
 
   return (
@@ -1135,24 +1204,10 @@ export default function AdminScreen() {
         icon={appIcons.templates.overview}
         iconColor="var(--accent)"
         title="Overview"
-        headerExtras={<span className={styles.sectionRefreshStamp}>{overviewRefreshText}</span>}
+        topRightMeta={<span className={styles.sectionRefreshStamp}>{overviewRefreshText}</span>}
         expanded={overviewExpanded}
         onToggle={() => setOverviewExpanded((current) => !current)}
-        headerActions={[{
-          key: 'rebuild-metrics',
-          icon: Blocks,
-          title: 'Rebuild metrics',
-          onClick: handleRebuildMetrics,
-          disabled: metricsRebuilding || overviewRefreshing,
-          className: metricsRebuilding ? styles.refreshButtonLoading : '',
-        }, {
-          key: 'refresh-overview',
-          icon: RefreshCcw,
-          title: 'Refresh overview',
-          onClick: handleOverviewRefresh,
-          disabled: overviewRefreshing || metricsRebuilding,
-          className: overviewRefreshing ? styles.refreshButtonLoading : '',
-        }]}
+        headerActions={overviewHeaderActions}
         className={styles.overviewSection}
         bodyClassName={styles.overviewBody}
       >
@@ -1212,9 +1267,9 @@ export default function AdminScreen() {
         footerItems={chartFooterItems}
         footerClassName={styles.dailyMovementFooter}
         className={styles.chartCard}
+        topRightMeta={<span className={styles.chartRefreshStamp}>{chartRefreshText}</span>}
         actions={(
           <div className={styles.chartActions}>
-            <span className={styles.chartRefreshStamp}>{chartRefreshText}</span>
             <RefreshIconButton refreshing={chartRefreshing} onClick={handleChartRefresh} title="Refresh daily user movement" />
             <IconButton
               icon={CalendarDays}
@@ -1257,7 +1312,7 @@ export default function AdminScreen() {
         icon={BriefcaseBusiness}
         iconColor="var(--accent)"
         title="Auto-backfill Job"
-        headerExtras={<span className={styles.sectionRefreshStamp}>{autoBackfillRefreshText}</span>}
+        topRightMeta={<span className={styles.sectionRefreshStamp}>{autoBackfillRefreshText}</span>}
         expanded={jobsExpanded}
         onToggle={() => setJobsExpanded((current) => !current)}
         headerActions={[{
