@@ -55,9 +55,9 @@ System Health supports `Checking`, `Online`, and `Offline`. It should show `Chec
 
 ## Index and metric resilience notes
 
-`Active Users (7d)` depends on a collection-group query over `users/{uid}/daily_logs/{dayId}` using `updatedAt >= recentStartAt`. The repo must keep a collection-group index for `daily_logs.updatedAt` in `firebase.indexes.json`.
+`Active Users (7d)` depends on a collection-group query over `users/{uid}/daily_logs/{dayId}` using `updatedAt >= recentStartAt`. Firestore treats this as a single-field index control, so it should not be declared as a composite index in `firebase.indexes.json`.
 
-The Admin overview should fail soft if this active-user query is temporarily unavailable while the index is building. Total user, premium, free, and daily movement metrics should still load instead of collapsing the whole Admin page to zeros.
+The Admin overview should fail soft if this active-user query is temporarily unavailable. Total user, premium, free, and daily movement metrics should still load instead of collapsing the whole Admin page to zeros.
 
 ## Authority model
 
