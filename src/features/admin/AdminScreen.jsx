@@ -5,6 +5,7 @@ import {
   Cloud,
   CreditCard,
   Crown,
+  Download,
   Percent,
   RefreshCcw,
   Server,
@@ -153,6 +154,33 @@ function formatMinuteValue(value) {
 function formatIsoDateForDisplay(value) {
   const formatted = formatDateRangeDisplay(value);
   return formatted || String(value || '');
+}
+
+function formatDateTimeForDisplay(value) {
+  const rawValue = String(value || '').trim();
+  if (!rawValue) return '—';
+  const date = new Date(rawValue);
+  if (Number.isNaN(date.getTime())) return rawValue;
+
+  return date.toLocaleString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function getJobRunMetric(job, key) {
+  const value = Number(job?.resultSummary?.[key] ?? 0);
+  return Number.isFinite(value) ? value : 0;
+}
+
+function escapeCsvValue(value) {
+  const text = String(value ?? '');
+  return text.includes(',') || text.includes('\n') || text.includes('"')
+    ? `"${text.replace(/"/g, '""')}"`
+    : text;
 }
 
 function formatRangeLabel(startDate, endDate) {
@@ -389,6 +417,66 @@ function ChartLegend() {
         </span>
       ))}
     </div>
+  );
+}
+
+
+function JobRunsTable({ jobs = [], onDownload }) {
+  if (!jobs.length) {
+    return (
+      <div className={styles.jobLogEmpty}>
+        No auto-backfill job runs yet. Run a dry run or wait for the scheduled job to create the first log.
+      </div>
+    );
+  }
+
+  return (
+    <section className={styles.jobLogSection} aria-labelledby="admin-auto-backfill-job-log-title">
+      <div className={styles.jobLogHeader}>
+        <div>
+          <h2 id="admin-auto-backfill-job-log-title" className={styles.subsectionTitle}>Job Logs</h2>
+          <p className={styles.jobLogHelper}>Latest runs only: mode, status, due count, checked schedules, missing, existing, created, deleted skips, and runtime.</p>
+        </div>
+        <Button type="button" variant="secondary" size="compact" onClick={onDownload}>
+          <Download size={14} strokeWidth={2.2} aria-hidden="true" />
+          Download CSV
+        </Button>
+      </div>
+      <div className={styles.jobLogTableWrap}>
+        <table className={styles.jobLogTable}>
+          <thead>
+            <tr>
+              <th scope="col">When</th>
+              <th scope="col">Mode</th>
+              <th scope="col">Status</th>
+              <th scope="col">Due</th>
+              <th scope="col">Checked</th>
+              <th scope="col">Missing</th>
+              <th scope="col">Existing</th>
+              <th scope="col">Created</th>
+              <th scope="col">Deleted</th>
+              <th scope="col">Runtime</th>
+            </tr>
+          </thead>
+          <tbody>
+            {jobs.map((job) => (
+              <tr key={job.id || `${job.createdAt}-${job.mode}`}>
+                <td>{formatDateTimeForDisplay(job.createdAt)}</td>
+                <td>{job.mode || '—'}</td>
+                <td>{job.status || '—'}</td>
+                <td>{formatNumber(getJobRunMetric(job, 'dueSchedules'))}</td>
+                <td>{formatNumber(getJobRunMetric(job, 'schedulesChecked'))}</td>
+                <td>{formatNumber(getJobRunMetric(job, 'missingEntries'))}</td>
+                <td>{formatNumber(getJobRunMetric(job, 'existingEntries'))}</td>
+                <td>{formatNumber(getJobRunMetric(job, 'createdEntries'))}</td>
+                <td>{formatNumber(getJobRunMetric(job, 'skippedDeleted'))}</td>
+                <td>{formatNumber(getJobRunMetric(job, 'durationMs') / 1000, { maximumFractionDigits: 1 })}s</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 
@@ -709,7 +797,10 @@ export default function AdminScreen() {
     setJobActionRunning('dry_run');
     try {
       mergeAutoBackfillResult(await adminPreviewAutoBackfill());
-      await refreshBackfillData();
+      await Promise.all([
+        refreshBackfillData(),
+        refreshOverviewData({ forceRefresh: true, mergeMode: 'overview' }),
+      ]);
     } finally {
       setJobActionRunning('');
     }
@@ -719,7 +810,10 @@ export default function AdminScreen() {
     setJobActionRunning('execute');
     try {
       mergeAutoBackfillResult(await adminRunAutoBackfill());
-      await refreshBackfillData();
+      await Promise.all([
+        refreshBackfillData(),
+        refreshOverviewData({ forceRefresh: true, mergeMode: 'overview' }),
+      ]);
     } finally {
       setJobActionRunning('');
     }
@@ -747,6 +841,30 @@ export default function AdminScreen() {
     setCustomRange(range);
     setChartRange(CUSTOM_CHART_RANGE);
     refreshOverviewData({ rangeKey: CUSTOM_CHART_RANGE, customRange: range, forceRefresh: true, mergeMode: 'chart' });
+  }
+
+  function handleDownloadJobRuns() {
+    const rows = adminData.jobRuns || [];
+    const headers = ['createdAt', 'mode', 'status', 'dueSchedules', 'schedulesChecked', 'missingEntries', 'existingEntries', 'createdEntries', 'skippedDeleted', 'durationMs', 'summary'];
+    const csvRows = [headers.join(',')];
+
+    rows.forEach((job) => {
+      csvRows.push(headers.map((header) => {
+        if (header === 'summary') return escapeCsvValue(job.summary || '');
+        if (header === 'createdAt') return escapeCsvValue(job.createdAt || '');
+        if (header === 'mode') return escapeCsvValue(job.mode || '');
+        if (header === 'status') return escapeCsvValue(job.status || '');
+        return escapeCsvValue(getJobRunMetric(job, header));
+      }).join(','));
+    });
+
+    const blob = new Blob([`${csvRows.join('\n')}\n`], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `fitmacros-auto-backfill-job-runs-${formatIsoDayKey(new Date())}.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
   }
 
   if (adminClaimsStatus === 'loading') {
@@ -790,9 +908,6 @@ export default function AdminScreen() {
   const chartTicks = getChartTicks(chartData);
   const chartMax = chartTicks[chartTicks.length - 1] || 1;
   const latestLabelOffsets = buildLatestLabelOffsets(chartData, chartMax);
-  const xAxisTicks = chartData.length > 1
-    ? [chartData[0].label, chartData[chartData.length - 1].label]
-    : chartData.map((point) => point.label);
   const chartRangeLabel = chartRange === CUSTOM_CHART_RANGE && customRange.startDate && customRange.endDate
     ? formatRangeLabel(customRange.startDate, customRange.endDate)
     : 'Last 7 days';
@@ -829,9 +944,12 @@ export default function AdminScreen() {
     { key: 'backfill-preview', label: 'Backfill Preview', value: jobSummary.previewStatus || 'Ready for dry run' },
     { key: 'due-schedules', label: 'Due Schedules', value: formatNumber(jobSummary.dueSchedules) },
     { key: 'schedules-checked', label: 'Schedules Checked', value: formatNumber(jobSummary.schedulesChecked) },
-    { key: 'entries-needed', label: 'Missing Entries Estimate', value: formatNumber(jobSummary.missingEntries) },
+    { key: 'missing-entries', label: 'Missing Entries', value: formatNumber(jobSummary.missingEntries) },
+    { key: 'existing-entries', label: 'Existing Entries', value: formatNumber(jobSummary.existingEntries) },
+    { key: 'created-entries', label: 'Created Entries', value: formatNumber(jobSummary.createdEntries) },
+    { key: 'skipped-deleted', label: 'Skipped Deleted', value: formatNumber(jobSummary.skippedDeleted) },
+    { key: 'remaining-due', label: 'Remaining Due', value: formatNumber(jobSummary.remainingDueSchedules ?? jobSummary.dueSchedules) },
     { key: 'running-lock', label: 'Running Job Lock', value: jobSummary.running ? 'Running' : 'Not running' },
-    { key: 'last-job', label: 'Last Job', value: jobSummary.summary || adminData.jobRuns[0]?.summary || 'None yet' },
   ];
 
   const jobControlsDisabled = jobsRefreshing || Boolean(jobActionRunning) || Boolean(jobSummary.running);
@@ -927,7 +1045,6 @@ export default function AdminScreen() {
           tooltip={<AdminUsersTooltip />}
           height={184}
           xAxisInterval={0}
-          xAxisTicks={xAxisTicks}
           xAxisMinTickGap={0}
           xAxisTickMargin={6}
         >
@@ -964,6 +1081,7 @@ export default function AdminScreen() {
             <SummaryFieldCard key={stat.key} label={stat.label} value={stat.value} />
           ))}
         </div>
+        <JobRunsTable jobs={adminData.jobRuns} onDownload={handleDownloadJobRuns} />
         <div className={styles.jobActionGroup}>
           <div className={styles.jobActionsInBody}>
             <Button type="button" variant="secondary" size="compact" onClick={handleDryRunBackfill} disabled={jobControlsDisabled}>

@@ -278,3 +278,85 @@
     padding: 0 14px 14px;
   }
 }
+
+.jobLogSection {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.jobLogHeader {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.jobLogHeader button {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.jobLogHelper,
+.jobLogEmpty {
+  margin: 3px 0 0;
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-caption);
+  line-height: 1.35;
+  font-weight: var(--font-weight-regular);
+}
+
+.jobLogEmpty {
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--divider) 74%, transparent);
+  border-radius: var(--radius-app-card-inner, 12px);
+  background: color-mix(in srgb, var(--main-background) 88%, transparent);
+}
+
+.jobLogTableWrap {
+  overflow-x: auto;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--divider) 74%, transparent);
+  border-radius: var(--radius-app-card-inner, 12px);
+}
+
+.jobLogTable {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-caption);
+  line-height: 1.25;
+}
+
+.jobLogTable th,
+.jobLogTable td {
+  padding: 8px 9px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid color-mix(in srgb, var(--divider) 58%, transparent);
+}
+
+.jobLogTable th {
+  color: var(--type-color-page-section-title);
+  font-weight: var(--font-weight-regular);
+}
+
+.jobLogTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .jobLogHeader {
+    display: grid;
+    justify-items: stretch;
+  }
+
+  .jobLogHeader button {
+    width: 100%;
+    justify-content: center;
+  }
+}

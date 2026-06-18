@@ -1855,7 +1855,13 @@ async function buildAutoBackfillOverview() {
     usersNeedingBackfill: Number(preview.usersNeedingBackfill || 0),
     missingEntries,
     createdEntries: Number(preview.createdEntries || 0),
+    existingEntries: Number(preview.existingEntries || 0),
+    skippedDeleted: Number(preview.skippedDeleted || 0),
+    skippedUsers: Number(preview.skippedUsers || 0),
+    writeLimitReached: Boolean(preview.writeLimitReached),
+    durationMs: Number(preview.durationMs || 0),
     dueSchedules,
+    remainingDueSchedules: dueSchedules,
     schedulesChecked: Number(preview.schedulesChecked || 0),
     schedulesSeeded: Number(preview.schedulesSeeded || 0),
     usersSeeded: Number(preview.usersSeeded || 0),
@@ -1888,6 +1894,26 @@ async function buildAdminDashboardMetrics(body = {}) {
     jobs: {
       autoBackfill,
     },
+  };
+}
+
+
+function buildAutoBackfillJobRunSummary(result = {}) {
+  return {
+    dueSchedules: Number(result.dueSchedules || 0),
+    schedulesChecked: Number(result.schedulesChecked || 0),
+    usersChecked: Number(result.usersChecked || 0),
+    usersNeedingBackfill: Number(result.usersNeedingBackfill || 0),
+    missingEntries: Number(result.missingEntries || 0),
+    existingEntries: Number(result.existingEntries || 0),
+    createdEntries: Number(result.createdEntries || 0),
+    skippedDeleted: Number(result.skippedDeleted || 0),
+    skippedUsers: Number(result.skippedUsers || 0),
+    usersSeeded: Number(result.usersSeeded || 0),
+    schedulesSeeded: Number(result.schedulesSeeded || 0),
+    eligibleSchedulesSeeded: Number(result.eligibleSchedulesSeeded || 0),
+    writeLimitReached: Boolean(result.writeLimitReached),
+    durationMs: Number(result.durationMs || 0),
   };
 }
 
@@ -2746,6 +2772,58 @@ exports.syncAutoLogScheduleOnTemplateWrite = onDocumentWritten(
   }
 );
 
+
+
+exports.syncAutoLogSchedulesOnUserProfileWrite = onDocumentWritten(
+  {
+    region: REGION,
+    document: 'users/{uid}',
+    memory: '256MiB',
+    timeoutSeconds: 120,
+  },
+  async (event) => {
+    const uid = String(event.params.uid || '').trim();
+    if (!uid || !event.data?.after?.exists) return;
+
+    try {
+      await syncAutoLogSchedulesForUser(uid, {
+        immediate: false,
+        source: 'user_profile_write_trigger',
+      });
+    } catch (error) {
+      logger.error('auto_log_profile_schedule_sync_failed', {
+        uid,
+        message: error?.message || '',
+      });
+    }
+  }
+);
+
+exports.syncAutoLogSchedulesOnPremiumEntitlementWrite = onDocumentWritten(
+  {
+    region: REGION,
+    document: 'users/{uid}/entitlements/premium',
+    memory: '256MiB',
+    timeoutSeconds: 120,
+  },
+  async (event) => {
+    const uid = String(event.params.uid || '').trim();
+    if (!uid) return;
+
+    try {
+      await syncAutoLogSchedulesForUser(uid, {
+        immediate: false,
+        source: 'premium_entitlement_write_trigger',
+      });
+    } catch (error) {
+      logger.error('auto_log_entitlement_schedule_sync_failed', {
+        uid,
+        message: error?.message || '',
+      });
+    }
+  }
+);
+
 exports.syncMyAutoLogNow = onRequest(
   {
     region: REGION,
@@ -2820,12 +2898,7 @@ exports.scheduledAutoLogBackfill = onSchedule(
         scope: 'premium_auto_log',
         status: result.status === 'failed' ? 'failed' : 'completed',
         summary: result.summary || 'Scheduled auto-backfill completed.',
-        resultSummary: {
-          usersChecked: result.usersChecked || 0,
-          usersNeedingBackfill: result.usersNeedingBackfill || 0,
-          missingEntries: result.missingEntries || 0,
-          createdEntries: result.createdEntries || 0,
-        },
+        resultSummary: buildAutoBackfillJobRunSummary(result),
         metadata: { source: 'scheduled' },
       }
     );
@@ -2862,11 +2935,7 @@ exports.adminPreviewAutoBackfill = onRequest(
         scope: 'premium_auto_log',
         status: result.status === 'failed' ? 'failed' : 'completed',
         summary: result.summary || 'Auto-backfill dry run completed.',
-        resultSummary: {
-          usersChecked: result.usersChecked || 0,
-          usersNeedingBackfill: result.usersNeedingBackfill || 0,
-          missingEntries: result.missingEntries || 0,
-        },
+        resultSummary: buildAutoBackfillJobRunSummary(result),
         metadata: { source: 'admin_manual' },
       });
 
@@ -2906,12 +2975,7 @@ exports.adminRunAutoBackfill = onRequest(
         scope: 'premium_auto_log',
         status: result.status === 'failed' ? 'failed' : 'completed',
         summary: result.summary || 'Auto-backfill run completed.',
-        resultSummary: {
-          usersChecked: result.usersChecked || 0,
-          usersNeedingBackfill: result.usersNeedingBackfill || 0,
-          missingEntries: result.missingEntries || 0,
-          createdEntries: result.createdEntries || 0,
-        },
+        resultSummary: buildAutoBackfillJobRunSummary(result),
         metadata: { source: 'admin_manual' },
       });
 

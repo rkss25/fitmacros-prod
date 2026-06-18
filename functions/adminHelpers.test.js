@@ -68,7 +68,12 @@ test('serializers return stable client-safe records', () => {
     createdAt: '2026-06-17T00:00:00.000Z',
   });
 
-  assert.equal(serializeAdminJobRun({ id: 'job-1', data: () => ({ createdAt }) }).createdAt, '2026-06-17T00:00:00.000Z');
+  const jobRun = serializeAdminJobRun({
+    id: 'job-1',
+    data: () => ({ createdAt, resultSummary: { dueSchedules: 3, nested: { blocked: true } } }),
+  });
+  assert.equal(jobRun.createdAt, '2026-06-17T00:00:00.000Z');
+  assert.deepEqual(jobRun.resultSummary, { dueSchedules: 3, nested: '[object Object]' });
 });
 
 test('normalizeLimit clamps admin list sizes', () => {

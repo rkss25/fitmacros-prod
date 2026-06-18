@@ -91,7 +91,7 @@ const adminGetAuditLogs = vi.fn(async () => ({
 }));
 const adminGetJobRuns = vi.fn(async () => ({
   ok: true,
-  payload: { jobs: [{ id: 'job-1', summary: 'Auto-log reconciliation dry-run.' }] },
+  payload: { jobs: [{ id: 'job-1', mode: 'dry_run', status: 'completed', summary: 'Auto-log reconciliation dry-run.', createdAt: '2026-06-18T05:00:00.000Z', resultSummary: { dueSchedules: 3, schedulesChecked: 3, missingEntries: 2, existingEntries: 1, createdEntries: 0, skippedDeleted: 0, durationMs: 1200 } }] },
 }));
 const adminPreviewAutoBackfill = vi.fn(async () => ({
   ok: true,
@@ -196,7 +196,9 @@ describe('AdminScreen', () => {
     expect(screen.getByRole('button', { name: 'Actual' })).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getAllByText('Online').length).toBeGreaterThanOrEqual(4);
-      expect(screen.getAllByText('Auto-log reconciliation dry-run.').length).toBeGreaterThan(0);
+      expect(screen.getByRole('heading', { name: 'Job Logs' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Download CSV/i })).toBeInTheDocument();
+      expect(screen.getAllByText('dry_run').length).toBeGreaterThan(0);
     });
   });
 

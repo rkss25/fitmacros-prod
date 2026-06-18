@@ -1,3 +1,12 @@
+## AUTOLOG-SERVER-03 — Admin job logs and schedule eligibility sync
+
+- Added profile and premium-entitlement Firestore triggers so server auto-log schedule eligibility is refreshed when onboarding/timezone/profile state or premium entitlement state changes.
+- Expanded auto-backfill job-run summaries with compact operational counters for due schedules, checked schedules, missing entries, existing entries, created entries, deleted skips, seeded schedules, write-limit state, and runtime.
+- Added a compact Admin Auto-backfill Job Logs table with client-side CSV download for the latest fetched job-run rows.
+- Updated Admin Dry Run / Run Job to refresh the true post-run backend overview and job logs after completion.
+- Removed the Admin Users Trends first/last-only x-axis override so the shared ChartFrame axis handling is used while preserving latest-point line labels.
+- No client-side recurring auto-log entry writer was reintroduced; manual food logging remains client-side and immediate.
+
 ## AUTOLOG-SERVER-02B — Firestore index manifest cleanup
 
 - Removed unnecessary single-field index declarations from `firebase.indexes.json` so Firestore index deployment is not blocked by indexes that should be controlled by Firestore single-field settings.

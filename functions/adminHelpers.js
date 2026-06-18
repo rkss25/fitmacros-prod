@@ -158,6 +158,7 @@ function serializeAdminJobRun(doc) {
     scope: String(data.scope || ''),
     status: String(data.status || ''),
     summary: String(data.summary || ''),
+    resultSummary: sanitizeMetadata(data.resultSummary || {}),
     requestedByEmail: String(data.requestedByEmail || ''),
     createdAt: timestampToIso(data.createdAt),
     completedAt: timestampToIso(data.completedAt),
