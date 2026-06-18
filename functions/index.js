@@ -850,14 +850,22 @@ async function listActiveUserIdsForMetrics() {
   const recentStartAt = admin.firestore.Timestamp.fromMillis(
     getRecentWindowStartMs(ADMIN_ACTIVE_USER_WINDOW_DAYS)
   );
-  const snapshot = await db.collectionGroup('daily_logs')
-    .where('updatedAt', '>=', recentStartAt)
-    .get();
 
-  snapshot.docs.forEach((dailyLogDoc) => {
-    const uid = getUidFromNestedUserPath(dailyLogDoc.ref);
-    if (uid) activeUserIds.add(uid);
-  });
+  try {
+    const snapshot = await db.collectionGroup('daily_logs')
+      .where('updatedAt', '>=', recentStartAt)
+      .get();
+
+    snapshot.docs.forEach((dailyLogDoc) => {
+      const uid = getUidFromNestedUserPath(dailyLogDoc.ref);
+      if (uid) activeUserIds.add(uid);
+    });
+  } catch (error) {
+    logger.warn('admin_active_user_metric_failed', {
+      message: error?.message || '',
+      code: error?.code || '',
+    });
+  }
 
   return activeUserIds;
 }

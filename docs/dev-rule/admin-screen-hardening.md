@@ -52,6 +52,13 @@ Current cards:
 
 System Health supports `Checking`, `Online`, and `Offline`. It should show `Checking` while the first overview request is still pending, not false offline. Icons stay on the theme accent. Offline values use the app danger/accent-red token so the problem is visible without turning every icon into status-specific noise.
 
+
+## Index and metric resilience notes
+
+`Active Users (7d)` depends on a collection-group query over `users/{uid}/daily_logs/{dayId}` using `updatedAt >= recentStartAt`. The repo must keep a collection-group index for `daily_logs.updatedAt` in `firebase.indexes.json`.
+
+The Admin overview should fail soft if this active-user query is temporarily unavailable while the index is building. Total user, premium, free, and daily movement metrics should still load instead of collapsing the whole Admin page to zeros.
+
 ## Authority model
 
 Admin authority is read from Firebase Auth custom claims, not from editable user profile fields.

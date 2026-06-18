@@ -6,7 +6,7 @@
 - Kept Growth KPIs as the current health view: Conversion Rate, New Users (7d), Activation Rate, and Active Rate (7d).
 - Updated Admin chart footer totals to summarize movement inside the selected range instead of showing unrelated average active/conversion values.
 - Premium Starts use premium entitlement start timestamps where available; Premium Ends use ended/cancelled/expired/current-period-end metadata only when the entitlement is no longer active.
-- No manual food logging, deletion, auto-log creation flow, Firestore rules, Firestore indexes, or checkout behavior was changed.
+- No manual food logging, deletion, auto-log creation flow, Firestore rules, or checkout behavior was changed.
 
 ## ADMIN-17 — User KPI and Growth KPI metric clarity
 
