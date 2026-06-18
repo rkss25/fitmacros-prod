@@ -298,3 +298,11 @@ Each section stores its own successful refresh timestamp:
 - Auto-backfill Job uses the `refreshedAt.autoBackfill` timestamp under the section title.
 
 Timestamps represent when the browser successfully received that section's data and are formatted in the user's local timezone.
+
+## Admin refresh helper typography correction — 18 Jun 2026
+
+Refresh timestamps must stay compact and unobtrusive:
+
+- Overview and Auto-backfill use an 11px section meta helper beneath the title.
+- Daily User Movement uses an 11px helper in the chart header's upper-left leading area.
+- The chart description should remain the selected range label only, not a long combined helper sentence.

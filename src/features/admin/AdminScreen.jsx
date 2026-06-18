@@ -1048,7 +1048,7 @@ export default function AdminScreen() {
   const overviewRefreshText = formatRefreshTimestamp(adminData.refreshedAt?.overview);
   const chartRefreshText = formatRefreshTimestamp(adminData.refreshedAt?.chart);
   const autoBackfillRefreshText = formatRefreshTimestamp(adminData.refreshedAt?.autoBackfill);
-  const chartDescription = `${chartRangeLabel} · ${chartRefreshText}`;
+  const chartDescription = chartRangeLabel;
   const selectedCalendarRange = chartRange === CUSTOM_CHART_RANGE ? customRange : getDefaultChartDateRange();
   const jobSummary = overview?.jobs?.autoBackfill || {};
 
@@ -1111,6 +1111,7 @@ export default function AdminScreen() {
         iconColor="var(--accent)"
         title="Overview"
         metaText={overviewRefreshText}
+        metaClassName={styles.sectionRefreshMeta}
         expanded={overviewExpanded}
         onToggle={() => setOverviewExpanded((current) => !current)}
         headerActions={[{
@@ -1179,6 +1180,7 @@ export default function AdminScreen() {
         description={chartDescription}
         footerItems={chartFooterItems}
         footerClassName={styles.dailyMovementFooter}
+        leadingAction={<span className={styles.chartRefreshMeta}>{chartRefreshText}</span>}
         className={styles.chartCard}
         actions={(
           <div className={styles.chartActions}>
@@ -1225,6 +1227,7 @@ export default function AdminScreen() {
         iconColor="var(--accent)"
         title="Auto-backfill Job"
         metaText={autoBackfillRefreshText}
+        metaClassName={styles.sectionRefreshMeta}
         expanded={jobsExpanded}
         onToggle={() => setJobsExpanded((current) => !current)}
         headerActions={[{

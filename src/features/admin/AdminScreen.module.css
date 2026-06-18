@@ -361,3 +361,23 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+.sectionRefreshMeta {
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: var(--font-weight-medium);
+  color: var(--text-muted-ui);
+}
+
+.chartRefreshMeta {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  color: var(--text-muted-ui);
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+

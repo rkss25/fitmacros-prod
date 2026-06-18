@@ -5577,3 +5577,8 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Split Admin refresh flows into section-scoped API calls for Overview, Daily User Movement, and Auto-backfill Job.
 - Added per-section refreshed timestamps for Overview, Daily User Movement, and Auto-backfill Job.
 - Stopped Auto-backfill refresh from fetching unused audit logs and stopped Overview refresh from refreshing chart/job state.
+
+## 2026-06-18 — Admin refresh helper compact alignment
+
+- Made Overview and Auto-backfill refresh helper text compact through a shared LogSectionCard meta class hook.
+- Moved the Daily User Movement refresh timestamp out of the centered chart description and into the upper-left chart header area at 11px.

@@ -16,6 +16,7 @@ export default function LogSectionCard({
   title,
   statusText = '',
   metaText = '',
+  metaClassName = '',
   expanded = true,
   onToggle,
   toggleTitle = '',
@@ -55,7 +56,7 @@ export default function LogSectionCard({
             <h3 className={styles.title}>{title}</h3>
             {statusText ? <CountPill className={styles.countPill}>{statusText}</CountPill> : null}
           </div>
-          {metaText ? <p className={styles.meta}>{metaText}</p> : null}
+          {metaText ? <p className={joinClassNames(styles.meta, metaClassName)}>{metaText}</p> : null}
         </div>
 
         <div className={styles.actions}>
