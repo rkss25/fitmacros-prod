@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Activity,
   BriefcaseBusiness,
   CalendarDays,
   Cloud,
@@ -10,6 +11,7 @@ import {
   RefreshCcw,
   Server,
   ShieldCheck,
+  TrendingUp,
   UserRound,
   Users,
   Wifi,
@@ -63,17 +65,17 @@ const ADMIN_SESSION_AUTO_REFRESH_KEY = 'fitmacros.admin.sessionAutoRefreshed.v2'
 const ADMIN_SESSION_CACHE_KEY = 'fitmacros.admin.sessionCache.v2';
 
 const ADMIN_CHART_COLORS = {
-  totalUsers: 'var(--admin-total-users-color, #38BDF8)',
-  premiumUsers: 'var(--premium)',
-  freeUsers: 'var(--type-color-page-description)',
-  activeUsers: 'var(--accent)',
+  newUsers: 'var(--admin-total-users-color, #38BDF8)',
+  newFreeUsers: 'var(--type-color-page-description)',
+  premiumStarts: 'var(--premium)',
+  premiumEnds: 'var(--danger)',
 };
 
 const USER_TREND_SERIES = [
-  { key: 'totalUsers', label: 'Total', color: ADMIN_CHART_COLORS.totalUsers },
-  { key: 'premiumUsers', label: 'Premium', color: ADMIN_CHART_COLORS.premiumUsers },
-  { key: 'freeUsers', label: 'Free', color: ADMIN_CHART_COLORS.freeUsers },
-  { key: 'activeUsers', label: 'Active', color: ADMIN_CHART_COLORS.activeUsers },
+  { key: 'newUsers', label: 'New Users', color: ADMIN_CHART_COLORS.newUsers },
+  { key: 'newFreeUsers', label: 'New Free', color: ADMIN_CHART_COLORS.newFreeUsers },
+  { key: 'premiumStarts', label: 'Premium Starts', color: ADMIN_CHART_COLORS.premiumStarts },
+  { key: 'premiumEnds', label: 'Premium Ends', color: ADMIN_CHART_COLORS.premiumEnds },
 ];
 
 function canUseSessionStorage() {
@@ -257,10 +259,10 @@ function buildEmptyTrendPoints(rangeKey, customRange) {
     date.setDate(lastDate.getDate() - (pointCount - 1 - index));
     return {
       label: formatShortDate(date),
-      totalUsers: 0,
-      premiumUsers: 0,
-      freeUsers: 0,
-      activeUsers: 0,
+      newUsers: 0,
+      newFreeUsers: 0,
+      premiumStarts: 0,
+      premiumEnds: 0,
     };
   });
 }
@@ -278,31 +280,31 @@ function getTrendValue(point, fallbackValue) {
 function normalizeTrendPoints(overview, rangeKey, customRange) {
   const metricTrends = overview?.metrics?.trends || {};
   const fallbackPoints = buildEmptyTrendPoints(rangeKey, customRange);
-  const totalUsersPoints = metricTrends?.totalUsers?.[rangeKey] || metricTrends?.totalUsers || [];
-  const premiumUsersPoints = metricTrends?.premiumUsers?.[rangeKey] || metricTrends?.premiumUsers || [];
-  const freeUsersPoints = metricTrends?.freeUsers?.[rangeKey] || metricTrends?.freeUsers || [];
-  const activeUsersPoints = metricTrends?.activeUsers?.[rangeKey] || metricTrends?.activeUsers || [];
+  const newUsersPoints = metricTrends?.newUsers?.[rangeKey] || metricTrends?.newUsers || [];
+  const newFreeUsersPoints = metricTrends?.newFreeUsers?.[rangeKey] || metricTrends?.newFreeUsers || [];
+  const premiumStartsPoints = metricTrends?.premiumStarts?.[rangeKey] || metricTrends?.premiumStarts || [];
+  const premiumEndsPoints = metricTrends?.premiumEnds?.[rangeKey] || metricTrends?.premiumEnds || [];
   const maxLength = Math.max(
     fallbackPoints.length,
-    totalUsersPoints.length,
-    premiumUsersPoints.length,
-    freeUsersPoints.length,
-    activeUsersPoints.length
+    newUsersPoints.length,
+    newFreeUsersPoints.length,
+    premiumStartsPoints.length,
+    premiumEndsPoints.length
   );
 
   return Array.from({ length: maxLength }, (_, index) => {
     const fallback = fallbackPoints[index] || fallbackPoints[fallbackPoints.length - 1] || {};
-    const totalUsers = totalUsersPoints[index] || {};
-    const premiumUsers = premiumUsersPoints[index] || {};
-    const freeUsers = freeUsersPoints[index] || {};
-    const activeUsers = activeUsersPoints[index] || {};
+    const newUsers = newUsersPoints[index] || {};
+    const newFreeUsers = newFreeUsersPoints[index] || {};
+    const premiumStarts = premiumStartsPoints[index] || {};
+    const premiumEnds = premiumEndsPoints[index] || {};
 
     return {
-      label: getPointLabel(totalUsers, fallback, index),
-      totalUsers: getTrendValue(totalUsers, fallback.totalUsers),
-      premiumUsers: getTrendValue(premiumUsers, fallback.premiumUsers),
-      freeUsers: getTrendValue(freeUsers, fallback.freeUsers),
-      activeUsers: getTrendValue(activeUsers, fallback.activeUsers),
+      label: getPointLabel(newUsers, fallback, index),
+      newUsers: getTrendValue(newUsers, fallback.newUsers),
+      newFreeUsers: getTrendValue(newFreeUsers, fallback.newFreeUsers),
+      premiumStarts: getTrendValue(premiumStarts, fallback.premiumStarts),
+      premiumEnds: getTrendValue(premiumEnds, fallback.premiumEnds),
     };
   });
 }
@@ -310,10 +312,10 @@ function normalizeTrendPoints(overview, rangeKey, customRange) {
 function getChartTicks(data) {
   const maxValue = Math.max(
     ...data.flatMap((point) => [
-      Number(point.totalUsers || 0),
-      Number(point.premiumUsers || 0),
-      Number(point.freeUsers || 0),
-      Number(point.activeUsers || 0),
+      Number(point.newUsers || 0),
+      Number(point.newFreeUsers || 0),
+      Number(point.premiumStarts || 0),
+      Number(point.premiumEnds || 0),
     ]),
     0
   );
@@ -406,17 +408,17 @@ function AdminUsersTooltip({ active, payload }) {
   return (
     <ChartTooltip>
       <ChartTooltipLabel>{point?.label || 'Trend'}</ChartTooltipLabel>
-      <ChartTooltipRow color={ADMIN_CHART_COLORS.totalUsers} label="Total" value={formatNumber(point?.totalUsers)} />
-      <ChartTooltipRow color={ADMIN_CHART_COLORS.premiumUsers} label="Premium" value={formatNumber(point?.premiumUsers)} />
-      <ChartTooltipRow color={ADMIN_CHART_COLORS.freeUsers} label="Free" value={formatNumber(point?.freeUsers)} />
-      <ChartTooltipRow color={ADMIN_CHART_COLORS.activeUsers} label="Active" value={formatNumber(point?.activeUsers)} />
+      <ChartTooltipRow color={ADMIN_CHART_COLORS.newUsers} label="New Users" value={formatNumber(point?.newUsers)} />
+      <ChartTooltipRow color={ADMIN_CHART_COLORS.newFreeUsers} label="New Free" value={formatNumber(point?.newFreeUsers)} />
+      <ChartTooltipRow color={ADMIN_CHART_COLORS.premiumStarts} label="Premium Starts" value={formatNumber(point?.premiumStarts)} />
+      <ChartTooltipRow color={ADMIN_CHART_COLORS.premiumEnds} label="Premium Ends" value={formatNumber(point?.premiumEnds)} />
     </ChartTooltip>
   );
 }
 
 function ChartLegend() {
   return (
-    <div className={styles.chartLegend} aria-label="User trends legend">
+    <div className={styles.chartLegend} aria-label="Daily user movement legend">
       {USER_TREND_SERIES.map((item) => (
         <span key={item.key} className={styles.legendItem}>
           <span className={styles.legendDot} style={{ '--admin-chart-series-color': item.color }} />
@@ -442,7 +444,7 @@ function JobRunsTable({ jobs = [], onDownload }) {
       <div className={styles.jobLogHeader}>
         <div>
           <h2 id="admin-auto-backfill-job-log-title" className={styles.subsectionTitle}>Job Logs</h2>
-          <p className={styles.jobLogHelper}>Last 48 runs. Scroll inside the table for older rows.</p>
+          <p className={styles.jobLogHelper}>Last 48 runs. Times use your browser timezone.</p>
         </div>
         <Button type="button" variant="secondary" size="compact" onClick={onDownload}>
           <Download size={14} strokeWidth={2.2} aria-hidden="true" />
@@ -453,7 +455,7 @@ function JobRunsTable({ jobs = [], onDownload }) {
         <table className={styles.jobLogTable}>
           <thead>
             <tr>
-              <th scope="col">When</th>
+              <th scope="col">When (Local)</th>
               <th scope="col">Mode</th>
               <th scope="col">Status</th>
               <th scope="col">Due</th>
@@ -927,25 +929,31 @@ export default function AdminScreen() {
     { key: 'total-users', icon: Users, label: 'Total Users', value: formatNumber(summary.totalUsers) },
     { key: 'total-premium', icon: Crown, label: 'Total Premium', value: formatNumber(summary.premiumUsers) },
     { key: 'total-free', icon: UserRound, label: 'Total Free', value: formatNumber(summary.freeUsers) },
+    { key: 'active-users', icon: Activity, label: 'Active Users (7d)', value: formatNumber(summary.activeUsers) },
+  ];
+
+  const growthKpiItems = [
     { key: 'conversion-rate', icon: Percent, label: 'Conversion Rate', value: formatPercent(summary.conversionRate) },
+    { key: 'new-users', icon: TrendingUp, label: 'New Users (7d)', value: formatNumber(summary.newUsers7d) },
+    { key: 'activation-rate', icon: ShieldCheck, label: 'Activation Rate', value: formatPercent(summary.activationRate) },
+    { key: 'active-rate', icon: Activity, label: 'Active Rate (7d)', value: formatPercent(summary.activeRate) },
   ];
 
   const chartFooterItems = [
     {
-      key: 'avg-time-spent',
-      label: 'Avg Time Spent',
-      value: formatMinuteValue(summary.averageSessionMinutes ?? summary.averageTimeSpentMinutes),
-      unit: 'm',
+      key: 'range-new-users',
+      label: 'New Users',
+      value: formatNumber(summary.rangeNewUsers),
     },
     {
-      key: 'avg-active-users',
-      label: 'Avg Active Users',
-      value: formatNumber(summary.averageActiveUsers),
+      key: 'range-premium-starts',
+      label: 'Premium Starts',
+      value: formatNumber(summary.rangePremiumStarts),
     },
     {
-      key: 'avg-conversion-rate',
-      label: 'Avg Conversion Rate',
-      value: formatPercent(summary.averageConversionRate ?? summary.conversionRate),
+      key: 'range-premium-ends',
+      label: 'Premium Ends',
+      value: formatNumber(summary.rangePremiumEnds),
     },
   ];
 
@@ -998,10 +1006,20 @@ export default function AdminScreen() {
           </div>
         </section>
 
-        <section className={styles.overviewSubsection} aria-labelledby="admin-user-metrics-title">
-          <h2 id="admin-user-metrics-title" className={styles.subsectionTitle}>User Metrics</h2>
+        <section className={styles.overviewSubsection} aria-labelledby="admin-user-kpis-title">
+          <h2 id="admin-user-kpis-title" className={styles.subsectionTitle}>User KPIs</h2>
           <div className={styles.miniCardGrid}>
             {userMetricItems.map((item) => (
+              <MiniStatCard key={item.key} icon={item.icon} label={item.label} value={item.value} />
+            ))}
+          </div>
+        </section>
+
+        <section className={styles.overviewSubsection} aria-labelledby="admin-growth-kpis-title">
+          <h2 id="admin-growth-kpis-title" className={styles.subsectionTitle}>Growth KPIs</h2>
+          <p className={styles.subsectionHelper}>Growth rates use Firestore user profiles and recent daily-log activity.</p>
+          <div className={styles.miniCardGrid}>
+            {growthKpiItems.map((item) => (
               <MiniStatCard key={item.key} icon={item.icon} label={item.label} value={item.value} />
             ))}
           </div>
@@ -1019,19 +1037,19 @@ export default function AdminScreen() {
         anchorRect={customRangeAnchorRect}
         onApply={handleApplyCustomRange}
         onClose={() => setCustomRangeOpen(false)}
-        ariaLabel="Choose custom user trend range"
+        ariaLabel="Choose custom daily user movement range"
         startDateId="admin-trends-custom-start-date"
         endDateId="admin-trends-custom-end-date"
       />
 
       <ChartCardFrame
-        title="Users Trends"
-        description={chartRangeLabel}
+        title="Daily User Movement"
+        description={`${chartRangeLabel} · new users, free signups, premium starts and premium ends`}
         footerItems={chartFooterItems}
         className={styles.chartCard}
         actions={(
           <div className={styles.chartActions}>
-            <RefreshIconButton refreshing={chartRefreshing} onClick={handleChartRefresh} title="Refresh user trends" />
+            <RefreshIconButton refreshing={chartRefreshing} onClick={handleChartRefresh} title="Refresh daily user movement" />
             <IconButton
               icon={CalendarDays}
               onClick={handleCustomRangeClick}

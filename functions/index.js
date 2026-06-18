@@ -635,30 +635,22 @@ async function writeAdminJobRun(adminContext, details = {}) {
 }
 
 async function pruneAdminJobRuns() {
-  let deleted = 0;
+  const snapshot = await adminJobRunsCollectionRef()
+    .orderBy('createdAt', 'desc')
+    .limit(ADMIN_JOB_RUN_RETENTION_PRUNE_SCAN_LIMIT)
+    .get();
 
-  for (let pass = 0; pass < 5; pass += 1) {
-    const snapshot = await adminJobRunsCollectionRef()
-      .orderBy('createdAt', 'desc')
-      .limit(ADMIN_JOB_RUN_RETENTION_PRUNE_SCAN_LIMIT)
-      .get();
-    const staleDocs = snapshot.docs.slice(ADMIN_JOB_RUN_RETENTION_LIMIT);
+  const staleDocs = snapshot.docs.slice(ADMIN_JOB_RUN_RETENTION_LIMIT);
 
-    if (!staleDocs.length) {
-      break;
-    }
-
-    const batch = db.batch();
-    staleDocs.forEach((doc) => batch.delete(doc.ref));
-    await batch.commit();
-    deleted += staleDocs.length;
-
-    if (snapshot.size < ADMIN_JOB_RUN_RETENTION_PRUNE_SCAN_LIMIT) {
-      break;
-    }
+  if (!staleDocs.length) {
+    return { deleted: 0 };
   }
 
-  return { deleted };
+  const batch = db.batch();
+  staleDocs.forEach((doc) => batch.delete(doc.ref));
+  await batch.commit();
+
+  return { deleted: staleDocs.length };
 }
 
 function getPaddleBillingHealthState() {
@@ -679,8 +671,10 @@ function getFirebaseProjectId() {
 
 
 const ADMIN_METRICS_CACHE_TTL_MS = 5 * 60 * 1000;
-const ADMIN_METRICS_MAX_AUTH_USERS = 10000;
 const ADMIN_METRICS_MAX_TREND_DAYS = 90;
+const ADMIN_METRICS_SNAPSHOT_SCHEMA_VERSION = 3;
+const ADMIN_ACTIVE_USER_WINDOW_DAYS = 7;
+
 
 function adminDashboardSnapshotRef() {
   return db.doc('adminDashboardSnapshots/current');
@@ -772,6 +766,7 @@ function timestampToMillis(value) {
 
 function isSnapshotFresh(snapshot, nowMs = Date.now()) {
   if (!snapshot.exists) return false;
+  if (Number(snapshot.get('schemaVersion') || 0) !== ADMIN_METRICS_SNAPSHOT_SCHEMA_VERSION) return false;
   const updatedAtMs = timestampToMillis(snapshot.get('updatedAt'));
   return updatedAtMs > 0 && nowMs - updatedAtMs < ADMIN_METRICS_CACHE_TTL_MS;
 }
@@ -787,19 +782,6 @@ function isPremiumEntitlementData(data = {}) {
   return hasPremiumPlan && hasActiveStatus && hasExpectedProvider;
 }
 
-async function listAdminAuthUsersForMetrics() {
-  const users = [];
-  let pageToken = undefined;
-
-  do {
-    const page = await admin.auth().listUsers(1000, pageToken);
-    users.push(...(page.users || []));
-    pageToken = page.pageToken;
-  } while (pageToken && users.length < ADMIN_METRICS_MAX_AUTH_USERS);
-
-  return users.slice(0, ADMIN_METRICS_MAX_AUTH_USERS);
-}
-
 async function listPremiumUserIdsForMetrics() {
   const premiumUserIds = new Set();
   const snapshot = await db.collectionGroup('entitlements').get();
@@ -813,9 +795,7 @@ async function listPremiumUserIdsForMetrics() {
       return;
     }
 
-    const pathParts = entitlementDoc.ref.path.split('/');
-    const usersIndex = pathParts.indexOf('users');
-    const uid = usersIndex >= 0 ? pathParts[usersIndex + 1] : '';
+    const uid = getUidFromNestedUserPath(entitlementDoc.ref);
 
     if (uid) {
       premiumUserIds.add(uid);
@@ -825,22 +805,94 @@ async function listPremiumUserIdsForMetrics() {
   return premiumUserIds;
 }
 
-function buildAdminMetricsSummary({ totalUsers = 0, premiumUsers = 0, activeUsers = 0 } = {}) {
+function getRecentWindowStartMs(days = ADMIN_ACTIVE_USER_WINDOW_DAYS) {
+  return Date.now() - Math.max(1, Number(days || ADMIN_ACTIVE_USER_WINDOW_DAYS)) * 24 * 60 * 60 * 1000;
+}
+
+function getUidFromNestedUserPath(ref) {
+  const pathParts = String(ref?.path || '').split('/');
+  const usersIndex = pathParts.indexOf('users');
+  return usersIndex >= 0 ? String(pathParts[usersIndex + 1] || '') : '';
+}
+
+async function getAdminUserProfileMetrics() {
+  const userIds = new Set();
+  const onboardedUserIds = new Set();
+  const newUserIds = new Set();
+  const recentStartMs = getRecentWindowStartMs(ADMIN_ACTIVE_USER_WINDOW_DAYS);
+  const snapshot = await db.collection('users').get();
+
+  snapshot.docs.forEach((userDoc) => {
+    const uid = String(userDoc.id || '').trim();
+    if (!uid) return;
+
+    userIds.add(uid);
+
+    if (userDoc.get('onboardingCompleted') === true) {
+      onboardedUserIds.add(uid);
+    }
+
+    if (timestampToMillis(userDoc.get('createdAt')) >= recentStartMs) {
+      newUserIds.add(uid);
+    }
+  });
+
+  return {
+    userIds,
+    totalUsers: userIds.size,
+    onboardedUsers: onboardedUserIds.size,
+    newUsers7d: newUserIds.size,
+  };
+}
+
+async function listActiveUserIdsForMetrics() {
+  const activeUserIds = new Set();
+  const recentStartAt = admin.firestore.Timestamp.fromMillis(
+    getRecentWindowStartMs(ADMIN_ACTIVE_USER_WINDOW_DAYS)
+  );
+  const snapshot = await db.collectionGroup('daily_logs')
+    .where('updatedAt', '>=', recentStartAt)
+    .get();
+
+  snapshot.docs.forEach((dailyLogDoc) => {
+    const uid = getUidFromNestedUserPath(dailyLogDoc.ref);
+    if (uid) activeUserIds.add(uid);
+  });
+
+  return activeUserIds;
+}
+
+function buildAdminMetricsSummary({
+  totalUsers = 0,
+  premiumUsers = 0,
+  activeUsers = 0,
+  onboardedUsers = 0,
+  newUsers7d = 0,
+} = {}) {
   const safeTotalUsers = Math.max(0, Number(totalUsers || 0));
   const safePremiumUsers = Math.max(0, Math.min(Number(premiumUsers || 0), safeTotalUsers));
   const safeFreeUsers = Math.max(0, safeTotalUsers - safePremiumUsers);
-  const safeActiveUsers = Math.max(0, Number(activeUsers || 0));
+  const safeActiveUsers = Math.max(0, Math.min(Number(activeUsers || 0), safeTotalUsers));
+  const safeOnboardedUsers = Math.max(0, Math.min(Number(onboardedUsers || 0), safeTotalUsers));
+  const safeNewUsers7d = Math.max(0, Math.min(Number(newUsers7d || 0), safeTotalUsers));
+  const conversionRate = safeTotalUsers ? Number(((safePremiumUsers / safeTotalUsers) * 100).toFixed(1)) : 0;
+  const activationRate = safeTotalUsers ? Number(((safeOnboardedUsers / safeTotalUsers) * 100).toFixed(1)) : 0;
+  const activeRate = safeTotalUsers ? Number(((safeActiveUsers / safeTotalUsers) * 100).toFixed(1)) : 0;
 
   return {
     totalUsers: safeTotalUsers,
     premiumUsers: safePremiumUsers,
     freeUsers: safeFreeUsers,
     activeUsers: safeActiveUsers,
-    conversionRate: safeTotalUsers ? Number(((safePremiumUsers / safeTotalUsers) * 100).toFixed(1)) : 0,
+    onboardedUsers: safeOnboardedUsers,
+    newUsers7d: safeNewUsers7d,
+    conversionRate,
+    activationRate,
+    activeRate,
     averageSessionMinutes: 0,
     averageTimeSpentMinutes: 0,
     averageActiveUsers: safeActiveUsers,
-    averageConversionRate: safeTotalUsers ? Number(((safePremiumUsers / safeTotalUsers) * 100).toFixed(1)) : 0,
+    averageConversionRate: conversionRate,
   };
 }
 
@@ -849,20 +901,34 @@ function normalizeCachedAdminMetrics(data = {}) {
 }
 
 async function computeAndPersistAdminMetricsSnapshot() {
-  const [authUsers, premiumUserIds] = await Promise.all([
-    listAdminAuthUsersForMetrics(),
+  const [profileMetrics, premiumUserIds, activeUserIds] = await Promise.all([
+    getAdminUserProfileMetrics(),
     listPremiumUserIdsForMetrics(),
+    listActiveUserIdsForMetrics(),
   ]);
+  const premiumProfileCount = [...premiumUserIds].filter((uid) => profileMetrics.userIds.has(uid)).length;
+  const activeProfileCount = [...activeUserIds].filter((uid) => profileMetrics.userIds.has(uid)).length;
   const summary = buildAdminMetricsSummary({
-    totalUsers: authUsers.length,
-    premiumUsers: premiumUserIds.size,
-    activeUsers: 0,
+    totalUsers: profileMetrics.totalUsers,
+    premiumUsers: premiumProfileCount,
+    activeUsers: activeProfileCount,
+    onboardedUsers: profileMetrics.onboardedUsers,
+    newUsers7d: profileMetrics.newUsers7d,
   });
   const todayKey = formatDayKey(new Date());
   const payload = {
     summary,
+    sources: {
+      totalUsers: 'firestore_users',
+      premiumUsers: 'firestore_premium_entitlements',
+      activeUsers: 'daily_logs_updated_last_7_days',
+      newUsers7d: 'firestore_users_created_last_7_days',
+      activationRate: 'onboarding_completed_over_total_users',
+      conversionRate: 'premium_users_over_total_users',
+      dailyMovement: 'firestore_users_and_premium_entitlements_by_event_day',
+    },
     source: 'admin_overview_snapshot',
-    schemaVersion: 1,
+    schemaVersion: ADMIN_METRICS_SNAPSHOT_SCHEMA_VERSION,
     generatedAt: admin.firestore.FieldValue.serverTimestamp(),
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   };
@@ -873,6 +939,8 @@ async function computeAndPersistAdminMetricsSnapshot() {
       {
         dayKey: todayKey,
         summary,
+        sources: payload.sources,
+        schemaVersion: ADMIN_METRICS_SNAPSHOT_SCHEMA_VERSION,
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       },
       { merge: true }
@@ -893,18 +961,6 @@ async function getAdminMetricsSummary(options = {}) {
   return computeAndPersistAdminMetricsSnapshot();
 }
 
-function buildTrendPoint(dayKey, summary = {}) {
-  const normalized = buildAdminMetricsSummary(summary);
-  return {
-    label: dayKey,
-    dayKey,
-    totalUsers: normalized.totalUsers,
-    premiumUsers: normalized.premiumUsers,
-    freeUsers: normalized.freeUsers,
-    activeUsers: normalized.activeUsers,
-  };
-}
-
 function buildMetricSeries(points = [], key) {
   return points.map((point) => ({
     label: point.label,
@@ -913,29 +969,115 @@ function buildMetricSeries(points = [], key) {
   }));
 }
 
-async function getAdminMetricsTrends(range = {}, currentSummary = {}) {
+function createDaySetMap(dayKeys = []) {
+  return new Map(dayKeys.map((dayKey) => [dayKey, new Set()]));
+}
+
+function addUidToDaySet(dayMap, dayKey, uid) {
+  const normalizedDayKey = normalizeIsoDayKey(dayKey);
+  const normalizedUid = String(uid || '').trim();
+
+  if (!normalizedDayKey || !normalizedUid || !dayMap.has(normalizedDayKey)) {
+    return;
+  }
+
+  dayMap.get(normalizedDayKey).add(normalizedUid);
+}
+
+function getDayKeyFromTimestampValue(value) {
+  const millis = timestampToMillis(value);
+  return millis > 0 ? formatDayKey(new Date(millis)) : '';
+}
+
+function getPremiumStartDayKey(data = {}) {
+  return getDayKeyFromTimestampValue(
+    data.startedAt ||
+      data.subscriptionStartedAt ||
+      data.createdAt
+  );
+}
+
+function getPremiumEndDayKey(data = {}) {
+  const status = String(data.status || '').trim().toLowerCase();
+  const plan = String(data.plan || '').trim().toLowerCase();
+  const endedStatus = ['canceled', 'cancelled', 'inactive', 'expired', 'paused'].includes(status) ||
+    data.active === false ||
+    plan === 'free';
+
+  if (!endedStatus || isPremiumEntitlementData(data)) {
+    return '';
+  }
+
+  return getDayKeyFromTimestampValue(
+    data.endedAt ||
+      data.canceledAt ||
+      data.cancelledAt ||
+      data.expiredAt ||
+      data.expiresAt ||
+      data.currentPeriodEnd ||
+      data.updatedAt
+  );
+}
+
+async function buildAdminDailyMovementPoints(dayKeys = []) {
+  const normalizedDayKeys = Array.isArray(dayKeys) && dayKeys.length
+    ? dayKeys.slice(0, ADMIN_METRICS_MAX_TREND_DAYS)
+    : resolveAdminMetricRange({}).dayKeys;
+  const newUsersByDay = createDaySetMap(normalizedDayKeys);
+  const premiumStartsByDay = createDaySetMap(normalizedDayKeys);
+  const premiumEndsByDay = createDaySetMap(normalizedDayKeys);
+
+  const [usersSnapshot, entitlementsSnapshot] = await Promise.all([
+    db.collection('users').get(),
+    db.collectionGroup('entitlements').get(),
+  ]);
+
+  usersSnapshot.docs.forEach((userDoc) => {
+    const uid = String(userDoc.id || '').trim();
+    const createdDayKey = getDayKeyFromTimestampValue(userDoc.get('createdAt'));
+    addUidToDaySet(newUsersByDay, createdDayKey, uid);
+  });
+
+  entitlementsSnapshot.docs.forEach((entitlementDoc) => {
+    if (entitlementDoc.id !== 'premium') {
+      return;
+    }
+
+    const uid = getUidFromNestedUserPath(entitlementDoc.ref);
+    const data = entitlementDoc.data() || {};
+    addUidToDaySet(premiumStartsByDay, getPremiumStartDayKey(data), uid);
+    addUidToDaySet(premiumEndsByDay, getPremiumEndDayKey(data), uid);
+  });
+
+  return normalizedDayKeys.map((dayKey) => {
+    const newUserIds = newUsersByDay.get(dayKey) || new Set();
+    const premiumStartIds = premiumStartsByDay.get(dayKey) || new Set();
+    const premiumEndIds = premiumEndsByDay.get(dayKey) || new Set();
+    const newFreeUsers = [...newUserIds].filter((uid) => !premiumStartIds.has(uid)).length;
+
+    return {
+      label: dayKey,
+      dayKey,
+      newUsers: newUserIds.size,
+      newFreeUsers,
+      premiumStarts: premiumStartIds.size,
+      premiumEnds: premiumEndIds.size,
+    };
+  });
+}
+
+async function getAdminMetricsTrends(range = {}) {
   const dayKeys = Array.isArray(range.dayKeys) && range.dayKeys.length
     ? range.dayKeys.slice(0, ADMIN_METRICS_MAX_TREND_DAYS)
     : resolveAdminMetricRange({}).dayKeys;
   const startDayKey = dayKeys[0];
   const endDayKey = dayKeys[dayKeys.length - 1];
-  const snapshot = await adminMetricsDailyCollectionRef()
-    .where(admin.firestore.FieldPath.documentId(), '>=', startDayKey)
-    .where(admin.firestore.FieldPath.documentId(), '<=', endDayKey)
-    .get();
-  const docsByDay = new Map(snapshot.docs.map((doc) => [doc.id, doc.data() || {}]));
-  const todayKey = formatDayKey(new Date());
-  const points = dayKeys.map((dayKey) => {
-    const data = docsByDay.get(dayKey) || {};
-    const summary = data.summary || (dayKey === todayKey ? currentSummary : {});
-    return buildTrendPoint(dayKey, summary);
-  });
-  const activePoints = points.filter((point) => point.totalUsers || point.premiumUsers || point.freeUsers || point.activeUsers);
-  const denominator = activePoints.length || points.length || 1;
-  const averageActiveUsers = points.reduce((sum, point) => sum + Number(point.activeUsers || 0), 0) / denominator;
-  const averageConversionRate = points.reduce((sum, point) => {
-    return sum + (point.totalUsers ? (point.premiumUsers / point.totalUsers) * 100 : 0);
-  }, 0) / denominator;
+  const points = await buildAdminDailyMovementPoints(dayKeys);
+  const totalNewUsers = points.reduce((sum, point) => sum + Number(point.newUsers || 0), 0);
+  const totalNewFreeUsers = points.reduce((sum, point) => sum + Number(point.newFreeUsers || 0), 0);
+  const totalPremiumStarts = points.reduce((sum, point) => sum + Number(point.premiumStarts || 0), 0);
+  const totalPremiumEnds = points.reduce((sum, point) => sum + Number(point.premiumEnds || 0), 0);
+  const denominator = points.length || 1;
 
   return {
     range: {
@@ -947,21 +1089,24 @@ async function getAdminMetricsTrends(range = {}, currentSummary = {}) {
     summary: {
       averageSessionMinutes: 0,
       averageTimeSpentMinutes: 0,
-      averageActiveUsers: Number(averageActiveUsers.toFixed(1)),
-      averageConversionRate: Number(averageConversionRate.toFixed(1)),
+      rangeNewUsers: totalNewUsers,
+      rangeNewFreeUsers: totalNewFreeUsers,
+      rangePremiumStarts: totalPremiumStarts,
+      rangePremiumEnds: totalPremiumEnds,
+      averageDailyNewUsers: Number((totalNewUsers / denominator).toFixed(1)),
     },
     trends: {
-      totalUsers: {
-        [range.rangeKey || '7']: buildMetricSeries(points, 'totalUsers'),
+      newUsers: {
+        [range.rangeKey || '7']: buildMetricSeries(points, 'newUsers'),
       },
-      premiumUsers: {
-        [range.rangeKey || '7']: buildMetricSeries(points, 'premiumUsers'),
+      newFreeUsers: {
+        [range.rangeKey || '7']: buildMetricSeries(points, 'newFreeUsers'),
       },
-      freeUsers: {
-        [range.rangeKey || '7']: buildMetricSeries(points, 'freeUsers'),
+      premiumStarts: {
+        [range.rangeKey || '7']: buildMetricSeries(points, 'premiumStarts'),
       },
-      activeUsers: {
-        [range.rangeKey || '7']: buildMetricSeries(points, 'activeUsers'),
+      premiumEnds: {
+        [range.rangeKey || '7']: buildMetricSeries(points, 'premiumEnds'),
       },
     },
   };
@@ -1919,7 +2064,7 @@ async function buildAdminDashboardMetrics(body = {}) {
   const range = resolveAdminMetricRange(body);
   const summary = await getAdminMetricsSummary({ forceRefresh: Boolean(body?.forceRefresh) });
   const [trendPayload, autoBackfill] = await Promise.all([
-    getAdminMetricsTrends(range, summary),
+    getAdminMetricsTrends(range),
     buildAutoBackfillOverview(),
   ]);
 

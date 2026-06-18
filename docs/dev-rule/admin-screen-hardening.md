@@ -8,6 +8,36 @@ The admin screen is available at `/admin` as a protected authenticated route. It
 
 The screen is still one compact owner-operations page divided into dropdown sections. It is not a separate admin app and not a customer-facing product screen.
 
+
+## Current dashboard KPI model
+
+The Admin dashboard separates current-state counts, growth-health rates, and day-by-day movement so the sections do not repeat each other.
+
+### User KPIs
+
+- `Total Users`: Firestore `users/{uid}` profile documents.
+- `Total Premium`: active premium entitlement documents owned by Firestore user profiles.
+- `Total Free`: total users minus active premium users.
+- `Active Users (7d)`: users with recent daily-log activity in the last seven days.
+
+### Growth KPIs
+
+- `Conversion Rate`: total premium divided by total users.
+- `New Users (7d)`: Firestore user profiles created in the last seven days.
+- `Activation Rate`: onboarded users divided by total users.
+- `Active Rate (7d)`: active users divided by total users.
+
+### Daily User Movement
+
+The Admin chart is not a cumulative total chart. It shows daily movement for the selected range:
+
+- `New Users`: Firestore user profiles created on that day.
+- `New Free`: new users created on that day who did not start premium on the same day.
+- `Premium Starts`: premium entitlements that started on that day, whether from new or existing users.
+- `Premium Ends`: premium entitlements that ended, expired, or were cancelled on that day when the entitlement is no longer active.
+
+This keeps KPI cards responsible for current totals while the chart explains what changed each day.
+
 ## Authority model
 
 Admin authority is read from Firebase Auth custom claims, not from editable user profile fields.

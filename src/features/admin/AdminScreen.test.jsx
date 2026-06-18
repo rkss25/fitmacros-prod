@@ -45,38 +45,44 @@ const adminGetOverview = vi.fn(async () => ({
       summary: {
         totalUsers: 12,
         activeUsers: 5,
-        newUsers: 3,
+        newUsers7d: 3,
         freeUsers: 10,
         premiumUsers: 2,
         conversionRate: 16.7,
+        activationRate: 75,
+        activeRate: 41.7,
+        rangeNewUsers: 6,
+        rangeNewFreeUsers: 4,
+        rangePremiumStarts: 2,
+        rangePremiumEnds: 1,
       },
       trends: {
-        totalUsers: {
+        newUsers: {
           7: [
-            { label: 'Jun 11', value: 10 },
-            { label: 'Jun 12', value: 11 },
-            { label: 'Jun 13', value: 12 },
+            { label: 'Jun 11', value: 2 },
+            { label: 'Jun 12', value: 1 },
+            { label: 'Jun 13', value: 3 },
           ],
         },
-        premiumUsers: {
+        newFreeUsers: {
           7: [
             { label: 'Jun 11', value: 1 },
             { label: 'Jun 12', value: 1 },
             { label: 'Jun 13', value: 2 },
           ],
         },
-        freeUsers: {
+        premiumStarts: {
           7: [
-            { label: 'Jun 11', value: 9 },
-            { label: 'Jun 12', value: 10 },
-            { label: 'Jun 13', value: 10 },
+            { label: 'Jun 11', value: 1 },
+            { label: 'Jun 12', value: 0 },
+            { label: 'Jun 13', value: 1 },
           ],
         },
-        activeUsers: {
+        premiumEnds: {
           7: [
-            { label: 'Jun 11', value: 4 },
-            { label: 'Jun 12', value: 5 },
-            { label: 'Jun 13', value: 5 },
+            { label: 'Jun 11', value: 0 },
+            { label: 'Jun 12', value: 0 },
+            { label: 'Jun 13', value: 1 },
           ],
         },
       },
@@ -186,18 +192,27 @@ describe('AdminScreen', () => {
     render(React.createElement(AdminScreen));
 
     expect(screen.getByRole('main', { name: 'Admin' })).toBeInTheDocument();
-    expect(screen.getByText('Users Trends')).toBeInTheDocument();
+    expect(screen.getByText('Daily User Movement')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Auto-backfill Job' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'User KPIs' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Growth KPIs' })).toBeInTheDocument();
     expect(screen.getByText('Total Users')).toBeInTheDocument();
+    expect(screen.getByText('Active Users (7d)')).toBeInTheDocument();
+    expect(screen.getByText('New Users (7d)')).toBeInTheDocument();
+    expect(screen.getByText('Activation Rate')).toBeInTheDocument();
+    expect(screen.getByText('Active Rate (7d)')).toBeInTheDocument();
+    expect(screen.getAllByText('Premium Starts').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Premium Ends').length).toBeGreaterThan(0);
     expect(screen.getByText(/System Health/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Premium' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Choose custom range' })).toBeInTheDocument();
-    expect(screen.getByText('Avg Time Spent')).toBeInTheDocument();
+    expect(screen.getAllByText('New Users').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Actual' })).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getAllByText('Online').length).toBeGreaterThanOrEqual(4);
       expect(screen.getByRole('heading', { name: 'Job Logs' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Download CSV/i })).toBeInTheDocument();
+      expect(screen.getByText('When (Local)')).toBeInTheDocument();
       expect(screen.getAllByText('dry_run').length).toBeGreaterThan(0);
     });
   });
@@ -215,7 +230,7 @@ describe('AdminScreen', () => {
     });
     const callCount = adminGetOverview.mock.calls.length;
 
-    fireEvent.click(screen.getByRole('button', { name: 'Refresh user trends' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh daily user movement' }));
 
     await waitFor(() => {
       expect(adminGetOverview.mock.calls.length).toBeGreaterThan(callCount);

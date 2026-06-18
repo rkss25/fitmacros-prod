@@ -33,6 +33,15 @@
   font-weight: var(--font-weight-regular);
 }
 
+
+.subsectionHelper {
+  margin: -2px 0 0;
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-caption);
+  line-height: 1.35;
+  font-weight: var(--font-weight-regular);
+}
+
 .miniCardGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

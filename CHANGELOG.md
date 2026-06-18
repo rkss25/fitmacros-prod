@@ -1,3 +1,23 @@
+## ADMIN-18 — Daily User Movement chart hardening
+
+- Replaced the Admin cumulative `Users Trends` chart with `Daily User Movement` so the chart shows daily progress instead of repeating total KPI cards.
+- Daily User Movement now reports New Users, New Free, Premium Starts, and Premium Ends for the selected range.
+- Kept User KPIs as the current state view: Total Users, Total Premium, Total Free, and Active Users (7d).
+- Kept Growth KPIs as the current health view: Conversion Rate, New Users (7d), Activation Rate, and Active Rate (7d).
+- Updated Admin chart footer totals to summarize movement inside the selected range instead of showing unrelated average active/conversion values.
+- Premium Starts use premium entitlement start timestamps where available; Premium Ends use ended/cancelled/expired/current-period-end metadata only when the entitlement is no longer active.
+- No manual food logging, deletion, auto-log creation flow, Firestore rules, Firestore indexes, or checkout behavior was changed.
+
+## ADMIN-17 — User KPI and Growth KPI metric clarity
+
+- Renamed the Admin `User Metrics` subsection to `User KPIs` and kept it focused on Total Users, Total Premium, Total Free, and Active Users (7d).
+- Added a new `Growth KPIs` subsection for Conversion Rate, New Users (7d), Activation Rate, and Active Rate (7d).
+- Changed Admin total user metrics to use Firestore `users/{uid}` profile documents rather than Firebase Auth users so the product dashboard reflects app users.
+- Added Active Users (7d) from recent daily-log activity and Growth KPI rates from Firestore profile/onboarding/premium data.
+- Updated Job Logs to label the timestamp column as `When (Local)` and clarify that times use the browser timezone.
+- Preserved the existing Admin trend chart as daily snapshot values; Total/Premium/Free remain cumulative snapshots, while Active is a 7-day activity count snapshot.
+- No manual food logging, auto-log creation flow, billing entitlement writes, Firestore indexes, or Stripe/Paddle checkout behavior was changed.
+
 ## AUTOLOG-SERVER-03C — Manual logging compatibility hotfix
 
 - Fixed server-created auto-log entries, auto-log slots, and daily summaries to use the same `writeScope` schema metadata required by Firestore rules.
