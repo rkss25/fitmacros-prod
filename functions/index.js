@@ -672,7 +672,7 @@ function getFirebaseProjectId() {
 
 const ADMIN_METRICS_CACHE_TTL_MS = 5 * 60 * 1000;
 const ADMIN_METRICS_MAX_TREND_DAYS = 90;
-const ADMIN_METRICS_SNAPSHOT_SCHEMA_VERSION = 5;
+const ADMIN_METRICS_SNAPSHOT_SCHEMA_VERSION = 6;
 const ADMIN_ACTIVE_USER_WINDOW_DAYS = 7;
 
 
@@ -682,6 +682,36 @@ function adminDashboardSnapshotRef() {
 
 function adminMetricsDailyCollectionRef() {
   return db.collection('adminMetricsDaily');
+}
+
+function adminMetricsDailyRef(dayKey) {
+  return adminMetricsDailyCollectionRef().doc(String(dayKey || '').trim());
+}
+
+function buildEmptyDailyMovement(dayKey) {
+  return {
+    label: dayKey,
+    dayKey,
+    newUsers: 0,
+    newFreeUsers: 0,
+    premiumStarts: 0,
+    premiumEnds: 0,
+  };
+}
+
+function normalizeDailyMovementPoint(dayKey, data = {}) {
+  const movement = data?.movement && typeof data.movement === 'object'
+    ? data.movement
+    : data;
+
+  return {
+    label: dayKey,
+    dayKey,
+    newUsers: Math.max(0, Number(movement?.newUsers || 0)),
+    newFreeUsers: Math.max(0, Number(movement?.newFreeUsers || 0)),
+    premiumStarts: Math.max(0, Number(movement?.premiumStarts || 0)),
+    premiumEnds: Math.max(0, Number(movement?.premiumEnds || 0)),
+  };
 }
 
 function padDatePart(value) {
@@ -889,13 +919,89 @@ function normalizeCachedAdminMetrics(data = {}) {
   return buildAdminMetricsSummary(data.summary || data.metrics?.summary || data);
 }
 
+function buildAdminMetricSources() {
+  return {
+    totalUsers: 'admin_metrics_aggregate_firestore_users',
+    premiumUsers: 'admin_metrics_aggregate_premium_entitlements',
+    activeUsers: 'firestore_users_last_active_at_count_last_7_days',
+    newUsers7d: 'admin_metrics_daily_new_users_last_7_days',
+    activationRate: 'admin_metrics_aggregate_onboarding_completed_over_total_users',
+    conversionRate: 'admin_metrics_aggregate_premium_users_over_total_users',
+    dailyMovement: 'admin_metrics_daily_movement_aggregates',
+  };
+}
+
+function getAdminSnapshotSchema(data = {}) {
+  return Number(data?.schemaVersion || 0);
+}
+
+async function readActiveUsers7dCount() {
+  const recentStartAt = admin.firestore.Timestamp.fromMillis(
+    getRecentWindowStartMs(ADMIN_ACTIVE_USER_WINDOW_DAYS)
+  );
+  const query = db.collection('users').where('lastActiveAt', '>=', recentStartAt);
+
+  try {
+    if (typeof query.count === 'function') {
+      const aggregateSnap = await query.count().get();
+      return Math.max(0, Number(aggregateSnap.data()?.count || 0));
+    }
+  } catch (error) {
+    logger.warn('admin_active_user_count_aggregation_failed', {
+      message: error?.message || '',
+      code: error?.code || '',
+    });
+  }
+
+  const fallbackSnap = await query.select().get();
+  return fallbackSnap.size;
+}
+
+async function readDailyMovementPoints(dayKeys = []) {
+  const refs = dayKeys.map((dayKey) => adminMetricsDailyRef(dayKey));
+
+  if (!refs.length) {
+    return [];
+  }
+
+  const snapshots = await db.getAll(...refs);
+  return snapshots.map((snapshot, index) => {
+    const dayKey = dayKeys[index];
+    return snapshot.exists
+      ? normalizeDailyMovementPoint(dayKey, snapshot.data() || {})
+      : buildEmptyDailyMovement(dayKey);
+  });
+}
+
+async function readNewUsers7dFromDailyAggregates() {
+  const range = resolveAdminMetricRange({});
+  const points = await readDailyMovementPoints(range.dayKeys);
+  return points.reduce((sum, point) => sum + Number(point.newUsers || 0), 0);
+}
+
+function mergeDynamicAdminSummary(baseSummary = {}, dynamicSummary = {}) {
+  return buildAdminMetricsSummary({
+    ...baseSummary,
+    ...dynamicSummary,
+  });
+}
+
+async function refreshDynamicAdminSummary(baseSummary = {}) {
+  const [activeUsers, newUsers7d] = await Promise.all([
+    readActiveUsers7dCount(),
+    readNewUsers7dFromDailyAggregates(),
+  ]);
+
+  return mergeDynamicAdminSummary(baseSummary, { activeUsers, newUsers7d });
+}
+
 async function computeAndPersistAdminMetricsSnapshot() {
   const [profileMetrics, premiumUserIds] = await Promise.all([
     getAdminUserProfileMetrics(),
     listPremiumUserIdsForMetrics(),
   ]);
   const premiumProfileCount = [...premiumUserIds].filter((uid) => profileMetrics.userIds.has(uid)).length;
-  const summary = buildAdminMetricsSummary({
+  const baseSummary = buildAdminMetricsSummary({
     totalUsers: profileMetrics.totalUsers,
     premiumUsers: premiumProfileCount,
     activeUsers: profileMetrics.activeUsers,
@@ -903,49 +1009,54 @@ async function computeAndPersistAdminMetricsSnapshot() {
     newUsers7d: profileMetrics.newUsers7d,
   });
   const todayKey = formatDayKey(new Date());
+  const range = enumerateDayKeys(addDaysToDayKeyServer(todayKey, -ADMIN_METRICS_MAX_TREND_DAYS + 1), todayKey, ADMIN_METRICS_MAX_TREND_DAYS);
+  const movementPoints = await buildAdminDailyMovementPoints(range);
+  const sources = buildAdminMetricSources();
   const payload = {
-    summary,
-    sources: {
-      totalUsers: 'firestore_users',
-      premiumUsers: 'firestore_premium_entitlements',
-      activeUsers: 'firestore_users_last_active_at_last_7_days',
-      newUsers7d: 'firestore_users_created_last_7_days',
-      activationRate: 'onboarding_completed_over_total_users',
-      conversionRate: 'premium_users_over_total_users',
-      dailyMovement: 'firestore_users_and_premium_entitlements_by_event_day',
-    },
-    source: 'admin_overview_snapshot',
+    summary: baseSummary,
+    sources,
+    source: 'admin_metrics_aggregate_rebuild',
     schemaVersion: ADMIN_METRICS_SNAPSHOT_SCHEMA_VERSION,
     generatedAt: admin.firestore.FieldValue.serverTimestamp(),
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   };
+  const batch = db.batch();
+  batch.set(adminDashboardSnapshotRef(), payload, { merge: true });
 
-  await Promise.all([
-    adminDashboardSnapshotRef().set(payload, { merge: true }),
-    adminMetricsDailyCollectionRef().doc(todayKey).set(
+  movementPoints.forEach((point) => {
+    batch.set(
+      adminMetricsDailyRef(point.dayKey),
       {
-        dayKey: todayKey,
-        summary,
-        sources: payload.sources,
+        dayKey: point.dayKey,
+        movement: {
+          newUsers: point.newUsers,
+          newFreeUsers: point.newFreeUsers,
+          premiumStarts: point.premiumStarts,
+          premiumEnds: point.premiumEnds,
+        },
         schemaVersion: ADMIN_METRICS_SNAPSHOT_SCHEMA_VERSION,
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       },
       { merge: true }
-    ),
-  ]);
+    );
+  });
 
-  return summary;
+  await batch.commit();
+
+  return refreshDynamicAdminSummary(baseSummary);
 }
 
 async function getAdminMetricsSummary(options = {}) {
-  const forceRefresh = Boolean(options.forceRefresh);
+  const forceRebuild = Boolean(options.forceRebuild);
   const snapshot = await adminDashboardSnapshotRef().get();
+  const data = snapshot.exists ? snapshot.data() || {} : {};
+  const hasCurrentSchema = snapshot.exists && getAdminSnapshotSchema(data) === ADMIN_METRICS_SNAPSHOT_SCHEMA_VERSION;
 
-  if (!forceRefresh && isSnapshotFresh(snapshot)) {
-    return normalizeCachedAdminMetrics(snapshot.data() || {});
+  if (!hasCurrentSchema || forceRebuild) {
+    return computeAndPersistAdminMetricsSnapshot();
   }
 
-  return computeAndPersistAdminMetricsSnapshot();
+  return refreshDynamicAdminSummary(normalizeCachedAdminMetrics(data));
 }
 
 function buildMetricSeries(points = [], key) {
@@ -1053,13 +1164,7 @@ async function buildAdminDailyMovementPoints(dayKeys = []) {
   });
 }
 
-async function getAdminMetricsTrends(range = {}) {
-  const dayKeys = Array.isArray(range.dayKeys) && range.dayKeys.length
-    ? range.dayKeys.slice(0, ADMIN_METRICS_MAX_TREND_DAYS)
-    : resolveAdminMetricRange({}).dayKeys;
-  const startDayKey = dayKeys[0];
-  const endDayKey = dayKeys[dayKeys.length - 1];
-  const points = await buildAdminDailyMovementPoints(dayKeys);
+function buildAdminTrendPayloadFromPoints(points = [], range = {}) {
   const totalNewUsers = points.reduce((sum, point) => sum + Number(point.newUsers || 0), 0);
   const totalNewFreeUsers = points.reduce((sum, point) => sum + Number(point.newFreeUsers || 0), 0);
   const totalPremiumStarts = points.reduce((sum, point) => sum + Number(point.premiumStarts || 0), 0);
@@ -1069,9 +1174,9 @@ async function getAdminMetricsTrends(range = {}) {
   return {
     range: {
       rangeKey: range.rangeKey || '7',
-      startDate: startDayKey,
-      endDate: endDayKey,
-      dayCount: dayKeys.length,
+      startDate: range.startDate || points[0]?.dayKey || formatDayKey(new Date()),
+      endDate: range.endDate || points[points.length - 1]?.dayKey || formatDayKey(new Date()),
+      dayCount: points.length,
     },
     summary: {
       averageSessionMinutes: 0,
@@ -1101,6 +1206,20 @@ async function getAdminMetricsTrends(range = {}) {
     },
   };
 }
+
+async function getAdminMetricsTrends(range = {}) {
+  const dayKeys = Array.isArray(range.dayKeys) && range.dayKeys.length
+    ? range.dayKeys.slice(0, ADMIN_METRICS_MAX_TREND_DAYS)
+    : resolveAdminMetricRange({}).dayKeys;
+  const points = await readDailyMovementPoints(dayKeys);
+
+  return buildAdminTrendPayloadFromPoints(points, {
+    ...range,
+    startDate: dayKeys[0],
+    endDate: dayKeys[dayKeys.length - 1],
+  });
+}
+
 
 
 const AUTO_LOG_JOB_TYPE = 'auto_backfill';
@@ -2052,7 +2171,7 @@ async function buildAutoBackfillOverview() {
 
 async function buildAdminDashboardMetrics(body = {}) {
   const range = resolveAdminMetricRange(body);
-  const summary = await getAdminMetricsSummary({ forceRefresh: Boolean(body?.forceRefresh) });
+  const summary = await getAdminMetricsSummary();
   const [trendPayload, autoBackfill] = await Promise.all([
     getAdminMetricsTrends(range),
     buildAutoBackfillOverview(),
@@ -2916,6 +3035,178 @@ async function markWelcomeEmailFailed(uid, error) {
 
 
 
+
+function getBoolValue(data = {}, key) {
+  return Boolean(data && data[key] === true);
+}
+
+async function updateAdminCurrentAggregate(deltas = {}) {
+  const ref = adminDashboardSnapshotRef();
+
+  await db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(ref);
+    const current = snapshot.exists ? normalizeCachedAdminMetrics(snapshot.data() || {}) : buildAdminMetricsSummary({});
+    const nextSummary = buildAdminMetricsSummary({
+      ...current,
+      totalUsers: Number(current.totalUsers || 0) + Number(deltas.totalUsers || 0),
+      premiumUsers: Number(current.premiumUsers || 0) + Number(deltas.premiumUsers || 0),
+      onboardedUsers: Number(current.onboardedUsers || 0) + Number(deltas.onboardedUsers || 0),
+      activeUsers: Number(current.activeUsers || 0),
+      newUsers7d: Number(current.newUsers7d || 0),
+    });
+
+    transaction.set(ref, {
+      summary: nextSummary,
+      sources: buildAdminMetricSources(),
+      source: 'admin_metrics_aggregate_trigger',
+      schemaVersion: ADMIN_METRICS_SNAPSHOT_SCHEMA_VERSION,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    }, { merge: true });
+  });
+}
+
+async function incrementAdminDailyMovement(dayKey, deltas = {}) {
+  const safeDayKey = normalizeIsoDayKey(dayKey);
+  if (!safeDayKey) return;
+
+  const movementPatch = {};
+  ['newUsers', 'newFreeUsers', 'premiumStarts', 'premiumEnds'].forEach((key) => {
+    const value = Number(deltas[key] || 0);
+    if (value) {
+      movementPatch[key] = admin.firestore.FieldValue.increment(value);
+    }
+  });
+
+  if (!Object.keys(movementPatch).length) return;
+
+  await adminMetricsDailyRef(safeDayKey).set({
+    dayKey: safeDayKey,
+    movement: movementPatch,
+    schemaVersion: ADMIN_METRICS_SNAPSHOT_SCHEMA_VERSION,
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, { merge: true });
+}
+
+async function syncAdminMetricsForUserWrite(event) {
+  const uid = String(event.params.uid || '').trim();
+  if (!uid) return;
+
+  const beforeExists = Boolean(event.data?.before?.exists);
+  const afterExists = Boolean(event.data?.after?.exists);
+  const beforeData = beforeExists ? event.data.before.data() || {} : {};
+  const afterData = afterExists ? event.data.after.data() || {} : {};
+  const currentDelta = {
+    totalUsers: 0,
+    premiumUsers: 0,
+    onboardedUsers: 0,
+  };
+  const movementPromises = [];
+
+  if (!beforeExists && afterExists) {
+    currentDelta.totalUsers += 1;
+    if (getBoolValue(afterData, 'onboardingCompleted')) currentDelta.onboardedUsers += 1;
+
+    const createdDayKey = getDayKeyFromTimestampValue(afterData.createdAt) || formatDayKey(new Date());
+    movementPromises.push(incrementAdminDailyMovement(createdDayKey, {
+      newUsers: 1,
+      newFreeUsers: 1,
+    }));
+  } else if (beforeExists && !afterExists) {
+    currentDelta.totalUsers -= 1;
+    if (getBoolValue(beforeData, 'onboardingCompleted')) currentDelta.onboardedUsers -= 1;
+  } else if (beforeExists && afterExists) {
+    const beforeOnboarded = getBoolValue(beforeData, 'onboardingCompleted');
+    const afterOnboarded = getBoolValue(afterData, 'onboardingCompleted');
+
+    if (beforeOnboarded !== afterOnboarded) {
+      currentDelta.onboardedUsers += afterOnboarded ? 1 : -1;
+    }
+  }
+
+  const hasCurrentDelta = Object.values(currentDelta).some((value) => Number(value || 0) !== 0);
+  await Promise.all([
+    hasCurrentDelta ? updateAdminCurrentAggregate(currentDelta) : Promise.resolve(),
+    ...movementPromises,
+  ]);
+}
+
+async function syncAdminMetricsForPremiumEntitlementWrite(event) {
+  const uid = String(event.params.uid || '').trim();
+  if (!uid) return;
+
+  const beforeExists = Boolean(event.data?.before?.exists);
+  const afterExists = Boolean(event.data?.after?.exists);
+  const beforeData = beforeExists ? event.data.before.data() || {} : {};
+  const afterData = afterExists ? event.data.after.data() || {} : {};
+  const beforePremium = beforeExists && isPremiumEntitlementData(beforeData);
+  const afterPremium = afterExists && isPremiumEntitlementData(afterData);
+
+  if (beforePremium === afterPremium) return;
+
+  const premiumDelta = afterPremium ? 1 : -1;
+  const eventDayKey = afterPremium
+    ? (getPremiumStartDayKey(afterData) || formatDayKey(new Date()))
+    : (getPremiumEndDayKey(afterData) || formatDayKey(new Date()));
+  const movementDelta = afterPremium
+    ? { premiumStarts: 1 }
+    : { premiumEnds: 1 };
+
+  const userSnap = await db.doc(`users/${uid}`).get();
+  const userCreatedDayKey = userSnap.exists ? getDayKeyFromTimestampValue(userSnap.get('createdAt')) : '';
+
+  if (afterPremium && userCreatedDayKey && userCreatedDayKey === eventDayKey) {
+    movementDelta.newFreeUsers = -1;
+  }
+
+  await Promise.all([
+    updateAdminCurrentAggregate({ premiumUsers: premiumDelta }),
+    incrementAdminDailyMovement(eventDayKey, movementDelta),
+  ]);
+}
+
+async function refreshAdminMetricsAggregates() {
+  return computeAndPersistAdminMetricsSnapshot();
+}
+
+exports.syncAdminMetricsOnUserWrite = onDocumentWritten(
+  {
+    region: REGION,
+    document: 'users/{uid}',
+    memory: '256MiB',
+    timeoutSeconds: 120,
+  },
+  async (event) => {
+    try {
+      await syncAdminMetricsForUserWrite(event);
+    } catch (error) {
+      logger.error('admin_metrics_user_sync_failed', {
+        uid: String(event.params.uid || ''),
+        message: error?.message || '',
+        code: error?.code || '',
+      });
+    }
+  }
+);
+
+exports.syncAdminMetricsOnPremiumEntitlementWrite = onDocumentWritten(
+  {
+    region: REGION,
+    document: 'users/{uid}/entitlements/premium',
+    memory: '256MiB',
+    timeoutSeconds: 120,
+  },
+  async (event) => {
+    try {
+      await syncAdminMetricsForPremiumEntitlementWrite(event);
+    } catch (error) {
+      logger.error('admin_metrics_premium_entitlement_sync_failed', {
+        uid: String(event.params.uid || ''),
+        message: error?.message || '',
+        code: error?.code || '',
+      });
+    }
+  }
+);
 exports.syncAutoLogScheduleOnTemplateWrite = onDocumentWritten(
   {
     region: REGION,
@@ -3201,6 +3492,36 @@ exports.adminGetOverview = onRequest(
         },
         metrics,
         jobs: metrics?.jobs || {},
+      });
+    });
+  }
+);
+
+exports.adminRebuildMetricsAggregates = onRequest(
+  {
+    region: REGION,
+    memory: '512MiB',
+    timeoutSeconds: 540,
+  },
+  async (req, res) => {
+    await runAdminHttpHandler(req, res, 'admin.metrics.rebuild', async ({ adminContext }) => {
+      const summary = await refreshAdminMetricsAggregates();
+
+      await writeAdminAuditLog(adminContext, {
+        action: 'admin.metrics.rebuild',
+        targetType: 'system',
+        status: 'success',
+        summary: 'Admin metrics aggregates rebuilt.',
+        metadata: {
+          totalUsers: summary.totalUsers,
+          premiumUsers: summary.premiumUsers,
+          activeUsers: summary.activeUsers,
+        },
+      });
+
+      res.status(200).json({
+        ok: true,
+        summary,
       });
     });
   }

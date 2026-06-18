@@ -242,3 +242,43 @@ Daily User Movement footer layout:
 - 4 mini-cards in one row on larger viewports.
 - 2 mini-cards per row on smaller viewports.
 - Labels stay compact: Avg New, Avg Free, Avg PremStart, Avg PremEnd.
+
+## Admin metrics aggregate hardening — 18 Jun 2026
+
+Normal Admin overview refreshes should not scan the entire `users` collection or all premium entitlement documents.
+
+Current scalable model:
+
+- `adminDashboardSnapshots/current` stores current aggregate KPI totals.
+- `adminMetricsDaily/{dayKey}` stores daily movement aggregate values.
+- `syncAdminMetricsOnUserWrite` updates user totals, onboarding totals, and daily new-user movement.
+- `syncAdminMetricsOnPremiumEntitlementWrite` updates premium totals and daily premium start/end movement.
+- `adminRebuildMetricsAggregates` is an admin-only recovery function for manual rebuilds after migrations or data repair. Normal Admin refreshes do not run full collection scans.
+- `adminGetOverview` reads aggregate docs for normal dashboard refreshes. It only performs a full rebuild when aggregate schema is missing/stale after deployment.
+- Active Users (7d) uses `users/{uid}.lastActiveAt` with a Firestore count aggregation so the rolling 7-day window does not stay stale when old activity expires.
+
+Cost intent:
+
+- Normal Admin overview reads one current aggregate doc, the selected daily aggregate docs, job state docs, and a count aggregation for active users.
+- Full user/entitlement scans are reserved for aggregate rebuild/recovery only, not ordinary Admin refresh.
+
+### Admin screen operating-cost model
+
+Normal Admin overview refresh, after aggregates exist:
+
+- 1 read for `adminDashboardSnapshots/current`.
+- 7 reads for the default 7-day `adminMetricsDaily/{dayKey}` chart range, or up to 90 reads for the supported custom range.
+- 1 aggregation query for Active Users (7d), billed by matched index-entry batches rather than reading every user profile.
+- A small fixed number of job-state reads for Auto-backfill status.
+- Job Logs reads at most the latest 48 `adminJobRuns` docs when that section loads/refreshes.
+
+Write-side aggregate maintenance:
+
+- User profile creation/deletion updates the current aggregate and the relevant daily movement doc.
+- Premium entitlement start/end updates the current aggregate and the relevant daily movement doc.
+- App activity writes `users/{uid}.lastActiveAt` at most once per user per 24 hours from the client.
+
+Full scans:
+
+- `adminRebuildMetricsAggregates` is recovery-only. It reads all root user profiles and premium entitlement docs, then rewrites the current aggregate and recent daily aggregate docs.
+- Normal Admin refresh must not call the rebuild path except for first-run/schema-migration recovery when aggregate docs are missing or stale.

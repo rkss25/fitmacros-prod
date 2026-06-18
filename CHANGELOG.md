@@ -1,4 +1,13 @@
 
+## 2026-06-18 — Admin metrics aggregate hardening
+
+- Added trigger-maintained Admin metric aggregates for current user totals and daily movement.
+- Added Admin daily movement aggregate reads so normal chart refreshes no longer scan all users and premium entitlements.
+- Added an admin-only `adminRebuildMetricsAggregates` recovery function for manual aggregate rebuilds without adding a recurring full-scan job.
+- Kept Active Users (7d) on the user profile activity marker with a Firestore count aggregation for an accurate rolling 7-day window.
+- Documented the Admin screen operating-cost model so future refresh behavior stays aggregate-first.
+
+
 ## 2026-06-18 — Daily User Movement compact footer layout
 
 - Updated the Daily User Movement footer to show four mini-cards in one row on larger viewports and two per row on smaller viewports.
