@@ -5582,3 +5582,11 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 
 - Made Overview and Auto-backfill refresh helper text compact through a shared LogSectionCard meta class hook.
 - Moved the Daily User Movement refresh timestamp out of the centered chart description and into the upper-left chart header area at 11px.
+
+
+## 2026-06-18 — Admin rebuild action and compact timestamp closeout
+
+- Added a compact Overview header action for rebuilding Admin metrics aggregates using the existing admin rebuild function.
+- Moved Admin section refresh timestamps into reserved upper-right 10px header areas and removed the `Refreshed:` label prefix.
+- Kept Daily User Movement chart copy compact by returning the centered description to range-only text.
+- Corrected Admin Daily User Movement X-axis formatting to use compact month/day labels instead of full fitmacros date strings.

@@ -15,7 +15,7 @@ vi.mock('../../lib/firebase/client', () => ({
   },
 }));
 
-const { adminGetOverviewSummary, adminGetDailyUserMovement, adminGetAutoBackfillOverview, adminGetAuditLogs, adminApiInternals } = await import('./adminApi');
+const { adminGetOverviewSummary, adminGetDailyUserMovement, adminGetAutoBackfillOverview, adminGetAuditLogs, adminRebuildMetricsAggregates, adminApiInternals } = await import('./adminApi');
 
 describe('adminApi', () => {
   afterEach(() => {
@@ -58,6 +58,7 @@ describe('adminApi', () => {
 
     await adminGetDailyUserMovement({ range: '7' });
     await adminGetAutoBackfillOverview();
+    await adminRebuildMetricsAggregates();
 
     expect(global.fetch).toHaveBeenNthCalledWith(
       1,
@@ -67,6 +68,11 @@ describe('adminApi', () => {
     expect(global.fetch).toHaveBeenNthCalledWith(
       2,
       'https://us-central1-fitmacros-test.cloudfunctions.net/adminGetAutoBackfillOverview',
+      expect.objectContaining({ method: 'POST' })
+    );
+    expect(global.fetch).toHaveBeenNthCalledWith(
+      3,
+      'https://us-central1-fitmacros-test.cloudfunctions.net/adminRebuildMetricsAggregates',
       expect.objectContaining({ method: 'POST' })
     );
   });

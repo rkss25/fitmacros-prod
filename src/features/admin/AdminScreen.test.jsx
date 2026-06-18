@@ -134,6 +134,10 @@ const adminRunAutoBackfill = vi.fn(async () => ({
   ok: true,
   payload: { autoBackfill: { previewStatus: 'Ready for dry run', usersNeedingBackfill: 0, missingEntries: 0, createdEntries: 2 } },
 }));
+const adminRebuildMetricsAggregates = vi.fn(async () => ({
+  ok: true,
+  payload: { summary: { totalUsers: 12, premiumUsers: 2, activeUsers: 5 } },
+}));
 
 vi.mock('./adminApi', () => ({
   adminGetOverviewSummary: (...args) => adminGetOverviewSummary(...args),
@@ -142,6 +146,7 @@ vi.mock('./adminApi', () => ({
   adminGetJobRuns: (...args) => adminGetJobRuns(...args),
   adminPreviewAutoBackfill: (...args) => adminPreviewAutoBackfill(...args),
   adminRunAutoBackfill: (...args) => adminRunAutoBackfill(...args),
+  adminRebuildMetricsAggregates: (...args) => adminRebuildMetricsAggregates(...args),
 }));
 
 import { useAuthStore } from '../../stores/authStore';
@@ -245,7 +250,8 @@ describe('AdminScreen', () => {
       expect(screen.getByRole('heading', { name: 'Job Logs' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Download job logs CSV/i })).toBeInTheDocument();
       expect(screen.getByText('When (Local)')).toBeInTheDocument();
-      expect(screen.getAllByText(/Refreshed:/).length).toBeGreaterThanOrEqual(3);
+      expect(screen.getAllByText(/18-Jun-2026/).length).toBeGreaterThanOrEqual(3);
+      expect(screen.getByRole('button', { name: 'Rebuild metrics' })).toBeInTheDocument();
       expect(screen.getAllByText('dry_run').length).toBeGreaterThan(0);
     });
   });
@@ -267,6 +273,26 @@ describe('AdminScreen', () => {
 
     await waitFor(() => {
       expect(adminGetDailyUserMovement.mock.calls.length).toBeGreaterThan(callCount);
+    });
+  });
+
+  it('runs the admin metrics rebuild action from overview', async () => {
+    resetStores({
+      user: { uid: 'owner-1', email: 'owner@example.com' },
+      adminClaims: { admin: true, adminRole: 'owner', adminScopes: {} },
+      adminClaimsStatus: 'loaded',
+    });
+
+    render(React.createElement(AdminScreen));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Rebuild metrics' })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Rebuild metrics' }));
+
+    await waitFor(() => {
+      expect(adminRebuildMetricsAggregates).toHaveBeenCalledTimes(1);
     });
   });
 

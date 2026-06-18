@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
+  Blocks,
   BriefcaseBusiness,
   CalendarDays,
   Cloud,
@@ -45,6 +46,7 @@ import {
   adminGetDailyUserMovement,
   adminGetJobRuns,
   adminGetOverviewSummary,
+  adminRebuildMetricsAggregates,
   adminPreviewAutoBackfill,
   adminRunAutoBackfill,
 } from './adminApi';
@@ -187,9 +189,9 @@ const REFRESH_MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', '
 
 function formatRefreshTimestamp(value) {
   const rawValue = String(value || '').trim();
-  if (!rawValue) return 'Refreshed: —';
+  if (!rawValue) return '—';
   const date = new Date(rawValue);
-  if (Number.isNaN(date.getTime())) return 'Refreshed: —';
+  if (Number.isNaN(date.getTime())) return '—';
 
   const day = String(date.getDate()).padStart(2, '0');
   const month = REFRESH_MONTH_LABELS[date.getMonth()] || 'Jan';
@@ -199,7 +201,7 @@ function formatRefreshTimestamp(value) {
   const minutes = String(date.getMinutes()).padStart(2, '0');
   const suffix = hours >= 12 ? 'PM' : 'AM';
 
-  return `Refreshed: ${day}-${month}-${year} ${String(hour12).padStart(2, '0')}:${minutes} ${suffix}`;
+  return `${day}-${month}-${year} ${String(hour12).padStart(2, '0')}:${minutes} ${suffix}`;
 }
 
 function getSectionRefreshPatch(sectionKey) {
@@ -340,7 +342,8 @@ function buildAdminAxisTicks(data = []) {
 }
 
 function formatAdminAxisTick(value) {
-  return formatIsoDateForDisplay(value);
+  const parsedDate = parseDateInput(value);
+  return parsedDate ? formatShortDate(parsedDate) : String(value || '');
 }
 
 function getPointLabel(point, fallbackPoint, index) {
@@ -802,6 +805,7 @@ export default function AdminScreen() {
   const [customRangeOpen, setCustomRangeOpen] = useState(false);
   const [customRangeAnchorRect, setCustomRangeAnchorRect] = useState(null);
   const [overviewRefreshing, setOverviewRefreshing] = useState(false);
+  const [metricsRebuilding, setMetricsRebuilding] = useState(false);
   const [chartRefreshing, setChartRefreshing] = useState(false);
   const [jobsRefreshing, setJobsRefreshing] = useState(false);
   const [jobActionRunning, setJobActionRunning] = useState('');
@@ -951,6 +955,27 @@ export default function AdminScreen() {
       await refreshBackfillData();
     } finally {
       setJobActionRunning('');
+    }
+  }
+
+  async function handleRebuildMetrics() {
+    setMetricsRebuilding(true);
+    try {
+      const result = await adminRebuildMetricsAggregates();
+      if (!result.ok) {
+        updateAdminData((current) => ({
+          ...current,
+          error: result.error || 'Unable to rebuild admin metrics.',
+        }));
+        return;
+      }
+
+      await Promise.all([
+        refreshOverviewData(),
+        refreshChartData({ rangeKey: chartRange, customRange, forceRefresh: true }),
+      ]);
+    } finally {
+      setMetricsRebuilding(false);
     }
   }
 
@@ -1110,16 +1135,22 @@ export default function AdminScreen() {
         icon={appIcons.templates.overview}
         iconColor="var(--accent)"
         title="Overview"
-        metaText={overviewRefreshText}
-        metaClassName={styles.sectionRefreshMeta}
+        headerExtras={<span className={styles.sectionRefreshStamp}>{overviewRefreshText}</span>}
         expanded={overviewExpanded}
         onToggle={() => setOverviewExpanded((current) => !current)}
         headerActions={[{
+          key: 'rebuild-metrics',
+          icon: Blocks,
+          title: 'Rebuild metrics',
+          onClick: handleRebuildMetrics,
+          disabled: metricsRebuilding || overviewRefreshing,
+          className: metricsRebuilding ? styles.refreshButtonLoading : '',
+        }, {
           key: 'refresh-overview',
           icon: RefreshCcw,
           title: 'Refresh overview',
           onClick: handleOverviewRefresh,
-          disabled: overviewRefreshing,
+          disabled: overviewRefreshing || metricsRebuilding,
           className: overviewRefreshing ? styles.refreshButtonLoading : '',
         }]}
         className={styles.overviewSection}
@@ -1180,10 +1211,10 @@ export default function AdminScreen() {
         description={chartDescription}
         footerItems={chartFooterItems}
         footerClassName={styles.dailyMovementFooter}
-        leadingAction={<span className={styles.chartRefreshMeta}>{chartRefreshText}</span>}
         className={styles.chartCard}
         actions={(
           <div className={styles.chartActions}>
+            <span className={styles.chartRefreshStamp}>{chartRefreshText}</span>
             <RefreshIconButton refreshing={chartRefreshing} onClick={handleChartRefresh} title="Refresh daily user movement" />
             <IconButton
               icon={CalendarDays}
@@ -1226,8 +1257,7 @@ export default function AdminScreen() {
         icon={BriefcaseBusiness}
         iconColor="var(--accent)"
         title="Auto-backfill Job"
-        metaText={autoBackfillRefreshText}
-        metaClassName={styles.sectionRefreshMeta}
+        headerExtras={<span className={styles.sectionRefreshStamp}>{autoBackfillRefreshText}</span>}
         expanded={jobsExpanded}
         onToggle={() => setJobsExpanded((current) => !current)}
         headerActions={[{

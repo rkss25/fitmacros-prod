@@ -91,6 +91,7 @@
 .chartActions {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
   min-width: 0;
 }
@@ -363,21 +364,24 @@
 }
 
 
-.sectionRefreshMeta {
-  font-size: 11px;
-  line-height: 1.25;
-  font-weight: var(--font-weight-medium);
-  color: var(--text-muted-ui);
-}
-
-.chartRefreshMeta {
+.sectionRefreshStamp,
+.chartRefreshStamp {
   display: inline-flex;
   align-items: center;
-  max-width: 100%;
+  justify-content: flex-end;
+  min-width: 132px;
   color: var(--text-muted-ui);
-  font-size: 11px;
-  line-height: 1.25;
+  font-size: 10px;
+  line-height: 1.2;
   font-weight: var(--font-weight-medium);
+  text-align: right;
   white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .sectionRefreshStamp,
+  .chartRefreshStamp {
+    min-width: 108px;
+  }
 }
 

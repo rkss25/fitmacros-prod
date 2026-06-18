@@ -71,6 +71,10 @@ export function adminGetAutoBackfillOverview() {
   return postAdmin('adminGetAutoBackfillOverview');
 }
 
+export function adminRebuildMetricsAggregates() {
+  return postAdmin('adminRebuildMetricsAggregates');
+}
+
 export function adminGetAuditLogs(limit = 25) {
   return postAdmin('adminGetAuditLogs', { limit });
 }

@@ -253,7 +253,7 @@ Current scalable model:
 - `adminMetricsDaily/{dayKey}` stores daily movement aggregate values.
 - `syncAdminMetricsOnUserWrite` updates user totals, onboarding totals, and daily new-user movement.
 - `syncAdminMetricsOnPremiumEntitlementWrite` updates premium totals and daily premium start/end movement.
-- `adminRebuildMetricsAggregates` is an admin-only recovery function for manual rebuilds after migrations or data repair. Normal Admin refreshes do not run full collection scans.
+- `adminRebuildMetricsAggregates` is an admin-only recovery function for manual rebuilds after migrations or data repair. Normal Admin refreshes do not run full collection scans. The Admin Overview header may expose this as a compact Blocks icon action beside refresh.
 - `adminGetOverview` reads aggregate docs for normal dashboard refreshes. It only performs a full rebuild when aggregate schema is missing/stale after deployment.
 - Active Users (7d) uses `users/{uid}.lastActiveAt` with a Firestore count aggregation so the rolling 7-day window does not stay stale when old activity expires.
 
@@ -293,9 +293,9 @@ Admin refresh actions are section-scoped:
 
 Each section stores its own successful refresh timestamp:
 
-- Overview uses the `refreshedAt.overview` timestamp under the section title.
-- Daily User Movement uses the `refreshedAt.chart` timestamp in the chart header area.
-- Auto-backfill Job uses the `refreshedAt.autoBackfill` timestamp under the section title.
+- Overview uses the `refreshedAt.overview` timestamp in the upper-right header action area.
+- Daily User Movement uses the `refreshedAt.chart` timestamp in the upper-right chart action area.
+- Auto-backfill Job uses the `refreshedAt.autoBackfill` timestamp in the upper-right header action area.
 
 Timestamps represent when the browser successfully received that section's data and are formatted in the user's local timezone.
 
@@ -303,6 +303,7 @@ Timestamps represent when the browser successfully received that section's data 
 
 Refresh timestamps must stay compact and unobtrusive:
 
-- Overview and Auto-backfill use an 11px section meta helper beneath the title.
-- Daily User Movement uses an 11px helper in the chart header's upper-left leading area.
-- The chart description should remain the selected range label only, not a long combined helper sentence.
+- Refresh timestamps show only the local date/time, without a `Refreshed:` prefix.
+- Overview, Daily User Movement, and Auto-backfill use a reserved upper-right 10px timestamp area.
+- Daily User Movement keeps the selected range as the centered chart description only.
+- Daily User Movement X-axis labels must stay compact month/day labels aligned with Insights chart behavior, not full fitmacros date strings.
