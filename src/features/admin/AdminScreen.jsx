@@ -196,7 +196,14 @@ function formatRangeLabel(startDate, endDate) {
 }
 
 function formatShortDate(date) {
-  return formatIsoDateForDisplay(formatIsoDayKey(date));
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
+    return '';
+  }
+
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+  });
 }
 
 function parseDateInput(value) {
@@ -435,7 +442,7 @@ function JobRunsTable({ jobs = [], onDownload }) {
       <div className={styles.jobLogHeader}>
         <div>
           <h2 id="admin-auto-backfill-job-log-title" className={styles.subsectionTitle}>Job Logs</h2>
-          <p className={styles.jobLogHelper}>Latest runs only: mode, status, due count, checked schedules, missing, existing, created, deleted skips, and runtime.</p>
+          <p className={styles.jobLogHelper}>Last 48 runs. Scroll inside the table for older rows.</p>
         </div>
         <Button type="button" variant="secondary" size="compact" onClick={onDownload}>
           <Download size={14} strokeWidth={2.2} aria-hidden="true" />
@@ -455,6 +462,7 @@ function JobRunsTable({ jobs = [], onDownload }) {
               <th scope="col">Existing</th>
               <th scope="col">Created</th>
               <th scope="col">Deleted</th>
+              <th scope="col">Failures</th>
               <th scope="col">Runtime</th>
             </tr>
           </thead>
@@ -470,6 +478,7 @@ function JobRunsTable({ jobs = [], onDownload }) {
                 <td>{formatNumber(getJobRunMetric(job, 'existingEntries'))}</td>
                 <td>{formatNumber(getJobRunMetric(job, 'createdEntries'))}</td>
                 <td>{formatNumber(getJobRunMetric(job, 'skippedDeleted'))}</td>
+                <td>{formatNumber(getJobRunMetric(job, 'failures'))}</td>
                 <td>{formatNumber(getJobRunMetric(job, 'durationMs') / 1000, { maximumFractionDigits: 1 })}s</td>
               </tr>
             ))}
@@ -702,7 +711,7 @@ export default function AdminScreen() {
   const refreshBackfillData = useCallback(async () => {
     const [auditLogsResult, jobRunsResult] = await Promise.all([
       adminGetAuditLogs(12),
-      adminGetJobRuns(8),
+      adminGetJobRuns(48),
     ]);
 
     updateAdminData((current) => ({
@@ -845,7 +854,7 @@ export default function AdminScreen() {
 
   function handleDownloadJobRuns() {
     const rows = adminData.jobRuns || [];
-    const headers = ['createdAt', 'mode', 'status', 'dueSchedules', 'schedulesChecked', 'missingEntries', 'existingEntries', 'createdEntries', 'skippedDeleted', 'durationMs', 'summary'];
+    const headers = ['createdAt', 'mode', 'status', 'dueSchedules', 'schedulesChecked', 'missingEntries', 'existingEntries', 'createdEntries', 'skippedDeleted', 'failures', 'durationMs', 'summary'];
     const csvRows = [headers.join(',')];
 
     rows.forEach((job) => {
@@ -942,6 +951,7 @@ export default function AdminScreen() {
 
   const jobStats = [
     { key: 'backfill-preview', label: 'Backfill Preview', value: jobSummary.previewStatus || 'Ready for dry run' },
+    { key: 'running-lock', label: 'Running Job Lock', value: jobSummary.running ? 'Running' : 'Not running' },
     { key: 'due-schedules', label: 'Due Schedules', value: formatNumber(jobSummary.dueSchedules) },
     { key: 'schedules-checked', label: 'Schedules Checked', value: formatNumber(jobSummary.schedulesChecked) },
     { key: 'missing-entries', label: 'Missing Entries', value: formatNumber(jobSummary.missingEntries) },
@@ -949,7 +959,7 @@ export default function AdminScreen() {
     { key: 'created-entries', label: 'Created Entries', value: formatNumber(jobSummary.createdEntries) },
     { key: 'skipped-deleted', label: 'Skipped Deleted', value: formatNumber(jobSummary.skippedDeleted) },
     { key: 'remaining-due', label: 'Remaining Due', value: formatNumber(jobSummary.remainingDueSchedules ?? jobSummary.dueSchedules) },
-    { key: 'running-lock', label: 'Running Job Lock', value: jobSummary.running ? 'Running' : 'Not running' },
+    { key: 'failures', label: 'Failures', value: formatNumber(jobSummary.failures) },
   ];
 
   const jobControlsDisabled = jobsRefreshing || Boolean(jobActionRunning) || Boolean(jobSummary.running);
@@ -1044,9 +1054,6 @@ export default function AdminScreen() {
           domain={[0, chartMax]}
           tooltip={<AdminUsersTooltip />}
           height={184}
-          xAxisInterval={0}
-          xAxisMinTickGap={0}
-          xAxisTickMargin={6}
         >
           {USER_TREND_SERIES.map((item) => (
             <ChartSeriesLine

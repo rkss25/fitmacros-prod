@@ -1,3 +1,13 @@
+## AUTOLOG-SERVER-03C — Manual logging compatibility hotfix
+
+- Fixed server-created auto-log entries, auto-log slots, and daily summaries to use the same `writeScope` schema metadata required by Firestore rules.
+- Added legacy `clientMutationScope` compatibility in Firestore rules for existing server-created auto-log documents so manual logging and deleting can recover without a broad data repair scan.
+- Added server-side cleanup for the legacy `clientMutationScope` field whenever auto-log schedule processing touches existing auto-log slots or daily summaries.
+- Capped Admin job-run history to the latest 48 records by pruning older `adminJobRuns` documents after a new job run is saved.
+- Kept the Admin job-log table at the latest 48 runs with an internally scrollable height of roughly 10 visible rows.
+- Kept Admin Users Trends on compact Insights-style month/day labels and shared chart axis handling.
+- No client-side recurring auto-log entry writer was reintroduced; manual food logging remains client-side and immediate.
+
 ## AUTOLOG-SERVER-03 — Admin job logs and schedule eligibility sync
 
 - Added profile and premium-entitlement Firestore triggers so server auto-log schedule eligibility is refreshed when onboarding/timezone/profile state or premium entitlement state changes.

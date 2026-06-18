@@ -317,15 +317,16 @@
 }
 
 .jobLogTableWrap {
-  overflow-x: auto;
+  overflow: auto;
   min-width: 0;
   border: 1px solid color-mix(in srgb, var(--divider) 74%, transparent);
   border-radius: var(--radius-app-card-inner, 12px);
+  max-height: 356px;
 }
 
 .jobLogTable {
   width: 100%;
-  min-width: 760px;
+  min-width: 820px;
   border-collapse: collapse;
   color: var(--type-color-page-description);
   font-size: var(--type-size-caption);
@@ -341,6 +342,10 @@
 }
 
 .jobLogTable th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--main-background);
   color: var(--type-color-page-section-title);
   font-weight: var(--font-weight-regular);
 }

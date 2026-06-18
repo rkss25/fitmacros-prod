@@ -35,8 +35,10 @@ service cloud.firestore {
     function validSchemaMetadata(data, expectedScope) {
       return data.schemaVersion is int
         && data.schemaVersion == 1
-        && data.writeScope is string
-        && data.writeScope == expectedScope;
+        && (
+          (data.writeScope is string && data.writeScope == expectedScope)
+          || (data.clientMutationScope is string && data.clientMutationScope == expectedScope)
+        );
     }
 
     function validWidgetIdList(values) {
@@ -512,6 +514,7 @@ service cloud.firestore {
             'contextSnapshot',
             'schemaVersion',
             'writeScope',
+            'clientMutationScope',
             'createdAt',
             'updatedAt'
           ]
@@ -637,6 +640,7 @@ service cloud.firestore {
             'adjustmentMeta',
             'schemaVersion',
             'writeScope',
+            'clientMutationScope',
             'loggedAt',
             'createdAt',
             'updatedAt'
@@ -671,6 +675,7 @@ service cloud.firestore {
             'entryId',
             'schemaVersion',
             'writeScope',
+            'clientMutationScope',
             'createdAt',
             'updatedAt',
             'deletedAt'

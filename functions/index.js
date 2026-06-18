@@ -72,6 +72,9 @@ const db = admin.firestore();
 const REGION = process.env.PADDLE_FUNCTIONS_REGION || 'us-central1';
 const paddleApiKeySecret = defineSecret('PADDLE_API_KEY');
 const paddleWebhookSecretSecret = defineSecret('PADDLE_WEBHOOK_SECRET');
+const ADMIN_JOB_RUN_RETENTION_LIMIT = 48;
+const ADMIN_JOB_RUN_RETENTION_PRUNE_SCAN_LIMIT = 96;
+
 
 function readSecretValue(secretDefinition, fallbackEnvName) {
   try {
@@ -623,6 +626,39 @@ async function writeAdminJobRun(adminContext, details = {}) {
     createdAt: now,
     completedAt: now,
   });
+
+  await pruneAdminJobRuns().catch((error) => {
+    logger.warn('admin_job_runs_prune_failed', {
+      message: error?.message || '',
+    });
+  });
+}
+
+async function pruneAdminJobRuns() {
+  let deleted = 0;
+
+  for (let pass = 0; pass < 5; pass += 1) {
+    const snapshot = await adminJobRunsCollectionRef()
+      .orderBy('createdAt', 'desc')
+      .limit(ADMIN_JOB_RUN_RETENTION_PRUNE_SCAN_LIMIT)
+      .get();
+    const staleDocs = snapshot.docs.slice(ADMIN_JOB_RUN_RETENTION_LIMIT);
+
+    if (!staleDocs.length) {
+      break;
+    }
+
+    const batch = db.batch();
+    staleDocs.forEach((doc) => batch.delete(doc.ref));
+    await batch.commit();
+    deleted += staleDocs.length;
+
+    if (snapshot.size < ADMIN_JOB_RUN_RETENTION_PRUNE_SCAN_LIMIT) {
+      break;
+    }
+  }
+
+  return { deleted };
 }
 
 function getPaddleBillingHealthState() {
@@ -1124,7 +1160,7 @@ function buildAutoLogEntryForServer(template, dayKey, slotKey) {
     autoLoggedForDayKey: dayKey,
     loggedAt,
     templateSnapshot: buildTemplateSnapshotForServer(template),
-    clientMutationScope: 'daily_log_entry',
+    writeScope: 'daily_log_entry',
     schemaVersion: 1,
   };
 }
@@ -1560,7 +1596,8 @@ async function createAutoLogSlotForServer(uid, dayKey, template, slotKey) {
           dayId: dayKey,
           status: 'logged',
           entryId: entryRef.id,
-          clientMutationScope: 'auto_log_slot',
+          writeScope: 'auto_log_slot',
+          clientMutationScope: admin.firestore.FieldValue.delete(),
           schemaVersion: 1,
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
           createdAt: slotSnap.exists ? slotSnap.get('createdAt') || admin.firestore.FieldValue.serverTimestamp() : admin.firestore.FieldValue.serverTimestamp(),
@@ -1587,7 +1624,8 @@ async function createAutoLogSlotForServer(uid, dayKey, template, slotKey) {
         dayId: dayKey,
         status: 'logged',
         entryId: entryRef.id,
-        clientMutationScope: 'auto_log_slot',
+        writeScope: 'auto_log_slot',
+        clientMutationScope: admin.firestore.FieldValue.delete(),
         schemaVersion: 1,
         createdAt: slotSnap.exists ? slotSnap.get('createdAt') || now : now,
         updatedAt: now,
@@ -1600,7 +1638,8 @@ async function createAutoLogSlotForServer(uid, dayKey, template, slotKey) {
         dayId: dayKey,
         totals: nextTotals,
         entryCount: nextEntryCount,
-        clientMutationScope: 'daily_log_summary',
+        writeScope: 'daily_log_summary',
+        clientMutationScope: admin.firestore.FieldValue.delete(),
         schemaVersion: 1,
         createdAt: daySnap.exists ? daySnap.get('createdAt') || now : now,
         updatedAt: now,
@@ -1786,6 +1825,7 @@ async function runAutoBackfillJob({ mode = 'dry_run', source = 'admin_manual', a
       usersNeedingBackfill: 0,
       missingEntries: 0,
       createdEntries: 0,
+      failures: 0,
       summary: 'Auto-backfill is already running.',
       lock,
     };
@@ -1825,6 +1865,7 @@ async function runAutoBackfillJob({ mode = 'dry_run', source = 'admin_manual', a
       usersNeedingBackfill: 0,
       missingEntries: 0,
       createdEntries: 0,
+      failures: 1,
       summary: 'Auto-backfill failed.',
       error: String(error?.message || 'auto_backfill_failed').slice(0, 240),
     };
@@ -1858,6 +1899,7 @@ async function buildAutoBackfillOverview() {
     existingEntries: Number(preview.existingEntries || 0),
     skippedDeleted: Number(preview.skippedDeleted || 0),
     skippedUsers: Number(preview.skippedUsers || 0),
+    failures: Number(preview.failures || (preview.status === 'failed' ? 1 : 0) || 0),
     writeLimitReached: Boolean(preview.writeLimitReached),
     durationMs: Number(preview.durationMs || 0),
     dueSchedules,
@@ -1909,6 +1951,7 @@ function buildAutoBackfillJobRunSummary(result = {}) {
     createdEntries: Number(result.createdEntries || 0),
     skippedDeleted: Number(result.skippedDeleted || 0),
     skippedUsers: Number(result.skippedUsers || 0),
+    failures: Number(result.failures || (result.status === 'failed' ? 1 : 0) || 0),
     usersSeeded: Number(result.usersSeeded || 0),
     schedulesSeeded: Number(result.schedulesSeeded || 0),
     eligibleSchedulesSeeded: Number(result.eligibleSchedulesSeeded || 0),
