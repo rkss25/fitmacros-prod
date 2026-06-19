@@ -138,3 +138,9 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 
 - Restored the shared `Add` button inside `SearchFilterQuickAddHeader` beside the search field.
 - Added a component regression test so Quick Log and Meals/Templates cannot silently lose the shared Add button again.
+
+
+## Follow-up: Shared Add button edge correction
+
+- Updated the shared Quick Log / Meals Add button to use the shared rounded button edge token while staying height-aligned with the search field.
+- This keeps the compact header layout without making the Add button corners sharper than the shared app button treatment.

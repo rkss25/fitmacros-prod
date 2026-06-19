@@ -57,6 +57,7 @@
 .quickAddButton.quickAddButton {
   --button-height-compact: 46px;
   --button-padding-x-compact: 14px;
+  --button-radius-compact: var(--button-radius, var(--radius-md));
   min-width: fit-content;
   gap: 7px;
   font-size: var(--type-size-meta);
