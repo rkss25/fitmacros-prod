@@ -83,6 +83,10 @@ Additional cleanup aligned the Admin page with the same cost-efficient and futur
 
 ## 2026-06-19 follow-up: selected logs and date format
 
-- Server Job dropdown selection may fetch selected high-level logs only.
+- Server Job logs are lazy cached per job type in session state.
+- Initial Admin load fetches the default selected job logs once with the Server Jobs overview.
 - Dropdown selection must not refresh the full Server Jobs overview.
+- Dropdown selection should reuse cached logs immediately when that job's logs have already been fetched in the session.
+- The first selection of an uncached job may fetch that job's retained high-level logs once.
+- Manual refresh, Dry Run, and Run Job may refresh the selected job's cached logs after explicit user action.
 - Last Run and Logs timestamps use `DD-MMM-YYYY hh:mm AM/PM`, for example `01-Jun-2026 08:00 AM`.

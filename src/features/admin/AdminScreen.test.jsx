@@ -285,7 +285,7 @@ describe('AdminScreen', () => {
     });
   });
 
-  it('switches selected server jobs while fetching selected logs only', async () => {
+  it('lazy caches selected server job logs without refreshing repeatedly', async () => {
     resetStores({
       user: { uid: 'owner-1', email: 'owner@example.com' },
       adminClaims: { admin: true, adminRole: 'owner', adminScopes: {} },
@@ -297,16 +297,28 @@ describe('AdminScreen', () => {
     await waitFor(() => {
       expect(screen.getByLabelText('Jobs')).toBeInTheDocument();
     });
+
+    const jobSelect = screen.getByLabelText('Jobs');
     const overviewCalls = adminGetServerJobsOverview.mock.calls.length;
     const jobRunCalls = adminGetJobRuns.mock.calls.length;
 
-    fireEvent.change(screen.getByLabelText('Jobs'), { target: { value: 'premiumBillingReconciliation' } });
+    fireEvent.change(jobSelect, { target: { value: 'premiumBillingReconciliation' } });
 
     await waitFor(() => {
       expect(adminGetJobRuns).toHaveBeenCalledTimes(jobRunCalls + 1);
     });
     expect(adminGetServerJobsOverview).toHaveBeenCalledTimes(overviewCalls);
     expect(adminGetJobRuns.mock.calls.at(-1)?.[0]).toEqual({ type: 'premium_billing_reconciliation', limit: 10 });
+
+    const callsAfterPremiumFetch = adminGetJobRuns.mock.calls.length;
+
+    fireEvent.change(jobSelect, { target: { value: 'autoBackfill' } });
+    expect(adminGetJobRuns).toHaveBeenCalledTimes(callsAfterPremiumFetch);
+    expect(adminGetServerJobsOverview).toHaveBeenCalledTimes(overviewCalls);
+
+    fireEvent.change(jobSelect, { target: { value: 'premiumBillingReconciliation' } });
+    expect(adminGetJobRuns).toHaveBeenCalledTimes(callsAfterPremiumFetch);
+    expect(adminGetServerJobsOverview).toHaveBeenCalledTimes(overviewCalls);
   });
 
 

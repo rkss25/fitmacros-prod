@@ -61,6 +61,8 @@ const EMPTY_ADMIN_DATA = {
   overview: null,
   auditLogs: [],
   jobRuns: [],
+  jobRunsByType: {},
+  jobRunsFetchedAtByType: {},
   refreshedAt: {
     overview: '',
     chart: '',
@@ -93,6 +95,86 @@ const SERVER_JOB_OPTIONS = [
   { key: 'templateAccessReconciliation', label: 'Template Access Reconciliation', type: 'template_access_reconciliation', logLimit: 10 },
 ];
 
+function getServerJobType(jobKeyOrType) {
+  const selectedOption = SERVER_JOB_OPTIONS.find((item) => item.key === jobKeyOrType || item.type === jobKeyOrType);
+  return selectedOption?.type || SERVER_JOB_OPTIONS[0].type;
+}
+
+function normalizeJobRunsByType(source = {}, legacyJobRuns = []) {
+  const normalized = {};
+
+  if (source && typeof source === 'object') {
+    Object.entries(source).forEach(([type, runs]) => {
+      if (Array.isArray(runs)) {
+        normalized[getServerJobType(type)] = runs;
+      }
+    });
+  }
+
+  if (Object.keys(normalized).length === 0 && Array.isArray(legacyJobRuns) && legacyJobRuns.length > 0) {
+    legacyJobRuns.forEach((job) => {
+      const type = getServerJobType(job?.type);
+      if (!Array.isArray(normalized[type])) {
+        normalized[type] = [];
+      }
+      normalized[type].push(job);
+    });
+  }
+
+  return normalized;
+}
+
+function normalizeJobRunsFetchedAtByType(source = {}, jobRunsByType = {}) {
+  const normalized = {};
+
+  if (source && typeof source === 'object') {
+    Object.entries(source).forEach(([type, value]) => {
+      const timestamp = String(value || '').trim();
+      if (timestamp) {
+        normalized[getServerJobType(type)] = timestamp;
+      }
+    });
+  }
+
+  Object.entries(jobRunsByType || {}).forEach(([type, runs]) => {
+    if (Array.isArray(runs) && !normalized[type]) {
+      normalized[type] = new Date(0).toISOString();
+    }
+  });
+
+  return normalized;
+}
+
+function getCachedJobRunsForType(adminData = {}, type = SERVER_JOB_OPTIONS[0].type) {
+  const runs = adminData.jobRunsByType?.[type];
+  if (Array.isArray(runs)) {
+    return runs;
+  }
+
+  return Array.isArray(adminData.jobRuns)
+    ? adminData.jobRuns.filter((job) => getServerJobType(job?.type) === type)
+    : [];
+}
+
+function hasFetchedJobRunsForType(adminData = {}, type = SERVER_JOB_OPTIONS[0].type) {
+  return Boolean(adminData.jobRunsFetchedAtByType?.[type]);
+}
+
+function mergeJobRunsCache(adminData = {}, type = SERVER_JOB_OPTIONS[0].type, jobs = [], fetchedAt = new Date().toISOString()) {
+  return {
+    ...adminData,
+    jobRuns: jobs,
+    jobRunsByType: {
+      ...(adminData.jobRunsByType || {}),
+      [type]: jobs,
+    },
+    jobRunsFetchedAtByType: {
+      ...(adminData.jobRunsFetchedAtByType || {}),
+      [type]: fetchedAt,
+    },
+  };
+}
+
 function canUseSessionStorage() {
   return typeof window !== 'undefined' && typeof window.sessionStorage !== 'undefined';
 }
@@ -108,10 +190,18 @@ function readStoredAdminData() {
       return EMPTY_ADMIN_DATA;
     }
 
+    const legacyJobRuns = Array.isArray(parsed.jobRuns) ? parsed.jobRuns : [];
+    const storedJobRunsByType = parsed.jobRunsByType && typeof parsed.jobRunsByType === 'object'
+      ? parsed.jobRunsByType
+      : {};
+    const jobRunsByType = normalizeJobRunsByType(storedJobRunsByType, legacyJobRuns);
+
     return {
       overview: parsed.overview || null,
       auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [],
-      jobRuns: Array.isArray(parsed.jobRuns) ? parsed.jobRuns : [],
+      jobRuns: legacyJobRuns,
+      jobRunsByType,
+      jobRunsFetchedAtByType: normalizeJobRunsFetchedAtByType(parsed.jobRunsFetchedAtByType, jobRunsByType),
       refreshedAt: {
         overview: String(parsed.refreshedAt?.overview || ''),
         chart: String(parsed.refreshedAt?.chart || ''),
@@ -898,17 +988,22 @@ export default function AdminScreen() {
     ]);
     const ok = backfillResult.ok && jobRunsResult.ok;
 
-    updateAdminData((current) => ({
-      ...current,
-      overview: backfillResult.ok
-        ? mergeAutoBackfillPayload(current.overview, backfillResult.payload)
-        : current.overview,
-      jobRuns: jobRunsResult.ok ? jobRunsResult.payload?.jobs || [] : current.jobRuns,
-      refreshedAt: ok
-        ? mergeRefreshState(current.refreshedAt, getSectionRefreshPatch('serverJobs').refreshedAt)
-        : mergeRefreshState(current.refreshedAt),
-      error: ok ? '' : backfillResult.error || jobRunsResult.error || 'Unable to load server jobs.',
-    }));
+    updateAdminData((current) => {
+      const next = {
+        ...current,
+        overview: backfillResult.ok
+          ? mergeAutoBackfillPayload(current.overview, backfillResult.payload)
+          : current.overview,
+        refreshedAt: ok
+          ? mergeRefreshState(current.refreshedAt, getSectionRefreshPatch('serverJobs').refreshedAt)
+          : mergeRefreshState(current.refreshedAt),
+        error: ok ? '' : backfillResult.error || jobRunsResult.error || 'Unable to load server jobs.',
+      };
+
+      return jobRunsResult.ok
+        ? mergeJobRunsCache(next, selectedOption.type, jobRunsResult.payload?.jobs || [])
+        : next;
+    });
 
     return Boolean(ok);
   }, [selectedServerJobKey, updateAdminData]);
@@ -917,14 +1012,17 @@ export default function AdminScreen() {
     const selectedOption = getSelectedServerJobOption(jobKey);
     const jobRunsResult = await adminGetJobRuns({ type: selectedOption.type, limit: selectedOption.logLimit });
 
-    updateAdminData((current) => ({
-      ...current,
-      jobRuns: jobRunsResult.ok ? jobRunsResult.payload?.jobs || [] : current.jobRuns,
-      refreshedAt: jobRunsResult.ok
-        ? mergeRefreshState(current.refreshedAt, getSectionRefreshPatch('serverJobs').refreshedAt)
-        : mergeRefreshState(current.refreshedAt),
-      error: jobRunsResult.ok ? '' : jobRunsResult.error || 'Unable to load job logs.',
-    }));
+    updateAdminData((current) => {
+      const next = {
+        ...current,
+        refreshedAt: mergeRefreshState(current.refreshedAt),
+        error: jobRunsResult.ok ? '' : jobRunsResult.error || 'Unable to load job logs.',
+      };
+
+      return jobRunsResult.ok
+        ? mergeJobRunsCache(next, selectedOption.type, jobRunsResult.payload?.jobs || [])
+        : next;
+    });
 
     return Boolean(jobRunsResult.ok);
   }, [selectedServerJobKey, updateAdminData]);
@@ -972,13 +1070,14 @@ export default function AdminScreen() {
 
   async function handleServerJobChange(event) {
     const nextJobKey = event.target.value;
+    const nextOption = getSelectedServerJobOption(nextJobKey);
     setSelectedServerJobKey(nextJobKey);
-    setJobsRefreshing(true);
-    try {
-      await refreshJobRunsData(nextJobKey);
-    } finally {
-      setJobsRefreshing(false);
+
+    if (hasFetchedJobRunsForType(adminData, nextOption.type)) {
+      return;
     }
+
+    await refreshJobRunsData(nextJobKey);
   }
 
   function mergeServerJobResult(result) {
@@ -1095,7 +1194,7 @@ export default function AdminScreen() {
 
   function handleDownloadJobRuns() {
     const selectedOption = getSelectedServerJobOption(selectedServerJobKey);
-    const rows = (adminData.jobRuns || []).filter((job) => !selectedOption.type || job.type === selectedOption.type);
+    const rows = getCachedJobRunsForType(adminData, selectedOption.type);
     const headers = ['createdAt', 'type', 'mode', 'status', 'due', 'checked', 'work', 'current', 'completed', 'released', 'failures', 'durationMs', 'summary'];
     const csvRows = [headers.join(',')];
 
@@ -1188,7 +1287,7 @@ export default function AdminScreen() {
       </>
     )
     : '—';
-  const selectedJobRuns = adminData.jobRuns.filter((job) => !selectedServerJobOption.type || job.type === selectedServerJobOption.type);
+  const selectedJobRuns = getCachedJobRunsForType(adminData, selectedServerJobOption.type);
 
   const userMetricItems = [
     { key: 'total-users', icon: Users, label: 'Total Users', value: formatNumber(summary.totalUsers) },

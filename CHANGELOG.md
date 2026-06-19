@@ -5652,3 +5652,14 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Admin Server Jobs UI/date formatting, selected logs fetch behavior, tests, and changelog only.
 - No Firestore rules, indexes, scheduled jobs, queue worker logic, billing rules, template lock rules, or unrelated screens were modified.
+
+## 2026-06-19 — Admin Server Jobs lazy cached logs
+
+- Changed Server Job log loading to lazy-cache retained logs per job type in session state.
+- Selecting a job now reuses cached logs immediately when available instead of refetching on every dropdown change.
+- The first selection of an uncached job fetches that job's retained logs once without refreshing the full Server Jobs overview.
+- Manual refresh, Dry Run, and Run Job still refresh the selected job's cached logs after explicit user action.
+
+### Scope
+- Admin Server Jobs frontend state/cache behavior, tests, docs, and changelog only.
+- No Firebase Functions, Firestore rules, Firestore indexes, scheduled jobs, queue worker logic, billing rules, or unrelated screens were modified.
