@@ -5628,38 +5628,12 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Added a guarded Admin metrics rebuild flow: Blocks prompt, X cancel, Check confirm, spinner during rebuild, and completion/error toasts.
 - Added short success/error toast feedback for Overview, Daily User Movement, and Auto-backfill refresh actions.
 
-## 2026-06-19 — Admin overview KPI and Server Jobs cost-efficiency cleanup
+## 2026-06-19 — Admin billing health secret warning cleanup
 
-- Reordered System Health cards to Database, Billing, API, and Server Jobs.
-- Removed Activation Rate from the visible Admin overview because it reflected onboarding completion rather than growth performance.
-- Updated Growth KPIs to show Conversion Rate, New Users (7d), Premium Starts (7d), and Premium Ends (7d).
-- Wrapped the selected Server Job description and schedule in a compact Description card.
-- Stopped Jobs selector changes from triggering backend refresh calls; job selection now changes local UI state only.
-- Reduced manual Server Job Dry Run / Run Job follow-up calls by reusing the returned job overview and refreshing selected logs only.
-- Replaced capped Server Jobs due-count reads with Firestore count aggregation for due and running queue counts.
-- Removed the capped Auto-log due count in Admin overview and switched it to count aggregation as well.
+- Stopped Admin overview health checks from reading the Paddle API secret just to determine whether billing price IDs are configured.
+- Kept Paddle API secret access limited to Paddle API functions that explicitly bind the secret.
+- Reduced backend log noise from Admin refreshes that previously warned about `PADDLE_API_KEY` secret access on Admin overview functions.
 
 ### Scope
-- Admin overview KPI labels/ordering, Admin Server Jobs UI/call behavior, Admin job overview count reads, tests, docs, and changelog only.
-- No scheduled job execution logic, queue worker behavior, Firestore rules, Paddle billing rules, template lock rules, account deletion logic, onboarding, food logging, public pages, or unrelated shared UI primitives were modified.
-
-## 2026-06-19 — Admin Server Jobs log selection and date format polish
-
-- Updated Admin date/time formatting for Server Job Last Run and Logs to use `DD-MMM-YYYY hh:mm AM/PM` format.
-- Changed Jobs selection to fetch only the selected job logs instead of requiring a full Server Jobs refresh or job execution.
-- Preserved the cost-efficient behavior by avoiding a full jobs overview refresh on dropdown selection.
-
-### Scope
-- Admin Server Jobs UI/date formatting, selected logs fetch behavior, tests, and changelog only.
-- No Firestore rules, indexes, scheduled jobs, queue worker logic, billing rules, template lock rules, or unrelated screens were modified.
-
-## 2026-06-19 — Admin Server Jobs lazy cached logs
-
-- Changed Server Job log loading to lazy-cache retained logs per job type in session state.
-- Selecting a job now reuses cached logs immediately when available instead of refetching on every dropdown change.
-- The first selection of an uncached job fetches that job's retained logs once without refreshing the full Server Jobs overview.
-- Manual refresh, Dry Run, and Run Job still refresh the selected job's cached logs after explicit user action.
-
-### Scope
-- Admin Server Jobs frontend state/cache behavior, tests, docs, and changelog only.
-- No Firebase Functions, Firestore rules, Firestore indexes, scheduled jobs, queue worker logic, billing rules, or unrelated screens were modified.
+- Firebase Functions Admin health metadata only.
+- No frontend behavior, Paddle checkout logic, webhook logic, Firestore rules, Firestore indexes, scheduled jobs, queue workers, or unrelated UI screens were modified.

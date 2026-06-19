@@ -1051,9 +1051,17 @@ function buildLatestJobOverviewFields({ running = false, latestRun = null, fallb
 }
 
 function getPaddleBillingHealthState() {
-  const config = readPaddleConfig();
-  const monthlyPriceId = config.paddleMonthlyPriceId || process.env.VITE_PADDLE_PREMIUM_MONTHLY_PRICE_ID || '';
-  const annualPriceId = config.paddleAnnualPriceId || process.env.VITE_PADDLE_PREMIUM_ANNUAL_PRICE_ID || '';
+  const monthlyPriceId = String(
+    process.env.PADDLE_PREMIUM_MONTHLY_PRICE_ID ||
+      process.env.VITE_PADDLE_PREMIUM_MONTHLY_PRICE_ID ||
+      ''
+  ).trim();
+  const annualPriceId = String(
+    process.env.PADDLE_PREMIUM_ANNUAL_PRICE_ID ||
+      process.env.VITE_PADDLE_PREMIUM_ANNUAL_PRICE_ID ||
+      ''
+  ).trim();
+
   return monthlyPriceId && annualPriceId ? 'enabled' : 'offline';
 }
 
