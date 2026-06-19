@@ -285,7 +285,7 @@ describe('AdminScreen', () => {
     });
   });
 
-  it('switches selected server jobs without auto-refreshing backend data', async () => {
+  it('switches selected server jobs while fetching selected logs only', async () => {
     resetStores({
       user: { uid: 'owner-1', email: 'owner@example.com' },
       adminClaims: { admin: true, adminRole: 'owner', adminScopes: {} },
@@ -302,8 +302,11 @@ describe('AdminScreen', () => {
 
     fireEvent.change(screen.getByLabelText('Jobs'), { target: { value: 'premiumBillingReconciliation' } });
 
+    await waitFor(() => {
+      expect(adminGetJobRuns).toHaveBeenCalledTimes(jobRunCalls + 1);
+    });
     expect(adminGetServerJobsOverview).toHaveBeenCalledTimes(overviewCalls);
-    expect(adminGetJobRuns).toHaveBeenCalledTimes(jobRunCalls);
+    expect(adminGetJobRuns.mock.calls.at(-1)?.[0]).toEqual({ type: 'premium_billing_reconciliation', limit: 10 });
   });
 
 

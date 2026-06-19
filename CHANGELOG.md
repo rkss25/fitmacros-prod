@@ -5642,3 +5642,13 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Admin overview KPI labels/ordering, Admin Server Jobs UI/call behavior, Admin job overview count reads, tests, docs, and changelog only.
 - No scheduled job execution logic, queue worker behavior, Firestore rules, Paddle billing rules, template lock rules, account deletion logic, onboarding, food logging, public pages, or unrelated shared UI primitives were modified.
+
+## 2026-06-19 — Admin Server Jobs log selection and date format polish
+
+- Updated Admin date/time formatting for Server Job Last Run and Logs to use `DD-MMM-YYYY hh:mm AM/PM` format.
+- Changed Jobs selection to fetch only the selected job logs instead of requiring a full Server Jobs refresh or job execution.
+- Preserved the cost-efficient behavior by avoiding a full jobs overview refresh on dropdown selection.
+
+### Scope
+- Admin Server Jobs UI/date formatting, selected logs fetch behavior, tests, and changelog only.
+- No Firestore rules, indexes, scheduled jobs, queue worker logic, billing rules, template lock rules, or unrelated screens were modified.

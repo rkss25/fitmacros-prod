@@ -80,3 +80,9 @@ Additional cleanup aligned the Admin page with the same cost-efficient and futur
   - Premium Starts (7d)
   - Premium Ends (7d)
 - Activation/onboarding completion should not be displayed in the Admin overview unless a future Product Health section is intentionally designed.
+
+## 2026-06-19 follow-up: selected logs and date format
+
+- Server Job dropdown selection may fetch selected high-level logs only.
+- Dropdown selection must not refresh the full Server Jobs overview.
+- Last Run and Logs timestamps use `DD-MMM-YYYY hh:mm AM/PM`, for example `01-Jun-2026 08:00 AM`.

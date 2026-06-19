@@ -185,13 +185,17 @@ function formatDateTimeForDisplay(value) {
   const date = new Date(rawValue);
   if (Number.isNaN(date.getTime())) return rawValue;
 
-  return date.toLocaleString(undefined, {
-    day: 'numeric',
-    month: 'short',
-    year: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = monthLabels[date.getMonth()] || 'Jan';
+  const year = date.getFullYear();
+  const hours24 = date.getHours();
+  const hour12 = hours24 % 12 || 12;
+  const hour = String(hour12).padStart(2, '0');
+  const minute = String(date.getMinutes()).padStart(2, '0');
+  const period = hours24 >= 12 ? 'PM' : 'AM';
+
+  return `${day}-${month}-${year} ${hour}:${minute} ${period}`;
 }
 
 const REFRESH_MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -966,8 +970,15 @@ export default function AdminScreen() {
     }
   }
 
-  function handleServerJobChange(event) {
-    setSelectedServerJobKey(event.target.value);
+  async function handleServerJobChange(event) {
+    const nextJobKey = event.target.value;
+    setSelectedServerJobKey(nextJobKey);
+    setJobsRefreshing(true);
+    try {
+      await refreshJobRunsData(nextJobKey);
+    } finally {
+      setJobsRefreshing(false);
+    }
   }
 
   function mergeServerJobResult(result) {
