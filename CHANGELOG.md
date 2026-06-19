@@ -5628,12 +5628,12 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Added a guarded Admin metrics rebuild flow: Blocks prompt, X cancel, Check confirm, spinner during rebuild, and completion/error toasts.
 - Added short success/error toast feedback for Overview, Daily User Movement, and Auto-backfill refresh actions.
 
-## 2026-06-19 — Admin billing health secret warning cleanup
+## 2026-06-19 — Paddle no-trial price configuration
 
-- Stopped Admin overview health checks from reading the Paddle API secret just to determine whether billing price IDs are configured.
-- Kept Paddle API secret access limited to Paddle API functions that explicitly bind the secret.
-- Reduced backend log noise from Admin refreshes that previously warned about `PADDLE_API_KEY` secret access on Admin overview functions.
+- Added the sandbox monthly and annual paid-only/no-trial Paddle price IDs to `functions/.env`.
+- Kept the existing monthly and annual trial price IDs unchanged so backend checkout can continue selecting trial versus paid-only prices from server-owned trial eligibility.
+- Documented the active sandbox Paddle price role mapping for Premium gating tests.
 
 ### Scope
-- Firebase Functions Admin health metadata only.
-- No frontend behavior, Paddle checkout logic, webhook logic, Firestore rules, Firestore indexes, scheduled jobs, queue workers, or unrelated UI screens were modified.
+- Functions environment configuration, Premium entitlement authority docs, and changelog only.
+- No checkout logic, webhook logic, reconciliation job behavior, Firestore rules, Admin UI, Plan Simulator, or frontend Paddle public price IDs were modified.

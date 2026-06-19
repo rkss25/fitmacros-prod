@@ -37,6 +37,18 @@ The legacy values are retained for compatibility:
 
 Do not point no-trial env vars at trial prices. That would reopen infinite trial abuse.
 
+
+## Current sandbox Paddle price mapping — 2026-06-19
+
+The active staging/sandbox Functions environment uses these Premium price roles:
+
+- Monthly trial price: `pri_01ktrjq2n8rzwgh03nj3gbwjvn`
+- Annual trial price: `pri_01ktrjs4znyhgnqmwjy12jj1nz`
+- Monthly paid-only/no-trial price: `pri_01kvfs3h8zjghct4x7ww5ka8sx`
+- Annual paid-only/no-trial price: `pri_01kvfs4kcjt0g95fzq6v8rp6c2`
+
+For the current sandbox verification pass, the Paddle trial duration has been shortened in Paddle product/price configuration so Premium expiry and post-trial paid-only gating can be tested quickly. Do not change checkout logic for this; the backend should continue selecting trial versus paid-only prices from the one-trial eligibility model.
+
 ## Validation expectation
 
 For future changes touching Premium billing, validate at minimum:
