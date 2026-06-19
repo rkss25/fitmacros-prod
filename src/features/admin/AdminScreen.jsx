@@ -1279,8 +1279,10 @@ export default function AdminScreen() {
   const jobSummary = overview?.jobs?.[selectedServerJobOption.key] || {};
   const serverJobDescriptionText = String(jobSummary.description || '').trim();
   const serverJobScheduleText = formatServerJobSchedule(jobSummary.schedule || '');
-  const serverJobDescriptionValue = serverJobDescriptionText || '—';
-  const serverJobScheduleValue = serverJobScheduleText || '—';
+  const serverJobDescriptionValue = [
+    serverJobDescriptionText,
+    serverJobScheduleText ? `The schedule runs ${serverJobScheduleText.toLowerCase()}.` : '',
+  ].filter(Boolean).join(' ') || '—';
   const selectedJobRuns = getCachedJobRunsForType(adminData, selectedServerJobOption.type);
 
   const userMetricItems = [
@@ -1514,18 +1516,11 @@ export default function AdminScreen() {
             </SelectEntryControl>
           </SharedFieldBlock>
         </div>
-        <div className={styles.serverJobInfoGrid}>
-          <SummaryFieldCard
-            label="Description"
-            value={serverJobDescriptionValue}
-            className={styles.serverJobInfoCard}
-          />
-          <SummaryFieldCard
-            label="Schedule"
-            value={serverJobScheduleValue}
-            className={styles.serverJobInfoCard}
-          />
-        </div>
+        <SummaryFieldCard
+          label="Description"
+          value={serverJobDescriptionValue}
+          className={styles.serverJobDescriptionCard}
+        />
         <div className={styles.jobGrid}>
           {jobStats.map((stat) => (
             <SummaryFieldCard key={stat.key} label={stat.label} value={stat.value} />

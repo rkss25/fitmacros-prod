@@ -118,3 +118,10 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 - Server Jobs now presents `Description` and `Schedule` as separate shared summary wrappers instead of combining schedule text inside the description value.
 - The Auto-log Backfill description now reads `Creates due server-owned recurring meal logs for eligible users.` so it covers Premium and Admin access without over-explaining billing internals.
 - The shared `SearchFilterQuickAddHeader` now places the Add button beside the search field with matching height. This updates Quick Log and Meals/Templates through the shared header instead of screen-specific CSS.
+
+
+## Follow-up: Server Jobs description compact correction
+
+- Server Jobs now returns to a single `Description` shared summary field.
+- Auto-log Backfill copy reads: `Creates due server-owned recurring meal logs for eligible Premium users. The schedule runs every 30 minutes.`
+- The separate Schedule summary card was removed because the single field is clearer and more compact for this Admin section.

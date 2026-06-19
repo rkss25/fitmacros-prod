@@ -170,14 +170,7 @@
   filter: none;
 }
 
-.serverJobInfoGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(180px, 0.35fr);
-  gap: 8px;
-  min-width: 0;
-}
-
-.serverJobInfoCard {
+.serverJobDescriptionCard {
   min-width: 0;
 }
 
