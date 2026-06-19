@@ -108,15 +108,12 @@ const adminGetServerJobsOverview = vi.fn(async () => ({
   payload: {
     jobs: {
       autoBackfill: {
-        previewStatus: 'Ready for run',
+        label: 'Auto-log Backfill',
         running: false,
+        status: 'ready',
+        due: 3,
         dueSchedules: 3,
-        schedulesChecked: 3,
-        missingEntries: 2,
-        existingEntries: 1,
-        createdEntries: 0,
-        skippedDeleted: 0,
-        remainingDueSchedules: 3,
+        lastRunAt: '2026-06-18T05:00:00.000Z',
         failures: 0,
       },
     },
@@ -126,13 +123,37 @@ const adminGetJobRuns = vi.fn(async () => ({
   ok: true,
   payload: { jobs: [{ id: 'job-1', type: 'auto_backfill', mode: 'dry_run', status: 'completed', summary: 'Auto-log reconciliation dry-run.', createdAt: '2026-06-18T05:00:00.000Z', resultSummary: { dueSchedules: 3, schedulesChecked: 3, missingEntries: 2, existingEntries: 1, createdEntries: 0, skippedDeleted: 0, durationMs: 1200 } }] },
 }));
-const adminPreviewAutoBackfill = vi.fn(async () => ({
+const adminPreviewServerJob = vi.fn(async () => ({
   ok: true,
-  payload: { autoBackfill: { previewStatus: 'Ready for run', usersNeedingBackfill: 1, missingEntries: 2 } },
+  payload: {
+    jobs: {
+      autoBackfill: {
+        label: 'Auto-log Backfill',
+        running: false,
+        status: 'ready',
+        due: 3,
+        lastRunAt: '2026-06-18T05:00:00.000Z',
+        failures: 0,
+      },
+    },
+    job: { mode: 'dry_run', status: 'completed' },
+  },
 }));
-const adminRunAutoBackfill = vi.fn(async () => ({
+const adminRunServerJob = vi.fn(async () => ({
   ok: true,
-  payload: { autoBackfill: { previewStatus: 'Ready for dry run', usersNeedingBackfill: 0, missingEntries: 0, createdEntries: 2 } },
+  payload: {
+    jobs: {
+      autoBackfill: {
+        label: 'Auto-log Backfill',
+        running: false,
+        status: 'ready',
+        due: 0,
+        lastRunAt: '2026-06-18T05:10:00.000Z',
+        failures: 0,
+      },
+    },
+    job: { mode: 'execute', status: 'completed' },
+  },
 }));
 const adminRebuildMetricsAggregates = vi.fn(async () => ({
   ok: true,
@@ -144,8 +165,8 @@ vi.mock('./adminApi', () => ({
   adminGetDailyUserMovement: (...args) => adminGetDailyUserMovement(...args),
   adminGetServerJobsOverview: (...args) => adminGetServerJobsOverview(...args),
   adminGetJobRuns: (...args) => adminGetJobRuns(...args),
-  adminPreviewAutoBackfill: (...args) => adminPreviewAutoBackfill(...args),
-  adminRunAutoBackfill: (...args) => adminRunAutoBackfill(...args),
+  adminPreviewServerJob: (...args) => adminPreviewServerJob(...args),
+  adminRunServerJob: (...args) => adminRunServerJob(...args),
   adminRebuildMetricsAggregates: (...args) => adminRebuildMetricsAggregates(...args),
 }));
 
@@ -247,7 +268,7 @@ describe('AdminScreen', () => {
     expect(screen.getByRole('button', { name: 'Actual' })).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getAllByText('Online').length).toBeGreaterThanOrEqual(4);
-      expect(screen.getByRole('heading', { name: 'Auto-log Backfill Logs' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Logs' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Download job logs CSV/i })).toBeInTheDocument();
       expect(screen.getByText('When (Local)')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Rebuild metrics' })).toBeInTheDocument();

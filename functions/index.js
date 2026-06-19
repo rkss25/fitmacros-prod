@@ -77,7 +77,13 @@ const REGION = process.env.PADDLE_FUNCTIONS_REGION || 'us-central1';
 const paddleApiKeySecret = defineSecret('PADDLE_API_KEY');
 const paddleWebhookSecretSecret = defineSecret('PADDLE_WEBHOOK_SECRET');
 const ADMIN_JOB_RUN_RETENTION_LIMIT = 48;
-const ADMIN_JOB_RUN_RETENTION_PRUNE_SCAN_LIMIT = 96;
+const ADMIN_JOB_RUN_DEFAULT_RETENTION_LIMIT = 10;
+const ADMIN_JOB_RUN_RETENTION_LIMIT_BY_TYPE = {
+  auto_backfill: 48,
+  premium_billing_reconciliation: 10,
+  template_access_reconciliation: 10,
+};
+const ADMIN_JOB_RUN_RETENTION_PRUNE_SCAN_MULTIPLIER = 2;
 const PREMIUM_BILLING_RECONCILIATION_SCHEDULE = 'every 6 hours';
 const PREMIUM_BILLING_RECONCILIATION_BATCH_LIMIT = 250;
 const PREMIUM_BILLING_RECONCILIATION_LOOKAHEAD_HOURS = 24;
@@ -934,6 +940,15 @@ async function writeAdminAuditLog(adminContext, details = {}) {
   });
 }
 
+function normalizeAdminJobType(value) {
+  return String(value || '').trim();
+}
+
+function getAdminJobRunRetentionLimit(type) {
+  const normalizedType = normalizeAdminJobType(type);
+  return ADMIN_JOB_RUN_RETENTION_LIMIT_BY_TYPE[normalizedType] || ADMIN_JOB_RUN_DEFAULT_RETENTION_LIMIT;
+}
+
 async function writeAdminJobRun(adminContext, details = {}) {
   const payload = buildAdminJobRunPayload({
     admin: adminContext,
@@ -948,30 +963,81 @@ async function writeAdminJobRun(adminContext, details = {}) {
     completedAt: now,
   });
 
-  await pruneAdminJobRuns().catch((error) => {
+  await pruneAdminJobRuns(payload.type).catch((error) => {
     logger.warn('admin_job_runs_prune_failed', {
+      type: payload.type || '',
       message: error?.message || '',
     });
   });
 }
 
-async function pruneAdminJobRuns() {
-  const snapshot = await adminJobRunsCollectionRef()
-    .orderBy('createdAt', 'desc')
-    .limit(ADMIN_JOB_RUN_RETENTION_PRUNE_SCAN_LIMIT)
-    .get();
+async function pruneAdminJobRuns(type = '') {
+  const normalizedType = normalizeAdminJobType(type);
+  const retentionLimit = getAdminJobRunRetentionLimit(normalizedType);
+  const scanLimit = Math.max(retentionLimit + 1, retentionLimit * ADMIN_JOB_RUN_RETENTION_PRUNE_SCAN_MULTIPLIER);
+  let query = adminJobRunsCollectionRef().orderBy('createdAt', 'desc');
 
-  const staleDocs = snapshot.docs.slice(ADMIN_JOB_RUN_RETENTION_LIMIT);
+  if (normalizedType) {
+    query = adminJobRunsCollectionRef()
+      .where('type', '==', normalizedType)
+      .orderBy('createdAt', 'desc');
+  }
+
+  const snapshot = await query.limit(scanLimit).get();
+  const staleDocs = snapshot.docs.slice(retentionLimit);
 
   if (!staleDocs.length) {
-    return { deleted: 0 };
+    return { deleted: 0, type: normalizedType, retentionLimit };
   }
 
   const batch = db.batch();
   staleDocs.forEach((doc) => batch.delete(doc.ref));
   await batch.commit();
 
-  return { deleted: staleDocs.length };
+  return { deleted: staleDocs.length, type: normalizedType, retentionLimit };
+}
+
+
+async function getLatestAdminJobRun(type = '') {
+  const normalizedType = normalizeAdminJobType(type);
+
+  if (!normalizedType) {
+    return null;
+  }
+
+  const snapshot = await adminJobRunsCollectionRef()
+    .where('type', '==', normalizedType)
+    .orderBy('createdAt', 'desc')
+    .limit(1)
+    .get();
+
+  if (snapshot.empty) {
+    return null;
+  }
+
+  return serializeAdminJobRun(snapshot.docs[0]);
+}
+
+function buildJobOverviewStatus({ running = false, latestRun = null, fallbackFailures = 0 } = {}) {
+  if (running) return 'running';
+
+  const failures = Number(latestRun?.resultSummary?.failures ?? fallbackFailures ?? 0);
+  const latestStatus = String(latestRun?.status || '').trim().toLowerCase();
+
+  if (latestStatus === 'failed' || failures > 0) return 'warning';
+  return 'ready';
+}
+
+function buildLatestJobOverviewFields({ running = false, latestRun = null, fallbackFailures = 0 } = {}) {
+  const failures = Number(latestRun?.resultSummary?.failures ?? fallbackFailures ?? 0);
+
+  return {
+    status: buildJobOverviewStatus({ running, latestRun, fallbackFailures }),
+    lastRunAt: latestRun?.completedAt || latestRun?.createdAt || '',
+    lastRunStatus: latestRun?.status || '',
+    lastRunMode: latestRun?.mode || '',
+    failures: Number.isFinite(failures) ? failures : 0,
+  };
 }
 
 function getPaddleBillingHealthState() {
@@ -3166,7 +3232,7 @@ async function buildQueueJobOverview({
   jobType,
   scope,
 } = {}) {
-  const [dueSnap, lockedSnap] = await Promise.all([
+  const [dueSnap, lockedSnap, latestRun] = await Promise.all([
     collectionRef()
       .where('eligible', '==', true)
       .where(dueField, '<=', admin.firestore.Timestamp.now())
@@ -3176,7 +3242,10 @@ async function buildQueueJobOverview({
       .where('queueStatus', '==', 'running')
       .limit(1000)
       .get(),
+    getLatestAdminJobRun(jobType),
   ]);
+  const running = !lockedSnap.empty;
+  const latestFields = buildLatestJobOverviewFields({ running, latestRun });
 
   return {
     key: jobKey,
@@ -3185,8 +3254,9 @@ async function buildQueueJobOverview({
     description,
     scope,
     schedule,
-    status: lockedSnap.empty ? 'idle' : 'running',
-    running: !lockedSnap.empty,
+    ...latestFields,
+    running,
+    due: dueSnap.size,
     dueQueueDocs: dueSnap.size,
     lockedQueueDocs: lockedSnap.size,
     hasMore: dueSnap.size >= 1000,
@@ -3195,8 +3265,9 @@ async function buildQueueJobOverview({
 }
 
 async function buildServerJobsOverview() {
-  const [autoBackfill, premiumBilling, templateAccess] = await Promise.all([
+  const [autoBackfill, autoBackfillLatestRun, premiumBilling, templateAccess] = await Promise.all([
     buildAutoBackfillOverview(),
+    getLatestAdminJobRun(AUTO_LOG_JOB_TYPE),
     buildQueueJobOverview({
       jobKey: 'premiumBillingReconciliation',
       label: 'Premium Billing Reconciliation',
@@ -3216,6 +3287,12 @@ async function buildServerJobsOverview() {
       scope: 'template_access',
     }),
   ]);
+  const autoRunning = Boolean(autoBackfill.running);
+  const autoLatestFields = buildLatestJobOverviewFields({
+    running: autoRunning,
+    latestRun: autoBackfillLatestRun,
+    fallbackFailures: autoBackfill.failures,
+  });
 
   return {
     autoBackfill: {
@@ -3226,7 +3303,9 @@ async function buildServerJobsOverview() {
       description: 'Creates due server-owned recurring meal logs for eligible Premium users.',
       scope: 'auto_log',
       schedule: AUTO_LOG_JOB_SCHEDULE,
-      status: autoBackfill.running ? 'running' : 'idle',
+      ...autoLatestFields,
+      running: autoRunning,
+      due: Number(autoBackfill.dueSchedules || 0),
       dueQueueDocs: Number(autoBackfill.dueSchedules || 0),
     },
     premiumBillingReconciliation: premiumBilling,
@@ -3318,6 +3397,163 @@ async function buildAdminDashboardMetrics(body = {}) {
   };
 }
 
+
+function buildPremiumBillingManualSummary(result = {}, mode = 'execute') {
+  if (mode === 'dry_run') {
+    return `Found ${Number(result.dueQueueDocs || 0)} due Premium billing queue records.`;
+  }
+
+  return `Premium billing reconciliation processed ${Number(result.reconciled || 0)} due queue records.`;
+}
+
+function buildTemplateAccessManualSummary(result = {}, mode = 'execute') {
+  if (mode === 'dry_run') {
+    return `Found ${Number(result.dueQueueDocs || 0)} due template access queue records.`;
+  }
+
+  return `Template access reconciliation processed ${Number(result.usersReconciled || 0)} due users.`;
+}
+
+async function previewDueQueueServerJob({ listDue, limit, source, label }) {
+  const startedAtMs = Date.now();
+  const safeLimit = Math.max(Number(limit || 1), 1);
+  const dueQueueDocs = await listDue(safeLimit);
+  const completedAtMs = Date.now();
+
+  return {
+    mode: 'dry_run',
+    source,
+    status: 'completed',
+    running: false,
+    dueQueueDocs: dueQueueDocs.length,
+    queueDocsChecked: 0,
+    locked: 0,
+    failures: 0,
+    hasMore: dueQueueDocs.length >= safeLimit,
+    durationMs: completedAtMs - startedAtMs,
+    generatedAt: new Date(completedAtMs).toISOString(),
+    completedAt: new Date(completedAtMs).toISOString(),
+    summary: `Found ${dueQueueDocs.length} due ${label} queue records.`,
+  };
+}
+
+function getServerJobDefinition(jobKeyOrType) {
+  const normalized = normalizeAdminJobType(jobKeyOrType);
+
+  const definitions = [{
+    key: 'autoBackfill',
+    type: AUTO_LOG_JOB_TYPE,
+    label: 'Auto-log Backfill',
+    scope: 'premium_auto_log',
+    preview: ({ adminContext }) => runAutoBackfillJob({
+      mode: 'dry_run',
+      source: 'admin_manual',
+      adminContext,
+    }),
+    run: ({ adminContext }) => runAutoBackfillJob({
+      mode: 'execute',
+      source: 'admin_manual',
+      adminContext,
+    }),
+    buildSummary: buildAutoBackfillJobRunSummary,
+    responseKey: 'autoBackfill',
+    summarize: (result = {}, mode = 'execute') => result.summary || (mode === 'dry_run'
+      ? `Found ${Number(result.missingEntries || 0)} missing auto-log entries.`
+      : `Created ${Number(result.createdEntries || 0)} auto-log entries.`),
+  }, {
+    key: 'premiumBillingReconciliation',
+    type: PREMIUM_BILLING_JOB_TYPE,
+    label: 'Premium Billing Reconciliation',
+    scope: 'premium_billing',
+    preview: () => previewDueQueueServerJob({
+      listDue: listDuePremiumBillingQueueDocs,
+      limit: PREMIUM_BILLING_RECONCILIATION_BATCH_LIMIT,
+      source: 'admin_manual_premium_billing_preview',
+      label: 'Premium billing',
+    }),
+    run: () => runPremiumBillingReconciliationCore({
+      source: 'admin_manual_premium_billing_reconciliation',
+    }),
+    buildSummary: buildPremiumBillingJobRunSummary,
+    responseKey: 'premiumBillingReconciliation',
+    summarize: buildPremiumBillingManualSummary,
+  }, {
+    key: 'templateAccessReconciliation',
+    type: TEMPLATE_ACCESS_JOB_TYPE,
+    label: 'Template Access Reconciliation',
+    scope: 'template_access',
+    preview: () => previewDueQueueServerJob({
+      listDue: listDueTemplateAccessQueueDocs,
+      limit: TEMPLATE_ACCESS_RECONCILIATION_BATCH_LIMIT,
+      source: 'admin_manual_template_access_preview',
+      label: 'template access',
+    }),
+    run: () => runTemplateAccessReconciliationCore({
+      source: 'admin_manual_template_access_reconciliation',
+    }),
+    buildSummary: buildTemplateAccessJobRunSummary,
+    responseKey: 'templateAccessReconciliation',
+    summarize: buildTemplateAccessManualSummary,
+  }];
+
+  return definitions.find((definition) => definition.key === normalized || definition.type === normalized) || null;
+}
+
+async function runAdminServerJob({ mode = 'dry_run', jobKeyOrType = '', adminContext }) {
+  const definition = getServerJobDefinition(jobKeyOrType);
+
+  if (!definition) {
+    const error = new Error('Unknown server job.');
+    error.code = 'unknown_server_job';
+    throw error;
+  }
+
+  const execute = mode === 'execute';
+  const result = execute
+    ? await definition.run({ adminContext })
+    : await definition.preview({ adminContext });
+  const status = result.status === 'failed' || Number(result.failures || 0) > 0 ? 'failed' : 'completed';
+  const summary = definition.summarize(result, execute ? 'execute' : 'dry_run');
+  const normalizedResult = {
+    ...result,
+    mode: execute ? 'execute' : 'dry_run',
+    status,
+    running: false,
+    summary,
+  };
+
+  await writeAdminAuditLog(adminContext, {
+    action: execute ? 'admin.server_job.run' : 'admin.server_job.preview',
+    targetType: 'job',
+    targetId: definition.type,
+    status: status === 'failed' ? 'failed' : 'success',
+    summary,
+    metadata: {
+      jobKey: definition.key,
+      jobType: definition.type,
+      mode: normalizedResult.mode,
+      failures: Number(normalizedResult.failures || 0),
+    },
+  });
+
+  await writeAdminJobRun(adminContext, {
+    type: definition.type,
+    mode: normalizedResult.mode,
+    scope: definition.scope,
+    status,
+    summary,
+    resultSummary: definition.buildSummary(normalizedResult),
+    metadata: {
+      source: 'admin_manual',
+      jobKey: definition.key,
+    },
+  });
+
+  return {
+    definition,
+    result: normalizedResult,
+  };
+}
 
 function buildAutoBackfillJobRunSummary(result = {}) {
   return {
@@ -5026,6 +5262,68 @@ exports.adminGetServerJobsOverview = onRequest(
 );
 
 
+exports.adminPreviewServerJob = onRequest(
+  {
+    region: REGION,
+  },
+  async (req, res) => {
+    await runAdminHttpHandler(req, res, 'admin.server_job.preview', async ({ body, adminContext }) => {
+      try {
+        const { definition, result } = await runAdminServerJob({
+          mode: 'dry_run',
+          jobKeyOrType: body?.jobKey || body?.type || '',
+          adminContext,
+        });
+        const jobs = await buildServerJobsOverview();
+
+        res.status(200).json({
+          job: result,
+          jobs,
+          [definition.responseKey]: result,
+        });
+      } catch (error) {
+        if (error?.code === 'unknown_server_job') {
+          res.status(400).json({ error: 'Unknown server job.', code: 'unknown_server_job' });
+          return;
+        }
+        throw error;
+      }
+    });
+  }
+);
+
+exports.adminRunServerJob = onRequest(
+  {
+    region: REGION,
+  },
+  async (req, res) => {
+    await runAdminHttpHandler(req, res, 'admin.server_job.run', async ({ body, adminContext }) => {
+      try {
+        const { definition, result } = await runAdminServerJob({
+          mode: 'execute',
+          jobKeyOrType: body?.jobKey || body?.type || '',
+          adminContext,
+        });
+        const jobs = await buildServerJobsOverview();
+
+        res.status(200).json({
+          job: result,
+          jobs,
+          [definition.responseKey]: result,
+        });
+      } catch (error) {
+        if (error?.code === 'unknown_server_job') {
+          res.status(400).json({ error: 'Unknown server job.', code: 'unknown_server_job' });
+          return;
+        }
+        throw error;
+      }
+    });
+  }
+);
+
+
+
 exports.adminRebuildMetricsAggregates = onRequest(
   {
     region: REGION,
@@ -5081,11 +5379,19 @@ exports.adminGetJobRuns = onRequest(
   },
   async (req, res) => {
     await runAdminHttpHandler(req, res, 'admin.job_runs.list', async ({ body }) => {
-      const limit = normalizeLimit(body?.limit, { fallback: 25, min: 1, max: 50 });
-      const snapshot = await adminJobRunsCollectionRef()
-        .orderBy('createdAt', 'desc')
-        .limit(limit)
-        .get();
+      const type = normalizeAdminJobType(body?.type || '');
+      const fallbackLimit = type ? getAdminJobRunRetentionLimit(type) : 25;
+      const maxLimit = type ? Math.max(fallbackLimit, 50) : 50;
+      const limit = normalizeLimit(body?.limit, { fallback: fallbackLimit, min: 1, max: maxLimit });
+      let query = adminJobRunsCollectionRef().orderBy('createdAt', 'desc');
+
+      if (type) {
+        query = adminJobRunsCollectionRef()
+          .where('type', '==', type)
+          .orderBy('createdAt', 'desc');
+      }
+
+      const snapshot = await query.limit(limit).get();
 
       res.status(200).json({
         jobs: snapshot.docs.map((doc) => serializeAdminJobRun(doc)),

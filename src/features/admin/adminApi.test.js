@@ -15,7 +15,7 @@ vi.mock('../../lib/firebase/client', () => ({
   },
 }));
 
-const { adminGetOverviewSummary, adminGetDailyUserMovement, adminGetAutoBackfillOverview, adminGetAuditLogs, adminRebuildMetricsAggregates, adminApiInternals } = await import('./adminApi');
+const { adminGetOverviewSummary, adminGetDailyUserMovement, adminGetAutoBackfillOverview, adminGetAuditLogs, adminGetJobRuns, adminPreviewServerJob, adminRunServerJob, adminRebuildMetricsAggregates, adminApiInternals } = await import('./adminApi');
 
 describe('adminApi', () => {
   afterEach(() => {
@@ -76,6 +76,43 @@ describe('adminApi', () => {
       expect.objectContaining({ method: 'POST' })
     );
   });
+
+  it('posts server job admin requests with selected job options', async () => {
+    global.fetch = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ ok: true }),
+    }));
+
+    await adminGetJobRuns({ type: 'premium_billing_reconciliation', limit: 10 });
+    await adminPreviewServerJob('templateAccessReconciliation');
+    await adminRunServerJob('premiumBillingReconciliation');
+
+    expect(global.fetch).toHaveBeenNthCalledWith(
+      1,
+      'https://us-central1-fitmacros-test.cloudfunctions.net/adminGetJobRuns',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ type: 'premium_billing_reconciliation', limit: 10 }),
+      })
+    );
+    expect(global.fetch).toHaveBeenNthCalledWith(
+      2,
+      'https://us-central1-fitmacros-test.cloudfunctions.net/adminPreviewServerJob',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ jobKey: 'templateAccessReconciliation' }),
+      })
+    );
+    expect(global.fetch).toHaveBeenNthCalledWith(
+      3,
+      'https://us-central1-fitmacros-test.cloudfunctions.net/adminRunServerJob',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ jobKey: 'premiumBillingReconciliation' }),
+      })
+    );
+  });
+
 
   it('returns server errors without throwing', async () => {
     global.fetch = vi.fn(async () => ({

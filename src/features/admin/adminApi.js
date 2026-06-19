@@ -83,8 +83,20 @@ export function adminGetAuditLogs(limit = 25) {
   return postAdmin('adminGetAuditLogs', { limit });
 }
 
-export function adminGetJobRuns(limit = 25) {
-  return postAdmin('adminGetJobRuns', { limit });
+export function adminGetJobRuns(options = 25) {
+  if (typeof options === 'number') {
+    return postAdmin('adminGetJobRuns', { limit: options });
+  }
+
+  return postAdmin('adminGetJobRuns', options || {});
+}
+
+export function adminPreviewServerJob(jobKey) {
+  return postAdmin('adminPreviewServerJob', { jobKey });
+}
+
+export function adminRunServerJob(jobKey) {
+  return postAdmin('adminRunServerJob', { jobKey });
 }
 
 export function adminPreviewAutoBackfill() {
