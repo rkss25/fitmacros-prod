@@ -14,7 +14,7 @@ import { getProfilePhotoDownloadUrl } from '../../lib/firebase/profilePhotoRepo'
 import { reportError } from '../../lib/observability/errorReporter';
 import { useAuthStore } from '../../stores/authStore';
 import { useIsAdmin } from '../../stores/authStore.selectors';
-import { useBillingReady, useFeatureAllowed, usePlanSummary } from '../../stores/billingStore.selectors';
+import { useFeatureAllowed } from '../../stores/billingStore.selectors';
 import { useProfileRecord, useSavedProfile } from '../../stores/profileStore.selectors';
 import {
   useAccent,
@@ -90,9 +90,7 @@ export default function MoreOverlay() {
   const profileRecord = useProfileRecord();
   const savedProfile = useSavedProfile();
   const hasSimulatorAccess = useFeatureAllowed(featureKeys.simulator);
-  const billingReady = useBillingReady();
-  const planSummary = usePlanSummary();
-  const showGoPremium = billingReady && (!planSummary?.isPremium || planSummary?.isAdminOverride);
+  const showGoPremium = true;
   const { openPremiumPrompt } = usePremiumPrompt('more');
   const { recordSurfaceShown: recordPwaInstallSurfaceShown } = usePwaInstallPrompt();
 

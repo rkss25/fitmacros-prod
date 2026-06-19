@@ -5628,12 +5628,25 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Added a guarded Admin metrics rebuild flow: Blocks prompt, X cancel, Check confirm, spinner during rebuild, and completion/error toasts.
 - Added short success/error toast feedback for Overview, Daily User Movement, and Auto-backfill refresh actions.
 
-## 2026-06-19 — Paddle no-trial price configuration
+## 2026-06-19 — Admin Server Jobs shared UI and generic controls
 
-- Added the sandbox monthly and annual paid-only/no-trial Paddle price IDs to `functions/.env`.
-- Kept the existing monthly and annual trial price IDs unchanged so backend checkout can continue selecting trial versus paid-only prices from server-owned trial eligibility.
-- Documented the active sandbox Paddle price role mapping for Premium gating tests.
+- Reworked Admin Server Jobs summary cards to use the same high-level fields for every job: Status, Due, Last Run, and Failures.
+- Reused the existing shared form-control primitives for the Jobs selector instead of Admin-only dropdown styling.
+- Reused the shared IconButton default sizing for the Logs CSV action instead of custom smaller icon sizing.
+- Added job description and scheduled frequency text under the Jobs selector.
+- Added generic Admin Server Job preview/run endpoints for queue-safe manual Dry Run and Run Job actions across Auto-log Backfill, Premium Billing Reconciliation, and Template Access Reconciliation.
+- Changed Admin job-run retention to be type-scoped: 48 Auto-log records and 10 records each for Premium Billing and Template Access reconciliation.
+- Added job-run type filtering so Admin Logs show the selected job's retained high-level records only.
 
 ### Scope
-- Functions environment configuration, Premium entitlement authority docs, and changelog only.
-- No checkout logic, webhook logic, reconciliation job behavior, Firestore rules, Admin UI, Plan Simulator, or frontend Paddle public price IDs were modified.
+- Admin Server Jobs UI/API, backend Admin job controls, type-scoped job-log retention, Firestore index support, tests, docs, and changelog only.
+- No Premium billing rules, Paddle checkout logic, template locking rules, Auto-log core scheduling behavior, account deletion logic, onboarding, food logging, public pages, or unrelated UI areas were modified.
+
+## 2026-06-19 — Always-visible Go Premium menu entry
+
+- Kept the More menu Go Premium entry visible for all authenticated users, including users who already started or hold Premium access.
+- Removed the Premium-plan visibility condition from the More overlay so the Premium page remains discoverable as the canonical billing, plan, and subscription-management surface.
+
+### Scope
+- More overlay navigation visibility only.
+- No Premium page checkout logic, billing entitlement logic, Paddle webhook logic, Firestore rules, Admin UI, Plan Simulator logic, or feature gating behavior was modified.
