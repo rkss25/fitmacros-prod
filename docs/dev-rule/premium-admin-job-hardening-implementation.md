@@ -1,0 +1,97 @@
+# Premium, Admin Jobs, Observability, and Scaling Hardening Implementation
+
+Date: 19-Jun-2026
+
+## Scope
+
+This implementation follows the code-based audit and applies only the approved hardening phases that do not change the intentionally configured 14-day trial copy / 1-day Paddle sandbox trial test setup.
+
+## Implemented changes
+
+### Premium trial identity hardening
+
+- Added a server-owned `trialIdentities` collection for normalized email hash reservation and used-trial marking.
+- Checkout intent now reserves the normalized email hash before returning a trial price.
+- Trial usage writes now also mark the global trial identity as used.
+- Firestore rules explicitly deny all client access to `trialIdentities`.
+
+### Template access reconciliation cost hardening
+
+- Template access reconciliation now skips no-op writes when the server-owned lock state and access rank are already correct.
+- Job summaries include updated/skipped counts so Admin logs can show whether the reconciliation actually wrote anything.
+
+### Admin metrics and server job scaling hardening
+
+- Admin metrics rebuild no longer depends on broad `users` and `entitlements` scans for normal rebuild paths.
+- User/profile counts now use Firestore count aggregation queries.
+- Premium user counts now use an indexed active-premium entitlement query.
+- Daily movement rebuild reads existing daily aggregate docs rather than reconstructing history from broad scans.
+- Manual auto-log schedule seeding now uses an indexed, limited active-premium entitlement query instead of scanning all entitlements.
+
+### Observability console-noise and cost hardening
+
+- Client observability transport now keeps all records locally, but throttles repeated identical remote sends after 10 records per minute.
+- Backend observability ingest now has an in-memory per-instance throttle that accepts but does not log repeated identical records after 30 records per minute.
+- Existing cross-origin credentialless fetch behavior remains preserved.
+
+## Deployment notes
+
+Firebase deployment is required because Functions, Firestore rules, and Firestore indexes changed.
+
+Frontend deployment is required because the client observability transport changed.
+
+## Validation expectations
+
+- `node --check functions/index.js`
+- Targeted observability transport test
+- Relevant billing/admin/template focused tests if practical
+- `npm run build`
+- Deploy Firestore indexes before relying on the new active-premium entitlement query at scale
+
+## Not changed
+
+- The visible 14-day trial copy was intentionally left unchanged because the 1-day Paddle sandbox/product trial setting is being used only to test gating in a natural flow.
+- No Premium page visibility logic was changed.
+- No Admin screen layout or KPI ordering was changed.
+- No product features were removed.
+
+## Follow-up regression lock and Admin metrics correction
+
+Date: 19-Jun-2026
+
+### Admin overview metric caps
+
+- Admin overview raw counts should not be capped against `totalUsers` before display.
+- The backend now preserves raw `premiumUsers`, `activeUsers`, `onboardedUsers`, and `newUsers7d` counts.
+- Derived percentages remain capped to 0-100% to avoid impossible percentage UI during temporary aggregate drift.
+- `freeUsers` remains derived as `max(totalUsers - premiumUsers, 0)`.
+
+### Regression tests added
+
+- More menu tests now verify that Go Premium remains visible when Premium features are locked and unlocked.
+- More menu tests now verify that Go Premium routes to the Premium tab.
+- Billing selector tests now verify Actual mode uses real entitlement state for admins.
+- Billing selector tests now verify non-admin users cannot spoof Premium through simulation state.
+- Projection Simulator tests were aligned to the current shared Premium gate copy.
+
+## Follow-up server cost and retention hardening
+
+Date: 19-Jun-2026
+
+### Server-owned operational retention
+
+- Added bounded retention metadata to new Admin audit logs and Paddle webhook event tracking docs.
+- Added a scheduled server retention cleanup function that deletes old `adminAuditLogs` and `paddle_webhook_events` records in small daily batches.
+- Cleanup is intentionally backend-only and does not change user-facing behavior, Admin layout, Premium gating, Paddle checkout flow, or job execution flow.
+- The cleanup uses conservative 90-day retention windows and capped batch deletes to avoid broad, expensive deletes.
+
+### Why this matters for scale
+
+- Admin audit logs and Paddle webhook event records are useful operationally, but they are server-owned collections that should not grow forever.
+- Keeping these records bounded reduces long-term Firestore storage, index storage, and Admin operational noise while preserving enough history for normal troubleshooting.
+- This is complementary to the existing `adminJobRuns` pruning and the queue-first reconciliation model.
+
+### Deployment note
+
+- Deploy the new `scheduledServerRetentionCleanup` scheduled Function with the other Functions changes.
+- If a Firestore TTL policy is added later for the shared `expiresAt` field, the scheduled cleanup can remain as a safe fallback or be simplified after verifying TTL behavior in production.

@@ -84,6 +84,11 @@ const ADMIN_JOB_RUN_RETENTION_LIMIT_BY_TYPE = {
   template_access_reconciliation: 10,
 };
 const ADMIN_JOB_RUN_RETENTION_PRUNE_SCAN_MULTIPLIER = 2;
+const ADMIN_AUDIT_LOG_RETENTION_DAYS = 90;
+const PADDLE_WEBHOOK_EVENT_RETENTION_DAYS = 90;
+const SERVER_RETENTION_CLEANUP_SCHEDULE = 'every 24 hours';
+const SERVER_RETENTION_CLEANUP_BATCH_LIMIT = 250;
+const SERVER_RETENTION_CLEANUP_MAX_BATCH_LIMIT = 500;
 const PREMIUM_BILLING_RECONCILIATION_SCHEDULE = 'every 6 hours';
 const PREMIUM_BILLING_RECONCILIATION_BATCH_LIMIT = 250;
 const PREMIUM_BILLING_RECONCILIATION_LOOKAHEAD_HOURS = 24;
@@ -97,6 +102,11 @@ const TEMPLATE_ACCESS_RECONCILIATION_MAX_BATCH_LIMIT = 500;
 const TEMPLATE_ACCESS_QUEUE_LOCK_TTL_MS = 20 * 60 * 1000;
 const FREE_TEMPLATE_ACCESS_LIMIT = 10;
 const TEMPLATE_ACCESS_LOCK_REASON = 'free_template_limit';
+const TRIAL_IDENTITY_RESERVATION_TTL_MS = 60 * 60 * 1000;
+const OBSERVABILITY_THROTTLE_WINDOW_MS = 60 * 1000;
+const OBSERVABILITY_THROTTLE_LIMIT_PER_KEY = 30;
+const OBSERVABILITY_THROTTLE_MAX_KEYS = 500;
+const observabilityThrottleBuckets = new Map();
 
 
 function readSecretValue(secretDefinition, fallbackEnvName) {
@@ -404,6 +414,136 @@ function buildTrialIdentity(email = '') {
   };
 }
 
+function trialIdentityDocRef(normalizedEmailHash) {
+  return db.collection('trialIdentities').doc(String(normalizedEmailHash || '').trim());
+}
+
+function isFutureTimestampValue(value, nowMs = Date.now()) {
+  return timestampToMillis(value) > nowMs;
+}
+
+function buildTrialIdentityUsagePatch({
+  uid,
+  email = '',
+  customerId = '',
+  subscriptionId = '',
+  priceId = '',
+  billingInterval = '',
+  trialEndsAt = null,
+  source = 'server',
+} = {}) {
+  const emailIdentity = buildTrialIdentity(email);
+
+  if (!emailIdentity.normalizedEmailHash) {
+    return null;
+  }
+
+  const now = admin.firestore.FieldValue.serverTimestamp();
+  return {
+    normalizedEmailHash: emailIdentity.normalizedEmailHash,
+    ownerUid: String(uid || '').trim(),
+    firstTrialUid: String(uid || '').trim(),
+    trialUsed: true,
+    trialReserved: false,
+    trialEligibilityStatus: 'used',
+    firstTrialCustomerId: String(customerId || '').trim() || null,
+    firstTrialSubscriptionId: String(subscriptionId || '').trim() || null,
+    firstTrialPriceId: String(priceId || '').trim() || null,
+    firstTrialBillingInterval: String(billingInterval || '').trim() || null,
+    trialEndedAt: trialEndsAt || null,
+    trialMarkedSource: String(source || 'server').trim(),
+    updatedAt: now,
+    createdAt: now,
+    schemaVersion: 1,
+  };
+}
+
+async function markGlobalTrialIdentityUsed(details = {}) {
+  const patch = buildTrialIdentityUsagePatch(details);
+
+  if (!patch?.normalizedEmailHash) {
+    return { claimed: false, reason: 'missing_email_hash' };
+  }
+
+  await trialIdentityDocRef(patch.normalizedEmailHash).set(patch, { merge: true });
+  return { claimed: true, reason: 'trial_identity_marked_used' };
+}
+
+async function reserveGlobalTrialIdentityForCheckout({ uid, email = '', customerId = '', source = 'checkout_intent' } = {}) {
+  const safeUid = String(uid || '').trim();
+  const emailIdentity = buildTrialIdentity(email);
+
+  if (!safeUid || !emailIdentity.normalizedEmailHash) {
+    return { reserved: true, reason: 'no_global_identity_required' };
+  }
+
+  const ref = trialIdentityDocRef(emailIdentity.normalizedEmailHash);
+  const nowMs = Date.now();
+
+  return db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(ref);
+    const data = snapshot.exists ? snapshot.data() || {} : {};
+    const ownerUid = String(data.ownerUid || data.firstTrialUid || '').trim();
+    const reservedByUid = String(data.reservedByUid || ownerUid || '').trim();
+    const reservationActive = data.trialReserved === true && isFutureTimestampValue(data.reservationExpiresAt, nowMs);
+
+    if (data.trialUsed === true) {
+      return { reserved: false, trialUsed: true, reason: 'global_trial_identity_used' };
+    }
+
+    if (reservationActive && reservedByUid && reservedByUid !== safeUid) {
+      return { reserved: false, trialUsed: true, reason: 'global_trial_identity_reserved' };
+    }
+
+    transaction.set(ref, {
+      normalizedEmailHash: emailIdentity.normalizedEmailHash,
+      ownerUid: ownerUid || safeUid,
+      reservedByUid: safeUid,
+      trialReserved: true,
+      trialEligibilityStatus: 'reserved',
+      paddleCustomerId: String(customerId || '').trim() || null,
+      reservationSource: String(source || 'checkout_intent').trim(),
+      reservationExpiresAt: admin.firestore.Timestamp.fromMillis(nowMs + TRIAL_IDENTITY_RESERVATION_TTL_MS),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: snapshot.exists ? (data.createdAt || admin.firestore.FieldValue.serverTimestamp()) : admin.firestore.FieldValue.serverTimestamp(),
+      schemaVersion: 1,
+    }, { merge: true });
+
+    return { reserved: true, trialUsed: false, reason: snapshot.exists ? 'global_trial_identity_reserved_existing' : 'global_trial_identity_reserved' };
+  });
+}
+
+async function writeLocalTrialIneligibleForUser(uid, details = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) return;
+
+  const now = admin.firestore.FieldValue.serverTimestamp();
+  const emailIdentity = buildTrialIdentity(details.email || '');
+  const trialUsed = details.trialUsed !== false;
+  const payload = {
+    ownerUid: safeUid,
+    trialUsed,
+    trialEligibilityStatus: trialUsed ? 'used' : 'temporarily_unavailable',
+    trialEligibilityReason: String(details.reason || 'trial_ineligible').trim(),
+    paddleCustomerId: String(details.paddleCustomerId || '').trim() || null,
+    normalizedEmailHash: emailIdentity.normalizedEmailHash || null,
+    schemaVersion: 1,
+    updatedAt: now,
+    createdAt: now,
+  };
+
+  await Promise.all([
+    trialEligibilityDocRef(safeUid).set(payload, { merge: true }),
+    writeSubscriptionState(safeUid, {
+      trialUsed,
+      trialEligible: false,
+      trialEligibilityStatus: payload.trialEligibilityStatus,
+      trialEligibilityReason: payload.trialEligibilityReason,
+      normalizedEmailHash: payload.normalizedEmailHash,
+    }),
+  ]);
+}
+
 function subscriptionHasTrialEvidence(subscription = {}) {
   return Boolean(getPaddleTrialEndsAt(subscription));
 }
@@ -442,6 +582,16 @@ async function markTrialUsedForUser(uid, details = {}) {
       trialStartedAt: patch.trialStartedAt,
       trialEndedAt: patch.trialEndedAt,
       normalizedEmailHash: patch.normalizedEmailHash,
+    }),
+    markGlobalTrialIdentityUsed({
+      uid: safeUid,
+      email: details.email || '',
+      customerId: patch.firstTrialCustomerId,
+      subscriptionId: patch.firstTrialSubscriptionId,
+      priceId: patch.firstTrialPriceId,
+      billingInterval: patch.firstTrialBillingInterval || '',
+      trialEndsAt: patch.trialEndedAt || null,
+      source: patch.trialMarkedSource || 'server',
     }),
   ]);
 }
@@ -500,6 +650,24 @@ async function resolveTrialEligibilityForUser({ uid, email = '', paddleCustomerI
     return { trialEligible: false, trialUsed: true, reason: 'paddle_trial_history' };
   }
 
+  const reservation = await reserveGlobalTrialIdentityForCheckout({
+    uid: safeUid,
+    email,
+    customerId: paddleCustomerId,
+    source: 'premium_checkout_intent',
+  });
+
+  if (!reservation.reserved) {
+    const globallyUsed = reservation.trialUsed !== false;
+    await writeLocalTrialIneligibleForUser(safeUid, {
+      email,
+      paddleCustomerId,
+      trialUsed: globallyUsed,
+      reason: reservation.reason || 'global_trial_identity_used',
+    });
+    return { trialEligible: false, trialUsed: globallyUsed, reason: reservation.reason || 'global_trial_identity_used' };
+  }
+
   const now = admin.firestore.FieldValue.serverTimestamp();
   const emailIdentity = buildTrialIdentity(email);
   await trialEligibilityDocRef(safeUid).set({
@@ -508,6 +676,7 @@ async function resolveTrialEligibilityForUser({ uid, email = '', paddleCustomerI
     trialEligibilityStatus: 'eligible',
     paddleCustomerId: String(paddleCustomerId || '').trim() || null,
     normalizedEmailHash: emailIdentity.normalizedEmailHash || null,
+    globalTrialIdentityStatus: reservation.reason || 'reserved',
     schemaVersion: 1,
     updatedAt: now,
     createdAt: now,
@@ -939,6 +1108,16 @@ async function getQueryCount(query) {
   return snapshot.size;
 }
 
+function buildRetentionExpiresAt(days = 90, nowMs = Date.now()) {
+  const safeDays = Math.max(1, Number(days || 90));
+  return admin.firestore.Timestamp.fromMillis(nowMs + safeDays * 24 * 60 * 60 * 1000);
+}
+
+function buildRetentionCutoff(days = 90, nowMs = Date.now()) {
+  const safeDays = Math.max(1, Number(days || 90));
+  return admin.firestore.Timestamp.fromMillis(nowMs - safeDays * 24 * 60 * 60 * 1000);
+}
+
 async function writeAdminAuditLog(adminContext, details = {}) {
   const payload = buildAdminAuditPayload({
     admin: adminContext,
@@ -948,6 +1127,7 @@ async function writeAdminAuditLog(adminContext, details = {}) {
   await adminAuditCollectionRef().add({
     ...payload,
     createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    expiresAt: buildRetentionExpiresAt(ADMIN_AUDIT_LOG_RETENTION_DAYS),
   });
 }
 
@@ -1006,6 +1186,76 @@ async function pruneAdminJobRuns(type = '') {
   await batch.commit();
 
   return { deleted: staleDocs.length, type: normalizedType, retentionLimit };
+}
+
+async function deleteStaleCollectionDocs({
+  collectionRef,
+  retentionDays,
+  limit = SERVER_RETENTION_CLEANUP_BATCH_LIMIT,
+  collectionName = 'collection',
+} = {}) {
+  if (!collectionRef || typeof collectionRef.where !== 'function') {
+    return { collectionName, checked: 0, deleted: 0, hasMore: false };
+  }
+
+  const safeLimit = Math.min(
+    Math.max(Number(limit || SERVER_RETENTION_CLEANUP_BATCH_LIMIT), 1),
+    SERVER_RETENTION_CLEANUP_MAX_BATCH_LIMIT
+  );
+  const cutoff = buildRetentionCutoff(retentionDays);
+  const snapshot = await collectionRef
+    .where('createdAt', '<=', cutoff)
+    .orderBy('createdAt', 'asc')
+    .limit(safeLimit)
+    .get();
+
+  if (snapshot.empty) {
+    return { collectionName, checked: 0, deleted: 0, hasMore: false };
+  }
+
+  const batch = db.batch();
+  snapshot.docs.forEach((doc) => batch.delete(doc.ref));
+  await batch.commit();
+
+  return {
+    collectionName,
+    checked: snapshot.size,
+    deleted: snapshot.size,
+    hasMore: snapshot.size >= safeLimit,
+  };
+}
+
+async function runServerRetentionCleanup({ limit = SERVER_RETENTION_CLEANUP_BATCH_LIMIT } = {}) {
+  const startedAtMs = Date.now();
+  const [adminAuditLogs, paddleWebhookEvents] = await Promise.all([
+    deleteStaleCollectionDocs({
+      collectionRef: adminAuditCollectionRef(),
+      collectionName: 'adminAuditLogs',
+      retentionDays: ADMIN_AUDIT_LOG_RETENTION_DAYS,
+      limit,
+    }),
+    deleteStaleCollectionDocs({
+      collectionRef: db.collection('paddle_webhook_events'),
+      collectionName: 'paddle_webhook_events',
+      retentionDays: PADDLE_WEBHOOK_EVENT_RETENTION_DAYS,
+      limit,
+    }),
+  ]);
+
+  const completedAtMs = Date.now();
+  return {
+    status: 'completed',
+    adminAuditLogs,
+    paddleWebhookEvents,
+    deleted: Number(adminAuditLogs.deleted || 0) + Number(paddleWebhookEvents.deleted || 0),
+    hasMore: Boolean(adminAuditLogs.hasMore || paddleWebhookEvents.hasMore),
+    retentionDays: {
+      adminAuditLogs: ADMIN_AUDIT_LOG_RETENTION_DAYS,
+      paddleWebhookEvents: PADDLE_WEBHOOK_EVENT_RETENTION_DAYS,
+    },
+    durationMs: completedAtMs - startedAtMs,
+    completedAt: new Date(completedAtMs).toISOString(),
+  };
 }
 
 
@@ -1338,73 +1588,38 @@ async function refreshPremiumBillingReconciliationQueue(uid, billingState = {}, 
   }, { merge: true });
 }
 
-async function listPremiumUserIdsForMetrics() {
-  const premiumUserIds = new Set();
-  const snapshot = await db.collectionGroup('entitlements').get();
+async function getPremiumUserCountForMetrics() {
+  const query = db.collectionGroup('entitlements')
+    .where('active', '==', true)
+    .where('plan', '==', 'premium');
 
-  snapshot.docs.forEach((entitlementDoc) => {
-    if (entitlementDoc.id !== 'premium') {
-      return;
-    }
-
-    if (!isPremiumEntitlementData(entitlementDoc.data() || {})) {
-      return;
-    }
-
-    const uid = getUidFromNestedUserPath(entitlementDoc.ref);
-
-    if (uid) {
-      premiumUserIds.add(uid);
-    }
-  });
-
-  return premiumUserIds;
+  return getQueryCount(query);
 }
 
 function getRecentWindowStartMs(days = ADMIN_ACTIVE_USER_WINDOW_DAYS) {
   return Date.now() - Math.max(1, Number(days || ADMIN_ACTIVE_USER_WINDOW_DAYS)) * 24 * 60 * 60 * 1000;
 }
 
-function getUidFromNestedUserPath(ref) {
-  const pathParts = String(ref?.path || '').split('/');
-  const usersIndex = pathParts.indexOf('users');
-  return usersIndex >= 0 ? String(pathParts[usersIndex + 1] || '') : '';
-}
-
 async function getAdminUserProfileMetrics() {
-  const userIds = new Set();
-  const onboardedUserIds = new Set();
-  const newUserIds = new Set();
-  const activeUserIds = new Set();
-  const recentStartMs = getRecentWindowStartMs(ADMIN_ACTIVE_USER_WINDOW_DAYS);
-  const snapshot = await db.collection('users').get();
-
-  snapshot.docs.forEach((userDoc) => {
-    const uid = String(userDoc.id || '').trim();
-    if (!uid) return;
-
-    userIds.add(uid);
-
-    if (userDoc.get('onboardingCompleted') === true) {
-      onboardedUserIds.add(uid);
-    }
-
-    if (timestampToMillis(userDoc.get('createdAt')) >= recentStartMs) {
-      newUserIds.add(uid);
-    }
-
-    if (timestampToMillis(userDoc.get('lastActiveAt')) >= recentStartMs) {
-      activeUserIds.add(uid);
-    }
-  });
+  const recentStart = admin.firestore.Timestamp.fromMillis(getRecentWindowStartMs(ADMIN_ACTIVE_USER_WINDOW_DAYS));
+  const usersRef = db.collection('users');
+  const [totalUsers, onboardedUsers, newUsers7d, activeUsers] = await Promise.all([
+    getQueryCount(usersRef),
+    getQueryCount(usersRef.where('onboardingCompleted', '==', true)),
+    getQueryCount(usersRef.where('createdAt', '>=', recentStart)),
+    getQueryCount(usersRef.where('lastActiveAt', '>=', recentStart)),
+  ]);
 
   return {
-    userIds,
-    totalUsers: userIds.size,
-    onboardedUsers: onboardedUserIds.size,
-    newUsers7d: newUserIds.size,
-    activeUsers: activeUserIds.size,
+    totalUsers,
+    onboardedUsers,
+    newUsers7d,
+    activeUsers,
   };
+}
+
+function clampPercent(value = 0) {
+  return Math.max(0, Math.min(Number(value || 0), 100));
 }
 
 function buildAdminMetricsSummary({
@@ -1415,14 +1630,14 @@ function buildAdminMetricsSummary({
   newUsers7d = 0,
 } = {}) {
   const safeTotalUsers = Math.max(0, Number(totalUsers || 0));
-  const safePremiumUsers = Math.max(0, Math.min(Number(premiumUsers || 0), safeTotalUsers));
+  const safePremiumUsers = Math.max(0, Number(premiumUsers || 0));
   const safeFreeUsers = Math.max(0, safeTotalUsers - safePremiumUsers);
-  const safeActiveUsers = Math.max(0, Math.min(Number(activeUsers || 0), safeTotalUsers));
-  const safeOnboardedUsers = Math.max(0, Math.min(Number(onboardedUsers || 0), safeTotalUsers));
-  const safeNewUsers7d = Math.max(0, Math.min(Number(newUsers7d || 0), safeTotalUsers));
-  const conversionRate = safeTotalUsers ? Number(((safePremiumUsers / safeTotalUsers) * 100).toFixed(1)) : 0;
-  const activationRate = safeTotalUsers ? Number(((safeOnboardedUsers / safeTotalUsers) * 100).toFixed(1)) : 0;
-  const activeRate = safeTotalUsers ? Number(((safeActiveUsers / safeTotalUsers) * 100).toFixed(1)) : 0;
+  const safeActiveUsers = Math.max(0, Number(activeUsers || 0));
+  const safeOnboardedUsers = Math.max(0, Number(onboardedUsers || 0));
+  const safeNewUsers7d = Math.max(0, Number(newUsers7d || 0));
+  const conversionRate = safeTotalUsers ? Number(clampPercent((safePremiumUsers / safeTotalUsers) * 100).toFixed(1)) : 0;
+  const activationRate = safeTotalUsers ? Number(clampPercent((safeOnboardedUsers / safeTotalUsers) * 100).toFixed(1)) : 0;
+  const activeRate = safeTotalUsers ? Number(clampPercent((safeActiveUsers / safeTotalUsers) * 100).toFixed(1)) : 0;
 
   return {
     totalUsers: safeTotalUsers,
@@ -1522,14 +1737,13 @@ async function refreshDynamicAdminSummary(baseSummary = {}) {
 }
 
 async function computeAndPersistAdminMetricsSnapshot() {
-  const [profileMetrics, premiumUserIds] = await Promise.all([
+  const [profileMetrics, premiumUsers] = await Promise.all([
     getAdminUserProfileMetrics(),
-    listPremiumUserIdsForMetrics(),
+    getPremiumUserCountForMetrics(),
   ]);
-  const premiumProfileCount = [...premiumUserIds].filter((uid) => profileMetrics.userIds.has(uid)).length;
   const baseSummary = buildAdminMetricsSummary({
     totalUsers: profileMetrics.totalUsers,
-    premiumUsers: premiumProfileCount,
+    premiumUsers,
     activeUsers: profileMetrics.activeUsers,
     onboardedUsers: profileMetrics.onboardedUsers,
     newUsers7d: profileMetrics.newUsers7d,
@@ -1593,21 +1807,6 @@ function buildMetricSeries(points = [], key) {
   }));
 }
 
-function createDaySetMap(dayKeys = []) {
-  return new Map(dayKeys.map((dayKey) => [dayKey, new Set()]));
-}
-
-function addUidToDaySet(dayMap, dayKey, uid) {
-  const normalizedDayKey = normalizeIsoDayKey(dayKey);
-  const normalizedUid = String(uid || '').trim();
-
-  if (!normalizedDayKey || !normalizedUid || !dayMap.has(normalizedDayKey)) {
-    return;
-  }
-
-  dayMap.get(normalizedDayKey).add(normalizedUid);
-}
-
 function getDayKeyFromTimestampValue(value) {
   const millis = timestampToMillis(value);
   return millis > 0 ? formatDayKey(new Date(millis)) : '';
@@ -1647,47 +1846,8 @@ async function buildAdminDailyMovementPoints(dayKeys = []) {
   const normalizedDayKeys = Array.isArray(dayKeys) && dayKeys.length
     ? dayKeys.slice(0, ADMIN_METRICS_MAX_TREND_DAYS)
     : resolveAdminMetricRange({}).dayKeys;
-  const newUsersByDay = createDaySetMap(normalizedDayKeys);
-  const premiumStartsByDay = createDaySetMap(normalizedDayKeys);
-  const premiumEndsByDay = createDaySetMap(normalizedDayKeys);
 
-  const [usersSnapshot, entitlementsSnapshot] = await Promise.all([
-    db.collection('users').get(),
-    db.collectionGroup('entitlements').get(),
-  ]);
-
-  usersSnapshot.docs.forEach((userDoc) => {
-    const uid = String(userDoc.id || '').trim();
-    const createdDayKey = getDayKeyFromTimestampValue(userDoc.get('createdAt'));
-    addUidToDaySet(newUsersByDay, createdDayKey, uid);
-  });
-
-  entitlementsSnapshot.docs.forEach((entitlementDoc) => {
-    if (entitlementDoc.id !== 'premium') {
-      return;
-    }
-
-    const uid = getUidFromNestedUserPath(entitlementDoc.ref);
-    const data = entitlementDoc.data() || {};
-    addUidToDaySet(premiumStartsByDay, getPremiumStartDayKey(data), uid);
-    addUidToDaySet(premiumEndsByDay, getPremiumEndDayKey(data), uid);
-  });
-
-  return normalizedDayKeys.map((dayKey) => {
-    const newUserIds = newUsersByDay.get(dayKey) || new Set();
-    const premiumStartIds = premiumStartsByDay.get(dayKey) || new Set();
-    const premiumEndIds = premiumEndsByDay.get(dayKey) || new Set();
-    const newFreeUsers = [...newUserIds].filter((uid) => !premiumStartIds.has(uid)).length;
-
-    return {
-      label: dayKey,
-      dayKey,
-      newUsers: newUserIds.size,
-      newFreeUsers,
-      premiumStarts: premiumStartIds.size,
-      premiumEnds: premiumEndIds.size,
-    };
-  });
+  return readDailyMovementPoints(normalizedDayKeys);
 }
 
 function buildAdminTrendPayloadFromPoints(points = [], range = {}) {
@@ -2302,11 +2462,16 @@ async function listDueAutoLogSchedules(limit = AUTO_LOG_SCHEDULE_BATCH_LIMIT) {
 }
 
 async function listPremiumUserIdsForAutoBackfill(limit = AUTO_LOG_JOB_DEFAULT_USER_LIMIT) {
+  const safeLimit = Math.min(Math.max(Number(limit || AUTO_LOG_JOB_DEFAULT_USER_LIMIT), 1), 500);
   const premiumUserIds = [];
-  const snapshot = await db.collectionGroup('entitlements').get();
+  const snapshot = await db.collectionGroup('entitlements')
+    .where('active', '==', true)
+    .where('plan', '==', 'premium')
+    .limit(safeLimit)
+    .get();
 
   for (const entitlementDoc of snapshot.docs) {
-    if (premiumUserIds.length >= limit) break;
+    if (premiumUserIds.length >= safeLimit) break;
     if (entitlementDoc.id !== 'premium') continue;
     if (!isPremiumEntitlementData(entitlementDoc.data() || {})) continue;
 
@@ -3070,6 +3235,34 @@ async function patchTemplateAccessDoc(batchState, ref, patch) {
   }
 }
 
+function isBlankTemplateLockReason(value) {
+  return String(value || '').trim() === '';
+}
+
+function isTemplateAccessPatchNeeded(templateData = {}, { shouldLock = false, rank = 0 } = {}) {
+  const accessState = String(templateData.accessState || '').trim();
+  const existingRank = Number(templateData.templateAccessRank || 0);
+
+  if (existingRank !== Number(rank || 0)) {
+    return true;
+  }
+
+  if (shouldLock) {
+    return !(
+      templateData.premiumLocked === true &&
+      accessState === 'locked' &&
+      String(templateData.premiumLockReason || '').trim() === TEMPLATE_ACCESS_LOCK_REASON &&
+      Boolean(templateData.premiumLockedAt)
+    );
+  }
+
+  return !(
+    templateData.premiumLocked === false &&
+    accessState === 'available' &&
+    isBlankTemplateLockReason(templateData.premiumLockReason)
+  );
+}
+
 async function reconcileTemplateAccessForUser(uid, options = {}) {
   const safeUid = String(uid || '').trim();
   if (!safeUid) {
@@ -3102,6 +3295,8 @@ async function reconcileTemplateAccessForUser(uid, options = {}) {
     templatesLocked: 0,
     templatesUnlocked: 0,
     templatesAlreadyCorrect: 0,
+    templatesUpdated: 0,
+    templatesSkippedNoop: 0,
     freeTemplateLimit: FREE_TEMPLATE_ACCESS_LIMIT,
     accessMode: premiumActive ? 'premium_unlimited' : 'free_limited',
   };
@@ -3133,6 +3328,12 @@ async function reconcileTemplateAccessForUser(uid, options = {}) {
       summary.templatesAlreadyCorrect += 1;
     }
 
+    if (!isTemplateAccessPatchNeeded(template.data, { shouldLock, rank })) {
+      summary.templatesSkippedNoop += 1;
+      continue;
+    }
+
+    summary.templatesUpdated += 1;
     await patchTemplateAccessDoc(batchState, template.ref, patch);
   }
 
@@ -3155,6 +3356,8 @@ function buildTemplateAccessJobRunSummary(result = {}) {
     templatesChecked: Number(result.templatesChecked || 0),
     templatesLocked: Number(result.templatesLocked || 0),
     templatesUnlocked: Number(result.templatesUnlocked || 0),
+    templatesUpdated: Number(result.templatesUpdated || 0),
+    templatesSkippedNoop: Number(result.templatesSkippedNoop || 0),
     skippedLocked: Number(result.skippedLocked || 0),
     skippedInvalid: Number(result.skippedInvalid || 0),
     failures: Number(result.failures || 0),
@@ -3185,6 +3388,8 @@ async function runTemplateAccessReconciliationCore({
     templatesChecked: 0,
     templatesLocked: 0,
     templatesUnlocked: 0,
+    templatesUpdated: 0,
+    templatesSkippedNoop: 0,
     skippedLocked: 0,
     skippedInvalid: 0,
     failures: 0,
@@ -3210,6 +3415,8 @@ async function runTemplateAccessReconciliationCore({
       summary.templatesChecked += Number(result.templatesChecked || 0);
       summary.templatesLocked += Number(result.templatesLocked || 0);
       summary.templatesUnlocked += Number(result.templatesUnlocked || 0);
+      summary.templatesUpdated = Number(summary.templatesUpdated || 0) + Number(result.templatesUpdated || 0);
+      summary.templatesSkippedNoop = Number(summary.templatesSkippedNoop || 0) + Number(result.templatesSkippedNoop || 0);
       if (result.premiumActive) summary.premiumUsersUnlocked += 1;
       else summary.freeUsersCapped += 1;
 
@@ -3655,6 +3862,7 @@ async function markPaddleWebhookEventProcessingStarted(event) {
         attempts: 1,
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        expiresAt: buildRetentionExpiresAt(PADDLE_WEBHOOK_EVENT_RETENTION_DAYS),
       });
 
       return { shouldProcess: true, duplicate: false };
@@ -3674,6 +3882,7 @@ async function markPaddleWebhookEventProcessingStarted(event) {
         status: 'processing',
         attempts: attempts + 1,
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        expiresAt: buildRetentionExpiresAt(PADDLE_WEBHOOK_EVENT_RETENTION_DAYS),
       },
       { merge: true }
     );
@@ -3692,6 +3901,7 @@ async function markPaddleWebhookEventProcessed(eventId, payload = {}) {
       status: 'processed',
       processedAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      expiresAt: buildRetentionExpiresAt(PADDLE_WEBHOOK_EVENT_RETENTION_DAYS),
       ...payload,
     },
     { merge: true }
@@ -3709,6 +3919,7 @@ async function markPaddleWebhookEventFailed(eventId, error) {
       errorMessage: String(error?.message || 'Webhook processing failed.'),
       failedAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      expiresAt: buildRetentionExpiresAt(PADDLE_WEBHOOK_EVENT_RETENTION_DAYS),
     },
     { merge: true }
   );
@@ -3752,6 +3963,50 @@ async function handlePaddleWebhookEvent(event) {
 }
 
 
+function pruneObservabilityThrottleBuckets(nowMs = Date.now()) {
+  for (const [key, bucket] of observabilityThrottleBuckets.entries()) {
+    if (!bucket || nowMs - Number(bucket.windowStartedAt || 0) > OBSERVABILITY_THROTTLE_WINDOW_MS * 2) {
+      observabilityThrottleBuckets.delete(key);
+    }
+  }
+
+  if (observabilityThrottleBuckets.size <= OBSERVABILITY_THROTTLE_MAX_KEYS) {
+    return;
+  }
+
+  const excess = observabilityThrottleBuckets.size - OBSERVABILITY_THROTTLE_MAX_KEYS;
+  let removed = 0;
+  for (const key of observabilityThrottleBuckets.keys()) {
+    observabilityThrottleBuckets.delete(key);
+    removed += 1;
+    if (removed >= excess) break;
+  }
+}
+
+function buildObservabilityThrottleKey(req, record = {}) {
+  const origin = normalizeOrigin(req?.headers?.origin || '') || 'same-origin';
+  const type = String(record.type || 'unknown').trim().toLowerCase() || 'unknown';
+  const route = String(record.context?.route || record.payload?.route || '').trim().slice(0, 120) || 'unknown_route';
+  const message = String(record.payload?.message || record.payload?.name || '').trim().slice(0, 160) || 'unknown_message';
+  return `${origin}|${type}|${route}|${message}`;
+}
+
+function shouldThrottleObservabilityRecord(req, record = {}) {
+  const nowMs = Date.now();
+  pruneObservabilityThrottleBuckets(nowMs);
+  const key = buildObservabilityThrottleKey(req, record);
+  const current = observabilityThrottleBuckets.get(key);
+
+  if (!current || nowMs - Number(current.windowStartedAt || 0) > OBSERVABILITY_THROTTLE_WINDOW_MS) {
+    observabilityThrottleBuckets.set(key, { windowStartedAt: nowMs, count: 1 });
+    return false;
+  }
+
+  current.count = Number(current.count || 0) + 1;
+  observabilityThrottleBuckets.set(key, current);
+  return current.count > OBSERVABILITY_THROTTLE_LIMIT_PER_KEY;
+}
+
 exports.ingestObservabilityRecord = onRequest(
   {
     region: REGION,
@@ -3779,6 +4034,11 @@ exports.ingestObservabilityRecord = onRequest(
 
     const record = sanitizeObservabilityRecord(await readJsonBody(req));
     const level = resolveObservabilityLogLevel(record);
+
+    if (shouldThrottleObservabilityRecord(req, record)) {
+      res.status(202).json({ accepted: true, throttled: true });
+      return;
+    }
 
     const logPayload = {
       type: record.type,
@@ -5035,6 +5295,21 @@ exports.scheduledAutoLogBackfill = onSchedule(
         metadata: { source: 'scheduled' },
       }
     );
+  }
+);
+
+exports.scheduledServerRetentionCleanup = onSchedule(
+  {
+    region: REGION,
+    schedule: SERVER_RETENTION_CLEANUP_SCHEDULE,
+    timeZone: 'UTC',
+    memory: '256MiB',
+    timeoutSeconds: 180,
+  },
+  async () => {
+    const result = await runServerRetentionCleanup();
+
+    logger.info('server_retention_cleanup_completed', result);
   }
 );
 

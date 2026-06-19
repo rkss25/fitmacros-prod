@@ -77,4 +77,47 @@ describe('billingStore selectors admin plan simulation', () => {
     expect(gateState.locked).toBe(true);
     expect(gateState.ready).toBe(true);
   });
+
+  it('uses the real entitlement state in Actual mode even for admins', () => {
+    resetStores({
+      admin: true,
+      simulationMode: ADMIN_PLAN_SIMULATION_MODES.ACTUAL,
+      subscription: {
+        plan: 'premium',
+        status: 'active',
+        entitlements: { [featureKeys.simulator]: true },
+      },
+    });
+
+    const planSummary = selectPlanSummary();
+    const gateState = selectPremiumGateState(featureKeys.simulator);
+
+    expect(planSummary.isPremium).toBe(true);
+    expect(planSummary.isAdminPlanSimulation).toBe(false);
+    expect(selectFeatureAllowed(featureKeys.simulator)).toBe(true);
+    expect(gateState.allowed).toBe(true);
+    expect(gateState.locked).toBe(false);
+  });
+
+  it('does not let non-admin users spoof Premium through simulation state', () => {
+    resetStores({
+      admin: false,
+      simulationMode: ADMIN_PLAN_SIMULATION_MODES.PREMIUM,
+      subscription: {
+        plan: 'free',
+        status: 'free',
+        entitlements: {},
+      },
+    });
+
+    const planSummary = selectPlanSummary();
+    const gateState = selectPremiumGateState(featureKeys.simulator);
+
+    expect(planSummary.isPremium).toBe(false);
+    expect(planSummary.isAdminPlanSimulation).toBe(false);
+    expect(selectFeatureAllowed(featureKeys.simulator)).toBe(false);
+    expect(gateState.allowed).toBe(false);
+    expect(gateState.locked).toBe(true);
+  });
+
 });

@@ -101,6 +101,34 @@ describe('observability transport', () => {
       })
     );
   });
+
+  it('keeps noisy repeated remote records local after the per-minute threshold', async () => {
+    vi.doMock('../config/runtimeConfig', () => ({
+      runtimeConfig: {
+        app: {
+          env: 'staging',
+          version: 'test',
+        },
+        observability: {
+          ingestUrl: 'https://us-central1-fitmacros-219b1.cloudfunctions.net/ingestObservabilityRecord',
+        },
+      },
+    }));
+
+    const transport = await import('./transport');
+
+    for (let i = 0; i < 12; i += 1) {
+      transport.publishObservabilityRecord(
+        'error',
+        { message: 'repeat failure' },
+        { area: 'test', route: '/same-route' }
+      );
+    }
+
+    expect(transport.getObservabilityRecords('error')).toHaveLength(12);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(10);
+  });
+
 });
 
 // FILE: /src/lib/observability/transport.test.js

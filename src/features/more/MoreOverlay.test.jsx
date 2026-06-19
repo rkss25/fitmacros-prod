@@ -1,0 +1,184 @@
+import React from 'react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mockCloseMoreOverlay = vi.fn();
+const mockSetActiveTab = vi.fn();
+const mockOpenMoreContextScreen = vi.fn();
+const mockSetAccent = vi.fn();
+const mockSetTheme = vi.fn();
+const mockOpenPremiumPrompt = vi.fn();
+const mockRecordPwaInstallSurfaceShown = vi.fn();
+
+let mockFeatureAllowed = false;
+let mockIsAdmin = false;
+
+function MockIcon(props) {
+  return <svg aria-hidden="true" {...props} />;
+}
+
+vi.mock('../../components/ui/appIcons', () => ({
+  appIcons: {
+    more: {
+      premium: MockIcon,
+      admin: MockIcon,
+      simulator: MockIcon,
+      home: MockIcon,
+      about: MockIcon,
+      features: MockIcon,
+      pricing: MockIcon,
+      articles: MockIcon,
+      roadmap: MockIcon,
+      careers: MockIcon,
+      install: MockIcon,
+      support: MockIcon,
+      troubleshooting: MockIcon,
+      faq: MockIcon,
+      status: MockIcon,
+      contact: MockIcon,
+      feedback: MockIcon,
+      terms: MockIcon,
+      privacy: MockIcon,
+      cookies: MockIcon,
+      accountDelete: MockIcon,
+      deleteAccount: MockIcon,
+      theme: MockIcon,
+      accent: MockIcon,
+      signOut: MockIcon,
+      themeSystem: MockIcon,
+      themeDark: MockIcon,
+      themeLight: MockIcon,
+    },
+  },
+}));
+
+vi.mock('../../components/consent/ConsentPreferencesSheet', () => ({
+  default: () => null,
+}));
+
+vi.mock('../../components/ui/overlays/DialogOverlay', () => ({
+  default: ({ open, children }) => (open ? <div data-testid="more-overlay">{children}</div> : null),
+}));
+
+vi.mock('../../components/ui/ScrollDownIndicator', () => ({
+  default: () => null,
+}));
+
+vi.mock('../../components/ui/UserAvatar', () => ({
+  default: () => <div data-testid="user-avatar" />,
+}));
+
+vi.mock('../../components/premium/PremiumLockBadge', () => ({
+  default: () => <span>Locked</span>,
+}));
+
+vi.mock('../../components/premium/usePremiumPrompt', () => ({
+  default: () => ({ openPremiumPrompt: mockOpenPremiumPrompt }),
+}));
+
+vi.mock('../../lib/hooks/usePwaInstallPrompt', () => ({
+  default: () => ({ recordSurfaceShown: mockRecordPwaInstallSurfaceShown }),
+}));
+
+vi.mock('../../lib/firebase/onboardingRepo', () => ({
+  getInitialOnboardingRecord: vi.fn(async () => null),
+}));
+
+vi.mock('../../lib/firebase/profilePhotoRepo', () => ({
+  getProfilePhotoDownloadUrl: vi.fn(async () => ''),
+}));
+
+vi.mock('../../lib/observability/errorReporter', () => ({
+  reportError: vi.fn(),
+}));
+
+vi.mock('../../stores/authStore', () => ({
+  useAuthStore: (selector) => selector({
+    user: { uid: 'user-1', email: 'user@example.com' },
+    logout: vi.fn(async () => undefined),
+  }),
+}));
+
+vi.mock('../../stores/authStore.selectors', () => ({
+  useIsAdmin: () => mockIsAdmin,
+}));
+
+vi.mock('../../stores/billingStore.selectors', () => ({
+  useFeatureAllowed: () => mockFeatureAllowed,
+}));
+
+vi.mock('../../stores/profileStore.selectors', () => ({
+  useProfileRecord: () => ({ profile: { displayName: 'Ronel' } }),
+  useSavedProfile: () => ({ displayName: 'Ronel', sex: 'male' }),
+}));
+
+vi.mock('../../stores/uiStore.selectors', () => ({
+  useAccent: () => 'green',
+  useCloseMoreOverlayAction: () => mockCloseMoreOverlay,
+  useMoreOverlayOpen: () => true,
+  useOpenMoreContextScreenAction: () => mockOpenMoreContextScreen,
+  useSetAccentAction: () => mockSetAccent,
+  useSetActiveTabAction: () => mockSetActiveTab,
+  useSetThemeAction: () => mockSetTheme,
+  useTheme: () => 'dark',
+}));
+
+import MoreOverlay from './MoreOverlay';
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mockFeatureAllowed = false;
+  mockIsAdmin = false;
+
+  window.requestAnimationFrame = vi.fn((callback) => {
+    callback();
+    return 1;
+  });
+  window.cancelAnimationFrame = vi.fn();
+  window.getComputedStyle = vi.fn(() => ({
+    getPropertyValue: () => '28',
+    columnGap: '8px',
+    gap: '8px',
+  }));
+  Element.prototype.scrollTo = vi.fn();
+});
+
+afterEach(() => {
+  cleanup();
+});
+
+describe('MoreOverlay premium visibility', () => {
+  it('keeps Go Premium visible when Premium features are locked', () => {
+    mockFeatureAllowed = false;
+
+    render(<MoreOverlay />);
+
+    expect(screen.getByText('Go Premium')).toBeInTheDocument();
+    expect(screen.getByText('View Plans')).toBeInTheDocument();
+    expect(screen.getByText('Simulator')).toBeInTheDocument();
+    expect(screen.getByText('Locked')).toBeInTheDocument();
+  });
+
+  it('keeps Go Premium visible when Premium features are unlocked', () => {
+    mockFeatureAllowed = true;
+
+    render(<MoreOverlay />);
+
+    expect(screen.getByText('Go Premium')).toBeInTheDocument();
+    expect(screen.getByText('View Plans')).toBeInTheDocument();
+    expect(screen.queryByText('Locked')).not.toBeInTheDocument();
+  });
+
+  it('routes Go Premium to the Premium tab instead of hiding it behind simulator state', () => {
+    mockFeatureAllowed = true;
+
+    render(<MoreOverlay />);
+
+    fireEvent.click(screen.getByText('Go Premium'));
+
+    expect(mockCloseMoreOverlay).toHaveBeenCalled();
+    expect(mockSetActiveTab).toHaveBeenCalledWith('premium');
+  });
+});
+
+// FILE: /src/features/more/MoreOverlay.test.jsx

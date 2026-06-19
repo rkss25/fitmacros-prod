@@ -4,6 +4,10 @@ import { captureObservabilityRecord } from './sentry';
 
 const OBSERVABILITY_RECORDS_KEY = '__fitmacrosObservabilityRecords';
 const MAX_OBSERVABILITY_RECORDS = 1000;
+const REMOTE_THROTTLE_WINDOW_MS = 60 * 1000;
+const REMOTE_THROTTLE_LIMIT_PER_KEY = 10;
+const REMOTE_THROTTLE_MAX_KEYS = 250;
+const remoteThrottleBuckets = new Map();
 
 function getRecordStore() {
   if (typeof window === 'undefined') {
@@ -86,6 +90,49 @@ function sendWithFetch(url, payload) {
   });
 }
 
+function pruneRemoteThrottleBuckets(nowMs = Date.now()) {
+  for (const [key, bucket] of remoteThrottleBuckets.entries()) {
+    if (!bucket || nowMs - Number(bucket.windowStartedAt || 0) > REMOTE_THROTTLE_WINDOW_MS * 2) {
+      remoteThrottleBuckets.delete(key);
+    }
+  }
+
+  if (remoteThrottleBuckets.size <= REMOTE_THROTTLE_MAX_KEYS) {
+    return;
+  }
+
+  const excess = remoteThrottleBuckets.size - REMOTE_THROTTLE_MAX_KEYS;
+  let removed = 0;
+  for (const key of remoteThrottleBuckets.keys()) {
+    remoteThrottleBuckets.delete(key);
+    removed += 1;
+    if (removed >= excess) break;
+  }
+}
+
+function buildRemoteThrottleKey(record = {}) {
+  const type = String(record.type || 'unknown').trim().toLowerCase() || 'unknown';
+  const route = String(record.context?.route || record.payload?.route || '').trim().slice(0, 120) || 'unknown_route';
+  const message = String(record.payload?.message || record.payload?.name || '').trim().slice(0, 160) || 'unknown_message';
+  return `${type}|${route}|${message}`;
+}
+
+function shouldThrottleRemoteRecord(record = {}) {
+  const nowMs = Date.now();
+  pruneRemoteThrottleBuckets(nowMs);
+  const key = buildRemoteThrottleKey(record);
+  const current = remoteThrottleBuckets.get(key);
+
+  if (!current || nowMs - Number(current.windowStartedAt || 0) > REMOTE_THROTTLE_WINDOW_MS) {
+    remoteThrottleBuckets.set(key, { windowStartedAt: nowMs, count: 1 });
+    return false;
+  }
+
+  current.count = Number(current.count || 0) + 1;
+  remoteThrottleBuckets.set(key, current);
+  return current.count > REMOTE_THROTTLE_LIMIT_PER_KEY;
+}
+
 function sendToRemoteSink(record) {
   const transportUrl = buildTransportUrl();
 
@@ -120,8 +167,11 @@ export function publishObservabilityRecord(type, payload = {}, context = {}) {
   };
 
   persistRecord(record);
-  sendToRemoteSink(record);
-  captureObservabilityRecord(record);
+
+  if (!shouldThrottleRemoteRecord(record)) {
+    sendToRemoteSink(record);
+    captureObservabilityRecord(record);
+  }
 
   return record;
 }
