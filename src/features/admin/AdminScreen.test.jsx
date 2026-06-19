@@ -109,6 +109,8 @@ const adminGetServerJobsOverview = vi.fn(async () => ({
     jobs: {
       autoBackfill: {
         label: 'Auto-log Backfill',
+        description: 'Creates due server-owned recurring meal logs for eligible Premium users.',
+        schedule: 'every 30 minutes',
         running: false,
         status: 'ready',
         due: 3,
@@ -129,6 +131,8 @@ const adminPreviewServerJob = vi.fn(async () => ({
     jobs: {
       autoBackfill: {
         label: 'Auto-log Backfill',
+        description: 'Creates due server-owned recurring meal logs for eligible Premium users.',
+        schedule: 'every 30 minutes',
         running: false,
         status: 'ready',
         due: 3,
@@ -145,6 +149,8 @@ const adminRunServerJob = vi.fn(async () => ({
     jobs: {
       autoBackfill: {
         label: 'Auto-log Backfill',
+        description: 'Creates due server-owned recurring meal logs for eligible Premium users.',
+        schedule: 'every 30 minutes',
         running: false,
         status: 'ready',
         due: 0,
@@ -253,10 +259,10 @@ describe('AdminScreen', () => {
     expect(screen.getByText('Total Users')).toBeInTheDocument();
     expect(screen.getByText('Active Users (7d)')).toBeInTheDocument();
     expect(screen.getByText('New Users (7d)')).toBeInTheDocument();
-    expect(screen.getByText('Activation Rate')).toBeInTheDocument();
-    expect(screen.getByText('Active Rate (7d)')).toBeInTheDocument();
-    expect(screen.getAllByText('Premium Starts').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Premium Ends').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Activation Rate')).not.toBeInTheDocument();
+    expect(screen.queryByText('Active Rate (7d)')).not.toBeInTheDocument();
+    expect(screen.getByText('Premium Starts (7d)')).toBeInTheDocument();
+    expect(screen.getByText('Premium Ends (7d)')).toBeInTheDocument();
     expect(screen.getByText('Avg New')).toBeInTheDocument();
     expect(screen.getByText('Avg Free')).toBeInTheDocument();
     expect(screen.getByText('Avg PremStart')).toBeInTheDocument();
@@ -268,6 +274,9 @@ describe('AdminScreen', () => {
     expect(screen.getByRole('button', { name: 'Actual' })).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getAllByText('Online').length).toBeGreaterThanOrEqual(4);
+      expect(screen.getByText('Description')).toBeInTheDocument();
+      expect(screen.getByText(/server-owned recurring meal logs/i)).toBeInTheDocument();
+      expect(screen.getByText('Scheduled: Every 30 minutes')).toBeInTheDocument();
       expect(screen.getByRole('heading', { name: 'Logs' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Download job logs CSV/i })).toBeInTheDocument();
       expect(screen.getByText('When (Local)')).toBeInTheDocument();
@@ -275,6 +284,52 @@ describe('AdminScreen', () => {
       expect(screen.getAllByText('dry_run').length).toBeGreaterThan(0);
     });
   });
+
+  it('switches selected server jobs without auto-refreshing backend data', async () => {
+    resetStores({
+      user: { uid: 'owner-1', email: 'owner@example.com' },
+      adminClaims: { admin: true, adminRole: 'owner', adminScopes: {} },
+      adminClaimsStatus: 'loaded',
+    });
+
+    render(React.createElement(AdminScreen));
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Jobs')).toBeInTheDocument();
+    });
+    const overviewCalls = adminGetServerJobsOverview.mock.calls.length;
+    const jobRunCalls = adminGetJobRuns.mock.calls.length;
+
+    fireEvent.change(screen.getByLabelText('Jobs'), { target: { value: 'premiumBillingReconciliation' } });
+
+    expect(adminGetServerJobsOverview).toHaveBeenCalledTimes(overviewCalls);
+    expect(adminGetJobRuns).toHaveBeenCalledTimes(jobRunCalls);
+  });
+
+
+  it('runs the selected server job without refreshing all job overview data again', async () => {
+    resetStores({
+      user: { uid: 'owner-1', email: 'owner@example.com' },
+      adminClaims: { admin: true, adminRole: 'owner', adminScopes: {} },
+      adminClaimsStatus: 'loaded',
+    });
+
+    render(React.createElement(AdminScreen));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Dry Run' })).toBeInTheDocument();
+    });
+    const overviewCalls = adminGetServerJobsOverview.mock.calls.length;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dry Run' }));
+
+    await waitFor(() => {
+      expect(adminPreviewServerJob).toHaveBeenCalledWith('autoBackfill');
+    });
+    expect(adminGetServerJobsOverview).toHaveBeenCalledTimes(overviewCalls);
+    expect(adminGetJobRuns.mock.calls.at(-1)?.[0]).toEqual({ type: 'auto_backfill', limit: 48 });
+  });
+
 
   it('refreshes user trends from the chart action', async () => {
     resetStores({

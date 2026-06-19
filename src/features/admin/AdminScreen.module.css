@@ -163,17 +163,25 @@
   width: min(100%, 340px);
 }
 
-.serverJobMeta {
-  display: grid;
-  gap: 2px;
+.serverJobSelectControl,
+.serverJobSelectControl:focus,
+.serverJobSelectControl:focus-visible {
+  box-shadow: none !important;
+  filter: none;
 }
 
-.serverJobDescription,
-.serverJobSchedule {
-  margin: 0;
+.serverJobDescriptionCard {
+  gap: 6px;
+}
+
+.serverJobDescriptionCard :global(strong) {
+  display: grid;
+  gap: 4px;
   color: var(--type-color-page-description);
   font-size: var(--type-size-caption);
   line-height: 1.35;
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0;
 }
 
 .serverJobSchedule {

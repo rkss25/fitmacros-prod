@@ -466,8 +466,8 @@ function getSystemHealthItems({ overview, adminError }) {
 
   return [
     { key: 'database', icon: Cloud, label: 'Database', value: getHealthStatusLabel(databaseStatus), status: databaseStatus },
-    { key: 'admin-api', icon: Server, label: 'Admin API', value: getHealthStatusLabel(adminApiStatus), status: adminApiStatus },
     { key: 'billing', icon: CreditCard, label: 'Billing', value: getHealthStatusLabel(billingStatus), status: billingStatus },
+    { key: 'admin-api', icon: Server, label: 'API', value: getHealthStatusLabel(adminApiStatus), status: adminApiStatus },
     { key: 'server-jobs', icon: BriefcaseBusiness, label: 'Server Jobs', value: getHealthStatusLabel(serverJobsStatus), status: serverJobsStatus },
   ];
 }
@@ -909,6 +909,22 @@ export default function AdminScreen() {
     return Boolean(ok);
   }, [selectedServerJobKey, updateAdminData]);
 
+  const refreshJobRunsData = useCallback(async (jobKey = selectedServerJobKey) => {
+    const selectedOption = getSelectedServerJobOption(jobKey);
+    const jobRunsResult = await adminGetJobRuns({ type: selectedOption.type, limit: selectedOption.logLimit });
+
+    updateAdminData((current) => ({
+      ...current,
+      jobRuns: jobRunsResult.ok ? jobRunsResult.payload?.jobs || [] : current.jobRuns,
+      refreshedAt: jobRunsResult.ok
+        ? mergeRefreshState(current.refreshedAt, getSectionRefreshPatch('serverJobs').refreshedAt)
+        : mergeRefreshState(current.refreshedAt),
+      error: jobRunsResult.ok ? '' : jobRunsResult.error || 'Unable to load job logs.',
+    }));
+
+    return Boolean(jobRunsResult.ok);
+  }, [selectedServerJobKey, updateAdminData]);
+
   const refreshAdminSessionData = useCallback(async () => {
     await Promise.all([
       refreshOverviewData(),
@@ -950,15 +966,8 @@ export default function AdminScreen() {
     }
   }
 
-  async function handleServerJobChange(event) {
-    const nextJobKey = event.target.value;
-    setSelectedServerJobKey(nextJobKey);
-    setJobsRefreshing(true);
-    try {
-      await refreshBackfillData(nextJobKey);
-    } finally {
-      setJobsRefreshing(false);
-    }
+  function handleServerJobChange(event) {
+    setSelectedServerJobKey(event.target.value);
   }
 
   function mergeServerJobResult(result) {
@@ -984,6 +993,7 @@ export default function AdminScreen() {
           ...jobs,
         },
       },
+      refreshedAt: mergeRefreshState(current.refreshedAt, getSectionRefreshPatch('serverJobs').refreshedAt),
       error: '',
     }));
   }
@@ -994,7 +1004,7 @@ export default function AdminScreen() {
     try {
       const result = await adminPreviewServerJob(selectedOption.key);
       mergeServerJobResult(result);
-      await refreshBackfillData(selectedOption.key);
+      await refreshJobRunsData(selectedOption.key);
       showFeedbackToast({ variant: result?.ok ? 'success' : 'error', message: result?.ok ? 'Dry run complete.' : 'Dry run failed.' });
     } finally {
       setJobActionRunning('');
@@ -1007,7 +1017,7 @@ export default function AdminScreen() {
     try {
       const result = await adminRunServerJob(selectedOption.key);
       mergeServerJobResult(result);
-      await refreshBackfillData(selectedOption.key);
+      await refreshJobRunsData(selectedOption.key);
       showFeedbackToast({ variant: result?.ok ? 'success' : 'error', message: result?.ok ? 'Run complete.' : 'Run failed.' });
     } finally {
       setJobActionRunning('');
@@ -1159,6 +1169,14 @@ export default function AdminScreen() {
   const jobSummary = overview?.jobs?.[selectedServerJobOption.key] || {};
   const serverJobDescriptionText = String(jobSummary.description || '').trim();
   const serverJobScheduleText = formatServerJobSchedule(jobSummary.schedule || '');
+  const serverJobDescriptionValue = serverJobDescriptionText || serverJobScheduleText
+    ? (
+      <>
+        {serverJobDescriptionText ? <span>{serverJobDescriptionText}</span> : null}
+        {serverJobScheduleText ? <span className={styles.serverJobSchedule}>Scheduled: {serverJobScheduleText}</span> : null}
+      </>
+    )
+    : '—';
   const selectedJobRuns = adminData.jobRuns.filter((job) => !selectedServerJobOption.type || job.type === selectedServerJobOption.type);
 
   const userMetricItems = [
@@ -1171,8 +1189,8 @@ export default function AdminScreen() {
   const growthKpiItems = [
     { key: 'conversion-rate', icon: Percent, label: 'Conversion Rate', value: formatPercent(summary.conversionRate) },
     { key: 'new-users', icon: TrendingUp, label: 'New Users (7d)', value: formatNumber(summary.newUsers7d) },
-    { key: 'activation-rate', icon: ShieldCheck, label: 'Activation Rate', value: formatPercent(summary.activationRate) },
-    { key: 'active-rate', icon: Activity, label: 'Active Rate (7d)', value: formatPercent(summary.activeRate) },
+    { key: 'premium-starts-7d', icon: Crown, label: 'Premium Starts (7d)', value: formatNumber(summary.rangePremiumStarts) },
+    { key: 'premium-ends-7d', icon: UserRound, label: 'Premium Ends (7d)', value: formatNumber(summary.rangePremiumEnds) },
   ];
 
   const chartFooterItems = [
@@ -1384,23 +1402,19 @@ export default function AdminScreen() {
               value={selectedServerJobOption.key}
               onChange={handleServerJobChange}
               disabled={jobsRefreshing || Boolean(jobActionRunning)}
+              controlClassName={styles.serverJobSelectControl}
             >
               {SERVER_JOB_OPTIONS.map((item) => (
                 <option key={item.key} value={item.key}>{item.label}</option>
               ))}
             </SelectEntryControl>
           </SharedFieldBlock>
-          {serverJobDescriptionText || serverJobScheduleText ? (
-            <div className={styles.serverJobMeta}>
-              {serverJobDescriptionText ? (
-                <p className={styles.serverJobDescription}>{serverJobDescriptionText}</p>
-              ) : null}
-              {serverJobScheduleText ? (
-                <p className={styles.serverJobSchedule}>Scheduled: {serverJobScheduleText}</p>
-              ) : null}
-            </div>
-          ) : null}
         </div>
+        <SummaryFieldCard
+          label="Description"
+          value={serverJobDescriptionValue}
+          className={styles.serverJobDescriptionCard}
+        />
         <div className={styles.jobGrid}>
           {jobStats.map((stat) => (
             <SummaryFieldCard key={stat.key} label={stat.label} value={stat.value} />

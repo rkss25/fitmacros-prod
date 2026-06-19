@@ -928,6 +928,16 @@ function adminJobRunsCollectionRef() {
   return db.collection('adminJobRuns');
 }
 
+async function getQueryCount(query) {
+  if (typeof query?.count === 'function') {
+    const snapshot = await query.count().get();
+    return Math.max(0, Number(snapshot.data()?.count || 0));
+  }
+
+  const snapshot = await query.get();
+  return snapshot.size;
+}
+
 async function writeAdminAuditLog(adminContext, details = {}) {
   const payload = buildAdminAuditPayload({
     admin: adminContext,
@@ -3232,19 +3242,16 @@ async function buildQueueJobOverview({
   jobType,
   scope,
 } = {}) {
-  const [dueSnap, lockedSnap, latestRun] = await Promise.all([
-    collectionRef()
-      .where('eligible', '==', true)
-      .where(dueField, '<=', admin.firestore.Timestamp.now())
-      .limit(1000)
-      .get(),
-    collectionRef()
-      .where('queueStatus', '==', 'running')
-      .limit(1000)
-      .get(),
+  const dueQuery = collectionRef()
+    .where('eligible', '==', true)
+    .where(dueField, '<=', admin.firestore.Timestamp.now());
+  const lockedQuery = collectionRef().where('queueStatus', '==', 'running');
+  const [dueCount, lockedCount, latestRun] = await Promise.all([
+    getQueryCount(dueQuery),
+    getQueryCount(lockedQuery),
     getLatestAdminJobRun(jobType),
   ]);
-  const running = !lockedSnap.empty;
+  const running = lockedCount > 0;
   const latestFields = buildLatestJobOverviewFields({ running, latestRun });
 
   return {
@@ -3256,11 +3263,11 @@ async function buildQueueJobOverview({
     schedule,
     ...latestFields,
     running,
-    due: dueSnap.size,
-    dueQueueDocs: dueSnap.size,
-    lockedQueueDocs: lockedSnap.size,
-    hasMore: dueSnap.size >= 1000,
-    summary: dueSnap.size > 0 ? `${dueSnap.size} due queue records.` : 'No due queue records.',
+    due: dueCount,
+    dueQueueDocs: dueCount,
+    lockedQueueDocs: lockedCount,
+    hasMore: false,
+    summary: dueCount > 0 ? `${dueCount} due queue records.` : 'No due queue records.',
   };
 }
 
@@ -3315,19 +3322,17 @@ async function buildServerJobsOverview() {
 
 
 async function buildAutoBackfillOverview() {
-  const [previewSnap, lockSnap, dueSchedulesSnap] = await Promise.all([
+  const dueSchedulesQuery = autoLogSchedulesCollectionRef()
+    .where('eligible', '==', true)
+    .where('nextRunAtUtc', '<=', admin.firestore.Timestamp.now());
+  const [previewSnap, lockSnap, dueSchedules] = await Promise.all([
     autoLogBackfillPreviewRef().get(),
     autoLogBackfillLockRef().get(),
-    autoLogSchedulesCollectionRef()
-      .where('eligible', '==', true)
-      .where('nextRunAtUtc', '<=', admin.firestore.Timestamp.now())
-      .limit(1000)
-      .get(),
+    getQueryCount(dueSchedulesQuery),
   ]);
   const preview = previewSnap.exists ? previewSnap.data() || {} : {};
   const lockActive = lockSnap.exists && timestampToMillis(lockSnap.get('expiresAt')) > Date.now();
   const missingEntries = Number(preview.missingEntries || 0);
-  const dueSchedules = dueSchedulesSnap.size;
 
   return {
     previewStatus: dueSchedules > 0 || preview.status === 'completed' || missingEntries > 0 ? 'Ready for run' : 'Ready for dry run',

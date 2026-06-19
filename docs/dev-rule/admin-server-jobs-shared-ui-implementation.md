@@ -65,3 +65,18 @@ firebase deploy --only functions:adminGetServerJobsOverview,functions:adminGetJo
 ```
 
 Frontend/Vercel deployment is required because the Admin UI and Admin API client changed.
+
+## 2026-06-19 follow-up: cost-efficient Admin overview behavior
+
+Additional cleanup aligned the Admin page with the same cost-efficient and future-proof principles used by the server jobs:
+
+- Changing the selected Jobs dropdown value is local UI state only and must not call the backend.
+- Manual Server Jobs refresh remains explicit and fetches overview + selected logs.
+- Manual Dry Run / Run Job should reuse the returned job overview and refresh selected logs only, avoiding an extra full overview call.
+- Admin due/running counts should use Firestore count aggregation instead of capped document reads.
+- Visible Growth KPIs should stay focused on growth performance:
+  - Conversion Rate
+  - New Users (7d)
+  - Premium Starts (7d)
+  - Premium Ends (7d)
+- Activation/onboarding completion should not be displayed in the Admin overview unless a future Product Health section is intentionally designed.
