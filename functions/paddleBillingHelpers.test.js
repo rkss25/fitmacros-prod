@@ -11,6 +11,7 @@ const {
   normalizeBillingInterval,
   resolvePaddleBaseUrl,
   resolvePaddlePriceId,
+  resolvePaddleCheckoutPriceId,
   selectBestPaddleSubscription,
   verifyPaddleWebhookSignature,
 } = require('./paddleBillingHelpers');
@@ -24,14 +25,22 @@ test('normalizes Paddle environment and billing intervals', () => {
   assert.equal(normalizeBillingInterval('monthly'), 'monthly');
 });
 
-test('resolves Paddle price ids by billing interval', () => {
+test('resolves Paddle price ids by billing interval and trial eligibility', () => {
   const config = {
-    paddleMonthlyPriceId: 'pri_monthly',
-    paddleAnnualPriceId: 'pri_annual',
+    paddleMonthlyPriceId: 'pri_monthly_legacy',
+    paddleAnnualPriceId: 'pri_annual_legacy',
+    paddleMonthlyTrialPriceId: 'pri_monthly_trial',
+    paddleAnnualTrialPriceId: 'pri_annual_trial',
+    paddleMonthlyNoTrialPriceId: 'pri_monthly_paid',
+    paddleAnnualNoTrialPriceId: 'pri_annual_paid',
   };
 
-  assert.equal(resolvePaddlePriceId('monthly', config), 'pri_monthly');
-  assert.equal(resolvePaddlePriceId('annual', config), 'pri_annual');
+  assert.equal(resolvePaddlePriceId('monthly', config), 'pri_monthly_legacy');
+  assert.equal(resolvePaddlePriceId('annual', config), 'pri_annual_legacy');
+  assert.equal(resolvePaddleCheckoutPriceId('monthly', 'trial', config), 'pri_monthly_trial');
+  assert.equal(resolvePaddleCheckoutPriceId('annual', 'trial', config), 'pri_annual_trial');
+  assert.equal(resolvePaddleCheckoutPriceId('monthly', 'paid_only', config), 'pri_monthly_paid');
+  assert.equal(resolvePaddleCheckoutPriceId('annual', 'paid_only', config), 'pri_annual_paid');
 });
 
 test('builds customer and portal session payloads safely', () => {

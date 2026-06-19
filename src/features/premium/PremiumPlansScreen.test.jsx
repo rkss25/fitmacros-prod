@@ -12,6 +12,7 @@ const mockTrackEvent = vi.fn();
 const mockOpenPremiumCheckout = vi.fn();
 const mockCreatePremiumPortalSession = vi.fn();
 const mockRefreshBillingSnapshot = vi.fn();
+const mockSyncPaddleBillingState = vi.fn();
 
 vi.mock('../../stores/billingStore.selectors', () => ({
   usePlanSummary: () => mockPlanSummary,
@@ -26,6 +27,7 @@ vi.mock('../../stores/uiStore.selectors', () => ({
 vi.mock('../../lib/firebase/paddleBilling', () => ({
   openPremiumCheckout: (...args) => mockOpenPremiumCheckout(...args),
   createPremiumPortalSession: (...args) => mockCreatePremiumPortalSession(...args),
+  syncPaddleBillingState: (...args) => mockSyncPaddleBillingState(...args),
 }));
 
 vi.mock('../../lib/firebase/client', () => ({
@@ -47,27 +49,29 @@ describe('PremiumPlansScreen', () => {
     vi.clearAllMocks();
     mockPlanSummary = {
       isPremium: false,
+      trialUsed: false,
     };
     mockOpenPremiumCheckout.mockResolvedValue({ opened: false, error: 'not ready' });
     mockCreatePremiumPortalSession.mockResolvedValue({ url: '', error: 'not ready' });
     mockRefreshBillingSnapshot.mockResolvedValue({ plan: 'free' });
+    mockSyncPaddleBillingState.mockResolvedValue({ error: '' });
   });
 
-  it('shows authenticated-page premium copy and the updated trial pricing for free users', () => {
+  it('shows authenticated-page premium copy and one-trial pricing for free users', () => {
     renderScreen();
 
     expect(screen.getByRole('heading', { name: 'Go Premium', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('Keep the core tracker free. Upgrade when you want deeper history, stronger insights, repeat-meal automation, planning tools, and exports.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Pricing', level: 2 })).toBeInTheDocument();
-    expect(screen.getByText('Both plans include a 14-day free trial. Choose monthly or annual before checkout. Billing starts after the trial, and you can cancel anytime.')).toBeInTheDocument();
+    expect(screen.getByText('New Premium subscribers get one 14-day trial. After that, checkout continues as the paid plan you selected unless you cancel first.')).toBeInTheDocument();
     expect(screen.getByText('$3.99')).toBeInTheDocument();
     expect(screen.getByText('$29.99')).toBeInTheDocument();
     expect(screen.getByText('Flexible')).toBeInTheDocument();
     expect(screen.getByText('Recommended')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /checkout monthly/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /checkout annual/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Start your 14-day free trial', level: 2 })).toBeInTheDocument();
-    expect(screen.getByText('Try Premium free for 14 days, then $3.99/month. Cancel anytime.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /start trial monthly/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /start trial annual/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Start Premium with your one-time trial', level: 2 })).toBeInTheDocument();
+    expect(screen.getByText('Try Premium with one 14-day trial, then continue on the paid plan you selected unless you cancel first.')).toBeInTheDocument();
     expect(screen.getByText('Full history and insights ranges for deeper progress review')).toBeInTheDocument();
     expect(screen.getByText('Advanced charts and pattern analysis for smarter decisions')).toBeInTheDocument();
     expect(screen.getByText('One week of history, insights, and adherence tracking')).toBeInTheDocument();
@@ -78,7 +82,7 @@ describe('PremiumPlansScreen', () => {
   it('starts checkout with the selected billing interval', async () => {
     renderScreen();
 
-    fireEvent.click(screen.getByRole('button', { name: /checkout annual/i }));
+    fireEvent.click(screen.getByRole('button', { name: /start trial annual/i }));
 
     await waitFor(() => {
       expect(mockOpenPremiumCheckout).toHaveBeenCalledWith(expect.objectContaining({
@@ -96,7 +100,7 @@ describe('PremiumPlansScreen', () => {
 
     renderScreen();
 
-    fireEvent.click(screen.getByRole('button', { name: /checkout monthly/i }));
+    fireEvent.click(screen.getByRole('button', { name: /start trial monthly/i }));
 
     await waitFor(() => {
       expect(mockResolveFeedback).toHaveBeenCalledWith({
@@ -122,13 +126,33 @@ describe('PremiumPlansScreen', () => {
   it('shows manage-subscription copy for premium users', () => {
     mockPlanSummary = {
       isPremium: true,
+      status: 'active',
+      accessStatus: 'active',
+      currentPeriodEnd: new Date(Date.now() + 86400000),
+      lastSyncedAt: new Date(),
     };
 
     renderScreen();
 
     expect(screen.getByRole('heading', { name: 'Your Premium plan is active', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('You have full ranges, automation, planning tools, exports, and an ad-free tracker.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /manage subscription/i })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /checkout monthly/i })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /manage subscription/i }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: /start trial monthly/i })).not.toBeInTheDocument();
   });
+
+  it('shows paid-only checkout copy after the one-time trial has been used', () => {
+    mockPlanSummary = {
+      isPremium: false,
+      trialUsed: true,
+    };
+
+    renderScreen();
+
+    expect(screen.getByText('Trial already used')).toBeInTheDocument();
+    expect(screen.getByText('Your one-time trial has already been used. You can still subscribe anytime without starting another free trial.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /subscribe monthly/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /subscribe annual/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Subscribe to Premium', level: 2 })).toBeInTheDocument();
+  });
+
 });

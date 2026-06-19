@@ -38,6 +38,23 @@ function resolvePaddlePriceId(billingInterval, config = {}) {
     : String(config.paddleMonthlyPriceId || '').trim();
 }
 
+function resolvePaddleCheckoutPriceId(billingInterval, priceType = 'trial', config = {}) {
+  const normalizedInterval = normalizeBillingInterval(billingInterval);
+  const normalizedPriceType = String(priceType || '').trim().toLowerCase() === 'paid_only'
+    ? 'paid_only'
+    : 'trial';
+
+  if (normalizedInterval === 'annual') {
+    return normalizedPriceType === 'paid_only'
+      ? String(config.paddleAnnualNoTrialPriceId || '').trim()
+      : String(config.paddleAnnualTrialPriceId || config.paddleAnnualPriceId || '').trim();
+  }
+
+  return normalizedPriceType === 'paid_only'
+    ? String(config.paddleMonthlyNoTrialPriceId || '').trim()
+    : String(config.paddleMonthlyTrialPriceId || config.paddleMonthlyPriceId || '').trim();
+}
+
 function normalizePastDueGraceDays(value = 14) {
   const parsed = Number.parseInt(String(value || ''), 10);
 
@@ -98,11 +115,11 @@ function isPaddleSubscriptionActive(status = '', options = {}) {
 
   if (normalizedStatus === 'trialing') {
     const trialAccessEndMs = trialEndsAtMs || currentPeriodEndMs;
-    return trialAccessEndMs > 0 ? nowMs <= trialAccessEndMs : true;
+    return trialAccessEndMs > 0 && nowMs <= trialAccessEndMs;
   }
 
   if (normalizedStatus === 'active') {
-    return currentPeriodEndMs > 0 ? nowMs <= currentPeriodEndMs : true;
+    return currentPeriodEndMs > 0 && nowMs <= currentPeriodEndMs;
   }
 
   if (normalizedStatus !== 'past_due') {
@@ -386,6 +403,7 @@ module.exports = {
   resolvePaddleBaseUrl,
   normalizeBillingInterval,
   resolvePaddlePriceId,
+  resolvePaddleCheckoutPriceId,
   normalizePastDueGraceDays,
   isPaddleSubscriptionActive,
   isPaddleEntitlementCurrentlyActive,

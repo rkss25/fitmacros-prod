@@ -72,6 +72,7 @@ describe('billingStore', () => {
       plan: 'premium',
       status: 'active',
       provider: 'paddle',
+      currentPeriodEnd: '2999-01-01T00:00:00.000Z',
       entitlements: { unlimitedHistory: true, advancedInsights: true },
       updatedAt: syncedAt,
     });

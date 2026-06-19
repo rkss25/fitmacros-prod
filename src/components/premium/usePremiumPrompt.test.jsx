@@ -9,6 +9,7 @@ const mockSetActiveTab = vi.fn();
 vi.mock('../../stores/billingStore.selectors', () => ({
   useTrackPremiumGateViewAction: () => mockTrackGateView,
   useTrackPremiumUpgradeClickAction: () => mockTrackUpgradeClick,
+  usePlanSummary: () => ({ isPremium: false, trialUsed: false }),
 }));
 
 vi.mock('../../stores/uiStore.selectors', () => ({
@@ -56,7 +57,7 @@ describe('usePremiumPrompt', () => {
 
     expect(screen.queryByRole('button', { name: 'Open simulator prompt' })).not.toBeInTheDocument();
     expect(screen.getByText('Unlock Simulator with Premium')).toBeInTheDocument();
-    expect(screen.getByText('Try Premium free for 14 days to plan target changes with Simulator, unlock full ranges, exports, and an ad-free workspace.')).toBeInTheDocument();
+    expect(screen.getByText('Unlock Premium to plan target changes with Simulator, use full ranges, exports, and an ad-free workspace.')).toBeInTheDocument();
     expect(mockTrackGateView).toHaveBeenCalledWith('simulator', 'more');
   });
 
@@ -64,7 +65,7 @@ describe('usePremiumPrompt', () => {
     render(<PromptHarness />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Open simulator prompt' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Start free trial' }));
+    fireEvent.click(screen.getByRole('button', { name: 'View Premium' }));
 
     expect(mockTrackUpgradeClick).toHaveBeenCalledWith('simulator', 'more');
     expect(mockSetActiveTab).toHaveBeenCalledWith('premium');

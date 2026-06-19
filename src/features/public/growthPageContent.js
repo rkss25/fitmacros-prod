@@ -258,7 +258,7 @@ export const growthPageContent = {
       badge: 'Premium',
       price: '$3.99',
       annualPrice: '$29.99',
-      cadence: 'Monthly or annual · 14-day free trial',
+      cadence: 'Monthly or annual · one trial per account',
       monthlyLabel: 'Flexible',
       annualLabel: 'Recommended',
       headline: 'More depth when you need it.',
@@ -275,7 +275,7 @@ export const growthPageContent = {
       // bullets: legacy alias — kept for backwards compatibility
       get bullets() { return this.features.map((f) => f.text); },
       cta: 'Start tracking free',
-      note: '14 days free, then $3.99/month or $29.99/year. Cancel anytime.',
+      note: 'New Premium subscribers get one 14-day trial. After it has been used, future checkouts start as paid subscriptions. Cancel anytime.',
       highlighted: true,
     },
 
@@ -291,7 +291,7 @@ export const growthPageContent = {
       },
       {
         q: 'Is there a free trial of Premium?',
-        a: 'Yes. Premium starts with a 14-day free trial on monthly or annual billing. After the trial, you are billed for the plan you selected unless you cancel first.',
+        a: 'Yes. New Premium subscribers get one 14-day trial. Once that trial has been used, future checkouts start as paid subscriptions without another trial.',
       },
       {
         q: 'Can I change or cancel any time?',
@@ -302,7 +302,7 @@ export const growthPageContent = {
     // Legacy fields
     eyebrow: 'Pricing',
     title: 'pricing that starts free.',
-    description: 'Track your macros properly at no cost. Premium adds a 14-day free trial, full ranges, automation, planning tools, PDF reports, and an ad-free app.',
+    description: 'Track your macros properly at no cost. Premium adds full ranges, automation, planning tools, PDF reports, an ad-free app, and one trial for new Premium subscribers.',
     sections: [],
   },
 };

@@ -41,11 +41,20 @@ function normalizeEntitlementSnapshot(snapshot) {
     paddleSubscriptionId: data.paddleSubscriptionId || null,
     paddlePriceId: data.paddlePriceId || null,
     billingInterval: data.billingInterval || null,
+    accessPlan: data.accessPlan || data.plan || null,
+    accessStatus: data.accessStatus || data.status || null,
+    trialUsed: Boolean(data.trialUsed),
+    trialEligible: data.trialEligible === true,
+    checkoutMode: data.checkoutMode || data.lastCheckoutMode || null,
+    accessDecisionSource: data.accessDecisionSource || null,
+    reconcileReason: data.reconcileReason || null,
+    lastReconcileStatus: data.lastReconcileStatus || null,
     updatedAt: data.updatedAt || null,
-    lastSyncedAt: data.lastSyncedAt || data.updatedAt || null,
+    lastSyncedAt: data.lastSyncedAt || data.lastPaddleSyncAt || data.updatedAt || null,
+    lastPaddleSyncAt: data.lastPaddleSyncAt || null,
   };
 
-  ['currentPeriodEnd', 'trialEndsAt', 'startedAt', 'cancelAtPeriodEnd', 'pastDueGraceDays'].forEach((key) => {
+  ['currentPeriodEnd', 'trialEndsAt', 'startedAt', 'cancelAtPeriodEnd', 'pastDueGraceDays', 'accessExpiresAt', 'nextReconcileAt', 'lastReconciledAt'].forEach((key) => {
     if (Object.prototype.hasOwnProperty.call(data, key)) {
       normalized[key] = data[key] ?? null;
     }

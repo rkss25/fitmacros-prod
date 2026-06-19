@@ -64,6 +64,46 @@
   color: var(--text-muted-ui);
 }
 
+.statusGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.statusPanel {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--subtle-dark-background);
+}
+
+.statusLabel {
+  color: var(--text-muted-ui);
+  font-size: var(--type-size-micro);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.statusValue {
+  color: var(--text-primary);
+  font-size: var(--type-size-body);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
+}
+
+.statusDescription,
+.planNote {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--type-size-micro);
+  line-height: var(--line-height-normal);
+  font-weight: var(--type-weight-app-section-meta);
+}
+
 .pricingGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -72,7 +112,7 @@
 
 .planCard {
   display: grid;
-  grid-template-rows: auto auto auto;
+  grid-template-rows: auto auto minmax(2.5em, 1fr) auto;
   gap: 8px;
   min-width: 0;
   height: 100%;
@@ -217,6 +257,10 @@
 
   .pricingGrid {
     gap: 8px;
+  }
+
+  .statusGrid {
+    grid-template-columns: 1fr;
   }
 
   .planCard {

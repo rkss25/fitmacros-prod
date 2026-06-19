@@ -1,3 +1,13 @@
+## PREMIUM-RECONCILIATION-QUEUE-01 — Queue-first Premium billing reconciliation
+
+- Reworked Premium billing reconciliation to follow the same future-proof due-work pattern as server Auto-log.
+- Added `premiumBillingReconciliationQueue/{uid}` as the server-owned queue for Premium billing reconciliation work.
+- `scheduledPremiumBillingReconciliation` now processes due queue records by `eligible + nextRunAt` instead of querying entitlement collection groups.
+- Added per-queue-record locks, retry backoff, queue completion metadata, and Admin job-run summaries for backlog visibility.
+- Added `syncPremiumBillingQueueOnPremiumEntitlementWrite` so entitlement writes refresh the Premium reconciliation queue without client ownership.
+- Added the Firestore composite index for `premiumBillingReconciliationQueue` due-record processing.
+- Kept the one-trial checkout authority and backend Premium access decisions from the previous Premium authority phase.
+
 ## PREMIUM-GATE-EXPIRY-01 — Expiry-aware Premium gating hardening
 
 - Added expiry-aware Paddle entitlement validation so Premium gates stop granting access after stored `currentPeriodEnd` / `trialEndsAt` timestamps pass.

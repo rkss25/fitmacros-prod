@@ -36,13 +36,16 @@ const {
 } = require('./billingHelpers');
 const {
   normalizePaddleEnvironment,
+  normalizeBillingInterval,
   resolvePaddleBaseUrl,
   buildPaddleCustomerPayload,
   buildPaddlePortalSessionPayload,
+  resolvePaddleCheckoutPriceId,
   getPaddleCurrentPeriodEnd,
   getPaddleSubscriptionUid,
   getPaddleTransactionUid,
   getPaddleTrialEndsAt,
+  getPrimaryPaddlePriceId,
   buildPaddleSubscriptionSyncPayload,
   isPaddleSubscriptionActive,
   isPaddleEntitlementCurrentlyActive,
@@ -75,8 +78,12 @@ const paddleApiKeySecret = defineSecret('PADDLE_API_KEY');
 const paddleWebhookSecretSecret = defineSecret('PADDLE_WEBHOOK_SECRET');
 const ADMIN_JOB_RUN_RETENTION_LIMIT = 48;
 const ADMIN_JOB_RUN_RETENTION_PRUNE_SCAN_LIMIT = 96;
-const PREMIUM_ENTITLEMENT_EXPIRY_SWEEP_SCHEDULE = 'every 1 hours';
-const PREMIUM_ENTITLEMENT_EXPIRY_SWEEP_LIMIT = 500;
+const PREMIUM_BILLING_RECONCILIATION_SCHEDULE = 'every 6 hours';
+const PREMIUM_BILLING_RECONCILIATION_BATCH_LIMIT = 250;
+const PREMIUM_BILLING_RECONCILIATION_LOOKAHEAD_HOURS = 24;
+const PREMIUM_BILLING_RECONCILIATION_QUEUE_LOCK_TTL_MS = 20 * 60 * 1000;
+const PREMIUM_BILLING_RECONCILIATION_MAX_BATCH_LIMIT = 500;
+const PREMIUM_BILLING_JOB_TYPE = 'premium_billing_reconciliation';
 
 
 function readSecretValue(secretDefinition, fallbackEnvName) {
@@ -102,6 +109,18 @@ function readPaddleConfig() {
     ).trim(),
     paddleAnnualPriceId: String(
       process.env.PADDLE_PREMIUM_ANNUAL_PRICE_ID || ''
+    ).trim(),
+    paddleMonthlyTrialPriceId: String(
+      process.env.PADDLE_PREMIUM_MONTHLY_TRIAL_PRICE_ID || process.env.PADDLE_PREMIUM_MONTHLY_PRICE_ID || ''
+    ).trim(),
+    paddleAnnualTrialPriceId: String(
+      process.env.PADDLE_PREMIUM_ANNUAL_TRIAL_PRICE_ID || process.env.PADDLE_PREMIUM_ANNUAL_PRICE_ID || ''
+    ).trim(),
+    paddleMonthlyNoTrialPriceId: String(
+      process.env.PADDLE_PREMIUM_MONTHLY_NO_TRIAL_PRICE_ID || ''
+    ).trim(),
+    paddleAnnualNoTrialPriceId: String(
+      process.env.PADDLE_PREMIUM_ANNUAL_NO_TRIAL_PRICE_ID || ''
     ).trim(),
     allowedOrigins: parseAllowedOrigins(process.env.PADDLE_ALLOWED_ORIGINS),
     paddlePastDueGraceDays: normalizePastDueGraceDays(
@@ -189,6 +208,18 @@ function billingProfileDocRef(uid) {
 
 function subscriptionStateDocRef(uid) {
   return db.doc(`users/${uid}/private/subscription_state`);
+}
+
+function trialEligibilityDocRef(uid) {
+  return db.doc(`users/${uid}/private/trial_eligibility`);
+}
+
+function premiumBillingReconciliationQueueRef(uid) {
+  return db.collection('premiumBillingReconciliationQueue').doc(String(uid || '').trim());
+}
+
+function premiumBillingReconciliationQueueCollectionRef() {
+  return db.collection('premiumBillingReconciliationQueue');
 }
 
 function accountDeletionStateDocRef(uid) {
@@ -324,6 +355,227 @@ async function writeSubscriptionState(uid, payload) {
   );
 }
 
+
+
+function getAccessStatusForPaddleSubscription(subscription = {}, active = false) {
+  const status = String(subscription?.status || '').trim().toLowerCase();
+
+  if (active) {
+    return status || 'active';
+  }
+
+  if (status === 'trialing') return 'trial_expired';
+  if (status === 'past_due') return 'past_due_expired';
+  if (status === 'canceled' || status === 'cancelled') return 'canceled';
+  if (status === 'paused') return 'paused';
+  return status || 'expired';
+}
+
+function buildTrialIdentity(email = '') {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  if (!normalizedEmail || normalizedEmail.endsWith('@users.fitmacros.local')) {
+    return { normalizedEmail: '', normalizedEmailHash: '' };
+  }
+
+  return {
+    normalizedEmail,
+    normalizedEmailHash: crypto.createHash('sha256').update(normalizedEmail).digest('hex'),
+  };
+}
+
+function subscriptionHasTrialEvidence(subscription = {}) {
+  return Boolean(getPaddleTrialEndsAt(subscription));
+}
+
+async function markTrialUsedForUser(uid, details = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) return;
+
+  const now = admin.firestore.FieldValue.serverTimestamp();
+  const emailIdentity = buildTrialIdentity(details.email || '');
+  const trialEndsAt = details.trialEndsAt || null;
+  const patch = {
+    ownerUid: safeUid,
+    trialUsed: true,
+    trialEligibilityStatus: 'used',
+    firstTrialSubscriptionId: String(details.subscriptionId || '').trim(),
+    firstTrialCustomerId: String(details.customerId || '').trim(),
+    firstTrialPriceId: String(details.priceId || '').trim(),
+    firstTrialBillingInterval: String(details.billingInterval || '').trim() || null,
+    trialStartedAt: details.trialStartedAt || now,
+    trialEndedAt: trialEndsAt || null,
+    trialMarkedSource: String(details.source || 'server').trim(),
+    normalizedEmailHash: emailIdentity.normalizedEmailHash || null,
+    schemaVersion: 1,
+    updatedAt: now,
+  };
+
+  await Promise.all([
+    trialEligibilityDocRef(safeUid).set({ createdAt: now, ...patch }, { merge: true }),
+    writeSubscriptionState(safeUid, {
+      trialUsed: true,
+      trialEligibilityStatus: 'used',
+      firstTrialSubscriptionId: patch.firstTrialSubscriptionId,
+      firstTrialCustomerId: patch.firstTrialCustomerId,
+      firstTrialPriceId: patch.firstTrialPriceId,
+      trialStartedAt: patch.trialStartedAt,
+      trialEndedAt: patch.trialEndedAt,
+      normalizedEmailHash: patch.normalizedEmailHash,
+    }),
+  ]);
+}
+
+async function resolveTrialEligibilityForUser({ uid, email = '', paddleCustomerId = '', subscriptions = null } = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) {
+    return { trialEligible: false, trialUsed: true, reason: 'missing_uid' };
+  }
+
+  const [trialSnap, stateSnap, entitlementSnap] = await Promise.all([
+    trialEligibilityDocRef(safeUid).get(),
+    subscriptionStateDocRef(safeUid).get(),
+    entitlementDocRef(safeUid).get(),
+  ]);
+
+  if (trialSnap.get('trialUsed') === true || stateSnap.get('trialUsed') === true) {
+    return { trialEligible: false, trialUsed: true, reason: 'trial_used' };
+  }
+
+  const localTrialEndsAt = trialSnap.get('trialEndedAt') || stateSnap.get('trialEndsAt') || entitlementSnap.get('trialEndsAt');
+  const localTrialSubscriptionId = String(
+    trialSnap.get('firstTrialSubscriptionId') || stateSnap.get('firstTrialSubscriptionId') || entitlementSnap.get('paddleSubscriptionId') || ''
+  ).trim();
+
+  if (localTrialEndsAt || String(stateSnap.get('status') || entitlementSnap.get('status') || '').trim().toLowerCase() === 'trialing') {
+    await markTrialUsedForUser(safeUid, {
+      email,
+      customerId: paddleCustomerId || stateSnap.get('paddleCustomerId') || entitlementSnap.get('paddleCustomerId') || '',
+      subscriptionId: localTrialSubscriptionId,
+      priceId: stateSnap.get('paddlePriceId') || entitlementSnap.get('paddlePriceId') || '',
+      trialEndsAt: localTrialEndsAt || null,
+      source: 'local_trial_evidence',
+    });
+    return { trialEligible: false, trialUsed: true, reason: 'local_trial_evidence' };
+  }
+
+  const customerSubscriptions = Array.isArray(subscriptions)
+    ? subscriptions
+    : paddleCustomerId
+      ? await fetchPaddleSubscriptionsForCustomer(paddleCustomerId)
+      : [];
+  const trialSubscription = customerSubscriptions.find(subscriptionHasTrialEvidence);
+
+  if (trialSubscription) {
+    await markTrialUsedForUser(safeUid, {
+      email,
+      customerId: String(trialSubscription.customer_id || paddleCustomerId || '').trim(),
+      subscriptionId: String(trialSubscription.id || '').trim(),
+      priceId: getPrimaryPaddlePriceId(trialSubscription),
+      billingInterval: trialSubscription?.custom_data?.billingInterval || trialSubscription?.billing_cycle?.interval || '',
+      trialEndsAt: toTimestampFromIsoOrNull(getPaddleTrialEndsAt(trialSubscription)),
+      trialStartedAt: toTimestampFromIsoOrNull(trialSubscription?.started_at || trialSubscription?.created_at || ''),
+      source: 'paddle_trial_history',
+    });
+    return { trialEligible: false, trialUsed: true, reason: 'paddle_trial_history' };
+  }
+
+  const now = admin.firestore.FieldValue.serverTimestamp();
+  const emailIdentity = buildTrialIdentity(email);
+  await trialEligibilityDocRef(safeUid).set({
+    ownerUid: safeUid,
+    trialUsed: false,
+    trialEligibilityStatus: 'eligible',
+    paddleCustomerId: String(paddleCustomerId || '').trim() || null,
+    normalizedEmailHash: emailIdentity.normalizedEmailHash || null,
+    schemaVersion: 1,
+    updatedAt: now,
+    createdAt: now,
+  }, { merge: true });
+
+  return { trialEligible: true, trialUsed: false, reason: 'eligible' };
+}
+
+function buildFreeEntitlementPayload({
+  reason = 'free',
+  paddleCustomerId = '',
+  paddleSubscriptionId = '',
+  paddlePriceId = '',
+  billingInterval = null,
+  trialUsed = false,
+  trialEligible = false,
+} = {}) {
+  return {
+    active: false,
+    plan: 'free',
+    accessPlan: 'free',
+    status: reason,
+    accessStatus: reason,
+    entitlements: FREE_ENTITLEMENTS,
+    provider: 'paddle',
+    billingProvider: 'paddle',
+    paddleCustomerId: String(paddleCustomerId || '').trim(),
+    paddleSubscriptionId: String(paddleSubscriptionId || '').trim(),
+    paddlePriceId: String(paddlePriceId || '').trim(),
+    billingInterval: billingInterval || null,
+    trialUsed: Boolean(trialUsed),
+    trialEligible: Boolean(trialEligible),
+    checkoutMode: trialUsed ? 'paid_only' : 'trial',
+    nextReconcileAt: null,
+    reconcileReason: 'free_no_reconcile',
+    accessExpiresAt: null,
+    currentPeriodEnd: null,
+    trialEndsAt: null,
+    lastPaddleSyncAt: admin.firestore.FieldValue.serverTimestamp(),
+    accessDecisionSource: reason,
+  };
+}
+
+async function resolveStoredTrialFlags(uid, details = {}) {
+  const safeUid = String(uid || '').trim();
+
+  if (!safeUid) {
+    return {
+      trialUsed: Boolean(details.trialUsed),
+      trialEligible: details.trialEligible === true,
+    };
+  }
+
+  const [trialSnap, stateSnap, entitlementSnap] = await Promise.all([
+    trialEligibilityDocRef(safeUid).get(),
+    subscriptionStateDocRef(safeUid).get(),
+    entitlementDocRef(safeUid).get(),
+  ]);
+  const trialUsed = Boolean(
+    details.trialUsed
+      || trialSnap.get('trialUsed')
+      || stateSnap.get('trialUsed')
+      || entitlementSnap.get('trialUsed')
+  );
+
+  return {
+    trialUsed,
+    trialEligible: details.trialEligible === true ? true : !trialUsed,
+  };
+}
+
+async function writeFreeBillingAccess(uid, details = {}) {
+  const trialFlags = await resolveStoredTrialFlags(uid, details);
+  const payload = buildFreeEntitlementPayload({
+    ...details,
+    ...trialFlags,
+  });
+
+  await writePremiumEntitlement(uid, payload);
+  await writeSubscriptionState(uid, {
+    ...payload,
+    billingSyncStatus: details.reason || 'free',
+    lastPaddleSyncAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
+  await refreshPremiumBillingReconciliationQueue(uid, payload, {
+    source: details.source || details.reason || 'free_billing_access',
+  });
+}
+
 async function syncPaddleSubscriptionToFirestore(subscription) {
   let resolvedUid = getPaddleSubscriptionUid(subscription);
   const customerId = String(subscription?.customer_id || '').trim();
@@ -365,19 +617,77 @@ async function syncPaddleSubscriptionToFirestore(subscription) {
     subscription?.started_at || subscription?.created_at || subscription?.createdAt
   );
 
+  const subscriptionId = String(payload.subscriptionState.paddleSubscriptionId || subscription?.id || '').trim();
+  const priceId = String(payload.subscriptionState.paddlePriceId || getPrimaryPaddlePriceId(subscription) || '').trim();
+  const billingInterval = String(payload.subscriptionState.billingInterval || '').trim();
+  const accessStatus = getAccessStatusForPaddleSubscription(subscription, payload.entitlement.active);
+  const accessExpiresAt = trialEndsAt || currentPeriodEnd || null;
+  const trialUsed = Boolean(trialEndsAt);
+  const reconcileSchedule = buildPremiumBillingReconcileSchedule({
+    active: payload.entitlement.active,
+    status: accessStatus,
+    currentPeriodEnd,
+    trialEndsAt,
+    accessExpiresAt,
+    pastDueGraceDays: paddlePastDueGraceDays,
+  });
+
   await writePremiumEntitlement(resolvedUid, {
     ...payload.entitlement,
+    accessPlan: payload.entitlement.active ? 'premium' : 'free',
+    accessStatus,
+    accessExpiresAt,
     currentPeriodEnd,
     trialEndsAt,
     startedAt,
+    trialUsed,
+    trialEligible: !trialUsed,
+    checkoutMode: trialUsed ? 'paid_only' : 'trial',
+    ...reconcileSchedule,
+    lastPaddleSyncAt: admin.firestore.FieldValue.serverTimestamp(),
+    accessDecisionSource: 'paddle_subscription_sync',
   });
 
   await writeSubscriptionState(resolvedUid, {
     ...payload.subscriptionState,
+    accessPlan: payload.entitlement.active ? 'premium' : 'free',
+    accessStatus,
+    accessExpiresAt,
     currentPeriodEnd,
     trialEndsAt,
     startedAt,
+    trialUsed,
+    trialEligible: !trialUsed,
+    checkoutMode: trialUsed ? 'paid_only' : 'trial',
+    ...reconcileSchedule,
+    lastPaddleSyncAt: admin.firestore.FieldValue.serverTimestamp(),
   });
+
+  await refreshPremiumBillingReconciliationQueue(resolvedUid, {
+    ...payload.entitlement,
+    accessPlan: payload.entitlement.active ? 'premium' : 'free',
+    accessStatus,
+    accessExpiresAt,
+    currentPeriodEnd,
+    trialEndsAt,
+    startedAt,
+    trialUsed,
+    trialEligible: !trialUsed,
+    checkoutMode: trialUsed ? 'paid_only' : 'trial',
+    ...reconcileSchedule,
+  }, { source: 'paddle_subscription_sync' });
+
+  if (trialEndsAt) {
+    await markTrialUsedForUser(resolvedUid, {
+      customerId,
+      subscriptionId: subscriptionId,
+      priceId,
+      billingInterval,
+      trialEndsAt,
+      trialStartedAt: startedAt,
+      source: 'paddle_subscription_sync',
+    });
+  }
 }
 
 
@@ -403,11 +713,7 @@ async function reconcilePaddleBillingForUser(uid) {
   const { paddlePastDueGraceDays } = readPaddleConfig();
 
   if (!paddleCustomerId) {
-    await writeSubscriptionState(uid, {
-      provider: 'paddle',
-      billingProvider: 'paddle',
-      billingSyncStatus: 'missing_customer',
-    });
+    await writeFreeBillingAccess(uid, { reason: 'missing_customer' });
 
     return { status: 'missing_customer', subscription: null };
   }
@@ -418,12 +724,9 @@ async function reconcilePaddleBillingForUser(uid) {
   });
 
   if (!subscription) {
-    await writeSubscriptionState(uid, {
+    await writeFreeBillingAccess(uid, {
+      reason: 'no_subscription',
       paddleCustomerId,
-      provider: 'paddle',
-      billingProvider: 'paddle',
-      billingSyncStatus: 'no_subscription',
-      checkoutSessionStatus: 'pending_subscription',
     });
 
     return { status: 'no_subscription', subscription: null };
@@ -806,6 +1109,133 @@ function isSnapshotFresh(snapshot, nowMs = Date.now()) {
 
 function isPremiumEntitlementData(data = {}, options = {}) {
   return isPaddleEntitlementCurrentlyActive(data, options);
+}
+
+function timestampFromMillisOrNull(ms) {
+  return Number.isFinite(ms) && ms > 0
+    ? admin.firestore.Timestamp.fromMillis(ms)
+    : null;
+}
+
+function buildPremiumBillingReconcileSchedule({
+  active = false,
+  status = '',
+  currentPeriodEnd = null,
+  trialEndsAt = null,
+  accessExpiresAt = null,
+  pastDueGraceDays = 14,
+  nowMs = Date.now(),
+} = {}) {
+  if (!active) {
+    return {
+      nextReconcileAt: null,
+      reconcileReason: 'free_no_reconcile',
+    };
+  }
+
+  const normalizedStatus = String(status || '').trim().toLowerCase();
+  const currentPeriodEndMs = timestampToMillis(currentPeriodEnd);
+  const trialEndsAtMs = timestampToMillis(trialEndsAt);
+  const accessExpiresAtMs = timestampToMillis(accessExpiresAt) || trialEndsAtMs || currentPeriodEndMs;
+  const lookaheadMs = PREMIUM_BILLING_RECONCILIATION_LOOKAHEAD_HOURS * 60 * 60 * 1000;
+
+  if (normalizedStatus === 'trialing') {
+    if (trialEndsAtMs > 0) {
+      return {
+        nextReconcileAt: timestampFromMillisOrNull(Math.max(nowMs, trialEndsAtMs - lookaheadMs)),
+        reconcileReason: 'trial_near_end',
+      };
+    }
+
+    return {
+      nextReconcileAt: timestampFromMillisOrNull(nowMs),
+      reconcileReason: 'trial_missing_end',
+    };
+  }
+
+  if (normalizedStatus === 'past_due') {
+    if (currentPeriodEndMs > 0) {
+      const graceMs = normalizePastDueGraceDays(pastDueGraceDays) * 24 * 60 * 60 * 1000;
+      return {
+        nextReconcileAt: timestampFromMillisOrNull(Math.max(nowMs, currentPeriodEndMs + graceMs)),
+        reconcileReason: 'past_due_grace_end',
+      };
+    }
+
+    return {
+      nextReconcileAt: timestampFromMillisOrNull(nowMs),
+      reconcileReason: 'past_due_missing_period_end',
+    };
+  }
+
+  if (accessExpiresAtMs > 0) {
+    return {
+      nextReconcileAt: timestampFromMillisOrNull(Math.max(nowMs, accessExpiresAtMs - lookaheadMs)),
+      reconcileReason: accessExpiresAtMs <= nowMs ? 'access_expired' : 'access_near_expiry',
+    };
+  }
+
+  return {
+    nextReconcileAt: timestampFromMillisOrNull(nowMs),
+    reconcileReason: 'premium_missing_expiry',
+  };
+}
+
+
+function buildPremiumBillingQueuePayload(uid, billingState = {}, options = {}) {
+  const safeUid = String(uid || '').trim();
+  const schedule = billingState.nextReconcileAt !== undefined
+    ? {
+        nextReconcileAt: billingState.nextReconcileAt || null,
+        reconcileReason: String(billingState.reconcileReason || '').trim() || 'scheduled_reconcile',
+      }
+    : buildPremiumBillingReconcileSchedule({
+        active: Boolean(billingState.active),
+        status: billingState.accessStatus || billingState.status || '',
+        currentPeriodEnd: billingState.currentPeriodEnd || null,
+        trialEndsAt: billingState.trialEndsAt || null,
+        accessExpiresAt: billingState.accessExpiresAt || null,
+        pastDueGraceDays: billingState.pastDueGraceDays,
+      });
+  const nextRunAt = schedule.nextReconcileAt || null;
+  const eligible = Boolean(nextRunAt);
+
+  return {
+    uid: safeUid,
+    ownerUid: safeUid,
+    eligible,
+    nextRunAt,
+    nextReconcileAt: nextRunAt,
+    reconcileReason: schedule.reconcileReason || 'scheduled_reconcile',
+    active: Boolean(billingState.active),
+    plan: billingState.plan || billingState.accessPlan || 'free',
+    billingStatus: billingState.status || billingState.accessStatus || 'free',
+    queueStatus: eligible ? 'scheduled' : 'disabled',
+    accessPlan: billingState.accessPlan || billingState.plan || 'free',
+    accessStatus: billingState.accessStatus || billingState.status || 'free',
+    accessExpiresAt: billingState.accessExpiresAt || null,
+    currentPeriodEnd: billingState.currentPeriodEnd || null,
+    trialEndsAt: billingState.trialEndsAt || null,
+    paddleCustomerId: String(billingState.paddleCustomerId || '').trim() || null,
+    paddleSubscriptionId: String(billingState.paddleSubscriptionId || '').trim() || null,
+    paddlePriceId: String(billingState.paddlePriceId || '').trim() || null,
+    billingInterval: billingState.billingInterval || null,
+    trialUsed: Boolean(billingState.trialUsed),
+    trialEligible: billingState.trialEligible === true,
+    source: String(options.source || 'billing_state').trim(),
+    schemaVersion: 1,
+  };
+}
+
+async function refreshPremiumBillingReconciliationQueue(uid, billingState = {}, options = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) return;
+
+  const payload = buildPremiumBillingQueuePayload(safeUid, billingState, options);
+  await premiumBillingReconciliationQueueRef(safeUid).set({
+    ...payload,
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, { merge: true });
 }
 
 async function listPremiumUserIdsForMetrics() {
@@ -2152,109 +2582,225 @@ async function runAutoBackfillJob({ mode = 'dry_run', source = 'admin_manual', a
   }
 }
 
-async function queryExpiredPremiumEntitlements(fieldName, limit, nowTimestamp) {
-  const snapshot = await db.collectionGroup('entitlements')
-    .where('active', '==', true)
-    .where(fieldName, '<=', nowTimestamp)
-    .limit(limit)
+async function listDuePremiumBillingQueueDocs(limit = PREMIUM_BILLING_RECONCILIATION_BATCH_LIMIT) {
+  const safeLimit = Math.min(
+    Math.max(Number(limit || PREMIUM_BILLING_RECONCILIATION_BATCH_LIMIT), 1),
+    PREMIUM_BILLING_RECONCILIATION_MAX_BATCH_LIMIT
+  );
+
+  const snapshot = await premiumBillingReconciliationQueueCollectionRef()
+    .where('eligible', '==', true)
+    .where('nextRunAt', '<=', admin.firestore.Timestamp.now())
+    .orderBy('nextRunAt', 'asc')
+    .limit(safeLimit)
     .get();
 
   return snapshot.docs;
 }
 
-function getExpiredPremiumStatus(status = '') {
-  const normalizedStatus = String(status || '').trim().toLowerCase();
+async function claimPremiumBillingQueueDoc(queueDoc, source = 'scheduled') {
+  const nowMs = Date.now();
+  const lockExpiresAt = admin.firestore.Timestamp.fromMillis(
+    nowMs + PREMIUM_BILLING_RECONCILIATION_QUEUE_LOCK_TTL_MS
+  );
 
-  if (normalizedStatus === 'trialing') {
-    return 'trial_expired';
-  }
+  return db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(queueDoc.ref);
 
-  if (normalizedStatus === 'past_due') {
-    return 'past_due_expired';
-  }
+    if (!snapshot.exists) {
+      return { claimed: false, reason: 'missing_queue_doc' };
+    }
 
-  return 'expired';
+    const data = snapshot.data() || {};
+    const uid = String(data.uid || data.ownerUid || queueDoc.id || '').trim();
+    const lockedUntilMs = timestampToMillis(data.lockedUntil);
+    const nextRunAtMs = timestampToMillis(data.nextRunAt || data.nextReconcileAt);
+
+    if (!uid) {
+      return { claimed: false, reason: 'missing_uid' };
+    }
+
+    if (data.eligible !== true) {
+      return { claimed: false, uid, reason: 'not_eligible' };
+    }
+
+    if (lockedUntilMs > nowMs) {
+      return { claimed: false, uid, reason: 'locked' };
+    }
+
+    if (nextRunAtMs <= 0 || nextRunAtMs > nowMs) {
+      return { claimed: false, uid, reason: 'not_due' };
+    }
+
+    const nextAttemptCount = Number(data.attemptCount || 0) + 1;
+
+    transaction.set(queueDoc.ref, {
+      uid,
+      ownerUid: uid,
+      queueStatus: 'running',
+      lockedUntil: lockExpiresAt,
+      lockedBy: source,
+      lastPickedAt: admin.firestore.FieldValue.serverTimestamp(),
+      attemptCount: nextAttemptCount,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    }, { merge: true });
+
+    return {
+      claimed: true,
+      uid,
+      attemptCount: nextAttemptCount,
+      data,
+    };
+  });
 }
 
-async function expireStalePremiumEntitlementsCore({ limit = PREMIUM_ENTITLEMENT_EXPIRY_SWEEP_LIMIT, source = 'scheduled_premium_expiry_sweep' } = {}) {
-  const safeLimit = Math.min(Math.max(Number(limit || PREMIUM_ENTITLEMENT_EXPIRY_SWEEP_LIMIT), 1), 1000);
-  const nowTimestamp = admin.firestore.Timestamp.now();
-  const nowMs = Date.now();
-  const candidateDocsByPath = new Map();
-  const [periodEndDocs, trialEndDocs] = await Promise.all([
-    queryExpiredPremiumEntitlements('currentPeriodEnd', safeLimit, nowTimestamp),
-    queryExpiredPremiumEntitlements('trialEndsAt', safeLimit, nowTimestamp),
-  ]);
+async function completePremiumBillingQueueDoc(uid, result = {}, options = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) return;
 
-  [...periodEndDocs, ...trialEndDocs].forEach((entitlementDoc) => {
-    candidateDocsByPath.set(entitlementDoc.ref.path, entitlementDoc);
-  });
+  await premiumBillingReconciliationQueueRef(safeUid).set({
+    queueStatus: 'completed',
+    lastResult: result.status || 'completed',
+    lastError: null,
+    lastRunAt: admin.firestore.FieldValue.serverTimestamp(),
+    lastReconciledAt: admin.firestore.FieldValue.serverTimestamp(),
+    lockedUntil: admin.firestore.Timestamp.fromMillis(Date.now() - 1000),
+    lockedBy: null,
+    source: options.source || 'premium_billing_reconciliation',
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, { merge: true });
+}
+
+async function failPremiumBillingQueueDoc(uid, error, claim = {}, options = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) return;
+
+  const attemptCount = Math.max(Number(claim.attemptCount || 1), 1);
+  const backoffMinutes = Math.min(24 * 60, Math.max(15, 15 * (2 ** Math.min(attemptCount - 1, 5))));
+  const retryAt = admin.firestore.Timestamp.fromMillis(Date.now() + backoffMinutes * 60 * 1000);
+
+  await premiumBillingReconciliationQueueRef(safeUid).set({
+    uid: safeUid,
+    ownerUid: safeUid,
+    eligible: true,
+    nextRunAt: retryAt,
+    nextReconcileAt: retryAt,
+    reconcileReason: 'retry_after_failure',
+    queueStatus: 'failed',
+    lastResult: 'failed',
+    lastError: String(error?.message || 'premium_billing_reconciliation_failed').slice(0, 240),
+    lastRunAt: admin.firestore.FieldValue.serverTimestamp(),
+    lockedUntil: admin.firestore.Timestamp.fromMillis(Date.now() - 1000),
+    lockedBy: null,
+    source: options.source || 'premium_billing_reconciliation',
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, { merge: true });
+}
+
+function buildPremiumBillingJobRunSummary(result = {}) {
+  return {
+    dueQueueDocs: Number(result.dueQueueDocs || 0),
+    queueDocsChecked: Number(result.queueDocsChecked || 0),
+    locked: Number(result.locked || 0),
+    reconciled: Number(result.reconciled || 0),
+    activeAfterSync: Number(result.activeAfterSync || 0),
+    freeAfterSync: Number(result.freeAfterSync || 0),
+    skippedLocked: Number(result.skippedLocked || 0),
+    skippedInvalid: Number(result.skippedInvalid || 0),
+    failures: Number(result.failures || 0),
+    hasMore: Boolean(result.hasMore),
+    durationMs: Number(result.durationMs || 0),
+  };
+}
+
+async function runPremiumBillingReconciliationCore({
+  limit = PREMIUM_BILLING_RECONCILIATION_BATCH_LIMIT,
+  source = 'scheduled_premium_billing_reconciliation',
+} = {}) {
+  const startedAtMs = Date.now();
+  const safeLimit = Math.min(
+    Math.max(Number(limit || PREMIUM_BILLING_RECONCILIATION_BATCH_LIMIT), 1),
+    PREMIUM_BILLING_RECONCILIATION_MAX_BATCH_LIMIT
+  );
+  const dueQueueDocs = await listDuePremiumBillingQueueDocs(safeLimit);
 
   const summary = {
     source,
-    candidatesChecked: candidateDocsByPath.size,
-    entitlementsExpired: 0,
-    skippedActive: 0,
+    dueQueueDocs: dueQueueDocs.length,
+    queueDocsChecked: 0,
+    locked: 0,
+    reconciled: 0,
+    activeAfterSync: 0,
+    freeAfterSync: 0,
+    skippedLocked: 0,
     skippedInvalid: 0,
-    generatedAt: new Date(nowMs).toISOString(),
+    failures: 0,
+    hasMore: dueQueueDocs.length >= safeLimit,
+    generatedAt: new Date(startedAtMs).toISOString(),
   };
 
-  for (const entitlementDoc of candidateDocsByPath.values()) {
-    if (entitlementDoc.id !== 'premium') {
-      summary.skippedInvalid += 1;
+  for (const queueDoc of dueQueueDocs) {
+    summary.queueDocsChecked += 1;
+    const claim = await claimPremiumBillingQueueDoc(queueDoc, source);
+
+    if (!claim.claimed) {
+      if (claim.reason === 'locked') {
+        summary.skippedLocked += 1;
+      } else {
+        summary.skippedInvalid += 1;
+      }
       continue;
     }
 
-    const uid = getUidFromNestedUserPath(entitlementDoc.ref);
+    const uid = claim.uid;
+    summary.locked += 1;
 
-    if (!uid) {
-      summary.skippedInvalid += 1;
-      continue;
+    try {
+      const result = await reconcilePaddleBillingForUser(uid);
+      await Promise.all([
+        entitlementDocRef(uid).set({
+          lastReconciledAt: admin.firestore.FieldValue.serverTimestamp(),
+          lastReconcileStatus: result.status || 'completed',
+        }, { merge: true }),
+        subscriptionStateDocRef(uid).set({
+          lastReconciledAt: admin.firestore.FieldValue.serverTimestamp(),
+          lastReconcileStatus: result.status || 'completed',
+        }, { merge: true }),
+      ]);
+
+      const refreshedEntitlement = (await entitlementDocRef(uid).get()).data() || {};
+      summary.reconciled += 1;
+      if (isPremiumEntitlementData(refreshedEntitlement, { nowMs: Date.now() })) {
+        summary.activeAfterSync += 1;
+      } else {
+        summary.freeAfterSync += 1;
+      }
+
+      await completePremiumBillingQueueDoc(uid, result, { source });
+
+      logger.info('premium_billing_queue_reconciled', {
+        uid,
+        status: result.status,
+        source,
+      });
+    } catch (error) {
+      summary.failures += 1;
+      await failPremiumBillingQueueDoc(uid, error, claim, { source });
+      logger.error('premium_billing_queue_reconcile_failed', {
+        uid,
+        source,
+        message: error?.message || '',
+      });
     }
-
-    const data = entitlementDoc.data() || {};
-
-    if (isPremiumEntitlementData(data, { nowMs })) {
-      summary.skippedActive += 1;
-      continue;
-    }
-
-    const nextStatus = getExpiredPremiumStatus(data.status);
-    const expiredAt = admin.firestore.FieldValue.serverTimestamp();
-
-    await writePremiumEntitlement(uid, {
-      active: false,
-      plan: 'free',
-      status: nextStatus,
-      entitlements: FREE_ENTITLEMENTS,
-      provider: 'paddle',
-      billingProvider: 'paddle',
-      expiredAt,
-      expirySource: source,
-    });
-
-    await writeSubscriptionState(uid, {
-      plan: 'free',
-      status: nextStatus,
-      provider: 'paddle',
-      billingProvider: 'paddle',
-      billingSyncStatus: 'entitlement_expired_local_sweep',
-      entitlementExpiredAt: expiredAt,
-      paddleCustomerId: String(data.paddleCustomerId || '').trim(),
-      paddleSubscriptionId: String(data.paddleSubscriptionId || '').trim(),
-      paddlePriceId: String(data.paddlePriceId || '').trim(),
-      billingInterval: String(data.billingInterval || '').trim() || null,
-      cancelAtPeriodEnd: data.cancelAtPeriodEnd ?? null,
-      pastDueGraceDays: data.pastDueGraceDays ?? null,
-      currentPeriodEnd: data.currentPeriodEnd || null,
-      trialEndsAt: data.trialEndsAt || null,
-      startedAt: data.startedAt || null,
-    });
-
-    summary.entitlementsExpired += 1;
   }
 
-  return summary;
+  const completedAtMs = Date.now();
+
+  return {
+    ...summary,
+    durationMs: completedAtMs - startedAtMs,
+    completedAt: new Date(completedAtMs).toISOString(),
+  };
 }
 
 async function buildAutoBackfillOverview() {
@@ -2650,6 +3196,114 @@ exports.createPaddlePortalSession = onRequest(
       res
         .status(500)
         .json({ error: 'Unable to open subscription settings right now.' });
+    }
+  }
+);
+
+
+exports.createPremiumCheckoutIntent = onRequest(
+  {
+    region: REGION,
+    secrets: [paddleApiKeySecret],
+  },
+  async (req, res) => {
+    applyCors(req, res);
+
+    if (req.method === 'OPTIONS') {
+      if (!assertAllowedPaddleRequestOrigin(req, res)) {
+        return;
+      }
+
+      res.status(204).send('');
+      return;
+    }
+
+    if (req.method !== 'POST') {
+      res.status(405).json({ error: 'Method not allowed.' });
+      return;
+    }
+
+    if (!assertAllowedPaddleRequestOrigin(req, res)) {
+      return;
+    }
+
+    if (!assertPaddleReady(res)) {
+      return;
+    }
+
+    const authToken = await authenticateHttpRequest(req);
+
+    if (!authToken?.uid) {
+      res.status(401).json({ error: 'You must be signed in to start checkout.' });
+      return;
+    }
+
+    try {
+      const body = await readJsonBody(req);
+      const billingInterval = normalizeBillingInterval(body?.billingInterval || 'monthly');
+      const billingEmail = String(authToken.email || '').trim();
+
+      if (!isUsableBillingEmail(billingEmail) || authToken.email_verified !== true) {
+        res.status(412).json({
+          error: 'A verified email address is required before starting checkout.',
+        });
+        return;
+      }
+
+      const customerId = await getOrCreatePaddleCustomer(authToken.uid, billingEmail);
+      const subscriptions = await fetchPaddleSubscriptionsForCustomer(customerId);
+      const eligibility = await resolveTrialEligibilityForUser({
+        uid: authToken.uid,
+        email: billingEmail,
+        paddleCustomerId: customerId,
+        subscriptions,
+      });
+      const checkoutMode = eligibility.trialEligible ? 'trial' : 'paid_only';
+      const config = readPaddleConfig();
+      const selectedPriceId = resolvePaddleCheckoutPriceId(billingInterval, checkoutMode, config);
+
+      if (!selectedPriceId) {
+        res.status(500).json({
+          error: checkoutMode === 'paid_only'
+            ? 'Paid Premium checkout is not configured yet.'
+            : 'Premium trial checkout is not configured yet.',
+          code: checkoutMode === 'paid_only'
+            ? 'missing_paid_only_price'
+            : 'missing_trial_price',
+        });
+        return;
+      }
+
+      await writeSubscriptionState(authToken.uid, {
+        paddleCustomerId: customerId,
+        provider: 'paddle',
+        billingProvider: 'paddle',
+        checkoutSessionStatus: 'checkout_intent_ready',
+        lastCheckoutMode: checkoutMode,
+        lastCheckoutBillingInterval: billingInterval,
+        lastCheckoutPriceId: selectedPriceId,
+        trialEligible: Boolean(eligibility.trialEligible),
+        trialUsed: Boolean(eligibility.trialUsed),
+        trialEligibilityStatus: eligibility.trialEligible ? 'eligible' : 'used',
+        trialEligibilityReason: eligibility.reason || '',
+        lastCheckoutIntentAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+
+      res.status(200).json({
+        customerId,
+        priceId: selectedPriceId,
+        billingInterval,
+        checkoutMode,
+        trialEligible: Boolean(eligibility.trialEligible),
+        trialUsed: Boolean(eligibility.trialUsed),
+        trialEligibilityReason: eligibility.reason || '',
+      });
+    } catch (error) {
+      logger.error('premium_checkout_intent_failed', {
+        uid: authToken.uid,
+        message: error?.message || '',
+      });
+      res.status(500).json({ error: 'Unable to prepare Premium checkout right now.' });
     }
   }
 );
@@ -3356,6 +4010,44 @@ exports.syncAdminMetricsOnPremiumEntitlementWrite = onDocumentWritten(
     }
   }
 );
+exports.syncPremiumBillingQueueOnPremiumEntitlementWrite = onDocumentWritten(
+  {
+    region: REGION,
+    document: 'users/{uid}/entitlements/premium',
+    memory: '256MiB',
+    timeoutSeconds: 120,
+  },
+  async (event) => {
+    const uid = String(event.params.uid || '').trim();
+    if (!uid) return;
+
+    try {
+      if (!event.data?.after?.exists) {
+        await refreshPremiumBillingReconciliationQueue(uid, {
+          active: false,
+          plan: 'free',
+          status: 'entitlement_deleted',
+          accessPlan: 'free',
+          accessStatus: 'entitlement_deleted',
+          nextReconcileAt: null,
+          reconcileReason: 'entitlement_deleted',
+        }, { source: 'premium_entitlement_deleted_trigger' });
+        return;
+      }
+
+      await refreshPremiumBillingReconciliationQueue(uid, event.data.after.data() || {}, {
+        source: 'premium_entitlement_write_trigger',
+      });
+    } catch (error) {
+      logger.error('premium_billing_queue_sync_failed', {
+        uid,
+        message: error?.message || '',
+        code: error?.code || '',
+      });
+    }
+  }
+);
+
 exports.syncAutoLogScheduleOnTemplateWrite = onDocumentWritten(
   {
     region: REGION,
@@ -3489,20 +4181,36 @@ exports.syncMyAutoLogNow = onRequest(
   }
 );
 
-exports.scheduledPremiumEntitlementExpirySweep = onSchedule(
+exports.scheduledPremiumBillingReconciliation = onSchedule(
   {
     region: REGION,
-    schedule: PREMIUM_ENTITLEMENT_EXPIRY_SWEEP_SCHEDULE,
+    schedule: PREMIUM_BILLING_RECONCILIATION_SCHEDULE,
     timeZone: 'UTC',
     memory: '256MiB',
     timeoutSeconds: 300,
   },
   async () => {
-    const result = await expireStalePremiumEntitlementsCore({
-      source: 'scheduled_premium_expiry_sweep',
+    const result = await runPremiumBillingReconciliationCore({
+      source: 'scheduled_premium_billing_reconciliation',
     });
 
-    logger.info('premium_entitlement_expiry_sweep_completed', result);
+    await writeAdminJobRun(
+      { uid: 'system', email: 'system@fitmacros.local', role: 'system' },
+      {
+        type: PREMIUM_BILLING_JOB_TYPE,
+        mode: 'scheduled',
+        scope: 'premium_billing',
+        status: result.failures > 0 ? 'failed' : 'completed',
+        summary: `Premium billing reconciliation processed ${result.reconciled} due queue records.`,
+        resultSummary: buildPremiumBillingJobRunSummary(result),
+        metadata: {
+          source: 'scheduled',
+          schedule: PREMIUM_BILLING_RECONCILIATION_SCHEDULE,
+        },
+      }
+    );
+
+    logger.info('premium_billing_reconciliation_completed', result);
   }
 );
 

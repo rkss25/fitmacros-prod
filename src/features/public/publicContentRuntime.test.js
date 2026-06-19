@@ -52,7 +52,7 @@ describe('publicContentRuntime', () => {
     expect(growthPage?.premiumPlan?.annualPrice).toBe('$29.99');
     expect(growthPage?.premiumPlan?.monthlyLabel).toBe('Flexible');
     expect(growthPage?.premiumPlan?.annualLabel).toBe('Recommended');
-    expect(growthPage?.premiumPlan?.note).toContain('14 days free');
+    expect(growthPage?.premiumPlan?.note).toContain('one 14-day trial');
     expect(growthPage?.freePlan?.body).not.toContain('1W history');
     expect(growthPage?.freePlan?.features?.map((feature) => feature.text).join(' ')).not.toContain('1W');
     expect(growthPage?.freePlan?.features?.map((feature) => feature.text).join(' ')).toContain('One week of history');

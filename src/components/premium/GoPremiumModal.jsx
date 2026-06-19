@@ -4,16 +4,37 @@ import { appIcons } from '../ui/appIcons';
 import DialogOverlay from '../ui/overlays/DialogOverlay';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
+import { usePlanSummary } from '../../stores/billingStore.selectors';
 import styles from './GoPremiumModal.module.css';
+
+function buildDefaultPromptCopy(planSummary = {}) {
+  if (planSummary?.trialUsed) {
+    return {
+      description: 'Premium unlocks full ranges, repeat-meal automation, planning tools, exports, and an ad-free workspace. Your one-time trial has already been used, so checkout continues as a paid subscription.',
+      cta: 'View Premium',
+    };
+  }
+
+  return {
+    description: 'Premium unlocks full ranges, repeat-meal automation, planning tools, exports, and an ad-free workspace. New Premium subscribers get one 14-day trial.',
+    cta: 'View Premium',
+  };
+}
 
 export default function GoPremiumModal({
   open = false,
   title = 'Unlock Premium',
-  description = 'Try Premium free for 14 days. Get full ranges, faster repeat logging, planning tools, exports, and an ad-free workspace.',
+  description = '',
+  confirmLabel = '',
   onClose,
   onConfirm,
 }) {
   const titleId = useId();
+  const planSummary = usePlanSummary();
+  const defaultCopy = buildDefaultPromptCopy(planSummary);
+  const resolvedDescription = description || defaultCopy.description;
+  const resolvedConfirmLabel = confirmLabel || defaultCopy.cta;
+
   if (!open) {
     return null;
   }
@@ -39,7 +60,7 @@ export default function GoPremiumModal({
 
           <div className={styles.content}>
             <div id={titleId} className={styles.title}>{title}</div>
-            <div className={styles.description}>{description}</div>
+            <div className={styles.description}>{resolvedDescription}</div>
           </div>
 
           <div className={styles.actions}>
@@ -47,7 +68,7 @@ export default function GoPremiumModal({
               Maybe Later
             </Button>
             <Button variant="premium" onClick={onConfirm} noPressEffect>
-              Start free trial
+              {resolvedConfirmLabel}
             </Button>
           </div>
       </Card>

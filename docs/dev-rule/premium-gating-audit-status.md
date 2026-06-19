@@ -70,7 +70,7 @@ This document reflects the current uploaded repo after the approved premium gati
 - Updated the frontend feature catalog so `featureKeys.historyAdjustment` resolves as free access for both free and Premium users.
 - Updated Stripe entitlement constants so backend-synced free and Premium entitlement payloads also keep `historyAdjustment` available.
 - Reworked the authenticated Premium screen again to follow the same app-page/card/list design language used by authenticated pages, without a sticky CTA or separate premium background treatment.
-- Updated Premium pricing presentation to show a 14-day free trial, then `$3.99 / month` or `$29.99 / year`.
+- Updated Premium pricing presentation to clarify that new Premium subscribers get one 14-day trial, while returning trial-used users continue with paid-only checkout.
 - Added checkout support for monthly vs annual billing intervals while preserving the existing Stripe Checkout and customer portal boundaries.
 - Added a configurable `STRIPE_PREMIUM_TRIAL_DAYS` runtime value that defaults to `14` and passes the trial duration into Checkout subscription data.
 
@@ -87,14 +87,14 @@ This document reflects the current uploaded repo after the approved premium gati
 
 - Kept Monthly and Annual pricing cards side by side on small screens instead of stacking them.
 - Changed both plan CTAs to the same visible `Checkout` label with the checkout icon, while keeping Annual as the emphasized premium CTA.
-- Corrected the pricing/trial copy so both plans include a 14-day free trial and can be cancelled anytime before monthly or annual billing starts.
+- Corrected the pricing/trial copy so trial eligibility is one-time and checked by the backend before checkout.
 - Simplified the bottom trial CTA so it defaults to Monthly after the 14-day trial and removed the secondary `Use monthly instead` action.
 - Refined the `What you get` section to make Premium benefits more compelling while keeping Free clearly useful. Premium rows use crown icons; Free rows use check icons.
 
 ## Implemented in PREMIUM-07E
 
 - Balanced the side-by-side pricing cards by adding a matching Monthly tagline while Annual keeps the Recommended tagline.
-- Clarified that both Monthly and Annual include the 14-day free trial and then bill according to the selected plan, with cancellation available anytime.
+- Clarified that Monthly and Annual support a one-time trial for eligible users, then bill according to the selected plan, with cancellation available anytime.
 - Updated the What you get section to use the list-todo section icon, Premium crown subsection icon, golden check bullets for Premium, and accent-colored check icons for Free.
 - Removed the Premium popup close X and removed the premium chip border.
 - Added the shared `accentOutline` button variant and reused it for the Premium popup Maybe Later action and the Monthly checkout button.
@@ -257,7 +257,7 @@ Normal runtime behavior remains unchanged: ads require marketing consent, stay h
 - Added staging/local default placeholder preview so ad placement QA is visible immediately in development/staging without requiring live AdSense fills or marketing-consent setup.
 - Preserved production consent and Premium ad-free protections: live ads still require marketing consent, Premium/ad-free users do not see ads, and ad slots stay hidden while ad-free entitlement is pending unless an explicit QA bypass is enabled.
 - Strengthened Premium prompt copy so feature-lock modals sell the broader Premium value proposition instead of repeating weak feature-only descriptions.
-- Changed the Premium modal confirmation action to `Start free trial` while preserving navigation to the Premium tab.
+- Changed the Premium modal confirmation action to route users to the Premium page, where backend checkout intent decides trial vs paid-only eligibility.
 
 ## Current ads placement map after ADS-04
 

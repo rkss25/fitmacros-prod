@@ -35,7 +35,7 @@ describe('paddleBilling', () => {
     mockGetIdToken.mockResolvedValue('id-token');
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ customerId: 'ctm_123', url: 'https://portal.test' }),
+      json: async () => ({ customerId: 'ctm_123', priceId: 'pri_monthly', billingInterval: 'monthly', checkoutMode: 'trial', trialEligible: true, url: 'https://portal.test' }),
     });
     document.head.innerHTML = '';
     window.Paddle = {
@@ -66,7 +66,25 @@ describe('paddleBilling', () => {
     );
   });
 
-  it('opens Paddle checkout with annual price id and Firebase custom data', async () => {
+
+
+  it('creates a premium checkout intent before opening Paddle checkout', async () => {
+    const paddleBilling = await importPaddleBilling();
+
+    const result = await paddleBilling.createPremiumCheckoutIntent({ billingInterval: 'annual' });
+
+    expect(result.priceId).toBe('pri_monthly');
+    expect(result.trialEligible).toBe(true);
+    expect(fetch).toHaveBeenCalledWith(
+      'http://localhost:5001/fitmacros-test/us-central1/createPremiumCheckoutIntent',
+      expect.objectContaining({
+        method: 'POST',
+        body: expect.stringContaining('annual'),
+      })
+    );
+  });
+
+  it('opens Paddle checkout with backend-selected annual checkout intent and Firebase custom data', async () => {
     const paddleBilling = await importPaddleBilling();
 
     const result = await paddleBilling.openPremiumCheckout({ billingInterval: 'annual' });
@@ -78,12 +96,14 @@ describe('paddleBilling', () => {
       eventCallback: expect.any(Function),
     }));
     expect(window.Paddle.Checkout.open).toHaveBeenCalledWith(expect.objectContaining({
-      items: [{ priceId: 'pri_annual', quantity: 1 }],
+      items: [{ priceId: 'pri_monthly', quantity: 1 }],
       customer: { id: 'ctm_123' },
       customData: expect.objectContaining({
         firebaseUid: 'user-1',
         billingInterval: 'annual',
         billingProvider: 'paddle',
+        checkoutMode: 'trial',
+        trialEligible: 'true',
       }),
     }));
   });
@@ -92,7 +112,7 @@ describe('paddleBilling', () => {
   it('opens Paddle checkout with email only when no customer id exists yet', async () => {
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ customerId: '', url: 'https://portal.test' }),
+      json: async () => ({ customerId: '', priceId: 'pri_monthly', billingInterval: 'monthly', checkoutMode: 'trial', trialEligible: true, url: 'https://portal.test' }),
     });
     const paddleBilling = await importPaddleBilling();
 
@@ -105,14 +125,17 @@ describe('paddleBilling', () => {
     }));
   });
 
-  it('returns a clear checkout error when a price id is missing', async () => {
-    vi.stubEnv('VITE_PADDLE_PREMIUM_ANNUAL_PRICE_ID', '');
+  it('returns a clear checkout error when the backend cannot prepare a price id', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ customerId: 'ctm_123', priceId: '', error: '' }),
+    });
     const paddleBilling = await importPaddleBilling();
 
     const result = await paddleBilling.openPremiumCheckout({ billingInterval: 'annual' });
 
     expect(result.opened).toBe(false);
-    expect(result.error).toContain('annual premium price id');
+    expect(result.error).toContain('Premium checkout is not configured yet');
   });
 
 

@@ -119,11 +119,11 @@ export function isBackendPremiumEntitlementCurrentlyActive(input = {}, options =
 
   if (normalizedStatus === 'trialing') {
     const trialAccessEndMs = trialEndsAtMs || currentPeriodEndMs;
-    return trialAccessEndMs > 0 ? nowMs <= trialAccessEndMs : true;
+    return trialAccessEndMs > 0 && nowMs <= trialAccessEndMs;
   }
 
   if (normalizedStatus === 'active') {
-    return currentPeriodEndMs > 0 ? nowMs <= currentPeriodEndMs : true;
+    return currentPeriodEndMs > 0 && nowMs <= currentPeriodEndMs;
   }
 
   if (normalizedStatus === 'past_due') {
@@ -177,6 +177,16 @@ export function normalizeSubscription(input = {}) {
     billingInterval: input.billingInterval || null,
     currentPeriodEnd: input.currentPeriodEnd || null,
     trialEndsAt: input.trialEndsAt || null,
+    accessExpiresAt: input.accessExpiresAt || input.currentPeriodEnd || input.trialEndsAt || null,
+    accessStatus: input.accessStatus || input.status || null,
+    accessPlan: input.accessPlan || input.plan || null,
+    trialUsed: Boolean(input.trialUsed),
+    trialEligible: input.trialEligible === true,
+    checkoutMode: input.checkoutMode || input.lastCheckoutMode || null,
+    nextReconcileAt: input.nextReconcileAt || null,
+    reconcileReason: input.reconcileReason || null,
+    lastReconciledAt: input.lastReconciledAt || null,
+    lastReconcileStatus: input.lastReconcileStatus || null,
     startedAt: input.startedAt || null,
     cancelAtPeriodEnd: input.cancelAtPeriodEnd ?? null,
     paddleCustomerId: input.paddleCustomerId || null,
@@ -242,6 +252,16 @@ export function getFeatureAccessState(subscription, featureKey) {
     billingInterval: normalizedSubscription.billingInterval,
     currentPeriodEnd: normalizedSubscription.currentPeriodEnd,
     trialEndsAt: normalizedSubscription.trialEndsAt,
+    accessExpiresAt: normalizedSubscription.accessExpiresAt,
+    accessStatus: normalizedSubscription.accessStatus,
+    accessPlan: normalizedSubscription.accessPlan,
+    trialUsed: normalizedSubscription.trialUsed,
+    trialEligible: normalizedSubscription.trialEligible,
+    checkoutMode: normalizedSubscription.checkoutMode,
+    nextReconcileAt: normalizedSubscription.nextReconcileAt,
+    reconcileReason: normalizedSubscription.reconcileReason,
+    lastReconciledAt: normalizedSubscription.lastReconciledAt,
+    lastReconcileStatus: normalizedSubscription.lastReconcileStatus,
     startedAt: normalizedSubscription.startedAt,
     cancelAtPeriodEnd: normalizedSubscription.cancelAtPeriodEnd,
     lastSyncedAt: normalizedSubscription.lastSyncedAt,
@@ -306,6 +326,16 @@ export function getPlanPresentation(subscription = {}) {
     billingInterval: normalizedSubscription.billingInterval,
     currentPeriodEnd: normalizedSubscription.currentPeriodEnd,
     trialEndsAt: normalizedSubscription.trialEndsAt,
+    accessExpiresAt: normalizedSubscription.accessExpiresAt,
+    accessStatus: normalizedSubscription.accessStatus,
+    accessPlan: normalizedSubscription.accessPlan,
+    trialUsed: normalizedSubscription.trialUsed,
+    trialEligible: normalizedSubscription.trialEligible,
+    checkoutMode: normalizedSubscription.checkoutMode,
+    nextReconcileAt: normalizedSubscription.nextReconcileAt,
+    reconcileReason: normalizedSubscription.reconcileReason,
+    lastReconciledAt: normalizedSubscription.lastReconciledAt,
+    lastReconcileStatus: normalizedSubscription.lastReconcileStatus,
     startedAt: normalizedSubscription.startedAt,
     cancelAtPeriodEnd: normalizedSubscription.cancelAtPeriodEnd,
     lastSyncedAt: normalizedSubscription.lastSyncedAt,

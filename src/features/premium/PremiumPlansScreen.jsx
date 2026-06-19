@@ -1,5 +1,5 @@
 import { appIcons } from '../../components/ui/appIcons';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
@@ -20,11 +20,13 @@ import { analyticsEvents } from '../../lib/observability/eventCatalog';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './PremiumPlansScreen.module.css';
 
-const PREMIUM_TRIAL_LABEL = '14-day free trial';
 const MONTHLY_PRICE = '$3.99';
 const ANNUAL_PRICE = '$29.99';
+const ONE_TIME_TRIAL_LABEL = 'one 14-day trial';
 const PREMIUM_SYNC_DELAY_MS = 2500;
 const PREMIUM_SYNC_MAX_ATTEMPTS = 12;
+const PREMIUM_SYNC_STALE_MS = 12 * 60 * 60 * 1000;
+const PREMIUM_SYNC_SESSION_PREFIX = 'fitmacros:premium-sync:';
 
 const PREMIUM_BENEFITS = [
   'Full history and insights ranges for deeper progress review',
@@ -61,8 +63,170 @@ const PLAN_OPTIONS = [
   },
 ];
 
+function timestampToMillis(value) {
+  if (!value) {
+    return 0;
+  }
+
+  if (typeof value.toMillis === 'function') {
+    return Number(value.toMillis()) || 0;
+  }
+
+  if (value instanceof Date) {
+    return value.getTime();
+  }
+
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : 0;
+  }
+
+  if (typeof value === 'object') {
+    const seconds = Number(value.seconds ?? value._seconds);
+    const nanoseconds = Number(value.nanoseconds ?? value._nanoseconds ?? 0);
+
+    if (Number.isFinite(seconds)) {
+      return seconds * 1000 + Math.floor((Number.isFinite(nanoseconds) ? nanoseconds : 0) / 1_000_000);
+    }
+  }
+
+  const parsed = Date.parse(String(value));
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function formatAccessDate(value) {
+  const millis = timestampToMillis(value);
+
+  if (!millis) {
+    return '';
+  }
+
+  return new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(new Date(millis));
+}
+
+function shouldSyncPremiumState(planSummary) {
+  if (!planSummary?.paddleCustomerId && !planSummary?.paddleSubscriptionId && !planSummary?.isPremium) {
+    return false;
+  }
+
+  const nowMs = Date.now();
+  const lastSyncMs = timestampToMillis(planSummary.lastPaddleSyncAt || planSummary.lastSyncedAt);
+  const expiresMs = timestampToMillis(
+    planSummary.accessExpiresAt || planSummary.currentPeriodEnd || planSummary.trialEndsAt
+  );
+
+  if (!lastSyncMs || nowMs - lastSyncMs > PREMIUM_SYNC_STALE_MS) {
+    return true;
+  }
+
+  return Boolean(expiresMs && nowMs >= expiresMs - PREMIUM_SYNC_STALE_MS);
+}
+
+function buildPremiumPageModel(planSummary) {
+  const isAdminOverride = Boolean(planSummary?.isAdminOverride);
+  const isPremium = Boolean(planSummary?.isPremium);
+  const status = String(planSummary?.accessStatus || planSummary?.status || '').trim().toLowerCase();
+  const trialUsed = Boolean(planSummary?.trialUsed);
+  const trialEligible = !trialUsed;
+  const isTrialing = isPremium && status === 'trialing';
+  const isPastDue = isPremium && status === 'past_due';
+  const isEnding = isPremium && Boolean(planSummary?.cancelAtPeriodEnd);
+  const accessDate = formatAccessDate(planSummary?.accessExpiresAt || planSummary?.currentPeriodEnd || planSummary?.trialEndsAt);
+  const checkoutLabel = trialEligible ? 'Start trial' : 'Subscribe';
+  const checkoutDescription = trialEligible
+    ? `New Premium subscribers get ${ONE_TIME_TRIAL_LABEL}. After that, checkout continues as the paid plan you selected unless you cancel first.`
+    : 'Your one-time trial has already been used. You can still subscribe anytime without starting another free trial.';
+
+  if (isAdminOverride) {
+    return {
+      isAdminOverride,
+      isPremium,
+      hasManagedPremiumPlan: false,
+      trialUsed,
+      trialEligible,
+      heroTitle: 'Admin premium override is active',
+      heroDescription: 'Premium-gated features are unlocked locally for this admin account. This testing override does not change the real billing document.',
+      statusLabel: 'Admin override',
+      statusDescription: 'Real billing remains unchanged.',
+      pricingDescription: checkoutDescription,
+      ctaTitle: 'Premium checkout preview',
+      ctaDescription: checkoutDescription,
+      checkoutLabel,
+    };
+  }
+
+  if (isTrialing) {
+    return {
+      isAdminOverride,
+      isPremium,
+      hasManagedPremiumPlan: true,
+      trialUsed: true,
+      trialEligible: false,
+      heroTitle: 'Premium trial active',
+      heroDescription: accessDate
+        ? `Your Premium trial is active until ${accessDate}. If you keep the plan, billing starts after the trial period.`
+        : 'Your Premium trial is active. If you keep the plan, billing starts after the trial period.',
+      statusLabel: 'Trial active',
+      statusDescription: accessDate ? `Trial ends ${accessDate}.` : 'Trial end is controlled by Paddle billing.',
+      pricingDescription: 'Pricing stays visible for reference. Manage your subscription in Paddle if you need to cancel before billing starts.',
+      ctaTitle: 'Manage your trial',
+      ctaDescription: 'Open subscription settings to cancel, review payment details, or manage the plan before the trial converts.',
+      checkoutLabel: 'Manage subscription',
+    };
+  }
+
+  if (isPremium) {
+    return {
+      isAdminOverride,
+      isPremium,
+      hasManagedPremiumPlan: true,
+      trialUsed,
+      trialEligible: false,
+      heroTitle: isPastDue ? 'Premium billing needs attention' : isEnding ? 'Premium access ending' : 'Your Premium plan is active',
+      heroDescription: isPastDue
+        ? 'Premium access is temporarily available during the billing grace window. Please update your payment method to avoid losing Premium features.'
+        : isEnding && accessDate
+          ? `Premium remains available until ${accessDate}. You can manage or restart billing from this page.`
+          : 'You have full ranges, automation, planning tools, exports, and an ad-free tracker.',
+      statusLabel: isPastDue ? 'Payment issue' : isEnding ? 'Ending soon' : 'Premium active',
+      statusDescription: accessDate ? `Access through ${accessDate}.` : 'Premium status is managed by Paddle.',
+      pricingDescription: 'Pricing stays visible so you can compare plans. Billing changes are handled securely through Paddle.',
+      ctaTitle: 'Manage Premium',
+      ctaDescription: 'Open subscription settings to update billing, cancel, or review your current plan.',
+      checkoutLabel: 'Manage subscription',
+    };
+  }
+
+  return {
+    isAdminOverride,
+    isPremium,
+    hasManagedPremiumPlan: false,
+    trialUsed,
+    trialEligible,
+    heroTitle: 'Go Premium',
+    heroDescription: trialEligible
+      ? 'Keep the core tracker free. Upgrade when you want deeper history, stronger insights, repeat-meal automation, planning tools, and exports.'
+      : 'Premium is available whenever you want deeper history, automation, planning tools, exports, and an ad-free tracker.',
+    statusLabel: trialEligible ? 'Trial available' : 'Trial already used',
+    statusDescription: trialEligible
+      ? `Eligible for ${ONE_TIME_TRIAL_LABEL}.`
+      : 'Next checkout starts as a paid Premium subscription.',
+    pricingDescription: checkoutDescription,
+    ctaTitle: trialEligible ? 'Start Premium with your one-time trial' : 'Subscribe to Premium',
+    ctaDescription: trialEligible
+      ? `Try Premium with ${ONE_TIME_TRIAL_LABEL}, then continue on the paid plan you selected unless you cancel first.`
+      : 'Your trial was already used on this account. You can continue with Premium by subscribing without another trial.',
+    checkoutLabel,
+  };
+}
+
 export default function PremiumPlansScreen() {
   const [busyPlan, setBusyPlan] = useState('');
+  const [billingSyncing, setBillingSyncing] = useState(false);
+  const syncAttemptedRef = useRef(false);
 
   useEffect(() => {
     trackEvent(analyticsEvents.premiumViewed, {
@@ -74,6 +238,43 @@ export default function PremiumPlansScreen() {
   const refreshBillingSnapshot = useRefreshBillingSnapshotAction();
   const showFeedbackLoader = useShowFeedbackLoaderAction();
   const resolveFeedback = useResolveFeedbackAction();
+  const pageModel = useMemo(() => buildPremiumPageModel(planSummary), [planSummary]);
+
+  useEffect(() => {
+    const uid = auth.currentUser?.uid || '';
+
+    if (!uid || syncAttemptedRef.current || !shouldSyncPremiumState(planSummary)) {
+      return undefined;
+    }
+
+    const sessionKey = `${PREMIUM_SYNC_SESSION_PREFIX}${uid}`;
+
+    try {
+      if (window.sessionStorage?.getItem(sessionKey) === '1') {
+        return undefined;
+      }
+      window.sessionStorage?.setItem(sessionKey, '1');
+    } catch {
+      // Session storage is best-effort only.
+    }
+
+    let cancelled = false;
+    syncAttemptedRef.current = true;
+    setBillingSyncing(true);
+
+    paddleBillingApi.syncPaddleBillingState?.()
+      .then(() => refreshBillingSnapshot(uid))
+      .catch(() => null)
+      .finally(() => {
+        if (!cancelled) {
+          setBillingSyncing(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [planSummary, refreshBillingSnapshot]);
 
   async function pollPremiumEntitlement() {
     const uid = auth.currentUser?.uid || '';
@@ -99,7 +300,7 @@ export default function PremiumPlansScreen() {
 
   async function handleStartCheckout(billingInterval) {
     setBusyPlan(billingInterval);
-    showFeedbackLoader('Opening checkout...');
+    showFeedbackLoader(pageModel.trialEligible ? 'Opening trial checkout...' : 'Opening checkout...');
 
     const result = await (paddleBillingApi.openPremiumCheckout?.({
       billingInterval,
@@ -145,6 +346,8 @@ export default function PremiumPlansScreen() {
       source: 'premium_plans',
       destination: 'paddle_checkout',
       billingInterval,
+      checkoutMode: result.checkoutMode || '',
+      trialEligible: Boolean(result.trialEligible),
     });
   }
 
@@ -171,28 +374,31 @@ export default function PremiumPlansScreen() {
     window.location.assign(result.url);
   }
 
-  const isAdminOverride = Boolean(planSummary?.isAdminOverride);
-  const isPremium = Boolean(planSummary?.isPremium);
-  const hasManagedPremiumPlan = Boolean(isPremium && !isAdminOverride);
-
   return (
     <section className={screenStyles.pageNoTop}>
       <div className={styles.screen}>
         <Card padding="0" variant="subtle" className={styles.sectionCard}>
           <SectionIntro
             icon={appIcons.premium.crown}
-            title={isAdminOverride ? 'Admin premium override is active' : isPremium ? 'Your Premium plan is active' : 'Go Premium'}
+            title={pageModel.heroTitle}
             titleAs="h1"
-            description={
-              isAdminOverride
-                ? 'Premium-gated features are unlocked locally for this admin account. This testing override does not change the real billing document.'
-                : isPremium
-                  ? 'You have full ranges, automation, planning tools, exports, and an ad-free tracker.'
-                  : 'Keep the core tracker free. Upgrade when you want deeper history, stronger insights, repeat-meal automation, planning tools, and exports.'
-            }
+            description={pageModel.heroDescription}
           />
 
-          {hasManagedPremiumPlan ? (
+          <div className={styles.statusGrid}>
+            <StatusPanel
+              label="Access"
+              value={pageModel.statusLabel}
+              description={pageModel.statusDescription}
+            />
+            <StatusPanel
+              label="Trial"
+              value={pageModel.trialUsed ? 'Used' : 'Available'}
+              description={pageModel.trialUsed ? 'One trial per account.' : `Includes ${ONE_TIME_TRIAL_LABEL}.`}
+            />
+          </div>
+
+          {pageModel.hasManagedPremiumPlan ? (
             <div className={styles.activePlanActions}>
               <Button
                 variant="secondary"
@@ -201,37 +407,36 @@ export default function PremiumPlansScreen() {
                 fullWidth
               >
                 <appIcons.premium.settings size={15} strokeWidth={2.35} />
-                <span>Manage subscription</span>
+                <span>{busyPlan === 'manage' ? 'Opening...' : 'Manage subscription'}</span>
               </Button>
               <p className={styles.inlineNote}>
-                Billing changes are handled securely and reflected back in fitmacros.
+                {billingSyncing ? 'Checking your latest billing status...' : 'Billing changes are handled securely and reflected back in fitmacros.'}
               </p>
             </div>
           ) : null}
         </Card>
 
-        {!hasManagedPremiumPlan ? (
-          <Card padding="0" variant="subtle" className={styles.sectionCard}>
-            <SectionIntro
-              icon={appIcons.more.pricing}
-              titleAs="h2"
-              title="Pricing"
-              description={`Both plans include a ${PREMIUM_TRIAL_LABEL}. Choose monthly or annual before checkout. Billing starts after the trial, and you can cancel anytime.`}
-            />
+        <Card padding="0" variant="subtle" className={styles.sectionCard}>
+          <SectionIntro
+            icon={appIcons.more.pricing}
+            titleAs="h2"
+            title="Pricing"
+            description={pageModel.pricingDescription}
+          />
 
-            <div className={styles.pricingGrid}>
-              {PLAN_OPTIONS.map((plan) => (
-                <PlanCard
-                  key={plan.key}
-                  plan={plan}
-                  busy={busyPlan === plan.key}
-                  disabled={Boolean(busyPlan)}
-                  onStart={() => handleStartCheckout(plan.key)}
-                />
-              ))}
-            </div>
-          </Card>
-        ) : null}
+          <div className={styles.pricingGrid}>
+            {PLAN_OPTIONS.map((plan) => (
+              <PlanCard
+                key={plan.key}
+                plan={plan}
+                busy={busyPlan === plan.key || busyPlan === 'manage'}
+                disabled={Boolean(busyPlan)}
+                actionLabel={pageModel.hasManagedPremiumPlan ? 'Manage plan' : pageModel.checkoutLabel}
+                onStart={pageModel.hasManagedPremiumPlan ? handleManageSubscription : () => handleStartCheckout(plan.key)}
+              />
+            ))}
+          </div>
+        </Card>
 
         <Card padding="0" variant="subtle" className={styles.sectionCard}>
           <SectionIntro
@@ -247,28 +452,30 @@ export default function PremiumPlansScreen() {
           </div>
         </Card>
 
-        {!hasManagedPremiumPlan ? (
-          <Card padding="0" variant="subtle" className={styles.sectionCard}>
-            <SectionIntro
-              icon={appIcons.premium.crown}
-              titleAs="h2"
-              title="Start your 14-day free trial"
-              description={`Try Premium free for 14 days, then ${MONTHLY_PRICE}/month. Cancel anytime.`}
-            />
+        <Card padding="0" variant="subtle" className={styles.sectionCard}>
+          <SectionIntro
+            icon={appIcons.premium.crown}
+            titleAs="h2"
+            title={pageModel.ctaTitle}
+            description={pageModel.ctaDescription}
+          />
 
-            <div className={styles.trialActions}>
-              <Button
-                variant="premium"
-                onClick={() => handleStartCheckout('monthly')}
-                disabled={Boolean(busyPlan)}
-                fullWidth
-              >
+          <div className={styles.trialActions}>
+            <Button
+              variant={pageModel.hasManagedPremiumPlan ? 'secondary' : 'premium'}
+              onClick={pageModel.hasManagedPremiumPlan ? handleManageSubscription : () => handleStartCheckout('monthly')}
+              disabled={Boolean(busyPlan)}
+              fullWidth
+            >
+              {pageModel.hasManagedPremiumPlan ? (
+                <appIcons.premium.settings size={15} strokeWidth={2.35} />
+              ) : (
                 <appIcons.premium.checkout size={15} strokeWidth={2.55} />
-                <span>{busyPlan === 'monthly' ? 'Opening checkout...' : 'Start free trial'}</span>
-              </Button>
-            </div>
-          </Card>
-        ) : null}
+              )}
+              <span>{busyPlan ? 'Opening...' : pageModel.checkoutLabel}</span>
+            </Button>
+          </div>
+        </Card>
       </div>
     </section>
   );
@@ -288,7 +495,17 @@ function SectionIntro({ icon: Icon, title, description, titleAs: TitleTag = 'h2'
   );
 }
 
-function PlanCard({ plan, busy, disabled, onStart }) {
+function StatusPanel({ label, value, description }) {
+  return (
+    <div className={styles.statusPanel}>
+      <span className={styles.statusLabel}>{label}</span>
+      <span className={styles.statusValue}>{value}</span>
+      <span className={styles.statusDescription}>{description}</span>
+    </div>
+  );
+}
+
+function PlanCard({ plan, busy, disabled, actionLabel, onStart }) {
   return (
     <div className={`${styles.planCard}${plan.highlighted ? ` ${styles.planCardRecommended}` : ''}`}>
       <div className={styles.planHeader}>
@@ -301,16 +518,18 @@ function PlanCard({ plan, busy, disabled, onStart }) {
         <span className={styles.planCadence}>{plan.cadence}</span>
       </div>
 
+      <p className={styles.planNote}>Trial eligibility is checked securely before checkout.</p>
+
       <Button
         variant={plan.highlighted ? 'premium' : 'secondary'}
         accentBorderOnInteraction={!plan.highlighted}
         onClick={onStart}
         disabled={disabled}
         fullWidth
-        aria-label={`Checkout ${plan.title}`}
+        aria-label={`${actionLabel} ${plan.title}`}
       >
         <appIcons.premium.checkout size={15} strokeWidth={2.55} />
-        <span>{busy ? 'Opening...' : 'Checkout'}</span>
+        <span>{busy ? 'Opening...' : actionLabel}</span>
       </Button>
     </div>
   );

@@ -199,6 +199,7 @@ async function postToPaddleFunction(functionName, fallbackMessage, payload = {})
     }
 
     return {
+      ...responsePayload,
       url: String(responsePayload?.url || '').trim(),
       customerId: String(responsePayload?.customerId || '').trim(),
       error: '',
@@ -219,6 +220,25 @@ export async function ensurePaddleCustomerProfile() {
   );
 }
 
+export async function createPremiumCheckoutIntent({ billingInterval = 'monthly' } = {}) {
+  const result = await postToPaddleFunction(
+    'createPremiumCheckoutIntent',
+    'Unable to prepare Premium checkout right now.',
+    { billingInterval }
+  );
+
+  return {
+    customerId: result.customerId || '',
+    priceId: String(result.priceId || '').trim(),
+    billingInterval: String(result.billingInterval || billingInterval || 'monthly').trim(),
+    checkoutMode: String(result.checkoutMode || '').trim(),
+    trialEligible: Boolean(result.trialEligible),
+    trialUsed: Boolean(result.trialUsed),
+    trialEligibilityReason: String(result.trialEligibilityReason || '').trim(),
+    error: result.error || '',
+  };
+}
+
 export async function openPremiumCheckout({
   billingInterval = 'monthly',
   onCompleted,
@@ -237,25 +257,16 @@ export async function openPremiumCheckout({
   const normalizedInterval = String(billingInterval || '').trim().toLowerCase() === 'annual'
     ? 'annual'
     : 'monthly';
-  const priceId = getPriceIdForInterval(normalizedInterval);
+  const checkoutIntent = await createPremiumCheckoutIntent({ billingInterval: normalizedInterval });
 
-  if (!priceId) {
+  if (checkoutIntent.error || !checkoutIntent.priceId) {
     return {
       opened: false,
-      error: normalizedInterval === 'annual'
-        ? 'Paddle annual premium price id is not configured.'
-        : 'Paddle monthly premium price id is not configured.',
+      error: checkoutIntent.error || 'Premium checkout is not configured yet.',
     };
   }
 
-  const customerResult = await ensurePaddleCustomerProfile();
-
-  if (customerResult.error) {
-    return {
-      opened: false,
-      error: customerResult.error,
-    };
-  }
+  const priceId = checkoutIntent.priceId;
 
   let unregisterCheckoutCallbacks = null;
 
@@ -263,8 +274,8 @@ export async function openPremiumCheckout({
     const Paddle = await initializePaddle();
     unregisterCheckoutCallbacks = registerCheckoutCallbacks({ onCompleted, onClosed, onError });
 
-    const checkoutCustomer = customerResult.customerId
-      ? { id: customerResult.customerId }
+    const checkoutCustomer = checkoutIntent.customerId
+      ? { id: checkoutIntent.customerId }
       : user.email
         ? { email: user.email }
         : {};
@@ -276,6 +287,8 @@ export async function openPremiumCheckout({
         firebaseUid: user.uid,
         billingInterval: normalizedInterval,
         billingProvider: 'paddle',
+        checkoutMode: checkoutIntent.checkoutMode || '',
+        trialEligible: checkoutIntent.trialEligible ? 'true' : 'false',
         product: 'fitmacros_premium',
       },
       settings: {
@@ -286,6 +299,9 @@ export async function openPremiumCheckout({
     return {
       opened: true,
       error: '',
+      checkoutMode: checkoutIntent.checkoutMode || '',
+      trialEligible: Boolean(checkoutIntent.trialEligible),
+      trialUsed: Boolean(checkoutIntent.trialUsed),
     };
   } catch (error) {
     if (typeof unregisterCheckoutCallbacks === 'function') {
@@ -315,6 +331,7 @@ export async function createPremiumPortalSession() {
 
 export default {
   ensurePaddleCustomerProfile,
+  createPremiumCheckoutIntent,
   openPremiumCheckout,
   syncPaddleBillingState,
   createPremiumPortalSession,

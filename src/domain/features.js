@@ -27,7 +27,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'Insights',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Try Premium free for 14 days to unlock full insight ranges, trend charts, planning tools, exports, and an ad-free workspace.',
+      'Unlock Premium to use full insight ranges, trend charts, planning tools, exports, and an ad-free workspace.',
   },
   [featureKeys.charts]: {
     key: featureKeys.charts,
@@ -35,7 +35,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'Charts',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Try Premium free for 14 days to compare full trends, spot macro patterns faster, and keep an ad-free workspace.',
+      'Unlock Premium to compare full trends, spot macro patterns faster, and keep an ad-free workspace.',
   },
   [featureKeys.unlimitedHistory]: {
     key: featureKeys.unlimitedHistory,
@@ -43,7 +43,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'History',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Try Premium free for 14 days to review every logged day, unlock full insights, and keep long-term progress easy to track.',
+      'Unlock Premium to review every logged day, use full insights, and keep long-term progress easy to track.',
     freeLimit: FREE_HISTORY_DAYS,
     limitUnit: 'days',
   },
@@ -61,7 +61,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'Templates',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Try Premium free for 14 days to save unlimited repeat meals, speed up logging, and keep routine days effortless.',
+      'Unlock Premium to save unlimited repeat meals, speed up logging, and keep routine days effortless.',
     freeLimit: FREE_TEMPLATE_LIMIT,
     limitUnit: 'templates',
   },
@@ -71,7 +71,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'Auto-log',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Try Premium free for 14 days to auto-log recurring meals, save time, and keep repeat days consistent.',
+      'Unlock Premium to auto-log recurring meals, save time, and keep repeat days consistent.',
   },
   [featureKeys.simulator]: {
     key: featureKeys.simulator,
@@ -79,7 +79,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'Simulator',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Try Premium free for 14 days to plan target changes with Simulator, unlock full ranges, exports, and an ad-free workspace.',
+      'Unlock Premium to plan target changes with Simulator, use full ranges, exports, and an ad-free workspace.',
   },
   [featureKeys.exports]: {
     key: featureKeys.exports,
@@ -87,7 +87,7 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'Exports',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Try Premium free for 14 days to export clean progress reports, review full ranges, and keep your workspace ad-free.',
+      'Unlock Premium to export clean progress reports, review full ranges, and keep your workspace ad-free.',
   },
   [featureKeys.aiCoaching]: {
     key: featureKeys.aiCoaching,
@@ -95,14 +95,14 @@ const FEATURE_DEFINITIONS = {
     shortLabel: 'AI coaching',
     requiredPlan: PLAN_VALUES.PREMIUM,
     description:
-      'Try Premium free for 14 days to unlock deeper guidance across targets, habits, trends, and planning tools.',
+      'Unlock Premium to use deeper guidance across targets, habits, trends, and planning tools.',
   },
   [featureKeys.adFree]: {
     key: featureKeys.adFree,
     title: 'Ad-free experience',
     shortLabel: 'Ad-free',
     requiredPlan: PLAN_VALUES.PREMIUM,
-    description: 'Try Premium free for 14 days to keep fitmacros focused, ad-free, and easier to use every day.',
+    description: 'Unlock Premium to keep fitmacros focused, ad-free, and easier to use every day.',
   },
 };
 
