@@ -434,6 +434,32 @@ service cloud.firestore {
         && isTimestamp(data.updatedAt);
     }
 
+    function templateAccessServerFields() {
+      return [
+        'premiumLocked',
+        'premiumLockReason',
+        'premiumLockedAt',
+        'premiumUnlockedAt',
+        'accessState',
+        'templateAccessRank',
+        'templateAccessUpdatedAt'
+      ];
+    }
+
+    function validTemplateAccessServerFields(data) {
+      return (!('premiumLocked' in data) || data.premiumLocked is bool)
+        && (!('premiumLockReason' in data) || isStringWithMaxLength(data.premiumLockReason, 80))
+        && (!('premiumLockedAt' in data) || isTimestamp(data.premiumLockedAt))
+        && (!('premiumUnlockedAt' in data) || isTimestamp(data.premiumUnlockedAt))
+        && (!('accessState' in data) || data.accessState in ['available', 'locked'])
+        && (!('templateAccessRank' in data) || data.templateAccessRank is int)
+        && (!('templateAccessUpdatedAt' in data) || isTimestamp(data.templateAccessUpdatedAt));
+    }
+
+    function templateAccessServerFieldsUnchanged() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(templateAccessServerFields());
+    }
+
     function validTemplateDocument(data) {
       return hasOnlyKeys(
           data,
@@ -451,7 +477,14 @@ service cloud.firestore {
             'schemaVersion',
             'writeScope',
             'createdAt',
-            'updatedAt'
+            'updatedAt',
+            'premiumLocked',
+            'premiumLockReason',
+            'premiumLockedAt',
+            'premiumUnlockedAt',
+            'accessState',
+            'templateAccessRank',
+            'templateAccessUpdatedAt'
           ]
         )
         && isStringWithMaxLength(data.name, 80)
@@ -464,6 +497,7 @@ service cloud.firestore {
         && isFiniteNumber(data.fatG, 0, 5000)
         && isFiniteNumber(data.kcal, 0, 50000)
         && validTemplateRecurringLog(data.recurringLog)
+        && validTemplateAccessServerFields(data)
         && validSchemaMetadata(data, 'template_library')
         && isTimestamp(data.createdAt)
         && isTimestamp(data.updatedAt);
@@ -774,10 +808,13 @@ service cloud.firestore {
 
       match /templates/{templateId} {
         allow read: if isOwner(uid);
-        allow create: if isOwner(uid) && validTemplateDocument(request.resource.data);
+        allow create: if isOwner(uid)
+          && validTemplateDocument(request.resource.data)
+          && !request.resource.data.keys().hasAny(templateAccessServerFields());
         allow update: if isOwner(uid)
           && validTemplateDocument(request.resource.data)
-          && validCreatedAtAfterUpdate();
+          && validCreatedAtAfterUpdate()
+          && templateAccessServerFieldsUnchanged();
         allow delete: if isOwner(uid);
       }
 

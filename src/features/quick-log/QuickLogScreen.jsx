@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import LogSectionCard from '../../components/ui/LogSectionCard';
 import AsyncIconActionButton from '../../components/ui/AsyncIconActionButton';
 import AutoLogIndicator from '../../components/ui/AutoLogIndicator';
+import PremiumLockBadge from '../../components/premium/PremiumLockBadge';
 import FoodEntryRow from '../../components/ui/FoodEntryRow';
 import FoodEntryListItem from '../../components/ui/FoodEntryList';
 import {
@@ -26,6 +27,7 @@ import {
   isAutoLoggedEntry,
 } from '../../domain/dailyLogs';
 import { featureKeys } from '../../domain/features';
+import { getTemplatePremiumLockPromptCopy, isTemplatePremiumLocked } from '../../domain/templates';
 import { CURATED_FOODS, buildCuratedFoodLogPayload } from '../../domain/curatedFoods';
 import QuickAddComposer from './components/QuickAddComposer';
 import { useAuthUser } from '../../stores/authStore.selectors';
@@ -95,6 +97,13 @@ export default function QuickLogScreen() {
   const templateLimit = templateUsage.limit;
   const atTemplateLimit = !templateUsage.hasCapacity;
   const { openPremiumPrompt, premiumPromptModal } = usePremiumPrompt('quick_log');
+
+  function openLockedTemplatePrompt(template) {
+    openPremiumPrompt(
+      featureKeys.unlimitedTemplates,
+      getTemplatePremiumLockPromptCopy(template)
+    );
+  }
 
   const [searchText, setSearchText] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
@@ -356,6 +365,11 @@ export default function QuickLogScreen() {
       return;
     }
 
+    if (isTemplatePremiumLocked(template)) {
+      openLockedTemplatePrompt(template);
+      return;
+    }
+
     const servings = Number(servingsOverride ?? template.defaultServings ?? 1);
 
     setInlineLogActionKey(actionKey);
@@ -444,6 +458,7 @@ export default function QuickLogScreen() {
               const template = templates.find(
                 (item) => item.id === entry.templateId
               );
+              const templateLocked = isTemplatePremiumLocked(template);
 
               return (
                 <FoodEntryListItem key={entry.id}>
@@ -458,6 +473,9 @@ export default function QuickLogScreen() {
                     actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
                     leadingIndicator={
                       isAutoLoggedEntry(entry) ? <AutoLogIndicator /> : null
+                    }
+                    trailingIndicator={
+                      templateLocked ? <PremiumLockBadge title="Premium locked saved meal" /> : null
                     }
                     favoriteActive={Boolean(template?.favorite)}
                     onFavoriteToggle={
@@ -481,7 +499,7 @@ export default function QuickLogScreen() {
                             ? inlineLogActionState
                             : 'idle'
                         }
-                        idleIcon={appIcons.actions.add}
+                        idleIcon={templateLocked ? appIcons.premium.lock : appIcons.actions.add}
                         successIcon={appIcons.actions.check}
                         onClick={() =>
                           template
@@ -492,7 +510,7 @@ export default function QuickLogScreen() {
                               )
                             : undefined
                         }
-                        idleTitle={`Log ${entry.templateName}`}
+                        idleTitle={templateLocked ? `Unlock ${entry.templateName}` : `Log ${entry.templateName}`}
                         loadingTitle="Logging…"
                         successTitle="Logged"
                         size={18}
@@ -534,6 +552,8 @@ export default function QuickLogScreen() {
             <SectionLoadingState />
           ) : filteredFavoriteTemplates.length ? (
             filteredFavoriteTemplates.map((template) => {
+              const templateLocked = isTemplatePremiumLocked(template);
+
               return (
                 <FoodEntryListItem key={template.id}>
                   <FoodEntryRow
@@ -546,6 +566,9 @@ export default function QuickLogScreen() {
                     actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
                     actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
                     leadingIndicator={template?.recurringLog?.enabled ? <AutoLogIndicator /> : null}
+                    trailingIndicator={
+                      templateLocked ? <PremiumLockBadge title="Premium locked saved meal" /> : null
+                    }
                     favoriteActive={Boolean(template.favorite)}
                     onFavoriteToggle={() => handleTemplateFavoriteToggle(template)}
                     favoriteToggleTitle={template.favorite ? 'Unfavorite' : 'Favorite'}
@@ -565,12 +588,12 @@ export default function QuickLogScreen() {
                             ? inlineLogActionState
                             : 'idle'
                         }
-                        idleIcon={appIcons.actions.add}
+                        idleIcon={templateLocked ? appIcons.premium.lock : appIcons.actions.add}
                         successIcon={appIcons.actions.check}
                         onClick={() =>
                           handleTemplateQuickLog(`favorite-${template.id}`, template)
                         }
-                        idleTitle={`Log ${template.name}`}
+                        idleTitle={templateLocked ? `Unlock ${template.name}` : `Log ${template.name}`}
                         loadingTitle="Logging…"
                         successTitle="Logged"
                         size={18}
@@ -672,6 +695,8 @@ export default function QuickLogScreen() {
             <SectionLoadingState />
           ) : filteredTemplates.length ? (
             filteredTemplates.map((template) => {
+              const templateLocked = isTemplatePremiumLocked(template);
+
               return (
                 <FoodEntryListItem key={template.id}>
                   <FoodEntryRow
@@ -684,6 +709,9 @@ export default function QuickLogScreen() {
                     actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
                     actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
                     leadingIndicator={template?.recurringLog?.enabled ? <AutoLogIndicator /> : null}
+                    trailingIndicator={
+                      templateLocked ? <PremiumLockBadge title="Premium locked saved meal" /> : null
+                    }
                     favoriteActive={Boolean(template.favorite)}
                     onFavoriteToggle={() => handleTemplateFavoriteToggle(template)}
                     favoriteToggleTitle={template.favorite ? 'Unfavorite' : 'Favorite'}
@@ -703,12 +731,12 @@ export default function QuickLogScreen() {
                             ? inlineLogActionState
                             : 'idle'
                         }
-                        idleIcon={appIcons.actions.add}
+                        idleIcon={templateLocked ? appIcons.premium.lock : appIcons.actions.add}
                         successIcon={appIcons.actions.check}
                         onClick={() =>
                           handleTemplateQuickLog(`template-${template.id}`, template)
                         }
-                        idleTitle={`Log ${template.name}`}
+                        idleTitle={templateLocked ? `Unlock ${template.name}` : `Log ${template.name}`}
                         loadingTitle="Logging…"
                         successTitle="Logged"
                         size={18}

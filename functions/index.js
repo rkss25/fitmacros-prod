@@ -84,6 +84,13 @@ const PREMIUM_BILLING_RECONCILIATION_LOOKAHEAD_HOURS = 24;
 const PREMIUM_BILLING_RECONCILIATION_QUEUE_LOCK_TTL_MS = 20 * 60 * 1000;
 const PREMIUM_BILLING_RECONCILIATION_MAX_BATCH_LIMIT = 500;
 const PREMIUM_BILLING_JOB_TYPE = 'premium_billing_reconciliation';
+const TEMPLATE_ACCESS_JOB_TYPE = 'template_access_reconciliation';
+const TEMPLATE_ACCESS_RECONCILIATION_SCHEDULE = 'every 6 hours';
+const TEMPLATE_ACCESS_RECONCILIATION_BATCH_LIMIT = 250;
+const TEMPLATE_ACCESS_RECONCILIATION_MAX_BATCH_LIMIT = 500;
+const TEMPLATE_ACCESS_QUEUE_LOCK_TTL_MS = 20 * 60 * 1000;
+const FREE_TEMPLATE_ACCESS_LIMIT = 10;
+const TEMPLATE_ACCESS_LOCK_REASON = 'free_template_limit';
 
 
 function readSecretValue(secretDefinition, fallbackEnvName) {
@@ -220,6 +227,14 @@ function premiumBillingReconciliationQueueRef(uid) {
 
 function premiumBillingReconciliationQueueCollectionRef() {
   return db.collection('premiumBillingReconciliationQueue');
+}
+
+function templateAccessReconciliationQueueRef(uid) {
+  return db.collection('templateAccessReconciliationQueue').doc(String(uid || '').trim());
+}
+
+function templateAccessReconciliationQueueCollectionRef() {
+  return db.collection('templateAccessReconciliationQueue');
 }
 
 function accountDeletionStateDocRef(uid) {
@@ -2803,6 +2818,423 @@ async function runPremiumBillingReconciliationCore({
   };
 }
 
+function buildTemplateAccessQueuePayload(uid, options = {}) {
+  const safeUid = String(uid || '').trim();
+  const nextRunAt = options.nextRunAt === undefined
+    ? admin.firestore.Timestamp.now()
+    : options.nextRunAt;
+  const eligible = options.eligible !== false && Boolean(nextRunAt);
+
+  return {
+    uid: safeUid,
+    ownerUid: safeUid,
+    eligible,
+    nextRunAt: eligible ? nextRunAt : null,
+    reconcileReason: String(options.reason || options.reconcileReason || 'template_access_changed').trim(),
+    queueStatus: eligible ? 'scheduled' : 'disabled',
+    triggerSource: String(options.source || 'server').trim(),
+    schemaVersion: 1,
+  };
+}
+
+async function refreshTemplateAccessReconciliationQueue(uid, options = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) return;
+
+  await templateAccessReconciliationQueueRef(safeUid).set({
+    ...buildTemplateAccessQueuePayload(safeUid, options),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, { merge: true });
+}
+
+async function listDueTemplateAccessQueueDocs(limit = TEMPLATE_ACCESS_RECONCILIATION_BATCH_LIMIT) {
+  const safeLimit = Math.min(
+    Math.max(Number(limit || TEMPLATE_ACCESS_RECONCILIATION_BATCH_LIMIT), 1),
+    TEMPLATE_ACCESS_RECONCILIATION_MAX_BATCH_LIMIT
+  );
+
+  const snapshot = await templateAccessReconciliationQueueCollectionRef()
+    .where('eligible', '==', true)
+    .where('nextRunAt', '<=', admin.firestore.Timestamp.now())
+    .orderBy('nextRunAt', 'asc')
+    .limit(safeLimit)
+    .get();
+
+  return snapshot.docs;
+}
+
+async function claimTemplateAccessQueueDoc(queueDoc, source = 'scheduled') {
+  const nowMs = Date.now();
+  const lockExpiresAt = admin.firestore.Timestamp.fromMillis(
+    nowMs + TEMPLATE_ACCESS_QUEUE_LOCK_TTL_MS
+  );
+
+  return db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(queueDoc.ref);
+
+    if (!snapshot.exists) {
+      return { claimed: false, reason: 'missing_queue_doc' };
+    }
+
+    const data = snapshot.data() || {};
+    const uid = String(data.uid || data.ownerUid || queueDoc.id || '').trim();
+    const lockedUntilMs = timestampToMillis(data.lockedUntil);
+    const nextRunAtMs = timestampToMillis(data.nextRunAt);
+
+    if (!uid) return { claimed: false, reason: 'missing_uid' };
+    if (data.eligible !== true) return { claimed: false, uid, reason: 'not_eligible' };
+    if (lockedUntilMs > nowMs) return { claimed: false, uid, reason: 'locked' };
+    if (nextRunAtMs <= 0 || nextRunAtMs > nowMs) return { claimed: false, uid, reason: 'not_due' };
+
+    const nextAttemptCount = Number(data.attemptCount || 0) + 1;
+
+    transaction.set(queueDoc.ref, {
+      uid,
+      ownerUid: uid,
+      queueStatus: 'running',
+      lockedUntil: lockExpiresAt,
+      lockedBy: source,
+      lastPickedAt: admin.firestore.FieldValue.serverTimestamp(),
+      attemptCount: nextAttemptCount,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    }, { merge: true });
+
+    return {
+      claimed: true,
+      uid,
+      attemptCount: nextAttemptCount,
+      data,
+    };
+  });
+}
+
+async function completeTemplateAccessQueueDoc(uid, result = {}, options = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) return;
+
+  await templateAccessReconciliationQueueRef(safeUid).set({
+    uid: safeUid,
+    ownerUid: safeUid,
+    eligible: false,
+    nextRunAt: null,
+    queueStatus: 'completed',
+    lastResult: result.status || 'completed',
+    lastError: null,
+    lastRunAt: admin.firestore.FieldValue.serverTimestamp(),
+    lockedUntil: admin.firestore.Timestamp.fromMillis(Date.now() - 1000),
+    lockedBy: null,
+    triggerSource: options.source || 'template_access_reconciliation',
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, { merge: true });
+}
+
+async function failTemplateAccessQueueDoc(uid, error, claim = {}, options = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) return;
+
+  const attemptCount = Math.max(Number(claim.attemptCount || 1), 1);
+  const backoffMinutes = Math.min(24 * 60, Math.max(15, 15 * (2 ** Math.min(attemptCount - 1, 5))));
+  const retryAt = admin.firestore.Timestamp.fromMillis(Date.now() + backoffMinutes * 60 * 1000);
+
+  await templateAccessReconciliationQueueRef(safeUid).set({
+    uid: safeUid,
+    ownerUid: safeUid,
+    eligible: true,
+    nextRunAt: retryAt,
+    reconcileReason: 'retry_after_failure',
+    queueStatus: 'failed',
+    lastResult: 'failed',
+    lastError: String(error?.message || 'template_access_reconciliation_failed').slice(0, 240),
+    lastRunAt: admin.firestore.FieldValue.serverTimestamp(),
+    lockedUntil: admin.firestore.Timestamp.fromMillis(Date.now() - 1000),
+    lockedBy: null,
+    triggerSource: options.source || 'template_access_reconciliation',
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, { merge: true });
+}
+
+function getTemplateAccessSortMs(template = {}, fieldName = '') {
+  return timestampToMillis(template[fieldName]);
+}
+
+function sortTemplatesForFreeAccess(a, b) {
+  const aData = a.data || {};
+  const bData = b.data || {};
+  const rankFields = ['lastUsedAt', 'updatedAt', 'createdAt'];
+
+  for (const fieldName of rankFields) {
+    const delta = getTemplateAccessSortMs(bData, fieldName) - getTemplateAccessSortMs(aData, fieldName);
+    if (delta !== 0) return delta;
+  }
+
+  return String(a.id || '').localeCompare(String(b.id || ''));
+}
+
+async function commitTemplateAccessBatch(batchState) {
+  if (!batchState.count) return;
+  await batchState.batch.commit();
+  batchState.batch = db.batch();
+  batchState.count = 0;
+}
+
+async function patchTemplateAccessDoc(batchState, ref, patch) {
+  batchState.batch.set(ref, patch, { merge: true });
+  batchState.count += 1;
+  if (batchState.count >= 400) {
+    await commitTemplateAccessBatch(batchState);
+  }
+}
+
+async function reconcileTemplateAccessForUser(uid, options = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) {
+    return { status: 'skipped', reason: 'missing_uid' };
+  }
+
+  const startedAtMs = Date.now();
+  const entitlement = await readPremiumEntitlementForAutoLog(safeUid);
+  const premiumActive = isPremiumEntitlementData(entitlement || {}, { nowMs: startedAtMs });
+  const templateSnapshot = await db.collection(`users/${safeUid}/templates`).get();
+  const templates = templateSnapshot.docs
+    .map((templateDoc) => ({
+      id: templateDoc.id,
+      ref: templateDoc.ref,
+      data: templateDoc.data() || {},
+    }))
+    .sort(sortTemplatesForFreeAccess);
+  const allowedIds = new Set(
+    premiumActive
+      ? templates.map((template) => template.id)
+      : templates.slice(0, FREE_TEMPLATE_ACCESS_LIMIT).map((template) => template.id)
+  );
+  const batchState = { batch: db.batch(), count: 0 };
+  const now = admin.firestore.FieldValue.serverTimestamp();
+  const summary = {
+    uid: safeUid,
+    status: 'completed',
+    premiumActive,
+    templatesChecked: templates.length,
+    templatesLocked: 0,
+    templatesUnlocked: 0,
+    templatesAlreadyCorrect: 0,
+    freeTemplateLimit: FREE_TEMPLATE_ACCESS_LIMIT,
+    accessMode: premiumActive ? 'premium_unlimited' : 'free_limited',
+  };
+
+  let rank = 0;
+  for (const template of templates) {
+    rank += 1;
+    const shouldLock = !premiumActive && !allowedIds.has(template.id);
+    const currentlyLocked = template.data.premiumLocked === true || template.data.accessState === 'locked';
+    const patch = {
+      premiumLocked: shouldLock,
+      premiumLockReason: shouldLock ? TEMPLATE_ACCESS_LOCK_REASON : '',
+      accessState: shouldLock ? 'locked' : 'available',
+      templateAccessRank: rank,
+      templateAccessUpdatedAt: now,
+    };
+
+    if (shouldLock) {
+      patch.premiumLockedAt = currentlyLocked && template.data.premiumLockedAt
+        ? template.data.premiumLockedAt
+        : now;
+      summary.templatesLocked += 1;
+    } else {
+      patch.premiumUnlockedAt = now;
+      summary.templatesUnlocked += currentlyLocked ? 1 : 0;
+    }
+
+    if (currentlyLocked === shouldLock && Number(template.data.templateAccessRank || 0) === rank) {
+      summary.templatesAlreadyCorrect += 1;
+    }
+
+    await patchTemplateAccessDoc(batchState, template.ref, patch);
+  }
+
+  await commitTemplateAccessBatch(batchState);
+
+  return {
+    ...summary,
+    durationMs: Date.now() - startedAtMs,
+  };
+}
+
+function buildTemplateAccessJobRunSummary(result = {}) {
+  return {
+    dueQueueDocs: Number(result.dueQueueDocs || 0),
+    queueDocsChecked: Number(result.queueDocsChecked || 0),
+    locked: Number(result.locked || 0),
+    usersReconciled: Number(result.usersReconciled || 0),
+    premiumUsersUnlocked: Number(result.premiumUsersUnlocked || 0),
+    freeUsersCapped: Number(result.freeUsersCapped || 0),
+    templatesChecked: Number(result.templatesChecked || 0),
+    templatesLocked: Number(result.templatesLocked || 0),
+    templatesUnlocked: Number(result.templatesUnlocked || 0),
+    skippedLocked: Number(result.skippedLocked || 0),
+    skippedInvalid: Number(result.skippedInvalid || 0),
+    failures: Number(result.failures || 0),
+    hasMore: Boolean(result.hasMore),
+    durationMs: Number(result.durationMs || 0),
+  };
+}
+
+async function runTemplateAccessReconciliationCore({
+  limit = TEMPLATE_ACCESS_RECONCILIATION_BATCH_LIMIT,
+  source = 'scheduled_template_access_reconciliation',
+} = {}) {
+  const startedAtMs = Date.now();
+  const safeLimit = Math.min(
+    Math.max(Number(limit || TEMPLATE_ACCESS_RECONCILIATION_BATCH_LIMIT), 1),
+    TEMPLATE_ACCESS_RECONCILIATION_MAX_BATCH_LIMIT
+  );
+  const dueQueueDocs = await listDueTemplateAccessQueueDocs(safeLimit);
+
+  const summary = {
+    source,
+    dueQueueDocs: dueQueueDocs.length,
+    queueDocsChecked: 0,
+    locked: 0,
+    usersReconciled: 0,
+    premiumUsersUnlocked: 0,
+    freeUsersCapped: 0,
+    templatesChecked: 0,
+    templatesLocked: 0,
+    templatesUnlocked: 0,
+    skippedLocked: 0,
+    skippedInvalid: 0,
+    failures: 0,
+    hasMore: dueQueueDocs.length >= safeLimit,
+    generatedAt: new Date(startedAtMs).toISOString(),
+  };
+
+  for (const queueDoc of dueQueueDocs) {
+    summary.queueDocsChecked += 1;
+    const claim = await claimTemplateAccessQueueDoc(queueDoc, source);
+
+    if (!claim.claimed) {
+      if (claim.reason === 'locked') summary.skippedLocked += 1;
+      else summary.skippedInvalid += 1;
+      continue;
+    }
+
+    summary.locked += 1;
+
+    try {
+      const result = await reconcileTemplateAccessForUser(claim.uid, { source });
+      summary.usersReconciled += 1;
+      summary.templatesChecked += Number(result.templatesChecked || 0);
+      summary.templatesLocked += Number(result.templatesLocked || 0);
+      summary.templatesUnlocked += Number(result.templatesUnlocked || 0);
+      if (result.premiumActive) summary.premiumUsersUnlocked += 1;
+      else summary.freeUsersCapped += 1;
+
+      await completeTemplateAccessQueueDoc(claim.uid, result, { source });
+      logger.info('template_access_queue_reconciled', {
+        uid: claim.uid,
+        accessMode: result.accessMode,
+        templatesChecked: result.templatesChecked,
+        templatesLocked: result.templatesLocked,
+        source,
+      });
+    } catch (error) {
+      summary.failures += 1;
+      await failTemplateAccessQueueDoc(claim.uid, error, claim, { source });
+      logger.error('template_access_queue_reconcile_failed', {
+        uid: claim.uid,
+        source,
+        message: error?.message || '',
+      });
+    }
+  }
+
+  const completedAtMs = Date.now();
+
+  return {
+    ...summary,
+    durationMs: completedAtMs - startedAtMs,
+    completedAt: new Date(completedAtMs).toISOString(),
+  };
+}
+
+async function buildQueueJobOverview({
+  jobKey,
+  label,
+  description,
+  schedule,
+  collectionRef,
+  dueField = 'nextRunAt',
+  jobType,
+  scope,
+} = {}) {
+  const [dueSnap, lockedSnap] = await Promise.all([
+    collectionRef()
+      .where('eligible', '==', true)
+      .where(dueField, '<=', admin.firestore.Timestamp.now())
+      .limit(1000)
+      .get(),
+    collectionRef()
+      .where('queueStatus', '==', 'running')
+      .limit(1000)
+      .get(),
+  ]);
+
+  return {
+    key: jobKey,
+    type: jobType,
+    label,
+    description,
+    scope,
+    schedule,
+    status: lockedSnap.empty ? 'idle' : 'running',
+    running: !lockedSnap.empty,
+    dueQueueDocs: dueSnap.size,
+    lockedQueueDocs: lockedSnap.size,
+    hasMore: dueSnap.size >= 1000,
+    summary: dueSnap.size > 0 ? `${dueSnap.size} due queue records.` : 'No due queue records.',
+  };
+}
+
+async function buildServerJobsOverview() {
+  const [autoBackfill, premiumBilling, templateAccess] = await Promise.all([
+    buildAutoBackfillOverview(),
+    buildQueueJobOverview({
+      jobKey: 'premiumBillingReconciliation',
+      label: 'Premium Billing Reconciliation',
+      description: 'Keeps Premium access, Paddle lifecycle state, and downstream job gates in sync.',
+      schedule: PREMIUM_BILLING_RECONCILIATION_SCHEDULE,
+      collectionRef: premiumBillingReconciliationQueueCollectionRef,
+      jobType: PREMIUM_BILLING_JOB_TYPE,
+      scope: 'premium_billing',
+    }),
+    buildQueueJobOverview({
+      jobKey: 'templateAccessReconciliation',
+      label: 'Template Access Reconciliation',
+      description: 'Locks or unlocks saved meal templates when Premium access changes.',
+      schedule: TEMPLATE_ACCESS_RECONCILIATION_SCHEDULE,
+      collectionRef: templateAccessReconciliationQueueCollectionRef,
+      jobType: TEMPLATE_ACCESS_JOB_TYPE,
+      scope: 'template_access',
+    }),
+  ]);
+
+  return {
+    autoBackfill: {
+      ...autoBackfill,
+      key: 'autoBackfill',
+      type: AUTO_LOG_JOB_TYPE,
+      label: 'Auto-log Backfill',
+      description: 'Creates due server-owned recurring meal logs for eligible Premium users.',
+      scope: 'auto_log',
+      schedule: AUTO_LOG_JOB_SCHEDULE,
+      status: autoBackfill.running ? 'running' : 'idle',
+      dueQueueDocs: Number(autoBackfill.dueSchedules || 0),
+    },
+    premiumBillingReconciliation: premiumBilling,
+    templateAccessReconciliation: templateAccess,
+  };
+}
+
+
 async function buildAutoBackfillOverview() {
   const [previewSnap, lockSnap, dueSchedulesSnap] = await Promise.all([
     autoLogBackfillPreviewRef().get(),
@@ -2868,10 +3300,10 @@ async function buildAdminDailyUserMovementMetrics(body = {}) {
 }
 
 async function buildAdminDashboardMetrics(body = {}) {
-  const [overviewMetrics, movementMetrics, autoBackfill] = await Promise.all([
+  const [overviewMetrics, movementMetrics, jobs] = await Promise.all([
     buildAdminOverviewMetrics(),
     buildAdminDailyUserMovementMetrics(body),
-    buildAutoBackfillOverview(),
+    buildServerJobsOverview(),
   ]);
 
   return {
@@ -2882,9 +3314,7 @@ async function buildAdminDashboardMetrics(body = {}) {
     trends: movementMetrics.trends,
     range: movementMetrics.range,
     cache: buildAdminMetricsCachePayload(),
-    jobs: {
-      autoBackfill,
-    },
+    jobs,
   };
 }
 
@@ -3971,6 +4401,37 @@ async function refreshAdminMetricsAggregates() {
   return computeAndPersistAdminMetricsSnapshot();
 }
 
+function stableJson(value) {
+  if (value === undefined) return 'undefined';
+  try {
+    return JSON.stringify(value ?? null);
+  } catch {
+    return String(value ?? '');
+  }
+}
+
+function hasTemplateBusinessFieldsChanged(beforeData = null, afterData = null) {
+  if (!afterData) return true;
+  if (!beforeData) return true;
+
+  const trackedFields = [
+    'name',
+    'category',
+    'foodIconId',
+    'favorite',
+    'defaultServings',
+    'proteinG',
+    'carbsG',
+    'fatG',
+    'kcal',
+    'recurringLog',
+    'createdAt',
+    'updatedAt',
+  ];
+
+  return trackedFields.some((fieldName) => stableJson(beforeData[fieldName]) !== stableJson(afterData[fieldName]));
+}
+
 exports.syncAdminMetricsOnUserWrite = onDocumentWritten(
   {
     region: REGION,
@@ -4048,6 +4509,33 @@ exports.syncPremiumBillingQueueOnPremiumEntitlementWrite = onDocumentWritten(
   }
 );
 
+exports.syncTemplateAccessQueueOnPremiumEntitlementWrite = onDocumentWritten(
+  {
+    region: REGION,
+    document: 'users/{uid}/entitlements/premium',
+    memory: '256MiB',
+    timeoutSeconds: 120,
+  },
+  async (event) => {
+    const uid = String(event.params.uid || '').trim();
+    if (!uid) return;
+
+    try {
+      await refreshTemplateAccessReconciliationQueue(uid, {
+        reason: event.data?.after?.exists ? 'premium_entitlement_changed' : 'premium_entitlement_deleted',
+        source: 'premium_entitlement_write_trigger',
+      });
+    } catch (error) {
+      logger.error('template_access_queue_entitlement_sync_failed', {
+        uid,
+        message: error?.message || '',
+        code: error?.code || '',
+      });
+    }
+  }
+);
+
+
 exports.syncAutoLogScheduleOnTemplateWrite = onDocumentWritten(
   {
     region: REGION,
@@ -4063,15 +4551,34 @@ exports.syncAutoLogScheduleOnTemplateWrite = onDocumentWritten(
 
     try {
       if (!event.data?.after?.exists) {
-        await writeDisabledAutoLogSchedule(uid, templateId, 'template_deleted');
+        await Promise.all([
+          writeDisabledAutoLogSchedule(uid, templateId, 'template_deleted'),
+          refreshTemplateAccessReconciliationQueue(uid, {
+            reason: 'template_deleted',
+            source: 'template_write_trigger',
+          }),
+        ]);
         return;
       }
 
-      await syncAutoLogSchedulesForUser(uid, {
-        templateId,
-        immediate: true,
-        source: 'template_write_trigger',
-      });
+      const beforeData = event.data?.before?.exists ? event.data.before.data() || {} : null;
+      const afterData = event.data.after.data() || {};
+
+      if (!hasTemplateBusinessFieldsChanged(beforeData, afterData)) {
+        return;
+      }
+
+      await Promise.all([
+        syncAutoLogSchedulesForUser(uid, {
+          templateId,
+          immediate: true,
+          source: 'template_write_trigger',
+        }),
+        refreshTemplateAccessReconciliationQueue(uid, {
+          reason: 'template_changed',
+          source: 'template_write_trigger',
+        }),
+      ]);
     } catch (error) {
       logger.error('auto_log_template_schedule_sync_failed', {
         uid,
@@ -4211,6 +4718,39 @@ exports.scheduledPremiumBillingReconciliation = onSchedule(
     );
 
     logger.info('premium_billing_reconciliation_completed', result);
+  }
+);
+
+exports.scheduledTemplateAccessReconciliation = onSchedule(
+  {
+    region: REGION,
+    schedule: TEMPLATE_ACCESS_RECONCILIATION_SCHEDULE,
+    timeZone: 'UTC',
+    memory: '256MiB',
+    timeoutSeconds: 300,
+  },
+  async () => {
+    const result = await runTemplateAccessReconciliationCore({
+      source: 'scheduled_template_access_reconciliation',
+    });
+
+    await writeAdminJobRun(
+      { uid: 'system', email: 'system@fitmacros.local', role: 'system' },
+      {
+        type: TEMPLATE_ACCESS_JOB_TYPE,
+        mode: 'scheduled',
+        scope: 'template_access',
+        status: result.failures > 0 ? 'failed' : 'completed',
+        summary: `Template access reconciliation processed ${result.usersReconciled} due users.`,
+        resultSummary: buildTemplateAccessJobRunSummary(result),
+        metadata: {
+          source: 'scheduled',
+          schedule: TEMPLATE_ACCESS_RECONCILIATION_SCHEDULE,
+        },
+      }
+    );
+
+    logger.info('template_access_reconciliation_completed', result);
   }
 );
 
@@ -4441,7 +4981,8 @@ exports.adminGetAutoBackfillOverview = onRequest(
   },
   async (req, res) => {
     await runAdminHttpHandler(req, res, 'admin.auto_backfill.overview', async ({ adminContext }) => {
-      const autoBackfill = await buildAutoBackfillOverview();
+      const jobs = await buildServerJobsOverview();
+      const autoBackfill = jobs.autoBackfill;
 
       await writeAdminAuditLog(adminContext, {
         action: 'admin.auto_backfill.overview',
@@ -4455,10 +4996,31 @@ exports.adminGetAutoBackfillOverview = onRequest(
       });
 
       res.status(200).json({
-        jobs: {
-          autoBackfill,
+        jobs,
+      });
+    });
+  }
+);
+
+exports.adminGetServerJobsOverview = onRequest(
+  {
+    region: REGION,
+  },
+  async (req, res) => {
+    await runAdminHttpHandler(req, res, 'admin.server_jobs.overview', async ({ adminContext }) => {
+      const jobs = await buildServerJobsOverview();
+
+      await writeAdminAuditLog(adminContext, {
+        action: 'admin.server_jobs.overview',
+        targetType: 'system',
+        status: 'success',
+        summary: 'Admin server jobs overview loaded.',
+        metadata: {
+          jobCount: Object.keys(jobs || {}).length,
         },
       });
+
+      res.status(200).json({ jobs });
     });
   }
 );

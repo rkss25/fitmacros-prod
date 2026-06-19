@@ -141,6 +141,20 @@ export function normalizeTemplateInput(template = {}) {
   };
 }
 
+export function isTemplatePremiumLocked(template = {}) {
+  return template?.accessState === 'locked' || template?.premiumLocked === true;
+}
+
+export function getTemplatePremiumLockPromptCopy(template = {}) {
+  const templateName = normalizeText(template?.name, 'this saved meal') || 'this saved meal';
+
+  return {
+    title: 'Unlock saved meal access',
+    message: `${templateName} is above the Free plan saved-meal limit. Upgrade to Premium to use unlimited saved meals again.`,
+    ctaLabel: 'View Premium',
+  };
+}
+
 
 function normalizeCategoryDefaultAutoLogMinutes(category = '') {
   const normalizedCategory = normalizeText(category).toLowerCase();

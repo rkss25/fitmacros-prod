@@ -42,8 +42,8 @@ import {
 } from '../../stores/authStore.selectors';
 import { useSetActiveTabAction, useShowFeedbackToastAction } from '../../stores/uiStore.selectors';
 import {
-  adminGetAutoBackfillOverview,
   adminGetDailyUserMovement,
+  adminGetServerJobsOverview,
   adminGetJobRuns,
   adminGetOverviewSummary,
   adminRebuildMetricsAggregates,
@@ -64,6 +64,7 @@ const EMPTY_ADMIN_DATA = {
     overview: '',
     chart: '',
     autoBackfill: '',
+    serverJobs: '',
   },
   error: '',
 };
@@ -83,6 +84,12 @@ const USER_TREND_SERIES = [
   { key: 'newFreeUsers', label: 'New Free', color: ADMIN_CHART_COLORS.newFreeUsers },
   { key: 'premiumStarts', label: 'Premium Starts', color: ADMIN_CHART_COLORS.premiumStarts },
   { key: 'premiumEnds', label: 'Premium Ends', color: ADMIN_CHART_COLORS.premiumEnds },
+];
+
+const SERVER_JOB_OPTIONS = [
+  { key: 'autoBackfill', label: 'Auto-log Backfill', type: 'auto_backfill' },
+  { key: 'premiumBillingReconciliation', label: 'Premium Billing Reconciliation', type: 'premium_billing_reconciliation' },
+  { key: 'templateAccessReconciliation', label: 'Template Access Reconciliation', type: 'template_access_reconciliation' },
 ];
 
 function canUseSessionStorage() {
@@ -108,6 +115,7 @@ function readStoredAdminData() {
         overview: String(parsed.refreshedAt?.overview || ''),
         chart: String(parsed.refreshedAt?.chart || ''),
         autoBackfill: String(parsed.refreshedAt?.autoBackfill || ''),
+        serverJobs: String(parsed.refreshedAt?.serverJobs || ''),
       },
       error: String(parsed.error || ''),
     };
@@ -217,6 +225,7 @@ function mergeRefreshState(current = {}, patch = {}) {
     overview: String(current.overview || ''),
     chart: String(current.chart || ''),
     autoBackfill: String(current.autoBackfill || ''),
+    serverJobs: String(current.serverJobs || ''),
     ...(patch || {}),
   };
 }
@@ -224,6 +233,15 @@ function mergeRefreshState(current = {}, patch = {}) {
 function getJobRunMetric(job, key) {
   const value = Number(job?.resultSummary?.[key] ?? 0);
   return Number.isFinite(value) ? value : 0;
+}
+
+function getJobRunMetricAny(job, keys = []) {
+  const match = keys.find((key) => Number.isFinite(Number(job?.resultSummary?.[key])));
+  return match ? getJobRunMetric(job, match) : 0;
+}
+
+function getSelectedServerJobOption(jobKey) {
+  return SERVER_JOB_OPTIONS.find((item) => item.key === jobKey) || SERVER_JOB_OPTIONS[0];
 }
 
 function escapeCsvValue(value) {
@@ -439,17 +457,17 @@ function getSystemHealthItems({ overview, adminError }) {
     adminError,
     enabled: system.paddleBilling === 'enabled' || getClientPaddleConfigured(),
   });
-  const autoLogStatus = resolveOverviewHealthStatus({
+  const serverJobsStatus = resolveOverviewHealthStatus({
     overview,
     adminError,
-    enabled: system.autoLogMaintenance === 'enabled',
+    enabled: system.autoLogMaintenance === 'enabled' || Boolean(overview?.jobs),
   });
 
   return [
     { key: 'database', icon: Cloud, label: 'Database', value: getHealthStatusLabel(databaseStatus), status: databaseStatus },
     { key: 'admin-api', icon: Server, label: 'Admin API', value: getHealthStatusLabel(adminApiStatus), status: adminApiStatus },
     { key: 'billing', icon: CreditCard, label: 'Billing', value: getHealthStatusLabel(billingStatus), status: billingStatus },
-    { key: 'auto-log', icon: BriefcaseBusiness, label: 'Auto-log', value: getHealthStatusLabel(autoLogStatus), status: autoLogStatus },
+    { key: 'server-jobs', icon: BriefcaseBusiness, label: 'Server Jobs', value: getHealthStatusLabel(serverJobsStatus), status: serverJobsStatus },
   ];
 }
 
@@ -550,11 +568,11 @@ function ChartLegend() {
 }
 
 
-function JobRunsTable({ jobs = [], onDownload }) {
+function JobRunsTable({ jobs = [], onDownload, selectedJobLabel = 'Server job' }) {
   return (
-    <section className={styles.jobLogSection} aria-labelledby="admin-auto-backfill-job-log-title">
+    <section className={styles.jobLogSection} aria-labelledby="admin-server-job-log-title">
       <div className={styles.jobLogHeader}>
-        <h2 id="admin-auto-backfill-job-log-title" className={styles.subsectionTitle}>Job Logs</h2>
+        <h2 id="admin-server-job-log-title" className={styles.subsectionTitle}>{selectedJobLabel} Logs</h2>
         <IconButton
           icon={Download}
           onClick={onDownload}
@@ -580,10 +598,10 @@ function JobRunsTable({ jobs = [], onDownload }) {
               <th scope="col">Status</th>
               <th scope="col">Due</th>
               <th scope="col">Checked</th>
-              <th scope="col">Missing</th>
-              <th scope="col">Existing</th>
-              <th scope="col">Created</th>
-              <th scope="col">Deleted</th>
+              <th scope="col">Work</th>
+              <th scope="col">Current</th>
+              <th scope="col">Completed</th>
+              <th scope="col">Released</th>
               <th scope="col">Failures</th>
               <th scope="col">Runtime</th>
             </tr>
@@ -594,12 +612,12 @@ function JobRunsTable({ jobs = [], onDownload }) {
                 <td>{formatDateTimeForDisplay(job.createdAt)}</td>
                 <td>{job.mode || '—'}</td>
                 <td>{job.status || '—'}</td>
-                <td>{formatNumber(getJobRunMetric(job, 'dueSchedules'))}</td>
-                <td>{formatNumber(getJobRunMetric(job, 'schedulesChecked'))}</td>
-                <td>{formatNumber(getJobRunMetric(job, 'missingEntries'))}</td>
-                <td>{formatNumber(getJobRunMetric(job, 'existingEntries'))}</td>
-                <td>{formatNumber(getJobRunMetric(job, 'createdEntries'))}</td>
-                <td>{formatNumber(getJobRunMetric(job, 'skippedDeleted'))}</td>
+                <td>{formatNumber(getJobRunMetricAny(job, ['dueSchedules', 'dueQueueDocs']))}</td>
+                <td>{formatNumber(getJobRunMetricAny(job, ['schedulesChecked', 'queueDocsChecked', 'templatesChecked']))}</td>
+                <td>{formatNumber(getJobRunMetricAny(job, ['missingEntries', 'usersReconciled']))}</td>
+                <td>{formatNumber(getJobRunMetricAny(job, ['existingEntries', 'activeAfterSync', 'freeUsersCapped']))}</td>
+                <td>{formatNumber(getJobRunMetricAny(job, ['createdEntries', 'reconciled', 'templatesLocked']))}</td>
+                <td>{formatNumber(getJobRunMetricAny(job, ['skippedDeleted', 'templatesUnlocked']))}</td>
                 <td>{formatNumber(getJobRunMetric(job, 'failures'))}</td>
                 <td>{formatNumber(getJobRunMetric(job, 'durationMs') / 1000, { maximumFractionDigits: 1 })}s</td>
               </tr>
@@ -811,6 +829,7 @@ export default function AdminScreen() {
   const [chartRefreshing, setChartRefreshing] = useState(false);
   const [jobsRefreshing, setJobsRefreshing] = useState(false);
   const [jobActionRunning, setJobActionRunning] = useState('');
+  const [selectedServerJobKey, setSelectedServerJobKey] = useState('autoBackfill');
 
   const updateAdminData = useCallback((updater) => {
     setAdminData((current) => {
@@ -860,7 +879,7 @@ export default function AdminScreen() {
 
   const refreshBackfillData = useCallback(async () => {
     const [backfillResult, jobRunsResult] = await Promise.all([
-      adminGetAutoBackfillOverview(),
+      adminGetServerJobsOverview(),
       adminGetJobRuns(48),
     ]);
     const ok = backfillResult.ok && jobRunsResult.ok;
@@ -872,9 +891,9 @@ export default function AdminScreen() {
         : current.overview,
       jobRuns: jobRunsResult.ok ? jobRunsResult.payload?.jobs || [] : current.jobRuns,
       refreshedAt: ok
-        ? mergeRefreshState(current.refreshedAt, getSectionRefreshPatch('autoBackfill').refreshedAt)
+        ? mergeRefreshState(current.refreshedAt, getSectionRefreshPatch('serverJobs').refreshedAt)
         : mergeRefreshState(current.refreshedAt),
-      error: ok ? '' : backfillResult.error || jobRunsResult.error || 'Unable to load auto-backfill job.',
+      error: ok ? '' : backfillResult.error || jobRunsResult.error || 'Unable to load server jobs.',
     }));
 
     return Boolean(ok);
@@ -1031,25 +1050,36 @@ export default function AdminScreen() {
   }
 
   function handleDownloadJobRuns() {
-    const rows = adminData.jobRuns || [];
-    const headers = ['createdAt', 'mode', 'status', 'dueSchedules', 'schedulesChecked', 'missingEntries', 'existingEntries', 'createdEntries', 'skippedDeleted', 'failures', 'durationMs', 'summary'];
+    const selectedOption = getSelectedServerJobOption(selectedServerJobKey);
+    const rows = (adminData.jobRuns || []).filter((job) => !selectedOption.type || job.type === selectedOption.type);
+    const headers = ['createdAt', 'type', 'mode', 'status', 'due', 'checked', 'work', 'current', 'completed', 'released', 'failures', 'durationMs', 'summary'];
     const csvRows = [headers.join(',')];
 
     rows.forEach((job) => {
-      csvRows.push(headers.map((header) => {
-        if (header === 'summary') return escapeCsvValue(job.summary || '');
-        if (header === 'createdAt') return escapeCsvValue(job.createdAt || '');
-        if (header === 'mode') return escapeCsvValue(job.mode || '');
-        if (header === 'status') return escapeCsvValue(job.status || '');
-        return escapeCsvValue(getJobRunMetric(job, header));
-      }).join(','));
+      const values = {
+        createdAt: job.createdAt || '',
+        type: job.type || '',
+        mode: job.mode || '',
+        status: job.status || '',
+        due: getJobRunMetricAny(job, ['dueSchedules', 'dueQueueDocs']),
+        checked: getJobRunMetricAny(job, ['schedulesChecked', 'queueDocsChecked', 'templatesChecked']),
+        work: getJobRunMetricAny(job, ['missingEntries', 'usersReconciled']),
+        current: getJobRunMetricAny(job, ['existingEntries', 'activeAfterSync', 'freeUsersCapped']),
+        completed: getJobRunMetricAny(job, ['createdEntries', 'reconciled', 'templatesLocked']),
+        released: getJobRunMetricAny(job, ['skippedDeleted', 'templatesUnlocked']),
+        failures: getJobRunMetric(job, 'failures'),
+        durationMs: getJobRunMetric(job, 'durationMs'),
+        summary: job.summary || '',
+      };
+
+      csvRows.push(headers.map((header) => escapeCsvValue(values[header])).join(','));
     });
 
     const blob = new Blob([`${csvRows.join('\n')}\n`], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `fitmacros-auto-backfill-job-runs-${formatIsoDayKey(new Date())}.csv`;
+    anchor.download = `fitmacros-${selectedOption.key}-job-runs-${formatIsoDayKey(new Date())}.csv`;
     anchor.click();
     URL.revokeObjectURL(url);
   }
@@ -1099,10 +1129,12 @@ export default function AdminScreen() {
     : 'Last 7 days';
   const overviewRefreshText = formatRefreshTimestamp(adminData.refreshedAt?.overview);
   const chartRefreshText = formatRefreshTimestamp(adminData.refreshedAt?.chart);
-  const autoBackfillRefreshText = formatRefreshTimestamp(adminData.refreshedAt?.autoBackfill);
+  const serverJobsRefreshText = formatRefreshTimestamp(adminData.refreshedAt?.serverJobs || adminData.refreshedAt?.autoBackfill);
   const chartDescription = chartRangeLabel;
   const selectedCalendarRange = chartRange === CUSTOM_CHART_RANGE ? customRange : getDefaultChartDateRange();
-  const jobSummary = overview?.jobs?.autoBackfill || {};
+  const selectedServerJobOption = getSelectedServerJobOption(selectedServerJobKey);
+  const jobSummary = overview?.jobs?.[selectedServerJobOption.key] || {};
+  const selectedJobRuns = adminData.jobRuns.filter((job) => !selectedServerJobOption.type || job.type === selectedServerJobOption.type);
 
   const userMetricItems = [
     { key: 'total-users', icon: Users, label: 'Total Users', value: formatNumber(summary.totalUsers) },
@@ -1141,18 +1173,27 @@ export default function AdminScreen() {
     },
   ];
 
-  const jobStats = [
-    { key: 'backfill-preview', label: 'Backfill Preview', value: formatBackfillPreviewStatus(jobSummary.previewStatus) },
-    { key: 'running-lock', label: 'Running Job Lock', value: formatRunningLockStatus(jobSummary.running) },
-    { key: 'due-schedules', label: 'Due Schedules', value: formatNumber(jobSummary.dueSchedules) },
-    { key: 'schedules-checked', label: 'Schedules Checked', value: formatNumber(jobSummary.schedulesChecked) },
-    { key: 'missing-entries', label: 'Missing Entries', value: formatNumber(jobSummary.missingEntries) },
-    { key: 'existing-entries', label: 'Existing Entries', value: formatNumber(jobSummary.existingEntries) },
-    { key: 'created-entries', label: 'Created Entries', value: formatNumber(jobSummary.createdEntries) },
-    { key: 'skipped-deleted', label: 'Skipped Deleted', value: formatNumber(jobSummary.skippedDeleted) },
-    { key: 'remaining-due', label: 'Remaining Due', value: formatNumber(jobSummary.remainingDueSchedules ?? jobSummary.dueSchedules) },
-    { key: 'failures', label: 'Failures', value: formatNumber(jobSummary.failures) },
-  ];
+  const jobStats = selectedServerJobOption.key === 'autoBackfill'
+    ? [
+        { key: 'backfill-preview', label: 'Backfill Preview', value: formatBackfillPreviewStatus(jobSummary.previewStatus) },
+        { key: 'running-lock', label: 'Running Job Lock', value: formatRunningLockStatus(jobSummary.running) },
+        { key: 'due-schedules', label: 'Due Schedules', value: formatNumber(jobSummary.dueSchedules) },
+        { key: 'schedules-checked', label: 'Schedules Checked', value: formatNumber(jobSummary.schedulesChecked) },
+        { key: 'missing-entries', label: 'Missing Entries', value: formatNumber(jobSummary.missingEntries) },
+        { key: 'existing-entries', label: 'Existing Entries', value: formatNumber(jobSummary.existingEntries) },
+        { key: 'created-entries', label: 'Created Entries', value: formatNumber(jobSummary.createdEntries) },
+        { key: 'skipped-deleted', label: 'Skipped Deleted', value: formatNumber(jobSummary.skippedDeleted) },
+        { key: 'remaining-due', label: 'Remaining Due', value: formatNumber(jobSummary.remainingDueSchedules ?? jobSummary.dueSchedules) },
+        { key: 'failures', label: 'Failures', value: formatNumber(jobSummary.failures) },
+      ]
+    : [
+        { key: 'job-status', label: 'Status', value: formatRunningLockStatus(jobSummary.running) },
+        { key: 'schedule', label: 'Schedule', value: jobSummary.schedule || '—' },
+        { key: 'due-queue-docs', label: 'Due Queue Docs', value: formatNumber(jobSummary.dueQueueDocs) },
+        { key: 'locked-queue-docs', label: 'Locked Queue Docs', value: formatNumber(jobSummary.lockedQueueDocs) },
+        { key: 'job-has-more', label: 'Backlog', value: jobSummary.hasMore ? 'Has more' : 'Clear' },
+        { key: 'job-scope', label: 'Scope', value: jobSummary.scope || '—' },
+      ];
 
   const rebuildMetricsActions = metricsRebuilding
     ? [{
@@ -1196,7 +1237,7 @@ export default function AdminScreen() {
     },
   ];
 
-  const jobControlsDisabled = jobsRefreshing || Boolean(jobActionRunning) || Boolean(jobSummary.running);
+  const jobControlsDisabled = selectedServerJobOption.key !== 'autoBackfill' || jobsRefreshing || Boolean(jobActionRunning) || Boolean(jobSummary.running);
 
   return (
     <main className={styles.screen} aria-label="Admin">
@@ -1311,14 +1352,14 @@ export default function AdminScreen() {
       <LogSectionCard
         icon={BriefcaseBusiness}
         iconColor="var(--accent)"
-        title="Auto-backfill Job"
-        topRightMeta={<span className={styles.sectionRefreshStamp}>{autoBackfillRefreshText}</span>}
+        title="Server Jobs"
+        topRightMeta={<span className={styles.sectionRefreshStamp}>{serverJobsRefreshText}</span>}
         expanded={jobsExpanded}
         onToggle={() => setJobsExpanded((current) => !current)}
         headerActions={[{
           key: 'refresh-backfill',
           icon: RefreshCcw,
-          title: 'Refresh auto-backfill job',
+          title: 'Refresh server jobs',
           onClick: handleBackfillRefresh,
           disabled: jobsRefreshing,
           className: jobsRefreshing ? styles.refreshButtonLoading : '',
@@ -1326,22 +1367,41 @@ export default function AdminScreen() {
         className={styles.jobSection}
         bodyClassName={styles.jobBody}
       >
+        <div className={styles.serverJobSelectorRow}>
+          <label className={styles.serverJobSelectorLabel} htmlFor="admin-server-job-select">Server job</label>
+          <select
+            id="admin-server-job-select"
+            className={styles.serverJobSelect}
+            value={selectedServerJobOption.key}
+            onChange={(event) => setSelectedServerJobKey(event.target.value)}
+            disabled={jobsRefreshing || Boolean(jobActionRunning)}
+          >
+            {SERVER_JOB_OPTIONS.map((item) => (
+              <option key={item.key} value={item.key}>{item.label}</option>
+            ))}
+          </select>
+          {jobSummary.description ? (
+            <p className={styles.serverJobDescription}>{jobSummary.description}</p>
+          ) : null}
+        </div>
         <div className={styles.jobGrid}>
           {jobStats.map((stat) => (
             <SummaryFieldCard key={stat.key} label={stat.label} value={stat.value} />
           ))}
         </div>
-        <div className={styles.jobActionGroup}>
-          <div className={styles.jobActionsInBody}>
-            <Button type="button" variant="secondary" size="compact" onClick={handleDryRunBackfill} disabled={jobControlsDisabled}>
-              {jobActionRunning === 'dry_run' ? 'Checking…' : 'Dry Run'}
-            </Button>
-            <Button type="button" variant="primary" size="compact" onClick={handleRunBackfill} disabled={jobControlsDisabled}>
-              {jobActionRunning === 'execute' ? 'Running…' : 'Run Job'}
-            </Button>
+        {selectedServerJobOption.key === 'autoBackfill' ? (
+          <div className={styles.jobActionGroup}>
+            <div className={styles.jobActionsInBody}>
+              <Button type="button" variant="secondary" size="compact" onClick={handleDryRunBackfill} disabled={jobControlsDisabled}>
+                {jobActionRunning === 'dry_run' ? 'Checking…' : 'Dry Run'}
+              </Button>
+              <Button type="button" variant="primary" size="compact" onClick={handleRunBackfill} disabled={jobControlsDisabled}>
+                {jobActionRunning === 'execute' ? 'Running…' : 'Run Job'}
+              </Button>
+            </div>
           </div>
-        </div>
-        <JobRunsTable jobs={adminData.jobRuns} onDownload={handleDownloadJobRuns} />
+        ) : null}
+        <JobRunsTable jobs={selectedJobRuns} onDownload={handleDownloadJobRuns} selectedJobLabel={selectedServerJobOption.label} />
       </LogSectionCard>
     </main>
   );

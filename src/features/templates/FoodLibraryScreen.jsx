@@ -10,7 +10,11 @@ import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
 import { ENTRY_SOURCE_TYPES } from '../../domain/dailyLogs';
 import { feedbackToastMaster } from '../../stores/uiStore.helpers';
-import { buildTemplateMutationInput } from '../../domain/templates';
+import {
+  buildTemplateMutationInput,
+  getTemplatePremiumLockPromptCopy,
+  isTemplatePremiumLocked,
+} from '../../domain/templates';
 import { hasRequiredMealComposerDetails } from '../../lib/forms/mealComposerValidation';
 import { featureKeys } from '../../domain/features';
 import { useAuthUser } from '../../stores/authStore.selectors';
@@ -110,6 +114,14 @@ export default function FoodLibraryScreen() {
   const hasUnlimitedTemplates = templateAccess.allowed;
   const hasAutoLogAccess = useFeatureAllowed(featureKeys.autoLog);
   const { openPremiumPrompt, premiumPromptModal } = usePremiumPrompt('templates');
+
+  function openLockedTemplatePrompt(template) {
+    openPremiumPrompt(
+      featureKeys.unlimitedTemplates,
+      getTemplatePremiumLockPromptCopy(template)
+    );
+  }
+
   const [templateManagementUsage, setTemplateManagementUsage] = useState(() =>
     getTemplateManagementUsageState()
   );
@@ -380,6 +392,12 @@ export default function FoodLibraryScreen() {
       return;
     }
 
+    if (isTemplatePremiumLocked(template)) {
+      setActiveMenuTemplateId('');
+      openLockedTemplatePrompt(template);
+      return;
+    }
+
     setActiveMenuTemplateId('');
     setMenuActionTemplateId(template.id);
     setMenuActionKind('log');
@@ -537,6 +555,11 @@ export default function FoodLibraryScreen() {
     setActiveMenuTemplateId('');
 
     if (!template) {
+      return;
+    }
+
+    if (isTemplatePremiumLocked(template)) {
+      openLockedTemplatePrompt(template);
       return;
     }
 

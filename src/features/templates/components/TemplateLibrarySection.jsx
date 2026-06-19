@@ -1,4 +1,5 @@
 import AutoLogIndicator from '../../../components/ui/AutoLogIndicator';
+import PremiumLockBadge from '../../../components/premium/PremiumLockBadge';
 import FoodEntryRow from '../../../components/ui/FoodEntryRow';
 import FoodEntryListItem from '../../../components/ui/FoodEntryList';
 import {
@@ -12,6 +13,7 @@ import { getLogSectionItemCountStatus } from '../../../components/ui/logSectionS
 import { appIcons } from '../../../components/ui/appIcons';
 import { SectionLoadingState } from '../../../components/ui/SectionState';
 import TemplateActionMenu from './TemplateActionMenu';
+import { isTemplatePremiumLocked } from '../../../domain/templates';
 import styles from './TemplateLibrarySection.module.css';
 
 export default function TemplateLibrarySection({
@@ -57,6 +59,7 @@ export default function TemplateLibrarySection({
           const menuOpen = activeMenuTemplateId === template.id;
           const disableOtherRows = recurringTemplateId && recurringTemplateId !== template.id;
           const isFavorite = Boolean(template.favorite);
+          const templateLocked = isTemplatePremiumLocked(template);
 
           return (
             <FoodEntryListItem
@@ -70,6 +73,9 @@ export default function TemplateLibrarySection({
                 category={template.category}
                 foodIconId={template.foodIconId || ''}
                 leadingIndicator={template?.recurringLog?.enabled ? <AutoLogIndicator /> : null}
+                trailingIndicator={
+                  templateLocked ? <PremiumLockBadge title="Premium locked saved meal" /> : null
+                }
                 favoriteActive={isFavorite}
                 onFavoriteToggle={() => onFavorite(template, { animateMenu: false })}
                 favoriteToggleTitle={isFavorite ? 'Unfavorite' : 'Favorite'}
@@ -88,6 +94,7 @@ export default function TemplateLibrarySection({
                     open={menuOpen}
                     onOpenChange={(nextOpen) => onMenuTemplateChange(nextOpen ? template.id : '')}
                     hasAutoLogAccess={hasAutoLogAccess}
+                    templateAccessLocked={templateLocked}
                     triggerState={menuActionTemplateId === template.id ? menuActionState : 'idle'}
                     triggerLoadingTitle={getMenuTriggerLoadingTitle(menuActionKind)}
                     triggerSuccessTitle={getMenuTriggerSuccessTitle(menuActionKind)}

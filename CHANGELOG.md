@@ -1,3 +1,14 @@
+## TEMPLATE-ACCESS-SERVER-JOBS-01 — Premium template locks and generic Server Jobs admin
+
+- Added `templateAccessReconciliationQueue/{uid}` as the server-owned due-work queue for reconciling saved-meal/template access after Premium status changes.
+- Added `scheduledTemplateAccessReconciliation` so Free users keep their 10 most recently used/updated/created templates available while older templates remain visible but Premium-locked.
+- Added `syncTemplateAccessQueueOnPremiumEntitlementWrite` and template-write queue refreshes so Premium upgrades, expiries, and template edits update downstream access state without client ownership.
+- Updated Quick Log and Meals/Templates surfaces so locked templates stay visible with the shared golden Premium lock treatment and open the Premium prompt instead of logging.
+- Added server-owned template access fields to Firestore rules while preventing clients from writing or changing those fields.
+- Generalized Admin System Health and job monitoring from Auto-log-only to Server Jobs with selectable Auto-log Backfill, Premium Billing Reconciliation, and Template Access Reconciliation details and logs.
+- Added Firestore index support for `templateAccessReconciliationQueue` due-work processing.
+- No template deletion, manual food logging, onboarding, account deletion, or unrelated billing checkout behavior was changed.
+
 ## PREMIUM-RECONCILIATION-QUEUE-01 — Queue-first Premium billing reconciliation
 
 - Reworked Premium billing reconciliation to follow the same future-proof due-work pattern as server Auto-log.

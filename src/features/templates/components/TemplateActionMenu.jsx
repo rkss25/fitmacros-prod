@@ -8,6 +8,7 @@ export default function TemplateActionMenu({
   open = false,
   onOpenChange,
   hasAutoLogAccess = false,
+  templateAccessLocked = false,
   onLog,
   onFavorite,
   onEdit,
@@ -68,8 +69,9 @@ export default function TemplateActionMenu({
       items={[
         {
           key: 'log',
-          icon: appIcons.actions.quickAdd,
-          label: 'Log',
+          icon: templateAccessLocked ? appIcons.premium.lock : appIcons.actions.quickAdd,
+          label: templateAccessLocked ? 'Unlock to log' : 'Log',
+          premiumLocked: templateAccessLocked,
           onSelect: onLog,
         },
         {
@@ -88,7 +90,7 @@ export default function TemplateActionMenu({
           key: 'settings',
           icon: appIcons.actions.autoLog,
           label: 'Auto-log',
-          premiumLocked: !hasAutoLogAccess,
+          premiumLocked: !hasAutoLogAccess || templateAccessLocked,
           onSelect: onSettings,
         },
         {

@@ -133,6 +133,15 @@ export function normalizeTemplateDocumentForRead(template = null) {
     writeScope: normalizeWriteScope(template.writeScope),
     createdAt: template.createdAt || null,
     updatedAt: template.updatedAt || null,
+    premiumLocked: template.premiumLocked === true || template.accessState === 'locked',
+    premiumLockReason: normalizeText(template.premiumLockReason),
+    premiumLockedAt: template.premiumLockedAt || null,
+    premiumUnlockedAt: template.premiumUnlockedAt || null,
+    accessState: template.accessState === 'locked' || template.premiumLocked === true ? 'locked' : 'available',
+    templateAccessRank: Number.isFinite(Number(template.templateAccessRank))
+      ? Math.round(Number(template.templateAccessRank))
+      : null,
+    templateAccessUpdatedAt: template.templateAccessUpdatedAt || null,
   };
 }
 

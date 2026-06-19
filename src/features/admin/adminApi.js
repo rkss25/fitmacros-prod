@@ -71,6 +71,10 @@ export function adminGetAutoBackfillOverview() {
   return postAdmin('adminGetAutoBackfillOverview');
 }
 
+export function adminGetServerJobsOverview() {
+  return postAdmin('adminGetServerJobsOverview');
+}
+
 export function adminRebuildMetricsAggregates() {
   return postAdmin('adminRebuildMetricsAggregates');
 }

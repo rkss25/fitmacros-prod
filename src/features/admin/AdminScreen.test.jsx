@@ -103,7 +103,7 @@ const adminGetDailyUserMovement = vi.fn(async () => ({
     },
   },
 }));
-const adminGetAutoBackfillOverview = vi.fn(async () => ({
+const adminGetServerJobsOverview = vi.fn(async () => ({
   ok: true,
   payload: {
     jobs: {
@@ -124,7 +124,7 @@ const adminGetAutoBackfillOverview = vi.fn(async () => ({
 }));
 const adminGetJobRuns = vi.fn(async () => ({
   ok: true,
-  payload: { jobs: [{ id: 'job-1', mode: 'dry_run', status: 'completed', summary: 'Auto-log reconciliation dry-run.', createdAt: '2026-06-18T05:00:00.000Z', resultSummary: { dueSchedules: 3, schedulesChecked: 3, missingEntries: 2, existingEntries: 1, createdEntries: 0, skippedDeleted: 0, durationMs: 1200 } }] },
+  payload: { jobs: [{ id: 'job-1', type: 'auto_backfill', mode: 'dry_run', status: 'completed', summary: 'Auto-log reconciliation dry-run.', createdAt: '2026-06-18T05:00:00.000Z', resultSummary: { dueSchedules: 3, schedulesChecked: 3, missingEntries: 2, existingEntries: 1, createdEntries: 0, skippedDeleted: 0, durationMs: 1200 } }] },
 }));
 const adminPreviewAutoBackfill = vi.fn(async () => ({
   ok: true,
@@ -142,7 +142,7 @@ const adminRebuildMetricsAggregates = vi.fn(async () => ({
 vi.mock('./adminApi', () => ({
   adminGetOverviewSummary: (...args) => adminGetOverviewSummary(...args),
   adminGetDailyUserMovement: (...args) => adminGetDailyUserMovement(...args),
-  adminGetAutoBackfillOverview: (...args) => adminGetAutoBackfillOverview(...args),
+  adminGetServerJobsOverview: (...args) => adminGetServerJobsOverview(...args),
   adminGetJobRuns: (...args) => adminGetJobRuns(...args),
   adminPreviewAutoBackfill: (...args) => adminPreviewAutoBackfill(...args),
   adminRunAutoBackfill: (...args) => adminRunAutoBackfill(...args),
@@ -226,7 +226,7 @@ describe('AdminScreen', () => {
 
     expect(screen.getByRole('main', { name: 'Admin' })).toBeInTheDocument();
     expect(screen.getByText('Daily User Movement')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Auto-backfill Job' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Server Jobs' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'User KPIs' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Growth KPIs' })).toBeInTheDocument();
     expect(screen.getByText('Total Users')).toBeInTheDocument();
@@ -247,10 +247,9 @@ describe('AdminScreen', () => {
     expect(screen.getByRole('button', { name: 'Actual' })).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getAllByText('Online').length).toBeGreaterThanOrEqual(4);
-      expect(screen.getByRole('heading', { name: 'Job Logs' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Auto-log Backfill Logs' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Download job logs CSV/i })).toBeInTheDocument();
       expect(screen.getByText('When (Local)')).toBeInTheDocument();
-      expect(screen.getAllByText(/18-Jun-2026/).length).toBeGreaterThanOrEqual(3);
       expect(screen.getByRole('button', { name: 'Rebuild metrics' })).toBeInTheDocument();
       expect(screen.getAllByText('dry_run').length).toBeGreaterThan(0);
     });
@@ -314,7 +313,7 @@ describe('AdminScreen', () => {
 
     render(React.createElement(AdminScreen));
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Auto-backfill Job' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Server Jobs' })).toBeInTheDocument();
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Premium' }));
