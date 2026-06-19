@@ -161,7 +161,7 @@ function buildPremiumPageModel(planSummary) {
       pricingDescription: 'Pricing remains visible for reference and QA. Admin access does not create, change, or require a Paddle subscription.',
       ctaTitle: 'Admin access is already active',
       ctaDescription: 'Use the Admin simulator when you need to verify the Free or Premium user experience. Actual mode keeps your Admin role access active.',
-      checkoutLabel: 'Admin access active',
+      checkoutLabel: 'Admin',
     };
   }
 

@@ -110,3 +110,11 @@ Admin is now treated as a first-class access tier instead of being forced into a
 - Paddle checkout, trial eligibility, one-trial enforcement, and billing reconciliation remain billing-owned and are not affected by the simulator.
 
 The Go Premium screen now distinguishes role-based Admin access from paid Premium access. Admins can still see pricing for QA/reference, but Actual Admin mode no longer presents Admin access as a Paddle subscription.
+
+## Follow-up: Admin label and compact shared search header polish
+
+- The Admin plan simulator keeps the internal `actual` mode value, but the visible Admin control now labels that mode as `Admin` for clarity.
+- The Go Premium Admin action label was shortened from `Admin access active` to `Admin` while preserving disabled role-access behavior.
+- Server Jobs now presents `Description` and `Schedule` as separate shared summary wrappers instead of combining schedule text inside the description value.
+- The Auto-log Backfill description now reads `Creates due server-owned recurring meal logs for eligible users.` so it covers Premium and Admin access without over-explaining billing internals.
+- The shared `SearchFilterQuickAddHeader` now places the Add button beside the search field with matching height. This updates Quick Log and Meals/Templates through the shared header instead of screen-specific CSS.

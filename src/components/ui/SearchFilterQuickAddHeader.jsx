@@ -35,7 +35,7 @@ export default function SearchFilterQuickAddHeader({
       className={[styles.card, cardClassName].filter(Boolean).join(' ')}
       style={cardStyle}
     >
-      <div className={styles.searchRow}>
+      <div className={styles.searchActionRow}>
         <SearchField
           id={searchInputId}
           ref={searchInputRef}
@@ -44,8 +44,7 @@ export default function SearchFilterQuickAddHeader({
           onClear={handleSearchClear}
           placeholder={searchPlaceholder}
           ariaLabel={searchPlaceholder}
-        />
-      </div>
+        />      </div>
 
       <div className={styles.filterActionRow}>
         <div className={styles.inlineFilterRow}>
@@ -68,19 +67,6 @@ export default function SearchFilterQuickAddHeader({
             );
           })}
         </div>
-
-        <Button
-          variant="primary"
-          onClick={onQuickAdd}
-          disabled={quickAddDisabled}
-          compact
-          className={styles.quickAddButton}
-        >
-          <span className={styles.quickAddIcon}>
-            <QuickAddIcon size={14} strokeWidth={2.15} />
-          </span>
-          <span>{quickAddLabel}</span>
-        </Button>
       </div>
     </Card>
   );

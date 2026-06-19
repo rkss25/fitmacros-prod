@@ -3631,7 +3631,7 @@ async function buildServerJobsOverview() {
       key: 'autoBackfill',
       type: AUTO_LOG_JOB_TYPE,
       label: 'Auto-log Backfill',
-      description: 'Creates due server-owned recurring meal logs for eligible Premium users.',
+      description: 'Creates due server-owned recurring meal logs for eligible users.',
       scope: 'auto_log',
       schedule: AUTO_LOG_JOB_SCHEDULE,
       ...autoLatestFields,

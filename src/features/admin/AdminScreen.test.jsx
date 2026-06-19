@@ -109,7 +109,7 @@ const adminGetServerJobsOverview = vi.fn(async () => ({
     jobs: {
       autoBackfill: {
         label: 'Auto-log Backfill',
-        description: 'Creates due server-owned recurring meal logs for eligible Premium users.',
+        description: 'Creates due server-owned recurring meal logs for eligible users.',
         schedule: 'every 30 minutes',
         running: false,
         status: 'ready',
@@ -131,7 +131,7 @@ const adminPreviewServerJob = vi.fn(async () => ({
     jobs: {
       autoBackfill: {
         label: 'Auto-log Backfill',
-        description: 'Creates due server-owned recurring meal logs for eligible Premium users.',
+        description: 'Creates due server-owned recurring meal logs for eligible users.',
         schedule: 'every 30 minutes',
         running: false,
         status: 'ready',
@@ -149,7 +149,7 @@ const adminRunServerJob = vi.fn(async () => ({
     jobs: {
       autoBackfill: {
         label: 'Auto-log Backfill',
-        description: 'Creates due server-owned recurring meal logs for eligible Premium users.',
+        description: 'Creates due server-owned recurring meal logs for eligible users.',
         schedule: 'every 30 minutes',
         running: false,
         status: 'ready',
@@ -271,12 +271,13 @@ describe('AdminScreen', () => {
     expect(screen.getByRole('button', { name: 'Premium' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Choose custom range' })).toBeInTheDocument();
     expect(screen.getAllByText('New Users').length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: 'Actual' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Admin' })).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getAllByText('Online').length).toBeGreaterThanOrEqual(4);
       expect(screen.getByText('Description')).toBeInTheDocument();
       expect(screen.getByText(/server-owned recurring meal logs/i)).toBeInTheDocument();
-      expect(screen.getByText('Scheduled: Every 30 minutes')).toBeInTheDocument();
+      expect(screen.getByText('Schedule')).toBeInTheDocument();
+      expect(screen.getByText('Every 30 minutes')).toBeInTheDocument();
       expect(screen.getByRole('heading', { name: 'Logs' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Download job logs CSV/i })).toBeInTheDocument();
       expect(screen.getByText('When (Local)')).toBeInTheDocument();

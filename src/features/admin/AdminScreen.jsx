@@ -614,7 +614,7 @@ function RefreshIconButton({ refreshing, onClick, title = 'Refresh' }) {
 
 function PlanSimulator({ value, onChange }) {
   const options = [
-    { value: ADMIN_PLAN_SIMULATION_MODES.ACTUAL, label: 'Actual' },
+    { value: ADMIN_PLAN_SIMULATION_MODES.ACTUAL, label: 'Admin' },
     { value: ADMIN_PLAN_SIMULATION_MODES.FREE, label: 'Free' },
     { value: ADMIN_PLAN_SIMULATION_MODES.PREMIUM, label: 'Premium' },
   ];
@@ -1279,14 +1279,8 @@ export default function AdminScreen() {
   const jobSummary = overview?.jobs?.[selectedServerJobOption.key] || {};
   const serverJobDescriptionText = String(jobSummary.description || '').trim();
   const serverJobScheduleText = formatServerJobSchedule(jobSummary.schedule || '');
-  const serverJobDescriptionValue = serverJobDescriptionText || serverJobScheduleText
-    ? (
-      <>
-        {serverJobDescriptionText ? <span>{serverJobDescriptionText}</span> : null}
-        {serverJobScheduleText ? <span className={styles.serverJobSchedule}>Scheduled: {serverJobScheduleText}</span> : null}
-      </>
-    )
-    : '—';
+  const serverJobDescriptionValue = serverJobDescriptionText || '—';
+  const serverJobScheduleValue = serverJobScheduleText || '—';
   const selectedJobRuns = getCachedJobRunsForType(adminData, selectedServerJobOption.type);
 
   const userMetricItems = [
@@ -1520,11 +1514,18 @@ export default function AdminScreen() {
             </SelectEntryControl>
           </SharedFieldBlock>
         </div>
-        <SummaryFieldCard
-          label="Description"
-          value={serverJobDescriptionValue}
-          className={styles.serverJobDescriptionCard}
-        />
+        <div className={styles.serverJobInfoGrid}>
+          <SummaryFieldCard
+            label="Description"
+            value={serverJobDescriptionValue}
+            className={styles.serverJobInfoCard}
+          />
+          <SummaryFieldCard
+            label="Schedule"
+            value={serverJobScheduleValue}
+            className={styles.serverJobInfoCard}
+          />
+        </div>
         <div className={styles.jobGrid}>
           {jobStats.map((stat) => (
             <SummaryFieldCard key={stat.key} label={stat.label} value={stat.value} />

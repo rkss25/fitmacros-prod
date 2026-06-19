@@ -170,22 +170,15 @@
   filter: none;
 }
 
-.serverJobDescriptionCard {
-  gap: 6px;
-}
-
-.serverJobDescriptionCard :global(strong) {
+.serverJobInfoGrid {
   display: grid;
-  gap: 4px;
-  color: var(--type-color-page-description);
-  font-size: var(--type-size-caption);
-  line-height: 1.35;
-  font-weight: var(--font-weight-regular);
-  letter-spacing: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 0.35fr);
+  gap: 8px;
+  min-width: 0;
 }
 
-.serverJobSchedule {
-  color: var(--type-color-caption);
+.serverJobInfoCard {
+  min-width: 0;
 }
 
 .jobGrid {

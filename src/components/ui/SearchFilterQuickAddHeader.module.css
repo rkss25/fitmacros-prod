@@ -7,16 +7,17 @@
   box-shadow: var(--shadow-sm);
 }
 
-.searchRow {
+.searchActionRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: stretch;
+  min-width: 0;
 }
 
 .filterActionRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   align-items: center;
 }
@@ -54,7 +55,7 @@
 }
 
 .quickAddButton.quickAddButton {
-  --button-height-compact: 38px;
+  --button-height-compact: 46px;
   --button-padding-x-compact: 14px;
   min-width: fit-content;
   gap: 7px;
@@ -80,8 +81,13 @@
     gap: 12px;
   }
 
-  .filterActionRow {
+  .searchActionRow {
     grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .filterActionRow {
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
@@ -93,9 +99,5 @@
 
   .filterButton {
     flex: 0 0 auto;
-  }
-
-  .quickAddButton.quickAddButton {
-    justify-self: end;
   }
 }
