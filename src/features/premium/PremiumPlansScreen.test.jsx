@@ -123,6 +123,29 @@ describe('PremiumPlansScreen', () => {
     expect(screenText).not.toContain('PREMIUM');
   });
 
+
+
+  it('shows role-based Admin access without starting Paddle checkout in Actual mode', () => {
+    mockPlanSummary = {
+      isPremium: true,
+      isAdminAccess: true,
+      accessTier: 'admin',
+      billingPlan: 'free',
+      trialUsed: false,
+    };
+
+    renderScreen();
+
+    expect(screen.getByRole('heading', { name: 'Admin access active', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText('Your server-issued Admin role includes full fitmacros access for verification and operations. This is role-based access, not a Paddle subscription.')).toBeInTheDocument();
+    expect(screen.getByText('Admin')).toBeInTheDocument();
+    expect(screen.getByText('Full access is granted by Admin role.')).toBeInTheDocument();
+    expect(screen.getByText('Pricing remains visible for reference and QA. Admin access does not create, change, or require a Paddle subscription.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Admin access is already active', level: 2 })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /admin access active/i })).toHaveLength(3);
+    expect(screen.getAllByRole('button', { name: /admin access active/i }).every((button) => button.disabled)).toBe(true);
+  });
+
   it('shows manage-subscription copy for premium users', () => {
     mockPlanSummary = {
       isPremium: true,

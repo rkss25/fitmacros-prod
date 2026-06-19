@@ -108,6 +108,10 @@ function formatAccessDate(value) {
 }
 
 function shouldSyncPremiumState(planSummary) {
+  if (planSummary?.isAdminAccess || planSummary?.accessTier === 'admin') {
+    return false;
+  }
+
   if (!planSummary?.paddleCustomerId && !planSummary?.paddleSubscriptionId && !planSummary?.isPremium) {
     return false;
   }
@@ -126,6 +130,7 @@ function shouldSyncPremiumState(planSummary) {
 }
 
 function buildPremiumPageModel(planSummary) {
+  const isAdminAccess = Boolean(planSummary?.isAdminAccess || planSummary?.accessTier === 'admin');
   const isAdminOverride = Boolean(planSummary?.isAdminOverride);
   const isPremium = Boolean(planSummary?.isPremium);
   const status = String(planSummary?.accessStatus || planSummary?.status || '').trim().toLowerCase();
@@ -140,17 +145,38 @@ function buildPremiumPageModel(planSummary) {
     ? `New Premium subscribers get ${ONE_TIME_TRIAL_LABEL}. After that, checkout continues as the paid plan you selected unless you cancel first.`
     : 'Your one-time trial has already been used. You can still subscribe anytime without starting another free trial.';
 
+  if (isAdminAccess) {
+    return {
+      isAdminAccess,
+      isAdminOverride: false,
+      isPremium: true,
+      hasManagedPremiumPlan: false,
+      checkoutDisabled: true,
+      trialUsed,
+      trialEligible,
+      heroTitle: 'Admin access active',
+      heroDescription: 'Your server-issued Admin role includes full fitmacros access for verification and operations. This is role-based access, not a Paddle subscription.',
+      statusLabel: 'Admin',
+      statusDescription: 'Full access is granted by Admin role.',
+      pricingDescription: 'Pricing remains visible for reference and QA. Admin access does not create, change, or require a Paddle subscription.',
+      ctaTitle: 'Admin access is already active',
+      ctaDescription: 'Use the Admin simulator when you need to verify the Free or Premium user experience. Actual mode keeps your Admin role access active.',
+      checkoutLabel: 'Admin access active',
+    };
+  }
+
   if (isAdminOverride) {
     return {
+      isAdminAccess: false,
       isAdminOverride,
       isPremium,
       hasManagedPremiumPlan: false,
       trialUsed,
       trialEligible,
-      heroTitle: 'Admin premium override is active',
-      heroDescription: 'Premium-gated features are unlocked locally for this admin account. This testing override does not change the real billing document.',
-      statusLabel: 'Admin override',
-      statusDescription: 'Real billing remains unchanged.',
+      heroTitle: 'Admin premium simulation is active',
+      heroDescription: 'The frontend is temporarily showing the Premium user experience for this Admin session. This does not change billing, Paddle, or backend entitlement documents.',
+      statusLabel: 'Premium simulation',
+      statusDescription: 'Frontend verification mode only.',
       pricingDescription: checkoutDescription,
       ctaTitle: 'Premium checkout preview',
       ctaDescription: checkoutDescription,
@@ -160,6 +186,7 @@ function buildPremiumPageModel(planSummary) {
 
   if (isTrialing) {
     return {
+      isAdminAccess: false,
       isAdminOverride,
       isPremium,
       hasManagedPremiumPlan: true,
@@ -180,6 +207,7 @@ function buildPremiumPageModel(planSummary) {
 
   if (isPremium) {
     return {
+      isAdminAccess: false,
       isAdminOverride,
       isPremium,
       hasManagedPremiumPlan: true,
@@ -201,6 +229,7 @@ function buildPremiumPageModel(planSummary) {
   }
 
   return {
+    isAdminAccess: false,
     isAdminOverride,
     isPremium,
     hasManagedPremiumPlan: false,
@@ -430,9 +459,9 @@ export default function PremiumPlansScreen() {
                 key={plan.key}
                 plan={plan}
                 busy={busyPlan === plan.key || busyPlan === 'manage'}
-                disabled={Boolean(busyPlan)}
+                disabled={Boolean(busyPlan) || Boolean(pageModel.checkoutDisabled)}
                 actionLabel={pageModel.hasManagedPremiumPlan ? 'Manage plan' : pageModel.checkoutLabel}
-                onStart={pageModel.hasManagedPremiumPlan ? handleManageSubscription : () => handleStartCheckout(plan.key)}
+                onStart={pageModel.checkoutDisabled ? undefined : pageModel.hasManagedPremiumPlan ? handleManageSubscription : () => handleStartCheckout(plan.key)}
               />
             ))}
           </div>
@@ -463,8 +492,8 @@ export default function PremiumPlansScreen() {
           <div className={styles.trialActions}>
             <Button
               variant={pageModel.hasManagedPremiumPlan ? 'secondary' : 'premium'}
-              onClick={pageModel.hasManagedPremiumPlan ? handleManageSubscription : () => handleStartCheckout('monthly')}
-              disabled={Boolean(busyPlan)}
+              onClick={pageModel.checkoutDisabled ? undefined : pageModel.hasManagedPremiumPlan ? handleManageSubscription : () => handleStartCheckout('monthly')}
+              disabled={Boolean(busyPlan) || Boolean(pageModel.checkoutDisabled)}
               fullWidth
             >
               {pageModel.hasManagedPremiumPlan ? (

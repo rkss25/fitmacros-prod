@@ -78,6 +78,14 @@ const paddleApiKeySecret = defineSecret('PADDLE_API_KEY');
 const paddleWebhookSecretSecret = defineSecret('PADDLE_WEBHOOK_SECRET');
 const ADMIN_JOB_RUN_RETENTION_LIMIT = 48;
 const ADMIN_JOB_RUN_DEFAULT_RETENTION_LIMIT = 10;
+const SERVER_ACCESS_TIERS = {
+  ADMIN: 'admin',
+  PREMIUM: 'premium',
+  FREE: 'free',
+};
+const ADMIN_CUSTOM_CLAIM_CACHE_TTL_MS = 5 * 60 * 1000;
+const ADMIN_CUSTOM_CLAIM_CACHE_LIMIT = 1000;
+const adminCustomClaimCache = new Map();
 const ADMIN_JOB_RUN_RETENTION_LIMIT_BY_TYPE = {
   auto_backfill: 48,
   premium_billing_reconciliation: 10,
@@ -2296,6 +2304,101 @@ async function readPremiumEntitlementForAutoLog(uid) {
   return snap.exists ? snap.data() || {} : null;
 }
 
+function rememberAdminCustomClaim(uid, isAdmin, nowMs = Date.now()) {
+  if (!uid) return Boolean(isAdmin);
+
+  if (adminCustomClaimCache.size >= ADMIN_CUSTOM_CLAIM_CACHE_LIMIT) {
+    const oldestKey = adminCustomClaimCache.keys().next().value;
+    if (oldestKey) adminCustomClaimCache.delete(oldestKey);
+  }
+
+  adminCustomClaimCache.set(uid, {
+    isAdmin: Boolean(isAdmin),
+    expiresAtMs: nowMs + ADMIN_CUSTOM_CLAIM_CACHE_TTL_MS,
+  });
+  return Boolean(isAdmin);
+}
+
+async function isAdminUidByCustomClaim(uid, options = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) return false;
+
+  const cache = options.cache || adminCustomClaimCache;
+  const nowMs = Number(options.nowMs) || Date.now();
+  const cached = cache.get(safeUid);
+
+  if (cached && Number(cached.expiresAtMs || 0) > nowMs) {
+    return Boolean(cached.isAdmin);
+  }
+
+  try {
+    const userRecord = await admin.auth().getUser(safeUid);
+    const isAdmin = Boolean(userRecord?.customClaims?.admin);
+    if (cache === adminCustomClaimCache) {
+      return rememberAdminCustomClaim(safeUid, isAdmin, nowMs);
+    }
+    cache.set(safeUid, {
+      isAdmin,
+      expiresAtMs: nowMs + ADMIN_CUSTOM_CLAIM_CACHE_TTL_MS,
+    });
+    return isAdmin;
+  } catch (error) {
+    logger.warn('Unable to resolve Admin custom claim for server access check.', {
+      uid: safeUid,
+      code: error?.code || '',
+      message: error?.message || '',
+    });
+    if (cache === adminCustomClaimCache) {
+      return rememberAdminCustomClaim(safeUid, false, nowMs);
+    }
+    cache.set(safeUid, {
+      isAdmin: false,
+      expiresAtMs: nowMs + ADMIN_CUSTOM_CLAIM_CACHE_TTL_MS,
+    });
+    return false;
+  }
+}
+
+async function resolveServerFeatureAccessForUser(uid, options = {}) {
+  const safeUid = String(uid || '').trim();
+  const nowMs = Number(options.nowMs) || Date.now();
+  if (!safeUid) {
+    return {
+      accessTier: SERVER_ACCESS_TIERS.FREE,
+      hasFullAccess: false,
+      premiumActive: false,
+      adminAccess: false,
+      entitlement: null,
+    };
+  }
+
+  const entitlement = await readPremiumEntitlementForAutoLog(safeUid);
+  const premiumActive = isPremiumEntitlementData(entitlement || {}, { nowMs });
+
+  if (premiumActive) {
+    return {
+      accessTier: SERVER_ACCESS_TIERS.PREMIUM,
+      hasFullAccess: true,
+      premiumActive: true,
+      adminAccess: false,
+      entitlement,
+    };
+  }
+
+  const adminAccess = await isAdminUidByCustomClaim(safeUid, {
+    cache: options.adminClaimCache,
+    nowMs,
+  });
+
+  return {
+    accessTier: adminAccess ? SERVER_ACCESS_TIERS.ADMIN : SERVER_ACCESS_TIERS.FREE,
+    hasFullAccess: adminAccess,
+    premiumActive: false,
+    adminAccess,
+    entitlement,
+  };
+}
+
 async function writeDisabledAutoLogSchedule(uid, templateId, source = 'server_sync') {
   if (!uid || !templateId) return;
   await autoLogScheduleRef(uid, templateId).set({
@@ -2350,12 +2453,12 @@ async function syncAutoLogSchedulesForUser(uid, options = {}) {
   const source = options.source || 'user_sync';
   const templateId = normalizeText(options.templateId || '');
   const immediate = options.immediate !== false;
-  const [profileSnap, entitlementData] = await Promise.all([
+  const [profileSnap, serverAccess] = await Promise.all([
     userDocRef(safeUid).get(),
-    readPremiumEntitlementForAutoLog(safeUid),
+    resolveServerFeatureAccessForUser(safeUid, { nowMs: now.getTime() }),
   ]);
   const profile = profileSnap.exists ? profileSnap.data() || {} : {};
-  const premiumActive = isPremiumEntitlementData(entitlementData || {});
+  const premiumActive = Boolean(serverAccess.hasFullAccess);
   const templateDocs = [];
 
   if (templateId) {
@@ -2688,6 +2791,7 @@ async function runAutoBackfillCore({ mode = 'dry_run', source = 'admin_manual', 
   const usersWithMissingEntries = new Set();
   const checkedUsers = new Set();
   const premiumEligibilityByUid = new Map();
+  const adminClaimCache = new Map();
 
   async function resolveSchedulePremiumEligibility(uid) {
     if (!uid) {
@@ -2698,10 +2802,12 @@ async function runAutoBackfillCore({ mode = 'dry_run', source = 'admin_manual', 
       return premiumEligibilityByUid.get(uid);
     }
 
-    const entitlement = await readPremiumEntitlementForAutoLog(uid);
-    const premiumActive = isPremiumEntitlementData(entitlement || {}, { nowMs: startedAtMs });
-    premiumEligibilityByUid.set(uid, premiumActive);
-    return premiumActive;
+    const access = await resolveServerFeatureAccessForUser(uid, {
+      nowMs: startedAtMs,
+      adminClaimCache,
+    });
+    premiumEligibilityByUid.set(uid, access.hasFullAccess);
+    return access.hasFullAccess;
   }
 
   for (const scheduleDoc of dueScheduleDocs) {
@@ -3270,8 +3376,8 @@ async function reconcileTemplateAccessForUser(uid, options = {}) {
   }
 
   const startedAtMs = Date.now();
-  const entitlement = await readPremiumEntitlementForAutoLog(safeUid);
-  const premiumActive = isPremiumEntitlementData(entitlement || {}, { nowMs: startedAtMs });
+  const serverAccess = await resolveServerFeatureAccessForUser(safeUid, { nowMs: startedAtMs });
+  const premiumActive = Boolean(serverAccess.hasFullAccess);
   const templateSnapshot = await db.collection(`users/${safeUid}/templates`).get();
   const templates = templateSnapshot.docs
     .map((templateDoc) => ({
@@ -3291,6 +3397,8 @@ async function reconcileTemplateAccessForUser(uid, options = {}) {
     uid: safeUid,
     status: 'completed',
     premiumActive,
+    adminAccess: Boolean(serverAccess.adminAccess),
+    accessTier: serverAccess.accessTier,
     templatesChecked: templates.length,
     templatesLocked: 0,
     templatesUnlocked: 0,
@@ -3298,7 +3406,7 @@ async function reconcileTemplateAccessForUser(uid, options = {}) {
     templatesUpdated: 0,
     templatesSkippedNoop: 0,
     freeTemplateLimit: FREE_TEMPLATE_ACCESS_LIMIT,
-    accessMode: premiumActive ? 'premium_unlimited' : 'free_limited',
+    accessMode: serverAccess.accessTier === SERVER_ACCESS_TIERS.ADMIN ? 'admin_unlimited' : premiumActive ? 'premium_unlimited' : 'free_limited',
   };
 
   let rank = 0;

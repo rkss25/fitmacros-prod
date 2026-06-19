@@ -15,9 +15,21 @@ import {
 import { useAuthStore } from './authStore';
 import { useBillingStore } from './billingStore';
 
+export const ACCESS_TIER_VALUES = {
+  ADMIN: 'admin',
+  PREMIUM: 'premium',
+  FREE: 'free',
+};
+
 const ADMIN_SIMULATION_SOURCE = 'admin_plan_simulation';
+const ADMIN_ACCESS_SOURCE = 'admin_role';
+const ADMIN_ACCESS_LABEL = 'Admin access';
 const ADMIN_PREMIUM_SIMULATION_LABEL = 'Admin premium simulation';
 const ADMIN_FREE_SIMULATION_LABEL = 'Admin free simulation';
+
+function selectIsAdmin() {
+  return Boolean(useAuthStore.getState()?.adminClaims?.admin);
+}
 
 function selectAdminPlanSimulationMode() {
   const authState = useAuthStore.getState();
@@ -26,6 +38,12 @@ function selectAdminPlanSimulationMode() {
   }
 
   return normalizeAdminPlanSimulationMode(authState.adminPlanSimulationMode);
+}
+
+function normalizePlanSimulationModeForAdmin(isAdmin, mode) {
+  return isAdmin
+    ? normalizeAdminPlanSimulationMode(mode)
+    : ADMIN_PLAN_SIMULATION_MODES.ACTUAL;
 }
 
 function getSimulationPlan(mode) {
@@ -40,57 +58,76 @@ function getSimulationPlan(mode) {
   return '';
 }
 
-function getAdminSimulationMeta(mode) {
-  if (mode === ADMIN_PLAN_SIMULATION_MODES.PREMIUM) {
-    return {
-      label: ADMIN_PREMIUM_SIMULATION_LABEL,
-      mode,
-      isAdminOverride: true,
-      isAdminPlanSimulation: true,
-    };
-  }
-
-  if (mode === ADMIN_PLAN_SIMULATION_MODES.FREE) {
-    return {
-      label: ADMIN_FREE_SIMULATION_LABEL,
-      mode,
-      isAdminOverride: false,
-      isAdminPlanSimulation: true,
-    };
-  }
-
-  return {
-    label: '',
-    mode: ADMIN_PLAN_SIMULATION_MODES.ACTUAL,
-    isAdminOverride: false,
-    isAdminPlanSimulation: false,
-  };
+function getAccessTierFromPlan(plan) {
+  return plan === PLAN_VALUES.PREMIUM
+    ? ACCESS_TIER_VALUES.PREMIUM
+    : ACCESS_TIER_VALUES.FREE;
 }
 
-function buildEffectiveSubscription(subscription) {
-  const mode = selectAdminPlanSimulationMode();
-  const simulationPlan = getSimulationPlan(mode);
-
-  if (!simulationPlan) {
-    return subscription;
-  }
-
+function buildPreviewSubscription(subscription, plan) {
   return buildClientPreviewSubscription({
     ...subscription,
-    plan: simulationPlan,
-    status: simulationPlan === PLAN_VALUES.PREMIUM ? 'active' : 'free',
+    plan,
+    status: plan === PLAN_VALUES.PREMIUM ? 'active' : 'free',
     entitlements: {},
   });
 }
 
-function decoratePlanSummary(summary) {
-  const mode = selectAdminPlanSimulationMode();
-  const simulationMeta = getAdminSimulationMeta(mode);
+function resolveEffectiveBillingContext(subscription, { isAdmin = selectIsAdmin(), mode = selectAdminPlanSimulationMode() } = {}) {
+  const adminPlanSimulationMode = normalizePlanSimulationModeForAdmin(isAdmin, mode);
+  const simulationPlan = getSimulationPlan(adminPlanSimulationMode);
 
-  if (!simulationMeta.isAdminPlanSimulation) {
+  if (simulationPlan) {
+    return {
+      effectiveSubscription: buildPreviewSubscription(subscription, simulationPlan),
+      source: ADMIN_SIMULATION_SOURCE,
+      accessTier: getAccessTierFromPlan(simulationPlan),
+      billingPlan: subscription?.plan || PLAN_VALUES.FREE,
+      adminPlanSimulationMode,
+      isAdminAccess: false,
+      isAdminOverride: simulationPlan === PLAN_VALUES.PREMIUM,
+      isAdminPlanSimulation: true,
+      label: simulationPlan === PLAN_VALUES.PREMIUM
+        ? ADMIN_PREMIUM_SIMULATION_LABEL
+        : ADMIN_FREE_SIMULATION_LABEL,
+    };
+  }
+
+  if (isAdmin) {
+    return {
+      effectiveSubscription: buildPreviewSubscription(subscription, PLAN_VALUES.PREMIUM),
+      source: ADMIN_ACCESS_SOURCE,
+      accessTier: ACCESS_TIER_VALUES.ADMIN,
+      billingPlan: subscription?.plan || PLAN_VALUES.FREE,
+      adminPlanSimulationMode,
+      isAdminAccess: true,
+      isAdminOverride: false,
+      isAdminPlanSimulation: false,
+      label: ADMIN_ACCESS_LABEL,
+    };
+  }
+
+  return {
+    effectiveSubscription: subscription,
+    source: '',
+    accessTier: getAccessTierFromPlan(subscription?.plan),
+    billingPlan: subscription?.plan || PLAN_VALUES.FREE,
+    adminPlanSimulationMode,
+    isAdminAccess: false,
+    isAdminOverride: false,
+    isAdminPlanSimulation: false,
+    label: '',
+  };
+}
+
+function decoratePlanSummary(summary, context = resolveEffectiveBillingContext()) {
+  if (!context.isAdminAccess && !context.isAdminPlanSimulation) {
     return {
       ...summary,
-      adminPlanSimulationMode: mode,
+      accessTier: context.accessTier,
+      billingPlan: context.billingPlan,
+      adminPlanSimulationMode: context.adminPlanSimulationMode,
+      isAdminAccess: false,
       isAdminOverride: false,
       isAdminPlanSimulation: false,
     };
@@ -98,23 +135,26 @@ function decoratePlanSummary(summary) {
 
   return {
     ...summary,
-    label: simulationMeta.label,
-    source: ADMIN_SIMULATION_SOURCE,
-    accessMode: ADMIN_SIMULATION_SOURCE,
-    adminPlanSimulationMode: mode,
-    isAdminOverride: simulationMeta.isAdminOverride,
-    isAdminPlanSimulation: true,
+    label: context.label || summary.label,
+    source: context.source || summary.source,
+    accessMode: context.source || summary.accessMode,
+    accessTier: context.accessTier,
+    billingPlan: context.billingPlan,
+    adminPlanSimulationMode: context.adminPlanSimulationMode,
+    isAdminAccess: context.isAdminAccess,
+    isAdminOverride: context.isAdminOverride,
+    isAdminPlanSimulation: context.isAdminPlanSimulation,
   };
 }
 
-function decorateFeatureAccess(access) {
-  const mode = selectAdminPlanSimulationMode();
-  const simulationMeta = getAdminSimulationMeta(mode);
-
-  if (!simulationMeta.isAdminPlanSimulation) {
+function decorateFeatureAccess(access, context = resolveEffectiveBillingContext()) {
+  if (!context.isAdminAccess && !context.isAdminPlanSimulation) {
     return {
       ...access,
-      adminPlanSimulationMode: mode,
+      accessTier: context.accessTier,
+      billingPlan: context.billingPlan,
+      adminPlanSimulationMode: context.adminPlanSimulationMode,
+      isAdminAccess: false,
       isAdminOverride: false,
       isAdminPlanSimulation: false,
     };
@@ -122,11 +162,14 @@ function decorateFeatureAccess(access) {
 
   return {
     ...access,
-    source: ADMIN_SIMULATION_SOURCE,
-    accessMode: ADMIN_SIMULATION_SOURCE,
-    adminPlanSimulationMode: mode,
-    isAdminOverride: simulationMeta.isAdminOverride,
-    isAdminPlanSimulation: true,
+    source: context.source || access.source,
+    accessMode: context.source || access.accessMode,
+    accessTier: context.accessTier,
+    billingPlan: context.billingPlan,
+    adminPlanSimulationMode: context.adminPlanSimulationMode,
+    isAdminAccess: context.isAdminAccess,
+    isAdminOverride: context.isAdminOverride,
+    isAdminPlanSimulation: context.isAdminPlanSimulation,
   };
 }
 
@@ -155,27 +198,27 @@ export function selectBillingConnectionState() {
 }
 
 export function selectPlanSummary() {
-  return decoratePlanSummary(getPlanPresentation(buildEffectiveSubscription(useBillingStore.getState().subscription)));
+  const context = resolveEffectiveBillingContext(useBillingStore.getState().subscription);
+  return decoratePlanSummary(getPlanPresentation(context.effectiveSubscription), context);
 }
 
 export function selectFeatureAccess(featureKey) {
-  return decorateFeatureAccess(
-    getFeatureAccessState(buildEffectiveSubscription(useBillingStore.getState().subscription), featureKey)
-  );
+  const context = resolveEffectiveBillingContext(useBillingStore.getState().subscription);
+  return decorateFeatureAccess(getFeatureAccessState(context.effectiveSubscription, featureKey), context);
 }
 
 export function selectFeatureAllowed(featureKey) {
-  return hasFeatureAccess(buildEffectiveSubscription(useBillingStore.getState().subscription), featureKey);
+  const context = resolveEffectiveBillingContext(useBillingStore.getState().subscription);
+  return hasFeatureAccess(context.effectiveSubscription, featureKey);
 }
 
 export function selectPremiumGateState(featureKey) {
   const state = useBillingStore.getState();
-  const access = decorateFeatureAccess(
-    getFeatureAccessState(buildEffectiveSubscription(state.subscription), featureKey)
-  );
-  const simulationActive = selectAdminPlanSimulationMode() !== ADMIN_PLAN_SIMULATION_MODES.ACTUAL;
-  const ready = simulationActive ? true : Boolean(state.billingReady);
-  const loading = simulationActive ? false : Boolean(state.billingLoading);
+  const context = resolveEffectiveBillingContext(state.subscription);
+  const access = decorateFeatureAccess(getFeatureAccessState(context.effectiveSubscription, featureKey), context);
+  const roleOrSimulationActive = context.isAdminAccess || context.isAdminPlanSimulation;
+  const ready = roleOrSimulationActive ? true : Boolean(state.billingReady);
+  const loading = roleOrSimulationActive ? false : Boolean(state.billingLoading);
 
   return {
     ...access,
@@ -183,20 +226,18 @@ export function selectPremiumGateState(featureKey) {
     loading,
     pending: !ready || loading,
     locked: ready && !access.allowed,
-    error: simulationActive ? '' : state.billingError || '',
+    error: roleOrSimulationActive ? '' : state.billingError || '',
   };
 }
 
 export function selectUsageLimit(featureKey) {
-  return getUsageLimit(buildEffectiveSubscription(useBillingStore.getState().subscription), featureKey);
+  const context = resolveEffectiveBillingContext(useBillingStore.getState().subscription);
+  return getUsageLimit(context.effectiveSubscription, featureKey);
 }
 
 export function selectUsageState(featureKey, currentUsage = 0) {
-  return getUsageAllowance(
-    buildEffectiveSubscription(useBillingStore.getState().subscription),
-    featureKey,
-    currentUsage
-  );
+  const context = resolveEffectiveBillingContext(useBillingStore.getState().subscription);
+  return getUsageAllowance(context.effectiveSubscription, featureKey, currentUsage);
 }
 
 export function useBillingSubscription() {
@@ -223,70 +264,48 @@ export function useBillingConnectionState() {
   return useBillingStore((state) => state.billingConnectionState || 'idle');
 }
 
-export function usePlanSummary() {
-  const subscription = useBillingSubscription();
+function useAdminBillingContext(subscription) {
+  const isAdmin = useAuthStore((state) => Boolean(state.adminClaims?.admin));
   const adminPlanSimulationMode = useAuthStore((state) =>
     state.adminClaims?.admin
       ? normalizeAdminPlanSimulationMode(state.adminPlanSimulationMode)
       : ADMIN_PLAN_SIMULATION_MODES.ACTUAL
   );
 
-  return useMemo(() => {
-    const effectiveSubscription = getSimulationPlan(adminPlanSimulationMode)
-      ? buildClientPreviewSubscription({
-          ...subscription,
-          plan: getSimulationPlan(adminPlanSimulationMode),
-          status: getSimulationPlan(adminPlanSimulationMode) === PLAN_VALUES.PREMIUM ? 'active' : 'free',
-          entitlements: {},
-        })
-      : subscription;
+  return useMemo(
+    () => resolveEffectiveBillingContext(subscription, { isAdmin, mode: adminPlanSimulationMode }),
+    [adminPlanSimulationMode, isAdmin, subscription]
+  );
+}
 
-    return decoratePlanSummary(getPlanPresentation(effectiveSubscription));
-  }, [adminPlanSimulationMode, subscription]);
+export function usePlanSummary() {
+  const subscription = useBillingSubscription();
+  const context = useAdminBillingContext(subscription);
+
+  return useMemo(
+    () => decoratePlanSummary(getPlanPresentation(context.effectiveSubscription), context),
+    [context]
+  );
 }
 
 export function useFeatureAccess(featureKey) {
   const subscription = useBillingSubscription();
-  const adminPlanSimulationMode = useAuthStore((state) =>
-    state.adminClaims?.admin
-      ? normalizeAdminPlanSimulationMode(state.adminPlanSimulationMode)
-      : ADMIN_PLAN_SIMULATION_MODES.ACTUAL
+  const context = useAdminBillingContext(subscription);
+
+  return useMemo(
+    () => decorateFeatureAccess(getFeatureAccessState(context.effectiveSubscription, featureKey), context),
+    [context, featureKey]
   );
-
-  return useMemo(() => {
-    const effectiveSubscription = getSimulationPlan(adminPlanSimulationMode)
-      ? buildClientPreviewSubscription({
-          ...subscription,
-          plan: getSimulationPlan(adminPlanSimulationMode),
-          status: getSimulationPlan(adminPlanSimulationMode) === PLAN_VALUES.PREMIUM ? 'active' : 'free',
-          entitlements: {},
-        })
-      : subscription;
-
-    return decorateFeatureAccess(getFeatureAccessState(effectiveSubscription, featureKey));
-  }, [adminPlanSimulationMode, subscription, featureKey]);
 }
 
 export function useFeatureAllowed(featureKey) {
   const subscription = useBillingSubscription();
-  const adminPlanSimulationMode = useAuthStore((state) =>
-    state.adminClaims?.admin
-      ? normalizeAdminPlanSimulationMode(state.adminPlanSimulationMode)
-      : ADMIN_PLAN_SIMULATION_MODES.ACTUAL
+  const context = useAdminBillingContext(subscription);
+
+  return useMemo(
+    () => hasFeatureAccess(context.effectiveSubscription, featureKey),
+    [context, featureKey]
   );
-
-  return useMemo(() => {
-    const effectiveSubscription = getSimulationPlan(adminPlanSimulationMode)
-      ? buildClientPreviewSubscription({
-          ...subscription,
-          plan: getSimulationPlan(adminPlanSimulationMode),
-          status: getSimulationPlan(adminPlanSimulationMode) === PLAN_VALUES.PREMIUM ? 'active' : 'free',
-          entitlements: {},
-        })
-      : subscription;
-
-    return hasFeatureAccess(effectiveSubscription, featureKey);
-  }, [adminPlanSimulationMode, subscription, featureKey]);
 }
 
 export function usePremiumGateState(featureKey) {
@@ -294,24 +313,13 @@ export function usePremiumGateState(featureKey) {
   const ready = useBillingReady();
   const loading = useBillingLoading();
   const error = useBillingError();
-  const adminPlanSimulationMode = useAuthStore((state) =>
-    state.adminClaims?.admin
-      ? normalizeAdminPlanSimulationMode(state.adminPlanSimulationMode)
-      : ADMIN_PLAN_SIMULATION_MODES.ACTUAL
-  );
+  const context = useAdminBillingContext(subscription);
 
   return useMemo(() => {
-    const effectiveSubscription = getSimulationPlan(adminPlanSimulationMode)
-      ? buildClientPreviewSubscription({
-          ...subscription,
-          plan: getSimulationPlan(adminPlanSimulationMode),
-          status: getSimulationPlan(adminPlanSimulationMode) === PLAN_VALUES.PREMIUM ? 'active' : 'free',
-          entitlements: {},
-        })
-      : subscription;
-    const access = decorateFeatureAccess(getFeatureAccessState(effectiveSubscription, featureKey));
-    const effectiveReady = getSimulationPlan(adminPlanSimulationMode) ? true : ready;
-    const effectiveLoading = getSimulationPlan(adminPlanSimulationMode) ? false : loading;
+    const access = decorateFeatureAccess(getFeatureAccessState(context.effectiveSubscription, featureKey), context);
+    const roleOrSimulationActive = context.isAdminAccess || context.isAdminPlanSimulation;
+    const effectiveReady = roleOrSimulationActive ? true : ready;
+    const effectiveLoading = roleOrSimulationActive ? false : loading;
 
     return {
       ...access,
@@ -319,53 +327,29 @@ export function usePremiumGateState(featureKey) {
       loading: effectiveLoading,
       pending: !effectiveReady || effectiveLoading,
       locked: effectiveReady && !access.allowed,
-      error: getSimulationPlan(adminPlanSimulationMode) ? '' : error,
+      error: roleOrSimulationActive ? '' : error,
     };
-  }, [adminPlanSimulationMode, error, featureKey, loading, ready, subscription]);
+  }, [context, error, featureKey, loading, ready]);
 }
 
 export function useUsageLimit(featureKey) {
   const subscription = useBillingSubscription();
-  const adminPlanSimulationMode = useAuthStore((state) =>
-    state.adminClaims?.admin
-      ? normalizeAdminPlanSimulationMode(state.adminPlanSimulationMode)
-      : ADMIN_PLAN_SIMULATION_MODES.ACTUAL
+  const context = useAdminBillingContext(subscription);
+
+  return useMemo(
+    () => getUsageLimit(context.effectiveSubscription, featureKey),
+    [context, featureKey]
   );
-
-  return useMemo(() => {
-    const effectiveSubscription = getSimulationPlan(adminPlanSimulationMode)
-      ? buildClientPreviewSubscription({
-          ...subscription,
-          plan: getSimulationPlan(adminPlanSimulationMode),
-          status: getSimulationPlan(adminPlanSimulationMode) === PLAN_VALUES.PREMIUM ? 'active' : 'free',
-          entitlements: {},
-        })
-      : subscription;
-
-    return getUsageLimit(effectiveSubscription, featureKey);
-  }, [adminPlanSimulationMode, subscription, featureKey]);
 }
 
 export function useUsageState(featureKey, currentUsage = 0) {
   const subscription = useBillingSubscription();
-  const adminPlanSimulationMode = useAuthStore((state) =>
-    state.adminClaims?.admin
-      ? normalizeAdminPlanSimulationMode(state.adminPlanSimulationMode)
-      : ADMIN_PLAN_SIMULATION_MODES.ACTUAL
+  const context = useAdminBillingContext(subscription);
+
+  return useMemo(
+    () => getUsageAllowance(context.effectiveSubscription, featureKey, currentUsage),
+    [context, featureKey, currentUsage]
   );
-
-  return useMemo(() => {
-    const effectiveSubscription = getSimulationPlan(adminPlanSimulationMode)
-      ? buildClientPreviewSubscription({
-          ...subscription,
-          plan: getSimulationPlan(adminPlanSimulationMode),
-          status: getSimulationPlan(adminPlanSimulationMode) === PLAN_VALUES.PREMIUM ? 'active' : 'free',
-          entitlements: {},
-        })
-      : subscription;
-
-    return getUsageAllowance(effectiveSubscription, featureKey, currentUsage);
-  }, [adminPlanSimulationMode, subscription, featureKey, currentUsage]);
 }
 
 export function useStartBillingListenerAction() {
@@ -391,8 +375,6 @@ export function useTrackPremiumGateViewAction() {
 export function useTrackPremiumUpgradeClickAction() {
   return useBillingStore((state) => state.trackPremiumUpgradeClick);
 }
-
-// FILE: /src/stores/billingStore.selectors.j
 
 export function usePlanKey() {
   return useBillingStore((state) => state.plan);

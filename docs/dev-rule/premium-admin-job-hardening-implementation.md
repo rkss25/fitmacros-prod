@@ -95,3 +95,18 @@ Date: 19-Jun-2026
 
 - Deploy the new `scheduledServerRetentionCleanup` scheduled Function with the other Functions changes.
 - If a Firestore TTL policy is added later for the shared `expiresAt` field, the scheduled cleanup can remain as a safe fallback or be simplified after verifying TTL behavior in production.
+
+## Follow-up: Admin / Premium / Free access-tier hardening
+
+Admin is now treated as a first-class access tier instead of being forced into a fake Premium billing plan.
+
+- `Admin` means a server-issued custom claim grants full internal access for verification and operations.
+- `Premium` means a real backend-owned Paddle entitlement is active.
+- `Free` means no Admin role and no active Premium entitlement.
+- The Admin plan simulator remains frontend-only and only affects the current Admin UI session.
+- Admin `Actual` mode now resolves to `Admin` access, even when the real billing plan is Free.
+- Admin `Free` and `Premium` simulator modes still override only the frontend UI for QA.
+- Backend auto-log and template-access reconciliation now honor the verified Admin custom claim when deciding server-owned feature eligibility.
+- Paddle checkout, trial eligibility, one-trial enforcement, and billing reconciliation remain billing-owned and are not affected by the simulator.
+
+The Go Premium screen now distinguishes role-based Admin access from paid Premium access. Admins can still see pricing for QA/reference, but Actual Admin mode no longer presents Admin access as a Paddle subscription.
