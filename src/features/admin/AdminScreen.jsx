@@ -1502,13 +1502,14 @@ export default function AdminScreen() {
         bodyClassName={styles.jobBody}
       >
         <div className={styles.serverJobSelectorRow}>
-          <SharedFieldBlock label="Jobs" htmlFor="admin-server-job-select" className={styles.serverJobSelectorBlock}>
+          <SharedFieldBlock htmlFor="admin-server-job-select" className={styles.serverJobSelectorBlock}>
             <SelectEntryControl
               id="admin-server-job-select"
               value={selectedServerJobOption.key}
               onChange={handleServerJobChange}
               disabled={jobsRefreshing || Boolean(jobActionRunning)}
               controlClassName={styles.serverJobSelectControl}
+              aria-label="Server job"
             >
               {SERVER_JOB_OPTIONS.map((item) => (
                 <option key={item.key} value={item.key}>{item.label}</option>

@@ -125,3 +125,10 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 - Server Jobs now returns to a single `Description` shared summary field.
 - Auto-log Backfill copy reads: `Creates due server-owned recurring meal logs for eligible Premium users. The schedule runs every 30 minutes.`
 - The separate Schedule summary card was removed because the single field is clearer and more compact for this Admin section.
+
+
+## Follow-up: Server Jobs selector compact polish
+
+- Removed the visible `Jobs` label from the Server Jobs selector.
+- Expanded the shared select control to the full available card width.
+- Preserved accessibility by keeping an `aria-label` on the select control.

@@ -295,10 +295,10 @@ describe('AdminScreen', () => {
     render(React.createElement(AdminScreen));
 
     await waitFor(() => {
-      expect(screen.getByLabelText('Jobs')).toBeInTheDocument();
+      expect(screen.getByLabelText('Server job')).toBeInTheDocument();
     });
 
-    const jobSelect = screen.getByLabelText('Jobs');
+    const jobSelect = screen.getByLabelText('Server job');
     const overviewCalls = adminGetServerJobsOverview.mock.calls.length;
     const jobRunCalls = adminGetJobRuns.mock.calls.length;
 

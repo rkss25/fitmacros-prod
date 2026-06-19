@@ -160,7 +160,7 @@
 }
 
 .serverJobSelectorBlock {
-  width: min(100%, 340px);
+  width: 100%;
 }
 
 .serverJobSelectControl,
