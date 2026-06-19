@@ -44,7 +44,20 @@ export default function SearchFilterQuickAddHeader({
           onClear={handleSearchClear}
           placeholder={searchPlaceholder}
           ariaLabel={searchPlaceholder}
-        />      </div>
+        />
+        <Button
+          variant="primary"
+          onClick={onQuickAdd}
+          disabled={quickAddDisabled}
+          compact
+          className={styles.quickAddButton}
+        >
+          <span className={styles.quickAddIcon}>
+            <QuickAddIcon size={14} strokeWidth={2.15} />
+          </span>
+          <span>{quickAddLabel}</span>
+        </Button>
+      </div>
 
       <div className={styles.filterActionRow}>
         <div className={styles.inlineFilterRow}>

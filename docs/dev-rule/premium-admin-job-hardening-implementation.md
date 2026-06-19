@@ -132,3 +132,9 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 - Removed the visible `Jobs` label from the Server Jobs selector.
 - Expanded the shared select control to the full available card width.
 - Preserved accessibility by keeping an `aria-label` on the select control.
+
+
+## Follow-up: Restore shared Add button in compact search header
+
+- Restored the shared `Add` button inside `SearchFilterQuickAddHeader` beside the search field.
+- Added a component regression test so Quick Log and Meals/Templates cannot silently lose the shared Add button again.
