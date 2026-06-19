@@ -50,6 +50,28 @@ function sendWithBeacon(url, payload) {
   return navigator.sendBeacon(url, blob);
 }
 
+function getCurrentOrigin() {
+  if (typeof window === 'undefined') {
+    return '';
+  }
+
+  return String(window.location?.origin || '').trim();
+}
+
+function isCrossOriginTransportUrl(url) {
+  const currentOrigin = getCurrentOrigin();
+
+  if (!url || !currentOrigin) {
+    return false;
+  }
+
+  try {
+    return new URL(url, currentOrigin).origin !== currentOrigin;
+  } catch {
+    return false;
+  }
+}
+
 function sendWithFetch(url, payload) {
   void fetch(url, {
     method: 'POST',
@@ -58,6 +80,7 @@ function sendWithFetch(url, payload) {
     },
     body: JSON.stringify(payload),
     keepalive: true,
+    credentials: 'omit',
   }).catch(() => {
     // Never block the app because telemetry delivery failed.
   });
@@ -70,7 +93,9 @@ function sendToRemoteSink(record) {
     return false;
   }
 
-  if (canUseBeaconTransport()) {
+  const crossOriginTransport = isCrossOriginTransportUrl(transportUrl);
+
+  if (!crossOriginTransport && canUseBeaconTransport()) {
     try {
       return sendWithBeacon(transportUrl, record);
     } catch {

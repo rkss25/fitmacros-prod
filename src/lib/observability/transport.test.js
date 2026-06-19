@@ -12,6 +12,7 @@ beforeEach(() => {
     writable: true,
     value: {
       location: {
+        origin: 'https://staging.fitmacros.app',
         pathname: '/test',
       },
     },
@@ -66,6 +67,39 @@ describe('observability transport', () => {
     expect(record.payload.name).toBe('test_event');
     expect(record.context.area).toBe('test');
     expect(transport.getObservabilityRecords('analytics')).toHaveLength(1);
+  });
+
+
+  it('uses credentialless fetch for cross-origin remote ingest', async () => {
+    vi.doMock('../config/runtimeConfig', () => ({
+      runtimeConfig: {
+        app: {
+          env: 'staging',
+          version: 'test',
+        },
+        observability: {
+          ingestUrl: 'https://us-central1-fitmacros-219b1.cloudfunctions.net/ingestObservabilityRecord',
+        },
+      },
+    }));
+
+    const transport = await import('./transport');
+
+    transport.publishObservabilityRecord(
+      'error',
+      { message: 'test remote delivery' },
+      { area: 'test' }
+    );
+
+    expect(globalThis.navigator.sendBeacon).not.toHaveBeenCalled();
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      'https://us-central1-fitmacros-219b1.cloudfunctions.net/ingestObservabilityRecord',
+      expect.objectContaining({
+        credentials: 'omit',
+        keepalive: true,
+        method: 'POST',
+      })
+    );
   });
 });
 

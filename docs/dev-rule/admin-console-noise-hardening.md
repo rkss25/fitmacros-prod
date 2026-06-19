@@ -31,3 +31,10 @@ firebase deploy --only functions:adminGetOverview,functions:adminGetOverviewSumm
 ```
 
 No Firestore rules or indexes are required.
+
+## Observability ingest CORS rule
+
+Client observability transport must not create repeated browser console noise if remote delivery fails. Cross-origin observability ingest should use credentialless fetch from the client, and the backend ingest endpoint should return explicit credentials-compatible CORS headers for allowed origins because some browser telemetry transports may preflight with credentials mode `include`.
+
+The ingest endpoint must only echo allowed origins, not arbitrary origins.
+

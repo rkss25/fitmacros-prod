@@ -5650,3 +5650,14 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - More overlay navigation visibility only.
 - No Premium page checkout logic, billing entitlement logic, Paddle webhook logic, Firestore rules, Admin UI, Plan Simulator logic, or feature gating behavior was modified.
+
+## 2026-06-19 — Observability ingest CORS console cleanup
+
+- Updated client observability transport to avoid `sendBeacon` for cross-origin ingest URLs and use credentialless fetch instead.
+- Updated the observability ingest function CORS response to include `Access-Control-Allow-Credentials: true` for allowed origins.
+- Restricted observability CORS origin echoing to allowed origins so the endpoint does not reflect arbitrary origins.
+- Documented the observability ingest console-noise rule.
+
+### Scope
+- Observability transport and ingest CORS only.
+- No billing entitlement logic, Paddle checkout logic, Admin data APIs, Firestore rules, Plan Simulator logic, or user-facing UI behavior was modified.

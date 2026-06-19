@@ -788,9 +788,10 @@ function applyCors(req, res, allowedOrigins = readPaddleConfig().allowedOrigins)
 function applyObservabilityCors(req, res) {
   const requestOrigin = normalizeOrigin(req.headers.origin || '');
 
-  if (requestOrigin) {
+  if (requestOrigin && isObservabilityOriginAllowed(requestOrigin)) {
     res.set('Access-Control-Allow-Origin', requestOrigin);
     res.set('Vary', 'Origin');
+    res.set('Access-Control-Allow-Credentials', 'true');
   }
 
   res.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
