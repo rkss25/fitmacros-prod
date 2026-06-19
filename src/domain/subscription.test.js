@@ -4,6 +4,7 @@ import {
   buildClientPreviewSubscription,
   getPlanPresentation,
   getFeatureAccessState,
+  isBackendPremiumEntitlementCurrentlyActive,
   normalizeSubscription,
 } from './subscription';
 import { featureKeys } from './features';
@@ -31,6 +32,7 @@ describe('subscription domain', () => {
     const result = buildBackendSubscription({
       active: true,
       provider: 'paddle',
+      currentPeriodEnd: '2999-01-01T00:00:00.000Z',
       updatedAt: '2026-03-11T00:00:00.000Z',
     });
 
@@ -45,6 +47,7 @@ describe('subscription domain', () => {
     const result = buildBackendSubscription({
       plan: 'premium',
       provider: 'paddle',
+      currentPeriodEnd: '2999-01-01T00:00:00.000Z',
       entitlements: {
         advancedInsights: true,
         unlimitedHistory: true,
@@ -94,10 +97,75 @@ describe('subscription domain', () => {
     expect(result.accessMode).toBe('client_preview');
   });
 
+  it('keeps verified premium active until the exact current period end', () => {
+    const result = buildBackendSubscription({
+      active: true,
+      plan: 'premium',
+      status: 'active',
+      provider: 'paddle',
+      currentPeriodEnd: '2999-01-01T00:00:00.000Z',
+    });
+
+    expect(result.plan).toBe('premium');
+    expect(getFeatureAccessState(result, featureKeys.simulator).allowed).toBe(true);
+  });
+
+  it('downgrades stale backend premium entitlements after the current period ends', () => {
+    const result = buildBackendSubscription({
+      active: true,
+      plan: 'premium',
+      status: 'active',
+      provider: 'paddle',
+      currentPeriodEnd: '2020-01-01T00:00:00.000Z',
+    });
+
+    expect(result.plan).toBe('free');
+    expect(getFeatureAccessState(result, featureKeys.simulator).allowed).toBe(false);
+  });
+
+  it('applies past-due grace before locking premium access', () => {
+    const nowMs = Date.parse('2026-01-10T00:00:00.000Z');
+
+    expect(isBackendPremiumEntitlementCurrentlyActive({
+      active: true,
+      plan: 'premium',
+      status: 'past_due',
+      provider: 'paddle',
+      currentPeriodEnd: '2026-01-01T00:00:00.000Z',
+      pastDueGraceDays: 14,
+    }, { nowMs })).toBe(true);
+
+    expect(isBackendPremiumEntitlementCurrentlyActive({
+      active: true,
+      plan: 'premium',
+      status: 'past_due',
+      provider: 'paddle',
+      currentPeriodEnd: '2025-12-20T00:00:00.000Z',
+      pastDueGraceDays: 14,
+    }, { nowMs })).toBe(false);
+  });
+
+  it('handles Firestore-style timestamps when checking entitlement expiry', () => {
+    const nowMs = Date.parse('2026-01-10T00:00:00.000Z');
+
+    expect(isBackendPremiumEntitlementCurrentlyActive({
+      active: true,
+      plan: 'premium',
+      status: 'active',
+      provider: 'paddle',
+      currentPeriodEnd: { seconds: Date.parse('2026-01-11T00:00:00.000Z') / 1000 },
+    }, { nowMs })).toBe(true);
+  });
+
   it('returns a premium plan presentation for verified premium subscriptions', () => {
     const syncedAt = '2026-06-04T10:00:00.000Z';
     const presentation = getPlanPresentation(
-      buildBackendSubscription({ active: true, provider: 'paddle', updatedAt: syncedAt })
+      buildBackendSubscription({
+        active: true,
+        provider: 'paddle',
+        currentPeriodEnd: '2999-01-01T00:00:00.000Z',
+        updatedAt: syncedAt,
+      })
     );
 
     expect(presentation.isPremium).toBe(true);

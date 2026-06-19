@@ -45,6 +45,7 @@ const {
   getPaddleTrialEndsAt,
   buildPaddleSubscriptionSyncPayload,
   isPaddleSubscriptionActive,
+  isPaddleEntitlementCurrentlyActive,
   normalizePastDueGraceDays,
   selectBestPaddleSubscription,
   verifyPaddleWebhookSignature,
@@ -74,6 +75,8 @@ const paddleApiKeySecret = defineSecret('PADDLE_API_KEY');
 const paddleWebhookSecretSecret = defineSecret('PADDLE_WEBHOOK_SECRET');
 const ADMIN_JOB_RUN_RETENTION_LIMIT = 48;
 const ADMIN_JOB_RUN_RETENTION_PRUNE_SCAN_LIMIT = 96;
+const PREMIUM_ENTITLEMENT_EXPIRY_SWEEP_SCHEDULE = 'every 1 hours';
+const PREMIUM_ENTITLEMENT_EXPIRY_SWEEP_LIMIT = 500;
 
 
 function readSecretValue(secretDefinition, fallbackEnvName) {
@@ -801,15 +804,8 @@ function isSnapshotFresh(snapshot, nowMs = Date.now()) {
   return updatedAtMs > 0 && nowMs - updatedAtMs < ADMIN_METRICS_CACHE_TTL_MS;
 }
 
-function isPremiumEntitlementData(data = {}) {
-  const status = String(data.status || '').trim().toLowerCase();
-  const plan = String(data.plan || '').trim().toLowerCase();
-  const provider = String(data.provider || data.billingProvider || '').trim().toLowerCase();
-  const hasPremiumPlan = plan === 'premium' || Boolean(data.active);
-  const hasActiveStatus = ['active', 'trialing', 'past_due'].includes(status) || Boolean(data.active);
-  const hasExpectedProvider = !provider || provider === 'paddle';
-
-  return hasPremiumPlan && hasActiveStatus && hasExpectedProvider;
+function isPremiumEntitlementData(data = {}, options = {}) {
+  return isPaddleEntitlementCurrentlyActive(data, options);
 }
 
 async function listPremiumUserIdsForMetrics() {
@@ -1996,6 +1992,22 @@ async function runAutoBackfillCore({ mode = 'dry_run', source = 'admin_manual', 
   };
   const usersWithMissingEntries = new Set();
   const checkedUsers = new Set();
+  const premiumEligibilityByUid = new Map();
+
+  async function resolveSchedulePremiumEligibility(uid) {
+    if (!uid) {
+      return false;
+    }
+
+    if (premiumEligibilityByUid.has(uid)) {
+      return premiumEligibilityByUid.get(uid);
+    }
+
+    const entitlement = await readPremiumEntitlementForAutoLog(uid);
+    const premiumActive = isPremiumEntitlementData(entitlement || {}, { nowMs: startedAtMs });
+    premiumEligibilityByUid.set(uid, premiumActive);
+    return premiumActive;
+  }
 
   for (const scheduleDoc of dueScheduleDocs) {
     const schedule = scheduleDoc.data() || {};
@@ -2012,6 +2024,16 @@ async function runAutoBackfillCore({ mode = 'dry_run', source = 'admin_manual', 
       summary.skippedUsers += 1;
       if (execute && uid && templateId) {
         await writeDisabledAutoLogSchedule(uid, templateId, source);
+      }
+      continue;
+    }
+
+    const premiumActive = await resolveSchedulePremiumEligibility(uid);
+
+    if (!premiumActive) {
+      summary.skippedExpiredPremium = Number(summary.skippedExpiredPremium || 0) + 1;
+      if (execute && uid && templateId) {
+        await writeDisabledAutoLogSchedule(uid, templateId, `${source}_premium_expired`);
       }
       continue;
     }
@@ -2128,6 +2150,111 @@ async function runAutoBackfillJob({ mode = 'dry_run', source = 'admin_manual', a
       await releaseAutoBackfillLock('completed');
     }
   }
+}
+
+async function queryExpiredPremiumEntitlements(fieldName, limit, nowTimestamp) {
+  const snapshot = await db.collectionGroup('entitlements')
+    .where('active', '==', true)
+    .where(fieldName, '<=', nowTimestamp)
+    .limit(limit)
+    .get();
+
+  return snapshot.docs;
+}
+
+function getExpiredPremiumStatus(status = '') {
+  const normalizedStatus = String(status || '').trim().toLowerCase();
+
+  if (normalizedStatus === 'trialing') {
+    return 'trial_expired';
+  }
+
+  if (normalizedStatus === 'past_due') {
+    return 'past_due_expired';
+  }
+
+  return 'expired';
+}
+
+async function expireStalePremiumEntitlementsCore({ limit = PREMIUM_ENTITLEMENT_EXPIRY_SWEEP_LIMIT, source = 'scheduled_premium_expiry_sweep' } = {}) {
+  const safeLimit = Math.min(Math.max(Number(limit || PREMIUM_ENTITLEMENT_EXPIRY_SWEEP_LIMIT), 1), 1000);
+  const nowTimestamp = admin.firestore.Timestamp.now();
+  const nowMs = Date.now();
+  const candidateDocsByPath = new Map();
+  const [periodEndDocs, trialEndDocs] = await Promise.all([
+    queryExpiredPremiumEntitlements('currentPeriodEnd', safeLimit, nowTimestamp),
+    queryExpiredPremiumEntitlements('trialEndsAt', safeLimit, nowTimestamp),
+  ]);
+
+  [...periodEndDocs, ...trialEndDocs].forEach((entitlementDoc) => {
+    candidateDocsByPath.set(entitlementDoc.ref.path, entitlementDoc);
+  });
+
+  const summary = {
+    source,
+    candidatesChecked: candidateDocsByPath.size,
+    entitlementsExpired: 0,
+    skippedActive: 0,
+    skippedInvalid: 0,
+    generatedAt: new Date(nowMs).toISOString(),
+  };
+
+  for (const entitlementDoc of candidateDocsByPath.values()) {
+    if (entitlementDoc.id !== 'premium') {
+      summary.skippedInvalid += 1;
+      continue;
+    }
+
+    const uid = getUidFromNestedUserPath(entitlementDoc.ref);
+
+    if (!uid) {
+      summary.skippedInvalid += 1;
+      continue;
+    }
+
+    const data = entitlementDoc.data() || {};
+
+    if (isPremiumEntitlementData(data, { nowMs })) {
+      summary.skippedActive += 1;
+      continue;
+    }
+
+    const nextStatus = getExpiredPremiumStatus(data.status);
+    const expiredAt = admin.firestore.FieldValue.serverTimestamp();
+
+    await writePremiumEntitlement(uid, {
+      active: false,
+      plan: 'free',
+      status: nextStatus,
+      entitlements: FREE_ENTITLEMENTS,
+      provider: 'paddle',
+      billingProvider: 'paddle',
+      expiredAt,
+      expirySource: source,
+    });
+
+    await writeSubscriptionState(uid, {
+      plan: 'free',
+      status: nextStatus,
+      provider: 'paddle',
+      billingProvider: 'paddle',
+      billingSyncStatus: 'entitlement_expired_local_sweep',
+      entitlementExpiredAt: expiredAt,
+      paddleCustomerId: String(data.paddleCustomerId || '').trim(),
+      paddleSubscriptionId: String(data.paddleSubscriptionId || '').trim(),
+      paddlePriceId: String(data.paddlePriceId || '').trim(),
+      billingInterval: String(data.billingInterval || '').trim() || null,
+      cancelAtPeriodEnd: data.cancelAtPeriodEnd ?? null,
+      pastDueGraceDays: data.pastDueGraceDays ?? null,
+      currentPeriodEnd: data.currentPeriodEnd || null,
+      trialEndsAt: data.trialEndsAt || null,
+      startedAt: data.startedAt || null,
+    });
+
+    summary.entitlementsExpired += 1;
+  }
+
+  return summary;
 }
 
 async function buildAutoBackfillOverview() {
@@ -3362,6 +3489,23 @@ exports.syncMyAutoLogNow = onRequest(
   }
 );
 
+exports.scheduledPremiumEntitlementExpirySweep = onSchedule(
+  {
+    region: REGION,
+    schedule: PREMIUM_ENTITLEMENT_EXPIRY_SWEEP_SCHEDULE,
+    timeZone: 'UTC',
+    memory: '256MiB',
+    timeoutSeconds: 300,
+  },
+  async () => {
+    const result = await expireStalePremiumEntitlementsCore({
+      source: 'scheduled_premium_expiry_sweep',
+    });
+
+    logger.info('premium_entitlement_expiry_sweep_completed', result);
+  }
+);
+
 exports.scheduledAutoLogBackfill = onSchedule(
   {
     region: REGION,
@@ -4161,7 +4305,11 @@ exports.requestAccountDeletion = onRequest(
     try {
       const statusSnapshot = await subscriptionStateDocRef(uid).get();
       const subscriptionStatus = String(statusSnapshot.get('status') || '').trim();
-      if (isPaddleSubscriptionActive(subscriptionStatus)) {
+      if (isPaddleSubscriptionActive(subscriptionStatus, {
+        currentPeriodEnd: statusSnapshot.get('currentPeriodEnd'),
+        trialEndsAt: statusSnapshot.get('trialEndsAt'),
+        pastDueGraceDays: statusSnapshot.get('pastDueGraceDays'),
+      })) {
         logger.warn('account_deletion_request_blocked_active_subscription', buildAccountDeletionOpsContext({
           req,
           authToken,

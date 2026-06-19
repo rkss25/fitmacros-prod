@@ -6,6 +6,7 @@ const {
   buildPaddleCustomerPayload,
   buildPaddlePortalSessionPayload,
   buildPaddleSubscriptionSyncPayload,
+  isPaddleEntitlementCurrentlyActive,
   isPaddleSubscriptionActive,
   normalizeBillingInterval,
   resolvePaddleBaseUrl,
@@ -58,11 +59,11 @@ test('builds Paddle subscription sync payloads using backend entitlement source'
       customer_id: 'ctm_123',
       status: 'trialing',
       billing_cycle: { interval: 'month', frequency: 1 },
-      scheduled_change: { action: 'cancel', effective_at: '2026-01-20T00:00:00Z' },
+      scheduled_change: { action: 'cancel', effective_at: '2999-01-20T00:00:00Z' },
       items: [
         {
           price: { id: 'pri_monthly' },
-          trial_dates: { ends_at: '2026-01-10T00:00:00Z' },
+          trial_dates: { ends_at: '2999-01-10T00:00:00Z' },
         },
       ],
     },
@@ -81,6 +82,70 @@ test('builds Paddle subscription sync payloads using backend entitlement source'
 });
 
 
+
+test('expires active and trialing Paddle subscriptions when their access window has passed', () => {
+  const nowMs = Date.parse('2026-01-20T00:00:00Z');
+
+  assert.equal(
+    isPaddleSubscriptionActive('active', {
+      currentPeriodEnd: '2026-01-21T00:00:00Z',
+      nowMs,
+    }),
+    true
+  );
+
+  assert.equal(
+    isPaddleSubscriptionActive('active', {
+      currentPeriodEnd: '2026-01-19T00:00:00Z',
+      nowMs,
+    }),
+    false
+  );
+
+  assert.equal(
+    isPaddleSubscriptionActive('trialing', {
+      trialEndsAt: '2026-01-19T00:00:00Z',
+      nowMs,
+    }),
+    false
+  );
+});
+
+test('validates stored Paddle entitlements against their expiry timestamps', () => {
+  const nowMs = Date.parse('2026-01-20T00:00:00Z');
+
+  assert.equal(
+    isPaddleEntitlementCurrentlyActive({
+      active: true,
+      plan: 'premium',
+      status: 'active',
+      provider: 'paddle',
+      currentPeriodEnd: '2026-01-21T00:00:00Z',
+    }, { nowMs }),
+    true
+  );
+
+  assert.equal(
+    isPaddleEntitlementCurrentlyActive({
+      active: true,
+      plan: 'premium',
+      status: 'active',
+      provider: 'paddle',
+      currentPeriodEnd: '2026-01-19T00:00:00Z',
+    }, { nowMs }),
+    false
+  );
+
+  assert.equal(
+    isPaddleEntitlementCurrentlyActive({
+      active: true,
+      plan: 'premium',
+      status: 'active',
+      currentPeriodEnd: '2026-01-21T00:00:00Z',
+    }, { nowMs }),
+    false
+  );
+});
 
 test('applies an explicit past_due grace policy', () => {
   const nowMs = Date.parse('2026-01-20T00:00:00Z');

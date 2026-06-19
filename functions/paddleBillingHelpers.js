@@ -48,13 +48,61 @@ function normalizePastDueGraceDays(value = 14) {
   return Math.min(Math.max(parsed, 0), 90);
 }
 
+function timestampToMillis(value) {
+  if (!value) {
+    return 0;
+  }
+
+  if (typeof value.toMillis === 'function') {
+    return Number(value.toMillis()) || 0;
+  }
+
+  if (value instanceof Date) {
+    return value.getTime();
+  }
+
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : 0;
+  }
+
+  if (typeof value === 'object') {
+    const seconds = Number(value.seconds ?? value._seconds);
+    const nanoseconds = Number(value.nanoseconds ?? value._nanoseconds ?? 0);
+
+    if (Number.isFinite(seconds)) {
+      return seconds * 1000 + Math.floor((Number.isFinite(nanoseconds) ? nanoseconds : 0) / 1_000_000);
+    }
+  }
+
+  const parsed = Date.parse(String(value));
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function resolveNowMs(options = {}) {
+  const nowMs = Number(options.nowMs);
+  return Number.isFinite(nowMs) && nowMs > 0 ? nowMs : Date.now();
+}
+
+function isTimestampActive(value, nowMs) {
+  const millis = timestampToMillis(value);
+  return millis > 0 && nowMs <= millis;
+}
+
 function isPaddleSubscriptionActive(status = '', options = {}) {
   const normalizedStatus = String(status || '')
     .trim()
     .toLowerCase();
+  const nowMs = resolveNowMs(options);
+  const currentPeriodEndMs = timestampToMillis(options.currentPeriodEnd);
+  const trialEndsAtMs = timestampToMillis(options.trialEndsAt);
 
-  if (['active', 'trialing'].includes(normalizedStatus)) {
-    return true;
+  if (normalizedStatus === 'trialing') {
+    const trialAccessEndMs = trialEndsAtMs || currentPeriodEndMs;
+    return trialAccessEndMs > 0 ? nowMs <= trialAccessEndMs : true;
+  }
+
+  if (normalizedStatus === 'active') {
+    return currentPeriodEndMs > 0 ? nowMs <= currentPeriodEndMs : true;
   }
 
   if (normalizedStatus !== 'past_due') {
@@ -63,24 +111,48 @@ function isPaddleSubscriptionActive(status = '', options = {}) {
 
   const graceDays = normalizePastDueGraceDays(options.pastDueGraceDays);
 
-  if (graceDays <= 0) {
+  if (graceDays <= 0 || currentPeriodEndMs <= 0) {
     return false;
   }
 
-  const periodEnd = String(options.currentPeriodEnd || '').trim();
+  return nowMs <= currentPeriodEndMs + graceDays * 24 * 60 * 60 * 1000;
+}
 
-  if (!periodEnd) {
-    return true;
+function isPaddleEntitlementCurrentlyActive(data = {}, options = {}) {
+  const provider = String(data.provider || data.billingProvider || '')
+    .trim()
+    .toLowerCase();
+
+  if (provider !== PADDLE_PROVIDER) {
+    return false;
   }
 
-  const periodEndMs = Date.parse(periodEnd);
+  const plan = String(data.plan || '')
+    .trim()
+    .toLowerCase();
+  const hasPremiumIntent = plan === 'premium' || Boolean(data.active);
+  const status = String(data.status || (hasPremiumIntent ? 'active' : ''))
+    .trim()
+    .toLowerCase();
 
-  if (!Number.isFinite(periodEndMs)) {
-    return true;
+  if (!hasPremiumIntent) {
+    return false;
   }
 
-  const nowMs = Number.isFinite(options.nowMs) ? options.nowMs : Date.now();
-  return nowMs <= periodEndMs + graceDays * 24 * 60 * 60 * 1000;
+  if (['active', 'trialing', 'past_due'].includes(status)) {
+    return isPaddleSubscriptionActive(status, {
+      currentPeriodEnd: data.currentPeriodEnd,
+      trialEndsAt: data.trialEndsAt,
+      pastDueGraceDays: data.pastDueGraceDays ?? options.pastDueGraceDays,
+      nowMs: options.nowMs,
+    });
+  }
+
+  if (Boolean(data.active) && ['canceled', 'cancelled'].includes(status)) {
+    return isTimestampActive(data.currentPeriodEnd, resolveNowMs(options));
+  }
+
+  return false;
 }
 
 function buildPaddleCustomData({ uid, billingInterval = 'monthly' } = {}) {
@@ -159,9 +231,11 @@ function getPaddleTransactionUid(transaction = {}) {
 
 function buildPaddleSubscriptionSyncPayload(subscription, premiumEntitlements, freeEntitlements, options = {}) {
   const currentPeriodEndText = getPaddleCurrentPeriodEnd(subscription);
+  const trialEndsAtText = getPaddleTrialEndsAt(subscription);
   const active = isPaddleSubscriptionActive(subscription?.status, {
     ...options,
     currentPeriodEnd: currentPeriodEndText,
+    trialEndsAt: trialEndsAtText,
   });
   const customerId = String(subscription?.customer_id || '').trim();
   const subscriptionId = String(subscription?.id || '').trim();
@@ -221,6 +295,7 @@ function selectBestPaddleSubscription(subscriptions = [], options = {}) {
       const active = isPaddleSubscriptionActive(status, {
         ...options,
         currentPeriodEnd: getPaddleCurrentPeriodEnd(subscription),
+        trialEndsAt: getPaddleTrialEndsAt(subscription),
       });
       const statusScore = active ? 3 : ['paused', 'canceled', 'cancelled'].includes(status) ? 1 : 2;
       const time = Date.parse(
@@ -313,6 +388,7 @@ module.exports = {
   resolvePaddlePriceId,
   normalizePastDueGraceDays,
   isPaddleSubscriptionActive,
+  isPaddleEntitlementCurrentlyActive,
   buildPaddleCustomData,
   buildPaddleCustomerPayload,
   buildPaddlePortalSessionPayload,

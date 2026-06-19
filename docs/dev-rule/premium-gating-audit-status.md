@@ -321,3 +321,14 @@ Normal runtime behavior remains unchanged: ads require marketing consent, stay h
 - Stripe product/price IDs and billing product rules were not changed.
 - Analytics event semantics were not changed.
 - Simulator math, macro calculations, food logging, Quick Log behavior, onboarding logic, profile baseline behavior, PWA/service-worker behavior, top nav, bottom nav, and toast visual design were not changed.
+
+## PREMIUM-GATE-EXPIRY-01 — Expiry-aware Premium gating hardening
+
+- Added expiry-aware Paddle entitlement validation so verified Premium access is only granted while the stored billing access window is still active.
+- Frontend Premium feature gates now downgrade stale backend entitlements after `currentPeriodEnd` / `trialEndsAt` passes instead of trusting `active: true` alone.
+- Backend Premium checks now share the same expiry-aware rules for Admin metrics, Auto-log eligibility, and account deletion active-subscription blocking.
+- Added a scheduled Premium entitlement expiry sweep to downgrade stale active Paddle entitlement documents to free when billing end timestamps have passed.
+- Added a defensive Premium re-check inside scheduled Auto-log execution so stale due schedules cannot create new server-owned Auto-log entries after Premium access expires.
+- Added Firestore composite indexes for the scheduled expiry sweep over active entitlement docs by `currentPeriodEnd` and `trialEndsAt`.
+- Preserved paid access until the exact stored period/trial end timestamp and preserved the existing past-due grace policy.
+- No checkout UI, Paddle pricing, manual food logging, Admin UI layout, account deletion UI, email templates, or general navigation behavior was changed.

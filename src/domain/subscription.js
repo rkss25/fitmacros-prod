@@ -48,6 +48,100 @@ function normalizeStatusValue(status = '', plan = PLAN_VALUES.FREE) {
   return isPremiumPlan(plan) ? 'active' : 'free';
 }
 
+function timestampToMillis(value) {
+  if (!value) {
+    return 0;
+  }
+
+  if (typeof value.toMillis === 'function') {
+    return Number(value.toMillis()) || 0;
+  }
+
+  if (value instanceof Date) {
+    return value.getTime();
+  }
+
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : 0;
+  }
+
+  if (typeof value === 'object') {
+    const seconds = Number(value.seconds ?? value._seconds);
+    const nanoseconds = Number(value.nanoseconds ?? value._nanoseconds ?? 0);
+
+    if (Number.isFinite(seconds)) {
+      return seconds * 1000 + Math.floor((Number.isFinite(nanoseconds) ? nanoseconds : 0) / 1_000_000);
+    }
+  }
+
+  const parsed = Date.parse(String(value));
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function resolveNowMs(options = {}) {
+  const optionNowMs = Number(options.nowMs);
+  return Number.isFinite(optionNowMs) && optionNowMs > 0 ? optionNowMs : Date.now();
+}
+
+function normalizePastDueGraceDays(value = 14) {
+  const parsed = Number.parseInt(String(value ?? ''), 10);
+
+  if (!Number.isFinite(parsed)) {
+    return 14;
+  }
+
+  return Math.min(Math.max(parsed, 0), 90);
+}
+
+function hasActivePeriod(value, nowMs) {
+  const millis = timestampToMillis(value);
+  return millis > 0 && nowMs <= millis;
+}
+
+export function isBackendPremiumEntitlementCurrentlyActive(input = {}, options = {}) {
+  if (!isActiveBillingProvider(input)) {
+    return false;
+  }
+
+  const plan = normalizePlanValue(input.plan);
+  const hasPremiumIntent = plan === PLAN_VALUES.PREMIUM || Boolean(input.active);
+  const normalizedStatus = String(input.status || (hasPremiumIntent ? 'active' : ''))
+    .trim()
+    .toLowerCase();
+
+  if (!hasPremiumIntent) {
+    return false;
+  }
+
+  const nowMs = resolveNowMs(options.nowMs ? options : input);
+  const currentPeriodEndMs = timestampToMillis(input.currentPeriodEnd);
+  const trialEndsAtMs = timestampToMillis(input.trialEndsAt);
+
+  if (normalizedStatus === 'trialing') {
+    const trialAccessEndMs = trialEndsAtMs || currentPeriodEndMs;
+    return trialAccessEndMs > 0 ? nowMs <= trialAccessEndMs : true;
+  }
+
+  if (normalizedStatus === 'active') {
+    return currentPeriodEndMs > 0 ? nowMs <= currentPeriodEndMs : true;
+  }
+
+  if (normalizedStatus === 'past_due') {
+    if (currentPeriodEndMs <= 0) {
+      return false;
+    }
+
+    const graceMs = normalizePastDueGraceDays(input.pastDueGraceDays) * 24 * 60 * 60 * 1000;
+    return nowMs <= currentPeriodEndMs + graceMs;
+  }
+
+  if (Boolean(input.active) && ['canceled', 'cancelled'].includes(normalizedStatus)) {
+    return hasActivePeriod(input.currentPeriodEnd, nowMs);
+  }
+
+  return false;
+}
+
 function normalizeEntitlements(plan, entitlements = {}) {
   const baseEntitlements = getPlanEntitlements(plan);
 
@@ -60,23 +154,7 @@ function normalizeEntitlements(plan, entitlements = {}) {
 }
 
 function resolveBackendPlan(input = {}) {
-  if (!isActiveBillingProvider(input)) {
-    return PLAN_VALUES.FREE;
-  }
-
-  if (input.plan) {
-    return normalizePlanValue(input.plan);
-  }
-
-  if (input.active) {
-    return PLAN_VALUES.PREMIUM;
-  }
-
-  const normalizedStatus = String(input.status || '')
-    .trim()
-    .toLowerCase();
-
-  return ['active', 'trialing', 'past_due'].includes(normalizedStatus)
+  return isBackendPremiumEntitlementCurrentlyActive(input)
     ? PLAN_VALUES.PREMIUM
     : PLAN_VALUES.FREE;
 }

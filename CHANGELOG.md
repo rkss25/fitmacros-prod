@@ -1,3 +1,12 @@
+## PREMIUM-GATE-EXPIRY-01 — Expiry-aware Premium gating hardening
+
+- Added expiry-aware Paddle entitlement validation so Premium gates stop granting access after stored `currentPeriodEnd` / `trialEndsAt` timestamps pass.
+- Hardened backend Premium eligibility checks used by Admin metrics, Auto-log scheduling, and account deletion active-subscription blocking.
+- Added the scheduled `scheduledPremiumEntitlementExpirySweep` backend job to downgrade stale active Paddle entitlement docs to free after expiry.
+- Added a defensive Premium re-check inside scheduled Auto-log execution so stale due schedule docs cannot create entries after Premium access expires.
+- Added Firestore indexes for active entitlement expiry sweep queries by `currentPeriodEnd` and `trialEndsAt`.
+- Added frontend and backend tests covering active, expired, trialing, past-due grace, and stored entitlement expiry behavior.
+
 ## ADMIN-18 — Daily User Movement chart hardening
 
 - Replaced the Admin cumulative `Users Trends` chart with `Daily User Movement` so the chart shows daily progress instead of repeating total KPI cards.
