@@ -96,6 +96,9 @@
   --motion-easing-standard: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-easing-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --visual-viewport-height: 100dvh;
+  --overlay-backdrop-background: color-mix(in srgb, var(--system-background) 38%, transparent);
+  --overlay-backdrop-filter: blur(8px);
+  --overlay-backdrop-webkit-filter: blur(8px);
   --visual-viewport-offset-top: 0px;
   --keyboard-inset-height: 0px;
   --header-offset-height: calc(var(--header-height) + var(--app-safe-area-top));

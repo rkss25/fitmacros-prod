@@ -12,9 +12,9 @@
 .backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(15, 23, 42, 0.28);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: var(--overlay-backdrop-background);
+  backdrop-filter: var(--overlay-backdrop-filter);
+  -webkit-backdrop-filter: var(--overlay-backdrop-webkit-filter);
   touch-action: none;
 }
 
@@ -176,14 +176,17 @@
 }
 
 .sheetWithFooter .body {
-  padding-bottom: 24px;
+  padding-bottom: 18px;
 }
 
 .footer {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
   gap: 10px;
-  padding: 12px 14px calc(max(var(--safe-area-bottom), 8px) + 6px);
+  min-height: calc(58px + max(var(--safe-area-bottom), 0px));
+  padding: 8px 14px calc(max(var(--safe-area-bottom), 0px) + 8px);
+  box-sizing: border-box;
   background: var(--main-background);
   border-top: 1px solid var(--divider);
 }
@@ -195,7 +198,7 @@
   }
 
   .sheetWithFooter .body {
-    padding-bottom: 28px;
+    padding-bottom: 20px;
   }
 }
 
@@ -219,7 +222,7 @@
 }
 
 .scrollHintAboveFooter {
-  bottom: calc(58px + max(0px, var(--safe-area-bottom)));
+  bottom: calc(54px + max(0px, var(--safe-area-bottom)));
 }
 
 .scrollHintBodyOnly {

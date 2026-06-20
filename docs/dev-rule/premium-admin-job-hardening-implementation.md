@@ -144,3 +144,25 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 
 - Updated the shared Quick Log / Meals Add button to use the shared rounded button edge token while staying height-aligned with the search field.
 - This keeps the compact header layout without making the Add button corners sharper than the shared app button treatment.
+
+## Follow-up: Shared overlay blur, composer footer sizing, and meal description field
+
+- Added shared overlay backdrop tokens based on the approved More menu blur treatment:
+  - `--overlay-backdrop-background`
+  - `--overlay-backdrop-filter`
+  - `--overlay-backdrop-webkit-filter`
+- Updated modal/backdrop users that had their own blur treatment to consume the shared tokens so Premium prompts, composers, More overlays, and projection report overlays no longer drift into bluish one-off backdrops.
+- Refined the shared `BottomComposer` footer sizing so mobile/PWA composer action bars stay shorter and vertically centered while still respecting safe-area padding.
+- Added an optional `Description` field to the shared `MealComposerForm`.
+- The Description field is not required, stays compact by default, expands on focus, and is persisted through Quick Add, saved templates, template snapshots, and server-owned auto-log entries.
+- Firestore rules were updated to allow optional `description` fields on template documents, template snapshots, and daily log entries while preserving length limits.
+
+## Follow-up: Shared modal blur and meal composer description
+
+- Added shared overlay backdrop tokens based on the approved More menu backdrop treatment.
+- Replaced the stronger/bluish modal blur treatments on Premium prompts, bottom composers, More modal surfaces, and the Projection detailed report overlay with the shared neutral backdrop tokens.
+- Adjusted the shared bottom composer footer so mobile/PWA composer action buttons sit in a more compact, vertically centered action area while still respecting safe-area padding.
+- Added an optional `Description` field to the shared meal composer form.
+- The Description field is not required, starts at normal input height, and expands while focused so users can write notes, preparation details, or recipes.
+- Description data is preserved through template create/update, Quick Add one-off entries, saved-template creation from Quick Add, template snapshots, and server-owned auto-log snapshots.
+- Firestore rules now allow optional `description` fields on templates, daily log entries, and template snapshots while keeping the field bounded to 2,000 characters.

@@ -323,6 +323,7 @@ export default function FoodLibraryScreen() {
       name: form.name.trim(),
       category: form.category,
       foodIconId: form.foodIconId || '',
+      description: form.description || '',
       defaultServings: Number(form.defaultServings || 1),
       proteinG: Number(form.proteinG || 0),
       carbsG: Number(form.carbsG || 0),

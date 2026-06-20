@@ -8,6 +8,7 @@ import {
   NumberEntryControl,
   SelectEntryControl,
   SharedFieldBlock,
+  TextareaEntryControl,
   TextEntryControl,
 } from './SharedFormControls';
 
@@ -103,6 +104,20 @@ export default function MealComposerForm({
               />
             </SharedFieldBlock>
           </div>
+
+          <SharedFieldBlock label="Description" htmlFor="meal-description">
+            <TextareaEntryControl
+              controlClassName={`${styles.control} ${styles.descriptionControl}`}
+              value={form.description || ''}
+              onValueChange={(value) => onFieldChange('description', value)}
+              limitKey="mealDescription"
+              placeholder="Optional notes, preparation details, or recipe"
+              disabled={disabled}
+              name="meal-description"
+              id="meal-description"
+              rows={1}
+            />
+          </SharedFieldBlock>
         </ComposerSectionCard>
 
         <ComposerSectionCard icon={appIcons.composer.macroSplit} title="Macros">

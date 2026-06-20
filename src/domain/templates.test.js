@@ -12,6 +12,7 @@ describe('templates domain', () => {
     const result = normalizeTemplateInput({
       name: 'Chicken Rice',
       category: 'lunch',
+      description: 'Grilled with garlic and lemon.',
       defaultServings: '1.5',
       proteinG: '35',
       carbsG: '50',
@@ -21,6 +22,7 @@ describe('templates domain', () => {
 
     expect(result.name).toBe('Chicken Rice');
     expect(result.category).toBe('lunch');
+    expect(result.description).toBe('Grilled with garlic and lemon.');
     expect(result.defaultServings).toBe(1.5);
     expect(result.proteinG).toBe(35);
     expect(result.carbsG).toBe(50);

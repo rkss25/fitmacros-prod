@@ -467,6 +467,7 @@ service cloud.firestore {
             'name',
             'category',
             'foodIconId',
+            'description',
             'favorite',
             'defaultServings',
             'proteinG',
@@ -490,6 +491,7 @@ service cloud.firestore {
         && isStringWithMaxLength(data.name, 80)
         && isStringWithMaxLength(data.category, 40)
         && isStringWithMaxLength(data.foodIconId, 80)
+        && (!('description' in data) || isStringWithMaxLength(data.description, 2000))
         && data.favorite is bool
         && isFiniteNumber(data.defaultServings, 0.25, 100)
         && isFiniteNumber(data.proteinG, 0, 5000)
@@ -614,6 +616,7 @@ service cloud.firestore {
             'name',
             'category',
             'foodIconId',
+            'description',
             'favorite',
             'defaultServings',
             'proteinG',
@@ -626,6 +629,7 @@ service cloud.firestore {
         && isStringWithMaxLength(data.name, 80)
         && isStringWithMaxLength(data.category, 40)
         && isStringWithMaxLength(data.foodIconId, 80)
+        && (!('description' in data) || isStringWithMaxLength(data.description, 2000))
         && data.favorite is bool
         && isFiniteNumber(data.defaultServings, 0.25, 100)
         && isFiniteNumber(data.proteinG, 0, 5000)
@@ -675,6 +679,7 @@ service cloud.firestore {
             'templateName',
             'category',
             'foodIconId',
+            'description',
             'servings',
             'proteinG',
             'carbsG',
@@ -697,6 +702,7 @@ service cloud.firestore {
         && isStringWithMaxLength(data.templateName, 80)
         && isStringWithMaxLength(data.category, 40)
         && isStringWithMaxLength(data.foodIconId, 80)
+        && (!('description' in data) || isStringWithMaxLength(data.description, 2000))
         && isFiniteNumber(data.servings, 0.01, 100)
         && data.source in ['manual', 'quick_log', 'quick_add', 'auto_log', 'adjustment']
         && validDailyLogEntryMacroTotals(data)

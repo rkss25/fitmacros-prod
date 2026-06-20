@@ -97,6 +97,23 @@
   box-shadow: none !important;
 }
 
+
+.descriptionControl {
+  min-height: 46px;
+  height: 46px;
+  resize: none;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  line-height: var(--line-height-body);
+  transition: min-height var(--motion-duration-fast) var(--motion-easing-standard), height var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+.descriptionControl:focus,
+.descriptionControl:focus-visible {
+  min-height: 116px;
+  height: 116px;
+}
+
 select.control {
   appearance: none;
   -webkit-appearance: none;

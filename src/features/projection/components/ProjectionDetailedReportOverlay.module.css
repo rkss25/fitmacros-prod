@@ -5,9 +5,9 @@
 }
 
 .overlayBackdrop {
-  background: rgba(7, 11, 24, 0.42);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--overlay-backdrop-background);
+  backdrop-filter: var(--overlay-backdrop-filter);
+  -webkit-backdrop-filter: var(--overlay-backdrop-webkit-filter);
 }
 
 .overlayPanelWrap {

@@ -4,6 +4,7 @@ import { normalizeFoodIconId } from './foodIcons';
 
 const TEMPLATE_LIMITS = {
   maxNameLength: INPUT_LIMITS.foodName.maxLength,
+  maxDescriptionLength: INPUT_LIMITS.mealDescription.maxLength,
   maxCategoryLength: 40,
   minDefaultServings: INPUT_LIMITS.mealServings.min,
   maxDefaultServings: INPUT_LIMITS.mealServings.max,
@@ -132,6 +133,7 @@ export function normalizeTemplateInput(template = {}) {
       ) || 'uncategorized',
     favorite: Boolean(template.favorite),
     foodIconId: normalizeFoodIconId(template.foodIconId),
+    description: clampTextLength(template.description, TEMPLATE_LIMITS.maxDescriptionLength),
     defaultServings,
     proteinG: Math.max(roundToTwoDecimals(toFiniteNumber(template.proteinG)), 0),
     carbsG: Math.max(roundToTwoDecimals(toFiniteNumber(template.carbsG)), 0),
@@ -315,6 +317,7 @@ export function buildTemplateMutationInput(template = {}, overrides = {}) {
     category: normalizedTemplate.category,
     favorite: normalizedTemplate.favorite,
     foodIconId: normalizedTemplate.foodIconId,
+    description: normalizedTemplate.description,
     defaultServings: normalizedTemplate.defaultServings,
     proteinG: normalizedTemplate.proteinG,
     carbsG: normalizedTemplate.carbsG,
@@ -339,6 +342,7 @@ export function sanitizeTemplateForWrite(template = {}) {
     category: normalizedTemplate.category,
     favorite: normalizedTemplate.favorite,
     foodIconId: normalizedTemplate.foodIconId,
+    description: normalizedTemplate.description,
     defaultServings: clampNumber(
       normalizedTemplate.defaultServings,
       TEMPLATE_LIMITS.minDefaultServings,

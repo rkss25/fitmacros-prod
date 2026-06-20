@@ -1,5 +1,6 @@
 export const INPUT_LIMITS = Object.freeze({
   foodName: Object.freeze({ maxLength: 100 }),
+  mealDescription: Object.freeze({ maxLength: 2000 }),
   mealServings: Object.freeze({ min: 0.25, max: 20, step: 0.25 }),
   mealCalories: Object.freeze({ min: 0, max: 5000, step: 1 }),
   mealProteinG: Object.freeze({ min: 0, max: 500, step: 1 }),

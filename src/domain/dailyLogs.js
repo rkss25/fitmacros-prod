@@ -7,6 +7,7 @@ const DAILY_LOG_LIMITS = {
   maxCalories: 50000,
   maxTemplateNameLength: 80,
   maxCategoryLength: 40,
+  maxDescriptionLength: 2000,
 };
 
 export const ENTRY_SOURCE_TYPES = {
@@ -114,6 +115,7 @@ export function buildTemplateSnapshot(template = {}) {
     category: normalizedTemplate.category,
     favorite: normalizedTemplate.favorite,
     foodIconId: normalizedTemplate.foodIconId,
+    description: normalizedTemplate.description || '',
     defaultServings: normalizedTemplate.defaultServings,
     proteinG: normalizedTemplate.proteinG,
     carbsG: normalizedTemplate.carbsG,
@@ -398,6 +400,12 @@ export function normalizeDayEntry(entry) {
             entry.template_snapshot?.food_icon_id ||
             ''
         ),
+    description: isAdjustment
+      ? ''
+      : clampTextLength(
+          entry.description || entry.templateSnapshot?.description || entry.template_snapshot?.description || '',
+          DAILY_LOG_LIMITS.maxDescriptionLength
+        ),
     servings: isAdjustment
       ? 1
       : Math.max(toFiniteNumber(entry.servings ?? entry.portion ?? 1, 1), 0),
@@ -610,6 +618,7 @@ export function buildLoggedEntryFromTemplate(
     templateName: normalizedTemplate.name || 'Meal',
     category: normalizedTemplate.category || 'uncategorized',
     foodIconId: normalizedTemplate.foodIconId || '',
+    description: normalizedTemplate.description || '',
     servings: safeServings,
     proteinG: toFiniteNumber(normalizedTemplate.proteinG || 0) * safeServings,
     carbsG: toFiniteNumber(normalizedTemplate.carbsG || 0) * safeServings,
@@ -632,6 +641,7 @@ export function buildLoggedEntryFromTemplate(
     templateName: entry.templateName,
     category: entry.category,
     foodIconId: entry.foodIconId || '',
+    description: entry.description || '',
     servings: entry.servings,
     proteinG: entry.proteinG,
     carbsG: entry.carbsG,
