@@ -30,6 +30,7 @@
     "install:validate": "node ./scripts/validate-pwa-install-productization.mjs"
   },
   "dependencies": {
+    "@zxing/browser": "^0.1.5",
     "firebase": "12.13.0",
     "lucide-react": "^0.577.0",
     "react": "^19.2.4",
@@ -44,13 +45,13 @@
     "@testing-library/react": "^16.3.2",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^4.5.2",
     "eslint": "^9.39.3",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.4.0",
     "jsdom": "^28.1.0",
     "vite": "^6.3.5",
-    "vitest": "^3.2.4",
-    "@vitejs/plugin-react": "^4.5.2"
+    "vitest": "^3.2.4"
   }
 }

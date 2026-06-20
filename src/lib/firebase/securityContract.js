@@ -1,4 +1,5 @@
 import { normalizeDailyContextSnapshot } from '../../domain/dailyLogs';
+import { sanitizeFoodImageForWrite } from '../../domain/foodImages';
 export const FIRESTORE_SCHEMA_VERSION = 1;
 
 export const USER_ROOT_PROTECTED_FIELDS = [
@@ -198,6 +199,7 @@ export function buildCanonicalUserDocument({
     email: normalizeValidRootText(existing.email || authUser?.email, '', 320),
     displayName: normalizeValidRootText(existing.displayName, '', 120),
     photoURL: normalizeValidRootText(existing.photoURL || authUser?.photoURL, '', 800000),
+    profilePhotoFocus: normalizeProfilePhotoFocus(existing.profilePhotoFocus),
     onboardingCompleted:
       typeof onboardingCompleted === 'boolean'
         ? onboardingCompleted
@@ -376,6 +378,21 @@ export function buildUserPreferencesPatch(preferences = {}) {
   };
 }
 
+
+function normalizeProfilePhotoFocus(value) {
+  if (!value || typeof value !== 'object') return null;
+  return {
+    x: clampProfilePhotoFocusPercent(value.x ?? value.focusX ?? 50),
+    y: clampProfilePhotoFocusPercent(value.y ?? value.focusY ?? 50),
+  };
+}
+
+function clampProfilePhotoFocusPercent(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 50;
+  return Math.min(100, Math.max(0, Math.round(number)));
+}
+
 export function buildUserBootstrapDocument(user) {
   return {
     uid: normalizeText(user?.uid),
@@ -435,7 +452,8 @@ export function buildTemplateDocumentPayload(template) {
     name: template.name,
     category: template.category,
     favorite: template.favorite,
-    foodIconId: template.foodIconId || '',
+    foodIconId: template.foodImage ? '' : template.foodIconId || '',
+    foodImage: sanitizeFoodImageForWrite(template.foodImage),
     description: normalizeValidRootText(template.description, '', 2000),
     defaultServings: template.defaultServings,
     proteinG: template.proteinG,
@@ -506,7 +524,8 @@ export function buildDailyLogEntryPayload(entry) {
     templateId: entry.templateId || null,
     templateName: entry.templateName,
     category: entry.category,
-    foodIconId: entry.foodIconId || '',
+    foodIconId: entry.foodImage ? '' : entry.foodIconId || '',
+    foodImage: sanitizeFoodImageForWrite(entry.foodImage),
     description: normalizeValidRootText(entry.description, '', 2000),
     servings: entry.servings,
     proteinG: entry.proteinG,

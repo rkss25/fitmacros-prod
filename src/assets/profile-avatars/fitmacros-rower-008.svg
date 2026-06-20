@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="fitmacros Rower avatar">
+  <defs>
+    <linearGradient id="bg" x1="16" y1="12" x2="82" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#123863"/>
+      <stop offset="1" stop-color="#071E34"/>
+    </linearGradient>
+    <linearGradient id="fg" x1="24" y1="22" x2="76" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#48D9FF"/>
+      <stop offset="1" stop-color="#596DFF"/>
+    </linearGradient>
+    <clipPath id="clip"><circle cx="48" cy="48" r="44"/></clipPath>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity=".22"/></filter>
+  </defs>
+  <circle cx="48" cy="48" r="44" fill="url(#bg)"/>
+  <g clip-path="url(#clip)">
+    <path d="M-6 30h42" stroke="#16617a" stroke-width="6" stroke-linecap="round" opacity=".28"/>
+    <path d="M-8 43h52" stroke="#1a7b86" stroke-width="7" stroke-linecap="round" opacity=".23"/>
+    <path d="M-5 56h37" stroke="#155770" stroke-width="5" stroke-linecap="round" opacity=".22"/>
+    <path d="M-2 75c22-12 66-14 102-7v24H-2z" fill="#030b1a" opacity=".22"/>
+  </g>
+  <g fill="url(#fg)" stroke="url(#fg)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#soft)">
+    <path d="M23 65h50l-6 8H29z"/><path d="M40 49l12-11 11 11-10 7-9-4z"/><path d="M34 57l27-25"/><circle cx="55" cy="31" r="5"/>
+  </g>
+</svg>

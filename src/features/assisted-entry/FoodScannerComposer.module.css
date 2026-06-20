@@ -1,0 +1,112 @@
+.panel {
+  display: grid;
+  gap: 12px;
+}
+
+.cameraShell {
+  position: relative;
+  overflow: hidden;
+  min-height: 300px;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--main-background) 82%, black 18%);
+  border: 1px solid color-mix(in srgb, var(--border-color) 74%, transparent);
+}
+
+.cameraVideo {
+  display: block;
+  width: 100%;
+  min-height: 300px;
+  object-fit: cover;
+  background: #050805;
+}
+
+.cameraStatus {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: var(--font-caption);
+  background: color-mix(in srgb, var(--main-background) 72%, transparent);
+}
+
+.scanFrame {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 36%;
+  height: 84px;
+  border-radius: 18px;
+  border: 2px solid color-mix(in srgb, var(--accent) 76%, white 12%);
+  box-shadow: 0 0 0 999px color-mix(in srgb, black 30%, transparent), 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.cameraActions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cameraActions > * {
+  pointer-events: auto;
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.manualBarcodePanel,
+.previewPanel {
+  display: grid;
+  gap: 10px;
+}
+
+.fieldLabel {
+  color: var(--text-muted);
+  font-size: var(--font-caption);
+  font-weight: var(--font-weight-semibold);
+}
+
+.textInput {
+  width: 100%;
+  min-height: var(--field-height-md);
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--input-background);
+  color: var(--text);
+  font: inherit;
+}
+
+.photoPreview {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--border-color) 74%, transparent);
+}
+
+.footerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+@media (max-width: 640px) {
+  .cameraShell,
+  .cameraVideo {
+    min-height: min(52vh, 420px);
+  }
+}

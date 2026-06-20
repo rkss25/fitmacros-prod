@@ -72,6 +72,7 @@ export default function TemplateLibrarySection({
                 name={template.name}
                 category={template.category}
                 foodIconId={template.foodIconId || ''}
+                    foodImage={template.foodImage || null}
                 leadingIndicator={template?.recurringLog?.enabled ? <AutoLogIndicator /> : null}
                 trailingIndicator={
                   templateLocked ? <PremiumLockBadge title="Premium locked saved meal" /> : null

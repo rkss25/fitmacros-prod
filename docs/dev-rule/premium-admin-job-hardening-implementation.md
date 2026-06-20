@@ -166,3 +166,86 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 - The Description field is not required, starts at normal input height, and expands while focused so users can write notes, preparation details, or recipes.
 - Description data is preserved through template create/update, Quick Add one-off entries, saved-template creation from Quick Add, template snapshots, and server-owned auto-log snapshots.
 - Firestore rules now allow optional `description` fields on templates, daily log entries, and template snapshots while keeping the field bounded to 2,000 characters.
+
+## Follow-up: Admin job failure remarks
+
+- Added an Admin job log `Remarks` field for failed or warning job runs only.
+- Successful job rows intentionally keep remarks blank so the log table stays readable.
+- Premium billing and template access reconciliation failures now capture the sanitized caught error cause on the existing job-run document, together with retry/backoff context when available.
+- The Admin logs table and CSV export now include `Remarks` as the last field.
+- This does not add a new collection, new per-item logs, or additional read paths; it appends short sanitized text to the existing job-run write.
+- The audit finding behind this change: failed queue records are released and moved into a future retry window, so an immediate Dry Run can correctly show `Due 0 / Checked 0` even though the previous run failed. The Remarks field explains the actual caught cause so this behavior is understandable without opening Cloud Functions logs first.
+
+## 2026-06-20 — Meal image composer and optimized food photos
+
+- Removed helper/placeholder text from the shared meal composer description field so the Details section stays compact.
+- Replaced the icon-only composer copy with `Set Meal Image` and the description `Use a food icon, take a photo, or choose one from your device.`
+- Split the image composer into the requested shared sections: `Menu` and `Icons`.
+- Added a reusable `ImageActionMenu` shared control with Clear, Camera, and Image actions so the same pattern can be reused later for profile photos or other image pickers.
+- Updated the preset food icon grid to four columns so each icon can render larger and remain easier to tap in mobile/PWA contexts.
+- Added shared food image optimization utilities that resize and compress selected camera/library photos before upload. The utility targets WebP first, falls back to JPEG, aims around 140 KB, and rejects only images that cannot be decoded/processed or cannot be brought under the hard safety ceiling.
+- Added Firebase Storage support for optimized meal images under owner-scoped `meal_images/{uid}/...` paths. The app uploads optimized images only; it does not upload originals and does not store base64 image data in Firestore.
+- Added optional food image metadata to templates, daily log entries, template snapshots, server auto-log snapshots, and security payload builders.
+- Updated Firestore and Storage rules so food image metadata/storage writes are owner-scoped, bounded, and image-only.
+- Preserved existing food-icon fallback behavior. Choosing a preset icon clears any pending/uploaded meal photo; choosing a photo clears the preset icon.
+- Meal images are intentionally not deleted when a template is edited or removed because historical daily log entries may still reference the same optimized image. Failed uploads created during an unsuccessful save are cleaned up where safe.
+
+## 2026-06-20 — Profile image composer and optimized profile photos
+
+- Replaced the profile avatar picker surface with the shared image-composer pattern:
+  - Composer title: `Set Profile Image`
+  - Composer description: `Use an avatar, take a photo, or choose one from your device.`
+  - Sections: `Menu` and `Avatars`
+- Reused the shared `ImageActionMenu` for Clear, Camera, and Image controls so meal images and profile images share the same control pattern.
+- Replaced the previous profile-specific square-cropping optimizer with the shared app image optimizer. Profile photos now preserve their original rectangular/square aspect ratio and are optimized for web before upload.
+- Added lightweight profile-photo focus metadata (`profilePhotoFocus`) so uploaded rectangular photos can be positioned correctly inside circular UI containers without destructively cropping the stored image.
+- Updated profile avatar display surfaces to respect saved focus metadata through CSS `object-position` while keeping the uploaded image file itself rectangular/square.
+- Tightened profile photo Storage rules to optimized WebP/JPEG files under the same owner-scoped `profile_photos/{uid}/...` path with a 300 KB safety limit.
+- Replaced the generated avatar SVG assets in both `src/assets/profile-avatars` and `public/avatars` using the existing filenames so imports and saved avatar references remain stable.
+- Added regression coverage for the shared Profile Image composer labels and sections.
+
+## 2026-06-20 — Gender-friendly profile avatar asset refresh
+
+- Replaced the profile avatar SVG asset set with gender-friendly fitness/activity badge avatars inspired by a clean sports-avatar direction.
+- Preserved the existing avatar filenames and `/avatars/...` public paths so saved profile avatar references remain stable.
+- Updated avatar option labels to describe the activity/persona instead of older placeholder names.
+- This is an asset-only refresh on top of the cumulative Profile Image composer package; it does not change profile image upload, Storage, Firestore, Premium, Admin, or job logic.
+
+## 2026-06-20 — Descriptive profile avatar filenames
+
+- Renamed the profile avatar asset files from generic `fitmacros-avatar-##.svg` names to descriptive globally numbered names such as `fitmacros-runner-001.svg`, `fitmacros-strength-002.svg`, and `fitmacros-cyclist-003.svg`.
+- Updated `profileAvatarOptions.js` so new avatar selections save the descriptive `/avatars/fitmacros-activity-###.svg` paths.
+- Preserved legacy path resolution inside `resolveProfileAvatarDisplaySrc` so old saved `/avatars/fitmacros-avatar-##.svg` values still display through the new imported assets without keeping duplicate old files.
+
+## 2026-06-20 — Meal description cleanup before save
+
+- Added a shared meal-description cleanup helper in the domain layer so user-entered free text is cleaned before being saved to templates, daily log entries, and template snapshots.
+- The cleanup is intentionally conservative: it trims leading/trailing whitespace, normalizes line endings, collapses repeated spaces, limits excessive blank lines, removes control characters, removes spaces before punctuation, applies the existing 2,000-character limit, and capitalizes only the first basic lowercase letter.
+- The cleanup does not use AI, does not rewrite the user's wording, and does not render markdown. Food details screens can safely show the saved description exactly as stored.
+- Adjustment entries continue to keep descriptions empty.
+
+## Follow-up: Assisted barcode and food photo scanners
+
+- Added a production-oriented assisted food-entry path without replacing the existing manual flow.
+- The shared Quick Log / Meals header now supports a compact plus-only Add menu with `Manual`, `Barcode`, and `Scan` actions.
+- `Manual` preserves the existing composer behavior.
+- `Barcode` and `Scan` use a shared camera-first composer. There is intentionally no gallery/image-upload option in this phase.
+- Barcode scanning uses a browser barcode library instead of relying only on the native `BarcodeDetector` API, because iOS/Safari compatibility is not reliable enough for a production PWA scanner.
+- Barcode nutrition lookup is performed server-side through the `lookupBarcodeProduct` Firebase Function and Open Food Facts. API/cache logic stays out of the UI.
+- Barcode cache is server-owned at `barcodeProductCache/{barcode}` with documents shaped around the normalized product nutrition result, source metadata, `cachedAt`, and `expiresAt`.
+- Food photo scanning captures from camera, compresses through `optimizeFoodScanImage`, which reuses `optimizeImageForWeb`, then sends the compressed WebP/JPEG payload to the `estimateFoodPhoto` Firebase Function.
+- Food photos are not persisted by fitmacros in the scanner flow. The compressed payload is used for temporary estimation only and is not logged to Functions logs.
+- Food photo estimation uses a server-side Gemini provider adapter with `GEMINI_API_KEY` stored as a Firebase Function secret. Frontend code never receives provider secrets.
+- Food photo scan is gated behind the existing Premium feature system using the `foodPhotoScan` feature key. Barcode lookup remains free, rate-limited, and cacheable.
+- Scanner results are converted into the existing `MealComposerForm` draft shape instead of creating a separate scanner food object.
+- Users must review and edit scanner results before logging or saving. The implementation does not silently log AI estimates.
+- Cost controls include image compression, payload-size limits, auth-required Functions, durable rate limiting, compact AI prompts, barcode cache reuse, no repeated automatic retries, and no raw photo persistence.
+
+## Follow-up: Structured scanner nutrition breakdown descriptions
+
+- Barcode and food-photo scanner responses now support a shared structured nutrition shape: `foods[]`, `totals`, and `confidence`.
+- The backend still returns top-level calorie/macro fields for compatibility, but the editable composer now prefers `totals` so multi-food scan estimates map cleanly into the existing meal form.
+- The saved meal description is a human-readable breakdown generated from the structured response, not raw JSON. This keeps Food Details and the future composer-style details modal readable for users while preserving the estimate rationale.
+- Food-photo AI prompting now asks for visible food components with estimated grams and item-level nutrition, then total calories/macros. Results remain editable and clearly marked as estimates.
+- Barcode lookup usually returns one packaged product in `foods[]`, with source/barcode metadata and a high-confidence label when Open Food Facts data is available.
+- Fallback support remains for older flat response fields so scanner mapping does not break if a provider omits `foods[]`.

@@ -6,8 +6,17 @@ service firebase.storage {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null
         && request.auth.uid == uid
-        && request.resource.size < 1024 * 1024
-        && request.resource.contentType.matches('image/.*');
+        && request.resource.size < 300 * 1024
+        && request.resource.contentType in ['image/webp', 'image/jpeg'];
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /meal_images/{uid}/{fileName} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 300 * 1024
+        && request.resource.contentType in ['image/webp', 'image/jpeg'];
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
   }

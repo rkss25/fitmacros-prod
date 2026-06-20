@@ -53,8 +53,16 @@ export default function MealComposerForm({
           form={form}
           kcal={Number(form.kcal || recommendedCalories || 0)}
           foodIconId={form.foodIconId || ''}
+          foodImage={form.foodImage || null}
           category={form.category}
           onFoodIconChange={(value) => onFieldChange('foodIconId', value)}
+          onFoodImageChange={(image, optimizedImage) => {
+            onFieldChange('foodImage', image || null);
+            onFieldChange('pendingFoodImage', optimizedImage || null);
+            if (image) {
+              onFieldChange('foodIconId', '');
+            }
+          }}
           disabled={disabled}
           showFoodIconPicker={showFoodIconPicker}
           macroSubtitle={`${recommendedCalories} kcal from entered macros`}
@@ -111,7 +119,6 @@ export default function MealComposerForm({
               value={form.description || ''}
               onValueChange={(value) => onFieldChange('description', value)}
               limitKey="mealDescription"
-              placeholder="Optional notes, preparation details, or recipe"
               disabled={disabled}
               name="meal-description"
               id="meal-description"

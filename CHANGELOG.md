@@ -1,3 +1,11 @@
+## MEAL-DESCRIPTION-CLEANUP-01 — Conservative meal description cleanup before save
+
+- Added a shared domain helper for cleaning meal description text before saving.
+- Template and daily-log normalization now remove control characters, normalize whitespace and line breaks, collapse excessive blank lines, remove spaces before punctuation, preserve the existing 2,000-character limit, and capitalize only the first basic lowercase letter.
+- The cleanup does not use AI, does not rewrite the user's wording, and keeps adjustment entries description-free.
+- Added domain tests for the helper, template saves, daily-log saves, and adjustment-entry behavior.
+- No food-details modal UI, composer layout, Firestore rules, Storage rules, Functions logic, Premium, Admin, or Paddle behavior was changed.
+
 ## TEMPLATE-ACCESS-SERVER-JOBS-01 — Premium template locks and generic Server Jobs admin
 
 - Added `templateAccessReconciliationQueue/{uid}` as the server-owned due-work queue for reconciling saved-meal/template access after Premium status changes.
@@ -5661,3 +5669,23 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 ### Scope
 - Observability transport and ingest CORS only.
 - No billing entitlement logic, Paddle checkout logic, Admin data APIs, Firestore rules, Plan Simulator logic, or user-facing UI behavior was modified.
+
+## 2026-06-20 — Assisted barcode and food photo scanners
+
+- Added a shared compact Add menu to Quick Log and Meals/Templates with Manual, Barcode, and Scan actions.
+- Preserved existing Manual flows while routing Barcode and Scan into a shared camera-first scanner composer.
+- Added barcode scanning with camera detection plus manual barcode fallback for denied permissions, unavailable cameras, unreadable barcodes, or lookup failures.
+- Added server-side barcode lookup through Open Food Facts with server-owned Firestore cache support under `barcodeProductCache/{barcode}`.
+- Added food-photo scan capture with camera-only input, compressed WebP/JPEG processing via the existing image optimizer path, and editable estimate results.
+- Added a server-side Gemini food-photo estimation endpoint with payload validation, rate limiting, no image persistence, and no frontend API keys.
+- Added a Premium feature gate for Food Photo Scan while keeping barcode lookup free with rate limits and cache protection.
+- Scanner results are mapped into the existing meal composer shape, so users can review/edit name, description, calories, protein, carbs, fat, serving, and category before saving/logging.
+- Gallery/upload-from-device selection is intentionally out of scope for this scanner phase.
+
+## 2026-06-20 — Structured scanner nutrition breakdown descriptions
+
+- Updated barcode and food-photo scanner results to preserve a structured `foods[]` breakdown with component calories, protein, carbs, fat, and estimated grams where available.
+- Added normalized `totals` support so the editable composer values come from the scanner's total estimate while the saved description explains how that estimate was built.
+- Barcode descriptions now include scanned barcode/source metadata plus a readable product nutrition breakdown instead of only short brand/serving notes.
+- Food-photo descriptions now include visible food components, per-item estimates, total estimate, confidence, and the existing image-estimate disclaimer.
+- Kept fallback support for older flat scanner responses so the mapper remains tolerant if a provider returns non-componentized nutrition data.

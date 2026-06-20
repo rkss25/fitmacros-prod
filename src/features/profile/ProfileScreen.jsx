@@ -55,7 +55,6 @@ import {
   deleteProfilePhoto,
   getProfilePhotoDownloadUrl,
   isFirebaseStoragePath,
-  profilePhotoBlobToDataUrl,
   uploadProfilePhoto,
 } from '../../lib/firebase/profilePhotoRepo';
 import { ONBOARDING_RECORD_READ_STATUS } from '../../domain/onboardingRecordStatus';
@@ -98,6 +97,7 @@ export default function ProfileScreen({ mode = 'update' }) {
   const [onboardingRecordLoading, setOnboardingRecordLoading] = useState(false);
   const [onboardingRecordRetryToken, setOnboardingRecordRetryToken] = useState(0);
   const [profilePhotoSrc, setProfilePhotoSrc] = useState('');
+  const [profilePhotoFocus, setProfilePhotoFocus] = useState(() => normalizeProfilePhotoFocus(profileRecord?.profilePhotoFocus));
   const [profilePhotoUploading, setProfilePhotoUploading] = useState(false);
   const [activeComposer, setActiveComposer] = useState('');
   const localPhotoPreviewRef = useRef('');
@@ -226,6 +226,7 @@ export default function ProfileScreen({ mode = 'update' }) {
   useEffect(() => {
     let cancelled = false;
     const photoReference = profileRecord?.photoURL || '';
+    setProfilePhotoFocus(normalizeProfilePhotoFocus(profileRecord?.profilePhotoFocus));
 
     if (!photoReference) {
       setProfilePhotoSrc('');
@@ -249,7 +250,7 @@ export default function ProfileScreen({ mode = 'update' }) {
     return () => {
       cancelled = true;
     };
-  }, [profileRecord?.photoURL]);
+  }, [profileRecord?.photoURL, profileRecord?.profilePhotoFocus]);
 
   const effectiveActiveTarget = activeTarget || profileRecord?.activeTarget || null;
   const derived = useMemo(() => getProfileDerivedData(infoForm), [infoForm]);
@@ -340,6 +341,7 @@ export default function ProfileScreen({ mode = 'update' }) {
 
     clearFeedback();
     const previousPhotoSrc = profilePhotoSrc;
+    const previousPhotoFocus = profilePhotoFocus;
 
     if (localPhotoPreviewRef.current) {
       URL.revokeObjectURL(localPhotoPreviewRef.current);
@@ -349,6 +351,7 @@ export default function ProfileScreen({ mode = 'update' }) {
     const previewUrl = URL.createObjectURL(file);
     localPhotoPreviewRef.current = previewUrl;
     setProfilePhotoSrc(previewUrl);
+    setProfilePhotoFocus(normalizeProfilePhotoFocus(focusOptions));
     setProfilePhotoUploading(true);
 
     try {
@@ -358,9 +361,11 @@ export default function ProfileScreen({ mode = 'update' }) {
         optimizedPhoto,
         previewUrl,
         saveProfilePhoto,
+        focusOptions,
       });
 
       setProfilePhotoSrc(displayUrl || savedReference || previewUrl);
+      setProfilePhotoFocus(normalizeProfilePhotoFocus(focusOptions));
 
       if (localPhotoPreviewRef.current) {
         URL.revokeObjectURL(localPhotoPreviewRef.current);
@@ -372,6 +377,7 @@ export default function ProfileScreen({ mode = 'update' }) {
         localPhotoPreviewRef.current = '';
       }
       setProfilePhotoSrc(previousPhotoSrc || '');
+      setProfilePhotoFocus(previousPhotoFocus);
       showFeedbackToast({
         variant: 'error',
         message: feedbackToastMaster.profilePhotoSaveFailed.message,
@@ -389,6 +395,7 @@ export default function ProfileScreen({ mode = 'update' }) {
 
     clearFeedback();
     const previousPhotoSrc = profilePhotoSrc;
+    const previousPhotoFocus = profilePhotoFocus;
     const previousPhotoReference = profileRecord?.photoURL || '';
 
     if (localPhotoPreviewRef.current) {
@@ -397,6 +404,7 @@ export default function ProfileScreen({ mode = 'update' }) {
     }
 
     setProfilePhotoSrc(avatarSrc);
+    setProfilePhotoFocus(null);
     setProfilePhotoUploading(true);
 
     try {
@@ -404,13 +412,14 @@ export default function ProfileScreen({ mode = 'update' }) {
         await deleteProfilePhoto(user.uid);
       }
 
-      const saved = await saveProfilePhoto(user.uid, avatarSrc);
+      const saved = await saveProfilePhoto(user.uid, avatarSrc, null);
 
       if (!saved) {
         throw new Error('Profile avatar save failed.');
       }
     } catch {
       setProfilePhotoSrc(previousPhotoSrc || '');
+      setProfilePhotoFocus(previousPhotoFocus);
       showFeedbackToast({
         variant: 'error',
         message: feedbackToastMaster.profilePhotoSaveFailed.message,
@@ -428,6 +437,7 @@ export default function ProfileScreen({ mode = 'update' }) {
 
     clearFeedback();
     const previousPhotoSrc = profilePhotoSrc;
+    const previousPhotoFocus = profilePhotoFocus;
 
     if (localPhotoPreviewRef.current) {
       URL.revokeObjectURL(localPhotoPreviewRef.current);
@@ -435,17 +445,19 @@ export default function ProfileScreen({ mode = 'update' }) {
     }
 
     setProfilePhotoSrc('');
+    setProfilePhotoFocus(null);
     setProfilePhotoUploading(true);
 
     try {
       await deleteProfilePhoto(user.uid);
-      const saved = await saveProfilePhoto(user.uid, '');
+      const saved = await saveProfilePhoto(user.uid, '', null);
 
       if (!saved) {
         throw new Error('Profile photo remove failed.');
       }
     } catch {
       setProfilePhotoSrc(previousPhotoSrc || '');
+      setProfilePhotoFocus(previousPhotoFocus);
       showFeedbackToast({
         variant: 'error',
         message: feedbackToastMaster.profilePhotoRemoveFailed.message,
@@ -780,6 +792,7 @@ export default function ProfileScreen({ mode = 'update' }) {
               displayName={displayName}
               goalSummary={goalSummary}
               photoSrc={profilePhotoSrc}
+              photoFocus={profilePhotoFocus}
               gender={infoForm.sex}
               miniStats={miniStats}
               profileFields={profileFields}
@@ -825,31 +838,32 @@ async function saveProfilePhotoReference({
   optimizedPhoto,
   previewUrl = '',
   saveProfilePhoto,
+  focusOptions = {},
 }) {
-  try {
-    const storagePath = await uploadProfilePhoto(uid, optimizedPhoto);
-    const saved = await saveProfilePhoto(uid, storagePath);
+  const storagePath = await uploadProfilePhoto(uid, optimizedPhoto);
+  const saved = await saveProfilePhoto(uid, storagePath, normalizeProfilePhotoFocus(focusOptions));
 
-    if (!saved) {
-      throw new Error('Profile photo save failed.');
-    }
-
-    const downloadUrl = await getProfilePhotoDownloadUrl(storagePath);
-    return {
-      reference: storagePath,
-      displayUrl: downloadUrl || previewUrl,
-    };
-  } catch (storageError) {
-    const embeddedPhoto = await profilePhotoBlobToDataUrl(optimizedPhoto);
-    const saved = await saveProfilePhoto(uid, embeddedPhoto);
-
-    if (!saved) {
-      throw storageError;
-    }
-
-    return {
-      reference: embeddedPhoto,
-      displayUrl: embeddedPhoto,
-    };
+  if (!saved) {
+    throw new Error('Profile photo save failed.');
   }
+
+  const downloadUrl = await getProfilePhotoDownloadUrl(storagePath);
+  return {
+    reference: storagePath,
+    displayUrl: downloadUrl || previewUrl,
+  };
+}
+
+function normalizeProfilePhotoFocus(value) {
+  if (!value || typeof value !== 'object') return null;
+  return {
+    x: clampPercent(value.x ?? value.focusX ?? 50),
+    y: clampPercent(value.y ?? value.focusY ?? 50),
+  };
+}
+
+function clampPercent(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 50;
+  return Math.min(100, Math.max(0, Math.round(number)));
 }

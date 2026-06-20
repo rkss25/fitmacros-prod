@@ -66,6 +66,7 @@ export default function MealCategoryLogCard({
                   name={entry.templateName || entry.name}
                   category={entry.category}
                   foodIconId={entry.foodIconId || entry.templateSnapshot?.foodIconId || ''}
+                  foodImage={entry.foodImage || entry.templateSnapshot?.foodImage || null}
                   proteinG={entry.proteinG}
                   carbsG={entry.carbsG}
                   fatG={entry.fatG}

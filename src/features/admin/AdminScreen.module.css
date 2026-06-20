@@ -344,7 +344,7 @@
 
 .jobLogTable {
   width: 100%;
-  min-width: 820px;
+  min-width: 1040px;
   border-collapse: collapse;
   color: var(--type-color-page-description);
   font-size: var(--type-size-caption);
@@ -370,6 +370,15 @@
 
 .jobLogTable tbody tr:last-child td {
   border-bottom: 0;
+}
+
+
+.jobLogRemarksCell {
+  min-width: 220px;
+  max-width: 420px;
+  white-space: normal;
+  line-height: 1.35;
+  color: var(--type-color-page-description);
 }
 
 

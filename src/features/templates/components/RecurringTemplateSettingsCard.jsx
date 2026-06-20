@@ -43,6 +43,7 @@ export default function RecurringTemplateSettingsCard({
         form={template}
         kcal={Number(template.kcal || 0)}
         foodIconId={template.foodIconId || ''}
+                    foodImage={template.foodImage || null}
         category={template.category || ''}
         foodIconLabel={template.name ? `${template.name} icon` : 'Template food icon'}
         showFoodIconPicker={false}

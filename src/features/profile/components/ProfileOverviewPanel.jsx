@@ -9,6 +9,7 @@ export default function ProfileOverviewPanel({
   displayName = '',
   goalSummary = '',
   photoSrc = '',
+  photoFocus = null,
   gender = '',
   miniStats = [],
   profileFields = [],
@@ -49,6 +50,7 @@ export default function ProfileOverviewPanel({
           onFileSelected={onPhotoFileSelected}
           onAvatarSelected={onAvatarSelected}
           onRemovePhoto={onRemovePhoto}
+          imageFocus={photoFocus}
         />
 
         <div className={styles.identityCopy}>

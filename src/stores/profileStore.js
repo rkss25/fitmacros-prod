@@ -204,7 +204,7 @@ export const useProfileStore = create((set, get) => ({
   },
 
 
-  saveProfilePhoto: async (uid, photoURL) => {
+  saveProfilePhoto: async (uid, photoURL, profilePhotoFocus = null) => {
     if (!uid) return null;
 
     safeSetStoreState(
@@ -217,7 +217,7 @@ export const useProfileStore = create((set, get) => ({
     );
 
     try {
-      const savedProfile = await updateUserPhotoURL(uid, photoURL);
+      const savedProfile = await updateUserPhotoURL(uid, photoURL, profilePhotoFocus);
 
       safeSetStoreState(
         set,

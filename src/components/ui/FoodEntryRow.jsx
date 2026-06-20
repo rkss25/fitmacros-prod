@@ -16,6 +16,7 @@ export default function FoodEntryRow({
   name,
   category,
   foodIconId = '',
+  foodImage = null,
   titleText = '',
   proteinG,
   carbsG,
@@ -193,6 +194,7 @@ export default function FoodEntryRow({
         title={resolvedTitle}
         category={category}
         foodIconId={foodIconId}
+        foodImage={foodImage}
         kcal={kcal}
         proteinG={proteinG}
         carbsG={carbsG}
@@ -215,6 +217,7 @@ export default function FoodEntryRow({
         >
           <FoodIconBadge
             foodIconId={foodIconId}
+            foodImage={foodImage}
             category={category}
             label={resolvedTitle ? `${resolvedTitle} icon` : 'Food icon'}
             size="sm"

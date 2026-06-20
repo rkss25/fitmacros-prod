@@ -143,6 +143,7 @@ export default function HistoryResultsDayCard({
                         name={entry.templateName || entry.name}
                         category={entry.category}
                         foodIconId={entry.foodIconId || entry.templateSnapshot?.foodIconId || ''}
+                  foodImage={entry.foodImage || entry.templateSnapshot?.foodImage || null}
                         leadingIndicator={
                           isAutoLoggedEntry(entry) ? <AutoLogIndicator /> : null
                         }

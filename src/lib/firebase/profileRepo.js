@@ -376,8 +376,24 @@ export async function saveUserProfile(uid, profileInput, existingProfile = null)
 
 
 
-export async function updateUserPhotoURL(uid, photoURL = '') {
+
+function normalizeProfilePhotoFocus(value) {
+  if (!value || typeof value !== 'object') return null;
+  return {
+    x: clampProfilePhotoFocusPercent(value.x ?? value.focusX ?? 50),
+    y: clampProfilePhotoFocusPercent(value.y ?? value.focusY ?? 50),
+  };
+}
+
+function clampProfilePhotoFocusPercent(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 50;
+  return Math.min(100, Math.max(0, Math.round(number)));
+}
+
+export async function updateUserPhotoURL(uid, photoURL = '', profilePhotoFocus = null) {
   const safePhotoURL = String(photoURL || '').trim().slice(0, 800000);
+  const safeProfilePhotoFocus = normalizeProfilePhotoFocus(profilePhotoFocus);
 
   if (!uid) {
     return null;
@@ -386,13 +402,14 @@ export async function updateUserPhotoURL(uid, photoURL = '') {
   assertFirebaseWriteSucceeded(await writeWithFirebaseSession({
     operationName: 'update_user_profile_photo',
     uid,
-    dedupeKeyParts: [uid, safePhotoURL],
+    dedupeKeyParts: [uid, safePhotoURL, safeProfilePhotoFocus?.x ?? 'null', safeProfilePhotoFocus?.y ?? 'null'],
     priority: FIREBASE_WRITE_PRIORITY.userAction,
     idempotencyKey: `profile:photo:${uid}`,
     run: async () => {
       const ref = doc(db, 'users', uid);
       await setDoc(ref, {
         photoURL: safePhotoURL,
+        profilePhotoFocus: safeProfilePhotoFocus,
         schemaVersion: 1,
         writeScope: CLIENT_MUTATION_SCOPES.USER_PROFILE,
         updatedAt: serverTimestamp(),

@@ -123,7 +123,27 @@ const adminGetServerJobsOverview = vi.fn(async () => ({
 }));
 const adminGetJobRuns = vi.fn(async () => ({
   ok: true,
-  payload: { jobs: [{ id: 'job-1', type: 'auto_backfill', mode: 'dry_run', status: 'completed', summary: 'Auto-log reconciliation dry-run.', createdAt: '2026-06-18T05:00:00.000Z', resultSummary: { dueSchedules: 3, schedulesChecked: 3, missingEntries: 2, existingEntries: 1, createdEntries: 0, skippedDeleted: 0, durationMs: 1200 } }] },
+  payload: {
+    jobs: [{
+      id: 'job-1',
+      type: 'auto_backfill',
+      mode: 'dry_run',
+      status: 'completed',
+      summary: 'Auto-log reconciliation dry-run.',
+      remarks: '',
+      createdAt: '2026-06-18T05:00:00.000Z',
+      resultSummary: { dueSchedules: 3, schedulesChecked: 3, missingEntries: 2, existingEntries: 1, createdEntries: 0, skippedDeleted: 0, durationMs: 1200 },
+    }, {
+      id: 'job-2',
+      type: 'auto_backfill',
+      mode: 'execute',
+      status: 'failed',
+      summary: 'Auto-backfill failed.',
+      remarks: '1 failure: Firestore write failed: Missing or insufficient permissions. Retry scheduled after 15 minutes.',
+      createdAt: '2026-06-18T05:10:00.000Z',
+      resultSummary: { dueSchedules: 1, schedulesChecked: 1, missingEntries: 0, existingEntries: 0, createdEntries: 0, skippedDeleted: 0, failures: 1, durationMs: 4100 },
+    }],
+  },
 }));
 const adminPreviewServerJob = vi.fn(async () => ({
   ok: true,
@@ -280,6 +300,8 @@ describe('AdminScreen', () => {
       expect(screen.getByRole('heading', { name: 'Logs' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Download job logs CSV/i })).toBeInTheDocument();
       expect(screen.getByText('When (Local)')).toBeInTheDocument();
+      expect(screen.getByText('Remarks')).toBeInTheDocument();
+      expect(screen.getByText(/Firestore write failed: Missing or insufficient permissions/i)).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Rebuild metrics' })).toBeInTheDocument();
       expect(screen.getAllByText('dry_run').length).toBeGreaterThan(0);
     });

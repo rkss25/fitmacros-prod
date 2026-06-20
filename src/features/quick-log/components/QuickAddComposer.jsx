@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import BottomComposer from '../../../components/ui/BottomComposer';
 import MealComposerForm from '../../../components/ui/MealComposerForm';
 import ComposerActionBar from '../../../components/ui/ComposerActionBar';
 import { ENTRY_SOURCE_TYPES } from '../../../domain/dailyLogs';
+import { sanitizeFoodImageForWrite } from '../../../domain/foodImages';
 import { featureKeys } from '../../../domain/features';
 import { feedbackToastMaster } from '../../../stores/uiStore.helpers';
 import { getTodayKey } from '../../../lib/utils/date';
 import { hasRequiredMealComposerDetails } from '../../../lib/forms/mealComposerValidation';
+import { deleteFoodImage, uploadFoodImage } from '../../../lib/firebase/foodImageRepo';
 import {
   getTemplateLibraryLimitPromptCopy,
   getTemplateLibraryUsageHelperText,
@@ -24,6 +26,8 @@ const initialQuickAddForm = {
   category: 'breakfast',
   name: '',
   foodIconId: '',
+  foodImage: null,
+  pendingFoodImage: null,
   description: '',
   servings: '1',
   proteinG: '',
@@ -32,6 +36,13 @@ const initialQuickAddForm = {
   kcal: '',
   saveAsTemplate: false,
 };
+
+function revokePreviewUrl(foodImage = null) {
+  const previewUrl = foodImage?.previewUrl;
+  if (previewUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+    URL.revokeObjectURL(previewUrl);
+  }
+}
 
 export default function QuickAddComposer({
   open,
@@ -46,10 +57,26 @@ export default function QuickAddComposer({
   logCustomEntry,
   resolveFeedback,
   openPremiumPrompt,
+  initialForm = null,
+  initialFormKey = '',
 }) {
   const [submitState, setSubmitState] = useState('idle');
   const [form, setForm] = useState(initialQuickAddForm);
   const [caloriesManuallyEdited, setCaloriesManuallyEdited] = useState(false);
+
+
+  useEffect(() => {
+    if (!open || !initialForm || !initialFormKey) {
+      return;
+    }
+
+    setSubmitState('idle');
+    setCaloriesManuallyEdited(Boolean(initialForm.kcal));
+    setForm({
+      ...initialQuickAddForm,
+      ...initialForm,
+    });
+  }, [initialForm, initialFormKey, open]);
 
   const recommendedCalories = useMemo(() => {
     const protein = Number(form.proteinG || 0);
@@ -78,12 +105,12 @@ export default function QuickAddComposer({
     });
   }, [caloriesManuallyEdited, open, recommendedCalories]);
 
-  function resetFormState() {
+  const resetFormState = useCallback(() => {
+    revokePreviewUrl(form.foodImage);
     setCaloriesManuallyEdited(false);
     setSubmitState('idle');
     setForm(initialQuickAddForm);
-  }
-
+  }, [form.foodImage]);
 
   useEffect(() => {
     if (open) {
@@ -95,19 +122,28 @@ export default function QuickAddComposer({
     }, 0);
 
     return () => window.clearTimeout(resetTimer);
-  }, [open]);
+  }, [open, resetFormState]);
+
+  useEffect(() => {
+    return () => revokePreviewUrl(form.foodImage);
+  }, [form.foodImage]);
 
   function updateField(key, value) {
     if (key === 'kcal') {
       setCaloriesManuallyEdited(true);
     }
 
-    setForm((previous) => ({
-      ...previous,
-      [key]: value,
-    }));
-  }
+    setForm((previous) => {
+      if (key === 'foodImage' && previous.foodImage?.previewUrl && previous.foodImage.previewUrl !== value?.previewUrl) {
+        revokePreviewUrl(previous.foodImage);
+      }
 
+      return {
+        ...previous,
+        [key]: value,
+      };
+    });
+  }
 
   function handleClose() {
     if (submitState === 'loading') {
@@ -137,7 +173,18 @@ export default function QuickAddComposer({
     return '';
   }
 
-  async function maybeSaveTemplate() {
+  async function resolveFoodImagePayload() {
+    if (form.pendingFoodImage?.blob) {
+      return uploadFoodImage(userId, form.pendingFoodImage, {
+        purpose: 'meal_image',
+        source: 'quick_add',
+      });
+    }
+
+    return sanitizeFoodImageForWrite(form.foodImage);
+  }
+
+  async function maybeSaveTemplate(foodImage = null) {
     if (!form.saveAsTemplate || atTemplateLimit || !userId) {
       return null;
     }
@@ -145,7 +192,8 @@ export default function QuickAddComposer({
     const templatePayload = {
       name: form.name.trim(),
       category: form.category,
-      foodIconId: form.foodIconId || '',
+      foodIconId: foodImage ? '' : form.foodIconId || '',
+      foodImage,
       description: form.description || '',
       defaultServings: form.servings || '1',
       proteinG: form.proteinG || '0',
@@ -191,10 +239,27 @@ export default function QuickAddComposer({
       return;
     }
 
+    let foodImage = null;
+    const uploadedFoodImageForThisSave = Boolean(form.pendingFoodImage?.blob);
+
+    try {
+      foodImage = await resolveFoodImagePayload();
+    } catch (error) {
+      setSubmitState('idle');
+      resolveFeedback?.({
+        variant: 'error',
+        message: error?.message || 'Unable to save this food photo.',
+      });
+      return;
+    }
+
     if (form.saveAsTemplate && !atTemplateLimit) {
-      const createdTemplate = await maybeSaveTemplate();
+      const createdTemplate = await maybeSaveTemplate(foodImage);
 
       if (!createdTemplate?.id) {
+        if (uploadedFoodImageForThisSave && foodImage) {
+          deleteFoodImage(foodImage).catch(() => {});
+        }
         setSubmitState('idle');
         resolveFeedback?.({
           variant: 'error',
@@ -236,7 +301,8 @@ export default function QuickAddComposer({
     const payload = {
       category: form.category,
       templateName: form.name.trim(),
-      foodIconId: form.foodIconId || '',
+      foodIconId: foodImage ? '' : form.foodIconId || '',
+      foodImage,
       description: form.description || '',
       servings,
       proteinG: form.proteinG || '0',
@@ -249,6 +315,9 @@ export default function QuickAddComposer({
     const createdEntry = await logCustomEntry?.(userId, payload, todayKey);
 
     if (!createdEntry) {
+      if (uploadedFoodImageForThisSave && foodImage) {
+        deleteFoodImage(foodImage).catch(() => {});
+      }
       setSubmitState('idle');
       resolveFeedback?.({
         variant: 'error',

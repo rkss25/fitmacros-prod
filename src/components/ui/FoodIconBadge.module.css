@@ -18,6 +18,11 @@
   box-shadow: none;
 }
 
+.photoBadge {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
 .badge[data-size='sm'] {
   width: 34px;
   height: 34px;
@@ -37,6 +42,13 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  display: block;
+}
+
+.photoImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   display: block;
 }
 

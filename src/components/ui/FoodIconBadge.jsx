@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { getFoodIconById } from '../../domain/foodIcons';
+import { resolveFoodImageForDisplay } from '../../domain/foodImages';
+import { getFoodImageDownloadUrl } from '../../lib/firebase/foodImageRepo';
 import { appIcons, getMealIconColorByCategory } from './appIcons';
 import styles from './FoodIconBadge.module.css';
 
@@ -45,6 +47,7 @@ function renderFallbackIcon(category) {
 
 export default function FoodIconBadge({
   foodIconId = '',
+  foodImage = null,
   category = '',
   label = '',
   size = 'md',
@@ -54,18 +57,73 @@ export default function FoodIconBadge({
   fallbackTone = 'meal',
 }) {
   const selectedIcon = getFoodIconById(foodIconId);
+  const selectedImage = useMemo(() => resolveFoodImageForDisplay(foodImage), [foodImage]);
   const [assetFailed, setAssetFailed] = useState(false);
-  const ariaLabel = label || selectedIcon?.label || 'Food icon';
+  const [imageUrl, setImageUrl] = useState('');
+  const [foodImageFailed, setFoodImageFailed] = useState(false);
+  const ariaLabel = label || selectedIcon?.label || (selectedImage ? 'Food photo' : 'Food icon');
   const imageSize = IMAGE_SIZE_BY_BADGE_SIZE[size] || 42;
   const badgeClassName = joinClassNames(
     styles.badge,
     presentation === 'bare' ? styles.bareBadge : styles.surfaceBadge,
+    selectedImage && imageUrl && !foodImageFailed ? styles.photoBadge : '',
     className,
   );
 
   useEffect(() => {
     setAssetFailed(false);
   }, [selectedIcon?.id, selectedIcon?.asset]);
+
+  useEffect(() => {
+    let active = true;
+    setFoodImageFailed(false);
+    setImageUrl('');
+
+    if (!selectedImage) {
+      return undefined;
+    }
+
+    getFoodImageDownloadUrl(selectedImage)
+      .then((nextUrl) => {
+        if (active) {
+          setImageUrl(nextUrl || '');
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setFoodImageFailed(true);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedImage]);
+
+  if (selectedImage && imageUrl && !foodImageFailed) {
+    return (
+      <span
+        className={badgeClassName}
+        data-size={size}
+        role="img"
+        aria-label={ariaLabel}
+        title={ariaLabel}
+      >
+        <img
+          className={styles.photoImage}
+          src={imageUrl}
+          alt=""
+          aria-hidden="true"
+          loading={imageLoading}
+          decoding="async"
+          width={imageSize}
+          height={imageSize}
+          draggable={false}
+          onError={() => setFoodImageFailed(true)}
+        />
+      </span>
+    );
+  }
 
   if (selectedIcon?.asset && !assetFailed) {
     return (

@@ -11,6 +11,7 @@ export const featureKeys = {
   unlimitedTemplates: 'unlimitedTemplates',
   exports: 'exports',
   aiCoaching: 'aiCoaching',
+  foodPhotoScan: 'foodPhotoScan',
   autoLog: 'autoLog',
   simulator: 'simulator',
   adFree: 'adFree',
@@ -97,6 +98,14 @@ const FEATURE_DEFINITIONS = {
     description:
       'Unlock Premium to use deeper guidance across targets, habits, trends, and planning tools.',
   },
+  [featureKeys.foodPhotoScan]: {
+    key: featureKeys.foodPhotoScan,
+    title: 'Food photo scan',
+    shortLabel: 'Scan',
+    requiredPlan: PLAN_VALUES.PREMIUM,
+    description:
+      'Unlock Premium to estimate calories and macros from food photos while keeping every result editable.',
+  },
   [featureKeys.adFree]: {
     key: featureKeys.adFree,
     title: 'Ad-free experience',
@@ -136,6 +145,7 @@ export function getPlanEntitlements(plan = PLAN_VALUES.FREE) {
       [featureKeys.unlimitedTemplates]: true,
       [featureKeys.exports]: true,
       [featureKeys.aiCoaching]: true,
+      [featureKeys.foodPhotoScan]: true,
       [featureKeys.autoLog]: true,
       [featureKeys.simulator]: true,
       [featureKeys.adFree]: true,
@@ -150,6 +160,7 @@ export function getPlanEntitlements(plan = PLAN_VALUES.FREE) {
     [featureKeys.unlimitedTemplates]: false,
     [featureKeys.exports]: false,
     [featureKeys.aiCoaching]: false,
+    [featureKeys.foodPhotoScan]: false,
     [featureKeys.autoLog]: false,
     [featureKeys.simulator]: false,
     [featureKeys.adFree]: false,

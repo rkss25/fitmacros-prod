@@ -1,5 +1,7 @@
 import { normalizeTemplateInput } from './templates';
 import { normalizeFoodIconId } from './foodIcons';
+import { sanitizeFoodImageForWrite } from './foodImages';
+import { cleanMealDescription } from './mealDescriptions';
 
 const DAILY_LOG_LIMITS = {
   maxServings: 100,
@@ -114,7 +116,8 @@ export function buildTemplateSnapshot(template = {}) {
     name: normalizedTemplate.name,
     category: normalizedTemplate.category,
     favorite: normalizedTemplate.favorite,
-    foodIconId: normalizedTemplate.foodIconId,
+    foodIconId: normalizedTemplate.foodImage ? '' : normalizedTemplate.foodIconId,
+    foodImage: normalizedTemplate.foodImage,
     description: normalizedTemplate.description || '',
     defaultServings: normalizedTemplate.defaultServings,
     proteinG: normalizedTemplate.proteinG,
@@ -400,9 +403,19 @@ export function normalizeDayEntry(entry) {
             entry.template_snapshot?.food_icon_id ||
             ''
         ),
+    foodImage: isAdjustment
+      ? null
+      : sanitizeFoodImageForWrite(
+          entry.foodImage ||
+            entry.food_image ||
+            entry.templateSnapshot?.foodImage ||
+            entry.template_snapshot?.foodImage ||
+            entry.template_snapshot?.food_image ||
+            null
+        ),
     description: isAdjustment
       ? ''
-      : clampTextLength(
+      : cleanMealDescription(
           entry.description || entry.templateSnapshot?.description || entry.template_snapshot?.description || '',
           DAILY_LOG_LIMITS.maxDescriptionLength
         ),
@@ -563,7 +576,8 @@ export function sanitizeDayEntryForWrite(entry = {}) {
     templateId: normalizedEntry.templateId,
     templateName: normalizedEntry.templateName,
     category: normalizedEntry.category,
-    foodIconId: normalizedEntry.foodIconId || '',
+    foodIconId: normalizedEntry.foodImage ? '' : normalizedEntry.foodIconId || '',
+    foodImage: normalizedEntry.foodImage,
     servings: isAdjustment
       ? 1
       : Math.min(normalizedEntry.servings, DAILY_LOG_LIMITS.maxServings),
@@ -617,7 +631,8 @@ export function buildLoggedEntryFromTemplate(
     templateId: normalizedTemplate.id || null,
     templateName: normalizedTemplate.name || 'Meal',
     category: normalizedTemplate.category || 'uncategorized',
-    foodIconId: normalizedTemplate.foodIconId || '',
+    foodIconId: normalizedTemplate.foodImage ? '' : normalizedTemplate.foodIconId || '',
+    foodImage: normalizedTemplate.foodImage,
     description: normalizedTemplate.description || '',
     servings: safeServings,
     proteinG: toFiniteNumber(normalizedTemplate.proteinG || 0) * safeServings,
@@ -640,7 +655,8 @@ export function buildLoggedEntryFromTemplate(
     templateId: entry.templateId,
     templateName: entry.templateName,
     category: entry.category,
-    foodIconId: entry.foodIconId || '',
+    foodIconId: entry.foodImage ? '' : entry.foodIconId || '',
+    foodImage: entry.foodImage || null,
     description: entry.description || '',
     servings: entry.servings,
     proteinG: entry.proteinG,

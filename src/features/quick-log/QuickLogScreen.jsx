@@ -27,11 +27,16 @@ import {
   isAutoLoggedEntry,
 } from '../../domain/dailyLogs';
 import { featureKeys } from '../../domain/features';
+import FoodScannerComposer from '../assisted-entry/FoodScannerComposer';
+import { buildMealFormFromScannerResult } from '../assisted-entry/scannerResultMapping';
 import { getTemplatePremiumLockPromptCopy, isTemplatePremiumLocked } from '../../domain/templates';
 import { CURATED_FOODS, buildCuratedFoodLogPayload } from '../../domain/curatedFoods';
 import QuickAddComposer from './components/QuickAddComposer';
 import { useAuthUser } from '../../stores/authStore.selectors';
-import { useUsageState } from '../../stores/billingStore.selectors';
+import {
+  useFeatureAllowed,
+  useUsageState,
+} from '../../stores/billingStore.selectors';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import {
   useHistoryDays,
@@ -94,6 +99,7 @@ export default function QuickLogScreen() {
     featureKeys.unlimitedTemplates,
     templates.length
   );
+  const hasFoodPhotoScanAccess = useFeatureAllowed(featureKeys.foodPhotoScan);
   const templateLimit = templateUsage.limit;
   const atTemplateLimit = !templateUsage.hasCapacity;
   const { openPremiumPrompt, premiumPromptModal } = usePremiumPrompt('quick_log');
@@ -130,6 +136,9 @@ export default function QuickLogScreen() {
     );
   });
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [quickAddInitialForm, setQuickAddInitialForm] = useState(null);
+  const [quickAddInitialFormKey, setQuickAddInitialFormKey] = useState('');
+  const [scannerMode, setScannerMode] = useState('');
   const [inlineLogActionKey, setInlineLogActionKey] = useState('');
   const [inlineLogActionState, setInlineLogActionState] = useState('idle');
   const [favoriteActionTemplateId, setFavoriteActionTemplateId] = useState('');
@@ -289,12 +298,29 @@ export default function QuickLogScreen() {
     );
   }, [activeCategory, eligibleRecentEntries, normalizedSearch]);
 
-  function openQuickAdd() {
+  function openQuickAdd(initialForm = null) {
+    setQuickAddInitialForm(initialForm);
+    setQuickAddInitialFormKey(initialForm ? `${Date.now()}-${Math.random()}` : '');
     setQuickAddOpen(true);
   }
 
   function closeQuickAdd() {
     setQuickAddOpen(false);
+  }
+
+  function openScanner(nextMode) {
+    if (nextMode === 'food_photo' && !hasFoodPhotoScanAccess) {
+      openPremiumPrompt(featureKeys.foodPhotoScan);
+      return;
+    }
+
+    setScannerMode(nextMode);
+  }
+
+  function handleScannerResult(result) {
+    const scannerForm = buildMealFormFromScannerResult(result, 'quick_log');
+    setScannerMode('');
+    openQuickAdd(scannerForm);
   }
 
   async function handleTemplateFavoriteToggle(template) {
@@ -406,6 +432,32 @@ export default function QuickLogScreen() {
     }, 320);
   }
 
+
+  const quickAddMenuItems = [
+    {
+      key: 'manual',
+      label: 'Manual',
+      description: 'Enter food details yourself.',
+      icon: appIcons.actions.editLine,
+      onSelect: () => openQuickAdd(),
+    },
+    {
+      key: 'barcode',
+      label: 'Barcode',
+      description: 'Scan a packaged food barcode.',
+      icon: appIcons.quickLog.system,
+      onSelect: () => openScanner('barcode'),
+    },
+    {
+      key: 'scan',
+      label: 'Scan',
+      description: hasFoodPhotoScanAccess ? 'Estimate from a food photo.' : 'Premium food photo estimate.',
+      icon: appIcons.profile.camera,
+      premiumLocked: !hasFoodPhotoScanAccess,
+      onSelect: () => openScanner('food_photo'),
+    },
+  ];
+
   const isBusy = entryLogging || templateSaving;
   const disableOtherInlineActions = Boolean(inlineLogActionKey);
   const disableSections = quickAddOpen;
@@ -433,8 +485,10 @@ export default function QuickLogScreen() {
           filterOptions={categoryOptions}
           activeFilter={activeCategory}
           onFilterChange={setActiveCategory}
-          onQuickAdd={openQuickAdd}
-          quickAddDisabled={quickAddOpen}
+          onQuickAdd={() => openQuickAdd()}
+          quickAddDisabled={quickAddOpen || Boolean(scannerMode)}
+          quickAddMenuItems={quickAddMenuItems}
+          quickAddTriggerTitle="Add food"
         />
       </div>
 
@@ -468,6 +522,7 @@ export default function QuickLogScreen() {
                     name={entry.templateName}
                     category={entry.category}
                     foodIconId={entry.foodIconId || entry.templateSnapshot?.foodIconId || template?.foodIconId || ''}
+                    foodImage={entry.foodImage || entry.templateSnapshot?.foodImage || template?.foodImage || null}
                     showServings={false}
                     actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
                     actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
@@ -562,6 +617,7 @@ export default function QuickLogScreen() {
                     name={template.name}
                     category={template.category}
                     foodIconId={template.foodIconId || ''}
+                    foodImage={template.foodImage || null}
                     showServings={false}
                     actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
                     actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
@@ -637,6 +693,7 @@ export default function QuickLogScreen() {
                   name={food.name}
                   category={food.category}
                   foodIconId={food.foodIconId || ''}
+                  foodImage={food.foodImage || null}
                   showServings={false}
                   actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
                   actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
@@ -705,6 +762,7 @@ export default function QuickLogScreen() {
                     name={template.name}
                     category={template.category}
                     foodIconId={template.foodIconId || ''}
+                    foodImage={template.foodImage || null}
                     showServings={false}
                     actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
                     actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
@@ -762,6 +820,14 @@ export default function QuickLogScreen() {
 
       {premiumPromptModal}
 
+      <FoodScannerComposer
+        open={Boolean(scannerMode)}
+        mode={scannerMode || 'barcode'}
+        onClose={() => setScannerMode('')}
+        onResult={handleScannerResult}
+        onManualEntry={() => { setScannerMode(''); openQuickAdd(); }}
+      />
+
       <QuickAddComposer
         open={quickAddOpen}
         onClose={closeQuickAdd}
@@ -775,6 +841,8 @@ export default function QuickLogScreen() {
         logCustomEntry={logCustomEntry}
         resolveFeedback={resolveFeedback}
         openPremiumPrompt={openPremiumPrompt}
+        initialForm={quickAddInitialForm}
+        initialFormKey={quickAddInitialFormKey}
       />
     </section>
   );

@@ -8,6 +8,7 @@ export default function FoodEntryDetailsPopup({
   title,
   category,
   foodIconId = '',
+  foodImage = null,
   kcal,
   proteinG,
   carbsG,
@@ -33,6 +34,7 @@ export default function FoodEntryDetailsPopup({
         <FoodDetailHero
           category={category}
           foodIconId={foodIconId}
+          foodImage={foodImage}
           title={title}
           action={action}
         />
@@ -52,11 +54,11 @@ export default function FoodEntryDetailsPopup({
   );
 }
 
-function FoodDetailHero({ category, foodIconId, title, action = null }) {
+function FoodDetailHero({ category, foodIconId, foodImage, title, action = null }) {
   return (
     <div className={styles.foodDetailHero}>
       {action ? <div className={styles.foodDetailHeroAction}>{action}</div> : null}
-      <FoodIconBadge foodIconId={foodIconId} category={category} label={title ? `${title} icon` : 'Food icon'} size="lg" className={styles.foodDetailHeroIcon} />
+      <FoodIconBadge foodIconId={foodIconId} foodImage={foodImage} category={category} label={title ? `${title} icon` : 'Food icon'} size="lg" className={styles.foodDetailHeroIcon} />
       <h3 className={styles.foodDetailTitle} title={title}>{title}</h3>
     </div>
   );

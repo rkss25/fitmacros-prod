@@ -707,6 +707,7 @@ function JobRunsTable({ jobs = [], onDownload }) {
               <th scope="col">Released</th>
               <th scope="col">Failures</th>
               <th scope="col">Runtime</th>
+              <th scope="col">Remarks</th>
             </tr>
           </thead>
           <tbody>
@@ -723,6 +724,7 @@ function JobRunsTable({ jobs = [], onDownload }) {
                 <td>{formatNumber(getJobRunMetricAny(job, ['skippedDeleted', 'templatesUnlocked']))}</td>
                 <td>{formatNumber(getJobRunMetric(job, 'failures'))}</td>
                 <td>{formatNumber(getJobRunMetric(job, 'durationMs') / 1000, { maximumFractionDigits: 1 })}s</td>
+                <td className={styles.jobLogRemarksCell}>{job.remarks || ''}</td>
               </tr>
             ))}
           </tbody>
@@ -1195,7 +1197,7 @@ export default function AdminScreen() {
   function handleDownloadJobRuns() {
     const selectedOption = getSelectedServerJobOption(selectedServerJobKey);
     const rows = getCachedJobRunsForType(adminData, selectedOption.type);
-    const headers = ['createdAt', 'type', 'mode', 'status', 'due', 'checked', 'work', 'current', 'completed', 'released', 'failures', 'durationMs', 'summary'];
+    const headers = ['createdAt', 'type', 'mode', 'status', 'due', 'checked', 'work', 'current', 'completed', 'released', 'failures', 'durationMs', 'summary', 'remarks'];
     const csvRows = [headers.join(',')];
 
     rows.forEach((job) => {
@@ -1213,6 +1215,7 @@ export default function AdminScreen() {
         failures: getJobRunMetric(job, 'failures'),
         durationMs: getJobRunMetric(job, 'durationMs'),
         summary: job.summary || '',
+        remarks: job.remarks || '',
       };
 
       csvRows.push(headers.map((header) => escapeCsvValue(values[header])).join(','));

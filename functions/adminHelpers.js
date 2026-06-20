@@ -114,7 +114,7 @@ function buildAdminAuditPayload({ admin, action, targetType = 'system', targetId
   };
 }
 
-function buildAdminJobRunPayload({ admin, type, mode = 'read', scope = 'system', status = 'completed', summary = '', resultSummary = {}, metadata = {} }) {
+function buildAdminJobRunPayload({ admin, type, mode = 'read', scope = 'system', status = 'completed', summary = '', remarks = '', resultSummary = {}, metadata = {} }) {
   return {
     requestedByUid: String(admin?.uid || '').trim(),
     requestedByEmail: String(admin?.email || '').trim(),
@@ -124,6 +124,7 @@ function buildAdminJobRunPayload({ admin, type, mode = 'read', scope = 'system',
     scope: String(scope || 'system').trim().slice(0, 120),
     status: String(status || 'completed').trim().slice(0, 60),
     summary: String(summary || '').trim().slice(0, 500),
+    remarks: String(remarks || '').trim().slice(0, 500),
     resultSummary: sanitizeMetadata(resultSummary),
     metadata: sanitizeMetadata(metadata),
     schemaVersion: 1,
@@ -158,6 +159,7 @@ function serializeAdminJobRun(doc) {
     scope: String(data.scope || ''),
     status: String(data.status || ''),
     summary: String(data.summary || ''),
+    remarks: String(data.remarks || ''),
     resultSummary: sanitizeMetadata(data.resultSummary || {}),
     requestedByEmail: String(data.requestedByEmail || ''),
     createdAt: timestampToIso(data.createdAt),

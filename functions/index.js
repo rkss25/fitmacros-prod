@@ -25,6 +25,18 @@ const {
 const { turnstileSecretKeySecret, readTurnstileConfig, isTurnstileConfigured, verifyTurnstileToken } = require('./submissionBotProtectionHelpers');
 const { ACCOUNT_DELETION_MODES, buildAccountDeletionState, deriveAccountDeletionStatus, normalizeDeletionMode } = require('./accountDeletionHelpers');
 const {
+  buildGeminiFoodPhotoRequest,
+  extractGeminiText,
+  getBarcodeCacheExpiresAt,
+  normalizeBarcode,
+  normalizeFoodPhotoEstimate,
+  normalizeOpenFoodFactsProduct,
+  parseJsonFromText,
+  sanitizeCachedBarcodeProduct,
+  validateFoodPhotoRequest,
+} = require('./foodScannerHelpers');
+
+const {
   PREMIUM_ENTITLEMENTS,
   FREE_ENTITLEMENTS,
 } = require('./billingEntitlements');
@@ -76,6 +88,7 @@ const db = admin.firestore();
 const REGION = process.env.PADDLE_FUNCTIONS_REGION || 'us-central1';
 const paddleApiKeySecret = defineSecret('PADDLE_API_KEY');
 const paddleWebhookSecretSecret = defineSecret('PADDLE_WEBHOOK_SECRET');
+const geminiApiKeySecret = defineSecret('GEMINI_API_KEY');
 const ADMIN_JOB_RUN_RETENTION_LIMIT = 48;
 const ADMIN_JOB_RUN_DEFAULT_RETENTION_LIMIT = 10;
 const SERVER_ACCESS_TIERS = {
@@ -1126,6 +1139,76 @@ function buildRetentionCutoff(days = 90, nowMs = Date.now()) {
   return admin.firestore.Timestamp.fromMillis(nowMs - safeDays * 24 * 60 * 60 * 1000);
 }
 
+function sanitizeAdminJobFailureCause(value = '') {
+  return String(value || '')
+    .replace(/Bearer\s+[A-Za-z0-9._~+/-]+=*/gi, 'Bearer [redacted]')
+    .replace(/pdl_[A-Za-z0-9_-]+/gi, '[redacted]')
+    .replace(/sk_[A-Za-z0-9_-]+/gi, '[redacted]')
+    .replace(/api[_-]?key[=:]\s*[^\s,;]+/gi, 'api_key=[redacted]')
+    .replace(/token[=:]\s*[^\s,;]+/gi, 'token=[redacted]')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 220);
+}
+
+function getAdminJobErrorMessage(error, fallback = 'job_failed') {
+  return sanitizeAdminJobFailureCause(
+    error?.message || error?.code || error?.reasonCode || fallback
+  ) || fallback;
+}
+
+function appendAdminJobFailureCause(summary = {}, error, details = {}) {
+  if (!summary || typeof summary !== 'object') return;
+  const cause = getAdminJobErrorMessage(error, details.fallback || 'job_failed');
+  if (!Array.isArray(summary.failureCauses)) {
+    summary.failureCauses = [];
+  }
+  if (cause && !summary.failureCauses.includes(cause)) {
+    summary.failureCauses.push(cause);
+  }
+
+  const retryAtIso = String(details.retryAtIso || '').trim();
+  if (retryAtIso) {
+    summary.retryAtIso = retryAtIso;
+  }
+
+  const backoffMinutes = Number(details.backoffMinutes || 0);
+  if (Number.isFinite(backoffMinutes) && backoffMinutes > 0) {
+    summary.retryBackoffMinutes = Math.round(backoffMinutes);
+  }
+}
+
+function buildAdminJobRunRemarks(result = {}) {
+  const status = String(result.status || '').trim().toLowerCase();
+  const failures = Number(result.failures || 0);
+  const rawCauses = Array.isArray(result.failureCauses)
+    ? result.failureCauses
+    : result.error
+      ? [result.error]
+      : [];
+  const causes = Array.from(new Set(
+    rawCauses
+      .map((entry) => sanitizeAdminJobFailureCause(entry))
+      .filter(Boolean)
+  )).slice(0, 3);
+
+  if (status !== 'failed' && failures <= 0 && causes.length === 0) {
+    return '';
+  }
+
+  const failurePrefix = failures > 1 ? `${failures} failures` : '1 failure';
+  const causeText = causes.length ? causes.join('; ') : 'No failure cause was captured.';
+  const retryAtIso = String(result.retryAtIso || '').trim();
+  const retryBackoffMinutes = Number(result.retryBackoffMinutes || 0);
+  const retryText = Number.isFinite(retryBackoffMinutes) && retryBackoffMinutes > 0
+    ? ` Retry scheduled after ${retryBackoffMinutes} minutes.`
+    : retryAtIso
+      ? ` Retry scheduled at ${retryAtIso}.`
+      : '';
+
+  return sanitizeAdminJobFailureCause(`${failurePrefix}: ${causeText}.${retryText}`);
+}
+
 async function writeAdminAuditLog(adminContext, details = {}) {
   const payload = buildAdminAuditPayload({
     admin: adminContext,
@@ -1957,6 +2040,31 @@ function normalizeText(value = '', fallback = '') {
   return String(value ?? fallback).trim();
 }
 
+function sanitizeFoodImageForServer(value = null) {
+  if (!value || typeof value !== 'object') return null;
+  const source = normalizeText(value.source || '');
+  const storagePath = normalizeText(value.storagePath || '').slice(0, 500);
+  const contentType = normalizeText(value.contentType || '').slice(0, 32);
+  const allowedContentTypes = new Set(['image/webp', 'image/jpeg']);
+
+  if (source !== 'uploaded' || !storagePath.startsWith('meal_images/')) {
+    return null;
+  }
+
+  const width = Math.min(4096, Math.max(0, Math.round(Number(value.width || 0))));
+  const height = Math.min(4096, Math.max(0, Math.round(Number(value.height || 0))));
+  const sizeBytes = Math.min(250 * 1024, Math.max(0, Math.round(Number(value.sizeBytes || 0))));
+
+  return {
+    source: 'uploaded',
+    storagePath,
+    contentType: allowedContentTypes.has(contentType) ? contentType : 'image/webp',
+    width,
+    height,
+    sizeBytes,
+  };
+}
+
 function roundMacroValue(value) {
   const number = Number(value);
   return Number.isFinite(number) ? Math.round(number * 100) / 100 : 0;
@@ -2009,7 +2117,8 @@ function normalizeTemplateForServer(id, data = {}) {
     name: normalizeText(data.name || 'Meal', 'Meal').slice(0, 80) || 'Meal',
     category: normalizeText(data.category || 'uncategorized', 'uncategorized').slice(0, 40) || 'uncategorized',
     favorite: Boolean(data.favorite),
-    foodIconId: normalizeText(data.foodIconId || '').slice(0, 80),
+    foodIconId: sanitizeFoodImageForServer(data.foodImage) ? '' : normalizeText(data.foodIconId || '').slice(0, 80),
+    foodImage: sanitizeFoodImageForServer(data.foodImage),
     description: normalizeText(data.description || '').slice(0, 2000),
     defaultServings: Math.max(roundMacroValue(data.defaultServings || 1), 0),
     proteinG: clampNonNegativeNumber(data.proteinG),
@@ -2080,7 +2189,8 @@ function buildTemplateSnapshotForServer(template = {}) {
     name: template.name,
     category: template.category,
     favorite: Boolean(template.favorite),
-    foodIconId: template.foodIconId || '',
+    foodIconId: template.foodImage ? '' : template.foodIconId || '',
+    foodImage: template.foodImage || null,
     description: template.description || '',
     defaultServings: Number(template.defaultServings || 1),
     proteinG: Number(template.proteinG || 0),
@@ -2099,7 +2209,8 @@ function buildAutoLogEntryForServer(template, dayKey, slotKey) {
     templateId: template.id,
     templateName: template.name || 'Meal',
     category: template.category || 'uncategorized',
-    foodIconId: template.foodIconId || '',
+    foodIconId: template.foodImage ? '' : template.foodIconId || '',
+    foodImage: template.foodImage || null,
     description: template.description || '',
     servings,
     proteinG: roundMacroValue(Number(template.proteinG || 0) * servings),
@@ -2262,7 +2373,8 @@ function getScheduleTemplateSnapshot(template = {}) {
     name: template.name || 'Meal',
     category: template.category || 'uncategorized',
     favorite: Boolean(template.favorite),
-    foodIconId: template.foodIconId || '',
+    foodIconId: template.foodImage ? '' : template.foodIconId || '',
+    foodImage: template.foodImage || null,
     description: template.description || '',
     defaultServings: Number(template.defaultServings || 1),
     proteinG: Number(template.proteinG || 0),
@@ -3053,6 +3165,7 @@ async function failPremiumBillingQueueDoc(uid, error, claim = {}, options = {}) 
   const attemptCount = Math.max(Number(claim.attemptCount || 1), 1);
   const backoffMinutes = Math.min(24 * 60, Math.max(15, 15 * (2 ** Math.min(attemptCount - 1, 5))));
   const retryAt = admin.firestore.Timestamp.fromMillis(Date.now() + backoffMinutes * 60 * 1000);
+  const errorMessage = getAdminJobErrorMessage(error, 'premium_billing_reconciliation_failed');
 
   await premiumBillingReconciliationQueueRef(safeUid).set({
     uid: safeUid,
@@ -3063,13 +3176,19 @@ async function failPremiumBillingQueueDoc(uid, error, claim = {}, options = {}) 
     reconcileReason: 'retry_after_failure',
     queueStatus: 'failed',
     lastResult: 'failed',
-    lastError: String(error?.message || 'premium_billing_reconciliation_failed').slice(0, 240),
+    lastError: errorMessage,
     lastRunAt: admin.firestore.FieldValue.serverTimestamp(),
     lockedUntil: admin.firestore.Timestamp.fromMillis(Date.now() - 1000),
     lockedBy: null,
     source: options.source || 'premium_billing_reconciliation',
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   }, { merge: true });
+
+  return {
+    retryAtIso: retryAt.toDate().toISOString(),
+    backoffMinutes,
+    errorMessage,
+  };
 }
 
 function buildPremiumBillingJobRunSummary(result = {}) {
@@ -3110,6 +3229,7 @@ async function runPremiumBillingReconciliationCore({
     skippedLocked: 0,
     skippedInvalid: 0,
     failures: 0,
+    failureCauses: [],
     hasMore: dueQueueDocs.length >= safeLimit,
     generatedAt: new Date(startedAtMs).toISOString(),
   };
@@ -3160,7 +3280,8 @@ async function runPremiumBillingReconciliationCore({
       });
     } catch (error) {
       summary.failures += 1;
-      await failPremiumBillingQueueDoc(uid, error, claim, { source });
+      const failureResult = await failPremiumBillingQueueDoc(uid, error, claim, { source });
+      appendAdminJobFailureCause(summary, error, failureResult);
       logger.error('premium_billing_queue_reconcile_failed', {
         uid,
         source,
@@ -3295,6 +3416,7 @@ async function failTemplateAccessQueueDoc(uid, error, claim = {}, options = {}) 
   const attemptCount = Math.max(Number(claim.attemptCount || 1), 1);
   const backoffMinutes = Math.min(24 * 60, Math.max(15, 15 * (2 ** Math.min(attemptCount - 1, 5))));
   const retryAt = admin.firestore.Timestamp.fromMillis(Date.now() + backoffMinutes * 60 * 1000);
+  const errorMessage = getAdminJobErrorMessage(error, 'template_access_reconciliation_failed');
 
   await templateAccessReconciliationQueueRef(safeUid).set({
     uid: safeUid,
@@ -3304,13 +3426,19 @@ async function failTemplateAccessQueueDoc(uid, error, claim = {}, options = {}) 
     reconcileReason: 'retry_after_failure',
     queueStatus: 'failed',
     lastResult: 'failed',
-    lastError: String(error?.message || 'template_access_reconciliation_failed').slice(0, 240),
+    lastError: errorMessage,
     lastRunAt: admin.firestore.FieldValue.serverTimestamp(),
     lockedUntil: admin.firestore.Timestamp.fromMillis(Date.now() - 1000),
     lockedBy: null,
     triggerSource: options.source || 'template_access_reconciliation',
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   }, { merge: true });
+
+  return {
+    retryAtIso: retryAt.toDate().toISOString(),
+    backoffMinutes,
+    errorMessage,
+  };
 }
 
 function getTemplateAccessSortMs(template = {}, fieldName = '') {
@@ -3505,6 +3633,7 @@ async function runTemplateAccessReconciliationCore({
     skippedLocked: 0,
     skippedInvalid: 0,
     failures: 0,
+    failureCauses: [],
     hasMore: dueQueueDocs.length >= safeLimit,
     generatedAt: new Date(startedAtMs).toISOString(),
   };
@@ -3542,7 +3671,8 @@ async function runTemplateAccessReconciliationCore({
       });
     } catch (error) {
       summary.failures += 1;
-      await failTemplateAccessQueueDoc(claim.uid, error, claim, { source });
+      const failureResult = await failTemplateAccessQueueDoc(claim.uid, error, claim, { source });
+      appendAdminJobFailureCause(summary, error, failureResult);
       logger.error('template_access_queue_reconcile_failed', {
         uid: claim.uid,
         source,
@@ -3875,6 +4005,7 @@ async function runAdminServerJob({ mode = 'dry_run', jobKeyOrType = '', adminCon
     scope: definition.scope,
     status,
     summary,
+    remarks: buildAdminJobRunRemarks(normalizedResult),
     resultSummary: definition.buildSummary(normalizedResult),
     metadata: {
       source: 'admin_manual',
@@ -4482,6 +4613,114 @@ exports.syncPaddleBillingState = onRequest(
   }
 );
 
+
+exports.lookupBarcodeProduct = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    const scannerConfig = readScannerRequestConfig('barcode');
+    if (!assertProtectedRequestOrigin(req, res, scannerConfig)) return;
+
+    const authToken = await authenticateHttpRequest(req);
+    if (!authToken?.uid) {
+      res.status(401).json({ error: 'Sign in to scan barcodes.' });
+      return;
+    }
+
+    const rateAllowed = await enforceDurableSubmissionRateLimit(
+      req,
+      res,
+      buildScopedRateKey('scanner:barcode', authToken.uid),
+      scannerConfig
+    );
+    if (!rateAllowed) return;
+
+    const body = await readJsonBody(req);
+    const barcode = normalizeBarcode(body?.barcode);
+    if (!barcode) {
+      res.status(400).json({ error: 'Enter a valid barcode.' });
+      return;
+    }
+
+    try {
+      const cachedProduct = await readBarcodeCache(barcode);
+      if (cachedProduct) {
+        res.status(200).json({ ok: true, result: cachedProduct, cached: true });
+        return;
+      }
+
+      const product = await lookupOpenFoodFactsProduct(barcode);
+      if (!product) {
+        res.status(404).json({ error: 'Product was not found. Enter details manually.' });
+        return;
+      }
+
+      await writeBarcodeCache(barcode, product).catch((error) => {
+        logger.warn('barcode_cache_write_failed', { barcodeHash: buildScopedRateKey('barcode', barcode), message: error?.message || '' });
+      });
+
+      res.status(200).json({ ok: true, result: product, cached: false });
+    } catch (error) {
+      logger.warn('barcode_lookup_failed', {
+        barcodeHash: buildScopedRateKey('barcode', barcode),
+        status: error?.status || null,
+        message: error?.message || '',
+      });
+      res.status(error?.status === 404 ? 404 : 502).json({ error: 'Barcode lookup is unavailable. Try manual entry.' });
+    }
+  }
+);
+
+exports.estimateFoodPhoto = onRequest(
+  { region: REGION, secrets: [geminiApiKeySecret], timeoutSeconds: 60, memory: '512MiB' },
+  async (req, res) => {
+    const scannerConfig = readScannerRequestConfig('food_photo');
+    if (!assertProtectedRequestOrigin(req, res, scannerConfig)) return;
+
+    const authToken = await authenticateHttpRequest(req);
+    if (!authToken?.uid) {
+      res.status(401).json({ error: 'Sign in to scan food photos.' });
+      return;
+    }
+
+    const serverAccess = await resolveServerFeatureAccessForUser(authToken.uid);
+    if (!serverAccess.hasFullAccess) {
+      res.status(403).json({ error: 'Food photo scan requires Premium.' });
+      return;
+    }
+
+    const rateAllowed = await enforceDurableSubmissionRateLimit(
+      req,
+      res,
+      buildScopedRateKey('scanner:food_photo', authToken.uid),
+      scannerConfig
+    );
+    if (!rateAllowed) return;
+
+    const body = await readJsonBody(req);
+    const validated = validateFoodPhotoRequest(body);
+    if (!validated.ok) {
+      res.status(400).json({ error: validated.error });
+      return;
+    }
+
+    try {
+      const estimate = await callGeminiFoodPhotoEstimate(validated);
+      res.status(200).json({ ok: true, estimate });
+    } catch (error) {
+      const isNotConfigured = error?.code === 'not_configured';
+      logger.warn('food_photo_estimate_failed', {
+        reason: error?.code || error?.message || 'unknown',
+        status: error?.status || null,
+      });
+      res.status(isNotConfigured ? 503 : 502).json({
+        error: isNotConfigured
+          ? 'Food photo scan is not configured yet.'
+          : 'Unable to estimate this photo. Enter details manually.',
+      });
+    }
+  }
+);
+
 exports.paddleWebhook = onRequest(
   {
     region: REGION,
@@ -4588,6 +4827,136 @@ function readPublicSubmissionConfig() {
   };
 }
 
+
+
+function readScannerRequestConfig(type = 'barcode') {
+  const publicConfig = readPublicSubmissionConfig();
+  const defaultWindow = type === 'food_photo' ? 20_000 : 4_000;
+  return {
+    allowedOrigins: publicConfig.allowedOrigins,
+    allowedOriginPatterns: publicConfig.allowedOriginPatterns,
+    rateLimitCollection: String(process.env.SCANNER_RATE_LIMIT_COLLECTION || '_scannerRateLimits').trim() || '_scannerRateLimits',
+    rateLimitWindowMs: clampInteger(
+      type === 'food_photo'
+        ? process.env.FOOD_SCAN_RATE_LIMIT_WINDOW_MS
+        : process.env.BARCODE_SCAN_RATE_LIMIT_WINDOW_MS,
+      defaultWindow,
+      1_000,
+      300_000
+    ),
+  };
+}
+
+function readBarcodeCacheConfig() {
+  return {
+    collection: String(process.env.BARCODE_PRODUCT_CACHE_COLLECTION || 'barcodeProductCache').trim() || 'barcodeProductCache',
+  };
+}
+
+function readFoodPhotoScanConfig() {
+  return {
+    geminiApiKey: readSecretValue(geminiApiKeySecret, 'GEMINI_API_KEY'),
+    model: String(process.env.GEMINI_FOOD_SCAN_MODEL || 'gemini-2.5-flash-lite').trim() || 'gemini-2.5-flash-lite',
+    timeoutMs: clampInteger(process.env.FOOD_SCAN_TIMEOUT_MS, 20_000, 5_000, 60_000),
+  };
+}
+
+async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 12000) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetch(url, {
+      ...options,
+      signal: controller.signal,
+    });
+    const text = await response.text();
+    let json = null;
+    try {
+      json = text ? JSON.parse(text) : null;
+    } catch {
+      json = null;
+    }
+    return { response, json, text };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function readBarcodeCache(barcode) {
+  const { collection } = readBarcodeCacheConfig();
+  const snapshot = await db.collection(collection).doc(barcode).get();
+  if (!snapshot.exists) return null;
+  const data = snapshot.data() || {};
+  const expiresAt = data.expiresAt?.toMillis?.() || 0;
+  if (expiresAt && expiresAt < Date.now()) return null;
+  return sanitizeCachedBarcodeProduct(data);
+}
+
+async function writeBarcodeCache(barcode, product) {
+  if (!barcode || !product) return;
+  const { collection } = readBarcodeCacheConfig();
+  await db.collection(collection).doc(barcode).set({
+    ...product,
+    cachedAt: admin.firestore.FieldValue.serverTimestamp(),
+    expiresAt: getBarcodeCacheExpiresAt(admin),
+  }, { merge: true });
+}
+
+async function lookupOpenFoodFactsProduct(barcode) {
+  const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json?fields=code,product_name,product_name_en,generic_name,generic_name_en,brands,brands_tags,serving_size,quantity,nutriments`;
+  const { response, json } = await fetchJsonWithTimeout(url, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+      'User-Agent': 'fitmacros/1.0 (nutrition barcode lookup)',
+    },
+  }, 12_000);
+
+  if (!response.ok) {
+    const error = new Error('barcode_lookup_failed');
+    error.status = response.status;
+    throw error;
+  }
+
+  return normalizeOpenFoodFactsProduct(json, barcode);
+}
+
+async function callGeminiFoodPhotoEstimate({ imageBase64, contentType }) {
+  const config = readFoodPhotoScanConfig();
+  if (!config.geminiApiKey) {
+    const error = new Error('gemini_not_configured');
+    error.code = 'not_configured';
+    throw error;
+  }
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model)}:generateContent?key=${encodeURIComponent(config.geminiApiKey)}`;
+  const requestBody = buildGeminiFoodPhotoRequest({ imageBase64, contentType });
+  const { response, json, text } = await fetchJsonWithTimeout(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(requestBody),
+  }, config.timeoutMs);
+
+  if (!response.ok) {
+    const error = new Error('food_scan_failed');
+    error.status = response.status;
+    error.detail = json?.error?.message || text || '';
+    throw error;
+  }
+
+  const parsed = parseJsonFromText(extractGeminiText(json));
+  if (!parsed) {
+    const error = new Error('food_scan_parse_failed');
+    error.code = 'parse_failed';
+    throw error;
+  }
+
+  return normalizeFoodPhotoEstimate(parsed);
+}
 
 function readMagicLinkEmailConfig() {
   const publicConfig = readPublicSubmissionConfig();
@@ -5040,6 +5409,7 @@ function hasTemplateBusinessFieldsChanged(beforeData = null, afterData = null) {
     'name',
     'category',
     'foodIconId',
+    'foodImage',
     'description',
     'favorite',
     'defaultServings',
@@ -5332,6 +5702,7 @@ exports.scheduledPremiumBillingReconciliation = onSchedule(
         scope: 'premium_billing',
         status: result.failures > 0 ? 'failed' : 'completed',
         summary: `Premium billing reconciliation processed ${result.reconciled} due queue records.`,
+        remarks: buildAdminJobRunRemarks({ ...result, status: result.failures > 0 ? 'failed' : 'completed' }),
         resultSummary: buildPremiumBillingJobRunSummary(result),
         metadata: {
           source: 'scheduled',
@@ -5365,6 +5736,7 @@ exports.scheduledTemplateAccessReconciliation = onSchedule(
         scope: 'template_access',
         status: result.failures > 0 ? 'failed' : 'completed',
         summary: `Template access reconciliation processed ${result.usersReconciled} due users.`,
+        remarks: buildAdminJobRunRemarks({ ...result, status: result.failures > 0 ? 'failed' : 'completed' }),
         resultSummary: buildTemplateAccessJobRunSummary(result),
         metadata: {
           source: 'scheduled',
@@ -5404,6 +5776,7 @@ exports.scheduledAutoLogBackfill = onSchedule(
         scope: 'premium_auto_log',
         status: result.status === 'failed' ? 'failed' : 'completed',
         summary: result.summary || 'Scheduled auto-backfill completed.',
+        remarks: buildAdminJobRunRemarks({ ...result, status: result.status === 'failed' ? 'failed' : 'completed' }),
         resultSummary: buildAutoBackfillJobRunSummary(result),
         metadata: { source: 'scheduled' },
       }
@@ -5456,6 +5829,7 @@ exports.adminPreviewAutoBackfill = onRequest(
         scope: 'premium_auto_log',
         status: result.status === 'failed' ? 'failed' : 'completed',
         summary: result.summary || 'Auto-backfill dry run completed.',
+        remarks: buildAdminJobRunRemarks({ ...result, status: result.status === 'failed' ? 'failed' : 'completed' }),
         resultSummary: buildAutoBackfillJobRunSummary(result),
         metadata: { source: 'admin_manual' },
       });
@@ -5496,6 +5870,7 @@ exports.adminRunAutoBackfill = onRequest(
         scope: 'premium_auto_log',
         status: result.status === 'failed' ? 'failed' : 'completed',
         summary: result.summary || 'Auto-backfill run completed.',
+        remarks: buildAdminJobRunRemarks({ ...result, status: result.status === 'failed' ? 'failed' : 'completed' }),
         resultSummary: buildAutoBackfillJobRunSummary(result),
         metadata: { source: 'admin_manual' },
       });

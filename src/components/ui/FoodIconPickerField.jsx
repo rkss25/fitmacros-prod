@@ -2,9 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { appIcons } from './appIcons';
 
 import { FOOD_ICON_OPTIONS, normalizeFoodIconId } from '../../domain/foodIcons';
+import { resolveFoodImageForDisplay } from '../../domain/foodImages';
+import { optimizeFoodImage } from '../../lib/images/optimizeFoodImage';
+import { blobToObjectUrl } from '../../lib/images/optimizeImageForWeb';
 import BottomComposer from './BottomComposer';
 import FoodIconBadge from './FoodIconBadge';
+import ImageActionMenu from './ImageActionMenu';
 import SearchField from './SearchField';
+import { FileEntryControl } from './SharedFormControls';
 
 import styles from './FoodIconPickerField.module.css';
 
@@ -42,12 +47,25 @@ function queueRenderBatch(callback) {
   return () => window.clearTimeout(timeoutId);
 }
 
-export default function FoodIconPickerField({ value = '', category = '', onChange, disabled = false }) {
+export default function FoodIconPickerField({
+  value = '',
+  foodImage = null,
+  category = '',
+  onChange,
+  onFoodImageChange,
+  onFoodImageError,
+  disabled = false,
+}) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const [visibleIconCount, setVisibleIconCount] = useState(INITIAL_VISIBLE_ICON_COUNT);
+  const [imageProcessing, setImageProcessing] = useState(false);
+  const [imageError, setImageError] = useState('');
   const searchInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
+  const imageInputRef = useRef(null);
   const selectedValue = normalizeFoodIconId(value);
+  const selectedImage = resolveFoodImageForDisplay(foodImage);
   const selectedIcon = FOOD_ICON_OPTIONS.find((icon) => icon.id === selectedValue) || null;
   const query = searchValue.trim().toLowerCase();
 
@@ -105,8 +123,18 @@ export default function FoodIconPickerField({ value = '', category = '', onChang
 
   function handleSelect(nextValue) {
     onChange?.(nextValue);
+    onFoodImageChange?.(null, null);
     setPickerOpen(false);
     setSearchValue('');
+    setImageError('');
+  }
+
+  function handleClearSelection() {
+    onChange?.('');
+    onFoodImageChange?.(null, null);
+    setPickerOpen(false);
+    setSearchValue('');
+    setImageError('');
   }
 
   function handleSearchClear() {
@@ -114,24 +142,77 @@ export default function FoodIconPickerField({ value = '', category = '', onChang
     searchInputRef.current?.focus();
   }
 
+  function openCameraPicker() {
+    setImageError('');
+    cameraInputRef.current?.click();
+  }
+
+  function openImagePicker() {
+    setImageError('');
+    imageInputRef.current?.click();
+  }
+
+  async function handleImageFileChange(event) {
+    const file = event.target.files?.[0] || null;
+    event.target.value = '';
+
+    if (!file || disabled) {
+      return;
+    }
+
+    setImageProcessing(true);
+    setImageError('');
+
+    try {
+      const optimizedImage = await optimizeFoodImage(file);
+      const previewUrl = await blobToObjectUrl(optimizedImage.blob);
+      const previewImage = {
+        source: 'pending_upload',
+        previewUrl,
+        contentType: optimizedImage.contentType,
+        width: optimizedImage.width,
+        height: optimizedImage.height,
+        sizeBytes: optimizedImage.sizeBytes,
+      };
+
+      onChange?.('');
+      onFoodImageChange?.(previewImage, optimizedImage);
+      setPickerOpen(false);
+      setSearchValue('');
+    } catch (error) {
+      const message = error?.message || 'Unable to prepare this photo.';
+      setImageError(message);
+      onFoodImageError?.(message);
+    } finally {
+      setImageProcessing(false);
+    }
+  }
+
+  const triggerLabel = selectedImage
+    ? 'Change meal image, selected food photo'
+    : selectedIcon
+      ? `Change meal image, selected ${selectedIcon.label}`
+      : 'Choose meal image';
+
   return (
     <section className={styles.field} aria-labelledby="food-icon-field-label">
-      <span id="food-icon-field-label" className={styles.visuallyHidden}>Food icon</span>
+      <span id="food-icon-field-label" className={styles.visuallyHidden}>Meal image</span>
       <button
         type="button"
         className={joinClassNames(
           styles.triggerButton,
-          selectedValue ? styles.triggerButtonSelected : styles.triggerButtonEmpty,
+          selectedValue || selectedImage ? styles.triggerButtonSelected : styles.triggerButtonEmpty,
         )}
         onClick={() => setPickerOpen(true)}
         disabled={disabled}
-        aria-label={selectedIcon ? `Change food icon, selected ${selectedIcon.label}` : 'Choose food icon'}
+        aria-label={triggerLabel}
       >
-        {selectedValue ? (
+        {selectedValue || selectedImage ? (
           <FoodIconBadge
             foodIconId={selectedValue}
+            foodImage={selectedImage}
             category={category}
-            label={selectedIcon?.label || 'Selected food icon'}
+            label={selectedImage ? 'Selected food photo' : selectedIcon?.label || 'Selected food icon'}
             size="lg"
             presentation="bare"
             imageLoading="eager"
@@ -145,8 +226,8 @@ export default function FoodIconPickerField({ value = '', category = '', onChang
       <BottomComposer
         open={pickerOpen}
         onClose={() => setPickerOpen(false)}
-        title="Set Icon"
-        subtitle="Choose a simple icon for this meal."
+        title="Set Meal Image"
+        subtitle="Use a food icon, take a photo, or choose one from your device."
         width="460px"
         variant="config"
         surface="card"
@@ -157,41 +238,76 @@ export default function FoodIconPickerField({ value = '', category = '', onChang
         initialFocusTarget="container"
       >
         <div className={styles.pickerPanel}>
-          <SearchField
-            ref={searchInputRef}
-            value={searchValue}
-            onChange={setSearchValue}
-            onClear={handleSearchClear}
-            placeholder="Search icons"
-            ariaLabel="Search food icons"
-            disabled={disabled}
+          <FileEntryControl
+            ref={cameraInputRef}
+            className={styles.hiddenFileInput}
+            accept="image/*"
+            capture="environment"
+            ariaLabel="Take food photo"
+            onChange={handleImageFileChange}
+            disabled={disabled || imageProcessing}
+          />
+          <FileEntryControl
+            ref={imageInputRef}
+            className={styles.hiddenFileInput}
+            accept="image/*"
+            ariaLabel="Choose food photo"
+            onChange={handleImageFileChange}
+            disabled={disabled || imageProcessing}
           />
 
-          <div className={styles.grid} role="radiogroup" aria-labelledby="food-icon-field-label">
-            {renderedIcons.map((icon) => {
-              const active = selectedValue === icon.id;
-              return (
-                <button
-                  key={icon.id}
-                  type="button"
-                  className={joinClassNames(styles.optionButton, active ? styles.optionButtonActive : '')}
-                  onClick={() => handleSelect(icon.id)}
-                  disabled={disabled}
-                  aria-checked={active}
-                  role="radio"
-                  title={icon.label}
-                  aria-label={icon.label}
-                >
-                  <FoodIconBadge foodIconId={icon.id} label={icon.label} size="sm" presentation="bare" />
-                  <span className={styles.optionLabel}>{icon.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          <section className={styles.section} aria-labelledby="meal-image-menu-heading">
+            <h3 id="meal-image-menu-heading" className={styles.sectionTitle}>Menu</h3>
+            <ImageActionMenu
+              onClear={handleClearSelection}
+              onCamera={openCameraPicker}
+              onImage={openImagePicker}
+              disabled={disabled || imageProcessing}
+              clearDisabled={!selectedValue && !selectedImage}
+              labels={{ clear: 'Clear', camera: 'Camera', image: 'Image' }}
+            />
+            {imageProcessing ? <p className={styles.statusText}>Optimizing photo…</p> : null}
+            {imageError ? <p className={styles.errorText} role="alert">{imageError}</p> : null}
+          </section>
 
-          {!filteredIcons.length ? (
-            <p className={styles.emptyText}>No icons match “{searchValue.trim()}”. Try another search.</p>
-          ) : null}
+          <section className={styles.section} aria-labelledby="meal-image-icons-heading">
+            <h3 id="meal-image-icons-heading" className={styles.sectionTitle}>Icons</h3>
+            <SearchField
+              ref={searchInputRef}
+              value={searchValue}
+              onChange={setSearchValue}
+              onClear={handleSearchClear}
+              placeholder="Search icons"
+              ariaLabel="Search food icons"
+              disabled={disabled}
+            />
+
+            <div className={styles.grid} role="radiogroup" aria-labelledby="meal-image-icons-heading">
+              {renderedIcons.map((icon) => {
+                const active = selectedValue === icon.id && !selectedImage;
+                return (
+                  <button
+                    key={icon.id}
+                    type="button"
+                    className={joinClassNames(styles.optionButton, active ? styles.optionButtonActive : '')}
+                    onClick={() => handleSelect(icon.id)}
+                    disabled={disabled || imageProcessing}
+                    aria-checked={active}
+                    role="radio"
+                    title={icon.label}
+                    aria-label={icon.label}
+                  >
+                    <FoodIconBadge foodIconId={icon.id} label={icon.label} size="md" presentation="bare" />
+                    <span className={styles.optionLabel}>{icon.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {!filteredIcons.length ? (
+              <p className={styles.emptyText}>No icons match “{searchValue.trim()}”. Try another search.</p>
+            ) : null}
+          </section>
         </div>
       </BottomComposer>
     </section>

@@ -61,21 +61,32 @@
 .cameraPanelComposer,
 .focusPanel {
   display: grid;
-  gap: 16px;
-  min-height: min(420px, calc(var(--visual-viewport-height) - 180px));
+  gap: 18px;
+  min-height: min(440px, calc(var(--visual-viewport-height) - 180px));
   align-content: start;
 }
 
-.picturePanel {
-  justify-items: center;
+.section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--type-size-meta);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
 }
 
 .avatarGrid {
-  --profile-picture-option-size: 124px;
+  --profile-picture-option-size: 72px;
   display: grid;
-  grid-template-columns: repeat(3, var(--profile-picture-option-size));
+  grid-template-columns: repeat(4, minmax(0, var(--profile-picture-option-size)));
   justify-content: center;
-  gap: 16px;
+  gap: 14px 18px;
   width: 100%;
 }
 
@@ -85,12 +96,12 @@
   min-width: var(--profile-picture-option-size);
   min-height: var(--profile-picture-option-size);
   border: 1px solid transparent;
-  border-radius: 999px;
-  background: var(--button-background);
+  border-radius: var(--radius-lg);
+  background: var(--subtle-darker-background);
   color: var(--button-foreground);
   display: grid;
   place-items: center;
-  padding: 0;
+  padding: 5px;
   cursor: pointer;
   overflow: hidden;
   transition: border-color 160ms ease, transform 160ms ease, color 160ms ease, background-color 160ms ease;
@@ -108,7 +119,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .pictureOption:not(:disabled):hover {
-    border-color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 42%, var(--divider));
     color: var(--accent);
     transform: translateY(-1px);
   }
@@ -119,20 +130,11 @@
   opacity: 0.48;
 }
 
-.pictureActionIcon {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  border-radius: inherit;
-  line-height: 0;
-}
-
 .avatarOptionImage {
   width: 100%;
   height: 100%;
   display: block;
-  border-radius: inherit;
+  border-radius: calc(var(--radius-lg) - 4px);
   object-fit: cover;
 }
 
@@ -191,15 +193,14 @@
 
 @media (max-width: 520px) {
   .avatarGrid {
-    --profile-picture-option-size: clamp(72px, calc((100vw - 96px) / 3), 112px);
-    grid-template-columns: repeat(3, var(--profile-picture-option-size));
-    gap: 10px;
+    --profile-picture-option-size: clamp(58px, calc((100vw - 116px) / 4), 76px);
+    gap: 12px 14px;
   }
 }
 
 @media (max-width: 360px) {
   .avatarGrid {
-    --profile-picture-option-size: clamp(68px, calc((100vw - 88px) / 3), 96px);
-    gap: 8px;
+    --profile-picture-option-size: clamp(54px, calc((100vw - 104px) / 4), 68px);
+    gap: 10px 12px;
   }
 }

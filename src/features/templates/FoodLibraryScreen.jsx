@@ -5,10 +5,14 @@ import BottomComposer from '../../components/ui/BottomComposer';
 import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import MealComposerForm from '../../components/ui/MealComposerForm';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
+import { appIcons } from '../../components/ui/appIcons';
+import FoodScannerComposer from '../assisted-entry/FoodScannerComposer';
+import { buildMealFormFromScannerResult } from '../assisted-entry/scannerResultMapping';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
 import { ENTRY_SOURCE_TYPES } from '../../domain/dailyLogs';
+import { sanitizeFoodImageForWrite } from '../../domain/foodImages';
 import { feedbackToastMaster } from '../../stores/uiStore.helpers';
 import {
   buildTemplateMutationInput,
@@ -16,6 +20,7 @@ import {
   isTemplatePremiumLocked,
 } from '../../domain/templates';
 import { hasRequiredMealComposerDetails } from '../../lib/forms/mealComposerValidation';
+import { deleteFoodImage, uploadFoodImage } from '../../lib/firebase/foodImageRepo';
 import { featureKeys } from '../../domain/features';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import {
@@ -109,10 +114,12 @@ export default function FoodLibraryScreen() {
   );
   const [searchText, setSearchText] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
+  const [scannerMode, setScannerMode] = useState('');
 
   const normalizedSearch = searchText.trim().toLowerCase();
   const hasUnlimitedTemplates = templateAccess.allowed;
   const hasAutoLogAccess = useFeatureAllowed(featureKeys.autoLog);
+  const hasFoodPhotoScanAccess = useFeatureAllowed(featureKeys.foodPhotoScan);
   const { openPremiumPrompt, premiumPromptModal } = usePremiumPrompt('templates');
 
   function openLockedTemplatePrompt(template) {
@@ -205,8 +212,34 @@ export default function FoodLibraryScreen() {
     [allSortedTemplates]
   );
 
+
+  const quickAddMenuItems = [
+    {
+      key: 'manual',
+      label: 'Manual',
+      description: 'Create a template yourself.',
+      icon: appIcons.actions.editLine,
+      onSelect: () => openBuilderForCreate(),
+    },
+    {
+      key: 'barcode',
+      label: 'Barcode',
+      description: 'Create from a packaged food barcode.',
+      icon: appIcons.quickLog.system,
+      onSelect: () => openScanner('barcode'),
+    },
+    {
+      key: 'scan',
+      label: 'Scan',
+      description: hasFoodPhotoScanAccess ? 'Create from a food photo estimate.' : 'Premium food photo estimate.',
+      icon: appIcons.profile.camera,
+      premiumLocked: !hasFoodPhotoScanAccess,
+      onSelect: () => openScanner('food_photo'),
+    },
+  ];
+
   const isBuilderBusy = templateSaving || templateDeleting || entryLogging;
-  const backgroundDisabled = builderOpen;
+  const backgroundDisabled = builderOpen || Boolean(scannerMode);
 
   function showError(text) {
     showFeedbackToast({ variant: 'error', message: text });
@@ -227,12 +260,25 @@ export default function FoodLibraryScreen() {
     }, delay);
   }
 
+  function revokeTemplatePreviewUrl(templateForm = form) {
+    const previewUrl = templateForm?.foodImage?.previewUrl;
+    if (previewUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+      URL.revokeObjectURL(previewUrl);
+    }
+  }
+
   function updateField(key, value) {
     if (key === 'kcal') {
       setCaloriesManuallyEdited(true);
     }
 
-    setForm((previous) => ({ ...previous, [key]: value }));
+    setForm((previous) => {
+      if (key === 'foodImage' && previous.foodImage?.previewUrl && previous.foodImage.previewUrl !== value?.previewUrl) {
+        revokeTemplatePreviewUrl(previous);
+      }
+
+      return { ...previous, [key]: value };
+    });
   }
 
   function updateRecurringField(key, value) {
@@ -242,6 +288,7 @@ export default function FoodLibraryScreen() {
   }
 
   function resetBuilder() {
+    revokeTemplatePreviewUrl();
     setForm(initialTemplateForm);
     setCaloriesManuallyEdited(false);
     setEditingTemplateId('');
@@ -254,7 +301,7 @@ export default function FoodLibraryScreen() {
     setRecurringSubmitState('idle');
   }
 
-  function openBuilderForCreate() {
+  function openBuilderForCreate(initialForm = null) {
     if (atTemplateLimit) {
       openPremiumPrompt(
         featureKeys.unlimitedTemplates,
@@ -268,7 +315,37 @@ export default function FoodLibraryScreen() {
     setActiveMenuTemplateId('');
     clearFeedback();
     clearTemplateError();
+    if (initialForm) {
+      setForm({
+        ...initialTemplateForm,
+        ...initialForm,
+      });
+      setCaloriesManuallyEdited(Boolean(initialForm.kcal));
+    }
     setBuilderOpen(true);
+  }
+
+  function openScanner(nextMode) {
+    if (atTemplateLimit) {
+      openPremiumPrompt(
+        featureKeys.unlimitedTemplates,
+        getTemplateLibraryLimitPromptCopy(templateLimit)
+      );
+      return;
+    }
+
+    if (nextMode === 'food_photo' && !hasFoodPhotoScanAccess) {
+      openPremiumPrompt(featureKeys.foodPhotoScan);
+      return;
+    }
+
+    setScannerMode(nextMode);
+  }
+
+  function handleScannerResult(result) {
+    const scannerForm = buildMealFormFromScannerResult(result, 'template');
+    setScannerMode('');
+    openBuilderForCreate(scannerForm);
   }
 
   function openBuilderForEdit(template) {
@@ -303,6 +380,17 @@ export default function FoodLibraryScreen() {
     setBuilderOpen(false);
   }
 
+  async function resolveTemplateFoodImagePayload() {
+    if (form.pendingFoodImage?.blob) {
+      return uploadFoodImage(user?.uid, form.pendingFoodImage, {
+        purpose: 'meal_image',
+        source: 'template_library',
+      });
+    }
+
+    return sanitizeFoodImageForWrite(form.foodImage);
+  }
+
   async function handleCreateOrUpdate() {
     clearFeedback();
 
@@ -319,10 +407,27 @@ export default function FoodLibraryScreen() {
       return;
     }
 
+    setBuilderSubmitState('loading');
+
+    let foodImage = null;
+    const uploadedFoodImageForThisSave = Boolean(form.pendingFoodImage?.blob);
+
+    try {
+      foodImage = await resolveTemplateFoodImagePayload();
+    } catch (error) {
+      setBuilderSubmitState('idle');
+      resolveFeedback({
+        variant: 'error',
+        message: error?.message || 'Unable to save this food photo.',
+      });
+      return;
+    }
+
     const payload = buildTemplateMutationInput(editingTemplate || {}, {
       name: form.name.trim(),
       category: form.category,
-      foodIconId: form.foodIconId || '',
+      foodIconId: foodImage ? '' : form.foodIconId || '',
+      foodImage,
       description: form.description || '',
       defaultServings: Number(form.defaultServings || 1),
       proteinG: Number(form.proteinG || 0),
@@ -334,13 +439,14 @@ export default function FoodLibraryScreen() {
 
     const isEditing = Boolean(editingTemplateId);
 
-    setBuilderSubmitState('loading');
-
     const saved = isEditing
       ? await updateTemplate(user?.uid, editingTemplateId, payload)
       : await addTemplate(user?.uid, payload);
 
     if (!saved) {
+      if (uploadedFoodImageForThisSave && foodImage) {
+        deleteFoodImage(foodImage).catch(() => {});
+      }
       setBuilderSubmitState('idle');
       resolveFeedback({
         variant: 'error',
@@ -542,6 +648,7 @@ export default function FoodLibraryScreen() {
       setTemplateManagementUsage(getTemplateManagementUsageState());
     }
 
+
     setMenuActionState('success');
     deleteAction.succeed(() => {
       resetMenuActionState();
@@ -630,8 +737,10 @@ export default function FoodLibraryScreen() {
           filterOptions={filterOptions}
           activeFilter={activeCategory}
           onFilterChange={setActiveCategory}
-          onQuickAdd={openBuilderForCreate}
-          quickAddDisabled={builderOpen}
+          onQuickAdd={() => openBuilderForCreate()}
+          quickAddDisabled={builderOpen || Boolean(scannerMode)}
+          quickAddMenuItems={quickAddMenuItems}
+          quickAddTriggerTitle="Add template"
         />
       </div>
 
@@ -670,6 +779,14 @@ export default function FoodLibraryScreen() {
       </div>
 
       {premiumPromptModal}
+
+      <FoodScannerComposer
+        open={Boolean(scannerMode)}
+        mode={scannerMode || 'barcode'}
+        onClose={() => setScannerMode('')}
+        onResult={handleScannerResult}
+        onManualEntry={() => { setScannerMode(''); openBuilderForCreate(); }}
+      />
 
       {recurringTemplateId ? (
         <BottomComposer

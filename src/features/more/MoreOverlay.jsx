@@ -508,6 +508,7 @@ export default function MoreOverlay() {
                 label="Profile photo"
                 className={styles.avatar}
                 iconSize={18}
+                imageFocus={profileRecord?.profilePhotoFocus || savedProfile?.profilePhotoFocus}
               />
             )}
           />

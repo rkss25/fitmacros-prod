@@ -39,6 +39,20 @@ describe('templates domain', () => {
     });
   });
 
+  it('cleans template descriptions before saving', () => {
+    const result = normalizeTemplateInput({
+      name: 'Chicken Rice',
+      category: 'lunch',
+      description: '  grilled   chicken  \n\n\n with   garlic  , lemon  ',
+      defaultServings: 1,
+      proteinG: 35,
+      carbsG: 50,
+      fatG: 10,
+      kcal: 430,
+    });
+
+    expect(result.description).toBe('Grilled chicken\n\nwith garlic, lemon');
+  });
 
   it('keeps recurring timing future-ready while defaulting to category timestamps', () => {
     const result = normalizeTemplateInput({
@@ -214,6 +228,38 @@ describe('templates domain', () => {
       daysOfWeek: [1, 2, 3, 4, 5],
       timingMode: 'category_default',
       scheduledMinuteOfDay: null,
+    });
+  });
+
+
+  it('normalizes persisted food image metadata and clears preset icon for image templates', () => {
+    const result = sanitizeTemplateForWrite({
+      name: 'Salmon Bowl',
+      category: 'lunch',
+      foodIconId: 'salmon-fillet',
+      foodImage: {
+        source: 'uploaded',
+        storagePath: 'meal_images/user-1/salmon.webp',
+        contentType: 'image/webp',
+        width: 1080,
+        height: 810,
+        sizeBytes: 138000,
+      },
+      defaultServings: 1,
+      proteinG: 38,
+      carbsG: 40,
+      fatG: 14,
+      kcal: 438,
+    });
+
+    expect(result.foodIconId).toBe('');
+    expect(result.foodImage).toEqual({
+      source: 'uploaded',
+      storagePath: 'meal_images/user-1/salmon.webp',
+      contentType: 'image/webp',
+      width: 1080,
+      height: 810,
+      sizeBytes: 138000,
     });
   });
 

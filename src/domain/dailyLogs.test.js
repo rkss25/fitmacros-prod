@@ -45,6 +45,35 @@ describe('daily logs domain', () => {
     expect(entry.kcal).toBe(370);
   });
 
+  it('cleans logged entry descriptions before saving', () => {
+    const entry = normalizeDayEntry({
+      id: 'entry-1',
+      templateName: 'Chicken Bowl',
+      category: 'lunch',
+      description: '  homemade   bowl  \n\n\n chicken   and   rice  ',
+      servings: 1,
+      proteinG: 40,
+      carbsG: 30,
+      fatG: 10,
+      kcal: 370,
+    });
+
+    expect(entry.description).toBe('Homemade bowl\n\nchicken and rice');
+  });
+
+  it('keeps adjustment descriptions empty', () => {
+    const entry = normalizeDayEntry({
+      source: 'adjustment',
+      description: '  should not be saved  ',
+      proteinG: 1,
+      carbsG: 1,
+      fatG: 1,
+      kcal: 1,
+    });
+
+    expect(entry.description).toBe('');
+  });
+
   it('extracts entry totals', () => {
     const totals = getEntryTotals({
       templateName: 'Meal',
@@ -143,6 +172,36 @@ describe('daily logs domain', () => {
     expect(entry.carbsG).toBe(90);
     expect(entry.fatG).toBe(24);
     expect(entry.kcal).toBe(856);
+  });
+
+
+  it('preserves food image metadata in logged entries and template snapshots', () => {
+    const foodImage = {
+      source: 'uploaded',
+      storagePath: 'meal_images/user-1/salmon.webp',
+      contentType: 'image/webp',
+      width: 1080,
+      height: 810,
+      sizeBytes: 138000,
+    };
+    const entry = buildLoggedEntryFromTemplate(
+      {
+        id: 'template-1',
+        name: 'Salmon Rice',
+        category: 'dinner',
+        foodIconId: 'salmon-fillet',
+        foodImage,
+        proteinG: 35,
+        carbsG: 45,
+        fatG: 12,
+        kcal: 428,
+      },
+      1
+    );
+
+    expect(entry.foodIconId).toBe('');
+    expect(entry.foodImage).toEqual(foodImage);
+    expect(entry.templateSnapshot.foodImage).toEqual(foodImage);
   });
 
   it('treats favorite as template UI metadata when comparing snapshots', () => {

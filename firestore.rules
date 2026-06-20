@@ -32,6 +32,20 @@ service cloud.firestore {
         : false;
     }
 
+    function validFoodImage(data) {
+      return data == null || (
+        data is map
+        && hasOnlyKeys(data, ['source', 'storagePath', 'contentType', 'width', 'height', 'sizeBytes'])
+        && data.source == 'uploaded'
+        && isStringWithMaxLength(data.storagePath, 500)
+        && data.storagePath.matches('^meal_images/' + request.auth.uid + '/[A-Za-z0-9_-]+\.(webp|jpg|jpeg)$')
+        && data.contentType in ['image/webp', 'image/jpeg']
+        && isFiniteNumber(data.width, 0, 4096)
+        && isFiniteNumber(data.height, 0, 4096)
+        && isFiniteNumber(data.sizeBytes, 0, 256000)
+      );
+    }
+
     function validSchemaMetadata(data, expectedScope) {
       return data.schemaVersion is int
         && data.schemaVersion == 1
@@ -176,10 +190,25 @@ service cloud.firestore {
         && !changedUserKeys().hasAny(['uid', 'createdAt']);
     }
 
+    function validProfilePhotoFocus(value) {
+      return value == null
+        || (
+          value is map
+          && value.keys().hasOnly(['x', 'y'])
+          && value.x is number
+          && value.y is number
+          && value.x >= 0
+          && value.x <= 100
+          && value.y >= 0
+          && value.y <= 100
+        );
+    }
+
     function validUserProfilePatch(uid) {
-      return changedUserKeys().hasOnly(['profile', 'photoURL', 'schemaVersion', 'writeScope', 'updatedAt'])
+      return changedUserKeys().hasOnly(['profile', 'photoURL', 'profilePhotoFocus', 'schemaVersion', 'writeScope', 'updatedAt'])
         && (!changedUserKeys().hasAny(['profile']) || validProfile(request.resource.data.profile))
         && (!changedUserKeys().hasAny(['photoURL']) || isStringWithMaxLength(request.resource.data.photoURL, 800000))
+        && (!changedUserKeys().hasAny(['profilePhotoFocus']) || validProfilePhotoFocus(request.resource.data.profilePhotoFocus))
         && validUserPatchMetadata('user_profile');
     }
 
@@ -216,6 +245,7 @@ service cloud.firestore {
             'email',
             'displayName',
             'photoURL',
+            'profilePhotoFocus',
             'onboardingCompleted',
             'preferences',
             'autoLog',
@@ -234,6 +264,7 @@ service cloud.firestore {
         && isStringWithMaxLength(data.email, 320)
         && isStringWithMaxLength(data.displayName, 120)
         && isStringWithMaxLength(data.photoURL, 800000)
+        && (!('profilePhotoFocus' in data) || validProfilePhotoFocus(data.profilePhotoFocus))
         && data.onboardingCompleted is bool
         && validPreferences(data.preferences)
         && (!('autoLog' in data) || validAutoLogState(data.autoLog))
@@ -467,6 +498,7 @@ service cloud.firestore {
             'name',
             'category',
             'foodIconId',
+            'foodImage',
             'description',
             'favorite',
             'defaultServings',
@@ -491,6 +523,7 @@ service cloud.firestore {
         && isStringWithMaxLength(data.name, 80)
         && isStringWithMaxLength(data.category, 40)
         && isStringWithMaxLength(data.foodIconId, 80)
+        && (!('foodImage' in data) || validFoodImage(data.foodImage))
         && (!('description' in data) || isStringWithMaxLength(data.description, 2000))
         && data.favorite is bool
         && isFiniteNumber(data.defaultServings, 0.25, 100)
@@ -616,6 +649,7 @@ service cloud.firestore {
             'name',
             'category',
             'foodIconId',
+            'foodImage',
             'description',
             'favorite',
             'defaultServings',
@@ -629,6 +663,7 @@ service cloud.firestore {
         && isStringWithMaxLength(data.name, 80)
         && isStringWithMaxLength(data.category, 40)
         && isStringWithMaxLength(data.foodIconId, 80)
+        && (!('foodImage' in data) || validFoodImage(data.foodImage))
         && (!('description' in data) || isStringWithMaxLength(data.description, 2000))
         && data.favorite is bool
         && isFiniteNumber(data.defaultServings, 0.25, 100)
@@ -679,6 +714,7 @@ service cloud.firestore {
             'templateName',
             'category',
             'foodIconId',
+            'foodImage',
             'description',
             'servings',
             'proteinG',
@@ -702,6 +738,7 @@ service cloud.firestore {
         && isStringWithMaxLength(data.templateName, 80)
         && isStringWithMaxLength(data.category, 40)
         && isStringWithMaxLength(data.foodIconId, 80)
+        && (!('foodImage' in data) || validFoodImage(data.foodImage))
         && (!('description' in data) || isStringWithMaxLength(data.description, 2000))
         && isFiniteNumber(data.servings, 0.01, 100)
         && data.source in ['manual', 'quick_log', 'quick_add', 'auto_log', 'adjustment']

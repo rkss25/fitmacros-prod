@@ -1,12 +1,15 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 
+import ActionMenu from './ActionMenu';
 import Button from './Button';
 import Card from './Card';
+import IconButton from './IconButton';
 import SearchField from './SearchField';
 import { appIcons } from './appIcons';
 import styles from './SearchFilterQuickAddHeader.module.css';
 
 const QuickAddIcon = appIcons.actions.quickAdd;
+const PlusIcon = appIcons.actions.add;
 
 export default function SearchFilterQuickAddHeader({
   searchPlaceholder = 'Search',
@@ -18,11 +21,15 @@ export default function SearchFilterQuickAddHeader({
   onQuickAdd,
   quickAddDisabled = false,
   quickAddLabel = 'Add',
+  quickAddMenuItems = [],
+  quickAddTriggerTitle = 'Add food',
   cardStyle = {},
   cardClassName = '',
 }) {
   const searchInputRef = useRef(null);
+  const [quickAddMenuOpen, setQuickAddMenuOpen] = useState(false);
   const searchInputId = 'quick-add-search';
+  const hasQuickAddMenu = quickAddMenuItems.length > 0;
 
   function handleSearchClear() {
     onSearchChange?.('');
@@ -45,18 +52,47 @@ export default function SearchFilterQuickAddHeader({
           placeholder={searchPlaceholder}
           ariaLabel={searchPlaceholder}
         />
-        <Button
-          variant="primary"
-          onClick={onQuickAdd}
-          disabled={quickAddDisabled}
-          compact
-          className={styles.quickAddButton}
-        >
-          <span className={styles.quickAddIcon}>
-            <QuickAddIcon size={14} strokeWidth={2.15} />
-          </span>
-          <span>{quickAddLabel}</span>
-        </Button>
+        {hasQuickAddMenu ? (
+          <ActionMenu
+            items={quickAddMenuItems}
+            open={quickAddMenuOpen}
+            onOpenChange={setQuickAddMenuOpen}
+            triggerTitle={quickAddTriggerTitle}
+            disabled={quickAddDisabled}
+            panelWidth={196}
+            align="right"
+            renderTrigger={({ open: menuOpen, disabled, title, toggle }) => (
+              <IconButton
+                icon={PlusIcon}
+                onClick={toggle}
+                disabled={disabled}
+                active={menuOpen}
+                title={title}
+                aria-label={title}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                size={19}
+                strokeWidth={2.3}
+                variant="subtle"
+                surface="always"
+                className={styles.quickAddMenuButton}
+              />
+            )}
+          />
+        ) : (
+          <Button
+            variant="primary"
+            onClick={onQuickAdd}
+            disabled={quickAddDisabled}
+            compact
+            className={styles.quickAddButton}
+          >
+            <span className={styles.quickAddIcon}>
+              <QuickAddIcon size={14} strokeWidth={2.15} />
+            </span>
+            <span>{quickAddLabel}</span>
+          </Button>
+        )}
       </div>
 
       <div className={styles.filterActionRow}>

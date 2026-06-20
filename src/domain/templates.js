@@ -1,6 +1,8 @@
 import { INPUT_LIMITS } from './inputLimits';
 import { calculateCaloriesFromMacros } from './macros';
 import { normalizeFoodIconId } from './foodIcons';
+import { sanitizeFoodImageForWrite } from './foodImages';
+import { cleanMealDescription } from './mealDescriptions';
 
 const TEMPLATE_LIMITS = {
   maxNameLength: INPUT_LIMITS.foodName.maxLength,
@@ -133,7 +135,8 @@ export function normalizeTemplateInput(template = {}) {
       ) || 'uncategorized',
     favorite: Boolean(template.favorite),
     foodIconId: normalizeFoodIconId(template.foodIconId),
-    description: clampTextLength(template.description, TEMPLATE_LIMITS.maxDescriptionLength),
+    foodImage: sanitizeFoodImageForWrite(template.foodImage),
+    description: cleanMealDescription(template.description, TEMPLATE_LIMITS.maxDescriptionLength),
     defaultServings,
     proteinG: Math.max(roundToTwoDecimals(toFiniteNumber(template.proteinG)), 0),
     carbsG: Math.max(roundToTwoDecimals(toFiniteNumber(template.carbsG)), 0),
@@ -316,7 +319,8 @@ export function buildTemplateMutationInput(template = {}, overrides = {}) {
     name: normalizedTemplate.name,
     category: normalizedTemplate.category,
     favorite: normalizedTemplate.favorite,
-    foodIconId: normalizedTemplate.foodIconId,
+    foodIconId: normalizedTemplate.foodImage ? '' : normalizedTemplate.foodIconId,
+    foodImage: normalizedTemplate.foodImage,
     description: normalizedTemplate.description,
     defaultServings: normalizedTemplate.defaultServings,
     proteinG: normalizedTemplate.proteinG,
@@ -341,7 +345,8 @@ export function sanitizeTemplateForWrite(template = {}) {
     name: normalizedTemplate.name,
     category: normalizedTemplate.category,
     favorite: normalizedTemplate.favorite,
-    foodIconId: normalizedTemplate.foodIconId,
+    foodIconId: normalizedTemplate.foodImage ? '' : normalizedTemplate.foodIconId,
+    foodImage: normalizedTemplate.foodImage,
     description: normalizedTemplate.description,
     defaultServings: clampNumber(
       normalizedTemplate.defaultServings,

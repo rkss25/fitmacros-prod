@@ -14,6 +14,8 @@ const baseForm = {
   fatG: '0',
   kcal: '0',
   foodIconId: '',
+  foodImage: null,
+  pendingFoodImage: null,
 };
 
 const categoryOptions = [
@@ -22,7 +24,7 @@ const categoryOptions = [
 ];
 
 describe('MealComposerForm', () => {
-  it('renders an optional expanding description field', () => {
+  it('renders an optional expanding description field without helper text', () => {
     const handleFieldChange = vi.fn();
 
     render(
@@ -41,7 +43,8 @@ describe('MealComposerForm', () => {
 
     expect(descriptionField).toBeInTheDocument();
     expect(descriptionField).toHaveAttribute('rows', '1');
-    expect(descriptionField).toHaveAttribute('placeholder', 'Optional notes, preparation details, or recipe');
+    expect(descriptionField).not.toHaveAttribute('placeholder');
+    expect(screen.queryByText(/optional notes/i)).not.toBeInTheDocument();
 
     fireEvent.change(descriptionField, { target: { value: 'Grilled with garlic and lemon.' } });
 

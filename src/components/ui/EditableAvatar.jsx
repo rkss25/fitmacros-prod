@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import BottomComposer from './BottomComposer';
 import { FileEntryControl } from './SharedFormControls';
 import Button from './Button';
+import ImageActionMenu from './ImageActionMenu';
 import RangeSlider from './RangeSlider';
 import UserAvatar from './UserAvatar';
-import { appIcons } from './appIcons';
 import { PROFILE_AVATAR_OPTIONS } from './profileAvatarOptions';
 import styles from './EditableAvatar.module.css';
 
@@ -19,6 +19,7 @@ export default function EditableAvatar({
   onFileSelected,
   onAvatarSelected,
   onRemovePhoto,
+  imageFocus = null,
 }) {
   const libraryInputRef = useRef(null);
   const cameraInputRef = useRef(null);
@@ -32,9 +33,6 @@ export default function EditableAvatar({
   const [pendingFile, setPendingFile] = useState(null);
   const [pendingPreviewUrl, setPendingPreviewUrl] = useState('');
   const [focus, setFocus] = useState(DEFAULT_FOCUS);
-  const CameraIcon = appIcons.profile.camera;
-  const ImageIcon = appIcons.profile.image;
-  const RemoveIcon = appIcons.profile.remove;
 
   useEffect(() => {
     if (mode !== 'camera') {
@@ -212,14 +210,15 @@ export default function EditableAvatar({
           label={label}
           className={styles.avatarFrame}
           iconSize={46}
+          imageFocus={imageFocus}
         />
       </button>
 
       <BottomComposer
         open={composerOpen}
         onClose={closeComposer}
-        title="Profile Picture"
-        subtitle="Choose an avatar or add a photo for your profile."
+        title="Set Profile Image"
+        subtitle="Use an avatar, take a photo, or choose one from your device."
         width="460px"
         variant="config"
         surface="card"
@@ -254,32 +253,38 @@ export default function EditableAvatar({
           />
         ) : (
           <div className={styles.picturePanel}>
-            <div className={styles.avatarGrid} role="list" aria-label="Profile picture options">
-              <PictureActionButton
-                icon={RemoveIcon}
-                label="Use Default Avatar"
-                onClick={handleRemoveSelect}
+            <section className={styles.section} aria-labelledby="profile-image-menu-heading">
+              <h3 id="profile-image-menu-heading" className={styles.sectionTitle}>Menu</h3>
+              <ImageActionMenu
+                onClear={handleRemoveSelect}
+                onCamera={takePhoto}
+                onImage={choosePhoto}
                 disabled={disabled}
-                selected={!imageSrc}
+                clearDisabled={!imageSrc}
+                labels={{ clear: 'Clear', camera: 'Camera', image: 'Image' }}
               />
-              <PictureActionButton icon={CameraIcon} label="Take Photo" onClick={takePhoto} disabled={disabled} />
-              <PictureActionButton icon={ImageIcon} label="Choose Image" onClick={choosePhoto} disabled={disabled} />
-              {PROFILE_AVATAR_OPTIONS.map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  className={styles.pictureOption}
-                  onClick={() => handleAvatarSelect(option)}
-                  disabled={disabled}
-                  aria-label={`Use ${option.label}`}
-                  title={option.label}
-                  role="listitem"
-                  data-selected={imageSrc === option.src ? 'true' : 'false'}
-                >
-                  <img src={option.displaySrc} alt="" className={styles.avatarOptionImage} loading="lazy" />
-                </button>
-              ))}
-            </div>
+            </section>
+
+            <section className={styles.section} aria-labelledby="profile-image-avatars-heading">
+              <h3 id="profile-image-avatars-heading" className={styles.sectionTitle}>Avatars</h3>
+              <div className={styles.avatarGrid} role="list" aria-labelledby="profile-image-avatars-heading">
+                {PROFILE_AVATAR_OPTIONS.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    className={styles.pictureOption}
+                    onClick={() => handleAvatarSelect(option)}
+                    disabled={disabled}
+                    aria-label={`Use ${option.label}`}
+                    title={option.label}
+                    role="listitem"
+                    data-selected={imageSrc === option.src ? 'true' : 'false'}
+                  >
+                    <img src={option.displaySrc} alt="" className={styles.avatarOptionImage} loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            </section>
           </div>
         )}
       </BottomComposer>
@@ -302,25 +307,6 @@ export default function EditableAvatar({
         ariaLabel="Take profile photo"
       />
     </div>
-  );
-}
-
-function PictureActionButton({ icon: Icon, label, onClick, disabled, selected = false }) {
-  return (
-    <button
-      type="button"
-      className={styles.pictureOption}
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      role="listitem"
-      data-selected={selected ? 'true' : 'false'}
-    >
-      <span className={styles.pictureActionIcon} aria-hidden="true">
-        <Icon size={32} strokeWidth={2.05} />
-      </span>
-    </button>
   );
 }
 
