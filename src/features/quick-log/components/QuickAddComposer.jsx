@@ -14,6 +14,11 @@ import {
   getTemplateLibraryLimitPromptCopy,
   getTemplateLibraryUsageHelperText,
 } from '../../../domain/templateUsageLimits';
+import {
+  calculateQuickAddMacroCalories,
+  resolveQuickAddCaloriesForSave,
+  shouldTreatInitialCaloriesAsManual,
+} from './QuickAddComposer.helpers';
 
 const quickAddCategoryOptions = [
   { value: 'breakfast', label: 'Breakfast' },
@@ -71,20 +76,22 @@ export default function QuickAddComposer({
     }
 
     setSubmitState('idle');
-    setCaloriesManuallyEdited(Boolean(initialForm.kcal));
+    setCaloriesManuallyEdited(shouldTreatInitialCaloriesAsManual(initialForm));
     setForm({
       ...initialQuickAddForm,
       ...initialForm,
     });
   }, [initialForm, initialFormKey, open]);
 
-  const recommendedCalories = useMemo(() => {
-    const protein = Number(form.proteinG || 0);
-    const carbs = Number(form.carbsG || 0);
-    const fat = Number(form.fatG || 0);
-
-    return protein * 4 + carbs * 4 + fat * 9;
-  }, [form.carbsG, form.fatG, form.proteinG]);
+  const recommendedCalories = useMemo(
+    () =>
+      calculateQuickAddMacroCalories({
+        proteinG: form.proteinG,
+        carbsG: form.carbsG,
+        fatG: form.fatG,
+      }),
+    [form.carbsG, form.fatG, form.proteinG]
+  );
 
   useEffect(() => {
     if (!open || caloriesManuallyEdited) {
@@ -199,7 +206,7 @@ export default function QuickAddComposer({
       proteinG: form.proteinG || '0',
       carbsG: form.carbsG || '0',
       fatG: form.fatG || '0',
-      kcal: String(form.kcal || recommendedCalories),
+      kcal: resolveQuickAddCaloriesForSave(form, recommendedCalories),
     };
 
     const createdTemplate = await addTemplate?.(userId, templatePayload);
@@ -308,7 +315,7 @@ export default function QuickAddComposer({
       proteinG: form.proteinG || '0',
       carbsG: form.carbsG || '0',
       fatG: form.fatG || '0',
-      kcal: String(form.kcal || recommendedCalories),
+      kcal: resolveQuickAddCaloriesForSave(form, recommendedCalories),
       source: ENTRY_SOURCE_TYPES.QUICK_ADD,
     };
 

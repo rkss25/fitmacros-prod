@@ -1,3 +1,10 @@
+## QUICK-ADD-CALORIE-LOCK-01 — Stop impossible zero kcal from locking auto-calories
+
+- Fixed Quick Add initialization so `kcal: '0'` with nonzero macros is not treated as a manually edited calorie value.
+- Added shared Quick Add calorie helpers so impossible scanner zero-calorie payloads can fall back to macro-derived recommended calories instead of staying locked at zero.
+- Added regression tests for the observed case where the composer showed nonzero macros and a nonzero recommended calorie value while the editable Calories field remained `0`.
+- Preserved positive scanner calorie values, true zero-calorie entries with zero macros, Barcode Scanner UI, Firestore rule logic, Storage rules, indexes, billing, and manual food entry flows.
+
 ## SCANNER-FORM-TOTALS-FALLBACK-01 — Preserve calories from scanner food breakdown
 
 - Fixed scanner result form mapping so an impossible `totals.calories: 0` no longer overrides a valid calorie value already present in the scanner food breakdown.
