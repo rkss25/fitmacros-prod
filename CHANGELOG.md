@@ -1,7 +1,15 @@
+## SCANNER-COMPOSER-REMOVAL-01 — Direct capture flow before barcode UI redesign
+
+- Renamed the shared Scan add-menu item to Meal Scan for both Quick Log and Meals/Templates.
+- Removed the temporary Barcode/Food Scan composer layer so scanner capture now processes directly from the shared add menu into the existing editable food composer.
+- Moved scanner capture processing into a shared assisted-entry processor instead of keeping API/compression/decode flow inside UI composer components.
+- Preserved native capture inputs, image compression before meal-photo analysis, barcode image decoding, backend scanner APIs, and editable review before save/log.
+- No scanner Functions, Firestore rules, Storage rules, indexes, billing, or unrelated screens were changed.
+
 ## SHARED-FOOD-ADD-MENU-01 — Shared action hover and food add-menu cleanup
 
 - Matched the shared ActionMenu hover and keyboard-focus background to the More menu row highlight token.
-- Moved the Manual, Barcode, and Scan add-menu item config into one shared assisted-entry helper used by both Quick Log and Meals/Templates.
+- Kept the Manual, Barcode, and Meal Scan labels/icons in one shared assisted-entry menu config used by both Quick Log and Meals/Templates.
 - Simplified the shared add menu by removing descriptions from Manual, Barcode, and Scan in both shared top sections.
 - Updated the shared add menu icons to SquarePen, ScanBarcode, and ScanSearch through the shared app icon catalog.
 - No scanner backend, manual logging, template builder, billing, rules, storage, indexes, or unrelated screen behavior was changed.

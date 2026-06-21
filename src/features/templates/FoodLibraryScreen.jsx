@@ -5,10 +5,10 @@ import BottomComposer from '../../components/ui/BottomComposer';
 import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import MealComposerForm from '../../components/ui/MealComposerForm';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
-import FoodScannerComposer from '../assisted-entry/FoodScannerComposer';
 import NativeScannerCaptureInputs from '../assisted-entry/NativeScannerCaptureInputs';
 import { buildMealFormFromScannerResult } from '../assisted-entry/scannerResultMapping';
-import { buildSharedFoodAddMenuItems } from '../assisted-entry/sharedFoodAddMenuItems';
+import { sharedFoodAddMenuItemConfig } from '../assisted-entry/sharedFoodAddMenuItems';
+import { processScannerCapture } from '../assisted-entry/scannerCaptureProcessors';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
@@ -117,8 +117,7 @@ export default function FoodLibraryScreen() {
   );
   const [searchText, setSearchText] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
-  const [scannerMode, setScannerMode] = useState('');
-  const [scannerCaptureRequest, setScannerCaptureRequest] = useState(null);
+  const [scannerProcessingMode, setScannerProcessingMode] = useState('');
 
   const normalizedSearch = searchText.trim().toLowerCase();
   const hasUnlimitedTemplates = templateAccess.allowed;
@@ -217,15 +216,24 @@ export default function FoodLibraryScreen() {
   );
 
 
-  const quickAddMenuItems = buildSharedFoodAddMenuItems({
-    onManual: () => openBuilderForCreate(),
-    onBarcode: () => openScanner('barcode'),
-    onScan: () => openScanner('food_photo'),
-    scanPremiumLocked: !hasFoodPhotoScanAccess,
-  });
+  const quickAddMenuItems = [
+    {
+      ...sharedFoodAddMenuItemConfig.manual,
+      onSelect: () => openBuilderForCreate(),
+    },
+    {
+      ...sharedFoodAddMenuItemConfig.barcode,
+      onSelect: () => openScanner('barcode'),
+    },
+    {
+      ...sharedFoodAddMenuItemConfig.mealScan,
+      premiumLocked: !hasFoodPhotoScanAccess,
+      onSelect: () => openScanner('food_photo'),
+    },
+  ];
 
   const isBuilderBusy = templateSaving || templateDeleting || entryLogging;
-  const backgroundDisabled = builderOpen || Boolean(scannerMode);
+  const backgroundDisabled = builderOpen || Boolean(scannerProcessingMode);
 
   function showError(text) {
     showFeedbackToast({ variant: 'error', message: text });
@@ -336,29 +344,37 @@ export default function FoodLibraryScreen() {
       return;
     }
 
-    setScannerMode(nextMode);
-    setScannerCaptureRequest(null);
     triggerNativeScannerCapture(nextMode);
   }
 
-  function closeScanner() {
-    setScannerMode('');
-    setScannerCaptureRequest(null);
-  }
+  async function handleNativeScannerCapture(nextMode, file) {
+    if (!file) {
+      return;
+    }
 
-  function handleNativeScannerCapture(nextMode, file) {
-    setScannerMode(nextMode);
-    setScannerCaptureRequest({
-      mode: nextMode,
-      file,
-      key: `${nextMode}-${Date.now()}-${Math.random()}`,
-    });
-  }
+    setScannerProcessingMode(nextMode);
 
-  function handleScannerResult(result) {
-    const scannerForm = buildMealFormFromScannerResult(result, 'template');
-    closeScanner();
-    openBuilderForCreate(scannerForm);
+    try {
+      const response = await processScannerCapture(nextMode, file);
+
+      if (!response.ok || !response.result) {
+        showFeedbackToast({
+          variant: 'error',
+          message: response.error || 'Scanner could not read this item. Try again or use Manual.',
+        });
+        return;
+      }
+
+      const scannerForm = buildMealFormFromScannerResult(response.result, 'template');
+      openBuilderForCreate(scannerForm);
+    } catch {
+      showFeedbackToast({
+        variant: 'error',
+        message: 'Scanner could not process this item. Try again or use Manual.',
+      });
+    } finally {
+      setScannerProcessingMode('');
+    }
   }
 
   function openBuilderForEdit(template) {
@@ -751,7 +767,7 @@ export default function FoodLibraryScreen() {
           activeFilter={activeCategory}
           onFilterChange={setActiveCategory}
           onQuickAdd={() => openBuilderForCreate()}
-          quickAddDisabled={builderOpen || Boolean(scannerMode)}
+          quickAddDisabled={builderOpen || Boolean(scannerProcessingMode)}
           quickAddMenuItems={quickAddMenuItems}
           quickAddTriggerTitle="Add template"
         />
@@ -799,15 +815,6 @@ export default function FoodLibraryScreen() {
         onCapture={handleNativeScannerCapture}
       />
 
-      <FoodScannerComposer
-        open={Boolean(scannerMode)}
-        mode={scannerMode || 'barcode'}
-        captureRequest={scannerCaptureRequest}
-        onRequestCapture={triggerNativeScannerCapture}
-        onClose={closeScanner}
-        onResult={handleScannerResult}
-        onManualEntry={() => { closeScanner(); openBuilderForCreate(); }}
-      />
 
       {recurringTemplateId ? (
         <BottomComposer
