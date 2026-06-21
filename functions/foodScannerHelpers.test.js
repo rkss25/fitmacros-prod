@@ -175,6 +175,31 @@ test('normalizeOpenFoodFactsProduct ignores blank kcal fields and falls back to 
   assert.equal(result.dataQuality, 'complete');
 });
 
+test('normalizeOpenFoodFactsProduct ignores zero kcal when positive kJ energy exists', () => {
+  const result = normalizeOpenFoodFactsProduct({
+    status: 1,
+    product: {
+      product_name: 'Ritz Cheese Flavour',
+      brands: 'Ritz',
+      serving_size: 'portion 60 g',
+      nutriments: {
+        'energy-kcal_serving': 0,
+        'energy-kj_serving': 820.3,
+        proteins_serving: 2.8,
+        carbohydrates_serving: 26,
+        fat_serving: 9,
+      },
+    },
+  }, '6297000000000');
+
+  assert.equal(result.kcal, 196);
+  assert.equal(result.proteinG, 2.8);
+  assert.equal(result.carbsG, 26);
+  assert.equal(result.fatG, 9);
+  assert.equal(result.confidence, 'high');
+  assert.equal(result.dataQuality, 'complete');
+});
+
 test('normalizeOpenFoodFactsProduct converts generic per-100g energy from kJ when kcal is missing', () => {
   const result = normalizeOpenFoodFactsProduct({
     status: 1,

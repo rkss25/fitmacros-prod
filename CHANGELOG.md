@@ -1,10 +1,9 @@
-## BARCODE-CALORIES-DESCRIPTION-02 — Fix OFF energy parsing and description autosize
+## BARCODE-CALORIES-DESCRIPTION-03 — Ignore impossible zero kcal when OFF has valid energy
 
-- Fixed Open Food Facts energy parsing so blank kcal nutriment fields are treated as missing instead of valid `0` calories.
-- Added kJ-to-kcal energy fallback for serving and per-100g Open Food Facts payloads before barcode values are mapped into the composer.
-- Bumped barcode mapping version so stale cached barcode results created before this energy parsing fix are ignored and refreshed.
-- Updated the meal composer Description field to auto-size by content up to 10 visible lines, then scroll internally, instead of expanding only while focused.
-- Left Barcode Scanner UI, camera permissions, Meal Scan camera flow, scanner result display mapping, rules, storage, indexes, billing, and unrelated screens unchanged.
+- Updated Open Food Facts energy parsing so explicit `0` kcal values are not accepted ahead of positive kJ/generic energy values.
+- Bumped barcode mapping version to `4` so any cached zero-calorie barcode results from the prior parser are ignored and refreshed.
+- Added a RITZ-like regression test where kcal is `0`, kJ energy is valid, and macros are nonzero; calories now resolve from kJ instead of staying zero.
+- Preserved the prior description textarea content-based autosize behavior and left Barcode Scanner UI, camera access, Meal Scan, rules, storage, indexes, billing, and manual food entry flows unchanged.
 
 ## BARCODE-CAMERA-PERMISSIONS-POLICY-01 — Allow app camera access in Vercel headers
 

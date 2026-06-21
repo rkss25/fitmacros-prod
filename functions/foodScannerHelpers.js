@@ -1,7 +1,7 @@
 const DEFAULT_BARCODE_CACHE_TTL_DAYS = 60;
 const DEFAULT_MAX_IMAGE_BYTES = 260 * 1024;
 const DEFAULT_MAX_IMAGE_BASE64_LENGTH = 380000;
-const BARCODE_MAPPING_VERSION = 3;
+const BARCODE_MAPPING_VERSION = 4;
 const OFF_SOURCE_LABEL = 'Open Food Facts';
 
 function clampNumber(value, min = 0, max = Number.MAX_SAFE_INTEGER) {
@@ -44,11 +44,12 @@ function readOptionalNutrient(nutriments = {}, keys = []) {
 
 function readOptionalEnergyKcal(nutriments = {}, kcalKeys = [], kjKeys = []) {
   const kcal = readOptionalNutrient(nutriments, kcalKeys);
-  if (kcal !== null) return kcal;
+  if (kcal !== null && kcal > 0) return kcal;
 
   const kj = readOptionalNutrient(nutriments, kjKeys);
-  if (kj !== null) return kj / 4.184;
+  if (kj !== null && kj > 0) return kj / 4.184;
 
+  if (kcal !== null && kcal === 0) return 0;
   return null;
 }
 
