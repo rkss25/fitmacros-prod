@@ -5,10 +5,10 @@ import BottomComposer from '../../components/ui/BottomComposer';
 import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import MealComposerForm from '../../components/ui/MealComposerForm';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
-import { appIcons } from '../../components/ui/appIcons';
 import FoodScannerComposer from '../assisted-entry/FoodScannerComposer';
 import NativeScannerCaptureInputs from '../assisted-entry/NativeScannerCaptureInputs';
 import { buildMealFormFromScannerResult } from '../assisted-entry/scannerResultMapping';
+import { buildSharedFoodAddMenuItems } from '../assisted-entry/sharedFoodAddMenuItems';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
@@ -217,30 +217,12 @@ export default function FoodLibraryScreen() {
   );
 
 
-  const quickAddMenuItems = [
-    {
-      key: 'manual',
-      label: 'Manual',
-      description: 'Create a template yourself.',
-      icon: appIcons.actions.editLine,
-      onSelect: () => openBuilderForCreate(),
-    },
-    {
-      key: 'barcode',
-      label: 'Barcode',
-      description: 'Create from a packaged food barcode.',
-      icon: appIcons.quickLog.system,
-      onSelect: () => openScanner('barcode'),
-    },
-    {
-      key: 'scan',
-      label: 'Scan',
-      description: hasFoodPhotoScanAccess ? 'Create from a food photo estimate.' : 'Premium food photo estimate.',
-      icon: appIcons.profile.camera,
-      premiumLocked: !hasFoodPhotoScanAccess,
-      onSelect: () => openScanner('food_photo'),
-    },
-  ];
+  const quickAddMenuItems = buildSharedFoodAddMenuItems({
+    onManual: () => openBuilderForCreate(),
+    onBarcode: () => openScanner('barcode'),
+    onScan: () => openScanner('food_photo'),
+    scanPremiumLocked: !hasFoodPhotoScanAccess,
+  });
 
   const isBuilderBusy = templateSaving || templateDeleting || entryLogging;
   const backgroundDisabled = builderOpen || Boolean(scannerMode);

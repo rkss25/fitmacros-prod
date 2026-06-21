@@ -15,7 +15,6 @@ import {
 import AdSlot from '../../components/ads/AdSlot';
 import { SectionLoadingState } from '../../components/ui/SectionState';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
-import { appIcons } from '../../components/ui/appIcons';
 import { getLogSectionItemCountStatus } from '../../components/ui/logSectionStatus';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './QuickLogScreen.module.css';
@@ -30,6 +29,7 @@ import { featureKeys } from '../../domain/features';
 import FoodScannerComposer from '../assisted-entry/FoodScannerComposer';
 import NativeScannerCaptureInputs from '../assisted-entry/NativeScannerCaptureInputs';
 import { buildMealFormFromScannerResult } from '../assisted-entry/scannerResultMapping';
+import { buildSharedFoodAddMenuItems } from '../assisted-entry/sharedFoodAddMenuItems';
 import { getTemplatePremiumLockPromptCopy, isTemplatePremiumLocked } from '../../domain/templates';
 import { CURATED_FOODS, buildCuratedFoodLogPayload } from '../../domain/curatedFoods';
 import QuickAddComposer from './components/QuickAddComposer';
@@ -464,27 +464,12 @@ export default function QuickLogScreen() {
   }
 
 
-  const quickAddMenuItems = [
-    {
-      key: 'manual',
-      label: 'Manual',
-      icon: appIcons.quickLog.manual,
-      onSelect: () => openQuickAdd(),
-    },
-    {
-      key: 'barcode',
-      label: 'Barcode',
-      icon: appIcons.quickLog.barcode,
-      onSelect: () => openScanner('barcode'),
-    },
-    {
-      key: 'scan',
-      label: 'Scan',
-      icon: appIcons.quickLog.scan,
-      premiumLocked: !hasFoodPhotoScanAccess,
-      onSelect: () => openScanner('food_photo'),
-    },
-  ];
+  const quickAddMenuItems = buildSharedFoodAddMenuItems({
+    onManual: () => openQuickAdd(),
+    onBarcode: () => openScanner('barcode'),
+    onScan: () => openScanner('food_photo'),
+    scanPremiumLocked: !hasFoodPhotoScanAccess,
+  });
 
   const isBusy = entryLogging || templateSaving;
   const disableOtherInlineActions = Boolean(inlineLogActionKey);
