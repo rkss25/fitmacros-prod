@@ -150,15 +150,16 @@ test('normalizeOpenFoodFactsProduct labels per-100g nutrition when serving grams
 });
 
 
-test('normalizeOpenFoodFactsProduct estimates calories from macros when source calories are zero', () => {
+test('normalizeOpenFoodFactsProduct ignores blank kcal fields and falls back to kJ energy', () => {
   const result = normalizeOpenFoodFactsProduct({
     status: 1,
     product: {
-      product_name: 'Tuna Can',
+      product_name: 'Protein Meal',
       brands: 'Test Brand',
       serving_size: '100 g',
       nutriments: {
-        'energy-kcal_serving': 0,
+        'energy-kcal_serving': '',
+        'energy-kj_serving': 794.96,
         proteins_serving: 19,
         carbohydrates_serving: 9,
         fat_serving: 8,
@@ -166,34 +167,34 @@ test('normalizeOpenFoodFactsProduct estimates calories from macros when source c
     },
   }, '12345678');
 
-  assert.equal(result.kcal, 184);
+  assert.equal(result.kcal, 190);
   assert.equal(result.proteinG, 19);
   assert.equal(result.carbsG, 9);
   assert.equal(result.fatG, 8);
-  assert.equal(result.caloriesEstimatedFromMacros, true);
-  assert.equal(result.reviewNeeded, true);
-  assert.equal(result.dataQuality, 'review');
-  assert.match(result.qualityNote, /estimated from macros/i);
+  assert.equal(result.confidence, 'high');
+  assert.equal(result.dataQuality, 'complete');
 });
 
-test('normalizeOpenFoodFactsProduct converts kilojoules to calories when kcal is missing', () => {
+test('normalizeOpenFoodFactsProduct converts generic per-100g energy from kJ when kcal is missing', () => {
   const result = normalizeOpenFoodFactsProduct({
     status: 1,
     product: {
-      product_name: 'Energy Drink',
-      serving_size: '250 ml',
+      product_name: 'Snack Bowl',
+      serving_size: '40 g',
       nutriments: {
-        'energy-kj_serving': 418.4,
-        proteins_serving: 0,
-        carbohydrates_serving: 20,
-        fat_serving: 0,
+        energy_100g: 1046,
+        proteins_100g: 10,
+        carbohydrates_100g: 30,
+        fat_100g: 5,
       },
     },
   }, '87654321');
 
   assert.equal(result.kcal, 100);
-  assert.equal(result.carbsG, 20);
-  assert.equal(result.caloriesEstimatedFromMacros, false);
+  assert.equal(result.proteinG, 4);
+  assert.equal(result.carbsG, 12);
+  assert.equal(result.fatG, 2);
+  assert.equal(result.nutritionBasis, 'scaled_per_100g');
 });
 
 test('sanitizeCachedBarcodeProduct ignores stale mapping versions', () => {

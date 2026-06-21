@@ -19,46 +19,6 @@ function roundCalories(value) {
   return Math.round(clampNumber(value, 0, 100000));
 }
 
-function calculateCaloriesFromMacros(values = {}) {
-  const protein = Number(values.protein ?? values.proteinG ?? 0);
-  const carbs = Number(values.carbs ?? values.carbsG ?? 0);
-  const fat = Number(values.fat ?? values.fatG ?? 0);
-  const hasMacros = [protein, carbs, fat].some((value) => Number.isFinite(value) && value > 0);
-  if (!hasMacros) return null;
-  return roundCalories(
-    Math.max(Number.isFinite(protein) ? protein : 0, 0) * 4 +
-    Math.max(Number.isFinite(carbs) ? carbs : 0, 0) * 4 +
-    Math.max(Number.isFinite(fat) ? fat : 0, 0) * 9
-  );
-}
-
-function completeCaloriesFromMacros(nutrients = {}) {
-  const macroCalories = calculateCaloriesFromMacros(nutrients);
-  const currentCalories = nutrients.calories;
-  const shouldEstimate = macroCalories !== null && (
-    currentCalories === null ||
-    currentCalories === undefined ||
-    !Number.isFinite(Number(currentCalories)) ||
-    Number(currentCalories) <= 0
-  );
-
-  return {
-    nutrients: {
-      ...nutrients,
-      calories: shouldEstimate ? macroCalories : currentCalories,
-    },
-    caloriesEstimatedFromMacros: shouldEstimate,
-  };
-}
-
-function appendQualityNote(note, addition) {
-  const base = String(note || '').trim();
-  if (!addition) return base;
-  if (!base) return addition;
-  if (base.toLowerCase().includes(addition.toLowerCase())) return base;
-  return `${base} ${addition}`;
-}
-
 function normalizeBarcode(value) {
   const barcode = String(value || '').replace(/[^0-9]/g, '').slice(0, 32);
   if (barcode.length < 6 || barcode.length > 32) return '';
@@ -74,7 +34,9 @@ function readFirstText(values = []) {
 function readOptionalNutrient(nutriments = {}, keys = []) {
   for (const key of keys) {
     if (!Object.prototype.hasOwnProperty.call(nutriments, key)) continue;
-    const value = Number(nutriments[key]);
+    const rawValue = nutriments[key];
+    if (rawValue === null || rawValue === undefined || String(rawValue).trim() === '') continue;
+    const value = Number(rawValue);
     if (Number.isFinite(value)) return value;
   }
   return null;
@@ -142,16 +104,10 @@ function normalizeFoodBreakdownItem(item = {}) {
   const estimatedWeightGrams = roundMacro(
     item.estimatedWeightGrams ?? item.weightGrams ?? item.grams ?? item.estimated_weight_grams
   );
+  const calories = roundCalories(item.calories ?? item.kcal);
   const protein = roundMacro(item.protein ?? item.proteinG ?? item.protein_g);
   const carbs = roundMacro(item.carbs ?? item.carbsG ?? item.carbohydrates ?? item.carbohydratesG ?? item.carbohydrates_g);
   const fat = roundMacro(item.fat ?? item.fatG ?? item.fat_g);
-  const { nutrients } = completeCaloriesFromMacros({
-    calories: item.calories ?? item.kcal,
-    protein,
-    carbs,
-    fat,
-  });
-  const calories = roundCalories(nutrients.calories);
 
   return {
     name: name.slice(0, 120),
@@ -176,19 +132,11 @@ function sumFoodBreakdown(foods = []) {
 
 function normalizeTotals(inputTotals = {}, fallbackFoods = []) {
   const fallbackTotals = sumFoodBreakdown(fallbackFoods);
-  const rawTotals = {
-    calories: inputTotals.calories ?? inputTotals.kcal ?? fallbackTotals.calories,
-    protein: inputTotals.protein ?? inputTotals.proteinG ?? fallbackTotals.protein,
-    carbs: inputTotals.carbs ?? inputTotals.carbsG ?? fallbackTotals.carbs,
-    fat: inputTotals.fat ?? inputTotals.fatG ?? fallbackTotals.fat,
-  };
-  const { nutrients } = completeCaloriesFromMacros(rawTotals);
-
   return {
-    calories: roundCalories(nutrients.calories),
-    protein: roundMacro(nutrients.protein),
-    carbs: roundMacro(nutrients.carbs),
-    fat: roundMacro(nutrients.fat),
+    calories: roundCalories(inputTotals.calories ?? inputTotals.kcal ?? fallbackTotals.calories),
+    protein: roundMacro(inputTotals.protein ?? inputTotals.proteinG ?? fallbackTotals.protein),
+    carbs: roundMacro(inputTotals.carbs ?? inputTotals.carbsG ?? fallbackTotals.carbs),
+    fat: roundMacro(inputTotals.fat ?? inputTotals.fatG ?? fallbackTotals.fat),
   };
 }
 
@@ -203,43 +151,32 @@ function normalizeFoodBreakdown(inputFoods = []) {
 function buildOpenFoodFactsNutritionBasis({ servingSize, servingGrams, servingNutrients, per100Nutrients }) {
   const hasServingNutrition = hasAnyNutrient(servingNutrients);
   const hasPer100Nutrition = hasAnyNutrient(per100Nutrients);
-  const calorieFallbackNote = 'Calories were estimated from macros because Open Food Facts did not provide usable calories. Please review before logging.';
+  const missing = [];
 
   if (hasServingNutrition) {
     const scaledPer100 = servingGrams && hasPer100Nutrition
       ? scaleNutrients(per100Nutrients, servingGrams / 100)
       : {};
-    const mergedNutrients = mergeMissingNutrients(servingNutrients, scaledPer100);
-    const { nutrients, caloriesEstimatedFromMacros } = completeCaloriesFromMacros(mergedNutrients);
-    const missing = [];
-    if (nutrients.calories === null || nutrients.calories === undefined) missing.push('calories');
+    const nutrients = mergeMissingNutrients(servingNutrients, scaledPer100);
+    if (nutrients.calories === null) missing.push('calories');
     if (nutrients.protein === null && nutrients.carbs === null && nutrients.fat === null) missing.push('macros');
-
-    const baseQualityNote = missing.length ? `Missing ${missing.join(', ')}. Please review before logging.` : '';
 
     return {
       nutrients,
       servingLabel: servingSize || (servingGrams ? `${servingGrams} g serving` : 'serving'),
       nutritionBasis: 'serving',
       nutritionBasisLabel: 'serving',
-      confidence: missing.length || caloriesEstimatedFromMacros ? 'medium' : 'high',
-      dataQuality: missing.length ? 'incomplete' : (caloriesEstimatedFromMacros ? 'review' : 'complete'),
-      reviewNeeded: Boolean(missing.length || caloriesEstimatedFromMacros),
-      qualityNote: appendQualityNote(baseQualityNote, caloriesEstimatedFromMacros ? calorieFallbackNote : ''),
-      caloriesEstimatedFromMacros,
+      confidence: missing.length ? 'medium' : 'high',
+      dataQuality: missing.length ? 'incomplete' : 'complete',
+      reviewNeeded: Boolean(missing.length),
+      qualityNote: missing.length ? `Missing ${missing.join(', ')}. Please review before logging.` : '',
     };
   }
 
   if (hasPer100Nutrition && servingGrams > 0) {
-    const scaledNutrients = scaleNutrients(per100Nutrients, servingGrams / 100);
-    const { nutrients, caloriesEstimatedFromMacros } = completeCaloriesFromMacros(scaledNutrients);
-    const missing = [];
-    if (nutrients.calories === null || nutrients.calories === undefined) missing.push('calories');
+    const nutrients = scaleNutrients(per100Nutrients, servingGrams / 100);
+    if (nutrients.calories === null) missing.push('calories');
     if (nutrients.protein === null && nutrients.carbs === null && nutrients.fat === null) missing.push('macros');
-
-    const baseQualityNote = missing.length
-      ? `Scaled from per-100g data but missing ${missing.join(', ')}. Please review serving size before logging.`
-      : 'Open Food Facts only provided per-100g nutrition, so fitmacros scaled it to the parsed serving size. Please review before logging.';
 
     return {
       nutrients,
@@ -249,20 +186,16 @@ function buildOpenFoodFactsNutritionBasis({ servingSize, servingGrams, servingNu
       confidence: 'medium',
       dataQuality: missing.length ? 'incomplete' : 'review',
       reviewNeeded: true,
-      qualityNote: appendQualityNote(baseQualityNote, caloriesEstimatedFromMacros ? calorieFallbackNote : ''),
-      caloriesEstimatedFromMacros,
+      qualityNote: missing.length
+        ? `Scaled from per-100g data but missing ${missing.join(', ')}. Please review serving size before logging.`
+        : 'Open Food Facts only provided per-100g nutrition, so fitmacros scaled it to the parsed serving size. Please review before logging.',
     };
   }
 
   if (hasPer100Nutrition) {
-    const { nutrients, caloriesEstimatedFromMacros } = completeCaloriesFromMacros(per100Nutrients);
-    const missing = [];
-    if (nutrients.calories === null || nutrients.calories === undefined) missing.push('calories');
+    const nutrients = per100Nutrients;
+    if (nutrients.calories === null) missing.push('calories');
     if (nutrients.protein === null && nutrients.carbs === null && nutrients.fat === null) missing.push('macros');
-
-    const baseQualityNote = missing.length
-      ? `Open Food Facts provided per-100g data but missing ${missing.join(', ')}. Please review before logging.`
-      : 'Serving size could not be parsed, so values are shown per 100g. Please review serving size before logging.';
 
     return {
       nutrients,
@@ -272,8 +205,9 @@ function buildOpenFoodFactsNutritionBasis({ servingSize, servingGrams, servingNu
       confidence: 'medium',
       dataQuality: missing.length ? 'incomplete' : 'review',
       reviewNeeded: true,
-      qualityNote: appendQualityNote(baseQualityNote, caloriesEstimatedFromMacros ? calorieFallbackNote : ''),
-      caloriesEstimatedFromMacros,
+      qualityNote: missing.length
+        ? `Open Food Facts provided per-100g data but missing ${missing.join(', ')}. Please review before logging.`
+        : 'Serving size could not be parsed, so values are shown per 100g. Please review serving size before logging.',
     };
   }
 
@@ -286,7 +220,6 @@ function buildOpenFoodFactsNutritionBasis({ servingSize, servingGrams, servingNu
     dataQuality: 'incomplete',
     reviewNeeded: true,
     qualityNote: 'Open Food Facts is missing usable nutrition data. Please enter or review values before logging.',
-    caloriesEstimatedFromMacros: false,
   };
 }
 
@@ -365,7 +298,6 @@ function normalizeOpenFoodFactsProduct(payload = {}, barcode = '') {
     confidence: basis.confidence,
     dataQuality: basis.dataQuality,
     qualityNote: basis.qualityNote,
-    caloriesEstimatedFromMacros: Boolean(basis.caloriesEstimatedFromMacros),
     mappingVersion: BARCODE_MAPPING_VERSION,
   };
 
@@ -425,7 +357,6 @@ function sanitizeCachedBarcodeProduct(data = {}) {
     source: String(data.source || 'open_food_facts').slice(0, 80),
     dataQuality: String(data.dataQuality || 'review').slice(0, 40),
     qualityNote: String(data.qualityNote || '').slice(0, 240),
-    caloriesEstimatedFromMacros: Boolean(data.caloriesEstimatedFromMacros),
     mappingVersion: BARCODE_MAPPING_VERSION,
     cached: true,
   };
@@ -533,18 +464,18 @@ function normalizeFoodPhotoEstimate(input = {}) {
     ? normalizeFoodBreakdownItem({
         name: flatFoodName,
         estimatedWeightGrams: input.estimatedWeightGrams,
-        calories: input.calories ?? input.kcal,
-        protein: input.proteinG ?? input.protein ?? input.protein_g,
-        carbs: input.carbsG ?? input.carbs ?? input.carbohydratesG ?? input.carbohydrates_g,
-        fat: input.fatG ?? input.fat ?? input.fat_g,
+        calories: input.calories || input.kcal,
+        protein: input.proteinG || input.protein || input.protein_g,
+        carbs: input.carbsG || input.carbs || input.carbohydratesG || input.carbohydrates_g,
+        fat: input.fatG || input.fat || input.fat_g,
       })
     : null;
   const normalizedFoods = foods.length ? foods : (fallbackFood ? [fallbackFood] : []);
   const totals = normalizeTotals(input.totals || {
-    calories: input.calories ?? input.kcal,
-    protein: input.proteinG ?? input.protein ?? input.protein_g,
-    carbs: input.carbsG ?? input.carbs ?? input.carbohydratesG ?? input.carbohydrates_g,
-    fat: input.fatG ?? input.fat ?? input.fat_g,
+    calories: input.calories || input.kcal,
+    protein: input.proteinG || input.protein || input.protein_g,
+    carbs: input.carbsG || input.carbs || input.carbohydratesG || input.carbohydrates_g,
+    fat: input.fatG || input.fat || input.fat_g,
   }, normalizedFoods);
   const firstFoodName = normalizedFoods[0]?.name || '';
   const name = flatFoodName || (normalizedFoods.length > 1 ? 'Scanned meal' : firstFoodName);
