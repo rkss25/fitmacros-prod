@@ -1,11 +1,11 @@
+## COMPOSER-SESSION-HEIGHT-ALL-MODES-01 — Stabilize shared composer height across all modes
+
+- Extended BottomComposer open-session height protection to every shared composer height mode, not only content-height sheets.
+- Preserved the initial rendered composer height as the minimum for the open session so Meal Composer, Barcode Scanner, and other shared composers do not shrink after input/search changes or keyboard resize events.
+- Allowed composers to grow if content needs more space while preventing unexpected shrink until the composer closes and reopens.
+- Kept footer compactness, keyboard field visibility behavior, Barcode Scanner UI, Meal Scan, scanner Functions, rules, storage, indexes, and backend mapping unchanged.
+
 ## COMPOSER-KEYBOARD-STABILITY-01 — Keep composer size stable while typing
-
-## COMPOSER-SESSION-HEIGHT-STABILITY-01
-
-- Added a shared BottomComposer session minimum height for content-height sheets so input/search field state changes cannot shrink an open composer.
-- Preserved existing keyboard stability and compact footer behavior while allowing composers to grow if content genuinely becomes taller.
-- Frontend-only shared composer polish; no scanner backend, Firebase Functions, rules, storage, indexes, or product mapping changes.
-
 
 - Added a keyboard-resize lock inside shared BottomComposer while composer form fields are focused.
 - Held the existing sheet height through mobile keyboard open/close viewport resize events so composers do not shrink after typing.

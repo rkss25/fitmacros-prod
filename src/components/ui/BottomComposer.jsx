@@ -126,7 +126,7 @@ export default function BottomComposer({
 
 
   useLayoutEffect(() => {
-    if (!open || !isContentHeight || typeof window === 'undefined') {
+    if (!open || typeof window === 'undefined') {
       sessionMinSheetHeightRef.current = null;
       setSessionMinSheetHeight(null);
       return undefined;
@@ -178,7 +178,7 @@ export default function BottomComposer({
       window.cancelAnimationFrame(secondFrameId);
       if (resizeObserver) resizeObserver.disconnect();
     };
-  }, [isBottomSheet, isContentHeight, open]);
+  }, [isBottomSheet, open]);
 
 
   function scrollBodyToBottom() {
@@ -458,7 +458,11 @@ export default function BottomComposer({
       ? styles.sheetCard
       : '';
   const sheetGeometry = getSheetGeometry({ isBottomSheet });
-  const resolvedSheetHeight = sheetHeight || sheetGeometry.defaultHeight;
+  const resolvedSheetHeight = Math.max(
+    sheetHeight || sheetGeometry.defaultHeight,
+    sessionMinSheetHeight || 0
+  );
+  const resolvedSheetMinHeight = Math.max(sheetGeometry.min, sessionMinSheetHeight || 0);
   return (
     <SheetOverlay
       open={open}
@@ -491,7 +495,7 @@ export default function BottomComposer({
               ? `min(calc(100vw - 20px), ${width})`
               : `min(calc(100vw - 28px), ${width})`,
             '--bottom-composer-sheet-height': `${resolvedSheetHeight}px`,
-            '--bottom-composer-sheet-min-height': `${sheetGeometry.min}px`,
+            '--bottom-composer-sheet-min-height': `${resolvedSheetMinHeight}px`,
             '--bottom-composer-sheet-max-height': `${sheetGeometry.max}px`,
             '--bottom-composer-sheet-bottom-offset': `${sheetGeometry.bottomOffset}px`,
             '--bottom-composer-session-min-height': sessionMinSheetHeight != null
