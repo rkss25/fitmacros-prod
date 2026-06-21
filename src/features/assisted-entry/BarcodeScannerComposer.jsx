@@ -6,7 +6,11 @@ import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import SearchField from '../../components/ui/SearchField';
 import { SharedFieldBlock } from '../../components/ui/SharedFormControls';
 import { lookupBarcodeValue, normalizeScannerBarcode } from './scannerCaptureProcessors';
-import { getScannerCameraErrorMessage, startScannerCameraDecode } from './scannerCameraAccess';
+import {
+  getScannerCameraErrorMessage,
+  getScannerDeviceClass,
+  startScannerCameraDecode,
+} from './scannerCameraAccess';
 import ScannerCameraPanel from './ScannerCameraPanel';
 import styles from './BarcodeScannerComposer.module.css';
 
@@ -28,6 +32,8 @@ export default function BarcodeScannerComposer({
   const readerRef = useRef(null);
   const controlsRef = useRef(null);
   const detectedBarcodeRef = useRef('');
+  const scannerRunIdRef = useRef(0);
+  const openRef = useRef(false);
   const [manualBarcode, setManualBarcode] = useState('');
   const [frozenFrame, setFrozenFrame] = useState('');
   const [pendingResult, setPendingResult] = useState(null);
@@ -35,6 +41,7 @@ export default function BarcodeScannerComposer({
   const [statusText, setStatusText] = useState(STATUS.ready);
   const [error, setError] = useState('');
   const [scannerBusy, setScannerBusy] = useState(false);
+  const [cameraRetryAvailable, setCameraRetryAvailable] = useState(false);
   const [confirmState, setConfirmState] = useState('idle');
 
   const normalizedManualBarcode = normalizeScannerBarcode(manualBarcode);
@@ -90,7 +97,74 @@ export default function BarcodeScannerComposer({
   }, [stopScanner]);
 
   useEffect(() => {
+    openRef.current = open;
+  }, [open]);
+
+  const startScanner = useCallback(async function startScanner({ userAction = false } = {}) {
+    const runId = scannerRunIdRef.current + 1;
+    scannerRunIdRef.current = runId;
+
+    stopScanner();
+    setFrozenFrame('');
+    setScannerBusy(true);
+    setCameraRetryAvailable(false);
+    setStatusText(STATUS.starting);
+    setError('');
+
+    const reader = new BrowserMultiFormatReader();
+    readerRef.current = reader;
+
+    function handleDecode(result) {
+      if (scannerRunIdRef.current !== runId || !openRef.current) {
+        return;
+      }
+
+      const text = result?.getText?.();
+      if (!text) {
+        return;
+      }
+
+      lookupDetectedBarcode(text);
+    }
+
+    try {
+      const cameraSession = await startScannerCameraDecode({
+        reader,
+        videoElement: videoRef.current,
+        onDecode: handleDecode,
+      });
+      const controls = cameraSession?.controls;
+
+      if (scannerRunIdRef.current !== runId || !openRef.current) {
+        controls?.stop?.();
+        return;
+      }
+
+      controlsRef.current = controls;
+      setScannerBusy(false);
+      setCameraRetryAvailable(false);
+      setStatusText(STATUS.ready);
+    } catch (cameraError) {
+      if (scannerRunIdRef.current !== runId || !openRef.current) {
+        return;
+      }
+
+      const scannerDevice = getScannerDeviceClass();
+      const canRetryFromUserAction = scannerDevice === 'desktop';
+      setScannerBusy(false);
+      setCameraRetryAvailable(canRetryFromUserAction);
+      setStatusText(STATUS.unavailable);
+      setError(
+        canRetryFromUserAction && !userAction
+          ? 'Camera did not start. Select Start camera or enter barcode below.'
+          : getScannerCameraErrorMessage(cameraError)
+      );
+    }
+  }, [lookupDetectedBarcode, stopScanner]);
+
+  useEffect(() => {
     if (!open) {
+      scannerRunIdRef.current += 1;
       stopScanner();
       return undefined;
     }
@@ -102,55 +176,17 @@ export default function BarcodeScannerComposer({
     setStatusText(STATUS.starting);
     setError('');
     setScannerBusy(true);
+    setCameraRetryAvailable(false);
     setConfirmState('idle');
     detectedBarcodeRef.current = '';
-
-    const reader = new BrowserMultiFormatReader();
-    readerRef.current = reader;
-    let cancelled = false;
-
-    function handleDecode(result) {
-      const text = result?.getText?.();
-      if (!text || cancelled) {
-        return;
-      }
-
-      lookupDetectedBarcode(text);
-    }
-
-    async function startScanner() {
-      try {
-        const cameraSession = await startScannerCameraDecode({
-          reader,
-          videoElement: videoRef.current,
-          onDecode: handleDecode,
-        });
-        const controls = cameraSession?.controls;
-
-        if (cancelled) {
-          controls?.stop?.();
-          return;
-        }
-
-        controlsRef.current = controls;
-        setScannerBusy(false);
-        setStatusText(STATUS.ready);
-      } catch (cameraError) {
-        if (!cancelled) {
-          setScannerBusy(false);
-          setStatusText(STATUS.unavailable);
-          setError(getScannerCameraErrorMessage(cameraError));
-        }
-      }
-    }
 
     startScanner();
 
     return () => {
-      cancelled = true;
+      scannerRunIdRef.current += 1;
       stopScanner();
     };
-  }, [lookupDetectedBarcode, open, stopScanner]);
+  }, [open, startScanner, stopScanner]);
 
   function handleManualBarcodeChange(value) {
     const barcode = normalizeScannerBarcode(value);
@@ -165,6 +201,14 @@ export default function BarcodeScannerComposer({
         setStatusText(STATUS.ready);
       }
     }
+  }
+
+  function handleCameraRetry() {
+    if (scannerBusy || confirmState === 'loading') {
+      return;
+    }
+
+    startScanner({ userAction: true });
   }
 
   function handleClose() {
@@ -260,6 +304,9 @@ export default function BarcodeScannerComposer({
           unavailable={statusText === STATUS.unavailable}
           size="standard"
           videoLabel="Barcode camera preview"
+          actionLabel={cameraRetryAvailable ? 'Start camera' : ''}
+          onAction={handleCameraRetry}
+          actionDisabled={scannerBusy || confirmState === 'loading'}
         >
           <div className={styles.scanFrame} aria-hidden="true" />
         </ScannerCameraPanel>

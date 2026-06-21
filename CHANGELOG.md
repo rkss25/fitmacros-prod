@@ -1,3 +1,11 @@
+## BARCODE-DESKTOP-CAMERA-RETRY-01 — Add desktop camera recovery action
+
+- Added a shared ScannerCameraPanel action slot so scanner camera failures can offer an explicit recovery action without changing the composer footer.
+- Added a desktop/laptop-only Start camera retry path for Barcode Scanner so Chrome can retry camera access from a direct user click if the automatic composer-start request does not show a permission prompt.
+- Kept mobile and tablet behavior unchanged: rear-camera-only scanner startup still runs automatically with no generic front-camera fallback.
+- Allowed camera status overlay text to wrap to two lines so permission and recovery messages are readable instead of being truncated.
+- Kept Barcode lookup, Meal Scan, scanner Functions, rules, storage, indexes, backend mapping, and manual food entry flows unchanged.
+
 ## BARCODE-CAMERA-ACCESS-01 — Harden scanner camera startup by device class
 
 - Added shared scanner camera access logic so Barcode Scanner owns camera startup before ZXing decoding and can apply different policies by device class.

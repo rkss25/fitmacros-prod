@@ -135,7 +135,7 @@ function stopMediaStream(stream) {
   });
 }
 
-function getScannerDeviceClass() {
+export function getScannerDeviceClass() {
   if (typeof navigator === 'undefined') {
     return 'desktop';
   }
