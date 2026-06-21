@@ -1,3 +1,10 @@
+## QUICK-LOG-ACTION-MENU-01 — Shared action hover and Quick Log scanner menu cleanup
+
+- Matched the shared ActionMenu hover and keyboard-focus background to the More menu row highlight token.
+- Simplified the Quick Log add menu by removing descriptions from Manual, Barcode, and Scan.
+- Updated Quick Log add menu icons to SquarePen, ScanBarcode, and ScanSearch through the shared app icon catalog.
+- No scanner backend, manual logging, template builder, billing, rules, storage, indexes, or unrelated screen behavior was changed.
+
 ## SCANNER-HARDENING-01 — Native scanner capture and barcode nutrition basis fixes
 
 - Replaced the food photo scanner's custom in-app camera preview and extra Analyze Photo confirmation with native device capture followed by automatic compressed-photo analysis.

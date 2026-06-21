@@ -76,6 +76,8 @@ import {
   Rocket,
   RotateCcw,
   Scale,
+  ScanBarcode,
+  ScanSearch,
   Search,
   Send,
   Settings,
@@ -197,6 +199,9 @@ export const appIcons = {
     },
   },
   quickLog: {
+    manual: SquarePen,
+    barcode: ScanBarcode,
+    scan: ScanSearch,
     recent: Clock3,
     favorites: Star,
     system: Package,
