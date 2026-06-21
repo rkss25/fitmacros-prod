@@ -1,10 +1,10 @@
 .panel {
   display: grid;
-  gap: 14px;
+  gap: 10px;
 }
 
 .statusRow {
-  min-height: 38px;
+  min-height: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -29,7 +29,8 @@
 
 .cameraShell {
   position: relative;
-  min-height: 260px;
+  height: clamp(150px, 26dvh, 210px);
+  min-height: 0;
   border-radius: var(--radius-app-card, var(--radius-lg));
   overflow: hidden;
   background: #050505;
@@ -39,7 +40,7 @@
 .cameraPreview {
   width: 100%;
   height: 100%;
-  min-height: 260px;
+  min-height: 0;
   display: block;
   object-fit: cover;
   background: #050505;
@@ -58,36 +59,8 @@
   pointer-events: none;
 }
 
-.fieldLabel {
-  display: block;
-  margin-bottom: 8px;
-  color: var(--type-color-helper);
-  font-size: 12px;
-  line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-control);
-}
-
-.textInput {
-  width: 100%;
-  min-height: 46px;
-  box-sizing: border-box;
-  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
-  border-radius: var(--radius-md);
-  background: var(--field-background, var(--main-background));
-  color: var(--type-color-body);
-  font: inherit;
-  font-size: 16px;
-  line-height: var(--line-height-body);
-  padding: 0 12px;
-}
-
-.textInput:focus {
-  border-color: var(--accent);
-  outline: none;
-}
-
-.textInput::placeholder {
-  color: var(--type-color-helper);
+.barcodeField {
+  gap: 7px;
 }
 
 @keyframes barcodeScannerSpin {

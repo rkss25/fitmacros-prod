@@ -184,8 +184,8 @@
   justify-content: flex-end;
   align-items: center;
   gap: 10px;
-  min-height: calc(58px + max(var(--safe-area-bottom), 0px));
-  padding: 8px 14px calc(max(var(--safe-area-bottom), 0px) + 8px);
+  min-height: calc(54px + max(var(--safe-area-bottom), 0px));
+  padding: 6px 14px calc(max(var(--safe-area-bottom), 0px) + 6px);
   box-sizing: border-box;
   background: var(--main-background);
   border-top: 1px solid var(--divider);
@@ -222,7 +222,7 @@
 }
 
 .scrollHintAboveFooter {
-  bottom: calc(54px + max(0px, var(--safe-area-bottom)));
+  bottom: calc(50px + max(0px, var(--safe-area-bottom)));
 }
 
 .scrollHintBodyOnly {

@@ -1,3 +1,11 @@
+## BARCODE-SCANNER-LAYOUT-01 — Compact barcode scanner composer layout
+
+- Reduced the shared BottomComposer footer height/padding so the shared X/check action area no longer reserves excessive vertical space.
+- Compacted the Barcode Scanner composer so status, camera preview, and Barcode input fit together without unnecessary internal scrolling.
+- Replaced the custom barcode input with the shared text-entry control and labeled it Barcode.
+- Kept barcode input numeric-only by normalizing typed values to digits and using numeric mobile keyboard hints.
+- No scanner Functions, Firestore rules, Storage rules, indexes, billing, Meal Scan flow, or backend barcode mapping was changed.
+
 ## BARCODE-SCANNER-COMPOSER-01 — Dedicated barcode scanner interface
 
 - Added a dedicated Barcode Scanner composer that follows the shared bottom-composer visual pattern while keeping product details in the original editable meal composer.

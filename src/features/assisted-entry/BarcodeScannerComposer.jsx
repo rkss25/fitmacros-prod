@@ -3,16 +3,14 @@ import { BrowserMultiFormatReader } from '@zxing/browser';
 
 import BottomComposer from '../../components/ui/BottomComposer';
 import ComposerActionBar from '../../components/ui/ComposerActionBar';
-import ComposerSectionCard from '../../components/ui/ComposerSectionCard';
 import InlineNotice from '../../components/ui/InlineNotice';
-import { appIcons } from '../../components/ui/appIcons';
+import { SharedFieldBlock, TextEntryControl } from '../../components/ui/SharedFormControls';
 import { lookupBarcodeValue, normalizeScannerBarcode } from './scannerCaptureProcessors';
 import styles from './BarcodeScannerComposer.module.css';
 
 const STATUS = {
   ready: 'Ready to scan.',
   scanning: 'Scanning barcode…',
-  found: 'Barcode found.',
   lookup: 'Looking up product…',
   readyProduct: 'Product ready.',
   unavailable: 'Camera unavailable.',
@@ -264,21 +262,22 @@ export default function BarcodeScannerComposer({
           <div className={styles.scanFrame} aria-hidden="true" />
         </div>
 
-        <ComposerSectionCard icon={appIcons.quickLog.barcode} title="Manual barcode">
-          <label className={styles.fieldLabel} htmlFor="barcode-scanner-manual-input">
-            Barcode
-          </label>
-          <input
-            id="barcode-scanner-manual-input"
-            className={styles.textInput}
+        <SharedFieldBlock
+          label="Barcode"
+          htmlFor="barcode-scanner-barcode-input"
+          className={styles.barcodeField}
+        >
+          <TextEntryControl
+            id="barcode-scanner-barcode-input"
             inputMode="numeric"
+            pattern="[0-9]*"
             autoComplete="off"
             value={manualBarcode}
             onChange={handleManualBarcodeChange}
-            placeholder="Enter barcode number"
+            placeholder="Scan barcode or enter number"
             disabled={confirmState === 'loading'}
           />
-        </ComposerSectionCard>
+        </SharedFieldBlock>
       </div>
     </BottomComposer>
   );
