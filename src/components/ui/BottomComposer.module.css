@@ -240,3 +240,10 @@
 .scrollHintBodyOnly {
   bottom: calc(12px + max(0px, var(--safe-area-bottom)));
 }
+
+.sheetContentHeight {
+  min-height: min(
+    var(--bottom-composer-session-min-height, 0px),
+    calc(100% - var(--bottom-composer-sheet-bottom-offset, 10px) - var(--bottom-composer-sheet-safe-bottom, 0px) - 10px)
+  );
+}

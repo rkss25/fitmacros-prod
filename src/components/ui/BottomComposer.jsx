@@ -48,10 +48,12 @@ export default function BottomComposer({
   const [dragging, setDragging] = useState(false);
   const [sheetHeight, setSheetHeight] = useState(null);
   const [stableViewportHeight, setStableViewportHeight] = useState(() => getLayoutViewportHeight());
+  const [sessionMinSheetHeight, setSessionMinSheetHeight] = useState(null);
   const dragStateRef = useRef(null);
   const layoutViewportHeightRef = useRef(null);
   const keyboardResizeLockRef = useRef(false);
   const keyboardResizeReleaseTimerRef = useRef(null);
+  const sessionMinSheetHeightRef = useRef(null);
   const isBottomSheet = presentation === 'bottom-sheet';
   const hasFooter = Boolean(footer);
   const isContentHeight = heightMode === 'content';
@@ -63,6 +65,8 @@ export default function BottomComposer({
       dragStateRef.current = null;
       setDragging(false);
       setSheetHeight(null);
+      setSessionMinSheetHeight(null);
+      sessionMinSheetHeightRef.current = null;
       return undefined;
     }
 
@@ -119,6 +123,62 @@ export default function BottomComposer({
       viewport?.removeEventListener('resize', syncSheetHeight);
     };
   }, [hasFooter, isBottomSheet, open, variant]);
+
+
+  useLayoutEffect(() => {
+    if (!open || !isContentHeight || typeof window === 'undefined') {
+      sessionMinSheetHeightRef.current = null;
+      setSessionMinSheetHeight(null);
+      return undefined;
+    }
+
+    const sheetNode = dialogRef.current;
+    if (!sheetNode) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    let firstFrameId = 0;
+    let secondFrameId = 0;
+    let resizeObserver = null;
+
+    function commitSessionMinimumHeight() {
+      if (cancelled || !dialogRef.current) {
+        return;
+      }
+
+      const measuredHeight = Math.ceil(dialogRef.current.getBoundingClientRect().height || 0);
+      if (measuredHeight <= 0) {
+        return;
+      }
+
+      const geometry = getSheetGeometry({ isBottomSheet });
+      const nextHeight = Math.min(measuredHeight, geometry.max);
+      const currentHeight = sessionMinSheetHeightRef.current || 0;
+
+      if (nextHeight > currentHeight + 1) {
+        sessionMinSheetHeightRef.current = nextHeight;
+        setSessionMinSheetHeight(nextHeight);
+      }
+    }
+
+    firstFrameId = window.requestAnimationFrame(() => {
+      commitSessionMinimumHeight();
+      secondFrameId = window.requestAnimationFrame(commitSessionMinimumHeight);
+    });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(commitSessionMinimumHeight);
+      resizeObserver.observe(sheetNode);
+    }
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(firstFrameId);
+      window.cancelAnimationFrame(secondFrameId);
+      if (resizeObserver) resizeObserver.disconnect();
+    };
+  }, [isBottomSheet, isContentHeight, open]);
 
 
   function scrollBodyToBottom() {
@@ -434,6 +494,9 @@ export default function BottomComposer({
             '--bottom-composer-sheet-min-height': `${sheetGeometry.min}px`,
             '--bottom-composer-sheet-max-height': `${sheetGeometry.max}px`,
             '--bottom-composer-sheet-bottom-offset': `${sheetGeometry.bottomOffset}px`,
+            '--bottom-composer-session-min-height': sessionMinSheetHeight != null
+              ? `${sessionMinSheetHeight}px`
+              : undefined,
           }}
         >
           <div
