@@ -86,25 +86,6 @@
 }
 
 
-.actionLayer {
-  position: absolute;
-  inset: 52px 12px 12px;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.actionButton {
-  pointer-events: auto;
-  background: color-mix(in srgb, var(--main-background) 82%, transparent);
-  border-color: color-mix(in srgb, var(--border) 76%, transparent);
-  box-shadow: none;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
 .contentLayer {
   position: absolute;
   inset: 0;

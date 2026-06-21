@@ -1,3 +1,19 @@
+## BARCODE-DESKTOP-CAMERA-DIAGNOSTIC-01 — Refine desktop camera startup and permission classification
+
+- Changed desktop/laptop Barcode Scanner startup to request the simplest available camera first with `video: true` before trying ideal resolution constraints.
+- Added camera permission-state inspection where supported so the scanner no longer labels every NotAllowedError as browser-blocked.
+- Improved non-visual camera error classification for denied, granted-but-not-starting, prompt-failed, unavailable, and camera-in-use states.
+- Kept the approved Barcode Scanner UI unchanged after removing the recovery button.
+- Preserved mobile/tablet rear-camera-only behavior, Barcode lookup, Meal Scan, scanner Functions, rules, storage, indexes, backend mapping, and manual food entry flows.
+
+## BARCODE-DESKTOP-RECOVERY-REMOVAL-01 — Remove desktop recovery button UI
+
+- Removed the desktop Start camera recovery button and shared camera-panel action slot because it changed the approved Barcode Scanner UI instead of addressing the camera root cause.
+- Kept the previously approved scanner camera panel layout, top status overlay, Barcode search field, and composer footer behavior.
+- Preserved the shared scanner camera access policy: mobile/tablet rear camera only, desktop/laptop default or external camera.
+- Left the actual laptop camera-permission investigation separate from UI changes.
+- Kept Barcode lookup, Meal Scan, scanner Functions, rules, storage, indexes, backend mapping, and manual food entry flows unchanged.
+
 ## BARCODE-DESKTOP-CAMERA-RETRY-01 — Add desktop camera recovery action
 
 - Added a shared ScannerCameraPanel action slot so scanner camera failures can offer an explicit recovery action without changing the composer footer.

@@ -1,5 +1,3 @@
-import Button from '../../components/ui/Button';
-
 import styles from './ScannerCameraPanel.module.css';
 
 function joinClassNames(...values) {
@@ -17,9 +15,6 @@ export default function ScannerCameraPanel({
   size = 'standard',
   children = null,
   videoLabel = 'Scanner camera preview',
-  actionLabel = '',
-  onAction,
-  actionDisabled = false,
 }) {
   const shouldShowFallback = Boolean(unavailable && !frozenFrame);
 
@@ -54,21 +49,6 @@ export default function ScannerCameraPanel({
         <span className={styles.statusText}>{error || status}</span>
         {busy ? <span className={styles.spinner} aria-hidden="true" /> : null}
       </div>
-
-      {actionLabel ? (
-        <div className={styles.actionLayer}>
-          <Button
-            variant="secondary"
-            size="compact"
-            shape="pill"
-            onClick={onAction}
-            disabled={actionDisabled}
-            className={styles.actionButton}
-          >
-            {actionLabel}
-          </Button>
-        </div>
-      ) : null}
 
       {children ? <div className={styles.contentLayer}>{children}</div> : null}
     </div>

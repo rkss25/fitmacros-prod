@@ -17,6 +17,7 @@ export async function startScannerCameraDecode({ reader, videoElement, onDecode 
   }
 
   const scannerDevice = getScannerDeviceClass();
+  const permissionState = await getCameraPermissionState();
   const attempts = buildCameraAttempts(scannerDevice);
   let lastError = null;
 
@@ -42,7 +43,7 @@ export async function startScannerCameraDecode({ reader, videoElement, onDecode 
     }
   }
 
-  const details = getScannerCameraErrorDetails(lastError, scannerDevice);
+  const details = getScannerCameraErrorDetails(lastError, scannerDevice, permissionState);
   throw createCameraError(details.code, details.message, lastError, details);
 }
 
@@ -82,6 +83,14 @@ function buildCameraAttempts(scannerDevice) {
 
   return [
     {
+      name: 'desktop-any-camera',
+      requireRearCamera: false,
+      constraints: {
+        audio: false,
+        video: true,
+      },
+    },
+    {
       name: 'desktop-default-camera',
       requireRearCamera: false,
       constraints: {
@@ -92,15 +101,21 @@ function buildCameraAttempts(scannerDevice) {
         },
       },
     },
-    {
-      name: 'desktop-any-camera',
-      requireRearCamera: false,
-      constraints: {
-        audio: false,
-        video: true,
-      },
-    },
   ];
+}
+
+
+async function getCameraPermissionState() {
+  if (!navigator?.permissions?.query) {
+    return 'unsupported';
+  }
+
+  try {
+    const permission = await navigator.permissions.query({ name: 'camera' });
+    return permission?.state || 'unknown';
+  } catch {
+    return 'unsupported';
+  }
 }
 
 function validateCameraStream(stream, attempt) {
@@ -163,7 +178,7 @@ export function getScannerDeviceClass() {
   return 'desktop';
 }
 
-function getScannerCameraErrorDetails(error, scannerDevice) {
+function getScannerCameraErrorDetails(error, scannerDevice, permissionState = 'unknown') {
   const errorName = error?.name || error?.code || '';
 
   if (error?.cameraDetails) {
@@ -178,9 +193,26 @@ function getScannerCameraErrorDetails(error, scannerDevice) {
   }
 
   if (errorName === 'NotAllowedError' || errorName === 'SecurityError' || errorName === 'PermissionDeniedError') {
+    if (permissionState === 'denied') {
+      return {
+        code: 'permission-blocked',
+        message: 'Camera access is blocked. Allow camera access or enter barcode below.',
+        permissionState,
+      };
+    }
+
+    if (permissionState === 'granted') {
+      return {
+        code: 'permission-granted-start-failed',
+        message: 'Camera is allowed but did not start. Enter barcode below.',
+        permissionState,
+      };
+    }
+
     return {
-      code: 'permission-blocked',
-      message: 'Camera permission blocked. Allow camera access or enter barcode below.',
+      code: 'permission-request-failed',
+      message: 'Camera did not start. Enter barcode below.',
+      permissionState,
     };
   }
 
