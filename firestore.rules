@@ -38,7 +38,7 @@ service cloud.firestore {
         && hasOnlyKeys(data, ['source', 'storagePath', 'contentType', 'width', 'height', 'sizeBytes'])
         && data.source == 'uploaded'
         && isStringWithMaxLength(data.storagePath, 500)
-        && data.storagePath.matches('^meal_images/' + request.auth.uid + '/[A-Za-z0-9_-]+\.(webp|jpg|jpeg)$')
+        && data.storagePath.matches('^meal_images/' + request.auth.uid + '/[A-Za-z0-9_-]+[.](webp|jpg|jpeg)$')
         && data.contentType in ['image/webp', 'image/jpeg']
         && isFiniteNumber(data.width, 0, 4096)
         && isFiniteNumber(data.height, 0, 4096)
