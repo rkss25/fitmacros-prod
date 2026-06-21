@@ -70,6 +70,12 @@
   border-bottom-left-radius: var(--radius-lg);
 }
 
+
+.sheetContentHeight {
+  grid-template-rows: auto auto minmax(0, auto) auto;
+  height: auto;
+}
+
 .sheetDragging {
   transition: none;
 }

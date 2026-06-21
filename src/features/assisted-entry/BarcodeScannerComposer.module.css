@@ -53,9 +53,8 @@
   top: 50%;
   height: 94px;
   transform: translateY(-50%);
-  border: 2px solid color-mix(in srgb, var(--accent) 86%, white 14%);
+  border: 1px solid color-mix(in srgb, var(--accent) 86%, white 14%);
   border-radius: 18px;
-  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.28);
   pointer-events: none;
 }
 

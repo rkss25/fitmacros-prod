@@ -5,6 +5,7 @@ import BottomComposer from '../../components/ui/BottomComposer';
 import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import InlineNotice from '../../components/ui/InlineNotice';
 import { SharedFieldBlock, TextEntryControl } from '../../components/ui/SharedFormControls';
+import mealComposerStyles from '../../components/ui/MealComposerForm.module.css';
 import { lookupBarcodeValue, normalizeScannerBarcode } from './scannerCaptureProcessors';
 import styles from './BarcodeScannerComposer.module.css';
 
@@ -35,7 +36,7 @@ export default function BarcodeScannerComposer({
 
   const normalizedManualBarcode = normalizeScannerBarcode(manualBarcode);
   const hasReadyResult = Boolean(pendingResult && pendingBarcode && pendingBarcode === normalizedManualBarcode);
-  const confirmDisabled = scannerBusy || confirmState === 'loading' || normalizedManualBarcode.length < 6;
+  const confirmDisabled = scannerBusy || confirmState === 'loading';
 
   const stopScanner = useCallback(function stopScanner() {
     controlsRef.current?.stop?.();
@@ -226,6 +227,8 @@ export default function BarcodeScannerComposer({
       showCloseButton={false}
       dismissOnBackdrop={false}
       headerAlign="center"
+      heightMode="content"
+      initialFocusTarget="container"
       footer={
         <ComposerActionBar
           onCancel={handleClose}
@@ -272,6 +275,7 @@ export default function BarcodeScannerComposer({
             inputMode="numeric"
             pattern="[0-9]*"
             autoComplete="off"
+            controlClassName={mealComposerStyles.control}
             value={manualBarcode}
             onChange={handleManualBarcodeChange}
             placeholder="Scan barcode or enter number"

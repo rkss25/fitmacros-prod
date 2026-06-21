@@ -1,3 +1,13 @@
+## BARCODE-SCANNER-ALIGNMENT-01 — Align barcode scanner composer with meal composer primitives
+
+- Made the Barcode Scanner composer content-height based so short scanner content no longer leaves a large empty sheet area.
+- Prevented the barcode input from auto-focusing when the scanner opens by focusing the composer container instead.
+- Reused the same meal-composer control class on the Barcode field so the textbox matches the existing meal composer input treatment.
+- Kept the Barcode field numeric-only with mobile numeric keyboard hints and digit normalization.
+- Reduced the scanner guide frame to a 1px accent border and removed the heavy overlay effect.
+- Kept scanner result flow unchanged: confirmed barcode details still open in the original editable meal composer.
+- No scanner Functions, Firestore rules, Storage rules, indexes, billing, Meal Scan flow, or backend barcode mapping was changed.
+
 ## BARCODE-SCANNER-LAYOUT-01 — Compact barcode scanner composer layout
 
 - Reduced the shared BottomComposer footer height/padding so the shared X/check action area no longer reserves excessive vertical space.

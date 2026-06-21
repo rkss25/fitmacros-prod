@@ -37,6 +37,7 @@ export default function BottomComposer({
   headerAlign = 'center',
   surface = 'default',
   initialFocusTarget = 'first-focusable',
+  heightMode = 'fixed',
 }) {
   const titleId = useId();
   const dialogRef = useRef(null);
@@ -50,6 +51,7 @@ export default function BottomComposer({
   const layoutViewportHeightRef = useRef(null);
   const isBottomSheet = presentation === 'bottom-sheet';
   const hasFooter = Boolean(footer);
+  const isContentHeight = heightMode === 'content';
 
   useFocusTrap({ enabled: open, containerRef: dialogRef, onClose, initialFocusTarget });
 
@@ -373,6 +375,7 @@ export default function BottomComposer({
             surfaceClassName,
             hasFooter ? styles.sheetWithFooter : '',
             isBottomSheet ? styles.sheetBottom : styles.sheetCentered,
+            isContentHeight ? styles.sheetContentHeight : '',
             dragging ? styles.sheetDragging : '',
           ].filter(Boolean).join(' ')}
           style={{
