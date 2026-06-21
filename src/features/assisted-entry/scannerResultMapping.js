@@ -34,14 +34,46 @@ function normalizeFoodList(foods = []) {
   return Array.isArray(foods) ? foods.filter((food) => normalizeText(food?.name)).slice(0, 12) : [];
 }
 
+function sumFoodTotals(foods = []) {
+  return foods.reduce((totals, food) => ({
+    calories: totals.calories + Number(food.calories || food.kcal || 0),
+    protein: totals.protein + Number(food.protein || food.proteinG || 0),
+    carbs: totals.carbs + Number(food.carbs || food.carbsG || 0),
+    fat: totals.fat + Number(food.fat || food.fatG || 0),
+  }), { calories: 0, protein: 0, carbs: 0, fat: 0 });
+}
+
+function hasPositiveMacros(totals = {}) {
+  return Number(totals.protein || 0) > 0
+    || Number(totals.carbs || 0) > 0
+    || Number(totals.fat || 0) > 0;
+}
+
+function hasImpossibleZeroCalories(totals = {}) {
+  return Number(totals.calories || 0) <= 0 && hasPositiveMacros(totals);
+}
+
 function readTotals(result = {}) {
   const totals = result.totals || {};
-  return {
-    calories: totals.calories ?? totals.kcal ?? result.kcal ?? result.calories,
-    protein: totals.protein ?? totals.proteinG ?? result.proteinG ?? result.protein,
-    carbs: totals.carbs ?? totals.carbsG ?? result.carbsG ?? result.carbs,
-    fat: totals.fat ?? totals.fatG ?? result.fatG ?? result.fat,
+  const foods = normalizeFoodList(result.foods);
+  const foodTotals = sumFoodTotals(foods);
+  const resolved = {
+    calories: totals.calories ?? totals.kcal ?? result.kcal ?? result.calories ?? (foods.length ? foodTotals.calories : undefined),
+    protein: totals.protein ?? totals.proteinG ?? result.proteinG ?? result.protein ?? (foods.length ? foodTotals.protein : undefined),
+    carbs: totals.carbs ?? totals.carbsG ?? result.carbsG ?? result.carbs ?? (foods.length ? foodTotals.carbs : undefined),
+    fat: totals.fat ?? totals.fatG ?? result.fatG ?? result.fat ?? (foods.length ? foodTotals.fat : undefined),
   };
+
+  if (foods.length && hasImpossibleZeroCalories(resolved) && Number(foodTotals.calories || 0) > 0) {
+    return {
+      calories: foodTotals.calories,
+      protein: resolved.protein ?? foodTotals.protein,
+      carbs: resolved.carbs ?? foodTotals.carbs,
+      fat: resolved.fat ?? foodTotals.fat,
+    };
+  }
+
+  return resolved;
 }
 
 function formatMacroLine({ calories, protein, carbs, fat } = {}) {

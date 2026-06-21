@@ -127,4 +127,37 @@ describe('scannerResultMapping', () => {
     expect(form.fatG).toBe('5');
     expect(form.kcal).toBe('250');
   });
+  it('uses food breakdown calories when result totals contain impossible zero calories', () => {
+    const form = buildMealFormFromScannerResult({
+      type: 'barcode',
+      name: 'Caldereta',
+      barcode: '1234567890123',
+      dataSource: 'Open Food Facts',
+      confidence: 'medium',
+      nutritionBasisLabel: 'per 100g',
+      foods: [
+        {
+          name: 'Caldereta',
+          servingSize: 'per 100g',
+          calories: 90,
+          protein: 8,
+          carbs: 10,
+          fat: 2.5,
+        },
+      ],
+      totals: {
+        calories: 0,
+        protein: 8,
+        carbs: 10,
+        fat: 2.5,
+      },
+    }, 'quick_log');
+
+    expect(form.kcal).toBe('90');
+    expect(form.proteinG).toBe('8');
+    expect(form.carbsG).toBe('10');
+    expect(form.fatG).toBe('2.5');
+    expect(form.description).toContain('90 kcal • 8g protein • 10g carbs • 2.5g fat');
+  });
+
 });

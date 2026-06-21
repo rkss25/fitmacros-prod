@@ -1,3 +1,9 @@
+## SCANNER-FORM-TOTALS-FALLBACK-01 — Preserve calories from scanner food breakdown
+
+- Fixed scanner result form mapping so an impossible `totals.calories: 0` no longer overrides a valid calorie value already present in the scanner food breakdown.
+- Added a regression test matching the observed Caldereta case where the description showed `90 kcal` but the editable Calories field was `0`.
+- Left backend scanner parsing, Barcode Scanner UI, camera access, Firestore rule logic, Storage rules, indexes, billing, and manual food entry flows unchanged in this specific fix.
+
 ## FIRESTORE-RULES-IMAGE-REGEX-01 — Fix meal image path regex syntax
 
 - Replaced the invalid escaped dot in the Firestore meal image storagePath regex with a character class so the rules editor can publish the rules.
