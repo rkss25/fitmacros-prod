@@ -74,7 +74,9 @@
 .sheetContentHeight {
   grid-template-rows: auto auto minmax(0, auto) auto;
   height: auto;
+  min-height: 0;
 }
+
 
 .sheetDragging {
   transition: none;
@@ -190,8 +192,8 @@
   justify-content: flex-end;
   align-items: center;
   gap: 10px;
-  min-height: calc(54px + max(var(--safe-area-bottom), 0px));
-  padding: 6px 14px calc(max(var(--safe-area-bottom), 0px) + 6px);
+  min-height: 54px;
+  padding: 6px 14px;
   box-sizing: border-box;
   background: var(--main-background);
   border-top: 1px solid var(--divider);
@@ -206,6 +208,10 @@
   .sheetWithFooter .body {
     padding-bottom: 20px;
   }
+}
+
+.sheetContentHeight.sheetWithFooter .body {
+  padding-bottom: 12px;
 }
 
 .visuallyHidden {
@@ -228,7 +234,7 @@
 }
 
 .scrollHintAboveFooter {
-  bottom: calc(50px + max(0px, var(--safe-area-bottom)));
+  bottom: 50px;
 }
 
 .scrollHintBodyOnly {

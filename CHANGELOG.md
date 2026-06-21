@@ -1,3 +1,11 @@
+## COMPOSER-FOOTER-COMPACT-01 — Remove oversized bottom action area
+
+- Removed the duplicated safe-area padding from the shared BottomComposer footer because the sheet is already offset above the safe area.
+- Kept the shared ComposerActionBar X/check buttons unchanged while making the footer container compact.
+- Let content-height composers remove the shared sheet min-height so short content no longer creates a large empty bottom section.
+- Reduced content-height composer body bottom padding so the gap above the footer does not look like a second footer area.
+- Kept Barcode Scanner behavior, product lookup, Meal Scan, scanner Functions, rules, storage, indexes, and backend mapping unchanged.
+
 ## BARCODE-SCANNER-FROZEN-PREVIEW-01 — Preserve scanner frame and use shared search field
 
 - Kept the last live camera frame visible after barcode detection so the scanner area no longer turns black while product lookup runs.
