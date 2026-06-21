@@ -105,7 +105,7 @@ function buildCameraAttempts(scannerDevice) {
 }
 
 
-async function getCameraPermissionState() {
+export async function getCameraPermissionState() {
   if (!navigator?.permissions?.query) {
     return 'unsupported';
   }

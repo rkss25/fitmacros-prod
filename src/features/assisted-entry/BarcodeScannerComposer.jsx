@@ -6,7 +6,12 @@ import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import SearchField from '../../components/ui/SearchField';
 import { SharedFieldBlock } from '../../components/ui/SharedFormControls';
 import { lookupBarcodeValue, normalizeScannerBarcode } from './scannerCaptureProcessors';
-import { getScannerCameraErrorMessage, startScannerCameraDecode } from './scannerCameraAccess';
+import {
+  getCameraPermissionState,
+  getScannerCameraErrorMessage,
+  getScannerDeviceClass,
+  startScannerCameraDecode,
+} from './scannerCameraAccess';
 import ScannerCameraPanel from './ScannerCameraPanel';
 import styles from './BarcodeScannerComposer.module.css';
 
@@ -30,6 +35,10 @@ export default function BarcodeScannerComposer({
   const detectedBarcodeRef = useRef('');
   const scannerRunIdRef = useRef(0);
   const openRef = useRef(false);
+  const statusTextRef = useRef(STATUS.ready);
+  const scannerBusyRef = useRef(false);
+  const confirmStateRef = useRef('idle');
+  const retryTimerRef = useRef(null);
   const [manualBarcode, setManualBarcode] = useState('');
   const [frozenFrame, setFrozenFrame] = useState('');
   const [pendingResult, setPendingResult] = useState(null);
@@ -38,6 +47,18 @@ export default function BarcodeScannerComposer({
   const [error, setError] = useState('');
   const [scannerBusy, setScannerBusy] = useState(false);
   const [confirmState, setConfirmState] = useState('idle');
+
+  useEffect(() => {
+    statusTextRef.current = statusText;
+  }, [statusText]);
+
+  useEffect(() => {
+    scannerBusyRef.current = scannerBusy;
+  }, [scannerBusy]);
+
+  useEffect(() => {
+    confirmStateRef.current = confirmState;
+  }, [confirmState]);
 
   const normalizedManualBarcode = normalizeScannerBarcode(manualBarcode);
   const hasReadyResult = Boolean(pendingResult && pendingBarcode && pendingBarcode === normalizedManualBarcode);
@@ -148,9 +169,93 @@ export default function BarcodeScannerComposer({
     }
   }, [lookupDetectedBarcode, stopScanner]);
 
+  const scheduleDesktopCameraRetry = useCallback(function scheduleDesktopCameraRetry() {
+    if (getScannerDeviceClass() !== 'desktop') {
+      return;
+    }
+
+    if (!openRef.current || scannerBusyRef.current || confirmStateRef.current === 'loading') {
+      return;
+    }
+
+    if (statusTextRef.current !== STATUS.unavailable) {
+      return;
+    }
+
+    window.clearTimeout(retryTimerRef.current);
+    retryTimerRef.current = window.setTimeout(() => {
+      if (!openRef.current || scannerBusyRef.current || confirmStateRef.current === 'loading') {
+        return;
+      }
+
+      if (statusTextRef.current === STATUS.unavailable) {
+        startScanner();
+      }
+    }, 180);
+  }, [startScanner]);
+
+  useEffect(() => {
+    if (!open || getScannerDeviceClass() !== 'desktop') {
+      return undefined;
+    }
+
+    let permissionStatus = null;
+    let cancelled = false;
+
+    async function watchCameraPermission() {
+      const state = await getCameraPermissionState();
+
+      if (cancelled || state !== 'granted') {
+        return;
+      }
+
+      scheduleDesktopCameraRetry();
+    }
+
+    async function bindPermissionWatcher() {
+      if (!navigator?.permissions?.query) {
+        return;
+      }
+
+      try {
+        permissionStatus = await navigator.permissions.query({ name: 'camera' });
+        permissionStatus.onchange = () => {
+          if (permissionStatus?.state === 'granted') {
+            scheduleDesktopCameraRetry();
+          }
+        };
+      } catch {
+        permissionStatus = null;
+      }
+    }
+
+    function handleVisibilityOrFocus() {
+      if (document.visibilityState === 'hidden') {
+        return;
+      }
+
+      watchCameraPermission();
+    }
+
+    bindPermissionWatcher();
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
+    return () => {
+      cancelled = true;
+      if (permissionStatus) {
+        permissionStatus.onchange = null;
+      }
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+      window.clearTimeout(retryTimerRef.current);
+    };
+  }, [open, scheduleDesktopCameraRetry]);
+
   useEffect(() => {
     if (!open) {
       scannerRunIdRef.current += 1;
+      window.clearTimeout(retryTimerRef.current);
       stopScanner();
       return undefined;
     }
@@ -169,6 +274,7 @@ export default function BarcodeScannerComposer({
 
     return () => {
       scannerRunIdRef.current += 1;
+      window.clearTimeout(retryTimerRef.current);
       stopScanner();
     };
   }, [open, startScanner, stopScanner]);

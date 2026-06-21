@@ -1,3 +1,17 @@
+## BARCODE-CAMERA-PERMISSIONS-POLICY-01 — Allow app camera access in Vercel headers
+
+- Updated the Vercel `Permissions-Policy` header from `camera=()` to `camera=(self)` so the fitmacros app origin can request camera access for Barcode Scanner.
+- Preserved the defensive policy for third-party contexts by allowing only `self` for camera access.
+- Left microphone, geolocation, payment policy, Barcode Scanner UI, Meal Scan, Firebase Functions, rules, storage, indexes, backend mapping, and manual food entry flows unchanged.
+
+## BARCODE-DESKTOP-PERMISSION-RETRY-01 — Retry scanner after desktop permission changes
+
+- Added a desktop/laptop-only camera lifecycle retry that restarts Barcode Scanner automatically when camera permission becomes granted while the composer is still open.
+- Added focus and visibility-change handling so returning from Chrome camera permission controls can retry the scanner without adding any recovery button or layout change.
+- Preserved the approved Barcode Scanner UI exactly: no Start camera button, no new fallback layout, no footer changes.
+- Kept mobile/tablet camera behavior unchanged and limited the retry lifecycle to desktop/laptop.
+- Kept Barcode lookup, Meal Scan, scanner Functions, rules, storage, indexes, backend mapping, and manual food entry flows unchanged.
+
 ## BARCODE-DESKTOP-CAMERA-DIAGNOSTIC-01 — Refine desktop camera startup and permission classification
 
 - Changed desktop/laptop Barcode Scanner startup to request the simplest available camera first with `video: true` before trying ideal resolution constraints.
