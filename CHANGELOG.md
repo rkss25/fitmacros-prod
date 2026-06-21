@@ -1,3 +1,11 @@
+## COMPOSER-KEYBOARD-STABILITY-01 — Keep composer size stable while typing
+
+- Added a keyboard-resize lock inside shared BottomComposer while composer form fields are focused.
+- Held the existing sheet height through mobile keyboard open/close viewport resize events so composers do not shrink after typing.
+- Listened to visualViewport resize events alongside window resize for better iOS/PWA keyboard handling.
+- Kept focused fields scrolled into view without recalculating the sheet smaller during the keyboard session.
+- Left composer footer compactness, Barcode Scanner UI, product lookup, Meal Scan, scanner Functions, rules, storage, indexes, and backend mapping unchanged.
+
 ## COMPOSER-FOOTER-COMPACT-01 — Remove oversized bottom action area
 
 - Removed the duplicated safe-area padding from the shared BottomComposer footer because the sheet is already offset above the safe area.

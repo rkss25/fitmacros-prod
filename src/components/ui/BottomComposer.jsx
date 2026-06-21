@@ -14,6 +14,7 @@ const FOCUSED_FIELD_SCROLL_MARGIN_PX = 18;
 const DRAG_CLOSE_DISTANCE_PX = 132;
 const DRAG_CLOSE_VELOCITY_PX_PER_MS = 0.72;
 const KEYBOARD_RESIZE_TOLERANCE_PX = 120;
+const KEYBOARD_RESIZE_RELEASE_DELAY_MS = 900;
 const DRAG_HANDLE_RESIZE_STEP_PX = 1;
 const FOCUSABLE_COMPOSER_FIELD_SELECTOR = [
   'input:not([type="button"]):not([type="checkbox"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="image"]):not([type="radio"]):not([type="range"]):not([type="reset"]):not([type="submit"])',
@@ -49,6 +50,8 @@ export default function BottomComposer({
   const [stableViewportHeight, setStableViewportHeight] = useState(() => getLayoutViewportHeight());
   const dragStateRef = useRef(null);
   const layoutViewportHeightRef = useRef(null);
+  const keyboardResizeLockRef = useRef(false);
+  const keyboardResizeReleaseTimerRef = useRef(null);
   const isBottomSheet = presentation === 'bottom-sheet';
   const hasFooter = Boolean(footer);
   const isContentHeight = heightMode === 'content';
@@ -70,10 +73,16 @@ export default function BottomComposer({
     function syncSheetHeight() {
       const nextLayoutViewportHeight = getLayoutViewportHeight();
       const previousLayoutViewportHeight = layoutViewportHeightRef.current || nextLayoutViewportHeight;
+      const keyboardResizeLocked = keyboardResizeLockRef.current;
       const isKeyboardOnlyResize =
         nextLayoutViewportHeight < previousLayoutViewportHeight &&
         previousLayoutViewportHeight - nextLayoutViewportHeight >= KEYBOARD_RESIZE_TOLERANCE_PX &&
         isKeyboardLikelyOpen();
+
+      if (keyboardResizeLocked) {
+        setSheetHeight((currentHeight) => currentHeight || getSheetGeometry({ isBottomSheet }).defaultHeight);
+        return;
+      }
 
       if (!isKeyboardOnlyResize) {
         const nextStableViewportHeight = Math.max(previousLayoutViewportHeight, nextLayoutViewportHeight);
@@ -91,14 +100,23 @@ export default function BottomComposer({
       });
     }
 
+    const viewport = window.visualViewport || null;
+
     syncSheetHeight();
     window.addEventListener('resize', syncSheetHeight);
+    viewport?.addEventListener('resize', syncSheetHeight);
 
     return () => {
       dragStateRef.current = null;
       layoutViewportHeightRef.current = null;
       setDragging(false);
+      if (keyboardResizeReleaseTimerRef.current) {
+        window.clearTimeout(keyboardResizeReleaseTimerRef.current);
+        keyboardResizeReleaseTimerRef.current = null;
+      }
+      keyboardResizeLockRef.current = false;
       window.removeEventListener('resize', syncSheetHeight);
+      viewport?.removeEventListener('resize', syncSheetHeight);
     };
   }, [hasFooter, isBottomSheet, open, variant]);
 
@@ -321,14 +339,38 @@ export default function BottomComposer({
       scheduleFocusedFieldCheck(180);
     }
 
-    function handleFocusIn() {
+    function handleFocusIn(event) {
+      if (isComposerField(event.target)) {
+        keyboardResizeLockRef.current = true;
+        if (keyboardResizeReleaseTimerRef.current) {
+          window.clearTimeout(keyboardResizeReleaseTimerRef.current);
+          keyboardResizeReleaseTimerRef.current = null;
+        }
+      }
       scheduleFocusedFieldCheck(80);
+    }
+
+    function handleFocusOut(event) {
+      const nextFocusedElement = event.relatedTarget;
+      if (isComposerField(nextFocusedElement)) {
+        return;
+      }
+
+      if (keyboardResizeReleaseTimerRef.current) {
+        window.clearTimeout(keyboardResizeReleaseTimerRef.current);
+      }
+
+      keyboardResizeReleaseTimerRef.current = window.setTimeout(() => {
+        keyboardResizeLockRef.current = false;
+        keyboardResizeReleaseTimerRef.current = null;
+      }, KEYBOARD_RESIZE_RELEASE_DELAY_MS);
     }
 
     viewport?.addEventListener('resize', handleViewportChange);
     viewport?.addEventListener('scroll', handleViewportChange);
     window.addEventListener('resize', handleViewportChange);
     scrollNode.addEventListener('focusin', handleFocusIn);
+    scrollNode.addEventListener('focusout', handleFocusOut);
 
     return () => {
       timeoutIds.forEach((timeoutId) => window.clearTimeout(timeoutId));
@@ -337,6 +379,12 @@ export default function BottomComposer({
       viewport?.removeEventListener('scroll', handleViewportChange);
       window.removeEventListener('resize', handleViewportChange);
       scrollNode.removeEventListener('focusin', handleFocusIn);
+      scrollNode.removeEventListener('focusout', handleFocusOut);
+      if (keyboardResizeReleaseTimerRef.current) {
+        window.clearTimeout(keyboardResizeReleaseTimerRef.current);
+        keyboardResizeReleaseTimerRef.current = null;
+      }
+      keyboardResizeLockRef.current = false;
     };
   }, [open]);
 
