@@ -16,16 +16,18 @@ export default function NativeScannerCaptureInputs({
 
   return (
     <>
-      <input
-        ref={barcodeInputRef}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        aria-hidden="true"
-        tabIndex={-1}
-        style={{ display: 'none' }}
-        onChange={(event) => handleCapture('barcode', event)}
-      />
+      {barcodeInputRef ? (
+        <input
+          ref={barcodeInputRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          aria-hidden="true"
+          tabIndex={-1}
+          style={{ display: 'none' }}
+          onChange={(event) => handleCapture('barcode', event)}
+        />
+      ) : null}
       <input
         ref={foodPhotoInputRef}
         type="file"

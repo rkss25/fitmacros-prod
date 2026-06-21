@@ -27,6 +27,7 @@ import {
   isAutoLoggedEntry,
 } from '../../domain/dailyLogs';
 import { featureKeys } from '../../domain/features';
+import BarcodeScannerComposer from '../assisted-entry/BarcodeScannerComposer';
 import NativeScannerCaptureInputs from '../assisted-entry/NativeScannerCaptureInputs';
 import { buildMealFormFromScannerResult } from '../assisted-entry/scannerResultMapping';
 import { sharedFoodAddMenuItemConfig } from '../assisted-entry/sharedFoodAddMenuItems';
@@ -137,13 +138,13 @@ export default function QuickLogScreen() {
       'false'
     );
   });
-  const barcodeCaptureInputRef = useRef(null);
   const foodPhotoCaptureInputRef = useRef(null);
   const quickAddInitialFormVersionRef = useRef(0);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [quickAddInitialForm, setQuickAddInitialForm] = useState(null);
   const [quickAddInitialFormKey, setQuickAddInitialFormKey] = useState('');
   const [scannerProcessingMode, setScannerProcessingMode] = useState('');
+  const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
   const [inlineLogActionKey, setInlineLogActionKey] = useState('');
   const [inlineLogActionState, setInlineLogActionState] = useState('idle');
   const [favoriteActionTemplateId, setFavoriteActionTemplateId] = useState('');
@@ -316,10 +317,8 @@ export default function QuickLogScreen() {
     setQuickAddOpen(false);
   }
 
-  function triggerNativeScannerCapture(nextMode) {
-    const input = nextMode === 'barcode'
-      ? barcodeCaptureInputRef.current
-      : foodPhotoCaptureInputRef.current;
+  function triggerMealScanCapture() {
+    const input = foodPhotoCaptureInputRef.current;
 
     if (input) {
       input.value = '';
@@ -328,12 +327,17 @@ export default function QuickLogScreen() {
   }
 
   function openScanner(nextMode) {
+    if (nextMode === 'barcode') {
+      setBarcodeScannerOpen(true);
+      return;
+    }
+
     if (nextMode === 'food_photo' && !hasFoodPhotoScanAccess) {
       openPremiumPrompt(featureKeys.foodPhotoScan);
       return;
     }
 
-    triggerNativeScannerCapture(nextMode);
+    triggerMealScanCapture();
   }
 
   async function handleNativeScannerCapture(nextMode, file) {
@@ -494,7 +498,7 @@ export default function QuickLogScreen() {
 
   const isBusy = entryLogging || templateSaving;
   const disableOtherInlineActions = Boolean(inlineLogActionKey);
-  const disableSections = quickAddOpen || Boolean(scannerProcessingMode);
+  const disableSections = quickAddOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen;
   const recentLoading = (historyLoading || !historyLoadAttempted) && !recentEntries.length;
   const templatesLoadingState = (templatesLoading || !templatesLoadSettled) && !filteredTemplates.length;
   const favoritesLoadingState = (templatesLoading || !templatesLoadSettled) && !filteredFavoriteTemplates.length;
@@ -520,7 +524,7 @@ export default function QuickLogScreen() {
           activeFilter={activeCategory}
           onFilterChange={setActiveCategory}
           onQuickAdd={() => openQuickAdd()}
-          quickAddDisabled={quickAddOpen || Boolean(scannerProcessingMode)}
+          quickAddDisabled={quickAddOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen}
           quickAddMenuItems={quickAddMenuItems}
           quickAddTriggerTitle="Add food"
         />
@@ -855,11 +859,21 @@ export default function QuickLogScreen() {
       {premiumPromptModal}
 
       <NativeScannerCaptureInputs
-        barcodeInputRef={barcodeCaptureInputRef}
         foodPhotoInputRef={foodPhotoCaptureInputRef}
         onCapture={handleNativeScannerCapture}
       />
 
+
+
+      <BarcodeScannerComposer
+        open={barcodeScannerOpen}
+        onClose={() => setBarcodeScannerOpen(false)}
+        onResult={(result) => {
+          setBarcodeScannerOpen(false);
+          const scannerForm = buildMealFormFromScannerResult(result, 'quick_log');
+          openQuickAdd(scannerForm);
+        }}
+      />
 
       <QuickAddComposer
         open={quickAddOpen}

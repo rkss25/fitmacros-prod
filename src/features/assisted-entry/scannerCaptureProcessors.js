@@ -2,7 +2,7 @@ import { optimizeFoodScanImage } from '../../lib/images/optimizeFoodScanImage';
 import { decodeBarcodeFromImageFile } from './barcodeImageDecoder';
 import { blobToBase64, estimateFoodPhoto, lookupBarcodeProduct } from './scannerApi';
 
-function normalizeBarcode(value) {
+export function normalizeScannerBarcode(value) {
   return String(value || '').replace(/[^0-9]/g, '').slice(0, 32);
 }
 
@@ -12,12 +12,25 @@ function buildResultPayload(payload, type) {
 }
 
 export async function processBarcodeCapture(file) {
-  const barcode = normalizeBarcode(await decodeBarcodeFromImageFile(file));
+  const barcode = normalizeScannerBarcode(await decodeBarcodeFromImageFile(file));
 
   if (!barcode) {
     return {
       ok: false,
       error: 'Barcode was not readable. Try again or use Manual.',
+    };
+  }
+
+  return lookupBarcodeValue(barcode);
+}
+
+export async function lookupBarcodeValue(rawBarcode) {
+  const barcode = normalizeScannerBarcode(rawBarcode);
+
+  if (!barcode || barcode.length < 6) {
+    return {
+      ok: false,
+      error: 'Enter a valid barcode.',
     };
   }
 

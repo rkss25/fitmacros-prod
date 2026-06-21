@@ -5,6 +5,7 @@ import BottomComposer from '../../components/ui/BottomComposer';
 import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import MealComposerForm from '../../components/ui/MealComposerForm';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
+import BarcodeScannerComposer from '../assisted-entry/BarcodeScannerComposer';
 import NativeScannerCaptureInputs from '../assisted-entry/NativeScannerCaptureInputs';
 import { buildMealFormFromScannerResult } from '../assisted-entry/scannerResultMapping';
 import { sharedFoodAddMenuItemConfig } from '../assisted-entry/sharedFoodAddMenuItems';
@@ -96,7 +97,6 @@ export default function FoodLibraryScreen() {
   const showFeedbackToast = useShowFeedbackToastAction();
   const clearFeedback = useClearFeedbackAction();
 
-  const barcodeCaptureInputRef = useRef(null);
   const foodPhotoCaptureInputRef = useRef(null);
   const [builderOpen, setBuilderOpen] = useState(false);
   const [builderSubmitState, setBuilderSubmitState] = useState('idle');
@@ -118,6 +118,7 @@ export default function FoodLibraryScreen() {
   const [searchText, setSearchText] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
   const [scannerProcessingMode, setScannerProcessingMode] = useState('');
+  const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
 
   const normalizedSearch = searchText.trim().toLowerCase();
   const hasUnlimitedTemplates = templateAccess.allowed;
@@ -233,7 +234,7 @@ export default function FoodLibraryScreen() {
   ];
 
   const isBuilderBusy = templateSaving || templateDeleting || entryLogging;
-  const backgroundDisabled = builderOpen || Boolean(scannerProcessingMode);
+  const backgroundDisabled = builderOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen;
 
   function showError(text) {
     showFeedbackToast({ variant: 'error', message: text });
@@ -319,10 +320,8 @@ export default function FoodLibraryScreen() {
     setBuilderOpen(true);
   }
 
-  function triggerNativeScannerCapture(nextMode) {
-    const input = nextMode === 'barcode'
-      ? barcodeCaptureInputRef.current
-      : foodPhotoCaptureInputRef.current;
+  function triggerMealScanCapture() {
+    const input = foodPhotoCaptureInputRef.current;
 
     if (input) {
       input.value = '';
@@ -339,12 +338,17 @@ export default function FoodLibraryScreen() {
       return;
     }
 
+    if (nextMode === 'barcode') {
+      setBarcodeScannerOpen(true);
+      return;
+    }
+
     if (nextMode === 'food_photo' && !hasFoodPhotoScanAccess) {
       openPremiumPrompt(featureKeys.foodPhotoScan);
       return;
     }
 
-    triggerNativeScannerCapture(nextMode);
+    triggerMealScanCapture();
   }
 
   async function handleNativeScannerCapture(nextMode, file) {
@@ -767,7 +771,7 @@ export default function FoodLibraryScreen() {
           activeFilter={activeCategory}
           onFilterChange={setActiveCategory}
           onQuickAdd={() => openBuilderForCreate()}
-          quickAddDisabled={builderOpen || Boolean(scannerProcessingMode)}
+          quickAddDisabled={builderOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen}
           quickAddMenuItems={quickAddMenuItems}
           quickAddTriggerTitle="Add template"
         />
@@ -810,11 +814,21 @@ export default function FoodLibraryScreen() {
       {premiumPromptModal}
 
       <NativeScannerCaptureInputs
-        barcodeInputRef={barcodeCaptureInputRef}
         foodPhotoInputRef={foodPhotoCaptureInputRef}
         onCapture={handleNativeScannerCapture}
       />
 
+
+
+      <BarcodeScannerComposer
+        open={barcodeScannerOpen}
+        onClose={() => setBarcodeScannerOpen(false)}
+        onResult={(result) => {
+          setBarcodeScannerOpen(false);
+          const scannerForm = buildMealFormFromScannerResult(result, 'template');
+          openBuilderForCreate(scannerForm);
+        }}
+      />
 
       {recurringTemplateId ? (
         <BottomComposer

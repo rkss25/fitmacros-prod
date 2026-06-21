@@ -1,3 +1,11 @@
+## BARCODE-SCANNER-COMPOSER-01 — Dedicated barcode scanner interface
+
+- Added a dedicated Barcode Scanner composer that follows the shared bottom-composer visual pattern while keeping product details in the original editable meal composer.
+- Barcode now opens a live camera scanner composer with concise status text, manual barcode input, and the shared X/check footer actions.
+- Detected barcode values populate the manual barcode field and hold lookup results temporarily until the user confirms with the check button.
+- Confirming a ready barcode result closes the scanner composer and opens the original Quick Log or Meals/Templates composer with editable product details.
+- Kept Meal Scan separate as the native meal-photo capture path and did not change scanner Functions, Firestore rules, Storage rules, indexes, or billing.
+
 ## SCANNER-COMPOSER-REMOVAL-01 — Direct capture flow before barcode UI redesign
 
 - Renamed the shared Scan add-menu item to Meal Scan for both Quick Log and Meals/Templates.
