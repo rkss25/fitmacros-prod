@@ -1,3 +1,11 @@
+## BARCODE-CAMERA-PANEL-01 — Shared scanner camera panel and camera-state polish
+
+- Added a reusable ScannerCameraPanel for scanner-style camera surfaces so Barcode Scanner and future Meal Scan work can share the same camera preview/status overlay pattern.
+- Moved Barcode Scanner status into a readable top overlay inside the camera view with a subtle translucent background and inline loading spinner.
+- Increased the Barcode Scanner camera area using a clamped responsive height so mobile PWA, laptop, and desktop sizes feel more consistent without becoming oversized.
+- Improved camera startup behavior by trying the rear camera as an ideal preference and falling back to the default camera before showing a clear camera-unavailable state instead of a black screen.
+- Preserved the frozen preview after barcode detection, the Barcode search field, shared composer footer behavior, confirmed-result-to-meal-composer flow, Meal Scan, scanner Functions, rules, storage, indexes, and backend mapping.
+
 ## COMPOSER-SESSION-HEIGHT-ALL-MODES-01 — Stabilize shared composer height across all modes
 
 - Extended BottomComposer open-session height protection to every shared composer height mode, not only content-height sheets.

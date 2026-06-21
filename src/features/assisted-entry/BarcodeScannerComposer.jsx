@@ -3,18 +3,19 @@ import { BrowserMultiFormatReader } from '@zxing/browser';
 
 import BottomComposer from '../../components/ui/BottomComposer';
 import ComposerActionBar from '../../components/ui/ComposerActionBar';
-import InlineNotice from '../../components/ui/InlineNotice';
 import SearchField from '../../components/ui/SearchField';
 import { SharedFieldBlock } from '../../components/ui/SharedFormControls';
 import { lookupBarcodeValue, normalizeScannerBarcode } from './scannerCaptureProcessors';
+import ScannerCameraPanel from './ScannerCameraPanel';
 import styles from './BarcodeScannerComposer.module.css';
 
 const STATUS = {
+  starting: 'Starting camera…',
   ready: 'Ready to scan.',
   scanning: 'Scanning barcode…',
   lookup: 'Looking up product…',
   readyProduct: 'Product ready.',
-  unavailable: 'Camera unavailable.',
+  unavailable: 'Camera unavailable. Enter barcode below.',
 };
 
 export default function BarcodeScannerComposer({
@@ -97,9 +98,9 @@ export default function BarcodeScannerComposer({
     setFrozenFrame('');
     setPendingResult(null);
     setPendingBarcode('');
-    setStatusText(STATUS.ready);
+    setStatusText(STATUS.starting);
     setError('');
-    setScannerBusy(false);
+    setScannerBusy(true);
     setConfirmState('idle');
     detectedBarcodeRef.current = '';
 
@@ -116,33 +117,50 @@ export default function BarcodeScannerComposer({
       lookupDetectedBarcode(text);
     }
 
-    const constraints = {
-      audio: false,
-      video: {
-        facingMode: { ideal: 'environment' },
-        width: { ideal: 1280 },
-        height: { ideal: 720 },
-      },
-    };
+    async function startScanner() {
+      const preferredConstraints = {
+        audio: false,
+        video: {
+          facingMode: { ideal: 'environment' },
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+        },
+      };
+      const fallbackConstraints = {
+        audio: false,
+        video: true,
+      };
 
-    const decode = typeof reader.decodeFromConstraints === 'function'
-      ? reader.decodeFromConstraints(constraints, videoRef.current, (result) => handleDecode(result))
-      : reader.decodeFromVideoDevice(undefined, videoRef.current, (result) => handleDecode(result));
-
-    Promise.resolve(decode)
-      .then((controls) => {
+      try {
+        const controls = await decodeWithBestAvailableCamera(reader, videoRef.current, handleDecode, preferredConstraints);
         if (cancelled) {
           controls?.stop?.();
           return;
         }
         controlsRef.current = controls;
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setStatusText(STATUS.unavailable);
-          setError('Camera unavailable. Enter barcode manually.');
+        setScannerBusy(false);
+        setStatusText(STATUS.ready);
+      } catch {
+        try {
+          const controls = await decodeWithBestAvailableCamera(reader, videoRef.current, handleDecode, fallbackConstraints);
+          if (cancelled) {
+            controls?.stop?.();
+            return;
+          }
+          controlsRef.current = controls;
+          setScannerBusy(false);
+          setStatusText(STATUS.ready);
+        } catch {
+          if (!cancelled) {
+            setScannerBusy(false);
+            setStatusText(STATUS.unavailable);
+            setError('Camera unavailable. Enter barcode below.');
+          }
         }
-      });
+      }
+    }
+
+    startScanner();
 
     return () => {
       cancelled = true;
@@ -248,36 +266,19 @@ export default function BarcodeScannerComposer({
       }
     >
       <div className={styles.panel}>
-        <div className={styles.statusRow} role="status" aria-live="polite">
-          <span>{statusText}</span>
-          {scannerBusy || confirmState === 'loading' ? (
-            <span className={styles.spinner} aria-hidden="true" />
-          ) : null}
-        </div>
-
-        {error ? (
-          <InlineNotice variant="error" title="Barcode issue" description={error} />
-        ) : null}
-
-        <div className={styles.cameraShell}>
-          {frozenFrame ? (
-            <img
-              className={styles.cameraPreview}
-              src={frozenFrame}
-              alt="Detected barcode preview"
-            />
-          ) : (
-            <video
-              ref={videoRef}
-              className={styles.cameraPreview}
-              autoPlay
-              muted
-              playsInline
-              aria-label="Barcode camera preview"
-            />
-          )}
+        <ScannerCameraPanel
+          videoRef={videoRef}
+          frozenFrame={frozenFrame}
+          frozenFrameAlt="Detected barcode preview"
+          status={statusText}
+          error={error}
+          busy={scannerBusy || confirmState === 'loading'}
+          unavailable={statusText === STATUS.unavailable}
+          size="standard"
+          videoLabel="Barcode camera preview"
+        >
           <div className={styles.scanFrame} aria-hidden="true" />
-        </div>
+        </ScannerCameraPanel>
 
         <SharedFieldBlock
           label="Barcode"
@@ -321,4 +322,16 @@ function captureVideoFrame(videoElement) {
   } catch {
     return '';
   }
+}
+
+async function decodeWithBestAvailableCamera(reader, videoElement, handleDecode, constraints) {
+  if (!videoElement) {
+    throw new Error('Camera preview unavailable.');
+  }
+
+  if (typeof reader.decodeFromConstraints === 'function') {
+    return reader.decodeFromConstraints(constraints, videoElement, (result) => handleDecode(result));
+  }
+
+  return reader.decodeFromVideoDevice(undefined, videoElement, (result) => handleDecode(result));
 }
