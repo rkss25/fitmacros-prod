@@ -28,6 +28,7 @@ const {
   buildGeminiFoodPhotoRequest,
   extractGeminiText,
   getBarcodeCacheExpiresAt,
+  isBarcodeNutritionResultUsable,
   normalizeBarcode,
   normalizeFoodPhotoEstimate,
   normalizeOpenFoodFactsProduct,
@@ -4894,7 +4895,7 @@ async function readBarcodeCache(barcode) {
 }
 
 async function writeBarcodeCache(barcode, product) {
-  if (!barcode || !product) return;
+  if (!barcode || !product || !isBarcodeNutritionResultUsable(product)) return;
   const { collection } = readBarcodeCacheConfig();
   await db.collection(collection).doc(barcode).set({
     ...product,

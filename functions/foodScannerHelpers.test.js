@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   BARCODE_MAPPING_VERSION,
+  isBarcodeNutritionResultUsable,
   normalizeBarcode,
   normalizeFoodBreakdown,
   normalizeOpenFoodFactsProduct,
@@ -225,12 +226,32 @@ test('normalizeOpenFoodFactsProduct converts generic per-100g energy from kJ whe
 test('sanitizeCachedBarcodeProduct ignores stale mapping versions', () => {
   assert.equal(sanitizeCachedBarcodeProduct({ barcode: '12345678', mappingVersion: 1 }), null);
 });
+test('isBarcodeNutritionResultUsable rejects impossible zero-calorie barcode nutrition', () => {
+  assert.equal(isBarcodeNutritionResultUsable({
+    nutritionBasis: 'serving',
+    foods: [{ name: 'Ritz Cheese Flavour', calories: 0, protein: 2.8, carbs: 26, fat: 9 }],
+    totals: { calories: 0, protein: 2.8, carbs: 26, fat: 9 },
+  }), false);
+});
+
+test('sanitizeCachedBarcodeProduct rejects impossible zero-calorie cached nutrition', () => {
+  assert.equal(sanitizeCachedBarcodeProduct({
+    barcode: '12345678',
+    mappingVersion: BARCODE_MAPPING_VERSION,
+    nutritionBasis: 'serving',
+    name: 'Ritz Cheese Flavour',
+    foods: [{ name: 'Ritz Cheese Flavour', calories: 0, protein: 2.8, carbs: 26, fat: 9 }],
+    totals: { calories: 0, protein: 2.8, carbs: 26, fat: 9 },
+  }), null);
+});
+
 
 test('sanitizeCachedBarcodeProduct keeps current mapping versions', () => {
   const result = sanitizeCachedBarcodeProduct({
     barcode: '12345678',
     mappingVersion: BARCODE_MAPPING_VERSION,
     name: 'Protein Bar',
+    nutritionBasis: 'serving',
     foods: [{ name: 'Protein Bar', calories: 220, protein: 20, carbs: 24, fat: 7 }],
     totals: { calories: 220, protein: 20, carbs: 24, fat: 7 },
   });

@@ -141,6 +141,34 @@ function normalizeTotals(inputTotals = {}, fallbackFoods = []) {
   };
 }
 
+function hasPositiveMacros(values = {}) {
+  return roundMacro(values.protein ?? values.proteinG ?? 0) > 0
+    || roundMacro(values.carbs ?? values.carbsG ?? 0) > 0
+    || roundMacro(values.fat ?? values.fatG ?? 0) > 0;
+}
+
+function hasImpossibleZeroCalories(values = {}) {
+  return roundCalories(values.calories ?? values.kcal ?? 0) <= 0 && hasPositiveMacros(values);
+}
+
+function isBarcodeNutritionResultUsable(data = {}) {
+  const foods = normalizeFoodBreakdown(Array.isArray(data.foods) ? data.foods : []);
+  const totals = normalizeTotals(data.totals || {
+    calories: data.kcal,
+    protein: data.proteinG,
+    carbs: data.carbsG,
+    fat: data.fatG,
+  }, foods);
+
+  if (hasImpossibleZeroCalories(totals)) return false;
+
+  const nutritionBasis = String(data.nutritionBasis || '').trim();
+  if (!nutritionBasis || nutritionBasis === 'unknown') return false;
+
+  const hasUsableNutrition = roundCalories(totals.calories) > 0 || hasPositiveMacros(totals);
+  return hasUsableNutrition || data.dataQuality === 'complete';
+}
+
 function normalizeFoodBreakdown(inputFoods = []) {
   if (!Array.isArray(inputFoods)) return [];
   return inputFoods
@@ -326,6 +354,7 @@ function getBarcodeCacheExpiresAt(admin, now = new Date()) {
 
 function sanitizeCachedBarcodeProduct(data = {}) {
   if (Number(data.mappingVersion || 0) !== BARCODE_MAPPING_VERSION) return null;
+  if (!isBarcodeNutritionResultUsable(data)) return null;
 
   const barcode = normalizeBarcode(data.barcode);
   if (!barcode) return null;
@@ -508,6 +537,7 @@ module.exports = {
   buildGeminiFoodPhotoRequest,
   extractGeminiText,
   getBarcodeCacheExpiresAt,
+  isBarcodeNutritionResultUsable,
   normalizeBarcode,
   normalizeFoodBreakdown,
   normalizeFoodPhotoEstimate,

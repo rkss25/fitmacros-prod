@@ -1,3 +1,10 @@
+## BARCODE-CACHE-QUALITY-GATE-01 — Reject impossible cached barcode nutrition
+
+- Added a shared barcode nutrition cache quality gate so cached results with impossible nutrition, such as `0` kcal with nonzero macros, are ignored instead of returned directly.
+- Prevented new impossible barcode nutrition results from being written into the Firestore barcode cache as trusted cached data.
+- Added regression tests for the RITZ-like cached shape where calories are zero but protein, carbs, and fat are present.
+- Kept Barcode Scanner UI, camera access, Meal Scan, rules, storage, indexes, billing, and manual food entry flows unchanged.
+
 ## BARCODE-CALORIES-DESCRIPTION-03 — Ignore impossible zero kcal when OFF has valid energy
 
 - Updated Open Food Facts energy parsing so explicit `0` kcal values are not accepted ahead of positive kJ/generic energy values.
