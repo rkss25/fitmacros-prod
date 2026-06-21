@@ -1,3 +1,13 @@
+## SCANNER-HARDENING-01 — Native scanner capture and barcode nutrition basis fixes
+
+- Replaced the food photo scanner's custom in-app camera preview and extra Analyze Photo confirmation with native device capture followed by automatic compressed-photo analysis.
+- Added native capture handoff for Barcode and Scan menu actions in Quick Log and Meals/Templates while preserving the existing Manual add paths and editable shared composer flow.
+- Kept manual barcode entry always available and added captured-image barcode decoding before server lookup so failed scans can fall back without blocking the user.
+- Hardened Open Food Facts barcode mapping so serving nutrition is preferred, per-100g nutrition is scaled to parsed serving grams when possible, and true per-100g fallbacks are clearly labeled as review-needed.
+- Versioned cached barcode scanner mappings so older incorrectly mapped barcode cache records are ignored and refreshed.
+- Preserved valid zero macro values from scanner results so editable composer fields do not turn 0g protein/carbs/fat into blanks.
+- No unrelated manual logging, template saving, onboarding, ads, analytics, billing checkout, Firestore rules, Storage rules, or index behavior was changed.
+
 ## MEAL-DESCRIPTION-CLEANUP-01 — Conservative meal description cleanup before save
 
 - Added a shared domain helper for cleaning meal description text before saving.

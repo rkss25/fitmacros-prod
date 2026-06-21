@@ -4904,7 +4904,7 @@ async function writeBarcodeCache(barcode, product) {
 }
 
 async function lookupOpenFoodFactsProduct(barcode) {
-  const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json?fields=code,product_name,product_name_en,generic_name,generic_name_en,brands,brands_tags,serving_size,quantity,nutriments`;
+  const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json?fields=code,product_name,product_name_en,generic_name,generic_name_en,brands,brands_tags,serving_size,serving_quantity,quantity,nutriments`;
   const { response, json } = await fetchJsonWithTimeout(url, {
     method: 'GET',
     headers: {

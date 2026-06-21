@@ -12,6 +12,7 @@ describe('scannerResultMapping', () => {
       barcode: '1234567890123',
       dataSource: 'Open Food Facts',
       confidence: 'high',
+      nutritionBasisLabel: 'serving',
       foods: [
         {
           name: 'Protein Bar',
@@ -45,6 +46,7 @@ describe('scannerResultMapping', () => {
     expect(form.description).toContain('Source: Open Food Facts');
     expect(form.description).toContain('Protein Bar (Test Brand) — 1 bar');
     expect(form.description).toContain('220 kcal • 20g protein • 24g carbs • 7g fat');
+    expect(form.description).toContain('Nutrition basis: serving');
     expect(form.description).toContain('Confidence: high');
   });
 
@@ -96,5 +98,33 @@ describe('scannerResultMapping', () => {
     expect(form.description).toContain('510 kcal • 51g protein • 57g carbs • 6g fat');
     expect(form.description).toContain('Confidence: medium');
     expect(form.description).toContain('Image-based nutrition estimates may be inaccurate.');
+  });
+
+  it('keeps valid zero macro values editable instead of blank', () => {
+    const form = buildMealFormFromScannerResult({
+      type: 'food_photo',
+      estimatedFoodName: 'Chicken Breast',
+      foods: [
+        {
+          name: 'Chicken Breast',
+          estimatedWeightGrams: 150,
+          calories: 250,
+          protein: 46,
+          carbs: 0,
+          fat: 5,
+        },
+      ],
+      totals: {
+        calories: 250,
+        protein: 46,
+        carbs: 0,
+        fat: 5,
+      },
+    }, 'quick_log');
+
+    expect(form.carbsG).toBe('0');
+    expect(form.proteinG).toBe('46');
+    expect(form.fatG).toBe('5');
+    expect(form.kcal).toBe('250');
   });
 });

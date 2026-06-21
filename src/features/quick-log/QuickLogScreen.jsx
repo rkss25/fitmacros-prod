@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import LogSectionCard from '../../components/ui/LogSectionCard';
 import AsyncIconActionButton from '../../components/ui/AsyncIconActionButton';
@@ -28,6 +28,7 @@ import {
 } from '../../domain/dailyLogs';
 import { featureKeys } from '../../domain/features';
 import FoodScannerComposer from '../assisted-entry/FoodScannerComposer';
+import NativeScannerCaptureInputs from '../assisted-entry/NativeScannerCaptureInputs';
 import { buildMealFormFromScannerResult } from '../assisted-entry/scannerResultMapping';
 import { getTemplatePremiumLockPromptCopy, isTemplatePremiumLocked } from '../../domain/templates';
 import { CURATED_FOODS, buildCuratedFoodLogPayload } from '../../domain/curatedFoods';
@@ -135,10 +136,13 @@ export default function QuickLogScreen() {
       'false'
     );
   });
+  const barcodeCaptureInputRef = useRef(null);
+  const foodPhotoCaptureInputRef = useRef(null);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [quickAddInitialForm, setQuickAddInitialForm] = useState(null);
   const [quickAddInitialFormKey, setQuickAddInitialFormKey] = useState('');
   const [scannerMode, setScannerMode] = useState('');
+  const [scannerCaptureRequest, setScannerCaptureRequest] = useState(null);
   const [inlineLogActionKey, setInlineLogActionKey] = useState('');
   const [inlineLogActionState, setInlineLogActionState] = useState('idle');
   const [favoriteActionTemplateId, setFavoriteActionTemplateId] = useState('');
@@ -308,6 +312,17 @@ export default function QuickLogScreen() {
     setQuickAddOpen(false);
   }
 
+  function triggerNativeScannerCapture(nextMode) {
+    const input = nextMode === 'barcode'
+      ? barcodeCaptureInputRef.current
+      : foodPhotoCaptureInputRef.current;
+
+    if (input) {
+      input.value = '';
+      input.click?.();
+    }
+  }
+
   function openScanner(nextMode) {
     if (nextMode === 'food_photo' && !hasFoodPhotoScanAccess) {
       openPremiumPrompt(featureKeys.foodPhotoScan);
@@ -315,11 +330,27 @@ export default function QuickLogScreen() {
     }
 
     setScannerMode(nextMode);
+    setScannerCaptureRequest(null);
+    triggerNativeScannerCapture(nextMode);
+  }
+
+  function closeScanner() {
+    setScannerMode('');
+    setScannerCaptureRequest(null);
+  }
+
+  function handleNativeScannerCapture(nextMode, file) {
+    setScannerMode(nextMode);
+    setScannerCaptureRequest({
+      mode: nextMode,
+      file,
+      key: `${nextMode}-${Date.now()}-${Math.random()}`,
+    });
   }
 
   function handleScannerResult(result) {
     const scannerForm = buildMealFormFromScannerResult(result, 'quick_log');
-    setScannerMode('');
+    closeScanner();
     openQuickAdd(scannerForm);
   }
 
@@ -820,12 +851,20 @@ export default function QuickLogScreen() {
 
       {premiumPromptModal}
 
+      <NativeScannerCaptureInputs
+        barcodeInputRef={barcodeCaptureInputRef}
+        foodPhotoInputRef={foodPhotoCaptureInputRef}
+        onCapture={handleNativeScannerCapture}
+      />
+
       <FoodScannerComposer
         open={Boolean(scannerMode)}
         mode={scannerMode || 'barcode'}
-        onClose={() => setScannerMode('')}
+        captureRequest={scannerCaptureRequest}
+        onRequestCapture={triggerNativeScannerCapture}
+        onClose={closeScanner}
         onResult={handleScannerResult}
-        onManualEntry={() => { setScannerMode(''); openQuickAdd(); }}
+        onManualEntry={() => { closeScanner(); openQuickAdd(); }}
       />
 
       <QuickAddComposer

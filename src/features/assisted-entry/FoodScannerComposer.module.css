@@ -3,56 +3,54 @@
   gap: 12px;
 }
 
-.cameraShell {
-  position: relative;
-  overflow: hidden;
-  min-height: 300px;
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--main-background) 82%, black 18%);
-  border: 1px solid color-mix(in srgb, var(--border-color) 74%, transparent);
-}
-
-.cameraVideo {
-  display: block;
-  width: 100%;
-  min-height: 300px;
-  object-fit: cover;
-  background: #050805;
-}
-
-.cameraStatus {
-  position: absolute;
-  inset: 0;
+.processingPanel {
   display: grid;
-  place-items: center;
-  color: var(--text-muted);
-  font-size: var(--font-caption);
-  background: color-mix(in srgb, var(--main-background) 72%, transparent);
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border-color));
+  background: color-mix(in srgb, var(--accent) 8%, var(--main-background));
 }
 
-.scanFrame {
-  position: absolute;
-  left: 12%;
-  right: 12%;
-  top: 36%;
-  height: 84px;
-  border-radius: 18px;
-  border: 2px solid color-mix(in srgb, var(--accent) 76%, white 12%);
-  box-shadow: 0 0 0 999px color-mix(in srgb, black 30%, transparent), 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent);
+.spinner {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 2px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border-top-color: var(--accent);
+  animation: scannerSpin 0.8s linear infinite;
 }
 
-.cameraActions {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 14px;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
+.processingCopy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
 }
 
-.cameraActions > * {
-  pointer-events: auto;
+.processingTitle {
+  color: var(--type-color-heading);
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+}
+
+.processingDescription,
+.captureCopy {
+  margin: 0;
+  color: var(--type-color-helper);
+  font-size: 12px;
+  line-height: var(--line-height-body);
+}
+
+.capturePanel {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--border-color) 74%, transparent);
+  background: color-mix(in srgb, var(--subtle-background) 76%, transparent);
 }
 
 .actionRow {
@@ -61,13 +59,12 @@
   gap: 8px;
   align-items: center;
   justify-content: center;
-  margin-top: 10px;
 }
 
-.manualBarcodePanel,
-.previewPanel {
+.manualBarcodePanel {
   display: grid;
   gap: 10px;
+  margin-top: 10px;
 }
 
 .fieldLabel {
@@ -87,15 +84,6 @@
   font: inherit;
 }
 
-.photoPreview {
-  display: block;
-  width: 100%;
-  max-height: 320px;
-  object-fit: cover;
-  border-radius: var(--radius-lg);
-  border: 1px solid color-mix(in srgb, var(--border-color) 74%, transparent);
-}
-
 .footerActions {
   display: flex;
   flex-wrap: wrap;
@@ -104,9 +92,8 @@
   padding-top: 2px;
 }
 
-@media (max-width: 640px) {
-  .cameraShell,
-  .cameraVideo {
-    min-height: min(52vh, 420px);
+@keyframes scannerSpin {
+  to {
+    transform: rotate(360deg);
   }
 }

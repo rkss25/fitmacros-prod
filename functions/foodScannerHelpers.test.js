@@ -1,10 +1,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
+  BARCODE_MAPPING_VERSION,
   normalizeBarcode,
   normalizeFoodBreakdown,
   normalizeOpenFoodFactsProduct,
   parseJsonFromText,
+  parseServingGrams,
+  sanitizeCachedBarcodeProduct,
   validateFoodPhotoRequest,
   normalizeFoodPhotoEstimate,
 } = require('./foodScannerHelpers');
@@ -12,6 +15,13 @@ const {
 test('normalizeBarcode strips non-digits and rejects short values', () => {
   assert.equal(normalizeBarcode(' 0123-4567 890 '), '01234567890');
   assert.equal(normalizeBarcode('123'), '');
+});
+
+test('parseServingGrams reads grams and ounces from serving text', () => {
+  assert.equal(parseServingGrams('1 bar (60 g)'), 60);
+  assert.equal(parseServingGrams('2 oz'), 56.7);
+  assert.equal(parseServingGrams(45), 45);
+  assert.equal(parseServingGrams('1 pack'), 0);
 });
 
 test('normalizeFoodBreakdown sanitizes component foods', () => {
@@ -61,6 +71,10 @@ test('normalizeOpenFoodFactsProduct maps serving nutrition and structured breakd
   assert.equal(result.proteinG, 20);
   assert.equal(result.carbsG, 24);
   assert.equal(result.fatG, 7);
+  assert.equal(result.confidence, 'high');
+  assert.equal(result.dataQuality, 'complete');
+  assert.equal(result.nutritionBasis, 'serving');
+  assert.equal(result.mappingVersion, BARCODE_MAPPING_VERSION);
   assert.deepEqual(result.totals, {
     calories: 220,
     protein: 20,
@@ -79,6 +93,77 @@ test('normalizeOpenFoodFactsProduct maps serving nutrition and structured breakd
       fat: 7,
     },
   ]);
+});
+
+test('normalizeOpenFoodFactsProduct scales per-100g nutrition when serving grams are parseable', () => {
+  const result = normalizeOpenFoodFactsProduct({
+    status: 1,
+    product: {
+      product_name: 'Protein Bar',
+      brands: 'Test Brand',
+      serving_size: '1 bar (60 g)',
+      nutriments: {
+        'energy-kcal_100g': 400,
+        proteins_100g: 30,
+        carbohydrates_100g: 40,
+        fat_100g: 10,
+      },
+    },
+  }, '12345678');
+
+  assert.equal(result.kcal, 240);
+  assert.equal(result.proteinG, 18);
+  assert.equal(result.carbsG, 24);
+  assert.equal(result.fatG, 6);
+  assert.equal(result.servingSize, '1 bar (60 g)');
+  assert.equal(result.servingGrams, 60);
+  assert.equal(result.nutritionBasis, 'scaled_per_100g');
+  assert.equal(result.confidence, 'medium');
+  assert.equal(result.dataQuality, 'review');
+  assert.equal(result.reviewNeeded, true);
+  assert.match(result.qualityNote, /scaled/i);
+});
+
+test('normalizeOpenFoodFactsProduct labels per-100g nutrition when serving grams cannot be parsed', () => {
+  const result = normalizeOpenFoodFactsProduct({
+    status: 1,
+    product: {
+      product_name: 'Cereal',
+      serving_size: '1 bowl',
+      nutriments: {
+        'energy-kcal_100g': 380,
+        proteins_100g: 8,
+        carbohydrates_100g: 70,
+        fat_100g: 4,
+      },
+    },
+  }, '87654321');
+
+  assert.equal(result.kcal, 380);
+  assert.equal(result.proteinG, 8);
+  assert.equal(result.carbsG, 70);
+  assert.equal(result.fatG, 4);
+  assert.equal(result.servingSize, 'per 100g');
+  assert.equal(result.nutritionBasis, 'per_100g');
+  assert.equal(result.reviewNeeded, true);
+  assert.match(result.qualityNote, /per 100g/i);
+});
+
+test('sanitizeCachedBarcodeProduct ignores stale mapping versions', () => {
+  assert.equal(sanitizeCachedBarcodeProduct({ barcode: '12345678', mappingVersion: 1 }), null);
+});
+
+test('sanitizeCachedBarcodeProduct keeps current mapping versions', () => {
+  const result = sanitizeCachedBarcodeProduct({
+    barcode: '12345678',
+    mappingVersion: BARCODE_MAPPING_VERSION,
+    name: 'Protein Bar',
+    foods: [{ name: 'Protein Bar', calories: 220, protein: 20, carbs: 24, fat: 7 }],
+    totals: { calories: 220, protein: 20, carbs: 24, fat: 7 },
+  });
+
+  assert.equal(result.name, 'Protein Bar');
+  assert.equal(result.cached, true);
 });
 
 test('validateFoodPhotoRequest rejects oversized image payloads', () => {

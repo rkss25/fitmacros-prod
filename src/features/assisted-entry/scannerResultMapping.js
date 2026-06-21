@@ -1,15 +1,24 @@
-function toPositiveNumber(value) {
+function toNonNegativeNumber(value) {
+  if (value === null || value === undefined || value === '') {
+    return '';
+  }
+
   const number = Number(value);
-  return Number.isFinite(number) && number > 0 ? number : '';
+  return Number.isFinite(number) && number >= 0 ? number : '';
+}
+
+function toPositiveNumber(value) {
+  const number = toNonNegativeNumber(value);
+  return number !== '' && number > 0 ? number : '';
 }
 
 function toMacroString(value) {
-  const number = toPositiveNumber(value);
+  const number = toNonNegativeNumber(value);
   return number === '' ? '' : String(roundToSingleDecimal(number));
 }
 
 function toCaloriesString(value) {
-  const number = toPositiveNumber(value);
+  const number = toNonNegativeNumber(value);
   return number === '' ? '' : String(Math.round(number));
 }
 
@@ -72,6 +81,7 @@ function buildBarcodeDescription(result = {}) {
   const foods = normalizeFoodList(result.foods);
   const confidence = normalizeText(result.confidence);
   const qualityNote = normalizeText(result.qualityNote);
+  const nutritionBasis = normalizeText(result.nutritionBasisLabel || result.nutritionBasis);
 
   if (barcode) lines.push(`Scanned barcode: ${barcode}`);
   if (source) lines.push(`Source: ${source}`);
@@ -83,6 +93,7 @@ function buildBarcodeDescription(result = {}) {
     if (brand) lines.push(`Brand: ${brand}`);
     if (serving) lines.push(`Serving: ${serving}`);
   }
+  if (nutritionBasis) lines.push('', `Nutrition basis: ${nutritionBasis}`);
   if (confidence) lines.push('', `Confidence: ${confidence}`);
   if (qualityNote) lines.push(`Note: ${qualityNote}`);
 
