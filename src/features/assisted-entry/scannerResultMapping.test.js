@@ -127,4 +127,37 @@ describe('scannerResultMapping', () => {
     expect(form.fatG).toBe('5');
     expect(form.kcal).toBe('250');
   });
+  it('estimates calories from macros when barcode source calories are zero', () => {
+    const form = buildMealFormFromScannerResult({
+      type: 'barcode',
+      name: 'Tuna Can',
+      barcode: '1234567890123',
+      dataSource: 'Open Food Facts',
+      confidence: 'medium',
+      foods: [
+        {
+          name: 'Tuna Can',
+          servingSize: '100g',
+          calories: 0,
+          protein: 19,
+          carbs: 9,
+          fat: 8,
+        },
+      ],
+      totals: {
+        calories: 0,
+        protein: 19,
+        carbs: 9,
+        fat: 8,
+      },
+    }, 'quick_log');
+
+    expect(form.kcal).toBe('184');
+    expect(form.proteinG).toBe('19');
+    expect(form.carbsG).toBe('9');
+    expect(form.fatG).toBe('8');
+    expect(form.description).toContain('184 kcal • 19g protein • 9g carbs • 8g fat');
+    expect(form.description).toContain('Calories were estimated from macros');
+  });
+
 });

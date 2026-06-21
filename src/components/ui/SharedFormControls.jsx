@@ -1,4 +1,4 @@
-import { forwardRef, useId } from 'react';
+import { forwardRef, useId, useLayoutEffect, useRef } from 'react';
 
 import { getInputLimitAttributes, limitNumericInput, limitTextInput } from '../../lib/forms/inputBounds';
 import {
@@ -204,11 +204,37 @@ export function TextareaEntryControl({
   helperId,
   errorId,
   invalid = false,
+  autoResize = false,
+  minRows = 1,
+  maxRows = 10,
   ...props
 }) {
   const generatedId = `textarea-entry-${useId().replace(/:/g, '')}`;
   const id = props.id || props.name || generatedId;
   const boundedProps = limitKey ? getInputLimitAttributes(limitKey) : {};
+  const textareaRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!autoResize || !textareaRef.current || typeof window === 'undefined') return;
+
+    const textarea = textareaRef.current;
+    const styles = window.getComputedStyle(textarea);
+    const lineHeight = Number.parseFloat(styles.lineHeight) || 20;
+    const paddingTop = Number.parseFloat(styles.paddingTop) || 0;
+    const paddingBottom = Number.parseFloat(styles.paddingBottom) || 0;
+    const borderTop = Number.parseFloat(styles.borderTopWidth) || 0;
+    const borderBottom = Number.parseFloat(styles.borderBottomWidth) || 0;
+    const minHeight = Math.max(
+      Number.parseFloat(styles.minHeight) || 0,
+      lineHeight * Math.max(1, minRows) + paddingTop + paddingBottom + borderTop + borderBottom
+    );
+    const maxHeight = lineHeight * Math.max(minRows, maxRows) + paddingTop + paddingBottom + borderTop + borderBottom;
+
+    textarea.style.height = 'auto';
+    const nextHeight = Math.max(minHeight, Math.min(textarea.scrollHeight + borderTop + borderBottom, maxHeight));
+    textarea.style.height = `${nextHeight}px`;
+    textarea.style.overflowY = textarea.scrollHeight + borderTop + borderBottom > maxHeight ? 'auto' : 'hidden';
+  }, [autoResize, maxRows, minRows, value]);
 
   function handleChange(event) {
     const nextValue = limitKey ? limitTextInput(event.target.value, limitKey) : event.target.value;
@@ -222,10 +248,13 @@ export function TextareaEntryControl({
     <textarea
       {...props}
       {...boundedProps}
+      ref={textareaRef}
       id={id}
       name={props.name || id}
       value={value}
       onChange={handleChange}
+      data-auto-resize={autoResize ? 'true' : undefined}
+      data-max-rows={autoResize ? String(maxRows) : undefined}
       {...getControlA11yProps({
         describedBy: props['aria-describedby'],
         helperId,

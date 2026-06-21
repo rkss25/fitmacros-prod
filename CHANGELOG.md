@@ -1,3 +1,12 @@
+## BARCODE-CALORIES-DESCRIPTION-01 — Harden scanner calories and description resizing
+
+- Added barcode nutrition fallback so calories are estimated from macros when source calories are missing or zero but protein, carbs, or fat are available.
+- Added Open Food Facts kilojoule-to-kcal fallback for products that provide energy in kJ but not kcal.
+- Bumped barcode mapping version so stale cached barcode results with zero-calorie mappings are ignored and refreshed.
+- Added frontend scanner-result fallback so existing/older scanner payloads with `0` calories still open the meal composer with calculated calories instead of zero.
+- Updated the meal composer Description field to auto-size by content up to 10 visible lines, then scroll internally, instead of expanding only while focused.
+- Left Barcode Scanner UI, camera permissions, Meal Scan camera flow, rules, storage, indexes, billing, and unrelated screens unchanged.
+
 ## BARCODE-CAMERA-PERMISSIONS-POLICY-01 — Allow app camera access in Vercel headers
 
 - Updated the Vercel `Permissions-Policy` header from `camera=()` to `camera=(self)` so the fitmacros app origin can request camera access for Barcode Scanner.

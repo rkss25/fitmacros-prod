@@ -123,6 +123,9 @@ export default function MealComposerForm({
               name="meal-description"
               id="meal-description"
               rows={1}
+              autoResize
+              minRows={1}
+              maxRows={10}
             />
           </SharedFieldBlock>
         </ComposerSectionCard>

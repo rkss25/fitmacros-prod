@@ -43,6 +43,8 @@ describe('MealComposerForm', () => {
 
     expect(descriptionField).toBeInTheDocument();
     expect(descriptionField).toHaveAttribute('rows', '1');
+    expect(descriptionField).toHaveAttribute('data-auto-resize', 'true');
+    expect(descriptionField).toHaveAttribute('data-max-rows', '10');
     expect(descriptionField).not.toHaveAttribute('placeholder');
     expect(screen.queryByText(/optional notes/i)).not.toBeInTheDocument();
 

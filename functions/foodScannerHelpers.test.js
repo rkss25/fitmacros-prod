@@ -149,6 +149,53 @@ test('normalizeOpenFoodFactsProduct labels per-100g nutrition when serving grams
   assert.match(result.qualityNote, /per 100g/i);
 });
 
+
+test('normalizeOpenFoodFactsProduct estimates calories from macros when source calories are zero', () => {
+  const result = normalizeOpenFoodFactsProduct({
+    status: 1,
+    product: {
+      product_name: 'Tuna Can',
+      brands: 'Test Brand',
+      serving_size: '100 g',
+      nutriments: {
+        'energy-kcal_serving': 0,
+        proteins_serving: 19,
+        carbohydrates_serving: 9,
+        fat_serving: 8,
+      },
+    },
+  }, '12345678');
+
+  assert.equal(result.kcal, 184);
+  assert.equal(result.proteinG, 19);
+  assert.equal(result.carbsG, 9);
+  assert.equal(result.fatG, 8);
+  assert.equal(result.caloriesEstimatedFromMacros, true);
+  assert.equal(result.reviewNeeded, true);
+  assert.equal(result.dataQuality, 'review');
+  assert.match(result.qualityNote, /estimated from macros/i);
+});
+
+test('normalizeOpenFoodFactsProduct converts kilojoules to calories when kcal is missing', () => {
+  const result = normalizeOpenFoodFactsProduct({
+    status: 1,
+    product: {
+      product_name: 'Energy Drink',
+      serving_size: '250 ml',
+      nutriments: {
+        'energy-kj_serving': 418.4,
+        proteins_serving: 0,
+        carbohydrates_serving: 20,
+        fat_serving: 0,
+      },
+    },
+  }, '87654321');
+
+  assert.equal(result.kcal, 100);
+  assert.equal(result.carbsG, 20);
+  assert.equal(result.caloriesEstimatedFromMacros, false);
+});
+
 test('sanitizeCachedBarcodeProduct ignores stale mapping versions', () => {
   assert.equal(sanitizeCachedBarcodeProduct({ barcode: '12345678', mappingVersion: 1 }), null);
 });
