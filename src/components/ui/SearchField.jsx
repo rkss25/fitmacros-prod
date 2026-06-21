@@ -24,6 +24,8 @@ const SearchField = forwardRef(function SearchField({
   ariaLabel,
   className = '',
   inputClassName = '',
+  inputMode,
+  pattern,
   helperId,
   errorId,
   invalid = false,
@@ -52,6 +54,8 @@ const SearchField = forwardRef(function SearchField({
         value={value}
         onChange={handleChange}
         placeholder={placeholder}
+        inputMode={inputMode}
+        pattern={pattern}
         className={joinClassNames(
           sharedTextEntryControlClassName,
           styles.input,

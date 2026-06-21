@@ -4,8 +4,8 @@ import { BrowserMultiFormatReader } from '@zxing/browser';
 import BottomComposer from '../../components/ui/BottomComposer';
 import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import InlineNotice from '../../components/ui/InlineNotice';
-import { SharedFieldBlock, TextEntryControl } from '../../components/ui/SharedFormControls';
-import mealComposerStyles from '../../components/ui/MealComposerForm.module.css';
+import SearchField from '../../components/ui/SearchField';
+import { SharedFieldBlock } from '../../components/ui/SharedFormControls';
 import { lookupBarcodeValue, normalizeScannerBarcode } from './scannerCaptureProcessors';
 import styles from './BarcodeScannerComposer.module.css';
 
@@ -27,6 +27,7 @@ export default function BarcodeScannerComposer({
   const controlsRef = useRef(null);
   const detectedBarcodeRef = useRef('');
   const [manualBarcode, setManualBarcode] = useState('');
+  const [frozenFrame, setFrozenFrame] = useState('');
   const [pendingResult, setPendingResult] = useState(null);
   const [pendingBarcode, setPendingBarcode] = useState('');
   const [statusText, setStatusText] = useState(STATUS.ready);
@@ -53,6 +54,10 @@ export default function BarcodeScannerComposer({
     }
 
     detectedBarcodeRef.current = barcode;
+    const frame = captureVideoFrame(videoRef.current);
+    if (frame) {
+      setFrozenFrame(frame);
+    }
     setManualBarcode(barcode);
     setPendingResult(null);
     setPendingBarcode('');
@@ -89,6 +94,7 @@ export default function BarcodeScannerComposer({
     }
 
     setManualBarcode('');
+    setFrozenFrame('');
     setPendingResult(null);
     setPendingBarcode('');
     setStatusText(STATUS.ready);
@@ -144,8 +150,8 @@ export default function BarcodeScannerComposer({
     };
   }, [lookupDetectedBarcode, open, stopScanner]);
 
-  function handleManualBarcodeChange(event) {
-    const barcode = normalizeScannerBarcode(event.target.value);
+  function handleManualBarcodeChange(value) {
+    const barcode = normalizeScannerBarcode(value);
     setManualBarcode(barcode);
     setError('');
 
@@ -254,14 +260,22 @@ export default function BarcodeScannerComposer({
         ) : null}
 
         <div className={styles.cameraShell}>
-          <video
-            ref={videoRef}
-            className={styles.cameraPreview}
-            autoPlay
-            muted
-            playsInline
-            aria-label="Barcode camera preview"
-          />
+          {frozenFrame ? (
+            <img
+              className={styles.cameraPreview}
+              src={frozenFrame}
+              alt="Detected barcode preview"
+            />
+          ) : (
+            <video
+              ref={videoRef}
+              className={styles.cameraPreview}
+              autoPlay
+              muted
+              playsInline
+              aria-label="Barcode camera preview"
+            />
+          )}
           <div className={styles.scanFrame} aria-hidden="true" />
         </div>
 
@@ -270,19 +284,41 @@ export default function BarcodeScannerComposer({
           htmlFor="barcode-scanner-barcode-input"
           className={styles.barcodeField}
         >
-          <TextEntryControl
+          <SearchField
             id="barcode-scanner-barcode-input"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            autoComplete="off"
-            controlClassName={mealComposerStyles.control}
             value={manualBarcode}
             onChange={handleManualBarcodeChange}
+            onClear={() => handleManualBarcodeChange('')}
             placeholder="Scan barcode or enter number"
+            ariaLabel="Barcode"
+            inputMode="numeric"
+            pattern="[0-9]*"
             disabled={confirmState === 'loading'}
           />
         </SharedFieldBlock>
       </div>
     </BottomComposer>
   );
+}
+function captureVideoFrame(videoElement) {
+  if (!videoElement || !videoElement.videoWidth || !videoElement.videoHeight) {
+    return '';
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = videoElement.videoWidth;
+  canvas.height = videoElement.videoHeight;
+  const context = canvas.getContext('2d');
+
+  if (!context) {
+    return '';
+  }
+
+  context.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
+
+  try {
+    return canvas.toDataURL('image/jpeg', 0.82);
+  } catch {
+    return '';
+  }
 }

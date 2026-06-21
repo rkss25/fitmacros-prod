@@ -1,3 +1,12 @@
+## BARCODE-SCANNER-FROZEN-PREVIEW-01 — Preserve scanner frame and use shared search field
+
+- Kept the last live camera frame visible after barcode detection so the scanner area no longer turns black while product lookup runs.
+- Replaced the Barcode text field with the shared SearchField pattern while preserving the Barcode label.
+- Added numeric keyboard support to the shared SearchField so barcode fallback entry stays number-focused.
+- Kept the Barcode field unfocused when the scanner composer opens.
+- Kept confirmed barcode results flowing into the original editable meal composer.
+- No scanner Functions, Firestore rules, Storage rules, indexes, billing, Meal Scan flow, or backend barcode mapping was changed.
+
 ## BARCODE-SCANNER-ALIGNMENT-01 — Align barcode scanner composer with meal composer primitives
 
 - Made the Barcode Scanner composer content-height based so short scanner content no longer leaves a large empty sheet area.
