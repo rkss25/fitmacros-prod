@@ -1,0 +1,231 @@
+const MOBILE_CAMERA_WIDTH = 1280;
+const MOBILE_CAMERA_HEIGHT = 720;
+const DESKTOP_CAMERA_WIDTH = 1280;
+const DESKTOP_CAMERA_HEIGHT = 720;
+
+export async function startScannerCameraDecode({ reader, videoElement, onDecode }) {
+  if (!reader || typeof reader.decodeFromStream !== 'function') {
+    throw createCameraError('unsupported', 'Camera scanner is not available in this browser. Enter barcode below.');
+  }
+
+  if (!videoElement) {
+    throw createCameraError('preview-missing', 'Camera preview unavailable. Enter barcode below.');
+  }
+
+  if (!navigator?.mediaDevices?.getUserMedia) {
+    throw createCameraError('unsupported', 'Camera access is not supported. Enter barcode below.');
+  }
+
+  const scannerDevice = getScannerDeviceClass();
+  const attempts = buildCameraAttempts(scannerDevice);
+  let lastError = null;
+
+  for (const attempt of attempts) {
+    let stream = null;
+
+    try {
+      stream = await navigator.mediaDevices.getUserMedia(attempt.constraints);
+      validateCameraStream(stream, attempt);
+
+      const controls = await reader.decodeFromStream(stream, videoElement, (result) => {
+        onDecode?.(result);
+      });
+
+      return {
+        controls,
+        scannerDevice,
+        attemptName: attempt.name,
+      };
+    } catch (error) {
+      stopMediaStream(stream);
+      lastError = error;
+    }
+  }
+
+  const details = getScannerCameraErrorDetails(lastError, scannerDevice);
+  throw createCameraError(details.code, details.message, lastError, details);
+}
+
+export function getScannerCameraErrorMessage(error) {
+  return error?.cameraDetails?.message || error?.message || 'Camera unavailable. Enter barcode below.';
+}
+
+function buildCameraAttempts(scannerDevice) {
+  if (scannerDevice === 'mobile') {
+    return [
+      {
+        name: 'mobile-environment-exact',
+        requireRearCamera: true,
+        constraints: {
+          audio: false,
+          video: {
+            facingMode: { exact: 'environment' },
+            width: { ideal: MOBILE_CAMERA_WIDTH },
+            height: { ideal: MOBILE_CAMERA_HEIGHT },
+          },
+        },
+      },
+      {
+        name: 'mobile-environment-validated',
+        requireRearCamera: true,
+        constraints: {
+          audio: false,
+          video: {
+            facingMode: 'environment',
+            width: { ideal: MOBILE_CAMERA_WIDTH },
+            height: { ideal: MOBILE_CAMERA_HEIGHT },
+          },
+        },
+      },
+    ];
+  }
+
+  return [
+    {
+      name: 'desktop-default-camera',
+      requireRearCamera: false,
+      constraints: {
+        audio: false,
+        video: {
+          width: { ideal: DESKTOP_CAMERA_WIDTH },
+          height: { ideal: DESKTOP_CAMERA_HEIGHT },
+        },
+      },
+    },
+    {
+      name: 'desktop-any-camera',
+      requireRearCamera: false,
+      constraints: {
+        audio: false,
+        video: true,
+      },
+    },
+  ];
+}
+
+function validateCameraStream(stream, attempt) {
+  if (!attempt.requireRearCamera) {
+    return;
+  }
+
+  if (isClearlyFrontFacingStream(stream)) {
+    throw createCameraError('front-camera-rejected', 'Rear camera unavailable. Enter barcode below.');
+  }
+}
+
+function isClearlyFrontFacingStream(stream) {
+  const tracks = stream?.getVideoTracks?.() || [];
+
+  return tracks.some((track) => {
+    const settings = track.getSettings?.() || {};
+    const facingMode = String(settings.facingMode || '').toLowerCase();
+
+    if (facingMode === 'user' || facingMode === 'left' || facingMode === 'right') {
+      return true;
+    }
+
+    const label = String(track.label || '').toLowerCase();
+    return /front|user|selfie|facetime/.test(label) && !/back|rear|environment/.test(label);
+  });
+}
+
+function stopMediaStream(stream) {
+  stream?.getTracks?.().forEach((track) => {
+    track.stop?.();
+  });
+}
+
+function getScannerDeviceClass() {
+  if (typeof navigator === 'undefined') {
+    return 'desktop';
+  }
+
+  const userAgent = navigator.userAgent || '';
+  const platform = navigator.platform || '';
+  const maxTouchPoints = Number(navigator.maxTouchPoints || 0);
+  const isIosPhoneOrTablet = /iPhone|iPad|iPod/i.test(userAgent)
+    || (platform === 'MacIntel' && maxTouchPoints > 1);
+  const isAndroidPhoneOrTablet = /Android/i.test(userAgent);
+
+  if (isIosPhoneOrTablet || isAndroidPhoneOrTablet) {
+    return 'mobile';
+  }
+
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    const compactViewport = Math.min(window.innerWidth || 0, window.innerHeight || 0) <= 900;
+
+    if (coarsePointer && maxTouchPoints > 1 && compactViewport) {
+      return 'mobile';
+    }
+  }
+
+  return 'desktop';
+}
+
+function getScannerCameraErrorDetails(error, scannerDevice) {
+  const errorName = error?.name || error?.code || '';
+
+  if (error?.cameraDetails) {
+    return error.cameraDetails;
+  }
+
+  if (errorName === 'front-camera-rejected') {
+    return {
+      code: 'front-camera-rejected',
+      message: 'Rear camera unavailable. Enter barcode below.',
+    };
+  }
+
+  if (errorName === 'NotAllowedError' || errorName === 'SecurityError' || errorName === 'PermissionDeniedError') {
+    return {
+      code: 'permission-blocked',
+      message: 'Camera permission blocked. Allow camera access or enter barcode below.',
+    };
+  }
+
+  if (errorName === 'NotFoundError' || errorName === 'DevicesNotFoundError') {
+    return {
+      code: 'not-found',
+      message: scannerDevice === 'mobile'
+        ? 'Rear camera unavailable. Enter barcode below.'
+        : 'No camera found. Enter barcode below.',
+    };
+  }
+
+  if (errorName === 'NotReadableError' || errorName === 'TrackStartError') {
+    return {
+      code: 'not-readable',
+      message: 'Camera is in use by another app. Enter barcode below.',
+    };
+  }
+
+  if (errorName === 'OverconstrainedError' || errorName === 'ConstraintNotSatisfiedError') {
+    return {
+      code: 'constraints-failed',
+      message: scannerDevice === 'mobile'
+        ? 'Rear camera unavailable. Enter barcode below.'
+        : 'Camera could not start. Enter barcode below.',
+    };
+  }
+
+  if (errorName === 'NotSupportedError') {
+    return {
+      code: 'unsupported',
+      message: 'Camera access is not supported. Enter barcode below.',
+    };
+  }
+
+  return {
+    code: 'unavailable',
+    message: 'Camera unavailable. Enter barcode below.',
+  };
+}
+
+function createCameraError(code, message, cause = null, details = null) {
+  const error = new Error(message);
+  error.name = code;
+  error.cause = cause;
+  error.cameraDetails = details || { code, message };
+  return error;
+}

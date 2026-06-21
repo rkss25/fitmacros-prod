@@ -43,11 +43,7 @@ export default function ScannerCameraPanel({
         />
       )}
 
-      {shouldShowFallback ? (
-        <div className={styles.fallback} aria-hidden="true">
-          <span className={styles.fallbackDot} />
-        </div>
-      ) : null}
+      {shouldShowFallback ? <div className={styles.fallback} aria-hidden="true" /> : null}
 
       <div className={styles.statusOverlay} role="status" aria-live="polite">
         <span className={styles.statusText}>{error || status}</span>

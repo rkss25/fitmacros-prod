@@ -1,10 +1,12 @@
-## BARCODE-CAMERA-PANEL-01 — Shared scanner camera panel and camera-state polish
+## BARCODE-CAMERA-ACCESS-01 — Harden scanner camera startup by device class
 
-- Added a reusable ScannerCameraPanel for scanner-style camera surfaces so Barcode Scanner and future Meal Scan work can share the same camera preview/status overlay pattern.
-- Moved Barcode Scanner status into a readable top overlay inside the camera view with a subtle translucent background and inline loading spinner.
-- Increased the Barcode Scanner camera area using a clamped responsive height so mobile PWA, laptop, and desktop sizes feel more consistent without becoming oversized.
-- Improved camera startup behavior by trying the rear camera as an ideal preference and falling back to the default camera before showing a clear camera-unavailable state instead of a black screen.
-- Preserved the frozen preview after barcode detection, the Barcode search field, shared composer footer behavior, confirmed-result-to-meal-composer flow, Meal Scan, scanner Functions, rules, storage, indexes, and backend mapping.
+- Added shared scanner camera access logic so Barcode Scanner owns camera startup before ZXing decoding and can apply different policies by device class.
+- Mobile and tablet scanner startup now requests rear/environment camera only and does not fall back to generic front/default camera.
+- Laptop and desktop scanner startup now allows the default or external webcam without rear-camera constraints.
+- Added clearer camera failure messages for blocked permission, missing camera, camera-in-use, unsupported access, and rear-camera unavailable states.
+- Removed the center-circle fallback visual from the shared ScannerCameraPanel so unavailable camera states no longer look like a black scanner target.
+- Softened the Barcode scan frame while keeping it a true 1px guide.
+- Kept Barcode lookup, Meal Scan, scanner Functions, rules, storage, indexes, backend mapping, and manual food entry flows unchanged.
 
 ## COMPOSER-SESSION-HEIGHT-ALL-MODES-01 — Stabilize shared composer height across all modes
 

@@ -10,7 +10,8 @@
   top: 52%;
   height: clamp(82px, 24%, 112px);
   transform: translateY(-50%);
-  border: 1px solid color-mix(in srgb, var(--accent) 86%, white 14%);
+  border: 1px solid color-mix(in srgb, var(--accent) 58%, transparent);
+  opacity: 0.82;
   border-radius: 18px;
   pointer-events: none;
 }

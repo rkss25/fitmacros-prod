@@ -6,6 +6,7 @@ import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import SearchField from '../../components/ui/SearchField';
 import { SharedFieldBlock } from '../../components/ui/SharedFormControls';
 import { lookupBarcodeValue, normalizeScannerBarcode } from './scannerCaptureProcessors';
+import { getScannerCameraErrorMessage, startScannerCameraDecode } from './scannerCameraAccess';
 import ScannerCameraPanel from './ScannerCameraPanel';
 import styles from './BarcodeScannerComposer.module.css';
 
@@ -118,44 +119,27 @@ export default function BarcodeScannerComposer({
     }
 
     async function startScanner() {
-      const preferredConstraints = {
-        audio: false,
-        video: {
-          facingMode: { ideal: 'environment' },
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-        },
-      };
-      const fallbackConstraints = {
-        audio: false,
-        video: true,
-      };
-
       try {
-        const controls = await decodeWithBestAvailableCamera(reader, videoRef.current, handleDecode, preferredConstraints);
+        const cameraSession = await startScannerCameraDecode({
+          reader,
+          videoElement: videoRef.current,
+          onDecode: handleDecode,
+        });
+        const controls = cameraSession?.controls;
+
         if (cancelled) {
           controls?.stop?.();
           return;
         }
+
         controlsRef.current = controls;
         setScannerBusy(false);
         setStatusText(STATUS.ready);
-      } catch {
-        try {
-          const controls = await decodeWithBestAvailableCamera(reader, videoRef.current, handleDecode, fallbackConstraints);
-          if (cancelled) {
-            controls?.stop?.();
-            return;
-          }
-          controlsRef.current = controls;
+      } catch (cameraError) {
+        if (!cancelled) {
           setScannerBusy(false);
-          setStatusText(STATUS.ready);
-        } catch {
-          if (!cancelled) {
-            setScannerBusy(false);
-            setStatusText(STATUS.unavailable);
-            setError('Camera unavailable. Enter barcode below.');
-          }
+          setStatusText(STATUS.unavailable);
+          setError(getScannerCameraErrorMessage(cameraError));
         }
       }
     }
@@ -324,14 +308,3 @@ function captureVideoFrame(videoElement) {
   }
 }
 
-async function decodeWithBestAvailableCamera(reader, videoElement, handleDecode, constraints) {
-  if (!videoElement) {
-    throw new Error('Camera preview unavailable.');
-  }
-
-  if (typeof reader.decodeFromConstraints === 'function') {
-    return reader.decodeFromConstraints(constraints, videoElement, (result) => handleDecode(result));
-  }
-
-  return reader.decodeFromVideoDevice(undefined, videoElement, (result) => handleDecode(result));
-}
