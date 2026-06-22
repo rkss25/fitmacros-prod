@@ -105,6 +105,54 @@ function buildCameraAttempts(scannerDevice) {
 }
 
 
+
+export async function startScannerCameraStream({ videoElement }) {
+  if (!videoElement) {
+    throw createCameraError('preview-missing', 'Camera preview unavailable.');
+  }
+
+  if (!navigator?.mediaDevices?.getUserMedia) {
+    throw createCameraError('unsupported', 'Camera access is not supported.');
+  }
+
+  const scannerDevice = getScannerDeviceClass();
+  const permissionState = await getCameraPermissionState();
+  const attempts = buildCameraAttempts(scannerDevice);
+  let lastError = null;
+
+  for (const attempt of attempts) {
+    let stream = null;
+
+    try {
+      stream = await navigator.mediaDevices.getUserMedia(attempt.constraints);
+      validateCameraStream(stream, attempt);
+      videoElement.srcObject = stream;
+      await videoElement.play?.();
+
+      return {
+        stream,
+        scannerDevice,
+        attemptName: attempt.name,
+        stop: () => {
+          stopMediaStream(stream);
+          if (videoElement.srcObject === stream) {
+            videoElement.srcObject = null;
+          }
+        },
+      };
+    } catch (error) {
+      if (videoElement.srcObject === stream) {
+        videoElement.srcObject = null;
+      }
+      stopMediaStream(stream);
+      lastError = error;
+    }
+  }
+
+  const details = getScannerCameraErrorDetails(lastError, scannerDevice, permissionState);
+  throw createCameraError(details.code, details.message, lastError, details);
+}
+
 export async function getCameraPermissionState() {
   if (!navigator?.permissions?.query) {
     return 'unsupported';

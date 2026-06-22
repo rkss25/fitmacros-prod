@@ -100,7 +100,7 @@ describe('scannerResultMapping', () => {
     expect(form.description).toContain('Total estimate');
     expect(form.description).toContain('510 kcal • 51g protein • 57g carbs • 6g fat');
     expect(form.description).toContain('Confidence: medium');
-    expect(form.description).toContain('Image-based nutrition estimates may be inaccurate.');
+    expect(form.description).toContain('Image-based nutrition estimates may be inaccurate. Review before logging.');
   });
 
   it('keeps valid zero macro values editable instead of blank', () => {

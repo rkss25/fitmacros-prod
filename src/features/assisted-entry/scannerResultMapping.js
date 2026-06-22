@@ -189,7 +189,7 @@ function buildPhotoDescription(result = {}) {
 
   if (confidence) lines.push('', `Confidence: ${confidence}`);
   if (note) lines.push(`Note: ${note}`);
-  lines.push('Image-based nutrition estimates may be inaccurate.');
+  lines.push('Image-based nutrition estimates may be inaccurate. Review before logging.');
 
   return lines.join('\n');
 }

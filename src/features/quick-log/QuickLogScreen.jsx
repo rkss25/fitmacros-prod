@@ -29,6 +29,7 @@ import {
 import { featureKeys } from '../../domain/features';
 import BarcodeScannerComposer from '../assisted-entry/BarcodeScannerComposer';
 import NativeScannerCaptureInputs from '../assisted-entry/NativeScannerCaptureInputs';
+import MealScannerComposer from '../assisted-entry/MealScannerComposer';
 import {
   buildMealFormFromScannerResult,
   getMealComposerTitleFromScannerResult,
@@ -165,6 +166,7 @@ export default function QuickLogScreen() {
   const [quickAddComposerTitle, setQuickAddComposerTitle] = useState('Quick add');
   const [scannerProcessingMode, setScannerProcessingMode] = useState('');
   const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
+  const [mealScannerOpen, setMealScannerOpen] = useState(false);
   const [inlineLogActionKey, setInlineLogActionKey] = useState('');
   const [inlineLogActionState, setInlineLogActionState] = useState('idle');
   const [favoriteActionTemplateId, setFavoriteActionTemplateId] = useState('');
@@ -358,7 +360,12 @@ export default function QuickLogScreen() {
       return;
     }
 
-    triggerMealScanCapture();
+    setMealScannerOpen(true);
+  }
+
+  function handleMealScannerCapture(file) {
+    setMealScannerOpen(false);
+    handleNativeScannerCapture('food_photo', file);
   }
 
   async function handleNativeScannerCapture(nextMode, file) {
@@ -527,7 +534,7 @@ export default function QuickLogScreen() {
 
   const isBusy = entryLogging || templateSaving;
   const disableOtherInlineActions = Boolean(inlineLogActionKey);
-  const disableSections = quickAddOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen;
+  const disableSections = quickAddOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen || mealScannerOpen;
   const recentLoading = (historyLoading || !historyLoadAttempted) && !recentEntries.length;
   const templatesLoadingState = (templatesLoading || !templatesLoadSettled) && !filteredTemplates.length;
   const favoritesLoadingState = (templatesLoading || !templatesLoadSettled) && !filteredFavoriteTemplates.length;
@@ -561,7 +568,7 @@ export default function QuickLogScreen() {
           activeFilter={activeSource}
           onFilterChange={setActiveSource}
           onQuickAdd={() => openQuickAdd()}
-          quickAddDisabled={quickAddOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen}
+          quickAddDisabled={quickAddOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen || mealScannerOpen}
           quickAddMenuItems={quickAddMenuItems}
           quickAddTriggerTitle="Add food"
         />
@@ -916,6 +923,13 @@ export default function QuickLogScreen() {
       />
 
 
+
+      <MealScannerComposer
+        open={mealScannerOpen}
+        onClose={() => setMealScannerOpen(false)}
+        onCapture={handleMealScannerCapture}
+        onNativeFallback={triggerMealScanCapture}
+      />
 
       <BarcodeScannerComposer
         open={barcodeScannerOpen}

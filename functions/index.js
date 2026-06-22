@@ -4633,7 +4633,12 @@ exports.lookupBarcodeProduct = onRequest(
       buildScopedRateKey('scanner:barcode', authToken.uid),
       scannerConfig
     );
-    if (!rateAllowed) return;
+    if (!rateAllowed) {
+      logger.warn('food_photo_scan_rate_limited', {
+        reason: 'app_rate_limit',
+      });
+      return;
+    }
 
     const body = await readJsonBody(req);
     const barcode = normalizeBarcode(body?.barcode);
@@ -4695,7 +4700,12 @@ exports.estimateFoodPhoto = onRequest(
       buildScopedRateKey('scanner:food_photo', authToken.uid),
       scannerConfig
     );
-    if (!rateAllowed) return;
+    if (!rateAllowed) {
+      logger.warn('food_photo_scan_rate_limited', {
+        reason: 'app_rate_limit',
+      });
+      return;
+    }
 
     const body = await readJsonBody(req);
     const validated = validateFoodPhotoRequest(body);

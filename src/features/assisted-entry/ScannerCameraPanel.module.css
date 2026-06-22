@@ -93,6 +93,10 @@
   pointer-events: none;
 }
 
+.contentLayerInteractive {
+  pointer-events: auto;
+}
+
 @keyframes scannerCameraPanelSpin {
   to {
     transform: rotate(360deg);

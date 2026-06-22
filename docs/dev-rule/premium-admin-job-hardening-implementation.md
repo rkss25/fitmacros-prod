@@ -225,6 +225,18 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 - Adjustment entries continue to keep descriptions empty.
 
 
+## 2026-06-22 — Meal Scanner in-app camera productization
+
+- Phase 2B moves the primary Meal Scanner capture path from a hidden native camera/file input to a fitmacros-owned in-app camera composer.
+- The composer uses the shared scanner camera panel, starts a live camera stream through a reusable camera-stream helper, captures a JPEG frame in-app, and then routes the captured file through the existing image optimization and `estimateFoodPhoto` pipeline.
+- The user can review the captured photo inside fitmacros, choose Retake, Use photo, Close, or fall back to the native camera picker if in-app camera access is unavailable or unreliable.
+- Native capture remains as a fallback only; it is not removed because iOS/Safari/PWA camera behavior can vary by environment.
+- Meal Scanner continues to require user review/edit in the shared Meal Composer before logging or saving. The implementation does not auto-log AI estimates.
+- The scanner description now states that image-based nutrition estimates may be inaccurate and should be reviewed before logging.
+- Cooldown messages now include the wait time when the backend provides it, while preserving server-side rate limiting and provider-cost protection.
+- Backend scanner logs include a specific app-rate-limit marker for food-photo cooldowns without logging raw photos, base64 payloads, or provider-derived meal content.
+- Firestore rules, Storage rules, indexes, photo persistence, Premium entitlement logic, and billing behavior are unchanged. Firebase Functions and Vercel deploys are both required because this phase touches backend error logging and frontend camera UX.
+
 ## 2026-06-22 — Meal Scanner post-capture UX and error feedback
 
 - Phase 2A keeps the native camera capture behavior in place while improving what happens after the user taps `Use Photo`.

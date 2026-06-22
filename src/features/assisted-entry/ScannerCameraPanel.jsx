@@ -15,6 +15,7 @@ export default function ScannerCameraPanel({
   size = 'standard',
   children = null,
   videoLabel = 'Scanner camera preview',
+  interactiveContent = false,
 }) {
   const shouldShowFallback = Boolean(unavailable && !frozenFrame);
 
@@ -50,7 +51,16 @@ export default function ScannerCameraPanel({
         {busy ? <span className={styles.spinner} aria-hidden="true" /> : null}
       </div>
 
-      {children ? <div className={styles.contentLayer}>{children}</div> : null}
+      {children ? (
+        <div
+          className={joinClassNames(
+            styles.contentLayer,
+            interactiveContent ? styles.contentLayerInteractive : '',
+          )}
+        >
+          {children}
+        </div>
+      ) : null}
     </div>
   );
 }

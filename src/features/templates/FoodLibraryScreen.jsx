@@ -7,6 +7,7 @@ import MealComposerForm from '../../components/ui/MealComposerForm';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
 import BarcodeScannerComposer from '../assisted-entry/BarcodeScannerComposer';
 import NativeScannerCaptureInputs from '../assisted-entry/NativeScannerCaptureInputs';
+import MealScannerComposer from '../assisted-entry/MealScannerComposer';
 import {
   buildMealFormFromScannerResult,
   getMealComposerTitleFromScannerResult,
@@ -133,6 +134,7 @@ export default function FoodLibraryScreen() {
   const [activeCategory, setActiveCategory] = useState('all');
   const [scannerProcessingMode, setScannerProcessingMode] = useState('');
   const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
+  const [mealScannerOpen, setMealScannerOpen] = useState(false);
 
   const normalizedSearch = searchText.trim().toLowerCase();
   const hasUnlimitedTemplates = templateAccess.allowed;
@@ -253,7 +255,7 @@ export default function FoodLibraryScreen() {
   ];
 
   const isBuilderBusy = templateSaving || templateDeleting || entryLogging;
-  const backgroundDisabled = builderOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen;
+  const backgroundDisabled = builderOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen || mealScannerOpen;
 
   function showError(text) {
     showFeedbackToast({ variant: 'error', message: text });
@@ -368,7 +370,12 @@ export default function FoodLibraryScreen() {
       return;
     }
 
-    triggerMealScanCapture();
+    setMealScannerOpen(true);
+  }
+
+  function handleMealScannerCapture(file) {
+    setMealScannerOpen(false);
+    handleNativeScannerCapture('food_photo', file);
   }
 
   async function handleNativeScannerCapture(nextMode, file) {
@@ -800,7 +807,7 @@ export default function FoodLibraryScreen() {
           activeFilter={activeCategory}
           onFilterChange={setActiveCategory}
           onQuickAdd={() => openBuilderForCreate()}
-          quickAddDisabled={builderOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen}
+          quickAddDisabled={builderOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen || mealScannerOpen}
           quickAddMenuItems={quickAddMenuItems}
           quickAddTriggerTitle="Add template"
         />
@@ -848,6 +855,13 @@ export default function FoodLibraryScreen() {
       />
 
 
+
+      <MealScannerComposer
+        open={mealScannerOpen}
+        onClose={() => setMealScannerOpen(false)}
+        onCapture={handleMealScannerCapture}
+        onNativeFallback={triggerMealScanCapture}
+      />
 
       <BarcodeScannerComposer
         open={barcodeScannerOpen}

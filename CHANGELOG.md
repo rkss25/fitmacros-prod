@@ -1,3 +1,14 @@
+## MEAL-SCANNER-IN-APP-CAMERA-PRODUCTIZATION-01 — Add in-app Meal Scanner camera flow
+
+- Added a fitmacros-owned Meal Scanner camera composer with in-app live preview, capture button, captured-photo preview, Retake, Use photo, Close, and native-camera fallback controls.
+- Reused the shared scanner camera panel instead of creating a disconnected Meal Scanner UI surface.
+- Routed Quick Log and Meals Scan actions through the new in-app Meal Scanner composer while preserving the existing native capture input as a fallback.
+- Added a shared camera-stream starter for non-barcode scanner flows while preserving the existing barcode decode path.
+- Kept the existing `estimateFoodPhoto` Function, image compression, Gemini structured contract, Premium/auth/rate-limit gates, and Meal Composer review/edit step.
+- Improved Meal Scanner trust language in generated descriptions to remind users to review before logging.
+- Added wait-time-aware scanner cooldown copy and safer backend scanner rate-limit logging without logging images.
+- Preserved barcode scanner behavior, barcode cache logic, Quick Log source/category filters, Meals template library behavior, Firestore rules, Storage rules, indexes, billing, and simulator/brain logic.
+
 ## MEAL-SCANNER-POST-CAPTURE-UX-ERROR-FEEDBACK-01 — Clarify Meal Scanner processing and failures
 
 - Added an immediate persistent `Estimating meal…` status after the native camera returns a selected food photo to fitmacros.
@@ -16,6 +27,13 @@
 - Added backend tests for the Gemini request schema, inline image payload, empty estimate rejection, confidence normalization, and food-photo usability checks.
 - Updated scanner hardening documentation with the Gemini secret/env inventory and deployment impact.
 - Preserved the existing shared scanner/composer flow, scanner kcal authority, Quick Log and Meals UI, barcode scanner/cache behavior, Firestore rules, Storage rules, indexes, billing, and manual food logging behavior.
+
+## QUICK-LOG-FILTER-COPY-FINALIZATION-01 — Finalize section filter row and concise copy pass
+
+- Completed the shared ActionMenu selected category row polish so no-icon selected rows keep the visual x aligned at the far right.
+- Switched selected category rows to neutral menu highlighting instead of accent/green styling.
+- Updated Quick Log and Meals section descriptions to concise period-ended copy that fits smaller viewports.
+- Preserved Quick Log source filters, section-category filtering, SearchField clear behavior, sticky ad placement, Meal Composer scanner kcal authority, backend Functions, rules, indexes, and storage behavior.
 
 ## QUICK-LOG-FILTER-ROW-TOGGLE-01 — Make selected category row toggle itself
 

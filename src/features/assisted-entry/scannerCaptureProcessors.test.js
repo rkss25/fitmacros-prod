@@ -41,6 +41,15 @@ describe('scannerCaptureProcessors', () => {
       .toBe('Meal scan is rate-limited right now. Try again later or use Manual.');
   });
 
+
+
+  it('includes scanner cooldown wait time when available', () => {
+    expect(getScannerErrorMessage({
+      code: 'rate_limit_exceeded',
+      retryAfterSeconds: 17,
+    }, 'food_photo')).toBe('Meal scan is cooling down. Try again in 17 seconds or use Manual.');
+  });
+
   it('maps empty food-photo estimates to retake guidance', () => {
     expect(getScannerErrorMessage({ code: 'food_scan_no_estimate' }, 'food_photo'))
       .toBe('We couldn’t estimate this photo. Retake with the food clearly visible or use Manual.');
