@@ -14,6 +14,8 @@ const {
   validateFoodPhotoRequest,
   normalizeFoodPhotoEstimate,
   buildGeminiFoodPhotoRequest,
+  extractGeminiProviderError,
+  shouldRetryGeminiFoodPhotoWithoutSchema,
 } = require('./foodScannerHelpers');
 
 test('normalizeBarcode strips non-digits and rejects short values', () => {
@@ -363,6 +365,40 @@ test('buildGeminiFoodPhotoRequest includes structured response schema and inline
   assert.deepEqual(request.generationConfig.responseSchema.required, ['foods', 'totals', 'confidence', 'qualityNote']);
   assert.equal(request.contents[0].parts[1].inline_data.mime_type, 'image/webp');
   assert.equal(request.contents[0].parts[1].inline_data.data, 'abc123');
+});
+
+test('buildGeminiFoodPhotoRequest can omit structured schema for provider fallback', () => {
+  const request = buildGeminiFoodPhotoRequest({
+    imageBase64: 'abc123',
+    contentType: 'image/jpeg',
+  }, { structuredOutput: false });
+
+  assert.equal(request.generationConfig.responseMimeType, 'application/json');
+  assert.equal(Object.prototype.hasOwnProperty.call(request.generationConfig, 'responseSchema'), false);
+  assert.equal(request.contents[0].parts[1].inline_data.mime_type, 'image/jpeg');
+});
+
+test('extractGeminiProviderError returns sanitized provider diagnostics', () => {
+  const result = extractGeminiProviderError({
+    error: {
+      code: 503,
+      status: 'UNAVAILABLE',
+      message: 'Provider failed with API key AIzaSyFakeFakeFakeFakeFakeFakeFake and long data ' + 'a'.repeat(400),
+    },
+  });
+
+  assert.equal(result.providerStatus, 'UNAVAILABLE');
+  assert.equal(result.providerCode, '503');
+  assert.match(result.providerMessage, /\[redacted-api-key\]/);
+  assert.match(result.providerMessage, /\[redacted-long-token\]/);
+  assert.ok(result.providerMessage.length <= 240);
+});
+
+test('shouldRetryGeminiFoodPhotoWithoutSchema retries schema-like provider failures only', () => {
+  assert.equal(shouldRetryGeminiFoodPhotoWithoutSchema({ status: 400, providerStatus: 'INVALID_ARGUMENT' }), true);
+  assert.equal(shouldRetryGeminiFoodPhotoWithoutSchema({ status: 503, providerStatus: 'UNAVAILABLE' }), true);
+  assert.equal(shouldRetryGeminiFoodPhotoWithoutSchema({ status: 429 }), false);
+  assert.equal(shouldRetryGeminiFoodPhotoWithoutSchema({ status: 403 }), false);
 });
 
 test('normalizeFoodPhotoEstimate returns null for empty unusable estimates', () => {

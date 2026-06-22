@@ -307,3 +307,13 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 - Food-photo AI prompting now asks for visible food components with estimated grams and item-level nutrition, then total calories/macros. Results remain editable and clearly marked as estimates.
 - Barcode lookup usually returns one packaged product in `foods[]`, with source/barcode metadata and a high-confidence label when Open Food Facts data is available.
 - Fallback support remains for older flat response fields so scanner mapping does not break if a provider omits `foods[]`.
+
+
+## 2026-06-22 — Meal Scanner Gemini provider diagnostics and fallback
+
+- Phase 3 keeps the camera/composer flow untouched and hardens only the server-side Gemini provider boundary.
+- `estimateFoodPhoto` now logs safe provider diagnostics for failed Gemini calls: HTTP status, provider status/code/message, request mode, model, and fallback metadata. Logs must not include raw images, base64 payloads, API keys, prompts, or full generated meal content.
+- The first Gemini request continues to use structured output with `responseMimeType: 'application/json'` and `responseSchema`. The Gemini API documents schema-based structured output for predictable JSON responses, but provider/runtime errors can still occur and must be diagnosed safely.
+- If the structured-schema request is rejected or the provider returns a retriable invalid/unavailable response, the function retries once with the same strict JSON prompt and `responseMimeType: 'application/json'` but without `responseSchema`. This keeps the Meal Scanner usable if the provider rejects schema mode while preserving the existing parser and normalization gates.
+- User-facing error codes are now more specific at the backend boundary: rate-limited, provider auth/config failure, invalid provider request, provider unavailable, parse failure, and no estimate.
+- This phase changes Firebase Functions code and requires deploying `functions:estimateFoodPhoto`. It does not require Vercel, Firestore rules, Storage rules, or Firestore indexes unless a separate frontend change is made later.

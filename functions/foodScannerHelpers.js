@@ -500,7 +500,19 @@ function buildFoodPhotoPrompt() {
   ].join(' ');
 }
 
-function buildGeminiFoodPhotoRequest({ imageBase64, contentType }) {
+function buildGeminiFoodPhotoRequest({ imageBase64, contentType }, options = {}) {
+  const structuredOutput = options.structuredOutput !== false;
+  const generationConfig = {
+    temperature: 0.2,
+    topP: 0.8,
+    maxOutputTokens: 512,
+    responseMimeType: 'application/json',
+  };
+
+  if (structuredOutput) {
+    generationConfig.responseSchema = FOOD_PHOTO_ESTIMATE_RESPONSE_SCHEMA;
+  }
+
   return {
     contents: [
       {
@@ -511,14 +523,41 @@ function buildGeminiFoodPhotoRequest({ imageBase64, contentType }) {
         ],
       },
     ],
-    generationConfig: {
-      temperature: 0.2,
-      topP: 0.8,
-      maxOutputTokens: 512,
-      responseMimeType: 'application/json',
-      responseSchema: FOOD_PHOTO_ESTIMATE_RESPONSE_SCHEMA,
-    },
+    generationConfig,
   };
+}
+
+function sanitizeProviderErrorText(value = '', maxLength = 240) {
+  return String(value || '')
+    .replace(/AIza[0-9A-Za-z_-]{20,}/g, '[redacted-api-key]')
+    .replace(/data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, '[redacted-image-data]')
+    .replace(/[A-Za-z0-9+/=]{320,}/g, '[redacted-long-token]')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
+}
+
+function extractGeminiProviderError(payload = {}, text = '') {
+  const providerError = payload?.error || {};
+  const providerDetails = Array.isArray(providerError.details) ? providerError.details : [];
+  const detailReason = providerDetails
+    .map((detail) => detail?.reason || detail?.metadata?.reason || detail?.['@type'] || '')
+    .find(Boolean) || '';
+
+  return {
+    providerStatus: sanitizeProviderErrorText(providerError.status || ''),
+    providerCode: sanitizeProviderErrorText(providerError.code || detailReason || ''),
+    providerMessage: sanitizeProviderErrorText(providerError.message || text || ''),
+  };
+}
+
+function shouldRetryGeminiFoodPhotoWithoutSchema(error = {}) {
+  const status = Number(error?.status || 0);
+  const providerStatus = String(error?.providerStatus || '').trim().toUpperCase();
+
+  if (status === 429 || status === 401 || status === 403) return false;
+  if ([400, 500, 502, 503].includes(status)) return true;
+  return ['INVALID_ARGUMENT', 'INTERNAL', 'UNAVAILABLE'].includes(providerStatus);
 }
 
 function extractGeminiText(payload = {}) {
@@ -615,6 +654,7 @@ module.exports = {
   DEFAULT_MAX_IMAGE_BYTES,
   buildFoodPhotoPrompt,
   buildGeminiFoodPhotoRequest,
+  extractGeminiProviderError,
   extractGeminiText,
   getBarcodeCacheExpiresAt,
   isBarcodeNutritionResultUsable,
@@ -626,5 +666,6 @@ module.exports = {
   parseJsonFromText,
   parseServingGrams,
   sanitizeCachedBarcodeProduct,
+  shouldRetryGeminiFoodPhotoWithoutSchema,
   validateFoodPhotoRequest,
 };

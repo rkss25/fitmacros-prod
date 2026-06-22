@@ -1,12 +1,10 @@
-## MEAL-SCANNER-CAPTURE-PREVIEW-CSP-COMPOSER-DRAG-FIX-01 — Fix scanner preview rendering and shared composer drag
+## MEAL-SCANNER-GEMINI-PROVIDER-DIAGNOSTICS-01 — Add Gemini provider diagnostics and schema fallback
 
-- Added `blob:` to the Vercel image CSP because Meal Scanner captured previews are rendered from local object URLs; this addresses the broken/black preview with fallback alt text visible over the camera panel.
-- Added blank/unusable-frame detection to the in-house Meal Scanner capture utility so black or undecodable native/canvas captures are rejected before previewing or sending to Gemini.
-- Removed the Meal Scanner native-camera fallback path from Quick Log and Meals so recovery stays in the fitmacros scanner surface through `Refresh camera`.
-- Retried in-app Meal Scanner camera startup up to three times before showing the in-app `Refresh camera` recovery state.
-- Restored visible drag movement for all shared bottom composers using translate-based motion, with snap-back behavior when the drag does not meet the close threshold.
-- Suppressed the next synthetic click after a composer drag so mobile drag release does not focus/tap controls behind the overlay.
-- Preserved backend Gemini logic, Firebase Functions, Firestore rules, Storage rules, indexes, barcode decoding/cache behavior, scanner kcal authority, Quick Log filters, and Meals templates.
+- Added safe Gemini provider diagnostics for Meal Scanner failures so logs include provider status/code/message, request mode, model, and fallback metadata without logging API keys, image payloads, prompts, or raw meal content.
+- Added a one-time prompt-only JSON fallback request when the structured-schema Gemini request is rejected or the provider reports a retriable schema/backend failure.
+- Split Meal Scanner provider failure mapping into more specific backend codes for provider auth/config failures, invalid provider requests, provider unavailability, rate limits, empty estimates, and parse failures.
+- Added backend tests for prompt-only fallback request construction, sanitized provider-error summaries, and schema-fallback retry eligibility.
+- Preserved the in-app Meal Scanner camera UI, captured-photo preview, shared composer drag behavior, scanner kcal authority, barcode cache logic, Firestore rules, Storage rules, indexes, billing, and manual food logging behavior.
 
 ## MEAL-SCANNER-IN-APP-CAMERA-PRODUCTIZATION-01 — Add in-app Meal Scanner camera flow
 

@@ -26,6 +26,7 @@ const { turnstileSecretKeySecret, readTurnstileConfig, isTurnstileConfigured, ve
 const { ACCOUNT_DELETION_MODES, buildAccountDeletionState, deriveAccountDeletionStatus, normalizeDeletionMode } = require('./accountDeletionHelpers');
 const {
   buildGeminiFoodPhotoRequest,
+  extractGeminiProviderError,
   extractGeminiText,
   getBarcodeCacheExpiresAt,
   isBarcodeNutritionResultUsable,
@@ -34,6 +35,7 @@ const {
   normalizeOpenFoodFactsProduct,
   parseJsonFromText,
   sanitizeCachedBarcodeProduct,
+  shouldRetryGeminiFoodPhotoWithoutSchema,
   validateFoodPhotoRequest,
 } = require('./foodScannerHelpers');
 
@@ -4719,11 +4721,7 @@ exports.estimateFoodPhoto = onRequest(
       res.status(200).json({ ok: true, estimate });
     } catch (error) {
       const errorResponse = buildFoodPhotoEstimateErrorResponse(error);
-      logger.warn('food_photo_estimate_failed', {
-        reason: error?.code || error?.message || 'unknown',
-        status: error?.status || null,
-        code: errorResponse.code,
-      });
+      logger.warn('food_photo_estimate_failed', buildFoodPhotoEstimateFailureLog(error, errorResponse));
       res.status(errorResponse.status).json({
         code: errorResponse.code,
         error: errorResponse.error,
@@ -4890,6 +4888,22 @@ function buildFoodPhotoEstimateErrorResponse(error = {}) {
     };
   }
 
+  if (error?.status === 401 || error?.status === 403) {
+    return {
+      status: 503,
+      code: 'food_scan_provider_auth_failed',
+      error: 'Meal scan is not configured yet. Use Manual for now.',
+    };
+  }
+
+  if (error?.status === 400 || error?.providerStatus === 'INVALID_ARGUMENT') {
+    return {
+      status: 502,
+      code: 'food_scan_request_invalid',
+      error: 'Meal scan needs a server update. Use Manual for now.',
+    };
+  }
+
   if (error?.code === 'empty_estimate') {
     return {
       status: 422,
@@ -4909,8 +4923,16 @@ function buildFoodPhotoEstimateErrorResponse(error = {}) {
   if (error?.name === 'AbortError') {
     return {
       status: 504,
-      code: 'food_scan_unavailable',
+      code: 'food_scan_provider_unavailable',
       error: 'Meal scan timed out. Try again later or use Manual.',
+    };
+  }
+
+  if ([500, 502, 503, 504].includes(Number(error?.status || 0))) {
+    return {
+      status: 502,
+      code: 'food_scan_provider_unavailable',
+      error: 'Meal scan is temporarily unavailable. Try again later or use Manual.',
     };
   }
 
@@ -4918,6 +4940,24 @@ function buildFoodPhotoEstimateErrorResponse(error = {}) {
     status: 502,
     code: 'food_scan_unavailable',
     error: 'Meal scan is temporarily unavailable. Try again later or use Manual.',
+  };
+}
+
+function buildFoodPhotoEstimateFailureLog(error = {}, errorResponse = {}) {
+  return {
+    reason: error?.code || error?.message || 'unknown',
+    status: error?.status || null,
+    code: errorResponse.code,
+    model: error?.model || null,
+    requestMode: error?.requestMode || null,
+    fallbackAttempted: Boolean(error?.fallbackAttempted),
+    providerStatus: error?.providerStatus || null,
+    providerCode: error?.providerCode || null,
+    providerMessage: error?.providerMessage || null,
+    primaryStatus: error?.primaryStatus || null,
+    primaryProviderStatus: error?.primaryProviderStatus || null,
+    primaryProviderCode: error?.primaryProviderCode || null,
+    primaryProviderMessage: error?.primaryProviderMessage || null,
   };
 }
 
@@ -4991,7 +5031,39 @@ async function callGeminiFoodPhotoEstimate({ imageBase64, contentType }) {
   }
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model)}:generateContent?key=${encodeURIComponent(config.geminiApiKey)}`;
-  const requestBody = buildGeminiFoodPhotoRequest({ imageBase64, contentType });
+  try {
+    return await callGeminiFoodPhotoEstimateAttempt({
+      url,
+      timeoutMs: config.timeoutMs,
+      model: config.model,
+      requestMode: 'structured_schema',
+      requestBody: buildGeminiFoodPhotoRequest({ imageBase64, contentType }),
+    });
+  } catch (primaryError) {
+    if (!shouldRetryGeminiFoodPhotoWithoutSchema(primaryError)) {
+      throw primaryError;
+    }
+
+    try {
+      return await callGeminiFoodPhotoEstimateAttempt({
+        url,
+        timeoutMs: config.timeoutMs,
+        model: config.model,
+        requestMode: 'json_prompt_fallback',
+        requestBody: buildGeminiFoodPhotoRequest({ imageBase64, contentType }, { structuredOutput: false }),
+      });
+    } catch (fallbackError) {
+      fallbackError.fallbackAttempted = true;
+      fallbackError.primaryStatus = primaryError.status || null;
+      fallbackError.primaryProviderStatus = primaryError.providerStatus || null;
+      fallbackError.primaryProviderCode = primaryError.providerCode || null;
+      fallbackError.primaryProviderMessage = primaryError.providerMessage || null;
+      throw fallbackError;
+    }
+  }
+}
+
+async function callGeminiFoodPhotoEstimateAttempt({ url, requestBody, timeoutMs, model, requestMode }) {
   const { response, json, text } = await fetchJsonWithTimeout(url, {
     method: 'POST',
     headers: {
@@ -4999,12 +5071,17 @@ async function callGeminiFoodPhotoEstimate({ imageBase64, contentType }) {
       Accept: 'application/json',
     },
     body: JSON.stringify(requestBody),
-  }, config.timeoutMs);
+  }, timeoutMs);
 
   if (!response.ok) {
+    const providerError = extractGeminiProviderError(json, text);
     const error = new Error('food_scan_failed');
     error.status = response.status;
-    error.detail = json?.error?.message || text || '';
+    error.model = model;
+    error.requestMode = requestMode;
+    error.providerStatus = providerError.providerStatus;
+    error.providerCode = providerError.providerCode;
+    error.providerMessage = providerError.providerMessage;
     throw error;
   }
 
@@ -5012,6 +5089,8 @@ async function callGeminiFoodPhotoEstimate({ imageBase64, contentType }) {
   if (!parsed) {
     const error = new Error('food_scan_parse_failed');
     error.code = 'parse_failed';
+    error.model = model;
+    error.requestMode = requestMode;
     throw error;
   }
 
@@ -5019,6 +5098,8 @@ async function callGeminiFoodPhotoEstimate({ imageBase64, contentType }) {
   if (!estimate) {
     const error = new Error('food_scan_empty_estimate');
     error.code = 'empty_estimate';
+    error.model = model;
+    error.requestMode = requestMode;
     throw error;
   }
 
