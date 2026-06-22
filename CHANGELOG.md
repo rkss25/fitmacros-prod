@@ -1,3 +1,10 @@
+## QUICK-LOG-FILTER-COPY-FINALIZATION-01 — Finalize neutral category row and concise section copy
+
+- Added the missing shared no-icon ActionMenu row layout so selected category rows keep their x indicator aligned at the far right without creating a separate clear button.
+- Replaced selected category row accent styling with the normal neutral menu highlight so active section filters no longer appear green.
+- Shortened Quick Log and Meals section descriptions to concise period-ended copy that is less disruptive on small viewports.
+- Preserved scanner/composer behavior, scanner kcal authority, Quick Log source filters, sticky ad placement, backend Functions, Firestore rules, Storage rules, indexes, billing, and manual food logging behavior.
+
 ## QUICK-LOG-FILTER-ROW-TOGGLE-01 — Make selected category row toggle itself
 
 - Replaced the separate filter-menu clear button with a shared selected-row toggle behavior: clicking the selected category row clears it, while clicking another row selects the new category.

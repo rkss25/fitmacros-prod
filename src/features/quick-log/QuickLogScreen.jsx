@@ -560,12 +560,12 @@ export default function QuickLogScreen() {
           iconClassName={styles.recentIcon}
           title="Recent"
           statusText={recentStatusText}
-          metaText={recentEntries.length || recentLoading ? 'Recently logged reusable foods' : 'No matching recent meals'}
+          metaText={recentEntries.length || recentLoading ? 'Recently logged foods.' : 'No recent matches.'}
           expanded={recentExpanded}
           onToggle={() => setRecentExpanded((current) => !current)}
           disabled={disableSections}
           bodyClassName={logSectionFoodEntryListBodyClassName}
-          emptyText={recentLoading ? '' : 'Only reusable recent foods appear here.'}
+          emptyText={recentLoading ? '' : 'No recent matches.'}
           filterTitle="Filter recent category"
           {...sharedSectionFilterProps}
         >
@@ -660,12 +660,12 @@ export default function QuickLogScreen() {
           iconClassName={styles.favoriteIcon}
           title="Favorites"
           statusText={favoritesStatusText}
-          metaText={filteredFavoriteTemplates.length || favoritesLoadingState ? 'Starred saved foods ready to log again' : 'No matching favorites'}
+          metaText={filteredFavoriteTemplates.length || favoritesLoadingState ? 'Starred foods.' : 'No favorites match.'}
           expanded={favoritesExpanded}
           onToggle={() => setFavoritesExpanded((current) => !current)}
           disabled={disableSections}
           bodyClassName={logSectionFoodEntryListBodyClassName}
-          emptyText={favoritesLoadingState ? '' : 'Favorite saved foods from Meals to keep them here.'}
+          emptyText={favoritesLoadingState ? '' : 'No favorites match.'}
           filterTitle="Filter favorite category"
           {...sharedSectionFilterProps}
         >
@@ -745,12 +745,12 @@ export default function QuickLogScreen() {
           iconClassName={styles.systemIcon}
           title="Curated"
           statusText={curatedStatusText}
-          metaText={filteredCuratedFoods.length ? 'Balanced meals ready to log' : 'No matching curated meals'}
+          metaText={filteredCuratedFoods.length ? 'Curated meals.' : 'No curated matches.'}
           expanded={systemExpanded}
           onToggle={() => setSystemExpanded((current) => !current)}
           disabled={disableSections}
           bodyClassName={logSectionFoodEntryListBodyClassName}
-          emptyText="No curated meals match your current filters."
+          emptyText="No curated matches."
           filterTitle="Filter curated category"
           {...sharedSectionFilterProps}
         >
@@ -813,12 +813,12 @@ export default function QuickLogScreen() {
           iconClassName={styles.templateIcon}
           title="Templates"
           statusText={templatesStatusText}
-          metaText={filteredTemplates.length || templatesLoadingState ? 'Saved foods ready to log again' : 'No matching templates'}
+          metaText={filteredTemplates.length || templatesLoadingState ? 'Saved templates.' : 'No templates match.'}
           expanded={templatesExpanded}
           onToggle={() => setTemplatesExpanded((current) => !current)}
           disabled={disableSections}
           bodyClassName={logSectionFoodEntryListBodyClassName}
-          emptyText={templatesLoadingState ? '' : 'Save quick-add meals as templates to reuse them.'}
+          emptyText={templatesLoadingState ? '' : 'No templates match.'}
           filterTitle="Filter template category"
           {...sharedSectionFilterProps}
         >

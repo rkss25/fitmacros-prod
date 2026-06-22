@@ -119,10 +119,12 @@
   height: 1px;
 }
 
+.itemNoIcon {
+  grid-template-columns: minmax(0, 1fr) 18px;
+}
 
 .itemSelected {
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  background: var(--button-background);
 }
 
 .itemActiveIndicator {

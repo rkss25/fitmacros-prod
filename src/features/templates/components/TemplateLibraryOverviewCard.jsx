@@ -18,7 +18,7 @@ export default function TemplateLibraryOverviewCard({
     <OverviewSection
       icon={appIcons.templates.overview}
       title="Overview"
-      metaText="Saved-food library summary"
+      metaText="Library summary."
       expanded={expanded}
       onToggle={onToggle}
       className={styles.sectionCard}
