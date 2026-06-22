@@ -1,38 +1,66 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import BottomComposer from '../../components/ui/BottomComposer';
-import Button from '../../components/ui/Button';
 import ComposerActionBar from '../../components/ui/ComposerActionBar';
+import { captureFoodScanImageFileFromVideo } from '../../lib/images/optimizeFoodScanImage';
 import ScannerCameraPanel from './ScannerCameraPanel';
-import { startScannerCameraStream } from './scannerCameraAccess';
+import {
+  applyScannerCameraZoom,
+  getScannerCameraZoomCapabilities,
+  startScannerCameraStream,
+} from './scannerCameraAccess';
 import styles from './MealScannerComposer.module.css';
 
 const STATUS = {
   starting: 'Starting camera…',
-  ready: 'Frame the food clearly.',
-  captured: 'Photo ready. Review before estimating.',
-  unavailable: 'Camera unavailable. Use native camera.',
+  ready: 'Ready to capture.',
+  captured: 'Photo ready.',
+  estimating: 'Estimating meal…',
+  readyResult: 'Ready.',
+  unavailable: 'Camera unavailable.',
 };
+
+const FALLBACK_ZOOM_CAPABILITIES = Object.freeze({
+  supported: false,
+  min: 1,
+  max: 4,
+  step: 0.1,
+  current: 1,
+});
 
 export default function MealScannerComposer({
   open = false,
   onClose,
   onCapture,
+  onResult,
   onNativeFallback,
 }) {
   const videoRef = useRef(null);
   const cameraSessionRef = useRef(null);
   const previewUrlRef = useRef('');
+  const pinchStartRef = useRef(null);
   const [statusText, setStatusText] = useState(STATUS.ready);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [capturedFile, setCapturedFile] = useState(null);
   const [capturedPreviewUrl, setCapturedPreviewUrl] = useState('');
   const [confirmState, setConfirmState] = useState('idle');
+  const [zoomCapabilities, setZoomCapabilities] = useState(FALLBACK_ZOOM_CAPABILITIES);
+  const [zoomValue, setZoomValue] = useState(1);
+  const [visualZoom, setVisualZoom] = useState(1);
+
+  const hasCapturedPhoto = Boolean(capturedFile && capturedPreviewUrl);
+  const zoomPresets = useMemo(
+    () => buildZoomPresets(zoomCapabilities, zoomValue),
+    [zoomCapabilities, zoomValue]
+  );
 
   const stopCamera = useCallback(function stopCamera() {
     cameraSessionRef.current?.stop?.();
     cameraSessionRef.current = null;
+    setZoomCapabilities(FALLBACK_ZOOM_CAPABILITIES);
+    setZoomValue(1);
+    setVisualZoom(1);
   }, []);
 
   const clearCapturedPreview = useCallback(function clearCapturedPreview() {
@@ -49,11 +77,16 @@ export default function MealScannerComposer({
     clearCapturedPreview();
     setBusy(true);
     setError('');
+    setConfirmState('idle');
     setStatusText(STATUS.starting);
 
     try {
       const session = await startScannerCameraStream({ videoElement: videoRef.current });
+      const capabilities = getScannerCameraZoomCapabilities(session.stream);
       cameraSessionRef.current = session;
+      setZoomCapabilities(capabilities);
+      setZoomValue(capabilities.current || 1);
+      setVisualZoom(1);
       setStatusText(STATUS.ready);
     } catch {
       setError(STATUS.unavailable);
@@ -71,6 +104,7 @@ export default function MealScannerComposer({
       setError('');
       setBusy(false);
       setConfirmState('idle');
+      pinchStartRef.current = null;
       return undefined;
     }
 
@@ -79,11 +113,33 @@ export default function MealScannerComposer({
     return () => {
       stopCamera();
       clearCapturedPreview();
+      pinchStartRef.current = null;
     };
   }, [clearCapturedPreview, open, startCamera, stopCamera]);
 
+  async function applyZoom(nextZoom) {
+    const normalizedZoom = normalizeZoomValue(nextZoom, zoomCapabilities);
+    setZoomValue(normalizedZoom);
+
+    const stream = cameraSessionRef.current?.stream || null;
+    if (zoomCapabilities.supported && stream) {
+      const applied = await applyScannerCameraZoom(stream, normalizedZoom);
+      if (applied) {
+        setVisualZoom(1);
+        return;
+      }
+    }
+
+    setVisualZoom(Math.max(1, normalizedZoom));
+  }
+
   async function handleCapturePhoto() {
-    if (busy || confirmState === 'loading' || capturedFile) {
+    if (busy || confirmState === 'loading') {
+      return;
+    }
+
+    if (hasCapturedPhoto) {
+      startCamera();
       return;
     }
 
@@ -97,36 +153,63 @@ export default function MealScannerComposer({
     setError('');
 
     try {
-      const file = await captureMealPhotoFile(videoElement);
+      const file = await captureFoodScanImageFileFromVideo(videoElement, {
+        zoomScale: visualZoom,
+      });
       const previewUrl = URL.createObjectURL(file);
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+      }
       previewUrlRef.current = previewUrl;
       setCapturedFile(file);
       setCapturedPreviewUrl(previewUrl);
       setStatusText(STATUS.captured);
-      stopCamera();
     } catch {
-      setError('Couldn’t capture photo. Try again or use native camera.');
+      setError('Couldn’t capture photo. Try again.');
     } finally {
       setBusy(false);
     }
   }
 
-  function handleRetake() {
+  async function handleUsePhoto() {
     if (confirmState === 'loading') {
       return;
     }
 
-    startCamera();
-  }
-
-  function handleUsePhoto() {
-    if (!capturedFile || confirmState === 'loading') {
+    if (!capturedFile) {
+      setError('Capture a photo first.');
+      setStatusText(STATUS.ready);
       return;
     }
 
     setConfirmState('loading');
+    setBusy(true);
+    setError('');
+    setStatusText(STATUS.estimating);
     stopCamera();
-    onCapture?.(capturedFile);
+
+    try {
+      const response = await onCapture?.(capturedFile);
+
+      if (!response?.ok || !response?.result) {
+        setConfirmState('idle');
+        setBusy(false);
+        setStatusText(STATUS.captured);
+        setError(response?.error || 'Unable to estimate this photo. Try again or use Manual.');
+        return;
+      }
+
+      setStatusText(STATUS.readyResult);
+      setConfirmState('success');
+      window.setTimeout(() => {
+        onResult?.(response.result);
+      }, 360);
+    } catch {
+      setConfirmState('idle');
+      setBusy(false);
+      setStatusText(STATUS.captured);
+      setError('Meal scan could not process this photo. Try again or use Manual.');
+    }
   }
 
   function handleFallback() {
@@ -148,19 +231,47 @@ export default function MealScannerComposer({
     onClose?.();
   }
 
+  function handleTouchStart(event) {
+    if (event.touches.length !== 2 || hasCapturedPhoto || confirmState === 'loading') {
+      pinchStartRef.current = null;
+      return;
+    }
+
+    pinchStartRef.current = {
+      distance: getTouchDistance(event.touches),
+      zoom: zoomValue,
+    };
+  }
+
+  function handleTouchMove(event) {
+    if (!pinchStartRef.current || event.touches.length !== 2 || hasCapturedPhoto || confirmState === 'loading') {
+      return;
+    }
+
+    event.preventDefault();
+    const distance = getTouchDistance(event.touches);
+    const nextZoom = pinchStartRef.current.zoom * (distance / pinchStartRef.current.distance);
+    applyZoom(nextZoom);
+  }
+
+  function handleTouchEnd() {
+    pinchStartRef.current = null;
+  }
+
   if (!open) {
     return null;
   }
 
-  const hasCapturedPhoto = Boolean(capturedFile && capturedPreviewUrl);
-  const captureDisabled = busy || hasCapturedPhoto || confirmState === 'loading';
+  const previewStyle = visualZoom > 1
+    ? { transform: `scale(${visualZoom})`, transformOrigin: 'center center' }
+    : null;
+  const showNativeFallback = Boolean(error && !capturedPreviewUrl && statusText === STATUS.unavailable);
 
   return (
     <BottomComposer
       open={open}
       onClose={handleClose}
       title="Meal Scanner"
-      subtitle="Photo estimates are approximate. Review before logging."
       width="460px"
       surface="card"
       showCloseButton={false}
@@ -168,71 +279,71 @@ export default function MealScannerComposer({
       headerAlign="center"
       heightMode="content"
       initialFocusTarget="container"
-      footer={hasCapturedPhoto ? (
+      footer={
         <ComposerActionBar
-          onCancel={handleRetake}
+          onCancel={handleClose}
           onConfirm={handleUsePhoto}
-          cancelTitle="Retake photo"
+          cancelTitle="Close meal scanner"
           confirmTitle="Use photo"
           loadingTitle="Estimating…"
           successTitle="Ready"
           confirmState={confirmState}
-          confirmDisabled={!capturedFile}
+          confirmDisabled={false}
         />
-      ) : null}
+      }
     >
       <div className={styles.panel}>
-        <ScannerCameraPanel
-          videoRef={videoRef}
-          frozenFrame={capturedPreviewUrl}
-          frozenFrameAlt="Captured meal photo preview"
-          status={statusText}
-          error={error}
-          busy={busy}
-          unavailable={Boolean(error && !capturedPreviewUrl)}
-          size="standard"
-          videoLabel="Meal Scanner camera preview"
-          interactiveContent
+        <div
+          className={styles.cameraShell}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchEnd}
         >
-          {!hasCapturedPhoto ? (
+          <ScannerCameraPanel
+            videoRef={videoRef}
+            frozenFrame={capturedPreviewUrl}
+            frozenFrameAlt="Captured meal photo preview"
+            status={statusText}
+            error={error}
+            busy={busy || confirmState === 'loading'}
+            unavailable={showNativeFallback}
+            size="standard"
+            videoLabel="Meal Scanner camera preview"
+            interactiveContent
+            previewStyle={previewStyle}
+          >
             <div className={styles.cameraControls}>
-              <button
-                type="button"
-                className={styles.secondaryCameraButton}
-                onClick={handleClose}
-                disabled={confirmState === 'loading'}
-              >
-                Close
-              </button>
+              {!hasCapturedPhoto ? (
+                <div className={styles.zoomControls} aria-label="Camera zoom controls">
+                  {zoomPresets.map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      className={preset.active ? styles.zoomPresetActive : styles.zoomPreset}
+                      onClick={() => applyZoom(preset.value)}
+                      aria-pressed={preset.active}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
               <button
                 type="button"
                 className={styles.captureButton}
                 onClick={handleCapturePhoto}
-                disabled={captureDisabled}
-                aria-label="Capture meal photo"
+                aria-label={hasCapturedPhoto ? 'Retake meal photo' : 'Capture meal photo'}
               />
-              <button
-                type="button"
-                className={styles.secondaryCameraButton}
-                onClick={handleFallback}
-                disabled={confirmState === 'loading'}
-              >
-                Native
-              </button>
             </div>
-          ) : null}
-        </ScannerCameraPanel>
-
-        <div className={styles.guidance}>
-          <strong>Keep the food clearly visible.</strong>
-          <span>Include the plate and portion context when possible. Estimates are not lab-accurate.</span>
+          </ScannerCameraPanel>
         </div>
 
-        {!hasCapturedPhoto && error ? (
+        {showNativeFallback ? (
           <div className={styles.fallbackRow}>
-            <Button variant="secondary" size="compact" onClick={handleFallback}>
+            <button type="button" className={styles.fallbackButton} onClick={handleFallback}>
               Use native camera
-            </Button>
+            </button>
           </div>
         ) : null}
       </div>
@@ -240,30 +351,34 @@ export default function MealScannerComposer({
   );
 }
 
-function captureMealPhotoFile(videoElement) {
-  return new Promise((resolve, reject) => {
-    const canvas = document.createElement('canvas');
-    const width = videoElement.videoWidth;
-    const height = videoElement.videoHeight;
-    canvas.width = width;
-    canvas.height = height;
+function buildZoomPresets(capabilities, currentZoom = 1) {
+  const presets = [{ label: '1x', value: 1 }];
 
-    const context = canvas.getContext('2d', { alpha: false });
-    if (!context) {
-      reject(new Error('capture_context_unavailable'));
-      return;
-    }
+  if (capabilities?.supported && Number(capabilities.min) <= 0.75) {
+    presets.unshift({ label: '0.5x', value: Math.max(capabilities.min, 0.5) });
+  }
 
-    context.drawImage(videoElement, 0, 0, width, height);
-    canvas.toBlob((blob) => {
-      if (!blob) {
-        reject(new Error('capture_blob_unavailable'));
-        return;
-      }
+  presets.push({ label: '2x', value: 2 });
 
-      resolve(new File([blob], `meal-scan-${Date.now()}.jpg`, {
-        type: blob.type || 'image/jpeg',
-      }));
-    }, 'image/jpeg', 0.88);
-  });
+  return presets.map((preset) => ({
+    ...preset,
+    value: normalizeZoomValue(preset.value, capabilities),
+    active: Math.abs(normalizeZoomValue(preset.value, capabilities) - normalizeZoomValue(currentZoom, capabilities)) < 0.05,
+  }));
+}
+
+function normalizeZoomValue(value, capabilities = FALLBACK_ZOOM_CAPABILITIES) {
+  const zoom = Number(value);
+  const min = capabilities?.supported ? Number(capabilities.min || 1) : 1;
+  const max = capabilities?.supported ? Number(capabilities.max || 4) : 4;
+  if (!Number.isFinite(zoom)) return min;
+  return Math.min(max, Math.max(min, zoom));
+}
+
+function getTouchDistance(touches) {
+  const first = touches[0];
+  const second = touches[1];
+  const x = Number(first.clientX || 0) - Number(second.clientX || 0);
+  const y = Number(first.clientY || 0) - Number(second.clientY || 0);
+  return Math.max(1, Math.sqrt((x * x) + (y * y)));
 }

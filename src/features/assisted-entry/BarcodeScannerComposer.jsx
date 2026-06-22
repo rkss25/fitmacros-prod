@@ -62,7 +62,7 @@ export default function BarcodeScannerComposer({
 
   const normalizedManualBarcode = normalizeScannerBarcode(manualBarcode);
   const hasReadyResult = Boolean(pendingResult && pendingBarcode && pendingBarcode === normalizedManualBarcode);
-  const confirmDisabled = scannerBusy || confirmState === 'loading';
+  const confirmDisabled = false;
 
   const stopScanner = useCallback(function stopScanner() {
     controlsRef.current?.stop?.();
@@ -307,7 +307,7 @@ export default function BarcodeScannerComposer({
     const barcode = normalizeScannerBarcode(manualBarcode);
 
     if (!barcode || barcode.length < 6) {
-      setError('Enter a valid barcode.');
+      setError('Enter or scan a barcode first.');
       return;
     }
 

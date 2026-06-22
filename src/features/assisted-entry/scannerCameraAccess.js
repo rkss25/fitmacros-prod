@@ -153,6 +153,72 @@ export async function startScannerCameraStream({ videoElement }) {
   throw createCameraError(details.code, details.message, lastError, details);
 }
 
+export function getScannerCameraZoomCapabilities(stream) {
+  const track = getPrimaryVideoTrack(stream);
+  const capabilities = track?.getCapabilities?.() || {};
+  const settings = track?.getSettings?.() || {};
+  const zoom = capabilities.zoom;
+
+  if (!zoom || typeof zoom !== 'object') {
+    return {
+      supported: false,
+      min: 1,
+      max: 4,
+      step: 0.1,
+      current: 1,
+    };
+  }
+
+  const min = normalizeZoomNumber(zoom.min, 1);
+  const max = Math.max(min, normalizeZoomNumber(zoom.max, min));
+  const step = normalizeZoomNumber(zoom.step, 0.1);
+  const current = clampZoomValue(normalizeZoomNumber(settings.zoom, min), min, max);
+
+  return {
+    supported: true,
+    min,
+    max,
+    step,
+    current,
+  };
+}
+
+export async function applyScannerCameraZoom(stream, value) {
+  const track = getPrimaryVideoTrack(stream);
+  if (!track?.applyConstraints) {
+    return false;
+  }
+
+  const capabilities = getScannerCameraZoomCapabilities(stream);
+  if (!capabilities.supported) {
+    return false;
+  }
+
+  const zoom = clampZoomValue(value, capabilities.min, capabilities.max);
+
+  try {
+    await track.applyConstraints({ advanced: [{ zoom }] });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function getPrimaryVideoTrack(stream) {
+  return stream?.getVideoTracks?.()?.[0] || null;
+}
+
+function normalizeZoomNumber(value, fallback) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+}
+
+function clampZoomValue(value, min, max) {
+  const number = normalizeZoomNumber(value, min);
+  return Math.min(max, Math.max(min, number));
+}
+
+
 export async function getCameraPermissionState() {
   if (!navigator?.permissions?.query) {
     return 'unsupported';

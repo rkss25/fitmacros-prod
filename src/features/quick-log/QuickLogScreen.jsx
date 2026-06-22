@@ -363,9 +363,25 @@ export default function QuickLogScreen() {
     setMealScannerOpen(true);
   }
 
-  function handleMealScannerCapture(file) {
+  async function handleMealScannerCapture(file) {
+    if (!file) {
+      return {
+        ok: false,
+        code: 'food_scan_no_photo',
+        error: 'Capture a photo first.',
+      };
+    }
+
+    return processScannerCapture('food_photo', file);
+  }
+
+  function handleMealScannerResult(result) {
     setMealScannerOpen(false);
-    handleNativeScannerCapture('food_photo', file);
+    const scannerForm = buildMealFormFromScannerResult(result, 'quick_log');
+    clearFeedback();
+    openQuickAdd(scannerForm, {
+      title: getMealComposerTitleFromScannerResult(result),
+    });
   }
 
   async function handleNativeScannerCapture(nextMode, file) {
@@ -928,6 +944,7 @@ export default function QuickLogScreen() {
         open={mealScannerOpen}
         onClose={() => setMealScannerOpen(false)}
         onCapture={handleMealScannerCapture}
+        onResult={handleMealScannerResult}
         onNativeFallback={triggerMealScanCapture}
       />
 

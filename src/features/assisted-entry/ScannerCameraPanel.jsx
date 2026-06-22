@@ -16,6 +16,7 @@ export default function ScannerCameraPanel({
   children = null,
   videoLabel = 'Scanner camera preview',
   interactiveContent = false,
+  previewStyle = null,
 }) {
   const shouldShowFallback = Boolean(unavailable && !frozenFrame);
 
@@ -30,6 +31,7 @@ export default function ScannerCameraPanel({
       {frozenFrame ? (
         <img
           className={styles.preview}
+          style={previewStyle || undefined}
           src={frozenFrame}
           alt={frozenFrameAlt}
         />
@@ -37,6 +39,7 @@ export default function ScannerCameraPanel({
         <video
           ref={videoRef}
           className={styles.preview}
+          style={previewStyle || undefined}
           autoPlay
           muted
           playsInline
