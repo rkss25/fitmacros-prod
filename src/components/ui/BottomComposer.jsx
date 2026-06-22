@@ -254,7 +254,10 @@ export default function BottomComposer({
 
     if (shouldClose) {
       onClose?.();
+      return;
     }
+
+    setSheetHeight(dragState.startHeight);
   }
 
   function handleDragCancel(event) {
@@ -263,8 +266,10 @@ export default function BottomComposer({
       return;
     }
 
+    const startingHeight = dragState.startHeight;
     dragStateRef.current = null;
     setDragging(false);
+    setSheetHeight(startingHeight);
   }
 
   useLayoutEffect(() => {

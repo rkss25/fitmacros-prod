@@ -28,7 +28,6 @@ import {
 } from '../../domain/dailyLogs';
 import { featureKeys } from '../../domain/features';
 import BarcodeScannerComposer from '../assisted-entry/BarcodeScannerComposer';
-import NativeScannerCaptureInputs from '../assisted-entry/NativeScannerCaptureInputs';
 import MealScannerComposer from '../assisted-entry/MealScannerComposer';
 import {
   buildMealFormFromScannerResult,
@@ -36,7 +35,6 @@ import {
 } from '../assisted-entry/scannerResultMapping';
 import { sharedFoodAddMenuItemConfig } from '../assisted-entry/sharedFoodAddMenuItems';
 import {
-  getScannerProcessingMessage,
   processScannerCapture,
 } from '../assisted-entry/scannerCaptureProcessors';
 import { getTemplatePremiumLockPromptCopy, isTemplatePremiumLocked } from '../../domain/templates';
@@ -158,7 +156,6 @@ export default function QuickLogScreen() {
       'false'
     );
   });
-  const foodPhotoCaptureInputRef = useRef(null);
   const quickAddInitialFormVersionRef = useRef(0);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [quickAddInitialForm, setQuickAddInitialForm] = useState(null);
@@ -340,14 +337,6 @@ export default function QuickLogScreen() {
     setQuickAddOpen(false);
   }
 
-  function triggerMealScanCapture() {
-    const input = foodPhotoCaptureInputRef.current;
-
-    if (input) {
-      input.value = '';
-      input.click?.();
-    }
-  }
 
   function openScanner(nextMode) {
     if (nextMode === 'barcode') {
@@ -384,43 +373,6 @@ export default function QuickLogScreen() {
     });
   }
 
-  async function handleNativeScannerCapture(nextMode, file) {
-    if (!file) {
-      return;
-    }
-
-    setScannerProcessingMode(nextMode);
-    showFeedbackToast({
-      variant: 'info',
-      message: getScannerProcessingMessage(nextMode),
-      persistent: true,
-    });
-
-    try {
-      const response = await processScannerCapture(nextMode, file);
-
-      if (!response.ok || !response.result) {
-        showFeedbackToast({
-          variant: 'error',
-          message: response.error || 'Scanner could not read this item. Try again or use Manual.',
-        });
-        return;
-      }
-
-      const scannerForm = buildMealFormFromScannerResult(response.result, 'quick_log');
-      clearFeedback();
-      openQuickAdd(scannerForm, {
-        title: getMealComposerTitleFromScannerResult(response.result),
-      });
-    } catch {
-      showFeedbackToast({
-        variant: 'error',
-        message: 'Scanner could not process this item. Try again or use Manual.',
-      });
-    } finally {
-      setScannerProcessingMode('');
-    }
-  }
 
   async function handleTemplateFavoriteToggle(template) {
     if (!template?.id || !user?.uid) {
@@ -933,19 +885,12 @@ export default function QuickLogScreen() {
 
       {premiumPromptModal}
 
-      <NativeScannerCaptureInputs
-        foodPhotoInputRef={foodPhotoCaptureInputRef}
-        onCapture={handleNativeScannerCapture}
-      />
-
-
 
       <MealScannerComposer
         open={mealScannerOpen}
         onClose={() => setMealScannerOpen(false)}
         onCapture={handleMealScannerCapture}
         onResult={handleMealScannerResult}
-        onNativeFallback={triggerMealScanCapture}
       />
 
       <BarcodeScannerComposer

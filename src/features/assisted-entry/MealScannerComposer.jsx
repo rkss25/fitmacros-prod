@@ -34,7 +34,6 @@ export default function MealScannerComposer({
   onClose,
   onCapture,
   onResult,
-  onNativeFallback,
 }) {
   const videoRef = useRef(null);
   const cameraSessionRef = useRef(null);
@@ -177,7 +176,8 @@ export default function MealScannerComposer({
       setCapturedFile(file);
       setStatusText(STATUS.captured);
     } catch {
-      setError('Couldn’t capture photo. Try again.');
+      setStatusText(STATUS.unavailable);
+      setError('Camera captured a blank image. Refresh camera and try again.');
     } finally {
       setBusy(false);
     }
@@ -224,14 +224,12 @@ export default function MealScannerComposer({
     }
   }
 
-  function handleFallback() {
+  function handleCameraRefresh() {
     if (confirmState === 'loading') {
       return;
     }
 
-    stopCamera();
-    onClose?.();
-    window.setTimeout(() => onNativeFallback?.(), 0);
+    startCamera();
   }
 
   function handleClose() {
@@ -290,7 +288,7 @@ export default function MealScannerComposer({
   const previewStyle = visualZoom > 1
     ? { transform: `scale(${visualZoom})`, transformOrigin: 'center center' }
     : null;
-  const showNativeFallback = Boolean(error && !hasCapturedPhoto && statusText === STATUS.unavailable);
+  const showCameraRecovery = Boolean(error && !hasCapturedPhoto && statusText === STATUS.unavailable);
   const RetakeIcon = appIcons.projection.reset;
 
   return (
@@ -333,7 +331,7 @@ export default function MealScannerComposer({
             status={statusText}
             error={error}
             busy={busy || confirmState === 'loading'}
-            unavailable={showNativeFallback}
+            unavailable={showCameraRecovery}
             size="large"
             videoLabel="Meal Scanner camera preview"
             interactiveContent
@@ -376,10 +374,10 @@ export default function MealScannerComposer({
           </ScannerCameraPanel>
         </div>
 
-        {showNativeFallback ? (
+        {showCameraRecovery ? (
           <div className={styles.fallbackRow}>
-            <button type="button" className={styles.fallbackButton} onClick={handleFallback}>
-              Use native camera
+            <button type="button" className={styles.fallbackButton} onClick={handleCameraRefresh}>
+              Refresh camera
             </button>
           </div>
         ) : null}

@@ -6,7 +6,6 @@ import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import MealComposerForm from '../../components/ui/MealComposerForm';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
 import BarcodeScannerComposer from '../assisted-entry/BarcodeScannerComposer';
-import NativeScannerCaptureInputs from '../assisted-entry/NativeScannerCaptureInputs';
 import MealScannerComposer from '../assisted-entry/MealScannerComposer';
 import {
   buildMealFormFromScannerResult,
@@ -14,7 +13,6 @@ import {
 } from '../assisted-entry/scannerResultMapping';
 import { sharedFoodAddMenuItemConfig } from '../assisted-entry/sharedFoodAddMenuItems';
 import {
-  getScannerProcessingMessage,
   processScannerCapture,
 } from '../assisted-entry/scannerCaptureProcessors';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
@@ -110,7 +108,6 @@ export default function FoodLibraryScreen() {
   const showFeedbackToast = useShowFeedbackToastAction();
   const clearFeedback = useClearFeedbackAction();
 
-  const foodPhotoCaptureInputRef = useRef(null);
   const [builderOpen, setBuilderOpen] = useState(false);
   const [builderTitleOverride, setBuilderTitleOverride] = useState('');
   const [builderSubmitState, setBuilderSubmitState] = useState('idle');
@@ -342,14 +339,6 @@ export default function FoodLibraryScreen() {
     setBuilderOpen(true);
   }
 
-  function triggerMealScanCapture() {
-    const input = foodPhotoCaptureInputRef.current;
-
-    if (input) {
-      input.value = '';
-      input.click?.();
-    }
-  }
 
   function openScanner(nextMode) {
     if (atTemplateLimit) {
@@ -393,43 +382,6 @@ export default function FoodLibraryScreen() {
     });
   }
 
-  async function handleNativeScannerCapture(nextMode, file) {
-    if (!file) {
-      return;
-    }
-
-    setScannerProcessingMode(nextMode);
-    showFeedbackToast({
-      variant: 'info',
-      message: getScannerProcessingMessage(nextMode),
-      persistent: true,
-    });
-
-    try {
-      const response = await processScannerCapture(nextMode, file);
-
-      if (!response.ok || !response.result) {
-        showFeedbackToast({
-          variant: 'error',
-          message: response.error || 'Scanner could not read this item. Try again or use Manual.',
-        });
-        return;
-      }
-
-      const scannerForm = buildMealFormFromScannerResult(response.result, 'template');
-      clearFeedback();
-      openBuilderForCreate(scannerForm, {
-        title: getMealComposerTitleFromScannerResult(response.result),
-      });
-    } catch {
-      showFeedbackToast({
-        variant: 'error',
-        message: 'Scanner could not process this item. Try again or use Manual.',
-      });
-    } finally {
-      setScannerProcessingMode('');
-    }
-  }
 
   function openBuilderForEdit(template) {
     if (!template) {
@@ -864,19 +816,12 @@ export default function FoodLibraryScreen() {
 
       {premiumPromptModal}
 
-      <NativeScannerCaptureInputs
-        foodPhotoInputRef={foodPhotoCaptureInputRef}
-        onCapture={handleNativeScannerCapture}
-      />
-
-
 
       <MealScannerComposer
         open={mealScannerOpen}
         onClose={() => setMealScannerOpen(false)}
         onCapture={handleMealScannerCapture}
         onResult={handleMealScannerResult}
-        onNativeFallback={triggerMealScanCapture}
       />
 
       <BarcodeScannerComposer

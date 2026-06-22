@@ -82,6 +82,15 @@
   transition: none;
 }
 
+.sheetContentHeight.sheetDragging {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: clamp(
+    var(--bottom-composer-sheet-min-height),
+    var(--bottom-composer-sheet-height),
+    min(var(--bottom-composer-sheet-max-height), calc(100% - var(--bottom-composer-sheet-bottom-offset, 10px) - var(--bottom-composer-sheet-safe-bottom, 0px) - 10px))
+  );
+}
+
 
 .sheetFoodEntry,
 .sheetCard {
