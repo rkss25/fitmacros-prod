@@ -4956,7 +4956,14 @@ async function callGeminiFoodPhotoEstimate({ imageBase64, contentType }) {
     throw error;
   }
 
-  return normalizeFoodPhotoEstimate(parsed);
+  const estimate = normalizeFoodPhotoEstimate(parsed);
+  if (!estimate) {
+    const error = new Error('food_scan_empty_estimate');
+    error.code = 'empty_estimate';
+    throw error;
+  }
+
+  return estimate;
 }
 
 function readMagicLinkEmailConfig() {

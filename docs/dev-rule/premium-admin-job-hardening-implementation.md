@@ -224,6 +224,17 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 - The cleanup does not use AI, does not rewrite the user's wording, and does not render markdown. Food details screens can safely show the saved description exactly as stored.
 - Adjustment entries continue to keep descriptions empty.
 
+
+## 2026-06-22 — Meal Scanner Gemini contract hardening
+
+- Added an explicit Gemini structured response schema for food-photo nutrition estimates so the provider contract is not prompt-only.
+- Kept the existing `estimateFoodPhoto` Firebase Function, shared scanner/composer flow, Premium gate, auth requirement, rate limiting, image compression, and no-photo-persistence behavior.
+- The expected Gemini response remains `foods[]`, `totals`, `confidence`, and `qualityNote`; confidence is normalized to `low`, `medium`, or `high` before returning to the frontend.
+- Empty or nutrition-free provider responses now fail safely instead of opening a misleading Meal Scanner composer draft.
+- `GEMINI_API_KEY` remains a Firebase Function secret and must never be exposed to frontend code.
+- Optional function configuration used by the scanner includes `GEMINI_FOOD_SCAN_MODEL`, `FOOD_SCAN_TIMEOUT_MS`, `FOOD_SCAN_RATE_LIMIT_WINDOW_MS`, `FOOD_SCAN_MAX_IMAGE_BYTES`, `FOOD_SCAN_MAX_IMAGE_BASE64_LENGTH`, and `SCANNER_RATE_LIMIT_COLLECTION`.
+- A Firebase Functions deploy is required for this hardening pass because `functions/index.js` and `functions/foodScannerHelpers.js` changed. Firestore rules, Storage rules, and indexes are unchanged.
+
 ## Follow-up: Assisted barcode and food photo scanners
 
 - Added a production-oriented assisted food-entry path without replacing the existing manual flow.

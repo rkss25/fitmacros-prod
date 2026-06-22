@@ -3,6 +3,44 @@ const DEFAULT_MAX_IMAGE_BYTES = 260 * 1024;
 const DEFAULT_MAX_IMAGE_BASE64_LENGTH = 380000;
 const BARCODE_MAPPING_VERSION = 4;
 const OFF_SOURCE_LABEL = 'Open Food Facts';
+const FOOD_PHOTO_CONFIDENCE_VALUES = new Set(['low', 'medium', 'high']);
+const FOOD_PHOTO_ESTIMATE_RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    foods: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          name: { type: 'STRING' },
+          estimatedWeightGrams: { type: 'NUMBER' },
+          calories: { type: 'NUMBER' },
+          protein: { type: 'NUMBER' },
+          carbs: { type: 'NUMBER' },
+          fat: { type: 'NUMBER' },
+        },
+        required: ['name', 'estimatedWeightGrams', 'calories', 'protein', 'carbs', 'fat'],
+      },
+    },
+    totals: {
+      type: 'OBJECT',
+      properties: {
+        calories: { type: 'NUMBER' },
+        protein: { type: 'NUMBER' },
+        carbs: { type: 'NUMBER' },
+        fat: { type: 'NUMBER' },
+      },
+      required: ['calories', 'protein', 'carbs', 'fat'],
+    },
+    confidence: {
+      type: 'STRING',
+      enum: ['low', 'medium', 'high'],
+    },
+    qualityNote: { type: 'STRING' },
+  },
+  required: ['foods', 'totals', 'confidence', 'qualityNote'],
+  propertyOrdering: ['foods', 'totals', 'confidence', 'qualityNote'],
+};
 
 function clampNumber(value, min = 0, max = Number.MAX_SAFE_INTEGER) {
   const numeric = Number(value);
@@ -149,6 +187,29 @@ function hasPositiveMacros(values = {}) {
 
 function hasImpossibleZeroCalories(values = {}) {
   return roundCalories(values.calories ?? values.kcal ?? 0) <= 0 && hasPositiveMacros(values);
+}
+
+function normalizeFoodPhotoConfidence(value = '') {
+  const confidence = String(value || '').trim().toLowerCase();
+  return FOOD_PHOTO_CONFIDENCE_VALUES.has(confidence) ? confidence : 'low';
+}
+
+function hasUsableFoodPhotoNutrition(values = {}) {
+  return roundCalories(values.calories ?? values.kcal ?? 0) > 0 || hasPositiveMacros(values);
+}
+
+function isFoodPhotoEstimateUsable(data = {}) {
+  const foods = Array.isArray(data.foods) ? data.foods : [];
+  const totals = data.totals || {
+    calories: data.kcal,
+    protein: data.proteinG,
+    carbs: data.carbsG,
+    fat: data.fatG,
+  };
+
+  if (!foods.length && !hasUsableFoodPhotoNutrition(totals)) return false;
+  if (foods.length && foods.every((food) => !hasUsableFoodPhotoNutrition(food))) return hasUsableFoodPhotoNutrition(totals);
+  return hasUsableFoodPhotoNutrition(totals) || foods.some((food) => hasUsableFoodPhotoNutrition(food));
 }
 
 function isBarcodeNutritionResultUsable(data = {}) {
@@ -455,6 +516,7 @@ function buildGeminiFoodPhotoRequest({ imageBase64, contentType }) {
       topP: 0.8,
       maxOutputTokens: 512,
       responseMimeType: 'application/json',
+      responseSchema: FOOD_PHOTO_ESTIMATE_RESPONSE_SCHEMA,
     },
   };
 }
@@ -507,8 +569,24 @@ function normalizeFoodPhotoEstimate(input = {}) {
     carbs: input.carbsG || input.carbs || input.carbohydratesG || input.carbohydrates_g,
     fat: input.fatG || input.fat || input.fat_g,
   }, normalizedFoods);
+
+  const foodPhotoShape = {
+    foods: normalizedFoods,
+    totals,
+    kcal: totals.calories,
+    proteinG: totals.protein,
+    carbsG: totals.carbs,
+    fatG: totals.fat,
+  };
+
+  if (!isFoodPhotoEstimateUsable(foodPhotoShape)) {
+    return null;
+  }
+
   const firstFoodName = normalizedFoods[0]?.name || '';
   const name = flatFoodName || (normalizedFoods.length > 1 ? 'Scanned meal' : firstFoodName);
+  const confidence = normalizeFoodPhotoConfidence(input.confidence);
+  const qualityNote = String(input.qualityNote || input.note || '').trim().slice(0, 240);
   return {
     type: 'food_photo',
     estimatedFoodName: name || 'Scanned meal',
@@ -520,8 +598,9 @@ function normalizeFoodPhotoEstimate(input = {}) {
     proteinG: totals.protein,
     carbsG: totals.carbs,
     fatG: totals.fat,
-    confidence: String(input.confidence || '').trim().toLowerCase().slice(0, 80),
-    qualityNote: String(input.qualityNote || input.note || '').trim().slice(0, 240),
+    confidence,
+    qualityNote,
+    reviewNeeded: confidence !== 'high' || Boolean(qualityNote),
     estimateDisclaimer: 'Image-based nutrition estimates may be inaccurate. Review and edit before logging.',
     dataSource: 'Gemini food photo estimate',
     source: 'gemini_food_photo',
@@ -530,6 +609,7 @@ function normalizeFoodPhotoEstimate(input = {}) {
 
 module.exports = {
   BARCODE_MAPPING_VERSION,
+  FOOD_PHOTO_ESTIMATE_RESPONSE_SCHEMA,
   DEFAULT_BARCODE_CACHE_TTL_DAYS,
   DEFAULT_MAX_IMAGE_BASE64_LENGTH,
   DEFAULT_MAX_IMAGE_BYTES,
@@ -538,6 +618,7 @@ module.exports = {
   extractGeminiText,
   getBarcodeCacheExpiresAt,
   isBarcodeNutritionResultUsable,
+  isFoodPhotoEstimateUsable,
   normalizeBarcode,
   normalizeFoodBreakdown,
   normalizeFoodPhotoEstimate,

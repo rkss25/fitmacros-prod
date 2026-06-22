@@ -2,7 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   BARCODE_MAPPING_VERSION,
+  FOOD_PHOTO_ESTIMATE_RESPONSE_SCHEMA,
   isBarcodeNutritionResultUsable,
+  isFoodPhotoEstimateUsable,
   normalizeBarcode,
   normalizeFoodBreakdown,
   normalizeOpenFoodFactsProduct,
@@ -11,6 +13,7 @@ const {
   sanitizeCachedBarcodeProduct,
   validateFoodPhotoRequest,
   normalizeFoodPhotoEstimate,
+  buildGeminiFoodPhotoRequest,
 } = require('./foodScannerHelpers');
 
 test('normalizeBarcode strips non-digits and rejects short values', () => {
@@ -346,3 +349,73 @@ test('normalizeFoodPhotoEstimate keeps fallback support for flat provider respon
     fat: 12.4,
   });
 });
+
+test('buildGeminiFoodPhotoRequest includes structured response schema and inline image payload', () => {
+  const request = buildGeminiFoodPhotoRequest({
+    imageBase64: 'abc123',
+    contentType: 'image/webp',
+  });
+
+  assert.equal(request.generationConfig.responseMimeType, 'application/json');
+  assert.equal(request.generationConfig.responseSchema, FOOD_PHOTO_ESTIMATE_RESPONSE_SCHEMA);
+  assert.equal(request.generationConfig.responseSchema.properties.foods.type, 'ARRAY');
+  assert.deepEqual(request.generationConfig.responseSchema.properties.confidence.enum, ['low', 'medium', 'high']);
+  assert.deepEqual(request.generationConfig.responseSchema.required, ['foods', 'totals', 'confidence', 'qualityNote']);
+  assert.equal(request.contents[0].parts[1].inline_data.mime_type, 'image/webp');
+  assert.equal(request.contents[0].parts[1].inline_data.data, 'abc123');
+});
+
+test('normalizeFoodPhotoEstimate returns null for empty unusable estimates', () => {
+  const result = normalizeFoodPhotoEstimate({
+    foods: [],
+    totals: {
+      calories: 0,
+      protein: 0,
+      carbs: 0,
+      fat: 0,
+    },
+    confidence: 'low',
+    qualityNote: 'No clear food was visible.',
+  });
+
+  assert.equal(result, null);
+});
+
+test('normalizeFoodPhotoEstimate normalizes invalid confidence and marks review needed', () => {
+  const result = normalizeFoodPhotoEstimate({
+    foods: [
+      {
+        name: 'Rice bowl',
+        estimatedWeightGrams: 350,
+        calories: 620,
+        protein: 28,
+        carbs: 82,
+        fat: 18,
+      },
+    ],
+    totals: {
+      calories: 620,
+      protein: 28,
+      carbs: 82,
+      fat: 18,
+    },
+    confidence: 'probably',
+    qualityNote: 'Portion size is estimated.',
+  });
+
+  assert.equal(result.confidence, 'low');
+  assert.equal(result.reviewNeeded, true);
+  assert.equal(result.kcal, 620);
+});
+
+test('isFoodPhotoEstimateUsable accepts totals fallback and rejects nutrition-free shapes', () => {
+  assert.equal(isFoodPhotoEstimateUsable({
+    foods: [],
+    totals: { calories: 450, protein: 25, carbs: 42, fat: 12 },
+  }), true);
+  assert.equal(isFoodPhotoEstimateUsable({
+    foods: [{ name: 'Unknown', calories: 0, protein: 0, carbs: 0, fat: 0 }],
+    totals: { calories: 0, protein: 0, carbs: 0, fat: 0 },
+  }), false);
+});
+

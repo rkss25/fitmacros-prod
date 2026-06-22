@@ -1,3 +1,12 @@
+## MEAL-SCANNER-GEMINI-CONTRACT-HARDENING-01 — Add structured Gemini estimate contract
+
+- Added an explicit structured response schema to the Meal Scanner Gemini request so food-photo nutrition estimates are no longer prompt-only JSON.
+- Hardened food-photo estimate normalization so empty or nutrition-free provider responses fail safely instead of opening a misleading Meal Scanner draft.
+- Normalized Meal Scanner confidence values to `low`, `medium`, or `high` and marked non-high or noted estimates as review-needed while preserving user review/edit before logging.
+- Added backend tests for the Gemini request schema, inline image payload, empty estimate rejection, confidence normalization, and food-photo usability checks.
+- Updated scanner hardening documentation with the Gemini secret/env inventory and deployment impact.
+- Preserved the existing shared scanner/composer flow, scanner kcal authority, Quick Log and Meals UI, barcode scanner/cache behavior, Firestore rules, Storage rules, indexes, billing, and manual food logging behavior.
+
 ## QUICK-LOG-FILTER-COPY-FINALIZATION-01 — Finalize neutral category row and concise section copy
 
 - Added the missing shared no-icon ActionMenu row layout so selected category rows keep their x indicator aligned at the far right without creating a separate clear button.
