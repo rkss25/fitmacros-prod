@@ -1,9 +1,11 @@
-## QUICK-LOG-SCANNER-KCAL-OPEN-RACE-01 — Preserve scanned kcal when Quick Add opens from scanner
+## SHARED-MEAL-COMPOSER-DRAFT-CONTRACT-01 — Share composer draft lifecycle between Quick Log and Meals
 
-- Fixed the Quick Log scanner-to-Quick-Add open race where the auto-calorie effect could run during the same open cycle as scanner initialization and overwrite scanned `kcal: '90'` with the previous empty-form recommendation of `0`.
-- The auto-calorie effect now skips scanner-seeded initial forms so scanned calories remain the source of truth for the editable Calories field.
-- Added a Quick Add component regression test proving a scanner initial form with `kcal: '90'` renders Calories as `90` while still showing the separate macro-derived recommendation.
-- Preserved scanner result mapping, backend scanner parsing, Firestore rules, Storage rules, Barcode Scanner UI, camera access, billing, and manual Quick Add behavior.
+- Added a shared meal composer draft contract for category options, draft defaults, macro calorie calculation, authoritative scanned kcal detection, and auto-calorie eligibility.
+- Updated Quick Log Quick Add to use the shared draft contract so scanner-seeded forms preserve scanned calories while manual Quick Add can still auto-fill recommended calories.
+- Updated Meals/Templates builder to use the same shared draft contract while keeping its template-first intent and optional Log this now behavior.
+- Kept scanner kcal as the source of truth for scanner-opened composers; no macro-derived scanner calorie replacement was introduced.
+- Added shared draft tests and preserved the Quick Add regression test proving scanned `kcal: '90'` renders as `90` while the recommendation remains separate.
+- Cleaned a duplicate `purpose` key in the touched template image-upload path.
 
 ## SCANNER-KCAL-SINGLE-SOURCE-01 — Use scanned food calories as the single source for description and input
 

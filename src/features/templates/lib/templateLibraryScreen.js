@@ -1,25 +1,12 @@
-import { calculateCaloriesFromMacros } from '../../../domain/macros';
+import {
+  calculateMealComposerCalories,
+  createTemplateMealDraft,
+  mealComposerCategoryOptions,
+} from '../../../lib/forms/mealComposerDraft';
 
-export const initialTemplateForm = {
-  name: '',
-  category: 'breakfast',
-  foodIconId: '',
-  foodImage: null,
-  pendingFoodImage: null,
-  description: '',
-  defaultServings: '1',
-  proteinG: '',
-  carbsG: '',
-  fatG: '',
-  kcal: '0',
-};
+export const initialTemplateForm = createTemplateMealDraft();
 
-export const templateCategoryOptions = [
-  { value: 'breakfast', label: 'Breakfast' },
-  { value: 'lunch', label: 'Lunch' },
-  { value: 'dinner', label: 'Dinner' },
-  { value: 'snack', label: 'Snack' },
-];
+export const templateCategoryOptions = mealComposerCategoryOptions;
 
 export const filterOptions = [
   { key: 'breakfast', label: 'Breakfast' },
@@ -95,7 +82,7 @@ export function buildTemplateOverview(allSortedTemplates) {
 }
 
 export function calculateTemplateFormCalories(form) {
-  return calculateCaloriesFromMacros({ proteinG: form.proteinG, carbsG: form.carbsG, fatG: form.fatG });
+  return calculateMealComposerCalories(form);
 }
 
 export function getTemplateSaveSuccessMessage({ isEditing, logNowChecked }) {

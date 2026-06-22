@@ -22,6 +22,12 @@ import {
   isTemplatePremiumLocked,
 } from '../../domain/templates';
 import { hasRequiredMealComposerDetails } from '../../lib/forms/mealComposerValidation';
+import {
+  createTemplateMealDraft,
+  hasAuthoritativeMealComposerCalories,
+  mealComposerDraftSources,
+  shouldAutofillMealComposerCalories,
+} from '../../lib/forms/mealComposerDraft';
 import { deleteFoodImage, uploadFoodImage } from '../../lib/firebase/foodImageRepo';
 import { featureKeys } from '../../domain/features';
 import { useAuthUser } from '../../stores/authStore.selectors';
@@ -111,6 +117,7 @@ export default function FoodLibraryScreen() {
   const [recurringTemplateId, setRecurringTemplateId] = useState('');
   const [form, setForm] = useState(initialTemplateForm);
   const [caloriesManuallyEdited, setCaloriesManuallyEdited] = useState(false);
+  const [builderDraftSource, setBuilderDraftSource] = useState(mealComposerDraftSources.manual);
   const [logNowChecked, setLogNowChecked] = useState(false);
   const [recurringForm, setRecurringForm] = useState(() =>
     createInitialRecurringForm()
@@ -193,7 +200,11 @@ export default function FoodLibraryScreen() {
   );
 
   useEffect(() => {
-    if (!builderOpen || caloriesManuallyEdited) {
+    if (!shouldAutofillMealComposerCalories({
+      open: builderOpen,
+      caloriesManuallyEdited,
+      draftSource: builderDraftSource,
+    })) {
       return;
     }
 
@@ -209,7 +220,7 @@ export default function FoodLibraryScreen() {
         kcal: nextCalories,
       };
     });
-  }, [builderOpen, caloriesManuallyEdited, computedBuilderCalories]);
+  }, [builderDraftSource, builderOpen, caloriesManuallyEdited, computedBuilderCalories]);
 
 
   const overview = useMemo(
@@ -287,6 +298,7 @@ export default function FoodLibraryScreen() {
     revokeTemplatePreviewUrl();
     setForm(initialTemplateForm);
     setCaloriesManuallyEdited(false);
+    setBuilderDraftSource(mealComposerDraftSources.manual);
     setEditingTemplateId('');
     setLogNowChecked(false);
   }
@@ -312,11 +324,9 @@ export default function FoodLibraryScreen() {
     clearFeedback();
     clearTemplateError();
     if (initialForm) {
-      setForm({
-        ...initialTemplateForm,
-        ...initialForm,
-      });
-      setCaloriesManuallyEdited(Boolean(initialForm.kcal));
+      setForm(createTemplateMealDraft(initialForm));
+      setBuilderDraftSource(mealComposerDraftSources.scanner);
+      setCaloriesManuallyEdited(hasAuthoritativeMealComposerCalories(initialForm));
     }
     setBuilderOpen(true);
   }
@@ -398,6 +408,7 @@ export default function FoodLibraryScreen() {
     }
 
     setForm(buildTemplateFormFromTemplate(template));
+    setBuilderDraftSource(mealComposerDraftSources.template);
     setCaloriesManuallyEdited(true);
     setEditingTemplateId(template.id);
     closeRecurringSettings();

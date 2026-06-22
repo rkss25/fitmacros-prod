@@ -9,33 +9,21 @@ import { featureKeys } from '../../../domain/features';
 import { feedbackToastMaster } from '../../../stores/uiStore.helpers';
 import { getTodayKey } from '../../../lib/utils/date';
 import { hasRequiredMealComposerDetails } from '../../../lib/forms/mealComposerValidation';
+import {
+  calculateMealComposerCalories,
+  createQuickLogMealDraft,
+  hasAuthoritativeMealComposerCalories,
+  mealComposerDraftSources,
+  mealComposerCategoryOptions,
+  shouldAutofillMealComposerCalories,
+} from '../../../lib/forms/mealComposerDraft';
 import { deleteFoodImage, uploadFoodImage } from '../../../lib/firebase/foodImageRepo';
 import {
   getTemplateLibraryLimitPromptCopy,
   getTemplateLibraryUsageHelperText,
 } from '../../../domain/templateUsageLimits';
 
-const quickAddCategoryOptions = [
-  { value: 'breakfast', label: 'Breakfast' },
-  { value: 'lunch', label: 'Lunch' },
-  { value: 'dinner', label: 'Dinner' },
-  { value: 'snack', label: 'Snack' },
-];
-
-const initialQuickAddForm = {
-  category: 'breakfast',
-  name: '',
-  foodIconId: '',
-  foodImage: null,
-  pendingFoodImage: null,
-  description: '',
-  servings: '1',
-  proteinG: '',
-  carbsG: '',
-  fatG: '',
-  kcal: '',
-  saveAsTemplate: false,
-};
+const initialQuickAddForm = createQuickLogMealDraft();
 
 function revokePreviewUrl(foodImage = null) {
   const previewUrl = foodImage?.previewUrl;
@@ -63,7 +51,7 @@ export default function QuickAddComposer({
   const [submitState, setSubmitState] = useState('idle');
   const [form, setForm] = useState(initialQuickAddForm);
   const [caloriesManuallyEdited, setCaloriesManuallyEdited] = useState(false);
-
+  const [draftSource, setDraftSource] = useState(mealComposerDraftSources.manual);
 
   useEffect(() => {
     if (!open || !initialForm || !initialFormKey) {
@@ -71,25 +59,29 @@ export default function QuickAddComposer({
     }
 
     setSubmitState('idle');
-    setCaloriesManuallyEdited(Boolean(initialForm.kcal));
-    setForm({
-      ...initialQuickAddForm,
-      ...initialForm,
-    });
+    setDraftSource(mealComposerDraftSources.scanner);
+    setCaloriesManuallyEdited(hasAuthoritativeMealComposerCalories(initialForm));
+    setForm(createQuickLogMealDraft(initialForm));
   }, [initialForm, initialFormKey, open]);
 
-  const recommendedCalories = useMemo(() => {
-    const protein = Number(form.proteinG || 0);
-    const carbs = Number(form.carbsG || 0);
-    const fat = Number(form.fatG || 0);
+  const recommendedCalories = useMemo(
+    () => calculateMealComposerCalories({
+      proteinG: form.proteinG,
+      carbsG: form.carbsG,
+      fatG: form.fatG,
+    }),
+    [form.carbsG, form.fatG, form.proteinG]
+  );
 
-    return protein * 4 + carbs * 4 + fat * 9;
-  }, [form.carbsG, form.fatG, form.proteinG]);
-
-  const hasSeededInitialForm = Boolean(initialForm && initialFormKey);
+  const hasExternalInitialForm = Boolean(initialForm && initialFormKey);
 
   useEffect(() => {
-    if (!open || caloriesManuallyEdited || hasSeededInitialForm) {
+    if (!shouldAutofillMealComposerCalories({
+      open,
+      caloriesManuallyEdited,
+      draftSource,
+      hasExternalDraft: hasExternalInitialForm,
+    })) {
       return;
     }
 
@@ -105,12 +97,13 @@ export default function QuickAddComposer({
         kcal: nextCalories,
       };
     });
-  }, [caloriesManuallyEdited, hasSeededInitialForm, open, recommendedCalories]);
+  }, [caloriesManuallyEdited, draftSource, hasExternalInitialForm, open, recommendedCalories]);
 
 
   const resetFormState = useCallback(() => {
     revokePreviewUrl(form.foodImage);
     setCaloriesManuallyEdited(false);
+    setDraftSource(mealComposerDraftSources.manual);
     setSubmitState('idle');
     setForm(initialQuickAddForm);
   }, [form.foodImage]);
@@ -370,7 +363,7 @@ export default function QuickAddComposer({
       <MealComposerForm
         form={form}
         onFieldChange={updateField}
-        categoryOptions={quickAddCategoryOptions}
+        categoryOptions={mealComposerCategoryOptions}
         onCancel={handleClose}
         onSave={handleSave}
         disabled={isBusy}
