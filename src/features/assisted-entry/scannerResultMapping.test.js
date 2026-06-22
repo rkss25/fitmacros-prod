@@ -160,4 +160,34 @@ describe('scannerResultMapping', () => {
     expect(form.description).toContain('90 kcal • 8g protein • 10g carbs • 2.5g fat');
   });
 
+  it('uses the same scanned food kcal for description and editable template fields', () => {
+    const form = buildMealFormFromScannerResult({
+      type: 'barcode',
+      name: 'Caldereta',
+      barcode: '1234567890123',
+      dataSource: 'Open Food Facts',
+      foods: [
+        {
+          name: 'Caldereta',
+          servingSize: 'per 100g',
+          kcal: 90,
+          proteinG: 8,
+          carbsG: 10,
+          fatG: 2.5,
+        },
+      ],
+      totals: {
+        calories: 0,
+        protein: 8,
+        carbs: 10,
+        fat: 2.5,
+      },
+    }, 'template');
+
+    expect(form.kcal).toBe('90');
+    expect(form.defaultServings).toBe('1');
+    expect(form.description).toContain('90 kcal • 8g protein • 10g carbs • 2.5g fat');
+  });
+
+
 });

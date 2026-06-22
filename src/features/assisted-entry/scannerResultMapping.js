@@ -30,17 +30,57 @@ function normalizeText(value) {
   return String(value || '').trim();
 }
 
+function readFoodCalories(food = {}) {
+  return toPositiveNumber(food.calories ?? food.kcal ?? food.energyKcal ?? food.energy_kcal);
+}
+
+function readFoodMacro(food = {}, keys = []) {
+  for (const key of keys) {
+    const value = toNonNegativeNumber(food[key]);
+    if (value !== '') return value;
+  }
+
+  return '';
+}
+
+function normalizeFoodItem(food = {}) {
+  const name = normalizeText(food?.name);
+  if (!name) return null;
+
+  return {
+    ...food,
+    name,
+    brand: normalizeText(food.brand),
+    servingSize: normalizeText(food.servingSize || food.servingDescription),
+    calories: readFoodCalories(food),
+    protein: readFoodMacro(food, ['protein', 'proteinG']),
+    carbs: readFoodMacro(food, ['carbs', 'carbsG']),
+    fat: readFoodMacro(food, ['fat', 'fatG']),
+  };
+}
+
 function normalizeFoodList(foods = []) {
-  return Array.isArray(foods) ? foods.filter((food) => normalizeText(food?.name)).slice(0, 12) : [];
+  return Array.isArray(foods)
+    ? foods.map(normalizeFoodItem).filter(Boolean).slice(0, 12)
+    : [];
 }
 
 function sumFoodTotals(foods = []) {
   return foods.reduce((totals, food) => ({
-    calories: totals.calories + Number(food.calories || food.kcal || 0),
-    protein: totals.protein + Number(food.protein || food.proteinG || 0),
-    carbs: totals.carbs + Number(food.carbs || food.carbsG || 0),
-    fat: totals.fat + Number(food.fat || food.fatG || 0),
+    calories: totals.calories + Number(food.calories || 0),
+    protein: totals.protein + Number(food.protein || 0),
+    carbs: totals.carbs + Number(food.carbs || 0),
+    fat: totals.fat + Number(food.fat || 0),
   }), { calories: 0, protein: 0, carbs: 0, fat: 0 });
+}
+
+function readTotalValue(...values) {
+  for (const value of values) {
+    const number = toNonNegativeNumber(value);
+    if (number !== '') return number;
+  }
+
+  return undefined;
 }
 
 function hasPositiveMacros(totals = {}) {
@@ -58,10 +98,10 @@ function readTotals(result = {}) {
   const foods = normalizeFoodList(result.foods);
   const foodTotals = sumFoodTotals(foods);
   const resolved = {
-    calories: totals.calories ?? totals.kcal ?? result.kcal ?? result.calories ?? (foods.length ? foodTotals.calories : undefined),
-    protein: totals.protein ?? totals.proteinG ?? result.proteinG ?? result.protein ?? (foods.length ? foodTotals.protein : undefined),
-    carbs: totals.carbs ?? totals.carbsG ?? result.carbsG ?? result.carbs ?? (foods.length ? foodTotals.carbs : undefined),
-    fat: totals.fat ?? totals.fatG ?? result.fatG ?? result.fat ?? (foods.length ? foodTotals.fat : undefined),
+    calories: readTotalValue(totals.calories, totals.kcal, result.kcal, result.calories, foods.length ? foodTotals.calories : undefined),
+    protein: readTotalValue(totals.protein, totals.proteinG, result.proteinG, result.protein, foods.length ? foodTotals.protein : undefined),
+    carbs: readTotalValue(totals.carbs, totals.carbsG, result.carbsG, result.carbs, foods.length ? foodTotals.carbs : undefined),
+    fat: readTotalValue(totals.fat, totals.fatG, result.fatG, result.fat, foods.length ? foodTotals.fat : undefined),
   };
 
   if (foods.length && hasImpossibleZeroCalories(resolved) && Number(foodTotals.calories || 0) > 0) {

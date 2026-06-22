@@ -211,6 +211,7 @@ export default function FoodLibraryScreen() {
     });
   }, [builderOpen, caloriesManuallyEdited, computedBuilderCalories]);
 
+
   const overview = useMemo(
     () => buildTemplateOverview(allSortedTemplates),
     [allSortedTemplates]

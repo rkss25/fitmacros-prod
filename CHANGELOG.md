@@ -1,3 +1,16 @@
+## SCANNER-KCAL-SINGLE-SOURCE-01 — Use scanned food calories as the single source for description and input
+
+- Removed the active Quick Add/template composer workaround that substituted macro-derived calories for scanner results.
+- Strengthened scanner result normalization so scanned food calories (`calories`, `kcal`, `energyKcal`, or `energy_kcal`) are normalized once and reused by both the description breakdown and editable `kcal` field.
+- Added a regression case where `totals.calories` is `0` but the scanned food item has `kcal: 90`, proving both the description and editable field resolve to `90` from the scanned food payload.
+- Preserved backend scanner parsing, Firestore rules, Storage rules, Barcode Scanner UI, camera access, billing, and manual food entry behavior.
+
+## QUICK-ADD-ZERO-KCAL-RENDER-GUARD-01 — Force impossible zero kcal out of the rendered composer field
+
+- Added a Quick Add composer render-boundary guard so scanner-started forms cannot continue showing `0` in the Calories field when entered macros imply a positive recommended calorie value.
+- Added a component-level regression test that renders the Quick Add composer with `kcal: '0'`, `8g` protein, `10g` carbs, and `2.5g` fat and verifies the visible Calories field becomes `94.5`.
+- Kept backend barcode parsing, Firestore rules, scanner camera UI, and manual entry flows unchanged in this pass.
+
 ## QUICK-ADD-CALORIE-LOCK-01 — Stop impossible zero kcal from locking auto-calories
 
 - Fixed Quick Add initialization so `kcal: '0'` with nonzero macros is not treated as a manually edited calorie value.
