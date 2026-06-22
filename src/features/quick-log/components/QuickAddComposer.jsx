@@ -86,8 +86,10 @@ export default function QuickAddComposer({
     return protein * 4 + carbs * 4 + fat * 9;
   }, [form.carbsG, form.fatG, form.proteinG]);
 
+  const hasSeededInitialForm = Boolean(initialForm && initialFormKey);
+
   useEffect(() => {
-    if (!open || caloriesManuallyEdited) {
+    if (!open || caloriesManuallyEdited || hasSeededInitialForm) {
       return;
     }
 
@@ -103,7 +105,7 @@ export default function QuickAddComposer({
         kcal: nextCalories,
       };
     });
-  }, [caloriesManuallyEdited, open, recommendedCalories]);
+  }, [caloriesManuallyEdited, hasSeededInitialForm, open, recommendedCalories]);
 
 
   const resetFormState = useCallback(() => {

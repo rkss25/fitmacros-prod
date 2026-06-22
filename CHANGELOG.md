@@ -1,3 +1,10 @@
+## QUICK-LOG-SCANNER-KCAL-OPEN-RACE-01 — Preserve scanned kcal when Quick Add opens from scanner
+
+- Fixed the Quick Log scanner-to-Quick-Add open race where the auto-calorie effect could run during the same open cycle as scanner initialization and overwrite scanned `kcal: '90'` with the previous empty-form recommendation of `0`.
+- The auto-calorie effect now skips scanner-seeded initial forms so scanned calories remain the source of truth for the editable Calories field.
+- Added a Quick Add component regression test proving a scanner initial form with `kcal: '90'` renders Calories as `90` while still showing the separate macro-derived recommendation.
+- Preserved scanner result mapping, backend scanner parsing, Firestore rules, Storage rules, Barcode Scanner UI, camera access, billing, and manual Quick Add behavior.
+
 ## SCANNER-KCAL-SINGLE-SOURCE-01 — Use scanned food calories as the single source for description and input
 
 - Removed the active Quick Add/template composer workaround that substituted macro-derived calories for scanner results.
