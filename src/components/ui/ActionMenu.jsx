@@ -278,7 +278,6 @@ export default function ActionMenu({
                       !hasTrailingAction && index > 0 ? styles.itemDivided : '',
                       item.hideIcon ? styles.itemNoIcon : '',
                       hasTrailingAction ? styles.itemPlain : '',
-                      item.active ? styles.itemSelected : '',
                       item.tone === 'danger' ? styles.itemDanger : '',
                       disabled || item.disabled ? styles.itemDisabled : '',
                     ].filter(Boolean).join(' ')}

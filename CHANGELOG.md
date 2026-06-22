@@ -1,3 +1,9 @@
+## QUICK-LOG-FILTER-CLEAR-ROW-HIGHLIGHT-01 — Keep selected category filter rows visually neutral
+
+- Removed the special active highlight from selected Quick Log section category rows.
+- Kept the selected row's clear x action while allowing normal menu hover/focus highlighting to cover both the label and the x area.
+- Preserved Quick Log source filters, section category behavior, ad placement, SearchField clear button reuse, Meal Composer placeholder cleanup, backend Functions, Firestore rules, Storage rules, indexes, and scanner/composer logic.
+
 ## QUICK-LOG-SECTION-FILTER-CLEANUP-01 — Clean Quick Log section filters and sticky ad placement
 
 - Removed the active category pill from Quick Log section headers so the count row stays compact.

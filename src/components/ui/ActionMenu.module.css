@@ -121,6 +121,7 @@
 
 .itemShell {
   width: 100%;
+  border-radius: var(--radius-md);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -137,12 +138,18 @@
   min-width: 0;
 }
 
-.itemSelected {
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-}
-
 .itemTrailingAction {
   --icon-button-size: 28px;
   justify-self: end;
+}
+
+
+.itemShell:focus-within,
+.itemShell:hover {
+  background: var(--button-background);
+}
+
+.itemShell:focus-within .item,
+.itemShell:hover .item {
+  background: transparent;
 }
