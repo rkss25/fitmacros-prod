@@ -3,6 +3,7 @@
 - Added `blob:` to the Vercel image CSP because Meal Scanner captured previews are rendered from local object URLs; this addresses the broken/black preview with fallback alt text visible over the camera panel.
 - Added blank/unusable-frame detection to the in-house Meal Scanner capture utility so black or undecodable native/canvas captures are rejected before previewing or sending to Gemini.
 - Removed the Meal Scanner native-camera fallback path from Quick Log and Meals so recovery stays in the fitmacros scanner surface through `Refresh camera`.
+- Retried in-app Meal Scanner camera startup up to three times before showing the in-app `Refresh camera` recovery state.
 - Restored visible drag movement for all shared bottom composers using translate-based motion, with snap-back behavior when the drag does not meet the close threshold.
 - Suppressed the next synthetic click after a composer drag so mobile drag release does not focus/tap controls behind the overlay.
 - Preserved backend Gemini logic, Firebase Functions, Firestore rules, Storage rules, indexes, barcode decoding/cache behavior, scanner kcal authority, Quick Log filters, and Meals templates.

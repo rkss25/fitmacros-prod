@@ -2,6 +2,8 @@ const MOBILE_CAMERA_WIDTH = 1280;
 const MOBILE_CAMERA_HEIGHT = 720;
 const DESKTOP_CAMERA_WIDTH = 1280;
 const DESKTOP_CAMERA_HEIGHT = 720;
+const STREAM_START_RETRY_COUNT = 3;
+const STREAM_START_RETRY_DELAY_MS = 180;
 
 export async function startScannerCameraDecode({ reader, videoElement, onDecode }) {
   if (!reader || typeof reader.decodeFromStream !== 'function') {
@@ -106,7 +108,7 @@ function buildCameraAttempts(scannerDevice) {
 
 
 
-export async function startScannerCameraStream({ videoElement }) {
+export async function startScannerCameraStream({ videoElement, maxRetries = STREAM_START_RETRY_COUNT } = {}) {
   if (!videoElement) {
     throw createCameraError('preview-missing', 'Camera preview unavailable.');
   }
@@ -118,34 +120,42 @@ export async function startScannerCameraStream({ videoElement }) {
   const scannerDevice = getScannerDeviceClass();
   const permissionState = await getCameraPermissionState();
   const attempts = buildCameraAttempts(scannerDevice);
+  const retryCount = Math.max(1, Math.round(Number(maxRetries || STREAM_START_RETRY_COUNT)));
   let lastError = null;
 
-  for (const attempt of attempts) {
-    let stream = null;
+  for (let retryIndex = 0; retryIndex < retryCount; retryIndex += 1) {
+    for (const attempt of attempts) {
+      let stream = null;
 
-    try {
-      stream = await navigator.mediaDevices.getUserMedia(attempt.constraints);
-      validateCameraStream(stream, attempt);
-      videoElement.srcObject = stream;
-      await videoElement.play?.();
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(attempt.constraints);
+        validateCameraStream(stream, attempt);
+        videoElement.srcObject = stream;
+        await videoElement.play?.();
 
-      return {
-        stream,
-        scannerDevice,
-        attemptName: attempt.name,
-        stop: () => {
-          stopMediaStream(stream);
-          if (videoElement.srcObject === stream) {
-            videoElement.srcObject = null;
-          }
-        },
-      };
-    } catch (error) {
-      if (videoElement.srcObject === stream) {
-        videoElement.srcObject = null;
+        return {
+          stream,
+          scannerDevice,
+          attemptName: attempt.name,
+          retryIndex,
+          stop: () => {
+            stopMediaStream(stream);
+            if (videoElement.srcObject === stream) {
+              videoElement.srcObject = null;
+            }
+          },
+        };
+      } catch (error) {
+        if (videoElement.srcObject === stream) {
+          videoElement.srcObject = null;
+        }
+        stopMediaStream(stream);
+        lastError = error;
       }
-      stopMediaStream(stream);
-      lastError = error;
+    }
+
+    if (retryIndex < retryCount - 1) {
+      await waitForCameraRetry(retryIndex);
     }
   }
 
@@ -218,6 +228,18 @@ function clampZoomValue(value, min, max) {
   return Math.min(max, Math.max(min, number));
 }
 
+
+
+function waitForCameraRetry(retryIndex = 0) {
+  if (typeof window === 'undefined') {
+    return Promise.resolve();
+  }
+
+  const delayMs = STREAM_START_RETRY_DELAY_MS * (retryIndex + 1);
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, delayMs);
+  });
+}
 
 export async function getCameraPermissionState() {
   if (!navigator?.permissions?.query) {
