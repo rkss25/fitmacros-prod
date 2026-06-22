@@ -392,7 +392,7 @@ export default function BarcodeScannerComposer({
         </ScannerCameraPanel>
 
         <SharedFieldBlock
-          label="Barcode"
+          label=""
           htmlFor="barcode-scanner-barcode-input"
           className={styles.barcodeField}
         >
@@ -401,7 +401,7 @@ export default function BarcodeScannerComposer({
             value={manualBarcode}
             onChange={handleManualBarcodeChange}
             onClear={() => handleManualBarcodeChange('')}
-            placeholder="Scan barcode or enter number"
+            placeholder="scan barcode or enter number"
             ariaLabel="Barcode"
             inputMode="numeric"
             pattern="[0-9]*"

@@ -231,6 +231,7 @@ export const appIcons = {
   composer: {
     close: X,
     confirm: Check,
+    foodImage: Image,
     foodSummary: ClipboardList,
     macroSplit: PieChart,
   },

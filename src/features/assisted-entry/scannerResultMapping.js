@@ -194,6 +194,11 @@ function buildPhotoDescription(result = {}) {
   return lines.join('\n');
 }
 
+
+export function getMealComposerTitleFromScannerResult(result = {}) {
+  return result.type === 'food_photo' ? 'Meal Scanner' : 'Barcode Scanner';
+}
+
 export function buildMealFormFromScannerResult(result = {}, target = 'quick_log') {
   const totals = readTotals(result);
   const foods = normalizeFoodList(result.foods);

@@ -47,6 +47,7 @@ export default function QuickAddComposer({
   openPremiumPrompt,
   initialForm = null,
   initialFormKey = '',
+  composerTitle = 'Quick add',
 }) {
   const [submitState, setSubmitState] = useState('idle');
   const [form, setForm] = useState(initialQuickAddForm);
@@ -340,7 +341,7 @@ export default function QuickAddComposer({
     <BottomComposer
       open={open}
       onClose={handleClose}
-      title="Quick add"
+      title={composerTitle}
       subtitle="Quick add a one-off meal now. Turn on Save as template to reuse it later."
       width="460px"
       showCloseButton={false}

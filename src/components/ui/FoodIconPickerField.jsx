@@ -219,7 +219,7 @@ export default function FoodIconPickerField({
           />
         ) : (
           <span className={styles.emptyIconBox} aria-hidden="true">
-            <appIcons.actions.add size={24} strokeWidth={2.1} />
+            <appIcons.composer.foodImage size={24} strokeWidth={2.1} />
           </span>
         )}
       </button>

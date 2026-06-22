@@ -25,6 +25,7 @@ describe('QuickAddComposer', () => {
       <QuickAddComposer
         {...baseProps}
         initialFormKey="scanner-result-1"
+        composerTitle="Barcode Scanner"
         initialForm={{
           category: 'breakfast',
           name: 'Caldereta',
@@ -41,6 +42,8 @@ describe('QuickAddComposer', () => {
         }}
       />
     );
+
+    expect(screen.getByText('Barcode Scanner')).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByRole('spinbutton', { name: 'Calories' })).toHaveValue(90);

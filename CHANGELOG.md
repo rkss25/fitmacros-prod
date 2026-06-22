@@ -1,3 +1,12 @@
+## SCANNER-COMPOSER-TITLE-ICON-POLISH-01 — Align scanner-opened composer labels and image affordance
+
+- Removed the visible Barcode field label from the barcode scanner composer while keeping the search field accessible.
+- Changed the barcode scanner input placeholder to lowercase: `scan barcode or enter number`.
+- Added scanner-source composer title logic so scanner-opened meal composers show `Barcode Scanner` for barcode flows and `Meal Scanner` for meal/photo scan flows.
+- Reused the source-aware title logic in both Quick Log and Meals/Templates so only screen intent differs, not scanner-opened composer behavior.
+- Replaced the empty meal image slot plus icon with the shared Lucide image icon to make the image affordance clearer.
+- Preserved scanner backend, Firestore rules, Storage rules, shared draft contract, billing, and manual food logging behavior.
+
 ## SHARED-MEAL-COMPOSER-DRAFT-CONTRACT-01 — Share composer draft lifecycle between Quick Log and Meals
 
 - Added a shared meal composer draft contract for category options, draft defaults, macro calorie calculation, authoritative scanned kcal detection, and auto-calorie eligibility.

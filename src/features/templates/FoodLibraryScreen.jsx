@@ -7,7 +7,10 @@ import MealComposerForm from '../../components/ui/MealComposerForm';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
 import BarcodeScannerComposer from '../assisted-entry/BarcodeScannerComposer';
 import NativeScannerCaptureInputs from '../assisted-entry/NativeScannerCaptureInputs';
-import { buildMealFormFromScannerResult } from '../assisted-entry/scannerResultMapping';
+import {
+  buildMealFormFromScannerResult,
+  getMealComposerTitleFromScannerResult,
+} from '../assisted-entry/scannerResultMapping';
 import { sharedFoodAddMenuItemConfig } from '../assisted-entry/sharedFoodAddMenuItems';
 import { processScannerCapture } from '../assisted-entry/scannerCaptureProcessors';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
@@ -105,6 +108,7 @@ export default function FoodLibraryScreen() {
 
   const foodPhotoCaptureInputRef = useRef(null);
   const [builderOpen, setBuilderOpen] = useState(false);
+  const [builderTitleOverride, setBuilderTitleOverride] = useState('');
   const [builderSubmitState, setBuilderSubmitState] = useState('idle');
   const [recurringSubmitState, setRecurringSubmitState] = useState('idle');
   const [menuActionTemplateId, setMenuActionTemplateId] = useState('');
@@ -299,6 +303,7 @@ export default function FoodLibraryScreen() {
     setForm(initialTemplateForm);
     setCaloriesManuallyEdited(false);
     setBuilderDraftSource(mealComposerDraftSources.manual);
+    setBuilderTitleOverride('');
     setEditingTemplateId('');
     setLogNowChecked(false);
   }
@@ -309,7 +314,7 @@ export default function FoodLibraryScreen() {
     setRecurringSubmitState('idle');
   }
 
-  function openBuilderForCreate(initialForm = null) {
+  function openBuilderForCreate(initialForm = null, options = {}) {
     if (atTemplateLimit) {
       openPremiumPrompt(
         featureKeys.unlimitedTemplates,
@@ -325,6 +330,7 @@ export default function FoodLibraryScreen() {
     clearTemplateError();
     if (initialForm) {
       setForm(createTemplateMealDraft(initialForm));
+      setBuilderTitleOverride(options.title || '');
       setBuilderDraftSource(mealComposerDraftSources.scanner);
       setCaloriesManuallyEdited(hasAuthoritativeMealComposerCalories(initialForm));
     }
@@ -381,7 +387,9 @@ export default function FoodLibraryScreen() {
       }
 
       const scannerForm = buildMealFormFromScannerResult(response.result, 'template');
-      openBuilderForCreate(scannerForm);
+      openBuilderForCreate(scannerForm, {
+        title: getMealComposerTitleFromScannerResult(response.result),
+      });
     } catch {
       showFeedbackToast({
         variant: 'error',
@@ -838,7 +846,9 @@ export default function FoodLibraryScreen() {
         onResult={(result) => {
           setBarcodeScannerOpen(false);
           const scannerForm = buildMealFormFromScannerResult(result, 'template');
-          openBuilderForCreate(scannerForm);
+          openBuilderForCreate(scannerForm, {
+            title: getMealComposerTitleFromScannerResult(result),
+          });
         }}
       />
 
@@ -879,7 +889,7 @@ export default function FoodLibraryScreen() {
         <BottomComposer
           open={builderOpen}
           onClose={closeBuilder}
-          title={editingTemplateId ? 'Edit template' : 'Quick add'}
+          title={editingTemplateId ? 'Edit template' : builderTitleOverride || 'Quick add'}
           subtitle={editingTemplateId ? 'Update this reusable template.' : 'Quick add creates a reusable template. Turn on Log this now to add it today too.'}
           width="460px"
           surface="card"

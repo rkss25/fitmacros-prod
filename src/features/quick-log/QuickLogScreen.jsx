@@ -29,7 +29,10 @@ import {
 import { featureKeys } from '../../domain/features';
 import BarcodeScannerComposer from '../assisted-entry/BarcodeScannerComposer';
 import NativeScannerCaptureInputs from '../assisted-entry/NativeScannerCaptureInputs';
-import { buildMealFormFromScannerResult } from '../assisted-entry/scannerResultMapping';
+import {
+  buildMealFormFromScannerResult,
+  getMealComposerTitleFromScannerResult,
+} from '../assisted-entry/scannerResultMapping';
 import { sharedFoodAddMenuItemConfig } from '../assisted-entry/sharedFoodAddMenuItems';
 import { processScannerCapture } from '../assisted-entry/scannerCaptureProcessors';
 import { getTemplatePremiumLockPromptCopy, isTemplatePremiumLocked } from '../../domain/templates';
@@ -143,6 +146,7 @@ export default function QuickLogScreen() {
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [quickAddInitialForm, setQuickAddInitialForm] = useState(null);
   const [quickAddInitialFormKey, setQuickAddInitialFormKey] = useState('');
+  const [quickAddComposerTitle, setQuickAddComposerTitle] = useState('Quick add');
   const [scannerProcessingMode, setScannerProcessingMode] = useState('');
   const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
   const [inlineLogActionKey, setInlineLogActionKey] = useState('');
@@ -304,8 +308,9 @@ export default function QuickLogScreen() {
     );
   }, [activeCategory, eligibleRecentEntries, normalizedSearch]);
 
-  function openQuickAdd(initialForm = null) {
+  function openQuickAdd(initialForm = null, options = {}) {
     setQuickAddInitialForm(initialForm);
+    setQuickAddComposerTitle(options.title || 'Quick add');
     if (initialForm) {
       quickAddInitialFormVersionRef.current += 1;
     }
@@ -359,7 +364,9 @@ export default function QuickLogScreen() {
       }
 
       const scannerForm = buildMealFormFromScannerResult(response.result, 'quick_log');
-      openQuickAdd(scannerForm);
+      openQuickAdd(scannerForm, {
+        title: getMealComposerTitleFromScannerResult(response.result),
+      });
     } catch {
       resolveFeedback({
         variant: 'error',
@@ -871,7 +878,9 @@ export default function QuickLogScreen() {
         onResult={(result) => {
           setBarcodeScannerOpen(false);
           const scannerForm = buildMealFormFromScannerResult(result, 'quick_log');
-          openQuickAdd(scannerForm);
+          openQuickAdd(scannerForm, {
+            title: getMealComposerTitleFromScannerResult(result),
+          });
         }}
       />
 
@@ -890,6 +899,7 @@ export default function QuickLogScreen() {
         openPremiumPrompt={openPremiumPrompt}
         initialForm={quickAddInitialForm}
         initialFormKey={quickAddInitialFormKey}
+        composerTitle={quickAddComposerTitle}
       />
     </section>
   );

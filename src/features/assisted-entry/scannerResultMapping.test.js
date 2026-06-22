@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildMealFormFromScannerResult } from './scannerResultMapping';
+import {
+  buildMealFormFromScannerResult,
+  getMealComposerTitleFromScannerResult,
+} from './scannerResultMapping';
 
 describe('scannerResultMapping', () => {
   it('maps barcode product results into the quick log form shape with a readable breakdown', () => {
@@ -189,5 +192,10 @@ describe('scannerResultMapping', () => {
     expect(form.description).toContain('90 kcal • 8g protein • 10g carbs • 2.5g fat');
   });
 
+
+  it('returns source-aware composer titles for scanner-opened meal composers', () => {
+    expect(getMealComposerTitleFromScannerResult({ type: 'barcode' })).toBe('Barcode Scanner');
+    expect(getMealComposerTitleFromScannerResult({ type: 'food_photo' })).toBe('Meal Scanner');
+  });
 
 });
