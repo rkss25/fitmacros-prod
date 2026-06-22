@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import BottomComposer from '../../components/ui/BottomComposer';
 import ComposerActionBar from '../../components/ui/ComposerActionBar';
+import { appIcons } from '../../components/ui/appIcons';
 import { captureFoodScanImageFileFromVideo } from '../../lib/images/optimizeFoodScanImage';
 import ScannerCameraPanel from './ScannerCameraPanel';
 import {
@@ -37,19 +38,21 @@ export default function MealScannerComposer({
 }) {
   const videoRef = useRef(null);
   const cameraSessionRef = useRef(null);
+  const previewUrlRef = useRef('');
   const pinchStartRef = useRef(null);
   const zoomFadeTimerRef = useRef(null);
   const [statusText, setStatusText] = useState(STATUS.ready);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [capturedFile, setCapturedFile] = useState(null);
+  const [capturedPreviewUrl, setCapturedPreviewUrl] = useState('');
   const [confirmState, setConfirmState] = useState('idle');
   const [zoomCapabilities, setZoomCapabilities] = useState(FALLBACK_ZOOM_CAPABILITIES);
   const [zoomValue, setZoomValue] = useState(1);
   const [visualZoom, setVisualZoom] = useState(1);
   const [zoomControlsActive, setZoomControlsActive] = useState(true);
 
-  const hasCapturedPhoto = Boolean(capturedFile);
+  const hasCapturedPhoto = Boolean(capturedFile && capturedPreviewUrl);
   const zoomPresets = useMemo(
     () => buildZoomPresets(zoomCapabilities, zoomValue),
     [zoomCapabilities, zoomValue]
@@ -66,6 +69,11 @@ export default function MealScannerComposer({
   }, []);
 
   const clearCapturedPreview = useCallback(function clearCapturedPreview() {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = '';
+    }
+    setCapturedPreviewUrl('');
     setCapturedFile(null);
   }, []);
 
@@ -160,6 +168,12 @@ export default function MealScannerComposer({
         stream: cameraSessionRef.current?.stream || null,
         zoomScale: visualZoom,
       });
+      const previewUrl = URL.createObjectURL(file);
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+      }
+      previewUrlRef.current = previewUrl;
+      setCapturedPreviewUrl(previewUrl);
       setCapturedFile(file);
       setStatusText(STATUS.captured);
     } catch {
@@ -277,6 +291,7 @@ export default function MealScannerComposer({
     ? { transform: `scale(${visualZoom})`, transformOrigin: 'center center' }
     : null;
   const showNativeFallback = Boolean(error && !hasCapturedPhoto && statusText === STATUS.unavailable);
+  const RetakeIcon = appIcons.projection.reset;
 
   return (
     <BottomComposer
@@ -313,8 +328,8 @@ export default function MealScannerComposer({
         >
           <ScannerCameraPanel
             videoRef={videoRef}
-            frozenFrame=""
-            frozenFrameAlt="Meal scanner preview"
+            frozenFrame={capturedPreviewUrl}
+            frozenFrameAlt="Captured meal photo preview"
             status={statusText}
             error={error}
             busy={busy || confirmState === 'loading'}
@@ -340,12 +355,23 @@ export default function MealScannerComposer({
                   ))}
                 </div>
               ) : null}
-              <button
-                type="button"
-                className={styles.captureButton}
-                onClick={handleCapturePhoto}
-                aria-label={hasCapturedPhoto ? 'Retake meal photo' : 'Capture meal photo'}
-              />
+              {hasCapturedPhoto ? (
+                <button
+                  type="button"
+                  className={styles.retakeButton}
+                  onClick={handleCapturePhoto}
+                  aria-label="Retake meal photo"
+                >
+                  <RetakeIcon size={20} strokeWidth={2.2} aria-hidden="true" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.captureButton}
+                  onClick={handleCapturePhoto}
+                  aria-label="Capture meal photo"
+                />
+              )}
             </div>
           </ScannerCameraPanel>
         </div>

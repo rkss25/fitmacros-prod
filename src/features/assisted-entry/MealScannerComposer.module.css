@@ -56,14 +56,14 @@
   background: var(--accent);
 }
 
-.captureButton {
+.captureButton,
+.retakeButton {
   width: 58px;
   height: 58px;
   border-radius: 999px;
   border: 1px solid var(--accent);
-  background:
-    radial-gradient(circle at center, color-mix(in srgb, var(--accent) 12%, transparent) 0 38%, transparent 39%),
-    color-mix(in srgb, var(--button-background) 82%, transparent);
+  color: #fff;
+  background: color-mix(in srgb, var(--button-background) 82%, transparent);
   box-shadow:
     0 0 0 6px color-mix(in srgb, var(--button-background) 42%, transparent),
     0 12px 30px rgba(0, 0, 0, 0.3);
@@ -72,7 +72,13 @@
   -webkit-backdrop-filter: blur(10px);
 }
 
+.retakeButton {
+  display: grid;
+  place-items: center;
+}
+
 .captureButton:focus-visible,
+.retakeButton:focus-visible,
 .fallbackButton:focus-visible,
 .zoomPreset:focus-visible,
 .zoomPresetActive:focus-visible {
