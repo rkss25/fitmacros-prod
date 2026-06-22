@@ -1,3 +1,10 @@
+## QUICK-LOG-FILTER-ROW-TOGGLE-01 — Make selected category row toggle itself
+
+- Replaced the separate filter-menu clear button with a shared selected-row toggle behavior: clicking the selected category row clears it, while clicking another row selects the new category.
+- Kept the selected category row highlighted and added an inline x indicator as a visual state marker, not a separate button.
+- Kept section filter menu rows text-only and preserved the Funnel/FunnelX trigger behavior.
+- Preserved SearchField's shared clear button, Quick Log source filters, Recent 10-item behavior, sticky ad placement, Meal Composer placeholder cleanup, backend Functions, Firestore rules, Storage rules, indexes, and scanner/composer logic.
+
 ## QUICK-LOG-FILTER-CLEAR-ROW-HIGHLIGHT-01 — Keep selected category filter rows visually neutral
 
 - Removed the special active highlight from selected Quick Log section category rows.

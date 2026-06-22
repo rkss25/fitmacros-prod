@@ -84,14 +84,14 @@ export default function LogSectionCard({
                   ...option,
                   active,
                   hideIcon: true,
-                  onSelect: () => onFilterSelect(option.key),
-                  trailingAction: active && typeof onFilterClear === 'function'
-                    ? {
-                        title: `Clear ${option.label} filter`,
-                        'aria-label': `Clear ${option.label} filter`,
-                        onSelect: onFilterClear,
-                      }
-                    : null,
+                  onSelect: () => {
+                    if (active && typeof onFilterClear === 'function') {
+                      onFilterClear();
+                      return;
+                    }
+
+                    onFilterSelect(option.key);
+                  },
                 };
               })}
               open={filterMenuOpen}

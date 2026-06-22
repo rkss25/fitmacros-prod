@@ -15,7 +15,7 @@ const categoryOptions = [
 ];
 
 describe('LogSectionCard', () => {
-  it('keeps the section header compact and exposes selected category clearing inside the filter menu', () => {
+  it('toggles the selected category off by clicking the selected menu row', () => {
     const onFilterClear = vi.fn();
 
     render(
@@ -36,7 +36,7 @@ describe('LogSectionCard', () => {
     expect(screen.queryByRole('button', { name: 'Clear Breakfast filter' })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Filter recent category' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Clear Breakfast filter' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Breakfast' }));
 
     expect(onFilterClear).toHaveBeenCalledTimes(1);
   });

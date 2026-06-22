@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom';
 import { appIcons } from './appIcons';
 import PremiumLockBadge from '../premium/PremiumLockBadge';
-import CompactClearButton from './CompactClearButton';
 import IconButton from './IconButton';
 import { compactActionMenuConfig } from './sharedButtonStyles';
 import styles from './ActionMenu.module.css';
@@ -257,8 +256,9 @@ export default function ActionMenu({
               <div className={styles.list}>
               {items.map((item, index) => {
                 const Icon = item.hideIcon ? null : item.icon;
-                const hasTrailingAction = typeof item.trailingAction?.onSelect === 'function';
-                const itemButton = (
+                const ActiveIcon = item.activeIndicatorIcon || appIcons.actions.clear;
+
+                return (
                   <button
                     key={item.key || item.label}
                     ref={(el) => {
@@ -275,9 +275,9 @@ export default function ActionMenu({
                     disabled={disabled || item.disabled}
                     className={[
                       styles.item,
-                      !hasTrailingAction && index > 0 ? styles.itemDivided : '',
+                      index > 0 ? styles.itemDivided : '',
                       item.hideIcon ? styles.itemNoIcon : '',
-                      hasTrailingAction ? styles.itemPlain : '',
+                      item.active ? styles.itemSelected : '',
                       item.tone === 'danger' ? styles.itemDanger : '',
                       disabled || item.disabled ? styles.itemDisabled : '',
                     ].filter(Boolean).join(' ')}
@@ -301,40 +301,14 @@ export default function ActionMenu({
                     </div>
                     {item.premiumLocked ? (
                       <PremiumLockBadge className={styles.itemLockBadge} />
-                    ) : !hasTrailingAction ? (
+                    ) : item.active ? (
+                      <span className={styles.itemActiveIndicator} aria-hidden="true">
+                        <ActiveIcon size={12} strokeWidth={2.4} />
+                      </span>
+                    ) : (
                       <span className={styles.itemMetaPlaceholder} aria-hidden="true" />
-                    ) : null}
+                    )}
                   </button>
-                );
-
-                if (!hasTrailingAction) {
-                  return itemButton;
-                }
-
-                return (
-                  <div
-                    key={item.key || item.label}
-                    className={[
-                      styles.itemShell,
-                      index > 0 ? styles.itemDivided : '',
-                    ].filter(Boolean).join(' ')}
-                  >
-                    {itemButton}
-                    <CompactClearButton
-                      className={styles.itemTrailingAction}
-                      title={item.trailingAction.title || `Clear ${item.label}`}
-                      aria-label={item.trailingAction['aria-label'] || item.trailingAction.title || `Clear ${item.label}`}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onOpenChange?.(false);
-                        item.trailingAction.onSelect();
-                        triggerRef.current?.querySelector('button')?.blur?.();
-                      }}
-                      disabled={disabled || item.disabled}
-                      size={12}
-                      strokeWidth={2.25}
-                    />
-                  </div>
                 );
               })}
               </div>
