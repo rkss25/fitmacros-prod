@@ -1,3 +1,12 @@
+## QUICK-LOG-SOURCE-FILTER-SECTION-CATEGORY-01 — Move Quick Log category filtering into section headers
+
+- Changed the Quick Log top filter from meal categories to source filters: `Templates`, `Recent`, `Favorites`, and `Curated`, with no `All` option.
+- Moved meal category filtering into the shared section header layer through a reusable funnel action and active category clear pill beside the item-count pill.
+- Increased the Recent section display limit from 5 reusable items to 10 while preserving its existing eligibility rules.
+- Lowercased shared search field placeholder/helper text at the `SearchField` component level so touched search boxes stay consistent without screen-specific casing fixes.
+- Added shared UI tests for source-style filters, section category filter menus, active category clear pills, and shared search placeholder lowercasing.
+- Preserved Meals screen category quick filters, scanner/composer behavior, backend Functions, Firestore rules, Storage rules, indexes, billing, and manual write logic.
+
 ## SCANNER-COMPOSER-TITLE-ICON-POLISH-01 — Align scanner-opened composer labels and image affordance
 
 - Removed the visible Barcode field label from the barcode scanner composer while keeping the search field accessible.

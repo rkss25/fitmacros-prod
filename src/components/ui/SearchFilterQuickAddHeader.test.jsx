@@ -54,4 +54,36 @@ describe('SearchFilterQuickAddHeader', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: /Manual/ }));
     expect(onManual).toHaveBeenCalledTimes(1);
   });
+
+  it('renders source-style filter options without category-only defaults when provided', () => {
+    const onFilterChange = vi.fn();
+
+    render(
+      <SearchFilterQuickAddHeader
+        searchPlaceholder="Search food"
+        searchValue=""
+        onSearchChange={vi.fn()}
+        filterOptions={[
+          { key: 'templates', label: 'Templates' },
+          { key: 'recent', label: 'Recent' },
+          { key: 'favorites', label: 'Favorites' },
+          { key: 'curated', label: 'Curated' },
+        ]}
+        activeFilter="templates"
+        onFilterChange={onFilterChange}
+        onQuickAdd={vi.fn()}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Templates' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Recent' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Favorites' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Curated' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Breakfast' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'All' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Recent' }));
+    expect(onFilterChange).toHaveBeenCalledWith('recent');
+  });
+
 });

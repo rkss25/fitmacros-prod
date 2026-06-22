@@ -1,6 +1,9 @@
+import { useState } from 'react';
+
 import { appIcons } from './appIcons';
 
 import Card from './Card';
+import ActionMenu from './ActionMenu';
 import IconButton from './IconButton';
 import CountPill from './CountPill';
 import styles from './LogSectionCard.module.css';
@@ -22,6 +25,11 @@ export default function LogSectionCard({
   toggleTitle = '',
   headerActions = [],
   headerExtras = null,
+  filterOptions = [],
+  activeFilterLabel = '',
+  onFilterSelect,
+  onFilterClear,
+  filterTitle = 'Filter section',
   topRightMeta = null,
   disabled = false,
   className = '',
@@ -30,7 +38,11 @@ export default function LogSectionCard({
   emptyText = '',
   children = null,
 }) {
+  const [filterMenuOpen, setFilterMenuOpen] = useState(false);
   const ToggleIcon = expanded ? appIcons.controls.collapse : appIcons.controls.expand;
+  const FilterIcon = appIcons.controls.filter;
+  const ClearIcon = appIcons.actions.clear;
+  const hasFilterMenu = filterOptions.length > 0 && typeof onFilterSelect === 'function';
   const canToggle = typeof onToggle === 'function' && !disabled;
   const resolvedToggleTitle =
     toggleTitle || `${expanded ? 'Collapse' : 'Expand'} ${String(title || 'section').toLowerCase()}`;
@@ -57,12 +69,59 @@ export default function LogSectionCard({
           <div className={styles.titleRow}>
             <h3 className={styles.title}>{title}</h3>
             {statusText ? <CountPill className={styles.countPill}>{statusText}</CountPill> : null}
+            {activeFilterLabel ? (
+              <button
+                type="button"
+                className={styles.activeFilterPill}
+                onClick={onFilterClear}
+                disabled={disabled || typeof onFilterClear !== 'function'}
+                title={`Clear ${activeFilterLabel} filter`}
+                aria-label={`Clear ${activeFilterLabel} filter`}
+              >
+                <span>{activeFilterLabel}</span>
+                <span className={styles.activeFilterClear} aria-hidden="true">
+                  <ClearIcon size={10} strokeWidth={2.6} />
+                </span>
+              </button>
+            ) : null}
           </div>
           {metaText ? <p className={joinClassNames(styles.meta, metaClassName)}>{metaText}</p> : null}
         </div>
 
         <div className={styles.actions}>
           {headerExtras}
+          {hasFilterMenu ? (
+            <ActionMenu
+              items={filterOptions.map((option) => ({
+                ...option,
+                icon: option.icon || FilterIcon,
+                onSelect: () => onFilterSelect(option.key),
+              }))}
+              open={filterMenuOpen}
+              onOpenChange={setFilterMenuOpen}
+              triggerTitle={filterTitle}
+              disabled={disabled}
+              panelWidth={174}
+              align="right"
+              renderTrigger={({ open: menuOpen, disabled: triggerDisabled, title, toggle }) => (
+                <IconButton
+                  icon={FilterIcon}
+                  onClick={toggle}
+                  disabled={triggerDisabled}
+                  active={menuOpen}
+                  title={title}
+                  aria-label={title}
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                  size={18}
+                  strokeWidth={2.25}
+                  noPressEffect
+                  variant="plain"
+                  className={styles.headerButton}
+                />
+              )}
+            />
+          ) : null}
           {headerActions.map((action) => {
             const ActionIcon = action.icon;
             const ActionLockIcon = appIcons.premium.lock;

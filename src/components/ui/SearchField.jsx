@@ -32,6 +32,7 @@ const SearchField = forwardRef(function SearchField({
   'aria-describedby': describedBy,
 }, ref) {
   const hasValue = Boolean(value);
+  const normalizedPlaceholder = String(placeholder || '').toLowerCase();
 
   function handleChange(event) {
     onChange?.(event.target.value, event);
@@ -53,7 +54,7 @@ const SearchField = forwardRef(function SearchField({
         type="search"
         value={value}
         onChange={handleChange}
-        placeholder={placeholder}
+        placeholder={normalizedPlaceholder}
         inputMode={inputMode}
         pattern={pattern}
         className={joinClassNames(
@@ -67,7 +68,7 @@ const SearchField = forwardRef(function SearchField({
           helperId,
           errorId,
           invalid,
-          ariaLabel: ariaLabel || placeholder,
+          ariaLabel: ariaLabel || normalizedPlaceholder,
         })}
         autoComplete="off"
         spellCheck="false"

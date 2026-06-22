@@ -68,18 +68,24 @@ import { feedbackToastMaster } from '../../stores/uiStore.helpers';
 import { getTodayKey } from '../../lib/utils/date';
 
 const QUICK_LOG_HISTORY_LIMIT = 14;
-const RECENT_ITEMS_LIMIT = 5;
+const RECENT_ITEMS_LIMIT = 10;
 const QUICK_LOG_RECENT_EXPANDED_STORAGE_KEY =
   'fitmacros.quickLog.recentExpanded';
 const QUICK_LOG_TEMPLATES_EXPANDED_STORAGE_KEY =
   'fitmacros.quickLog.templatesExpanded';
+
+const sourceFilterOptions = [
+  { key: 'templates', label: 'Templates' },
+  { key: 'recent', label: 'Recent' },
+  { key: 'favorites', label: 'Favorites' },
+  { key: 'curated', label: 'Curated' },
+];
 
 const categoryOptions = [
   { key: 'breakfast', label: 'Breakfast' },
   { key: 'lunch', label: 'Lunch' },
   { key: 'dinner', label: 'Dinner' },
   { key: 'snack', label: 'Snack' },
-  { key: 'all', label: 'All' },
 ];
 
 export default function QuickLogScreen() {
@@ -118,7 +124,8 @@ export default function QuickLogScreen() {
   }
 
   const [searchText, setSearchText] = useState('');
-  const [activeCategory, setActiveCategory] = useState('all');
+  const [activeSource, setActiveSource] = useState('templates');
+  const [activeCategory, setActiveCategory] = useState('');
   const [recentExpanded, setRecentExpanded] = useState(() => {
     if (typeof window === 'undefined') {
       return true;
@@ -224,7 +231,7 @@ export default function QuickLogScreen() {
   const normalizedSearch = searchText.trim().toLowerCase();
 
   useEffect(() => {
-    if (!normalizedSearch && activeCategory === 'all') {
+    if (!normalizedSearch && !activeCategory) {
       return;
     }
 
@@ -519,6 +526,13 @@ export default function QuickLogScreen() {
   const templatesStatusText = getLogSectionItemCountStatus(filteredTemplates.length, {
     loading: templatesLoadingState,
   });
+  const activeCategoryLabel = categoryOptions.find((option) => option.key === activeCategory)?.label || '';
+  const sharedSectionFilterProps = {
+    filterOptions: categoryOptions,
+    activeFilterLabel: activeCategoryLabel,
+    onFilterSelect: setActiveCategory,
+    onFilterClear: () => setActiveCategory(''),
+  };
 
   return (
     <section className={screenStyles.page}>
@@ -527,9 +541,9 @@ export default function QuickLogScreen() {
           searchPlaceholder="Search food"
           searchValue={searchText}
           onSearchChange={setSearchText}
-          filterOptions={categoryOptions}
-          activeFilter={activeCategory}
-          onFilterChange={setActiveCategory}
+          filterOptions={sourceFilterOptions}
+          activeFilter={activeSource}
+          onFilterChange={setActiveSource}
           onQuickAdd={() => openQuickAdd()}
           quickAddDisabled={quickAddOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen}
           quickAddMenuItems={quickAddMenuItems}
@@ -538,7 +552,8 @@ export default function QuickLogScreen() {
       </div>
 
       <div className={screenStyles.sections}>
-        <LogSectionCard
+        {activeSource === 'recent' ? (
+          <LogSectionCard
           icon={appIcons.quickLog.recent}
           iconClassName={styles.recentIcon}
           title="Recent"
@@ -549,6 +564,8 @@ export default function QuickLogScreen() {
           disabled={disableSections}
           bodyClassName={logSectionFoodEntryListBodyClassName}
           emptyText={recentLoading ? '' : 'Only reusable recent foods appear here.'}
+          filterTitle="Filter recent category"
+          {...sharedSectionFilterProps}
         >
           {recentLoading ? (
             <SectionLoadingState />
@@ -633,10 +650,10 @@ export default function QuickLogScreen() {
             })
           ) : null}
         </LogSectionCard>
+        ) : null}
 
-        <AdSlot placementKey="quickLogAfterSticky" />
-
-        <LogSectionCard
+        {activeSource === 'favorites' ? (
+          <LogSectionCard
           icon={appIcons.quickLog.favorites}
           iconClassName={styles.favoriteIcon}
           title="Favorites"
@@ -647,6 +664,8 @@ export default function QuickLogScreen() {
           disabled={disableSections}
           bodyClassName={logSectionFoodEntryListBodyClassName}
           emptyText={favoritesLoadingState ? '' : 'Favorite saved foods from Meals to keep them here.'}
+          filterTitle="Filter favorite category"
+          {...sharedSectionFilterProps}
         >
           {favoritesLoadingState ? (
             <SectionLoadingState />
@@ -716,8 +735,10 @@ export default function QuickLogScreen() {
             })
           ) : null}
         </LogSectionCard>
+        ) : null}
 
-        <LogSectionCard
+        {activeSource === 'curated' ? (
+          <LogSectionCard
           icon={appIcons.quickLog.system}
           iconClassName={styles.systemIcon}
           title="Curated"
@@ -728,6 +749,8 @@ export default function QuickLogScreen() {
           disabled={disableSections}
           bodyClassName={logSectionFoodEntryListBodyClassName}
           emptyText="No curated meals match your current filters."
+          filterTitle="Filter curated category"
+          {...sharedSectionFilterProps}
         >
           {filteredCuratedFoods.length ? (
             filteredCuratedFoods.map((food) => (
@@ -780,8 +803,10 @@ export default function QuickLogScreen() {
             ))
           ) : null}
         </LogSectionCard>
+        ) : null}
 
-        <LogSectionCard
+        {activeSource === 'templates' ? (
+          <LogSectionCard
           icon={appIcons.quickLog.templates}
           iconClassName={styles.templateIcon}
           title="Templates"
@@ -792,6 +817,8 @@ export default function QuickLogScreen() {
           disabled={disableSections}
           bodyClassName={logSectionFoodEntryListBodyClassName}
           emptyText={templatesLoadingState ? '' : 'Save quick-add meals as templates to reuse them.'}
+          filterTitle="Filter template category"
+          {...sharedSectionFilterProps}
         >
           {templatesLoadingState ? (
             <SectionLoadingState />
@@ -861,6 +888,8 @@ export default function QuickLogScreen() {
             })
           ) : null}
         </LogSectionCard>
+        ) : null}
+        <AdSlot placementKey="quickLogAfterSticky" />
       </div>
 
       {premiumPromptModal}
@@ -958,7 +987,7 @@ function matchesQuickLogFilters(item, normalizedSearch, activeCategory, keys) {
     ? item.keywords.join(' ').toLowerCase()
     : '';
 
-  if (activeCategory !== 'all' && normalizedCategory !== activeCategory) {
+  if (activeCategory && normalizedCategory !== activeCategory) {
     return false;
   }
 
