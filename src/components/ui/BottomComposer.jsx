@@ -15,7 +15,6 @@ const DRAG_CLOSE_DISTANCE_PX = 132;
 const DRAG_CLOSE_VELOCITY_PX_PER_MS = 0.72;
 const KEYBOARD_RESIZE_TOLERANCE_PX = 120;
 const KEYBOARD_RESIZE_RELEASE_DELAY_MS = 900;
-const DRAG_HANDLE_RESIZE_STEP_PX = 1;
 const FOCUSABLE_COMPOSER_FIELD_SELECTOR = [
   'input:not([type="button"]):not([type="checkbox"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="image"]):not([type="radio"]):not([type="range"]):not([type="reset"]):not([type="submit"])',
   'textarea',
@@ -51,6 +50,7 @@ export default function BottomComposer({
   const [stableViewportHeight, setStableViewportHeight] = useState(() => getLayoutViewportHeight());
   const [sessionMinSheetHeight, setSessionMinSheetHeight] = useState(null);
   const dragStateRef = useRef(null);
+  const dragMovedRef = useRef(false);
   const layoutViewportHeightRef = useRef(null);
   const keyboardResizeLockRef = useRef(false);
   const keyboardResizeReleaseTimerRef = useRef(null);
@@ -64,6 +64,7 @@ export default function BottomComposer({
   useLayoutEffect(() => {
     if (!open || typeof window === 'undefined') {
       dragStateRef.current = null;
+      dragMovedRef.current = false;
       setDragging(false);
       setDragOffsetY(0);
       setSheetHeight(null);
@@ -114,6 +115,7 @@ export default function BottomComposer({
 
     return () => {
       dragStateRef.current = null;
+      dragMovedRef.current = false;
       layoutViewportHeightRef.current = null;
       setDragging(false);
       setDragOffsetY(0);
@@ -202,6 +204,7 @@ export default function BottomComposer({
       geometry
     );
 
+    dragMovedRef.current = false;
     dragStateRef.current = {
       pointerId: event.pointerId,
       startY: event.clientY,
@@ -227,23 +230,18 @@ export default function BottomComposer({
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const signedDeltaY = event.clientY - dragState.startY;
     const elapsed = Math.max(1, now - dragState.lastTime);
-    const geometry = getSheetGeometry({ isBottomSheet });
-    const nextHeight = clampSheetHeight(
-      dragState.startHeight - signedDeltaY * DRAG_HANDLE_RESIZE_STEP_PX,
-      geometry
-    );
+    const nextOffsetY = Math.max(0, Math.round(signedDeltaY));
 
     dragState.velocity = (event.clientY - dragState.lastY) / elapsed;
-    dragState.currentHeight = nextHeight;
+    dragState.currentOffsetY = nextOffsetY;
     dragState.lastY = event.clientY;
     dragState.lastTime = now;
 
-    if (isContentHeight) {
-      setDragOffsetY(Math.max(0, Math.round(signedDeltaY)));
-      return;
+    if (Math.abs(signedDeltaY) > 4) {
+      dragMovedRef.current = true;
     }
 
-    setSheetHeight(nextHeight);
+    setDragOffsetY(nextOffsetY);
   }
 
   function handleDragEnd(event) {
@@ -258,17 +256,18 @@ export default function BottomComposer({
       finalDownDistance >= DRAG_CLOSE_DISTANCE_PX ||
       (dragState.velocity >= DRAG_CLOSE_VELOCITY_PX_PER_MS && finalDownDistance > 48);
 
+    const didMove = dragMovedRef.current;
     dragStateRef.current = null;
+    dragMovedRef.current = false;
     setDragging(false);
     setDragOffsetY(0);
 
-    if (shouldClose) {
-      onClose?.();
-      return;
+    if (didMove) {
+      suppressNextDocumentClick();
     }
 
-    if (!isContentHeight) {
-      setSheetHeight(dragState.startHeight);
+    if (shouldClose) {
+      onClose?.();
     }
   }
 
@@ -278,12 +277,14 @@ export default function BottomComposer({
       return;
     }
 
-    const startingHeight = dragState.startHeight;
+    const didMove = dragMovedRef.current;
     dragStateRef.current = null;
+    dragMovedRef.current = false;
     setDragging(false);
     setDragOffsetY(0);
-    if (!isContentHeight) {
-      setSheetHeight(startingHeight);
+
+    if (didMove) {
+      suppressNextDocumentClick();
     }
   }
 
@@ -518,7 +519,7 @@ export default function BottomComposer({
             '--bottom-composer-sheet-min-height': `${resolvedSheetMinHeight}px`,
             '--bottom-composer-sheet-max-height': `${sheetGeometry.max}px`,
             '--bottom-composer-sheet-bottom-offset': `${sheetGeometry.bottomOffset}px`,
-            '--bottom-composer-sheet-drag-y': `${isContentHeight ? dragOffsetY : 0}px`,
+            '--bottom-composer-sheet-drag-y': `${dragOffsetY}px`,
             '--bottom-composer-session-min-height': sessionMinSheetHeight != null
               ? `${sessionMinSheetHeight}px`
               : undefined,
@@ -565,6 +566,32 @@ export default function BottomComposer({
         </Card>
     </SheetOverlay>
   );
+}
+
+
+function suppressNextDocumentClick() {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return;
+  }
+
+  let cleanedUp = false;
+  let timeoutId = 0;
+
+  function cleanup() {
+    if (cleanedUp) return;
+    cleanedUp = true;
+    document.removeEventListener('click', handleClick, true);
+    window.clearTimeout(timeoutId);
+  }
+
+  function handleClick(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    cleanup();
+  }
+
+  document.addEventListener('click', handleClick, true);
+  timeoutId = window.setTimeout(cleanup, 450);
 }
 
 function getSheetGeometry({ isBottomSheet }) {

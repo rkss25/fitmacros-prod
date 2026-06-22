@@ -1,11 +1,10 @@
-## MEAL-SCANNER-CAPTURE-RECOVERY-COMPOSER-DRAG-01 — Reject bad captures and restore visual composer drag
+## MEAL-SCANNER-CAPTURE-PREVIEW-CSP-COMPOSER-DRAG-FIX-01 — Fix scanner preview rendering and shared composer drag
 
+- Added `blob:` to the Vercel image CSP because Meal Scanner captured previews are rendered from local object URLs; this addresses the broken/black preview with fallback alt text visible over the camera panel.
 - Added blank/unusable-frame detection to the in-house Meal Scanner capture utility so black or undecodable native/canvas captures are rejected before previewing or sending to Gemini.
-- Retried canvas capture across multiple video frames and fell back away from unusable native `ImageCapture` output when it appears blank or cannot be decoded.
-- Removed the Meal Scanner native-camera fallback path from Quick Log and Meals so recovery stays in the fitmacros scanner surface.
-- Replaced the Meal Scanner fallback UI with an in-app `Refresh camera` action that restarts the shared camera stream instead of opening the device camera UI.
-- Preserved the approved larger shared scanner camera view, captured-photo-in-panel behavior, retake icon, zoom controls, guarded check action, and Meal Composer review/edit flow.
-- Restored visible drag movement for content-height bottom composers using translate-based motion, with snap-back behavior when the drag does not meet the close threshold.
+- Removed the Meal Scanner native-camera fallback path from Quick Log and Meals so recovery stays in the fitmacros scanner surface through `Refresh camera`.
+- Restored visible drag movement for all shared bottom composers using translate-based motion, with snap-back behavior when the drag does not meet the close threshold.
+- Suppressed the next synthetic click after a composer drag so mobile drag release does not focus/tap controls behind the overlay.
 - Preserved backend Gemini logic, Firebase Functions, Firestore rules, Storage rules, indexes, barcode decoding/cache behavior, scanner kcal authority, Quick Log filters, and Meals templates.
 
 ## MEAL-SCANNER-IN-APP-CAMERA-PRODUCTIZATION-01 — Add in-app Meal Scanner camera flow
