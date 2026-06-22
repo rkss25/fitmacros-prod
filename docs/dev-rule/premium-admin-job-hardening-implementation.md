@@ -317,3 +317,13 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 - If the structured-schema request is rejected or the provider returns a retriable invalid/unavailable response, the function retries once with the same strict JSON prompt and `responseMimeType: 'application/json'` but without `responseSchema`. This keeps the Meal Scanner usable if the provider rejects schema mode while preserving the existing parser and normalization gates.
 - User-facing error codes are now more specific at the backend boundary: rate-limited, provider auth/config failure, invalid provider request, provider unavailable, parse failure, and no estimate.
 - This phase changes Firebase Functions code and requires deploying `functions:estimateFoodPhoto`. It does not require Vercel, Firestore rules, Storage rules, or Firestore indexes unless a separate frontend change is made later.
+
+
+## 2026-06-22 — Shared scanner auto-process and compact result preview
+
+- Phase 4 solidifies scanner UX without changing the scanner shell, controls, buttons, camera sizing, or composer layout.
+- Meal Scanner now treats photo capture as the action that starts estimation. The captured photo remains visible while the existing status area shows `Estimating meal…`, then the same status area is replaced by a compact result summary containing item name, calories, protein, carbs, and fat.
+- Barcode Scanner now treats a successful camera barcode decode as the action that starts product lookup. The detected frame remains visible while the existing status area shows lookup progress, then the same status area is replaced by the compact result summary.
+- Manual barcode input remains deliberate to avoid backend calls while typing: first check performs lookup and displays the compact result; the next check opens the Meal Composer.
+- The shared `ScannerResultSummary` component owns the compact name/macros format so Barcode and Meal Scanner do not drift.
+- This phase is frontend-only. Firebase Functions, Firestore rules, Storage rules, indexes, Gemini provider behavior, barcode cache behavior, billing, and scanner kcal authority are unchanged.

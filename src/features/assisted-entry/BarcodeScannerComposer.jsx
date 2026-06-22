@@ -12,6 +12,7 @@ import {
   startScannerCameraDecode,
 } from './scannerCameraAccess';
 import ScannerCameraPanel from './ScannerCameraPanel';
+import ScannerResultSummary from './ScannerResultSummary';
 import styles from './BarcodeScannerComposer.module.css';
 
 const STATUS = {
@@ -335,9 +336,8 @@ export default function BarcodeScannerComposer({
       setPendingResult(response.result);
       setPendingBarcode(barcode);
       setStatusText(STATUS.readyProduct);
-      setConfirmState('success');
+      setConfirmState('idle');
       stopScanner();
-      onResult?.(response.result);
     } catch {
       setConfirmState('idle');
       setStatusText(STATUS.ready);
@@ -381,6 +381,7 @@ export default function BarcodeScannerComposer({
           frozenFrame={frozenFrame}
           frozenFrameAlt="Detected barcode preview"
           status={statusText}
+          statusContent={hasReadyResult ? <ScannerResultSummary result={pendingResult} /> : null}
           error={error}
           busy={scannerBusy || confirmState === 'loading'}
           unavailable={statusText === STATUS.unavailable}

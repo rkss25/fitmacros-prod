@@ -9,6 +9,7 @@ export default function ScannerCameraPanel({
   frozenFrame = '',
   frozenFrameAlt = 'Scanner preview',
   status = '',
+  statusContent = null,
   busy = false,
   error = '',
   unavailable = false,
@@ -50,7 +51,11 @@ export default function ScannerCameraPanel({
       {shouldShowFallback ? <div className={styles.fallback} aria-hidden="true" /> : null}
 
       <div className={styles.statusOverlay} role="status" aria-live="polite">
-        <span className={styles.statusText}>{error || status}</span>
+        {statusContent && !error ? (
+          <span className={styles.statusContent}>{statusContent}</span>
+        ) : (
+          <span className={styles.statusText}>{error || status}</span>
+        )}
         {busy ? <span className={styles.spinner} aria-hidden="true" /> : null}
       </div>
 

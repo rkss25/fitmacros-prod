@@ -5,6 +5,7 @@ import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import { appIcons } from '../../components/ui/appIcons';
 import { captureFoodScanImageFileFromVideo } from '../../lib/images/optimizeFoodScanImage';
 import ScannerCameraPanel from './ScannerCameraPanel';
+import ScannerResultSummary from './ScannerResultSummary';
 import {
   applyScannerCameraZoom,
   getScannerCameraZoomCapabilities,
@@ -45,6 +46,7 @@ export default function MealScannerComposer({
   const [busy, setBusy] = useState(false);
   const [capturedFile, setCapturedFile] = useState(null);
   const [capturedPreviewUrl, setCapturedPreviewUrl] = useState('');
+  const [pendingResult, setPendingResult] = useState(null);
   const [confirmState, setConfirmState] = useState('idle');
   const [zoomCapabilities, setZoomCapabilities] = useState(FALLBACK_ZOOM_CAPABILITIES);
   const [zoomValue, setZoomValue] = useState(1);
@@ -52,6 +54,7 @@ export default function MealScannerComposer({
   const [zoomControlsActive, setZoomControlsActive] = useState(true);
 
   const hasCapturedPhoto = Boolean(capturedFile && capturedPreviewUrl);
+  const hasReadyResult = Boolean(pendingResult);
   const zoomPresets = useMemo(
     () => buildZoomPresets(zoomCapabilities, zoomValue),
     [zoomCapabilities, zoomValue]
@@ -74,6 +77,7 @@ export default function MealScannerComposer({
     }
     setCapturedPreviewUrl('');
     setCapturedFile(null);
+    setPendingResult(null);
   }, []);
 
   const startCamera = useCallback(async function startCamera() {
@@ -82,6 +86,7 @@ export default function MealScannerComposer({
     setBusy(true);
     setError('');
     setConfirmState('idle');
+    setPendingResult(null);
     setStatusText(STATUS.starting);
 
     try {
@@ -109,6 +114,7 @@ export default function MealScannerComposer({
       setError('');
       setBusy(false);
       setConfirmState('idle');
+      setPendingResult(null);
       pinchStartRef.current = null;
       window.clearTimeout(zoomFadeTimerRef.current);
       return undefined;
@@ -161,6 +167,7 @@ export default function MealScannerComposer({
 
     setBusy(true);
     setError('');
+    setPendingResult(null);
 
     try {
       const file = await captureFoodScanImageFileFromVideo(videoElement, {
@@ -175,11 +182,52 @@ export default function MealScannerComposer({
       setCapturedPreviewUrl(previewUrl);
       setCapturedFile(file);
       setStatusText(STATUS.captured);
-    } catch {
+      await estimateCapturedPhoto(file);
+    } catch (captureError) {
+      if (captureError?.code === 'estimate_failed') {
+        return;
+      }
       setStatusText(STATUS.unavailable);
       setError('Camera captured a blank image. Refresh camera and try again.');
-    } finally {
       setBusy(false);
+    }
+  }
+
+  async function estimateCapturedPhoto(file) {
+    setConfirmState('loading');
+    setBusy(true);
+    setError('');
+    setStatusText(STATUS.estimating);
+    stopCamera();
+
+    try {
+      const response = await onCapture?.(file);
+
+      if (!response?.ok || !response?.result) {
+        setConfirmState('idle');
+        setBusy(false);
+        setStatusText(STATUS.captured);
+        setError(response?.error || 'Unable to estimate this photo. Try again or use Manual.');
+        const errorObject = new Error('estimate_failed');
+        errorObject.code = 'estimate_failed';
+        throw errorObject;
+      }
+
+      setPendingResult(response.result);
+      setStatusText(STATUS.readyResult);
+      setConfirmState('idle');
+      setBusy(false);
+    } catch (errorObject) {
+      if (errorObject?.code === 'estimate_failed') {
+        throw errorObject;
+      }
+      setConfirmState('idle');
+      setBusy(false);
+      setStatusText(STATUS.captured);
+      setError('Meal scan could not process this photo. Try again or use Manual.');
+      const wrappedError = new Error('estimate_failed');
+      wrappedError.code = 'estimate_failed';
+      throw wrappedError;
     }
   }
 
@@ -188,40 +236,18 @@ export default function MealScannerComposer({
       return;
     }
 
-    if (!capturedFile) {
-      setError('Capture a photo first.');
-      setStatusText(STATUS.ready);
+    if (pendingResult) {
+      onResult?.(pendingResult);
       return;
     }
 
-    setConfirmState('loading');
-    setBusy(true);
-    setError('');
-    setStatusText(STATUS.estimating);
-    stopCamera();
-
-    try {
-      const response = await onCapture?.(capturedFile);
-
-      if (!response?.ok || !response?.result) {
-        setConfirmState('idle');
-        setBusy(false);
-        setStatusText(STATUS.captured);
-        setError(response?.error || 'Unable to estimate this photo. Try again or use Manual.');
-        return;
-      }
-
-      setStatusText(STATUS.readyResult);
-      setConfirmState('success');
-      window.setTimeout(() => {
-        onResult?.(response.result);
-      }, 360);
-    } catch {
-      setConfirmState('idle');
-      setBusy(false);
-      setStatusText(STATUS.captured);
-      setError('Meal scan could not process this photo. Try again or use Manual.');
+    if (capturedFile) {
+      await estimateCapturedPhoto(capturedFile).catch(() => {});
+      return;
     }
+
+    setError('Capture a photo first.');
+    setStatusText(STATUS.ready);
   }
 
   function handleCameraRefresh() {
@@ -329,6 +355,7 @@ export default function MealScannerComposer({
             frozenFrame={capturedPreviewUrl}
             frozenFrameAlt="Captured meal photo preview"
             status={statusText}
+            statusContent={hasReadyResult ? <ScannerResultSummary result={pendingResult} /> : null}
             error={error}
             busy={busy || confirmState === 'loading'}
             unavailable={showCameraRecovery}

@@ -1,11 +1,3 @@
-## MEAL-SCANNER-GEMINI-PROVIDER-DIAGNOSTICS-01 — Add Gemini provider diagnostics and schema fallback
-
-- Added safe Gemini provider diagnostics for Meal Scanner failures so logs include provider status/code/message, request mode, model, and fallback metadata without logging API keys, image payloads, prompts, or raw meal content.
-- Added a one-time prompt-only JSON fallback request when the structured-schema Gemini request is rejected or the provider reports a retriable schema/backend failure.
-- Split Meal Scanner provider failure mapping into more specific backend codes for provider auth/config failures, invalid provider requests, provider unavailability, rate limits, empty estimates, and parse failures.
-- Added backend tests for prompt-only fallback request construction, sanitized provider-error summaries, and schema-fallback retry eligibility.
-- Preserved the in-app Meal Scanner camera UI, captured-photo preview, shared composer drag behavior, scanner kcal authority, barcode cache logic, Firestore rules, Storage rules, indexes, billing, and manual food logging behavior.
-
 ## MEAL-SCANNER-IN-APP-CAMERA-PRODUCTIZATION-01 — Add in-app Meal Scanner camera flow
 
 - Added a fitmacros-owned Meal Scanner camera composer with in-app live preview, capture button, captured-photo preview, Retake, Use photo, Close, and native-camera fallback controls.
