@@ -1,3 +1,13 @@
+## SCANNER-STABILIZATION-SPINNER-RETRY-FORMATTING-01 — Keep scanner processing in status and polish scanner text
+
+- Kept Meal Scanner and Barcode Scanner processing feedback inside the existing status pill only so the footer check button no longer switches into a loading spinner during meal estimation or barcode lookup.
+- Kept the successful Meal Scanner result state clean by hiding the retake/retry control once an estimate is ready, while preserving retake after failed photo estimates.
+- Prevented the Meal Scanner footer check action from reusing the same captured photo for another estimate; failed photo estimates now require retaking the photo before another request.
+- Formatted scanner result names for display so lowercase provider values such as `apple` render as `Apple` in the compact scanner result and scanner-opened meal composer.
+- Formatted scanner confidence values as title case and added spacing before scanner notes in generated meal descriptions.
+- Added foreground/background camera lifecycle recovery for open scanner views so camera streams are stopped when the app is backgrounded and restarted once visible again only when no captured/result state is active.
+- Preserved scanner shell layout, x/check buttons, compact result design, backend Gemini logic, barcode lookup/cache logic, Firestore rules, Storage rules, indexes, billing, and scanner kcal authority.
+
 ## MEAL-SCANNER-IN-APP-CAMERA-PRODUCTIZATION-01 — Add in-app Meal Scanner camera flow
 
 - Added a fitmacros-owned Meal Scanner camera composer with in-app live preview, capture button, captured-photo preview, Retake, Use photo, Close, and native-camera fallback controls.

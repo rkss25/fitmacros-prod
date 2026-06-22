@@ -327,3 +327,14 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 - Manual barcode input remains deliberate to avoid backend calls while typing: first check performs lookup and displays the compact result; the next check opens the Meal Composer.
 - The shared `ScannerResultSummary` component owns the compact name/macros format so Barcode and Meal Scanner do not drift.
 - This phase is frontend-only. Firebase Functions, Firestore rules, Storage rules, indexes, Gemini provider behavior, barcode cache behavior, billing, and scanner kcal authority are unchanged.
+
+## 2026-06-22 — Scanner stabilization: status-owned loading, retry visibility, and text polish
+
+- This follow-up keeps the Phase 4 scanner UI shell unchanged and only corrects scanner behavior inside the existing controls/status layer.
+- Meal Scanner and Barcode Scanner now keep API processing spinners in the status pill. The footer check button remains visually stable during photo estimation, camera barcode lookup, and manual barcode lookup.
+- Successful Meal Scanner estimates hide the retake/retry affordance so users do not accidentally waste additional AI calls after a valid estimate. Failed estimates still allow retaking the photo before trying again.
+- The Meal Scanner no longer retries the same captured file from the footer check action. One capture produces one automatic estimate; another estimate requires a new capture.
+- Scanner result names and scanner confidence labels are display-formatted for readability, and generated descriptions add a blank line before scanner notes.
+- Scanner camera recovery now handles app foreground/background transitions by pausing the camera when the scanner is open and the app becomes hidden, then restarting only when the app is visible and still in an uncaptured/no-result state.
+- This phase is frontend-only. Firebase Functions, Firestore rules, Storage rules, indexes, Gemini provider behavior, barcode cache behavior, billing, and scanner kcal authority are unchanged.
+

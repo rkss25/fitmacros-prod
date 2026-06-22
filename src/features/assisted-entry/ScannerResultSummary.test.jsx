@@ -8,7 +8,7 @@ describe('ScannerResultSummary', () => {
     render(
       <ScannerResultSummary
         result={{
-          name: 'Apple',
+          name: 'apple',
           kcal: 104.4,
           proteinG: 0.3,
           carbsG: 27.8,
@@ -21,11 +21,11 @@ describe('ScannerResultSummary', () => {
     expect(screen.getByText('104 kcal · 0.3g P · 27.8g C · 0.2g F')).toBeInTheDocument();
   });
 
-  it('falls back to totals fields for barcode and food-photo results', () => {
+  it('formats compact scanner result names and falls back to totals fields', () => {
     render(
       <ScannerResultSummary
         result={{
-          productName: 'Protein Bar',
+          productName: 'protein bar',
           totals: {
             calories: 220,
             protein: 20,

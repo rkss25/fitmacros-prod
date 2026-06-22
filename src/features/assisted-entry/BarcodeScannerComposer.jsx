@@ -21,6 +21,7 @@ const STATUS = {
   scanning: 'Scanning barcode…',
   lookup: 'Looking up product…',
   readyProduct: 'Product ready.',
+  paused: 'Camera paused.',
   unavailable: 'Camera unavailable. Enter barcode below.',
 };
 
@@ -39,6 +40,8 @@ export default function BarcodeScannerComposer({
   const scannerBusyRef = useRef(false);
   const confirmStateRef = useRef('idle');
   const retryTimerRef = useRef(null);
+  const frozenFrameRef = useRef('');
+  const pendingResultRef = useRef(null);
   const [manualBarcode, setManualBarcode] = useState('');
   const [frozenFrame, setFrozenFrame] = useState('');
   const [pendingResult, setPendingResult] = useState(null);
@@ -59,6 +62,14 @@ export default function BarcodeScannerComposer({
   useEffect(() => {
     confirmStateRef.current = confirmState;
   }, [confirmState]);
+
+  useEffect(() => {
+    frozenFrameRef.current = frozenFrame;
+  }, [frozenFrame]);
+
+  useEffect(() => {
+    pendingResultRef.current = pendingResult;
+  }, [pendingResult]);
 
   const normalizedManualBarcode = normalizeScannerBarcode(manualBarcode);
   const hasReadyResult = Boolean(pendingResult && pendingBarcode && pendingBarcode === normalizedManualBarcode);
@@ -254,6 +265,53 @@ export default function BarcodeScannerComposer({
 
   useEffect(() => {
     if (!open) {
+      return undefined;
+    }
+
+    function canPauseCamera() {
+      return openRef.current
+        && !frozenFrameRef.current
+        && !pendingResultRef.current
+        && !scannerBusyRef.current
+        && confirmStateRef.current !== 'loading';
+    }
+
+    function canRestartCamera() {
+      return canPauseCamera()
+        && [STATUS.paused, STATUS.unavailable].includes(statusTextRef.current);
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === 'hidden') {
+        if (canPauseCamera()) {
+          stopScanner();
+          setStatusText(STATUS.paused);
+        }
+        return;
+      }
+
+      if (canRestartCamera()) {
+        startScanner();
+      }
+    }
+
+    function handleFocus() {
+      if (document.visibilityState !== 'hidden' && canRestartCamera()) {
+        startScanner();
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', handleFocus);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [open, startScanner, stopScanner]);
+
+  useEffect(() => {
+    if (!open) {
       scannerRunIdRef.current += 1;
       window.clearTimeout(retryTimerRef.current);
       stopScanner();
@@ -304,6 +362,10 @@ export default function BarcodeScannerComposer({
   }
 
   async function handleConfirm() {
+    if (scannerBusy) {
+      return;
+    }
+
     const barcode = normalizeScannerBarcode(manualBarcode);
 
     if (!barcode || barcode.length < 6) {
@@ -318,7 +380,7 @@ export default function BarcodeScannerComposer({
       return;
     }
 
-    setConfirmState('loading');
+    setConfirmState('idle');
     setScannerBusy(true);
     setStatusText(STATUS.lookup);
     setError('');
@@ -370,7 +432,7 @@ export default function BarcodeScannerComposer({
           confirmTitle="Confirm barcode"
           loadingTitle="Looking up…"
           successTitle="Ready"
-          confirmState={confirmState}
+          confirmState="idle"
           confirmDisabled={confirmDisabled}
         />
       }

@@ -19,6 +19,7 @@ const STATUS = {
   captured: 'Photo ready.',
   estimating: 'Estimating meal…',
   readyResult: 'Ready.',
+  paused: 'Camera paused.',
   unavailable: 'Camera unavailable.',
 };
 
@@ -41,6 +42,11 @@ export default function MealScannerComposer({
   const previewUrlRef = useRef('');
   const pinchStartRef = useRef(null);
   const zoomFadeTimerRef = useRef(null);
+  const openRef = useRef(false);
+  const hasCapturedPhotoRef = useRef(false);
+  const hasReadyResultRef = useRef(false);
+  const busyRef = useRef(false);
+  const statusTextRef = useRef(STATUS.ready);
   const [statusText, setStatusText] = useState(STATUS.ready);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -59,6 +65,26 @@ export default function MealScannerComposer({
     () => buildZoomPresets(zoomCapabilities, zoomValue),
     [zoomCapabilities, zoomValue]
   );
+
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
+
+  useEffect(() => {
+    hasCapturedPhotoRef.current = hasCapturedPhoto;
+  }, [hasCapturedPhoto]);
+
+  useEffect(() => {
+    hasReadyResultRef.current = hasReadyResult;
+  }, [hasReadyResult]);
+
+  useEffect(() => {
+    busyRef.current = busy;
+  }, [busy]);
+
+  useEffect(() => {
+    statusTextRef.current = statusText;
+  }, [statusText]);
 
   const stopCamera = useCallback(function stopCamera() {
     cameraSessionRef.current?.stop?.();
@@ -241,8 +267,9 @@ export default function MealScannerComposer({
       return;
     }
 
-    if (capturedFile) {
-      await estimateCapturedPhoto(capturedFile).catch(() => {});
+    if (busy || capturedFile) {
+      setError('Retake the photo to try again.');
+      setStatusText(STATUS.captured);
       return;
     }
 
@@ -307,6 +334,52 @@ export default function MealScannerComposer({
     scheduleZoomControlsFade();
   }
 
+  useEffect(() => {
+    if (!open) {
+      return undefined;
+    }
+
+    function canPauseCamera() {
+      return openRef.current
+        && !hasCapturedPhotoRef.current
+        && !hasReadyResultRef.current
+        && !busyRef.current;
+    }
+
+    function canRestartCamera() {
+      return canPauseCamera()
+        && [STATUS.paused, STATUS.unavailable].includes(statusTextRef.current);
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === 'hidden') {
+        if (canPauseCamera()) {
+          stopCamera();
+          setStatusText(STATUS.paused);
+        }
+        return;
+      }
+
+      if (canRestartCamera()) {
+        startCamera();
+      }
+    }
+
+    function handleFocus() {
+      if (document.visibilityState !== 'hidden' && canRestartCamera()) {
+        startCamera();
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', handleFocus);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [open, startCamera, stopCamera]);
+
   if (!open) {
     return null;
   }
@@ -337,7 +410,7 @@ export default function MealScannerComposer({
           confirmTitle="Use photo"
           loadingTitle="Estimating…"
           successTitle="Ready"
-          confirmState={confirmState}
+          confirmState="idle"
           confirmDisabled={false}
         />
       }
@@ -380,7 +453,7 @@ export default function MealScannerComposer({
                   ))}
                 </div>
               ) : null}
-              {hasCapturedPhoto ? (
+              {hasCapturedPhoto && !hasReadyResult ? (
                 <button
                   type="button"
                   className={styles.retakeButton}
@@ -389,14 +462,15 @@ export default function MealScannerComposer({
                 >
                   <RetakeIcon size={20} strokeWidth={2.2} aria-hidden="true" />
                 </button>
-              ) : (
+              ) : null}
+              {!hasCapturedPhoto ? (
                 <button
                   type="button"
                   className={styles.captureButton}
                   onClick={handleCapturePhoto}
                   aria-label="Capture meal photo"
                 />
-              )}
+              ) : null}
             </div>
           </ScannerCameraPanel>
         </div>

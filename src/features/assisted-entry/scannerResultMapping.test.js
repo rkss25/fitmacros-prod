@@ -50,7 +50,7 @@ describe('scannerResultMapping', () => {
     expect(form.description).toContain('Protein Bar (Test Brand) — 1 bar');
     expect(form.description).toContain('220 kcal • 20g protein • 24g carbs • 7g fat');
     expect(form.description).toContain('Nutrition basis: serving');
-    expect(form.description).toContain('Confidence: high');
+    expect(form.description).toContain('Confidence: High');
   });
 
   it('maps food photo estimates into the template form shape with component breakdown copy', () => {
@@ -86,7 +86,7 @@ describe('scannerResultMapping', () => {
     }, 'template');
 
     expect(form).toMatchObject({
-      name: 'Scanned meal',
+      name: 'Scanned Meal',
       defaultServings: '1',
       kcal: '510',
       proteinG: '51',
@@ -99,7 +99,8 @@ describe('scannerResultMapping', () => {
     expect(form.description).toContain('White Rice — about 200g');
     expect(form.description).toContain('Total estimate');
     expect(form.description).toContain('510 kcal • 51g protein • 57g carbs • 6g fat');
-    expect(form.description).toContain('Confidence: medium');
+    expect(form.description).toContain('Confidence: Medium');
+    expect(form.description).toContain('Confidence: Medium\n\nNote: Plate size is estimated.');
     expect(form.description).toContain('Image-based nutrition estimates may be inaccurate. Review before logging.');
   });
 

@@ -30,6 +30,24 @@ function normalizeText(value) {
   return String(value || '').trim();
 }
 
+function formatTitleText(value, fallback = '') {
+  const normalized = normalizeText(value || fallback).replace(/\s+/g, ' ');
+  if (!normalized) return normalizeText(fallback);
+
+  return normalized
+    .split(' ')
+    .map((word) => {
+      if (!/[A-Za-z]/.test(word)) return word;
+      if (/[A-Z]/.test(word.slice(1)) && /[a-z]/.test(word)) return word;
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    })
+    .join(' ');
+}
+
+function formatLabelValue(value) {
+  return formatTitleText(value);
+}
+
 function readFoodCalories(food = {}) {
   return toPositiveNumber(food.calories ?? food.kcal ?? food.energyKcal ?? food.energy_kcal);
 }
@@ -49,8 +67,8 @@ function normalizeFoodItem(food = {}) {
 
   return {
     ...food,
-    name,
-    brand: normalizeText(food.brand),
+    name: formatTitleText(name),
+    brand: formatTitleText(food.brand),
     servingSize: normalizeText(food.servingSize || food.servingDescription),
     calories: readFoodCalories(food),
     protein: readFoodMacro(food, ['protein', 'proteinG']),
@@ -132,7 +150,7 @@ function buildFoodBreakdownLines(foods = []) {
       ? `about ${roundToSingleDecimal(weight)}g`
       : serving || 'serving estimate';
     const brand = normalizeText(food.brand);
-    const title = brand ? `${food.name} (${brand})` : food.name;
+    const title = brand ? `${formatTitleText(food.name)} (${brand})` : formatTitleText(food.name);
 
     return [
       `${title} — ${details}`,
@@ -166,8 +184,8 @@ function buildBarcodeDescription(result = {}) {
     if (serving) lines.push(`Serving: ${serving}`);
   }
   if (nutritionBasis) lines.push('', `Nutrition basis: ${nutritionBasis}`);
-  if (confidence) lines.push('', `Confidence: ${confidence}`);
-  if (qualityNote) lines.push(`Note: ${qualityNote}`);
+  if (confidence) lines.push('', `Confidence: ${formatLabelValue(confidence)}`);
+  if (qualityNote) lines.push('', `Note: ${qualityNote}`);
 
   return lines.join('\n');
 }
@@ -187,9 +205,9 @@ function buildPhotoDescription(result = {}) {
     lines.push('', 'Total estimate', formatMacroLine(totals));
   }
 
-  if (confidence) lines.push('', `Confidence: ${confidence}`);
-  if (note) lines.push(`Note: ${note}`);
-  lines.push('Image-based nutrition estimates may be inaccurate. Review before logging.');
+  if (confidence) lines.push('', `Confidence: ${formatLabelValue(confidence)}`);
+  if (note) lines.push('', `Note: ${note}`);
+  lines.push('', 'Image-based nutrition estimates may be inaccurate. Review before logging.');
 
   return lines.join('\n');
 }
@@ -205,7 +223,7 @@ export function buildMealFormFromScannerResult(result = {}, target = 'quick_log'
   const firstFoodName = foods[0]?.name || '';
   const base = {
     category: 'breakfast',
-    name: normalizeText(result.name || result.productName || result.estimatedFoodName || (foods.length > 1 ? 'Scanned meal' : firstFoodName) || 'Scanned food'),
+    name: formatTitleText(result.name || result.productName || result.estimatedFoodName || (foods.length > 1 ? 'Scanned meal' : firstFoodName) || 'Scanned food'),
     foodIconId: '',
     foodImage: null,
     pendingFoodImage: null,

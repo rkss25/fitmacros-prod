@@ -27,7 +27,21 @@ function readResultTitle(result = {}) {
     .map((value) => String(value || '').trim())
     .find(Boolean);
 
-  return title || 'Scanned item';
+  return formatScannerResultTitle(title || 'Scanned item');
+}
+
+function formatScannerResultTitle(value) {
+  const normalized = String(value || '').trim().replace(/\s+/g, ' ');
+  if (!normalized) return 'Scanned item';
+
+  return normalized
+    .split(' ')
+    .map((word) => {
+      if (!/[A-Za-z]/.test(word)) return word;
+      if (/[A-Z]/.test(word.slice(1)) && /[a-z]/.test(word)) return word;
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    })
+    .join(' ');
 }
 
 function readNumeric(result = {}, directKeys = [], nestedPath = []) {
