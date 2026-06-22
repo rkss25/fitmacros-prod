@@ -51,12 +51,6 @@
 }
 
 .clearButton {
-  --icon-button-size: 28px;
-  --icon-button-color: var(--text-secondary);
-  --icon-button-hover-color: var(--text-secondary);
-  --icon-button-surface-background: var(--button-background);
-  --icon-button-hover-background: var(--icon-button-surface-background);
-  --icon-button-highlight-color: var(--color-brand-accent);
   position: absolute;
   right: 6px;
   top: 50%;
@@ -69,8 +63,3 @@
   transform: translateY(-50%);
 }
 
-.clearButton[data-pressed='true'] {
-  box-shadow:
-    var(--icon-button-base-shadow),
-    inset 0 0 0 1px var(--icon-button-highlight-color);
-}

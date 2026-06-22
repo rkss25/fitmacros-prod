@@ -15,7 +15,7 @@ const categoryOptions = [
 ];
 
 describe('LogSectionCard', () => {
-  it('renders active filter pill beside the count and clears it from the pill x', () => {
+  it('keeps the section header compact and exposes selected category clearing inside the filter menu', () => {
     const onFilterClear = vi.fn();
 
     render(
@@ -23,20 +23,25 @@ describe('LogSectionCard', () => {
         icon={TestIcon}
         title="Recent"
         statusText="10 items"
+        filterTitle="Filter recent category"
+        filterOptions={categoryOptions}
+        activeFilterKey="breakfast"
         activeFilterLabel="Breakfast"
+        onFilterSelect={vi.fn()}
         onFilterClear={onFilterClear}
       />
     );
 
     expect(screen.getByText('10 items')).toBeInTheDocument();
-    const clearButton = screen.getByRole('button', { name: 'Clear Breakfast filter' });
-    expect(clearButton).toHaveTextContent('Breakfast');
+    expect(screen.queryByRole('button', { name: 'Clear Breakfast filter' })).not.toBeInTheDocument();
 
-    fireEvent.click(clearButton);
+    fireEvent.click(screen.getByRole('button', { name: 'Filter recent category' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Breakfast filter' }));
+
     expect(onFilterClear).toHaveBeenCalledTimes(1);
   });
 
-  it('opens the section category filter menu with the shared funnel action', () => {
+  it('opens the section category filter menu with text-only category items', () => {
     const onFilterSelect = vi.fn();
 
     render(
@@ -51,7 +56,7 @@ describe('LogSectionCard', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Filter template category' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /Lunch/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Lunch' }));
 
     expect(onFilterSelect).toHaveBeenCalledWith('lunch');
   });

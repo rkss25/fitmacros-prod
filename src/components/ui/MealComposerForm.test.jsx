@@ -39,8 +39,10 @@ describe('MealComposerForm', () => {
       />
     );
 
+    const nameField = screen.getByRole('textbox', { name: 'Name' });
     const descriptionField = screen.getByRole('textbox', { name: 'Description' });
 
+    expect(nameField).not.toHaveAttribute('placeholder');
     expect(descriptionField).toBeInTheDocument();
     expect(descriptionField).toHaveAttribute('rows', '1');
     expect(descriptionField).toHaveAttribute('data-auto-resize', 'true');

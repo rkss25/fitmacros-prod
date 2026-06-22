@@ -1,14 +1,12 @@
 import { forwardRef } from 'react';
 
-import IconButton from './IconButton';
+import CompactClearButton from './CompactClearButton';
 import { appIcons } from './appIcons';
 import { getControlA11yProps } from './sharedInputA11y';
 import { sharedTextEntryControlClassName } from './sharedFieldStyles';
 import styles from './SearchField.module.css';
 
 const SearchIcon = appIcons.actions.search;
-const ClearIcon = appIcons.actions.clear;
-
 function joinClassNames(...values) {
   return values.filter(Boolean).join(' ');
 }
@@ -74,19 +72,12 @@ const SearchField = forwardRef(function SearchField({
         spellCheck="false"
       />
       {hasValue ? (
-        <IconButton
-          icon={ClearIcon}
+        <CompactClearButton
           onClick={handleClear}
           title="Clear search"
           aria-label="Clear search"
           className={styles.clearButton}
           disabled={disabled}
-          size={14}
-          strokeWidth={2.15}
-          allowCustomSize
-          surface="always"
-          highlight="hover"
-          noPressEffect
         />
       ) : null}
     </div>

@@ -1,3 +1,13 @@
+## QUICK-LOG-SECTION-FILTER-CLEANUP-01 — Clean Quick Log section filters and sticky ad placement
+
+- Removed the active category pill from Quick Log section headers so the count row stays compact.
+- Switched the section filter trigger from Funnel to FunnelX whenever a category filter is active.
+- Removed icons from section category menu rows and added a selected-row clear affordance using the shared compact clear button.
+- Extracted the shared search-field clear x into `CompactClearButton` and migrated `SearchField` to use it.
+- Moved the Quick Log ad slot directly under the sticky search/source-filter card so it stays visible above section content instead of sitting below the food sections.
+- Removed the default food-name placeholder from the shared meal composer while preserving labels, validation, and field behavior.
+- Preserved Quick Log source filters, Recent 10-item behavior, Meals screen filters, scanner kcal/composer logic, backend Functions, Firestore rules, Storage rules, indexes, billing, and manual write logic.
+
 ## QUICK-LOG-SOURCE-FILTER-SECTION-CATEGORY-01 — Move Quick Log category filtering into section headers
 
 - Changed the Quick Log top filter from meal categories to source filters: `Templates`, `Recent`, `Favorites`, and `Curated`, with no `All` option.

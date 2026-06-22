@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom';
 import { appIcons } from './appIcons';
 import PremiumLockBadge from '../premium/PremiumLockBadge';
+import CompactClearButton from './CompactClearButton';
 import IconButton from './IconButton';
 import { compactActionMenuConfig } from './sharedButtonStyles';
 import styles from './ActionMenu.module.css';
@@ -255,9 +256,9 @@ export default function ActionMenu({
             >
               <div className={styles.list}>
               {items.map((item, index) => {
-                const Icon = item.icon;
-
-                return (
+                const Icon = item.hideIcon ? null : item.icon;
+                const hasTrailingAction = typeof item.trailingAction?.onSelect === 'function';
+                const itemButton = (
                   <button
                     key={item.key || item.label}
                     ref={(el) => {
@@ -274,17 +275,22 @@ export default function ActionMenu({
                     disabled={disabled || item.disabled}
                     className={[
                       styles.item,
-                      index > 0 ? styles.itemDivided : '',
+                      !hasTrailingAction && index > 0 ? styles.itemDivided : '',
+                      item.hideIcon ? styles.itemNoIcon : '',
+                      hasTrailingAction ? styles.itemPlain : '',
+                      item.active ? styles.itemSelected : '',
                       item.tone === 'danger' ? styles.itemDanger : '',
                       disabled || item.disabled ? styles.itemDisabled : '',
                     ].filter(Boolean).join(' ')}
                   >
-                    <div className={styles.itemIcon} aria-hidden="true">
-                      <Icon
-                        size={compactActionMenuConfig.itemIconSize}
-                        strokeWidth={item.strokeWidth || 2.05}
-                      />
-                    </div>
+                    {Icon ? (
+                      <div className={styles.itemIcon} aria-hidden="true">
+                        <Icon
+                          size={compactActionMenuConfig.itemIconSize}
+                          strokeWidth={item.strokeWidth || 2.05}
+                        />
+                      </div>
+                    ) : null}
 
                     <div className={styles.itemCopy}>
                       <div className={styles.itemLabel}>{item.label}</div>
@@ -294,8 +300,42 @@ export default function ActionMenu({
                         </div>
                       ) : null}
                     </div>
-                    {item.premiumLocked ? <PremiumLockBadge className={styles.itemLockBadge} /> : <span className={styles.itemMetaPlaceholder} aria-hidden="true" />}
+                    {item.premiumLocked ? (
+                      <PremiumLockBadge className={styles.itemLockBadge} />
+                    ) : !hasTrailingAction ? (
+                      <span className={styles.itemMetaPlaceholder} aria-hidden="true" />
+                    ) : null}
                   </button>
+                );
+
+                if (!hasTrailingAction) {
+                  return itemButton;
+                }
+
+                return (
+                  <div
+                    key={item.key || item.label}
+                    className={[
+                      styles.itemShell,
+                      index > 0 ? styles.itemDivided : '',
+                    ].filter(Boolean).join(' ')}
+                  >
+                    {itemButton}
+                    <CompactClearButton
+                      className={styles.itemTrailingAction}
+                      title={item.trailingAction.title || `Clear ${item.label}`}
+                      aria-label={item.trailingAction['aria-label'] || item.trailingAction.title || `Clear ${item.label}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onOpenChange?.(false);
+                        item.trailingAction.onSelect();
+                        triggerRef.current?.querySelector('button')?.blur?.();
+                      }}
+                      disabled={disabled || item.disabled}
+                      size={12}
+                      strokeWidth={2.25}
+                    />
+                  </div>
                 );
               })}
               </div>

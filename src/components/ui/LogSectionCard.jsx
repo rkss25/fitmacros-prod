@@ -26,6 +26,7 @@ export default function LogSectionCard({
   headerActions = [],
   headerExtras = null,
   filterOptions = [],
+  activeFilterKey = '',
   activeFilterLabel = '',
   onFilterSelect,
   onFilterClear,
@@ -40,8 +41,7 @@ export default function LogSectionCard({
 }) {
   const [filterMenuOpen, setFilterMenuOpen] = useState(false);
   const ToggleIcon = expanded ? appIcons.controls.collapse : appIcons.controls.expand;
-  const FilterIcon = appIcons.controls.filter;
-  const ClearIcon = appIcons.actions.clear;
+  const FilterIcon = activeFilterLabel ? appIcons.controls.filterActive : appIcons.controls.filter;
   const hasFilterMenu = filterOptions.length > 0 && typeof onFilterSelect === 'function';
   const canToggle = typeof onToggle === 'function' && !disabled;
   const resolvedToggleTitle =
@@ -69,21 +69,6 @@ export default function LogSectionCard({
           <div className={styles.titleRow}>
             <h3 className={styles.title}>{title}</h3>
             {statusText ? <CountPill className={styles.countPill}>{statusText}</CountPill> : null}
-            {activeFilterLabel ? (
-              <button
-                type="button"
-                className={styles.activeFilterPill}
-                onClick={onFilterClear}
-                disabled={disabled || typeof onFilterClear !== 'function'}
-                title={`Clear ${activeFilterLabel} filter`}
-                aria-label={`Clear ${activeFilterLabel} filter`}
-              >
-                <span>{activeFilterLabel}</span>
-                <span className={styles.activeFilterClear} aria-hidden="true">
-                  <ClearIcon size={10} strokeWidth={2.6} />
-                </span>
-              </button>
-            ) : null}
           </div>
           {metaText ? <p className={joinClassNames(styles.meta, metaClassName)}>{metaText}</p> : null}
         </div>
@@ -92,11 +77,23 @@ export default function LogSectionCard({
           {headerExtras}
           {hasFilterMenu ? (
             <ActionMenu
-              items={filterOptions.map((option) => ({
-                ...option,
-                icon: option.icon || FilterIcon,
-                onSelect: () => onFilterSelect(option.key),
-              }))}
+              items={filterOptions.map((option) => {
+                const active = activeFilterKey === option.key;
+
+                return {
+                  ...option,
+                  active,
+                  hideIcon: true,
+                  onSelect: () => onFilterSelect(option.key),
+                  trailingAction: active && typeof onFilterClear === 'function'
+                    ? {
+                        title: `Clear ${option.label} filter`,
+                        'aria-label': `Clear ${option.label} filter`,
+                        onSelect: onFilterClear,
+                      }
+                    : null,
+                };
+              })}
               open={filterMenuOpen}
               onOpenChange={setFilterMenuOpen}
               triggerTitle={filterTitle}

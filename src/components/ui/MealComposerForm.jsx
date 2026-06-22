@@ -30,7 +30,7 @@ export default function MealComposerForm({
   logNowChecked = false,
   onToggleLogNow,
   logNowDisabled = false,
-  namePlaceholder = 'e.g. Chicken rice bowl',
+  namePlaceholder = '',
   saveTitle = 'Save',
   cancelTitle = 'Cancel',
   savingTitle = 'Saving…',
@@ -75,7 +75,7 @@ export default function MealComposerForm({
               value={form.name}
               onValueChange={(value) => onFieldChange('name', value)}
               limitKey="foodName"
-              placeholder={namePlaceholder}
+              placeholder={namePlaceholder || undefined}
               disabled={disabled}
               name="meal-name"
               id="meal-name"

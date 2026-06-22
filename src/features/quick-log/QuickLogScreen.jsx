@@ -529,6 +529,7 @@ export default function QuickLogScreen() {
   const activeCategoryLabel = categoryOptions.find((option) => option.key === activeCategory)?.label || '';
   const sharedSectionFilterProps = {
     filterOptions: categoryOptions,
+    activeFilterKey: activeCategory,
     activeFilterLabel: activeCategoryLabel,
     onFilterSelect: setActiveCategory,
     onFilterClear: () => setActiveCategory(''),
@@ -549,6 +550,7 @@ export default function QuickLogScreen() {
           quickAddMenuItems={quickAddMenuItems}
           quickAddTriggerTitle="Add food"
         />
+        <AdSlot placementKey="quickLogAfterSticky" />
       </div>
 
       <div className={screenStyles.sections}>
@@ -889,7 +891,6 @@ export default function QuickLogScreen() {
           ) : null}
         </LogSectionCard>
         ) : null}
-        <AdSlot placementKey="quickLogAfterSticky" />
       </div>
 
       {premiumPromptModal}

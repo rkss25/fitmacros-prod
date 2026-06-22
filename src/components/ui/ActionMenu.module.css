@@ -118,3 +118,31 @@
   width: 18px;
   height: 1px;
 }
+
+.itemShell {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.itemNoIcon {
+  grid-template-columns: minmax(0, 1fr) 18px;
+  padding-inline: 10px 8px;
+}
+
+.itemPlain {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.itemSelected {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.itemTrailingAction {
+  --icon-button-size: 28px;
+  justify-self: end;
+}
