@@ -37,19 +37,19 @@ export default function MealScannerComposer({
 }) {
   const videoRef = useRef(null);
   const cameraSessionRef = useRef(null);
-  const previewUrlRef = useRef('');
   const pinchStartRef = useRef(null);
+  const zoomFadeTimerRef = useRef(null);
   const [statusText, setStatusText] = useState(STATUS.ready);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [capturedFile, setCapturedFile] = useState(null);
-  const [capturedPreviewUrl, setCapturedPreviewUrl] = useState('');
   const [confirmState, setConfirmState] = useState('idle');
   const [zoomCapabilities, setZoomCapabilities] = useState(FALLBACK_ZOOM_CAPABILITIES);
   const [zoomValue, setZoomValue] = useState(1);
   const [visualZoom, setVisualZoom] = useState(1);
+  const [zoomControlsActive, setZoomControlsActive] = useState(true);
 
-  const hasCapturedPhoto = Boolean(capturedFile && capturedPreviewUrl);
+  const hasCapturedPhoto = Boolean(capturedFile);
   const zoomPresets = useMemo(
     () => buildZoomPresets(zoomCapabilities, zoomValue),
     [zoomCapabilities, zoomValue]
@@ -61,14 +61,11 @@ export default function MealScannerComposer({
     setZoomCapabilities(FALLBACK_ZOOM_CAPABILITIES);
     setZoomValue(1);
     setVisualZoom(1);
+    window.clearTimeout(zoomFadeTimerRef.current);
+    setZoomControlsActive(true);
   }, []);
 
   const clearCapturedPreview = useCallback(function clearCapturedPreview() {
-    if (previewUrlRef.current) {
-      URL.revokeObjectURL(previewUrlRef.current);
-      previewUrlRef.current = '';
-    }
-    setCapturedPreviewUrl('');
     setCapturedFile(null);
   }, []);
 
@@ -87,6 +84,7 @@ export default function MealScannerComposer({
       setZoomCapabilities(capabilities);
       setZoomValue(capabilities.current || 1);
       setVisualZoom(1);
+      scheduleZoomControlsFade();
       setStatusText(STATUS.ready);
     } catch {
       setError(STATUS.unavailable);
@@ -105,6 +103,7 @@ export default function MealScannerComposer({
       setBusy(false);
       setConfirmState('idle');
       pinchStartRef.current = null;
+      window.clearTimeout(zoomFadeTimerRef.current);
       return undefined;
     }
 
@@ -114,10 +113,12 @@ export default function MealScannerComposer({
       stopCamera();
       clearCapturedPreview();
       pinchStartRef.current = null;
+      window.clearTimeout(zoomFadeTimerRef.current);
     };
   }, [clearCapturedPreview, open, startCamera, stopCamera]);
 
   async function applyZoom(nextZoom) {
+    activateZoomControls();
     const normalizedZoom = normalizeZoomValue(nextZoom, zoomCapabilities);
     setZoomValue(normalizedZoom);
 
@@ -126,11 +127,13 @@ export default function MealScannerComposer({
       const applied = await applyScannerCameraZoom(stream, normalizedZoom);
       if (applied) {
         setVisualZoom(1);
+        scheduleZoomControlsFade();
         return;
       }
     }
 
     setVisualZoom(Math.max(1, normalizedZoom));
+    scheduleZoomControlsFade();
   }
 
   async function handleCapturePhoto() {
@@ -154,15 +157,10 @@ export default function MealScannerComposer({
 
     try {
       const file = await captureFoodScanImageFileFromVideo(videoElement, {
+        stream: cameraSessionRef.current?.stream || null,
         zoomScale: visualZoom,
       });
-      const previewUrl = URL.createObjectURL(file);
-      if (previewUrlRef.current) {
-        URL.revokeObjectURL(previewUrlRef.current);
-      }
-      previewUrlRef.current = previewUrl;
       setCapturedFile(file);
-      setCapturedPreviewUrl(previewUrl);
       setStatusText(STATUS.captured);
     } catch {
       setError('Couldn’t capture photo. Try again.');
@@ -231,6 +229,18 @@ export default function MealScannerComposer({
     onClose?.();
   }
 
+  function activateZoomControls() {
+    window.clearTimeout(zoomFadeTimerRef.current);
+    setZoomControlsActive(true);
+  }
+
+  function scheduleZoomControlsFade() {
+    window.clearTimeout(zoomFadeTimerRef.current);
+    zoomFadeTimerRef.current = window.setTimeout(() => {
+      setZoomControlsActive(false);
+    }, 1000);
+  }
+
   function handleTouchStart(event) {
     if (event.touches.length !== 2 || hasCapturedPhoto || confirmState === 'loading') {
       pinchStartRef.current = null;
@@ -256,6 +266,7 @@ export default function MealScannerComposer({
 
   function handleTouchEnd() {
     pinchStartRef.current = null;
+    scheduleZoomControlsFade();
   }
 
   if (!open) {
@@ -265,7 +276,7 @@ export default function MealScannerComposer({
   const previewStyle = visualZoom > 1
     ? { transform: `scale(${visualZoom})`, transformOrigin: 'center center' }
     : null;
-  const showNativeFallback = Boolean(error && !capturedPreviewUrl && statusText === STATUS.unavailable);
+  const showNativeFallback = Boolean(error && !hasCapturedPhoto && statusText === STATUS.unavailable);
 
   return (
     <BottomComposer
@@ -302,20 +313,20 @@ export default function MealScannerComposer({
         >
           <ScannerCameraPanel
             videoRef={videoRef}
-            frozenFrame={capturedPreviewUrl}
-            frozenFrameAlt="Captured meal photo preview"
+            frozenFrame=""
+            frozenFrameAlt="Meal scanner preview"
             status={statusText}
             error={error}
             busy={busy || confirmState === 'loading'}
             unavailable={showNativeFallback}
-            size="standard"
+            size="large"
             videoLabel="Meal Scanner camera preview"
             interactiveContent
             previewStyle={previewStyle}
           >
             <div className={styles.cameraControls}>
               {!hasCapturedPhoto ? (
-                <div className={styles.zoomControls} aria-label="Camera zoom controls">
+                <div className={zoomControlsActive ? styles.zoomControls : styles.zoomControlsFaded} aria-label="Camera zoom controls">
                   {zoomPresets.map((preset) => (
                     <button
                       key={preset.label}

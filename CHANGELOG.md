@@ -1,14 +1,3 @@
-## MEAL-SCANNER-SHARED-CAMERA-UI-ZOOM-ALIGNMENT-01 — Align Meal Scanner camera controls with scanner architecture
-
-- Cleaned the in-app Meal Scanner camera screen by keeping only the `Meal Scanner` title, removing the camera-screen subtitle/guidance copy, and hiding normal-state Close/Native camera buttons.
-- Restored the scanner-style footer action bar with `x` and check controls while keeping the check button visually available; the action now guards execution until a captured meal photo exists.
-- Updated the capture control to a smaller subtle transparent button with a 1px accent ring and kept it inside the camera panel for capture/retake.
-- Kept Meal Scanner on the shared scanner camera lifecycle helpers used by Barcode, including shared camera start/stop/fallback behavior, while preserving the different meal-photo capture behavior.
-- Added native camera zoom support when exposed by the browser camera track, plus visual pinch/preset zoom fallback that applies the same centered crop to the captured image.
-- Moved meal-photo canvas capture/crop into the in-house food scan image utility so the captured image matches the preview before the existing optimization/Gemini pipeline runs.
-- Changed the in-app Meal Scanner result sequence to stay in the Meal Scanner surface for `Use photo` loading and ready confirmation before opening the prefilled Meal Composer.
-- Preserved backend Gemini handling, barcode decoding, barcode cache logic, scanner kcal authority, Quick Log filters, Meals templates behavior, Firebase rules, Storage rules, indexes, billing, and manual logging.
-
 ## MEAL-SCANNER-IN-APP-CAMERA-PRODUCTIZATION-01 — Add in-app Meal Scanner camera flow
 
 - Added a fitmacros-owned Meal Scanner camera composer with in-app live preview, capture button, captured-photo preview, Retake, Use photo, Close, and native-camera fallback controls.

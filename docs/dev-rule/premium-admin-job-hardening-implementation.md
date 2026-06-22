@@ -232,9 +232,10 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 - The normal camera state no longer shows the earlier subtitle, extra guidance block, visible Close button, or visible Native camera button. Native camera fallback remains available only when in-app camera startup fails.
 - Meal Scanner continues to use the shared scanner camera lifecycle helpers used by Barcode for camera start/stop/fallback behavior, while retaining Meal Scanner-specific capture/review behavior.
 - The check action remains visually available like Barcode, but it is guarded: Barcode only initiates when a barcode value exists, and Meal Scanner only estimates after a photo has been captured.
-- Meal Scanner now supports native track zoom when the browser/device exposes camera zoom, and falls back to visual pinch/preset zoom. Visual zoom is applied to the captured canvas crop so the image sent through optimization matches the user preview.
+- Barcode and Meal Scanner now use the same larger shared camera height. Barcode keeps its manual input inside the camera view near the bottom so both scanner composers feel visually aligned.
+- Meal Scanner now supports native track zoom when the browser/device exposes camera zoom, and falls back to visual pinch/preset zoom. Visual zoom is applied to the captured canvas crop so the image sent through optimization matches the user preview. Zoom controls fade to a lighter transparent state shortly after selection.
 - Meal photo capture/crop logic now lives in the in-house food scan image utility before the existing `optimizeFoodScanImage` compression path sends the payload to Gemini.
-- The scanner stays in the Meal Scanner surface for the `Estimating…` spinner and `Ready` confirmation before opening the shared Meal Composer with prefilled fields.
+- The scanner stays in the Meal Scanner surface for the `Estimating…` spinner and `Ready` confirmation before opening the shared Meal Composer with prefilled fields, without swapping to a separate captured-photo preview surface.
 - No Firebase Functions, Firestore rules, Storage rules, or indexes changed in this phase. Deploy through Vercel for the frontend update only.
 
 ## 2026-06-22 — Meal Scanner in-app camera productization

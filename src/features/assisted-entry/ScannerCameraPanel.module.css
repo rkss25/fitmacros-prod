@@ -20,8 +20,8 @@
 }
 
 .panelLarge {
-  min-height: 280px;
-  height: clamp(300px, 52dvh, 520px);
+  min-height: 340px;
+  height: clamp(360px, 58dvh, 640px);
 }
 
 .preview {

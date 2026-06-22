@@ -4,7 +4,6 @@ import { BrowserMultiFormatReader } from '@zxing/browser';
 import BottomComposer from '../../components/ui/BottomComposer';
 import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import SearchField from '../../components/ui/SearchField';
-import { SharedFieldBlock } from '../../components/ui/SharedFormControls';
 import { lookupBarcodeValue, normalizeScannerBarcode } from './scannerCaptureProcessors';
 import {
   getCameraPermissionState,
@@ -385,29 +384,26 @@ export default function BarcodeScannerComposer({
           error={error}
           busy={scannerBusy || confirmState === 'loading'}
           unavailable={statusText === STATUS.unavailable}
-          size="standard"
+          size="large"
           videoLabel="Barcode camera preview"
+          interactiveContent
         >
           <div className={styles.scanFrame} aria-hidden="true" />
+          <div className={styles.barcodeFieldOverlay}>
+            <SearchField
+              id="barcode-scanner-barcode-input"
+              value={manualBarcode}
+              onChange={handleManualBarcodeChange}
+              onClear={() => handleManualBarcodeChange('')}
+              placeholder="scan barcode or enter number"
+              ariaLabel="Barcode"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              disabled={confirmState === 'loading'}
+              inputClassName={styles.barcodeInput}
+            />
+          </div>
         </ScannerCameraPanel>
-
-        <SharedFieldBlock
-          label=""
-          htmlFor="barcode-scanner-barcode-input"
-          className={styles.barcodeField}
-        >
-          <SearchField
-            id="barcode-scanner-barcode-input"
-            value={manualBarcode}
-            onChange={handleManualBarcodeChange}
-            onClear={() => handleManualBarcodeChange('')}
-            placeholder="scan barcode or enter number"
-            ariaLabel="Barcode"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            disabled={confirmState === 'loading'}
-          />
-        </SharedFieldBlock>
       </div>
     </BottomComposer>
   );

@@ -7,8 +7,8 @@
   position: absolute;
   left: 10%;
   right: 10%;
-  top: 52%;
-  height: clamp(82px, 24%, 112px);
+  top: 47%;
+  height: clamp(88px, 24%, 124px);
   transform: translateY(-50%);
   border: 1px solid color-mix(in srgb, var(--accent) 58%, transparent);
   opacity: 0.82;
@@ -16,6 +16,22 @@
   pointer-events: none;
 }
 
-.barcodeField {
-  gap: 7px;
+.barcodeFieldOverlay {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 2;
+}
+
+.barcodeInput {
+  color: #fff;
+  background: color-mix(in srgb, #101010 68%, transparent);
+  border-color: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.barcodeInput::placeholder {
+  color: rgba(255, 255, 255, 0.62);
 }

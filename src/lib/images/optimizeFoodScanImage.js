@@ -22,9 +22,18 @@ export async function captureFoodScanImageFileFromVideo(videoElement, options = 
     throw new Error('capture_video_unavailable');
   }
 
+  const zoomScale = normalizeCaptureZoomScale(options.zoomScale);
+  const stream = options.stream || videoElement.srcObject || null;
+
+  if (zoomScale === 1) {
+    const nativePhoto = await captureNativeTrackPhoto(stream);
+    if (nativePhoto) {
+      return nativePhoto;
+    }
+  }
+
   await waitForVideoFrame(videoElement);
 
-  const zoomScale = normalizeCaptureZoomScale(options.zoomScale);
   const crop = calculateCenteredSourceCrop({
     sourceWidth: videoElement.videoWidth,
     sourceHeight: videoElement.videoHeight,
@@ -76,6 +85,26 @@ export function calculateCenteredSourceCrop({ sourceWidth, sourceHeight, zoomSca
     outputWidth: width,
     outputHeight: height,
   };
+}
+
+async function captureNativeTrackPhoto(stream) {
+  const track = stream?.getVideoTracks?.()?.[0] || null;
+
+  if (!track || typeof ImageCapture !== 'function') {
+    return null;
+  }
+
+  try {
+    const imageCapture = new ImageCapture(track);
+    const blob = await imageCapture.takePhoto();
+    if (!blob) return null;
+
+    return new File([blob], `meal-scan-${Date.now()}.jpg`, {
+      type: blob.type || 'image/jpeg',
+    });
+  } catch {
+    return null;
+  }
 }
 
 function normalizeCaptureZoomScale(value) {
