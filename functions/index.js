@@ -4708,15 +4708,15 @@ exports.estimateFoodPhoto = onRequest(
       const estimate = await callGeminiFoodPhotoEstimate(validated);
       res.status(200).json({ ok: true, estimate });
     } catch (error) {
-      const isNotConfigured = error?.code === 'not_configured';
+      const errorResponse = buildFoodPhotoEstimateErrorResponse(error);
       logger.warn('food_photo_estimate_failed', {
         reason: error?.code || error?.message || 'unknown',
         status: error?.status || null,
+        code: errorResponse.code,
       });
-      res.status(isNotConfigured ? 503 : 502).json({
-        error: isNotConfigured
-          ? 'Food photo scan is not configured yet.'
-          : 'Unable to estimate this photo. Enter details manually.',
+      res.status(errorResponse.status).json({
+        code: errorResponse.code,
+        error: errorResponse.error,
       });
     }
   }
@@ -4859,6 +4859,55 @@ function readFoodPhotoScanConfig() {
     geminiApiKey: readSecretValue(geminiApiKeySecret, 'GEMINI_API_KEY'),
     model: String(process.env.GEMINI_FOOD_SCAN_MODEL || 'gemini-2.5-flash-lite').trim() || 'gemini-2.5-flash-lite',
     timeoutMs: clampInteger(process.env.FOOD_SCAN_TIMEOUT_MS, 20_000, 5_000, 60_000),
+  };
+}
+
+
+function buildFoodPhotoEstimateErrorResponse(error = {}) {
+  if (error?.code === 'not_configured') {
+    return {
+      status: 503,
+      code: 'food_scan_not_configured',
+      error: 'Meal scan is not configured yet. Use Manual for now.',
+    };
+  }
+
+  if (error?.status === 429) {
+    return {
+      status: 429,
+      code: 'food_scan_rate_limited',
+      error: 'Meal scan is rate-limited right now. Try again later or use Manual.',
+    };
+  }
+
+  if (error?.code === 'empty_estimate') {
+    return {
+      status: 422,
+      code: 'food_scan_no_estimate',
+      error: 'We couldn’t estimate this photo. Retake with the food clearly visible or use Manual.',
+    };
+  }
+
+  if (error?.code === 'parse_failed') {
+    return {
+      status: 502,
+      code: 'food_scan_parse_failed',
+      error: 'Meal scan returned an unreadable estimate. Try again or use Manual.',
+    };
+  }
+
+  if (error?.name === 'AbortError') {
+    return {
+      status: 504,
+      code: 'food_scan_unavailable',
+      error: 'Meal scan timed out. Try again later or use Manual.',
+    };
+  }
+
+  return {
+    status: 502,
+    code: 'food_scan_unavailable',
+    error: 'Meal scan is temporarily unavailable. Try again later or use Manual.',
   };
 }
 

@@ -34,7 +34,10 @@ import {
   getMealComposerTitleFromScannerResult,
 } from '../assisted-entry/scannerResultMapping';
 import { sharedFoodAddMenuItemConfig } from '../assisted-entry/sharedFoodAddMenuItems';
-import { processScannerCapture } from '../assisted-entry/scannerCaptureProcessors';
+import {
+  getScannerProcessingMessage,
+  processScannerCapture,
+} from '../assisted-entry/scannerCaptureProcessors';
 import { getTemplatePremiumLockPromptCopy, isTemplatePremiumLocked } from '../../domain/templates';
 import { CURATED_FOODS, buildCuratedFoodLogPayload } from '../../domain/curatedFoods';
 import QuickAddComposer from './components/QuickAddComposer';
@@ -63,7 +66,11 @@ import {
   useTemplates,
   useTemplatesLoading,
 } from '../../stores/templateStore.selectors';
-import { useResolveFeedbackAction } from '../../stores/uiStore.selectors';
+import {
+  useClearFeedbackAction,
+  useResolveFeedbackAction,
+  useShowFeedbackToastAction,
+} from '../../stores/uiStore.selectors';
 import { feedbackToastMaster } from '../../stores/uiStore.helpers';
 import { getTodayKey } from '../../lib/utils/date';
 
@@ -106,6 +113,8 @@ export default function QuickLogScreen() {
   const loadHistoryEntries = useLoadHistoryEntriesAction();
 
   const resolveFeedback = useResolveFeedbackAction();
+  const showFeedbackToast = useShowFeedbackToastAction();
+  const clearFeedback = useClearFeedbackAction();
 
   const templateUsage = useUsageState(
     featureKeys.unlimitedTemplates,
@@ -358,12 +367,17 @@ export default function QuickLogScreen() {
     }
 
     setScannerProcessingMode(nextMode);
+    showFeedbackToast({
+      variant: 'info',
+      message: getScannerProcessingMessage(nextMode),
+      persistent: true,
+    });
 
     try {
       const response = await processScannerCapture(nextMode, file);
 
       if (!response.ok || !response.result) {
-        resolveFeedback({
+        showFeedbackToast({
           variant: 'error',
           message: response.error || 'Scanner could not read this item. Try again or use Manual.',
         });
@@ -371,11 +385,12 @@ export default function QuickLogScreen() {
       }
 
       const scannerForm = buildMealFormFromScannerResult(response.result, 'quick_log');
+      clearFeedback();
       openQuickAdd(scannerForm, {
         title: getMealComposerTitleFromScannerResult(response.result),
       });
     } catch {
-      resolveFeedback({
+      showFeedbackToast({
         variant: 'error',
         message: 'Scanner could not process this item. Try again or use Manual.',
       });

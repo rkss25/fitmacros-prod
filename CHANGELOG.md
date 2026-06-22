@@ -1,3 +1,13 @@
+## MEAL-SCANNER-POST-CAPTURE-UX-ERROR-FEEDBACK-01 — Clarify Meal Scanner processing and failures
+
+- Added an immediate persistent `Estimating meal…` status after the native camera returns a selected food photo to fitmacros.
+- Replaced the generic resolved `Action failed.` toast path for scanner failures with direct scanner-specific feedback copy.
+- Preserved the current native camera capture flow for this phase while improving the post-capture return-to-app experience.
+- Added frontend scanner error-code mapping for provider rate limits, scanner cooldowns, unavailable scanner service, empty estimates, parse failures, missing configuration, transport failures, and auth-required cases.
+- Updated the `estimateFoodPhoto` Function error boundary to return stable scanner error codes and human messages for Gemini 429/rate-limit, missing configuration, empty estimates, parse failures, timeout, and generic provider failures.
+- Added targeted scanner capture processor tests for processing copy, food-photo error-code mapping, and rate-limit propagation.
+- Preserved shared scanner/composer architecture, scanner kcal authority, Quick Log source filters, Meals templates flow, barcode cache behavior, Firestore rules, Storage rules, indexes, billing, and manual food logging behavior.
+
 ## MEAL-SCANNER-GEMINI-CONTRACT-HARDENING-01 — Add structured Gemini estimate contract
 
 - Added an explicit structured response schema to the Meal Scanner Gemini request so food-photo nutrition estimates are no longer prompt-only JSON.
@@ -6,13 +16,6 @@
 - Added backend tests for the Gemini request schema, inline image payload, empty estimate rejection, confidence normalization, and food-photo usability checks.
 - Updated scanner hardening documentation with the Gemini secret/env inventory and deployment impact.
 - Preserved the existing shared scanner/composer flow, scanner kcal authority, Quick Log and Meals UI, barcode scanner/cache behavior, Firestore rules, Storage rules, indexes, billing, and manual food logging behavior.
-
-## QUICK-LOG-FILTER-COPY-FINALIZATION-01 — Finalize neutral category row and concise section copy
-
-- Added the missing shared no-icon ActionMenu row layout so selected category rows keep their x indicator aligned at the far right without creating a separate clear button.
-- Replaced selected category row accent styling with the normal neutral menu highlight so active section filters no longer appear green.
-- Shortened Quick Log and Meals section descriptions to concise period-ended copy that is less disruptive on small viewports.
-- Preserved scanner/composer behavior, scanner kcal authority, Quick Log source filters, sticky ad placement, backend Functions, Firestore rules, Storage rules, indexes, billing, and manual food logging behavior.
 
 ## QUICK-LOG-FILTER-ROW-TOGGLE-01 — Make selected category row toggle itself
 

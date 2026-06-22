@@ -225,6 +225,16 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 - Adjustment entries continue to keep descriptions empty.
 
 
+## 2026-06-22 — Meal Scanner post-capture UX and error feedback
+
+- Phase 2A keeps the native camera capture behavior in place while improving what happens after the user taps `Use Photo`.
+- Quick Log and Meals now show a persistent `Estimating meal…` status while the compressed image is being prepared and sent to the server-side scanner function.
+- Scanner failures bypass the generic resolved error-toast normalizer so Meal Scanner can show specific user-facing messages instead of `Action failed.`
+- `estimateFoodPhoto` now returns stable error codes for scanner UI mapping: `food_scan_rate_limited`, `food_scan_not_configured`, `food_scan_no_estimate`, `food_scan_parse_failed`, and `food_scan_unavailable`.
+- Gemini/provider 429 responses are returned to the frontend as a 429 scanner response with copy that tells users the Meal Scanner is rate-limited right now and they can try again later or use Manual.
+- The phase intentionally does not rebuild the camera as an in-app preview. That remains a separate larger Phase 2B because browser/iOS camera behavior has more regression risk than post-capture feedback.
+- Firestore rules, Storage rules, indexes, and scanner photo persistence are unchanged. A Firebase Functions deploy is required because `functions/index.js` changed, and a Vercel deploy is required because frontend scanner feedback code changed.
+
 ## 2026-06-22 — Meal Scanner Gemini contract hardening
 
 - Added an explicit Gemini structured response schema for food-photo nutrition estimates so the provider contract is not prompt-only.

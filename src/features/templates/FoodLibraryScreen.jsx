@@ -12,7 +12,10 @@ import {
   getMealComposerTitleFromScannerResult,
 } from '../assisted-entry/scannerResultMapping';
 import { sharedFoodAddMenuItemConfig } from '../assisted-entry/sharedFoodAddMenuItems';
-import { processScannerCapture } from '../assisted-entry/scannerCaptureProcessors';
+import {
+  getScannerProcessingMessage,
+  processScannerCapture,
+} from '../assisted-entry/scannerCaptureProcessors';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
@@ -374,6 +377,11 @@ export default function FoodLibraryScreen() {
     }
 
     setScannerProcessingMode(nextMode);
+    showFeedbackToast({
+      variant: 'info',
+      message: getScannerProcessingMessage(nextMode),
+      persistent: true,
+    });
 
     try {
       const response = await processScannerCapture(nextMode, file);
@@ -387,6 +395,7 @@ export default function FoodLibraryScreen() {
       }
 
       const scannerForm = buildMealFormFromScannerResult(response.result, 'template');
+      clearFeedback();
       openBuilderForCreate(scannerForm, {
         title: getMealComposerTitleFromScannerResult(response.result),
       });

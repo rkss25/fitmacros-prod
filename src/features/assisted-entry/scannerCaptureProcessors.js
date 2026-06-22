@@ -2,6 +2,37 @@ import { optimizeFoodScanImage } from '../../lib/images/optimizeFoodScanImage';
 import { decodeBarcodeFromImageFile } from './barcodeImageDecoder';
 import { blobToBase64, estimateFoodPhoto, lookupBarcodeProduct } from './scannerApi';
 
+const FOOD_PHOTO_ERROR_MESSAGES = Object.freeze({
+  food_scan_rate_limited: 'Meal scan is rate-limited right now. Try again later or use Manual.',
+  rate_limit_exceeded: 'Meal scan is cooling down. Try again soon or use Manual.',
+  food_scan_not_configured: 'Meal scan is not configured yet. Use Manual for now.',
+  food_scan_no_estimate: 'We couldn’t estimate this photo. Retake with the food clearly visible or use Manual.',
+  food_scan_parse_failed: 'Meal scan returned an unreadable estimate. Try again or use Manual.',
+  food_scan_unavailable: 'Meal scan is temporarily unavailable. Try again later or use Manual.',
+  scanner_transport_failed: 'Meal scan needs connection. Try again or use Manual.',
+  scanner_auth_required: 'Sign in to use Meal Scanner.',
+});
+
+const BARCODE_ERROR_MESSAGES = Object.freeze({
+  rate_limit_exceeded: 'Barcode scan is cooling down. Try again soon or use Manual.',
+  scanner_transport_failed: 'Barcode scanner needs connection. Try again or use Manual.',
+  scanner_auth_required: 'Sign in to use Barcode Scanner.',
+});
+
+export function getScannerProcessingMessage(mode) {
+  return mode === 'food_photo' ? 'Estimating meal…' : 'Reading barcode…';
+}
+
+export function getScannerErrorMessage(response = {}, mode = 'barcode') {
+  const code = String(response?.code || '').trim();
+  const fallback = mode === 'food_photo'
+    ? 'Unable to estimate this meal photo. Try again or use Manual.'
+    : 'Scanner could not read this item. Try again or use Manual.';
+  const messageMap = mode === 'food_photo' ? FOOD_PHOTO_ERROR_MESSAGES : BARCODE_ERROR_MESSAGES;
+
+  return messageMap[code] || response?.error || fallback;
+}
+
 export function normalizeScannerBarcode(value) {
   return String(value || '').replace(/[^0-9]/g, '').slice(0, 32);
 }
@@ -17,6 +48,7 @@ export async function processBarcodeCapture(file) {
   if (!barcode) {
     return {
       ok: false,
+      code: 'barcode_unreadable',
       error: 'Barcode was not readable. Try again or use Manual.',
     };
   }
@@ -30,6 +62,7 @@ export async function lookupBarcodeValue(rawBarcode) {
   if (!barcode || barcode.length < 6) {
     return {
       ok: false,
+      code: 'barcode_invalid',
       error: 'Enter a valid barcode.',
     };
   }
@@ -44,7 +77,8 @@ export async function lookupBarcodeValue(rawBarcode) {
     return {
       ok: Boolean(fallbackResult),
       result: fallbackResult,
-      error: response.error || 'Product was not found. Try again or use Manual.',
+      code: response.code || 'barcode_lookup_failed',
+      error: getScannerErrorMessage(response, 'barcode') || 'Product was not found. Try again or use Manual.',
     };
   }
 
@@ -53,6 +87,7 @@ export async function lookupBarcodeValue(rawBarcode) {
   if (!result) {
     return {
       ok: false,
+      code: 'barcode_not_found',
       error: 'Product was not found. Try again or use Manual.',
     };
   }
@@ -77,7 +112,8 @@ export async function processFoodPhotoCapture(file) {
   if (!response.ok) {
     return {
       ok: false,
-      error: response.error || 'Unable to estimate this meal photo. Try again or use Manual.',
+      code: response.code || 'food_scan_unavailable',
+      error: getScannerErrorMessage(response, 'food_photo'),
     };
   }
 
@@ -86,7 +122,8 @@ export async function processFoodPhotoCapture(file) {
   if (!result) {
     return {
       ok: false,
-      error: 'Unable to estimate this meal photo. Try again or use Manual.',
+      code: 'food_scan_no_estimate',
+      error: getScannerErrorMessage({ code: 'food_scan_no_estimate' }, 'food_photo'),
     };
   }
 

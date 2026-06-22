@@ -39,6 +39,7 @@ async function postScanner(functionName, body = {}) {
         ok: false,
         error: String(payload?.error || 'Scanner is unavailable right now.'),
         code: String(payload?.code || 'scanner_request_failed'),
+        status: response.status,
         result: payload?.result || null,
       };
     }
