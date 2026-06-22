@@ -46,6 +46,7 @@ export default function BottomComposer({
   const presentation = useAdaptiveComposerPresentation();
   const [canScrollDown, setCanScrollDown] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [dragOffsetY, setDragOffsetY] = useState(0);
   const [sheetHeight, setSheetHeight] = useState(null);
   const [stableViewportHeight, setStableViewportHeight] = useState(() => getLayoutViewportHeight());
   const [sessionMinSheetHeight, setSessionMinSheetHeight] = useState(null);
@@ -64,6 +65,7 @@ export default function BottomComposer({
     if (!open || typeof window === 'undefined') {
       dragStateRef.current = null;
       setDragging(false);
+      setDragOffsetY(0);
       setSheetHeight(null);
       setSessionMinSheetHeight(null);
       sessionMinSheetHeightRef.current = null;
@@ -114,6 +116,7 @@ export default function BottomComposer({
       dragStateRef.current = null;
       layoutViewportHeightRef.current = null;
       setDragging(false);
+      setDragOffsetY(0);
       if (keyboardResizeReleaseTimerRef.current) {
         window.clearTimeout(keyboardResizeReleaseTimerRef.current);
         keyboardResizeReleaseTimerRef.current = null;
@@ -209,6 +212,7 @@ export default function BottomComposer({
       currentHeight: startingHeight,
     };
     setDragging(true);
+    setDragOffsetY(0);
     setSheetHeight(startingHeight);
     event.currentTarget.setPointerCapture?.(event.pointerId);
   }
@@ -234,6 +238,11 @@ export default function BottomComposer({
     dragState.lastY = event.clientY;
     dragState.lastTime = now;
 
+    if (isContentHeight) {
+      setDragOffsetY(Math.max(0, Math.round(signedDeltaY)));
+      return;
+    }
+
     setSheetHeight(nextHeight);
   }
 
@@ -251,13 +260,16 @@ export default function BottomComposer({
 
     dragStateRef.current = null;
     setDragging(false);
+    setDragOffsetY(0);
 
     if (shouldClose) {
       onClose?.();
       return;
     }
 
-    setSheetHeight(dragState.startHeight);
+    if (!isContentHeight) {
+      setSheetHeight(dragState.startHeight);
+    }
   }
 
   function handleDragCancel(event) {
@@ -269,7 +281,10 @@ export default function BottomComposer({
     const startingHeight = dragState.startHeight;
     dragStateRef.current = null;
     setDragging(false);
-    setSheetHeight(startingHeight);
+    setDragOffsetY(0);
+    if (!isContentHeight) {
+      setSheetHeight(startingHeight);
+    }
   }
 
   useLayoutEffect(() => {
@@ -503,6 +518,7 @@ export default function BottomComposer({
             '--bottom-composer-sheet-min-height': `${resolvedSheetMinHeight}px`,
             '--bottom-composer-sheet-max-height': `${sheetGeometry.max}px`,
             '--bottom-composer-sheet-bottom-offset': `${sheetGeometry.bottomOffset}px`,
+            '--bottom-composer-sheet-drag-y': `${isContentHeight ? dragOffsetY : 0}px`,
             '--bottom-composer-session-min-height': sessionMinSheetHeight != null
               ? `${sessionMinSheetHeight}px`
               : undefined,

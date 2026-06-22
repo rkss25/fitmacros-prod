@@ -39,7 +39,7 @@
   position: absolute;
   left: 50%;
   bottom: calc(var(--bottom-composer-sheet-bottom-offset, 10px) + var(--bottom-composer-sheet-safe-bottom, 0px));
-  transform: translateX(-50%);
+  transform: translateX(-50%) translateY(var(--bottom-composer-sheet-drag-y, 0px));
   pointer-events: auto;
   min-height: 0;
   display: grid;
@@ -82,14 +82,6 @@
   transition: none;
 }
 
-.sheetContentHeight.sheetDragging {
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  height: clamp(
-    var(--bottom-composer-sheet-min-height),
-    var(--bottom-composer-sheet-height),
-    min(var(--bottom-composer-sheet-max-height), calc(100% - var(--bottom-composer-sheet-bottom-offset, 10px) - var(--bottom-composer-sheet-safe-bottom, 0px) - 10px))
-  );
-}
 
 
 .sheetFoodEntry,

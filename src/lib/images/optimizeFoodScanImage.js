@@ -173,7 +173,7 @@ async function isImageBlobLikelyBlank(blob) {
     context.drawImage(source.image, 0, 0, source.width, source.height);
     return isCanvasLikelyBlank(canvas);
   } catch {
-    return false;
+    return true;
   } finally {
     source?.close?.();
   }

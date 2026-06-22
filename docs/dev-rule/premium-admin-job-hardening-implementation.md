@@ -273,11 +273,11 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 ## 2026-06-22 — Meal Scanner capture recovery and composer drag restoration
 
 - Phase 2F hardens the in-app Meal Scanner capture path after live iPhone testing showed black captured previews and an unwanted native camera fallback.
-- The food-scan image utility now treats camera capture as part of the shared in-house image pipeline: it attempts native track photo capture only when usable, rejects likely blank frames, retries canvas capture across multiple video frames, and throws a safe capture error instead of previewing or sending a black image to Gemini.
+- The food-scan image utility now treats camera capture as part of the shared in-house image pipeline: it attempts native track photo capture only when usable, rejects likely blank or undecodable frames, retries canvas capture across multiple video frames, and throws a safe capture error instead of previewing or sending a black image to Gemini.
 - Meal Scanner no longer offers the native camera picker as a visible fallback. When camera startup or capture recovery is needed, the scanner stays in the fitmacros surface and offers `Refresh camera` to restart the shared camera stream.
 - Quick Log and Meals no longer wire the hidden native food-photo capture input for Meal Scanner fallback. The primary and recovery path both stay in the in-app scanner.
 - The approved Phase 2E scanner UX remains intact: larger shared camera view, captured photo in the main camera panel, retake icon, guarded check action, scanner spinner/ready states, and mandatory Meal Composer review/edit before save/log.
-- Content-height bottom composers now visibly resize while dragged and snap back to their original height when the drag does not pass the close threshold. This restores the existing drag/close behavior without changing business logic.
+- Content-height bottom composers now visually move with the drag using translate-based motion and snap back to their original position when the drag does not pass the close threshold. This restores the existing drag/close behavior without resizing the composer during a drag.
 - This is a frontend/docs-only phase. Firebase Functions, Firestore rules, Storage rules, indexes, Gemini configuration, barcode cache behavior, billing, and scanner kcal authority are unchanged. Deploy through Vercel only.
 
 ## Follow-up: Assisted barcode and food photo scanners
