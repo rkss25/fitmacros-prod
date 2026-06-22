@@ -29,6 +29,7 @@ import {
 import { featureKeys } from '../../domain/features';
 import BarcodeScannerComposer from '../assisted-entry/BarcodeScannerComposer';
 import MealScannerComposer from '../assisted-entry/MealScannerComposer';
+import VoiceLogPlaceholderComposer from '../assisted-entry/VoiceLogPlaceholderComposer';
 import {
   buildMealFormFromScannerResult,
   getMealComposerTitleFromScannerResult,
@@ -41,10 +42,7 @@ import { getTemplatePremiumLockPromptCopy, isTemplatePremiumLocked } from '../..
 import { CURATED_FOODS, buildCuratedFoodLogPayload } from '../../domain/curatedFoods';
 import QuickAddComposer from './components/QuickAddComposer';
 import { useAuthUser } from '../../stores/authStore.selectors';
-import {
-  useFeatureAllowed,
-  useUsageState,
-} from '../../stores/billingStore.selectors';
+import { useUsageState } from '../../stores/billingStore.selectors';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import {
   useHistoryDays,
@@ -119,7 +117,6 @@ export default function QuickLogScreen() {
     featureKeys.unlimitedTemplates,
     templates.length
   );
-  const hasFoodPhotoScanAccess = useFeatureAllowed(featureKeys.foodPhotoScan);
   const templateLimit = templateUsage.limit;
   const atTemplateLimit = !templateUsage.hasCapacity;
   const { openPremiumPrompt, premiumPromptModal } = usePremiumPrompt('quick_log');
@@ -164,6 +161,7 @@ export default function QuickLogScreen() {
   const [scannerProcessingMode, setScannerProcessingMode] = useState('');
   const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
   const [mealScannerOpen, setMealScannerOpen] = useState(false);
+  const [voiceLogOpen, setVoiceLogOpen] = useState(false);
   const [inlineLogActionKey, setInlineLogActionKey] = useState('');
   const [inlineLogActionState, setInlineLogActionState] = useState('idle');
   const [favoriteActionTemplateId, setFavoriteActionTemplateId] = useState('');
@@ -344,10 +342,6 @@ export default function QuickLogScreen() {
       return;
     }
 
-    if (nextMode === 'food_photo' && !hasFoodPhotoScanAccess) {
-      openPremiumPrompt(featureKeys.foodPhotoScan);
-      return;
-    }
 
     setMealScannerOpen(true);
   }
@@ -486,23 +480,26 @@ export default function QuickLogScreen() {
 
   const quickAddMenuItems = [
     {
-      ...sharedFoodAddMenuItemConfig.manual,
+      ...sharedFoodAddMenuItemConfig.quickLog,
       onSelect: () => openQuickAdd(),
     },
     {
-      ...sharedFoodAddMenuItemConfig.barcode,
-      onSelect: () => openScanner('barcode'),
+      ...sharedFoodAddMenuItemConfig.voiceLog,
+      onSelect: () => setVoiceLogOpen(true),
     },
     {
       ...sharedFoodAddMenuItemConfig.mealScan,
-      premiumLocked: !hasFoodPhotoScanAccess,
       onSelect: () => openScanner('food_photo'),
+    },
+    {
+      ...sharedFoodAddMenuItemConfig.barcodeScan,
+      onSelect: () => openScanner('barcode'),
     },
   ];
 
   const isBusy = entryLogging || templateSaving;
   const disableOtherInlineActions = Boolean(inlineLogActionKey);
-  const disableSections = quickAddOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen || mealScannerOpen;
+  const disableSections = quickAddOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen || mealScannerOpen || voiceLogOpen;
   const recentLoading = (historyLoading || !historyLoadAttempted) && !recentEntries.length;
   const templatesLoadingState = (templatesLoading || !templatesLoadSettled) && !filteredTemplates.length;
   const favoritesLoadingState = (templatesLoading || !templatesLoadSettled) && !filteredFavoriteTemplates.length;
@@ -536,7 +533,7 @@ export default function QuickLogScreen() {
           activeFilter={activeSource}
           onFilterChange={setActiveSource}
           onQuickAdd={() => openQuickAdd()}
-          quickAddDisabled={quickAddOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen || mealScannerOpen}
+          quickAddDisabled={quickAddOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen || mealScannerOpen || voiceLogOpen}
           quickAddMenuItems={quickAddMenuItems}
           quickAddTriggerTitle="Add food"
         />
@@ -903,6 +900,11 @@ export default function QuickLogScreen() {
             title: getMealComposerTitleFromScannerResult(result),
           });
         }}
+      />
+
+      <VoiceLogPlaceholderComposer
+        open={voiceLogOpen}
+        onClose={() => setVoiceLogOpen(false)}
       />
 
       <QuickAddComposer

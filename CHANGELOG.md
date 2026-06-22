@@ -1,12 +1,13 @@
-## SCANNER-STABILIZATION-SPINNER-RETRY-FORMATTING-01 — Keep scanner processing in status and polish scanner text
+## SCANNER-QUOTAS-VOICE-PLACEHOLDER-CAMERA-RECOVERY-01 — Add scanner quotas and Voice Log placeholder
 
-- Kept Meal Scanner and Barcode Scanner processing feedback inside the existing status pill only so the footer check button no longer switches into a loading spinner during meal estimation or barcode lookup.
-- Kept the successful Meal Scanner result state clean by hiding the retake/retry control once an estimate is ready, while preserving retake after failed photo estimates.
-- Prevented the Meal Scanner footer check action from reusing the same captured photo for another estimate; failed photo estimates now require retaking the photo before another request.
-- Formatted scanner result names for display so lowercase provider values such as `apple` render as `Apple` in the compact scanner result and scanner-opened meal composer.
-- Formatted scanner confidence values as title case and added spacing before scanner notes in generated meal descriptions.
-- Added foreground/background camera lifecycle recovery for open scanner views so camera streams are stopped when the app is backgrounded and restarted once visible again only when no captured/result state is active.
-- Preserved scanner shell layout, x/check buttons, compact result design, backend Gemini logic, barcode lookup/cache logic, Firestore rules, Storage rules, indexes, billing, and scanner kcal authority.
+- Added backend-enforced daily scanner quotas before provider/product calls: Meal Scan free 3/day and Premium 30/day; Barcode Scan free 5/day and Premium 50/day.
+- Added signup bonus credit support for scanner usage wallets: 10 Meal Scan credits, 25 Barcode Scan credits, and a reserved 10 Voice Log credits for the future placeholder.
+- Meal Scan is no longer hard-blocked by the frontend Premium feature gate; free users can use the quota-controlled scanner path while Premium users receive higher limits.
+- Added safe Meal Scanner request metadata logging for compressed image size, dimensions, content type, and base64 length without logging images, prompts, API keys, food names, or generated nutrition content.
+- Reduced short scanner cooldown defaults and changed frontend cooldown copy so provider failures do not create the harsh `retry in 10 seconds` experience.
+- Stopped silent camera retry loops from unavailable states; camera foreground recovery now restarts only after an intentional hidden-to-visible pause state.
+- Added a shared Voice Log placeholder composer and updated the shared Add menu order to `Quick Log`, `Voice Log`, `Meal Scan`, `Barcode Scan`, using the Lucide Mic icon for Voice Log.
+- Preserved the existing scanner compact result preview, Meal Composer review step, scanner kcal authority, barcode cache normalization, Gemini provider fallback, Firestore rules, Storage rules, and indexes.
 
 ## MEAL-SCANNER-IN-APP-CAMERA-PRODUCTIZATION-01 — Add in-app Meal Scanner camera flow
 

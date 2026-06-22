@@ -99,6 +99,44 @@ const SERVER_ACCESS_TIERS = {
   PREMIUM: 'premium',
   FREE: 'free',
 };
+const SCANNER_USAGE_COLLECTION = String(process.env.SCANNER_USAGE_COLLECTION || '_scannerDailyUsage').trim() || '_scannerDailyUsage';
+const SCANNER_BONUS_COLLECTION = String(process.env.SCANNER_BONUS_COLLECTION || '_scannerSignupBonuses').trim() || '_scannerSignupBonuses';
+const SCANNER_USAGE_BONUS_VERSION = 1;
+const SCANNER_USAGE_LIMITS = Object.freeze({
+  food_photo: Object.freeze({
+    type: 'food_photo',
+    dailyField: 'foodPhotoDailyCount',
+    bonusField: 'foodPhotoBonusRemaining',
+    bonusUsedField: 'foodPhotoBonusUsed',
+    freeDailyLimit: clampInteger(process.env.FOOD_SCAN_FREE_DAILY_LIMIT, 3, 0, 100),
+    premiumDailyLimit: clampInteger(process.env.FOOD_SCAN_PREMIUM_DAILY_LIMIT, 30, 0, 500),
+    signupBonus: clampInteger(process.env.FOOD_SCAN_SIGNUP_BONUS, 10, 0, 500),
+    label: 'Meal Scan',
+    code: 'food_scan_daily_limit_reached',
+  }),
+  barcode: Object.freeze({
+    type: 'barcode',
+    dailyField: 'barcodeDailyCount',
+    bonusField: 'barcodeBonusRemaining',
+    bonusUsedField: 'barcodeBonusUsed',
+    freeDailyLimit: clampInteger(process.env.BARCODE_SCAN_FREE_DAILY_LIMIT, 5, 0, 500),
+    premiumDailyLimit: clampInteger(process.env.BARCODE_SCAN_PREMIUM_DAILY_LIMIT, 50, 0, 1000),
+    signupBonus: clampInteger(process.env.BARCODE_SCAN_SIGNUP_BONUS, 25, 0, 1000),
+    label: 'Barcode Scan',
+    code: 'barcode_daily_limit_reached',
+  }),
+  voice_log: Object.freeze({
+    type: 'voice_log',
+    dailyField: 'voiceLogDailyCount',
+    bonusField: 'voiceLogBonusRemaining',
+    bonusUsedField: 'voiceLogBonusUsed',
+    freeDailyLimit: clampInteger(process.env.VOICE_LOG_FREE_DAILY_LIMIT, 3, 0, 100),
+    premiumDailyLimit: clampInteger(process.env.VOICE_LOG_PREMIUM_DAILY_LIMIT, 30, 0, 500),
+    signupBonus: clampInteger(process.env.VOICE_LOG_SIGNUP_BONUS, 10, 0, 500),
+    label: 'Voice Log',
+    code: 'voice_log_daily_limit_reached',
+  }),
+});
 const ADMIN_CUSTOM_CLAIM_CACHE_TTL_MS = 5 * 60 * 1000;
 const ADMIN_CUSTOM_CLAIM_CACHE_LIMIT = 1000;
 const adminCustomClaimCache = new Map();
@@ -4629,6 +4667,13 @@ exports.lookupBarcodeProduct = onRequest(
       return;
     }
 
+    const body = await readJsonBody(req);
+    const barcode = normalizeBarcode(body?.barcode);
+    if (!barcode) {
+      res.status(400).json({ error: 'Enter a valid barcode.' });
+      return;
+    }
+
     const rateAllowed = await enforceDurableSubmissionRateLimit(
       req,
       res,
@@ -4636,16 +4681,22 @@ exports.lookupBarcodeProduct = onRequest(
       scannerConfig
     );
     if (!rateAllowed) {
-      logger.warn('food_photo_scan_rate_limited', {
+      logger.warn('barcode_scan_rate_limited', {
         reason: 'app_rate_limit',
       });
       return;
     }
 
-    const body = await readJsonBody(req);
-    const barcode = normalizeBarcode(body?.barcode);
-    if (!barcode) {
-      res.status(400).json({ error: 'Enter a valid barcode.' });
+    const serverAccess = await resolveServerFeatureAccessForUser(authToken.uid);
+    const usage = await reserveScannerUsage(authToken.uid, 'barcode', serverAccess);
+    if (!usage.allowed) {
+      logger.warn('barcode_scan_daily_limit_reached', {
+        accessTier: usage.accessTier,
+        limit: usage.limit,
+        usedToday: usage.usedToday,
+        bonusRemaining: usage.bonusRemaining,
+      });
+      sendScannerUsageLimitResponse(res, usage, 'barcode');
       return;
     }
 
@@ -4690,9 +4741,10 @@ exports.estimateFoodPhoto = onRequest(
       return;
     }
 
-    const serverAccess = await resolveServerFeatureAccessForUser(authToken.uid);
-    if (!serverAccess.hasFullAccess) {
-      res.status(403).json({ error: 'Food photo scan requires Premium.' });
+    const body = await readJsonBody(req);
+    const validated = validateFoodPhotoRequest(body);
+    if (!validated.ok) {
+      res.status(400).json({ error: validated.error });
       return;
     }
 
@@ -4709,12 +4761,25 @@ exports.estimateFoodPhoto = onRequest(
       return;
     }
 
-    const body = await readJsonBody(req);
-    const validated = validateFoodPhotoRequest(body);
-    if (!validated.ok) {
-      res.status(400).json({ error: validated.error });
+    const serverAccess = await resolveServerFeatureAccessForUser(authToken.uid);
+    const usage = await reserveScannerUsage(authToken.uid, 'food_photo', serverAccess);
+    if (!usage.allowed) {
+      logger.warn('food_photo_scan_daily_limit_reached', {
+        accessTier: usage.accessTier,
+        limit: usage.limit,
+        usedToday: usage.usedToday,
+        bonusRemaining: usage.bonusRemaining,
+      });
+      sendScannerUsageLimitResponse(res, usage, 'food_photo');
       return;
     }
+
+    logger.info('food_photo_request_metadata', buildFoodPhotoRequestMetadata(validated, {
+      accessTier: usage.accessTier,
+      usageSource: usage.source,
+      remainingToday: usage.remainingToday,
+      bonusRemaining: usage.bonusRemaining,
+    }));
 
     try {
       const estimate = await callGeminiFoodPhotoEstimate(validated);
@@ -4840,7 +4905,7 @@ function readPublicSubmissionConfig() {
 
 function readScannerRequestConfig(type = 'barcode') {
   const publicConfig = readPublicSubmissionConfig();
-  const defaultWindow = type === 'food_photo' ? 20_000 : 4_000;
+  const defaultWindow = type === 'food_photo' ? 5_000 : 1_500;
   return {
     allowedOrigins: publicConfig.allowedOrigins,
     allowedOriginPatterns: publicConfig.allowedOriginPatterns,
@@ -4958,6 +5023,158 @@ function buildFoodPhotoEstimateFailureLog(error = {}, errorResponse = {}) {
     primaryProviderStatus: error?.primaryProviderStatus || null,
     primaryProviderCode: error?.primaryProviderCode || null,
     primaryProviderMessage: error?.primaryProviderMessage || null,
+  };
+}
+
+
+function getScannerUsageConfig(type = 'barcode') {
+  return SCANNER_USAGE_LIMITS[type] || SCANNER_USAGE_LIMITS.barcode;
+}
+
+function buildScannerUsageDocId(uid = '', dayKey = '') {
+  return crypto.createHash('sha256').update(`${String(uid || '').trim()}|${String(dayKey || '').trim()}`).digest('hex');
+}
+
+function buildInitialScannerBonusState(uid = '') {
+  return {
+    uid,
+    bonusVersion: SCANNER_USAGE_BONUS_VERSION,
+    foodPhotoBonusRemaining: SCANNER_USAGE_LIMITS.food_photo.signupBonus,
+    barcodeBonusRemaining: SCANNER_USAGE_LIMITS.barcode.signupBonus,
+    voiceLogBonusRemaining: SCANNER_USAGE_LIMITS.voice_log.signupBonus,
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+}
+
+function getScannerQuotaErrorMessage(config, limit, accessTier, bonusRemaining = 0) {
+  const label = config.label || 'Scanner';
+  const planLabel = accessTier === SERVER_ACCESS_TIERS.PREMIUM || accessTier === SERVER_ACCESS_TIERS.ADMIN
+    ? 'Premium'
+    : 'Free';
+  if (accessTier === SERVER_ACCESS_TIERS.FREE && Number(bonusRemaining || 0) <= 0) {
+    return `${label} daily limit reached. Free users get ${limit} per day. Upgrade for higher scanner limits.`;
+  }
+  return `${label} daily limit reached. ${planLabel} users get ${limit} per day.`;
+}
+
+async function reserveScannerUsage(uid, type, serverAccess = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) {
+    const error = new Error('scanner_auth_required');
+    error.code = 'scanner_auth_required';
+    throw error;
+  }
+
+  const config = getScannerUsageConfig(type);
+  const now = new Date();
+  const dayKey = formatDayKey(now);
+  const accessTier = serverAccess.accessTier || SERVER_ACCESS_TIERS.FREE;
+  const premiumLike = Boolean(serverAccess.hasFullAccess || accessTier === SERVER_ACCESS_TIERS.PREMIUM || accessTier === SERVER_ACCESS_TIERS.ADMIN);
+  const dailyLimit = premiumLike ? config.premiumDailyLimit : config.freeDailyLimit;
+  const usageDocRef = db.collection(SCANNER_USAGE_COLLECTION).doc(buildScannerUsageDocId(safeUid, dayKey));
+  const bonusDocRef = db.collection(SCANNER_BONUS_COLLECTION).doc(safeUid);
+
+  return db.runTransaction(async (transaction) => {
+    const [usageSnapshot, bonusSnapshot] = await Promise.all([
+      transaction.get(usageDocRef),
+      transaction.get(bonusDocRef),
+    ]);
+    const usage = usageSnapshot.exists ? usageSnapshot.data() || {} : {};
+    const existingBonus = bonusSnapshot.exists ? bonusSnapshot.data() || {} : buildInitialScannerBonusState(safeUid);
+    const currentDailyCount = Math.max(0, Number(usage[config.dailyField] || 0));
+    const currentBonusRemaining = Math.max(0, Number(existingBonus[config.bonusField] ?? config.signupBonus));
+    const nextUsageBase = {
+      uid: safeUid,
+      dayKey,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      accessTier,
+    };
+
+    if (currentDailyCount < dailyLimit) {
+      transaction.set(usageDocRef, {
+        ...nextUsageBase,
+        [config.dailyField]: admin.firestore.FieldValue.increment(1),
+      }, { merge: true });
+      if (!bonusSnapshot.exists) {
+        transaction.set(bonusDocRef, existingBonus, { merge: true });
+      }
+      return {
+        allowed: true,
+        source: 'daily_limit',
+        dayKey,
+        limit: dailyLimit,
+        usedToday: currentDailyCount + 1,
+        remainingToday: Math.max(0, dailyLimit - currentDailyCount - 1),
+        bonusRemaining: currentBonusRemaining,
+        accessTier,
+      };
+    }
+
+    if (!premiumLike && currentBonusRemaining > 0) {
+      transaction.set(usageDocRef, {
+        ...nextUsageBase,
+        [config.dailyField]: admin.firestore.FieldValue.increment(1),
+        [config.bonusUsedField]: admin.firestore.FieldValue.increment(1),
+      }, { merge: true });
+      transaction.set(bonusDocRef, {
+        ...existingBonus,
+        uid: safeUid,
+        bonusVersion: SCANNER_USAGE_BONUS_VERSION,
+        [config.bonusField]: admin.firestore.FieldValue.increment(-1),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      }, { merge: true });
+      return {
+        allowed: true,
+        source: 'signup_bonus',
+        dayKey,
+        limit: dailyLimit,
+        usedToday: currentDailyCount + 1,
+        remainingToday: 0,
+        bonusRemaining: currentBonusRemaining - 1,
+        accessTier,
+      };
+    }
+
+    return {
+      allowed: false,
+      code: config.code,
+      error: getScannerQuotaErrorMessage(config, dailyLimit, accessTier, currentBonusRemaining),
+      dayKey,
+      limit: dailyLimit,
+      usedToday: currentDailyCount,
+      remainingToday: 0,
+      bonusRemaining: currentBonusRemaining,
+      accessTier,
+    };
+  });
+}
+
+function sendScannerUsageLimitResponse(res, usage, type = 'barcode') {
+  const config = getScannerUsageConfig(type);
+  res.status(429).json({
+    code: usage.code || config.code,
+    error: usage.error || getScannerQuotaErrorMessage(config, usage.limit, usage.accessTier, usage.bonusRemaining),
+    limit: usage.limit,
+    usedToday: usage.usedToday,
+    remainingToday: usage.remainingToday,
+    bonusRemaining: usage.bonusRemaining,
+    dayKey: usage.dayKey,
+  });
+}
+
+function buildFoodPhotoRequestMetadata(validated = {}, extra = {}) {
+  const imageBase64 = String(validated.imageBase64 || '');
+  const sizeBytes = Math.max(0, Math.round(Number(validated.sizeBytes || 0)));
+  return {
+    contentType: String(validated.contentType || ''),
+    sizeBytes,
+    sizeKb: Math.round(sizeBytes / 1024),
+    width: Math.max(0, Math.round(Number(validated.width || 0))),
+    height: Math.max(0, Math.round(Number(validated.height || 0))),
+    base64Length: imageBase64.length,
+    base64Kb: Math.round(imageBase64.length / 1024),
+    ...extra,
   };
 }
 

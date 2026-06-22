@@ -7,6 +7,7 @@ import MealComposerForm from '../../components/ui/MealComposerForm';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
 import BarcodeScannerComposer from '../assisted-entry/BarcodeScannerComposer';
 import MealScannerComposer from '../assisted-entry/MealScannerComposer';
+import VoiceLogPlaceholderComposer from '../assisted-entry/VoiceLogPlaceholderComposer';
 import {
   buildMealFormFromScannerResult,
   getMealComposerTitleFromScannerResult,
@@ -132,11 +133,11 @@ export default function FoodLibraryScreen() {
   const [scannerProcessingMode, setScannerProcessingMode] = useState('');
   const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
   const [mealScannerOpen, setMealScannerOpen] = useState(false);
+  const [voiceLogOpen, setVoiceLogOpen] = useState(false);
 
   const normalizedSearch = searchText.trim().toLowerCase();
   const hasUnlimitedTemplates = templateAccess.allowed;
   const hasAutoLogAccess = useFeatureAllowed(featureKeys.autoLog);
-  const hasFoodPhotoScanAccess = useFeatureAllowed(featureKeys.foodPhotoScan);
   const { openPremiumPrompt, premiumPromptModal } = usePremiumPrompt('templates');
 
   function openLockedTemplatePrompt(template) {
@@ -237,22 +238,25 @@ export default function FoodLibraryScreen() {
 
   const quickAddMenuItems = [
     {
-      ...sharedFoodAddMenuItemConfig.manual,
+      ...sharedFoodAddMenuItemConfig.quickLog,
       onSelect: () => openBuilderForCreate(),
     },
     {
-      ...sharedFoodAddMenuItemConfig.barcode,
-      onSelect: () => openScanner('barcode'),
+      ...sharedFoodAddMenuItemConfig.voiceLog,
+      onSelect: () => setVoiceLogOpen(true),
     },
     {
       ...sharedFoodAddMenuItemConfig.mealScan,
-      premiumLocked: !hasFoodPhotoScanAccess,
       onSelect: () => openScanner('food_photo'),
+    },
+    {
+      ...sharedFoodAddMenuItemConfig.barcodeScan,
+      onSelect: () => openScanner('barcode'),
     },
   ];
 
   const isBuilderBusy = templateSaving || templateDeleting || entryLogging;
-  const backgroundDisabled = builderOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen || mealScannerOpen;
+  const backgroundDisabled = builderOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen || mealScannerOpen || voiceLogOpen;
 
   function showError(text) {
     showFeedbackToast({ variant: 'error', message: text });
@@ -354,10 +358,6 @@ export default function FoodLibraryScreen() {
       return;
     }
 
-    if (nextMode === 'food_photo' && !hasFoodPhotoScanAccess) {
-      openPremiumPrompt(featureKeys.foodPhotoScan);
-      return;
-    }
 
     setMealScannerOpen(true);
   }
@@ -774,7 +774,7 @@ export default function FoodLibraryScreen() {
           activeFilter={activeCategory}
           onFilterChange={setActiveCategory}
           onQuickAdd={() => openBuilderForCreate()}
-          quickAddDisabled={builderOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen || mealScannerOpen}
+          quickAddDisabled={builderOpen || Boolean(scannerProcessingMode) || barcodeScannerOpen || mealScannerOpen || voiceLogOpen}
           quickAddMenuItems={quickAddMenuItems}
           quickAddTriggerTitle="Add template"
         />
@@ -816,6 +816,10 @@ export default function FoodLibraryScreen() {
 
       {premiumPromptModal}
 
+      <VoiceLogPlaceholderComposer
+        open={voiceLogOpen}
+        onClose={() => setVoiceLogOpen(false)}
+      />
 
       <MealScannerComposer
         open={mealScannerOpen}

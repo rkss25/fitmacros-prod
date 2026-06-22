@@ -1,19 +1,24 @@
 import { appIcons } from '../../components/ui/appIcons';
 
 export const sharedFoodAddMenuItemConfig = {
-  manual: {
-    key: 'manual',
-    label: 'Manual',
+  quickLog: {
+    key: 'quick-log',
+    label: 'Quick Log',
     icon: appIcons.quickLog.manual,
   },
-  barcode: {
-    key: 'barcode',
-    label: 'Barcode',
-    icon: appIcons.quickLog.barcode,
+  voiceLog: {
+    key: 'voice-log',
+    label: 'Voice Log',
+    icon: appIcons.quickLog.voice,
   },
   mealScan: {
-    key: 'scan',
+    key: 'meal-scan',
     label: 'Meal Scan',
     icon: appIcons.quickLog.scan,
+  },
+  barcodeScan: {
+    key: 'barcode-scan',
+    label: 'Barcode Scan',
+    icon: appIcons.quickLog.barcode,
   },
 };

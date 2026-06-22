@@ -43,11 +43,18 @@ describe('scannerCaptureProcessors', () => {
 
 
 
-  it('includes scanner cooldown wait time when available', () => {
+  it('keeps scanner cooldown copy calm when a wait time is available', () => {
     expect(getScannerErrorMessage({
       code: 'rate_limit_exceeded',
       retryAfterSeconds: 17,
-    }, 'food_photo')).toBe('Meal scan is cooling down. Try again in 17 seconds or use Manual.');
+    }, 'food_photo')).toBe('Give Meal Scanner a moment, then try again or use Manual.');
+  });
+
+  it('maps daily scan limits to quota guidance', () => {
+    expect(getScannerErrorMessage({ code: 'food_scan_daily_limit_reached' }, 'food_photo'))
+      .toBe('Meal Scan daily limit reached. Use Manual or try again tomorrow.');
+    expect(getScannerErrorMessage({ code: 'barcode_daily_limit_reached' }, 'barcode'))
+      .toBe('Barcode Scan daily limit reached. Use Manual or try again tomorrow.');
   });
 
   it('maps empty food-photo estimates to retake guidance', () => {

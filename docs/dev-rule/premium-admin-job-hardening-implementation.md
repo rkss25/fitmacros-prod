@@ -338,3 +338,15 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 - Scanner camera recovery now handles app foreground/background transitions by pausing the camera when the scanner is open and the app becomes hidden, then restarting only when the app is visible and still in an uncaptured/no-result state.
 - This phase is frontend-only. Firebase Functions, Firestore rules, Storage rules, indexes, Gemini provider behavior, barcode cache behavior, billing, and scanner kcal authority are unchanged.
 
+
+
+## 2026-06-22 — Scanner quotas, Voice Log placeholder, and camera recovery correction
+
+- Added server-enforced scanner quotas in Firebase Functions before expensive downstream calls. Meal Scan defaults are 3/day for free users and 30/day for Premium users. Barcode Scan defaults are 5/day for free users and 50/day for Premium users.
+- Added signup bonus scanner credit support as a separate server wallet: 10 Meal Scan credits, 25 Barcode Scan credits, and 10 reserved Voice Log credits. Free users consume daily quota first, then signup bonus credits. Premium users use their Premium daily quota and do not bypass the daily cap with signup credits.
+- Quota checks happen after auth/input validation and short abuse cooldown, but before Gemini/Open Food Facts calls. Failed provider attempts still count once the provider/product lookup is attempted because they can still consume provider quota/cost.
+- Added safe food-photo request metadata logging only: compressed size, dimensions, content type, base64 length, access tier, and quota source. The Function must not log raw images, base64 payloads, prompts, API keys, food names, or generated nutrition content.
+- Meal Scan access is now quota-controlled instead of fully blocked for free users at the UI and backend. This keeps the feature discoverable while preserving cost control.
+- Camera foreground/background recovery now restarts only from an intentional paused state after the app returns to visibility. It no longer silently retries unavailable camera failures.
+- Added the Voice Log placeholder to the shared assisted-entry menu with the Lucide Mic icon. The placeholder opens a non-functional composer explaining that spoken meals will later become editable entries before logging.
+- This phase changes Firebase Functions and frontend UI. Deploy `functions:lookupBarcodeProduct,functions:estimateFoodPhoto` and deploy the frontend through Vercel. Firestore rules, Storage rules, and indexes are unchanged.

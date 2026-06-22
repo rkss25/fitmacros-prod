@@ -64,6 +64,7 @@ import {
   Mars,
   Menu,
   MessageSquare,
+  Mic,
   Minus,
   Monitor,
   Moon,
@@ -204,6 +205,7 @@ export const appIcons = {
   },
   quickLog: {
     manual: SquarePen,
+    voice: Mic,
     barcode: ScanBarcode,
     scan: ScanSearch,
     recent: Clock3,

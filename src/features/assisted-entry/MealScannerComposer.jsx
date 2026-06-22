@@ -347,8 +347,7 @@ export default function MealScannerComposer({
     }
 
     function canRestartCamera() {
-      return canPauseCamera()
-        && [STATUS.paused, STATUS.unavailable].includes(statusTextRef.current);
+      return canPauseCamera() && statusTextRef.current === STATUS.paused;
     }
 
     function handleVisibilityChange() {
