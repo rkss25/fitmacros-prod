@@ -55,6 +55,12 @@ function readLocationHostname(environment = globalThis) {
   ).toLowerCase();
 }
 
+
+function isFitmacrosDeployedHost(environment = globalThis) {
+  const hostname = readLocationHostname(environment);
+  return hostname === 'fitmacros.app' || hostname.endsWith('.fitmacros.app');
+}
+
 export function isLocalDevelopmentPreviewHost(environment = globalThis) {
   const hostname = readLocationHostname(environment);
 
@@ -196,6 +202,10 @@ export function getBlockedGoogleAuthBrowserGuidance(environment = globalThis) {
 export function shouldPreferRedirectForGoogleAuth(environment = globalThis) {
   if (isLocalDevelopmentPreviewHost(environment)) {
     return false;
+  }
+
+  if (isFitmacrosDeployedHost(environment)) {
+    return true;
   }
 
   return isLikelyPopupFragileGoogleAuthBrowser(environment);

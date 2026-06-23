@@ -177,6 +177,20 @@ describe('googleAuthFlow', () => {
     expect(getGoogleSignInInteractionMode(environment)).toBe('popup');
   });
 
+
+  it('prefers redirect for standard desktop Chrome on deployed fitmacros hosts', () => {
+    const environment = createEnvironment({
+      hostname: 'staging.fitmacros.app',
+      userAgent:
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36',
+    });
+
+    expect(isLikelyMobileDevice(environment)).toBe(false);
+    expect(isLikelyPopupFragileGoogleAuthBrowser(environment)).toBe(false);
+    expect(shouldPreferRedirectForGoogleAuth(environment)).toBe(true);
+    expect(getGoogleSignInInteractionMode(environment)).toBe('redirect');
+  });
+
   it('tracks pending redirect state in session storage', () => {
     const environment = createEnvironment();
 

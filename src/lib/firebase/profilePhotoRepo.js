@@ -1,29 +1,4 @@
-import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
-import { storage } from './client';
-
-const PROFILE_PHOTO_STORAGE_FAILURE_COOLDOWN_MS = 5 * 60 * 1000;
-const profilePhotoDownloadUrlCache = new Map();
-let profilePhotoStorageUnavailableUntil = 0;
-
-function getNow() {
-  return Date.now();
-}
-
-function isProfilePhotoStorageCoolingDown() {
-  return profilePhotoStorageUnavailableUntil > getNow();
-}
-
-function markProfilePhotoStorageUnavailable() {
-  profilePhotoStorageUnavailableUntil = getNow() + PROFILE_PHOTO_STORAGE_FAILURE_COOLDOWN_MS;
-}
-
-function clearProfilePhotoDownloadState(photoReference = '') {
-  const value = String(photoReference || '').trim();
-  if (value) {
-    profilePhotoDownloadUrlCache.delete(value);
-  }
-  profilePhotoStorageUnavailableUntil = 0;
-}
+const MAX_EMBEDDED_PROFILE_PHOTO_BYTES = 850 * 1024;
 
 export function getProfilePhotoStoragePath(uid) {
   return `profile_photos/${uid}/avatar.webp`;
@@ -47,27 +22,7 @@ export async function getProfilePhotoDownloadUrl(photoReference = '') {
     return value;
   }
 
-  if (!isFirebaseStoragePath(value)) {
-    return '';
-  }
-
-  if (profilePhotoDownloadUrlCache.has(value)) {
-    return profilePhotoDownloadUrlCache.get(value) || '';
-  }
-
-  if (isProfilePhotoStorageCoolingDown()) {
-    return '';
-  }
-
-  try {
-    const downloadUrl = await getDownloadURL(ref(storage, value));
-    profilePhotoDownloadUrlCache.set(value, downloadUrl || '');
-    profilePhotoStorageUnavailableUntil = 0;
-    return downloadUrl || '';
-  } catch {
-    markProfilePhotoStorageUnavailable();
-    return '';
-  }
+  return '';
 }
 
 export function isSelfHostedProfileAvatar(value = '') {
@@ -83,38 +38,45 @@ export async function uploadProfilePhoto(uid, optimizedImageBlob) {
     throw new Error('Select a valid profile photo.');
   }
 
-  const storagePath = getProfilePhotoStoragePath(uid);
-  const storageRef = ref(storage, storagePath);
+  if (optimizedImageBlob.size > MAX_EMBEDDED_PROFILE_PHOTO_BYTES) {
+    throw new Error('Choose a smaller profile photo.');
+  }
 
-  clearProfilePhotoDownloadState(storagePath);
-
-  await uploadBytes(storageRef, optimizedImageBlob, {
-    contentType: optimizedImageBlob.type || 'image/webp',
-    customMetadata: {
-      ownerUid: uid,
-      purpose: 'profile_photo',
-    },
-  });
-
-  return storagePath;
+  return profilePhotoBlobToDataUrl(optimizedImageBlob);
 }
 
 export async function deleteProfilePhoto(uid) {
-  if (!uid) {
-    return false;
+  return Boolean(uid);
+}
+
+export async function profilePhotoBlobToDataUrl(blob) {
+  if (!blob || typeof blob.arrayBuffer !== 'function') {
+    throw new Error('Select a valid profile photo.');
   }
 
-  const storagePath = getProfilePhotoStoragePath(uid);
+  const mimeType = blob.type || 'image/webp';
+  const buffer = await blob.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  const base64 = encodeBase64(bytes);
+  return `data:${mimeType};base64,${base64}`;
+}
 
-  try {
-    await deleteObject(ref(storage, storagePath));
-    clearProfilePhotoDownloadState(storagePath);
-    return true;
-  } catch (error) {
-    if (error?.code === 'storage/object-not-found') {
-      clearProfilePhotoDownloadState(storagePath);
-      return true;
-    }
-    throw error;
+function encodeBase64(bytes) {
+  let binary = '';
+  const chunkSize = 0x8000;
+
+  for (let index = 0; index < bytes.length; index += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(index, index + chunkSize));
   }
+
+  if (typeof btoa === 'function') {
+    return btoa(binary);
+  }
+
+  const bufferConstructor = globalThis.Buffer;
+  if (bufferConstructor && typeof bufferConstructor.from === 'function') {
+    return bufferConstructor.from(bytes).toString('base64');
+  }
+
+  throw new Error('Profile photo encoding is unavailable.');
 }

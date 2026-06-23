@@ -54,6 +54,7 @@ import { optimizeProfileImage } from '../../lib/images/optimizeProfileImage';
 import {
   deleteProfilePhoto,
   getProfilePhotoDownloadUrl,
+  isEmbeddedProfilePhoto,
   isFirebaseStoragePath,
   uploadProfilePhoto,
 } from '../../lib/firebase/profilePhotoRepo';
@@ -852,16 +853,16 @@ async function saveProfilePhotoReference({
   saveProfilePhoto,
   focusOptions = {},
 }) {
-  const storagePath = await uploadProfilePhoto(uid, optimizedPhoto);
-  const saved = await saveProfilePhoto(uid, storagePath, normalizeProfilePhotoFocus(focusOptions));
+  const photoReference = await uploadProfilePhoto(uid, optimizedPhoto);
+  const saved = await saveProfilePhoto(uid, photoReference, normalizeProfilePhotoFocus(focusOptions));
 
   if (!saved) {
     throw new Error('Profile photo save failed.');
   }
 
-  const downloadUrl = await getProfilePhotoDownloadUrl(storagePath);
+  const downloadUrl = await getProfilePhotoDownloadUrl(photoReference);
   return {
-    reference: storagePath,
+    reference: photoReference,
     displayUrl: downloadUrl ? appendProfilePhotoCacheBust(downloadUrl, Date.now()) : previewUrl,
   };
 }
@@ -870,7 +871,7 @@ function appendProfilePhotoCacheBust(url = '', cacheKey = '') {
   const safeUrl = String(url || '').trim();
   const safeCacheKey = String(cacheKey || '').trim();
 
-  if (!safeUrl || !safeCacheKey) {
+  if (!safeUrl || !safeCacheKey || isEmbeddedProfilePhoto(safeUrl)) {
     return safeUrl;
   }
 

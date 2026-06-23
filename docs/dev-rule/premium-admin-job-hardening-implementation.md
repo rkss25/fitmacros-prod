@@ -526,3 +526,12 @@ Date: 23-Jun-2026
 - Added profile-photo Storage failure cooldown/cache behavior so `firebasestorage.googleapis.com` DNS/network failures do not repeatedly trigger Storage SDK lookup attempts across Profile and More photo consumers during the same session.
 - Aligned Functions billing entitlement constants with the frontend `foodPhotoScan` feature key so full test coverage stays consistent with the current product feature catalog.
 - Scope now includes a small Functions entitlement constant alignment. No Firebase Function executable flow, Firestore rules, Storage rules, Firestore indexes, quota logic, scanner provider code, ads, analytics, or PWA runtime behavior changed.
+
+## Follow-up: Profile photo no-Storage display and deployed Google redirect auth — 23-Jun-2026
+
+- Removed profile-photo display dependence on Firebase Storage `getDownloadURL()` after deployed staging continued to emit `firebasestorage.googleapis.com` DNS errors from SDK retry behavior.
+- Legacy `profile_photos/.../avatar.webp` references now resolve to an empty display URL without a network call, allowing the UI to fall back calmly instead of creating console noise.
+- New uploaded/camera profile photos are stored as optimized embedded data URLs in the profile record. This keeps the current product behavior durable while avoiding Firebase Storage reads for profile-photo display.
+- Deployed `fitmacros.app` hosts now prefer Google redirect sign-in, reducing Chrome Cross-Origin-Opener-Policy `window.closed` warnings caused by the popup flow. Local development keeps popup sign-in for fast iteration.
+- Added targeted regression coverage for embedded profile photo persistence, legacy Storage path fallback, and deployed-host redirect selection.
+- Scope is frontend-only for this follow-up. No Firebase Functions, Firestore rules, Storage rules, Firestore indexes, quota logic, scanner provider code, billing, ads, analytics, or shared composer behavior changed.
