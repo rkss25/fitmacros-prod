@@ -1,3 +1,10 @@
+## ASSISTED-CAMERA-DEAD-SHIM-CLEANUP-01 — Remove obsolete scanner camera shims
+
+- Removed the unused `ScannerCameraPanel` shim after all scanner, meal-image, barcode, and profile camera modes moved to the shared `CameraComposerView` / `InAppCameraPanel` camera experience.
+- Removed the unused `ScannerCameraPanel.module.css` stylesheet because the shim no longer has consumers and camera styling now lives in shared camera UI modules.
+- Removed the unused `NativeScannerCaptureInputs` fallback component because current assisted-entry camera flows use the in-app camera experience and no active source, route, test, script, or config references the native capture shim.
+- Preserved scanner behavior, barcode lookup, Meal Scan AI prompt behavior, rolling quota logic, image save flows, Profile Photo behavior, Firestore rules, Storage rules, indexes, and billing logic.
+
 ## SHARED-CAMERA-EXPERIENCE-VARIANTS-02 — Make one complete camera mode own all camera variants
 
 - Promoted `CameraComposerView` from a video-panel wrapper into the single complete shared camera experience used by all camera variants.

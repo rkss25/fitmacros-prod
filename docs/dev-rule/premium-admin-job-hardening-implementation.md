@@ -459,4 +459,11 @@ Date: 23-Jun-2026
 - Profile Image no longer uses a separate smaller camera panel.
 - Camera overlay controls use fixed dark camera styling so the camera view does not drift between light and dark app themes.
 - No backend quota, Firebase Function, Firestore rule, Storage rule, index, barcode lookup, or scanner provider behavior changed in this follow-up.
+## Follow-up: Assisted camera cleanup
+
+Date: 23-Jun-2026
+
+- Removed the obsolete `ScannerCameraPanel` alias and stylesheet after all active camera modes moved to the shared `CameraComposerView` and `InAppCameraPanel` structure.
+- Removed the stale `NativeScannerCaptureInputs` fallback component because active scanner/image flows now use the in-app camera experience.
+- No scanner behavior, image save behavior, quota behavior, Firebase rule, Storage rule, or index behavior changed.
 

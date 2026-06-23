@@ -89,3 +89,23 @@ Reason:
 - The client should no longer own recurring auto-log reconciliation or backfill writes.
 - Scheduled Firebase Functions and Admin manual dry-run/run endpoints now own premium auto-log maintenance.
 - Keeping the old client writer/no-op compatibility test made ownership ambiguous and increased overlap/regression risk.
+## ASSISTED-CAMERA-DEAD-SHIM-CLEANUP-01 — assisted camera shim cleanup — 2026-06-23
+
+The following files were removed after repository-wide source/config/test verification confirmed they had no active consumers:
+
+- `src/features/assisted-entry/ScannerCameraPanel.jsx`
+- `src/features/assisted-entry/ScannerCameraPanel.module.css`
+- `src/features/assisted-entry/NativeScannerCaptureInputs.jsx`
+
+Reason:
+
+- `ScannerCameraPanel.jsx` had become an unused one-line alias to the shared `InAppCameraPanel` after camera ownership moved to `CameraComposerView`.
+- `ScannerCameraPanel.module.css` was a stale stylesheet for the removed shim.
+- `NativeScannerCaptureInputs.jsx` was a stale native file-input camera fallback from earlier scanner phases; active assisted-entry flows now use the shared in-app camera experience.
+
+Verification:
+
+- Active source, tests, scripts, package manifests, Vite config, Firebase config, and Vercel config were searched for `ScannerCameraPanel` and `NativeScannerCaptureInputs`.
+- Only historical changelog/documentation references remained.
+- No runtime route, composer, scanner, profile, template, or test imports were removed.
+

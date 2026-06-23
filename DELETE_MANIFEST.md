@@ -182,3 +182,18 @@ Search/verification notes:
 
 - Active source no longer references `reconcileAutoLogs`, `reconcileAutoLogEntries`, `buildAutoLogEntryWritePayload`, `listAutoLogSlotsForDayRange`, `saveUserAutoLogState`, `autoLogReconciling`, `autoLogMaintenanceQueued`, or `lastAutoLogReconciled*`.
 - Server-owned auto-log maintenance remains in Firebase Functions through `scheduledAutoLogBackfill`, `adminPreviewAutoBackfill`, and `adminRunAutoBackfill`.
+## ASSISTED-CAMERA-DEAD-SHIM-CLEANUP-01 — assisted camera shim cleanup — 2026-06-23
+
+Removed after verified import/search cleanup:
+
+- `src/features/assisted-entry/ScannerCameraPanel.jsx`
+- `src/features/assisted-entry/ScannerCameraPanel.module.css`
+- `src/features/assisted-entry/NativeScannerCaptureInputs.jsx`
+
+Search/verification notes:
+
+- `rg "ScannerCameraPanel" src tests scripts package.json vite.config.js firebase.json vercel.json` returned no active source/config/test references.
+- `rg "NativeScannerCaptureInputs" src tests scripts package.json vite.config.js firebase.json vercel.json` returned no active source/config/test references.
+- Historical changelog/docs mentions may remain as history only and are not active implementation references.
+- Current camera ownership is `src/components/ui/CameraComposerView.jsx` over `src/components/ui/InAppCameraPanel.jsx`.
+
