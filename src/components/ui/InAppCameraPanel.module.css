@@ -35,6 +35,10 @@
   background: #050505;
 }
 
+.panelFrozen .preview {
+  object-fit: contain;
+}
+
 .panelUnavailable .preview {
   opacity: 0;
 }

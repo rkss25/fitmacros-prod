@@ -95,9 +95,14 @@
 
 .handleWrap {
   position: relative;
+  z-index: 2;
   display: flex;
   justify-content: center;
-  padding: 8px 0 4px;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 52px;
+  padding: 18px 0 14px;
+  box-sizing: border-box;
   cursor: grab;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
@@ -106,7 +111,7 @@
 .handleWrap::before {
   content: '';
   position: absolute;
-  inset: -14px 0 -12px;
+  inset: 0;
   z-index: 0;
 }
 

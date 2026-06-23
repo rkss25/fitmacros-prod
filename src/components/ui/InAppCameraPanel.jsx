@@ -31,6 +31,7 @@ export default function InAppCameraPanel({
         styles.panel,
         styles[`panel${capitalize(size)}`],
         className,
+        frozenFrame ? styles.panelFrozen : '',
         shouldShowFallback ? styles.panelUnavailable : '',
       )}
     >

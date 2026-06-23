@@ -1,3 +1,5 @@
+import { fileURLToPath, URL } from 'node:url';
+
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -47,6 +49,14 @@ function getManualChunkName(id) {
 
 export default defineConfig({
   plugins: [react()],
+  resolve: {
+    alias: [
+      {
+        find: /^recharts$/,
+        replacement: fileURLToPath(new URL('./src/lib/charts/rechartsAdapter.jsx', import.meta.url)),
+      },
+    ],
+  },
   build: {
     chunkSizeWarningLimit: 500,
     rollupOptions: {

@@ -1,3 +1,10 @@
+## CAMERA-CAPTURE-PREVIEW-DRAG-HITZONE-01 — Preserve captured preview framing and restore composer drag hit zone
+
+- Updated the shared in-app camera panel so captured still-frame previews use contained framing instead of re-cropping the captured image inside the tall camera panel, preventing the post-capture preview from appearing zoomed compared with the captured frame.
+- Restored the shared `BottomComposer` top drag hit area to a wider full-edge touch target while keeping the visible drag handle centered.
+- Left the native upload photo action sheet unchanged because the extra iOS “Take Photo” option is controlled by the browser/file picker rather than fitmacros UI.
+- Preserved camera stream logic, scanner provider logic, barcode scanning, Meal Scan Gemini flow, meal/profile quota behavior, Firestore rules, Storage rules, indexes, Firebase Functions, billing, ads, analytics, and PWA runtime behavior.
+
 ## SHARED-CAMERA-COMPOSER-FILL-SIZING-01 — Make camera panel fill composer body
 
 - Updated the shared `CameraComposerView` camera panel sizing so camera mode fills the available fixed `BottomComposer` body height instead of using an independent viewport clamp.
@@ -5992,3 +5999,16 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Barcode Meal Composer prefill now uses backend suggested servings instead of always defaulting to `1`, so examples like a 200g package with 100g serving prefill as `2`, and a 330ml drink with 100ml basis prefill as `3.3`.
 - Bumped the barcode mapping version so stale cached barcode records are ignored and recalculated with the improved serving/package metadata.
 - This phase changes Firebase Functions and frontend scanner mapping. Deploy `functions:lookupBarcodeProduct,functions:estimateFoodPhoto` and deploy the frontend through Vercel. Firestore rules, Storage rules, and indexes are unchanged.
+
+## Follow-up: Global mobile interaction and chart navigation guards
+
+Date: 23-Jun-2026
+
+- Added a global mobile interaction guard that suppresses touchmove/drag ghost clicks and mismatched trailing clicks after UI shifts, instead of adding Set Meal Image or screen-specific blur patches.
+- Mounted the mobile interaction guard once at the app root and connected shared tab/context navigation plus BottomComposer close/drag paths to the same guard.
+- Enlarged the shared BottomComposer top drag hit area across the full top edge while keeping the visible handle centered.
+- Preserved full camera-frame aspect ratio when capturing Meal Image and Profile Image photos so the frozen preview no longer jumps into a square crop after capture.
+- Added a Recharts adapter and chart animation runtime so tab navigation globally suppresses chart entry animations during navigation without adding per-chart hooks.
+- Kept current direct `recharts` imports working through a Vite alias so future chart components automatically receive the shared animation guard when importing Recharts normally.
+- Documented that the native iOS upload picker may still show a Take Photo option; fitmacros cannot remove that single native option from the browser-provided picker.
+- No backend quota, Firebase Function, Firestore rule, Storage rule, index, barcode lookup, scanner provider, Gemini flow, billing, or analytics behavior changed.

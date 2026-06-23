@@ -490,3 +490,21 @@ Date: 23-Jun-2026
 - Corrected the shared `CameraComposerView` camera panel sizing so camera mode fills the available fixed `BottomComposer` body height instead of using a separate clamp height.
 - Kept the fix in the shared camera composer CSS layer to avoid Meal Image/Profile Image screen-specific sizing hacks.
 - No scanner provider, barcode lookup, Gemini flow, image persistence, profile photo quota, meal photo quota, Firebase Function, Firestore rule, Storage rule, or index behavior changed.
+
+## Follow-up: Global mobile interaction and chart navigation guards — 23-Jun-2026
+
+- Added a single global mobile interaction guard in `src/lib/ui/mobileInteractionGuard.js` and mounted it once from `App.jsx`.
+- The guard tracks coarse-pointer interactions globally, suppresses drag/scroll ghost clicks, suppresses mismatched trailing clicks after UI shifts, and can be explicitly armed by shared navigation/composer infrastructure.
+- `BottomComposer` now uses the global guard for close and drag-close paths instead of its former local one-off click suppression helper.
+- Shared tab/context navigation now arms the same guard before changing authenticated app sections, keeping mobile tap/focus cleanup global instead of screen-specific.
+- Added a chart animation runtime plus a Vite-level Recharts adapter so chart entry animations are suppressed globally during tab navigation without requiring per-chart hooks or future chart opt-in code.
+- Meal Image and Profile Image camera captures now preserve the camera frame aspect ratio, leaving final display/focus cropping to the existing image presentation layer.
+- The native upload picker may still include a Take Photo option on iOS/Safari because that picker is controlled by the browser/OS, not fitmacros UI.
+- Scope stayed frontend-only. Firebase Functions, Firestore rules, Storage rules, Firestore indexes, quota helpers, scanner providers, and billing logic were not changed.
+## Follow-up: Captured preview framing and composer drag hit zone — 23-Jun-2026
+
+- Kept the upload-photo native picker behavior unchanged because iOS/Safari controls whether its file picker offers “Take Photo”.
+- Adjusted shared captured camera previews in `InAppCameraPanel` so frozen still frames are contained in the camera surface instead of being cropped again by the panel after capture.
+- Increased the shared `BottomComposer` drag handle touch target across the top edge while preserving the centered visual handle, avoiding screen-specific camera or picker hit-zone hacks.
+- No Firebase Functions, Firestore rules, Storage rules, indexes, quota logic, scanner provider logic, barcode logic, billing, ads, analytics, or PWA runtime behavior changed.
+

@@ -98,6 +98,7 @@ import usePwaInstallPrompt from '../lib/hooks/usePwaInstallPrompt';
 import usePwaUpdateAvailable from '../lib/hooks/usePwaUpdateAvailable';
 import useNetworkStatus from '../lib/hooks/useNetworkStatus';
 import useAccountDeletionGuard from '../lib/hooks/useAccountDeletionGuard';
+import { initializeMobileInteractionGuard } from '../lib/ui/mobileInteractionGuard';
 import AccountDeletionRestorePrompt from '../features/account/AccountDeletionRestorePrompt';
 import { ONBOARDING_ROUTE } from './routes.config';
 import {
@@ -117,6 +118,10 @@ function isProfileForUser(profile, userId) {
 export default function App() {
   useMobileViewportHardening();
   usePwaInstallPrompt();
+  useEffect(() => {
+    return initializeMobileInteractionGuard();
+  }, []);
+
   const { offline } = useNetworkStatus();
   const { available: startupPwaUpdateAvailable, applyUpdate: applyStartupPwaUpdate } = usePwaUpdateAvailable();
   const showFeedbackToast = useShowFeedbackToastAction();

@@ -5,6 +5,7 @@ import Card from './Card';
 import Button from './Button';
 import useFocusTrap from '../../lib/hooks/useFocusTrap';
 import useOverlayScrollLock from '../../lib/hooks/useOverlayScrollLock';
+import { armMobileInteractionGuard } from '../../lib/ui/mobileInteractionGuard';
 import ScrollDownIndicator from './ScrollDownIndicator';
 import styles from './BottomComposer.module.css';
 
@@ -192,6 +193,11 @@ export default function BottomComposer({
     scrollNode.scrollTo({ top: scrollNode.scrollHeight, behavior: 'smooth' });
   }
 
+  function requestClose() {
+    armMobileInteractionGuard({ durationMs: 560, blurActiveElement: true });
+    onClose?.();
+  }
+
   function handleDragStart(event) {
     if (!onClose || (event.pointerType === 'mouse' && event.button !== 0)) {
       return;
@@ -263,11 +269,11 @@ export default function BottomComposer({
     setDragOffsetY(0);
 
     if (didMove) {
-      suppressNextDocumentClick();
+      armMobileInteractionGuard({ durationMs: 560, blurActiveElement: false });
     }
 
     if (shouldClose) {
-      onClose?.();
+      requestClose();
     }
   }
 
@@ -284,7 +290,7 @@ export default function BottomComposer({
     setDragOffsetY(0);
 
     if (didMove) {
-      suppressNextDocumentClick();
+      armMobileInteractionGuard({ durationMs: 560, blurActiveElement: false });
     }
   }
 
@@ -487,7 +493,7 @@ export default function BottomComposer({
   return (
     <SheetOverlay
       open={open}
-      onClose={onClose}
+      onClose={requestClose}
       className={styles.viewport}
       rootStyle={{
         '--bottom-composer-z-index': zIndex,
@@ -547,7 +553,7 @@ export default function BottomComposer({
             </div>
             {showCloseButton ? (
               <div className={styles.headerClose}>
-                <Button variant="compactUtility" onClick={onClose} title="Close">Close</Button>
+                <Button variant="compactUtility" onClick={requestClose} title="Close">Close</Button>
               </div>
             ) : null}
           </div>
@@ -568,31 +574,6 @@ export default function BottomComposer({
   );
 }
 
-
-function suppressNextDocumentClick() {
-  if (typeof document === 'undefined' || typeof window === 'undefined') {
-    return;
-  }
-
-  let cleanedUp = false;
-  let timeoutId = 0;
-
-  function cleanup() {
-    if (cleanedUp) return;
-    cleanedUp = true;
-    document.removeEventListener('click', handleClick, true);
-    window.clearTimeout(timeoutId);
-  }
-
-  function handleClick(event) {
-    event.preventDefault();
-    event.stopPropagation();
-    cleanup();
-  }
-
-  document.addEventListener('click', handleClick, true);
-  timeoutId = window.setTimeout(cleanup, 450);
-}
 
 function getSheetGeometry({ isBottomSheet }) {
   const viewportHeight = getVisualViewportHeight();

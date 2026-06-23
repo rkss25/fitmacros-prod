@@ -535,20 +535,24 @@ async function captureProfilePhotoFromVideo(video, { zoomScale = 1 } = {}) {
   const sourceWidth = video.videoWidth;
   const sourceHeight = video.videoHeight;
   const normalizedZoomScale = normalizeProfileCameraZoomValue(zoomScale);
-  const baseCropSize = Math.max(1, Math.min(sourceWidth, sourceHeight));
-  const cropSize = Math.max(1, Math.round(baseCropSize / normalizedZoomScale));
-  const sourceX = Math.max(0, Math.round((sourceWidth - cropSize) / 2));
-  const sourceY = Math.max(0, Math.round((sourceHeight - cropSize) / 2));
+  const cropWidth = Math.max(1, Math.round(sourceWidth / normalizedZoomScale));
+  const cropHeight = Math.max(1, Math.round(sourceHeight / normalizedZoomScale));
+  const sourceX = Math.max(0, Math.round((sourceWidth - cropWidth) / 2));
+  const sourceY = Math.max(0, Math.round((sourceHeight - cropHeight) / 2));
+  const maxOutputWidth = 1600;
+  const outputScale = Math.min(1, maxOutputWidth / cropWidth);
+  const outputWidth = Math.max(1, Math.round(cropWidth * outputScale));
+  const outputHeight = Math.max(1, Math.round(cropHeight * outputScale));
   const canvas = document.createElement('canvas');
-  canvas.width = baseCropSize;
-  canvas.height = baseCropSize;
+  canvas.width = outputWidth;
+  canvas.height = outputHeight;
   const context = canvas.getContext('2d', { alpha: false });
 
   if (!context) {
     throw new Error('Unable to capture this photo.');
   }
 
-  context.drawImage(video, sourceX, sourceY, cropSize, cropSize, 0, 0, baseCropSize, baseCropSize);
+  context.drawImage(video, sourceX, sourceY, cropWidth, cropHeight, 0, 0, outputWidth, outputHeight);
   const blob = await new Promise((resolve) => {
     canvas.toBlob(resolve, 'image/webp', 0.9);
   });

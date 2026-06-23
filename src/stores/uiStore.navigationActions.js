@@ -1,3 +1,5 @@
+import { suppressChartAnimationsFor } from '../lib/charts/chartAnimationRuntime';
+import { armMobileInteractionGuard } from '../lib/ui/mobileInteractionGuard';
 import { resolveMoreContextForTab } from './uiStore.helpers';
 
 function getMoreReturnTab(state) {
@@ -20,6 +22,9 @@ export function createUiNavigationActions(set) {
         ) {
           return state;
         }
+
+        suppressChartAnimationsFor();
+        armMobileInteractionGuard({ durationMs: 520, blurActiveElement: true });
 
         return {
           activeTab: nextTab,
@@ -64,6 +69,9 @@ export function createUiNavigationActions(set) {
           return state;
         }
 
+        suppressChartAnimationsFor();
+        armMobileInteractionGuard({ durationMs: 520, blurActiveElement: true });
+
         return {
           activeTab: 'more',
           moreContextScreen: nextScreen,
@@ -89,6 +97,9 @@ export function createUiNavigationActions(set) {
         }
 
         const returnTab = state.moreReturnTab || 'dashboard';
+
+        suppressChartAnimationsFor();
+        armMobileInteractionGuard({ durationMs: 520, blurActiveElement: true });
 
         return {
           activeTab: returnTab,
