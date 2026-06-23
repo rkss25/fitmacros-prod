@@ -83,6 +83,57 @@ function normalizeFoodList(foods = []) {
     : [];
 }
 
+
+const GENERIC_SCANNER_RESULT_NAMES = new Set([
+  'scanned meal',
+  'scanned food',
+  'scanned item',
+  'estimated meal',
+  'estimated food',
+  'mixed meal',
+  'mixed food',
+  'meal',
+  'food',
+]);
+
+function isGenericScannerResultName(value = '') {
+  const normalized = normalizeText(value).replace(/\s+/g, ' ').toLowerCase();
+  return !normalized || GENERIC_SCANNER_RESULT_NAMES.has(normalized);
+}
+
+function buildCompositeFoodName(foods = []) {
+  const names = normalizeFoodList(foods)
+    .map((food) => normalizeText(food.name))
+    .filter(Boolean);
+  const uniqueNames = [];
+  const seen = new Set();
+
+  for (const name of names) {
+    const key = name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    uniqueNames.push(name);
+  }
+
+  if (!uniqueNames.length) return '';
+  if (uniqueNames.length <= 2) return uniqueNames.join(' + ');
+  return `${uniqueNames.slice(0, 2).join(' + ')} + ${uniqueNames.length - 2} more`;
+}
+
+export function getScannerResultDisplayName(result = {}) {
+  const foods = normalizeFoodList(result.foods);
+  const explicitName = [result.name, result.productName, result.estimatedFoodName]
+    .map((value) => formatTitleText(value))
+    .find((value) => value && !isGenericScannerResultName(value));
+
+  if (explicitName) return explicitName;
+
+  const compositeName = buildCompositeFoodName(foods);
+  if (compositeName) return compositeName;
+
+  return result.type === 'food_photo' ? 'Scanned Meal' : 'Scanned Food';
+}
+
 function sumFoodTotals(foods = []) {
   return foods.reduce((totals, food) => ({
     calories: totals.calories + Number(food.calories || 0),
@@ -220,10 +271,9 @@ export function getMealComposerTitleFromScannerResult(result = {}) {
 export function buildMealFormFromScannerResult(result = {}, target = 'quick_log') {
   const totals = readTotals(result);
   const foods = normalizeFoodList(result.foods);
-  const firstFoodName = foods[0]?.name || '';
   const base = {
     category: 'breakfast',
-    name: formatTitleText(result.name || result.productName || result.estimatedFoodName || (foods.length > 1 ? 'Scanned meal' : firstFoodName) || 'Scanned food'),
+    name: getScannerResultDisplayName({ ...result, foods }),
     foodIconId: '',
     foodImage: null,
     pendingFoodImage: null,

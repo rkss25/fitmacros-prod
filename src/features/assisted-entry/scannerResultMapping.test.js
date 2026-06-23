@@ -86,7 +86,7 @@ describe('scannerResultMapping', () => {
     }, 'template');
 
     expect(form).toMatchObject({
-      name: 'Scanned Meal',
+      name: 'Chicken Breast + White Rice',
       defaultServings: '1',
       kcal: '510',
       proteinG: '51',
@@ -191,6 +191,30 @@ describe('scannerResultMapping', () => {
     expect(form.kcal).toBe('90');
     expect(form.defaultServings).toBe('1');
     expect(form.description).toContain('90 kcal • 8g protein • 10g carbs • 2.5g fat');
+  });
+
+
+  it('builds a compact multi-food scanned meal name from component foods', () => {
+    const form = buildMealFormFromScannerResult({
+      type: 'food_photo',
+      estimatedFoodName: 'Scanned meal',
+      foods: [
+        { name: 'apple', estimatedWeightGrams: 170, calories: 95, protein: 0.5, carbs: 25, fat: 0.3 },
+        { name: 'century tuna caldereta', estimatedWeightGrams: 100, calories: 90, protein: 8, carbs: 10, fat: 2.5 },
+        { name: 'white rice', estimatedWeightGrams: 150, calories: 195, protein: 4, carbs: 43, fat: 0.4 },
+      ],
+      totals: {
+        calories: 380,
+        protein: 12.5,
+        carbs: 78,
+        fat: 3.2,
+      },
+    }, 'quick_log');
+
+    expect(form.name).toBe('Apple + Century Tuna Caldereta + 1 more');
+    expect(form.description).toContain('Apple — about 170g');
+    expect(form.description).toContain('Century Tuna Caldereta — about 100g');
+    expect(form.description).toContain('White Rice — about 150g');
   });
 
 

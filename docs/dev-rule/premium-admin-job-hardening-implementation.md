@@ -350,3 +350,12 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 - Camera foreground/background recovery now restarts only from an intentional paused state after the app returns to visibility. It no longer silently retries unavailable camera failures.
 - Added the Voice Log placeholder to the shared assisted-entry menu with the Lucide Mic icon. The placeholder opens a non-functional composer explaining that spoken meals will later become editable entries before logging.
 - This phase changes Firebase Functions and frontend UI. Deploy `functions:lookupBarcodeProduct,functions:estimateFoodPhoto` and deploy the frontend through Vercel. Firestore rules, Storage rules, and indexes are unchanged.
+
+## 2026-06-22 — Scanner naming and Add menu row polish
+
+- The scanner review flow now treats generic provider titles like `Scanned Meal` as a fallback only. When component `foods[]` are available, the shared scanner result mapping layer builds a compact human-readable name from the detected foods.
+- Generated scan names use the approved pattern: two detected foods render as `Food A + Food B`; three or more render as `Food A + Food B + N more`. The full component list remains in the generated Meal Composer description so no scan detail is lost.
+- `ScannerResultSummary` now uses the same shared mapping helper as the Meal Composer draft, keeping the compact scanner preview and final editable review title aligned.
+- The shared ActionMenu now reserves enough width and prevents wrapping for assisted-entry labels such as `Barcode Scan`. This is a shared menu style fix, not a Quick Log screen-specific workaround.
+- No hybrid product lookup-by-name was added for packaged foods recognized by Meal Scan. Product database nutrition remains tied to Barcode Scan/barcode lookup until a future hybrid scanner phase can safely decode visible barcodes from meal photos.
+- This phase is frontend-only. No Firebase Functions, Firestore rules, Storage rules, indexes, Gemini model/provider settings, barcode cache behavior, scanner quota behavior, or camera recovery logic changed.

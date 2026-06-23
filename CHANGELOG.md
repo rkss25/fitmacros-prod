@@ -1,14 +1,3 @@
-## SCANNER-QUOTAS-VOICE-PLACEHOLDER-CAMERA-RECOVERY-01 — Add scanner quotas and Voice Log placeholder
-
-- Added backend-enforced daily scanner quotas before provider/product calls: Meal Scan free 3/day and Premium 30/day; Barcode Scan free 5/day and Premium 50/day.
-- Added signup bonus credit support for scanner usage wallets: 10 Meal Scan credits, 25 Barcode Scan credits, and a reserved 10 Voice Log credits for the future placeholder.
-- Meal Scan is no longer hard-blocked by the frontend Premium feature gate; free users can use the quota-controlled scanner path while Premium users receive higher limits.
-- Added safe Meal Scanner request metadata logging for compressed image size, dimensions, content type, and base64 length without logging images, prompts, API keys, food names, or generated nutrition content.
-- Reduced short scanner cooldown defaults and changed frontend cooldown copy so provider failures do not create the harsh `retry in 10 seconds` experience.
-- Stopped silent camera retry loops from unavailable states; camera foreground recovery now restarts only after an intentional hidden-to-visible pause state.
-- Added a shared Voice Log placeholder composer and updated the shared Add menu order to `Quick Log`, `Voice Log`, `Meal Scan`, `Barcode Scan`, using the Lucide Mic icon for Voice Log.
-- Preserved the existing scanner compact result preview, Meal Composer review step, scanner kcal authority, barcode cache normalization, Gemini provider fallback, Firestore rules, Storage rules, and indexes.
-
 ## MEAL-SCANNER-IN-APP-CAMERA-PRODUCTIZATION-01 — Add in-app Meal Scanner camera flow
 
 - Added a fitmacros-owned Meal Scanner camera composer with in-app live preview, capture button, captured-photo preview, Retake, Use photo, Close, and native-camera fallback controls.
@@ -5951,3 +5940,11 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Barcode descriptions now include scanned barcode/source metadata plus a readable product nutrition breakdown instead of only short brand/serving notes.
 - Food-photo descriptions now include visible food components, per-item estimates, total estimate, confidence, and the existing image-estimate disclaimer.
 - Kept fallback support for older flat scanner responses so the mapper remains tolerant if a provider returns non-componentized nutrition data.
+
+## 2026-06-22 — Scanner naming and Add menu row polish
+
+- Improved scanner meal naming so generic food-photo names like `Scanned Meal` are replaced with detected food component names when available.
+- Multi-food scans now use compact generated names such as `Apple + Century Tuna Caldereta` for two foods and `Apple + Century Tuna Caldereta + 1 more` for longer scans, while preserving the full food breakdown in the Meal Composer description.
+- Reused the scanner result mapping layer for both the compact scanner status preview and the Meal Composer draft so scanner names stay consistent across the review flow.
+- Updated the shared ActionMenu sizing/text rules so assisted-entry menu labels remain on one row, including `Barcode Scan`.
+- This phase is frontend-only. Firebase Functions, Firestore rules, Storage rules, indexes, Gemini provider behavior, barcode lookup behavior, scanner quotas, and scanner camera behavior are unchanged.

@@ -17,7 +17,7 @@ export default function ActionMenu({
   triggerTitle = 'Open actions',
   triggerIcon: TriggerIcon = appIcons.actions.menu,
   disabled = false,
-  panelWidth = 216,
+  panelWidth = 236,
   align = 'right',
   renderTrigger,
 }) {

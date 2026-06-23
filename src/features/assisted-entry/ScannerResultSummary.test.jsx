@@ -39,4 +39,30 @@ describe('ScannerResultSummary', () => {
     expect(screen.getByText('Protein Bar')).toBeInTheDocument();
     expect(screen.getByText('220 kcal · 20g P · 24g C · 7g F')).toBeInTheDocument();
   });
+
+  it('uses component foods for generic multi-food scanner names', () => {
+    render(
+      <ScannerResultSummary
+        result={{
+          type: 'food_photo',
+          estimatedFoodName: 'Scanned meal',
+          foods: [
+            { name: 'apple' },
+            { name: 'century tuna caldereta' },
+            { name: 'white rice' },
+          ],
+          totals: {
+            calories: 380,
+            protein: 12.5,
+            carbs: 78,
+            fat: 3.2,
+          },
+        }}
+      />
+    );
+
+    expect(screen.getByText('Apple + Century Tuna Caldereta + 1 more')).toBeInTheDocument();
+    expect(screen.getByText('380 kcal · 12.5g P · 78g C · 3.2g F')).toBeInTheDocument();
+  });
+
 });

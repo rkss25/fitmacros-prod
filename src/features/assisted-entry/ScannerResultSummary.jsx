@@ -1,3 +1,5 @@
+import { getScannerResultDisplayName } from './scannerResultMapping';
+
 import styles from './ScannerResultSummary.module.css';
 
 export default function ScannerResultSummary({ result }) {
@@ -18,30 +20,7 @@ export default function ScannerResultSummary({ result }) {
 }
 
 function readResultTitle(result = {}) {
-  const title = [
-    result?.name,
-    result?.estimatedFoodName,
-    result?.productName,
-    result?.foods?.[0]?.name,
-  ]
-    .map((value) => String(value || '').trim())
-    .find(Boolean);
-
-  return formatScannerResultTitle(title || 'Scanned item');
-}
-
-function formatScannerResultTitle(value) {
-  const normalized = String(value || '').trim().replace(/\s+/g, ' ');
-  if (!normalized) return 'Scanned item';
-
-  return normalized
-    .split(' ')
-    .map((word) => {
-      if (!/[A-Za-z]/.test(word)) return word;
-      if (/[A-Z]/.test(word.slice(1)) && /[a-z]/.test(word)) return word;
-      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-    })
-    .join(' ');
+  return getScannerResultDisplayName(result || {});
 }
 
 function readNumeric(result = {}, directKeys = [], nestedPath = []) {
