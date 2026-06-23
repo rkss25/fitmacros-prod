@@ -3,6 +3,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import SheetOverlay from './overlays/SheetOverlay';
 import Card from './Card';
 import Button from './Button';
+import EdgeDragHandle from './EdgeDragHandle';
 import useFocusTrap from '../../lib/hooks/useFocusTrap';
 import useOverlayScrollLock from '../../lib/hooks/useOverlayScrollLock';
 import { armMobileInteractionGuard } from '../../lib/ui/mobileInteractionGuard';
@@ -531,16 +532,14 @@ export default function BottomComposer({
               : undefined,
           }}
         >
-          <div
-            className={styles.handleWrap}
+          <EdgeDragHandle
+            edge="top"
+            ariaLabel="Drag to resize or drag down to close"
             onPointerDown={handleDragStart}
             onPointerMove={handleDragMove}
             onPointerUp={handleDragEnd}
             onPointerCancel={handleDragCancel}
-            aria-label="Drag to resize or drag down to close"
-          >
-            <div className={styles.handle} />
-          </div>
+          />
           <div
             className={[
               styles.header,

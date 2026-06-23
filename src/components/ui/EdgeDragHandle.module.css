@@ -1,0 +1,53 @@
+.root {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  box-sizing: border-box;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.root:active {
+  cursor: grabbing;
+}
+
+.indicator {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-muted-ui) 36%, transparent);
+  pointer-events: none;
+}
+
+.edgeTop {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 44px;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 10px;
+}
+
+.edgeTop .indicator {
+  width: 34px;
+  height: 4px;
+}
+
+.edgeRight {
+  top: 0;
+  right: -36px;
+  bottom: 0;
+  width: 54px;
+  min-height: 72px;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 8px;
+}
+
+.edgeRight .indicator {
+  width: 4px;
+  height: 34px;
+}

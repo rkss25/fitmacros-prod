@@ -1,12 +1,11 @@
-## PROFILE-PHOTO-MEAL-IMAGE-PERSISTENCE-01 — Remove profile photo focus utility and harden meal photo logging
+## SHARED-EDGE-DRAG-HANDLE-01 — Reuse invisible drag hit zones without disrupting composer layout
 
-- Removed the broken Profile Image focus-adjust utility from the active profile photo flow; uploaded/camera profile photos now save directly with the default centered focus after the shared Camera Check / Image picker selection.
-- Removed the unused `profilePhotoBlobToDataUrl` helper from the profile photo Firebase repo after source verification showed no active imports.
-- Removed the profile-photo quota preflight from camera/image opening so the Profile Image camera opens immediately; quota is still reserved only when an uploaded/camera photo is actually saved.
-- Added profile-photo cache busting for Firebase Storage display URLs so the fixed `profile_photos/{uid}/avatar.webp` path refreshes reliably after replacement and after returning to Profile.
-- Hardened custom daily-log idempotency so Quick Add/manual logs include the food image metadata and meal payload in the pending request fingerprint, preventing a later scanned/manual meal photo from collapsing into an older same-name fallback-icon entry.
-- Preserved the native iOS image picker behavior by leaving the Upload/Image action unchanged, including the system-controlled “Take Photo” option.
-- Preserved rolling quotas, scanner quotas, Meal Scan Gemini flow, Barcode Scan, Firestore rules, Storage rules, indexes, Firebase Functions, billing, ads, analytics, and PWA runtime behavior.
+- Added a shared `EdgeDragHandle` primitive for edge-based overlay drag handles with large invisible hit zones and small visual indicators.
+- Updated `BottomComposer` to use the shared top-edge drag handle so every composer inherits the larger drag area without reserving extra header layout height.
+- Updated the More menu to use the same shared right-edge drag handle and removed its duplicate local drag-handle CSS.
+- Cleaned up the previous oversized `BottomComposer` handle row that pushed composer titles downward.
+- Corrected the checked-in Firebase Storage bucket env value from the unresolved `fitmacros-219b1.firebasestorage.app` host to `fitmacros-219b1.appspot.com` so profile photo Storage reads/writes use the reachable project bucket in local builds.
+- Preserved composer close/drag behavior, global mobile interaction guard behavior, camera flows, meal/profile image persistence, scanner logic, quotas, Firebase rules, Storage rules, indexes, and Functions.
 
 ## SHARED-CAMERA-COMPOSER-FILL-SIZING-01 — Make camera panel fill composer body
 

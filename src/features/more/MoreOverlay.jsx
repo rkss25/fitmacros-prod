@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import ConsentPreferencesSheet from '../../components/consent/ConsentPreferencesSheet';
 import DialogOverlay from '../../components/ui/overlays/DialogOverlay';
+import EdgeDragHandle from '../../components/ui/EdgeDragHandle';
 import ScrollDownIndicator from '../../components/ui/ScrollDownIndicator';
 import UserAvatar from '../../components/ui/UserAvatar';
 import PremiumLockBadge from '../../components/premium/PremiumLockBadge';
@@ -487,9 +488,9 @@ export default function MoreOverlay() {
       closeOnBackdrop
       closeOnEscape
     >
-        <div
-          className={styles.dragHandle}
-          aria-label="Drag left to close more menu"
+        <EdgeDragHandle
+          edge="right"
+          ariaLabel="Drag left to close more menu"
           onPointerDown={handleDragStart}
           onPointerMove={handleDragMove}
           onPointerUp={handleDragEnd}

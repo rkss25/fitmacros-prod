@@ -48,36 +48,6 @@
   transition: none;
 }
 
-.dragHandle {
-  position: absolute;
-  top: 0;
-  right: -36px;
-  bottom: 0;
-  width: 54px;
-  min-height: 72px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  padding-left: 8px;
-  box-sizing: border-box;
-  cursor: grab;
-  touch-action: none;
-  -webkit-tap-highlight-color: transparent;
-  z-index: 3;
-}
-
-.dragHandle::before {
-  content: '';
-  width: 4px;
-  height: 34px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--text-muted-ui) 36%, transparent);
-}
-
-.dragHandle:active {
-  cursor: grabbing;
-}
-
 .scrollBody {
   max-height: inherit;
   min-height: 0;

@@ -516,3 +516,11 @@ Date: 23-Jun-2026
 - Left the native iOS upload picker unchanged; the system-owned file picker can still show “Take Photo” even though fitmacros also provides a dedicated Camera action.
 - No Firebase Functions, Firestore rules, Storage rules, indexes, scanner provider code, Meal Scan Gemini logic, Barcode Scan logic, or quota limits changed.
 
+## Follow-up: Shared edge drag handle primitive — 23-Jun-2026
+
+- Added a shared `EdgeDragHandle` UI primitive so edge-based drag hit zones are no longer duplicated between the More menu and shared composer infrastructure.
+- `BottomComposer` now uses the shared top-edge variant, giving every composer the same larger invisible drag target without adding layout height above the title/header.
+- The More menu now uses the shared right-edge variant and its previous local drag-handle CSS was removed.
+- This corrects the oversized composer hit-zone regression by keeping the touch target absolute and out of normal layout flow, matching the working More menu approach.
+- Corrected the checked-in frontend Firebase Storage bucket env value to `fitmacros-219b1.appspot.com`; Vercel environment variables should use the same value if they currently point at the unresolved `fitmacros-219b1.firebasestorage.app` host.
+- Scope stayed frontend-only. No Firebase Functions, Firestore rules, Storage rules, Firestore indexes, quota logic, scanner provider code, billing, ads, analytics, or PWA runtime behavior changed.
