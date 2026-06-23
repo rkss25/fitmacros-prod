@@ -192,10 +192,7 @@ export default function MealScannerComposer({
     setPendingResult(null);
 
     try {
-      const file = await captureFoodScanImageFileFromVideo(videoElement, {
-        stream: cameraSessionRef.current?.stream || null,
-        zoomScale: visualZoom,
-      });
+      const file = await captureFoodScanImageFileFromVideo(videoElement);
       const previewUrl = URL.createObjectURL(file);
       if (previewUrlRef.current) {
         URL.revokeObjectURL(previewUrlRef.current);

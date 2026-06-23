@@ -20,24 +20,14 @@ export function optimizeFoodScanImage(file) {
   });
 }
 
-export async function captureFoodScanImageFileFromVideo(videoElement, options = {}) {
+export async function captureFoodScanImageFileFromVideo(videoElement) {
   if (!videoElement?.videoWidth || !videoElement?.videoHeight) {
     throw new Error('capture_video_unavailable');
   }
 
-  const zoomScale = normalizeCaptureZoomScale(options.zoomScale);
-  const stream = options.stream || videoElement.srcObject || null;
-
-  if (zoomScale === 1) {
-    const nativePhoto = await captureNativeTrackPhoto(stream);
-    if (nativePhoto) {
-      return nativePhoto;
-    }
-  }
-
   for (let attempt = 0; attempt < MAX_VIDEO_CAPTURE_ATTEMPTS; attempt += 1) {
     await waitForVideoFrame(videoElement, attempt);
-    const result = await captureCanvasPhoto(videoElement, zoomScale);
+    const result = await captureCanvasPhoto(videoElement);
     if (!result.blank) {
       return result.imageFile;
     }
@@ -46,18 +36,15 @@ export async function captureFoodScanImageFileFromVideo(videoElement, options = 
   throw new Error('capture_blank_frame');
 }
 
-export function calculateCenteredSourceCrop({ sourceWidth, sourceHeight, zoomScale = 1 }) {
+export function calculateCenteredSourceCrop({ sourceWidth, sourceHeight }) {
   const width = Math.max(1, Math.round(Number(sourceWidth || 0)));
   const height = Math.max(1, Math.round(Number(sourceHeight || 0)));
-  const scale = normalizeCaptureZoomScale(zoomScale);
-  const sourceWidthForZoom = Math.max(1, Math.round(width / scale));
-  const sourceHeightForZoom = Math.max(1, Math.round(height / scale));
 
   return {
-    sourceX: Math.max(0, Math.round((width - sourceWidthForZoom) / 2)),
-    sourceY: Math.max(0, Math.round((height - sourceHeightForZoom) / 2)),
-    sourceWidth: Math.min(width, sourceWidthForZoom),
-    sourceHeight: Math.min(height, sourceHeightForZoom),
+    sourceX: 0,
+    sourceY: 0,
+    sourceWidth: width,
+    sourceHeight: height,
     outputWidth: width,
     outputHeight: height,
   };
@@ -99,31 +86,10 @@ export function isCanvasLikelyBlank(canvas) {
   return (darkPixels + transparentPixels) / pixelCount >= 0.985;
 }
 
-async function captureNativeTrackPhoto(stream) {
-  const track = stream?.getVideoTracks?.()?.[0] || null;
-
-  if (!track || typeof ImageCapture !== 'function') {
-    return null;
-  }
-
-  try {
-    const imageCapture = new ImageCapture(track);
-    const blob = await imageCapture.takePhoto();
-    if (!blob || await isImageBlobLikelyBlank(blob)) return null;
-
-    return new File([blob], `meal-scan-${Date.now()}.jpg`, {
-      type: blob.type || 'image/jpeg',
-    });
-  } catch {
-    return null;
-  }
-}
-
-async function captureCanvasPhoto(videoElement, zoomScale) {
+async function captureCanvasPhoto(videoElement) {
   const crop = calculateCenteredSourceCrop({
     sourceWidth: videoElement.videoWidth,
     sourceHeight: videoElement.videoHeight,
-    zoomScale,
   });
   const canvas = document.createElement('canvas');
   canvas.width = crop.outputWidth;
@@ -160,66 +126,6 @@ async function captureCanvasPhoto(videoElement, zoomScale) {
   };
 }
 
-async function isImageBlobLikelyBlank(blob) {
-  let source = null;
-
-  try {
-    source = await decodeBlobForBlankCheck(blob);
-    const canvas = document.createElement('canvas');
-    canvas.width = source.width;
-    canvas.height = source.height;
-    const context = canvas.getContext('2d', { alpha: false });
-    if (!context) return false;
-    context.drawImage(source.image, 0, 0, source.width, source.height);
-    return isCanvasLikelyBlank(canvas);
-  } catch {
-    return true;
-  } finally {
-    source?.close?.();
-  }
-}
-
-async function decodeBlobForBlankCheck(blob) {
-  if (typeof createImageBitmap === 'function') {
-    const bitmap = await createImageBitmap(blob, { imageOrientation: 'from-image' });
-    return {
-      image: bitmap,
-      width: bitmap.width,
-      height: bitmap.height,
-      close: () => bitmap.close?.(),
-    };
-  }
-
-  const objectUrl = URL.createObjectURL(blob);
-  try {
-    const image = await loadImageElement(objectUrl);
-    return {
-      image,
-      width: image.naturalWidth || image.width,
-      height: image.naturalHeight || image.height,
-      close: () => URL.revokeObjectURL(objectUrl),
-    };
-  } catch (error) {
-    URL.revokeObjectURL(objectUrl);
-    throw error;
-  }
-}
-
-function loadImageElement(src) {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.decoding = 'async';
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error('image_decode_failed'));
-    image.src = src;
-  });
-}
-
-function normalizeCaptureZoomScale(value) {
-  const scale = Number(value);
-  if (!Number.isFinite(scale)) return 1;
-  return Math.min(4, Math.max(1, scale));
-}
 
 function waitForVideoFrame(videoElement, attempt = 0) {
   if (typeof videoElement.requestVideoFrameCallback === 'function') {

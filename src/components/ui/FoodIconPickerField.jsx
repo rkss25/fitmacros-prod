@@ -384,7 +384,7 @@ export default function FoodIconPickerField({
     }
 
     try {
-      const file = await captureFoodImageFromVideo(videoRef.current, { zoomScale: cameraZoomValue });
+      const file = await captureFoodImageFromVideo(videoRef.current);
       stopFoodImageCamera(cameraStreamRef.current);
       cameraStreamRef.current = null;
       clearCameraPreview();
@@ -424,7 +424,7 @@ export default function FoodIconPickerField({
   }
 
 
-  const cameraPreviewStyle = !cameraPreviewUrl && cameraZoomValue > 1
+  const cameraPreviewStyle = cameraZoomValue > 1
     ? { transform: `scale(${cameraZoomValue})`, transformOrigin: 'center center' }
     : null;
 
@@ -494,7 +494,7 @@ export default function FoodIconPickerField({
           onCancel={cancelCameraImage}
           onChoosePhoto={openImagePicker}
           onConfirm={confirmCameraImage}
-          confirmDisabled={disabled || imageProcessing || !cameraPreviewFile || cameraBusy}
+          confirmDisabled={false}
           confirmTitle="Use photo"
         />
       ) : (
@@ -634,28 +634,23 @@ function FoodImageCameraPanel({
       onConfirm={error ? onChoosePhoto : onConfirm}
       confirmTitle={error ? 'Choose photo' : confirmTitle}
       cancelTitle="Back"
-      confirmDisabled={!error && confirmDisabled}
-      disabled={!error && busy && !frozenFrame}
+      confirmDisabled={confirmDisabled}
+      disabled={false}
     />
   );
 }
 
-async function captureFoodImageFromVideo(video, { zoomScale = 1 } = {}) {
+async function captureFoodImageFromVideo(video) {
   if (!video || !video.videoWidth || !video.videoHeight) {
     throw new Error('Camera is not ready yet.');
   }
 
   const sourceWidth = video.videoWidth;
   const sourceHeight = video.videoHeight;
-  const normalizedZoomScale = normalizeFoodImageZoomValue(zoomScale);
-  const cropWidth = Math.max(1, Math.round(sourceWidth / normalizedZoomScale));
-  const cropHeight = Math.max(1, Math.round(sourceHeight / normalizedZoomScale));
-  const sourceX = Math.max(0, Math.round((sourceWidth - cropWidth) / 2));
-  const sourceY = Math.max(0, Math.round((sourceHeight - cropHeight) / 2));
   const maxOutputWidth = 1600;
-  const outputScale = Math.min(1, maxOutputWidth / cropWidth);
-  const outputWidth = Math.max(1, Math.round(cropWidth * outputScale));
-  const outputHeight = Math.max(1, Math.round(cropHeight * outputScale));
+  const outputScale = Math.min(1, maxOutputWidth / sourceWidth);
+  const outputWidth = Math.max(1, Math.round(sourceWidth * outputScale));
+  const outputHeight = Math.max(1, Math.round(sourceHeight * outputScale));
   const canvas = document.createElement('canvas');
   canvas.width = outputWidth;
   canvas.height = outputHeight;
@@ -665,7 +660,7 @@ async function captureFoodImageFromVideo(video, { zoomScale = 1 } = {}) {
     throw new Error('Unable to capture this photo.');
   }
 
-  context.drawImage(video, sourceX, sourceY, cropWidth, cropHeight, 0, 0, outputWidth, outputHeight);
+  context.drawImage(video, 0, 0, sourceWidth, sourceHeight, 0, 0, outputWidth, outputHeight);
 
   const blob = await new Promise((resolve) => {
     canvas.toBlob(resolve, 'image/webp', 0.9);

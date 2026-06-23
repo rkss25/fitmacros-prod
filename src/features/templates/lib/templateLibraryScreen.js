@@ -85,9 +85,17 @@ export function calculateTemplateFormCalories(form) {
   return calculateMealComposerCalories(form);
 }
 
+export function shouldAllowTemplateLogNow({ isEditing }) {
+  return !isEditing;
+}
+
+export function shouldLogTemplateAfterSave({ isEditing, logNowChecked }) {
+  return shouldAllowTemplateLogNow({ isEditing }) && Boolean(logNowChecked);
+}
+
 export function getTemplateSaveSuccessMessage({ isEditing, logNowChecked }) {
-  if (logNowChecked) {
-    return isEditing ? 'Template updated and logged.' : 'Template saved and logged.';
+  if (shouldLogTemplateAfterSave({ isEditing, logNowChecked })) {
+    return 'Template saved and logged.';
   }
   return isEditing ? 'Template updated.' : 'Template saved.';
 }

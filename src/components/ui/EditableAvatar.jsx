@@ -193,7 +193,7 @@ export default function EditableAvatar({
 
   async function captureCameraPhoto() {
     try {
-      const file = await captureProfilePhotoFromVideo(videoRef.current, { zoomScale: cameraZoomValue });
+      const file = await captureProfilePhotoFromVideo(videoRef.current);
       stopCameraStream(streamRef.current);
       streamRef.current = null;
       clearCameraPreview();
@@ -271,7 +271,7 @@ export default function EditableAvatar({
           cameraReady={cameraReady}
           cameraError={cameraError}
           frozenFrame={cameraPreviewUrl}
-          previewStyle={buildProfileCameraPreviewStyle({ frozenFrame: cameraPreviewUrl, zoomValue: cameraZoomValue })}
+          previewStyle={buildProfileCameraPreviewStyle({ zoomValue: cameraZoomValue })}
           zoomPresets={cameraZoomPresets}
           zoomControlsActive={cameraZoomControlsActive}
           onZoomPreset={applyCameraZoom}
@@ -394,7 +394,7 @@ function CameraPanel({ open, videoRef, cameraReady, cameraError, frozenFrame, pr
       onConfirm={cameraError ? onChoosePhoto : onConfirm}
       cancelTitle="Back"
       confirmTitle={cameraError ? 'Choose photo' : 'Use photo'}
-      confirmDisabled={!cameraError && !frozenFrame}
+      confirmDisabled={false}
     />
   );
 }
@@ -414,11 +414,7 @@ function normalizeProfileCameraZoomValue(value) {
   return Math.min(3, Math.max(1, number));
 }
 
-function buildProfileCameraPreviewStyle({ frozenFrame = '', zoomValue = 1 } = {}) {
-  if (frozenFrame) {
-    return { transform: 'scaleX(-1)' };
-  }
-
+function buildProfileCameraPreviewStyle({ zoomValue = 1 } = {}) {
   const normalizedZoom = normalizeProfileCameraZoomValue(zoomValue);
   return {
     transform: normalizedZoom > 1 ? `scaleX(-1) scale(${normalizedZoom})` : 'scaleX(-1)',
@@ -426,22 +422,17 @@ function buildProfileCameraPreviewStyle({ frozenFrame = '', zoomValue = 1 } = {}
   };
 }
 
-async function captureProfilePhotoFromVideo(video, { zoomScale = 1 } = {}) {
+async function captureProfilePhotoFromVideo(video) {
   if (!video || !video.videoWidth || !video.videoHeight) {
     throw new Error('Camera is not ready yet.');
   }
 
   const sourceWidth = video.videoWidth;
   const sourceHeight = video.videoHeight;
-  const normalizedZoomScale = normalizeProfileCameraZoomValue(zoomScale);
-  const cropWidth = Math.max(1, Math.round(sourceWidth / normalizedZoomScale));
-  const cropHeight = Math.max(1, Math.round(sourceHeight / normalizedZoomScale));
-  const sourceX = Math.max(0, Math.round((sourceWidth - cropWidth) / 2));
-  const sourceY = Math.max(0, Math.round((sourceHeight - cropHeight) / 2));
   const maxOutputWidth = 1600;
-  const outputScale = Math.min(1, maxOutputWidth / cropWidth);
-  const outputWidth = Math.max(1, Math.round(cropWidth * outputScale));
-  const outputHeight = Math.max(1, Math.round(cropHeight * outputScale));
+  const outputScale = Math.min(1, maxOutputWidth / sourceWidth);
+  const outputWidth = Math.max(1, Math.round(sourceWidth * outputScale));
+  const outputHeight = Math.max(1, Math.round(sourceHeight * outputScale));
   const canvas = document.createElement('canvas');
   canvas.width = outputWidth;
   canvas.height = outputHeight;
@@ -451,7 +442,7 @@ async function captureProfilePhotoFromVideo(video, { zoomScale = 1 } = {}) {
     throw new Error('Unable to capture this photo.');
   }
 
-  context.drawImage(video, sourceX, sourceY, cropWidth, cropHeight, 0, 0, outputWidth, outputHeight);
+  context.drawImage(video, 0, 0, sourceWidth, sourceHeight, 0, 0, outputWidth, outputHeight);
   const blob = await new Promise((resolve) => {
     canvas.toBlob(resolve, 'image/webp', 0.9);
   });

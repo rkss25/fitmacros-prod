@@ -87,6 +87,8 @@ import {
   filterOptions,
   getTemplateCreatedAtTime,
   getTemplateSaveSuccessMessage,
+  shouldAllowTemplateLogNow,
+  shouldLogTemplateAfterSave,
   initialTemplateForm,
   templateCategoryOptions,
 } from './lib/templateLibraryScreen';
@@ -403,6 +405,7 @@ export default function FoodLibraryScreen() {
     setBuilderDraftSource(mealComposerDraftSources.template);
     setCaloriesManuallyEdited(true);
     setEditingTemplateId(template.id);
+    setLogNowChecked(false);
     closeRecurringSettings();
     setActiveMenuTemplateId('');
     clearFeedback();
@@ -500,6 +503,10 @@ export default function FoodLibraryScreen() {
     });
 
     const isEditing = Boolean(editingTemplateId);
+    const shouldLogAfterSave = shouldLogTemplateAfterSave({
+      isEditing,
+      logNowChecked,
+    });
 
     const saved = isEditing
       ? await updateTemplate(user?.uid, editingTemplateId, payload)
@@ -519,7 +526,7 @@ export default function FoodLibraryScreen() {
       return;
     }
 
-    if (logNowChecked) {
+    if (shouldLogAfterSave) {
       const createdEntry = await logFromTemplate(
         user?.uid,
         saved,
@@ -547,7 +554,10 @@ export default function FoodLibraryScreen() {
       setBuilderSubmitState('idle');
       resolveFeedback({
         variant: 'success',
-        message: getTemplateSaveSuccessMessage({ isEditing, logNowChecked }),
+        message: getTemplateSaveSuccessMessage({
+          isEditing,
+          logNowChecked: shouldLogAfterSave,
+        }),
       });
     }, 340);
   }
@@ -925,7 +935,7 @@ export default function FoodLibraryScreen() {
             savingTitle={editingTemplateId ? 'Saving…' : 'Saving…'}
             successTitle="Saved"
             recommendedCalories={computedBuilderCalories}
-            showLogNow
+            showLogNow={shouldAllowTemplateLogNow({ isEditing: Boolean(editingTemplateId) })}
             logNowChecked={logNowChecked}
             onToggleLogNow={setLogNowChecked}
             logNowInfoText="Enable this to log this meal now."

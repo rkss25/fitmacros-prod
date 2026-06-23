@@ -535,3 +535,18 @@ Date: 23-Jun-2026
 - Deployed `fitmacros.app` hosts now prefer Google redirect sign-in, reducing Chrome Cross-Origin-Opener-Policy `window.closed` warnings caused by the popup flow. Local development keeps popup sign-in for fast iteration.
 - Added targeted regression coverage for embedded profile photo persistence, legacy Storage path fallback, and deployed-host redirect selection.
 - Scope is frontend-only for this follow-up. No Firebase Functions, Firestore rules, Storage rules, Firestore indexes, quota logic, scanner provider code, billing, ads, analytics, or shared composer behavior changed.
+
+## Follow-up: Camera exact freeze and active check button — 23-Jun-2026
+
+- Corrected the camera preview contract so frozen/captured frames use the same shared camera panel rendering as the live preview instead of switching object-fit behavior after capture.
+- Kept Set Meal Image's composer check action visually active; the action is guarded in code when no photo exists, but the UI no longer presents a muted disabled check button.
+- Removed capture-time zoom crops from Meal Image, Profile Image, and Meal Scan canvas capture paths so captured files retain the original full video frame. Visual zoom remains a live preview/presentation concern instead of changing the stored image unexpectedly.
+- Meal Scan now avoids native `ImageCapture.takePhoto()` for the preview capture path because native track photos can differ from the rendered video frame and create visible jumps after capture.
+- This is a frontend-only UI/camera correction. Firebase Functions, Firestore rules, Storage rules, Firestore indexes, quota helpers, scanner provider APIs, billing, ads, analytics, and deployed auth behavior were not changed.
+
+## Follow-up: Template edit save guard — 23-Jun-2026
+
+- Verified the saved-template edit regression came from the template composer still allowing the create-flow `Log this now` path during edit mode.
+- Kept the fix frontend-only by hiding `Log this now` while editing, resetting stale log-now state when an existing template opens, and guarding the post-save log call so it can only run during template creation.
+- Added targeted coverage for the edit-save contract and template save/log decision helper.
+- No Firebase Functions, Firestore rules, Storage rules, Firestore indexes, rolling quota helpers, scanner quota logic, meal image upload logic, profile photo persistence, billing, ads, analytics, camera behavior, or shared composer infrastructure changed.

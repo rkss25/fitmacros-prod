@@ -1,0 +1,198 @@
+import React from 'react';
+import { describe, expect, it, beforeEach, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+
+const mockUpdateTemplate = vi.fn();
+const mockAddTemplate = vi.fn();
+const mockLogFromTemplate = vi.fn();
+const mockResolveFeedback = vi.fn();
+const mockShowFeedbackToast = vi.fn();
+const mockClearFeedback = vi.fn();
+const mockClearTemplateError = vi.fn();
+const mockOpenPremiumPrompt = vi.fn();
+
+const templateFixture = {
+  id: 'template-coffee',
+  name: 'Coffee',
+  category: 'breakfast',
+  foodIconId: 'coffee',
+  description: 'Morning coffee',
+  defaultServings: 1,
+  proteinG: 1,
+  carbsG: 2,
+  fatG: 0,
+  kcal: 12,
+  createdAt: '2026-06-23T08:00:00.000Z',
+  updatedAt: '2026-06-23T08:00:00.000Z',
+};
+
+vi.mock('../../components/ads/AdSlot', () => ({
+  default: () => null,
+}));
+
+vi.mock('../../components/ui/SearchFilterQuickAddHeader', () => ({
+  default: () => <div data-testid="template-search-header" />,
+}));
+
+vi.mock('../../components/ui/BottomComposer', () => ({
+  default: ({ open, title, subtitle, footer, children }) =>
+    open ? (
+      <section aria-label={title}>
+        <h2>{title}</h2>
+        {subtitle ? <p>{subtitle}</p> : null}
+        <div>{children}</div>
+        <footer>{footer}</footer>
+      </section>
+    ) : null,
+}));
+
+vi.mock('../../components/ui/ComposerActionBar', () => ({
+  default: ({ onConfirm, confirmTitle, disabled }) => (
+    <button type="button" onClick={onConfirm} disabled={disabled}>
+      {confirmTitle}
+    </button>
+  ),
+}));
+
+vi.mock('../../components/ui/MealComposerForm', () => ({
+  default: ({ showLogNow, logNowChecked, onToggleLogNow, onSave, saveTitle }) => (
+    <div>
+      {showLogNow ? (
+        <label>
+          <input
+            type="checkbox"
+            checked={logNowChecked}
+            onChange={(event) => onToggleLogNow(event.target.checked)}
+          />
+          Log this now
+        </label>
+      ) : null}
+      <button type="button" onClick={onSave}>{saveTitle}</button>
+    </div>
+  ),
+}));
+
+vi.mock('./components/TemplateLibraryOverviewCard', () => ({
+  default: () => <div data-testid="template-overview" />,
+}));
+
+vi.mock('./components/TemplateLibrarySection', () => ({
+  default: ({ templates, onEdit }) => (
+    <div>
+      {templates.map((template) => (
+        <button
+          key={template.id}
+          type="button"
+          onClick={() => onEdit(template)}
+        >
+          Edit {template.name}
+        </button>
+      ))}
+    </div>
+  ),
+}));
+
+vi.mock('./components/RecurringTemplateSettingsCard', () => ({
+  default: () => <div data-testid="recurring-settings" />,
+}));
+
+vi.mock('../assisted-entry/BarcodeScannerComposer', () => ({
+  default: () => null,
+}));
+
+vi.mock('../assisted-entry/MealScannerComposer', () => ({
+  default: () => null,
+}));
+
+vi.mock('../assisted-entry/VoiceLogPlaceholderComposer', () => ({
+  default: () => null,
+}));
+
+vi.mock('../../components/premium/usePremiumPrompt', () => ({
+  default: () => ({
+    openPremiumPrompt: mockOpenPremiumPrompt,
+    premiumPromptModal: null,
+  }),
+}));
+
+vi.mock('../../stores/authStore.selectors', () => ({
+  useAuthUser: () => ({ uid: 'user-1' }),
+}));
+
+vi.mock('../../stores/billingStore.selectors', () => ({
+  useFeatureAccess: () => ({ allowed: false }),
+  useFeatureAllowed: () => true,
+  useUsageState: () => ({ limit: 5, hasCapacity: true }),
+}));
+
+vi.mock('../../stores/templateStore.selectors', () => ({
+  selectTemplateError: () => '',
+  useAddTemplateAction: () => mockAddTemplate,
+  useClearTemplateErrorAction: () => mockClearTemplateError,
+  useRemoveTemplateAction: () => vi.fn(),
+  useSetTemplateFavoriteAction: () => vi.fn(),
+  useTemplateDeleting: () => false,
+  useTemplateSaving: () => false,
+  useTemplates: () => [templateFixture],
+  useTemplatesLoading: () => false,
+  useUpdateTemplateAction: () => mockUpdateTemplate,
+}));
+
+vi.mock('../../stores/dailyLogStore.selectors', () => ({
+  useEntryLogging: () => false,
+  useLogFromTemplateAction: () => mockLogFromTemplate,
+}));
+
+vi.mock('../../stores/uiStore.selectors', () => ({
+  useClearFeedbackAction: () => mockClearFeedback,
+  useResolveFeedbackAction: () => mockResolveFeedback,
+  useShowFeedbackToastAction: () => mockShowFeedbackToast,
+}));
+
+vi.mock('../../lib/firebase/usageQuotaApi', () => ({
+  checkUsageQuota: vi.fn().mockResolvedValue({ allowed: true }),
+  reserveUsageQuota: vi.fn().mockResolvedValue({ allowed: true }),
+  usageQuotaTypes: {
+    mealPhotoEditChange: 'meal_photo_edit_change',
+  },
+}));
+
+vi.mock('../../lib/firebase/foodImageRepo', () => ({
+  deleteFoodImage: vi.fn(),
+  uploadFoodImage: vi.fn(),
+}));
+
+import FoodLibraryScreen from './FoodLibraryScreen';
+
+describe('FoodLibraryScreen template edit flow', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockUpdateTemplate.mockResolvedValue({ ...templateFixture, name: 'Coffee' });
+    mockAddTemplate.mockResolvedValue({ ...templateFixture, id: 'new-template' });
+    mockLogFromTemplate.mockResolvedValue({ id: 'entry-1' });
+  });
+
+  it('saves template edits without exposing or executing Log this now', async () => {
+    render(<FoodLibraryScreen />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Coffee' }));
+
+    expect(screen.getByRole('heading', { name: 'Edit template' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Log this now')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save changes' }).at(-1));
+
+    await waitFor(() => {
+      expect(mockUpdateTemplate).toHaveBeenCalledTimes(1);
+    });
+
+    expect(mockLogFromTemplate).not.toHaveBeenCalled();
+
+    await waitFor(() => {
+      expect(mockResolveFeedback).toHaveBeenCalledWith({
+        variant: 'success',
+        message: 'Template updated.',
+      });
+    });
+  });
+});

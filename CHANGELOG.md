@@ -1,3 +1,10 @@
+## TEMPLATE-EDIT-NO-LOG-NOW-01 — Keep template edits out of meal logging
+
+- Updated the saved-template editor so edit mode no longer exposes or executes the `Log this now` create-flow action.
+- Reset stale `Log this now` state whenever an existing template is opened for editing, preventing the final check button from surfacing a meal-log failure during a template save.
+- Added targeted coverage for the template edit save contract and the shared template save/log decision helper.
+- Preserved template create behavior, template favorite behavior, weekly template-management quota behavior, meal image quota behavior, camera/scanner behavior, profile photo behavior, Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, and PWA runtime behavior.
+
 ## SHARED-CAMERA-COMPOSER-FILL-SIZING-01 — Make camera panel fill composer body
 
 - Updated the shared `CameraComposerView` camera panel sizing so camera mode fills the available fixed `BottomComposer` body height instead of using an independent viewport clamp.
@@ -6005,3 +6012,12 @@ Date: 23-Jun-2026
 - Kept current direct `recharts` imports working through a Vite alias so future chart components automatically receive the shared animation guard when importing Recharts normally.
 - Documented that the native iOS upload picker may still show a Take Photo option; fitmacros cannot remove that single native option from the browser-provided picker.
 - No backend quota, Firebase Function, Firestore rule, Storage rule, index, barcode lookup, scanner provider, Gemini flow, billing, or analytics behavior changed.
+
+## Follow-up: Camera exact freeze and active check button — 23-Jun-2026
+
+- Kept Set Meal Image camera confirm/check visually active instead of disabling and muting it before a photo is captured; tapping it before capture now uses the existing guarded "capture a photo first" path.
+- Removed the separate frozen-frame display rule that changed captured camera previews from the live camera framing.
+- Meal Image and Profile Image camera captures now save the original full video frame instead of center-cropping based on visual zoom.
+- Meal Scan capture now uses the current video frame canvas path consistently instead of switching to native `ImageCapture.takePhoto()` or applying a second zoom crop, preventing captured previews from jumping in scale or position.
+- Updated camera capture regression coverage for full-frame capture behavior.
+- Scope is frontend-only. No Firebase Functions, Firestore rules, Storage rules, Firestore indexes, quota logic, billing, ads, analytics, or deployed auth behavior changed.
