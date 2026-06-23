@@ -364,6 +364,17 @@ function CameraPanel({ open, videoRef, cameraReady, cameraError, onCancel, onCho
       cancelTitle="Back"
       confirmTitle={cameraError ? 'Choose photo' : 'Capture photo'}
       confirmDisabled={!cameraError && !cameraReady}
+      overlay={cameraError ? null : (
+        <div className={styles.cameraControls}>
+          <button
+            type="button"
+            className={styles.captureButton}
+            onClick={onCapture}
+            disabled={!cameraReady}
+            aria-label="Capture profile photo"
+          />
+        </div>
+      )}
     />
   );
 }

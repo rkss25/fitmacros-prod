@@ -1,3 +1,12 @@
+## MEAL-IMAGE-PROFILE-CAMERA-CAPTURE-BUTTON-01 — Add in-body capture button to mealImage and profileImage camera variants
+
+- Added a native-camera-style capture button overlay to the Set Meal Image (`mealImage`) camera variant inside `FoodIconPickerField`, matching the MealScan capture button UX pattern: shutter button in the camera body, retake button after capture, footer "Use photo" confirm only active after capture.
+- Added a native-camera-style capture button overlay to the Profile Image (`profileImage`) camera variant inside `EditableAvatar`, matching the same shutter button pattern. Footer confirm still triggers capture-to-focus transition; overlay button gives a more discoverable in-body capture control.
+- Removed the "Menu" and "Icons" section headings from the Set Meal Image picker panel. The panel now uses `aria-label` on each section for accessibility without visible heading noise. The title "Set Meal Image" in the modal header is the only heading.
+- Removed dead CSS from `EditableAvatar.module.css`: `.cameraPreviewWrap`, `.cameraPreview`, `.cameraError` — stale from the pre-`CameraComposerView` embedded camera panel, not referenced by any current JSX.
+- Updated `FoodIconPickerField.test.jsx` to reflect removed section headings and confirm action menu buttons remain accessible and testable.
+- Camera dark surface, theme isolation, rolling quotas, scanner flows, barcode behavior, Firestore rules, Storage rules, and indexes are unchanged.
+
 ## ASSISTED-CAMERA-DEAD-SHIM-CLEANUP-01 — Remove obsolete scanner camera shims
 
 - Removed the unused `ScannerCameraPanel` shim after all scanner, meal-image, barcode, and profile camera modes moved to the shared `CameraComposerView` / `InAppCameraPanel` camera experience.

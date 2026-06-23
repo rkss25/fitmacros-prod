@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { appIcons } from './appIcons';
 
+const RetakeIcon = appIcons.projection.reset;
+
 import { FOOD_ICON_OPTIONS, normalizeFoodIconId } from '../../domain/foodIcons';
 import { resolveFoodImageForDisplay } from '../../domain/foodImages';
 import { optimizeFoodImage } from '../../lib/images/optimizeFoodImage';
@@ -435,11 +437,13 @@ export default function FoodIconPickerField({
           busy={cameraBusy || imageProcessing}
           error={cameraError}
           frozenFrame={cameraPreviewUrl}
+          hasCapturedPhoto={Boolean(cameraPreviewFile)}
+          onCapture={captureCameraImage}
           onCancel={cancelCameraImage}
           onChoosePhoto={openImagePicker}
           onConfirm={confirmCameraImage}
-          confirmDisabled={disabled || imageProcessing || (cameraBusy && !cameraPreviewFile)}
-          confirmTitle={cameraPreviewFile ? 'Use photo' : 'Capture photo'}
+          confirmDisabled={disabled || imageProcessing || !cameraPreviewFile}
+          captureDisabled={disabled || imageProcessing || cameraBusy}
         />
       ) : (
         <BottomComposer
@@ -457,8 +461,7 @@ export default function FoodIconPickerField({
           heightMode="content"
         >
           <div className={styles.pickerPanel}>
-            <section className={styles.section} aria-labelledby="meal-image-menu-heading">
-              <h3 id="meal-image-menu-heading" className={styles.sectionTitle}>Menu</h3>
+            <section className={styles.section} aria-label="Image options">
               <ImageActionMenu
                 onClear={handleClearSelection}
                 onCamera={openCameraPicker}
@@ -479,8 +482,7 @@ export default function FoodIconPickerField({
               </ConfirmActionSheet>
             </section>
 
-            <section className={styles.section} aria-labelledby="meal-image-icons-heading">
-              <h3 id="meal-image-icons-heading" className={styles.sectionTitle}>Icons</h3>
+            <section className={styles.section} aria-label="Food icons">
               <SearchField
                 ref={searchInputRef}
                 value={searchValue}
@@ -491,7 +493,7 @@ export default function FoodIconPickerField({
                 disabled={disabled}
               />
 
-              <div className={styles.grid} role="radiogroup" aria-labelledby="meal-image-icons-heading">
+              <div className={styles.grid} role="radiogroup" aria-label="Food icons">
                 {renderedIcons.map((icon) => {
                   const active = selectedValue === icon.id && !selectedImage;
                   return (
@@ -529,14 +531,16 @@ function FoodImageCameraPanel({
   onClose,
   videoRef,
   frozenFrame,
+  hasCapturedPhoto,
   status,
   busy,
   error,
+  onCapture,
   onCancel,
   onChoosePhoto,
   onConfirm,
   confirmDisabled,
-  confirmTitle,
+  captureDisabled,
 }) {
   return (
     <CameraComposerView
@@ -552,13 +556,35 @@ function FoodImageCameraPanel({
       error={error}
       unavailable={Boolean(error)}
       showStatus={false}
-      showFocusGuide
-      onCancel={onCancel}
+      showFocusGuide={!hasCapturedPhoto}
+      onCancel={hasCapturedPhoto ? onCancel : onClose}
       onConfirm={error ? onChoosePhoto : onConfirm}
-      confirmTitle={error ? 'Choose photo' : confirmTitle}
-      cancelTitle={frozenFrame ? 'Retake' : 'Back'}
+      confirmTitle={error ? 'Choose photo' : 'Use photo'}
+      cancelTitle={hasCapturedPhoto ? 'Retake' : 'Cancel'}
       confirmDisabled={!error && confirmDisabled}
-      disabled={!error && busy && !frozenFrame}
+      disabled={!error && busy && !hasCapturedPhoto}
+      overlay={error ? null : (
+        <div className={styles.cameraControls}>
+          {hasCapturedPhoto ? (
+            <button
+              type="button"
+              className={styles.retakeButton}
+              onClick={onCancel}
+              aria-label="Retake meal photo"
+            >
+              <RetakeIcon size={20} strokeWidth={2.2} aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={styles.captureButton}
+              onClick={onCapture}
+              disabled={captureDisabled}
+              aria-label="Capture meal photo"
+            />
+          )}
+        </div>
+      )}
     />
   );
 }
