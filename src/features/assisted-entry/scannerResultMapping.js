@@ -12,6 +12,19 @@ function toPositiveNumber(value) {
   return number !== '' && number > 0 ? number : '';
 }
 
+
+function toServingString(value) {
+  const number = toPositiveNumber(value);
+  if (number === '') return '1';
+  const rounded = Math.round(Number(number) * 100) / 100;
+  return String(rounded).replace(/\.0+$/, '').replace(/(\.\d*[1-9])0+$/, '$1');
+}
+
+function getSuggestedServings(result = {}) {
+  if (result.type !== 'barcode') return '1';
+  return toServingString(result.suggestedServings || result.servings || result.defaultServings);
+}
+
 function toMacroString(value) {
   const number = toNonNegativeNumber(value);
   return number === '' ? '' : String(roundToSingleDecimal(number));
@@ -226,6 +239,7 @@ function buildBarcodeDescription(result = {}) {
 
   if (barcode) lines.push(`Scanned barcode: ${barcode}`);
   if (source) lines.push(`Source: ${source}`);
+  if (normalizeText(result.packageQuantity)) lines.push(`Package quantity: ${normalizeText(result.packageQuantity)}`);
   if (foods.length) {
     lines.push('', ...buildFoodBreakdownLines(foods));
   } else {
@@ -289,13 +303,13 @@ export function buildMealFormFromScannerResult(result = {}, target = 'quick_log'
   if (target === 'template') {
     return {
       ...base,
-      defaultServings: '1',
+      defaultServings: getSuggestedServings(result),
     };
   }
 
   return {
     ...base,
-    servings: '1',
+    servings: getSuggestedServings(result),
     saveAsTemplate: false,
   };
 }

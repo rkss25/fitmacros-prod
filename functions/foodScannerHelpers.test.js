@@ -9,6 +9,7 @@ const {
   normalizeFoodBreakdown,
   normalizeOpenFoodFactsProduct,
   parseJsonFromText,
+  parsePackageMeasure,
   parseServingGrams,
   sanitizeCachedBarcodeProduct,
   validateFoodPhotoRequest,
@@ -24,9 +25,13 @@ test('buildFoodPhotoPrompt handles packaged foods without claiming exact label d
   const prompt = buildFoodPhotoPrompt();
 
   assert.match(prompt, /packaged, canned, bottled, or branded foods/i);
-  assert.match(prompt, /Nutrition Facts or nutrition label/i);
+  assert.match(prompt, /nutrition label/i);
   assert.match(prompt, /do not invent exact label nutrition/i);
   assert.match(prompt, /package scale/i);
+  assert.match(prompt, /rice, pasta, noodles/i);
+  assert.match(prompt, /sauces, oil-heavy dishes/i);
+  assert.match(prompt, /drinks, coffee, milk/i);
+  assert.match(prompt, /Totals must equal the visible components/i);
 });
 
 test('normalizeBarcode strips non-digits and rejects short values', () => {
@@ -39,6 +44,13 @@ test('parseServingGrams reads grams and ounces from serving text', () => {
   assert.equal(parseServingGrams('2 oz'), 56.7);
   assert.equal(parseServingGrams(45), 45);
   assert.equal(parseServingGrams('1 pack'), 0);
+});
+
+test('parsePackageMeasure reads package mass, volume, and multipack quantities', () => {
+  assert.deepEqual(parsePackageMeasure('200 g'), { amount: 200, unit: 'g', unitClass: 'mass', label: '200g' });
+  assert.deepEqual(parsePackageMeasure('330 ml'), { amount: 330, unit: 'ml', unitClass: 'volume', label: '330ml' });
+  assert.deepEqual(parsePackageMeasure('2 x 100g'), { amount: 200, unit: 'g', unitClass: 'mass', label: '200g' });
+  assert.deepEqual(parsePackageMeasure('1 L'), { amount: 1000, unit: 'ml', unitClass: 'volume', label: '1000ml' });
 });
 
 test('normalizeFoodBreakdown sanitizes component foods', () => {
@@ -92,6 +104,7 @@ test('normalizeOpenFoodFactsProduct maps serving nutrition and structured breakd
   assert.equal(result.dataQuality, 'complete');
   assert.equal(result.nutritionBasis, 'serving');
   assert.equal(result.mappingVersion, BARCODE_MAPPING_VERSION);
+  assert.equal(result.suggestedServings, 1);
   assert.deepEqual(result.totals, {
     calories: 220,
     protein: 20,
@@ -135,6 +148,7 @@ test('normalizeOpenFoodFactsProduct scales per-100g nutrition when serving grams
   assert.equal(result.servingSize, '1 bar (60 g)');
   assert.equal(result.servingGrams, 60);
   assert.equal(result.nutritionBasis, 'scaled_per_100g');
+  assert.equal(result.suggestedServings, 1);
   assert.equal(result.confidence, 'medium');
   assert.equal(result.dataQuality, 'review');
   assert.equal(result.reviewNeeded, true);
@@ -237,6 +251,56 @@ test('normalizeOpenFoodFactsProduct converts generic per-100g energy from kJ whe
   assert.equal(result.carbsG, 12);
   assert.equal(result.fatG, 2);
   assert.equal(result.nutritionBasis, 'scaled_per_100g');
+});
+
+
+test('normalizeOpenFoodFactsProduct suggests package servings for 200g package with 100g serving', () => {
+  const result = normalizeOpenFoodFactsProduct({
+    status: 1,
+    product: {
+      product_name: 'Century Tuna Caldereta',
+      brands: 'Century',
+      quantity: '200 g',
+      serving_size: '100 g',
+      nutriments: {
+        'energy-kcal_100g': 90,
+        proteins_100g: 8,
+        carbohydrates_100g: 10,
+        fat_100g: 2.5,
+      },
+    },
+  }, '4800000000000');
+
+  assert.equal(result.kcal, 90);
+  assert.equal(result.servingSize, '100 g');
+  assert.equal(result.packageQuantity, '200 g');
+  assert.equal(result.packageQuantityGrams, 200);
+  assert.equal(result.suggestedServings, 2);
+  assert.deepEqual(result.packageMeasure, { amount: 200, unit: 'g', unitClass: 'mass', label: '200g' });
+});
+
+test('normalizeOpenFoodFactsProduct suggests volume servings for 330ml drink with 100ml basis', () => {
+  const result = normalizeOpenFoodFactsProduct({
+    status: 1,
+    product: {
+      product_name: 'Regular Soda',
+      quantity: '330 ml',
+      serving_size: '100 ml',
+      nutriments: {
+        'energy-kcal_100g': 42,
+        proteins_100g: 0,
+        carbohydrates_100g: 10.6,
+        fat_100g: 0,
+      },
+    },
+  }, '4800000000001');
+
+  assert.equal(result.kcal, 42);
+  assert.equal(result.servingSize, '100 ml');
+  assert.equal(result.servingMilliliters, 100);
+  assert.equal(result.packageQuantityMilliliters, 330);
+  assert.equal(result.suggestedServings, 3.3);
+  assert.equal(result.nutritionBasisLabel, 'per 100ml values scaled to 100ml');
 });
 
 test('sanitizeCachedBarcodeProduct ignores stale mapping versions', () => {

@@ -19,6 +19,7 @@ export default function InAppCameraPanel({
   interactiveContent = false,
   previewStyle = null,
   showFocusGuide = false,
+  focusGuideVariant = 'medium',
 }) {
   const shouldShowFallback = Boolean(unavailable && !frozenFrame);
 
@@ -50,7 +51,7 @@ export default function InAppCameraPanel({
       )}
 
       {shouldShowFallback ? <div className={styles.fallback} aria-hidden="true" /> : null}
-      {showFocusGuide ? <FocusGuide /> : null}
+      {showFocusGuide ? <FocusGuide variant={focusGuideVariant} /> : null}
 
       <div className={styles.statusOverlay} role="status" aria-live="polite">
         {statusContent && !error ? (
@@ -75,15 +76,37 @@ export default function InAppCameraPanel({
   );
 }
 
-function FocusGuide() {
+function FocusGuide({ variant = 'medium' }) {
+  const normalizedVariant = normalizeFocusGuideVariant(variant);
+  const guideClassName = joinClassNames(
+    styles.focusGuide,
+    styles[`focusGuide${capitalize(normalizedVariant)}`],
+  );
+
+  if (normalizedVariant === 'profile') {
+    return (
+      <div className={guideClassName} aria-hidden="true">
+        <span className={styles.focusCircle} />
+      </div>
+    );
+  }
+
   return (
-    <div className={styles.focusGuide} aria-hidden="true">
+    <div className={guideClassName} aria-hidden="true">
       <span className={joinClassNames(styles.focusCorner, styles.focusCornerTopLeft)} />
       <span className={joinClassNames(styles.focusCorner, styles.focusCornerTopRight)} />
       <span className={joinClassNames(styles.focusCorner, styles.focusCornerBottomLeft)} />
       <span className={joinClassNames(styles.focusCorner, styles.focusCornerBottomRight)} />
     </div>
   );
+}
+
+function normalizeFocusGuideVariant(value) {
+  if (['meal', 'image', 'barcode', 'profile', 'medium'].includes(value)) {
+    return value;
+  }
+
+  return 'medium';
 }
 
 function capitalize(value) {

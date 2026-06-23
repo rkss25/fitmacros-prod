@@ -466,6 +466,7 @@ function FoodImageCameraPanel({
           size="standard"
           videoLabel="Meal image camera preview"
           showFocusGuide
+          focusGuideVariant="image"
         />
         <div className={styles.cameraActions}>
           <Button variant="ghost" compact onClick={onCancel}>Cancel</Button>

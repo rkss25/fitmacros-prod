@@ -16,6 +16,8 @@ describe('scannerResultMapping', () => {
       dataSource: 'Open Food Facts',
       confidence: 'high',
       nutritionBasisLabel: 'serving',
+      packageQuantity: '200 g',
+      suggestedServings: 2,
       foods: [
         {
           name: 'Protein Bar',
@@ -38,7 +40,7 @@ describe('scannerResultMapping', () => {
     expect(form).toMatchObject({
       category: 'breakfast',
       name: 'Protein Bar',
-      servings: '1',
+      servings: '2',
       saveAsTemplate: false,
       kcal: '220',
       proteinG: '20',
@@ -47,6 +49,7 @@ describe('scannerResultMapping', () => {
     });
     expect(form.description).toContain('Scanned barcode: 1234567890123');
     expect(form.description).toContain('Source: Open Food Facts');
+    expect(form.description).toContain('Package quantity: 200 g');
     expect(form.description).toContain('Protein Bar (Test Brand) — 1 bar');
     expect(form.description).toContain('220 kcal • 20g protein • 24g carbs • 7g fat');
     expect(form.description).toContain('Nutrition basis: serving');
@@ -217,6 +220,20 @@ describe('scannerResultMapping', () => {
     expect(form.description).toContain('White Rice — about 150g');
   });
 
+
+  it('maps barcode suggested servings into template default servings with decimal support', () => {
+    const form = buildMealFormFromScannerResult({
+      type: 'barcode',
+      name: 'Regular Soda',
+      suggestedServings: 3.3,
+      foods: [
+        { name: 'Regular Soda', servingSize: '100 ml', calories: 42, protein: 0, carbs: 10.6, fat: 0 },
+      ],
+      totals: { calories: 42, protein: 0, carbs: 10.6, fat: 0 },
+    }, 'template');
+
+    expect(form.defaultServings).toBe('3.3');
+  });
 
   it('returns source-aware composer titles for scanner-opened meal composers', () => {
     expect(getMealComposerTitleFromScannerResult({ type: 'barcode' })).toBe('Barcode Scanner');

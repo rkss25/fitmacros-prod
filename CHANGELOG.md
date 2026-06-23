@@ -5941,13 +5941,12 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Food-photo descriptions now include visible food components, per-item estimates, total estimate, confidence, and the existing image-estimate disclaimer.
 - Kept fallback support for older flat scanner responses so the mapper remains tolerant if a provider returns non-componentized nutrition data.
 
-## 2026-06-23 — Scanner focus guide and Meal Composer image camera foundation
+## 2026-06-23 — Meal Scan prompt accuracy and barcode serving prefill
 
-- Added a shared `InAppCameraPanel` UI primitive for camera previews with a stable status pill surface and optional 1px L-corner focus guide.
-- Rewired the assisted scanner camera panel through the shared in-app camera primitive so Meal Scan and future image capture surfaces can reuse the same visual camera foundation.
-- Added the 1px L-corner focus guide to Meal Scan without changing its capture, result, quota, or composer-confirmation behavior.
-- Updated Meal Composer Set Image so the Camera action opens an in-app camera view instead of the native camera picker. Captured meal images are center-cropped from the guided area before optimization so the saved photo section focuses on the center subject.
-- Improved meal-photo save error handling so food-photo upload failures surface as food-photo save errors instead of the generic `Action failed` toast.
-- Kept Choose Image as a device-library fallback and preserved the existing food-icon picker flow.
-- Hardened the Gemini food-photo prompt for packaged, canned, bottled, branded, and label-visible food scenarios. The prompt now asks the provider to use visible nutrition labels when available and to avoid inventing exact label nutrition when only front packaging is visible.
-- This phase changes frontend camera/image UI and the `estimateFoodPhoto` prompt only. Scanner quotas, barcode lookup/cache behavior, Firestore rules, Storage rules, indexes, and profile photo behavior are unchanged.
+- Expanded the Gemini Meal Scan prompt from a generic estimator into a scenario-aware food-photo prompt covering visible components, edible portion grams, visual scale cues, rice/noodles/starches, proteins, sauces/oil-heavy foods, drinks, packaged foods, mixed scenes, confidence rules, and concise uncertainty notes.
+- Kept the safety rule that Meal Scan must not look up packaged products by product name or assume exact barcode/product data unless label values are visible.
+- Added package/serving measure parsing for barcode products, including grams, kilograms, ounces, milliliters, liters, centiliters, fluid ounces, and simple multipacks such as `2 x 100g`.
+- Barcode results now include package quantity metadata and suggested servings when package quantity and serving basis can be matched safely.
+- Barcode Meal Composer prefill now uses backend suggested servings instead of always defaulting to `1`, so examples like a 200g package with 100g serving prefill as `2`, and a 330ml drink with 100ml basis prefill as `3.3`.
+- Bumped the barcode mapping version so stale cached barcode records are ignored and recalculated with the improved serving/package metadata.
+- This phase changes Firebase Functions and frontend scanner mapping. Deploy `functions:lookupBarcodeProduct,functions:estimateFoodPhoto` and deploy the frontend through Vercel. Firestore rules, Storage rules, and indexes are unchanged.

@@ -44,21 +44,57 @@
 }
 
 .focusGuide {
+  --focus-guide-width: min(64%, 260px);
+  --focus-guide-aspect: 1 / 1;
+  --focus-guide-top: 50%;
+  --focus-guide-corner-size: 36px;
+
   position: absolute;
-  inset: 50% auto auto 50%;
+  inset: var(--focus-guide-top) auto auto 50%;
   z-index: 2;
-  width: min(58%, 240px);
-  aspect-ratio: 1 / 1;
+  width: var(--focus-guide-width);
+  aspect-ratio: var(--focus-guide-aspect);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
+.focusGuideMedium,
+.focusGuideImage {
+  --focus-guide-width: min(64%, 260px);
+  --focus-guide-corner-size: 36px;
+}
+
+.focusGuideMeal {
+  --focus-guide-width: min(76%, 360px);
+  --focus-guide-corner-size: 44px;
+}
+
+.focusGuideBarcode {
+  --focus-guide-width: min(82%, 430px);
+  --focus-guide-aspect: 3.3 / 1;
+  --focus-guide-top: 47%;
+  --focus-guide-corner-size: 34px;
+}
+
+.focusGuideProfile {
+  --focus-guide-width: min(66%, 280px);
+}
+
 .focusCorner {
   position: absolute;
-  width: 34px;
-  height: 34px;
+  width: var(--focus-guide-corner-size);
+  height: var(--focus-guide-corner-size);
   color: color-mix(in srgb, var(--accent) 82%, #ffffff 18%);
   opacity: 0.76;
+}
+
+.focusCircle {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 78%, #ffffff 22%);
+  border-radius: 999px;
+  opacity: 0.72;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.28);
 }
 
 .focusCorner::before,

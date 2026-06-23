@@ -362,8 +362,9 @@ export default function BarcodeScannerComposer({
           size="large"
           videoLabel="Barcode camera preview"
           interactiveContent
+          showFocusGuide={!hasReadyResult}
+          focusGuideVariant="barcode"
         >
-          <div className={styles.scanFrame} aria-hidden="true" />
           <div className={styles.barcodeFieldOverlay}>
             <SearchField
               id="barcode-scanner-barcode-input"

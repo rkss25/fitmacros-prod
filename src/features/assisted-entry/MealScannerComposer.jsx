@@ -436,6 +436,7 @@ export default function MealScannerComposer({
             interactiveContent
             previewStyle={previewStyle}
             showFocusGuide={!hasReadyResult}
+            focusGuideVariant="meal"
           >
             <div className={styles.cameraControls}>
               {!hasCapturedPhoto ? (

@@ -3,19 +3,6 @@
   gap: 10px;
 }
 
-.scanFrame {
-  position: absolute;
-  left: 10%;
-  right: 10%;
-  top: 47%;
-  height: clamp(88px, 24%, 124px);
-  transform: translateY(-50%);
-  border: 1px solid color-mix(in srgb, var(--accent) 58%, transparent);
-  opacity: 0.82;
-  border-radius: 18px;
-  pointer-events: none;
-}
-
 .barcodeFieldOverlay {
   position: absolute;
   left: 14px;

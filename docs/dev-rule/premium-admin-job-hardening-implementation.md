@@ -371,3 +371,21 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 - No automatic product-name database lookup was added for packaged foods. Barcode/product database nutrition remains tied to Barcode Scan or a future hybrid flow that can safely decode a visible barcode from the captured meal image.
 - Profile photo behavior was not changed in this phase, but the camera primitive was built in shared UI specifically so Profile Photo can migrate to the same in-app camera in a future small pass.
 - This phase requires Vercel frontend deployment and Firebase Functions deployment for `functions:estimateFoodPhoto` because the food-photo Gemini prompt changed. Firestore rules, Storage rules, indexes, barcode lookup/cache behavior, scanner quotas, and camera quota behavior are unchanged.
+
+## 2026-06-23 — Camera guide sizing and barcode L-frame alignment
+
+- The shared `InAppCameraPanel` now supports guide variants for meal, image, barcode, and future profile-photo capture.
+- Meal Scan uses the larger meal guide so users are encouraged to frame the whole meal/product area with surrounding context.
+- Meal Composer Set Image continues to use a medium guide because its captured image is saved as a compact food photo.
+- Barcode Scanner now uses the shared L-corner focus guide with a wide barcode aspect instead of a separate rectangular scan frame.
+- A circular profile guide variant is available in the shared primitive for a future Profile Photo camera migration, but Profile Photo behavior was intentionally not changed in this pass.
+- This pass is frontend-only and does not change Firebase Functions, rules, indexes, scanner quotas, Gemini prompt/provider behavior, or barcode lookup behavior.
+
+## 2026-06-23 — Meal Scan prompt accuracy and barcode serving prefill
+
+- Meal Scan prompting is now scenario-aware instead of relying on a single generic estimation instruction. It explicitly guides Gemini to identify visible edible components, estimate edible grams, use visual scale cues, separate starch/protein/sauce/drink components, and explain uncertainty through `qualityNote`.
+- Packaged-food behavior remains conservative: visible labels may be used, but product-name-only lookup and assumed barcode/product nutrition are still intentionally disallowed.
+- Barcode normalization now separates package quantity from serving size and stores safe package metadata for mass/volume products.
+- Barcode prefill now uses suggested servings when the package quantity and serving basis are compatible. Examples: `200g package / 100g serving = 2`, `330ml bottle / 100ml basis = 3.3`, and `200g package / 40g serving = 5`.
+- The barcode mapping version was bumped so old cached Open Food Facts mappings without package/serving metadata are not reused.
+- This pass requires Firebase Functions deployment for `lookupBarcodeProduct` and `estimateFoodPhoto`, plus frontend deployment through Vercel. Firestore rules, Storage rules, and indexes are unchanged.
