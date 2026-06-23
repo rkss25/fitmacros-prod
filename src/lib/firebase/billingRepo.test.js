@@ -64,8 +64,17 @@ describe('billingRepo', () => {
       paddleSubscriptionId: 'sub_123',
       paddlePriceId: 'pri_monthly',
       billingInterval: 'monthly',
+      accessPlan: 'premium',
+      accessStatus: 'active',
+      trialUsed: false,
+      trialEligible: false,
+      checkoutMode: null,
+      accessDecisionSource: null,
+      reconcileReason: null,
+      lastReconcileStatus: null,
       updatedAt: '2026-06-04T10:00:00.000Z',
       lastSyncedAt: '2026-06-04T10:00:00.000Z',
+      lastPaddleSyncAt: null,
     });
   });
 

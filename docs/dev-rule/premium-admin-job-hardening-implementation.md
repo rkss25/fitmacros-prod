@@ -523,4 +523,6 @@ Date: 23-Jun-2026
 - The More menu now uses the shared right-edge variant and its previous local drag-handle CSS was removed.
 - This corrects the oversized composer hit-zone regression by keeping the touch target absolute and out of normal layout flow, matching the working More menu approach.
 - Corrected the checked-in frontend Firebase Storage bucket env value to `fitmacros-219b1.appspot.com`; Vercel environment variables should use the same value if they currently point at the unresolved `fitmacros-219b1.firebasestorage.app` host.
-- Scope stayed frontend-only. No Firebase Functions, Firestore rules, Storage rules, Firestore indexes, quota logic, scanner provider code, billing, ads, analytics, or PWA runtime behavior changed.
+- Added profile-photo Storage failure cooldown/cache behavior so `firebasestorage.googleapis.com` DNS/network failures do not repeatedly trigger Storage SDK lookup attempts across Profile and More photo consumers during the same session.
+- Aligned Functions billing entitlement constants with the frontend `foodPhotoScan` feature key so full test coverage stays consistent with the current product feature catalog.
+- Scope now includes a small Functions entitlement constant alignment. No Firebase Function executable flow, Firestore rules, Storage rules, Firestore indexes, quota logic, scanner provider code, ads, analytics, or PWA runtime behavior changed.

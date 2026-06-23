@@ -5,7 +5,9 @@
 - Updated the More menu to use the same shared right-edge drag handle and removed its duplicate local drag-handle CSS.
 - Cleaned up the previous oversized `BottomComposer` handle row that pushed composer titles downward.
 - Corrected the checked-in Firebase Storage bucket env value from the unresolved `fitmacros-219b1.firebasestorage.app` host to `fitmacros-219b1.appspot.com` so profile photo Storage reads/writes use the reachable project bucket in local builds.
-- Preserved composer close/drag behavior, global mobile interaction guard behavior, camera flows, meal/profile image persistence, scanner logic, quotas, Firebase rules, Storage rules, indexes, and Functions.
+- Added a profile-photo Storage failure cooldown/cache so a DNS/network failure from `firebasestorage.googleapis.com` falls back quietly instead of repeatedly retrying on every profile-photo consumer.
+- Aligned backend billing entitlement constants with the frontend `foodPhotoScan` feature key and updated the billing repo expectation for the current normalized entitlement shape.
+- Preserved composer close/drag behavior, global mobile interaction guard behavior, camera flows, meal/profile image persistence, scanner provider logic, quotas, Firebase rules, Storage rules, and indexes.
 
 ## SHARED-CAMERA-COMPOSER-FILL-SIZING-01 — Make camera panel fill composer body
 
