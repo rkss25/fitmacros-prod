@@ -126,7 +126,7 @@ export function getTemplateManagementLimitPromptCopy(
 ) {
   return {
     title: 'Weekly template management limit reached',
-    description: `Free plan includes up to ${limit} template edits or deletes per week on this device. Premium removes that free-plan limit.`,
+    description: `Free plan includes up to ${limit} template edits or deletes per week. Premium removes that free-plan limit.`,
   };
 }
 

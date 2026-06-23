@@ -39,6 +39,7 @@ export default function MealComposerForm({
   description = '',
   showActionBar = true,
   showFoodIconPicker = true,
+  onBeforeFoodImagePhotoAction,
 }) {
   const servingsFieldKey = Object.prototype.hasOwnProperty.call(form, 'servings')
     ? 'servings'
@@ -65,6 +66,7 @@ export default function MealComposerForm({
           }}
           disabled={disabled}
           showFoodIconPicker={showFoodIconPicker}
+          onBeforeFoodImagePhotoAction={onBeforeFoodImagePhotoAction}
           macroSubtitle={`${recommendedCalories} kcal from entered macros`}
         />
 

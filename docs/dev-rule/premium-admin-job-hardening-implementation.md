@@ -389,3 +389,51 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 - Barcode prefill now uses suggested servings when the package quantity and serving basis are compatible. Examples: `200g package / 100g serving = 2`, `330ml bottle / 100ml basis = 3.3`, and `200g package / 40g serving = 5`.
 - The barcode mapping version was bumped so old cached Open Food Facts mappings without package/serving metadata are not reused.
 - This pass requires Firebase Functions deployment for `lookupBarcodeProduct` and `estimateFoodPhoto`, plus frontend deployment through Vercel. Firestore rules, Storage rules, and indexes are unchanged.
+## Follow-up: Rolling quota authority and image-flow hardening
+
+Date: 23-Jun-2026
+
+### Shared rolling usage quota system
+
+- Added a backend-owned rolling quota document per user at `_usageQuotas/{uid}`.
+- The quota helper supports daily, weekly, and monthly groups inside the same user document.
+- Period reset is handled by comparing the stored period key with the current UTC period key inside read/transaction logic.
+- This avoids daily/weekly/monthly quota document growth and does not require a scheduled reset job.
+- Scanner signup bonuses remain separate finite wallets because they do not reset by period.
+
+### Quotas currently governed by the shared system
+
+- Meal Scan daily quota: Free 3/day, Premium/Admin 30/day.
+- Barcode Scan daily quota: Free 5/day, Premium/Admin 50/day.
+- Voice Log quota type is reserved for the future placeholder flow.
+- Meal photo edit-change daily quota: Free 10/day, Premium/Admin 30/day. This applies only to existing meal/template edits that persist a new/replaced uploaded or captured photo.
+- Profile photo-change daily quota: Free 3/day, Premium/Admin 10/day. This applies only to persisted uploaded or captured profile photos.
+- Template management weekly quota: Free 10 edits/deletes per week, Premium/Admin unlimited.
+
+### Frontend quota behavior
+
+- Added preflight checks for quota-sensitive entry points so users are not asked to complete camera/upload work when the limit is already exhausted.
+- Added final reservation checks at the actual persistence point so cross-device races remain backend-authoritative.
+- The frontend caches only blocked quota states until `resetAt`; allowed states are not aggressively cached.
+
+### Image flow boundaries
+
+- Meal create-flow photos do not consume the meal photo edit-change quota.
+- Meal edit-flow new/replaced photos consume the meal photo edit-change quota only on final composer save.
+- Icon changes, built-in avatar changes, clear/delete actions, camera retries, upload previews, and canceled composers do not consume photo quotas.
+- Profile photo uploads/camera photos consume profile photo quota at the profile photo confirmation point.
+
+### Shared UI alignment
+
+- Set Image and Profile Photo camera flows use the shared in-app camera foundation.
+- Set Image and Profile Photo camera flows omit scanner status pills and use shared X/check controls.
+- Photo clear confirmations use a reusable shared confirmation sheet with the same bottom X/check pattern.
+- Image action controls use shared button styling and Clear remains visible as a stable no-op when there is nothing to clear.
+
+### Not changed
+
+- Firestore rules, Storage rules, and indexes were not changed.
+- Billing entitlement authority and Premium access gates remain plan/access features, not rolling quotas.
+- Scanner signup bonuses were not moved into rolling daily quota counters.
+- Barcode serving prefill, Meal Scan prompt accuracy, and Voice Log placeholder behavior were preserved.
+

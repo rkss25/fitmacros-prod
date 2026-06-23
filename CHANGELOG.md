@@ -1,3 +1,18 @@
+## ROLLING-USAGE-QUOTA-IMAGE-FLOW-01 — Centralize quota periods and harden photo image flows
+
+- Added a shared backend rolling usage-quota system backed by one per-user `_usageQuotas/{uid}` document instead of per-day/per-week/per-month usage documents.
+- Added daily, weekly, and monthly period support with automatic transaction-time resets when a stored period key is stale, avoiding reset jobs and long-term quota document bloat.
+- Migrated Meal Scan and Barcode Scan daily quota enforcement to the shared rolling quota system while preserving scanner signup bonus wallets separately.
+- Added shared `checkUsageQuota` and `reserveUsageQuota` Functions for preflight checks and final atomic reservations.
+- Moved free weekly template edit/delete management limiting from local-device state to backend-owned weekly quota enforcement.
+- Added meal photo edit-change quota support for existing meal/template edits only: free users get 10/day and Premium/Admin users get 30/day. Create-flow meal photos, icon changes, photo clearing, retries, and canceled composer drafts do not consume this quota.
+- Added profile photo upload/change quota support: free users get 3/day and Premium/Admin users get 10/day. Built-in avatar changes, clearing, retries, and canceled profile edits do not consume this quota.
+- Added frontend blocked-state quota caching that only caches exhausted quota responses until their reset time, while allowed states remain backend-authoritative.
+- Reworked the Set Image picker so icon/photo/camera choices stay composer-local until final composer save, with shared confirmation for photo clearing, shared X/check camera controls, and no status pill inside Set Image/Profile Photo camera flows.
+- Migrated Profile photo camera capture onto the shared in-app camera foundation with the circular guide variant while preserving built-in avatar behavior.
+- Reworked image action controls to use shared button styling, kept Clear visible as a no-op when nothing is selected, and made the food icon grid responsive so it better uses available composer width.
+- Preserved Premium entitlement authority, Firestore rules, Storage rules, indexes, scanner signup bonuses, barcode serving prefill, Meal Scan prompt accuracy work, Voice Log placeholder behavior, and public/billing flows.
+
 ## MEAL-SCANNER-IN-APP-CAMERA-PRODUCTIZATION-01 — Add in-app Meal Scanner camera flow
 
 - Added a fitmacros-owned Meal Scanner camera composer with in-app live preview, capture button, captured-photo preview, Retake, Use photo, Close, and native-camera fallback controls.

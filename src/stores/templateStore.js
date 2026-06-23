@@ -12,7 +12,6 @@ import { trackEvent } from '../lib/observability/analytics';
 import { analyticsEvents } from '../lib/observability/eventCatalog';
 import { safeSetStoreState } from '../lib/stores/storeSafety';
 import { featureKeys } from '../domain/features';
-import { getTemplateManagementUsageState } from '../domain/templateUsageLimits';
 import { createTemplateReadActions } from './templateStore.readActions';
 import { createTemplateWriteActions } from './templateStore.writeActions';
 import { useBillingStore } from './billingStore';
@@ -50,13 +49,10 @@ function getTemplateMutationAccess({ action, currentTemplateCount = 0 } = {}) {
   }
 
   if (action === 'manage') {
-    const usageState = getTemplateManagementUsageState();
-
     return {
-      allowed: Boolean(usageState.hasCapacity),
+      allowed: true,
       hasUnlimitedTemplates: false,
-      reason: usageState.hasCapacity ? '' : 'management_limit',
-      usageState,
+      reason: '',
     };
   }
 

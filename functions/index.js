@@ -45,6 +45,12 @@ const {
 } = require('./billingEntitlements');
 
 const {
+  buildUsageQuotaResponse,
+  buildUsageQuotaState,
+  getUsagePeriodInfo,
+} = require('./usageQuotaHelpers');
+
+const {
   normalizeOrigin,
   isAllowedOrigin: isBillingOriginAllowed,
   validateReturnOrigin,
@@ -99,44 +105,78 @@ const SERVER_ACCESS_TIERS = {
   PREMIUM: 'premium',
   FREE: 'free',
 };
-const SCANNER_USAGE_COLLECTION = String(process.env.SCANNER_USAGE_COLLECTION || '_scannerDailyUsage').trim() || '_scannerDailyUsage';
+const USAGE_QUOTA_COLLECTION = String(process.env.USAGE_QUOTA_COLLECTION || '_usageQuotas').trim() || '_usageQuotas';
 const SCANNER_BONUS_COLLECTION = String(process.env.SCANNER_BONUS_COLLECTION || '_scannerSignupBonuses').trim() || '_scannerSignupBonuses';
 const SCANNER_USAGE_BONUS_VERSION = 1;
-const SCANNER_USAGE_LIMITS = Object.freeze({
+const USAGE_QUOTA_LIMITS = Object.freeze({
   food_photo: Object.freeze({
     type: 'food_photo',
-    dailyField: 'foodPhotoDailyCount',
+    period: 'daily',
+    countField: 'foodPhotoScanCount',
     bonusField: 'foodPhotoBonusRemaining',
     bonusUsedField: 'foodPhotoBonusUsed',
-    freeDailyLimit: clampInteger(process.env.FOOD_SCAN_FREE_DAILY_LIMIT, 3, 0, 100),
-    premiumDailyLimit: clampInteger(process.env.FOOD_SCAN_PREMIUM_DAILY_LIMIT, 30, 0, 500),
+    freeLimit: clampInteger(process.env.FOOD_SCAN_FREE_DAILY_LIMIT, 3, 0, 100),
+    premiumLimit: clampInteger(process.env.FOOD_SCAN_PREMIUM_DAILY_LIMIT, 30, 0, 500),
     signupBonus: clampInteger(process.env.FOOD_SCAN_SIGNUP_BONUS, 10, 0, 500),
     label: 'Meal Scan',
     code: 'food_scan_daily_limit_reached',
   }),
   barcode: Object.freeze({
     type: 'barcode',
-    dailyField: 'barcodeDailyCount',
+    period: 'daily',
+    countField: 'barcodeScanCount',
     bonusField: 'barcodeBonusRemaining',
     bonusUsedField: 'barcodeBonusUsed',
-    freeDailyLimit: clampInteger(process.env.BARCODE_SCAN_FREE_DAILY_LIMIT, 5, 0, 500),
-    premiumDailyLimit: clampInteger(process.env.BARCODE_SCAN_PREMIUM_DAILY_LIMIT, 50, 0, 1000),
+    freeLimit: clampInteger(process.env.BARCODE_SCAN_FREE_DAILY_LIMIT, 5, 0, 500),
+    premiumLimit: clampInteger(process.env.BARCODE_SCAN_PREMIUM_DAILY_LIMIT, 50, 0, 1000),
     signupBonus: clampInteger(process.env.BARCODE_SCAN_SIGNUP_BONUS, 25, 0, 1000),
     label: 'Barcode Scan',
     code: 'barcode_daily_limit_reached',
   }),
   voice_log: Object.freeze({
     type: 'voice_log',
-    dailyField: 'voiceLogDailyCount',
+    period: 'daily',
+    countField: 'voiceLogCount',
     bonusField: 'voiceLogBonusRemaining',
     bonusUsedField: 'voiceLogBonusUsed',
-    freeDailyLimit: clampInteger(process.env.VOICE_LOG_FREE_DAILY_LIMIT, 3, 0, 100),
-    premiumDailyLimit: clampInteger(process.env.VOICE_LOG_PREMIUM_DAILY_LIMIT, 30, 0, 500),
+    freeLimit: clampInteger(process.env.VOICE_LOG_FREE_DAILY_LIMIT, 3, 0, 100),
+    premiumLimit: clampInteger(process.env.VOICE_LOG_PREMIUM_DAILY_LIMIT, 30, 0, 500),
     signupBonus: clampInteger(process.env.VOICE_LOG_SIGNUP_BONUS, 10, 0, 500),
     label: 'Voice Log',
     code: 'voice_log_daily_limit_reached',
   }),
+  meal_photo_edit_change: Object.freeze({
+    type: 'meal_photo_edit_change',
+    period: 'daily',
+    countField: 'mealPhotoEditChangeCount',
+    freeLimit: clampInteger(process.env.MEAL_PHOTO_EDIT_FREE_DAILY_LIMIT, 10, 0, 250),
+    premiumLimit: clampInteger(process.env.MEAL_PHOTO_EDIT_PREMIUM_DAILY_LIMIT, 30, 0, 500),
+    label: 'Meal photo changes',
+    code: 'meal_photo_edit_daily_limit_reached',
+    error: 'Meal photo change limit reached. Try again tomorrow.',
+  }),
+  profile_photo_change: Object.freeze({
+    type: 'profile_photo_change',
+    period: 'daily',
+    countField: 'profilePhotoChangeCount',
+    freeLimit: clampInteger(process.env.PROFILE_PHOTO_FREE_DAILY_LIMIT, 3, 0, 100),
+    premiumLimit: clampInteger(process.env.PROFILE_PHOTO_PREMIUM_DAILY_LIMIT, 10, 0, 250),
+    label: 'Profile photo changes',
+    code: 'profile_photo_daily_limit_reached',
+    error: 'Profile photo change limit reached. Try again tomorrow.',
+  }),
+  template_management: Object.freeze({
+    type: 'template_management',
+    period: 'weekly',
+    countField: 'templateManagementCount',
+    freeLimit: clampInteger(process.env.TEMPLATE_MANAGEMENT_FREE_WEEKLY_LIMIT, 10, 0, 100),
+    premiumLimit: Infinity,
+    label: 'Template edits and deletes',
+    code: 'template_management_weekly_limit_reached',
+    error: 'Weekly template management limit reached. Premium unlocks more template changes.',
+  }),
 });
+const SCANNER_USAGE_LIMITS = USAGE_QUOTA_LIMITS;
 const ADMIN_CUSTOM_CLAIM_CACHE_TTL_MS = 5 * 60 * 1000;
 const ADMIN_CUSTOM_CLAIM_CACHE_LIMIT = 1000;
 const adminCustomClaimCache = new Map();
@@ -4795,6 +4835,64 @@ exports.estimateFoodPhoto = onRequest(
   }
 );
 
+
+exports.checkUsageQuota = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    const quotaConfig = readScannerRequestConfig('usage_quota');
+    if (!assertProtectedRequestOrigin(req, res, quotaConfig)) return;
+
+    const authToken = await authenticateHttpRequest(req);
+    if (!authToken?.uid) {
+      res.status(401).json({ error: 'Sign in to continue.' });
+      return;
+    }
+
+    const body = await readJsonBody(req);
+    const type = String(body?.type || '').trim();
+    const config = getUsageQuotaConfig(type);
+    if (!config) {
+      res.status(400).json({ code: 'usage_quota_invalid_type', error: 'Unknown usage limit.' });
+      return;
+    }
+
+    const serverAccess = await resolveServerFeatureAccessForUser(authToken.uid);
+    const usage = await getUsageQuota(authToken.uid, type, serverAccess);
+    res.status(200).json(usage);
+  }
+);
+
+exports.reserveUsageQuota = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    const quotaConfig = readScannerRequestConfig('usage_quota');
+    if (!assertProtectedRequestOrigin(req, res, quotaConfig)) return;
+
+    const authToken = await authenticateHttpRequest(req);
+    if (!authToken?.uid) {
+      res.status(401).json({ error: 'Sign in to continue.' });
+      return;
+    }
+
+    const body = await readJsonBody(req);
+    const type = String(body?.type || '').trim();
+    const config = getUsageQuotaConfig(type);
+    if (!config) {
+      res.status(400).json({ code: 'usage_quota_invalid_type', error: 'Unknown usage limit.' });
+      return;
+    }
+
+    const serverAccess = await resolveServerFeatureAccessForUser(authToken.uid);
+    const usage = await reserveUsageQuota(authToken.uid, type, serverAccess);
+    if (!usage.allowed) {
+      res.status(429).json(usage);
+      return;
+    }
+
+    res.status(200).json(usage);
+  }
+);
+
 exports.paddleWebhook = onRequest(
   {
     region: REGION,
@@ -5027,12 +5125,17 @@ function buildFoodPhotoEstimateFailureLog(error = {}, errorResponse = {}) {
 }
 
 
-function getScannerUsageConfig(type = 'barcode') {
-  return SCANNER_USAGE_LIMITS[type] || SCANNER_USAGE_LIMITS.barcode;
+function getUsageQuotaConfig(type = '') {
+  const safeType = String(type || '').trim();
+  return USAGE_QUOTA_LIMITS[safeType] || null;
 }
 
-function buildScannerUsageDocId(uid = '', dayKey = '') {
-  return crypto.createHash('sha256').update(`${String(uid || '').trim()}|${String(dayKey || '').trim()}`).digest('hex');
+function getScannerUsageConfig(type = 'barcode') {
+  return getUsageQuotaConfig(type) || USAGE_QUOTA_LIMITS.barcode;
+}
+
+function getUsageQuotaDocRef(uid = '') {
+  return db.collection(USAGE_QUOTA_COLLECTION).doc(String(uid || '').trim());
 }
 
 function buildInitialScannerBonusState(uid = '') {
@@ -5058,6 +5161,102 @@ function getScannerQuotaErrorMessage(config, limit, accessTier, bonusRemaining =
   return `${label} daily limit reached. ${planLabel} users get ${limit} per day.`;
 }
 
+function buildUsageQuotaPatch(config, state, increment = false) {
+  const groupKey = state.groupKey;
+  const countFieldPath = `${groupKey}.${config.countField}`;
+  const patch = {
+    uid: state.uid,
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    [`${groupKey}.periodKey`]: state.periodKey,
+    [`${groupKey}.resetAt`]: state.resetAt,
+    [`${groupKey}.updatedAt`]: admin.firestore.FieldValue.serverTimestamp(),
+  };
+
+  if (!state.samePeriod) {
+    patch[countFieldPath] = increment ? 1 : 0;
+    return patch;
+  }
+
+  if (increment) {
+    patch[countFieldPath] = admin.firestore.FieldValue.increment(1);
+  }
+
+  return patch;
+}
+
+function buildUsageQuotaErrorMessage(config, state) {
+  if (config.error) return config.error;
+  const limit = state.limit === Infinity ? '' : ` ${state.limit}`;
+  const period = state.period === 'weekly' ? 'weekly' : state.period === 'monthly' ? 'monthly' : 'daily';
+  return `${config.label || 'Usage'} ${period} limit reached.${limit ? ` Limit: ${limit}.` : ''}`;
+}
+
+async function getUsageQuota(uid, type, serverAccess = {}, options = {}) {
+  const safeUid = String(uid || '').trim();
+  const config = getUsageQuotaConfig(type);
+  if (!safeUid || !config) {
+    const error = new Error('usage_quota_invalid_request');
+    error.code = 'usage_quota_invalid_request';
+    throw error;
+  }
+
+  const now = options.now || new Date();
+  const usageSnapshot = await getUsageQuotaDocRef(safeUid).get();
+  const usageData = usageSnapshot.exists ? usageSnapshot.data() || {} : {};
+  const periodInfo = getUsagePeriodInfo(config.period, now);
+  const group = usageData[periodInfo.groupKey] || {};
+  const state = buildUsageQuotaState({ config, group, access: serverAccess, now, increment: false });
+  return {
+    ...buildUsageQuotaResponse(state, {
+      ...config,
+      error: buildUsageQuotaErrorMessage(config, state),
+    }),
+    hasFullAccess: Boolean(serverAccess.hasFullAccess),
+  };
+}
+
+async function reserveUsageQuota(uid, type, serverAccess = {}, options = {}) {
+  const safeUid = String(uid || '').trim();
+  const config = getUsageQuotaConfig(type);
+  if (!safeUid || !config) {
+    const error = new Error('usage_quota_invalid_request');
+    error.code = 'usage_quota_invalid_request';
+    throw error;
+  }
+
+  const now = options.now || new Date();
+  const usageDocRef = getUsageQuotaDocRef(safeUid);
+
+  return db.runTransaction(async (transaction) => {
+    const usageSnapshot = await transaction.get(usageDocRef);
+    const usageData = usageSnapshot.exists ? usageSnapshot.data() || {} : {};
+    const periodInfo = getUsagePeriodInfo(config.period, now);
+    const group = usageData[periodInfo.groupKey] || {};
+    const state = buildUsageQuotaState({ config, group, access: serverAccess, now, increment: true });
+    state.uid = safeUid;
+    state.samePeriod = String(group?.periodKey || '') === state.periodKey;
+
+    if (!state.allowed) {
+      return {
+        ...buildUsageQuotaResponse(state, {
+          ...config,
+          error: buildUsageQuotaErrorMessage(config, state),
+        }),
+        hasFullAccess: Boolean(serverAccess.hasFullAccess),
+      };
+    }
+
+    if (!state.unlimited) {
+      transaction.set(usageDocRef, buildUsageQuotaPatch(config, state, true), { merge: true });
+    }
+
+    return {
+      ...buildUsageQuotaResponse(state, config),
+      hasFullAccess: Boolean(serverAccess.hasFullAccess),
+    };
+  });
+}
+
 async function reserveScannerUsage(uid, type, serverAccess = {}) {
   const safeUid = String(uid || '').trim();
   if (!safeUid) {
@@ -5068,11 +5267,7 @@ async function reserveScannerUsage(uid, type, serverAccess = {}) {
 
   const config = getScannerUsageConfig(type);
   const now = new Date();
-  const dayKey = formatDayKey(now);
-  const accessTier = serverAccess.accessTier || SERVER_ACCESS_TIERS.FREE;
-  const premiumLike = Boolean(serverAccess.hasFullAccess || accessTier === SERVER_ACCESS_TIERS.PREMIUM || accessTier === SERVER_ACCESS_TIERS.ADMIN);
-  const dailyLimit = premiumLike ? config.premiumDailyLimit : config.freeDailyLimit;
-  const usageDocRef = db.collection(SCANNER_USAGE_COLLECTION).doc(buildScannerUsageDocId(safeUid, dayKey));
+  const usageDocRef = getUsageQuotaDocRef(safeUid);
   const bonusDocRef = db.collection(SCANNER_BONUS_COLLECTION).doc(safeUid);
 
   return db.runTransaction(async (transaction) => {
@@ -5080,42 +5275,39 @@ async function reserveScannerUsage(uid, type, serverAccess = {}) {
       transaction.get(usageDocRef),
       transaction.get(bonusDocRef),
     ]);
-    const usage = usageSnapshot.exists ? usageSnapshot.data() || {} : {};
+    const usageData = usageSnapshot.exists ? usageSnapshot.data() || {} : {};
+    const periodInfo = getUsagePeriodInfo(config.period, now);
+    const group = usageData[periodInfo.groupKey] || {};
     const existingBonus = bonusSnapshot.exists ? bonusSnapshot.data() || {} : buildInitialScannerBonusState(safeUid);
-    const currentDailyCount = Math.max(0, Number(usage[config.dailyField] || 0));
     const currentBonusRemaining = Math.max(0, Number(existingBonus[config.bonusField] ?? config.signupBonus));
-    const nextUsageBase = {
-      uid: safeUid,
-      dayKey,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      accessTier,
-    };
+    const state = buildUsageQuotaState({ config, group, access: serverAccess, now, increment: true });
+    state.uid = safeUid;
+    state.samePeriod = String(group?.periodKey || '') === state.periodKey;
 
-    if (currentDailyCount < dailyLimit) {
-      transaction.set(usageDocRef, {
-        ...nextUsageBase,
-        [config.dailyField]: admin.firestore.FieldValue.increment(1),
-      }, { merge: true });
+    if (state.allowed) {
+      transaction.set(usageDocRef, buildUsageQuotaPatch(config, state, true), { merge: true });
       if (!bonusSnapshot.exists) {
         transaction.set(bonusDocRef, existingBonus, { merge: true });
       }
       return {
         allowed: true,
         source: 'daily_limit',
-        dayKey,
-        limit: dailyLimit,
-        usedToday: currentDailyCount + 1,
-        remainingToday: Math.max(0, dailyLimit - currentDailyCount - 1),
+        dayKey: state.periodKey,
+        periodKey: state.periodKey,
+        resetAt: state.resetAt,
+        limit: state.limit,
+        usedToday: state.used,
+        remainingToday: state.remaining,
         bonusRemaining: currentBonusRemaining,
-        accessTier,
+        accessTier: state.accessTier,
       };
     }
 
-    if (!premiumLike && currentBonusRemaining > 0) {
+    if (!state.premiumLike && currentBonusRemaining > 0) {
+      const bonusState = { ...state, allowed: true, used: state.currentCount + 1, remaining: 0 };
       transaction.set(usageDocRef, {
-        ...nextUsageBase,
-        [config.dailyField]: admin.firestore.FieldValue.increment(1),
-        [config.bonusUsedField]: admin.firestore.FieldValue.increment(1),
+        ...buildUsageQuotaPatch(config, bonusState, true),
+        [`${bonusState.groupKey}.${config.bonusUsedField}`]: admin.firestore.FieldValue.increment(1),
       }, { merge: true });
       transaction.set(bonusDocRef, {
         ...existingBonus,
@@ -5127,25 +5319,29 @@ async function reserveScannerUsage(uid, type, serverAccess = {}) {
       return {
         allowed: true,
         source: 'signup_bonus',
-        dayKey,
-        limit: dailyLimit,
-        usedToday: currentDailyCount + 1,
+        dayKey: bonusState.periodKey,
+        periodKey: bonusState.periodKey,
+        resetAt: bonusState.resetAt,
+        limit: bonusState.limit,
+        usedToday: bonusState.used,
         remainingToday: 0,
         bonusRemaining: currentBonusRemaining - 1,
-        accessTier,
+        accessTier: bonusState.accessTier,
       };
     }
 
     return {
       allowed: false,
       code: config.code,
-      error: getScannerQuotaErrorMessage(config, dailyLimit, accessTier, currentBonusRemaining),
-      dayKey,
-      limit: dailyLimit,
-      usedToday: currentDailyCount,
+      error: getScannerQuotaErrorMessage(config, state.limit, state.accessTier, currentBonusRemaining),
+      dayKey: state.periodKey,
+      periodKey: state.periodKey,
+      resetAt: state.resetAt,
+      limit: state.limit,
+      usedToday: state.currentCount,
       remainingToday: 0,
       bonusRemaining: currentBonusRemaining,
-      accessTier,
+      accessTier: state.accessTier,
     };
   });
 }
@@ -5160,6 +5356,8 @@ function sendScannerUsageLimitResponse(res, usage, type = 'barcode') {
     remainingToday: usage.remainingToday,
     bonusRemaining: usage.bonusRemaining,
     dayKey: usage.dayKey,
+    periodKey: usage.periodKey || usage.dayKey,
+    resetAt: usage.resetAt || '',
   });
 }
 

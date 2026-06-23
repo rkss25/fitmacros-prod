@@ -20,6 +20,7 @@ export default function InAppCameraPanel({
   previewStyle = null,
   showFocusGuide = false,
   focusGuideVariant = 'medium',
+  showStatus = true,
 }) {
   const shouldShowFallback = Boolean(unavailable && !frozenFrame);
 
@@ -53,14 +54,16 @@ export default function InAppCameraPanel({
       {shouldShowFallback ? <div className={styles.fallback} aria-hidden="true" /> : null}
       {showFocusGuide ? <FocusGuide variant={focusGuideVariant} /> : null}
 
-      <div className={styles.statusOverlay} role="status" aria-live="polite">
-        {statusContent && !error ? (
-          <span className={styles.statusContent}>{statusContent}</span>
-        ) : (
-          <span className={styles.statusText}>{error || status}</span>
-        )}
-        {busy ? <span className={styles.spinner} aria-hidden="true" /> : null}
-      </div>
+      {showStatus ? (
+        <div className={styles.statusOverlay} role="status" aria-live="polite">
+          {statusContent && !error ? (
+            <span className={styles.statusContent}>{statusContent}</span>
+          ) : (
+            <span className={styles.statusText}>{error || status}</span>
+          )}
+          {busy ? <span className={styles.spinner} aria-hidden="true" /> : null}
+        </div>
+      ) : null}
 
       {children ? (
         <div

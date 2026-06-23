@@ -57,6 +57,7 @@ import {
   isFirebaseStoragePath,
   uploadProfilePhoto,
 } from '../../lib/firebase/profilePhotoRepo';
+import { checkUsageQuota, reserveUsageQuota, usageQuotaTypes } from '../../lib/firebase/usageQuotaApi';
 import { ONBOARDING_RECORD_READ_STATUS } from '../../domain/onboardingRecordStatus';
 import { getInitialOnboardingRecordResult } from '../../lib/firebase/onboardingRepo';
 import {
@@ -334,6 +335,19 @@ export default function ProfileScreen({ mode = 'update' }) {
   }
 
 
+  async function checkProfilePhotoQuota() {
+    const quota = await checkUsageQuota(usageQuotaTypes.profilePhotoChange);
+    if (quota.allowed) {
+      return quota;
+    }
+
+    showFeedbackToast({
+      variant: 'info',
+      message: quota.error || 'Profile photo change limit reached. Try again tomorrow.',
+    });
+    return quota;
+  }
+
   async function handleProfilePhotoSelected(file, focusOptions = {}) {
     if (!user?.uid || !file) {
       return;
@@ -355,6 +369,11 @@ export default function ProfileScreen({ mode = 'update' }) {
     setProfilePhotoUploading(true);
 
     try {
+      const quota = await reserveUsageQuota(usageQuotaTypes.profilePhotoChange);
+      if (!quota.allowed) {
+        throw new Error(quota.error || 'Profile photo change limit reached. Try again tomorrow.');
+      }
+
       const optimizedPhoto = await optimizeProfileImage(file, focusOptions);
       const { reference: savedReference, displayUrl } = await saveProfilePhotoReference({
         uid: user.uid,
@@ -371,7 +390,7 @@ export default function ProfileScreen({ mode = 'update' }) {
         URL.revokeObjectURL(localPhotoPreviewRef.current);
         localPhotoPreviewRef.current = '';
       }
-    } catch {
+    } catch (error) {
       if (localPhotoPreviewRef.current) {
         URL.revokeObjectURL(localPhotoPreviewRef.current);
         localPhotoPreviewRef.current = '';
@@ -380,7 +399,7 @@ export default function ProfileScreen({ mode = 'update' }) {
       setProfilePhotoFocus(previousPhotoFocus);
       showFeedbackToast({
         variant: 'error',
-        message: feedbackToastMaster.profilePhotoSaveFailed.message,
+        message: error?.message || feedbackToastMaster.profilePhotoSaveFailed.message,
       });
     } finally {
       setProfilePhotoUploading(false);
@@ -803,6 +822,7 @@ export default function ProfileScreen({ mode = 'update' }) {
               onPhotoFileSelected={handleProfilePhotoSelected}
               onAvatarSelected={handleProfileAvatarSelected}
               onRemovePhoto={handleRemoveProfilePhoto}
+              onBeforePhotoAction={checkProfilePhotoQuota}
             />
 
             <ProfileWorkspaceComposer

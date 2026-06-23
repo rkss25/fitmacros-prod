@@ -7,12 +7,18 @@ const deleteTemplateRepoMock = vi.fn();
 const getUserFacingNetworkMessageMock = vi.fn((_error, fallback) => fallback);
 const reportErrorMock = vi.fn();
 const trackEventMock = vi.fn();
+const reserveUsageQuotaMock = vi.fn();
 
 vi.mock('../lib/firebase/templateRepo', () => ({
   listTemplates: listTemplatesMock,
   createTemplate: createTemplateMock,
   updateTemplate: updateTemplateRepoMock,
   deleteTemplate: deleteTemplateRepoMock,
+}));
+
+vi.mock('../lib/firebase/usageQuotaApi', () => ({
+  reserveUsageQuota: reserveUsageQuotaMock,
+  usageQuotaTypes: { templateManagement: 'template_management' },
 }));
 
 vi.mock('../lib/firebase/billingRepo', () => ({
@@ -53,8 +59,7 @@ vi.mock('../lib/stores/storeSafety', () => ({
 
 const { useTemplateStore } = await import('./templateStore');
 const { useBillingStore } = await import('./billingStore');
-const { consumeTemplateManagementUsage } = await import('../domain/templateUsageLimits');
-const { FREE_TEMPLATE_LIMIT, FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT } = await import('../domain/features');
+const { FREE_TEMPLATE_LIMIT } = await import('../domain/features');
 
 function resetStore() {
   useTemplateStore.setState({
@@ -71,6 +76,7 @@ describe('templateStore', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.localStorage.clear();
+    reserveUsageQuotaMock.mockResolvedValue({ allowed: true });
     resetStore();
   });
 
@@ -311,9 +317,11 @@ describe('templateStore', () => {
 
     useTemplateStore.setState({ templates });
 
-    for (let index = 0; index < FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT; index += 1) {
-      consumeTemplateManagementUsage();
-    }
+    reserveUsageQuotaMock.mockResolvedValue({
+      allowed: false,
+      error: 'Free template edits used. Premium unlocks more template changes.',
+      code: 'template_management_weekly_limit_reached',
+    });
 
     const updated = await useTemplateStore.getState().updateTemplate('user_123', 'tpl_1', {
       name: 'Blocked Edit',

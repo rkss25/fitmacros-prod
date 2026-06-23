@@ -83,3 +83,13 @@ It is intentionally approximate. The goal is to identify the biggest cost driver
 | 1,000,000 | $7,500 |
 
 The alert should be lower than the expected revenue margin because unexpected Firestore reads, logging spikes, or Vercel bandwidth spikes can happen before product analytics reveals the cause.
+## Follow-up: Rolling quota document model
+
+Date: 23-Jun-2026
+
+- User-facing usage quotas now use a rolling per-user document model instead of one quota document per user per day/week/month.
+- Daily, weekly, and monthly groups are stored inside `_usageQuotas/{uid}` and reset by period-key comparison during backend checks/reservations.
+- This keeps quota enforcement backend-authoritative while avoiding long-term Firestore document bloat and avoiding a scheduled reset job.
+- Scanner signup bonuses remain separate finite wallets because they are one-time credits rather than resetting usage periods.
+- Photo quotas are tied to persisted uploaded/captured photo changes, not icon/avatar selections, camera retries, or canceled drafts.
+

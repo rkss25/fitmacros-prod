@@ -93,11 +93,12 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 64px));
-  grid-auto-rows: 64px;
+  --food-icon-option-size: clamp(52px, calc((100% - 56px) / 5), 68px);
+  grid-template-columns: repeat(auto-fit, minmax(var(--food-icon-option-size), var(--food-icon-option-size)));
+  grid-auto-rows: var(--food-icon-option-size);
   justify-content: center;
   align-content: start;
-  gap: 14px 18px;
+  gap: 12px 14px;
   min-height: 0;
   max-height: none;
   overflow: auto;
@@ -105,10 +106,10 @@
 }
 
 .optionButton {
-  width: 64px;
-  min-width: 64px;
-  height: 64px;
-  min-height: 64px;
+  width: var(--food-icon-option-size);
+  min-width: var(--food-icon-option-size);
+  height: var(--food-icon-option-size);
+  min-height: var(--food-icon-option-size);
   display: grid;
   justify-items: center;
   align-content: center;
@@ -185,16 +186,8 @@
 
 @media (max-width: 420px) {
   .grid {
-    grid-template-columns: repeat(4, minmax(0, 58px));
-    grid-auto-rows: 58px;
-    gap: 12px 14px;
-  }
-
-  .optionButton {
-    width: 58px;
-    min-width: 58px;
-    height: 58px;
-    min-height: 58px;
+    --food-icon-option-size: clamp(48px, calc((100% - 42px) / 5), 60px);
+    gap: 10px 10px;
   }
 }
 
@@ -206,7 +199,9 @@
 .cameraActions {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.cameraActions > * {
+  width: 100%;
 }

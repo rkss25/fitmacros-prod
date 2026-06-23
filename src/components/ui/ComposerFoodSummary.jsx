@@ -24,6 +24,7 @@ export default function ComposerFoodSummary({
   macroSubtitle = '',
   imageLoading = 'eager',
   className = '',
+  onBeforeFoodImagePhotoAction,
 }) {
   const resolvedFoodIconId = foodIconId || form.foodIconId || '';
   const resolvedFoodImage = foodImage || form.foodImage || null;
@@ -41,6 +42,7 @@ export default function ComposerFoodSummary({
           onFoodImageChange={onFoodImageChange}
           onFoodImageError={onFoodImageError}
           disabled={disabled}
+          onBeforePhotoAction={onBeforeFoodImagePhotoAction}
         />
       ) : (
         <FoodIconBadge

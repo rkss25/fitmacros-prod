@@ -20,6 +20,7 @@ export default function ProfileOverviewPanel({
   onPhotoFileSelected,
   onAvatarSelected,
   onRemovePhoto,
+  onBeforePhotoAction,
 }) {
   const resolvedName = displayName || 'Your profile';
 
@@ -50,6 +51,7 @@ export default function ProfileOverviewPanel({
           onFileSelected={onPhotoFileSelected}
           onAvatarSelected={onAvatarSelected}
           onRemovePhoto={onRemovePhoto}
+          onBeforePhotoAction={onBeforePhotoAction}
           imageFocus={photoFocus}
         />
 

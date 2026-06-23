@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 
 import BottomComposer from './BottomComposer';
 import { FileEntryControl } from './SharedFormControls';
-import Button from './Button';
+import ComposerActionBar from './ComposerActionBar';
+import ConfirmActionSheet from './ConfirmActionSheet';
 import ImageActionMenu from './ImageActionMenu';
+import InAppCameraPanel from './InAppCameraPanel';
 import RangeSlider from './RangeSlider';
 import UserAvatar from './UserAvatar';
 import { PROFILE_AVATAR_OPTIONS } from './profileAvatarOptions';
@@ -19,6 +21,7 @@ export default function EditableAvatar({
   onFileSelected,
   onAvatarSelected,
   onRemovePhoto,
+  onBeforePhotoAction,
   imageFocus = null,
 }) {
   const libraryInputRef = useRef(null);
@@ -30,6 +33,7 @@ export default function EditableAvatar({
   const [mode, setMode] = useState('options');
   const [cameraError, setCameraError] = useState('');
   const [cameraReady, setCameraReady] = useState(false);
+  const [removeConfirmOpen, setRemoveConfirmOpen] = useState(false);
   const [pendingFile, setPendingFile] = useState(null);
   const [pendingPreviewUrl, setPendingPreviewUrl] = useState('');
   const [focus, setFocus] = useState(DEFAULT_FOCUS);
@@ -105,6 +109,7 @@ export default function EditableAvatar({
     setMode('options');
     setCameraError('');
     setCameraReady(false);
+    setRemoveConfirmOpen(false);
   }
 
   function closeComposer() {
@@ -118,13 +123,27 @@ export default function EditableAvatar({
     setFocus(DEFAULT_FOCUS);
     setCameraError('');
     setCameraReady(false);
+    setRemoveConfirmOpen(false);
   }
 
-  function choosePhoto() {
+  async function runPhotoPreflight() {
+    if (typeof onBeforePhotoAction !== 'function') {
+      return true;
+    }
+    const result = await onBeforePhotoAction();
+    if (result === false) {
+      return false;
+    }
+    return !(result && typeof result === 'object' && result.allowed === false);
+  }
+
+  async function choosePhoto() {
+    if (!(await runPhotoPreflight())) return;
     libraryInputRef.current?.click();
   }
 
-  function takePhoto() {
+  async function takePhoto() {
+    if (!(await runPhotoPreflight())) return;
     setMode('camera');
   }
 
@@ -184,6 +203,11 @@ export default function EditableAvatar({
 
   function handleRemoveSelect() {
     if (disabled) return;
+    if (!imageSrc) return;
+    setRemoveConfirmOpen(true);
+  }
+
+  function confirmRemovePhoto() {
     onRemovePhoto?.();
     closeComposer();
   }
@@ -218,7 +242,6 @@ export default function EditableAvatar({
         open={composerOpen}
         onClose={closeComposer}
         title="Set Profile Image"
-        subtitle="Use an avatar, take a photo, or choose one from your device."
         width="460px"
         variant="config"
         surface="card"
@@ -260,9 +283,17 @@ export default function EditableAvatar({
                 onCamera={takePhoto}
                 onImage={choosePhoto}
                 disabled={disabled}
-                clearDisabled={!imageSrc}
                 labels={{ clear: 'Clear', camera: 'Camera', image: 'Image' }}
               />
+              <ConfirmActionSheet
+                open={removeConfirmOpen}
+                title="Remove profile photo?"
+                onCancel={() => setRemoveConfirmOpen(false)}
+                onConfirm={confirmRemovePhoto}
+                confirmTitle="Remove photo"
+              >
+                <p>This photo will be removed from your profile.</p>
+              </ConfirmActionSheet>
             </section>
 
             <section className={styles.section} aria-labelledby="profile-image-avatars-heading">
@@ -313,19 +344,33 @@ export default function EditableAvatar({
 function CameraPanel({ videoRef, cameraReady, cameraError, onCancel, onChoosePhoto, onCapture }) {
   return (
     <div className={styles.cameraPanelComposer}>
-      <div className={styles.cameraPreviewWrap}>
-        {cameraError ? (
-          <div className={styles.cameraError}>{cameraError}</div>
-        ) : (
-          <video ref={videoRef} className={styles.cameraPreview} playsInline muted />
-        )}
-      </div>
+      <InAppCameraPanel
+        videoRef={videoRef}
+        error={cameraError}
+        unavailable={Boolean(cameraError)}
+        size="standard"
+        videoLabel="Profile photo camera preview"
+        previewStyle={{ transform: 'scaleX(-1)' }}
+        showFocusGuide
+        focusGuideVariant="profile"
+        showStatus={false}
+      />
       <div className={styles.cameraActions}>
-        <Button variant="ghost" compact onClick={onCancel}>Cancel</Button>
         {cameraError ? (
-          <Button variant="secondary" compact onClick={onChoosePhoto}>Choose Photo</Button>
+          <ComposerActionBar
+            onCancel={onCancel}
+            onConfirm={onChoosePhoto}
+            cancelTitle="Back"
+            confirmTitle="Choose photo"
+          />
         ) : (
-          <Button compact onClick={onCapture} disabled={!cameraReady}>Capture</Button>
+          <ComposerActionBar
+            onCancel={onCancel}
+            onConfirm={onCapture}
+            cancelTitle="Back"
+            confirmTitle="Capture photo"
+            confirmDisabled={!cameraReady}
+          />
         )}
       </div>
     </div>
@@ -361,10 +406,12 @@ function FocusPanel({ previewUrl, focus, onFocusChange, onCancel, onSave }) {
           density="compact"
         />
       </div>
-      <div className={styles.focusActions}>
-        <Button variant="ghost" compact onClick={onCancel}>Cancel</Button>
-        <Button compact onClick={onSave}>Save Photo</Button>
-      </div>
+      <ComposerActionBar
+        onCancel={onCancel}
+        onConfirm={onSave}
+        cancelTitle="Cancel"
+        confirmTitle="Save photo"
+      />
     </div>
   );
 }

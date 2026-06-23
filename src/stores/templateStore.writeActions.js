@@ -1,5 +1,5 @@
 import { buildTemplateMutationInput } from '../domain/templates';
-import { consumeTemplateManagementUsage } from '../domain/templateUsageLimits';
+import { reserveUsageQuota, usageQuotaTypes } from '../lib/firebase/usageQuotaApi';
 import { useDailyLogStore } from './dailyLogStore';
 
 
@@ -197,6 +197,27 @@ export function createTemplateWriteActions({ set, get, deps }) {
     return { allowed: true };
   }
 
+  async function reserveTemplateManagementIfNeeded(manageAccess, options = {}) {
+    if (options.enforceManagementLimit === false || manageAccess?.hasUnlimitedTemplates) {
+      return { allowed: true };
+    }
+
+    const usage = await reserveUsageQuota(usageQuotaTypes.templateManagement);
+    if (!usage.allowed && usage.code === 'usage_quota_auth_required') {
+      return { allowed: true };
+    }
+
+    if (!usage.allowed) {
+      setTemplateLimitError(
+        usage.error || TEMPLATE_MANAGEMENT_LIMIT_ERROR,
+        options.actionName || 'template_management_limit_blocked'
+      );
+      return usage;
+    }
+
+    return usage;
+  }
+
   return {
     addTemplate: async (uid, templateInput) => {
       if (!uid) return null;
@@ -301,6 +322,14 @@ export function createTemplateWriteActions({ set, get, deps }) {
         return null;
       }
 
+      const managementUsage = await reserveTemplateManagementIfNeeded(manageAccess, {
+        ...options,
+        actionName: 'update_template_limit_blocked',
+      });
+      if (!managementUsage.allowed) {
+        return null;
+      }
+
       const autoLogAccess = canMutateAutoLog(templateInput, options);
 
       if (!autoLogAccess.allowed) {
@@ -341,10 +370,6 @@ export function createTemplateWriteActions({ set, get, deps }) {
             actionName: 'update_template_success',
           }
         );
-
-        if (shouldEnforceManagementLimit && !manageAccess.hasUnlimitedTemplates) {
-          consumeTemplateManagementUsage();
-        }
 
         trackEvent(analyticsEvents.templateUpdated, {
           templateId: updated.id,
@@ -414,6 +439,13 @@ export function createTemplateWriteActions({ set, get, deps }) {
         return null;
       }
 
+      const managementUsage = await reserveTemplateManagementIfNeeded(manageAccess, {
+        actionName: 'remove_template_limit_blocked',
+      });
+      if (!managementUsage.allowed) {
+        return null;
+      }
+
       safeSetStoreState(
         set,
         { templateDeleting: true, templateError: '' },
@@ -440,10 +472,6 @@ export function createTemplateWriteActions({ set, get, deps }) {
             actionName: 'remove_template_success',
           }
         );
-
-        if (!manageAccess.hasUnlimitedTemplates) {
-          consumeTemplateManagementUsage();
-        }
 
         trackEvent(analyticsEvents.templateDeleted, {
           templateId,

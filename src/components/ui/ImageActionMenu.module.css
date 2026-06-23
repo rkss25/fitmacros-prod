@@ -6,43 +6,22 @@
 }
 
 .menuButton {
-  min-height: 68px;
-  border: 1px solid color-mix(in srgb, var(--divider) 72%, transparent);
-  border-radius: var(--radius-md);
-  background: var(--subtle-darker-background);
-  color: var(--text-secondary);
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 7px;
-  padding: 10px 8px;
-  font: inherit;
-  font-size: var(--type-size-caption);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-tight);
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  -webkit-tap-highlight-color: transparent;
-  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease, transform 160ms ease, opacity 160ms ease;
+  min-width: 0;
+  min-height: 40px;
+  width: 100%;
+  padding-inline: 9px;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .menuButton:not(:disabled):hover {
-    color: var(--text-primary);
-    border-color: color-mix(in srgb, var(--accent) 34%, var(--divider));
-    transform: translateY(-1px);
-  }
-}
-
-.menuButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
+.menuIcon {
+  flex: 0 0 auto;
 }
 
 @media (max-width: 420px) {
+  .menu {
+    gap: 8px;
+  }
+
   .menuButton {
-    min-height: 64px;
-    padding-inline: 6px;
+    padding-inline: 7px;
   }
 }

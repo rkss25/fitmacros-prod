@@ -18,7 +18,6 @@ describe('EditableAvatar', () => {
     fireEvent.click(screen.getByRole('button', { name: /edit profile picture/i }));
 
     expect(screen.getByText('Set Profile Image')).toBeInTheDocument();
-    expect(screen.getByText('Use an avatar, take a photo, or choose one from your device.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Menu' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Avatars' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Clear' })).toBeInTheDocument();

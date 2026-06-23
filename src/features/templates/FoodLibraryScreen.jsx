@@ -35,6 +35,7 @@ import {
   shouldAutofillMealComposerCalories,
 } from '../../lib/forms/mealComposerDraft';
 import { deleteFoodImage, uploadFoodImage } from '../../lib/firebase/foodImageRepo';
+import { checkUsageQuota, reserveUsageQuota, usageQuotaTypes } from '../../lib/firebase/usageQuotaApi';
 import { featureKeys } from '../../domain/features';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import {
@@ -157,7 +158,7 @@ export default function FoodLibraryScreen() {
   );
   const templateLimit = templateUsage.limit;
   const atTemplateLimit = !templateUsage.hasCapacity;
-  const hasTemplateManagementCapacity = hasUnlimitedTemplates || templateManagementUsage.hasCapacity;
+  const hasTemplateManagementCapacity = true;
 
   const allSortedTemplates = useMemo(() => {
     return [...templates].sort((left, right) => {
@@ -416,8 +417,33 @@ export default function FoodLibraryScreen() {
     setBuilderOpen(false);
   }
 
+  async function checkMealPhotoEditQuota() {
+    if (!editingTemplateId) {
+      return { allowed: true };
+    }
+
+    const quota = await checkUsageQuota(usageQuotaTypes.mealPhotoEditChange);
+    if (quota.allowed) {
+      return quota;
+    }
+
+    const message = quota.error || 'Meal photo change limit reached. Try again tomorrow.';
+    resolveFeedback({
+      variant: 'info',
+      message,
+    });
+    return quota;
+  }
+
   async function resolveTemplateFoodImagePayload() {
     if (form.pendingFoodImage?.blob) {
+      if (editingTemplateId) {
+        const quota = await reserveUsageQuota(usageQuotaTypes.mealPhotoEditChange);
+        if (!quota.allowed) {
+          throw new Error(quota.error || 'Meal photo change limit reached. Try again tomorrow.');
+        }
+      }
+
       return uploadFoodImage(user?.uid, form.pendingFoodImage, {
         purpose: 'meal_image',
         source: 'template_library',
@@ -512,10 +538,6 @@ export default function FoodLibraryScreen() {
         });
         return;
       }
-    }
-
-    if (isEditing && !hasUnlimitedTemplates) {
-      setTemplateManagementUsage(getTemplateManagementUsageState());
     }
 
     setBuilderSubmitState('success');
@@ -679,11 +701,6 @@ export default function FoodLibraryScreen() {
       });
       return;
     }
-
-    if (!hasUnlimitedTemplates) {
-      setTemplateManagementUsage(getTemplateManagementUsageState());
-    }
-
 
     setMenuActionState('success');
     deleteAction.succeed(() => {
@@ -914,6 +931,7 @@ export default function FoodLibraryScreen() {
             logNowInfoText="Enable this to log this meal now."
             description=""
             showActionBar={false}
+            onBeforeFoodImagePhotoAction={checkMealPhotoEditQuota}
           />
         </BottomComposer>
       ) : null}
