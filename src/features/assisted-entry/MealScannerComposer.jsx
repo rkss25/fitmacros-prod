@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { captureFoodScanImageFileFromVideo } from '../../lib/images/optimizeFoodScanImage';
+import { captureFoodScanImageFileFromVideo } from '../../lib/images/imageUtility';
 import CameraComposerView from '../../components/ui/CameraComposerView';
 import ScannerResultSummary from './ScannerResultSummary';
 import {

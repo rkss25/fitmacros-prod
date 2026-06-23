@@ -117,7 +117,8 @@ export default function CameraComposerView({
     controlsAriaLabel,
   });
   const resolvedFallback = fallback || buildFallbackAction({ fallbackActionLabel, onFallbackAction });
-  const hasInteractiveLayer = Boolean(overlay || cameraControls);
+  const visibleCameraControls = unavailable ? null : cameraControls;
+  const hasInteractiveLayer = Boolean(overlay || resolvedFallback || visibleCameraControls);
 
   return (
     <BottomComposer
@@ -174,11 +175,11 @@ export default function CameraComposerView({
             interactiveContent={hasInteractiveLayer}
           >
             {overlay}
-            {cameraControls}
+            {resolvedFallback ? <div className={styles.fallbackOverlay}>{resolvedFallback}</div> : null}
+            {visibleCameraControls}
           </InAppCameraPanel>
         </div>
 
-        {resolvedFallback ? <div className={styles.fallback}>{resolvedFallback}</div> : null}
       </div>
     </BottomComposer>
   );
@@ -265,9 +266,12 @@ function buildFallbackAction({ fallbackActionLabel, onFallbackAction }) {
     return null;
   }
 
+  const FallbackIcon = appIcons.projection.reset;
+
   return (
     <button type="button" className={styles.fallbackButton} onClick={onFallbackAction}>
-      {fallbackActionLabel}
+      <FallbackIcon size={18} strokeWidth={2.2} aria-hidden="true" />
+      <span>{fallbackActionLabel}</span>
     </button>
   );
 }

@@ -3,8 +3,11 @@ import { appIcons } from './appIcons';
 
 import { FOOD_ICON_OPTIONS, normalizeFoodIconId } from '../../domain/foodIcons';
 import { resolveFoodImageForDisplay } from '../../domain/foodImages';
-import { optimizeFoodImage } from '../../lib/images/optimizeFoodImage';
-import { blobToObjectUrl } from '../../lib/images/optimizeImageForWeb';
+import {
+  blobToObjectUrl,
+  captureFoodImageFileFromVideo,
+  optimizeFoodImage,
+} from '../../lib/images/imageUtility';
 import BottomComposer from './BottomComposer';
 import CameraComposerView from './CameraComposerView';
 import FoodIconBadge from './FoodIconBadge';
@@ -384,7 +387,7 @@ export default function FoodIconPickerField({
     }
 
     try {
-      const file = await captureFoodImageFromVideo(videoRef.current);
+      const file = await captureFoodImageFileFromVideo(videoRef.current);
       stopFoodImageCamera(cameraStreamRef.current);
       cameraStreamRef.current = null;
       clearCameraPreview();
@@ -638,39 +641,6 @@ function FoodImageCameraPanel({
       disabled={false}
     />
   );
-}
-
-async function captureFoodImageFromVideo(video) {
-  if (!video || !video.videoWidth || !video.videoHeight) {
-    throw new Error('Camera is not ready yet.');
-  }
-
-  const sourceWidth = video.videoWidth;
-  const sourceHeight = video.videoHeight;
-  const maxOutputWidth = 1600;
-  const outputScale = Math.min(1, maxOutputWidth / sourceWidth);
-  const outputWidth = Math.max(1, Math.round(sourceWidth * outputScale));
-  const outputHeight = Math.max(1, Math.round(sourceHeight * outputScale));
-  const canvas = document.createElement('canvas');
-  canvas.width = outputWidth;
-  canvas.height = outputHeight;
-  const context = canvas.getContext('2d', { alpha: false });
-
-  if (!context) {
-    throw new Error('Unable to capture this photo.');
-  }
-
-  context.drawImage(video, 0, 0, sourceWidth, sourceHeight, 0, 0, outputWidth, outputHeight);
-
-  const blob = await new Promise((resolve) => {
-    canvas.toBlob(resolve, 'image/webp', 0.9);
-  });
-
-  if (!blob) {
-    throw new Error('Unable to capture this photo.');
-  }
-
-  return new File([blob], 'meal-image-camera-photo.webp', { type: blob.type || 'image/webp' });
 }
 
 function buildFoodImageZoomPresets(currentZoom) {

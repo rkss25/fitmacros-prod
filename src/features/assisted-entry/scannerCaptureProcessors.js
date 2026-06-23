@@ -1,4 +1,4 @@
-import { optimizeFoodScanImage } from '../../lib/images/optimizeFoodScanImage';
+import { optimizeFoodScanImage } from '../../lib/images/imageUtility';
 import { decodeBarcodeFromImageFile } from './barcodeImageDecoder';
 import { blobToBase64, estimateFoodPhoto, lookupBarcodeProduct } from './scannerApi';
 

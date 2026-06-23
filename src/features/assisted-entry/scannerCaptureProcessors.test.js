@@ -6,7 +6,7 @@ const estimateFoodPhotoMock = vi.fn();
 const lookupBarcodeProductMock = vi.fn();
 const decodeBarcodeFromImageFileMock = vi.fn();
 
-vi.mock('../../lib/images/optimizeFoodScanImage', () => ({
+vi.mock('../../lib/images/imageUtility', () => ({
   optimizeFoodScanImage: optimizeFoodScanImageMock,
 }));
 

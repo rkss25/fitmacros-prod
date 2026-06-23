@@ -126,3 +126,22 @@ Verification:
 - Only historical changelog/documentation references remained.
 - No runtime route, composer, scanner, profile, template, or test imports were removed.
 
+## IMAGE-UTILITY-CONSOLIDATION-01 — split image optimizer cleanup — 2026-06-23
+
+The following split image utility files were removed after all active image processing moved into `src/lib/images/imageUtility.js`:
+
+- `src/lib/images/optimizeFoodImage.js`
+- `src/lib/images/optimizeFoodScanImage.js`
+- `src/lib/images/optimizeImageForWeb.js`
+- `src/lib/images/optimizeProfileImage.js`
+
+Reason:
+
+- fitmacros should have one in-app image utility owner for food images, scanner images, profile images, object URL creation, and camera frame capture helpers.
+- Active imports now point to `src/lib/images/imageUtility.js`.
+- Meal images still use Firebase Storage plus Firestore metadata; profile images still use optimized embedded profile data URLs.
+
+Verification:
+
+- Repository-wide import search found no active imports of the removed optimizer file paths.
+- Targeted image utility, food image repo, scanner capture, profile photo, Meal Image picker, and camera fallback tests passed after consolidation.

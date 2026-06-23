@@ -4,7 +4,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 
 import FoodIconPickerField from './FoodIconPickerField';
 
-vi.mock('../../lib/images/optimizeFoodImage', () => ({
+vi.mock('../../lib/images/imageUtility', () => ({
+  blobToObjectUrl: vi.fn(async () => 'blob:optimized-food-image'),
+  captureFoodImageFileFromVideo: vi.fn(),
   optimizeFoodImage: vi.fn(async () => ({
     blob: new Blob(['optimized'], { type: 'image/webp' }),
     contentType: 'image/webp',

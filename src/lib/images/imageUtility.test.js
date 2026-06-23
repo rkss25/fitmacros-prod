@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { calculateCenteredSourceCrop } from './optimizeFoodScanImage';
+import { calculateCenteredSourceCrop } from './imageUtility';
 
 describe('calculateCenteredSourceCrop', () => {
   it('keeps the full source frame for camera captures', () => {

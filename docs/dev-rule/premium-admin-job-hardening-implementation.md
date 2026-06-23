@@ -550,3 +550,12 @@ Date: 23-Jun-2026
 - Kept the fix frontend-only by hiding `Log this now` while editing, resetting stale log-now state when an existing template opens, and guarding the post-save log call so it can only run during template creation.
 - Added targeted coverage for the edit-save contract and template save/log decision helper.
 - No Firebase Functions, Firestore rules, Storage rules, Firestore indexes, rolling quota helpers, scanner quota logic, meal image upload logic, profile photo persistence, billing, ads, analytics, camera behavior, or shared composer infrastructure changed.
+
+## Follow-up: Image utility consolidation and camera fallback cleanup — 23-Jun-2026
+
+- Consolidated the previous food/profile/scanner/web image optimizer entrypoints into `src/lib/images/imageUtility.js` so every user-provided image path shares one utility owner.
+- Food image upload now defensively prepares the image through the shared utility before Storage upload, keeping meal image writes Storage-backed while ensuring Firestore only receives small metadata.
+- Meal image camera capture still preserves the full frame composition; optimization now handles safe resizing/compression rather than visual cropping or zoom-shifting.
+- Camera unavailable recovery now renders as a centered Refresh CTA inside the shared camera surface and hides unusable zoom/capture controls while unavailable.
+- Removed the obsolete split image utility files after repository-wide import verification.
+- No Firebase Functions, Firestore rules, Storage rules, Firestore indexes, quota helpers, scanner provider APIs, billing, ads, analytics, profile photo persistence, or template save semantics changed.

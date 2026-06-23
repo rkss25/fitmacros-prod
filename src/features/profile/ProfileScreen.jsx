@@ -50,7 +50,7 @@ import {
 } from './lib/profileForm';
 import { inferGoalFromWeights } from './onboarding/utils';
 import { buildProfileDisplayModel } from './lib/profileDisplay';
-import { optimizeProfileImage } from '../../lib/images/optimizeProfileImage';
+import { optimizeProfileImage } from '../../lib/images/imageUtility';
 import {
   deleteProfilePhoto,
   getProfilePhotoDownloadUrl,

@@ -1,9 +1,12 @@
-## TEMPLATE-EDIT-NO-LOG-NOW-01 — Keep template edits out of meal logging
+## IMAGE-UTILITY-CONSOLIDATION-01 — Route all image inputs through one optimizer
 
-- Updated the saved-template editor so edit mode no longer exposes or executes the `Log this now` create-flow action.
-- Reset stale `Log this now` state whenever an existing template is opened for editing, preventing the final check button from surfacing a meal-log failure during a template save.
-- Added targeted coverage for the template edit save contract and the shared template save/log decision helper.
-- Preserved template create behavior, template favorite behavior, weekly template-management quota behavior, meal image quota behavior, camera/scanner behavior, profile photo behavior, Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, and PWA runtime behavior.
+- Consolidated food, scanner, profile, and shared web image optimization into `src/lib/images/imageUtility.js` so the repo has one in-app image utility owner instead of separate optimizer files.
+- Routed Meal Image camera capture through the shared image utility and added a defensive `uploadFoodImage` preparation step so raw or oversized food image inputs are optimized before Firebase Storage upload.
+- Tightened food-image optimization output below Firestore metadata and Storage rule limits while preserving the full captured frame composition instead of crop/zoom shifting it.
+- Moved the camera-unavailable Refresh action into the center of the camera surface with an icon CTA and suppressed unusable zoom/capture controls while the camera is unavailable.
+- Added targeted coverage for the single image utility, food image upload preparation, and the centered camera refresh fallback.
+- Removed obsolete split image utility files after import/search verification confirmed active callers use the consolidated utility.
+- Preserved profile photo Firestore embedding, meal image Storage metadata architecture, camera exact-freeze behavior, scanner quota logic, template edit save guard, Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, and PWA runtime behavior.
 
 ## SHARED-CAMERA-COMPOSER-FILL-SIZING-01 — Make camera panel fill composer body
 

@@ -1,4 +1,5 @@
 import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import { prepareFoodImageForUpload } from '../images/imageUtility';
 import { storage } from './client';
 
 const FOOD_IMAGE_PATH_PREFIX = 'meal_images/';
@@ -28,12 +29,13 @@ export async function uploadFoodImage(uid, optimizedImage, options = {}) {
     throw new Error('Sign in before adding a food photo.');
   }
 
-  const blob = optimizedImage?.blob || optimizedImage;
+  const optimizedUpload = await prepareFoodImageForUpload(optimizedImage);
+  const blob = optimizedUpload?.blob;
   if (!blob) {
     throw new Error('Choose a valid food photo.');
   }
 
-  const contentType = blob.type || optimizedImage?.contentType || 'image/webp';
+  const contentType = blob.type || optimizedUpload?.contentType || 'image/webp';
   const storagePath = getFoodImageStoragePath(uid, options.imageId, contentType);
   const storageRef = ref(storage, storagePath);
 
@@ -56,9 +58,9 @@ export async function uploadFoodImage(uid, optimizedImage, options = {}) {
     source: 'uploaded',
     storagePath,
     contentType,
-    width: Number(optimizedImage?.width || 0),
-    height: Number(optimizedImage?.height || 0),
-    sizeBytes: Number(blob.size || optimizedImage?.sizeBytes || 0),
+    width: Number(optimizedUpload?.width || 0),
+    height: Number(optimizedUpload?.height || 0),
+    sizeBytes: Number(blob.size || optimizedUpload?.sizeBytes || 0),
   };
 }
 
