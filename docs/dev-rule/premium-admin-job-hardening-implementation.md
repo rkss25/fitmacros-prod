@@ -359,3 +359,15 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 - The shared ActionMenu now reserves enough width and prevents wrapping for assisted-entry labels such as `Barcode Scan`. This is a shared menu style fix, not a Quick Log screen-specific workaround.
 - No hybrid product lookup-by-name was added for packaged foods recognized by Meal Scan. Product database nutrition remains tied to Barcode Scan/barcode lookup until a future hybrid scanner phase can safely decode visible barcodes from meal photos.
 - This phase is frontend-only. No Firebase Functions, Firestore rules, Storage rules, indexes, Gemini model/provider settings, barcode cache behavior, scanner quota behavior, or camera recovery logic changed.
+
+## 2026-06-23 — Scanner focus guide and Meal Composer image camera foundation
+
+- Introduced a shared `InAppCameraPanel` UI primitive for in-app camera previews. It preserves the approved scanner status-pill behavior by keeping the same visual surface across ready, loading, success, and error states; only the pill content changes.
+- Added an optional 1px L-corner focus guide to the shared camera panel. Meal Scan now uses this guide as a subtle framing hint without adding scale, ruler, depth, or measurement claims.
+- The existing assisted-entry `ScannerCameraPanel` now delegates to the shared in-app camera primitive so Meal Scan, Barcode Scan, Meal Composer image capture, and future Profile Photo camera work can converge on the same camera foundation without screen-specific camera styling.
+- Meal Composer Set Image now uses an in-app environment-facing camera path instead of the native camera picker. Captured images are center-cropped from the guided area before going through the existing food-image optimization/upload flow. Device library selection and food icon selection remain available.
+- Food-photo upload failures now surface as food-photo save errors instead of being normalized into the generic `Action failed` toast, while preserving the existing upload/storage pipeline.
+- The Gemini Meal Scan prompt now includes explicit packaged/canned/branded food guidance: identify visible product/brand text, prefer visible nutrition labels when present, avoid inventing exact label nutrition when only front packaging is visible, and keep packaged and unpackaged visible foods as separate `foods[]` components.
+- No automatic product-name database lookup was added for packaged foods. Barcode/product database nutrition remains tied to Barcode Scan or a future hybrid flow that can safely decode a visible barcode from the captured meal image.
+- Profile photo behavior was not changed in this phase, but the camera primitive was built in shared UI specifically so Profile Photo can migrate to the same in-app camera in a future small pass.
+- This phase requires Vercel frontend deployment and Firebase Functions deployment for `functions:estimateFoodPhoto` because the food-photo Gemini prompt changed. Firestore rules, Storage rules, indexes, barcode lookup/cache behavior, scanner quotas, and camera quota behavior are unchanged.

@@ -197,3 +197,16 @@
     min-height: 58px;
   }
 }
+
+.cameraComposerPanel {
+  display: grid;
+  gap: 12px;
+}
+
+.cameraActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}

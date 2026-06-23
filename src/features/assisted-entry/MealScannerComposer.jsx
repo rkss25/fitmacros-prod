@@ -435,6 +435,7 @@ export default function MealScannerComposer({
             videoLabel="Meal Scanner camera preview"
             interactiveContent
             previewStyle={previewStyle}
+            showFocusGuide={!hasReadyResult}
           >
             <div className={styles.cameraControls}>
               {!hasCapturedPhoto ? (

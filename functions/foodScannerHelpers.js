@@ -496,6 +496,9 @@ function buildFoodPhotoPrompt() {
     'Estimate nutrition from this food photo for a calorie tracking app.',
     'Return JSON only in this schema: {"foods":[{"name":"string","estimatedWeightGrams":number,"calories":number,"protein":number,"carbs":number,"fat":number}],"totals":{"calories":number,"protein":number,"carbs":number,"fat":number},"confidence":"low|medium|high","qualityNote":"short string"}.',
     'Break the meal into visible food components when possible. Use realistic edible-portion estimates. Do not claim exactness.',
+    'For packaged, canned, bottled, or branded foods: identify the visible product and brand when readable. If a Nutrition Facts or nutrition label is visible, prefer the label values and mention that in qualityNote.',
+    'If only front packaging is visible and no nutrition label or barcode values are visible, do not invent exact label nutrition. Estimate from the visible portion, product type, and package scale, set confidence to low or medium, and note that label/barcode review is recommended.',
+    'For mixed scenes with packaged and unpackaged foods, return the packaged item as its own foods[] component and estimate the other visible foods separately.',
     'If unclear, still provide a conservative editable estimate and explain uncertainty in qualityNote.',
   ].join(' ');
 }

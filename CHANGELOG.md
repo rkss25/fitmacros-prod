@@ -5941,10 +5941,13 @@ This root changelog tracks current cleanup and redesign-reset work after the doc
 - Food-photo descriptions now include visible food components, per-item estimates, total estimate, confidence, and the existing image-estimate disclaimer.
 - Kept fallback support for older flat scanner responses so the mapper remains tolerant if a provider returns non-componentized nutrition data.
 
-## 2026-06-22 — Scanner naming and Add menu row polish
+## 2026-06-23 — Scanner focus guide and Meal Composer image camera foundation
 
-- Improved scanner meal naming so generic food-photo names like `Scanned Meal` are replaced with detected food component names when available.
-- Multi-food scans now use compact generated names such as `Apple + Century Tuna Caldereta` for two foods and `Apple + Century Tuna Caldereta + 1 more` for longer scans, while preserving the full food breakdown in the Meal Composer description.
-- Reused the scanner result mapping layer for both the compact scanner status preview and the Meal Composer draft so scanner names stay consistent across the review flow.
-- Updated the shared ActionMenu sizing/text rules so assisted-entry menu labels remain on one row, including `Barcode Scan`.
-- This phase is frontend-only. Firebase Functions, Firestore rules, Storage rules, indexes, Gemini provider behavior, barcode lookup behavior, scanner quotas, and scanner camera behavior are unchanged.
+- Added a shared `InAppCameraPanel` UI primitive for camera previews with a stable status pill surface and optional 1px L-corner focus guide.
+- Rewired the assisted scanner camera panel through the shared in-app camera primitive so Meal Scan and future image capture surfaces can reuse the same visual camera foundation.
+- Added the 1px L-corner focus guide to Meal Scan without changing its capture, result, quota, or composer-confirmation behavior.
+- Updated Meal Composer Set Image so the Camera action opens an in-app camera view instead of the native camera picker. Captured meal images are center-cropped from the guided area before optimization so the saved photo section focuses on the center subject.
+- Improved meal-photo save error handling so food-photo upload failures surface as food-photo save errors instead of the generic `Action failed` toast.
+- Kept Choose Image as a device-library fallback and preserved the existing food-icon picker flow.
+- Hardened the Gemini food-photo prompt for packaged, canned, bottled, branded, and label-visible food scenarios. The prompt now asks the provider to use visible nutrition labels when available and to avoid inventing exact label nutrition when only front packaging is visible.
+- This phase changes frontend camera/image UI and the `estimateFoodPhoto` prompt only. Scanner quotas, barcode lookup/cache behavior, Firestore rules, Storage rules, indexes, and profile photo behavior are unchanged.

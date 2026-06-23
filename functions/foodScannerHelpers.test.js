@@ -13,10 +13,21 @@ const {
   sanitizeCachedBarcodeProduct,
   validateFoodPhotoRequest,
   normalizeFoodPhotoEstimate,
+  buildFoodPhotoPrompt,
   buildGeminiFoodPhotoRequest,
   extractGeminiProviderError,
   shouldRetryGeminiFoodPhotoWithoutSchema,
 } = require('./foodScannerHelpers');
+
+
+test('buildFoodPhotoPrompt handles packaged foods without claiming exact label data', () => {
+  const prompt = buildFoodPhotoPrompt();
+
+  assert.match(prompt, /packaged, canned, bottled, or branded foods/i);
+  assert.match(prompt, /Nutrition Facts or nutrition label/i);
+  assert.match(prompt, /do not invent exact label nutrition/i);
+  assert.match(prompt, /package scale/i);
+});
 
 test('normalizeBarcode strips non-digits and rejects short values', () => {
   assert.equal(normalizeBarcode(' 0123-4567 890 '), '01234567890');

@@ -37,14 +37,18 @@ export async function uploadFoodImage(uid, optimizedImage, options = {}) {
   const storagePath = getFoodImageStoragePath(uid, options.imageId, contentType);
   const storageRef = ref(storage, storagePath);
 
-  await uploadBytes(storageRef, blob, {
-    contentType,
-    customMetadata: {
-      ownerUid: uid,
-      purpose: options.purpose || 'meal_image',
-      source: options.source || 'meal_composer',
-    },
-  });
+  try {
+    await uploadBytes(storageRef, blob, {
+      contentType,
+      customMetadata: {
+        ownerUid: uid,
+        purpose: options.purpose || 'meal_image',
+        source: options.source || 'meal_composer',
+      },
+    });
+  } catch {
+    throw new Error('Couldn’t save food photo.');
+  }
 
   foodImageUrlCache.delete(storagePath);
 

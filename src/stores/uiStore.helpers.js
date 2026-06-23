@@ -371,6 +371,10 @@ export function normalizeResolvedMessage(variant, message) {
         return normalized;
       }
 
+      if (lower.includes('food photo') || lower.includes('photo')) {
+        return normalized;
+      }
+
       if (lower.includes('remove') || lower.includes('delete')) {
         return feedbackToastMaster.deleteFailed.message;
       }
