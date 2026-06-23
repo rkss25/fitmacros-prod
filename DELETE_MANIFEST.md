@@ -1,3 +1,15 @@
+## SHARED-CAMERA-CONTROLS-SIZING-01 — shared camera control stylesheet migration — 2026-06-23
+
+Removed after verified import/search cleanup:
+
+- `src/features/assisted-entry/MealScannerComposer.module.css`
+
+Search/verification notes:
+
+- `rg "MealScannerComposer.module.css" src tests scripts package.json vite.config.js firebase.json vercel.json` returned no active source/config/test references.
+- Meal Scanner camera controls now live in `src/components/ui/CameraComposerView.module.css` and are consumed through `src/components/ui/CameraComposerView.jsx`.
+- Current camera ownership remains `src/components/ui/CameraComposerView.jsx` over `src/components/ui/InAppCameraPanel.jsx`.
+
 # Deleted files
 
 The following files were removed after repository-wide import/search verification confirmed they had no consumers:

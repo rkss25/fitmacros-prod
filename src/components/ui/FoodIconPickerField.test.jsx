@@ -38,9 +38,9 @@ describe('FoodIconPickerField', () => {
     fireEvent.click(screen.getByRole('button', { name: /change meal image/i }));
 
     expect(screen.getByText('Set Meal Image')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Camera' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Image' })).toBeInTheDocument();
+    expect(screen.queryByText('Use a food icon, take a photo, or choose one from your device.')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Menu' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Icons' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
 

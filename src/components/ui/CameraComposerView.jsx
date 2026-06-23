@@ -1,3 +1,4 @@
+import { appIcons } from './appIcons';
 import BottomComposer from './BottomComposer';
 import ComposerActionBar from './ComposerActionBar';
 import InAppCameraPanel from './InAppCameraPanel';
@@ -43,6 +44,7 @@ export default function CameraComposerView({
   dismissOnBackdrop = false,
   headerAlign = 'center',
   initialFocusTarget = 'container',
+  heightMode = 'fixed',
   videoRef,
   frozenFrame = '',
   frozenFrameAlt = 'Camera preview',
@@ -58,6 +60,23 @@ export default function CameraComposerView({
   showStatus,
   overlay = null,
   fallback = null,
+  fallbackActionLabel = '',
+  onFallbackAction,
+  showZoomControls = false,
+  zoomPresets = [],
+  zoomControlsActive = true,
+  zoomDisabled = false,
+  onZoomPreset,
+  showCaptureButton = false,
+  onCapture,
+  captureTitle = 'Capture photo',
+  captureDisabled = false,
+  showRetakeButton = false,
+  onRetake,
+  retakeTitle = 'Retake photo',
+  retakeDisabled = false,
+  retakeIcon: RetakeIcon = appIcons.projection.reset,
+  controlsAriaLabel = 'Camera controls',
   onTouchStart,
   onTouchMove,
   onTouchEnd,
@@ -79,6 +98,26 @@ export default function CameraComposerView({
   const shouldShowStatus = typeof showStatus === 'boolean'
     ? showStatus
     : STATUS_BY_VARIANT[normalizedVariant];
+  const cameraControls = buildCameraControls({
+    disabled,
+    showZoomControls,
+    zoomPresets,
+    zoomControlsActive,
+    zoomDisabled,
+    onZoomPreset,
+    showCaptureButton,
+    onCapture,
+    captureTitle,
+    captureDisabled,
+    showRetakeButton,
+    onRetake,
+    retakeTitle,
+    retakeDisabled,
+    RetakeIcon,
+    controlsAriaLabel,
+  });
+  const resolvedFallback = fallback || buildFallbackAction({ fallbackActionLabel, onFallbackAction });
+  const hasInteractiveLayer = Boolean(overlay || cameraControls);
 
   return (
     <BottomComposer
@@ -90,7 +129,7 @@ export default function CameraComposerView({
       showCloseButton={false}
       dismissOnBackdrop={dismissOnBackdrop}
       headerAlign={headerAlign}
-      heightMode="content"
+      heightMode={heightMode}
       initialFocusTarget={initialFocusTarget}
       zIndex={zIndex}
       footer={(
@@ -117,6 +156,7 @@ export default function CameraComposerView({
           onTouchCancel={onTouchCancel}
         >
           <InAppCameraPanel
+            className={styles.cameraPanel}
             videoRef={videoRef}
             frozenFrame={frozenFrame}
             frozenFrameAlt={frozenFrameAlt}
@@ -131,15 +171,104 @@ export default function CameraComposerView({
             showFocusGuide={showFocusGuide}
             focusGuideVariant={resolvedGuide}
             showStatus={shouldShowStatus}
-            interactiveContent={Boolean(overlay)}
+            interactiveContent={hasInteractiveLayer}
           >
             {overlay}
+            {cameraControls}
           </InAppCameraPanel>
         </div>
 
-        {fallback ? <div className={styles.fallback}>{fallback}</div> : null}
+        {resolvedFallback ? <div className={styles.fallback}>{resolvedFallback}</div> : null}
       </div>
     </BottomComposer>
+  );
+}
+
+function buildCameraControls({
+  disabled,
+  showZoomControls,
+  zoomPresets,
+  zoomControlsActive,
+  zoomDisabled,
+  onZoomPreset,
+  showCaptureButton,
+  onCapture,
+  captureTitle,
+  captureDisabled,
+  showRetakeButton,
+  onRetake,
+  retakeTitle,
+  retakeDisabled,
+  RetakeIcon,
+  controlsAriaLabel,
+}) {
+  const visibleZoomPresets = Array.isArray(zoomPresets) ? zoomPresets : [];
+  const shouldShowZoom = showZoomControls && visibleZoomPresets.length > 0;
+  const shouldShowCapture = showCaptureButton && typeof onCapture === 'function';
+  const shouldShowRetake = showRetakeButton && typeof onRetake === 'function';
+
+  if (!shouldShowZoom && !shouldShowCapture && !shouldShowRetake) {
+    return null;
+  }
+
+  return (
+    <div className={styles.cameraControls} role="group" aria-label={controlsAriaLabel}>
+      {shouldShowZoom ? (
+        <div
+          className={zoomControlsActive ? styles.zoomControls : styles.zoomControlsFaded}
+          aria-label="Camera zoom controls"
+        >
+          {visibleZoomPresets.map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              className={preset.active ? styles.zoomPresetActive : styles.zoomPreset}
+              onClick={() => onZoomPreset?.(preset.value)}
+              aria-pressed={Boolean(preset.active)}
+              disabled={disabled || zoomDisabled}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {shouldShowRetake ? (
+        <button
+          type="button"
+          className={styles.retakeButton}
+          onClick={onRetake}
+          aria-label={retakeTitle}
+          title={retakeTitle}
+          disabled={disabled || retakeDisabled}
+        >
+          <RetakeIcon size={20} strokeWidth={2.2} aria-hidden="true" />
+        </button>
+      ) : null}
+
+      {shouldShowCapture ? (
+        <button
+          type="button"
+          className={styles.captureButton}
+          onClick={onCapture}
+          aria-label={captureTitle}
+          title={captureTitle}
+          disabled={disabled || captureDisabled}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function buildFallbackAction({ fallbackActionLabel, onFallbackAction }) {
+  if (!fallbackActionLabel || typeof onFallbackAction !== 'function') {
+    return null;
+  }
+
+  return (
+    <button type="button" className={styles.fallbackButton} onClick={onFallbackAction}>
+      {fallbackActionLabel}
+    </button>
   );
 }
 

@@ -1,3 +1,20 @@
+## SHARED-CAMERA-CONTROLS-SIZING-01 — meal scanner local camera stylesheet cleanup — 2026-06-23
+
+The following file was removed after shared camera-control ownership moved into `CameraComposerView`:
+
+- `src/features/assisted-entry/MealScannerComposer.module.css`
+
+Reason:
+
+- Meal Scan no longer owns separate camera overlay/zoom/capture stylesheet rules.
+- The reusable zoom, capture, retake, and fallback camera controls now live in `src/components/ui/CameraComposerView.jsx` and `src/components/ui/CameraComposerView.module.css` so Meal Scan, Set Meal Image, and Profile Image use the same complete camera-mode control layer.
+
+Verification:
+
+- Active source, tests, scripts, package manifests, Vite config, Firebase config, and Vercel config were searched for `MealScannerComposer.module.css`.
+- No active imports or config references remained after the shared camera-control migration.
+- No scanner provider, Gemini flow, barcode flow, quota, Firestore rule, Storage rule, or index behavior was removed.
+
 # Deleted files
 
 - `src/features/history/components/HistoryOverviewCard.module.css` — replaced by shared `src/components/ui/OverviewSection.module.css`.

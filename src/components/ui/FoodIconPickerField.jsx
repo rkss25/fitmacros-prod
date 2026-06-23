@@ -1,7 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { appIcons } from './appIcons';
-
-const RetakeIcon = appIcons.projection.reset;
 
 import { FOOD_ICON_OPTIONS, normalizeFoodIconId } from '../../domain/foodIcons';
 import { resolveFoodImageForDisplay } from '../../domain/foodImages';
@@ -19,6 +17,7 @@ import styles from './FoodIconPickerField.module.css';
 
 const INITIAL_VISIBLE_ICON_COUNT = 36;
 const ICON_RENDER_BATCH_SIZE = 24;
+const FOOD_IMAGE_CAMERA_ZOOM_VALUES = [1, 2, 3];
 
 function joinClassNames(...values) {
   return values.filter(Boolean).join(' ');
@@ -70,12 +69,15 @@ export default function FoodIconPickerField({
   const imageInputRef = useRef(null);
   const videoRef = useRef(null);
   const cameraStreamRef = useRef(null);
+  const cameraZoomFadeTimerRef = useRef(null);
   const [pickerMode, setPickerMode] = useState('options');
   const [cameraStatus, setCameraStatus] = useState('Ready to capture.');
   const [cameraBusy, setCameraBusy] = useState(false);
   const [cameraError, setCameraError] = useState('');
   const [cameraPreviewFile, setCameraPreviewFile] = useState(null);
   const [cameraPreviewUrl, setCameraPreviewUrl] = useState('');
+  const [cameraZoomValue, setCameraZoomValue] = useState(1);
+  const [cameraZoomControlsActive, setCameraZoomControlsActive] = useState(true);
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
   const selectedValue = normalizeFoodIconId(value);
   const selectedImage = resolveFoodImageForDisplay(foodImage);
@@ -90,6 +92,29 @@ export default function FoodIconPickerField({
   const renderedIcons = query
     ? filteredIcons
     : filteredIcons.slice(0, visibleIconCount);
+  const cameraZoomPresets = useMemo(
+    () => buildFoodImageZoomPresets(cameraZoomValue),
+    [cameraZoomValue],
+  );
+
+  const activateCameraZoomControls = useCallback(function activateCameraZoomControls() {
+    window.clearTimeout(cameraZoomFadeTimerRef.current);
+    setCameraZoomControlsActive(true);
+  }, []);
+
+  const scheduleCameraZoomControlsFade = useCallback(function scheduleCameraZoomControlsFade() {
+    window.clearTimeout(cameraZoomFadeTimerRef.current);
+    cameraZoomFadeTimerRef.current = window.setTimeout(() => {
+      setCameraZoomControlsActive(false);
+    }, 1000);
+  }, []);
+
+  const applyCameraZoom = useCallback(function applyCameraZoom(nextZoom) {
+    activateCameraZoomControls();
+    const normalizedZoom = normalizeFoodImageZoomValue(nextZoom);
+    setCameraZoomValue(normalizedZoom);
+    scheduleCameraZoomControlsFade();
+  }, [activateCameraZoomControls, scheduleCameraZoomControlsFade]);
 
   useEffect(() => {
     if (!pickerOpen) {
@@ -141,6 +166,9 @@ export default function FoodIconPickerField({
       setCameraBusy(false);
       setCameraStatus('Ready to capture.');
       setCameraError('');
+      setCameraZoomValue(1);
+      window.clearTimeout(cameraZoomFadeTimerRef.current);
+      setCameraZoomControlsActive(true);
       return undefined;
     }
 
@@ -179,6 +207,7 @@ export default function FoodIconPickerField({
           await videoRef.current.play?.();
         }
         setCameraStatus('Ready to capture.');
+        scheduleCameraZoomControlsFade();
       } catch {
         if (!cancelled) {
           setCameraError('Camera is unavailable. Choose a photo instead.');
@@ -198,12 +227,13 @@ export default function FoodIconPickerField({
       stopFoodImageCamera(cameraStreamRef.current);
       cameraStreamRef.current = null;
     };
-  }, [cameraPreviewUrl, pickerMode, pickerOpen]);
+  }, [cameraPreviewUrl, pickerMode, pickerOpen, scheduleCameraZoomControlsFade]);
 
   useEffect(() => () => {
     stopFoodImageCamera(cameraStreamRef.current);
     cameraStreamRef.current = null;
     if (cameraPreviewUrl) URL.revokeObjectURL(cameraPreviewUrl);
+    window.clearTimeout(cameraZoomFadeTimerRef.current);
   }, [cameraPreviewUrl]);
 
   function clearCameraPreview() {
@@ -222,6 +252,9 @@ export default function FoodIconPickerField({
     setPickerMode('options');
     setCameraStatus('Ready to capture.');
     setCameraError('');
+    setCameraZoomValue(1);
+    window.clearTimeout(cameraZoomFadeTimerRef.current);
+    setCameraZoomControlsActive(true);
     setImageError('');
     setClearConfirmOpen(false);
   }
@@ -280,6 +313,8 @@ export default function FoodIconPickerField({
     setImageError('');
     if (!(await runPhotoPreflight())) return;
     clearCameraPreview();
+    setCameraZoomValue(1);
+    setCameraZoomControlsActive(true);
     setPickerMode('camera');
   }
 
@@ -349,13 +384,15 @@ export default function FoodIconPickerField({
     }
 
     try {
-      const file = await captureFoodImageFromVideo(videoRef.current);
+      const file = await captureFoodImageFromVideo(videoRef.current, { zoomScale: cameraZoomValue });
       stopFoodImageCamera(cameraStreamRef.current);
       cameraStreamRef.current = null;
       clearCameraPreview();
       setCameraPreviewFile(file);
       setCameraPreviewUrl(URL.createObjectURL(file));
       setCameraStatus('Photo captured.');
+      window.clearTimeout(cameraZoomFadeTimerRef.current);
+      setCameraZoomControlsActive(true);
     } catch (error) {
       const message = error?.message || 'Unable to capture this photo.';
       setCameraError(message);
@@ -367,7 +404,8 @@ export default function FoodIconPickerField({
 
   async function confirmCameraImage() {
     if (!cameraPreviewFile) {
-      await captureCameraImage();
+      setCameraError('Capture a photo first.');
+      setCameraStatus('Photo required.');
       return;
     }
     await processImageFile(cameraPreviewFile);
@@ -378,10 +416,17 @@ export default function FoodIconPickerField({
       clearCameraPreview();
       setCameraStatus('Ready to capture.');
       setCameraError('');
+      setCameraZoomValue(1);
+      setCameraZoomControlsActive(true);
       return;
     }
     setPickerMode('options');
   }
+
+
+  const cameraPreviewStyle = !cameraPreviewUrl && cameraZoomValue > 1
+    ? { transform: `scale(${cameraZoomValue})`, transformOrigin: 'center center' }
+    : null;
 
   const triggerLabel = selectedImage
     ? 'Change meal image, selected food photo'
@@ -437,13 +482,20 @@ export default function FoodIconPickerField({
           busy={cameraBusy || imageProcessing}
           error={cameraError}
           frozenFrame={cameraPreviewUrl}
-          hasCapturedPhoto={Boolean(cameraPreviewFile)}
+          previewStyle={cameraPreviewStyle}
+          zoomPresets={cameraZoomPresets}
+          zoomControlsActive={cameraZoomControlsActive}
+          onZoomPreset={applyCameraZoom}
+          showZoomControls={!cameraPreviewFile && !cameraError}
           onCapture={captureCameraImage}
+          captureDisabled={disabled || imageProcessing || cameraBusy}
+          showRetakeButton={Boolean(cameraPreviewFile)}
+          onRetake={cancelCameraImage}
           onCancel={cancelCameraImage}
           onChoosePhoto={openImagePicker}
           onConfirm={confirmCameraImage}
-          confirmDisabled={disabled || imageProcessing || !cameraPreviewFile}
-          captureDisabled={disabled || imageProcessing || cameraBusy}
+          confirmDisabled={disabled || imageProcessing || !cameraPreviewFile || cameraBusy}
+          confirmTitle="Use photo"
         />
       ) : (
         <BottomComposer
@@ -458,10 +510,10 @@ export default function FoodIconPickerField({
           headerAlign="center"
           zIndex={1320}
           initialFocusTarget="container"
-          heightMode="content"
         >
           <div className={styles.pickerPanel}>
-            <section className={styles.section} aria-label="Image options">
+            <section className={styles.section} aria-labelledby="meal-image-menu-heading">
+              <h3 id="meal-image-menu-heading" className={styles.sectionTitle}>Menu</h3>
               <ImageActionMenu
                 onClear={handleClearSelection}
                 onCamera={openCameraPicker}
@@ -482,7 +534,8 @@ export default function FoodIconPickerField({
               </ConfirmActionSheet>
             </section>
 
-            <section className={styles.section} aria-label="Food icons">
+            <section className={styles.section} aria-labelledby="meal-image-icons-heading">
+              <h3 id="meal-image-icons-heading" className={styles.sectionTitle}>Icons</h3>
               <SearchField
                 ref={searchInputRef}
                 value={searchValue}
@@ -493,7 +546,7 @@ export default function FoodIconPickerField({
                 disabled={disabled}
               />
 
-              <div className={styles.grid} role="radiogroup" aria-label="Food icons">
+              <div className={styles.grid} role="radiogroup" aria-labelledby="meal-image-icons-heading">
                 {renderedIcons.map((icon) => {
                   const active = selectedValue === icon.id && !selectedImage;
                   return (
@@ -531,16 +584,23 @@ function FoodImageCameraPanel({
   onClose,
   videoRef,
   frozenFrame,
-  hasCapturedPhoto,
+  previewStyle,
+  zoomPresets,
+  zoomControlsActive,
+  onZoomPreset,
+  showZoomControls,
+  onCapture,
+  captureDisabled,
+  showRetakeButton,
+  onRetake,
   status,
   busy,
   error,
-  onCapture,
   onCancel,
   onChoosePhoto,
   onConfirm,
   confirmDisabled,
-  captureDisabled,
+  confirmTitle,
 }) {
   return (
     <CameraComposerView
@@ -551,64 +611,57 @@ function FoodImageCameraPanel({
       zIndex={1320}
       videoRef={videoRef}
       frozenFrame={frozenFrame}
+      previewStyle={previewStyle}
       status={status}
       busy={busy}
       error={error}
       unavailable={Boolean(error)}
       showStatus={false}
-      showFocusGuide={!hasCapturedPhoto}
-      onCancel={hasCapturedPhoto ? onCancel : onClose}
+      showFocusGuide
+      showZoomControls={showZoomControls}
+      zoomPresets={zoomPresets}
+      zoomControlsActive={zoomControlsActive}
+      zoomDisabled={busy || Boolean(frozenFrame)}
+      onZoomPreset={onZoomPreset}
+      showCaptureButton={!frozenFrame && !error}
+      onCapture={onCapture}
+      captureTitle="Capture meal photo"
+      captureDisabled={captureDisabled}
+      showRetakeButton={showRetakeButton}
+      onRetake={onRetake}
+      retakeTitle="Retake meal photo"
+      onCancel={onCancel}
       onConfirm={error ? onChoosePhoto : onConfirm}
-      confirmTitle={error ? 'Choose photo' : 'Use photo'}
-      cancelTitle={hasCapturedPhoto ? 'Retake' : 'Cancel'}
+      confirmTitle={error ? 'Choose photo' : confirmTitle}
+      cancelTitle="Back"
       confirmDisabled={!error && confirmDisabled}
-      disabled={!error && busy && !hasCapturedPhoto}
-      overlay={error ? null : (
-        <div className={styles.cameraControls}>
-          {hasCapturedPhoto ? (
-            <button
-              type="button"
-              className={styles.retakeButton}
-              onClick={onCancel}
-              aria-label="Retake meal photo"
-            >
-              <RetakeIcon size={20} strokeWidth={2.2} aria-hidden="true" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              className={styles.captureButton}
-              onClick={onCapture}
-              disabled={captureDisabled}
-              aria-label="Capture meal photo"
-            />
-          )}
-        </div>
-      )}
+      disabled={!error && busy && !frozenFrame}
     />
   );
 }
 
-async function captureFoodImageFromVideo(video) {
+async function captureFoodImageFromVideo(video, { zoomScale = 1 } = {}) {
   if (!video || !video.videoWidth || !video.videoHeight) {
     throw new Error('Camera is not ready yet.');
   }
 
   const sourceWidth = video.videoWidth;
   const sourceHeight = video.videoHeight;
-  const cropSize = Math.max(1, Math.min(sourceWidth, sourceHeight));
+  const normalizedZoomScale = normalizeFoodImageZoomValue(zoomScale);
+  const baseCropSize = Math.max(1, Math.min(sourceWidth, sourceHeight));
+  const cropSize = Math.max(1, Math.round(baseCropSize / normalizedZoomScale));
   const sourceX = Math.max(0, Math.round((sourceWidth - cropSize) / 2));
   const sourceY = Math.max(0, Math.round((sourceHeight - cropSize) / 2));
   const canvas = document.createElement('canvas');
-  canvas.width = cropSize;
-  canvas.height = cropSize;
+  canvas.width = baseCropSize;
+  canvas.height = baseCropSize;
   const context = canvas.getContext('2d', { alpha: false });
 
   if (!context) {
     throw new Error('Unable to capture this photo.');
   }
 
-  context.drawImage(video, sourceX, sourceY, cropSize, cropSize, 0, 0, cropSize, cropSize);
+  context.drawImage(video, sourceX, sourceY, cropSize, cropSize, 0, 0, baseCropSize, baseCropSize);
 
   const blob = await new Promise((resolve) => {
     canvas.toBlob(resolve, 'image/webp', 0.9);
@@ -619,6 +672,21 @@ async function captureFoodImageFromVideo(video) {
   }
 
   return new File([blob], 'meal-image-camera-photo.webp', { type: blob.type || 'image/webp' });
+}
+
+function buildFoodImageZoomPresets(currentZoom) {
+  const normalizedCurrentZoom = normalizeFoodImageZoomValue(currentZoom);
+  return FOOD_IMAGE_CAMERA_ZOOM_VALUES.map((value) => ({
+    label: `${value}x`,
+    value,
+    active: Math.abs(normalizedCurrentZoom - value) < 0.05,
+  }));
+}
+
+function normalizeFoodImageZoomValue(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 1;
+  return Math.min(3, Math.max(1, number));
 }
 
 function stopFoodImageCamera(stream) {

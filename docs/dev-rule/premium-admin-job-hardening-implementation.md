@@ -179,7 +179,7 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 ## 2026-06-20 — Meal image composer and optimized food photos
 
 - Removed helper/placeholder text from the shared meal composer description field so the Details section stays compact.
-- Replaced the icon-only composer copy with `Set Meal Image` and the description `Use a food icon, take a photo, or choose one from your device.`
+- Replaced the icon-only composer copy with the title-only `Set Meal Image` composer; the picker now avoids a subtitle so the shared menu/grid surface stays compact.
 - Split the image composer into the requested shared sections: `Menu` and `Icons`.
 - Added a reusable `ImageActionMenu` shared control with Clear, Camera, and Image actions so the same pattern can be reused later for profile photos or other image pickers.
 - Updated the preset food icon grid to four columns so each icon can render larger and remain easier to tap in mobile/PWA contexts.
@@ -194,7 +194,7 @@ The Go Premium screen now distinguishes role-based Admin access from paid Premiu
 
 - Replaced the profile avatar picker surface with the shared image-composer pattern:
   - Composer title: `Set Profile Image`
-  - Composer description: `Use an avatar, take a photo, or choose one from your device.`
+  - Composer description: none; the profile image options composer stays title-only and uses the shared Menu/Avatars sections for context.
   - Sections: `Menu` and `Avatars`
 - Reused the shared `ImageActionMenu` for Clear, Camera, and Image controls so meal images and profile images share the same control pattern.
 - Replaced the previous profile-specific square-cropping optimizer with the shared app image optimizer. Profile photos now preserve their original rectangular/square aspect ratio and are optimized for web before upload.
@@ -467,3 +467,17 @@ Date: 23-Jun-2026
 - Removed the stale `NativeScannerCaptureInputs` fallback component because active scanner/image flows now use the in-app camera experience.
 - No scanner behavior, image save behavior, quota behavior, Firebase rule, Storage rule, or index behavior changed.
 
+
+
+## Follow-up: Shared camera controls and modal sizing
+
+Date: 23-Jun-2026
+
+- Moved reusable camera zoom, capture, and retake controls into `CameraComposerView` so Meal Scan, Set Meal Image, and Profile Image use the same complete camera-mode interaction layer.
+- Kept media capture/session logic in each existing flow to avoid a risky scanner/provider refactor while centralizing the visible camera controls and modal layout ownership.
+- Set Meal Image camera mode now uses the same native-camera-style zoom/capture/retake pattern as Meal Scan, without the scanner status pill and without saving the image until the Meal Composer final Check.
+- Profile Image camera mode now uses the same shared camera surface and circular profile guide, with uploaded/camera photo saving still gated by the existing profile-photo confirmation flow.
+- Camera surface, guide, overlays, and camera controls now use fixed dark camera styling so the camera UI does not drift between light and dark app themes.
+- Set Meal Image and Profile Image option composers now use the shared fixed BottomComposer sizing baseline instead of content-height one-offs, aligning their modal behavior with Quick Add.
+- Removed the now-unused Meal Scanner local camera stylesheet after its controls moved into the shared camera composer module.
+- No backend quota, Firebase Function, Firestore rule, Storage rule, index, barcode lookup, scanner provider, Gemini prompt, or billing behavior changed in this follow-up.

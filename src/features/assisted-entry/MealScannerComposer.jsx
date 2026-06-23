@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { appIcons } from '../../components/ui/appIcons';
 import { captureFoodScanImageFileFromVideo } from '../../lib/images/optimizeFoodScanImage';
 import CameraComposerView from '../../components/ui/CameraComposerView';
 import ScannerResultSummary from './ScannerResultSummary';
@@ -9,7 +8,6 @@ import {
   getScannerCameraZoomCapabilities,
   startScannerCameraStream,
 } from './scannerCameraAccess';
-import styles from './MealScannerComposer.module.css';
 
 const STATUS = {
   starting: 'Starting camera…',
@@ -385,8 +383,6 @@ export default function MealScannerComposer({
     ? { transform: `scale(${visualZoom})`, transformOrigin: 'center center' }
     : null;
   const showCameraRecovery = Boolean(error && !hasCapturedPhoto && statusText === STATUS.unavailable);
-  const RetakeIcon = appIcons.projection.reset;
-
   return (
     <CameraComposerView
       open={open}
@@ -415,48 +411,21 @@ export default function MealScannerComposer({
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleTouchEnd}
-      overlay={(
-          <div className={styles.cameraControls}>
-            {!hasCapturedPhoto ? (
-              <div className={zoomControlsActive ? styles.zoomControls : styles.zoomControlsFaded} aria-label="Camera zoom controls">
-                {zoomPresets.map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    className={preset.active ? styles.zoomPresetActive : styles.zoomPreset}
-                    onClick={() => applyZoom(preset.value)}
-                    aria-pressed={preset.active}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-            {hasCapturedPhoto && !hasReadyResult ? (
-              <button
-                type="button"
-                className={styles.retakeButton}
-                onClick={handleCapturePhoto}
-                aria-label="Retake meal photo"
-              >
-                <RetakeIcon size={20} strokeWidth={2.2} aria-hidden="true" />
-              </button>
-            ) : null}
-            {!hasCapturedPhoto ? (
-              <button
-                type="button"
-                className={styles.captureButton}
-                onClick={handleCapturePhoto}
-                aria-label="Capture meal photo"
-              />
-            ) : null}
-          </div>
-        )}
-      fallback={showCameraRecovery ? (
-          <button type="button" className={styles.fallbackButton} onClick={handleCameraRefresh}>
-            Refresh camera
-          </button>
-        ) : null}
+      showZoomControls={!hasCapturedPhoto}
+      zoomPresets={zoomPresets}
+      zoomControlsActive={zoomControlsActive}
+      zoomDisabled={busy || confirmState === 'loading'}
+      onZoomPreset={applyZoom}
+      showCaptureButton={!hasCapturedPhoto}
+      onCapture={handleCapturePhoto}
+      captureTitle="Capture meal photo"
+      captureDisabled={busy || confirmState === 'loading'}
+      showRetakeButton={hasCapturedPhoto && !hasReadyResult}
+      onRetake={handleCapturePhoto}
+      retakeTitle="Retake meal photo"
+      retakeDisabled={busy || confirmState === 'loading'}
+      fallbackActionLabel={showCameraRecovery ? 'Refresh camera' : ''}
+      onFallbackAction={showCameraRecovery ? handleCameraRefresh : undefined}
     />
   );
 }

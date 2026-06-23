@@ -21,6 +21,7 @@ export default function InAppCameraPanel({
   showFocusGuide = false,
   focusGuideVariant = 'medium',
   showStatus = true,
+  className = '',
 }) {
   const shouldShowFallback = Boolean(unavailable && !frozenFrame);
 
@@ -29,6 +30,7 @@ export default function InAppCameraPanel({
       className={joinClassNames(
         styles.panel,
         styles[`panel${capitalize(size)}`],
+        className,
         shouldShowFallback ? styles.panelUnavailable : '',
       )}
     >

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import BottomComposer from './BottomComposer';
 import { FileEntryControl } from './SharedFormControls';
@@ -12,6 +12,7 @@ import { PROFILE_AVATAR_OPTIONS } from './profileAvatarOptions';
 import styles from './EditableAvatar.module.css';
 
 const DEFAULT_FOCUS = { x: 50, y: 50 };
+const PROFILE_CAMERA_ZOOM_VALUES = [1, 2, 3];
 
 export default function EditableAvatar({
   imageSrc = '',
@@ -29,21 +30,66 @@ export default function EditableAvatar({
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const previewUrlRef = useRef('');
+  const cameraPreviewUrlRef = useRef('');
+  const cameraZoomFadeTimerRef = useRef(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [mode, setMode] = useState('options');
   const [cameraError, setCameraError] = useState('');
   const [cameraReady, setCameraReady] = useState(false);
+  const [cameraPreviewFile, setCameraPreviewFile] = useState(null);
+  const [cameraPreviewUrl, setCameraPreviewUrl] = useState('');
+  const [cameraZoomValue, setCameraZoomValue] = useState(1);
+  const [cameraZoomControlsActive, setCameraZoomControlsActive] = useState(true);
   const [removeConfirmOpen, setRemoveConfirmOpen] = useState(false);
   const [pendingFile, setPendingFile] = useState(null);
   const [pendingPreviewUrl, setPendingPreviewUrl] = useState('');
   const [focus, setFocus] = useState(DEFAULT_FOCUS);
 
+  const cameraZoomPresets = useMemo(
+    () => buildProfileCameraZoomPresets(cameraZoomValue),
+    [cameraZoomValue],
+  );
+
+  const activateCameraZoomControls = useCallback(function activateCameraZoomControls() {
+    window.clearTimeout(cameraZoomFadeTimerRef.current);
+    setCameraZoomControlsActive(true);
+  }, []);
+
+  const scheduleCameraZoomControlsFade = useCallback(function scheduleCameraZoomControlsFade() {
+    window.clearTimeout(cameraZoomFadeTimerRef.current);
+    cameraZoomFadeTimerRef.current = window.setTimeout(() => {
+      setCameraZoomControlsActive(false);
+    }, 1000);
+  }, []);
+
+  const applyCameraZoom = useCallback(function applyCameraZoom(nextZoom) {
+    activateCameraZoomControls();
+    const normalizedZoom = normalizeProfileCameraZoomValue(nextZoom);
+    setCameraZoomValue(normalizedZoom);
+    scheduleCameraZoomControlsFade();
+  }, [activateCameraZoomControls, scheduleCameraZoomControlsFade]);
+
+  const clearCameraPreview = useCallback(function clearCameraPreview() {
+    if (cameraPreviewUrlRef.current) {
+      URL.revokeObjectURL(cameraPreviewUrlRef.current);
+      cameraPreviewUrlRef.current = '';
+    }
+    setCameraPreviewFile(null);
+    setCameraPreviewUrl('');
+  }, []);
+
   useEffect(() => {
-    if (mode !== 'camera') {
+    if (mode !== 'camera' || cameraPreviewUrl) {
       stopCameraStream(streamRef.current);
       streamRef.current = null;
       setCameraReady(false);
-      setCameraError('');
+      if (mode !== 'camera') {
+        setCameraError('');
+        clearCameraPreview();
+        setCameraZoomValue(1);
+        window.clearTimeout(cameraZoomFadeTimerRef.current);
+        setCameraZoomControlsActive(true);
+      }
       return undefined;
     }
 
@@ -73,6 +119,7 @@ export default function EditableAvatar({
           await videoRef.current.play?.();
         }
         setCameraReady(true);
+        scheduleCameraZoomControlsFade();
       } catch {
         if (!cancelled) {
           setCameraError('Camera access is unavailable. Choose a photo instead.');
@@ -87,13 +134,18 @@ export default function EditableAvatar({
       stopCameraStream(streamRef.current);
       streamRef.current = null;
     };
-  }, [mode]);
+  }, [cameraPreviewUrl, clearCameraPreview, mode, scheduleCameraZoomControlsFade]);
 
   useEffect(() => () => {
     if (previewUrlRef.current) {
       URL.revokeObjectURL(previewUrlRef.current);
       previewUrlRef.current = '';
     }
+    if (cameraPreviewUrlRef.current) {
+      URL.revokeObjectURL(cameraPreviewUrlRef.current);
+      cameraPreviewUrlRef.current = '';
+    }
+    window.clearTimeout(cameraZoomFadeTimerRef.current);
   }, []);
 
   function revokePreviewUrl() {
@@ -109,6 +161,10 @@ export default function EditableAvatar({
     setMode('options');
     setCameraError('');
     setCameraReady(false);
+    clearCameraPreview();
+    setCameraZoomValue(1);
+    window.clearTimeout(cameraZoomFadeTimerRef.current);
+    setCameraZoomControlsActive(true);
     setRemoveConfirmOpen(false);
   }
 
@@ -123,6 +179,10 @@ export default function EditableAvatar({
     setFocus(DEFAULT_FOCUS);
     setCameraError('');
     setCameraReady(false);
+    clearCameraPreview();
+    setCameraZoomValue(1);
+    window.clearTimeout(cameraZoomFadeTimerRef.current);
+    setCameraZoomControlsActive(true);
     setRemoveConfirmOpen(false);
   }
 
@@ -144,6 +204,9 @@ export default function EditableAvatar({
 
   async function takePhoto() {
     if (!(await runPhotoPreflight())) return;
+    clearCameraPreview();
+    setCameraZoomValue(1);
+    setCameraZoomControlsActive(true);
     setMode('camera');
   }
 
@@ -167,32 +230,41 @@ export default function EditableAvatar({
   }
 
   async function captureCameraPhoto() {
-    const video = videoRef.current;
-    if (!video || !video.videoWidth || !video.videoHeight) {
-      setCameraError('Camera is not ready yet.');
+    try {
+      const file = await captureProfilePhotoFromVideo(videoRef.current, { zoomScale: cameraZoomValue });
+      stopCameraStream(streamRef.current);
+      streamRef.current = null;
+      clearCameraPreview();
+      const previewUrl = URL.createObjectURL(file);
+      cameraPreviewUrlRef.current = previewUrl;
+      setCameraPreviewFile(file);
+      setCameraPreviewUrl(previewUrl);
+      setCameraReady(false);
+      setCameraError('');
+      window.clearTimeout(cameraZoomFadeTimerRef.current);
+      setCameraZoomControlsActive(true);
+    } catch (error) {
+      setCameraError(error?.message || 'Unable to capture this photo.');
+    }
+  }
+
+  function confirmCameraPhoto() {
+    if (!cameraPreviewFile) {
+      setCameraError('Capture a photo first.');
       return;
     }
 
-    const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    const context = canvas.getContext('2d', { alpha: false });
-    if (!context) {
-      setCameraError('Unable to capture this photo.');
-      return;
-    }
+    const file = cameraPreviewFile;
+    clearCameraPreview();
+    prepareFocusPreview(file);
+  }
 
-    context.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise((resolve) => {
-      canvas.toBlob(resolve, 'image/webp', 0.9);
-    });
-
-    if (!blob) {
-      setCameraError('Unable to capture this photo.');
-      return;
-    }
-
-    prepareFocusPreview(new File([blob], 'profile-camera-photo.webp', { type: 'image/webp' }));
+  function retakeCameraPhoto() {
+    clearCameraPreview();
+    setCameraReady(false);
+    setCameraError('');
+    setCameraZoomValue(1);
+    setCameraZoomControlsActive(true);
   }
 
   function handleAvatarSelect(option) {
@@ -244,9 +316,17 @@ export default function EditableAvatar({
           videoRef={videoRef}
           cameraReady={cameraReady}
           cameraError={cameraError}
+          frozenFrame={cameraPreviewUrl}
+          previewStyle={buildProfileCameraPreviewStyle({ frozenFrame: cameraPreviewUrl, zoomValue: cameraZoomValue })}
+          zoomPresets={cameraZoomPresets}
+          zoomControlsActive={cameraZoomControlsActive}
+          onZoomPreset={applyCameraZoom}
+          showZoomControls={!cameraPreviewFile && !cameraError}
           onCancel={() => setMode('options')}
           onChoosePhoto={choosePhoto}
           onCapture={captureCameraPhoto}
+          onConfirm={confirmCameraPhoto}
+          onRetake={retakeCameraPhoto}
         />
       ) : (
         <BottomComposer
@@ -261,7 +341,6 @@ export default function EditableAvatar({
           headerAlign="center"
           zIndex={1320}
           initialFocusTarget="container"
-          heightMode="content"
         >
           {mode === 'focus' ? (
             <FocusPanel
@@ -345,7 +424,7 @@ export default function EditableAvatar({
   );
 }
 
-function CameraPanel({ open, videoRef, cameraReady, cameraError, onCancel, onChoosePhoto, onCapture }) {
+function CameraPanel({ open, videoRef, cameraReady, cameraError, frozenFrame, previewStyle, zoomPresets, zoomControlsActive, onZoomPreset, showZoomControls, onCancel, onChoosePhoto, onCapture, onConfirm, onRetake }) {
   return (
     <CameraComposerView
       open={open}
@@ -354,27 +433,30 @@ function CameraPanel({ open, videoRef, cameraReady, cameraError, onCancel, onCho
       variant="profileImage"
       zIndex={1320}
       videoRef={videoRef}
+      frozenFrame={frozenFrame}
+      frozenFrameAlt="Captured profile photo preview"
+      previewStyle={previewStyle}
       error={cameraError}
       unavailable={Boolean(cameraError)}
-      previewStyle={{ transform: 'scaleX(-1)' }}
       showFocusGuide
       showStatus={false}
+      showZoomControls={showZoomControls}
+      zoomPresets={zoomPresets}
+      zoomControlsActive={zoomControlsActive}
+      zoomDisabled={!cameraReady || Boolean(frozenFrame)}
+      onZoomPreset={onZoomPreset}
+      showCaptureButton={!frozenFrame && !cameraError}
+      onCapture={onCapture}
+      captureTitle="Capture profile photo"
+      captureDisabled={!cameraReady}
+      showRetakeButton={Boolean(frozenFrame)}
+      onRetake={onRetake}
+      retakeTitle="Retake profile photo"
       onCancel={onCancel}
-      onConfirm={cameraError ? onChoosePhoto : onCapture}
+      onConfirm={cameraError ? onChoosePhoto : onConfirm}
       cancelTitle="Back"
-      confirmTitle={cameraError ? 'Choose photo' : 'Capture photo'}
-      confirmDisabled={!cameraError && !cameraReady}
-      overlay={cameraError ? null : (
-        <div className={styles.cameraControls}>
-          <button
-            type="button"
-            className={styles.captureButton}
-            onClick={onCapture}
-            disabled={!cameraReady}
-            aria-label="Capture profile photo"
-          />
-        </div>
-      )}
+      confirmTitle={cameraError ? 'Choose photo' : 'Use photo'}
+      confirmDisabled={!cameraError && !frozenFrame}
     />
   );
 }
@@ -416,6 +498,66 @@ function FocusPanel({ previewUrl, focus, onFocusChange, onCancel, onSave }) {
       />
     </div>
   );
+}
+
+function buildProfileCameraZoomPresets(currentZoom) {
+  const normalizedCurrentZoom = normalizeProfileCameraZoomValue(currentZoom);
+  return PROFILE_CAMERA_ZOOM_VALUES.map((value) => ({
+    label: `${value}x`,
+    value,
+    active: Math.abs(normalizedCurrentZoom - value) < 0.05,
+  }));
+}
+
+function normalizeProfileCameraZoomValue(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 1;
+  return Math.min(3, Math.max(1, number));
+}
+
+function buildProfileCameraPreviewStyle({ frozenFrame = '', zoomValue = 1 } = {}) {
+  if (frozenFrame) {
+    return { transform: 'scaleX(-1)' };
+  }
+
+  const normalizedZoom = normalizeProfileCameraZoomValue(zoomValue);
+  return {
+    transform: normalizedZoom > 1 ? `scaleX(-1) scale(${normalizedZoom})` : 'scaleX(-1)',
+    transformOrigin: 'center center',
+  };
+}
+
+async function captureProfilePhotoFromVideo(video, { zoomScale = 1 } = {}) {
+  if (!video || !video.videoWidth || !video.videoHeight) {
+    throw new Error('Camera is not ready yet.');
+  }
+
+  const sourceWidth = video.videoWidth;
+  const sourceHeight = video.videoHeight;
+  const normalizedZoomScale = normalizeProfileCameraZoomValue(zoomScale);
+  const baseCropSize = Math.max(1, Math.min(sourceWidth, sourceHeight));
+  const cropSize = Math.max(1, Math.round(baseCropSize / normalizedZoomScale));
+  const sourceX = Math.max(0, Math.round((sourceWidth - cropSize) / 2));
+  const sourceY = Math.max(0, Math.round((sourceHeight - cropSize) / 2));
+  const canvas = document.createElement('canvas');
+  canvas.width = baseCropSize;
+  canvas.height = baseCropSize;
+  const context = canvas.getContext('2d', { alpha: false });
+
+  if (!context) {
+    throw new Error('Unable to capture this photo.');
+  }
+
+  context.drawImage(video, sourceX, sourceY, cropSize, cropSize, 0, 0, baseCropSize, baseCropSize);
+  const blob = await new Promise((resolve) => {
+    canvas.toBlob(resolve, 'image/webp', 0.9);
+  });
+
+  if (!blob) {
+    throw new Error('Unable to capture this photo.');
+  }
+
+  return new File([blob], 'profile-camera-photo.webp', { type: 'image/webp' });
 }
 
 function stopCameraStream(stream) {

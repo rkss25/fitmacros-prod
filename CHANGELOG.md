@@ -1,11 +1,12 @@
-## MEAL-IMAGE-PROFILE-CAMERA-CAPTURE-BUTTON-01 — Add in-body capture button to mealImage and profileImage camera variants
+## SHARED-CAMERA-CONTROLS-SIZING-01 — Centralize camera controls and align modal sizing
 
-- Added a native-camera-style capture button overlay to the Set Meal Image (`mealImage`) camera variant inside `FoodIconPickerField`, matching the MealScan capture button UX pattern: shutter button in the camera body, retake button after capture, footer "Use photo" confirm only active after capture.
-- Added a native-camera-style capture button overlay to the Profile Image (`profileImage`) camera variant inside `EditableAvatar`, matching the same shutter button pattern. Footer confirm still triggers capture-to-focus transition; overlay button gives a more discoverable in-body capture control.
-- Removed the "Menu" and "Icons" section headings from the Set Meal Image picker panel. The panel now uses `aria-label` on each section for accessibility without visible heading noise. The title "Set Meal Image" in the modal header is the only heading.
-- Removed dead CSS from `EditableAvatar.module.css`: `.cameraPreviewWrap`, `.cameraPreview`, `.cameraError` — stale from the pre-`CameraComposerView` embedded camera panel, not referenced by any current JSX.
-- Updated `FoodIconPickerField.test.jsx` to reflect removed section headings and confirm action menu buttons remain accessible and testable.
-- Camera dark surface, theme isolation, rolling quotas, scanner flows, barcode behavior, Firestore rules, Storage rules, and indexes are unchanged.
+- Moved reusable camera zoom, capture, retake, and fallback action controls into `CameraComposerView` so Meal Scan, Set Meal Image, and Profile Image share one complete camera-mode interaction layer.
+- Updated Set Meal Image camera mode to use Meal Scan-style zoom presets, a native-camera-style capture button, captured-photo retake, and fixed dark camera controls while keeping final meal image persistence on the Meal Composer final Check.
+- Updated Profile Image camera mode to use the same shared camera capture/retry pattern with the circular guide while preserving the existing profile-photo final confirmation and quota behavior.
+- Aligned Set Meal Image and Profile Image option composers with the shared fixed `BottomComposer` sizing baseline instead of content-height modal sizing.
+- Removed the now-unused local Meal Scanner camera stylesheet after its controls moved into the shared camera composer module.
+- Updated camera/menu regression coverage and hardening notes for the title-only Set Meal Image composer and shared camera-control architecture.
+- Preserved barcode scanning, Meal Scan Gemini flow, scanner/signup bonuses, rolling quota behavior, template weekly quotas, Firestore rules, Storage rules, indexes, Firebase Functions, billing, ads, analytics, and PWA runtime behavior.
 
 ## ASSISTED-CAMERA-DEAD-SHIM-CLEANUP-01 — Remove obsolete scanner camera shims
 
