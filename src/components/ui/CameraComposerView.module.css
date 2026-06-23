@@ -9,15 +9,6 @@
   touch-action: none;
 }
 
-.actions {
-  display: grid;
-  min-width: 0;
-}
-
-.actions > * {
-  width: 100%;
-}
-
 .fallback {
   display: flex;
   justify-content: center;

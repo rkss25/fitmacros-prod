@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import BottomComposer from '../../components/ui/BottomComposer';
-import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import { appIcons } from '../../components/ui/appIcons';
 import { captureFoodScanImageFileFromVideo } from '../../lib/images/optimizeFoodScanImage';
 import CameraComposerView from '../../components/ui/CameraComposerView';
@@ -390,49 +388,34 @@ export default function MealScannerComposer({
   const RetakeIcon = appIcons.projection.reset;
 
   return (
-    <BottomComposer
+    <CameraComposerView
       open={open}
       onClose={handleClose}
       title="Meal Scanner"
-      width="460px"
-      surface="card"
-      showCloseButton={false}
-      dismissOnBackdrop={false}
-      headerAlign="center"
-      heightMode="content"
-      initialFocusTarget="container"
-      footer={
-        <ComposerActionBar
-          onCancel={handleClose}
-          onConfirm={handleUsePhoto}
-          cancelTitle="Close meal scanner"
-          confirmTitle="Use photo"
-          loadingTitle="Estimating…"
-          successTitle="Ready"
-          confirmState="idle"
-          confirmDisabled={false}
-        />
-      }
-    >
-      <CameraComposerView
-        variant="mealScan"
-        className={styles.panel}
-        cameraClassName={styles.cameraShell}
-        videoRef={videoRef}
-        frozenFrame={capturedPreviewUrl}
-        frozenFrameAlt="Captured meal photo preview"
-        status={statusText}
-        statusContent={hasReadyResult ? <ScannerResultSummary result={pendingResult} /> : null}
-        error={error}
-        busy={busy || confirmState === 'loading'}
-        unavailable={showCameraRecovery}
-        previewStyle={previewStyle}
-        showFocusGuide={!hasReadyResult}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        onTouchCancel={handleTouchEnd}
-        overlay={(
+      variant="mealScan"
+      onCancel={handleClose}
+      onConfirm={handleUsePhoto}
+      cancelTitle="Close meal scanner"
+      confirmTitle="Use photo"
+      loadingTitle="Estimating…"
+      successTitle="Ready"
+      confirmState="idle"
+      confirmDisabled={false}
+      videoRef={videoRef}
+      frozenFrame={capturedPreviewUrl}
+      frozenFrameAlt="Captured meal photo preview"
+      status={statusText}
+      statusContent={hasReadyResult ? <ScannerResultSummary result={pendingResult} /> : null}
+      error={error}
+      busy={busy || confirmState === 'loading'}
+      unavailable={showCameraRecovery}
+      previewStyle={previewStyle}
+      showFocusGuide={!hasReadyResult}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
+      overlay={(
           <div className={styles.cameraControls}>
             {!hasCapturedPhoto ? (
               <div className={zoomControlsActive ? styles.zoomControls : styles.zoomControlsFaded} aria-label="Camera zoom controls">
@@ -469,13 +452,12 @@ export default function MealScannerComposer({
             ) : null}
           </div>
         )}
-        fallback={showCameraRecovery ? (
+      fallback={showCameraRecovery ? (
           <button type="button" className={styles.fallbackButton} onClick={handleCameraRefresh}>
             Refresh camera
           </button>
         ) : null}
-      />
-    </BottomComposer>
+    />
   );
 }
 

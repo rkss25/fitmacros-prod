@@ -1,12 +1,3 @@
-.panel {
-  display: grid;
-  gap: 12px;
-}
-
-.cameraShell {
-  touch-action: none;
-}
-
 .cameraControls {
   position: absolute;
   left: 12px;
@@ -52,7 +43,7 @@
 }
 
 .zoomPresetActive {
-  color: var(--primary-button-foreground);
+  color: #ffffff;
   background: var(--accent);
 }
 
@@ -63,9 +54,9 @@
   border-radius: 999px;
   border: 1px solid var(--accent);
   color: #fff;
-  background: color-mix(in srgb, var(--button-background) 82%, transparent);
+  background: color-mix(in srgb, #101010 82%, transparent);
   box-shadow:
-    0 0 0 6px color-mix(in srgb, var(--button-background) 42%, transparent),
+    0 0 0 6px color-mix(in srgb, #101010 42%, transparent),
     0 12px 30px rgba(0, 0, 0, 0.3);
   cursor: pointer;
   backdrop-filter: blur(10px);
@@ -84,11 +75,6 @@
 .zoomPresetActive:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-}
-
-.fallbackRow {
-  display: flex;
-  justify-content: center;
 }
 
 .fallbackButton {

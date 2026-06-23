@@ -1,3 +1,14 @@
+## SHARED-CAMERA-EXPERIENCE-VARIANTS-02 — Make one complete camera mode own all camera variants
+
+- Promoted `CameraComposerView` from a video-panel wrapper into the single complete shared camera experience used by all camera variants.
+- The shared camera experience now owns the `BottomComposer`, full camera body, fixed dark camera surface, footer X/check action bar, focus guide, optional status pill, and variant overlay slot.
+- Meal Scan now uses the shared camera experience with the status/result pill, zoom controls, capture button, and meal guide.
+- Barcode Scan now uses the shared camera experience with the status/result pill, barcode search input overlay, and barcode guide.
+- Set Meal Image camera mode now opens the same complete camera experience instead of being nested inside the Set Image picker body. It has no status pill and uses the meal/image guide with the shared footer X/check controls.
+- Profile Image camera mode now opens the same complete camera experience with the circular guide and no status pill.
+- Camera overlay controls were hardened to stay visually dark and camera-like across app themes while the surrounding composer shell can remain theme-aware.
+- Preserved draft-only Meal Image persistence, profile photo confirmation flow, rolling quota logic, scanner quotas, barcode lookup, Meal Scan AI prompt behavior, Firestore rules, Storage rules, and indexes.
+
 ## SHARED-CAMERA-COMPOSER-VARIANTS-01 — Unify scanner, meal image, barcode, and profile camera views
 
 - Added a shared `CameraComposerView` wrapper so Meal Scan, Barcode Scan, Meal Image, and Profile Image use the same full camera surface/layout instead of separate embedded camera implementations.

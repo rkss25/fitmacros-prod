@@ -1,3 +1,5 @@
+import BottomComposer from './BottomComposer';
+import ComposerActionBar from './ComposerActionBar';
 import InAppCameraPanel from './InAppCameraPanel';
 import styles from './CameraComposerView.module.css';
 
@@ -15,6 +17,13 @@ const VIDEO_LABEL_BY_VARIANT = Object.freeze({
   profileImage: 'Profile photo camera preview',
 });
 
+const STATUS_BY_VARIANT = Object.freeze({
+  mealScan: true,
+  barcode: true,
+  mealImage: false,
+  profileImage: false,
+});
+
 function joinClassNames(...values) {
   return values.filter(Boolean).join(' ');
 }
@@ -25,7 +34,15 @@ function capitalize(value) {
 }
 
 export default function CameraComposerView({
+  open = false,
+  onClose,
+  title = '',
   variant = 'mealScan',
+  width = '460px',
+  zIndex = 1200,
+  dismissOnBackdrop = false,
+  headerAlign = 'center',
+  initialFocusTarget = 'container',
   videoRef,
   frozenFrame = '',
   frozenFrameAlt = 'Camera preview',
@@ -38,54 +55,91 @@ export default function CameraComposerView({
   previewStyle = null,
   showFocusGuide = true,
   focusGuideVariant = '',
-  showStatus = true,
+  showStatus,
   overlay = null,
-  actions = null,
   fallback = null,
-  className = '',
-  cameraClassName = '',
   onTouchStart,
   onTouchMove,
   onTouchEnd,
   onTouchCancel,
+  onCancel,
+  onConfirm,
+  cancelTitle = 'Cancel',
+  confirmTitle = 'Save',
+  loadingTitle = 'Saving…',
+  successTitle = 'Saved',
+  disabled = false,
+  confirmDisabled = false,
+  cancelDisabled = false,
+  confirmState = 'idle',
 }) {
   const normalizedVariant = normalizeVariant(variant);
   const resolvedGuide = focusGuideVariant || FOCUS_GUIDE_BY_VARIANT[normalizedVariant] || 'medium';
   const resolvedVideoLabel = videoLabel || VIDEO_LABEL_BY_VARIANT[normalizedVariant] || 'Camera preview';
+  const shouldShowStatus = typeof showStatus === 'boolean'
+    ? showStatus
+    : STATUS_BY_VARIANT[normalizedVariant];
 
   return (
-    <div className={joinClassNames(styles.view, styles[`view${capitalize(normalizedVariant)}`], className)}>
-      <div
-        className={joinClassNames(styles.cameraShell, cameraClassName)}
-        onTouchStart={onTouchStart}
-        onTouchMove={onTouchMove}
-        onTouchEnd={onTouchEnd}
-        onTouchCancel={onTouchCancel}
-      >
-        <InAppCameraPanel
-          videoRef={videoRef}
-          frozenFrame={frozenFrame}
-          frozenFrameAlt={frozenFrameAlt}
-          status={status}
-          statusContent={statusContent}
-          busy={busy}
-          error={error}
-          unavailable={unavailable}
-          size="large"
-          videoLabel={resolvedVideoLabel}
-          previewStyle={previewStyle}
-          showFocusGuide={showFocusGuide}
-          focusGuideVariant={resolvedGuide}
-          showStatus={showStatus}
-          interactiveContent={Boolean(overlay)}
+    <BottomComposer
+      open={open}
+      onClose={onClose || onCancel}
+      title={title}
+      width={width}
+      surface="card"
+      showCloseButton={false}
+      dismissOnBackdrop={dismissOnBackdrop}
+      headerAlign={headerAlign}
+      heightMode="content"
+      initialFocusTarget={initialFocusTarget}
+      zIndex={zIndex}
+      footer={(
+        <ComposerActionBar
+          onCancel={onCancel || onClose}
+          onConfirm={onConfirm}
+          cancelTitle={cancelTitle}
+          confirmTitle={confirmTitle}
+          loadingTitle={loadingTitle}
+          successTitle={successTitle}
+          disabled={disabled}
+          confirmDisabled={confirmDisabled}
+          cancelDisabled={cancelDisabled}
+          confirmState={confirmState}
+        />
+      )}
+    >
+      <div className={joinClassNames(styles.view, styles[`view${capitalize(normalizedVariant)}`])}>
+        <div
+          className={styles.cameraShell}
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
+          onTouchCancel={onTouchCancel}
         >
-          {overlay}
-        </InAppCameraPanel>
-      </div>
+          <InAppCameraPanel
+            videoRef={videoRef}
+            frozenFrame={frozenFrame}
+            frozenFrameAlt={frozenFrameAlt}
+            status={status}
+            statusContent={statusContent}
+            busy={busy}
+            error={error}
+            unavailable={unavailable}
+            size="large"
+            videoLabel={resolvedVideoLabel}
+            previewStyle={previewStyle}
+            showFocusGuide={showFocusGuide}
+            focusGuideVariant={resolvedGuide}
+            showStatus={shouldShowStatus}
+            interactiveContent={Boolean(overlay)}
+          >
+            {overlay}
+          </InAppCameraPanel>
+        </div>
 
-      {fallback ? <div className={styles.fallback}>{fallback}</div> : null}
-      {actions ? <div className={styles.actions}>{actions}</div> : null}
-    </div>
+        {fallback ? <div className={styles.fallback}>{fallback}</div> : null}
+      </div>
+    </BottomComposer>
   );
 }
 

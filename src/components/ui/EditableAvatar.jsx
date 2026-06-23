@@ -238,88 +238,91 @@ export default function EditableAvatar({
         />
       </button>
 
-      <BottomComposer
-        open={composerOpen}
-        onClose={closeComposer}
-        title="Set Profile Image"
-        width="460px"
-        variant="config"
-        surface="card"
-        showCloseButton={false}
-        dismissOnBackdrop
-        headerAlign="center"
-        zIndex={1320}
-        initialFocusTarget="container"
-        heightMode="content"
-      >
-        {mode === 'camera' ? (
-          <CameraPanel
-            videoRef={videoRef}
-            cameraReady={cameraReady}
-            cameraError={cameraError}
-            onCancel={() => setMode('options')}
-            onChoosePhoto={choosePhoto}
-            onCapture={captureCameraPhoto}
-          />
-        ) : mode === 'focus' ? (
-          <FocusPanel
-            previewUrl={pendingPreviewUrl}
-            focus={focus}
-            onFocusChange={setFocus}
-            onCancel={() => {
-              revokePreviewUrl();
-              setPendingFile(null);
-              setPendingPreviewUrl('');
-              setFocus(DEFAULT_FOCUS);
-              setMode('options');
-            }}
-            onSave={saveFocusedPhoto}
-          />
-        ) : (
-          <div className={styles.picturePanel}>
-            <section className={styles.section} aria-labelledby="profile-image-menu-heading">
-              <h3 id="profile-image-menu-heading" className={styles.sectionTitle}>Menu</h3>
-              <ImageActionMenu
-                onClear={handleRemoveSelect}
-                onCamera={takePhoto}
-                onImage={choosePhoto}
-                disabled={disabled}
-                labels={{ clear: 'Clear', camera: 'Camera', image: 'Image' }}
-              />
-              <ConfirmActionSheet
-                open={removeConfirmOpen}
-                title="Remove profile photo?"
-                onCancel={() => setRemoveConfirmOpen(false)}
-                onConfirm={confirmRemovePhoto}
-                confirmTitle="Remove photo"
-              >
-                <p>This photo will be removed from your profile.</p>
-              </ConfirmActionSheet>
-            </section>
+      {mode === 'camera' ? (
+        <CameraPanel
+          open={composerOpen}
+          videoRef={videoRef}
+          cameraReady={cameraReady}
+          cameraError={cameraError}
+          onCancel={() => setMode('options')}
+          onChoosePhoto={choosePhoto}
+          onCapture={captureCameraPhoto}
+        />
+      ) : (
+        <BottomComposer
+          open={composerOpen}
+          onClose={closeComposer}
+          title="Set Profile Image"
+          width="460px"
+          variant="config"
+          surface="card"
+          showCloseButton={false}
+          dismissOnBackdrop
+          headerAlign="center"
+          zIndex={1320}
+          initialFocusTarget="container"
+          heightMode="content"
+        >
+          {mode === 'focus' ? (
+            <FocusPanel
+              previewUrl={pendingPreviewUrl}
+              focus={focus}
+              onFocusChange={setFocus}
+              onCancel={() => {
+                revokePreviewUrl();
+                setPendingFile(null);
+                setPendingPreviewUrl('');
+                setFocus(DEFAULT_FOCUS);
+                setMode('options');
+              }}
+              onSave={saveFocusedPhoto}
+            />
+          ) : (
+            <div className={styles.picturePanel}>
+              <section className={styles.section} aria-labelledby="profile-image-menu-heading">
+                <h3 id="profile-image-menu-heading" className={styles.sectionTitle}>Menu</h3>
+                <ImageActionMenu
+                  onClear={handleRemoveSelect}
+                  onCamera={takePhoto}
+                  onImage={choosePhoto}
+                  disabled={disabled}
+                  labels={{ clear: 'Clear', camera: 'Camera', image: 'Image' }}
+                />
+                <ConfirmActionSheet
+                  open={removeConfirmOpen}
+                  title="Remove profile photo?"
+                  onCancel={() => setRemoveConfirmOpen(false)}
+                  onConfirm={confirmRemovePhoto}
+                  confirmTitle="Remove photo"
+                >
+                  <p>This photo will be removed from your profile.</p>
+                </ConfirmActionSheet>
+              </section>
 
-            <section className={styles.section} aria-labelledby="profile-image-avatars-heading">
-              <h3 id="profile-image-avatars-heading" className={styles.sectionTitle}>Avatars</h3>
-              <div className={styles.avatarGrid} role="list" aria-labelledby="profile-image-avatars-heading">
-                {PROFILE_AVATAR_OPTIONS.map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    className={styles.pictureOption}
-                    onClick={() => handleAvatarSelect(option)}
-                    disabled={disabled}
-                    aria-label={`Use ${option.label}`}
-                    title={option.label}
-                    role="listitem"
-                    data-selected={imageSrc === option.src ? 'true' : 'false'}
-                  >
-                    <img src={option.displaySrc} alt="" className={styles.avatarOptionImage} loading="lazy" />
-                  </button>
-                ))}
-              </div>
-            </section>
-          </div>
-        )}
-      </BottomComposer>
+              <section className={styles.section} aria-labelledby="profile-image-avatars-heading">
+                <h3 id="profile-image-avatars-heading" className={styles.sectionTitle}>Avatars</h3>
+                <div className={styles.avatarGrid} role="list" aria-labelledby="profile-image-avatars-heading">
+                  {PROFILE_AVATAR_OPTIONS.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      className={styles.pictureOption}
+                      onClick={() => handleAvatarSelect(option)}
+                      disabled={disabled}
+                      aria-label={`Use ${option.label}`}
+                      title={option.label}
+                      role="listitem"
+                      data-selected={imageSrc === option.src ? 'true' : 'false'}
+                    >
+                      <img src={option.displaySrc} alt="" className={styles.avatarOptionImage} loading="lazy" />
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </div>
+          )}
+        </BottomComposer>
+      )}
 
       <FileEntryControl
         ref={libraryInputRef}
@@ -342,32 +345,25 @@ export default function EditableAvatar({
   );
 }
 
-function CameraPanel({ videoRef, cameraReady, cameraError, onCancel, onChoosePhoto, onCapture }) {
+function CameraPanel({ open, videoRef, cameraReady, cameraError, onCancel, onChoosePhoto, onCapture }) {
   return (
     <CameraComposerView
+      open={open}
+      onClose={onCancel}
+      title="Set Profile Image"
       variant="profileImage"
+      zIndex={1320}
       videoRef={videoRef}
       error={cameraError}
       unavailable={Boolean(cameraError)}
       previewStyle={{ transform: 'scaleX(-1)' }}
       showFocusGuide
       showStatus={false}
-      actions={cameraError ? (
-        <ComposerActionBar
-          onCancel={onCancel}
-          onConfirm={onChoosePhoto}
-          cancelTitle="Back"
-          confirmTitle="Choose photo"
-        />
-      ) : (
-        <ComposerActionBar
-          onCancel={onCancel}
-          onConfirm={onCapture}
-          cancelTitle="Back"
-          confirmTitle="Capture photo"
-          confirmDisabled={!cameraReady}
-        />
-      )}
+      onCancel={onCancel}
+      onConfirm={cameraError ? onChoosePhoto : onCapture}
+      cancelTitle="Back"
+      confirmTitle={cameraError ? 'Choose photo' : 'Capture photo'}
+      confirmDisabled={!cameraError && !cameraReady}
     />
   );
 }

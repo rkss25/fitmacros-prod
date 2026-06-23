@@ -448,4 +448,15 @@ Date: 23-Jun-2026
 - Profile Image uses the same full camera surface with the circular profile guide.
 - This corrected the earlier implementation that reused the camera primitive but still left Meal Image and Profile Image with smaller embedded camera sections.
 - No quota, billing, Firestore rule, Storage rule, index, scanner provider, or barcode lookup behavior changed in this follow-up.
+## Follow-up: Complete shared camera experience variants
+
+Date: 23-Jun-2026
+
+- `CameraComposerView` now represents the complete camera-mode experience instead of only wrapping the inner camera panel.
+- The shared experience owns the BottomComposer shell, full camera body, fixed dark camera surface, footer X/check action bar, focus guide, status-pillar slot, and variant overlay slot.
+- Barcode, Meal Scan, Meal Image, and Profile Image use the same component with variant props instead of separate camera-mode layouts.
+- Meal Image no longer renders camera mode as an embedded section inside the image picker.
+- Profile Image no longer uses a separate smaller camera panel.
+- Camera overlay controls use fixed dark camera styling so the camera view does not drift between light and dark app themes.
+- No backend quota, Firebase Function, Firestore rule, Storage rule, index, barcode lookup, or scanner provider behavior changed in this follow-up.
 

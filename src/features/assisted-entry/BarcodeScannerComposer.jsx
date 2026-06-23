@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserMultiFormatReader } from '@zxing/browser';
 
-import BottomComposer from '../../components/ui/BottomComposer';
-import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import SearchField from '../../components/ui/SearchField';
 import { lookupBarcodeValue, normalizeScannerBarcode } from './scannerCaptureProcessors';
 import {
@@ -326,42 +324,28 @@ export default function BarcodeScannerComposer({
   }
 
   return (
-    <BottomComposer
+    <CameraComposerView
       open={open}
       onClose={handleClose}
       title="Barcode Scanner"
-      width="460px"
-      surface="card"
-      showCloseButton={false}
-      dismissOnBackdrop={false}
-      headerAlign="center"
-      heightMode="content"
-      initialFocusTarget="container"
-      footer={
-        <ComposerActionBar
-          onCancel={handleClose}
-          onConfirm={handleConfirm}
-          confirmTitle="Confirm barcode"
-          loadingTitle="Looking up…"
-          successTitle="Ready"
-          confirmState="idle"
-          confirmDisabled={confirmDisabled}
-        />
-      }
-    >
-      <CameraComposerView
-        variant="barcode"
-        className={styles.panel}
-        videoRef={videoRef}
-        frozenFrame={frozenFrame}
-        frozenFrameAlt="Detected barcode preview"
-        status={statusText}
-        statusContent={hasReadyResult ? <ScannerResultSummary result={pendingResult} /> : null}
-        error={error}
-        busy={scannerBusy || confirmState === 'loading'}
-        unavailable={statusText === STATUS.unavailable}
-        showFocusGuide={!hasReadyResult}
-        overlay={(
+      variant="barcode"
+      onCancel={handleClose}
+      onConfirm={handleConfirm}
+      confirmTitle="Confirm barcode"
+      loadingTitle="Looking up…"
+      successTitle="Ready"
+      confirmState="idle"
+      confirmDisabled={confirmDisabled}
+      videoRef={videoRef}
+      frozenFrame={frozenFrame}
+      frozenFrameAlt="Detected barcode preview"
+      status={statusText}
+      statusContent={hasReadyResult ? <ScannerResultSummary result={pendingResult} /> : null}
+      error={error}
+      busy={scannerBusy || confirmState === 'loading'}
+      unavailable={statusText === STATUS.unavailable}
+      showFocusGuide={!hasReadyResult}
+      overlay={(
           <div className={styles.barcodeFieldOverlay}>
             <SearchField
               id="barcode-scanner-barcode-input"
@@ -377,8 +361,7 @@ export default function BarcodeScannerComposer({
             />
           </div>
         )}
-      />
-    </BottomComposer>
+    />
   );
 }
 function captureVideoFrame(videoElement) {

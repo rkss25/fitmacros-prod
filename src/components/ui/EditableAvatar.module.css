@@ -163,11 +163,6 @@
   text-align: center;
 }
 
-.focusActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
 
 .focusPreviewShell {
   width: min(260px, 100%);

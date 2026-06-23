@@ -1,8 +1,3 @@
-.panel {
-  display: grid;
-  gap: 10px;
-}
-
 .barcodeFieldOverlay {
   position: absolute;
   left: 14px;

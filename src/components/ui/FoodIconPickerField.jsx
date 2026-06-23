@@ -9,7 +9,6 @@ import BottomComposer from './BottomComposer';
 import CameraComposerView from './CameraComposerView';
 import FoodIconBadge from './FoodIconBadge';
 import ConfirmActionSheet from './ConfirmActionSheet';
-import ComposerActionBar from './ComposerActionBar';
 import ImageActionMenu from './ImageActionMenu';
 import SearchField from './SearchField';
 import { FileEntryControl } from './SharedFormControls';
@@ -417,46 +416,47 @@ export default function FoodIconPickerField({
           </span>
         )}
       </button>
-      <BottomComposer
-        open={pickerOpen}
-        onClose={closePicker}
-        title="Set Meal Image"
-        width="460px"
-        variant="config"
-        surface="card"
-        showCloseButton={false}
-        dismissOnBackdrop={false}
-        headerAlign="center"
-        zIndex={1320}
-        initialFocusTarget="container"
-        heightMode="content"
-      >
-        <div className={styles.pickerPanel}>
-          <FileEntryControl
-            ref={imageInputRef}
-            className={styles.hiddenFileInput}
-            accept="image/*"
-            ariaLabel="Choose food photo"
-            onChange={handleImageFileChange}
-            disabled={disabled || imageProcessing}
-          />
 
-          {pickerMode === 'camera' ? (
-            <FoodImageCameraPanel
-              videoRef={videoRef}
-              status={cameraStatus}
-              busy={cameraBusy || imageProcessing}
-              error={cameraError}
-              frozenFrame={cameraPreviewUrl}
-              onCancel={cancelCameraImage}
-              onChoosePhoto={openImagePicker}
-              onConfirm={confirmCameraImage}
-              confirmDisabled={disabled || imageProcessing || (cameraBusy && !cameraPreviewFile)}
-              confirmTitle={cameraPreviewFile ? 'Use photo' : 'Capture photo'}
-            />
-          ) : null}
+      <FileEntryControl
+        ref={imageInputRef}
+        className={styles.hiddenFileInput}
+        accept="image/*"
+        ariaLabel="Choose food photo"
+        onChange={handleImageFileChange}
+        disabled={disabled || imageProcessing}
+      />
 
-          {pickerMode !== 'camera' ? (
+      {pickerMode === 'camera' ? (
+        <FoodImageCameraPanel
+          open={pickerOpen}
+          onClose={closePicker}
+          videoRef={videoRef}
+          status={cameraStatus}
+          busy={cameraBusy || imageProcessing}
+          error={cameraError}
+          frozenFrame={cameraPreviewUrl}
+          onCancel={cancelCameraImage}
+          onChoosePhoto={openImagePicker}
+          onConfirm={confirmCameraImage}
+          confirmDisabled={disabled || imageProcessing || (cameraBusy && !cameraPreviewFile)}
+          confirmTitle={cameraPreviewFile ? 'Use photo' : 'Capture photo'}
+        />
+      ) : (
+        <BottomComposer
+          open={pickerOpen}
+          onClose={closePicker}
+          title="Set Meal Image"
+          width="460px"
+          variant="config"
+          surface="card"
+          showCloseButton={false}
+          dismissOnBackdrop={false}
+          headerAlign="center"
+          zIndex={1320}
+          initialFocusTarget="container"
+          heightMode="content"
+        >
+          <div className={styles.pickerPanel}>
             <section className={styles.section} aria-labelledby="meal-image-menu-heading">
               <h3 id="meal-image-menu-heading" className={styles.sectionTitle}>Menu</h3>
               <ImageActionMenu
@@ -478,55 +478,55 @@ export default function FoodIconPickerField({
                 <p>This photo will be removed from this meal.</p>
               </ConfirmActionSheet>
             </section>
-          ) : null}
 
-          {pickerMode !== 'camera' ? (
             <section className={styles.section} aria-labelledby="meal-image-icons-heading">
-            <h3 id="meal-image-icons-heading" className={styles.sectionTitle}>Icons</h3>
-            <SearchField
-              ref={searchInputRef}
-              value={searchValue}
-              onChange={setSearchValue}
-              onClear={handleSearchClear}
-              placeholder="Search icons"
-              ariaLabel="Search food icons"
-              disabled={disabled}
-            />
+              <h3 id="meal-image-icons-heading" className={styles.sectionTitle}>Icons</h3>
+              <SearchField
+                ref={searchInputRef}
+                value={searchValue}
+                onChange={setSearchValue}
+                onClear={handleSearchClear}
+                placeholder="Search icons"
+                ariaLabel="Search food icons"
+                disabled={disabled}
+              />
 
-            <div className={styles.grid} role="radiogroup" aria-labelledby="meal-image-icons-heading">
-              {renderedIcons.map((icon) => {
-                const active = selectedValue === icon.id && !selectedImage;
-                return (
-                  <button
-                    key={icon.id}
-                    type="button"
-                    className={joinClassNames(styles.optionButton, active ? styles.optionButtonActive : '')}
-                    onClick={() => handleSelect(icon.id)}
-                    disabled={disabled || imageProcessing}
-                    aria-checked={active}
-                    role="radio"
-                    title={icon.label}
-                    aria-label={icon.label}
-                  >
-                    <FoodIconBadge foodIconId={icon.id} label={icon.label} size="md" presentation="bare" />
-                    <span className={styles.optionLabel}>{icon.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+              <div className={styles.grid} role="radiogroup" aria-labelledby="meal-image-icons-heading">
+                {renderedIcons.map((icon) => {
+                  const active = selectedValue === icon.id && !selectedImage;
+                  return (
+                    <button
+                      key={icon.id}
+                      type="button"
+                      className={joinClassNames(styles.optionButton, active ? styles.optionButtonActive : '')}
+                      onClick={() => handleSelect(icon.id)}
+                      disabled={disabled || imageProcessing}
+                      aria-checked={active}
+                      role="radio"
+                      title={icon.label}
+                      aria-label={icon.label}
+                    >
+                      <FoodIconBadge foodIconId={icon.id} label={icon.label} size="md" presentation="bare" />
+                      <span className={styles.optionLabel}>{icon.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-            {!filteredIcons.length ? (
-              <p className={styles.emptyText}>No icons match “{searchValue.trim()}”. Try another search.</p>
-            ) : null}
-          </section>
-          ) : null}
-        </div>
-      </BottomComposer>
+              {!filteredIcons.length ? (
+                <p className={styles.emptyText}>No icons match “{searchValue.trim()}”. Try another search.</p>
+              ) : null}
+            </section>
+          </div>
+        </BottomComposer>
+      )}
     </section>
   );
 }
 
 function FoodImageCameraPanel({
+  open,
+  onClose,
   videoRef,
   frozenFrame,
   status,
@@ -540,7 +540,11 @@ function FoodImageCameraPanel({
 }) {
   return (
     <CameraComposerView
+      open={open}
+      onClose={onClose}
+      title="Set Meal Image"
       variant="mealImage"
+      zIndex={1320}
       videoRef={videoRef}
       frozenFrame={frozenFrame}
       status={status}
@@ -549,23 +553,12 @@ function FoodImageCameraPanel({
       unavailable={Boolean(error)}
       showStatus={false}
       showFocusGuide
-      actions={error ? (
-        <ComposerActionBar
-          onCancel={onCancel}
-          onConfirm={onChoosePhoto}
-          confirmTitle="Choose photo"
-          cancelTitle="Back"
-        />
-      ) : (
-        <ComposerActionBar
-          onCancel={onCancel}
-          onConfirm={onConfirm}
-          confirmTitle={confirmTitle}
-          cancelTitle={frozenFrame ? 'Retake' : 'Back'}
-          confirmDisabled={confirmDisabled}
-          disabled={busy && !frozenFrame}
-        />
-      )}
+      onCancel={onCancel}
+      onConfirm={error ? onChoosePhoto : onConfirm}
+      confirmTitle={error ? 'Choose photo' : confirmTitle}
+      cancelTitle={frozenFrame ? 'Retake' : 'Back'}
+      confirmDisabled={!error && confirmDisabled}
+      disabled={!error && busy && !frozenFrame}
     />
   );
 }
