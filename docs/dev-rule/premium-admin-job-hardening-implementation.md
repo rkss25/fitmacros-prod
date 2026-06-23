@@ -481,3 +481,12 @@ Date: 23-Jun-2026
 - Set Meal Image and Profile Image option composers now use the shared fixed BottomComposer sizing baseline instead of content-height one-offs, aligning their modal behavior with Quick Add.
 - Removed the now-unused Meal Scanner local camera stylesheet after its controls moved into the shared camera composer module.
 - No backend quota, Firebase Function, Firestore rule, Storage rule, index, barcode lookup, scanner provider, Gemini prompt, or billing behavior changed in this follow-up.
+
+
+## Follow-up: Camera panel fill sizing
+
+Date: 23-Jun-2026
+
+- Corrected the shared `CameraComposerView` camera panel sizing so camera mode fills the available fixed `BottomComposer` body height instead of using a separate clamp height.
+- Kept the fix in the shared camera composer CSS layer to avoid Meal Image/Profile Image screen-specific sizing hacks.
+- No scanner provider, barcode lookup, Gemini flow, image persistence, profile photo quota, meal photo quota, Firebase Function, Firestore rule, Storage rule, or index behavior changed.

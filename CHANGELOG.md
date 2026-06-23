@@ -1,3 +1,9 @@
+## SHARED-CAMERA-COMPOSER-FILL-SIZING-01 — Make camera panel fill composer body
+
+- Updated the shared `CameraComposerView` camera panel sizing so camera mode fills the available fixed `BottomComposer` body height instead of using an independent viewport clamp.
+- Kept the fix in the shared camera composer CSS so Meal Scan, Set Meal Image, and Profile Image inherit the same sizing behavior without screen-specific hacks.
+- Preserved camera controls, footer X/check behavior, fixed dark camera styling, scanner provider logic, barcode scanning, Meal Scan Gemini flow, image persistence, profile photo flow, quotas, Firebase rules, Storage rules, indexes, and Functions.
+
 ## SHARED-CAMERA-CONTROLS-SIZING-01 — Centralize camera controls and align modal sizing
 
 - Moved reusable camera zoom, capture, retake, and fallback action controls into `CameraComposerView` so Meal Scan, Set Meal Image, and Profile Image share one complete camera-mode interaction layer.

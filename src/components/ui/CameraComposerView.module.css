@@ -9,11 +9,14 @@
 .cameraShell {
   min-width: 0;
   min-height: 0;
+  height: 100%;
+  display: grid;
   touch-action: none;
 }
 
 .cameraPanel {
-  height: clamp(360px, 58dvh, 640px);
+  min-height: 0;
+  height: 100%;
 }
 
 .cameraControls {
@@ -132,14 +135,3 @@
   cursor: pointer;
 }
 
-@media (max-width: 520px) {
-  .cameraPanel {
-    height: clamp(340px, 58dvh, 620px);
-  }
-}
-
-@media (max-width: 420px) {
-  .cameraPanel {
-    height: clamp(320px, 56dvh, 600px);
-  }
-}
