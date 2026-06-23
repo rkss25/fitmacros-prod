@@ -507,4 +507,12 @@ Date: 23-Jun-2026
 - Adjusted shared captured camera previews in `InAppCameraPanel` so frozen still frames are contained in the camera surface instead of being cropped again by the panel after capture.
 - Increased the shared `BottomComposer` drag handle touch target across the top edge while preserving the centered visual handle, avoiding screen-specific camera or picker hit-zone hacks.
 - No Firebase Functions, Firestore rules, Storage rules, indexes, quota logic, scanner provider logic, barcode logic, billing, ads, analytics, or PWA runtime behavior changed.
+## Follow-up: Profile photo utility removal and meal photo persistence — 23-Jun-2026
+
+- Removed the active Profile Image focus-adjust utility from `EditableAvatar`; uploaded/camera profile photos now hand the selected file directly to the profile save path with centered default focus.
+- Profile photo quota ownership remains in `ProfileScreen` at the actual save/reserve step, so opening the camera, opening the native image picker, canceling, and retrying no longer wait for a quota preflight.
+- Added Firebase Storage display URL cache busting for profile photos because profile photos intentionally overwrite the stable `profile_photos/{uid}/avatar.webp` object path.
+- Hardened custom daily-log idempotency by including meal payload and persisted food-image metadata in the pending request fingerprint, preventing same-name Quick Add/scanner logs from reusing a stale no-image entry.
+- Left the native iOS upload picker unchanged; the system-owned file picker can still show “Take Photo” even though fitmacros also provides a dedicated Camera action.
+- No Firebase Functions, Firestore rules, Storage rules, indexes, scanner provider code, Meal Scan Gemini logic, Barcode Scan logic, or quota limits changed.
 

@@ -1,9 +1,0 @@
-.sectionCard {
-  --log-section-icon-color: var(--accent);
-}
-
-.librarySizeUnlimited {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}

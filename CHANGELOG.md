@@ -1,9 +1,12 @@
-## CAMERA-CAPTURE-PREVIEW-DRAG-HITZONE-01 — Preserve captured preview framing and restore composer drag hit zone
+## PROFILE-PHOTO-MEAL-IMAGE-PERSISTENCE-01 — Remove profile photo focus utility and harden meal photo logging
 
-- Updated the shared in-app camera panel so captured still-frame previews use contained framing instead of re-cropping the captured image inside the tall camera panel, preventing the post-capture preview from appearing zoomed compared with the captured frame.
-- Restored the shared `BottomComposer` top drag hit area to a wider full-edge touch target while keeping the visible drag handle centered.
-- Left the native upload photo action sheet unchanged because the extra iOS “Take Photo” option is controlled by the browser/file picker rather than fitmacros UI.
-- Preserved camera stream logic, scanner provider logic, barcode scanning, Meal Scan Gemini flow, meal/profile quota behavior, Firestore rules, Storage rules, indexes, Firebase Functions, billing, ads, analytics, and PWA runtime behavior.
+- Removed the broken Profile Image focus-adjust utility from the active profile photo flow; uploaded/camera profile photos now save directly with the default centered focus after the shared Camera Check / Image picker selection.
+- Removed the unused `profilePhotoBlobToDataUrl` helper from the profile photo Firebase repo after source verification showed no active imports.
+- Removed the profile-photo quota preflight from camera/image opening so the Profile Image camera opens immediately; quota is still reserved only when an uploaded/camera photo is actually saved.
+- Added profile-photo cache busting for Firebase Storage display URLs so the fixed `profile_photos/{uid}/avatar.webp` path refreshes reliably after replacement and after returning to Profile.
+- Hardened custom daily-log idempotency so Quick Add/manual logs include the food image metadata and meal payload in the pending request fingerprint, preventing a later scanned/manual meal photo from collapsing into an older same-name fallback-icon entry.
+- Preserved the native iOS image picker behavior by leaving the Upload/Image action unchanged, including the system-controlled “Take Photo” option.
+- Preserved rolling quotas, scanner quotas, Meal Scan Gemini flow, Barcode Scan, Firestore rules, Storage rules, indexes, Firebase Functions, billing, ads, analytics, and PWA runtime behavior.
 
 ## SHARED-CAMERA-COMPOSER-FILL-SIZING-01 — Make camera panel fill composer body
 

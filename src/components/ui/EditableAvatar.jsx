@@ -2,11 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import BottomComposer from './BottomComposer';
 import { FileEntryControl } from './SharedFormControls';
-import ComposerActionBar from './ComposerActionBar';
 import ConfirmActionSheet from './ConfirmActionSheet';
 import ImageActionMenu from './ImageActionMenu';
 import CameraComposerView from './CameraComposerView';
-import RangeSlider from './RangeSlider';
 import UserAvatar from './UserAvatar';
 import { PROFILE_AVATAR_OPTIONS } from './profileAvatarOptions';
 import styles from './EditableAvatar.module.css';
@@ -22,14 +20,12 @@ export default function EditableAvatar({
   onFileSelected,
   onAvatarSelected,
   onRemovePhoto,
-  onBeforePhotoAction,
   imageFocus = null,
 }) {
   const libraryInputRef = useRef(null);
   const cameraInputRef = useRef(null);
   const videoRef = useRef(null);
   const streamRef = useRef(null);
-  const previewUrlRef = useRef('');
   const cameraPreviewUrlRef = useRef('');
   const cameraZoomFadeTimerRef = useRef(null);
   const [composerOpen, setComposerOpen] = useState(false);
@@ -41,9 +37,6 @@ export default function EditableAvatar({
   const [cameraZoomValue, setCameraZoomValue] = useState(1);
   const [cameraZoomControlsActive, setCameraZoomControlsActive] = useState(true);
   const [removeConfirmOpen, setRemoveConfirmOpen] = useState(false);
-  const [pendingFile, setPendingFile] = useState(null);
-  const [pendingPreviewUrl, setPendingPreviewUrl] = useState('');
-  const [focus, setFocus] = useState(DEFAULT_FOCUS);
 
   const cameraZoomPresets = useMemo(
     () => buildProfileCameraZoomPresets(cameraZoomValue),
@@ -77,6 +70,29 @@ export default function EditableAvatar({
     setCameraPreviewFile(null);
     setCameraPreviewUrl('');
   }, []);
+
+  const closeComposer = useCallback(function closeComposer() {
+    stopCameraStream(streamRef.current);
+    streamRef.current = null;
+    setComposerOpen(false);
+    setMode('options');
+    setCameraError('');
+    setCameraReady(false);
+    clearCameraPreview();
+    setCameraZoomValue(1);
+    window.clearTimeout(cameraZoomFadeTimerRef.current);
+    setCameraZoomControlsActive(true);
+    setRemoveConfirmOpen(false);
+  }, [clearCameraPreview]);
+
+  const saveProfilePhotoFile = useCallback(function saveProfilePhotoFile(file) {
+    if (!file || disabled) return;
+    stopCameraStream(streamRef.current);
+    streamRef.current = null;
+    clearCameraPreview();
+    onFileSelected?.(file, DEFAULT_FOCUS);
+    closeComposer();
+  }, [clearCameraPreview, closeComposer, disabled, onFileSelected]);
 
   useEffect(() => {
     if (mode !== 'camera' || cameraPreviewUrl) {
@@ -137,23 +153,12 @@ export default function EditableAvatar({
   }, [cameraPreviewUrl, clearCameraPreview, mode, scheduleCameraZoomControlsFade]);
 
   useEffect(() => () => {
-    if (previewUrlRef.current) {
-      URL.revokeObjectURL(previewUrlRef.current);
-      previewUrlRef.current = '';
-    }
     if (cameraPreviewUrlRef.current) {
       URL.revokeObjectURL(cameraPreviewUrlRef.current);
       cameraPreviewUrlRef.current = '';
     }
     window.clearTimeout(cameraZoomFadeTimerRef.current);
   }, []);
-
-  function revokePreviewUrl() {
-    if (previewUrlRef.current) {
-      URL.revokeObjectURL(previewUrlRef.current);
-      previewUrlRef.current = '';
-    }
-  }
 
   function openComposer() {
     if (disabled) return;
@@ -168,42 +173,11 @@ export default function EditableAvatar({
     setRemoveConfirmOpen(false);
   }
 
-  function closeComposer() {
-    stopCameraStream(streamRef.current);
-    streamRef.current = null;
-    revokePreviewUrl();
-    setComposerOpen(false);
-    setMode('options');
-    setPendingFile(null);
-    setPendingPreviewUrl('');
-    setFocus(DEFAULT_FOCUS);
-    setCameraError('');
-    setCameraReady(false);
-    clearCameraPreview();
-    setCameraZoomValue(1);
-    window.clearTimeout(cameraZoomFadeTimerRef.current);
-    setCameraZoomControlsActive(true);
-    setRemoveConfirmOpen(false);
-  }
-
-  async function runPhotoPreflight() {
-    if (typeof onBeforePhotoAction !== 'function') {
-      return true;
-    }
-    const result = await onBeforePhotoAction();
-    if (result === false) {
-      return false;
-    }
-    return !(result && typeof result === 'object' && result.allowed === false);
-  }
-
-  async function choosePhoto() {
-    if (!(await runPhotoPreflight())) return;
+  function choosePhoto() {
     libraryInputRef.current?.click();
   }
 
-  async function takePhoto() {
-    if (!(await runPhotoPreflight())) return;
+  function takePhoto() {
     clearCameraPreview();
     setCameraZoomValue(1);
     setCameraZoomControlsActive(true);
@@ -214,19 +188,7 @@ export default function EditableAvatar({
     const file = event.target.files?.[0] || null;
     event.target.value = '';
     if (!file) return;
-    prepareFocusPreview(file);
-  }
-
-  function prepareFocusPreview(file) {
-    revokePreviewUrl();
-    const previewUrl = URL.createObjectURL(file);
-    previewUrlRef.current = previewUrl;
-    stopCameraStream(streamRef.current);
-    streamRef.current = null;
-    setPendingFile(file);
-    setPendingPreviewUrl(previewUrl);
-    setFocus(DEFAULT_FOCUS);
-    setMode('focus');
+    saveProfilePhotoFile(file);
   }
 
   async function captureCameraPhoto() {
@@ -254,9 +216,7 @@ export default function EditableAvatar({
       return;
     }
 
-    const file = cameraPreviewFile;
-    clearCameraPreview();
-    prepareFocusPreview(file);
+    saveProfilePhotoFile(cameraPreviewFile);
   }
 
   function retakeCameraPhoto() {
@@ -281,12 +241,6 @@ export default function EditableAvatar({
 
   function confirmRemovePhoto() {
     onRemovePhoto?.();
-    closeComposer();
-  }
-
-  function saveFocusedPhoto() {
-    if (!pendingFile) return;
-    onFileSelected?.(pendingFile, { focusX: focus.x, focusY: focus.y });
     closeComposer();
   }
 
@@ -342,64 +296,48 @@ export default function EditableAvatar({
           zIndex={1320}
           initialFocusTarget="container"
         >
-          {mode === 'focus' ? (
-            <FocusPanel
-              previewUrl={pendingPreviewUrl}
-              focus={focus}
-              onFocusChange={setFocus}
-              onCancel={() => {
-                revokePreviewUrl();
-                setPendingFile(null);
-                setPendingPreviewUrl('');
-                setFocus(DEFAULT_FOCUS);
-                setMode('options');
-              }}
-              onSave={saveFocusedPhoto}
-            />
-          ) : (
-            <div className={styles.picturePanel}>
-              <section className={styles.section} aria-labelledby="profile-image-menu-heading">
-                <h3 id="profile-image-menu-heading" className={styles.sectionTitle}>Menu</h3>
-                <ImageActionMenu
-                  onClear={handleRemoveSelect}
-                  onCamera={takePhoto}
-                  onImage={choosePhoto}
-                  disabled={disabled}
-                  labels={{ clear: 'Clear', camera: 'Camera', image: 'Image' }}
-                />
-                <ConfirmActionSheet
-                  open={removeConfirmOpen}
-                  title="Remove profile photo?"
-                  onCancel={() => setRemoveConfirmOpen(false)}
-                  onConfirm={confirmRemovePhoto}
-                  confirmTitle="Remove photo"
-                >
-                  <p>This photo will be removed from your profile.</p>
-                </ConfirmActionSheet>
-              </section>
+          <div className={styles.picturePanel}>
+            <section className={styles.section} aria-labelledby="profile-image-menu-heading">
+              <h3 id="profile-image-menu-heading" className={styles.sectionTitle}>Menu</h3>
+              <ImageActionMenu
+                onClear={handleRemoveSelect}
+                onCamera={takePhoto}
+                onImage={choosePhoto}
+                disabled={disabled}
+                labels={{ clear: 'Clear', camera: 'Camera', image: 'Image' }}
+              />
+              <ConfirmActionSheet
+                open={removeConfirmOpen}
+                title="Remove profile photo?"
+                onCancel={() => setRemoveConfirmOpen(false)}
+                onConfirm={confirmRemovePhoto}
+                confirmTitle="Remove photo"
+              >
+                <p>This photo will be removed from your profile.</p>
+              </ConfirmActionSheet>
+            </section>
 
-              <section className={styles.section} aria-labelledby="profile-image-avatars-heading">
-                <h3 id="profile-image-avatars-heading" className={styles.sectionTitle}>Avatars</h3>
-                <div className={styles.avatarGrid} role="list" aria-labelledby="profile-image-avatars-heading">
-                  {PROFILE_AVATAR_OPTIONS.map((option) => (
-                    <button
-                      key={option.id}
-                      type="button"
-                      className={styles.pictureOption}
-                      onClick={() => handleAvatarSelect(option)}
-                      disabled={disabled}
-                      aria-label={`Use ${option.label}`}
-                      title={option.label}
-                      role="listitem"
-                      data-selected={imageSrc === option.src ? 'true' : 'false'}
-                    >
-                      <img src={option.displaySrc} alt="" className={styles.avatarOptionImage} loading="lazy" />
-                    </button>
-                  ))}
-                </div>
-              </section>
-            </div>
-          )}
+            <section className={styles.section} aria-labelledby="profile-image-avatars-heading">
+              <h3 id="profile-image-avatars-heading" className={styles.sectionTitle}>Avatars</h3>
+              <div className={styles.avatarGrid} role="list" aria-labelledby="profile-image-avatars-heading">
+                {PROFILE_AVATAR_OPTIONS.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    className={styles.pictureOption}
+                    onClick={() => handleAvatarSelect(option)}
+                    disabled={disabled}
+                    aria-label={`Use ${option.label}`}
+                    title={option.label}
+                    role="listitem"
+                    data-selected={imageSrc === option.src ? 'true' : 'false'}
+                  >
+                    <img src={option.displaySrc} alt="" className={styles.avatarOptionImage} loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            </section>
+          </div>
         </BottomComposer>
       )}
 
@@ -458,45 +396,6 @@ function CameraPanel({ open, videoRef, cameraReady, cameraError, frozenFrame, pr
       confirmTitle={cameraError ? 'Choose photo' : 'Use photo'}
       confirmDisabled={!cameraError && !frozenFrame}
     />
-  );
-}
-
-function FocusPanel({ previewUrl, focus, onFocusChange, onCancel, onSave }) {
-  const objectPosition = `${focus.x}% ${focus.y}%`;
-  return (
-    <div className={styles.focusPanel}>
-      <div className={styles.focusPreviewShell}>
-        <img src={previewUrl} alt="" className={styles.focusPreviewImage} style={{ objectPosition }} />
-      </div>
-      <div className={styles.focusControls}>
-        <RangeSlider
-          label="Horizontal Focus"
-          min={0}
-          max={100}
-          step={1}
-          value={focus.x}
-          onChange={(value) => onFocusChange((current) => ({ ...current, x: value }))}
-          suffix="%"
-          density="compact"
-        />
-        <RangeSlider
-          label="Vertical Focus"
-          min={0}
-          max={100}
-          step={1}
-          value={focus.y}
-          onChange={(value) => onFocusChange((current) => ({ ...current, y: value }))}
-          suffix="%"
-          density="compact"
-        />
-      </div>
-      <ComposerActionBar
-        onCancel={onCancel}
-        onConfirm={onSave}
-        cancelTitle="Cancel"
-        confirmTitle="Save photo"
-      />
-    </div>
   );
 }
 

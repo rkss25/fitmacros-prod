@@ -24,4 +24,29 @@ describe('EditableAvatar', () => {
     expect(screen.getByRole('button', { name: 'Camera' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Image' })).toBeInTheDocument();
   });
+
+  it('saves selected profile photos directly without opening the removed focus utility', () => {
+    const handleFileSelected = vi.fn();
+    const file = new File(['avatar'], 'avatar.webp', { type: 'image/webp' });
+
+    render(
+      <EditableAvatar
+        imageSrc=""
+        fallbackGender=""
+        onFileSelected={handleFileSelected}
+        onAvatarSelected={vi.fn()}
+        onRemovePhoto={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /edit profile picture/i }));
+    fireEvent.change(screen.getByLabelText('Choose profile image'), {
+      target: { files: [file] },
+    });
+
+    expect(handleFileSelected).toHaveBeenCalledWith(file, { x: 50, y: 50 });
+    expect(screen.queryByText('Horizontal Focus')).not.toBeInTheDocument();
+    expect(screen.queryByText('Vertical Focus')).not.toBeInTheDocument();
+  });
+
 });
