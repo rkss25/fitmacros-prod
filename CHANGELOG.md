@@ -1,17 +1,10 @@
-## ROLLING-USAGE-QUOTA-IMAGE-FLOW-01 — Centralize quota periods and harden photo image flows
+## SHARED-CAMERA-COMPOSER-VARIANTS-01 — Unify scanner, meal image, barcode, and profile camera views
 
-- Added a shared backend rolling usage-quota system backed by one per-user `_usageQuotas/{uid}` document instead of per-day/per-week/per-month usage documents.
-- Added daily, weekly, and monthly period support with automatic transaction-time resets when a stored period key is stale, avoiding reset jobs and long-term quota document bloat.
-- Migrated Meal Scan and Barcode Scan daily quota enforcement to the shared rolling quota system while preserving scanner signup bonus wallets separately.
-- Added shared `checkUsageQuota` and `reserveUsageQuota` Functions for preflight checks and final atomic reservations.
-- Moved free weekly template edit/delete management limiting from local-device state to backend-owned weekly quota enforcement.
-- Added meal photo edit-change quota support for existing meal/template edits only: free users get 10/day and Premium/Admin users get 30/day. Create-flow meal photos, icon changes, photo clearing, retries, and canceled composer drafts do not consume this quota.
-- Added profile photo upload/change quota support: free users get 3/day and Premium/Admin users get 10/day. Built-in avatar changes, clearing, retries, and canceled profile edits do not consume this quota.
-- Added frontend blocked-state quota caching that only caches exhausted quota responses until their reset time, while allowed states remain backend-authoritative.
-- Reworked the Set Image picker so icon/photo/camera choices stay composer-local until final composer save, with shared confirmation for photo clearing, shared X/check camera controls, and no status pill inside Set Image/Profile Photo camera flows.
-- Migrated Profile photo camera capture onto the shared in-app camera foundation with the circular guide variant while preserving built-in avatar behavior.
-- Reworked image action controls to use shared button styling, kept Clear visible as a no-op when nothing is selected, and made the food icon grid responsive so it better uses available composer width.
-- Preserved Premium entitlement authority, Firestore rules, Storage rules, indexes, scanner signup bonuses, barcode serving prefill, Meal Scan prompt accuracy work, Voice Log placeholder behavior, and public/billing flows.
+- Added a shared `CameraComposerView` wrapper so Meal Scan, Barcode Scan, Meal Image, and Profile Image use the same full camera surface/layout instead of separate embedded camera implementations.
+- Kept variant-specific behavior through shared props: Meal Scan keeps scanner status/results and meal framing, Barcode keeps barcode framing and input overlay, Meal Image uses the same large camera view without a status pill, and Profile Image uses the same large camera view with the circular profile guide.
+- Reworked Set Meal Image camera mode so it no longer renders as a smaller embedded `Camera` section. It now uses the same camera view scale and bottom X/check rhythm as the scanner camera family.
+- Reworked Profile Image camera mode to use the same shared camera view instead of its own smaller camera panel.
+- Preserved Meal Image draft-only persistence, profile photo quota behavior, rolling quota logic, scanner quota behavior, barcode lookup, Meal Scan AI prompt behavior, Firestore rules, Storage rules, and indexes.
 
 ## MEAL-SCANNER-IN-APP-CAMERA-PRODUCTIZATION-01 — Add in-app Meal Scanner camera flow
 

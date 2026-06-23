@@ -58,7 +58,6 @@
 }
 
 .picturePanel,
-.cameraPanelComposer,
 .focusPanel {
   display: grid;
   gap: 18px;
@@ -164,7 +163,6 @@
   text-align: center;
 }
 
-.cameraActions,
 .focusActions {
   display: flex;
   justify-content: flex-end;

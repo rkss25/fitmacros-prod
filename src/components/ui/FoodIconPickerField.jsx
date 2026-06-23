@@ -6,7 +6,7 @@ import { resolveFoodImageForDisplay } from '../../domain/foodImages';
 import { optimizeFoodImage } from '../../lib/images/optimizeFoodImage';
 import { blobToObjectUrl } from '../../lib/images/optimizeImageForWeb';
 import BottomComposer from './BottomComposer';
-import InAppCameraPanel from './InAppCameraPanel';
+import CameraComposerView from './CameraComposerView';
 import FoodIconBadge from './FoodIconBadge';
 import ConfirmActionSheet from './ConfirmActionSheet';
 import ComposerActionBar from './ComposerActionBar';
@@ -429,6 +429,7 @@ export default function FoodIconPickerField({
         headerAlign="center"
         zIndex={1320}
         initialFocusTarget="container"
+        heightMode="content"
       >
         <div className={styles.pickerPanel}>
           <FileEntryControl
@@ -538,43 +539,34 @@ function FoodImageCameraPanel({
   confirmTitle,
 }) {
   return (
-    <section className={styles.section} aria-labelledby="meal-image-camera-heading">
-      <h3 id="meal-image-camera-heading" className={styles.sectionTitle}>Camera</h3>
-      <div className={styles.cameraComposerPanel}>
-        <InAppCameraPanel
-          videoRef={videoRef}
-          frozenFrame={frozenFrame}
-          status={status}
-          busy={busy}
-          error={error}
-          unavailable={Boolean(error)}
-          size="standard"
-          videoLabel="Meal image camera preview"
-          showFocusGuide
-          focusGuideVariant="image"
-          showStatus={false}
+    <CameraComposerView
+      variant="mealImage"
+      videoRef={videoRef}
+      frozenFrame={frozenFrame}
+      status={status}
+      busy={busy}
+      error={error}
+      unavailable={Boolean(error)}
+      showStatus={false}
+      showFocusGuide
+      actions={error ? (
+        <ComposerActionBar
+          onCancel={onCancel}
+          onConfirm={onChoosePhoto}
+          confirmTitle="Choose photo"
+          cancelTitle="Back"
         />
-        {error ? (
-          <div className={styles.cameraActions}>
-            <ComposerActionBar
-              onCancel={onCancel}
-              onConfirm={onChoosePhoto}
-              confirmTitle="Choose photo"
-              cancelTitle="Back"
-            />
-          </div>
-        ) : (
-          <ComposerActionBar
-            onCancel={onCancel}
-            onConfirm={onConfirm}
-            confirmTitle={confirmTitle}
-            cancelTitle={frozenFrame ? 'Retake' : 'Back'}
-            confirmDisabled={confirmDisabled}
-            disabled={busy && !frozenFrame}
-          />
-        )}
-      </div>
-    </section>
+      ) : (
+        <ComposerActionBar
+          onCancel={onCancel}
+          onConfirm={onConfirm}
+          confirmTitle={confirmTitle}
+          cancelTitle={frozenFrame ? 'Retake' : 'Back'}
+          confirmDisabled={confirmDisabled}
+          disabled={busy && !frozenFrame}
+        />
+      )}
+    />
   );
 }
 

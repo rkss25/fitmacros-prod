@@ -191,17 +191,3 @@
   }
 }
 
-.cameraComposerPanel {
-  display: grid;
-  gap: 12px;
-}
-
-.cameraActions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-}
-
-.cameraActions > * {
-  width: 100%;
-}

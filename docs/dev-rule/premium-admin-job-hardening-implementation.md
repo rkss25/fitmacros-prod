@@ -436,4 +436,16 @@ Date: 23-Jun-2026
 - Billing entitlement authority and Premium access gates remain plan/access features, not rolling quotas.
 - Scanner signup bonuses were not moved into rolling daily quota counters.
 - Barcode serving prefill, Meal Scan prompt accuracy, and Voice Log placeholder behavior were preserved.
+## Follow-up: Shared camera composer variants
+
+Date: 23-Jun-2026
+
+- Added a shared camera composer view layer above the lower-level `InAppCameraPanel`.
+- Meal Scan, Barcode Scan, Meal Image, and Profile Image now share the same full camera layout and only differ by variant behavior.
+- Meal Scan keeps the status/result pill and meal framing.
+- Barcode Scan keeps the barcode guide and manual barcode input overlay.
+- Meal Image uses the same full camera surface without scanner status messaging.
+- Profile Image uses the same full camera surface with the circular profile guide.
+- This corrected the earlier implementation that reused the camera primitive but still left Meal Image and Profile Image with smaller embedded camera sections.
+- No quota, billing, Firestore rule, Storage rule, index, scanner provider, or barcode lookup behavior changed in this follow-up.
 

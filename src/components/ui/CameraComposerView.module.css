@@ -1,0 +1,25 @@
+.view {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cameraShell {
+  min-width: 0;
+  touch-action: none;
+}
+
+.actions {
+  display: grid;
+  min-width: 0;
+}
+
+.actions > * {
+  width: 100%;
+}
+
+.fallback {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}

@@ -9,7 +9,7 @@ import {
   getScannerCameraErrorMessage,
   startScannerCameraDecode,
 } from './scannerCameraAccess';
-import ScannerCameraPanel from './ScannerCameraPanel';
+import CameraComposerView from '../../components/ui/CameraComposerView';
 import ScannerResultSummary from './ScannerResultSummary';
 import styles from './BarcodeScannerComposer.module.css';
 
@@ -349,22 +349,19 @@ export default function BarcodeScannerComposer({
         />
       }
     >
-      <div className={styles.panel}>
-        <ScannerCameraPanel
-          videoRef={videoRef}
-          frozenFrame={frozenFrame}
-          frozenFrameAlt="Detected barcode preview"
-          status={statusText}
-          statusContent={hasReadyResult ? <ScannerResultSummary result={pendingResult} /> : null}
-          error={error}
-          busy={scannerBusy || confirmState === 'loading'}
-          unavailable={statusText === STATUS.unavailable}
-          size="large"
-          videoLabel="Barcode camera preview"
-          interactiveContent
-          showFocusGuide={!hasReadyResult}
-          focusGuideVariant="barcode"
-        >
+      <CameraComposerView
+        variant="barcode"
+        className={styles.panel}
+        videoRef={videoRef}
+        frozenFrame={frozenFrame}
+        frozenFrameAlt="Detected barcode preview"
+        status={statusText}
+        statusContent={hasReadyResult ? <ScannerResultSummary result={pendingResult} /> : null}
+        error={error}
+        busy={scannerBusy || confirmState === 'loading'}
+        unavailable={statusText === STATUS.unavailable}
+        showFocusGuide={!hasReadyResult}
+        overlay={(
           <div className={styles.barcodeFieldOverlay}>
             <SearchField
               id="barcode-scanner-barcode-input"
@@ -379,8 +376,8 @@ export default function BarcodeScannerComposer({
               inputClassName={styles.barcodeInput}
             />
           </div>
-        </ScannerCameraPanel>
-      </div>
+        )}
+      />
     </BottomComposer>
   );
 }

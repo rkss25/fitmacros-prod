@@ -5,7 +5,7 @@ import { FileEntryControl } from './SharedFormControls';
 import ComposerActionBar from './ComposerActionBar';
 import ConfirmActionSheet from './ConfirmActionSheet';
 import ImageActionMenu from './ImageActionMenu';
-import InAppCameraPanel from './InAppCameraPanel';
+import CameraComposerView from './CameraComposerView';
 import RangeSlider from './RangeSlider';
 import UserAvatar from './UserAvatar';
 import { PROFILE_AVATAR_OPTIONS } from './profileAvatarOptions';
@@ -250,6 +250,7 @@ export default function EditableAvatar({
         headerAlign="center"
         zIndex={1320}
         initialFocusTarget="container"
+        heightMode="content"
       >
         {mode === 'camera' ? (
           <CameraPanel
@@ -343,37 +344,31 @@ export default function EditableAvatar({
 
 function CameraPanel({ videoRef, cameraReady, cameraError, onCancel, onChoosePhoto, onCapture }) {
   return (
-    <div className={styles.cameraPanelComposer}>
-      <InAppCameraPanel
-        videoRef={videoRef}
-        error={cameraError}
-        unavailable={Boolean(cameraError)}
-        size="standard"
-        videoLabel="Profile photo camera preview"
-        previewStyle={{ transform: 'scaleX(-1)' }}
-        showFocusGuide
-        focusGuideVariant="profile"
-        showStatus={false}
-      />
-      <div className={styles.cameraActions}>
-        {cameraError ? (
-          <ComposerActionBar
-            onCancel={onCancel}
-            onConfirm={onChoosePhoto}
-            cancelTitle="Back"
-            confirmTitle="Choose photo"
-          />
-        ) : (
-          <ComposerActionBar
-            onCancel={onCancel}
-            onConfirm={onCapture}
-            cancelTitle="Back"
-            confirmTitle="Capture photo"
-            confirmDisabled={!cameraReady}
-          />
-        )}
-      </div>
-    </div>
+    <CameraComposerView
+      variant="profileImage"
+      videoRef={videoRef}
+      error={cameraError}
+      unavailable={Boolean(cameraError)}
+      previewStyle={{ transform: 'scaleX(-1)' }}
+      showFocusGuide
+      showStatus={false}
+      actions={cameraError ? (
+        <ComposerActionBar
+          onCancel={onCancel}
+          onConfirm={onChoosePhoto}
+          cancelTitle="Back"
+          confirmTitle="Choose photo"
+        />
+      ) : (
+        <ComposerActionBar
+          onCancel={onCancel}
+          onConfirm={onCapture}
+          cancelTitle="Back"
+          confirmTitle="Capture photo"
+          confirmDisabled={!cameraReady}
+        />
+      )}
+    />
   );
 }
 
