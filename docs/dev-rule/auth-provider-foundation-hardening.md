@@ -164,3 +164,30 @@ Intentionally not changed:
 - The two-minute backend protection window remains in place.
 - No Firebase Auth completion behavior changed.
 - No Google, Facebook, onboarding, billing, Landing, public page, simulator/engine, ads, analytics, or authenticated screen behavior was changed.
+
+## GOOGLE-AUTH-POPUP-RESTORE-01 — Desktop deployed hosts use popup again
+
+A June 8 backup repo was used only as a reference for the previously approved Google auth interaction mode. The current repository remains the source of truth.
+
+Verified regression:
+
+- The current auth flow had added a deployed-host shortcut that forced `fitmacros.app` and every `*.fitmacros.app` host into redirect mode.
+- That changed standard desktop Chrome behavior on `staging.fitmacros.app` from popup sign-in to same-tab redirect sign-in.
+- The redirect path can return to `/login` without a user when the redirect helper/state is not fully resolved, surfacing the `Google sign-in did not complete in this browser` warning.
+
+Implemented guardrail:
+
+- Standard desktop Chrome/Edge-style browsers on staging/production use popup sign-in.
+- Local development/preview hosts still use popup sign-in.
+- Popup-fragile browsers still use redirect sign-in: iOS Safari, desktop Safari, installed standalone PWA windows, and embedded/in-app webviews.
+- Popup failures that Firebase marks as redirect-safe still fall back to redirect.
+
+Intentionally not changed:
+
+- Email magic-link auth.
+- Facebook auth.
+- Auth provider UI layout.
+- Firebase Console authorized domains.
+- Firebase Functions, Firestore rules, Storage rules, or indexes.
+- Meal-image/template/photo persistence code.
+

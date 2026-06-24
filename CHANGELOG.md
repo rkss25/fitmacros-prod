@@ -1,3 +1,11 @@
+## GOOGLE-AUTH-POPUP-RESTORE-01 — Restore desktop Google popup sign-in on deployed hosts
+
+- Restored the June 8 Google auth interaction rule so standard desktop Chrome/Edge-style browsers use Firebase popup sign-in on deployed `fitmacros.app` hosts instead of being forced into same-tab redirect.
+- Kept redirect sign-in for popup-fragile contexts such as iOS Safari, desktop Safari, installed standalone PWA windows, and embedded/in-app webviews.
+- Kept popup failure fallback to redirect for Firebase popup-blocked/unsupported-storage cases.
+- Used the June 8 backup repo as an auth-only reference while preserving the current repo as source of truth; no meal-image, template, scanner, camera, profile-photo, billing, rules, Functions, or Storage architecture was changed.
+- Added regression coverage proving `staging.fitmacros.app` standard desktop Chrome resolves to `popup`, not `redirect`.
+
 ## MEAL-IMAGE-IDEMPOTENCY-FIX-02 — Stop stale template creates from dropping meal photos
 
 - Fixed the saved-template create idempotency key so uploaded meal-photo metadata, selected food icon, and description are part of the create fingerprint instead of only name/category/macros.

@@ -178,7 +178,7 @@ describe('googleAuthFlow', () => {
   });
 
 
-  it('prefers redirect for standard desktop Chrome on deployed fitmacros hosts', () => {
+  it('keeps popup for standard desktop Chrome on deployed fitmacros hosts', () => {
     const environment = createEnvironment({
       hostname: 'staging.fitmacros.app',
       userAgent:
@@ -187,8 +187,8 @@ describe('googleAuthFlow', () => {
 
     expect(isLikelyMobileDevice(environment)).toBe(false);
     expect(isLikelyPopupFragileGoogleAuthBrowser(environment)).toBe(false);
-    expect(shouldPreferRedirectForGoogleAuth(environment)).toBe(true);
-    expect(getGoogleSignInInteractionMode(environment)).toBe('redirect');
+    expect(shouldPreferRedirectForGoogleAuth(environment)).toBe(false);
+    expect(getGoogleSignInInteractionMode(environment)).toBe('popup');
   });
 
   it('tracks pending redirect state in session storage', () => {
