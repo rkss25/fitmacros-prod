@@ -1,3 +1,12 @@
+## MEAL-SCANNER-CAMERA-FLOW-HARDENING-01 — Align Meal Scan retry, quota, and photo handoff behavior
+
+- Hid Meal Scanner retake/capture controls while a captured photo is actively being estimated; retake now appears only after an estimate failure so the estimating state stays clean.
+- Attached the captured Meal Scanner photo to the generated meal composer draft so successful Meal Scan results open with the same photo already selected in the meal image section.
+- Relaxed Meal Scan protection around failed estimates by reserving daily scan usage only after Gemini returns a usable estimate, while keeping a lightweight request rate limit for provider protection.
+- Reduced the default Meal Scan request rate-limit window from 5 seconds to 2 seconds for calmer retry behavior after genuine failures.
+- Matched Set Meal Image and Set Profile Image empty-check behavior to scanner camera UX: tapping the check button before capture now shows the existing in-camera status pill with “Take a photo first.” instead of turning the camera surface black.
+- Preserved the shared image utility, Firebase Storage meal-image architecture, profile-photo Firestore embedding, Google auth popup restore, scanner provider prompt shape, billing, templates, rules, indexes, and unrelated UI behavior.
+
 ## GOOGLE-AUTH-POPUP-RESTORE-01 — Restore desktop Google popup sign-in on deployed hosts
 
 - Restored the June 8 Google auth interaction rule so standard desktop Chrome/Edge-style browsers use Firebase popup sign-in on deployed `fitmacros.app` hosts instead of being forced into same-tab redirect.

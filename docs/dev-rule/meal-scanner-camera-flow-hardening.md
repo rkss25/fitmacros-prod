@@ -1,0 +1,35 @@
+# Meal Scanner camera flow hardening
+
+## Scope
+
+This note documents the targeted scanner and shared camera fixes for the Meal Scanner retry state, successful scan photo handoff, empty camera confirm behavior, and scan usage protection.
+
+## Verified behavior
+
+- Meal Scanner captures a photo from the shared camera utility and sends the optimized scanner payload to the `estimateFoodPhoto` Firebase Function.
+- The same captured photo is now also prepared as a pending meal image draft through `optimizeFoodImage(...)`, so the composer opened from a successful Meal Scan has its photo section prefilled.
+- Meal images continue to use Firebase Storage plus Firestore metadata at final save time. The Meal Scan handoff only creates a pending composer draft image.
+- Profile photo remains a separate Firestore-embedded profile image flow and was not moved back to Firebase Storage.
+
+## Camera UX guardrails
+
+- Meal Scanner does not show retake while Gemini estimation is in progress. Retake appears only after estimation fails.
+- Set Meal Image and Set Profile Image keep the camera surface visible when the final check is tapped before taking a photo. They show the existing camera status pill with `Take a photo first.` and auto-dismiss the message.
+- No new toast/pill component was added; the shared `CameraComposerView` / `InAppCameraPanel` status overlay is reused.
+
+## Meal Scan protection
+
+- Failed Gemini estimates no longer consume daily Meal Scan usage. The function now reserves Meal Scan usage only after a usable estimate is returned.
+- A lightweight request rate limit still protects the provider from rapid repeated submissions. The default food-photo rate-limit window is now 2 seconds unless overridden by `FOOD_SCAN_RATE_LIMIT_WINDOW_MS`.
+
+## Gemini prompt shape
+
+The current prompt asks Gemini to estimate nutrition from a food photo for a calorie tracking app, return JSON only, identify visible edible components, estimate edible grams, include calories/protein/carbs/fat totals, account for scale cues, packaged foods, sauces/oils, drinks, and confidence/quality notes. Structured output is requested first; a JSON prompt fallback is used when the provider rejects schema mode.
+
+## Deployment notes
+
+- Frontend redeploy is required for camera/composer behavior.
+- Firebase Functions deploy is required because `estimateFoodPhoto` quota reservation timing and the default scanner rate-limit window changed.
+- Firestore rules deploy is not required.
+- Storage rules deploy is not required.
+- Firestore indexes deploy is not required.

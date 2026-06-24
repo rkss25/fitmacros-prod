@@ -289,8 +289,8 @@ export function buildMealFormFromScannerResult(result = {}, target = 'quick_log'
     category: 'breakfast',
     name: getScannerResultDisplayName({ ...result, foods }),
     foodIconId: '',
-    foodImage: null,
-    pendingFoodImage: null,
+    foodImage: result.foodImage || null,
+    pendingFoodImage: result.pendingFoodImage || null,
     description: result.type === 'food_photo'
       ? buildPhotoDescription(result)
       : buildBarcodeDescription(result),

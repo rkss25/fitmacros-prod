@@ -17,10 +17,22 @@ vi.mock('../../lib/images/imageUtility', () => ({
 }));
 
 beforeEach(() => {
+  Object.defineProperty(HTMLMediaElement.prototype, 'play', {
+    configurable: true,
+    value: vi.fn(async () => undefined),
+  });
   vi.stubGlobal('URL', {
     ...URL,
     createObjectURL: vi.fn(() => 'blob:optimized-food-image'),
     revokeObjectURL: vi.fn(),
+  });
+  Object.defineProperty(navigator, 'mediaDevices', {
+    configurable: true,
+    value: {
+      getUserMedia: vi.fn(async () => ({
+        getTracks: () => [{ stop: vi.fn() }],
+      })),
+    },
   });
 });
 
@@ -49,4 +61,23 @@ describe('FoodIconPickerField', () => {
     expect(handleIconChange).toHaveBeenCalledWith('');
     expect(handleImageChange).toHaveBeenCalledWith(null, null);
   });
+
+
+  it('keeps the camera view visible and shows a temporary status pill when Use photo is tapped before capture', async () => {
+    render(
+      <FoodIconPickerField
+        value=""
+        onChange={vi.fn()}
+        onFoodImageChange={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /choose meal image/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Camera' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Use photo' }));
+
+    expect(screen.getByText('Take a photo first.')).toBeInTheDocument();
+    expect(screen.queryByText('Camera unavailable.')).not.toBeInTheDocument();
+  });
+
 });

@@ -235,6 +235,39 @@ describe('scannerResultMapping', () => {
     expect(form.defaultServings).toBe('3.3');
   });
 
+
+  it('carries Meal Scanner captured food image drafts into the composer form', () => {
+    const pendingFoodImage = {
+      blob: new Blob(['optimized'], { type: 'image/webp' }),
+      contentType: 'image/webp',
+      width: 900,
+      height: 700,
+      sizeBytes: 100000,
+    };
+    const foodImage = {
+      source: 'pending_upload',
+      previewUrl: 'blob:meal-scan-photo',
+      contentType: 'image/webp',
+      width: 900,
+      height: 700,
+      sizeBytes: 100000,
+    };
+
+    const form = buildMealFormFromScannerResult({
+      type: 'food_photo',
+      estimatedFoodName: 'Tea',
+      foods: [
+        { name: 'Tea', estimatedWeightGrams: 250, calories: 2, protein: 0, carbs: 0, fat: 0 },
+      ],
+      totals: { calories: 2, protein: 0, carbs: 0, fat: 0 },
+      foodImage,
+      pendingFoodImage,
+    }, 'quick_log');
+
+    expect(form.foodImage).toBe(foodImage);
+    expect(form.pendingFoodImage).toBe(pendingFoodImage);
+  });
+
   it('returns source-aware composer titles for scanner-opened meal composers', () => {
     expect(getMealComposerTitleFromScannerResult({ type: 'barcode' })).toBe('Barcode Scanner');
     expect(getMealComposerTitleFromScannerResult({ type: 'food_photo' })).toBe('Meal Scanner');

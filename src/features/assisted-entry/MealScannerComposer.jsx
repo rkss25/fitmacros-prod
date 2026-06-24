@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { captureFoodScanImageFileFromVideo } from '../../lib/images/imageUtility';
+import {
+  blobToObjectUrl,
+  captureFoodScanImageFileFromVideo,
+  optimizeFoodImage,
+} from '../../lib/images/imageUtility';
 import CameraComposerView from '../../components/ui/CameraComposerView';
 import ScannerResultSummary from './ScannerResultSummary';
 import {
@@ -26,6 +30,23 @@ const FALLBACK_ZOOM_CAPABILITIES = Object.freeze({
   step: 0.1,
   current: 1,
 });
+
+async function buildCapturedFoodImageDraft(file) {
+  const optimizedImage = await optimizeFoodImage(file);
+  const previewUrl = await blobToObjectUrl(optimizedImage.blob);
+
+  return {
+    foodImage: {
+      source: 'pending_upload',
+      previewUrl,
+      contentType: optimizedImage.contentType,
+      width: optimizedImage.width,
+      height: optimizedImage.height,
+      sizeBytes: optimizedImage.sizeBytes,
+    },
+    pendingFoodImage: optimizedImage,
+  };
+}
 
 export default function MealScannerComposer({
   open = false,
@@ -220,7 +241,10 @@ export default function MealScannerComposer({
     stopCamera();
 
     try {
-      const response = await onCapture?.(file);
+      const [response, foodImageDraft] = await Promise.all([
+        onCapture?.(file),
+        buildCapturedFoodImageDraft(file).catch(() => null),
+      ]);
 
       if (!response?.ok || !response?.result) {
         setConfirmState('idle');
@@ -232,7 +256,10 @@ export default function MealScannerComposer({
         throw errorObject;
       }
 
-      setPendingResult(response.result);
+      setPendingResult({
+        ...response.result,
+        ...(foodImageDraft || {}),
+      });
       setStatusText(STATUS.readyResult);
       setConfirmState('idle');
       setBusy(false);
@@ -417,7 +444,7 @@ export default function MealScannerComposer({
       onCapture={handleCapturePhoto}
       captureTitle="Capture meal photo"
       captureDisabled={busy || confirmState === 'loading'}
-      showRetakeButton={hasCapturedPhoto && !hasReadyResult}
+      showRetakeButton={Boolean(error && hasCapturedPhoto && !hasReadyResult && !busy && confirmState !== 'loading')}
       onRetake={handleCapturePhoto}
       retakeTitle="Retake meal photo"
       retakeDisabled={busy || confirmState === 'loading'}

@@ -4802,27 +4802,27 @@ exports.estimateFoodPhoto = onRequest(
     }
 
     const serverAccess = await resolveServerFeatureAccessForUser(authToken.uid);
-    const usage = await reserveScannerUsage(authToken.uid, 'food_photo', serverAccess);
-    if (!usage.allowed) {
-      logger.warn('food_photo_scan_daily_limit_reached', {
-        accessTier: usage.accessTier,
-        limit: usage.limit,
-        usedToday: usage.usedToday,
-        bonusRemaining: usage.bonusRemaining,
-      });
-      sendScannerUsageLimitResponse(res, usage, 'food_photo');
-      return;
-    }
-
-    logger.info('food_photo_request_metadata', buildFoodPhotoRequestMetadata(validated, {
-      accessTier: usage.accessTier,
-      usageSource: usage.source,
-      remainingToday: usage.remainingToday,
-      bonusRemaining: usage.bonusRemaining,
-    }));
 
     try {
       const estimate = await callGeminiFoodPhotoEstimate(validated);
+      const usage = await reserveScannerUsage(authToken.uid, 'food_photo', serverAccess);
+      if (!usage.allowed) {
+        logger.warn('food_photo_scan_daily_limit_reached', {
+          accessTier: usage.accessTier,
+          limit: usage.limit,
+          usedToday: usage.usedToday,
+          bonusRemaining: usage.bonusRemaining,
+        });
+        sendScannerUsageLimitResponse(res, usage, 'food_photo');
+        return;
+      }
+
+      logger.info('food_photo_request_metadata', buildFoodPhotoRequestMetadata(validated, {
+        accessTier: usage.accessTier,
+        usageSource: usage.source,
+        remainingToday: usage.remainingToday,
+        bonusRemaining: usage.bonusRemaining,
+      }));
       res.status(200).json({ ok: true, estimate });
     } catch (error) {
       const errorResponse = buildFoodPhotoEstimateErrorResponse(error);
@@ -5003,7 +5003,7 @@ function readPublicSubmissionConfig() {
 
 function readScannerRequestConfig(type = 'barcode') {
   const publicConfig = readPublicSubmissionConfig();
-  const defaultWindow = type === 'food_photo' ? 5_000 : 1_500;
+  const defaultWindow = type === 'food_photo' ? 2_000 : 1_500;
   return {
     allowedOrigins: publicConfig.allowedOrigins,
     allowedOriginPatterns: publicConfig.allowedOriginPatterns,

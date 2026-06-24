@@ -1,7 +1,22 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import EditableAvatar from './EditableAvatar';
+
+beforeEach(() => {
+  Object.defineProperty(HTMLMediaElement.prototype, 'play', {
+    configurable: true,
+    value: vi.fn(async () => undefined),
+  });
+  Object.defineProperty(navigator, 'mediaDevices', {
+    configurable: true,
+    value: {
+      getUserMedia: vi.fn(async () => ({
+        getTracks: () => [{ stop: vi.fn() }],
+      })),
+    },
+  });
+});
 
 afterEach(() => {
   cleanup();
@@ -51,6 +66,27 @@ describe('EditableAvatar', () => {
     expect(handleFileSelected).toHaveBeenCalledWith(file, { x: 50, y: 50 });
     expect(screen.queryByText('Horizontal Focus')).not.toBeInTheDocument();
     expect(screen.queryByText('Vertical Focus')).not.toBeInTheDocument();
+  });
+
+
+
+  it('keeps the profile camera view visible and shows a temporary status pill when Use photo is tapped before capture', async () => {
+    render(
+      <EditableAvatar
+        imageSrc=""
+        fallbackGender=""
+        onFileSelected={vi.fn()}
+        onAvatarSelected={vi.fn()}
+        onRemovePhoto={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /edit profile picture/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Camera' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Use photo' }));
+
+    expect(screen.getByText('Take a photo first.')).toBeInTheDocument();
+    expect(screen.queryByText('Camera access is unavailable. Choose a photo instead.')).not.toBeInTheDocument();
   });
 
 });

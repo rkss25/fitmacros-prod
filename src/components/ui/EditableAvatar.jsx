@@ -28,9 +28,11 @@ export default function EditableAvatar({
   const streamRef = useRef(null);
   const cameraPreviewUrlRef = useRef('');
   const cameraZoomFadeTimerRef = useRef(null);
+  const cameraNoticeTimerRef = useRef(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [mode, setMode] = useState('options');
   const [cameraError, setCameraError] = useState('');
+  const [cameraNotice, setCameraNotice] = useState('');
   const [cameraReady, setCameraReady] = useState(false);
   const [cameraPreviewFile, setCameraPreviewFile] = useState(null);
   const [cameraPreviewUrl, setCameraPreviewUrl] = useState('');
@@ -45,7 +47,9 @@ export default function EditableAvatar({
 
   const activateCameraZoomControls = useCallback(function activateCameraZoomControls() {
     window.clearTimeout(cameraZoomFadeTimerRef.current);
+    window.clearTimeout(cameraNoticeTimerRef.current);
     setCameraZoomControlsActive(true);
+    setCameraNotice('');
   }, []);
 
   const scheduleCameraZoomControlsFade = useCallback(function scheduleCameraZoomControlsFade() {
@@ -71,19 +75,37 @@ export default function EditableAvatar({
     setCameraPreviewUrl('');
   }, []);
 
+  const clearCameraNotice = useCallback(function clearCameraNotice() {
+    window.clearTimeout(cameraNoticeTimerRef.current);
+    setCameraNotice('');
+  }, []);
+
+  const showCameraNotice = useCallback(function showCameraNotice(message) {
+    const nextMessage = String(message || '').trim();
+    if (!nextMessage) return;
+
+    window.clearTimeout(cameraNoticeTimerRef.current);
+    setCameraError('');
+    setCameraNotice(nextMessage);
+    cameraNoticeTimerRef.current = window.setTimeout(() => {
+      setCameraNotice('');
+    }, 2200);
+  }, []);
+
   const closeComposer = useCallback(function closeComposer() {
     stopCameraStream(streamRef.current);
     streamRef.current = null;
     setComposerOpen(false);
     setMode('options');
     setCameraError('');
+    clearCameraNotice();
     setCameraReady(false);
     clearCameraPreview();
     setCameraZoomValue(1);
     window.clearTimeout(cameraZoomFadeTimerRef.current);
     setCameraZoomControlsActive(true);
     setRemoveConfirmOpen(false);
-  }, [clearCameraPreview]);
+  }, [clearCameraNotice, clearCameraPreview]);
 
   const saveProfilePhotoFile = useCallback(function saveProfilePhotoFile(file) {
     if (!file || disabled) return;
@@ -138,6 +160,7 @@ export default function EditableAvatar({
         scheduleCameraZoomControlsFade();
       } catch {
         if (!cancelled) {
+          clearCameraNotice();
           setCameraError('Camera access is unavailable. Choose a photo instead.');
         }
       }
@@ -150,7 +173,7 @@ export default function EditableAvatar({
       stopCameraStream(streamRef.current);
       streamRef.current = null;
     };
-  }, [cameraPreviewUrl, clearCameraPreview, mode, scheduleCameraZoomControlsFade]);
+  }, [cameraPreviewUrl, clearCameraNotice, clearCameraPreview, mode, scheduleCameraZoomControlsFade]);
 
   useEffect(() => () => {
     if (cameraPreviewUrlRef.current) {
@@ -158,6 +181,7 @@ export default function EditableAvatar({
       cameraPreviewUrlRef.current = '';
     }
     window.clearTimeout(cameraZoomFadeTimerRef.current);
+    window.clearTimeout(cameraNoticeTimerRef.current);
   }, []);
 
   function openComposer() {
@@ -165,6 +189,7 @@ export default function EditableAvatar({
     setComposerOpen(true);
     setMode('options');
     setCameraError('');
+    clearCameraNotice();
     setCameraReady(false);
     clearCameraPreview();
     setCameraZoomValue(1);
@@ -178,6 +203,7 @@ export default function EditableAvatar({
   }
 
   function takePhoto() {
+    clearCameraNotice();
     clearCameraPreview();
     setCameraZoomValue(1);
     setCameraZoomControlsActive(true);
@@ -192,6 +218,7 @@ export default function EditableAvatar({
   }
 
   async function captureCameraPhoto() {
+    clearCameraNotice();
     try {
       const file = await captureProfilePhotoFromVideo(videoRef.current);
       stopCameraStream(streamRef.current);
@@ -212,14 +239,16 @@ export default function EditableAvatar({
 
   function confirmCameraPhoto() {
     if (!cameraPreviewFile) {
-      setCameraError('Capture a photo first.');
+      showCameraNotice('Take a photo first.');
       return;
     }
 
+    clearCameraNotice();
     saveProfilePhotoFile(cameraPreviewFile);
   }
 
   function retakeCameraPhoto() {
+    clearCameraNotice();
     clearCameraPreview();
     setCameraReady(false);
     setCameraError('');
@@ -270,6 +299,7 @@ export default function EditableAvatar({
           videoRef={videoRef}
           cameraReady={cameraReady}
           cameraError={cameraError}
+          cameraNotice={cameraNotice}
           frozenFrame={cameraPreviewUrl}
           previewStyle={buildProfileCameraPreviewStyle({ zoomValue: cameraZoomValue })}
           zoomPresets={cameraZoomPresets}
@@ -362,7 +392,7 @@ export default function EditableAvatar({
   );
 }
 
-function CameraPanel({ open, videoRef, cameraReady, cameraError, frozenFrame, previewStyle, zoomPresets, zoomControlsActive, onZoomPreset, showZoomControls, onCancel, onChoosePhoto, onCapture, onConfirm, onRetake }) {
+function CameraPanel({ open, videoRef, cameraReady, cameraError, cameraNotice, frozenFrame, previewStyle, zoomPresets, zoomControlsActive, onZoomPreset, showZoomControls, onCancel, onChoosePhoto, onCapture, onConfirm, onRetake }) {
   return (
     <CameraComposerView
       open={open}
@@ -374,10 +404,11 @@ function CameraPanel({ open, videoRef, cameraReady, cameraError, frozenFrame, pr
       frozenFrame={frozenFrame}
       frozenFrameAlt="Captured profile photo preview"
       previewStyle={previewStyle}
+      status={cameraNotice}
       error={cameraError}
       unavailable={Boolean(cameraError)}
       showFocusGuide
-      showStatus={false}
+      showStatus={Boolean(cameraNotice || cameraError)}
       showZoomControls={showZoomControls}
       zoomPresets={zoomPresets}
       zoomControlsActive={zoomControlsActive}
