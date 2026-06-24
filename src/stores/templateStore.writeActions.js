@@ -71,16 +71,34 @@ function prunePendingTemplateCreateActionIds(pendingMap, timestamp = nowMs()) {
   );
 }
 
+function buildFoodImageCreateRequestFingerprint(foodImage = null) {
+  if (!foodImage || typeof foodImage !== 'object') {
+    return null;
+  }
+
+  return {
+    source: String(foodImage.source || '').trim(),
+    storagePath: String(foodImage.storagePath || '').trim(),
+    contentType: String(foodImage.contentType || '').trim(),
+    width: Number(foodImage.width || 0),
+    height: Number(foodImage.height || 0),
+    sizeBytes: Number(foodImage.sizeBytes || 0),
+  };
+}
+
 function buildTemplateCreateRequestKey(uid, templateInput = {}) {
   return JSON.stringify({
     uid: String(uid || '').trim(),
     name: String(templateInput?.name || '').trim(),
     category: String(templateInput?.category || '').trim(),
+    description: String(templateInput?.description || '').trim(),
     defaultServings: Number(templateInput?.defaultServings || 1),
     proteinG: Number(templateInput?.proteinG || 0),
     carbsG: Number(templateInput?.carbsG || 0),
     fatG: Number(templateInput?.fatG || 0),
     kcal: Number(templateInput?.kcal || 0),
+    foodIconId: String(templateInput?.foodIconId || '').trim(),
+    foodImage: buildFoodImageCreateRequestFingerprint(templateInput?.foodImage || null),
     recurringLog: templateInput?.recurringLog || null,
   });
 }

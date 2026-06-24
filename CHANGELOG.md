@@ -1,3 +1,11 @@
+## MEAL-IMAGE-IDEMPOTENCY-FIX-02 — Stop stale template creates from dropping meal photos
+
+- Fixed the saved-template create idempotency key so uploaded meal-photo metadata, selected food icon, and description are part of the create fingerprint instead of only name/category/macros.
+- Added a safety heal in `templateRepo.createTemplate(...)` for deterministic create documents left by the previous stale key shape: if a retry/create with an uploaded image lands on an existing no-image document, the repo updates that document with the incoming uploaded image metadata instead of returning the old no-image template.
+- Added regression coverage proving saved-template creates with different uploaded images receive distinct client action IDs, and that stale deterministic template documents are healed when the incoming payload contains a new uploaded image.
+- Added template edit coverage proving uploaded food-image metadata is passed into `updateTemplate(...)`.
+- Preserved the existing meal-image Storage + Firestore metadata architecture, profile-photo Firestore embedding, scanner/camera shared utility path, template edit no-log guard, Firebase rules, Functions, indexes, quota logic, billing, and unrelated UI behavior.
+
 ## MEAL-IMAGE-PERSISTENCE-FIX-01 — Preserve uploaded meal photos across direct logs and templates
 
 - Corrected the Firebase Storage bucket environment value to `fitmacros-219b1.firebasestorage.app` so frontend builds target the default Storage bucket shown in Firebase Console.

@@ -168,6 +168,54 @@ describe('templateStore', () => {
 
 
 
+  it('uses distinct create idempotency keys when a saved meal photo changes', async () => {
+    const baseTemplateInput = {
+      name: 'Photo Bowl',
+      category: 'breakfast',
+      description: 'Photo test',
+      defaultServings: 1,
+      proteinG: 10,
+      carbsG: 10,
+      fatG: 7,
+      kcal: 143,
+    };
+    const firstFoodImage = {
+      source: 'uploaded',
+      storagePath: 'meal_images/user_123/photo-a.webp',
+      contentType: 'image/webp',
+      width: 640,
+      height: 480,
+      sizeBytes: 9000,
+    };
+    const secondFoodImage = {
+      ...firstFoodImage,
+      storagePath: 'meal_images/user_123/photo-b.webp',
+    };
+
+    createTemplateMock
+      .mockResolvedValueOnce({ id: 'tpl_photo_a', ...baseTemplateInput, foodImage: firstFoodImage })
+      .mockResolvedValueOnce({ id: 'tpl_photo_b', ...baseTemplateInput, foodImage: secondFoodImage });
+
+    const first = await useTemplateStore.getState().addTemplate('user_123', {
+      ...baseTemplateInput,
+      foodImage: firstFoodImage,
+    });
+    const second = await useTemplateStore.getState().addTemplate('user_123', {
+      ...baseTemplateInput,
+      foodImage: secondFoodImage,
+    });
+
+    expect(first).toMatchObject({ id: 'tpl_photo_a', foodImage: firstFoodImage });
+    expect(second).toMatchObject({ id: 'tpl_photo_b', foodImage: secondFoodImage });
+
+    const firstClientActionId = createTemplateMock.mock.calls[0][2].clientActionId;
+    const secondClientActionId = createTemplateMock.mock.calls[1][2].clientActionId;
+
+    expect(firstClientActionId).toEqual(expect.any(String));
+    expect(secondClientActionId).toEqual(expect.any(String));
+    expect(secondClientActionId).not.toBe(firstClientActionId);
+  });
+
   it('reuses a pending clientActionId for a failed template create retry until success', async () => {
     const templateInput = { name: 'Retry Bowl', category: 'lunch', proteinG: 30, carbsG: 40, fatG: 10, kcal: 370 };
     const createdTemplate = { id: 'tpl_retry', ...templateInput };
