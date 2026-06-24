@@ -79,20 +79,6 @@ function buildTemplateCreateDocumentId(clientActionId) {
   return `fm_template_${normalizeCreateActionId(clientActionId)}`.slice(0, 140);
 }
 
-function getFoodImageStoragePath(template = null) {
-  return String(template?.foodImage?.storagePath || '').trim();
-}
-
-function shouldHealImageCreateCollision(existingTemplate = null, nextTemplate = null) {
-  const nextImagePath = getFoodImageStoragePath(nextTemplate);
-
-  if (!nextImagePath) {
-    return false;
-  }
-
-  return getFoodImageStoragePath(existingTemplate) !== nextImagePath;
-}
-
 export async function createTemplate(uid, templateInput, options = {}) {
   assertNoProtectedUserFields(templateInput, 'Template save');
 
@@ -129,33 +115,13 @@ export async function createTemplate(uid, templateInput, options = {}) {
       const existingSnapshot = await getDoc(ref);
 
       if (existingSnapshot.exists()) {
-        const existingTemplate = normalizeTemplateDocumentForRead({
-          id: existingSnapshot.id,
-          ...existingSnapshot.data(),
-        });
-
-        if (shouldHealImageCreateCollision(existingTemplate, safeTemplate)) {
-          const healingPatch = {
-            ...buildTemplateDocumentPayload(safeTemplate),
-            updatedAt: serverTimestamp(),
-          };
-          await updateDoc(ref, healingPatch);
-
-          return {
-            alreadyApplied: true,
-            template: normalizeTemplateDocumentForRead({
-              ...existingTemplate,
-              ...buildTemplateDocumentPayload(safeTemplate),
-              id: existingSnapshot.id,
-              createdAt: existingTemplate?.createdAt || now,
-              updatedAt: now,
-            }) || optimisticTemplate,
-          };
-        }
-
         return {
           alreadyApplied: true,
-          template: existingTemplate || optimisticTemplate,
+          template:
+            normalizeTemplateDocumentForRead({
+              id: existingSnapshot.id,
+              ...existingSnapshot.data(),
+            }) || optimisticTemplate,
         };
       }
 

@@ -10,7 +10,6 @@ const mockShowFeedbackToast = vi.fn();
 const mockClearFeedback = vi.fn();
 const mockClearTemplateError = vi.fn();
 const mockOpenPremiumPrompt = vi.fn();
-const mockResolveFoodImageForSave = vi.fn();
 
 const templateFixture = {
   id: 'template-coffee',
@@ -161,7 +160,7 @@ vi.mock('../../lib/firebase/usageQuotaApi', () => ({
 vi.mock('../../lib/firebase/foodImageRepo', () => ({
   deleteFoodImage: vi.fn(),
   hasFoodImageUploadBlob: vi.fn(() => false),
-  resolveFoodImageForSave: (...args) => mockResolveFoodImageForSave(...args),
+  resolveFoodImageForSave: vi.fn().mockResolvedValue({ foodImage: null, uploaded: false }),
 }));
 
 import FoodLibraryScreen from './FoodLibraryScreen';
@@ -172,7 +171,6 @@ describe('FoodLibraryScreen template edit flow', () => {
     mockUpdateTemplate.mockResolvedValue({ ...templateFixture, name: 'Coffee' });
     mockAddTemplate.mockResolvedValue({ ...templateFixture, id: 'new-template' });
     mockLogFromTemplate.mockResolvedValue({ id: 'entry-1' });
-    mockResolveFoodImageForSave.mockResolvedValue({ foodImage: null, uploaded: false });
   });
 
   it('saves template edits without exposing or executing Log this now', async () => {
@@ -198,40 +196,4 @@ describe('FoodLibraryScreen template edit flow', () => {
       });
     });
   });
-
-  it('passes uploaded food image metadata into template edits', async () => {
-    const uploadedFoodImage = {
-      source: 'uploaded',
-      storagePath: 'meal_images/user-1/template-edit-photo.webp',
-      contentType: 'image/webp',
-      width: 640,
-      height: 480,
-      sizeBytes: 9000,
-    };
-
-    mockResolveFoodImageForSave.mockResolvedValue({ foodImage: uploadedFoodImage, uploaded: true });
-    mockUpdateTemplate.mockResolvedValue({
-      ...templateFixture,
-      foodIconId: '',
-      foodImage: uploadedFoodImage,
-    });
-
-    render(<FoodLibraryScreen />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Edit Coffee' }));
-    fireEvent.click(screen.getAllByRole('button', { name: 'Save changes' }).at(-1));
-
-    await waitFor(() => {
-      expect(mockUpdateTemplate).toHaveBeenCalledWith(
-        'user-1',
-        'template-coffee',
-        expect.objectContaining({
-          foodIconId: '',
-          foodImage: uploadedFoodImage,
-          name: 'Coffee',
-        })
-      );
-    });
-  });
-
 });

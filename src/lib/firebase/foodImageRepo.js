@@ -67,9 +67,19 @@ export async function resolveFoodImageForSave({
   pendingFoodImage = null,
   uploadOptions = {},
 } = {}) {
+  // Primary path: explicit pendingFoodImage with blob (two-field pattern).
   if (hasFoodImageUploadBlob(pendingFoodImage)) {
     return {
       foodImage: await uploadFoodImage(uid, pendingFoodImage, uploadOptions),
+      uploaded: true,
+    };
+  }
+
+  // Fallback path: blob stored directly on foodImage (single-field atomic pattern).
+  // Guards against state timing where pendingFoodImage was not set separately.
+  if (hasFoodImageUploadBlob(foodImage)) {
+    return {
+      foodImage: await uploadFoodImage(uid, foodImage, uploadOptions),
       uploaded: true,
     };
   }
@@ -95,7 +105,6 @@ export async function resolveFoodImageForSave({
     uploaded: false,
   };
 }
-
 export async function uploadFoodImage(uid, optimizedImage, options = {}) {
   if (!uid) {
     throw new Error('Sign in before adding a food photo.');

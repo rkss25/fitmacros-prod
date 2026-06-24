@@ -58,9 +58,15 @@ export default function MealComposerForm({
           category={form.category}
           onFoodIconChange={(value) => onFieldChange('foodIconId', value)}
           onFoodImageChange={(image, optimizedImage) => {
-            onFieldChange('foodImage', image || null);
+            // Merge blob onto foodImage for atomic single-field persistence.
+            // resolveFoodImageForSave checks foodImage.blob as a fallback so
+            // both the two-field and single-field paths are resilient.
+            const mergedImage = image
+              ? { ...image, blob: optimizedImage?.blob || null }
+              : null;
+            onFieldChange('foodImage', mergedImage);
             onFieldChange('pendingFoodImage', optimizedImage || null);
-            if (image) {
+            if (mergedImage) {
               onFieldChange('foodIconId', '');
             }
           }}
