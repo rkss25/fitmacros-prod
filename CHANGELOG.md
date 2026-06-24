@@ -1,3 +1,14 @@
+## MEAL-IMAGE-PERSISTENCE-FIX-01 — Preserve uploaded meal photos across direct logs and templates
+
+- Corrected the Firebase Storage bucket environment value to `fitmacros-219b1.firebasestorage.app` so frontend builds target the default Storage bucket shown in Firebase Console.
+- Centralized composer meal-photo save resolution in `foodImageRepo` so pending composer previews must either upload to Storage or fail clearly instead of silently saving logs/templates without an image.
+- Kept meal images on Firebase Storage with Firestore metadata only; profile photos remain embedded Firestore data URLs and were not reverted to Storage display reads.
+- Cached the just-uploaded meal image download URL after Storage upload so direct logs and saved templates can render their photo immediately after composer close.
+- Preserved Firebase Storage error codes and safe upload context when meal-photo upload/download fails, making bucket/rules issues diagnosable instead of hiding every failure behind generic copy.
+- Hardened template row action state so stale menu log/favorite/delete feedback cannot leak into the template edit composer, and neutralized unknown menu action copy away from defaulting to “Log failed.”
+- Added targeted tests for direct Quick Add image logs, Quick Add save-as-template image persistence, shared food-image save resolution, Storage error diagnostics, image utility, camera fallback, scanner processors, profile photo repo, and template store/repo paths.
+- Preserved scanner providers, quota logic, profile photo architecture, Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, and shared camera UI behavior.
+
 ## IMAGE-UTILITY-CONSOLIDATION-01 — Route all image inputs through one optimizer
 
 - Consolidated food, scanner, profile, and shared web image optimization into `src/lib/images/imageUtility.js` so the repo has one in-app image utility owner instead of separate optimizer files.

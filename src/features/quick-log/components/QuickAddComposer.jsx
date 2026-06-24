@@ -4,7 +4,6 @@ import BottomComposer from '../../../components/ui/BottomComposer';
 import MealComposerForm from '../../../components/ui/MealComposerForm';
 import ComposerActionBar from '../../../components/ui/ComposerActionBar';
 import { ENTRY_SOURCE_TYPES } from '../../../domain/dailyLogs';
-import { sanitizeFoodImageForWrite } from '../../../domain/foodImages';
 import { featureKeys } from '../../../domain/features';
 import { feedbackToastMaster } from '../../../stores/uiStore.helpers';
 import { getTodayKey } from '../../../lib/utils/date';
@@ -17,7 +16,7 @@ import {
   mealComposerCategoryOptions,
   shouldAutofillMealComposerCalories,
 } from '../../../lib/forms/mealComposerDraft';
-import { deleteFoodImage, uploadFoodImage } from '../../../lib/firebase/foodImageRepo';
+import { deleteFoodImage, resolveFoodImageForSave } from '../../../lib/firebase/foodImageRepo';
 import {
   getTemplateLibraryLimitPromptCopy,
   getTemplateLibraryUsageHelperText,
@@ -171,14 +170,15 @@ export default function QuickAddComposer({
   }
 
   async function resolveFoodImagePayload() {
-    if (form.pendingFoodImage?.blob) {
-      return uploadFoodImage(userId, form.pendingFoodImage, {
+    return resolveFoodImageForSave({
+      uid: userId,
+      foodImage: form.foodImage,
+      pendingFoodImage: form.pendingFoodImage,
+      uploadOptions: {
         purpose: 'meal_image',
         source: 'quick_add',
-      });
-    }
-
-    return sanitizeFoodImageForWrite(form.foodImage);
+      },
+    });
   }
 
   async function maybeSaveTemplate(foodImage = null) {
@@ -237,10 +237,12 @@ export default function QuickAddComposer({
     }
 
     let foodImage = null;
-    const uploadedFoodImageForThisSave = Boolean(form.pendingFoodImage?.blob);
+    let uploadedFoodImageForThisSave = false;
 
     try {
-      foodImage = await resolveFoodImagePayload();
+      const resolvedFoodImage = await resolveFoodImagePayload();
+      foodImage = resolvedFoodImage.foodImage;
+      uploadedFoodImageForThisSave = resolvedFoodImage.uploaded;
     } catch (error) {
       setSubmitState('idle');
       resolveFeedback?.({

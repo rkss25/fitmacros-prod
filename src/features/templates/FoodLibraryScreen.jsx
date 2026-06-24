@@ -20,7 +20,6 @@ import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import useDeferredRemovalAction from '../../lib/hooks/useDeferredRemovalAction';
 import { ENTRY_SOURCE_TYPES } from '../../domain/dailyLogs';
-import { sanitizeFoodImageForWrite } from '../../domain/foodImages';
 import { feedbackToastMaster } from '../../stores/uiStore.helpers';
 import {
   buildTemplateMutationInput,
@@ -34,7 +33,7 @@ import {
   mealComposerDraftSources,
   shouldAutofillMealComposerCalories,
 } from '../../lib/forms/mealComposerDraft';
-import { deleteFoodImage, uploadFoodImage } from '../../lib/firebase/foodImageRepo';
+import { deleteFoodImage, hasFoodImageUploadBlob, resolveFoodImageForSave } from '../../lib/firebase/foodImageRepo';
 import { checkUsageQuota, reserveUsageQuota, usageQuotaTypes } from '../../lib/firebase/usageQuotaApi';
 import { featureKeys } from '../../domain/features';
 import { useAuthUser } from '../../stores/authStore.selectors';
@@ -137,6 +136,7 @@ export default function FoodLibraryScreen() {
   const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
   const [mealScannerOpen, setMealScannerOpen] = useState(false);
   const [voiceLogOpen, setVoiceLogOpen] = useState(false);
+  const menuActionRunIdRef = useRef(0);
 
   const normalizedSearch = searchText.trim().toLowerCase();
   const hasUnlimitedTemplates = templateAccess.allowed;
@@ -271,9 +271,27 @@ export default function FoodLibraryScreen() {
     setMenuActionState('idle');
   }
 
-  function finishMenuAction({ state, variant, message, delay = 320, afterReset }) {
+  function cancelMenuActionState() {
+    menuActionRunIdRef.current += 1;
+    resetMenuActionState();
+  }
+
+  function beginMenuAction(templateId, actionKind) {
+    menuActionRunIdRef.current += 1;
+    const runId = menuActionRunIdRef.current;
+    setMenuActionTemplateId(templateId);
+    setMenuActionKind(actionKind);
+    setMenuActionState('loading');
+    return runId;
+  }
+
+  function finishMenuAction({ runId, state, variant, message, delay = 320, afterReset }) {
     setMenuActionState(state);
     window.setTimeout(() => {
+      if (runId && runId !== menuActionRunIdRef.current) {
+        return;
+      }
+
       afterReset?.();
       resetMenuActionState();
       resolveFeedback({ variant, message });
@@ -335,6 +353,7 @@ export default function FoodLibraryScreen() {
     resetBuilder();
     closeRecurringSettings();
     setActiveMenuTemplateId('');
+    cancelMenuActionState();
     clearFeedback();
     clearTemplateError();
     if (initialForm) {
@@ -408,6 +427,7 @@ export default function FoodLibraryScreen() {
     setLogNowChecked(false);
     closeRecurringSettings();
     setActiveMenuTemplateId('');
+    cancelMenuActionState();
     clearFeedback();
     clearTemplateError();
     setBuilderOpen(true);
@@ -415,6 +435,7 @@ export default function FoodLibraryScreen() {
 
   function closeBuilder() {
     resetBuilder();
+    cancelMenuActionState();
     clearFeedback();
     setBuilderSubmitState('idle');
     setBuilderOpen(false);
@@ -439,21 +460,22 @@ export default function FoodLibraryScreen() {
   }
 
   async function resolveTemplateFoodImagePayload() {
-    if (form.pendingFoodImage?.blob) {
-      if (editingTemplateId) {
-        const quota = await reserveUsageQuota(usageQuotaTypes.mealPhotoEditChange);
-        if (!quota.allowed) {
-          throw new Error(quota.error || 'Meal photo change limit reached. Try again tomorrow.');
-        }
+    if (hasFoodImageUploadBlob(form.pendingFoodImage) && editingTemplateId) {
+      const quota = await reserveUsageQuota(usageQuotaTypes.mealPhotoEditChange);
+      if (!quota.allowed) {
+        throw new Error(quota.error || 'Meal photo change limit reached. Try again tomorrow.');
       }
-
-      return uploadFoodImage(user?.uid, form.pendingFoodImage, {
-        purpose: 'meal_image',
-        source: 'template_library',
-      });
     }
 
-    return sanitizeFoodImageForWrite(form.foodImage);
+    return resolveFoodImageForSave({
+      uid: user?.uid,
+      foodImage: form.foodImage,
+      pendingFoodImage: form.pendingFoodImage,
+      uploadOptions: {
+        purpose: 'meal_image',
+        source: 'template_library',
+      },
+    });
   }
 
   async function handleCreateOrUpdate() {
@@ -475,10 +497,12 @@ export default function FoodLibraryScreen() {
     setBuilderSubmitState('loading');
 
     let foodImage = null;
-    const uploadedFoodImageForThisSave = Boolean(form.pendingFoodImage?.blob);
+    let uploadedFoodImageForThisSave = false;
 
     try {
-      foodImage = await resolveTemplateFoodImagePayload();
+      const resolvedFoodImage = await resolveTemplateFoodImagePayload();
+      foodImage = resolvedFoodImage.foodImage;
+      uploadedFoodImageForThisSave = resolvedFoodImage.uploaded;
     } catch (error) {
       setBuilderSubmitState('idle');
       resolveFeedback({
@@ -574,9 +598,7 @@ export default function FoodLibraryScreen() {
     }
 
     setActiveMenuTemplateId('');
-    setMenuActionTemplateId(template.id);
-    setMenuActionKind('log');
-    setMenuActionState('loading');
+    const menuRunId = beginMenuAction(template.id, 'log');
 
     const created = await logFromTemplate(
       user?.uid,
@@ -590,6 +612,7 @@ export default function FoodLibraryScreen() {
 
     if (created) {
       finishMenuAction({
+        runId: menuRunId,
         state: 'success',
         variant: 'success',
         message: feedbackToastMaster.foodLogged.message,
@@ -598,6 +621,7 @@ export default function FoodLibraryScreen() {
     }
 
     finishMenuAction({
+      runId: menuRunId,
       state: 'error',
       variant: 'error',
       message: feedbackToastMaster.mealLogFailed.message,
@@ -620,11 +644,7 @@ export default function FoodLibraryScreen() {
     const { animateMenu = true } = options;
     const nextFavorite = template.favorite !== true;
 
-    if (animateMenu) {
-      setMenuActionTemplateId(template.id);
-      setMenuActionKind('favorite');
-      setMenuActionState('loading');
-    }
+    const menuRunId = animateMenu ? beginMenuAction(template.id, 'favorite') : 0;
 
     const updated = await setTemplateFavorite(
       user?.uid,
@@ -639,6 +659,7 @@ export default function FoodLibraryScreen() {
 
       if (animateMenu) {
         finishMenuAction({
+          runId: menuRunId,
           state: 'error',
           variant: 'error',
           message,
@@ -652,6 +673,7 @@ export default function FoodLibraryScreen() {
 
     if (animateMenu) {
       finishMenuAction({
+        runId: menuRunId,
         state: 'success',
         variant: 'success',
         message: nextFavorite ? feedbackToastMaster.favoriteAdded.message : feedbackToastMaster.favoriteRemoved.message,
@@ -694,14 +716,13 @@ export default function FoodLibraryScreen() {
       return;
     }
 
-    setMenuActionTemplateId(templateId);
-    setMenuActionKind('delete');
-    setMenuActionState('loading');
+    const menuRunId = beginMenuAction(templateId, 'delete');
 
     const removed = await removeTemplate(user?.uid, templateId);
 
     if (!removed) {
       finishMenuAction({
+        runId: menuRunId,
         state: 'error',
         variant: 'error',
         message:
@@ -714,6 +735,10 @@ export default function FoodLibraryScreen() {
 
     setMenuActionState('success');
     deleteAction.succeed(() => {
+      if (menuRunId !== menuActionRunIdRef.current) {
+        return;
+      }
+
       resetMenuActionState();
       resolveFeedback({
         variant: 'success',

@@ -1,4 +1,5 @@
 import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import { sanitizeFoodImageForWrite } from '../../domain/foodImages';
 import { prepareFoodImageForUpload } from '../images/imageUtility';
 import { storage } from './client';
 
@@ -24,6 +25,77 @@ export function createFoodImageId() {
   return `food-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+export function hasFoodImageUploadBlob(pendingFoodImage = null) {
+  const blob = pendingFoodImage?.blob;
+  if (!blob) {
+    return false;
+  }
+
+  if (typeof Blob === 'undefined') {
+    return typeof blob === 'object';
+  }
+
+  return blob instanceof Blob;
+}
+
+export function hasPendingFoodImagePreview(foodImage = null) {
+  return Boolean(
+    foodImage &&
+      typeof foodImage === 'object' &&
+      (foodImage.source === 'pending_upload' || foodImage.previewUrl || foodImage.url)
+  );
+}
+
+export function createFoodImageSaveError(message = 'Couldn’t save food photo.', cause = null, context = {}) {
+  const error = new Error(message);
+  error.code = cause?.code || context.code || 'food_image_save_failed';
+  error.reasonCode = error.code;
+  error.cause = cause || undefined;
+  error.context = {
+    storagePath: context.storagePath || '',
+    contentType: context.contentType || '',
+    sizeBytes: Number(context.sizeBytes || 0),
+    source: context.source || '',
+    purpose: context.purpose || '',
+  };
+  return error;
+}
+
+export async function resolveFoodImageForSave({
+  uid,
+  foodImage = null,
+  pendingFoodImage = null,
+  uploadOptions = {},
+} = {}) {
+  if (hasFoodImageUploadBlob(pendingFoodImage)) {
+    return {
+      foodImage: await uploadFoodImage(uid, pendingFoodImage, uploadOptions),
+      uploaded: true,
+    };
+  }
+
+  const persistedFoodImage = sanitizeFoodImageForWrite(foodImage);
+  if (persistedFoodImage) {
+    return {
+      foodImage: persistedFoodImage,
+      uploaded: false,
+    };
+  }
+
+  if (hasPendingFoodImagePreview(foodImage)) {
+    throw createFoodImageSaveError('Couldn’t save food photo. Please choose the photo again.', null, {
+      code: 'food_image_pending_blob_missing',
+      source: uploadOptions.source,
+      purpose: uploadOptions.purpose,
+    });
+  }
+
+  return {
+    foodImage: null,
+    uploaded: false,
+  };
+}
+
 export async function uploadFoodImage(uid, optimizedImage, options = {}) {
   if (!uid) {
     throw new Error('Sign in before adding a food photo.');
@@ -38,21 +110,38 @@ export async function uploadFoodImage(uid, optimizedImage, options = {}) {
   const contentType = blob.type || optimizedUpload?.contentType || 'image/webp';
   const storagePath = getFoodImageStoragePath(uid, options.imageId, contentType);
   const storageRef = ref(storage, storagePath);
+  const uploadContext = {
+    storagePath,
+    contentType,
+    sizeBytes: Number(blob.size || optimizedUpload?.sizeBytes || 0),
+    purpose: options.purpose || 'meal_image',
+    source: options.source || 'meal_composer',
+  };
+
+  let uploaded = false;
 
   try {
     await uploadBytes(storageRef, blob, {
       contentType,
       customMetadata: {
         ownerUid: uid,
-        purpose: options.purpose || 'meal_image',
-        source: options.source || 'meal_composer',
+        purpose: uploadContext.purpose,
+        source: uploadContext.source,
       },
     });
-  } catch {
-    throw new Error('Couldn’t save food photo.');
-  }
+    uploaded = true;
 
-  foodImageUrlCache.delete(storagePath);
+    const downloadUrl = await getDownloadURL(storageRef);
+    if (downloadUrl) {
+      foodImageUrlCache.set(storagePath, downloadUrl);
+    }
+  } catch (error) {
+    foodImageUrlCache.delete(storagePath);
+    if (uploaded) {
+      deleteObject(storageRef).catch(() => {});
+    }
+    throw createFoodImageSaveError('Couldn’t save food photo.', error, uploadContext);
+  }
 
   return {
     source: 'uploaded',
@@ -60,7 +149,7 @@ export async function uploadFoodImage(uid, optimizedImage, options = {}) {
     contentType,
     width: Number(optimizedUpload?.width || 0),
     height: Number(optimizedUpload?.height || 0),
-    sizeBytes: Number(blob.size || optimizedUpload?.sizeBytes || 0),
+    sizeBytes: uploadContext.sizeBytes,
   };
 }
 

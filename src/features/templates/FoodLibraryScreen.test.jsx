@@ -159,7 +159,8 @@ vi.mock('../../lib/firebase/usageQuotaApi', () => ({
 
 vi.mock('../../lib/firebase/foodImageRepo', () => ({
   deleteFoodImage: vi.fn(),
-  uploadFoodImage: vi.fn(),
+  hasFoodImageUploadBlob: vi.fn(() => false),
+  resolveFoodImageForSave: vi.fn().mockResolvedValue({ foodImage: null, uploaded: false }),
 }));
 
 import FoodLibraryScreen from './FoodLibraryScreen';

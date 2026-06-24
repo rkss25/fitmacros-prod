@@ -72,7 +72,7 @@ export default function TemplateLibrarySection({
                 name={template.name}
                 category={template.category}
                 foodIconId={template.foodIconId || ''}
-                    foodImage={template.foodImage || null}
+                foodImage={template.foodImage || null}
                 leadingIndicator={template?.recurringLog?.enabled ? <AutoLogIndicator /> : null}
                 trailingIndicator={
                   templateLocked ? <PremiumLockBadge title="Premium locked saved meal" /> : null
@@ -126,7 +126,11 @@ function getMenuTriggerLoadingTitle(actionKind) {
     return 'Saving…';
   }
 
-  return 'Logging…';
+  if (actionKind === 'log') {
+    return 'Logging…';
+  }
+
+  return 'Working…';
 }
 
 
@@ -139,7 +143,11 @@ function getMenuTriggerErrorTitle(actionKind) {
     return 'Favorite failed';
   }
 
-  return 'Log failed';
+  if (actionKind === 'log') {
+    return 'Log failed';
+  }
+
+  return 'Action failed';
 }
 
 function getMenuTriggerSuccessTitle(actionKind) {
@@ -151,5 +159,9 @@ function getMenuTriggerSuccessTitle(actionKind) {
     return 'Saved';
   }
 
-  return 'Logged';
+  if (actionKind === 'log') {
+    return 'Logged';
+  }
+
+  return 'Done';
 }
