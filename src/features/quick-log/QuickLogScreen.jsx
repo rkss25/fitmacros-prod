@@ -572,6 +572,7 @@ export default function QuickLogScreen() {
                     titleText={entry.templateName}
                     name={entry.templateName}
                     category={entry.category}
+                    description={entry.description || entry.templateSnapshot?.description || template?.description || ''}
                     foodIconId={entry.foodIconId || entry.templateSnapshot?.foodIconId || template?.foodIconId || ''}
                     foodImage={entry.foodImage || entry.templateSnapshot?.foodImage || template?.foodImage || null}
                     showServings={false}
@@ -669,6 +670,7 @@ export default function QuickLogScreen() {
                     titleText={template.name}
                     name={template.name}
                     category={template.category}
+                    description={template.description || ''}
                     foodIconId={template.foodIconId || ''}
                     foodImage={template.foodImage || null}
                     showServings={false}
@@ -749,6 +751,7 @@ export default function QuickLogScreen() {
                   titleText={food.name}
                   name={food.name}
                   category={food.category}
+                  description={food.description || ''}
                   foodIconId={food.foodIconId || ''}
                   foodImage={food.foodImage || null}
                   showServings={false}
@@ -822,6 +825,7 @@ export default function QuickLogScreen() {
                     titleText={template.name}
                     name={template.name}
                     category={template.category}
+                    description={template.description || ''}
                     foodIconId={template.foodIconId || ''}
                     foodImage={template.foodImage || null}
                     showServings={false}

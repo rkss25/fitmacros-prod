@@ -71,6 +71,7 @@ export default function TemplateLibrarySection({
                 titleText={template.name}
                 name={template.name}
                 category={template.category}
+                description={template.description || ''}
                 foodIconId={template.foodIconId || ''}
                 foodImage={template.foodImage || null}
                 leadingIndicator={template?.recurringLog?.enabled ? <AutoLogIndicator /> : null}

@@ -35,11 +35,14 @@ export default function BottomComposer({
   variant = 'compact',
   zIndex = 1200,
   showCloseButton = true,
+  showHeader = true,
+  bodyPadding = 'default',
   dismissOnBackdrop = true,
   headerAlign = 'center',
   surface = 'default',
   initialFocusTarget = 'first-focusable',
   heightMode = 'fixed',
+  ariaLabel = '',
 }) {
   const titleId = useId();
   const dialogRef = useRef(null);
@@ -60,6 +63,9 @@ export default function BottomComposer({
   const isBottomSheet = presentation === 'bottom-sheet';
   const hasFooter = Boolean(footer);
   const isContentHeight = heightMode === 'content';
+  const resolvedDialogLabel = ariaLabel || title || 'Dialog';
+  const hasHeader = Boolean(showHeader);
+  const isFlushBody = bodyPadding === 'none';
 
   useFocusTrap({ enabled: open, containerRef: dialogRef, onClose, initialFocusTarget });
 
@@ -516,6 +522,7 @@ export default function BottomComposer({
             hasFooter ? styles.sheetWithFooter : '',
             isBottomSheet ? styles.sheetBottom : styles.sheetCentered,
             isContentHeight ? styles.sheetContentHeight : '',
+            !hasHeader ? styles.sheetNoHeader : '',
             dragging ? styles.sheetDragging : '',
           ].filter(Boolean).join(' ')}
           style={{
@@ -540,23 +547,35 @@ export default function BottomComposer({
             onPointerUp={handleDragEnd}
             onPointerCancel={handleDragCancel}
           />
+          {hasHeader ? (
+            <div
+              className={[
+                styles.header,
+                headerAlign === 'center' ? styles.headerCentered : '',
+              ].filter(Boolean).join(' ')}
+            >
+              <div className={styles.headerCopy}>
+                {title ? <div id={titleId} className={styles.title}>{title}</div> : <div id={titleId} className={styles.visuallyHidden}>{resolvedDialogLabel}</div>}
+                {subtitle ? <div className={styles.subtitle}>{subtitle}</div> : null}
+              </div>
+              {showCloseButton ? (
+                <div className={styles.headerClose}>
+                  <Button variant="compactUtility" onClick={requestClose} title="Close">Close</Button>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <div id={titleId} className={styles.visuallyHidden}>{resolvedDialogLabel}</div>
+          )}
           <div
+            ref={bodyRef}
             className={[
-              styles.header,
-              headerAlign === 'center' ? styles.headerCentered : '',
+              styles.body,
+              isFlushBody ? styles.bodyFlush : '',
             ].filter(Boolean).join(' ')}
           >
-            <div className={styles.headerCopy}>
-              {title ? <div id={titleId} className={styles.title}>{title}</div> : <div id={titleId} className={styles.visuallyHidden}>Dialog</div>}
-              {subtitle ? <div className={styles.subtitle}>{subtitle}</div> : null}
-            </div>
-            {showCloseButton ? (
-              <div className={styles.headerClose}>
-                <Button variant="compactUtility" onClick={requestClose} title="Close">Close</Button>
-              </div>
-            ) : null}
+            {children}
           </div>
-          <div ref={bodyRef} className={styles.body}>{children}</div>
           {canScrollDown ? (
             <ScrollDownIndicator
               className={[

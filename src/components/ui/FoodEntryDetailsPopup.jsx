@@ -1,11 +1,16 @@
 import { useState } from 'react';
 
-import { formatNumber, formatValueWithUnit } from '../../lib/utils/format';
+import { formatNumber } from '../../lib/utils/format';
+import { appIcons } from './appIcons';
 import BottomComposer from './BottomComposer';
 import FoodIconBadge from './FoodIconBadge';
 import FoodImageFrame from './FoodImageFrame';
 import MacroSplitPreview from './MacroSplitPreview';
 import styles from './FoodEntryDetailsPopup.module.css';
+
+const DetailDescriptionIcon = appIcons.composer.description;
+const DetailServingIcon = appIcons.composer.serving;
+const DetailCategoryIcon = appIcons.composer.category;
 
 function joinClassNames(...values) {
   return values.filter(Boolean).join(' ');
@@ -14,12 +19,14 @@ function joinClassNames(...values) {
 export default function FoodEntryDetailsPopup({
   title,
   category,
+  description = '',
   foodIconId = '',
   foodImage = null,
   kcal,
   proteinG,
   carbsG,
   fatG,
+  servings = 1,
   action = null,
   triggerClassName = '',
   children,
@@ -31,7 +38,9 @@ export default function FoodEntryDetailsPopup({
     fatG,
   };
   const resolvedTitle = title || 'Food details';
-  const resolvedCategory = category || 'Meal';
+  const resolvedCategory = normalizeCategoryLabel(category);
+  const resolvedServing = formatServingLabel(servings);
+  const resolvedDescription = normalizeDescription(description);
 
   return (
     <span className={styles.triggerWrap}>
@@ -45,17 +54,19 @@ export default function FoodEntryDetailsPopup({
       <BottomComposer
         open={open}
         onClose={() => setOpen(false)}
-        title="Food details"
-        subtitle={resolvedCategory}
-        width="420px"
-        surface="foodEntry"
-        heightMode="content"
+        ariaLabel={`${resolvedTitle} details`}
+        width="460px"
+        surface="card"
         dismissOnBackdrop
-        headerAlign="center"
+        showHeader={false}
+        bodyPadding="none"
+        initialFocusTarget="container"
       >
         <FoodDetailContent
           title={resolvedTitle}
           category={resolvedCategory}
+          description={resolvedDescription}
+          serving={resolvedServing}
           foodIconId={foodIconId}
           foodImage={foodImage}
           kcal={kcal}
@@ -73,6 +84,8 @@ export default function FoodEntryDetailsPopup({
 function FoodDetailContent({
   title,
   category,
+  description,
+  serving,
   foodIconId,
   foodImage,
   kcal,
@@ -82,13 +95,6 @@ function FoodDetailContent({
   macroForm,
   action,
 }) {
-  const calorieText = formatValueWithUnit(kcal, 'kcal');
-  const macroSummary = [
-    `${formatValueWithUnit(proteinG, 'g')} protein`,
-    `${formatValueWithUnit(carbsG, 'g')} carbs`,
-    `${formatValueWithUnit(fatG, 'g')} fats`,
-  ].join(' • ');
-
   return (
     <article className={styles.detailsSurface} aria-label={`${title} details`}>
       <div className={styles.heroPanel}>
@@ -114,23 +120,74 @@ function FoodDetailContent({
         {action ? <div className={styles.heroAction}>{action}</div> : null}
       </div>
 
-      <div className={styles.titleBlock}>
-        <p className={styles.eyebrow}>{category || 'Meal'}</p>
-        <h3 className={styles.foodTitle}>{title}</h3>
-        <p className={styles.foodMeta}>{calorieText} • {macroSummary}</p>
-      </div>
-
-      <section className={styles.nutritionCard} aria-label="Nutrition summary">
-        <div className={styles.nutritionHeader}>
-          <span className={styles.nutritionLabel}>Nutrition</span>
-          <span className={styles.nutritionCalories}>{formatNumber(kcal)} kcal</span>
+      <div className={styles.contentPanel}>
+        <div className={styles.metaRail} aria-label="Food summary details">
+          <DetailMetaItem
+            icon={DetailCategoryIcon}
+            label="Category"
+            value={category}
+          />
+          <DetailMetaItem
+            icon={DetailServingIcon}
+            label="Serving"
+            value={serving}
+          />
+          <DetailMetaItem
+            icon={DetailDescriptionIcon}
+            label="Description"
+            value={description ? 'Added' : 'None'}
+          />
         </div>
-        <MacroSplitPreview
-          form={macroForm}
-          variant="details"
-          kcal={Number(kcal || 0)}
-        />
-      </section>
+
+        <div className={styles.titleBlock}>
+          <h3 className={styles.foodTitle}>{title}</h3>
+          <p className={joinClassNames(styles.descriptionText, !description ? styles.descriptionMuted : '')}>
+            {description || 'No description added yet.'}
+          </p>
+        </div>
+
+        <section className={styles.macroSplitSection} aria-label="Macro split">
+          <MacroSplitPreview
+            form={macroForm}
+            variant="details"
+            kcal={Number(kcal || 0)}
+          />
+        </section>
+      </div>
     </article>
   );
+}
+
+function DetailMetaItem({ icon: Icon, label, value }) {
+  return (
+    <div className={styles.metaItem}>
+      <span className={styles.metaIconWrap} aria-hidden="true">
+        <Icon size={22} strokeWidth={2.15} />
+      </span>
+      <span className={styles.metaCopy}>
+        <span className={styles.metaLabel}>{label}</span>
+        <span className={styles.metaValue}>{value}</span>
+      </span>
+    </div>
+  );
+}
+
+function normalizeCategoryLabel(category) {
+  const raw = String(category || '').trim();
+  if (!raw) return 'Meal';
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
+
+function normalizeDescription(description) {
+  return String(description || '').trim();
+}
+
+function formatServingLabel(servings) {
+  const amount = Number(servings || 1);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return '1 serving';
+  }
+
+  const formatted = formatNumber(amount);
+  return `${formatted} serving${amount === 1 ? '' : 's'}`;
 }

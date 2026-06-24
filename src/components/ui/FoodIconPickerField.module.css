@@ -68,6 +68,12 @@
 
 .triggerButtonSelected {
   color: var(--text-primary);
+  border-radius: var(--radius-lg);
+}
+
+.selectedFoodImageBadge {
+  --food-image-frame-radius: var(--radius-lg);
+  border-radius: var(--radius-lg);
 }
 
 .pickerPanel {

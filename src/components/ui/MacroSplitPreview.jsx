@@ -21,7 +21,7 @@ export default function MacroSplitPreview({ form = {}, title = 'Macro Split', su
                 <span className={styles.detailsDot} style={{ '--macro-card-color': metric.color }} aria-hidden="true" />
                 <span className={styles.detailsLabel}>{metric.label}</span>
               </span>
-              <span className={styles.detailsValue}>{formatMacroSplitValue(metric.grams)} ({metric.percentage}%)</span>
+              <span className={styles.detailsValue}>{formatMacroSplitValue(metric.grams)}g ({metric.percentage}%)</span>
             </div>
           ))}
         </div>

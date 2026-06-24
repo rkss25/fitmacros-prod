@@ -65,6 +65,7 @@ export default function MealCategoryLogCard({
                   actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
                   name={entry.templateName || entry.name}
                   category={entry.category}
+                  description={entry.description || entry.templateSnapshot?.description || template?.description || ''}
                   foodIconId={entry.foodIconId || entry.templateSnapshot?.foodIconId || ''}
                   foodImage={entry.foodImage || entry.templateSnapshot?.foodImage || null}
                   proteinG={entry.proteinG}

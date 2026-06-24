@@ -86,11 +86,11 @@
 .detailsContainer {
   grid-template-columns: 84px 146px;
   align-items: center;
-  justify-content: start;
+  justify-content: center;
   width: auto;
   max-width: 100%;
   box-sizing: border-box;
-  gap: 20px;
+  gap: 22px;
   padding: 0;
   border: none;
   background: transparent;
@@ -136,7 +136,7 @@
 .detailsList {
   min-width: 0;
   width: 100%;
-  max-width: 146px;
+  max-width: 156px;
   display: grid;
   gap: 8px;
 }

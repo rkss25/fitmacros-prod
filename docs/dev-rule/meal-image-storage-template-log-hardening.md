@@ -91,3 +91,20 @@ Current guardrails:
 - Food details now use the shared `BottomComposer` shell rather than a custom popover, so drag, close, overlay, safe-area, and mobile/desktop behavior stay consistent with existing composers.
 
 This was a frontend/shared UI hardening pass only. Firebase Functions, Firestore rules, Storage rules, Storage bucket configuration, indexes, profile-photo architecture, scanner backend logic, and barcode backend logic were intentionally untouched.
+
+## 2026-06-24 — Food details hero sheet refinement
+
+The food details sheet now follows the same shared composer contract as meal composers while presenting a recipe-book-style read-only food profile.
+
+Current guardrails:
+
+- Food details must keep using the shared `BottomComposer` shell. It should not return to a custom popover implementation.
+- The food details sheet uses the same composer width/height contract as meal composers, but hides the visible header/close row so the content starts with the hero image.
+- The large hero image remains owned by `FoodImageFrame`; the edge treatment is a theme-aware mask over the image, not a separate blurred background.
+- Category, serving, and description metadata belong in the shared food details content layer with larger shared composer icon roles.
+- Macro split remains the single source for displayed kcal/macro values in details. Do not repeat kcal/protein/carbs/fat in a separate title meta line or card wrapper.
+- Macro values in the details split include `g` units and stay centered.
+- Meal composer selected-image thumbnails must use shared rounded corners through the same food-image presentation layer.
+
+This was frontend/shared UI only. Backend Storage, Firebase Functions, Firestore rules, Storage rules, indexes, profile-photo architecture, barcode handoff, and Meal Scan backend behavior remain unchanged.
+

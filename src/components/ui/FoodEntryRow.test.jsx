@@ -27,6 +27,7 @@ function renderFoodEntryRow() {
     <FoodEntryRow
       name="Grilled salmon"
       category="Dinner"
+      description="Pan-seared salmon with lemon and greens."
       foodIconId="salmon-fillet"
       kcal={430}
       proteinG={38}
@@ -106,7 +107,7 @@ describe('FoodEntryRow', () => {
 
     fireEvent.click(screen.getByRole('img', { name: /grilled salmon icon/i }));
 
-    expect(await screen.findByRole('dialog', { name: /food details/i })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: /grilled salmon details/i })).toBeInTheDocument();
   });
 
   it('opens food details from the shared food name trigger', async () => {
@@ -114,7 +115,7 @@ describe('FoodEntryRow', () => {
 
     fireEvent.click(screen.getByText('Grilled salmon'));
 
-    expect(await screen.findByRole('dialog', { name: /food details/i })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: /grilled salmon details/i })).toBeInTheDocument();
   });
 
   it('renders food details inside the shared composer sheet', async () => {
@@ -122,8 +123,8 @@ describe('FoodEntryRow', () => {
 
     fireEvent.click(screen.getByRole('img', { name: /grilled salmon icon/i }));
 
-    expect(await screen.findByRole('dialog', { name: /food details/i })).toBeInTheDocument();
-    expect(screen.getByText('Nutrition')).toBeInTheDocument();
-    expect(screen.getByText(/430 kcal/i)).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: /grilled salmon details/i })).toBeInTheDocument();
+    expect(screen.getByText('Pan-seared salmon with lemon and greens.')).toBeInTheDocument();
+    expect(screen.getByText(/38g \(37%\)/i)).toBeInTheDocument();
   });
 });

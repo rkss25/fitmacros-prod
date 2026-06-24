@@ -489,6 +489,7 @@ export default function FoodIconPickerField({
             size="lg"
             presentation="bare"
             imageLoading="eager"
+            className={selectedImage ? styles.selectedFoodImageBadge : ''}
           />
         ) : (
           <span className={styles.emptyIconBox} aria-hidden="true">

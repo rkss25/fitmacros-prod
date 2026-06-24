@@ -19,7 +19,7 @@ const FOOD_IMAGE_DISPLAY_FRAME_BY_VARIANT = {
     objectPosition: '50% 50%',
   },
   hero: {
-    aspectRatio: '4 / 3',
+    aspectRatio: '16 / 11',
     objectPosition: '50% 50%',
   },
 };

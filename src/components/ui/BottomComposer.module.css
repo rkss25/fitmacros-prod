@@ -77,6 +77,14 @@
   min-height: 0;
 }
 
+.sheetNoHeader {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.sheetContentHeight.sheetNoHeader {
+  grid-template-rows: minmax(0, auto) auto;
+}
+
 
 .sheetDragging {
   transition: none;
@@ -156,6 +164,10 @@
   overscroll-behavior: contain;
 }
 
+.bodyFlush {
+  padding: 0;
+}
+
 .sheetWithFooter .body {
   padding-bottom: 18px;
 }
@@ -176,6 +188,10 @@
 @media (max-width: 420px) {
   .body {
     padding-inline: 16px;
+  }
+
+  .bodyFlush {
+    padding: 0;
   }
 
   .sheetWithFooter .body {

@@ -240,6 +240,9 @@ export const appIcons = {
     foodImage: Image,
     foodSummary: ClipboardList,
     macroSplit: PieChart,
+    category: UtensilsCrossed,
+    serving: Scale,
+    description: FileText,
   },
   history: {
     sort: ArrowUpDown,

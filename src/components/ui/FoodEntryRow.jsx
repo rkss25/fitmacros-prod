@@ -15,6 +15,7 @@ const NAME_DRAG_RETURN_MS = 180;
 export default function FoodEntryRow({
   name,
   category,
+  description = '',
   foodIconId = '',
   foodImage = null,
   titleText = '',
@@ -193,6 +194,7 @@ export default function FoodEntryRow({
       <FoodEntryDetailsPopup
         title={resolvedTitle}
         category={category}
+        description={description}
         foodIconId={foodIconId}
         foodImage={foodImage}
         kcal={kcal}
