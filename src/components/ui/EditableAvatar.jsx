@@ -301,7 +301,7 @@ export default function EditableAvatar({
           cameraError={cameraError}
           cameraNotice={cameraNotice}
           frozenFrame={cameraPreviewUrl}
-          previewStyle={buildProfileCameraPreviewStyle({ zoomValue: cameraZoomValue })}
+          previewStyle={buildProfileCameraPreviewStyle({ zoomValue: cameraZoomValue, mirrored: !cameraPreviewUrl })}
           zoomPresets={cameraZoomPresets}
           zoomControlsActive={cameraZoomControlsActive}
           onZoomPreset={applyCameraZoom}
@@ -445,10 +445,13 @@ function normalizeProfileCameraZoomValue(value) {
   return Math.min(3, Math.max(1, number));
 }
 
-function buildProfileCameraPreviewStyle({ zoomValue = 1 } = {}) {
+function buildProfileCameraPreviewStyle({ zoomValue = 1, mirrored = true } = {}) {
   const normalizedZoom = normalizeProfileCameraZoomValue(zoomValue);
+  const transforms = [];
+  if (mirrored) transforms.push('scaleX(-1)');
+  if (normalizedZoom > 1) transforms.push(`scale(${normalizedZoom})`);
   return {
-    transform: normalizedZoom > 1 ? `scaleX(-1) scale(${normalizedZoom})` : 'scaleX(-1)',
+    transform: transforms.join(' ') || 'none',
     transformOrigin: 'center center',
   };
 }
@@ -473,6 +476,8 @@ async function captureProfilePhotoFromVideo(video) {
     throw new Error('Unable to capture this photo.');
   }
 
+  context.translate(outputWidth, 0);
+  context.scale(-1, 1);
   context.drawImage(video, 0, 0, sourceWidth, sourceHeight, 0, 0, outputWidth, outputHeight);
   const blob = await new Promise((resolve) => {
     canvas.toBlob(resolve, 'image/webp', 0.9);

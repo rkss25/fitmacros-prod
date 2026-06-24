@@ -236,6 +236,36 @@ describe('scannerResultMapping', () => {
   });
 
 
+  it('carries Barcode Scanner captured food image drafts into the composer form', () => {
+    const pendingFoodImage = {
+      blob: new Blob(['barcode-frame'], { type: 'image/webp' }),
+      contentType: 'image/webp',
+      width: 640,
+      height: 480,
+      sizeBytes: 90000,
+    };
+    const foodImage = {
+      source: 'pending_upload',
+      previewUrl: 'blob:barcode-frame-photo',
+      contentType: 'image/webp',
+      width: 640,
+      height: 480,
+      sizeBytes: 90000,
+    };
+
+    const form = buildMealFormFromScannerResult({
+      type: 'barcode',
+      name: 'Tuna',
+      barcode: '1234567890123',
+      totals: { calories: 60, protein: 7, carbs: 2, fat: 7 },
+      foodImage,
+      pendingFoodImage,
+    }, 'quick_log');
+
+    expect(form.foodImage).toBe(foodImage);
+    expect(form.pendingFoodImage).toBe(pendingFoodImage);
+  });
+
   it('carries Meal Scanner captured food image drafts into the composer form', () => {
     const pendingFoodImage = {
       blob: new Blob(['optimized'], { type: 'image/webp' }),

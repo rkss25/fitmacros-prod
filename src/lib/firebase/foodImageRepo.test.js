@@ -1,23 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const prepareFoodImageForUploadMock = vi.fn();
-const uploadBytesMock = vi.fn();
-const getDownloadURLMock = vi.fn();
-const refMock = vi.fn((storage, path) => ({ storage, path }));
+const getIdTokenMock = vi.fn();
 
 vi.mock('../images/imageUtility', () => ({
   prepareFoodImageForUpload: (...args) => prepareFoodImageForUploadMock(...args),
 }));
 
-vi.mock('firebase/storage', () => ({
-  deleteObject: vi.fn(),
-  getDownloadURL: (...args) => getDownloadURLMock(...args),
-  ref: (...args) => refMock(...args),
-  uploadBytes: (...args) => uploadBytesMock(...args),
-}));
-
 vi.mock('./client', () => ({
-  storage: { app: { name: 'test' } },
+  appRuntimeConfig: {
+    firebase: {
+      config: { projectId: 'fitmacros-test' },
+      functionsRegion: 'us-central1',
+      useEmulators: false,
+      logLevel: 'silent',
+    },
+  },
+  auth: {
+    currentUser: {
+      uid: 'user-1',
+      getIdToken: (...args) => getIdTokenMock(...args),
+    },
+  },
 }));
 
 const {
@@ -29,6 +33,7 @@ const {
 describe('foodImageRepo', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    getIdTokenMock.mockResolvedValue('token-1');
     prepareFoodImageForUploadMock.mockResolvedValue({
       blob: new Blob(['optimized'], { type: 'image/webp' }),
       contentType: 'image/webp',
@@ -36,11 +41,34 @@ describe('foodImageRepo', () => {
       height: 480,
       sizeBytes: 24,
     });
-    uploadBytesMock.mockResolvedValue({});
-    getDownloadURLMock.mockResolvedValue('https://storage.example/meal-photo.webp');
+    globalThis.fetch = vi.fn(async (url, request) => {
+      const body = JSON.parse(String(request?.body || '{}'));
+      if (String(url).includes('getMealImageDataUrl')) {
+        return {
+          ok: true,
+          json: async () => ({ ok: true, dataUrl: 'data:image/webp;base64,preview' }),
+        };
+      }
+
+      return {
+        ok: true,
+        json: async () => ({
+          ok: true,
+          foodImage: {
+            source: 'uploaded',
+            storagePath: `meal_images/user-1/${body.imageId}.webp`,
+            contentType: body.contentType,
+            width: body.width,
+            height: body.height,
+            sizeBytes: 9,
+          },
+          dataUrl: 'data:image/webp;base64,uploaded',
+        }),
+      };
+    });
   });
 
-  it('routes every uploaded food image through the shared image utility before Storage upload', async () => {
+  it('routes every uploaded food image through the shared image utility before backend Storage upload', async () => {
     const rawFile = new File(['raw'], 'raw-camera.jpg', { type: 'image/jpeg' });
 
     const saved = await uploadFoodImage('user-1', rawFile, {
@@ -50,15 +78,21 @@ describe('foodImageRepo', () => {
     });
 
     expect(prepareFoodImageForUploadMock).toHaveBeenCalledWith(rawFile);
-    expect(refMock).toHaveBeenCalledWith(expect.anything(), 'meal_images/user-1/photo-1.webp');
-    expect(uploadBytesMock).toHaveBeenCalledWith(
-      expect.objectContaining({ path: 'meal_images/user-1/photo-1.webp' }),
-      expect.any(Blob),
-      expect.objectContaining({ contentType: 'image/webp' }),
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      'https://us-central1-fitmacros-test.cloudfunctions.net/uploadMealImage',
+      expect.objectContaining({
+        method: 'POST',
+        headers: expect.objectContaining({ Authorization: 'Bearer token-1' }),
+      }),
     );
-    expect(getDownloadURLMock).toHaveBeenCalledWith(
-      expect.objectContaining({ path: 'meal_images/user-1/photo-1.webp' }),
-    );
+    expect(JSON.parse(globalThis.fetch.mock.calls[0][1].body)).toEqual(expect.objectContaining({
+      contentType: 'image/webp',
+      imageId: 'photo-1',
+      purpose: 'meal_image',
+      source: 'quick_add',
+      width: 640,
+      height: 480,
+    }));
     expect(saved).toEqual({
       source: 'uploaded',
       storagePath: 'meal_images/user-1/photo-1.webp',
@@ -69,7 +103,7 @@ describe('foodImageRepo', () => {
     });
   });
 
-  it('caches the download URL after upload so the just-saved entry can render its photo immediately', async () => {
+  it('caches the returned data URL after upload so the just-saved entry can render its photo immediately', async () => {
     const saved = await uploadFoodImage('user-1', new File(['raw'], 'raw.jpg', { type: 'image/jpeg' }), {
       imageId: 'photo-2',
       purpose: 'meal_image',
@@ -78,24 +112,28 @@ describe('foodImageRepo', () => {
 
     const url = await getFoodImageDownloadUrl(saved);
 
-    expect(url).toBe('https://storage.example/meal-photo.webp');
-    expect(getDownloadURLMock).toHaveBeenCalledTimes(1);
+    expect(url).toBe('data:image/webp;base64,uploaded');
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
   });
 
-  it('preserves Firebase Storage error details when upload fails', async () => {
-    const storageError = Object.assign(new Error('Bucket not found'), {
-      code: 'storage/bucket-not-found',
-    });
-    uploadBytesMock.mockRejectedValue(storageError);
+  it('preserves backend Storage error details when upload fails fast', async () => {
+    globalThis.fetch = vi.fn(async () => ({
+      ok: false,
+      status: 502,
+      json: async () => ({
+        code: 'meal_image_storage_unavailable',
+        error: 'Couldn’t reach food photo storage. Check your connection and try again.',
+      }),
+    }));
 
     await expect(uploadFoodImage('user-1', new File(['raw'], 'raw.jpg', { type: 'image/jpeg' }), {
       imageId: 'photo-3',
       purpose: 'meal_image',
       source: 'quick_add',
     })).rejects.toMatchObject({
-      message: 'Couldn’t save food photo.',
-      code: 'storage/bucket-not-found',
-      reasonCode: 'storage/bucket-not-found',
+      message: 'Couldn’t reach food photo storage. Check your connection and try again.',
+      code: 'meal_image_storage_unavailable',
+      reasonCode: 'meal_image_storage_unavailable',
       context: expect.objectContaining({
         storagePath: 'meal_images/user-1/photo-3.webp',
         contentType: 'image/webp',

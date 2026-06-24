@@ -51,3 +51,19 @@ Meal Scan now separates product usage from provider-abuse protection:
 While estimation is in progress, closing the scanner asks for confirmation. Closing the UI does not cancel a request that already reached the backend. If that backend request completes successfully, normal Meal Scan usage may still be consumed; if it fails/unreadable, only failed-attempt protection applies.
 
 The Gemini prompt text remains documented in `functions/foodScannerHelpers.js` and was not changed in this pass.
+
+
+## 2026-06-24 — Barcode photo handoff and provider-busy distinction
+
+Barcode Scanner now follows the same composer-photo handoff principle as Meal Scan:
+
+- When a barcode is detected by camera, the current camera frame is snapshotted, optimized through the shared image utility, and passed into the meal composer as `pendingFoodImage`.
+- When a user manually enters a barcode and taps the final check, the current camera frame is snapshotted before product lookup if the camera is available.
+- If the camera is unavailable, barcode lookup continues without attaching a photo.
+- If lookup fails, the snapshot remains transient and is not uploaded/saved.
+
+Meal Scan provider failures are now differentiated from user photo failures:
+
+- Gemini/provider high-demand or unavailable responses use provider-busy copy: `Meal Scan is busy right now. Try again shortly.`
+- Provider-unavailable failures do not count toward the user's bad-photo failed-attempt cooldown.
+- Unreadable/no-estimate or non-provider parse failures still count toward failed-attempt protection.

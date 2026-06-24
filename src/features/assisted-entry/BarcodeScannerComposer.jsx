@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserMultiFormatReader } from '@zxing/browser';
 
+import { blobToObjectUrl, optimizeFoodImage } from '../../lib/images/imageUtility';
 import SearchField from '../../components/ui/SearchField';
 import { lookupBarcodeValue, normalizeScannerBarcode } from './scannerCaptureProcessors';
 import {
@@ -85,9 +86,9 @@ export default function BarcodeScannerComposer({
     }
 
     detectedBarcodeRef.current = barcode;
-    const frame = captureVideoFrame(videoRef.current);
-    if (frame) {
-      setFrozenFrame(frame);
+    const snapshot = captureVideoFrameSnapshot(videoRef.current);
+    if (snapshot?.previewUrl) {
+      setFrozenFrame(snapshot.previewUrl);
     }
     setManualBarcode(barcode);
     setPendingResult(null);
@@ -99,7 +100,10 @@ export default function BarcodeScannerComposer({
 
     try {
       setStatusText(STATUS.lookup);
-      const response = await lookupBarcodeValue(barcode);
+      const [response, foodImageDraft] = await Promise.all([
+        lookupBarcodeValue(barcode),
+        snapshot?.file ? buildBarcodeFoodImageDraft(snapshot.file).catch(() => null) : Promise.resolve(null),
+      ]);
 
       if (!response.ok || !response.result) {
         setStatusText(STATUS.ready);
@@ -107,7 +111,10 @@ export default function BarcodeScannerComposer({
         return;
       }
 
-      setPendingResult(response.result);
+      setPendingResult({
+        ...response.result,
+        ...(foodImageDraft || {}),
+      });
       setPendingBarcode(barcode);
       setStatusText(STATUS.readyProduct);
     } catch {
@@ -295,8 +302,17 @@ export default function BarcodeScannerComposer({
     setStatusText(STATUS.lookup);
     setError('');
 
+    const snapshot = captureVideoFrameSnapshot(videoRef.current);
+    if (snapshot?.previewUrl) {
+      setFrozenFrame(snapshot.previewUrl);
+    }
+    stopScanner();
+
     try {
-      const response = await lookupBarcodeValue(barcode);
+      const [response, foodImageDraft] = await Promise.all([
+        lookupBarcodeValue(barcode),
+        snapshot?.file ? buildBarcodeFoodImageDraft(snapshot.file).catch(() => null) : Promise.resolve(null),
+      ]);
 
       if (!response.ok || !response.result) {
         setConfirmState('idle');
@@ -305,11 +321,13 @@ export default function BarcodeScannerComposer({
         return;
       }
 
-      setPendingResult(response.result);
+      setPendingResult({
+        ...response.result,
+        ...(foodImageDraft || {}),
+      });
       setPendingBarcode(barcode);
       setStatusText(STATUS.readyProduct);
       setConfirmState('idle');
-      stopScanner();
     } catch {
       setConfirmState('idle');
       setStatusText(STATUS.ready);
@@ -364,26 +382,64 @@ export default function BarcodeScannerComposer({
     />
   );
 }
-function captureVideoFrame(videoElement) {
+async function buildBarcodeFoodImageDraft(file) {
+  const optimizedImage = await optimizeFoodImage(file);
+  const previewUrl = await blobToObjectUrl(optimizedImage.blob);
+
+  return {
+    foodImage: {
+      source: 'pending_upload',
+      previewUrl,
+      contentType: optimizedImage.contentType,
+      width: optimizedImage.width,
+      height: optimizedImage.height,
+      sizeBytes: optimizedImage.sizeBytes,
+    },
+    pendingFoodImage: optimizedImage,
+  };
+}
+
+function captureVideoFrameSnapshot(videoElement) {
   if (!videoElement || !videoElement.videoWidth || !videoElement.videoHeight) {
-    return '';
+    return null;
   }
 
   const canvas = document.createElement('canvas');
   canvas.width = videoElement.videoWidth;
   canvas.height = videoElement.videoHeight;
-  const context = canvas.getContext('2d');
+  const context = canvas.getContext('2d', { alpha: false });
 
   if (!context) {
-    return '';
+    return null;
   }
 
   context.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
 
   try {
-    return canvas.toDataURL('image/jpeg', 0.82);
+    const previewUrl = canvas.toDataURL('image/jpeg', 0.82);
+    const blob = canvasToBlobSync(canvas, 'image/jpeg', 0.88);
+    if (!blob) {
+      return { previewUrl, file: null };
+    }
+
+    return {
+      previewUrl,
+      file: new File([blob], `barcode-frame-${Date.now()}.jpg`, { type: blob.type || 'image/jpeg' }),
+    };
   } catch {
-    return '';
+    return null;
   }
 }
 
+function canvasToBlobSync(canvas, mimeType, quality) {
+  const dataUrl = canvas.toDataURL(mimeType, quality);
+  const [header, payload] = dataUrl.split(',');
+  if (!payload) return null;
+  const binary = atob(payload);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+  const contentType = /data:([^;]+)/.exec(header)?.[1] || mimeType;
+  return new Blob([bytes], { type: contentType });
+}

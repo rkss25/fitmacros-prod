@@ -51,6 +51,13 @@ const {
   buildUsageQuotaState,
   getUsagePeriodInfo,
 } = require('./usageQuotaHelpers');
+const {
+  DEFAULT_MAX_FOOD_IMAGE_BYTES,
+  DEFAULT_MAX_MEAL_IMAGE_DATA_URL_BYTES,
+  buildMealImageDataUrl,
+  validateReadMealImagePayload,
+  validateUploadMealImagePayload,
+} = require('./mealImageHelpers');
 
 const {
   normalizeOrigin,
@@ -4706,6 +4713,211 @@ exports.syncPaddleBillingState = onRequest(
 );
 
 
+
+function readMealImageRequestConfig() {
+  const publicConfig = readPublicSubmissionConfig();
+  return {
+    allowedOrigins: publicConfig.allowedOrigins,
+    allowedOriginPatterns: publicConfig.allowedOriginPatterns,
+    rateLimitCollection: String(process.env.MEAL_IMAGE_RATE_LIMIT_COLLECTION || '_mealImageRateLimits').trim() || '_mealImageRateLimits',
+    rateLimitWindowMs: clampInteger(process.env.MEAL_IMAGE_RATE_LIMIT_WINDOW_MS, 1_000, 500, 300_000),
+    maxUploadBytes: clampInteger(process.env.MEAL_IMAGE_UPLOAD_MAX_BYTES, DEFAULT_MAX_FOOD_IMAGE_BYTES, 16 * 1024, 1024 * 1024),
+    maxDataUrlBytes: clampInteger(process.env.MEAL_IMAGE_DATA_URL_MAX_BYTES, DEFAULT_MAX_MEAL_IMAGE_DATA_URL_BYTES, 16 * 1024, 1024 * 1024),
+  };
+}
+
+function getDefaultStorageBucket() {
+  const configuredBucket = String(
+    process.env.MEAL_IMAGE_STORAGE_BUCKET ||
+      process.env.FIREBASE_STORAGE_BUCKET ||
+      ''
+  ).trim();
+
+  if (configuredBucket) {
+    return admin.storage().bucket(configuredBucket);
+  }
+
+  return admin.storage().bucket();
+}
+
+async function readStorageFileContentType(file) {
+  try {
+    const [metadata] = await file.getMetadata();
+    return String(metadata?.contentType || metadata?.metadata?.contentType || 'image/jpeg').trim() || 'image/jpeg';
+  } catch {
+    return 'image/jpeg';
+  }
+}
+
+
+
+exports.uploadMealImage = onRequest(
+  { region: REGION, timeoutSeconds: 30, memory: '512MiB' },
+  async (req, res) => {
+    const mealImageConfig = readMealImageRequestConfig();
+    if (!assertProtectedRequestOrigin(req, res, mealImageConfig)) return;
+
+    const authToken = await authenticateHttpRequest(req);
+    if (!authToken?.uid) {
+      res.status(401).json({ code: 'meal_image_auth_required', error: 'Sign in before adding a food photo.' });
+      return;
+    }
+
+    const body = await readJsonBody(req);
+    const validated = validateUploadMealImagePayload(body, authToken.uid, {
+      maxBytes: mealImageConfig.maxUploadBytes,
+    });
+
+    if (!validated.ok) {
+      res.status(validated.status).json({ code: validated.code, error: validated.error });
+      return;
+    }
+
+    const rateAllowed = await enforceDurableSubmissionRateLimit(
+      req,
+      res,
+      buildScopedRateKey('meal_image:upload', authToken.uid),
+      mealImageConfig
+    );
+    if (!rateAllowed) return;
+
+    try {
+      const bucket = getDefaultStorageBucket();
+      const file = bucket.file(validated.storagePath);
+      await file.save(validated.buffer, {
+        resumable: false,
+        metadata: {
+          contentType: validated.contentType,
+          metadata: validated.customMetadata,
+        },
+      });
+
+      logger.info('meal_image_uploaded', {
+        uid: authToken.uid,
+        storagePath: validated.storagePath,
+        contentType: validated.contentType,
+        sizeBytes: validated.sizeBytes,
+        width: validated.width,
+        height: validated.height,
+      });
+
+      res.status(200).json({
+        ok: true,
+        foodImage: validated.metadata,
+        dataUrl: buildMealImageDataUrl(validated.buffer, validated.contentType),
+      });
+    } catch (error) {
+      logger.error('meal_image_upload_failed', {
+        uid: authToken.uid,
+        storagePath: validated.storagePath,
+        message: error?.message || '',
+        code: error?.code || '',
+      });
+      res.status(502).json({
+        code: 'meal_image_storage_unavailable',
+        error: 'Couldn’t reach food photo storage. Check your connection and try again.',
+      });
+    }
+  }
+);
+
+exports.getMealImageDataUrl = onRequest(
+  { region: REGION, timeoutSeconds: 30, memory: '512MiB' },
+  async (req, res) => {
+    const mealImageConfig = readMealImageRequestConfig();
+    if (!assertProtectedRequestOrigin(req, res, mealImageConfig)) return;
+
+    const authToken = await authenticateHttpRequest(req);
+    if (!authToken?.uid) {
+      res.status(401).json({ code: 'meal_image_auth_required', error: 'Sign in to view this food photo.' });
+      return;
+    }
+
+    const body = await readJsonBody(req);
+    const validated = validateReadMealImagePayload(body, authToken.uid, {
+      maxBytes: mealImageConfig.maxDataUrlBytes,
+    });
+
+    if (!validated.ok) {
+      res.status(validated.status).json({ code: validated.code, error: validated.error });
+      return;
+    }
+
+    try {
+      const bucket = getDefaultStorageBucket();
+      const file = bucket.file(validated.storagePath);
+      const [metadata] = await file.getMetadata();
+      const sizeBytes = Number(metadata?.size || 0);
+      if (sizeBytes > validated.maxBytes) {
+        res.status(413).json({ code: 'meal_image_too_large', error: 'This food photo is too large to preview.' });
+        return;
+      }
+
+      const [buffer] = await file.download();
+      if (!buffer?.length || buffer.length > validated.maxBytes) {
+        res.status(413).json({ code: 'meal_image_too_large', error: 'This food photo is too large to preview.' });
+        return;
+      }
+
+      const contentType = String(metadata?.contentType || 'image/jpeg').trim() || await readStorageFileContentType(file);
+      res.status(200).json({
+        ok: true,
+        dataUrl: buildMealImageDataUrl(buffer, contentType),
+        contentType,
+        sizeBytes: buffer.length,
+      });
+    } catch (error) {
+      logger.warn('meal_image_data_url_failed', {
+        uid: authToken.uid,
+        storagePath: validated.storagePath,
+        message: error?.message || '',
+        code: error?.code || '',
+      });
+      res.status(error?.code === 404 ? 404 : 502).json({
+        code: error?.code === 404 ? 'meal_image_not_found' : 'meal_image_storage_unavailable',
+        error: 'Food photo is unavailable right now.',
+      });
+    }
+  }
+);
+
+exports.deleteMealImage = onRequest(
+  { region: REGION, timeoutSeconds: 30, memory: '256MiB' },
+  async (req, res) => {
+    const mealImageConfig = readMealImageRequestConfig();
+    if (!assertProtectedRequestOrigin(req, res, mealImageConfig)) return;
+
+    const authToken = await authenticateHttpRequest(req);
+    if (!authToken?.uid) {
+      res.status(401).json({ code: 'meal_image_auth_required', error: 'Sign in to manage this food photo.' });
+      return;
+    }
+
+    const body = await readJsonBody(req);
+    const validated = validateReadMealImagePayload(body, authToken.uid, {
+      maxBytes: mealImageConfig.maxDataUrlBytes,
+    });
+
+    if (!validated.ok) {
+      res.status(validated.status).json({ code: validated.code, error: validated.error });
+      return;
+    }
+
+    try {
+      await getDefaultStorageBucket().file(validated.storagePath).delete({ ignoreNotFound: true });
+      res.status(200).json({ ok: true });
+    } catch (error) {
+      logger.warn('meal_image_delete_failed', {
+        uid: authToken.uid,
+        storagePath: validated.storagePath,
+        message: error?.message || '',
+      });
+      res.status(502).json({ code: 'meal_image_delete_failed', error: 'Couldn’t remove this food photo right now.' });
+    }
+  }
+);
+
+
 exports.lookupBarcodeProduct = onRequest(
   { region: REGION },
   async (req, res) => {
@@ -4861,14 +5073,18 @@ exports.estimateFoodPhoto = onRequest(
       res.status(200).json({ ok: true, estimate });
     } catch (error) {
       const errorResponse = buildFoodPhotoEstimateErrorResponse(error);
-      const failedAttemptState = await recordFoodPhotoFailedAttempt(authToken.uid, errorResponse.code);
+      const shouldRecordFailedAttempt = shouldRecordFoodPhotoFailedAttempt(errorResponse);
+      const failedAttemptState = shouldRecordFailedAttempt
+        ? await recordFoodPhotoFailedAttempt(authToken.uid, errorResponse.code)
+        : { failedCount: 0, cooldownMs: 0 };
       logger.warn('food_photo_estimate_failed', {
         ...buildFoodPhotoEstimateFailureLog(error, errorResponse),
         failedAttemptCount: failedAttemptState.failedCount,
         failedAttemptCooldownMs: failedAttemptState.cooldownMs || 0,
+        failedAttemptRecorded: shouldRecordFailedAttempt,
       });
 
-      if (failedAttemptState.cooldownMs > 0) {
+      if (shouldRecordFailedAttempt && failedAttemptState.cooldownMs > 0) {
         const cooldownResponse = buildFailedAttemptCooldownResponse(failedAttemptState);
         res.status(cooldownResponse.status).json(cooldownResponse);
         return;
@@ -5123,6 +5339,14 @@ function buildFoodPhotoEstimateErrorResponse(error = {}) {
   }
 
   if (error?.code === 'parse_failed') {
+    if ([500, 502, 503, 504].includes(Number(error?.primaryStatus || error?.status || 0))) {
+      return {
+        status: 502,
+        code: 'food_scan_provider_unavailable',
+        error: 'Meal Scan is busy right now. Try again shortly.',
+      };
+    }
+
     return {
       status: 502,
       code: 'food_scan_parse_failed',
@@ -5134,7 +5358,7 @@ function buildFoodPhotoEstimateErrorResponse(error = {}) {
     return {
       status: 504,
       code: 'food_scan_provider_unavailable',
-      error: 'Meal scan timed out. Try again later or use Manual.',
+      error: 'Meal Scan is busy right now. Try again shortly.',
     };
   }
 
@@ -5142,14 +5366,14 @@ function buildFoodPhotoEstimateErrorResponse(error = {}) {
     return {
       status: 502,
       code: 'food_scan_provider_unavailable',
-      error: 'Meal scan is temporarily unavailable. Try again later or use Manual.',
+      error: 'Meal Scan is busy right now. Try again shortly.',
     };
   }
 
   return {
     status: 502,
     code: 'food_scan_unavailable',
-    error: 'Meal scan is temporarily unavailable. Try again later or use Manual.',
+    error: 'Meal Scan is busy right now. Try again shortly.',
   };
 }
 
@@ -5483,6 +5707,11 @@ function buildFailedAttemptCooldownResponse(state = {}) {
     retryAfterSeconds,
     retryAfterMs: retryAfterSeconds * 1000,
   };
+}
+
+
+function shouldRecordFoodPhotoFailedAttempt(errorResponse = {}) {
+  return ['food_scan_no_estimate', 'food_scan_parse_failed'].includes(String(errorResponse.code || ''));
 }
 
 async function checkFoodPhotoFailedAttemptCooldown(uid) {

@@ -1,3 +1,17 @@
+# Changelog
+
+## MEAL-IMAGE-BACKEND-STORAGE-FALLBACK-03 — Stabilize meal image upload/display and barcode photo handoff
+
+- Replaced direct browser Firebase Storage meal-image upload/display as the primary path with authenticated Firebase Function endpoints backed by the Admin SDK.
+- Added `uploadMealImage`, `getMealImageDataUrl`, and `deleteMealImage` so meal images remain Firebase Storage objects while the frontend avoids direct `firebasestorage.googleapis.com` retry loops.
+- Kept Firestore meal image records as metadata only; no meal images are embedded into Firestore.
+- Added fail-fast upload behavior and clearer copy when food photo Storage cannot be reached.
+- Added session suppression for failed meal image display resolution to avoid repeated Storage read noise.
+- Barcode Scanner now snapshots the current camera frame on detected scans and manual confirm, then passes that image into the meal composer photo section.
+- Profile camera selfies now save in the same mirrored orientation shown in the front-camera preview, without affecting back-camera meal/barcode/scanner photos.
+- Meal Scan provider-unavailable responses now use provider-busy copy and do not count toward failed food-photo cooldown attempts.
+- Updated meal image and scanner hardening docs and targeted tests.
+
 ## 2026-06-24 — Meal image persistence and Meal Scan retry hardening
 
 - Added daily-log idempotency healing so a retry/new save that now has uploaded meal-image metadata updates an existing idempotent no-image log entry instead of returning the stale fallback-icon entry.

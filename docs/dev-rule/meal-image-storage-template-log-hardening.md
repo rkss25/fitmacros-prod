@@ -59,3 +59,20 @@ The verified remaining failure was not the visible composer handoff: the photo c
 - Template log request keys include the current template image fingerprint so image-bearing template logs do not reuse stale no-image action ids.
 
 Meal images still use Firebase Storage plus Firestore metadata only. Profile photo remains Firestore-embedded and must not be reverted to Storage display reads.
+
+
+## 2026-06-24 — Backend-backed Storage reliability fallback
+
+Additional production evidence showed that meal image objects can exist in Firebase Storage while browser reads/uploads to `firebasestorage.googleapis.com` fail or retry in some client environments. The architecture remains Storage + Firestore metadata, but direct browser Storage SDK upload/display is no longer the only path.
+
+Current guardrails:
+
+- `uploadFoodImage(...)` still prepares every user-provided image through `prepareFoodImageForUpload(...)`.
+- Meal image uploads now use the authenticated `uploadMealImage` Firebase Function as the primary path.
+- `uploadMealImage` writes the optimized image to Firebase Storage through the Admin SDK under `meal_images/{uid}/{imageId}.webp|jpg` and returns Firestore-safe metadata only, plus an in-memory display data URL for immediate UI rendering.
+- Meal image display now resolves through `getMealImageDataUrl` instead of repeatedly calling Firebase Storage download URLs from the browser.
+- Failed image display resolutions are suppressed for the current session to avoid console retry storms and repeated failed reads.
+- Meal image deletes use the authenticated `deleteMealImage` function best-effort path.
+- If backend Storage is unavailable, the save fails fast with `Couldn’t reach food photo storage. Check your connection and try again.` and does not report a false successful log/template save.
+
+Deployment now requires Firebase Functions for `uploadMealImage`, `getMealImageDataUrl`, and `deleteMealImage`, plus a Vercel frontend redeploy. Firestore rules and Storage rules remain unchanged because the Admin SDK function writes the same Storage object shape and Firestore continues storing metadata only.
