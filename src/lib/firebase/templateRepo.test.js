@@ -160,4 +160,77 @@ describe('templateRepo', () => {
       })
     );
   });
+
+  it('heals an existing deterministic create document when the incoming saved meal has a new uploaded image', async () => {
+    const createdAt = new Date('2026-06-04T00:00:00Z');
+    const oldUpdatedAt = new Date('2026-06-04T00:00:00Z');
+    const nextFoodImage = {
+      source: 'uploaded',
+      storagePath: 'meal_images/user_123/photo-new.webp',
+      contentType: 'image/webp',
+      width: 640,
+      height: 480,
+      sizeBytes: 9000,
+    };
+
+    getDocMock.mockResolvedValue(
+      existingSnapshot('fm_template_template-create-action-1', {
+        name: 'Meal Prep Bowl',
+        category: 'dinner',
+        favorite: false,
+        foodIconId: '',
+        foodImage: null,
+        description: '',
+        defaultServings: 1,
+        proteinG: 35,
+        carbsG: 42,
+        fatG: 12,
+        kcal: 416,
+        recurringLog: {
+          enabled: false,
+          isInfinite: true,
+          startDate: '',
+          endDate: '',
+          daysOfWeek: [0, 1, 2, 3, 4, 5, 6],
+          timingMode: 'category_default',
+          scheduledMinuteOfDay: null,
+        },
+        schemaVersion: 1,
+        writeScope: 'template_library',
+        createdAt,
+        updatedAt: oldUpdatedAt,
+      })
+    );
+
+    const created = await createTemplate(
+      'user_123',
+      {
+        name: 'Meal Prep Bowl',
+        category: 'dinner',
+        defaultServings: 1,
+        proteinG: 35,
+        carbsG: 42,
+        fatG: 12,
+        kcal: 416,
+        foodImage: nextFoodImage,
+      },
+      { clientActionId: 'template-create-action-1' }
+    );
+
+    expect(setDocMock).not.toHaveBeenCalled();
+    expect(updateDocMock).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'fm_template_template-create-action-1' }),
+      expect.objectContaining({
+        foodIconId: '',
+        foodImage: nextFoodImage,
+        updatedAt: { __serverTimestamp: true },
+      })
+    );
+    expect(created).toEqual(
+      expect.objectContaining({
+        id: 'fm_template_template-create-action-1',
+        foodImage: nextFoodImage,
+      })
+    );
+  });
 });

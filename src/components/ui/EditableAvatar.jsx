@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import BottomComposer from './BottomComposer';
-import ComposerActionBar from './ComposerActionBar';
 import { FileEntryControl } from './SharedFormControls';
 import ConfirmActionSheet from './ConfirmActionSheet';
 import ImageActionMenu from './ImageActionMenu';
@@ -296,14 +295,6 @@ export default function EditableAvatar({
           headerAlign="center"
           zIndex={1320}
           initialFocusTarget="container"
-          footer={(
-            <ComposerActionBar
-              onCancel={closeComposer}
-              onConfirm={closeComposer}
-              cancelTitle="Cancel"
-              confirmTitle="Done"
-            />
-          )}
         >
           <div className={styles.picturePanel}>
             <section className={styles.section} aria-labelledby="profile-image-menu-heading">

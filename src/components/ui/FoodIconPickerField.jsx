@@ -9,7 +9,6 @@ import {
   optimizeFoodImage,
 } from '../../lib/images/imageUtility';
 import BottomComposer from './BottomComposer';
-import ComposerActionBar from './ComposerActionBar';
 import CameraComposerView from './CameraComposerView';
 import FoodIconBadge from './FoodIconBadge';
 import ConfirmActionSheet from './ConfirmActionSheet';
@@ -514,14 +513,6 @@ export default function FoodIconPickerField({
           headerAlign="center"
           zIndex={1320}
           initialFocusTarget="container"
-          footer={(
-            <ComposerActionBar
-              onCancel={closePicker}
-              onConfirm={closePicker}
-              cancelTitle="Cancel"
-              confirmTitle="Done"
-            />
-          )}
         >
           <div className={styles.pickerPanel}>
             <section className={styles.section} aria-labelledby="meal-image-menu-heading">

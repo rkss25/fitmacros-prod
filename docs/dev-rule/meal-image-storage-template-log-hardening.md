@@ -33,3 +33,16 @@ This note documents the safe fix for the meal photo persistence regression where
 - Firebase Functions deploy is not required for this change.
 - Firestore rules deploy is not required for this change.
 - Storage rules deploy is only required if production Storage rules are stale or if preserved diagnostics show `storage/unauthorized`.
+
+## Follow-up: template create idempotency image persistence
+
+A second verified issue was found after the first meal-image persistence pass: template create idempotency was still keyed mostly by meal text/macros and did not include the uploaded `foodImage` metadata. That meant repeated attempts with the same meal name/macros could reuse a stale create action/document from a prior no-image save and return the old no-image template even after a new upload succeeded.
+
+Current guardrails:
+
+- Template create fingerprints include `description`, `foodIconId`, and the uploaded food-image metadata fingerprint (`source`, `storagePath`, `contentType`, `width`, `height`, `sizeBytes`).
+- A newly uploaded meal photo therefore produces a different create action ID instead of reusing a previous no-image template create action.
+- `templateRepo.createTemplate(...)` also heals an existing deterministic create document when the incoming create payload contains an uploaded image and the existing document has no image or a different image path.
+- Template edit continues to use the update path and now has explicit coverage that uploaded food-image metadata is passed into `updateTemplate(...)`.
+
+Deployment remains frontend-only unless preserved Storage diagnostics show a deployed Storage rules problem.
