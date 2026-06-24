@@ -33,7 +33,13 @@ import {
   mealComposerDraftSources,
   shouldAutofillMealComposerCalories,
 } from '../../lib/forms/mealComposerDraft';
-import { deleteFoodImage, hasFoodImageUploadBlob, resolveFoodImageForSave } from '../../lib/firebase/foodImageRepo';
+import {
+  createFoodImagePersistenceError,
+  deleteFoodImage,
+  hasFoodImageUploadBlob,
+  recordHasPersistedFoodImage,
+  resolveFoodImageForSave,
+} from '../../lib/firebase/foodImageRepo';
 import { checkUsageQuota, reserveUsageQuota, usageQuotaTypes } from '../../lib/firebase/usageQuotaApi';
 import { featureKeys } from '../../domain/features';
 import { useAuthUser } from '../../stores/authStore.selectors';
@@ -550,6 +556,16 @@ export default function FoodLibraryScreen() {
       return;
     }
 
+    if (!recordHasPersistedFoodImage(saved, foodImage)) {
+      setBuilderSubmitState('idle');
+      const error = createFoodImagePersistenceError();
+      resolveFeedback({
+        variant: 'error',
+        message: error.message,
+      });
+      return;
+    }
+
     if (shouldLogAfterSave) {
       const createdEntry = await logFromTemplate(
         user?.uid,
@@ -566,6 +582,16 @@ export default function FoodLibraryScreen() {
         resolveFeedback({
           variant: 'error',
           message: feedbackToastMaster.mealLogFailed.message,
+        });
+        return;
+      }
+
+      if (!recordHasPersistedFoodImage(createdEntry, foodImage)) {
+        setBuilderSubmitState('idle');
+        const error = createFoodImagePersistenceError();
+        resolveFeedback({
+          variant: 'error',
+          message: error.message,
         });
         return;
       }

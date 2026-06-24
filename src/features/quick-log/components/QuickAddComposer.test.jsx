@@ -5,7 +5,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 const mockResolveFoodImageForSave = vi.fn();
 
 vi.mock('../../../lib/firebase/foodImageRepo', () => ({
+  createFoodImagePersistenceError: () => new Error('Couldn’t save food photo. Please try adding the photo again.'),
   deleteFoodImage: vi.fn(),
+  recordHasPersistedFoodImage: (record, expected) => !expected || record?.foodImage === expected || record?.templateSnapshot?.foodImage === expected,
   getFoodImageDownloadUrl: vi.fn().mockResolvedValue('https://storage.example/photo.webp'),
   resolveFoodImageForSave: (...args) => mockResolveFoodImageForSave(...args),
 }));

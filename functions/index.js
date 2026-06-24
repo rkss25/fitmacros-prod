@@ -45,6 +45,8 @@ const {
 } = require('./billingEntitlements');
 
 const {
+  buildFoodScanFailedAttemptBlockedState,
+  buildFoodScanFailedAttemptState,
   buildUsageQuotaResponse,
   buildUsageQuotaState,
   getUsagePeriodInfo,
@@ -108,6 +110,15 @@ const SERVER_ACCESS_TIERS = {
 const USAGE_QUOTA_COLLECTION = String(process.env.USAGE_QUOTA_COLLECTION || '_usageQuotas').trim() || '_usageQuotas';
 const SCANNER_BONUS_COLLECTION = String(process.env.SCANNER_BONUS_COLLECTION || '_scannerSignupBonuses').trim() || '_scannerSignupBonuses';
 const SCANNER_USAGE_BONUS_VERSION = 1;
+const FOOD_SCAN_FAILED_ATTEMPT_COLLECTION = String(process.env.FOOD_SCAN_FAILED_ATTEMPT_COLLECTION || '_foodScanFailedAttempts').trim() || '_foodScanFailedAttempts';
+const FOOD_SCAN_FAILED_ATTEMPT_CONFIG = Object.freeze({
+  freeAttempts: clampInteger(process.env.FOOD_SCAN_FAILED_ATTEMPT_FREE_RETRIES, 3, 0, 20),
+  windowMs: clampInteger(process.env.FOOD_SCAN_FAILED_ATTEMPT_WINDOW_MS, 10 * 60 * 1000, 60 * 1000, 60 * 60 * 1000),
+  idleResetMs: clampInteger(process.env.FOOD_SCAN_FAILED_ATTEMPT_IDLE_RESET_MS, 30 * 60 * 1000, 5 * 60 * 1000, 24 * 60 * 60 * 1000),
+  firstCooldownMs: clampInteger(process.env.FOOD_SCAN_FAILED_ATTEMPT_FIRST_COOLDOWN_MS, 2 * 60 * 1000, 10 * 1000, 15 * 60 * 1000),
+  repeatCooldownMs: clampInteger(process.env.FOOD_SCAN_FAILED_ATTEMPT_REPEAT_COOLDOWN_MS, 5 * 60 * 1000, 30 * 1000, 60 * 60 * 1000),
+});
+
 const USAGE_QUOTA_LIMITS = Object.freeze({
   food_photo: Object.freeze({
     type: 'food_photo',
@@ -4788,6 +4799,17 @@ exports.estimateFoodPhoto = onRequest(
       return;
     }
 
+    const failedAttemptGate = await checkFoodPhotoFailedAttemptCooldown(authToken.uid);
+    if (!failedAttemptGate.allowed) {
+      const cooldownResponse = buildFailedAttemptCooldownResponse(failedAttemptGate);
+      logger.warn('food_photo_failed_attempt_cooldown_active', {
+        retryAfterMs: cooldownResponse.retryAfterMs,
+        failedCount: failedAttemptGate.failedCount,
+      });
+      res.status(cooldownResponse.status).json(cooldownResponse);
+      return;
+    }
+
     const rateAllowed = await enforceDurableSubmissionRateLimit(
       req,
       res,
@@ -4802,6 +4824,17 @@ exports.estimateFoodPhoto = onRequest(
     }
 
     const serverAccess = await resolveServerFeatureAccessForUser(authToken.uid);
+    const usagePreview = await checkScannerUsage(authToken.uid, 'food_photo', serverAccess);
+    if (!usagePreview.allowed) {
+      logger.warn('food_photo_scan_daily_limit_reached_before_provider', {
+        accessTier: usagePreview.accessTier,
+        limit: usagePreview.limit,
+        usedToday: usagePreview.usedToday,
+        bonusRemaining: usagePreview.bonusRemaining,
+      });
+      sendScannerUsageLimitResponse(res, usagePreview, 'food_photo');
+      return;
+    }
 
     try {
       const estimate = await callGeminiFoodPhotoEstimate(validated);
@@ -4817,6 +4850,8 @@ exports.estimateFoodPhoto = onRequest(
         return;
       }
 
+      await clearFoodPhotoFailedAttempts(authToken.uid);
+
       logger.info('food_photo_request_metadata', buildFoodPhotoRequestMetadata(validated, {
         accessTier: usage.accessTier,
         usageSource: usage.source,
@@ -4826,7 +4861,19 @@ exports.estimateFoodPhoto = onRequest(
       res.status(200).json({ ok: true, estimate });
     } catch (error) {
       const errorResponse = buildFoodPhotoEstimateErrorResponse(error);
-      logger.warn('food_photo_estimate_failed', buildFoodPhotoEstimateFailureLog(error, errorResponse));
+      const failedAttemptState = await recordFoodPhotoFailedAttempt(authToken.uid, errorResponse.code);
+      logger.warn('food_photo_estimate_failed', {
+        ...buildFoodPhotoEstimateFailureLog(error, errorResponse),
+        failedAttemptCount: failedAttemptState.failedCount,
+        failedAttemptCooldownMs: failedAttemptState.cooldownMs || 0,
+      });
+
+      if (failedAttemptState.cooldownMs > 0) {
+        const cooldownResponse = buildFailedAttemptCooldownResponse(failedAttemptState);
+        res.status(cooldownResponse.status).json(cooldownResponse);
+        return;
+      }
+
       res.status(errorResponse.status).json({
         code: errorResponse.code,
         error: errorResponse.error,
@@ -5257,6 +5304,80 @@ async function reserveUsageQuota(uid, type, serverAccess = {}, options = {}) {
   });
 }
 
+
+async function checkScannerUsage(uid, type, serverAccess = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) {
+    const error = new Error('scanner_auth_required');
+    error.code = 'scanner_auth_required';
+    throw error;
+  }
+
+  const config = getScannerUsageConfig(type);
+  const now = new Date();
+  const usageDocRef = getUsageQuotaDocRef(safeUid);
+  const bonusDocRef = db.collection(SCANNER_BONUS_COLLECTION).doc(safeUid);
+
+  return db.runTransaction(async (transaction) => {
+    const [usageSnapshot, bonusSnapshot] = await Promise.all([
+      transaction.get(usageDocRef),
+      transaction.get(bonusDocRef),
+    ]);
+    const usageData = usageSnapshot.exists ? usageSnapshot.data() || {} : {};
+    const periodInfo = getUsagePeriodInfo(config.period, now);
+    const group = usageData[periodInfo.groupKey] || {};
+    const existingBonus = bonusSnapshot.exists ? bonusSnapshot.data() || {} : buildInitialScannerBonusState(safeUid);
+    const currentBonusRemaining = Math.max(0, Number(existingBonus[config.bonusField] ?? config.signupBonus));
+    const state = buildUsageQuotaState({ config, group, access: serverAccess, now, increment: false });
+    state.uid = safeUid;
+    state.samePeriod = String(group?.periodKey || '') === state.periodKey;
+
+    if (state.allowed) {
+      return {
+        allowed: true,
+        source: 'daily_limit_check',
+        dayKey: state.periodKey,
+        periodKey: state.periodKey,
+        resetAt: state.resetAt,
+        limit: state.limit,
+        usedToday: state.currentCount,
+        remainingToday: state.remaining,
+        bonusRemaining: currentBonusRemaining,
+        accessTier: state.accessTier,
+      };
+    }
+
+    if (!state.premiumLike && currentBonusRemaining > 0) {
+      return {
+        allowed: true,
+        source: 'signup_bonus_check',
+        dayKey: state.periodKey,
+        periodKey: state.periodKey,
+        resetAt: state.resetAt,
+        limit: state.limit,
+        usedToday: state.currentCount,
+        remainingToday: 0,
+        bonusRemaining: currentBonusRemaining,
+        accessTier: state.accessTier,
+      };
+    }
+
+    return {
+      allowed: false,
+      code: config.code,
+      error: getScannerQuotaErrorMessage(config, state.limit, state.accessTier, currentBonusRemaining),
+      dayKey: state.periodKey,
+      periodKey: state.periodKey,
+      resetAt: state.resetAt,
+      limit: state.limit,
+      usedToday: state.currentCount,
+      remainingToday: 0,
+      bonusRemaining: currentBonusRemaining,
+      accessTier: state.accessTier,
+    };
+  });
+}
+
 async function reserveScannerUsage(uid, type, serverAccess = {}) {
   const safeUid = String(uid || '').trim();
   if (!safeUid) {
@@ -5344,6 +5465,77 @@ async function reserveScannerUsage(uid, type, serverAccess = {}) {
       accessTier: state.accessTier,
     };
   });
+}
+
+
+function getFoodScanFailedAttemptDocRef(uid) {
+  const safeUid = String(uid || '').trim();
+  return db.collection(FOOD_SCAN_FAILED_ATTEMPT_COLLECTION).doc(safeUid || 'unknown');
+}
+
+function buildFailedAttemptCooldownResponse(state = {}) {
+  const retryAfterMs = Math.max(0, Number(state.cooldownMs || 0));
+  const retryAfterSeconds = formatRetryAfterSeconds(retryAfterMs);
+  return {
+    status: 429,
+    code: 'food_scan_failed_attempt_cooldown',
+    error: `Meal Scan is paused for ${retryAfterSeconds >= 60 ? `${Math.ceil(retryAfterSeconds / 60)} minute${Math.ceil(retryAfterSeconds / 60) === 1 ? '' : 's'}` : `${retryAfterSeconds} second${retryAfterSeconds === 1 ? '' : 's'}`}. Try a clearer photo shortly, or use Manual/Barcode instead.`,
+    retryAfterSeconds,
+    retryAfterMs: retryAfterSeconds * 1000,
+  };
+}
+
+async function checkFoodPhotoFailedAttemptCooldown(uid) {
+  const ref = getFoodScanFailedAttemptDocRef(uid);
+  return db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(ref);
+    const existing = snapshot.exists ? snapshot.data() || {} : {};
+    const state = buildFoodScanFailedAttemptBlockedState(existing, {
+      now: new Date(),
+      config: FOOD_SCAN_FAILED_ATTEMPT_CONFIG,
+    });
+
+    if (state.resetStaleState && snapshot.exists) {
+      transaction.delete(ref);
+    }
+
+    return state;
+  });
+}
+
+async function recordFoodPhotoFailedAttempt(uid, reasonCode = '') {
+  const ref = getFoodScanFailedAttemptDocRef(uid);
+  return db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(ref);
+    const existing = snapshot.exists ? snapshot.data() || {} : {};
+    const state = buildFoodScanFailedAttemptState(existing, {
+      now: new Date(),
+      config: FOOD_SCAN_FAILED_ATTEMPT_CONFIG,
+    });
+
+    transaction.set(ref, {
+      uid,
+      failedCount: state.failedCount,
+      windowStartedAtMs: state.windowStartedAtMs,
+      lastFailedAtMs: Date.now(),
+      cooldownUntilMs: state.cooldownUntilMs || 0,
+      cooldownLevel: state.cooldownLevel || 0,
+      lastReasonCode: String(reasonCode || '').slice(0, 80),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    }, { merge: true });
+
+    return state;
+  });
+}
+
+async function clearFoodPhotoFailedAttempts(uid) {
+  try {
+    await getFoodScanFailedAttemptDocRef(uid).delete();
+  } catch (error) {
+    logger.warn('food_photo_failed_attempt_clear_failed', {
+      message: error?.message || '',
+    });
+  }
 }
 
 function sendScannerUsageLimitResponse(res, usage, type = 'barcode') {

@@ -159,7 +159,9 @@ vi.mock('../../lib/firebase/usageQuotaApi', () => ({
 }));
 
 vi.mock('../../lib/firebase/foodImageRepo', () => ({
+  createFoodImagePersistenceError: () => new Error('Couldn’t save food photo. Please try adding the photo again.'),
   deleteFoodImage: vi.fn(),
+  recordHasPersistedFoodImage: (record, expected) => !expected || record?.foodImage === expected || record?.templateSnapshot?.foodImage === expected,
   hasFoodImageUploadBlob: vi.fn(() => false),
   resolveFoodImageForSave: (...args) => mockResolveFoodImageForSave(...args),
 }));

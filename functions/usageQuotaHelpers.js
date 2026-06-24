@@ -1,3 +1,127 @@
+
+const FOOD_SCAN_FAILED_ATTEMPT_DEFAULTS = Object.freeze({
+  freeAttempts: 3,
+  windowMs: 10 * 60 * 1000,
+  idleResetMs: 30 * 60 * 1000,
+  firstCooldownMs: 2 * 60 * 1000,
+  repeatCooldownMs: 5 * 60 * 1000,
+});
+
+function normalizeNonNegativeInteger(value, fallback = 0) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.max(0, Math.floor(parsed));
+}
+
+function normalizeFailedAttemptConfig(config = {}) {
+  return {
+    freeAttempts: normalizeNonNegativeInteger(config.freeAttempts, FOOD_SCAN_FAILED_ATTEMPT_DEFAULTS.freeAttempts),
+    windowMs: normalizeNonNegativeInteger(config.windowMs, FOOD_SCAN_FAILED_ATTEMPT_DEFAULTS.windowMs),
+    idleResetMs: normalizeNonNegativeInteger(config.idleResetMs, FOOD_SCAN_FAILED_ATTEMPT_DEFAULTS.idleResetMs),
+    firstCooldownMs: normalizeNonNegativeInteger(config.firstCooldownMs, FOOD_SCAN_FAILED_ATTEMPT_DEFAULTS.firstCooldownMs),
+    repeatCooldownMs: normalizeNonNegativeInteger(config.repeatCooldownMs, FOOD_SCAN_FAILED_ATTEMPT_DEFAULTS.repeatCooldownMs),
+  };
+}
+
+function getTimestampMs(value) {
+  if (!value) return 0;
+  if (value instanceof Date) return value.getTime();
+  if (typeof value.toMillis === 'function') return value.toMillis();
+  if (typeof value.toDate === 'function') return value.toDate().getTime();
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function buildFoodScanFailedAttemptState(existing = {}, options = {}) {
+  const config = normalizeFailedAttemptConfig(options.config || options);
+  const nowMs = getTimestampMs(options.now || new Date()) || Date.now();
+  const cooldownUntilMs = getTimestampMs(existing.cooldownUntilMs || existing.cooldownUntil || 0);
+  const lastFailedAtMs = getTimestampMs(existing.lastFailedAtMs || existing.lastFailedAt || 0);
+  const existingWindowStartedAtMs = getTimestampMs(existing.windowStartedAtMs || existing.windowStartedAt || 0);
+  const previousCooldownLevel = normalizeNonNegativeInteger(existing.cooldownLevel, 0);
+  const isCooldownActive = cooldownUntilMs > nowMs;
+
+  if (isCooldownActive) {
+    return {
+      allowed: false,
+      blocked: true,
+      failedCount: normalizeNonNegativeInteger(existing.failedCount, 0),
+      windowStartedAtMs: existingWindowStartedAtMs || nowMs,
+      cooldownUntilMs,
+      cooldownMs: cooldownUntilMs - nowMs,
+      cooldownLevel: previousCooldownLevel,
+      reasonCode: 'food_scan_failed_attempt_cooldown',
+    };
+  }
+
+  const shouldResetForIdle = !lastFailedAtMs || (nowMs - lastFailedAtMs) >= config.idleResetMs;
+  const shouldResetForWindow = !existingWindowStartedAtMs || (nowMs - existingWindowStartedAtMs) >= config.windowMs;
+  const nextWindowStartedAtMs = shouldResetForIdle || shouldResetForWindow
+    ? nowMs
+    : existingWindowStartedAtMs;
+  const nextFailedCount = shouldResetForIdle || shouldResetForWindow
+    ? 1
+    : normalizeNonNegativeInteger(existing.failedCount, 0) + 1;
+  const shouldCooldown = nextFailedCount > config.freeAttempts;
+  const nextCooldownLevel = shouldCooldown ? previousCooldownLevel + 1 : previousCooldownLevel;
+  const nextCooldownMs = shouldCooldown
+    ? (previousCooldownLevel >= 1 ? config.repeatCooldownMs : config.firstCooldownMs)
+    : 0;
+
+  return {
+    allowed: true,
+    blocked: false,
+    failedCount: nextFailedCount,
+    windowStartedAtMs: nextWindowStartedAtMs,
+    cooldownUntilMs: shouldCooldown ? nowMs + nextCooldownMs : 0,
+    cooldownMs: nextCooldownMs,
+    cooldownLevel: nextCooldownLevel,
+    reasonCode: shouldCooldown ? 'food_scan_failed_attempt_cooldown' : '',
+  };
+}
+
+function buildFoodScanFailedAttemptBlockedState(existing = {}, options = {}) {
+  const config = normalizeFailedAttemptConfig(options.config || options);
+  const nowMs = getTimestampMs(options.now || new Date()) || Date.now();
+  const cooldownUntilMs = getTimestampMs(existing.cooldownUntilMs || existing.cooldownUntil || 0);
+
+  if (cooldownUntilMs > nowMs) {
+    return {
+      allowed: false,
+      blocked: true,
+      failedCount: normalizeNonNegativeInteger(existing.failedCount, 0),
+      cooldownUntilMs,
+      cooldownMs: cooldownUntilMs - nowMs,
+      cooldownLevel: normalizeNonNegativeInteger(existing.cooldownLevel, 0),
+      reasonCode: 'food_scan_failed_attempt_cooldown',
+    };
+  }
+
+  const lastFailedAtMs = getTimestampMs(existing.lastFailedAtMs || existing.lastFailedAt || 0);
+  if (lastFailedAtMs && nowMs - lastFailedAtMs >= config.idleResetMs) {
+    return {
+      allowed: true,
+      blocked: false,
+      failedCount: 0,
+      cooldownUntilMs: 0,
+      cooldownMs: 0,
+      cooldownLevel: 0,
+      reasonCode: '',
+      resetStaleState: true,
+    };
+  }
+
+  return {
+    allowed: true,
+    blocked: false,
+    failedCount: normalizeNonNegativeInteger(existing.failedCount, 0),
+    cooldownUntilMs: 0,
+    cooldownMs: 0,
+    cooldownLevel: normalizeNonNegativeInteger(existing.cooldownLevel, 0),
+    reasonCode: '',
+  };
+}
+
 function padDatePart(value) {
   return String(value).padStart(2, '0');
 }
@@ -152,6 +276,8 @@ function buildUsageQuotaResponse(state = {}, config = {}) {
 }
 
 module.exports = {
+  buildFoodScanFailedAttemptBlockedState,
+  buildFoodScanFailedAttemptState,
   buildUsageQuotaResponse,
   buildUsageQuotaState,
   getUsageDayKey,

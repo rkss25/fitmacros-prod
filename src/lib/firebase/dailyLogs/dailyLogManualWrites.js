@@ -89,19 +89,50 @@ function getManualLogEntryRef(uid, dayId, idempotencyKey) {
     : doc(entriesCollectionRef);
 }
 
-function buildStoredEntryResult(entrySnap, fallbackEntry, optimisticLoggedAt) {
+function buildStoredEntryResult(entrySnap, fallbackEntry, optimisticLoggedAt, overrides = {}) {
   const storedEntry = entrySnap?.exists?.()
     ? normalizeDailyLogEntryForRead({
         id: entrySnap.id,
         ...entrySnap.data?.(),
+        ...overrides,
       })
     : null;
 
   return storedEntry || buildLoggedEntryResult(
     fallbackEntry.id,
-    fallbackEntry,
+    {
+      ...fallbackEntry,
+      ...overrides,
+    },
     optimisticLoggedAt
   );
+}
+
+function getFoodImageStoragePath(entry = null) {
+  return String(entry?.foodImage?.storagePath || '').trim();
+}
+
+function shouldHealExistingEntryFoodImage(existingEntry = null, nextEntry = null) {
+  const nextPath = getFoodImageStoragePath(nextEntry);
+  if (!nextPath) {
+    return false;
+  }
+
+  return getFoodImageStoragePath(existingEntry) !== nextPath;
+}
+
+function buildFoodImageHealPatch(nextEntry = {}) {
+  const patch = {
+    foodImage: nextEntry.foodImage || null,
+    foodIconId: nextEntry.foodImage ? '' : nextEntry.foodIconId || '',
+    updatedAt: serverTimestamp(),
+  };
+
+  if (nextEntry.templateSnapshot) {
+    patch.templateSnapshot = nextEntry.templateSnapshot;
+  }
+
+  return patch;
 }
 
 function buildManualWriteFailure(result, fallbackMessage) {
@@ -185,12 +216,30 @@ export async function logEntryFromTemplate(
           : buildDaySummary(safeDayId);
 
         if (existingEntrySnap.exists()) {
+          const existingEntry = normalizeDailyLogEntryForRead({
+            id: existingEntrySnap.id,
+            ...existingEntrySnap.data(),
+          });
+          const shouldHealImage = shouldHealExistingEntryFoodImage(existingEntry, createdEntry);
+
+          if (shouldHealImage) {
+            transaction.update(entryRef, buildFoodImageHealPatch(createdEntry));
+          }
+
           return {
             alreadyApplied: true,
             entry: buildStoredEntryResult(
               existingEntrySnap,
               createdEntry,
-              optimisticLoggedAt
+              optimisticLoggedAt,
+              shouldHealImage
+                ? {
+                    foodImage: createdEntry.foodImage,
+                    foodIconId: '',
+                    templateSnapshot: createdEntry.templateSnapshot || existingEntry?.templateSnapshot || null,
+                    updatedAt: optimisticLoggedAt,
+                  }
+                : {}
             ),
             summary: currentSummary,
           };
@@ -282,12 +331,30 @@ export async function logCustomDayEntry(
           : buildDaySummary(safeDayId);
 
         if (existingEntrySnap.exists()) {
+          const existingEntry = normalizeDailyLogEntryForRead({
+            id: existingEntrySnap.id,
+            ...existingEntrySnap.data(),
+          });
+          const shouldHealImage = shouldHealExistingEntryFoodImage(existingEntry, createdEntry);
+
+          if (shouldHealImage) {
+            transaction.update(entryRef, buildFoodImageHealPatch(createdEntry));
+          }
+
           return {
             alreadyApplied: true,
             entry: buildStoredEntryResult(
               existingEntrySnap,
               createdEntry,
-              optimisticLoggedAt
+              optimisticLoggedAt,
+              shouldHealImage
+                ? {
+                    foodImage: createdEntry.foodImage,
+                    foodIconId: '',
+                    templateSnapshot: createdEntry.templateSnapshot || existingEntry?.templateSnapshot || null,
+                    updatedAt: optimisticLoggedAt,
+                  }
+                : {}
             ),
             summary: currentSummary,
           };

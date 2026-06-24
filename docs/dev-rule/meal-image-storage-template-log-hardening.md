@@ -46,3 +46,16 @@ Current guardrails:
 - Template edit continues to use the update path and now has explicit coverage that uploaded food-image metadata is passed into `updateTemplate(...)`.
 
 Deployment remains frontend-only unless preserved Storage diagnostics show a deployed Storage rules problem.
+
+
+## 2026-06-24 — Persistence hardening follow-up
+
+The verified remaining failure was not the visible composer handoff: the photo could reach the composer, but stale idempotent daily-log/template-log paths could still return existing no-image records. The current guardrail is:
+
+- `resolveFoodImageForSave(...)` remains the only save boundary for meal photos.
+- A composer save with an uploaded photo must return a saved template/log record whose `foodImage.storagePath` or `templateSnapshot.foodImage.storagePath` matches the uploaded image.
+- If that persisted metadata is missing, the UI must show a food-photo save error instead of reporting `Food logged` or `Template saved`.
+- Daily manual log writes heal existing idempotent no-image entries when the incoming retry now contains uploaded `foodImage` metadata.
+- Template log request keys include the current template image fingerprint so image-bearing template logs do not reuse stale no-image action ids.
+
+Meal images still use Firebase Storage plus Firestore metadata only. Profile photo remains Firestore-embedded and must not be reverted to Storage display reads.

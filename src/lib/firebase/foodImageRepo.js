@@ -96,6 +96,31 @@ export async function resolveFoodImageForSave({
   };
 }
 
+
+export function getPersistedFoodImagePath(foodImage = null) {
+  const persisted = sanitizeFoodImageForWrite(foodImage);
+  return String(persisted?.storagePath || '').trim();
+}
+
+export function recordHasPersistedFoodImage(record = null, expectedFoodImage = null) {
+  const expectedPath = getPersistedFoodImagePath(expectedFoodImage);
+  if (!expectedPath) {
+    return true;
+  }
+
+  const directPath = getPersistedFoodImagePath(record?.foodImage || null);
+  const snapshotPath = getPersistedFoodImagePath(record?.templateSnapshot?.foodImage || null);
+  return directPath === expectedPath || snapshotPath === expectedPath;
+}
+
+export function createFoodImagePersistenceError() {
+  return createFoodImageSaveError('Couldn’t save food photo. Please try adding the photo again.', null, {
+    code: 'food_image_persistence_missing',
+    source: 'meal_save_result',
+    purpose: 'meal_image',
+  });
+}
+
 export async function uploadFoodImage(uid, optimizedImage, options = {}) {
   if (!uid) {
     throw new Error('Sign in before adding a food photo.');

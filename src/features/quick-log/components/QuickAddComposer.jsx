@@ -16,7 +16,12 @@ import {
   mealComposerCategoryOptions,
   shouldAutofillMealComposerCalories,
 } from '../../../lib/forms/mealComposerDraft';
-import { deleteFoodImage, resolveFoodImageForSave } from '../../../lib/firebase/foodImageRepo';
+import {
+  createFoodImagePersistenceError,
+  deleteFoodImage,
+  recordHasPersistedFoodImage,
+  resolveFoodImageForSave,
+} from '../../../lib/firebase/foodImageRepo';
 import {
   getTemplateLibraryLimitPromptCopy,
   getTemplateLibraryUsageHelperText,
@@ -286,6 +291,16 @@ export default function QuickAddComposer({
         return;
       }
 
+      if (!recordHasPersistedFoodImage(createdEntry, foodImage)) {
+        setSubmitState('idle');
+        const error = createFoodImagePersistenceError();
+        resolveFeedback?.({
+          variant: 'error',
+          message: error.message,
+        });
+        return;
+      }
+
       setSubmitState('success');
       window.setTimeout(() => {
         resolveFeedback?.({
@@ -321,6 +336,16 @@ export default function QuickAddComposer({
       resolveFeedback?.({
         variant: 'error',
         message: feedbackToastMaster.mealSaveFailed.message,
+      });
+      return;
+    }
+
+    if (!recordHasPersistedFoodImage(createdEntry, foodImage)) {
+      setSubmitState('idle');
+      const error = createFoodImagePersistenceError();
+      resolveFeedback?.({
+        variant: 'error',
+        message: error.message,
       });
       return;
     }

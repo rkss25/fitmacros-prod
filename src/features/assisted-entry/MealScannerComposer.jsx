@@ -6,6 +6,7 @@ import {
   optimizeFoodImage,
 } from '../../lib/images/imageUtility';
 import CameraComposerView from '../../components/ui/CameraComposerView';
+import ConfirmActionSheet from '../../components/ui/ConfirmActionSheet';
 import ScannerResultSummary from './ScannerResultSummary';
 import {
   applyScannerCameraZoom,
@@ -71,6 +72,7 @@ export default function MealScannerComposer({
   const [capturedPreviewUrl, setCapturedPreviewUrl] = useState('');
   const [pendingResult, setPendingResult] = useState(null);
   const [confirmState, setConfirmState] = useState('idle');
+  const [closeConfirmOpen, setCloseConfirmOpen] = useState(false);
   const [zoomCapabilities, setZoomCapabilities] = useState(FALLBACK_ZOOM_CAPABILITIES);
   const [zoomValue, setZoomValue] = useState(1);
   const [visualZoom, setVisualZoom] = useState(1);
@@ -157,6 +159,7 @@ export default function MealScannerComposer({
       setError('');
       setBusy(false);
       setConfirmState('idle');
+      setCloseConfirmOpen(false);
       setPendingResult(null);
       pinchStartRef.current = null;
       window.clearTimeout(zoomFadeTimerRef.current);
@@ -246,6 +249,10 @@ export default function MealScannerComposer({
         buildCapturedFoodImageDraft(file).catch(() => null),
       ]);
 
+      if (!openRef.current) {
+        return;
+      }
+
       if (!response?.ok || !response?.result) {
         setConfirmState('idle');
         setBusy(false);
@@ -264,6 +271,10 @@ export default function MealScannerComposer({
       setConfirmState('idle');
       setBusy(false);
     } catch (errorObject) {
+      if (!openRef.current) {
+        return;
+      }
+
       if (errorObject?.code === 'estimate_failed') {
         throw errorObject;
       }
@@ -305,13 +316,19 @@ export default function MealScannerComposer({
     startCamera();
   }
 
+  function completeClose() {
+    setCloseConfirmOpen(false);
+    stopCamera();
+    onClose?.();
+  }
+
   function handleClose() {
     if (confirmState === 'loading') {
+      setCloseConfirmOpen(true);
       return;
     }
 
-    stopCamera();
-    onClose?.();
+    completeClose();
   }
 
   function activateZoomControls() {
@@ -408,6 +425,7 @@ export default function MealScannerComposer({
     : null;
   const showCameraRecovery = Boolean(error && !hasCapturedPhoto && statusText === STATUS.unavailable);
   return (
+    <>
     <CameraComposerView
       open={open}
       onClose={handleClose}
@@ -451,6 +469,16 @@ export default function MealScannerComposer({
       fallbackActionLabel={showCameraRecovery ? 'Refresh camera' : ''}
       onFallbackAction={showCameraRecovery ? handleCameraRefresh : undefined}
     />
+    <ConfirmActionSheet
+      open={closeConfirmOpen}
+      title="Close meal scan?"
+      onCancel={() => setCloseConfirmOpen(false)}
+      onConfirm={completeClose}
+      confirmTitle="Close scan"
+    >
+      <p>Scan is still estimating. Closing won’t cancel the submitted scan. If it completes successfully, it may still count toward your scan usage.</p>
+    </ConfirmActionSheet>
+    </>
   );
 }
 

@@ -295,6 +295,7 @@ export function createDailyLogWriteActions({ set, get, deps }) {
       template.id || template.name || 'meal',
       servings,
       source,
+      buildFoodImageRequestKey(template.foodImage || template.templateSnapshot?.foodImage || null),
     ].join('::');
     const clientActionId = options?.clientActionId || getOrCreatePendingLogActionId(requestKey);
 

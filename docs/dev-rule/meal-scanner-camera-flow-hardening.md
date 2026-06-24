@@ -33,3 +33,21 @@ The current prompt asks Gemini to estimate nutrition from a food photo for a cal
 - Firestore rules deploy is not required.
 - Storage rules deploy is not required.
 - Firestore indexes deploy is not required.
+
+
+## 2026-06-24 — Failed-attempt protection and close confirmation
+
+Meal Scan now separates product usage from provider-abuse protection:
+
+- Successful usable estimates consume normal Meal Scan usage.
+- Failed, unreadable, or no-food estimates do not consume normal Meal Scan usage.
+- Failed estimates are counted separately for abuse/cost protection.
+- Users who are already out of normal and bonus Meal Scan allowance are blocked before a Gemini request is sent.
+- The first three failed attempts in the rolling window can retry without a cooldown.
+- The fourth failed attempt in the rolling window starts a short two-minute cooldown.
+- Repeated failed attempts after a cooldown escalate to a five-minute cooldown.
+- The failed-attempt state resets after an idle period without failed scans.
+
+While estimation is in progress, closing the scanner asks for confirmation. Closing the UI does not cancel a request that already reached the backend. If that backend request completes successfully, normal Meal Scan usage may still be consumed; if it fails/unreadable, only failed-attempt protection applies.
+
+The Gemini prompt text remains documented in `functions/foodScannerHelpers.js` and was not changed in this pass.

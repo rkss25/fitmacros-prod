@@ -64,3 +64,62 @@ test('premium quota uses premium limit', () => {
   assert.equal(state.used, 7);
   assert.equal(state.remaining, 43);
 });
+
+test('food scan failed attempts allow three retries then apply a two minute cooldown', () => {
+  const {
+    buildFoodScanFailedAttemptBlockedState,
+    buildFoodScanFailedAttemptState,
+  } = require('./usageQuotaHelpers');
+  const base = new Date('2026-06-24T08:00:00Z');
+  const config = {
+    freeAttempts: 3,
+    windowMs: 10 * 60 * 1000,
+    idleResetMs: 30 * 60 * 1000,
+    firstCooldownMs: 2 * 60 * 1000,
+    repeatCooldownMs: 5 * 60 * 1000,
+  };
+
+  let state = {};
+  for (let index = 0; index < 3; index += 1) {
+    state = buildFoodScanFailedAttemptState(state, {
+      now: new Date(base.getTime() + index * 30_000),
+      config,
+    });
+    state = {
+      ...state,
+      lastFailedAtMs: base.getTime() + index * 30_000,
+    };
+    assert.equal(state.blocked, false);
+    assert.equal(state.cooldownMs, 0);
+  }
+
+  state = buildFoodScanFailedAttemptState(state, {
+    now: new Date(base.getTime() + 90_000),
+    config,
+  });
+  assert.equal(state.failedCount, 4);
+  assert.equal(state.cooldownMs, 2 * 60 * 1000);
+
+  const blocked = buildFoodScanFailedAttemptBlockedState(state, {
+    now: new Date(base.getTime() + 100_000),
+    config,
+  });
+  assert.equal(blocked.allowed, false);
+  assert.equal(blocked.reasonCode, 'food_scan_failed_attempt_cooldown');
+});
+
+test('food scan failed attempt state resets after idle window', () => {
+  const { buildFoodScanFailedAttemptBlockedState } = require('./usageQuotaHelpers');
+  const state = buildFoodScanFailedAttemptBlockedState({
+    failedCount: 4,
+    lastFailedAtMs: new Date('2026-06-24T08:00:00Z').getTime(),
+    cooldownUntilMs: 0,
+    cooldownLevel: 1,
+  }, {
+    now: new Date('2026-06-24T08:31:00Z'),
+    idleResetMs: 30 * 60 * 1000,
+  });
+
+  assert.equal(state.allowed, true);
+  assert.equal(state.resetStaleState, true);
+});

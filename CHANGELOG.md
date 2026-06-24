@@ -1,3 +1,15 @@
+## 2026-06-24 — Meal image persistence and Meal Scan retry hardening
+
+- Added daily-log idempotency healing so a retry/new save that now has uploaded meal-image metadata updates an existing idempotent no-image log entry instead of returning the stale fallback-icon entry.
+- Added a template-log image fingerprint to template log request keys so image-bearing template logs do not reuse stale no-image client action ids.
+- Added final save verification in Quick Add and Meals templates: if a composer photo was uploaded, the saved template/log result must contain that persisted image metadata or the save shows a food-photo error instead of silently reporting success.
+- Added shared food-image persistence helpers for comparing saved records against expected uploaded image metadata.
+- Added Meal Scan failed-attempt protection separate from successful scan credits: successful scans still consume normal Meal Scan usage, while failed/unreadable scans count toward a failed-attempt cooldown only after repeated failures.
+- Added a pre-provider Meal Scan usage check so users already out of normal/bonus scan allowance are stopped before a Gemini request is sent, protecting provider costs without charging failed scans.
+- Added Meal Scan close confirmation while estimation is in progress, explaining that closing does not cancel a submitted scan and a successful backend completion may still count.
+- Preserved the current Gemini prompt text and scanner result photo handoff; Meal Scan photos still flow into the composer photo section through the shared image utility.
+- Firebase Functions changed for failed-attempt protection. Deploy `functions:estimateFoodPhoto` and deploy the frontend through Vercel. Firestore rules, Storage rules, and indexes are unchanged.
+
 ## MEAL-SCANNER-CAMERA-FLOW-HARDENING-01 — Align Meal Scan retry, quota, and photo handoff behavior
 
 - Hid Meal Scanner retake/capture controls while a captured photo is actively being estimated; retake now appears only after an estimate failure so the estimating state stays clean.

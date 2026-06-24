@@ -55,6 +55,7 @@ vi.mock('../../components/ui/CameraComposerView', () => ({
             Retake
           </button>
         ) : null}
+        <button type="button" onClick={props.onCancel}>{props.cancelTitle || 'Cancel'}</button>
         <button type="button" onClick={props.onConfirm}>Use photo</button>
       </section>
     ) : null;
@@ -152,4 +153,33 @@ describe('MealScannerComposer', () => {
       pendingFoodImage: optimizedImage,
     }));
   });
+});
+
+it('asks for confirmation before closing while a meal scan is estimating', async () => {
+  const onClose = vi.fn();
+  const onCapture = vi.fn(() => new Promise(() => {}));
+
+  render(
+    <MealScannerComposer
+      open
+      onClose={onClose}
+      onCapture={onCapture}
+      onResult={vi.fn()}
+    />
+  );
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Capture' }));
+
+  await waitFor(() => {
+    expect(screen.getByText('Estimating meal…')).toBeInTheDocument();
+  });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Close meal scanner' }));
+
+  expect(await screen.findByText('Close meal scan?')).toBeInTheDocument();
+  expect(screen.getByText(/Closing won’t cancel the submitted scan/i)).toBeInTheDocument();
+  expect(onClose).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Close scan' }));
+  expect(onClose).toHaveBeenCalledTimes(1);
 });
