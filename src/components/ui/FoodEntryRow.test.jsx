@@ -106,7 +106,7 @@ describe('FoodEntryRow', () => {
 
     fireEvent.click(screen.getByRole('img', { name: /grilled salmon icon/i }));
 
-    expect(await screen.findByRole('dialog', { name: /grilled salmon details/i })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: /food details/i })).toBeInTheDocument();
   });
 
   it('opens food details from the shared food name trigger', async () => {
@@ -114,15 +114,16 @@ describe('FoodEntryRow', () => {
 
     fireEvent.click(screen.getByText('Grilled salmon'));
 
-    expect(await screen.findByRole('dialog', { name: /grilled salmon details/i })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: /food details/i })).toBeInTheDocument();
   });
 
-  it('anchors the details popup from the icon/name group instead of the name text start', async () => {
+  it('renders food details inside the shared composer sheet', async () => {
     renderFoodEntryRow();
 
     fireEvent.click(screen.getByRole('img', { name: /grilled salmon icon/i }));
 
-    const dialog = await screen.findByRole('dialog', { name: /grilled salmon details/i });
-    expect(dialog.style.getPropertyValue('--log-info-popup-left')).toBe('64px');
+    expect(await screen.findByRole('dialog', { name: /food details/i })).toBeInTheDocument();
+    expect(screen.getByText('Nutrition')).toBeInTheDocument();
+    expect(screen.getByText(/430 kcal/i)).toBeInTheDocument();
   });
 });

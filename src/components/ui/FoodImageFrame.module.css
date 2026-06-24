@@ -1,0 +1,69 @@
+.frame {
+  --food-image-frame-radius: var(--radius-md);
+  --food-image-frame-aspect-ratio: 1 / 1;
+  --food-image-frame-object-position: 50% 50%;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  flex-shrink: 0;
+  border-radius: var(--food-image-frame-radius);
+  background: var(--subtle-darker-background);
+  isolation: isolate;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--food-image-frame-object-position);
+  transform: translateZ(0);
+}
+
+.frame_thumbnail {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  --food-image-frame-radius: var(--radius-md);
+}
+
+.frame_composerPreview {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: var(--food-image-frame-aspect-ratio);
+  --food-image-frame-radius: var(--radius-lg);
+}
+
+.frame_hero {
+  width: 100%;
+  aspect-ratio: var(--food-image-frame-aspect-ratio);
+  min-height: 176px;
+  max-height: 260px;
+  --food-image-frame-radius: var(--radius-lg);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--divider) 72%, transparent),
+    0 14px 34px color-mix(in srgb, #000 18%, transparent);
+}
+
+.heroMask {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--main-background) 62%, transparent) 0%,
+      transparent 18%,
+      transparent 70%,
+      color-mix(in srgb, var(--main-background) 82%, transparent) 100%
+    ),
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--main-background) 50%, transparent) 0%,
+      transparent 17%,
+      transparent 83%,
+      color-mix(in srgb, var(--main-background) 50%, transparent) 100%
+    );
+}

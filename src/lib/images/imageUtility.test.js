@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { calculateCenteredSourceCrop } from './imageUtility';
+import { calculateCenteredSourceCrop, getFoodImageDisplayFrame } from './imageUtility';
 
 describe('calculateCenteredSourceCrop', () => {
   it('keeps the full source frame for camera captures', () => {
@@ -34,5 +34,23 @@ describe('calculateCenteredSourceCrop', () => {
       outputWidth: 1,
       outputHeight: 1,
     });
+  });
+});
+
+
+describe('getFoodImageDisplayFrame', () => {
+  it('normalizes shared food image display variants around the camera guide center', () => {
+    expect(getFoodImageDisplayFrame('thumbnail')).toEqual({
+      aspectRatio: '1 / 1',
+      objectPosition: '50% 50%',
+    });
+    expect(getFoodImageDisplayFrame('hero')).toEqual({
+      aspectRatio: '4 / 3',
+      objectPosition: '50% 50%',
+    });
+  });
+
+  it('falls back to thumbnail framing for unknown variants', () => {
+    expect(getFoodImageDisplayFrame('unknown')).toEqual(getFoodImageDisplayFrame('thumbnail'));
   });
 });

@@ -1,5 +1,15 @@
 # Changelog
 
+## FOOD-IMAGE-PRESENTATION-SHEET-01 — Shared food image framing and details sheet polish
+
+- Added a shared `FoodImageFrame` presentation primitive so uploaded meal photos render through one display layer for thumbnails and hero images instead of screen-specific image wrappers.
+- Added shared display-frame metadata in `imageUtility.js` so UI food-photo framing consistently centers on the camera guide/focal area while keeping the full upload/Gemini image path unchanged.
+- Updated `FoodIconBadge` to use the shared food image frame for uploaded photos, preserving fixed thumbnail dimensions and shared radius across Today, Quick Log, Meals, templates, composer summaries, and detail triggers.
+- Rebuilt food entry details on top of the shared `BottomComposer` sheet shell so details inherit the existing drag handle, overlay, close, safe-area, and adaptive mobile/desktop behavior.
+- Reworked the food details content into a recipe-style read-only layout with a large hero photo, theme-aware edge mask overlay, title/meta copy, and macro summary while keeping fitmacros typography and spacing.
+- Locked food row image behavior so meal photos cannot expand row height, and tightened macro text overflow so long nutrition rows truncate cleanly instead of stretching or clipping layout.
+- No Firebase Functions, Firestore rules, Storage rules, indexes, profile-photo storage, barcode/Meal Scan backend logic, or meal-image upload architecture were changed.
+
 ## MEAL-IMAGE-BACKEND-STORAGE-FALLBACK-03 — Stabilize meal image upload/display and barcode photo handoff
 
 - Replaced direct browser Firebase Storage meal-image upload/display as the primary path with authenticated Firebase Function endpoints backed by the Admin SDK.

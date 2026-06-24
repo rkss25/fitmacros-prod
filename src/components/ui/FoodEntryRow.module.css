@@ -10,6 +10,8 @@
   border-radius: var(--radius-app-row, var(--radius-lg));
   background: var(--food-entry-row-background, var(--subtle-dark-background));
   box-shadow: none;
+  box-sizing: border-box;
+  min-height: 58px;
 }
 
 .withAction {
@@ -40,6 +42,7 @@
   touch-action: pan-y;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  min-height: 34px;
 }
 
 .detailsTriggerButton:active {
@@ -156,7 +159,10 @@
 
 .inlineStat {
   white-space: nowrap;
-  flex-shrink: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
   font-size: var(--food-type-detail-size);
   line-height: var(--food-type-line-height);
   font-weight: var(--food-type-detail-weight);

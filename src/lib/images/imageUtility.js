@@ -8,6 +8,27 @@ const JPEG_MIME_TYPE = 'image/jpeg';
 const BLANK_FRAME_SAMPLE_SIZE = 32;
 const MAX_VIDEO_CAPTURE_ATTEMPTS = 3;
 
+
+const FOOD_IMAGE_DISPLAY_FRAME_BY_VARIANT = {
+  thumbnail: {
+    aspectRatio: '1 / 1',
+    objectPosition: '50% 50%',
+  },
+  composerPreview: {
+    aspectRatio: '1 / 1',
+    objectPosition: '50% 50%',
+  },
+  hero: {
+    aspectRatio: '4 / 3',
+    objectPosition: '50% 50%',
+  },
+};
+
+export function getFoodImageDisplayFrame(variant = 'thumbnail') {
+  const key = String(variant || '').trim();
+  return FOOD_IMAGE_DISPLAY_FRAME_BY_VARIANT[key] || FOOD_IMAGE_DISPLAY_FRAME_BY_VARIANT.thumbnail;
+}
+
 export const optimizedImageDefaults = {
   targetBytes: DEFAULT_TARGET_BYTES,
   hardMaxBytes: DEFAULT_HARD_MAX_BYTES,

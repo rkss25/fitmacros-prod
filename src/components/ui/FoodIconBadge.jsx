@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { getFoodIconById } from '../../domain/foodIcons';
 import { resolveFoodImageForDisplay } from '../../domain/foodImages';
-import { getFoodImageDownloadUrl } from '../../lib/firebase/foodImageRepo';
 import { appIcons, getMealIconColorByCategory } from './appIcons';
+import FoodImageFrame from './FoodImageFrame';
 import styles from './FoodIconBadge.module.css';
 
 const BreakfastIcon = appIcons.meals.breakfast;
@@ -59,14 +59,13 @@ export default function FoodIconBadge({
   const selectedIcon = getFoodIconById(foodIconId);
   const selectedImage = useMemo(() => resolveFoodImageForDisplay(foodImage), [foodImage]);
   const [assetFailed, setAssetFailed] = useState(false);
-  const [imageUrl, setImageUrl] = useState('');
   const [foodImageFailed, setFoodImageFailed] = useState(false);
   const ariaLabel = label || selectedIcon?.label || (selectedImage ? 'Food photo' : 'Food icon');
   const imageSize = IMAGE_SIZE_BY_BADGE_SIZE[size] || 42;
   const badgeClassName = joinClassNames(
     styles.badge,
     presentation === 'bare' ? styles.bareBadge : styles.surfaceBadge,
-    selectedImage && imageUrl && !foodImageFailed ? styles.photoBadge : '',
+    selectedImage && !foodImageFailed ? styles.photoBadge : '',
     className,
   );
 
@@ -75,53 +74,24 @@ export default function FoodIconBadge({
   }, [selectedIcon?.id, selectedIcon?.asset]);
 
   useEffect(() => {
-    let active = true;
     setFoodImageFailed(false);
-    setImageUrl('');
-
-    if (!selectedImage) {
-      return undefined;
-    }
-
-    getFoodImageDownloadUrl(selectedImage)
-      .then((nextUrl) => {
-        if (active) {
-          setImageUrl(nextUrl || '');
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setFoodImageFailed(true);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
   }, [selectedImage]);
 
-  if (selectedImage && imageUrl && !foodImageFailed) {
+  if (selectedImage && !foodImageFailed) {
     return (
-      <span
+      <FoodImageFrame
+        foodImage={selectedImage}
+        variant="thumbnail"
+        alt=""
+        imageLoading={imageLoading}
         className={badgeClassName}
-        data-size={size}
+        fallback={null}
         role="img"
-        aria-label={ariaLabel}
+        ariaLabel={ariaLabel}
         title={ariaLabel}
-      >
-        <img
-          className={styles.photoImage}
-          src={imageUrl}
-          alt=""
-          aria-hidden="true"
-          loading={imageLoading}
-          decoding="async"
-          width={imageSize}
-          height={imageSize}
-          draggable={false}
-          onError={() => setFoodImageFailed(true)}
-        />
-      </span>
+        dataSize={size}
+        onImageError={() => setFoodImageFailed(true)}
+      />
     );
   }
 

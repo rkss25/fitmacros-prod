@@ -76,3 +76,18 @@ Current guardrails:
 - If backend Storage is unavailable, the save fails fast with `Couldn’t reach food photo storage. Check your connection and try again.` and does not report a false successful log/template save.
 
 Deployment now requires Firebase Functions for `uploadMealImage`, `getMealImageDataUrl`, and `deleteMealImage`, plus a Vercel frontend redeploy. Firestore rules and Storage rules remain unchanged because the Admin SDK function writes the same Storage object shape and Firestore continues storing metadata only.
+
+## 2026-06-24 — Shared food image presentation layer
+
+After backend-backed Storage resolved meal photo persistence/display reliability, the next hardening step standardized how saved meal photos are presented in the UI.
+
+Current guardrails:
+
+- Uploaded meal images continue to use Firebase Storage files plus Firestore metadata only.
+- Gemini/scanner and Storage upload images still preserve the full optimized photo and are not cropped for analysis/storage.
+- UI presentation now uses a separate shared display layer: `FoodImageFrame` plus display-frame metadata from `imageUtility.js`.
+- Food row thumbnails use fixed-size, center-safe framing with shared rounded corners so photos cannot expand row height.
+- Food detail hero images use the same shared image frame with a theme-aware edge mask overlay applied on top of the image. This mask blends the image into the sheet/card background without creating a separate blurred background implementation.
+- Food details now use the shared `BottomComposer` shell rather than a custom popover, so drag, close, overlay, safe-area, and mobile/desktop behavior stay consistent with existing composers.
+
+This was a frontend/shared UI hardening pass only. Firebase Functions, Firestore rules, Storage rules, Storage bucket configuration, indexes, profile-photo architecture, scanner backend logic, and barcode backend logic were intentionally untouched.
