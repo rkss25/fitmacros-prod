@@ -1,16 +1,11 @@
 import { useState } from 'react';
 
 import { formatNumber } from '../../lib/utils/format';
-import { appIcons } from './appIcons';
 import BottomComposer from './BottomComposer';
 import FoodIconBadge from './FoodIconBadge';
 import FoodImageFrame from './FoodImageFrame';
 import MacroSplitPreview from './MacroSplitPreview';
 import styles from './FoodEntryDetailsPopup.module.css';
-
-const DetailDescriptionIcon = appIcons.composer.description;
-const DetailServingIcon = appIcons.composer.serving;
-const DetailCategoryIcon = appIcons.composer.category;
 
 function joinClassNames(...values) {
   return values.filter(Boolean).join(' ');
@@ -89,12 +84,11 @@ function FoodDetailContent({
   foodIconId,
   foodImage,
   kcal,
-  proteinG,
-  carbsG,
-  fatG,
   macroForm,
   action,
 }) {
+  const descriptionText = description || 'No description added yet.';
+
   return (
     <article className={styles.detailsSurface} aria-label={`${title} details`}>
       <div className={styles.heroPanel}>
@@ -103,6 +97,7 @@ function FoodDetailContent({
           variant="hero"
           alt={`${title} photo`}
           imageLoading="eager"
+          className={styles.heroFrame}
           fallback={
             <div className={styles.heroFallback}>
               <FoodIconBadge
@@ -121,30 +116,21 @@ function FoodDetailContent({
       </div>
 
       <div className={styles.contentPanel}>
-        <div className={styles.metaRail} aria-label="Food summary details">
-          <DetailMetaItem
-            icon={DetailCategoryIcon}
-            label="Category"
-            value={category}
-          />
-          <DetailMetaItem
-            icon={DetailServingIcon}
-            label="Serving"
-            value={serving}
-          />
-          <DetailMetaItem
-            icon={DetailDescriptionIcon}
-            label="Description"
-            value={description ? 'Added' : 'None'}
-          />
-        </div>
-
         <div className={styles.titleBlock}>
           <h3 className={styles.foodTitle}>{title}</h3>
-          <p className={joinClassNames(styles.descriptionText, !description ? styles.descriptionMuted : '')}>
-            {description || 'No description added yet.'}
-          </p>
         </div>
+
+        <section className={styles.detailBlock} aria-label="Description">
+          <span className={styles.detailLabel}>Description</span>
+          <p className={joinClassNames(styles.descriptionText, !description ? styles.descriptionMuted : '')}>
+            {descriptionText}
+          </p>
+        </section>
+
+        <section className={styles.detailBlock} aria-label="Serving">
+          <span className={styles.detailLabel}>Serving</span>
+          <p className={styles.servingText}>{serving}</p>
+        </section>
 
         <section className={styles.macroSplitSection} aria-label="Macro split">
           <MacroSplitPreview
@@ -155,20 +141,6 @@ function FoodDetailContent({
         </section>
       </div>
     </article>
-  );
-}
-
-function DetailMetaItem({ icon: Icon, label, value }) {
-  return (
-    <div className={styles.metaItem}>
-      <span className={styles.metaIconWrap} aria-hidden="true">
-        <Icon size={22} strokeWidth={2.15} />
-      </span>
-      <span className={styles.metaCopy}>
-        <span className={styles.metaLabel}>{label}</span>
-        <span className={styles.metaValue}>{value}</span>
-      </span>
-    </div>
   );
 }
 

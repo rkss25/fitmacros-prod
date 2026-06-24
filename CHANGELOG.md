@@ -1,5 +1,16 @@
 # Changelog
 
+## FOOD-DETAIL-HERO-SHEET-03 — Simplify details into a flowing food profile
+
+- Reworked food details from the three metadata-card layout into one flowing composer-sized food profile ordered as food name, description, serving, and centered macro split.
+- Made the hero meal image taller so it occupies close to half of the food details composer while continuing to use shared `FoodImageFrame` framing and the theme-aware edge mask overlay.
+- Added a top handle readability mask over the hero image area so the shared drag handle remains visible on bright food photos.
+- Removed category/description/serving icon cards from the food details content to avoid a dashboard-card feel and keep the details view closer to the recipe-book reference.
+- Reduced the food name type size in the details sheet and removed extra metadata repetition; the macro split remains the only nutrition summary.
+- Removed the browser focus outline from the shared composer sheet container so food details use the same normal composer border/radius/shadow instead of an accidental blue outline.
+- Strengthened the selected meal-image trigger radius in the composer so uploaded photos keep the shared rounded corner.
+- No Firebase Functions, Firestore rules, Storage rules, indexes, backend image flow, profile-photo storage, barcode logic, or Meal Scan backend logic were changed.
+
 ## FOOD-DETAIL-HERO-SHEET-02 — Make food details match composer sizing and recipe-style layout
 
 - Updated food details to use the same 460px fixed shared `BottomComposer` sizing as meal composers instead of the smaller content-height sheet.

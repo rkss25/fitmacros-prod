@@ -100,8 +100,11 @@ Current guardrails:
 
 - Food details must keep using the shared `BottomComposer` shell. It should not return to a custom popover implementation.
 - The food details sheet uses the same composer width/height contract as meal composers, but hides the visible header/close row so the content starts with the hero image.
+- The food details composer must use the normal shared composer border/radius/shadow. Do not add a custom accent outline or inner frame.
 - The large hero image remains owned by `FoodImageFrame`; the edge treatment is a theme-aware mask over the image, not a separate blurred background.
-- Category, serving, and description metadata belong in the shared food details content layer with larger shared composer icon roles.
+- The hero image should be tall enough to feel like a food profile image, close to half the composer height where viewport space allows.
+- A theme-aware top mask must protect the shared drag handle so it remains readable over bright food photos.
+- Food details content should stay as one flowing profile ordered as food name, description, serving, and macro split. Do not reintroduce the three metadata cards.
 - Macro split remains the single source for displayed kcal/macro values in details. Do not repeat kcal/protein/carbs/fat in a separate title meta line or card wrapper.
 - Macro values in the details split include `g` units and stay centered.
 - Meal composer selected-image thumbnails must use shared rounded corners through the same food-image presentation layer.

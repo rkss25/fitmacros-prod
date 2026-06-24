@@ -201,6 +201,7 @@ export default function FoodEntryRow({
         proteinG={proteinG}
         carbsG={carbsG}
         fatG={fatG}
+        servings={servings}
         action={resolvedDetailAction}
         triggerClassName={styles.detailsTriggerWrap}
       >

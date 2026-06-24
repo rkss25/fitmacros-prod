@@ -71,3 +71,8 @@
   stroke-width: 2.2;
   color: var(--food-icon-fallback-color, var(--color-brand-accent));
 }
+
+.badge.photoBadge[data-size='lg'] {
+  --food-image-frame-radius: var(--radius-lg);
+  border-radius: var(--radius-lg);
+}

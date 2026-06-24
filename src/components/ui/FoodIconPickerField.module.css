@@ -197,3 +197,9 @@
   }
 }
 
+
+.triggerButton .selectedFoodImageBadge {
+  --food-image-frame-radius: var(--radius-lg);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}

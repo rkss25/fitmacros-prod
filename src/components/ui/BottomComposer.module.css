@@ -70,6 +70,11 @@
   border-bottom-left-radius: var(--radius-lg);
 }
 
+.sheet:focus,
+.sheet:focus-visible {
+  outline: none;
+}
+
 
 .sheetContentHeight {
   grid-template-rows: auto minmax(0, auto) auto;
