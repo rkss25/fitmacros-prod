@@ -599,6 +599,8 @@ export default function QuickLogScreen() {
                     fatG={entry.fatG}
                     kcal={entry.kcal}
                     servings={entry.servings}
+                    loggedAt={entry.loggedAt}
+                    createdAt={entry.createdAt}
                     action={
                       <AsyncIconActionButton
                         state={
@@ -692,6 +694,7 @@ export default function QuickLogScreen() {
                     fatG={template.fatG}
                     kcal={template.kcal}
                     servings={template.defaultServings}
+                    createdAt={template.createdAt}
                     action={
                       <AsyncIconActionButton
                         state={
@@ -762,6 +765,7 @@ export default function QuickLogScreen() {
                   fatG={food.fatG}
                   kcal={food.kcal}
                   servings={food.defaultServings}
+                  createdAt={food.createdAt}
                   action={
                     <AsyncIconActionButton
                       state={
@@ -847,6 +851,7 @@ export default function QuickLogScreen() {
                     fatG={template.fatG}
                     kcal={template.kcal}
                     servings={template.defaultServings}
+                    createdAt={template.createdAt}
                     action={
                       <AsyncIconActionButton
                         state={

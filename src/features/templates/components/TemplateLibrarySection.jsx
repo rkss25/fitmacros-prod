@@ -83,6 +83,7 @@ export default function TemplateLibrarySection({
                 favoriteToggleTitle={isFavorite ? 'Unfavorite' : 'Favorite'}
                 favoriteToggleDisabled={Boolean(menuActionTemplateId && menuActionTemplateId !== template.id)}
                 showServings={false}
+                createdAt={template.createdAt}
                 actionInset={LOG_SECTION_FOOD_ROW_ACTION_INSET}
                 actionWidth={LOG_SECTION_FOOD_ROW_ACTION_WIDTH}
                 proteinG={template.proteinG}

@@ -1,16 +1,21 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { formatNumber } from '../../lib/utils/format';
+import { formatEntryTime } from '../../lib/utils/date';
 import BottomComposer from './BottomComposer';
+import FavoriteToggleButton from './FavoriteToggleButton';
 import FoodIconBadge from './FoodIconBadge';
 import FoodImageFrame from './FoodImageFrame';
 import MacroSplitPreview from './MacroSplitPreview';
 import { appIcons } from './appIcons';
 import styles from './FoodEntryDetailsPopup.module.css';
 
-const CategoryIcon = appIcons.composer.category;
-const ServingIcon = appIcons.composer.serving;
-const DescriptionIcon = appIcons.composer.description;
+const ExpandIcon = appIcons.history.expand;
+const CollapseIcon = appIcons.history.collapse;
+const DESCRIPTION_PREVIEW_CHAR_LIMIT = 180;
+const DESCRIPTION_PREVIEW_LINE_LIMIT = 4;
+const DESCRIPTION_EXPANDED_CHAR_LIMIT = 720;
+const DESCRIPTION_EXPANDED_LINE_LIMIT = 10;
 
 function joinClassNames(...values) {
   return values.filter(Boolean).join(' ');
@@ -27,6 +32,8 @@ export default function FoodEntryDetailsPopup({
   carbsG,
   fatG,
   servings = 1,
+  loggedAt = null,
+  createdAt = null,
   action = null,
   triggerClassName = '',
   children,
@@ -39,8 +46,9 @@ export default function FoodEntryDetailsPopup({
   };
   const resolvedTitle = title || 'Food details';
   const resolvedCategory = normalizeCategoryLabel(category);
-  const resolvedServing = formatServingLabel(servings);
+  const resolvedServing = formatServingCount(servings);
   const resolvedDescription = normalizeDescription(description);
+  const resolvedTimestamp = formatFoodTimestamp(loggedAt || createdAt);
 
   return (
     <span className={styles.triggerWrap}>
@@ -67,12 +75,10 @@ export default function FoodEntryDetailsPopup({
           category={resolvedCategory}
           description={resolvedDescription}
           serving={resolvedServing}
+          timestamp={resolvedTimestamp}
           foodIconId={foodIconId}
           foodImage={foodImage}
           kcal={kcal}
-          proteinG={proteinG}
-          carbsG={carbsG}
-          fatG={fatG}
           macroForm={macroForm}
           action={action}
         />
@@ -86,82 +92,104 @@ function FoodDetailContent({
   category,
   description,
   serving,
+  timestamp,
   foodIconId,
   foodImage,
   kcal,
   macroForm,
   action,
 }) {
-  const descriptionText = description || 'No description added yet.';
+  const [descriptionExpanded, setDescriptionExpanded] = useState(false);
+  const descriptionState = useMemo(() => buildDescriptionState(description), [description]);
+  const visibleDescription = descriptionState.hasDescription
+    ? (descriptionExpanded ? descriptionState.expandedText : descriptionState.previewText)
+    : 'No description added yet.';
+  const canExpandDescription = descriptionState.canExpand;
+  const showDescriptionMoreIndicator = descriptionExpanded && descriptionState.hasOverflowAfterExpanded;
+  const metadata = [category, serving, timestamp].filter(Boolean).join(' • ');
 
   return (
     <article className={styles.detailsSurface} aria-label={`${title} details`}>
-      <div className={styles.presentationCard}>
-        <div className={styles.heroPanel}>
-          <FoodImageFrame
-            foodImage={foodImage}
-            variant="hero"
-            alt={`${title} photo`}
-            imageLoading="eager"
-            className={styles.heroFrame}
-            fallback={
-              <div className={styles.heroFallback}>
-                <FoodIconBadge
-                  foodIconId={foodIconId}
-                  category={category}
-                  label={title ? `${title} icon` : 'Food icon'}
-                  size="lg"
-                  presentation="bare"
-                  fallbackTone="meal"
-                  className={styles.heroFallbackIcon}
-                />
-              </div>
-            }
-          />
-          <span className={styles.heroHandleMask} aria-hidden="true" />
-          {action ? <div className={styles.heroAction}>{action}</div> : null}
+      <section className={styles.imageSection} aria-label="Food photo">
+        <FoodImageFrame
+          foodImage={foodImage}
+          variant="hero"
+          alt={`${title} photo`}
+          imageLoading="eager"
+          className={styles.heroFrame}
+          fallback={
+            <div className={styles.heroFallback}>
+              <FoodIconBadge
+                foodIconId={foodIconId}
+                category={category}
+                label={title ? `${title} icon` : 'Food icon'}
+                size="lg"
+                presentation="bare"
+                fallbackTone="meal"
+                className={styles.heroFallbackIcon}
+              />
+            </div>
+          }
+        />
+        <span className={styles.imageHandleMask} aria-hidden="true" />
+      </section>
+
+      <section className={styles.profileCard} aria-label="Food profile summary">
+        <div className={styles.titleBlock}>
+          <div className={styles.titleTextBlock}>
+            <h3 className={styles.foodTitle}>{title}</h3>
+            {metadata ? <p className={styles.metaLine}>{metadata}</p> : null}
+          </div>
+          {action ? <div className={styles.favoriteAction}>{action}</div> : null}
         </div>
 
-        <section className={styles.profileCard} aria-label="Food profile summary">
-          <div className={styles.macroSplitSection} aria-label="Macro split">
-            <MacroSplitPreview
-              form={macroForm}
-              variant="details"
-              kcal={Number(kcal || 0)}
-            />
+        <div className={styles.detailSection}>
+          <h4 className={styles.sectionLabel}>Macro Split</h4>
+          <MacroSplitPreview
+            form={macroForm}
+            variant="details"
+            kcal={Number(kcal || 0)}
+            className={styles.macroSplit}
+            align="start"
+          />
+        </div>
+
+        <div className={styles.detailSection}>
+          <div className={styles.descriptionHeaderRow}>
+            <h4 className={styles.sectionLabel}>Description</h4>
+            {canExpandDescription ? (
+              <button
+                type="button"
+                className={styles.descriptionToggle}
+                onClick={() => setDescriptionExpanded((current) => !current)}
+                aria-expanded={descriptionExpanded}
+              >
+                {descriptionExpanded ? 'See less' : 'See more'}
+                {descriptionExpanded ? (
+                  <CollapseIcon className={styles.descriptionToggleIcon} aria-hidden="true" />
+                ) : (
+                  <ExpandIcon className={styles.descriptionToggleIcon} aria-hidden="true" />
+                )}
+              </button>
+            ) : null}
           </div>
-
-          <h3 className={styles.foodTitle}>{title}</h3>
-
-          <dl className={styles.detailList}>
-            <div className={styles.detailItem}>
-              <dt className={styles.detailLabelWrap}>
-                <CategoryIcon className={styles.detailIcon} aria-hidden="true" />
-                <span className={styles.detailLabel}>Category</span>
-              </dt>
-              <dd className={styles.detailValue}>{category}</dd>
-            </div>
-
-            <div className={styles.detailItem}>
-              <dt className={styles.detailLabelWrap}>
-                <ServingIcon className={styles.detailIcon} aria-hidden="true" />
-                <span className={styles.detailLabel}>Serving</span>
-              </dt>
-              <dd className={styles.detailValue}>{serving}</dd>
-            </div>
-
-            <div className={styles.detailItem}>
-              <dt className={styles.detailLabelWrap}>
-                <DescriptionIcon className={styles.detailIcon} aria-hidden="true" />
-                <span className={styles.detailLabel}>Description</span>
-              </dt>
-              <dd className={joinClassNames(styles.detailValue, styles.descriptionValue, !description ? styles.descriptionMuted : '')}>
-                {descriptionText}
-              </dd>
-            </div>
-          </dl>
-        </section>
-      </div>
+          <div
+            className={joinClassNames(
+              styles.descriptionBox,
+              descriptionExpanded ? styles.descriptionBoxExpanded : '',
+              !descriptionState.hasDescription ? styles.descriptionMuted : '',
+            )}
+            data-has-overflow={showDescriptionMoreIndicator ? 'true' : undefined}
+          >
+            <p className={styles.descriptionText}>{visibleDescription}</p>
+            {showDescriptionMoreIndicator ? (
+              <span className={styles.descriptionMoreIndicator} aria-hidden="true">
+                <ExpandIcon className={styles.descriptionMoreIcon} />
+              </span>
+            ) : null}
+          </div>
+        </div>
+      </section>
     </article>
   );
 }
@@ -176,12 +204,46 @@ function normalizeDescription(description) {
   return String(description || '').trim();
 }
 
-function formatServingLabel(servings) {
+function formatServingCount(servings) {
   const amount = Number(servings || 1);
   if (!Number.isFinite(amount) || amount <= 0) {
-    return '1 serving';
+    return '1x';
   }
 
-  const formatted = formatNumber(amount);
-  return `${formatted} serving${amount === 1 ? '' : 's'}`;
+  return `${formatNumber(amount)}x`;
+}
+
+function formatFoodTimestamp(value) {
+  const time = formatEntryTime(value);
+  return time || '';
+}
+
+function buildDescriptionState(description) {
+  const normalized = normalizeDescription(description);
+  if (!normalized) {
+    return {
+      hasDescription: false,
+      canExpand: false,
+      previewText: '',
+      expandedText: '',
+      hasOverflowAfterExpanded: false,
+    };
+  }
+
+  const lines = normalized.split(/\r?\n/);
+  const previewByLine = lines.length > DESCRIPTION_PREVIEW_LINE_LIMIT
+    ? `${lines.slice(0, DESCRIPTION_PREVIEW_LINE_LIMIT).join('\n').trim()}…`
+    : normalized;
+  const previewText = previewByLine.length > DESCRIPTION_PREVIEW_CHAR_LIMIT
+    ? `${previewByLine.slice(0, DESCRIPTION_PREVIEW_CHAR_LIMIT).trimEnd()}…`
+    : previewByLine;
+  const canExpand = previewText !== normalized;
+
+  return {
+    hasDescription: true,
+    canExpand,
+    previewText,
+    expandedText: normalized,
+    hasOverflowAfterExpanded: lines.length > DESCRIPTION_EXPANDED_LINE_LIMIT || normalized.length > DESCRIPTION_EXPANDED_CHAR_LIMIT,
+  };
 }

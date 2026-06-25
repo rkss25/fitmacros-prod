@@ -96,6 +96,11 @@
   background: transparent;
 }
 
+
+.detailsContainerStart {
+  justify-content: start;
+}
+
 .detailsDonut {
   width: 84px;
   height: 84px;
@@ -187,7 +192,12 @@
     padding: 0;
   }
 
-  .detailsDonut {
+  
+.detailsContainerStart {
+  justify-content: start;
+}
+
+.detailsDonut {
     width: 76px;
     height: 76px;
   }

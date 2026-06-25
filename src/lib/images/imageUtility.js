@@ -19,8 +19,8 @@ const FOOD_IMAGE_DISPLAY_FRAME_BY_VARIANT = {
     objectPosition: '50% 50%',
   },
   hero: {
-    aspectRatio: '4 / 5',
-    objectPosition: '50% 50%',
+    aspectRatio: '16 / 10',
+    objectPosition: '50% 48%',
   },
 };
 
@@ -40,10 +40,10 @@ export const optimizedImageDefaults = {
 
 export const FOOD_IMAGE_OPTIMIZATION = {
   ...optimizedImageDefaults,
-  targetBytes: 120 * 1024,
-  hardMaxBytes: 240 * 1024,
-  maxDimension: 1080,
-  minDimension: 420,
+  targetBytes: 72 * 1024,
+  hardMaxBytes: 150 * 1024,
+  maxDimension: 720,
+  minDimension: 360,
 };
 
 export const FOOD_SCAN_IMAGE_OPTIMIZATION = {

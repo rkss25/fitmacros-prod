@@ -4,7 +4,7 @@ import { formatMacroSplitValue, getMacroSplitMetrics } from '../../lib/ui/macroS
 
 import styles from './MacroSplitPreview.module.css';
 
-export default function MacroSplitPreview({ form = {}, title = 'Macro Split', subtitle = '', variant = 'cards', kcal = 0 }) {
+export default function MacroSplitPreview({ form = {}, title = 'Macro Split', subtitle = '', variant = 'cards', kcal = 0, className = '', align = 'center' }) {
   const metricsWithPercentages = getMacroSplitMetrics(form).map((item) => ({
     ...item,
     width: `${item.widthPercent}%`,
@@ -12,7 +12,7 @@ export default function MacroSplitPreview({ form = {}, title = 'Macro Split', su
 
   if (variant === 'details') {
     return (
-      <div className={[styles.container, styles.detailsContainer].join(' ')}>
+      <div className={[styles.container, styles.detailsContainer, align === 'start' ? styles.detailsContainerStart : '', className].filter(Boolean).join(' ')}>
         <MacroDonut kcal={kcal} metrics={metricsWithPercentages} />
         <div className={styles.detailsList}>
           {metricsWithPercentages.map((metric) => (
@@ -30,7 +30,7 @@ export default function MacroSplitPreview({ form = {}, title = 'Macro Split', su
   }
 
   return (
-    <div className={styles.container}>
+    <div className={[styles.container, className].filter(Boolean).join(' ')}>
       <div className={styles.header}>
         <div className={styles.title}>{title}</div>
         {subtitle ? <div className={styles.subtitle}>{subtitle}</div> : null}

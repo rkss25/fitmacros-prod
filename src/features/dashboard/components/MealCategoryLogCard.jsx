@@ -73,6 +73,7 @@ export default function MealCategoryLogCard({
                   fatG={entry.fatG}
                   kcal={entry.kcal}
                   servings={entry.servings}
+                  loggedAt={entry.loggedAt}
                   favoriteActive={Boolean(template?.favorite)}
                   onFavoriteToggle={
                     template ? () => onTemplateFavoriteToggle?.(template) : undefined

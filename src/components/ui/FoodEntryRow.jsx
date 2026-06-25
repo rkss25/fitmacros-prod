@@ -24,6 +24,8 @@ export default function FoodEntryRow({
   fatG,
   kcal,
   servings = 1,
+  loggedAt = null,
+  createdAt = null,
   action = null,
   leadingIndicator = null,
   trailingIndicator = null,
@@ -202,6 +204,8 @@ export default function FoodEntryRow({
         carbsG={carbsG}
         fatG={fatG}
         servings={servings}
+        loggedAt={loggedAt}
+        createdAt={createdAt}
         action={resolvedDetailAction}
         triggerClassName={styles.detailsTriggerWrap}
       >

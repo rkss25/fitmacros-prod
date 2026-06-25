@@ -63,6 +63,7 @@ export default function FoodImageFrame({
         onResolvedUrlRef.current?.(normalizedUrl);
         if (!normalizedUrl) {
           setImageFailed(true);
+          onImageErrorRef.current?.(new Error('food_image_url_missing'));
         }
       })
       .catch((error) => {
