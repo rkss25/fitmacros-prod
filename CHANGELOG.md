@@ -1,14 +1,13 @@
 # Changelog
 
 
-## CAMERA-MEDIA-GUIDE-02 — Full camera media surface, shared guide framing, and overlay search input
+## CAMERA-RECOVERY-01 — Restore stable camera composer layout after media-surface regression
 
-- Updated shared camera composers so the camera/media preview fills the available composer body; cancel/confirm actions now float over the camera instead of reserving a separate footer strip below the preview.
-- Made Meal Scan and Set Meal Image use the same wider shared meal guide, and moved guide values into a shared camera-guide framing helper used by both the overlay and capture crop logic.
-- Enlarged the profile-image camera guide and cropped profile camera captures from the same shared guide frame so the saved image follows the visible framing.
-- Kept tap-to-focus as progressive enhancement while preserving the existing reticle feedback and safe fallback on browsers that do not expose focus controls.
-- Added a shared `SearchField` `cameraOverlay` variant and applied it to the barcode scanner input so its background matches the camera status pill.
-- Preserved the already-deployed thumbnail derivative/image backend path. This pass does not require Firebase Functions, Firestore rules, Storage rules, or index changes.
+- Recovered the shared camera composers from the broken media-surface experiment by restoring the last stable camera layout from before `CAMERA-SHARED-GUIDE-MEDIA-SURFACE`.
+- Restored the separate camera preview area and bottom action/control area so the camera no longer stretches behind the X/check buttons or creates a giant broken black media surface.
+- Removed the broken shared-guide/camera-overlay SearchField changes by returning camera-related files to the stable pre-regression implementation.
+- Preserved the already-approved food details controlled hero layout, thumbnail derivative image backend, shared calorie rounding helpers, Google popup auth restore, and all meal-image persistence work.
+- This is a frontend camera recovery pass only. Firebase Functions, Firestore rules, Storage rules, indexes, barcode lookup provider logic, Meal Scan provider logic, auth, billing, and profile-photo storage architecture were not changed.
 
 
 ## FOOD-DETAIL-PROFILE-CARD-08 — Controlled full-width hero and shared calorie rounding
@@ -6215,16 +6214,3 @@ Scope: frontend/shared UI and image utility only. No Firebase Functions, Firesto
 ### Scope
 - Frontend shared UI/image utility and Firebase Functions meal image upload/delete only.
 - No Firestore rules, Storage rules, Firestore indexes, auth, billing, barcode lookup, Meal Scan provider prompt, or profile-photo storage behavior changed.
-
-## 2026-06-25 — Camera composer media and tap focus polish
-
-- Updated the shared `CameraComposerView` so camera previews use the composer body as the media section instead of being wrapped in an additional rounded card.
-- Added tap-to-focus feedback to the shared camera surface. Supported browsers/devices attempt a focus/exposure point through camera track constraints; unsupported devices still show a safe focus reticle without breaking capture.
-- Relaxed the Meal Scanner guide from a tight box into a wider 4:3 framing hint so landscape/large plates fit more naturally.
-- Meal image and Meal Scan camera captures now auto-rotate landscape video frames into portrait output before optimization, keeping food-photo handoff aligned with the portrait composer flow.
-- Kept the approved thumbnail derivative and food-details image backend path unchanged.
-
-### Scope
-
-- Frontend shared camera UI and image capture utility only.
-- No Firebase Functions, Firestore rules, Storage rules, indexes, auth, billing, barcode lookup provider, Meal Scan provider prompt, or profile-photo storage behavior changed.

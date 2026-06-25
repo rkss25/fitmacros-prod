@@ -1,5 +1,3 @@
-import { calculateCameraGuideCrop } from './cameraGuideFrames';
-
 const DEFAULT_TARGET_BYTES = 140 * 1024;
 const DEFAULT_HARD_MAX_BYTES = 240 * 1024;
 const DEFAULT_MAX_DIMENSION = 1080;
@@ -258,8 +256,6 @@ export async function captureFoodImageFileFromVideo(videoElement) {
     filenamePrefix: 'meal-image',
     unavailableMessage: 'Camera is not ready yet.',
     blankFrameMessage: 'Camera captured a blank image. Refresh camera and try again.',
-    autoRotateLandscapeToPortrait: true,
-    guideVariant: 'meal',
   });
 }
 
@@ -268,8 +264,6 @@ export async function captureFoodScanImageFileFromVideo(videoElement) {
     filenamePrefix: 'meal-scan',
     unavailableMessage: 'capture_video_unavailable',
     blankFrameMessage: 'capture_blank_frame',
-    autoRotateLandscapeToPortrait: true,
-    guideVariant: 'meal',
   });
 }
 
@@ -302,18 +296,6 @@ export function calculateCenteredSourceCrop({ sourceWidth, sourceHeight }) {
     sourceHeight: height,
     outputWidth: width,
     outputHeight: height,
-  };
-}
-
-export function getAutoPortraitCanvasDimensions({ sourceWidth, sourceHeight, autoRotateLandscapeToPortrait = false }) {
-  const width = Math.max(1, Math.round(Number(sourceWidth || 0)));
-  const height = Math.max(1, Math.round(Number(sourceHeight || 0)));
-  const shouldRotate = Boolean(autoRotateLandscapeToPortrait && width > height);
-
-  return {
-    width: shouldRotate ? height : width,
-    height: shouldRotate ? width : height,
-    rotateClockwise: shouldRotate,
   };
 }
 
@@ -420,59 +402,30 @@ function isOptimizedFoodImageReady(value) {
 }
 
 async function captureCanvasPhoto(videoElement, options = {}) {
-  const crop = options.guideVariant
-    ? calculateCameraGuideCrop({
-      sourceWidth: videoElement.videoWidth,
-      sourceHeight: videoElement.videoHeight,
-      guideVariant: options.guideVariant,
-    })
-    : calculateCenteredSourceCrop({
-      sourceWidth: videoElement.videoWidth,
-      sourceHeight: videoElement.videoHeight,
-    });
-  const canvasDimensions = getAutoPortraitCanvasDimensions({
-    sourceWidth: crop.outputWidth,
-    sourceHeight: crop.outputHeight,
-    autoRotateLandscapeToPortrait: options.autoRotateLandscapeToPortrait,
+  const crop = calculateCenteredSourceCrop({
+    sourceWidth: videoElement.videoWidth,
+    sourceHeight: videoElement.videoHeight,
   });
   const canvas = document.createElement('canvas');
-  canvas.width = canvasDimensions.width;
-  canvas.height = canvasDimensions.height;
+  canvas.width = crop.outputWidth;
+  canvas.height = crop.outputHeight;
 
   const context = canvas.getContext('2d', { alpha: false });
   if (!context) {
     throw new Error(options.contextMessage || 'Unable to capture this photo.');
   }
 
-  if (canvasDimensions.rotateClockwise) {
-    context.save();
-    context.translate(canvas.width / 2, canvas.height / 2);
-    context.rotate(Math.PI / 2);
-    context.drawImage(
-      videoElement,
-      crop.sourceX,
-      crop.sourceY,
-      crop.sourceWidth,
-      crop.sourceHeight,
-      -crop.outputWidth / 2,
-      -crop.outputHeight / 2,
-      crop.outputWidth,
-      crop.outputHeight,
-    );
-    context.restore();
-  } else {
-    context.drawImage(
-      videoElement,
-      crop.sourceX,
-      crop.sourceY,
-      crop.sourceWidth,
-      crop.sourceHeight,
-      0,
-      0,
-      crop.outputWidth,
-      crop.outputHeight,
-    );
-  }
+  context.drawImage(
+    videoElement,
+    crop.sourceX,
+    crop.sourceY,
+    crop.sourceWidth,
+    crop.sourceHeight,
+    0,
+    0,
+    crop.outputWidth,
+    crop.outputHeight,
+  );
 
   const blank = isCanvasLikelyBlank(canvas);
   const blob = await canvasToBlob(canvas, options.mimeType || JPEG_MIME_TYPE, options.quality || 0.88);

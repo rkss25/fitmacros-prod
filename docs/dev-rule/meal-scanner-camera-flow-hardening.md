@@ -68,21 +68,15 @@ Meal Scan provider failures are now differentiated from user photo failures:
 - Provider-unavailable failures do not count toward the user's bad-photo failed-attempt cooldown.
 - Unreadable/no-estimate or non-provider parse failures still count toward failed-attempt protection.
 
-## 2026-06-25 — Shared camera media section and tap focus polish
+## 2026-06-25 — Camera composer regression recovery
 
-- Shared camera composers now treat the camera preview as the composer media section itself. The camera view is no longer visually wrapped in an extra rounded inner card; the shared `BottomComposer` owns the shell, header, footer, and clipping.
-- The Meal Scanner guide is intentionally wider and less box-like. It remains a framing hint only and does not imply measurement, portion certainty, or automatic recognition boundaries.
-- Camera preview taps now show a focus reticle. When the browser/device exposes supported camera track controls, fitmacros attempts to apply the tapped point as a focus/exposure point. If unsupported, the app still shows feedback and falls back to continuous/native autofocus without interrupting capture.
-- Meal Image and Meal Scan camera captures auto-rotate landscape frames into portrait files before image optimization. This keeps camera-captured food photos aligned with the portrait composer/review flow while leaving backend Gemini/image persistence architecture unchanged.
-- The scanner/image upload derivative path remains unchanged: Meal Scan still has its separate analysis optimization, and saved meal images still use display + thumbnail derivatives for low-data UI loading.
+The experimental camera media-surface pass was rolled back because it broke the shared camera composer layout across Meal Scanner, Set Meal Image, Set Profile Image, and Barcode Scanner. The stable camera contract is restored:
 
-## 2026-06-25 — Camera media fill, shared guide contract, and barcode overlay input
+- Camera preview and bottom action/control area remain separate.
+- The camera preview must not extend behind the X/check actions.
+- Camera unavailable/loading states must keep the stable composer proportions.
+- The broken media-surface guide extraction, overlay action positioning, and camera-overlay search field changes are not part of this recovery ZIP.
+- Future camera improvements must be implemented as a small, isolated pass after the recovered camera layout is confirmed stable.
 
-- Shared camera composers now let the camera preview fill the available composer media/body area. The cancel/check action buttons float over the preview instead of reserving a separate footer strip below the camera.
-- Meal Scan and Set Meal Image use the same `meal` camera guide configuration. The guide values live in `src/lib/images/cameraGuideFrames.js` and are used by both the visible guide overlay and the capture crop helper.
-- The meal guide is wider than the older box-like frame so plates, bowls, and landscape food arrangements are easier to fit inside the intended focus area.
-- Set Profile Image uses a larger separate profile guide. Profile camera captures are cropped from the same guide frame before optimization so the saved profile photo matches the user-facing framing more closely.
-- Camera guides are no longer treated as visual-only decoration. If a camera capture uses a supported guide variant, the image utility crops from that guide frame before optimization.
-- Barcode Scanner manual input now uses `SearchField` with the shared `cameraOverlay` variant, matching the same translucent dark surface used by the camera status pill.
-- Tap-to-focus remains progressive enhancement: unsupported browsers/devices keep the reticle feedback and native/continuous autofocus fallback.
-- Firebase Functions, Firestore rules, Storage rules, and indexes are not changed by this pass.
+This recovery preserves the existing working image backend, thumbnail derivatives, food details layout, and calorie rounding work.
+
