@@ -186,3 +186,19 @@ Current guardrails after the correction pass:
 - Food row photos must remain vertically centered, center-cropped, clipped within the fixed placeholder, and use shared rounded corners. Photos must not change row height.
 
 This remains frontend/shared UI and image-utility only. Meal images still use Firebase Storage files plus Firestore metadata only. Profile photos remain Firestore-embedded.
+
+## 2026-06-25 — Food details full-width image-section correction
+
+Current guardrails after the full-width correction pass:
+
+- Food details must keep using the shared `BottomComposer` shell and normal composer outer border/radius/shadow.
+- The top meal image belongs directly to the composer body. It must span the full available composer width, not sit as a smaller inset image card.
+- The image section is visually created by composer-level horizontal borders/lines and the shared `FoodImageFrame` hero path.
+- Food details hero framing is square, centered, rounded, and center-cropped through the shared image frame.
+- The details card may overlap the image slightly, but it should use normal composer margins and subtle-dark card styling.
+- Description must preserve saved line breaks and use the available details-card space instead of being capped to exactly ten lines. If it overflows, hide native scrollbars and use the shared `ScrollDownIndicator` only when more content remains below.
+- New saved/display meal images should remain lighter than Meal Scan/Gemini analysis images. Keep `FOOD_IMAGE_OPTIMIZATION` separate from `FOOD_SCAN_IMAGE_OPTIMIZATION`.
+- Food rows must always reserve the thumbnail slot before image load completes. Text must not jump left while `getMealImageDataUrl` resolves.
+- Food row photos must remain vertically centered, center-cropped, clipped within the fixed placeholder, and use shared rounded corners. Photos must not change row height.
+
+This remains frontend/shared UI and image-utility only. Meal images still use Firebase Storage files plus Firestore metadata only. Profile photos remain Firestore-embedded.

@@ -1,6 +1,16 @@
 # Changelog
 
 
+## FOOD-DETAIL-PROFILE-CARD-06 — Full-width square composer image and flexible details card
+
+- Corrected the food details image area so the meal photo is a direct full-width section of the shared `BottomComposer` body instead of a separate inset image card.
+- Restored square hero framing for food details so the display crop is centered and fills the full composer width.
+- Let the details card overlap the full-width image slightly while keeping normal composer margins and shared subtle-dark profile styling.
+- Removed the fixed ten-line description cap. Description now uses the available profile-card space, preserves saved line breaks, hides native scrollbars, and still uses the shared `ScrollDownIndicator` only when more content remains below.
+- Preserved the fixed FoodEntryRow image slot, vertical centering, shared rounded wrapper, and center-crop behavior.
+- This is frontend/shared UI and image-utility only. Firebase Functions, Storage rules, Firestore rules, indexes, barcode backend, Meal Scan backend, auth, billing, and profile-photo storage were not changed.
+
+
 ## FOOD-DETAIL-PROFILE-CARD-05 — Square hero image and scrollable description refinement
 
 - Changed food details from the prior full-width image/profile card layout into a square hero-photo section with rounded edges and a smaller centered details card overlapping the image.
