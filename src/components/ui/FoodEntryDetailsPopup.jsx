@@ -1,21 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { formatNumber } from '../../lib/utils/format';
-import { formatEntryTime } from '../../lib/utils/date';
+import { formatDisplayDate, formatEntryTime } from '../../lib/utils/date';
 import BottomComposer from './BottomComposer';
 import FavoriteToggleButton from './FavoriteToggleButton';
 import FoodIconBadge from './FoodIconBadge';
 import FoodImageFrame from './FoodImageFrame';
 import MacroSplitPreview from './MacroSplitPreview';
-import { appIcons } from './appIcons';
+import ScrollDownIndicator from './ScrollDownIndicator';
 import styles from './FoodEntryDetailsPopup.module.css';
 
-const ExpandIcon = appIcons.history.expand;
-const CollapseIcon = appIcons.history.collapse;
-const DESCRIPTION_PREVIEW_CHAR_LIMIT = 180;
-const DESCRIPTION_PREVIEW_LINE_LIMIT = 4;
-const DESCRIPTION_EXPANDED_CHAR_LIMIT = 720;
-const DESCRIPTION_EXPANDED_LINE_LIMIT = 10;
 
 function joinClassNames(...values) {
   return values.filter(Boolean).join(' ');
@@ -99,14 +93,40 @@ function FoodDetailContent({
   macroForm,
   action,
 }) {
-  const [descriptionExpanded, setDescriptionExpanded] = useState(false);
+  const descriptionBoxRef = useRef(null);
   const descriptionState = useMemo(() => buildDescriptionState(description), [description]);
-  const visibleDescription = descriptionState.hasDescription
-    ? (descriptionExpanded ? descriptionState.expandedText : descriptionState.previewText)
-    : 'No description added yet.';
-  const canExpandDescription = descriptionState.canExpand;
-  const showDescriptionMoreIndicator = descriptionExpanded && descriptionState.hasOverflowAfterExpanded;
+  const [descriptionCanScroll, setDescriptionCanScroll] = useState(false);
   const metadata = [category, serving, timestamp].filter(Boolean).join(' • ');
+
+  const updateDescriptionScrollState = useCallback(() => {
+    const node = descriptionBoxRef.current;
+    if (!node || !descriptionState.hasDescription) {
+      setDescriptionCanScroll(false);
+      return;
+    }
+
+    const hasOverflow = node.scrollHeight - node.clientHeight > 2;
+    const hasMoreBelow = node.scrollTop + node.clientHeight < node.scrollHeight - 2;
+    setDescriptionCanScroll(hasOverflow && hasMoreBelow);
+  }, [descriptionState.hasDescription]);
+
+  useEffect(() => {
+    updateDescriptionScrollState();
+    const node = descriptionBoxRef.current;
+    if (!node || typeof ResizeObserver === 'undefined') {
+      return undefined;
+    }
+
+    const observer = new ResizeObserver(() => updateDescriptionScrollState());
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [descriptionState.text, updateDescriptionScrollState]);
+
+  const scrollDescriptionDown = useCallback(() => {
+    const node = descriptionBoxRef.current;
+    if (!node) return;
+    node.scrollBy({ top: node.clientHeight * 0.72, behavior: 'smooth' });
+  }, []);
 
   return (
     <article className={styles.detailsSurface} aria-label={`${title} details`}>
@@ -155,37 +175,24 @@ function FoodDetailContent({
         </div>
 
         <div className={styles.detailSection}>
-          <div className={styles.descriptionHeaderRow}>
-            <h4 className={styles.sectionLabel}>Description</h4>
-            {canExpandDescription ? (
-              <button
-                type="button"
-                className={styles.descriptionToggle}
-                onClick={() => setDescriptionExpanded((current) => !current)}
-                aria-expanded={descriptionExpanded}
-              >
-                {descriptionExpanded ? 'See less' : 'See more'}
-                {descriptionExpanded ? (
-                  <CollapseIcon className={styles.descriptionToggleIcon} aria-hidden="true" />
-                ) : (
-                  <ExpandIcon className={styles.descriptionToggleIcon} aria-hidden="true" />
-                )}
-              </button>
-            ) : null}
-          </div>
-          <div
-            className={joinClassNames(
-              styles.descriptionBox,
-              descriptionExpanded ? styles.descriptionBoxExpanded : '',
-              !descriptionState.hasDescription ? styles.descriptionMuted : '',
-            )}
-            data-has-overflow={showDescriptionMoreIndicator ? 'true' : undefined}
-          >
-            <p className={styles.descriptionText}>{visibleDescription}</p>
-            {showDescriptionMoreIndicator ? (
-              <span className={styles.descriptionMoreIndicator} aria-hidden="true">
-                <ExpandIcon className={styles.descriptionMoreIcon} />
-              </span>
+          <h4 className={styles.sectionLabel}>Description</h4>
+          <div className={styles.descriptionShell}>
+            <div
+              ref={descriptionBoxRef}
+              className={joinClassNames(
+                styles.descriptionBox,
+                !descriptionState.hasDescription ? styles.descriptionMuted : '',
+              )}
+              onScroll={updateDescriptionScrollState}
+            >
+              <p className={styles.descriptionText}>{descriptionState.text}</p>
+            </div>
+            {descriptionCanScroll ? (
+              <ScrollDownIndicator
+                className={styles.descriptionScrollIndicator}
+                onClick={scrollDescriptionDown}
+                label="Scroll description"
+              />
             ) : null}
           </div>
         </div>
@@ -214,36 +221,28 @@ function formatServingCount(servings) {
 }
 
 function formatFoodTimestamp(value) {
+  const date = formatDisplayDate(value);
   const time = formatEntryTime(value);
-  return time || '';
+
+  if (date && time) {
+    return `${date}, ${time}`;
+  }
+
+  return date || time || '';
 }
 
 function buildDescriptionState(description) {
   const normalized = normalizeDescription(description);
+
   if (!normalized) {
     return {
       hasDescription: false,
-      canExpand: false,
-      previewText: '',
-      expandedText: '',
-      hasOverflowAfterExpanded: false,
+      text: 'No description added yet.',
     };
   }
 
-  const lines = normalized.split(/\r?\n/);
-  const previewByLine = lines.length > DESCRIPTION_PREVIEW_LINE_LIMIT
-    ? `${lines.slice(0, DESCRIPTION_PREVIEW_LINE_LIMIT).join('\n').trim()}…`
-    : normalized;
-  const previewText = previewByLine.length > DESCRIPTION_PREVIEW_CHAR_LIMIT
-    ? `${previewByLine.slice(0, DESCRIPTION_PREVIEW_CHAR_LIMIT).trimEnd()}…`
-    : previewByLine;
-  const canExpand = previewText !== normalized;
-
   return {
     hasDescription: true,
-    canExpand,
-    previewText,
-    expandedText: normalized,
-    hasOverflowAfterExpanded: lines.length > DESCRIPTION_EXPANDED_LINE_LIMIT || normalized.length > DESCRIPTION_EXPANDED_CHAR_LIMIT,
+    text: normalized,
   };
 }

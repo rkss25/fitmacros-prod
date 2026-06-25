@@ -1,6 +1,19 @@
 # Changelog
 
 
+## FOOD-DETAIL-PROFILE-CARD-05 — Square hero image and scrollable description refinement
+
+- Changed food details from the prior full-width image/profile card layout into a square hero-photo section with rounded edges and a smaller centered details card overlapping the image.
+- Kept the food details composer on the shared `BottomComposer` shell with normal composer border/radius/shadow; the details card now uses `var(--subtle-dark-background)` and no visible border.
+- Changed the food details timestamp from time-only metadata to date-and-time metadata.
+- Removed the description preview/See more toggle. The saved description now displays in full by default, preserves line breaks, and becomes internally scrollable when it exceeds ten lines.
+- Reused the shared `ScrollDownIndicator` for long description overflow instead of a custom arrow icon.
+- Adjusted the description font size to align more closely with the Macro Split detail rows.
+- Updated shared food image framing so the hero variant is square and centered, while new saved/display meal photos are optimized smaller for faster loading.
+- Continued preserving the fixed, vertically centered, rounded FoodEntryRow thumbnail placeholder behavior.
+- This is frontend/shared UI and image-utility only. Firebase Functions, Storage rules, Firestore rules, indexes, barcode backend, Meal Scan backend, auth, billing, and profile-photo storage were not changed.
+
+
 ## FOOD-DETAIL-PROFILE-CARD-04 — Composer image section and left-aligned food profile
 
 - Replaced the nested overlapping food-details presentation card with a direct top image section inside the shared `BottomComposer` body, bounded by two subtle horizontal lines.

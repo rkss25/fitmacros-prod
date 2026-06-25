@@ -128,6 +128,27 @@ The food details composer now uses a single presentation-card layout inside the 
 This remains frontend/shared UI only. Meal images still use Firebase Storage files plus Firestore metadata only. Profile photos remain Firestore-embedded.
 
 
+## 2026-06-25 — Food details square-image card guardrails
+
+The food details sheet remains a shared `BottomComposer` view. The current visual contract is now a rounded square hero image with a smaller centered details card overlapping it.
+
+Current guardrails:
+
+- Food details must keep using the shared `BottomComposer` shell and normal composer outer border/radius/shadow.
+- The food photo area is a direct composer-body image section, not a nested large presentation card.
+- The food detail hero image must be square, centered on the food-photo focal area, rounded, and visually contained by the subtle composer image-section lines.
+- The image mask must enhance the photo edges and handle readability without making the image blurry.
+- The details card overlaps the image, uses `var(--subtle-dark-background)`, and should not have a visible border.
+- The details order remains: food name with favorite action, category/serving/date-time subtext, Macro Split, and Description.
+- Category, serving, and date-time are subtext. Serving should display as compact counts such as `1x` or `2x`.
+- Description must preserve the saved text and line breaks. Do not summarize or flatten it into one continuous line.
+- Description should show the full saved text by default and become internally scrollable only when it exceeds ten lines. Use the shared `ScrollDownIndicator` for overflow, not a custom icon.
+- New saved/display meal images should remain lighter than scan-analysis images. `FOOD_IMAGE_OPTIMIZATION` is the display/upload path; `FOOD_SCAN_IMAGE_OPTIMIZATION` remains the Meal Scan/Gemini analysis path.
+- Food rows must reserve the thumbnail slot before image load completes. Text must not jump left while `getMealImageDataUrl` resolves.
+- Food row photos must remain vertically centered, center-cropped, clipped within the fixed placeholder, and use shared rounded corners. Photos must not change row height.
+
+This remains frontend/shared UI and image-utility only. Meal images still use Firebase Storage files plus Firestore metadata only. Profile photos remain Firestore-embedded.
+
 ## 2026-06-25 — Food details profile-card and faster display-image guardrails
 
 The food details sheet remains a shared `BottomComposer` view, but the visual contract has shifted away from nested/overlapping cards.
