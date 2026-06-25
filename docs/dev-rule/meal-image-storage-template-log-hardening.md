@@ -167,3 +167,22 @@ Current guardrails:
 - Food row photos must remain vertically centered, center-cropped, clipped within the fixed placeholder, and use shared rounded corners. Photos must not change row height.
 
 This remains frontend/shared UI and image-utility only. Meal images still use Firebase Storage files plus Firestore metadata only. Profile photos remain Firestore-embedded.
+
+## 2026-06-25 — Food details image-section correction
+
+Current guardrails after the correction pass:
+
+- Food details must keep using the shared `BottomComposer` shell and normal composer outer border/radius/shadow.
+- The top meal image belongs directly to the composer body. Do not wrap it in a separate large inner card.
+- The image section should be contained by full-width subtle horizontal lines on the composer itself.
+- The food image should use shared rounded corners and the shared `FoodImageFrame` hero path.
+- The image mask must enhance the image edge treatment only; do not add heavy blur or make the photo unclear.
+- The details card should sit below the image with normal composer margins, subtle-dark background, and a simple 1px border.
+- Details order remains: food name with favorite action, category/serving/date-time subtext, Macro Split, and Description.
+- Labels such as Macro Split and Description should use muted label color; saved values/content should use stronger readable text color.
+- Description must preserve saved line breaks and show the saved text. It may become internally scrollable after ten lines, but native scrollbars must stay hidden. Use the shared `ScrollDownIndicator` only when additional description content remains below.
+- New saved/display meal images should remain lighter than Meal Scan/Gemini analysis images. Keep `FOOD_IMAGE_OPTIMIZATION` separate from `FOOD_SCAN_IMAGE_OPTIMIZATION`.
+- Food rows must always reserve the thumbnail slot before image load completes. Text must not jump left while `getMealImageDataUrl` resolves.
+- Food row photos must remain vertically centered, center-cropped, clipped within the fixed placeholder, and use shared rounded corners. Photos must not change row height.
+
+This remains frontend/shared UI and image-utility only. Meal images still use Firebase Storage files plus Firestore metadata only. Profile photos remain Firestore-embedded.

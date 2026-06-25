@@ -45,7 +45,7 @@ describe('getFoodImageDisplayFrame', () => {
       objectPosition: '50% 50%',
     });
     expect(getFoodImageDisplayFrame('hero')).toEqual({
-      aspectRatio: '1 / 1',
+      aspectRatio: '16 / 11',
       objectPosition: '50% 50%',
     });
   });

@@ -95,23 +95,23 @@
   background:
     linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--main-background) 18%, transparent) 0%,
-      transparent 20%,
-      transparent 68%,
-      color-mix(in srgb, var(--main-background) 72%, transparent) 100%
+      color-mix(in srgb, var(--main-background) 10%, transparent) 0%,
+      transparent 18%,
+      transparent 74%,
+      color-mix(in srgb, var(--main-background) 36%, transparent) 100%
     ),
     radial-gradient(
       ellipse at 50% 48%,
       transparent 0%,
       transparent 58%,
-      color-mix(in srgb, var(--main-background) 20%, transparent) 100%
+      color-mix(in srgb, var(--main-background) 12%, transparent) 100%
     ),
     linear-gradient(
       to right,
-      color-mix(in srgb, var(--main-background) 22%, transparent) 0%,
-      transparent 14%,
-      transparent 86%,
-      color-mix(in srgb, var(--main-background) 22%, transparent) 100%
+      color-mix(in srgb, var(--main-background) 14%, transparent) 0%,
+      transparent 12%,
+      transparent 88%,
+      color-mix(in srgb, var(--main-background) 14%, transparent) 100%
     );
   mix-blend-mode: normal;
 }

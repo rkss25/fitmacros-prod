@@ -6155,3 +6155,15 @@ Date: 23-Jun-2026
 - Meal Scan capture now uses the current video frame canvas path consistently instead of switching to native `ImageCapture.takePhoto()` or applying a second zoom crop, preventing captured previews from jumping in scale or position.
 - Updated camera capture regression coverage for full-frame capture behavior.
 - Scope is frontend-only. No Firebase Functions, Firestore rules, Storage rules, Firestore indexes, quota logic, billing, ads, analytics, or deployed auth behavior changed.
+
+## 2026-06-25 — Food details composer image-section correction
+
+- Corrected the food details composer away from the nested/overlapping card treatment.
+- The top food image now sits in a direct composer-body image section contained by full-width subtle horizontal lines instead of a separate image card.
+- The details panel now uses normal composer margins, a subtle-dark surface, and a simple 1px border.
+- Hidden native description scrollbars so long descriptions rely on the shared `ScrollDownIndicator` only.
+- Improved label/value contrast in the details card so section labels are muted and saved content remains readable.
+- Reduced new display/upload food image optimization targets while keeping Meal Scan/Gemini analysis image quality on the separate scan path.
+- Kept food row image behavior fixed: reserved slot, centered crop, rounded wrapper, clipped placeholder, and no row-height expansion.
+
+Scope: frontend/shared UI and image utility only. No Firebase Functions, Firestore rules, Storage rules, indexes, auth, billing, scanner backend, barcode backend, or profile-photo storage logic changed.
