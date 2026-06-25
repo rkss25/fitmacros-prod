@@ -208,6 +208,12 @@
   padding-bottom: 12px;
 }
 
+/* Flush composer bodies own their full section height even when a shared footer exists.
+   Camera composers use this so the preview reaches the footer divider without a dead strip. */
+.sheetWithFooter .bodyFlush {
+  padding-bottom: 0;
+}
+
 .visuallyHidden {
   position: absolute;
   width: 1px;

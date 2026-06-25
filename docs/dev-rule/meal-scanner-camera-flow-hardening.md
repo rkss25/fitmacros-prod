@@ -94,3 +94,8 @@ After the camera media-surface rollback, only the stable camera refinements were
 - Meal Image and Meal Scan camera captures auto-rotate landscape frames into portrait output before optimization.
 
 Do not reintroduce the broken media-surface experiment: floating footer actions over the camera, camera preview extending behind controls, and broad guide/crop rewiring should remain out of scope unless redesigned and validated separately.
+
+
+## Camera composer flush-body guardrail
+
+Camera composers use the shared `BottomComposer` with `bodyPadding="none"` and a stable footer action area. That flush body must keep zero bottom padding even when the shared footer exists, otherwise a dead strip appears between the camera preview and the action divider. Do not reintroduce a floating media-surface action model for this case; keep the stable footer and let the camera preview fill only the body area above it.

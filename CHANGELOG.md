@@ -1,3 +1,10 @@
+
+## Camera composer flush-body gap fix
+
+- Removed the recovered camera composer's dead strip between the camera preview and the stable bottom action bar by letting `bodyPadding="none"` composer bodies keep zero bottom padding even when a footer is present.
+- Preserved the stable footer/action layout; no camera media-surface rewrite was reintroduced.
+- No backend, storage, food image, scanner provider, or auth logic changed.
+
 # Changelog
 
 
