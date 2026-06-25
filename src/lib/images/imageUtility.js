@@ -1,3 +1,5 @@
+import { calculateCameraGuideCrop } from './cameraGuideFrames';
+
 const DEFAULT_TARGET_BYTES = 140 * 1024;
 const DEFAULT_HARD_MAX_BYTES = 240 * 1024;
 const DEFAULT_MAX_DIMENSION = 1080;
@@ -257,6 +259,7 @@ export async function captureFoodImageFileFromVideo(videoElement) {
     unavailableMessage: 'Camera is not ready yet.',
     blankFrameMessage: 'Camera captured a blank image. Refresh camera and try again.',
     autoRotateLandscapeToPortrait: true,
+    guideVariant: 'meal',
   });
 }
 
@@ -266,6 +269,7 @@ export async function captureFoodScanImageFileFromVideo(videoElement) {
     unavailableMessage: 'capture_video_unavailable',
     blankFrameMessage: 'capture_blank_frame',
     autoRotateLandscapeToPortrait: true,
+    guideVariant: 'meal',
   });
 }
 
@@ -416,10 +420,16 @@ function isOptimizedFoodImageReady(value) {
 }
 
 async function captureCanvasPhoto(videoElement, options = {}) {
-  const crop = calculateCenteredSourceCrop({
-    sourceWidth: videoElement.videoWidth,
-    sourceHeight: videoElement.videoHeight,
-  });
+  const crop = options.guideVariant
+    ? calculateCameraGuideCrop({
+      sourceWidth: videoElement.videoWidth,
+      sourceHeight: videoElement.videoHeight,
+      guideVariant: options.guideVariant,
+    })
+    : calculateCenteredSourceCrop({
+      sourceWidth: videoElement.videoWidth,
+      sourceHeight: videoElement.videoHeight,
+    });
   const canvasDimensions = getAutoPortraitCanvasDimensions({
     sourceWidth: crop.outputWidth,
     sourceHeight: crop.outputHeight,

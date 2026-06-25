@@ -4,6 +4,7 @@ import BottomComposer from './BottomComposer';
 import { FileEntryControl } from './SharedFormControls';
 import ConfirmActionSheet from './ConfirmActionSheet';
 import ImageActionMenu from './ImageActionMenu';
+import { calculateCameraGuideCrop } from '../../lib/images/cameraGuideFrames';
 import CameraComposerView from './CameraComposerView';
 import UserAvatar from './UserAvatar';
 import { PROFILE_AVATAR_OPTIONS } from './profileAvatarOptions';
@@ -463,10 +464,15 @@ async function captureProfilePhotoFromVideo(video) {
 
   const sourceWidth = video.videoWidth;
   const sourceHeight = video.videoHeight;
-  const maxOutputWidth = 1600;
-  const outputScale = Math.min(1, maxOutputWidth / sourceWidth);
-  const outputWidth = Math.max(1, Math.round(sourceWidth * outputScale));
-  const outputHeight = Math.max(1, Math.round(sourceHeight * outputScale));
+  const crop = calculateCameraGuideCrop({
+    sourceWidth,
+    sourceHeight,
+    guideVariant: 'profile',
+  });
+  const maxOutputWidth = 1200;
+  const outputScale = Math.min(1, maxOutputWidth / crop.outputWidth);
+  const outputWidth = Math.max(1, Math.round(crop.outputWidth * outputScale));
+  const outputHeight = Math.max(1, Math.round(crop.outputHeight * outputScale));
   const canvas = document.createElement('canvas');
   canvas.width = outputWidth;
   canvas.height = outputHeight;
@@ -478,7 +484,17 @@ async function captureProfilePhotoFromVideo(video) {
 
   context.translate(outputWidth, 0);
   context.scale(-1, 1);
-  context.drawImage(video, 0, 0, sourceWidth, sourceHeight, 0, 0, outputWidth, outputHeight);
+  context.drawImage(
+    video,
+    crop.sourceX,
+    crop.sourceY,
+    crop.sourceWidth,
+    crop.sourceHeight,
+    0,
+    0,
+    outputWidth,
+    outputHeight,
+  );
   const blob = await new Promise((resolve) => {
     canvas.toBlob(resolve, 'image/webp', 0.9);
   });

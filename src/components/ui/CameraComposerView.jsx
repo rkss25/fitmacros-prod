@@ -9,7 +9,7 @@ import styles from './CameraComposerView.module.css';
 const FOCUS_GUIDE_BY_VARIANT = Object.freeze({
   mealScan: 'meal',
   barcode: 'barcode',
-  mealImage: 'image',
+  mealImage: 'meal',
   profileImage: 'profile',
 });
 
@@ -125,7 +125,7 @@ export default function CameraComposerView({
   });
   const resolvedFallback = fallback || buildFallbackAction({ fallbackActionLabel, onFallbackAction });
   const visibleCameraControls = unavailable ? null : cameraControls;
-  const hasInteractiveLayer = Boolean(overlay || resolvedFallback || visibleCameraControls || focusReticle);
+  const hasInteractiveLayer = true;
 
   useEffect(() => () => {
     window.clearTimeout(focusReticleTimerRef.current);
@@ -195,20 +195,6 @@ export default function CameraComposerView({
       initialFocusTarget={initialFocusTarget}
       bodyPadding="none"
       zIndex={zIndex}
-      footer={(
-        <ComposerActionBar
-          onCancel={onCancel || onClose}
-          onConfirm={onConfirm}
-          cancelTitle={cancelTitle}
-          confirmTitle={confirmTitle}
-          loadingTitle={loadingTitle}
-          successTitle={successTitle}
-          disabled={disabled}
-          confirmDisabled={confirmDisabled}
-          cancelDisabled={cancelDisabled}
-          confirmState={confirmState}
-        />
-      )}
     >
       <div className={joinClassNames(styles.view, styles[`view${capitalize(normalizedVariant)}`])}>
         <div
@@ -242,6 +228,20 @@ export default function CameraComposerView({
             {overlay}
             {resolvedFallback ? <div className={styles.fallbackOverlay}>{resolvedFallback}</div> : null}
             {visibleCameraControls}
+            <div className={styles.cameraActionOverlay}>
+              <ComposerActionBar
+                onCancel={onCancel || onClose}
+                onConfirm={onConfirm}
+                cancelTitle={cancelTitle}
+                confirmTitle={confirmTitle}
+                loadingTitle={loadingTitle}
+                successTitle={successTitle}
+                disabled={disabled}
+                confirmDisabled={confirmDisabled}
+                cancelDisabled={cancelDisabled}
+                confirmState={confirmState}
+              />
+            </div>
           </InAppCameraPanel>
         </div>
 

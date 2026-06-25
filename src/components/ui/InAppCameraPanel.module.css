@@ -258,3 +258,7 @@
     transform: rotate(360deg);
   }
 }
+
+.panelComposerMedia {
+  display: block;
+}

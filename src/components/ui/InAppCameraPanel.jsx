@@ -1,3 +1,4 @@
+import { getCameraGuideFrame, normalizeCameraGuideVariant } from '../../lib/images/cameraGuideFrames';
 import styles from './InAppCameraPanel.module.css';
 
 function joinClassNames(...values) {
@@ -84,36 +85,35 @@ export default function InAppCameraPanel({
 }
 
 function FocusGuide({ variant = 'medium' }) {
-  const normalizedVariant = normalizeFocusGuideVariant(variant);
+  const normalizedVariant = normalizeCameraGuideVariant(variant);
+  const guideFrame = getCameraGuideFrame(normalizedVariant);
   const guideClassName = joinClassNames(
     styles.focusGuide,
     styles[`focusGuide${capitalize(normalizedVariant)}`],
   );
+  const guideStyle = {
+    '--focus-guide-width': guideFrame.cssWidth,
+    '--focus-guide-aspect': guideFrame.cssAspectRatio,
+    '--focus-guide-top': guideFrame.cssTop,
+    '--focus-guide-corner-size': guideFrame.cssCornerSize,
+  };
 
   if (normalizedVariant === 'profile') {
     return (
-      <div className={guideClassName} aria-hidden="true">
+      <div className={guideClassName} style={guideStyle} aria-hidden="true">
         <span className={styles.focusCircle} />
       </div>
     );
   }
 
   return (
-    <div className={guideClassName} aria-hidden="true">
+    <div className={guideClassName} style={guideStyle} aria-hidden="true">
       <span className={joinClassNames(styles.focusCorner, styles.focusCornerTopLeft)} />
       <span className={joinClassNames(styles.focusCorner, styles.focusCornerTopRight)} />
       <span className={joinClassNames(styles.focusCorner, styles.focusCornerBottomLeft)} />
       <span className={joinClassNames(styles.focusCorner, styles.focusCornerBottomRight)} />
     </div>
   );
-}
-
-function normalizeFocusGuideVariant(value) {
-  if (['meal', 'image', 'barcode', 'profile', 'medium'].includes(value)) {
-    return value;
-  }
-
-  return 'medium';
 }
 
 function capitalize(value) {

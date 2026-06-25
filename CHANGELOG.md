@@ -1,6 +1,16 @@
 # Changelog
 
 
+## CAMERA-MEDIA-GUIDE-02 — Full camera media surface, shared guide framing, and overlay search input
+
+- Updated shared camera composers so the camera/media preview fills the available composer body; cancel/confirm actions now float over the camera instead of reserving a separate footer strip below the preview.
+- Made Meal Scan and Set Meal Image use the same wider shared meal guide, and moved guide values into a shared camera-guide framing helper used by both the overlay and capture crop logic.
+- Enlarged the profile-image camera guide and cropped profile camera captures from the same shared guide frame so the saved image follows the visible framing.
+- Kept tap-to-focus as progressive enhancement while preserving the existing reticle feedback and safe fallback on browsers that do not expose focus controls.
+- Added a shared `SearchField` `cameraOverlay` variant and applied it to the barcode scanner input so its background matches the camera status pill.
+- Preserved the already-deployed thumbnail derivative/image backend path. This pass does not require Firebase Functions, Firestore rules, Storage rules, or index changes.
+
+
 ## FOOD-DETAIL-PROFILE-CARD-08 — Controlled full-width hero and shared calorie rounding
 
 - Corrected the food details hero so “full-width” means horizontal full width only; the hero now uses a controlled 16:10 display frame instead of consuming the composer vertically.

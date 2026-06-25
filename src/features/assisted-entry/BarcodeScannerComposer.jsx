@@ -390,7 +390,7 @@ export default function BarcodeScannerComposer({
               inputMode="numeric"
               pattern="[0-9]*"
               disabled={confirmState === 'loading'}
-              inputClassName={styles.barcodeInput}
+              variant="cameraOverlay"
             />
           </div>
         )}

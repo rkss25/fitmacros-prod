@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { calculateCameraGuideCrop, getCameraGuideFrame } from './cameraGuideFrames';
 import { calculateCenteredAspectCrop, calculateCenteredSourceCrop, getAutoPortraitCanvasDimensions, getFoodImageDisplayFrame } from './imageUtility';
 
 describe('calculateCenteredSourceCrop', () => {
@@ -124,5 +125,53 @@ describe('getFoodImageDisplayFrame', () => {
 
   it('falls back to thumbnail framing for unknown variants', () => {
     expect(getFoodImageDisplayFrame('unknown')).toEqual(getFoodImageDisplayFrame('thumbnail'));
+  });
+});
+
+
+describe('camera guide framing', () => {
+  it('uses the same wide guide framing for meal scan and set meal image', () => {
+    expect(getCameraGuideFrame('meal')).toMatchObject({
+      cropAspectRatio: 16 / 10,
+      cssAspectRatio: '16 / 10',
+    });
+    expect(getCameraGuideFrame('image')).toMatchObject({
+      cropAspectRatio: 16 / 10,
+      cssAspectRatio: '16 / 10',
+    });
+  });
+
+  it('uses the meal guide crop as a real source crop, not only a visual decoration', () => {
+    expect(calculateCameraGuideCrop({
+      sourceWidth: 1200,
+      sourceHeight: 800,
+      guideVariant: 'meal',
+    })).toEqual({
+      sourceX: 0,
+      sourceY: 25,
+      sourceWidth: 1200,
+      sourceHeight: 750,
+      outputWidth: 1200,
+      outputHeight: 750,
+    });
+  });
+
+  it('uses a larger square profile guide crop', () => {
+    expect(getCameraGuideFrame('profile')).toMatchObject({
+      cropAspectRatio: 1,
+      cssAspectRatio: '1 / 1',
+    });
+    expect(calculateCameraGuideCrop({
+      sourceWidth: 1200,
+      sourceHeight: 800,
+      guideVariant: 'profile',
+    })).toEqual({
+      sourceX: 200,
+      sourceY: 0,
+      sourceWidth: 800,
+      sourceHeight: 800,
+      outputWidth: 800,
+      outputHeight: 800,
+    });
   });
 });
