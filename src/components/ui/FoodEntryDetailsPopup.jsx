@@ -5,7 +5,12 @@ import BottomComposer from './BottomComposer';
 import FoodIconBadge from './FoodIconBadge';
 import FoodImageFrame from './FoodImageFrame';
 import MacroSplitPreview from './MacroSplitPreview';
+import { appIcons } from './appIcons';
 import styles from './FoodEntryDetailsPopup.module.css';
+
+const CategoryIcon = appIcons.composer.category;
+const ServingIcon = appIcons.composer.serving;
+const DescriptionIcon = appIcons.composer.description;
 
 function joinClassNames(...values) {
   return values.filter(Boolean).join(' ');
@@ -91,53 +96,70 @@ function FoodDetailContent({
 
   return (
     <article className={styles.detailsSurface} aria-label={`${title} details`}>
-      <div className={styles.heroPanel}>
-        <FoodImageFrame
-          foodImage={foodImage}
-          variant="hero"
-          alt={`${title} photo`}
-          imageLoading="eager"
-          className={styles.heroFrame}
-          fallback={
-            <div className={styles.heroFallback}>
-              <FoodIconBadge
-                foodIconId={foodIconId}
-                category={category}
-                label={title ? `${title} icon` : 'Food icon'}
-                size="lg"
-                presentation="bare"
-                fallbackTone="meal"
-                className={styles.heroFallbackIcon}
-              />
-            </div>
-          }
-        />
-        {action ? <div className={styles.heroAction}>{action}</div> : null}
-      </div>
-
-      <div className={styles.contentPanel}>
-        <div className={styles.titleBlock}>
-          <h3 className={styles.foodTitle}>{title}</h3>
+      <div className={styles.presentationCard}>
+        <div className={styles.heroPanel}>
+          <FoodImageFrame
+            foodImage={foodImage}
+            variant="hero"
+            alt={`${title} photo`}
+            imageLoading="eager"
+            className={styles.heroFrame}
+            fallback={
+              <div className={styles.heroFallback}>
+                <FoodIconBadge
+                  foodIconId={foodIconId}
+                  category={category}
+                  label={title ? `${title} icon` : 'Food icon'}
+                  size="lg"
+                  presentation="bare"
+                  fallbackTone="meal"
+                  className={styles.heroFallbackIcon}
+                />
+              </div>
+            }
+          />
+          <span className={styles.heroHandleMask} aria-hidden="true" />
+          {action ? <div className={styles.heroAction}>{action}</div> : null}
         </div>
 
-        <section className={styles.detailBlock} aria-label="Description">
-          <span className={styles.detailLabel}>Description</span>
-          <p className={joinClassNames(styles.descriptionText, !description ? styles.descriptionMuted : '')}>
-            {descriptionText}
-          </p>
-        </section>
+        <section className={styles.profileCard} aria-label="Food profile summary">
+          <div className={styles.macroSplitSection} aria-label="Macro split">
+            <MacroSplitPreview
+              form={macroForm}
+              variant="details"
+              kcal={Number(kcal || 0)}
+            />
+          </div>
 
-        <section className={styles.detailBlock} aria-label="Serving">
-          <span className={styles.detailLabel}>Serving</span>
-          <p className={styles.servingText}>{serving}</p>
-        </section>
+          <h3 className={styles.foodTitle}>{title}</h3>
 
-        <section className={styles.macroSplitSection} aria-label="Macro split">
-          <MacroSplitPreview
-            form={macroForm}
-            variant="details"
-            kcal={Number(kcal || 0)}
-          />
+          <dl className={styles.detailList}>
+            <div className={styles.detailItem}>
+              <dt className={styles.detailLabelWrap}>
+                <CategoryIcon className={styles.detailIcon} aria-hidden="true" />
+                <span className={styles.detailLabel}>Category</span>
+              </dt>
+              <dd className={styles.detailValue}>{category}</dd>
+            </div>
+
+            <div className={styles.detailItem}>
+              <dt className={styles.detailLabelWrap}>
+                <ServingIcon className={styles.detailIcon} aria-hidden="true" />
+                <span className={styles.detailLabel}>Serving</span>
+              </dt>
+              <dd className={styles.detailValue}>{serving}</dd>
+            </div>
+
+            <div className={styles.detailItem}>
+              <dt className={styles.detailLabelWrap}>
+                <DescriptionIcon className={styles.detailIcon} aria-hidden="true" />
+                <span className={styles.detailLabel}>Description</span>
+              </dt>
+              <dd className={joinClassNames(styles.detailValue, styles.descriptionValue, !description ? styles.descriptionMuted : '')}>
+                {descriptionText}
+              </dd>
+            </div>
+          </dl>
         </section>
       </div>
     </article>

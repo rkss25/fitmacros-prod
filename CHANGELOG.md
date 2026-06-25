@@ -1,5 +1,16 @@
 # Changelog
 
+
+## 2026-06-24 — Food details overlapping profile card refinement
+
+- Reworked the read-only food details composer into one large inner presentation card with a tall meal image occupying the top portion and a smaller centered profile card overlapping the image.
+- Kept the shared `BottomComposer` shell and normal composer border/radius/shadow while adding only an inner gradient border that fades out at the bottom of the presentation card.
+- Moved the details order inside the overlapping card to macro split, food name, category, serving, and description.
+- Enlarged food-details metadata icons so they read as detail icons rather than compact row icons.
+- Added a loading-state frame for meal photos so food rows reserve the image slot immediately instead of letting text jump left while the backend image URL resolves.
+- Hardened food row thumbnail sizing, vertical centering, clipping, and shared rounded edges so loaded photos cannot affect row height and always stay contained in the placeholder.
+- This is frontend/shared UI only. Firebase Functions, Storage, Firestore rules, indexes, barcode logic, Meal Scan backend logic, auth, and profile-photo storage were not changed.
+
 ## FOOD-DETAIL-HERO-SHEET-03 — Simplify details into a flowing food profile
 
 - Reworked food details from the three metadata-card layout into one flowing composer-sized food profile ordered as food name, description, serving, and centered macro split.

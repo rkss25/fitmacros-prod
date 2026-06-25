@@ -111,3 +111,18 @@ Current guardrails:
 
 This was frontend/shared UI only. Backend Storage, Firebase Functions, Firestore rules, Storage rules, indexes, profile-photo architecture, barcode handoff, and Meal Scan backend behavior remain unchanged.
 
+
+## 2026-06-24 — Food details overlapping profile card guardrails
+
+The food details composer now uses a single presentation-card layout inside the shared `BottomComposer` shell. Future changes must preserve these rules:
+
+- Food details continues to use the shared `BottomComposer` shell and normal composer outer border/radius/shadow. Do not restore a custom popover or custom outer border.
+- The inner presentation card may use its own 1px gradient border, but the gradient must fade out toward the bottom so it does not create a heavy boxed panel.
+- The hero meal image is owned by `FoodImageFrame` and should occupy roughly the top 60% of the inner presentation card where viewport space allows.
+- The drag handle area must remain readable over the hero image through a theme-aware mask.
+- The overlapping centered details card should present macro split first, then food name, category, serving, and description.
+- Food-details icons should use a larger detail role, not compact row icon sizing.
+- Food rows must reserve the thumbnail slot before image load completes. Text must not jump left while `getMealImageDataUrl` resolves.
+- Food row photos must be vertically centered, clipped within the fixed placeholder, and use shared rounded corners. Photos must not change row height.
+
+This remains frontend/shared UI only. Meal images still use Firebase Storage files plus Firestore metadata only. Profile photos remain Firestore-embedded.

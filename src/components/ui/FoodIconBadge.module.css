@@ -21,6 +21,8 @@
 .photoBadge {
   overflow: hidden;
   border-radius: var(--radius-md);
+  background: var(--subtle-darker-background);
+  contain: layout paint;
 }
 
 .badge[data-size='sm'] {
@@ -75,4 +77,9 @@
 .badge.photoBadge[data-size='lg'] {
   --food-image-frame-radius: var(--radius-lg);
   border-radius: var(--radius-lg);
+}
+
+.badge.photoBadge[data-size='sm'] {
+  --food-image-frame-radius: var(--radius-md);
+  border-radius: var(--radius-md);
 }

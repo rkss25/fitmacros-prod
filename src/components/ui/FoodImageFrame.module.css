@@ -20,11 +20,53 @@
   transform: translateZ(0);
 }
 
+
+.loadingFrame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 48%),
+    linear-gradient(135deg, color-mix(in srgb, var(--subtle-dark-background) 76%, transparent), var(--subtle-darker-background));
+}
+
+.loadingFrame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--text-primary) 7%, transparent) 48%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: foodImageFrameLoading 1.35s ease-in-out infinite;
+}
+
+@keyframes foodImageFrameLoading {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loadingFrame::after {
+    animation: none;
+    transform: none;
+    opacity: 0.38;
+  }
+}
+
 .frame_thumbnail {
   width: 100%;
   height: 100%;
   aspect-ratio: 1 / 1;
   --food-image-frame-radius: var(--radius-md);
+  border-radius: var(--food-image-frame-radius);
 }
 
 .frame_composerPreview {
@@ -37,8 +79,8 @@
 .frame_hero {
   width: 100%;
   aspect-ratio: var(--food-image-frame-aspect-ratio);
-  min-height: 292px;
-  max-height: 380px;
+  min-height: 320px;
+  max-height: 460px;
   --food-image-frame-radius: 0;
   box-shadow: none;
 }

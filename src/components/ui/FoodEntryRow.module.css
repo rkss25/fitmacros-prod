@@ -4,6 +4,7 @@
   --food-entry-action-width: 0px;
   --food-entry-trailing-indicator-right: 8px;
   --food-entry-trailing-indicator-width: 0px;
+  --food-entry-image-slot-size: 34px;
   position: relative;
   display: block;
   padding: 12px 14px;
@@ -27,7 +28,7 @@
 .detailsTriggerButton {
   --food-entry-name-offset: 0;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: var(--food-entry-image-slot-size) minmax(0, 1fr);
   align-items: center;
   gap: 10px;
   width: 100%;
@@ -43,6 +44,7 @@
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   min-height: 34px;
+  height: 34px;
 }
 
 .detailsTriggerButton:active {
@@ -59,9 +61,18 @@
 
 .foodIcon {
   align-self: center;
+  justify-self: center;
+  width: var(--food-entry-image-slot-size);
+  height: var(--food-entry-image-slot-size);
+  min-width: var(--food-entry-image-slot-size);
+  min-height: var(--food-entry-image-slot-size);
+  max-width: var(--food-entry-image-slot-size);
+  max-height: var(--food-entry-image-slot-size);
+  overflow: hidden;
   background: transparent;
-  border-radius: 0;
+  border-radius: var(--radius-md);
   box-shadow: none;
+  contain: layout paint;
 }
 
 .textContent {

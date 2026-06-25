@@ -76,40 +76,47 @@ export default function FoodImageFrame({
     };
   }, [selectedImage]);
 
-  if (!selectedImage || imageFailed || !imageUrl) {
+  if (!selectedImage || imageFailed) {
     return fallback;
   }
 
+  const frameClassName = joinClassNames(
+    styles.frame,
+    styles[`frame_${variant}`] || styles.frame_thumbnail,
+    !imageUrl ? styles.loadingFrame : '',
+    className,
+  );
+  const frameStyle = {
+    '--food-image-frame-aspect-ratio': frame.aspectRatio,
+    '--food-image-frame-object-position': frame.objectPosition,
+  };
+
   return (
     <Element
-      className={joinClassNames(
-        styles.frame,
-        styles[`frame_${variant}`] || styles.frame_thumbnail,
-        className,
-      )}
-      style={{
-        '--food-image-frame-aspect-ratio': frame.aspectRatio,
-        '--food-image-frame-object-position': frame.objectPosition,
-      }}
+      className={frameClassName}
+      style={frameStyle}
       data-food-image-frame={variant}
+      data-food-image-state={imageUrl ? 'loaded' : 'loading'}
       data-size={dataSize || undefined}
       role={role}
       aria-label={ariaLabel || undefined}
       title={title || undefined}
     >
-      <img
-        className={joinClassNames(styles.image, imageClassName)}
-        src={imageUrl}
-        alt={alt}
-        aria-hidden={alt ? undefined : 'true'}
-        loading={imageLoading}
-        decoding="async"
-        draggable={false}
-        onError={(event) => {
-          setImageFailed(true);
-          onImageErrorRef.current?.(event);
-        }}
-      />
+      {imageUrl ? (
+        <img
+          className={joinClassNames(styles.image, imageClassName)}
+          src={imageUrl}
+          alt={alt}
+          aria-hidden={alt ? undefined : 'true'}
+          loading={imageLoading}
+          decoding="async"
+          draggable={false}
+          onError={(event) => {
+            setImageFailed(true);
+            onImageErrorRef.current?.(event);
+          }}
+        />
+      ) : null}
       {variant === 'hero' ? <span className={styles.heroMask} aria-hidden="true" /> : null}
     </Element>
   );
