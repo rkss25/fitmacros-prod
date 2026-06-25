@@ -63,3 +63,26 @@
   transform: translateY(-50%);
 }
 
+
+
+.fieldCameraOverlay .searchIconSlot {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.inputCameraOverlay {
+  color: #fff;
+  background: color-mix(in srgb, #101010 72%, transparent);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.18) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.inputCameraOverlay:focus,
+.inputCameraOverlay:focus-visible {
+  border-color: color-mix(in srgb, #34d399 54%, rgba(255, 255, 255, 0.24));
+}
+
+.inputCameraOverlay::placeholder {
+  color: rgba(255, 255, 255, 0.62);
+}

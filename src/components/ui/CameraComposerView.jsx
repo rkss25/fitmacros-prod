@@ -7,7 +7,7 @@ import styles from './CameraComposerView.module.css';
 const FOCUS_GUIDE_BY_VARIANT = Object.freeze({
   mealScan: 'meal',
   barcode: 'barcode',
-  mealImage: 'image',
+  mealImage: 'meal',
   profileImage: 'profile',
 });
 
@@ -132,6 +132,7 @@ export default function CameraComposerView({
       headerAlign={headerAlign}
       heightMode={heightMode}
       initialFocusTarget={initialFocusTarget}
+      bodyPadding="none"
       zIndex={zIndex}
       footer={(
         <ComposerActionBar
@@ -158,6 +159,7 @@ export default function CameraComposerView({
         >
           <InAppCameraPanel
             className={styles.cameraPanel}
+            frame="composerMedia"
             videoRef={videoRef}
             frozenFrame={frozenFrame}
             frozenFrameAlt={frozenFrameAlt}

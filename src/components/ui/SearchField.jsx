@@ -22,6 +22,7 @@ const SearchField = forwardRef(function SearchField({
   ariaLabel,
   className = '',
   inputClassName = '',
+  variant = 'default',
   inputMode,
   pattern,
   helperId,
@@ -41,7 +42,7 @@ const SearchField = forwardRef(function SearchField({
   }
 
   return (
-    <div className={joinClassNames(styles.field, className)}>
+    <div className={joinClassNames(styles.field, variant === 'cameraOverlay' ? styles.fieldCameraOverlay : '', className)}>
       <span className={styles.searchIconSlot} aria-hidden="true">
         <SearchIcon size={15} strokeWidth={2.1} />
       </span>
@@ -58,6 +59,7 @@ const SearchField = forwardRef(function SearchField({
         className={joinClassNames(
           sharedTextEntryControlClassName,
           styles.input,
+          variant === 'cameraOverlay' ? styles.inputCameraOverlay : '',
           inputClassName,
         )}
         disabled={disabled}

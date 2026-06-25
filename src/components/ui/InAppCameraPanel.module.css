@@ -26,6 +26,19 @@
   height: clamp(360px, 58dvh, 640px);
 }
 
+
+.panelComposerMedia {
+  min-height: 0;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: #050505;
+}
+
+.panelComposerMedia .preview {
+  border-radius: 0;
+}
+
 .preview {
   width: 100%;
   height: 100%;
@@ -61,15 +74,17 @@
   pointer-events: none;
 }
 
-.focusGuideMedium,
-.focusGuideImage {
+.focusGuideMedium {
   --focus-guide-width: min(64%, 260px);
   --focus-guide-corner-size: 36px;
 }
 
-.focusGuideMeal {
-  --focus-guide-width: min(76%, 360px);
-  --focus-guide-corner-size: 44px;
+.focusGuideMeal,
+.focusGuideImage {
+  --focus-guide-width: min(88%, 430px);
+  --focus-guide-aspect: 4 / 3;
+  --focus-guide-top: 49%;
+  --focus-guide-corner-size: 48px;
 }
 
 .focusGuideBarcode {
@@ -80,7 +95,7 @@
 }
 
 .focusGuideProfile {
-  --focus-guide-width: min(66%, 280px);
+  --focus-guide-width: min(74%, 330px);
 }
 
 .focusCorner {
@@ -89,6 +104,11 @@
   height: var(--focus-guide-corner-size);
   color: color-mix(in srgb, var(--camera-accent) 82%, #ffffff 18%);
   opacity: 0.76;
+}
+
+.focusGuideMeal .focusCorner,
+.focusGuideImage .focusCorner {
+  opacity: 0.58;
 }
 
 .focusCircle {

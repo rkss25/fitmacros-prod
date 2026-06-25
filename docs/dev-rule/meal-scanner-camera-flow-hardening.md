@@ -80,3 +80,17 @@ The experimental camera media-surface pass was rolled back because it broke the 
 
 This recovery preserves the existing working image backend, thumbnail derivatives, food details layout, and calorie rounding work.
 
+
+## 2026-06-25 — Safe camera recovery refinement
+
+After the camera media-surface rollback, only the stable camera refinements were reintroduced:
+
+- Camera composers may use a flush composer body so the preview fills the existing inner camera area, but the bottom X/check control area must remain a separate stable composer footer.
+- The camera preview must not extend behind or underneath the X/check actions.
+- The camera panel must not add a second inner border/card treatment when it is already inside the composer.
+- Meal Scanner and Set Meal Image share the same wider meal guide so the user sees the same framing expectation for scan and meal-image capture.
+- Set Profile Image uses a larger profile guide but remains a separate profile-specific framing treatment.
+- Barcode Scanner manual input uses the shared `SearchField` `cameraOverlay` variant so camera overlay input styling remains centralized.
+- Meal Image and Meal Scan camera captures auto-rotate landscape frames into portrait output before optimization.
+
+Do not reintroduce the broken media-surface experiment: floating footer actions over the camera, camera preview extending behind controls, and broad guide/crop rewiring should remain out of scope unless redesigned and validated separately.

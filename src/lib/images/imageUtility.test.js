@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { calculateCenteredAspectCrop, calculateCenteredSourceCrop, getFoodImageDisplayFrame } from './imageUtility';
+import {
+  calculateCenteredAspectCrop,
+  calculateCenteredSourceCrop,
+  getAutoPortraitCanvasDimensions,
+  getFoodImageDisplayFrame,
+} from './imageUtility';
 
 describe('calculateCenteredSourceCrop', () => {
   it('keeps the full source frame for camera captures', () => {
@@ -36,6 +41,33 @@ describe('calculateCenteredSourceCrop', () => {
     });
   });
 });
+
+describe('getAutoPortraitCanvasDimensions', () => {
+  it('rotates landscape camera captures into portrait when requested', () => {
+    expect(getAutoPortraitCanvasDimensions({
+      sourceWidth: 1280,
+      sourceHeight: 720,
+      autoRotateLandscapeToPortrait: true,
+    })).toEqual({
+      width: 720,
+      height: 1280,
+      rotateClockwise: true,
+    });
+  });
+
+  it('keeps portrait captures unchanged', () => {
+    expect(getAutoPortraitCanvasDimensions({
+      sourceWidth: 720,
+      sourceHeight: 1280,
+      autoRotateLandscapeToPortrait: true,
+    })).toEqual({
+      width: 720,
+      height: 1280,
+      rotateClockwise: false,
+    });
+  });
+});
+
 
 describe('calculateCenteredAspectCrop', () => {
   it('takes a centered detail-hero crop matching the display frame', () => {

@@ -6214,3 +6214,18 @@ Scope: frontend/shared UI and image utility only. No Firebase Functions, Firesto
 ### Scope
 - Frontend shared UI/image utility and Firebase Functions meal image upload/delete only.
 - No Firestore rules, Storage rules, Firestore indexes, auth, billing, barcode lookup, Meal Scan provider prompt, or profile-photo storage behavior changed.
+
+## 2026-06-25 — Camera layout recovery refinement
+
+- Reapplied only the safe camera refinements that were lost during the camera recovery rollback.
+- Camera composers now use the full existing inner camera body while keeping the stable bottom X/check control area separate.
+- Removed the extra inner bordered camera-card treatment by making the camera panel fill the composer body directly.
+- Meal Scanner and Set Meal Image now share the same wider, less boxy meal guide.
+- Set Profile Image now uses a larger profile guide.
+- Barcode Scanner manual entry now uses the shared `SearchField` `cameraOverlay` variant so the input background matches the camera status pill.
+- Meal Image and Meal Scan camera captures again auto-rotate landscape frames into portrait output before optimization.
+- Kept the recovery guardrail: no floating camera footer, no camera preview behind bottom controls, and no broad camera-shell rewrite.
+
+### Scope
+- Frontend shared camera/search/image utility only.
+- No Firebase Functions, Firestore rules, Storage rules, Firestore indexes, auth, billing, scanner provider, barcode lookup backend, food details, or meal image backend changes.

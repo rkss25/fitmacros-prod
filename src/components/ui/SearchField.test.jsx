@@ -19,4 +19,18 @@ describe('SearchField', () => {
       'search food'
     );
   });
+
+  it('supports a camera overlay variant for camera media inputs', () => {
+    render(
+      <SearchField
+        value=""
+        onChange={vi.fn()}
+        placeholder="Barcode"
+        ariaLabel="Barcode"
+        variant="cameraOverlay"
+      />
+    );
+
+    expect(screen.getByRole('searchbox', { name: 'Barcode' }).className).toContain('inputCameraOverlay');
+  });
 });
