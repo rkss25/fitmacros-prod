@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 import FoodEntryRow from './FoodEntryRow';
 
@@ -79,6 +79,7 @@ describe('FoodEntryRow', () => {
   });
 
   afterEach(() => {
+    cleanup();
     vi.restoreAllMocks();
     Object.defineProperty(window, 'innerWidth', {
       configurable: true,

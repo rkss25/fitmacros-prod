@@ -221,3 +221,19 @@ Current guardrails after the fixed hero/thumbnail pass:
 - Food rows must always reserve the thumbnail slot before image load completes. Text must not jump left while image URLs resolve. Row photos must stay vertically centered, center-cropped, clipped within the fixed placeholder, use shared rounded corners, and never change row height.
 
 This phase changes frontend shared image/UI code and Firebase Functions meal-image upload/delete support. Firestore documents still store only the existing food-image metadata shape. Profile photos remain Firestore-embedded.
+
+
+## 2026-06-25 — Controlled full-width hero and recommended-calorie rounding guardrails
+
+Current guardrails after the correction pass:
+
+- In food details, “full width” means the hero image spans the composer horizontally. It must not consume the full vertical sheet or starve the details card.
+- The food details hero display frame is controlled at `16 / 10`; new saved/display images should be cropped to this same frame so the stored display derivative matches how the UI renders it.
+- Row thumbnails remain separate square derivatives and should stay tiny, centered, rounded, clipped, and reserved before image load completes.
+- The top food-details spacing should be just enough for the shared drag handle. Do not reintroduce a large blank header area.
+- Photo-backed hero images should keep rounded edges and use only a minimal all-edge mask/softening treatment. Do not make the food image visibly blurry or dim.
+- Fallback/icon hero states must use the same layout as photo-backed foods, with a subtle-dark background and a monochrome repeated fitmacros mark pattern. Do not use glowing or colored fallback backgrounds.
+- The details card may overlap the hero slightly, but it must retain enough vertical room for name, metadata, centered Macro Split, and Description.
+- Recommended calorie helper values should be rounded through the shared `roundRecommendedCalories` helper so future decimal-control changes happen in one place.
+
+This phase is frontend/shared UI and image-utility only. The already deployed meal image upload/delete Functions remain compatible and do not need redeployment for this correction.

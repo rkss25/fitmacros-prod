@@ -4,6 +4,7 @@ const DEFAULT_MAX_DIMENSION = 1080;
 const DEFAULT_MIN_DIMENSION = 480;
 const DEFAULT_QUALITY_STEPS = [0.86, 0.82, 0.78, 0.74, 0.7, 0.66, 0.62, 0.58, 0.54, 0.5, 0.46, 0.42];
 const SQUARE_CROP_ASPECT_RATIO = 1;
+const FOOD_HERO_CROP_ASPECT_RATIO = 16 / 10;
 const WEBP_MIME_TYPE = 'image/webp';
 const JPEG_MIME_TYPE = 'image/jpeg';
 const BLANK_FRAME_SAMPLE_SIZE = 32;
@@ -20,7 +21,7 @@ const FOOD_IMAGE_DISPLAY_FRAME_BY_VARIANT = {
     objectPosition: '50% 50%',
   },
   hero: {
-    aspectRatio: '1 / 1',
+    aspectRatio: '16 / 10',
     objectPosition: '50% 50%',
   },
 };
@@ -43,9 +44,9 @@ export const FOOD_IMAGE_OPTIMIZATION = {
   ...optimizedImageDefaults,
   targetBytes: 42 * 1024,
   hardMaxBytes: 88 * 1024,
-  maxDimension: 520,
+  maxDimension: 560,
   minDimension: 320,
-  cropAspectRatio: SQUARE_CROP_ASPECT_RATIO,
+  cropAspectRatio: FOOD_HERO_CROP_ASPECT_RATIO,
 };
 
 export const FOOD_IMAGE_THUMBNAIL_OPTIMIZATION = {

@@ -7,7 +7,8 @@
 .detailsSurface {
   --food-detail-card-radius: var(--radius-lg);
   --food-detail-image-radius: var(--radius-lg);
-  --food-detail-handle-space: 32px;
+  --food-detail-handle-space: 24px;
+  --food-detail-overlap: 24px;
   position: relative;
   min-width: 0;
   min-height: 100%;
@@ -16,7 +17,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  padding: var(--food-detail-handle-space) 0 14px;
+  padding: var(--food-detail-handle-space) 0 12px;
   background: var(--main-background);
   overflow: hidden;
 }
@@ -31,7 +32,7 @@
   place-items: stretch;
   padding: 0;
   border-top: 1px solid color-mix(in srgb, var(--divider) 76%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--divider) 76%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--divider) 70%, transparent);
   background: var(--main-background);
   isolation: isolate;
 }
@@ -39,7 +40,7 @@
 .heroFrame {
   width: 100%;
   height: auto;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 16 / 10;
   min-height: 0;
   border-radius: var(--food-detail-image-radius);
   box-shadow: none;
@@ -48,7 +49,7 @@
 .heroFallback {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 16 / 10;
   min-height: 0;
   display: grid;
   place-items: center;
@@ -61,19 +62,19 @@
 .heroFallback::before {
   content: '';
   position: absolute;
-  inset: -12%;
+  inset: -16%;
   z-index: 0;
-  opacity: 0.2;
-  background: color-mix(in srgb, var(--text-muted-ui) 38%, transparent);
+  opacity: 0.15;
+  background: color-mix(in srgb, var(--text-muted-ui) 44%, transparent);
   -webkit-mask-image: url('/brand/fitmacros-mark.svg');
   mask-image: url('/brand/fitmacros-mark.svg');
   -webkit-mask-repeat: repeat;
   mask-repeat: repeat;
-  -webkit-mask-size: 70px 70px;
-  mask-size: 70px 70px;
+  -webkit-mask-size: 74px 74px;
+  mask-size: 74px 74px;
   -webkit-mask-position: 0 0;
   mask-position: 0 0;
-  transform: rotate(-10deg) scale(1.08);
+  transform: rotate(-10deg) scale(1.06);
   transform-origin: center;
   pointer-events: none;
 }
@@ -87,16 +88,17 @@
   background:
     linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--main-background) 5%, transparent) 0%,
-      transparent 22%,
-      transparent 74%,
-      color-mix(in srgb, var(--main-background) 20%, transparent) 100%
+      color-mix(in srgb, var(--main-background) 8%, transparent) 0%,
+      transparent 24%,
+      transparent 72%,
+      color-mix(in srgb, var(--main-background) 18%, transparent) 100%
     ),
-    radial-gradient(
-      ellipse at 50% 50%,
-      transparent 0%,
-      transparent 56%,
-      color-mix(in srgb, var(--main-background) 10%, transparent) 100%
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--main-background) 8%, transparent) 0%,
+      transparent 16%,
+      transparent 84%,
+      color-mix(in srgb, var(--main-background) 8%, transparent) 100%
     );
   pointer-events: none;
 }
@@ -104,8 +106,8 @@
 .heroFallbackIcon {
   position: relative;
   z-index: 2;
-  width: 96px;
-  height: 96px;
+  width: 88px;
+  height: 88px;
   color: var(--text-secondary);
 }
 
@@ -120,7 +122,7 @@
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--main-background) 94%, transparent) 0%,
-    color-mix(in srgb, var(--main-background) 78%, transparent) 70%,
+    color-mix(in srgb, var(--main-background) 72%, transparent) 72%,
     transparent 100%
   );
 }
@@ -129,18 +131,17 @@
   position: relative;
   z-index: 3;
   min-width: 0;
-  width: calc(100% - 28px);
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin: -38px auto 0;
-  padding: 17px 17px 18px;
+  gap: 13px;
+  margin: calc(var(--food-detail-overlap) * -1) 14px 0;
+  padding: 16px 16px 17px;
   border-radius: var(--food-detail-card-radius);
-  border: 1px solid color-mix(in srgb, var(--divider) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--divider) 70%, transparent);
   background: color-mix(in srgb, var(--subtle-dark-background) 96%, var(--main-background));
-  box-shadow: 0 14px 28px color-mix(in srgb, var(--shadow-color, #000) 13%, transparent);
+  box-shadow: 0 14px 26px color-mix(in srgb, var(--shadow-color, #000) 12%, transparent);
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -209,7 +210,8 @@
 }
 
 .macroSplit {
-  justify-content: start;
+  justify-content: center;
+  justify-self: center;
 }
 
 .descriptionShell {
@@ -228,6 +230,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-right: 0;
+  padding-bottom: 28px;
   color: var(--text-secondary);
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -242,7 +245,7 @@
 .descriptionText {
   margin: 0;
   color: inherit;
-  font-size: var(--type-size-caption);
+  font-size: var(--type-size-meta);
   line-height: var(--line-height-body);
   font-weight: var(--font-weight-regular);
   white-space: pre-line;
@@ -256,48 +259,29 @@
 .descriptionScrollIndicator {
   position: absolute;
   left: 50%;
-  bottom: -13px;
+  bottom: 4px;
   z-index: 4;
 }
 
 @media (max-width: 420px) {
   .detailsSurface {
-    --food-detail-handle-space: 31px;
-    padding-bottom: 12px;
+    --food-detail-handle-space: 23px;
+    --food-detail-overlap: 22px;
+    padding-bottom: 11px;
   }
 
   .profileCard {
-    width: calc(100% - 24px);
-    margin-top: -34px;
-    padding: 16px 15px 17px;
-    gap: 13px;
+    margin-inline: 12px;
+    padding: 15px 15px 16px;
+    gap: 12px;
   }
 
   .foodTitle {
     font-size: 17px;
   }
-}
 
-@media (max-height: 700px) {
-  .detailsSurface {
-    --food-detail-handle-space: 30px;
-    padding-bottom: 12px;
-  }
-
-  .profileCard {
-    gap: 12px;
-    padding-block: 15px 16px;
-    margin-top: -32px;
-  }
-}
-
-@media (max-height: 620px) {
-  .detailsSurface {
-    --food-detail-handle-space: 28px;
-  }
-
-  .profileCard {
-    gap: 11px;
-    margin-top: -28px;
+  .heroFallbackIcon {
+    width: 82px;
+    height: 82px;
   }
 }

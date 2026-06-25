@@ -1,4 +1,5 @@
 import { calculateCaloriesFromMacros } from '../../domain/macros';
+import { roundRecommendedCalories } from '../utils/calories';
 
 export const mealComposerDraftSources = Object.freeze({
   manual: 'manual',
@@ -45,11 +46,11 @@ export function createTemplateMealDraft(overrides = {}) {
 }
 
 export function calculateMealComposerCalories(form = {}) {
-  return calculateCaloriesFromMacros({
+  return roundRecommendedCalories(calculateCaloriesFromMacros({
     proteinG: form.proteinG,
     carbsG: form.carbsG,
     fatG: form.fatG,
-  });
+  }));
 }
 
 export function hasAuthoritativeMealComposerCalories(form = {}) {

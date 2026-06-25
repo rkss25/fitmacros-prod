@@ -64,7 +64,7 @@ describe('QuickAddComposer', () => {
       expect(screen.getByRole('spinbutton', { name: 'Calories' })).toHaveValue(90);
     });
 
-    expect(screen.getByText('Recommended: 94.5kcal')).toBeInTheDocument();
+    expect(screen.getByText('Recommended: 95kcal')).toBeInTheDocument();
   });
 
   it('passes uploaded food image metadata into direct quick add logs', async () => {

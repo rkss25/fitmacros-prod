@@ -11,6 +11,7 @@ import {
 } from '../dailyContext/dailyContext';
 import { enumerateDayKeys, getTodayKey } from '../../../lib/utils/date';
 import { shiftIsoDate } from '../../../lib/utils/dateRange';
+import { roundRecommendedCalories } from '../../../lib/utils/calories';
 import { formatValueWithUnit } from '../../../lib/utils/format';
 import { getMacroSplitMetrics } from '../../../lib/ui/macroSplit';
 import {
@@ -173,11 +174,11 @@ export function buildEngineHistoryBaseTotals({
 }
 
 export function getEngineHistoryRecommendedCalories(form = {}) {
-  return calculateCaloriesFromMacros({
+  return roundRecommendedCalories(calculateCaloriesFromMacros({
     proteinG: Number(form?.proteinG || 0),
     carbsG: Number(form?.carbsG || 0),
     fatG: Number(form?.fatG || 0),
-  });
+  }));
 }
 
 export function buildEngineHistoryAdjustmentDraft({

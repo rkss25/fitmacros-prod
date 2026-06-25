@@ -1,6 +1,18 @@
 # Changelog
 
 
+## FOOD-DETAIL-PROFILE-CARD-08 — Controlled full-width hero and shared calorie rounding
+
+- Corrected the food details hero so “full-width” means horizontal full width only; the hero now uses a controlled 16:10 display frame instead of consuming the composer vertically.
+- Matched the saved display-image crop to the hero display frame so new food photos are not square-cropped and then forced into a different visible shape. Row thumbnails remain separate square derivatives.
+- Kept only enough top space for the shared drag handle, preserved the slight details-card overlap, and left more usable space for the food details card.
+- Kept fallback/icon foods on the same fixed layout while using a subtle-dark surface with a monochrome repeated fitmacros mark pattern and no glow.
+- Added a minimal all-edge hero mask that gently integrates photo edges without blurring the food content.
+- Centered the Macro Split content inside the food details card while leaving the detail labels/content readable.
+- Added shared recommended-calorie helpers and rounded meal/history recommended calories to zero decimal places from the shared helper.
+- Preserved the thumbnail derivative backend path and fixed FoodEntryRow thumbnail rules. This pass does not require Firebase Functions, Firestore rules, Storage rules, or index changes.
+
+
 ## FOOD-DETAIL-PROFILE-CARD-06 — Full-width square composer image and flexible details card
 
 - Corrected the food details image area so the meal photo is a direct full-width section of the shared `BottomComposer` body instead of a separate inset image card.

@@ -38,7 +38,18 @@ describe('calculateCenteredSourceCrop', () => {
 });
 
 describe('calculateCenteredAspectCrop', () => {
-  it('takes a centered square crop from wide food photos for display images', () => {
+  it('takes a centered detail-hero crop matching the display frame', () => {
+    expect(calculateCenteredAspectCrop({ sourceWidth: 1200, sourceHeight: 800, aspectRatio: 16 / 10 })).toEqual({
+      sourceX: 0,
+      sourceY: 25,
+      sourceWidth: 1200,
+      sourceHeight: 750,
+      outputWidth: 1200,
+      outputHeight: 750,
+    });
+  });
+
+  it('takes a centered square crop from wide food photos for thumbnails', () => {
     expect(calculateCenteredAspectCrop({ sourceWidth: 1200, sourceHeight: 800, aspectRatio: 1 })).toEqual({
       sourceX: 200,
       sourceY: 0,
@@ -49,7 +60,7 @@ describe('calculateCenteredAspectCrop', () => {
     });
   });
 
-  it('takes a centered square crop from tall food photos for display images', () => {
+  it('takes a centered square crop from tall food photos for thumbnails', () => {
     expect(calculateCenteredAspectCrop({ sourceWidth: 800, sourceHeight: 1200, aspectRatio: 1 })).toEqual({
       sourceX: 0,
       sourceY: 200,
@@ -69,7 +80,7 @@ describe('getFoodImageDisplayFrame', () => {
       objectPosition: '50% 50%',
     });
     expect(getFoodImageDisplayFrame('hero')).toEqual({
-      aspectRatio: '1 / 1',
+      aspectRatio: '16 / 10',
       objectPosition: '50% 50%',
     });
   });

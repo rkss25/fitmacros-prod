@@ -26,7 +26,7 @@ describe('mealComposerDraft', () => {
   });
 
   it('uses the same macro calorie calculation for both composer intents', () => {
-    expect(calculateMealComposerCalories({ proteinG: '8', carbsG: '10', fatG: '2.5' })).toBe(94.5);
+    expect(calculateMealComposerCalories({ proteinG: '8', carbsG: '10', fatG: '2.5' })).toBe(95);
   });
 
   it('treats scanner calories as authoritative when present', () => {

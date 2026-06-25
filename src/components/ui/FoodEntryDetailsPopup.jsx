@@ -170,7 +170,7 @@ function FoodDetailContent({
             variant="details"
             kcal={Number(kcal || 0)}
             className={styles.macroSplit}
-            align="start"
+            align="center"
           />
         </div>
 
