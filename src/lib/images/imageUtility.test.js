@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { calculateCenteredSourceCrop, getFoodImageDisplayFrame } from './imageUtility';
+import { calculateCenteredAspectCrop, calculateCenteredSourceCrop, getFoodImageDisplayFrame } from './imageUtility';
 
 describe('calculateCenteredSourceCrop', () => {
   it('keeps the full source frame for camera captures', () => {
@@ -33,6 +33,30 @@ describe('calculateCenteredSourceCrop', () => {
       sourceHeight: 1,
       outputWidth: 1,
       outputHeight: 1,
+    });
+  });
+});
+
+describe('calculateCenteredAspectCrop', () => {
+  it('takes a centered square crop from wide food photos for display images', () => {
+    expect(calculateCenteredAspectCrop({ sourceWidth: 1200, sourceHeight: 800, aspectRatio: 1 })).toEqual({
+      sourceX: 200,
+      sourceY: 0,
+      sourceWidth: 800,
+      sourceHeight: 800,
+      outputWidth: 800,
+      outputHeight: 800,
+    });
+  });
+
+  it('takes a centered square crop from tall food photos for display images', () => {
+    expect(calculateCenteredAspectCrop({ sourceWidth: 800, sourceHeight: 1200, aspectRatio: 1 })).toEqual({
+      sourceX: 0,
+      sourceY: 200,
+      sourceWidth: 800,
+      sourceHeight: 800,
+      outputWidth: 800,
+      outputHeight: 800,
     });
   });
 });

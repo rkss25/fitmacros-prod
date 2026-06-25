@@ -7,7 +7,7 @@
 .detailsSurface {
   --food-detail-card-radius: var(--radius-lg);
   --food-detail-image-radius: var(--radius-lg);
-  --food-detail-handle-space: 36px;
+  --food-detail-handle-space: 32px;
   position: relative;
   min-width: 0;
   min-height: 100%;
@@ -16,7 +16,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  padding: var(--food-detail-handle-space) 0 16px;
+  padding: var(--food-detail-handle-space) 0 14px;
   background: var(--main-background);
   overflow: hidden;
 }
@@ -25,13 +25,13 @@
   position: relative;
   z-index: 1;
   width: 100%;
-  min-height: 0;
+  flex: 0 0 auto;
   box-sizing: border-box;
   display: grid;
   place-items: stretch;
   padding: 0;
-  border-top: 1px solid color-mix(in srgb, var(--divider) 78%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--divider) 78%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--divider) 76%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--divider) 76%, transparent);
   background: var(--main-background);
   isolation: isolate;
 }
@@ -39,29 +39,74 @@
 .heroFrame {
   width: 100%;
   height: auto;
+  aspect-ratio: 1 / 1;
   min-height: 0;
-  aspect-ratio: var(--food-image-frame-aspect-ratio);
   border-radius: var(--food-detail-image-radius);
   box-shadow: none;
 }
 
 .heroFallback {
+  position: relative;
   width: 100%;
-  aspect-ratio: var(--food-image-frame-aspect-ratio, 1 / 1);
+  aspect-ratio: 1 / 1;
   min-height: 0;
   display: grid;
   place-items: center;
   border-radius: var(--food-detail-image-radius);
-  background:
-    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 48%),
-    var(--subtle-dark-background);
+  background: var(--subtle-dark-background);
   overflow: hidden;
+  isolation: isolate;
+}
+
+.heroFallback::before {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  z-index: 0;
+  opacity: 0.2;
+  background: color-mix(in srgb, var(--text-muted-ui) 38%, transparent);
+  -webkit-mask-image: url('/brand/fitmacros-mark.svg');
+  mask-image: url('/brand/fitmacros-mark.svg');
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  -webkit-mask-size: 70px 70px;
+  mask-size: 70px 70px;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  transform: rotate(-10deg) scale(1.08);
+  transform-origin: center;
+  pointer-events: none;
+}
+
+.heroFallback::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--main-background) 5%, transparent) 0%,
+      transparent 22%,
+      transparent 74%,
+      color-mix(in srgb, var(--main-background) 20%, transparent) 100%
+    ),
+    radial-gradient(
+      ellipse at 50% 50%,
+      transparent 0%,
+      transparent 56%,
+      color-mix(in srgb, var(--main-background) 10%, transparent) 100%
+    );
+  pointer-events: none;
 }
 
 .heroFallbackIcon {
-  width: 88px;
-  height: 88px;
-  color: var(--accent);
+  position: relative;
+  z-index: 2;
+  width: 96px;
+  height: 96px;
+  color: var(--text-secondary);
 }
 
 .imageHandleMask {
@@ -74,8 +119,8 @@
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--main-background) 88%, transparent) 0%,
-    color-mix(in srgb, var(--main-background) 60%, transparent) 62%,
+    color-mix(in srgb, var(--main-background) 94%, transparent) 0%,
+    color-mix(in srgb, var(--main-background) 78%, transparent) 70%,
     transparent 100%
   );
 }
@@ -90,12 +135,12 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  margin: -32px auto 0;
-  padding: 17px 17px 19px;
+  margin: -38px auto 0;
+  padding: 17px 17px 18px;
   border-radius: var(--food-detail-card-radius);
-  border: 1px solid color-mix(in srgb, var(--divider) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--divider) 72%, transparent);
   background: color-mix(in srgb, var(--subtle-dark-background) 96%, var(--main-background));
-  box-shadow: 0 16px 32px color-mix(in srgb, var(--shadow-color, #000) 14%, transparent);
+  box-shadow: 0 14px 28px color-mix(in srgb, var(--shadow-color, #000) 13%, transparent);
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -118,17 +163,17 @@
 .foodTitle {
   margin: 0;
   color: var(--text-primary);
-  font-size: 20px;
-  line-height: 1.18;
-  font-weight: var(--font-weight-bold);
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: var(--font-weight-semibold);
   text-align: left;
-  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .metaLine {
   margin: 0;
   color: var(--text-muted-ui);
-  font-size: var(--type-size-meta);
+  font-size: var(--type-size-caption);
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
@@ -138,7 +183,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-top: -3px;
+  margin-top: -4px;
 }
 
 .detailSection {
@@ -156,7 +201,7 @@
 .sectionLabel {
   margin: 0;
   color: var(--text-muted-ui);
-  font-size: var(--type-size-meta);
+  font-size: var(--type-size-caption);
   line-height: var(--line-height-tight);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.01em;
@@ -197,7 +242,7 @@
 .descriptionText {
   margin: 0;
   color: inherit;
-  font-size: var(--type-size-meta);
+  font-size: var(--type-size-caption);
   line-height: var(--line-height-body);
   font-weight: var(--font-weight-regular);
   white-space: pre-line;
@@ -209,53 +254,50 @@
 }
 
 .descriptionScrollIndicator {
-  --scroll-down-indicator-hit-size: 32px;
-  --scroll-down-indicator-visual-size: 24px;
-  --scroll-down-indicator-surface: color-mix(in srgb, var(--subtle-darker-background) 82%, transparent);
   position: absolute;
   left: 50%;
-  bottom: -12px;
+  bottom: -13px;
   z-index: 4;
 }
 
 @media (max-width: 420px) {
   .detailsSurface {
-    --food-detail-handle-space: 34px;
-    padding-bottom: 14px;
+    --food-detail-handle-space: 31px;
+    padding-bottom: 12px;
   }
 
   .profileCard {
     width: calc(100% - 24px);
-    margin-top: -28px;
-    padding: 16px 15px 18px;
+    margin-top: -34px;
+    padding: 16px 15px 17px;
     gap: 13px;
   }
 
   .foodTitle {
-    font-size: 19px;
+    font-size: 17px;
   }
 }
 
 @media (max-height: 700px) {
   .detailsSurface {
-    --food-detail-handle-space: 32px;
-    padding-bottom: 14px;
+    --food-detail-handle-space: 30px;
+    padding-bottom: 12px;
   }
 
   .profileCard {
     gap: 12px;
-    padding-block: 15px 17px;
-    margin-top: -26px;
+    padding-block: 15px 16px;
+    margin-top: -32px;
   }
 }
 
 @media (max-height: 620px) {
   .detailsSurface {
-    --food-detail-handle-space: 30px;
+    --food-detail-handle-space: 28px;
   }
 
   .profileCard {
     gap: 11px;
-    margin-top: -22px;
+    margin-top: -28px;
   }
 }

@@ -202,3 +202,22 @@ Current guardrails after the full-width correction pass:
 - Food row photos must remain vertically centered, center-cropped, clipped within the fixed placeholder, and use shared rounded corners. Photos must not change row height.
 
 This remains frontend/shared UI and image-utility only. Meal images still use Firebase Storage files plus Firestore metadata only. Profile photos remain Firestore-embedded.
+
+## 2026-06-25 — Final food-details hero and thumbnail derivative guardrails
+
+Current guardrails after the fixed hero/thumbnail pass:
+
+- Food details must use one fixed shared `BottomComposer` layout for both photo foods and icon/fallback foods.
+- The composer should reserve only enough top space for the shared drag handle before the hero image section starts.
+- The hero area belongs directly to the composer body and must span the full available composer width.
+- The hero area must be square. Photo-backed foods use a centered square crop with rounded edges. Icon/fallback foods use the same square hero area with a subtle, monochrome repeated fitmacros mark pattern behind the centered icon. Do not use glow effects or colored logo backgrounds.
+- The food image mask should enhance image edges and handle readability only. Do not blur the photo or make the food unclear.
+- The details card may overlap the hero image slightly and should use normal composer margins, subtle-dark styling, and a simple 1px border.
+- Details order remains: food name with favorite action, category/serving/date-time subtext, Macro Split, and Description.
+- Description must preserve saved line breaks and use the available details-card space. If it overflows, hide native scrollbars and use the shared `ScrollDownIndicator` only when more content remains below.
+- New food-photo saves must create two UI derivatives: a small square thumbnail for `FoodEntryRow` and a medium square display image for composer/details. Do not load the medium display image in rows when a thumbnail exists.
+- Do not add thumbnail metadata to Firestore unless rules and compatibility are updated intentionally. The current thumbnail path is deterministically derived as a `-thumb` sibling of the display image path.
+- Meal Scan/Gemini analysis optimization remains separate from saved/display image optimization.
+- Food rows must always reserve the thumbnail slot before image load completes. Text must not jump left while image URLs resolve. Row photos must stay vertically centered, center-cropped, clipped within the fixed placeholder, use shared rounded corners, and never change row height.
+
+This phase changes frontend shared image/UI code and Firebase Functions meal-image upload/delete support. Firestore documents still store only the existing food-image metadata shape. Profile photos remain Firestore-embedded.

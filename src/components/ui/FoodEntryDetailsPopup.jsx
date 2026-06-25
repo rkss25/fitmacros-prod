@@ -145,7 +145,7 @@ function FoodDetailContent({
                 label={title ? `${title} icon` : 'Food icon'}
                 size="lg"
                 presentation="bare"
-                fallbackTone="meal"
+                fallbackTone="muted"
                 className={styles.heroFallbackIcon}
               />
             </div>

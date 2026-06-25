@@ -27,9 +27,7 @@
   inset: 0;
   z-index: 0;
   border-radius: inherit;
-  background:
-    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 48%),
-    linear-gradient(135deg, color-mix(in srgb, var(--subtle-dark-background) 76%, transparent), var(--subtle-darker-background));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--subtle-dark-background) 82%, transparent), var(--subtle-darker-background));
 }
 
 .loadingFrame::after {
@@ -78,7 +76,7 @@
 
 .frame_hero {
   width: 100%;
-  height: 100%;
+  height: auto;
   aspect-ratio: var(--food-image-frame-aspect-ratio);
   min-height: 0;
   max-height: none;
@@ -95,23 +93,23 @@
   background:
     linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--main-background) 10%, transparent) 0%,
-      transparent 18%,
-      transparent 74%,
-      color-mix(in srgb, var(--main-background) 36%, transparent) 100%
+      color-mix(in srgb, var(--main-background) 7%, transparent) 0%,
+      transparent 20%,
+      transparent 76%,
+      color-mix(in srgb, var(--main-background) 24%, transparent) 100%
     ),
     radial-gradient(
-      ellipse at 50% 48%,
+      ellipse at 50% 50%,
       transparent 0%,
-      transparent 58%,
-      color-mix(in srgb, var(--main-background) 12%, transparent) 100%
+      transparent 60%,
+      color-mix(in srgb, var(--main-background) 9%, transparent) 100%
     ),
     linear-gradient(
       to right,
-      color-mix(in srgb, var(--main-background) 14%, transparent) 0%,
+      color-mix(in srgb, var(--main-background) 9%, transparent) 0%,
       transparent 12%,
       transparent 88%,
-      color-mix(in srgb, var(--main-background) 14%, transparent) 100%
+      color-mix(in srgb, var(--main-background) 9%, transparent) 100%
     );
   mix-blend-mode: normal;
 }

@@ -3,6 +3,7 @@ const DEFAULT_HARD_MAX_BYTES = 240 * 1024;
 const DEFAULT_MAX_DIMENSION = 1080;
 const DEFAULT_MIN_DIMENSION = 480;
 const DEFAULT_QUALITY_STEPS = [0.86, 0.82, 0.78, 0.74, 0.7, 0.66, 0.62, 0.58, 0.54, 0.5, 0.46, 0.42];
+const SQUARE_CROP_ASPECT_RATIO = 1;
 const WEBP_MIME_TYPE = 'image/webp';
 const JPEG_MIME_TYPE = 'image/jpeg';
 const BLANK_FRAME_SAMPLE_SIZE = 32;
@@ -40,10 +41,20 @@ export const optimizedImageDefaults = {
 
 export const FOOD_IMAGE_OPTIMIZATION = {
   ...optimizedImageDefaults,
-  targetBytes: 44 * 1024,
-  hardMaxBytes: 96 * 1024,
+  targetBytes: 42 * 1024,
+  hardMaxBytes: 88 * 1024,
   maxDimension: 520,
-  minDimension: 300,
+  minDimension: 320,
+  cropAspectRatio: SQUARE_CROP_ASPECT_RATIO,
+};
+
+export const FOOD_IMAGE_THUMBNAIL_OPTIMIZATION = {
+  ...optimizedImageDefaults,
+  targetBytes: 12 * 1024,
+  hardMaxBytes: 28 * 1024,
+  maxDimension: 160,
+  minDimension: 128,
+  cropAspectRatio: SQUARE_CROP_ASPECT_RATIO,
 };
 
 export const FOOD_SCAN_IMAGE_OPTIMIZATION = {
@@ -74,6 +85,7 @@ export async function optimizeImageForWeb(file, options = {}) {
   const qualitySteps = Array.isArray(options.qualitySteps) && options.qualitySteps.length
     ? options.qualitySteps.map((quality) => clampNumber(quality, 0.36, 0.92))
     : DEFAULT_QUALITY_STEPS;
+  const cropAspectRatio = normalizePositiveNumber(options.cropAspectRatio, 0);
 
   let source;
   try {
@@ -95,9 +107,23 @@ export async function optimizeImageForWeb(file, options = {}) {
     options.preferredMimeType || WEBP_MIME_TYPE,
     options.fallbackMimeType || JPEG_MIME_TYPE,
   );
+  const sourceCrop = cropAspectRatio > 0
+    ? calculateCenteredAspectCrop({
+      sourceWidth: source.width,
+      sourceHeight: source.height,
+      aspectRatio: cropAspectRatio,
+    })
+    : {
+      sourceX: 0,
+      sourceY: 0,
+      sourceWidth: source.width,
+      sourceHeight: source.height,
+      outputWidth: source.width,
+      outputHeight: source.height,
+    };
   const dimensionsToTry = buildDimensionSteps({
-    sourceWidth: source.width,
-    sourceHeight: source.height,
+    sourceWidth: sourceCrop.outputWidth,
+    sourceHeight: sourceCrop.outputHeight,
     maxDimension,
     minDimension,
   });
@@ -108,7 +134,17 @@ export async function optimizeImageForWeb(file, options = {}) {
     canvas.width = dimensions.width;
     canvas.height = dimensions.height;
     context.clearRect(0, 0, dimensions.width, dimensions.height);
-    context.drawImage(source.image, 0, 0, dimensions.width, dimensions.height);
+    context.drawImage(
+      source.image,
+      sourceCrop.sourceX,
+      sourceCrop.sourceY,
+      sourceCrop.sourceWidth,
+      sourceCrop.sourceHeight,
+      0,
+      0,
+      dimensions.width,
+      dimensions.height,
+    );
 
     for (const quality of qualitySteps) {
       const blob = await canvasToBlob(canvas, outputMimeType, quality);
@@ -156,6 +192,15 @@ export async function optimizeFoodImage(file) {
   });
 }
 
+export async function optimizeFoodImageThumbnail(file) {
+  return optimizeImageForWeb(file, {
+    ...FOOD_IMAGE_THUMBNAIL_OPTIMIZATION,
+    invalidMessage: 'Choose a valid food photo.',
+    decodeMessage: 'Unable to read this food photo.',
+    optimizeMessage: 'Unable to optimize this food photo thumbnail.',
+  });
+}
+
 export async function prepareFoodImageForUpload(imageInput) {
   if (isOptimizedFoodImageReady(imageInput)) {
     return imageInput;
@@ -163,6 +208,20 @@ export async function prepareFoodImageForUpload(imageInput) {
 
   const sourceBlob = imageInput?.blob || imageInput;
   return optimizeFoodImage(sourceBlob);
+}
+
+export async function prepareFoodImageVariantsForUpload(imageInput) {
+  const sourceBlob = imageInput?.originalBlob || imageInput?.sourceBlob || imageInput?.blob || imageInput;
+  const display = isOptimizedFoodImageReady(imageInput)
+    ? imageInput
+    : await optimizeFoodImage(sourceBlob);
+  const thumbnailSource = sourceBlob || display?.blob;
+  const thumbnail = await optimizeFoodImageThumbnail(thumbnailSource);
+
+  return {
+    display,
+    thumbnail,
+  };
 }
 
 export function optimizeFoodScanImage(file) {
@@ -236,6 +295,48 @@ export function calculateCenteredSourceCrop({ sourceWidth, sourceHeight }) {
     sourceHeight: height,
     outputWidth: width,
     outputHeight: height,
+  };
+}
+
+export function calculateCenteredAspectCrop({ sourceWidth, sourceHeight, aspectRatio = SQUARE_CROP_ASPECT_RATIO }) {
+  const width = Math.max(1, Math.round(Number(sourceWidth || 0)));
+  const height = Math.max(1, Math.round(Number(sourceHeight || 0)));
+  const ratio = normalizePositiveNumber(aspectRatio, SQUARE_CROP_ASPECT_RATIO);
+  const sourceRatio = width / height;
+
+  if (Math.abs(sourceRatio - ratio) < 0.001) {
+    return {
+      sourceX: 0,
+      sourceY: 0,
+      sourceWidth: width,
+      sourceHeight: height,
+      outputWidth: width,
+      outputHeight: height,
+    };
+  }
+
+  if (sourceRatio > ratio) {
+    const cropWidth = Math.max(1, Math.round(height * ratio));
+    const sourceX = Math.max(0, Math.round((width - cropWidth) / 2));
+    return {
+      sourceX,
+      sourceY: 0,
+      sourceWidth: cropWidth,
+      sourceHeight: height,
+      outputWidth: cropWidth,
+      outputHeight: height,
+    };
+  }
+
+  const cropHeight = Math.max(1, Math.round(width / ratio));
+  const sourceY = Math.max(0, Math.round((height - cropHeight) / 2));
+  return {
+    sourceX: 0,
+    sourceY,
+    sourceWidth: width,
+    sourceHeight: cropHeight,
+    outputWidth: width,
+    outputHeight: cropHeight,
   };
 }
 
@@ -345,6 +446,11 @@ async function captureCanvasPhoto(videoElement, options = {}) {
 function normalizePositiveInteger(value, fallback) {
   const number = Number(value);
   return Number.isFinite(number) && number > 0 ? Math.round(number) : fallback;
+}
+
+function normalizePositiveNumber(value, fallback) {
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? number : fallback;
 }
 
 function clampNumber(value, min, max) {

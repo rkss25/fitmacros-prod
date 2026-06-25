@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const prepareFoodImageForUploadMock = vi.fn();
+const prepareFoodImageVariantsForUploadMock = vi.fn();
 const getIdTokenMock = vi.fn();
 
 vi.mock('../images/imageUtility', () => ({
-  prepareFoodImageForUpload: (...args) => prepareFoodImageForUploadMock(...args),
+  prepareFoodImageVariantsForUpload: (...args) => prepareFoodImageVariantsForUploadMock(...args),
 }));
 
 vi.mock('./client', () => ({
@@ -34,12 +34,21 @@ describe('foodImageRepo', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     getIdTokenMock.mockResolvedValue('token-1');
-    prepareFoodImageForUploadMock.mockResolvedValue({
-      blob: new Blob(['optimized'], { type: 'image/webp' }),
-      contentType: 'image/webp',
-      width: 640,
-      height: 480,
-      sizeBytes: 24,
+    prepareFoodImageVariantsForUploadMock.mockResolvedValue({
+      display: {
+        blob: new Blob(['optimized'], { type: 'image/webp' }),
+        contentType: 'image/webp',
+        width: 520,
+        height: 520,
+        sizeBytes: 24,
+      },
+      thumbnail: {
+        blob: new Blob(['thumb'], { type: 'image/webp' }),
+        contentType: 'image/webp',
+        width: 160,
+        height: 160,
+        sizeBytes: 8,
+      },
     });
     globalThis.fetch = vi.fn(async (url, request) => {
       const body = JSON.parse(String(request?.body || '{}'));
@@ -63,6 +72,7 @@ describe('foodImageRepo', () => {
             sizeBytes: 9,
           },
           dataUrl: 'data:image/webp;base64,uploaded',
+          thumbnailDataUrl: 'data:image/webp;base64,thumb',
         }),
       };
     });
@@ -77,7 +87,7 @@ describe('foodImageRepo', () => {
       source: 'quick_add',
     });
 
-    expect(prepareFoodImageForUploadMock).toHaveBeenCalledWith(rawFile);
+    expect(prepareFoodImageVariantsForUploadMock).toHaveBeenCalledWith(rawFile);
     expect(globalThis.fetch).toHaveBeenCalledWith(
       'https://us-central1-fitmacros-test.cloudfunctions.net/uploadMealImage',
       expect.objectContaining({
@@ -90,15 +100,18 @@ describe('foodImageRepo', () => {
       imageId: 'photo-1',
       purpose: 'meal_image',
       source: 'quick_add',
-      width: 640,
-      height: 480,
+      width: 520,
+      height: 520,
+      thumbnailContentType: 'image/webp',
+      thumbnailWidth: 160,
+      thumbnailHeight: 160,
     }));
     expect(saved).toEqual({
       source: 'uploaded',
       storagePath: 'meal_images/user-1/photo-1.webp',
       contentType: 'image/webp',
-      width: 640,
-      height: 480,
+      width: 520,
+      height: 520,
       sizeBytes: 9,
     });
   });
@@ -113,6 +126,20 @@ describe('foodImageRepo', () => {
     const url = await getFoodImageDownloadUrl(saved);
 
     expect(url).toBe('data:image/webp;base64,uploaded');
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+  });
+
+
+  it('uses the tiny thumbnail data URL for food row thumbnail requests after upload', async () => {
+    const saved = await uploadFoodImage('user-1', new File(['raw'], 'raw.jpg', { type: 'image/jpeg' }), {
+      imageId: 'photo-5',
+      purpose: 'meal_image',
+      source: 'quick_add',
+    });
+
+    const url = await getFoodImageDownloadUrl(saved, { variant: 'thumbnail' });
+
+    expect(url).toBe('data:image/webp;base64,thumb');
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
   });
 
@@ -197,8 +224,8 @@ describe('foodImageRepo', () => {
         source: 'uploaded',
         storagePath: 'meal_images/user-1/photo-4.webp',
         contentType: 'image/webp',
-        width: 640,
-        height: 480,
+        width: 520,
+        height: 520,
         sizeBytes: 9,
       },
     });

@@ -55,7 +55,7 @@ export default function FoodImageFrame({
       return undefined;
     }
 
-    getFoodImageDownloadUrl(selectedImage)
+    getFoodImageDownloadUrl(selectedImage, { variant: variant === 'thumbnail' ? 'thumbnail' : 'display' })
       .then((nextUrl) => {
         if (!active) return;
         const normalizedUrl = String(nextUrl || '').trim();
@@ -75,7 +75,7 @@ export default function FoodImageFrame({
     return () => {
       active = false;
     };
-  }, [selectedImage]);
+  }, [selectedImage, variant]);
 
   if (!selectedImage || imageFailed) {
     return fallback;

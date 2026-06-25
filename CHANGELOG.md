@@ -6177,3 +6177,19 @@ Date: 23-Jun-2026
 - Kept food row image behavior fixed: reserved slot, centered crop, rounded wrapper, clipped placeholder, and no row-height expansion.
 
 Scope: frontend/shared UI and image utility only. No Firebase Functions, Firestore rules, Storage rules, indexes, auth, billing, scanner backend, barcode backend, or profile-photo storage logic changed.
+
+## 2026-06-25 — Food details fixed hero layout and thumbnail derivatives
+
+- Finalized the food details composer toward a single fixed layout for both photo-backed foods and icon/fallback foods.
+- Kept only enough top spacing for the shared drag handle, then rendered a full-width square hero section directly from the composer body.
+- Added a subtle monochrome repeated fitmacros mark pattern behind fallback/icon hero states, avoiding colored logo backgrounds and glow effects.
+- Kept food photos center-cropped, rounded, and masked only for edge enhancement/readability without blurring the food image.
+- Kept the details card slightly overlapping the hero image with normal composer margins, subtle-dark styling, and a simple 1px border.
+- Kept the details order as food name/favorite, category • serving • date-time subtext, Macro Split, and Description.
+- Updated food image upload to create a small square thumbnail derivative alongside the saved display image. Food rows request the thumbnail first and fall back to the display image for older records without thumbnails.
+- Reduced data usage for new food-photo rows by using a dedicated 160px thumbnail target while preserving a separate display image for details and a separate Meal Scan/Gemini analysis image path.
+- Updated backend meal-image upload/delete support so thumbnail files are uploaded and deleted with their display image without adding thumbnail fields to Firestore documents.
+
+### Scope
+- Frontend shared UI/image utility and Firebase Functions meal image upload/delete only.
+- No Firestore rules, Storage rules, Firestore indexes, auth, billing, barcode lookup, Meal Scan provider prompt, or profile-photo storage behavior changed.

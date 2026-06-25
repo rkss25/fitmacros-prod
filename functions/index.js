@@ -53,8 +53,10 @@ const {
 } = require('./usageQuotaHelpers');
 const {
   DEFAULT_MAX_FOOD_IMAGE_BYTES,
+  DEFAULT_MAX_FOOD_IMAGE_THUMBNAIL_BYTES,
   DEFAULT_MAX_MEAL_IMAGE_DATA_URL_BYTES,
   buildMealImageDataUrl,
+  getFoodImageThumbnailStoragePath,
   validateReadMealImagePayload,
   validateUploadMealImagePayload,
 } = require('./mealImageHelpers');
@@ -4722,6 +4724,7 @@ function readMealImageRequestConfig() {
     rateLimitCollection: String(process.env.MEAL_IMAGE_RATE_LIMIT_COLLECTION || '_mealImageRateLimits').trim() || '_mealImageRateLimits',
     rateLimitWindowMs: clampInteger(process.env.MEAL_IMAGE_RATE_LIMIT_WINDOW_MS, 1_000, 500, 300_000),
     maxUploadBytes: clampInteger(process.env.MEAL_IMAGE_UPLOAD_MAX_BYTES, DEFAULT_MAX_FOOD_IMAGE_BYTES, 16 * 1024, 1024 * 1024),
+    maxThumbnailBytes: clampInteger(process.env.MEAL_IMAGE_THUMBNAIL_MAX_BYTES, DEFAULT_MAX_FOOD_IMAGE_THUMBNAIL_BYTES, 4 * 1024, 256 * 1024),
     maxDataUrlBytes: clampInteger(process.env.MEAL_IMAGE_DATA_URL_MAX_BYTES, DEFAULT_MAX_MEAL_IMAGE_DATA_URL_BYTES, 16 * 1024, 1024 * 1024),
   };
 }
@@ -4766,6 +4769,7 @@ exports.uploadMealImage = onRequest(
     const body = await readJsonBody(req);
     const validated = validateUploadMealImagePayload(body, authToken.uid, {
       maxBytes: mealImageConfig.maxUploadBytes,
+      maxThumbnailBytes: mealImageConfig.maxThumbnailBytes,
     });
 
     if (!validated.ok) {
@@ -4792,6 +4796,19 @@ exports.uploadMealImage = onRequest(
         },
       });
 
+      if (validated.thumbnail?.buffer?.length) {
+        await bucket.file(validated.thumbnail.storagePath).save(validated.thumbnail.buffer, {
+          resumable: false,
+          metadata: {
+            contentType: validated.thumbnail.contentType,
+            metadata: {
+              ...validated.customMetadata,
+              purpose: `${validated.customMetadata.purpose}:thumbnail`,
+            },
+          },
+        });
+      }
+
       logger.info('meal_image_uploaded', {
         uid: authToken.uid,
         storagePath: validated.storagePath,
@@ -4799,12 +4816,17 @@ exports.uploadMealImage = onRequest(
         sizeBytes: validated.sizeBytes,
         width: validated.width,
         height: validated.height,
+        thumbnailPath: validated.thumbnail?.storagePath || '',
+        thumbnailSizeBytes: validated.thumbnail?.sizeBytes || 0,
       });
 
       res.status(200).json({
         ok: true,
         foodImage: validated.metadata,
         dataUrl: buildMealImageDataUrl(validated.buffer, validated.contentType),
+        thumbnailDataUrl: validated.thumbnail?.buffer?.length
+          ? buildMealImageDataUrl(validated.thumbnail.buffer, validated.thumbnail.contentType)
+          : '',
       });
     } catch (error) {
       logger.error('meal_image_upload_failed', {
@@ -4904,7 +4926,14 @@ exports.deleteMealImage = onRequest(
     }
 
     try {
-      await getDefaultStorageBucket().file(validated.storagePath).delete({ ignoreNotFound: true });
+      const bucket = getDefaultStorageBucket();
+      const thumbnailPath = getFoodImageThumbnailStoragePath(validated.storagePath);
+      await Promise.all([
+        bucket.file(validated.storagePath).delete({ ignoreNotFound: true }),
+        thumbnailPath && thumbnailPath !== validated.storagePath
+          ? bucket.file(thumbnailPath).delete({ ignoreNotFound: true })
+          : Promise.resolve(),
+      ]);
       res.status(200).json({ ok: true });
     } catch (error) {
       logger.warn('meal_image_delete_failed', {

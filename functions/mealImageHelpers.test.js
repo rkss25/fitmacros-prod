@@ -3,6 +3,7 @@ const test = require('node:test');
 
 const {
   buildMealImageDataUrl,
+  getFoodImageThumbnailStoragePath,
   isFoodImageStoragePathForUid,
   validateReadMealImagePayload,
   validateUploadMealImagePayload,
@@ -15,6 +16,10 @@ test('validateUploadMealImagePayload accepts optimized user food images', () => 
     contentType: 'image/webp',
     width: 640,
     height: 480,
+    thumbnailBase64: Buffer.from('thumb').toString('base64'),
+    thumbnailContentType: 'image/webp',
+    thumbnailWidth: 160,
+    thumbnailHeight: 160,
     imageId: 'photo-1',
     purpose: 'meal_image',
     source: 'quick_add',
@@ -22,6 +27,8 @@ test('validateUploadMealImagePayload accepts optimized user food images', () => 
 
   assert.equal(result.ok, true);
   assert.equal(result.storagePath, 'meal_images/user-1/photo-1.webp');
+  assert.equal(result.thumbnail.storagePath, 'meal_images/user-1/photo-1-thumb.webp');
+  assert.equal(result.thumbnail.sizeBytes, Buffer.from('thumb').length);
   assert.deepEqual(result.metadata, {
     source: 'uploaded',
     storagePath: 'meal_images/user-1/photo-1.webp',
@@ -52,6 +59,12 @@ test('validateUploadMealImagePayload rejects unsupported content types and overs
 
   assert.equal(oversize.ok, false);
   assert.equal(oversize.code, 'meal_image_too_large');
+});
+
+
+test('getFoodImageThumbnailStoragePath derives deterministic sibling thumbnail paths', () => {
+  assert.equal(getFoodImageThumbnailStoragePath('meal_images/user-1/photo.webp'), 'meal_images/user-1/photo-thumb.webp');
+  assert.equal(getFoodImageThumbnailStoragePath('meal_images/user-1/photo-thumb.webp'), 'meal_images/user-1/photo-thumb.webp');
 });
 
 test('validateReadMealImagePayload enforces owner path isolation', () => {

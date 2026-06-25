@@ -1,5 +1,5 @@
 import { sanitizeFoodImageForWrite } from '../../domain/foodImages';
-import { prepareFoodImageForUpload } from '../images/imageUtility';
+import { prepareFoodImageVariantsForUpload } from '../images/imageUtility';
 import { appRuntimeConfig, auth } from './client';
 
 const FOOD_IMAGE_PATH_PREFIX = 'meal_images/';
@@ -26,6 +26,27 @@ export function getFoodImageStoragePath(uid, imageId = '', contentType = 'image/
   const safeImageId = normalizeImageId(imageId) || createFoodImageId();
   const extension = contentType === 'image/jpeg' ? 'jpg' : 'webp';
   return `${FOOD_IMAGE_PATH_PREFIX}${safeUid}/${safeImageId}.${extension}`;
+}
+
+export function getFoodImageThumbnailStoragePath(storagePath = '') {
+  const normalizedPath = String(storagePath || '').trim();
+  if (!isFoodImageStoragePath(normalizedPath) || /-thumb[.](webp|jpg|jpeg)$/i.test(normalizedPath)) {
+    return normalizedPath;
+  }
+
+  return normalizedPath.replace(/[.](webp|jpg|jpeg)$/i, (extension) => `-thumb${extension.toLowerCase()}`);
+}
+
+function getFoodImageStoragePathForDisplay(foodImage = null, variant = 'display') {
+  const storagePath = typeof foodImage === 'string'
+    ? String(foodImage || '').trim()
+    : String(foodImage?.storagePath || '').trim();
+
+  if (variant === 'thumbnail') {
+    return getFoodImageThumbnailStoragePath(storagePath);
+  }
+
+  return storagePath;
 }
 
 export function isFoodImageStoragePath(value = '') {
@@ -140,13 +161,17 @@ export async function uploadFoodImage(uid, optimizedImage, options = {}) {
     throw new Error('Sign in before adding a food photo.');
   }
 
-  const optimizedUpload = await prepareFoodImageForUpload(optimizedImage);
+  const uploadVariants = await prepareFoodImageVariantsForUpload(optimizedImage);
+  const optimizedUpload = uploadVariants?.display;
+  const thumbnailUpload = uploadVariants?.thumbnail;
   const blob = optimizedUpload?.blob;
+  const thumbnailBlob = thumbnailUpload?.blob;
   if (!blob) {
     throw new Error('Choose a valid food photo.');
   }
 
   const contentType = blob.type || optimizedUpload?.contentType || 'image/webp';
+  const thumbnailContentType = thumbnailBlob?.type || thumbnailUpload?.contentType || contentType;
   const uploadContext = {
     storagePath: getFoodImageStoragePath(uid, options.imageId, contentType),
     contentType,
@@ -157,6 +182,7 @@ export async function uploadFoodImage(uid, optimizedImage, options = {}) {
 
   try {
     const base64 = await blobToBase64(blob);
+    const thumbnailBase64 = thumbnailBlob ? await blobToBase64(thumbnailBlob) : '';
     const response = await postMealImageFunction('uploadMealImage', {
       base64,
       contentType,
@@ -166,6 +192,11 @@ export async function uploadFoodImage(uid, optimizedImage, options = {}) {
       imageId: extractImageIdFromStoragePath(uploadContext.storagePath),
       purpose: uploadContext.purpose,
       source: uploadContext.source,
+      thumbnailBase64,
+      thumbnailContentType,
+      thumbnailWidth: Number(thumbnailUpload?.width || 0),
+      thumbnailHeight: Number(thumbnailUpload?.height || 0),
+      thumbnailSizeBytes: Number(thumbnailBlob?.size || thumbnailUpload?.sizeBytes || 0),
     });
 
     const persisted = sanitizeFoodImageForWrite(response?.foodImage || null);
@@ -181,6 +212,12 @@ export async function uploadFoodImage(uid, optimizedImage, options = {}) {
       failedFoodImageUrlCache.delete(persisted.storagePath);
     }
 
+    const thumbnailPath = getFoodImageThumbnailStoragePath(persisted.storagePath);
+    if (response?.thumbnailDataUrl && thumbnailPath) {
+      foodImageUrlCache.set(thumbnailPath, response.thumbnailDataUrl);
+      failedFoodImageUrlCache.delete(thumbnailPath);
+    }
+
     return persisted;
   } catch (error) {
     const message = error?.code === 'meal_image_storage_unavailable' || error?.code === 'food_image_request_timeout'
@@ -190,16 +227,33 @@ export async function uploadFoodImage(uid, optimizedImage, options = {}) {
   }
 }
 
-export async function getFoodImageDownloadUrl(foodImage = null) {
-  const storagePath = typeof foodImage === 'string'
-    ? String(foodImage || '').trim()
-    : String(foodImage?.storagePath || '').trim();
+export async function getFoodImageDownloadUrl(foodImage = null, options = {}) {
+  const variant = typeof options === 'string' ? options : String(options?.variant || 'display');
   const directUrl = typeof foodImage === 'object' ? String(foodImage?.url || foodImage?.previewUrl || '').trim() : '';
 
   if (directUrl) {
     return directUrl;
   }
 
+  const storagePath = getFoodImageStoragePathForDisplay(foodImage, variant);
+  if (!isFoodImageStoragePath(storagePath)) {
+    return '';
+  }
+
+  const resolvedUrl = await getFoodImageDataUrlForStoragePath(storagePath);
+  if (resolvedUrl || variant !== 'thumbnail') {
+    return resolvedUrl;
+  }
+
+  const fallbackStoragePath = getFoodImageStoragePathForDisplay(foodImage, 'display');
+  if (!fallbackStoragePath || fallbackStoragePath === storagePath) {
+    return '';
+  }
+
+  return getFoodImageDataUrlForStoragePath(fallbackStoragePath);
+}
+
+async function getFoodImageDataUrlForStoragePath(storagePath = '') {
   if (!isFoodImageStoragePath(storagePath)) {
     return '';
   }
@@ -261,8 +315,11 @@ export async function deleteFoodImage(foodImage = null) {
 
   try {
     await postMealImageFunction('deleteMealImage', { storagePath }, { timeoutMs: FOOD_IMAGE_REQUEST_TIMEOUT_MS });
+    const thumbnailPath = getFoodImageThumbnailStoragePath(storagePath);
     foodImageUrlCache.delete(storagePath);
     failedFoodImageUrlCache.delete(storagePath);
+    foodImageUrlCache.delete(thumbnailPath);
+    failedFoodImageUrlCache.delete(thumbnailPath);
     return true;
   } catch {
     return false;
