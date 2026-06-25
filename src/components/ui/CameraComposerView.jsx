@@ -1,3 +1,5 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+
 import { appIcons } from './appIcons';
 import BottomComposer from './BottomComposer';
 import ComposerActionBar from './ComposerActionBar';
@@ -24,6 +26,8 @@ const STATUS_BY_VARIANT = Object.freeze({
   mealImage: false,
   profileImage: false,
 });
+
+const FOCUS_RETICLE_HIDE_MS = 920;
 
 function joinClassNames(...values) {
   return values.filter(Boolean).join(' ');
@@ -62,6 +66,7 @@ export default function CameraComposerView({
   fallback = null,
   fallbackActionLabel = '',
   onFallbackAction,
+  onFocusPoint,
   showZoomControls = false,
   zoomPresets = [],
   zoomControlsActive = true,
@@ -92,6 +97,8 @@ export default function CameraComposerView({
   cancelDisabled = false,
   confirmState = 'idle',
 }) {
+  const focusReticleTimerRef = useRef(null);
+  const [focusReticle, setFocusReticle] = useState(null);
   const normalizedVariant = normalizeVariant(variant);
   const resolvedGuide = focusGuideVariant || FOCUS_GUIDE_BY_VARIANT[normalizedVariant] || 'medium';
   const resolvedVideoLabel = videoLabel || VIDEO_LABEL_BY_VARIANT[normalizedVariant] || 'Camera preview';
@@ -118,7 +125,61 @@ export default function CameraComposerView({
   });
   const resolvedFallback = fallback || buildFallbackAction({ fallbackActionLabel, onFallbackAction });
   const visibleCameraControls = unavailable ? null : cameraControls;
-  const hasInteractiveLayer = Boolean(overlay || resolvedFallback || visibleCameraControls);
+  const hasInteractiveLayer = Boolean(overlay || resolvedFallback || visibleCameraControls || focusReticle);
+
+  useEffect(() => () => {
+    window.clearTimeout(focusReticleTimerRef.current);
+  }, []);
+
+  const handlePreviewPointerDown = useCallback(async (event) => {
+    if (!open || disabled || unavailable || frozenFrame || typeof onFocusPoint !== 'function') {
+      return;
+    }
+
+    if (event.pointerType === 'mouse' && event.button !== 0) {
+      return;
+    }
+
+    if (event.pointerType === 'touch' && event.isPrimary === false) {
+      return;
+    }
+
+    if (isInteractiveCameraTarget(event.target)) {
+      return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect?.();
+    if (!rect?.width || !rect.height) {
+      return;
+    }
+
+    const x = clamp01((event.clientX - rect.left) / rect.width);
+    const y = clamp01((event.clientY - rect.top) / rect.height);
+    const nextReticle = {
+      id: `${Date.now()}-${Math.round(x * 1000)}-${Math.round(y * 1000)}`,
+      x,
+      y,
+      state: 'pending',
+    };
+
+    window.clearTimeout(focusReticleTimerRef.current);
+    setFocusReticle(nextReticle);
+
+    let applied = false;
+    try {
+      applied = Boolean(await onFocusPoint({ x, y }));
+    } catch {
+      applied = false;
+    }
+
+    setFocusReticle((current) => (current?.id === nextReticle.id
+      ? { ...current, state: applied ? 'applied' : 'fallback' }
+      : current));
+
+    focusReticleTimerRef.current = window.setTimeout(() => {
+      setFocusReticle((current) => (current?.id === nextReticle.id ? null : current));
+    }, FOCUS_RETICLE_HIDE_MS);
+  }, [disabled, frozenFrame, onFocusPoint, open, unavailable]);
 
   return (
     <BottomComposer
@@ -132,6 +193,7 @@ export default function CameraComposerView({
       headerAlign={headerAlign}
       heightMode={heightMode}
       initialFocusTarget={initialFocusTarget}
+      bodyPadding="none"
       zIndex={zIndex}
       footer={(
         <ComposerActionBar
@@ -151,6 +213,7 @@ export default function CameraComposerView({
       <div className={joinClassNames(styles.view, styles[`view${capitalize(normalizedVariant)}`])}>
         <div
           className={styles.cameraShell}
+          onPointerDown={handlePreviewPointerDown}
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}
@@ -158,6 +221,7 @@ export default function CameraComposerView({
         >
           <InAppCameraPanel
             className={styles.cameraPanel}
+            frame="composerMedia"
             videoRef={videoRef}
             frozenFrame={frozenFrame}
             frozenFrameAlt={frozenFrameAlt}
@@ -174,6 +238,7 @@ export default function CameraComposerView({
             showStatus={shouldShowStatus}
             interactiveContent={hasInteractiveLayer}
           >
+            {focusReticle ? <FocusReticle reticle={focusReticle} /> : null}
             {overlay}
             {resolvedFallback ? <div className={styles.fallbackOverlay}>{resolvedFallback}</div> : null}
             {visibleCameraControls}
@@ -182,6 +247,23 @@ export default function CameraComposerView({
 
       </div>
     </BottomComposer>
+  );
+}
+
+function FocusReticle({ reticle }) {
+  return (
+    <span
+      className={joinClassNames(
+        styles.focusReticle,
+        reticle.state === 'applied' ? styles.focusReticleApplied : '',
+        reticle.state === 'fallback' ? styles.focusReticleFallback : '',
+      )}
+      style={{
+        '--focus-reticle-x': `${reticle.x * 100}%`,
+        '--focus-reticle-y': `${reticle.y * 100}%`,
+      }}
+      aria-hidden="true"
+    />
   );
 }
 
@@ -282,4 +364,14 @@ function normalizeVariant(value) {
   }
 
   return 'mealScan';
+}
+
+function clamp01(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 0.5;
+  return Math.min(1, Math.max(0, number));
+}
+
+function isInteractiveCameraTarget(target) {
+  return Boolean(target?.closest?.('button, input, textarea, select, [role="button"], [data-camera-ignore-focus]'));
 }

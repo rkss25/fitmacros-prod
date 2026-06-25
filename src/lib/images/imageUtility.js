@@ -256,6 +256,7 @@ export async function captureFoodImageFileFromVideo(videoElement) {
     filenamePrefix: 'meal-image',
     unavailableMessage: 'Camera is not ready yet.',
     blankFrameMessage: 'Camera captured a blank image. Refresh camera and try again.',
+    autoRotateLandscapeToPortrait: true,
   });
 }
 
@@ -264,6 +265,7 @@ export async function captureFoodScanImageFileFromVideo(videoElement) {
     filenamePrefix: 'meal-scan',
     unavailableMessage: 'capture_video_unavailable',
     blankFrameMessage: 'capture_blank_frame',
+    autoRotateLandscapeToPortrait: true,
   });
 }
 
@@ -296,6 +298,18 @@ export function calculateCenteredSourceCrop({ sourceWidth, sourceHeight }) {
     sourceHeight: height,
     outputWidth: width,
     outputHeight: height,
+  };
+}
+
+export function getAutoPortraitCanvasDimensions({ sourceWidth, sourceHeight, autoRotateLandscapeToPortrait = false }) {
+  const width = Math.max(1, Math.round(Number(sourceWidth || 0)));
+  const height = Math.max(1, Math.round(Number(sourceHeight || 0)));
+  const shouldRotate = Boolean(autoRotateLandscapeToPortrait && width > height);
+
+  return {
+    width: shouldRotate ? height : width,
+    height: shouldRotate ? width : height,
+    rotateClockwise: shouldRotate,
   };
 }
 
@@ -406,26 +420,49 @@ async function captureCanvasPhoto(videoElement, options = {}) {
     sourceWidth: videoElement.videoWidth,
     sourceHeight: videoElement.videoHeight,
   });
+  const canvasDimensions = getAutoPortraitCanvasDimensions({
+    sourceWidth: crop.outputWidth,
+    sourceHeight: crop.outputHeight,
+    autoRotateLandscapeToPortrait: options.autoRotateLandscapeToPortrait,
+  });
   const canvas = document.createElement('canvas');
-  canvas.width = crop.outputWidth;
-  canvas.height = crop.outputHeight;
+  canvas.width = canvasDimensions.width;
+  canvas.height = canvasDimensions.height;
 
   const context = canvas.getContext('2d', { alpha: false });
   if (!context) {
     throw new Error(options.contextMessage || 'Unable to capture this photo.');
   }
 
-  context.drawImage(
-    videoElement,
-    crop.sourceX,
-    crop.sourceY,
-    crop.sourceWidth,
-    crop.sourceHeight,
-    0,
-    0,
-    crop.outputWidth,
-    crop.outputHeight,
-  );
+  if (canvasDimensions.rotateClockwise) {
+    context.save();
+    context.translate(canvas.width / 2, canvas.height / 2);
+    context.rotate(Math.PI / 2);
+    context.drawImage(
+      videoElement,
+      crop.sourceX,
+      crop.sourceY,
+      crop.sourceWidth,
+      crop.sourceHeight,
+      -crop.outputWidth / 2,
+      -crop.outputHeight / 2,
+      crop.outputWidth,
+      crop.outputHeight,
+    );
+    context.restore();
+  } else {
+    context.drawImage(
+      videoElement,
+      crop.sourceX,
+      crop.sourceY,
+      crop.sourceWidth,
+      crop.sourceHeight,
+      0,
+      0,
+      crop.outputWidth,
+      crop.outputHeight,
+    );
+  }
 
   const blank = isCanvasLikelyBlank(canvas);
   const blob = await canvasToBlob(canvas, options.mimeType || JPEG_MIME_TYPE, options.quality || 0.88);

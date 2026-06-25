@@ -67,3 +67,11 @@ Meal Scan provider failures are now differentiated from user photo failures:
 - Gemini/provider high-demand or unavailable responses use provider-busy copy: `Meal Scan is busy right now. Try again shortly.`
 - Provider-unavailable failures do not count toward the user's bad-photo failed-attempt cooldown.
 - Unreadable/no-estimate or non-provider parse failures still count toward failed-attempt protection.
+
+## 2026-06-25 — Shared camera media section and tap focus polish
+
+- Shared camera composers now treat the camera preview as the composer media section itself. The camera view is no longer visually wrapped in an extra rounded inner card; the shared `BottomComposer` owns the shell, header, footer, and clipping.
+- The Meal Scanner guide is intentionally wider and less box-like. It remains a framing hint only and does not imply measurement, portion certainty, or automatic recognition boundaries.
+- Camera preview taps now show a focus reticle. When the browser/device exposes supported camera track controls, fitmacros attempts to apply the tapped point as a focus/exposure point. If unsupported, the app still shows feedback and falls back to continuous/native autofocus without interrupting capture.
+- Meal Image and Meal Scan camera captures auto-rotate landscape frames into portrait files before image optimization. This keeps camera-captured food photos aligned with the portrait composer/review flow while leaving backend Gemini/image persistence architecture unchanged.
+- The scanner/image upload derivative path remains unchanged: Meal Scan still has its separate analysis optimization, and saved meal images still use display + thumbnail derivatives for low-data UI loading.

@@ -36,6 +36,7 @@ export async function startScannerCameraDecode({ reader, videoElement, onDecode 
 
       return {
         controls,
+        stream,
         scannerDevice,
         attemptName: attempt.name,
       };
@@ -193,6 +194,66 @@ export function getScannerCameraZoomCapabilities(stream) {
   };
 }
 
+
+export function getScannerCameraFocusCapabilities(stream) {
+  const track = getPrimaryVideoTrack(stream);
+  const capabilities = track?.getCapabilities?.() || {};
+  const focusModes = Array.isArray(capabilities.focusMode) ? capabilities.focusMode : [];
+  const supportsFocusMode = focusModes.includes('single-shot') || focusModes.includes('continuous');
+  const supportsPointsOfInterest = Boolean(capabilities.pointsOfInterest || capabilities.pointsOfInterest === true);
+
+  return {
+    supported: Boolean(track?.applyConstraints && (supportsFocusMode || supportsPointsOfInterest)),
+    focusModes,
+    supportsPointsOfInterest,
+  };
+}
+
+export async function applyScannerCameraFocusPoint(stream, point = {}) {
+  const track = getPrimaryVideoTrack(stream);
+  if (!track?.applyConstraints) {
+    return false;
+  }
+
+  const capabilities = getScannerCameraFocusCapabilities(stream);
+  if (!capabilities.supported) {
+    return false;
+  }
+
+  const x = clampUnitInterval(point.x, 0.5);
+  const y = clampUnitInterval(point.y, 0.5);
+  const preferredFocusMode = capabilities.focusModes.includes('single-shot')
+    ? 'single-shot'
+    : capabilities.focusModes.includes('continuous')
+      ? 'continuous'
+      : '';
+  const focusPoint = { x, y };
+  const advanced = [];
+
+  if (preferredFocusMode && capabilities.supportsPointsOfInterest) {
+    advanced.push({ focusMode: preferredFocusMode, pointsOfInterest: [focusPoint] });
+  }
+
+  if (capabilities.supportsPointsOfInterest) {
+    advanced.push({ pointsOfInterest: [focusPoint] });
+  }
+
+  if (preferredFocusMode) {
+    advanced.push({ focusMode: preferredFocusMode });
+  }
+
+  for (const constraint of advanced) {
+    try {
+      await track.applyConstraints({ advanced: [constraint] });
+      return true;
+    } catch {
+      // Try the next supported focus shape. Browser camera focus support is inconsistent.
+    }
+  }
+
+  return false;
+}
+
 export async function applyScannerCameraZoom(stream, value) {
   const track = getPrimaryVideoTrack(stream);
   if (!track?.applyConstraints) {
@@ -226,6 +287,12 @@ function normalizeZoomNumber(value, fallback) {
 function clampZoomValue(value, min, max) {
   const number = normalizeZoomNumber(value, min);
   return Math.min(max, Math.max(min, number));
+}
+
+function clampUnitInterval(value, fallback) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(1, Math.max(0, number));
 }
 
 

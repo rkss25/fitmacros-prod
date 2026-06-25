@@ -22,6 +22,7 @@ export default function InAppCameraPanel({
   focusGuideVariant = 'medium',
   showStatus = true,
   className = '',
+  frame = 'card',
 }) {
   const shouldShowFallback = Boolean(unavailable && !frozenFrame);
 
@@ -31,6 +32,7 @@ export default function InAppCameraPanel({
         styles.panel,
         styles[`panel${capitalize(size)}`],
         className,
+        frame === 'composerMedia' ? styles.panelComposerMedia : '',
         shouldShowFallback ? styles.panelUnavailable : '',
       )}
     >

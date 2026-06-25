@@ -5,6 +5,7 @@ import { blobToObjectUrl, optimizeFoodImage } from '../../lib/images/imageUtilit
 import SearchField from '../../components/ui/SearchField';
 import { lookupBarcodeValue, normalizeScannerBarcode } from './scannerCaptureProcessors';
 import {
+  applyScannerCameraFocusPoint,
   getScannerCameraErrorMessage,
   startScannerCameraDecode,
 } from './scannerCameraAccess';
@@ -30,6 +31,7 @@ export default function BarcodeScannerComposer({
   const videoRef = useRef(null);
   const readerRef = useRef(null);
   const controlsRef = useRef(null);
+  const cameraStreamRef = useRef(null);
   const detectedBarcodeRef = useRef('');
   const scannerRunIdRef = useRef(0);
   const openRef = useRef(false);
@@ -74,6 +76,7 @@ export default function BarcodeScannerComposer({
   const stopScanner = useCallback(function stopScanner() {
     controlsRef.current?.stop?.();
     controlsRef.current = null;
+    cameraStreamRef.current = null;
     readerRef.current?.reset?.();
     readerRef.current = null;
   }, []);
@@ -169,6 +172,7 @@ export default function BarcodeScannerComposer({
       }
 
       controlsRef.current = controls;
+      cameraStreamRef.current = cameraSession?.stream || null;
       setScannerBusy(false);
       setStatusText(STATUS.ready);
     } catch (cameraError) {
@@ -253,6 +257,16 @@ export default function BarcodeScannerComposer({
       stopScanner();
     };
   }, [open, startScanner, stopScanner]);
+
+
+  async function handleCameraFocusPoint(point) {
+    const stream = cameraStreamRef.current;
+    if (!stream || frozenFrameRef.current || scannerBusyRef.current || confirmStateRef.current === 'loading') {
+      return false;
+    }
+
+    return applyScannerCameraFocusPoint(stream, point);
+  }
 
   function handleManualBarcodeChange(value) {
     const barcode = normalizeScannerBarcode(value);
@@ -363,6 +377,7 @@ export default function BarcodeScannerComposer({
       busy={scannerBusy || confirmState === 'loading'}
       unavailable={statusText === STATUS.unavailable}
       showFocusGuide={!hasReadyResult}
+      onFocusPoint={handleCameraFocusPoint}
       overlay={(
           <div className={styles.barcodeFieldOverlay}>
             <SearchField

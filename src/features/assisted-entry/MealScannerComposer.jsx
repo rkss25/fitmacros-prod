@@ -9,6 +9,7 @@ import CameraComposerView from '../../components/ui/CameraComposerView';
 import ConfirmActionSheet from '../../components/ui/ConfirmActionSheet';
 import ScannerResultSummary from './ScannerResultSummary';
 import {
+  applyScannerCameraFocusPoint,
   applyScannerCameraZoom,
   getScannerCameraZoomCapabilities,
   startScannerCameraStream,
@@ -322,6 +323,16 @@ export default function MealScannerComposer({
     onClose?.();
   }
 
+
+  async function handleCameraFocusPoint(point) {
+    const stream = cameraSessionRef.current?.stream || null;
+    if (!stream || hasCapturedPhotoRef.current || busyRef.current) {
+      return false;
+    }
+
+    return applyScannerCameraFocusPoint(stream, point);
+  }
+
   function handleClose() {
     if (confirmState === 'loading') {
       setCloseConfirmOpen(true);
@@ -449,6 +460,7 @@ export default function MealScannerComposer({
       unavailable={showCameraRecovery}
       previewStyle={previewStyle}
       showFocusGuide={!hasReadyResult}
+      onFocusPoint={handleCameraFocusPoint}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}

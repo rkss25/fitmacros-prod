@@ -6205,3 +6205,16 @@ Scope: frontend/shared UI and image utility only. No Firebase Functions, Firesto
 ### Scope
 - Frontend shared UI/image utility and Firebase Functions meal image upload/delete only.
 - No Firestore rules, Storage rules, Firestore indexes, auth, billing, barcode lookup, Meal Scan provider prompt, or profile-photo storage behavior changed.
+
+## 2026-06-25 — Camera composer media and tap focus polish
+
+- Updated the shared `CameraComposerView` so camera previews use the composer body as the media section instead of being wrapped in an additional rounded card.
+- Added tap-to-focus feedback to the shared camera surface. Supported browsers/devices attempt a focus/exposure point through camera track constraints; unsupported devices still show a safe focus reticle without breaking capture.
+- Relaxed the Meal Scanner guide from a tight box into a wider 4:3 framing hint so landscape/large plates fit more naturally.
+- Meal image and Meal Scan camera captures now auto-rotate landscape video frames into portrait output before optimization, keeping food-photo handoff aligned with the portrait composer flow.
+- Kept the approved thumbnail derivative and food-details image backend path unchanged.
+
+### Scope
+
+- Frontend shared camera UI and image capture utility only.
+- No Firebase Functions, Firestore rules, Storage rules, indexes, auth, billing, barcode lookup provider, Meal Scan provider prompt, or profile-photo storage behavior changed.

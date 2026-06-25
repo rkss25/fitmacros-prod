@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { calculateCenteredAspectCrop, calculateCenteredSourceCrop, getFoodImageDisplayFrame } from './imageUtility';
+import { calculateCenteredAspectCrop, calculateCenteredSourceCrop, getAutoPortraitCanvasDimensions, getFoodImageDisplayFrame } from './imageUtility';
 
 describe('calculateCenteredSourceCrop', () => {
   it('keeps the full source frame for camera captures', () => {
@@ -33,6 +33,43 @@ describe('calculateCenteredSourceCrop', () => {
       sourceHeight: 1,
       outputWidth: 1,
       outputHeight: 1,
+    });
+  });
+});
+
+
+describe('getAutoPortraitCanvasDimensions', () => {
+  it('rotates landscape food camera captures into portrait output when requested', () => {
+    expect(getAutoPortraitCanvasDimensions({
+      sourceWidth: 1280,
+      sourceHeight: 720,
+      autoRotateLandscapeToPortrait: true,
+    })).toEqual({
+      width: 720,
+      height: 1280,
+      rotateClockwise: true,
+    });
+  });
+
+  it('keeps portrait and opt-out captures in their original orientation', () => {
+    expect(getAutoPortraitCanvasDimensions({
+      sourceWidth: 720,
+      sourceHeight: 1280,
+      autoRotateLandscapeToPortrait: true,
+    })).toEqual({
+      width: 720,
+      height: 1280,
+      rotateClockwise: false,
+    });
+
+    expect(getAutoPortraitCanvasDimensions({
+      sourceWidth: 1280,
+      sourceHeight: 720,
+      autoRotateLandscapeToPortrait: false,
+    })).toEqual({
+      width: 1280,
+      height: 720,
+      rotateClockwise: false,
     });
   });
 });
