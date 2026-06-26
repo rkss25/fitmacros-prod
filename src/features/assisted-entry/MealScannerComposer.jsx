@@ -83,7 +83,7 @@ export default function MealScannerComposer({
   const [zoomCapabilities, setZoomCapabilities] = useState(FALLBACK_ZOOM_CAPABILITIES);
   const [zoomValue, setZoomValue] = useState(1);
   const [visualZoom, setVisualZoom] = useState(1);
-  const [zoomControlsActive, setZoomControlsActive] = useState(true);
+  const [zoomControlsActive, setZoomControlsActive] = useState(false);
   const [cameraFacingMode, setCameraFacingMode] = useState(CAMERA_FACING_MODES.environment);
   const [cameraSwitchSupported, setCameraSwitchSupported] = useState(false);
   const [cameraFlashSupported, setCameraFlashSupported] = useState(false);
@@ -125,7 +125,7 @@ export default function MealScannerComposer({
     setCameraFlashSupported(false);
     setCameraFlashEnabled(false);
     window.clearTimeout(zoomFadeTimerRef.current);
-    setZoomControlsActive(true);
+    setZoomControlsActive(false);
   }, []);
 
   const clearCapturedPreview = useCallback(function clearCapturedPreview() {

@@ -159,7 +159,19 @@ The shared camera transparent surface remains centralized, but active opacity mu
 - Flash uses the same shared transparent surface style, but its active opacity is independent from zoom and switch.
 - Camera switch uses the same shared transparent surface style, but its active opacity is independent from zoom and flash.
 - A touch/pointer activation on one camera control must not make the other controls appear brighter.
+- Flash and switch use the same delayed transparent-surface fade baseline as zoom, but each control owns its own active timer so the pause does not leak across controls.
 - Capture/retake remains centered, zoom remains directly above capture, flash remains lower-left, and switch remains lower-right.
+
+Deployment impact remains frontend redeploy only. Firebase Functions, Firestore rules, Storage rules, and Firestore indexes are not affected.
+
+## 2026-06-26 — Camera zoom default transparency correction
+
+The shared camera control opacity contract now requires zoom to start faded by default:
+
+- Zoom uses the same shared transparent surface class as flash and switch, but it must not start bright when the camera opens.
+- Camera open, camera switch, camera restart, retake reset, and capture preview transitions must not call the zoom activation path.
+- Zoom may become bright only through an explicit zoom interaction, then it should hold briefly and fade back using the shared delayed fade timing.
+- Flash and switch continue to use the same shared transparent surface and delayed fade behavior, with their own independent active state.
 
 Deployment impact remains frontend redeploy only. Firebase Functions, Firestore rules, Storage rules, and Firestore indexes are not affected.
 

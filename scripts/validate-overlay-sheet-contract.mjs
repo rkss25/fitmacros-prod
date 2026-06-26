@@ -21,6 +21,10 @@ function notIncludes(file, fragment, message = `${file} does not contain ${fragm
   assert(!read(file).includes(fragment), message);
 }
 
+function countMatches(file, pattern) {
+  return Array.from(read(file).matchAll(pattern)).length;
+}
+
 assert(existsSync(resolve(root, 'src/components/ui/overlays/DialogOverlay.jsx')), 'DialogOverlay shared primitive exists');
 assert(existsSync(resolve(root, 'src/components/ui/overlays/SheetOverlay.jsx')), 'SheetOverlay shared primitive exists');
 assert(existsSync(resolve(root, 'src/lib/hooks/useOverlayScrollLock.js')), 'shared overlay scroll lock hook exists');
@@ -56,8 +60,18 @@ includes('src/components/ui/CameraComposerView.module.css', '.cameraControlSurfa
 includes('src/components/ui/CameraComposerView.jsx', 'className={joinClassNames(zoomSurfaceClassName, styles.zoomControls)}', 'CameraComposerView applies shared transparent surface styling to zoom controls');
 includes('src/components/ui/CameraComposerView.jsx', 'className={joinClassNames(flashSurfaceClassName, styles.utilityButton)}', 'CameraComposerView applies shared transparent surface styling to flash control');
 includes('src/components/ui/CameraComposerView.jsx', 'className={joinClassNames(switchSurfaceClassName, styles.utilityButton)}', 'CameraComposerView applies shared transparent surface styling to switch control');
-includes('src/components/ui/CameraComposerView.jsx', "activeUtilitySurface === 'flash'", 'CameraComposerView keeps flash transparency activation independent from zoom and switch');
-includes('src/components/ui/CameraComposerView.jsx', "activeUtilitySurface === 'switch'", 'CameraComposerView keeps switch transparency activation independent from zoom and flash');
+includes('src/components/ui/CameraComposerView.jsx', 'CONTROL_SURFACE_VISIBLE_MS = 1000', 'CameraComposerView keeps shared delayed fade timing aligned with zoom controls');
+includes('src/components/ui/CameraComposerView.jsx', 'zoomControlsActive = false', 'CameraComposerView keeps zoom surface faded by default');
+includes('src/features/assisted-entry/MealScannerComposer.jsx', 'const [zoomControlsActive, setZoomControlsActive] = useState(false)', 'Meal Scanner keeps zoom surface faded by default');
+includes('src/components/ui/FoodIconPickerField.jsx', 'const [cameraZoomControlsActive, setCameraZoomControlsActive] = useState(false)', 'Set Meal Image keeps zoom surface faded by default');
+includes('src/components/ui/EditableAvatar.jsx', 'const [cameraZoomControlsActive, setCameraZoomControlsActive] = useState(false)', 'Set Profile Image keeps zoom surface faded by default');
+assert(countMatches('src/features/assisted-entry/MealScannerComposer.jsx', /setZoomControlsActive\(true\);/g) === 1, 'Meal Scanner only brightens zoom from the explicit zoom activation path');
+assert(countMatches('src/components/ui/FoodIconPickerField.jsx', /setCameraZoomControlsActive\(true\);/g) === 1, 'Set Meal Image only brightens zoom from the explicit zoom activation path');
+assert(countMatches('src/components/ui/EditableAvatar.jsx', /setCameraZoomControlsActive\(true\);/g) === 1, 'Set Profile Image only brightens zoom from the explicit zoom activation path');
+includes('src/components/ui/CameraComposerView.jsx', 'activeUtilitySurfaces', 'CameraComposerView keeps independent active state per utility surface');
+includes('src/components/ui/CameraComposerView.jsx', 'handleScheduleUtilitySurfaceFade', 'CameraComposerView keeps delayed fade behavior shared by flash and switch surfaces');
+includes('src/components/ui/CameraComposerView.jsx', 'Boolean(activeUtilitySurfaces?.flash)', 'CameraComposerView keeps flash transparency activation independent from zoom and switch');
+includes('src/components/ui/CameraComposerView.jsx', 'Boolean(activeUtilitySurfaces?.switch)', 'CameraComposerView keeps switch transparency activation independent from zoom and flash');
 notIncludes('src/components/ui/CameraComposerView.jsx', 'joinClassNames(surfaceClassName, styles.utilityButton)', 'CameraComposerView does not reuse one active surface state across flash and switch');
 includes('src/components/ui/CameraComposerView.module.css', '.sideControlsStart', 'CameraComposerView keeps flash in the left side slot');
 includes('src/components/ui/CameraComposerView.module.css', '.sideControlsEnd', 'CameraComposerView keeps switch camera in the right side slot');

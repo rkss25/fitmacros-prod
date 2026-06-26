@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 const bottomComposerProps = [];
 
@@ -27,6 +27,7 @@ describe('CameraComposerView', () => {
   afterEach(() => {
     cleanup();
     bottomComposerProps.length = 0;
+    vi.useRealTimers();
   });
 
   it('centers the refresh fallback inside the camera surface and hides unusable capture controls', () => {
@@ -83,8 +84,11 @@ describe('CameraComposerView', () => {
     fireEvent.click(switchButton);
     fireEvent.click(captureButton);
 
+    const zoomSurface = screen.getByLabelText('Camera zoom controls');
+
     expect(flashButton.closest('[class*="sideControlsStart"]')).toBeTruthy();
     expect(screen.getByRole('button', { name: '1x' }).closest('[class*="centerControls"]')).toBeTruthy();
+    expect(zoomSurface.className).toContain('cameraControlSurfaceFaded');
     expect(captureButton.closest('[class*="captureControlCenter"]')).toBeTruthy();
     expect(captureButton.closest('[class*="centerControls"]')).toBeTruthy();
     expect(switchButton.closest('[class*="sideControlsEnd"]')).toBeTruthy();
@@ -96,7 +100,9 @@ describe('CameraComposerView', () => {
   });
 
 
-  it('keeps transparent surface activation isolated per camera control', async () => {
+  it('keeps transparent surface activation isolated per camera control with the shared delayed fade', () => {
+    vi.useFakeTimers();
+
     render(
       <CameraComposerView
         open
@@ -123,19 +129,41 @@ describe('CameraComposerView', () => {
 
     fireEvent.pointerDown(flashButton);
 
-    await waitFor(() => {
-      expect(flashButton.className).not.toContain('cameraControlSurfaceFaded');
+    expect(flashButton.className).not.toContain('cameraControlSurfaceFaded');
+    expect(zoomSurface.className).toContain('cameraControlSurfaceFaded');
+    expect(switchButton.className).toContain('cameraControlSurfaceFaded');
+
+    fireEvent.pointerUp(flashButton);
+
+    act(() => {
+      vi.advanceTimersByTime(999);
     });
+
+    expect(flashButton.className).not.toContain('cameraControlSurfaceFaded');
+    expect(zoomSurface.className).toContain('cameraControlSurfaceFaded');
+    expect(switchButton.className).toContain('cameraControlSurfaceFaded');
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+
+    expect(flashButton.className).toContain('cameraControlSurfaceFaded');
     expect(zoomSurface.className).toContain('cameraControlSurfaceFaded');
     expect(switchButton.className).toContain('cameraControlSurfaceFaded');
 
     fireEvent.pointerDown(switchButton);
 
-    await waitFor(() => {
-      expect(switchButton.className).not.toContain('cameraControlSurfaceFaded');
-    });
+    expect(switchButton.className).not.toContain('cameraControlSurfaceFaded');
     expect(zoomSurface.className).toContain('cameraControlSurfaceFaded');
     expect(flashButton.className).toContain('cameraControlSurfaceFaded');
+
+    fireEvent.pointerUp(switchButton);
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(switchButton.className).toContain('cameraControlSurfaceFaded');
   });
 
   it('reports normalized tap focus coordinates from the shared camera surface', () => {

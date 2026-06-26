@@ -1,5 +1,20 @@
 # Changelog
 
+## CAMERA-CONTROL-TRANSPARENCY-05 — Zoom faded by default
+
+- Corrected the shared camera zoom surface so it starts transparent/faded by default instead of appearing bright whenever the camera opens or restarts.
+- Kept zoom brightness limited to explicit zoom interaction only, then returned it to the same delayed fade baseline used by the shared camera controls.
+- Prevented camera switching, camera restart, retake reset, and capture preview transitions from briefly brightening the zoom pill and causing visual fluctuation.
+- Preserved the existing layout: zoom above centered capture, flash lower-left, switch lower-right, shared transparent surface styling, independent per-control active state, capture-flash semantics, and tap-focus behavior.
+- No Firebase, scanner provider, auth, billing, ads, analytics, Firestore rules, Storage rules, Functions, or indexes changed.
+
+## CAMERA-CONTROL-TRANSPARENCY-04 — Shared delayed fade per control
+
+- Corrected the shared camera control transparency behavior so flash and camera switch use the same one-second delayed fade baseline as zoom instead of snapping back to transparent immediately.
+- Kept active opacity independent per control: touching flash only brightens flash, touching switch only brightens switch, and zoom remains controlled only by its zoom active state.
+- Preserved zoom above capture, centered capture/retake, lower-left flash, lower-right switch, capture-flash semantics, and tap-focus behavior.
+- No Firebase, scanner provider, auth, billing, ads, analytics, Firestore rules, Storage rules, Functions, or indexes changed.
+
 ## CAMERA-CONTROL-TRANSPARENCY-03 — Per-control opacity activation
 
 - Corrected the shared transparent camera-control logic so zoom, flash, and camera switch still share one surface style but no longer share one active opacity state.

@@ -7,6 +7,7 @@ import InAppCameraPanel from './InAppCameraPanel';
 import styles from './CameraComposerView.module.css';
 
 const TAP_FOCUS_VISIBLE_MS = 620;
+const CONTROL_SURFACE_VISIBLE_MS = 1000;
 
 const FOCUS_GUIDE_BY_VARIANT = Object.freeze({
   mealScan: 'meal',
@@ -68,7 +69,7 @@ export default function CameraComposerView({
   onFallbackAction,
   showZoomControls = false,
   zoomPresets = [],
-  zoomControlsActive = true,
+  zoomControlsActive = false,
   zoomDisabled = false,
   onZoomPreset,
   showCaptureButton = false,
@@ -115,7 +116,12 @@ export default function CameraComposerView({
   const resolvedVideoLabel = videoLabel || VIDEO_LABEL_BY_VARIANT[normalizedVariant] || 'Camera preview';
   const tapFocusTimerRef = useRef(null);
   const [tapFocusPoint, setTapFocusPoint] = useState(null);
-  const [activeUtilitySurface, setActiveUtilitySurface] = useState('');
+  const [activeUtilitySurfaces, setActiveUtilitySurfaces] = useState(() => ({
+    flash: false,
+    switch: false,
+    flashFadeToken: '',
+    switchFadeToken: '',
+  }));
   const [captureFlashKey, setCaptureFlashKey] = useState(0);
   const shouldShowStatus = typeof showStatus === 'boolean'
     ? showStatus
@@ -128,11 +134,43 @@ export default function CameraComposerView({
     && !frozenFrame;
 
   const handleActivateUtilitySurface = useCallback((surfaceName) => {
-    setActiveUtilitySurface(surfaceName || '');
+    if (!isUtilitySurfaceName(surfaceName)) {
+      return;
+    }
+
+    setActiveUtilitySurfaces((current) => ({
+      ...current,
+      [surfaceName]: true,
+      [`${surfaceName}FadeToken`]: '',
+    }));
   }, []);
 
-  const handleDeactivateUtilitySurface = useCallback(() => {
-    setActiveUtilitySurface('');
+  const handleScheduleUtilitySurfaceFade = useCallback((surfaceName) => {
+    if (!isUtilitySurfaceName(surfaceName)) {
+      return;
+    }
+
+    const fadeTokenKey = `${surfaceName}FadeToken`;
+    const fadeToken = `${surfaceName}-${Date.now()}-${Math.random()}`;
+
+    setActiveUtilitySurfaces((current) => ({
+      ...current,
+      [fadeTokenKey]: fadeToken,
+    }));
+
+    window.setTimeout(() => {
+      setActiveUtilitySurfaces((current) => {
+        if (current[fadeTokenKey] !== fadeToken) {
+          return current;
+        }
+
+        return {
+          ...current,
+          [surfaceName]: false,
+          [fadeTokenKey]: '',
+        };
+      });
+    }, CONTROL_SURFACE_VISIBLE_MS);
   }, []);
 
   const handleCapture = useCallback((event) => {
@@ -170,9 +208,9 @@ export default function CameraComposerView({
     cameraSwitchDisabled,
     onSwitchCamera,
     switchCameraTitle,
-    activeUtilitySurface,
+    activeUtilitySurfaces,
     onActivateUtilitySurface: handleActivateUtilitySurface,
-    onDeactivateUtilitySurface: handleDeactivateUtilitySurface,
+    onScheduleUtilitySurfaceFade: handleScheduleUtilitySurfaceFade,
     controlsAriaLabel,
   });
   const visibleCameraControls = unavailable ? null : cameraControls;
@@ -191,7 +229,12 @@ export default function CameraComposerView({
     }
 
     if (!open) {
-      setActiveUtilitySurface('');
+      setActiveUtilitySurfaces({
+        flash: false,
+        switch: false,
+        flashFadeToken: '',
+        switchFadeToken: '',
+      });
     }
   }, [open, shouldEnableTapFocus]);
 
@@ -326,9 +369,9 @@ function buildCameraControls({
   cameraSwitchDisabled,
   onSwitchCamera,
   switchCameraTitle,
-  activeUtilitySurface,
+  activeUtilitySurfaces,
   onActivateUtilitySurface,
-  onDeactivateUtilitySurface,
+  onScheduleUtilitySurfaceFade,
   controlsAriaLabel,
 }) {
   const visibleZoomPresets = Array.isArray(zoomPresets) ? zoomPresets : [];
@@ -348,8 +391,8 @@ function buildCameraControls({
   const flashTitle = flashEnabled ? flashOnTitle : flashOffTitle;
 
   const zoomSurfaceClassName = buildSurfaceClassName(zoomControlsActive);
-  const flashSurfaceClassName = buildSurfaceClassName(activeUtilitySurface === 'flash');
-  const switchSurfaceClassName = buildSurfaceClassName(activeUtilitySurface === 'switch');
+  const flashSurfaceClassName = buildSurfaceClassName(Boolean(activeUtilitySurfaces?.flash));
+  const switchSurfaceClassName = buildSurfaceClassName(Boolean(activeUtilitySurfaces?.switch));
 
   return (
     <div className={styles.cameraControls} role="group" aria-label={controlsAriaLabel} data-camera-control="true">
@@ -359,11 +402,11 @@ function buildCameraControls({
             type="button"
             className={joinClassNames(flashSurfaceClassName, styles.utilityButton)}
             onPointerDown={() => onActivateUtilitySurface?.('flash')}
-            onPointerUp={onDeactivateUtilitySurface}
-            onPointerCancel={onDeactivateUtilitySurface}
-            onPointerLeave={onDeactivateUtilitySurface}
+            onPointerUp={() => onScheduleUtilitySurfaceFade?.('flash')}
+            onPointerCancel={() => onScheduleUtilitySurfaceFade?.('flash')}
+            onPointerLeave={() => onScheduleUtilitySurfaceFade?.('flash')}
             onFocus={() => onActivateUtilitySurface?.('flash')}
-            onBlur={onDeactivateUtilitySurface}
+            onBlur={() => onScheduleUtilitySurfaceFade?.('flash')}
             onClick={onToggleFlash}
             aria-label={flashTitle}
             title={flashTitle}
@@ -434,11 +477,11 @@ function buildCameraControls({
             type="button"
             className={joinClassNames(switchSurfaceClassName, styles.utilityButton)}
             onPointerDown={() => onActivateUtilitySurface?.('switch')}
-            onPointerUp={onDeactivateUtilitySurface}
-            onPointerCancel={onDeactivateUtilitySurface}
-            onPointerLeave={onDeactivateUtilitySurface}
+            onPointerUp={() => onScheduleUtilitySurfaceFade?.('switch')}
+            onPointerCancel={() => onScheduleUtilitySurfaceFade?.('switch')}
+            onPointerLeave={() => onScheduleUtilitySurfaceFade?.('switch')}
             onFocus={() => onActivateUtilitySurface?.('switch')}
-            onBlur={onDeactivateUtilitySurface}
+            onBlur={() => onScheduleUtilitySurfaceFade?.('switch')}
             onClick={onSwitchCamera}
             aria-label={switchCameraTitle}
             title={switchCameraTitle}
@@ -474,6 +517,10 @@ function buildFallbackAction({ fallbackActionLabel, onFallbackAction }) {
       <span>{fallbackActionLabel}</span>
     </button>
   );
+}
+
+function isUtilitySurfaceName(value) {
+  return value === 'flash' || value === 'switch';
 }
 
 function normalizeVariant(value) {

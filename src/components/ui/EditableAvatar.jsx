@@ -45,7 +45,7 @@ export default function EditableAvatar({
   const [cameraPreviewFile, setCameraPreviewFile] = useState(null);
   const [cameraPreviewUrl, setCameraPreviewUrl] = useState('');
   const [cameraZoomValue, setCameraZoomValue] = useState(1);
-  const [cameraZoomControlsActive, setCameraZoomControlsActive] = useState(true);
+  const [cameraZoomControlsActive, setCameraZoomControlsActive] = useState(false);
   const [cameraFacingMode, setCameraFacingMode] = useState(CAMERA_FACING_MODES.user);
   const [cameraSwitchSupported, setCameraSwitchSupported] = useState(false);
   const [cameraFlashSupported, setCameraFlashSupported] = useState(false);
@@ -119,7 +119,7 @@ export default function EditableAvatar({
     setCameraFlashSupported(false);
     setCameraFlashEnabled(false);
     window.clearTimeout(cameraZoomFadeTimerRef.current);
-    setCameraZoomControlsActive(true);
+    setCameraZoomControlsActive(false);
     setRemoveConfirmOpen(false);
   }, [clearCameraNotice, clearCameraPreview]);
 
@@ -145,7 +145,7 @@ export default function EditableAvatar({
         clearCameraPreview();
         setCameraZoomValue(1);
         window.clearTimeout(cameraZoomFadeTimerRef.current);
-        setCameraZoomControlsActive(true);
+        setCameraZoomControlsActive(false);
       }
       return undefined;
     }
@@ -223,7 +223,7 @@ export default function EditableAvatar({
     setCameraFlashSupported(false);
     setCameraFlashEnabled(false);
     window.clearTimeout(cameraZoomFadeTimerRef.current);
-    setCameraZoomControlsActive(true);
+    setCameraZoomControlsActive(false);
     setRemoveConfirmOpen(false);
   }
 
@@ -239,7 +239,7 @@ export default function EditableAvatar({
     setCameraSwitchSupported(false);
     setCameraFlashSupported(false);
     setCameraFlashEnabled(false);
-    setCameraZoomControlsActive(true);
+    setCameraZoomControlsActive(false);
     setMode('camera');
   }
 
@@ -272,7 +272,7 @@ export default function EditableAvatar({
       setCameraReady(false);
       setCameraError('');
       window.clearTimeout(cameraZoomFadeTimerRef.current);
-      setCameraZoomControlsActive(true);
+      setCameraZoomControlsActive(false);
     } catch (error) {
       setCameraError(error?.message || 'Unable to capture this photo.');
     }
@@ -294,7 +294,7 @@ export default function EditableAvatar({
     setCameraReady(false);
     setCameraError('');
     setCameraZoomValue(1);
-    setCameraZoomControlsActive(true);
+    setCameraZoomControlsActive(false);
   }
 
   function handleAvatarSelect(option) {

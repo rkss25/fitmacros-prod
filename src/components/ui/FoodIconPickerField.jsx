@@ -90,7 +90,7 @@ export default function FoodIconPickerField({
   const [cameraPreviewFile, setCameraPreviewFile] = useState(null);
   const [cameraPreviewUrl, setCameraPreviewUrl] = useState('');
   const [cameraZoomValue, setCameraZoomValue] = useState(1);
-  const [cameraZoomControlsActive, setCameraZoomControlsActive] = useState(true);
+  const [cameraZoomControlsActive, setCameraZoomControlsActive] = useState(false);
   const [cameraFacingMode, setCameraFacingMode] = useState(CAMERA_FACING_MODES.environment);
   const [cameraSwitchSupported, setCameraSwitchSupported] = useState(false);
   const [cameraFlashSupported, setCameraFlashSupported] = useState(false);
@@ -188,7 +188,7 @@ export default function FoodIconPickerField({
       setCameraFlashSupported(false);
       setCameraFlashEnabled(false);
       window.clearTimeout(cameraZoomFadeTimerRef.current);
-      setCameraZoomControlsActive(true);
+      setCameraZoomControlsActive(false);
       return undefined;
     }
 
@@ -301,7 +301,7 @@ export default function FoodIconPickerField({
     setCameraFlashEnabled(false);
     window.clearTimeout(cameraZoomFadeTimerRef.current);
     window.clearTimeout(cameraNoticeTimerRef.current);
-    setCameraZoomControlsActive(true);
+    setCameraZoomControlsActive(false);
     setCameraNotice('');
     setImageError('');
     setClearConfirmOpen(false);
@@ -367,7 +367,7 @@ export default function FoodIconPickerField({
     setCameraSwitchSupported(false);
     setCameraFlashSupported(false);
     setCameraFlashEnabled(false);
-    setCameraZoomControlsActive(true);
+    setCameraZoomControlsActive(false);
     setPickerMode('camera');
   }
 
@@ -455,7 +455,7 @@ export default function FoodIconPickerField({
       setCameraPreviewUrl(URL.createObjectURL(file));
       setCameraStatus('Photo captured.');
       window.clearTimeout(cameraZoomFadeTimerRef.current);
-      setCameraZoomControlsActive(true);
+      setCameraZoomControlsActive(false);
     } catch (error) {
       const message = error?.message || 'Unable to capture this photo.';
       setCameraError(message);
@@ -481,7 +481,7 @@ export default function FoodIconPickerField({
       setCameraStatus('Ready to capture.');
       setCameraError('');
       setCameraZoomValue(1);
-      setCameraZoomControlsActive(true);
+      setCameraZoomControlsActive(false);
       return;
     }
     setPickerMode('options');
