@@ -1,9 +1,17 @@
 # Changelog
 
+## CAMERA-CONTROL-STACK-CORRECTION-02 — Zoom above capture and shared transparent controls
+
+- Corrected the shared camera control layout so the zoom pill sits above the centered capture/retake button again instead of sharing the left utility lane.
+- Kept flash in the lower-left side slot and camera switch in the lower-right side slot without allowing either control to shift the centered capture button.
+- Added a shared transparent camera-control surface class used by zoom, flash, and switch so their background, blur, border, opacity, and fade behavior come from one CSS owner.
+- Preserved capture-flash semantics, shared camera variants, tap-focus behavior, and the stable composer footer contract.
+- No Firebase, scanner provider, auth, billing, ads, analytics, Firestore rules, Storage rules, Functions, or indexes changed.
+
 ## CAMERA-CONTROL-LAYOUT-CORRECTION-01 — Centered capture, capture-flash, and tap-focus repair
 
 - Restored the camera control geometry so the capture/retake button stays in the exact bottom-center slot and is no longer pushed by flash, zoom, or switch controls.
-- Kept zoom visible in the left-side control lane, with flash at the lower-left and camera switch at the lower-right.
+- Initially corrected the side utility layout; the follow-up stack correction now keeps zoom directly above the centered capture button while flash remains lower-left and camera switch remains lower-right.
 - Matched flash and switch backgrounds to the existing transparent zoom-pill treatment instead of giving them separate active rings or accent-filled containers.
 - Corrected flash semantics from continuous flashlight/torch toggle to capture-flash mode: enabling flash now prepares a brief visual flash on capture and only uses hardware torch momentarily during capture when supported.
 - Fixed tap-focus visibility by removing the full camera overlay from the camera-control exclusion target, switching focus activation to pointer-down, and using a short iPhone-sized L-corner focus guide at the tap point.

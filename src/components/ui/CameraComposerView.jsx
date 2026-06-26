@@ -326,13 +326,18 @@ function buildCameraControls({
   const SwitchCameraIcon = appIcons.camera.switchCamera;
   const flashTitle = flashEnabled ? flashOnTitle : flashOffTitle;
 
+  const surfaceClassName = joinClassNames(
+    styles.cameraControlSurface,
+    !zoomControlsActive && styles.cameraControlSurfaceFaded,
+  );
+
   return (
     <div className={styles.cameraControls} role="group" aria-label={controlsAriaLabel} data-camera-control="true">
       <div className={styles.sideControlsStart}>
         {shouldShowFlash ? (
           <button
             type="button"
-            className={styles.utilityButton}
+            className={joinClassNames(surfaceClassName, styles.utilityButton)}
             onClick={onToggleFlash}
             aria-label={flashTitle}
             title={flashTitle}
@@ -343,10 +348,12 @@ function buildCameraControls({
             <FlashIcon size={19} strokeWidth={2.2} aria-hidden="true" />
           </button>
         ) : null}
+      </div>
 
+      <div className={styles.centerControls}>
         {shouldShowZoom ? (
           <div
-            className={zoomControlsActive ? styles.zoomControls : styles.zoomControlsFaded}
+            className={joinClassNames(surfaceClassName, styles.zoomControls)}
             aria-label="Camera zoom controls"
             data-camera-control="true"
           >
@@ -365,41 +372,41 @@ function buildCameraControls({
             ))}
           </div>
         ) : null}
-      </div>
 
-      <div className={styles.captureControlCenter}>
-        {shouldShowRetake ? (
-          <button
-            type="button"
-            className={styles.retakeButton}
-            onClick={onRetake}
-            aria-label={retakeTitle}
-            title={retakeTitle}
-            disabled={disabled || retakeDisabled}
-            data-camera-control="true"
-          >
-            <RetakeIcon size={20} strokeWidth={2.2} aria-hidden="true" />
-          </button>
-        ) : null}
+        <div className={styles.captureControlCenter}>
+          {shouldShowRetake ? (
+            <button
+              type="button"
+              className={styles.retakeButton}
+              onClick={onRetake}
+              aria-label={retakeTitle}
+              title={retakeTitle}
+              disabled={disabled || retakeDisabled}
+              data-camera-control="true"
+            >
+              <RetakeIcon size={20} strokeWidth={2.2} aria-hidden="true" />
+            </button>
+          ) : null}
 
-        {shouldShowCapture ? (
-          <button
-            type="button"
-            className={styles.captureButton}
-            onClick={onCapture}
-            aria-label={captureTitle}
-            title={captureTitle}
-            disabled={disabled || captureDisabled}
-            data-camera-control="true"
-          />
-        ) : null}
+          {shouldShowCapture ? (
+            <button
+              type="button"
+              className={styles.captureButton}
+              onClick={onCapture}
+              aria-label={captureTitle}
+              title={captureTitle}
+              disabled={disabled || captureDisabled}
+              data-camera-control="true"
+            />
+          ) : null}
+        </div>
       </div>
 
       <div className={styles.sideControlsEnd}>
         {shouldShowSwitch ? (
           <button
             type="button"
-            className={styles.utilityButton}
+            className={joinClassNames(surfaceClassName, styles.utilityButton)}
             onClick={onSwitchCamera}
             aria-label={switchCameraTitle}
             title={switchCameraTitle}

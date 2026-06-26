@@ -84,9 +84,12 @@ describe('CameraComposerView', () => {
     fireEvent.click(captureButton);
 
     expect(flashButton.closest('[class*="sideControlsStart"]')).toBeTruthy();
-    expect(screen.getByRole('button', { name: '1x' }).closest('[class*="sideControlsStart"]')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '1x' }).closest('[class*="centerControls"]')).toBeTruthy();
     expect(captureButton.closest('[class*="captureControlCenter"]')).toBeTruthy();
+    expect(captureButton.closest('[class*="centerControls"]')).toBeTruthy();
     expect(switchButton.closest('[class*="sideControlsEnd"]')).toBeTruthy();
+    expect(flashButton.className).toContain('cameraControlSurface');
+    expect(switchButton.className).toContain('cameraControlSurface');
     expect(onToggleFlash).toHaveBeenCalledTimes(1);
     expect(onSwitchCamera).toHaveBeenCalledTimes(1);
     expect(onCapture).toHaveBeenCalledTimes(1);

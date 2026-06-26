@@ -51,7 +51,11 @@ includes('src/components/ui/CameraComposerView.jsx', 'showFlashToggle', 'CameraC
 includes('src/components/ui/CameraComposerView.jsx', 'captureFlashKey', 'CameraComposerView keeps visual capture-flash feedback API');
 includes('src/components/ui/CameraComposerView.jsx', 'onCameraPointerDown', 'CameraComposerView uses immediate pointer-down tap focus');
 includes('src/components/ui/CameraComposerView.module.css', '.captureControlCenter', 'CameraComposerView keeps capture button in the centered control slot');
-includes('src/components/ui/CameraComposerView.module.css', '.sideControlsStart', 'CameraComposerView keeps flash and zoom in the left side slot');
+includes('src/components/ui/CameraComposerView.module.css', '.centerControls', 'CameraComposerView keeps zoom stacked above the centered capture button');
+includes('src/components/ui/CameraComposerView.module.css', '.cameraControlSurface', 'CameraComposerView shares the transparent surface styling between zoom, flash, and switch controls');
+includes('src/components/ui/CameraComposerView.jsx', 'className={joinClassNames(surfaceClassName, styles.zoomControls)}', 'CameraComposerView applies shared transparent surface styling to zoom controls');
+includes('src/components/ui/CameraComposerView.jsx', 'className={joinClassNames(surfaceClassName, styles.utilityButton)}', 'CameraComposerView applies shared transparent surface styling to utility controls');
+includes('src/components/ui/CameraComposerView.module.css', '.sideControlsStart', 'CameraComposerView keeps flash in the left side slot');
 includes('src/components/ui/CameraComposerView.module.css', '.sideControlsEnd', 'CameraComposerView keeps switch camera in the right side slot');
 includes('src/components/ui/CameraComposerView.module.css', 'grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);', 'CameraComposerView keeps capture control geometrically centered');
 includes('src/components/ui/cameraHardwareControls.js', 'runCameraCaptureFlash', 'shared camera helper keeps flash as capture-time behavior');

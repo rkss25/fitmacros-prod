@@ -35,29 +35,39 @@
 
 .sideControlsStart,
 .sideControlsEnd,
+.centerControls,
 .captureControlCenter {
   min-width: 0;
   display: flex;
-  align-items: center;
   pointer-events: none;
 }
 
+.sideControlsStart,
+.sideControlsEnd {
+  align-items: flex-end;
+}
+
 .sideControlsStart {
-  justify-content: space-between;
-  gap: clamp(8px, 2.4cqw, 12px);
+  justify-content: flex-start;
 }
 
 .sideControlsEnd {
   justify-content: flex-end;
 }
 
+.centerControls {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(8px, 2.4cqh, 12px);
+}
+
 .captureControlCenter {
+  align-items: center;
   justify-content: center;
 }
 
-.zoomControls,
-.zoomControlsFaded,
-.utilityButton {
+.cameraControlSurface {
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 999px;
@@ -69,17 +79,16 @@
   pointer-events: auto;
 }
 
-.zoomControls,
-.zoomControlsFaded {
+.cameraControlSurfaceFaded {
+  opacity: 0.38;
+}
+
+.zoomControls {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   padding: 4px;
-}
-
-.zoomControlsFaded {
-  opacity: 0.38;
 }
 
 .zoomPreset,

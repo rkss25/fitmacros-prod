@@ -131,9 +131,23 @@ Deployment impact: frontend redeploy only. Firebase Functions, Firestore rules, 
 After visual review on iPhone-sized camera viewport, the shared camera control layer was corrected without creating a second camera component:
 
 - Capture/retake remains geometrically centered at the bottom of the camera view.
-- Zoom remains visible in the left-side control lane instead of pushing the capture button.
+- Zoom is corrected in the follow-up contract to sit directly above the centered capture button instead of sharing a side utility lane.
 - Flash and switch camera buttons reuse the same translucent rounded treatment as the zoom pill and do not use special active rings.
 - Flash is treated as capture-flash mode, not a continuous preview flashlight.
 - Tap-focus now triggers from pointer-down on the camera surface and shows an iPhone-sized L-corner focus guide even when hardware focus APIs are unavailable.
 
 Deployment impact remains frontend redeploy only. Firebase Functions, Firestore rules, Storage rules, and Firestore indexes are not affected.
+
+## 2026-06-26 — Camera zoom stack and shared transparent surface correction
+
+The shared camera control contract was tightened after visual review:
+
+- Zoom belongs in the center control stack directly above the capture/retake button. It must not share the lower-left utility lane.
+- Capture/retake remains geometrically centered at the bottom of the camera view.
+- Flash remains in the lower-left side slot and camera switch remains in the lower-right side slot.
+- Zoom, flash, and switch must all use the same shared transparent camera-control surface class so background opacity, blur, border, shadow, and fade behavior stay consistent.
+- Flash remains capture-flash mode, not a continuous flashlight mode.
+- Tap-focus remains pointer-down based and keeps the iPhone-sized temporary L-corner guide at the tap point.
+
+Deployment impact remains frontend redeploy only. Firebase Functions, Firestore rules, Storage rules, and Firestore indexes are not affected.
+
