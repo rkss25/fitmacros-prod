@@ -22,12 +22,38 @@
 
 .cameraControls {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
+  left: clamp(10px, 3.2cqw, 16px);
+  right: clamp(10px, 3.2cqw, 16px);
+  bottom: clamp(10px, 3.4cqh, 18px);
+  z-index: 5;
   display: grid;
-  justify-items: center;
+  grid-template-columns: minmax(42px, 1fr) auto minmax(42px, 1fr);
+  align-items: end;
+  gap: clamp(8px, 2.5cqw, 14px);
+  pointer-events: none;
+}
+
+.utilityControlStart,
+.utilityControlEnd,
+.centerControls {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.utilityControlStart {
+  justify-content: flex-start;
+}
+
+.utilityControlEnd {
+  justify-content: flex-end;
+}
+
+.centerControls {
+  justify-content: center;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .zoomControls,
@@ -44,6 +70,7 @@
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   transition: opacity 180ms ease, background-color 180ms ease;
+  pointer-events: auto;
 }
 
 .zoomControlsFaded {
@@ -66,16 +93,15 @@
 }
 
 .zoomPresetActive {
-  color: #06130d;
-  background: #34d399;
+  color: var(--text-on-accent);
+  background: var(--camera-accent, var(--accent));
 }
 
 .captureButton,
-.retakeButton {
-  width: 58px;
-  height: 58px;
+.retakeButton,
+.utilityButton,
+.utilityButtonActive {
   border-radius: 999px;
-  border: 1px solid #34d399;
   color: #fff;
   background: color-mix(in srgb, #101010 82%, transparent);
   box-shadow:
@@ -84,6 +110,29 @@
   cursor: pointer;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.captureButton,
+.retakeButton {
+  width: 58px;
+  height: 58px;
+  border: 1px solid var(--camera-accent, var(--accent));
+}
+
+.utilityButton,
+.utilityButtonActive {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.utilityButtonActive {
+  color: var(--text-on-accent);
+  border-color: var(--camera-accent, var(--accent));
+  background: color-mix(in srgb, var(--camera-accent, var(--accent)) 76%, #101010 24%);
 }
 
 .retakeButton {
@@ -104,17 +153,21 @@
 .zoomPreset:disabled,
 .zoomPresetActive:disabled,
 .captureButton:disabled,
-.retakeButton:disabled {
+.retakeButton:disabled,
+.utilityButton:disabled,
+.utilityButtonActive:disabled {
   cursor: not-allowed;
   opacity: 0.44;
 }
 
 .captureButton:focus-visible,
 .retakeButton:focus-visible,
+.utilityButton:focus-visible,
+.utilityButtonActive:focus-visible,
 .fallbackButton:focus-visible,
 .zoomPreset:focus-visible,
 .zoomPresetActive:focus-visible {
-  outline: 2px solid #34d399;
+  outline: 2px solid var(--camera-accent, var(--accent));
   outline-offset: 3px;
 }
 
@@ -147,4 +200,3 @@
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
-

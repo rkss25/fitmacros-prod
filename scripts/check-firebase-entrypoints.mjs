@@ -4,6 +4,13 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const SEARCH_ROOTS = ['src', 'functions'];
 const ALLOWED_PRODUCTION_FILES = new Map([
+  ['src/features/admin/adminApi.js', 'Approved admin API token boundary for admin-only HTTP Function calls.'],
+  ['src/features/assisted-entry/scannerApi.js', 'Approved assisted-entry API token boundary for scanner HTTP Function calls.'],
+  ['src/lib/firebase/adminClaims.js', 'Approved admin custom-claims token boundary.'],
+  ['src/lib/firebase/autoLogServerSync.js', 'Approved auto-log server sync API token boundary.'],
+  ['src/lib/firebase/foodImageRepo.js', 'Approved food image Storage/Firestore boundary.'],
+  ['src/lib/firebase/usageQuotaApi.js', 'Approved usage quota API token boundary.'],
+  ['src/lib/firebase/welcomeEmail.js', 'Approved welcome email API token boundary.'],
   ['src/features/account/lib/accountDeletionApi.js', 'Approved Function API boundary; direct token call is documented as an ARCH-09 HTTP exception.'],
   ['src/features/public/lib/publicSubmissionApi.js', 'Approved public submission API boundary.'],
   ['src/lib/firebase/auth.js', 'Approved Firebase Auth boundary wrapper.'],

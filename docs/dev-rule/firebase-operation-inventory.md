@@ -218,3 +218,20 @@ After Firestore Lite stabilization restored core app behavior, the remaining Fir
 POST-ARCH-04 reclassified completed repository migrations as approved migrated Firebase boundaries rather than pending migration targets. The source guard now also blocks production client imports from `firebase/firestore` and blocks production `onSnapshot` usage. Client reads and writes must stay on `firebase/firestore/lite` unless a future approved phase deliberately reintroduces realtime listeners with tests and a product reason.
 
 POST-ARCH-04 also fixed the remaining ARCH-07 gap: template creation now uses a stable client action id and deterministic `fm_template_...` document id instead of `addDoc()`, so retrying an uncertain saved-meal create operation does not create duplicate template documents.
+
+## 2026-06-26 recent-work Firebase/API boundary inventory repair
+
+The recent-work audit confirmed that the source guard detected approved Firebase/API boundary files that were present in the current repository but not yet recorded in the allowlist. This follow-up updates the inventory and guard only; it does not move Firebase calls into new layers and does not change runtime behavior.
+
+| File | Classification | Deployment impact |
+|---|---|---|
+| `src/features/admin/adminApi.js` | Admin-only HTTP Function token boundary. | No deploy required from this doc/guard update. |
+| `src/features/assisted-entry/scannerApi.js` | Assisted-entry scanner HTTP Function token boundary. | No deploy required from this doc/guard update. |
+| `src/lib/firebase/adminClaims.js` | Admin custom-claims token boundary. | No deploy required from this doc/guard update. |
+| `src/lib/firebase/autoLogServerSync.js` | Auto-log server sync HTTP Function token boundary. | No deploy required from this doc/guard update. |
+| `src/lib/firebase/foodImageRepo.js` | Approved food-image Storage/Firestore persistence boundary. | No deploy required from this doc/guard update. |
+| `src/lib/firebase/usageQuotaApi.js` | Usage quota HTTP Function token boundary. | No deploy required from this doc/guard update. |
+| `src/lib/firebase/welcomeEmail.js` | Welcome-email HTTP Function token boundary. | No deploy required from this doc/guard update. |
+
+The guard still fails for any new direct Firebase/Auth production file that is not documented here and still blocks production client `onSnapshot` usage and full Firestore SDK imports.
+

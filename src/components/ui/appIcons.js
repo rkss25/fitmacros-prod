@@ -89,6 +89,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  SwitchCamera,
   SquareMenu,
   SquarePen,
   Star,
@@ -108,6 +109,7 @@ import {
   Wrench,
   X,
   Zap,
+  ZapOff,
 } from 'lucide-react';
 
 export const appIcons = {
@@ -243,6 +245,11 @@ export const appIcons = {
     category: UtensilsCrossed,
     serving: Scale,
     description: FileText,
+  },
+  camera: {
+    flashOn: Zap,
+    flashOff: ZapOff,
+    switchCamera: SwitchCamera,
   },
   history: {
     sort: ArrowUpDown,

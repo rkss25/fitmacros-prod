@@ -20,6 +20,8 @@ export default function InAppCameraPanel({
   previewStyle = null,
   showFocusGuide = false,
   focusGuideVariant = 'medium',
+  tapFocusPoint = null,
+  onCameraClick,
   showStatus = true,
   className = '',
   frame = 'card',
@@ -35,6 +37,7 @@ export default function InAppCameraPanel({
         frame === 'composerMedia' ? styles.panelComposerMedia : '',
         shouldShowFallback ? styles.panelUnavailable : '',
       )}
+      onClick={onCameraClick}
     >
       {frozenFrame ? (
         <img
@@ -57,6 +60,7 @@ export default function InAppCameraPanel({
 
       {shouldShowFallback ? <div className={styles.fallback} aria-hidden="true" /> : null}
       {showFocusGuide ? <FocusGuide variant={focusGuideVariant} /> : null}
+      {tapFocusPoint ? <TapFocusIndicator point={tapFocusPoint} /> : null}
 
       {showStatus ? (
         <div className={styles.statusOverlay} role="status" aria-live="polite">
@@ -75,6 +79,7 @@ export default function InAppCameraPanel({
             styles.contentLayer,
             interactiveContent ? styles.contentLayerInteractive : '',
           )}
+          data-camera-control={interactiveContent ? 'true' : undefined}
         >
           {children}
         </div>
@@ -90,14 +95,6 @@ function FocusGuide({ variant = 'medium' }) {
     styles[`focusGuide${capitalize(normalizedVariant)}`],
   );
 
-  if (normalizedVariant === 'profile') {
-    return (
-      <div className={guideClassName} aria-hidden="true">
-        <span className={styles.focusCircle} />
-      </div>
-    );
-  }
-
   return (
     <div className={guideClassName} aria-hidden="true">
       <span className={joinClassNames(styles.focusCorner, styles.focusCornerTopLeft)} />
@@ -105,6 +102,22 @@ function FocusGuide({ variant = 'medium' }) {
       <span className={joinClassNames(styles.focusCorner, styles.focusCornerBottomLeft)} />
       <span className={joinClassNames(styles.focusCorner, styles.focusCornerBottomRight)} />
     </div>
+  );
+}
+
+function TapFocusIndicator({ point }) {
+  const style = {
+    left: `${point.x}%`,
+    top: `${point.y}%`,
+  };
+
+  return (
+    <span key={point.key} className={styles.tapFocusIndicator} style={style} aria-hidden="true">
+      <span className={joinClassNames(styles.tapFocusCorner, styles.tapFocusCornerTopLeft)} />
+      <span className={joinClassNames(styles.tapFocusCorner, styles.tapFocusCornerTopRight)} />
+      <span className={joinClassNames(styles.tapFocusCorner, styles.tapFocusCornerBottomLeft)} />
+      <span className={joinClassNames(styles.tapFocusCorner, styles.tapFocusCornerBottomRight)} />
+    </span>
   );
 }
 

@@ -1,5 +1,5 @@
 .panel {
-  --camera-accent: #34d399;
+  --camera-accent: var(--accent);
 
   position: relative;
   min-height: 220px;
@@ -9,6 +9,7 @@
   background: #050505;
   border: 1px solid rgba(255, 255, 255, 0.11);
   isolation: isolate;
+  container-type: size;
 }
 
 .panelCompact {
@@ -25,7 +26,6 @@
   min-height: 340px;
   height: clamp(360px, 58dvh, 640px);
 }
-
 
 .panelComposerMedia {
   min-height: 0;
@@ -48,7 +48,6 @@
   background: #050505;
 }
 
-
 .panelUnavailable .preview {
   opacity: 0;
 }
@@ -60,64 +59,61 @@
 }
 
 .focusGuide {
-  --focus-guide-width: min(64%, 260px);
+  --focus-guide-width: clamp(190px, 62cqw, 300px);
+  --focus-guide-height: auto;
   --focus-guide-aspect: 1 / 1;
   --focus-guide-top: 50%;
-  --focus-guide-corner-size: 36px;
+  --focus-guide-corner-size: clamp(24px, 8cqw, 38px);
+  --focus-guide-line-width: 1px;
 
   position: absolute;
   inset: var(--focus-guide-top) auto auto 50%;
   z-index: 2;
-  width: var(--focus-guide-width);
+  width: min(var(--focus-guide-width), 88cqw);
+  height: var(--focus-guide-height);
   aspect-ratio: var(--focus-guide-aspect);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
 .focusGuideMedium {
-  --focus-guide-width: min(64%, 260px);
-  --focus-guide-corner-size: 36px;
+  --focus-guide-width: clamp(190px, 62cqw, 300px);
+  --focus-guide-corner-size: clamp(24px, 8cqw, 38px);
 }
 
 .focusGuideMeal,
 .focusGuideImage {
-  --focus-guide-width: min(88%, 430px);
-  --focus-guide-aspect: 4 / 3;
+  --focus-guide-width: clamp(250px, 82cqw, 440px);
+  --focus-guide-aspect: 4.4 / 3;
   --focus-guide-top: 49%;
-  --focus-guide-corner-size: 48px;
+  --focus-guide-corner-size: clamp(28px, 9cqw, 48px);
 }
 
 .focusGuideBarcode {
-  --focus-guide-width: min(82%, 430px);
+  --focus-guide-width: clamp(250px, 82cqw, 430px);
   --focus-guide-aspect: 3.3 / 1;
   --focus-guide-top: 47%;
-  --focus-guide-corner-size: 34px;
+  --focus-guide-corner-size: clamp(24px, 7cqw, 34px);
 }
 
 .focusGuideProfile {
-  --focus-guide-width: min(74%, 330px);
+  --focus-guide-width: clamp(220px, 70cqw, 360px);
+  --focus-guide-aspect: 1 / 1.08;
+  --focus-guide-top: 48%;
+  --focus-guide-corner-size: clamp(28px, 9cqw, 44px);
 }
 
 .focusCorner {
   position: absolute;
-  width: var(--focus-guide-corner-size);
-  height: var(--focus-guide-corner-size);
+  width: min(var(--focus-guide-corner-size), 36cqw, 28cqh);
+  height: min(var(--focus-guide-corner-size), 36cqw, 28cqh);
   color: color-mix(in srgb, var(--camera-accent) 82%, #ffffff 18%);
-  opacity: 0.76;
+  opacity: 0.72;
 }
 
 .focusGuideMeal .focusCorner,
 .focusGuideImage .focusCorner {
   opacity: 0.58;
-}
-
-.focusCircle {
-  position: absolute;
-  inset: 0;
-  border: 1px solid color-mix(in srgb, var(--camera-accent) 78%, #ffffff 22%);
-  border-radius: 999px;
-  opacity: 0.72;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.28);
 }
 
 .focusCorner::before,
@@ -129,13 +125,13 @@
 }
 
 .focusCorner::before {
-  width: 1px;
+  width: var(--focus-guide-line-width);
   height: 100%;
 }
 
 .focusCorner::after {
   width: 100%;
-  height: 1px;
+  height: var(--focus-guide-line-width);
 }
 
 .focusCornerTopLeft {
@@ -186,6 +182,87 @@
 
 .focusCornerBottomRight::before,
 .focusCornerBottomRight::after {
+  right: 0;
+  bottom: 0;
+}
+
+.tapFocusIndicator {
+  --tap-focus-size: clamp(42px, 13cqw, 58px);
+
+  position: absolute;
+  z-index: 6;
+  width: var(--tap-focus-size);
+  height: var(--tap-focus-size);
+  transform: translate(-50%, -50%);
+  color: color-mix(in srgb, var(--camera-accent) 86%, #ffffff 14%);
+  pointer-events: none;
+  animation: inAppCameraTapFocus 520ms ease-out forwards;
+}
+
+.tapFocusCorner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+}
+
+.tapFocusCorner::before,
+.tapFocusCorner::after {
+  content: '';
+  position: absolute;
+  background: currentColor;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.32);
+}
+
+.tapFocusCorner::before {
+  width: 1px;
+  height: 100%;
+}
+
+.tapFocusCorner::after {
+  width: 100%;
+  height: 1px;
+}
+
+.tapFocusCornerTopLeft {
+  top: 0;
+  left: 0;
+}
+
+.tapFocusCornerTopLeft::before,
+.tapFocusCornerTopLeft::after {
+  top: 0;
+  left: 0;
+}
+
+.tapFocusCornerTopRight {
+  top: 0;
+  right: 0;
+}
+
+.tapFocusCornerTopRight::before,
+.tapFocusCornerTopRight::after {
+  top: 0;
+  right: 0;
+}
+
+.tapFocusCornerBottomLeft {
+  bottom: 0;
+  left: 0;
+}
+
+.tapFocusCornerBottomLeft::before,
+.tapFocusCornerBottomLeft::after {
+  bottom: 0;
+  left: 0;
+}
+
+.tapFocusCornerBottomRight {
+  right: 0;
+  bottom: 0;
+}
+
+.tapFocusCornerBottomRight::before,
+.tapFocusCornerBottomRight::after {
   right: 0;
   bottom: 0;
 }
@@ -255,5 +332,21 @@
 @keyframes inAppCameraPanelSpin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes inAppCameraTapFocus {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
   }
 }

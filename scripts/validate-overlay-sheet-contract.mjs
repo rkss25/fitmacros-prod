@@ -17,10 +17,15 @@ function includes(file, fragment, message = `${file} contains ${fragment}`) {
   assert(read(file).includes(fragment), message);
 }
 
+function notIncludes(file, fragment, message = `${file} does not contain ${fragment}`) {
+  assert(!read(file).includes(fragment), message);
+}
+
 assert(existsSync(resolve(root, 'src/components/ui/overlays/DialogOverlay.jsx')), 'DialogOverlay shared primitive exists');
 assert(existsSync(resolve(root, 'src/components/ui/overlays/SheetOverlay.jsx')), 'SheetOverlay shared primitive exists');
 assert(existsSync(resolve(root, 'src/lib/hooks/useOverlayScrollLock.js')), 'shared overlay scroll lock hook exists');
 assert(existsSync(resolve(root, 'docs/dev-rule/pwa-installability-and-offline-shell.md')), 'current PWA implementation doc exists');
+assert(existsSync(resolve(root, 'src/components/ui/cameraHardwareControls.js')), 'shared camera hardware controls helper exists');
 
 includes('src/components/ui/overlays/DialogOverlay.jsx', 'useOverlayScrollLock(Boolean(open && lockBodyScroll))', 'DialogOverlay uses shared scroll lock hook');
 includes('src/components/ui/BottomComposer.jsx', 'useOverlayScrollLock(open)', 'BottomComposer uses shared scroll lock hook');
@@ -35,6 +40,22 @@ includes('src/components/ui/BottomComposer.jsx', 'FOCUSABLE_COMPOSER_FIELD_SELEC
 includes('src/components/ui/overlays/DialogOverlay.jsx', 'useFocusTrap', 'DialogOverlay keeps optional shared focus trap support');
 includes('src/components/ui/overlays/DialogOverlay.jsx', 'closeOnEscape', 'DialogOverlay keeps escape close option');
 includes('src/components/ui/overlays/DialogOverlay.jsx', 'closeOnBackdrop', 'DialogOverlay keeps backdrop close option');
+includes('src/components/ui/BottomComposer.module.css', '.sheetWithFooter .bodyFlush', 'BottomComposer keeps flush-body footer override selector');
+includes('src/components/ui/BottomComposer.module.css', 'padding-bottom: 0', 'BottomComposer keeps flush-body footer padding at zero');
+includes('src/components/ui/CameraComposerView.jsx', 'bodyPadding="none"', 'CameraComposerView opts into shared flush-body composer padding');
+includes('src/components/ui/CameraComposerView.jsx', '<ComposerActionBar', 'CameraComposerView keeps shared ComposerActionBar footer');
+includes('src/components/ui/InAppCameraPanel.module.css', '--camera-accent: var(--accent);', 'InAppCameraPanel camera accent follows selected app accent');
+includes('src/components/ui/CameraComposerView.module.css', 'var(--camera-accent, var(--accent))', 'CameraComposerView camera controls inherit camera accent token');
+includes('src/components/ui/SearchField.module.css', 'color-mix(in srgb, var(--accent) 54%', 'SearchField camera overlay focus follows selected app accent');
+includes('src/components/ui/CameraComposerView.jsx', 'showFlashToggle', 'CameraComposerView keeps shared flash control API');
+includes('src/components/ui/CameraComposerView.jsx', 'showCameraSwitch', 'CameraComposerView keeps shared switch-camera control API');
+includes('src/components/ui/CameraComposerView.jsx', 'onTapFocus', 'CameraComposerView keeps shared tap-focus API');
+includes('src/components/ui/InAppCameraPanel.module.css', 'container-type: size;', 'InAppCameraPanel supports responsive container-based guide sizing');
+includes('src/components/ui/InAppCameraPanel.module.css', '.tapFocusIndicator', 'InAppCameraPanel keeps temporary tap-focus indicator styles');
+notIncludes('src/components/ui/InAppCameraPanel.jsx', 'focusCircle', 'InAppCameraPanel no longer uses a separate profile-only camera guide');
+notIncludes('src/components/ui/InAppCameraPanel.module.css', '#34d399', 'InAppCameraPanel no longer hardcodes camera accent green');
+notIncludes('src/components/ui/CameraComposerView.module.css', '#34d399', 'CameraComposerView no longer hardcodes camera accent green');
+notIncludes('src/components/ui/SearchField.module.css', '#34d399', 'SearchField camera overlay no longer hardcodes camera accent green');
 
 for (const [file, primitive] of [
   ['src/components/premium/GoPremiumModal.jsx', 'DialogOverlay'],

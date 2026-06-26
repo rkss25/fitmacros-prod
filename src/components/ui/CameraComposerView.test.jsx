@@ -1,14 +1,20 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+
+const bottomComposerProps = [];
 
 vi.mock('./BottomComposer', () => ({
-  default: ({ open, title, footer, children }) => open ? (
-    <section aria-label={title}>
-      {children}
-      {footer}
-    </section>
-  ) : null,
+  default: ({ open, title, footer, children, ...props }) => {
+    bottomComposerProps.push({ open, title, footer, ...props });
+
+    return open ? (
+      <section aria-label={title}>
+        {children}
+        {footer ? <footer data-testid="camera-composer-footer">{footer}</footer> : null}
+      </section>
+    ) : null;
+  },
 }));
 
 vi.mock('./ComposerActionBar', () => ({
@@ -18,6 +24,11 @@ vi.mock('./ComposerActionBar', () => ({
 import CameraComposerView from './CameraComposerView';
 
 describe('CameraComposerView', () => {
+  afterEach(() => {
+    cleanup();
+    bottomComposerProps.length = 0;
+  });
+
   it('centers the refresh fallback inside the camera surface and hides unusable capture controls', () => {
     render(
       <CameraComposerView
@@ -39,5 +50,88 @@ describe('CameraComposerView', () => {
     expect(refreshButton.closest('[class*="fallbackOverlay"]')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Capture photo' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '1x' })).not.toBeInTheDocument();
+  });
+
+
+  it('renders shared flash and switch camera controls when provided', () => {
+    const onToggleFlash = vi.fn();
+    const onSwitchCamera = vi.fn();
+
+    render(
+      <CameraComposerView
+        open
+        title="Set meal image"
+        showFlashToggle
+        flashSupported
+        onToggleFlash={onToggleFlash}
+        showCameraSwitch
+        cameraSwitchSupported
+        onSwitchCamera={onSwitchCamera}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Turn flash on' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch camera' }));
+
+    expect(onToggleFlash).toHaveBeenCalledTimes(1);
+    expect(onSwitchCamera).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports normalized tap focus coordinates from the shared camera surface', () => {
+    const onTapFocus = vi.fn();
+
+    render(
+      <CameraComposerView
+        open
+        title="Set meal image"
+        variant="mealImage"
+        onTapFocus={onTapFocus}
+      />
+    );
+
+    const video = screen.getByLabelText('Meal image camera preview');
+    video.parentElement.getBoundingClientRect = () => ({
+      left: 10,
+      top: 20,
+      width: 200,
+      height: 100,
+      right: 210,
+      bottom: 120,
+      x: 10,
+      y: 20,
+      toJSON: () => {},
+    });
+
+    fireEvent.click(video, { clientX: 60, clientY: 45 });
+
+    expect(onTapFocus).toHaveBeenCalledWith(expect.objectContaining({
+      x: 0.25,
+      y: 0.25,
+      xPercent: 25,
+      yPercent: 25,
+    }));
+    expect(document.querySelector('[class*="tapFocusIndicator"]')).toBeTruthy();
+  });
+
+  it('keeps the shared composer body flush against its footer', () => {
+    bottomComposerProps.length = 0;
+
+    render(
+      <CameraComposerView
+        open
+        title="Set meal image"
+        variant="mealImage"
+        onConfirm={vi.fn()}
+        onCancel={vi.fn()}
+      />
+    );
+
+    expect(bottomComposerProps).toHaveLength(1);
+    expect(bottomComposerProps[0]).toMatchObject({
+      bodyPadding: 'none',
+      heightMode: 'fixed',
+      surface: 'card',
+    });
+    expect(screen.getByTestId('camera-composer-footer')).toBeInTheDocument();
   });
 });

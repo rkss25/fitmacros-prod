@@ -5,6 +5,15 @@ import { FileEntryControl } from './SharedFormControls';
 import ConfirmActionSheet from './ConfirmActionSheet';
 import ImageActionMenu from './ImageActionMenu';
 import CameraComposerView from './CameraComposerView';
+import {
+  CAMERA_FACING_MODES,
+  applyCameraTapFocus,
+  applyCameraTorch,
+  buildCameraVideoConstraints,
+  getCameraSwitchAvailability,
+  getCameraTorchState,
+  getOppositeCameraFacingMode,
+} from './cameraHardwareControls';
 import UserAvatar from './UserAvatar';
 import { PROFILE_AVATAR_OPTIONS } from './profileAvatarOptions';
 import styles from './EditableAvatar.module.css';
@@ -38,6 +47,10 @@ export default function EditableAvatar({
   const [cameraPreviewUrl, setCameraPreviewUrl] = useState('');
   const [cameraZoomValue, setCameraZoomValue] = useState(1);
   const [cameraZoomControlsActive, setCameraZoomControlsActive] = useState(true);
+  const [cameraFacingMode, setCameraFacingMode] = useState(CAMERA_FACING_MODES.user);
+  const [cameraSwitchSupported, setCameraSwitchSupported] = useState(false);
+  const [cameraFlashSupported, setCameraFlashSupported] = useState(false);
+  const [cameraFlashEnabled, setCameraFlashEnabled] = useState(false);
   const [removeConfirmOpen, setRemoveConfirmOpen] = useState(false);
 
   const cameraZoomPresets = useMemo(
@@ -102,6 +115,10 @@ export default function EditableAvatar({
     setCameraReady(false);
     clearCameraPreview();
     setCameraZoomValue(1);
+    setCameraFacingMode(CAMERA_FACING_MODES.user);
+    setCameraSwitchSupported(false);
+    setCameraFlashSupported(false);
+    setCameraFlashEnabled(false);
     window.clearTimeout(cameraZoomFadeTimerRef.current);
     setCameraZoomControlsActive(true);
     setRemoveConfirmOpen(false);
@@ -121,6 +138,9 @@ export default function EditableAvatar({
       stopCameraStream(streamRef.current);
       streamRef.current = null;
       setCameraReady(false);
+      setCameraSwitchSupported(false);
+      setCameraFlashSupported(false);
+      setCameraFlashEnabled(false);
       if (mode !== 'camera') {
         setCameraError('');
         clearCameraPreview();
@@ -141,10 +161,11 @@ export default function EditableAvatar({
       }
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user' },
-          audio: false,
-        });
+        const stream = await navigator.mediaDevices.getUserMedia(buildCameraVideoConstraints({
+          facingMode: cameraFacingMode,
+          width: 1280,
+          height: 960,
+        }));
 
         if (cancelled) {
           stopCameraStream(stream);
@@ -156,6 +177,12 @@ export default function EditableAvatar({
           videoRef.current.srcObject = stream;
           await videoRef.current.play?.();
         }
+        const torchState = getCameraTorchState(stream);
+        setCameraFlashSupported(torchState.supported);
+        setCameraFlashEnabled(torchState.enabled);
+        getCameraSwitchAvailability().then((supported) => {
+          if (!cancelled) setCameraSwitchSupported(supported);
+        });
         setCameraReady(true);
         scheduleCameraZoomControlsFade();
       } catch {
@@ -173,7 +200,7 @@ export default function EditableAvatar({
       stopCameraStream(streamRef.current);
       streamRef.current = null;
     };
-  }, [cameraPreviewUrl, clearCameraNotice, clearCameraPreview, mode, scheduleCameraZoomControlsFade]);
+  }, [cameraFacingMode, cameraPreviewUrl, clearCameraNotice, clearCameraPreview, mode, scheduleCameraZoomControlsFade]);
 
   useEffect(() => () => {
     if (cameraPreviewUrlRef.current) {
@@ -193,6 +220,10 @@ export default function EditableAvatar({
     setCameraReady(false);
     clearCameraPreview();
     setCameraZoomValue(1);
+    setCameraFacingMode(CAMERA_FACING_MODES.user);
+    setCameraSwitchSupported(false);
+    setCameraFlashSupported(false);
+    setCameraFlashEnabled(false);
     window.clearTimeout(cameraZoomFadeTimerRef.current);
     setCameraZoomControlsActive(true);
     setRemoveConfirmOpen(false);
@@ -206,6 +237,10 @@ export default function EditableAvatar({
     clearCameraNotice();
     clearCameraPreview();
     setCameraZoomValue(1);
+    setCameraFacingMode(CAMERA_FACING_MODES.user);
+    setCameraSwitchSupported(false);
+    setCameraFlashSupported(false);
+    setCameraFlashEnabled(false);
     setCameraZoomControlsActive(true);
     setMode('camera');
   }
@@ -220,9 +255,13 @@ export default function EditableAvatar({
   async function captureCameraPhoto() {
     clearCameraNotice();
     try {
-      const file = await captureProfilePhotoFromVideo(videoRef.current);
+      const file = await captureProfilePhotoFromVideo(videoRef.current, {
+        mirrored: cameraFacingMode === CAMERA_FACING_MODES.user,
+      });
       stopCameraStream(streamRef.current);
       streamRef.current = null;
+      setCameraFlashSupported(false);
+      setCameraFlashEnabled(false);
       clearCameraPreview();
       const previewUrl = URL.createObjectURL(file);
       cameraPreviewUrlRef.current = previewUrl;
@@ -273,6 +312,36 @@ export default function EditableAvatar({
     closeComposer();
   }
 
+  async function toggleCameraFlash() {
+    const stream = streamRef.current;
+    if (!stream || cameraPreviewUrl || !cameraReady) {
+      return;
+    }
+
+    const nextEnabled = !cameraFlashEnabled;
+    const applied = await applyCameraTorch(stream, nextEnabled);
+    if (applied) {
+      setCameraFlashEnabled(nextEnabled);
+    }
+  }
+
+  function switchCameraFacingMode() {
+    if (cameraPreviewUrl || !cameraReady) {
+      return;
+    }
+
+    setCameraFacingMode((currentFacingMode) => getOppositeCameraFacingMode(currentFacingMode));
+  }
+
+  function focusCameraAtPoint(point) {
+    const stream = streamRef.current;
+    if (!stream || cameraPreviewUrl || !cameraReady) {
+      return;
+    }
+
+    applyCameraTapFocus(stream, point);
+  }
+
   return (
     <div className={styles.avatarEditor}>
       <button
@@ -301,11 +370,24 @@ export default function EditableAvatar({
           cameraError={cameraError}
           cameraNotice={cameraNotice}
           frozenFrame={cameraPreviewUrl}
-          previewStyle={buildProfileCameraPreviewStyle({ zoomValue: cameraZoomValue, mirrored: !cameraPreviewUrl })}
+          previewStyle={buildProfileCameraPreviewStyle({
+            zoomValue: cameraZoomValue,
+            mirrored: !cameraPreviewUrl && cameraFacingMode === CAMERA_FACING_MODES.user,
+          })}
           zoomPresets={cameraZoomPresets}
           zoomControlsActive={cameraZoomControlsActive}
           onZoomPreset={applyCameraZoom}
           showZoomControls={!cameraPreviewFile && !cameraError}
+          showFlashToggle={!cameraPreviewFile && !cameraError}
+          flashEnabled={cameraFlashEnabled}
+          flashSupported={cameraFlashSupported}
+          flashDisabled={!cameraReady}
+          onToggleFlash={toggleCameraFlash}
+          showCameraSwitch={!cameraPreviewFile && !cameraError}
+          cameraSwitchSupported={cameraSwitchSupported}
+          cameraSwitchDisabled={!cameraReady}
+          onSwitchCamera={switchCameraFacingMode}
+          onTapFocus={focusCameraAtPoint}
           onCancel={() => setMode('options')}
           onChoosePhoto={choosePhoto}
           onCapture={captureCameraPhoto}
@@ -392,7 +474,7 @@ export default function EditableAvatar({
   );
 }
 
-function CameraPanel({ open, videoRef, cameraReady, cameraError, cameraNotice, frozenFrame, previewStyle, zoomPresets, zoomControlsActive, onZoomPreset, showZoomControls, onCancel, onChoosePhoto, onCapture, onConfirm, onRetake }) {
+function CameraPanel({ open, videoRef, cameraReady, cameraError, cameraNotice, frozenFrame, previewStyle, zoomPresets, zoomControlsActive, onZoomPreset, showZoomControls, showFlashToggle, flashEnabled, flashSupported, flashDisabled, onToggleFlash, showCameraSwitch, cameraSwitchSupported, cameraSwitchDisabled, onSwitchCamera, onTapFocus, onCancel, onChoosePhoto, onCapture, onConfirm, onRetake }) {
   return (
     <CameraComposerView
       open={open}
@@ -414,6 +496,16 @@ function CameraPanel({ open, videoRef, cameraReady, cameraError, cameraNotice, f
       zoomControlsActive={zoomControlsActive}
       zoomDisabled={!cameraReady || Boolean(frozenFrame)}
       onZoomPreset={onZoomPreset}
+      showFlashToggle={showFlashToggle}
+      flashEnabled={flashEnabled}
+      flashSupported={flashSupported}
+      flashDisabled={flashDisabled}
+      onToggleFlash={onToggleFlash}
+      showCameraSwitch={showCameraSwitch}
+      cameraSwitchSupported={cameraSwitchSupported}
+      cameraSwitchDisabled={cameraSwitchDisabled}
+      onSwitchCamera={onSwitchCamera}
+      onTapFocus={onTapFocus}
       showCaptureButton={!frozenFrame && !cameraError}
       onCapture={onCapture}
       captureTitle="Capture profile photo"
@@ -456,7 +548,7 @@ function buildProfileCameraPreviewStyle({ zoomValue = 1, mirrored = true } = {})
   };
 }
 
-async function captureProfilePhotoFromVideo(video) {
+async function captureProfilePhotoFromVideo(video, { mirrored = true } = {}) {
   if (!video || !video.videoWidth || !video.videoHeight) {
     throw new Error('Camera is not ready yet.');
   }
@@ -476,8 +568,10 @@ async function captureProfilePhotoFromVideo(video) {
     throw new Error('Unable to capture this photo.');
   }
 
-  context.translate(outputWidth, 0);
-  context.scale(-1, 1);
+  if (mirrored) {
+    context.translate(outputWidth, 0);
+    context.scale(-1, 1);
+  }
   context.drawImage(video, 0, 0, sourceWidth, sourceHeight, 0, 0, outputWidth, outputHeight);
   const blob = await new Promise((resolve) => {
     canvas.toBlob(resolve, 'image/webp', 0.9);

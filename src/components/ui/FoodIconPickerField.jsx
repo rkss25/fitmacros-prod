@@ -10,6 +10,15 @@ import {
 } from '../../lib/images/imageUtility';
 import BottomComposer from './BottomComposer';
 import CameraComposerView from './CameraComposerView';
+import {
+  CAMERA_FACING_MODES,
+  applyCameraTapFocus,
+  applyCameraTorch,
+  buildCameraVideoConstraints,
+  getCameraSwitchAvailability,
+  getCameraTorchState,
+  getOppositeCameraFacingMode,
+} from './cameraHardwareControls';
 import FoodIconBadge from './FoodIconBadge';
 import ConfirmActionSheet from './ConfirmActionSheet';
 import ImageActionMenu from './ImageActionMenu';
@@ -83,6 +92,10 @@ export default function FoodIconPickerField({
   const [cameraPreviewUrl, setCameraPreviewUrl] = useState('');
   const [cameraZoomValue, setCameraZoomValue] = useState(1);
   const [cameraZoomControlsActive, setCameraZoomControlsActive] = useState(true);
+  const [cameraFacingMode, setCameraFacingMode] = useState(CAMERA_FACING_MODES.environment);
+  const [cameraSwitchSupported, setCameraSwitchSupported] = useState(false);
+  const [cameraFlashSupported, setCameraFlashSupported] = useState(false);
+  const [cameraFlashEnabled, setCameraFlashEnabled] = useState(false);
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
   const selectedValue = normalizeFoodIconId(value);
   const selectedImage = resolveFoodImageForDisplay(foodImage);
@@ -172,6 +185,9 @@ export default function FoodIconPickerField({
       setCameraStatus('Ready to capture.');
       setCameraError('');
       setCameraZoomValue(1);
+      setCameraSwitchSupported(false);
+      setCameraFlashSupported(false);
+      setCameraFlashEnabled(false);
       window.clearTimeout(cameraZoomFadeTimerRef.current);
       setCameraZoomControlsActive(true);
       return undefined;
@@ -192,14 +208,11 @@ export default function FoodIconPickerField({
       }
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: 'environment' },
-            width: { ideal: 1280 },
-            height: { ideal: 960 },
-          },
-          audio: false,
-        });
+        const stream = await navigator.mediaDevices.getUserMedia(buildCameraVideoConstraints({
+          facingMode: cameraFacingMode,
+          width: 1280,
+          height: 960,
+        }));
 
         if (cancelled) {
           stopFoodImageCamera(stream);
@@ -211,6 +224,12 @@ export default function FoodIconPickerField({
           videoRef.current.srcObject = stream;
           await videoRef.current.play?.();
         }
+        const torchState = getCameraTorchState(stream);
+        setCameraFlashSupported(torchState.supported);
+        setCameraFlashEnabled(torchState.enabled);
+        getCameraSwitchAvailability().then((supported) => {
+          if (!cancelled) setCameraSwitchSupported(supported);
+        });
         setCameraStatus('Ready to capture.');
         scheduleCameraZoomControlsFade();
       } catch {
@@ -232,7 +251,7 @@ export default function FoodIconPickerField({
       stopFoodImageCamera(cameraStreamRef.current);
       cameraStreamRef.current = null;
     };
-  }, [cameraPreviewUrl, pickerMode, pickerOpen, scheduleCameraZoomControlsFade]);
+  }, [cameraFacingMode, cameraPreviewUrl, pickerMode, pickerOpen, scheduleCameraZoomControlsFade]);
 
   useEffect(() => () => {
     stopFoodImageCamera(cameraStreamRef.current);
@@ -278,6 +297,10 @@ export default function FoodIconPickerField({
     setCameraStatus('Ready to capture.');
     setCameraError('');
     setCameraZoomValue(1);
+    setCameraFacingMode(CAMERA_FACING_MODES.environment);
+    setCameraSwitchSupported(false);
+    setCameraFlashSupported(false);
+    setCameraFlashEnabled(false);
     window.clearTimeout(cameraZoomFadeTimerRef.current);
     window.clearTimeout(cameraNoticeTimerRef.current);
     setCameraZoomControlsActive(true);
@@ -342,6 +365,10 @@ export default function FoodIconPickerField({
     if (!(await runPhotoPreflight())) return;
     clearCameraPreview();
     setCameraZoomValue(1);
+    setCameraFacingMode(CAMERA_FACING_MODES.environment);
+    setCameraSwitchSupported(false);
+    setCameraFlashSupported(false);
+    setCameraFlashEnabled(false);
     setCameraZoomControlsActive(true);
     setPickerMode('camera');
   }
@@ -352,6 +379,8 @@ export default function FoodIconPickerField({
     if (!(await runPhotoPreflight())) return;
     stopFoodImageCamera(cameraStreamRef.current);
     cameraStreamRef.current = null;
+    setCameraFlashSupported(false);
+    setCameraFlashEnabled(false);
     clearCameraPreview();
     setPickerMode('options');
     imageInputRef.current?.click();
@@ -417,6 +446,8 @@ export default function FoodIconPickerField({
       const file = await captureFoodImageFileFromVideo(videoRef.current);
       stopFoodImageCamera(cameraStreamRef.current);
       cameraStreamRef.current = null;
+      setCameraFlashSupported(false);
+      setCameraFlashEnabled(false);
       clearCameraPreview();
       setCameraPreviewFile(file);
       setCameraPreviewUrl(URL.createObjectURL(file));
@@ -454,6 +485,36 @@ export default function FoodIconPickerField({
     setPickerMode('options');
   }
 
+
+  async function toggleCameraFlash() {
+    const stream = cameraStreamRef.current;
+    if (!stream || cameraPreviewFile || cameraBusy || imageProcessing) {
+      return;
+    }
+
+    const nextEnabled = !cameraFlashEnabled;
+    const applied = await applyCameraTorch(stream, nextEnabled);
+    if (applied) {
+      setCameraFlashEnabled(nextEnabled);
+    }
+  }
+
+  function switchCameraFacingMode() {
+    if (cameraPreviewFile || cameraBusy || imageProcessing) {
+      return;
+    }
+
+    setCameraFacingMode((currentFacingMode) => getOppositeCameraFacingMode(currentFacingMode));
+  }
+
+  function focusCameraAtPoint(point) {
+    const stream = cameraStreamRef.current;
+    if (!stream || cameraPreviewFile || cameraBusy || imageProcessing) {
+      return;
+    }
+
+    applyCameraTapFocus(stream, point);
+  }
 
   const cameraPreviewStyle = cameraZoomValue > 1
     ? { transform: `scale(${cameraZoomValue})`, transformOrigin: 'center center' }
@@ -523,6 +584,16 @@ export default function FoodIconPickerField({
           zoomControlsActive={cameraZoomControlsActive}
           onZoomPreset={applyCameraZoom}
           showZoomControls={!cameraPreviewFile && !cameraError}
+          showFlashToggle={!cameraPreviewFile && !cameraError}
+          flashEnabled={cameraFlashEnabled}
+          flashSupported={cameraFlashSupported}
+          flashDisabled={cameraBusy || imageProcessing}
+          onToggleFlash={toggleCameraFlash}
+          showCameraSwitch={!cameraPreviewFile && !cameraError}
+          cameraSwitchSupported={cameraSwitchSupported}
+          cameraSwitchDisabled={cameraBusy || imageProcessing}
+          onSwitchCamera={switchCameraFacingMode}
+          onTapFocus={focusCameraAtPoint}
           onCapture={captureCameraImage}
           captureDisabled={disabled || imageProcessing || cameraBusy}
           showRetakeButton={Boolean(cameraPreviewFile)}
@@ -625,6 +696,16 @@ function FoodImageCameraPanel({
   zoomControlsActive,
   onZoomPreset,
   showZoomControls,
+  showFlashToggle,
+  flashEnabled,
+  flashSupported,
+  flashDisabled,
+  onToggleFlash,
+  showCameraSwitch,
+  cameraSwitchSupported,
+  cameraSwitchDisabled,
+  onSwitchCamera,
+  onTapFocus,
   onCapture,
   captureDisabled,
   showRetakeButton,
@@ -661,6 +742,16 @@ function FoodImageCameraPanel({
       zoomControlsActive={zoomControlsActive}
       zoomDisabled={busy || Boolean(frozenFrame)}
       onZoomPreset={onZoomPreset}
+      showFlashToggle={showFlashToggle}
+      flashEnabled={flashEnabled}
+      flashSupported={flashSupported}
+      flashDisabled={flashDisabled}
+      onToggleFlash={onToggleFlash}
+      showCameraSwitch={showCameraSwitch}
+      cameraSwitchSupported={cameraSwitchSupported}
+      cameraSwitchDisabled={cameraSwitchDisabled}
+      onSwitchCamera={onSwitchCamera}
+      onTapFocus={onTapFocus}
       showCaptureButton={!frozenFrame && !error}
       onCapture={onCapture}
       captureTitle="Capture meal photo"

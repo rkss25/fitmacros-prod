@@ -2,7 +2,6 @@ import { appIcons } from '../../../components/ui/appIcons';
 
 import OverviewSection from '../../../components/ui/OverviewSection';
 import { formatMacroSummary } from '../../../lib/utils/format';
-import { FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT } from '../../../domain/features';
 import styles from './TemplateLibraryOverviewCard.module.css';
 
 export default function TemplateLibraryOverviewCard({
@@ -36,7 +35,7 @@ export default function TemplateLibraryOverviewCard({
           label: 'Weekly Edits',
           value: hasUnlimitedTemplates ? (
             <appIcons.templates.unlimited size={14} strokeWidth={2.1} />
-          ) : `${templateManagementUsage.count}/${FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT}`,
+          ) : `${templateManagementUsage.count}/${templateManagementUsage.limit}`,
           className: styles.weeklyEditsCard,
         },
         {

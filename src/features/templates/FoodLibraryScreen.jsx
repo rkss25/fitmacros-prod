@@ -69,8 +69,8 @@ import {
   useResolveFeedbackAction,
   useShowFeedbackToastAction,
 } from '../../stores/uiStore.selectors';
-import { FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT } from '../../domain/features';
 import {
+  consumeTemplateManagementUsage,
   getTemplateLibraryLimitPromptCopy,
   getTemplateManagementLimitPromptCopy,
   getTemplateManagementUsageState,
@@ -166,7 +166,22 @@ export default function FoodLibraryScreen() {
   );
   const templateLimit = templateUsage.limit;
   const atTemplateLimit = !templateUsage.hasCapacity;
-  const hasTemplateManagementCapacity = true;
+  const hasTemplateManagementCapacity = hasUnlimitedTemplates || templateManagementUsage.hasCapacity;
+
+  function openTemplateManagementLimitPrompt() {
+    openPremiumPrompt(
+      featureKeys.unlimitedTemplates,
+      getTemplateManagementLimitPromptCopy(templateManagementUsage.limit)
+    );
+  }
+
+  function consumeTemplateManagementCapacity() {
+    if (hasUnlimitedTemplates) {
+      return;
+    }
+
+    setTemplateManagementUsage(consumeTemplateManagementUsage());
+  }
 
   const allSortedTemplates = useMemo(() => {
     return [...templates].sort((left, right) => {
@@ -417,12 +432,7 @@ export default function FoodLibraryScreen() {
     }
 
     if (!hasTemplateManagementCapacity) {
-      openPremiumPrompt(
-        featureKeys.unlimitedTemplates,
-        getTemplateManagementLimitPromptCopy(
-          FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT
-        )
-      );
+      openTemplateManagementLimitPrompt();
       return;
     }
 
@@ -492,6 +502,11 @@ export default function FoodLibraryScreen() {
         featureKeys.unlimitedTemplates,
         getTemplateLibraryLimitPromptCopy(templateLimit)
       );
+      return;
+    }
+
+    if (editingTemplateId && !hasTemplateManagementCapacity) {
+      openTemplateManagementLimitPrompt();
       return;
     }
 
@@ -595,6 +610,10 @@ export default function FoodLibraryScreen() {
         });
         return;
       }
+    }
+
+    if (isEditing) {
+      consumeTemplateManagementCapacity();
     }
 
     setBuilderSubmitState('success');
@@ -727,12 +746,7 @@ export default function FoodLibraryScreen() {
     }
 
     if (!hasTemplateManagementCapacity) {
-      openPremiumPrompt(
-        featureKeys.unlimitedTemplates,
-        getTemplateManagementLimitPromptCopy(
-          FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT
-        )
-      );
+      openTemplateManagementLimitPrompt();
       return;
     }
 
@@ -758,6 +772,8 @@ export default function FoodLibraryScreen() {
       });
       return;
     }
+
+    consumeTemplateManagementCapacity();
 
     setMenuActionState('success');
     deleteAction.succeed(() => {

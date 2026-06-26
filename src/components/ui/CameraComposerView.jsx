@@ -1,8 +1,12 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+
 import { appIcons } from './appIcons';
 import BottomComposer from './BottomComposer';
 import ComposerActionBar from './ComposerActionBar';
 import InAppCameraPanel from './InAppCameraPanel';
 import styles from './CameraComposerView.module.css';
+
+const TAP_FOCUS_VISIBLE_MS = 520;
 
 const FOCUS_GUIDE_BY_VARIANT = Object.freeze({
   mealScan: 'meal',
@@ -76,6 +80,20 @@ export default function CameraComposerView({
   retakeTitle = 'Retake photo',
   retakeDisabled = false,
   retakeIcon: RetakeIcon = appIcons.projection.reset,
+  showFlashToggle = false,
+  flashEnabled = false,
+  flashSupported = false,
+  flashDisabled = false,
+  onToggleFlash,
+  flashOnTitle = 'Turn flash off',
+  flashOffTitle = 'Turn flash on',
+  showCameraSwitch = false,
+  cameraSwitchSupported = false,
+  cameraSwitchDisabled = false,
+  onSwitchCamera,
+  switchCameraTitle = 'Switch camera',
+  tapFocusEnabled = true,
+  onTapFocus,
   controlsAriaLabel = 'Camera controls',
   onTouchStart,
   onTouchMove,
@@ -95,6 +113,8 @@ export default function CameraComposerView({
   const normalizedVariant = normalizeVariant(variant);
   const resolvedGuide = focusGuideVariant || FOCUS_GUIDE_BY_VARIANT[normalizedVariant] || 'medium';
   const resolvedVideoLabel = videoLabel || VIDEO_LABEL_BY_VARIANT[normalizedVariant] || 'Camera preview';
+  const tapFocusTimerRef = useRef(null);
+  const [tapFocusPoint, setTapFocusPoint] = useState(null);
   const shouldShowStatus = typeof showStatus === 'boolean'
     ? showStatus
     : STATUS_BY_VARIANT[normalizedVariant];
@@ -114,11 +134,74 @@ export default function CameraComposerView({
     retakeTitle,
     retakeDisabled,
     RetakeIcon,
+    showFlashToggle,
+    flashEnabled,
+    flashSupported,
+    flashDisabled,
+    onToggleFlash,
+    flashOnTitle,
+    flashOffTitle,
+    showCameraSwitch,
+    cameraSwitchSupported,
+    cameraSwitchDisabled,
+    onSwitchCamera,
+    switchCameraTitle,
     controlsAriaLabel,
   });
   const resolvedFallback = fallback || buildFallbackAction({ fallbackActionLabel, onFallbackAction });
   const visibleCameraControls = unavailable ? null : cameraControls;
   const hasInteractiveLayer = Boolean(overlay || resolvedFallback || visibleCameraControls);
+  const shouldEnableTapFocus = tapFocusEnabled
+    && typeof onTapFocus === 'function'
+    && !disabled
+    && !busy
+    && !unavailable
+    && !frozenFrame;
+
+  useEffect(() => () => {
+    window.clearTimeout(tapFocusTimerRef.current);
+  }, []);
+
+  useEffect(() => {
+    if (!open || !shouldEnableTapFocus) {
+      window.clearTimeout(tapFocusTimerRef.current);
+      setTapFocusPoint(null);
+    }
+  }, [open, shouldEnableTapFocus]);
+
+  const handleCameraClick = useCallback((event) => {
+    if (!shouldEnableTapFocus || isCameraControlTarget(event.target)) {
+      return;
+    }
+
+    const bounds = event.currentTarget.getBoundingClientRect?.();
+    if (!bounds?.width || !bounds?.height) {
+      return;
+    }
+
+    const x = clampPercent(((event.clientX - bounds.left) / bounds.width) * 100);
+    const y = clampPercent(((event.clientY - bounds.top) / bounds.height) * 100);
+    const focusPoint = {
+      x,
+      y,
+      normalizedX: x / 100,
+      normalizedY: y / 100,
+      key: `${Date.now()}-${Math.round(x)}-${Math.round(y)}`,
+    };
+
+    setTapFocusPoint(focusPoint);
+    window.clearTimeout(tapFocusTimerRef.current);
+    tapFocusTimerRef.current = window.setTimeout(() => {
+      setTapFocusPoint(null);
+    }, TAP_FOCUS_VISIBLE_MS);
+
+    onTapFocus?.({
+      x: focusPoint.normalizedX,
+      y: focusPoint.normalizedY,
+      xPercent: focusPoint.x,
+      yPercent: focusPoint.y,
+    });
+  }, [onTapFocus, shouldEnableTapFocus]);
 
   return (
     <BottomComposer
@@ -173,6 +256,8 @@ export default function CameraComposerView({
             previewStyle={previewStyle}
             showFocusGuide={showFocusGuide}
             focusGuideVariant={resolvedGuide}
+            tapFocusPoint={tapFocusPoint}
+            onCameraClick={handleCameraClick}
             showStatus={shouldShowStatus}
             interactiveContent={hasInteractiveLayer}
           >
@@ -181,7 +266,6 @@ export default function CameraComposerView({
             {visibleCameraControls}
           </InAppCameraPanel>
         </div>
-
       </div>
     </BottomComposer>
   );
@@ -203,62 +287,122 @@ function buildCameraControls({
   retakeTitle,
   retakeDisabled,
   RetakeIcon,
+  showFlashToggle,
+  flashEnabled,
+  flashSupported,
+  flashDisabled,
+  onToggleFlash,
+  flashOnTitle,
+  flashOffTitle,
+  showCameraSwitch,
+  cameraSwitchSupported,
+  cameraSwitchDisabled,
+  onSwitchCamera,
+  switchCameraTitle,
   controlsAriaLabel,
 }) {
   const visibleZoomPresets = Array.isArray(zoomPresets) ? zoomPresets : [];
   const shouldShowZoom = showZoomControls && visibleZoomPresets.length > 0;
   const shouldShowCapture = showCaptureButton && typeof onCapture === 'function';
   const shouldShowRetake = showRetakeButton && typeof onRetake === 'function';
+  const shouldShowFlash = showFlashToggle && typeof onToggleFlash === 'function';
+  const shouldShowSwitch = showCameraSwitch && typeof onSwitchCamera === 'function';
+  const hasCenterControls = shouldShowZoom || shouldShowCapture || shouldShowRetake;
 
-  if (!shouldShowZoom && !shouldShowCapture && !shouldShowRetake) {
+  if (!hasCenterControls && !shouldShowFlash && !shouldShowSwitch) {
     return null;
   }
 
+  const FlashIcon = flashEnabled ? appIcons.camera.flashOn : appIcons.camera.flashOff;
+  const SwitchCameraIcon = appIcons.camera.switchCamera;
+  const flashTitle = flashEnabled ? flashOnTitle : flashOffTitle;
+
   return (
-    <div className={styles.cameraControls} role="group" aria-label={controlsAriaLabel}>
-      {shouldShowZoom ? (
-        <div
-          className={zoomControlsActive ? styles.zoomControls : styles.zoomControlsFaded}
-          aria-label="Camera zoom controls"
-        >
-          {visibleZoomPresets.map((preset) => (
-            <button
-              key={preset.label}
-              type="button"
-              className={preset.active ? styles.zoomPresetActive : styles.zoomPreset}
-              onClick={() => onZoomPreset?.(preset.value)}
-              aria-pressed={Boolean(preset.active)}
-              disabled={disabled || zoomDisabled}
+    <div className={styles.cameraControls} role="group" aria-label={controlsAriaLabel} data-camera-control="true">
+      <div className={styles.utilityControlStart}>
+        {shouldShowFlash ? (
+          <button
+            type="button"
+            className={flashEnabled ? styles.utilityButtonActive : styles.utilityButton}
+            onClick={onToggleFlash}
+            aria-label={flashTitle}
+            title={flashTitle}
+            aria-pressed={Boolean(flashEnabled)}
+            disabled={disabled || flashDisabled || !flashSupported}
+            data-camera-control="true"
+          >
+            <FlashIcon size={19} strokeWidth={2.2} aria-hidden="true" />
+          </button>
+        ) : null}
+      </div>
+
+      {hasCenterControls ? (
+        <div className={styles.centerControls}>
+          {shouldShowZoom ? (
+            <div
+              className={zoomControlsActive ? styles.zoomControls : styles.zoomControlsFaded}
+              aria-label="Camera zoom controls"
+              data-camera-control="true"
             >
-              {preset.label}
+              {visibleZoomPresets.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  className={preset.active ? styles.zoomPresetActive : styles.zoomPreset}
+                  onClick={() => onZoomPreset?.(preset.value)}
+                  aria-pressed={Boolean(preset.active)}
+                  disabled={disabled || zoomDisabled}
+                  data-camera-control="true"
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          {shouldShowRetake ? (
+            <button
+              type="button"
+              className={styles.retakeButton}
+              onClick={onRetake}
+              aria-label={retakeTitle}
+              title={retakeTitle}
+              disabled={disabled || retakeDisabled}
+              data-camera-control="true"
+            >
+              <RetakeIcon size={20} strokeWidth={2.2} aria-hidden="true" />
             </button>
-          ))}
+          ) : null}
+
+          {shouldShowCapture ? (
+            <button
+              type="button"
+              className={styles.captureButton}
+              onClick={onCapture}
+              aria-label={captureTitle}
+              title={captureTitle}
+              disabled={disabled || captureDisabled}
+              data-camera-control="true"
+            />
+          ) : null}
         </div>
-      ) : null}
+      ) : <span aria-hidden="true" />}
 
-      {shouldShowRetake ? (
-        <button
-          type="button"
-          className={styles.retakeButton}
-          onClick={onRetake}
-          aria-label={retakeTitle}
-          title={retakeTitle}
-          disabled={disabled || retakeDisabled}
-        >
-          <RetakeIcon size={20} strokeWidth={2.2} aria-hidden="true" />
-        </button>
-      ) : null}
-
-      {shouldShowCapture ? (
-        <button
-          type="button"
-          className={styles.captureButton}
-          onClick={onCapture}
-          aria-label={captureTitle}
-          title={captureTitle}
-          disabled={disabled || captureDisabled}
-        />
-      ) : null}
+      <div className={styles.utilityControlEnd}>
+        {shouldShowSwitch ? (
+          <button
+            type="button"
+            className={styles.utilityButton}
+            onClick={onSwitchCamera}
+            aria-label={switchCameraTitle}
+            title={switchCameraTitle}
+            disabled={disabled || cameraSwitchDisabled || !cameraSwitchSupported}
+            data-camera-control="true"
+          >
+            <SwitchCameraIcon size={20} strokeWidth={2.2} aria-hidden="true" />
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -271,7 +415,7 @@ function buildFallbackAction({ fallbackActionLabel, onFallbackAction }) {
   const FallbackIcon = appIcons.projection.reset;
 
   return (
-    <button type="button" className={styles.fallbackButton} onClick={onFallbackAction}>
+    <button type="button" className={styles.fallbackButton} onClick={onFallbackAction} data-camera-control="true">
       <FallbackIcon size={18} strokeWidth={2.2} aria-hidden="true" />
       <span>{fallbackActionLabel}</span>
     </button>
@@ -284,4 +428,18 @@ function normalizeVariant(value) {
   }
 
   return 'mealScan';
+}
+
+function clampPercent(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 50;
+  return Math.min(100, Math.max(0, number));
+}
+
+function isCameraControlTarget(target) {
+  if (!target?.closest) {
+    return false;
+  }
+
+  return Boolean(target.closest('[data-camera-control="true"], button, a, input, textarea, select'));
 }

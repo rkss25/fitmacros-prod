@@ -1,3 +1,23 @@
+# Changelog
+
+## CAMERA-SHARED-UX-02 — Responsive guide, flash, switch, and tap-focus controls
+
+- Kept the existing shared `CameraComposerView` / `InAppCameraPanel` path intact for Meal Scan, Set Meal Image, and Set Profile Image; this pass adds behavior through variants instead of introducing a second camera implementation.
+- Made the persistent camera guide responsive to the camera viewport with container-based sizing and shared L-corner guide styling across meal, image, barcode, and profile variants.
+- Added shared lower-left flash controls using Lucide `Zap` / `ZapOff`, enabled only when the active camera track reports torch support.
+- Added shared lower-right camera switching using Lucide `SwitchCamera`, enabled only when multiple video inputs are available.
+- Added tap/click focus support through the shared camera panel, including a short-lived L-shaped focus indicator at the tapped point and graceful browser/device fallbacks.
+- Wired Meal Scanner, Set Meal Image, and Set Profile Image into the shared camera hardware helper without changing Firebase, scanner provider, auth, billing, ads, analytics, Firestore rules, Storage rules, Functions, or indexes.
+
+## RECENT-WORK-AUDIT-IMPLEMENTATION-01 — Camera accent, readiness, validation, and template quota repair
+
+- Replaced hardcoded camera green accents with selected app accent tokens in the shared camera panel, camera composer controls, and camera-overlay search field.
+- Added direct regression coverage for the camera composer flush-body/footer contract and extended the overlay validator so the camera gap and accent-token expectations are guarded.
+- Updated the Firebase/Auth entry-point guard and Firebase operation inventory documentation for the recent approved API/storage boundaries found by the audit.
+- Connected the Templates screen's existing weekly free-plan edit/delete usage state to successful edit and delete flows while preserving the existing store-level server quota reservation path.
+- Cleaned recent-work validation noise by isolating scanner/Firebase mocks in template tests, wrapping mobile visualViewport resize in React act, adding a recent-work targeted test script, and documenting the Recharts adapter lint exception.
+- Normalized this changelog so entries live under the main heading instead of having a detached pre-heading section.
+- No Firebase Functions, Firestore rules, Storage rules, Firestore indexes, scanner providers, billing, ads, analytics, or auth behavior changed.
 
 ## Camera composer flush-body gap fix
 
@@ -5,7 +25,6 @@
 - Preserved the stable footer/action layout; no camera media-surface rewrite was reintroduced.
 - No backend, storage, food image, scanner provider, or auth logic changed.
 
-# Changelog
 
 
 ## CAMERA-RECOVERY-01 — Restore stable camera composer layout after media-surface regression

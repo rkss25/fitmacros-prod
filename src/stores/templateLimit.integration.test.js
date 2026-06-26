@@ -19,6 +19,26 @@ vi.mock('../lib/firebase/billingRepo', () => ({
   observePremiumEntitlement: vi.fn(() => () => {}),
 }));
 
+
+vi.mock('../lib/firebase/autoLogServerSync', () => ({
+  syncMyAutoLogNow: vi.fn().mockResolvedValue({ ok: true }),
+}));
+
+vi.mock('../lib/firebase/usageQuotaApi', () => ({
+  reserveUsageQuota: vi.fn().mockResolvedValue({ allowed: true }),
+  usageQuotaTypes: {
+    templateManagement: 'template_management',
+  },
+}));
+
+vi.mock('./dailyLogStore', () => ({
+  useDailyLogStore: {
+    getState: () => ({
+      refreshTodayLog: vi.fn(),
+    }),
+  },
+}));
+
 vi.mock('../lib/network/networkErrors', () => ({
   getUserFacingNetworkMessage: getUserFacingNetworkMessageMock,
 }));

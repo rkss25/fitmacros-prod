@@ -99,3 +99,27 @@ Do not reintroduce the broken media-surface experiment: floating footer actions 
 ## Camera composer flush-body guardrail
 
 Camera composers use the shared `BottomComposer` with `bodyPadding="none"` and a stable footer action area. That flush body must keep zero bottom padding even when the shared footer exists, otherwise a dead strip appears between the camera preview and the action divider. Do not reintroduce a floating media-surface action model for this case; keep the stable footer and let the camera preview fill only the body area above it.
+
+
+## 2026-06-26 — Shared camera UI/UX enhancement
+
+The camera UI remains owned by the shared `CameraComposerView` and `InAppCameraPanel` path. Meal Scan, Set Meal Image, and Set Profile Image already use this shared path and should continue using variants instead of separate camera implementations.
+
+This pass added the following shared camera behavior:
+
+- Responsive guide sizing is handled in `InAppCameraPanel.module.css` using the camera container size, so the guide scales with the visible camera viewport instead of feeling fixed or boxy.
+- Meal Scan and Set Meal Image continue to share the meal-style guide variant; Set Profile Image now uses the same L-corner guide system with a profile variant rather than a separate profile-only guide shape.
+- Flash is exposed through the shared camera controls at the lower-left of the camera view using Lucide `Zap` / `ZapOff`. It is disabled when the camera track does not expose torch support.
+- Camera switching is exposed through the shared camera controls at the lower-right of the camera view using Lucide `SwitchCamera`. It is disabled unless more than one video input is available.
+- Tap/click focus is routed through the shared camera panel. Supported browsers/devices attempt focus through `ImageCapture` or video-track constraints; unsupported browsers simply show the temporary focus affordance without breaking capture.
+- The temporary tap-focus affordance is a small L-corner guide that appears briefly at the tap point and then disappears.
+
+Guardrails:
+
+- Do not create another camera component for profile images, meal images, or meal scan.
+- Keep future camera controls in the shared camera layer, then expose behavior through variant props.
+- Do not move camera hardware behavior into Firebase, scanner provider, auth, billing, or screen-specific business logic.
+- Keep the stable footer/action-bar model. Do not reintroduce floating footer actions over the camera preview unless the shared composer contract is redesigned and validated separately.
+
+Deployment impact: frontend redeploy only. Firebase Functions, Firestore rules, Storage rules, and Firestore indexes are not affected.
+

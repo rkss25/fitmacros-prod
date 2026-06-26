@@ -559,3 +559,15 @@ Date: 23-Jun-2026
 - Camera unavailable recovery now renders as a centered Refresh CTA inside the shared camera surface and hides unusable zoom/capture controls while unavailable.
 - Removed the obsolete split image utility files after repository-wide import verification.
 - No Firebase Functions, Firestore rules, Storage rules, Firestore indexes, quota helpers, scanner provider APIs, billing, ads, analytics, profile photo persistence, or template save semantics changed.
+
+## 2026-06-26 — Recent-work audit implementation follow-up
+
+The recent-work audit implementation completed the safe frontend/readiness repairs without changing Firebase backend behavior.
+
+- Camera composer and in-app camera styles now inherit the selected app accent through shared camera tokens instead of hardcoded green values.
+- The camera composer flush-body/footer layout is covered by component regression coverage and the overlay/sheet contract validator.
+- The Firebase/Auth entry-point guard now records the approved recent API/storage boundaries already present in the current codebase.
+- The Templates screen now uses the existing free-plan weekly management state for edit/delete entry and consumes that state only after successful edit/delete actions; the existing store-level server quota reservation remains unchanged.
+- Recent-work tests isolate scanner/Firebase modules so UI validation does not initialize unrelated Firebase/Auth clients.
+- No Firebase Functions, Firestore rules, Storage rules, Firestore indexes, scanner providers, billing, ads, analytics, or auth behavior changed.
+

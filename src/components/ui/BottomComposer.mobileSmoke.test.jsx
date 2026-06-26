@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import BottomComposer from './BottomComposer';
@@ -74,8 +74,10 @@ describe('BottomComposer mobile smoke automation', () => {
     );
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    window.visualViewport.height = 524;
-    window.dispatchEvent(new Event('resize'));
+    act(() => {
+      window.visualViewport.height = 524;
+      window.dispatchEvent(new Event('resize'));
+    });
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByLabelText('Meal name')).toBeInTheDocument();

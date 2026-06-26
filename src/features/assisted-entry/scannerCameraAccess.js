@@ -1,3 +1,9 @@
+import {
+  CAMERA_FACING_MODES,
+  buildCameraVideoConstraints,
+  normalizeCameraFacingMode,
+} from '../../components/ui/cameraHardwareControls';
+
 const MOBILE_CAMERA_WIDTH = 1280;
 const MOBILE_CAMERA_HEIGHT = 720;
 const DESKTOP_CAMERA_WIDTH = 1280;
@@ -53,37 +59,44 @@ export function getScannerCameraErrorMessage(error) {
   return error?.cameraDetails?.message || error?.message || 'Camera unavailable. Enter barcode below.';
 }
 
-function buildCameraAttempts(scannerDevice) {
+function buildCameraAttempts(scannerDevice, preferredFacingMode = CAMERA_FACING_MODES.environment) {
+  const facingMode = normalizeCameraFacingMode(preferredFacingMode);
+  const requireRearCamera = scannerDevice === 'mobile' && facingMode === CAMERA_FACING_MODES.environment;
+
   if (scannerDevice === 'mobile') {
     return [
       {
-        name: 'mobile-environment-exact',
-        requireRearCamera: true,
-        constraints: {
-          audio: false,
-          video: {
-            facingMode: { exact: 'environment' },
-            width: { ideal: MOBILE_CAMERA_WIDTH },
-            height: { ideal: MOBILE_CAMERA_HEIGHT },
-          },
-        },
+        name: `mobile-${facingMode}-exact`,
+        requireRearCamera,
+        constraints: buildCameraVideoConstraints({
+          facingMode,
+          width: MOBILE_CAMERA_WIDTH,
+          height: MOBILE_CAMERA_HEIGHT,
+          exactFacingMode: true,
+        }),
       },
       {
-        name: 'mobile-environment-validated',
-        requireRearCamera: true,
-        constraints: {
-          audio: false,
-          video: {
-            facingMode: 'environment',
-            width: { ideal: MOBILE_CAMERA_WIDTH },
-            height: { ideal: MOBILE_CAMERA_HEIGHT },
-          },
-        },
+        name: `mobile-${facingMode}-ideal`,
+        requireRearCamera,
+        constraints: buildCameraVideoConstraints({
+          facingMode,
+          width: MOBILE_CAMERA_WIDTH,
+          height: MOBILE_CAMERA_HEIGHT,
+        }),
       },
     ];
   }
 
   return [
+    {
+      name: `desktop-${facingMode}-ideal`,
+      requireRearCamera: false,
+      constraints: buildCameraVideoConstraints({
+        facingMode,
+        width: DESKTOP_CAMERA_WIDTH,
+        height: DESKTOP_CAMERA_HEIGHT,
+      }),
+    },
     {
       name: 'desktop-any-camera',
       requireRearCamera: false,
@@ -92,23 +105,16 @@ function buildCameraAttempts(scannerDevice) {
         video: true,
       },
     },
-    {
-      name: 'desktop-default-camera',
-      requireRearCamera: false,
-      constraints: {
-        audio: false,
-        video: {
-          width: { ideal: DESKTOP_CAMERA_WIDTH },
-          height: { ideal: DESKTOP_CAMERA_HEIGHT },
-        },
-      },
-    },
   ];
 }
 
 
 
-export async function startScannerCameraStream({ videoElement, maxRetries = STREAM_START_RETRY_COUNT } = {}) {
+export async function startScannerCameraStream({
+  videoElement,
+  facingMode = CAMERA_FACING_MODES.environment,
+  maxRetries = STREAM_START_RETRY_COUNT,
+} = {}) {
   if (!videoElement) {
     throw createCameraError('preview-missing', 'Camera preview unavailable.');
   }
@@ -119,7 +125,7 @@ export async function startScannerCameraStream({ videoElement, maxRetries = STRE
 
   const scannerDevice = getScannerDeviceClass();
   const permissionState = await getCameraPermissionState();
-  const attempts = buildCameraAttempts(scannerDevice);
+  const attempts = buildCameraAttempts(scannerDevice, facingMode);
   const retryCount = Math.max(1, Math.round(Number(maxRetries || STREAM_START_RETRY_COUNT)));
   let lastError = null;
 

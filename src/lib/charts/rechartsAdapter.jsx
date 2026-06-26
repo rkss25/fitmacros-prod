@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- This Vite alias intentionally mirrors Recharts component exports while applying the global animation guard. */
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 
 import { Area as RechartsArea } from 'recharts/es6/cartesian/Area.js';

@@ -1,9 +1,10 @@
 import React from 'react';
-import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const mockUpdateTemplate = vi.fn();
 const mockAddTemplate = vi.fn();
+const mockRemoveTemplate = vi.fn();
 const mockLogFromTemplate = vi.fn();
 const mockResolveFeedback = vi.fn();
 const mockShowFeedbackToast = vi.fn();
@@ -78,16 +79,23 @@ vi.mock('./components/TemplateLibraryOverviewCard', () => ({
 }));
 
 vi.mock('./components/TemplateLibrarySection', () => ({
-  default: ({ templates, onEdit }) => (
+  default: ({ templates, onEdit, onDelete }) => (
     <div>
-      {templates.map((template) => (
-        <button
-          key={template.id}
-          type="button"
-          onClick={() => onEdit(template)}
-        >
-          Edit {template.name}
-        </button>
+      {templates.map((template, index) => (
+        <div key={template.id}>
+          <button
+            type="button"
+            onClick={() => onEdit(template)}
+          >
+            Edit {template.name}
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(template.id, index)}
+          >
+            Delete {template.name}
+          </button>
+        </div>
       ))}
     </div>
   ),
@@ -107,6 +115,10 @@ vi.mock('../assisted-entry/MealScannerComposer', () => ({
 
 vi.mock('../assisted-entry/VoiceLogPlaceholderComposer', () => ({
   default: () => null,
+}));
+
+vi.mock('../assisted-entry/scannerCaptureProcessors', () => ({
+  processScannerCapture: vi.fn(),
 }));
 
 vi.mock('../../components/premium/usePremiumPrompt', () => ({
@@ -130,7 +142,7 @@ vi.mock('../../stores/templateStore.selectors', () => ({
   selectTemplateError: () => '',
   useAddTemplateAction: () => mockAddTemplate,
   useClearTemplateErrorAction: () => mockClearTemplateError,
-  useRemoveTemplateAction: () => vi.fn(),
+  useRemoveTemplateAction: () => mockRemoveTemplate,
   useSetTemplateFavoriteAction: () => vi.fn(),
   useTemplateDeleting: () => false,
   useTemplateSaving: () => false,
@@ -155,6 +167,7 @@ vi.mock('../../lib/firebase/usageQuotaApi', () => ({
   reserveUsageQuota: vi.fn().mockResolvedValue({ allowed: true }),
   usageQuotaTypes: {
     mealPhotoEditChange: 'meal_photo_edit_change',
+    templateManagement: 'template_management',
   },
 }));
 
@@ -166,13 +179,23 @@ vi.mock('../../lib/firebase/foodImageRepo', () => ({
   resolveFoodImageForSave: (...args) => mockResolveFoodImageForSave(...args),
 }));
 
+import {
+  consumeTemplateManagementUsage,
+  getTemplateManagementUsageState,
+} from '../../domain/templateUsageLimits';
 import FoodLibraryScreen from './FoodLibraryScreen';
 
 describe('FoodLibraryScreen template edit flow', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
+    window.localStorage.clear();
     mockUpdateTemplate.mockResolvedValue({ ...templateFixture, name: 'Coffee' });
     mockAddTemplate.mockResolvedValue({ ...templateFixture, id: 'new-template' });
+    mockRemoveTemplate.mockResolvedValue(templateFixture.id);
     mockLogFromTemplate.mockResolvedValue({ id: 'entry-1' });
     mockResolveFoodImageForSave.mockResolvedValue({ foodImage: null, uploaded: false });
   });
@@ -236,4 +259,38 @@ describe('FoodLibraryScreen template edit flow', () => {
     });
   });
 
+  it('consumes weekly management usage after successful free-plan edits and deletes', async () => {
+    render(<FoodLibraryScreen />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Coffee' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save changes' }).at(-1));
+
+    await waitFor(() => {
+      expect(mockUpdateTemplate).toHaveBeenCalledTimes(1);
+    });
+    expect(getTemplateManagementUsageState().count).toBe(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Coffee' }));
+
+    await waitFor(() => {
+      expect(mockRemoveTemplate).toHaveBeenCalledWith('user-1', 'template-coffee');
+    });
+    expect(getTemplateManagementUsageState().count).toBe(2);
+  });
+
+  it('blocks free-plan edit entry when weekly management usage is exhausted', () => {
+    const initialState = getTemplateManagementUsageState();
+
+    for (let index = initialState.count; index < initialState.limit; index += 1) {
+      consumeTemplateManagementUsage();
+    }
+
+    render(<FoodLibraryScreen />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Coffee' }));
+
+    expect(mockOpenPremiumPrompt).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('heading', { name: 'Edit template' })).not.toBeInTheDocument();
+    expect(mockUpdateTemplate).not.toHaveBeenCalled();
+  });
 });

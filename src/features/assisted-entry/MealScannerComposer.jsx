@@ -7,6 +7,14 @@ import {
 } from '../../lib/images/imageUtility';
 import CameraComposerView from '../../components/ui/CameraComposerView';
 import ConfirmActionSheet from '../../components/ui/ConfirmActionSheet';
+import {
+  CAMERA_FACING_MODES,
+  applyCameraTapFocus,
+  applyCameraTorch,
+  getCameraSwitchAvailability,
+  getCameraTorchState,
+  getOppositeCameraFacingMode,
+} from '../../components/ui/cameraHardwareControls';
 import ScannerResultSummary from './ScannerResultSummary';
 import {
   applyScannerCameraZoom,
@@ -77,6 +85,10 @@ export default function MealScannerComposer({
   const [zoomValue, setZoomValue] = useState(1);
   const [visualZoom, setVisualZoom] = useState(1);
   const [zoomControlsActive, setZoomControlsActive] = useState(true);
+  const [cameraFacingMode, setCameraFacingMode] = useState(CAMERA_FACING_MODES.environment);
+  const [cameraSwitchSupported, setCameraSwitchSupported] = useState(false);
+  const [cameraFlashSupported, setCameraFlashSupported] = useState(false);
+  const [cameraFlashEnabled, setCameraFlashEnabled] = useState(false);
 
   const hasCapturedPhoto = Boolean(capturedFile && capturedPreviewUrl);
   const hasReadyResult = Boolean(pendingResult);
@@ -111,6 +123,8 @@ export default function MealScannerComposer({
     setZoomCapabilities(FALLBACK_ZOOM_CAPABILITIES);
     setZoomValue(1);
     setVisualZoom(1);
+    setCameraFlashSupported(false);
+    setCameraFlashEnabled(false);
     window.clearTimeout(zoomFadeTimerRef.current);
     setZoomControlsActive(true);
   }, []);
@@ -135,12 +149,23 @@ export default function MealScannerComposer({
     setStatusText(STATUS.starting);
 
     try {
-      const session = await startScannerCameraStream({ videoElement: videoRef.current });
+      const session = await startScannerCameraStream({
+        videoElement: videoRef.current,
+        facingMode: cameraFacingMode,
+      });
       const capabilities = getScannerCameraZoomCapabilities(session.stream);
+      const torchState = getCameraTorchState(session.stream);
       cameraSessionRef.current = session;
       setZoomCapabilities(capabilities);
+      setCameraFlashSupported(torchState.supported);
+      setCameraFlashEnabled(torchState.enabled);
       setZoomValue(capabilities.current || 1);
       setVisualZoom(1);
+      getCameraSwitchAvailability().then((supported) => {
+        if (openRef.current) {
+          setCameraSwitchSupported(supported);
+        }
+      });
       scheduleZoomControlsFade();
       setStatusText(STATUS.ready);
     } catch {
@@ -149,7 +174,7 @@ export default function MealScannerComposer({
     } finally {
       setBusy(false);
     }
-  }, [clearCapturedPreview, stopCamera]);
+  }, [cameraFacingMode, clearCapturedPreview, stopCamera]);
 
   useEffect(() => {
     if (!open) {
@@ -161,6 +186,10 @@ export default function MealScannerComposer({
       setConfirmState('idle');
       setCloseConfirmOpen(false);
       setPendingResult(null);
+      setCameraFacingMode(CAMERA_FACING_MODES.environment);
+      setCameraSwitchSupported(false);
+      setCameraFlashSupported(false);
+      setCameraFlashEnabled(false);
       pinchStartRef.current = null;
       window.clearTimeout(zoomFadeTimerRef.current);
       return undefined;
@@ -193,6 +222,36 @@ export default function MealScannerComposer({
 
     setVisualZoom(Math.max(1, normalizedZoom));
     scheduleZoomControlsFade();
+  }
+
+  async function handleToggleFlash() {
+    const stream = cameraSessionRef.current?.stream || null;
+    if (!stream || hasCapturedPhoto || busy || confirmState === 'loading') {
+      return;
+    }
+
+    const nextEnabled = !cameraFlashEnabled;
+    const applied = await applyCameraTorch(stream, nextEnabled);
+    if (applied) {
+      setCameraFlashEnabled(nextEnabled);
+    }
+  }
+
+  function handleSwitchCamera() {
+    if (hasCapturedPhoto || busy || confirmState === 'loading') {
+      return;
+    }
+
+    setCameraFacingMode((currentFacingMode) => getOppositeCameraFacingMode(currentFacingMode));
+  }
+
+  function handleTapFocus(point) {
+    const stream = cameraSessionRef.current?.stream || null;
+    if (!stream || hasCapturedPhoto || busy || confirmState === 'loading') {
+      return;
+    }
+
+    applyCameraTapFocus(stream, point);
   }
 
   async function handleCapturePhoto() {
@@ -458,6 +517,16 @@ export default function MealScannerComposer({
       zoomControlsActive={zoomControlsActive}
       zoomDisabled={busy || confirmState === 'loading'}
       onZoomPreset={applyZoom}
+      showFlashToggle={!hasCapturedPhoto}
+      flashEnabled={cameraFlashEnabled}
+      flashSupported={cameraFlashSupported}
+      flashDisabled={busy || confirmState === 'loading'}
+      onToggleFlash={handleToggleFlash}
+      showCameraSwitch={!hasCapturedPhoto}
+      cameraSwitchSupported={cameraSwitchSupported}
+      cameraSwitchDisabled={busy || confirmState === 'loading'}
+      onSwitchCamera={handleSwitchCamera}
+      onTapFocus={handleTapFocus}
       showCaptureButton={!hasCapturedPhoto}
       onCapture={handleCapturePhoto}
       captureTitle="Capture meal photo"
