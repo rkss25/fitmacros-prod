@@ -214,3 +214,18 @@ The shared camera guide and tap-focus contract was tightened after mobile review
 
 Deployment impact remains frontend redeploy only. Firebase Functions, Firestore rules, Storage rules, and Firestore indexes are not affected.
 
+
+## 2026-06-26 — Camera guide centerline correction
+
+The shared camera guide must use the actual camera image center as its anchor. The previous safe-area correction kept the guide clear of the controls, but it shifted the guide upward on Android-sized viewports. That made the guide feel detached from the center of the image and from the eventual capture/crop expectation.
+
+Current contract:
+
+- Persistent guide variants are centered at `50% / 50%` of the shared `InAppCameraPanel` image area.
+- Top and bottom safe clearances may limit guide height, but they must shrink the guide around the center instead of moving the guide away from center.
+- Meal Scan and Set Meal Image use the same medium-large 4:3 guide variant.
+- Set Profile Image uses the same shared guide system with only profile variant sizing.
+- The camera preview and frozen captured-frame preview explicitly use `object-position: center center` so the visual guide and displayed image share the same center reference.
+- The guide must not overlap the zoom/capture control stack; if space is tight, reduce guide height rather than shifting the guide.
+
+Deployment impact remains frontend redeploy only. Firebase Functions, Firestore rules, Storage rules, and Firestore indexes are not affected.

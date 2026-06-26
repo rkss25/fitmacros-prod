@@ -1,5 +1,13 @@
 # Changelog
 
+## CAMERA-GUIDE-CENTERLINE-09 — Center-aligned shared guide correction
+
+- Corrected the shared camera guide after Android review so Meal Scan / Set Meal Image guides are aligned to the visual center of the camera image instead of being shifted upward by the lower control safe area.
+- Kept the guide medium-sized and bounded by shared top/bottom clearance so it shrinks around the center when space is tight instead of crossing the zoom/capture controls.
+- Explicitly set the shared camera preview and captured-frame preview to `object-position: center center` so the guide, preview, and saved-frame expectation use the same center reference.
+- Preserved the camera-only composer height ratio, shared flash/zoom/switch transparency behavior, capture-flash behavior, and real-only tap-focus behavior.
+- No Firebase, scanner provider, auth, billing, ads, analytics, Firestore rules, Storage rules, Functions, or indexes changed.
+
 
 ## CAMERA-GUIDE-SAFE-AREA-08 — Center-safe guide and taller shared camera composer
 
