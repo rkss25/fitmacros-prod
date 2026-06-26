@@ -53,14 +53,19 @@ describe('CameraComposerView', () => {
   });
 
 
-  it('renders shared flash and switch camera controls when provided', () => {
+  it('renders shared flash and switch camera controls without moving the capture center slot', () => {
     const onToggleFlash = vi.fn();
     const onSwitchCamera = vi.fn();
+    const onCapture = vi.fn();
 
     render(
       <CameraComposerView
         open
         title="Set meal image"
+        showZoomControls
+        zoomPresets={[{ label: '1x', value: 1, active: true }]}
+        showCaptureButton
+        onCapture={onCapture}
         showFlashToggle
         flashSupported
         onToggleFlash={onToggleFlash}
@@ -70,11 +75,21 @@ describe('CameraComposerView', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Turn flash on' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Switch camera' }));
+    const flashButton = screen.getByRole('button', { name: 'Turn capture flash on' });
+    const switchButton = screen.getByRole('button', { name: 'Switch camera' });
+    const captureButton = screen.getByRole('button', { name: 'Capture photo' });
 
+    fireEvent.click(flashButton);
+    fireEvent.click(switchButton);
+    fireEvent.click(captureButton);
+
+    expect(flashButton.closest('[class*="sideControlsStart"]')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '1x' }).closest('[class*="sideControlsStart"]')).toBeTruthy();
+    expect(captureButton.closest('[class*="captureControlCenter"]')).toBeTruthy();
+    expect(switchButton.closest('[class*="sideControlsEnd"]')).toBeTruthy();
     expect(onToggleFlash).toHaveBeenCalledTimes(1);
     expect(onSwitchCamera).toHaveBeenCalledTimes(1);
+    expect(onCapture).toHaveBeenCalledTimes(1);
   });
 
   it('reports normalized tap focus coordinates from the shared camera surface', () => {
@@ -102,7 +117,7 @@ describe('CameraComposerView', () => {
       toJSON: () => {},
     });
 
-    fireEvent.click(video, { clientX: 60, clientY: 45 });
+    fireEvent.pointerDown(video, { clientX: 60, clientY: 45 });
 
     expect(onTapFocus).toHaveBeenCalledWith(expect.objectContaining({
       x: 0.25,

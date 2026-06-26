@@ -187,22 +187,25 @@
 }
 
 .tapFocusIndicator {
-  --tap-focus-size: clamp(42px, 13cqw, 58px);
+  --tap-focus-size: clamp(54px, 14cqw, 68px);
+  --tap-focus-line-width: 2px;
+  --tap-focus-corner-size: 16px;
 
   position: absolute;
   z-index: 6;
   width: var(--tap-focus-size);
   height: var(--tap-focus-size);
   transform: translate(-50%, -50%);
-  color: color-mix(in srgb, var(--camera-accent) 86%, #ffffff 14%);
+  color: color-mix(in srgb, var(--camera-accent) 88%, #ffffff 12%);
+  border-radius: 5px;
   pointer-events: none;
-  animation: inAppCameraTapFocus 520ms ease-out forwards;
+  animation: inAppCameraTapFocus 620ms ease-out forwards;
 }
 
 .tapFocusCorner {
   position: absolute;
-  width: 14px;
-  height: 14px;
+  width: var(--tap-focus-corner-size);
+  height: var(--tap-focus-corner-size);
 }
 
 .tapFocusCorner::before,
@@ -210,17 +213,18 @@
   content: '';
   position: absolute;
   background: currentColor;
+  border-radius: 999px;
   box-shadow: 0 0 8px rgba(0, 0, 0, 0.32);
 }
 
 .tapFocusCorner::before {
-  width: 1px;
+  width: var(--tap-focus-line-width);
   height: 100%;
 }
 
 .tapFocusCorner::after {
   width: 100%;
-  height: 1px;
+  height: var(--tap-focus-line-width);
 }
 
 .tapFocusCornerTopLeft {
@@ -239,7 +243,11 @@
   right: 0;
 }
 
-.tapFocusCornerTopRight::before,
+.tapFocusCornerTopRight::before {
+  top: 0;
+  right: 0;
+}
+
 .tapFocusCornerTopRight::after {
   top: 0;
   right: 0;
@@ -250,7 +258,11 @@
   left: 0;
 }
 
-.tapFocusCornerBottomLeft::before,
+.tapFocusCornerBottomLeft::before {
+  bottom: 0;
+  left: 0;
+}
+
 .tapFocusCornerBottomLeft::after {
   bottom: 0;
   left: 0;
@@ -265,6 +277,15 @@
 .tapFocusCornerBottomRight::after {
   right: 0;
   bottom: 0;
+}
+
+.captureFlashOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  background: rgba(255, 255, 255, 0.82);
+  pointer-events: none;
+  animation: inAppCameraCaptureFlash 360ms ease-out forwards;
 }
 
 .statusOverlay {
@@ -338,15 +359,35 @@
 @keyframes inAppCameraTapFocus {
   0% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(1.18);
+    transform: translate(-50%, -50%) scale(1.16);
   }
 
-  18% {
+  16% {
     opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
   }
 
   100% {
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.92);
+  }
+}
+
+@keyframes inAppCameraCaptureFlash {
+  0% {
+    opacity: 0;
+  }
+
+  16% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
   }
 }

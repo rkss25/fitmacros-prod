@@ -10,10 +10,9 @@ import ConfirmActionSheet from '../../components/ui/ConfirmActionSheet';
 import {
   CAMERA_FACING_MODES,
   applyCameraTapFocus,
-  applyCameraTorch,
   getCameraSwitchAvailability,
-  getCameraTorchState,
   getOppositeCameraFacingMode,
+  runCameraCaptureFlash,
 } from '../../components/ui/cameraHardwareControls';
 import ScannerResultSummary from './ScannerResultSummary';
 import {
@@ -154,11 +153,10 @@ export default function MealScannerComposer({
         facingMode: cameraFacingMode,
       });
       const capabilities = getScannerCameraZoomCapabilities(session.stream);
-      const torchState = getCameraTorchState(session.stream);
       cameraSessionRef.current = session;
       setZoomCapabilities(capabilities);
-      setCameraFlashSupported(torchState.supported);
-      setCameraFlashEnabled(torchState.enabled);
+      setCameraFlashSupported(true);
+      setCameraFlashEnabled(false);
       setZoomValue(capabilities.current || 1);
       setVisualZoom(1);
       getCameraSwitchAvailability().then((supported) => {
@@ -224,17 +222,13 @@ export default function MealScannerComposer({
     scheduleZoomControlsFade();
   }
 
-  async function handleToggleFlash() {
+  function handleToggleFlash() {
     const stream = cameraSessionRef.current?.stream || null;
     if (!stream || hasCapturedPhoto || busy || confirmState === 'loading') {
       return;
     }
 
-    const nextEnabled = !cameraFlashEnabled;
-    const applied = await applyCameraTorch(stream, nextEnabled);
-    if (applied) {
-      setCameraFlashEnabled(nextEnabled);
-    }
+    setCameraFlashEnabled((current) => !current);
   }
 
   function handleSwitchCamera() {
@@ -275,7 +269,12 @@ export default function MealScannerComposer({
     setPendingResult(null);
 
     try {
-      const file = await captureFoodScanImageFileFromVideo(videoElement);
+      const stream = cameraSessionRef.current?.stream || null;
+      const file = await runCameraCaptureFlash(
+        stream,
+        cameraFlashEnabled,
+        () => captureFoodScanImageFileFromVideo(videoElement),
+      );
       const previewUrl = URL.createObjectURL(file);
       if (previewUrlRef.current) {
         URL.revokeObjectURL(previewUrlRef.current);

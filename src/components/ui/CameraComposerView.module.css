@@ -27,33 +27,46 @@
   bottom: clamp(10px, 3.4cqh, 18px);
   z-index: 5;
   display: grid;
-  grid-template-columns: minmax(42px, 1fr) auto minmax(42px, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: end;
-  gap: clamp(8px, 2.5cqw, 14px);
+  gap: clamp(8px, 2.4cqw, 14px);
   pointer-events: none;
 }
 
-.utilityControlStart,
-.utilityControlEnd,
-.centerControls {
+.sideControlsStart,
+.sideControlsEnd,
+.captureControlCenter {
   min-width: 0;
   display: flex;
   align-items: center;
   pointer-events: none;
 }
 
-.utilityControlStart {
-  justify-content: flex-start;
+.sideControlsStart {
+  justify-content: space-between;
+  gap: clamp(8px, 2.4cqw, 12px);
 }
 
-.utilityControlEnd {
+.sideControlsEnd {
   justify-content: flex-end;
 }
 
-.centerControls {
+.captureControlCenter {
   justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
+}
+
+.zoomControls,
+.zoomControlsFaded,
+.utilityButton {
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  background: color-mix(in srgb, #101010 66%, transparent);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: opacity 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  pointer-events: auto;
 }
 
 .zoomControls,
@@ -63,14 +76,6 @@
   justify-content: center;
   gap: 6px;
   padding: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  background: color-mix(in srgb, #101010 66%, transparent);
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.18);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition: opacity 180ms ease, background-color 180ms ease;
-  pointer-events: auto;
 }
 
 .zoomControlsFaded {
@@ -98,9 +103,7 @@
 }
 
 .captureButton,
-.retakeButton,
-.utilityButton,
-.utilityButtonActive {
+.retakeButton {
   border-radius: 999px;
   color: #fff;
   background: color-mix(in srgb, #101010 82%, transparent);
@@ -120,19 +123,12 @@
   border: 1px solid var(--camera-accent, var(--accent));
 }
 
-.utilityButton,
-.utilityButtonActive {
+.utilityButton {
   width: 44px;
   height: 44px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.utilityButtonActive {
-  color: var(--text-on-accent);
-  border-color: var(--camera-accent, var(--accent));
-  background: color-mix(in srgb, var(--camera-accent, var(--accent)) 76%, #101010 24%);
+  cursor: pointer;
 }
 
 .retakeButton {
@@ -154,8 +150,7 @@
 .zoomPresetActive:disabled,
 .captureButton:disabled,
 .retakeButton:disabled,
-.utilityButton:disabled,
-.utilityButtonActive:disabled {
+.utilityButton:disabled {
   cursor: not-allowed;
   opacity: 0.44;
 }
@@ -163,7 +158,6 @@
 .captureButton:focus-visible,
 .retakeButton:focus-visible,
 .utilityButton:focus-visible,
-.utilityButtonActive:focus-visible,
 .fallbackButton:focus-visible,
 .zoomPreset:focus-visible,
 .zoomPresetActive:focus-visible {

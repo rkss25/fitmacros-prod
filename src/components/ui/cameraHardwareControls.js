@@ -67,6 +67,35 @@ export async function applyCameraTorch(stream, enabled) {
   }
 }
 
+
+export async function runCameraCaptureFlash(stream, enabled, captureCallback) {
+  const runCapture = typeof captureCallback === 'function' ? captureCallback : async () => null;
+  if (!enabled) {
+    return runCapture();
+  }
+
+  let torchApplied = false;
+
+  try {
+    torchApplied = await applyCameraTorch(stream, true);
+    if (torchApplied) {
+      await waitForCameraFlashFrame(90);
+    }
+    return await runCapture();
+  } finally {
+    if (torchApplied) {
+      await waitForCameraFlashFrame(80);
+      await applyCameraTorch(stream, false);
+    }
+  }
+}
+
+function waitForCameraFlashFrame(ms) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
 export async function getCameraSwitchAvailability() {
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.enumerateDevices) {
     return false;

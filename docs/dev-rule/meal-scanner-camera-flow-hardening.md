@@ -109,10 +109,11 @@ This pass added the following shared camera behavior:
 
 - Responsive guide sizing is handled in `InAppCameraPanel.module.css` using the camera container size, so the guide scales with the visible camera viewport instead of feeling fixed or boxy.
 - Meal Scan and Set Meal Image continue to share the meal-style guide variant; Set Profile Image now uses the same L-corner guide system with a profile variant rather than a separate profile-only guide shape.
-- Flash is exposed through the shared camera controls at the lower-left of the camera view using Lucide `Zap` / `ZapOff`. It is disabled when the camera track does not expose torch support.
+- Flash is exposed through the shared camera controls at the lower-left of the camera view using Lucide `Zap` / `ZapOff`. It is capture-flash mode, not a continuous flashlight mode: enabling it shows a brief visual flash when the capture button is pressed and only uses hardware torch momentarily during capture when the active device supports it.
 - Camera switching is exposed through the shared camera controls at the lower-right of the camera view using Lucide `SwitchCamera`. It is disabled unless more than one video input is available.
-- Tap/click focus is routed through the shared camera panel. Supported browsers/devices attempt focus through `ImageCapture` or video-track constraints; unsupported browsers simply show the temporary focus affordance without breaking capture.
-- The temporary tap-focus affordance is a small L-corner guide that appears briefly at the tap point and then disappears.
+- Tap/click focus is routed through the shared camera panel on pointer-down. Supported browsers/devices attempt focus through `ImageCapture` or video-track constraints; unsupported browsers still show the temporary focus affordance without breaking capture.
+- The temporary tap-focus affordance is an iPhone-sized L-corner guide that appears briefly at the tap point and then disappears.
+- The capture/retake button must stay in the exact bottom-center control slot. Flash and switch controls belong in independent side slots and must not share the capture button container or shift its position.
 
 Guardrails:
 
@@ -123,3 +124,16 @@ Guardrails:
 
 Deployment impact: frontend redeploy only. Firebase Functions, Firestore rules, Storage rules, and Firestore indexes are not affected.
 
+
+
+## 2026-06-26 — Camera control layout correction
+
+After visual review on iPhone-sized camera viewport, the shared camera control layer was corrected without creating a second camera component:
+
+- Capture/retake remains geometrically centered at the bottom of the camera view.
+- Zoom remains visible in the left-side control lane instead of pushing the capture button.
+- Flash and switch camera buttons reuse the same translucent rounded treatment as the zoom pill and do not use special active rings.
+- Flash is treated as capture-flash mode, not a continuous preview flashlight.
+- Tap-focus now triggers from pointer-down on the camera surface and shows an iPhone-sized L-corner focus guide even when hardware focus APIs are unavailable.
+
+Deployment impact remains frontend redeploy only. Firebase Functions, Firestore rules, Storage rules, and Firestore indexes are not affected.

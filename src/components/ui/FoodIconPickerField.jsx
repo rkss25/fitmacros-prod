@@ -13,11 +13,10 @@ import CameraComposerView from './CameraComposerView';
 import {
   CAMERA_FACING_MODES,
   applyCameraTapFocus,
-  applyCameraTorch,
   buildCameraVideoConstraints,
   getCameraSwitchAvailability,
-  getCameraTorchState,
   getOppositeCameraFacingMode,
+  runCameraCaptureFlash,
 } from './cameraHardwareControls';
 import FoodIconBadge from './FoodIconBadge';
 import ConfirmActionSheet from './ConfirmActionSheet';
@@ -224,9 +223,8 @@ export default function FoodIconPickerField({
           videoRef.current.srcObject = stream;
           await videoRef.current.play?.();
         }
-        const torchState = getCameraTorchState(stream);
-        setCameraFlashSupported(torchState.supported);
-        setCameraFlashEnabled(torchState.enabled);
+        setCameraFlashSupported(true);
+        setCameraFlashEnabled(false);
         getCameraSwitchAvailability().then((supported) => {
           if (!cancelled) setCameraSwitchSupported(supported);
         });
@@ -443,7 +441,11 @@ export default function FoodIconPickerField({
 
     try {
       clearCameraNotice();
-      const file = await captureFoodImageFileFromVideo(videoRef.current);
+      const file = await runCameraCaptureFlash(
+        cameraStreamRef.current,
+        cameraFlashEnabled,
+        () => captureFoodImageFileFromVideo(videoRef.current),
+      );
       stopFoodImageCamera(cameraStreamRef.current);
       cameraStreamRef.current = null;
       setCameraFlashSupported(false);
@@ -486,17 +488,13 @@ export default function FoodIconPickerField({
   }
 
 
-  async function toggleCameraFlash() {
+  function toggleCameraFlash() {
     const stream = cameraStreamRef.current;
     if (!stream || cameraPreviewFile || cameraBusy || imageProcessing) {
       return;
     }
 
-    const nextEnabled = !cameraFlashEnabled;
-    const applied = await applyCameraTorch(stream, nextEnabled);
-    if (applied) {
-      setCameraFlashEnabled(nextEnabled);
-    }
+    setCameraFlashEnabled((current) => !current);
   }
 
   function switchCameraFacingMode() {

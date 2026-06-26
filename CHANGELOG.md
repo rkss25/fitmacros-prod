@@ -1,12 +1,21 @@
 # Changelog
 
+## CAMERA-CONTROL-LAYOUT-CORRECTION-01 — Centered capture, capture-flash, and tap-focus repair
+
+- Restored the camera control geometry so the capture/retake button stays in the exact bottom-center slot and is no longer pushed by flash, zoom, or switch controls.
+- Kept zoom visible in the left-side control lane, with flash at the lower-left and camera switch at the lower-right.
+- Matched flash and switch backgrounds to the existing transparent zoom-pill treatment instead of giving them separate active rings or accent-filled containers.
+- Corrected flash semantics from continuous flashlight/torch toggle to capture-flash mode: enabling flash now prepares a brief visual flash on capture and only uses hardware torch momentarily during capture when supported.
+- Fixed tap-focus visibility by removing the full camera overlay from the camera-control exclusion target, switching focus activation to pointer-down, and using a short iPhone-sized L-corner focus guide at the tap point.
+- Preserved the existing shared camera component and variants only. No Firebase, scanner provider, auth, billing, ads, analytics, Firestore rules, Storage rules, Functions, or indexes changed.
+
 ## CAMERA-SHARED-UX-02 — Responsive guide, flash, switch, and tap-focus controls
 
 - Kept the existing shared `CameraComposerView` / `InAppCameraPanel` path intact for Meal Scan, Set Meal Image, and Set Profile Image; this pass adds behavior through variants instead of introducing a second camera implementation.
 - Made the persistent camera guide responsive to the camera viewport with container-based sizing and shared L-corner guide styling across meal, image, barcode, and profile variants.
-- Added shared lower-left flash controls using Lucide `Zap` / `ZapOff`, enabled only when the active camera track reports torch support.
+- Added shared lower-left flash controls using Lucide `Zap` / `ZapOff`; the follow-up correction treats this as capture-flash mode with a visual flash and momentary hardware torch only during capture when supported.
 - Added shared lower-right camera switching using Lucide `SwitchCamera`, enabled only when multiple video inputs are available.
-- Added tap/click focus support through the shared camera panel, including a short-lived L-shaped focus indicator at the tapped point and graceful browser/device fallbacks.
+- Added tap/click focus support through the shared camera panel, including a short-lived L-shaped focus indicator at the tapped point and graceful browser/device fallbacks; the follow-up correction triggers this on pointer-down so it appears immediately.
 - Wired Meal Scanner, Set Meal Image, and Set Profile Image into the shared camera hardware helper without changing Firebase, scanner provider, auth, billing, ads, analytics, Firestore rules, Storage rules, Functions, or indexes.
 
 ## RECENT-WORK-AUDIT-IMPLEMENTATION-01 — Camera accent, readiness, validation, and template quota repair

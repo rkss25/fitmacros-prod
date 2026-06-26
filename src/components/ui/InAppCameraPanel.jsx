@@ -21,7 +21,8 @@ export default function InAppCameraPanel({
   showFocusGuide = false,
   focusGuideVariant = 'medium',
   tapFocusPoint = null,
-  onCameraClick,
+  captureFlashKey = 0,
+  onCameraPointerDown,
   showStatus = true,
   className = '',
   frame = 'card',
@@ -37,7 +38,7 @@ export default function InAppCameraPanel({
         frame === 'composerMedia' ? styles.panelComposerMedia : '',
         shouldShowFallback ? styles.panelUnavailable : '',
       )}
-      onClick={onCameraClick}
+      onPointerDown={onCameraPointerDown}
     >
       {frozenFrame ? (
         <img
@@ -61,6 +62,7 @@ export default function InAppCameraPanel({
       {shouldShowFallback ? <div className={styles.fallback} aria-hidden="true" /> : null}
       {showFocusGuide ? <FocusGuide variant={focusGuideVariant} /> : null}
       {tapFocusPoint ? <TapFocusIndicator point={tapFocusPoint} /> : null}
+      {captureFlashKey ? <span key={captureFlashKey} className={styles.captureFlashOverlay} aria-hidden="true" /> : null}
 
       {showStatus ? (
         <div className={styles.statusOverlay} role="status" aria-live="polite">
@@ -79,7 +81,7 @@ export default function InAppCameraPanel({
             styles.contentLayer,
             interactiveContent ? styles.contentLayerInteractive : '',
           )}
-          data-camera-control={interactiveContent ? 'true' : undefined}
+          data-camera-layer={interactiveContent ? 'interactive' : undefined}
         >
           {children}
         </div>

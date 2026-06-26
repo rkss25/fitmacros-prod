@@ -6,7 +6,7 @@ import ComposerActionBar from './ComposerActionBar';
 import InAppCameraPanel from './InAppCameraPanel';
 import styles from './CameraComposerView.module.css';
 
-const TAP_FOCUS_VISIBLE_MS = 520;
+const TAP_FOCUS_VISIBLE_MS = 620;
 
 const FOCUS_GUIDE_BY_VARIANT = Object.freeze({
   mealScan: 'meal',
@@ -85,8 +85,8 @@ export default function CameraComposerView({
   flashSupported = false,
   flashDisabled = false,
   onToggleFlash,
-  flashOnTitle = 'Turn flash off',
-  flashOffTitle = 'Turn flash on',
+  flashOnTitle = 'Turn capture flash off',
+  flashOffTitle = 'Turn capture flash on',
   showCameraSwitch = false,
   cameraSwitchSupported = false,
   cameraSwitchDisabled = false,
@@ -115,9 +115,24 @@ export default function CameraComposerView({
   const resolvedVideoLabel = videoLabel || VIDEO_LABEL_BY_VARIANT[normalizedVariant] || 'Camera preview';
   const tapFocusTimerRef = useRef(null);
   const [tapFocusPoint, setTapFocusPoint] = useState(null);
+  const [captureFlashKey, setCaptureFlashKey] = useState(0);
   const shouldShowStatus = typeof showStatus === 'boolean'
     ? showStatus
     : STATUS_BY_VARIANT[normalizedVariant];
+  const resolvedFallback = fallback || buildFallbackAction({ fallbackActionLabel, onFallbackAction });
+  const shouldEnableTapFocus = tapFocusEnabled
+    && !disabled
+    && !busy
+    && !unavailable
+    && !frozenFrame;
+
+  const handleCapture = useCallback((event) => {
+    if (flashEnabled) {
+      setCaptureFlashKey(Date.now());
+    }
+    onCapture?.(event);
+  }, [flashEnabled, onCapture]);
+
   const cameraControls = buildCameraControls({
     disabled,
     showZoomControls,
@@ -126,7 +141,7 @@ export default function CameraComposerView({
     zoomDisabled,
     onZoomPreset,
     showCaptureButton,
-    onCapture,
+    onCapture: handleCapture,
     captureTitle,
     captureDisabled,
     showRetakeButton,
@@ -148,15 +163,8 @@ export default function CameraComposerView({
     switchCameraTitle,
     controlsAriaLabel,
   });
-  const resolvedFallback = fallback || buildFallbackAction({ fallbackActionLabel, onFallbackAction });
   const visibleCameraControls = unavailable ? null : cameraControls;
   const hasInteractiveLayer = Boolean(overlay || resolvedFallback || visibleCameraControls);
-  const shouldEnableTapFocus = tapFocusEnabled
-    && typeof onTapFocus === 'function'
-    && !disabled
-    && !busy
-    && !unavailable
-    && !frozenFrame;
 
   useEffect(() => () => {
     window.clearTimeout(tapFocusTimerRef.current);
@@ -169,7 +177,7 @@ export default function CameraComposerView({
     }
   }, [open, shouldEnableTapFocus]);
 
-  const handleCameraClick = useCallback((event) => {
+  const handleCameraPointerDown = useCallback((event) => {
     if (!shouldEnableTapFocus || isCameraControlTarget(event.target)) {
       return;
     }
@@ -257,7 +265,8 @@ export default function CameraComposerView({
             showFocusGuide={showFocusGuide}
             focusGuideVariant={resolvedGuide}
             tapFocusPoint={tapFocusPoint}
-            onCameraClick={handleCameraClick}
+            captureFlashKey={captureFlashKey}
+            onCameraPointerDown={handleCameraPointerDown}
             showStatus={shouldShowStatus}
             interactiveContent={hasInteractiveLayer}
           >
@@ -307,9 +316,9 @@ function buildCameraControls({
   const shouldShowRetake = showRetakeButton && typeof onRetake === 'function';
   const shouldShowFlash = showFlashToggle && typeof onToggleFlash === 'function';
   const shouldShowSwitch = showCameraSwitch && typeof onSwitchCamera === 'function';
-  const hasCenterControls = shouldShowZoom || shouldShowCapture || shouldShowRetake;
+  const hasCaptureSlot = shouldShowCapture || shouldShowRetake;
 
-  if (!hasCenterControls && !shouldShowFlash && !shouldShowSwitch) {
+  if (!hasCaptureSlot && !shouldShowZoom && !shouldShowFlash && !shouldShowSwitch) {
     return null;
   }
 
@@ -319,11 +328,11 @@ function buildCameraControls({
 
   return (
     <div className={styles.cameraControls} role="group" aria-label={controlsAriaLabel} data-camera-control="true">
-      <div className={styles.utilityControlStart}>
+      <div className={styles.sideControlsStart}>
         {shouldShowFlash ? (
           <button
             type="button"
-            className={flashEnabled ? styles.utilityButtonActive : styles.utilityButton}
+            className={styles.utilityButton}
             onClick={onToggleFlash}
             aria-label={flashTitle}
             title={flashTitle}
@@ -334,61 +343,59 @@ function buildCameraControls({
             <FlashIcon size={19} strokeWidth={2.2} aria-hidden="true" />
           </button>
         ) : null}
+
+        {shouldShowZoom ? (
+          <div
+            className={zoomControlsActive ? styles.zoomControls : styles.zoomControlsFaded}
+            aria-label="Camera zoom controls"
+            data-camera-control="true"
+          >
+            {visibleZoomPresets.map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                className={preset.active ? styles.zoomPresetActive : styles.zoomPreset}
+                onClick={() => onZoomPreset?.(preset.value)}
+                aria-pressed={Boolean(preset.active)}
+                disabled={disabled || zoomDisabled}
+                data-camera-control="true"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
 
-      {hasCenterControls ? (
-        <div className={styles.centerControls}>
-          {shouldShowZoom ? (
-            <div
-              className={zoomControlsActive ? styles.zoomControls : styles.zoomControlsFaded}
-              aria-label="Camera zoom controls"
-              data-camera-control="true"
-            >
-              {visibleZoomPresets.map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  className={preset.active ? styles.zoomPresetActive : styles.zoomPreset}
-                  onClick={() => onZoomPreset?.(preset.value)}
-                  aria-pressed={Boolean(preset.active)}
-                  disabled={disabled || zoomDisabled}
-                  data-camera-control="true"
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-          ) : null}
+      <div className={styles.captureControlCenter}>
+        {shouldShowRetake ? (
+          <button
+            type="button"
+            className={styles.retakeButton}
+            onClick={onRetake}
+            aria-label={retakeTitle}
+            title={retakeTitle}
+            disabled={disabled || retakeDisabled}
+            data-camera-control="true"
+          >
+            <RetakeIcon size={20} strokeWidth={2.2} aria-hidden="true" />
+          </button>
+        ) : null}
 
-          {shouldShowRetake ? (
-            <button
-              type="button"
-              className={styles.retakeButton}
-              onClick={onRetake}
-              aria-label={retakeTitle}
-              title={retakeTitle}
-              disabled={disabled || retakeDisabled}
-              data-camera-control="true"
-            >
-              <RetakeIcon size={20} strokeWidth={2.2} aria-hidden="true" />
-            </button>
-          ) : null}
+        {shouldShowCapture ? (
+          <button
+            type="button"
+            className={styles.captureButton}
+            onClick={onCapture}
+            aria-label={captureTitle}
+            title={captureTitle}
+            disabled={disabled || captureDisabled}
+            data-camera-control="true"
+          />
+        ) : null}
+      </div>
 
-          {shouldShowCapture ? (
-            <button
-              type="button"
-              className={styles.captureButton}
-              onClick={onCapture}
-              aria-label={captureTitle}
-              title={captureTitle}
-              disabled={disabled || captureDisabled}
-              data-camera-control="true"
-            />
-          ) : null}
-        </div>
-      ) : <span aria-hidden="true" />}
-
-      <div className={styles.utilityControlEnd}>
+      <div className={styles.sideControlsEnd}>
         {shouldShowSwitch ? (
           <button
             type="button"

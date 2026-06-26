@@ -8,11 +8,10 @@ import CameraComposerView from './CameraComposerView';
 import {
   CAMERA_FACING_MODES,
   applyCameraTapFocus,
-  applyCameraTorch,
   buildCameraVideoConstraints,
   getCameraSwitchAvailability,
-  getCameraTorchState,
   getOppositeCameraFacingMode,
+  runCameraCaptureFlash,
 } from './cameraHardwareControls';
 import UserAvatar from './UserAvatar';
 import { PROFILE_AVATAR_OPTIONS } from './profileAvatarOptions';
@@ -177,9 +176,8 @@ export default function EditableAvatar({
           videoRef.current.srcObject = stream;
           await videoRef.current.play?.();
         }
-        const torchState = getCameraTorchState(stream);
-        setCameraFlashSupported(torchState.supported);
-        setCameraFlashEnabled(torchState.enabled);
+        setCameraFlashSupported(true);
+        setCameraFlashEnabled(false);
         getCameraSwitchAvailability().then((supported) => {
           if (!cancelled) setCameraSwitchSupported(supported);
         });
@@ -255,9 +253,13 @@ export default function EditableAvatar({
   async function captureCameraPhoto() {
     clearCameraNotice();
     try {
-      const file = await captureProfilePhotoFromVideo(videoRef.current, {
-        mirrored: cameraFacingMode === CAMERA_FACING_MODES.user,
-      });
+      const file = await runCameraCaptureFlash(
+        streamRef.current,
+        cameraFlashEnabled,
+        () => captureProfilePhotoFromVideo(videoRef.current, {
+          mirrored: cameraFacingMode === CAMERA_FACING_MODES.user,
+        }),
+      );
       stopCameraStream(streamRef.current);
       streamRef.current = null;
       setCameraFlashSupported(false);
@@ -312,17 +314,13 @@ export default function EditableAvatar({
     closeComposer();
   }
 
-  async function toggleCameraFlash() {
+  function toggleCameraFlash() {
     const stream = streamRef.current;
     if (!stream || cameraPreviewUrl || !cameraReady) {
       return;
     }
 
-    const nextEnabled = !cameraFlashEnabled;
-    const applied = await applyCameraTorch(stream, nextEnabled);
-    if (applied) {
-      setCameraFlashEnabled(nextEnabled);
-    }
+    setCameraFlashEnabled((current) => !current);
   }
 
   function switchCameraFacingMode() {
