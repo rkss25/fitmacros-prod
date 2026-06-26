@@ -1,6 +1,16 @@
 # Changelog
 
 
+## CAMERA-GUIDE-SAFE-AREA-08 — Center-safe guide and taller shared camera composer
+
+- Reduced the oversized shared Meal Scan / Set Meal Image guide into a control-safe center capture area so it no longer reaches into the zoom, flash, switch, or capture controls.
+- Added shared guide safe-area variables in `InAppCameraPanel.module.css` so camera guide sizing is bounded below the status pill and above the control stack.
+- Kept Set Profile Image on the same shared guide system with profile variant sizing only.
+- Made the camera composer slightly taller through the shared `BottomComposer` height-ratio API used by `CameraComposerView`, leaving non-camera composers on the existing default height.
+- Preserved the existing shared flash/zoom/switch transparency behavior, capture-flash behavior, and real-only tap-focus behavior.
+- No Firebase, scanner provider, auth, billing, ads, analytics, Firestore rules, Storage rules, Functions, or indexes changed.
+
+
 ## CAMERA-GUIDE-FOCUS-07 — Enlarged guide and real-only tap focus
 
 - Enlarged the shared Meal Scan and Set Meal Image guide sizing so the L-corner guide covers the intended capture area more naturally across tall mobile camera viewports.

@@ -42,6 +42,8 @@ export default function BottomComposer({
   surface = 'default',
   initialFocusTarget = 'first-focusable',
   heightMode = 'fixed',
+  heightRatio = 0.76,
+  minHeightRatio = 0.46,
   ariaLabel = '',
 }) {
   const titleId = useId();
@@ -95,7 +97,7 @@ export default function BottomComposer({
         isKeyboardLikelyOpen();
 
       if (keyboardResizeLocked) {
-        setSheetHeight((currentHeight) => currentHeight || getSheetGeometry({ isBottomSheet }).defaultHeight);
+        setSheetHeight((currentHeight) => currentHeight || getSheetGeometry({ isBottomSheet, heightRatio, minHeightRatio }).defaultHeight);
         return;
       }
 
@@ -106,7 +108,7 @@ export default function BottomComposer({
       }
 
       setSheetHeight((currentHeight) => {
-        const geometry = getSheetGeometry({ isBottomSheet });
+        const geometry = getSheetGeometry({ isBottomSheet, heightRatio, minHeightRatio });
         if (isKeyboardOnlyResize) {
           return currentHeight || geometry.defaultHeight;
         }
@@ -135,7 +137,7 @@ export default function BottomComposer({
       window.removeEventListener('resize', syncSheetHeight);
       viewport?.removeEventListener('resize', syncSheetHeight);
     };
-  }, [hasFooter, isBottomSheet, open, variant]);
+  }, [hasFooter, heightRatio, isBottomSheet, minHeightRatio, open, variant]);
 
 
   useLayoutEffect(() => {
@@ -165,7 +167,7 @@ export default function BottomComposer({
         return;
       }
 
-      const geometry = getSheetGeometry({ isBottomSheet });
+      const geometry = getSheetGeometry({ isBottomSheet, heightRatio, minHeightRatio });
       const nextHeight = Math.min(measuredHeight, geometry.max);
       const currentHeight = sessionMinSheetHeightRef.current || 0;
 
@@ -191,7 +193,7 @@ export default function BottomComposer({
       window.cancelAnimationFrame(secondFrameId);
       if (resizeObserver) resizeObserver.disconnect();
     };
-  }, [isBottomSheet, open]);
+  }, [heightRatio, isBottomSheet, minHeightRatio, open]);
 
 
   function scrollBodyToBottom() {
@@ -211,7 +213,7 @@ export default function BottomComposer({
     }
 
     event.preventDefault();
-    const geometry = getSheetGeometry({ isBottomSheet });
+    const geometry = getSheetGeometry({ isBottomSheet, heightRatio, minHeightRatio });
     const startingHeight = clampSheetHeight(
       sheetHeight || geometry.defaultHeight,
       geometry
@@ -491,7 +493,7 @@ export default function BottomComposer({
     : surface === 'card'
       ? styles.sheetCard
       : '';
-  const sheetGeometry = getSheetGeometry({ isBottomSheet });
+  const sheetGeometry = getSheetGeometry({ isBottomSheet, heightRatio, minHeightRatio });
   const resolvedSheetHeight = Math.max(
     sheetHeight || sheetGeometry.defaultHeight,
     sessionMinSheetHeight || 0
@@ -593,16 +595,18 @@ export default function BottomComposer({
 }
 
 
-function getSheetGeometry({ isBottomSheet }) {
+function getSheetGeometry({ isBottomSheet, heightRatio = 0.76, minHeightRatio = 0.46 }) {
   const viewportHeight = getVisualViewportHeight();
-  const targetDefaultHeight = Math.round(viewportHeight * 0.76);
+  const resolvedHeightRatio = clampRatio(heightRatio, 0.76);
+  const resolvedMinHeightRatio = clampRatio(minHeightRatio, 0.46);
+  const targetDefaultHeight = Math.round(viewportHeight * resolvedHeightRatio);
   const bottomOffset = isBottomSheet
     ? 10
     : Math.max(14, Math.round((viewportHeight - targetDefaultHeight) / 2));
   const topLimit = isBottomSheet ? 10 : 14;
   const maxHeight = Math.max(320, viewportHeight - bottomOffset - topLimit);
   const minHeight = Math.min(
-    Math.max(320, Math.round(viewportHeight * 0.46)),
+    Math.max(320, Math.round(viewportHeight * resolvedMinHeightRatio)),
     Math.max(320, maxHeight - 80)
   );
   const defaultHeight = clampSheetHeight(targetDefaultHeight, { min: minHeight, max: maxHeight });
@@ -612,6 +616,12 @@ function getSheetGeometry({ isBottomSheet }) {
 
 function clampSheetHeight(height, bounds) {
   return Math.min(bounds.max, Math.max(bounds.min, Math.round(height)));
+}
+
+function clampRatio(value, fallback) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(0.92, Math.max(0.32, number));
 }
 
 function getVisualViewportHeight() {

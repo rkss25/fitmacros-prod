@@ -277,6 +277,8 @@ describe('CameraComposerView', () => {
     expect(bottomComposerProps[0]).toMatchObject({
       bodyPadding: 'none',
       heightMode: 'fixed',
+      heightRatio: 0.82,
+      minHeightRatio: 0.54,
       surface: 'card',
     });
     expect(screen.getByTestId('camera-composer-footer')).toBeInTheDocument();

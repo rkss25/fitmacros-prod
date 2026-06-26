@@ -62,7 +62,15 @@
   --focus-guide-width: clamp(190px, 62cqw, 300px);
   --focus-guide-height: auto;
   --focus-guide-aspect: 1 / 1;
-  --focus-guide-top: 50%;
+  --focus-guide-safe-top: clamp(74px, 14cqh, 116px);
+  --focus-guide-safe-bottom: clamp(138px, 25cqh, 190px);
+  --focus-guide-usable-height: max(
+    150px,
+    calc(100cqh - var(--focus-guide-safe-top) - var(--focus-guide-safe-bottom))
+  );
+  --focus-guide-top: calc(
+    var(--focus-guide-safe-top) + (var(--focus-guide-usable-height) / 2)
+  );
   --focus-guide-corner-size: clamp(24px, 8cqw, 38px);
   --focus-guide-line-width: 1px;
 
@@ -71,6 +79,7 @@
   z-index: 2;
   width: min(var(--focus-guide-width), 88cqw);
   height: var(--focus-guide-height);
+  max-height: var(--focus-guide-usable-height);
   aspect-ratio: var(--focus-guide-aspect);
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -83,11 +92,12 @@
 
 .focusGuideMeal,
 .focusGuideImage {
-  --focus-guide-width: clamp(300px, 86cqw, 560px);
-  --focus-guide-height: clamp(360px, 58cqh, 590px);
-  --focus-guide-aspect: 1 / 1;
-  --focus-guide-top: 50%;
-  --focus-guide-corner-size: clamp(30px, 9cqw, 52px);
+  --focus-guide-width: clamp(270px, 78cqw, 500px);
+  --focus-guide-height: min(clamp(220px, 42cqh, 380px), var(--focus-guide-usable-height));
+  --focus-guide-aspect: 4 / 3;
+  --focus-guide-safe-top: clamp(78px, 14cqh, 116px);
+  --focus-guide-safe-bottom: clamp(148px, 27cqh, 202px);
+  --focus-guide-corner-size: clamp(28px, 8cqw, 44px);
 }
 
 .focusGuideBarcode {
@@ -98,11 +108,12 @@
 }
 
 .focusGuideProfile {
-  --focus-guide-width: clamp(250px, 76cqw, 400px);
-  --focus-guide-height: clamp(270px, 56cqh, 440px);
+  --focus-guide-width: clamp(230px, 70cqw, 370px);
+  --focus-guide-height: min(clamp(230px, 40cqh, 370px), var(--focus-guide-usable-height));
   --focus-guide-aspect: 1 / 1;
-  --focus-guide-top: 49%;
-  --focus-guide-corner-size: clamp(28px, 9cqw, 46px);
+  --focus-guide-safe-top: clamp(78px, 14cqh, 116px);
+  --focus-guide-safe-bottom: clamp(148px, 27cqh, 202px);
+  --focus-guide-corner-size: clamp(26px, 8cqw, 42px);
 }
 
 .focusCorner {

@@ -1,3 +1,15 @@
+## 2026-06-26 — Camera center-safe guide and shared composer height correction
+
+The shared camera guide contract was corrected after Android mobile review:
+
+- The Meal Scan and Set Meal Image guide should guide the center capture area, not dominate the full camera preview.
+- Guide sizing is now bounded by shared safe-area variables so the bottom of the guide stays above the zoom/capture/utility controls.
+- The guide is still responsive, but it uses a medium center-safe area instead of the previous oversized full-height framing.
+- Set Profile Image remains on the same shared `InAppCameraPanel` guide system with profile variant sizing only.
+- The camera composer gets a slightly taller sheet through the shared `BottomComposer` height-ratio API from `CameraComposerView`; non-camera composers keep the default shared composer height.
+- Do not solve future guide overlap with screen-specific offsets. Keep guide boundaries in the shared camera panel styles and camera composer sizing in the shared camera/composer layer.
+
+Deployment impact remains frontend redeploy only. Firebase Functions, Firestore rules, Storage rules, and Firestore indexes are not affected.
 
 ## 2026-06-26 — Camera shared control visibility behavior correction
 

@@ -87,7 +87,11 @@ includes('src/components/ui/CameraComposerView.jsx', 'onTapFocus', 'CameraCompos
 includes('src/components/ui/InAppCameraPanel.module.css', 'container-type: size;', 'InAppCameraPanel supports responsive container-based guide sizing');
 includes('src/components/ui/InAppCameraPanel.module.css', '.tapFocusIndicator', 'InAppCameraPanel keeps temporary tap-focus indicator styles');
 includes('src/components/ui/InAppCameraPanel.module.css', '--tap-focus-line-width: 1px;', 'InAppCameraPanel keeps tap-focus indicator at 1px');
-includes('src/components/ui/InAppCameraPanel.module.css', '--focus-guide-height: clamp(360px, 58cqh, 590px);', 'InAppCameraPanel keeps Meal Scan and Set Meal Image guide enlarged responsively');
+includes('src/components/ui/InAppCameraPanel.module.css', '--focus-guide-safe-bottom', 'InAppCameraPanel keeps guide sizing bounded above camera controls');
+includes('src/components/ui/InAppCameraPanel.module.css', '--focus-guide-height: min(clamp(220px, 42cqh, 380px), var(--focus-guide-usable-height));', 'InAppCameraPanel keeps Meal Scan and Set Meal Image guide centered in a control-safe capture area');
+includes('src/components/ui/CameraComposerView.jsx', 'CAMERA_COMPOSER_HEIGHT_RATIO = 0.82', 'CameraComposerView makes the shared camera composer slightly taller without changing other composers');
+includes('src/components/ui/CameraComposerView.jsx', 'heightRatio={CAMERA_COMPOSER_HEIGHT_RATIO}', 'CameraComposerView passes the camera-only height ratio through the shared BottomComposer API');
+includes('src/components/ui/BottomComposer.jsx', 'heightRatio = 0.76', 'BottomComposer keeps default sheet height unchanged for non-camera composers');
 includes('src/components/ui/InAppCameraPanel.jsx', 'data-camera-layer', 'InAppCameraPanel avoids marking the full camera layer as a camera control');
 includes('src/components/ui/InAppCameraPanel.module.css', '.captureFlashOverlay', 'InAppCameraPanel keeps visual capture-flash overlay styles');
 notIncludes('src/components/ui/InAppCameraPanel.jsx', 'focusCircle', 'InAppCameraPanel no longer uses a separate profile-only camera guide');
