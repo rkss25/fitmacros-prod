@@ -151,3 +151,15 @@ The shared camera control contract was tightened after visual review:
 
 Deployment impact remains frontend redeploy only. Firebase Functions, Firestore rules, Storage rules, and Firestore indexes are not affected.
 
+## 2026-06-26 — Camera transparent control activation correction
+
+The shared camera transparent surface remains centralized, but active opacity must be local to the touched control:
+
+- Zoom uses the shared transparent surface and its own `zoomControlsActive` state only.
+- Flash uses the same shared transparent surface style, but its active opacity is independent from zoom and switch.
+- Camera switch uses the same shared transparent surface style, but its active opacity is independent from zoom and flash.
+- A touch/pointer activation on one camera control must not make the other controls appear brighter.
+- Capture/retake remains centered, zoom remains directly above capture, flash remains lower-left, and switch remains lower-right.
+
+Deployment impact remains frontend redeploy only. Firebase Functions, Firestore rules, Storage rules, and Firestore indexes are not affected.
+

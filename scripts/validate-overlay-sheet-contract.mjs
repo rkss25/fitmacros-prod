@@ -53,8 +53,12 @@ includes('src/components/ui/CameraComposerView.jsx', 'onCameraPointerDown', 'Cam
 includes('src/components/ui/CameraComposerView.module.css', '.captureControlCenter', 'CameraComposerView keeps capture button in the centered control slot');
 includes('src/components/ui/CameraComposerView.module.css', '.centerControls', 'CameraComposerView keeps zoom stacked above the centered capture button');
 includes('src/components/ui/CameraComposerView.module.css', '.cameraControlSurface', 'CameraComposerView shares the transparent surface styling between zoom, flash, and switch controls');
-includes('src/components/ui/CameraComposerView.jsx', 'className={joinClassNames(surfaceClassName, styles.zoomControls)}', 'CameraComposerView applies shared transparent surface styling to zoom controls');
-includes('src/components/ui/CameraComposerView.jsx', 'className={joinClassNames(surfaceClassName, styles.utilityButton)}', 'CameraComposerView applies shared transparent surface styling to utility controls');
+includes('src/components/ui/CameraComposerView.jsx', 'className={joinClassNames(zoomSurfaceClassName, styles.zoomControls)}', 'CameraComposerView applies shared transparent surface styling to zoom controls');
+includes('src/components/ui/CameraComposerView.jsx', 'className={joinClassNames(flashSurfaceClassName, styles.utilityButton)}', 'CameraComposerView applies shared transparent surface styling to flash control');
+includes('src/components/ui/CameraComposerView.jsx', 'className={joinClassNames(switchSurfaceClassName, styles.utilityButton)}', 'CameraComposerView applies shared transparent surface styling to switch control');
+includes('src/components/ui/CameraComposerView.jsx', "activeUtilitySurface === 'flash'", 'CameraComposerView keeps flash transparency activation independent from zoom and switch');
+includes('src/components/ui/CameraComposerView.jsx', "activeUtilitySurface === 'switch'", 'CameraComposerView keeps switch transparency activation independent from zoom and flash');
+notIncludes('src/components/ui/CameraComposerView.jsx', 'joinClassNames(surfaceClassName, styles.utilityButton)', 'CameraComposerView does not reuse one active surface state across flash and switch');
 includes('src/components/ui/CameraComposerView.module.css', '.sideControlsStart', 'CameraComposerView keeps flash in the left side slot');
 includes('src/components/ui/CameraComposerView.module.css', '.sideControlsEnd', 'CameraComposerView keeps switch camera in the right side slot');
 includes('src/components/ui/CameraComposerView.module.css', 'grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);', 'CameraComposerView keeps capture control geometrically centered');

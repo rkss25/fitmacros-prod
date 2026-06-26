@@ -1,5 +1,13 @@
 # Changelog
 
+## CAMERA-CONTROL-TRANSPARENCY-03 — Per-control opacity activation
+
+- Corrected the shared transparent camera-control logic so zoom, flash, and camera switch still share one surface style but no longer share one active opacity state.
+- Zoom opacity now follows only `zoomControlsActive`; touching flash no longer makes zoom appear, and touching switch no longer affects zoom.
+- Flash and switch each use independent temporary activation, so touching flash only increases flash opacity and touching switch only increases switch opacity.
+- Preserved zoom above capture, centered capture/retake, lower-left flash, lower-right switch, capture-flash semantics, and tap-focus behavior.
+- No Firebase, scanner provider, auth, billing, ads, analytics, Firestore rules, Storage rules, Functions, or indexes changed.
+
 ## CAMERA-CONTROL-STACK-CORRECTION-02 — Zoom above capture and shared transparent controls
 
 - Corrected the shared camera control layout so the zoom pill sits above the centered capture/retake button again instead of sharing the left utility lane.

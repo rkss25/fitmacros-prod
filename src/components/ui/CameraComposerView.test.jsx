@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const bottomComposerProps = [];
 
@@ -93,6 +93,49 @@ describe('CameraComposerView', () => {
     expect(onToggleFlash).toHaveBeenCalledTimes(1);
     expect(onSwitchCamera).toHaveBeenCalledTimes(1);
     expect(onCapture).toHaveBeenCalledTimes(1);
+  });
+
+
+  it('keeps transparent surface activation isolated per camera control', async () => {
+    render(
+      <CameraComposerView
+        open
+        title="Set meal image"
+        showZoomControls
+        zoomControlsActive={false}
+        zoomPresets={[{ label: '1x', value: 1, active: true }]}
+        showFlashToggle
+        flashSupported
+        onToggleFlash={vi.fn()}
+        showCameraSwitch
+        cameraSwitchSupported
+        onSwitchCamera={vi.fn()}
+      />
+    );
+
+    const flashButton = screen.getByRole('button', { name: 'Turn capture flash on' });
+    const switchButton = screen.getByRole('button', { name: 'Switch camera' });
+    const zoomSurface = screen.getByLabelText('Camera zoom controls');
+
+    expect(zoomSurface.className).toContain('cameraControlSurfaceFaded');
+    expect(flashButton.className).toContain('cameraControlSurfaceFaded');
+    expect(switchButton.className).toContain('cameraControlSurfaceFaded');
+
+    fireEvent.pointerDown(flashButton);
+
+    await waitFor(() => {
+      expect(flashButton.className).not.toContain('cameraControlSurfaceFaded');
+    });
+    expect(zoomSurface.className).toContain('cameraControlSurfaceFaded');
+    expect(switchButton.className).toContain('cameraControlSurfaceFaded');
+
+    fireEvent.pointerDown(switchButton);
+
+    await waitFor(() => {
+      expect(switchButton.className).not.toContain('cameraControlSurfaceFaded');
+    });
+    expect(zoomSurface.className).toContain('cameraControlSurfaceFaded');
+    expect(flashButton.className).toContain('cameraControlSurfaceFaded');
   });
 
   it('reports normalized tap focus coordinates from the shared camera surface', () => {
