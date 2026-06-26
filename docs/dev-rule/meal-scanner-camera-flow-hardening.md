@@ -1,3 +1,18 @@
+
+## 2026-06-26 — Camera shared control visibility behavior correction
+
+The transparent camera control behavior now has one shared owner for flash, zoom, and camera switch:
+
+- Flash, zoom, and camera switch all start faded/transparent by default.
+- Touching, clicking, or focusing any one control makes only that control fully visible.
+- The touched control holds for the shared one-second visibility window, then returns to the faded transparent surface.
+- Flash being enabled must not keep the flash control bright after the shared delay.
+- Camera switch must not keep the switch control bright after the shared delay.
+- Zoom must not brighten because flash or switch was touched, and flash/switch must not brighten because zoom was touched.
+- The shared transparent surface style remains centralized in `CameraComposerView.module.css`; the shared visibility timing and activation behavior live in `CameraComposerView.jsx`.
+
+Deployment impact remains frontend redeploy only. Firebase Functions, Firestore rules, Storage rules, and Firestore indexes are not affected.
+
 # Meal Scanner camera flow hardening
 
 ## Scope

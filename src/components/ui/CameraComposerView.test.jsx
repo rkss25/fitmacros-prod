@@ -100,64 +100,82 @@ describe('CameraComposerView', () => {
   });
 
 
-  it('keeps transparent surface activation isolated per camera control with the shared delayed fade', () => {
+  it('uses one delayed visibility behavior for flash, zoom, and switch without sharing active state', () => {
     vi.useFakeTimers();
 
-    render(
-      <CameraComposerView
-        open
-        title="Set meal image"
-        showZoomControls
-        zoomControlsActive={false}
-        zoomPresets={[{ label: '1x', value: 1, active: true }]}
-        showFlashToggle
-        flashSupported
-        onToggleFlash={vi.fn()}
-        showCameraSwitch
-        cameraSwitchSupported
-        onSwitchCamera={vi.fn()}
-      />
-    );
+    function CameraControlsHarness() {
+      const [flashEnabled, setFlashEnabled] = React.useState(false);
 
+      return (
+        <CameraComposerView
+          open
+          title="Set meal image"
+          showZoomControls
+          zoomControlsActive={false}
+          zoomPresets={[{ label: '1x', value: 1, active: true }]}
+          onZoomPreset={vi.fn()}
+          showFlashToggle
+          flashEnabled={flashEnabled}
+          flashSupported
+          onToggleFlash={() => setFlashEnabled((current) => !current)}
+          showCameraSwitch
+          cameraSwitchSupported
+          onSwitchCamera={vi.fn()}
+        />
+      );
+    }
+
+    render(<CameraControlsHarness />);
+
+    const zoomSurface = screen.getByLabelText('Camera zoom controls');
+    const zoomButton = screen.getByRole('button', { name: '1x' });
     const flashButton = screen.getByRole('button', { name: 'Turn capture flash on' });
     const switchButton = screen.getByRole('button', { name: 'Switch camera' });
-    const zoomSurface = screen.getByLabelText('Camera zoom controls');
 
     expect(zoomSurface.className).toContain('cameraControlSurfaceFaded');
     expect(flashButton.className).toContain('cameraControlSurfaceFaded');
     expect(switchButton.className).toContain('cameraControlSurfaceFaded');
 
-    fireEvent.pointerDown(flashButton);
+    fireEvent.click(zoomButton);
 
-    expect(flashButton.className).not.toContain('cameraControlSurfaceFaded');
-    expect(zoomSurface.className).toContain('cameraControlSurfaceFaded');
-    expect(switchButton.className).toContain('cameraControlSurfaceFaded');
-
-    fireEvent.pointerUp(flashButton);
-
-    act(() => {
-      vi.advanceTimersByTime(999);
-    });
-
-    expect(flashButton.className).not.toContain('cameraControlSurfaceFaded');
-    expect(zoomSurface.className).toContain('cameraControlSurfaceFaded');
-    expect(switchButton.className).toContain('cameraControlSurfaceFaded');
-
-    act(() => {
-      vi.advanceTimersByTime(1);
-    });
-
+    expect(zoomSurface.className).not.toContain('cameraControlSurfaceFaded');
     expect(flashButton.className).toContain('cameraControlSurfaceFaded');
+    expect(switchButton.className).toContain('cameraControlSurfaceFaded');
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(zoomSurface.className).toContain('cameraControlSurfaceFaded');
+
+    fireEvent.click(flashButton);
+
+    const enabledFlashButton = screen.getByRole('button', { name: 'Turn capture flash off' });
+    expect(enabledFlashButton.className).not.toContain('cameraControlSurfaceFaded');
     expect(zoomSurface.className).toContain('cameraControlSurfaceFaded');
     expect(switchButton.className).toContain('cameraControlSurfaceFaded');
 
-    fireEvent.pointerDown(switchButton);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(enabledFlashButton.className).toContain('cameraControlSurfaceFaded');
+
+    fireEvent.focus(enabledFlashButton);
+
+    expect(enabledFlashButton.className).not.toContain('cameraControlSurfaceFaded');
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(enabledFlashButton.className).toContain('cameraControlSurfaceFaded');
+
+    fireEvent.click(switchButton);
 
     expect(switchButton.className).not.toContain('cameraControlSurfaceFaded');
     expect(zoomSurface.className).toContain('cameraControlSurfaceFaded');
-    expect(flashButton.className).toContain('cameraControlSurfaceFaded');
-
-    fireEvent.pointerUp(switchButton);
+    expect(enabledFlashButton.className).toContain('cameraControlSurfaceFaded');
 
     act(() => {
       vi.advanceTimersByTime(1000);
