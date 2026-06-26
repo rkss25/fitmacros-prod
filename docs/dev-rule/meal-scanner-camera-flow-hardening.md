@@ -190,3 +190,15 @@ The shared camera control opacity contract now requires zoom to start faded by d
 
 Deployment impact remains frontend redeploy only. Firebase Functions, Firestore rules, Storage rules, and Firestore indexes are not affected.
 
+## 2026-06-26 — Camera guide sizing and real-only tap-focus correction
+
+The shared camera guide and tap-focus contract was tightened after mobile review:
+
+- Meal Scan and Set Meal Image use an enlarged responsive L-corner guide sized from the camera viewport, not a small fixed-feeling target.
+- Set Profile Image continues to use the same shared guide system with profile variant sizing only.
+- Tap-focus visual feedback must not be fake. The temporary tap-focus guide appears only after the shared hardware helper confirms that a real point-of-interest focus attempt succeeded.
+- Unsupported or rejected tap-focus attempts fail silently with no guide.
+- The tap-focus guide line weight must remain 1px so it feels like a lightweight mobile camera focus affordance.
+
+Deployment impact remains frontend redeploy only. Firebase Functions, Firestore rules, Storage rules, and Firestore indexes are not affected.
+

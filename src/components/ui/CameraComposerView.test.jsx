@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const bottomComposerProps = [];
 
@@ -184,8 +184,8 @@ describe('CameraComposerView', () => {
     expect(switchButton.className).toContain('cameraControlSurfaceFaded');
   });
 
-  it('reports normalized tap focus coordinates from the shared camera surface', () => {
-    const onTapFocus = vi.fn();
+  it('shows the tap focus guide only after real focus succeeds', async () => {
+    const onTapFocus = vi.fn().mockResolvedValue(true);
 
     render(
       <CameraComposerView
@@ -217,7 +217,47 @@ describe('CameraComposerView', () => {
       xPercent: 25,
       yPercent: 25,
     }));
-    expect(document.querySelector('[class*="tapFocusIndicator"]')).toBeTruthy();
+    expect(document.querySelector('[class*="tapFocusIndicator"]')).toBeFalsy();
+
+    await waitFor(() => {
+      expect(document.querySelector('[class*="tapFocusIndicator"]')).toBeTruthy();
+    });
+  });
+
+  it('does not show a fake tap focus guide when hardware focus is unsupported', async () => {
+    const onTapFocus = vi.fn().mockResolvedValue(false);
+
+    render(
+      <CameraComposerView
+        open
+        title="Set meal image"
+        variant="mealImage"
+        onTapFocus={onTapFocus}
+      />
+    );
+
+    const video = screen.getByLabelText('Meal image camera preview');
+    video.parentElement.getBoundingClientRect = () => ({
+      left: 0,
+      top: 0,
+      width: 100,
+      height: 100,
+      right: 100,
+      bottom: 100,
+      x: 0,
+      y: 0,
+      toJSON: () => {},
+    });
+
+    fireEvent.pointerDown(video, { clientX: 50, clientY: 50 });
+
+    expect(onTapFocus).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(document.querySelector('[class*="tapFocusIndicator"]')).toBeFalsy();
   });
 
   it('keeps the shared composer body flush against its footer', () => {

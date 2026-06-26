@@ -1,6 +1,15 @@
 # Changelog
 
 
+## CAMERA-GUIDE-FOCUS-07 — Enlarged guide and real-only tap focus
+
+- Enlarged the shared Meal Scan and Set Meal Image guide sizing so the L-corner guide covers the intended capture area more naturally across tall mobile camera viewports.
+- Enlarged the profile variant through the same shared L-corner guide system instead of introducing a separate profile camera guide.
+- Changed tap-focus feedback to show only after the shared hardware focus helper confirms a real focus attempt succeeded. Unsupported or failed tap-focus attempts now stay silent to avoid false UX.
+- Kept the tap-focus guide at a thin 1px line weight and preserved the existing shared flash/zoom/switch transparency behavior.
+- No Firebase, scanner provider, auth, billing, ads, analytics, Firestore rules, Storage rules, Functions, or indexes changed.
+
+
 ## CAMERA-CONTROL-TRANSPARENCY-06 — Shared one-second control visibility
 
 - Replaced the separate zoom-versus-utility opacity paths with one shared control-surface visibility behavior for flash, zoom, and camera switch.

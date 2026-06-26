@@ -115,6 +115,7 @@ export default function CameraComposerView({
   const resolvedGuide = focusGuideVariant || FOCUS_GUIDE_BY_VARIANT[normalizedVariant] || 'medium';
   const resolvedVideoLabel = videoLabel || VIDEO_LABEL_BY_VARIANT[normalizedVariant] || 'Camera preview';
   const tapFocusTimerRef = useRef(null);
+  const tapFocusRequestRef = useRef(0);
   const [tapFocusPoint, setTapFocusPoint] = useState(null);
   const controlSurfaceTimersRef = useRef({});
   const [activeControlSurfaces, setActiveControlSurfaces] = useState(() => ({
@@ -128,6 +129,7 @@ export default function CameraComposerView({
     : STATUS_BY_VARIANT[normalizedVariant];
   const resolvedFallback = fallback || buildFallbackAction({ fallbackActionLabel, onFallbackAction });
   const shouldEnableTapFocus = tapFocusEnabled
+    && typeof onTapFocus === 'function'
     && !disabled
     && !busy
     && !unavailable
@@ -257,18 +259,26 @@ export default function CameraComposerView({
       normalizedY: y / 100,
       key: `${Date.now()}-${Math.round(x)}-${Math.round(y)}`,
     };
+    const focusRequestId = tapFocusRequestRef.current + 1;
+    tapFocusRequestRef.current = focusRequestId;
 
-    setTapFocusPoint(focusPoint);
-    window.clearTimeout(tapFocusTimerRef.current);
-    tapFocusTimerRef.current = window.setTimeout(() => {
-      setTapFocusPoint(null);
-    }, TAP_FOCUS_VISIBLE_MS);
-
-    onTapFocus?.({
+    Promise.resolve(onTapFocus?.({
       x: focusPoint.normalizedX,
       y: focusPoint.normalizedY,
       xPercent: focusPoint.x,
       yPercent: focusPoint.y,
+    })).then((focusApplied) => {
+      if (focusRequestId !== tapFocusRequestRef.current || focusApplied !== true) {
+        return;
+      }
+
+      setTapFocusPoint(focusPoint);
+      window.clearTimeout(tapFocusTimerRef.current);
+      tapFocusTimerRef.current = window.setTimeout(() => {
+        setTapFocusPoint(null);
+      }, TAP_FOCUS_VISIBLE_MS);
+    }).catch(() => {
+      // Tap-focus is hardware/browser dependent. Unsupported or rejected focus attempts stay silent.
     });
   }, [onTapFocus, shouldEnableTapFocus]);
 

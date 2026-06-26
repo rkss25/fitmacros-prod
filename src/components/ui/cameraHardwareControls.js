@@ -153,23 +153,19 @@ async function applyTrackFocusConstraints(track, point) {
   }
 
   const capabilities = track.getCapabilities?.() || {};
-  const advanced = [];
   const focusMode = resolveSupportedFocusMode(capabilities.focusMode);
 
-  if (focusMode) {
-    advanced.push({ focusMode });
-  }
-
-  if (supportsPointsOfInterest(capabilities)) {
-    advanced.push({ pointsOfInterest: [point] });
-  }
-
-  if (!advanced.length) {
+  if (!supportsPointsOfInterest(capabilities)) {
     return false;
   }
 
+  const tapFocusConstraint = { pointsOfInterest: [point] };
+  if (focusMode) {
+    tapFocusConstraint.focusMode = focusMode;
+  }
+
   try {
-    await track.applyConstraints({ advanced });
+    await track.applyConstraints({ advanced: [tapFocusConstraint] });
     return true;
   } catch {
     return false;

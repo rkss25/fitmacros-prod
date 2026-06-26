@@ -83,10 +83,11 @@
 
 .focusGuideMeal,
 .focusGuideImage {
-  --focus-guide-width: clamp(250px, 82cqw, 440px);
-  --focus-guide-aspect: 4.4 / 3;
-  --focus-guide-top: 49%;
-  --focus-guide-corner-size: clamp(28px, 9cqw, 48px);
+  --focus-guide-width: clamp(300px, 86cqw, 560px);
+  --focus-guide-height: clamp(360px, 58cqh, 590px);
+  --focus-guide-aspect: 1 / 1;
+  --focus-guide-top: 50%;
+  --focus-guide-corner-size: clamp(30px, 9cqw, 52px);
 }
 
 .focusGuideBarcode {
@@ -97,10 +98,11 @@
 }
 
 .focusGuideProfile {
-  --focus-guide-width: clamp(220px, 70cqw, 360px);
-  --focus-guide-aspect: 1 / 1.08;
-  --focus-guide-top: 48%;
-  --focus-guide-corner-size: clamp(28px, 9cqw, 44px);
+  --focus-guide-width: clamp(250px, 76cqw, 400px);
+  --focus-guide-height: clamp(270px, 56cqh, 440px);
+  --focus-guide-aspect: 1 / 1;
+  --focus-guide-top: 49%;
+  --focus-guide-corner-size: clamp(28px, 9cqw, 46px);
 }
 
 .focusCorner {
@@ -188,8 +190,8 @@
 
 .tapFocusIndicator {
   --tap-focus-size: clamp(54px, 14cqw, 68px);
-  --tap-focus-line-width: 2px;
-  --tap-focus-corner-size: 16px;
+  --tap-focus-line-width: 1px;
+  --tap-focus-corner-size: 15px;
 
   position: absolute;
   z-index: 6;
@@ -214,7 +216,7 @@
   position: absolute;
   background: currentColor;
   border-radius: 999px;
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.32);
+  box-shadow: none;
 }
 
 .tapFocusCorner::before {

@@ -242,10 +242,10 @@ export default function MealScannerComposer({
   function handleTapFocus(point) {
     const stream = cameraSessionRef.current?.stream || null;
     if (!stream || hasCapturedPhoto || busy || confirmState === 'loading') {
-      return;
+      return false;
     }
 
-    applyCameraTapFocus(stream, point);
+    return applyCameraTapFocus(stream, point);
   }
 
   async function handleCapturePhoto() {

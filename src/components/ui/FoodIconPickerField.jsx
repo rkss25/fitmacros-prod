@@ -508,10 +508,10 @@ export default function FoodIconPickerField({
   function focusCameraAtPoint(point) {
     const stream = cameraStreamRef.current;
     if (!stream || cameraPreviewFile || cameraBusy || imageProcessing) {
-      return;
+      return false;
     }
 
-    applyCameraTapFocus(stream, point);
+    return applyCameraTapFocus(stream, point);
   }
 
   const cameraPreviewStyle = cameraZoomValue > 1

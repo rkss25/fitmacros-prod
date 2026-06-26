@@ -53,7 +53,8 @@ includes('src/components/ui/CameraComposerView.module.css', 'var(--camera-accent
 includes('src/components/ui/SearchField.module.css', 'color-mix(in srgb, var(--accent) 54%', 'SearchField camera overlay focus follows selected app accent');
 includes('src/components/ui/CameraComposerView.jsx', 'showFlashToggle', 'CameraComposerView keeps shared flash control API');
 includes('src/components/ui/CameraComposerView.jsx', 'captureFlashKey', 'CameraComposerView keeps visual capture-flash feedback API');
-includes('src/components/ui/CameraComposerView.jsx', 'onCameraPointerDown', 'CameraComposerView uses immediate pointer-down tap focus');
+includes('src/components/ui/CameraComposerView.jsx', 'onCameraPointerDown', 'CameraComposerView keeps shared pointer-down tap focus entry point');
+includes('src/components/ui/CameraComposerView.jsx', 'focusApplied !== true', 'CameraComposerView shows tap-focus guide only after confirmed hardware focus');
 includes('src/components/ui/CameraComposerView.module.css', '.captureControlCenter', 'CameraComposerView keeps capture button in the centered control slot');
 includes('src/components/ui/CameraComposerView.module.css', '.centerControls', 'CameraComposerView keeps zoom stacked above the centered capture button');
 includes('src/components/ui/CameraComposerView.module.css', '.cameraControlSurface', 'CameraComposerView shares the transparent surface styling between zoom, flash, and switch controls');
@@ -80,10 +81,13 @@ includes('src/components/ui/CameraComposerView.module.css', '.sideControlsStart'
 includes('src/components/ui/CameraComposerView.module.css', '.sideControlsEnd', 'CameraComposerView keeps switch camera in the right side slot');
 includes('src/components/ui/CameraComposerView.module.css', 'grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);', 'CameraComposerView keeps capture control geometrically centered');
 includes('src/components/ui/cameraHardwareControls.js', 'runCameraCaptureFlash', 'shared camera helper keeps flash as capture-time behavior');
+includes('src/components/ui/cameraHardwareControls.js', 'if (!supportsPointsOfInterest(capabilities))', 'shared camera helper requires real point-of-interest focus support before confirming tap focus');
 includes('src/components/ui/CameraComposerView.jsx', 'showCameraSwitch', 'CameraComposerView keeps shared switch-camera control API');
 includes('src/components/ui/CameraComposerView.jsx', 'onTapFocus', 'CameraComposerView keeps shared tap-focus API');
 includes('src/components/ui/InAppCameraPanel.module.css', 'container-type: size;', 'InAppCameraPanel supports responsive container-based guide sizing');
 includes('src/components/ui/InAppCameraPanel.module.css', '.tapFocusIndicator', 'InAppCameraPanel keeps temporary tap-focus indicator styles');
+includes('src/components/ui/InAppCameraPanel.module.css', '--tap-focus-line-width: 1px;', 'InAppCameraPanel keeps tap-focus indicator at 1px');
+includes('src/components/ui/InAppCameraPanel.module.css', '--focus-guide-height: clamp(360px, 58cqh, 590px);', 'InAppCameraPanel keeps Meal Scan and Set Meal Image guide enlarged responsively');
 includes('src/components/ui/InAppCameraPanel.jsx', 'data-camera-layer', 'InAppCameraPanel avoids marking the full camera layer as a camera control');
 includes('src/components/ui/InAppCameraPanel.module.css', '.captureFlashOverlay', 'InAppCameraPanel keeps visual capture-flash overlay styles');
 notIncludes('src/components/ui/InAppCameraPanel.jsx', 'focusCircle', 'InAppCameraPanel no longer uses a separate profile-only camera guide');

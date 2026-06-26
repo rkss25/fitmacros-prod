@@ -334,10 +334,10 @@ export default function EditableAvatar({
   function focusCameraAtPoint(point) {
     const stream = streamRef.current;
     if (!stream || cameraPreviewUrl || !cameraReady) {
-      return;
+      return false;
     }
 
-    applyCameraTapFocus(stream, point);
+    return applyCameraTapFocus(stream, point);
   }
 
   return (
