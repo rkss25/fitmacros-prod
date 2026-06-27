@@ -1,3 +1,9 @@
+## 2026-06-27 — Camera guide larger center-safe follow-up
+
+- The Meal Scan / Set Meal Image shared guide was enlarged after Android viewport review because the previous correction still read too small in-device.
+- The guide remains anchored to the true image center and uses safe-bottom sizing so it should not cross the zoom/capture controls.
+- This pass did not change flash, zoom, switch, tap-focus, scanner provider, Firebase, or image-save behavior.
+
 ## 2026-06-27 — Shared composer height and centered camera guide correction
 
 - BottomComposer now uses a slightly taller default mobile sheet height for all shared composers, not just camera flows.

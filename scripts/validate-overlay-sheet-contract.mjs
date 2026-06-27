@@ -91,8 +91,9 @@ includes('src/components/ui/InAppCameraPanel.module.css', '--focus-guide-safe-bo
 includes('src/components/ui/InAppCameraPanel.module.css', '--focus-guide-top: 50%;', 'InAppCameraPanel keeps persistent camera guides aligned to the visual image center');
 includes('src/components/ui/InAppCameraPanel.module.css', '--focus-guide-centered-max-height', 'InAppCameraPanel shrinks guides around the center instead of shifting them away from the image center');
 includes('src/components/ui/InAppCameraPanel.module.css', 'object-position: center center;', 'InAppCameraPanel explicitly centers the object-fit camera preview and captured frame preview');
-includes('src/components/ui/InAppCameraPanel.module.css', '--focus-guide-height: min(clamp(258px, 43cqh, 392px), var(--focus-guide-centered-max-height));', 'InAppCameraPanel keeps Meal Scan and Set Meal Image guide slightly larger, centered, and bounded above camera controls');
-includes('src/components/ui/InAppCameraPanel.module.css', '--focus-guide-width: clamp(320px, 82cqw, 520px);', 'InAppCameraPanel keeps Meal Scan and Set Meal Image guide centered and wider without crossing camera controls');
+includes('src/components/ui/InAppCameraPanel.module.css', '--focus-guide-height: min(clamp(300px, 48cqh, 456px), var(--focus-guide-centered-max-height));', 'InAppCameraPanel keeps Meal Scan and Set Meal Image guide large enough, centered, and bounded above camera controls');
+includes('src/components/ui/InAppCameraPanel.module.css', '--focus-guide-width: clamp(360px, 90cqw, 610px);', 'InAppCameraPanel keeps Meal Scan and Set Meal Image guide wider while remaining centered and control-safe');
+includes('src/components/ui/InAppCameraPanel.module.css', 'width: min(var(--focus-guide-width), 92cqw);', 'InAppCameraPanel allows the shared meal guide to render wider than the previous too-small cap');
 includes('src/components/ui/BottomComposer.jsx', 'heightRatio = 0.82', 'BottomComposer makes all shared composers slightly taller by default');
 includes('src/components/ui/BottomComposer.jsx', 'minHeightRatio = 0.54', 'BottomComposer raises the shared minimum composer height for all composers by default');
 notIncludes('src/components/ui/CameraComposerView.jsx', 'heightRatio={CAMERA_COMPOSER_HEIGHT_RATIO}', 'CameraComposerView no longer overrides composer height separately from the shared BottomComposer default');

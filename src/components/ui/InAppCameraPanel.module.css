@@ -79,7 +79,7 @@
   position: absolute;
   inset: var(--focus-guide-top) auto auto 50%;
   z-index: 2;
-  width: min(var(--focus-guide-width), 88cqw);
+  width: min(var(--focus-guide-width), 92cqw);
   height: var(--focus-guide-height);
   max-height: var(--focus-guide-centered-max-height);
   aspect-ratio: var(--focus-guide-aspect);
@@ -94,12 +94,12 @@
 
 .focusGuideMeal,
 .focusGuideImage {
-  --focus-guide-width: clamp(320px, 82cqw, 520px);
-  --focus-guide-height: min(clamp(258px, 43cqh, 392px), var(--focus-guide-centered-max-height));
+  --focus-guide-width: clamp(360px, 90cqw, 610px);
+  --focus-guide-height: min(clamp(300px, 48cqh, 456px), var(--focus-guide-centered-max-height));
   --focus-guide-aspect: 4 / 3;
   --focus-guide-safe-top: clamp(92px, 15cqh, 128px);
-  --focus-guide-safe-bottom: clamp(160px, 24cqh, 206px);
-  --focus-guide-corner-size: clamp(30px, 8cqw, 44px);
+  --focus-guide-safe-bottom: clamp(172px, 25cqh, 222px);
+  --focus-guide-corner-size: clamp(42px, 10cqw, 62px);
 }
 
 .focusGuideBarcode {

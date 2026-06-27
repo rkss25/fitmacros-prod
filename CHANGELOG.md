@@ -1,3 +1,9 @@
+## 2026-06-27 — Camera guide larger center-safe follow-up
+
+- enlarged the shared Meal Scan / Set Meal Image camera guide again after Android viewport review
+- kept the guide anchored to the true image center while preserving the lower safe boundary above zoom/capture controls
+- increased the shared L-corner arm length so the guide reads clearly without changing flash, zoom, switch, tap-focus, scanner, or save behavior
+
 ## 2026-06-27 — Shared composer height + centered camera guide follow-up
 
 - increased the shared BottomComposer mobile default height/min-height for all composers instead of only the camera composer
