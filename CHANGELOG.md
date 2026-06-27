@@ -1,3 +1,11 @@
+## 2026-06-27 — PWA screen finalization and mobile readiness prep
+
+- removed the authenticated More COMPANY marketing section while preserving app, support, contact, legal/account, and settings rows
+- blocked authenticated marketing More screens and article detail More context rendering through a shared authenticated More access helper
+- added installed PWA/native context detection and a shared guest route gate so app-first installed sessions redirect marketing/protected guest routes to `/login`
+- updated route resolution so authenticated marketing deep links settle safely on `/today` without touching PublicRouter, AuthenticatedShell, AppShell, Firebase rules, billing, ads, analytics, scanner/camera, onboarding, simulator, or food logging
+- documented the post-change screen access matrix, Capacitor readiness status, native auth/camera blockers, and follow-up iOS/Android commands
+
 ## 2026-06-27 — Camera guide larger center-safe follow-up
 
 - enlarged the shared Meal Scan / Set Meal Image camera guide again after Android viewport review

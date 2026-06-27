@@ -36,6 +36,9 @@ vi.mock('../../app/routes.config', () => ({
     '/terms': 'terms',
     '/privacy': 'privacy',
     '/about': 'about',
+    '/support': 'support',
+    '/articles': 'articles',
+    '/articles/some-slug': 'article:some-slug',
   },
 }));
 
@@ -46,6 +49,7 @@ vi.mock('../../app/seo/routeManifest', () => ({
   },
 }));
 
+import { useRuntimeStore } from '../../stores/runtimeStore';
 import useRouteResolution from './useRouteResolution';
 
 describe('useRouteResolution', () => {
@@ -62,6 +66,7 @@ describe('useRouteResolution', () => {
     setPublicScreen = vi.fn();
     resetPublicScreen = vi.fn();
     window.history.replaceState({}, '', '/');
+    useRuntimeStore.setState({ isPwaContext: false });
   });
 
   afterEach(() => {
@@ -184,5 +189,67 @@ describe('useRouteResolution', () => {
     });
 
     expect(window.location.pathname).toBe('/features');
+  });
+
+
+  it('keeps regular browser guests on public marketing routes', () => {
+    window.history.replaceState({}, '', '/about');
+
+    renderRouteHook();
+
+    expect(window.location.pathname).toBe('/about');
+    expect(setPublicScreen).toHaveBeenCalledWith('about');
+  });
+
+  it('redirects PWA guests from root to /login', () => {
+    useRuntimeStore.setState({ isPwaContext: true });
+    window.history.replaceState({}, '', '/');
+
+    renderRouteHook();
+
+    expect(window.location.pathname).toBe('/login');
+    expect(setPublicScreen).toHaveBeenCalledWith('login');
+  });
+
+  it('redirects PWA guests from marketing routes to /login', () => {
+    useRuntimeStore.setState({ isPwaContext: true });
+    window.history.replaceState({}, '', '/about');
+
+    renderRouteHook();
+
+    expect(window.location.pathname).toBe('/login');
+    expect(setPublicScreen).toHaveBeenCalledWith('login');
+  });
+
+  it('redirects PWA guests from article detail routes to /login', () => {
+    useRuntimeStore.setState({ isPwaContext: true });
+    window.history.replaceState({}, '', '/articles/some-slug');
+
+    renderRouteHook();
+
+    expect(window.location.pathname).toBe('/login');
+    expect(setPublicScreen).toHaveBeenCalledWith('login');
+  });
+
+  it('keeps PWA guests on allowed utility routes', () => {
+    useRuntimeStore.setState({ isPwaContext: true });
+    window.history.replaceState({}, '', '/support');
+
+    renderRouteHook();
+
+    expect(window.location.pathname).toBe('/support');
+    expect(setPublicScreen).toHaveBeenCalledWith('support');
+  });
+
+  it('redirects authenticated marketing deep links to /today', () => {
+    window.history.replaceState({}, '', '/about');
+
+    renderRouteHook({
+      userId: 'user_123',
+      activeTab: 'dashboard',
+    });
+
+    expect(window.location.pathname).toBe('/today');
+    expect(openMoreContextScreen).not.toHaveBeenCalledWith('about');
   });
 });

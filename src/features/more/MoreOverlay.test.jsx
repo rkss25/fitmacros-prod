@@ -182,3 +182,43 @@ describe('MoreOverlay premium visibility', () => {
 });
 
 // FILE: /src/features/more/MoreOverlay.test.jsx
+
+describe('MoreOverlay authenticated access sections', () => {
+  it('does not render the authenticated COMPANY section or marketing rows', () => {
+    render(<MoreOverlay />);
+
+    expect(screen.queryByText('COMPANY')).not.toBeInTheDocument();
+    expect(screen.queryByText('Home')).not.toBeInTheDocument();
+    expect(screen.queryByText('About')).not.toBeInTheDocument();
+    expect(screen.queryByText('Features')).not.toBeInTheDocument();
+    expect(screen.queryByText('Pricing')).not.toBeInTheDocument();
+    expect(screen.queryByText('Articles')).not.toBeInTheDocument();
+    expect(screen.queryByText('Roadmap')).not.toBeInTheDocument();
+    expect(screen.queryByText('Careers')).not.toBeInTheDocument();
+  });
+
+  it('keeps app, support, contact, legal, account, and settings rows available', () => {
+    render(<MoreOverlay />);
+
+    expect(screen.getByText('APP')).toBeInTheDocument();
+    expect(screen.getByText('Simulator')).toBeInTheDocument();
+    expect(screen.getByText('HELP & SUPPORT')).toBeInTheDocument();
+    expect(screen.getByText('Install App')).toBeInTheDocument();
+    expect(screen.getByText('Support Center')).toBeInTheDocument();
+    expect(screen.getByText('Troubleshooting')).toBeInTheDocument();
+    expect(screen.getByText('FAQ')).toBeInTheDocument();
+    expect(screen.getByText('Status')).toBeInTheDocument();
+    expect(screen.getByText('CONTACT')).toBeInTheDocument();
+    expect(screen.getByText('Contact')).toBeInTheDocument();
+    expect(screen.getByText('Feedback')).toBeInTheDocument();
+    expect(screen.getByText('LEGAL & ACCOUNT')).toBeInTheDocument();
+    expect(screen.getByText('Terms of Service')).toBeInTheDocument();
+    expect(screen.getByText('Privacy Policy')).toBeInTheDocument();
+    expect(screen.getByText('Cookie Preferences')).toBeInTheDocument();
+    expect(screen.getByText('Delete Account')).toBeInTheDocument();
+    expect(screen.getByText('SETTINGS')).toBeInTheDocument();
+    expect(screen.getByText('Theme')).toBeInTheDocument();
+    expect(screen.getByText('Accent')).toBeInTheDocument();
+    expect(screen.getByText('Sign out')).toBeInTheDocument();
+  });
+});

@@ -303,10 +303,6 @@ export default function MoreOverlay() {
     navigateToMoreScreen('install-app');
   }
 
-  function handleHome() {
-    navigateToMoreScreen('home');
-  }
-
   function handleGoPremium() {
     navigateToTab('premium');
   }
@@ -540,17 +536,6 @@ export default function MoreOverlay() {
                 onClick={handleSimulator}
               />
             </MenuSection>
-
-            <MenuSection label="COMPANY">
-              <MenuRow icon={<appIcons.more.home {...rowIconProps} />} label="Home" onClick={handleHome} />
-              <MenuRow icon={<appIcons.more.about {...rowIconProps} />} label="About" onClick={() => navigateToMoreScreen('about')} />
-              <MenuRow icon={<appIcons.more.features {...rowIconProps} />} label="Features" onClick={() => navigateToMoreScreen('features')} />
-              <MenuRow icon={<appIcons.more.pricing {...rowIconProps} />} label="Pricing" onClick={() => navigateToMoreScreen('pricing')} />
-              <MenuRow icon={<appIcons.more.articles {...rowIconProps} />} label="Articles" onClick={() => navigateToMoreScreen('articles')} />
-              <MenuRow icon={<appIcons.more.roadmap {...rowIconProps} />} label="Roadmap" onClick={() => navigateToMoreScreen('roadmap')} />
-              <MenuRow icon={<appIcons.more.careers {...rowIconProps} />} label="Careers" onClick={() => navigateToMoreScreen('careers')} />
-            </MenuSection>
-
             <MenuSection label="HELP & SUPPORT">
               {installEntryVisible ? (
                 <MenuRow icon={<appIcons.more.install {...rowIconProps} />} label="Install App" onClick={handleInstallApp} />

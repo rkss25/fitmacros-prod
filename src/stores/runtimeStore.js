@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { getIsPwaContext } from '../lib/pwa/isPwaContext';
 import { safeSetStoreState } from '../lib/stores/storeSafety';
 
 const MAX_RUNTIME_ISSUES = 10;
@@ -23,6 +24,7 @@ export const useRuntimeStore = create((set) => ({
   blockingRuntimeIssue: null,
   runtimeIssues: [],
   bootstrapRetryToken: 0,
+  isPwaContext: getIsPwaContext(),
 
   setBlockingRuntimeIssue: (issue) =>
     safeSetStoreState(

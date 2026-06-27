@@ -16,6 +16,10 @@ export function useBootstrapRetryToken() {
   return useRuntimeStore((state) => state.bootstrapRetryToken);
 }
 
+export function useIsPwaContext() {
+  return useRuntimeStore((state) => state.isPwaContext);
+}
+
 export function useRequestBootstrapRetryAction() {
   return useRuntimeStore((state) => state.requestBootstrapRetry);
 }

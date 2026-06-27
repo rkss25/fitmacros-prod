@@ -1,6 +1,6 @@
 # fitmacros PWA current implementation
 
-Updated: 2026-06-08
+Updated: 2026-06-27
 
 ## Purpose
 
@@ -9,6 +9,13 @@ This is the single source of truth for the current fitmacros PWA implementation.
 The current PWA is **not** a native-app replacement and does **not** support offline food logging, queued writes, background sync, or authenticated data caching.
 
 ## Current product contract
+
+### Installed app route access
+
+- Regular browser guests keep full public marketing access.
+- Installed PWA/native guests are app-first: `/`, `/about`, `/features`, `/pricing`, `/articles`, `/articles/*`, `/roadmap`, `/careers`, and protected app routes redirect to `/login`.
+- Installed PWA/native guests can still access `/login`, `/terms`, `/privacy`, `/cookies`, `/delete-account`, `/status`, `/contact`, `/support`, `/faq`, `/troubleshooting`, and `/feedback`.
+- Authenticated users do not see the COMPANY marketing section in More, and authenticated marketing deep links settle to `/today`.
 
 ### Install App
 
@@ -25,7 +32,7 @@ The current PWA is **not** a native-app replacement and does **not** support off
 
 - Manifest launch stays neutral through `public/manifest.webmanifest`.
 - Logged-in users should proceed to Today.
-- Logged-out users currently follow the app’s normal public/auth routing.
+- Logged-out users in regular browsers keep normal public/auth routing. Logged-out users in installed PWA/native app context are routed to `/login` for landing, marketing, article, and protected app routes while utility/legal/support routes remain available.
 - Startup update recovery can apply automatically before the user enters the app shell.
 - In-app update prompts must wait until the app shell is entered and must use the shared toast system.
 
@@ -94,6 +101,7 @@ After the authenticated app shell is entered:
 - `src/lib/pwa/pwaUpdateEvents.js` — update state and activation events.
 - `src/lib/pwa/installPromptStore.js` — install prompt lifecycle and local install-state measurement.
 - `src/lib/pwa/pwaRuntime.js` — PWA helpers, connection-aware preload helpers, and local install measurement utilities.
+- `src/lib/pwa/isPwaContext.js` and `src/lib/pwa/pwaRouteGate.js` — installed PWA/native context and guest screen-access helpers.
 - `src/lib/hooks/usePwaInstallPrompt.js` — hook used by Install App surfaces.
 
 ### Recovery and app-shell state
@@ -191,6 +199,7 @@ Important validation scripts:
 
 - `scripts/validate-pwa-assets.mjs`
 - `scripts/validate-pwa-runtime.mjs`
+- `scripts/validate-pwa-screen-access.mjs`
 - `scripts/validate-pwa-install-productization.mjs`
 - `scripts/validate-mobile-browser-smoke.mjs`
 - `scripts/validate-overlay-sheet-contract.mjs`

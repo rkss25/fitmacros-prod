@@ -6,30 +6,13 @@ import {
   getAppTabForPath,
   publicRouteMap,
 } from '../../app/routes.config';
+import { AUTHENTICATED_MORE_PATH_BY_SCREEN } from '../../app/authenticatedMoreScreenAccess';
 import { getNormalizedPath } from '../../app/seo/routeManifest';
-
-const morePathByScreen = {
-  home: '/',
-  about: '/about',
-  features: '/features',
-  pricing: '/pricing',
-  contact: '/contact',
-  support: '/support',
-  careers: '/careers',
-  articles: '/articles',
-  roadmap: '/roadmap',
-  feedback: '/feedback',
-  cookies: '/cookies',
-  faq: '/faq',
-  troubleshooting: '/troubleshooting',
-  'delete-account': '/delete-account',
-  status: '/status',
-  terms: '/terms',
-  privacy: '/privacy',
-};
+import { isBlockedPwaScreen } from '../pwa/pwaRouteGate';
+import { useRuntimeStore } from '../../stores/runtimeStore';
 
 const moreScreenByPath = Object.fromEntries(
-  Object.entries(morePathByScreen).map(([screen, path]) => [path, screen])
+  Object.entries(AUTHENTICATED_MORE_PATH_BY_SCREEN).map(([screen, path]) => [path, screen])
 );
 
 function readBrowserLocation() {
@@ -47,9 +30,9 @@ function getAuthenticatedPath({ activeTab, moreContextScreen }) {
   if (
     activeTab === 'more' &&
     moreContextScreen &&
-    morePathByScreen[moreContextScreen]
+    AUTHENTICATED_MORE_PATH_BY_SCREEN[moreContextScreen]
   ) {
-    return morePathByScreen[moreContextScreen];
+    return AUTHENTICATED_MORE_PATH_BY_SCREEN[moreContextScreen];
   }
 
   return appRouteByTab[activeTab] || appRouteByTab.dashboard;
@@ -195,6 +178,13 @@ export default function useRouteResolution({
       const rawBrowserPathname = window.location.pathname || '/';
       const browserPublicScreen = publicRouteMap[browserPathname] || null;
       const isPublicPath = browserPathname === '/' || Boolean(browserPublicScreen);
+      const isPwaContext = useRuntimeStore.getState().isPwaContext === true;
+
+      if (isPwaContext && (!isPublicPath || isBlockedPwaScreen(browserPublicScreen))) {
+        setPublicScreen('login');
+        syncBrowserLocation('/login', { replace: true });
+        return;
+      }
 
       setPublicScreen(browserPublicScreen);
 
@@ -263,7 +253,7 @@ export default function useRouteResolution({
 
         // After applying, ensure URL is clean (no trailing slashes etc.)
         const expectedPath = route.moreScreen
-          ? morePathByScreen[route.moreScreen]
+          ? AUTHENTICATED_MORE_PATH_BY_SCREEN[route.moreScreen]
           : appRouteByTab[route.tab] || appRouteByTab.dashboard;
 
         if (getNormalizedPath(window.location.pathname) !== expectedPath) {
