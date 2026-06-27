@@ -42,8 +42,8 @@ export default function BottomComposer({
   surface = 'default',
   initialFocusTarget = 'first-focusable',
   heightMode = 'fixed',
-  heightRatio = 0.76,
-  minHeightRatio = 0.46,
+  heightRatio = 0.82,
+  minHeightRatio = 0.54,
   ariaLabel = '',
 }) {
   const titleId = useId();
@@ -595,10 +595,10 @@ export default function BottomComposer({
 }
 
 
-function getSheetGeometry({ isBottomSheet, heightRatio = 0.76, minHeightRatio = 0.46 }) {
+function getSheetGeometry({ isBottomSheet, heightRatio = 0.82, minHeightRatio = 0.54 }) {
   const viewportHeight = getVisualViewportHeight();
-  const resolvedHeightRatio = clampRatio(heightRatio, 0.76);
-  const resolvedMinHeightRatio = clampRatio(minHeightRatio, 0.46);
+  const resolvedHeightRatio = clampRatio(heightRatio, 0.82);
+  const resolvedMinHeightRatio = clampRatio(minHeightRatio, 0.54);
   const targetDefaultHeight = Math.round(viewportHeight * resolvedHeightRatio);
   const bottomOffset = isBottomSheet
     ? 10

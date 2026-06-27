@@ -8,9 +8,6 @@ import styles from './CameraComposerView.module.css';
 
 const TAP_FOCUS_VISIBLE_MS = 620;
 const CONTROL_SURFACE_VISIBLE_MS = 1000;
-const CAMERA_COMPOSER_HEIGHT_RATIO = 0.82;
-const CAMERA_COMPOSER_MIN_HEIGHT_RATIO = 0.54;
-
 const FOCUS_GUIDE_BY_VARIANT = Object.freeze({
   mealScan: 'meal',
   barcode: 'barcode',
@@ -295,8 +292,6 @@ export default function CameraComposerView({
       dismissOnBackdrop={dismissOnBackdrop}
       headerAlign={headerAlign}
       heightMode={heightMode}
-      heightRatio={CAMERA_COMPOSER_HEIGHT_RATIO}
-      minHeightRatio={CAMERA_COMPOSER_MIN_HEIGHT_RATIO}
       initialFocusTarget={initialFocusTarget}
       bodyPadding="none"
       zIndex={zIndex}

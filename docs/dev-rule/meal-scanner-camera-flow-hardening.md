@@ -1,3 +1,11 @@
+## 2026-06-27 — Shared composer height and centered camera guide correction
+
+- BottomComposer now uses a slightly taller default mobile sheet height for all shared composers, not just camera flows.
+- CameraComposerView no longer overrides the sheet height separately; camera flows inherit the shared composer default.
+- Meal Scan and Set Meal Image keep the same shared 4:3 guide variant, but the guide is now slightly larger while still anchored to the true visual center of the preview.
+- The guide remains bounded above the zoom/capture controls through shared safe-bottom sizing so it does not cross the control stack.
+- Tap-focus stays real-only: the 1px tap-focus guide appears only after a confirmed point-of-interest focus attempt succeeds through browser-exposed camera APIs. Native iPhone hardware focus capability does not guarantee equivalent PWA tap-focus support if Safari/WebKit does not expose the point-focus API.
+
 ## 2026-06-26 — Camera center-safe guide and shared composer height correction
 
 The shared camera guide contract was corrected after Android mobile review:

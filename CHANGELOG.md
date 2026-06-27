@@ -1,3 +1,10 @@
+## 2026-06-27 — Shared composer height + centered camera guide follow-up
+
+- increased the shared BottomComposer mobile default height/min-height for all composers instead of only the camera composer
+- removed the camera-only BottomComposer height override from CameraComposerView
+- made the shared Meal Scan / Set Meal Image guide slightly larger while keeping it centered on the preview and bounded above the zoom/capture controls
+- updated shared tests, overlay validator checks, and camera-flow documentation for the new shared-layer contract
+
 # Changelog
 
 ## CAMERA-GUIDE-CENTERLINE-09 — Center-aligned shared guide correction

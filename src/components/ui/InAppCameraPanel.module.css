@@ -63,8 +63,8 @@
   --focus-guide-width: clamp(190px, 62cqw, 300px);
   --focus-guide-height: auto;
   --focus-guide-aspect: 1 / 1;
-  --focus-guide-safe-top: clamp(76px, 14cqh, 116px);
-  --focus-guide-safe-bottom: clamp(132px, 23cqh, 182px);
+  --focus-guide-safe-top: clamp(82px, 14cqh, 120px);
+  --focus-guide-safe-bottom: clamp(144px, 23cqh, 190px);
   --focus-guide-centered-max-height: max(
     150px,
     min(
@@ -94,11 +94,11 @@
 
 .focusGuideMeal,
 .focusGuideImage {
-  --focus-guide-width: clamp(300px, 78cqw, 480px);
-  --focus-guide-height: min(clamp(240px, 40cqh, 360px), var(--focus-guide-centered-max-height));
+  --focus-guide-width: clamp(320px, 82cqw, 520px);
+  --focus-guide-height: min(clamp(258px, 43cqh, 392px), var(--focus-guide-centered-max-height));
   --focus-guide-aspect: 4 / 3;
-  --focus-guide-safe-top: clamp(88px, 15cqh, 122px);
-  --focus-guide-safe-bottom: clamp(146px, 24cqh, 190px);
+  --focus-guide-safe-top: clamp(92px, 15cqh, 128px);
+  --focus-guide-safe-bottom: clamp(160px, 24cqh, 206px);
   --focus-guide-corner-size: clamp(30px, 8cqw, 44px);
 }
 
