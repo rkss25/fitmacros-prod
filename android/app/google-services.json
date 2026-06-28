@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "971086297704",
+    "project_id": "fitmacros-219b1",
+    "storage_bucket": "fitmacros-219b1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:971086297704:android:a8d105a12df98e8b3799dd",
+        "android_client_info": {
+          "package_name": "app.fitmacros.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "971086297704-gjt2a5ghndj5eu6adfushn2vrsbtlhhe.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAwZp4Qst7FzvZBk2EtQRg-z29mxRUbCHM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "971086297704-gjt2a5ghndj5eu6adfushn2vrsbtlhhe.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "971086297704-ph53t6enssrpdoacgv0kmt9qu3raha9a.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "app.fitmacros.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
