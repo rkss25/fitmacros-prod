@@ -238,6 +238,72 @@ export const useAuthStore = create((set, get) => ({
     let latestObservedUser = null;
     let hasObservedAuthState = false;
 
+    const isNativeGuestAuthReadyFallbackEnabled = () => {
+      const protocol = String(globalThis.location?.protocol || '').toLowerCase();
+
+      return protocol === 'capacitor:' || protocol === 'ionic:';
+    };
+
+    const scheduleNativeGuestAuthReadyFallback = () => {
+      if (!isNativeGuestAuthReadyFallbackEnabled()) {
+        return;
+      }
+
+      globalThis.setTimeout?.(() => {
+        const currentState = get();
+
+        if (
+          disposed ||
+          hasObservedAuthState ||
+          currentState.authReady ||
+          currentState.user
+        ) {
+          return;
+        }
+
+        clearAnalyticsUserContext();
+
+        safeSetStoreState(
+          set,
+          {
+            user: null,
+            authLoading: false,
+            authReady: true,
+            authError: currentState.authError || '',
+            googleLoginInProgress: false,
+            facebookLoginInProgress: false,
+            emailLinkStatus: currentState.emailLinkStatus === 'needs_email'
+              ? 'needs_email'
+              : 'idle',
+            emailLinkEmail: currentState.emailLinkEmail || '',
+            authProviderInProgress: currentState.emailLinkStatus === 'needs_email'
+              ? AUTH_PROVIDER_IDS.EMAIL_LINK
+              : '',
+            authLastProvider: currentState.emailLinkStatus === 'needs_email'
+              ? AUTH_PROVIDER_IDS.EMAIL_LINK
+              : '',
+            authLoginHandoffActive: false,
+            adminClaims: { ...DEFAULT_ADMIN_CLAIMS, adminScopes: {} },
+            adminClaimsStatus: 'idle',
+            adminPlanSimulationMode: ADMIN_PLAN_SIMULATION_MODES.ACTUAL,
+            adminPremiumOverrideEnabled: false,
+            authBootstrapProfile: null,
+            authBootstrapWasCreated: false,
+            authBootstrapStatus: 'idle',
+          },
+          {
+            storeName: 'authStore',
+            actionName: 'init_auth_native_guest_ready_timeout',
+          }
+        );
+
+        trackEvent(analyticsEvents.authInitialized, {
+          authenticated: false,
+          fallback: 'native_guest_ready_timeout',
+        });
+      }, 5000);
+    };
+
     const syncResolvedAuthState = async (user) => {
       try {
         emitStoreEvent(storeEvents.authUserChanged, {
@@ -460,6 +526,8 @@ export const useAuthStore = create((set, get) => ({
 
       return resolveGoogleRedirectSignInResult();
     };
+
+    scheduleNativeGuestAuthReadyFallback();
 
     void resolveInitialAuthIntent()
       .then((result) => {
