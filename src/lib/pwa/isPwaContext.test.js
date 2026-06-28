@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { getIsPwaContext } from './isPwaContext';
+import { getIsCapacitorNativeContext, getIsPwaContext } from './isPwaContext';
 
 function setStandaloneDisplayMode(isStandalone = false) {
   Object.defineProperty(window, 'matchMedia', {
@@ -69,5 +69,12 @@ describe('getIsPwaContext', () => {
     setCapacitorNative(true);
 
     expect(getIsPwaContext()).toBe(true);
+    expect(getIsCapacitorNativeContext()).toBe(true);
+  });
+
+  it('returns false for explicit non-native Capacitor sessions', () => {
+    setCapacitorNative(false);
+
+    expect(getIsCapacitorNativeContext()).toBe(false);
   });
 });

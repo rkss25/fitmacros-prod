@@ -10,6 +10,8 @@ import {
   signOut,
 } from 'firebase/auth';
 import { auth, appRuntimeConfig } from './client';
+import { getIsCapacitorNativeContext } from '../pwa/isPwaContext';
+import { signInWithNativeGoogle, signOutNativeGoogle } from './nativeGoogleAuth';
 import {
   clearPendingGoogleRedirect,
   getGoogleSignInInteractionMode,
@@ -192,10 +194,19 @@ export async function completePendingEmailLinkSignIn(link = getCurrentHref()) {
 }
 
 export function getPreferredGoogleSignInMethod() {
+  if (getIsCapacitorNativeContext()) {
+    return 'native';
+  }
+
   return getGoogleSignInInteractionMode();
 }
 
 export async function signInWithGoogle() {
+  if (getIsCapacitorNativeContext()) {
+    clearPendingGoogleRedirect();
+    return signInWithNativeGoogle();
+  }
+
   const preferredMethod = getGoogleSignInInteractionMode();
 
   if (preferredMethod === 'redirect') {
@@ -297,6 +308,7 @@ export async function signOutUser() {
 
   try {
     await signOut(auth);
+    await signOutNativeGoogle();
   } finally {
     clearPendingGoogleRedirect();
   }

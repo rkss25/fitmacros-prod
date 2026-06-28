@@ -5,6 +5,8 @@ const addFacebookScopeMock = vi.fn();
 const signInWithPopupMock = vi.fn();
 const signInWithRedirectMock = vi.fn();
 const signOutMock = vi.fn();
+const signInWithCredentialMock = vi.fn();
+const googleCredentialMock = vi.fn();
 const getRedirectResultMock = vi.fn();
 const isSignInWithEmailLinkMock = vi.fn();
 const fetchMock = vi.fn();
@@ -17,21 +19,27 @@ const hasPendingGoogleRedirectMock = vi.fn();
 const markPendingGoogleRedirectMock = vi.fn();
 const shouldRetryGoogleSignInWithRedirectMock = vi.fn();
 
-vi.mock('firebase/auth', () => ({
-  FacebookAuthProvider: vi.fn().mockImplementation(() => ({
-    addScope: addFacebookScopeMock,
-  })),
-  GoogleAuthProvider: vi.fn().mockImplementation(() => ({
+vi.mock('firebase/auth', () => {
+  const GoogleAuthProviderMock = vi.fn().mockImplementation(() => ({
     setCustomParameters: setCustomParametersMock,
-  })),
+  }));
+  GoogleAuthProviderMock.credential = googleCredentialMock;
+
+  return {
+    FacebookAuthProvider: vi.fn().mockImplementation(() => ({
+      addScope: addFacebookScopeMock,
+    })),
+    GoogleAuthProvider: GoogleAuthProviderMock,
   getRedirectResult: getRedirectResultMock,
   isSignInWithEmailLink: isSignInWithEmailLinkMock,
   onAuthStateChanged: onAuthStateChangedMock,
   signInWithEmailLink: signInWithEmailLinkMock,
   signInWithPopup: signInWithPopupMock,
   signInWithRedirect: signInWithRedirectMock,
-  signOut: signOutMock,
-}));
+    signOut: signOutMock,
+    signInWithCredential: signInWithCredentialMock,
+  };
+});
 
 vi.mock('./client', () => ({
   auth: {
@@ -50,6 +58,15 @@ vi.mock('./client', () => ({
 }));
 
 
+vi.mock('../pwa/isPwaContext', () => ({
+  getIsCapacitorNativeContext: vi.fn(() => false),
+}));
+
+vi.mock('./nativeGoogleAuth', () => ({
+  signInWithNativeGoogle: vi.fn(),
+  signOutNativeGoogle: vi.fn(() => Promise.resolve({ skipped: true })),
+}));
+
 vi.mock('./googleAuthFlow', () => ({
   clearPendingGoogleRedirect: clearPendingGoogleRedirectMock,
   getGoogleSignInInteractionMode: getGoogleSignInInteractionModeMock,
@@ -58,6 +75,8 @@ vi.mock('./googleAuthFlow', () => ({
   shouldRetryGoogleSignInWithRedirect: shouldRetryGoogleSignInWithRedirectMock,
 }));
 
+const { getIsCapacitorNativeContext } = await import('../pwa/isPwaContext');
+const { signInWithNativeGoogle, signOutNativeGoogle } = await import('./nativeGoogleAuth');
 const authModule = await import('./auth');
 
 describe('firebase auth helpers', () => {
@@ -65,6 +84,8 @@ describe('firebase auth helpers', () => {
     signInWithPopupMock.mockClear();
     signInWithRedirectMock.mockClear();
     signOutMock.mockClear();
+    signInWithCredentialMock.mockClear();
+    googleCredentialMock.mockClear();
     getRedirectResultMock.mockClear();
     onAuthStateChangedMock.mockClear();
     authStateReadyMock.mockClear();
@@ -76,6 +97,11 @@ describe('firebase auth helpers', () => {
     hasPendingGoogleRedirectMock.mockClear();
     markPendingGoogleRedirectMock.mockClear();
     shouldRetryGoogleSignInWithRedirectMock.mockClear();
+    getIsCapacitorNativeContext.mockReturnValue(false);
+    signInWithNativeGoogle.mockReset();
+    signInWithNativeGoogle.mockResolvedValue({ mode: 'native', user: { uid: 'native-user-1' } });
+    signOutNativeGoogle.mockReset();
+    signOutNativeGoogle.mockResolvedValue({ skipped: true });
     getGoogleSignInInteractionModeMock.mockReturnValue('popup');
     hasPendingGoogleRedirectMock.mockReturnValue(false);
     shouldRetryGoogleSignInWithRedirectMock.mockReturnValue(false);
@@ -136,6 +162,27 @@ describe('firebase auth helpers', () => {
       credential: null,
       user: null,
     });
+  });
+
+
+  it('uses the native Google bridge inside Capacitor instead of popup or redirect', async () => {
+    getIsCapacitorNativeContext.mockReturnValue(true);
+    const nativeResult = { mode: 'native', user: { uid: 'native-user-1' } };
+    signInWithNativeGoogle.mockResolvedValue(nativeResult);
+
+    const result = await authModule.signInWithGoogle();
+
+    expect(clearPendingGoogleRedirectMock).toHaveBeenCalledTimes(1);
+    expect(signInWithNativeGoogle).toHaveBeenCalledTimes(1);
+    expect(signInWithPopupMock).not.toHaveBeenCalled();
+    expect(signInWithRedirectMock).not.toHaveBeenCalled();
+    expect(result).toBe(nativeResult);
+  });
+
+  it('reports native as the preferred Google sign-in method inside Capacitor', () => {
+    getIsCapacitorNativeContext.mockReturnValue(true);
+
+    expect(authModule.getPreferredGoogleSignInMethod()).toBe('native');
   });
 
   it('uses the Facebook provider for popup sign-in', async () => {
@@ -245,5 +292,6 @@ describe('firebase auth helpers', () => {
 
     expect(clearPendingGoogleRedirectMock).toHaveBeenCalledTimes(2);
     expect(signOutMock).toHaveBeenCalledTimes(1);
+    expect(signOutNativeGoogle).toHaveBeenCalledTimes(1);
   });
 });

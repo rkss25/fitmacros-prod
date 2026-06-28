@@ -18,15 +18,16 @@ Completed repo-side phases:
 - Auth cleanup addendum — restored popup-first Google sign-in for web/PWA sessions after the redirect-missing-user warning reappeared.
 - Baseline cleanup addendum — removed stale docs/source/CSS and added baseline guardrails.
 - Phase 4 — Capacitor baseline shell is implemented.
+- Phase 5A — native Google auth bridge foundation is implemented repo-side.
 
-Not started:
+Not completed:
 
-- Phase 5 — native auth strategy.
+- Phase 5B — native Firebase iOS/Android app configuration and device QA.
 - Phase 6 — native camera strategy.
 - Phase 7 — iOS build/TestFlight.
 - Phase 8 — Android build/Play internal testing.
 
-Capacitor commands are now available for local native setup, but native release work remains blocked until Phase 5 native auth is designed and approved.
+Capacitor commands are now available for local native setup. Native Google auth has a repo-side bridge foundation, but native release work remains blocked until Firebase iOS/Android configuration and real-device QA pass.
 
 ## Current implemented access contract
 
@@ -76,7 +77,7 @@ Current status:
 - Package scripts expose build-before-sync and local open commands.
 - `npm run capacitor:validate` guards the baseline.
 - `src/lib/pwa/isPwaContext.js` treats Capacitor native runtime as installed-app context.
-- Native Google sign-in remains a release blocker because Android/iOS WebViews cannot be assumed to support the current web/PWA popup-first sign-in flow.
+- Native Google sign-in has a repo-side bridge foundation using `@capacitor-firebase/authentication`, but release remains blocked until Firebase iOS/Android setup and real-device QA pass.
 - The current web camera/scanner path remains untouched; native tap-focus, flash, zoom, or scanner bridge work must be a separate approved phase after real device testing.
 
 Detailed local setup steps live in `capacitor-native-baseline.md`.
@@ -116,9 +117,9 @@ Then use Android Studio to finish Gradle sync, configure signing, final icons/sp
 
 Before TestFlight or Google Play internal release:
 
-1. Choose and implement a native-safe authentication strategy: native Firebase/Google bridge, system-browser OAuth handoff with deep-link return, or a production-ready email magic-link fallback.
+1. Complete Firebase iOS/Android configuration for the repo-side native Google bridge.
 2. Register iOS and Android apps in Firebase with final bundle/package identifiers.
-3. Document OAuth client IDs, iOS URL schemes, Android SHA fingerprints, redirect/deep-link behavior, and sign-out behavior.
+3. Document OAuth client IDs, iOS URL schemes or reversed client ID setup, Android SHA fingerprints, redirect/deep-link behavior where applicable, and sign-out behavior.
 4. Verify camera/scanner behavior on real iOS and Android devices before deciding whether a native camera bridge is necessary.
 5. Replace placeholder native icons/splash assets before store submission.
 6. Complete App Store privacy details and Google Play Data safety declarations from the real data and SDK inventory.

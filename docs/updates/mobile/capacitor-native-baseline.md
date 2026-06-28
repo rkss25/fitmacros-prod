@@ -4,25 +4,27 @@ Updated: 2026-06-28
 
 ## Purpose
 
-This document records the repo-side Capacitor baseline shell added after PWA screen-finalization, Google popup-first cleanup, and baseline stale-file cleanup. It is the current native mobile setup guide for the React + Vite + Firebase app.
+This document records the repo-side Capacitor baseline shell and native Google auth bridge foundation for the React + Vite + Firebase app.
 
-This phase adds a Capacitor shell around the existing web app. It is not a React Native migration, not a redesign, and not a replacement for current PWA/browser deployment.
+This phase adds and maintains a Capacitor shell around the existing web app. It is not a React Native migration, not a redesign, and not a replacement for current PWA/browser deployment.
 
-## Implemented in Phase 4
+## Implemented baseline
 
 - Capacitor dependencies are installed in the repo:
   - `@capacitor/core`
   - `@capacitor/cli`
   - `@capacitor/ios`
   - `@capacitor/android`
+- `@capacitor-firebase/authentication` is installed for native Firebase/Google sign-in support.
 - `capacitor.config.json` is present at the repo root.
 - The current app identifier is `app.fitmacros.app`.
 - The current app name is lowercase `fitmacros`.
 - `webDir` is `dist`, matching the Vite production build output.
+- `FirebaseAuthentication` is configured with `skipNativeAuth: true` and `providers: ["google.com"]` so the native provider can return a token while Firebase JS Auth remains the app source of truth.
 - `ios/` and `android/` platform folders were generated with Capacitor.
-- `src/lib/pwa/isPwaContext.js` treats Capacitor native runtime as app context through `window.Capacitor?.isNativePlatform?.() === true`.
+- `src/lib/pwa/isPwaContext.js` treats Capacitor native runtime as app context through the shared native-context helper.
 - Package scripts were added for build-before-sync and local native opening.
-- `npm run capacitor:validate` validates the baseline package/config/platform contract.
+- `npm run capacitor:validate` validates the baseline package/config/platform/native-auth-bridge contract.
 
 ## Preserved workflows
 
@@ -73,10 +75,11 @@ Then in Xcode:
 2. Confirm bundle identifier `app.fitmacros.app`.
 3. Choose the Apple Developer Team for signing.
 4. Replace placeholder app icons and splash assets before store submission.
-5. Add iOS Firebase app configuration only after the native auth strategy is chosen.
-6. Add required iOS permission descriptions before testing camera/scanner flows on a real device.
-7. Build on simulator first, then on a real iPhone.
-8. Do not submit TestFlight until native auth is implemented and device-tested.
+5. Add iOS Firebase app configuration required for Google sign-in.
+6. Configure iOS URL scheme / reversed client ID if required by Firebase/Google native sign-in.
+7. Add required iOS permission descriptions before testing camera/scanner flows on a real device.
+8. Build on simulator first, then on a real iPhone.
+9. Do not submit TestFlight until native Google sign-in and sign-out are device-tested.
 
 ## Android Studio workflow
 
@@ -94,28 +97,36 @@ Then in Android Studio:
 2. Confirm application ID `app.fitmacros.app`.
 3. Replace placeholder app icons and splash assets before store submission.
 4. Configure signing only when preparing internal testing or release builds.
-5. Add Android Firebase app configuration only after the native auth strategy is chosen.
-6. Add required Android permissions before testing camera/scanner flows on a real device.
-7. Build on emulator first, then on a real Android phone.
-8. Do not upload to Play internal testing until native auth is implemented and device-tested.
+5. Add Android Firebase app configuration required for Google sign-in.
+6. Add SHA-1 and SHA-256 fingerprints to the Firebase Android app.
+7. Add required Android permissions before testing camera/scanner flows on a real device.
+8. Build on emulator first, then on a real Android phone.
+9. Do not upload to Play internal testing until native Google sign-in and sign-out are device-tested.
 
-## Native auth remains blocked
+## Native auth remains blocked for release
 
-Google sign-in for native iOS/Android cannot be assumed to work through the WebView. The current web/PWA Firebase popup behavior is preserved for browser and installed PWA sessions, but native release still needs one approved strategy:
+The repo-side native Google bridge foundation is implemented, but native auth remains blocked for release until external Firebase/native configuration and device QA pass.
 
-1. native Firebase/Google auth bridge
-2. system-browser OAuth handoff with deep-link return
-3. production-ready email magic-link fallback accepted by product
+Current architecture:
 
-Required future native-auth decisions:
+1. Browser/PWA sessions keep Firebase Web Auth popup-first Google sign-in.
+2. Capacitor native sessions call the native Google provider through `@capacitor-firebase/authentication`.
+3. The returned Google ID token is converted to a Firebase JS credential.
+4. The existing Firebase JS Auth user remains the app source of truth for auth store, profile bootstrap, onboarding, and Firestore security rules.
+5. Logout clears Firebase JS Auth and then calls the native plugin sign-out path.
+
+Required native-auth follow-up:
 
 - Firebase iOS app registration
 - Firebase Android app registration
 - OAuth client IDs
-- iOS URL schemes/deep links
+- iOS URL schemes/deep links or reversed client ID setup if required
 - Android SHA signing fingerprints
-- sign-out behavior
-- real-device auth QA
+- final `GoogleService-Info.plist` / native iOS Firebase setup if required
+- final `google-services.json` / native Android Firebase setup if required
+- real-device sign-in, sign-out, refresh, resume, and failed-login QA
+
+Native auth remains blocked for release until those items are complete.
 
 ## Native camera remains deferred
 
@@ -123,14 +134,12 @@ The current shared web camera/scanner path remains untouched. The baseline nativ
 
 Do not add a native camera plugin or custom native camera bridge unless real device testing proves it is needed. If it is needed later, the bridge should be shared and should preserve the existing `CameraComposerView` / `InAppCameraPanel` ownership instead of adding screen-specific camera logic.
 
-## Not completed in Phase 4
+## Not completed yet
 
-- No native Google/Firebase auth bridge was implemented.
-- No system-browser OAuth/deep-link flow was implemented.
-- No magic-link production fallback work was implemented.
-- No native camera plugin or camera bridge was added.
 - No App Store or Google Play signing/release work was completed.
-- No Firebase native app configs were added.
+- No Firebase native app config files were added.
+- No real-device iPhone or Android auth result was claimed in this environment.
+- No native camera plugin or camera bridge was added.
 - No iOS or Android native build was claimed in this environment.
 
 ## Validation
@@ -163,4 +172,4 @@ A local iOS simulator smoke test confirmed that the Capacitor shell can open the
 
 The current auth store contains a native-only guest startup fallback for the case where Firebase Auth does not emit the initial unauthenticated state inside the Capacitor WebView. This fallback is not a native sign-in implementation; it only prevents guest startup from staying forever on the branded loader.
 
-Native Google/Firebase sign-in remains a separate release blocker before TestFlight or Google Play internal testing.
+Native Google/Firebase sign-in remains a separate release blocker before TestFlight or Google Play internal testing until the repo-side bridge is configured and verified on real devices.

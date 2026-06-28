@@ -60,6 +60,22 @@ function getGoogleAuthErrorMessage(error) {
     return 'Network connection failed during Google sign-in. Check your connection and try again.';
   }
 
+  if (code === 'auth/native-google-plugin-unavailable') {
+    return 'Google sign-in for the mobile app is not available in this build yet.';
+  }
+
+  if (code === 'auth/native-google-missing-token') {
+    return 'Mobile Google sign-in did not return the token Firebase needs. Verify the native Google setup, then try again.';
+  }
+
+  if (code === 'auth/native-google-cancelled') {
+    return 'Google sign-in was cancelled before it finished.';
+  }
+
+  if (code.startsWith('auth/native-google')) {
+    return 'Mobile Google sign-in could not finish. Verify the Firebase iOS/Android setup, then try again.';
+  }
+
   if (code === 'auth/unauthorized-domain') {
     return 'Google sign-in is not authorized for this domain yet. Verify the Firebase authorized-domain setup.';
   }
@@ -771,7 +787,7 @@ export const useAuthStore = create((set, get) => ({
       set,
       {
         authError: '',
-        googleLoginInProgress: preferredMethod === 'popup',
+        googleLoginInProgress: preferredMethod === 'popup' || preferredMethod === 'native',
         facebookLoginInProgress: false,
         emailLinkStatus: 'idle',
         authProviderInProgress: AUTH_PROVIDER_IDS.GOOGLE,
@@ -790,7 +806,7 @@ export const useAuthStore = create((set, get) => ({
     try {
       const result = await signInWithGoogle();
 
-      if (result?.mode === 'popup') {
+      if (result?.mode === 'popup' || result?.mode === 'native') {
         const currentState = get();
         const resultUserId = result.user?.uid || '';
         const bootstrapAlreadyResolved = Boolean(
@@ -809,13 +825,13 @@ export const useAuthStore = create((set, get) => ({
             },
             {
               storeName: 'authStore',
-              actionName: 'login_popup_handoff_state',
+              actionName: 'login_provider_handoff_state',
             }
           );
         }
         trackEvent(analyticsEvents.loginSucceeded, {
           provider: AUTH_PROVIDER_IDS.GOOGLE,
-          method: 'popup',
+          method: result.mode,
         });
       }
 
@@ -897,7 +913,7 @@ export const useAuthStore = create((set, get) => ({
     try {
       const result = await signInWithFacebook();
 
-      if (result?.mode === 'popup') {
+      if (result?.mode === 'popup' || result?.mode === 'native') {
         const currentState = get();
         const resultUserId = result.user?.uid || '';
         const bootstrapAlreadyResolved = Boolean(

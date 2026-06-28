@@ -47,6 +47,7 @@ for (const dependencyName of ['@capacitor/core', '@capacitor/ios', '@capacitor/a
   assert(Boolean(dependencies[dependencyName]), `package.json must include ${dependencyName} as a dependency.`);
 }
 
+assert(Boolean(dependencies['@capacitor-firebase/authentication']), 'package.json must include @capacitor-firebase/authentication as a dependency.');
 assert(Boolean(devDependencies['@capacitor/cli']), 'package.json must include @capacitor/cli as a devDependency.');
 assert(scripts['cap:sync'] === 'npm run build && npx cap sync', 'package.json must expose cap:sync with build-before-sync.');
 assert(scripts['cap:sync:ios'] === 'npm run build && npx cap sync ios', 'package.json must expose cap:sync:ios with build-before-sync.');
@@ -55,38 +56,70 @@ assert(scripts['cap:open:ios'] === 'npx cap open ios', 'package.json must expose
 assert(scripts['cap:open:android'] === 'npx cap open android', 'package.json must expose cap:open:android for local Android Studio opening.');
 
 const capacitorConfig = readJson('capacitor.config.json') || {};
+const firebaseAuthenticationConfig = capacitorConfig.plugins?.FirebaseAuthentication || {};
 assert(capacitorConfig.appId === 'app.fitmacros.app', 'capacitor.config.json must use appId app.fitmacros.app.');
 assert(capacitorConfig.appName === 'fitmacros', 'capacitor.config.json must use lowercase appName fitmacros.');
 assert(capacitorConfig.webDir === 'dist', 'capacitor.config.json must use Vite webDir dist.');
+assert(firebaseAuthenticationConfig.skipNativeAuth === true, 'FirebaseAuthentication must use skipNativeAuth true so Firebase JS Auth remains source of truth.');
+assert(Array.isArray(firebaseAuthenticationConfig.providers), 'FirebaseAuthentication providers must be configured.');
+assert(firebaseAuthenticationConfig.providers?.includes('google.com'), 'FirebaseAuthentication providers must include google.com.');
 
 for (const requiredPath of [
   'ios/App/App.xcodeproj/project.pbxproj',
   'ios/App/App/Info.plist',
   'ios/App/App/capacitor.config.json',
+  'ios/App/CapApp-SPM/Package.swift',
   'android/app/build.gradle',
+  'android/app/capacitor.build.gradle',
   'android/app/src/main/AndroidManifest.xml',
   'android/app/src/main/assets/capacitor.config.json',
+  'android/app/src/main/assets/capacitor.plugins.json',
+  'android/variables.gradle',
 ]) {
   assert(exists(requiredPath), `Missing Capacitor platform file: ${requiredPath}`);
 }
 
 const iosProject = read('ios/App/App.xcodeproj/project.pbxproj');
 const iosInfo = read('ios/App/App/Info.plist');
+const iosPackage = read('ios/App/CapApp-SPM/Package.swift');
 const androidBuild = read('android/app/build.gradle');
+const androidCapacitorBuild = read('android/app/capacitor.build.gradle');
+const androidPlugins = read('android/app/src/main/assets/capacitor.plugins.json');
+const androidVariables = read('android/variables.gradle');
 const androidStrings = read('android/app/src/main/res/values/strings.xml');
 const pwaContextHelper = read('src/lib/pwa/isPwaContext.js');
+const nativeGoogleAuthHelper = read('src/lib/firebase/nativeGoogleAuth.js');
+const firebaseAuthHelper = read('src/lib/firebase/auth.js');
 const mobilePlan = read('docs/updates/mobile/pwa-screen-finalization-and-native-mobile-plan.md');
 const capacitorDoc = read('docs/updates/mobile/capacitor-native-baseline.md');
+const authDoc = read('docs/updates/mobile/auth-provider-foundation-hardening.md');
 
 assert(iosProject.includes('PRODUCT_BUNDLE_IDENTIFIER = app.fitmacros.app;'), 'iOS project must use bundle identifier app.fitmacros.app.');
 assert(iosInfo.includes('<string>fitmacros</string>'), 'iOS Info.plist must preserve lowercase fitmacros display name.');
+assert(iosPackage.includes('@capacitor-firebase/authentication'), 'iOS SPM package must include the Firebase Authentication plugin package path.');
+assert(iosPackage.includes('CapacitorFirebaseAuthentication'), 'iOS SPM package must include CapacitorFirebaseAuthentication.');
 assert(androidBuild.includes('namespace = "app.fitmacros.app"'), 'Android Gradle config must use namespace app.fitmacros.app.');
 assert(androidBuild.includes('applicationId "app.fitmacros.app"'), 'Android Gradle config must use applicationId app.fitmacros.app.');
+assert(androidCapacitorBuild.includes("implementation project(':capacitor-firebase-authentication')"), 'Android Capacitor Gradle file must include the Firebase Authentication plugin project.');
+assert(androidPlugins.includes('@capacitor-firebase/authentication'), 'Android Capacitor plugins manifest must include @capacitor-firebase/authentication.');
+assert(androidVariables.includes('rgcfaIncludeGoogle = true'), 'Android variables must enable Google provider dependencies for the Firebase Authentication plugin.');
+assert(androidVariables.includes("androidxCredentialsVersion = '1.3.0'"), 'Android variables must preserve the Credential Manager dependency version.');
 assert(androidStrings.includes('<string name="app_name">fitmacros</string>'), 'Android app name must preserve lowercase fitmacros.');
-assert(pwaContextHelper.includes('window.Capacitor?.isNativePlatform?.() === true'), 'PWA context helper must include Capacitor native runtime detection.');
+assert(pwaContextHelper.includes('getIsCapacitorNativeContext'), 'PWA context helper must expose Capacitor native runtime detection.');
+assert(pwaContextHelper.includes('Capacitor') && pwaContextHelper.includes('isNativePlatform'), 'PWA context helper must detect Capacitor native runtime safely.');
+assert(nativeGoogleAuthHelper.includes("import('@capacitor-firebase/authentication')"), 'Native Google auth helper must lazy-load the Capacitor Firebase Authentication plugin.');
+assert(nativeGoogleAuthHelper.includes('skipNativeAuth: true'), 'Native Google auth helper must request skipNativeAuth true for JS Auth bridge mode.');
+assert(nativeGoogleAuthHelper.includes('GoogleAuthProvider.credential'), 'Native Google auth helper must convert the Google ID token into a Firebase credential.');
+assert(nativeGoogleAuthHelper.includes('signInWithCredential'), 'Native Google auth helper must sign the native Google token into Firebase JS Auth.');
+assert(firebaseAuthHelper.includes('signInWithNativeGoogle'), 'Shared Firebase auth helper must route native Google sign-in through the native bridge.');
+assert(firebaseAuthHelper.includes('signOutNativeGoogle'), 'Shared Firebase auth helper must clean up the native Google session during sign-out.');
 assert(mobilePlan.includes('Phase 4 — Capacitor baseline shell is implemented'), 'PWA/mobile plan must record Phase 4 implementation status.');
-assert(capacitorDoc.includes('Native auth remains blocked'), 'Capacitor baseline doc must keep native auth blocker visible.');
+assert(mobilePlan.includes('Phase 5A — native Google auth bridge foundation is implemented repo-side'), 'PWA/mobile plan must record native Google bridge foundation status.');
+assert(capacitorDoc.includes('Native auth remains blocked for release'), 'Capacitor baseline doc must keep native auth release blocker visible.');
 assert(capacitorDoc.includes('Native camera remains deferred'), 'Capacitor baseline doc must keep native camera blocker visible.');
+assert(capacitorDoc.includes('@capacitor-firebase/authentication'), 'Capacitor baseline doc must mention the native auth plugin.');
+assert(authDoc.includes('native Google bridge foundation'), 'Auth provider doc must record the native Google bridge foundation.');
+assert(authDoc.includes('Native auth remains blocked for release'), 'Auth provider doc must keep the native auth release blocker visible.');
 
 if (failures.length) {
   console.error('Capacitor baseline validation failed:');

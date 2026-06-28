@@ -5,6 +5,18 @@ This file now tracks only current, review-worthy changes. The previous multi-tho
 For current implementation ownership, use `docs/README.md` first.
 
 
+## 2026-06-28 — Native Google auth bridge foundation
+
+- added a Capacitor-native Google sign-in branch using `@capacitor-firebase/authentication` while preserving popup-first Firebase Web Auth for normal browser and installed PWA sessions
+- bridged the native Google ID token into the existing Firebase JS Auth owner with `GoogleAuthProvider.credential(...)` and `signInWithCredential(...)` so the existing auth store, profile bootstrap, onboarding gate, and Firestore rules continue to rely on the same Firebase JS user state
+- added native-context detection through the shared PWA/native helper instead of adding platform checks inside login UI components
+- updated Google login state/error handling so native token/config failures surface mobile-specific copy and native sign-in is tracked as `method: native`
+- updated Capacitor config and native platform sync output so the Firebase Authentication plugin is available to iOS and Android builds with the Google provider enabled
+- added focused tests and validator coverage for the native bridge, Capacitor native detection, auth method selection, Google WebView blocking behavior, and native sign-out cleanup
+- kept browser/PWA Google behavior, Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, scanner/camera behavior, onboarding, simulator, food logging, profile logic, public routes, and More routing unchanged
+- native release remains blocked until Firebase iOS/Android app configuration, OAuth/SHA/URL-scheme setup, and real-device iOS/Android auth QA are completed
+
+
 ## 2026-06-28 — Development workflow and docs structure rules
 
 - updated `docs/dev-rule/development-session-rules.md` with the approved office/home workflow: StackBlitz GitHub-backed workspace for office/web work, GitHub as bridge/storage/Vercel trigger, Cloud Shell for office Firebase deploys, and local Mac for Capacitor iOS/Android retesting and future local Firebase CLI deploys

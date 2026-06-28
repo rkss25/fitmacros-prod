@@ -54,6 +54,7 @@ vi.mock('../lib/stores/storeEvents', () => ({
 
 const {
   completeEmailLinkSignIn,
+  getPreferredGoogleSignInMethod,
   isCurrentEmailSignInLink,
   sendEmailSignInLink,
   signInWithFacebook,
@@ -80,6 +81,7 @@ function resetAuthProviderState() {
 describe('authStore provider foundation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    getPreferredGoogleSignInMethod.mockReturnValue('popup');
     isCurrentEmailSignInLink.mockReturnValue(false);
     resetAuthProviderState();
   });
@@ -130,6 +132,42 @@ describe('authStore provider foundation', () => {
     );
     expect(useAuthStore.getState().authLastProvider).toBe(AUTH_PROVIDER_IDS.GOOGLE);
     expect(useAuthStore.getState().googleLoginInProgress).toBe(false);
+  });
+
+
+  it('uses the native Google method state for Capacitor sign-in results', async () => {
+    getPreferredGoogleSignInMethod.mockReturnValue('native');
+    signInWithGoogle.mockResolvedValue({
+      mode: 'native',
+      user: { uid: 'native-user-1' },
+    });
+
+    await useAuthStore.getState().loginWithGoogle();
+
+    expect(trackEvent).toHaveBeenCalledWith('login_started', {
+      provider: AUTH_PROVIDER_IDS.GOOGLE,
+      method: 'native',
+    });
+    expect(trackEvent).toHaveBeenCalledWith('login_succeeded', {
+      provider: AUTH_PROVIDER_IDS.GOOGLE,
+      method: 'native',
+    });
+    expect(useAuthStore.getState().googleLoginInProgress).toBe(false);
+    expect(useAuthStore.getState().authLoginHandoffActive).toBe(true);
+  });
+
+  it('surfaces native Google token setup failures with mobile-specific copy', async () => {
+    const error = new Error('Missing token');
+    error.code = 'auth/native-google-missing-token';
+    signInWithGoogle.mockRejectedValue(error);
+
+    await expect(useAuthStore.getState().loginWithGoogle()).rejects.toMatchObject({
+      code: 'auth/native-google-missing-token',
+    });
+
+    expect(useAuthStore.getState().authError).toBe(
+      'Mobile Google sign-in did not return the token Firebase needs. Verify the native Google setup, then try again.'
+    );
   });
 
   it('tracks Facebook as the active provider during Facebook sign-in', async () => {
