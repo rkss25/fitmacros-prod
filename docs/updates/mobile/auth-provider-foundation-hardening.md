@@ -86,7 +86,7 @@ The bridge is intentionally isolated to the shared auth layer so login UI, onboa
 
 The native bridge now avoids returning the Capacitor `FirebaseAuthentication` plugin proxy directly from an async loader. Capacitor plugin proxies can be mistaken for Promise-like objects during async return resolution, which causes JavaScript to probe `.then`; inside Capacitor this becomes a native plugin call and can surface as `FirebaseAuthentication.then() is not implemented on ios`.
 
-The loader now returns a plain wrapper object containing the plugin. The native sign-in call also has a 20-second timeout that rejects with `auth/native-google-timeout`, allowing the auth store to reset `googleLoginInProgress`, clear the active provider handoff state, log/report the error, and show mobile-specific retry copy instead of leaving the login button stuck on `Connecting...`.
+The loader now returns a plain wrapper object containing the plugin. The native sign-in call also has a 120-second timeout that rejects with `auth/native-google-timeout`, allowing the auth store to reset `googleLoginInProgress`, clear the active provider handoff state, log/report the error, and show mobile-specific retry copy instead of leaving the login button stuck on `Connecting...`.
 
 Browser/PWA Google sign-in remains popup-first and unchanged. Firebase JS Auth remains the app source of truth after native Google returns an ID token.
 

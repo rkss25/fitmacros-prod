@@ -181,7 +181,7 @@ describe('authStore provider foundation', () => {
     });
 
     expect(useAuthStore.getState().authError).toBe(
-      'Mobile Google sign-in took too long to respond. Try again from the mobile app.'
+      'Mobile Google sign-in took too long to respond after the Google verification step. Try again from the mobile app.'
     );
     expect(useAuthStore.getState().googleLoginInProgress).toBe(false);
     expect(useAuthStore.getState().authProviderInProgress).toBe('');

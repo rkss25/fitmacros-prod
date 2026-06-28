@@ -69,7 +69,7 @@ function getGoogleAuthErrorMessage(error) {
   }
 
   if (code === 'auth/native-google-timeout') {
-    return 'Mobile Google sign-in took too long to respond. Try again from the mobile app.';
+    return 'Mobile Google sign-in took too long to respond after the Google verification step. Try again from the mobile app.';
   }
 
   if (code === 'auth/native-google-cancelled') {

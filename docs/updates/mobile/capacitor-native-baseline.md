@@ -120,11 +120,18 @@ Required native-auth follow-up:
 - verify Google sign-in provider remains enabled in Firebase Authentication
 - verify OAuth client IDs match the Firebase native app files
 - verify Android SHA signing fingerprints for debug/release keys
-- local iOS simulator/native sign-in retest after sync
+- local iOS simulator/native sign-in retest after sync, including slow Google verification/passkey/recovery-email paths
 - Android emulator native sign-in retest after sync
 - real-device sign-in, sign-out, refresh, resume, and failed-login QA
 
 Native auth remains blocked for release until those items are complete.
+
+
+## 2026-06-28 slow Google verification timeout adjustment
+
+Xcode logs from local iOS simulator testing confirmed that Google can return a valid `credential.idToken` after a passkey/recovery-email verification flow, but the previous 20-second app-side timeout could fire first. That caused the auth store to report a timeout and ignore the late native result.
+
+The native Google auth timeout is now 120 seconds. This keeps a fail-safe for true native plugin stalls while allowing slower Google verification challenges to finish and continue into the existing Firebase JS Auth `signInWithCredential` path.
 
 ## Native camera remains deferred
 

@@ -135,7 +135,7 @@ describe('native Google auth bridge', () => {
       code: 'auth/native-google-timeout',
     });
 
-    await vi.advanceTimersByTimeAsync(20000);
+    await vi.advanceTimersByTimeAsync(120000);
     await resultPromise;
     expect(signInWithCredentialMock).not.toHaveBeenCalled();
 

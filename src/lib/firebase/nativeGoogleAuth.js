@@ -4,7 +4,7 @@ import { getIsCapacitorNativeContext } from '../pwa/isPwaContext';
 import { auth } from './client';
 
 const NATIVE_GOOGLE_PROVIDER_ID = 'google.com';
-const NATIVE_GOOGLE_AUTH_TIMEOUT_MS = 20000;
+const NATIVE_GOOGLE_AUTH_TIMEOUT_MS = 120000;
 
 function createNativeGoogleAuthError(code, message, cause = null) {
   const error = new Error(message);
@@ -74,7 +74,7 @@ function withNativeGoogleAuthTimeout(operationPromise) {
       reject(
         createNativeGoogleAuthError(
           'auth/native-google-timeout',
-          'Mobile Google sign-in took too long to respond. Try again from the mobile app.'
+          'Mobile Google sign-in took too long to respond after the Google verification step. Try again from the mobile app.'
         )
       );
     }, NATIVE_GOOGLE_AUTH_TIMEOUT_MS);
