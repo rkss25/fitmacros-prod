@@ -1,0 +1,59 @@
+# fitmacros repo baseline cleanup status
+
+Last updated: 2026-06-28
+
+This document defines the current cleanup baseline. It is intentionally short and practical so future sessions do not reintroduce old files, stale docs, or mismatched generated assets.
+
+## Current baseline
+
+- The implementation source of truth is the current uploaded repository plus approved in-session changes.
+- `node_modules`, `dist`, coverage output, Vite caches, Firebase debug logs, and generic log files are generated artifacts and should not be committed.
+- `DELETIONS.md` is the only active deletion ledger.
+- `DELETE_MANIFEST.md` must not be reintroduced.
+- Open Graph/Twitter metadata in `index.html` points to the committed `public/og-image.svg` asset.
+- `scripts/generate-og-image.mjs` regenerates that SVG asset and must stay aligned with `index.html`.
+- `npm run baseline:validate` is the repo-level cleanup guardrail.
+- `npm run seo:validate` also checks that the configured Open Graph/Twitter image asset exists in `public/`.
+
+## Removed stale runtime/source files
+
+The following files were removed after source search confirmed they had no runtime imports and no package-script ownership:
+
+- `src/components/layout/SectionHeaderBlock.jsx`
+- `src/components/layout/SectionHeaderBlock.module.css`
+- `src/components/ui/LogInfoPopup.jsx`
+- `src/components/ui/LogInfoPopup.module.css`
+- `src/features/public/components/PublicFormSubmitState.jsx`
+- `src/features/dashboard/components/hero/CalorieHistoryHeroCard.jsx`
+- `src/features/dashboard/components/hero/MacroTrendHeroCard.jsx`
+- `src/features/dashboard/components/hero/heroCardPrimitives.js`
+- `src/features/dashboard/components/hero/DashboardHeroCards.module.css`
+
+The following orphan CSS modules were removed after verifying their paired components no longer import them:
+
+- `src/app/AuthenticatedShell.module.css`
+- `src/components/ui/AnalyticsSectionFrame.module.css`
+- `src/features/history/components/HistoryCustomRangeModal.module.css`
+- `src/features/insights/components/InsightsHighlightsSection.module.css`
+- `src/features/more/MoreScreen.module.css`
+
+## Intentionally preserved files that may look old
+
+Do not delete these categories only because names include legacy, baseline, placeholder, or deferred:
+
+- Firebase schema compatibility and legacy profile/avatar references used for existing user data.
+- Firebase operation inventory documentation used by `npm run readiness:firebase-entrypoints`.
+- PWA/mobile documentation used by `npm run mobile:validate`, `npm run overlay:validate`, and related checks.
+- Voice-log, ads, native app, Facebook auth, and email-link auth placeholder/docs unless the product scope is explicitly removed.
+- Store action/helper/selector split files. Some are imported through store composition or kept as stable boundaries for future work even if direct static import checks are noisy.
+- `src/lib/charts/rechartsAdapter.jsx`, which is owned by the Vite alias for `recharts`.
+
+## Cleanup rule for future sessions
+
+Before deleting anything:
+
+1. Search runtime imports, tests, package scripts, Vite/Firebase/Vercel config, and validators.
+2. Confirm whether the file protects old user data, migration compatibility, or validator contracts.
+3. Remove only the proven stale file and its paired test/CSS if also unused.
+4. Run `npm run baseline:validate`, `npm run lint`, and `npm run build` at minimum.
+5. Update `CHANGELOG.md`, `DELETIONS.md`, and this document when the baseline changes.

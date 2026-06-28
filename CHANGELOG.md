@@ -4,6 +4,14 @@ This file now tracks only current, review-worthy changes. The previous multi-tho
 
 For current implementation ownership, use `docs/README.md` first.
 
+## 2026-06-28 — Baseline stale-file cleanup and guardrail
+
+- removed verified unused source/CSS files that had no runtime imports after repo search, including old SectionHeaderBlock, LogInfoPopup, PublicFormSubmitState, and the unused dashboard hero chart folder
+- removed orphan CSS modules left behind by components that now delegate to shared owners or no longer import local styles
+- aligned the Open Graph/Twitter image metadata with the committed `public/og-image.svg` asset and updated the OG generator so it no longer describes a missing PNG output
+- added `npm run baseline:validate` and strengthened `npm run seo:validate` to guard against reintroducing duplicate ledgers, known stale files, generated artifacts, or mismatched/missing OG metadata
+- added `docs/dev-rule/repo-baseline-cleanup.md` as the current cleanup baseline and preserved Firebase compatibility, PWA/mobile, native-auth, camera, billing, onboarding, food logging, simulator, profile, and routing behavior
+
 ## 2026-06-28 — Documentation and log cleanup
 
 - replaced the oversized root changelog with a compact current changelog

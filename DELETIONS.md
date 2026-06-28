@@ -2,6 +2,50 @@
 
 This is the single active deletion ledger. It records current intentional removals at a summary level so the repo does not carry duplicate cleanup logs.
 
+## 2026-06-28 — Baseline stale-file cleanup
+
+Removed verified stale source files after import/search validation confirmed they were not referenced by runtime source, tests, package scripts, Vite/Firebase/Vercel config, or validators. Current shared replacements remain in place.
+
+Removed unused components/helpers:
+
+- `src/components/layout/SectionHeaderBlock.jsx`
+- `src/components/layout/SectionHeaderBlock.module.css`
+- `src/components/ui/LogInfoPopup.jsx`
+- `src/components/ui/LogInfoPopup.module.css`
+- `src/features/public/components/PublicFormSubmitState.jsx`
+
+Removed unused dashboard hero chart folder that had been replaced by the current Today hero/widget implementation:
+
+- `src/features/dashboard/components/hero/CalorieHistoryHeroCard.jsx`
+- `src/features/dashboard/components/hero/MacroTrendHeroCard.jsx`
+- `src/features/dashboard/components/hero/heroCardPrimitives.js`
+- `src/features/dashboard/components/hero/DashboardHeroCards.module.css`
+
+Removed orphan CSS modules that were no longer imported by their paired components:
+
+- `src/app/AuthenticatedShell.module.css`
+- `src/components/ui/AnalyticsSectionFrame.module.css`
+- `src/features/history/components/HistoryCustomRangeModal.module.css`
+- `src/features/insights/components/InsightsHighlightsSection.module.css`
+- `src/features/more/MoreScreen.module.css`
+
+SEO/source cleanup:
+
+- aligned `index.html` Open Graph/Twitter metadata with the committed `public/og-image.svg` asset
+- updated `scripts/generate-og-image.mjs` so it regenerates the committed SVG instead of describing a missing PNG output
+
+Guardrail added:
+
+- `scripts/validate-baseline-cleanup.mjs`
+- strengthened `scripts/validate-seo.mjs` to assert the configured social image asset exists
+- `npm run baseline:validate`
+- `docs/dev-rule/repo-baseline-cleanup.md`
+
+Validation notes:
+
+- no Firebase rules, Functions, Storage rules, indexes, auth behavior, scanner/camera behavior, billing, ads, analytics, onboarding, simulator, food logging, profile, route shell, or app business logic was intentionally changed
+- preserve Firebase compatibility and placeholder/deferred feature files unless an explicit product-removal decision is made
+
 ## 2026-06-28 — Documentation and log cleanup
 
 Removed documentation-only files after repository search confirmed they were not imported by source code, tests, package scripts, Firebase config, Vite config, Vercel config, or runtime validators.

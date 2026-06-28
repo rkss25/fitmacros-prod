@@ -31,12 +31,13 @@ docs/dev-rule/pwa-screen-finalization-and-native-mobile-plan.md
 docs/dev-rule/pwa-installability-and-offline-shell.md
 docs/dev-rule/auth-provider-foundation-hardening.md
 docs/dev-rule/firebase-operation-inventory.md
+docs/dev-rule/repo-baseline-cleanup.md
 docs/firebase/google-auth-redirect-domain.md
 docs/brain/status.md
 docs/redesign/status.md
 ```
 
-Historical one-off audit and phase documents were removed during the 2026-06-28 documentation cleanup to reduce confusion.
+Historical one-off audit and phase documents were removed during the 2026-06-28 documentation cleanup to reduce confusion. The repo baseline is now guarded by `npm run baseline:validate`.
 
 ## Common commands
 
@@ -60,6 +61,7 @@ npm run install:validate
 npm run overlay:validate
 npm run mobile:validate
 npm run readiness:firebase-entrypoints
+npm run baseline:validate
 ```
 
 ## Deployment notes

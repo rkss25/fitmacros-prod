@@ -29,7 +29,8 @@
     "performance:validate": "node ./scripts/validate-mobile-performance-budget.mjs",
     "install:validate": "node ./scripts/validate-pwa-install-productization.mjs",
     "test:recent-work": "vitest run src/components/ui/CameraComposerView.test.jsx src/components/ui/BottomComposer.mobileSmoke.test.jsx src/features/templates/FoodLibraryScreen.test.jsx --pool=forks --poolOptions.forks.singleFork=true && vitest run src/stores/templateLimit.integration.test.js --pool=forks --poolOptions.forks.singleFork=true",
-    "pwa:screen-access": "node ./scripts/validate-pwa-screen-access.mjs"
+    "pwa:screen-access": "node ./scripts/validate-pwa-screen-access.mjs",
+    "baseline:validate": "node ./scripts/check-generated-artifacts.mjs && node ./scripts/validate-baseline-cleanup.mjs"
   },
   "dependencies": {
     "@zxing/browser": "^0.1.5",

@@ -1,9 +1,11 @@
+import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
   INDEXABLE_PUBLIC_ROUTES,
+  SITE_ORIGIN,
   NOINDEX_HEADER_ROUTES,
   NOINDEX_PUBLIC_ROUTES,
   PROTECTED_ROUTES,
@@ -22,6 +24,22 @@ function assert(condition, message) {
   if (!condition) {
     throw new Error(message);
   }
+}
+
+
+function getMetaContent(html, attribute, name) {
+  const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`<meta[^>]+${attribute}=["']${escapedName}["'][^>]+content=["']([^"']+)["'][^>]*>`, 'i');
+  const reversePattern = new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+${attribute}=["']${escapedName}["'][^>]*>`, 'i');
+  return html.match(pattern)?.[1] || html.match(reversePattern)?.[1] || '';
+}
+
+function getPublicAssetPathFromSiteUrl(url = '') {
+  if (!url.startsWith(`${SITE_ORIGIN}/`)) {
+    return '';
+  }
+
+  return url.replace(`${SITE_ORIGIN}/`, '');
 }
 
 function getDuplicates(values = []) {
@@ -121,6 +139,26 @@ assert(
 assert(
   indexHtml.includes(`property="og:url" content="${homeRoute.canonicalUrl}"`),
   'index.html Open Graph URL must match homepage canonical URL.'
+);
+
+const openGraphImageUrl = getMetaContent(indexHtml, 'property', 'og:image');
+const twitterImageUrl = getMetaContent(indexHtml, 'name', 'twitter:image');
+const openGraphImageAssetPath = getPublicAssetPathFromSiteUrl(openGraphImageUrl);
+const twitterImageAssetPath = getPublicAssetPathFromSiteUrl(twitterImageUrl);
+
+assert(openGraphImageUrl, 'index.html must define an Open Graph image.');
+assert(twitterImageUrl, 'index.html must define a Twitter image.');
+assert(
+  openGraphImageUrl === twitterImageUrl,
+  'index.html Open Graph and Twitter image URLs must stay aligned.'
+);
+assert(
+  openGraphImageAssetPath && fsSync.existsSync(path.join(publicDir, openGraphImageAssetPath)),
+  `Open Graph image asset is missing from public/: ${openGraphImageUrl}`
+);
+assert(
+  twitterImageAssetPath && fsSync.existsSync(path.join(publicDir, twitterImageAssetPath)),
+  `Twitter image asset is missing from public/: ${twitterImageUrl}`
 );
 assert(
   indexHtml.includes(`<link rel="canonical" href="${homeRoute.canonicalUrl}" />`),

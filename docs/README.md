@@ -14,6 +14,7 @@ This folder is intentionally lean. The current codebase is always the implementa
 | `dev-rule/pwa-installability-and-offline-shell.md` | validator-backed PWA runtime, install, overlay, and mobile-shell contract |
 | `dev-rule/auth-provider-foundation-hardening.md` | current auth-provider status and native-auth blocker |
 | `dev-rule/firebase-operation-inventory.md` | Firebase/Auth entry-point inventory used by `npm run readiness:firebase-entrypoints` |
+| `dev-rule/repo-baseline-cleanup.md` | current cleanup baseline and stale-file guardrail |
 | `firebase/google-auth-redirect-domain.md` | Google auth popup/domain setup and retest guide |
 | `brain/status.md` | current Product Intelligence/brain status summary |
 | `redesign/status.md` | current redesign status |
@@ -28,6 +29,7 @@ docs/dev-rule/development-session-rules.md
 docs/dev-rule/firebase-operation-inventory.md
 docs/dev-rule/pwa-installability-and-offline-shell.md
 docs/dev-rule/pwa-screen-finalization-and-native-mobile-plan.md
+docs/dev-rule/repo-baseline-cleanup.md
 docs/firebase/email-link-auth-setup.md
 docs/firebase/facebook-auth-setup.md
 docs/firebase/google-auth-redirect-domain.md
