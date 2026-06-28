@@ -5,6 +5,7 @@ const googleCredentialMock = vi.fn(() => firebaseCredential);
 const signInWithCredentialMock = vi.fn();
 const nativeSignInWithGoogleMock = vi.fn();
 const nativeSignOutMock = vi.fn();
+const nativeThenMock = vi.fn();
 const authMock = { name: 'firebase-auth' };
 
 vi.mock('firebase/auth', () => ({
@@ -22,6 +23,7 @@ vi.mock('@capacitor-firebase/authentication', () => ({
   FirebaseAuthentication: {
     signInWithGoogle: nativeSignInWithGoogleMock,
     signOut: nativeSignOutMock,
+    then: nativeThenMock,
   },
 }));
 
@@ -54,6 +56,9 @@ describe('native Google auth bridge', () => {
       },
     });
     nativeSignOutMock.mockResolvedValue(undefined);
+    nativeThenMock.mockImplementation(() => {
+      throw new Error('FirebaseAuthentication.then() should not be called');
+    });
     signInWithCredentialMock.mockResolvedValue({
       user: {
         uid: 'firebase-js-user',
@@ -62,6 +67,7 @@ describe('native Google auth bridge', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     Reflect.deleteProperty(window, 'Capacitor');
   });
 
@@ -69,9 +75,10 @@ describe('native Google auth bridge', () => {
     expect(isNativeGoogleAuthContext()).toBe(true);
   });
 
-  it('bridges the native Google ID token into Firebase JS Auth', async () => {
+  it('bridges the native Google ID token into Firebase JS Auth without treating the plugin proxy as a thenable', async () => {
     const result = await signInWithNativeGoogle();
 
+    expect(nativeThenMock).not.toHaveBeenCalled();
     expect(nativeSignInWithGoogleMock).toHaveBeenCalledWith({
       skipNativeAuth: true,
     });
@@ -118,6 +125,21 @@ describe('native Google auth bridge', () => {
       code: 'auth/native-google-missing-token',
     });
     expect(signInWithCredentialMock).not.toHaveBeenCalled();
+  });
+
+  it('times out native Google sign-in so login UI can reset instead of hanging forever', async () => {
+    vi.useFakeTimers();
+    nativeSignInWithGoogleMock.mockReturnValueOnce(new Promise(() => {}));
+
+    const resultPromise = expect(signInWithNativeGoogle()).rejects.toMatchObject({
+      code: 'auth/native-google-timeout',
+    });
+
+    await vi.advanceTimersByTimeAsync(20000);
+    await resultPromise;
+    expect(signInWithCredentialMock).not.toHaveBeenCalled();
+
+    vi.useRealTimers();
   });
 
   it('cleans up the native provider session on native logout', async () => {

@@ -4,6 +4,7 @@ import { getIsCapacitorNativeContext } from '../pwa/isPwaContext';
 import { auth } from './client';
 
 const NATIVE_GOOGLE_PROVIDER_ID = 'google.com';
+const NATIVE_GOOGLE_AUTH_TIMEOUT_MS = 20000;
 
 function createNativeGoogleAuthError(code, message, cause = null) {
   const error = new Error(message);
@@ -14,6 +15,10 @@ function createNativeGoogleAuthError(code, message, cause = null) {
   }
 
   return error;
+}
+
+function isNativeGoogleAuthError(error) {
+  return String(error?.code || '').startsWith('auth/native-google');
 }
 
 function normalizeNativeGoogleError(error) {
@@ -38,14 +43,48 @@ function normalizeNativeGoogleError(error) {
 async function loadFirebaseAuthenticationPlugin() {
   try {
     const module = await import('@capacitor-firebase/authentication');
-    return module.FirebaseAuthentication;
+    const plugin = module?.FirebaseAuthentication || null;
+
+    if (!plugin || typeof plugin.signInWithGoogle !== 'function') {
+      throw createNativeGoogleAuthError(
+        'auth/native-google-plugin-unavailable',
+        'Native Google sign-in is not available in this build yet.'
+      );
+    }
+
+    return { plugin };
   } catch (error) {
+    if (isNativeGoogleAuthError(error)) {
+      throw error;
+    }
+
     throw createNativeGoogleAuthError(
       'auth/native-google-plugin-unavailable',
       'Native Google sign-in is not available in this build yet.',
       error
     );
   }
+}
+
+function withNativeGoogleAuthTimeout(operationPromise) {
+  let timeoutId = null;
+
+  const timeoutPromise = new Promise((_, reject) => {
+    timeoutId = globalThis.setTimeout?.(() => {
+      reject(
+        createNativeGoogleAuthError(
+          'auth/native-google-timeout',
+          'Mobile Google sign-in took too long to respond. Try again from the mobile app.'
+        )
+      );
+    }, NATIVE_GOOGLE_AUTH_TIMEOUT_MS);
+  });
+
+  return Promise.race([operationPromise, timeoutPromise]).finally(() => {
+    if (timeoutId !== null) {
+      globalThis.clearTimeout?.(timeoutId);
+    }
+  });
 }
 
 export function isNativeGoogleAuthContext(environment = globalThis) {
@@ -60,13 +99,15 @@ export async function signInWithNativeGoogle() {
     );
   }
 
-  const FirebaseAuthentication = await loadFirebaseAuthenticationPlugin();
+  const { plugin: FirebaseAuthentication } = await loadFirebaseAuthenticationPlugin();
   let nativeResult = null;
 
   try {
-    nativeResult = await FirebaseAuthentication.signInWithGoogle({
-      skipNativeAuth: true,
-    });
+    nativeResult = await withNativeGoogleAuthTimeout(
+      FirebaseAuthentication.signInWithGoogle({
+        skipNativeAuth: true,
+      })
+    );
   } catch (error) {
     throw normalizeNativeGoogleError(error);
   }
@@ -98,7 +139,7 @@ export async function signOutNativeGoogle() {
     return { skipped: true };
   }
 
-  const FirebaseAuthentication = await loadFirebaseAuthenticationPlugin();
+  const { plugin: FirebaseAuthentication } = await loadFirebaseAuthenticationPlugin();
 
   try {
     await FirebaseAuthentication.signOut();

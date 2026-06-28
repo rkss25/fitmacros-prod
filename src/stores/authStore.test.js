@@ -170,6 +170,24 @@ describe('authStore provider foundation', () => {
     );
   });
 
+  it('resets native Google loading state when the native bridge times out', async () => {
+    getPreferredGoogleSignInMethod.mockReturnValue('native');
+    const error = new Error('Native Google sign-in timed out.');
+    error.code = 'auth/native-google-timeout';
+    signInWithGoogle.mockRejectedValue(error);
+
+    await expect(useAuthStore.getState().loginWithGoogle()).rejects.toMatchObject({
+      code: 'auth/native-google-timeout',
+    });
+
+    expect(useAuthStore.getState().authError).toBe(
+      'Mobile Google sign-in took too long to respond. Try again from the mobile app.'
+    );
+    expect(useAuthStore.getState().googleLoginInProgress).toBe(false);
+    expect(useAuthStore.getState().authProviderInProgress).toBe('');
+    expect(useAuthStore.getState().authLoginHandoffActive).toBe(false);
+  });
+
   it('tracks Facebook as the active provider during Facebook sign-in', async () => {
     signInWithFacebook.mockResolvedValue({
       mode: 'popup',

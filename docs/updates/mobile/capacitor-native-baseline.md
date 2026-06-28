@@ -117,13 +117,11 @@ Current architecture:
 
 Required native-auth follow-up:
 
-- Firebase iOS app registration
-- Firebase Android app registration
-- OAuth client IDs
-- iOS URL schemes/deep links or reversed client ID setup if required
-- Android SHA signing fingerprints
-- final `GoogleService-Info.plist` / native iOS Firebase setup if required
-- final `google-services.json` / native Android Firebase setup if required
+- verify Google sign-in provider remains enabled in Firebase Authentication
+- verify OAuth client IDs match the Firebase native app files
+- verify Android SHA signing fingerprints for debug/release keys
+- local iOS simulator/native sign-in retest after sync
+- Android emulator native sign-in retest after sync
 - real-device sign-in, sign-out, refresh, resume, and failed-login QA
 
 Native auth remains blocked for release until those items are complete.
@@ -137,10 +135,10 @@ Do not add a native camera plugin or custom native camera bridge unless real dev
 ## Not completed yet
 
 - No App Store or Google Play signing/release work was completed.
-- No Firebase native app config files were added.
 - No real-device iPhone or Android auth result was claimed in this environment.
 - No native camera plugin or camera bridge was added.
 - No iOS or Android native build was claimed in this environment.
+- Android SHA signing fingerprints and final device QA still need to be verified locally.
 
 ## Validation
 
@@ -173,3 +171,8 @@ A local iOS simulator smoke test confirmed that the Capacitor shell can open the
 The current auth store contains a native-only guest startup fallback for the case where Firebase Auth does not emit the initial unauthenticated state inside the Capacitor WebView. This fallback is not a native sign-in implementation; it only prevents guest startup from staying forever on the branded loader.
 
 Native Google/Firebase sign-in remains a separate release blocker before TestFlight or Google Play internal testing until the repo-side bridge is configured and verified on real devices.
+
+## 2026-06-28 native auth timeout guard
+
+The Capacitor native Google bridge includes a fail-safe timeout for the native provider response. If the native plugin does not return or reject within 20 seconds, the shared auth layer rejects with a native Google timeout error so UI state can recover. This is intentionally scoped to the native Google branch and does not change browser/PWA popup behavior.
+

@@ -68,6 +68,10 @@ function getGoogleAuthErrorMessage(error) {
     return 'Mobile Google sign-in did not return the token Firebase needs. Verify the native Google setup, then try again.';
   }
 
+  if (code === 'auth/native-google-timeout') {
+    return 'Mobile Google sign-in took too long to respond. Try again from the mobile app.';
+  }
+
   if (code === 'auth/native-google-cancelled') {
     return 'Google sign-in was cancelled before it finished.';
   }

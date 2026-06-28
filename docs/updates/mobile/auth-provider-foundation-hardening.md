@@ -6,7 +6,7 @@ Updated: 2026-06-28
 
 The browser/PWA auth layer is still popup-first for Google sign-in in normal browser and installed PWA sessions.
 
-The Capacitor native auth foundation is now implemented for Google sign-in, but native auth remains blocked for release until Firebase iOS/Android app configuration, OAuth setup, and real-device QA are completed.
+The Capacitor native auth foundation is now implemented for Google sign-in. Firebase iOS and Android app registration files are present in the repo, but native auth remains blocked for release until the native sign-in result is verified on local iOS/Android builds and real devices.
 
 ## Current implemented providers
 
@@ -47,19 +47,16 @@ Do not change these areas unless a separate verified issue requires it:
 
 ## Native auth release blocker
 
-Do not assume the native bridge is store-ready just because the repo-side code is present. Before TestFlight or Google Play internal testing, complete and verify:
+Do not assume the native bridge is store-ready just because the repo-side code and Firebase app files are present. Current verified repo-side/native-config state:
 
-1. Firebase iOS app registration for bundle ID `app.fitmacros.app`.
-2. Firebase Android app registration for package ID `app.fitmacros.app`.
-3. Google sign-in provider enabled in Firebase Authentication.
-4. Android SHA-1 and SHA-256 fingerprints added to Firebase.
-5. Updated `google-services.json` added to the Android project if required by the chosen native setup.
-6. iOS Firebase configuration added if required by the chosen native setup.
-7. iOS URL scheme / reversed client ID configured if required by Firebase/Google native sign-in.
-8. Sign-out verified to clear both Firebase JS Auth and the native plugin session.
-9. Real-device auth QA on iPhone and Android, not simulator-only.
+1. Firebase iOS app registration for bundle ID `app.fitmacros.app` is represented by `ios/App/App/GoogleService-Info.plist`.
+2. Firebase Android app registration for package ID `app.fitmacros.app` is represented by `android/app/google-services.json`.
+3. iOS `Info.plist` includes the Google reversed client ID URL scheme from `GoogleService-Info.plist`.
+4. Google sign-in provider must remain enabled in Firebase Authentication.
+5. Android SHA-1 and SHA-256 fingerprints still need to be verified for the actual debug/release signing keys.
+6. Sign-in and sign-out still need local iOS/Android QA, then real-device QA before TestFlight or Google Play internal testing.
 
-Native auth remains blocked for release until those items pass.
+Native auth remains blocked for release until those validation items pass.
 
 ## 2026-06-28 native guest startup fallback
 
@@ -84,3 +81,12 @@ Implemented repo-side foundation:
 - `src/stores/authStore.js` handles native Google login state, analytics method tracking, and mobile-specific error copy.
 
 The bridge is intentionally isolated to the shared auth layer so login UI, onboarding, profile bootstrap, and Firestore access continue to use the existing Firebase JS Auth state.
+
+## 2026-06-28 native Google hang fix
+
+The native bridge now avoids returning the Capacitor `FirebaseAuthentication` plugin proxy directly from an async loader. Capacitor plugin proxies can be mistaken for Promise-like objects during async return resolution, which causes JavaScript to probe `.then`; inside Capacitor this becomes a native plugin call and can surface as `FirebaseAuthentication.then() is not implemented on ios`.
+
+The loader now returns a plain wrapper object containing the plugin. The native sign-in call also has a 20-second timeout that rejects with `auth/native-google-timeout`, allowing the auth store to reset `googleLoginInProgress`, clear the active provider handoff state, log/report the error, and show mobile-specific retry copy instead of leaving the login button stuck on `Connecting...`.
+
+Browser/PWA Google sign-in remains popup-first and unchanged. Firebase JS Auth remains the app source of truth after native Google returns an ID token.
+

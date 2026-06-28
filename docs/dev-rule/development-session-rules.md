@@ -91,6 +91,23 @@ latest approved StackBlitz/GitHub state
 → Vercel deploys frontend from GitHub
 ```
 
+### Dependency install discipline
+
+The root app and Firebase Functions are separate Node projects.
+
+When dependency installation is required, run both installs from the repo root:
+
+```bash
+npm install
+cd functions
+npm install
+cd ..
+```
+
+Installing root dependencies does not install `functions/` dependencies.
+
+When `package.json` changes, update `package-lock.json` in the same pass using the public npm registry. When `functions/package.json` changes, update `functions/package-lock.json` in the same pass using the public npm registry. Do not commit lockfiles containing sandbox/internal registry URLs.
+
 ### Sync discipline
 
 Before starting work, identify which copy is current:
@@ -287,7 +304,8 @@ Run validation appropriate to the touched scope.
 Common root validations may include:
 
 ```bash
-npm ci --no-audit --no-fund
+npm install
+cd functions && npm install && cd ..
 npm run lint
 npm run test
 npm run build
