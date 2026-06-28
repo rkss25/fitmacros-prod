@@ -23,16 +23,26 @@
     "pwa:validate": "node ./scripts/validate-pwa-assets.mjs && node ./scripts/validate-pwa-runtime.mjs && npm run install:validate",
     "pwa:runtime": "node ./scripts/validate-pwa-runtime.mjs",
     "readiness:firebase-entrypoints": "node ./scripts/check-firebase-entrypoints.mjs",
-    "mobile:validate": "node ./scripts/validate-mobile-browser-smoke.mjs && npm run overlay:validate",
+    "mobile:validate": "node ./scripts/validate-mobile-browser-smoke.mjs && npm run overlay:validate && npm run capacitor:validate",
     "test:mobile": "npm run mobile:validate && vitest run src/components/layout/MobileBrowserSmoke.test.jsx src/components/ui/BottomComposer.mobileSmoke.test.jsx src/components/ui/overlays/DialogOverlay.test.jsx src/lib/hooks/useOverlayScrollLock.test.jsx src/lib/ui/mobileViewport.test.js src/components/layout/PwaSafeArea.layout.test.js src/components/system/RuntimeFallbackScreen.test.jsx --pool=forks --poolOptions.forks.singleFork=true",
     "overlay:validate": "node ./scripts/validate-overlay-sheet-contract.mjs",
     "performance:validate": "node ./scripts/validate-mobile-performance-budget.mjs",
     "install:validate": "node ./scripts/validate-pwa-install-productization.mjs",
     "test:recent-work": "vitest run src/components/ui/CameraComposerView.test.jsx src/components/ui/BottomComposer.mobileSmoke.test.jsx src/features/templates/FoodLibraryScreen.test.jsx --pool=forks --poolOptions.forks.singleFork=true && vitest run src/stores/templateLimit.integration.test.js --pool=forks --poolOptions.forks.singleFork=true",
     "pwa:screen-access": "node ./scripts/validate-pwa-screen-access.mjs",
-    "baseline:validate": "node ./scripts/check-generated-artifacts.mjs && node ./scripts/validate-baseline-cleanup.mjs"
+    "baseline:validate": "node ./scripts/check-generated-artifacts.mjs && node ./scripts/validate-baseline-cleanup.mjs",
+    "capacitor:validate": "node ./scripts/validate-capacitor-baseline.mjs",
+    "cap:copy": "npm run build && npx cap copy",
+    "cap:sync": "npm run build && npx cap sync",
+    "cap:sync:ios": "npm run build && npx cap sync ios",
+    "cap:sync:android": "npm run build && npx cap sync android",
+    "cap:open:ios": "npx cap open ios",
+    "cap:open:android": "npx cap open android"
   },
   "dependencies": {
+    "@capacitor/android": "^8.4.1",
+    "@capacitor/core": "^8.4.1",
+    "@capacitor/ios": "^8.4.1",
     "@zxing/browser": "^0.1.5",
     "firebase": "12.13.0",
     "lucide-react": "^0.577.0",
@@ -42,6 +52,7 @@
     "zustand": "^5.0.11"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.4.1",
     "@eslint/js": "^9.39.3",
     "@firebase/rules-unit-testing": "5.0.0",
     "@testing-library/jest-dom": "^6.9.1",

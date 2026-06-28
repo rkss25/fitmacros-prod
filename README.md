@@ -29,6 +29,7 @@ DELETIONS.md
 docs/dev-rule/development-session-rules.md
 docs/dev-rule/pwa-screen-finalization-and-native-mobile-plan.md
 docs/dev-rule/pwa-installability-and-offline-shell.md
+docs/dev-rule/capacitor-native-baseline.md
 docs/dev-rule/auth-provider-foundation-hardening.md
 docs/dev-rule/firebase-operation-inventory.md
 docs/dev-rule/repo-baseline-cleanup.md
@@ -60,8 +61,10 @@ npm run pwa:screen-access
 npm run install:validate
 npm run overlay:validate
 npm run mobile:validate
+npm run capacitor:validate
 npm run readiness:firebase-entrypoints
 npm run baseline:validate
+npm run capacitor:validate
 ```
 
 ## Deployment notes
@@ -72,7 +75,9 @@ Do not deploy Firebase Functions, Firestore rules, Storage rules, or Firestore i
 
 ## Current mobile status
 
-PWA screen-finalization is implemented. Capacitor dependencies, `capacitor.config.*`, `ios/`, and `android/` have not been added yet. Native setup should start only after web/PWA Google sign-in is confirmed working on staging/production.
+PWA screen-finalization and the repo-side Capacitor baseline shell are implemented. The repo now includes Capacitor dependencies, `capacitor.config.json`, `ios/`, and `android/`.
+
+Native release is not complete yet. iOS builds require local macOS/Xcode validation. Android builds require local Android Studio/SDK validation. Native Google/Firebase auth remains a separate release blocker before TestFlight or Google Play internal testing.
 
 ## Cleanup rule
 

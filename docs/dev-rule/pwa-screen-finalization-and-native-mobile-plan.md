@@ -1,6 +1,6 @@
 # fitmacros PWA screen finalization and native mobile readiness
 
-Updated: 2026-06-27
+Updated: 2026-06-28
 
 ## Purpose
 
@@ -16,16 +16,17 @@ Completed repo-side phases:
 - Phase 2 — PWA/native guest route gate.
 - Phase 3 — tests, docs, validation, and guardrails.
 - Auth cleanup addendum — restored popup-first Google sign-in for web/PWA sessions after the redirect-missing-user warning reappeared.
+- Baseline cleanup addendum — removed stale docs/source/CSS and added baseline guardrails.
+- Phase 4 — Capacitor baseline shell is implemented.
 
 Not started:
 
-- Phase 4 / M1 — Capacitor baseline install.
-- Phase 5 / M3 — native auth strategy.
-- Phase 6 / M4 — native camera strategy.
-- Phase 7 / M5 — iOS build/TestFlight.
-- Phase 8 / M6 — Android build/Play internal testing.
+- Phase 5 — native auth strategy.
+- Phase 6 — native camera strategy.
+- Phase 7 — iOS build/TestFlight.
+- Phase 8 — Android build/Play internal testing.
 
-Do **not** run Capacitor commands from this document until the Google sign-in popup behavior is verified on staging/production browser and installed PWA.
+Capacitor commands are now available for local native setup, but native release work remains blocked until Phase 5 native auth is designed and approved.
 
 ## Current implemented access contract
 
@@ -60,68 +61,56 @@ Do **not** run Capacitor commands from this document until the Google sign-in po
 - More sections APP, HELP & SUPPORT, CONTACT, LEGAL & ACCOUNT, and SETTINGS remain visible.
 - Legal, account, support, contact, feedback, FAQ, troubleshooting, status, cookies, privacy, terms, delete-account, and install-app More screens remain available.
 
-## Capacitor readiness status
+## Capacitor baseline status
 
-Capacitor native platform folders and dependencies are intentionally not added in this phase. The current phase is frontend-only route/access hardening. Native baseline work should start only after this route gate is reviewed and approved.
+Phase 4 is now implemented as a repo-side baseline shell. It does not replace the Vite/Vercel/PWA browser workflow and does not complete native release readiness.
 
 Current status:
 
-- `@capacitor/core`, `@capacitor/cli`, `@capacitor/ios`, and `@capacitor/android` are not installed.
-- No `capacitor.config.*`, `ios/`, or `android/` folders are present from this phase.
-- The existing Vite/Vercel/PWA browser workflow remains unchanged.
+- `@capacitor/core`, `@capacitor/cli`, `@capacitor/ios`, and `@capacitor/android` are installed.
+- `capacitor.config.json` exists at repo root.
+- `appId` is `app.fitmacros.app`.
+- `appName` is lowercase `fitmacros`.
+- `webDir` is `dist`.
+- `ios/` and `android/` platform folders are generated.
+- Package scripts expose build-before-sync and local open commands.
+- `npm run capacitor:validate` guards the baseline.
+- `src/lib/pwa/isPwaContext.js` treats Capacitor native runtime as installed-app context.
 - Native Google sign-in remains a release blocker because Android/iOS WebViews cannot be assumed to support the current web/PWA popup-first sign-in flow.
 - The current web camera/scanner path remains untouched; native tap-focus, flash, zoom, or scanner bridge work must be a separate approved phase after real device testing.
 
-## Future Capacitor baseline commands
+Detailed local setup steps live in `capacitor-native-baseline.md`.
 
-Run these only after the PWA screen-finalization phase and current web/PWA Google sign-in are both verified, and after the Capacitor app identifier is chosen.
+## Capacitor baseline commands
 
 ### Repo commands
 
 ```bash
-npm install @capacitor/core
-npm install -D @capacitor/cli
-npm install @capacitor/ios @capacitor/android
+npm ci
 npm run build
-npx cap init fitmacros app.fitmacros.app --web-dir dist
-npx cap add ios
-npx cap add android
-npx cap sync
-```
-
-If `capacitor.config.ts` is created manually instead of using `npx cap init`, it must set:
-
-```ts
-import type { CapacitorConfig } from '@capacitor/cli';
-
-const config: CapacitorConfig = {
-  appId: 'app.fitmacros.app',
-  appName: 'fitmacros',
-  webDir: 'dist',
-};
-
-export default config;
+npm run capacitor:validate
+npm run cap:sync
 ```
 
 ### macOS/Xcode-only iOS commands
 
 ```bash
-npm run build
-npx cap sync ios
-npx cap open ios
+npm ci
+npm run cap:sync:ios
+npm run cap:open:ios
 ```
 
-Then use Xcode to configure the final bundle ID, signing team, icons, splash, permissions, URL schemes/deep links, Firebase iOS app configuration, and TestFlight archive.
+Then use Xcode to configure signing, final icons/splash, permission descriptions, Firebase iOS app configuration after native auth is chosen, and TestFlight archive. Do not claim an iOS build unless Xcode has actually built it locally.
 
 ### Android Studio/Android SDK commands
 
 ```bash
-npm run build
-npx cap sync android
-npx cap open android
+npm ci
+npm run cap:sync:android
+npm run cap:open:android
 ```
 
-Then use Android Studio to configure the final application ID, signing, icons, splash, permissions, deep links, Firebase Android app configuration, emulator/device testing, and internal test track build.
+Then use Android Studio to finish Gradle sync, configure signing, final icons/splash, permissions, Firebase Android app configuration after native auth is chosen, emulator/device testing, and internal test track build. Do not claim an Android build unless Android Studio/Gradle has actually built it locally.
 
 ## Native release blockers
 
@@ -131,7 +120,8 @@ Before TestFlight or Google Play internal release:
 2. Register iOS and Android apps in Firebase with final bundle/package identifiers.
 3. Document OAuth client IDs, iOS URL schemes, Android SHA fingerprints, redirect/deep-link behavior, and sign-out behavior.
 4. Verify camera/scanner behavior on real iOS and Android devices before deciding whether a native camera bridge is necessary.
-5. Complete App Store privacy details and Google Play Data safety declarations from the real data and SDK inventory.
+5. Replace placeholder native icons/splash assets before store submission.
+6. Complete App Store privacy details and Google Play Data safety declarations from the real data and SDK inventory.
 
 ## Validation for this phase
 
@@ -149,15 +139,18 @@ npm run pwa:runtime
 npm run pwa:screen-access
 npm run install:validate
 npm run overlay:validate
+npm run mobile:validate
+npm run baseline:validate
+npm run capacitor:validate
 ```
 
-Deployment requirement for this phase:
+Deployment requirement after Phase 4:
 
 - Firebase Functions deploy: No
 - Firestore rules deploy: No
 - Storage rules deploy: No
 - Firestore indexes deploy: No
-- Frontend deploy: Yes
-- Capacitor sync required: No
-- iOS native rebuild required: No
-- Android native rebuild required: No
+- Frontend deploy: Optional/Yes if publishing this repo state to Vercel
+- Capacitor sync required: Yes for local native project refreshes after web changes
+- iOS native rebuild required: Yes locally before TestFlight/internal device validation
+- Android native rebuild required: Yes locally before Play/internal device validation

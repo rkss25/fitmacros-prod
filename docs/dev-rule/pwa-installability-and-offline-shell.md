@@ -15,7 +15,7 @@ This validator-backed document records the current PWA runtime, installability, 
 - The More menu keeps a stable `Install App` row.
 - Install prompt measurement remains local only.
 - The Install App help page uses the shared public document shell.
-- App Store and Google Play native versions are still coming soon.
+- App Store and Google Play native versions are still coming soon; the repo-side Capacitor baseline exists, but store builds are not released.
 - `npm run install:validate` validates this contract.
 
 ## Mobile shell
@@ -63,7 +63,7 @@ Installed PWA/native guest sessions are app-first:
 - support/legal/contact/account utility pages remain available
 - authenticated marketing deep links settle to `/today`
 
-The detailed screen matrix lives in `pwa-screen-finalization-and-native-mobile-plan.md`.
+The detailed screen matrix lives in `pwa-screen-finalization-and-native-mobile-plan.md`. Capacitor baseline details live in `capacitor-native-baseline.md`.
 
 ## Validation
 
@@ -74,5 +74,6 @@ npm run pwa:runtime
 npm run install:validate
 npm run overlay:validate
 npm run mobile:validate
+npm run capacitor:validate
 npm run pwa:screen-access
 ```

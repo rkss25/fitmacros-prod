@@ -10,7 +10,13 @@ const sharedGlobals = {
 
 export default [
   {
-    ignores: ['dist/**', 'coverage/**', 'node_modules/**'],
+    ignores: [
+      'dist/**',
+      'coverage/**',
+      'node_modules/**',
+      'ios/App/App/public/**',
+      'android/app/src/main/assets/public/**',
+    ],
   },
   {
     files: ['**/*.{js,jsx}'],

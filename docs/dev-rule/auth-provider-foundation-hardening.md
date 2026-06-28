@@ -6,7 +6,7 @@ Updated: 2026-06-28
 
 The web/PWA auth layer is currently popup-first for Google sign-in in normal browser and installed PWA sessions.
 
-The current implementation intentionally does not start Capacitor or native auth. Native iOS/Android auth remains a separate release blocker before TestFlight or Google Play internal testing.
+The current implementation includes a Capacitor baseline shell, but it intentionally does not implement native auth. Native iOS/Android auth remains a separate release blocker before TestFlight or Google Play internal testing.
 
 ## Current implemented providers
 
@@ -38,7 +38,7 @@ Do not change these areas unless a separate verified issue requires it:
 - scanner/camera
 - food logging/templates
 - profile logic
-- Capacitor/native platform setup
+- Capacitor/native platform setup beyond the approved baseline shell
 
 ## Native auth blocker
 

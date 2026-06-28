@@ -12,6 +12,7 @@ This folder is intentionally lean. The current codebase is always the implementa
 | `dev-rule/development-session-rules.md` | rules for future AI/development sessions |
 | `dev-rule/pwa-screen-finalization-and-native-mobile-plan.md` | current PWA/native phase status and route access matrix |
 | `dev-rule/pwa-installability-and-offline-shell.md` | validator-backed PWA runtime, install, overlay, and mobile-shell contract |
+| `dev-rule/capacitor-native-baseline.md` | Capacitor Phase 4 repo-side native shell setup and local iOS/Android commands |
 | `dev-rule/auth-provider-foundation-hardening.md` | current auth-provider status and native-auth blocker |
 | `dev-rule/firebase-operation-inventory.md` | Firebase/Auth entry-point inventory used by `npm run readiness:firebase-entrypoints` |
 | `dev-rule/repo-baseline-cleanup.md` | current cleanup baseline and stale-file guardrail |

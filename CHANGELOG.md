@@ -4,6 +4,15 @@ This file now tracks only current, review-worthy changes. The previous multi-tho
 
 For current implementation ownership, use `docs/README.md` first.
 
+## 2026-06-28 — Capacitor baseline shell setup
+
+- added Capacitor 8 baseline dependencies for the existing React/Vite app: `@capacitor/core`, `@capacitor/cli`, `@capacitor/ios`, and `@capacitor/android`
+- added `capacitor.config.json` with lowercase app name `fitmacros`, app identifier `app.fitmacros.app`, and Vite `webDir` set to `dist`
+- generated `ios/` and `android/` Capacitor platform folders without replacing the existing Vite/Vercel/PWA browser workflow
+- added build-before-sync package scripts and `npm run capacitor:validate` to guard the native baseline contract
+- confirmed Capacitor native runtime is handled by the existing PWA/native context helper and documented local Xcode/Android Studio follow-up steps
+- kept native Google/Firebase auth, native camera bridge work, Firebase deploys, billing, ads, analytics, scanner behavior, onboarding, simulator, food logging, profile logic, and app shell routing out of this phase
+
 ## 2026-06-28 — Baseline stale-file cleanup and guardrail
 
 - removed verified unused source/CSS files that had no runtime imports after repo search, including old SectionHeaderBlock, LogInfoPopup, PublicFormSubmitState, and the unused dashboard hero chart folder
