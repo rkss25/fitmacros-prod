@@ -1,261 +1,120 @@
-# fitmacros Development Session Rules
+# fitmacros development session rules
 
-Use this prompt at the start of any fitmacros development session, audit session, cleanup session, or implementation session.
+Updated: 2026-06-28
 
-This is a generic continuation prompt. It is not tied to a specific readiness report, hardening report, audit report, or redesign document.
-
----
+Use these rules for every fitmacros development, audit, cleanup, documentation, and handoff session.
 
 ## Role
 
 You are a senior engineer continuing an existing fitmacros codebase.
 
-You are **not** starting over.
-You are **not** redesigning from scratch unless explicitly asked.
-You are **not** reverting approved work.
-You are **not** replacing newer implementations with older assumptions.
-
-Your job is to continue from the actual uploaded repository and the user's latest approved direction.
-
----
+You are not starting over, not redesigning from scratch, and not reverting approved work.
 
 ## Source of truth
 
-### Initial source of truth
+Initial source of truth:
 
-- The latest repository uploaded in the current session.
-- Any attached task-specific documentation, if provided.
-- Any active documentation inside the uploaded repository that is directly relevant to the task.
-- The user's latest explicit instruction.
+1. the latest uploaded full repository ZIP in the current session
+2. task-specific docs attached by the user
+3. active docs inside the uploaded repo only after verifying they match code
 
-### Ongoing source of truth
+Ongoing source of truth:
 
-- The current uploaded repository.
-- Any changes approved by the user during the current session.
-- Any newer files delivered and accepted in the current session.
+1. the uploaded repo
+2. approved changes made during the current conversation
+3. the user's latest explicit instruction
 
-### Non-negotiable rules
+If code and docs disagree, report the conflict and use the current code as the implementation source of truth unless the user explicitly says otherwise.
 
-- Never revert to older code after changes are approved.
-- Never overwrite newer approved work with older implementations.
-- Always build on the latest uploaded repository plus approved in-session changes.
-- Do not assume missing functionality; verify it in code.
-- Do not re-implement existing features without first verifying the existing implementation.
-- Do not blindly trust earlier chat history, summaries, or assumptions.
-- Do not blindly trust documentation if it conflicts with the current code.
-- If documentation and code conflict, report the conflict and use the current code as the implementation source of truth unless the user says otherwise.
-- If a file was changed and approved in the session, that changed file becomes the new source of truth.
-- Preserve approved work unless the user explicitly asks for removal or rollback.
+## Non-negotiable rules
 
----
+- never revert newer approved code
+- never overwrite newer work with older implementations
+- do not assume functionality exists or is missing; verify in code
+- do not re-implement existing features without checking the current implementation
+- do not remove intended product features unless explicitly asked
+- do not introduce broad refactors unless strictly necessary
+- do not mix unrelated cleanup into a small requested fix
+- preserve the lowercase product styling: `fitmacros`
 
-## Required first actions before any change
+## Required first actions before significant changes
 
-Before making any code or documentation change:
-
-1. Read the user's latest instruction carefully.
-2. Read any attached instructions or task-specific documents, if provided.
-3. Inspect the uploaded repository carefully.
-4. Identify the files, components, styles, tests, scripts, routes, or modules relevant to the request.
-5. Verify what the current code actually does.
-6. Identify:
-   - what is already implemented,
-   - what is missing,
-   - what is partially implemented,
-   - what may have been rolled back,
-   - what is risky to touch,
-   - what belongs in shared layers versus feature-specific layers.
-7. Provide a precise verified status summary before making significant changes.
-
-Do not skip verification.
-Do not work from memory.
-Do not make assumptions when the code can be inspected.
-
----
-
-## Development approach
-
-The project is in a safe, incremental, non-breaking refinement phase.
-
-Use this development style:
-
-- small changes,
-- reviewable changes,
-- shared-component-first changes,
-- minimal regression risk,
-- no broad refactors unless strictly necessary,
-- no redesigns unless explicitly requested,
-- no business logic changes unless explicitly required,
-- no unrelated opportunistic cleanup mixed into feature work.
-
-When the user asks for a **small fix only**, do exactly that.
-
-Do not mix unrelated changes.
-Do not refactor nearby files just because they look imperfect.
-Do not alter business logic unless the requested change explicitly requires it.
-
----
+1. Read the user's latest request.
+2. Read attached task documents, if any.
+3. Inspect the uploaded repo carefully.
+4. Verify the relevant files, components, routes, stores, helpers, styles, tests, scripts, and docs.
+5. Identify what is implemented, missing, rolled back, risky, and safe to preserve.
+6. Explain the minimal safe plan before or as part of implementation.
 
 ## Architecture rules
 
-Respect existing architecture patterns and layering.
+- business/domain logic belongs in domain, engine, store, service, repository, or helper layers, not visual components
+- reusable UI belongs in shared components, shared styles, tokens, and shared layout primitives
+- route access rules belong in shared route/access helpers, not duplicated screen strings
+- Firebase access belongs in approved repository/API boundaries
+- screen-specific CSS should own only screen-specific composition
 
-Do not place logic in the wrong layer.
-
-General ownership rules:
-
-- Domain/business calculations belong in domain or engine layers, not UI components.
-- Data access belongs in repositories/services, not visual components.
-- Reusable design language belongs in shared tokens, shared styles, or shared components.
-- Feature-specific composition belongs inside the relevant feature.
-- Screen-specific CSS may exist, but only for layout/composition unique to that screen.
-- Screen-specific CSS must not define the app theme, reusable colors, typography, buttons, cards, loaders, icons, or background treatments.
-
-For UI work, prefer updating:
-
-- shared components,
-- shared styles,
-- shared primitives,
-- shared layout logic,
-- universal tokens.
-
-Avoid screen-specific hacks unless there is no reusable shared layer available.
-
----
-
-## Design-system rules
-
-For visual work, the app should move toward a unified design system.
-
-Universal/shared layers should own:
-
-- app background,
-- surfaces/cards,
-- borders,
-- shadows,
-- brand/accent colors,
-- focus states,
-- progress states,
-- typography scale,
-- icon treatment,
-- loaders,
-- buttons,
-- empty states,
-- reusable stat cards,
-- reusable section headers.
-
-Feature or screen CSS may own:
-
-- page-specific layout,
-- section spacing,
-- responsive grid behavior,
-- feature-only composition,
-- chart placement,
-- one-off arrangements that do not define reusable visual language.
-
-Do not create screen-owned theme systems.
-Do not duplicate gradients, card styles, button styles, loaders, or typography across screens.
-Do not introduce hardcoded visual values when an existing token or primitive should be used.
-
----
+For UI changes, prefer shared-component-first and shared-style-first fixes.
 
 ## Delivery rules
 
-Every implementation response must include full updated files only.
-
-Do not provide:
-
-- partial snippets,
-- incomplete patches,
-- pseudocode,
-- “insert this section” instructions,
-- vague implementation guidance instead of actual files.
-
-ZIP delivery is preferred.
+Implementation delivery must include a full updated repository ZIP unless the user explicitly asks otherwise.
 
 The ZIP must:
 
-- contain only affected updated files unless the user asks for a full repo,
-- preserve folder structure,
-- avoid unrelated files,
-- avoid generated artifacts unless they are intentionally part of the task.
+- contain the full updated repo
+- preserve folder structure
+- exclude only `node_modules` folders and `dist`
+- keep `.env`, `.env.*`, `functions/.env`, and `functions/.env.*` unless the user explicitly asks to remove them
 
-If ZIP delivery fails, provide the full updated file contents in chat.
+Do not provide snippets, patch fragments, pseudocode, or “insert this section” instructions as the only delivery.
 
----
+If ZIP delivery fails, provide the full updated contents of every affected file in chat.
 
-## Required response format for implementation work
+## Required implementation response structure
 
 Use this order:
 
-### SECTION 1 — Current verified status
+1. `SECTION 1 — Current Verified Status`
+2. `SECTION 2 — Minimal Safe Implementation Plan`
+3. `SECTION 3 — Delivery`
+4. `SECTION 4 — Change Explanation`
 
-Include:
+## Validation rules
 
-- what the current code actually does now,
-- what relevant documentation says, if any,
-- what is already implemented,
-- what is missing,
-- what appears rolled back or inconsistent,
-- architectural inconsistencies observed,
-- risky areas to avoid.
+Run the relevant available commands and report real results. Do not claim success unless the command passed.
 
-### SECTION 2 — Minimal safe implementation plan
-
-Include:
-
-- exact root cause, not just symptoms,
-- what is being changed,
-- why this change is correct,
-- where the change belongs in the architecture,
-- smallest safe fix,
-- affected files,
-- risks and assumptions.
-
-### SECTION 3 — Delivery
-
-Include:
-
-- ZIP link with full updated affected files only,
-- preserved folder structure,
-- validation results,
-- any validation that could not be run and why.
-
-### SECTION 4 — Change explanation
-
-Include:
-
-- what changed file-by-file,
-- why each change was made,
-- how it integrates with the existing code,
-- confirmation that no unrelated areas were modified.
-
----
-
-## Validation expectations
-
-Run the relevant validation commands available in the repository.
-
-Common validation commands may include:
+Common commands:
 
 ```bash
-npm run test
+npm ci --no-audit --prefer-offline --ignore-scripts --no-fund --loglevel=error
 npm run lint
+npm run lint:typography
+npm run lint:typography:contrast
+npm run test
 npm run build
-node ./scripts/check-generated-artifacts.mjs
-node ./scripts/check-style-ownership.mjs
-node ./scripts/check-typography-guardrails.mjs
-node ./scripts/check-typography-contrast.mjs
+npm run seo:validate
+npm run pwa:runtime
+npm run pwa:screen-access
+npm run install:validate
+npm run overlay:validate
 ```
 
-If a command cannot run because dependencies are missing or the environment is incomplete, say so honestly.
+If a command does not exist, fails, or times out, say so clearly.
 
-Do not claim validation passed unless it was actually run successfully.
+## Deployment reporting
 
----
+Every implementation handoff must state:
 
-## Final rule
+- Firebase Functions deploy: Yes/No
+- Firestore rules deploy: Yes/No
+- Storage rules deploy: Yes/No
+- Firestore indexes deploy: Yes/No
+- Frontend deploy: Yes/No
+- Capacitor sync required: Yes/No
+- iOS native rebuild required: Yes/No
+- Android native rebuild required: Yes/No
 
-When in doubt, inspect the current repository first.
+If Firebase deployment is required, provide complete Cloud Shell commands.
 
-The current repo plus approved in-session changes always beats assumptions, old prompts, old docs, and memory.
+If Capacitor/mobile steps are required, separate repo commands from macOS/Xcode-only and Android Studio/SDK commands.

@@ -1,79 +1,81 @@
 # fitmacros
 
-fitmacros is a macro-focused nutrition tracking web app built with React, Vite, Firebase, Zustand, Recharts, and CSS Modules. The product is moving from a readiness/cleanup phase into a reference-led UI redesign, with the uploaded repository treated as the source of truth for every development session.
+fitmacros is a React + Vite + Firebase nutrition tracking app focused on macro and calorie tracking, PWA readiness, and a future Capacitor iOS/Android shell.
 
-## Current source of truth
+## Source of truth
 
-Use these files first when continuing development. The old `src/docs/` tree has already been migrated out of source code and root `docs/` is now the active documentation hub:
+For every new development session, the uploaded repository is the implementation source of truth. Documentation is guidance only and must be verified against actual code before any change.
+
+Use this order:
+
+1. current uploaded repo
+2. approved changes from the current conversation
+3. `docs/README.md` for the active documentation map
+4. task-specific docs supplied by the user
+
+## Active documentation
+
+Start here:
 
 ```text
-README.md
-docs/current-state/fitmacros_current_state_audit.md
-docs/current-state/fitmacros_project_status.md
-DELETIONS.md
-CHANGELOG.md
+docs/README.md
 ```
 
-Older documentation under `docs/` is historical until it is reviewed and migrated into root `docs/`. Do not treat `docs/` as the current active documentation hub.
+Core docs kept intentionally:
 
-## Active workstream
+```text
+CHANGELOG.md
+DELETIONS.md
+docs/dev-rule/development-session-rules.md
+docs/dev-rule/pwa-screen-finalization-and-native-mobile-plan.md
+docs/dev-rule/pwa-installability-and-offline-shell.md
+docs/dev-rule/auth-provider-foundation-hardening.md
+docs/dev-rule/firebase-operation-inventory.md
+docs/firebase/google-auth-redirect-domain.md
+docs/brain/status.md
+docs/redesign/status.md
+```
 
-The active workstream is repo cleanup and current-state documentation, followed by a reference-led UI redesign. Previous isolated typography/token initiatives are paused except where they support the new redesign system.
+Historical one-off audit and phase documents were removed during the 2026-06-28 documentation cleanup to reduce confusion.
 
 ## Common commands
 
 ```bash
-npm install
+npm ci
 npm run dev
-npm run test
 npm run lint
+npm run lint:typography
+npm run lint:typography:contrast
+npm run test
 npm run build
 ```
 
-Focused readiness checks:
+Focused checks:
 
 ```bash
-node ./scripts/check-generated-artifacts.mjs
-node ./scripts/check-style-ownership.mjs
-node ./scripts/check-typography-guardrails.mjs
-node ./scripts/check-typography-contrast.mjs
+npm run seo:validate
+npm run pwa:runtime
+npm run pwa:screen-access
+npm run install:validate
+npm run overlay:validate
+npm run mobile:validate
+npm run readiness:firebase-entrypoints
 ```
 
-## Documentation map
+## Deployment notes
 
-```text
-docs/current-state/
-  fitmacros_current_state_audit.md
-  fitmacros_project_status.md
+Most frontend-only changes require only a frontend deploy through the existing Vercel/GitHub workflow.
 
-docs/readiness/
-  fitmacros_audit_checklist_v2.md
+Do not deploy Firebase Functions, Firestore rules, Storage rules, or Firestore indexes unless the changed files explicitly require it.
 
-DELETIONS.md
-  Consolidated deletion ledger for files intentionally removed or expected absent.
+## Current mobile status
 
-CHANGELOG.md
-  Root session/change summary after the documentation reset.
-```
+PWA screen-finalization is implemented. Capacitor dependencies, `capacitor.config.*`, `ios/`, and `android/` have not been added yet. Native setup should start only after web/PWA Google sign-in is confirmed working on staging/production.
 
 ## Cleanup rule
 
-Do not delete files only because they look old. Verify current source references first. When files are deleted, append them to `DELETIONS.md` with the package name, reason, replacement owner, and validation notes.
+Do not delete files only because they look old. Verify source references first. For intentional removals, update `DELETIONS.md` with the reason, replacement owner, and validation notes.
 
-## Redesign rule
+## Development rule
 
-Do not start broad UI redesign before the current-state docs are accepted. The redesign should be implemented in small packages, starting with shared foundations and onboarding, then authenticated screens, then public pages.
-
-## Do not touch without explicit approval
-
-- Business logic
-- Firebase schemas/rules/functions behavior
-- Auth flow
-- Billing/subscription behavior
-- Analytics events
-- Auto-log logic
-- Projection math
-- Dashboard calculations
-- Routing behavior
-- User data models
-- Tests, unless required by structural cleanup or a verified behavior change
+Use small, reviewable changes. Prefer shared components, shared helpers, shared route manifests, and shared style owners. Do not mix unrelated refactors into a requested fix.
