@@ -7,7 +7,7 @@ const installSections = [
     bullets: [
       'iPhone and iPad: open fitmacros in Safari, tap Share, then choose Add to Home Screen.',
       'Android and desktop Chrome: open fitmacros in Chrome, then choose Install App from the browser menu or install icon.',
-      'Installed mode keeps the same secure Google sign-in and online Firebase data.',
+      'Installed mode opens the same sign-in page and uses online Firebase account data.',
     ],
   },
   {

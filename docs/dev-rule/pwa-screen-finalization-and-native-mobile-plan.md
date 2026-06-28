@@ -6,6 +6,27 @@ Updated: 2026-06-27
 
 This document records the implemented PWA screen-finalization contract and the remaining native iOS/Android readiness work. It keeps the public browser marketing site separate from authenticated and installed-app experiences without changing the app shell, PublicRouter, Firebase rules, billing, ads, analytics, scanner/camera behavior, onboarding, simulator, or food-logging logic.
 
+
+## Current execution progress
+
+Completed repo-side phases:
+
+- Phase 0 — source-of-truth intake and safety check.
+- Phase 1 — authenticated More cleanup and shared access manifest.
+- Phase 2 — PWA/native guest route gate.
+- Phase 3 — tests, docs, validation, and guardrails.
+- Auth cleanup addendum — restored popup-first Google sign-in for web/PWA sessions after the redirect-missing-user warning reappeared.
+
+Not started:
+
+- Phase 4 / M1 — Capacitor baseline install.
+- Phase 5 / M3 — native auth strategy.
+- Phase 6 / M4 — native camera strategy.
+- Phase 7 / M5 — iOS build/TestFlight.
+- Phase 8 / M6 — Android build/Play internal testing.
+
+Do **not** run Capacitor commands from this document until the Google sign-in popup behavior is verified on staging/production browser and installed PWA.
+
 ## Current implemented access contract
 
 | Screen group | Browser guest | Browser authenticated | Installed PWA/native guest | Installed PWA/native authenticated |
@@ -48,12 +69,12 @@ Current status:
 - `@capacitor/core`, `@capacitor/cli`, `@capacitor/ios`, and `@capacitor/android` are not installed.
 - No `capacitor.config.*`, `ios/`, or `android/` folders are present from this phase.
 - The existing Vite/Vercel/PWA browser workflow remains unchanged.
-- Native Google sign-in remains a release blocker because Android/iOS WebViews cannot be assumed to support the current web popup/redirect sign-in flow.
+- Native Google sign-in remains a release blocker because Android/iOS WebViews cannot be assumed to support the current web/PWA popup-first sign-in flow.
 - The current web camera/scanner path remains untouched; native tap-focus, flash, zoom, or scanner bridge work must be a separate approved phase after real device testing.
 
 ## Future Capacitor baseline commands
 
-Run these only after the PWA screen-finalization phase is approved and the Capacitor app identifier is chosen.
+Run these only after the PWA screen-finalization phase and current web/PWA Google sign-in are both verified, and after the Capacitor app identifier is chosen.
 
 ### Repo commands
 

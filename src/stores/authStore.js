@@ -36,6 +36,37 @@ import { reportError } from '../lib/observability/errorReporter';
 import { safeSetStoreState } from '../lib/stores/storeSafety';
 import { emitStoreEvent, storeEvents } from '../lib/stores/storeEvents';
 
+
+function getGoogleAuthErrorMessage(error) {
+  const code = String(error?.code || '');
+
+  if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request') {
+    return 'Google sign-in pop-up was blocked. Allow pop-ups for fitmacros, then try again.';
+  }
+
+  if (code === 'auth/popup-closed-by-user') {
+    return 'Google sign-in was closed before it finished.';
+  }
+
+  if (code === 'auth/operation-not-supported-in-this-environment') {
+    return 'Google sign-in is not supported in this browser window. Open fitmacros in your browser, then try again.';
+  }
+
+  if (code === 'auth/web-storage-unsupported') {
+    return 'Google sign-in needs browser storage. Enable cookies/site storage for fitmacros, then try again.';
+  }
+
+  if (code === 'auth/network-request-failed') {
+    return 'Network connection failed during Google sign-in. Check your connection and try again.';
+  }
+
+  if (code === 'auth/unauthorized-domain') {
+    return 'Google sign-in is not authorized for this domain yet. Verify the Firebase authorized-domain setup.';
+  }
+
+  return 'Unable to sign in with Google right now.';
+}
+
 function getFacebookAuthErrorMessage(error) {
   const code = String(error?.code || '');
 
@@ -746,7 +777,7 @@ export const useAuthStore = create((set, get) => ({
       safeSetStoreState(
         set,
         {
-          authError: 'Unable to sign in with Google right now.',
+          authError: getGoogleAuthErrorMessage(error),
           googleLoginInProgress: false,
           facebookLoginInProgress: false,
           emailLinkStatus: 'idle',

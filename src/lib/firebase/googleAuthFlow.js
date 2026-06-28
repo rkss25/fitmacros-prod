@@ -1,11 +1,7 @@
 const GOOGLE_REDIRECT_PENDING_STORAGE_KEY =
   'fitmacros.googleAuthRedirectPending';
 
-const POPUP_REDIRECT_FALLBACK_ERROR_CODES = new Set([
-  'auth/popup-blocked',
-  'auth/operation-not-supported-in-this-environment',
-  'auth/web-storage-unsupported',
-]);
+const POPUP_REDIRECT_FALLBACK_ERROR_CODES = new Set();
 
 function getGlobalWindow(environment = globalThis) {
   return environment?.window || null;
@@ -194,16 +190,18 @@ export function getBlockedGoogleAuthBrowserGuidance(environment = globalThis) {
   return 'Google sign-in is blocked inside this in-app browser. Open fitmacros in your device browser to continue securely.';
 }
 
-export function shouldPreferRedirectForGoogleAuth(environment = globalThis) {
-  if (isLocalDevelopmentPreviewHost(environment)) {
-    return false;
-  }
-
-  return isLikelyPopupFragileGoogleAuthBrowser(environment);
+export function shouldPreferRedirectForGoogleAuth() {
+  // Keep Google sign-in popup-first for web and installed PWA sessions.
+  // The previous redirect-first handling for Safari/standalone PWA could
+  // return to /login without a Firebase user and surface the confusing
+  // "Google sign-in did not complete" warning. Native WebViews remain
+  // blocked by shouldBlockGoogleAuthInCurrentBrowser and require a separate
+  // Capacitor auth strategy.
+  return false;
 }
 
-export function getGoogleSignInInteractionMode(environment = globalThis) {
-  return shouldPreferRedirectForGoogleAuth(environment) ? 'redirect' : 'popup';
+export function getGoogleSignInInteractionMode() {
+  return 'popup';
 }
 
 export function shouldRetryGoogleSignInWithRedirect(error) {

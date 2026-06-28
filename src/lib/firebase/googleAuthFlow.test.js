@@ -53,15 +53,15 @@ describe('googleAuthFlow', () => {
     };
   }
 
-  it('prefers redirect for iPhone Safari', () => {
+  it('keeps popup for iPhone Safari instead of same-tab redirect', () => {
     const environment = createEnvironment({
       userAgent:
         'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1',
     });
 
     expect(isLikelyPopupFragileGoogleAuthBrowser(environment)).toBe(true);
-    expect(shouldPreferRedirectForGoogleAuth(environment)).toBe(true);
-    expect(getGoogleSignInInteractionMode(environment)).toBe('redirect');
+    expect(shouldPreferRedirectForGoogleAuth(environment)).toBe(false);
+    expect(getGoogleSignInInteractionMode(environment)).toBe('popup');
   });
 
   it('keeps popup for mobile Safari user agents on local development preview hosts', () => {
@@ -118,7 +118,7 @@ describe('googleAuthFlow', () => {
     expect(getGoogleSignInInteractionMode(environment)).toBe('popup');
   });
 
-  it('prefers redirect for embedded Android webviews', () => {
+  it('keeps popup mode calculation separate from embedded webview blocking', () => {
     const environment = createEnvironment({
       userAgent:
         'Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.0.0 Mobile Safari/537.36',
@@ -126,7 +126,7 @@ describe('googleAuthFlow', () => {
 
     expect(isLikelyEmbeddedWebView(environment)).toBe(true);
     expect(isLikelyPopupFragileGoogleAuthBrowser(environment)).toBe(true);
-    expect(getGoogleSignInInteractionMode(environment)).toBe('redirect');
+    expect(getGoogleSignInInteractionMode(environment)).toBe('popup');
   });
 
 
@@ -152,7 +152,7 @@ describe('googleAuthFlow', () => {
     expect(getBlockedGoogleAuthBrowserGuidance(environment)).toContain('Chrome');
   });
 
-  it('prefers redirect for desktop Safari', () => {
+  it('keeps popup for desktop Safari instead of same-tab redirect', () => {
     const environment = createEnvironment({
       userAgent:
         'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_4) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15',
@@ -161,9 +161,23 @@ describe('googleAuthFlow', () => {
     expect(isLikelyMobileDevice(environment)).toBe(false);
     expect(isLikelyDesktopSafari(environment)).toBe(true);
     expect(isLikelyPopupFragileGoogleAuthBrowser(environment)).toBe(true);
-    expect(shouldPreferRedirectForGoogleAuth(environment)).toBe(true);
-    expect(getGoogleSignInInteractionMode(environment)).toBe('redirect');
+    expect(shouldPreferRedirectForGoogleAuth(environment)).toBe(false);
+    expect(getGoogleSignInInteractionMode(environment)).toBe('popup');
   });
+
+  it('keeps popup for installed standalone PWA windows', () => {
+    const environment = createEnvironment({
+      standalone: true,
+      displayModeStandalone: true,
+      userAgent:
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+    });
+
+    expect(isLikelyPopupFragileGoogleAuthBrowser(environment)).toBe(true);
+    expect(shouldPreferRedirectForGoogleAuth(environment)).toBe(false);
+    expect(getGoogleSignInInteractionMode(environment)).toBe('popup');
+  });
+
 
   it('keeps popup for standard desktop Chrome', () => {
     const environment = createEnvironment({
@@ -204,7 +218,7 @@ describe('googleAuthFlow', () => {
   });
 
 
-  it('keeps redirect pending state available through local storage for installed PWA returns', () => {
+  it('keeps redirect pending state cleanup available for legacy redirect returns', () => {
     const environment = createEnvironment();
 
     markPendingGoogleRedirect(environment);
@@ -216,18 +230,18 @@ describe('googleAuthFlow', () => {
     expect(hasPendingGoogleRedirect(environment)).toBe(false);
   });
 
-  it('identifies popup fallback error codes that should retry with redirect', () => {
+  it('does not silently retry popup failures with same-tab redirect', () => {
     expect(
       shouldRetryGoogleSignInWithRedirect({
         code: 'auth/popup-blocked',
       })
-    ).toBe(true);
+    ).toBe(false);
 
     expect(
       shouldRetryGoogleSignInWithRedirect({
         code: 'auth/web-storage-unsupported',
       })
-    ).toBe(true);
+    ).toBe(false);
 
     expect(
       shouldRetryGoogleSignInWithRedirect({

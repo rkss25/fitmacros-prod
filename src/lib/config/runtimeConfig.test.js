@@ -57,7 +57,7 @@ describe('runtimeConfig', () => {
     ).toBe('fitmacros-219b1.firebaseapp.com');
   });
 
-  it('uses the current deployed fitmacros domain for Safari redirect auth helpers', () => {
+  it('keeps Safari popup sign-in on the configured Firebase helper domain', () => {
     expect(
       resolveFirebaseAuthDomain(
         baseEnv,
@@ -67,10 +67,10 @@ describe('runtimeConfig', () => {
             'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15',
         })
       )
-    ).toBe('staging.fitmacros.app');
+    ).toBe('fitmacros-219b1.firebaseapp.com');
   });
 
-  it('uses the current deployed fitmacros domain for installed standalone PWA auth helpers', () => {
+  it('keeps installed standalone PWA popup sign-in on the configured Firebase helper domain', () => {
     expect(
       resolveFirebaseAuthDomain(
         baseEnv,
@@ -79,7 +79,7 @@ describe('runtimeConfig', () => {
           standalone: true,
         })
       )
-    ).toBe('fitmacros.app');
+    ).toBe('fitmacros-219b1.firebaseapp.com');
   });
 
 

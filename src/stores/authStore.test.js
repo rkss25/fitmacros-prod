@@ -57,6 +57,7 @@ const {
   isCurrentEmailSignInLink,
   sendEmailSignInLink,
   signInWithFacebook,
+  signInWithGoogle,
 } = await import('../lib/firebase/auth');
 const { trackEvent } = await import('../lib/observability/analytics');
 const { useAuthStore } = await import('./authStore');
@@ -64,6 +65,7 @@ const { AUTH_PROVIDER_IDS } = await import('../lib/firebase/authProviders');
 
 function resetAuthProviderState() {
   useAuthStore.setState({
+    googleLoginInProgress: false,
     facebookLoginInProgress: false,
     emailLinkStatus: 'idle',
     emailLinkEmail: '',
@@ -114,6 +116,21 @@ describe('authStore provider foundation', () => {
     );
   });
 
+
+
+  it('surfaces Google popup-blocked errors without falling back to same-tab redirect copy', async () => {
+    signInWithGoogle.mockRejectedValue({ code: 'auth/popup-blocked' });
+
+    await expect(useAuthStore.getState().loginWithGoogle()).rejects.toEqual({
+      code: 'auth/popup-blocked',
+    });
+
+    expect(useAuthStore.getState().authError).toBe(
+      'Google sign-in pop-up was blocked. Allow pop-ups for fitmacros, then try again.'
+    );
+    expect(useAuthStore.getState().authLastProvider).toBe(AUTH_PROVIDER_IDS.GOOGLE);
+    expect(useAuthStore.getState().googleLoginInProgress).toBe(false);
+  });
 
   it('tracks Facebook as the active provider during Facebook sign-in', async () => {
     signInWithFacebook.mockResolvedValue({

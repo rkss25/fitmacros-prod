@@ -1,57 +1,40 @@
-# Google auth redirect domain setup
+# Google auth popup and redirect-domain setup
 
-**Status:** required for Safari, installed PWA, staging, and production validation
+**Status:** popup-first web/PWA flow restored; native/WebView auth remains a separate release blocker
 
-## Current issue
+## Current issue this prevents
 
-Safari and some privacy-focused browsers can lose Firebase redirect sign-in state when the app is served from `fitmacros.app` or `staging.fitmacros.app`, but the Firebase auth helper runs on the default `firebaseapp.com` helper domain.
-
-When that happens, the app can return from Google sign-in without a resolved Firebase user and show:
+The app can show this message when a same-tab Firebase redirect flow returns to `/login` without a resolved Firebase user:
 
 ```text
 Google sign-in did not complete in this browser.
 ```
 
-This is an auth-domain/redirect-domain setup issue, not a Profile, Firestore, Storage, or UI issue.
+That message is confusing when the expected behavior is a Google account pop-up/new window. It usually means the app entered redirect flow and came back without usable Firebase redirect state.
 
-## What is in the repo
+## Current repo behavior
 
-The app now resolves `authDomain` as follows:
+Google sign-in is now popup-first for normal browser and installed PWA sessions.
 
-- normal desktop/mobile browser popup sign-in keeps `VITE_FIREBASE_AUTH_DOMAIN`, usually the Firebase helper domain (`fitmacros-219b1.firebaseapp.com`)
-- deployed fitmacros domains use the current browser hostname only when the browser is likely to need same-site redirect auth helpers, such as Safari privacy modes or installed standalone PWA windows:
-  - `fitmacros.app`
-  - `staging.fitmacros.app`
-  - any other `*.fitmacros.app` host
-- preview/local hosts keep `VITE_FIREBASE_AUTH_DOMAIN`, because temporary preview domains are not guaranteed to be authorized OAuth redirect domains
+- Standard desktop/mobile browser sessions use Firebase popup sign-in.
+- Installed PWA sessions also use Firebase popup sign-in instead of same-tab redirect.
+- Popup failures are not silently retried as same-tab redirect, because that can recreate the confusing missing-user return.
+- Embedded/in-app WebViews are blocked before sign-in and show guidance to open fitmacros in the real device browser.
+- Legacy redirect-result cleanup remains in the auth bootstrap so old pending redirect state can be cleared safely.
 
-This split keeps Chrome/Edge/Firefox popup auth away from the app service worker and Vercel auth-helper rewrite while preserving the same-site redirect path needed by Safari/PWA scenarios.
+## Firebase auth domain behavior
 
-The Vercel config already proxies Firebase auth helper routes for the same-site redirect path:
-
-```text
-/__/auth/* -> https://fitmacros-219b1.firebaseapp.com/__/auth/*
-```
-
-This lets deployed fitmacros domains host the Firebase redirect helper under the same site as the app.
-
-
-## PWA auth helper route guardrail
-
-Installed standalone PWA windows use redirect auth because popup flows are more fragile there. That means the same-site helper route must stay healthy:
+The app keeps `VITE_FIREBASE_AUTH_DOMAIN` as the configured Firebase helper domain for browser and installed PWA sessions, usually:
 
 ```text
-https://<app-domain>/__/auth/iframe
-https://<app-domain>/__/auth/handler
+fitmacros-219b1.firebaseapp.com
 ```
 
-The repo keeps these helper paths outside the service-worker cache and outside the broad app-shell CSP. The `/__/auth/*` header rule has its own Firebase-helper CSP because the helper pages can need Google/Firebase scripts, frames, and API connections that the normal app shell intentionally does not allow.
+This avoids routing standard popup helper traffic through the app service worker or Vercel `/__/auth/*` rewrite.
 
-Do not let the catch-all app CSP match `/__/auth/*`. If both CSP policies apply to the same helper response, browsers can enforce the stricter combined result and the Google auth helper may render as a blank page in the installed PWA.
+## External Firebase / Google setup still required
 
-## External Firebase / Google Cloud setup required
-
-Before validating Safari sign-in on staging or production, confirm these external settings are present.
+Before validating staging or production Google sign-in, confirm these external settings are present.
 
 ### Firebase Authentication authorized domains
 
@@ -60,34 +43,42 @@ Add the deployed app domains in Firebase Console:
 - `staging.fitmacros.app`
 - `fitmacros.app`
 
+Keep the Firebase default domain authorized as well:
+
+- `fitmacros-219b1.firebaseapp.com`
+
 ### Google OAuth redirect URIs
 
-In Google Cloud Console, add redirect URIs for the OAuth client used by Firebase Google sign-in:
+In Google Cloud Console, keep the Firebase default redirect URI for Firebase Google sign-in:
+
+```text
+https://fitmacros-219b1.firebaseapp.com/__/auth/handler
+```
+
+If same-site redirect auth is intentionally reintroduced later, the app-domain handler URIs must also be configured before testing that flow:
 
 ```text
 https://staging.fitmacros.app/__/auth/handler
 https://fitmacros.app/__/auth/handler
 ```
 
-Keep the existing Firebase default redirect URI as well:
-
-```text
-https://fitmacros-219b1.firebaseapp.com/__/auth/handler
-```
-
 ## Retest steps
 
 1. Deploy the updated repo to staging.
-2. Confirm the staging environment still has `VITE_FIREBASE_AUTH_DOMAIN=fitmacros-219b1.firebaseapp.com`.
-3. Open `https://staging.fitmacros.app` in Safari, not an in-app browser.
+2. Confirm staging still has `VITE_FIREBASE_AUTH_DOMAIN=fitmacros-219b1.firebaseapp.com`.
+3. Open `https://staging.fitmacros.app/login` in Chrome or Safari.
 4. Tap **Continue with Google**.
-5. Complete Google sign-in.
-6. Confirm Safari returns to staging and the user is authenticated.
-7. Install the PWA from the deployed domain.
-8. Open the installed PWA and repeat Google sign-in.
-9. Confirm the auth helper does not blank-screen and the user returns authenticated.
-10. Repeat on production before launch.
+5. Confirm Google opens as a pop-up/new window instead of taking over the current tab.
+6. Complete Google sign-in.
+7. Confirm the app returns authenticated.
+8. Install the PWA from the deployed domain.
+9. Open the installed PWA and repeat Google sign-in.
+10. If the popup is blocked, allow pop-ups for fitmacros and retry.
 
-## Do not change
+## What not to change for this issue
 
-Do not change Firestore rules or Storage CORS for this issue. They do not control Firebase Auth redirect state.
+Do not change Firestore rules, Storage rules, Functions, profile logic, food logging, scanner/camera behavior, billing, ads, analytics, or Capacitor native setup for this issue. They do not control Firebase Google popup creation.
+
+## Native/Capacitor note
+
+Do not treat this web/PWA popup behavior as the native iOS/Android auth strategy. Native Capacitor shells need a separate approved auth plan because embedded WebView OAuth behavior cannot be assumed to match browser/PWA behavior.

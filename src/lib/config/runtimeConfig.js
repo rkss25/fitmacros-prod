@@ -146,8 +146,12 @@ function isLikelySafariBrowser(environment = globalThis) {
   );
 }
 
-function shouldUseSameSiteFirebaseAuthDomain(environment = globalThis) {
-  return isStandaloneDisplayMode(environment) || isLikelySafariBrowser(environment);
+function shouldUseSameSiteFirebaseAuthDomain() {
+  // Google sign-in is popup-first in the current web/PWA implementation, so
+  // standard browser and installed PWA sessions should keep the configured
+  // Firebase helper domain instead of switching authDomain to the app host.
+  // Native Capacitor auth must be handled in a separate approved phase.
+  return false;
 }
 
 export function resolveFirebaseAuthDomain(env, environment = globalThis) {
@@ -156,14 +160,12 @@ export function resolveFirebaseAuthDomain(env, environment = globalThis) {
   ).toLowerCase();
   const browserHostname = readBrowserHostname(environment);
 
-  // Keep the default Firebase helper domain for normal browser popup sign-in.
-  // That path is the most stable option for desktop Chrome/Edge/Firefox and
-  // avoids routing popup helper traffic through the app service worker and
-  // Vercel auth-helper rewrite. Only use same-site /__/auth helpers on deployed
-  // fitmacros domains when the browser is likely to need redirect auth support
-  // under the app origin, such as Safari privacy modes or installed standalone
-  // PWA windows. Preview/local hosts stay on the configured Firebase helper
-  // domain because temporary domains may not be authorized OAuth redirects.
+  // Keep the default Firebase helper domain for popup-first Google sign-in.
+  // That path is the most stable option for browser and installed PWA sessions
+  // and avoids routing helper traffic through the app service worker or Vercel
+  // auth-helper rewrite. Preview/local hosts also stay on the configured
+  // Firebase helper domain because temporary domains may not be authorized
+  // OAuth redirects.
   if (
     isFitmacrosAppHostname(browserHostname) &&
     shouldUseSameSiteFirebaseAuthDomain(environment)

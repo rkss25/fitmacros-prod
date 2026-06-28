@@ -1,3 +1,11 @@
+## 2026-06-28 — Google auth popup-first cleanup and mobile-phase clarity
+
+- restored browser/PWA Google sign-in to popup-first behavior so Continue with Google opens the Google account window instead of silently entering same-tab redirect
+- stopped popup failures from automatically falling back to redirect, replacing the confusing redirect-missing-user loop with actionable pop-up/storage/browser error copy
+- kept embedded/in-app WebViews blocked for Google sign-in and preserved legacy redirect cleanup for old pending redirect state
+- kept Capacitor setup paused until web/PWA Google sign-in is verified, and clarified the PWA/native documentation phase status so Capacitor, native auth, and native camera work remain separate phases
+- preserved Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, scanner/camera behavior, onboarding, simulator, food logging, profile logic, PublicRouter, AuthenticatedShell, and AppShell
+
 ## 2026-06-27 — PWA screen finalization and mobile readiness prep
 
 - removed the authenticated More COMPANY marketing section while preserving app, support, contact, legal/account, and settings rows

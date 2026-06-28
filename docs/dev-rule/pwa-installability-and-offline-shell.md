@@ -28,6 +28,15 @@ The current PWA is **not** a native-app replacement and does **not** support off
 - Android/desktop Chrome may expose the native browser install prompt.
 - iPhone/iPad users receive Safari Add to Home Screen guidance.
 
+
+### Installed PWA sign-in
+
+- Installed PWA sessions use the same Sign In screen as browser sessions.
+- Google sign-in is popup-first for browser and installed PWA sessions.
+- Popup failures should surface actionable pop-up/storage/browser guidance rather than silently falling back to same-tab redirect.
+- Embedded/in-app WebViews remain blocked for Google sign-in and should guide the user to the real browser.
+- Native Capacitor sign-in is not covered by the PWA popup contract and remains a separate release-blocking auth phase.
+
 ### App launch
 
 - Manifest launch stays neutral through `public/manifest.webmanifest`.
@@ -245,7 +254,7 @@ Recommended lightweight viewport smoke coverage uses 390x844, 430x932, 768x1024,
 ### Hosting and SEO
 
 - Protected routes remain `noindex, nofollow, noarchive`.
-- `/__/auth` helper works and does not blank-screen because of CSP or SPA rewrites.
+- `/__/auth` helper route remains safely isolated for legacy/future redirect helper use, but current web/PWA Google sign-in is popup-first and should not depend on same-tab redirect for normal login.
 - `/sw.js` is served with no-cache headers and `Service-Worker-Allowed`.
 
 ## Lightweight future enhancements

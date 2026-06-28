@@ -191,3 +191,33 @@ Intentionally not changed:
 - Firebase Functions, Firestore rules, Storage rules, or indexes.
 - Meal-image/template/photo persistence code.
 
+
+## GOOGLE-AUTH-POPUP-RESTORE-02 — web/PWA popup-first cleanup
+
+Verified regression:
+
+- The current user-visible issue showed the redirect-missing-user warning again: `Google sign-in did not complete in this browser`.
+- The repo still treated Safari and installed standalone PWA windows as redirect-first Google auth contexts.
+- That conflicted with the expected product behavior that **Continue with Google** opens a Google pop-up/new window in browser/PWA sessions.
+- The auth docs also mixed PWA screen-finalization, Capacitor planning, and redirect-domain guidance, which made it unclear whether Capacitor or Firebase deployment was required for this issue.
+
+Implemented cleanup:
+
+- Restored popup-first Google sign-in for standard browser and installed PWA sessions.
+- Stopped silently retrying popup failures with same-tab redirect.
+- Kept embedded/in-app WebViews blocked with browser guidance instead of trying unsupported Google sign-in inside the WebView.
+- Kept legacy redirect result cleanup so older pending redirect state can still be cleared safely.
+- Kept the configured Firebase auth helper domain for browser/PWA popup sign-in instead of switching installed PWA sessions to app-hosted `/__/auth` helper routes.
+- Added clearer Google popup-blocked, storage, unsupported-browser, network, and unauthorized-domain error copy.
+
+Intentionally not changed:
+
+- No Capacitor dependencies, `ios/`, or `android/` folders were added.
+- No native Google/Firebase auth bridge was implemented.
+- No Facebook or email-link behavior was changed.
+- No Firebase Functions, Firestore rules, Storage rules, indexes, scanner/camera behavior, billing, ads, analytics, onboarding, simulator, food logging, or profile logic was changed.
+
+Current rule:
+
+- Web and installed PWA Google sign-in should be popup-first.
+- Native Capacitor Google sign-in remains a separate release blocker and must not be treated as solved by this web/PWA popup cleanup.
