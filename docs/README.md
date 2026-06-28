@@ -1,48 +1,61 @@
 # fitmacros documentation map
 
-This folder is intentionally lean. The current codebase is always the implementation source of truth; docs are here to guide development and validation, not to override verified code.
+This folder is intentionally lean. The current codebase is always the implementation source of truth; docs guide development and validation, but they do not override verified code.
+
+## Folder contract
+
+| Folder | Purpose |
+| --- | --- |
+| `docs/dev-rule/` | evergreen development rules and durable standards only |
+| `docs/updates/` | implementation status, phase notes, audit follow-ups, and current project work history |
+| `docs/updates/brain/` | Product Intelligence / simulator / guidance engine notes |
+| `docs/updates/firebase/` | Firebase setup, rules/functions/deployment notes, and Firebase operation inventory |
+| `docs/updates/mobile/` | PWA, Capacitor, native iOS/Android, auth-provider, and mobile-shell status notes |
+| `docs/updates/redesign/` | redesign status, redesign phase notes, and redesign implementation history |
 
 ## Start here
 
 | File | Purpose |
 | --- | --- |
-| `../README.md` | repo overview, commands, source-of-truth rules |
+| `../README.md` | repo overview and commands |
 | `../CHANGELOG.md` | compact current change log |
-| `../DELETIONS.md` | single deletion ledger |
-| `dev-rule/development-session-rules.md` | rules for future AI/development sessions |
-| `dev-rule/pwa-screen-finalization-and-native-mobile-plan.md` | current PWA/native phase status and route access matrix |
-| `dev-rule/pwa-installability-and-offline-shell.md` | validator-backed PWA runtime, install, overlay, and mobile-shell contract |
-| `dev-rule/capacitor-native-baseline.md` | Capacitor Phase 4 repo-side native shell setup and local iOS/Android commands |
-| `dev-rule/auth-provider-foundation-hardening.md` | current auth-provider status and native-auth blocker |
-| `dev-rule/firebase-operation-inventory.md` | Firebase/Auth entry-point inventory used by `npm run readiness:firebase-entrypoints` |
-| `dev-rule/repo-baseline-cleanup.md` | current cleanup baseline and stale-file guardrail |
-| `firebase/google-auth-redirect-domain.md` | Google auth popup/domain setup and retest guide |
-| `brain/status.md` | current Product Intelligence/brain status summary |
-| `redesign/status.md` | current redesign status |
-| `redesign/redesign-standards.md` | active shared UI/redesign standards |
+| `../DELETIONS.md` | single deletion / cleanup ledger |
+| `dev-rule/development-session-rules.md` | rules for future AI/development sessions, including office/home workflow |
+| `dev-rule/redesign-standards.md` | durable shared UI/redesign standards |
+| `updates/mobile/pwa-screen-finalization-and-native-mobile-plan.md` | current PWA/native phase status and route access matrix |
+| `updates/mobile/pwa-installability-and-offline-shell.md` | validator-backed PWA runtime, install, overlay, and mobile-shell contract |
+| `updates/mobile/capacitor-native-baseline.md` | Capacitor Phase 4 repo-side native shell setup and local iOS/Android commands |
+| `updates/mobile/auth-provider-foundation-hardening.md` | current auth-provider status and native-auth blocker |
+| `updates/firebase/firebase-operation-inventory.md` | Firebase/Auth entry-point inventory used by `npm run readiness:firebase-entrypoints` |
+| `updates/firebase/google-auth-redirect-domain.md` | Google auth popup/domain setup and retest guide |
+| `updates/firebase/email-link-auth-setup.md` | email-link auth setup notes |
+| `updates/firebase/facebook-auth-setup.md` | Facebook auth setup notes |
+| `updates/firebase/profile-photo-storage-cors-deferred.md` | deferred Storage CORS follow-up |
+| `updates/brain/status.md` | current Product Intelligence/brain status summary |
+| `updates/redesign/status.md` | current redesign status |
+| `updates/repo-baseline-cleanup.md` | current cleanup baseline and stale-file guardrail |
 
 ## Kept docs by folder
 
 ```text
-docs/brain/status.md
-docs/dev-rule/auth-provider-foundation-hardening.md
 docs/dev-rule/development-session-rules.md
-docs/dev-rule/firebase-operation-inventory.md
-docs/dev-rule/pwa-installability-and-offline-shell.md
-docs/dev-rule/pwa-screen-finalization-and-native-mobile-plan.md
-docs/dev-rule/repo-baseline-cleanup.md
-docs/firebase/email-link-auth-setup.md
-docs/firebase/facebook-auth-setup.md
-docs/firebase/google-auth-redirect-domain.md
-docs/firebase/profile-photo-storage-cors-deferred.md
-docs/redesign/redesign-standards.md
-docs/redesign/status.md
+docs/dev-rule/redesign-standards.md
+docs/updates/brain/status.md
+docs/updates/firebase/email-link-auth-setup.md
+docs/updates/firebase/facebook-auth-setup.md
+docs/updates/firebase/firebase-operation-inventory.md
+docs/updates/firebase/google-auth-redirect-domain.md
+docs/updates/firebase/profile-photo-storage-cors-deferred.md
+docs/updates/mobile/auth-provider-foundation-hardening.md
+docs/updates/mobile/capacitor-native-baseline.md
+docs/updates/mobile/pwa-installability-and-offline-shell.md
+docs/updates/mobile/pwa-screen-finalization-and-native-mobile-plan.md
+docs/updates/redesign/status.md
+docs/updates/repo-baseline-cleanup.md
 ```
-
-## Removed docs
-
-Historical phase reports, one-off audits, and old handoff documents were removed in the 2026-06-28 documentation cleanup. See `../DELETIONS.md` for the summary list.
 
 ## Rule for adding new docs
 
 Add a new doc only when it will remain useful after the current session. Prefer updating one of the existing active docs over creating another one-off handoff report.
+
+Do not place implementation reports, phase notes, or current status files in `docs/dev-rule/`; that folder is reserved for durable rules and standards.

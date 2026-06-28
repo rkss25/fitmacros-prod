@@ -9,15 +9,23 @@ const requiredFiles = [
   'DELETIONS.md',
   'docs/README.md',
   'docs/dev-rule/development-session-rules.md',
-  'docs/dev-rule/pwa-screen-finalization-and-native-mobile-plan.md',
-  'docs/dev-rule/pwa-installability-and-offline-shell.md',
-  'docs/dev-rule/auth-provider-foundation-hardening.md',
-  'docs/dev-rule/firebase-operation-inventory.md',
+  'docs/dev-rule/redesign-standards.md',
+  'docs/updates/repo-baseline-cleanup.md',
+  'docs/updates/brain/status.md',
+  'docs/updates/redesign/status.md',
+  'docs/updates/mobile/pwa-screen-finalization-and-native-mobile-plan.md',
+  'docs/updates/mobile/pwa-installability-and-offline-shell.md',
+  'docs/updates/mobile/auth-provider-foundation-hardening.md',
+  'docs/updates/firebase/firebase-operation-inventory.md',
+  'docs/updates/firebase/google-auth-redirect-domain.md',
   'public/og-image.svg',
 ];
 
 const forbiddenPaths = [
   'DELETE_MANIFEST.md',
+  'docs/brain',
+  'docs/firebase',
+  'docs/redesign',
   'src/components/layout/SectionHeaderBlock.jsx',
   'src/components/layout/SectionHeaderBlock.module.css',
   'src/components/ui/LogInfoPopup.jsx',
@@ -82,6 +90,20 @@ for (const { file, pattern, reason } of staleTextPatterns) {
   const content = fs.readFileSync(absolutePath, 'utf8');
   if (content.includes(pattern)) {
     fail(`${file} still contains stale text "${pattern}". ${reason}`);
+  }
+}
+
+
+const allowedDevRuleFiles = new Set([
+  'development-session-rules.md',
+  'redesign-standards.md',
+]);
+const devRuleDir = resolveRepoPath('docs/dev-rule');
+if (fs.existsSync(devRuleDir)) {
+  for (const entry of fs.readdirSync(devRuleDir, { withFileTypes: true })) {
+    if (entry.isFile() && !allowedDevRuleFiles.has(entry.name)) {
+      fail(`docs/dev-rule must contain durable rules/standards only. Unexpected file: docs/dev-rule/${entry.name}`);
+    }
   }
 }
 

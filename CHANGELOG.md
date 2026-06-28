@@ -4,6 +4,15 @@ This file now tracks only current, review-worthy changes. The previous multi-tho
 
 For current implementation ownership, use `docs/README.md` first.
 
+
+## 2026-06-28 — Development workflow and docs structure rules
+
+- updated `docs/dev-rule/development-session-rules.md` with the approved office/home workflow: StackBlitz GitHub-backed workspace for office/web work, GitHub as bridge/storage/Vercel trigger, Cloud Shell for office Firebase deploys, and local Mac for Capacitor iOS/Android retesting and future local Firebase CLI deploys
+- moved durable redesign standards into `docs/dev-rule/redesign-standards.md` so `docs/dev-rule/` contains only evergreen rules and standards
+- moved implementation/status documentation into `docs/updates/`, including `brain`, `firebase`, `mobile`, and `redesign` update folders
+- updated docs map, README references, and validators so the new documentation layout is enforced by `npm run baseline:validate`
+- changed documentation and validation path ownership only; no runtime app behavior, Firebase rules, Functions, Storage rules, indexes, billing, analytics, scanner/camera, onboarding, simulator, food logging, profile, or route logic was changed
+
 ## 2026-06-28 — Capacitor baseline shell setup
 
 - added Capacitor 8 baseline dependencies for the existing React/Vite app: `@capacitor/core`, `@capacitor/cli`, `@capacitor/ios`, and `@capacitor/android`
@@ -19,7 +28,7 @@ For current implementation ownership, use `docs/README.md` first.
 - removed orphan CSS modules left behind by components that now delegate to shared owners or no longer import local styles
 - aligned the Open Graph/Twitter image metadata with the committed `public/og-image.svg` asset and updated the OG generator so it no longer describes a missing PNG output
 - added `npm run baseline:validate` and strengthened `npm run seo:validate` to guard against reintroducing duplicate ledgers, known stale files, generated artifacts, or mismatched/missing OG metadata
-- added `docs/dev-rule/repo-baseline-cleanup.md` as the current cleanup baseline and preserved Firebase compatibility, PWA/mobile, native-auth, camera, billing, onboarding, food logging, simulator, profile, and routing behavior
+- added `docs/updates/repo-baseline-cleanup.md` as the current cleanup baseline and preserved Firebase compatibility, PWA/mobile, native-auth, camera, billing, onboarding, food logging, simulator, profile, and routing behavior
 
 ## 2026-06-28 — Documentation and log cleanup
 
@@ -27,7 +36,7 @@ For current implementation ownership, use `docs/README.md` first.
 - removed duplicate/historical one-off audit, hardening, phase, and handoff documents that were no longer active source-of-truth files
 - removed the duplicate `DELETE_MANIFEST.md` ledger and kept `DELETIONS.md` as the single concise deletion ledger
 - added `docs/README.md` as the active documentation map
-- consolidated product-intelligence notes into `docs/brain/status.md`
+- consolidated product-intelligence notes into `docs/updates/brain/status.md`
 - kept the validator-required/current docs for development rules, Firebase operation inventory, PWA runtime, PWA screen access, auth, Firebase setup, and redesign status
 - changed documentation only; no app runtime, route, auth, Firebase, billing, scanner/camera, food logging, onboarding, simulator, profile, rules, Functions, Storage, or index behavior changed
 

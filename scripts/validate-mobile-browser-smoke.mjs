@@ -47,7 +47,7 @@ includes('src/components/ui/ToastNotice.module.css', 'z-index', 'ToastNotice own
 includes('src/components/system/AppCrashScreen.module.css', '100dvh', 'Runtime fallback/recovery uses dynamic viewport height');
 includes('src/lib/hooks/useMobileViewportHardening.js', 'visualViewport', 'mobile viewport hardening observes visualViewport');
 
-const doc = read('docs/dev-rule/pwa-installability-and-offline-shell.md');
+const doc = read('docs/updates/mobile/pwa-installability-and-offline-shell.md');
 for (const phrase of [
   'Mobile shell',
   'Playwright/Lighthouse',

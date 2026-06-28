@@ -156,3 +156,11 @@ Native build validation must happen locally:
 
 - iOS: macOS + Xcode
 - Android: Android Studio + Android SDK/Gradle
+
+## 2026-06-28 local iOS simulator startup note
+
+A local iOS simulator smoke test confirmed that the Capacitor shell can open the app and reach the public login screen after unauthenticated native startup is allowed to resolve.
+
+The current auth store contains a native-only guest startup fallback for the case where Firebase Auth does not emit the initial unauthenticated state inside the Capacitor WebView. This fallback is not a native sign-in implementation; it only prevents guest startup from staying forever on the branded loader.
+
+Native Google/Firebase sign-in remains a separate release blocker before TestFlight or Google Play internal testing.

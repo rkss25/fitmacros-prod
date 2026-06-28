@@ -75,8 +75,8 @@ const iosInfo = read('ios/App/App/Info.plist');
 const androidBuild = read('android/app/build.gradle');
 const androidStrings = read('android/app/src/main/res/values/strings.xml');
 const pwaContextHelper = read('src/lib/pwa/isPwaContext.js');
-const mobilePlan = read('docs/dev-rule/pwa-screen-finalization-and-native-mobile-plan.md');
-const capacitorDoc = read('docs/dev-rule/capacitor-native-baseline.md');
+const mobilePlan = read('docs/updates/mobile/pwa-screen-finalization-and-native-mobile-plan.md');
+const capacitorDoc = read('docs/updates/mobile/capacitor-native-baseline.md');
 
 assert(iosProject.includes('PRODUCT_BUNDLE_IDENTIFIER = app.fitmacros.app;'), 'iOS project must use bundle identifier app.fitmacros.app.');
 assert(iosInfo.includes('<string>fitmacros</string>'), 'iOS Info.plist must preserve lowercase fitmacros display name.');

@@ -49,3 +49,16 @@ Do not assume the web/PWA popup flow is production-ready inside a native Capacit
 3. production-ready email magic-link fallback accepted by product
 
 That native strategy must document Firebase Console changes, OAuth client IDs, iOS URL schemes, Android SHA fingerprints, deep links, sign-out behavior, and device QA.
+
+## 2026-06-28 native guest startup fallback
+
+The Capacitor iOS simulator reached the public login screen after `src/stores/authStore.js` resolved unauthenticated native startup through the native-only guest auth-ready timeout fallback.
+
+This fallback is intentionally narrow:
+
+- it applies only to native WebView protocols such as Capacitor/Ionic
+- it only resolves guest startup when no user has been observed
+- it does not implement native Google sign-in
+- it does not change browser/PWA Google popup behavior
+
+Native auth remains blocked for release until an approved native-safe strategy is implemented and tested.

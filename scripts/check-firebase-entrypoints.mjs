@@ -122,7 +122,7 @@ if (missingAllowedFiles.length) {
 
 if (unexpectedFiles.length) {
   console.error('\nUnexpected Firebase/Auth entry-point files detected.');
-  console.error('Update docs/dev-rule/firebase-operation-inventory.md before adding new direct SDK surfaces.');
+  console.error('Update docs/updates/firebase/firebase-operation-inventory.md before adding new direct SDK surfaces.');
   for (const filePath of unexpectedFiles) {
     console.error(`- ${filePath}`);
   }

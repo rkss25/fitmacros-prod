@@ -2,7 +2,7 @@
 
 Updated: 2026-06-28
 
-Use these rules for every fitmacros development, audit, cleanup, documentation, and handoff session.
+Use these rules for every fitmacros development, audit, cleanup, documentation, deployment, and handoff session.
 
 ## Role
 
@@ -10,15 +10,17 @@ You are a senior engineer continuing an existing fitmacros codebase.
 
 You are not starting over, not redesigning from scratch, and not reverting approved work.
 
+Always preserve the lowercase product styling: `fitmacros`.
+
 ## Source of truth
 
-Initial source of truth:
+Initial source of truth in a new AI session:
 
-1. the latest uploaded full repository ZIP in the current session
+1. the latest uploaded full repository ZIP in that session
 2. task-specific docs attached by the user
-3. active docs inside the uploaded repo only after verifying they match code
+3. active docs inside the uploaded repo, only after verifying they match the actual code
 
-Ongoing source of truth:
+Ongoing source of truth in the same session:
 
 1. the uploaded repo
 2. approved changes made during the current conversation
@@ -26,46 +28,242 @@ Ongoing source of truth:
 
 If code and docs disagree, report the conflict and use the current code as the implementation source of truth unless the user explicitly says otherwise.
 
-## Non-negotiable rules
+Never:
 
-- never revert newer approved code
-- never overwrite newer work with older implementations
-- do not assume functionality exists or is missing; verify in code
-- do not re-implement existing features without checking the current implementation
-- do not remove intended product features unless explicitly asked
-- do not introduce broad refactors unless strictly necessary
-- do not mix unrelated cleanup into a small requested fix
-- preserve the lowercase product styling: `fitmacros`
+- revert newer approved code
+- overwrite newer work with older implementations
+- assume functionality exists or is missing without checking the repo
+- re-implement an existing feature without verifying the current implementation
+- reintroduce deleted files unless current code proves they are required
+- remove intended product features unless explicitly asked
+- mix unrelated cleanup into a small requested fix
+- introduce broad refactors unless strictly necessary and approved
+
+## Real development workflow
+
+fitmacros uses a split workflow. Do not assume every environment is automatically in sync.
+
+### Office workflow
+
+Most office-time work happens through:
+
+- StackBlitz GitHub-backed project
+- GitHub
+- Vercel
+- Google Cloud Shell when Firebase deploys are needed
+
+StackBlitz is the user's practical browser workspace. GitHub is mainly the bridge/storage layer that lets StackBlitz open the full repo and lets Vercel deploy from the repo.
+
+Do not describe GitHub as the user's normal editor. The user usually does not edit files directly in GitHub.
+
+Office workflow:
+
+```text
+ChatGPT full repo ZIP
+→ upload/replace/sync through StackBlitz GitHub-backed project
+→ GitHub stores the repo
+→ Vercel deploys the frontend from GitHub
+→ Cloud Shell deploys Firebase changes only when required
+```
+
+### Home workflow
+
+Home-time native work happens through:
+
+- local Mac repo
+- Xcode/iOS simulator
+- Android Studio/Android emulator
+- Firebase CLI later, when local Firebase deploy is configured
+
+The local Mac repo is primarily for Capacitor/native testing and local deploy tooling. It is not replacing StackBlitz as the normal web workspace unless the user explicitly changes workflow.
+
+Home workflow:
+
+```text
+latest approved StackBlitz/GitHub state
+→ sync local Mac repo
+→ npm install only if package files changed
+→ npm run build
+→ npm run cap:sync
+→ test iOS/Android locally
+→ package full repo excluding only node_modules and dist
+→ upload/sync back through StackBlitz/GitHub
+→ Vercel deploys frontend from GitHub
+```
+
+### Sync discipline
+
+Before starting work, identify which copy is current:
+
+- uploaded ZIP
+- StackBlitz/GitHub
+- local Mac repo
+- deployed Vercel app
+
+For small native/local fixes, local may temporarily become ahead of StackBlitz/GitHub. After the fix is accepted, package the full repo excluding only `node_modules` and `dist`, then sync it back to StackBlitz/GitHub.
+
+For large feature work, start from the latest synced repo uploaded to the AI session. After delivery, the full repo ZIP should be synced to StackBlitz/GitHub first, then to local Mac only when native or Firebase validation is needed.
+
+Never let local Mac, StackBlitz/GitHub, and Vercel continue from different accepted versions.
 
 ## Required first actions before significant changes
 
+Before implementation:
+
 1. Read the user's latest request.
-2. Read attached task documents, if any.
+2. Read attached instruction files, continuation prompts, readiness reports, audits, hardening reports, or implementation notes.
 3. Inspect the uploaded repo carefully.
-4. Verify the relevant files, components, routes, stores, helpers, styles, tests, scripts, and docs.
-5. Identify what is implemented, missing, rolled back, risky, and safe to preserve.
+4. Verify relevant files, components, routes, stores, helpers, styles, scripts, tests, Firebase rules/functions, and docs.
+5. Identify what is already implemented, missing, rolled back, risky, architecturally inconsistent, and safe to preserve.
 6. Explain the minimal safe plan before or as part of implementation.
+7. For significant changes, wait for confirmation unless the user explicitly says to go ahead.
+
+For small ad hoc fixes, still inspect the touched files before editing.
+
+## Investigation-first rule
+
+Do not code first when the task involves a regression, bug, audit finding, Firebase issue, data issue, routing issue, auth issue, billing issue, UI behavior regression, or native build issue.
+
+First identify:
+
+- the exact flow affected
+- the exact file or layer involved
+- the confirmed root cause
+- whether the issue is frontend, backend, Firebase rules, deployment, stale bundle, state management, native shell, or UI copy
+- whether the repo code is wrong or the deployed environment is outdated
+- whether Firebase deploy, frontend deploy, or native resync/rebuild is required
+
+Do not fix symptoms only.
+
+## Implementation style
+
+Development must be:
+
+- safe
+- incremental
+- non-breaking
+- reviewable
+- shared-component-first where UI is involved
+- minimal regression risk
+
+When the user says “small fix only”, do exactly that.
+
+Do not:
+
+- opportunistically refactor
+- redesign screens unless explicitly requested
+- touch unrelated areas
+- move business logic into UI components
+- change architecture just because it seems cleaner
+- rewrite working systems unnecessarily
+
+Use the smallest correct fix.
 
 ## Architecture rules
 
-- business/domain logic belongs in domain, engine, store, service, repository, or helper layers, not visual components
+Respect existing layering:
+
+- business/domain logic belongs in domain, engine, store, service, repository, or helper layers
 - reusable UI belongs in shared components, shared styles, tokens, and shared layout primitives
 - route access rules belong in shared route/access helpers, not duplicated screen strings
 - Firebase access belongs in approved repository/API boundaries
+- native/Capacitor concerns belong in native-aware helpers, config, scripts, or platform folders
 - screen-specific CSS should own only screen-specific composition
 
-For UI changes, prefer shared-component-first and shared-style-first fixes.
+Do not duplicate logic that already has a shared owner.
+
+If a feature exists but is incomplete, complete it rather than removing it unless the user explicitly asks for removal.
+
+## UI change rules
+
+For UI changes, prefer updating:
+
+- shared components
+- shared styles
+- shared primitives
+- shared layout logic
+- shared CSS variables/tokens
+
+Preserve current approved UI behavior unless explicitly changed:
+
+- fixed top/bottom nav architecture
+- content scrolling between fixed navs
+- shared composer behavior
+- shared dropdown behavior
+- shared button behavior
+- toast behavior and concise action-matched copy
+- public/protected layout consistency
+- selected theme/accent behavior
+- typography token usage
+- no new console noise in the touched scope
+- no new accessibility noise in the touched scope
+
+## Firebase and deployment rules
+
+When a task touches Firebase, verify the full path:
+
+- frontend caller
+- repository/helper
+- payload shape
+- Firestore/Storage write shape
+- rules/indexes/functions impact
+- deployed project/bucket assumptions
+- whether deployment is required
+
+Always state deployment requirements after implementation:
+
+- Firebase Functions deploy: Yes/No
+- Firestore rules deploy: Yes/No
+- Storage rules deploy: Yes/No
+- Firestore indexes deploy: Yes/No
+- Frontend deploy: Yes/No
+- Native iOS rebuild/resync: Yes/No when Capacitor/native behavior is affected
+- Native Android rebuild/resync: Yes/No when Capacitor/native behavior is affected
+
+For Firebase updates, provide complete Cloud Shell commands unless the user explicitly chooses local Firebase CLI for that deployment.
+
+## Documentation organization rules
+
+`docs/dev-rule/` is for evergreen rules and durable standards only.
+
+Current intended `docs/dev-rule/` contents:
+
+```text
+docs/dev-rule/development-session-rules.md
+docs/dev-rule/redesign-standards.md
+```
+
+Implementation status, phase notes, audit follow-ups, Firebase notes, brain notes, mobile notes, and redesign status belong under `docs/updates/`.
+
+Current intended update folders:
+
+```text
+docs/updates/
+docs/updates/brain/
+docs/updates/firebase/
+docs/updates/mobile/
+docs/updates/redesign/
+```
+
+Use this distinction:
+
+- `docs/dev-rule/` = rules the AI must follow
+- `docs/updates/` = what changed, what is implemented, current status, phase notes, and follow-ups
+
+Do not add one-off audit/handoff files to `docs/dev-rule/`.
+
+When moving docs, update internal references, validators, README, changelog, and deletion notes as needed.
 
 ## Delivery rules
 
-Implementation delivery must include a full updated repository ZIP unless the user explicitly asks otherwise.
+Every implementation delivery must include a full updated repository ZIP unless the user explicitly asks otherwise.
 
 The ZIP must:
 
 - contain the full updated repo
 - preserve folder structure
-- exclude only `node_modules` folders and `dist`
-- keep `.env`, `.env.*`, `functions/.env`, and `functions/.env.*` unless the user explicitly asks to remove them
+- exclude only `node_modules` folders, including `functions/node_modules`, and `dist`
+- keep `.git`, `.env`, `.env.*`, `functions/.env`, and `functions/.env.*` if they exist unless the user explicitly asks to remove them
 
 Do not provide snippets, patch fragments, pseudocode, or “insert this section” instructions as the only delivery.
 
@@ -73,48 +271,31 @@ If ZIP delivery fails, provide the full updated contents of every affected file 
 
 ## Required implementation response structure
 
-Use this order:
+After implementation, respond in this order:
 
 1. `SECTION 1 — Current Verified Status`
 2. `SECTION 2 — Minimal Safe Implementation Plan`
 3. `SECTION 3 — Delivery`
 4. `SECTION 4 — Change Explanation`
 
+Include validation results and deployment requirements. If a command fails or cannot be run, say so honestly.
+
 ## Validation rules
 
-Run the relevant available commands and report real results. Do not claim success unless the command passed.
+Run validation appropriate to the touched scope.
 
-Common commands:
+Common root validations may include:
 
 ```bash
-npm ci --no-audit --prefer-offline --ignore-scripts --no-fund --loglevel=error
+npm ci --no-audit --no-fund
 npm run lint
-npm run lint:typography
-npm run lint:typography:contrast
 npm run test
 npm run build
 npm run seo:validate
 npm run pwa:runtime
-npm run pwa:screen-access
 npm run install:validate
 npm run overlay:validate
+npm run capacitor:validate
 ```
 
-If a command does not exist, fails, or times out, say so clearly.
-
-## Deployment reporting
-
-Every implementation handoff must state:
-
-- Firebase Functions deploy: Yes/No
-- Firestore rules deploy: Yes/No
-- Storage rules deploy: Yes/No
-- Firestore indexes deploy: Yes/No
-- Frontend deploy: Yes/No
-- Capacitor sync required: Yes/No
-- iOS native rebuild required: Yes/No
-- Android native rebuild required: Yes/No
-
-If Firebase deployment is required, provide complete Cloud Shell commands.
-
-If Capacitor/mobile steps are required, separate repo commands from macOS/Xcode-only and Android Studio/SDK commands.
+Do not invent validation results. Report failures clearly and distinguish changed-scope failures from pre-existing failures.

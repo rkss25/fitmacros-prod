@@ -28,7 +28,7 @@ function countMatches(file, pattern) {
 assert(existsSync(resolve(root, 'src/components/ui/overlays/DialogOverlay.jsx')), 'DialogOverlay shared primitive exists');
 assert(existsSync(resolve(root, 'src/components/ui/overlays/SheetOverlay.jsx')), 'SheetOverlay shared primitive exists');
 assert(existsSync(resolve(root, 'src/lib/hooks/useOverlayScrollLock.js')), 'shared overlay scroll lock hook exists');
-assert(existsSync(resolve(root, 'docs/dev-rule/pwa-installability-and-offline-shell.md')), 'current PWA implementation doc exists');
+assert(existsSync(resolve(root, 'docs/updates/mobile/pwa-installability-and-offline-shell.md')), 'current PWA implementation doc exists');
 assert(existsSync(resolve(root, 'src/components/ui/cameraHardwareControls.js')), 'shared camera hardware controls helper exists');
 
 includes('src/components/ui/overlays/DialogOverlay.jsx', 'useOverlayScrollLock(Boolean(open && lockBodyScroll))', 'DialogOverlay uses shared scroll lock hook');
@@ -114,7 +114,7 @@ for (const [file, primitive] of [
   includes(file, primitive, `${file} uses shared ${primitive}`);
 }
 
-const doc = read('docs/dev-rule/pwa-installability-and-offline-shell.md');
+const doc = read('docs/updates/mobile/pwa-installability-and-offline-shell.md');
 for (const phrase of [
   'Shared overlay/sheet behavior',
   'DialogOverlay',

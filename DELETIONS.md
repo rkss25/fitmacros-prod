@@ -39,7 +39,7 @@ Guardrail added:
 - `scripts/validate-baseline-cleanup.mjs`
 - strengthened `scripts/validate-seo.mjs` to assert the configured social image asset exists
 - `npm run baseline:validate`
-- `docs/dev-rule/repo-baseline-cleanup.md`
+- `docs/updates/repo-baseline-cleanup.md`
 
 Validation notes:
 
@@ -54,7 +54,7 @@ Removed root duplicate ledger:
 
 - `DELETE_MANIFEST.md`
 
-Removed historical product-intelligence phase notes and replaced them with `docs/brain/status.md`:
+Removed historical product-intelligence phase notes and replaced them with `docs/updates/brain/status.md`:
 
 - `docs/brain/product-intelligence-pi1a-status.md`
 - `docs/brain/product-intelligence-pi2-status.md`
@@ -65,7 +65,7 @@ Removed historical product-intelligence phase notes and replaced them with `docs
 - `docs/brain/product-intelligence-pi7-projection-contract-status.md`
 - `docs/brain/product-intelligence-post-pi6-audit.md`
 
-Removed historical one-off dev-rule and hardening reports. Current active documentation remains in `docs/README.md`, `docs/dev-rule/development-session-rules.md`, `docs/dev-rule/firebase-operation-inventory.md`, `docs/dev-rule/pwa-installability-and-offline-shell.md`, `docs/dev-rule/pwa-screen-finalization-and-native-mobile-plan.md`, and `docs/dev-rule/auth-provider-foundation-hardening.md`.
+Removed historical one-off dev-rule and hardening reports. Current active documentation remains in `docs/README.md`, `docs/dev-rule/development-session-rules.md`, `docs/updates/firebase/firebase-operation-inventory.md`, `docs/updates/mobile/pwa-installability-and-offline-shell.md`, `docs/updates/mobile/pwa-screen-finalization-and-native-mobile-plan.md`, and `docs/updates/mobile/auth-provider-foundation-hardening.md`.
 
 - `docs/dev-rule/admin-console-noise-hardening.md`
 - `docs/dev-rule/admin-screen-hardening.md`
@@ -95,7 +95,7 @@ Removed historical one-off dev-rule and hardening reports. Current active docume
 - `docs/dev-rule/surface-background-system.md`
 - `docs/dev-rule/template-access-server-jobs-implementation.md`
 
-Removed historical redesign planning/audit documents. Current redesign documentation remains in `docs/redesign/status.md` and `docs/redesign/redesign-standards.md`.
+Removed historical redesign planning/audit documents. Current redesign documentation remains in `docs/updates/redesign/status.md` and `docs/dev-rule/redesign-standards.md`.
 
 - `docs/redesign/completed-screens-shared-ui-audit.md`
 - `docs/redesign/implementation-plan.md`
@@ -105,6 +105,21 @@ Validation notes:
 - repository-wide markdown reference search was updated so active docs no longer point to removed docs
 - runtime validators that depend on documentation were preserved by keeping the required PWA and Firebase inventory docs
 - this cleanup changed documentation only; no production source code, tests, Firebase rules, Functions, Storage rules, indexes, package scripts, auth behavior, scanner/camera behavior, billing, ads, onboarding, simulator, food logging, or profile logic was changed
+
+
+## 2026-06-28 — Documentation folder relocation
+
+Removed the old documentation category folders after moving their active files into the approved layout:
+
+- `docs/brain/` → `docs/updates/brain/`
+- `docs/firebase/` → `docs/updates/firebase/`
+- `docs/redesign/` → `docs/updates/redesign/` for status notes, with durable standards moved to `docs/dev-rule/redesign-standards.md`
+
+Current rule: `docs/dev-rule/` is reserved for evergreen rules and standards only; implementation/status notes live under `docs/updates/`.
+
+Validation guardrail updated:
+
+- `scripts/validate-baseline-cleanup.mjs` now fails if the old category folders return or if unexpected files are added under `docs/dev-rule/`.
 
 ## Previous code cleanup summary
 
