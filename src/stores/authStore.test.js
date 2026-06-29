@@ -188,6 +188,25 @@ describe('authStore provider foundation', () => {
     expect(useAuthStore.getState().authLoginHandoffActive).toBe(false);
   });
 
+
+  it('resets native Google loading state when Firebase JS credential sign-in times out', async () => {
+    getPreferredGoogleSignInMethod.mockReturnValue('native');
+    const error = new Error('Firebase JS credential sign-in timed out.');
+    error.code = 'auth/native-google-firebase-timeout';
+    signInWithGoogle.mockRejectedValue(error);
+
+    await expect(useAuthStore.getState().loginWithGoogle()).rejects.toMatchObject({
+      code: 'auth/native-google-firebase-timeout',
+    });
+
+    expect(useAuthStore.getState().authError).toBe(
+      'Google verified your account, but Firebase did not finish signing in. Try again from the mobile app.'
+    );
+    expect(useAuthStore.getState().googleLoginInProgress).toBe(false);
+    expect(useAuthStore.getState().authProviderInProgress).toBe('');
+    expect(useAuthStore.getState().authLoginHandoffActive).toBe(false);
+  });
+
   it('tracks Facebook as the active provider during Facebook sign-in', async () => {
     signInWithFacebook.mockResolvedValue({
       mode: 'popup',

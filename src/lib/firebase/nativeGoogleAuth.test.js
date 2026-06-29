@@ -142,6 +142,24 @@ describe('native Google auth bridge', () => {
     vi.useRealTimers();
   });
 
+
+  it('times out Firebase JS credential sign-in after native Google returns a token', async () => {
+    vi.useFakeTimers();
+    signInWithCredentialMock.mockReturnValueOnce(new Promise(() => {}));
+
+    const resultPromise = expect(signInWithNativeGoogle()).rejects.toMatchObject({
+      code: 'auth/native-google-firebase-timeout',
+    });
+
+    await vi.advanceTimersByTimeAsync(45000);
+    await resultPromise;
+    expect(nativeSignInWithGoogleMock).toHaveBeenCalledTimes(1);
+    expect(googleCredentialMock).toHaveBeenCalledWith('google-id-token');
+    expect(signInWithCredentialMock).toHaveBeenCalledWith(authMock, firebaseCredential);
+
+    vi.useRealTimers();
+  });
+
   it('cleans up the native provider session on native logout', async () => {
     const result = await signOutNativeGoogle();
 

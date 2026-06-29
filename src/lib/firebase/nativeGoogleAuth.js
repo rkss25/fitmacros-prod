@@ -4,7 +4,8 @@ import { getIsCapacitorNativeContext } from '../pwa/isPwaContext';
 import { auth } from './client';
 
 const NATIVE_GOOGLE_PROVIDER_ID = 'google.com';
-const NATIVE_GOOGLE_AUTH_TIMEOUT_MS = 120000;
+const NATIVE_GOOGLE_PROVIDER_TIMEOUT_MS = 120000;
+const NATIVE_GOOGLE_FIREBASE_CREDENTIAL_TIMEOUT_MS = 45000;
 
 function createNativeGoogleAuthError(code, message, cause = null) {
   const error = new Error(message);
@@ -66,18 +67,18 @@ async function loadFirebaseAuthenticationPlugin() {
   }
 }
 
-function withNativeGoogleAuthTimeout(operationPromise) {
+function withTimeout(operationPromise, { code, message, durationMs }) {
   let timeoutId = null;
 
   const timeoutPromise = new Promise((_, reject) => {
     timeoutId = globalThis.setTimeout?.(() => {
       reject(
         createNativeGoogleAuthError(
-          'auth/native-google-timeout',
-          'Mobile Google sign-in took too long to respond after the Google verification step. Try again from the mobile app.'
+          code,
+          message
         )
       );
-    }, NATIVE_GOOGLE_AUTH_TIMEOUT_MS);
+    }, durationMs);
   });
 
   return Promise.race([operationPromise, timeoutPromise]).finally(() => {
@@ -103,10 +104,16 @@ export async function signInWithNativeGoogle() {
   let nativeResult = null;
 
   try {
-    nativeResult = await withNativeGoogleAuthTimeout(
+    nativeResult = await withTimeout(
       FirebaseAuthentication.signInWithGoogle({
         skipNativeAuth: true,
-      })
+      }),
+      {
+        code: 'auth/native-google-timeout',
+        message:
+          'Mobile Google sign-in took too long to respond after the Google verification step. Try again from the mobile app.',
+        durationMs: NATIVE_GOOGLE_PROVIDER_TIMEOUT_MS,
+      }
     );
   } catch (error) {
     throw normalizeNativeGoogleError(error);
@@ -122,7 +129,15 @@ export async function signInWithNativeGoogle() {
   }
 
   const firebaseCredential = GoogleAuthProvider.credential(idToken);
-  const credential = await signInWithCredential(auth, firebaseCredential);
+  const credential = await withTimeout(
+    signInWithCredential(auth, firebaseCredential),
+    {
+      code: 'auth/native-google-firebase-timeout',
+      message:
+        'Mobile Google sign-in returned from Google, but Firebase did not finish accepting the credential. Try again from the mobile app.',
+      durationMs: NATIVE_GOOGLE_FIREBASE_CREDENTIAL_TIMEOUT_MS,
+    }
+  );
 
   return {
     mode: 'native',

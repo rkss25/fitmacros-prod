@@ -88,5 +88,9 @@ The native bridge now avoids returning the Capacitor `FirebaseAuthentication` pl
 
 The loader now returns a plain wrapper object containing the plugin. The native sign-in call also has a 120-second timeout that rejects with `auth/native-google-timeout`, allowing the auth store to reset `googleLoginInProgress`, clear the active provider handoff state, log/report the error, and show mobile-specific retry copy instead of leaving the login button stuck on `Connecting...`.
 
+Local iOS simulator logs then confirmed a second return-to-app blocker: Google could return `credential.idToken` to JavaScript while the app stayed on `Connecting...` during the Firebase JS credential handoff. The bridge now also wraps `signInWithCredential` in a 45-second timeout using `auth/native-google-firebase-timeout`, so the login UI can recover if Firebase JS Auth does not finish accepting the returned native Google token.
+
+The iOS native app delegate now calls `FirebaseApp.configure()` at launch when the default native Firebase app has not been configured yet. This removes the FirebaseCore startup warning from the native Firebase Authentication plugin path while preserving Firebase JS Auth as the app source of truth.
+
 Browser/PWA Google sign-in remains popup-first and unchanged. Firebase JS Auth remains the app source of truth after native Google returns an ID token.
 

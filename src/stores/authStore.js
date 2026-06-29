@@ -72,6 +72,10 @@ function getGoogleAuthErrorMessage(error) {
     return 'Mobile Google sign-in took too long to respond after the Google verification step. Try again from the mobile app.';
   }
 
+  if (code === 'auth/native-google-firebase-timeout') {
+    return 'Google verified your account, but Firebase did not finish signing in. Try again from the mobile app.';
+  }
+
   if (code === 'auth/native-google-cancelled') {
     return 'Google sign-in was cancelled before it finished.';
   }

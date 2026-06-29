@@ -21,6 +21,7 @@ This phase adds and maintains a Capacitor shell around the existing web app. It 
 - The current app name is lowercase `fitmacros`.
 - `webDir` is `dist`, matching the Vite production build output.
 - `FirebaseAuthentication` is configured with `skipNativeAuth: true` and `providers: ["google.com"]` so the native provider can return a token while Firebase JS Auth remains the app source of truth.
+- `ios/App/App/AppDelegate.swift` initializes the native Firebase app with `FirebaseApp.configure()` when the default native Firebase app has not been configured yet.
 - `ios/` and `android/` platform folders were generated with Capacitor.
 - `src/lib/pwa/isPwaContext.js` treats Capacitor native runtime as app context through the shared native-context helper.
 - Package scripts were added for build-before-sync and local native opening.
@@ -75,8 +76,8 @@ Then in Xcode:
 2. Confirm bundle identifier `app.fitmacros.app`.
 3. Choose the Apple Developer Team for signing.
 4. Replace placeholder app icons and splash assets before store submission.
-5. Add iOS Firebase app configuration required for Google sign-in.
-6. Configure iOS URL scheme / reversed client ID if required by Firebase/Google native sign-in.
+5. Confirm `ios/App/App/GoogleService-Info.plist` is present and included in the Xcode App target.
+6. Confirm the iOS URL scheme / reversed client ID remains present in `Info.plist`.
 7. Add required iOS permission descriptions before testing camera/scanner flows on a real device.
 8. Build on simulator first, then on a real iPhone.
 9. Do not submit TestFlight until native Google sign-in and sign-out are device-tested.
@@ -97,8 +98,8 @@ Then in Android Studio:
 2. Confirm application ID `app.fitmacros.app`.
 3. Replace placeholder app icons and splash assets before store submission.
 4. Configure signing only when preparing internal testing or release builds.
-5. Add Android Firebase app configuration required for Google sign-in.
-6. Add SHA-1 and SHA-256 fingerprints to the Firebase Android app.
+5. Confirm `android/app/google-services.json` is present.
+6. Add or verify SHA-1 and SHA-256 fingerprints in the Firebase Android app for the active debug/release signing keys.
 7. Add required Android permissions before testing camera/scanner flows on a real device.
 8. Build on emulator first, then on a real Android phone.
 9. Do not upload to Play internal testing until native Google sign-in and sign-out are device-tested.
@@ -179,7 +180,9 @@ The current auth store contains a native-only guest startup fallback for the cas
 
 Native Google/Firebase sign-in remains a separate release blocker before TestFlight or Google Play internal testing until the repo-side bridge is configured and verified on real devices.
 
-## 2026-06-28 native auth timeout guard
+## 2026-06-28 native auth timeout guards
 
-The Capacitor native Google bridge includes a fail-safe timeout for the native provider response. If the native plugin does not return or reject within 20 seconds, the shared auth layer rejects with a native Google timeout error so UI state can recover. This is intentionally scoped to the native Google branch and does not change browser/PWA popup behavior.
+The Capacitor native Google bridge includes fail-safe timeouts for both native-provider response and Firebase JS credential handoff. If the native plugin does not return or reject within 120 seconds, the shared auth layer rejects with `auth/native-google-timeout` so UI state can recover. If Google returns an ID token but Firebase JS Auth does not finish `signInWithCredential` within 45 seconds, the shared auth layer rejects with `auth/native-google-firebase-timeout`.
+
+The iOS app delegate also initializes the native Firebase app at launch with `FirebaseApp.configure()` when needed, which is required by the native Firebase Authentication plugin path and removes the FirebaseCore startup warning. These guards are intentionally scoped to the native Google branch and do not change browser/PWA popup behavior.
 
