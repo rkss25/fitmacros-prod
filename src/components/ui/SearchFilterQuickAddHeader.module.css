@@ -61,17 +61,9 @@
 
 
 .quickAddMenuButton.quickAddMenuButton {
-  width: 46px;
-  min-width: 46px;
-  height: 46px;
-  min-height: 46px;
-  border-radius: var(--button-radius, var(--radius-md));
+  --icon-button-size: 46px;
+  --icon-button-icon-size: 19px;
   flex-shrink: 0;
-  --icon-button-color: var(--button-primary-color, var(--color-brand-accent-contrast));
-  --icon-button-hover-color: var(--button-primary-color, var(--color-brand-accent-contrast));
-  --icon-button-surface-background: var(--accent);
-  --icon-button-hover-background: color-mix(in srgb, var(--accent) 88%, white 12%);
-  --icon-button-pressed-background: color-mix(in srgb, var(--accent) 82%, black 18%);
 }
 
 

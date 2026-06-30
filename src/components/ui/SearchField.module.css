@@ -54,13 +54,14 @@
   position: absolute;
   right: 6px;
   top: 50%;
-  transform: translateY(-50%);
+  --tap-feedback-base-transform: translateY(-50%);
+  transform: var(--tap-feedback-base-transform);
 }
 
 .clearButton[data-interactive='true'],
 .clearButton[data-pressed='true'],
 .clearButton[data-no-press='true'][data-pressed='true'] {
-  transform: translateY(-50%);
+  transform: var(--tap-feedback-base-transform);
 }
 
 

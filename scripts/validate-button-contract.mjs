@@ -7,7 +7,7 @@ const LEGACY_BUTTON_VARIANTS = new Set(['publicPrimary', 'publicSecondary', 'com
 const LEGACY_BUTTON_SIZES = new Set(['md', 'compact']);
 const LEGACY_ICON_VARIANTS = new Set(['subtle', 'round']);
 const INVALID_ICON_SURFACES = new Set(['subtle']);
-const ALLOWED_EXTENSIONS = new Set(['.jsx']);
+const ALLOWED_EXTENSIONS = new Set(['.jsx', '.css']);
 const SHARED_BUTTON_PRIMITIVE_FILES = new Set([
   'src/components/ui/Button.jsx',
   'src/components/ui/IconButton.jsx',
@@ -57,6 +57,7 @@ for (const file of walk(SRC_DIR)) {
     },
   ] });
 
+  validateIconButtonShapeOverrides({ source, rel });
   validateActionMenuUsage({ source, rel });
   validateTapFeedbackScope({ source, rel });
 }
@@ -113,6 +114,11 @@ function validateCssContract() {
   if (!/--icon-button-bordered-border:\s*var\(--icon-button-border-color,\s*transparent\)\s*;/.test(iconButtonCss)) {
     failures.push('src/components/ui/IconButton.module.css bordered default border must resolve to transparent unless explicitly overridden.');
   }
+
+  if (!/--icon-button-radius:\s*999px\s*;/.test(iconButtonCss) || !/border-radius:\s*var\(--icon-button-radius\)\s*!important\s*;/.test(iconButtonCss)) {
+    failures.push('src/components/ui/IconButton.module.css must hard-own circular IconButton shape with a 999px radius; callers must not create rounded-square IconButtons.');
+  }
+
 
   const borderedHoveredBlock = readCssBlock(buttonCss, '.borderedHovered');
   const borderedPressedBlock = readCssBlock(buttonCss, '.borderedPressed');
@@ -174,6 +180,22 @@ function validateCssContract() {
     failures.push('src/components/ui/SearchFilterQuickAddHeader.jsx Quick Add menu trigger must render the actual shared Plus IconButton primary contract, not only the fallback path.');
   }
 
+  const searchHeaderCss = readFileSync(join(ROOT, 'src/components/ui/SearchFilterQuickAddHeader.module.css'), 'utf8');
+  const quickAddButtonBlock = readCssBlock(searchHeaderCss, '.quickAddMenuButton.quickAddMenuButton');
+  if (/border-radius\s*:/.test(quickAddButtonBlock) || /width\s*:\s*46px/.test(quickAddButtonBlock) || /height\s*:\s*46px/.test(quickAddButtonBlock)) {
+    failures.push('src/components/ui/SearchFilterQuickAddHeader.module.css must not override Quick Add IconButton shape with width/height/border-radius; set --icon-button-size only so shared IconButton stays circular.');
+  }
+
+  const compactClearSource = readFileSync(join(ROOT, 'src/components/ui/CompactClearButton.jsx'), 'utf8');
+  if (!/variant="bordered"/.test(compactClearSource)) {
+    failures.push('src/components/ui/CompactClearButton.jsx must use IconButton variant="bordered" so search/input X controls follow the shared circular surface contract.');
+  }
+
+  const composerActionBarSource = readFileSync(join(ROOT, 'src/components/ui/ComposerActionBar.jsx'), 'utf8');
+  if (!/variant="bordered"[\s\S]*className=\{styles\.cancelButton\}/.test(composerActionBarSource)) {
+    failures.push('src/components/ui/ComposerActionBar.jsx cancel/X action must use IconButton variant="bordered"; composer confirm remains primary.');
+  }
+
   if (!/fmSharedSpinnerSpin/.test(spinnerCss) || !/data-spinner-tone='onMedia'/.test(spinnerCss)) {
     failures.push('src/components/ui/Spinner.module.css must keep the shared spinner animation and on-media scanner/camera tone.');
   }
@@ -185,6 +207,17 @@ function validateCssContract() {
   }
   if (!/width:\s*var\(--action-menu-panel-width, 196px\);/.test(actionMenuCss)) {
     failures.push('src/components/ui/ActionMenu.module.css must keep the fixed 196px action menu width fallback.');
+  }
+}
+
+
+function validateIconButtonShapeOverrides({ source, rel }) {
+  if (!/\.module\.css$/.test(rel) || rel === 'src/components/ui/IconButton.module.css') {
+    return;
+  }
+
+  if (/--icon-button-radius\s*:|--radius-icon-button\s*:/.test(source)) {
+    failures.push(`${rel} must not override IconButton radius variables. IconButton shape is globally circular and owned by IconButton.module.css.`);
   }
 }
 

@@ -1,5 +1,15 @@
 # fitmacros changelog
 
+
+## 2026-06-30 — IconButton circular contract cleanup
+
+- hardened `IconButton` so every shared icon button is circular at the component CSS layer, preventing screen-level classes from turning primary/clear/action icon buttons into rounded squares
+- removed the Quick Add trigger shape override so the actual Quick Add menu opener renders as the shared Plus `IconButton` primary action instead of a fitmacros-rounded square control
+- moved shared X/clear/cancel icon actions to the `bordered` IconButton variant, including the search-field clear X and composer cancel X, while composer confirm remains `primary`
+- updated shared tap feedback so positioned icon buttons such as the search-field clear X can bounce without losing their positioning transform
+- strengthened `npm run button:validate` to guard circular IconButton shape ownership, Quick Add shape ownership, search clear X variant, and composer X variant
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, route behavior, or broad screen redesign was intentionally changed
+
 This file now tracks only current, review-worthy changes. The previous multi-thousand-line historical session log was removed during the 2026-06-28 documentation cleanup because it was making the repo harder to navigate and was not used by runtime code, tests, validators, or deployment tooling.
 
 For current implementation ownership, use `docs/README.md` first.

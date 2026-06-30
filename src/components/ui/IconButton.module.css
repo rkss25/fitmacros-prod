@@ -1,6 +1,6 @@
 .button {
   --icon-button-size: 38px;
-  --icon-button-radius: var(--radius-icon-button, var(--radius-pill));
+  --icon-button-radius: 999px;
   --icon-button-color-resolved: var(--icon-button-color, var(--text-secondary, var(--text)));
   --icon-button-hover-color-resolved: var(--icon-button-hover-color, var(--icon-button-color-resolved));
   --icon-button-active-color-resolved: var(--icon-button-active-color, var(--color-brand-accent));
@@ -37,7 +37,8 @@
   min-height: var(--icon-button-size);
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--icon-button-radius);
+  border-radius: var(--icon-button-radius) !important;
+  aspect-ratio: 1 / 1;
   background: transparent;
   color: var(--icon-button-color-resolved);
   box-shadow: var(--icon-button-base-shadow);

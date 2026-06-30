@@ -4,6 +4,8 @@
   --tap-feedback-scale-expand: 1.025;
   --tap-feedback-scale-settle: 0.995;
   --tap-feedback-scale-rebound: 1.006;
+  --tap-feedback-base-transform: translateZ(0);
+  transform: var(--tap-feedback-base-transform);
   transform-origin: center;
   will-change: transform;
 }
@@ -14,27 +16,27 @@
 
 @keyframes fmTapBounce {
   0% {
-    transform: scale(1);
+    transform: var(--tap-feedback-base-transform) scale(1);
   }
 
   18% {
-    transform: scale(var(--tap-feedback-scale-compress));
+    transform: var(--tap-feedback-base-transform) scale(var(--tap-feedback-scale-compress));
   }
 
   48% {
-    transform: scale(var(--tap-feedback-scale-expand));
+    transform: var(--tap-feedback-base-transform) scale(var(--tap-feedback-scale-expand));
   }
 
   70% {
-    transform: scale(var(--tap-feedback-scale-settle));
+    transform: var(--tap-feedback-base-transform) scale(var(--tap-feedback-scale-settle));
   }
 
   88% {
-    transform: scale(var(--tap-feedback-scale-rebound));
+    transform: var(--tap-feedback-base-transform) scale(var(--tap-feedback-scale-rebound));
   }
 
   100% {
-    transform: scale(1);
+    transform: var(--tap-feedback-base-transform) scale(1);
   }
 }
 

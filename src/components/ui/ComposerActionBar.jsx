@@ -25,7 +25,7 @@ export default function ComposerActionBar({
         title={cancelTitle}
         size={18}
         strokeWidth={2.2}
-        variant="secondary"
+        variant="bordered"
         className={styles.cancelButton}
       />
       <AsyncIconActionButton
