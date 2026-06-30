@@ -12,7 +12,7 @@ export default function AsyncIconActionButton({
   loadingTitle = 'Working',
   successTitle = 'Done',
   errorTitle = 'Failed',
-  variant = 'subtle',
+  variant = 'plain',
   size = 16,
   strokeWidth = 2.2,
   surface = 'hover',

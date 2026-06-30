@@ -178,8 +178,7 @@ export default function HistoryResultsDayCard({
                             errorTitle="Delete failed"
                             size={18}
                             strokeWidth={2.2}
-                            surface="always"
-                            highlight="hover"
+                            variant="bordered"
                             loadingHighlight
                             resultFeedback="solid"
                             disabled={
@@ -240,8 +239,7 @@ function AdjustmentEntryRow({
                 title={title}
                 size={18}
                 strokeWidth={2.15}
-                surface="always"
-                highlight="hover"
+                variant="bordered"
                 className={styles.menuTrigger}
               />
             )}
@@ -274,8 +272,7 @@ function AdjustmentEntryRow({
             errorTitle="Delete failed"
             size={18}
             strokeWidth={2.2}
-            surface="always"
-            highlight="hover"
+            variant="bordered"
             resultFeedback="solid"
             disabled
           />

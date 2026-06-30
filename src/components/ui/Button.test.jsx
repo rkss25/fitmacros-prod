@@ -98,13 +98,14 @@ describe('Button', () => {
     expect(button).toHaveAttribute('data-button-size', 'toast');
   });
 
-  it('supports public button variants inside the shared button system', () => {
+  it('normalizes legacy public primary to the shared primary contract', () => {
     render(
       React.createElement(Button, { onClick: vi.fn(), variant: 'publicPrimary' }, 'Start tracking')
     );
 
     const button = screen.getByText('Start tracking').closest('button');
-    expect(button.className).toContain('publicPrimary');
+    expect(button).toHaveAttribute('data-button-variant', 'primary');
+    expect(button.className).toContain('primary');
   });
 
   it('renders a shared button as a link when href is provided', () => {
@@ -114,7 +115,8 @@ describe('Button', () => {
 
     const link = screen.getByText('View plans').closest('a');
     expect(link).toHaveAttribute('href', '/pricing');
-    expect(link.className).toContain('publicSecondary');
+    expect(link).toHaveAttribute('data-button-variant', 'secondary');
+    expect(link.className).toContain('secondary');
   });
 
 

@@ -46,10 +46,7 @@ export default function ProjectionReportPdfButton({ iconOnly = false, ...props }
         aria-label={title}
         size={17}
         strokeWidth={2.1}
-        variant="subtle"
-        surface="hover"
-        highlight="hover"
-        highlightSurface="none"
+        variant="plain"
         className={styles.iconButton}
         noPressEffect
       />
@@ -58,7 +55,7 @@ export default function ProjectionReportPdfButton({ iconOnly = false, ...props }
 
   return (
     <Button
-      variant="secondary"
+      variant="bordered"
       onClick={handleExportClick}
       disabled={exportPending}
       className={styles.button}

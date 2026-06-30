@@ -52,7 +52,7 @@ export default function PremiumFeatureGate({
         <p className={styles.description}>{resolvedDescription}</p>
         <div className={styles.actions}>
           <Button
-            variant="secondary"
+            variant="bordered"
             onClick={() => setActiveTab(fallbackTab)}
             noPressEffect
           >

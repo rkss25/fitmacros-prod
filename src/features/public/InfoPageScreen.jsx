@@ -73,9 +73,9 @@ export default function InfoPageScreen({ page, onNavigate, pathname = '/' }) {
               <span>Marketing: <strong>{consent?.marketing ? 'On' : 'Off'}</strong></span>
             </div>
             <div className="fm-info-cookie-actions">
-              <Button variant="publicPrimary" onClick={() => setPreferencesOpen(true)}>Manage preferences</Button>
-              <Button variant="publicSecondary" onClick={acceptAll}>Accept all</Button>
-              <Button variant="publicSecondary" onClick={rejectNonEssential}>Reject non-essential</Button>
+              <Button variant="primary" size="medium" shape="rounded" onClick={() => setPreferencesOpen(true)}>Manage preferences</Button>
+              <Button variant="secondary" onClick={acceptAll} size="medium" shape="rounded">Accept all</Button>
+              <Button variant="secondary" onClick={rejectNonEssential} size="medium" shape="rounded">Reject non-essential</Button>
             </div>
           </div>
           <ConsentPreferencesSheet open={preferencesOpen} onClose={() => setPreferencesOpen(false)} />

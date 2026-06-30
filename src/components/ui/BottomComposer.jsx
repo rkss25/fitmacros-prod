@@ -562,7 +562,7 @@ export default function BottomComposer({
               </div>
               {showCloseButton ? (
                 <div className={styles.headerClose}>
-                  <Button variant="compactUtility" onClick={requestClose} title="Close">Close</Button>
+                  <Button variant="bordered" onClick={requestClose} title="Close" size="small" shape="rounded">Close</Button>
                 </div>
               ) : null}
             </div>

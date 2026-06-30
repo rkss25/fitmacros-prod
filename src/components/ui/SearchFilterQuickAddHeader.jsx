@@ -73,8 +73,7 @@ export default function SearchFilterQuickAddHeader({
                 aria-expanded={menuOpen}
                 size={19}
                 strokeWidth={2.3}
-                variant="subtle"
-                surface="always"
+                variant="primary"
                 className={styles.quickAddMenuButton}
               />
             )}
@@ -84,7 +83,7 @@ export default function SearchFilterQuickAddHeader({
             variant="primary"
             onClick={onQuickAdd}
             disabled={quickAddDisabled}
-            compact
+            size="small"
             className={styles.quickAddButton}
           >
             <span className={styles.quickAddIcon}>

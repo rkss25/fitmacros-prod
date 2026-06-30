@@ -127,7 +127,7 @@ export default function PublicSupportSubmissionForm({
       />
 
       <div className={styles.actionRow}>
-        <Button variant="publicPrimary" type="submit" disabled={submitting} className={styles.submitButton} aria-busy={submitting ? 'true' : undefined}>
+        <Button variant="primary" type="submit" disabled={submitting} className={styles.submitButton} aria-busy={submitting ? 'true' : undefined} size="medium" shape="rounded">
           <span>{submitLabel}</span>
           <span className={styles.submitIconSlot} aria-hidden="true">
             {submitting ? (

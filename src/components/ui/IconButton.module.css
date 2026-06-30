@@ -4,9 +4,22 @@
   --icon-button-color-resolved: var(--icon-button-color, var(--text-secondary, var(--text)));
   --icon-button-hover-color-resolved: var(--icon-button-hover-color, var(--icon-button-color-resolved));
   --icon-button-active-color-resolved: var(--icon-button-active-color, var(--color-brand-accent));
-  --icon-button-surface-background: var(--button-background);
-  --icon-button-hover-background: var(--button-background);
-  --icon-button-pressed-background: var(--button-background);
+  --icon-button-plain-background: transparent;
+  --icon-button-plain-hover-background: var(--icon-button-hover-background, var(--button-background));
+  --icon-button-plain-pressed-background: var(--icon-button-pressed-background, var(--button-background));
+  --icon-button-secondary-background: var(--icon-button-surface-background, color-mix(in srgb, var(--main-background) 80%, transparent));
+  --icon-button-secondary-border: color-mix(in srgb, var(--border) 86%, transparent);
+  --icon-button-secondary-hover-background: var(--icon-button-hover-background, color-mix(in srgb, var(--main-background) 92%, var(--text) 5%));
+  --icon-button-secondary-pressed-background: var(--icon-button-pressed-background, color-mix(in srgb, var(--main-background) 88%, var(--text) 8%));
+  --icon-button-bordered-background: var(--icon-button-surface-background, var(--button-background, var(--main-background)));
+  --icon-button-bordered-border: var(--icon-button-border-color, var(--border));
+  --icon-button-bordered-hover-background: var(--icon-button-hover-background, color-mix(in srgb, var(--main-background) 92%, var(--text) 5%));
+  --icon-button-bordered-pressed-background: var(--icon-button-pressed-background, color-mix(in srgb, var(--main-background) 88%, var(--text) 8%));
+  --icon-button-primary-background: var(--icon-button-surface-background, var(--primary-button-background));
+  --icon-button-primary-color: var(--icon-button-primary-foreground, var(--primary-button-foreground));
+  --icon-button-primary-hover-background: var(--icon-button-hover-background, var(--icon-button-primary-background));
+  --icon-button-primary-pressed-background: var(--icon-button-pressed-background, var(--icon-button-primary-background));
+  --icon-button-interaction-border: var(--icon-button-highlight-color, var(--color-brand-accent));
   --icon-button-highlight-color: var(--color-brand-accent);
   --icon-button-result-accent-background: var(--color-brand-accent);
   --icon-button-result-accent-color: var(--color-brand-accent-contrast);
@@ -18,7 +31,7 @@
   min-width: var(--icon-button-size);
   min-height: var(--icon-button-size);
   padding: 0;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--icon-button-radius);
   background: transparent;
   color: var(--icon-button-color-resolved);
@@ -33,28 +46,92 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color 160ms ease,
+    border-color 160ms ease,
     color 160ms ease,
     box-shadow 160ms ease,
     opacity 160ms ease,
     transform 160ms ease;
 }
 
-.button[data-surface='always'] {
-  background: var(--icon-button-surface-background);
-  color: var(--icon-button-color-resolved);
+.button[data-variant='plain'] {
+  background: var(--icon-button-plain-background);
+  border-color: transparent;
+}
+
+.button[data-variant='secondary'] {
+  background: var(--icon-button-secondary-background);
+  border-color: var(--icon-button-secondary-border);
+  box-shadow: none;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.button[data-variant='bordered'] {
+  background: var(--icon-button-bordered-background);
+  border-color: var(--icon-button-bordered-border);
+  box-shadow: var(--icon-button-base-shadow, var(--shadow-xs));
+}
+
+.button[data-variant='primary'] {
+  background: var(--icon-button-primary-background);
+  border-color: transparent;
+  color: var(--icon-button-primary-color);
+}
+
+.button[data-variant='plain'][data-surface='always'] {
+  background: var(--icon-button-plain-hover-background);
+}
+
+.button[data-variant='plain'][data-surface='none'] {
+  background: transparent;
+}
+
+.button[data-variant='secondary'][data-surface='none'],
+.button[data-variant='bordered'][data-surface='none'] {
+  background: transparent;
 }
 
 .button[data-interactive='true'] {
   color: var(--icon-button-hover-color-resolved);
 }
 
-.button[data-surface='hover'][data-interactive='true'],
-.button[data-surface='always'][data-interactive='true'] {
-  background: var(--icon-button-hover-background);
+.button[data-variant='plain'][data-interactive='true'][data-surface='hover'],
+.button[data-variant='plain'][data-interactive='true'][data-surface='always'] {
+  background: var(--icon-button-plain-hover-background);
 }
 
-.button[data-surface='none'][data-interactive='true'] {
-  background: transparent;
+.button[data-variant='secondary'][data-interactive='true'] {
+  background: var(--icon-button-secondary-hover-background);
+  border-color: color-mix(in srgb, var(--icon-button-interaction-border) 48%, var(--border));
+}
+
+.button[data-variant='bordered'][data-interactive='true'] {
+  background: var(--icon-button-bordered-hover-background);
+  border-color: color-mix(in srgb, var(--icon-button-interaction-border) 48%, var(--border));
+}
+
+.button[data-variant='primary'][data-interactive='true'] {
+  background: var(--icon-button-primary-hover-background);
+  color: var(--icon-button-primary-color);
+}
+
+.button[data-variant='plain'][data-pressed='true']:not([data-no-press='true']) {
+  background: var(--icon-button-plain-pressed-background);
+}
+
+.button[data-variant='secondary'][data-pressed='true']:not([data-no-press='true']) {
+  background: var(--icon-button-secondary-pressed-background);
+  border-color: color-mix(in srgb, var(--icon-button-interaction-border) 58%, var(--border));
+}
+
+.button[data-variant='bordered'][data-pressed='true']:not([data-no-press='true']) {
+  background: var(--icon-button-bordered-pressed-background);
+  border-color: color-mix(in srgb, var(--icon-button-interaction-border) 58%, var(--border));
+}
+
+.button[data-variant='primary'][data-pressed='true']:not([data-no-press='true']) {
+  background: var(--icon-button-primary-pressed-background);
+  color: var(--icon-button-primary-color);
 }
 
 .button[data-highlighted='true'] {
@@ -65,24 +142,16 @@
 
 .button[data-highlighted='true'][data-highlight-surface='accent'] {
   background: var(--icon-button-result-accent-background);
+  border-color: transparent;
   color: var(--icon-button-result-accent-color);
 }
 
 .button[data-highlighted='true'][data-highlight-surface='danger'] {
   background: var(--icon-button-result-danger-background);
+  border-color: transparent;
   color: var(--icon-button-result-danger-color);
   --icon-button-highlight-color: var(--icon-button-result-danger-background);
 }
-
-.button[data-surface='hover'][data-pressed='true']:not([data-highlighted='true']):not([data-no-press='true']),
-.button[data-surface='always'][data-pressed='true']:not([data-highlighted='true']):not([data-no-press='true']) {
-  background: var(--icon-button-pressed-background);
-}
-
-.button[data-surface='none'][data-pressed='true']:not([data-no-press='true']) {
-  background: transparent;
-}
-
 
 .button[data-highlighted='true'][data-highlight-surface='accent'][data-pressed='true'] {
   background: var(--icon-button-result-accent-background);
@@ -97,6 +166,13 @@
 
 .button[data-pressed='true']:not([data-no-press='true']) {
   transform: translateY(0.5px);
+}
+
+.button:focus-visible {
+  border-color: var(--icon-button-interaction-border);
+  box-shadow:
+    var(--icon-button-base-shadow),
+    var(--interactive-press-ring);
 }
 
 .button:disabled {

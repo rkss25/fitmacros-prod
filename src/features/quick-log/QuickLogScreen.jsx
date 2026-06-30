@@ -624,8 +624,7 @@ export default function QuickLogScreen() {
                         successTitle="Logged"
                         size={18}
                         strokeWidth={2.2}
-                        surface="always"
-                        highlight="hover"
+                        variant="bordered"
                         loadingHighlight
                         resultFeedback="solid"
                         disabled={
@@ -712,8 +711,7 @@ export default function QuickLogScreen() {
                         successTitle="Logged"
                         size={18}
                         strokeWidth={2.2}
-                        surface="always"
-                        highlight="hover"
+                        variant="bordered"
                         loadingHighlight
                         resultFeedback="solid"
                         disabled={
@@ -783,8 +781,7 @@ export default function QuickLogScreen() {
                       successTitle="Logged"
                       size={18}
                       strokeWidth={2.2}
-                      surface="always"
-                      highlight="hover"
+                      variant="bordered"
                       loadingHighlight
                       resultFeedback="solid"
                       disabled={
@@ -869,8 +866,7 @@ export default function QuickLogScreen() {
                         successTitle="Logged"
                         size={18}
                         strokeWidth={2.2}
-                        surface="always"
-                        highlight="hover"
+                        variant="bordered"
                         loadingHighlight
                         resultFeedback="solid"
                         disabled={

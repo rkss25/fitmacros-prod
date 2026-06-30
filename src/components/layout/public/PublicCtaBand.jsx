@@ -17,8 +17,8 @@ export default function PublicCtaBand({
           {description ? <p className="fm-public-cta-band__description">{description}</p> : null}
         </div>
         <div className="fm-public-cta-band__actions">
-          {secondaryLabel ? <Button variant="publicSecondary" onClick={onSecondary}>{secondaryLabel}</Button> : null}
-          <Button variant="publicPrimary" onClick={onPrimary}>{primaryLabel}</Button>
+          {secondaryLabel ? <Button variant="secondary" onClick={onSecondary} size="medium" shape="rounded">{secondaryLabel}</Button> : null}
+          <Button variant="primary" onClick={onPrimary} size="medium" shape="rounded">{primaryLabel}</Button>
         </div>
       </div>
     </PublicSection>

@@ -97,8 +97,7 @@ export default function MealCategoryLogCard({
                       errorTitle="Delete failed"
                       size={18}
                       strokeWidth={2.2}
-                      surface="always"
-                      highlight="hover"
+                      variant="bordered"
                       loadingHighlight
                       resultFeedback="solid"
                       disabled={

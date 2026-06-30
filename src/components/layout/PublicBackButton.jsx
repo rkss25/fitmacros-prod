@@ -72,7 +72,7 @@ export default function PublicBackButton({
 
   return (
     <Button
-      variant="secondary"
+      variant="bordered"
       onClick={handleBack}
       aria-label="Go back"
       style={buttonStyle}

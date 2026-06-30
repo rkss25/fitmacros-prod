@@ -160,25 +160,25 @@ export default function LoginScreen({
 
       <div className={styles.actions} aria-label="Sign in options">
         <Button
-          variant="publicPrimary"
+          variant="primary"
           size="large"
           fullWidth
           onClick={onLogin}
           disabled={authBusy || shouldBlockGoogleSignIn}
           className={styles.providerButton}
-        >
+         shape="rounded">
           <GoogleIcon />
           <span>{googleButtonLabel}</span>
         </Button>
 
         <Button
-          variant="publicSecondary"
+          variant="secondary"
           size="large"
           fullWidth
           onClick={onFacebookLogin || handlePendingProvider}
           disabled={authBusy || facebookUnavailable}
           className={styles.providerButton}
-        >
+         shape="rounded">
           <FacebookIcon />
           <span>{facebookButtonLabel}</span>
         </Button>
@@ -198,13 +198,13 @@ export default function LoginScreen({
             disabled={authBusy}
           />
           <Button
-            variant="publicSecondary"
+            variant="secondary"
             size="large"
             fullWidth
             type="submit"
             disabled={authBusy || emailCooldownActive || emailBackendRetryActive}
             className={styles.providerButton}
-          >
+           shape="rounded">
             <EmailIcon />
             <span>{emailButtonLabel}</span>
           </Button>

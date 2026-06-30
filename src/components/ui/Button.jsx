@@ -2,19 +2,30 @@ import useInteractiveSurfaceState from '../../lib/hooks/useInteractiveSurfaceSta
 
 import styles from './Button.module.css';
 
+const VARIANT_ALIASES = {
+  ghost: 'plain',
+  compactUtility: 'bordered',
+  publicPrimary: 'primary',
+  publicSecondary: 'secondary',
+};
+
 const VARIANT_CLASSES = {
+  plain: styles.plain,
+  secondary: styles.secondary,
+  bordered: styles.bordered,
   primary: styles.primary,
   premium: styles.premium,
-  secondary: styles.secondary,
-  ghost: styles.ghost,
-  compactUtility: styles.compactUtility,
-  publicPrimary: styles.publicPrimary,
-  publicSecondary: styles.publicSecondary,
+};
+
+const SIZE_ALIASES = {
+  compact: 'small',
+  md: 'normal',
 };
 
 const SIZE_CLASSES = {
-  md: '',
-  compact: styles.compact,
+  small: styles.small,
+  normal: '',
+  medium: styles.medium,
   large: styles.large,
   toast: styles.toast,
 };
@@ -24,6 +35,20 @@ const SHAPE_CLASSES = {
   pill: styles.pill,
 };
 
+function normalizeVariant(variant) {
+  const resolvedAlias = VARIANT_ALIASES[variant] || variant;
+  return VARIANT_CLASSES[resolvedAlias] ? resolvedAlias : 'primary';
+}
+
+function normalizeSize(size) {
+  const resolvedAlias = SIZE_ALIASES[size] || size;
+  return SIZE_CLASSES[resolvedAlias] !== undefined ? resolvedAlias : 'normal';
+}
+
+function normalizeShape(shape) {
+  return SHAPE_CLASSES[shape] !== undefined ? shape : 'rounded';
+}
+
 export default function Button({
   children,
   onClick,
@@ -31,7 +56,7 @@ export default function Button({
   disabled = false,
   fullWidth = false,
   variant = 'primary',
-  size = 'md',
+  size = 'normal',
   shape = 'rounded',
   noPressEffect = false,
   compact = false,
@@ -45,15 +70,23 @@ export default function Button({
   tabIndex,
   ...restProps
 }) {
-  const resolvedSize = compact ? 'compact' : size;
+  const resolvedVariant = normalizeVariant(variant);
+  const resolvedSize = normalizeSize(compact ? 'small' : size);
+  const resolvedShape = normalizeShape(shape);
   const { hovered, pressed, interactionHandlers } = useInteractiveSurfaceState({ disabled });
 
-  const stateClassName = getStateClassName({ disabled, hovered, pressed, variant, accentBorderOnInteraction });
+  const stateClassName = getStateClassName({
+    disabled,
+    hovered,
+    pressed,
+    variant: resolvedVariant,
+    accentBorderOnInteraction,
+  });
   const buttonClassName = [
     styles.button,
-    VARIANT_CLASSES[variant] || styles.primary,
+    VARIANT_CLASSES[resolvedVariant] || styles.primary,
     SIZE_CLASSES[resolvedSize] || '',
-    SHAPE_CLASSES[shape] || '',
+    SHAPE_CLASSES[resolvedShape] || '',
     fullWidth ? styles.fullWidth : '',
     accentBorderOnInteraction ? styles.accentInteractiveBorder : '',
     stateClassName,
@@ -82,7 +115,8 @@ export default function Button({
         tabIndex={disabled ? -1 : tabIndex}
         data-no-press={noPressEffect ? 'true' : 'false'}
         data-button-size={resolvedSize}
-        data-button-shape={shape}
+        data-button-shape={resolvedShape}
+        data-button-variant={resolvedVariant}
         {...interactionHandlers}
         {...restProps}
         title={title}
@@ -103,7 +137,8 @@ export default function Button({
       disabled={disabled}
       data-no-press={noPressEffect ? 'true' : 'false'}
       data-button-size={resolvedSize}
-      data-button-shape={shape}
+      data-button-shape={resolvedShape}
+      data-button-variant={resolvedVariant}
       {...interactionHandlers}
       {...restProps}
       title={title}
@@ -120,34 +155,34 @@ function getStateClassName({ disabled, hovered, pressed, variant, accentBorderOn
     return '';
   }
 
+  if (variant === 'plain') {
+    if (pressed) return styles.plainPressed;
+    if (hovered) return styles.plainHovered;
+  }
+
   if (variant === 'secondary') {
+    if (pressed) return styles.secondaryPressed;
+    if (hovered) return styles.secondaryHovered;
+  }
+
+  if (variant === 'bordered') {
     if (accentBorderOnInteraction) {
       if (pressed) return styles.accentInteractivePressed;
       if (hovered) return styles.accentInteractiveHovered;
     }
 
-    if (pressed) return styles.secondaryPressed;
-    if (hovered) return styles.secondaryHovered;
+    if (pressed) return styles.borderedPressed;
+    if (hovered) return styles.borderedHovered;
   }
 
-  if (variant === 'publicPrimary') {
-    if (pressed) return styles.publicPrimaryPressed;
-    if (hovered) return styles.publicPrimaryHovered;
-  }
-
-  if (variant === 'publicSecondary') {
-    if (pressed) return styles.publicSecondaryPressed;
-    if (hovered) return styles.publicSecondaryHovered;
+  if (variant === 'primary') {
+    if (pressed) return styles.primaryPressed;
+    if (hovered) return styles.primaryHovered;
   }
 
   if (variant === 'premium') {
     if (pressed) return styles.premiumPressed;
     if (hovered) return styles.premiumHovered;
-  }
-
-  if (variant === 'compactUtility') {
-    if (pressed) return styles.compactUtilityPressed;
-    if (hovered) return styles.compactUtilityHovered;
   }
 
   return '';

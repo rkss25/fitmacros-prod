@@ -95,7 +95,7 @@ function PricingPlanCard({ plan, kind, onSelect }) {
         ))}
       </ul>
       <div className="fm-pricing-plan__actions">
-        <Button variant={isPremium ? 'publicPrimary' : 'publicSecondary'} onClick={onSelect} fullWidth>
+        <Button variant={isPremium ? 'primary' : 'secondary'} size="medium" shape="rounded" onClick={onSelect} fullWidth>
           {plan.cta}
         </Button>
       </div>

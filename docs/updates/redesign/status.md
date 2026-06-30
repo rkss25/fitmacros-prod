@@ -26,6 +26,18 @@ Do not start full-screen redesign work from historical docs. For UI changes, ver
 - Unused icon aliases should not be kept as placeholders unless the user explicitly asks to preserve a future semantic slot.
 - Current semantic decisions: error feedback uses `AlertCircle`, More navigation uses `Menu`, template action menus use `Ellipsis`, curated/system quick-log items use `Package`, Install App uses `Blocks`, Simulator uses `Columns3Cog`, and BMR uses `Gauge`.
 
+
+## Shared button ownership
+
+- Shared button language is centralized in `src/components/ui/Button.jsx` and `src/components/ui/IconButton.jsx`.
+- Base visual intent variants should be `plain`, `secondary`, `bordered`, and `primary` for both Button and IconButton.
+- `secondary` means a transparent/blurred background with a visible border at rest and accent border feedback on hover/focus/press.
+- `bordered` means a more tactile surfaced control with a visible boundary at rest.
+- `primary` means the main accent-forward action, used sparingly for confirm/save/continue style actions.
+- Button shape is separate from variant: `rounded` is the current fitmacros rounded rectangle shape, while `pill` is reserved only for true capsule controls.
+- Button size is separate from variant. Current supported sizes are `small`, `normal`, `medium`, `large`, and the existing internal `toast` size for toast actions.
+- Legacy route/style aliases such as `publicPrimary`, `publicSecondary`, `compactUtility`, `ghost`, `subtle`, and `round` should not be introduced in new app code; run `npm run button:validate` to catch them.
+
 ## Future redesign approach
 
 1. Audit the current implementation in code.

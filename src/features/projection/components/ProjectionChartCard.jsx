@@ -82,10 +82,7 @@ export default function ProjectionChartCard({
             aria-label="Open detailed report"
             size={18}
             strokeWidth={2.15}
-            variant="subtle"
-            surface="hover"
-            highlight="hover"
-            highlightSurface="none"
+            variant="plain"
             className={styles.reportButton}
           />
         ) : null

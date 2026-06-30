@@ -146,13 +146,13 @@ export default function ConsentBanner() {
         showCloseButton={false}
         footer={
           <div className={styles.actions}>
-            <Button variant="compactUtility" onClick={() => setPreferencesOpen(true)}>
+            <Button variant="bordered" size="small" shape="rounded" onClick={() => setPreferencesOpen(true)}>
               Manage
             </Button>
-            <Button variant="compactUtility" onClick={rejectNonEssential}>
+            <Button variant="bordered" onClick={rejectNonEssential} size="small" shape="rounded">
               Reject
             </Button>
-            <Button variant="compactUtility" onClick={acceptAll}>
+            <Button variant="bordered" onClick={acceptAll} size="small" shape="rounded">
               Accept
             </Button>
           </div>

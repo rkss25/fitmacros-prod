@@ -51,7 +51,7 @@ export default function ProfileInformationSection({
         label="Cancel"
         onClick={onCancel}
         disabled={isBusy}
-        variant="ghost"
+        variant="plain"
       />
       <ProfileActionButton label="Save" onClick={onSave} disabled={isBusy} />
     </ProfileActionBar>

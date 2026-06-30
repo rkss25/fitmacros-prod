@@ -55,8 +55,7 @@ export default function FavoriteToggleButton({
       aria-pressed={active}
       size={size}
       strokeWidth={strokeWidth}
-      surface="hover"
-      highlight="none"
+      variant="plain"
       className={rootClassName}
       style={{
         '--icon-button-size': '38px',

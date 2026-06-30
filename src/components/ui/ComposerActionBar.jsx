@@ -25,8 +25,7 @@ export default function ComposerActionBar({
         title={cancelTitle}
         size={18}
         strokeWidth={2.2}
-        surface="always"
-        highlight="hover"
+        variant="secondary"
         className={styles.cancelButton}
       />
       <AsyncIconActionButton
@@ -40,7 +39,7 @@ export default function ComposerActionBar({
         successTitle={successTitle}
         size={18}
         strokeWidth={2.2}
-        surface="always"
+        variant="primary"
         highlight="always"
         highlighted
         highlightSurface="accent"

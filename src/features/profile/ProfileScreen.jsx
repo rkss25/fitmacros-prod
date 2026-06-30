@@ -711,7 +711,7 @@ export default function ProfileScreen({ mode = 'update' }) {
         label="Cancel"
         onClick={handleCancelWorkspaceEdit}
         disabled={isBusy}
-        variant="ghost"
+        variant="plain"
       />
       <ProfileActionButton
         label="Save"

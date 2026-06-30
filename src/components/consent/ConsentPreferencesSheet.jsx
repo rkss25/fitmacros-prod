@@ -58,7 +58,7 @@ export default function ConsentPreferencesSheet({ open = false, onClose }) {
       width="460px"
       footer={
         <div className={styles.footerActions}>
-          <Button variant="compactUtility" onClick={handleSave}>Save</Button>
+          <Button variant="bordered" onClick={handleSave} size="small" shape="rounded">Save</Button>
         </div>
       }
     >

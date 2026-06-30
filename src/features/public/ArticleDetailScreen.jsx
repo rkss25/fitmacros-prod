@@ -18,7 +18,7 @@ export default function ArticleDetailScreen({ slug, onBack = null }) {
             body: 'Return to the articles hub to continue reading practical guides for fitmacros users.',
           },
         ]}
-        footer={<Button variant="publicSecondary" onClick={onBack}>← Back to articles</Button>}
+        footer={<Button variant="secondary" onClick={onBack} size="medium" shape="rounded">← Back to articles</Button>}
       />
     );
   }

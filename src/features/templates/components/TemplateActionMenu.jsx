@@ -40,9 +40,8 @@ export default function TemplateActionMenu({
             title={title}
             size={16}
             strokeWidth={2.15}
-            variant="round"
-            surface="always"
-            highlight={open ? 'active' : 'hover'}
+            variant="bordered"
+            highlight={open ? 'active' : 'none'}
             noPressEffect
           />
         ) : (
@@ -58,9 +57,8 @@ export default function TemplateActionMenu({
             errorTitle={triggerErrorTitle}
             size={16}
             strokeWidth={2.15}
-            variant="round"
-            surface="always"
-            highlight="hover"
+            variant="bordered"
+            highlight="none"
             loadingHighlight
             resultFeedback="solid"
           />

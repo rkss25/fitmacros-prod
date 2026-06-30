@@ -430,7 +430,7 @@ export default function PremiumPlansScreen() {
           {pageModel.hasManagedPremiumPlan ? (
             <div className={styles.activePlanActions}>
               <Button
-                variant="secondary"
+                variant="bordered"
                 onClick={handleManageSubscription}
                 disabled={busyPlan === 'manage'}
                 fullWidth
@@ -491,7 +491,7 @@ export default function PremiumPlansScreen() {
 
           <div className={styles.trialActions}>
             <Button
-              variant={pageModel.hasManagedPremiumPlan ? 'secondary' : 'premium'}
+              variant={pageModel.hasManagedPremiumPlan ? 'bordered' : 'premium'}
               onClick={pageModel.checkoutDisabled ? undefined : pageModel.hasManagedPremiumPlan ? handleManageSubscription : () => handleStartCheckout('monthly')}
               disabled={Boolean(busyPlan) || Boolean(pageModel.checkoutDisabled)}
               fullWidth
@@ -550,7 +550,7 @@ function PlanCard({ plan, busy, disabled, actionLabel, onStart }) {
       <p className={styles.planNote}>Trial eligibility is checked securely before checkout.</p>
 
       <Button
-        variant={plan.highlighted ? 'premium' : 'secondary'}
+        variant={plan.highlighted ? 'premium' : 'bordered'}
         accentBorderOnInteraction={!plan.highlighted}
         onClick={onStart}
         disabled={disabled}

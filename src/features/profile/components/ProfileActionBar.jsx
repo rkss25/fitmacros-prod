@@ -37,13 +37,13 @@ export function ProfileOnboardingActions({
         label="Use recommended"
         onClick={onUseRecommended}
         disabled={busy}
-        variant="ghost"
+        variant="plain"
       />
       <ProfileActionButton
         label="Save setup"
         onClick={onSave}
         disabled={busy}
-        variant="secondary"
+        variant="bordered"
       />
     </ProfileActionBar>
   );

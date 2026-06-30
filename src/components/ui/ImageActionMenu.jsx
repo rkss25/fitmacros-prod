@@ -35,8 +35,8 @@ export default function ImageActionMenu({
         return (
           <Button
             key={item.key}
-            variant="secondary"
-            size="compact"
+            variant="bordered"
+            size="small"
             className={styles.menuButton}
             onClick={item.onClick}
             disabled={disabled}

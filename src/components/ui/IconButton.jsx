@@ -3,6 +3,12 @@ import { compactActionIconConfig } from './sharedButtonStyles';
 import styles from './IconButton.module.css';
 
 const DEFAULT_ICON_SIZE = `${compactActionIconConfig.iconSize}px`;
+const VALID_VARIANTS = new Set(['plain', 'secondary', 'bordered', 'primary']);
+const LEGACY_VARIANT_ALIASES = {
+  subtle: 'plain',
+  round: 'bordered',
+  button: 'bordered',
+};
 const VALID_SURFACES = new Set(['none', 'hover', 'always']);
 const VALID_HIGHLIGHTS = new Set(['none', 'hover', 'active', 'always']);
 const VALID_HIGHLIGHT_SURFACES = new Set(['none', 'accent', 'danger']);
@@ -15,8 +21,17 @@ function toCssLength(value) {
   return value || DEFAULT_ICON_SIZE;
 }
 
-function normalizeSurface(surface) {
-  return VALID_SURFACES.has(surface) ? surface : 'hover';
+function normalizeVariant(variant) {
+  const resolvedAlias = LEGACY_VARIANT_ALIASES[variant] || variant;
+  return VALID_VARIANTS.has(resolvedAlias) ? resolvedAlias : 'plain';
+}
+
+function normalizeSurface(surface, variant) {
+  if (VALID_SURFACES.has(surface)) {
+    return surface;
+  }
+
+  return variant === 'plain' ? 'hover' : 'always';
 }
 
 function normalizeHighlight(highlight) {
@@ -36,10 +51,10 @@ export default function IconButton({
   size = compactActionIconConfig.iconSize,
   strokeWidth = compactActionIconConfig.strokeWidth,
   noPressEffect = false,
-  variant = 'subtle',
+  variant = 'plain',
   preventPointerFocus = false,
   allowCustomSize = false,
-  surface = 'hover',
+  surface,
   highlight = 'none',
   highlighted = false,
   highlightSurface = 'none',
@@ -52,12 +67,13 @@ export default function IconButton({
   const { hovered, focused, pressed, interactionHandlers } =
     useInteractiveSurfaceState({ disabled, preventPointerFocus });
 
+  const resolvedVariant = normalizeVariant(variant);
   const resolvedIconSize = allowCustomSize
     ? toCssLength(size)
     : `var(--icon-button-icon-size, ${DEFAULT_ICON_SIZE})`;
   const showInteractiveState = !disabled && (hovered || focused);
   const showPressedState = !disabled && pressed;
-  const resolvedSurface = normalizeSurface(surface);
+  const resolvedSurface = normalizeSurface(surface, resolvedVariant);
   const resolvedHighlight = normalizeHighlight(highlight);
   const resolvedHighlightSurface = normalizeHighlightSurface(highlightSurface);
   const canShowHighlight = !disabled || allowDisabledHighlight;
@@ -94,7 +110,7 @@ export default function IconButton({
       data-preserve-disabled-visual={preserveDisabledVisual ? 'true' : 'false'}
       data-pressed={showPressedState ? 'true' : 'false'}
       data-surface={resolvedSurface}
-      data-variant={variant}
+      data-variant={resolvedVariant}
       className={[styles.button, className].filter(Boolean).join(' ')}
       {...buttonProps}
       {...interactionHandlers}

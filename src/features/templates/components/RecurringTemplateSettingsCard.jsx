@@ -64,8 +64,8 @@ export default function RecurringTemplateSettingsCard({
 
           <div className={styles.modeGroup} aria-label="Auto-log duration">
             <Button
-              variant={form.enabled && form.isInfinite ? 'primary' : 'secondary'}
-              size="compact"
+              variant={form.enabled && form.isInfinite ? 'primary' : 'bordered'}
+              size="small"
               fullWidth
               data-no-press="true"
               onMouseDown={handleModePointerDown}
@@ -82,8 +82,8 @@ export default function RecurringTemplateSettingsCard({
             </Button>
 
             <Button
-              variant={form.enabled && !form.isInfinite ? 'primary' : 'secondary'}
-              size="compact"
+              variant={form.enabled && !form.isInfinite ? 'primary' : 'bordered'}
+              size="small"
               fullWidth
               data-no-press="true"
               onMouseDown={handleModePointerDown}

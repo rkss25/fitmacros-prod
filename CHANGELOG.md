@@ -4,6 +4,16 @@ This file now tracks only current, review-worthy changes. The previous multi-tho
 
 For current implementation ownership, use `docs/README.md` first.
 
+
+## 2026-06-30 — Shared Button and IconButton variant contract
+
+- implemented the shared Button/IconButton variant language as `plain`, `secondary`, `bordered`, and `primary`, with `secondary` owning the transparent blurred bordered treatment and accent border interaction state
+- kept `premium` as the existing product-specific Button variant so premium billing/upgrade flows do not lose their current visual identity
+- migrated current Button usages away from legacy route/style aliases (`publicPrimary`, `publicSecondary`, `compactUtility`, and `ghost`) into the new variant/size/shape contract while preserving the current fitmacros rounded shape for public/auth CTAs
+- migrated IconButton usages away from legacy `subtle`/`round` intent labels and moved row/template action controls to `bordered`, chrome/utility controls to `plain`, composer cancel to `secondary`, and composer confirm/quick-add icon actions to `primary`
+- added `scripts/validate-button-contract.mjs` and `npm run button:validate`, then wired it into `npm run baseline:validate` so legacy Button/IconButton literals are caught before delivery
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, or route behavior was intentionally changed
+
 ## 2026-06-30 — Installed PWA Google popup resolver restore
 
 - restored the June 14 working Firebase Web Auth resolver setup for browser and installed PWA sessions by configuring `popupRedirectResolver: browserPopupRedirectResolver` during non-native Auth initialization

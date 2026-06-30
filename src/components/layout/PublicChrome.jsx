@@ -264,11 +264,11 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
             {showHeaderCta ? (
               <Button
                 href={headerCta.href}
-                variant="publicPrimary"
-                size="compact"
+                variant="primary"
+                size="small"
                 className="fm-public-header-cta"
                 onClick={headerCta.onClick}
-              >
+               shape="rounded">
                 {headerCta.label}
               </Button>
             ) : null}

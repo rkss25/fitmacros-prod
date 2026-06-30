@@ -35,9 +35,7 @@ export default function ProfileOverviewPanel({
             aria-label="Edit profile and targets"
             size={16}
             strokeWidth={2.15}
-            variant="round"
-            surface="subtle"
-            highlight="hover"
+            variant="bordered"
             className={styles.heroEditButton}
           />
         ) : null}

@@ -84,7 +84,7 @@ export default function DeleteAccountScreen() {
             <>
               <p className={styles.body}>Deleting your account permanently removes your saved history, targets, templates, and profile data. If you have an active premium subscription, cancel it first before deleting your account.</p>
               <div className={styles.actionsRow}>
-                <Button variant="publicPrimary" onClick={() => setStep(STEPS.CHOOSE)}>Continue</Button>
+                <Button variant="primary" size="medium" shape="rounded" onClick={() => setStep(STEPS.CHOOSE)}>Continue</Button>
               </div>
             </>
           )}
@@ -106,8 +106,8 @@ export default function DeleteAccountScreen() {
             <>
               <p className={styles.body}>Your account will be placed into a 7-day deletion grace period. You will be signed out immediately, and you can restore the account before the deadline from a signed-in restore prompt.</p>
               <div className={styles.actionsRow}>
-                <Button variant="publicPrimary" onClick={() => handleDelete('grace')} disabled={processing}>{processing ? 'Processing…' : 'Start grace period'}</Button>
-                <Button variant="publicSecondary" onClick={() => setStep(STEPS.CHOOSE)} disabled={processing}>Back</Button>
+                <Button variant="primary" size="medium" shape="rounded" onClick={() => handleDelete('grace')} disabled={processing}>{processing ? 'Processing…' : 'Start grace period'}</Button>
+                <Button variant="secondary" size="medium" shape="rounded" onClick={() => setStep(STEPS.CHOOSE)} disabled={processing}>Back</Button>
               </div>
             </>
           )}
@@ -116,8 +116,8 @@ export default function DeleteAccountScreen() {
             <>
               <p className={styles.body}>This immediately deletes your account data and signs you out. Make sure you have canceled any active subscription first, because this action cannot be undone.</p>
               <div className={styles.actionsRow}>
-                <Button variant="publicPrimary" onClick={() => handleDelete('immediate')} disabled={processing}>{processing ? 'Deleting…' : 'Delete now'}</Button>
-                <Button variant="publicSecondary" onClick={() => setStep(STEPS.CHOOSE)} disabled={processing}>Back</Button>
+                <Button variant="primary" size="medium" shape="rounded" onClick={() => handleDelete('immediate')} disabled={processing}>{processing ? 'Deleting…' : 'Delete now'}</Button>
+                <Button variant="secondary" size="medium" shape="rounded" onClick={() => setStep(STEPS.CHOOSE)} disabled={processing}>Back</Button>
               </div>
             </>
           )}

@@ -51,10 +51,10 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
             <h1 id="landing-hero-title" className="fm-landing-hero__title">{content.heroHeadline}</h1>
             <p className="fm-landing-hero__subtitle">{formatHeroSubtitle(content.heroSub)}</p>
             <div className="fm-landing-hero__ctas">
-              <Button variant="publicPrimary" className="fm-landing-cta" onClick={() => navigatePublicPath('/login', onNavigateToLogin)}>
+              <Button variant="primary" className="fm-landing-cta" size="medium" shape="rounded" onClick={() => navigatePublicPath('/login', onNavigateToLogin)}>
                 {content.heroCtas?.[0]?.label || 'Start Free'}
               </Button>
-              <Button variant="publicSecondary" className="fm-landing-cta" onClick={() => navigatePublicPath('/features', onNavigateToFeatures)}>
+              <Button variant="secondary" className="fm-landing-cta" size="medium" shape="rounded" onClick={() => navigatePublicPath('/features', onNavigateToFeatures)}>
                 {content.heroCtas?.[1]?.label || 'Explore Features'}
               </Button>
             </div>
@@ -115,7 +115,7 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
               <LandingPill>{content.premium.eyebrow}</LandingPill>
               <h2 id="landing-premium-title" className="fm-landing-premium__title">{formatPremiumTitle(content.premium.title)}</h2>
               <p>{content.premium.body}</p>
-              <Button variant="publicSecondary" className="fm-landing-section-action fm-landing-premium__cta" onClick={() => navigatePublicPath('/pricing', onNavigateToPricing)}>{content.premium.cta}</Button>
+              <Button variant="secondary" className="fm-landing-section-action fm-landing-premium__cta" size="medium" shape="rounded" onClick={() => navigatePublicPath('/pricing', onNavigateToPricing)}>{content.premium.cta}</Button>
             </div>
           </div>
         </PublicPageShell>
@@ -128,7 +128,7 @@ export default function LandingScreen({ onNavigateToLogin = null, onNavigateToFe
               <h2 id="landing-final-title">{content.finalCta.title}</h2>
               <p>{content.finalCta.body}</p>
             </div>
-            <Button variant="publicPrimary" className="fm-landing-section-action" onClick={() => navigatePublicPath('/login', onNavigateToLogin)}>{content.finalCta.cta}</Button>
+            <Button variant="primary" className="fm-landing-section-action" size="medium" shape="rounded" onClick={() => navigatePublicPath('/login', onNavigateToLogin)}>{content.finalCta.cta}</Button>
           </div>
         </PublicPageShell>
       </section>

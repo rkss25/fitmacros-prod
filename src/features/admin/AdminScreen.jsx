@@ -610,8 +610,8 @@ function PlanSimulator({ value, onChange }) {
           <Button
             key={option.value}
             type="button"
-            variant={selected ? 'primary' : 'secondary'}
-            size="compact"
+            variant={selected ? 'primary' : 'bordered'}
+            size="small"
             fullWidth
             className={styles.planButton}
             aria-pressed={selected}
@@ -885,10 +885,10 @@ function AdminAccessMessage({ title, description, status = 'neutral' }) {
           <p>{description}</p>
         </div>
         <div className={styles.accessActions}>
-          <Button type="button" variant="secondary" size="compact" onClick={() => setActiveTab('dashboard')}>
+          <Button type="button" variant="bordered" size="small" onClick={() => setActiveTab('dashboard')}>
             Back to Today
           </Button>
-          <Button type="button" variant="primary" size="compact" onClick={handleRefreshClaims} disabled={refreshing}>
+          <Button type="button" variant="primary" size="small" onClick={handleRefreshClaims} disabled={refreshing}>
             Refresh access
           </Button>
         </div>
@@ -1514,10 +1514,10 @@ export default function AdminScreen() {
         </div>
         <div className={styles.jobActionGroup}>
           <div className={styles.jobActionsInBody}>
-            <Button type="button" variant="secondary" size="compact" onClick={handleDryRunServerJob} disabled={jobControlsDisabled}>
+            <Button type="button" variant="bordered" size="small" onClick={handleDryRunServerJob} disabled={jobControlsDisabled}>
               {jobActionRunning === 'dry_run' ? 'Checking…' : 'Dry Run'}
             </Button>
-            <Button type="button" variant="primary" size="compact" onClick={handleRunServerJob} disabled={jobControlsDisabled}>
+            <Button type="button" variant="primary" size="small" onClick={handleRunServerJob} disabled={jobControlsDisabled}>
               {jobActionRunning === 'execute' ? 'Running…' : 'Run Job'}
             </Button>
           </div>

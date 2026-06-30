@@ -63,7 +63,7 @@ export default function ToastNotice({
           <span className={styles.actions}>
             {shouldShowDismiss ? (
               <Button
-                variant="secondary"
+                variant="bordered"
                 size="toast"
                 accentBorderOnInteraction
                 className={styles.dismissButton}

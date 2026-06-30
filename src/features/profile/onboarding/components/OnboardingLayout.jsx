@@ -112,7 +112,7 @@ export default function OnboardingLayout({
           <div className={styles.actionRail}>
             {secondaryLabel ? (
               <Button
-                variant="secondary"
+                variant="bordered"
                 size="large"
                 shape="pill"
                 fullWidth

@@ -115,7 +115,7 @@ export default function FeedbackForm({ onSignIn = null, pathname = '/feedback' }
         <div className={styles.signInPrompt}>
           <p className={styles.signInCopy}>Feedback is only available for signed-in users.</p>
           <div className={styles.actionRow}>
-            <Button variant="publicPrimary" onClick={() => onSignIn?.('/login')}>Sign in</Button>
+            <Button variant="primary" size="medium" shape="rounded" onClick={() => onSignIn?.('/login')}>Sign in</Button>
           </div>
         </div>
       </PublicPageFormShell>

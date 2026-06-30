@@ -64,7 +64,7 @@ export default function GoPremiumModal({
           </div>
 
           <div className={styles.actions}>
-            <Button variant="secondary" accentBorderOnInteraction onClick={onClose} noPressEffect>
+            <Button variant="bordered" accentBorderOnInteraction onClick={onClose} noPressEffect>
               Maybe Later
             </Button>
             <Button variant="premium" onClick={onConfirm} noPressEffect>

@@ -25,8 +25,7 @@ export default function CompactClearButton({
       size={size}
       strokeWidth={strokeWidth}
       allowCustomSize
-      surface="always"
-      highlight="hover"
+      variant="secondary"
       noPressEffect
       {...props}
     />
