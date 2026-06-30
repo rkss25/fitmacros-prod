@@ -4,14 +4,13 @@ This file now tracks only current, review-worthy changes. The previous multi-tho
 
 For current implementation ownership, use `docs/README.md` first.
 
-## 2026-06-30 — Installed PWA auth return hardening
+## 2026-06-30 — PWA/browser Google auth regression fix
 
-- changed browser Google sign-in selection so installed standalone PWA windows use Firebase redirect flow instead of popup-first behavior, while normal browser sessions remain popup-first and Capacitor native sessions still use the native Google bridge
-- kept local development preview hosts on popup mode so StackBlitz/local browser testing does not unexpectedly enter same-tab Firebase redirect
-- added PWA email-link return markers so links requested from installed PWA sessions return to `/login?source=pwa_email_link`, while native test links return to `/login?source=native_email_link`
-- added a manifest `launch_handler` preference so supported browsers can navigate the existing installed PWA window for in-scope auth/link returns
-- updated PWA/auth validators and focused tests for installed PWA Google redirect selection, email-link return URLs, and manifest launch handling
-- did not change Firebase Functions, Firestore rules, Storage rules, indexes, native auth behavior, Capacitor config, billing, ads, analytics, onboarding flow logic, simulator math, food logging, profile data logic, or unrelated UI screens
+- reverted the unapproved installed-PWA Google redirect selection back to the last working popup-first web/PWA behavior after mobile PWA sign-in returned to `/login` without a Firebase user
+- used the June 14 working repo as a browser/PWA reference and preserved the newer approved native Google auth bridge, icon semantics cleanup, repo hygiene cleanup, and development-rule changes
+- removed the unverified PWA email-link source markers and manifest `launch_handler` requirement that were added during the failed PWA auth hardening pass
+- restored the auth/PWA validators and docs so they again describe popup-first Google sign-in for normal browser and installed PWA sessions
+- did not change Firebase Functions, Firestore rules, Storage rules, indexes, native auth behavior, Capacitor config, billing, ads, analytics, onboarding flow logic, simulator math, food logging, profile data logic, Button/IconButton code, or unrelated UI screens
 
 ## 2026-06-30 — Shared icon semantics cleanup
 

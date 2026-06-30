@@ -1,6 +1,6 @@
 # fitmacros PWA current implementation
 
-Updated: 2026-06-30
+Updated: 2026-06-28
 
 This validator-backed document records the current PWA runtime, installability, mobile shell, and overlay/sheet contract. It is intentionally kept because `mobile:validate` and `overlay:validate` assert key phrases from this file.
 
@@ -16,7 +16,6 @@ This validator-backed document records the current PWA runtime, installability, 
 - Install prompt measurement remains local only.
 - The Install App help page uses the shared public document shell.
 - App Store and Google Play native versions are still coming soon; the repo-side Capacitor baseline exists, but store builds are not released.
-- The manifest includes `launch_handler.client_mode = navigate-existing` so supported browsers can route in-scope auth/link returns into the existing installed PWA window.
 - `npm run install:validate` validates this contract.
 
 ## Mobile shell

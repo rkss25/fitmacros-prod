@@ -117,10 +117,6 @@ assert(
   Array.isArray(manifest.display_override) && manifest.display_override.includes('standalone'),
   'Manifest display_override must preserve standalone display.'
 );
-assert(
-  manifest.launch_handler?.client_mode === 'navigate-existing',
-  'Manifest launch_handler must prefer navigating the existing installed PWA window for in-scope auth returns.'
-);
 assert(manifest.orientation === 'portrait-primary', 'Manifest orientation must be portrait-primary.');
 assertHexColor(manifest.theme_color, 'theme_color');
 assertHexColor(manifest.background_color, 'background_color');
