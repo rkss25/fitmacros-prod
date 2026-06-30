@@ -46,7 +46,7 @@
 
 .error {
   --toast-icon-background: var(--color-feedback-error-neon);
-  --toast-icon-color: var(--color-feedback-badge-glyph, #06110a);
+  --toast-icon-color: var(--color-feedback-error-neon-contrast, #fff);
 }
 
 .warning {

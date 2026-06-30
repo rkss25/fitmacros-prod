@@ -107,7 +107,7 @@ function getIcon(variant) {
   }
 
   if (variant === 'error') {
-    return <appIcons.feedback.error size={14} strokeWidth={2.35} />;
+    return <appIcons.feedback.error size={17} strokeWidth={3} />;
   }
 
   if (variant === 'warning') {

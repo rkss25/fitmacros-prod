@@ -242,3 +242,13 @@ For current implementation ownership, use `docs/README.md` first.
 - Tightened the Quick Add menu trigger contract so the actual menu trigger uses the shared Plus `IconButton` with `variant="primary"`, not only the no-menu fallback path.
 - Reworked shared tap feedback to use CSS variables, allowing compact icon/filter/nav buttons to pop visibly while larger buttons keep a gentler scale so layout containers do not feel oversized or noisy.
 - Added validator/test coverage for the real Quick Add menu trigger and compact IconButton bounce strength.
+
+
+## 2026-06-30 — More menu neutral backdrop and shared menu transitions
+
+- kept the authenticated More menu as its own overlay while removing all visual background treatment behind it: no blur and no darkening
+- kept the More trigger icon active while the More menu is open and preserved panel positioning beneath the top More icon with bottom-nav clearance for long lists
+- added reduced-motion-safe entrance transitions to the More menu panel and shared ActionMenu panel without adding bounce to menu rows or final async success states
+- changed error toasts to use the centralized Lucide CircleAlert icon with a larger, thicker white glyph inside the red accent chip
+- tightened shared button guardrails so plain button hover/press highlights use the shared `--button-background` semantic and menu/toast behavior does not drift back
+- preserved auth, Firebase, native files, billing, ads, analytics, onboarding logic, simulator math, food logging logic, profile data logic, routing behavior, and the approved button tap-bounce timing

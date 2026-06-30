@@ -243,7 +243,7 @@ export default function ActionMenu({
               role="menu"
               aria-label={triggerTitle}
               onKeyDown={handleMenuKeyDown}
-              className={styles.panel}
+              className={[styles.panel, panelPosition ? styles.panelReady : ''].filter(Boolean).join(' ')}
               style={{
                 '--action-menu-panel-width': `${ACTION_MENU_PANEL_WIDTH}px`,
                 '--action-menu-visibility': panelPosition ? 'visible' : 'hidden',

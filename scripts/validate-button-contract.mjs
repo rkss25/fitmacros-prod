@@ -101,6 +101,12 @@ function validateCssContract() {
   const tapFeedbackCss = readFileSync(tapFeedbackCssPath, 'utf8');
   const spinnerCss = readFileSync(spinnerCssPath, 'utf8');
 
+  const plainHoveredBlock = readCssBlock(buttonCss, '.plainHovered');
+  const plainPressedBlock = readCssBlock(buttonCss, '.plainPressed');
+  if (!/background:\s*var\(--button-background\)\s*;/.test(plainHoveredBlock) || !/background:\s*var\(--button-background\)\s*;/.test(plainPressedBlock)) {
+    failures.push('src/components/ui/Button.module.css plain hover/press highlights must come from the shared --button-background semantic.');
+  }
+
   const borderedButtonBlock = readCssBlock(buttonCss, '.bordered');
   if (!/border-color:\s*transparent\s*;/.test(borderedButtonBlock)) {
     failures.push('src/components/ui/Button.module.css .bordered must keep its default border transparent; bordered should show surface at rest and accent border only on interaction.');
@@ -172,8 +178,19 @@ function validateCssContract() {
 
   const moreOverlayCss = readFileSync(join(ROOT, 'src/features/more/MoreOverlay.module.css'), 'utf8');
   const moreBackdropBlock = readCssBlock(moreOverlayCss, '.backdrop');
-  if (!/backdrop-filter:\s*none\s*;/.test(moreBackdropBlock) || !/-webkit-backdrop-filter:\s*none\s*;/.test(moreBackdropBlock)) {
-    failures.push('src/features/more/MoreOverlay.module.css .backdrop must not blur the background.');
+  if (!/background:\s*transparent\s*;/.test(moreBackdropBlock) || !/backdrop-filter:\s*none\s*;/.test(moreBackdropBlock) || !/-webkit-backdrop-filter:\s*none\s*;/.test(moreBackdropBlock)) {
+    failures.push('src/features/more/MoreOverlay.module.css .backdrop must stay visually neutral: no darkening and no blur.');
+  }
+  if (!/--more-overlay-bottom-gap:\s*calc\(var\(--bottom-nav-total-height, 78px\) \+ 12px\)\s*;/.test(moreOverlayCss)) {
+    failures.push('src/features/more/MoreOverlay.module.css must keep the More menu above the bottom nav with margin when the list is long.');
+  }
+  if (!/fmMoreMenuEnter/.test(moreOverlayCss) || !/prefers-reduced-motion:\s*reduce/.test(moreOverlayCss)) {
+    failures.push('src/features/more/MoreOverlay.module.css must keep the simple reduced-motion-safe More menu entrance transition.');
+  }
+
+  const topNavSource = readFileSync(join(ROOT, 'src/components/layout/TopNav.jsx'), 'utf8');
+  if (!/active=\{moreOverlayOpen\}/.test(topNavSource)) {
+    failures.push('src/components/layout/TopNav.jsx must keep the More IconButton active while the More menu is open.');
   }
 
   const searchHeaderSource = readFileSync(join(ROOT, 'src/components/ui/SearchFilterQuickAddHeader.jsx'), 'utf8');
@@ -220,6 +237,23 @@ function validateCssContract() {
   }
   if (!/width:\s*var\(--action-menu-panel-width, 196px\);/.test(actionMenuCss)) {
     failures.push('src/components/ui/ActionMenu.module.css must keep the fixed 196px action menu width fallback.');
+  }
+  if (!/panelReady/.test(actionMenuSource) || !/fmActionMenuEnter/.test(actionMenuCss) || !/prefers-reduced-motion:\s*reduce/.test(actionMenuCss)) {
+    failures.push('src/components/ui/ActionMenu must keep a simple reduced-motion-safe entrance transition on the menu panel.');
+  }
+
+  const toastNoticeSource = readFileSync(join(ROOT, 'src/components/ui/ToastNotice.jsx'), 'utf8');
+  const toastNoticeCss = readFileSync(join(ROOT, 'src/components/ui/ToastNotice.module.css'), 'utf8');
+  const appIconsSource = readFileSync(join(ROOT, 'src/components/ui/appIcons.js'), 'utf8');
+  if (!/CircleAlert/.test(appIconsSource) || !/error:\s*CircleAlert/.test(appIconsSource)) {
+    failures.push('src/components/ui/appIcons.js feedback.error must use Lucide CircleAlert.');
+  }
+  if (!/feedback\.error size=\{17\} strokeWidth=\{3\}/.test(toastNoticeSource)) {
+    failures.push('src/components/ui/ToastNotice.jsx error toast icon must stay larger and thicker for visibility.');
+  }
+  const toastErrorBlock = readCssBlock(toastNoticeCss, '.error');
+  if (!/--toast-icon-color:\s*var\(--color-feedback-error-neon-contrast, #fff\)\s*;/.test(toastErrorBlock)) {
+    failures.push('src/components/ui/ToastNotice.module.css error toast icon must use white/error contrast inside the red accent chip.');
   }
 }
 

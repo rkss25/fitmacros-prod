@@ -74,12 +74,12 @@
 }
 
 .plainHovered {
-  background: color-mix(in srgb, var(--main-background) 82%, var(--text) 7%);
+  background: var(--button-background);
   box-shadow: none;
 }
 
 .plainPressed {
-  background: color-mix(in srgb, var(--main-background) 76%, var(--text) 10%);
+  background: var(--button-background);
   box-shadow: none;
 }
 

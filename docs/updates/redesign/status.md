@@ -24,7 +24,7 @@ Do not start full-screen redesign work from historical docs. For UI changes, ver
 - App icon usage should continue to route through `src/components/ui/appIcons.js` instead of direct per-screen Lucide imports.
 - Reused icons are acceptable when the product meaning is the same or closely related.
 - Unused icon aliases should not be kept as placeholders unless the user explicitly asks to preserve a future semantic slot.
-- Current semantic decisions: error feedback uses `AlertCircle`, More navigation uses `Menu`, template action menus use `Ellipsis`, curated/system quick-log items use `Package`, Install App uses `Blocks`, Simulator uses `Columns3Cog`, and BMR uses `Gauge`.
+- Current semantic decisions: error feedback uses `CircleAlert`, More navigation uses `Menu`, template action menus use `Ellipsis`, curated/system quick-log items use `Package`, Install App uses `Blocks`, Simulator uses `Columns3Cog`, and BMR uses `Gauge`.
 
 
 ## Shared button ownership
@@ -41,7 +41,7 @@ Do not start full-screen redesign work from historical docs. For UI changes, ver
 - Shared tap/bounce feedback is centralized through `src/lib/hooks/useTapFeedback.js`, `src/components/ui/tapFeedback.module.css`, and `src/components/ui/TapFeedbackButton.jsx`, but bounce is intentionally scoped. It should run on shared `Button`, shared `IconButton`, Quick Text/filter controls, and bottom nav tabs only. `TapFeedbackButton` must keep bounce opt-in so specialized controls such as food row/detail triggers, history day expanders, menus, camera controls, date reels, article cards, More overlay rows, and picker rows do not become noisy.
 - Shared loading indicators should use `src/components/ui/Spinner.jsx` instead of one-off Lucide loader animations. The scanner/camera spinner treatment is the visual source for the shared spinner.
 - Async action buttons should bounce only on the initial user tap. Success/error confirmation states should still be shown, and delete flows should keep the row visible for the confirmation/check state before starting the removal-collapse animation, but the final success/error transition should not trigger a second bounce.
-- Shared `ActionMenu` owns a fixed 196px panel width based on the Quick Add action menu; callers should not provide per-menu widths unless a future shared variant is deliberately introduced. The authenticated More overlay remains a separate overlay, not an `ActionMenu`, and should open below the top More icon without background blur.
+- Shared `ActionMenu` owns a fixed 196px panel width based on the Quick Add action menu; callers should not provide per-menu widths unless a future shared variant is deliberately introduced. The authenticated More overlay remains a separate overlay, not an `ActionMenu`, and should open below the top More icon without background blur or background darkening. Its trigger icon must stay active while the overlay is open, and long lists must stay above the bottom nav with margin.
 - Legacy route/style aliases such as `publicPrimary`, `publicSecondary`, `compactUtility`, `ghost`, `subtle`, and `round` should not be introduced in new app code; run `npm run button:validate` to catch them.
 
 ## Future redesign approach
@@ -65,3 +65,8 @@ Shared tap feedback remains scoped to `Button`, `IconButton`, bottom navigation,
 ### 2026-06-30 — Admin button variant and smoother tap bounce follow-up
 
 Admin text buttons now use only `primary` and `secondary`: Plan Simulator selected options and Run Job use `primary`, while unselected Plan Simulator options and Dry Run use `secondary`. Admin icon buttons remain `plain`. Shared tap feedback remains scoped, is slowed to a smoother 620ms motion, and uses gentler default scales for normal/larger buttons while compact IconButton controls keep a visible but controlled pop. Async action success/error transitions no longer trigger a second bounce; the initial tap owns the bounce, while success/check visibility remains part of delete timing.
+
+
+### 2026-06-30 — More and action menu transition follow-up
+
+The authenticated More overlay now keeps the page visually unchanged behind it: no blur and no darkening. It opens beneath the top More icon, keeps that icon active while expanded, and sizes its panel to stop above the bottom navigation with margin when the list is long. More overlay and shared `ActionMenu` panels have simple reduced-motion-safe entrance transitions; menu rows themselves do not bounce. Error toast feedback uses the centralized Lucide `CircleAlert` icon with a larger, thicker white glyph inside the red accent chip. Plain button hover/press backgrounds should use the shared `--button-background` semantic rather than one-off color mixes.

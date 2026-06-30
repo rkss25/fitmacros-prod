@@ -1,6 +1,6 @@
 import {
   Activity,
-  AlertCircle,
+  CircleAlert,
   AlertTriangle,
   Apple,
   Armchair,
@@ -142,7 +142,7 @@ export const appIcons = {
     scrollDown: ArrowDown,
   },
   feedback: {
-    error: AlertCircle,
+    error: CircleAlert,
     info: Info,
     success: Check,
   },

@@ -91,6 +91,11 @@
   background: transparent;
 }
 
+.button[data-variant='plain'][data-active='true'] {
+  background: var(--icon-button-plain-hover-background);
+  color: var(--icon-button-active-color-resolved);
+}
+
 .button[data-variant='secondary'][data-surface='none'],
 .button[data-variant='bordered'][data-surface='none'] {
   background: transparent;
