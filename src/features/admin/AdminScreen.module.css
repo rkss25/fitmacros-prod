@@ -72,16 +72,6 @@
   color: var(--type-color-button);
 }
 
-.refreshButtonLoading svg {
-  animation: adminRefreshSpin 700ms linear infinite;
-}
-
-@keyframes adminRefreshSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .chartCard {
   --shared-chart-frame-height: 184px;
   border: none !important;

@@ -238,17 +238,6 @@ button {
   background: transparent;
 }
 
-
-@keyframes fitmacros-spinner-rotate {
-  from {
-    transform: rotate(0deg);
-  }
-
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 h1,
 h2,
 h3,

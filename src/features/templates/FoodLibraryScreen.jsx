@@ -889,6 +889,7 @@ export default function FoodLibraryScreen() {
 
         <TemplateLibrarySection
           templates={deleteAction.visibleItems}
+          removingTemplateId={deleteAction.removingKey}
           templatesExpanded={templatesExpanded}
           onToggleExpanded={() => setTemplatesExpanded((current) => !current)}
           disabled={backgroundDisabled}

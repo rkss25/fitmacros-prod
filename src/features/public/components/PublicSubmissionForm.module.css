@@ -70,7 +70,6 @@
 .submitSpinner {
   display: block;
   flex: 0 0 auto;
-  animation: fitmacros-spinner-rotate 0.9s linear infinite;
 }
 
 .submitMessage {

@@ -112,7 +112,7 @@ export default function HistoryResultsDayCard({
             >
               <div className={multiDropdownFoodEntryListBodyClassName}>
                 {adjustmentEntry ? (
-                  <FoodEntryListItem>
+                  <FoodEntryListItem removing={adjustmentDeleteAction.removingKey === adjustmentEntry.id}>
                     <AdjustmentEntryRow
                       entry={adjustmentEntry}
                       menuOpen={activeAdjustmentMenuDayId === dayId}
@@ -128,9 +128,7 @@ export default function HistoryResultsDayCard({
 
                 {mealDeleteAction.visibleItems.map((entry, index) => {
                   const template = entry?.templateId ? templatesById[entry.templateId] : null;
-                  const isRemoving =
-                    mealDeleteAction.activeKey === entry.id &&
-                    mealDeleteAction.state === 'success';
+                  const isRemoving = mealDeleteAction.removingKey === entry.id;
 
                   return (
                     <FoodEntryListItem key={entry.id} removing={isRemoving}>

@@ -6,6 +6,15 @@ For current implementation ownership, use `docs/README.md` first.
 
 
 
+## 2026-06-30 — Shared async feedback spinner and delete confirmation timing
+
+- strengthened the shared tap/bounce feedback curve so Button, IconButton, BottomNav, and TapFeedbackButton interactions feel more responsive without layout shift
+- extracted the scanner/camera spinner into a shared `Spinner` component and replaced the icon-button/public-submit one-off spinner implementations with the shared spinner
+- added result-transition bounce support for `AsyncIconActionButton` so success/error confirmation icons pop when the async state resolves, not only when the user taps
+- changed deferred delete/removal sequencing so deleted entries stay visible during the success/check state, then enter the removal-collapse phase after the confirmation is shown
+- added focused hook coverage to guard that deleted entries are not removed before the success/check visibility window completes
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, route behavior, or screen redesign was intentionally changed
+
 ## 2026-06-30 — App-wide shared button tap feedback and raw button migration
 
 - added a shared tap/bounce feedback primitive so `Button`, `IconButton`, bottom nav tabs, and specialized custom button controls now use the same modern tap response instead of the old global pressed transform

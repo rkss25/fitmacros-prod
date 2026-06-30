@@ -18,6 +18,7 @@ import styles from './TemplateLibrarySection.module.css';
 
 export default function TemplateLibrarySection({
   templates,
+  removingTemplateId = '',
   templatesExpanded,
   onToggleExpanded,
   disabled,
@@ -60,10 +61,12 @@ export default function TemplateLibrarySection({
           const disableOtherRows = recurringTemplateId && recurringTemplateId !== template.id;
           const isFavorite = Boolean(template.favorite);
           const templateLocked = isTemplatePremiumLocked(template);
+          const isRemoving = removingTemplateId === template.id;
 
           return (
             <FoodEntryListItem
               key={template.id}
+              removing={isRemoving}
               className={disableOtherRows ? styles.entryShellDisabled : ''}
             >
               <FoodEntryRow

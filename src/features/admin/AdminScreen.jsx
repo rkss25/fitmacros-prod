@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Button from '../../components/ui/Button';
 import IconButton from '../../components/ui/IconButton';
+import Spinner from '../../components/ui/Spinner';
 import LogSectionCard from '../../components/ui/LogSectionCard';
 import MiniStatCard from '../../components/ui/MiniStatCard';
 import { SummaryFieldCard } from '../../components/ui/SummaryFieldSection';
@@ -577,10 +578,25 @@ function formatServerJobSchedule(schedule = '') {
   return `${value.charAt(0).toUpperCase()}${value.slice(1)}`;
 }
 
+
+function SharedSpinnerIcon(props) {
+  const { size = 17, width, height, strokeWidth = 2, style, ...rest } = props;
+  const resolvedSize = width || height || size;
+
+  return (
+    <Spinner
+      {...rest}
+      size={resolvedSize}
+      borderWidth={Math.max(1.5, Number(strokeWidth) || 2)}
+      style={style}
+    />
+  );
+}
+
 function RefreshIconButton({ refreshing, onClick, title = 'Refresh' }) {
   return (
     <IconButton
-      icon={appIcons.admin.refresh}
+      icon={refreshing ? SharedSpinnerIcon : appIcons.admin.refresh}
       onClick={onClick}
       title={title}
       aria-label={title}
@@ -588,7 +604,7 @@ function RefreshIconButton({ refreshing, onClick, title = 'Refresh' }) {
       strokeWidth={2.2}
       noPressEffect
       variant="plain"
-      className={`${styles.refreshButton} ${refreshing ? styles.refreshButtonLoading : ''}`}
+      className={styles.refreshButton}
       disabled={refreshing}
     />
   );
@@ -1317,10 +1333,9 @@ export default function AdminScreen() {
   const rebuildMetricsActions = metricsRebuilding
     ? [{
         key: 'rebuild-metrics-loading',
-        icon: appIcons.actions.loading,
+        icon: SharedSpinnerIcon,
         title: 'Rebuilding metrics',
         disabled: true,
-        className: styles.refreshButtonLoading,
       }]
     : metricsRebuildConfirming
       ? [{
@@ -1348,11 +1363,10 @@ export default function AdminScreen() {
     ...rebuildMetricsActions,
     {
       key: 'refresh-overview',
-      icon: appIcons.admin.refresh,
+      icon: overviewRefreshing ? SharedSpinnerIcon : appIcons.admin.refresh,
       title: 'Refresh overview',
       onClick: handleOverviewRefresh,
       disabled: overviewRefreshing || metricsRebuilding,
-      className: overviewRefreshing ? styles.refreshButtonLoading : '',
     },
   ];
 
@@ -1477,11 +1491,10 @@ export default function AdminScreen() {
         onToggle={() => setJobsExpanded((current) => !current)}
         headerActions={[{
           key: 'refresh-backfill',
-          icon: appIcons.admin.refresh,
+          icon: jobsRefreshing ? SharedSpinnerIcon : appIcons.admin.refresh,
           title: 'Refresh server jobs',
           onClick: handleBackfillRefresh,
           disabled: jobsRefreshing,
-          className: jobsRefreshing ? styles.refreshButtonLoading : '',
         }]}
         className={styles.jobSection}
         bodyClassName={styles.jobBody}

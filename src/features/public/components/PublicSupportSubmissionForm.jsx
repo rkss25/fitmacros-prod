@@ -1,4 +1,5 @@
 import Button from '../../../components/ui/Button';
+import Spinner from '../../../components/ui/Spinner';
 import { appIcons } from '../../../components/ui/appIcons';
 import { HoneypotInputControl } from '../../../components/ui/SharedFormControls';
 import PublicBotProtection from './PublicBotProtection';
@@ -10,24 +11,7 @@ import {
 
 import styles from './PublicSubmissionForm.module.css';
 
-const LoadingIcon = appIcons.actions.loading;
 const SendIcon = appIcons.actions.send;
-
-function SubmitSpinnerIcon(props) {
-  const { style, ...rest } = props;
-
-  return (
-    <LoadingIcon
-      {...rest}
-      style={{
-        display: 'block',
-        transformOrigin: 'center',
-        animation: 'fitmacros-spinner-rotate 0.9s linear infinite',
-        ...(style || {}),
-      }}
-    />
-  );
-}
 
 export default function PublicSupportSubmissionForm({
   values,
@@ -131,7 +115,7 @@ export default function PublicSupportSubmissionForm({
           <span>{submitLabel}</span>
           <span className={styles.submitIconSlot} aria-hidden="true">
             {submitting ? (
-              <SubmitSpinnerIcon className={styles.submitSpinner} size={16} strokeWidth={2.2} />
+              <Spinner className={styles.submitSpinner} size={16} borderWidth={2.2} />
             ) : (
               <SendIcon className={styles.submitSendIcon} size={16} strokeWidth={2.2} />
             )}

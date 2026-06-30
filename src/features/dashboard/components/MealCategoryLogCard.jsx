@@ -53,8 +53,7 @@ export default function MealCategoryLogCard({
             const visibleIndex = deleteAction.visibleItems.findIndex(
               (item) => item.id === entry.id
             );
-            const isRemoving =
-              deleteAction.activeKey === entry.id && deleteAction.state === 'success';
+            const isRemoving = deleteAction.removingKey === entry.id;
             const template = entry?.templateId ? templatesById[entry.templateId] : null;
             return (
               <FoodEntryListItem key={entry.id} removing={isRemoving}>

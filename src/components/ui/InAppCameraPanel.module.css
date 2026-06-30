@@ -345,13 +345,8 @@
 }
 
 .spinner {
-  flex: 0 0 auto;
-  width: 14px;
-  height: 14px;
-  border-radius: 999px;
-  border: 2px solid rgba(255, 255, 255, 0.32);
-  border-top-color: #fff;
-  animation: inAppCameraPanelSpin 760ms linear infinite;
+  --spinner-size: 14px;
+  --spinner-border-width: 2px;
 }
 
 .contentLayer {
@@ -363,12 +358,6 @@
 
 .contentLayerInteractive {
   pointer-events: auto;
-}
-
-@keyframes inAppCameraPanelSpin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 @keyframes inAppCameraTapFocus {

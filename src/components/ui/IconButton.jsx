@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+
 import useInteractiveSurfaceState from '../../lib/hooks/useInteractiveSurfaceState';
 import useTapFeedback from '../../lib/hooks/useTapFeedback';
 import { compactActionIconConfig } from './sharedButtonStyles';
@@ -64,11 +66,26 @@ export default function IconButton({
   preserveDisabledVisual = false,
   style = {},
   className = '',
+  feedbackKey = '',
   ...buttonProps
 }) {
   const { hovered, focused, pressed, interactionHandlers } =
     useInteractiveSurfaceState({ disabled, preventPointerFocus });
-  const { tapFeedbackActive, triggerTapFeedback } = useTapFeedback({ disabled });
+  const { tapFeedbackActive, triggerTapFeedback } = useTapFeedback();
+  const feedbackKeyRef = useRef(feedbackKey);
+
+  useEffect(() => {
+    if (!feedbackKey) {
+      feedbackKeyRef.current = feedbackKey;
+      return;
+    }
+
+    if (feedbackKeyRef.current !== feedbackKey) {
+      triggerTapFeedback();
+    }
+
+    feedbackKeyRef.current = feedbackKey;
+  }, [feedbackKey, triggerTapFeedback]);
 
   const resolvedVariant = normalizeVariant(variant);
   const resolvedIconSize = allowCustomSize

@@ -1,5 +1,6 @@
-import { appIcons } from './appIcons';
 import IconButton from './IconButton';
+import Spinner from './Spinner';
+import { appIcons } from './appIcons';
 
 export default function AsyncIconActionButton({
   state = 'idle',
@@ -15,8 +16,8 @@ export default function AsyncIconActionButton({
   variant = 'plain',
   size = 16,
   strokeWidth = 2.2,
-  surface = 'hover',
-  highlight = 'none',
+  surface,
+  highlight = 'hover',
   highlighted = false,
   highlightSurface = 'none',
   resultFeedback = 'default',
@@ -82,6 +83,7 @@ export default function AsyncIconActionButton({
       }
       allowDisabledHighlight={solidResultFeedback && Boolean(resultStatus)}
       preserveDisabledVisual={solidResultFeedback && Boolean(resultStatus)}
+      feedbackKey={resultStatus}
       style={resultStyle}
       className={className}
     />
@@ -89,18 +91,15 @@ export default function AsyncIconActionButton({
 }
 
 function SpinnerIcon(props) {
-  const { style, ...rest } = props;
+  const { size = 16, width, height, strokeWidth = 2, style, ...rest } = props;
+  const resolvedSize = width || height || size;
 
   return (
-    <appIcons.actions.loading
+    <Spinner
       {...rest}
-      style={{
-        display: 'block',
-        margin: '0 auto',
-        transformOrigin: 'center',
-        animation: 'fitmacros-spinner-rotate 0.9s linear infinite',
-        ...(style || {}),
-      }}
+      size={resolvedSize}
+      borderWidth={Math.max(1.5, Number(strokeWidth) || 2)}
+      style={style}
     />
   );
 }

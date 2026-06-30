@@ -83,10 +83,12 @@ function validateCssContract() {
   const iconButtonCssPath = join(ROOT, 'src/components/ui/IconButton.module.css');
   const globalsCssPath = join(ROOT, 'src/styles/globals.css');
   const tapFeedbackCssPath = join(ROOT, 'src/components/ui/tapFeedback.module.css');
+  const spinnerCssPath = join(ROOT, 'src/components/ui/Spinner.module.css');
   const buttonCss = readFileSync(buttonCssPath, 'utf8');
   const iconButtonCss = readFileSync(iconButtonCssPath, 'utf8');
   const globalsCss = readFileSync(globalsCssPath, 'utf8');
   const tapFeedbackCss = readFileSync(tapFeedbackCssPath, 'utf8');
+  const spinnerCss = readFileSync(spinnerCssPath, 'utf8');
 
   const borderedButtonBlock = readCssBlock(buttonCss, '.bordered');
   if (!/border-color:\s*transparent\s*;/.test(borderedButtonBlock)) {
@@ -122,8 +124,16 @@ function validateCssContract() {
     failures.push('src/styles/globals.css must not reintroduce a global pressed transform for buttons; shared tap bounce owns button feedback.');
   }
 
+  if (/fitmacros-spinner-rotate/.test(globalsCss)) {
+    failures.push('src/styles/globals.css must not keep the old global Lucide spinner keyframes; use the shared Spinner component.');
+  }
+
   if (!/fmTapBounce/.test(tapFeedbackCss) || !/prefers-reduced-motion:\s*reduce/.test(tapFeedbackCss)) {
     failures.push('src/components/ui/tapFeedback.module.css must keep the shared tap bounce animation and reduced-motion guardrail.');
+  }
+
+  if (!/fmSharedSpinnerSpin/.test(spinnerCss) || !/data-spinner-tone='onMedia'/.test(spinnerCss)) {
+    failures.push('src/components/ui/Spinner.module.css must keep the shared spinner animation and on-media scanner/camera tone.');
   }
 }
 

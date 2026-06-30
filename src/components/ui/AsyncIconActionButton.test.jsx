@@ -82,7 +82,7 @@ describe('AsyncIconActionButton', () => {
     );
 
     const button = screen.getByRole('button', { name: /saved/i });
-    expect(button).toHaveAttribute('data-highlight', 'none');
+    expect(button).toHaveAttribute('data-highlight', 'hover');
     expect(button).toHaveAttribute('data-highlight-surface', 'none');
   });
 });

@@ -1,3 +1,4 @@
+import Spinner from './Spinner';
 import styles from './InAppCameraPanel.module.css';
 
 function joinClassNames(...values) {
@@ -71,7 +72,7 @@ export default function InAppCameraPanel({
           ) : (
             <span className={styles.statusText}>{error || status}</span>
           )}
-          {busy ? <span className={styles.spinner} aria-hidden="true" /> : null}
+          {busy ? <Spinner className={styles.spinner} tone="onMedia" /> : null}
         </div>
       ) : null}
 

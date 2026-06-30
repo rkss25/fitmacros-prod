@@ -1,28 +1,36 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-const DEFAULT_SUCCESS_VISIBILITY_MS = 340;
+const DEFAULT_SUCCESS_VISIBILITY_MS = 420;
+const DEFAULT_REMOVAL_VISIBILITY_MS = 320;
 const DEFAULT_ERROR_VISIBILITY_MS = 0;
 
 export default function useDeferredRemovalAction({
   items = [],
   getKey = (item) => item?.id,
   successVisibilityMs = DEFAULT_SUCCESS_VISIBILITY_MS,
+  removalVisibilityMs = DEFAULT_REMOVAL_VISIBILITY_MS,
   errorVisibilityMs = DEFAULT_ERROR_VISIBILITY_MS,
 } = {}) {
   const [activeKey, setActiveKey] = useState('');
   const [state, setState] = useState('idle');
   const [snapshot, setSnapshot] = useState(null);
   const [snapshotIndex, setSnapshotIndex] = useState(-1);
-  const resetTimeoutRef = useRef(0);
+  const [removingKey, setRemovingKey] = useState('');
+  const activeKeyRef = useRef('');
+  const successTimeoutRef = useRef(0);
+  const removalTimeoutRef = useRef(0);
+  const errorTimeoutRef = useRef(0);
 
-  useEffect(() => {
-    return () => {
-      window.clearTimeout(resetTimeoutRef.current);
-    };
+  const clearAllTimers = useCallback(() => {
+    window.clearTimeout(successTimeoutRef.current);
+    window.clearTimeout(removalTimeoutRef.current);
+    window.clearTimeout(errorTimeoutRef.current);
   }, []);
 
+  useEffect(() => clearAllTimers, [clearAllTimers]);
+
   const visibleItems = useMemo(() => {
-    if (!snapshot || state !== 'success' || !activeKey) {
+    if (!snapshot || !activeKey || !['success', 'removing'].includes(state)) {
       return items;
     }
 
@@ -44,23 +52,29 @@ export default function useDeferredRemovalAction({
       return false;
     }
 
-    window.clearTimeout(resetTimeoutRef.current);
+    clearAllTimers();
+    activeKeyRef.current = nextKey;
     setSnapshot(item);
     setSnapshotIndex(index);
     setActiveKey(nextKey);
+    setRemovingKey('');
     setState('loading');
     return true;
   }
 
   function clear() {
+    clearAllTimers();
+    activeKeyRef.current = '';
     setActiveKey('');
     setState('idle');
     setSnapshot(null);
     setSnapshotIndex(-1);
+    setRemovingKey('');
   }
 
   function fail(onAfterError) {
-    window.clearTimeout(resetTimeoutRef.current);
+    clearAllTimers();
+    setRemovingKey('');
 
     if (errorVisibilityMs <= 0) {
       clear();
@@ -69,22 +83,32 @@ export default function useDeferredRemovalAction({
     }
 
     setState('error');
-    resetTimeoutRef.current = window.setTimeout(() => {
+    errorTimeoutRef.current = window.setTimeout(() => {
       clear();
       onAfterError?.();
     }, errorVisibilityMs);
   }
 
   function succeed(onAfterSuccess) {
+    clearAllTimers();
+    setRemovingKey('');
     setState('success');
-    resetTimeoutRef.current = window.setTimeout(() => {
-      clear();
-      onAfterSuccess?.();
+
+    successTimeoutRef.current = window.setTimeout(() => {
+      const keyToRemove = activeKeyRef.current;
+      setState('removing');
+      setRemovingKey(keyToRemove);
+
+      removalTimeoutRef.current = window.setTimeout(() => {
+        clear();
+        onAfterSuccess?.();
+      }, removalVisibilityMs);
     }, successVisibilityMs);
   }
 
   return {
     activeKey,
+    removingKey,
     state,
     visibleItems,
     begin,
