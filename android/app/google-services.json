@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "971086297704-0p5jhltdo4gi9k3quopeil58pals663a.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.fitmacros.app",
+            "certificate_hash": "57456733b883555b28a8947e96c99b45c58ffe8f"
+          }
+        },
+        {
           "client_id": "971086297704-gjt2a5ghndj5eu6adfushn2vrsbtlhhe.apps.googleusercontent.com",
           "client_type": 3
         }
