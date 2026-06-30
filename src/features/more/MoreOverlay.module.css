@@ -3,7 +3,8 @@
     max(14px, var(--safe-area-left)),
     calc((100vw - var(--content-max-width, 960px)) / 2 + max(14px, var(--safe-area-left)))
   );
-  --more-overlay-top: max(10px, var(--safe-area-top));
+  --more-overlay-trigger-gap: 6px;
+  --more-overlay-top: calc(var(--top-nav-safe-padding-top) + 56px + var(--more-overlay-trigger-gap));
   --more-overlay-bottom-gap: max(10px, var(--safe-area-bottom));
   --more-overlay-inner-radius: max(10px, calc(var(--radius-app-card, var(--radius-lg)) - 8px));
   position: fixed;

@@ -11,7 +11,7 @@
 
 .panel {
   position: fixed;
-  width: var(--action-menu-panel-width, 236px);
+  width: var(--action-menu-panel-width, 196px);
   top: var(--action-menu-top, -9999px);
   left: var(--action-menu-left, -9999px);
   visibility: var(--action-menu-visibility, hidden);

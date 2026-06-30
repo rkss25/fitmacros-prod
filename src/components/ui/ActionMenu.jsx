@@ -10,6 +10,7 @@ import styles from './ActionMenu.module.css';
 const MENU_GAP = 6;
 const VIEWPORT_PADDING = 8;
 const FALLBACK_BOTTOM_CLEARANCE = 88;
+const ACTION_MENU_PANEL_WIDTH = 196;
 
 export default function ActionMenu({
   items = [],
@@ -18,7 +19,6 @@ export default function ActionMenu({
   triggerTitle = 'Open actions',
   triggerIcon: TriggerIcon = appIcons.actions.menu,
   disabled = false,
-  panelWidth = 236,
   align = 'right',
   renderTrigger,
 }) {
@@ -113,16 +113,16 @@ export default function ActionMenu({
 
       const preferredLeft =
         align === 'center'
-          ? rect.left + rect.width / 2 - panelWidth / 2
+          ? rect.left + rect.width / 2 - ACTION_MENU_PANEL_WIDTH / 2
           : align === 'left'
             ? rect.left
-            : rect.right - panelWidth;
+            : rect.right - ACTION_MENU_PANEL_WIDTH;
       const clampedLeft = clamp(
         preferredLeft,
         VIEWPORT_PADDING,
         Math.max(
           VIEWPORT_PADDING,
-          viewportWidth - panelWidth - VIEWPORT_PADDING
+          viewportWidth - ACTION_MENU_PANEL_WIDTH - VIEWPORT_PADDING
         )
       );
 
@@ -167,7 +167,7 @@ export default function ActionMenu({
       window.removeEventListener('resize', queuePositionUpdate);
       window.removeEventListener('scroll', queuePositionUpdate, true);
     };
-  }, [align, items.length, open, panelWidth]);
+  }, [align, items.length, open]);
 
   useEffect(() => {
     if (!open) {
@@ -245,7 +245,7 @@ export default function ActionMenu({
               onKeyDown={handleMenuKeyDown}
               className={styles.panel}
               style={{
-                '--action-menu-panel-width': `${panelWidth}px`,
+                '--action-menu-panel-width': `${ACTION_MENU_PANEL_WIDTH}px`,
                 '--action-menu-visibility': panelPosition ? 'visible' : 'hidden',
                 '--action-menu-top': `${panelPosition?.top ?? -9999}px`,
                 '--action-menu-left': `${panelPosition?.left ?? -9999}px`,

@@ -6,6 +6,17 @@ For current implementation ownership, use `docs/README.md` first.
 
 
 
+
+## 2026-06-30 — Shared button bounce and action menu polish follow-up
+
+- made the shared tap/bounce feedback smoother and more visible while keeping it transform-only so buttons can visually pop without changing card or layout dimensions
+- fixed async confirmation bounce so disabled success/error icon buttons can still run the final-state bounce when the check/error transition appears
+- changed the shared Quick Add fallback control from a text button to the centralized Plus `IconButton` primary action, matching the menu-trigger quick-add treatment
+- standardized `ActionMenu` to the fixed Quick Add menu width of 196px and removed per-caller width overrides from template, log-section, and quick-add action menus
+- adjusted the authenticated More overlay panel to open below the top More icon while preserving its modal/backdrop blur behavior and keeping `ActionMenu` sizing separate from the More overlay
+- extended `npm run button:validate` so the smoother bounce, async disabled confirmation bounce, and fixed `ActionMenu` width contracts are guarded against future drift
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, route behavior, or screen redesign was intentionally changed
+
 ## 2026-06-30 — Shared async feedback spinner and delete confirmation timing
 
 - strengthened the shared tap/bounce feedback curve so Button, IconButton, BottomNav, and TapFeedbackButton interactions feel more responsive without layout shift

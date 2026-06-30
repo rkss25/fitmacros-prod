@@ -28,7 +28,6 @@ export default function TemplateActionMenu({
       open={open}
       onOpenChange={onOpenChange}
       triggerTitle={`Open ${templateName} actions`}
-      panelWidth={176}
       disabled={disabled}
       renderTrigger={({ open, toggle, title }) =>
         triggerState === 'idle' ? (

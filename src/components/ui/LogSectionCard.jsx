@@ -98,7 +98,6 @@ export default function LogSectionCard({
               onOpenChange={setFilterMenuOpen}
               triggerTitle={filterTitle}
               disabled={disabled}
-              panelWidth={174}
               align="right"
               renderTrigger={({ open: menuOpen, disabled: triggerDisabled, title, toggle }) => (
                 <IconButton

@@ -50,6 +50,8 @@ for (const file of walk(SRC_DIR)) {
       message: 'IconButton surface only supports none, hover, or always. Prefer the shared variant contract.',
     },
   ] });
+
+  validateActionMenuUsage({ source, rel });
 }
 
 validateCssContract();
@@ -132,8 +134,36 @@ function validateCssContract() {
     failures.push('src/components/ui/tapFeedback.module.css must keep the shared tap bounce animation and reduced-motion guardrail.');
   }
 
+  if (/data-tap-feedback-active='true'\]:not\(:disabled\)/.test(tapFeedbackCss)) {
+    failures.push('src/components/ui/tapFeedback.module.css must not block programmatic async confirmation bounce on disabled success/error buttons.');
+  }
+
+  if (!/560ms/.test(tapFeedbackCss) || !/scale\(1\.105\)/.test(tapFeedbackCss)) {
+    failures.push('src/components/ui/tapFeedback.module.css must keep the smoother/stronger shared button bounce timing.');
+  }
+
   if (!/fmSharedSpinnerSpin/.test(spinnerCss) || !/data-spinner-tone='onMedia'/.test(spinnerCss)) {
     failures.push('src/components/ui/Spinner.module.css must keep the shared spinner animation and on-media scanner/camera tone.');
+  }
+
+  const actionMenuSource = readFileSync(join(ROOT, 'src/components/ui/ActionMenu.jsx'), 'utf8');
+  const actionMenuCss = readFileSync(join(ROOT, 'src/components/ui/ActionMenu.module.css'), 'utf8');
+  if (!/const ACTION_MENU_PANEL_WIDTH = 196;/.test(actionMenuSource)) {
+    failures.push('src/components/ui/ActionMenu.jsx must keep the shared fixed action menu width based on the Quick Add menu width.');
+  }
+  if (!/width:\s*var\(--action-menu-panel-width, 196px\);/.test(actionMenuCss)) {
+    failures.push('src/components/ui/ActionMenu.module.css must keep the fixed 196px action menu width fallback.');
+  }
+}
+
+function validateActionMenuUsage({ source, rel }) {
+  const actionMenuPattern = /<ActionMenu\b[\s\S]*?>/g;
+  for (const match of source.matchAll(actionMenuPattern)) {
+    const tag = match[0];
+    if (/\spanelWidth=/.test(tag)) {
+      const line = source.slice(0, match.index).split('\n').length;
+      failures.push(`${rel}:${line} <ActionMenu> must not set panelWidth. ActionMenu owns a fixed shared width.`);
+    }
   }
 }
 

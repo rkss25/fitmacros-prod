@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 
 import ActionMenu from './ActionMenu';
-import Button from './Button';
 import TapFeedbackButton from './TapFeedbackButton';
 import Card from './Card';
 import IconButton from './IconButton';
@@ -9,7 +8,6 @@ import SearchField from './SearchField';
 import { appIcons } from './appIcons';
 import styles from './SearchFilterQuickAddHeader.module.css';
 
-const QuickAddIcon = appIcons.actions.quickAdd;
 const PlusIcon = appIcons.actions.add;
 
 export default function SearchFilterQuickAddHeader({
@@ -60,7 +58,6 @@ export default function SearchFilterQuickAddHeader({
             onOpenChange={setQuickAddMenuOpen}
             triggerTitle={quickAddTriggerTitle}
             disabled={quickAddDisabled}
-            panelWidth={196}
             align="right"
             renderTrigger={({ open: menuOpen, disabled, title, toggle }) => (
               <IconButton
@@ -80,18 +77,17 @@ export default function SearchFilterQuickAddHeader({
             )}
           />
         ) : (
-          <Button
-            variant="primary"
+          <IconButton
+            icon={PlusIcon}
             onClick={onQuickAdd}
             disabled={quickAddDisabled}
-            size="small"
-            className={styles.quickAddButton}
-          >
-            <span className={styles.quickAddIcon}>
-              <QuickAddIcon size={14} strokeWidth={2.15} />
-            </span>
-            <span>{quickAddLabel}</span>
-          </Button>
+            title={quickAddLabel}
+            aria-label={quickAddLabel}
+            size={19}
+            strokeWidth={2.3}
+            variant="primary"
+            className={styles.quickAddMenuButton}
+          />
         )}
       </div>
 
