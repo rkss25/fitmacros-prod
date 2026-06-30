@@ -120,15 +120,19 @@ export async function signInWithNativeGoogle() {
   }
 
   const idToken = String(nativeResult?.credential?.idToken || '').trim();
+  const accessToken = String(nativeResult?.credential?.accessToken || '').trim();
 
-  if (!idToken) {
+  if (!idToken && !accessToken) {
     throw createNativeGoogleAuthError(
       'auth/native-google-missing-token',
-      'Native Google sign-in did not return the Google ID token needed by Firebase.'
+      'Native Google sign-in did not return the Google token Firebase needs.'
     );
   }
 
-  const firebaseCredential = GoogleAuthProvider.credential(idToken);
+  const firebaseCredential = GoogleAuthProvider.credential(
+    idToken || null,
+    accessToken || null
+  );
   const credential = await withTimeout(
     signInWithCredential(auth, firebaseCredential),
     {

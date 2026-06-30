@@ -7,6 +7,7 @@ const signInWithRedirectMock = vi.fn();
 const signOutMock = vi.fn();
 const signInWithCredentialMock = vi.fn();
 const googleCredentialMock = vi.fn();
+const browserPopupRedirectResolverMock = { name: 'browser-popup-redirect-resolver' };
 const getRedirectResultMock = vi.fn();
 const isSignInWithEmailLinkMock = vi.fn();
 const fetchMock = vi.fn();
@@ -30,6 +31,7 @@ vi.mock('firebase/auth', () => {
       addScope: addFacebookScopeMock,
     })),
     GoogleAuthProvider: GoogleAuthProviderMock,
+    browserPopupRedirectResolver: browserPopupRedirectResolverMock,
   getRedirectResult: getRedirectResultMock,
   isSignInWithEmailLink: isSignInWithEmailLinkMock,
   onAuthStateChanged: onAuthStateChangedMock,
@@ -135,7 +137,8 @@ describe('firebase auth helpers', () => {
       expect.any(Object),
       expect.objectContaining({
         setCustomParameters: setCustomParametersMock,
-      })
+      }),
+      browserPopupRedirectResolverMock
     );
     expect(result).toEqual({
       mode: 'popup',
@@ -155,7 +158,8 @@ describe('firebase auth helpers', () => {
       expect.any(Object),
       expect.objectContaining({
         setCustomParameters: setCustomParametersMock,
-      })
+      }),
+      browserPopupRedirectResolverMock
     );
     expect(result).toEqual({
       mode: 'redirect',
@@ -195,7 +199,8 @@ describe('firebase auth helpers', () => {
       expect.any(Object),
       expect.objectContaining({
         addScope: addFacebookScopeMock,
-      })
+      }),
+      browserPopupRedirectResolverMock
     );
     expect(result).toEqual({
       mode: 'popup',

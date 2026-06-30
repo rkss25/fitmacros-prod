@@ -1,7 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import {
   browserLocalPersistence,
-  browserPopupRedirectResolver,
   browserSessionPersistence,
   connectAuthEmulator,
   getAuth,
@@ -16,6 +15,7 @@ import {
   setLogLevel,
 } from 'firebase/firestore/lite';
 import { assertRuntimeConfig } from '../config/runtimeConfig';
+import { getIsCapacitorNativeContext } from '../pwa/isPwaContext';
 
 const config = assertRuntimeConfig();
 const firebaseConfig = config.firebase.config;
@@ -29,13 +29,12 @@ function createAuthClient(firebaseApp) {
   }
 
   try {
+    const persistence = getIsCapacitorNativeContext()
+      ? [indexedDBLocalPersistence, browserLocalPersistence]
+      : [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence];
+
     return initializeAuth(firebaseApp, {
-      persistence: [
-        indexedDBLocalPersistence,
-        browserLocalPersistence,
-        browserSessionPersistence,
-      ],
-      popupRedirectResolver: browserPopupRedirectResolver,
+      persistence,
     });
   } catch {
     return getAuth(firebaseApp);

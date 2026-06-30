@@ -49,6 +49,7 @@ describe('native Google auth bridge', () => {
     nativeSignInWithGoogleMock.mockResolvedValue({
       credential: {
         idToken: 'google-id-token',
+        accessToken: 'google-access-token',
         providerId: 'google.com',
       },
       user: {
@@ -82,7 +83,7 @@ describe('native Google auth bridge', () => {
     expect(nativeSignInWithGoogleMock).toHaveBeenCalledWith({
       skipNativeAuth: true,
     });
-    expect(googleCredentialMock).toHaveBeenCalledWith('google-id-token');
+    expect(googleCredentialMock).toHaveBeenCalledWith('google-id-token', 'google-access-token');
     expect(signInWithCredentialMock).toHaveBeenCalledWith(authMock, firebaseCredential);
     expect(result).toEqual({
       mode: 'native',
@@ -97,6 +98,7 @@ describe('native Google auth bridge', () => {
       },
       nativeCredential: {
         idToken: 'google-id-token',
+        accessToken: 'google-access-token',
         providerId: 'google.com',
       },
       nativeUser: {
@@ -154,7 +156,7 @@ describe('native Google auth bridge', () => {
     await vi.advanceTimersByTimeAsync(45000);
     await resultPromise;
     expect(nativeSignInWithGoogleMock).toHaveBeenCalledTimes(1);
-    expect(googleCredentialMock).toHaveBeenCalledWith('google-id-token');
+    expect(googleCredentialMock).toHaveBeenCalledWith('google-id-token', 'google-access-token');
     expect(signInWithCredentialMock).toHaveBeenCalledWith(authMock, firebaseCredential);
 
     vi.useRealTimers();

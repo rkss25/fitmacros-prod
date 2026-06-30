@@ -91,6 +91,44 @@ latest approved StackBlitz/GitHub state
 → Vercel deploys frontend from GitHub
 ```
 
+
+### Local native repo sync script discipline
+
+The user's current local native repo path is:
+
+```text
+/Users/rkss25/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros
+```
+
+The user's local native backup folder is:
+
+```text
+/Users/rkss25/myFiles/Micro SaaS/fitmacros/Backup/Repositories
+```
+
+For native/local ZIP handoffs, include and maintain script support so the user does not have to manually replace the repo folder.
+
+Current helper scripts:
+
+```text
+scripts/sync-local-native-repo-from-zip.sh
+scripts/restore-local-native-repo-backup.sh
+```
+
+The sync helper must:
+
+1. back up the existing local native repo into the backup folder
+2. extract the latest full repo ZIP
+3. replace the local native repo contents from the ZIP while preserving the local `.git` folder when present
+4. verify important native Firebase config files are present
+5. install root dependencies
+6. install `functions/` dependencies separately
+7. run the standard native validation/build/sync sequence
+8. remove generated root `dist` after Capacitor sync
+9. clean/open the iOS project when running on macOS
+
+The restore helper must restore a chosen backup, or the newest backup by default, and create a safety backup of the current repo before rollback.
+
 ### Dependency install discipline
 
 The root app and Firebase Functions are separate Node projects.

@@ -5,6 +5,16 @@ This file now tracks only current, review-worthy changes. The previous multi-tho
 For current implementation ownership, use `docs/README.md` first.
 
 
+## 2026-06-29 — Native Google Firebase JS handoff hardening
+
+- isolated Firebase Web Auth popup/redirect resolver setup from Capacitor native sessions so native Google credential handoff does not initialize browser popup/redirect machinery inside the native WebView
+- kept browser/PWA Google and Facebook popup/redirect behavior by passing the popup/redirect resolver at browser sign-in call time
+- forwarded both native Google ID token and access token into the Firebase JS Google credential when available
+- added local native repo sync and restore helper scripts for the Mac path `/Users/rkss25/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros`, with backups stored under `/Users/rkss25/myFiles/Micro SaaS/fitmacros/Backup/Repositories`
+- updated development rules and mobile native docs for the local sync/rollback workflow
+- did not touch routing, onboarding, billing, scanner/camera, Firebase rules, Functions logic, Storage rules, indexes, ads, analytics, or unrelated UI
+
+
 ## 2026-06-28 — Native Google auth bridge foundation
 
 - added a Capacitor-native Google sign-in branch using `@capacitor-firebase/authentication` while preserving popup-first Firebase Web Auth for normal browser and installed PWA sessions

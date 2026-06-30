@@ -186,3 +186,16 @@ The Capacitor native Google bridge includes fail-safe timeouts for both native-p
 
 The iOS app delegate also initializes the native Firebase app at launch with `FirebaseApp.configure()` when needed, which is required by the native Firebase Authentication plugin path and removes the FirebaseCore startup warning. These guards are intentionally scoped to the native Google branch and do not change browser/PWA popup behavior.
 
+
+## 2026-06-29 local native sync helpers and Firebase JS handoff follow-up
+
+The local native workflow now has helper scripts for the user's Mac repo path:
+
+```text
+scripts/sync-local-native-repo-from-zip.sh
+scripts/restore-local-native-repo-backup.sh
+```
+
+The sync helper backs up the current local native repo, extracts a delivered full repo ZIP, replaces the local repo while preserving `.git`, installs root and Functions dependencies separately, runs validation/build/mobile/Capacitor checks, removes generated root `dist`, cleans Xcode build state, and opens iOS. The restore helper can roll back to the newest backup by default or to a specific backup folder.
+
+The native Google bridge remains Firebase JS Auth source-of-truth. After simulator logs showed Google returning a credential before the Firebase JS handoff timed out, the Firebase web auth client was adjusted for native WebView safety by omitting global popup/redirect resolver initialization and using popup/redirect resolver only when browser/PWA popup or redirect sign-in is actually called.
