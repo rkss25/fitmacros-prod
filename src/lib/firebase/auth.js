@@ -11,7 +11,7 @@ import {
   signOut,
 } from 'firebase/auth';
 import { auth, appRuntimeConfig } from './client';
-import { getIsCapacitorNativeContext } from '../pwa/isPwaContext';
+import { getIsCapacitorNativeContext, getIsPwaContext } from '../pwa/isPwaContext';
 import { signInWithNativeGoogle, signOutNativeGoogle } from './nativeGoogleAuth';
 import {
   clearPendingGoogleRedirect,
@@ -38,25 +38,37 @@ function getCurrentHref() {
   return typeof globalThis.location?.href === 'string' ? globalThis.location.href : '';
 }
 
+function buildLoginReturnUrl(origin, source = '') {
+  const url = new URL('/login', origin);
+
+  if (source) {
+    url.searchParams.set('source', source);
+  }
+
+  return url.toString();
+}
+
 function getEmailLinkReturnUrl() {
   if (getIsCapacitorNativeContext()) {
-    return 'https://fitmacros.app/login';
+    return buildLoginReturnUrl('https://fitmacros.app', 'native_email_link');
   }
 
   if (typeof globalThis.location?.origin !== 'string') {
-    return 'https://fitmacros.app/login';
+    return buildLoginReturnUrl('https://fitmacros.app');
   }
 
   try {
-    const url = new URL('/login', globalThis.location.origin);
+    const source = getIsPwaContext() ? 'pwa_email_link' : '';
+    const returnUrl = buildLoginReturnUrl(globalThis.location.origin, source);
+    const url = new URL(returnUrl);
 
     if (url.protocol !== 'https:') {
-      return 'https://fitmacros.app/login';
+      return buildLoginReturnUrl('https://fitmacros.app', source);
     }
 
     return url.toString();
   } catch {
-    return 'https://fitmacros.app/login';
+    return buildLoginReturnUrl('https://fitmacros.app');
   }
 }
 

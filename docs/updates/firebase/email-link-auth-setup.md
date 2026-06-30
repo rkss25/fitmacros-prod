@@ -31,7 +31,7 @@ The sign-in page can now:
 
 ## Required domains
 
-The email link uses the current site origin and returns the user to `/login`. The return domain must be allowed in Firebase Authentication authorized domains before Firebase will accept the action URL.
+The email link uses the current site origin and returns the user to `/login`. Installed PWA requests mark the return URL as `/login?source=pwa_email_link`; native test requests mark it as `/login?source=native_email_link`. The return domain must be allowed in Firebase Authentication authorized domains before Firebase will accept the action URL.
 
 Examples to verify before production testing:
 
@@ -49,7 +49,7 @@ Do not set `VITE_FIREBASE_EMAIL_LINK_DOMAIN` to default Firebase domains such as
 
 Do not use `dynamicLinkDomain`; Firebase marks it as deprecated for email-link action settings.
 
-For the current web/PWA flow, the return URL still points back to the current app origin at `/login`, and that return domain must remain in Firebase Authentication authorized domains. Native Apple/Android link handling is separate and should be configured later only if fitmacros ships native apps.
+For the current web/PWA flow, the return URL still points back to the current app origin at `/login` with an optional source marker, and that return domain must remain in Firebase Authentication authorized domains. The PWA manifest also prefers navigating an existing installed PWA client when supported. Native Apple/Android link handling is separate and should be configured later only if fitmacros ships native apps.
 
 
 ## Resend-backed branded delivery
@@ -58,7 +58,7 @@ fitmacros now sends the magic-link email through a Firebase Cloud Function and R
 
 Current send flow:
 
-1. The Sign In page posts the email and current `/login` return URL to `requestEmailSignInLink`.
+1. The Sign In page posts the email and current `/login` return URL to `requestEmailSignInLink`, adding a source marker for installed PWA/native test contexts.
 2. The Cloud Function validates the email and return URL against the configured allowed origins.
 3. The Cloud Function rate-limits magic-link requests.
 4. Firebase Admin Auth generates the one-time email sign-in link.
@@ -91,7 +91,8 @@ Security notes:
 6. Confirm the user signs in and continues through the existing auth/onboarding flow.
 7. Open another link test where local storage is unavailable or cleared.
 8. Confirm the Sign In page asks for the same email to finish sign-in.
-9. Confirm Google and Facebook sign-in still work after email-link setup.
+9. From an installed PWA, request an email link and confirm supported browsers return to the installed app window or, where the platform opens a browser tab, the login page still supports finishing with the same email.
+10. Confirm Google and Facebook sign-in still work after email-link setup.
 
 ## Notes
 

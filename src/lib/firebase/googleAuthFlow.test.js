@@ -182,7 +182,7 @@ describe('googleAuthFlow', () => {
     expect(getGoogleSignInInteractionMode(environment)).toBe('popup');
   });
 
-  it('keeps popup for installed standalone PWA windows', () => {
+  it('uses redirect for installed standalone PWA windows', () => {
     const environment = createEnvironment({
       standalone: true,
       displayModeStandalone: true,
@@ -191,6 +191,22 @@ describe('googleAuthFlow', () => {
     });
 
     expect(isLikelyPopupFragileGoogleAuthBrowser(environment)).toBe(true);
+    expect(shouldPreferRedirectForGoogleAuth(environment)).toBe(true);
+    expect(getGoogleSignInInteractionMode(environment)).toBe('redirect');
+  });
+
+
+  it('keeps popup for installed standalone PWA windows on local development preview hosts', () => {
+    const environment = createEnvironment({
+      standalone: true,
+      displayModeStandalone: true,
+      hostname: 'fitmacrosv1-xigs--5173--4c73681d.local-credentialless.webcontainer.io',
+      userAgent:
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+    });
+
+    expect(isLikelyPopupFragileGoogleAuthBrowser(environment)).toBe(true);
+    expect(isLocalDevelopmentPreviewHost(environment)).toBe(true);
     expect(shouldPreferRedirectForGoogleAuth(environment)).toBe(false);
     expect(getGoogleSignInInteractionMode(environment)).toBe('popup');
   });

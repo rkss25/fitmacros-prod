@@ -50,6 +50,7 @@ const broadAppCspHeader = vercelConfig.headers?.find((rule) =>
 );
 const authHelperRewrite = vercelConfig.rewrites?.[0];
 const packageSource = JSON.parse(await read('package.json'));
+const manifestSource = JSON.parse(await read('public/manifest.webmanifest'));
 const stampScriptSource = await read('scripts/stamp-service-worker-build.mjs');
 
 assert(swSource.includes("type: 'SKIP_WAITING'") || swSource.includes('type === \'SKIP_WAITING\''), 'Service worker must support explicit SKIP_WAITING update activation.');
@@ -100,6 +101,7 @@ const authenticatedBranch = appSource.slice(
   appSource.length
 );
 assert(authenticatedBranch.includes('shouldMountSystemNotifications ? <NetworkStatusBanner /> : null'), 'Offline/update toast bridge must mount only after the authenticated app shell is entered.');
+assert(manifestSource.launch_handler?.client_mode === 'navigate-existing', 'Manifest launch_handler must keep auth/link returns in the existing installed PWA window when the browser supports it.');
 assert(installSource.includes('beforeinstallprompt'), 'Install prompt lifecycle must capture beforeinstallprompt.');
 assert(installSource.includes('appinstalled'), 'Install prompt lifecycle must store appinstalled acceptance.');
 assert(moreOverlaySource.includes('Install App') && moreOverlaySource.includes('const installEntryVisible = true'), 'More menu must always expose the stable Install App entry.');

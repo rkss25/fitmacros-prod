@@ -62,6 +62,7 @@ vi.mock('./client', () => ({
 
 vi.mock('../pwa/isPwaContext', () => ({
   getIsCapacitorNativeContext: vi.fn(() => false),
+  getIsPwaContext: vi.fn(() => false),
 }));
 
 vi.mock('./nativeGoogleAuth', () => ({
@@ -77,7 +78,7 @@ vi.mock('./googleAuthFlow', () => ({
   shouldRetryGoogleSignInWithRedirect: shouldRetryGoogleSignInWithRedirectMock,
 }));
 
-const { getIsCapacitorNativeContext } = await import('../pwa/isPwaContext');
+const { getIsCapacitorNativeContext, getIsPwaContext } = await import('../pwa/isPwaContext');
 const { signInWithNativeGoogle, signOutNativeGoogle } = await import('./nativeGoogleAuth');
 const authModule = await import('./auth');
 
@@ -100,6 +101,7 @@ describe('firebase auth helpers', () => {
     markPendingGoogleRedirectMock.mockClear();
     shouldRetryGoogleSignInWithRedirectMock.mockClear();
     getIsCapacitorNativeContext.mockReturnValue(false);
+    getIsPwaContext.mockReturnValue(false);
     signInWithNativeGoogle.mockReset();
     signInWithNativeGoogle.mockResolvedValue({ mode: 'native', user: { uid: 'native-user-1' } });
     signOutNativeGoogle.mockReset();
@@ -255,8 +257,26 @@ describe('firebase auth helpers', () => {
     expect(authModule.getPendingEmailLinkEmail()).toBe('user@example.com');
   });
 
+  it('marks the email-link return URL when sending from an installed PWA context', async () => {
+    getIsPwaContext.mockReturnValue(true);
+    await authModule.sendEmailSignInLink('user@example.com');
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://us-central1-fitmacros-219b1.cloudfunctions.net/requestEmailSignInLink',
+      expect.objectContaining({
+        body: expect.any(String),
+      })
+    );
+    const [, fetchOptions] = fetchMock.mock.calls.at(-1);
+    expect(JSON.parse(fetchOptions.body)).toEqual({
+      email: 'user@example.com',
+      continueUrl: 'https://fitmacros.app/login?source=pwa_email_link',
+    });
+  });
+
   it('uses the production HTTPS login return URL when sending an email link inside Capacitor', async () => {
     getIsCapacitorNativeContext.mockReturnValue(true);
+    getIsPwaContext.mockReturnValue(true);
 
     await authModule.sendEmailSignInLink('user@example.com');
 
@@ -269,7 +289,7 @@ describe('firebase auth helpers', () => {
     const [, fetchOptions] = fetchMock.mock.calls.at(-1);
     expect(JSON.parse(fetchOptions.body)).toEqual({
       email: 'user@example.com',
-      continueUrl: 'https://fitmacros.app/login',
+      continueUrl: 'https://fitmacros.app/login?source=native_email_link',
     });
   });
 

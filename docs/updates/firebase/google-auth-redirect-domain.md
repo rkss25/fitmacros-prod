@@ -1,6 +1,6 @@
 # Google auth popup and redirect-domain setup
 
-**Status:** popup-first web/PWA flow restored; native/WebView auth remains a separate release blocker
+**Status:** browser popup-first flow preserved; installed standalone PWA uses redirect flow; native/WebView auth remains a separate release blocker
 
 ## Current issue this prevents
 
@@ -14,11 +14,12 @@ That message is confusing when the expected behavior is a Google account pop-up/
 
 ## Current repo behavior
 
-Google sign-in is now popup-first for normal browser and installed PWA sessions.
+Google sign-in is now split by runtime shell.
 
 - Standard desktop/mobile browser sessions use Firebase popup sign-in.
-- Installed PWA sessions also use Firebase popup sign-in instead of same-tab redirect.
-- Popup failures are not silently retried as same-tab redirect, because that can recreate the confusing missing-user return.
+- Installed standalone PWA sessions use Firebase redirect sign-in so the auth flow stays in the app window instead of relying on a secondary popup/browser window.
+- StackBlitz/local development preview hosts stay on popup mode to avoid unexpected same-tab redirect during office/browser testing.
+- Popup failures are not silently retried as same-tab redirect in normal browser sessions, because that can recreate the confusing missing-user return.
 - Embedded/in-app WebViews are blocked before sign-in and show guidance to open fitmacros in the real device browser.
 - Legacy redirect-result cleanup remains in the auth bootstrap so old pending redirect state can be cleared safely.
 
@@ -68,12 +69,12 @@ https://fitmacros.app/__/auth/handler
 2. Confirm staging still has `VITE_FIREBASE_AUTH_DOMAIN=fitmacros-219b1.firebaseapp.com`.
 3. Open `https://staging.fitmacros.app/login` in Chrome or Safari.
 4. Tap **Continue with Google**.
-5. Confirm Google opens as a pop-up/new window instead of taking over the current tab.
+5. Confirm Google opens as a pop-up/new window instead of taking over the current browser tab.
 6. Complete Google sign-in.
 7. Confirm the app returns authenticated.
 8. Install the PWA from the deployed domain.
 9. Open the installed PWA and repeat Google sign-in.
-10. If the popup is blocked, allow pop-ups for fitmacros and retry.
+10. Confirm the installed PWA uses same-window redirect and returns authenticated inside the installed app window.
 
 ## What not to change for this issue
 
