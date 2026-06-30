@@ -1,0 +1,59 @@
+{
+  "id": "/",
+  "name": "fitmacros",
+  "short_name": "fitmacros",
+  "description": "Track calories and macros with a cleaner daily workflow, practical targets, reusable meals, and insights that keep consistency easier to maintain.",
+  "start_url": "/today?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait-primary",
+  "background_color": "#151515",
+  "theme_color": "#151515",
+  "categories": ["health", "fitness", "food", "productivity"],
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/icons/fitmacros-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/fitmacros-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/fitmacros-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today",
+      "short_name": "Today",
+      "description": "Open today's calorie and macro dashboard.",
+      "url": "/today?source=pwa_shortcut",
+      "icons": [{ "src": "/icons/fitmacros-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Quick Log",
+      "short_name": "Quick Log",
+      "description": "Log a food quickly.",
+      "url": "/quick-log?source=pwa_shortcut",
+      "icons": [{ "src": "/icons/fitmacros-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Meals",
+      "short_name": "Meals",
+      "description": "Open saved foods and templates.",
+      "url": "/meals?source=pwa_shortcut",
+      "icons": [{ "src": "/icons/fitmacros-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

@@ -207,10 +207,10 @@ Local native testing verified Google sign-in on both iOS simulator and Android e
 Native release remains blocked until full provider/device QA passes. Specifically:
 
 - iOS and Android real-device Google login/logout/session QA still needs to pass.
-- Facebook remains disabled in native until native setup is implemented and verified.
-- Email magic-link sign-in remains disabled in native until deep-link/app-link return handling is implemented and verified.
+- Facebook is visible in native for pre-release testing, but remains unverified and release-blocked until native setup and provider QA pass.
+- Email magic-link sign-in is visible in native for pre-release testing. It uses a secure production HTTPS login return URL, but remains release-blocked until deep-link/app-link return handling is implemented and verified.
 - Release/Play App Signing fingerprints still need to be added for store-distributed Android builds.
 
 The local ZIP sync helper now detects `ios/App/App.xcworkspace` and `ios/App/App.xcodeproj` instead of assuming only an Xcode workspace exists. The iOS clean step is non-fatal so a successful repo sync/build/cap sync is not lost because of local Xcode project-layout differences.
 
-`npm run native:validate` now checks the native readiness contract, including Capacitor config, native Firebase files, iOS/Android platform files, bundled public assets after `cap:sync`, native Google bridge ownership, and native gating for unverified Facebook/email-link providers.
+`npm run native:validate` now checks the native readiness contract, including Capacitor config, native Firebase files, iOS/Android platform files, bundled public assets after `cap:sync`, native Google bridge ownership, and the current native provider testability policy for Facebook/email-link providers.

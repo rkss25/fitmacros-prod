@@ -8,7 +8,6 @@ import PublicAuthShell from '../../components/layout/public/PublicAuthShell';
 import Button from '../../components/ui/Button';
 import PublicConnectSection from '../public/components/PublicConnectSection';
 import PublicFormField from '../public/components/PublicFormField';
-import { getIsCapacitorNativeContext } from '../../lib/pwa/isPwaContext';
 
 import styles from './LoginScreen.module.css';
 
@@ -39,21 +38,17 @@ export default function LoginScreen({
     return shouldBlockGoogleAuthInCurrentBrowser(window);
   }, []);
 
-  const isNativeApp = useMemo(() => getIsCapacitorNativeContext(), []);
   const emailRetrySecondsFromBackend = Math.max(0, Number(emailLinkRetryAfterSeconds || 0));
   const emailLinkBusy = emailLinkStatus === 'sending' || emailLinkStatus === 'completing';
   const authBusy = Boolean(loading || facebookLoading || emailLinkBusy);
-  const facebookUnavailable = isNativeApp || typeof onFacebookLogin !== 'function';
-  const emailLinkUnavailable = isNativeApp;
+  const facebookUnavailable = typeof onFacebookLogin !== 'function';
   const googleButtonLabel = shouldBlockGoogleSignIn
     ? 'Open in browser to continue'
     : loading
       ? 'Connecting…'
       : 'Continue with Google';
   const facebookButtonLabel = facebookUnavailable
-    ? isNativeApp
-      ? 'Facebook coming soon on app'
-      : 'Facebook sign-in unavailable'
+    ? 'Facebook sign-in unavailable'
     : facebookLoading
       ? 'Connecting…'
       : 'Continue with Facebook';
@@ -77,21 +72,17 @@ export default function LoginScreen({
   const emailCooldownActive = effectiveEmailLinkStatus === 'sent' && emailLinkCooldownSeconds > 0;
   const emailBackendRetryActive = effectiveEmailLinkStatus === 'failed' && emailLinkBackendRetrySeconds > 0;
   const visibleAuthMessage = blockedBrowserGuidance || (emailBackendRetryActive || emailRetrySecondsFromBackend <= 0 ? authError : '');
-  const emailButtonLabel = emailLinkUnavailable
-    ? 'Email coming soon on app'
-    : getEmailButtonLabel(
-      effectiveEmailLinkStatus,
-      emailLinkCooldownSeconds,
-      emailLinkBackendRetrySeconds
-    );
-  const emailStatusMessage = emailLinkUnavailable
-    ? 'Email magic links are not ready in the mobile app yet. Continue with Google for native access.'
-    : getEmailStatusMessage(
-      effectiveEmailLinkStatus,
-      emailLinkEmail,
-      emailLinkCooldownSeconds,
-      emailLinkBackendRetrySeconds
-    );
+  const emailButtonLabel = getEmailButtonLabel(
+    effectiveEmailLinkStatus,
+    emailLinkCooldownSeconds,
+    emailLinkBackendRetrySeconds
+  );
+  const emailStatusMessage = getEmailStatusMessage(
+    effectiveEmailLinkStatus,
+    emailLinkEmail,
+    emailLinkCooldownSeconds,
+    emailLinkBackendRetrySeconds
+  );
   useEffect(() => {
     if (emailLinkStatus !== 'sent') {
       setEmailLinkCooldownSeconds(0);
@@ -149,7 +140,7 @@ export default function LoginScreen({
   const handlePendingProvider = () => {};
   const handleEmailSubmit = (event) => {
     event.preventDefault();
-    if (authBusy || emailLinkUnavailable || emailCooldownActive || emailBackendRetryActive) return;
+    if (authBusy || emailCooldownActive || emailBackendRetryActive) return;
     if (onEmailLogin) onEmailLogin(trimmedEmail);
   };
 
@@ -204,14 +195,14 @@ export default function LoginScreen({
             onChange={handleEmailChange}
             hideLabel
             required
-            disabled={authBusy || emailLinkUnavailable}
+            disabled={authBusy}
           />
           <Button
             variant="publicSecondary"
             size="large"
             fullWidth
             type="submit"
-            disabled={authBusy || emailLinkUnavailable || emailCooldownActive || emailBackendRetryActive}
+            disabled={authBusy || emailCooldownActive || emailBackendRetryActive}
             className={styles.providerButton}
           >
             <EmailIcon />

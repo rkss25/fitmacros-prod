@@ -243,7 +243,7 @@ describe('authStore provider foundation', () => {
     expect(useAuthStore.getState().facebookLoginInProgress).toBe(false);
   });
 
-  it('surfaces native-disabled Facebook copy without clearing the last attempted provider', async () => {
+  it('surfaces native Facebook provider unavailable copy without clearing the last attempted provider', async () => {
     signInWithFacebook.mockRejectedValue({ code: 'auth/native-facebook-unavailable' });
 
     await expect(useAuthStore.getState().loginWithFacebook()).rejects.toEqual({
@@ -276,7 +276,7 @@ describe('authStore provider foundation', () => {
     expect(useAuthStore.getState().authLastProvider).toBe(AUTH_PROVIDER_IDS.EMAIL_LINK);
   });
 
-  it('surfaces native-disabled email-link copy without sending a link', async () => {
+  it('surfaces native email-link provider unavailable copy without sending a link', async () => {
     sendEmailSignInLink.mockRejectedValue({ code: 'auth/native-email-link-unavailable' });
 
     await expect(useAuthStore.getState().loginWithEmailLink('user@example.com')).rejects.toEqual({

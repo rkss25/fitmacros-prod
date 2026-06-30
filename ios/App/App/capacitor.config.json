@@ -1,0 +1,16 @@
+{
+	"appId": "app.fitmacros.app",
+	"appName": "fitmacros",
+	"webDir": "dist",
+	"plugins": {
+		"FirebaseAuthentication": {
+			"skipNativeAuth": true,
+			"providers": [
+				"google.com"
+			]
+		}
+	},
+	"packageClassList": [
+		"FirebaseAuthenticationPlugin"
+	]
+}

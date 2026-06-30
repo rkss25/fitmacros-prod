@@ -1,0 +1,1 @@
+import{j as t}from"./react-vendor-57G1q6O8.js";import{C as s}from"./App-B4WIGqrT.js";import{E as n}from"./EmptyState-67z_cfoK.js";const o="_wrap_1ic68_1",e={wrap:o};function m(){return null}function d({title:a,description:r}){return t.jsx(s,{variant:"dashed",padding:"var(--space-4)",className:e.wrap,children:t.jsx(n,{title:a,description:r,compact:!0})})}export{m as S,d as a};

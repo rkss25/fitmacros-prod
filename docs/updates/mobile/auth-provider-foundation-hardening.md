@@ -112,9 +112,9 @@ Google native sign-in is verified on iOS simulator and Android emulator.
 This does not make every auth provider native-ready. The current provider policy is:
 
 - Google remains enabled in native sessions.
-- Facebook remains browser-supported but is disabled in native sessions until Firebase/Meta native setup and native credential handoff are implemented and tested.
-- Email magic link remains browser-supported but is disabled in native sessions until iOS deep-link / Android app-link return handling is implemented and tested.
+- Facebook remains browser-supported and is now visible in native sessions for pre-release testing, but it is not verified or release-ready until Firebase/Meta native setup and device QA pass.
+- Email magic link remains browser-supported and is now visible in native sessions for pre-release testing. Native requests use the secure production HTTPS login return URL, but direct return-to-app handling is not implemented yet.
 
-The login screen now uses the shared Capacitor native-context helper to keep unverified Facebook and email-link actions disabled inside the mobile app. Browser/PWA Facebook and email-link flows remain unchanged.
+The login screen keeps Facebook and email-link actions available inside the mobile app only for testability. Browser/PWA Facebook and email-link flows remain unchanged.
 
 See `native-auth-provider-readiness.md` for the current provider matrix.

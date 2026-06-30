@@ -52,7 +52,7 @@ Before TestFlight or Play internal testing:
 2. Verify Google login, logout, login again, app restart, and failed/cancelled login recovery.
 3. Install on a real Android device or clean emulator.
 4. Verify Google login, logout, login again, app restart, and failed/cancelled login recovery.
-5. Confirm Facebook and email magic-link buttons are disabled in native until their native flows are implemented.
+5. Confirm Facebook and email magic-link buttons are visible in native for pre-release testing, but still documented as unverified.
 6. Confirm browser/PWA Facebook and email magic-link behavior was not regressed.
 7. Run `npm run native:validate`, `npm run capacitor:validate`, and the normal build/mobile validation sequence.
 

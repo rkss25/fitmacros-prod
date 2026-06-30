@@ -113,8 +113,10 @@ assert(nativeAuth.includes('GoogleAuthProvider.credential'), 'nativeGoogleAuth.j
 assert(nativeAuth.includes('signInWithCredential'), 'nativeGoogleAuth.js must sign the native credential into Firebase JS Auth.');
 assert(authClient.includes('browserPopupRedirectResolver') === false, 'Firebase Auth initialization must not install the popup/redirect resolver globally in native WebView sessions.');
 assert(sharedAuth.includes('browserPopupRedirectResolver'), 'Browser/PWA popup and redirect calls must still pass browserPopupRedirectResolver at call time.');
-assert(loginScreen.includes('Facebook coming soon on app'), 'LoginScreen must keep unverified Facebook native sign-in disabled.');
-assert(loginScreen.includes('Email coming soon on app'), 'LoginScreen must keep unverified email-link native sign-in disabled.');
+assert(loginScreen.includes('Continue with Facebook'), 'LoginScreen must expose Facebook sign-in for native exploratory testing.');
+assert(loginScreen.includes('Continue with email'), 'LoginScreen must expose email-link sign-in for native exploratory testing.');
+assert(!loginScreen.includes('Facebook coming soon on app'), 'LoginScreen must not hide Facebook behind native coming-soon copy while native provider testing is enabled.');
+assert(!loginScreen.includes('Email coming soon on app'), 'LoginScreen must not hide email-link behind native coming-soon copy while native provider testing is enabled.');
 
 warn(!exists('dist'), 'Root dist/ is present. Remove it before packaging or committing the repo.');
 warn(!exists('node_modules'), 'Root node_modules/ is present. Exclude it from repo ZIP delivery.');

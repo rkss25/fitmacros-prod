@@ -125,8 +125,8 @@ assert(capacitorDoc.includes('@capacitor-firebase/authentication'), 'Capacitor b
 assert(authDoc.includes('native Google bridge foundation'), 'Auth provider doc must record the native Google bridge foundation.');
 assert(authDoc.includes('Google native sign-in is verified on iOS simulator and Android emulator'), 'Auth provider doc must record verified native Google status.');
 assert(nativeProviderDoc.includes('| Google | Verified | Verified | Verified |'), 'Native provider doc must include the verified Google provider matrix row.');
-assert(nativeProviderDoc.includes('| Facebook | Browser path exists; external config still needs production validation | Disabled until native setup is complete | Disabled until native setup is complete |'), 'Native provider doc must keep Facebook native status disabled until setup is complete.');
-assert(nativeProviderDoc.includes('| Email magic link | Browser path exists; deployment validation still required | Disabled until deep-link return flow is implemented/tested | Disabled until app-link return flow is implemented/tested |'), 'Native provider doc must keep email magic link native status disabled until setup is complete.');
+assert(nativeProviderDoc.includes('| Facebook | Browser path exists; external config still needs production validation | Enabled for testing; not verified | Enabled for testing; not verified |'), 'Native provider doc must record Facebook native as enabled for testing but not verified.');
+assert(nativeProviderDoc.includes('| Email magic link | Browser path exists; deployment validation still required | Enabled for testing; return-to-app not implemented | Enabled for testing; return-to-app not implemented |'), 'Native provider doc must record email magic link native as enabled for testing but not release-ready.');
 assert(nativeReleaseDoc.includes('Native release remains blocked until full provider/device QA passes'), 'Native release doc must keep release blockers visible.');
 assert(nativeValidateScript.includes('Native readiness validation passed'), 'Native readiness validation script must be present.');
 

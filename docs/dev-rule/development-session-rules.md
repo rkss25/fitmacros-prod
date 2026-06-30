@@ -1,6 +1,6 @@
 # fitmacros development session rules
 
-Updated: 2026-06-28
+Updated: 2026-06-30
 
 Use these rules for every fitmacros development, audit, cleanup, documentation, deployment, and handoff session.
 
@@ -161,6 +161,61 @@ For large feature work, start from the latest synced repo uploaded to the AI ses
 
 Never let local Mac, StackBlitz/GitHub, and Vercel continue from different accepted versions.
 
+### Deployment and environment sync discipline
+
+Always distinguish code delivery from deployment. A repo ZIP is not deployed until the user syncs it to the correct environment and runs the required deployment path.
+
+For every implementation handoff, state the exact deployment requirements in plain language and in the standard Yes/No checklist.
+
+Use these rules:
+
+- Browser/PWA frontend changes deploy through StackBlitz/GitHub to Vercel. The user normally uploads or syncs the full repo in StackBlitz, commits to GitHub, and Vercel redeploys from GitHub.
+- Firebase Functions changes require a Firebase Functions deploy. Provide full Google Cloud Shell terminal commands unless the user explicitly requests local Firebase CLI commands.
+- Firestore rules changes require a Firestore rules deploy. Provide full deploy commands and identify the exact rules file.
+- Storage rules changes require a Storage rules deploy. Provide full deploy commands and identify the exact rules file.
+- Firestore index changes require an indexes deploy. Provide full deploy commands and identify `firebase.indexes.json`.
+- Native iOS/Android changes require local native sync/rebuild. Vercel does not update installed native apps.
+- A normal Capacitor native app uses the Vite build copied into `ios/` and `android/` by `npm run cap:sync`; App Store/TestFlight/Play users do not automatically receive Vercel-only changes.
+- Live updates are not configured. Do not tell the user native apps bypass store updates unless a live-update system is explicitly implemented and documented later.
+
+When native files, Capacitor config, native Firebase config, native auth, native assets, app icons/splash, URL schemes, app links, permissions, plugins, signing, or bundled web assets are affected, include Mac terminal code that runs the local sync workflow and/or these commands as appropriate:
+
+```bash
+npm install
+cd functions && npm install && cd ..
+npm run lint
+npm run lint:typography
+npm run lint:typography:contrast
+npm run baseline:validate
+npm run native:validate
+npm run capacitor:validate
+npm run build
+npm run pwa:runtime
+npm run mobile:validate
+npm run cap:sync
+rm -rf dist
+npx cap open ios
+npx cap open android
+```
+
+When the local native sync helper exists, prefer giving the one-command ZIP sync flow first:
+
+```bash
+ZIP="$HOME/Downloads/<latest-full-repo>.zip"
+
+unzip -p "$ZIP" scripts/sync-local-native-repo-from-zip.sh > /tmp/fitmacros-sync-local-native-repo.sh
+chmod +x /tmp/fitmacros-sync-local-native-repo.sh
+
+FITMACROS_OPEN_PLATFORM=both /tmp/fitmacros-sync-local-native-repo.sh "$ZIP"
+```
+
+Then include the restore command when native/local sync is part of the handoff:
+
+```bash
+cd "/Users/rkss25/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
+bash scripts/restore-local-native-repo-backup.sh
+```
+
 ## Required first actions before significant changes
 
 Before implementation:
@@ -174,6 +229,26 @@ Before implementation:
 7. For significant changes, wait for confirmation unless the user explicitly says to go ahead.
 
 For small ad hoc fixes, still inspect the touched files before editing.
+
+## Start-of-session implementation audit and cleanup gate
+
+Every new fitmacros development session must start with a verified audit before new feature work, unless the user explicitly says the request is an emergency one-line fix.
+
+The next AI must first read this file, then inspect the uploaded repo and recent implementation docs/changelog entries. Do not rely on memory or a prior chat summary without checking the actual files.
+
+At the start of a new session, identify and report:
+
+- the current source-of-truth ZIP or repo state being used
+- what recent implementations are present in the actual code
+- what recent implementations are missing, stale, duplicated, partially rolled back, or inconsistent with docs
+- which generated artifacts, old logs, temporary files, stale code paths, orphan files, outdated docs, duplicate ledgers, or obsolete scripts are safe cleanup candidates
+- which files are risky to remove because they may still be referenced by runtime code, tests, Firebase, native projects, deployment tooling, or documentation validators
+
+Before starting new feature work, do a safe repo cleanup pass when the audit finds clearly stale or generated files that should not live in the repo. Safe cleanup may include removing old logs, generated build outputs, stale one-off audit files, duplicate docs, orphan files with no imports/references, and obsolete scripts after verification. Do not remove intended product features, placeholders with product purpose, Firebase config, native config, env files, rules, indexes, or active docs unless the user explicitly approves.
+
+When removing files, update all affected references, `DELETIONS.md`, docs maps, changelog entries, and validators where relevant. Cleanup must be validated and delivered as part of the full repo ZIP.
+
+For small UI/UX work requested during an office session, the audit may be scoped to the touched area plus repo hygiene checks, but the response must still state what was checked and why no broader cleanup was needed.
 
 ## Investigation-first rule
 
@@ -271,11 +346,13 @@ Always state deployment requirements after implementation:
 - Firestore rules deploy: Yes/No
 - Storage rules deploy: Yes/No
 - Firestore indexes deploy: Yes/No
-- Frontend deploy: Yes/No
-- Native iOS rebuild/resync: Yes/No when Capacitor/native behavior is affected
-- Native Android rebuild/resync: Yes/No when Capacitor/native behavior is affected
+- Frontend deploy: Yes/No via GitHub → Vercel
+- Native iOS rebuild/resync: Yes/No
+- Native Android rebuild/resync: Yes/No
 
-For Firebase updates, provide complete Cloud Shell commands unless the user explicitly chooses local Firebase CLI for that deployment.
+For each “Yes”, include the exact deployment or sync path. For Firebase updates, provide complete Cloud Shell commands unless the user explicitly chooses local Firebase CLI for that deployment. For native updates, provide the local Mac sync/rebuild commands or the local ZIP sync helper command. For frontend-only updates, say that GitHub push triggers Vercel and no Firebase/native deploy is needed unless true.
+
+Do not imply Vercel deploys Firebase Functions, Firestore rules, Storage rules, indexes, iOS builds, or Android builds.
 
 ## Documentation organization rules
 
@@ -308,6 +385,37 @@ Use this distinction:
 Do not add one-off audit/handoff files to `docs/dev-rule/`.
 
 When moving docs, update internal references, validators, README, changelog, and deletion notes as needed.
+
+## Continuation prompt rules
+
+When the user asks for a continuation prompt, next-session prompt, handoff prompt, or prompt for the next AI, the prompt must explicitly instruct the next AI to read `docs/dev-rule/development-session-rules.md` before doing anything else.
+
+Every continuation prompt must include:
+
+- the latest source-of-truth ZIP/repo checkpoint to upload or use
+- a reminder that the latest uploaded repo is the initial source of truth and approved in-session changes become the ongoing source of truth
+- a detailed summary of what was implemented in the current session, based on actual accepted work, not vague memory
+- the exact files, folders, scripts, docs, configs, tests, and platform assets changed in the current session when known
+- what was verified as working, what was only enabled for testing, what remains pending, and what must not be described as release-ready
+- any bugs fixed, root causes found, temporary decisions made, known risks, rollback notes, and follow-up tasks
+- validation commands that passed, failed, or were not run, with honest status
+- deployment and sync status from the current session, including whether GitHub/Vercel, Firebase, iOS, Android, or local native sync still needs action
+- a requirement to perform a full codebase audit of recent implementations against the actual repo before coding
+- a requirement to perform safe repo cleanup before new feature work when stale code, stale files, old logs, generated artifacts, duplicate docs, or obsolete scripts are found
+- a warning not to roll back approved work or use older repo assumptions
+- the exact areas that are safe to touch and the areas that must not be touched
+- deployment expectations, including whether Firebase deploy, Vercel deploy, or native iOS/Android resync is likely needed
+- the required full repo ZIP delivery rule
+
+Continuation prompts must not be vague. They should be specific enough that the next AI can continue from the current checkpoint without rediscovering session rules from conversation memory or guessing what happened in the previous session.
+
+The current AI must not write a continuation prompt that only says “continue from the latest repo.” It must include a concrete implementation ledger for the session, including changed areas, accepted decisions, pending items, deployment state, and any areas that should be avoided in the next session.
+
+Use this minimum continuation-prompt instruction block when appropriate:
+
+```text
+Before doing any work, read docs/dev-rule/development-session-rules.md in the uploaded repo and follow it. Treat the uploaded repo as the initial source of truth. Audit the recent implementation state against the actual code, perform safe repo cleanup for stale files/logs/generated artifacts/obsolete docs where verified, then propose the minimal safe plan before implementation. Use the detailed current-session implementation summary in this prompt only as context; verify every claim against the uploaded repo before coding. Deliver a full updated repo ZIP, exclude only node_modules and dist, and include validation plus deployment requirements.
+```
 
 ## Delivery rules
 
@@ -358,15 +466,15 @@ Do not invent validation results. Report failures clearly and distinguish change
 
 ## Native app auth and release discipline
 
-The current verified native auth baseline is Google-only:
+The current verified native auth baseline is Google-only, while other providers are visible for pre-release testing:
 
 ```text
 Google: verified on iOS simulator and Android emulator
-Facebook: browser path exists, native disabled until native setup is implemented and tested
-Email magic link: browser path exists, native disabled until deep-link/app-link return flow is implemented and tested
+Facebook: browser path exists, native visible for testing but not verified/release-ready
+Email magic link: browser path exists, native visible for testing but direct return-to-app handling is not implemented/release-ready
 ```
 
-Do not enable Facebook or email magic-link sign-in inside Capacitor native sessions just because the browser implementation exists. Native providers must be verified separately on iOS and Android.
+Do not mark Facebook or email magic-link sign-in as native release-ready just because the UI exposes them for testing. Native providers must be verified separately on iOS and Android before release.
 
 For future native app work:
 

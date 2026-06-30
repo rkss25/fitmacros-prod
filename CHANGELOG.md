@@ -4,11 +4,35 @@ This file now tracks only current, review-worthy changes. The previous multi-tho
 
 For current implementation ownership, use `docs/README.md` first.
 
+## 2026-06-30 — Continuation prompt implementation ledger rule
+
+- strengthened `docs/dev-rule/development-session-rules.md` so future continuation prompts must include a detailed current-session implementation ledger, not only a generic handoff
+- required continuation prompts to identify changed files/areas, verified behavior, testing-only behavior, pending work, known risks, validation status, deployment/sync status, and areas the next AI must not roll back
+- clarified that the next AI must use the continuation summary as context but still verify every claim against the uploaded repo before coding
+- changed documentation only; no runtime app behavior, native auth, Firebase config, Functions, rules, indexes, billing, analytics, onboarding, simulator, scanner/camera, food logging, profile logic, or UI screens were modified
+
+
+## 2026-06-30 — Development rules deployment and continuation hardening
+
+- updated `docs/dev-rule/development-session-rules.md` with durable deployment rules for Vercel frontend deploys, Firebase deploy requirements, and native iOS/Android local resync/rebuild handoffs
+- added a start-of-session implementation audit and cleanup gate so future sessions must verify recent implementations against the actual repo and safely remove stale code, stale files, old logs, generated artifacts, duplicate docs, or obsolete scripts before new feature work when appropriate
+- added continuation prompt rules requiring future handoff prompts to tell the next AI to read `docs/dev-rule/development-session-rules.md` first, audit the repo, preserve approved work, perform safe cleanup, and include deployment expectations
+- changed documentation only; no runtime app behavior, Firebase rules, Functions logic, Storage rules, indexes, native platform code, auth behavior, billing, ads, analytics, onboarding, simulator math, scanner/camera, food logging, profile logic, or unrelated screens were changed
+
+## 2026-06-30 — Native provider testability correction
+
+- re-enabled Facebook and email magic-link actions inside Capacitor native sessions so the unverified provider paths can be tested later before release
+- kept Google native auth unchanged and still verified as the only completed native provider baseline
+- changed native email-link requests to use the secure production HTTPS login return URL instead of a native `capacitor://` origin so the backend can send a valid link during testing
+- updated native provider docs and validators to distinguish “enabled for testing” from “verified/release-ready”
+- did not change Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, scanner/camera behavior, onboarding, simulator math, food logging, profile logic, or unrelated app screens
+
+
 ## 2026-06-30 — Native iOS/Android readiness pass
 
 - preserved the latest local native baseline where Google sign-in is verified on iOS simulator and Android emulator
-- kept native app sign-in Google-only by disabling unverified Facebook and email magic-link actions inside Capacitor native sessions while preserving browser/PWA behavior
-- added `npm run native:validate` and `scripts/validate-native-readiness.mjs` to guard native Firebase config, Capacitor platform files, bundled native web assets, native Google bridge ownership, and provider gating
+- initially gated unverified native Facebook and email magic-link actions for safety, then restored them in the follow-up provider testability correction so they can be tested before release
+- added `npm run native:validate` and `scripts/validate-native-readiness.mjs` to guard native Firebase config, Capacitor platform files, bundled native web assets, native Google bridge ownership, and provider testability policy
 - hardened the local native ZIP sync/restore scripts so `.git` is preserved, iOS cleanup detects `App.xcworkspace` vs `App.xcodeproj`, and iOS clean failures no longer erase an otherwise successful sync
 - added native auth provider readiness and native release readiness docs covering Google, Facebook, magic link, real-device QA, signing fingerprints, and store-release blockers
 - did not change Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, scanner/camera behavior, onboarding, simulator math, food logging, profile logic, or unrelated app screens

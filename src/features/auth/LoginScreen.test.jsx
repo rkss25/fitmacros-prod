@@ -71,23 +71,23 @@ describe('LoginScreen', () => {
 
 
 
-  it('keeps unverified Facebook and email sign-in disabled inside the native app', () => {
+  it('keeps Facebook and email sign-in available inside the native app for testing', () => {
     getIsCapacitorNativeContext.mockReturnValue(true);
     render(React.createElement(LoginScreen, defaultProps));
 
     expect(screen.getByText('Continue with Google')).toBeInTheDocument();
-    expect(screen.getByText('Facebook coming soon on app').closest('button')).toBeDisabled();
-    expect(screen.getByText('Email coming soon on app').closest('button')).toBeDisabled();
-    expect(screen.getByLabelText('Email')).toBeDisabled();
-    expect(
-      screen.getByText('Email magic links are not ready in the mobile app yet. Continue with Google for native access.')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Continue with Facebook').closest('button')).not.toBeDisabled();
+    expect(screen.getByText('Continue with email').closest('button')).not.toBeDisabled();
+    expect(screen.getByLabelText('Email')).not.toBeDisabled();
 
-    fireEvent.click(screen.getByText('Facebook coming soon on app'));
-    fireEvent.click(screen.getByText('Email coming soon on app'));
+    fireEvent.click(screen.getByText('Continue with Facebook'));
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: ' native@example.com ' },
+    });
+    fireEvent.click(screen.getByText('Continue with email'));
 
-    expect(defaultProps.onFacebookLogin).not.toHaveBeenCalled();
-    expect(defaultProps.onEmailLogin).not.toHaveBeenCalled();
+    expect(defaultProps.onFacebookLogin).toHaveBeenCalledTimes(1);
+    expect(defaultProps.onEmailLogin).toHaveBeenCalledWith('native@example.com');
   });
 
   it('calls onEmailLogin with the entered email when email continue is clicked', () => {

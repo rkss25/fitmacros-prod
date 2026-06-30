@@ -210,15 +210,25 @@ describe('firebase auth helpers', () => {
   });
 
 
-  it('blocks Facebook popup sign-in inside Capacitor until the native provider is implemented', async () => {
+  it('keeps Facebook popup sign-in callable inside Capacitor for exploratory native testing', async () => {
     getIsCapacitorNativeContext.mockReturnValue(true);
+    const user = { uid: 'native-facebook-test-user' };
+    signInWithPopupMock.mockResolvedValue({ user });
 
-    await expect(authModule.signInWithFacebook()).rejects.toMatchObject({
-      code: 'auth/native-facebook-unavailable',
-      message: 'facebook sign-in is not ready in the mobile app yet.',
+    const result = await authModule.signInWithFacebook();
+
+    expect(signInWithPopupMock).toHaveBeenCalledWith(
+      expect.any(Object),
+      expect.objectContaining({
+        addScope: addFacebookScopeMock,
+      }),
+      browserPopupRedirectResolverMock
+    );
+    expect(result).toEqual({
+      mode: 'popup',
+      credential: { user },
+      user,
     });
-
-    expect(signInWithPopupMock).not.toHaveBeenCalled();
   });
 
 
@@ -245,15 +255,22 @@ describe('firebase auth helpers', () => {
     expect(authModule.getPendingEmailLinkEmail()).toBe('user@example.com');
   });
 
-  it('blocks email magic-link send inside Capacitor until native return handling is implemented', async () => {
+  it('uses the production HTTPS login return URL when sending an email link inside Capacitor', async () => {
     getIsCapacitorNativeContext.mockReturnValue(true);
 
-    await expect(authModule.sendEmailSignInLink('user@example.com')).rejects.toMatchObject({
-      code: 'auth/native-email-link-unavailable',
-      message: 'email-link sign-in is not ready in the mobile app yet.',
-    });
+    await authModule.sendEmailSignInLink('user@example.com');
 
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://us-central1-fitmacros-219b1.cloudfunctions.net/requestEmailSignInLink',
+      expect.objectContaining({
+        body: expect.any(String),
+      })
+    );
+    const [, fetchOptions] = fetchMock.mock.calls.at(-1);
+    expect(JSON.parse(fetchOptions.body)).toEqual({
+      email: 'user@example.com',
+      continueUrl: 'https://fitmacros.app/login',
+    });
   });
 
 
