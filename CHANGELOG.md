@@ -1,5 +1,14 @@
 # fitmacros changelog
 
+## 2026-06-30 — More menu measured placement and gentler entrance
+
+- changed the authenticated More overlay to measure the real shared More `IconButton` trigger and set the panel top/left/max-height from that trigger and the bottom nav boundary, so the menu opens beneath the icon across mobile, small browser viewports, larger browser viewports, and installed PWA layouts
+- removed the extra safe-area bottom padding inside the More menu scroll body because the panel already stops above the bottom nav; this keeps scrolling tight to the Sign out row instead of allowing a large blank tail
+- softened the More overlay and shared `ActionMenu` panel entrance animations to scale in from the trigger/panel origin without a final bounce or row-level motion, while preserving reduced-motion handling
+- preserved the More trigger as the existing shared circular `IconButton variant="plain"` with `active={moreOverlayOpen}`; no new IconButton variant or More-only visual state was introduced
+- updated focused tests for the measured More overlay layout and the TopNav More trigger active/IconButton contract
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, route behavior, async add/delete transitions, shared spinner behavior, toast behavior, or broad screen redesign was intentionally changed
+
 ## 2026-06-30 — Admin button variants and tap-bounce timing cleanup
 
 - changed Admin Plan Simulator unselected options and Server Jobs Dry Run from `bordered` to `secondary`, while keeping selected Plan Simulator options and Run Job as `primary`

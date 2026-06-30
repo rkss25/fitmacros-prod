@@ -70,3 +70,8 @@ Admin text buttons now use only `primary` and `secondary`: Plan Simulator select
 ### 2026-06-30 — More and action menu transition follow-up
 
 The authenticated More overlay now keeps the page visually unchanged behind it: no blur and no darkening. It opens beneath the top More icon, keeps that icon active while expanded, and sizes its panel to stop above the bottom navigation with margin when the list is long. More overlay and shared `ActionMenu` panels have simple reduced-motion-safe entrance transitions; menu rows themselves do not bounce. Error toast feedback uses the centralized Lucide `CircleAlert` icon with a larger, thicker white glyph inside the red accent chip. Plain button hover/press backgrounds should use the shared `--button-background` semantic rather than one-off color mixes.
+
+
+### 2026-06-30 — More menu measured placement refinement
+
+The authenticated More overlay now reads the actual top More `IconButton` trigger geometry and the bottom-nav boundary before setting its panel variables. This keeps the menu visually anchored beneath the trigger instead of relying only on fixed top-nav constants, and it keeps long-menu scrolling constrained to the content through Sign out with only the normal panel padding. The More trigger still uses the existing shared circular `IconButton variant="plain"` active state; there is no new More-only IconButton variant. More overlay and shared `ActionMenu` entrance motion now scales in smoothly without an end bounce, and reduced-motion handling remains in place.

@@ -25,18 +25,18 @@
 }
 
 .panelReady {
-  animation: fmActionMenuEnter 340ms cubic-bezier(0.16, 0.84, 0.24, 1) both;
+  animation: fmActionMenuEnter 360ms cubic-bezier(0.18, 0.86, 0.22, 1) both;
 }
 
 @keyframes fmActionMenuEnter {
   0% {
     opacity: 0;
-    transform: translateY(-4px) scale(0.975);
+    transform: translateY(-2px) scale(0.92);
   }
 
-  58% {
+  68% {
     opacity: 1;
-    transform: translateY(1px) scale(1.012);
+    transform: translateY(0) scale(0.995);
   }
 
   100% {

@@ -57,7 +57,13 @@ vi.mock('../../components/consent/ConsentPreferencesSheet', () => ({
 }));
 
 vi.mock('../../components/ui/overlays/DialogOverlay', () => ({
-  default: ({ open, children }) => (open ? <div data-testid="more-overlay">{children}</div> : null),
+  default: ({ open, children, className, rootStyle, panelClassName, panelStyle, panelRef }) => (open ? (
+    <div data-testid="more-overlay" className={className} style={rootStyle}>
+      <aside data-testid="more-panel" ref={panelRef} className={panelClassName} style={panelStyle}>
+        {children}
+      </aside>
+    </div>
+  ) : null),
 }));
 
 vi.mock('../../components/ui/ScrollDownIndicator', () => ({
@@ -135,6 +141,8 @@ beforeEach(() => {
     return 1;
   });
   window.cancelAnimationFrame = vi.fn();
+  Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true, writable: true });
+  Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true, writable: true });
   window.getComputedStyle = vi.fn(() => ({
     getPropertyValue: () => '28',
     columnGap: '8px',
@@ -145,6 +153,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  document.body.innerHTML = '';
 });
 
 describe('MoreOverlay premium visibility', () => {
@@ -181,7 +190,47 @@ describe('MoreOverlay premium visibility', () => {
   });
 });
 
-// FILE: /src/features/more/MoreOverlay.test.jsx
+describe('MoreOverlay layout behavior', () => {
+  it('positions the panel from the measured More trigger and keeps it above the bottom nav', () => {
+    const trigger = document.createElement('button');
+    trigger.setAttribute('data-more-overlay-trigger', 'true');
+    trigger.getBoundingClientRect = vi.fn(() => ({
+      top: 12,
+      right: 52,
+      bottom: 50,
+      left: 14,
+      width: 38,
+      height: 38,
+      x: 14,
+      y: 12,
+      toJSON: () => {},
+    }));
+    document.body.appendChild(trigger);
+
+    const bottomNav = document.createElement('nav');
+    bottomNav.setAttribute('aria-label', 'Main navigation');
+    bottomNav.getBoundingClientRect = vi.fn(() => ({
+      top: 720,
+      right: 390,
+      bottom: 800,
+      left: 0,
+      width: 390,
+      height: 80,
+      x: 0,
+      y: 720,
+      toJSON: () => {},
+    }));
+    document.body.appendChild(bottomNav);
+
+    render(<MoreOverlay />);
+
+    const overlay = screen.getByTestId('more-overlay');
+    expect(overlay.style.getPropertyValue('--more-overlay-top')).toBe('58px');
+    expect(overlay.style.getPropertyValue('--more-overlay-left')).toBe('14px');
+    expect(overlay.style.getPropertyValue('--more-overlay-max-height')).toBe('650px');
+    expect(overlay.style.getPropertyValue('--more-overlay-origin-x')).toBe('19px');
+  });
+});
 
 describe('MoreOverlay authenticated access sections', () => {
   it('does not render the authenticated COMPANY section or marketing rows', () => {

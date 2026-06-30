@@ -1,5 +1,5 @@
 import { appIcons } from '../../components/ui/appIcons';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import ConsentPreferencesSheet from '../../components/consent/ConsentPreferencesSheet';
 import DialogOverlay from '../../components/ui/overlays/DialogOverlay';
@@ -34,6 +34,118 @@ import styles from './MoreOverlay.module.css';
 const rowIconProps = { size: 15, strokeWidth: 2.1 };
 const preferenceIconProps = { size: 16, strokeWidth: 2.15 };
 const ACCENT_DRAG_CLICK_THRESHOLD_PX = 24;
+const MORE_OVERLAY_TRIGGER_SELECTOR = '[data-more-overlay-trigger="true"]';
+const MORE_OVERLAY_TRIGGER_GAP_PX = 8;
+const MORE_OVERLAY_VIEWPORT_PADDING_PX = 10;
+const MORE_OVERLAY_BOTTOM_MARGIN_PX = 12;
+const MORE_OVERLAY_FALLBACK_PANEL_WIDTH_PX = 330;
+const MORE_OVERLAY_MOBILE_WIDTH_RATIO = 0.75;
+
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
+}
+
+function getElementRect(element) {
+  const rect = element?.getBoundingClientRect?.();
+  if (!rect) return null;
+  return {
+    top: Number(rect.top),
+    right: Number(rect.right),
+    bottom: Number(rect.bottom),
+    left: Number(rect.left),
+    width: Number(rect.width),
+    height: Number(rect.height),
+  };
+}
+
+function getViewportSize() {
+  if (typeof window === 'undefined') {
+    return { width: 0, height: 0 };
+  }
+
+  return {
+    width: window.innerWidth || document.documentElement?.clientWidth || 0,
+    height: window.innerHeight || document.documentElement?.clientHeight || 0,
+  };
+}
+
+function estimatePanelWidth(viewportWidth, triggerLeft = MORE_OVERLAY_VIEWPORT_PADDING_PX) {
+  const availableWidth = Math.max(0, viewportWidth - triggerLeft - MORE_OVERLAY_VIEWPORT_PADDING_PX);
+  const mobileWidth = viewportWidth <= 520
+    ? viewportWidth * MORE_OVERLAY_MOBILE_WIDTH_RATIO
+    : MORE_OVERLAY_FALLBACK_PANEL_WIDTH_PX;
+  return Math.max(1, Math.min(MORE_OVERLAY_FALLBACK_PANEL_WIDTH_PX, mobileWidth, availableWidth || MORE_OVERLAY_FALLBACK_PANEL_WIDTH_PX));
+}
+
+function getBottomBoundary(viewportHeight) {
+  const bottomNav = typeof document !== 'undefined'
+    ? document.querySelector('nav[aria-label="Main navigation"]')
+    : null;
+  const bottomNavTop = getElementRect(bottomNav)?.top;
+
+  if (Number.isFinite(bottomNavTop) && bottomNavTop > MORE_OVERLAY_VIEWPORT_PADDING_PX) {
+    return Math.max(MORE_OVERLAY_VIEWPORT_PADDING_PX, bottomNavTop - MORE_OVERLAY_BOTTOM_MARGIN_PX);
+  }
+
+  return Math.max(
+    MORE_OVERLAY_VIEWPORT_PADDING_PX,
+    viewportHeight - 78 - MORE_OVERLAY_BOTTOM_MARGIN_PX
+  );
+}
+
+function getMoreOverlayLayoutVars(panelNode) {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return null;
+  }
+
+  const triggerRect = getElementRect(document.querySelector(MORE_OVERLAY_TRIGGER_SELECTOR));
+  if (!triggerRect) {
+    return null;
+  }
+
+  const { width: viewportWidth, height: viewportHeight } = getViewportSize();
+  const measuredPanelWidth = getElementRect(panelNode)?.width;
+  const panelWidth = Number.isFinite(measuredPanelWidth) && measuredPanelWidth > 0
+    ? measuredPanelWidth
+    : estimatePanelWidth(viewportWidth, triggerRect.left);
+  const maxLeft = Math.max(
+    MORE_OVERLAY_VIEWPORT_PADDING_PX,
+    viewportWidth - panelWidth - MORE_OVERLAY_VIEWPORT_PADDING_PX
+  );
+  const left = clamp(
+    triggerRect.left,
+    MORE_OVERLAY_VIEWPORT_PADDING_PX,
+    maxLeft
+  );
+  const top = Math.max(
+    MORE_OVERLAY_VIEWPORT_PADDING_PX,
+    triggerRect.bottom + MORE_OVERLAY_TRIGGER_GAP_PX
+  );
+  const bottomBoundary = getBottomBoundary(viewportHeight);
+  const maxHeight = Math.max(1, bottomBoundary - top);
+  const originX = clamp(
+    triggerRect.left + triggerRect.width / 2 - left,
+    18,
+    Math.max(18, panelWidth - 18)
+  );
+
+  return {
+    '--more-overlay-left': `${Math.round(left)}px`,
+    '--more-overlay-top': `${Math.round(top)}px`,
+    '--more-overlay-max-height': `${Math.round(maxHeight)}px`,
+    '--more-overlay-origin-x': `${Math.round(originX)}px`,
+  };
+}
+
+function sameLayoutVars(a, b) {
+  if (a === b) return true;
+  if (!a || !b) return false;
+
+  return a['--more-overlay-left'] === b['--more-overlay-left'] &&
+    a['--more-overlay-top'] === b['--more-overlay-top'] &&
+    a['--more-overlay-max-height'] === b['--more-overlay-max-height'] &&
+    a['--more-overlay-origin-x'] === b['--more-overlay-origin-x'];
+}
 
 const themeOptions = Object.freeze([
   { key: 'system', label: 'System', icon: appIcons.more.themeSystem },
@@ -68,6 +180,7 @@ export default function MoreOverlay() {
   const [onboardingDisplayName, setOnboardingDisplayName] = useState('');
   const [dragOffset, setDragOffset] = useState(0);
   const [profilePhotoSrc, setProfilePhotoSrc] = useState('');
+  const [layoutVars, setLayoutVars] = useState(null);
   const [accentHiddenCounts, setAccentHiddenCounts] = useState({ left: 0, right: Math.max(0, accentOptions.length - 3) });
   const scrollBodyRef = useRef(null);
   const panelRef = useRef(null);
@@ -119,6 +232,51 @@ export default function MoreOverlay() {
   // explains browser install support and native store availability without
   // hiding itself behind browser prompt state.
   const installEntryVisible = true;
+
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setLayoutVars(null);
+      return undefined;
+    }
+
+    let frame = 0;
+
+    function updateLayoutVars() {
+      const nextVars = getMoreOverlayLayoutVars(panelRef.current);
+      setLayoutVars((currentVars) => sameLayoutVars(currentVars, nextVars) ? currentVars : nextVars);
+    }
+
+    function queueLayoutVarsUpdate() {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(updateLayoutVars);
+    }
+
+    updateLayoutVars();
+    queueLayoutVarsUpdate();
+
+    const trigger = document.querySelector(MORE_OVERLAY_TRIGGER_SELECTOR);
+    const bottomNav = document.querySelector('nav[aria-label="Main navigation"]');
+    const resizeObserver = typeof ResizeObserver === 'function'
+      ? new ResizeObserver(queueLayoutVarsUpdate)
+      : null;
+
+    if (resizeObserver) {
+      if (trigger) resizeObserver.observe(trigger);
+      if (bottomNav) resizeObserver.observe(bottomNav);
+      if (panelRef.current) resizeObserver.observe(panelRef.current);
+    }
+
+    window.addEventListener('resize', queueLayoutVarsUpdate);
+    window.addEventListener('scroll', queueLayoutVarsUpdate, true);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      resizeObserver?.disconnect();
+      window.removeEventListener('resize', queueLayoutVarsUpdate);
+      window.removeEventListener('scroll', queueLayoutVarsUpdate, true);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open || !installEntryVisible || installSurfaceRecordedRef.current) {
@@ -471,6 +629,7 @@ export default function MoreOverlay() {
       open={open}
       onClose={closeMoreOverlay}
       className={styles.root}
+      rootStyle={layoutVars || undefined}
       backdropClassName={styles.backdrop}
       panelClassName={[styles.panel, dragOffset > 0 ? styles.panelDragging : ''].filter(Boolean).join(' ')}
       panelStyle={dragOffset > 0 ? { transform: `translateX(-${dragOffset}px)` } : undefined}
