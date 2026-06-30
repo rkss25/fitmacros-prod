@@ -2,6 +2,29 @@
 
 This is the single active deletion ledger. It records current intentional removals at a summary level so the repo does not carry duplicate cleanup logs.
 
+
+## 2026-06-30 — Local generated artifact cleanup
+
+Removed verified local machine artifacts from the source-delivery repo after checking they are not runtime source, Firebase config, app assets, rules, indexes, or intended native configuration:
+
+- `.DS_Store`
+- `ios/App/.DS_Store`
+- `android/local.properties`
+- `android/.idea/workspace.xml`
+- `ios/App/App.xcodeproj/xcuserdata/`
+- `ios/App/App.xcodeproj/project.xcworkspace/xcuserdata/`
+- `ios/App/CapApp-SPM/.swiftpm/xcode/xcuserdata/`
+
+Guardrail updated:
+
+- `.gitignore` now includes precise local-artifact entries for these file types/paths.
+- `scripts/check-generated-artifacts.mjs` now fails if these artifacts return.
+
+Validation notes:
+
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, billing, ads, analytics, scanner/camera behavior, onboarding, simulator math, food logging, profile logic, route shell behavior, or UI screens were intentionally changed
+- native source/config files were preserved; the removed native-folder files were only local IDE/SDK/user-state artifacts
+
 ## 2026-06-28 — Baseline stale-file cleanup
 
 Removed verified stale source files after import/search validation confirmed they were not referenced by runtime source, tests, package scripts, Vite/Firebase/Vercel config, or validators. Current shared replacements remain in place.

@@ -1,13 +1,13 @@
 # fitmacros repo baseline cleanup status
 
-Last updated: 2026-06-28
+Last updated: 2026-06-30
 
 This document defines the current cleanup baseline. It is intentionally short and practical so future sessions do not reintroduce old files, stale docs, or mismatched generated assets.
 
 ## Current baseline
 
 - The implementation source of truth is the current uploaded repository plus approved in-session changes.
-- `node_modules`, `dist`, coverage output, Vite caches, Firebase debug logs, and generic log files are generated artifacts and should not be committed.
+- `node_modules`, `dist`, coverage output, Vite caches, Firebase debug logs, generic log files, macOS `.DS_Store` files, Android local SDK paths, Android Studio workspace state, and Xcode per-user `xcuserdata` state are generated/local artifacts and should not be committed.
 - `DELETIONS.md` is the only active deletion ledger.
 - `DELETE_MANIFEST.md` must not be reintroduced.
 - Open Graph/Twitter metadata in `index.html` points to the committed `public/og-image.svg` asset.
@@ -57,3 +57,18 @@ Before deleting anything:
 3. Remove only the proven stale file and its paired test/CSS if also unused.
 4. Run `npm run baseline:validate`, `npm run lint`, and `npm run build` at minimum.
 5. Update `CHANGELOG.md`, `DELETIONS.md`, and this document when the baseline changes.
+
+## 2026-06-30 local artifact cleanup
+
+Removed local machine artifacts that were accidentally present in the source-delivery ZIP after verifying they are not runtime source, Firebase config, app assets, rules, indexes, or intended native configuration:
+
+- `.DS_Store`
+- `ios/App/.DS_Store`
+- `android/local.properties`
+- `android/.idea/workspace.xml`
+- `ios/App/App.xcodeproj/xcuserdata/`
+- `ios/App/App.xcodeproj/project.xcworkspace/xcuserdata/`
+- `ios/App/CapApp-SPM/.swiftpm/xcode/xcuserdata/`
+
+The cleanup guardrail now fails if these artifacts re-enter the repo. Intended native source/config files such as `GoogleService-Info.plist`, `google-services.json`, project files, Gradle files, assets, rules, indexes, env files, and active docs remain preserved.
+

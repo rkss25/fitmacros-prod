@@ -4,6 +4,14 @@ This file now tracks only current, review-worthy changes. The previous multi-tho
 
 For current implementation ownership, use `docs/README.md` first.
 
+## 2026-06-30 — Start-of-session local artifact cleanup
+
+- performed the required start-of-session repo hygiene pass after reading `docs/dev-rule/development-session-rules.md` and auditing the uploaded source ZIP
+- removed local/generated delivery artifacts: macOS `.DS_Store` files, `android/local.properties`, Android Studio `workspace.xml`, and Xcode/SwiftPM per-user `xcuserdata` folders
+- updated `.gitignore`, `eslint.config.js`, `scripts/check-generated-artifacts.mjs`, `DELETIONS.md`, and `docs/updates/repo-baseline-cleanup.md` so local artifacts are documented, `functions/node_modules` is ignored by lint, and generated/local artifacts are guarded against re-entry
+- preserved native source/config files, Firebase config, rules, indexes, env files, intended placeholders, runtime source, and UI behavior
+- did not change native auth behavior, Facebook native flow, email magic-link deep links, Capacitor config, iOS/Android project source, Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, onboarding, simulator logic, food logging, profile logic, or UI screens
+
 ## 2026-06-30 — Continuation prompt implementation ledger rule
 
 - strengthened `docs/dev-rule/development-session-rules.md` so future continuation prompts must include a detailed current-session implementation ledger, not only a generic handoff

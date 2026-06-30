@@ -14,6 +14,7 @@ export default [
       'dist/**',
       'coverage/**',
       'node_modules/**',
+      'functions/node_modules/**',
       'ios/App/App/public/**',
       'android/app/src/main/assets/public/**',
     ],

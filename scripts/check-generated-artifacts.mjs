@@ -40,6 +40,41 @@ const disallowedPaths = [
     reason: 'Android top-level Gradle build output should be generated locally, not kept in source control.',
   },
   {
+    path: '.DS_Store',
+    type: 'file',
+    reason: 'macOS Finder metadata is local machine state.',
+  },
+  {
+    path: 'ios/App/.DS_Store',
+    type: 'file',
+    reason: 'macOS Finder metadata is local machine state.',
+  },
+  {
+    path: 'android/local.properties',
+    type: 'file',
+    reason: 'Android SDK path configuration is local machine state and should be regenerated locally.',
+  },
+  {
+    path: 'android/.idea/workspace.xml',
+    type: 'file',
+    reason: 'Android Studio workspace state is local machine state.',
+  },
+  {
+    path: 'ios/App/App.xcodeproj/xcuserdata',
+    type: 'directory',
+    reason: 'Xcode per-user project state should be generated locally.',
+  },
+  {
+    path: 'ios/App/App.xcodeproj/project.xcworkspace/xcuserdata',
+    type: 'directory',
+    reason: 'Xcode per-user workspace state should be generated locally.',
+  },
+  {
+    path: 'ios/App/CapApp-SPM/.swiftpm/xcode/xcuserdata',
+    type: 'directory',
+    reason: 'SwiftPM/Xcode per-user scheme state should be generated locally.',
+  },
+  {
     path: 'firebase-debug.log',
     type: 'file',
     reason: 'Firebase emulator/debug logs are local runtime artifacts.',
@@ -69,6 +104,11 @@ const requiredGitignoreEntries = [
   'android/capacitor-cordova-android-plugins/build',
   'android/.gradle',
   'android/build',
+  '.DS_Store',
+  'android/local.properties',
+  'android/.idea/workspace.xml',
+  'ios/**/xcuserdata/',
+  'ios/**/*.xcuserstate',
 ];
 
 function existsAsConfigured(entry) {
