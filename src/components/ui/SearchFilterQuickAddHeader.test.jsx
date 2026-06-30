@@ -46,7 +46,9 @@ describe('SearchFilterQuickAddHeader', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Add food' }));
+    const trigger = screen.getByRole('button', { name: 'Add food' });
+    expect(trigger).toHaveAttribute('data-variant', 'primary');
+    fireEvent.click(trigger);
     expect(screen.getByRole('menuitem', { name: /Manual/ })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /Barcode/ })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /Scan/ })).toBeInTheDocument();

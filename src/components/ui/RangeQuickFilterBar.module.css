@@ -32,6 +32,11 @@
   -webkit-appearance: none;
   appearance: none;
   -webkit-tap-highlight-color: transparent;
+  --tap-feedback-duration: 460ms;
+  --tap-feedback-scale-compress: 0.93;
+  --tap-feedback-scale-expand: 1.085;
+  --tap-feedback-scale-settle: 0.975;
+  --tap-feedback-scale-rebound: 1.012;
 }
 
 .filterButton:focus-visible {

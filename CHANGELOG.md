@@ -214,3 +214,10 @@ For current implementation ownership, use `docs/README.md` first.
 - removed the camera-only BottomComposer height override from CameraComposerView
 - made the shared Meal Scan / Set Meal Image guide slightly larger while keeping it centered on the preview and bounded above the zoom/capture controls
 - updated shared tests, overlay validator checks, and camera-flow documentation for the new shared-layer contract
+
+
+## 2026-06-30 — Quick Add trigger guard and normalized scoped bounce
+
+- Tightened the Quick Add menu trigger contract so the actual menu trigger uses the shared Plus `IconButton` with `variant="primary"`, not only the no-menu fallback path.
+- Reworked shared tap feedback to use CSS variables, allowing compact icon/filter/nav buttons to pop visibly while larger buttons keep a gentler scale so layout containers do not feel oversized or noisy.
+- Added validator/test coverage for the real Quick Add menu trigger and compact IconButton bounce strength.

@@ -54,3 +54,8 @@ Do not start full-screen redesign work from historical docs. For UI changes, ver
 ## Historical docs removed
 
 The old completed-screen audit and broad implementation plan were removed during documentation cleanup because they were creating confusion. This status page and `redesign-standards.md` are the active redesign references.
+
+
+### 2026-06-30 — Scoped tap bounce normalization follow-up
+
+Shared tap feedback remains scoped to `Button`, `IconButton`, bottom navigation, and quick text/range filters only. The bounce animation is now variable-driven so compact controls such as icon buttons can receive a stronger visible pop while larger text buttons keep a smaller scale that does not feel aggressive. Quick Add menu triggers must render the actual shared Plus `IconButton` with `variant="primary"`; the fallback path alone is not enough.

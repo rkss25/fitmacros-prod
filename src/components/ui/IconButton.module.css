@@ -26,6 +26,11 @@
   --icon-button-result-danger-background: var(--color-feedback-error-neon);
   --icon-button-result-danger-color: var(--color-feedback-error-neon-contrast);
   --icon-button-base-shadow: 0 0 0 0 transparent;
+  --tap-feedback-duration: 460ms;
+  --tap-feedback-scale-compress: 0.91;
+  --tap-feedback-scale-expand: 1.115;
+  --tap-feedback-scale-settle: 0.965;
+  --tap-feedback-scale-rebound: 1.018;
   width: var(--icon-button-size);
   height: var(--icon-button-size);
   min-width: var(--icon-button-size);

@@ -146,8 +146,16 @@ function validateCssContract() {
     failures.push('src/components/ui/tapFeedback.module.css must not block programmatic async confirmation bounce on disabled success/error buttons.');
   }
 
-  if (!/420ms/.test(tapFeedbackCss) || !/scale\(1\.025\)/.test(tapFeedbackCss)) {
-    failures.push('src/components/ui/tapFeedback.module.css must keep the scoped, normalized shared button bounce timing.');
+  if (!/--tap-feedback-scale-expand:\s*1\.025\s*;/.test(tapFeedbackCss) || !/var\(--tap-feedback-scale-expand\)/.test(tapFeedbackCss)) {
+    failures.push('src/components/ui/tapFeedback.module.css must keep variable-driven tap bounce scales so small and large controls can be normalized without layout shift.');
+  }
+
+  if (!/DEFAULT_TAP_FEEDBACK_MS = 440/.test(readFileSync(join(ROOT, 'src/lib/hooks/useTapFeedback.js'), 'utf8'))) {
+    failures.push('src/lib/hooks/useTapFeedback.js must keep the smoother shared tap feedback duration.');
+  }
+
+  if (!/--tap-feedback-scale-expand:\s*1\.115\s*;/.test(iconButtonCss)) {
+    failures.push('src/components/ui/IconButton.module.css must keep a stronger IconButton-specific tap bounce so compact icon actions stay visible.');
   }
 
   const tapFeedbackButtonSource = readFileSync(join(ROOT, 'src/components/ui/TapFeedbackButton.jsx'), 'utf8');
@@ -162,8 +170,8 @@ function validateCssContract() {
   }
 
   const searchHeaderSource = readFileSync(join(ROOT, 'src/components/ui/SearchFilterQuickAddHeader.jsx'), 'utf8');
-  if (!/const PlusIcon = appIcons\.actions\.add;/.test(searchHeaderSource) || !/variant="primary"/.test(searchHeaderSource)) {
-    failures.push('src/components/ui/SearchFilterQuickAddHeader.jsx Quick Add trigger must use the shared Plus IconButton primary contract.');
+  if (!/const PlusIcon = appIcons\.actions\.add;/.test(searchHeaderSource) || !/renderTrigger=/.test(searchHeaderSource) || !/icon=\{PlusIcon\}/.test(searchHeaderSource) || !/variant="primary"/.test(searchHeaderSource)) {
+    failures.push('src/components/ui/SearchFilterQuickAddHeader.jsx Quick Add menu trigger must render the actual shared Plus IconButton primary contract, not only the fallback path.');
   }
 
   if (!/fmSharedSpinnerSpin/.test(spinnerCss) || !/data-spinner-tone='onMedia'/.test(spinnerCss)) {

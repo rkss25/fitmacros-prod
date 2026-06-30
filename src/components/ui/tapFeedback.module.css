@@ -1,10 +1,15 @@
 .tapFeedbackSurface {
+  --tap-feedback-duration: 440ms;
+  --tap-feedback-scale-compress: 0.975;
+  --tap-feedback-scale-expand: 1.025;
+  --tap-feedback-scale-settle: 0.995;
+  --tap-feedback-scale-rebound: 1.006;
   transform-origin: center;
   will-change: transform;
 }
 
 .tapFeedbackSurface[data-tap-feedback-active='true'] {
-  animation: fmTapBounce 420ms cubic-bezier(0.22, 0.78, 0.22, 1);
+  animation: fmTapBounce var(--tap-feedback-duration) cubic-bezier(0.2, 0.78, 0.22, 1);
 }
 
 @keyframes fmTapBounce {
@@ -12,20 +17,20 @@
     transform: scale(1);
   }
 
-  20% {
-    transform: scale(0.975);
+  18% {
+    transform: scale(var(--tap-feedback-scale-compress));
   }
 
-  50% {
-    transform: scale(1.025);
+  48% {
+    transform: scale(var(--tap-feedback-scale-expand));
   }
 
-  72% {
-    transform: scale(0.995);
+  70% {
+    transform: scale(var(--tap-feedback-scale-settle));
   }
 
   88% {
-    transform: scale(1.006);
+    transform: scale(var(--tap-feedback-scale-rebound));
   }
 
   100% {
