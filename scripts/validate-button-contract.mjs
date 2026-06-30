@@ -148,20 +148,21 @@ function validateCssContract() {
     failures.push('src/components/ui/tapFeedback.module.css must keep the shared tap bounce animation and reduced-motion guardrail.');
   }
 
-  if (/data-tap-feedback-active='true'\]:not\(:disabled\)/.test(tapFeedbackCss)) {
-    failures.push('src/components/ui/tapFeedback.module.css must not block programmatic async confirmation bounce on disabled success/error buttons.');
+    if (!/--tap-feedback-duration:\s*620ms\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-expand:\s*1\.018\s*;/.test(tapFeedbackCss) || !/var\(--tap-feedback-scale-expand\)/.test(tapFeedbackCss)) {
+    failures.push('src/components/ui/tapFeedback.module.css must keep the smoother, size-normalized tap bounce defaults so larger buttons do not feel aggressive.');
   }
 
-  if (!/--tap-feedback-scale-expand:\s*1\.025\s*;/.test(tapFeedbackCss) || !/var\(--tap-feedback-scale-expand\)/.test(tapFeedbackCss)) {
-    failures.push('src/components/ui/tapFeedback.module.css must keep variable-driven tap bounce scales so small and large controls can be normalized without layout shift.');
-  }
-
-  if (!/DEFAULT_TAP_FEEDBACK_MS = 440/.test(readFileSync(join(ROOT, 'src/lib/hooks/useTapFeedback.js'), 'utf8'))) {
+  if (!/DEFAULT_TAP_FEEDBACK_MS = 620/.test(readFileSync(join(ROOT, 'src/lib/hooks/useTapFeedback.js'), 'utf8'))) {
     failures.push('src/lib/hooks/useTapFeedback.js must keep the smoother shared tap feedback duration.');
   }
 
-  if (!/--tap-feedback-scale-expand:\s*1\.115\s*;/.test(iconButtonCss)) {
-    failures.push('src/components/ui/IconButton.module.css must keep a stronger IconButton-specific tap bounce so compact icon actions stay visible.');
+  if (!/--tap-feedback-scale-expand:\s*1\.09\s*;/.test(iconButtonCss) || !/--tap-feedback-duration:\s*620ms\s*;/.test(iconButtonCss)) {
+    failures.push('src/components/ui/IconButton.module.css must keep a visible but smoother IconButton-specific tap bounce so compact icon actions stay clear without rushing.');
+  }
+
+  const asyncIconActionSource = readFileSync(join(ROOT, 'src/components/ui/AsyncIconActionButton.jsx'), 'utf8');
+  if (/feedbackKey=/.test(asyncIconActionSource)) {
+    failures.push('src/components/ui/AsyncIconActionButton.jsx must not trigger a second bounce on success/error final transitions; bounce should happen at the initial tap only.');
   }
 
   const tapFeedbackButtonSource = readFileSync(join(ROOT, 'src/components/ui/TapFeedbackButton.jsx'), 'utf8');
@@ -184,6 +185,18 @@ function validateCssContract() {
   const quickAddButtonBlock = readCssBlock(searchHeaderCss, '.quickAddMenuButton.quickAddMenuButton');
   if (/border-radius\s*:/.test(quickAddButtonBlock) || /width\s*:\s*46px/.test(quickAddButtonBlock) || /height\s*:\s*46px/.test(quickAddButtonBlock)) {
     failures.push('src/components/ui/SearchFilterQuickAddHeader.module.css must not override Quick Add IconButton shape with width/height/border-radius; set --icon-button-size only so shared IconButton stays circular.');
+  }
+
+
+  const adminScreenSource = readFileSync(join(ROOT, 'src/features/admin/AdminScreen.jsx'), 'utf8');
+  if (!/variant=\{selected \? 'primary' : 'secondary'\}/.test(adminScreenSource)) {
+    failures.push('src/features/admin/AdminScreen.jsx Plan Simulator selected buttons must use primary and unselected options must use secondary.');
+  }
+  if (!/<Button type="button" variant="secondary" size="small" onClick=\{handleDryRunServerJob\}/.test(adminScreenSource)) {
+    failures.push('src/features/admin/AdminScreen.jsx Server Jobs Dry Run must use Button variant="secondary".');
+  }
+  if (!/<Button type="button" variant="primary" size="small" onClick=\{handleRunServerJob\}/.test(adminScreenSource)) {
+    failures.push('src/features/admin/AdminScreen.jsx Server Jobs Run Job must use Button variant="primary".');
   }
 
   const compactClearSource = readFileSync(join(ROOT, 'src/components/ui/CompactClearButton.jsx'), 'utf8');

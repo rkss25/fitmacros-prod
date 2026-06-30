@@ -60,11 +60,11 @@
   gap: 4px;
   cursor: pointer;
   transition: background-color 160ms ease, opacity 160ms ease;
-  --tap-feedback-duration: 460ms;
-  --tap-feedback-scale-compress: 0.925;
-  --tap-feedback-scale-expand: 1.08;
-  --tap-feedback-scale-settle: 0.975;
-  --tap-feedback-scale-rebound: 1.012;
+  --tap-feedback-duration: 620ms;
+  --tap-feedback-scale-compress: 0.965;
+  --tap-feedback-scale-expand: 1.045;
+  --tap-feedback-scale-settle: 0.99;
+  --tap-feedback-scale-rebound: 1.004;
 }
 
 @media (hover: hover) and (pointer: fine) {

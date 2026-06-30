@@ -1,5 +1,16 @@
 # fitmacros changelog
 
+## 2026-06-30 — Admin button variants and tap-bounce timing cleanup
+
+- changed Admin Plan Simulator unselected options and Server Jobs Dry Run from `bordered` to `secondary`, while keeping selected Plan Simulator options and Run Job as `primary`
+- kept Admin icon buttons on the existing `plain` IconButton treatment
+- slowed the shared tap/bounce feedback to a smoother 620ms curve and reduced default scale on larger buttons so the motion does not become aggressive on wider controls
+- kept compact IconButton/filter/nav controls on scoped variables so they remain visible without making larger buttons oversized
+- removed the async success/error final-state bounce; async actions now bounce on the initial tap only while still showing the success/check state before delete-row removal
+- updated `npm run button:validate` guardrails for Admin button variants, smoother bounce timing, size-normalized bounce defaults, and no second async-result bounce
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, route behavior, or broad screen redesign was intentionally changed
+
+
 
 ## 2026-06-30 — IconButton circular contract cleanup
 

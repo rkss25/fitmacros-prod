@@ -83,7 +83,6 @@ export default function AsyncIconActionButton({
       }
       allowDisabledHighlight={solidResultFeedback && Boolean(resultStatus)}
       preserveDisabledVisual={solidResultFeedback && Boolean(resultStatus)}
-      feedbackKey={resultStatus}
       style={resultStyle}
       className={className}
     />
