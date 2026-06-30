@@ -1,7 +1,6 @@
 import {
   FacebookAuthProvider,
   GoogleAuthProvider,
-  browserPopupRedirectResolver,
   getRedirectResult,
   isSignInWithEmailLink,
   onAuthStateChanged,
@@ -227,7 +226,7 @@ export async function signInWithGoogle() {
 
   if (preferredMethod === 'redirect') {
     markPendingGoogleRedirect();
-    await signInWithRedirect(auth, googleProvider, browserPopupRedirectResolver);
+    await signInWithRedirect(auth, googleProvider);
 
     return {
       mode: 'redirect',
@@ -237,7 +236,7 @@ export async function signInWithGoogle() {
   }
 
   try {
-    const credential = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
+    const credential = await signInWithPopup(auth, googleProvider);
     clearPendingGoogleRedirect();
 
     return {
@@ -248,7 +247,7 @@ export async function signInWithGoogle() {
   } catch (error) {
     if (shouldRetryGoogleSignInWithRedirect(error)) {
       markPendingGoogleRedirect();
-      await signInWithRedirect(auth, googleProvider, browserPopupRedirectResolver);
+      await signInWithRedirect(auth, googleProvider);
 
       return {
         mode: 'redirect',
@@ -263,7 +262,7 @@ export async function signInWithGoogle() {
 }
 
 export async function signInWithFacebook() {
-  const credential = await signInWithPopup(auth, facebookProvider, browserPopupRedirectResolver);
+  const credential = await signInWithPopup(auth, facebookProvider);
 
   return {
     mode: 'popup',
@@ -278,7 +277,7 @@ export async function resolveGoogleRedirectSignInResult() {
   await waitForAuthStateRestoration();
 
   try {
-    const credential = await getRedirectResult(auth, browserPopupRedirectResolver);
+    const credential = await getRedirectResult(auth);
 
     await waitForAuthStateRestoration();
 

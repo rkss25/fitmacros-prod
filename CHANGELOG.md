@@ -4,6 +4,15 @@ This file now tracks only current, review-worthy changes. The previous multi-tho
 
 For current implementation ownership, use `docs/README.md` first.
 
+## 2026-06-30 — Installed PWA Google popup resolver restore
+
+- restored the June 14 working Firebase Web Auth resolver setup for browser and installed PWA sessions by configuring `popupRedirectResolver: browserPopupRedirectResolver` during non-native Auth initialization
+- kept Capacitor native Auth initialization on a separate branch without browser popup/redirect resolver state, preserving the approved native Google bridge path
+- restored Google/Facebook browser popup calls to rely on the initialized web Auth client resolver instead of passing the resolver at call time
+- added focused Firebase client tests proving web/PWA Auth initialization includes the resolver while Capacitor native initialization does not
+- updated native readiness validation and auth docs so future fixes do not remove the resolver from browser/PWA sessions again
+- did not change Firebase Functions, Firestore rules, Storage rules, indexes, native platform files, Capacitor config, icon cleanup, Button/IconButton code, billing, ads, analytics, onboarding logic, simulator math, food logging, profile logic, or unrelated UI screens
+
 ## 2026-06-30 — PWA/browser Google auth regression fix
 
 - reverted the unapproved installed-PWA Google redirect selection back to the last working popup-first web/PWA behavior after mobile PWA sign-in returned to `/login` without a Firebase user

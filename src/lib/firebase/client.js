@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import {
   browserLocalPersistence,
+  browserPopupRedirectResolver,
   browserSessionPersistence,
   connectAuthEmulator,
   getAuth,
@@ -29,12 +30,19 @@ function createAuthClient(firebaseApp) {
   }
 
   try {
-    const persistence = getIsCapacitorNativeContext()
-      ? [indexedDBLocalPersistence, browserLocalPersistence]
-      : [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence];
+    if (getIsCapacitorNativeContext()) {
+      return initializeAuth(firebaseApp, {
+        persistence: [indexedDBLocalPersistence, browserLocalPersistence],
+      });
+    }
 
     return initializeAuth(firebaseApp, {
-      persistence,
+      persistence: [
+        indexedDBLocalPersistence,
+        browserLocalPersistence,
+        browserSessionPersistence,
+      ],
+      popupRedirectResolver: browserPopupRedirectResolver,
     });
   } catch {
     return getAuth(firebaseApp);

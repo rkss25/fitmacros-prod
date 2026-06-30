@@ -111,8 +111,11 @@ assert(nativeAuth.includes('FirebaseAuthentication.signInWithGoogle'), 'nativeGo
 assert(nativeAuth.includes('skipNativeAuth: true'), 'nativeGoogleAuth.js must request skipNativeAuth true.');
 assert(nativeAuth.includes('GoogleAuthProvider.credential'), 'nativeGoogleAuth.js must bridge native Google tokens into Firebase JS Auth credentials.');
 assert(nativeAuth.includes('signInWithCredential'), 'nativeGoogleAuth.js must sign the native credential into Firebase JS Auth.');
-assert(authClient.includes('browserPopupRedirectResolver') === false, 'Firebase Auth initialization must not install the popup/redirect resolver globally in native WebView sessions.');
-assert(sharedAuth.includes('browserPopupRedirectResolver'), 'Browser/PWA popup and redirect calls must still pass browserPopupRedirectResolver at call time.');
+assert(authClient.includes('browserPopupRedirectResolver'), 'Firebase Auth client must import the browser popup/redirect resolver for web/PWA sessions.');
+assert(authClient.includes('if (getIsCapacitorNativeContext())'), 'Firebase Auth initialization must keep a Capacitor native branch before configuring browser popup/redirect resolver state.');
+assert(authClient.includes('popupRedirectResolver: browserPopupRedirectResolver'), 'Firebase Auth initialization must restore the browser popup/redirect resolver for non-native web/PWA sessions.');
+assert(sharedAuth.includes('signInWithNativeGoogle'), 'Google auth must keep the native bridge branch for Capacitor sessions.');
+assert(sharedAuth.includes('signInWithPopup(auth, googleProvider)'), 'Browser/PWA Google auth must use the Firebase popup flow owned by the web Auth client resolver.');
 assert(loginScreen.includes('Continue with Facebook'), 'LoginScreen must expose Facebook sign-in for native exploratory testing.');
 assert(loginScreen.includes('Continue with email'), 'LoginScreen must expose email-link sign-in for native exploratory testing.');
 assert(!loginScreen.includes('Facebook coming soon on app'), 'LoginScreen must not hide Facebook behind native coming-soon copy while native provider testing is enabled.');

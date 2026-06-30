@@ -99,7 +99,7 @@ Browser/PWA Google sign-in remains popup-first and unchanged. Firebase JS Auth r
 
 Local iOS simulator testing confirmed that native Google could return a Google credential to JavaScript, then the app recovered with `auth/native-google-firebase-timeout` instead of hanging forever. This means the native provider step is working and the remaining blocker is the Firebase JS Auth credential handoff inside the Capacitor WebView.
 
-The auth client now avoids installing `browserPopupRedirectResolver` as a global Auth initialization dependency. Browser/PWA popup and redirect calls pass the resolver only at time of use, while Capacitor native sessions initialize Firebase JS Auth with persistence dependencies only. This follows Firebase's custom Auth dependency guidance and keeps the native credential handoff separate from popup/redirect browser machinery.
+The auth client now uses separate initialization branches. Browser/PWA sessions restore `popupRedirectResolver: browserPopupRedirectResolver` during Firebase Web Auth initialization, matching the last known working browser/PWA popup behavior. Capacitor native sessions still initialize Firebase JS Auth with persistence dependencies only and route Google sign-in through the native bridge, keeping native credential handoff separate from popup/redirect browser machinery.
 
 The native Google bridge also forwards both the returned Google ID token and access token into `GoogleAuthProvider.credential(...)` when both are available. This keeps Firebase JS Auth as the source of truth while giving the web credential handoff the fullest provider token set returned by the native Google flow.
 

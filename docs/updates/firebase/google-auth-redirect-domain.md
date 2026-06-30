@@ -14,10 +14,12 @@ That message is confusing when the expected behavior is a Google account pop-up/
 
 ## Current repo behavior
 
-Google sign-in is now popup-first for normal browser and installed PWA sessions.
+Google sign-in is popup-first for normal browser and installed PWA sessions.
 
 - Standard desktop/mobile browser sessions use Firebase popup sign-in.
 - Installed PWA sessions also use Firebase popup sign-in instead of same-tab redirect.
+- The Firebase web Auth client restores `popupRedirectResolver: browserPopupRedirectResolver` for non-native web/PWA initialization, matching the last known working browser/PWA behavior.
+- Capacitor native sessions keep a separate Auth initialization branch without the browser popup/redirect resolver and use the native Google bridge instead of web popup sign-in.
 - Popup failures are not silently retried as same-tab redirect, because that can recreate the confusing missing-user return.
 - Embedded/in-app WebViews are blocked before sign-in and show guidance to open fitmacros in the real device browser.
 - Legacy redirect-result cleanup remains in the auth bootstrap so old pending redirect state can be cleared safely.

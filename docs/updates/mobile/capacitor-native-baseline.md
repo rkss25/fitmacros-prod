@@ -198,7 +198,7 @@ scripts/restore-local-native-repo-backup.sh
 
 The sync helper backs up the current local native repo, extracts a delivered full repo ZIP, replaces the local repo while preserving `.git`, installs root and Functions dependencies separately, runs validation/build/mobile/Capacitor checks, removes generated root `dist`, cleans Xcode build state, and opens iOS. The restore helper can roll back to the newest backup by default or to a specific backup folder.
 
-The native Google bridge remains Firebase JS Auth source-of-truth. After simulator logs showed Google returning a credential before the Firebase JS handoff timed out, the Firebase web auth client was adjusted for native WebView safety by omitting global popup/redirect resolver initialization and using popup/redirect resolver only when browser/PWA popup or redirect sign-in is actually called.
+The native Google bridge remains Firebase JS Auth source-of-truth. The Firebase Auth client keeps separate browser/PWA and Capacitor native initialization branches: browser/PWA sessions restore the Firebase browser popup/redirect resolver during Web Auth initialization, while Capacitor native sessions omit that resolver and route Google sign-in through the native bridge.
 
 ## 2026-06-30 native iOS/Android verification and tooling hardening
 
