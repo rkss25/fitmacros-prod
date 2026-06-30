@@ -199,3 +199,18 @@ scripts/restore-local-native-repo-backup.sh
 The sync helper backs up the current local native repo, extracts a delivered full repo ZIP, replaces the local repo while preserving `.git`, installs root and Functions dependencies separately, runs validation/build/mobile/Capacitor checks, removes generated root `dist`, cleans Xcode build state, and opens iOS. The restore helper can roll back to the newest backup by default or to a specific backup folder.
 
 The native Google bridge remains Firebase JS Auth source-of-truth. After simulator logs showed Google returning a credential before the Firebase JS handoff timed out, the Firebase web auth client was adjusted for native WebView safety by omitting global popup/redirect resolver initialization and using popup/redirect resolver only when browser/PWA popup or redirect sign-in is actually called.
+
+## 2026-06-30 native iOS/Android verification and tooling hardening
+
+Local native testing verified Google sign-in on both iOS simulator and Android emulator. Android verification required creating/using the local debug keystore, adding the debug SHA fingerprints to Firebase, refreshing `android/app/google-services.json`, rebuilding, syncing Capacitor, and running the Android app again.
+
+Native release remains blocked until full provider/device QA passes. Specifically:
+
+- iOS and Android real-device Google login/logout/session QA still needs to pass.
+- Facebook remains disabled in native until native setup is implemented and verified.
+- Email magic-link sign-in remains disabled in native until deep-link/app-link return handling is implemented and verified.
+- Release/Play App Signing fingerprints still need to be added for store-distributed Android builds.
+
+The local ZIP sync helper now detects `ios/App/App.xcworkspace` and `ios/App/App.xcodeproj` instead of assuming only an Xcode workspace exists. The iOS clean step is non-fatal so a successful repo sync/build/cap sync is not lost because of local Xcode project-layout differences.
+
+`npm run native:validate` now checks the native readiness contract, including Capacitor config, native Firebase files, iOS/Android platform files, bundled public assets after `cap:sync`, native Google bridge ownership, and native gating for unverified Facebook/email-link providers.

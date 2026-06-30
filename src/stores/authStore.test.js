@@ -243,6 +243,21 @@ describe('authStore provider foundation', () => {
     expect(useAuthStore.getState().facebookLoginInProgress).toBe(false);
   });
 
+  it('surfaces native-disabled Facebook copy without clearing the last attempted provider', async () => {
+    signInWithFacebook.mockRejectedValue({ code: 'auth/native-facebook-unavailable' });
+
+    await expect(useAuthStore.getState().loginWithFacebook()).rejects.toEqual({
+      code: 'auth/native-facebook-unavailable',
+    });
+
+    expect(useAuthStore.getState().authError).toBe(
+      'Facebook sign-in is not ready in the mobile app yet. Continue with Google for native access.'
+    );
+    expect(useAuthStore.getState().authLastProvider).toBe(AUTH_PROVIDER_IDS.FACEBOOK);
+    expect(useAuthStore.getState().facebookLoginInProgress).toBe(false);
+  });
+
+
   it('sends an email sign-in link and keeps the sent state visible', async () => {
     sendEmailSignInLink.mockResolvedValue({
       mode: 'email_link',
@@ -260,6 +275,21 @@ describe('authStore provider foundation', () => {
     expect(useAuthStore.getState().emailLinkEmail).toBe('user@example.com');
     expect(useAuthStore.getState().authLastProvider).toBe(AUTH_PROVIDER_IDS.EMAIL_LINK);
   });
+
+  it('surfaces native-disabled email-link copy without sending a link', async () => {
+    sendEmailSignInLink.mockRejectedValue({ code: 'auth/native-email-link-unavailable' });
+
+    await expect(useAuthStore.getState().loginWithEmailLink('user@example.com')).rejects.toEqual({
+      code: 'auth/native-email-link-unavailable',
+    });
+
+    expect(useAuthStore.getState().authError).toBe(
+      'Email magic links are not ready in the mobile app yet. Continue with Google for native access.'
+    );
+    expect(useAuthStore.getState().emailLinkStatus).toBe('failed');
+    expect(useAuthStore.getState().emailLinkEmail).toBe('user@example.com');
+  });
+
 
   it('surfaces email-link rate limits with retry timing', async () => {
     const error = new Error('Please wait 2 minutes before trying again.');

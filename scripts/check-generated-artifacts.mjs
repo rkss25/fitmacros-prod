@@ -20,6 +20,26 @@ const disallowedPaths = [
     reason: 'Vite cache output is generated locally and should not be kept in source control.',
   },
   {
+    path: 'android/app/build',
+    type: 'directory',
+    reason: 'Android Gradle build output should be generated locally, not kept in source control.',
+  },
+  {
+    path: 'android/capacitor-cordova-android-plugins/build',
+    type: 'directory',
+    reason: 'Android Cordova plugin build output should be generated locally, not kept in source control.',
+  },
+  {
+    path: 'android/.gradle',
+    type: 'directory',
+    reason: 'Android Gradle cache output is local machine state.',
+  },
+  {
+    path: 'android/build',
+    type: 'directory',
+    reason: 'Android top-level Gradle build output should be generated locally, not kept in source control.',
+  },
+  {
     path: 'firebase-debug.log',
     type: 'file',
     reason: 'Firebase emulator/debug logs are local runtime artifacts.',
@@ -45,6 +65,10 @@ const requiredGitignoreEntries = [
   'firebase-debug.log',
   'firestore-debug.log',
   'ui-debug.log',
+  'android/app/build',
+  'android/capacitor-cordova-android-plugins/build',
+  'android/.gradle',
+  'android/build',
 ];
 
 function existsAsConfigured(entry) {

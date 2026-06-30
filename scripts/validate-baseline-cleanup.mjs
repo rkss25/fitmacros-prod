@@ -16,6 +16,8 @@ const requiredFiles = [
   'docs/updates/mobile/pwa-screen-finalization-and-native-mobile-plan.md',
   'docs/updates/mobile/pwa-installability-and-offline-shell.md',
   'docs/updates/mobile/auth-provider-foundation-hardening.md',
+  'docs/updates/mobile/native-auth-provider-readiness.md',
+  'docs/updates/mobile/native-release-readiness.md',
   'docs/updates/firebase/firebase-operation-inventory.md',
   'docs/updates/firebase/google-auth-redirect-domain.md',
   'public/og-image.svg',

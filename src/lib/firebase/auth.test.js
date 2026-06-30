@@ -210,6 +210,18 @@ describe('firebase auth helpers', () => {
   });
 
 
+  it('blocks Facebook popup sign-in inside Capacitor until the native provider is implemented', async () => {
+    getIsCapacitorNativeContext.mockReturnValue(true);
+
+    await expect(authModule.signInWithFacebook()).rejects.toMatchObject({
+      code: 'auth/native-facebook-unavailable',
+      message: 'facebook sign-in is not ready in the mobile app yet.',
+    });
+
+    expect(signInWithPopupMock).not.toHaveBeenCalled();
+  });
+
+
   it('sends a Firebase email sign-in link and stores the pending email', async () => {
     const result = await authModule.sendEmailSignInLink(' user@example.com ');
 
@@ -232,6 +244,18 @@ describe('firebase auth helpers', () => {
     });
     expect(authModule.getPendingEmailLinkEmail()).toBe('user@example.com');
   });
+
+  it('blocks email magic-link send inside Capacitor until native return handling is implemented', async () => {
+    getIsCapacitorNativeContext.mockReturnValue(true);
+
+    await expect(authModule.sendEmailSignInLink('user@example.com')).rejects.toMatchObject({
+      code: 'auth/native-email-link-unavailable',
+      message: 'email-link sign-in is not ready in the mobile app yet.',
+    });
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
 
   it('surfaces backend email-link rate limit metadata', async () => {
     fetchMock.mockResolvedValueOnce({

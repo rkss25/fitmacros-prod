@@ -4,6 +4,15 @@ This file now tracks only current, review-worthy changes. The previous multi-tho
 
 For current implementation ownership, use `docs/README.md` first.
 
+## 2026-06-30 — Native iOS/Android readiness pass
+
+- preserved the latest local native baseline where Google sign-in is verified on iOS simulator and Android emulator
+- kept native app sign-in Google-only by disabling unverified Facebook and email magic-link actions inside Capacitor native sessions while preserving browser/PWA behavior
+- added `npm run native:validate` and `scripts/validate-native-readiness.mjs` to guard native Firebase config, Capacitor platform files, bundled native web assets, native Google bridge ownership, and provider gating
+- hardened the local native ZIP sync/restore scripts so `.git` is preserved, iOS cleanup detects `App.xcworkspace` vs `App.xcodeproj`, and iOS clean failures no longer erase an otherwise successful sync
+- added native auth provider readiness and native release readiness docs covering Google, Facebook, magic link, real-device QA, signing fingerprints, and store-release blockers
+- did not change Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, scanner/camera behavior, onboarding, simulator math, food logging, profile logic, or unrelated app screens
+
 
 ## 2026-06-29 — Native Google Firebase JS handoff hardening
 

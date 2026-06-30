@@ -355,3 +355,26 @@ npm run capacitor:validate
 ```
 
 Do not invent validation results. Report failures clearly and distinguish changed-scope failures from pre-existing failures.
+
+## Native app auth and release discipline
+
+The current verified native auth baseline is Google-only:
+
+```text
+Google: verified on iOS simulator and Android emulator
+Facebook: browser path exists, native disabled until native setup is implemented and tested
+Email magic link: browser path exists, native disabled until deep-link/app-link return flow is implemented and tested
+```
+
+Do not enable Facebook or email magic-link sign-in inside Capacitor native sessions just because the browser implementation exists. Native providers must be verified separately on iOS and Android.
+
+For future native app work:
+
+1. Start from the latest repo that preserved the verified iOS/Android Google login baseline.
+2. Run `npm run native:validate` before and after native-related changes.
+3. Keep Firebase JS Auth as the app source of truth unless the user explicitly approves a larger auth architecture change.
+4. Treat native iOS/Android files, Firebase native config files, URL schemes, app links, permissions, plugins, signing, and store metadata as native-binary changes.
+5. Do not claim TestFlight, App Store, Play internal testing, or Play Store readiness until real-device QA passes.
+6. If Android signing changes, capture the correct debug/release/Play SHA-1 and SHA-256 fingerprints and update Firebase before testing Google login.
+
+The native app does not automatically consume the current Vercel deployment. A normal Capacitor app uses the Vite build copied into the native projects by `npm run cap:sync`. Live updates are a separate future architecture decision and are not currently configured.

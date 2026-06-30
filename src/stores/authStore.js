@@ -94,6 +94,10 @@ function getGoogleAuthErrorMessage(error) {
 function getFacebookAuthErrorMessage(error) {
   const code = String(error?.code || '');
 
+  if (code === 'auth/native-facebook-unavailable') {
+    return 'Facebook sign-in is not ready in the mobile app yet. Continue with Google for native access.';
+  }
+
   if (code === 'auth/operation-not-allowed') {
     return 'Facebook sign-in is not configured yet. Enable Facebook in Firebase and Meta, then try again.';
   }
@@ -150,6 +154,10 @@ function getEmailLinkAuthErrorMessage(error) {
 
   if (code === 'auth/invalid-email') {
     return 'Enter a valid email address to continue.';
+  }
+
+  if (code === 'auth/native-email-link-unavailable') {
+    return 'Email magic links are not ready in the mobile app yet. Continue with Google for native access.';
   }
 
   if (code === 'auth/operation-not-allowed') {

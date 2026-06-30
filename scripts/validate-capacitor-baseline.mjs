@@ -54,6 +54,7 @@ assert(scripts['cap:sync:ios'] === 'npm run build && npx cap sync ios', 'package
 assert(scripts['cap:sync:android'] === 'npm run build && npx cap sync android', 'package.json must expose cap:sync:android with build-before-sync.');
 assert(scripts['cap:open:ios'] === 'npx cap open ios', 'package.json must expose cap:open:ios for local Xcode opening.');
 assert(scripts['cap:open:android'] === 'npx cap open android', 'package.json must expose cap:open:android for local Android Studio opening.');
+assert(scripts['native:validate'] === 'node ./scripts/validate-native-readiness.mjs', 'package.json must expose native:validate for native readiness checks.');
 
 const capacitorConfig = readJson('capacitor.config.json') || {};
 const firebaseAuthenticationConfig = capacitorConfig.plugins?.FirebaseAuthentication || {};
@@ -93,6 +94,9 @@ const firebaseAuthHelper = read('src/lib/firebase/auth.js');
 const mobilePlan = read('docs/updates/mobile/pwa-screen-finalization-and-native-mobile-plan.md');
 const capacitorDoc = read('docs/updates/mobile/capacitor-native-baseline.md');
 const authDoc = read('docs/updates/mobile/auth-provider-foundation-hardening.md');
+const nativeProviderDoc = read('docs/updates/mobile/native-auth-provider-readiness.md');
+const nativeReleaseDoc = read('docs/updates/mobile/native-release-readiness.md');
+const nativeValidateScript = read('scripts/validate-native-readiness.mjs');
 
 assert(iosProject.includes('PRODUCT_BUNDLE_IDENTIFIER = app.fitmacros.app;'), 'iOS project must use bundle identifier app.fitmacros.app.');
 assert(iosInfo.includes('<string>fitmacros</string>'), 'iOS Info.plist must preserve lowercase fitmacros display name.');
@@ -115,11 +119,16 @@ assert(firebaseAuthHelper.includes('signInWithNativeGoogle'), 'Shared Firebase a
 assert(firebaseAuthHelper.includes('signOutNativeGoogle'), 'Shared Firebase auth helper must clean up the native Google session during sign-out.');
 assert(mobilePlan.includes('Phase 4 — Capacitor baseline shell is implemented'), 'PWA/mobile plan must record Phase 4 implementation status.');
 assert(mobilePlan.includes('Phase 5A — native Google auth bridge foundation is implemented repo-side'), 'PWA/mobile plan must record native Google bridge foundation status.');
-assert(capacitorDoc.includes('Native auth remains blocked for release'), 'Capacitor baseline doc must keep native auth release blocker visible.');
+assert(capacitorDoc.includes('Native release remains blocked until full provider/device QA passes'), 'Capacitor baseline doc must keep native release blocker visible.');
 assert(capacitorDoc.includes('Native camera remains deferred'), 'Capacitor baseline doc must keep native camera blocker visible.');
 assert(capacitorDoc.includes('@capacitor-firebase/authentication'), 'Capacitor baseline doc must mention the native auth plugin.');
 assert(authDoc.includes('native Google bridge foundation'), 'Auth provider doc must record the native Google bridge foundation.');
-assert(authDoc.includes('Native auth remains blocked for release'), 'Auth provider doc must keep the native auth release blocker visible.');
+assert(authDoc.includes('Google native sign-in is verified on iOS simulator and Android emulator'), 'Auth provider doc must record verified native Google status.');
+assert(nativeProviderDoc.includes('| Google | Verified | Verified | Verified |'), 'Native provider doc must include the verified Google provider matrix row.');
+assert(nativeProviderDoc.includes('| Facebook | Browser path exists; external config still needs production validation | Disabled until native setup is complete | Disabled until native setup is complete |'), 'Native provider doc must keep Facebook native status disabled until setup is complete.');
+assert(nativeProviderDoc.includes('| Email magic link | Browser path exists; deployment validation still required | Disabled until deep-link return flow is implemented/tested | Disabled until app-link return flow is implemented/tested |'), 'Native provider doc must keep email magic link native status disabled until setup is complete.');
+assert(nativeReleaseDoc.includes('Native release remains blocked until full provider/device QA passes'), 'Native release doc must keep release blockers visible.');
+assert(nativeValidateScript.includes('Native readiness validation passed'), 'Native readiness validation script must be present.');
 
 if (failures.length) {
   console.error('Capacitor baseline validation failed:');

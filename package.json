@@ -37,7 +37,8 @@
     "cap:sync:ios": "npm run build && npx cap sync ios",
     "cap:sync:android": "npm run build && npx cap sync android",
     "cap:open:ios": "npx cap open ios",
-    "cap:open:android": "npx cap open android"
+    "cap:open:android": "npx cap open android",
+    "native:validate": "node ./scripts/validate-native-readiness.mjs"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.3.0",

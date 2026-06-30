@@ -25,7 +25,9 @@ This folder is intentionally lean. The current codebase is always the implementa
 | `updates/mobile/pwa-screen-finalization-and-native-mobile-plan.md` | current PWA/native phase status and route access matrix |
 | `updates/mobile/pwa-installability-and-offline-shell.md` | validator-backed PWA runtime, install, overlay, and mobile-shell contract |
 | `updates/mobile/capacitor-native-baseline.md` | Capacitor Phase 4 repo-side native shell setup and local iOS/Android commands |
-| `updates/mobile/auth-provider-foundation-hardening.md` | current auth-provider status and native-auth blocker |
+| `updates/mobile/auth-provider-foundation-hardening.md` | current auth-provider status and native Google bridge notes |
+| `updates/mobile/native-auth-provider-readiness.md` | provider-by-provider browser/iOS/Android auth readiness matrix |
+| `updates/mobile/native-release-readiness.md` | native app release blockers, device QA, and store-readiness checklist |
 | `updates/firebase/firebase-operation-inventory.md` | Firebase/Auth entry-point inventory used by `npm run readiness:firebase-entrypoints` |
 | `updates/firebase/google-auth-redirect-domain.md` | Google auth popup/domain setup and retest guide |
 | `updates/firebase/email-link-auth-setup.md` | email-link auth setup notes |
@@ -47,6 +49,8 @@ docs/updates/firebase/firebase-operation-inventory.md
 docs/updates/firebase/google-auth-redirect-domain.md
 docs/updates/firebase/profile-photo-storage-cors-deferred.md
 docs/updates/mobile/auth-provider-foundation-hardening.md
+docs/updates/mobile/native-auth-provider-readiness.md
+docs/updates/mobile/native-release-readiness.md
 docs/updates/mobile/capacitor-native-baseline.md
 docs/updates/mobile/pwa-installability-and-offline-shell.md
 docs/updates/mobile/pwa-screen-finalization-and-native-mobile-plan.md

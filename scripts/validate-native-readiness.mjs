@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = process.cwd();
+const failures = [];
+const warnings = [];
+
+function resolve(relativePath) {
+  return path.join(root, relativePath);
+}
+
+function exists(relativePath) {
+  return fs.existsSync(resolve(relativePath));
+}
+
+function read(relativePath) {
+  if (!exists(relativePath)) {
+    failures.push(`Missing file: ${relativePath}`);
+    return '';
+  }
+
+  return fs.readFileSync(resolve(relativePath), 'utf8');
+}
+
+function readJson(relativePath) {
+  const text = read(relativePath);
+  if (!text) return null;
+
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    failures.push(`Invalid JSON in ${relativePath}: ${error.message}`);
+    return null;
+  }
+}
+
+function assert(condition, message) {
+  if (!condition) failures.push(message);
+}
+
+function warn(condition, message) {
+  if (!condition) warnings.push(message);
+}
+
+const packageJson = readJson('package.json') || {};
+const capacitorConfig = readJson('capacitor.config.json') || {};
+const androidGoogleServices = readJson('android/app/google-services.json') || {};
+const androidClient = androidGoogleServices.client?.find((candidate) => (
+  candidate?.client_info?.android_client_info?.package_name === capacitorConfig.appId
+)) || androidGoogleServices.client?.[0] || null;
+const dependencies = packageJson.dependencies || {};
+const devDependencies = packageJson.devDependencies || {};
+const scripts = packageJson.scripts || {};
+
+assert(capacitorConfig.appId === 'app.fitmacros.app', 'capacitor.config.json appId must be app.fitmacros.app.');
+assert(capacitorConfig.appName === 'fitmacros', 'capacitor.config.json appName must be lowercase fitmacros.');
+assert(capacitorConfig.webDir === 'dist', 'capacitor.config.json webDir must be dist.');
+assert(capacitorConfig.plugins?.FirebaseAuthentication?.skipNativeAuth === true, 'FirebaseAuthentication must keep skipNativeAuth true.');
+assert(capacitorConfig.plugins?.FirebaseAuthentication?.providers?.includes('google.com'), 'FirebaseAuthentication providers must include google.com.');
+
+for (const dependencyName of ['@capacitor/core', '@capacitor/ios', '@capacitor/android', '@capacitor-firebase/authentication']) {
+  assert(Boolean(dependencies[dependencyName]), `package.json dependencies must include ${dependencyName}.`);
+}
+assert(Boolean(devDependencies['@capacitor/cli']), 'package.json devDependencies must include @capacitor/cli.');
+assert(scripts['native:validate'] === 'node ./scripts/validate-native-readiness.mjs', 'package.json must expose native:validate.');
+
+for (const requiredPath of [
+  'ios/App/App.xcodeproj/project.pbxproj',
+  'ios/App/App/Info.plist',
+  'ios/App/App/AppDelegate.swift',
+  'ios/App/App/GoogleService-Info.plist',
+  'ios/App/App/public/index.html',
+  'android/app/build.gradle',
+  'android/app/google-services.json',
+  'android/app/src/main/AndroidManifest.xml',
+  'android/app/src/main/assets/capacitor.config.json',
+  'android/app/src/main/assets/capacitor.plugins.json',
+  'android/app/src/main/assets/public/index.html',
+  'android/variables.gradle',
+]) {
+  assert(exists(requiredPath), `Missing native readiness file: ${requiredPath}`);
+}
+
+const iosProject = read('ios/App/App.xcodeproj/project.pbxproj');
+const iosInfo = read('ios/App/App/Info.plist');
+const iosAppDelegate = read('ios/App/App/AppDelegate.swift');
+const iosGoogleService = read('ios/App/App/GoogleService-Info.plist');
+const androidBuild = read('android/app/build.gradle');
+const androidVariables = read('android/variables.gradle');
+const androidPlugins = read('android/app/src/main/assets/capacitor.plugins.json');
+const nativeAuth = read('src/lib/firebase/nativeGoogleAuth.js');
+const authClient = read('src/lib/firebase/client.js');
+const sharedAuth = read('src/lib/firebase/auth.js');
+const loginScreen = read('src/features/auth/LoginScreen.jsx');
+
+assert(iosProject.includes('PRODUCT_BUNDLE_IDENTIFIER = app.fitmacros.app;'), 'iOS bundle identifier must remain app.fitmacros.app.');
+assert(iosInfo.includes('<string>fitmacros</string>'), 'iOS display name must remain lowercase fitmacros.');
+const reversedClientIdMatch = iosGoogleService.match(/<key>REVERSED_CLIENT_ID<\/key>\s*<string>([^<]+)<\/string>/);
+const reversedClientId = String(reversedClientIdMatch?.[1] || '').trim();
+assert(Boolean(reversedClientId), 'GoogleService-Info.plist must include REVERSED_CLIENT_ID.');
+assert(Boolean(reversedClientId) && iosInfo.includes(`<string>${reversedClientId}</string>`), 'iOS Info.plist must include the Google reversed client ID URL scheme from GoogleService-Info.plist.');
+assert(iosAppDelegate.includes('FirebaseApp.configure()'), 'iOS AppDelegate must configure Firebase for the native FirebaseAuthentication plugin path.');
+assert(iosGoogleService.includes('<key>BUNDLE_ID</key>') && iosGoogleService.includes('<string>app.fitmacros.app</string>'), 'GoogleService-Info.plist must match bundle ID app.fitmacros.app.');
+assert(androidBuild.includes('namespace = "app.fitmacros.app"'), 'Android namespace must remain app.fitmacros.app.');
+assert(androidBuild.includes('applicationId "app.fitmacros.app"'), 'Android applicationId must remain app.fitmacros.app.');
+assert(androidVariables.includes('rgcfaIncludeGoogle = true'), 'Android Google provider dependencies must remain enabled.');
+assert(androidPlugins.includes('@capacitor-firebase/authentication'), 'Android Capacitor plugins must include @capacitor-firebase/authentication.');
+assert(androidClient?.client_info?.android_client_info?.package_name === 'app.fitmacros.app', 'android/app/google-services.json must contain package name app.fitmacros.app.');
+assert(nativeAuth.includes('FirebaseAuthentication.signInWithGoogle'), 'nativeGoogleAuth.js must call native Google sign-in.');
+assert(nativeAuth.includes('skipNativeAuth: true'), 'nativeGoogleAuth.js must request skipNativeAuth true.');
+assert(nativeAuth.includes('GoogleAuthProvider.credential'), 'nativeGoogleAuth.js must bridge native Google tokens into Firebase JS Auth credentials.');
+assert(nativeAuth.includes('signInWithCredential'), 'nativeGoogleAuth.js must sign the native credential into Firebase JS Auth.');
+assert(authClient.includes('browserPopupRedirectResolver') === false, 'Firebase Auth initialization must not install the popup/redirect resolver globally in native WebView sessions.');
+assert(sharedAuth.includes('browserPopupRedirectResolver'), 'Browser/PWA popup and redirect calls must still pass browserPopupRedirectResolver at call time.');
+assert(loginScreen.includes('Facebook coming soon on app'), 'LoginScreen must keep unverified Facebook native sign-in disabled.');
+assert(loginScreen.includes('Email coming soon on app'), 'LoginScreen must keep unverified email-link native sign-in disabled.');
+
+warn(!exists('dist'), 'Root dist/ is present. Remove it before packaging or committing the repo.');
+warn(!exists('node_modules'), 'Root node_modules/ is present. Exclude it from repo ZIP delivery.');
+warn(!exists('functions/node_modules'), 'functions/node_modules/ is present. Exclude it from repo ZIP delivery.');
+
+if (failures.length) {
+  console.error('Native readiness validation failed:');
+  for (const failure of failures) console.error(`- ${failure}`);
+  process.exit(1);
+}
+
+if (warnings.length) {
+  console.warn('Native readiness validation warnings:');
+  for (const warning of warnings) console.warn(`- ${warning}`);
+}
+
+console.log('Native readiness validation passed.');

@@ -1,0 +1,91 @@
+# fitmacros native release readiness
+
+Updated: 2026-06-30
+
+## Current verified state
+
+- Browser/Vercel deployment remains working after the native Google auth handoff changes.
+- iOS simulator Google login is verified working.
+- Android emulator Google login is verified working after local Android debug fingerprint setup.
+- Capacitor still bundles the built Vite app into `ios/App/App/public` and `android/app/src/main/assets/public` during `npm run cap:sync`.
+- The native app does not automatically consume Vercel's currently deployed web bundle.
+
+## Current release status
+
+Native release remains blocked until full provider/device QA passes.
+
+The current app can be used for local simulator/emulator validation, but store submission should wait for real-device testing and final provider decisions.
+
+## What requires a new native binary
+
+These changes require an iOS/Android rebuild and store/TestFlight/Play update:
+
+- adding or removing Capacitor plugins
+- changing native iOS/Android files
+- changing bundle ID/package ID
+- changing `GoogleService-Info.plist` or `google-services.json`
+- changing URL schemes, universal links, app links, or intent filters
+- changing permissions, app capabilities, native Firebase setup, icons, splash, signing, or store metadata
+- adding native Facebook or magic-link deep-link handling
+
+## What could later use live updates
+
+A future live-update system could potentially deliver binary-compatible web-layer changes such as React, JavaScript, CSS, static assets, and copy changes without a store resubmission.
+
+Live updates are not configured yet. Until that is deliberately implemented, the native apps must be rebuilt/resynced and redistributed for app users to receive web-layer changes inside the native shell.
+
+## Signing and fingerprint notes
+
+Android has separate fingerprint concerns:
+
+- Debug SHA-1/SHA-256: local emulator/device debug builds
+- Release SHA-1/SHA-256: locally signed release builds
+- Play App Signing SHA-1/SHA-256: Play Store distributed builds after Play Console setup
+
+The Android emulator success only proves the current debug path. Play/internal testing will need release/Play fingerprints added to Firebase when that release path is created.
+
+## Real-device checklist
+
+Before TestFlight or Play internal testing:
+
+1. Install on a real iPhone from Xcode.
+2. Verify Google login, logout, login again, app restart, and failed/cancelled login recovery.
+3. Install on a real Android device or clean emulator.
+4. Verify Google login, logout, login again, app restart, and failed/cancelled login recovery.
+5. Confirm Facebook and email magic-link buttons are disabled in native until their native flows are implemented.
+6. Confirm browser/PWA Facebook and email magic-link behavior was not regressed.
+7. Run `npm run native:validate`, `npm run capacitor:validate`, and the normal build/mobile validation sequence.
+
+## Recommended local validation sequence
+
+```bash
+cd "/Users/rkss25/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
+
+rm -rf dist
+
+npm install
+cd functions
+npm install
+cd ..
+
+npm run lint
+npm run lint:typography
+npm run lint:typography:contrast
+npm run baseline:validate
+npm run native:validate
+npm run build
+npm run pwa:runtime
+npm run mobile:validate
+npm run capacitor:validate
+npm run native:validate
+npm run cap:sync
+
+rm -rf dist
+```
+
+Then open native IDEs as needed:
+
+```bash
+npx cap open ios
+npx cap open android
+```

@@ -4,6 +4,7 @@ set -euo pipefail
 LOCAL_REPO="${FITMACROS_LOCAL_REPO:-/Users/rkss25/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros}"
 BACKUP_ROOT="${FITMACROS_BACKUP_ROOT:-/Users/rkss25/myFiles/Micro SaaS/fitmacros/Backup/Repositories}"
 ZIP_PATH="${1:-${FITMACROS_REPO_ZIP:-}}"
+OPEN_PLATFORM="${FITMACROS_OPEN_PLATFORM:-ios}"
 
 if [[ -z "$ZIP_PATH" ]]; then
   echo "Usage: $0 /path/to/fitmacros_full_repo.zip" >&2
@@ -36,6 +37,71 @@ cleanup() {
 }
 trap cleanup EXIT
 
+find_ios_project_argument() {
+  if [[ -d "ios/App/App.xcworkspace" ]]; then
+    echo "-workspace App.xcworkspace"
+    return 0
+  fi
+
+  if [[ -d "ios/App/App.xcodeproj" ]]; then
+    echo "-project App.xcodeproj"
+    return 0
+  fi
+
+  return 1
+}
+
+clean_ios_build_state() {
+  if ! command -v xcodebuild >/dev/null 2>&1; then
+    echo "Skipping iOS clean because Xcode command line tools are unavailable."
+    return 0
+  fi
+
+  if [[ ! -d ios/App ]]; then
+    echo "Skipping iOS clean because ios/App is missing."
+    return 0
+  fi
+
+  local project_arg
+  if ! project_arg="$(find_ios_project_argument)"; then
+    echo "Skipping iOS clean because no App.xcworkspace or App.xcodeproj was found under ios/App."
+    return 0
+  fi
+
+  echo "Cleaning iOS build state using: xcodebuild clean $project_arg -scheme App"
+  rm -rf ~/Library/Developer/Xcode/DerivedData/App-*
+
+  # Keep cleanup non-fatal. Native sync/build already passed, and Xcode project layouts can vary by local machine.
+  (cd ios/App && xcodebuild clean $project_arg -scheme App) || echo "Warning: iOS clean did not finish, but repo sync and Capacitor sync completed. Open Xcode and clean manually if needed."
+}
+
+open_native_project() {
+  case "$OPEN_PLATFORM" in
+    ios)
+      echo "Opening iOS project..."
+      npx cap open ios || echo "Warning: Could not open iOS project automatically. Run: npx cap open ios"
+      ;;
+    android)
+      echo "Opening Android project..."
+      npx cap open android || echo "Warning: Could not open Android project automatically. Run: npx cap open android"
+      ;;
+    both)
+      echo "Opening iOS project..."
+      npx cap open ios || echo "Warning: Could not open iOS project automatically. Run: npx cap open ios"
+      echo "Opening Android project..."
+      npx cap open android || echo "Warning: Could not open Android project automatically. Run: npx cap open android"
+      ;;
+    none)
+      echo "Skipping native IDE open because FITMACROS_OPEN_PLATFORM=none."
+      ;;
+    *)
+      echo "Unknown FITMACROS_OPEN_PLATFORM value: $OPEN_PLATFORM" >&2
+      echo "Use one of: ios, android, both, none" >&2
+      exit 2
+      ;;
+  esac
+}
+
 echo "Creating backup..."
 rsync -a --delete \
   --exclude 'node_modules/' \
@@ -48,9 +114,15 @@ echo "Backup saved to: $BACKUP_DIR"
 echo "Extracting ZIP..."
 unzip -q "$ZIP_PATH" -d "$TMP_DIR"
 
-EXTRACTED_REPO="$(find "$TMP_DIR" -maxdepth 3 -name package.json -not -path '*/functions/package.json' -print -quit | xargs dirname)"
+EXTRACTED_PACKAGE_JSON="$(find "$TMP_DIR" -maxdepth 3 -name package.json -not -path '*/functions/package.json' -print -quit)"
+if [[ -z "$EXTRACTED_PACKAGE_JSON" ]]; then
+  echo "Could not find a repo root package.json inside the ZIP." >&2
+  exit 2
+fi
 
-if [[ -z "$EXTRACTED_REPO" || ! -f "$EXTRACTED_REPO/package.json" ]]; then
+EXTRACTED_REPO="$(dirname "$EXTRACTED_PACKAGE_JSON")"
+
+if [[ ! -f "$EXTRACTED_REPO/package.json" ]]; then
   echo "Could not find a repo root package.json inside the ZIP." >&2
   exit 2
 fi
@@ -67,6 +139,11 @@ fi
 
 if [[ ! -f "$EXTRACTED_REPO/android/app/google-services.json" ]]; then
   echo "Extracted repo is missing android/app/google-services.json" >&2
+  exit 2
+fi
+
+if [[ ! -f "$EXTRACTED_REPO/scripts/restore-local-native-repo-backup.sh" ]]; then
+  echo "Extracted repo is missing scripts/restore-local-native-repo-backup.sh" >&2
   exit 2
 fi
 
@@ -94,25 +171,26 @@ npm run lint
 npm run lint:typography
 npm run lint:typography:contrast
 npm run baseline:validate
+npm run native:validate
 
 echo "Building and validating app..."
 npm run build
 npm run pwa:runtime
 npm run mobile:validate
 npm run capacitor:validate
+npm run native:validate
 npm run cap:sync
 
 rm -rf dist
 
-echo "Cleaning iOS build state..."
-if command -v xcodebuild >/dev/null 2>&1 && [[ -d ios/App ]]; then
-  rm -rf ~/Library/Developer/Xcode/DerivedData/App-*
-  (cd ios/App && xcodebuild clean -workspace App.xcworkspace -scheme App)
-else
-  echo "Skipping xcodebuild clean because Xcode command line tools are unavailable."
-fi
-
-echo "Opening iOS project..."
-npx cap open ios
+clean_ios_build_state
+open_native_project
 
 echo "Done. Backup available at: $BACKUP_DIR"
+echo ""
+echo "Useful next commands:"
+echo "cd \"$LOCAL_REPO\""
+echo "npm run native:validate"
+echo "npx cap open ios"
+echo "npx cap open android"
+echo "bash scripts/restore-local-native-repo-backup.sh \"$BACKUP_DIR\""

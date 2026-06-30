@@ -38,6 +38,7 @@ fi
 echo "Restoring backup: $BACKUP_TO_RESTORE"
 rm -rf "$LOCAL_REPO/node_modules" "$LOCAL_REPO/functions/node_modules" "$LOCAL_REPO/dist"
 rsync -a --delete \
+  --exclude '.git/' \
   --exclude 'node_modules/' \
   --exclude 'functions/node_modules/' \
   --exclude 'dist/' \
@@ -45,11 +46,12 @@ rsync -a --delete \
 
 cd "$LOCAL_REPO"
 
-echo "Restore complete. Run npm install and validation before testing:"
+echo "Restore complete. Run install and validation before testing:"
 echo "cd \"$LOCAL_REPO\""
 echo "npm install"
 echo "cd functions && npm install && cd .."
-echo "npm run lint && npm run lint:typography && npm run lint:typography:contrast && npm run baseline:validate"
-echo "npm run build && npm run pwa:runtime && npm run mobile:validate && npm run capacitor:validate && npm run cap:sync"
+echo "npm run lint && npm run lint:typography && npm run lint:typography:contrast && npm run baseline:validate && npm run native:validate"
+echo "npm run build && npm run pwa:runtime && npm run mobile:validate && npm run capacitor:validate && npm run native:validate && npm run cap:sync"
 echo "rm -rf dist"
 echo "npx cap open ios"
+echo "npx cap open android"

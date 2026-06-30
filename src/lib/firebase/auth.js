@@ -119,6 +119,13 @@ function clearEmailLinkUrlFromAddressBar(link) {
   }
 }
 
+
+function createNativeProviderUnavailableError(providerLabel) {
+  const error = new Error(`${providerLabel} sign-in is not ready in the mobile app yet.`);
+  error.code = `auth/native-${providerLabel.toLowerCase().replace(/\s+/g, '-')}-unavailable`;
+  return error;
+}
+
 function waitForMilliseconds(durationMs) {
   return new Promise((resolve) => {
     globalThis.setTimeout(resolve, durationMs);
@@ -150,6 +157,10 @@ export function getPendingEmailLinkEmail() {
 }
 
 export async function sendEmailSignInLink(email) {
+  if (getIsCapacitorNativeContext()) {
+    throw createNativeProviderUnavailableError('email-link');
+  }
+
   const normalizedEmail = String(email || '').trim();
 
   await requestResendEmailSignInLink(normalizedEmail);
@@ -163,6 +174,10 @@ export async function sendEmailSignInLink(email) {
 }
 
 export async function completeEmailLinkSignIn(email, link = getCurrentHref()) {
+  if (getIsCapacitorNativeContext()) {
+    throw createNativeProviderUnavailableError('email-link');
+  }
+
   const normalizedEmail = String(email || '').trim();
   const credential = await signInWithEmailLink(auth, normalizedEmail, link);
 
@@ -248,6 +263,10 @@ export async function signInWithGoogle() {
 }
 
 export async function signInWithFacebook() {
+  if (getIsCapacitorNativeContext()) {
+    throw createNativeProviderUnavailableError('facebook');
+  }
+
   const credential = await signInWithPopup(auth, facebookProvider, browserPopupRedirectResolver);
 
   return {

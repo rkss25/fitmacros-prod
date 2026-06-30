@@ -104,3 +104,17 @@ The auth client now avoids installing `browserPopupRedirectResolver` as a global
 The native Google bridge also forwards both the returned Google ID token and access token into `GoogleAuthProvider.credential(...)` when both are available. This keeps Firebase JS Auth as the source of truth while giving the web credential handoff the fullest provider token set returned by the native Google flow.
 
 The local native handoff now includes repo scripts for backup/sync and backup restore so the local Mac repo can be updated from a delivered ZIP without manual folder replacement.
+
+## 2026-06-30 native provider readiness checkpoint
+
+Google native sign-in is verified on iOS simulator and Android emulator.
+
+This does not make every auth provider native-ready. The current provider policy is:
+
+- Google remains enabled in native sessions.
+- Facebook remains browser-supported but is disabled in native sessions until Firebase/Meta native setup and native credential handoff are implemented and tested.
+- Email magic link remains browser-supported but is disabled in native sessions until iOS deep-link / Android app-link return handling is implemented and tested.
+
+The login screen now uses the shared Capacitor native-context helper to keep unverified Facebook and email-link actions disabled inside the mobile app. Browser/PWA Facebook and email-link flows remain unchanged.
+
+See `native-auth-provider-readiness.md` for the current provider matrix.
